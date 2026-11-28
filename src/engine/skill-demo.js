@@ -119,7 +119,10 @@ export function skillDemo(skillId, content) {
       : skill.kind === 'miracle'
         ? 0.2
         : 1;
-  const full = playerCombatant(/** @type {any} */ ({ character, equipped, name: evolution?.name ?? cls.name }), content);
+  // Its blow all from its weapon (statBase false), as the preview was built
+  // for: its plain items carry none of its class's stat, and it is no
+  // fight of the game (balance.combat.statDamage).
+  const full = playerCombatant(/** @type {any} */ ({ character, equipped, name: evolution?.name ?? cls.name, statBase: false }), content);
   const player = { ...full, hp: Math.max(1, Math.round(full.maxHp * Math.min(1, below))) };
   // The first fight that shows the skill whole: what it may cause by chance
   // (a burn, a paralysis), a guard's end and a miracle's won fight too; else

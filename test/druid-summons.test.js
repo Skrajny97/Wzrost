@@ -364,7 +364,10 @@ describe('the Druid line in duels', () => {
     // Mądrość kills 21–47 times in 192 duels (31–62 before), and since
     // 1277 A, with a stronger Nekromanta among its rivals, 18–41 times; its
     // biggest blow 0.19–0.24 of the rival's HP, its fastest kill in 4–7
-    // moves, as before.
+    // moves, as before. Since 28.11.2026 half of its blow base comes from
+    // Intelekt (balance.combat.statDamage), so all its points in Intelekt
+    // kill 29–44 times and all in Mądrość, with little Intelekt left, 10–19
+    // times; its biggest blow 0.16–0.26, its fastest kill in 4–7 moves.
     const builds = { realistic: null, intellect: { intellect: 1 }, wisdom: { wisdom: 1 } };
     // A draw of the realistic player with all its points in the stats of
     // `split` (shares).
@@ -404,7 +407,7 @@ describe('the Druid line in duels', () => {
           }
         }
         const told = `level ${level}, ${build}`;
-        assert.ok(kills >= 15, `${told}: ${kills} kills`);
+        assert.ok(kills >= 8, `${told}: ${kills} kills`);
         assert.ok(biggest < 1 / 3, `${told}: a blow of ${biggest.toFixed(2)} of the rival's HP`);
         assert.ok(fastest >= 4, `${told}: a kill in ${fastest} moves`);
       }

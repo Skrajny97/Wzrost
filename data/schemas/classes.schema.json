@@ -37,6 +37,20 @@
           "perWisdom": { "type": "number", "minimum": 0, "maximum": 0.05 }
         }
       },
+      "statDamage": {
+        "description": "Ile obrażeń bazy ciosu daje punkt statystyki głównej (tej, którą bije broń postaci) na danym poziomie postaci, w tej części bazy, którą daje statystyka zamiast broni (balance.combat.statDamage; DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”). Punkty [poziom postaci, obrażenia za punkt] rosnącym poziomem, prosto między dwoma, przed pierwszym jak pierwszy, za ostatnim jak ostatni. Dobrane tak, żeby zwykła postać klasy (główna ścieżka, tools/difficulty-sim.mjs) biła średnio jak przy całej bazie z broni.",
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            { "type": "integer", "minimum": 1 },
+            { "type": "number", "exclusiveMinimum": 0 }
+          ]
+        }
+      },
       "weapons": {
         "description": "Bazy broni klasy. Dopóki postać nie ma broni, łup w slocie broni jest jedną z nich.",
         "type": "array",

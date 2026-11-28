@@ -158,6 +158,18 @@ export function statWeightsOf(key, content) {
  */
 export const gearElementOf = (key, content) => fieldOf(key, 'gear', content)?.element ?? null;
 
+// How much a point of a gear key's main stat gives to its blow base, as a
+// share of its class's (`statDamage`, balance.combat.statDamage: the
+// Strzelec Burzy's and the Łowca's lines count two stats as one and so have
+// more of it than the Snajper's with the same gear, the Wielki Inkwizytor's
+// line less than the Kleryk's main line), 1 for a class's own.
+/**
+ * @param {string} key
+ * @param {Content} content
+ * @returns {number}
+ */
+export const statDamageOf = (key, content) => fieldOf(key, 'statDamage', content) ?? 1;
+
 // The share of their damage a gear key's weapons hit with (`weaponDamage`:
 // the Nekromanta's kostury hit by 0.8 of a Mag's, as it keeps a Cień's
 // speed, dodge and HP), 1 for a class's own.

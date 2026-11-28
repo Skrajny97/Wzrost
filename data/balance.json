@@ -18,7 +18,13 @@
     "maxConsecutiveMoves": 3,
     "maxActions": 300,
     "targetWeights": { "front": 50, "middle": 30, "back": 20 },
-    "unarmed": { "attackName": "Cios pięścią", "damageFactor": 0.5, "variance": 0.3 }
+    "unarmed": { "attackName": "Cios pięścią", "damageFactor": 0.5, "variance": 0.3 },
+    "statDamage": {
+      "$comment": "Broń daje mniej, statystyka główna więcej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”; autor: „Chodzi o to by broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych statystyk a nie jakieś poziomy”). Baza ciosu postaci (gracza, gracza Drużyny, obrońcy Areny i wojen gildii, najemnika) to (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy z data/classes.json (obrażenia za punkt statystyki, którą bije broń, także liczonej za inną, jak Zręczność Nekromanty za Intelekt; u formy z własnym statDamage w evolutions.json razy jej część). Potem, jak dotąd, razy mnożnik ze statystyki 1 + 2,5 × P / (P + K), a u form, których broń bije słabiej (weaponDamage w evolutions.json), razy ich część. Najmniejszy i największy cios zachowują swój stosunek. Część rośnie prosto od 0 na fromLevel do share na fullLevel, więc do 25. poziomu postaci cios jest jak dawniej (początek gry bez zmian). Pięści (postać bez broni), towarzysze, podgląd umiejętności w panelu autora i stwory bez zmian.",
+      "share": 0.5,
+      "fromLevel": 25,
+      "fullLevel": 50
+    }
   },
   "character": {
     "hpBase": 30,

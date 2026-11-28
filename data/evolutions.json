@@ -53,6 +53,7 @@
       "scaling": "intellect",
       "as": { "dexterity": "intellect" },
       "autoPoints": { "intellect": 4, "perception": 2, "vitality": 2 },
+      "statDamage": 0.86,
       "trait": { "name": "Naelektryzowane groty", "text": "Każda strzała ma 15% szans dodać 30% obrażeń od elektryczności.", "kind": "charged", "params": { "chance": 0.15, "power": 0.3, "element": "lightning" } },
       "skills": ["arrow-storm", "storm-cloud"]
     },
@@ -65,6 +66,7 @@
       "scaling": "strength",
       "as": { "dexterity": "strength" },
       "autoPoints": { "strength": 4, "perception": 2, "vitality": 2 },
+      "statDamage": 0.87,
       "trait": { "name": "Tropiciel", "text": "+10% obrażeń przeciw zwierzętom i ptakom i 10% więcej materiałów ze stworów.", "kind": "tracker", "params": { "damage": 0.1, "families": ["beast", "bird"], "materials": 0.1 } },
       "skills": ["barbed-arrow", "falcon"]
     },
@@ -272,6 +274,7 @@
       "weaponDamage": 0.8,
       "as": { "intellect": "strength" },
       "autoPoints": { "strength": 3, "wisdom": 2, "vitality": 2, "endurance": 1 },
+      "statDamage": 1.07,
       "trait": { "name": "Święty ogień", "text": "Sakrum jest o 30% silniejsze, a przeciw duchom o 60%. Trafione duchy płoną: przez 3 ruchy tracą po 20% obrażeń ciosu.", "kind": "zeal", "params": { "damage": 0.3, "spirits": 0.6, "element": "sacred", "burn": 0.2, "burnTicks": 3 } },
       "skills": ["final-verdict", "pyre"]
     },

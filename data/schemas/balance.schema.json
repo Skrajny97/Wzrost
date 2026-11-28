@@ -172,6 +172,18 @@
             }
           },
           "description": "Walka bez broni: obrażenia rosną z poziomem jak u broni pospolitej, z mnożnikiem damageFactor."
+        },
+        "statDamage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["share", "fromLevel", "fullLevel"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "share": { "type": "number", "minimum": 0, "maximum": 1 },
+            "fromLevel": { "type": "integer", "minimum": 0 },
+            "fullLevel": { "type": "integer", "minimum": 1 }
+          },
+          "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
         }
       }
     },

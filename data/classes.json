@@ -12,6 +12,7 @@
     "perClassLevel": { "hp": 6, "mana": 1 },
     "autoPoints": { "strength": 3, "vitality": 2, "endurance": 2, "will": 1 },
     "recovery": { "base": 0, "perWisdom": 0 },
+    "statDamage": [[25, 0.2092], [50, 0.2095], [100, 0.2285], [150, 0.2547], [200, 0.3027], [250, 0.4144], [275, 0.4579], [300, 0.418], [400, 0.3431], [500, 0.3081]],
     "weapons": ["sword", "axe"],
     "offhands": ["shield"],
     "armor": ["helmet", "chainmail"]
@@ -29,6 +30,7 @@
     "perClassLevel": { "hp": 4, "mana": 1 },
     "autoPoints": { "dexterity": 4, "perception": 2, "vitality": 2 },
     "recovery": { "base": 0, "perWisdom": 0 },
+    "statDamage": [[25, 0.1292], [50, 0.1326], [100, 0.1461], [150, 0.1651], [200, 0.184], [250, 0.236], [275, 0.2504], [300, 0.2335], [400, 0.2067], [500, 0.189]],
     "weapons": ["bow"],
     "offhands": ["quiver"],
     "armor": ["hood", "tunic"]
@@ -46,6 +48,7 @@
     "perClassLevel": { "hp": 3, "mana": 3 },
     "autoPoints": { "intellect": 4, "vitality": 2, "wisdom": 1, "will": 1 },
     "recovery": { "base": 0, "perWisdom": 0 },
+    "statDamage": [[25, 0.1289], [50, 0.1319], [100, 0.1418], [150, 0.1556], [200, 0.1818], [250, 0.2259], [275, 0.2395], [300, 0.2265], [400, 0.1984], [500, 0.1815]],
     "weapons": ["staff"],
     "offhands": ["focus"],
     "armor": ["hood", "robe"]
@@ -63,6 +66,7 @@
     "perClassLevel": { "hp": 4, "mana": 2 },
     "autoPoints": { "intellect": 3, "wisdom": 2, "vitality": 2, "endurance": 1 },
     "recovery": { "base": 0.07, "perWisdom": 0.002 },
+    "statDamage": [[25, 0.1705], [50, 0.1774], [100, 0.2015], [150, 0.2196], [200, 0.2518], [250, 0.3418], [275, 0.376], [300, 0.34], [400, 0.281], [500, 0.2512]],
     "weapons": ["aspergillum"],
     "offhands": ["shield", "focus"],
     "armor": ["cowl", "surplice"]
@@ -80,6 +84,7 @@
     "perClassLevel": { "hp": 5, "mana": 1 },
     "autoPoints": { "dexterity": 4, "perception": 2, "vitality": 2 },
     "recovery": { "base": 0, "perWisdom": 0 },
+    "statDamage": [[25, 0.1173], [50, 0.1169], [100, 0.1265], [150, 0.1406], [200, 0.1575], [250, 0.2009], [275, 0.2127], [300, 0.2014], [400, 0.1754], [500, 0.1624]],
     "weapons": ["dagger"],
     "offhands": ["misericorde"],
     "armor": ["hood", "tunic"]
