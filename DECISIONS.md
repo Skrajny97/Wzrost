@@ -3384,6 +3384,10 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Lampki zimowego Obozu migoczą po kolei (28.11.2026)
+
+Znalezione przy nagrywaniu rolki: `winterTouches` w `src/client/camp-art.js` dawał każdej lampce opóźnienie migotania atrybutem `style=` w znacznikach SVG, a CSP gry (`style-src 'self'`) go blokuje. Konsola pokazywała 11 błędów przy każdym widoku Obozu, a wszystkie lampki migotały naraz. Teraz każda lampka ma klasę `camp-light--0` … `camp-light--10` z opóźnieniem w `styles.css` (te same wartości co dotąd).
+
 ## Wersja 0.5.48 (28.11.2026): opisy statystyk bez „każdy kolejny punkt daje trochę mniej”
 
 Autor o opisie Zręczności: „Każdy kolejny punkt daje trochę mniej szybkości i uniku - to bez sensu”. To zdanie znika ze wszystkich opisów (Zręczność, Wytrzymałość, Percepcja, Wola, PL i EN). Zostają limity („najwyżej 30%” itd.).

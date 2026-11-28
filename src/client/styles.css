@@ -5870,6 +5870,53 @@ a.camp-level-button {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.55; }
 }
+/* Each light of the winter string twinkles a little after the one before
+   (winterTouches in camp-art.js): the page's CSP blocks a style attribute in
+   the markup, so the delays are classes. */
+.camp-light--0 {
+  animation-delay: 0.00s;
+}
+
+.camp-light--1 {
+  animation-delay: 0.37s;
+}
+
+.camp-light--2 {
+  animation-delay: 0.74s;
+}
+
+.camp-light--3 {
+  animation-delay: 1.11s;
+}
+
+.camp-light--4 {
+  animation-delay: 1.48s;
+}
+
+.camp-light--5 {
+  animation-delay: 1.85s;
+}
+
+.camp-light--6 {
+  animation-delay: 0.02s;
+}
+
+.camp-light--7 {
+  animation-delay: 0.39s;
+}
+
+.camp-light--8 {
+  animation-delay: 0.76s;
+}
+
+.camp-light--9 {
+  animation-delay: 1.13s;
+}
+
+.camp-light--10 {
+  animation-delay: 1.50s;
+}
+
 .calm .camp-light {
   animation: none;
 }
