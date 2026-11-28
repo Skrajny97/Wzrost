@@ -4,8 +4,8 @@
 
 import { coreEffects } from './core.js';
 import { evolutionOf, perClassLevelOf } from './evolutions.js';
-import { budget, cappedChance, damageScale, maxHp, maxMana, potionBonus, speed, weaponDamage } from './formulas.js';
-import { gearDamageOf, gearElementOf, gearKey, statAsOf, weaponScalingOf } from './gear.js';
+import { budget, cappedChance, damageScale, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
+import { gearDamageOf, gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf } from './gear.js';
 import { upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
 import { learnedSkills, manaCostRule, skillMana } from './skills.js';
@@ -47,11 +47,14 @@ export const challengeMode = (hard, level, content) => (hard ? (challengeAt(leve
 // raises or lowers a stat (`weekStats`, weekFighter in weeks.js) has those
 // shares too. `manaCost`: the skills' cost rule asked for (the players'
 // duels: balance.skills.duelManaCost), else the game's (manaCostRule).
+// `statBase`: whether a share of its blow base comes from its main stat
+// (balance.combat.statDamage), as for every character; false for a
+// companion (companionCombatant), whose blow is all its weapon's.
 /**
- * @param {{ character: Character, equipped: Item[], hp?: number | null, name: string, area?: Area | null, id?: string, side?: string, statBoost?: Record<string, number> | null, skillStatWeight?: number | null, manaCost?: { base: number, share: number, manaShareFactor?: number } | null }} fighter
+ * @param {{ character: Character, equipped: Item[], hp?: number | null, name: string, area?: Area | null, id?: string, side?: string, statBoost?: Record<string, number> | null, skillStatWeight?: number | null, manaCost?: { base: number, share: number, manaShareFactor?: number } | null, statBase?: boolean }} fighter
  * @param {Content} content
  */
-export function playerCombatant({ character, equipped: worn, hp, name, area, id = 'a0', side = 'ally', statBoost = null, skillStatWeight = null, manaCost = null }, content) {
+export function playerCombatant({ character, equipped: worn, hp, name, area, id = 'a0', side = 'ally', statBoost = null, skillStatWeight = null, manaCost = null, statBase = true }, content) {
   const balance = content.balance;
   // No item worn above the level lock counts in a fight (wornNow in
   // items.js), its weapon neither: also a defender's of the Arena or a
@@ -74,12 +77,32 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   const share = gearDamageOf(key, content);
   const element = gearElementOf(key, content);
   const held = weaponItem ? itemWeapon(weaponItem, content) : null;
+  // The weapon gives less and the main stat more (balance.combat.statDamage,
+  // 28.11.2026: „Chodzi o to by broń mniej dawała, czyli obniżyć jej wpływ
+  // na obrażenia względem głównych statystyk”): a share of the blow base
+  // comes from the stat the weapon hits with (its totals, the week's and
+  // the potions' shares in them, a stat the form counts as it too), each
+  // point worth the class's statDamage at the character's level, the rest
+  // from the weapon, before the form's share above (a form that counts two
+  // stats as one has its own part of each point, statDamageOf). Every blow
+  // and skill that goes by the weapon's damage goes by this base. Fists as
+  // they were, and a companion's blow (statBase false) all from its weapon.
+  const blend =
+    held && statBase
+      ? statBlend(
+          (held.min + held.max) / 2,
+          totals[scalingOf ?? held.scaling] ?? 0,
+          statDamagePerPoint(character.level, content.classesById[character.classId]?.statDamage) * statDamageOf(key, content),
+          statDamageShare(character.level, balance),
+        )
+      : 1;
+  const factor = share * blend;
   const weapon = held
     ? {
         ...held,
         ...(scalingOf && { scaling: scalingOf }),
         ...(element && !held.element && { element }),
-        ...(share !== 1 && { min: Math.max(1, Math.round(held.min * share)), max: Math.max(1, Math.round(held.max * share)) }),
+        ...(factor !== 1 && { min: Math.max(1, Math.round(held.min * factor)), max: Math.max(1, Math.round(held.max * factor)) }),
       }
     : unarmed(character.level, content);
   let armor = bonuses.armor + totals.endurance * balance.combat.armorPerEndurance;
@@ -393,6 +416,19 @@ export function classLevelFactor(classLevel, curve = []) {
   const [fromLevel, from] = curve[next - 1];
   const [toLevel, to] = curve[next];
   return from + ((to - from) * (classLevel - fromLevel)) / (toLevel - fromLevel);
+}
+
+// The damage a point of a character's main stat gives to the stat's share
+// of its blow base at its level (data/classes.json statDamage: points
+// [character level, damage a point], straight between two, as the first
+// before it and as the last past it); 0 without a curve.
+/**
+ * @param {number} level
+ * @param {number[][]} [curve]
+ * @returns {number}
+ */
+export function statDamagePerPoint(level, curve = []) {
+  return curve.length === 0 ? 0 : classLevelFactor(Math.max(level, curve[0][0]), curve);
 }
 
 // How many times weaker a creature of `level` is (balance.monsters.weaker;

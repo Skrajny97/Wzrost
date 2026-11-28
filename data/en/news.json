@@ -1504,6 +1504,10 @@
     "0.5.42": {
       "title": "Version 0.5.42",
       "body": "- Crafting: items below level 100 now take fewer parts, less stone and less ore, the lower their level the fewer. For example, a legendary helmet at level 25 takes 3 Amber instead of 6. From level 100 on the cost is unchanged."
+    },
+    "0.5.45": {
+      "title": "Version 0.5.45",
+      "body": "- Weapons now give less and the main stat gives more. From character level 50, half of a blow's damage comes from the weapon and half from Strength, Dexterity or Intellect, whichever your weapon hits with. Between levels 25 and 50 this part grows step by step. A better weapon gives about half of its old edge, and the main stat from your gear and points about three times more than before. A character's average damage stays as it was."
     }
   }
 }

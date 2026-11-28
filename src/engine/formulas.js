@@ -46,6 +46,38 @@ export function damageScale(stat, level, balance) {
   return 1 + balance.combat.scalingMax * reduction(stat, level, balance);
 }
 
+// The share of a character's blow base its main stat gives in place of its
+// weapon (balance.combat.statDamage; the author, 28.11.2026: „Chodzi o to by
+// broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych
+// statystyk”): none up to fromLevel, so the start of the game stays as it
+// was, growing straight to `share` at fullLevel and `share` past it; none
+// without the rule.
+/**
+ * @param {number} level
+ * @param {Balance} balance
+ */
+export function statDamageShare(level, balance) {
+  const rule = /** @type {{ share: number, fromLevel: number, fullLevel: number } | undefined} */ (balance.combat.statDamage);
+  if (!rule || rule.share <= 0) return 0;
+  return rule.share * clamp((level - rule.fromLevel) / Math.max(1, rule.fullLevel - rule.fromLevel), 0, 1);
+}
+
+// A character's blow base: `share` of it from its main stat, `stat` points
+// worth `perPoint` each (data/classes.json statDamage), and the rest from
+// its weapon's average `weapon`; as a multiplier of the weapon's damage, so
+// its smallest and largest blow keep their ratio. 1 (the weapon's damage as
+// it is) with no share or nothing to count.
+/**
+ * @param {number} weapon
+ * @param {number} stat
+ * @param {number} perPoint
+ * @param {number} share
+ */
+export function statBlend(weapon, stat, perPoint, share) {
+  if (share <= 0 || perPoint <= 0 || weapon <= 0) return 1;
+  return 1 - share + (share * Math.max(0, stat) * perPoint) / weapon;
+}
+
 /**
  * @param {number} dexterity
  * @param {number} level
