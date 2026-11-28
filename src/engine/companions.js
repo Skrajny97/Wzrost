@@ -442,7 +442,7 @@ export const companionBoost = (classLevel, content) => classLevelFactor(classLev
 export function companionCombatant(companion, { hp, area, id = 'a1', classLevel = 0 } = {}, content) {
   // Its form's portrait stays off: a companion keeps its own look (896 A).
   const character = { ...companionCharacter(companion, content), lockLevel: classLevel };
-  const { evolution: _form, ...unit } = playerCombatant({ character, equipped: companion.gear, hp, name: companion.name, area, id }, content);
+  const { evolution: _form, ...unit } = playerCombatant({ character, equipped: companion.gear, hp, name: companion.name, area, id, levelWeapon: false }, content);
   const bonus = traitBonuses(companion, content);
   const bond = bondBonus(companion, content);
   // Its blows (its weapon, as a creature's grow) and its HP, `boost` times.
