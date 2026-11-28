@@ -1885,11 +1885,6 @@
       "id": "0.5.42",
       "title": "Wersja 0.5.42",
       "body": "- Rzemiosło: przedmioty poniżej 100. poziomu biorą teraz mniej części, kamienia i rudy, tym mniej, im niższy poziom. Na przykład legendarny hełm na 25. poziomie bierze 3 Bursztyny zamiast 6. Od 100. poziomu koszt się nie zmienia."
-    },
-    {
-      "id": "0.5.43",
-      "title": "Wersja 0.5.43",
-      "body": "- Od 25. poziomu postaci broń liczy się w walce bliżej poziomu postaci: broń wyższa od postaci daje mniejszą przewagę, a starsza mniej traci. Ulepszenia, gwiazdki, kamień i Tier liczą się jak dotąd. Na karcie broni widać, jak liczy się w walce, np. „W walce liczy się jak broń 110. poziomu”."
     }
   ]
 }

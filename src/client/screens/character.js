@@ -2443,9 +2443,6 @@ export function itemDetails(item, { small = false } = {}) {
       // The level lock: from which level of the character or the class,
       // whichever is higher, it is worn (wearLevelFor in items.js).
       item.wearLevel && h('li', { class: 'item-classes', text: t('Od {level}. poziomu postaci albo klasy', { level: item.wearLevel }) }),
-      // A weapon that counts nearer the character's level in its fights
-      // (1281 A; fightLevel, from the server for the character's own items).
-      item.fightLevel && h('li', { class: 'item-classes', text: t('W walce liczy się jak broń {level}. poziomu', { level: item.fightLevel }) }),
       // Raised by the Kowal, once per item (the author, 12.11.2026).
       item.raised && h('li', { class: 'item-classes', text: t('Kowal już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
       item.price !== undefined && h('li', { class: 'item-price', text: t('U złomiarza: {gold} złota', { gold: formatNumber(item.price) }) }),

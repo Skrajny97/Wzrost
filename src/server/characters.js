@@ -14,9 +14,7 @@ import {
   classLevelRate,
   addBonuses,
   blessingPlan,
-  countedLevel,
   gearKey,
-  gearLevel,
   gearLists,
   gearSetCount,
   gearSetIds,
@@ -1801,24 +1799,11 @@ export function characterView(player, now) {
     const lines = propertiesAs(item, key, content());
     return lines && canUse(item.base, key, content()) ? { propertiesAs: lines } : {};
   };
-  // The level a weapon counts as in the character's fights (1281 A,
-  // balance.items.weaponLevel: halfway to the level of the items a
-  // character of its level usually wears, from the rule's level on), for
-  // its card's „W walce liczy się jak broń 110. poziomu”; nothing where it
-  // counts at its own level.
-  const weaponRule = content().balance.items.weaponLevel;
-  const usualLevel = weaponRule && character.level >= weaponRule.fromLevel ? gearLevel(character.level, content()) : null;
-  const fightLevel = (item) => {
-    if (usualLevel === null || item.slot !== 'weapon' || typeof item.level !== 'number') return {};
-    const counted = Math.round(countedLevel(item.level, usualLevel, weaponRule));
-    return counted === item.level ? {} : { fightLevel: counted };
-  };
   // An item as the page shows it; one of the bag or worn also with its star.
   const itemOf = (item) => ({
     id: item.id,
     ...itemView(item, content(), { sellBonus, upgradeCap, materials, anvilDiscount, anvilWeek }),
     ...countedLines(item),
-    ...fightLevel(item),
     salvage: salvage(item),
   });
   const toItem = (item) => ({ ...itemOf(item), ...(favorites.has(item.id) && { favorite: true }) });

@@ -3384,6 +3384,12 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.44 (28.11.2026): cofnięta zmiana broni z 0.5.43
+
+## Cofnięcie 1281 A (28.11.2026)
+
+Autor po wdrożeniu: „Ale to jest bez sensu ta zmiana z tymi broniami co wdrożyłeś ja nie doczytałem cofnij to jesli mozesz”. Wersja 0.5.44 przywraca stan sprzed 0.5.43: broń znów liczy się w każdej walce według własnego poziomu. Z gry zniknęły klucz `items.weaponLevel` w `data/balance.json`, mechanizm w silniku (`countedLevel`, `weaponLevelFactor`, opcja `levelWeapon`) i wiersz „W walce liczy się jak broń … poziomu” na karcie broni. Szkic wpisu „Co nowego?” wersji 0.5.43 usunięty. Analiza z sekcji niżej zostaje do wglądu: co do obrażeń gracz miał rację, co do wygranych nie.
+
 ## Wersja 0.5.43 (28.11.2026): broń liczy się w połowie drogi do poziomu postaci (1281 A)
 
 ## Broń a statystyki ekwipunku (1281, 28.11.2026)
@@ -3414,7 +3420,7 @@ Gracz (poz. 142): „Zauważyłem że eq i sama gra jest zależna od jednego ite
 8. **Wariant C (niepolecany, osobna zmiana w silniku):** cięższa statystyka główna tylko u postaci, 1 + 5 × P / (P + 3K). Reszta ekwipunku o stopień rzadsza +2,8–4,2% obrażeń zamiast +2,3–3,1%, na Arenie prawie bez zmian; zwykła postać −6,8% obrażeń na 10. poziomie, −3,7% na 25., +2,2% na 300.; Wojownik i Kapłan, z mniejszą statystyką główną, tracą 1–8% obrażeń, a Kapłan wygrywa na Arenie o 3–8 punktów mniej.
 9. **Testy:** `test/engine.test.js` (nowy: broń liczy się w połowie drogi w górę i w dół, od 25. poziomu, ulepszenie i Tier w całości, broń towarzysza w całości, `countedLevel` także dla B), `test/review-engine.test.js` (walka liczy obrażenia z karty broni na poziomie, jakim broń się liczy), `test/evolution-gear.test.js` (kostur Nekromanty realistycznego gracza jest poziom niżej od postaci, więc liczy się o pół poziomu wyżej).
 10. **Pliki:** `data/balance.json`, `data/schemas/balance.schema.json`, `src/engine/formulas.js`, `src/engine/combatant.js` (`weaponLevelFactor`, `itemWeapon`, `levelWeapon` w `playerCombatant`), `src/engine/companions.js`, testy z punktu 9. Po angielsku: w grze nie ma nowych tekstów.
-11. **Wybór autora:** wariant A, na stronie ocen (1281, 28.11.2026). B i C odrzucone.
+11. **Wybór autora:** wariant A, na stronie ocen (1281, 28.11.2026). B i C odrzucone. Wdrożony w 0.5.43 i cofnięty w 0.5.44 (wyżej).
 
 ## Wersja 0.5.42 (28.11.2026): koszty Rzemiosła rosną z poziomem przedmiotu
 

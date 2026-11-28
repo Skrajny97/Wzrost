@@ -598,14 +598,9 @@ describe('sound', () => {
         const worn = upgradedItem(weapon, content);
         // A form that hits by a share of its weapons' damage (988,
         // weaponDamage: the Nekromanta's kostury by 0.8) counts it in the
-        // fight; the stats screen shows the damage as the fight does. The
-        // card's numbers count at the level the weapon counts as, nearer the
-        // character's (1281, weaponLevelFactor).
-        const rule = content.balance.items.weaponLevel;
-        const factor = rule && character.level >= rule.fromLevel ? engine.weaponLevelFactor(content.basesById[worn.base], worn.level, engine.gearLevel(character.level, content), content) : 1;
-        const counted = (value) => (factor === 1 ? value : Math.max(1, Math.round(value * factor)));
+        // fight; the stats screen shows the damage as the fight does.
         const share = engine.gearDamageOf(engine.gearKey(character.classId, character.evolution, content), content);
-        const [min, max] = share === 1 ? [counted(worn.damage.min), counted(worn.damage.max)] : [Math.max(1, Math.round(counted(worn.damage.min) * share)), Math.max(1, Math.round(counted(worn.damage.max) * share))];
+        const [min, max] = share === 1 ? [worn.damage.min, worn.damage.max] : [Math.max(1, Math.round(worn.damage.min * share)), Math.max(1, Math.round(worn.damage.max * share))];
         if (unit.weapon.min !== min || unit.weapon.max !== max) wrong.push(`weapon ${weapon.base}: card ${worn.damage.min}–${worn.damage.max}, fight ${unit.weapon.min}–${unit.weapon.max}`);
       }
     }

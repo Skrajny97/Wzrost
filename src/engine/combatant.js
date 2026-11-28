@@ -4,7 +4,7 @@
 
 import { coreEffects } from './core.js';
 import { evolutionOf, perClassLevelOf } from './evolutions.js';
-import { budget, cappedChance, countedLevel, damageScale, maxHp, maxMana, potionBonus, speed, weaponDamage } from './formulas.js';
+import { budget, cappedChance, damageScale, maxHp, maxMana, potionBonus, speed, weaponDamage } from './formulas.js';
 import { gearDamageOf, gearElementOf, gearKey, statAsOf, weaponScalingOf } from './gear.js';
 import { upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
@@ -47,15 +47,11 @@ export const challengeMode = (hard, level, content) => (hard ? (challengeAt(leve
 // raises or lowers a stat (`weekStats`, weekFighter in weeks.js) has those
 // shares too. `manaCost`: the skills' cost rule asked for (the players'
 // duels: balance.skills.duelManaCost), else the game's (manaCostRule).
-// `levelWeapon`: whether its weapon's item level counts nearer the level
-// of the items a character of its level usually wears (1281,
-// weaponLevelFactor); false for a companion, who wears its character's
-// finds and whose strength its own curve sets (companionCombatant).
 /**
- * @param {{ character: Character, equipped: Item[], hp?: number | null, name: string, area?: Area | null, id?: string, side?: string, statBoost?: Record<string, number> | null, skillStatWeight?: number | null, manaCost?: { base: number, share: number, manaShareFactor?: number } | null, levelWeapon?: boolean }} fighter
+ * @param {{ character: Character, equipped: Item[], hp?: number | null, name: string, area?: Area | null, id?: string, side?: string, statBoost?: Record<string, number> | null, skillStatWeight?: number | null, manaCost?: { base: number, share: number, manaShareFactor?: number } | null }} fighter
  * @param {Content} content
  */
-export function playerCombatant({ character, equipped: worn, hp, name, area, id = 'a0', side = 'ally', statBoost = null, skillStatWeight = null, manaCost = null, levelWeapon = true }, content) {
+export function playerCombatant({ character, equipped: worn, hp, name, area, id = 'a0', side = 'ally', statBoost = null, skillStatWeight = null, manaCost = null }, content) {
   const balance = content.balance;
   // No item worn above the level lock counts in a fight (wornNow in
   // items.js), its weapon neither: also a defender's of the Arena or a
@@ -77,12 +73,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // Cień's HP and speed).
   const share = gearDamageOf(key, content);
   const element = gearElementOf(key, content);
-  // A weapon's item level counts nearer the usual one of the character's
-  // level (1281, balance.items.weaponLevel), from the rule's level on, so
-  // the start of the game stays as it was.
-  const levelRule = balance.items.weaponLevel;
-  const usual = levelWeapon && levelRule && character.level >= levelRule.fromLevel ? gearLevel(character.level, content) : null;
-  const held = weaponItem ? itemWeapon(weaponItem, content, usual) : null;
+  const held = weaponItem ? itemWeapon(weaponItem, content) : null;
   const weapon = held
     ? {
         ...held,
@@ -246,44 +237,13 @@ function poweredParams(params, power) {
   return out;
 }
 
-// How much of its damage a character's weapon of item level `level` brings
-// to a fight (1281, balance.items.weaponLevel): its base's average damage at
-// the level it counts as (countedLevel; `usual`, the level of the items a
-// character of its level usually wears, gearLevel), with the base's
-// later-Tier bonus in the middle of its range, over the same at its own
-// level. So its upgrades, stars, gem and Tier count whole, and only its
-// item level counts nearer the character's. 1 at the usual level or
-// without the rule.
-/**
- * @param {Record<string, any>} base
- * @param {number} level
- * @param {number} usual
- * @param {Content} content
- * @returns {number}
- */
-export function weaponLevelFactor(base, level, usual, content) {
-  const balance = content.balance;
-  const counted = countedLevel(level, usual, balance.items.weaponLevel);
-  if (counted === level) return 1;
-  const bonus = base.bonus ? (base.bonus.min + base.bonus.max) / 2 : 0;
-  /** @param {number} itemLevel */
-  const at = (itemLevel) => weaponDamage(budget(itemLevel, content.rarities[0].budget, balance), base.damageFactor, balance) + bonus;
-  return at(counted) / at(level);
-}
-
-// `usual`: the level of the items a character usually wears at its level,
-// for weaponLevelFactor; null for a weapon that counts at its own level.
 /**
  * @param {Item} worn
  * @param {Content} content
- * @param {number | null} [usual]
  */
-function itemWeapon(worn, content, usual = null) {
+function itemWeapon(worn, content) {
   const item = upgradedItem(worn, content);
   const base = content.basesById[item.base];
-  const factor = usual === null || typeof item.level !== 'number' ? 1 : weaponLevelFactor(base, item.level, usual, content);
-  /** @param {number} value */
-  const counted = (value) => (factor === 1 ? value : Math.max(1, Math.round(value * factor)));
   return {
     // The item's base and its family: the weapon the playback shows in a
     // blade's blow and how it swings (arena-fx.js).
@@ -295,8 +255,8 @@ function itemWeapon(worn, content, usual = null) {
     sound: base.sound,
     element: item.element,
     scaling: base.scaling,
-    min: counted(item.damage.min),
-    max: counted(item.damage.max),
+    min: item.damage.min,
+    max: item.damage.max,
     // The Zaklinaczka's zaklęcie żywiołu: a share of every blow in an
     // element (settlement.js, combat.js).
     ...(item.imbue?.share && { imbue: item.imbue }),
