@@ -1895,6 +1895,11 @@
       "id": "0.5.46",
       "title": "Wersja 0.5.46",
       "body": "- Opis Mądrości w Statystykach mówi teraz dokładnie, co ona daje: manę, mocniejsze leczenie czarów, które mają Mądrość w opisie, mocniejsze mikstury, więcej HP po wygranej walce u Kleryka i silniejsze przywołańce Pradruida i Ojca Puszczy."
+    },
+    {
+      "id": "0.5.47",
+      "title": "Wersja 0.5.47",
+      "body": "- Opisy wszystkich statystyk w Statystykach mówią teraz dokładnie, co dają: ile HP, many i pancerza za punkt, jak działa szybkość, unik, trafienia krytyczne i odporność na efekty, gdzie są limity i co daje statystyka, której Twoja broń nie używa."
     }
   ]
 }

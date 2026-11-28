@@ -3384,6 +3384,8 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.47 (28.11.2026): precyzyjne opisy wszystkich statystyk
+
 ## Precyzyjne opisy statystyk (28.11.2026)
 
 Autor: „Ogólnie te opisy statystyk zrób jak najbardziej precyzyjne to możliwe”, a o opisie Mądrości z 0.5.46: „ten opis powinien być bardziej ogólny np. "niektóre Przywołańce" itp.”. Opisy pod statystykami w Statystykach (`combat` w `data/stats.json` i `data/en/stats.json`, `effect` w `src/server/characters.js`, `span.stat-effect` w `src/client/screens/stats.js`) mówią teraz dokładnie, co daje każda statystyka: liczby tam, gdzie są proste, górne granice i to, że kolejne punkty dają mniej. Co do miejsc są ogólne: nie wymieniają umiejętności, form ani ewolucji („niektóre czary leczące”, „niektóre przywołańce”, „u niektórych ewolucji także łukiem”), a klasę tylko wtedy, gdy coś należy do całej klasy (Kleryk). Statystyka, którą forma liczy jako inną, dalej mówi zamiast opisu „Każdy punkt liczy się u Ciebie jako …” (988). Sprawdzone w kodzie:
