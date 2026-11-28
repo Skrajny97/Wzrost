@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { autoDistribute, autoPointsOf, canUse, computeStats, createRng, gearKey, gearLists, gearWearers, generateItem, itemView, playerCombatant, randomItem, regearItem, upgradedItem } from '../src/engine/index.js';
+import { autoDistribute, autoPointsOf, canUse, computeStats, createRng, gearKey, gearLevel, gearLists, gearWearers, generateItem, itemView, playerCombatant, randomItem, regearItem, upgradedItem, weaponLevelFactor } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -103,10 +103,14 @@ describe('Ewolucje, które zmieniają broń (988)', () => {
     assert.equal(playerCombatant({ character: poisoner, equipped: dagger, name: 'Mira' }, content).weapon.scaling, 'dexterity');
     // The speed from Intelekt, as a Cień's from its Zręczność.
     assert.ok(unit.speed > 1.5, String(unit.speed));
-    // The kostur hits by weaponDamage of its numbers, its upgrade in them.
+    // The kostur hits by weaponDamage of its numbers, its upgrade in them,
+    // at the level it counts as, nearer the character's (1281: the realistic
+    // player's weapon is a level below it).
     const held = upgradedItem(equipped.find((item) => item.slot === 'weapon'), content);
+    const factor = weaponLevelFactor(content.basesById[held.base], held.level, gearLevel(character.level, content), content);
+    assert.ok(factor > 1 && factor < 1.01, String(factor));
     assert.equal(necromancer.weaponDamage, 0.8);
-    assert.deepEqual([unit.weapon.min, unit.weapon.max], [Math.round(held.damage.min * 0.8), Math.round(held.damage.max * 0.8)]);
+    assert.deepEqual([unit.weapon.min, unit.weapon.max], [Math.round(Math.round(held.damage.min * factor) * 0.8), Math.round(Math.round(held.damage.max * factor) * 0.8)]);
   });
 });
 

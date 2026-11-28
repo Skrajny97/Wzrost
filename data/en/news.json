@@ -1504,6 +1504,10 @@
     "0.5.42": {
       "title": "Version 0.5.42",
       "body": "- Crafting: items below level 100 now take fewer parts, less stone and less ore, the lower their level the fewer. For example, a legendary helmet at level 25 takes 3 Amber instead of 6. From level 100 on the cost is unchanged."
+    },
+    "0.5.43": {
+      "title": "Version 0.5.43",
+      "body": "- From character level 25, a weapon counts closer to your character's level in fights: a weapon above your level gives a smaller edge, and an older one loses less. Upgrades, stars, gems and Tier count as before. A weapon's card shows how it counts, e.g. \"In fights it counts as a level 110 weapon\"."
     }
   }
 }
