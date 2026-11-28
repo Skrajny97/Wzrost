@@ -1512,6 +1512,10 @@
     "0.5.46": {
       "title": "Version 0.5.46",
       "body": "- The Wisdom description in Stats now says exactly what it does: mana, more healing from spells that name Wisdom in their description, stronger potions, more HP after a won fight for a Cleric, and stronger summons for the Elder Druid and the Father of the Wilds."
+    },
+    "0.5.47": {
+      "title": "Version 0.5.47",
+      "body": "- All stat descriptions in Stats now say exactly what they do: how much HP, mana and armour per point, how speed, dodge, critical hits and effect resistance work, where the limits are, and what a stat your weapon does not use gives."
     }
   }
 }
