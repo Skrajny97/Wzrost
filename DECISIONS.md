@@ -3384,6 +3384,10 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.48 (28.11.2026): opisy statystyk bez „każdy kolejny punkt daje trochę mniej”
+
+Autor o opisie Zręczności: „Każdy kolejny punkt daje trochę mniej szybkości i uniku - to bez sensu”. To zdanie znika ze wszystkich opisów (Zręczność, Wytrzymałość, Percepcja, Wola, PL i EN). Zostają limity („najwyżej 30%” itd.).
+
 ## Wersja 0.5.47 (28.11.2026): precyzyjne opisy wszystkich statystyk
 
 ## Precyzyjne opisy statystyk (28.11.2026)
