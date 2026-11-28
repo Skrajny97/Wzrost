@@ -1890,6 +1890,11 @@
       "id": "0.5.45",
       "title": "Wersja 0.5.45",
       "body": "- Broń daje teraz mniej, a statystyka główna więcej. Od 50. poziomu postaci połowa obrażeń ciosu pochodzi z broni, a połowa z Siły, Zręczności albo Intelektu, tej, z którą bije Twoja broń. Między 25. a 50. poziomem ta część rośnie stopniowo. Lepsza broń daje mniej więcej połowę dawnej przewagi, a statystyka główna z ekwipunku i z rozdanych punktów około trzy razy więcej niż dotąd. Średnie obrażenia postaci zostają takie jak dotąd."
+    },
+    {
+      "id": "0.5.46",
+      "title": "Wersja 0.5.46",
+      "body": "- Opis Mądrości w Statystykach mówi teraz dokładnie, co ona daje: manę, mocniejsze leczenie czarów, które mają Mądrość w opisie, mocniejsze mikstury, więcej HP po wygranej walce u Kleryka i silniejsze przywołańce Pradruida i Ojca Puszczy."
     }
   ]
 }
