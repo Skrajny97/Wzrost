@@ -38,7 +38,7 @@
     "id": "wisdom",
     "name": "Mądrość",
     "accusative": "Mądrość",
-    "combat": "Mana, skuteczność leczenia. Mikstury leczenia i many działają mocniej.",
+    "combat": "Mana. Mocniej leczą czary, które mają Mądrość w opisie, np. Modlitwa o zdrowie. Mikstury leczenia i many działają mocniej. Kleryk odzyskuje więcej HP po wygranej walce na wyprawie. Przywołańce Pradruida i Ojca Puszczy są silniejsze.",
     "events": "Intencje zwierząt i duchów lasu."
   },
   {

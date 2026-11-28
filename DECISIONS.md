@@ -3384,6 +3384,20 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.46 (28.11.2026): dokładny opis Mądrości
+
+## Opis Mądrości (28.11.2026)
+
+Gracz (poz. 199): „Podnoszenie statystyki mądrość dodaje skuteczność leczenia czaru? Bo nie jest napisane precyzyjnie”. Dotąd opis mówił „Mana, skuteczność leczenia”, a Mądrość nie wzmacnia każdego leczenia. Sprawdzone w kodzie, co daje:
+
+1. Manę (`maxMana`).
+2. Dodatkowe HP tylko w czarach leczących z `wisdomPerHp`, których opis to mówi: Modlitwa o zdrowie, Odnowa, Wielka odnowa i Cudowne uzdrowienie (1 HP za każde 10 punktów), Boskie uzdrowienie i Tchnienie życia (1 HP za każde 8). Pozostałe leczenia liczą się tylko od maks. HP.
+3. Mocniejsze mikstury leczenia i many (`potionBonus`).
+4. U Kleryka większy udział HP odzyskanego po wygranej walce na wyprawie (`recovery.perWisdom`).
+5. U Pradruida i Ojca Puszczy silniejsze przywołańce (`wisdomPer`).
+
+Nowy opis w Statystykach (PL i EN) wymienia to wszystko.
+
 ## Wersja 0.5.45 (28.11.2026): broń daje mniej, statystyka główna więcej
 
 ## Broń daje mniej, statystyka główna więcej (28.11.2026)

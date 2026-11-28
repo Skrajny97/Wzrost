@@ -1508,6 +1508,10 @@
     "0.5.45": {
       "title": "Version 0.5.45",
       "body": "- Weapons now give less and the main stat gives more. From character level 50, half of a blow's damage comes from the weapon and half from Strength, Dexterity or Intellect, whichever your weapon hits with. Between levels 25 and 50 this part grows step by step. A better weapon gives about half of its old edge, and the main stat from your gear and points about three times more than before. A character's average damage stays as it was."
+    },
+    "0.5.46": {
+      "title": "Version 0.5.46",
+      "body": "- The Wisdom description in Stats now says exactly what it does: mana, more healing from spells that name Wisdom in their description, stronger potions, more HP after a won fight for a Cleric, and stronger summons for the Elder Druid and the Father of the Wilds."
     }
   }
 }
