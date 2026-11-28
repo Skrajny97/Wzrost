@@ -136,6 +136,13 @@
 // trait's `wisdomPower` false); in a players' duel every summon's HP counts
 // from the HP before the duel's factor (`baseMaxHp`), and what a shield
 // took counts as dealt (`dealt`, the duel's judge).
+//
+// Wola (28.11.2026) keeps off every control effect of another unit's, as it
+// keeps off a creature's stun: a stun, a freeze, a blindness, a slow, a
+// chill or a silence from a blow, a skill, a trait, a stance, a shield or a
+// summon lands on a character's side with its chance less the target's Will
+// (lands). A creature keeps off only what it did before, so the
+// explorations go as they went.
 
 // The Rdzeń's large Artefakty (core.js) and the blessings of the Labirynt
 // Systemu (labyrinth.js) shape a unit with a few marks of its own: a share
@@ -149,7 +156,7 @@
 
 import { cappedChance, reduction } from './formulas.js';
 import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
-import { say } from './text.js';
+import { say, word } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Unit A fighter in a fight: a character, a creature, a companion or a summon, with its state. */
@@ -448,6 +455,25 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // What of `amount` a unit can lose: all of it, but 1 HP stays with an
   // unstoppable one, so the log tells what it lost.
   const bearable = (/** @type {Unit} */ unit, /** @type {number} */ amount) => (unstoppable(unit) ? Math.min(amount, Math.max(0, unit.hp - 1)) : amount);
+  // Wola: the share of `actor`'s effects `target` keeps off, by its Will
+  // against `actor`'s level, at most willCap.
+  const willOf = (/** @type {Unit} */ actor, /** @type {Unit} */ target) => cappedChance(target.willRating, actor.level, tuning.willCap, balance);
+  // Wola keeps off every control effect too (the author, 28.11.2026: „Wola
+  // powinna chronić przed zamrożeniem i innymi efektami kontroli”): a stun,
+  // a freeze, a blindness, a slow, a chill or a silence of another unit's,
+  // from its blow, skill, trait, stance, shield or summon, lands with its
+  // chance less the target's Will. Only a character's side keeps them off
+  // so (characters, the members of a Drużyna, the Arena's and the guild
+  // wars' rivals, mercenaries, companions); a creature's Will keeps off
+  // what it always did (an effect over time, applyDot), so the explorations
+  // go as before. A sure effect on a target without Will draws no number.
+  const lands = (/** @type {Unit} */ actor, /** @type {Unit} */ target, chance = 1) => {
+    const odds = chance * (1 - (target.monsterId ? 0 : willOf(actor, target)));
+    return odds >= 1 || rng.chance(odds);
+  };
+  // A control effect that takes or puts off moves (a stun, a freeze, a
+  // slow, a silence): never on an unstoppable unit.
+  const stops = (/** @type {Unit} */ actor, /** @type {Unit} */ target, chance = 1) => !unstoppable(target) && lands(actor, target, chance);
   const damage = (/** @type {Unit} */ target, /** @type {number} */ amount, /** @type {string | undefined} */ source) => {
     target.hp = Math.max(unstoppable(target) ? 1 : 0, target.hp - amount);
     if (source) dealt[source] += amount;
@@ -512,6 +538,31 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // Mana enough for `need`, from a mana potion when short of it.
   const manaFor = (/** @type {Unit} */ unit, /** @type {number} */ need, /** @type {number} */ t) => unit.mana >= need || (Boolean(unit.potions?.mana) && drink(unit, 'mana', t) && unit.mana >= need);
 
+  // The names of `list` for a line: "A, B i C" ("A, B and C").
+  const named = (/** @type {Unit[]} */ list) => {
+    const names = list.map((unit) => unit.name);
+    return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')}${word(content, ' i ')}${names.at(-1)}`;
+  };
+  // Odwrócenie losu and Przeznaczenie: every foe of `actor` loses its next
+  // move, but its Will may keep that off (stops). The line names the foes
+  // that lost it, unless all of them did, and is gone when none did.
+  const stopFoes = (/** @type {Unit} */ actor, /** @type {Skill} */ skill, /** @type {number} */ t) => {
+    const living = units.filter((foe) => foe.side !== actor.side && foe.hp > 0);
+    const stopped = living.filter((foe) => stops(actor, foe));
+    for (const foe of stopped) foe.next += foe.interval;
+    if (stopped.length === 0) return;
+    const words = stopped.length === living.length ? 'fateReversed' : stopped.length === 1 ? 'fateReversedOne' : 'fateReversedMany';
+    log(() => ({
+      t,
+      kind: 'skill',
+      actor: actor.id,
+      skill: skill.id,
+      skillName: skill.name,
+      targets: stopped.map((foe) => foe.id),
+      text: say(texts, words, actions, { actor: actor.name, skill: skill.name, targets: named(stopped) }),
+    }));
+  };
+
   // Cud: the moment a member of the party faints, a member with the miracle
   // and mana for it (the fainted one too) raises it, once a fight.
   const miracle = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
@@ -544,11 +595,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           if (healed > 0) log(() => ({ t, kind: 'heal', actor: saint.id, target: member.id, skill: skill.id, skillName: skill.name, amount: healed, hp: member.hp, text: say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount: healed }) }));
         }
       }
-      if (p.stunFoes) {
-        const foes = units.filter((foe) => foe.side !== unit.side && foe.hp > 0 && !unstoppable(foe));
-        for (const foe of foes) foe.next += foe.interval;
-        log(() => ({ t, kind: 'skill', actor: saint.id, skill: skill.id, skillName: skill.name, targets: foes.map((foe) => foe.id), text: say(texts, 'fateReversed', actions, { actor: saint.name, skill: skill.name }) }));
-      }
+      if (p.stunFoes) stopFoes(saint, skill, t);
       return true;
     }
     return false;
@@ -983,8 +1030,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // or, by a negative number, shorter (Ałatyr), never below one move.
   const applyDot = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {Dot} */ dot, /** @type {number} */ raw, /** @type {number} */ t, /** @type {Vars} */ vars) => {
     if (target.cured?.includes(dot.effect)) return;
-    const resisted = cappedChance(target.willRating, actor.level, tuning.willCap, balance);
-    if (!rng.chance(dot.chance * (1 - resisted))) return;
+    if (!rng.chance(dot.chance * (1 - willOf(actor, target)))) return;
     const effect = content.effectsById[dot.effect];
     const feat = evolving ? actor.feat : null;
     const toxic = feat?.kind === 'toxins' && effect.id === 'poisoned';
@@ -1020,9 +1066,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // slow) times as late, as after a skill's slow. The place's trait may put
   // it off by a share longer (`slowLonger`: Rumowisko), on both sides.
   const applySlow = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {Record<string, any>} */ slow, /** @type {number} */ t, /** @type {Vars} */ vars) => {
-    if (unstoppable(target)) return;
-    const resisted = cappedChance(target.willRating, actor.level, tuning.willCap, balance);
-    if (!rng.chance(slow.chance * (1 - resisted))) return;
+    if (!stops(actor, target, slow.chance)) return;
     const effect = content.effectsById[slow.effect];
     target.next += (slow.slow / (1 - slow.slow)) * target.interval * (1 + (trait?.slowLonger?.[effect.id] ?? 0));
     log(() => ({ t, kind: 'slow', actor: actor.id, targets: [target.id], effect: effect.name, element: effect.element, text: say(texts, 'mired', actions, { ...vars, effect: effect.name }) }));
@@ -1031,9 +1075,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // Ogłuszenie (a creature's `stun`, Nawia): the target's Will may keep it
   // off, as with a mire; otherwise it loses its next move.
   const applyStun = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {Record<string, any>} */ stun, /** @type {number} */ t, /** @type {Vars} */ vars) => {
-    if (unstoppable(target)) return;
-    const resisted = cappedChance(target.willRating, actor.level, tuning.willCap, balance);
-    if (!rng.chance(stun.chance * (1 - resisted))) return;
+    if (!stops(actor, target, stun.chance)) return;
     target.next += target.interval;
     log(() => ({ t, kind: 'stun', target: target.id, label: stun.label, hp: target.hp, text: say(texts, 'stun', actions, vars) }));
   };
@@ -1042,9 +1084,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // off; otherwise its next move is its plain blow, without a skill. Shown
   // on its card until that move, as a mire is.
   const applySilence = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {Record<string, any>} */ silence, /** @type {number} */ t, /** @type {Vars} */ vars) => {
-    if (unstoppable(target)) return;
-    const resisted = cappedChance(target.willRating, actor.level, tuning.willCap, balance);
-    if (!rng.chance(silence.chance * (1 - resisted))) return;
+    if (!stops(actor, target, silence.chance)) return;
     target.silenced = true;
     log(() => ({ t, kind: 'slow', actor: actor.id, targets: [target.id], effect: silence.label, silence: true, text: say(texts, 'silenced', actions, vars) }));
   };
@@ -1553,17 +1593,19 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     damage(target, amount, actor.id);
     // A slow of 30% puts the next move off as a skill's slow does (1 / (1 -
     // slow) times as late): the spark of Gromowe groty on its target, and
-    // Lodowa zbroja on the one who struck it.
+    // Lodowa zbroja on the one who struck it. Each with the one whose slow
+    // it is, against whose level the slowed one's Will keeps it off (lands).
+    /** @type {[Unit, number, Unit][]} */
     const slowed = [];
-    if (spark && feat.slow && target.hp > 0) slowed.push([target, feat.slow]);
-    if (absorbed && target.shield?.slow && actor.hp > 0) slowed.push([actor, target.shield.slow]);
+    if (spark && feat.slow && target.hp > 0) slowed.push([target, feat.slow, actor]);
+    if (absorbed && target.shield?.slow && actor.hp > 0) slowed.push([actor, target.shield.slow, target]);
     // Przebudzenie dębu: the oak's roots hold the foe it struck.
-    if (move.root && target.hp > 0) slowed.push([target, move.root]);
+    if (move.root && target.hp > 0) slowed.push([target, move.root, actor]);
     // Tarcza żywiołów: the one who struck it burns, slows down or is
     // shocked, one of the three at random.
     const retort = absorbed && target.shield?.retort && actor.hp > 0 ? target.shield.retort : null;
     const element3 = retort ? rng.int(0, 2) : -1;
-    if (element3 === 1) slowed.push([actor, retort.frost]);
+    if (element3 === 1) slowed.push([actor, retort.frost, target]);
     // Millstone tears off a share of the target's armour for good.
     const shred = move.armorShred && target.hp > 0 ? Math.round(target.armor * move.armorShred) : 0;
     if (shred) target.armor -= shred;
@@ -1594,8 +1636,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         (shred ? ` ${say(texts, 'armorShred', actions, { percent: Math.round(move.armorShred * 100) })}` : '') +
         (absorbed ? ` ${say(texts, 'absorbed', actions, { absorbed })}` : ''),
     }));
-    for (const [unit, slow] of slowed) {
-      if (unstoppable(unit)) continue;
+    for (const [unit, slow, source] of slowed) {
+      if (!stops(source, unit)) continue;
       unit.next += (slow / (1 - slow)) * unit.interval;
       const rooted = unit === target && slow === move.root;
       log(() => ({ t, kind: 'slow', actor: actor.id, targets: [unit.id], text: say(texts, rooted ? 'rooted' : 'slowOne', actions, { target: unit.name }) }));
@@ -1614,7 +1656,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       log(() => ({ t, kind: 'hit', actor: actor.id, target: unit.id, damage: leap, hp: unit.hp, sweep: true, text: say(texts, 'sparkJump', actions, leapVars) }));
       if (unit.hp === 0) fell(unit, t, leapVars);
       // Krew Peruna (`slowLeaps`): each leap slows the one it struck too.
-      else if (feat.slowLeaps && feat.slow && !unstoppable(unit)) {
+      else if (feat.slowLeaps && feat.slow && stops(actor, unit)) {
         unit.next += (feat.slow / (1 - feat.slow)) * unit.interval;
         log(() => ({ t, kind: 'slow', actor: actor.id, targets: [unit.id], text: say(texts, 'slowOne', actions, { target: unit.name }) }));
       }
@@ -1625,7 +1667,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (element3 === 0) {
       const ownRaw = ((target.weapon.min + target.weapon.max) / 2) * target.damageScale;
       applyDot(target, actor, { effect: 'burning', chance: 1, power: retort.burn, ticks: Math.round(retort.burnTicks) }, ownRaw, t, { actor: target.name, target: actor.name });
-    } else if (element3 === 2 && rng.chance(retort.shock) && !unstoppable(actor)) {
+    } else if (element3 === 2 && stops(target, actor, retort.shock)) {
       actor.next += actor.interval;
       log(() => ({ t, kind: 'stun', target: actor.id, label: retort.label, hp: actor.hp, text: say(texts, 'stun', actions, { target: actor.name }) }));
     }
@@ -1658,7 +1700,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       const next = behind(target, foesOf(actor));
       if (next) strike(actor, next, t, { power: feat.pierce, undodgeable: true, pierced: true });
     }
-    if (evolving && target.guard?.freeze && target.moves < target.guard.until && !move.counter && actor.hp > 0 && rng.chance(target.guard.freeze) && !unstoppable(actor)) {
+    if (evolving && target.guard?.freeze && target.moves < target.guard.until && !move.counter && actor.hp > 0 && stops(target, actor, target.guard.freeze)) {
       actor.next += actor.interval;
       log(() => ({ t, kind: 'stun', target: actor.id, label: target.guard.freezeLabel, hp: actor.hp, text: say(texts, 'frozenMove', actions, { target: actor.name }) }));
     }
@@ -1698,10 +1740,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (weapon.stun && !move.counter) applyStun(actor, target, weapon.stun, t, vars);
     if (weapon.silence && !move.counter) applySilence(actor, target, weapon.silence, t, vars);
     // Trzęsienie ziemi stuns only the foes in the foremost row (its chance
-    // drawn for them alone).
+    // drawn for them alone). The target's Will may keep the stun off once it
+    // came (stops), as a creature's.
     const front = !move.stunFront || foremost(foesOf(actor)).includes(target);
     const boulder = Boolean(move.frontStun) && foremost(foesOf(actor)).includes(target) && rng.chance(move.frontStun);
-    if (((front && (move.stun || (move.stunChance && rng.chance(move.stunChance)))) || boulder) && !unstoppable(target)) {
+    if (((front && (move.stun || (move.stunChance && rng.chance(move.stunChance)))) || boulder) && stops(actor, target)) {
       // Kruszący cios: a stun of more than one move.
       const moves = Math.round(move.stunMoves ?? 1);
       target.next += target.interval * moves;
@@ -1712,22 +1755,26 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // family of foes for a few of their moves.
     const frosty = category === 'magical' && (spread ?? [element]).includes('frost');
     // Kataklizm chills deeper: the chilled strike weaker by its share.
+    // The target's Will may keep a chill off (lands), and a deeper one.
     const chills = move.chill || (feat?.kind === 'winter' && feat.frostChills && frosty);
-    if (chills && !target.chilled) {
-      target.chilled = { weaken: Math.max(feat?.kind === 'winter' ? feat.weaken : 0, move.chillWeaken ?? 0) };
-      const effect = content.effectsById.chilled;
-      log(() => ({ t, kind: 'effect', actor: actor.id, target: target.id, effect: effect.name, element: effect.element, hp: target.hp, text: say(texts, 'effectApplied', actions, { ...vars, effect: effect.name }) }));
-    } else if (chills && move.chillWeaken > target.chilled.weaken) target.chilled.weaken = move.chillWeaken;
+    if (chills && (!target.chilled || move.chillWeaken > target.chilled.weaken) && lands(actor, target)) {
+      if (target.chilled) target.chilled.weaken = move.chillWeaken;
+      else {
+        target.chilled = { weaken: Math.max(feat?.kind === 'winter' ? feat.weaken : 0, move.chillWeaken ?? 0) };
+        const effect = content.effectsById.chilled;
+        log(() => ({ t, kind: 'effect', actor: actor.id, target: target.id, effect: effect.name, element: effect.element, hp: target.hp, text: say(texts, 'effectApplied', actions, { ...vars, effect: effect.name }) }));
+      }
+    }
     // Szpon orła: the one it struck misses a share of its blows for a few
-    // of its moves.
-    if (move.blind) {
+    // of its moves, unless its Will keeps it off (lands).
+    if (move.blind && lands(actor, target)) {
       const turns = Math.round(move.blindTurns);
       target.blinded = { chance: move.blind, until: target.moves + turns };
       log(() => ({ t, kind: 'effect', actor: actor.id, target: target.id, effect: say(texts, 'blindEffect', actions, {}), hp: target.hp, text: say(texts, 'blinded', actions, { target: target.name, turns, chance: Math.round(move.blind * 100) }) }));
     }
     // Ogień niebios may blind the one it strikes; one blinded as hard and as
     // long already (by the same blow's Słup światła) is told so once.
-    if (feat?.blindChance && (spread ?? [element]).includes(feat.element) && rng.chance(feat.blindChance)) {
+    if (feat?.blindChance && (spread ?? [element]).includes(feat.element) && lands(actor, target, feat.blindChance)) {
       const turns = Math.round(feat.blindTurns);
       const held = target.blinded;
       if (!held || held.chance < feat.blind || held.until < target.moves + turns) {
@@ -1934,7 +1981,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const p = skill.params;
     const vars = { actor: actor.name, skill: skill.name, target: target.name };
     const base = { t, actor: actor.id, skill: skill.id, skillName: skill.name, targets: [target.id] };
-    if (p.tomb && !unstoppable(target)) {
+    if (p.tomb && stops(actor, target)) {
       const moves = Math.round(p.stunMoves ?? 2);
       target.next += target.interval * moves;
       target.frozen = { bonus: p.bonus, until: target.moves + 1 };
@@ -1972,7 +2019,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     }
     if (p.stunBehind && actor.hp > 0) {
       const next = behind(target, opponents);
-      if (next && !unstoppable(next)) {
+      if (next && stops(actor, next)) {
         next.next += next.interval;
         log(() => ({ t, kind: 'stun', target: next.id, label: p.stunLabel, hp: next.hp, skill: skill.id, skillName: skill.name, text: say(texts, 'stun', actions, { ...vars, target: next.name }) }));
       }
@@ -2055,11 +2102,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           // Cudowne uzdrowienie takes every bad effect off by itself.
           if (care > 1 || p.cleanse) cleanse(member, actor, t, Boolean(p.cleanse));
         }
-        // Odwrócenie losu: every foe loses its next move.
-        if (p.stunFoes) {
-          for (const foe of opponents) if (foe.hp > 0 && !unstoppable(foe)) foe.next += foe.interval;
-          log(() => ({ ...base, kind: 'skill', targets: opponents.filter((/** @type {Unit} */ unit) => unit.hp > 0).map((/** @type {Unit} */ unit) => unit.id), text: say(texts, 'fateReversed', actions, vars) }));
-        }
+        // Odwrócenie losu: every foe loses its next move (stopFoes).
+        if (p.stunFoes) stopFoes(actor, skill, t);
         // Odnowa goes on healing for a few of the healer's next moves, in a
         // fight with evolutions' state (the code review: a skill of an
         // evolution no longer on crashed the fight without it).
@@ -2293,9 +2337,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // A slow of 50% halves a hit enemy's speed until its next move: it
         // waits twice as long for it, 1 / (1 - slow) times. Only those the
         // sweep hit ("Każdy trafiony"): not one that vanished, blocked or
-        // dodged it, or whose summon took the blow.
+        // dodged it, or whose summon took the blow, nor one whose Will kept
+        // the slow off (stops).
         if (skill.params.slow && actor.hp > 0) {
-          const slowed = hit.filter((/** @type {Unit} */ unit) => unit.hp > 0 && !unstoppable(unit));
+          const slowed = hit.filter((/** @type {Unit} */ unit) => unit.hp > 0 && stops(actor, unit));
           const delay = skill.params.slow / (1 - skill.params.slow);
           for (const unit of slowed) unit.next += delay * unit.interval;
           if (slowed.length > 0) {
@@ -2584,11 +2629,17 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     }));
   }
 
-  // Wieczna zima: the foes of a Lodowy Bóg start the fight chilled.
+  // Wieczna zima: the foes of a Lodowy Bóg start the fight chilled, those
+  // whose Will does not keep it off (lands); the line names them, unless it
+  // is all of them, and is gone when it is none.
   for (const unit of evolving ? units : NO_SKILLS) {
     if (!unit.feat?.chillAll) continue;
-    for (const foe of units) if (foe.side !== unit.side) foe.chilled = { weaken: Math.max(foe.chilled?.weaken ?? 0, unit.feat.weaken ?? 0) };
-    log(() => ({ t: 0, kind: 'skill', actor: unit.id, skillName: unit.feat.name, targets: units.filter((foe) => foe.side !== unit.side).map((foe) => foe.id), text: say(texts, 'chilledStart', 0, { actor: unit.name, trait: unit.feat.name }) }));
+    const foes = units.filter((foe) => foe.side !== unit.side);
+    const chilled = foes.filter((foe) => lands(unit, foe));
+    for (const foe of chilled) foe.chilled = { weaken: Math.max(foe.chilled?.weaken ?? 0, unit.feat.weaken ?? 0) };
+    if (chilled.length === 0) continue;
+    const vars = { actor: unit.name, trait: unit.feat.name, targets: named(chilled) };
+    log(() => ({ t: 0, kind: 'skill', actor: unit.id, skillName: unit.feat.name, targets: chilled.map((foe) => foe.id), text: say(texts, chilled.length === foes.length ? 'chilledStart' : 'chilledStartSome', 0, vars) }));
   }
 
   // Skills that work from the start: a blessing, a coated blade, a riposte
@@ -2702,10 +2753,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       log(() => ({ t, kind: 'fade', actor: actor.id, target: actor.id, skill: skill.id, skillName: skill.name, text: say(texts, 'skillEnd', actions, { actor: actor.name, skill: skill.name }) }));
     }
     // Wieczny lód: a chilled unit facing a Lodowy Król may freeze and lose
-    // its move. Draws a number only for a chilled unit facing one.
+    // its move, less often by its Will (lands). Draws a number only for a
+    // chilled unit facing one.
     if (evolving && isChilled(actor) && !unstoppable(actor)) {
       const monarch = units.find((unit) => unit.side !== actor.side && unit.hp > 0 && unit.feat?.freeze);
-      if (monarch && rng.chance(monarch.feat.freeze)) {
+      if (monarch && lands(monarch, actor, monarch.feat.freeze)) {
         log(() => ({ t, kind: 'stun', target: actor.id, label: monarch.feat.freezeLabel, hp: actor.hp, text: say(texts, 'frozenMove', actions, { target: actor.name }) }));
         actor.moves += 1;
         continue;
