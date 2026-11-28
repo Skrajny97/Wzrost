@@ -70,6 +70,20 @@ describe('Wola keeps off the control effects of skills', () => {
     assert.ok(frozen(STEADFAST) < frozen(0), `${frozen(STEADFAST)} of ${frozen(0)}`);
   });
 
+  test('the Lodowy Bóg’s freezes and chills pass 90% of the target’s Will (1282 C), and no other form’s do', () => {
+    const god = caster('mage', { evolution: 'frost-god', skills: ['ice-eternity'], skillLevel: 150 });
+    assert.equal(god.feat.willPierce, 0.9);
+    const tombed = (event) => event.kind === 'stun' && event.skill === 'ice-eternity' && event.target === 'e0';
+    // The most Will (60%) keeps off a tenth of it: 6% of the tombs.
+    const [none, most] = shares(god, 'ice-eternity', tombed, 'wola-wiecznosc');
+    assert.equal(none, 1);
+    assert.ok(most > 0.85 && most < 1, String(most));
+    // Without the trait's share, as any other form's: about 40%.
+    const [, plain] = shares({ ...god, feat: { ...god.feat, willPierce: 0 } }, 'ice-eternity', tombed, 'wola-wiecznosc');
+    assert.ok(plain > 0.25 && plain < 0.55, String(plain));
+    assert.deepEqual(content.evolutions.filter((form) => form.trait.params.willPierce !== undefined).map((form) => form.id), ['frost-god']);
+  });
+
   test('a blindness (Szpon orła)', () => {
     const blinded = (event) => event.kind === 'effect' && event.actor === 'a0' && event.target === 'e0' && event.effect === 'Oślepienie';
     const [none, most] = shares(caster('archer', { evolution: 'wild-lord', skills: ['eagle-talon'], skillLevel: 100 }), 'eagle-talon', blinded, 'wola-szpon');

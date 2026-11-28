@@ -573,7 +573,7 @@
       "nameFemale": "Lodowa Bogini",
       "description": "Wieczna zima idzie za nim krok w krok. Gdzie stanie, tam zamarza oddech wrogów.",
       "growth": { "intellect": 5, "wisdom": 3, "vitality": 3 },
-      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 40% mniej obrażeń, a każdy ich ruch przepada z szansą 35%. Odporność na mróz rośnie o 40%, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni.", "kind": "winter", "params": { "weaken": 0.4, "resist": 0.4, "frostChills": true, "freeze": 0.35, "freezeLabel": "zamarznięty", "chillAll": true } },
+      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 40% mniej obrażeń, a każdy ich ruch przepada z szansą 35%. Odporność na mróz rośnie o 40%, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "kind": "winter", "params": { "weaken": 0.4, "resist": 0.4, "frostChills": true, "freeze": 0.35, "freezeLabel": "zamarznięty", "chillAll": true, "willPierce": 0.9 } },
       "skills": ["ice-eternity", "ice-heart"]
     },
     {

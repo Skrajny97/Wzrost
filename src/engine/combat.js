@@ -467,8 +467,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // wars' rivals, mercenaries, companions); a creature's Will keeps off
   // what it always did (an effect over time, applyDot), so the explorations
   // go as before. A sure effect on a target without Will draws no number.
+  // Wieczna zima (the Lodowy Bóg's trait, `willPierce`; 1282 C): its control
+  // effects pass that share of the target's Will.
   const lands = (/** @type {Unit} */ actor, /** @type {Unit} */ target, chance = 1) => {
-    const odds = chance * (1 - (target.monsterId ? 0 : willOf(actor, target)));
+    const resisted = target.monsterId ? 0 : willOf(actor, target) * (1 - (actor.feat?.willPierce ?? 0));
+    const odds = chance * (1 - resisted);
     return odds >= 1 || rng.chance(odds);
   };
   // A control effect that takes or puts off moves (a stun, a freeze, a
