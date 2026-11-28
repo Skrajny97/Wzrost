@@ -10,7 +10,7 @@
     "id": "dexterity",
     "name": "Zręczność",
     "accusative": "Zręczność",
-    "combat": "Obrażenia sztyletem i łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Zręczność, a połowę broń. Szybkość: ruszasz się wcześniej i do 3 razy częściej. Unik ciosów fizycznych: najwyżej 30%. Każdy kolejny punkt daje trochę mniej szybkości i uniku.",
+    "combat": "Obrażenia sztyletem i łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Zręczność, a połowę broń. Szybkość: ruszasz się wcześniej i do 3 razy częściej. Unik ciosów fizycznych: najwyżej 30%.",
     "events": "Wspinaczka, rozbrajanie pułapek."
   },
   {
@@ -24,7 +24,7 @@
     "id": "endurance",
     "name": "Wytrzymałość",
     "accusative": "Wytrzymałość",
-    "combat": "Pancerz: 3 za każdy punkt. Pancerz zmniejsza obrażenia od ciosów fizycznych, ale nie od magii ani efektów okresowych. Każdy kolejny punkt daje trochę mniej.",
+    "combat": "Pancerz: 3 za każdy punkt. Pancerz zmniejsza obrażenia od ciosów fizycznych, ale nie od magii ani efektów okresowych.",
     "events": "Upadek, zimno, pułapki."
   },
   {
@@ -45,14 +45,14 @@
     "id": "perception",
     "name": "Percepcja",
     "accusative": "Percepcję",
-    "combat": "Szansa na trafienie krytyczne: najwyżej 50%, każdy kolejny punkt daje trochę mniej. Trafienie krytyczne zadaje o 50% więcej obrażeń.",
+    "combat": "Szansa na trafienie krytyczne: najwyżej 50%. Trafienie krytyczne zadaje o 50% więcej obrażeń.",
     "events": "Ślady, ukryte łupy, zagrożenia."
   },
   {
     "id": "will",
     "name": "Wola",
     "accusative": "Wolę",
-    "combat": "Odporność na efekty: szansa, że ominie Cię Zatrucie, Oparzenie i Krwawienie, a od ciosów stworów także Wychłodzenie, Ugrzęźnięcie, ogłuszenie i uciszenie. Najwyżej 60%, każdy kolejny punkt daje trochę mniej.",
+    "combat": "Odporność na efekty: szansa, że ominie Cię Zatrucie, Oparzenie i Krwawienie, a od ciosów stworów także Wychłodzenie, Ugrzęźnięcie, ogłuszenie i uciszenie. Najwyżej 60%.",
     "events": "Omamy, szepty."
   }
 ]
