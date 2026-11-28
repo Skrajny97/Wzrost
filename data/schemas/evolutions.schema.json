@@ -111,7 +111,8 @@
               "params": {
                 "type": "object",
                 "properties": {
-                  "wisdomPower": { "const": false, "description": "1271 B: punkty Mądrości (wisdomPer) dają przywołańcom tylko HP, a nie siłę ciosów (Pradruid, Ojciec Puszczy): ciosy przywołańców rosną z Intelektem postaci jak u innych, a nie bez końca z Mądrością." }
+                  "wisdomPower": { "const": false, "description": "1271 B: punkty Mądrości (wisdomPer) dają przywołańcom tylko HP, a nie siłę ciosów (Pradruid, Ojciec Puszczy): ciosy przywołańców rosną z Intelektem postaci jak u innych, a nie bez końca z Mądrością." },
+                  "willPierce": { "type": "number", "minimum": 0, "maximum": 1, "description": "1282 C: ta część Woli celu nie odpiera efektów kontroli tej formy (zamrożeń, wychłodzeń, ogłuszeń, spowolnień, oślepień): odporność × (1 − willPierce). Tylko Lodowy Bóg, 0,9." }
                 }
               }
             }

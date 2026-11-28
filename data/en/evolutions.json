@@ -448,7 +448,7 @@
       "description": "Eternal winter follows them step by step. Wherever they stand, the enemies’ breath freezes.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 40% less damage, and each of their turns is lost with a 35% chance. Frost resistance grows by 40%, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled.",
+        "text": "Chilled enemies deal 40% less damage, and each of their turns is lost with a 35% chance. Frost resistance grows by 40%, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
         "params": {
           "freezeLabel": "frozen"
         }

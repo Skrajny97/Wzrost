@@ -610,7 +610,7 @@ function winterTouches(tall, decorations = []) {
     const color = LIGHT_COLORS[index % LIGHT_COLORS.length];
     const cx = at.x.toFixed(1);
     const cy = (at.y + 1.6).toFixed(1);
-    return `<g class="camp-light" style="animation-delay:${((index * 0.37) % 2.2).toFixed(2)}s"><circle cx="${cx}" cy="${cy}" r="5.5" fill="${color}" opacity="0.22"></circle><circle cx="${cx}" cy="${cy}" r="3" fill="${color}" opacity="0.5"></circle><circle cx="${cx}" cy="${cy}" r="1.7" fill="#fffbe8"></circle></g>`;
+    return `<g class="camp-light camp-light--${index}"><circle cx="${cx}" cy="${cy}" r="5.5" fill="${color}" opacity="0.22"></circle><circle cx="${cx}" cy="${cy}" r="3" fill="${color}" opacity="0.5"></circle><circle cx="${cx}" cy="${cy}" r="1.7" fill="#fffbe8"></circle></g>`;
   }).join('');
   const poles = [left, right].map((x) => `<path d="M${x} ${y(top) - 2} V${y(ground)}" stroke="${WOOD}" stroke-width="2.2" stroke-linecap="round"></path>`).join('');
   const standing = decorations
