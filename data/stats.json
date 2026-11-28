@@ -3,56 +3,56 @@
     "id": "strength",
     "name": "Siła",
     "accusative": "Siłę",
-    "combat": "Obrażenia bronią ciężką. Gdy Twoja broń jej nie używa: HP i więcej zasobów z wypraw.",
+    "combat": "Obrażenia mieczem, toporem i pięściami, a u niektórych ewolucji także łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Siła, a połowę broń. Gdy Twoja broń jej nie używa: 1 HP za punkt i +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
     "events": "Odsunięcie głazu, wyważenie wejścia."
   },
   {
     "id": "dexterity",
     "name": "Zręczność",
     "accusative": "Zręczność",
-    "combat": "Obrażenia bronią lekką i dystansową, unik, inicjatywa.",
+    "combat": "Obrażenia sztyletem i łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Zręczność, a połowę broń. Szybkość: ruszasz się wcześniej i do 3 razy częściej. Unik ciosów fizycznych: najwyżej 30%. Każdy kolejny punkt daje trochę mniej szybkości i uniku.",
     "events": "Wspinaczka, rozbrajanie pułapek."
   },
   {
     "id": "vitality",
     "name": "Witalność",
     "accusative": "Witalność",
-    "combat": "Maksymalne HP, regeneracja między wyprawami.",
+    "combat": "Maks. HP: 5 za każdy punkt. Między wyprawami HP wraca szybciej: każde 100 pkt to +2% maks. HP na minutę.",
     "events": "Trucizny, wyczerpanie."
   },
   {
     "id": "endurance",
     "name": "Wytrzymałość",
     "accusative": "Wytrzymałość",
-    "combat": "Redukcja otrzymywanych obrażeń fizycznych.",
+    "combat": "Pancerz: 3 za każdy punkt. Pancerz zmniejsza obrażenia od ciosów fizycznych, ale nie od magii ani efektów okresowych. Każdy kolejny punkt daje trochę mniej.",
     "events": "Upadek, zimno, pułapki."
   },
   {
     "id": "intellect",
     "name": "Intelekt",
     "accusative": "Intelekt",
-    "combat": "Moc zaklęć i broni magicznej. Gdy Twoja broń go nie używa: odporność na żywioły i więcej doświadczenia profesji.",
+    "combat": "Obrażenia kosturem i kropidłem, a u niektórych ewolucji także łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Intelekt, a połowę broń. Gdy Twoja broń go nie używa: +1 do odporności na każdy żywioł za każde 2 pkt i +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
     "events": "Odczytywanie run, rozpoznawanie nieznanych materiałów."
   },
   {
     "id": "wisdom",
     "name": "Mądrość",
     "accusative": "Mądrość",
-    "combat": "Mana. Mocniej leczą czary, które mają Mądrość w opisie, np. Modlitwa o zdrowie. Mikstury leczenia i many działają mocniej. Kleryk odzyskuje więcej HP po wygranej walce na wyprawie. Przywołańce Pradruida i Ojca Puszczy są silniejsze.",
+    "combat": "Maks. mana: 5 za każdy punkt. Niektóre czary leczące (te, które mają Mądrość w opisie) przywracają więcej HP. Mikstury leczenia i many: +1% za każde 20 pkt, najwyżej +50%. Kleryk: odzysk HP po wygranej walce na wyprawie +1% za każde 5 pkt. Niektóre przywołańce mają więcej HP.",
     "events": "Intencje zwierząt i duchów lasu."
   },
   {
     "id": "perception",
     "name": "Percepcja",
     "accusative": "Percepcję",
-    "combat": "Trafienia krytyczne.",
+    "combat": "Szansa na trafienie krytyczne: najwyżej 50%, każdy kolejny punkt daje trochę mniej. Trafienie krytyczne zadaje o 50% więcej obrażeń.",
     "events": "Ślady, ukryte łupy, zagrożenia."
   },
   {
     "id": "will",
     "name": "Wola",
     "accusative": "Wolę",
-    "combat": "Odporność na strach, klątwy i efekty okresowe.",
+    "combat": "Odporność na efekty: szansa, że ominie Cię Zatrucie, Oparzenie i Krwawienie, a od ciosów stworów także Wychłodzenie, Ugrzęźnięcie, ogłuszenie i uciszenie. Najwyżej 60%, każdy kolejny punkt daje trochę mniej.",
     "events": "Omamy, szepty."
   }
 ]
