@@ -3384,6 +3384,8 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.45 (28.11.2026): broń daje mniej, statystyka główna więcej
+
 ## Broń daje mniej, statystyka główna więcej (28.11.2026)
 
 Po cofnięciu 1281 A autor: „Chodzi o to by broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych statystyk a nie jakieś poziomy”. Źródło: zgłoszenie gracza (poz. 142) z sekcji „Broń a statystyki ekwipunku (1281, 28.11.2026)”.

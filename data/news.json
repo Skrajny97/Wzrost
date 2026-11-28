@@ -1885,6 +1885,11 @@
       "id": "0.5.42",
       "title": "Wersja 0.5.42",
       "body": "- Rzemiosło: przedmioty poniżej 100. poziomu biorą teraz mniej części, kamienia i rudy, tym mniej, im niższy poziom. Na przykład legendarny hełm na 25. poziomie bierze 3 Bursztyny zamiast 6. Od 100. poziomu koszt się nie zmienia."
+    },
+    {
+      "id": "0.5.45",
+      "title": "Wersja 0.5.45",
+      "body": "- Broń daje teraz mniej, a statystyka główna więcej. Od 50. poziomu postaci połowa obrażeń ciosu pochodzi z broni, a połowa z Siły, Zręczności albo Intelektu, tej, z którą bije Twoja broń. Między 25. a 50. poziomem ta część rośnie stopniowo. Lepsza broń daje mniej więcej połowę dawnej przewagi, a statystyka główna z ekwipunku i z rozdanych punktów około trzy razy więcej niż dotąd. Średnie obrażenia postaci zostają takie jak dotąd."
     }
   ]
 }
