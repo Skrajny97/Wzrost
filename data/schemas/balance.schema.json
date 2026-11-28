@@ -365,18 +365,6 @@
               }
             }
           }
-        },
-        "weaponLevel": {
-          "type": "object",
-          "description": "Poziom broni w walce (1281): od poziomu postaci fromLevel broń liczy się tak, jakby jej poziom był bliżej zwykłego poziomu przedmiotów postaci jej poziomu. above: jaka część przewagi poziomu broni się liczy, below: jaka część straty (1 to cała). Tier, ulepszenia, gwiazdki i kamień liczą się w całości. Bez tego klucza broń liczy się w całości.",
-          "additionalProperties": false,
-          "required": ["fromLevel", "above", "below"],
-          "properties": {
-            "$comment": { "type": "string" },
-            "fromLevel": { "type": "integer", "minimum": 1 },
-            "above": { "type": "number", "minimum": 0, "maximum": 1 },
-            "below": { "type": "number", "minimum": 0, "maximum": 1 }
-          }
         }
       }
     },

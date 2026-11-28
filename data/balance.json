@@ -75,12 +75,6 @@
     "levelLock": {
       "$comment": "Blokada poziomu przedmiotów obok Tieru (DECISIONS.md, „Blokada poziomu przedmiotów”; autor 24.11.2026: „Pomijając Tier powinna być też blokada poziomem na ~30-50 w górę, by nie robić potencjału na smurfkonta i postaci, założone już za wysokie przedmioty będą zdjęte wtedy”). Postać zakłada przedmiot, którego poziom jest najwyżej o zapas wyższy niż wyższy z jej dwóch poziomów, postaci i klasy (poziom klasy wyprzedza poziom postaci, a krainy, które otwiera, dają przedmioty swoich poziomów). curve to punkty [poziom, zapas]: prosto między nimi, przed pierwszym jak pierwszy, za ostatnim jak ostatni, w dół do pełnego poziomu. Zapas 30 do 100. poziomu, potem równo do 50 na 300. (40 na 200.) i 50 wyżej. Towarzysz według wyższego z dwóch: swojego poziomu albo poziomu klasy swojej postaci, bo nosi jej łupy. Za wysoki przedmiot nie liczy się w żadnej walce, a założony schodzi do plecaka przy najbliższym wczytaniu postaci poza wyprawą i usługą najemną (src/engine/items.js: levelAllowance, wornNow; src/server/characters.js: unwearTooHigh). Kupić, wymienić, schować i zrobić go można bez zmian.",
       "curve": [[100, 30], [300, 50]]
-    },
-    "weaponLevel": {
-      "$comment": "Poziom broni w walce (DECISIONS.md, „Broń a statystyki ekwipunku (1281, 28.11.2026)”, wariant A, wybrany przez autora). Gracz (poz. 142): „eq i sama gra jest zależna od jednego itemu. Od broni i jej dmg”. Broń postaci liczy się w każdej walce tak, jakby jej poziom był bliżej zwykłego poziomu przedmiotów postaci jej poziomu (gearLevel, od ok. 20. poziomu równy poziomowi postaci): z przewagi broni nad nim liczy się część above, ze straty część below (1 to cała, jak przed 1281). Liczy się sam poziom przedmiotu: Tier, ulepszenia, gwiazdki i kamień zostają w całości (src/engine/combatant.js: weaponLevelFactor; src/engine/formulas.js: countedLevel). Od poziomu postaci fromLevel (Arena), więc początek gry zostaje bez zmian. Towarzysz liczy swoją broń w całości, bo nosi łupy postaci, a jego siłę ustala companions.classLevelCurve. Warianty: A above 0,5, below 0,5; B above 0,5, below 1 (tylko broń wyższa niż poziom postaci). Bez tego klucza broń liczy się w całości.",
-      "fromLevel": 25,
-      "above": 0.5,
-      "below": 0.5
     }
   },
   "upgrades": {

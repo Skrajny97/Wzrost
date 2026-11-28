@@ -115,21 +115,6 @@ export function weaponDamage(baseBudget, damageFactor, balance) {
   return (balance.items.damageBase + baseBudget * balance.items.damagePerBudget) * damageFactor;
 }
 
-// The level a character's weapon of `itemLevel` counts as in a fight (1281,
-// balance.items.weaponLevel): `usual` is the level of the items a character
-// of its level usually wears (gearLevel), and of a weapon's lead over it
-// `rule.above` counts, of its lag behind it `rule.below`; 1 counts the
-// whole of either, as before 1281. Without a rule, its own level.
-/**
- * @param {number} itemLevel
- * @param {number} usual
- * @param {{ above: number, below: number } | undefined} rule
- */
-export function countedLevel(itemLevel, usual, rule) {
-  if (!rule) return itemLevel;
-  return usual + (itemLevel > usual ? rule.above : rule.below) * (itemLevel - usual);
-}
-
 /**
  * @param {number} value
  * @param {number} min

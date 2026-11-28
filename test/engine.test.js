@@ -116,11 +116,6 @@ import {
   orderSalvage,
   orderSalvageMany,
   playerCombatant,
-  companionCombatant,
-  countedLevel,
-  weaponLevelFactor,
-  budget,
-  weaponDamage,
   randomItem,
   rarityUpChances,
   reduction,
@@ -914,62 +909,6 @@ describe('combat', () => {
     assert.ok(damageScale(100, 50, balance) < damageScale(100, 5, balance));
     const k = (level) => balance.combat.kBase + balance.combat.kPerLevel * level;
     assert.ok(Math.abs(damageScale(k(5), 5, balance) - damageScale(k(500), 500, balance)) < 1e-9);
-  });
-
-  // A weapon's item level counts nearer the character's (1281,
-  // balance.items.weaponLevel; variant A, waiting for the author's choice).
-  test("a weapon counts in a fight as if its level were halfway to the character's, from the 25th level on; its upgrade and Tier count whole, a companion's weapon whole (1281)", () => {
-    const rule = content.balance.items.weaponLevel;
-    assert.deepEqual({ fromLevel: rule.fromLevel, above: rule.above, below: rule.below }, { fromLevel: 25, above: 0.5, below: 0.5 });
-    assert.equal(countedLevel(120, 100, rule), 110);
-    assert.equal(countedLevel(80, 100, rule), 90);
-    assert.equal(countedLevel(100, 100, rule), 100);
-    assert.equal(countedLevel(120, 100, undefined), 120);
-    // Variant B: only a weapon above the character's level counts less.
-    assert.equal(countedLevel(80, 100, { above: 0.5, below: 1 }), 80);
-    assert.equal(countedLevel(120, 100, { above: 0.5, below: 1 }), 110);
-
-    const character = newCharacter('warrior', { level: 100, classLevel: 119 });
-    assert.equal(gearLevel(100, content), 100);
-    const sword = (level, upgrade = 0) => ({ ...generateItem({ baseId: 'sword', level }, createRng('miecz'), content), ...(upgrade > 0 && { upgrade }) });
-    const raw = (item) => (item.damage.min + item.damage.max) / 2;
-    const blow = (item, who = character, options = {}) => {
-      const { weapon } = playerCombatant({ character: who, equipped: [item], name: 'Mira', ...options }, content);
-      return (weapon.min + weapon.max) / 2;
-    };
-    // 20 levels above hits like 10 above, 20 below like 10 below (up to the
-    // rounding of the item's numbers); at the character's level as it is.
-    assert.equal(blow(sword(100)), raw(sword(100)));
-    assert.ok(Math.abs(blow(sword(120)) - raw(sword(110))) <= 1, `${blow(sword(120))} / ${raw(sword(110))}`);
-    assert.ok(Math.abs(blow(sword(80)) - raw(sword(90))) <= 1, `${blow(sword(80))} / ${raw(sword(90))}`);
-    // Before the 25th level a weapon counts at its own level, so the start of
-    // the game stays as it was.
-    const young = newCharacter('warrior', { level: 24, classLevel: 27 });
-    assert.equal(blow(sword(44), young), raw(sword(44)));
-    // An upgrade keeps its share (+5: 30% more) at the level counted.
-    assert.ok(Math.abs(blow(sword(120, 5)) / blow(sword(120)) - 1.3) < 0.01);
-    // A later Tier's bonus counts whole: only the part of the damage that
-    // grows with the item level moves.
-    const flamberge = content.basesById.flamberge;
-    const at = (level) => weaponDamage(budget(level, content.rarities[0].budget, content.balance), flamberge.damageFactor, content.balance) + (flamberge.bonus.min + flamberge.bonus.max) / 2;
-    assert.ok(Math.abs(weaponLevelFactor(flamberge, 120, 100, content) - at(110) / at(120)) < 1e-12);
-    // A companion wears its character's finds and counts its weapon whole.
-    assert.equal(blow(sword(120), character, { levelWeapon: false }), raw(sword(120)));
-    const companion = {
-      id: 'c1',
-      name: 'Bogna',
-      appearance: 'female',
-      classId: 'warrior',
-      level: 100,
-      xp: 0,
-      traits: [],
-      skills: content.skills.filter((skill) => skill.classId === 'warrior').map((skill) => skill.id).slice(0, 2),
-      gear: [sword(120)],
-      relation: 0,
-    };
-    // (Its character's class level 0: no boost of the companions' curve.)
-    const { weapon } = companionCombatant(companion, {}, content);
-    assert.deepEqual([weapon.base, weapon.min, weapon.max], ['sword', sword(120).damage.min, sword(120).damage.max]);
   });
 
   test('armor follows P / (P + K) and never reaches 100%', () => {
