@@ -1516,6 +1516,10 @@
     "0.5.47": {
       "title": "Version 0.5.47",
       "body": "- All stat descriptions in Stats now say exactly what they do: how much HP, mana and armour per point, how speed, dodge, critical hits and effect resistance work, where the limits are, and what a stat your weapon does not use gives."
+    },
+    "0.5.49": {
+      "title": "Version 0.5.49",
+      "body": "- Will now protects against control effects: stuns, freezes, blindness, slows, chills and silence from enemies' blows, skills and traits (at most 60%), also on the Arena. The Frost God's freezes and chills ignore 90% of the enemies' Will. The winter camp's lights twinkle in turn again."
     }
   }
 }

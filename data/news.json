@@ -1900,6 +1900,11 @@
       "id": "0.5.47",
       "title": "Wersja 0.5.47",
       "body": "- Opisy wszystkich statystyk w Statystykach mówią teraz dokładnie, co dają: ile HP, many i pancerza za punkt, jak działa szybkość, unik, trafienia krytyczne i odporność na efekty, gdzie są limity i co daje statystyka, której Twoja broń nie używa."
+    },
+    {
+      "id": "0.5.49",
+      "title": "Wersja 0.5.49",
+      "body": "- Wola chroni teraz przed efektami kontroli: ogłuszeniem, zamrożeniem, oślepieniem, spowolnieniem, wychłodzeniem i uciszeniem, z ciosów, umiejętności i cech przeciwników (najwyżej 60%), także na Arenie. Zamrożenia i wychłodzenia Lodowego Boga omijają 90% Woli wrogów. Lampki w zimowym Obozie znów migoczą po kolei."
     }
   ]
 }
