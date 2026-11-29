@@ -550,7 +550,13 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
       return (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
     };
     // The median of a path's climbs: its class and the skill that leads it.
-    const climbs = (classId, path, data) => median(Array.from({ length: GEAR_SETS }, (_, set) => climb(playerOf('realistic', classId, level, data, set, path), set, data)));
+    // The players of the curve the measurement was made with, without the
+    // twice as much XP a level needs from level 250 (29.11.2026), as in the
+    // fourth and fifth evolutions' tests: a character of level 300 of class
+    // level 327, not 322; the forms are compared at the class level they
+    // were tuned at.
+    const tuned = (data) => ({ ...data, balance: { ...data.balance, progression: { ...data.balance.progression, lateXpToNext: undefined } } });
+    const climbs = (classId, path, data) => median(Array.from({ length: GEAR_SETS }, (_, set) => climb(playerOf('realistic', classId, level, tuned(data), set, path), set, data)));
     const others = [];
     for (const cls of content.classes) {
       for (const [index, skill] of content.skills.filter((one) => one.classId === cls.id).entries()) {
