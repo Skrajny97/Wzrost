@@ -3424,6 +3424,7 @@ Autor: „Niech od 250ego poziomu klasy (a zatem i postaci) exp rośnie jej 2 ra
     - karę za upadek: taka sama jak bez progu,
     - XP z wyprawy na 250. poziomie klasy: takie samo jak bez progu,
     - XP poziomu sprzed zmiany: z 249. daje 250. poziom, a na 250. wystarcza na pół poziomu (postaci z wyprawy i z pracy, klasy z wyprawy).
+7. **Testy równowagi form liczą po staremu.** Testy, które porównują ewolucje klas, mierzą postacie na krzywej, z którą formy ustawiono, bez nowego progu: czwarta i piąta ewolucja oraz Wieża Solo Pradruida na 300. poziomie (`test/druid-summons.test.js`, 1271 B). Na nowej krzywej postać 300. poziomu ma zwykle 322. poziom klasy zamiast 327., więc formy mają po 2–3 poziomy umiejętności mniej. Pradruid wchodzi wtedy tak samo wysoko (389. piętro), a Mroczny Książę niżej: 346,5 zamiast 366,5, bo wspinaczka kończy się na piętrze czempiona. Pierwsze wdrożenie 0.5.52 zatrzymał właśnie ten test. Równowaga form na danym poziomie klasy się nie zmieniła, zmienił się tylko poziom klasy, który postać ma na 300. poziomie, więc test dalej porównuje formy na 327. poziomie klasy.
 
 ## Wersja 0.5.51 (29.11.2026): zioła nie zajmują miejsca w plecaku
 
