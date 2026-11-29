@@ -280,38 +280,71 @@ describe('the goods of the Skrzynia Konta', () => {
     assert.equal((await call('POST', '/api/chest/put', { cookie, body: { itemId } })).status, 200);
   });
 
-  test('herbs and potions need the bag places for their stacks; the rest takes none', async () => {
-    await create('Mira');
+  // Herbs take no places since 29.11.2026 (the author: „zioła muszą
+  // przestać zajmować miejsce w plecaku”).
+  test('potions need the bag places for their stacks; herbs and the rest take none', async () => {
+    const miraId = await create('Mira');
     await run(
-      'UPDATE characters SET potions = ?, materials = ?, resources = ? WHERE name = ?',
+      'UPDATE characters SET potions = ?, herbs = ?, materials = ?, resources = ? WHERE name = ?',
       JSON.stringify({ [POTION]: STACK + 5 }),
+      JSON.stringify({ [HERB]: STACK * 3 }),
       JSON.stringify({ [PELT]: 2 }),
       JSON.stringify({ [WOOD]: 10 }),
       'Mira',
     );
     for (const [kind, id, count] of [
       ['potion', POTION, 6],
+      ['herb', HERB, STACK * 3],
       ['material', PELT, 2],
       ['resource', WOOD, 10],
     ]) {
       assert.equal((await put(kind, id, count)).status, 200);
     }
     // The bag full: its potions, STACK - 1 of them, one place, with room
-    // for one more, and herbs in every other place.
+    // for one more, and items in every other place.
     const { bagCapacity } = (await call('GET', '/api/character', { cookie })).data.character;
-    await run('UPDATE characters SET herbs = ? WHERE name = ?', JSON.stringify({ [HERB]: STACK * (bagCapacity - 1) }), 'Mira');
+    for (let index = 0; index < bagCapacity - 1; index++) {
+      await run('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)', miraId, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] }));
+    }
     assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
     let refused = await take('potion', POTION, 2);
     assert.deepEqual([refused.status, refused.data.error.code, refused.data.error.message], [409, 'bag_full', 'W plecaku zmieści się jeszcze 1 szt.']);
     assert.equal((await take('potion', POTION, 1)).status, 200);
     refused = await take('potion', POTION, 1);
     assert.deepEqual([refused.data.error.code, refused.data.error.message], ['bag_full', 'Plecak jest pełny. Zrób w nim miejsce, żeby wyjąć ten towar.']);
-    assert.equal((await take('herb', HERB, 1)).data.error?.code ?? 'none', 'not_in_chest');
-    // Materials and resources take no places.
+    // Herbs, materials and resources take no places: they come out of the
+    // chest into the full bag.
+    assert.equal((await take('herb', HERB, STACK * 3)).status, 200);
     assert.equal((await take('material', PELT, 2)).status, 200);
     assert.equal((await take('resource', WOOD, 10)).status, 200);
     const mira = await holdings('Mira');
-    assert.deepEqual([mira.potions[POTION], mira.materials[PELT], mira.resources[WOOD]], [STACK, 2, 10]);
+    assert.deepEqual([mira.potions[POTION], mira.herbs[HERB], mira.materials[PELT], mira.resources[WOOD]], [STACK, STACK * 3, 2, 10]);
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
+  });
+
+  // The author, 29.11.2026: „zioła muszą przestać zajmować miejsce w
+  // plecaku”.
+  test('a bag full of items takes herbs out of the chest, one kind or all at once', async () => {
+    const miraId = await create('Mira');
+    await run('UPDATE characters SET herbs = ? WHERE name = ?', JSON.stringify({ [HERB]: STACK * 2, [OTHER_HERB]: 7 }), 'Mira');
+    assert.equal((await put('herb', HERB, STACK * 2)).status, 200);
+    assert.equal((await put('herb', OTHER_HERB, 7)).status, 200);
+    const { bagCapacity, bagUsed } = (await call('GET', '/api/character', { cookie })).data.character;
+    for (let index = bagUsed; index < bagCapacity; index++) {
+      await run('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)', miraId, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] }));
+    }
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
+    // One kind, a part of it…
+    const one = await take('herb', HERB, STACK);
+    assert.equal(one.status, 200, JSON.stringify(one.data));
+    // …and the rest at once (take-many).
+    const many = await call('POST', '/api/chest/take-many', { cookie, body: { all: 'goods' } });
+    assert.equal(many.status, 200, JSON.stringify(many.data));
+    assert.deepEqual(many.data.taken, { count: 2, of: 2 });
+    assert.deepEqual(many.data.chest.goods, []);
+    const mira = await holdings('Mira');
+    assert.deepEqual([mira.herbs[HERB], mira.herbs[OTHER_HERB]], [STACK * 2, 7]);
+    assert.equal(many.data.character.bagUsed, bagCapacity);
   });
 
   test('a body the chest does not take, and more than there is', async () => {

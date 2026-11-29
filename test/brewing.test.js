@@ -287,14 +287,12 @@ describe('brewing through the API', () => {
     assert.equal((await call('GET', '/api/reports', { cookie })).data.reports[0].kind, 'potions');
   });
 
-  // The author's 927 A (13.11.2026): "Przerwij warzenie" gave the herbs for
-  // the rest back even with no room for them (a test ended at 33 of 30
-  // places). It waits now until they fit, as the Bractwo's herbs and a
-  // companion's present do.
-  test('stopped with no room for the herbs for the rest, the brewing goes on until room is made', async () => {
+  // The author, 29.11.2026: „zioła muszą przestać zajmować miejsce w
+  // plecaku”. "Przerwij warzenie" with a bag full of items gives the herbs
+  // for the rest back at once (before, it waited for room, 927 A).
+  test('stopped with a bag full of items, the herbs for the rest come back: they take no places', async () => {
     await set(`herbs = '{"comfrey":6}'`);
     assert.equal((await brew({ recipe: 'lesser-healing', count: 2 })).status, 201);
-    // The brewing took all the Żywokost: its place is free, and the bag fills it.
     const view = await character();
     assert.deepEqual(view.herbs, []);
     const database = await db();
@@ -305,16 +303,7 @@ describe('brewing through the API', () => {
         .bind(id, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] }))
         .run();
     }
-    const full = await call('POST', '/api/hunts/cancel', { cookie });
-    assert.deepEqual([full.status, full.data.error.code], [409, 'bag_full']);
-    assert.equal(full.data.error.message, 'Zioła na resztę warzenia nie zmieszczą się w plecaku. Zrób w nim miejsce.');
-    // Nothing is lost: the brewing goes on, its herbs in the cauldron.
-    const waiting = await character();
-    assert.equal(waiting.activity.kind, 'potions');
-    assert.deepEqual(waiting.herbs, []);
-    assert.equal(waiting.bagUsed, waiting.bagCapacity);
-    // With a place made, it stops, and the herbs come back into it.
-    await database.prepare('DELETE FROM items WHERE id = (SELECT MAX(id) FROM items)').run();
+    assert.equal((await character()).bagUsed, view.bagCapacity);
     const stopped = await call('POST', '/api/hunts/cancel', { cookie });
     assert.equal(stopped.status, 200, JSON.stringify(stopped.data));
     assert.equal(stopped.data.report, null);
@@ -363,7 +352,8 @@ describe('brewing through the API', () => {
   });
 
   test('a full bag loses the potions that do not fit; potions sell to the scrapper or go away', async () => {
-    // 29 items, a full stack of potions and 30 Żywokost (two places) leave no room.
+    // 29 items and a full stack of potions leave no room; the 30 Żywokost
+    // take none (29.11.2026).
     const database = await db();
     const { id } = await database.prepare('SELECT id FROM characters').first();
     for (let index = 0; index < 29; index++) {
@@ -380,7 +370,7 @@ describe('brewing through the API', () => {
     assert.equal(report.potion.lost, report.potion.count);
     assert.match(report.lost, /^Plecak był pełny\. Nie zmieściło się: \d+ × Mniejsza mikstura leczenia\.$/);
     assert.equal(after.potions[0].count, 20);
-    assert.equal(after.bagUsed, 29 + 2 + 1);
+    assert.equal(after.bagUsed, 29 + 1);
 
     const gold = after.gold;
     const sold = await call('POST', '/api/potions/sell', { cookie, body: { potionId: 'lesser-healing', count: 5 } });
@@ -392,6 +382,6 @@ describe('brewing through the API', () => {
     assert.equal((await call('POST', '/api/potions/sell', { cookie, body: { potionId: 'lesser-mana', count: 1 } })).status, 404);
     const thrown = await call('POST', '/api/potions/discard', { cookie, body: { potionId: 'lesser-healing', count: 15 } });
     assert.deepEqual(thrown.data.character.potions, []);
-    assert.equal(thrown.data.character.bagUsed, 31);
+    assert.equal(thrown.data.character.bagUsed, 29);
   });
 });

@@ -10,6 +10,7 @@
 // characters.fortress column.
 
 import {
+  addCounts,
   applyClassXp,
   bagCapacity,
   blessingPlan,
@@ -26,7 +27,6 @@ import {
   professionState,
   questPeriod,
   samePeriod,
-  storeStacks,
   trainingPlan,
   trainingXp,
 } from '../engine/index.js';
@@ -124,20 +124,18 @@ async function saveGreenhouse(context, row, state, herbs) {
   if (result.meta.changes !== 1) throw new ApiError(409, 'character_changed', 'Postać zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
 }
 
-// What the store holds, into the bag as far as it fits (storeStacks): the
-// herbs after, the count taken, and the store's new start.
+// What the store holds, all of it into the bag, where herbs take no places
+// (the author, 29.11.2026: „zioła muszą przestać zajmować miejsce w
+// plecaku”): the herbs after, the count taken, and the store's new start.
 function harvest(player, levels, state, now) {
   const store = greenhouseStore(levels, state.greenhouse, herbalismOf(player.row), now, content());
   if (!store || store.amount < 1) return { herbs: herbsOf(player.row), taken: 0, since: state.greenhouse?.since ?? now, store };
-  const free = bagCapacity(levels, content()) - bagPlaces(player);
-  const { after, stored } = storeStacks(herbsOf(player.row), { [store.herb]: store.amount }, free, content());
-  const taken = stored[store.herb] ?? 0;
-  return { herbs: after, taken, since: greenhouseSince(store, taken, now), store };
+  const taken = store.amount;
+  return { herbs: addCounts(herbsOf(player.row), { [store.herb]: taken }), taken, since: greenhouseSince(store, taken, now), store };
 }
 
 // The herb the Szklarnia grows, one known from Zielarstwo, changed at any
-// time: what has grown of the one before goes to the bag first, and the
-// change waits while it does not all fit.
+// time: what has grown of the one before goes to the bag first.
 export async function chooseGreenhouseHerb(context) {
   const { session, player } = await requirePlayer(context);
   const now = context.now;
@@ -149,13 +147,12 @@ export async function chooseGreenhouseHerb(context) {
     throw new ApiError(400, 'unknown_herb', 'Szklarnia hoduje tylko zioła znane z Zielarstwa.');
   }
   const state = stateOf(row);
-  const { herbs, taken, store } = harvest(player, levels, state, now);
-  if (store && taken < store.amount) throw new ApiError(409, 'bag_full', 'Plecak nie zmieści ziół ze Szklarni. Zrób miejsce, zanim zmienisz zioło.');
+  const { herbs, taken } = harvest(player, levels, state, now);
   await saveGreenhouse(context, row, { ...state, greenhouse: { herb: body.herb, since: now } }, herbs);
   return json({ collected: taken, character: characterView(await loadPlayer(context.env.DB, session.userId), now) }, 201);
 }
 
-// "Zbierz": the herbs grown, into the bag as far as it fits; the rest stays.
+// "Zbierz": the herbs grown, all into the bag.
 export async function collectGreenhouse(context) {
   const { session, player } = await requirePlayer(context);
   const now = context.now;
@@ -164,7 +161,6 @@ export async function collectGreenhouse(context) {
   const state = stateOf(row);
   const { herbs, taken, since, store } = harvest(player, levels, state, now);
   if (!fortressOn() || !store || store.amount < 1) throw new ApiError(409, 'nothing_grown', 'W Szklarni nic jeszcze nie urosło.');
-  if (taken < 1) throw new ApiError(409, 'bag_full', 'Plecak jest pełny.');
   await saveGreenhouse(context, row, { ...state, greenhouse: { ...state.greenhouse, since } }, herbs);
   return json({ collected: { herb: store.herb, name: content().herbsById[store.herb].name, count: taken }, character: characterView(await loadPlayer(context.env.DB, session.userId), now) });
 }

@@ -1910,6 +1910,11 @@
       "id": "0.5.50",
       "title": "Wersja 0.5.50",
       "body": "- Rdzeń ma zakładki jak plecak: Wszystkie, Duże, Średnie i Małe, osobno dla wchłoniętych Artefaktów i dla Skrytki.\n- Na karcie innej postaci stuknij umiejętność, żeby zobaczyć jej opis i liczby."
+    },
+    {
+      "id": "0.5.51",
+      "title": "Wersja 0.5.51",
+      "body": "- Zioła nie zajmują już miejsca w plecaku. Zbierzesz je zawsze w całości, także przy pełnym plecaku, w Zielarstwie, Szklarni, Skrzyni Konta, na Targowisku i w Wymianie. Mikstury zajmują miejsce jak dotąd."
     }
   ]
 }

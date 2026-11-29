@@ -5,9 +5,11 @@
 // slider sets the time, the profession's level the herbs the System shows and
 // how many of them at once, and the seed saved at the start the herbs found,
 // past the mastery's level a herb gathered sometimes twice (masteryChance).
-// Herbs stack in the bag, rules.stack to a place, and what does not fit is
-// lost. The work gives the character a little XP (rules.characterXpShare of
-// what an hour of exploring gives) and no class XP.
+// Herbs go into the bag, all of them: they take none of its places (the
+// author, 29.11.2026: „zioła muszą przestać zajmować miejsce w plecaku”);
+// potions still stack in it, rules.stack to a place. The work gives the
+// character a little XP (rules.characterXpShare of what an hour of exploring
+// gives) and no class XP.
 
 import { levelUpMessages } from './hunt.js';
 import { gainXp, xpPerHour, xpToNext } from './progression.js';
@@ -241,8 +243,8 @@ export function herbHarvest({ herbIds, minutes, level, seed, more = 0, week = 1 
  */
 export const gatherHerbs = (gathering, content) => herbHarvest(gathering, content).found;
 
-// The places in the bag that herbs or potions take, by id: each kind apart,
-// a stack of rules.stack to a place.
+// The places in the bag that potions take, by id: each kind apart, a stack
+// of rules.stack to a place. Herbs take none (29.11.2026).
 /**
  * @param {Record<string, number> | null | undefined} counts
  * @param {Content} content
@@ -251,7 +253,7 @@ export const gatherHerbs = (gathering, content) => herbHarvest(gathering, conten
 export const bagStacks = (counts, content) =>
   Object.values(counts ?? {}).reduce((sum, count) => sum + Math.ceil(count / content.professionRules.stack), 0);
 
-// Herbs found or potions brewed, put into the bag with `free` places left:
+// Potions brewed or found, put into the bag with `free` places left:
 // first into the room left in each kind's last stack, then into new stacks
 // while there are places. Gives what the bag holds of them after, and what
 // went in and what did not, by id.
@@ -359,9 +361,9 @@ export const professionProgress = (profession, before, after, minutes) => ({
 });
 
 // The report of a gathering: a line about the grove from the seed, the herbs
-// found, the mastery's among them (`lucky`, herbHarvest) and those the full
-// bag lost, the profession's new levels with their stats and the herbs the
-// System revealed with them, and the character's XP.
+// found, all in the bag now, the mastery's among them (`lucky`,
+// herbHarvest), the profession's new levels with their stats and the herbs
+// the System revealed with them, and the character's XP.
 /**
  * @typedef {object} GatheringWork A finished gathering, as the server hands it over.
  * @property {number} minutes
@@ -370,8 +372,6 @@ export const professionProgress = (profession, before, after, minutes) => ({
  * @property {string} seed
  * @property {Record<string, number>} found
  * @property {Record<string, number>} [lucky]
- * @property {Record<string, number>} stored
- * @property {Record<string, number>} lost
  * @property {{ level: number }} before The profession before the work.
  * @property {{ level: number, xp: number, gained?: number }} after The profession after it (workProfession).
  * @property {{ level: number } & Record<string, any>} character The character before the work.
@@ -382,7 +382,7 @@ export const professionProgress = (profession, before, after, minutes) => ({
  * @param {GatheringWork} done
  * @param {Content} content
  */
-export function gatheringReport({ minutes, startedAt, endsAt, seed, found, lucky = {}, stored, lost, before, after, character, xp, work }, content) {
+export function gatheringReport({ minutes, startedAt, endsAt, seed, found, lucky = {}, before, after, character, xp, work }, content) {
   const texts = content.professionTexts;
   const profession = content.professionsById[content.gathering.profession];
   /** @type {Herb[]} */
@@ -394,10 +394,9 @@ export function gatheringReport({ minutes, startedAt, endsAt, seed, found, lucky
     startedAt,
     endsAt,
     line: say(texts, 'report', createRng(`${seed}:line`).int(0, texts.report.length - 1)),
-    herbs: Object.entries(found).map(([id, count]) => ({ id, name: content.herbsById[id].name, count, stored: stored[id] ?? 0, lost: lost[id] ?? 0 })),
+    herbs: Object.entries(found).map(([id, count]) => ({ id, name: content.herbsById[id].name, count })),
     gathered: say(texts, 'gathered', 0, { herbs: countList(found, content.herbsById) }),
     lucky: Object.keys(lucky).length > 0 ? say(texts, 'lucky', 0, { herbs: countList(lucky, content.herbsById) }) : null,
-    lost: Object.keys(lost).length > 0 ? say(texts, 'lost', 0, { herbs: countList(lost, content.herbsById) }) : null,
     profession: professionProgress(profession, before, after, minutes),
     revealed: revealed.map((herb) => herb.id),
     summary: { xp, levelBefore: character.level, levelAfter: work.level, timePoints: work.timePoints },

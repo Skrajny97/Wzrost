@@ -115,7 +115,9 @@ describe('Kulki Profesji', () => {
     assert.equal((await row()).resources, after.resources);
   });
 
-  test("a few of the work's own herb into the bag; with the bag full, lost, and the words say so", async () => {
+  // Herbs take no places since 29.11.2026 (the author: „zioła muszą
+  // przestać zajmować miejsce w plecaku”): before, a full bag lost them.
+  test("a few of the work's own herb into the bag, a full one too", async () => {
     let { at, reward } = await begin('product');
     const given = reward(0);
     assert.deepEqual([given.kind, given.product, given.store], ['product', 'comfrey', 'herbs']);
@@ -124,16 +126,16 @@ describe('Kulki Profesji', () => {
     assert.equal(answer.data.orb.text, `Kulka Profesji: +${given.amount} × Żywokost`);
     assert.equal(JSON.parse((await row()).herbs).comfrey, given.amount);
 
-    // A bag full of another herb: the orb's herbs do not fit.
-    await sql(`UPDATE characters SET herbs = '{"mugwort": 2000}' WHERE name = ?`, NAME);
+    // A bag full of potions: the orb's herbs go in all the same.
+    await sql(`UPDATE characters SET herbs = '{"mugwort": 2000}', potions = '{"lesser-healing": 2000}' WHERE name = ?`, NAME);
     await setSeed(seedFor('product'));
     ({ at, reward } = await orbs());
     const full = await claim(0, at[0] + SECOND);
     assert.equal(full.status, 200, JSON.stringify(full.data));
     const amount = reward(0).amount;
-    assert.equal(full.data.orb.lost, amount);
-    assert.equal(full.data.orb.text, `Kulka Profesji: +${amount} × Żywokost. Plecak jest pełny, nie zmieściło się: ${amount} × Żywokost.`);
-    assert.deepEqual(JSON.parse((await row()).herbs), { mugwort: 2000 });
+    assert.equal(full.data.orb.lost, undefined);
+    assert.equal(full.data.orb.text, `Kulka Profesji: +${amount} × Żywokost`);
+    assert.deepEqual(JSON.parse((await row()).herbs), { mugwort: 2000, comfrey: amount });
   });
 
   test("minutes of the profession's work: its XP and the level it brings, by the work's own path", async () => {

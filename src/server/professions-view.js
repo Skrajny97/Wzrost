@@ -211,7 +211,8 @@ export const potionUsableBy = (row, potion) => potionUsable(potion, row.level, p
 export const usablePotionsOf = (row) => usablePotions(potionsOf(row), row.level, content(), (potion) => potionKnown(row, potion));
 
 // The herbs in the bag, one entry for each herb, with the scrapper's price of
-// one at the camp's Skup złomu (sellBonus). The page splits them into stacks.
+// one at the camp's Skup złomu (sellBonus). They take none of the bag's
+// places (29.11.2026).
 export function bagHerbs(row, sellBonus) {
   const herbs = herbsOf(row);
   return content().herbs
@@ -226,7 +227,8 @@ export function bagHerbs(row, sellBonus) {
 }
 
 // The potions in the bag, as the herbs: one entry for each, with the
-// scrapper's price of one, and how it is used (potions.js): `heal` and
+// scrapper's price of one (the page splits them into the stacks that take
+// the bag's places), and how it is used (potions.js): `heal` and
 // `mana`, `cure` or `revive` work by themselves in fights and go along on
 // explorations (`carry` of them at most, null for one each fight), a healing
 // potion and a potion for a time can be drunk from the bag (`drink`, with
@@ -321,7 +323,6 @@ export function professionsView(row) {
       // How many herbs at once now, and from which levels more.
       slots: herbSlots(gatherer.level, content()),
       slotLevels: gathering.slots,
-      stack: content().professionRules.stack,
       // Past Zielarstwo's mastery, its chance of a herb twice (952.3 A).
       mastery: masteryText(gathering, content().professionTexts, gatherer.level),
       herbs: content().herbs.map((herb) =>

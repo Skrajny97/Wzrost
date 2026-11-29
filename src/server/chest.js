@@ -41,9 +41,11 @@ import { addedStacks } from './trades.js';
 const slots = (player, now) => bagCapacity(campLevels(player.buildings, now, content()), content());
 
 // The column of the characters row each kind of goods is kept in, and the
-// kinds that take the bag's places, a place to a stack (bagPlaces).
+// kinds that take the bag's places, a place to a stack (bagPlaces): the
+// potions alone, as herbs take none since 29.11.2026 (the author: „zioła
+// muszą przestać zajmować miejsce w plecaku”).
 const COLUMNS = { resource: 'resources', potion: 'potions', herb: 'herbs', material: 'materials', part: 'parts', mineral: 'minerals', pantry: 'pantry' };
-const IN_BAG = new Set(['herb', 'potion']);
+const IN_BAG = new Set(['potion']);
 const jsonPath = (key) => `$."${key}"`;
 // A batch of goods that failed on its assertion: the character or the
 // chest's pieces moved meanwhile (atomic.js).
@@ -283,9 +285,9 @@ export async function putGoodsInChest(context) {
   return answer(context, session);
 }
 
-// How many pieces of a herb or a potion the bag takes now: the room left in
-// its last stack and a stack to each free place (as the Prośby Gildii
-// count it, guild-requests.js).
+// How many pieces of a potion the bag takes now: the room left in its last
+// stack and a stack to each free place (as the Prośby Gildii count it,
+// guild-requests.js).
 function bagRoom(player, column, id, now) {
   const { stack } = content().professionRules;
   const free = Math.max(0, bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player));
@@ -295,7 +297,7 @@ function bagRoom(player, column, id, now) {
 
 // POST /api/chest/goods/take { kind, id, count }: pieces of a good out of
 // the chest to the character, its own first, then the others' (chestTakes
-// in the engine); herbs and potions while the bag has the places for them.
+// in the engine); potions while the bag has the places for them.
 // The pieces of another character, and those of its own it had got from
 // others, come as got from others, which its Encyklopedia leaves out
 // (foreign in market.js), as a Wymiana's. One batch, while the character
@@ -484,8 +486,8 @@ export async function takeManyFromChest(context) {
   const all = items.length + goods.length;
   // Nothing there, or a thing marked gone meanwhile: the page missed a change.
   if (all === 0 || (!asked.all && all !== asked.items.length + asked.goods.length)) throw changed();
-  // An item takes a place of the bag, and a herb or a potion as many places
-  // as the new stacks it makes (bagRoom); the rest takes none.
+  // An item takes a place of the bag, and a potion as many places as the
+  // new stacks it makes (bagRoom); the rest, herbs too, takes none.
   const { stack } = content().professionRules;
   let free = bagCapacity(campLevels(player.buildings, context.now, content()), content()) - bagPlaces(player);
   const takenItems = [];

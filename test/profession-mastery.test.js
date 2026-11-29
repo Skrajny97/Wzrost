@@ -67,7 +67,7 @@ describe('the professions past their mastery in the engine (952)', () => {
     const work = { level: 120, xp: 0, timePoints: 0, messages: [] };
     const before = { level: 99, xp: 0 };
     const after = workProfession(content.professionsById.herbalism, before, 99 * content.professionsById.herbalism.levelMinutes);
-    const report = gatheringReport({ minutes: 480, startedAt: 0, endsAt: 1, seed: 'n', found: { 'fern-blossom': 3 }, stored: { 'fern-blossom': 3 }, lost: {}, before, after, character, xp: 0, work }, content);
+    const report = gatheringReport({ minutes: 480, startedAt: 0, endsAt: 1, seed: 'n', found: { 'fern-blossom': 3 }, before, after, character, xp: 0, work }, content);
     assert.equal(after.level, 100);
     assert.deepEqual(report.revealed, ['adders-tongue']);
     assert.equal(report.system.at(-1), 'System odsłania nowe zioło: Nasięźrzał');
@@ -188,8 +188,6 @@ describe('the professions past their mastery in the engine (952)', () => {
         seed: 'r',
         found: { comfrey: 20, 'adders-tongue': 4 },
         lucky: { comfrey: 2, 'adders-tongue': 1 },
-        stored: { comfrey: 20, 'adders-tongue': 4 },
-        lost: {},
         before: { level: 200, xp: 0 },
         after: { level: 200, xp: 0 },
         character,
@@ -319,8 +317,6 @@ describe('the professions past their mastery in the engine (952)', () => {
         seed: 'e',
         found: { 'adders-tongue': 3 },
         lucky: { 'adders-tongue': 1 },
-        stored: { 'adders-tongue': 3 },
-        lost: {},
         before: { level: 120, xp: 0 },
         after: { level: 120, xp: 0 },
         character: newCharacter('cleric', { level: 120 }),
@@ -385,8 +381,8 @@ describe('the professions past their mastery through the API (952)', () => {
     assert.ok(sum(expected.lucky) > 0);
     assert.deepEqual(Object.fromEntries(report.herbs.map((herb) => [herb.id, herb.count])), expected.found);
     assert.equal(report.lucky, `Szczęśliwy zbiór, dodatkowo: ${countList(expected.lucky, content.herbsById)}.`);
-    const stored = Object.fromEntries(report.herbs.map((herb) => [herb.id, herb.stored]));
-    assert.deepEqual(JSON.parse((await (await db()).prepare('SELECT herbs FROM characters').first()).herbs), Object.fromEntries(Object.entries(stored).filter(([, count]) => count > 0)));
+    // All of them in the bag: herbs take no places (29.11.2026).
+    assert.deepEqual(JSON.parse((await (await db()).prepare('SELECT herbs FROM characters').first()).herbs), expected.found);
   });
 
   test('a digging past the mastery brings the minerals that came twice, and a brewing its extra potions at its level', async () => {

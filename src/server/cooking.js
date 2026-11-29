@@ -7,9 +7,9 @@
 // with their report, and the ingredients for the rest go back. The meal a
 // dish makes is eaten as an exploration sets out (hunts.js, mealAtStart).
 
-import { bagCapacity, bagStacks, campLevels, cookDishes, cookingReport, cookMinutes, dishesDone, dishIngredients, minigameExtra, mostDishes, professionState } from '../engine/index.js';
+import { cookDishes, cookingReport, cookMinutes, dishesDone, dishIngredients, minigameExtra, mostDishes, professionState } from '../engine/index.js';
 import { content } from './content.js';
-import { avatarMark, bagPlaces, characterView, currentHp, loadPlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, characterView, currentHp, loadPlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { atomically, raced, sameVersion } from './atomic.js';
@@ -19,7 +19,6 @@ import { workFamePoints } from './fame.js';
 import { herbsOf, pantryOf } from './professions-view.js';
 import { requireOpen } from './mining.js';
 import { trimReports } from './reports.js';
-import { say } from '../engine/text.js';
 import { withMinigame } from './minigame.js';
 import { winterGainSql } from './winter.js';
 
@@ -117,13 +116,8 @@ export async function finishCooking(db, player, now, { stop = false, avatar = fa
         .map(([id, amount]) => [id, amount - Math.round((amount * done) / Math.max(1, options.count))]),
     ),
   );
-  // The herbs for the rest wait while the bag has no room for the places
-  // they take, as a brewing's do (brewing.js): the cooking goes on.
-  const herbs = herbsOf(row);
-  for (const [id, amount] of Object.entries(back.herbs)) if (amount > 0) herbs[id] = (herbs[id] ?? 0) + amount;
-  const capacity = bagCapacity(campLevels(player.buildings, now, content()), content());
-  const needed = bagStacks(herbs, content()) - bagStacks(herbsOf(row), content());
-  if (needed > 0 && needed > capacity - bagPlaces(player)) throw new ApiError(409, 'bag_full', say(cooking.texts, 'bagFull', 0));
+  // The herbs for the rest go back whatever the bag holds, as a brewing's
+  // do (brewing.js): they take none of its places (29.11.2026).
   const herbsBack = addTo('herbs', back.herbs);
   // Only while the activity is as seen, so two calls at once give back once.
   const ongoing = `EXISTS (SELECT 1 FROM ${table} WHERE character_id = ? AND started_at = ?)`;

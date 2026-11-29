@@ -82,10 +82,11 @@ function goodsView(kind, key) {
 // A scroll is kept in a number column of its own (scroll-goods.js).
 const stockOf = (row, kind, key) => (kind === 'scroll' ? scrollHeld(row, key) : (JSON.parse(row[COLUMNS[kind]] ?? '{}')[key] ?? 0));
 
-// How many pieces of the goods the character's bag takes now: materials
-// and minerals take no place; herbs and potions fill the room left in their
-// stack and the free places, a stack to a place (storeStacks in the engine).
-const roomless = (kind) => kind === 'material' || kind === 'mineral' || kind === 'scroll' || kind === 'pantry';
+// How many pieces of the goods the character's bag takes now: materials,
+// minerals and herbs take no place (herbs none since 29.11.2026); potions
+// fill the room left in their stack and the free places, a stack to a place
+// (storeStacks in the engine).
+const roomless = (kind) => kind !== 'potion';
 function bagRoom(player, kind, key, now) {
   if (roomless(kind)) return Infinity;
   const { stack } = content().professionRules;
@@ -248,7 +249,7 @@ export async function getGuildRequests(context) {
 // POST /api/guild/requests { kind: material | herb | potion | mineral, key, count }:
 // the character asks its guild for pieces of the goods, 1 to `most`; while
 // no request of its own hangs, `waitHours` after the last one was made, and
-// for herbs and potions only with room for them in the bag, and from the
+// for potions only with room for them in the bag, and from the
 // level (830 A). A request of
 // its own whose time is up, or one left in a guild it left, closes first.
 // The requests of every guild closed before last week began, which no
@@ -355,7 +356,7 @@ export async function giveToGuildRequest(context) {
   const key = jsonPath(request.good);
   const adds = scroll ? { sql: `${scroll} + ?`, binds: [count] } : counted(column, { [request.good]: count });
   const others = foreign(scroll ? {} : { [request.kind]: { [request.good]: count } });
-  // Herbs and potions only while the asker's bag is as read, with the room.
+  // Potions only while the asker's bag is as read, with the room.
   const bag = !roomless(request.kind);
   await atomically(
     db,

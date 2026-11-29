@@ -531,9 +531,9 @@ function taughtWith(before, after) {
 // The Chata zielarki for the page: each herb and potion in the bag with
 // Jagna's price of one and the scrapper's beside it, her premium, and the
 // trade's reputation today out of the day's limit (120 A). `shop` has the
-// herbs she sells at the relation with her, each with its price and how
-// many more of it the bag takes, and the standing that brings more;
-// `recipes` the rare recipes she teaches (121 A).
+// herbs she sells at the relation with her, each with its price (no bag
+// room to count: herbs take none of its places since 29.11.2026), and the
+// standing that brings more; `recipes` the rare recipes she teaches (121 A).
 function herbalistView(player, stored, now) {
   const { premium, scrap, price } = herbalistPrices(player, stored, now);
   const held = { herb: JSON.parse(player.row.herbs ?? '{}'), potion: JSON.parse(player.row.potions ?? '{}') };
@@ -541,9 +541,6 @@ function herbalistView(player, stored, now) {
     list.filter((good) => (held[kind][good.id] ?? 0) > 0).map((good) => ({ kind, id: good.id, name: good.name, count: held[kind][good.id], price: price(kind, good.id), scrap: scrap(kind, good.id) }));
   const points = stored.relations[content().settlement.herbalist.resident] ?? 0;
   const { herbs, next } = herbalistStock(points, content());
-  const { stack } = content().professionRules;
-  const free = Math.max(0, bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player));
-  const room = (count) => (count % stack === 0 ? 0 : stack - (count % stack));
   return {
     premium,
     // At her best price already: no "more with a better relation".
@@ -553,7 +550,7 @@ function herbalistView(player, stored, now) {
     shop: {
       goods: herbs.map(({ id, price: cost }) => {
         const herb = content().herbsById[id];
-        return { kind: 'herb', key: id, name: herb.name, description: herb.description, scrap: herb.price, gatherLevel: herb.level, price: cost, fits: free * stack + room(held.herb[id] ?? 0) };
+        return { kind: 'herb', key: id, name: herb.name, description: herb.description, scrap: herb.price, gatherLevel: herb.level, price: cost };
       }),
       next: next && { standing: next.standing, herbs: next.herbs.map((id) => content().herbsById[id].name) },
       discount: relationDiscount(points, content()),
@@ -608,8 +605,8 @@ export async function sellToHerbalist(context) {
 
 // { id, count }: Jagna sells herbs (the author: "Zielarce trzeba dać też
 // taką funkcję żeby to ona zioła sprzedawała"), those she has at the
-// relation with her, into the bag while it has places, as bought goods
-// the Encyklopedia leaves out. The trade raises the relation with her and
+// relation with her, into the bag, where herbs take no places (29.11.2026),
+// as bought goods the Encyklopedia leaves out. The trade raises the relation with her and
 // the herbalists' reputation as selling does, in the same day's limit, and
 // may make her teach rare recipes as selling does (`taught`).
 export async function buyFromHerbalist(context) {
@@ -624,11 +621,6 @@ export async function buyFromHerbalist(context) {
   if (!Number.isInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Podaj, ile sztuk kupić.');
   const gold = good.price * body.count;
   if (row.gold < gold) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
-  const held = JSON.parse(row.herbs ?? '{}');
-  const free = bagCapacity(campLevels(player.buildings, context.now, content()), content()) - bagPlaces(player);
-  if (bagStacks({ ...held, [good.id]: (held[good.id] ?? 0) + body.count }, content()) - bagStacks(held, content()) > free) {
-    throw new ApiError(409, 'bag_full', 'Tyle nie zmieści się w plecaku.');
-  }
   // The brotherhood's reputation with the week's share (weeks.js).
   const { points, reputation: gained, trade } = tradePoints(gold, row.level, stored.trade, context.now, content(), herbalist.reputation, weekFor(row, context.now));
   const add = (counts, id, gain = points) => ({ ...counts, [id]: (counts[id] ?? 0) + gain });
@@ -946,8 +938,8 @@ function rewardView(due) {
 
 // { brotherhood }: "Odbierz" in the "Akceptacja Bractw" panel (593 A and
 // B): the Punkty Systemu and the gift of every standing of the brotherhood
-// reached and not rewarded yet, at once. Herbs take places in the bag, as
-// Jagna's do, and a gift that does not fit waits for room. What comes is
+// reached and not rewarded yet, at once. Its herbs go into the bag whatever
+// it holds, as they take none of its places (29.11.2026). What comes is
 // kept out of the Encyklopedia, as bought goods are.
 export async function claimStandingReward(context) {
   const { session, player } = await requirePlayer(context);
@@ -959,13 +951,6 @@ export async function claimStandingReward(context) {
   const stored = settlementOf(row);
   const due = standingRewardsDue(brotherhood.id, stored.reputation[brotherhood.id] ?? 0, stored.rewarded?.[brotherhood.id] ?? 0, content());
   if (!due) throw new ApiError(409, 'no_reward', 'Nagroda za ten stopień jest już odebrana.');
-  if (Object.keys(due.herbs).length > 0) {
-    const held = JSON.parse(row.herbs ?? '{}');
-    const free = bagCapacity(campLevels(player.buildings, context.now, content()), content()) - bagPlaces(player);
-    if (bagStacks(addCounts(held, due.herbs), content()) - bagStacks(held, content()) > free) {
-      throw new ApiError(409, 'bag_full', 'Zioła od Bractwa nie zmieszczą się w plecaku. Zrób w nim miejsce.');
-    }
-  }
   const next = { ...stored, rewarded: { ...stored.rewarded, [brotherhood.id]: due.standings.at(-1) } };
   const herbs = counted('herbs', due.herbs);
   const parts = counted('parts', due.parts);
@@ -1488,10 +1473,10 @@ export async function takeCompanionGift(context) {
   if (!gift) throw new ApiError(409, 'gift_taken', 'Prezent z tego tygodnia jest już odebrany. Następny w poniedziałek.');
   const next = { ...stored, companions: hired.map((one) => (one === companion ? { ...one, giftWeek: gift.week } : one)) };
   const column = COLUMNS[gift.kind];
-  // Herbs and potions take places in the bag, as Jagna's do: a gift that
-  // does not fit waits for room (the code review: it overfilled the bag and
-  // the next exploration sold the weakest items).
-  if (gift.kind === 'herb' || gift.kind === 'potion') {
+  // Potions take places in the bag: a gift that does not fit waits for room
+  // (the code review: it overfilled the bag and the next exploration sold
+  // the weakest items). Herbs take none since 29.11.2026.
+  if (gift.kind === 'potion') {
     const held = JSON.parse(row[column] ?? '{}');
     const free = bagCapacity(campLevels(player.buildings, context.now, content()), content()) - bagPlaces(player);
     if (bagStacks({ ...held, [gift.key]: (held[gift.key] ?? 0) + gift.count }, content()) - bagStacks(held, content()) > free) {

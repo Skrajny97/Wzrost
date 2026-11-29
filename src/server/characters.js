@@ -164,7 +164,7 @@ import { cultivationBusy, cultivationPlace, cultivationView } from './cultivatio
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
 import { anvilDiscountOf } from './perks.js';
-import { bagHerbs, bagMinerals, bagPantry, bagPotions, herbsOf, mealView, potionsOf, professionsView, settlementPointsOf } from './professions-view.js';
+import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, potionsOf, professionsView, settlementPointsOf } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
 import { OWN_CHARACTERS } from './roles.js';
 import { requirePlayable } from './sessions.js';
@@ -523,9 +523,10 @@ export function requireOffRack(player, ...items) {
   }
 }
 
-// The bag's places taken: one an item, and the herbs and the potions by the
-// stack.
-export const bagPlaces = (player) => bagItems(player).length + bagStacks(herbsOf(player.row), content()) + bagStacks(potionsOf(player.row), content());
+// The bag's places taken: one an item, and the potions by the stack. Herbs
+// take none since 29.11.2026 (the author: „zioła muszą przestać zajmować
+// miejsce w plecaku”).
+export const bagPlaces = (player) => bagItems(player).length + bagStacks(potionsOf(player.row), content());
 
 // The shared report of a Drużyna's trip another claimed for the whole party
 // and the character has not opened yet (hunts.js: claimTrip): { id, by },
@@ -1998,7 +1999,8 @@ export function characterView(player, now) {
         const block = equipBlock(item, gearKey(row.class_id, row.evolution, content()), row.class_level, content(), row.level);
         return { ...toItem(item), verdict: block === 'item_level' ? null : verdict(item), ...(block && { equipBlock: block }) };
       }),
-    // The herbs and the potions in the bag, which take its places by the stack.
+    // The herbs in the bag, which take none of its places (29.11.2026), and
+    // the potions, which take them by the stack.
     herbs: bagHerbs(row, sellBonus),
     potions: bagPotions(row, sellBonus),
     // The gems and ores of Górnictwo, which take no room in it.
@@ -2008,6 +2010,8 @@ export function characterView(player, now) {
     // 1058, 1059), and the meal at work (cooking.js), or null.
     pantry: bagPantry(row),
     meal: mealView(row),
+    // A potion's stack, a place of the bag (the name from when herbs took
+    // places too).
     herbStack: content().professionRules.stack,
     bagUsed: bagPlaces(player),
     bagCapacity: bagCapacity(levels, content()),

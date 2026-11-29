@@ -321,7 +321,10 @@ describe('gifts and presents through the API', () => {
     assert.equal((await call('POST', '/api/settlement/residents/present', { cookie, body: { resident: 'tanner' } })).data.error.code, 'no_present');
   });
 
-  test('herbs of a present wait while the bag has no room for them', async () => {
+  // Herbs take no places since 29.11.2026 (the author: „zioła muszą
+  // przestać zajmować miejsce w plecaku”); before, a present of herbs
+  // waited for room.
+  test('herbs of a present go even into a bag full of potions', async () => {
     const osada = await stored();
     osada.relations = { herbalist: friend.points };
     const database = await db();
@@ -329,12 +332,12 @@ describe('gifts and presents through the API', () => {
     const { present } = await resident('herbalist');
     const key = content.herbs.find((herb) => herb.name === present.name).id;
     const { stack } = content.professionRules;
-    const other = content.herbs.find((herb) => herb.id !== key).id;
     const { bagUsed, bagCapacity } = (await call('GET', '/api/character', { cookie })).data.character;
-    await database.prepare('UPDATE characters SET herbs = ?').bind(JSON.stringify({ [other]: (bagCapacity - bagUsed) * stack })).run();
-    const full = await call('POST', '/api/settlement/residents/present', { cookie, body: { resident: 'herbalist' } });
-    assert.equal(full.status, 409);
-    assert.equal(full.data.error.code, 'bag_full');
-    assert.ok((await resident('herbalist')).present, 'the present still waits');
+    await database.prepare('UPDATE characters SET potions = ?').bind(JSON.stringify({ [content.potions[0].id]: (bagCapacity - bagUsed) * stack })).run();
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
+    const taken = await call('POST', '/api/settlement/residents/present', { cookie, body: { resident: 'herbalist' } });
+    assert.equal(taken.status, 200, JSON.stringify(taken.data));
+    assert.ok(JSON.parse((await database.prepare('SELECT herbs FROM characters').first()).herbs)[key] > 0);
+    assert.equal(taken.data.character.bagUsed, bagCapacity);
   });
 });

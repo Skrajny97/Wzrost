@@ -134,14 +134,15 @@ describe('the calendar of Szczodre Gody (1044)', () => {
   test('a full bag keeps the potions waiting until it has room', async () => {
     const database = await db();
     const { stack } = content.professionRules;
-    // A bag full of herbs: more stacks of one herb than it has places.
-    const full = { [content.herbs[0].id]: stack * 500 };
-    await database.prepare("UPDATE characters SET herbs = ? WHERE name = 'Kolędniczka'").bind(JSON.stringify(full)).run();
+    // A bag full of potions: more stacks of one potion than it has places
+    // (herbs take none since 29.11.2026).
+    const full = { [content.potions[0].id]: stack * 500 };
+    await database.prepare("UPDATE characters SET potions = ? WHERE name = 'Kolędniczka'").bind(JSON.stringify(full)).run();
     const refused = await take(2);
     assert.equal(refused.status, 409);
     assert.equal(refused.data.error.code, 'bag_full');
     assert.equal((await look(2)).taken, false);
-    await database.prepare("UPDATE characters SET herbs = '{}' WHERE name = 'Kolędniczka'").run();
+    await database.prepare("UPDATE characters SET potions = '{}' WHERE name = 'Kolędniczka'").run();
     assert.equal((await take(2)).status, 200);
   });
 

@@ -932,8 +932,8 @@ function marketReputation(row, stored, value, now, { relation = false } = {}) {
 // prices (287 A).
 const merchantPoints = (stored) => stored.relations[tuning().resident] ?? 0;
 
-// The bag's free places, and the places stacks of herbs or potions take
-// after adding `adds`.
+// The places the stacks of potions take after adding `adds` (herbs take
+// none since 29.11.2026).
 const stackPlaces = (counts, adds) => {
   const merged = { ...counts };
   for (const [key, count] of Object.entries(adds)) merged[key] = (merged[key] ?? 0) + count;
@@ -941,7 +941,7 @@ const stackPlaces = (counts, adds) => {
 };
 
 // POST /api/market/collect: everything waiting that fits: gold, materials,
-// parts and minerals always, items and herbs or potions while the bag has
+// parts, minerals and herbs always, items and potions while the bag has
 // places.
 // The trade's reputation comes with it.
 export async function collectParcels(context) {
@@ -953,7 +953,7 @@ export async function collectParcels(context) {
   const parcels = (await db.prepare('SELECT * FROM market_parcels WHERE character_id = ? ORDER BY id').bind(row.id).all()).results;
   if (parcels.length === 0) throw new ApiError(409, 'nothing', 'Nic tu na Ciebie nie czeka.');
   const free = bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player);
-  const held = { herb: herbsOf(row), potion: potionsOf(row) };
+  const held = potionsOf(row);
   const adds = { herb: {}, potion: {}, material: {}, part: {}, mineral: {}, pantry: {}, scroll: {} };
   // Of those, the pieces got from other players: all of a purchase or a
   // win, of goods back only what came from others before (923 A). The
@@ -979,9 +979,9 @@ export async function collectParcels(context) {
       // An item back without a buyer is as it was before the offer (923 A):
       // the character's own find stays its own.
       items.push(parcel.reason === 'returned' ? JSON.parse(parcel.item) : { ...JSON.parse(parcel.item), traded: 1 });
-    } else if (parcel.kind === 'herb' || parcel.kind === 'potion') {
-      const before = stackPlaces(held[parcel.kind], adds[parcel.kind]);
-      const after = stackPlaces(held[parcel.kind], { ...adds[parcel.kind], [parcel.good]: (adds[parcel.kind][parcel.good] ?? 0) + parcel.count });
+    } else if (parcel.kind === 'potion') {
+      const before = stackPlaces(held, adds.potion);
+      const after = stackPlaces(held, { ...adds.potion, [parcel.good]: (adds.potion[parcel.good] ?? 0) + parcel.count });
       if (used + after - before > free) continue;
       used += after - before;
       adds[parcel.kind][parcel.good] = (adds[parcel.kind][parcel.good] ?? 0) + parcel.count;
@@ -1040,8 +1040,9 @@ export async function collectParcels(context) {
 
 // POST /api/market/resident { from: merchant, id, count } or { from:
 // wanderer, id }: buying from the residents (242 A). The merchant's goods go
-// straight to the character, up to the day's stock of each; the wandering
-// trader's item to the bag, once each.
+// straight to the character, up to the day's stock of each, his herbs too,
+// as they take none of the bag's places (29.11.2026); the wandering trader's
+// item to the bag, once each.
 export async function buyFromResident(context) {
   const { session, player, db } = await requireMarket(context);
   const { row } = player;
@@ -1079,9 +1080,6 @@ export async function buyFromResident(context) {
   if (!Number.isInteger(count) || count < 1 || count > good.stock - (bought[good.id] ?? 0)) throw new ApiError(409, 'sold_out', 'Kupiec nie ma już tyle.');
   const price = merchantPrice(good, merchantPoints(stored), content()) * count;
   if (row.gold < price) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
-  if (good.kind === 'herb' && stackPlaces(herbsOf(row), { [good.key]: count }) - bagStacks(herbsOf(row), content()) > free) {
-    throw new ApiError(409, 'bag_full', 'Plecak jest pełny.');
-  }
   const market = { ...stored.market, day: stock.day, bought: { ...bought, [good.id]: (bought[good.id] ?? 0) + count } };
   const next = marketReputation(row, { ...stored, market }, price, now, { relation: true });
   const column = COLUMNS[good.kind];

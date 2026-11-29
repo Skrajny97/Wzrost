@@ -175,7 +175,6 @@ describe('the Chata zielarki through the API', () => {
       [...content.herbs].sort((a, b) => a.level - b.level).slice(0, 3).map((herb) => herb.id),
     );
     const good = shop.goods.find((one) => one.key === herb.id);
-    assert.equal(good.fits % content.professionRules.stack, 0);
     assert.equal(shop.next.standing, content.settlement.standings[1].name);
     const bought = await call('POST', '/api/settlement/herbalist/buy', { cookie, body: { id: herb.id, count: 25 } });
     assert.equal(bought.status, 200);
@@ -188,12 +187,9 @@ describe('the Chata zielarki through the API', () => {
     const stored = JSON.parse(row.settlement);
     assert.equal(stored.relations[tuning.resident] ?? 0, bought.data.bought.points);
     assert.equal(stored.reputation[tuning.brotherhood] ?? 0, bought.data.bought.points);
-    // Two stacks now: the second takes the rest of its room.
-    const after = bought.data.settlement.herbalist.shop.goods.find((one) => one.key === herb.id);
-    assert.equal(after.fits, good.fits - 25);
   });
 
-  test('she sells only what she has at the relation, for gold the character has, while the bag has places', async () => {
+  test('she sells only what she has at the relation, for gold the character has, into any bag', async () => {
     await (await db()).prepare('UPDATE characters SET gold = 50, herbs = ?').bind('{}').run();
     const buy = (body) => call('POST', '/api/settlement/herbalist/buy', { cookie, body });
     // The rarest herb she sells, and one of Zielarstwo's mastery, which she never sells (952.1).
@@ -202,12 +198,19 @@ describe('the Chata zielarki through the API', () => {
     assert.equal((await buy({ id: top.id, count: 1 })).data.error.code, 'no_goods');
     assert.equal((await buy({ id: herb.id, count: 0 })).data.error.code, 'invalid_count');
     assert.equal((await buy({ id: herb.id, count: 1000 })).data.error.code, 'not_enough_gold');
-    const { shop } = (await call('GET', '/api/settlement', { cookie })).data.settlement.herbalist;
-    const fits = shop.goods.find((one) => one.key === herb.id).fits;
+    // A bag full of items takes her herbs all the same: they take no places
+    // since 29.11.2026 (the author: „zioła muszą przestać zajmować miejsce w
+    // plecaku”).
     await (await db()).prepare('UPDATE characters SET gold = 100000000').run();
-    assert.equal((await buy({ id: herb.id, count: fits + 1 })).data.error.code, 'bag_full');
-    assert.equal((await buy({ id: herb.id, count: fits })).status, 200);
-    assert.equal((await buy({ id: herb.id, count: 1 })).data.error.code, 'bag_full');
+    const view = (await call('GET', '/api/character', { cookie })).data.character;
+    await (await db())
+      .prepare('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?) INSERT INTO items (character_id, slot, data, created_at) SELECT characters.id, NULL, ?, 0 FROM characters, n')
+      .bind(view.bagCapacity - view.bagUsed, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] }))
+      .run();
+    const plenty = await buy({ id: herb.id, count: 1000 });
+    assert.equal(plenty.status, 200, JSON.stringify(plenty.data));
+    assert.equal(plenty.data.character.herbs.find((one) => one.id === herb.id).count, 1000);
+    assert.equal(plenty.data.character.bagUsed, view.bagCapacity);
     // A friend of hers gets every herb she sells, the rarest too, but none of the mastery's.
     const friend = content.settlement.standings.at(-1).points;
     await (await db()).prepare('UPDATE characters SET herbs = ?, settlement = ?').bind('{}', JSON.stringify({ relations: { [tuning.resident]: friend } })).run();
