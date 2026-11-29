@@ -3384,6 +3384,26 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.50 (29.11.2026): Rdzeń w zakładkach, umiejętności innych postaci
+
+## Rdzeń w zakładkach i umiejętności innych postaci (29.11.2026)
+
+Propozycja gracza (poz. 135), przekazana przez autora, który chciał obu zmian od razu, bez makiet: „w rdzeniu fajnie gdyby były zakładki (takie jak w ekwipunku) na rdzenie i podział duże, średnie małe, i prośba dodał byś możliwość przeczytania skilla u innej osoby? Tzn na karcie przeglądu postaci gdyby dałoby sie kliknac w skill wyswietlalo by jego opis?”
+
+1. **Zakładki w Rdzeniu.** Nad listą „Wchłonięte” i nad listą „Skrytka Rdzenia” stoją zakładki w wyglądzie zakładek plecaka: „Wszystkie”, „Duże”, „Średnie” i „Małe”, każda z liczbą Artefaktów, np. „Średnie (3)”. Stuknięcie pokazuje tylko Artefakty tej wielkości. Brakujące szczegóły, rozstrzygnięte najprościej:
+    - Zakładki ma każda z dwóch list, każda swoje, bo lista wchłoniętych też bywa długa (jedno gniazdo na 10 poziomów postaci, więc na 135. poziomie do 13 małych Artefaktów). Wybór na jednej liście nie zmienia drugiej.
+    - Zakładka bez Artefaktów ma samą nazwę, bez „(0)”, jak w plecaku, a pod zakładkami stoi krótkie zdanie: „Rdzeń nie ma średnich Artefaktów.” albo „W Skrytce nie ma małych Artefaktów.”
+    - Pusta lista nie ma zakładek, tylko swoje dotychczasowe zdanie („Skrytka jest pusta…”).
+    - Wybrana zakładka zostaje, dopóki strona jest otwarta, jak w plecaku: po „Wchłoń”, „Ulepsz”, „Rozbij” i „Rozpuść” i po ponownym wejściu do Rdzenia. Na początku „Wszystkie”.
+    - Na telefonie zakładki stoją w dwóch rzędach po dwie, jak cztery zakładki plecaka, a gdzie lista ma co najmniej 480 px szerokości (tablet, komputer), w jednym rzędzie.
+    - Liczba w tytule listy („Skrytka Rdzenia (7)”) zostaje.
+2. **Umiejętności innej postaci.** Na karcie innej postaci (z czatu, Rankingu, Znajomych, Gildii…) stuknięcie w umiejętność rozwija pod nią to, co mówi karta tej umiejętności w zakładce Umiejętności: rodzaj (np. „atak”), opis, „Teraz” z działaniem na poziomie tej postaci, „Na poziomie N” z działaniem na następnym poziomie (poniżej najwyższego) i koszt, wszystko w liczbach tej postaci (jej poziom umiejętności i jej maks. mana). Ponowne stuknięcie zwija. Brakujące szczegóły:
+    - Opis rozwija się w miejscu, jak przedmiot na tej samej karcie, a nie w osobnym okienku: gra ma jedno okienko naraz, więc karta postaci by się zamknęła. Tak samo na telefonie i na komputerze, gdzie własne umiejętności też otwiera kliknięcie, a nie najechanie.
+    - Bez Punktów Umiejętności i bez „Dodaj punkt”, bo to cudza umiejętność.
+    - Serwer dokłada do umiejętności na karcie postaci (`GET /api/profile/:name`) rodzaj, opis, działanie na następnym poziomie, koszt i umiejętność, z której wyrosła (ikona ewolucji bez własnego obrazka), w języku oglądającego.
+3. **Kod.** `SIZE_TABS` i `listCard` w `src/client/screens/core.js`; `src/client/profile.js`; `skillCardText` i `skillIcon` w `src/client/screens/skills.js`, czyli ta sama treść karty dla własnej i cudzej umiejętności; `characterProfile` w `src/server/characters.js`; style `.core-tabs` i `.profile-skill-card` w `src/client/styles.css`; teksty angielskie w `data/en/strings.json`.
+4. **Sprawdzone.** `test/core-size-tabs-page.test.js`, `test/profile-skills-page.test.js` i test karty postaci w `test/chat.test.js`. W przeglądarce na 320 i 390 px oraz 1366 i 1920 px, po polsku i po angielsku: bez przewijania na boki i bez tekstu poza ramkami.
+
 ## Wersja 0.5.49 (28.11.2026): Wola chroni przed efektami kontroli, Lodowy Bóg (1282 C), lampki Obozu
 
 ## Wola chroni przed efektami kontroli (28.11.2026)

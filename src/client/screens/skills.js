@@ -24,7 +24,7 @@ import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } 
 // The skill's icon: its sprite (a second form's skill: its stand-in,
 // art.js), that of the skill it grew from while an evolution's has none of
 // its own, or its first letter.
-const skillIcon = (skill, size = 'large') =>
+export const skillIcon = (skill, size = 'large') =>
   h(
     'span',
     { class: `skill-icon skill-icon--${size}`, 'aria-hidden': 'true' },
@@ -32,6 +32,20 @@ const skillIcon = (skill, size = 'large') =>
   );
 
 const levelText = (skill) => t('Poziom {level} / {max}', { level: skill.level, max: skill.maxLevel });
+
+// What a skill's card tells of it (openCard): its description, what it
+// does now (at level 1 while not learned) and at the next level, and its
+// cost; also for another character's skill on its card (profile.js), in
+// that character's numbers.
+export const skillCardText = (skill) => [
+  h('p', { class: 'skill-description', text: skill.description }),
+  h('h3', { class: 'skill-subtitle', text: skill.level > 0 ? t('Teraz') : t('Na poziomie {level}', { level: 1 }) }),
+  h('p', { class: 'skill-effect', text: skill.effect }),
+  skill.next && h('h3', { class: 'skill-subtitle', text: t('Na poziomie {level}', { level: skill.level + 1 }) }),
+  skill.next && h('p', { class: 'skill-effect skill-effect--next', text: skill.next }),
+  h('p', { class: 'skill-cost', text: skill.cost }),
+];
+
 // How many points the card's second button adds at once.
 const RAISE_MANY = 10;
 const skillPoints = (count) => countOf(count, 'Punkt Umiejętności', 'Punkty Umiejętności', 'Punktów Umiejętności');
@@ -287,12 +301,7 @@ export function mountSkills(container) {
     const raiseMany = most >= 2 && manySlider(most, raiseButton);
     openSheet(
       h('div', { class: 'skill-head' }, skillIcon(skill), h('div', {}, h('h2', { class: 'sheet-title', text: skill.name }), h('p', { class: 'skill-style', text: `${skill.style} · ${levelText(skill)}` }))),
-      h('p', { class: 'skill-description', text: skill.description }),
-      h('h3', { class: 'skill-subtitle', text: skill.level > 0 ? t('Teraz') : t('Na poziomie {level}', { level: 1 }) }),
-      h('p', { class: 'skill-effect', text: skill.effect }),
-      skill.next && h('h3', { class: 'skill-subtitle', text: t('Na poziomie {level}', { level: skill.level + 1 }) }),
-      skill.next && h('p', { class: 'skill-effect skill-effect--next', text: skill.next }),
-      h('p', { class: 'skill-cost', text: skill.cost }),
+      skillCardText(skill),
       h('p', { class: 'muted', text: t('Punkty Umiejętności: {count}. Każdy poziom klasy do {level}. daje jeden.', { count: formatNumber(view.points), level: view.lastPointLevel }) }),
       h('p', {
         class: 'muted',

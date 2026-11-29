@@ -2185,10 +2185,25 @@ export async function characterProfile(context) {
       // the game now (card-duel.js); never with one's own characters.
       cardDuel: !mine && duelOpen(found, context.now),
       equipment: content().slots.map((slot) => ({ slot: slot.id, slotName: slot.name, item: worn(view.equipment[slot.id]) })),
+      // Each with what its card on the Umiejętności tab tells, in this
+      // character's numbers, for a tap on it (a player, 29.11.2026:
+      // „gdyby dałoby sie kliknac w skill wyswietlalo by jego opis”).
       skills: view.skills.pools.flatMap((pool) =>
         pool.options
           .filter((skill) => skill.state === 'main' || skill.state === 'second')
-          .map(({ id, name: skillName, level, maxLevel, state, effect }) => ({ id, name: skillName, level, maxLevel, path: state, effect })),
+          .map(({ id, name: skillName, from, style, description, level, maxLevel, state, effect, next, cost }) => ({
+            id,
+            name: skillName,
+            from,
+            style,
+            description,
+            level,
+            maxLevel,
+            path: state,
+            effect,
+            next,
+            cost,
+          })),
       ),
       // For the author only (1019, the author: „1019 tak”): the character's
       // own numbers as its player sees them, to check what players report
