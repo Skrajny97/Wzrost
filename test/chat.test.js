@@ -239,6 +239,12 @@ describe('Czat', () => {
     assert.equal(head.price, undefined);
     assert.equal(profile.equipment.find((entry) => entry.slot === 'weapon').item, null);
     assert.deepEqual(profile.skills.map(({ id, level, path }) => [id, level, path]), [[skill.id, 3, 'main']]);
+    // Each skill with what its card on the Umiejętności tab tells, in Ala's
+    // own numbers, for a tap on it (a player, 29.11.2026).
+    const own = (await call('GET', '/api/character', { cookie: players.ala })).data.character.skills.pools.flatMap((pool) => pool.options).find((option) => option.id === skill.id);
+    const [shown] = profile.skills;
+    assert.ok(own.description && own.effect && own.next && own.cost);
+    assert.deepEqual([shown.style, shown.description, shown.effect, shown.next, shown.cost], [own.style, own.description, own.effect, own.next, own.cost]);
     assert.equal(profile.gold, undefined);
     assert.equal((await call('GET', '/api/profile/Nikt', { cookie: players.ola })).data.error.code, 'no_character');
   });

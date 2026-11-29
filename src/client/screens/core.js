@@ -6,8 +6,9 @@
 // free ones empty (858 v2 A: the sockets, no number); the resonance of the
 // elements, the gem set in it (in the Szlifiernia), the Odłamki and what
 // the whole Rdzeń gives; then the Artefakty absorbed (Ulepsz, Rozpuść) and
-// those of the Skrytka Rdzenia (Wchłoń, Ulepsz, Rozbij). The words are
-// shown in the page's language (t(), i18n.js).
+// those of the Skrytka Rdzenia (Wchłoń, Ulepsz, Rozbij), each list with the
+// tabs of the Artefakty's sizes over it. The words are shown in the page's
+// language (t(), i18n.js).
 
 import { labyrinthArt } from '../art.js';
 import { fill, h, icon } from '../dom.js';
@@ -20,6 +21,37 @@ import { artifactPlaceholder } from '../labyrinth.js';
 
 const ART = 32;
 const CORE_ART = 96;
+
+// The tabs over each list of Artefakty, in the look of the bag's (a player,
+// 29.11.2026: „w rdzeniu fajnie gdyby były zakładki (takie jak w
+// ekwipunku) na rdzenie i podział duże, średnie małe”): all of them, then
+// the large, the medium and the small ones (an Artefakt's `size`), each
+// with how many it holds, and the line of a tab with none, for the
+// absorbed ones and for the Skrytka's.
+const SIZE_TABS = [
+  { id: 'all', name: () => t('Wszystkie'), counted: (count) => t('Wszystkie ({count})', { count }) },
+  {
+    id: 'large',
+    name: () => t('Duże'),
+    counted: (count) => t('Duże ({count})', { count }),
+    none: (absorbed) => (absorbed ? t('Rdzeń nie ma dużych Artefaktów.') : t('W Skrytce nie ma dużych Artefaktów.')),
+  },
+  {
+    id: 'medium',
+    name: () => t('Średnie'),
+    counted: (count) => t('Średnie ({count})', { count }),
+    none: (absorbed) => (absorbed ? t('Rdzeń nie ma średnich Artefaktów.') : t('W Skrytce nie ma średnich Artefaktów.')),
+  },
+  {
+    id: 'small',
+    name: () => t('Małe'),
+    counted: (count) => t('Małe ({count})', { count }),
+    none: (absorbed) => (absorbed ? t('Rdzeń nie ma małych Artefaktów.') : t('W Skrytce nie ma małych Artefaktów.')),
+  },
+];
+// Which tab each list shows, remembered while the page is open (as the
+// bag's, screens/character.js).
+const sizeTab = { absorbed: 'all', stored: 'all' };
 
 export function mountCore(container, options) {
   if (!isUnlocked('core')) return lockedScreen('core', 'Rdzeń')(container, options);
@@ -135,13 +167,48 @@ export function mountCore(container, options) {
     );
   }
 
+  // A list of Artefakty with the tabs of their sizes over it, while it has
+  // any; a tap on a tab draws the list anew in its place.
   function listCard(title, artifacts, absorbed, empty) {
-    return h(
-      'section',
-      { class: `card core-list${absorbed ? '' : ' core-list--stash'}`, 'aria-label': title },
-      h('h2', { class: 'section-title', text: artifacts.length > 0 ? `${title} (${formatNumber(artifacts.length)})` : title }),
-      artifacts.length === 0 ? h('p', { class: 'muted', text: empty }) : h('ul', { class: 'core-artifacts' }, artifacts.map((artifact) => artifactCard(artifact, absorbed))),
-    );
+    const list = absorbed ? 'absorbed' : 'stored';
+    const card = h('section', { class: `card core-list${absorbed ? '' : ' core-list--stash'}`, 'aria-label': title });
+    const ofSize = (tab) => (tab.id === 'all' ? artifacts : artifacts.filter((artifact) => artifact.size === tab.id));
+    function draw() {
+      const chosen = SIZE_TABS.find((tab) => tab.id === sizeTab[list]) ?? SIZE_TABS[0];
+      const shown = ofSize(chosen);
+      const tabs =
+        artifacts.length > 0 &&
+        h(
+          'div',
+          { class: 'segmented bag-tabs core-tabs', role: 'group', 'aria-label': t('Wielkość Artefaktów: {list}', { list: title }) },
+          SIZE_TABS.map((tab) => {
+            const count = ofSize(tab).length;
+            return h('button', {
+              type: 'button',
+              class: 'segmented-option',
+              'aria-pressed': tab === chosen,
+              text: count > 0 ? tab.counted(formatNumber(count)) : tab.name(),
+              onClick: () => {
+                sizeTab[list] = tab.id;
+                draw();
+                card.querySelector('.segmented-option[aria-pressed="true"]')?.focus({ preventScroll: true });
+              },
+            });
+          }),
+        );
+      fill(
+        card,
+        h('h2', { class: 'section-title', text: artifacts.length > 0 ? `${title} (${formatNumber(artifacts.length)})` : title }),
+        tabs,
+        artifacts.length === 0
+          ? h('p', { class: 'muted', text: empty })
+          : shown.length === 0
+            ? h('p', { class: 'muted', text: chosen.none(absorbed) })
+            : h('ul', { class: 'core-artifacts' }, shown.map((artifact) => artifactCard(artifact, absorbed))),
+      );
+    }
+    draw();
+    return card;
   }
 
   // An Artefakt: its picture, name in its rarity's colour, size, sockets and

@@ -9210,6 +9210,35 @@ a.camp-level-button {
   gap: 10px;
 }
 
+/* A skill on another character's card unfolds with a tap, as its gear
+   does, to what the skill's card on the Umiejętności tab tells (a player,
+   29.11.2026), under the skill's name. */
+.profile-skill-fold > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.profile-skill-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-skill-card {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 10px 58px;
+  overflow-wrap: anywhere;
+}
+
+.profile-skill-card .skill-subtitle {
+  margin-top: 2px;
+}
+
+@media (max-width: 380px) {
+  .profile-skill-card {
+    margin-left: 0;
+  }
+}
+
 .profile-skill-text {
   display: grid;
   gap: 2px;
@@ -24791,6 +24820,41 @@ a.social-button {
 .core-effects .section-title,
 .core-list .section-title {
   margin: 0;
+}
+
+/* The tabs of the Artefakty's sizes over each list of the Rdzeń (a player,
+   29.11.2026: „zakładki (takie jak w ekwipunku)”), in the look of the
+   bag's: two rows of two, and one row of four where the list itself is
+   480 px wide or more (a tablet, a computer). */
+.core-list {
+  container: core-list / inline-size;
+}
+
+.core-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.core-tabs .segmented-option:nth-child(3) {
+  border-left: 0;
+}
+
+.core-tabs .segmented-option:nth-child(n + 3) {
+  border-top: 1px solid var(--system-line);
+}
+
+@container core-list (min-width: 480px) {
+  .core-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .core-tabs .segmented-option:nth-child(3) {
+    border-left: 1px solid var(--system-line);
+  }
+
+  .core-tabs .segmented-option:nth-child(n + 3) {
+    border-top: 0;
+  }
 }
 
 .core-resonance-list,

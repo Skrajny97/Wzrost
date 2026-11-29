@@ -8,12 +8,12 @@
 // the player can do with it as a friend (src/server/community.js), an
 // invitation to the player's guild for its leader and deputies
 // (src/server/guilds.js); last, trades from its player blocked or not. A
-// tap on a piece of gear shows its properties. `onChange` gets the Znajomi
-// anew after a friend's action. "Oznacz" puts "@" and its name in the line
-// of the chat it was opened from (`mention`, screens/community.js), else
-// in the Globalny's in the Społeczność.
+// tap on a piece of gear shows its properties, and on a skill what its
+// card on the Umiejętności tab tells (screens/skills.js). `onChange` gets
+// the Znajomi anew after a friend's action. "Oznacz" puts "@" and its name
+// in the line of the chat it was opened from (`mention`,
+// screens/community.js), else in the Globalny's in the Społeczność.
 
-import { skillSprite } from './art.js';
 import { friendsSeen, wantConversation, wantMention } from './chat-news.js';
 import { portraitBox } from './cosmetics.js';
 import { h, icon } from './dom.js';
@@ -23,6 +23,7 @@ import { SLOT_ICONS } from './icons.js';
 import { call, isUnlocked, state } from './state.js';
 import { closeSheet, confirmAction, framedName, guildTag, openSheet, toast, withButton } from './ui.js';
 import { classLines, gemFold, itemSummary, propertyLines, starsLine } from './screens/character.js';
+import { skillCardText, skillIcon } from './screens/skills.js';
 import { proposeTrade } from './screens/trade.js';
 import { duelButton } from './card-duel.js';
 import { heroBadges } from './guild-heroes.js';
@@ -93,16 +94,29 @@ export async function openProfile(name, { onChange, mention } = {}) {
       : h(
           'ul',
           { class: 'profile-skills' },
+          // A tap on a skill unfolds what its card on the Umiejętności tab
+          // tells (skillCardText), in this character's numbers, as a tap on
+          // a piece of gear unfolds its properties (a player, 29.11.2026:
+          // „gdyby dałoby sie kliknac w skill wyswietlalo by jego opis”).
           profile.skills.map((skill) =>
             h(
               'li',
-              { class: 'profile-skill' },
-              h('span', { class: 'skill-icon skill-icon--row', 'aria-hidden': 'true' }, skillSprite(skill.id) ?? h('span', { class: 'skill-letter', text: skill.name[0] })),
+              {},
               h(
-                'span',
-                { class: 'profile-skill-text' },
-                h('strong', { text: skill.name }),
-                h('span', { class: 'profile-skill-meta', text: t('poziom {level} z {max} · {path}', { level: skill.level, max: skill.maxLevel, path: t(PATHS[skill.path]) }) }),
+                'details',
+                { class: 'profile-skill-fold' },
+                h(
+                  'summary',
+                  { class: 'profile-skill' },
+                  skillIcon(skill, 'row'),
+                  h(
+                    'span',
+                    { class: 'profile-skill-text' },
+                    h('strong', { text: skill.name }),
+                    h('span', { class: 'profile-skill-meta', text: t('poziom {level} z {max} · {path}', { level: skill.level, max: skill.maxLevel, path: t(PATHS[skill.path]) }) }),
+                  ),
+                ),
+                h('div', { class: 'profile-skill-card' }, h('p', { class: 'skill-style', text: skill.style }), skillCardText(skill)),
               ),
             ),
           ),
