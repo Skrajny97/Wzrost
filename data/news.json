@@ -1915,6 +1915,11 @@
       "id": "0.5.51",
       "title": "Wersja 0.5.51",
       "body": "- Zioła nie zajmują już miejsca w plecaku. Zbierzesz je zawsze w całości, także przy pełnym plecaku, w Zielarstwie, Szklarni, Skrzyni Konta, na Targowisku i w Wymianie. Mikstury zajmują miejsce jak dotąd."
+    },
+    {
+      "id": "0.5.52",
+      "title": "Wersja 0.5.52",
+      "body": "- Od 250. poziomu każdy kolejny poziom postaci i klasy wymaga dwa razy więcej doświadczenia. 250 to połowa drogi do najwyższego poziomu. Doświadczenia za walki i pracę dostajesz tyle samo co dotąd."
     }
   ]
 }
