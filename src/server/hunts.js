@@ -20,7 +20,6 @@ import {
   autoEquip,
   bagCapacity,
   bagOverflow,
-  bagStacks,
   bondBonus,
   buffWindows,
   cardExplorationBonus,
@@ -40,7 +39,6 @@ import {
   scouting,
   seatHuntBonus,
   carryLimit,
-  countList,
   drawRumor,
   durationsUpTo,
   estimateThreat,
@@ -72,7 +70,6 @@ import {
   resolveEvent,
   simulateHunt,
   spendFights,
-  storeStacks,
   taughtWords,
   threatSamples,
   unknownCreatures,
@@ -120,7 +117,7 @@ import { favoriteIds } from './favorites.js';
 import { fallenGems, gemNamed, gemsBackSql, soldGold } from './inventory.js';
 import { perkOf } from './perks.js';
 import { finishGathering } from './professions.js';
-import { herbsOf, pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
+import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
 import { finishCooking } from './cooking.js';
 import { minigameOutcome } from './minigame.js';
 import { openPartyReport, trimReports } from './reports.js';
@@ -1413,24 +1410,13 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
   // A find for a slot with nothing in it is worn at once.
   const autoEquipped = autoEquip(equippedItems(player), hunt.items, content(), gearKey(row.class_id, row.evolution, content()), row.class_level, row.level);
   // The rest goes to the bag. When it does not fit, the scrapper buys the
-  // weakest items, old or new, at the camp's price. Herbs keep the places
-  // their stacks take, and an event's herbs (the Kwiat paproci) take theirs
-  // first; what finds no place at all is lost, said after the event's words.
+  // weakest items, old or new, at the camp's price. The potions keep the
+  // places their stacks take; an event's herbs (the Kwiat paproci) all go
+  // in, as herbs take none (the author, 29.11.2026: „zioła muszą przestać
+  // zajmować miejsce w plecaku”).
   const levels = campLevels(player.buildings, now, content());
   const bag = bagItems(player);
-  const free = bagCapacity(levels, content()) - (bagPlaces(player) - bag.length);
-  const herbsBefore = herbsOf(row);
-  const herbs = storeStacks(herbsBefore, hunt.herbs ?? {}, free, content());
-  const capacity = free - (bagStacks(herbs.after, content()) - bagStacks(herbsBefore, content()));
-  if (Object.keys(herbs.lost).length > 0) {
-    const lost = say(content().professionTexts, 'lost', 0, { herbs: countList(herbs.lost, content().herbsById) });
-    const told = (text) => `${text} ${lost}`;
-    hunt = {
-      ...hunt,
-      entries: hunt.entries.map((entry) => (entry.type === 'event' ? { ...entry, text: told(entry.text) } : entry)),
-      event: { ...hunt.event, option: { ...hunt.event.option, text: told(hunt.event.option.text) } },
-    };
-  }
+  const capacity = bagCapacity(levels, content()) - (bagPlaces(player) - bag.length);
   const sellBonus = campBonus(levels, 'sellPrice', content());
   const toBag = hunt.items.map((item, index) => index).filter((index) => !autoEquipped.includes(index));
   const candidates = [...bag, ...toBag.map((index) => hunt.items[index])];
@@ -1562,8 +1548,8 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
   // The fights the Ołtarz's blessing worked in come off the day's blessing,
   // if it is still the one the exploration set out with.
   const fortressAfter = blessingAfter(row, options.blessing, hunt.blessingFights ?? 0);
-  // An event's herbs that found their places.
-  const storedHerbs = Object.entries(herbs.stored);
+  // An event's herbs, all of them.
+  const storedHerbs = Object.entries(hunt.herbs ?? {}).filter(([, count]) => count > 0);
   const setHerbs = storedHerbs.length ? `, herbs = json_set(herbs, ${storedHerbs.map(() => '?, COALESCE(json_extract(herbs, ?), 0) + ?').join(', ')})` : '';
   // Each gem counted from the items still in the bag as the batch runs, as
   // their price is (the code review, 12.11.2026: one put into the Skrzynia

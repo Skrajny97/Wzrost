@@ -16,6 +16,7 @@ const LEVEL = content.balance.account.chestLevel;
 const STACK = content.professionRules.stack;
 const WOOD = content.resources[0].id;
 const POTION = content.potions[0].id;
+const OTHER_POTION = content.potions[1].id;
 const HERB = content.herbs[0].id;
 const OTHER_HERB = content.herbs[1].id;
 const MINERAL = content.minerals[0].id;
@@ -192,9 +193,9 @@ describe('many things out of the Skrzynia Konta at once', () => {
     const mira = await create('Mira');
     const items = [await chestItem(mira, 10), await chestItem(mira, 11), await chestItem(mira, 12), await chestItem(mira, 13)];
     const { bagCapacity } = (await call('GET', '/api/character', { cookie })).data.character;
-    // Two places left: the herbs of the others fill the rest, their last
-    // stack with room for 3 more pieces.
-    await run('UPDATE characters SET herbs = ? WHERE id = ?', JSON.stringify({ [OTHER_HERB]: STACK * (bagCapacity - 2) - 3 }), mira);
+    // Two places left: the potions of another kind fill the rest, their
+    // last stack with room for 3 more pieces.
+    await run('UPDATE characters SET potions = ? WHERE id = ?', JSON.stringify({ [OTHER_POTION]: STACK * (bagCapacity - 2) - 3 }), mira);
     assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity - 2);
 
     const part = await takeMany({ all: 'items' });
@@ -204,27 +205,30 @@ describe('many things out of the Skrzynia Konta at once', () => {
     assert.deepEqual((await bagItems(mira)).map((item) => item.level), [10, 11]);
     assert.equal(part.data.character.bagUsed, bagCapacity);
 
-    // The bag full: a herb or a potion that needs a new stack stays, whole;
-    // the pieces that fill up the last stack there come out, and so do the
-    // materials and the camp's resources, which take no places.
+    // The bag full: a potion that needs a new stack stays, whole; the
+    // pieces that fill up the last stack there come out, and so do the
+    // herbs (since 29.11.2026), the materials and the camp's resources,
+    // which take no places.
     const wood = (await holdings('Mira')).resources[WOOD] ?? 0;
     await chestGood(mira, 'herb', HERB, 5);
-    await chestGood(mira, 'herb', OTHER_HERB, 3);
+    await chestGood(mira, 'herb', OTHER_HERB, STACK * 3);
+    await chestGood(mira, 'potion', OTHER_POTION, 3);
     await chestGood(mira, 'potion', POTION, 1);
     await chestGood(mira, 'material', PELT, 2);
     await chestGood(mira, 'resource', WOOD, 10);
     const goods = await takeMany({ all: 'goods' });
     assert.equal(goods.status, 200, JSON.stringify(goods.data));
-    assert.deepEqual(goods.data.taken, { count: 3, of: 5 });
-    assert.deepEqual(goods.data.chest.goods.map(({ kind, id, count }) => [kind, id, count]), [
-      ['potion', POTION, 1],
-      ['herb', HERB, 5],
-    ]);
+    assert.deepEqual(goods.data.taken, { count: 5, of: 6 });
+    assert.deepEqual(goods.data.chest.goods.map(({ kind, id, count }) => [kind, id, count]), [['potion', POTION, 1]]);
     const held = await holdings('Mira');
-    assert.deepEqual([held.herbs[OTHER_HERB], held.herbs[HERB], held.materials[PELT], held.resources[WOOD]], [STACK * (bagCapacity - 2), undefined, 2, wood + 10]);
+    assert.deepEqual(
+      [held.potions[OTHER_POTION], held.potions[POTION], held.herbs[HERB], held.herbs[OTHER_HERB], held.materials[PELT], held.resources[WOOD]],
+      [STACK * (bagCapacity - 2), undefined, 5, STACK * 3, 2, wood + 10],
+    );
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
 
     // Nothing of what is left fits: nothing comes out, and the game says why.
-    const full = await takeMany({ items: items.slice(2), goods: [`herb:${HERB}`] });
+    const full = await takeMany({ items: items.slice(2), goods: [`potion:${POTION}`] });
     assert.deepEqual([full.status, full.data.error.code, full.data.error.message], [409, 'bag_full', 'Za mało miejsca w plecaku. Zrób w nim miejsce, żeby coś wyjąć.']);
     const english = await server.fetch('/api/chest/take-many', {
       method: 'POST',

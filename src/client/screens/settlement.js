@@ -1001,15 +1001,16 @@ export function mountSettlement(container, { params = {} } = {}) {
     );
   }
 
-  // Jagna's herb for sale: how many the gold and the bag allow, typed in.
+  // Jagna's herb for sale: how many the gold allows, typed in (herbs take
+  // none of the bag's places since 29.11.2026).
   function herbalistBuySheet(good) {
-    const most = Math.min(good.fits, Math.floor(state.character.gold / good.price));
+    const most = Math.floor(state.character.gold / good.price);
     const field = numberField('herbalist-buy-count', t('Ile sztuk'), 1, 1, Math.max(1, most));
     openSheet(
       h('h2', { class: 'sheet-title', text: good.name }),
       h('p', {
         class: 'sheet-text',
-        text: t('{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: na tyle starczy złota i miejsca w plecaku.', { price: formatNumber(good.price), most: formatNumber(most) }),
+        text: t('{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: na tyle starczy złota.', { price: formatNumber(good.price), most: formatNumber(most) }),
       }),
       field.element,
       h(
@@ -1052,7 +1053,6 @@ export function mountSettlement(container, { params = {} } = {}) {
         class: 'muted',
         text: `${t('Jagna sprzedaje zioła drożej, niż je skupuje.')} ${shop.discount > 0 ? t('Dzięki relacji z nią ceny są niższe o {discount}%.', { discount: formatDecimal(shop.discount * 100) }) : t('Z lepszą relacją ceny będą niższe.')} ${t('Handel daje relację z nią i reputację Bractwa Zielarzy: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
       }),
-      shop.goods.some((good) => good.fits < 1) && h('p', { class: 'region-warning', text: t('Plecak jest pełny. Zrób w nim miejsce, żeby kupić więcej ziół.') }),
       h(
         'ul',
         { class: 'stack market-list' },
@@ -1062,7 +1062,7 @@ export function mountSettlement(container, { params = {} } = {}) {
               type: 'button',
               class: `button button--world${small ? ' button--small' : ''}`,
               text: t('Kup'),
-              disabled: good.fits < 1 || gold < good.price,
+              disabled: gold < good.price,
               onClick: () => herbalistBuySheet(good),
             });
           const price = t('{gold} zł. za sztukę', { gold: formatNumber(good.price) });

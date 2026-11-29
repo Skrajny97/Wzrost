@@ -257,16 +257,18 @@ export const piecesText = (takes) => takes.map((one) => `${formatNumber(one.coun
 const onExploration = (character) => buildLocked(character);
 const busyText = (character) => buildLockedText(character, t('Ekwipunek zmienisz'));
 
-// A herb's or a potion's stacks in the bag: full ones, then the rest.
+// A potion's stacks in the bag: full ones, then the rest.
 function stacksOf(entry, stack) {
   const stacks = Array.from({ length: Math.floor(entry.count / stack) }, () => stack);
   if (entry.count % stack > 0) stacks.push(entry.count % stack);
   return stacks;
 }
 
-// What the bag holds by the stack: herbs and potions, each with its picture,
-// its slot class, its address in the API (/api/herbs/…, /api/potions/…) and
-// its kind of goods on the Targowisko (bagListing).
+// The herbs and the potions in the bag, each with its picture, its slot
+// class, its address in the API (/api/herbs/…, /api/potions/…) and its kind
+// of goods on the Targowisko (bagListing). The potions take its places by
+// the stack; the herbs none since 29.11.2026 (the author: „zioła muszą
+// przestać zajmować miejsce w plecaku”), so each herb is one slot.
 const STACKS = {
   herbs: { art: (id) => herbSprite(id) ?? icon('leaf', { size: 24 }), slot: 'slot--herb', api: 'herbs', key: 'herbId', discard: 'Wyrzucić zioła?', goods: 'herb' },
   potions: { art: (id) => potionSprite(id) ?? icon('flask', { size: 24 }), slot: 'slot--potion', api: 'potions', key: 'potionId', discard: 'Wyrzucić mikstury?', goods: 'potion' },
@@ -500,7 +502,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
 
   function bagSection(bag) {
     const capacity = state.character.bagCapacity;
-    // Herbs take places too, by the stack.
+    // Potions take places too, by the stack; herbs none (29.11.2026).
     const used = state.character.bagUsed ?? bag.length;
     const { materials } = state.character.crafting;
     const count = h('span', {
@@ -530,7 +532,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     // The herbs have their own tab after the parts (a player, 24.11.2026:
     // „rośliny na alchemie też powinny byc w innych zakładkach niż
     // przedmioty”) once Zielarstwo and Alchemia open, or while the character
-    // has some; they still take the bag's places, by the stack.
+    // has some; they take none of the bag's places (29.11.2026).
     const herbs = state.character.herbs ?? [];
     const herbCount = herbs.reduce((sum, herb) => sum + herb.count, 0);
     const showHerbs = herbCount > 0 || Boolean(state.character.professions?.gathering) || Boolean(state.character.professions?.brewing);
@@ -1104,10 +1106,11 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     ];
   }
 
-  // The herbs' or the potions' stacks, a slot for each, its card under a tap.
+  // The potions' stacks, a slot for each, or the herbs, a slot for each
+  // herb, its card under a tap.
   const stackTiles = (kind, entries) =>
     entries.flatMap((entry) =>
-      stacksOf(entry, state.character.herbStack).map((count) =>
+      (kind === 'herbs' ? [entry.count] : stacksOf(entry, state.character.herbStack)).map((count) =>
         h(
           'li',
           {},
@@ -1126,13 +1129,13 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       ),
     );
 
-  // The herbs by the stack, as they lay among the items before (their own
-  // tab since 24.11.2026): unlike the goods of the other tabs they take the
-  // bag's places, as the line over them says.
+  // The herbs, a slot for each (their own tab since 24.11.2026): like the
+  // goods of the other tabs they take none of the bag's places (29.11.2026),
+  // as the line over them says.
   function herbsGrid(herbs) {
     if (herbs.length === 0) return h('p', { class: 'muted', text: t('Nie masz jeszcze ziół. Zbierzesz je w Zielarstwie.') });
     return [
-      h('p', { class: 'bag-note', text: t('Zioła zajmują miejsce w plecaku, po {stack} szt. na jedno miejsce.', { stack: formatNumber(state.character.herbStack) }) }),
+      h('p', { class: 'bag-note', text: t('Zioła nie zajmują miejsca w plecaku.') }),
       h('ul', { class: 'bag-grid' }, stackTiles('herbs', herbs)),
     ];
   }
@@ -1248,10 +1251,14 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     };
     const art = artOf(entry.id);
     const title = h('h2', { class: 'item-title', text: entry.name });
+    // A potion's places in the bag; the herbs take none (29.11.2026).
     const stacks = Math.ceil(entry.count / character.herbStack);
     const meta = h('p', {
       class: 'item-meta',
-      text: t('{count} szt. · {stacks} {places} w plecaku', { count: formatNumber(entry.count), stacks, places: plural(stacks, 'miejsce', 'miejsca', 'miejsc') }),
+      text:
+        kind === 'herbs'
+          ? t('{count} szt.', { count: formatNumber(entry.count) })
+          : t('{count} szt. · {stacks} {places} w plecaku', { count: formatNumber(entry.count), stacks, places: plural(stacks, 'miejsce', 'miejsca', 'miejsc') }),
     });
     openSheet(
       h(
@@ -1261,7 +1268,10 @@ export function mountCharacter(container, { switchCharacter } = {}) {
         h('p', { class: 'sheet-text', text: entry.description }),
         h('p', {
           class: 'sheet-text',
-          text: t('Jedno miejsce mieści {stack} szt. Złomiarz płaci {price} złota za sztukę.', { stack: character.herbStack, price: formatDecimal(entry.price) }),
+          text:
+            kind === 'herbs'
+              ? t('Złomiarz płaci {price} złota za sztukę.', { price: formatDecimal(entry.price) })
+              : t('Jedno miejsce mieści {stack} szt. Złomiarz płaci {price} złota za sztukę.', { stack: character.herbStack, price: formatDecimal(entry.price) }),
         }),
       ),
       [

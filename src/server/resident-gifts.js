@@ -170,10 +170,11 @@ export async function giveToResident(context) {
 }
 
 // POST /api/settlement/residents/present { resident }: the friend's
-// present of this week (818.2) goes to the character: herbs and potions
-// into the bag while it has room for them (else the present waits),
-// materials to the materials, kept out of the Encyklopedia as bought goods
-// are; gold to the purse and Punkty Czasu to the character's.
+// present of this week (818.2) goes to the character: potions into the bag
+// while it has room for them (else the present waits), herbs into it always,
+// as they take none of its places (29.11.2026), materials to the materials,
+// kept out of the Encyklopedia as bought goods are; gold to the purse and
+// Punkty Czasu to the character's.
 export async function claimResidentPresent(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -184,7 +185,7 @@ export async function claimResidentPresent(context) {
   const stored = settlementOf(row);
   const present = presentOf(row, stored, resident.id, context.now);
   if (!present) throw new ApiError(409, 'no_present', texts.noPresent);
-  if (present.kind === 'herb' || present.kind === 'potion') {
+  if (present.kind === 'potion') {
     const held = JSON.parse(row[GIFT_COLUMNS[present.kind]] ?? '{}');
     const free = bagCapacity(campLevels(player.buildings, context.now, content()), content()) - bagPlaces(player);
     if (bagStacks({ ...held, [present.key]: (held[present.key] ?? 0) + present.count }, content()) - bagStacks(held, content()) > free) {

@@ -1,13 +1,13 @@
 // Professions on server time. Zielarstwo: the start stores the time, the
 // herbs chosen and the seed; the claim after the end gathers them with that
-// seed, puts what fits into the bag and saves the report. Herbs in the bag
-// can be sold to the scrapper or thrown away. All of it waits while the
+// seed, puts them all into the bag, where they take no places (29.11.2026),
+// and saves the report. Herbs in the bag can be sold to the scrapper or
+// thrown away. All of it waits while the
 // professions are hidden in this deployment (features.js).
 
 import {
   addQuestProgress,
   applyWork,
-  bagCapacity,
   campBonus,
   campLevels,
   computeStats,
@@ -19,7 +19,6 @@ import {
   isUnlocked,
   playerCombatant,
   professionState,
-  storeStacks,
   workProfession,
   workXp,
   saleGold,
@@ -27,7 +26,7 @@ import {
   weekFactor,
 } from '../engine/index.js';
 import { content } from './content.js';
-import { avatarMark, avatarTexts, bagPlaces, characterView, currentHp, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, avatarTexts, characterView, currentHp, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { professionsOn } from './features.js';
@@ -248,14 +247,15 @@ export async function finishGathering(db, player, now, { avatar = false, minigam
   const { found, lucky } = herbIds.length > 0 ? herbHarvest({ herbIds, minutes: activity.minutes, level: before.level, seed: activity.seed, more, week }, content()) : { found: {}, lucky: {} };
   // The mini-game's hits (minigame.js; 1006): their share more of what it brings.
   for (const [id, more] of Object.entries(minigameExtra(found, minigame?.share ?? 0, activity.seed))) found[id] = (found[id] ?? 0) + more;
-  const capacity = bagCapacity(campLevels(player.buildings, now, content()), content());
-  const { stored, lost } = storeStacks(herbsOf(row), found, capacity - bagPlaces(player), content());
+  // All the herbs found go into the bag, whatever it holds: they take none
+  // of its places (the author, 29.11.2026: „zioła muszą przestać zajmować
+  // miejsce w plecaku”).
   const { character, after, xp, work, sets } = workGains(player, profession, before, activity.minutes, avatar, now);
   // A card the work may leave (903, cards.js).
   const card = await workCard(db, row, activity, activity.minutes);
   const report = withMinigame({
     ...gatheringReport(
-      { minutes: activity.minutes, startedAt: activity.started_at, endsAt: activity.ends_at, seed: activity.seed, found, lucky, stored, lost, before, after, character, xp, work },
+      { minutes: activity.minutes, startedAt: activity.started_at, endsAt: activity.ends_at, seed: activity.seed, found, lucky, before, after, character, xp, work },
       content(),
     ),
     ...avatarMark(avatar),
@@ -265,7 +265,6 @@ export async function finishGathering(db, player, now, { avatar = false, minigam
     placeName: report.placeName,
     minutes: report.minutes,
     herbs: report.herbs.map(({ name, count }) => ({ name, count })),
-    lost: Object.values(lost).reduce((sum, count) => sum + count, 0),
     xp,
     professionName: profession.name,
     professionLevel: after.level,
@@ -275,7 +274,7 @@ export async function finishGathering(db, player, now, { avatar = false, minigam
     ...(card && { cards: cardSummary(card.cards) }),
   };
   const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { herbs: found }));
-  const herbs = addTo('herbs', stored);
+  const herbs = addTo('herbs', found);
 
   let results;
   try {

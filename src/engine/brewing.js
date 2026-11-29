@@ -6,9 +6,9 @@
 // standing of the relation with her or of the reputation with her
 // brotherhood (recipeTaught). The herbs for all the potions are taken at the
 // start, and the seed saved then decides which potions come out twice. Stopped early, a brewing keeps the potions done
-// and gives back the herbs for the rest. Potions stack in the bag as herbs
-// do, and the work gives the character the little XP gathering gives
-// (professions.js).
+// and gives back the herbs for the rest. Potions stack in the bag, a stack
+// to a place (herbs take none since 29.11.2026), and the work gives the
+// character the little XP gathering gives (professions.js).
 
 import { gradeSteps } from './crafting.js';
 import { countList, masteryChance, professionLevelLines, professionProgress } from './professions.js';

@@ -34,7 +34,7 @@ import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
 import { caughtOrbs } from './orbs.js';
 import { addTo, workGains } from './professions.js';
-import { herbsOf, potionsOf } from './professions-view.js';
+import { potionsOf } from './professions-view.js';
 
 const rules = () => content().orbs?.professions ?? null;
 
@@ -72,8 +72,9 @@ function productName(store, id) {
 
 // What the reward sets on the character (`sql`, `binds`, after the day's
 // count) and its words in the bubble: "Kulka Profesji: +120 drewna". The
-// bag's herbs and potions go in as a work's do (storeStacks): what does not
-// fit is lost, and the words say so. The XP goes by the work's own path
+// bag's potions go in as a work's do (storeStacks): what does not fit is
+// lost, and the words say so. Herbs all go in, as they take none of its
+// places (29.11.2026). The XP goes by the work's own path
 // (workGains, as its report): the profession's XP of those minutes, with
 // the week's and a side Intelekt's share, the levels and the stats they
 // bring, and the bit of the character's XP of that much work.
@@ -87,9 +88,9 @@ function rewardWrite(reward, player, profession, now) {
   if (reward.kind === 'product') {
     const name = productName(reward.store, reward.product);
     const found = { [reward.product]: reward.amount };
-    const bag = reward.store === 'herbs' || reward.store === 'potions';
+    const bag = reward.store === 'potions';
     const free = bag ? bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player) : 0;
-    const { stored, lost } = bag ? storeStacks(reward.store === 'herbs' ? herbsOf(row) : potionsOf(row), found, free, content()) : { stored: found, lost: {} };
+    const { stored, lost } = bag ? storeStacks(potionsOf(row), found, free, content()) : { stored: found, lost: {} };
     const left = lost[reward.product] ?? 0;
     const words = { amount: numberText(reward.amount), product: name, lost: `${numberText(left)} × ${name}` };
     return { ...addTo(reward.store, stored), text: fill(left > 0 ? texts.productLost : texts.product, words), ...(left > 0 && { lost: left }) };

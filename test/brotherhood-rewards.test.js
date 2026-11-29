@@ -117,7 +117,9 @@ describe('the rewards for a new standing through the API', () => {
     for (const key of Object.keys(materials)) assert.equal(foreign[`material:${key}`], 2);
   });
 
-  test('the herbs go into the bag, and wait while the bag is full', async () => {
+  // The author, 29.11.2026: „zioła muszą przestać zajmować miejsce w
+  // plecaku”: the herbs come even into a bag full of items.
+  test('the herbs go into the bag, even a full one: they take no places', async () => {
     await repute({ herbalists: points('acquaintance') });
     const id = (await row()).id;
     // A bag full of items.
@@ -125,11 +127,6 @@ describe('the rewards for a new standing through the API', () => {
     for (let index = 0; index < 60; index += 1) {
       await database.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)').bind(id, JSON.stringify({ base: 'chainmail', slot: 'chest', level: 5, rarity: 'common', affixes: [], armor: 10 })).run();
     }
-    const full = await claim('herbalists');
-    assert.equal(full.status, 409);
-    assert.equal(full.data.error.code, 'bag_full');
-    assert.equal(JSON.parse((await row()).settlement).rewarded, undefined);
-    await database.prepare('DELETE FROM items').run();
     const taken = await claim('herbalists');
     assert.equal(taken.status, 200, JSON.stringify(taken.data));
     assert.deepEqual(JSON.parse((await row()).herbs), { plantain: 15, 'st-johns-wort': 15 });

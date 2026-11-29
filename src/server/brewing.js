@@ -11,7 +11,6 @@ import {
   addCounts,
   addQuestProgress,
   bagCapacity,
-  bagStacks,
   brewMinutes,
   brewPotions,
   brewingReport,
@@ -34,7 +33,7 @@ import {
   saleGold,
 } from '../engine/index.js';
 import { content } from './content.js';
-import { avatarMark, bagItems, bagPlaces, buffsOf, characterView, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, bagPlaces, buffsOf, characterView, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { atomically, raced, sameVersion } from './atomic.js';
@@ -151,15 +150,10 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
       .filter(([id]) => content().herbsById[id])
       .map(([id, amount]) => [id, amount - Math.round((amount * done) / Math.max(1, options.count))]),
   );
-  const herbs = herbsOf(row);
-  for (const [id, amount] of Object.entries(back)) if (amount > 0) herbs[id] = (herbs[id] ?? 0) + amount;
-  // The herbs for the rest wait while the bag has no room for the places
-  // they take, as the Bractwo's herbs and a companion's present do: the
-  // brewing goes on, and nothing is lost (the author's 927 A, 13.11.2026: a
-  // brewing stopped with a full bag filled it past its places, 33 of 30).
+  // The herbs for the rest go back whatever the bag holds: they take none
+  // of its places (the author, 29.11.2026: „zioła muszą przestać zajmować
+  // miejsce w plecaku”).
   const capacity = bagCapacity(campLevels(player.buildings, now, content()), content());
-  const needed = bagStacks(herbs, content()) - bagStacks(herbsOf(row), content());
-  if (needed > 0 && needed > capacity - bagPlaces(player)) throw new ApiError(409, 'bag_full', say(brewing.texts, 'bagFull', 0));
   const herbsBack = addTo('herbs', back);
   // The catalyst: a piece a potion brewed, the rest back; its grade raises
   // every potion's chance of an extra one (catalystChance).
@@ -171,8 +165,8 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   // Each batch holds only while the work is still there (atomic.js), so a
   // "Wróć wcześniej" and a claim at once never leave a report without its
   // potions (the code review, as in the Warsztat), and while the character
-  // is as read (workClaim), so the room counted for the herbs is the bag's
-  // now (927 A).
+  // is as read (workClaim), so the room counted for the potions is the
+  // bag's now.
   if (done === 0) {
     try {
       await db.batch([
@@ -194,8 +188,7 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   const brewed = brewPotions({ count: done, seed: activity.seed, extraChance: catalystChance(catalyst?.key, content()), level: before.level }, content());
   // The mini-game's hits (minigame.js; 1006): their share more of the potions.
   const made = { ...brewed, count: brewed.count + (minigameExtra({ [potion.id]: brewed.count }, minigame?.share ?? 0, activity.seed)[potion.id] ?? 0) };
-  const taken = bagItems(player).length + bagStacks(herbs, content()) + bagStacks(potionsOf(row), content());
-  const { stored, lost } = storeStacks(potionsOf(row), { [potion.id]: made.count }, capacity - taken, content());
+  const { stored, lost } = storeStacks(potionsOf(row), { [potion.id]: made.count }, capacity - bagPlaces(player), content());
   const { character, after, xp, work, sets } = workGains(player, profession, before, worked, avatar, now);
   // A card the work may leave, by the time it lasted (903, cards.js).
   const card = await workCard(db, row, activity, worked);

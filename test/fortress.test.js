@@ -569,34 +569,44 @@ describe('the Szklarnia in the game', () => {
     assert.equal((await house()).greenhouse.current.amount, 0);
   });
 
-  test('a full bag takes what fits, the rest stays, and the herb changes only once all fits', async () => {
+  // Herbs take no places since 29.11.2026 (the author: „zioła muszą
+  // przestać zajmować miejsce w plecaku”): before, a full bag took only
+  // what fitted and the herb changed once all did.
+  test('a bag full of items takes all that has grown, and the herb changes at any time', async () => {
     const database = await db();
     await database.prepare('UPDATE characters SET professions = ?').bind(JSON.stringify({ herbalism: { level: 3, xp: 0 } })).run();
     assert.equal((await choose(herb.id)).status, 201);
-    const state = JSON.parse((await database.prepare('SELECT fortress FROM characters').first()).fortress);
-    state.greenhouse.since -= 12 * 3600000;
-    await database.prepare('UPDATE characters SET fortress = ?').bind(JSON.stringify(state)).run();
+    const age = async () => {
+      const state = JSON.parse((await database.prepare('SELECT fortress FROM characters').first()).fortress);
+      state.greenhouse.since -= 12 * 3600000;
+      await database.prepare('UPDATE characters SET fortress = ?').bind(JSON.stringify(state)).run();
+    };
+    await age();
     const grown = (await house()).greenhouse.current.amount;
     assert.ok(grown > 2);
-    // The bag full, with room for 2 in the last stack of the herb.
+    // Every place of the bag taken by items.
     const view = (await call('GET', '/api/character', { cookie })).data.character;
-    const filler = content.herbs.at(-1).id;
-    const places = view.bagCapacity - view.bagUsed;
-    const stack = content.professionRules.stack;
-    await database.prepare('UPDATE characters SET herbs = ?').bind(JSON.stringify({ [filler]: stack * (places - 1), [herb.id]: stack - 2 })).run();
-    const other = content.herbs.find((one) => one.level > 1 && one.level <= 3);
-    assert.equal((await choose(other.id)).data.error.code, 'bag_full');
+    await database
+      .prepare('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?) INSERT INTO items (character_id, slot, data, created_at) SELECT characters.id, NULL, ?, 0 FROM characters, n')
+      .bind(view.bagCapacity - view.bagUsed, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] }))
+      .run();
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, view.bagCapacity);
     const collected = await collect();
-    assert.deepEqual(collected.data.collected, { herb: herb.id, name: herb.name, count: 2 });
-    assert.equal((await house()).greenhouse.current.amount, grown - 2);
-    assert.equal((await collect()).data.error.code, 'bag_full');
-    // Room again: the change takes what has grown first.
-    await database.prepare('UPDATE characters SET herbs = ?').bind('{}').run();
+    assert.equal(collected.status, 200, JSON.stringify(collected.data));
+    assert.deepEqual(collected.data.collected, { herb: herb.id, name: herb.name, count: grown });
+    assert.equal((await house()).greenhouse.current.amount, 0);
+    assert.equal(JSON.parse((await database.prepare('SELECT herbs FROM characters').first()).herbs)[herb.id], grown);
+    assert.equal(collected.data.character.bagUsed, view.bagCapacity);
+    // The change takes what has grown first, into the full bag too.
+    await age();
+    const again = (await house()).greenhouse.current.amount;
+    const other = content.herbs.find((one) => one.level > 1 && one.level <= 3);
     const changed = await choose(other.id);
-    assert.equal(changed.status, 201);
-    assert.equal(changed.data.collected, grown - 2);
+    assert.equal(changed.status, 201, JSON.stringify(changed.data));
+    assert.equal(changed.data.collected, again);
     const after = changed.data.character.camp.buildings.find((one) => one.id === 'greenhouse').greenhouse.current;
     assert.deepEqual([after.herb, after.amount], [other.id, 0]);
+    assert.equal(JSON.parse((await database.prepare('SELECT herbs FROM characters').first()).herbs)[herb.id], grown + again);
   });
 });
 
@@ -720,12 +730,12 @@ describe('the Zbrojownia in the game', () => {
   test('a change waits while the bag cannot take what comes off; an item of a set comes off onto its rack even then', async () => {
     assert.equal((await save(0, 'Pierwszy')).status, 201);
     assert.equal((await equip(spare)).status, 200);
-    // The bag full of herbs.
+    // The bag full of potions (herbs take no places since 29.11.2026).
     const character = await view();
     const stack = content.professionRules.stack;
-    const filler = content.herbs[0].id;
+    const filler = content.potions[0].id;
     await (await db())
-      .prepare('UPDATE characters SET herbs = ?')
+      .prepare('UPDATE characters SET potions = ?')
       .bind(JSON.stringify({ [filler]: stack * (character.bagCapacity - character.bagUsed) }))
       .run();
     assert.equal((await view()).bagUsed, character.bagCapacity);
@@ -760,8 +770,8 @@ describe('the Zbrojownia in the game', () => {
     const character = await view();
     const stack = content.professionRules.stack;
     await (await db())
-      .prepare('UPDATE characters SET herbs = ?')
-      .bind(JSON.stringify({ [content.herbs[0].id]: stack * (character.bagCapacity - character.bagUsed + 2) }))
+      .prepare('UPDATE characters SET potions = ?')
+      .bind(JSON.stringify({ [content.potions[0].id]: stack * (character.bagCapacity - character.bagUsed + 2) }))
       .run();
     assert.ok((await view()).bagUsed > character.bagCapacity);
     assert.equal((await wear(0)).status, 200);
@@ -1022,11 +1032,11 @@ describe('the Warownia with another request at the same moment', () => {
     assert.equal((await save(0, 'Pierwszy')).status, 201);
     assert.equal((await call('POST', `/api/items/${spare}/equip`, { cookie })).status, 200);
     assert.equal((await save(1, 'Drugi')).status, 201);
-    // The bag exactly full.
+    // The bag exactly full, of potions (herbs take no places since 29.11.2026).
     const character = await view();
     const stack = content.professionRules.stack;
     const database = await db();
-    await database.prepare('UPDATE characters SET herbs = ?').bind(JSON.stringify({ [content.herbs[0].id]: stack * (character.bagCapacity - character.bagUsed) })).run();
+    await database.prepare('UPDATE characters SET potions = ?').bind(JSON.stringify({ [content.potions[0].id]: stack * (character.bagCapacity - character.bagUsed) })).run();
     // "Usuń zestaw" of the second set lands between the change's read and its
     // write: the spare armour it kept would come off into the full bag.
     const cleared = async () => {

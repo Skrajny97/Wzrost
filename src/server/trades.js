@@ -398,7 +398,8 @@ export async function setOffer(context) {
   return json({ trade: await tradeView(db, fresh, character, now) });
 }
 
-// The places a character's bag takes after giving `give` and getting `get`.
+// The places a character's bag takes after giving `give` and getting `get`:
+// the items and the potions' stacks (herbs take none since 29.11.2026).
 function placesAfter(player, give, get) {
   const merged = (have, minus, plus) => {
     const counts = { ...have };
@@ -407,7 +408,7 @@ function placesAfter(player, give, get) {
     return Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0));
   };
   const items = bagItems(player).length - give.items.length + get.items.length;
-  return items + bagStacks(merged(herbsOf(player.row), give.herbs, get.herbs), content()) + bagStacks(merged(potionsOf(player.row), give.potions, get.potions), content());
+  return items + bagStacks(merged(potionsOf(player.row), give.potions, get.potions), content());
 }
 
 // SQL for the JSON path to the key `json_each` gives as `alias`.key: a

@@ -209,24 +209,41 @@ describe('the Prośby Gildii through the API', () => {
     );
   });
 
-  test('herbs and potions go into the bag: a request and a gift need room there', async () => {
+  // The places of the bag the asker has left: its items take one each.
+  const freePlaces = async () =>
+    bagCapacity(campLevels({}, Date.now(), content), content) - (await first("SELECT COUNT(*) AS count FROM items i JOIN characters c ON c.id = i.character_id WHERE c.name = 'Mistrz' AND i.slot IS NULL")).count;
+
+  test('potions go into the bag: a request and a gift need room there', async () => {
     const { stack } = content.professionRules;
-    const places = bagCapacity(campLevels({}, Date.now(), content), content) - (await first("SELECT COUNT(*) AS count FROM items i JOIN characters c ON c.id = i.character_id WHERE c.name = 'Mistrz' AND i.slot IS NULL")).count;
-    const full = places * stack;
-    await setStacks('Mistrz', 'herbs', { comfrey: full });
-    assert.equal((await ask('mistrz', { kind: 'herb', key: 'comfrey', count: 5 })).data.error.code, 'bag_full');
-    await setStacks('Mistrz', 'herbs', { comfrey: full - 5 });
-    const { mine } = (await ask('mistrz', { kind: 'herb', key: 'comfrey', count: 5 })).data;
-    await setStacks('Druh', 'herbs', { comfrey: 10 });
+    const potion = content.potions[0].id;
+    const full = (await freePlaces()) * stack;
+    await setStacks('Mistrz', 'potions', { [potion]: full });
+    assert.equal((await ask('mistrz', { kind: 'potion', key: potion, count: 5 })).data.error.code, 'bag_full');
+    await setStacks('Mistrz', 'potions', { [potion]: full - 5 });
+    const { mine } = (await ask('mistrz', { kind: 'potion', key: potion, count: 5 })).data;
+    await setStacks('Druh', 'potions', { [potion]: 10 });
     assert.equal((await give('druh', mine.id, 3)).status, 200);
-    assert.equal((await stacks('Mistrz', 'herbs')).comfrey, full - 2);
-    assert.equal((await stacks('Mistrz', 'foreign_stacks'))['herb:comfrey'], 3);
-    assert.equal((await stacks('Druh', 'herbs')).comfrey, 7);
-    await setStacks('Mistrz', 'herbs', { comfrey: full - 1 });
+    assert.equal((await stacks('Mistrz', 'potions'))[potion], full - 2);
+    assert.equal((await stacks('Mistrz', 'foreign_stacks'))[`potion:${potion}`], 3);
+    assert.equal((await stacks('Druh', 'potions'))[potion], 7);
+    await setStacks('Mistrz', 'potions', { [potion]: full - 1 });
     const crowded = await give('druh', mine.id, 2);
     assert.equal(crowded.data.error.code, 'bag_full');
     assert.match(crowded.data.error.message, /zmieści się jeszcze 1 szt\./);
     assert.equal((await give('druh', mine.id, 1)).status, 200);
+  });
+
+  // Herbs take no places since 29.11.2026 (the author: „zioła muszą
+  // przestać zajmować miejsce w plecaku”).
+  test('herbs go into the bag whatever it holds: a request and a gift need no room', async () => {
+    const { stack } = content.professionRules;
+    await setStacks('Mistrz', 'potions', { [content.potions[0].id]: (await freePlaces()) * stack });
+    const asked = await ask('mistrz', { kind: 'herb', key: 'comfrey', count: 5 });
+    assert.equal(asked.status, 200, JSON.stringify(asked.data));
+    await setStacks('Druh', 'herbs', { comfrey: 10 });
+    assert.equal((await give('druh', asked.data.mine.id, 5)).status, 200);
+    assert.equal((await stacks('Mistrz', 'herbs')).comfrey, 5);
+    assert.equal((await stacks('Mistrz', 'foreign_stacks'))['herb:comfrey'], 5);
   });
 
   test('a request of a member who left hangs no more; the requests closed before last week go with their gifts', async () => {

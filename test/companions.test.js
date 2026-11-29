@@ -422,7 +422,10 @@ describe('companions through the API', () => {
     assert.equal((await call('POST', '/api/settlement/gift', { cookie, body: { companionId: candidate.id } })).data.error.code, 'gift_taken');
   });
 
-  test('a gift of herbs waits while the bag has no room for it (the code review)', async () => {
+  // Herbs take no places since 29.11.2026 (the author: „zioła muszą
+  // przestać zajmować miejsce w plecaku”); before, a gift of herbs waited
+  // for room (the code review).
+  test('a gift of herbs goes even into a bag full of items: herbs take no places', async () => {
     const [candidate] = (await settlement()).companions.candidates;
     await call('POST', '/api/settlement/hire', { cookie, body: { candidateId: candidate.id } });
     // The companion turns herbalist: its gift is herbs.
@@ -433,21 +436,18 @@ describe('companions through the API', () => {
     await database.prepare("UPDATE characters SET settlement = ?, herbs = '{}', potions = '{}'").bind(JSON.stringify(stored)).run();
     const { gift } = (await settlement()).companions.hired[0];
     assert.equal(gift.kind, 'herb');
-    // Every place of the bag taken by full stacks of another herb.
-    const { stack } = content.professionRules;
-    const other = content.herbs.find((herb) => herb.id !== gift.key).id;
+    // Every place of the bag taken by items.
     const { bagUsed, bagCapacity } = (await call('GET', '/api/character', { cookie })).data.character;
-    const fill = (places) => database.prepare('UPDATE characters SET herbs = ?').bind(JSON.stringify({ [other]: places * stack })).run();
-    await fill(bagCapacity - bagUsed);
-    const full = await call('POST', '/api/settlement/gift', { cookie, body: { companionId: candidate.id } });
-    assert.equal(full.status, 409);
-    assert.equal(full.data.error.code, 'bag_full');
-    assert.ok((await settlement()).companions.hired[0].gift, 'the gift still waits');
-    // Room made: it goes in.
-    await fill(bagCapacity - bagUsed - Math.ceil(gift.count / stack));
+    const filler = JSON.stringify(generateItem({ baseId: content.bases.find((base) => base.slot === 'chest').id, level: 1 }, createRng('filler'), content));
+    await database
+      .prepare('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?) INSERT INTO items (character_id, slot, data, created_at) SELECT characters.id, NULL, ?, 0 FROM characters, n')
+      .bind(bagCapacity - bagUsed, filler)
+      .run();
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
     const taken = await call('POST', '/api/settlement/gift', { cookie, body: { companionId: candidate.id } });
     assert.equal(taken.status, 200, JSON.stringify(taken.data));
     assert.equal(JSON.parse((await database.prepare('SELECT herbs FROM characters').first()).herbs)[gift.key], gift.count);
+    assert.equal(taken.data.character.bagUsed, bagCapacity);
   });
 
   test('items of its class and one piece of jewellery from the bag go on the companion, what it wore goes back, and it gives them back when dismissed (108 A)', async () => {

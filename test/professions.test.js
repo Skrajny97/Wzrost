@@ -128,16 +128,18 @@ describe('herbalism in the engine', () => {
     }
   });
 
-  test('herbs stack 20 to a place: a full bag keeps what fits and loses the rest', () => {
+  // Herbs take no places since 29.11.2026 (the author: „zioła muszą
+  // przestać zajmować miejsce w plecaku”); the potions still stack.
+  test('potions stack 20 to a place: a full bag keeps what fits and loses the rest', () => {
     assert.equal(bagStacks({}, content), 0);
-    assert.equal(bagStacks({ comfrey: 20, mugwort: 21 }, content), 3);
-    // 17 Żywokost leave room for 3 in their stack, and one free place holds 20 more.
-    const { after: herbs, stored, lost } = storeStacks({ comfrey: 17 }, { comfrey: 10, mugwort: 25 }, 1, content);
-    assert.deepEqual(herbs, { comfrey: 27 });
-    assert.deepEqual(stored, { comfrey: 10 });
-    assert.deepEqual(lost, { mugwort: 25 });
-    assert.deepEqual(storeStacks({}, { comfrey: 45 }, 2, content), { after: { comfrey: 40 }, stored: { comfrey: 40 }, lost: { comfrey: 5 } });
-    assert.deepEqual(storeStacks({ comfrey: 20 }, { comfrey: 3 }, 0, content).lost, { comfrey: 3 });
+    assert.equal(bagStacks({ 'lesser-healing': 20, 'lesser-mana': 21 }, content), 3);
+    // 17 potions leave room for 3 in their stack, and one free place holds 20 more.
+    const { after: potions, stored, lost } = storeStacks({ 'lesser-healing': 17 }, { 'lesser-healing': 10, 'lesser-mana': 25 }, 1, content);
+    assert.deepEqual(potions, { 'lesser-healing': 27 });
+    assert.deepEqual(stored, { 'lesser-healing': 10 });
+    assert.deepEqual(lost, { 'lesser-mana': 25 });
+    assert.deepEqual(storeStacks({}, { 'lesser-healing': 45 }, 2, content), { after: { 'lesser-healing': 40 }, stored: { 'lesser-healing': 40 }, lost: { 'lesser-healing': 5 } });
+    assert.deepEqual(storeStacks({ 'lesser-healing': 20 }, { 'lesser-healing': 3 }, 0, content).lost, { 'lesser-healing': 3 });
   });
 
   test('work gives the character a small share of the XP of exploring, and a level heals', () => {
@@ -159,7 +161,7 @@ describe('herbalism in the engine', () => {
     assert.deepEqual(applyWork(character, 1, content).messages, []);
   });
 
-  test('the report: a line of the grove, what was found and lost, levels and the herbs revealed', () => {
+  test('the report: a line of the grove, what was found, levels and the herbs revealed', () => {
     const character = newCharacter('mage', { level: 12, xp: 0 });
     const before = { level: 2, xp: 0 };
     // One level's work: from the 2nd to the 3rd.
@@ -172,8 +174,6 @@ describe('herbalism in the engine', () => {
         endsAt: 7200000,
         seed: 'r',
         found: { comfrey: 13 },
-        stored: { comfrey: 10 },
-        lost: { comfrey: 3 },
         before,
         after,
         character,
@@ -186,14 +186,16 @@ describe('herbalism in the engine', () => {
     assert.equal(report.placeName, 'Systemowy Zagajnik');
     assert.ok(content.professionTexts.report.includes(report.line));
     assert.equal(report.gathered, 'Zebrano: 13 × Żywokost.');
-    assert.equal(report.lost, 'Plecak był pełny. Nie zmieściło się: 3 × Żywokost.');
+    // All of it in the bag: herbs take no places (29.11.2026).
+    assert.deepEqual(report.herbs, [{ id: 'comfrey', name: 'Żywokost', count: 13 }]);
+    assert.equal(report.lost, undefined);
     assert.equal(after.level, 3);
     assert.deepEqual(report.revealed, ['mugwort']);
     assert.deepEqual(report.system, ['Osiągnięto poziom Zielarstwa: 3', `Zdobyto Mądrość: +${herbalism.statPerLevel}`, `Zdobyto Percepcję: +${herbalism.statPerLevel}`, 'System odsłania nowe zioło: Bylica']);
     // The 100th level brings the master's bonus with it; the next ones their statPerLevel alone, up to the 200th (825).
     const top = { level: 99, xp: 0 };
     const mastered = gatheringReport(
-      { minutes: 480, startedAt: 0, endsAt: 1, seed: 'm', found: { comfrey: 1 }, stored: { comfrey: 1 }, lost: {}, before: top, after: workProfession(herbalism, top, 99 * herbalism.levelMinutes), character, xp: 0, work },
+      { minutes: 480, startedAt: 0, endsAt: 1, seed: 'm', found: { comfrey: 1 }, before: top, after: workProfession(herbalism, top, 99 * herbalism.levelMinutes), character, xp: 0, work },
       content,
     );
     const last = herbalism.statPerLevel + herbalism.maxLevelBonus;
@@ -201,7 +203,7 @@ describe('herbalism in the engine', () => {
     assert.ok(mastered.profession.xpToNext > 0);
     const past = (before) =>
       gatheringReport(
-        { minutes: 480, startedAt: 0, endsAt: 1, seed: 'm', found: { comfrey: 1 }, stored: { comfrey: 1 }, lost: {}, before, after: workProfession(herbalism, before, before.level * herbalism.levelMinutes), character, xp: 0, work },
+        { minutes: 480, startedAt: 0, endsAt: 1, seed: 'm', found: { comfrey: 1 }, before, after: workProfession(herbalism, before, before.level * herbalism.levelMinutes), character, xp: 0, work },
         content,
       );
     const per = herbalism.statPerLevel;
@@ -387,7 +389,8 @@ describe('herbalism through the API', () => {
     assert.ok(report.summary.xp > 0);
     assert.equal(after.activity, null);
     assert.deepEqual(after.herbs.map((herb) => [herb.name, herb.count]), [['Żywokost', comfrey]]);
-    assert.equal(after.bagUsed, Math.ceil(comfrey / 20));
+    // Herbs take no places (29.11.2026).
+    assert.equal(after.bagUsed, 0);
     assert.equal(after.professions.list[0].level, level);
     assert.equal(after.stats.find((stat) => stat.id === 'wisdom').sources.professions, (level - 1) * herbalism.statPerLevel);
     assert.ok(after.hp > 1);
@@ -413,37 +416,41 @@ describe('herbalism through the API', () => {
     assert.equal((await call('POST', '/api/hunts/claim', { cookie })).data.report.kind, 'herbs');
   });
 
-  test('a full bag loses what does not fit; herbs sell to the scrapper or go away', async () => {
+  // The author, 29.11.2026: „zioła muszą przestać zajmować miejsce w
+  // plecaku”. Before, a full bag lost the herbs that did not fit.
+  test('a bag full of items takes all that is gathered; herbs sell to the scrapper or go away', async () => {
     await atLevel(10);
-    // 29 items and 15 Żywokost leave room for 5 more Żywokost and one place.
+    // Every place of the bag taken by items, and 15 Żywokost besides.
     const database = await db();
     const { id } = await database.prepare('SELECT id FROM characters').first();
-    for (let index = 0; index < 29; index++) {
+    const { bagCapacity, bagUsed } = (await call('GET', '/api/character', { cookie })).data.character;
+    for (let index = bagUsed; index < bagCapacity; index++) {
       await database
         .prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)')
         .bind(id, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] }))
         .run();
     }
     await database.prepare(`UPDATE characters SET herbs = '{"comfrey":15}'`).run();
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
     await gather({ herbs: ['comfrey'], minutes: 480 });
     await finish();
     const { report, character } = (await call('POST', '/api/hunts/claim', { cookie })).data;
     const found = report.herbs[0].count;
-    assert.equal(report.herbs[0].stored, 5);
-    assert.equal(report.herbs[0].lost, found - 5);
-    assert.match(report.lost, /^Plecak był pełny\. Nie zmieściło się: \d+ × Żywokost\.$/);
-    assert.equal(character.herbs[0].count, 20);
-    assert.equal(character.bagUsed, 30);
+    assert.ok(found > 20, String(found));
+    assert.equal(report.lost, undefined);
+    assert.equal(report.herbs[0].lost, undefined);
+    assert.equal(character.herbs[0].count, 15 + found);
+    assert.equal(character.bagUsed, bagCapacity);
 
     const gold = character.gold;
     const sold = await call('POST', '/api/herbs/sell', { cookie, body: { herbId: 'comfrey', count: 5 } });
     assert.equal(sold.status, 200);
     assert.deepEqual(sold.data.sold, { count: 5, gold: 10 });
     assert.equal(sold.data.character.gold, gold + 10);
-    assert.equal(sold.data.character.herbs[0].count, 15);
-    assert.equal((await call('POST', '/api/herbs/sell', { cookie, body: { herbId: 'comfrey', count: 16 } })).status, 400);
-    const thrown = await call('POST', '/api/herbs/discard', { cookie, body: { herbId: 'comfrey', count: 15 } });
+    assert.equal(sold.data.character.herbs[0].count, 10 + found);
+    assert.equal((await call('POST', '/api/herbs/sell', { cookie, body: { herbId: 'comfrey', count: 11 + found } })).status, 400);
+    const thrown = await call('POST', '/api/herbs/discard', { cookie, body: { herbId: 'comfrey', count: 10 + found } });
     assert.deepEqual(thrown.data.character.herbs, []);
-    assert.equal(thrown.data.character.bagUsed, 29);
+    assert.equal(thrown.data.character.bagUsed, bagCapacity);
   });
 });

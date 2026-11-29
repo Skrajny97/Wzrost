@@ -14,6 +14,7 @@
 // reports of all who went name the event in a line of the System.
 
 import {
+  addCounts,
   applyHunt,
   bagCapacity,
   bagStacks,
@@ -210,7 +211,7 @@ async function giveTo(db, eventRow, result, id, now) {
 
 // The report of the event for one member, and what it gets: its XP and the
 // levels they bring (applyHunt, as an exploration's, never a faint's
-// penalty), its gold, the herbs and potions that find room in the bag (the
+// penalty), its gold, its herbs, the potions that find room in the bag (the
 // rest is lost, and the report says so), its materials and gems, its
 // reputation in the Osada, and its HP: a loss, a faint or a new level's
 // full heal, only while it is at home, with nothing going on (one busy
@@ -244,16 +245,16 @@ async function giveMember(db, eventRow, result, member, now) {
     hp = hpMax;
   }
   const setsHp = !busy && (lost > 0 || Boolean(share.faint) || applied.levelled);
-  // The bag: the leader's potion given away first, then the herbs and the
-  // potions of the event, into the places left (storeStacks).
+  // The bag: the leader's potion given away first, then the potions of the
+  // event, into the places left (storeStacks); its herbs all go in, as
+  // herbs take none of the bag's places (29.11.2026).
   const potionsBefore = potionsOf(row);
   const paid = option.leaderPotion && eventRow.leader_id === row.id && eventRow.chosen_by === 'leader' ? carriedHealing(potionsBefore, content()) : null;
   const potionsPaid = paid ? Object.fromEntries(Object.entries({ ...potionsBefore, [paid]: potionsBefore[paid] - 1 }).filter(([, count]) => count > 0)) : potionsBefore;
-  const herbsBefore = herbsOf(row);
+  const herbsAfter = addCounts(herbsOf(row), share.herbs ?? {});
   const capacity = bagCapacity(campLevels(member.buildings, now, content()), content()) - bagItems(member).length;
-  const herbs = storeStacks(herbsBefore, share.herbs ?? {}, capacity - bagStacks(herbsBefore, content()) - bagStacks(potionsPaid, content()), content());
-  const potions = storeStacks(potionsPaid, share.potions ?? {}, capacity - bagStacks(herbs.after, content()) - bagStacks(potionsPaid, content()), content());
-  const herbsChanged = Object.keys(herbs.stored).length > 0;
+  const potions = storeStacks(potionsPaid, share.potions ?? {}, capacity - bagStacks(potionsPaid, content()), content());
+  const herbsChanged = Object.values(share.herbs ?? {}).some((count) => count > 0);
   const potionsChanged = Boolean(paid) || Object.keys(potions.stored).length > 0;
   // The fight in the member's language, or in Polish.
   const fight = result.fight ? (result.fight[language()] ?? result.fight.pl) : null;
@@ -267,7 +268,7 @@ async function giveMember(db, eventRow, result, member, now) {
       area,
       chosenBy: eventRow.chosen_by,
       hp: busy ? { start: null, end: null, max: null, busy: true } : { start: hpNow, end: setsHp ? hp : hpNow, max: hpMax, lost },
-      bagLost: { herbs: herbs.lost, potions: potions.lost },
+      bagLost: { potions: potions.lost },
     },
     content(),
   );
@@ -328,7 +329,7 @@ async function giveMember(db, eventRow, result, member, now) {
         applied.classXp,
         share.gold ?? 0,
         applied.timePoints,
-        ...(herbsChanged ? [JSON.stringify(herbs.after)] : []),
+        ...(herbsChanged ? [JSON.stringify(herbsAfter)] : []),
         ...(potionsChanged ? [JSON.stringify(potions.after)] : []),
         ...materials.binds,
         ...minerals.binds,

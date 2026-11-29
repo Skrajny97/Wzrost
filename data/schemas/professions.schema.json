@@ -42,7 +42,7 @@
         "stack": {
           "type": "integer",
           "minimum": 1,
-          "description": "Ile sztuk zioła mieści jedno miejsce plecaka."
+          "description": "Ile sztuk mikstury mieści jedno miejsce plecaka. Zioła nie zajmują miejsca (29.11.2026)."
         }
       }
     },
@@ -365,7 +365,6 @@
             "lucky",
             "lost",
             "stopped",
-            "bagFull",
             "revealed",
             "hidden",
             "herbalistHidden",
@@ -408,14 +407,6 @@
               }
             },
             "stopped": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "bagFull": {
               "type": "array",
               "minItems": 1,
               "items": {
@@ -3361,7 +3352,6 @@
         "gathered",
         "lucky",
         "mastery",
-        "lost",
         "levelUp",
         "statGained",
         "revealed",
@@ -3401,14 +3391,6 @@
           "type": "array",
           "minItems": 1,
           "description": "Zdanie formularza Zagajnika o szansie mistrzostwa ({chance} w procentach), gdy przekroczy 0.",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "lost": {
-          "type": "array",
-          "minItems": 1,
           "items": {
             "type": "string",
             "minLength": 1

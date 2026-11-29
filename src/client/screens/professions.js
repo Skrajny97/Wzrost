@@ -912,7 +912,6 @@ export function mountProfessions(container, { params, navigate }) {
 
     const list = choiceList(t('Zioła'), { multi: slots > 1, unknown: (count) => countOf(count, 'nieznane zioło', 'nieznane zioła', 'nieznanych ziół') });
     const estimate = h('p', { class: 'herb-estimate' });
-    const room = h('p', { class: 'herb-room' });
     // How many kinds of herbs at once, and the level of the profession that
     // adds the next (the author's words).
     const next = gathering.slotLevels.find((slot) => slot.herbs > slots);
@@ -942,18 +941,9 @@ export function mountProfessions(container, { params, navigate }) {
       show();
     }
 
-    // The bag's room for the chosen herbs: what is left in each one's last
-    // stack, and whole stacks in the free places.
-    function roomFor(ids) {
-      const stack = character.herbStack;
-      const free = Math.max(0, character.bagCapacity - character.bagUsed);
-      const left = ids.reduce((sum, id) => {
-        const have = character.herbs.find((herb) => herb.id === id)?.count ?? 0;
-        return sum + (Math.ceil(have / stack) * stack - have);
-      }, 0);
-      return left + free * stack;
-    }
-
+    // No line about the bag's room: herbs take none of its places (the
+    // author, 29.11.2026: „zioła muszą przestać zajmować miejsce w
+    // plecaku”), so all that is gathered goes in.
     function show() {
       const picked = chosen.map((id) => known.find((herb) => herb.id === id));
       list.show(
@@ -974,14 +964,7 @@ export function mountProfessions(container, { params, navigate }) {
         const high = Math.ceil(middle * (1 + gathering.spread));
         return { herb, low, high };
       });
-      const top = expected.reduce((sum, { high }) => sum + high, 0);
       estimate.textContent = t('Spodziewany zbiór: {herbs}.', { herbs: expected.map(({ herb, low, high }) => `${herb.name} ${low === high ? low : `${low}–${high}`}`).join(', ') });
-      const fits = roomFor(chosen);
-      room.className = `herb-room${top > fits ? ' herb-room--full' : ''}`;
-      room.textContent =
-        top > fits
-          ? t('W plecaku zmieści się tylko {count} szt. Reszta przepadnie.', { count: formatNumber(fits) })
-          : t('W plecaku zmieści się jeszcze {count} szt. {herbs}.', { count: formatNumber(fits), herbs: share === 1 ? t('tego zioła') : t('tych ziół') });
     }
 
     // A slider with buttons for one step at a time, as for explorations.
@@ -1051,7 +1034,6 @@ export function mountProfessions(container, { params, navigate }) {
       estimate,
       // Past Zielarstwo's mastery, its chance of a herb twice (952.3 A).
       gathering.mastery && h('p', { class: 'muted', text: gathering.mastery }),
-      room,
       start,
     );
   }
@@ -1083,12 +1065,11 @@ export function mountProfessions(container, { params, navigate }) {
     };
 
     // The bag's room for the potions: what is left in the potion's last
-    // stack, and whole stacks in the places free once the herbs are taken
-    // (herbs and potions stack alike).
-    function roomFor(amount) {
+    // stack, and whole stacks in the free places (`herbStack`: the stack of
+    // the potions, as herbs take no places since 29.11.2026).
+    function roomFor() {
       const stack = character.herbStack;
-      const freed = recipe.herbs.reduce((sum, herb) => sum + Math.ceil(herb.have / stack) - Math.ceil((herb.have - herb.need * amount) / stack), 0);
-      const free = Math.max(0, character.bagCapacity - character.bagUsed + freed);
+      const free = Math.max(0, character.bagCapacity - character.bagUsed);
       return Math.ceil(recipe.count / stack) * stack - recipe.count + free * stack;
     }
 
@@ -1215,7 +1196,7 @@ export function mountProfessions(container, { params, navigate }) {
         more.disabled = count === most;
         const used = [...recipe.herbs.map((herb) => `${herb.need * count} × ${herb.name}`), catalyst && `${count} × ${stackTitle(catalyst)}`].filter(Boolean).join(', ');
         estimate.textContent = t('Czas warzenia: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, brewing.potionMinutes)), used });
-        const fits = roomFor(count);
+        const fits = roomFor();
         room.className = `herb-room${count > fits ? ' herb-room--full' : ''}`;
         room.textContent =
           count > fits
