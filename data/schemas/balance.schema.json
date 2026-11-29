@@ -1195,6 +1195,7 @@
         "classXpFactor",
         "midGame",
         "lateLevels",
+        "lateXpToNext",
         "earlyXpFactors",
         "freeResetMaxLevel",
         "classEvolutionLevels"
@@ -1254,6 +1255,16 @@
               "level": { "type": "integer", "minimum": 2 },
               "factor": { "type": "number", "minimum": 1 }
             }
+          }
+        },
+        "lateXpToNext": {
+          "type": "object",
+          "description": "Próg w połowie drogi do maksymalnego poziomu (DECISIONS.md, „Dwa razy więcej doświadczenia na poziom od 250. (29.11.2026)”; autor: „Niech od 250ego poziomu klasy (a zatem i postaci) exp rośnie jej 2 razy wolniej niż obecnie. Niech to będzie taki checkpoint - bo 250 to połowa maksymalnego.”, a potem „Niech nie dostaje mniej tylko 2 razy wiecej potrzebuje.”): od fromLevel każdy poziom postaci potrzebuje factor razy więcej XP postaci, a każdy poziom klasy od fromLevel poziomu klasy factor razy więcej XP klasy (xpToNext i classXpToNext w src/engine/progression.js). Wszystkie źródła dają tyle XP co dotąd, a kara za upadek liczy się z XP poziomu bez tego mnożnika (baseXpToNext). Towarzysze idą krzywą postaci, więc także od fromLevel potrzebują factor razy więcej.",
+          "additionalProperties": false,
+          "required": ["fromLevel", "factor"],
+          "properties": {
+            "fromLevel": { "type": "integer", "minimum": 2 },
+            "factor": { "type": "number", "minimum": 1 }
           }
         },
         "classXpFactor": {

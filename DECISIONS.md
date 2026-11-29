@@ -3384,6 +3384,47 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.52 (29.11.2026): od 250. poziomu dwa razy więcej doświadczenia na poziom
+
+## Dwa razy więcej doświadczenia na poziom od 250. (29.11.2026)
+
+Autor: „Niech od 250ego poziomu klasy (a zatem i postaci) exp rośnie jej 2 razy wolniej niż obecnie. Niech to będzie taki checkpoint - bo 250 to połowa maksymalnego.”, a potem: „Niech nie dostaje mniej tylko 2 razy wiecej potrzebuje.” i „Nie potrzeba żadnej linijki dodatkowej.”
+
+1. **Zasada.** Od 250. poziomu postaci każdy kolejny poziom postaci potrzebuje 2 razy więcej XP postaci niż dotąd, a od 250. poziomu klasy każdy kolejny poziom klasy 2 razy więcej XP klasy. Poziomy do 249. bez zmian. Liczba jest w `data/balance.json` (`progression.lateXpToNext`: od 250. poziomu 2 razy), w kodzie `lateXpFactor`, `xpToNext` i `classXpToNext` w `src/engine/progression.js`.
+2. **Ile XP potrzeba.** Poziom postaci: 249. 10,8 mln (bez zmian), 250. 21,9 mln zamiast 11,0 mln, 300. 94,3 mln zamiast 47,1 mln, 400. 188 mln zamiast 94 mln, 499. 319,7 mln zamiast 159,9 mln. Poziom klasy: 250. 13,1 mln zamiast 6,6 mln, 300. 56,6 mln zamiast 28,3 mln. Godziny wypraw na poziom na własnym poziomie: 250. 77,6 h zamiast 38,8 h, 300. 273 h zamiast 137 h, 499. 530 h zamiast 265 h.
+3. **Każde źródło daje tyle XP co dotąd.** Gra nie zmniejsza żadnej nagrody, tylko liczy poziomy z większym wymaganiem. Dotyczy to wszystkiego, co daje XP postaci albo klasy, bo wszystko przechodzi przez te same funkcje (`applyHunt`, `applyWork`, `applyClassXp` i `cultivationGain`):
+    - wyprawy (walki, zdarzenia, znaleziska, Trudna i Piekielna, listy gończe),
+    - wyprawy i zdarzenia drużyny,
+    - Wieże i Portale z ich przewijaniem, Labirynt, Sala prób,
+    - praca w Profesjach z udziałem Awatara Systemu i Kulkami Profesji,
+    - Kultywacja i Plac treningowy Warowni.
+
+   Zadania, osiągnięcia, gildia, Arena, Boss Świata i służba najemnika nie dają XP postaci ani klasy.
+4. **Brakujące szczegóły, rozstrzygnięte najprościej:**
+    - Postać i klasa liczą się osobno, jak cała krzywa: poziom postaci według poziomu postaci, poziom klasy według poziomu klasy. Klasa, która wyprzedza postać, ma droższe poziomy od swojego 250. poziomu, nawet gdy postać jest jeszcze niżej.
+    - Postacie powyżej 250. poziomu zachowują swoje XP i poziomy. Rośnie tylko to, czego potrzebują do następnego poziomu: paski XP pokazują większą liczbę, a „Do poz. N: ok. … eksploracji” dłuższy czas. Na stronie nie ma żadnego dodatkowego zdania, zgodnie z prośbą autora.
+    - **Części poziomu liczą się po staremu.** Jedyna taka liczba w grze to kara za upadek: połowa XP poziomu. Liczy się z XP poziomu bez nowego mnożnika (`baseXpToNext`), więc upadek kosztuje tyle XP co dotąd, a nie dwa razy więcej. Żadna nagroda nie liczy się z XP poziomu. Walki, zdarzenia, Wieże, Portale, Labirynt i Sala prób biorą XP ze stworów (`monsterXp`). Praca, Kultywacja, Plac treningowy i Awatar biorą XP z godziny wypraw (`xpPerHour`). Dlatego żadna nagroda nie rośnie razem z wymaganiem.
+    - **Towarzysze** dalej idą krzywą postaci, więc od 250. poziomu też potrzebują 2 razy więcej XP. Z wypraw dostają tyle XP co dotąd: tyle co postać, a pod jej poziomem więcej (nadrabianie). Na starej krzywej przegoniliby więc postać, a trening w Kwaterach i tak kończy się poniżej jej poziomu.
+    - **Kultywacja** dalej doprowadza postać dokładnie do poziomu klasy: jej limit liczy XP do poziomu klasy z nowym wymaganiem. Medytacja daje tyle XP na godzinę co dotąd.
+    - Bez zmian: XP profesji, poziomy Kultywacji, XP gildii i oceny kart. Bez zmian zostają też godziny krzywej (`huntingHours`), z których gra liczy poziom ekwipunku i siłę stworów. Od 250. poziomu jeden poziom i tak trwa dużo dłużej niż opóźnienie ekwipunku (45 minut wypraw), więc ekwipunek ma tam poziom postaci, z progiem czy bez.
+5. **Ile to trwa.**
+    - Sama krzywa, czyli godziny wypraw na własnym poziomie bez innych źródeł XP:
+        - od 250. do 300. poziomu: 8596 h zamiast 4298 h,
+        - do 400.: 41 975 h zamiast 20 987 h,
+        - do 500.: 88 246 h zamiast 44 123 h.
+    - Gracz z `tools/level-gap-sim.mjs`, liczony dzień po dniu. Gra 17,5 h wypraw dziennie w najnowszym miejscu swojej klasy, Awatar pracuje cały dzień, Plac treningowy jest zbudowany, a gdy klasa jest wyżej, 4 h Kultywacji dziennie. Startuje z postacią i klasą na 250. poziomie:
+        - 300. poziom klasy po 283 dniach (4953 h wypraw) zamiast 145 dni (2538 h),
+        - 400. po 1298 dniach (22 715 h) zamiast 667 (11 673 h),
+        - 500. po 2781 dniach (48 668 h) zamiast 1415 (24 763 h).
+
+      Postać dochodzi do tych poziomów najwyżej 2 dni po klasie. To ok. 1,95 razy dłużej, nie dokładnie 2 razy, bo przez dłuższy czas rosną też poziomy Kultywacji. Narzędzie potwierdza ten wynik (`node tools/level-gap-sim.mjs --variants cult4cap --cultivation slot --from 250/250 --weeks 41`): w 41. tygodniu postać i klasa mają 300. poziom.
+    - Gracz z 8 h wypraw dziennie: 300. poziom klasy po 555 dniach zamiast 285, 400. po 2535 zamiast 1303, 500. po 5449 zamiast 2760.
+6. **Testy.** `test/engine.test.js` sprawdza:
+    - wymaganie postaci, klasy i godziny do poziomu: bez zmian na 249. poziomie, 2 razy więcej na 250., 300. i 499.,
+    - karę za upadek: taka sama jak bez progu,
+    - XP z wyprawy na 250. poziomie klasy: takie samo jak bez progu,
+    - XP poziomu sprzed zmiany: z 249. daje 250. poziom, a na 250. wystarcza na pół poziomu (postaci z wyprawy i z pracy, klasy z wyprawy).
+
 ## Wersja 0.5.51 (29.11.2026): zioła nie zajmują miejsca w plecaku
 
 ## Zioła nie zajmują miejsca w plecaku (29.11.2026)

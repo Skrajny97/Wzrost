@@ -95,6 +95,10 @@ import {
   huntReport,
   lateSlowdown,
   lateRewards,
+  lateXpFactor,
+  baseXpToNext,
+  applyWork,
+  workXp,
   expectedExploration as expectedExplorationOf,
   wantedGold as wantedGoldOf,
   faintForfeit,
@@ -1395,6 +1399,60 @@ describe('progression', () => {
     for (const level of [300, 400, 500]) assert.ok(Math.abs(ratio(level) - 10) < 1e-9, `level ${level}`);
     // The class's levels follow, as their XP is the character's curve's.
     for (const level of [160, 260]) assert.ok(Math.abs(classXpToNext(level, content) / classXpToNext(level, without) - ratio(level)) < 0.001, `class level ${level}`);
+  });
+
+  // The author, 29.11.2026: „Niech od 250ego poziomu klasy (a zatem i
+  // postaci) exp rośnie jej 2 razy wolniej niż obecnie. Niech to będzie taki
+  // checkpoint - bo 250 to połowa maksymalnego.”, then „Niech nie dostaje
+  // mniej tylko 2 razy wiecej potrzebuje.”
+  test('from level 250 each character and class level needs twice the XP, and what a character earns or loses stays as it was', () => {
+    assert.deepEqual(content.balance.progression.lateXpToNext, { fromLevel: 250, factor: 2 });
+    const without = { ...content, balance: { ...content.balance, progression: { ...content.balance.progression, lateXpToNext: undefined } } };
+    for (const level of [1, 100, 249]) {
+      assert.equal(lateXpFactor(level, content), 1, `level ${level}`);
+      assert.equal(xpToNext(level, content), xpToNext(level, without), `level ${level}`);
+      assert.equal(classXpToNext(level, content), classXpToNext(level, without), `class level ${level}`);
+      assert.equal(hoursToNext(level, 0, content), hoursToNext(level, 0, without), `level ${level}`);
+    }
+    for (const level of [250, 300, 499]) {
+      assert.equal(lateXpFactor(level, content), 2, `level ${level}`);
+      assert.ok(Math.abs(xpToNext(level, content) - 2 * xpToNext(level, without)) <= 1, `level ${level}`);
+      assert.ok(Math.abs(classXpToNext(level, content) - 2 * classXpToNext(level, without)) <= 2, `class level ${level}`);
+      assert.ok(Math.abs(hoursToNext(level, 0, content) / hoursToNext(level, 0, without) - 2) < 1e-6, `level ${level}`);
+      // A share of a level counts from its XP as before: fainting costs as
+      // much as it did.
+      assert.equal(baseXpToNext(level, content), xpToNext(level, without), `level ${level}`);
+      assert.equal(faintPenalty(level, xpToNext(level, content) - 1, content), faintPenalty(level, xpToNext(level, without) - 1, without), `level ${level}`);
+    }
+    // An exploration's XP: the same at class level 250 as without the
+    // checkpoint (in a place the typical character wins).
+    const { character, equipped } = typicalCharacter('warrior', 250, content);
+    const hunt = (data) => simulateHunt({ character: { ...character, classLevel: 250 }, equipped, hp: 1e9, name: 'Próba', areaId: 'crane-meadows', minutes: 60, seed: 'checkpoint' }, data);
+    const [late, plain] = [hunt(content), hunt(without)];
+    assert.ok(late.xp > 0);
+    assert.equal(late.xp, plain.xp);
+    // The XP of a level as it was brings level 250 from 249, but at 250 only
+    // half of the next one: the character's from an exploration and from
+    // work, the class's from an exploration.
+    const at = (level) => newCharacter('warrior', { level, xp: 0, classLevel: level, classXp: 0 });
+    const options = { evolutionGate: false };
+    const from249 = applyHunt(at(249), { xp: xpToNext(249, without), result: 'success' }, content, options);
+    assert.equal(from249.level, 250);
+    assert.equal(from249.classLevel, 250);
+    const from250 = applyHunt(at(250), { xp: xpToNext(250, without), result: 'success' }, content, options);
+    assert.equal(from250.level, 250);
+    assert.equal(from250.xp, xpToNext(250, without));
+    const class250 = applyHunt(at(250), { xp: classXpToNext(250, without), result: 'success' }, content, options);
+    assert.equal(class250.classLevel, 250);
+    assert.equal(class250.classXp, classXpToNext(250, without));
+    assert.equal(applyHunt(at(250), { xp: classXpToNext(250, content), result: 'success' }, content, options).classLevel, 251);
+    assert.equal(applyHunt(at(250), { xp: xpToNext(250, content), result: 'success' }, content, options).level, 251);
+    assert.equal(workXp(250, 60, content), workXp(250, 60, without));
+    assert.equal(applyWork(at(249), xpToNext(249, without), content).level, 250);
+    const work = applyWork(at(250), xpToNext(250, without), content);
+    assert.equal(work.level, 250);
+    assert.equal(work.xp, xpToNext(250, without));
+    assert.equal(applyWork(at(250), xpToNext(250, content), content).level, 251);
   });
 
   test('from class level 250 a character earns half the gold, materials, resources, parts and chests (the author, 19.11.2026: „wszystkie te obwarowania trudnosci sa od poziomu klasy”)', () => {
