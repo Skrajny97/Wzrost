@@ -3384,6 +3384,8 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.50 (29.11.2026): Rdzeń w zakładkach, umiejętności innych postaci
+
 ## Rdzeń w zakładkach i umiejętności innych postaci (29.11.2026)
 
 Propozycja gracza (poz. 135), przekazana przez autora, który chciał obu zmian od razu, bez makiet: „w rdzeniu fajnie gdyby były zakładki (takie jak w ekwipunku) na rdzenie i podział duże, średnie małe, i prośba dodał byś możliwość przeczytania skilla u innej osoby? Tzn na karcie przeglądu postaci gdyby dałoby sie kliknac w skill wyswietlalo by jego opis?”

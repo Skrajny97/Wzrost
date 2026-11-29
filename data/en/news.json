@@ -1520,6 +1520,10 @@
     "0.5.49": {
       "title": "Version 0.5.49",
       "body": "- Will now protects against control effects: stuns, freezes, blindness, slows, chills and silence from enemies' blows, skills and traits (at most 60%), also on the Arena. The Frost God's freezes and chills ignore 90% of the enemies' Will. The winter camp's lights twinkle in turn again."
+    },
+    "0.5.50": {
+      "title": "Version 0.5.50",
+      "body": "- The Core has tabs like the bag: All, Large, Medium and Small, separately for the absorbed Artifacts and for the Core Cache.\n- On another character's card, tap a skill to see its description and numbers."
     }
   }
 }
