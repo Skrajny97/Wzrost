@@ -130,17 +130,59 @@ export function gearLevel(level, content) {
   return table[Math.min(level, table.length - 1)];
 }
 
-// The first levels need less XP (earlyXpFactors): in the first inner region
-// the monsters are mostly of levels 1–2, so a level 3–5 character earns less
-// than the curve assumes.
+// The XP a level needs. The first levels need less (earlyXpFactors): in the
+// first inner region the monsters are mostly of levels 1–2, so a level 3–5
+// character earns less than the curve assumes. The late ones need
+// lateXpFactor times as much. A class's level needs classXpFactor of it, by
+// the class level (classXpToNext).
 /**
  * @param {number} level
  * @param {Content} content
  * @returns {number}
  */
 export function xpToNext(level, content) {
-  const factor = content.balance.progression.earlyXpFactors[level - 1] ?? 1;
-  return Math.max(1, Math.round(xpPerHour(level, content) * huntingHours(level, content) * factor));
+  return levelXp(level, content, lateXpFactor(level, content));
+}
+
+// The XP of a level without lateXpFactor, as the levels needed it before
+// 29.11.2026: what a share of a level counts from (the fainting penalty),
+// so that from the late levels on only the XP a level needs grows, and
+// what a character earns or loses stays as it was.
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export function baseXpToNext(level, content) {
+  return levelXp(level, content, 1);
+}
+
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @param {number} factor
+ * @returns {number}
+ */
+function levelXp(level, content, factor) {
+  const early = content.balance.progression.earlyXpFactors[level - 1] ?? 1;
+  return Math.max(1, Math.round(xpPerHour(level, content) * huntingHours(level, content) * early * factor));
+}
+
+// How many times more XP a level needs from the checkpoint on (the author,
+// 29.11.2026: „Niech od 250ego poziomu klasy (a zatem i postaci) exp rośnie
+// jej 2 razy wolniej niż obecnie. Niech to będzie taki checkpoint - bo 250
+// to połowa maksymalnego.”, then „Niech nie dostaje mniej tylko 2 razy
+// wiecej potrzebuje.”): `factor` from fromLevel on, 1 before
+// (balance.progression.lateXpToNext). A character's level counts by its
+// own level, a class's by the class level. The XP a character earns stays
+// as it was, so the levels come twice as slowly.
+/**
+ * @param {number} level
+ * @param {Content} content
+ */
+export function lateXpFactor(level, content) {
+  const late = content.balance.progression.lateXpToNext;
+  return late && level >= late.fromLevel ? late.factor : 1;
 }
 
 // XP per hour of hunting at a level, in a region that suits it: the scale the
@@ -194,15 +236,17 @@ export function gainXp(level, xp, gained, toNext, maxLevel, hold = false) {
   return { level, xp: level >= maxLevel && !hold ? 0 : current, levels };
 }
 
-// Half of the XP needed for the current level, but never below the start of
-// it; `share` of it with the Warownia's Kapliczka (faintShare).
+// Half of the XP of the current level, but never below the start of it;
+// `share` of it with the Warownia's Kapliczka (faintShare). The level's XP
+// without lateXpFactor (baseXpToNext), so a late level that needs twice as
+// much XP costs as much as before.
 /**
  * @param {number} level
  * @param {number} xp
  * @param {Content} content
  */
 export function faintPenalty(level, xp, content, share = 1) {
-  return Math.min(xp, Math.floor(share * content.balance.hunt.faintXpPenalty * xpToNext(level, content)));
+  return Math.min(xp, Math.floor(share * content.balance.hunt.faintXpPenalty * baseXpToNext(level, content)));
 }
 
 /**

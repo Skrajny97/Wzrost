@@ -59,7 +59,8 @@ const fourthOnly = (() => {
 })();
 
 // The balance of the fifth forms was set with the curve without the late
-// levels' slowdown (a character of level 345 is of class level 412, 350 of
+// levels' slowdown nor the twice as much XP a level needs from level 250
+// (29.11.2026; a character of level 345 is of class level 412, 350 of
 // 417 and 380 of 451), against the creatures as the fourth forms were tuned
 // with (the fourth evolution's test): the forms are compared with each other,
 // not with the newest creatures, which change with every new land. The
@@ -71,7 +72,7 @@ const tuned = (data) => ({
   ...data,
   balance: {
     ...data.balance,
-    progression: { ...data.balance.progression, lateLevels: undefined },
+    progression: { ...data.balance.progression, lateLevels: undefined, lateXpToNext: undefined },
     rewards: { ...data.balance.rewards, lateRewards: undefined },
     monsters: { ...data.balance.monsters, mythGame: { ...data.balance.monsters.mythGame, damage: 0, hp: 0 }, classLevelCurve: [], newestPlace: null },
   },

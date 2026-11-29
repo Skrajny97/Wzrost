@@ -440,7 +440,10 @@ describe('the Labirynt Systemu through the API', () => {
   test('a new level during an exploration: its XP at once, no heal and no words of one', async () => {
     const database = await db();
     const id = (await database.prepare('SELECT id FROM characters').first()).id;
-    await makeClimber(database, id);
+    // The realistic warrior of level 60, whose gear counts at that level
+    // (a level-200 one's gear is above the level lock and lost the room
+    // now and then, 29.11.2026).
+    await makeClimber(database, id, 60);
     await set('level = 60, class_level = 60, xp = ?', xpToNext(60, content) - 1);
     await database
       .prepare("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'hunt', 'windfalls-edge', 60, ?, ?, 'x', 100, '{}')")

@@ -1528,6 +1528,10 @@
     "0.5.51": {
       "title": "Version 0.5.51",
       "body": "- Herbs no longer take room in the bag. You always get all of them, even with a full bag: in Herbalism, the Greenhouse, the Account Chest, the Marketplace and Trade. Potions take room as before."
+    },
+    "0.5.52": {
+      "title": "Version 0.5.52",
+      "body": "- From level 250, each further character and class level needs twice as much experience. Level 250 is halfway to the top level. You get as much experience from fights and work as before."
     }
   }
 }

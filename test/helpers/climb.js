@@ -7,24 +7,26 @@
 import { playerOf } from '../../tools/difficulty-sim.mjs';
 import { content } from './content.js';
 
-export const strongClimber = () => {
-  const { character, equipped } = playerOf('realistic', 'warrior', 200, content);
+export const strongClimber = (level = 200) => {
+  const { character, equipped } = playerOf('realistic', 'warrior', level, content);
   return { character, equipped };
 };
 
-export const climbingGear = () => strongClimber().equipped;
+export const climbingGear = (level = 200) => strongClimber(level).equipped;
 
-export async function wearClimbingGear(database, characterId) {
+export async function wearClimbingGear(database, characterId, level = 200) {
   const insert = database.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, ?, ?, 0)');
-  await database.batch(climbingGear().map((item) => insert.bind(characterId, item.slot, JSON.stringify(item))));
+  await database.batch(climbingGear(level).map((item) => insert.bind(characterId, item.slot, JSON.stringify(item))));
 }
 
-// The stored character made that warrior, with its gear worn.
-export async function makeClimber(database, characterId) {
-  const { character } = strongClimber();
+// The stored character made that warrior, with its gear worn; `level`
+// another level's realistic warrior, whose gear its level lock lets count
+// (a level-200 warrior's gear set back to level 60 counts in no fight).
+export async function makeClimber(database, characterId, level = 200) {
+  const { character } = strongClimber(level);
   await database
     .prepare('UPDATE characters SET level = ?, class_level = ?, points = ?, skills = ?, evolution = ? WHERE id = ?')
     .bind(character.level, character.classLevel, JSON.stringify(character.points), JSON.stringify(character.skills), character.evolution, characterId)
     .run();
-  await wearClimbingGear(database, characterId);
+  await wearClimbingGear(database, characterId, level);
 }

@@ -63,7 +63,8 @@ const thirdOnly = (() => {
 // creatures and gear of character level 260 (and 365 at 300 in the Arena).
 // Since 0.4.44 the class levels from 250 take longer, so a character of
 // level 260 is usually of class level 275; the simulations below keep the
-// curve they were tuned with (without the late levels' slowdown), so that
+// curve they were tuned with (without the late levels' slowdown, nor the
+// twice as much XP a level needs from level 250 of 29.11.2026), so that
 // they still compare the forms at those class levels. Since 0.4.46 a
 // character from level 250 also earns half the gold, materials and chests
 // (balance.rewards.lateRewards): fewer chests among the finds change the
@@ -77,7 +78,7 @@ const tuned = (data) => ({
   ...data,
   balance: {
     ...data.balance,
-    progression: { ...data.balance.progression, lateLevels: undefined },
+    progression: { ...data.balance.progression, lateLevels: undefined, lateXpToNext: undefined },
     rewards: { ...data.balance.rewards, lateRewards: undefined },
     monsters: { ...data.balance.monsters, mythGame: { ...data.balance.monsters.mythGame, damage: 0, hp: 0 }, classLevelCurve: [], newestPlace: null },
   },
