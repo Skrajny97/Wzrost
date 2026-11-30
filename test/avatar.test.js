@@ -153,6 +153,31 @@ describe('Awatar Systemu', () => {
     assert.equal(after.professions.list[2].level, workProfession(content.professionsById.crafting, { level: 1, xp: 0 }, Math.round(report.minutes * content.avatar.professionShare)).level);
   });
 
+  // The player's choice of the bag for what is made (30.11.2026) holds for
+  // the Awatar's work too, claimed or called back early.
+  test('with the bag chosen, its items go into the bag, claimed or called back', async () => {
+    await bought();
+    await set(`level = 15, parts = '{"scraps":30}', resources = '{"wood":50,"stone":200,"iron-ore":40}'`);
+    assert.equal((await call('POST', '/api/professions/storage/destination', { cookie, body: { to: 'bag' } })).status, 200);
+    const craft = (count) => call('POST', '/api/professions/craft', { cookie, body: { baseId: 'sword', rarity: 'common', count, avatar: true } });
+    assert.equal((await craft(2)).status, 201);
+    await age(120);
+    const { report, character: after } = (await call('POST', '/api/avatar/claim', { cookie })).data;
+    assert.equal(report.avatar, true);
+    assert.equal(report.items.length, 2);
+    assert.equal(report.stored, 'Gotowe przedmioty trafiły do plecaka.');
+    assert.deepEqual(after.bag.map((item) => item.base), ['sword', 'sword']);
+    assert.deepEqual(after.professions.storage.items, []);
+
+    assert.equal((await craft(3)).status, 201);
+    await age(40);
+    const stopped = (await call('POST', '/api/avatar/cancel', { cookie })).data;
+    assert.equal(stopped.report.items.length, 1);
+    assert.equal(stopped.report.stored, 'Gotowe przedmioty trafiły do plecaka.');
+    assert.equal(stopped.character.bag.length, 3);
+    assert.deepEqual(stopped.character.professions.storage.items, []);
+  });
+
   test('the phone hears of the end of its work under its own title', () => {
     const endsAt = 1000;
     const due = notificationsDue({ level: 10, activity: null, avatarActivity: { kind: 'potions', areaId: 'system-workshop', endsAt }, buildings: {}, queue: [] }, 0, 2000, content);

@@ -244,9 +244,14 @@ const TABS = {
     { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.bag--sale .sale-bar-head .button--small' },
     said('Przedmioty'),
   ],
-  // Jubilerstwo's „Oprawianie”: the figure and „Z plecaka” under it
-  // (20.11.2026).
-  '#/profesje/jubilerstwo': [said('Oprawianie')],
+  // Jubilerstwo's Przechowalnia, with „Gotowe przedmioty trafiają:” at „Do
+  // plecaka” and the line under it (30.11.2026), then „Oprawianie”: the
+  // figure and „Z plecaka” under it (20.11.2026), last, for its sheet.
+  '#/profesje/jubilerstwo': [
+    said('Przechowalnia'),
+    { name: `${said('Przechowalnia')} › ${said('Do plecaka')}`, tap: '#storage-title ~ .worker-picker .segmented-option:last-child', wait: 1000 },
+    said('Oprawianie'),
+  ],
 };
 // Sheets opened over a screen after its tabs, each from the one before (a
 // tap on `tap`, a picture given to the file field `pick`, or `value` typed

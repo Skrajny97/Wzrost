@@ -3,12 +3,13 @@
 // allow, with no cap on their number or time (as in the Warsztat, the
 // author, 12.11.2026), takes the gems and the ore at the start, and its
 // report brings the jewels made into the Przechowalnia, out of the bag (842,
-// storage.js), the gems of the failed ones lost and their ore back. Called back early,
-// the character brings the jewels done and gets back all the rest. A setting
-// takes its gem at the start and sets it in the item at the end, the gem
-// that was there before gone; called back early, or with the item gone by
-// then, the gem comes back. As every work, by the character or by its Awatar
-// Systemu (`avatar` in the request).
+// storage.js), or since 30.11.2026 into the bag while it has room, as the
+// player chose there (madeItems), the gems of the failed ones lost and their
+// ore back. Called back early, the character brings the jewels done and
+// gets back all the rest. A setting takes its gem at the start and sets it
+// in the item at the end, the gem that was there before gone; called back
+// early, or with the item gone by then, the gem comes back. As every work,
+// by the character or by its Awatar Systemu (`avatar` in the request).
 
 import {
   addQuestProgress,
@@ -41,6 +42,7 @@ import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workCla
 import { workFamePoints } from './fame.js';
 import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
+import { madeItems } from './storage.js';
 import { withMinigame } from './minigame.js';
 
 // An order of jewels: a pattern the character knows, by the level or from a
@@ -287,16 +289,20 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
 
   // Saves the report of the work with what comes back to the character
   // (`back`), the profession's levels and XP (workGains), the jewels made
-  // into the Przechowalnia, or the gem set in the item (`item`, as read),
-  // and ends the work.
+  // into the Przechowalnia or into the bag, as the player chose (madeItems
+  // in storage.js), or the gem set in the item (`item`, as read), and ends
+  // the work.
   async function saveReport(returned, made, minutes, item) {
     const { character, after, xp, work, sets } = workGains(player, profession, before, minutes, avatar, now);
     // A card the work may leave, by the time it lasted (903, cards.js).
     const card = await workCard(db, row, activity, minutes);
+    const jewels = (made.results ?? []).filter((result) => result.made).map((result) => result.item);
+    const placed = madeItems(db, player, jewels, now);
     const report = withMinigame({
       ...jewelReport(
         {
           ...made,
+          bag: placed.bag,
           learned: JSON.parse(player.row.patterns ?? '[]'),
           minutes,
           startedAt: activity.started_at,
@@ -329,8 +335,6 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
       ...(card && { cards: cardSummary(card.cards) }),
     };
     const minerals = addTo('minerals', returned);
-    const store = db.prepare('INSERT INTO storage_items (character_id, data, created_at) VALUES (?, ?, ?)');
-    const jewels = (made.results ?? []).filter((result) => result.made).map((result) => result.item);
     // The jewels that came out move the quests of jewellery (jewelAny).
     const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { jewels: jewels.length }));
     let saved;
@@ -353,8 +357,9 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
         ...(item ? [db.prepare(`UPDATE items SET data = json_set(data, '$.${made.set.pending ? 'pendingGem' : 'gem'}', ?) WHERE id = ? AND character_id = ?`).bind(made.set.gem, item.id, row.id)] : []),
         // Or into the Rdzeń, the gem before it gone (core.js), or beside it.
         ...(made.set?.core ? [db.prepare(`UPDATE characters SET core = json_set(core, '$.${made.set.pending ? 'pendingGem' : 'gem'}', ?) WHERE id = ?`).bind(made.set.gem, row.id)] : []),
-        // The jewels made wait in the Przechowalnia, out of the bag (842).
-        ...jewels.map((jewel) => store.bind(row.id, JSON.stringify(jewel), now)),
+        // The jewels made, into the Przechowalnia (842) or into the bag;
+        // the bag counted as read (workClaim above).
+        ...placed.statements,
         // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
         ...workFamePoints(db, row.id, minutes, avatar, now),
         // The card the work left, a copy (cards.js).

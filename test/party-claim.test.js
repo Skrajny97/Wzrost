@@ -49,6 +49,38 @@ function drużyna(vars) {
   return { call, db, signUp, player, as, sql, row, activity, reports, age, join, alone };
 }
 
+// A member's work of the Warsztat claimed as the party sets out puts the
+// items where the member chose (30.11.2026): with the bag chosen, into its
+// bag, as its own "Odbierz raport" would.
+describe('a member\'s order of the Warsztat claimed as the party sets out', () => {
+  const { player, as, sql, row, reports, age, join } = drużyna({ PROFESSIONS: 'on', CRAFTING: 'on' });
+
+  beforeEach(async () => {
+    await player('lider', 'Lider');
+    await player('druh', 'Druh');
+    await join();
+  });
+
+  test('with the bag chosen, its items go into its bag', async () => {
+    await (await sql(`UPDATE characters SET parts = '{"scraps":30}', resources = '{"wood":50,"stone":200,"iron-ore":40}' WHERE name = 'Druh'`)).run();
+    assert.equal((await as('druh', 'POST', '/api/professions/storage/destination', { to: 'bag' })).status, 200);
+    const started = await as('druh', 'POST', '/api/professions/craft', { baseId: 'sword', rarity: 'common', count: 2 });
+    assert.equal(started.status, 201, JSON.stringify(started.data).slice(0, 400));
+    await age('Druh', 120);
+    const went = await as('lider', 'POST', '/api/party/hunt', { areaId: 'windfalls-edge', minutes: 30 });
+    assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 400));
+    assert.deepEqual(went.data.went, ['Druh']);
+    const [report] = await reports('Druh');
+    assert.equal(report.kind, 'items');
+    const own = (await as('druh', 'GET', `/api/reports/${report.id}`)).data.report;
+    assert.equal(own.stored, 'Gotowe przedmioty trafiły do plecaka.');
+    const { id } = await row('Druh');
+    const count = async (query) => (await (await sql(query, id)).first()).count;
+    assert.equal(await count("SELECT COUNT(*) AS count FROM items WHERE character_id = ? AND slot IS NULL AND json_extract(data, '$.base') = 'sword'"), 2);
+    assert.equal(await count('SELECT COUNT(*) AS count FROM storage_items WHERE character_id = ?'), 0);
+  });
+});
+
 describe('a member\'s waiting report claimed as the party sets out', () => {
   const { player, as, sql, row, activity, reports, age, join, alone } = drużyna({ PROFESSIONS: 'on' });
 

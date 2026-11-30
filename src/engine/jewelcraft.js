@@ -18,7 +18,7 @@ import { gemView, generateItem, itemName, itemView } from './items.js';
 import { countList, professionLevelLines, professionProgress } from './professions.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
-import { metNames, professionLastLevel } from './workshop.js';
+import { madeWhere, metNames, professionLastLevel } from './workshop.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Base An item base (data/item-bases.json). */
@@ -308,6 +308,7 @@ export function transmuteGems(minerals, gemId, count, content) {
  * @property {Base} [base] The pattern of an order of jewellery (none for a gem set).
  * @property {string} [rarityId] The rarity of the order's jewels.
  * @property {JewelResult[]} [results] The order's jewels.
+ * @property {number | null} [bag] With the bag chosen for the jewels made (src/server/storage.js), how many went into it; null without (madeWhere in workshop.js).
  * @property {{ gem: string, item?: Item | null, core?: boolean, replaced?: string | null, pending?: string }} [set] A gem set instead of an order: in an item, or in the Rdzeń (`core`); `pending` ('hunt' or 'mercenary') when it waits for the character's return.
  * @property {string[]} [learned]
  * @property {number} minutes
@@ -325,7 +326,7 @@ export function transmuteGems(minerals, gemId, count, content) {
  * @param {JewelWork} done
  * @param {Content} content
  */
-export function jewelReport({ base, rarityId, results = [], set, learned = [], minutes, startedAt, endsAt, seed, stopped, before, after, character, xp, work }, content) {
+export function jewelReport({ base, rarityId, results = [], bag = null, set, learned = [], minutes, startedAt, endsAt, seed, stopped, before, after, character, xp, work }, content) {
   const { jewelcrafting } = content;
   const texts = jewelcrafting.texts;
   const profession = content.professionsById[jewelcrafting.profession];
@@ -394,8 +395,9 @@ export function jewelReport({ base, rarityId, results = [], set, learned = [], m
     items: made.map((item) => itemView(item, content)),
     failed,
     made: made.length > 0 ? say(texts, 'made', 0, { items: countList({ [pattern.id]: made.length }, content.basesById) }) : null,
-    // Where the jewels made wait: the Przechowalnia, out of the bag (842).
-    stored: made.length > 0 ? say(texts, 'stored', 0) : null,
+    // Where the jewels made went: the Przechowalnia, out of the bag (842),
+    // or the bag, as the player chose (madeWhere).
+    stored: madeWhere(texts, made.length, bag),
     failedText: failed > 0 ? say(texts, 'failed', 0, { items: countList({ [pattern.id]: failed }, content.basesById) }) : null,
   };
 }
