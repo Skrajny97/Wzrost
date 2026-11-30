@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.54 (30.11.2026): oddane ataki zużyte przez błąd Bestii
+
+## Oddane ataki z 30.11.2026 (1283)
+
+Autor w czacie: „oddaj te ataki przecież to oczywiste” (30.11.2026), czyli 1283 przyjęte.
+
+1. **Co wraca.** Migracja `migrations/0175_bug_attacks_back.sql` usuwa ataki z 30.11.2026, które zabrały 0 HP stworom z błędem naprawionym w 0.5.53. Chodzi o Bestię Gildii i strażników Wyprawy Gildii, którzy leczą się co ruch (Serce Pnia, Wężowa Panna, Rozgwiazda, Smocze Dziecię, Boża Krówka) albo raz na walkę wstają (Kościej, Pycha). Gra liczy dzisiejsze ataki z tych zapisów, więc gracze zaatakują jeszcze raz przed północą.
+2. **Kościej i Pycha.** Autor kazał oddać ataki zużyte przez błąd, więc migracja obejmuje też ostatnie ciosy w Kościeja i Pychę z wynikiem 0 HP. Wraca też atak z 0 HP na te stwory z innego powodu (słaba postać pada, zanim coś zada). Tak jest najprościej, a kosztuje to najwyżej jeden atak więcej.
+3. **Co zostaje.** Punkty Sławy i karty za te ataki zostają. Paska nie trzeba poprawiać, bo te ataki nic z niego nie zabrały. Ataki z wcześniejszych dni też zostają, bo te dni już minęły.
+
 ## Wersja 0.5.53 (30.11.2026): Bestia Gildii leczy się i wstaje według własnego HP
 
 ## Leczenie i powstanie Bestii według jej własnego HP (30.11.2026)

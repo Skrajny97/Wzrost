@@ -1925,6 +1925,11 @@
       "id": "0.5.53",
       "title": "Wersja 0.5.53",
       "body": "- Bestia Gildii: Serce Pnia leczyło się tak mocno, że ataki zabierały mu 0 HP. Teraz leczy się tak jak na wyprawie, więc każdy atak się liczy. Kościej i Pycha nie wstają już z połową paska po ostatnim ciosie, więc da się je dobić. To samo dotyczy strażników Wyprawy Gildii."
+    },
+    {
+      "id": "0.5.54",
+      "title": "Wersja 0.5.54",
+      "body": "- Ataki na Bestię Gildii i strażników Wyprawy Gildii, które dziś przez błąd zabrały 0 HP, wróciły. Możesz zaatakować jeszcze raz przed północą."
     }
   ]
 }
