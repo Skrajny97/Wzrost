@@ -1536,6 +1536,10 @@
     "0.5.53": {
       "title": "Version 0.5.53",
       "body": "- Guild Beast: Heartwood healed so much that attacks took 0 HP from it. It now heals as on an exploration, so every attack counts. Koschei the Deathless and Pride no longer rise with half the bar after the last blow, so they can be finished off. The same goes for the Guild Expedition's guardians."
+    },
+    "0.5.54": {
+      "title": "Version 0.5.54",
+      "body": "- Attacks on the Guild Beast and the Guild Expedition's guardians that took 0 HP today because of the bug are back. You can attack again before midnight."
     }
   }
 }
