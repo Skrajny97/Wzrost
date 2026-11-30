@@ -3384,6 +3384,8 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.55 (30.11.2026): gotowe przedmioty do plecaka albo do Przechowalni
+
 ## Gotowe przedmioty do plecaka albo do Przechowalni (30.11.2026)
 
 Autor: „Niech po zakończonym Rzemiośle i wszystkich innych adekwatnych działaniach np. Jubilerstwo - gracz, jeśli ma miejsce w Plecaku, ma prawo zdecydować czy rzecz wyląduje w Plecaku czy w Przechowalni”. To zastępuje część decyzji 842 („Wersja 0.2.82”, punkt 1), według której wyroby nie trafiają od razu do plecaka: teraz wybiera gracz.

@@ -1540,6 +1540,10 @@
     "0.5.54": {
       "title": "Version 0.5.54",
       "body": "- Attacks on the Guild Beast and the Guild Expedition's guardians that took 0 HP today because of the bug are back. You can attack again before midnight."
+    },
+    "0.5.55": {
+      "title": "Version 0.5.55",
+      "body": "- You decide where items from the Workshop and jewelry from the Gem Workshop go. In the Storeroom, pick “To the bag” and finished things go straight into your bag. When it runs out of room, the rest waits in the Storeroom. This also works for the Avatar's work."
     }
   }
 }
