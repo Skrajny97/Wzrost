@@ -1920,6 +1920,11 @@
       "id": "0.5.52",
       "title": "Wersja 0.5.52",
       "body": "- Od 250. poziomu każdy kolejny poziom postaci i klasy wymaga dwa razy więcej doświadczenia. 250 to połowa drogi do najwyższego poziomu. Doświadczenia za walki i pracę dostajesz tyle samo co dotąd."
+    },
+    {
+      "id": "0.5.53",
+      "title": "Wersja 0.5.53",
+      "body": "- Bestia Gildii: Serce Pnia leczyło się tak mocno, że ataki zabierały mu 0 HP. Teraz leczy się tak jak na wyprawie, więc każdy atak się liczy. Kościej i Pycha nie wstają już z połową paska po ostatnim ciosie, więc da się je dobić. To samo dotyczy strażników Wyprawy Gildii."
     }
   ]
 }

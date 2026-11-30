@@ -22,6 +22,7 @@ import {
   questPeriod,
   strikeHpGrowth,
 } from '../src/engine/index.js';
+import { playerOf } from '../tools/difficulty-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -106,6 +107,29 @@ describe('the Bestia Gildii', () => {
     assert.equal(last.hp, 0);
     assert.equal(last.fallen, true);
     assert.equal(last.won, true);
+  });
+
+  test('a beast heals and rises by its own HP, not by the guild\'s bar: Serce Pnia takes hits, Kościej and Pycha fall (30.11.2026)', () => {
+    const lair = (champion) => beastLairs(content).find((area) => area.champion === champion);
+    // A level-240 warrior as players have it (its gear's tiers and
+    // rarities), who beats these champions on an exploration.
+    const { character, equipped } = playerOf('realistic', 'warrior', 240, content);
+    const attack = (champion, hp, maxHp) => guildBeastFight({ character, equipped, name: 'Łowczyni', beast: { monsterId: champion, areaId: lair(champion).id, level: 240, hp, maxHp }, seed: 'own-hp' }, content);
+    const heals = (fight) => fight.replay.events.filter((event) => event.kind === 'drain' && event.actor === 'e0' && event.target === 'e0').map((event) => event.amount);
+    // Serce Pnia's spring: the same heals on a small bar and on a huge one,
+    // and the hits count.
+    const [small, huge] = [attack('heartwood', 1e6 - 1, 1e6), attack('heartwood', 1e9 - 1, 1e9)];
+    assert.ok(heals(huge).length > 0);
+    assert.deepEqual(heals(huge), heals(small));
+    assert.ok(huge.damage > 0, `${huge.damage}`);
+    // Kościej and Pycha rise once by the champion's own HP: the last blow
+    // fells them, on a small bar or a huge one.
+    for (const champion of ['koschei', 'pride']) {
+      const [a, b] = [attack(champion, 5, 1e6), attack(champion, 5, 1e9)];
+      assert.deepEqual(heals(b), heals(a), champion);
+      assert.equal(heals(b).length, 1, champion);
+      assert.deepEqual([b.damage, b.hp, b.fallen], [5, 0, true], champion);
+    }
   });
 
   test('the chest by how the week ended: the item only for a fallen beast, materials by the bar knocked off', () => {
