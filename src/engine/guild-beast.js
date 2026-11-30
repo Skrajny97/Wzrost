@@ -96,6 +96,22 @@ export function guildBeast({ seed, levels }, content) {
  */
 export const beastJoinHp = (level, share, content) => Math.max(0, Math.round(share * rules(content).memberAttacks * beastAttackDamage(level, content) * strikeHpGrowth(content)));
 
+// What a creature does with a share of its own HP, as a share of the bar
+// of `maxHp` it fights with: its spring's heal each move (`regen`, Serce
+// Pnia) and its one rise (`rises`, Kościej, Pycha) take as much HP as the
+// champion's at its level, not that share of the whole guild's bar (the
+// author's screenshot, 30.11.2026: Serce Pnia healed 3% of the bar each
+// move, more than a whole attack takes, so every hit counted 0 HP; Kościej
+// rose with half the bar from the last blow, so it never fell).
+/**
+ * @param {{ maxHp: number, regen?: number, rises?: number }} unit
+ * @param {number} maxHp
+ */
+const ownShares = (unit, maxHp) => ({
+  ...(unit.regen && { regen: (unit.regen * unit.maxHp) / maxHp }),
+  ...(unit.rises && { rises: (unit.rises * unit.maxHp) / maxHp }),
+});
+
 // One attack on the beast (`beast`: its monster, region, level, HP left and
 // most HP): the character alone at full HP with no potions, the
 // Encyklopedia's trophies (`trophies`, by creature) and the region's trait
@@ -121,7 +137,7 @@ export function guildBeastFight({ character, equipped, name, beast, seed, trophi
   // The character attacks alone: the beast hits with only a share of the
   // late and end game's growth, as in the Wieża Solo (438.3 A).
   const [unit] = encounterCombatants({ elite: false, champion: true, members: [{ monsterId: beast.monsterId, level: beast.level }] }, content, { growth: content.balance.monsters.soloGrowth });
-  const foe = { ...unit, maxHp: beast.maxHp, hp: beast.hp };
+  const foe = { ...unit, maxHp: beast.maxHp, hp: beast.hp, ...ownShares(unit, beast.maxHp) };
   const fight = simulateFight({ allies: [ally], enemies: [foe], rng: createRng(`${seed}:beast`), content, record: true, trait: area.trait });
   const left = /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === foe.id)).hp;
   const damage = Math.min(beast.hp, Math.max(0, beast.hp - left));

@@ -3384,6 +3384,22 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.53 (30.11.2026): Bestia Gildii leczy się i wstaje według własnego HP
+
+## Leczenie i powstanie Bestii według jej własnego HP (30.11.2026)
+
+Autor przysłał zrzut Bestii Gildii z poniedziałku 30.11: prawie wszyscy członkowie mieli po 3 ataki i 0 HP wkładu, a tylko jedna postać miała 19 235 HP. Pytanie autora: „jakis błąd chyba w bestii gildii?”.
+
+1. **Przyczyna.** W walce z Bestią stwór ma za maksymalne HP cały pasek gildii (`guildBeastFight` w `src/engine/guild-beast.js`). Dwie zdolności stworów liczą się od maksymalnego HP:
+    - Serce Pnia, czempion Bezdennej Dziupli, na początku każdego swojego ruchu leczy się o 3% maksymalnego HP (`regen`). Przy pasku gildii to więcej, niż postać zadaje w całej walce, więc każdy atak zapisywał 0 HP.
+    - Kościej i Pycha raz na walkę wstają z połową maksymalnego HP (`rises`). Cios, który zbijał pasek do zera, podnosił je z połową całego paska, więc ten atak też zapisywał 0 HP i bestia nie mogła paść.
+
+   Strażnicy Wyprawy Gildii walczą tą samą funkcją, więc mieli ten sam błąd. Bossowie Świata nie mają takich zdolności.
+2. **Poprawka.** Leczenie i powstanie liczą się od HP czempiona na poziomie bestii, takiego jak na wyprawie. Serce Pnia leczy się co ruch o 3% własnego HP, a Kościej i Pycha wstają z połową własnego HP. Pasek gildii się nie zmienia.
+3. **Ile teraz zabiera atak.** W symulacji postać 241. poziomu z ekwipunkiem, jaki gracze mają na tym poziomie (`playerOf('realistic', …)`), zabiera Sercu Pnia na 240. poziomie od 162 tys. HP (Cień) do 451 tys. HP (Wojownik), podobnie jak innym bestiom. Słaba postać może dalej nie przebić się przez leczenie, tak samo jak na wyprawie.
+4. **Ataki zużyte przed poprawką** zostają tak, jak się zapisały. Oddanie ich wymagałoby zmiany zapisanych danych gry, więc decyduje o tym autor (1283 na stronie ocen).
+5. **Test.** `test/guild-beast.test.js` sprawdza trzy rzeczy. Leczenie Serca Pnia oraz powstanie Kościeja i Pychy są takie same przy małym i ogromnym pasku. Atak na Serce Pnia zabiera HP. Ostatni cios dobija Kościeja i Pychę.
+
 ## Wersja 0.5.52 (29.11.2026): od 250. poziomu dwa razy więcej doświadczenia na poziom
 
 ## Dwa razy więcej doświadczenia na poziom od 250. (29.11.2026)

@@ -1532,6 +1532,10 @@
     "0.5.52": {
       "title": "Version 0.5.52",
       "body": "- From level 250, each further character and class level needs twice as much experience. Level 250 is halfway to the top level. You get as much experience from fights and work as before."
+    },
+    "0.5.53": {
+      "title": "Version 0.5.53",
+      "body": "- Guild Beast: Heartwood healed so much that attacks took 0 HP from it. It now heals as on an exploration, so every attack counts. Koschei the Deathless and Pride no longer rise with half the bar after the last blow, so they can be finished off. The same goes for the Guild Expedition's guardians."
     }
   }
 }
