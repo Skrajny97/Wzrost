@@ -1365,8 +1365,8 @@ export function mountProfessions(container, { params, navigate }) {
     }
 
     // A slider of the items with buttons for one at a time, what they take
-    // and how long, the chance, where the items wait (the Przechowalnia, 842)
-    // and the start.
+    // and how long, the chance, where the items go (the Przechowalnia, 842,
+    // or the bag, as chosen there) and the start.
     function countPicker({ byParts, byResources, most }) {
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
@@ -1442,7 +1442,12 @@ export function mountProfessions(container, { params, navigate }) {
         h('p', { class: 'muted', text: upgradesText(workshop) }),
         h('p', { class: 'muted', text: luckText(workshop) }),
         h('p', { class: 'muted', text: t('Przedmioty dostaną poziom postaci: {level}.', { level: formatNumber(character.level) }) }),
-        h('p', { class: 'muted', text: t('Gotowe przedmioty poczekają w Przechowalni, poza plecakiem.') }),
+        h('p', {
+          class: 'muted',
+          text: character.professions.storage?.toBag
+            ? t('Gotowe przedmioty trafią do plecaka, a gdy zabraknie w nim miejsca, do Przechowalni.')
+            : t('Gotowe przedmioty poczekają w Przechowalni, poza plecakiem.'),
+        }),
         start,
       ];
     }
@@ -1535,8 +1540,9 @@ export function mountProfessions(container, { params, navigate }) {
   // waits here, out of the bag, one place for both. A tap marks an item, and
   // the marked ones go to the bag while it has room, to the scrapper for
   // gold, or onto the Stół rozbiórki, as the bag's "Rozbierz kilka" does.
+  // Above them, always, where what is made goes (destinationPicker).
   function storageCard(character) {
-    const { items } = character.professions.storage;
+    const { items, toBag: madeToBag } = character.professions.storage;
     const free = Math.max(0, character.bagCapacity - character.bagUsed);
     for (const id of [...storageMarks]) if (!items.some((item) => item.id === id)) storageMarks.delete(id);
     const chosen = () => items.filter((item) => storageMarks.has(item.id));
@@ -1627,7 +1633,7 @@ export function mountProfessions(container, { params, navigate }) {
     const grid = h('ul', { class: 'bag-grid salvage-grid' }, items.map(tile));
     const body =
       items.length === 0
-        ? [h('p', { class: 'muted', text: t('Pusto. Tu trafi to, co zrobisz w Warsztacie i w Szlifierni.') })]
+        ? [h('p', { class: 'muted', text: t('Pusto.') })]
         : [
             h('div', { class: 'storage-head' }, h('p', { class: 'muted', text: t('Przedmiotów: {count}. Nie zajmują miejsca w plecaku.', { count: formatNumber(items.length) }) }), all),
             grid,
@@ -1639,7 +1645,34 @@ export function mountProfessions(container, { params, navigate }) {
       { class: 'card gather-card', 'aria-labelledby': 'storage-title' },
       h('h2', { class: 'section-title', id: 'storage-title', text: t('Przechowalnia') }),
       h('p', { class: 'muted', text: t('Tu czekają przedmioty z Warsztatu i biżuteria ze Szlifierni. Zaznacz je i włóż do plecaka, sprzedaj złomiarzowi albo rozbierz na Stole rozbiórki.') }),
+      destinationPicker(madeToBag),
       body,
+    );
+  }
+
+  // Where what the Warsztat and the Szlifiernia make goes at the claim of
+  // the work (the author, 30.11.2026: „…gracz, jeśli ma miejsce w Plecaku,
+  // ma prawo zdecydować czy rzecz wyląduje w Plecaku czy w Przechowalni”):
+  // here, or into the bag while it has room, the rest here
+  // (src/server/storage.js). Saved at once; it looks as "Kto pracuje".
+  function destinationPicker(toBag) {
+    const label = t('Gotowe przedmioty trafiają:');
+    const option = (bag, text) =>
+      h('button', {
+        type: 'button',
+        class: 'segmented-option',
+        'aria-pressed': toBag === bag,
+        text,
+        onClick: (event) => {
+          if (toBag !== bag) withButton(event.currentTarget, () => call('POST', '/api/professions/storage/destination', { to: bag ? 'bag' : 'storage' }));
+        },
+      });
+    return h(
+      'div',
+      { class: 'stack worker-picker' },
+      h('p', { class: 'duration-title', text: label }),
+      h('div', { class: 'segmented', role: 'group', 'aria-label': label }, option(false, t('Do Przechowalni')), option(true, t('Do plecaka'))),
+      toBag && h('p', { class: 'muted', text: t('Gdy w plecaku zabraknie miejsca, reszta trafi do Przechowalni.') }),
     );
   }
 
@@ -2731,8 +2764,8 @@ export function mountProfessions(container, { params, navigate }) {
     }
 
     // A slider of the jewels with buttons for one at a time, what they take
-    // and how long, the chance, where the jewels wait (the Przechowalnia,
-    // 842) and the start.
+    // and how long, the chance, where the jewels go (the Przechowalnia, 842,
+    // or the bag, as chosen there) and the start.
     function countPicker({ byGems, byOre, most }) {
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
@@ -2802,7 +2835,12 @@ export function mountProfessions(container, { params, navigate }) {
           text: rarity.chance >= 1 ? t('Każda sztuka tej rzadkości się uda.') : t('Każda sztuka ma {chance} szans na powodzenie. Nieudana zabiera swój kamień, a kruszec wraca.', { chance: percentText(rarity.chance) }),
         }),
         h('p', { class: 'muted', text: t('Biżuteria dostanie poziom postaci: {level}.', { level: formatNumber(character.level) }) }),
-        h('p', { class: 'muted', text: t('Gotowa biżuteria poczeka w Przechowalni, poza plecakiem.') }),
+        h('p', {
+          class: 'muted',
+          text: character.professions.storage?.toBag
+            ? t('Gotowa biżuteria trafi do plecaka, a gdy zabraknie w nim miejsca, do Przechowalni.')
+            : t('Gotowa biżuteria poczeka w Przechowalni, poza plecakiem.'),
+        }),
         start,
       ];
     }
@@ -3255,7 +3293,8 @@ export function itemsReport(report, heading, findSheet) {
             h('li', {}, h('button', { type: 'button', class: 'item-row', onClick: () => findSheet(item) }, itemSummary(item), findMark(item), icon('chevron', { size: 18 }))),
           ),
         ),
-      // Where they wait: the Przechowalnia (842); an older report has no such line.
+      // Where they went: the Przechowalnia (842) or the bag, as the player
+      // chose (30.11.2026); an older report has no such line.
       report.stored && h('p', { class: 'muted', text: report.stored }),
       report.failedText && h('p', { class: 'herb-room herb-room--full', text: report.failedText }),
       workSummary(report),

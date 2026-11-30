@@ -788,6 +788,34 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.deepEqual(minerals(stopped.data.character), { quartz: 1, 'silver-ore': 2 });
   });
 
+  // The player's choice of the bag for what is made (30.11.2026): the
+  // jewels go into the bag while it has room, and the rest waits in the
+  // Przechowalnia.
+  test('with the bag chosen, the jewels go into the bag while it has room, the rest into the Przechowalnia', async () => {
+    assert.equal((await call('POST', '/api/professions/storage/destination', { cookie, body: { to: 'bag' } })).status, 200);
+    await set(`minerals = '{"quartz":4,"silver-ore":8}'`);
+    const rings = (view) => view.bag.filter((item) => item.base === 'ring').length;
+    assert.equal((await jewel({ baseId: 'ring', rarity: 'common', count: 2 })).status, 201);
+    await age(60);
+    const all = (await claim()).data;
+    assert.equal(all.report.stored, 'Gotowa biżuteria trafiła do plecaka.');
+    assert.equal(rings(all.character), 2);
+    assert.deepEqual(all.character.professions.storage.items, []);
+
+    // Room for one more: the bag filled up to a place left.
+    const database = await db();
+    for (let left = all.character.bagCapacity - all.character.bagUsed; left > 1; left--) {
+      await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify({ base: 'helmet', slot: 'head', level: 1, rarity: 'common', affixes: [] })).run();
+    }
+    assert.equal((await jewel({ baseId: 'ring', rarity: 'common', count: 2 })).status, 201);
+    await age(60);
+    const split = (await claim()).data;
+    assert.equal(split.report.stored, '1 sztuka biżuterii zmieściła się w plecaku, a 1 czeka w Przechowalni.');
+    assert.equal(rings(split.character), 3);
+    assert.equal(split.character.bagUsed, split.character.bagCapacity);
+    assert.deepEqual(split.character.professions.storage.items.map((item) => item.base), ['ring']);
+  });
+
   test('taking a Sygnet apart teaches its pattern in the Szlifiernia before the 10th level, and the card and the Warsztat say where', async () => {
     const database = await db();
     await database

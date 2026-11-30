@@ -184,6 +184,15 @@
       "stored": [
         "The finished items wait in the Storeroom, outside your bag."
       ],
+      "toBag": [
+        "The finished items went into your bag."
+      ],
+      "bagFull": [
+        "There was no room in your bag, so the finished items wait in the Storeroom."
+      ],
+      "split": [
+        "{bag|item fitted|items fitted|items fitted} in your bag, and {stored|waits|wait|wait} in the Storeroom."
+      ],
       "failed": [
         "Failed: {items}. The parts were lost, and the camp's resources came back."
       ],
@@ -486,6 +495,15 @@
       ],
       "stored": [
         "The finished jewellery waits in the Storeroom, outside your bag."
+      ],
+      "toBag": [
+        "The finished jewellery went into your bag."
+      ],
+      "bagFull": [
+        "There was no room in your bag, so the finished jewellery waits in the Storeroom."
+      ],
+      "split": [
+        "{bag|piece of jewellery fitted|pieces of jewellery fitted|pieces of jewellery fitted} in your bag, and {stored|waits|wait|wait} in the Storeroom."
       ],
       "failed": [
         "Failed: {items}. The stones were lost, and the ore came back."

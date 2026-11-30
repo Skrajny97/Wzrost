@@ -2018,12 +2018,14 @@ export function characterView(player, now) {
     // The Profesje tab, or null while it is hidden or locked (professions-view.js),
     // with the Awatar Systemu and, once the Warsztat or the Szlifiernia is
     // open, the Przechowalnia of what they made, the newest first, each as
-    // the bag shows it (storage.js; no favourites there).
+    // the bag shows it (storage.js; no favourites there), and whether what
+    // they make goes into the bag while it has room (`toBag`, 30.11.2026)
+    // rather than there.
     professions: professions && {
       ...professions,
       avatar: avatarView(player, now),
       ...((professions.workshop || professions.jewelcrafting) && {
-        storage: { items: (player.stored ?? []).map(itemOf).reverse() },
+        storage: { items: (player.stored ?? []).map(itemOf).reverse(), toBag: Boolean(row.made_to_bag) },
       }),
     },
     camp: campView(player, levels, now),

@@ -5,7 +5,11 @@
 // the orders make waits there, out of the bag and with no limit; marked
 // items go to the bag while it has room for all of them, to the scrapper,
 // or onto the Stół rozbiórki, and an order taken off the table gives its
-// items back there.
+// items back there. Since 30.11.2026 the player may choose the bag for
+// what is made instead (the author: „gracz, jeśli ma miejsce w Plecaku, ma
+// prawo zdecydować czy rzecz wyląduje w Plecaku czy w Przechowalni”): it
+// goes there while the bag has room, and the rest waits in the
+// Przechowalnia.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -38,9 +42,18 @@ describe('the Przechowalnia', () => {
     }
   }
   const stored = (view) => view.professions.storage.items;
+  // "Gotowe przedmioty trafiają:" with `to` ('bag' or 'storage').
+  const destination = (to) => call('POST', '/api/professions/storage/destination', { cookie, body: { to } });
+  const craft = (count) => call('POST', '/api/professions/craft', { cookie, body: { baseId: 'sword', rarity: 'common', count } });
+  // Moves the character's work `minutes` into the past.
+  const age = (minutes) => run('UPDATE activities SET started_at = started_at - ?, ends_at = ends_at - ?', minutes * 60000, minutes * 60000);
+  const claim = async () => (await call('POST', '/api/hunts/claim', { cookie })).data;
+  const swords = (items) => items.filter((item) => item.base === 'sword').length;
 
   test('an order of the Warsztat brings its items into the Przechowalnia, however full the bag, with their price and parts', async () => {
     await fillBag(0);
+    // The Przechowalnia unless the player chooses the bag.
+    assert.equal((await character()).professions.storage.toBag, false);
     const started = await call('POST', '/api/professions/craft', { cookie, body: { baseId: 'sword', rarity: 'common', count: 2 } });
     assert.equal(started.status, 201, JSON.stringify(started.data));
     assert.deepEqual(stored(started.data.character), []);
@@ -52,6 +65,99 @@ describe('the Przechowalnia', () => {
     const swords = stored(after);
     assert.deepEqual(swords.map((item) => item.base), ['sword', 'sword']);
     assert.ok(swords.every((item) => item.price > 0 && item.salvage.part === 'Ścinki' && !('favorite' in item)));
+  });
+
+  test('"Gotowe przedmioty trafiają:" takes the bag or the Przechowalnia, saved at once, and nothing else', async () => {
+    for (const body of [{}, { to: 'plecak' }, { to: true }, { to: null }, { to: ['bag'] }]) {
+      const wrong = await call('POST', '/api/professions/storage/destination', { cookie, body });
+      assert.deepEqual([wrong.status, wrong.data.error.code], [400, 'invalid_destination'], JSON.stringify(body));
+      assert.equal(wrong.data.error.message, 'Wybierz, dokąd mają trafiać gotowe przedmioty.');
+    }
+    assert.equal((await character()).professions.storage.toBag, false);
+    const bag = await destination('bag');
+    assert.equal(bag.status, 200, JSON.stringify(bag.data));
+    assert.equal(bag.data.character.professions.storage.toBag, true);
+    assert.equal((await character()).professions.storage.toBag, true);
+    const back = await destination('storage');
+    assert.equal(back.status, 200, JSON.stringify(back.data));
+    assert.equal(back.data.character.professions.storage.toBag, false);
+  });
+
+  test('with the bag chosen, an order of the Warsztat brings its items into the bag', async () => {
+    await destination('bag');
+    assert.equal((await craft(2)).status, 201);
+    await age(120);
+    const { report, character: after } = await claim();
+    assert.equal(report.items.length, 2);
+    assert.equal(report.stored, 'Gotowe przedmioty trafiły do plecaka.');
+    assert.equal(swords(after.bag), 2);
+    assert.deepEqual(stored(after), []);
+  });
+
+  test('with the bag chosen, what does not fit waits in the Przechowalnia, and all of it with the bag full', async () => {
+    await destination('bag');
+    await fillBag(1);
+    assert.equal((await craft(3)).status, 201);
+    await age(200);
+    const { report, character: after } = await claim();
+    assert.equal(report.items.length, 3);
+    assert.equal(report.stored, '1 przedmiot zmieścił się w plecaku, a 2 czekają w Przechowalni.');
+    assert.equal(swords(after.bag), 1);
+    assert.equal(after.bagUsed, after.bagCapacity);
+    assert.equal(swords(stored(after)), 2);
+
+    await run(`UPDATE characters SET parts = '{"scraps":30}', resources = '{"wood":50,"stone":200,"iron-ore":40}'`);
+    assert.equal((await craft(1)).status, 201);
+    await age(60);
+    const full = await claim();
+    assert.equal(full.report.stored, 'W plecaku nie było miejsca, więc gotowe przedmioty czekają w Przechowalni.');
+    assert.equal(swords(full.character.bag), 1);
+    assert.equal(swords(stored(full.character)), 3);
+  });
+
+  test('called back early with the bag chosen, the items done go into the bag', async () => {
+    await destination('bag');
+    assert.equal((await craft(3)).status, 201);
+    await age(40);
+    const { report, character: after } = (await call('POST', '/api/hunts/cancel', { cookie })).data;
+    assert.equal(report.items.length, 1);
+    assert.equal(report.stored, 'Gotowe przedmioty trafiły do plecaka.');
+    assert.equal(swords(after.bag), 1);
+    assert.deepEqual(stored(after), []);
+  });
+
+  // The bag counted as the claim read it: a claim that lost the race to
+  // another change of the character saves nothing (workClaim), so the bag
+  // is never filled past its places. Here an item goes into the bag right
+  // after the claim read the character, at its first write (the
+  // Encyklopedia's record of a herb, settleDiscoveries, as below).
+  test('with the bag chosen, a claim that raced a change of the bag fills nothing past its places', async () => {
+    await destination('bag');
+    await fillBag(1);
+    assert.equal((await craft(1)).status, 201);
+    await age(60);
+    await run(`UPDATE characters SET herbs = '{"comfrey":1}', discovered = '{}'`);
+    await run(
+      `CREATE TRIGGER filled_meanwhile AFTER UPDATE OF discovered ON characters BEGIN
+         INSERT INTO items (character_id, slot, data, created_at) VALUES (NEW.id, NULL, '{"base":"ring","slot":"ring","level":1,"rarity":"common","affixes":[]}', 0);
+         UPDATE characters SET version = version + 1 WHERE id = NEW.id;
+       END`,
+    );
+    let raced;
+    try {
+      raced = await call('POST', '/api/hunts/claim', { cookie });
+    } finally {
+      await run('DROP TRIGGER IF EXISTS filled_meanwhile');
+    }
+    assert.equal(raced.status, 409, JSON.stringify(raced.data));
+    const view = await character();
+    assert.equal(view.bagUsed, view.bagCapacity);
+    assert.equal(swords(view.bag), 0);
+    // Claimed again, the sword waits in the Przechowalnia, as the bag is full now.
+    const { report, character: after } = await claim();
+    assert.equal(report.stored, 'W plecaku nie było miejsca, więc gotowe przedmioty czekają w Przechowalni.');
+    assert.equal(after.bagUsed, after.bagCapacity);
+    assert.equal(swords(stored(after)), 1);
   });
 
   test('"Do plecaka" moves every marked item while the bag has room for all of them, and none otherwise', async () => {

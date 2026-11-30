@@ -8,7 +8,9 @@
 // the bag, all of them while it has room for all, to the scrapper for the
 // bag's price, or onto the Stół rozbiórki, as the bag's "Rozbierz kilka"
 // does (salvageOrders in crafting.js). Each counts only the items still
-// there, so two taps at once do it once.
+// there, so two taps at once do it once. Since 30.11.2026 the player
+// chooses here where what is made goes (made_to_bag, madeItems): here, or
+// into the bag while it has room.
 
 import { bagCapacity, campBonus, campLevels, sellPrice } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
@@ -90,4 +92,43 @@ export async function sellStored(context) {
 export async function salvageStored(context) {
   const { session, player, items } = await marked(context);
   return answer(context, session, { salvaged: await salvageOrders(context, player, items, { stored: true }) });
+}
+
+// "Gotowe przedmioty trafiają:" (the author, 30.11.2026: „Niech po
+// zakończonym Rzemiośle i wszystkich innych adekwatnych działaniach np.
+// Jubilerstwo - gracz, jeśli ma miejsce w Plecaku, ma prawo zdecydować czy
+// rzecz wyląduje w Plecaku czy w Przechowalni”): { to: 'bag' } sends what
+// the Warsztat and the Szlifiernia make into the bag while it has room, the
+// rest here, and { to: 'storage' } all of it here, as before (842). Saved
+// at once, as it comes, as a member's choice of potions for its Drużyna
+// (parties.js): the claim of a work reads it with the character (madeItems).
+export async function setDestination(context) {
+  const { session, player } = await requirePlayer(context);
+  const { to } = await readJson(context.request);
+  if (to !== 'bag' && to !== 'storage') throw new ApiError(400, 'invalid_destination', 'Wybierz, dokąd mają trafiać gotowe przedmioty.');
+  await context.env.DB.prepare('UPDATE characters SET made_to_bag = ? WHERE id = ?').bind(to === 'bag' ? 1 : 0, player.row.id).run();
+  return answer(context, session, {});
+}
+
+// Where the items a work of the Warsztat or the Szlifiernia made (`items`)
+// go at its claim, by the player's choice (setDestination): with the bag
+// chosen, as many as its free places hold, the first made first, into the
+// bag, and the rest into the Przechowalnia; otherwise all of them there, as
+// before (842). Gives `bag`, how many went into the bag (null without the
+// bag chosen, for the report's line, madeWhere in the engine), and the
+// statements that put them there. The free places are those of the
+// character as read: every claim's batch holds only while the character is
+// still as read (workClaim in professions.js, the Awatar's claim and a
+// Drużyna's claim for its member too), and the version moves with the bag,
+// so no claim or take at the same moment fills it past its places.
+export function madeItems(db, player, items, now) {
+  const { row } = player;
+  const free = () => bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player);
+  const bag = row.made_to_bag ? Math.min(items.length, Math.max(0, free())) : null;
+  const intoBag = db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)');
+  const intoStorage = db.prepare('INSERT INTO storage_items (character_id, data, created_at) VALUES (?, ?, ?)');
+  return {
+    bag,
+    statements: items.map((item, index) => (index < (bag ?? 0) ? intoBag : intoStorage).bind(row.id, JSON.stringify(item), now)),
+  };
 }

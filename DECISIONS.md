@@ -3384,6 +3384,34 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.55 (30.11.2026): gotowe przedmioty do plecaka albo do Przechowalni
+
+## Gotowe przedmioty do plecaka albo do Przechowalni (30.11.2026)
+
+Autor: „Niech po zakończonym Rzemiośle i wszystkich innych adekwatnych działaniach np. Jubilerstwo - gracz, jeśli ma miejsce w Plecaku, ma prawo zdecydować czy rzecz wyląduje w Plecaku czy w Przechowalni”. To zastępuje część decyzji 842 („Wersja 0.2.82”, punkt 1), według której wyroby nie trafiają od razu do plecaka: teraz wybiera gracz.
+
+1. **Wybór w Przechowalni.** Karta Przechowalni w Warsztacie i w Szlifierni ma zawsze, także gdy jest pusta, wybór „Gotowe przedmioty trafiają:” z dwiema opcjami: „Do Przechowalni” i „Do plecaka”. Przy „Do plecaka” pod spodem jest jedno zdanie: „Gdy w plecaku zabraknie miejsca, reszta trafi do Przechowalni.”. Wybór wygląda jak „Kto pracuje” i zapisuje się od razu po stuknięciu. Jest jeden dla Warsztatu i Szlifierni, tak jak Przechowalnia.
+2. **Domyślnie Przechowalnia,** jak dotąd. Wybór należy do postaci (kolumna `made_to_bag`, migracja 0176), więc każda postać na koncie ma własny.
+3. **Do plecaka, dopóki jest miejsce.** Przy „Do plecaka” gotowe przedmioty i biżuteria trafiają do plecaka w kolejności, w jakiej powstały, dopóki są w nim wolne miejsca, a reszta do Przechowalni. Wolne miejsca liczą się przy odbiorze raportu tak samo jak przy „Do plecaka” w Przechowalni: pojemność plecaka minus przedmioty i stosy mikstur (zioła nie zajmują miejsca). Tak trafione przedmioty są zwykłymi przedmiotami plecaka, z tymi samymi zasadami co inne, także gdy plecak przepełni się po wyprawie.
+4. **Każdy odbiór wyrobu.** Wybór działa przy „Odbierz raport” postaci, przy odbiorze i „Przerwij” obu Awatarów Systemu, przy przerwaniu wyrobu postaci i przy odbiorze raportu członka przez lidera, gdy drużyna wyrusza. Liczy się wybór postaci, do której należy praca, w chwili odbioru, a nie w chwili zlecenia.
+5. **Plecak się nie przepełni.** Odbiór zapisuje się tylko wtedy, gdy postać nie zmieniła się od chwili odczytu (`workClaim`), a każda zmiana plecaka zmienia wersję postaci. Gdy w tej samej chwili coś trafi do plecaka, odbiór kończy się komunikatem „Postać zmieniła się w międzyczasie…”, a następna próba liczy miejsca od nowa. Ten warunek miały już wszystkie drogi odbioru, także Awatara i drużyny, więc nic nie trzeba było dodawać.
+6. **Raport mówi, gdzie są przedmioty.** Nowe zdania są w `data/professions.json`, osobno dla Warsztatu i Szlifierni, a po angielsku w `data/en/professions.json`:
+    - wszystko w plecaku: „Gotowe przedmioty trafiły do plecaka.”, „Gotowa biżuteria trafiła do plecaka.”,
+    - część w plecaku: „1 przedmiot zmieścił się w plecaku, a 2 czekają w Przechowalni.”, „1 sztuka biżuterii zmieściła się w plecaku, a 1 czeka w Przechowalni.”,
+    - plecak wybrany, ale bez miejsca: „W plecaku nie było miejsca, więc gotowe przedmioty czekają w Przechowalni.” (w Szlifierni: „…gotowa biżuteria czeka w Przechowalni.”),
+    - Przechowalnia wybrana: bez zmian, „Gotowe przedmioty czekają w Przechowalni, poza plecakiem.”.
+
+   Przedmiot z raportu otwiera się tam, gdzie leży: w plecaku albo w Przechowalni.
+7. **Reszta stron mówi to samo.** Formularz zlecenia przy plecaku mówi: „Gotowe przedmioty trafią do plecaka, a gdy zabraknie w nim miejsca, do Przechowalni.” (w Szlifierni: „Gotowa biżuteria trafi…”), a przy Przechowalni jak dotąd. Pusta Przechowalnia mówi teraz samo „Pusto.”, bo dawne „Tu trafi to, co zrobisz w Warsztacie i w Szlifierni.” przy plecaku nie byłoby prawdą.
+8. **Bez zmian:** zlecenie dalej nie sprawdza miejsca w plecaku, Zwoje trafiają do Kowadła, a przedmioty zdjęte z kolejki Stołu rozbiórki wracają tam, skąd przyszły.
+9. **Testy:**
+    - `test/storage.test.js`: wybór i odrzucenie złych danych, odbiór do plecaka, część do Przechowalni, pełny plecak, przerwany wyrób, odbiór w tej samej chwili co zmiana plecaka,
+    - `test/avatar.test.js`: odbiór i „Przerwij” Awatara,
+    - `test/mining.test.js`: biżuteria,
+    - `test/party-claim.test.js`: odbiór wyrobu członka przez lidera drużyny.
+
+   `tools/layout-check.cjs` otwiera teraz też Przechowalnię Szlifierni z wyborem „Do plecaka”.
+
 ## Wersja 0.5.54 (30.11.2026): oddane ataki zużyte przez błąd Bestii
 
 ## Oddane ataki z 30.11.2026 (1283)

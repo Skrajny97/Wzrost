@@ -4,13 +4,14 @@
 // 12.11.2026: "Zrób warsztat i szlifiernie zalezna od czesci i materialow
 // po prostu", "bez ograniczeń czasowych"), takes its parts and the camp's
 // resources at the start, and its report brings the items made into the
-// Przechowalnia, out of the bag (842, storage.js), the parts of the failed
-// ones lost and their resources back. Called back early, the character
-// brings the items done and gets back all the rest. From the scroll's
-// level an order may be of Zwoje ochronne instead, from parts alone: they
-// always come out and wait for the Kowadło (`scrolls` of the character),
-// taking no room in the bag. Parts of a rarity go for one of the next at
-// once, beside any work (exchangeParts).
+// Przechowalnia, out of the bag (842, storage.js), or since 30.11.2026 into
+// the bag while it has room, as the player chose there (madeItems), the
+// parts of the failed ones lost and their resources back. Called back
+// early, the character brings the items done and gets back all the rest.
+// From the scroll's level an order may be of Zwoje ochronne instead, from
+// parts alone: they always come out and wait for the Kowadło (`scrolls` of
+// the character), taking no room in the bag. Parts of a rarity go for one
+// of the next at once, beside any work (exchangeParts).
 
 import {
   addQuestProgress,
@@ -38,6 +39,7 @@ import { ApiError, json, readJson } from './http.js';
 import { craftingOn } from './features.js';
 import { requireOpen } from './mining.js';
 import { perkOf } from './perks.js';
+import { madeItems } from './storage.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workFamePoints } from './fame.js';
 import { trimReports } from './reports.js';
@@ -48,8 +50,8 @@ import { withMinigame } from './minigame.js';
 // of `count` Zwoje ochronne, from now on, by the character or by its Awatar
 // Systemu (`avatar` in the request). The parts and the resources go at once,
 // only if the character is still as seen, so two taps at once start one
-// order. The bag's room does not count: the items wait in the
-// Przechowalnia (842).
+// order. The bag's room does not count: what does not go into the bag
+// waits in the Przechowalnia (842, madeItems in storage.js).
 export async function startCrafting(context) {
   const body = await readJson(context.request);
   const { session, player, avatar } = await requireWorker(context, body);
@@ -225,12 +227,16 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
   const { character, after, xp, work, sets } = workGains(player, profession, before, worked, avatar, now);
   // A card the work may leave, by the time it lasted (903, cards.js).
   const card = await workCard(db, row, activity, worked);
+  // The items made go into the Przechowalnia, or into the bag while it has
+  // room, as the player chose (madeItems in storage.js).
+  const placed = madeItems(db, player, made, now);
   const report = withMinigame({
     ...workshopReport(
       {
         base,
         rarityId: scroll ? null : options.rarity,
         results,
+        bag: placed.bag,
         ...(scroll && { scrolls: done }),
         learned: JSON.parse(row.patterns ?? '[]'),
         minutes: worked,
@@ -263,7 +269,6 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
     ...(card && { cards: cardSummary(card.cards) }),
   };
   const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { made: made.length }));
-  const store = db.prepare('INSERT INTO storage_items (character_id, data, created_at) VALUES (?, ?, ?)');
 
   let saved;
   try {
@@ -286,8 +291,9 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
       ...trialProgress(db, row.id, { made: made.length }, now, takenBefore(options.begun)),
       // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
       ...workFamePoints(db, row.id, worked, avatar, now),
-      // The items made wait in the Przechowalnia, out of the bag (842).
-      ...made.map((item) => store.bind(row.id, JSON.stringify(item), now)),
+      // The items made, into the Przechowalnia (842) or into the bag; the
+      // bag counted as read (workClaim above).
+      ...placed.statements,
       // The card the work left, a copy (cards.js).
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),

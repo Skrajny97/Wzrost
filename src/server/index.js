@@ -145,7 +145,7 @@ import { buyFromTanner, sellToTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
 import { skipWithTimePoints } from './time.js';
 import { buyMount } from './stable.js';
-import { salvageStored, sellStored, takeStored } from './storage.js';
+import { salvageStored, sellStored, setDestination, takeStored } from './storage.js';
 import { answerTrade, blockTrades, cancelTrade, confirmTrade, proposeTrade, readTrade, setOffer, setTradeSettings, tradeSettings } from './trades.js';
 import { replayTutorial, seeTutorial, setTutorialSettings } from './tutorial.js';
 import { countPlayMinute } from './play-time.js';
@@ -309,6 +309,8 @@ const routes = [
   ['POST', '/api/professions/storage/take', takeStored],
   ['POST', '/api/professions/storage/sell', sellStored],
   ['POST', '/api/professions/storage/salvage', salvageStored],
+  // Where what they make goes: here or into the bag (30.11.2026).
+  ['POST', '/api/professions/storage/destination', setDestination],
   ['POST', '/api/professions/mine', startMining],
   ['POST', '/api/professions/fish', startFishing],
   ['POST', '/api/professions/farm', startFarming],

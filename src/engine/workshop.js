@@ -418,19 +418,39 @@ export function craftItems({ baseId, rarityId, count, level, professionLevel, me
   return results;
 }
 
+// Where the items an order of the Warsztat or the Szlifiernia made went, as
+// its report says it: into the Przechowalnia (842), or, with the bag chosen
+// for them (30.11.2026, `bag`: how many went into it, src/server/storage.js),
+// all of them into the bag, none for want of room, or some, the rest into
+// the Przechowalnia. Null when nothing was made.
+/**
+ * @param {Record<string, string[]>} texts
+ * @param {number} made
+ * @param {number | null} [bag]
+ * @returns {string | null}
+ */
+export function madeWhere(texts, made, bag = null) {
+  if (made === 0) return null;
+  if (bag === null) return say(texts, 'stored', 0);
+  if (bag >= made) return say(texts, 'toBag', 0);
+  if (bag === 0) return say(texts, 'bagFull', 0);
+  return say(texts, 'split', 0, { bag, stored: made - bag });
+}
+
 // The report of an order: a line about the workshop from the seed, the
-// items made and those that failed, the profession's new levels with their
-// stats and the patterns and rarities the System opened with them, and the
-// character's XP. `stopped`: the player called the character back before
-// the end. An order of Zwoje ochronne has the scroll for its `base`, no
-// rarity and no results, but the `scrolls` made. `learned`: the patterns the
-// character learned by taking items apart, which a new level does not
-// reveal again.
+// items made and those that failed, where they went (madeWhere), the
+// profession's new levels with their stats and the patterns and rarities
+// the System opened with them, and the character's XP. `stopped`: the
+// player called the character back before the end. An order of Zwoje
+// ochronne has the scroll for its `base`, no rarity and no results, but the
+// `scrolls` made. `learned`: the patterns the character learned by taking
+// items apart, which a new level does not reveal again.
 /**
  * @param {{
  *   base: { id: string, name: string },
  *   rarityId?: string | null,
  *   results: Made[],
+ *   bag?: number | null,
  *   scrolls?: number,
  *   learned?: string[],
  *   minutes: number,
@@ -446,7 +466,7 @@ export function craftItems({ baseId, rarityId, count, level, professionLevel, me
  * }} order
  * @param {Content} content
  */
-export function workshopReport({ base, rarityId, results, scrolls, learned = [], minutes, startedAt, endsAt, seed, stopped, before, after, character, xp, work }, content) {
+export function workshopReport({ base, rarityId, results, bag = null, scrolls, learned = [], minutes, startedAt, endsAt, seed, stopped, before, after, character, xp, work }, content) {
   const { workshop } = content;
   const texts = workshop.texts;
   const profession = content.professionsById[workshop.profession];
@@ -472,8 +492,9 @@ export function workshopReport({ base, rarityId, results, scrolls, learned = [],
     ...(scrolls !== undefined && { scrolls }),
     failed,
     made: madeCount > 0 ? say(texts, 'made', 0, { items: countList({ [base.id]: madeCount }, { [base.id]: base }) }) : null,
-    // Where the items made wait: the Przechowalnia, out of the bag (842).
-    stored: made.length > 0 ? say(texts, 'stored', 0) : null,
+    // Where the items made went: the Przechowalnia, out of the bag (842),
+    // or the bag, as the player chose (madeWhere).
+    stored: madeWhere(texts, made.length, bag),
     failedText: failed > 0 ? say(texts, 'failed', 0, { items: countList({ [base.id]: failed }, content.basesById) }) : null,
     stopped: stopped ? say(texts, 'stopped', 0) : null,
     profession: professionProgress(profession, before, after, minutes),
