@@ -39,6 +39,12 @@ describe('the days of Szczodre Gody (engine)', () => {
     // Last year's days count for nothing.
     assert.deepEqual(winterDecorations(stored, '2027-12', content), []);
   });
+
+  test("taking the day keeps the day's winter quests (before 0.5.73 they were lost)", () => {
+    const quests = { key: '2026-12-01', minutes: 120, fish: 2, dishes: 1, claimed: ['branches'], chest: false };
+    const stored = winterTakenState({ period: '2026-12', taken: [], quests }, { period: '2026-12', day: 1 });
+    assert.deepEqual(stored, { period: '2026-12', taken: [1], quests });
+  });
 });
 
 describe('the calendar of Szczodre Gody (1044)', () => {

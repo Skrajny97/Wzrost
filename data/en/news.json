@@ -1608,6 +1608,10 @@
     "0.5.72": {
       "title": "Version 0.5.72",
       "body": "- Companions from the Quarters no longer take your XP. With companions you get all the XP from the fights, just as alone: on trips, in the Towers, in the Trial Hall and in events."
+    },
+    "0.5.73": {
+      "title": "Version 0.5.73",
+      "body": "- Bug fix: taking a window of the Generous Feast calendar wiped the day's progress in the winter quests, such as fir branches gathered on a trip. Now the progress stays."
     }
   }
 }

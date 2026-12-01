@@ -176,14 +176,18 @@ export function winterSaleBlock(today, id, owned, systemPoints, content) {
   return null;
 }
 
-// The state stored once today's reward is taken.
+// The state stored once today's reward is taken: the day among those of
+// its period, with the rest of the stored state kept, the day's winter
+// quests above all (before 0.5.73 taking the day dropped them, so the day's
+// fir branches and the quests' rewards claimed were lost).
 /**
  * @param {unknown} stored
  * @param {WinterToday} today
  */
 export function winterTakenState(stored, today) {
   const taken = winterTaken(stored, today.period);
-  return { period: today.period, taken: [...new Set([...taken, today.day])].sort((a, b) => a - b) };
+  const rest = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+  return { ...rest, period: today.period, taken: [...new Set([...taken, today.day])].sort((a, b) => a - b) };
 }
 
 // The decorations standing in the winter camp of `period`: those of the
