@@ -1,0 +1,14 @@
+{
+  "id": "guild-court",
+  "tool": "pixellab generate-image-v2",
+  "description": "top-down pixel art game map seen from above at a slight angle, bright vivid saturated colours, crisp dark outlines: the inside of a guild stronghold on a wide green hill, a large courtyard of trampled green grass and packed earth surrounded by a thick wall of grey hewn stone with crenellated battlements and four square corner towers, a wide gap in the middle of the bottom wall for a gate, light dirt paths connecting eight empty flat plots of bare earth spread evenly over the courtyard, a few trees and bushes along the walls and a small pond, no buildings on the plots, no people, no text",
+  "style": "src/client/art/board-fortress/fortress.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 25
+  },
+  "images": 1
+}
