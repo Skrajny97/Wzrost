@@ -2231,11 +2231,11 @@ describe('Time Points and the narrator', () => {
     const line = (id) => tutorial.lines.find((one) => one.id === id);
     const at = (id) => tutorial.lines.findIndex((one) => one.id === id);
     const fresh = ['shop-system', 'guild-tabs', 'guild-seat', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'party-intro', 'fortress-stone', 'hard-hunt', 'account-chest', 'faint-first'];
-    // The Przymierze's line (1296) is silent until the author accepts its
-    // new recording: the one before told of a leader and of ten levels.
+    // The Przymierze's line (1296) with the recording the author accepted
+    // on 1.12.2026 (1298).
     for (const id of fresh) {
       assert.equal(line(id).kind, 'point', id);
-      assert.equal(line(id).voice, id === 'party-intro' ? undefined : `audio/narration/${id}.mp3`, id);
+      assert.equal(line(id).voice, `audio/narration/${id}.mp3`, id);
     }
     // The introduction one line longer: the Sklep Systemu after the Encyklopedia.
     assert.equal(line('shop-system').chapter, undefined);

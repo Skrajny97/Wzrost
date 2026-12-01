@@ -1584,6 +1584,10 @@
     "0.5.65": {
       "title": "Version 0.5.65",
       "body": "- The Terms and the Privacy Policy now speak of pacts instead of parties. Apart from that word, nothing in them changes. The new Privacy Policy applies from 1 December 2026, and the new Terms from 15 December 2026."
+    },
+    "0.5.66": {
+      "title": "Version 0.5.66",
+      "body": "- The narrator reads its lines about the Pact aloud again, the new ones this time, in Polish and in English."
     }
   }
 }
