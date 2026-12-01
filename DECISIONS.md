@@ -3384,6 +3384,13 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.78 (1.12.2026): powód, gdy serwer nie potwierdzi zakupu z Google Play
+
+W 0.5.77 okno Google Play się otworzyło, z kartą testową. Po zakupie zamówienie zostało jednak „Czeka na zapłatę”, a punkty nie doszły. Serwer nie potwierdził zakupu u Google, a komunikat nie mówił dlaczego.
+
+1. **Powód w komunikacie.** Komunikat „Zakup jest w Google Play, ale gra jeszcze go nie potwierdziła…” podaje w nawiasie odpowiedź serwera. Na kontach autora serwer dopisuje w niej też słowa Google, np. „purchase not read (403)” albo „no access token (400)”. Inni gracze widzą tylko ogólne „Google Play nie odpowiada”.
+2. **Ponowna próba przy wejściu.** Gdy strona zakupu ponawia potwierdzenie zakupu z Google Play (`finishPlay`), mówi teraz też, co poszło nie tak albo że Google jeszcze czeka na płatność. Do 0.5.77 milczała.
+
 ## Wersja 0.5.77 (1.12.2026): Google Play dopuszczony w zasadach bezpieczeństwa strony
 
 Dzięki komunikatowi z 0.5.74 widać, czemu okno Google Play się nie otwierało: „RangeError: Failed to construct 'PaymentRequest': https://play.google.com/billing payment method identifier violates Content Security Policy.” Chrome sprawdza adres metody płatności z zasadami `connect-src` strony, a te dopuszczały tylko adres gry. `src/client/_headers` dopuszcza teraz w `connect-src` także `https://play.google.com`. Reszta zasad się nie zmienia, a strona sama nic z tego adresu nie pobiera.

@@ -28,6 +28,8 @@ const sent = [];
 // What Google Play's window does at each show(): an error to throw, or a
 // purchase's token.
 let windows = [];
+// The server's answer to the purchase's token.
+let played = { status: 200, body: { state: 'paid' } };
 let kept;
 before(async () => {
   await page.ready;
@@ -43,9 +45,10 @@ before(async () => {
       return { details: { purchaseToken: next }, complete: async () => {} };
     }
   };
-  const answers = { '/api/payments': shop, '/api/payments/order': { orderId: 'o-1', sku: 'ps_250', url: null }, '/api/payments/play': { state: 'paid' } };
+  const answers = { '/api/payments': shop, '/api/payments/order': { orderId: 'o-1', sku: 'ps_250', url: null } };
   globalThis.fetch = async (path, options = {}) => {
     sent.push({ method: options.method ?? 'GET', path: String(path), body: options.body ? JSON.parse(options.body) : null });
+    if (String(path) === '/api/payments/play') return new Response(JSON.stringify(played.body), { status: played.status });
     return new Response(JSON.stringify(answers[String(path)] ?? {}), { status: 200 });
   };
 });
@@ -125,4 +128,19 @@ test("the player's own closing of the window closes the order at once, with no t
     ['/api/payments/order', '/api/payments/cancel'],
   );
   assert.doesNotMatch(words(page.toastBox), /nie otworzyło/);
+});
+
+test("a purchase the server could not confirm says the server's reason in the toast", async () => {
+  sent.length = 0;
+  windows = ['token-3'];
+  played = { status: 502, body: { error: { code: 'gateway_error', message: 'Google Play nie odpowiada. Spróbuj za chwilę. (purchase not read (403))' } } };
+  const { buy } = await ready();
+  buy().click();
+  await settled();
+  assert.deepEqual(
+    sent.filter((one) => one.method === 'POST').map((one) => one.path),
+    ['/api/payments/order', '/api/payments/play'],
+  );
+  assert.match(words(page.toastBox), /gra jeszcze go nie potwierdziła\. Punkty dojdą, gdy otworzysz tę stronę ponownie\. \(Google Play nie odpowiada\. Spróbuj za chwilę\. \(purchase not read \(403\)\)\)/);
+  played = { status: 200, body: { state: 'paid' } };
 });

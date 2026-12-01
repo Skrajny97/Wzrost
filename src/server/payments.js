@@ -420,7 +420,13 @@ function requirePlay(env) {
   return requireGateway(env);
 }
 
-const playDown = () => new ApiError(502, 'gateway_error', 'Google Play nie odpowiada. Spróbuj za chwilę.');
+// `detail`: Google's own words on what failed, for the author's accounts
+// only (the first test purchase, 1.12.2026, failed with no word on why).
+const playDown = (detail = null) => {
+  const error = new ApiError(502, 'gateway_error', 'Google Play nie odpowiada. Spróbuj za chwilę.');
+  if (detail) error.message += ` (${detail})`;
+  return error;
+};
 
 // A purchase with Google's token settled by Google's word on it: bought
 // (purchaseState 0), the order paid and its points credited once (markPaid),
@@ -530,7 +536,7 @@ export async function confirmPlayPurchase(context) {
   } catch (error) {
     if (error instanceof ApiError) throw error;
     console.error(`google play: ${error?.message ?? error}`);
-    throw playDown();
+    throw playDown(isAuthor(env, session.user) ? String(error?.message ?? error).slice(0, 200) : null);
   }
 }
 
