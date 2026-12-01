@@ -133,12 +133,21 @@ export function mountShopPoints(container) {
   async function finishPlay() {
     const kept = playOrder();
     let credited = 0;
+    // What the server said of a purchase it could not confirm, or that
+    // Google still waits for its money: told once, after the round.
+    let failed = null;
+    let waiting = false;
     for (const purchase of await playPurchases()) {
       try {
         const { state: done } = await call('POST', '/api/payments/play', { token: purchase.purchaseToken, sku: purchase.itemId, orderId: kept?.sku === purchase.itemId ? kept.orderId : undefined });
         if (done === 'paid') credited += 1;
-      } catch {}
+        else if (done === 'pending') waiting = true;
+      } catch (error) {
+        failed = error;
+      }
     }
+    if (failed) toast(`${t('Zakup jest w Google Play, ale gra jeszcze go nie potwierdziła. Punkty dojdą, gdy otworzysz tę stronę ponownie.')} (${/** @type {any} */ (failed).message})`);
+    else if (waiting) toast(t('Płatność czeka na potwierdzenie Google Play. Punkty dojdą same.'));
     if (credited > 0) {
       forgetPlayOrder();
       await call('GET', '/api/character').catch(() => {});
@@ -359,7 +368,7 @@ export function mountShopPoints(container) {
       // Paid in Google Play, not yet credited: kept, and given to the server
       // again when the page opens (finishPlay).
       await response.complete('fail').catch(() => {});
-      toast(t('Zakup jest w Google Play, ale gra jeszcze go nie potwierdziła. Punkty dojdą, gdy otworzysz tę stronę ponownie.'));
+      toast(`${t('Zakup jest w Google Play, ale gra jeszcze go nie potwierdziła. Punkty dojdą, gdy otworzysz tę stronę ponownie.')} (${/** @type {any} */ (error).message})`);
       console.error(error);
     }
     await load();
