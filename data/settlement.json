@@ -694,7 +694,7 @@
     "goldPerLevel": 30,
     "skillStep": 2,
     "thirdTraitChance": 0.25,
-    "xpCost": 0.03,
+    "xpCost": 0,
     "names": {
       "female": ["Dobrosława", "Milena", "Bogna", "Radosława", "Jarogniewa", "Ludmiła", "Sława", "Dobromira", "Wojsława", "Świętosława", "Bożena", "Mirosława"],
       "male": ["Radosław", "Bogdan", "Wszebor", "Mścisław", "Dobrogost", "Siemowit", "Lubomir", "Ziemowit", "Bolko", "Przemko", "Jarosław", "Witosław"]

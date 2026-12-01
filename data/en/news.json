@@ -1604,6 +1604,10 @@
     "0.5.71": {
       "title": "Version 0.5.71",
       "body": "- Pact: your allies' echoes no longer take your XP. On a trip with echoes you get all the XP from the fights, just as alone, and so does your class. In the Pact Tower nobody takes your XP either."
+    },
+    "0.5.72": {
+      "title": "Version 0.5.72",
+      "body": "- Companions from the Quarters no longer take your XP. With companions you get all the XP from the fights, just as alone: on trips, in the Towers, in the Trial Hall and in events."
     }
   }
 }

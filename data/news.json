@@ -2010,6 +2010,11 @@
       "id": "0.5.71",
       "title": "Wersja 0.5.71",
       "body": "- Przymierze: echa sprzymierzeńców nie zabierają Ci już XP. Na wyprawie z echami dostajesz z walk całe XP, tyle co w pojedynkę, a Twoja klasa tak samo. W Wieży Przymierzy też nikt nie zabiera Ci XP."
+    },
+    {
+      "id": "0.5.72",
+      "title": "Wersja 0.5.72",
+      "body": "- Towarzysze z Kwater nie zabierają Ci już XP. Z towarzyszami dostajesz z walk całe XP, tyle co w pojedynkę: na wyprawach, w Wieżach, w Sali prób i w zdarzeniach."
     }
   ]
 }

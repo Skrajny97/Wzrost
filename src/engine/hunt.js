@@ -809,7 +809,9 @@ export function simulateHunt(
   // a companion's mana going on from fight to fight made every exploration
   // with companions harder, for every class, with mana potions or without).
   // Each companion along takes xpCost of the character's XP (question 235
-  // B: alone, the character gets as much as before).
+  // B: alone, the character gets as much as before): 0.03, none since
+  // 1.12.2026 (the author: „Towarzysze z Kwater niech też przestaną zabierać
+  // doświadczenie”).
   // The other players of a Drużyna (src/server/parties.js) fight beside the
   // character as they were when it set out (since 1.12.2026 copies of them,
   // at full HP, without potions), each with its own HP, first in the line

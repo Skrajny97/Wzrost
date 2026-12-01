@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.72 (1.12.2026): towarzysze z Kwater nie zabierają XP
+
+Autor: „Towarzysze z Kwater niech też przestaną zabierać doświadczenie”.
+
+1. **Bez kary za towarzyszy.** `settlement.companions.xpCost` w `data/settlement.json` to teraz 0 (od 235 B było 0,03 za każdego towarzysza). Postać dostaje całe XP z walk z towarzyszami: na wyprawach, w Wieżach, w Sali prób i w walkach zdarzeń. W Labiryncie towarzysze nie zabierali XP już od 1289.
+2. **Teksty.** Żaden tekst gry nie podawał tej części XP, więc teksty zostają bez zmian. Test sprawdza mechanizm z dawną liczbą.
+3. **Razem z 0.5.71** postać nie traci już XP ani przez echa sprzymierzeńców, ani przez towarzyszy. Wersja 0.5.71 nie weszła do gry osobno: jej wdrożenie zastąpiła ta wersja.
+
 ## Wersja 0.5.71 (1.12.2026): bez kary XP za grę w przymierzu
 
 Autor: „usuń z gry karę doświadczenia za grę w przymierzu”.
