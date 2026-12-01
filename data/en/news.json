@@ -1648,6 +1648,10 @@
     "0.5.89": {
       "title": "Version 0.5.89",
       "body": "- A few dozen descriptions of dishes, fish, herbs, stones, materials and skills that sounded odd or made no sense have been rewritten."
+    },
+    "0.5.90": {
+      "title": "Version 0.5.90",
+      "body": "- Descriptions of potions, herbs and materials now name the same colours as their pictures, e.g. the lesser speed potion is green."
     }
   }
 }

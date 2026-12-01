@@ -823,7 +823,7 @@
       "level": 50,
       "perHour": 2,
       "price": 18,
-      "description": "Piękny, niebieski i śmiertelnie trujący."
+      "description": "Piękny, fioletowy i śmiertelnie trujący."
     },
     {
       "id": "mistletoe",
@@ -916,7 +916,7 @@
       "herbs": { "nettle": 3 },
       "effect": { "speed": 0.15 },
       "fights": 2,
-      "description": "Żółtozielony wywar z Pokrzywy. Wypita z plecaka przyspiesza ruchy postaci w walkach o 15% na 2 walki. Każda kolejna dodaje następne 2 walki."
+      "description": "Zielony wywar z Pokrzywy. Wypita z plecaka przyspiesza ruchy postaci w walkach o 15% na 2 walki. Każda kolejna dodaje następne 2 walki."
     },
     {
       "id": "healing",
@@ -1013,7 +1013,7 @@
       "ingredients": { "straps": 1 },
       "effect": { "armor": 0.3 },
       "fights": 2,
-      "description": "Brunatny wywar z Arniki i Żurawiny według przepisu Jagny. Wypity z plecaka wzmacnia pancerz postaci o 30% na 2 walki. Każdy kolejny dodaje następne 2 walki."
+      "description": "Ciemnoszary wywar z Arniki i Żurawiny według przepisu Jagny. Wypity z plecaka wzmacnia pancerz postaci o 30% na 2 walki. Każdy kolejny dodaje następne 2 walki."
     },
     {
       "id": "greater-healing",
@@ -1101,7 +1101,7 @@
       "ingredients": { "shards": 1 },
       "effect": { "ward": 0.35 },
       "fights": 2,
-      "description": "Srebrzysty napar z Jemioły i Dziurawca według przepisu Jagny. Wypity z plecaka zmniejsza obrażenia od magii o 35% na 2 walki. Każdy kolejny dodaje następne 2 walki."
+      "description": "Bladozielony napar z Jemioły i Dziurawca według przepisu Jagny. Wypity z plecaka zmniejsza obrażenia od magii o 35% na 2 walki. Każdy kolejny dodaje następne 2 walki."
     },
     {
       "id": "jagna-balm",
@@ -1111,7 +1111,7 @@
       "taught": "friend",
       "herbs": { "comfrey": 3, "cranberry": 2, "fern-blossom": 1 },
       "effect": { "heal": 0.7 },
-      "description": "Gęsty, złocisty balsam z Żywokostu, Żurawiny i Kwiatu paproci według przepisu Jagny. Zrasta nawet najgłębsze rany: leczy 70% maks. HP."
+      "description": "Gęsty, czerwony balsam z Żywokostu, Żurawiny i Kwiatu paproci według przepisu Jagny. Zrasta nawet najgłębsze rany: leczy 70% maks. HP."
     },
     {
       "id": "fern-brew",
@@ -1138,7 +1138,7 @@
       "level": 105,
       "herbs": { "comfrey": 3, "adders-tongue": 2 },
       "effect": { "heal": 0.85 },
-      "description": "Gęsty, purpurowy balsam z Żywokostu i Nasięźrzału. Zrasta nawet najgłębsze rany: leczy 85% maks. HP."
+      "description": "Gęsty, karmazynowy balsam z Żywokostu i Nasięźrzału. Zrasta nawet najgłębsze rany: leczy 85% maks. HP."
     },
     {
       "id": "bison-hide-brew",
@@ -1171,7 +1171,7 @@
       "ingredients": { "salmon": 1 },
       "effect": { "focus": 0.3 },
       "fights": 2,
-      "description": "Jasnofioletowy napar z Kozłka i Mandragory. Wypity z plecaka zwiększa Intelekt i Mądrość postaci o 30% na 2 walki. Każdy kolejny dodaje następne 2 walki."
+      "description": "Jasnozłoty napar z Kozłka i Mandragory. Wypity z plecaka zwiększa Intelekt i Mądrość postaci o 30% na 2 walki. Każdy kolejny dodaje następne 2 walki."
     },
     {
       "id": "halny-wind-draught",
@@ -1182,7 +1182,7 @@
       "ingredients": { "golden-carp": 1 },
       "effect": { "speed": 0.45 },
       "fights": 2,
-      "description": "Szmaragdowy napar z Pokrzywy i Lulka czarnego. Wypity z plecaka przyspiesza ruchy postaci w walkach o 45% na 2 walki. Każdy kolejny dodaje następne 2 walki."
+      "description": "Jasnoturkusowy napar z Pokrzywy i Lulka czarnego. Wypity z plecaka przyspiesza ruchy postaci w walkach o 45% na 2 walki. Każdy kolejny dodaje następne 2 walki."
     },
     {
       "id": "henbane-oil",
@@ -1195,7 +1195,7 @@
       "fights": 2,
       "verb": "Nałóż",
       "dot": { "effect": "poisoned", "power": 0.25, "ticks": 3 },
-      "description": "Gęsty, czarny olejek z Lulka czarnego i Tojadu na ostrze. Nałożony z plecaka na 2 walki daje każdemu ciosowi postaci 75% szans na silniejsze Zatrucie. Każdy kolejny dodaje następne 2 walki."
+      "description": "Gęsty, mętnozielony olejek z Lulka czarnego i Tojadu na ostrze. Nałożony z plecaka na 2 walki daje każdemu ciosowi postaci 75% szans na silniejsze Zatrucie. Każdy kolejny dodaje następne 2 walki."
     },
     {
       "id": "springwort-elixir",
