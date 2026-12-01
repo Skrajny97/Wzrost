@@ -295,9 +295,11 @@ export const stackButton = (goods, options, actions) =>
 // compares it with what each of them wears there too (a player's remark
 // passed on by the author, 11.11.2026), the one shopped for (`first`, "Dla
 // mnie" for a companion) before the character, whose notes then say
-// nothing. `under` stands under its name, folded or not, as what the
+// nothing. With `wearFrom` (the server's, wearFromOf), from when each of the
+// others can, the frame of who can wear it stands over the comparisons
+// (wearersFrame). `under` stands under its name, folded or not, as what the
 // scrapper pays for an item put up (listSheet).
-export function itemEntry(item, key, opened, { notes: noted = true, wearers = null, team = [], first = 'me', under = null } = {}) {
+export function itemEntry(item, key, opened, { notes: noted = true, wearers = null, wearFrom = null, team = [], first = 'me', under = null } = {}) {
   const character = state.character;
   const usable = classFits(item, character);
   const worn = character.equipment?.[item.slot] ?? null;
@@ -334,12 +336,68 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
         item.raised && h('li', { class: 'item-classes', text: t('Kowal już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
         item.price !== undefined && h('li', { class: 'item-price', text: t('U złomiarza: {gold} złota', { gold: formatNumber(item.price) }) }),
       ),
+      wearersFrame(team, wearers, wearFrom),
       chosen && companionCompare(chosen, item),
       usable && (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
       others.map((companion) => companionCompare(companion, item)),
     ),
     notes.map((note) => h('p', { class: 'region-warning trade-note', text: note })),
   ];
+}
+
+// Names in a sentence: "A", "A i B", "A, B i C".
+const listNames = (names) => (names.length === 1 ? names[0] : t('{first} i {last}', { first: names.slice(0, -1).join(', '), last: names.at(-1) }));
+
+// From when a companion can wear an item, in brackets after its name
+// (companionWearFrom in the engine): the class level of the item's Tier (or
+// of the form that takes its kind), the level the lock asks for, or both.
+function wearFromText(from) {
+  const parts = [
+    from.classLevel && t('od {level}. poziomu klasy', { level: from.classLevel }),
+    from.level && t('od {level}. poziomu postaci albo klasy', { level: from.level }),
+  ].filter(Boolean);
+  return parts.length > 0 ? listNames(parts) : null;
+}
+
+// Who of the character's companions can wear an item, in a frame of its own
+// on the item's card (the author, 1.12.2026: „Nie widać co może założyć
+// jakiś towarzysz niech będzie, że na Targowisku przy przedmiotach
+// konkretnych wyświetla się co może założyć dany towarzysz. Taka osobna
+// ramka po kliknieciu danej ikonki przedmiotu "Może założyć: x i y"”; a
+// player asked from which class level his companion would wear an item on
+// offer): „Może założyć:” those who can now (`wearers`), „Jeszcze nie:”
+// those who cannot yet, those of the same "from when" together, and „Nie
+// dla klasy:” those whose class never can, each with its class (`wearFrom`,
+// wearFromOf in the engine). A line with nobody in it stays out. None
+// without companions, nor without `wearFrom` (the Rejestr's goods, the
+// Salon Gier's prizes).
+export function wearersFrame(team, wearers, wearFrom) {
+  if (!Array.isArray(wearFrom) || team.length === 0) return null;
+  const now = team.filter((companion) => wearers?.includes(companion.id)).map((companion) => companion.name);
+  const later = new Map();
+  const never = [];
+  for (const from of wearFrom) {
+    const companion = team.find((one) => one.id === from.id);
+    if (!companion) continue;
+    if (from.never) {
+      never.push(`${companion.name} (${companion.className})`);
+      continue;
+    }
+    const when = wearFromText(from);
+    later.set(when, [...(later.get(when) ?? []), companion.name]);
+  }
+  const notYet = [...later].map(([when, names]) => (when ? `${listNames(names)} (${when})` : listNames(names)));
+  const lines = [
+    now.length > 0 && [t('Może założyć:'), listNames(now)],
+    notYet.length > 0 && [t('Jeszcze nie:'), notYet.join(', ')],
+    never.length > 0 && [t('Nie dla klasy:'), listNames(never)],
+  ].filter(Boolean);
+  if (lines.length === 0) return null;
+  return h(
+    'div',
+    { class: 'market-wearers', role: 'group', 'aria-label': t('Kto z towarzyszy założy ten przedmiot') },
+    lines.map(([label, names]) => h('p', { class: 'market-wearers-line' }, h('span', { class: 'market-wearers-label', text: label }), ' ', names)),
+  );
 }
 
 // An item beside what a companion who can put it on wears in its slot, as
@@ -642,10 +700,11 @@ export function mountMarket(holder) {
   };
   // An offer's goods; an item compared with what the character and each of
   // its companions who can put it on wear (among the players' offers "Dla
-  // mnie" for a companion: that one first).
-  const goodsEntry = (goods, key, wearers = null) =>
+  // mnie" for a companion: that one first), with the frame of who of them
+  // can wear it (`offer`: its `wearers` and `wearFrom`).
+  const goodsEntry = (goods, key, offer = null) =>
     goods.kind === 'item'
-      ? itemEntry(goods.item, key, opened, { wearers, team: market?.team ?? [], first: tab === 'offers' && view.show === FOR_ME ? view.who : 'me' })
+      ? itemEntry(goods.item, key, opened, { wearers: offer?.wearers ?? null, wearFrom: offer?.wearFrom ?? null, team: market?.team ?? [], first: tab === 'offers' && view.show === FOR_ME ? view.who : 'me' })
       : stackEntry(goods, key, opened);
 
   async function load() {
@@ -728,7 +787,7 @@ export function mountMarket(holder) {
     const field = numberField('market-bid', t('Twoja oferta (zł)'), offer.minBid, offer.minBid, Math.max(offer.minBid, state.character.gold));
     openSheet(
       h('h2', { class: 'sheet-title', text: t('Licytuj') }),
-      goodsEntry(offer.goods, `bid:${offer.id}`, offer.wearers),
+      goodsEntry(offer.goods, `bid:${offer.id}`, offer),
       h(
         'p',
         { class: 'sheet-text' },
@@ -803,7 +862,7 @@ export function mountMarket(holder) {
     return h(
       'li',
       { class: 'card market-offer' },
-      goodsEntry(offer.goods, `offer:${offer.id}`, offer.wearers),
+      goodsEntry(offer.goods, `offer:${offer.id}`, offer),
       h('p', { class: 'market-price', text: price }),
       pieces !== null && h('p', { class: 'muted market-piece', text: t('Za sztukę: {gold} zł', { gold: formatDecimal(Math.round(pieces * 10) / 10) }) }),
       !offer.own && !offer.leading && offer.myBid && h('p', { class: 'muted', text: t('Twoja ostatnia oferta: {gold} zł', { gold: formatNumber(offer.myBid) }) }),
@@ -1013,7 +1072,7 @@ export function mountMarket(holder) {
                   h(
                     'li',
                     { class: 'card market-offer' },
-                    itemEntry(good.item, `wanderer:${good.id}`, opened, { wearers: good.wearers, team: market.team ?? [] }),
+                    itemEntry(good.item, `wanderer:${good.id}`, opened, { wearers: good.wearers, wearFrom: good.wearFrom, team: market.team ?? [] }),
                     h('p', { class: 'market-price', text: t('{gold} zł', { gold: formatNumber(good.price) }) }),
                     h(
                       'div',

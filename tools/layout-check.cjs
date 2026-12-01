@@ -29,8 +29,11 @@
 // is checked with its six tabs, on its Zioła and Spiżarnia (herbs, dishes,
 // fish and crops by the thousand), and in "Zaznacz do sprzedaży" too, with
 // an item marked; then the card of its item of the longest name, with
-// "Wystaw na Targowisku", and the Targowisko's price sheet it opens. On
-// each screen,
+// "Wystaw na Targowisku", and the Targowisko's price sheet it opens. On the
+// Targowisko the item offers' cards open, each with the frame of who of the
+// companions can wear it, one of them a necklace the companion waits for
+// with the longest line („od 250. poziomu klasy i od 300. poziomu postaci
+// albo klasy”). On each screen,
 // on the tabs TABS opens and in the sheets SHEETS opens over a screen (the
 // Ustawienia and "Zgłoś błąd", with a screenshot picked too), it looks for a
 // page wider than the screen (a sheet that scrolls sideways), text out of
@@ -112,6 +115,7 @@ const SCREENS = [
   '#/osada/arena',
   '#/osada/casino/cards',
   '#/osada/herbalist/cards',
+  '#/osada/market',
   '#/osada/market/cards',
   '#/spolecznosc',
   '#/spolecznosc/przymierze',
@@ -168,6 +172,7 @@ const TRANSLATED = new Set([
   '#/osada/arena',
   '#/osada/casino/cards',
   '#/osada/herbalist/cards',
+  '#/osada/market',
   '#/osada/market/cards',
   '#/spolecznosc',
   '#/spolecznosc/przymierze',
@@ -215,6 +220,9 @@ const FOLDS = {
   '#/portale': '.portal-toggle[aria-expanded="false"]',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
   '#/gildia/war': '.war details:not([open]) > summary',
+  // The Targowisko's item offers, each card with the frame of who of the
+  // character's companions can wear it (1.12.2026, market.js wearersFrame).
+  '#/osada/market': '.market-list .market-offer > details.profile-item:not([open]) > summary',
 };
 // The Arena's Karty (card-arena.js, 900 A, where CARDS is on): its tab, the
 // week's table, and on it the switch to the cards' table, named in
@@ -659,6 +667,25 @@ async function main() {
   const bag = (await page.evaluate(() => fetch('/api/character').then((response) => response.json()))).character?.bag ?? [];
   const amulet = bag.find((item) => item.slot === 'amulet' && hired?.wearable?.includes(item.id));
   if (!amulet || (await api('POST', '/api/settlement/equip', { companionId: hired.id, itemId: amulet.id })) >= 400) throw new Error('Towarzysz nie założył amuletu.');
+  // An offer at the Targowisko by the member of the longest name, for the
+  // frame of who of the character's companions can wear an item (the
+  // author, 1.12.2026: „Może założyć: x i y”; market.js wearersFrame): a
+  // necklace of the last Tier above the lock, so the companion's line is the
+  // longest it gets („Jeszcze nie: … (od 250. poziomu klasy i od 300.
+  // poziomu postaci albo klasy)”). FOLDS opens its card. It ends in two
+  // hours, so the offers of older runs do not pile up on the list.
+  const necklace = JSON.stringify({
+    base: 'dzidzilela-necklace',
+    slot: 'amulet',
+    level: 350,
+    rarity: 'divine',
+    affixes: [{ stat: 'strength', value: 98765 }, { stat: 'vitality', value: 87654 }],
+    implicit: { stat: 'will', value: 76543 },
+  });
+  sql(
+    `INSERT INTO market_offers (seller_id, seller_user_id, seller_name, kind, good, count, item, start_price, buy_now, created_at, ends_at)
+      SELECT id, user_id, name, 'item', NULL, 1, '${necklace}', 987654321, 1987654321, ${Date.now()}, ${Date.now() + 2 * 3600000} FROM characters WHERE name = '${marked}'`,
+  );
   // Its own page (companion-page.js, 1287 B) after the Kwatery, and on it
   // its amulet's slot: the amulet worn with its card, and the bag's two
   // others with the comparison and what each would change in its numbers.

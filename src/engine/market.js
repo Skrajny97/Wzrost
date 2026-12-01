@@ -16,7 +16,7 @@
 // The server passes the time and the seeds.
 
 import { potionPrice } from './brewing.js';
-import { companionWearBlock } from './companions.js';
+import { companionWearBlock, companionWearFrom } from './companions.js';
 import { materialPrice, ordinaryMaterial, parseStack, stackKey } from './crafting.js';
 import { cardRarity, effectById, isCard } from './cards.js';
 import { baseClassLevel, canUse, equipBlock, randomItem, sellPrice } from './items.js';
@@ -380,6 +380,26 @@ export function wearersOf(item, team, content) {
     ...(equipBlock(item, team.classId, team.classLevel, content, team.level ?? team.classLevel) === null ? ['me'] : []),
     ...(team.companions ?? []).filter((companion) => companionWearBlock(companion, item, content, { level: team.level ?? team.classLevel, classLevel: team.classLevel }) === null).map((companion) => companion.id),
   ];
+}
+
+// From when each companion of `team` who cannot put `item` on now can, in
+// the team's order (companionWearFrom, at the character's levels): its id
+// with `never`, or with the class level (`classLevel`) and the level of the
+// character or its class (`level`) it is worn from, null where it needs
+// none. For the frame on the item's card that says who of the character's
+// companions can wear it (the author, 1.12.2026: „Może założyć: x i y”).
+/**
+ * @param {Record<string, any>} item
+ * @param {Team} team
+ * @param {Content} content
+ * @returns {({ id: string } & ({ never: true } | { classLevel: number | null, level: number | null }))[]}
+ */
+export function wearFromOf(item, team, content) {
+  const owner = { level: team.level ?? team.classLevel, classLevel: team.classLevel };
+  return (team.companions ?? []).flatMap((companion) => {
+    const from = companionWearFrom(companion, item, content, owner);
+    return from ? [{ id: companion.id, ...from }] : [];
+  });
 }
 
 // How many entries of `list` fall on each key `keyOf` gives (null left out).

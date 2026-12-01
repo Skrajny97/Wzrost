@@ -35,7 +35,7 @@ import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { cappedChance, reduction } from './formulas.js';
 import { gearKey } from './gear.js';
-import { baseClassLevel, equipBlock, generateItem, regearItem, wearLevelFor, wornNow } from './items.js';
+import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod } from './quests.js';
 import { createRng } from './rng.js';
@@ -733,6 +733,41 @@ export function companionWearBlock(companion, item, content, owner = {}) {
     item_level: `Ten przedmiot towarzysz założy od poziomu ${wearLevelFor(item.level, content)}.`,
   };
   return { code: code === 'slot_locked' ? 'wrong_slot' : code, message: messages[code] ?? messages.wrong_class };
+}
+
+// From when a companion can put `item` on, for the Targowisko's frame of who
+// of the character's own wears an item (the author, 1.12.2026: „Może
+// założyć: x i y”; a player asked from which class level his companion
+// would wear an item on offer): null when it can now (companionWearBlock);
+// `never` when the slot is not one it has or no form of its line takes the
+// item's kind; else the class level it is worn from (`classLevel`: the
+// item's Tier, or the first evolution level whose form takes the kind,
+// 988: the Nekromanta's kostury for a Truciciel; null when the class level
+// it has is enough) and the level, of the character or of its class, the
+// level lock asks for (`level`, wearLevelFor; null when the class level it
+// is worn from is enough for it, or the level it has). At the levels of its
+// character (`owner`, companionAt), which it counts at.
+/**
+ * @param {Companion} companion
+ * @param {Item} item
+ * @param {Content} content
+ * @param {{ level?: number, classLevel?: number }} [owner]
+ * @returns {{ never: true } | { classLevel: number | null, level: number | null } | null}
+ */
+export function companionWearFrom(companion, item, content, owner = {}) {
+  if (companionWearBlock(companion, item, content, owner) === null) return null;
+  if (!companionSlots(content).includes(item.slot)) return { never: true };
+  const at = companionAt(companion, owner, content);
+  const now = companionClassLevel(at);
+  const start = Math.max(now, baseClassLevel(item.base, content));
+  // Its form changes only at the evolution levels (companionForm).
+  const steps = [start, ...content.balance.progression.classEvolutionLevels.filter((/** @type {number} */ level) => level > start)];
+  const classLevel = steps.find((level) => canUse(item.base, companionGearKey({ ...at, classLevel: level }, content), content, level));
+  if (classLevel === undefined) return { never: true };
+  return {
+    classLevel: classLevel > now ? classLevel : null,
+    level: levelFits(item, Math.max(at.level, classLevel), content) ? null : wearLevelFor(item.level ?? 0, content),
+  };
 }
 
 // The companion wearing `item` (marked as given) in its slot, and what it
