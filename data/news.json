@@ -1985,6 +1985,11 @@
       "id": "0.5.65",
       "title": "Wersja 0.5.65",
       "body": "- Regulamin i Polityka prywatności mówią teraz o przymierzach zamiast o drużynach. Poza tym słowem nic się w nich nie zmienia. Nowa Polityka prywatności obowiązuje od 1 grudnia 2026 r., a nowy Regulamin od 15 grudnia 2026 r."
+    },
+    {
+      "id": "0.5.66",
+      "title": "Wersja 0.5.66",
+      "body": "- Narrator znów czyta na głos swoje kwestie o Przymierzu, tym razem nowe, po polsku i po angielsku."
     }
   ]
 }

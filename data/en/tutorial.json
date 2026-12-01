@@ -464,7 +464,8 @@
     "towers-party": {
       "text": [
         "You enter the Pact Tower with your allies or with companions from the Quarters."
-      ]
+      ],
+      "voice": "audio/narration/en/towers-party.mp3"
     },
     "towers-ending": {
       "text": [
@@ -709,7 +710,8 @@
     "party-intro": {
       "text": [
         "A Pact is up to three wanderers. Each of you sets out whenever you like: tick “With the pact” above “Set out”, and the System calls up your allies’ echoes. Their class levels may differ from yours by thirty at most, and by fifty above level one hundred."
-      ]
+      ],
+      "voice": "audio/narration/en/party-intro.mp3"
     },
     "professions-welcome": {
       "text": [
@@ -757,7 +759,8 @@
     "community-tabs": {
       "text": [
         "At the top you switch between the tabs: Friends, Ranking and Guild. You can form a Pact from level 10."
-      ]
+      ],
+      "voice": "audio/narration/en/community-tabs.mp3"
     },
     "community-rules": {
       "text": [
@@ -966,7 +969,8 @@
     "settlement-stable-party": {
       "text": [
         "On an exploration with your pact, you ride at your own mount’s pace, and your allies’ echoes keep up with you."
-      ]
+      ],
+      "voice": "audio/narration/en/settlement-stable-party.mp3"
     },
     "settlement-casino-lottery": {
       "text": [

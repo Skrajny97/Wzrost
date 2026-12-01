@@ -768,7 +768,8 @@
       "chapter": "community",
       "text": [
         "U góry przełączasz zakładki: Znajomi, Ranking i Gildia. Przymierze założysz od 10. poziomu."
-      ]
+      ],
+      "voice": "audio/narration/community-tabs.mp3"
     },
     {
       "id": "community-rules",
@@ -1082,7 +1083,8 @@
       "chapter": "settlement",
       "text": [
         "Na wyprawie z przymierzem jedziesz tempem swojego wierzchowca, a echa sprzymierzeńców dotrzymują Ci kroku."
-      ]
+      ],
+      "voice": "audio/narration/settlement-stable-party.mp3"
     },
     {
       "id": "settlement-casino-lottery",
@@ -1213,7 +1215,8 @@
       "chapter": "towers",
       "text": [
         "Do Wieży Przymierzy wejdziesz ze swoimi sprzymierzeńcami albo z towarzyszami z Kwater."
-      ]
+      ],
+      "voice": "audio/narration/towers-party.mp3"
     },
     {
       "id": "towers-ending",
@@ -1421,7 +1424,8 @@
       "chapter": "party",
       "text": [
         "Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz nad „Wyrusz” „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt."
-      ]
+      ],
+      "voice": "audio/narration/party-intro.mp3"
     },
     {
       "id": "fortress-stone",
