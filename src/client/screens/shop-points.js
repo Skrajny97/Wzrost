@@ -241,7 +241,7 @@ export function mountShopPoints(container) {
       check(
         'points-terms',
         terms,
-        h('span', {}, t('Akceptuję'), ' ', h('a', { href: '/regulamin', 'data-href-en': '/terms', target: '_blank', rel: 'noopener', text: t('Regulamin') }), t(', w tym zasady Punktów Systemu.')),
+        h('span', {}, t('Akceptuję'), ' ', h('a', { href: '/zakupy', 'data-href-en': '/purchases', target: '_blank', rel: 'noopener', text: t('Regulamin zakupu Punktów Systemu') }), '.'),
         (value) => {
           terms = value;
           render();

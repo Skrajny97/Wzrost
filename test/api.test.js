@@ -486,7 +486,7 @@ describe('static files', () => {
   // The documents for players and Google Play (0.2.3), in both languages,
   // with the game's contact address and links to each other.
   test('serves the privacy policy, the terms and the account deletion page', async () => {
-    const pages = { prywatnosc: 'privacy', regulamin: 'terms', 'usun-konto': 'delete-account' };
+    const pages = { prywatnosc: 'privacy', regulamin: 'terms', 'usun-konto': 'delete-account', zakupy: 'purchases' };
     for (const [polish, english] of Object.entries(pages)) {
       for (const [path, lang, other] of [[polish, 'pl', english], [english, 'en', polish]]) {
         const response = await server.fetch(`/${path}`);
@@ -503,6 +503,9 @@ describe('static files', () => {
     // Paid System Points may come (the author, 7.11.2026): the terms leave room for them.
     assert.match(await (await server.fetch('/regulamin')).text(), /płatne dodatki, na przykład zakup Punktów Systemu/);
     assert.match(await (await server.fetch('/terms')).text(), /paid extras, for example buying System Points/);
+    // The Terms of Purchase, apart from the Terms (1.12.2026): bind only a buyer.
+    assert.match(await (await server.fetch('/zakupy')).text(), /Na zakupy możesz wydać najwyżej 400 zł w ciągu 30 dni\./);
+    assert.match(await (await server.fetch('/purchases')).text(), /at most PLN 400 on purchases within 30 days/);
   });
 
   test('does not expose the headers file', async () => {
