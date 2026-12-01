@@ -4,13 +4,22 @@
 // reward a day for coming into the game, each character its own calendar
 // (as the series of days, 1029); a day missed is lost (1044.1a A), and the
 // 24th gives the winter set (1044.2 B). The winter camp stands from the 1st
-// to the 31st of December, with the decorations of the days taken (1044.3).
+// to the 31st of December (1044.3). The decorations of the days taken stay
+// with the character for good, in its camp all year unless it turns them
+// off (the author, 1.12.2026: „chcemy by gracz zdobywał te ozdobę tego dnia
+// jesli sie zaloguje i zostaje ona z nim na zawsze”), and all the windows
+// taken earn the winter look of the game outside December too („jeśli
+// gracz zdobędzie wszystkie okienka od 1 do 24 grudnia to powinien móc
+// przełączać tryb gry na zimowy jeśli chce”).
 // The day is the Polish one, from midnight, as the daily quests' (the key of
 // questPeriod('daily') in quests.js: 'YYYY-MM-DD').
 //
 // Stored state (characters.winter): {"period": "2026-12", "taken": [days]},
 // the days of the calendar of that period taken; another period's count for
-// nothing.
+// nothing. Beside them, for good, whatever the period: "decorations", the
+// camp's decorations owned; "off", those of them turned off in „Ozdoby
+// Obozu”; "lookEarned", the winter look earned; "lookOn", its switch in the
+// Ustawienia.
 
 import { explorationGold } from './mining.js';
 
@@ -176,33 +185,129 @@ export function winterSaleBlock(today, id, owned, systemPoints, content) {
   return null;
 }
 
+// The stored state as an object, {} for none.
+/**
+ * @param {unknown} stored
+ * @returns {Record<string, any>}
+ */
+const stateOf = (stored) => (stored && typeof stored === 'object' && !Array.isArray(stored) ? /** @type {Record<string, any>} */ (stored) : {});
+
 // The state stored once today's reward is taken: the day among those of
-// its period, with the rest of the stored state kept, the day's winter
-// quests above all (before 0.5.73 taking the day dropped them, so the day's
-// fir branches and the quests' rewards claimed were lost).
+// its period, with the rest kept (the day's winter quests, the camp's
+// decorations and the winter look; before 0.5.73 taking the day dropped the
+// day's quests, so its fir branches and the quests' rewards claimed were
+// lost); today's decoration owned for good, and the winter look earned once
+// the day completes the calendar.
 /**
  * @param {unknown} stored
  * @param {WinterToday} today
+ * @param {Content} content
  */
-export function winterTakenState(stored, today) {
-  const taken = winterTaken(stored, today.period);
-  const rest = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
-  return { ...rest, period: today.period, taken: [...new Set([...taken, today.day])].sort((a, b) => a - b) };
+export function winterTakenState(stored, today, content) {
+  const { days, first } = content.winter.calendar;
+  const taken = [...new Set([...winterTaken(stored, today.period), today.day])].sort((a, b) => a - b);
+  const decoration = days[today.day - first]?.decoration;
+  const decorations = [...new Set([...winterDecorationsOwned(stored, content), ...(decoration ? [decoration] : [])])];
+  const lookEarned = winterLookEarned(stored, content) || calendarComplete(taken, content);
+  return { ...stateOf(stored), period: today.period, taken, ...(decorations.length > 0 && { decorations }), ...(lookEarned && { lookEarned }) };
 }
 
-// The decorations standing in the winter camp of `period`: those of the
-// days taken, by id, in the calendar's order.
+// Whether `taken` holds every day of the calendar.
+/**
+ * @param {unknown[]} taken
+ * @param {Content} content
+ */
+function calendarComplete(taken, content) {
+  const { days, first } = content.winter.calendar;
+  return days.every((/** @type {unknown} */ _, /** @type {number} */ index) => taken.includes(first + index));
+}
+
+// The days taken in the stored calendar, of whatever period.
 /**
  * @param {unknown} stored
- * @param {string} period
+ * @returns {number[]}
+ */
+const anyTaken = (stored) => {
+  const { taken } = stateOf(stored);
+  return Array.isArray(taken) ? taken.filter((day) => Number.isInteger(day)) : [];
+};
+
+// The camp's decorations (data/winter.json, decorations) the character owns
+// for good, in their order there: those stored as owned and those of the
+// calendar's days taken in the stored calendar, of whatever year.
+/**
+ * @param {unknown} stored
  * @param {Content} content
  * @returns {string[]}
  */
-export function winterDecorations(stored, period, content) {
+export function winterDecorationsOwned(stored, content) {
+  const { decorations } = stateOf(stored);
+  const kept = Array.isArray(decorations) ? decorations : [];
+  const taken = anyTaken(stored);
   const { days, first } = content.winter.calendar;
-  const taken = winterTaken(stored, period);
-  return days.flatMap((/** @type {Record<string, any>} */ rule, /** @type {number} */ index) => (rule.decoration && taken.includes(first + index) ? [rule.decoration] : []));
+  const fromDays = days.flatMap((/** @type {Record<string, any>} */ rule, /** @type {number} */ index) => (rule.decoration && taken.includes(first + index) ? [rule.decoration] : []));
+  return Object.keys(content.winter.decorations).filter((id) => kept.includes(id) || fromDays.includes(id));
 }
+
+// The camp's decorations owned as „Ozdoby Obozu” and the board show them:
+// each with the calendar's day it came from and whether it stands in the
+// camp (`on`: not turned off).
+/**
+ * @param {unknown} stored
+ * @param {Content} content
+ * @returns {{ id: string, day: number | null, on: boolean }[]}
+ */
+export function campDecorations(stored, content) {
+  const { off } = stateOf(stored);
+  const hidden = Array.isArray(off) ? off : [];
+  const { days, first } = content.winter.calendar;
+  return winterDecorationsOwned(stored, content).map((id) => {
+    const index = days.findIndex((/** @type {Record<string, any>} */ rule) => rule.decoration === id);
+    return { id, day: index < 0 ? null : first + index, on: !hidden.includes(id) };
+  });
+}
+
+// The state stored with the decoration `id` turned on or off.
+/**
+ * @param {unknown} stored
+ * @param {string} id
+ * @param {boolean} on
+ */
+export function campDecorationSwitched(stored, id, on) {
+  const state = stateOf(stored);
+  const off = (Array.isArray(state.off) ? state.off : []).filter((one) => one !== id);
+  return { ...state, off: on ? off : [...off, id] };
+}
+
+// Whether the character earned the winter look: stored once a calendar was
+// taken whole, or a stored calendar with every day taken.
+/**
+ * @param {unknown} stored
+ * @param {Content} content
+ */
+export function winterLookEarned(stored, content) {
+  return stateOf(stored).lookEarned === true || calendarComplete(anyTaken(stored), content);
+}
+
+// Whether the game shows its winter look: while the winter camp stands
+// (`period`, December) for everyone, and outside it for a character that
+// earned the look and switched it on. The look only: the season's rules go
+// by the winter camp's period alone.
+/**
+ * @param {unknown} stored
+ * @param {string | null} period
+ * @param {Content} content
+ */
+export function winterLookShown(stored, period, content) {
+  return Boolean(period) || (stateOf(stored).lookOn === true && winterLookEarned(stored, content));
+}
+
+// The state stored with the winter look's switch on or off.
+/**
+ * @param {unknown} stored
+ * @param {boolean} on
+ */
+export const winterLookSwitched = (stored, on) => ({ ...stateOf(stored), lookOn: on });
 
 // The winter quests (1044.4; data/winter.json, quests): on every day of the
 // winter camp three quests by the daily ones, in a tab of the narrator's

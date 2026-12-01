@@ -622,9 +622,10 @@ function navigate(hash) {
   else location.hash = hash;
 }
 
-// Szczodre Gody's falling snow over the whole game while the character's
-// winter camp stands (December), at the density of data/winter.json (snow).
-onCharacterChange((character) => setSnow(character?.winterCamp ? (state.content?.winter?.snow ?? null) : null));
+// Szczodre Gody's falling snow over the whole game in the character's
+// winter look (December, or the switch „Zimowy wygląd” on), at the density
+// of data/winter.json (snow).
+onCharacterChange((character) => setSnow(character?.winterLook ? (state.content?.winter?.snow ?? null) : null));
 
 onCharacterChange(() => {
   if (views.game.hidden || !current) return;
@@ -881,6 +882,37 @@ function skinRow() {
   );
 }
 
+// „Zimowy wygląd” (the author, 1.12.2026: „jeśli gracz zdobędzie wszystkie
+// okienka od 1 do 24 grudnia to powinien móc przełączać tryb gry na zimowy
+// jeśli chce (w sensie wygląd Osady, Obozu itp. bez mechanik gry”): for a
+// character that took all the windows of Szczodre Gody, the Obóz and the
+// Osada under snow outside December too, with the lights and the falling
+// snow; the look only. In December the winter look stands for everyone.
+function winterLookRow() {
+  const words = state.content?.winter?.texts;
+  if (!state.character?.winterLookSwitch || !words) return null;
+  const toggle = h('button', { type: 'button', class: 'toggle', role: 'switch', 'aria-labelledby': 'winter-look-label', 'aria-describedby': 'winter-look-hint' });
+  const show = () => {
+    const on = Boolean(state.character?.winterLookSwitch?.on);
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.textContent = on ? t('Włączony') : t('Wyłączony');
+  };
+  toggle.addEventListener('click', () =>
+    withButton(toggle, async () => {
+      await call('POST', '/api/winter/look', { on: !state.character.winterLookSwitch.on });
+      show();
+    }),
+  );
+  show();
+  return h(
+    'div',
+    { class: 'status-row status-row--hinted' },
+    h('dt', { id: 'winter-look-label', text: words.lookLabel }),
+    h('dd', {}, toggle),
+    h('dd', { class: 'status-hint', id: 'winter-look-hint', text: words.lookHint }),
+  );
+}
+
 // Google sign-in for this account: linked, or a button that links it.
 function googleRow() {
   if (!state.user.google && (!state.googleLogin || googleHint())) return null;
@@ -1065,6 +1097,8 @@ function openSettings() {
       nameRow(),
       lookRow(),
       skinRow(),
+      // „Zimowy wygląd”, once earned by all the windows of Szczodre Gody.
+      winterLookRow(),
       googleRow(),
       // The game's Discord server, by its invite link (discord.js).
       discordRow(),

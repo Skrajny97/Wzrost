@@ -15,7 +15,9 @@
 // Zaklinaczka's stars, an item of the longest name with a gem in it and
 // gems by the hundred thousand for Jubilerstwo's „Oprawianie” and its "Z
 // plecaka" (20.11.2026), the Osada's residents at several standings of the
-// relation (one at the top in seven digits), on an account with the longest login and gold in
+// relation (one at the top in seven digits), the camp's two decorations
+// („Ozdoby Obozu”, one turned off) and the winter look earned (its switch
+// in the Ustawienia), on an account with the longest login and gold in
 // billions in its Skrzynia Konta (its sheet "Wyjmij złoto" with all of it, and
 // with too much typed), and above it in the Ranking postaci and the Punkty
 // Sławy a member of its guild with all a row can hold (the longest name and
@@ -206,6 +208,8 @@ const MEMBERS = GUILDS.members;
 // lines too, 1218).
 const FOLDS = {
   '#/postac/statystyki': '.stat-main[aria-expanded="false"]',
+  // „Ozdoby Obozu” under the camp's board (camp-decorations.js).
+  '#/oboz': '.camp-decor details:not([open]) > summary',
   // The Kultywacja's "Jak to działa?" (cultivation.js, 1230 A).
   '#/kultywacja': '.how-more:not([open]) > summary',
   '#/portale': '.portal-toggle[aria-expanded="false"]',
@@ -465,6 +469,10 @@ async function main() {
   if ((await api('POST', '/api/character', { name, classId: 'warrior', appearance: 'female' })) >= 400) throw new Error('Nie powstała postać.');
   sql(`UPDATE characters SET level = 146, class_level = 99, gold = 987654, system_points = 12345, time_points = 9876, tutorial = NULL WHERE name = '${name}'`);
   sql(`UPDATE characters SET resources = '${JSON.stringify({ wood: 123456, stone: 98765, 'iron-ore': 54321 })}' WHERE name = '${name}'`);
+  // The camp's two decorations of Szczodre Gody, for „Ozdoby Obozu” under
+  // the board (FOLDS opens it), and the winter look earned, for its switch
+  // „Zimowy wygląd” in the Ustawienia (1.12.2026).
+  sql(`UPDATE characters SET winter = '${JSON.stringify({ decorations: ['podlaznniczka', 'snopek'], off: ['snopek'], lookEarned: true })}' WHERE name = '${name}'`);
   // Gold in billions in the account's Skrzynia Konta (19.11.2026).
   sql(`UPDATE users SET chest_gold = 9876543210 WHERE login = '${login}'`);
   // A "Co nowego?" entry with a long address, the newest (the author,

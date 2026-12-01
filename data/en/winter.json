@@ -1,5 +1,5 @@
 {
-  "$comment": "English texts of data/winter.json (src/engine/winter.js): the names of the camp's decorations and the words of the calendar's window and tab.",
+  "$comment": "English texts of data/winter.json (src/engine/winter.js): the names of the camp's decorations and the words of the calendar's window and tab, of „Ozdoby Obozu” and of the Settings' switch „Zimowy wygląd”.",
   "decorations": {
     "podlaznniczka": {
       "name": "Fir crown"
@@ -10,17 +10,18 @@
   },
   "texts": {
     "title": "Generous Feast",
-    "lead": "From 1 to 24 December, one reward a day for coming into the game. Whoever takes all 24 windows gets the winter set on the 24th. A day missed is lost.",
+    "lead": "From 1 to 24 December, one reward a day for coming into the game. Whoever takes all 24 windows gets the winter set on the 24th and the winter look of the game for the whole year. A day missed is lost.",
     "days": "Days of the calendar",
     "dayName": "Dec {day}",
     "take": "Take the reward of December {day}",
     "taken": "Taken. Come back tomorrow for the next window.",
     "done": "The whole calendar is taken. Happy Generous Feast!",
+    "doneFull": "All the windows are taken. Happy Generous Feast! As a reward you also have the winter look of the game: after December, switch it on in the Settings.",
     "missed": "lost",
     "decoration": "Decoration",
     "set": "Winter set",
     "scroll": "Scroll",
-    "decorationGot": "{name} will stand in your Camp until the end of December.",
+    "decorationGot": "{name} will stand in your Camp and stay there for good.",
     "setGot": "The winter set is yours: the Hoarfrost frame, the Generous Feast background and the Snowstorm aura wait in the System Shop, ready to wear.",
     "closed": "The Generous Feast calendar opens from 1 to 24 December.",
     "alreadyTaken": "Today's window is already open. Come back tomorrow.",
@@ -47,7 +48,14 @@
     "questDish": "Cook a dish in the System Kitchen",
     "questLocked": "From character level {level}",
     "questsChest": "All the day's winter quests bring a card pack.",
-    "questsNote": "Winter quests come every day in December and cannot be rerolled."
+    "questsNote": "Winter quests come every day in December and cannot be rerolled.",
+    "decorTitle": "Camp decorations",
+    "decorLine": "They are yours for good. Choose which ones stand in your Camp.",
+    "decorFrom": "A reward from the Generous Feast calendar, December\u00a0{day}.",
+    "decorNone": "You do not have this decoration.",
+    "lookLabel": "Winter look",
+    "lookHint": "The Camp and the Settlement under snow after December too, with lights by the campfire and falling snowflakes. Only the look of the game changes.",
+    "lookLocked": "The winter look is the reward for all 24 windows of the Generous Feast calendar."
   },
   "andrzejki": {
     "omens": {

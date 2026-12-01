@@ -1,5 +1,5 @@
 {
-  "$comment": "Szczodre Gody (1044; DECISIONS.md, „Szczodre Gody (1044): decyzje autora 17.11.2026”; src/engine/winter.js, src/server/winter.js, src/client/winter-calendar.js). calendar: od dnia first do dnia last miesiąca month (czas polski, dzień od północy jak zadania dzienne) codziennie jedna nagroda za wejście do gry, każda postać osobno; opuszczony dzień przepada (1044.1a A). days: nagrody kolejnych dni od first: goldMinutes (złoto za tyle minut wypraw na poziomie postaci, zaokrąglone do goldRound), timePoints (Punkty Czasu), systemPoints (Punkty Systemu), packs (pakiety kart), potion i count (mikstury z data/professions.json do plecaka), scroll (zwój: ward-scroll albo steady-scroll), decoration (ozdoba Obozu z decorations) albo cosmetics (zimowy zestaw z 24. dnia, przedmioty z event: winter w data/cosmetics.json, 1044.2 B). quests: zimowe zadania (1044.4) w dniach zimowego Obozu, w czwartej zakładce zadań narratora: explore (gałązki jodły, jedna co minutesPerPiece minut wyprawy), fish (ryba fish z Rybołówstwa, a przed jej poziomem dowolna ryba) i cook (dowolna potrawa z Gotowania); za każde timePoints i złoto za goldMinutes minut wyprawy, a za wszystkie dostępne zadania dnia chest (packs: pakiety kart). Zadanie profesji, której postać jeszcze nie ma, jest zamknięte i nie liczy się do skrzyni. camp: od dnia first do dnia last miesiąca month Obóz jest zimowy, a ozdoby z odebranych dni stoją w nim (1044.3). snow: gęstość śniegu padającego nad całą grą w dniach zimowego Obozu (src/client/snowfall.js; 1065, autor wybrał A: light, delikatny; heavy to gęstszy B), tylko z włączonymi animacjami gry; bez snow śnieg nie pada. decorations: ozdoby Obozu, art: obrazek w src/client/art/winter (podłaźniczka B i snopek D z 1044.3a i 1044.3b). texts: słowa okna kalendarza i jego zakładki.",
+  "$comment": "Szczodre Gody (1044; DECISIONS.md, „Szczodre Gody (1044): decyzje autora 17.11.2026”; src/engine/winter.js, src/server/winter.js, src/client/winter-calendar.js). calendar: od dnia first do dnia last miesiąca month (czas polski, dzień od północy jak zadania dzienne) codziennie jedna nagroda za wejście do gry, każda postać osobno; opuszczony dzień przepada (1044.1a A). days: nagrody kolejnych dni od first: goldMinutes (złoto za tyle minut wypraw na poziomie postaci, zaokrąglone do goldRound), timePoints (Punkty Czasu), systemPoints (Punkty Systemu), packs (pakiety kart), potion i count (mikstury z data/professions.json do plecaka), scroll (zwój: ward-scroll albo steady-scroll), decoration (ozdoba Obozu z decorations) albo cosmetics (zimowy zestaw z 24. dnia, przedmioty z event: winter w data/cosmetics.json, 1044.2 B). quests: zimowe zadania (1044.4) w dniach zimowego Obozu, w czwartej zakładce zadań narratora: explore (gałązki jodły, jedna co minutesPerPiece minut wyprawy), fish (ryba fish z Rybołówstwa, a przed jej poziomem dowolna ryba) i cook (dowolna potrawa z Gotowania); za każde timePoints i złoto za goldMinutes minut wyprawy, a za wszystkie dostępne zadania dnia chest (packs: pakiety kart). Zadanie profesji, której postać jeszcze nie ma, jest zamknięte i nie liczy się do skrzyni. camp: od dnia first do dnia last miesiąca month Obóz jest zimowy (1044.3); poza tymi dniami zimowy wygląd ma tylko postać, która odebrała wszystkie okienka kalendarza i włączyła go w Ustawieniach (autor, 1.12.2026; sam wygląd, bez zasad pory roku). snow: gęstość śniegu padającego nad całą grą w dniach zimowego Obozu (src/client/snowfall.js; 1065, autor wybrał A: light, delikatny; heavy to gęstszy B), tylko z włączonymi animacjami gry; bez snow śnieg nie pada. decorations: ozdoby Obozu, które postać ma na zawsze od dnia ich okienka i które stoją w Obozie cały rok, dopóki ich nie wyłączy w „Ozdobach Obozu” (autor, 1.12.2026); art: obrazek w src/client/art/winter (podłaźniczka B i snopek D z 1044.3a i 1044.3b), gender: rodzaj nazwy (f albo m) dla słów przełącznika. texts: słowa okna kalendarza i jego zakładki, „Ozdób Obozu” (decor…) i przełącznika „Zimowy wygląd” w Ustawieniach (look…).",
   "calendar": {
     "month": 12,
     "first": 1,
@@ -44,22 +44,23 @@
     "chest": { "packs": 1 }
   },
   "decorations": {
-    "podlaznniczka": { "name": "Podłaźniczka", "art": "podlaznniczka" },
-    "snopek": { "name": "Snopek", "art": "snopek" }
+    "podlaznniczka": { "name": "Podłaźniczka", "art": "podlaznniczka", "gender": "f" },
+    "snopek": { "name": "Snopek", "art": "snopek", "gender": "m" }
   },
   "texts": {
     "title": "Szczodre Gody",
-    "lead": "Od 1 do 24 grudnia codziennie jedna nagroda za wejście do gry. Kto odbierze wszystkie 24 okienka, dostaje 24. dnia zimowy zestaw. Opuszczony dzień przepada.",
+    "lead": "Od 1 do 24 grudnia codziennie jedna nagroda za wejście do gry. Kto odbierze wszystkie 24 okienka, dostaje 24. dnia zimowy zestaw i zimowy wygląd gry na cały rok. Opuszczony dzień przepada.",
     "days": "Dni kalendarza",
     "dayName": "{day} gru",
     "take": "Odbierz nagrodę z {day} grudnia",
     "taken": "Odebrane. Wróć jutro po kolejne okienko.",
     "done": "Kalendarz odebrany do końca. Szczodrych Godów!",
+    "doneFull": "Wszystkie okienka odebrane. Szczodrych Godów! W nagrodę masz też zimowy wygląd gry: po grudniu włączysz go w Ustawieniach.",
     "missed": "przepadło",
     "decoration": "Ozdoba",
     "set": "Zimowy zestaw",
     "scroll": "Zwój",
-    "decorationGot": "{name} stanie w Twoim Obozie i postoi tam do końca grudnia.",
+    "decorationGot": "{name} stanie w Twoim Obozie i zostanie w nim na zawsze.",
     "setGot": "Zimowy zestaw jest Twój: ramka Szron, tło Szczodre Gody i aura Śnieżyca czekają w Sklepie Systemu, gotowe do założenia.",
     "closed": "Kalendarz Szczodrych Godów czeka od 1 do 24 grudnia.",
     "alreadyTaken": "Dzisiejsze okienko jest już otwarte. Wróć jutro.",
@@ -86,7 +87,14 @@
     "questDish": "Przygotuj potrawę w Systemowej Kuchni",
     "questLocked": "Od {level}. poziomu postaci",
     "questsChest": "Za wszystkie zimowe zadania dnia czeka pakiet kart.",
-    "questsNote": "Zimowe zadania są codziennie przez cały grudzień i nie da się ich przelosować."
+    "questsNote": "Zimowe zadania są codziennie przez cały grudzień i nie da się ich przelosować.",
+    "decorTitle": "Ozdoby Obozu",
+    "decorLine": "Zostają z Tobą na zawsze. Wybierz, które stoją w Twoim Obozie.",
+    "decorFrom": "Nagroda z kalendarza Szczodrych Godów, {day}\u00a0grudnia.",
+    "decorNone": "Nie masz takiej ozdoby.",
+    "lookLabel": "Zimowy wygląd",
+    "lookHint": "Obóz i Osada pod śniegiem także po grudniu, z lampkami przy ognisku i padającymi płatkami. Zmienia się tylko wygląd gry.",
+    "lookLocked": "Zimowy wygląd dostaniesz za wszystkie 24 okienka kalendarza Szczodrych Godów."
   },
   "andrzejki": {
     "$comment": "Andrzejki: Wieczór wróżb (1082 C, 1083 C, 1084 A i B; src/engine/andrzejki.js, src/server/andrzejki.js). W miesiącu month: dnia days[].day od godziny from (czas polski) do północy jeden wieczór wróżb danego rodzaju (kind: wax to lanie wosku, cups to trzy kubki); każda postać wróży raz każdego wieczoru, u Zaklinaczki w Osadzie, więc tylko postać, która może wejść do Osady (inaczej odmowa locked z poziomem Osady). Wróżba to jeden z omens, losowany z ziarna serwera: przez hours godzin dodaje value procent do jednego rodzaju premii tygodni (kind jak w weeks.json: xp, gold, items, materials, profession-xp, herbs, rest, reputation), a od razu daje reward: Punkty Czasu (timePoints), złoto z goldMinutes minut wyprawy na poziomie postaci (zaokrąglone do goldRound) albo pakiety kart (packs). Z kształtem przychodzą słowa wróżby dla gracza: jedna z fortunes, losowana z tego samego ziarna, a jej numer (line) zapisuje się przy wróżbie. Wróżby w oba wieczory jednego roku dają tło portretu background (z cosmetics.json, tylko z wydarzenia) i dopisują do feats postaci feat, z którego liczy się osiągnięcie z tytułem (achievements.json). Wersja testowa (ANDRZEJKI: test) gra każdy dzień od północy: nieparzysty jak lanie wosku, parzysty jak trzy kubki.",

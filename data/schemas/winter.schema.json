@@ -168,14 +168,15 @@
       }
     },
     "decorations": {
-      "description": "Ozdoby Obozu z kalendarza: nazwa i obrazek w src/client/art/winter (bez .png).",
+      "description": "Ozdoby Obozu z kalendarza: nazwa, obrazek w src/client/art/winter (bez .png) i rodzaj nazwy (f albo m) dla słów przełącznika w „Ozdobach Obozu”. Postać ma je na zawsze od dnia ich okienka.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "name",
-          "art"
+          "art",
+          "gender"
         ],
         "properties": {
           "name": {
@@ -185,6 +186,13 @@
           "art": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "f",
+              "m"
+            ]
           }
         }
       }
@@ -231,7 +239,15 @@
         "saleClosed",
         "saleOwned",
         "saleUnknown",
-        "salePoints"
+        "salePoints",
+        "doneFull",
+        "decorTitle",
+        "decorLine",
+        "decorFrom",
+        "decorNone",
+        "lookLabel",
+        "lookHint",
+        "lookLocked"
       ],
       "properties": {
         "title": {
@@ -360,6 +376,31 @@
         "salePoints": {
           "type": "string",
           "pattern": "\\{price\\}"
+        },
+        "doneFull": {
+          "type": "string"
+        },
+        "decorTitle": {
+          "type": "string"
+        },
+        "decorLine": {
+          "type": "string"
+        },
+        "decorFrom": {
+          "type": "string",
+          "pattern": "\\{day\\}"
+        },
+        "decorNone": {
+          "type": "string"
+        },
+        "lookLabel": {
+          "type": "string"
+        },
+        "lookHint": {
+          "type": "string"
+        },
+        "lookLocked": {
+          "type": "string"
         }
       }
     },

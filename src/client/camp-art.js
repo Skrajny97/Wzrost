@@ -616,40 +616,37 @@ function board(level, tall, winter = false) {
   return src ? pictureBoard(src, tall, winter && src.includes('-winter/')) : vectorBoard(tall);
 }
 
-// The winter camp's touches over the board (1044.3, Szczodre Gody), above
-// the buildings so that nothing hides them: a string of lights on two poles
-// over the campfire, twinkling one after another (styles.css, .camp-light;
-// still with the game's calm look, motion.js), and the decorations of the
-// calendar's days taken (data/winter.json, decorations) by the fire: the
-// podłaźniczka hanging from the string, the snopek standing beside the fire.
-// In the board's units, moved down with the plots on the taller boards.
+// The camp's touches over the board, above the buildings so that nothing
+// hides them: the camp's decorations the character keeps on
+// (character.campDecorations, data/winter.json decorations), all year, by
+// the campfire: the podłaźniczka hanging from a string on two poles, the
+// snopek standing beside the fire (the author, 1.12.2026: „zostaje ona z
+// nim na zawsze”). In the winter look (`winter`, 1044.3, Szczodre Gody)
+// the string carries lights, twinkling one after another (styles.css,
+// .camp-light; still with the game's calm look, motion.js), with or without
+// the podłaźniczka; outside it the string and its poles stand only to hold
+// her, without lights. In the board's units, moved down with the plots on
+// the taller boards.
 const LIGHT_COLORS = ['#ffd56b', '#ff7a5c', '#8ee6a8', '#8cc4ff'];
-const WINTER_POLES = { left: 146, right: 222, top: 206, sag: 224, ground: 276 };
-const WINTER_SPOTS = {
+const STRING_POLES = { left: 146, right: 222, top: 206, sag: 224, ground: 276 };
+const DECORATION_SPOTS = {
   // Hanging from the string, its top at the string.
   podlaznniczka: { at: 0.18, size: 28 },
-  // Standing on the snow right of the fire, its middle at x, y.
+  // Standing on the ground right of the fire, its middle at x, y.
   snopek: { x: 214, y: 262, size: 26 },
 };
-function winterTouches(tall, decorations = []) {
+// The touches' markup: `things` (the poles, the string and the
+// decorations), `lights` (the string's lights, in the winter look only).
+export function campTouches(tall, decorations = [], winter = false) {
   const y = (value) => stretchY(value, tall);
-  const { left, right, top, sag, ground } = WINTER_POLES;
+  const { left, right, top, sag, ground } = STRING_POLES;
   const point = (t) => {
     const a = 1 - t;
     return { x: a * a * left + 2 * a * t * ((left + right) / 2) + t * t * right, y: a * a * y(top) + 2 * a * t * y(sag) + t * t * y(top) };
   };
-  const string = `M${left} ${y(top)} Q${(left + right) / 2} ${y(sag)} ${right} ${y(top)}`;
-  const lights = Array.from({ length: 11 }, (_, index) => {
-    const at = point((index + 1) / 12);
-    const color = LIGHT_COLORS[index % LIGHT_COLORS.length];
-    const cx = at.x.toFixed(1);
-    const cy = (at.y + 1.6).toFixed(1);
-    return `<g class="camp-light camp-light--${index}"><circle cx="${cx}" cy="${cy}" r="5.5" fill="${color}" opacity="0.22"></circle><circle cx="${cx}" cy="${cy}" r="3" fill="${color}" opacity="0.5"></circle><circle cx="${cx}" cy="${cy}" r="1.7" fill="#fffbe8"></circle></g>`;
-  }).join('');
-  const poles = [left, right].map((x) => `<path d="M${x} ${y(top) - 2} V${y(ground)}" stroke="${WOOD}" stroke-width="2.2" stroke-linecap="round"></path>`).join('');
   const standing = decorations
     .map((id) => {
-      const spot = WINTER_SPOTS[id];
+      const spot = DECORATION_SPOTS[id];
       const src = spot && winterDecorationArt(id);
       if (!src) return '';
       const at = typeof spot.at === 'number' ? point(spot.at) : null;
@@ -658,6 +655,19 @@ function winterTouches(tall, decorations = []) {
       return `<image href="${src}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${spot.size}" height="${spot.size}"></image>`;
     })
     .join('');
+  const strung = winter || decorations.some((id) => typeof DECORATION_SPOTS[id]?.at === 'number' && winterDecorationArt(id));
+  if (!strung) return { things: standing, lights: '' };
+  const lights = winter
+    ? Array.from({ length: 11 }, (_, index) => {
+        const at = point((index + 1) / 12);
+        const color = LIGHT_COLORS[index % LIGHT_COLORS.length];
+        const cx = at.x.toFixed(1);
+        const cy = (at.y + 1.6).toFixed(1);
+        return `<g class="camp-light camp-light--${index}"><circle cx="${cx}" cy="${cy}" r="5.5" fill="${color}" opacity="0.22"></circle><circle cx="${cx}" cy="${cy}" r="3" fill="${color}" opacity="0.5"></circle><circle cx="${cx}" cy="${cy}" r="1.7" fill="#fffbe8"></circle></g>`;
+      }).join('')
+    : '';
+  const string = `M${left} ${y(top)} Q${(left + right) / 2} ${y(sag)} ${right} ${y(top)}`;
+  const poles = [left, right].map((x) => `<path d="M${x} ${y(top) - 2} V${y(ground)}" stroke="${WOOD}" stroke-width="2.2" stroke-linecap="round"></path>`).join('');
   return { things: `${poles}<path d="${string}" fill="none" stroke="#2c2a24" stroke-width="0.9"></path>${standing}`, lights };
 }
 
@@ -749,14 +759,16 @@ export function plotMarkup(buildingId, { level, building = false, tier: own }) {
 export const boardArt = (level = 1, tall = false, range = null, winter = false) =>
   svgElement(range ? `0 ${range[0]} ${BOARD_WIDTH} ${range[1] - range[0]}` : `0 0 ${BOARD_WIDTH} ${boardHeight(tall)}`, 'camp-board-art', board(level, tall, winter));
 
-// The winter camp's lights and decorations (the character's winterCamp),
-// in layers of their own over the buildings of the board or of its part
-// (`range`): the poles and the decorations, which take the light of the
-// hour as the buildings do, and the lights, which keep shining at night.
-export function winterArt(tall, decorations = [], range = null) {
+// The camp's touches (campTouches: the decorations kept on and, in the
+// winter look, the lights) in layers of their own over the buildings of the
+// board or of its part (`range`): the poles and the decorations, which take
+// the light of the hour as the buildings do, and the lights, which keep
+// shining at night. Nothing where there is nothing to draw.
+export function campTouchesArt(tall, decorations = [], range = null, winter = false) {
+  const { things, lights } = campTouches(tall, decorations, winter);
+  if (!things) return null;
   const view = range ? `0 ${range[0]} ${BOARD_WIDTH} ${range[1] - range[0]}` : `0 0 ${BOARD_WIDTH} ${boardHeight(tall)}`;
-  const { things, lights } = winterTouches(tall, decorations);
-  return [svgElement(view, 'camp-winter-art', things), svgElement(view, 'camp-winter-art camp-winter-lights', lights)];
+  return [svgElement(view, 'camp-touches-art', things), lights ? svgElement(view, 'camp-touches-art camp-touches-lights', lights) : null];
 }
 
 // The Warownia's board on a computer (screens/camp.js) in two parts side by

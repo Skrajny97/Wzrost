@@ -1612,6 +1612,10 @@
     "0.5.73": {
       "title": "Version 0.5.73",
       "body": "- Bug fix: taking a window of the Generous Feast calendar wiped the day's progress in the winter quests, such as fir branches gathered on a trip. Now the progress stays."
+    },
+    "0.5.76": {
+      "title": "Version 0.5.76",
+      "body": "- Decorations from the Generous Feast calendar stay in your Camp for good, also after December. Under the Camp's board there is a new section, “Camp decorations”: switch each decoration you won on or off there.\n- Whoever takes all 24 windows of the calendar gets a “Winter look” switch in the Settings: the Camp and the Settlement under snow after December too. Only the look of the game changes."
     }
   }
 }

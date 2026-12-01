@@ -5847,20 +5847,21 @@ a.camp-level-button {
   outline-offset: 2px;
 }
 
-/* The winter camp's layer over the buildings (camp-art.js, winterArt):
-   lights by the campfire and the calendar's decorations; taps go through. */
-.camp-winter-art {
+/* The camp's touches over the buildings (camp-art.js, campTouchesArt):
+   the decorations kept on, all year, and in the winter look the lights by
+   the campfire; taps go through. */
+.camp-touches-art {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.camp-winter-art image {
+.camp-touches-art image {
   image-rendering: pixelated;
 }
 
-/* The winter camp's lights by the campfire (camp-art.js, winterTouches):
+/* The winter camp's lights by the campfire (camp-art.js, campTouches):
    each bulb glows and dims in its turn; still with the game's calm look
    (motion.js). */
 .camp-light {
@@ -5871,7 +5872,7 @@ a.camp-level-button {
   50% { opacity: 0.55; }
 }
 /* Each light of the winter string twinkles a little after the one before
-   (winterTouches in camp-art.js): the page's CSP blocks a style attribute in
+   (campTouches in camp-art.js): the page's CSP blocks a style attribute in
    the markup, so the delays are classes. */
 .camp-light--0 {
   animation-delay: 0.00s;
@@ -5927,17 +5928,17 @@ a.camp-level-button {
    glow stronger at dusk and at night. */
 .camp-board--dawn .camp-board-art,
 .camp-board--dawn .camp-plot-art,
-.camp-board--dawn .camp-winter-art:not(.camp-winter-lights) {
+.camp-board--dawn .camp-touches-art:not(.camp-touches-lights) {
   filter: brightness(1.04) sepia(0.18) saturate(1.1);
 }
 .camp-board--dusk .camp-board-art,
 .camp-board--dusk .camp-plot-art,
-.camp-board--dusk .camp-winter-art:not(.camp-winter-lights) {
+.camp-board--dusk .camp-touches-art:not(.camp-touches-lights) {
   filter: brightness(0.82) sepia(0.3) saturate(1.15);
 }
 .camp-board--night .camp-board-art,
 .camp-board--night .camp-plot-art,
-.camp-board--night .camp-winter-art:not(.camp-winter-lights) {
+.camp-board--night .camp-touches-art:not(.camp-touches-lights) {
   filter: brightness(0.62) saturate(0.75);
 }
 /* Over the plot's picture; the fire sits lower in a smaller look. */
@@ -6180,6 +6181,82 @@ a.camp-level-button {
 .build-queue-time {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* „Ozdoby Obozu” under the camp's board (camp-decorations.js), folded at
+   first: each decoration owned with its picture on a dark patch of the
+   glade, its name, where it came from and its switch, under the words on a
+   phone and beside them where there is room; a decoration turned off is
+   greyed. */
+.camp-decor-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.camp-decor-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-areas:
+    'art text'
+    'art switch';
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+}
+
+.camp-decor-item + .camp-decor-item {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.camp-decor-art {
+  grid-area: art;
+  align-self: start;
+  width: 56px;
+  height: 56px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: radial-gradient(ellipse at 50% 60%, #2d3b24, #1a2416 70%);
+  image-rendering: pixelated;
+}
+
+.camp-decor-text {
+  grid-area: text;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.camp-decor-name {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.camp-decor-from {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.camp-decor-switch {
+  grid-area: switch;
+  justify-self: start;
+}
+
+.camp-decor-item--off .camp-decor-art {
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+
+@media (min-width: 480px) {
+  .camp-decor-item {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-areas: 'art text switch';
+  }
 }
 
 /* What a production building's store holds: a tap collects it. */

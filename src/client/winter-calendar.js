@@ -53,10 +53,12 @@ function rewardLines(day) {
 
 /**
  * The window of the calendar: `view` { today: today's day (1–24), taken:
- * whether today's reward is taken, days: [{ day, state: 'taken' | 'missed'
- * | 'today' | 'later', gold, timePoints, systemPoints, packs, potion,
- * scroll, decoration, cosmetics }] }; `take` takes today's reward; `note`
- * what it gave, said under the windows.
+ * whether today's reward is taken, full: whether no day was missed, days:
+ * [{ day, state: 'taken' | 'missed' | 'today' | 'later', gold, timePoints,
+ * systemPoints, packs, potion, scroll, decoration, cosmetics }] }; `take`
+ * takes today's reward; `note` what it gave, said under the windows. The
+ * last window taken with none missed says that the winter look of the game
+ * is the character's now (doneFull: „Zimowy wygląd” in the Ustawienia).
  * @param {Record<string, any>} view
  * @param {() => Promise<void>} take
  * @param {string | null} [note]
@@ -91,7 +93,7 @@ export function openWinter(view, take, note = null) {
     h('ol', { class: 'streak-days winter-days', 'aria-label': words().days }, view.days.map(tile)),
     note && h('p', { class: 'sheet-text winter-note', text: note }),
     view.taken
-      ? h('p', { class: 'sheet-text streak-done', text: view.today === last ? words().done : words().taken })
+      ? h('p', { class: 'sheet-text streak-done', text: view.today === last ? (view.full ? words().doneFull : words().done) : words().taken })
       : h('button', { type: 'button', class: 'button button--system', text: t(words().take, { day: view.today }), onClick: (event) => withButton(event.currentTarget, take) }),
     salePart(view),
     view.taken && h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet }),
