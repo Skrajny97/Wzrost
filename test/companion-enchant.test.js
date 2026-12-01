@@ -236,7 +236,6 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal((await post('imbue', on('weapon', { element: 'fire' }))).status, 200);
     assert.deepEqual((await settlement()).reforge.pending.options, pending.options);
 
-    const before = await hired();
     const chosen = await post('reforge/choose', { option: 2 });
     assert.equal(chosen.status, 200, JSON.stringify(chosen.data));
     assert.deepEqual([chosen.data.result.itemId, chosen.data.result.old, chosen.data.result.new], [ID('weapon'), pending.old, pending.options[2]]);
@@ -244,9 +243,10 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.deepEqual([after.affixes[0], after.reforged, after.imbue.element], [waiting.options[2], 1, 'fire']);
     assert.equal((await stored()).pending, undefined);
     assert.equal((await post('reforge/choose', { option: 0 })).data.error.code, 'no_choice');
-    // The companion's numbers count the affix kept.
+    // The companion's numbers count the affix kept. (Not that they changed:
+    // the drawn affix may give the same points as the one before, and the
+    // deploy of 1.12.2026 failed on such a draw.)
     assert.deepEqual((await hired()).stats, await counted());
-    assert.notDeepEqual((await hired()).stats.points, before.stats.points);
     // Paid once for the reforging and once for the element.
     assert.equal((await row()).gold, GOLD - reforgeCost(sword(), 0, content).gold - imbueCost(first, 'fire', content).gold);
   });
