@@ -1970,6 +1970,11 @@
       "id": "0.5.62",
       "title": "Wersja 0.5.62",
       "body": "- Drużyna to teraz Przymierze. Każdy sprzymierzeniec wyrusza sam, kiedy chce: w Walce zaznacz „Z przymierzem”, a System przywoła echa pozostałych, takich, jacy są w chwili „Wyrusz”. Nikt nie musi być w grze ani czekać na lidera.\n- Doświadczenie, złoto i łupy z takiej wyprawy dostajesz tylko Ty. Każde echo zabiera 4,5% doświadczenia, więc w trójkę tracisz 9%, a nie 36% jak dotąd. Raport, przewijanie czasu i pełny plecak działają jak na wyprawie w pojedynkę.\n- Widełki: poziomy klasy mogą się różnić najwyżej o 30, a gdy niższy z nich jest powyżej 100., najwyżej o 50. Echo sprzymierzeńca spoza widełek nie pójdzie, ale on sam zostaje w przymierzu.\n- Założyciel przymierza zaprasza i usuwa sprzymierzeńców. Wieża Drużyn nazywa się teraz Wieżą Przymierzy.\n- Najemników w Karczmie już nie ma. Najęci najemnicy dostali od razu całą zapłatę."
+    },
+    {
+      "id": "0.5.63",
+      "title": "Wersja 0.5.63",
+      "body": "- Portal Materiałów: „Do oporu” od niskiego stopnia kończył się błędem serwera, gdy seria zebrała bardzo dużo rodzajów materiałów. Już działa, a przy błędzie niczego nie straciłeś."
     }
   ]
 }

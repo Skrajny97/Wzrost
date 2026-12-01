@@ -22,11 +22,11 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { trimReports } from './reports.js';
+import { addedStacks } from './trades.js';
 import { weekFor } from './weeks.js';
 import { sourceFamePoints } from './fame.js';
 
 const rules = () => content().portals;
-const path = (key) => `$."${key}"`;
 
 function requireUnlocked(row) {
   if (!isUnlocked('portals', row.level, content())) {
@@ -114,16 +114,20 @@ function portalOf(body) {
 }
 
 // The loot into its stores: camp resources, materials and parts, each added
-// to what is there, as SQL for the characters' UPDATE.
+// to what is there, as SQL for the characters' UPDATE. A store's stacks go
+// in as one JSON object (addedStacks), one bound value however many kinds:
+// with three a kind, "Do oporu" in the Portal Materiałów from stage 1 at
+// level 129 (93 kinds of materials) went past D1's 100 in a statement, a
+// server error at every tap (a player, 1.12.2026).
 function storesSql({ resources, materials, parts }) {
   const stores = [
-    ['resources', Object.entries(resources)],
-    ['materials', Object.entries(materials)],
-    ['parts', Object.entries(parts)],
-  ].filter(([, found]) => found.length > 0);
+    ['resources', resources],
+    ['materials', materials],
+    ['parts', parts],
+  ].filter(([, found]) => Object.keys(found).length > 0);
   return {
-    sql: stores.map(([column, found]) => `, ${column} = json_set(${column}, ${found.map(() => `?, COALESCE(json_extract(${column}, ?), 0) + ?`).join(', ')})`).join(''),
-    binds: stores.flatMap(([, found]) => found.flatMap(([key, count]) => [path(key), path(key), count])),
+    sql: stores.map(([column]) => `, ${column} = ${addedStacks(column)}`).join(''),
+    binds: stores.map(([, found]) => JSON.stringify(found)),
   };
 }
 
