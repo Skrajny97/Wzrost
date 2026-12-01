@@ -62,12 +62,14 @@ export async function readBody(request, limit, tooLarge = bodyTooLarge()) {
   return bytes;
 }
 
-export async function readJson(request) {
+// `limit`: the most bytes the body may have, 4 KB unless a handler takes
+// more (the admin's long chat messages, chat.js sendChat).
+export async function readJson(request, limit = MAX_BODY_BYTES) {
   const type = request.headers.get('Content-Type') ?? '';
   if (!type.toLowerCase().startsWith('application/json')) {
     throw new ApiError(415, 'unsupported_media_type', 'Nieprawidłowy format danych.');
   }
-  const text = new TextDecoder().decode(await readBody(request, MAX_BODY_BYTES, bodyTooLarge()));
+  const text = new TextDecoder().decode(await readBody(request, limit, bodyTooLarge()));
 
   let data;
   try {

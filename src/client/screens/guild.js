@@ -30,6 +30,7 @@
 // parts' words come in it from the server.
 
 import { placeArt } from '../art.js';
+import { chatLength } from '../chat-length.js';
 import { channelRead, checkGuildTodo, guildSeen, guildTodoNews, noticeNews, onChatNews } from '../chat-news.js';
 import { $, fill, h, icon } from '../dom.js';
 import { dateTimeFormat, formatNumber, timeFormat } from '../format.js';
@@ -250,17 +251,30 @@ function mountGuild(container) {
   // chat of its own (src/server/chat.js, "notice"), its newest announcement
   // first and the ones before folded. Its leader and deputies write there;
   // an announcement of another player may be reported to the moderation, as
-  // any message of the chat. Seen, it puts out the dot of the first tab.
+  // any message of the chat, and one's own deleted (1.12.2026,
+  // src/server/chat.js deleteChat). Seen, it puts out the dot of the first
+  // tab.
   function noticeBoard(guildId) {
     const box = h('section', { class: 'card guild-notices', 'aria-labelledby': 'guild-notices-title' });
     box.dataset.guild = String(guildId);
     let messages = null;
     let failure = null;
-    const most = state.content.chat?.rules?.maxLength ?? 500;
-    const field = h('textarea', { class: 'bug-text guild-notice-field', maxlength: String(most), rows: '3', placeholder: t('Nowe ogłoszenie dla całej gildii'), 'aria-label': t('Nowe ogłoszenie dla całej gildii') });
+    // The most signs of an announcement, as of a message of the chat: the
+    // admin's more, its links' addresses beyond them; counted as the server
+    // counts them (../chat-length.js).
+    const admin = Boolean(state.user?.author);
+    const chat = state.content.chat ?? {};
+    const most = (admin ? chat.adminMaxLength : chat.maxLength) ?? 500;
+    const field = h('textarea', {
+      class: 'bug-text guild-notice-field',
+      maxlength: String((admin ? chat.linkMaxLength : chat.maxLength) ?? most),
+      rows: '3',
+      placeholder: t('Nowe ogłoszenie dla całej gildii'),
+      'aria-label': t('Nowe ogłoszenie dla całej gildii'),
+    });
     const count = h('p', { class: 'muted guild-notice-count', text: `0 / ${most}` });
     field.addEventListener('input', () => {
-      count.textContent = `${Array.from(field.value).length} / ${most}`;
+      count.textContent = `${chatLength(field.value, admin)} / ${most}`;
     });
     const when = (at) => {
       const time = new Date(at);
@@ -286,6 +300,27 @@ function mountGuild(container) {
                 if (!(await confirmAction({ title: t('Zgłosić to ogłoszenie?'), text: t('Moderacja przeczyta ogłoszenie i zdecyduje, czy je zdjąć.'), confirmLabel: t('Zgłoś') }))) return;
                 await call('POST', '/api/chat/report', { messageId: message.id });
                 toast(t('Zgłoszone. Dziękujemy.'));
+              }),
+          }),
+        // One's own, gone from the board for everyone once the player says
+        // so again, as a message of the chat.
+        message.own &&
+          h('button', {
+            type: 'button',
+            class: 'guild-notice-report',
+            text: t('Usuń'),
+            onClick: (event) =>
+              withButton(event.currentTarget, async () => {
+                const sure = await confirmAction({
+                  title: t('Usunąć ogłoszenie?'),
+                  text: t('Ogłoszenie zniknie z tablicy u wszystkich. Tego nie da się cofnąć.'),
+                  confirmLabel: t('Usuń'),
+                  danger: true,
+                });
+                if (!sure) return;
+                await call('POST', '/api/chat/delete', { messageId: message.id });
+                toast(t('Ogłoszenie usunięte.'));
+                await load();
               }),
           }),
       );

@@ -564,15 +564,6 @@ const BEATS = {
   'settlement-tavern-mug': { place: mark('tavern-mug'), tab: mark('tavern-tab-mug'), when: onPlace('tavern') },
   'settlement-tavern-hire': { place: mark('tavern-companions'), tab: mark('tavern-tab-companions'), when: onPlace('tavern') },
   'settlement-tavern-quarters': { place: mark('tavern-quarters'), tab: mark('tavern-tab-companions'), when: onPlace('tavern') },
-  // The Najemnicy (643), once they open for the character (25th level).
-  // Gone since 1.12.2026 (the new Drużyny), so the line never comes now:
-  // the character has no `mercenaries` any more. Its recording stays until
-  // the author decides on the voiced line (DECISIONS.md, „Nowe drużyny”).
-  'settlement-tavern-mercenaries': {
-    place: mark('tavern-mercenaries'),
-    tab: mark('tavern-tab-mercenaries'),
-    when: (hash, read) => Boolean(state.character.mercenaries) && onPlace('tavern')(hash, read),
-  },
   // The Tablica zleceń's Poszukiwani (644).
   'settlement-board-wanted': { place: mark('board-wanted'), tab: mark('board-tab-wanted'), when: onPlace('board') },
   'settlement-enchanter-affix': { place: mark('enchanter-services'), when: onPlace('enchanter') },

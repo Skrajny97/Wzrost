@@ -1576,6 +1576,10 @@
     "0.5.63": {
       "title": "Version 0.5.63",
       "body": "- Material Portal: “Max” from a low stage ended in a server error when the series gathered very many kinds of materials. It works now, and you lost nothing to the error."
+    },
+    "0.5.64": {
+      "title": "Version 0.5.64",
+      "body": "- Chat: you can now remove your own message. Tap it and choose “Remove message”. A few seconds later it is gone for everyone.\n- While you write a message, a character counter shows on the field's frame, e.g. “61/500”.\n- A guild leader or deputy can also remove their own announcement in the Guild.\n- The narrator now speaks of the Pact instead of the Party. The new recordings of those lines will come soon; until then the narrator only shows them."
     }
   }
 }

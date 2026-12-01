@@ -16,7 +16,8 @@
 // content made by players, every message can be reported, a player can
 // hide the messages of another, a message reported by a few players goes
 // down until the moderation looks at it, and the moderation takes messages
-// down and silences accounts. The moderation is the author's account (the
+// down and silences accounts. A player takes its own messages down too
+// (deleteChat). The moderation is the author's account (the
 // admin) and the accounts the author names moderators in the author's
 // panel; the chat marks their characters. "@" and a character's whole name
 // tag it in a message (mentions.js). Where English is on, a message in the
@@ -235,8 +236,10 @@ export function cleanText(raw, { admin = false } = {}) {
   if (typeof raw !== 'string') throw new ApiError(400, 'empty', 'Napisz wiadomość.');
   const text = raw.normalize('NFC').replace(INVISIBLE, '').replace(CONTROL, ' ').replace(/\s+/g, ' ').trim();
   if (!text) throw new ApiError(400, 'empty', 'Napisz wiadomość.');
-  // The admin writes longer (the author, 14.11.2026: "500 dla wszystkich i
-  // 1000 z pozycji admina").
+  // The admin writes much longer (the author, 1.12.2026: „admin powinien
+  // mieć nieograniczoną albo bardzo dużą liczbę znaków”; 500 for everyone
+  // else since 14.11.2026). The page's counter by the line to write in
+  // counts the same way (src/client/chat-length.js).
   const { maxLength, adminMaxLength, linkMaxLength } = content().chat.rules;
   const limit = admin ? adminMaxLength : maxLength;
   const shown = admin ? text.replace(ADMIN_LINK, (whole, label) => label ?? whole) : text;
@@ -655,7 +658,11 @@ async function privateAllowed(db, userId, other) {
 // message refused tags nobody.
 export async function sendChat(context) {
   const { session, character, account, role, db } = await requireChatter(context);
-  const body = await readJson(context.request);
+  const admin = isAuthor(context.env, session.user);
+  // The admin's long message (1.12.2026) takes more than a request's usual
+  // 4 KB: its longest, each sign as long as JSON writes it at most (6
+  // bytes), and room for the rest of the request.
+  const body = await readJson(context.request, admin ? content().chat.rules.linkMaxLength * 6 + 1024 : undefined);
   const other = Number.isInteger(body.with) ? await partnerOf(db, character, body.with, session.userId) : null;
   // The channel of the character's guild or party, kept with its id, or
   // the moderation's.
@@ -665,7 +672,7 @@ export async function sendChat(context) {
   const { userId } = session;
   if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
   if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
-  const text = cleanText(body.text, { admin: isAuthor(context.env, session.user) });
+  const text = cleanText(body.text, { admin });
   if (other) await privateAllowed(db, userId, other);
   const offered = await offeredItems(db, channel, character.id, body.items);
   const items = offered && JSON.stringify(offered);
@@ -898,6 +905,30 @@ export async function unblockInChat(context) {
   return json({ blocked: (await blockedList(db, session.userId).all()).results });
 }
 
+// POST /api/chat/delete {messageId}: the player takes down a message of its
+// own (the author, 1.12.2026: „Potrzebujemy możliwości usuwania wiadomości
+// na czacie”), in any channel it reads and in a private conversation: one a
+// character of its account wrote (as the page marks one's own, `own`), not
+// a line of the System, silenced or not. It goes down for everyone as a
+// message the moderation takes down (hidden_at: the pages that show it drop
+// it at their next asking, its tags light nothing, a conversation of it
+// alone leaves the tabs), and off the pin of its guild's channel. Its
+// reports stay for the moderation, which sees it as deleted by its writer
+// (deleted_at, chatReports), so deleting hides nothing from the moderation,
+// and the moderation's "keep" does not bring it back.
+export async function deleteChat(context) {
+  const { session, character, db } = await requireChatter(context);
+  const message = await namedMessage(db, await readJson(context.request), character);
+  if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie usuniesz.');
+  if (message.user_id !== session.userId) throw new ApiError(403, 'not_own', 'Usunąć możesz tylko własną wiadomość.');
+  if (message.hidden_at !== null) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');
+  await db.batch([
+    db.prepare('UPDATE chat_messages SET hidden_at = ?, deleted_at = ? WHERE id = ? AND hidden_at IS NULL').bind(context.now, context.now, message.id),
+    db.prepare('DELETE FROM chat_pins WHERE message_id = ?').bind(message.id),
+  ]);
+  return json({ deleted: message.id });
+}
+
 const pinRefused = () => new ApiError(403, 'no_lead', 'Przypinać i odpinać wiadomości mogą lider i zastępcy.');
 const pinChanged = () => new ApiError(409, 'guild_changed', 'Gildia zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
 
@@ -950,13 +981,14 @@ export async function unpinChat(context) {
 }
 
 // GET /api/chat/reports: for the moderation, the messages with reports not
-// decided yet, the longest waiting first; the admin also sees the login of
-// the account that wrote each.
+// decided yet, the longest waiting first, those their writers deleted since
+// marked (`deleted`, deleteChat); the admin also sees the login of the
+// account that wrote each.
 export async function chatReports(context) {
   const { role, db } = await requireModeration(context);
   const rows = await db
     .prepare(
-      `SELECT m.id, m.channel, m.name, m.text, m.created_at, m.hidden_at, u.login, u.google_sub, u.chat_moderator, u.chat_muted_until,
+      `SELECT m.id, m.channel, m.name, m.text, m.created_at, m.hidden_at, m.deleted_at, u.login, u.google_sub, u.chat_moderator, u.chat_muted_until,
          COUNT(*) AS reports, MIN(r.created_at) AS reported_at
        FROM chat_reports r JOIN chat_messages m ON m.id = r.message_id JOIN users u ON u.id = m.user_id
        WHERE r.closed_at IS NULL
@@ -976,6 +1008,7 @@ export async function chatReports(context) {
       guild: ofGuild(row.channel),
       createdAt: row.created_at,
       hidden: row.hidden_at !== null,
+      deleted: row.deleted_at !== null,
       reports: row.reports,
       reportedAt: row.reported_at,
       mutedUntil: row.chat_muted_until > context.now ? row.chat_muted_until : null,
@@ -985,9 +1018,10 @@ export async function chatReports(context) {
 
 // POST /api/chat/moderate {messageId, action}: the moderation's decision on
 // a message. "hide" takes it down, also off the pin of its guild's channel,
-// "keep" brings it back (not onto the pin), and both close its reports;
-// "muteDay" and "muteForever" silence the account that wrote it. A
-// moderator decides on no message of the admin or of another moderator.
+// "keep" brings it back (not onto the pin, and not one its writer deleted,
+// deleteChat), and both close its reports; "muteDay" and "muteForever"
+// silence the account that wrote it. A moderator decides on no message of
+// the admin or of another moderator.
 export async function moderateChat(context) {
   const { role, db } = await requireModeration(context);
   const body = await readJson(context.request);
@@ -998,7 +1032,7 @@ export async function moderateChat(context) {
   const mute = (until) => [db.prepare('UPDATE users SET chat_muted_until = MAX(COALESCE(chat_muted_until, 0), ?) WHERE id = ?').bind(until, message.user_id)];
   const actions = {
     hide: () => [db.prepare('UPDATE chat_messages SET hidden_at = COALESCE(hidden_at, ?) WHERE id = ?').bind(now, message.id), close, db.prepare('DELETE FROM chat_pins WHERE message_id = ?').bind(message.id)],
-    keep: () => [db.prepare('UPDATE chat_messages SET hidden_at = NULL WHERE id = ?').bind(message.id), close],
+    keep: () => [db.prepare('UPDATE chat_messages SET hidden_at = NULL WHERE id = ? AND deleted_at IS NULL').bind(message.id), close],
     muteDay: () => mute(now + DAY),
     muteForever: () => mute(FOREVER),
   };
