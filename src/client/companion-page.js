@@ -11,7 +11,7 @@
 // (companionPreview on the server, as the bag's comparison for the
 // character); and its skills and traits.
 
-import { companionBust, companionStanding, itemSprite } from './art.js';
+import { companionBust, itemSprite } from './art.js';
 import { bondLine, CAMP_HISTORY, classLine, dismissButton, giftButton, giftText, stayButton, talkButton, talksFold, woundedText } from './companions.js';
 import { fill, h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatPrecise } from './format.js';
@@ -253,12 +253,18 @@ export function mountCompanionPage(container, { params }) {
     );
   }
 
-  // Its equipment as the character's Ekwipunek: its whole figure over the
-  // forest in the portrait's frame, the slots in two columns beside it, the
-  // character's own order (data/slots.json) without the Rdzeń.
+  // Its equipment as the character's Ekwipunek: the forest in the
+  // portrait's frame and over it, where the character's whole figure
+  // stands, the companion's bust, big, filling the frame, never a whole
+  // figure (the author, 1.12.2026: „te portrety towarzyszy są tragiczne,
+  // trzeba je poprawić jakoś najlepiej usunąć i zostawic same popiersia -
+  // tak odroznic od gracza”, and on mock-up 1304: „usuwamy portret i
+  // dajemy duże popiersie”), so it tells at a glance from the character's
+  // own Ekwipunek; the slots in two columns over it, the character's own
+  // order (data/slots.json) without the Rdzeń.
   function gearCard(companion) {
-    const figure = companionStanding(companion.classId, companion.appearance);
-    const scenery = portrait(companion.classId, { figure: !figure });
+    const bust = companionBust(companion.classId, companion.appearance);
+    const scenery = portrait(companion.classId, { figure: false });
     scenery.setAttribute('preserveAspectRatio', 'xMidYMid slice');
     const slots = state.content.slots.filter((slot) => companion.wear.some((place) => place.slot === slot.id));
     const column = (side) =>
@@ -271,7 +277,18 @@ export function mountCompanionPage(container, { params }) {
       'section',
       { class: 'card companion-gear', 'aria-labelledby': 'companion-gear-title', 'data-guide': 'companion-gear' },
       h('h2', { class: 'card-title', id: 'companion-gear-title', text: t('Ekwipunek') }),
-      h('div', { class: 'portrait-wrap' }, h('div', { class: 'portrait companion-portrait' }, h('div', { class: 'portrait-art' }, scenery, figure), column('left'), column('right'))),
+      h(
+        'div',
+        { class: 'portrait-wrap' },
+        h(
+          'div',
+          { class: 'portrait companion-portrait' },
+          h('div', { class: 'portrait-art' }, scenery),
+          bust && h('div', { class: 'companion-portrait-stage', 'aria-hidden': 'true' }, bust),
+          column('left'),
+          column('right'),
+        ),
+      ),
       h('p', { class: 'muted small', text: t('Stuknij miejsce, żeby założyć przedmiot z plecaka, ulepszyć go albo zdjąć.') }),
       companion.away && h('p', { class: 'muted', text: companion.away }),
     );

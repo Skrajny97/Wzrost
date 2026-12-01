@@ -1097,15 +1097,6 @@ export function companionBust(classId, appearance) {
     ? h('img', { src: `/art/companions/${id}.png`, alt: '', width: 96, height: 128, class: 'sprite companion-bust', decoding: 'async', draggable: 'false' })
     : null;
 }
-// A companion's whole figure in the frame of a portrait, as the character
-// stands on its Ekwipunek: on the companion's own page (companion-page.js,
-// 1287 B), or null while it has none.
-export function companionStanding(classId, appearance) {
-  const id = `${classId}-${appearance}`;
-  if (!available['companion-portraits'].has(id)) return null;
-  const { width, height } = SPRITES['companion-portraits'];
-  return h('img', { src: `/art/companion-portraits/${id}.png`, alt: '', width, height, class: 'sprite sprite--portrait', decoding: 'async', draggable: 'false' });
-}
 // A companion's whole figure for fights, as a bust centred on its face like
 // a class portrait in the arena, or null while it has none.
 export function companionPortrait(classId, appearance) {

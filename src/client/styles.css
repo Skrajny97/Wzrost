@@ -32458,3 +32458,24 @@ button.core-socket:focus-visible {
 .companion-actions {
   flex-wrap: wrap;
 }
+
+/* The companion's Ekwipunek: its bust, never a whole figure (the author,
+   1.12.2026: „zostawic same popiersia - tak odroznic od gracza”, and on
+   mock-up 1304: „usuwamy portret i dajemy duże popiersie”), big, where the
+   character's figure stands on its own Ekwipunek: the whole frame, the
+   bust's 3:4 as the frame's, over the forest and under the slots, at full
+   strength and pixel by pixel. */
+.companion-portrait-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.companion-portrait-stage .companion-bust {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  image-rendering: pixelated;
+}
