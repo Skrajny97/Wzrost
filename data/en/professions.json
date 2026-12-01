@@ -529,6 +529,12 @@
       "pendingCore": [
         "The stone ({gem}) is waiting: it goes into the Core once the character is back from the exploration."
       ],
+      "setCompanion": [
+        "{gem} is now set in the item {name} wears: {item}."
+      ],
+      "missingCompanion": [
+        "{name} no longer wears this item. The stone went back to the bag: {gem}."
+      ],
       "revealed": [
         "The System reveals new patterns: {patterns}"
       ],

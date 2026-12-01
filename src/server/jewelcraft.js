@@ -10,11 +10,17 @@
 // in the item at the end, the gem that was there before gone; called back
 // early, or with the item gone by then, the gem comes back. As every work,
 // by the character or by its Awatar Systemu (`avatar` in the request).
+// Since 1.12.2026 also in an item a hired companion wears (`companionId`
+// and `slot` in the request), kept in the Osada's record.
 
 import {
   addQuestProgress,
+  companionSettingItem,
+  companionSlots,
+  companionText,
   craftJewels,
   gemOf,
+  gemOnCompanion,
   itemName,
   jewelCost,
   jewelOrderMinutes,
@@ -24,6 +30,7 @@ import {
   professionState,
   nextGem,
   setMinutes,
+  settingMark,
   transmuteBlock,
   transmuteGems,
   weakerGem,
@@ -32,7 +39,8 @@ import { say } from '../engine/text.js';
 import { content } from './content.js';
 import { avatarMark, characterView, coreOf, currentHp, loadPlayer, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
-import { labyrinthOn } from './features.js';
+import { labyrinthOn, settlementOn } from './features.js';
+import { settlementOf } from './settlement.js';
 import { toHex } from './encoding.js';
 import { assertion, atomically, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
@@ -76,36 +84,75 @@ function requireAtHome(player) {
   throw new ApiError(409, 'bag_only', 'Na wyprawie oprawisz tylko przedmioty z plecaka.');
 }
 
-// A setting: an item of the character's, worn or in the bag, and a gem the
-// level sets that is not in it already and not weaker than the one in it. A
-// worn item takes none while the character explores (requireAtHome), as the
-// Kowadło does, since the exploration's report is made with what it wears.
-// One setting of an item at a time: of the character's and the Awatar's, the
-// later would break the earlier's gem without asking (the code review of
-// 3.11.2026).
+// A setting: an item of the character's, worn or in the bag, or one its
+// companion wears (companionSettingOrder), and a gem the level sets that is
+// not in it already and not weaker than the one in it. A worn item takes
+// none while the character explores (requireAtHome), as the Kowadło does,
+// since the exploration's report is made with what it wears. One setting of
+// an item at a time: of the character's and the Awatar's, the later would
+// break the earlier's gem without asking (the code review of 3.11.2026).
 function settingOrder(player, level, body) {
   // The Rdzeń takes one gem as any item does (863 A), where the Labirynt is
   // on and the Rdzeń is open.
   if (body.itemId === 'core') return coreSettingOrder(player, level, body);
+  // An item a hired companion wears (1.12.2026).
+  if (body.companionId !== undefined) return companionSettingOrder(player, level, body);
   const item = player.items.find((candidate) => candidate.id === body.itemId);
   if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz tego przedmiotu.');
   if (item.equippedSlot) requireAtHome(player);
-  const setting = [player.activity, player.avatarActivity, player.avatar2Activity].some((work) => {
-    if (work?.kind !== 'jewels') return false;
-    const options = JSON.parse(work.options ?? '{}');
-    return options.set === true && options.item === item.id;
-  });
-  if (setting) throw new ApiError(409, 'setting_under_way', 'W tym przedmiocie trwa już oprawianie kamienia.');
+  if (settingUnderWay(player, (options) => options.item === item.id)) throw new ApiError(409, 'setting_under_way', 'W tym przedmiocie trwa już oprawianie kamienia.');
   // A gem waiting for the character's return keeps its place till then
   // (finishJewels); at home it is in already (settlePendingGems).
   if (item.pendingGem) throw new ApiError(409, 'gem_waiting', t('Ten przedmiot czeka już na kamień: {gem}.', { gem: content().mineralsById[item.pendingGem]?.name ?? item.pendingGem }));
+  const gem = itemGem(level, body, item);
+  return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content()), options: { set: true, item: item.id, itemName: itemName(item, content()), gem: gem.id } };
+}
+
+// Whether a setting of the character's or of its Awatars' is under way in
+// the item its options name (`same`).
+const settingUnderWay = (player, same) =>
+  [player.activity, player.avatarActivity, player.avatar2Activity].some((work) => {
+    if (work?.kind !== 'jewels') return false;
+    const options = JSON.parse(work.options ?? '{}');
+    return options.set === true && same(options);
+  });
+
+// The gem asked to be set in an item with the gem it has (`item.gem`): one
+// the level of Jubilerstwo sets, not the one in it already and not weaker
+// than it (the author, 13.11.2026).
+function itemGem(level, body, item) {
   const gem = typeof body.gem === 'string' ? content().mineralsById[body.gem] : undefined;
   if (!gem || gem.kind !== 'gem') throw new ApiError(400, 'unknown_gem', 'Nie ma takiego kamienia.');
   if (gem.level > level) throw new ApiError(403, 'locked', say(content().jewelcrafting.texts, 'hidden', 0, { level: gem.level }));
   if (item.gem === gem.id) throw new ApiError(409, 'same_gem', `${gem.name} już tkwi w tym przedmiocie.`);
   // Only a stronger gem takes the place of one (the author, 13.11.2026).
   if (weakerGem(gem.id, item.gem, content())) throw new ApiError(409, 'weaker_gem', t('W tym przedmiocie tkwi {gem}. Oprawisz w nim tylko mocniejszy kamień.', { gem: content().mineralsById[item.gem].name }));
-  return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content()), options: { set: true, item: item.id, itemName: itemName(item, content()), gem: gem.id } };
+  return gem;
+}
+
+// A setting in an item a hired companion wears (`companionId`, `slot`; the
+// author, 1.12.2026: „Trzeba też jakoś zrobić tak, by przedmioty założone
+// przez towarzyszy też mogły być oprawiane”), by the rules of an item the
+// character wears: none starts while the character explores, its companions
+// along or not (requireAtHome), the Awatar's work too, and one setting of
+// the item at a time. The item, kept in the Osada's record with no id, is
+// named by its companion and slot, and found at the end by its mark
+// (settingMark), so another put on in its place meanwhile takes no gem.
+function companionSettingOrder(player, level, body) {
+  const hired = settlementOn() ? settlementOf(player.row).companions : null;
+  const companion = Array.isArray(hired) ? hired.find((one) => one.id === body.companionId) : undefined;
+  if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
+  const slot = companionSlots(content()).includes(body.slot) ? body.slot : null;
+  const item = slot ? companion.gear.find((one) => one.slot === slot) : null;
+  if (!item) throw new ApiError(404, 'item_not_found', companionText('noItem', companion, content()));
+  requireAtHome(player);
+  if (settingUnderWay(player, (options) => options.companion === companion.id && options.slot === slot)) throw new ApiError(409, 'setting_under_way', 'W tym przedmiocie trwa już oprawianie kamienia.');
+  const gem = itemGem(level, body, item);
+  return {
+    cost: { [gem.id]: 1 },
+    minutes: setMinutes(gem.id, level, content()),
+    options: { set: true, companion: companion.id, companionName: companion.name, slot, mark: settingMark(item), itemName: itemName(item, content()), gem: gem.id },
+  };
 }
 
 // A gem set in the Rdzeń: as in a worn item, none starts on an exploration,
@@ -252,6 +299,26 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
     return saveReport({}, { set: { gem: gem.id, core: true, replaced: coreOf(row).gem, ...(away && { pending: away }) } }, activity.minutes, null);
   }
 
+  // An item a hired companion wears (1.12.2026): the gem goes into it in
+  // the Osada's record, also on an exploration, which keeps its companions
+  // as they set out (hunts.js), so its fights stay as they were and the gem
+  // needs not wait. One dismissed meanwhile, or no longer wearing the item
+  // as it was chosen (taken off, swapped for another, broken on the
+  // Kowadło), takes no gem: it comes back, and the report says so, as for
+  // the character's item gone.
+  if (options.set && options.companion !== undefined) {
+    const gem = content().mineralsById[options.gem];
+    if (stop || !gem) return giveBack(taken);
+    const stored = settlementOf(row);
+    const hired = Array.isArray(stored.companions) ? stored.companions : [];
+    const companion = hired.find((one) => one.id === options.companion);
+    const worn = companion ? companionSettingItem(companion, options.slot, options.mark) : null;
+    const name = companion?.name ?? options.companionName ?? '';
+    if (!worn) return saveReport(taken, { set: { gem: gem.id, item: null, companion: name } }, activity.minutes, null);
+    const next = JSON.stringify({ ...stored, companions: hired.map((one) => (one === companion ? gemOnCompanion(one, worn, gem.id) : one)) });
+    return saveReport({}, { set: { gem: gem.id, item: { ...worn, gem: gem.id }, replaced: worn.gem ?? null, companion: name } }, activity.minutes, null, next);
+  }
+
   if (options.set) {
     const gem = content().mineralsById[options.gem];
     if (stop || !gem) return giveBack(taken);
@@ -289,9 +356,10 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
   // Saves the report of the work with what comes back to the character
   // (`back`), the profession's levels and XP (workGains), the jewels made
   // into the Przechowalnia or into the bag, as the player chose (madeItems
-  // in storage.js), or the gem set in the item (`item`, as read), and ends
-  // the work.
-  async function saveReport(returned, made, minutes, item) {
+  // in storage.js), or the gem set in the item (`item`, as read) or in a
+  // companion's (`settlement`, the Osada's record after it, written whole
+  // over the row as read, which workClaim holds), and ends the work.
+  async function saveReport(returned, made, minutes, item, settlement = null) {
     const { character, after, xp, work, sets } = workGains(player, profession, before, minutes, avatar, now);
     // A card the work may leave, by the time it lasted (903, cards.js).
     const card = await workCard(db, row, activity, minutes);
@@ -319,11 +387,14 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
       ...avatarMark(avatar),
       ...(card && { cards: card.cards }),
     }, made.set ? null : minigame);
+    // The Dziennik's line names a companion's item with its name after it,
+    // as the work under way does (characters.js).
+    const setItem = report.set?.core ? options.itemName : (report.set?.item?.name ?? null);
     const summary = {
       placeName: report.placeName,
       minutes: report.minutes,
       ...(report.set
-        ? { set: { gem: report.set.gem.name, item: report.set.core ? options.itemName : (report.set.item?.name ?? null) } }
+        ? { set: { gem: report.set.gem.name, item: setItem && report.set.companion ? `${setItem} (${report.set.companion})` : setItem } }
         : { items: report.items.length > 0 ? [{ name: report.base.name, count: report.items.length }] : [], failed: report.failed }),
       xp,
       professionName: profession.name,
@@ -349,8 +420,8 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
           .bind(row.id, key, 'jewels', now, JSON.stringify(summary), JSON.stringify(report)),
         trimReports(db, row.id, 'jewels'),
         db
-          .prepare(`UPDATE characters SET version = version + 1, quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${minerals.sql} WHERE id = ? AND ${ongoing}`)
-          .bind(row.quests, quests, ...sets.binds, ...minerals.binds, row.id, row.id, activity.started_at),
+          .prepare(`UPDATE characters SET version = version + 1, quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${minerals.sql}${settlement === null ? '' : ', settlement = ?'} WHERE id = ? AND ${ongoing}`)
+          .bind(row.quests, quests, ...sets.binds, ...minerals.binds, ...(settlement === null ? [] : [settlement]), row.id, row.id, activity.started_at),
         // The gem goes into the item as it is now, so an upgrade meanwhile
         // stays, or on the way waits beside it (`pendingGem`, above).
         ...(item ? [db.prepare(`UPDATE items SET data = json_set(data, '$.${made.set.pending ? 'pendingGem' : 'gem'}', ?) WHERE id = ? AND character_id = ?`).bind(made.set.gem, item.id, row.id)] : []),

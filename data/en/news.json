@@ -1620,6 +1620,10 @@
     "0.5.80": {
       "title": "Version 0.5.80",
       "body": "- Marketplace: an item's card has a frame telling you which of your companions can wear it right away, which only later and from what level, and whose class can't. No more buying blind."
+    },
+    "0.5.82": {
+      "title": "Version 0.5.82",
+      "body": "- Jewelcrafting › “Setting”: you can now set a gem in an item your companion wears too. Their items are in the new “Companions” part, and the gem works in their fights. The rules are the same as for the items your character wears."
     }
   }
 }

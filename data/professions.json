@@ -422,6 +422,8 @@
       "missing": ["Tego przedmiotu już nie ma. Kamień wrócił do plecaka: {gem}."],
       "pending": ["Kamień ({gem}) czeka: trafi do przedmiotu {item}, gdy postać wróci z wyprawy."],
       "pendingCore": ["Kamień ({gem}) czeka: trafi do Rdzenia, gdy postać wróci z wyprawy."],
+      "setCompanion": ["{gem} tkwi teraz w przedmiocie, który nosi {name}: {item}."],
+      "missingCompanion": ["{name} nie nosi już tego przedmiotu. Kamień wrócił do plecaka: {gem}."],
       "revealed": ["System odsłania nowe wzory: {patterns}"],
       "gem": ["System pozwala już szlifować i oprawiać kamień: {gem}"],
       "hidden": ["Ukryte przez System do {level}. poziomu Jubilerstwa."],
