@@ -489,6 +489,25 @@ describe('the Osada in the engine', () => {
     assert.deepEqual(reforgeItem(item, 0, createRng('o'), content).affixes[0], options[0]);
   });
 
+  test('the affixes offered are each of another stat, never the one replaced (1.12.2026: no „Siła i Siła”)', () => {
+    // The bear's and the wolf's prefix both give Siła.
+    const strength = content.prefixes.filter((affix) => affix.stat === 'strength').map((affix) => affix.id);
+    assert.ok(strength.length >= 2, `${strength}`);
+    for (let i = 0; i < 40; i++) {
+      const item = generateItem({ baseId: 'sword', level: 30, rarityId: 'epic', area: content.areas[0] }, createRng(`stats:${i}`), content);
+      for (const [index, affix] of item.affixes.entries()) {
+        const options = reforgeOptions(item, index, 3, createRng(`stats:${i}:${index}`), content);
+        assert.equal(new Set(options.map((option) => option.stat)).size, options.length);
+        assert.ok(options.every((option) => option.stat !== affix.stat));
+      }
+    }
+    // A strength prefix never draws the other strength prefix.
+    const item = generateItem({ baseId: 'sword', level: 30, rarityId: 'epic', area: content.areas[0] }, createRng('bear'), content);
+    const at = item.affixes.findIndex((affix) => affix.kind === 'prefix');
+    const bear = { ...item, affixes: item.affixes.map((affix, index) => (index === at ? { ...affix, id: strength[0], stat: 'strength' } : affix)) };
+    for (let i = 0; i < 40; i++) assert.notEqual(reforgeItem(bear, at, createRng(`bear:${i}`), content).affixes[at].stat, 'strength');
+  });
+
   test('reforging costs gold by level and rarity, more each time, and materials of the item\'s rarity class', () => {
     const rng = createRng('cost');
     const rare = generateItem({ baseId: 'sword', level: 20, rarityId: 'rare' }, rng, content);
@@ -497,6 +516,12 @@ describe('the Osada in the engine', () => {
     const second = reforgeCost(rare, 1, content);
     assert.ok(second.gold > first.gold);
     assert.equal(Math.round(first.gold * content.settlement.reforge.growth), second.gold);
+    // Never more than maxGrowth times the first price (1.12.2026).
+    const { growth, maxGrowth } = content.settlement.reforge;
+    const capped = Math.ceil(Math.log(maxGrowth) / Math.log(growth));
+    assert.equal(reforgeCost(rare, capped, content).gold, Math.round(first.gold * maxGrowth));
+    assert.equal(reforgeCost(rare, 50, content).gold, reforgeCost(rare, capped, content).gold);
+    assert.ok(reforgeCost(rare, capped - 1, content).gold < reforgeCost(rare, capped, content).gold);
     assert.equal(reforgeBlock(common, 0, { gold: 1e9, materials: {}, times: 0 }, content).code, 'no_affixes');
     const need = first.materials;
     const [one, two] = content.materials.filter((material) => material.rarity === need.rarity).map((material) => `${material.id}:${need.rarity}`);

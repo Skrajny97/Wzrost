@@ -791,20 +791,22 @@ export function rejectOrder(board, orderId, now, content) {
 
 // The Zaklinaczka's price of reforging an item's affix (question 99): gold
 // for its level and rarity, growth times more for each reforging of the
-// item before (`times`), and creatures' materials of a rarity for the
-// item's: common ones for rare and unique items, rare ones for epic and
-// legendary; any materials of that rarity add up (481 B: piecesOfRarity
-// in crafting.js).
+// item before (`times`), but never more than maxGrowth times the first
+// price (1.12.2026, a player's idea, the author: „tańsze zaklinanie
+// kilkukrotne warto byłoby zrobić”), and creatures' materials of a rarity
+// for the item's: common ones for rare and unique items, rare ones for epic
+// and legendary; any materials of that rarity add up (481 B:
+// piecesOfRarity in crafting.js).
 /**
  * @param {Item} item
  * @param {number} times
  * @param {Content} content
  */
 export function reforgeCost(item, times, content) {
-  const { goldPerLevel, growth, materials } = content.settlement.reforge;
+  const { goldPerLevel, growth, maxGrowth = Infinity, materials } = content.settlement.reforge;
   const rarity = content.raritiesById[item.rarity];
   return {
-    gold: Math.round(item.level * goldPerLevel * rarity.sell * growth ** times),
+    gold: Math.round(item.level * goldPerLevel * rarity.sell * Math.min(growth ** times, maxGrowth)),
     materials: materials[item.rarity] ?? null,
   };
 }
@@ -846,7 +848,11 @@ export function reforgeChoices(points, content) {
 // The new affixes a reforging draws for the chosen one (question 97 A):
 // `count` different ones among the other affixes of its kind (a prefix
 // stays a prefix), never one the item already has, with the value its item
-// level and rarity give that stat. The creature that names it stays, so
+// level and rarity give that stat. Each of another stat than the others
+// offered and than the affix it replaces: two affixes of one stat (the
+// bear's and the wolf's prefix are both Siła) give the same, so a choice
+// of „Siła i Siła” or Siła for Siła changed nothing (1.12.2026, a player's
+// idea: „zaklinania bez powtórzeń”). The creature that names it stays, so
 // the new affix comes from the place the item was found (question 98 A).
 /**
  * @param {Item} item
@@ -857,12 +863,14 @@ export function reforgeChoices(points, content) {
  */
 export function reforgeOptions(item, affixIndex, count, rng, content) {
   const old = item.affixes[affixIndex];
-  let pool = (old.kind === 'prefix' ? content.prefixes : content.suffixes).filter((/** @type {Record<string, any>} */ affix) => !item.affixes.some((/** @type {Record<string, any>} */ other) => other.id === affix.id));
+  let pool = (old.kind === 'prefix' ? content.prefixes : content.suffixes).filter(
+    (/** @type {Record<string, any>} */ affix) => affix.stat !== old.stat && !item.affixes.some((/** @type {Record<string, any>} */ other) => other.id === affix.id),
+  );
   const share = affixShare(item.level, item.rarity, content);
   const options = [];
   while (options.length < count && pool.length > 0) {
     const affix = rng.weighted(pool);
-    pool = pool.filter((/** @type {Record<string, any>} */ other) => other.id !== affix.id);
+    pool = pool.filter((/** @type {Record<string, any>} */ other) => other.stat !== affix.stat);
     options.push({ ...old, id: affix.id, stat: affix.stat, value: affixValue(affix.stat, share, content.balance.items) });
   }
   return options;

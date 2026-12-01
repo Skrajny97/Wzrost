@@ -356,6 +356,7 @@
           }
         },
         "growth": { "type": "number", "minimum": 1 },
+        "maxGrowth": { "type": "number", "minimum": 1, "description": "Najwyżej tyle razy cena pierwszego zaklęcia przedmiotu, choćby zaklinać go dalej." },
         "materials": {
           "type": "object",
           "description": "Według rzadkości przedmiotu: rzadkość i liczba sztuk materiałów stworów; różne materiały tej rzadkości się sumują (481 B).",

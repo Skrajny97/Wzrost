@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.57 (1.12.2026): tańsze kolejne zaklęcia i wybór bez powtórzeń
+
+## Zaklinaczka: tańsze kolejne zaklęcia i afiksy bez powtórzeń (1.12.2026)
+
+Gracz zaproponował ograniczenie wzrostu cen przy kolejnych zaklęciach („po 5-6 cena kolejnego ponad 50 000 to chyba lekka przesada”) i „zaklinanie bez powtórzeń, tzn. aby nie było sytuacji że do wyboru pojawi się np. Siła i Siła”. Autor: „tańsze zaklinanie kilkukrotne warto byłoby zrobić”.
+
+1. **Cena.** Każde kolejne zaklęcie tego samego przedmiotu dalej kosztuje o 25% więcej złota (`reforge.growth` 1,25), ale najwyżej dwa razy tyle co pierwsze (`reforge.maxGrowth` 2, `reforgeCost` w `src/engine/settlement.js`). Dotąd cena rosła bez końca: szóste zaklęcie kosztowało 3,8 razy tyle co pierwsze, dziesiąte 9,3 razy. Teraz od czwartego zaklęcia cena już nie rośnie. Materiały bez zmian.
+2. **Bez powtórzeń.** Dwa przedrostki dają Siłę (niedźwiedzia i wilka), więc wybór mógł pokazać „Siła i Siła”, a zaklęcie Siły mogło dać znowu Siłę o tej samej wartości. Teraz afiksy do wyboru mają różne statystyki i żadna nie jest statystyką afiksu, który się zmienia (`reforgeOptions`). Nadal nie ma afiksu, który przedmiot już ma, a przyrostek zostaje przyrostkiem.
+3. **Testy:** `test/settlement.test.js` sprawdza granicę ceny oraz różne statystyki w wyborze, bez statystyki zmienianego afiksu.
+
 ## Wersja 0.5.56 (1.12.2026): zapas ze Spiżarni przy wyborze rośliny
 
 ## Zapas ze Spiżarni przy wyborze rośliny (1.12.2026)
