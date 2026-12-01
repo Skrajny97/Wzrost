@@ -1624,6 +1624,10 @@
     "0.5.82": {
       "title": "Version 0.5.82",
       "body": "- Jewelcrafting › “Setting”: you can now set a gem in an item your companion wears too. Their items are in the new “Companions” part, and the gem works in their fights. The rules are the same as for the items your character wears."
+    },
+    "0.5.84": {
+      "title": "Version 0.5.84",
+      "body": "- Bug fix: in the Storeroom, selling, salvaging or moving several hundred marked items at once ended with “Too much data in the request”. Now it works for thousands of items too."
     }
   }
 }
