@@ -3384,6 +3384,54 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Licz na Arenie: szkielet, który nie wstaje (2.12.2026)
+
+Moderator (poz. 250): „Coś jest nie tak z liczem na arenie, zabijam szkieleta i on już więcej nie wstaje potem”. Moderator (poz. 243) to potwierdził.
+
+1. **Sprawdzone w pojedynkach na silniku gry** (realistyczny gracz z `tools/difficulty-sim.mjs`: Licz na 243., 246. i 250. poziomie przeciw 15 ścieżkom klas tego samego poziomu, w ataku i w obronie, a do tego Nekromanta, Król Nawii i Cesarz Nawii):
+   - Licz przywołuje rycerza znowu za każdym razem, gdy Armia umarłych jest gotowa. W każdym ruchu, w którym postać z tej linii miała gotową umiejętność przywołania, żaden jej przywołaniec nie stał i starczało many, przywołanie przyszło: w 1 019 takich ruchach na 150., 246., 320. i 400. poziomie (Nekromanta, Licz, Król Nawii, Cesarz Nawii) i w 451 u Licza na 243. i 250. Many nie brakuje: Licz na 246. poziomie ma jej ok. 1 700, przywołanie kosztuje ok. 60, a po żadnym z 240 pojedynków nie zostało mniej niż 499.
+   - Rycerz Wiecznego legionu, który padnie, wstaje w najbliższym ruchu Cesarza Nawii z połową HP, dopóki trwa jego 6 ruchów, tak jak mówi opis.
+   - Szkielet z trucizny (Żniwo, Nieśmiertelność) wstaje w chwili, gdy wróg pada od Zatrucia. W pojedynku to zawsze koniec walki, więc taki szkielet nie ma już z kim walczyć.
+2. **Co widzieli moderatorzy** (Licz na 246. poziomie, mnożnik HP pojedynku 5,91):
+   - Rycerz ma 5 270 HP, czyli 49% HP Licza sprzed mnożnika pojedynku (1271 B: „Przywołańce mają tyle HP co na wyprawach”) i 8% z 63 039 HP, które Licz ma w pojedynku. Ciosy rywali zabierają mu 1,5–27 tys. HP (mediana 4,1 tys.), więc w połowie przypadków pada od pierwszego ciosu, a średnio od 1,6 ciosu.
+   - Armia umarłych jest znowu gotowa 11 ruchów Licza po użyciu („najwyżej co 11. ruch” w opisie kosztu). Licz robi w pojedynku zwykle 12–14 ruchów (mediana na 243., 246. i 250. poziomie; w 80% pojedynków od 8 do 39), a 39–45% pojedynków kończy się przed jego 12. ruchem. Wtedy rycerz, który padł na początku, już nie wraca, a jego szara karta leży do końca powtórki. W pozostałych pojedynkach Licz przywołuje go znowu 11 ruchów po pierwszym przywołaniu (w swoim 12. ruchu), a w dłuższych co kolejne 11 ruchów.
+   - Na wyprawie tego nie widać: każda walka zaczyna się z gotową umiejętnością, więc rycerz staje na początku każdej walki, a walka zwykle kończy się, zanim umiejętność znów będzie gotowa.
+3. **Przyczyna.** To nie jest błąd silnika ani powtórki: Licz robi to, co mówią opis umiejętności, jej koszt i zasady Areny. Rycerz jest w pojedynku słaby, bo działają naraz dwie zasady: HP sprzed mnożnika pojedynku (`baseMaxHp` w `src/engine/combat.js`, 1271 B) i odnowienie przez 11 ruchów. Zmiana którejś z nich zmienia balans, więc decyduje autor.
+4. **Poprawka powtórki (Cesarz Nawii).** Rycerz Wiecznego legionu, który wstał z połową HP, miał w powtórce pełny pasek: „6 332 / 6 332” zamiast „6 332 / 12 664”, bo karta brała za maksimum HP, z którym wstał. Teraz karta, która już stała, zachowuje swoje pełne HP (`summonMaxHp` w `src/client/summon-place.js`, `summonUp` w `src/client/arena.js`). Działa to też w zapisanych walkach.
+5. **Do decyzji autora, bez zmiany balansu:** dziennik walki mówi przy upadku przywołańca, kiedy umiejętność znów będzie gotowa (np. „Szkieletowy rycerz pada. Armia umarłych będzie gotowa za 10 ruchów.”), albo zasady Areny dopowiadają, że przywołaniec, który padnie, wraca dopiero z kolejnym użyciem umiejętności. Krótsze odnowienie w pojedynkach albo rycerz z HP pojedynku zmieniłyby już balans.
+6. **Testy:** `test/arena-summons.test.js`, pojedynki z ustalonymi ziarnami. Licz na 246. poziomie przeciw Pogromcy Hord: rycerz pada od pierwszego ciosu, a Licz przywołuje go znowu dokładnie w 11. ruchu po pierwszym przywołaniu (`licz-1`); w krótszym pojedynku tylko raz (`licz-0`); w 24 pojedynkach, w ataku i w obronie, przywołania przychodzą w pierwszym ruchu Licza i potem co 11 ruchów, póki trwa pojedynek, i nigdy, gdy rycerz stoi; szkielet z trucizny wstaje tylko na koniec pojedynku. Cesarz Nawii na 400. poziomie (8 pojedynków z Niepowstrzymanym): rycerz wstaje znowu w najbliższym ruchu z połową HP, dopóki trwa jego czas, a karta pokazuje to HP wobec pełnego.
+
+## Nowa Gildia: plac grodu i Oblężenia Grodów (1363–1383, 2.12.2026)
+
+Trzecia runda (1363–1369):
+1. **Loch pod Grodem odrzucony.** Autor: „generyczne na maksa, już poprzednia opcja na żywo była ciekawsza”. Pytania o szczegóły lochu (1364–1367) przepadły razem z nim.
+2. **Plac grodu: wersja 1 (1368).** Gród na skalistym wzgórzu, z nieregularnym murem, rzeką i lasem wokół (`art/references/guild-board/guild-court.png`, 320 × 512).
+3. **Namiot Wojenny bez muru (1369).** Autor: „usuń ten mur lepiej”. Mur zniknął z obrazka ręcznie, a namiot został taki, jak w wybranej wersji 3 (`art/references/guild-board/guild-war-tent.png`).
+
+Czwarta runda (1376–1382), pomysł autora: „Może zrobić coś w stylu Oblężeń Grodów - jedna gildia atakująca, druga broniąca się i jakieś intuicyjne ale przyjemne mechaniki zmuszające do zaglądania do gry dla chętnych co parę godzin”. Oceny autora:
+1. **1376: Oblężenie Grodu przyjęte.** Gildia atakująca tura po turze próbuje zdobyć gród gildii broniącej. Polem bitwy jest plansza grodu z trzema pierścieniami: mury z bramą i wieżami, dziedziniec i Sala Narad. W każdej turze chętny członek wydaje rozkaz. Atakujący wybiera odcinek i sposób (szturm, ostrzał albo podkop), a broniący odcinek i obronę (obsadzić, naprawić albo wylać smołę). Rozkazy drugiej strony są ukryte do końca tury. Gdzie atak przeważy, odcinek pęka, a gdy padnie cały pierścień, walka idzie dalej. Siła rozkazu rośnie z poziomem postaci, a liczy się też, ilu przyszło i czy się zgrali.
+2. **1377: tura co 4 godziny, z poprawką autora.** Uwaga autora: „tura co 4 godziny, ale rozkazy nie przechodzą”. Jeden rozkaz na turę, a niewydany rozkaz przepada.
+3. **1378: co tydzień atak i obrona, z poprawką autora.** Każda gildia raz atakuje i raz się broni, przeciw dwóm różnym gildiom. Atak od poniedziałku do środy, obrona od czwartku do soboty, niedziela wolna. Uwaga autora: „to ale niekoniecznie o podobnej sile gildie, bo mało ich jest”, więc pary nie zależą od siły gildii.
+4. **1379 A: machiny i umocnienia.** Członkowie wpłacają materiały i zasoby. Atakujący budują taran (bije w bramę), katapultę (bije w mury) i drabiny (szybszy szturm). Broniący stawiają palisady, kotły ze smołą i kusze na wieżach. Machina wzmacnia rozkazy na swoim odcinku.
+5. **1380 A: zwiad i podstęp.** Zamiast walki można wysłać zwiad, który pokazuje, ilu obrońców albo napastników stoi w tej turze na wybranym odcinku. Podstęp udaje siłę na innym odcinku, niż się naprawdę uderza.
+6. **1381: nagrody odrzucone.** Odrzucone były: A (Sława, skrzynie dla walczących i zdobyty sztandar na tydzień, bez strat) i B (jak A, a przegrana gildia oddaje część zasobów). Uwaga autora przy A: „nie wiem czy te nagrody wystarczą do motywowania graczy, ale możliwe, jeśli zrobimy czy zwiększymy nagrody za Sławę Gildii dla członków.” Nagrody za Sławę dla członków (1383) autor odrzucił: Skrzynię Sławy za progi Sławy gildii (A), nagrody za miejsce w rankingu (B) i nagrodę za Sławę zdobytą przez członka (C). Uwaga autora przy A: „Pumkty Systemu w większej ilości i tutaj można by się pokusić o wyższe rzadkością materiały a nawet przedmioty”. Inne kierunki (1384) wycofałem, zanim autor je ocenił, bo jego uwaga doszła tuż po nich. Skrzynia Sławy z poprawką autora: **1385 A przyjęte** (B, z dwa razy większą liczbą Punktów Systemu, odrzucone).
+   - W każdy poniedziałek Skrzynię Sławy dostaje każdy członek, który w minionym tygodniu zrobił coś dla gildii: Próbę, Prośbę, Wymianę, pomoc, atak na Bestię, walkę na Wyprawie albo rozkaz w oblężeniu.
+   - Jaka skrzynia, decyduje Sława całej gildii z tygodnia. W każdej jest też złoto rosnące z poziomem postaci.
+
+     | Próg | Sława gildii | Punkty Systemu | Materiały i przedmiot |
+     |---|---|---|---|
+     | I | 100 | 10 | 3 epickie |
+     | II | 250 | 20 | 4 epickie i 1 legendarny |
+     | III | 500 | 35 | 4 epickie i 2 legendarne |
+     | IV | 1000 | 50 | 3 legendarne i 1 mityczny, przedmiot z wag przedmiotu czempiona |
+     | V | 2000 | 75 | 3 legendarne, 2 mityczne i 1 boski, przedmiot co najmniej legendarny |
+
+   - Materiały mityczne i boskie dostaje postać od 150. poziomu, a niżej zamiast nich legendarne, jak przy trofeach od 0.5.91. Do 150. poziomu przedmiot z V progu jest epicki.
+   - Za oblężenie gildia dostaje Sławę, skrzynie dla walczących i sztandar wroga, jak w 1381 A, a Skrzynia Sławy dochodzi do tego.
+7. **1382 A: Oblężenia zastępują ligę wojen gildii.**
+8. **Dalej:** makiety planszy gildii i ekranu oblężenia (telefon 390 px, komputer 1366 i 1920 px) na stronę ocen. Całość wchodzi naraz, po makietach (1352 B).
+9. **Wdrożenie tylko za zgodą autora.** Autor (2.12.2026): „Przed wdrożeniem tego całego modułu gildiowego poczekaj na moje pozwolenie wdrożenia, uprzedzam.” Nowa Gildia (plansza, Laboratorium i Oblężenia) trafia do gry dopiero na wyraźne pozwolenie autora, także gdy makiety są przyjęte, a testy przechodzą. Do tej chwili zostaje za przełącznikiem `GUILD_BOARD`, włączonym tylko w `npm run dev`.
+
 ## Wersja 0.5.91 (2.12.2026): mniej legendarnych, mitycznych i boskich łupów
 
 Autor przyjął propozycję na stronie ocen, całość i każde źródło osobno (1370–1375, 2.12.2026), po uwadze: „Ale nie skonsultowałeś ze mną zmiany w łupach”. Do tej chwili nic z niej nie było w grze.

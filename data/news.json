@@ -2075,6 +2075,11 @@
       "id": "0.5.91",
       "title": "Wersja 0.5.91",
       "body": "- Legendarne, mityczne i boskie materiały i przedmioty są teraz naprawdę rzadkie, zwłaszcza do 150. poziomu. W ich miejsce wpada więcej pospolitych, rzadkich i unikatowych materiałów. Zmiany dotyczą Wież Systemu, skrzyń czempionów, Bestii i Wyprawy Gildii, Postrachu Krainy i skrzyń zadań tygodnia. To, co już masz, zostaje."
+    },
+    {
+      "id": "0.5.92",
+      "title": "Wersja 0.5.92",
+      "body": "- W powtórce walki rycerz Wiecznego legionu Cesarza Nawii, który wstaje znowu z połową HP, ma teraz pasek z połową HP, a nie pełny."
     }
   ]
 }

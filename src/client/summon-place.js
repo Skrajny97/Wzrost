@@ -1,8 +1,9 @@
-// Where a summon's card stands in a fight's playback (arena.js summonPlace).
-// A summon takes the foes' blows meant for its summoner, so it stands ahead
-// of it: in the first free field ahead, the nearest first; with every field
-// ahead taken, in the one with the fewest cards, the nearest of equals (the
-// Pradruid's four stand two by two, not three in one column, 21.11.2026).
+// Where a summon's card stands in a fight's playback (arena.js summonPlace),
+// and the most HP the card shows (summonMaxHp, below). A summon takes the
+// foes' blows meant for its summoner, so it stands ahead of it: in the
+// first free field ahead, the nearest first; with every field ahead taken,
+// in the one with the fewest cards, the nearest of equals (the Pradruid's
+// four stand two by two, not three in one column, 21.11.2026).
 // The summoner's own field takes one too, before the summoner, where it has
 // fewer cards than every field ahead (the author, 1270, 26.11.2026): the
 // Ojciec Puszczy's five summons stand two, two and two beside it, not three
@@ -27,3 +28,16 @@ export function summonField(ahead, own) {
   });
   return best;
 }
+
+/**
+ * The most HP a summon's card shows once its summon is called (an `up`
+ * event, arena.js summonUp): the HP it comes with, but a card that stood
+ * already keeps its own most. A knight of the Wieczny legion rises again
+ * with half of its HP (`returns`), not with a new most: its card showed
+ * 6 332 / 6 332 for a knight of 12 664 HP (2.12.2026). A summon called
+ * again within a fight comes with the same HP as before.
+ * @param {number | undefined} shown the card's most HP so far, none for a new card
+ * @param {number} hp the HP the summon comes with
+ * @returns {number}
+ */
+export const summonMaxHp = (shown, hp) => Math.max(shown ?? 0, hp);

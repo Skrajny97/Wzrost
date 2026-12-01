@@ -19,7 +19,7 @@ import { motionOn } from './motion.js';
 import { lookOf, skillEffects } from './skill-fx.js';
 import { playHit, playMoment, playSound, playVoice, preloadVoices } from './sound.js';
 import { state } from './state.js';
-import { summonField } from './summon-place.js';
+import { summonField, summonMaxHp } from './summon-place.js';
 import { sweepMoment } from './sweep-landing.js';
 
 // The fields' labels and the results are shown through t(), as the page
@@ -514,7 +514,9 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
         summonPlace(owner, decoy.card);
       }
       decoy.down = false;
-      decoy.unit.maxHp = event.summonHp;
+      // A knight of the Wieczny legion that rises again keeps its card's
+      // full HP (summon-place.js).
+      decoy.unit.maxHp = summonMaxHp(decoy.unit.maxHp, event.summonHp);
       setHp(decoy.unit.id, event.summonHp);
       setDown(decoy.unit.id, false);
       if (!quiet && !reducedMotion()) coming.push(animate(decoy.card, [{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }));
