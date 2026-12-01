@@ -1,0 +1,19 @@
+{
+  "id": "companion-cleric-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "older woman village healer, grey hair under a white headscarf, a kind wrinkled face, a green woollen shawl, a white linen blouse with red folk embroidery, a long skirt, a sun-shaped amber pendant, a wooden staff topped with a bronze sun, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/cleric-female.png",
+      "usage": "the same person as in this bust: the same face, age, hair, skin tone, clothes and colours; draw the whole figure from the top of the head to the feet"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

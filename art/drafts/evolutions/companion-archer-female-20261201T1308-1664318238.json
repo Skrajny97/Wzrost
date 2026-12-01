@@ -1,0 +1,19 @@
+{
+  "id": "companion-archer-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman archer, long black hair in a braid, olive skin, a dark green hooded cloak with the hood up, a brown leather bodice, a quiver of arrows on the back, a longbow in one hand, leather boots, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/archer-female.png",
+      "usage": "the same person as in this bust: the same face, age, hair, skin tone, clothes and colours; draw the whole figure from the top of the head to the feet"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
