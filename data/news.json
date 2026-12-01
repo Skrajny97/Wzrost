@@ -2065,6 +2065,11 @@
       "id": "0.5.89",
       "title": "Wersja 0.5.89",
       "body": "- Poprawione kilkadziesiąt opisów potraw, ryb, ziół, kamieni, materiałów i umiejętności, które brzmiały dziwnie albo nie miały sensu."
+    },
+    {
+      "id": "0.5.90",
+      "title": "Wersja 0.5.90",
+      "body": "- Opisy mikstur, ziół i materiałów podają teraz te same kolory co ich obrazki, np. Mniejsza mikstura szybkości jest zielona."
     }
   ]
 }

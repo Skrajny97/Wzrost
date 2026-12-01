@@ -1116,7 +1116,7 @@
     "aconite": {
       "name": "Aconite",
       "genitive": "Aconite",
-      "description": "Beautiful, blue and deadly poisonous."
+      "description": "Beautiful, violet and deadly poisonous."
     },
     "mistletoe": {
       "name": "Mistletoe",
@@ -1180,7 +1180,7 @@
         "Lesser Swiftness Potions",
         "Lesser Swiftness Potions"
       ],
-      "description": "A yellow-green brew of Nettle. Drunk from the bag, it raises the character's speed in fights by 15% for 2 fights. Each further one adds 2 more fights."
+      "description": "A green brew of Nettle. Drunk from the bag, it raises the character's speed in fights by 15% for 2 fights. Each further one adds 2 more fights."
     },
     "healing": {
       "name": "Healing Potion",
@@ -1261,7 +1261,7 @@
         "Bearskin Brews",
         "Bearskin Brews"
       ],
-      "description": "A brown brew of Arnica and Cranberry, made to Jagna's recipe. Drunk from the bag, it strengthens the character's armour by 30% for 2 fights. Each further one adds 2 more fights."
+      "description": "A dark grey brew of Arnica and Cranberry, made to Jagna's recipe. Drunk from the bag, it strengthens the character's armour by 30% for 2 fights. Each further one adds 2 more fights."
     },
     "greater-healing": {
       "name": "Greater Healing Potion",
@@ -1334,7 +1334,7 @@
         "Draughts against Hexes",
         "Draughts against Hexes"
       ],
-      "description": "A silvery draught of Mistletoe and St John's Wort, made to Jagna's recipe. Drunk from the bag, it reduces the damage from magic by 35% for 2 fights. Each further one adds 2 more fights."
+      "description": "A pale green draught of Mistletoe and St John's Wort, made to Jagna's recipe. Drunk from the bag, it reduces the damage from magic by 35% for 2 fights. Each further one adds 2 more fights."
     },
     "jagna-balm": {
       "name": "Jagna's Balm",
@@ -1343,7 +1343,7 @@
         "Jagna's Balms",
         "Jagna's Balms"
       ],
-      "description": "A thick, golden balm of Comfrey, Cranberry and Fern Flower, made to Jagna's recipe. It knits even the deepest wounds: heals 70% of max HP."
+      "description": "A thick, red balm of Comfrey, Cranberry and Fern Flower, made to Jagna's recipe. It knits even the deepest wounds: heals 70% of max HP."
     },
     "fern-brew": {
       "name": "Fern Flower Draught",
@@ -1397,7 +1397,7 @@
         "Falcon Eye Draughts",
         "Falcon Eye Draughts"
       ],
-      "description": "A light violet draught of Valerian and Mandrake. Drunk from the bag, it raises the character's Intellect and Wisdom by 30% for 2 fights. Each further one adds 2 more fights."
+      "description": "A pale golden draught of Valerian and Mandrake. Drunk from the bag, it raises the character's Intellect and Wisdom by 30% for 2 fights. Each further one adds 2 more fights."
     },
     "halny-wind-draught": {
       "name": "Halny Wind Draught",
@@ -1406,7 +1406,7 @@
         "Halny Wind Draughts",
         "Halny Wind Draughts"
       ],
-      "description": "An emerald draught of Nettle and Henbane. Drunk from the bag, it raises the character's speed in fights by 45% for 2 fights. Each further one adds 2 more fights."
+      "description": "A pale turquoise draught of Nettle and Henbane. Drunk from the bag, it raises the character's speed in fights by 45% for 2 fights. Each further one adds 2 more fights."
     },
     "henbane-oil": {
       "name": "Henbane Oil",
@@ -1416,7 +1416,7 @@
         "Henbane Oils"
       ],
       "verb": "Apply",
-      "description": "A thick black oil of Henbane and Aconite for the blade. Applied from the bag, for 2 fights it gives each of the character's blows a 75% chance of a stronger Poison. Each further one adds 2 more fights."
+      "description": "A thick, murky green oil of Henbane and Aconite for the blade. Applied from the bag, for 2 fights it gives each of the character's blows a 75% chance of a stronger Poison. Each further one adds 2 more fights."
     },
     "springwort-elixir": {
       "name": "Springwort Elixir",

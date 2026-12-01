@@ -3384,6 +3384,31 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.90 (2.12.2026): kolory w opisach zgodne z obrazkami
+
+Autor, ze zrzutem Mniejszej mikstury szybkości: „mikstura szybkości jest zielona a nie żółtozielona... oby takich problemów nie bylo wiecej...”.
+
+1. **Sprawdzone wszystko, co ma kolor w opisie.** Kolor z opisu porównałem z obrazkiem w grze w 31 miksturach, 18 ziołach, 18 rybach, 18 uprawach, 20 potrawach, 10 kamieniach i 142 materiałach.
+2. **Poprawione 15 opisów, po polsku i po angielsku.**
+   - Mikstury:
+     - Mniejsza mikstura szybkości: zielona, nie żółtozielona;
+     - Wywar niedźwiedziej skóry: ciemnoszary, nie brunatny;
+     - Napar od uroków: bladozielony, nie srebrzysty;
+     - Balsam Jagny: czerwony, nie złocisty;
+     - Wielki balsam leczenia: karmazynowy, nie purpurowy;
+     - Napar sokolego oka: jasnozłoty, nie jasnofioletowy;
+     - Napar halnego wiatru: jasnoturkusowy, nie szmaragdowy;
+     - Olejek z lulka: mętnozielony, nie czarny.
+   - Zioła: Tojad jest fioletowy, nie niebieski.
+   - Materiały:
+     - Proch suchotnika: brunatny, nie szary;
+     - Zwój paproci: ciemnozielony, nie czarny jak sadza;
+     - Zerwana smycz: brązowa, nie czarna;
+     - Piasek czasu: złoty, nie szary;
+     - Miód Nawii: zielonkawozłoty, nie ciemnozłoty;
+     - Kielich stolnika: złoty, nie srebrny.
+3. **Zasada na przyszłość.** Opis, który podaje kolor, musi się zgadzać z obrazkiem. Przy nowej grafice albo nowym opisie sprawdzam to na obrazku.
+
 ## Nowa Gildia: pierwsza runda pytań (1348–1352, 1.12.2026)
 
 Autor: „Potrzebujemy też więcej interakcji na żywo i komunikowania się dla chętnych w celu jakichś dodatkowych zysków z pozycji Gildii. Sporo z nich ma też te budynki siedziby na maksa ulepszone, trzeba by dać kolejne poziomy prawdopodobnie z o wiele wyższymi progami.” Do tego: „fajnie by było też Gildie zrobić jako osobną stronę z planszą jak Osada czy Obóz i zamienić właściwie te budynki siedziby na technologię dającą takie a nie inne bonusy w ramach jakiegoś jednego budynku (Laboratorium Gildii czy coś) na planszy” i „Tu dużo do dogadania będzie akurat, więc projekt złożony”.
