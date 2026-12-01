@@ -229,6 +229,8 @@ const TABS = {
   ],
   // "Poziom Profesji" with its list of professions (975 B), then the guilds.
   '#/spolecznosc/ranking': [said('Poziom Profesji'), GUILDS_TAB],
+  // The Czat's Gildia tab, with its pinned message under the tabs (1.12.2026).
+  '#/czat': [{ name: said('Gildia'), tap: '.chat-tab[data-channel="guild"]', wait: 1500 }],
   '#/gildia': [MEMBERS.views.donations, MEMBERS.periods.all],
   // The Kowadło's "Sortuj:" at its fifth order, Ulepszenie, and the bag in
   // "Zaznacz do sprzedaży" with an item marked and the bar at the bottom
@@ -287,6 +289,9 @@ const SHEETS = {
   // a script would (`script`), and the fight is given the time the server
   // takes for it.
   '#/postrach': [{ name: 'walka', tap: '.world-boss-attack', script: true, ready: '.arena', timeout: 30000, words: true }],
+  // The Gildia tab's pinned message whole (the tab TABS opens, 1.12.2026);
+  // on a computer the side column's chat stands beside the Czat's screen.
+  '#/czat': [{ name: 'przypięta wiadomość', tap: '.chat-pin-open', script: true, ready: '.chat-pin-by', words: true }],
   // A card of the starter deck in the Encyklopedia's "Karty": its sheet.
   '#/encyklopedia/cards': [{ name: 'karta', tap: '[data-guide="encyclopedia-card"]', ready: '.encyclopedia-card-sheet', words: true }],
   // "Parametry dodatkowe" (with the side stats, 1218), then, that sheet
@@ -554,6 +559,20 @@ async function main() {
         SELECT c.id, m.guild_id, 'member', 2 FROM characters c, guild_members m WHERE c.name = '${marked}' AND m.character_id = (SELECT id FROM characters WHERE name = '${name}')`,
       `INSERT INTO fame_points (character_id, week, points)
         SELECT (SELECT id FROM characters WHERE name = '${marked}'), week, 123455 FROM fame_points WHERE character_id = (SELECT id FROM characters WHERE name = '${name}')`,
+    ].join('; '),
+  );
+  // A pinned message in the guild's chat (1.12.2026, chat.js pinChat), by
+  // that member of the longest name, in words of more than two lines, for
+  // its bar under the Gildia tab of the Czat, with "Odepnij" (the character
+  // leads), and its sheet.
+  const pinWords = 'Zbiórka w Siedzibie o 20:00! Każdy, kto ma wolne ataki na Bestię, niech bije razem z nami, a kto nie może, niech da znać w kanale Gildia, żebyśmy wiedzieli, na kogo czekać.';
+  sql(
+    [
+      `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at)
+        SELECT 'guild:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '${pinWords}', ${Date.now()} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`,
+      `INSERT OR REPLACE INTO chat_pins (channel, message_id, user_id, character_id, name, text, created_at, pinned_by, pinned_at)
+        SELECT m.channel, m.id, m.user_id, m.character_id, m.name, m.text, m.created_at, (SELECT id FROM characters WHERE name = '${name}'), ${Date.now()}
+        FROM chat_messages m WHERE m.character_id = (SELECT id FROM characters WHERE name = '${marked}') ORDER BY m.id DESC LIMIT 1`,
     ].join('; '),
   );
   // A Drużyna the character leads (screens/party.js; 25.11.2026, on the

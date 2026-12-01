@@ -3384,6 +3384,25 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.60 (1.12.2026): przypięta wiadomość na czacie gildii
+
+## Przypięta wiadomość na czacie gildii (1.12.2026)
+
+Gracz: „Brakuje opcji aby Lider i Vice gildii miał możliwość podwieszać wiadomości bezpośrednio na czacie Gildii. Pomogłoby to w komunikacji.” Autor: „tutaj raczej łatwa zmiana - funkcja "Przypnij"”.
+
+1. **Pasek.** W zakładce Gildia na czacie, pod zakładkami, stoi przypięta wiadomość: flaga, imię piszącego na złoto i treść, najwyżej dwie linijki. Pasek zostaje na miejscu, gdy przewija się wiadomości, a na komputerze stoi tak samo w kolumnie czatu. Stuknięcie pokazuje całość w okienku: kto napisał i kiedy, cała treść oraz kto przypiął i kiedy.
+2. **Przypinanie.** Przypinają tylko lider i zastępcy: „Przypnij” jest na samej górze okienka wiadomości w zakładce Gildia. Własne wiadomości lidera i zastępców w tej zakładce też otwierają okienko, tylko z „Przypnij”. Gildia ma jedną przypiętą wiadomość, więc nowa zastępuje poprzednią. „Odepnij” jest na pasku, w okienku, które pasek otwiera, i w okienku samej przypiętej wiadomości na liście. Po przypięciu i odpięciu gra pokazuje „Wiadomość przypięta.” albo „Wiadomość odpięta.”
+3. **Kto widzi.** Cała gildia widzi pasek przy najbliższym odświeżeniu czatu, czyli po kilku sekundach, tak jak nowe wiadomości. Gracz, który ukrył piszącego, nie widzi jego przypiętej wiadomości.
+4. **Brakujące szczegóły, rozstrzygnięte najprościej:**
+    - przypiąć może tylko ten, kto może pisać: z przyjętymi zasadami czatu i bez wyciszenia; odpiąć lider i zastępcy mogą zawsze;
+    - linijek Systemu (Kronika Gildii) nie da się przypiąć, bo każdy czyta je w swoim języku;
+    - treść jest kopią z chwili przypięcia, więc pasek zostaje także wtedy, gdy kanał usunie wiadomość jako starą (kanał trzyma ostatnie 300); imię piszącego pasek pokazuje aktualne, także po zmianie imienia;
+    - wiadomość zdjęta przez moderację albo przez zgłoszenia znika z paska; gdy moderacja ją zostawi, sama na pasek nie wraca, ale lider może przypiąć ją znowu;
+    - przypięta wiadomość zostaje, gdy jej autor albo ten, kto ją przypiął, odejdzie z gildii; znika razem z postacią albo kontem autora i razem z gildią;
+    - gra nie ma ikony pinezki, więc pasek ma flagę, tę samą co Gildia w Społeczności;
+    - link admina w przypiętej wiadomości pokazuje się jako sam podpis.
+5. **Technicznie.** Tabela `chat_pins` (migracja 0178), jeden wiersz na kanał `guild:<id>`. `POST /api/chat/pin { messageId }` i `POST /api/chat/unpin { channel: "guild" }` w `src/server/chat.js`. Odmowy: `no_lead` dla członka, `pin_channel` dla innego kanału (Globalny, Wymiana, Dowództwo, Ogłoszenia, Drużyna, rozmowa prywatna), `no_message` dla wiadomości nieznanej, zdjętej albo z kanału, którego postać nie czyta (np. innej gildii), `system`, `rules` i `muted`. Kanał Gildia w `GET /api/chat` przynosi `pin` i `canPin`. Testy w `test/chat-pins.test.js`, a `tools/layout-check.cjs` otwiera zakładkę Gildia czatu z długą przypiętą wiadomością i jej okienko na wszystkich rozmiarach ekranu.
+
 ## Wersja 0.5.59 (1.12.2026): ścieżka obozu kończy się przy bramie
 
 ## Ścieżka obozu przy zamkniętej bramie (1.12.2026)
