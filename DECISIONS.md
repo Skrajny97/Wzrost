@@ -3391,6 +3391,37 @@ Autor, pokazując mail Google Play o zrzeczeniu się prawa odstąpienia przy zak
 1. **1346 A i 1347 A.** Najpierw autor wybrał usunięcie naszego odstąpienia (1346 A, z mojego zalecenia). Przed zmianą sprawdziłem wytyczne sieci CPC o walutach w grach z 21.03.2025 (należy do niej UOKiK). Ich zasada 5 wymienia jako praktyki do unikania uznawanie waluty z gry za treść cyfrową wyłączoną z prawa odstąpienia i odmowę odstąpienia przez 14 dni dla waluty jeszcze niewydanej. Zgoda zbierana przez Google tego według nich nie zmienia. Autor wybrał 1347 A: „1347 a Google nie będzie miało z tym problemu? Jeśli nie, to A”. Nic się nie zmienia: obowiązuje 807 A, czyli 14 dni na zwrot niewydanych kupionych punktów przyciskiem „Odstąp od umowy” w grze.
 2. **Google Play.** Zasady Google wymagają tylko płatności przez Google Play Billing. Zwrot pieniędzy deweloper może zlecić w każdej chwili, w Play Console albo przez API (`orders.refund`), i z tego korzysta nasz przycisk. Działa, gdy konto serwera ma uprawnienie do zarządzania zamówieniami, to samo, które teraz daje 401.
 
+## Wersja 0.5.89 (1.12.2026): poprawione opisy w grze
+
+Autor: „Prześledź też i popraw takie odklejone AI opisy bo to zakrawa o pomstę do nieba. Jakiej całej chacie?”. Chodziło o opis Pierogów ze szczupakiem: „Lepione w całej chacie. Każdy wychodzi inny.” Nie wiadomo, czyja to chata ani czemu każdy pieróg wychodzi inny.
+
+1. **Co było nie tak.** Przegląd objął 2087 opisów i zdań klimatu w 21 plikach `data/`. Złych było 46:
+   - zdania bez sensu albo bez związku (kto, gdzie, po co): pierogi „w całej chacie”, kieł, którego „druga głowa wciąż szuka”, kawałek ramy, z którego „ktoś na Ciebie patrzy”;
+   - wymuszona poezja i uosobienia: łza, która nie wysycha, „póki ktoś o kimś pamięta”, diadem, w którym „zamarzło wspomnienie dawnego imienia”, wrzos, który „pachnie snem”, oprawa, która „czekała właśnie na niego”;
+   - banalne zakończenia: „Wciąż chce gryźć.”, „Chłodna, lekka i straszna.”, „ktoś przestaje tańczyć”;
+   - kalki i niezręczne zwroty: „Władza nad całą Nawią” jako opis postaci, strzała, która „nie zna chybienia”, „Stopy Drzewa Świata”, „bród niżej rzeki”, „Ktoś tu dawno nie wracał żywy” zamiast „nikt”;
+   - błędne fakty: diament, który „lśni nawet w zupełnej ciemności”, barszcz „klarowny jak mikstura”, choć mikstury w grze są gęste, sierść wilkołaka, która „pachnie burzą”, choć wilkołak nie ma nic wspólnego z burzą;
+   - opisy potraw, które nie mówią, czym potrawa jest: o Złotym karpiu w ziołach (Złotołuski karp, Rzepka olbrzymka i Dziurawiec) tylko „Złote łuski chrupią jak monety.”
+2. **Zasady poprawek.**
+   - Zmienione jest tylko to, co złe. Dobre opisy zostały, także te z cudowną cechą („nie gaśnie”, „sam się porusza”), bo mówią o konkretnej, widocznej rzeczy.
+   - Nowy opis to jedno albo dwa krótkie, konkretne zdania prostą polszczyzną: co to jest, z czego albo skąd, do czego się przydaje, czasem ludowy zwyczaj (łuska karpia w sakiewce, Marzanna wrzucana do rzeki, igła ze śmiercią Kościeja).
+   - Potrawa mówi o swoich składnikach z `data/professions.json`, a materiał o stworze, z którego pochodzi. Nazwy, wstawiane wartości i długość zostały.
+   - Każdy zmieniony polski tekst ma nowy angielski w `data/en/`. Przy 6 tekstach dawny angielski pasował już do nowego polskiego, więc został, a zmienił się tylko skrót polskiego w `data/en/sources.json`.
+3. **Bez zmian, celowo:**
+   - kwestie narratora z nagraniami (`data/tutorial.json`) oraz opisy działania umiejętności, cech i efektów;
+   - teksty autora i jego poprawki: opis Systemowego Warsztatu, zdanie raportu Alchemii „Zioła oddają wywarowi wszystko, co mają najlepsze.”, opis Kopalni, opis Nekromanty, historia Wiedany, powitania Gościwita i Zbyluta, wstęp ekranu Ewolucji i opisy umiejętności podstawowych (`data/skills.json`);
+   - opisy form i umiejętności drugiej ewolucji, które autor zatwierdził zdanie po zdaniu (2.11.2026, „opisy zatwierdzam”);
+   - wróżby andrzejkowe, bo autor chciał w nich „nutkę misterii”;
+   - zdarzenia na wyprawach, zdarzenia przymierza i rozmowy towarzyszy poza zdaniami wyraźnie błędnymi.
+4. **Liczby (sprawdzone / zmienione):** profesje 159 / 17, materiały 316 / 15, ewolucje 210 / 10, krainy 119 / 1, Osada 347 / 1, zdarzenia na wyprawach 591 / 1, zdarzenia przymierza 79 / 1, pozostałe 14 plików 266 / 0 (umiejętności podstawowe, kosmetyki, budynki, obóz, klasy, zasoby, portale, bossowie, Kram Gildii, karty, Labirynt, Wieże, raporty walk i wróżby).
+5. **Przykłady:**
+   - Pierogi ze szczupakiem: „Lepione w całej chacie. Każdy wychodzi inny.” → „Pszenne ciasto z farszem ze szczupaka. Najlepsze podsmażone na maśle.”
+   - Diament: „Najtwardszy kamień Kopalni. Lśni nawet w zupełnej ciemności.” → „Najtwardszy kamień Kopalni. W świetle mieni się wszystkimi kolorami tęczy.”
+   - Igła Kościeja: „Igła, w której Kościej ukrył swoją śmierć. Chłodna, lekka i straszna.” → „Igła, w której Kościej ukrył swoją śmierć. Złamiesz ją, a Kościej zginie.”
+   - Sierść wilkołaka: „Kłąb szorstkiej, szarej sierści. Pachnie burzą.” → „Kłąb szorstkiej, szarej sierści. Śmierdzi mokrym psem.”
+   - Narodziny słońca (Demiurg): „Pali najmocniej tego, kto stoi najdumniej.” → „Jego żar spada na najsilniejszego z wrogów.”, bo umiejętność bije wroga z największą liczbą HP.
+6. **Pliki i sprawdzenie.** `data/professions.json`, `data/materials.json`, `data/evolutions.json`, `data/regions.json`, `data/settlement.json`, `data/events.json`, `data/party-events.json`, ich angielskie odpowiedniki w `data/en/` i `data/en/sources.json`. Przeszły `node tools/i18n-check.mjs --stamp-all` („kompletne”), `node tools/validate-data.mjs`, `npx tsc` oraz `test/data.test.js` i `test/i18n*.test.js`. Żaden test nie sprawdzał zmienionych zdań.
+
 ## Wersja 0.5.88 (1.12.2026): Zaklinaczka i Kuźnia dla przedmiotów towarzyszy
 
 Gracz (poz. 213): „Hej można prosić możliwość ulepszania zaklinania przedmiotów prosto z ekwipunku towarzyszy? Niewygodnie jest zdejmowanie, zmiana statystyk i nakładanie.” Autor uznał to za ważne. Do tej pory (0.5.68) na przedmiotach, które nosi towarzysz, pracowało Kowadło na jego stronie, a od 0.5.82 Jubilerstwo. Zaklinaczka i Kuźnia brały tylko przedmioty postaci: przedmiot towarzysza trzeba było mu zdjąć, zakląć albo przekuć i założyć z powrotem.

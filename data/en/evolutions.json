@@ -409,7 +409,7 @@
     "celestial-archer": {
       "name": "Celestial Archer",
       "nameFemale": "Celestial Archer",
-      "description": "They shoot with stars. Their arrow knows neither a miss nor an armour that could stop it.",
+      "description": "They shoot with stars. Their arrows never miss, and no armour can stop them.",
       "trait": {
         "name": "Star Arrowhead",
         "text": "Critical hits deal 80% more, and the first five arrows of a fight are always critical. Arrows never miss, and critical hits ignore 40% of armour."
@@ -457,7 +457,7 @@
     "elder-druid": {
       "name": "Elder Druid",
       "nameFemale": "Elder Druid",
-      "description": "The oldest of the druids. The forest grows from their wisdom, and its creatures stand by them in battle.",
+      "description": "The oldest of the druids. At their call oaks rise from the ground, and the beasts of the forest stand by them in battle.",
       "trait": {
         "name": "Roots of the World",
         "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 40% more HP and deal 40% more damage. Every 20 points of Wisdom give the summons another 1% HP. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Oaks of Ages' roots slow enemies 15% more."
@@ -639,7 +639,7 @@
     "navia-emperor": {
       "name": "Emperor of Nav",
       "nameFemale": "Empress of Nav",
-      "description": "Rule over all of Nav. Plague passes from enemy to enemy, and the dead rise to fight whenever they fall.",
+      "description": "Rules all of Nav. Plague passes from enemy to enemy, and the dead rise to fight whenever they fall.",
       "trait": {
         "name": "Empire of the Dead",
         "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 100% more and lasts 4 turns longer. When a poisoned enemy falls, its poison passes on to another enemy. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to four at once.",
@@ -851,7 +851,7 @@
     "blade-dance": {
       "name": "Blade Dance",
       "style": "dodge",
-      "description": "In the Night Dancer's dance, every blade lands where an enemy stood a moment before.",
+      "description": "The Night Dancer whirls between the enemies' blades, and every blow that misses ends in a counter.",
       "effect": "Once per fight, when HP falls below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}. Each dodge brings a counter dealing {counter%} damage and a slash for {blades%} at a random enemy."
     },
     "shadow-whirl": {
@@ -1345,7 +1345,7 @@
     "ball-lightning": {
       "name": "Ball Lightning",
       "style": "attack",
-      "description": "A ball of lightning hangs over the battlefield. It crackles and waits for a target.",
+      "description": "A ball of lightning hangs over the battlefield. It crackles and keeps striking the strongest enemy.",
       "effect": "For {turns|turn|turns|turns} a ball of lightning hangs over the battlefield. Every turn of the character it strikes the enemy with the most HP for {power%} lightning damage, and the one struck may lose its next turn ({stunChance%} chance).",
       "params": {
         "stunLabel": "shocked"
@@ -1487,7 +1487,7 @@
     "scythe-dance": {
       "name": "Scythe Dance",
       "style": "area",
-      "description": "The scythe turns its circles, and with every circle someone stops dancing.",
+      "description": "The scythe sweeps two wide circles and reaches every enemy.",
       "effect": "The scythe turns two circles: each hits every enemy for {power%} damage. Every enemy killed by this blow at once gives a soul and {killHeal%} of max HP."
     },
     "navia-legion": {
@@ -1544,7 +1544,7 @@
     "earth-wrath": {
       "name": "Wrath of the Earth",
       "style": "area",
-      "description": "The Shield of the World strikes the ground, and the ground answers. It cracks under the whole enemy line, as if the world wanted to throw them off.",
+      "description": "The Shield of the World strikes the ground, and the earth cracks under the whole enemy line.",
       "effect": "A blow of the shield into the ground deals every enemy {power%} damage, without a miss and through all armour, and a single enemy {single%}. Every enemy struck has a {stunChance%} chance to lose its next turn.",
       "params": {
         "stunLabel": "stunned"
@@ -1605,7 +1605,7 @@
     "world-genesis": {
       "name": "Beginning of the World",
       "style": "area",
-      "description": "The world is born once more, here and now. Fire, ice, storm and stone fall on the enemies before anyone has put them in order.",
+      "description": "The world is born once more, here and now. Fire, ice, storm and stone fall on the enemies all at once.",
       "effect": "Fire, ice, lightning and boulders fall at once on every enemy for {power%} damage, and on a single enemy for {single%}, each with the element it is weakest to. Everyone struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the spell’s damage each, is chilled, so it deals {chillWeaken%} less damage, and has a {stunChance%} chance to lose its next turn. The boulders stun the enemy in front with a {frontStun%} chance.",
       "params": {
         "stunLabel": "shocked"
@@ -1614,7 +1614,7 @@
     "sunbirth": {
       "name": "Birth of the Sun",
       "style": "attack",
-      "description": "The Demiurge raises a hand, and a new sun lights up over the battlefield. It burns hardest whoever stands proudest.",
+      "description": "The Demiurge raises a hand, and a new sun lights up over the battlefield. Its heat falls on the strongest enemy.",
       "effect": "For {turns|turn|turns|turns} a sun blazes over the battlefield. Every turn of the character it strikes the enemy with the most HP for {power%} damage with the element that enemy is weakest to, and the one struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each."
     },
     "great-frost": {

@@ -272,7 +272,7 @@
     "texts": {
       "report": [
         "W Warsztacie dzwoni młot, a wzór powoli nabiera kształtu.",
-        "Części pasują do siebie, jakby czekały na właściwe ręce.",
+        "Części pasują do siebie jak ulał, a szwy trzymają mocno.",
         "Błękitne linie Systemu prowadzą każdy szew i każde uderzenie."
       ],
       "made": ["Wykonano: {items}."],
@@ -408,7 +408,7 @@
     "texts": {
       "report": [
         "Tarcza szlifierska śpiewa, a kamień nabiera blasku.",
-        "Oprawa obejmuje kamień, jakby czekała właśnie na niego.",
+        "Oprawa ciasno obejmuje kamień i trzyma go mocno.",
         "Błękitne linie Systemu prowadzą każde cięcie i każdą oprawę."
       ],
       "made": ["Wykonano: {items}."],
@@ -442,8 +442,8 @@
     { "id": "amethyst", "kind": "gem", "name": "Ametyst", "genitive": "Ametystu", "rarity": "unique", "level": 15, "perHour": 0.5, "price": 8, "setBonus": 0.15, "description": "Fioletowy kryształ, chłodny nawet w ciepłej dłoni." },
     { "id": "emerald", "kind": "gem", "name": "Szmaragd", "genitive": "Szmaragdu", "rarity": "epic", "level": 25, "perHour": 0.25, "price": 16, "setBonus": 0.2, "description": "Zielony jak młode liście, rzadki i kruchy." },
     { "id": "sapphire", "kind": "gem", "name": "Szafir", "genitive": "Szafiru", "rarity": "legendary", "level": 40, "perHour": 0.12, "price": 32, "setBonus": 0.25, "description": "Głęboko niebieski i twardy jak stal." },
-    { "id": "ruby", "kind": "gem", "name": "Rubin", "genitive": "Rubinu", "rarity": "mythic", "level": 60, "perHour": 0.06, "price": 64, "setBonus": 0.3, "description": "Czerwony jak żar, który nigdy nie gaśnie." },
-    { "id": "diamond", "kind": "gem", "name": "Diament", "genitive": "Diamentu", "rarity": "divine", "level": 80, "perHour": 0.03, "price": 128, "setBonus": 0.35, "description": "Najtwardszy kamień Kopalni. Lśni nawet w zupełnej ciemności." },
+    { "id": "ruby", "kind": "gem", "name": "Rubin", "genitive": "Rubinu", "rarity": "mythic", "level": 60, "perHour": 0.06, "price": 64, "setBonus": 0.3, "description": "Czerwony jak żar w palenisku, a twardy jak szafir." },
+    { "id": "diamond", "kind": "gem", "name": "Diament", "genitive": "Diamentu", "rarity": "divine", "level": 80, "perHour": 0.03, "price": 128, "setBonus": 0.35, "description": "Najtwardszy kamień Kopalni. W świetle mieni się wszystkimi kolorami tęczy." },
     { "id": "silver-ore", "kind": "ore", "name": "Srebrny kruszec", "genitive": "Srebrnego kruszcu", "for": ["common", "rare", "unique"], "level": 1, "perHour": 5, "price": 2, "description": "Ruda srebra na oprawy biżuterii pospolitej, rzadkiej i unikalnej." },
     { "id": "gold-ore", "kind": "ore", "name": "Złoty kruszec", "genitive": "Złotego kruszcu", "for": ["epic", "legendary"], "level": 25, "perHour": 2.5, "price": 4, "description": "Ruda złota na oprawy biżuterii epickiej i legendarnej." },
     { "id": "star-ore", "kind": "ore", "name": "Gwiezdny kruszec", "genitive": "Gwiezdnego kruszcu", "for": ["mythic", "divine"], "level": 60, "perHour": 1.25, "price": 8, "description": "Ruda z odłamków gwiazd na oprawy biżuterii mitycznej i boskiej." }
@@ -453,7 +453,7 @@
     "place": {
       "id": "system-field",
       "name": "Systemowe Pole",
-      "description": "Ziemia daje temu, kto ją rozumie. System pokazuje nowe rośliny, gdy uzna, że umiesz je uprawiać."
+      "description": "Czarna, tłusta ziemia jest tu już zaorana. System pokazuje nowe rośliny, gdy uzna, że umiesz je uprawiać."
     },
     "minutes": {
       "min": 10,
@@ -636,12 +636,12 @@
     { "id": "zander", "name": "Sandacz", "genitive": "Sandacza", "level": 34, "perHour": 2, "price": 12, "description": "Szklistooki łowca z głębin. Poluje o zmierzchu." },
     { "id": "trout", "name": "Pstrąg", "genitive": "Pstrąga", "level": 40, "perHour": 2, "price": 14, "description": "Kropkowany, z zimnych potoków. Ucieka przed każdym cieniem." },
     { "id": "catfish", "name": "Sum", "genitive": "Suma", "level": 50, "perHour": 2, "price": 18, "description": "Wąsaty olbrzym z dna. Podobno połyka kaczki." },
-    { "id": "sturgeon", "name": "Jesiotr", "genitive": "Jesiotra", "level": 65, "perHour": 1, "price": 24, "description": "Pancerny jak ryba z dawnych czasów. Żyje sto lat." },
+    { "id": "sturgeon", "name": "Jesiotr", "genitive": "Jesiotra", "level": 65, "perHour": 1, "price": 24, "description": "Zamiast łusek ma na bokach rzędy kostnych tarcz. Żyje nawet sto lat." },
     { "id": "salmon", "name": "Łosoś", "genitive": "Łososia", "level": 90, "perHour": 0.5, "price": 60, "description": "Płynie pod prąd do rzeki, w której się urodził." },
     { "id": "golden-carp", "name": "Złotołuski karp", "genitive": "Złotołuskiego karpia", "level": 100, "perHour": 0.5, "price": 80, "description": "Kto nosi w sakiewce jego łuskę, temu nie brakuje grosza." },
-    { "id": "water-catfish", "name": "Sum wodnika", "genitive": "Suma wodnika", "level": 120, "perHour": 0.4, "price": 100, "description": "Wodnik trzyma go w swoim stawie jak psa. Po zmroku lepiej nie wracać nad wodę." },
+    { "id": "water-catfish", "name": "Sum wodnika", "genitive": "Suma wodnika", "level": 120, "perHour": 0.4, "price": 100, "description": "Wodnik trzyma go w swoim stawie jak psa. Po zmroku lepiej nie chodzić nad wodę." },
     { "id": "silverfish", "name": "Srebrnica ze Świtezi", "genitive": "Srebrnicy ze Świtezi", "level": 140, "perHour": 0.35, "price": 130, "description": "Pływa nad zatopionym grodem na dnie jeziora. W pełni księżyca świeci jak srebro." },
-    { "id": "drowned-pike", "name": "Szczupak topielca", "genitive": "Szczupaka topielca", "level": 160, "perHour": 0.3, "price": 170, "description": "Czarny i stary jak młyn. Mówią, że mieszka w nim dusza topielca." },
+    { "id": "drowned-pike", "name": "Szczupak topielca", "genitive": "Szczupaka topielca", "level": 160, "perHour": 0.3, "price": 170, "description": "Czarny, wielki i bardzo stary. Mówią, że mieszka w nim dusza topielca." },
     { "id": "golden-fish", "name": "Złota rybka", "genitive": "Złotej rybki", "level": 180, "perHour": 0.25, "price": 220, "description": "Mówi ludzkim głosem i obiecuje spełnić życzenie, jeśli ją wypuścisz." }
   ],
   "crops": [
@@ -668,21 +668,21 @@
     {"id": "baked-turnip", "name": "Pieczona rzepa", "level": 1, "ingredients": {"turnip": 3}, "bonuses": [{"kind": "materials", "value": 15}], "description": "Upieczona w popiele ogniska. Prosta, ale syta."},
     {"id": "pea-soup", "name": "Grochówka", "level": 3, "ingredients": {"peas": 2, "turnip": 1}, "bonuses": [{"kind": "gold", "value": 8}], "description": "Gęsta i rozgrzewająca. Najlepsza z wielkiego kotła."},
     {"id": "fried-roach", "name": "Smażone płotki", "level": 5, "ingredients": {"roach": 2, "perch": 1}, "bonuses": [{"kind": "xp", "value": 8}], "description": "Chrupiące, jada się je razem z ośćmi."},
-    {"id": "millet-crucian", "name": "Kasza jaglana z karasiem", "level": 8, "ingredients": {"millet": 2, "crucian": 1}, "bonuses": [{"kind": "rare", "value": 3}], "description": "Złota kasza i złoty karaś. Na szczęście."},
+    {"id": "millet-crucian", "name": "Kasza jaglana z karasiem", "level": 8, "ingredients": {"millet": 2, "crucian": 1}, "bonuses": [{"kind": "rare", "value": 3}], "description": "Złota kasza i złocisty karaś. Je się ją na szczęście."},
     {"id": "oat-kissel", "name": "Kisiel owsiany", "level": 12, "ingredients": {"oats": 3}, "bonuses": [{"kind": "cards", "value": 25}], "description": "Gęsty, szary kisiel z owsa. Jadali go już dawni Słowianie."},
     {"id": "fish-cabbage", "name": "Ryby duszone w kapuście", "level": 16, "ingredients": {"tench": 1, "bream": 1, "cabbage": 2}, "bonuses": [{"kind": "materials", "value": 25}, {"kind": "resources", "value": 15}], "description": "Lin i leszcz pod kapuścianymi liśćmi, duszone, aż zmiękną."},
-    {"id": "fried-carp", "name": "Smażony karp z cebulą", "level": 22, "ingredients": {"carp": 1, "onion": 1}, "bonuses": [{"kind": "gold", "value": 12}, {"kind": "rare", "value": 3}], "description": "Złota skórka, a łuskę schowaj do sakiewki."},
+    {"id": "fried-carp", "name": "Smażony karp z cebulą", "level": 22, "ingredients": {"carp": 1, "onion": 1}, "bonuses": [{"kind": "gold", "value": 12}, {"kind": "rare", "value": 3}], "description": "Smażony na złoto, z cebulą. Łuskę chowa się do sakiewki."},
     {"id": "zurek", "name": "Żurek", "level": 28, "ingredients": {"rye": 2, "carrot": 1}, "bonuses": [{"kind": "xp", "value": 12}, {"kind": "chests", "value": 10}], "description": "Kwaśny żur na zakwasie z żyta. Stawia na nogi."},
-    {"id": "eel-beans", "name": "Węgorz z bobem", "level": 34, "ingredients": {"eel": 1, "broad-bean": 2}, "bonuses": [{"kind": "rare", "value": 4}, {"kind": "materials", "value": 15}], "description": "Tłusty węgorz i młody bób. Uczta nad rzeką."},
-    {"id": "borscht", "name": "Barszcz czerwony", "level": 40, "ingredients": {"beet": 2, "onion": 1}, "bonuses": [{"kind": "cards", "value": 40}, {"kind": "xp", "value": 8}], "description": "Rubinowy i klarowny jak mikstura."},
-    {"id": "pike-pierogi", "name": "Pierogi ze szczupakiem", "level": 50, "ingredients": {"wheat": 2, "pike": 1}, "bonuses": [{"kind": "xp", "value": 18}, {"kind": "gold", "value": 12}], "description": "Lepione w całej chacie. Każdy wychodzi inny."},
+    {"id": "eel-beans", "name": "Węgorz z bobem", "level": 34, "ingredients": {"eel": 1, "broad-bean": 2}, "bonuses": [{"kind": "rare", "value": 4}, {"kind": "materials", "value": 15}], "description": "Tłusty węgorz duszony z młodym bobem."},
+    {"id": "borscht", "name": "Barszcz czerwony", "level": 40, "ingredients": {"beet": 2, "onion": 1}, "bonuses": [{"kind": "cards", "value": 40}, {"kind": "xp", "value": 8}], "description": "Czysty i rubinowy, z buraków. Najlepszy gorący, prosto z kubka."},
+    {"id": "pike-pierogi", "name": "Pierogi ze szczupakiem", "level": 50, "ingredients": {"wheat": 2, "pike": 1}, "bonuses": [{"kind": "xp", "value": 18}, {"kind": "gold", "value": 12}], "description": "Pszenne ciasto z farszem ze szczupaka. Najlepsze podsmażone na maśle."},
     {"id": "buckwheat-zander", "name": "Kasza gryczana z sandaczem", "level": 65, "ingredients": {"buckwheat": 2, "zander": 1}, "bonuses": [{"kind": "materials", "value": 35}, {"kind": "resources", "value": 25}], "description": "Ciemna, pachnąca kasza. Daje siłę drwalom i wojom."},
-    {"id": "campfire-trout", "name": "Pstrąg z ogniska", "level": 80, "ingredients": {"trout": 1, "carrot": 2}, "bonuses": [{"kind": "rare", "value": 6}, {"kind": "chests", "value": 15}], "description": "Pieczony na kiju nad ogniskiem. Pachnie dymem i potokiem."},
+    {"id": "campfire-trout", "name": "Pstrąg z ogniska", "level": 80, "ingredients": {"trout": 1, "carrot": 2}, "bonuses": [{"kind": "rare", "value": 6}, {"kind": "chests", "value": 15}], "description": "Pieczony na kiju nad ogniskiem, z marchewką z żaru. Pachnie dymem."},
     {"id": "pumpkin-soup", "name": "Zupa dyniowa", "level": 90, "ingredients": {"pumpkin": 1, "onion": 1}, "bonuses": [{"kind": "cards", "value": 60}, {"kind": "resources", "value": 25}], "description": "Gęsta i pomarańczowa. Jedna dynia starcza na cały kocioł."},
     {"id": "fisherman-feast", "name": "Uczta rybaka", "level": 110, "ingredients": {"catfish": 1, "sturgeon": 1, "onion": 1}, "bonuses": [{"kind": "gold", "value": 18}, {"kind": "chests", "value": 15}], "description": "Dwa olbrzymy z dna na jednym półmisku. Potrawa dla bogaczy."},
     {"id": "kutia", "name": "Kutia", "level": 120, "ingredients": {"wheat": 2, "poppy": 2}, "bonuses": [{"kind": "xp", "value": 25}, {"kind": "cards", "value": 60}, {"kind": "rare", "value": 6}], "description": "Pszenica z makiem. Potrawa dla żywych i dla duchów przodków."},
     {"id": "garlic-salmon", "name": "Łosoś w czosnku", "level": 130, "ingredients": {"salmon": 1, "garlic": 2}, "bonuses": [{"kind": "materials", "value": 50}, {"kind": "xp", "value": 18}, {"kind": "chests", "value": 20}], "description": "Pieczony różowy łosoś. Upiory omijają tę kuchnię z daleka."},
-    {"id": "golden-carp-herbs", "name": "Złoty karp w ziołach", "level": 145, "ingredients": {"golden-carp": 1, "giant-turnip": 1, "st-johns-wort": 2}, "bonuses": [{"kind": "gold", "value": 25}, {"kind": "chests", "value": 20}, {"kind": "rare", "value": 6}], "description": "Złote łuski chrupią jak monety."},
+    {"id": "golden-carp-herbs", "name": "Złoty karp w ziołach", "level": 145, "ingredients": {"golden-carp": 1, "giant-turnip": 1, "st-johns-wort": 2}, "bonuses": [{"kind": "gold", "value": 25}, {"kind": "chests", "value": 20}, {"kind": "rare", "value": 6}], "description": "Złotołuski karp pieczony z dziurawcem i rzepką olbrzymką."},
     {"id": "switez-soup", "name": "Zupa ze Świtezi", "level": 165, "ingredients": {"silverfish": 1, "water-catfish": 1, "drowned-pike": 1}, "bonuses": [{"kind": "rare", "value": 8}, {"kind": "cards", "value": 60}, {"kind": "resources", "value": 35}], "description": "Trzy ryby z najgłębszych wód. Zupa świeci w misce jak księżyc nad jeziorem."},
     {"id": "mokosh-feast", "name": "Uczta Mokoszy", "level": 180, "ingredients": {"mokosh-grain": 1, "golden-ear": 1, "golden-fish": 1}, "bonuses": [{"kind": "cards", "value": 80}, {"kind": "xp", "value": 18}, {"kind": "gold", "value": 18}, {"kind": "materials", "value": 35}], "description": "Chleb z ziarna bogini i złota rybka. Najwspanialsza uczta Systemu."}
   ],
@@ -742,7 +742,7 @@
       "level": 3,
       "perHour": 5,
       "price": 3,
-      "description": "Srebrzyste ziele o gorzkim zapachu. Rozjaśnia umysł i budzi uśpioną moc."
+      "description": "Srebrzyste ziele o gorzkim zapachu. Warzy się z niego mikstury many."
     },
     {
       "id": "nettle",
@@ -850,7 +850,7 @@
       "level": 100,
       "perHour": 0.5,
       "price": 80,
-      "description": "Paproć szeptuch o jednym liściu. Przy zrywaniu słychać cichy szept."
+      "description": "Mała paproć o jednym liściu. Szeptuchy dodają ją do czarów miłosnych."
     },
     {
       "id": "mandrake",

@@ -1644,6 +1644,10 @@
     "0.5.88": {
       "title": "Version 0.5.88",
       "body": "- The Enchantress and the Forge now also work on items your companions wear: affix enchantment, elemental enchantment, stars and reforging to a higher rarity, without taking the item off. In the lists such items are marked “Worn by” with the companion's name, and the item's window on the companion's page has the “Enchant at the Enchantress” button."
+    },
+    "0.5.89": {
+      "title": "Version 0.5.89",
+      "body": "- A few dozen descriptions of dishes, fish, herbs, stones, materials and skills that sounded odd or made no sense have been rewritten."
     }
   }
 }
