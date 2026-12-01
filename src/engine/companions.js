@@ -697,6 +697,19 @@ export function upgradedOnCompanion(companion, slot, outcome, roll) {
   return { ...companion, gear };
 }
 
+// The companion with `item` in place of what it wears in `slot`: the item
+// as a service of the Osada left it (the Zaklinaczka's zaklęcia and stars,
+// the Kuźnia's raise; gracz (poz. 213), 1.12.2026: „możliwość ulepszania
+// zaklinania przedmiotów prosto z ekwipunku towarzyszy”).
+/**
+ * @template {{ gear: Item[] }} C
+ * @param {C} companion
+ * @param {string} slot
+ * @param {Item} item
+ * @returns {C}
+ */
+export const changedOnCompanion = (companion, slot, item) => ({ ...companion, gear: companion.gear.map((worn) => (worn.slot === slot ? item : worn)) });
+
 // The slots a companion wears items in (1287 B: „9 przedmiotów jak u
 // gracza”): every slot of the character's (data/slots.json) but the
 // Rdzeń, locked to all but the character itself. Before, a weapon, body

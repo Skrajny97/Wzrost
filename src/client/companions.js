@@ -24,6 +24,13 @@ import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js
 export const companionHash = (id) => `#/towarzysz/${encodeURIComponent(id)}`;
 export const CAMP_HISTORY = 'oboz';
 
+// The id an item a hired companion wears has in the lists of the Osada's
+// services (companionItemId in src/server/settlement.js; gracz (poz. 213),
+// 1.12.2026: „możliwość ulepszania zaklinania przedmiotów prosto z
+// ekwipunku towarzyszy”): its companion's and its slot's, so the item
+// brought from the companion's page is found among the Zaklinaczka's.
+export const companionItemId = (companionId, slot) => `c:${companionId}:${slot}`;
+
 // "Odbierz prezent": a companion's gift of the week from its profession
 // (question 112 A), into the bag, also while the character is away.
 export const giftButton = (companion, apply) =>

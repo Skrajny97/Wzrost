@@ -27,7 +27,18 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { takenOff } from './market.js';
-import { pendingOf, requireOpen, settlementOf, settlementView } from './settlement.js';
+import {
+  companionChanged,
+  companionItemOf,
+  pendingOf,
+  requireCompanionHome,
+  requireOpen,
+  serviceItems,
+  settingFollows,
+  settlementOf,
+  settlementView,
+  wearView,
+} from './settlement.js';
 import { weekFor } from './weeks.js';
 
 const changed = () => new ApiError(409, 'character_changed', 'Postać zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
@@ -51,8 +62,8 @@ function osada(after, now) {
 
 // What the page needs: the scroll's price and the ones left today, the
 // highest rarity the relation lets him reach, the Bractwo's discount, and
-// for each item, worn or in the bag, what raising it takes or why it
-// cannot be raised.
+// for each item, worn, worn by a hired companion (since 1.12.2026) or in
+// the bag (serviceItems), what raising it takes or why it cannot be raised.
 export function forgeView(player, stored, now) {
   const { row } = player;
   const relation = stored.relations?.[forge().resident] ?? 0;
@@ -73,7 +84,8 @@ export function forgeView(player, stored, now) {
     discount: forgeDiscount(reputation, content()),
     // The relation and the reputation the trade gave today, of the day's limit.
     trade: tradeView(stored.forgeTrade, row.level, now, content(), forge().reputation),
-    items: player.items.map((item) => {
+    items: serviceItems(player, stored).map((entry) => {
+      const { item } = entry;
       const offer = raiseOffer(item, relation, reputation, content());
       // The pieces of the item's rarity the character holds in all and
       // those the raise would take, as at the Zaklinaczka (rarityNeedView).
@@ -83,7 +95,7 @@ export function forgeView(player, stored, now) {
         name: itemName(item, content()),
         rarity: item.rarity,
         rarityName: content().raritiesById[item.rarity].name,
-        equipped: Boolean(item.equippedSlot),
+        ...wearView(entry),
         ...offer,
         ...(offer.next && { nextName: content().raritiesById[offer.next].name }),
         ...(offer.material && { materialName: content().raritiesById[offer.material].name }),
@@ -133,23 +145,11 @@ export async function buyScrolls(context) {
   return json({ bought: { count: body.count, gold, points, kind: steady ? 'steady' : 'ward' }, settlement: osada(after, context.now), character: characterView(after, context.now) });
 }
 
-// POST /api/settlement/forge/raise { itemId }: one rarity up, once per item,
-// for gold and pieces of materials of the item's rarity, any of them added
-// up, the most plentiful material first (piecesOfRarity in the engine). A
-// worn item waits for the return from an exploration.
-export async function raiseAtForge(context) {
-  const { session, player } = await requirePlayer(context);
-  const { row } = player;
-  requireOpen(row);
-  const body = await readJson(context.request);
-  const item = player.items.find((candidate) => String(candidate.id) === String(body.itemId));
-  if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
-  requireUnworn(player, item, context.now);
-  const stored = settlementOf(row);
-  // Not while the Zaklinaczka's affixes wait for a choice on it: they were
-  // drawn for its rarity, so one chosen after the raise would come weaker
-  // than the raise makes its affixes (the code review, 12.11.2026).
-  if (pendingOf(stored, player.items)?.item.id === item.id) throw new ApiError(409, 'choose_first', 'Najpierw wybierz afiks z poprzedniego zaklęcia.');
+// What raising `item` takes (raiseOffer, at the relation with the smith and
+// the Bractwo's reputation in the Osada `stored`), with the pieces of
+// materials it would take, the most plentiful first; or why it cannot be
+// raised now, in his words, as for any item.
+function raiseTerms(stored, row, item) {
   const relation = stored.relations?.[forge().resident] ?? 0;
   const reputation = stored.reputation?.[forge().brotherhood] ?? 0;
   const offer = raiseOffer(item, relation, reputation, content());
@@ -163,6 +163,49 @@ export async function raiseAtForge(context) {
     throw new ApiError(409, 'no_material', `Brakuje ${short} szt. materiałów tej samej rzadkości co przedmiot (${content().raritiesById[offer.material].name}).`);
   }
   if (row.gold < offer.gold) throw new ApiError(409, 'no_gold', 'Brakuje złota.');
+  return { offer, taken };
+}
+
+// Not while the Zaklinaczka's affixes wait for a choice on the item (its id
+// in her lists): they were drawn for its rarity, so one chosen after the
+// raise would come weaker than the raise makes its affixes (the code
+// review, 12.11.2026).
+function requireNoChoice(stored, player, id) {
+  if (pendingOf(stored, player.items)?.item.id === id) throw new ApiError(409, 'choose_first', 'Najpierw wybierz afiks z poprzedniego zaklęcia.');
+}
+
+// The raise as the page shows it: the item (by its id in the lists) and its
+// rarity before and after, the gold and the points of the relation and the
+// reputation it gave.
+const raisedView = (id, before, after, gold, points) => ({
+  itemId: id,
+  name: itemName(after, content()),
+  before: before.rarity,
+  beforeName: content().raritiesById[before.rarity].name,
+  after: after.rarity,
+  afterName: content().raritiesById[after.rarity].name,
+  gold,
+  points,
+});
+
+// POST /api/settlement/forge/raise { itemId }: one rarity up, once per item,
+// for gold and pieces of materials of the item's rarity, any of them added
+// up, the most plentiful material first (piecesOfRarity in the engine). A
+// worn item waits for the return from an exploration. With
+// { companionId, slot } in place of the item, the one a hired companion
+// wears (raiseOnCompanion).
+export async function raiseAtForge(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  const body = await readJson(context.request);
+  if (body.companionId !== undefined) return raiseOnCompanion(context, session, player, body);
+  const item = player.items.find((candidate) => String(candidate.id) === String(body.itemId));
+  if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
+  requireUnworn(player, item, context.now);
+  const stored = settlementOf(row);
+  requireNoChoice(stored, player, item.id);
+  const { offer, taken } = raiseTerms(stored, row, item);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const raised = raiseRarity(item, createRng(roll), content());
   const { points, next } = grown(stored, offer.gold, row.level, context.now, row);
@@ -188,18 +231,40 @@ export async function raiseAtForge(context) {
   const after = await loadPlayer(db, session.userId);
   const saved = after.items.find((candidate) => candidate.id === item.id);
   if (saved?.lastRoll !== roll || saved.rarity !== raised.rarity) throw changed();
-  return json({
-    raised: {
-      itemId: saved.id,
-      name: itemName(saved, content()),
-      before: item.rarity,
-      beforeName: content().raritiesById[item.rarity].name,
-      after: saved.rarity,
-      afterName: content().raritiesById[saved.rarity].name,
-      gold: offer.gold,
-      points,
-    },
-    settlement: osada(after, context.now),
-    character: characterView(after, context.now),
-  });
+  return json({ raised: raisedView(saved.id, item, saved, offer.gold, points), settlement: osada(after, context.now), character: characterView(after, context.now) });
+}
+
+// The raise of the item a hired companion wears (gracz (poz. 213),
+// 1.12.2026: „możliwość ulepszania zaklinania przedmiotów prosto z
+// ekwipunku towarzyszy”), by the rules of the character's own items: once
+// per item, up to the rarity the relation with the smith allows, for the
+// same gold and materials, not while the Zaklinaczka's affixes wait for a
+// choice on it, with the relation's and the reputation's growth. While the
+// companion is away on an exploration it waits, as at the Kowadło on its
+// page; one in the Kwatery is served also while the character explores.
+// The item, kept in the Osada's record, and the payment are saved in one
+// statement, only while the character is as read, so two taps at once make
+// and pay one raise.
+async function raiseOnCompanion(context, session, player, body) {
+  const { row } = player;
+  const stored = settlementOf(row);
+  const { companion, slot, item, id } = companionItemOf(stored, body);
+  requireCompanionHome(player, companion, context.now);
+  requireNoChoice(stored, player, id);
+  const { offer, taken } = raiseTerms(stored, row, item);
+  const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  const raised = { ...raiseRarity(item, createRng(roll), content()), lastRoll: roll };
+  const { points, next } = grown(stored, offer.gold, row.level, context.now, row);
+  const pay = takenOff('materials', taken);
+  const saved = JSON.stringify(companionChanged(next, companion, slot, raised));
+  const db = context.env.DB;
+  const [result] = await db.batch([
+    db
+      .prepare(`UPDATE characters SET gold = gold - ?, settlement = ?, materials = ${pay.sql}, version = version + 1 WHERE id = ? AND version = ? AND gold >= ? AND ${pay.enough}`)
+      .bind(offer.gold, saved, ...pay.binds, row.id, row.version, offer.gold, ...pay.enoughBinds),
+    ...settingFollows(db, row, companion.id, slot, item, raised, saved),
+  ]);
+  if (result.meta.changes !== 1) throw changed();
+  const after = await loadPlayer(db, session.userId);
+  return json({ raised: raisedView(id, item, raised, offer.gold, points), settlement: osada(after, context.now), character: characterView(after, context.now) });
 }

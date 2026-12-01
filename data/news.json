@@ -2055,6 +2055,11 @@
       "id": "0.5.87",
       "title": "Wersja 0.5.87",
       "body": "- Zlecenia Jubilerstwa ustawione wcześniej na dłużej niż 48 h zostały skrócone: skończą się 48 h po tej aktualizacji. Kamienie i kruszec za sztuki, które się nie zmieszczą, wróciły już do plecaka."
+    },
+    {
+      "id": "0.5.88",
+      "title": "Wersja 0.5.88",
+      "body": "- Zaklinaczka i Kuźnia pracują teraz także na przedmiotach, które noszą towarzysze: zaklęcie afiksu, zaklęcie żywiołu, gwiazdki i przekucie na wyższą rzadkość, bez zdejmowania przedmiotu. Na listach takie przedmioty mają znaczek „Nosi” z imieniem towarzysza, a w oknie przedmiotu na stronie towarzysza jest przycisk „Zaklnij u Zaklinaczki”."
     }
   ]
 }

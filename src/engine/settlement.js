@@ -884,6 +884,20 @@ export function reforgeOptions(item, affixIndex, count, rng, content) {
  */
 export const withAffix = (item, affixIndex, affix) => ({ ...item, affixes: item.affixes.map((/** @type {Record<string, any>} */ other, /** @type {number} */ index) => (index === affixIndex ? affix : other)) });
 
+// The mark of an item's affixes, kept by a reforging whose choice waits on
+// an item a hired companion wears (the server's pendingOf; gracz (poz. 213),
+// 1.12.2026: „możliwość ulepszania zaklinania przedmiotów prosto z
+// ekwipunku towarzyszy”). Such an item has no id of its own, as it lives in
+// the Osada's record, and nothing but the choice changes its affixes while
+// the choice waits (the Kowadło, a gem, the stars and the zaklęcie żywiołu
+// leave them, and the Kuźnia waits for the choice), so another item put on
+// in its place does not pass for it. A short mark, as settingMark's.
+/**
+ * @param {Item} item
+ * @returns {string}
+ */
+export const affixesMark = (item) => createRng(JSON.stringify(item.affixes ?? [])).int(0, 2 ** 30).toString(36);
+
 // Reforging with nothing to choose: the chosen affix draws anew. The other
 // affixes, the upgrade and the level stay. Always succeeds (question 100 A).
 /**

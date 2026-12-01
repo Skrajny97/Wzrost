@@ -6,13 +6,14 @@
 // on the explorations, "Odpraw"; its numbers in a fight (1288: „Statystyki
 // Towarzysza na jego karcie”); its equipment in every slot of the
 // character's but the Rdzeń, drawn as the character's Ekwipunek, each slot
-// opening its item's card with the Kowadło and the bag's items for it, each
+// opening its item's card with the Kowadło, the way to the Zaklinaczka
+// (1.12.2026) and the bag's items for it, each
 // of those with what putting it on would change in those numbers
 // (companionPreview on the server, as the bag's comparison for the
 // character); and its skills and traits.
 
 import { companionBust, itemSprite } from './art.js';
-import { bondLine, CAMP_HISTORY, classLine, dismissButton, giftButton, giftText, stayButton, talkButton, talksFold, woundedText } from './companions.js';
+import { bondLine, CAMP_HISTORY, classLine, companionItemId, dismissButton, giftButton, giftText, stayButton, talkButton, talksFold, woundedText } from './companions.js';
 import { fill, h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatPrecise } from './format.js';
 import { leaveView } from './history.js';
@@ -22,7 +23,7 @@ import { itemTip } from './item-tip.js';
 import { portrait } from './portraits.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet, systemPanel, toast, withButton } from './ui.js';
-import { anvilSection, compareTable, itemDetails, itemSummary, itemTitle, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
+import { anvilSection, compareTable, enchanterLink, itemDetails, itemSummary, itemTitle, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
 
 const QUARTERS = '#/oboz/quarters';
 
@@ -330,7 +331,9 @@ export function mountCompanionPage(container, { params }) {
 
   // A slot under a tap, as the character's own (screens/character.js): the
   // item it wears there with its card, the line of who pays for its
-  // upgrades, the Kowadło and "Zdejmij"; then the bag's items for the slot,
+  // upgrades, the Kowadło, the way to the Zaklinaczka (1.12.2026, gracz
+  // (poz. 213): „możliwość ulepszania zaklinania przedmiotów prosto z
+  // ekwipunku towarzyszy”) and "Zdejmij"; then the bag's items for the slot,
   // those it can put on first, each unfolding its comparison with the item
   // worn and, asked of the server once, what it would change in the
   // companion's numbers, with "Załóż"; those it cannot put on yet greyed,
@@ -417,6 +420,7 @@ export function mountCompanionPage(container, { params }) {
             itemDetails(worn),
             h('p', { class: 'muted', text: companion.wornBy }),
             anvilSection(worn, away, anvil, { send, reopen }),
+            enchanterLink(worn, { id: companionItemId(companionId, slotId), away }),
             h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zdejmij'), disabled: away, onClick: takeOff })),
           ]
         : h('p', { class: 'sheet-text', text: t('Pusty slot.') }),
