@@ -96,12 +96,16 @@ describe('companions in the engine', () => {
     // The level it was stored with counts for nothing: it fights at the
     // character's levels.
     assert.deepEqual(simulateHunt({ ...hunt, companions: [{ ...candidates[0], level: 3 }] }, content), party);
-    // Each companion along takes xpCost of the character's XP (235 B): the
-    // same hunt without that cost has the same fights and 3% more XP.
-    const free = { ...content, settlement: { ...content.settlement, companions: { ...tuning, xpCost: 0 } } };
-    const full = simulateHunt({ ...hunt, companions: [candidates[0]] }, free);
-    assert.ok(full.xp > 0);
-    assert.ok(Math.abs(party.xp - full.xp * (1 - tuning.xpCost)) <= full.fights.length, `${full.xp} → ${party.xp}`);
+    // Each companion along takes xpCost of the character's XP (235 B: 0.03):
+    // none since 1.12.2026 (the author: „Towarzysze z Kwater niech też
+    // przestaną zabierać doświadczenie”). With the old cost the same hunt
+    // has the same fights and 3% less XP.
+    assert.equal(tuning.xpCost, 0);
+    const costly = { ...content, settlement: { ...content.settlement, companions: { ...tuning, xpCost: 0.03 } } };
+    const paid = simulateHunt({ ...hunt, companions: [candidates[0]] }, costly);
+    assert.ok(party.xp > 0);
+    assert.deepEqual(paid.fights.map((fight) => fight.won), party.fights.map((fight) => fight.won));
+    assert.ok(Math.abs(paid.xp - party.xp * 0.97) <= party.fights.length, `${party.xp} → ${paid.xp}`);
     // After it: the relation of the hour together, no XP and no level.
     const after = companionAfterHunt(candidates[0], { fainted: false, minutes: 60 }, content);
     assert.deepEqual([after.level, after.xp], [candidates[0].level, candidates[0].xp]);
