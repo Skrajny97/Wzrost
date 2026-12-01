@@ -3384,6 +3384,10 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.70 (1.12.2026): płatności Google Play włączone w grze
+
+Autor założył w Play Console cztery pakiety (`ps_250`, `ps_500`, `ps_1000`, `ps_2500`, ceny z 808 A, ikony z PixelLab), ma status przedsiębiorcy, konto usługi ma uprawnienia do zamówień, a testerem licencji jest tylko lista „Tylko autor” (tester licencji kupuje testową kartą, a gra i tak daje mu punkty, więc listy graczy nie mogą tam być). `PAYMENTS` w `wrangler.jsonc` to od teraz „google-play”. Przycisk zakupu pokazuje się tylko w aplikacji, której paczka ma Google Play Billing (od kodu wersji 3), więc najpierw tylko w teście wewnętrznym autora, a wszystkim dopiero z wersją produkcyjną. W przeglądarce i w paczkach 1 i 2 nic się nie zmienia.
+
 ## Wersja 0.5.68 (1.12.2026): towarzysze z pełnym ekwipunkiem, na poziomie postaci i z własną stroną
 
 ## Towarzysze: pełny ekwipunek, poziom postaci i własna strona (1.12.2026)
