@@ -457,6 +457,27 @@ async function settlePlay(env, db, row, now, bought = null) {
   return 'paid';
 }
 
+// A purchase's token kept on its order while Google cannot be read (an
+// error or no answer in time; the first test purchase, 1.12.2026, met
+// Google's 401 while the service account's access did not work yet): the
+// order the app names, else the account's latest open order of the
+// product without a token. The cron reads it again every ten minutes and
+// credits it once Google answers (playMaintenance), not waiting for the
+// app to give the token again. A token already in the ledger stays where
+// it is.
+async function keepToken(db, userId, body, token) {
+  if (await db.prepare('SELECT 1 FROM purchases WHERE provider_token = ?').bind(token).first()) return;
+  const named = typeof body.orderId === 'string' && body.orderId ? body.orderId : null;
+  const pack = packOfProduct(String(body.sku ?? ''));
+  const open = "provider = 'google-play' AND provider_token IS NULL AND status IN ('pending', 'failed', 'expired')";
+  const row = named
+    ? await db.prepare(`SELECT id FROM purchases WHERE public_id = ? AND user_id = ? AND ${open}`).bind(named, userId).first()
+    : pack
+      ? await db.prepare(`SELECT id FROM purchases WHERE user_id = ? AND pack_id = ? AND ${open} ORDER BY created_at DESC LIMIT 1`).bind(userId, pack.id).first()
+      : null;
+  if (row) await db.prepare('UPDATE purchases SET provider_token = ? WHERE id = ? AND provider_token IS NULL').bind(token, row.id).run();
+}
+
 // POST /api/payments/play { orderId, token, sku }: a purchase the app made in
 // Google Play, credited once Google says it is bought. Its order is the one
 // the app names, of this account and not yet given a token; else (the app
@@ -536,6 +557,7 @@ export async function confirmPlayPurchase(context) {
   } catch (error) {
     if (error instanceof ApiError) throw error;
     console.error(`google play: ${error?.message ?? error}`);
+    await keepToken(db, session.userId, body, token).catch((kept) => console.error(`google play: the token not kept: ${kept?.message ?? kept}`));
     throw playDown(isAuthor(env, session.user) ? String(error?.message ?? error).slice(0, 200) : null);
   }
 }
