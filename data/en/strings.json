@@ -3103,6 +3103,8 @@
   "Artefakty w Rdzeniu zmienisz": "You will change the Artifacts in the Core",
   "Wchłonięte": "Absorbed",
   "Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.": "The Core has no Artifacts yet. Absorb them from the Cache below.",
+  "{name}: zobacz cechy": "{name}: see its traits",
+  "Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.": "Tap an Artifact in its socket to see its traits.",
   "Skrytka Rdzenia": "Core Cache",
   "Skrytka jest pusta. Artefakty zostawiają strażnicy Labiryntu Systemu i czempioni Wież.": "The Cache is empty. Artifacts are left by the guardians of the System Labyrinth and the champions of the Towers.",
   "Wszystkie ({count})": "All ({count})",

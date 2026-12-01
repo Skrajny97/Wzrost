@@ -3384,6 +3384,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.61 (1.12.2026): wchłonięte Artefakty tylko w gniazdach Rdzenia
+
+## Wchłonięte Artefakty tylko w gniazdach (1.12.2026)
+
+Autor przysłał zrzut Rdzenia: „Wchłonięte Artefakty w Rdzeniu powinny być reprezentowane tylko graficznie a ich statystyki itp wyświetlane po kliknięciu w zajmowane przez nie gniazda tak jak zaznaczone. Bo tak to skrzynia artefaktów do wchłonięcia/rozbicia myli się mocno z tymi wchłoniętymi.”
+
+1. **Bez listy „Wchłonięte”.** Strona Rdzenia nie ma już listy wchłoniętych Artefaktów z zakładkami wielkości. Wchłonięty Artefakt widać tylko jako obrazek w gniazdach, które zajmuje. Lista na stronie to teraz tylko Skrytka Rdzenia, z zakładkami jak dotąd.
+2. **Stuknięcie w gniazdo** otwiera okienko z kartą Artefaktu: obrazkiem, nazwą z ulepszeniem, rzadkością, żywiołem, gniazdami, cechami i zdolnością oraz przyciskami „Ulepsz” i „Rozpuść”. Po każdej z tych czynności okienko się zamyka, a Rdzeń rysuje się od nowa.
+3. **Jedna linijka pod gniazdami:** „Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.”, a przy pustym Rdzeniu dawne „Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.”. Bez niej gracz nie wiedziałby, że gniazdo da się stuknąć.
+4. **Test:** `test/core-size-tabs-page.test.js` sprawdza zakładki Skrytki, brak listy wchłoniętych, gniazda jako przyciski i okienko z „Ulepsz” i „Rozpuść”.
+
 ## Wersja 0.5.60 (1.12.2026): przypięta wiadomość na czacie gildii
 
 ## Przypięta wiadomość na czacie gildii (1.12.2026)

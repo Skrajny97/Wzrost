@@ -24849,6 +24849,28 @@ a.social-button {
   background: rgba(13, 17, 11, 0.6);
 }
 
+button.core-socket {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.core-socket:focus-visible {
+  outline: 2px solid var(--system);
+  outline-offset: 2px;
+}
+
+.core-sockets-hint {
+  margin: 0;
+  text-align: center;
+}
+
+.core-artifacts--sheet {
+  margin: 0;
+  padding: 0;
+}
+
 .core-socket--taken {
   border-color: var(--element, var(--system));
   background: color-mix(in srgb, var(--element, var(--system)) 28%, var(--bg-deep));

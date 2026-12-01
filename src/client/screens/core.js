@@ -5,17 +5,17 @@
 // Artefakt in its element's colour over as many sockets as it takes, the
 // free ones empty (858 v2 A: the sockets, no number); the resonance of the
 // elements, the gem set in it (in the Szlifiernia), the Odłamki and what
-// the whole Rdzeń gives; then the Artefakty absorbed (Ulepsz, Rozpuść) and
-// those of the Skrytka Rdzenia (Wchłoń, Ulepsz, Rozbij), each list with the
-// tabs of the Artefakty's sizes over it. The words are shown in the page's
-// language (t(), i18n.js).
+// the whole Rdzeń gives; an absorbed Artefakt opens with a tap on its
+// sockets (Ulepsz, Rozpuść; 1.12.2026), and below the Artefakty of the
+// Skrytka Rdzenia (Wchłoń, Ulepsz, Rozbij), with the tabs of their sizes
+// over the list. The words are shown in the page's language (t(), i18n.js).
 
 import { labyrinthArt } from '../art.js';
 import { fill, h, icon } from '../dom.js';
 import { formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state } from '../state.js';
-import { confirmAction, howItWorks, systemLink, systemPanel, withButton } from '../ui.js';
+import { closeSheet, confirmAction, howItWorks, openSheet, systemLink, systemPanel, withButton } from '../ui.js';
 import { lockedScreen } from './locked.js';
 import { artifactPlaceholder } from '../labyrinth.js';
 
@@ -74,7 +74,6 @@ export function mountCore(container, options) {
       away && systemPanel(buildLockedText(state.character, t('Artefakty w Rdzeniu zmienisz'))),
       resonanceCard(),
       effectsCard(),
-      listCard(t('Wchłonięte'), view.absorbed, true, t('Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.')),
       listCard(t('Skrytka Rdzenia'), view.stored, false, t('Skrytka jest pusta. Artefakty zostawiają strażnicy Labiryntu Systemu i czempioni Wież.')),
       h(
         'section',
@@ -99,11 +98,23 @@ export function mountCore(container, options) {
   // The Rdzeń's picture over its sockets: each absorbed Artefakt over its
   // sockets in its element's colour, then the free sockets; the Odłamki and
   // the gem beside it.
+  // An absorbed Artefakt shows only as its picture in its sockets, and a tap
+  // on them opens its traits, ability, upgrade and Rozpuść (the author,
+  // 1.12.2026: „Wchłonięte Artefakty w Rdzeniu powinny być reprezentowane
+  // tylko graficznie a ich statystyki itp wyświetlane po kliknięciu w
+  // zajmowane przez nie gniazda”, so that they no longer look like the
+  // Skrytka's list).
   function coreCard() {
     const taken = view.absorbed.map((artifact) => {
       const chip = h(
-        'span',
-        { class: `core-socket core-socket--taken core-socket--${artifact.sockets}`, title: artifact.name, 'aria-label': artifact.name },
+        'button',
+        {
+          type: 'button',
+          class: `core-socket core-socket--taken core-socket--${artifact.sockets}`,
+          title: artifact.name,
+          'aria-label': t('{name}: zobacz cechy', { name: artifact.upgrade > 0 ? `${artifact.name} +${artifact.upgrade}` : artifact.name }),
+          onClick: () => openAbsorbed(artifact),
+        },
         labyrinthArt(`artifact-${artifact.element}`, 24, artifactPlaceholder(artifact.color)),
       );
       chip.style.setProperty('--element', artifact.color);
@@ -115,7 +126,8 @@ export function mountCore(container, options) {
       'section',
       { class: 'card core-card', 'aria-label': t('Rdzeń') },
       h('div', { class: 'core-picture' }, corePicture),
-      h('div', { class: 'core-sockets', role: 'img', 'aria-label': t('Gniazda Rdzenia: zajęte przez Artefakty i wolne') }, taken, free),
+      h('div', { class: 'core-sockets', role: 'group', 'aria-label': t('Gniazda Rdzenia: zajęte przez Artefakty i wolne') }, taken, free),
+      h('p', { class: 'muted small core-sockets-hint', text: view.absorbed.length > 0 ? t('Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.') : t('Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.') }),
       h(
         'div',
         { class: 'core-stock' },
@@ -211,6 +223,12 @@ export function mountCore(container, options) {
     return card;
   }
 
+  // An absorbed Artefakt's sheet: its card as the Skrytka's are, with
+  // Ulepsz and Rozpuść.
+  function openAbsorbed(artifact) {
+    openSheet(h('ul', { class: 'core-artifacts core-artifacts--sheet' }, artifactCard(artifact, true)));
+  }
+
   // An Artefakt: its picture, name in its rarity's colour, size, sockets and
   // upgrade, its traits and ability, and what can be done with it.
   function artifactCard(artifact, absorbed) {
@@ -301,6 +319,7 @@ export function mountCore(container, options) {
   async function act(path, id) {
     const result = await call('POST', path, { id });
     view = result.core;
+    closeSheet();
     show();
   }
 
