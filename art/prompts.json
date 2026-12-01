@@ -2815,10 +2815,14 @@
     "width": 128,
     "height": 128,
     "prompts": {
+      "ps-pack-250": "one glowing cyan diamond-shaped crystal of the System floating, a few small sparkles around it, in the style of the given icon: a glowing cyan diamond-shaped crystal of the System with small sparkles, crisp pixel art, the subject centred and filling most of the image, no frame, no text, no numbers, no background",
+      "ps-pack-500": "three glowing cyan diamond-shaped crystals of the System clustered together, small sparkles around them, in the style of the given icon: a glowing cyan diamond-shaped crystal of the System with small sparkles, crisp pixel art, the subject centred and filling most of the image, no frame, no text, no numbers, no background",
+      "ps-pack-1000": "a small heap of many glowing cyan diamond-shaped crystals of the System, sparkles above it, in the style of the given icon: a glowing cyan diamond-shaped crystal of the System with small sparkles, crisp pixel art, the subject centred and filling most of the image, no frame, no text, no numbers, no background",
+      "ps-pack-2500": "a small open wooden treasure chest overflowing with many glowing cyan diamond-shaped crystals of the System, bright sparkles above it, in the style of the given icon: a glowing cyan diamond-shaped crystal of the System with small sparkles, crisp pixel art, the subject centred and filling most of the image, no frame, no text, no numbers, no background",
       "fortune-wheel": "pixel art, a medieval wheel of fortune seen straight from the front, a perfectly round wooden wheel divided into 8 equal wedges alternating polished gold and deep crimson red, a dark iron rim with small brass studs, a round brass hub in the centre, no stand, no pointer, no text, no numbers, transparent background, centered, fills the frame",
       "lottery-drum": "pixel art, a medieval wooden lottery drum: a small barrel-shaped wooden drum with iron bands resting on a wooden stand, a little crank handle on the side, a slot on top for tickets, warm candlelit tones, no text, transparent background, centered"
     },
-    "pixellab": { "style": "src/client/art/settlement/casino.png" }
+     "pixellab": { "style": "src/client/art/settlement/casino.png", "styles": {"ps-pack-250": "src/client/art/icons/system-orb.png", "ps-pack-500": "src/client/art/icons/system-orb.png", "ps-pack-1000": "src/client/art/icons/system-orb.png", "ps-pack-2500": "src/client/art/icons/system-orb.png"} }
   },
   "scenes": {
     "$comment": "Sceny pracy w Systemowej Kopalni i Systemowej Szlifierni (autor: „Systemowa Szlifiernia i Kopalnia musza być zanimowane z tym niebieskim ludkiem podobnie jak w Alchemii i Rzemieślnictwie itp.”): pierwsza klatka, którą potem PixelLab animuje, z tą samą postacią w ciemnym płaszczu z kapturem, ze świecącą błękitną twarzą i dłońmi, co w scenach Zielarstwa, Alchemii i Rzemiosła (src/client/art/scenes), na własnym tle jak one.",
