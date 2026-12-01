@@ -88,10 +88,10 @@
       "skippedText": "Objaśnienie pominięte. Warownia czeka w zakładce Obóz."
     },
     "party": {
-      "title": "Drużyna",
+      "title": "Przymierze",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Drużyna czeka w Społeczności, w zakładce Drużyna."
+      "skippedText": "Objaśnienie pominięte. Przymierze czeka w Społeczności, w zakładce Przymierze."
     },
     "cornerstone": {
       "title": "Kamień węgielny",

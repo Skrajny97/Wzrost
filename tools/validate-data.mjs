@@ -1473,7 +1473,9 @@ function checkPartyEvents(data, { monsters }) {
   const needs = {
     leaderNote: ['names'],
     waiting: ['title', 'leader'],
-    chosen: ['title', 'leader', 'option'],
+    // Since 1.12.2026 the one who chose reads it (parties.js: the others
+    // went as copies), so the line names no one.
+    chosen: ['title', 'option'],
     auto: ['title', 'option'],
     reportChosen: ['option'],
     reportAuto: ['option'],

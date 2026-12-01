@@ -253,7 +253,6 @@ export const piecesText = (takes) => takes.map((one) => `${formatNumber(one.coun
 // report is made with what it wears (inventory.js). At a profession's work
 // the gear is at hand (the author: "W trakcie wykonywania Profesji.. w sumie
 // powinniśmy być w stanie zarządzać Ekwipunkiem?"), and the bag always.
-// A mercenary's gear waits too (mercenaries.js).
 const onExploration = (character) => buildLocked(character);
 const busyText = (character) => buildLockedText(character, t('Ekwipunek zmienisz'));
 
@@ -282,8 +281,8 @@ const STACKS = {
 // Over each bust the time left of what the character does now (the author,
 // 8.11.2026: "nad ikonki zmiany postaci wrzucić jeszcze timer odmierzający
 // czas ich głównej aktywności aktualnie wykonywanej", "niech to obejmuje i
-// wyprawy i profesje", "Obóz niech pomija"): its exploration, its
-// profession's work or its mercenary service, and the work of its Awatar
+// wyprawy i profesje", "Obóz niech pomija"): its exploration or its
+// profession's work, and the work of its Awatar
 // Systemu, counted down every second; with two at once the one that ends
 // first, and "Gotowe" as soon as either has ended; nothing while neither
 // runs. The camp's builds are not counted. The one played follows its own

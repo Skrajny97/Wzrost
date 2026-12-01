@@ -137,7 +137,7 @@
       "lead": "The members' exploration minutes lead the guild through {stages} stages. At the end of each stage a guardian bars the way.",
       "how": [
         "Every week, from Monday at midnight, the guild sets out on a new route through the land at the average level of its active members, that is, those whose account was in the game in the last {days} days.",
-        "Every minute of a guild member's exploration moves the route on once they claim the report. Quick Hunts and Party explorations count too.",
+        "Every minute of a guild member's exploration moves the route on once they claim the report. Quick Hunts and explorations with the pact count too.",
         "A stage is {perMember} minutes of exploration for each active guild member.",
         "A guardian waits at the end of a stage. The route stands still until the guild defeats it. Minutes gathered in the meantime wait and move the route on right after it falls.",
         "Everyone who added minutes this week attacks the guardian: {attacks} times a day, separately from the attacks on the Beast. An attack is one fight with full HP and no potions.",
@@ -158,7 +158,6 @@
       "attacksLeft": "Attacks today: {left} of {perDay}",
       "newAttacks": "New ones at midnight.",
       "attack": "Attack",
-      "mercenary": "A mercenary does not attack. You can attack once you take down your notice or collect your pay for the service.",
       "contributeFirst": "Only those who added exploration minutes this week attack. Claim an exploration report and you will join them.",
       "lastAttack": "The last attack took {damage} HP from the guardian.",
       "fell": "The guardian falls! The route moves on.",
@@ -214,7 +213,6 @@
       "newAttacks": "New ones at midnight.",
       "attackForms": ["attack", "attacks", "attacks"],
       "attack": "Attack",
-      "mercenary": "A mercenary does not attack. You can attack once you take down your notice or collect your pay for the service.",
       "lastAttack": "The last attack took {damage} HP from the beast.",
       "fell": "The beast falls!",
       "fallen": "The beast fell on {at}.",
@@ -770,7 +768,7 @@
       "how": [
         "Every week the guilds play a league, each against each. From Monday, every evening at {hour} your guild plays a match against the next guild until it has played them all. With an odd number of guilds, one has each round off, each guild once a week. With more than 8 guilds, some evenings have two matches.",
         "A match is 1v1 and 3v3 fights: every member of your guild fights every member of the rival guild, and every trio fights every rival trio. The game draws the trios at midnight, for the whole day: one who joins during the day fights only the 1v1 that evening, and one who leaves leaves an empty place in the trio. A trio short of members fights with fewer. There are as many 3v3 fights as if both guilds had the trios of the bigger one: each trio the smaller guild lacks loses by walkover to every rival trio. For example, 6 trios against 10 make 100 fights: 60 are fought and the smaller guild gives 40 by walkover.",
-        "Characters fight as they are saved, as in the Arena, without companions or mercenaries.",
+        "Characters fight as they are saved, as in the Arena, without companions.",
         "The table counts the fights won and lost over the whole week, walkovers included.",
         "On Sunday at {hour} the league ends. 1st place collects {first} and {firstItems} of champion rarity for the Guild Chest, 2nd place {second} and {secondItems}, and 3rd place {third}. A place brings its prize only when someone is below it in the table.",
         "For every fight you win you collect {gold} gold, and for a won match you fought in, {systemPoints}."
@@ -943,7 +941,7 @@
       "otherBanner": "The banner of the guild {name} [{tag}] stands here until Sunday.",
       "report": "Your guild's banner in this land: +{bonus}% gold and materials from creatures.",
       "how": [
-        "Every exploration minute counts for the land of the exploration once the member claims the report. On a party trip each member counts their own minutes.",
+        "Every exploration minute counts for the land of the exploration once the member claims the report. On an exploration with the pact, the minutes count for whoever set out.",
         "On Monday at midnight the land goes to the guild with the most minutes. In a tie the older guild wins, and where nobody explored there is no banner.",
         "The banner stands for the whole week, and every player sees the guild's tag on the land's card.",
         "For each land the guild gets {fame} of Fame, and its members share it by their minutes in that land.",

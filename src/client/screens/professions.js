@@ -2856,7 +2856,7 @@ export function mountProfessions(container, { params, navigate }) {
   // and „Oprawiaj”. A gem already in the item is lost, and only a stronger
   // one takes its place (the author, 13.11.2026). Under the figure „Z
   // plecaka”, the bag's items, which open the same sheet; while the
-  // character explores or serves as a mercenary only they do, the figure
+  // character explores only they do, the figure
   // dim (the author, 20.11.2026: „Dodatkowa rubryka na oprawianiu gdzie są
   // przedmioty z plecaka i w trakcie wyprawy ją tylko można ruszać”). With
   // no one free for a new work, the figure and „Z plecaka” dim both, and
@@ -2873,9 +2873,9 @@ export function mountProfessions(container, { params, navigate }) {
     // the server), the highest level first, then the rarest.
     const rarityRank = (item) => state.content.rarities.findIndex((one) => one.id === item.rarity);
     const bag = [...character.bag].sort((a, b) => b.level - a.level || rarityRank(b) - rarityRank(a));
-    // On an exploration or a mercenary's service what the character wears
-    // and the Rdzeń wait for its end, as the exploration's report is made
-    // with them (requireAtHome on the server).
+    // On an exploration what the character wears and the Rdzeń wait for its
+    // end, as the exploration's report is made with them (requireAtHome on
+    // the server).
     const away = buildLocked(character);
     // No one free for a new work: nothing takes a tap, and the hint says why.
     const idle = !anyFree(character);
@@ -3070,11 +3070,10 @@ export function mountProfessions(container, { params, navigate }) {
 
     // A gem the Awatar set on the way waits for the character's return
     // (pendingGem, jewelcraft.js on the server), said under the hint.
-    const serving = character.activity?.kind === 'mercenary';
     const waitingText = (each) => {
       const words = { gem: each.pendingGem.name, item: titleOf(each) };
-      if (each.core) return serving ? t('Kamień ({gem}) czeka: trafi do Rdzenia, gdy postać skończy usługę najemną albo zdejmie ogłoszenie.', words) : t('Kamień ({gem}) czeka: trafi do Rdzenia, gdy postać wróci z wyprawy.', words);
-      return serving ? t('Kamień ({gem}) czeka: trafi do przedmiotu {item}, gdy postać skończy usługę najemną albo zdejmie ogłoszenie.', words) : t('Kamień ({gem}) czeka: trafi do przedmiotu {item}, gdy postać wróci z wyprawy.', words);
+      if (each.core) return t('Kamień ({gem}) czeka: trafi do Rdzenia, gdy postać wróci z wyprawy.', words);
+      return t('Kamień ({gem}) czeka: trafi do przedmiotu {item}, gdy postać wróci z wyprawy.', words);
     };
     // Away or with no one free, the line in the hint's place says why the
     // figure is dim (settingLines).

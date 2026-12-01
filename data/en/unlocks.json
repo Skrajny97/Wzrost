@@ -57,8 +57,8 @@
     "message": "Arena unlocked. In the Settlement tab you can face other players' characters there."
   },
   "party": {
-    "name": "Party",
-    "message": "Party unlocked. Form one or accept an invitation in the Community tab, in the Party section, and set out on explorations together."
+    "name": "Pact",
+    "message": "Pact unlocked. Found one or accept an invitation in the Community tab, in the Pact section, and set out on explorations with your allies' echoes."
   },
   "guild": {
     "name": "Guild",

@@ -132,7 +132,7 @@ async function partyChannelOf(db, characterId) {
 }
 async function partyChannelFor(db, character) {
   const channel = await partyChannelOf(db, character.id);
-  if (!channel) throw new ApiError(403, 'no_party', 'Nie jesteś w drużynie.');
+  if (!channel) throw new ApiError(403, 'no_party', 'Nie jesteś w przymierzu.');
   return channel;
 }
 // The channel of the moderation, the tab Administracja (the author,

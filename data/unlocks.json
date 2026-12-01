@@ -88,9 +88,9 @@
   },
   {
     "id": "party",
-    "name": "Drużyna",
+    "name": "Przymierze",
     "level": 10,
-    "message": "Odblokowano Drużynę. Załóż ją albo przyjmij zaproszenie w zakładce Społeczność, w części Drużyna, i wyruszajcie razem na wyprawy."
+    "message": "Odblokowano Przymierze. Załóż je albo przyjmij zaproszenie w zakładce Społeczność, w części Przymierze, i wyruszaj na wyprawy z echami sprzymierzeńców."
   },
   {
     "id": "guild",

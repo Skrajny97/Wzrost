@@ -1,24 +1,24 @@
 {
   "$comment": "English texts of data/party-events.json (src/engine/overlay.js): every party event with its options and outcomes, and the texts around them.",
   "texts": {
-    "leaderNote": "You decide for the whole party: {names}.",
+    "leaderNote": "You decide for the whole pact: {names}.",
     "noPotion": "no healing potion",
-    "waiting": "Party event: {title}. The leader ({leader}) chooses. The result comes in a separate report, at the latest 12 hours after the trip ends.",
-    "chosen": "Party event: {title}. The leader's ({leader}) choice: {option}. The result is in a separate report in the Journal.",
-    "auto": "Party event: {title}. The leader did not choose within 12 hours, so the party took the safest way: {option}. The result is in a separate report in the Journal.",
-    "reportChosen": "The leader chose: {option}.",
-    "reportAuto": "The leader did not choose within 12 hours, so the party took the safest way: {option}.",
-    "claimed": "Party event: {title}. The report was claimed for the whole party before the leader ({leader}) chose, so the party took the safest way: {option}. The result is in a separate report in the Journal.",
-    "reportClaimed": "The report was claimed for the whole party before the leader chose, so the party took the safest way: {option}.",
-    "reportTitle": "Party event",
+    "waiting": "Pact event: {title}. {leader} chooses. The result comes in a separate report, at the latest 12 hours after the trip ends.",
+    "chosen": "Pact event: {title}. The way chosen: {option}. The result is in a separate report in the Journal.",
+    "auto": "Pact event: {title}. Nobody chose within 12 hours, so the pact took the safest way: {option}. The result is in a separate report in the Journal.",
+    "reportChosen": "The way chosen: {option}.",
+    "reportAuto": "Nobody chose within 12 hours, so the pact took the safest way: {option}.",
+    "claimed": "Pact event: {title}. The report was claimed for the whole pact before the choice ({leader}), so the pact took the safest way: {option}. The result is in a separate report in the Journal.",
+    "reportClaimed": "The report was claimed for the whole pact before the choice, so the pact took the safest way: {option}.",
+    "reportTitle": "Pact event",
     "hpLost": "You lose {hp} HP.",
     "busyHp": "The wounds will heal on the way, as the character is already busy with something else.",
-    "fainted": "The party loses the fight. Everyone gets away alive, but with little strength left.",
-    "draw": "The fight has no winner. The party falls back with no loot.",
+    "fainted": "The pact loses the fight. Everyone gets away alive, but with little strength left.",
+    "draw": "The fight has no winner. The pact falls back with no loot.",
     "bagFull": "There was no room in the bag for: {lost}.",
-    "boonHaste": "Party bonus: this trip was {percent}% shorter.",
-    "boonXp": "Party bonus: +{percent}% XP from this trip.",
-    "boonGold": "Party bonus: +{percent}% gold from this trip."
+    "boonHaste": "Pact bonus: this trip was {percent}% shorter.",
+    "boonXp": "Pact bonus: +{percent}% XP from this trip.",
+    "boonGold": "Pact bonus: +{percent}% gold from this trip."
   },
   "list": {
     "rope-bridge": {
@@ -36,11 +36,11 @@
           "outcome": {
             "across": {
               "name": "Run: they make it",
-              "text": "You run across together before the bridge can change its mind. The time saved stays in your legs: the party's next trip will be 10% shorter."
+              "text": "You run across together before the bridge can change its mind. The time saved stays in your legs: your next exploration with the pact will be 10% shorter."
             },
             "breaks": {
               "name": "Run: the bridge gives way",
-              "text": "Halfway across a rope snaps. The party flies over the last planks and lands on the rocks on the other side. Everyone loses 15% of their health."
+              "text": "Halfway across a rope snaps. You fly over the last planks and land on the rocks on the other side. Everyone loses 15% of their health."
             }
           }
         },
@@ -61,18 +61,18 @@
     },
     "smugglers-camp": {
       "title": "Smugglers' Camp",
-      "text": "At dusk the party sees a campfire. Smugglers sleep around it, and next to them stand crates of goods.",
+      "text": "At dusk you see a campfire. Smugglers sleep around it, and next to them stand crates of goods.",
       "options": {
         "attack": {
           "label": "We attack",
           "outcome": {
-            "text": "The party bursts into the camp, weapons drawn.",
+            "text": "You burst into the camp, weapons drawn.",
             "start": "The smugglers leap up from the fire: {enemies}.",
             "win": {
               "text": "Among the goods are gold and materials. Everyone takes a share: {materials}."
             },
             "lose": {
-              "text": "The smugglers defend their goods fiercely. The party falls back into the forest."
+              "text": "The smugglers defend their goods fiercely. You fall back into the forest."
             }
           }
         },
@@ -91,10 +91,10 @@
               "text": "A twig snaps under someone's boot. The smugglers wake with weapons in hand.",
               "start": "The smugglers strike first: {enemies}.",
               "win": {
-                "text": "The smugglers flee into the forest, and the party shares the gold from their purses."
+                "text": "The smugglers flee into the forest, and you take the gold from their purses."
               },
               "lose": {
-                "text": "The smugglers chase the party away from their crates."
+                "text": "The smugglers chase you away from their crates."
               }
             }
           }
@@ -102,7 +102,7 @@
         "skip": {
           "label": "We go around the camp",
           "outcome": {
-            "text": "The party goes around the camp in a wide arc. The fire fades behind your backs, and nobody even noticed you were there."
+            "text": "You go around the camp in a wide arc. The fire fades behind your backs, and nobody even noticed you were there."
           }
         }
       }
@@ -114,44 +114,44 @@
         "escort": {
           "label": "We walk him to the settlement",
           "outcome": {
-            "text": "The party walks the hunter to the settlement. The Hunters' Brotherhood will not forget this favour, and the hunter shares with everyone what he had in his pouch (+{gold} gold, +15 reputation with the Hunters' Brotherhood)."
+            "text": "You walk the hunter to the settlement. The Hunters' Brotherhood will not forget this favour, and the hunter shares what he had in his pouch (+{gold} gold, +15 reputation with the Hunters' Brotherhood)."
           }
         },
         "potion": {
           "label": "We give him a potion",
           "outcome": {
-            "text": "The leader gives the hunter a healing potion. The hunter gets back on his feet on his own and promises to tell the Brotherhood about you (+30 reputation with the Hunters' Brotherhood)."
+            "text": "You give the hunter your healing potion. The hunter gets back on his feet on his own and promises to tell the Brotherhood about you (+30 reputation with the Hunters' Brotherhood)."
           }
         },
         "leave": {
           "label": "We move on",
           "outcome": {
-            "text": "The party moves on. The hunter watches you go and says nothing more."
+            "text": "You move on. The hunter watches you go and says nothing more."
           }
         }
       }
     },
     "campfire-tales": {
       "title": "Campfire Tales",
-      "text": "At a halt someone in the party starts telling stories of old trips, and nobody wants to go to sleep.",
+      "text": "At a halt one of you starts telling stories of old trips, and nobody wants to go to sleep.",
       "options": {
         "listen": {
           "label": "We listen until dawn",
           "outcome": {
-            "text": "The tales go on until dawn. Everyone remembers something useful for the road: on the party's next trip everyone will earn 10% more XP."
+            "text": "The tales go on until dawn. You remember something useful for the road: on your next exploration with the pact you will earn 10% more XP."
           }
         },
         "tell": {
           "label": "Everyone tells their own",
           "outcome": {
-            "text": "Everyone adds a story, and the best of them reveal where loot is worth looking for: on the party's next trip everyone will earn 10% more gold."
+            "text": "Everyone adds a story, and the best of them reveal where loot is worth looking for: on your next exploration with the pact you will earn 10% more gold."
           }
         }
       }
     },
     "buried-chest": {
       "title": "Buried Chest",
-      "text": "Under the root of an old oak the party digs up a chest. Inside are gold and one shining stone.",
+      "text": "Under the root of an old oak you dig up a chest. Inside are gold and one shining stone.",
       "options": {
         "share": {
           "label": "We share it equally",
@@ -160,13 +160,13 @@
           }
         },
         "stone": {
-          "label": "The stone for the leader",
+          "label": "The stone for me",
           "outcome": {
             "leader": {
-              "text": "The stone goes to you: {minerals}. The rest of the party shares the gold."
+              "text": "The stone goes to you: {minerals}. The rest of the pact shares the gold."
             },
             "others": {
-              "text": "The stone goes to the leader, and the rest share the gold among themselves (+{gold} gold)."
+              "text": "The one who chose takes the stone, and the rest share the gold among themselves (+{gold} gold)."
             }
           }
         },
@@ -180,7 +180,7 @@
             "mimic": {
               "name": "Chest: a mimic",
               "text": "The lid twitches, and yellow eyes peer out from under the gold. It is a mimic!",
-              "start": "The mimic lunges at the party: {enemies}.",
+              "start": "The mimic lunges at you: {enemies}.",
               "win": {
                 "text": "Gold it swallowed over the years pours out of the beaten mimic. Everyone grabs a handful."
               },

@@ -1021,33 +1021,9 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.deepEqual(minerals(again), { quartz: 2 });
   });
 
-  test('a worn item\'s setting claimed on a mercenary\'s service waits for its end, in the words of the service (20.11.2026)', async () => {
-    await set(`minerals = '{"quartz":1}', gold = 10000`);
-    await call('POST', '/api/avatar/buy', { cookie });
-    const database = await db();
-    const { id } = await database.prepare('SELECT id FROM characters').first();
-    const sword = generateItem({ baseId: 'sword', level: 25, rarityId: 'rare' }, createRng('sword'), content);
-    await database.prepare("INSERT INTO items (character_id, slot, data, created_at) VALUES (?, 'weapon', ?, 0)").bind(id, JSON.stringify(sword)).run();
-    const weapon = (await character()).equipment.weapon;
-    assert.equal((await jewel({ set: true, itemId: weapon.id, gem: 'quartz', avatar: true })).status, 201);
-    await database
-      .prepare("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'mercenary', '', 240, ?, ?, '', 100, ?)")
-      .bind(id, Date.now(), Date.now() + 4 * 3600000, JSON.stringify({ perHour: 400 }))
-      .run();
-    await age(15, 'avatar_activities');
-    const claimed = (await call('POST', '/api/avatar/claim', { cookie })).data;
-    assert.equal(claimed.report.set.text, `Kamień (Kwarc) czeka: trafi do przedmiotu ${weapon.name}, gdy postać skończy usługę najemną albo zdejmie ogłoszenie.`);
-    assert.equal(claimed.character.professions.avatar.activity, null);
-    assert.equal(claimed.character.equipment.weapon.pendingGem.id, 'quartz');
-    // The offer taken down, the gem is in.
-    const back = (await call('POST', '/api/mercenary/withdraw', { cookie })).data.character;
-    assert.equal(back.equipment.weapon.gem.id, 'quartz');
-    assert.equal(back.equipment.weapon.pendingGem, undefined);
-  });
-
   // The author, 20.11.2026: „Spraw by w czasie wyprawy mozna bylo oprawiać
   // kamień w rzeczy spoza ekwipunku (z plecaka)”.
-  test('on an exploration or a mercenary\'s service a setting starts only in a bag item, which takes its gem at the claim; a worn item is refused at the start (20.11.2026)', async () => {
+  test('on an exploration a setting starts only in a bag item, which takes its gem at the claim; a worn item is refused at the start (20.11.2026)', async () => {
     await set(`minerals = '{"quartz":4}', gold = 10000`);
     await call('POST', '/api/avatar/buy', { cookie });
     const database = await db();
@@ -1074,15 +1050,6 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.equal(claimed.character.bag.find((item) => item.id === ring.id).gem.id, 'quartz');
     assert.ok(!claimed.character.equipment.weapon.gem);
     assert.equal(claimed.character.activity.kind, 'hunt');
-
-    // Offered as a mercenary: the same, in the words of the service.
-    await database.prepare('DELETE FROM activities').run();
-    await database
-      .prepare("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'mercenary', '', 240, ?, ?, '', 100, ?)")
-      .bind(id, Date.now(), Date.now() + 4 * 3600000, JSON.stringify({ perHour: 400 }))
-      .run();
-    const serving = await jewel({ set: true, itemId: weapon.id, gem: 'quartz', avatar: true });
-    assert.deepEqual([serving.status, serving.data.error.code, serving.data.error.message], [409, 'bag_only', 'Na usłudze najemnej oprawisz tylko przedmioty z plecaka.']);
 
     // Outside an exploration nothing changes: at another work of the
     // character the Awatar sets a gem in what it wears, and at home the
@@ -1142,7 +1109,6 @@ describe('Oprawianie: the line over the figure', () => {
     // The character mining, the Awatar free.
     assert.deepEqual(settingLines(character('minerals', true), false, 'kopie w Kopalni'), { hint: 'Stuknij przedmiot albo Rdzeń, żeby oprawić w nim kamień.', bag: BAG });
     assert.deepEqual(settingLines(character('hunt', true), false, 'jest na wyprawie'), { hint: 'Na wyprawie oprawisz tylko przedmioty z plecaka.', bag: null });
-    assert.deepEqual(settingLines(character('mercenary', true), false, 'wykonuje usługę najemną'), { hint: 'Na usłudze najemnej oprawisz tylko przedmioty z plecaka.', bag: null });
   });
 
   test('with no one free: one line of why and when, by the Awatar bought or not', async () => {
@@ -1150,8 +1116,6 @@ describe('Oprawianie: the line over the figure', () => {
     const hint = (kind, owned, doing) => settingLines(character(kind, owned), true, doing).hint;
     assert.equal(hint('hunt', true, 'jest na wyprawie'), 'Postać jest na wyprawie. Kamień w przedmiocie z plecaka oprawi Awatar Systemu, gdy będzie wolny.');
     assert.equal(hint('hunt', false, 'jest na wyprawie'), 'Postać jest na wyprawie. W trakcie wyprawy oprawia tylko Awatar Systemu.');
-    assert.equal(hint('mercenary', true, 'wykonuje usługę najemną'), 'Postać wykonuje usługę najemną. Kamień w przedmiocie z plecaka oprawi Awatar Systemu, gdy będzie wolny.');
-    assert.equal(hint('mercenary', false, 'wykonuje usługę najemną'), 'Postać wykonuje usługę najemną. W trakcie usługi oprawia tylko Awatar Systemu.');
     // The author's case: the character mining, the Awatar at work.
     assert.equal(hint('minerals', true, 'kopie w Kopalni'), 'Postać kopie w Kopalni, a Awatar Systemu jest zajęty. Oprawisz kamień, gdy któreś z nich będzie wolne.');
     assert.equal(hint('minerals', false, 'kopie w Kopalni'), 'Postać kopie w Kopalni. Oprawisz kamień, gdy będzie wolna.');

@@ -784,10 +784,11 @@ export function simulateHunt(
   // The trip's encounters follow its leader (its level and the creatures it
   // has met), the same for everyone.
   const lead = fighters[0].character;
-  // A trip's players all fight, and the creatures grow for them
-  // (partyStrength in combatant.js), by the highest class level among them
-  // as they set out (fightingClassLevel), so nobody hides behind a lower
-  // leader; a mercenary (`partners`) and the companions are no players.
+  // A trip's players all fight, the copies of the others too, and the
+  // creatures grow for them (partyStrength in combatant.js), by the highest
+  // class level among them as they set out (fightingClassLevel), so nobody
+  // hides behind a lower leader; the companions are no players, nor the
+  // mercenary an exploration from before 1.12.2026 took along (`partners`).
   const playerCount = roster ? fighters.length : 1;
   const classLevel = fightingClassLevel(fighters.map((/** @type {Record<string, any>} */ fighter) => fighter.character));
   // The newest place's creatures, stronger by the leader's level and by
@@ -804,19 +805,18 @@ export function simulateHunt(
   // more members of the party, each with its own HP through the exploration
   // and a rest after each won fight as the character's; once one falls, it
   // keeps to the back for the rest of the way. They carry no potions, so
-  // each of their fights starts with full mana, as the mercenary's (1220 B:
+  // each of their fights starts with full mana (1220 B:
   // a companion's mana going on from fight to fight made every exploration
   // with companions harder, for every class, with mana potions or without).
   // Each companion along takes xpCost of the character's XP (question 235
   // B: alone, the character gets as much as before).
   // The other players of a Drużyna (src/server/parties.js) fight beside the
-  // character as they were when the leader set out, each with its own HP,
-  // out once fallen, as the companions, first in the line after the
-  // character. On a trip each one along takes parties.tripXpCost of the
-  // character's XP, as the party skips time together (1274 A:
-  // partyTripXpShare in parties.js); a mercenary (`partners`) takes
-  // parties.xpCost, as every player once did (the design document: solo
-  // +10% XP, duo +5%, a full party no bonus).
+  // character as they were when it set out (since 1.12.2026 copies of them,
+  // at full HP, without potions), each with its own HP, first in the line
+  // after the character. Each one along takes parties.xpCost of the
+  // character's XP (1284 A: partyTripXpShare in parties.js), as a mercenary
+  // of an exploration from before 1.12.2026 (`partners`) does too (the
+  // design document: solo +10% XP, duo +5%, a full party no bonus).
   const playersXp = roster ? partyTripXpShare(fighters.length, content) : 1 - partners.length * content.balance.parties.xpCost;
   const partyXp = playersXp - companions.length * content.settlement.companions.xpCost;
   // Before the trips' roster, the other players fought beside the character

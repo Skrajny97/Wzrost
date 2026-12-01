@@ -13,7 +13,6 @@ const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, i
 const settlement = data('settlement');
 // The Sala prób's words as the server sends them (trialHallView).
 const { fightStart: _a, eliteStart: _b, defeat: _c, won: _d, lost: _e, ...hallTexts } = settlement.trialHall.texts;
-const mercenaryTexts = settlement.mercenaries.texts;
 const HOUR = 3600000;
 
 let state;
@@ -29,24 +28,21 @@ before(async () => {
   ({ mountTowers } = await import('../src/client/screens/towers.js'));
 });
 
-// The character busy with `activity`: an exploration under way or back, an
-// offer as a mercenary, a service, or a service over with its pay waiting.
+// The character busy with `activity`: an exploration under way or back (the
+// Karczma's mercenaries, whose offers and services waited so too, went on
+// 1.12.2026).
 function busyWith(kind) {
   const now = Date.now();
   const away = { startedAt: now - HOUR, endsAt: now + HOUR };
   const over = { startedAt: now - 2 * HOUR, endsAt: now - HOUR };
-  const hired = { name: 'Najmita', area: 'Omszałe Głazy', gold: 300 };
   return {
     none: null,
     exploring: { kind: 'hunt', ...away },
     back: { kind: 'hunt', ...over },
-    offered: { kind: 'mercenary', ...away, service: { perHour: 100, hired: null, text: mercenaryTexts.waiting } },
-    serving: { kind: 'mercenary', ...away, service: { perHour: 100, hired, text: mercenaryTexts.hired } },
-    paid: { kind: 'mercenary', ...over, service: { perHour: 100, hired, text: mercenaryTexts.hired } },
   }[kind];
 }
 
-const character = (activity) => ({ name: 'Próbna', level: 60, classLevel: 40, features: ['towers'], activity, mercenaries: { texts: mercenaryTexts } });
+const character = (activity) => ({ name: 'Próbna', level: 60, classLevel: 40, features: ['towers'], activity });
 const box = (...nodes) => {
   const holder = globalThis.document.createElement('div');
   holder.append(...nodes.flat().filter(Boolean));
@@ -61,12 +57,9 @@ const disabled = (button) => button.getAttribute('disabled') !== null;
 const reasons = {
   exploring: hallTexts.exploring,
   back: hallTexts.claimFirst,
-  offered: mercenaryTexts.busy,
-  serving: mercenaryTexts.busyHired,
-  paid: mercenaryTexts.claimFirst,
 };
 
-describe("the Sala prób's trial and the Wieże wait for a mercenary too, and say why", () => {
+describe("the Sala prób's trial and the Wieże wait for an exploration, and say why", () => {
   const hall = {
     used: false,
     texts: hallTexts,
@@ -119,8 +112,6 @@ describe("the Sala prób's trial and the Wieże wait for a mercenary too, and sa
         // The towers' own words for an exploration (towers.js).
         const said = kind === 'exploring' ? 'Postać jest na wyprawie.' : kind === 'back' ? 'Wyprawa się skończyła.' : reason;
         if (said) assert.ok(screen.textContent.includes(said), `${kind}: ${screen.textContent}`);
-        // A mercenary's wait ends in the Karczma.
-        if (kind in { offered: 1, serving: 1, paid: 1 }) assert.ok(screen.find((node) => node.tagName === 'A' && node.getAttribute('href') === '#/osada/tavern/mercenaries').length === 1, kind);
         mounted.unmount();
       }
     });
@@ -233,8 +224,9 @@ describe("the Osada's Tablica zleceń", () => {
 describe("the Walka's threat with \"Z drużyną\"", () => {
   const area = { id: 'windfalls-edge', name: 'Skraj Wiatrołomów', minLevel: 1, maxLevel: 5, unlockClassLevel: 1, description: 'Polana.', dangers: [] };
   const region = { id: 'windfalls', name: 'Wiatrołomy', minLevel: 1, maxLevel: 10, areas: [area] };
-  const member = (name, own) => ({ name, own, leader: own, status: 'free' });
-  const leading = { members: [member('Próbna', true), member('Druhna', false)], limits: { minutes: 60, minutesBy: 'Druhna', classLevel: 30, classLevelBy: 'Druhna', mount: { shorter: 0, by: 'Druhna' } } };
+  // A party of the character and another member whose copy would go
+  // (1.12.2026: any member sets out with the copies of the others).
+  const leading = { members: [{ name: 'Próbna', own: true, leader: true, status: 'free' }, { name: 'Druhna', own: false, leader: false, status: 'free', copy: { goes: true } }] };
   let kept;
   let party;
   before(() => {
@@ -277,7 +269,6 @@ describe("the Walka's threat with \"Z drużyną\"", () => {
       huntDurations: [5, 15, 30],
       huntNext: null,
       mount: null,
-      mercenaries: null,
       quickHunts: null,
       hardHunt: null,
       wanted: null,

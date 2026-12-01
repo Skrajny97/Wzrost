@@ -6,8 +6,8 @@
 // limit and out of the bag; those absorbed, its Odłamki and its gem are kept
 // in the character's row (`core`, coreOf in characters.js). Absorbing,
 // dissolving and upgrading an absorbed Artefakt change what the character's
-// fights are counted with, so they wait while it is on an exploration or
-// serves as a mercenary, as its gear does (requireNotExploring); upgrading
+// fights are counted with, so they wait while it is on an exploration, as
+// its gear does (requireNotExploring); upgrading
 // and breaking one in the Skrytka can come at any time. The Artefakty and
 // the Odłamki are the character's own (865 A): no Targowisko, Wymiana or
 // Skrzynia Konta takes them. Everything is saved in one batch only while

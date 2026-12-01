@@ -1259,7 +1259,7 @@ async function openTutorialTests() {
       row(t('Gildia'), t('W gildii, przy pierwszym spojrzeniu na jej stronę i na każdą jej zakładkę.'), repeatGuildTour, told && Boolean(state.character.guildTag)),
       row(t('Warownia'), t('Gdy obóz jest Warownią, przy wejściu do obozu.'), repeatFortressTour, told && Boolean(state.character.camp?.cornerstone?.fortress?.stands)),
       row(t('Kamień węgielny'), t('Po objaśnieniu Osady, przy wejściu do obozu, dopóki obóz nie jest Warownią.'), repeatCornerstoneTour, told && Boolean(state.character.settlementOpen && state.character.camp?.cornerstone?.fortress && !state.character.camp.cornerstone.fortress.stands)),
-      row(t('Drużyna'), t('Od 10. poziomu postaci, przy wejściu do Społeczności.'), repeatPartyTour, told && isUnlocked('party')),
+      row(t('Przymierze'), t('Od 10. poziomu postaci, przy wejściu do Społeczności.'), repeatPartyTour, told && isUnlocked('party')),
       row(t('Trudna wyprawa'), t('Od 10. poziomu postaci, przy wejściu na miejsce wyprawy.'), repeatHardHuntTour, told && Boolean(state.character.hardHunt)),
       row(t('Skrzynia Konta'), t('Przy wejściu do Skrzyni Konta w obozie.'), repeatAccountChestTour, told),
       row(t('Porażka'), t('Przy pierwszym raporcie z wyprawy zakończonej porażką.'), repeatFaintTour, told),
@@ -1644,8 +1644,8 @@ async function repeatCornerstoneTour() {
 // (testing.js).
 async function repeatPartyTour() {
   const sure = await confirmAction({
-    title: t('Drużyna od nowa?'),
-    text: t('Narrator powie o Drużynie przy następnym wejściu do Społeczności.'),
+    title: t('Przymierze od nowa?'),
+    text: t('Narrator powie o Przymierzu przy następnym wejściu do Społeczności.'),
     confirmLabel: t('Od nowa'),
   });
   if (!sure) return;

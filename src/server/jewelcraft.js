@@ -64,17 +64,16 @@ function jewelOrder(player, level, body) {
   };
 }
 
-// While the character explores or serves as a mercenary, a setting starts
-// only in an item of the bag (the author, 20.11.2026: „Spraw by w czasie
+// While the character explores, a setting starts only in an item of the
+// bag (the author, 20.11.2026: „Spraw by w czasie
 // wyprawy mozna bylo oprawiać kamień w rzeczy spoza ekwipunku (z plecaka)”):
 // what it wears and the Rdzeń count in the exploration's fights, whose
 // report is made with them, in the words of the note over the Oprawianie's
 // figure. A setting started before the trip is claimed on the way, its gem
 // waiting for the trip's end (finishJewels).
 function requireAtHome(player) {
-  const kind = player.activity?.kind;
-  if (kind !== 'hunt' && kind !== 'mercenary') return;
-  throw new ApiError(409, 'bag_only', kind === 'mercenary' ? 'Na usłudze najemnej oprawisz tylko przedmioty z plecaka.' : 'Na wyprawie oprawisz tylko przedmioty z plecaka.');
+  if (player.activity?.kind !== 'hunt') return;
+  throw new ApiError(409, 'bag_only', 'Na wyprawie oprawisz tylko przedmioty z plecaka.');
 }
 
 // A setting: an item of the character's, worn or in the bag, and a gem the
@@ -237,15 +236,15 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
   };
   const known = (amounts) => Object.fromEntries(Object.entries(amounts ?? {}).filter(([id]) => content().mineralsById[id]));
   const taken = known(options.minerals);
-  // On an exploration or a mercenary's service what the character wears and
-  // the Rdzeń count in its fights, whose report is made with them when it is
-  // claimed (the code review of 3.11.2026: the Awatar's setting claimed on
-  // the way changed the exploration's fights; mercenaries.js). A gem set in
+  // On an exploration what the character wears and the Rdzeń count in its
+  // fights, whose report is made with them when it is claimed (the code
+  // review of 3.11.2026: the Awatar's setting claimed on the way changed the
+  // exploration's fights). A gem set in
   // them then waits beside them (`pendingGem`) and goes in once the
   // character is back (settlePendingGems in characters.js), while the work
   // ends at once, with its XP, and the Awatar is free (gracz (poz. 43),
   // 20.11.2026: the report waited for the trip's end, and the Awatar with it).
-  const away = ['hunt', 'mercenary'].includes(player.activity?.kind) ? player.activity.kind : null;
+  const away = player.activity?.kind === 'hunt' ? 'hunt' : null;
 
   if (options.set && options.core) {
     const gem = content().mineralsById[options.gem];

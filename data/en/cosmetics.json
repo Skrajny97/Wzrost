@@ -123,7 +123,7 @@
     "rules": [
       "An item belongs to the character who bought it, just like their System Points.",
       "A frame and a background adorn the portrait in the Character tab and on the character card that other players see.",
-      "With a frame on, the character's name can take the frame's colour: in the chat, in the Ranking, among Friends, in the Party and in the Guild.",
+      "With a frame on, the character's name can take the frame's colour: in the chat, in the Ranking, among Friends, in the Pact and in the Guild.",
       "A mount changes only the look of the one bought at the Stable, so only a character who already has a mount can buy it.",
       "An aura shines around the character on the portrait, on the character card and in the Combat scene. The Luminous Trail stays behind the character in the Combat scene, behind their mount too.",
       "A familiar keeps the character company on the portrait, on the character card and in the Combat scene, beside their mount too. A character has one familiar with them at a time.",

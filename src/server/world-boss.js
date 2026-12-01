@@ -14,8 +14,7 @@
 // fights that boss to the period's end, whatever its levels do meanwhile.
 // It attacks attacksPerDay times a Polish day, whatever it is doing (an
 // attack changes nothing of the character, so an exploration's report
-// comes out the same), but not while it offers itself or serves as a
-// mercenary. An attack is one fight with the report at once; what the boss
+// comes out the same). An attack is one fight with the report at once; what the boss
 // loses stays on the bar for the whole band, and the hit that brings it to
 // 0 is written down with who made it and when, and writes the titles of the
 // best (world_boss_titles) in the same batch. No XP, gold or loot for an
@@ -49,7 +48,7 @@ import {
   worldBossTitle,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
-import { attackBlocked, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requireNotExploring, requirePlayer } from './characters.js';
+import { bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { companionsGoing } from './hunts.js';
@@ -204,15 +203,14 @@ export const worldBossTitleText = (bossId, appearance) => {
 // The World Boss for the card: the boss the character fights in this
 // period (its name, words, land and band, the level it fights the
 // character at, its HP, who felled it, and its period's first and last
-// midnight, the next boss's coming), the attacks left today, with the
-// words of why it may not attack at all while it is a mercenary
-// (`attacks.blocked`); the best of the boss by damage (title.places of
+// midnight, the next boss's coming), the attacks left today; the best of
+// the boss by damage (title.places of
 // them; a character removed since is left out, its damage stays off the
 // bar) and the character's own damage, place and chest now with the next
 // one; the chests it may open (and how many, `worldBossChests`, as GET
 // /api/character has it for the dot of the card's tab), the title it
 // wears and the card's words.
-export async function worldBossView(db, row, now, activity = null) {
+export async function worldBossView(db, row, now) {
   const { current } = periodsAround(now);
   const day = questPeriod('daily', now, content()).key;
   const { fighter, boss, band } = await standingOf(db, row, now);
@@ -268,7 +266,7 @@ export async function worldBossView(db, row, now, activity = null) {
       sprite: definition.sprite,
       sound: definition.sound,
     },
-    attacks: { left: Math.max(0, rules().attacksPerDay - used), perDay: rules().attacksPerDay, blocked: attackBlocked(activity, rules().texts.mercenary) },
+    attacks: { left: Math.max(0, rules().attacksPerDay - used), perDay: rules().attacksPerDay },
     top: top.results.map((one, index) => ({ place: index + 1, name: one.name, classId: one.class_id, damage: one.damage, hits: one.hits, own: one.character_id === row.id })),
     fighters: counted.results[0].count,
     own: fighter
@@ -303,7 +301,7 @@ export async function worldBossView(db, row, now, activity = null) {
 // GET /api/world-boss
 export async function getWorldBoss(context) {
   const { player } = await requireBossPlayer(context);
-  return json(await worldBossView(context.env.DB, player.row, context.now, player.activity));
+  return json(await worldBossView(context.env.DB, player.row, context.now));
 }
 
 // POST /api/world-boss/attack: one fight of the character and its
@@ -323,9 +321,6 @@ export async function attackWorldBoss(context) {
   const { row } = player;
   const db = context.env.DB;
   const now = context.now;
-  // A character offering itself as a mercenary, or serving, does not fight
-  // the boss (DECISIONS.md, "Najemnicy w Karczmie", 2), as the Bestia.
-  if (player.activity?.kind === 'mercenary') requireNotExploring(player, now);
   const { current, next } = periodsAround(now);
   const day = questPeriod('daily', now, content()).key;
   const { fighter, boss, band } = await standingOf(db, row, now);
@@ -393,7 +388,7 @@ export async function attackWorldBoss(context) {
       log: fight.log,
       fight: fight.replay,
     },
-    ...(await worldBossView(db, row, now, player.activity)),
+    ...(await worldBossView(db, row, now)),
   });
 }
 
@@ -473,6 +468,6 @@ export async function claimWorldBossChest(context) {
       text: filled(rules().texts.opened, { contents: words.join(', ') }),
     },
     character: characterView(after, now),
-    ...(await worldBossView(db, after.row, now, after.activity)),
+    ...(await worldBossView(db, after.row, now)),
   });
 }

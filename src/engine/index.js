@@ -109,7 +109,6 @@ export * from './guild-stall.js';
 export * from './cosmetics.js';
 export * from './payments.js';
 export * from './wanted.js';
-export * from './mercenaries.js';
 export * from './weeks.js';
 export * from './fame.js';
 export * from './account-chest.js';

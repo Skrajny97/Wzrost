@@ -149,7 +149,6 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { bagMarket, marketRemoval } from './market.js';
-import { mercenaryBusy, mercenaryPlace, mercenaryRules, serviceEnded } from './mercenaries.js';
 import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName } from './names.js';
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
@@ -230,22 +229,23 @@ async function regearWorn(db, row, items) {
 }
 
 // The gems an Awatar's setting brought into a worn item or the Rdzeń while
-// the character was on an exploration or a mercenary's service wait beside
-// them (`pendingGem`, finishJewels in jewelcraft.js) and go in at the first
-// look at the character on neither (gracz (poz. 43), 20.11.2026): the
+// the character was on an exploration (or, before 1.12.2026, a mercenary's
+// service) wait beside them (`pendingGem`, finishJewels in jewelcraft.js)
+// and go in at the first look at the character back home (gracz (poz. 43),
+// 20.11.2026): the
 // exploration's row stays until its report is claimed, so that report is
 // made with what it wore, without them. Each gem once: only while the
 // character is as read and on neither, and only where a gem still waits;
 // a look that loses the race leaves them to the next.
 async function settlePendingGems(db, row, items, activity) {
-  if (activity?.kind === 'hunt' || activity?.kind === 'mercenary') return items;
+  if (activity?.kind === 'hunt') return items;
   const waiting = items.filter((item) => typeof item.pendingGem === 'string');
   const core = typeof row.core === 'string' && row.core.includes('pendingGem') && Boolean(coreOf(row).pendingGem);
   if (waiting.length === 0 && !core) return items;
   let results;
   try {
     results = await db.batch([
-      assertion(db, "(SELECT version FROM characters WHERE id = ?) = ? AND NOT EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND kind IN ('hunt', 'mercenary'))", [row.id, row.version, row.id]),
+      assertion(db, "(SELECT version FROM characters WHERE id = ?) = ? AND NOT EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND kind = 'hunt')", [row.id, row.version, row.id]),
       ...waiting.map((item) =>
         db
           .prepare("UPDATE items SET data = json_remove(json_set(data, '$.gem', json_extract(data, '$.pendingGem')), '$.pendingGem') WHERE id = ? AND character_id = ? AND json_type(data, '$.pendingGem') = 'text'")
@@ -274,21 +274,20 @@ async function settlePendingGems(db, row, items, activity) {
 // of a form is made anew at it (regearWorn): into the bag, past its
 // capacity too, as nothing of the character's may be lost (an exploration's
 // claim then sells the weakest of a full bag, as it does), or onto the
-// Zbrojownia's rack when a saved set keeps it. Not on an exploration nor
-// on a mercenary's service, which go on with what they set out with (their
-// fights count no such item, wornNow in the engine): at the first look
-// after them. Only while the character is as read; a look that loses the
+// Zbrojownia's rack when a saved set keeps it. Not on an exploration, which
+// goes on with what it set out with (its fights count no such item,
+// wornNow in the engine): at the first look after it. Only while the character is as read; a look that loses the
 // race leaves it to the next. The version moves with what it wears, as at
 // "Załóż" (inventory.js).
 async function unwearTooHigh(db, row, items, activity) {
-  if (activity?.kind === 'hunt' || activity?.kind === 'mercenary') return items;
+  if (activity?.kind === 'hunt') return items;
   const level = wearerLevel({ level: row.level, classLevel: row.class_level });
   const off = items.filter((item) => item.equippedSlot && !levelFits(item, level, content()));
   if (off.length === 0) return items;
   let results;
   try {
     results = await db.batch([
-      assertion(db, "(SELECT version FROM characters WHERE id = ?) = ? AND NOT EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND kind IN ('hunt', 'mercenary'))", [row.id, row.version, row.id]),
+      assertion(db, "(SELECT version FROM characters WHERE id = ?) = ? AND NOT EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND kind = 'hunt')", [row.id, row.version, row.id]),
       ...off.map((item) => db.prepare('UPDATE items SET slot = NULL WHERE id = ? AND character_id = ?').bind(item.id, row.id)),
       db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
       db.prepare('SELECT version FROM characters WHERE id = ?').bind(row.id),
@@ -358,8 +357,8 @@ async function playerOf(db, row) {
     marketWaiting: parcels.results[0]?.waiting ?? 0,
     marketEnds: JSON.parse(parcels.results[0]?.market_ends ?? '[]'),
     guildTag: parcels.results[0]?.guild_tag ?? null,
-    // A membership the spread of class levels or a party of one has ended
-    // ends here too (partyOf), as soon as the character is loaded. Since
+    // A party of one, with no invitation waiting, ends here too (partyOf),
+    // as soon as the character is loaded. Since
     // 18.11.2026 a Drużyna no longer keeps the companions home but from its
     // own trips (hunts.js companionsGoing), so nothing else asks for it.
     inParty: Boolean(parcels.results[0]?.in_party) && Boolean(await partyOf(db, row.id)),
@@ -471,10 +470,8 @@ const path = (id) => `$."${id}"`;
 // Gathering herbs, brewing potions, making items, digging, the work of the
 // Szlifiernia, fishing, farming and cooking are no fights: the character
 // rests meanwhile, as at home.
-// A mercenary waiting in the Karczma or serving rests too (mercenaries.js):
-// its HP is its own, the exploration's fights are another's.
 // So does one meditating in a Kultywacja (cultivation.js).
-export const restsDuring = (activity) => !activity || ['herbs', 'potions', 'items', 'minerals', 'jewels', 'fish', 'crops', 'dishes', 'mercenary', 'cultivation'].includes(activity.kind);
+export const restsDuring = (activity) => !activity || ['herbs', 'potions', 'items', 'minerals', 'jewels', 'fish', 'crops', 'dishes', 'cultivation'].includes(activity.kind);
 
 // A character's buffs in fights (storedBuffs in potions.js): those kept in
 // time before 0.1.26 count as the fights of their minutes.
@@ -943,10 +940,7 @@ export function requireIdle(player, now) {
   // A Kultywacja says so in its own words (cultivation.js).
   if (activity.kind === 'cultivation') throw cultivationBusy(activity.ends_at <= now);
   // A profession's work says so in its own words.
-  const texts =
-    activity.kind === 'mercenary'
-      ? mercenaryBusy(activity)
-      : { herbs: content().professionTexts, potions: content().brewing?.texts, items: content().workshop?.texts, minerals: content().mining?.texts, jewels: content().jewelcrafting?.texts, fish: content().fishing?.texts, crops: content().farming?.texts, dishes: content().cooking?.texts }[activity.kind];
+  const texts = { herbs: content().professionTexts, potions: content().brewing?.texts, items: content().workshop?.texts, minerals: content().mining?.texts, jewels: content().jewelcrafting?.texts, fish: content().fishing?.texts, crops: content().farming?.texts, dishes: content().cooking?.texts }[activity.kind];
   throw activity.ends_at <= now
     ? new ApiError(409, 'claim_first', texts ? texts.claimFirst[0] : 'Wyprawa się skończyła. Najpierw odbierz raport.')
     : new ApiError(409, 'busy', texts ? texts.busy[0] : 'Postać jest na wyprawie. Poczekaj na jej koniec.');
@@ -967,18 +961,9 @@ export function requireUnworn(player, item, now) {
 // equipment, the stat points, the skills and the evolution, since the report
 // is made with them when it is claimed (hunts.js). The work of a profession
 // needs none of it.
-// A mercenary offering itself or serving (mercenaries.js) keeps it all as
-// it is too: it goes with all it wears (the author: "Nie może też
-// modyfikować swojego rynsztunku").
 export function requireNotExploring(player, now) {
-  if (['hunt', 'mercenary'].includes(player.activity?.kind)) requireIdle(player, now);
+  if (player.activity?.kind === 'hunt') requireIdle(player, now);
 }
-
-// Why the Gildia's fights (the Bestia, a guardian of the Wyprawa) are shut
-// to the character now, in `text`, or null: while its activity is an offer
-// or a service as a mercenary, as the attacks themselves refuse then, so
-// its pages offer no attack and its dots stay off.
-export const attackBlocked = (activity, text) => (activity?.kind === 'mercenary' ? text : null);
 
 // The character for a change of its stat points, skills or evolution (above).
 export async function requireBuildPlayer(context) {
@@ -1578,8 +1563,6 @@ function activityPlace(activity, level) {
     const dish = content().dishesById[recipe];
     return { profession: content().cooking.profession, placeName: content().cooking.place.name, dish: dish ? { id: dish.id, name: dish.name } : null, count: count ?? 0 };
   }
-  // A mercenary's offer or service in the Karczma (mercenaries.js).
-  if (activity.kind === 'mercenary') return mercenaryPlace(activity);
   // A Kultywacja (cultivation.js).
   if (activity.kind === 'cultivation') return cultivationPlace();
   if (activity.kind === 'jewels') {
@@ -1599,8 +1582,9 @@ function activityPlace(activity, level) {
 
 // An activity as the page shows it, of the character or of its Awatar.
 function activityView(activity, level, now) {
-  // A Drużyna's exploration (parties.js): who went, and the time the others
-  // skipped for everyone (time.js), said on the Walka screen.
+  // A Drużyna's exploration (parties.js): who went (since 1.12.2026 the
+  // copies of the others, `copies`), and on a trip of before the time the
+  // others skipped for everyone (time.js), said on the Walka screen.
   const options = activity?.kind === 'hunt' ? JSON.parse(activity.options ?? '{}') : {};
   return (
     activity && {
@@ -1608,6 +1592,7 @@ function activityView(activity, level, now) {
       ...(options.party && {
         party: {
           names: options.party.names ?? [],
+          ...(options.party.copies && { copies: true }),
           skips: (options.skips ?? []).filter((skip) => skip.id !== activity.character_id),
           // The others who went, as they look on the way: they walk beside
           // the character in the Walka scene (640 A). A trip that set out
@@ -1634,14 +1619,6 @@ function activityView(activity, level, now) {
       // A Trudna wyprawa (629 A, hunts.js), or a Piekielna.
       ...(options.hard && { hard: true }),
       ...(options.hell && { hell: true }),
-      // The mercenary from the Karczma it took along, and its fee
-      // (mercenaries.js); and its look on the way, kept from its hire: it
-      // walks beside the character in the Walka scene, as a Drużyna's
-      // member does (654 A). One hired before that has none, and the scene
-      // goes without it.
-      ...(options.mercenary && {
-        mercenary: { name: options.mercenary.name, gold: options.mercenary.gold, ...(options.mercenary.look && { walker: options.mercenary.look }) },
-      }),
       // The creatures the exploration tracks for the quests (hunts.js).
       tracksQuests: activity.tracked !== null && activity.tracked !== undefined,
       finished: activity.ends_at <= now,
@@ -1911,15 +1888,12 @@ export function characterView(player, now) {
     canRename: !row.name_changed,
     nameNotice: row.name_notice ?? null,
     // An order of the Osada that can be delivered now lights its tab.
-    settlementWaiting: settlementWaiting(row, items, now, player.marketWaiting) || serviceEnded(player.activity, now),
+    settlementWaiting: settlementWaiting(row, items, now, player.marketWaiting),
     huntDurations: huntDurations(row.level, content()),
     // The Kultywacja's tab of the Walka (cultivation.js), or null before its
     // unlock: its level always, its plans for whoever may meditate (the
     // character at home, an Awatar free), or the meditation going on.
     cultivation: cultivationView(player),
-    // The Karczma's mercenaries (mercenaries.js): what the character may
-    // offer and ask, or null below their level.
-    mercenaries: mercenaryRules(row),
     // The Trudna wyprawa's creatures and rewards (629 A), and the Piekielna's
     // (the author, 19.11.2026), from the challenge's level; null before it.
     hardHunt: challengeAt(row.level, content())?.hard ?? null,

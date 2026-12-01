@@ -6,7 +6,9 @@
 // of those who go, the one most of them hold; its fights meet it as an
 // exploration meets a poster's target, the same in every member's report;
 // when it falls, each holder of a poster for it fulfils its own, and the
-// others only fought a strong foe.
+// others only fought a strong foe. Since 1.12.2026 the others go as copies
+// (src/server/parties.js), which bring no poster: the trip seeks the target
+// of the one who set out, as its own exploration would.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -127,69 +129,43 @@ describe('Poszukiwani on a Drużyna\'s trip through the API', () => {
     await as('druh', 'POST', '/api/party/accept', { partyId: data.party.id });
   });
 
-  test('both hold a poster for the same target: the trip seeks it, and both fulfil their own when it falls', async () => {
+  test('the one who sets out holds a poster: the trip seeks it, and it fulfils its own when it falls', async () => {
     await hold('Lider', tarantula);
     await hold('Druh', tarantula);
     const went = await as('lider', 'POST', '/api/party/hunt', { areaId: 'spider-gully', minutes: 60 });
     assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 300));
     assert.deepEqual(went.data.went, ['Druh']);
-    for (const name of ['Lider', 'Druh']) {
-      const options = await optionsOf(name);
-      assert.deepEqual(options.party.encounter.wanted, tarantula);
-      assert.equal(options.wanted.id, poster(today()).id);
-    }
-    // Carried on the trip: not given back on the way.
-    assert.equal((await as('druh', 'POST', '/api/settlement/wanted/drop')).data.error.code, 'carried');
+    const options = await optionsOf('Lider');
+    assert.deepEqual(options.party.encounter.wanted, tarantula);
+    assert.equal(options.wanted.id, poster(today()).id);
+    // Carried on the trip: not given back on the way; Druh's, at home, may be.
+    assert.equal((await as('lider', 'POST', '/api/settlement/wanted/drop')).data.error.code, 'carried');
     await meetAtOnce();
     await as('lider', 'POST', '/api/test/skip-time');
-    const reports = { lider: await claim('lider'), druh: await claim('druh') };
-    const fights = (report) => report.fights.map((fight) => [fight.enemies.map((enemy) => `${enemy.monsterId}:${enemy.level}`).join(','), fight.won, Boolean(fight.wanted), JSON.stringify(fight.events)]);
-    assert.deepEqual(fights(reports.druh), fights(reports.lider));
-    const met = reports.lider.fights.find((fight) => fight.wanted);
+    const report = await claim('lider');
+    const met = report.fights.find((fight) => fight.wanted);
     assert.equal(met?.won, true, 'the target met and beaten');
-    for (const name of ['Lider', 'Druh']) assert.equal((await settlementOf(name)).wanted.taken.beaten, true, name);
-    // Each one's own bounty.
-    const paid = await as('druh', 'POST', '/api/settlement/wanted/claim');
+    assert.ok(met.allies.some((ally) => ally.name === 'Druh'));
+    assert.equal((await settlementOf('Lider')).wanted.taken.beaten, true);
+    // The copy brought Druh nothing: its own poster waits as it was.
+    assert.equal((await settlementOf('Druh')).wanted.taken.beaten, false);
+    const paid = await as('lider', 'POST', '/api/settlement/wanted/claim');
     assert.equal(paid.status, 200, JSON.stringify(paid.data).slice(0, 300));
     assert.equal(paid.data.claimed.gold, 1900);
   });
 
-  test('one holds a poster, the other none: the same foe in both reports, the poster fulfilled only for its holder', async () => {
+  test("a copy brings no poster: the trip of one who holds none seeks nothing", async () => {
     await hold('Druh', tarantula);
     assert.equal((await as('lider', 'POST', '/api/party/hunt', { areaId: 'spider-gully', minutes: 60 })).status, 201);
-    assert.deepEqual((await optionsOf('Lider')).party.encounter.wanted, tarantula);
-    assert.equal((await optionsOf('Lider')).wanted, undefined);
-    await meetAtOnce();
-    await as('lider', 'POST', '/api/test/skip-time');
-    const lider = await claim('lider');
-    const druh = await claim('druh');
-    const met = lider.fights.findIndex((fight) => fight.wanted);
-    assert.equal(lider.fights[met]?.won, true);
-    assert.equal(druh.fights[met].wanted, true);
-    assert.deepEqual(druh.fights.map((fight) => fight.enemies.map((enemy) => enemy.monsterId)), lider.fights.map((fight) => fight.enemies.map((enemy) => enemy.monsterId)));
-    assert.equal((await settlementOf('Druh')).wanted.taken.beaten, true);
-    assert.equal((await settlementOf('Lider')).wanted, undefined);
-  });
-
-  test('posters for different targets: the trip seeks one, and the other poster stays free to be given back', async () => {
-    const outlaw = { kind: 'outlaw', areaId: 'spider-gully', monsterId: 'bandit-chief', name: 'Herszt zbójców', female: false, level: 36 };
-    await hold('Lider', tarantula);
-    await hold('Druh', outlaw);
-    assert.equal((await as('lider', 'POST', '/api/party/hunt', { areaId: 'spider-gully', minutes: 60 })).status, 201);
-    const sought = (await optionsOf('Lider')).party.encounter.wanted;
-    assert.ok([tarantula.monsterId, outlaw.monsterId].includes(sought.monsterId));
-    const [keeper, free] = sought.monsterId === tarantula.monsterId ? ['lider', 'druh'] : ['druh', 'lider'];
-    const names = { lider: 'Lider', druh: 'Druh' };
-    assert.equal((await optionsOf(names[keeper])).wanted.monsterId, sought.monsterId);
-    assert.equal((await optionsOf(names[free])).wanted, undefined);
-    assert.equal((await as(keeper, 'POST', '/api/settlement/wanted/drop')).data.error.code, 'carried');
-    assert.equal((await as(free, 'POST', '/api/settlement/wanted/drop')).status, 200);
+    const options = await optionsOf('Lider');
+    assert.equal(options.party.encounter.wanted, undefined);
+    assert.equal(options.wanted, undefined);
   });
 
   test('a poster for another place stays at home, as on any exploration', async () => {
-    await hold('Druh', { ...tarantula, areaId: 'lynx-ridge', monsterId: 'lynx', name: 'Srebrny Ryś', female: false });
+    await hold('Lider', { ...tarantula, areaId: 'lynx-ridge', monsterId: 'lynx', name: 'Srebrny Ryś', female: false });
     assert.equal((await as('lider', 'POST', '/api/party/hunt', { areaId: 'spider-gully', minutes: 60 })).status, 201);
     assert.equal((await optionsOf('Lider')).party.encounter.wanted, undefined);
-    assert.equal((await optionsOf('Druh')).wanted, undefined);
+    assert.equal((await optionsOf('Lider')).wanted, undefined);
   });
 });

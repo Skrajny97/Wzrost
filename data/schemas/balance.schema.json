@@ -1548,14 +1548,20 @@
     },
     "parties": {
       "type": "object",
-      "description": "Drużyny graczy (src/server/parties.js): najwyżej size postaci razem z liderem. Na wyprawie drużyny każdy gracz zabiera każdemu z pozostałych tripXpCost jego XP z walk, bo drużyna może wspólnie przewijać czas (1274 A, autor 26.11.2026: „lepiej osłabić drużyny na przykład uzyskiwanego expa mocno”): w trio każdy dostaje 1 − 2 × tripXpCost XP, w duecie 1 − tripXpCost (partyTripXpShare w src/engine/parties.js). Gracz obok w Wieży Drużyn i najemnik z Karczmy zabierają xpCost, jak dawniej każdy członek drużyny (premia za skład z dokumentu projektowego: solo +10%, duo +5%, trio bez premii). Towarzysz z Kwater zabiera swój xpCost z settlement.json. Poziomy klas członków drużyny różnią się najwyżej o classSpread (autor: „Rozpiętość poziomu klas w Drużynie maks 5 lvl musi być też by nie było za dużego carrowania”): tyle sprawdza zaproszenie i dołączenie, a na wyprawę drużyny idą tylko ci, z którymi rozpiętość się mieści.",
+      "description": "Drużyny graczy (src/server/parties.js): najwyżej size postaci razem z założycielem. Od 1.12.2026 każdy członek wyrusza sam, z kopiami pozostałych z chwili „Wyrusz” (autor: „każdy może wyruszać samemu tak naprawdę, klonując w gruncie rzeczy resztę postaci z drużyny”). W grze kopie to echa, które przywołuje System (autor: „wolałbym by gra nie informowała o tym na zasadzie kopii”). Każda kopia obok zabiera xpCost XP z walk, tak jak gracz obok w Wieży Drużyn (1284 A): w trio 1 − 2 × xpCost, w duecie 1 − xpCost (partyTripXpShare w src/engine/parties.js). Towarzysz z Kwater zabiera swój xpCost z settlement.json. Dwie postacie pasują do siebie, gdy ich poziomy klasy różnią się najwyżej o classSpread, a gdy niższa z nich ma poziom klasy powyżej highClassSpread.above, najwyżej o highClassSpread.spread (autor: „do 100 poziomu maksymalne widełki to +-30 lvli, a powyżej 100ego +-50 lvli”). Dołączenie sprawdza to z każdym członkiem, a wyruszenie z tym, kto wyrusza: kopia członka spoza widełek nie idzie, a członek zostaje w drużynie.",
       "additionalProperties": false,
-      "required": ["size", "xpCost", "tripXpCost", "classSpread"],
+      "required": ["size", "xpCost", "classSpread", "highClassSpread"],
       "properties": {
         "size": { "type": "integer", "minimum": 2 },
-        "xpCost": { "type": "number", "minimum": 0, "maximum": 0.5 },
-        "tripXpCost": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "Część XP z walk, którą na wyprawie drużyny zabiera każdy gracz obok (1274 A: 0,18, czyli w trio o 30% mniej, a w duecie o 14% mniej niż przy dawnych 0,045)." },
-        "classSpread": { "type": "integer", "minimum": 0 }
+        "xpCost": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "Część XP z walk, którą zabiera każda kopia członka drużyny obok na jej wyprawie i każdy gracz obok w Wieży Drużyn (1284 A: 0,045)." },
+        "classSpread": { "type": "integer", "minimum": 0, "description": "O ile najwyżej mogą się różnić poziomy klasy dwóch postaci drużyny (30)." },
+        "highClassSpread": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["above", "spread"],
+          "description": "Szersze widełki wyżej: gdy niższa z dwóch postaci ma poziom klasy powyżej above, ich poziomy klasy mogą się różnić najwyżej o spread (powyżej 100: 50).",
+          "properties": { "above": { "type": "integer", "minimum": 0 }, "spread": { "type": "integer", "minimum": 0 } }
+        }
       }
     },
     "companions": {

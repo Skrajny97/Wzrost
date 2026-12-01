@@ -468,7 +468,7 @@ test("the narrator hears of the Gildia's tabs, also of the one the page opens on
     ['Gildia', 'guild-tour'],
     ['Warownia', 'fortress-tour'],
     ['Kamień węgielny', 'cornerstone-tour'],
-    ['Drużyna', 'party-tour'],
+    ['Przymierze', 'party-tour'],
     ['Trudna wyprawa', 'hard-hunt-tour'],
     ['Skrzynia Konta', 'account-chest-tour'],
     ['Porażka', 'faint-tour'],

@@ -19,10 +19,9 @@ import { t } from '../i18n.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { setMusicPlace } from '../music.js';
 import { dayPart } from '../scenes.js';
-import { activityFinished, call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
+import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, pageHeading, rerollDie, rerollsText, systemPanel, toast, withButton } from '../ui.js';
 import { companionCard } from '../companions.js';
-import { mercenariesCard, mountMercenaryHire, serviceWaiting } from '../mercenaries.js';
 import { askGuildButton } from '../guild-requests.js';
 import { mountCasino } from '../casino.js';
 import { mountCards } from '../cards.js';
@@ -60,8 +59,9 @@ function timeLeft(ms) {
 const SETTLEMENT = '#/osada';
 const HISTORY_KEY = 'osada'; // a place's screen lies one view below the board
 // The Karczma's tabs, the first one opened by default; the address may
-// name another (#/osada/tavern/mercenaries).
-const TAVERN_TABS = ['mug', 'companions', 'mercenaries'];
+// name another (#/osada/tavern/companions). Its third, the mercenaries,
+// went on 1.12.2026 (the new Drużyny).
+const TAVERN_TABS = ['mug', 'companions'];
 // The Sala prób's tabs where the character has the Labirynt Systemu: the
 // Labirynt first, opened by default, then the trials (#/osada/trial-hall/trials).
 const TRIAL_HALL_TABS = ['labyrinth', 'trials'];
@@ -116,25 +116,14 @@ export function mountSettlement(container, { params = {} } = {}) {
   // leads to its bounty, #/osada/board/wanted) and follows the tab chosen.
   let boardTab = BOARD_TABS.includes(params.tab) ? params.tab : BOARD_TABS[0];
   // The Karczma's tab: the mug with the rumor first, then the companions
-  // and the mercenaries (the author: "Daj też opcję wynajęcia z pozycji
-  // Karczmy i zrób zakładki, bo też trzeba scrollować"), kept while the
-  // screen redraws. The address may name it (the top bar leads a mercenary
-  // to its tab) and follows the tab chosen, as the Encyklopedia's does.
+  // (the author: "zrób zakładki, bo też trzeba scrollować"), kept while the
+  // screen redraws. The address may name it and follows the tab chosen, as
+  // the Encyklopedia's does.
   let tavernTab = TAVERN_TABS.includes(params.tab) ? params.tab : 'mug';
   // The Sala prób's tab (the author: "można by podzielic Salę Prób w Osadzie
   // - na zakładkę Labiryntu i samych Prób otwarcia nowego Regiony
   // Wewnętrznego danej Krainy"), named by the address as the Karczma's is.
   let trialHallTab = TRIAL_HALL_TABS.includes(params.tab) ? params.tab : TRIAL_HALL_TABS[0];
-  // The mercenaries waiting to be hired (mercenaries.js), mounted once their
-  // tab opens and kept while the screen redraws, as the Targowisko is.
-  let hire = null;
-  const hirePanel = () => {
-    if (!hire) {
-      const holder = h('section', { class: 'stack mercenary-hire', 'data-guide': 'tavern-hire' });
-      hire = { holder, ...mountMercenaryHire(holder) };
-    } else hire.refresh();
-    return hire.holder;
-  };
   // The Targowisko's panel, mounted once and kept while the screen redraws
   // itself, so that a redraw does not ask the server for it again.
   let market = null;
@@ -1796,15 +1785,11 @@ export function mountSettlement(container, { params = {} } = {}) {
     render();
   }
 
-  // The Karczma's tabs: the mug with today's rumor, the companions, and
-  // from their level the mercenaries, with a dot while the pay of a
-  // service, or the close of an offer nobody took, waits there (as the
-  // Osada's dot lights for it). The narrator's lines open the tab that
-  // holds their place (narrator.js).
+  // The Karczma's tabs: the mug with today's rumor and the companions. The
+  // narrator's lines open the tab that holds their place (narrator.js).
   function tavernTabs() {
     const names = data.tavern.tabs;
-    const mercenaries = state.character.mercenaries;
-    const shown = tavernTab === 'mercenaries' && !mercenaries ? 'mug' : tavernTab;
+    const shown = tavernTab;
     const tab = (id, label, dot = null) =>
       h(
         'button',
@@ -1822,7 +1807,6 @@ export function mountSettlement(container, { params = {} } = {}) {
     const body = {
       mug: () => tavernCard(),
       companions: () => companionsCard(),
-      mercenaries: () => [mercenariesCard(() => apply({})), hirePanel()],
     }[shown]();
     const name = data.places.find((place) => place.id === 'tavern')?.name;
     return h(
@@ -1833,7 +1817,6 @@ export function mountSettlement(container, { params = {} } = {}) {
         { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': name },
         tab('mug', names.mug),
         tab('companions', names.companions),
-        mercenaries && tab('mercenaries', mercenaries.texts.title, serviceWaiting()),
       ),
       body,
     );
@@ -1842,8 +1825,6 @@ export function mountSettlement(container, { params = {} } = {}) {
   function pickTavernTab(id) {
     tavernTab = id;
     history.replaceState(history.state, '', id === TAVERN_TABS[0] ? `${SETTLEMENT}/tavern` : `${SETTLEMENT}/tavern/${id}`);
-    // Those waiting to be hired are asked for anew each time their tab opens.
-    if (id === 'mercenaries') hire?.reload();
     render();
   }
 
@@ -1870,8 +1851,8 @@ export function mountSettlement(container, { params = {} } = {}) {
 
   // A place on the board: its picture at its own size on the ground, its
   // name, and a dot on the Tablica when an order waits, on the Targowisko
-  // when a parcel does, on the Karczma when a mercenary's pay does, and on
-  // the Zaklinaczka's workshop when tonight's Andrzejki fortune does
+  // when a parcel does, and on the Zaklinaczka's workshop when tonight's
+  // Andrzejki fortune does
   // (andrzejki.js, 24.11.2026).
   function placeLink(place) {
     const hash = `${SETTLEMENT}/${place.id}`;
@@ -1893,7 +1874,6 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('span', { class: 'settlement-place-label', text: place.name }),
       ((place.id === 'board' && deliverable()) ||
         (place.id === 'market' && data.market?.waiting > 0) ||
-        (place.id === 'tavern' && serviceWaiting()) ||
         (place.id === 'enchanter' && !place.soon && fortuneWaits())) &&
         h('span', { class: 'settlement-place-dot', 'aria-hidden': 'true' }),
     );
@@ -2047,13 +2027,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     if (place && params.tab && !tabs.includes(params.tab)) return location.replace(`${SETTLEMENT}/${place.id}`);
     if (place) placeView(place);
     else boardView();
-    // An empty slot fills when its time comes, a wounded companion is ready
-    // again when the character has rested to full HP, and a mercenary's
-    // pay waits once its offer or service ends (its dots).
+    // An empty slot fills when its time comes, and a wounded companion is
+    // ready again when the character has rested to full HP (their dots).
     const wounds = (data.companions?.hired ?? []).map((companion) => companion.healsAt).filter((at) => at > serverNow());
-    const activity = state.character.activity;
-    const service = activity?.kind === 'mercenary' && !activityFinished(activity) ? [activity.endsAt + 1000] : [];
-    const next = Math.min(...data.board.slots.filter((slot) => slot.readyAt).map((slot) => slot.readyAt), ...wounds, ...service);
+    const next = Math.min(...data.board.slots.filter((slot) => slot.readyAt).map((slot) => slot.readyAt), ...wounds);
     if (Number.isFinite(next)) timer = setTimeout(load, Math.max(1000, next - serverNow() + 1000));
   }
 
@@ -2072,7 +2049,6 @@ export function mountSettlement(container, { params = {} } = {}) {
       residentCards?.unmount();
       labyrinth?.unmount();
       pvpArena?.unmount();
-      hire?.unmount();
     },
   };
 }

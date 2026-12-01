@@ -8,8 +8,7 @@
 // room; a fight's report is saved at once (kind "labyrinth", its own share
 // of the Dziennik). The Labirynt takes nothing of the character's time,
 // HP or potions: it goes on also during an exploration and the work of a
-// profession, as the Portale (856 A), but not while the character serves
-// as a mercenary. Its XP, gold, Odłamki and Artefakty come at once, and a
+// profession, as the Portale (856 A). Its XP, gold, Odłamki and Artefakty come at once, and a
 // level's completion reward with its guardian's win; a new level heals the
 // character fully, unless it is away on an exploration, whose report
 // settles its HP. The first guardian beaten opens the Rdzeń (855 A). After
@@ -67,9 +66,8 @@ import { labyrinthOn } from './features.js';
 import { trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
-// As into a Portal: not while serving as a mercenary (requireFree), with
-// the companions who go there (companionsOf, 850 A).
-import { companionsOf, requireFree } from './portals.js';
+// With the companions who go into a Portal (companionsOf, 850 A).
+import { companionsOf } from './portals.js';
 import { trimReports } from './reports.js';
 import { weekFor } from './weeks.js';
 
@@ -283,7 +281,6 @@ export async function enterLabyrinth(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireLabyrinth(row);
-  requireFree(player, context.now);
   const now = context.now;
   const db = context.env.DB;
   const body = await readJson(context.request);
@@ -346,7 +343,7 @@ export async function enterLabyrinth(context) {
 
   // A new level heals fully, unless an exploration's report settles the HP;
   // then the report says nothing of a heal either.
-  const away = ['hunt', 'mercenary'].includes(player.activity?.kind);
+  const away = player.activity?.kind === 'hunt';
   // A fight: its XP to the character (applyHunt) and its report.
   let applied = null;
   let report = null;
@@ -470,7 +467,6 @@ export async function enterLabyrinth(context) {
 export async function chooseLabyrinthBlessing(context) {
   const { session, player } = await requirePlayer(context);
   requireLabyrinth(player.row);
-  requireFree(player, context.now);
   const body = await readJson(context.request);
   const state = todayOf(player, context.now);
   const next = typeof body.id === 'string' ? chooseBlessing(state, body.id) : null;
@@ -489,7 +485,6 @@ export async function resetLabyrinthDay(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireLabyrinth(row);
-  requireFree(player, context.now);
   const state = todayOf(player, context.now);
   const next = resetLabyrinth(state, { companions: companionsOf(player), seed: toHex(crypto.getRandomValues(new Uint8Array(16))) }, content());
   if (!next) throw new ApiError(409, 'no_reset', state.over === 'fainted' ? 'Dziś Labirynt był już zaczęty od nowa. Nowy o północy.' : 'Labirynt można zacząć od nowa tylko po przegranej walce.');
@@ -504,7 +499,6 @@ export async function labyrinthMerchant(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireLabyrinth(row);
-  requireFree(player, context.now);
   const body = await readJson(context.request);
   const state = todayOf(player, context.now);
   const db = context.env.DB;

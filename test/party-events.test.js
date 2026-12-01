@@ -198,7 +198,7 @@ describe('the leader, the reports and the boon', () => {
   test('the leader decides for the others, and an option giving away a healing potion waits for one', () => {
     const event = eventOf('wounded-hunter');
     const view = partyEventView(event, { area, names: ['Testowy Beta', 'Testowa Gamma'], potion: false }, content);
-    assert.equal(view.note, 'Decydujesz za całą drużynę: Testowy Beta, Testowa Gamma.');
+    assert.equal(view.note, 'Decydujesz za całe przymierze: Testowy Beta, Testowa Gamma.');
     assert.equal(view.land, area.regionId);
     assert.deepEqual(view.figure, { left: 50, bottom: 0, height: 60 });
     assert.deepEqual(
@@ -219,8 +219,8 @@ describe('the leader, the reports and the boon', () => {
     const seed = seedOf('rope-bridge', 'run', 'breaks');
     const result = resolve('rope-bridge', 'run', seed);
     const told = partyEventHunt({ event: eventOf('rope-bridge'), result, memberId: 12, area, chosenBy: 'leader', hp: { start: 300, end: 255, max: 300, lost: 45 } }, content);
-    assert.equal(told.title, 'Zdarzenie drużyny: Wiszący most');
-    assert.equal(told.line, 'Lider wybrał: Biegiem, razem.');
+    assert.equal(told.title, 'Zdarzenie przymierza: Wiszący most');
+    assert.equal(told.line, 'Wybrana droga: Biegiem, razem.');
     assert.equal(told.hunt.event.option.label, 'Biegiem, razem');
     assert.ok(told.hunt.event.option.text.endsWith('Każdy traci 15% zdrowia. Tracisz 45 HP.'), told.hunt.event.option.text);
     assert.equal(told.hunt.result, 'success');
@@ -228,7 +228,7 @@ describe('the leader, the reports and the boon', () => {
     // Busy elsewhere, its HP waits, and nobody chose in time.
     const busy = partyEventHunt({ event: eventOf('rope-bridge'), result, memberId: 12, area, chosenBy: 'auto', hp: { start: null, end: null, max: null, busy: true } }, content);
     assert.ok(busy.hunt.event.option.text.endsWith(content.partyEvents.texts.busyHp));
-    assert.equal(busy.line, 'Lider nie wybrał w ciągu 12 godzin, więc drużyna wybrała najostrożniej: Biegiem, razem.');
+    assert.equal(busy.line, 'Nikt nie wybrał w ciągu 12 godzin, więc przymierze wybrało najostrożniej: Biegiem, razem.');
     // The herbs and potions, and those that found no room in the bag.
     const members = [...party, member(15, 'Testowa Młoda', 8)];
     const loot = resolve('smugglers-camp', 'sneak', seedOf('smugglers-camp', 'sneak', 'loot'), members);
@@ -269,7 +269,7 @@ describe('the leader, the reports and the boon', () => {
     assert.deepEqual(withBoon({ xp: 1000, gold: 55 }, { xp: 0.1, gold: 0.1 }), { xp: 1100, gold: 61 });
     const plain = { xp: 1000, gold: 55 };
     assert.equal(withBoon(plain, { haste: 0.1 }), plain);
-    assert.deepEqual(boonLines({ haste: 0.1, xp: 0.1 }, content), ['Premia drużyny: ta wyprawa była o 10% krótsza.', 'Premia drużyny: +10% PD z tej wyprawy.']);
+    assert.deepEqual(boonLines({ haste: 0.1, xp: 0.1 }, content), ['Premia przymierza: ta wyprawa była o 10% krótsza.', 'Premia przymierza: +10% PD z tej wyprawy.']);
     assert.deepEqual(boonLines(null, content), []);
   });
 });

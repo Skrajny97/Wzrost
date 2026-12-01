@@ -2,11 +2,11 @@
 // what "Wyrusz" on the place's screen sends (screens/combat.js), on just
 // enough of a page (helpers/narrator-page.js): the dish this browser
 // remembers, eaten with its portions, the potions taken along with the
-// healing mark, and the boxes, alone and as a Drużyna's leader with its
-// party (gracz (poz. 202), 26.11.2026: „Jak jesteś liderem drużyny i
-// klikasz powtórz wyprawę, to nie dodaje z automatu jedzenia”). The
-// members' own meals and potions the server adds as the party sets out
-// (test/party-meal.test.js). The names are synthetic.
+// healing mark, and the boxes, alone and as a Drużyna's member with the
+// copies of the others (gracz (poz. 202), 26.11.2026: „Jak jesteś liderem
+// drużyny i klikasz powtórz wyprawę, to nie dodaje z automatu jedzenia”;
+// since 1.12.2026 every member sets out so, src/server/parties.js, and the
+// copies take no meal or potions). The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,9 +25,8 @@ const ID = 7;
 const MEAL_KEY = `wzrost.meal-choice.${ID}`;
 const PORTIONS_KEY = `wzrost.meal-portions.${ID}`;
 const POTION_KEY = `wzrost.potion-choice.${ID}`;
-const member = (name, own) => ({ name, own, leader: own, status: 'free' });
-// The party the leader sends out, with a member free now.
-const leading = { members: [member('Próbna', true), member('Druhna', false)], limits: { minutes: 60, minutesBy: 'Druhna', classLevel: 30, classLevelBy: 'Druhna', mount: { shorter: 0, by: 'Druhna' } } };
+// The party of the character, a member, whose founder's copy goes with it.
+const leading = { members: [{ name: 'Próbna', own: true, leader: false, status: 'free' }, { name: 'Druhna', own: false, leader: true, status: 'away', copy: { goes: true } }] };
 // A dish of the Spiżarnia as the server shows it (bagPantry): its meals of
 // one to three portions.
 const dish = (id, name, count) => ({
@@ -69,7 +68,7 @@ before(async () => {
     sent.push({ method: options.method ?? 'GET', path: url, body: options.body ? JSON.parse(options.body) : null });
     const answer =
       url === '/api/party/hunt'
-        ? { went: ['Druhna'], notes: [] }
+        ? { went: ['Druhna'], left: [] }
         : url.startsWith('/api/party')
           ? { party }
           : url.startsWith('/api/hunts/options')
@@ -130,7 +129,6 @@ function character({ inParty, meal = null }) {
     huntDurations: [5, 15, 30],
     huntNext: null,
     mount: null,
-    mercenaries: null,
     quickHunts: null,
     hardHunt: challenge.hard,
     hellHunt: challenge.hell,
@@ -151,7 +149,7 @@ function character({ inParty, meal = null }) {
 const started = () => sent.filter((one) => one.method === 'POST').at(-1);
 
 // "Wyrusz" on the place's screen for 15 minutes, its "Opcje wyprawy" as
-// they come: with "Z drużyną" ticked when the character leads a party.
+// they come: with "Z drużyną" ticked when the character is in a party.
 async function setOut() {
   const { mountCombat } = await import('../src/client/screens/combat.js');
   stored.set(`wzrost.hunt-choice.${ID}`, JSON.stringify({ [area.id]: 15 }));
@@ -205,19 +203,19 @@ async function setOutAgain(label) {
 }
 
 describe('"Wyrusz ponownie" sends what "Wyrusz" sends', () => {
-  test("a Drużyna's leader: the party sets out again with the leader's meal eaten, its potions and its boxes", async () => {
+  test("a Drużyna's member: it sets out again with the copies, its own meal eaten, its potions and its boxes", async () => {
     party = leading;
     state.character = character({ inParty: true });
     boxes.setHardHunt(true);
     boxes.setTrackQuests(true);
     const first = await setOut();
     assert.equal(first?.path, '/api/party/hunt', JSON.stringify(sent));
-    // Żurek ×3 of the leader's Spiżarnia, as "Opcje wyprawy" come.
+    // Żurek ×3 of its own Spiżarnia, as "Opcje wyprawy" come.
     assert.deepEqual([first.body.meal, first.body.mealPortions, first.body.mealReplaces], ['zurek', 3, null]);
     // 15 minutes have 3 fights: 2 of the kind picked, 1 of the weaker.
     assert.deepEqual(first.body.potions, { 'greater-healing': 2, healing: 1, antidote: 1 });
     assert.equal(first.body.healBelow, 0.5);
-    const again = await setOutAgain('Wyrusz ponownie z drużyną');
+    const again = await setOutAgain('Wyrusz ponownie z przymierzem');
     assert.equal(again?.path, '/api/party/hunt', JSON.stringify(sent));
     assert.deepEqual(again.body, first.body);
   });
@@ -238,7 +236,7 @@ describe('"Wyrusz ponownie" sends what "Wyrusz" sends', () => {
   test('a meal at work goes on as it is, with the party and alone: no dish eaten in its place', async () => {
     const meal = { id: 'pea-soup', name: 'Grochówka', bonus: '+12% XP z wyprawy', portions: 1, left: 100, minutes: 240, swap: { title: '', text: '', eat: '', note: '' } };
     for (const [inParty, label] of [
-      [true, 'Wyrusz ponownie z drużyną'],
+      [true, 'Wyrusz ponownie z przymierzem'],
       [false, 'Wyrusz ponownie:'],
     ]) {
       party = inParty ? leading : null;
@@ -257,11 +255,11 @@ describe('"Wyrusz ponownie" sends what "Wyrusz" sends', () => {
     state.character = character({ inParty: true });
     const first = await setOut();
     assert.equal(first.body.meal, undefined);
-    assert.deepEqual((await setOutAgain('Wyrusz ponownie z drużyną')).body, first.body);
+    assert.deepEqual((await setOutAgain('Wyrusz ponownie z przymierzem')).body, first.body);
     stored.set(MEAL_KEY, 'zurek');
     state.character = { ...character({ inParty: true }), pantry: [dish('pea-soup', 'Grochówka', 2)] };
     const none = await setOut();
     assert.equal(none.body.meal, undefined);
-    assert.deepEqual((await setOutAgain('Wyrusz ponownie z drużyną')).body, none.body);
+    assert.deepEqual((await setOutAgain('Wyrusz ponownie z przymierzem')).body, none.body);
   });
 });

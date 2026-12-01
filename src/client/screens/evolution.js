@@ -13,7 +13,7 @@ import { placeArt } from '../art.js';
 import { fill, h } from '../dom.js';
 import { chooseEvolution, evolutionCard } from '../evolution.js';
 import { t } from '../i18n.js';
-import { buildLocked, buildLockedText, isUnlocked, state, unlockInfo } from '../state.js';
+import { buildLocked, isUnlocked, state, unlockInfo } from '../state.js';
 import { systemPanel } from '../ui.js';
 
 export function mountEvolution(container) {
@@ -42,10 +42,9 @@ export function mountEvolution(container) {
     }
     const { current, choices, next, nextLevel } = character.evolution ?? { current: null, choices: [] };
     const toSkills = h('a', { class: 'button button--system', href: '#/postac/umiejetnosci', text: words.toSkills });
-    // Only an exploration counts its fights with the evolution (hunts.js),
-    // and a mercenary goes as it is (mercenaries.js).
+    // Only an exploration counts its fights with the evolution (hunts.js).
     const busy = buildLocked(character);
-    const busyText = character.activity?.kind === 'mercenary' ? buildLockedText(character, t('Ewolucję wybierzesz')) : words.busy;
+    const busyText = words.busy;
     const base = current && h('p', { class: 'muted evolution-base', text: words.baseClass.replace('{className}', character.baseClassName) });
     if (next) {
       // The one form the evolution grows into, to take (the author's

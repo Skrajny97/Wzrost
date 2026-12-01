@@ -122,7 +122,7 @@ const LEAD = {
 const PARTY = {
   id: 'party',
   get name() {
-    return t('Drużyna');
+    return t('Przymierze');
   },
 };
 
@@ -172,7 +172,10 @@ export const SECTION_ICONS = { friends: 'people', ranking: 'trophy', guilds: 'ba
 export const SECTION_NEWS = { friends: friendNews, party: partyNews, guilds: () => guildNews() || guildTodoNews() || noticeNews(), fame: fameNews };
 // The address that opens the tab at a part (app.js), for those shortcuts;
 // the Gildia has its page.
-const SECTION_SLUGS = { friends: 'znajomi', ranking: 'ranking', party: 'druzyna', fame: 'slawa' };
+const SECTION_SLUGS = { friends: 'znajomi', ranking: 'ranking', party: 'przymierze', fame: 'slawa' };
+// Addresses of before, still opening their part: the Drużyna is the
+// Przymierze since 1.12.2026 (1290 A).
+const OLD_SLUGS = { druzyna: 'party' };
 export const sectionHash = (id) => (id === GUILD_PAGE_SECTION ? '#/gildia' : SECTION_SLUGS[id] ? `#/spolecznosc/${SECTION_SLUGS[id]}` : '#/spolecznosc');
 
 export function mountCommunity(container, context) {
@@ -181,7 +184,8 @@ export function mountCommunity(container, context) {
   const sections = state.content.community.sections;
   // A part named in the address (a shortcut in the computer's menu), when
   // it is open.
-  const named = Object.keys(SECTION_SLUGS).find((id) => SECTION_SLUGS[id] === context.params?.section && sections.some((section) => section.id === id && !section.soon));
+  const asked = OLD_SLUGS[context.params?.section] ? SECTION_SLUGS[OLD_SLUGS[context.params.section]] : context.params?.section;
+  const named = Object.keys(SECTION_SLUGS).find((id) => SECTION_SLUGS[id] === asked && sections.some((section) => section.id === id && !section.soon));
   let current = named ?? firstSection(sections);
   let part = null;
   const body = h('div', { class: 'community-body' });

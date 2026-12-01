@@ -27,7 +27,7 @@ const rules = (content) => content.guilds.help;
 // The works of the professions a guild may help with, by the activity's
 // kind, each with its place in data/professions.json (whose `profession`
 // names it), as the phone's notices know them (notifications.js); not an
-// exploration, a mercenary's service nor an Awatar's work.
+// exploration nor an Awatar's work.
 /** @type {Record<string, string>} */
 export const HELP_WORKS = {
   herbs: 'gathering',

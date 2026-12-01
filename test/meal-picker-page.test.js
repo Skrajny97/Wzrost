@@ -98,7 +98,6 @@ function character(pantry, meal = null) {
     huntDurations: [5, 15, 30],
     huntNext: null,
     mount: null,
-    mercenaries: null,
     quickHunts: null,
     wanted: null,
     pantry,

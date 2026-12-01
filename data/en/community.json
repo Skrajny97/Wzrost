@@ -11,7 +11,7 @@
       "name": "Guild"
     },
     "party": {
-      "name": "Party"
+      "name": "Pact"
     },
     "fame": {
       "name": "Fame"
@@ -59,17 +59,14 @@
   },
   "party": {
     "texts": {
-      "lead": "Hand over the lead",
-      "leadTitle": "Hand over the lead?",
-      "leadText": "{name} will lead the party, and you will become an ordinary member.",
+      "lead": "Hand over the founder's role",
+      "leadTitle": "Hand over the founder's role?",
+      "leadText": "From now on {name} will invite to the pact and remove from it, and you will become an ordinary ally.",
       "leadConfirm": "Hand over",
-      "led": "{name} now leads the party.",
-      "notLeader": "Only the leader hands over the lead.",
-      "self": "You already lead this party.",
-      "potionsTitle": "Potions for party trips",
-      "potionsHint": "You take them from your bag when the leader sends the party out: of each, at most as many as the trip has fights. Those not drunk come back.",
-      "potionsNone": "You have no healing or mana potions in your bag.",
-      "claimedBy": "The party's shared report, claimed by: {name}.",
+      "led": "The founder's role now belongs to: {name}.",
+      "notLeader": "Only the founder hands over the founder's role.",
+      "self": "This role is already yours.",
+      "claimedBy": "The pact's shared report, claimed by: {name}.",
       "partsTitle": "What each got",
       "partYou": "You",
       "partLevel": "level {from} → {to}",
@@ -77,13 +74,7 @@
       "partPotions": "Potions",
       "partWorn": "worn",
       "partLost": "lost",
-      "mealTitle": "Meal for party trips",
-      "mealPick": "No meal",
-      "mealOption": "{dish} · you have {count}",
-      "mealAuto": "Auto-refill",
-      "mealHint": "When your meal runs out, as the party sets out your character eats the chosen number of portions of this dish at once from its own Pantry (or as many as are left), and their bonuses add up. This goes on until there is none left. A meal still at work stays as it is.",
-      "mealNone": "You have no dishes in your Pantry.",
-      "waiting": "The party trip's report was claimed by: {name}. Your share of the loot is already yours.",
+      "waiting": "The pact exploration's report was claimed by: {name}. Your share of the loot is already yours.",
       "open": "View report",
       "listed": "Shared report · claimed by: {name}"
     }

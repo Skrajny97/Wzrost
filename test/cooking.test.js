@@ -492,9 +492,10 @@ describe('Gotowanie and the meal through the API', () => {
   });
 });
 
-// A member of a Drużyna eats nothing as its leader sets out: its own meal,
-// eaten from the Spiżarnia before, covers the trip (the author, 20.11.2026:
-// „Pozwól zjeść posiłek z pozycji plecaka może? To ułatwi sprawę”).
+// A meal eaten before a Drużyna's trip, from the Spiżarnia (the author,
+// 20.11.2026: „Pozwól zjeść posiłek z pozycji plecaka może? To ułatwi
+// sprawę”): it covers the trip of the one who set out; since 1.12.2026 the
+// copies of the others eat nothing and gain nothing (parties.js).
 describe('a meal eaten before a Drużyna’s trip', () => {
   const { call, db, signUp } = useServer({ PROFESSIONS: 'on', CRAFTING: 'on' });
   const cookies = {};
@@ -511,23 +512,23 @@ describe('a meal eaten before a Drużyna’s trip', () => {
     await (await db()).prepare('UPDATE characters SET level = 30, class_level = 30, hp = 99999').run();
   });
 
-  test('a member who ate before the trip gets its bonus on it', async () => {
+  test('the one who ate before setting out with the party gets its bonus on the trip; the copy nothing', async () => {
     const { data } = await as('wodz', 'POST', '/api/party/invite', { name: 'Kompan' });
     await as('kompan', 'POST', '/api/party/accept', { partyId: data.party.id });
     await (await db()).prepare(`UPDATE characters SET pantry = '{"zurek":2}' WHERE name = 'Kompan'`).run();
     const ate = await as('kompan', 'POST', '/api/pantry/eat', { id: 'zurek', count: 2 });
     assert.equal(ate.status, 200, JSON.stringify(ate.data));
-    const went = await as('wodz', 'POST', '/api/party/hunt', { areaId: 'windfalls-edge', minutes: 5 });
+    const went = await as('kompan', 'POST', '/api/party/hunt', { areaId: 'windfalls-edge', minutes: 5 });
     assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 300));
-    assert.deepEqual(went.data.went, ['Kompan']);
+    assert.deepEqual(went.data.went, ['Wodz']);
     await (await db()).prepare('UPDATE activities SET started_at = started_at - 600000, ends_at = ends_at - 600000').run();
     let claimed = await as('kompan', 'POST', '/api/hunts/claim');
     if (claimed.data.event) claimed = await as('kompan', 'POST', '/api/hunts/claim', { choice: claimed.data.event.options.find((option) => !option.disabled)?.id ?? claimed.data.event.options[0].id });
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 300));
     assert.ok(claimed.data.report.system.includes('Posiłek (Żurek ×2) działał przez 5 min tej wyprawy: +24% XP z wyprawy, +20% szansy na skrzynię wśród znalezisk.'), JSON.stringify(claimed.data.report.system));
     assert.equal(claimed.data.character.meal.left, 235);
-    // The leader, who ate nothing, has no meal on the trip.
-    const leader = await as('wodz', 'POST', '/api/hunts/claim');
-    assert.ok(!(leader.data.report?.system ?? []).some((line) => line.startsWith('Posiłek')), JSON.stringify(leader.data).slice(0, 300));
+    // Wodz's copy went, its own character stayed home with no trip and no meal.
+    assert.equal((await as('wodz', 'GET', '/api/character')).data.character.activity, null);
+    assert.equal((await as('wodz', 'GET', '/api/character')).data.character.meal, null);
   });
 });

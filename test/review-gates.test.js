@@ -163,44 +163,6 @@ describe('the gates under review: daily limits of a later day', () => {
   });
 });
 
-// DECISIONS.md, "Najemnicy w Karczmie", 2: „Wystawiona postać nic nie robi,
-// dopóki nie zdejmie ogłoszenia: nie wyrusza na żadną wyprawę (…), nie
-// walczy w Wieżach, Sali prób ani z Bestią Gildii, nie pracuje w profesji”
-// (the author: „postać nie może nic wtedy robić, chyba że zdejmie
-// wystawienie swojej usługi”). Every fight that came later refuses a
-// mercenary too: the Arena („Walczyć można też w trakcie wyprawy i pracy w
-// profesji, ale nie w służbie najemnika”, 0.2.36 point 44) and the Wyprawa
-// Gildii's guardians. The Portale Systemu (0.2.6, later than the
-// mercenaries) do not: portals.js asks nothing of the activity, so a
-// character offered for hire, or serving its hirer, fights for stages and
-// sweeps their loot as if free. (A missing detail rather than a rule the
-// author wrote out: „Dlatego wejść można zawsze: w czasie wyprawy, przed
-// odebraniem jej raportu i w czasie pracy w profesji” names no service.)
-describe('the gates under review: a mercenary in the Portale', () => {
-  const { call, db, signUp } = useServer({ ...LIVE, SETTLEMENT: 'on', ARENA: 'on' });
-  let cookie;
-
-  beforeEach(async () => {
-    ({ cookie } = await signUp('gatesmerc'));
-    await call('POST', '/api/character', { cookie, body: { name: 'Najemniczka', classId: 'warrior', appearance: 'female' } });
-    await (await db()).prepare(`UPDATE characters SET level = 40, class_level = 40, tutorial = NULL, portals = '{"best":{"gold":1}}'`).run();
-    const offered = await call('POST', '/api/mercenary/offer', { cookie, body: { hours: 4, perHour: 400 } });
-    assert.equal(offered.status, 200, JSON.stringify(offered.data).slice(0, 200));
-  });
-
-  test('a character offered as a mercenary fights in no portal and sweeps none, as it fights no Arena duel', async () => {
-    const arena = await call('POST', '/api/settlement/arena/fight', { cookie, body: { rivalId: 1 } });
-    const entered = await call('POST', '/api/portals/enter', { cookie, body: { portal: 'gold' } });
-    const swept = await call('POST', '/api/portals/sweep', { cookie, body: { portal: 'gold' } });
-    assert.deepEqual(
-      { entered: entered.status, swept: swept.status },
-      { entered: 409, swept: 409 },
-      `offered for hire (its Arena fight answers ${arena.status} ${arena.data.error?.code}), it entered a portal (${entered.status}${entered.data.report ? `, stage ${entered.data.report.portal.stage}, ${entered.data.report.portal.won ? 'won' : 'lost'}` : ''}) ` +
-        `and swept one (${swept.status}${swept.data.sweep ? `, ${swept.data.sweep.text}` : ''})`,
-    );
-  });
-});
-
 // The Encyklopedia counts only what a character found or made itself
 // (DECISIONS.md, "Skrzynia Konta, Encyklopedia z własnych zdobyczy": „Z
 // Encyklopedii tylko wykluczyć zdobycze z wymian i Skrzyni Konta”);

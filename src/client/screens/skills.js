@@ -78,8 +78,7 @@ export function mountSkills(container) {
       fill(container, heading, systemPanel(t('Umiejętności odblokujesz na poziomie klasy {level}. Twój poziom klasy: {own}.', { level: unlock.classLevel, own: character.classLevel })));
       return;
     }
-    // Only an exploration counts its fights with the skills (hunts.js), and
-    // a mercenary goes as it is (mercenaries.js).
+    // Only an exploration counts its fights with the skills (hunts.js).
     const busy = buildLocked(character);
     const evolution = view.evolution ?? {};
     const waiting = evolution.need && character.classLevel >= evolution.level;

@@ -27,9 +27,8 @@ export const nameColorOf = (text) => nameColor(JSON.parse(text ?? '{}'), content
 // How the character of a row looks on the way, for another player's Walka
 // scene (scenes.js): its class, look and skin tone, its evolution's form,
 // its Stajnia's mount and the looks it wears from the Sklep Systemu, as it
-// set out. The members of a Drużyna walk side by side (640 A, parties.js),
-// and a mercenary from the Karczma beside the one who took it along (654 A,
-// mercenaries.js).
+// set out. The members of a Drużyna walk side by side (640 A, parties.js):
+// since 1.12.2026 the copies beside the one who set out.
 export function wayLook(row) {
   const worn = cosmeticsOfRow(row);
   const mount = settlementOn() ? mountView(JSON.parse(row.settlement ?? '{}'), content()) : null;

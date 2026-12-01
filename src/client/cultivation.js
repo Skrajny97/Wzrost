@@ -163,12 +163,12 @@ const about = (view, plan) =>
       per: percent(view.perLevel),
     }),
     [
-      t('Kultywacja trwa od {min} do {max}, jak praca w profesji. W tym czasie postać nie wyrusza na wyprawy, nie pracuje w profesji i nie idzie z Drużyną, ale odpoczywa. Nie zdobywa XP klasy, łupów ani złota.', {
+      t('Kultywacja trwa od {min} do {max}, jak praca w profesji. W tym czasie postać nie wyrusza na wyprawy, także z przymierzem, i nie pracuje w profesji, ale odpoczywa. Nie zdobywa XP klasy, łupów ani złota.', {
         min: formatMinutes(plan.lengths[0].minutes),
         max: formatMinutes(plan.lengths.at(-1).minutes),
       }),
       t('Kultywacja nigdy nie da postaci wyższego poziomu niż klasa: daje najwyżej tyle XP, ile w chwili odbioru raportu brakuje do poziomu klasy. Gdy poziomy się zrównają, medytacja rozwija już tylko poziom Kultywacji.'),
-      t('Każda minuta medytacji to punkt XP Kultywacji. Pierwszy poziom zajmuje {first}, każdy następny trochę dłużej, aż do {last} na poziom {max}. Premia działa na każdej wyprawie, także z Drużyną, ale nie na XP klasy.', {
+      t('Każda minuta medytacji to punkt XP Kultywacji. Pierwszy poziom zajmuje {first}, każdy następny trochę dłużej, aż do {last} na poziom {max}. Premia działa na każdej wyprawie, także z przymierzem, ale nie na XP klasy.', {
         max: view.maxLevel,
         first: formatMinutes(view.firstMinutes),
         last: formatMinutes(view.lastMinutes),
@@ -485,7 +485,7 @@ export function mountCultivation(container, { navigate }) {
           // An Awatar meditating takes no work, and the character is free.
           text: avatar
             ? t('Raport będzie gotowy o {time}. Do tego czasu Awatar nie podejmie pracy w profesji, a Twoja postać jest wolna.', { time })
-            : t('Raport będzie gotowy o {time}. Do tego czasu postać odpoczywa, a wyprawy, profesje i Drużyna poczekają.', { time }),
+            : t('Raport będzie gotowy o {time}. Do tego czasu postać odpoczywa, a wyprawy, także z przymierzem, i profesje poczekają.', { time }),
         }),
       ),
       skipper.element,

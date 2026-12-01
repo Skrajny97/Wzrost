@@ -94,9 +94,8 @@ export function loopScene(sheet, className = '', { avatar = false } = {}) {
 // in its own look, on its own mount and with its own aura, trail and pet
 // (640 A; a player's idea via the author: "dostawić dane klasy w danym
 // odcieniu skóry i kolejności obok siebie w jakiejś odległości by sie nie
-// nakladaly"). A mercenary from the Karczma walks so too, right behind the
-// character (654 A), and the companions from the Kwatery who went walk in
-// the same line, after them (648).
+// nakladaly"; since 1.12.2026 the copies of the others), and the companions
+// from the Kwatery who went walk in the same line, after them (648).
 export function walkScene(activity) {
   const walk = config()?.walk;
   if (!walk) return null;
@@ -104,7 +103,6 @@ export function walkScene(activity) {
   const party = [
     state.character,
     ...(activity.party?.walkers ?? []).map(wayCharacter),
-    ...(activity.mercenary?.walker ? [wayCharacter(activity.mercenary.walker)] : []),
     ...(activity.companions ?? []).map(companionWalker),
   ];
   const members = party.map((character, index) => member(walk, character, index, party.length));
@@ -136,7 +134,7 @@ export function walkScene(activity) {
   return { element: h('div', { class: 'scene', 'aria-hidden': 'true' }, stage), update: () => {} };
 }
 
-// The line of a Drużyna, a mercenary or the companions kept whole in the
+// The line of a Drużyna or the companions kept whole in the
 // scene (the author, 16.11.2026: „źle ustawione są postaci w wyprawie -
 // chowańca ucina”): once the scene has its width, and again when it
 // changes, the line is measured with its mounts and pets; while it is wider
@@ -175,8 +173,7 @@ function fitLine(stage, members) {
 }
 
 // Another member of the trip as the scene draws a character, from its look on
-// the way (activity.party.walkers, parties.js), or the mercenary taken along
-// (activity.mercenary.walker, mercenaries.js).
+// the way (activity.party.walkers, parties.js).
 function wayCharacter(look) {
   return {
     classId: look.classId,
@@ -200,8 +197,8 @@ function companionWalker({ classId, appearance }) {
 const outfitOf = (character) => character?.outfit ?? character?.cosmetics?.outfit ?? null;
 
 // One walker on the way, in a holder of its own with its light, its trail
-// and its pet. With others on the way (`count` over one: a Drużyna, a
-// mercenary, the companions) the holders stand in a line (styles.css,
+// and its pet. With others on the way (`count` over one: a Drużyna, the
+// companions) the holders stand in a line (styles.css,
 // .scene-member--party): the character in front, on the right, leading the
 // way, and each next one a step behind it to the left, on the same ground.
 // One on foot (.scene-member--afoot) walks smaller beside a rider.

@@ -48,16 +48,14 @@ import {
 } from '../state.js';
 import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
-import { formatWait, stableNote, stableWait } from '../stable.js';
+import { formatWait, stableNote } from '../stable.js';
 import { confirmAction, lockLabel, openSheet, systemLink, systemPanel, toast, withButton } from '../ui.js';
 import { openEvent } from '../event.js';
-import { partyFree, partyWent, skipLines } from './party.js';
+import { copyShort, partyCopies, partyWent, skipLines } from './party.js';
 import { clockAt, doingText } from '../party-doing.js';
-import { mercenaryChoice, servicePanel } from '../mercenaries.js';
 import { combatModes } from '../combat-modes.js';
 import { weekLine } from '../weeks.js';
 import { omenLines } from '../andrzejki.js';
-import { partyGated } from '../party-gate.js';
 import { guildHelpStrip } from '../guild-help.js';
 import { bannerChip, bannerLine } from '../guild-lands.js';
 import { cultivationBusy } from '../cultivation.js';
@@ -68,7 +66,7 @@ const THREAT_NAMES = { low: 'niskie', moderate: 'umiarkowane', high: 'wysokie', 
 // character alone (keptChoice in state.js).
 const CHOICE_KEY = 'wzrost.hunt-choice';
 const HOME = '#/walka';
-// How long a party leader's box "Z drużyną" stands before it is asked again.
+// How long the box "Z drużyną" stands before it is asked again.
 const PARTY_FRESH_MS = 20000;
 
 function loadChoice() {
@@ -328,22 +326,20 @@ export function mountCombat(container, { params, navigate }) {
   let skipper = null;
   // The Drużyna for "Z drużyną", asked once a visit, and the box's tick,
   // kept over the screen's renders (the code review: each render asked the
-  // server again and ticked the box anew, also after the leader unticked it).
+  // server again and ticked the box anew, also after the player unticked it).
   let partyAsked = null;
   let partyTicked = true;
-  // When it was asked, whether the character leads a party of two or more
-  // by the last answer, and how the box on the screen asks again: a
-  // leader's box is asked again every PARTY_FRESH_MS while a place is on
-  // the screen (tick), so a member back meanwhile shows up in it (a
-  // player's bug report, 12.11.2026: a leader who waited on the screen for
-  // a member went alone, the box still saying nobody would go).
+  // When it was asked, whether the character is in a party of two or more
+  // by the last answer, and how the box on the screen asks again: every
+  // PARTY_FRESH_MS while a place is on the screen (tick), so a member whose
+  // class level changed meanwhile shows up right in it.
   let partyAskedAt = 0;
-  let partyLeads = false;
+  let partyIn = false;
   let partyAgain = null;
-  // The members a party's trip would take now while "Z drużyną" is ticked
-  // (partyChoice), or null: the threat is then the whole party's (gracz
-  // (poz. 95), 24.11.2026: „żeby system przeliczał ryzyko wyprawy dla
-  // drużyny razem z innymi graczami w drużynie”; partyQuery).
+  // The members whose copies a party's trip would take now while "Z
+  // drużyną" is ticked (partyChoice), or null: the threat is then the whole
+  // party's (gracz (poz. 95), 24.11.2026: „żeby system przeliczał ryzyko
+  // wyprawy dla drużyny razem z innymi graczami w drużynie”; partyQuery).
   let partyGoers = null;
   // The shortcut to help in the guild (guild-help.js, 20.11.2026), made once
   // for the visit and kept over the screen's renders.
@@ -412,10 +408,11 @@ export function mountCombat(container, { params, navigate }) {
     }
   }
 
-  // The threat of a Drużyna's trip: while "Z drużyną" is ticked with members
+  // The threat of a Drużyna's trip: while "Z drużyną" is ticked with copies
   // to take, the server counts them all as the trip would go ("&party=1",
-  // hunts.js: huntOptions), and a change of who goes asks again; before
-  // 24.11.2026 it was the character's alone (926 B).
+  // hunts.js: huntOptions: at full HP, without potions), and a change of
+  // who goes asks again; before 24.11.2026 it was the character's alone
+  // (926 B).
   const partyKey = () => (partyGoers?.length > 0 ? partyGoers.join('|') : '');
 
   // A Trudna wyprawa for the threat (629 A): "&hard=1" while its box is
@@ -539,8 +536,6 @@ export function mountCombat(container, { params, navigate }) {
   const modeTabs = () => combatModes('explore', navigate);
 
   function activityCard(activity) {
-    // A mercenary's offer or service lives in the Karczma (mercenaries.js).
-    if (activity.kind === 'mercenary') return servicePanel(activity);
     // A Kultywacja lives on its own tab (cultivation.js): here a line, as
     // the character sets out on no exploration meanwhile, with the way there.
     if (activity.kind === 'cultivation') return cultivationBusy(activity);
@@ -618,7 +613,6 @@ export function mountCombat(container, { params, navigate }) {
         'div',
         { class: 'stack' },
         partySkips(activity),
-        partyClaimed(activity),
         systemPanel(t('Eksploracja zakończona: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }), t('Raport czeka na odbiór.'), claim),
       );
     }
@@ -631,16 +625,16 @@ export function mountCombat(container, { params, navigate }) {
       text: t('Przerwij eksplorację'),
       onClick: async (event) => {
         const button = event.currentTarget;
-        // On a Drużyna's trip only the one who stops comes back: the others
-        // who went go on with it to its end (0.0.75, trips.js), and it says
-        // so, with when they are back (25.11.2026: a leader who had stopped
-        // saw its members „na wyprawie” and could take none of them).
-        const goOn = (activity.party?.names ?? []).some((name) => name !== state.character.name);
+        // On a Drużyna's trip of before 1.12.2026 only the one who stops
+        // comes back: the others who went go on with it to its end (0.0.75,
+        // trips.js), and it says so, with when they are back (25.11.2026). A
+        // trip with copies (`copies`) is the character's own.
+        const goOn = shared(activity) && (activity.party.names ?? []).some((name) => name !== state.character.name);
         const sure = await confirmAction({
           title: t('Przerwać eksplorację?'),
           text: [
             t('Postać wróci od razu, bez doświadczenia, złota i łupów.'),
-            goOn && t('Wraca tylko ona: reszta drużyny idzie dalej i wróci o {time}.', { time: clockAt(activity.endsAt, serverNow()) }),
+            goOn && t('Wraca tylko ona: reszta przymierza idzie dalej i wróci o {time}.', { time: clockAt(activity.endsAt, serverNow()) }),
           ]
             .filter(Boolean)
             .join(' '),
@@ -650,14 +644,14 @@ export function mountCombat(container, { params, navigate }) {
         if (sure) await withButton(button, () => call('POST', '/api/hunts/cancel'));
       },
     });
-    // A Drużyna's trip shares its timer: a skip shortens it for everyone.
-    skipper = skipControl('activity', (now) => activity.endsAt - now, activity.party ? t('Wyprawa drużyny, dla wszystkich') : t('Eksploracja'));
+    // A Drużyna's trip of before 1.12.2026 shares its timer: a skip shortens
+    // it for everyone; one with copies is the character's own.
+    skipper = skipControl('activity', (now) => activity.endsAt - now, shared(activity) ? t('Wyprawa przymierza, dla wszystkich') : activity.party ? t('Wyprawa z przymierzem') : t('Eksploracja'));
     const scene = walkScene(activity);
     const card = h(
       'div',
       { class: 'stack' },
       partySkips(activity),
-      partyClaimed(activity),
       // With the Kulki Systemu over it (orbs.js).
       ...(scene ? [orbField(activity, scene.element)] : []),
       systemPanel(
@@ -668,15 +662,16 @@ export function mountCombat(container, { params, navigate }) {
         ...(activity.seekRare ? [h('p', { class: 'system-hint', text: t('Postać tropi elity i czempiony.') })] : []),
         ...(activity.hard ? [h('p', { class: 'system-hint', text: t('Trudna wyprawa: silniejsze stwory, więcej XP i złota.') })] : []),
         ...(activity.hell ? [h('p', { class: 'system-hint', text: t('Piekielna wyprawa: dużo silniejsze stwory, więcej XP, złota i łupów.') })] : []),
-        ...(activity.mercenary
-          ? [h('p', { class: 'system-hint', text: t('Najemnik: {name}, zapłata {gold} zł.', { name: activity.mercenary.name, gold: formatNumber(activity.mercenary.gold) }) })]
-          : []),
         ...(activity.tracksQuests ? [h('p', { class: 'system-hint', text: t('Postać tropi stwory z zadań.') })] : []),
         // The Stajnia's mount made the wait shorter than the length (327 A).
         ...(activity.endsAt - activity.startedAt < activity.minutes * 60000
           ? [h('p', { class: 'system-hint', text: t('Z wierzchowcem: {time}.', { time: formatWait(activity.endsAt - activity.startedAt) }) })]
           : []),
-        ...(activity.party ? [h('p', { class: 'system-hint', text: t('Wyprawa drużyny ma wspólny czas: przewinięcie skraca ją wszystkim.') })] : []),
+        ...(shared(activity) ? [h('p', { class: 'system-hint', text: t('Wyprawa przymierza ma wspólny czas: przewinięcie skraca ją wszystkim.') })] : []),
+        // A trip with the copies of the others (1.12.2026, parties.js).
+        ...(activity.party?.copies && activity.party.names?.length > 1
+          ? [h('p', { class: 'system-hint', text: t('Z przymierzem: {names}. Idą z Tobą ich echa.', { names: activity.party.names.filter((name) => name !== state.character.name).join(', ') }) })]
+          : []),
         h('p', {
           class: 'system-hint',
           text: t('Raport będzie gotowy o {time}. Do tego czasu rozbuduj obóz albo sprawdź zadania.', { time: timeFormat.format(new Date(activity.endsAt)) }),
@@ -887,9 +882,9 @@ export function mountCombat(container, { params, navigate }) {
     const threatLine = h('p', { class: 'threat' }, t('Zagrożenie: '), threatValue);
     // With "Z drużyną" ticked, the line under it says whom the threat
     // counts: the whole party as it would go (gracz (poz. 95), 24.11.2026),
-    // or the character alone where the server had no member to take (the
+    // or the character alone where the server had no copy to take (the
     // author's 926 B, 13.11.2026, before the party's threat); hidden while
-    // the exploration is the character's own (partyChoice's ride).
+    // the exploration is the character's own.
     const threatAlone = h('p', { class: 'threat-alone', hidden: true });
     // The Warownia's Strażnica: the chances of the length chosen under the
     // threat, and from its 2nd level one of the place's creatures to track
@@ -1068,10 +1063,6 @@ export function mountCombat(container, { params, navigate }) {
           }),
         }),
       );
-    // A mercenary from the Karczma (mercenaries.js), from its level: on a
-    // plain "Wyrusz" only, for the length chosen. One taken in the Karczma
-    // ("Weź na wyprawę") comes chosen.
-    const mercenary = !first && character.mercenaries ? mercenaryChoice(() => minutes, () => showSummary()) : null;
     // The boxes of the exploration; they go into "Opcje wyprawy" below.
     const choices =
       !first &&
@@ -1090,7 +1081,6 @@ export function mountCombat(container, { params, navigate }) {
         ),
         hard,
         hell,
-        mercenary?.element,
       );
     // Potions to take along, once the character carries some that work in
     // fights, and a dish of the Spiżarnia to eat as it sets out (cooking.js),
@@ -1117,7 +1107,7 @@ export function mountCombat(container, { params, navigate }) {
       threatLine.className = `threat threat--${threat ?? 'unknown'}`;
       threatValue.textContent = threat ? t(THREAT_NAMES[threat]) : '…';
       threatAlone.hidden = !partyKey() || !ratings;
-      threatAlone.textContent = known?.partyCounted ? t('Zagrożenie liczone dla całej drużyny.') : t('Zagrożenie liczone dla Ciebie samego.');
+      threatAlone.textContent = known?.partyCounted ? t('Zagrożenie liczone z echami sprzymierzeńców.') : t('Zagrożenie liczone dla Ciebie samego.');
       const chances = !first && known ? (seeking() ? known.chancesSeeking : known.chances)?.[minutes] : null;
       watchLine.hidden = !chances;
       if (chances) {
@@ -1139,7 +1129,7 @@ export function mountCombat(container, { params, navigate }) {
     const summary = h('span', { class: 'hunt-options-summary' });
     function showSummary() {
       const taken = Object.values(potions?.taken() ?? {}).reduce((sum, count) => sum + count, 0);
-      const ticked = [avoiding(), seeking(), tracking(), tracingUnknown(), Boolean(scouted), hardOn(), hellOn(), Boolean(mercenary?.chosen())].filter(Boolean).length;
+      const ticked = [avoiding(), seeking(), tracking(), tracingUnknown(), Boolean(scouted), hardOn(), hellOn()].filter(Boolean).length;
       summary.textContent = [
         formatMinutes(minutes),
         taken > 0 && countOf(taken, 'mikstura', 'mikstury', 'mikstur'),
@@ -1152,19 +1142,11 @@ export function mountCombat(container, { params, navigate }) {
     // A slider with buttons for one step at a time, and the length's name.
     const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
     const kind = h('span', { class: 'duration-kind' });
-    // With the Stajnia's mount the wait is shorter than the length (327 A);
-    // a Drużyna's trip waits as long as its slowest mount (parties.js), so
-    // with "Z drużyną" ticked the line says the party's (`partyRide`).
+    // With the Stajnia's mount the wait is shorter than the length (327 A),
+    // on a Drużyna's trip too since 1.12.2026: the character's own mount.
     const riding = character.mount ? h('p', { class: 'duration-lock duration-mount' }) : null;
-    let partyRide;
     const showRide = () => {
-      if (!riding) return;
-      riding.textContent =
-        partyRide === undefined
-          ? stableNote(minutes, character.mount)
-          : partyRide.shorter > 0
-            ? t('Z wierzchowcami drużyny: {time} (najwolniejszy ma {name})', { time: formatWait(stableWait(minutes, partyRide)), name: partyRide.by })
-            : t('Wyprawa drużyny trwa pełny czas: {name} nie ma wierzchowca.', { name: partyRide.by });
+      if (riding) riding.textContent = stableNote(minutes, character.mount);
     };
     const slider = h('input', {
       type: 'range',
@@ -1207,7 +1189,6 @@ export function mountCombat(container, { params, navigate }) {
       less.disabled = index === 0;
       more.disabled = index === allowed.length - 1;
       potions?.update(minutes);
-      mercenary?.update();
       showThreat();
       startLabel();
     }
@@ -1233,18 +1214,15 @@ export function mountCombat(container, { params, navigate }) {
       longer && h('p', { class: 'duration-lock', text: t('Dłuższe wyprawy, do {time}, od poziomu {level}.', { time: formatMinutes(longer.minutes), level: longer.level }) }),
     );
 
-    // A Drużyna's leader takes the members free now along (parties.js):
-    // the box comes once the party is known, ticked; the party goes only as
-    // far and as long as its lowest member may (the server says so).
-    // Not on the narrator's first exploration: there the box is null, never
-    // false, since "Wyrusz" asks it for along() (since 0.0.71 a false here
-    // threw "party?.along is not a function" and the introduction stopped
-    // at its first exploration; the author's video).
+    // A member of a Drużyna takes the copies of the others along (1.12.2026,
+    // parties.js): the box comes once the party is known, ticked. Not on the
+    // narrator's first exploration: there the box is null, never false,
+    // since "Wyrusz" asks it for along() (since 0.0.71 a false here threw
+    // "party?.along is not a function" and the introduction stopped at its
+    // first exploration; the author's video).
     const party = first
       ? null
-      : partyChoice((ride) => {
-          partyRide = ride;
-          showRide();
+      : partyChoice(() => {
           // The threat of the trip as it would go now: the party's, or the
           // character's own.
           loadOptions();
@@ -1259,47 +1237,26 @@ export function mountCombat(container, { params, navigate }) {
         withButton(event.currentTarget, async () => {
           remember();
           const along = party?.along();
-          const hiring = !along && mercenary?.chosen();
-          let answer;
-          try {
-            answer = await partyGated(along ? '/api/party/hunt' : '/api/hunts', {
-              areaId: area.id,
-              minutes,
-              avoidRare: avoiding(),
-              seekRare: seeking(),
-              trackQuests: tracking(),
-              trackUnknown: tracingUnknown(),
-              // The potions and the meal, as "Wyrusz ponownie" sends them
-              // too (hunt-supplies.js).
-              ...suppliesSent({ potions, meal }),
-              ...(scouted && !along && { scout: scouted }),
-              // The Trudna or the Piekielna, alone or the whole Drużyna's
-              // trip (parties.js).
-              ...(hardOn() && { hard: true }),
-              ...(hellOn() && { hell: true }),
-              ...(hiring && { mercenary: hiring }),
-            });
-          } catch (error) {
-            // A mercenary hired by someone else meanwhile, or whose offer
-            // changed, is chosen no more; the server's words say why.
-            if (hiring) mercenary.failed(error);
-            throw error;
-          }
-          // Asked to leave the Drużyna to set out alone, the player stayed
-          // in it (1178 B, party-gate.js).
-          if (answer === null) return;
-          // Those who went, as the server says: one may have got busy
-          // meanwhile. A mercenary chosen stays home, chosen for a plain
-          // exploration (mercenaries.js).
-          if (along) {
-            // With who must first choose in the event of its exploration
-            // (`notes`, parties.js): it stays home.
-            const went = partyWent(answer);
-            toast(mercenary?.chosen() ? `${went} ${character.mercenaries.texts.plainOnly}` : went);
-          } else if (hiring) {
-            toast(t('{name} idzie z Tobą. Zapłacono {gold} zł.', { name: mercenary.hired().name, gold: formatNumber(mercenary.hired().gold) }));
-            mercenary.forget();
-          }
+          const answer = await call('POST', along ? '/api/party/hunt' : '/api/hunts', {
+            areaId: area.id,
+            minutes,
+            avoidRare: avoiding(),
+            seekRare: seeking(),
+            trackQuests: tracking(),
+            trackUnknown: tracingUnknown(),
+            // The potions and the meal, as "Wyrusz ponownie" sends them too
+            // (hunt-supplies.js): the character's own, also with the
+            // Drużyna, whose copies take none (1.12.2026).
+            ...suppliesSent({ potions, meal }),
+            ...(scouted && !along && { scout: scouted }),
+            // The Trudna or the Piekielna, alone or with the Drużyna
+            // (parties.js).
+            ...(hardOn() && { hard: true }),
+            ...(hellOn() && { hell: true }),
+          });
+          // The copies that went, as the server says: a member's class level
+          // may have changed meanwhile.
+          if (along) toast(partyWent(answer));
           leaveView(HOME, 2);
         }),
     });
@@ -1357,8 +1314,7 @@ export function mountCombat(container, { params, navigate }) {
         // Everything the exploration is set up with in one frame, above the
         // threat it changes and "Wyrusz" (the author: not scattered over the
         // card). The narrator's first exploration has only its length.
-        // Open while a mercenary is chosen, so its fee is in sight.
-        first ? durations : huntOptions(summary, [durations, potions?.element, meal?.element, choices, scoutBox], Boolean(mercenary?.chosen())),
+        first ? durations : huntOptions(summary, [durations, potions?.element, meal?.element, choices, scoutBox]),
         threatLine,
         threatAlone,
         watchLine,
@@ -1372,17 +1328,24 @@ export function mountCombat(container, { params, navigate }) {
     );
   }
 
-  // At the top of a Drużyna's exploration, the time the others skipped for
-  // everyone (parties.js: the trip's shared timer).
+  // A Drużyna's trip of before 1.12.2026, every member on an exploration of
+  // its own with one shared timer (trips.js); since then the others go as
+  // copies (`copies`), and the trip is the character's own.
+  function shared(activity) {
+    return Boolean(activity.party) && !activity.party.copies;
+  }
+
+  // At the top of a Drużyna's exploration of before 1.12.2026, the time the
+  // others skipped for everyone (trips.js: the trip's shared timer).
   function partySkips(activity) {
     const lines = skipLines(activity.party?.skips);
     return lines.length > 0 ? systemPanel(...lines) : null;
   }
 
-  // A Drużyna's trip another claimed for the whole party (hunts.js:
-  // claimTrip; the author, 24.11.2026: „niech lider odbiera raport za
-  // wszystkich”), not opened yet: who claimed it, and the way to the shared
-  // report, which the server marks opened as it opens.
+  // A Drużyna's trip of before 1.12.2026 another claimed for the whole
+  // party (hunts.js: claimTrip; the author, 24.11.2026: „niech lider odbiera
+  // raport za wszystkich”), not opened yet: who claimed it, and the way to
+  // the shared report, which the server marks opened as it opens.
   function partyReportNote(character) {
     const waiting = character.partyReport;
     const texts = state.content.community?.party?.texts;
@@ -1394,126 +1357,90 @@ export function mountCombat(container, { params, navigate }) {
     return systemPanel(texts.waiting.replace('{name}', waiting.by), open);
   }
 
-  // On a Drużyna's trip that set out with the character's waiting report
-  // claimed (parties.js, since 10.11.2026), the word of it and the way to
-  // that report, in the Dziennik as any other.
-  function partyClaimed(activity) {
-    const claimed = activity.party?.claimed;
-    if (!claimed) return null;
-    // A mercenary's offer or service over, closed as the party set out, as
-    // its own close in the Karczma would (src/server/parties.js,
-    // claimForTrip; 25.11.2026): its pay, or the offer nobody took.
-    if (claimed.kind === 'mercenary') {
-      return systemPanel(
-        claimed.gold > 0
-          ? t('Twoja zapłata za usługę najemną została odebrana, gdy drużyna wyruszała: +{gold} zł.', { gold: formatNumber(claimed.gold) })
-          : t('Twoje wygasłe ogłoszenie najemnika zostało zamknięte, gdy drużyna wyruszała.'),
-      );
-    }
-    return systemPanel(t('Twój czekający raport został odebrany, gdy drużyna wyruszała.'), systemLink(`#/raport/${claimed.id}`, t('Zobacz raport')));
-  }
-
-  // The box "Z drużyną" over "Wyrusz", for a party's leader with members
-  // free now; along() gives their names while it is ticked, else null. The
-  // members busy elsewhere stay home and in the party (parties.js), and the
-  // lines under the box name them; with none free, only those lines.
-  // `onRide` hears the party's slowest mount while "Z drużyną" is ticked,
-  // and undefined when the trip is the character's own. A leader's box is
-  // asked again now and then (partyAskedAt), and drawn again only when what
-  // it says changed, so it does not jump under the finger.
+  // The box "Z drużyną" over "Wyrusz" for a member of a Drużyna of two or
+  // more: since 1.12.2026 every member sets out with the copies of the
+  // others (parties.js), and along() gives the names of those that go while
+  // it is ticked, else null. Under it each other member, with whether its
+  // copy goes or why not (its class level too far: ./party.js copyShort),
+  // and what the member does now (../party-doing.js; the author,
+  // 25.11.2026: „powinno być widoczne co robi dany gracz z drużyny”). `told`
+  // hears every change of who goes, for the threat. The box is asked again
+  // now and then (partyAskedAt), and drawn again only when what it says
+  // changed, so it does not jump under the finger.
   function partyChoice(told) {
     const element = h('div', { class: 'party-choice', hidden: true });
-    let free = [];
+    let copies = [];
     let said = null;
-    // Who the trip takes for the threat (partyGoers), with the ride.
-    const onRide = (ride) => {
-      partyGoers = ride === undefined || free.length === 0 ? null : [...free];
-      told(ride);
+    // Who the trip takes for the threat (partyGoers).
+    const goers = () => {
+      partyGoers = partyTicked && copies.length > 0 ? [...copies] : null;
+      told();
     };
     const show = ({ party, ownCompanions = [] }) => {
       // A box of a view drawn over since is left as it is.
       if (!element.isConnected) return;
-      const own = party?.members.find((member) => member.own);
-      partyLeads = Boolean(own?.leader && party.members.length > 1);
-      free = partyFree(party);
+      partyIn = Boolean(party && party.members.length > 1);
+      copies = partyCopies(party);
       // The companions who go on the character's own explorations in a
       // Drużyna too (hunts.js companionsGoing; players and the author,
       // 18.11.2026: „z drużyną/z towarzyszami”), named.
       const mates = ownCompanions.length > 0 ? listNames(ownCompanions) : null;
-      if (!partyLeads) {
-        if (said !== null) onRide(undefined);
-        // A member who does not lead: its own exploration takes them.
-        const line = party && mates ? JSON.stringify(['member', mates]) : null;
-        if (line === said) return;
-        said = line;
-        if (!line) {
-          element.hidden = true;
-          return;
+      if (!partyIn) {
+        if (said !== null) {
+          said = null;
+          partyGoers = null;
+          told();
         }
-        fill(element, h('p', { class: 'muted', text: t('Na Twoją wyprawę pójdą z Tobą towarzysze: {names}. Na wyprawę drużyny wysyła lider.', { names: mates }) }));
-        element.hidden = false;
+        element.hidden = true;
         return;
       }
-      const others = party.members.filter((member) => !member.own);
-      // What keeps each busy one home and until when, without the place of
-      // its exploration (../party-doing.js; the author, 25.11.2026:
-      // „powinno być widoczne co robi dany gracz z drużyny i dlaczego nie
-      // może iść na wyprawę”): „Ala (na wyprawie drużyny, wróci o 13:31)”.
       const at = serverNow();
-      const busy = others.filter((member) => member.status !== 'free').map((member) => `${member.name} (${doingText(member, at, { place: false })})`);
-      const now = JSON.stringify([free, busy, party.limits]);
+      const rows = party.members
+        .filter((member) => !member.own)
+        .map((member) => ({ name: member.name, goes: Boolean(member.copy?.goes), state: member.copy ? copyShort(member.copy) : '', doing: doingText(member, at, { place: false }) }));
+      const now = JSON.stringify([rows, mates]);
       if (now === said) return;
       said = now;
-      if (free.length === 0) {
-        onRide(undefined);
-        fill(element, h('p', { class: 'muted', text: t('Z drużyny nikt teraz nie pójdzie: {names}. Wyprawa będzie tylko Twoja.', { names: busy.join(', ') }) }));
+      const list = h(
+        'ul',
+        { class: 'party-copies' },
+        rows.map((row) =>
+          h(
+            'li',
+            { class: `party-copies-row${row.goes ? '' : ' party-copies-row--stays'}` },
+            h('strong', { class: 'party-copies-name', text: row.name }),
+            h('span', { class: 'party-copies-state', text: row.state }),
+            h('span', { class: 'party-copies-doing', text: row.doing }),
+          ),
+        ),
+      );
+      if (copies.length === 0) {
+        goers();
+        fill(element, h('p', { class: 'muted', text: t('Z przymierza nie pójdzie teraz żadne echo: wasze poziomy klasy za bardzo się różnią. Wyprawa będzie tylko Twoja.') }), list);
         element.hidden = false;
         return;
       }
-      const limits = h('p', {
-        class: 'muted',
-        text: t('Drużyna idzie najwyżej na {time} ({timeBy}) i tylko tam, gdzie wejdzie {levelBy} (poziom klasy {level}).', {
-          time: formatMinutes(party.limits.minutes),
-          timeBy: party.limits.minutesBy,
-          levelBy: party.limits.classLevelBy,
-          level: party.limits.classLevel,
-        }),
-      });
-      const stay =
-        busy.length > 0 &&
-        h('p', {
-          class: 'muted',
-          text:
-            busy.length === 1
-              ? t('Nie idzie, ale zostaje w drużynie: {names}.', { names: busy.join(', ') })
-              : t('Nie idą, ale zostają w drużynie: {names}.', { names: busy.join(', ') }),
-        });
       // What goes with the character on the exploration it picks: the
-      // Drużyna, its companions staying in the Kwatery, or its companions.
+      // copies, its companions staying in the Kwatery, or its companions.
       const goes = h('p', { class: 'muted' });
       const say = () => {
         goes.textContent = partyTicked
-          ? mates
-            ? t('Towarzysze zostają w Kwaterach: drużyna poluje bez nich.')
-            : ''
+          ? [t('Z Tobą idą echa sprzymierzeńców: walczą obok Ciebie, ale nic nie zdobywają.'), mates && t('Towarzysze zostają w Kwaterach.')].filter(Boolean).join(' ')
           : mates
             ? t('Wyprawa będzie tylko Twoja: pójdą z Tobą towarzysze {names}.', { names: mates })
             : t('Wyprawa będzie tylko Twoja.');
-        goes.hidden = goes.textContent === '';
-        limits.hidden = !partyTicked;
-        if (stay) stay.hidden = !partyTicked;
+        list.hidden = !partyTicked;
       };
       const pick = (along) => {
         partyTicked = along;
-        onRide(partyTicked ? party.limits.mount : undefined);
+        goers();
         say();
       };
-      onRide(partyTicked ? party.limits.mount : undefined);
       if (mates) {
         // "Z drużyną" or "Z towarzyszami", side by side (1099 B, accepted
         // by the author 18.11.2026); without companions the box as before.
         const options = [
-          [true, t('Z drużyną')],
+          [true, t('Z przymierzem')],
           [false, t('Z towarzyszami')],
         ].map(([along, label]) =>
           h('button', {
@@ -1527,8 +1454,8 @@ export function mountCombat(container, { params, navigate }) {
             },
           }),
         );
-        const who = h('p', { class: 'party-pick-who', text: t('Drużyna: {party} · Towarzysze: {mates}', { party: free.join(', '), mates }) });
-        fill(element, h('div', { class: 'segmented party-pick', role: 'group', 'aria-label': t('Z kim wyruszasz') }, options), who, goes, limits, stay);
+        const who = h('p', { class: 'party-pick-who', text: t('Przymierze: {party} · Towarzysze: {mates}', { party: copies.join(', '), mates }) });
+        fill(element, h('div', { class: 'segmented party-pick', role: 'group', 'aria-label': t('Z kim wyruszasz') }, options), who, list, goes);
       } else {
         const box = h('input', {
           type: 'checkbox',
@@ -1537,8 +1464,9 @@ export function mountCombat(container, { params, navigate }) {
           checked: partyTicked,
           onChange: () => pick(box.checked),
         });
-        fill(element, h('label', { class: 'avoid-rare', for: 'party-along' }, box, h('span', { text: t('Z drużyną: {names}', { names: free.join(', ') }) })), limits, stay, goes);
+        fill(element, h('label', { class: 'avoid-rare', for: 'party-along' }, box, h('span', { text: t('Z przymierzem: {names}', { names: copies.join(', ') }) })), list, goes);
       }
+      goers();
       say();
       element.hidden = false;
     };
@@ -1554,7 +1482,7 @@ export function mountCombat(container, { params, navigate }) {
     };
     ask();
     partyAgain = ask;
-    return { element, along: () => (partyTicked && free.length > 0 && !element.hidden ? free : null) };
+    return { element, along: () => (partyTicked && copies.length > 0 && !element.hidden ? copies : null) };
   }
 
   // "Szybkie Polowanie" and "Błyskawiczne polowanie" under "Wyrusz", each
@@ -1601,15 +1529,15 @@ export function mountCombat(container, { params, navigate }) {
 
   // "Opcje wyprawy" as a tab that unfolds (the author: "niech staną się
   // rozwijaną zakładką"): a bar with the summary, the choices under it.
-  // Folded as the player left it last, unless `force` (a mercenary chosen).
-  function huntOptions(summary, parts, force = false) {
-    const body = h('div', { class: 'hunt-options-body', id: 'hunt-options-body', hidden: !(force || huntOptionsOpen()) }, parts);
+  // Folded as the player left it last.
+  function huntOptions(summary, parts) {
+    const body = h('div', { class: 'hunt-options-body', id: 'hunt-options-body', hidden: !huntOptionsOpen() }, parts);
     const toggle = h(
       'button',
       {
         type: 'button',
         class: 'hunt-options-toggle',
-        'aria-expanded': String(force || huntOptionsOpen()),
+        'aria-expanded': String(huntOptionsOpen()),
         'aria-controls': 'hunt-options-body',
         onClick: () => {
           const open = body.hidden;
@@ -1652,8 +1580,9 @@ export function mountCombat(container, { params, navigate }) {
     skipper?.update(now);
     if (!activity) {
       loadOptions();
-      // A party's leader on a place's screen: its box asked again now and then.
-      if (partyLeads && Date.now() - partyAskedAt > PARTY_FRESH_MS) partyAgain?.();
+      // A member of a Drużyna on a place's screen: its box asked again now
+      // and then.
+      if (partyIn && Date.now() - partyAskedAt > PARTY_FRESH_MS) partyAgain?.();
       return;
     }
     if (activityFinished(activity, now) !== shownFinished) {

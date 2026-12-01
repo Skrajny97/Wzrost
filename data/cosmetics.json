@@ -285,7 +285,7 @@
     "rules": [
       "Przedmiot należy do postaci, która go kupiła, tak jak jej Punkty Systemu.",
       "Ramka i tło zdobią portret w zakładce Postać i na karcie postaci, którą widzą inni gracze.",
-      "Z założoną ramką imię postaci może mieć kolor ramki: na czacie, w Rankingu, u Znajomych, w Drużynie i w Gildii.",
+      "Z założoną ramką imię postaci może mieć kolor ramki: na czacie, w Rankingu, u Znajomych, w Przymierzu i w Gildii.",
       "Wierzchowiec zmienia tylko wygląd kupionego ze Stajni, więc kupi go postać, która ma już wierzchowca.",
       "Aura świeci wokół postaci na portrecie, na karcie postaci i w scenie Walki. Świetliste ślady zostają za postacią w scenie Walki, także za jej wierzchowcem.",
       "Chowaniec towarzyszy postaci na portrecie, na karcie postaci i w scenie Walki, także przy jej wierzchowcu. Postać ma przy sobie jednego chowańca naraz.",

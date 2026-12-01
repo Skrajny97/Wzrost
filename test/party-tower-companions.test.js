@@ -59,7 +59,7 @@ describe('the Wieża Drużyn with companions through the API', () => {
   test('alone, without a companion, the tower is shut and says what it needs', async () => {
     const shut = await partyTower('samotna');
     assert.match(shut.missing, /nie wchodzi się w pojedynkę/);
-    assert.match(shut.missing, /co najmniej 1 z graczy Twojej Drużyny albo towarzyszy z Kwater/);
+    assert.match(shut.missing, /co najmniej 1 z Twoich sprzymierzeńców albo towarzyszy z Kwater/);
     const entered = await as('samotna', 'POST', '/api/towers/enter', { tower: 'party', floor: 1 });
     assert.equal(entered.status, 409);
     assert.equal(entered.data.error.code, 'no_party');
