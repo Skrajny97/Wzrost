@@ -1580,6 +1580,10 @@
     "0.5.64": {
       "title": "Version 0.5.64",
       "body": "- Chat: you can now remove your own message. Tap it and choose “Remove message”. A few seconds later it is gone for everyone.\n- While you write a message, a character counter shows on the field's frame, e.g. “61/500”.\n- A guild leader or deputy can also remove their own announcement in the Guild.\n- The narrator now speaks of the Pact instead of the Party. The new recordings of those lines will come soon; until then the narrator only shows them."
+    },
+    "0.5.65": {
+      "title": "Version 0.5.65",
+      "body": "- The Terms and the Privacy Policy now speak of pacts instead of parties. Apart from that word, nothing in them changes. The new Privacy Policy applies from 1 December 2026, and the new Terms from 15 December 2026."
     }
   }
 }
