@@ -628,7 +628,7 @@ describe('Jubilerstwo in the engine', () => {
 });
 
 describe('Górnictwo and Jubilerstwo through the API', () => {
-  const { call, db, signUp } = useServer({ PROFESSIONS: 'on', CRAFTING: 'on' });
+  const { server, call, db, signUp } = useServer({ PROFESSIONS: 'on', CRAFTING: 'on' });
   let cookie;
 
   beforeEach(async () => {
@@ -799,6 +799,55 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.equal(started.status, 201);
     assert.ok(started.data.character.activity.minutes <= 2880);
     assert.deepEqual(minerals(started.data.character), { quartz: 4, 'silver-ore': 24 });
+  });
+
+  // 1345 A (the author, 1.12.2026): the orders set for weeks before one
+  // order had its 48 h, cut to end 48 h after the cron's first run, with the
+  // gems and the ore of the jewels that no longer fit back at once.
+  test("an order of jewels set for weeks before the cap is cut to end 48 h after the cron's first run, its gems and ore of the rest back at once", async () => {
+    const database = await db();
+    const { id } = await database.prepare('SELECT id FROM characters').first();
+    const now = Date.now();
+    const startedAt = now - 60 * 60000;
+    const order = (count, ore) => JSON.stringify({ base: 'ring', rarity: 'common', count, level: 25, minerals: { quartz: count, 'silver-ore': ore } });
+    // 1400 rings in 700 h by the character, 200 in 100 h by its Awatar, and
+    // one jewel longer than 48 h by its second Awatar, which stays.
+    await database
+      .prepare("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'jewels', 'system-lapidary', 42000, ?, ?, 'a', 100, ?)")
+      .bind(id, startedAt, startedAt + 42000 * 60000, order(1400, 2800))
+      .run();
+    await database
+      .prepare("INSERT INTO avatar_activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, options) VALUES (?, 'jewels', 'system-lapidary', 6000, ?, ?, 'b', ?)")
+      .bind(id, startedAt, startedAt + 6000 * 60000, order(200, 400))
+      .run();
+    await database
+      .prepare("INSERT INTO avatar2_activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, options) VALUES (?, 'jewels', 'system-lapidary', 3000, ?, ?, 'c', ?)")
+      .bind(id, startedAt, startedAt + 3000 * 60000, order(1, 2))
+      .run();
+    await set(`minerals = '{"quartz":5}'`);
+    const cron = (at) => server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(at) });
+    await cron(now);
+    const work = async (table) => {
+      const row = await database.prepare(`SELECT minutes, ends_at, options FROM ${table}`).first();
+      const options = JSON.parse(row.options);
+      return { minutes: row.minutes, endsAt: row.ends_at - startedAt, count: options.count, minerals: options.minerals };
+    };
+    assert.deepEqual(await work('activities'), { minutes: 2940, endsAt: 2940 * 60000, count: 98, minerals: { quartz: 98, 'silver-ore': 196 } });
+    assert.deepEqual(await work('avatar_activities'), { minutes: 2940, endsAt: 2940 * 60000, count: 98, minerals: { quartz: 98, 'silver-ore': 196 } });
+    assert.deepEqual(await work('avatar2_activities'), { minutes: 3000, endsAt: 3000 * 60000, count: 1, minerals: { quartz: 1, 'silver-ore': 2 } });
+    const stock = async () => JSON.parse((await database.prepare('SELECT minerals FROM characters').first()).minerals);
+    assert.deepEqual(await stock(), { quartz: 5 + 1302 + 102, 'silver-ore': 2604 + 204 });
+    // The next runs leave them be.
+    await cron(now + 60000);
+    assert.equal((await work('activities')).count, 98);
+    assert.deepEqual(await stock(), { quartz: 1409, 'silver-ore': 2808 });
+    // Its end brings the character's 98 rings.
+    await database.prepare('DELETE FROM avatar_activities').run();
+    await database.prepare('DELETE FROM avatar2_activities').run();
+    await age(2940);
+    const { report } = (await claim()).data;
+    assert.equal(report.items.length, 98);
+    assert.deepEqual(await stock(), { quartz: 1409, 'silver-ore': 2808 });
   });
 
   test('an order of jewels takes the gems and the ore at once and brings the jewels at the character level; stopped early, the rest comes back', async () => {
