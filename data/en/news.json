@@ -1600,6 +1600,10 @@
     "0.5.69": {
       "title": "Version 0.5.69",
       "body": "- All companions from the Quarters have new figures in fights and events, drawn in the same style as the players' characters. They are still the same people as on their busts."
+    },
+    "0.5.71": {
+      "title": "Version 0.5.71",
+      "body": "- Pact: your allies' echoes no longer take your XP. On a trip with echoes you get all the XP from the fights, just as alone, and so does your class. In the Pact Tower nobody takes your XP either."
     }
   }
 }

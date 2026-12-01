@@ -48,14 +48,18 @@ const spreadText = (range) =>
       })
     : t('Echo sprzymierzeńca idzie z Tobą, gdy wasze poziomy klasy różnią się najwyżej o {spread}. Kto odstanie bardziej, zostaje w przymierzu, ale jego echo nie idzie.', { spread: range.spread });
 
-// The XP the copies take (1284 A), from the server's `copiesXp`.
+// The XP the copies take (1284 A), from the server's `copiesXp`; none since
+// 1.12.2026 (the author: „usuń z gry karę doświadczenia za grę w
+// przymierzu”), when the line says the XP is all the character's.
 const xpText = (copiesXp) =>
   copiesXp
     ? [
-        t('XP, złoto i łupy z wyprawy dostajesz tylko Ty. Echa nic nie zdobywają i nic nie tracą, a każde zabiera część XP: w duecie {one}%, w trio {two}%.', {
-          one: formatDecimal(copiesXp.one),
-          two: formatDecimal(copiesXp.two),
-        }),
+        copiesXp.one > 0
+          ? t('XP, złoto i łupy z wyprawy dostajesz tylko Ty. Echa nic nie zdobywają i nic nie tracą, a każde zabiera część XP: w duecie {one}%, w trio {two}%.', {
+              one: formatDecimal(copiesXp.one),
+              two: formatDecimal(copiesXp.two),
+            })
+          : t('XP, złoto i łupy z wyprawy dostajesz tylko Ty, w całości: echa nie zabierają Ci doświadczenia. Same nic nie zdobywają i nic nie tracą.'),
       ]
     : [];
 
