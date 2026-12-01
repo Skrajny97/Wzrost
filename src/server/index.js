@@ -12,7 +12,7 @@ import { openEncyclopediaChest, readEncyclopedia } from './encyclopedia.js';
 import { decidePointsReset, takeEvolution, testClassLevel, testEvolutions, undoEvolution } from './evolutions.js';
 import { authorGiftCodes, createGiftCode, endGiftCode, moveGiftRewards, redeemGiftCode, returnGiftItems } from './gift-codes.js';
 import { getStreak, takeStreak } from './streak.js';
-import { buyWinterSet, getWinter, takeWinter } from './winter.js';
+import { buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
 import { tellFortune } from './andrzejki.js';
 import { getAchievements, wearTitle } from './achievements.js';
 import { discardPotions, drinkPotion, sellPotions, startBrewing } from './brewing.js';
@@ -242,6 +242,8 @@ const routes = [
   ['GET', '/api/winter', getWinter],
   ['POST', '/api/winter', takeWinter],
   ['POST', '/api/winter/buy', buyWinterSet],
+  // „Zimowy wygląd” in the Ustawienia, earned by all the calendar's windows.
+  ['POST', '/api/winter/look', switchWinterLook],
   ['POST', '/api/andrzejki', tellFortune],
   // The achievements and their titles (achievements.js, 1036).
   ['GET', '/api/achievements', getAchievements],
@@ -339,6 +341,8 @@ const routes = [
   ['POST', '/api/camp/sell', sellToSpirit],
   // The Zbieracz Systemu by the Skrzynia Konta (camp.js).
   ['POST', '/api/camp/collector', buyCollector],
+  // „Ozdoby Obozu”: a decoration owned turned on or off (winter.js).
+  ['POST', '/api/camp/decorations', switchCampDecoration],
   ['POST', '/api/fortress/training', startTraining],
   ['POST', '/api/fortress/training/claim', claimTraining],
   ['POST', '/api/fortress/blessing', chooseBlessing],

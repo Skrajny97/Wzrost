@@ -1856,8 +1856,9 @@ export function mountSettlement(container, { params = {} } = {}) {
   // (andrzejki.js, 24.11.2026).
   function placeLink(place) {
     const hash = `${SETTLEMENT}/${place.id}`;
-    // Under snow while the winter camp stands (December, 1063).
-    const art = settlementPlaceArt(place.id, Boolean(state.character?.winterCamp));
+    // Under snow in the winter look (December, 1063, or the switch in the
+    // Ustawienia earned by all the windows of Szczodre Gody).
+    const art = settlementPlaceArt(place.id, Boolean(state.character?.winterLook));
     const link = h(
       'a',
       {
@@ -1889,7 +1890,7 @@ export function mountSettlement(container, { params = {} } = {}) {
   // camp's (the author: "Ja to bym dał nawet z 2 razy większą tę Osadę"),
   // scrolling with the page, and its places.
   function boardView() {
-    const ground = settlementGround(Boolean(state.character?.winterCamp));
+    const ground = settlementGround(Boolean(state.character?.winterLook));
     const part = dayPart();
     fill(
       container,

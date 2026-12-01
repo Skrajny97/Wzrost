@@ -2020,6 +2020,11 @@
       "id": "0.5.73",
       "title": "Wersja 0.5.73",
       "body": "- Naprawiony błąd: odebranie okienka w kalendarzu Szczodrych Godów kasowało dzisiejszy postęp zimowych zadań, np. gałązki jodły zebrane na wyprawie. Teraz postęp zostaje."
+    },
+    {
+      "id": "0.5.76",
+      "title": "Wersja 0.5.76",
+      "body": "- Ozdoby z kalendarza Szczodrych Godów zostają w Twoim Obozie na zawsze, także po grudniu. Pod planszą Obozu jest nowy moduł „Ozdoby Obozu”: włączysz w nim i wyłączysz każdą zdobytą ozdobę.\n- Kto odbierze wszystkie 24 okienka kalendarza, dostanie w Ustawieniach przełącznik „Zimowy wygląd”: Obóz i Osada pod śniegiem także po grudniu. Zmienia się tylko wygląd gry."
     }
   ]
 }

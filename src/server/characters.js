@@ -170,7 +170,7 @@ import { requirePlayable } from './sessions.js';
 import { tradeBlockOf, tradesEnded } from './trades.js';
 import { skipIntroduction } from './tutorial.js';
 import { restOmens, weekFactorFor, weekOfCharacter } from './weeks.js';
-import { winterCampView, winterQuestsPeriod } from './winter.js';
+import { campLooksView, winterQuestsPeriod } from './winter.js';
 import { andrzejkiView } from './andrzejki.js';
 import { orbsView } from './orbs.js';
 import { workOrbsView } from './profession-orbs.js';
@@ -2003,10 +2003,13 @@ export function characterView(player, now) {
       }),
     },
     camp: campView(player, levels, now),
-    // The winter camp of Szczodre Gody (1044.3): in December the board under
-    // snow, lights by the campfire and the calendar's decorations; null
-    // outside it.
-    winterCamp: winterCampView(row, now),
+    // The winter camp of Szczodre Gody (1044.3) and the camp's looks
+    // (winter.js, campLooksView): `winterCamp` in December, else null;
+    // `winterLook`, the boards under snow (December, or the switch earned by
+    // all the calendar's windows and on); `winterLookSwitch`, that switch in
+    // the Ustawienia, null until earned; `campDecorations`, the camp's
+    // decorations owned for good, each on the board or turned off.
+    ...campLooksView(row, now),
     // Andrzejki's fortune evening and the omens running (andrzejki.js, 1082
     // C): the card on the Walka screen and the line by the week; null
     // outside them.

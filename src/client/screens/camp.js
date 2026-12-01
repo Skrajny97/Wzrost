@@ -15,7 +15,8 @@
 
 import { campIcon, goldArt, materialSprite, resourceArt } from '../art.js';
 import { spiritPart, spiritSaleSheet } from '../builder-spirit.js';
-import { BOARD_WIDTH, FORTRESS_HALVES, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, cornerstoneArt, fortressHalf, plotArt, stretchY, winterArt } from '../camp-art.js';
+import { BOARD_WIDTH, FORTRESS_HALVES, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, fortressHalf, plotArt, stretchY } from '../camp-art.js';
+import { campDecorationsPart } from '../camp-decorations.js';
 import { craftTableSection, materialIcon } from '../craft-table.js';
 import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
@@ -412,6 +413,8 @@ function mountBoard(container, backHash) {
         h('p', { class: 'system-hint camp-hint', text: t('Wybierz pusty plac, żeby zobaczyć koszt budowy. Zasoby znajdziesz na eksploracjach.') }),
       running && constructionPanel(running, ticks),
       queuePanel(),
+      // „Ozdoby Obozu”, once the character owns a decoration (camp-decorations.js).
+      campDecorationsPart(),
     );
     fitBoard();
     tick(serverNow());
@@ -422,9 +425,12 @@ function mountBoard(container, backHash) {
   // once it is a Warownia. On a computer the Warownia's board stands in two
   // parts side by side (camp-art.js: FORTRESS_HALVES; the author: „Pamiętaj
   // by dostosować jakoś ekran tego na PCty”), its buildings as big as the
-  // camp's were, with no scrolling.
+  // camp's were, with no scrolling. Under snow in the winter look (December,
+  // or the switch in the Ustawienia), with the decorations kept on all year.
   const split = () => desktopLayout() && tall() === 'fortress';
   function campBoard(character, running) {
+    const winter = Boolean(character.winterLook);
+    const shown = (character.campDecorations ?? []).filter((decoration) => decoration.on).map((decoration) => decoration.id);
     if (!split()) {
       return h(
         'div',
@@ -433,9 +439,9 @@ function mountBoard(container, backHash) {
           role: 'group',
           'aria-label': tall() === 'fortress' ? t('Plansza Warowni') : t('Plansza obozu'),
         },
-        boardArt(campOf().level, tall(), null, Boolean(character.winterCamp)),
+        boardArt(campOf().level, tall(), null, winter),
         character.camp.buildings.map((building) => plot(building, running)),
-        character.winterCamp && winterArt(tall(), character.winterCamp.decorations),
+        campTouchesArt(tall(), shown, null, winter),
         chestLink(),
         collectorLink(),
         tall() && cornerstone(),
@@ -449,9 +455,9 @@ function mountBoard(container, backHash) {
         h(
           'div',
           { class: `camp-board camp-board--${dayPart()} camp-board--part`, style: { aspectRatio: `${BOARD_WIDTH} / ${range[1] - range[0]}` } },
-          boardArt(campOf().level, tall(), range, Boolean(character.winterCamp)),
+          boardArt(campOf().level, tall(), range, winter),
           character.camp.buildings.filter((building) => fortressHalf(spotOf(building.id).y) === index).map((building) => plot(building, running, range)),
-          character.winterCamp && winterArt(tall(), character.winterCamp.decorations, range),
+          campTouchesArt(tall(), shown, range, winter),
           index === fortressHalf(FORTRESS_CHEST_SPOT.y) && [chestLink(range), collectorLink(range)],
           index === fortressHalf(CORNERSTONE_SPOT.y) && cornerstone(range),
           index === 0 && campLevelButton(running),

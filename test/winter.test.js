@@ -2,14 +2,28 @@
 // reward a day for coming into the game, each character its own, a day
 // missed lost (1044.1a A), the 24th the winter set (1044.2 B), cosmetics of
 // the event the Sklep Systemu does not sell; where WINTER is "test" every
-// day plays as a day of the calendar.
+// day plays as a day of the calendar. The camp's decorations of the days
+// taken are the character's for good, each turned on or off in „Ozdoby
+// Obozu”, and all the windows taken earn „Zimowy wygląd”, the winter look
+// outside December (the author, 1.12.2026).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import { explorationGold } from '../src/engine/mining.js';
 import { questPeriod } from '../src/engine/quests.js';
-import { winterCampPeriod, winterDecorations, winterQuestList, winterTakenState, winterToday } from '../src/engine/winter.js';
+import {
+  campDecorationSwitched,
+  campDecorations,
+  winterCampPeriod,
+  winterDecorationsOwned,
+  winterLookEarned,
+  winterLookShown,
+  winterLookSwitched,
+  winterQuestList,
+  winterTakenState,
+  winterToday,
+} from '../src/engine/winter.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -30,19 +44,52 @@ describe('the days of Szczodre Gody (engine)', () => {
     assert.deepEqual(winterToday('2026-11-30', calendar, true), { period: 'test-2026-11', day: 24 });
   });
 
-  test("the camp's decorations are those of the days taken, of this year's calendar", () => {
+  test("a decoration of a day taken is the character's for good (the author, 1.12.2026)", () => {
     const december = { period: '2026-12', day: 12 };
-    const stored = winterTakenState(winterTakenState(null, { period: '2026-12', day: 3 }), december);
-    assert.deepEqual(stored, { period: '2026-12', taken: [3, 12] });
-    assert.deepEqual(winterDecorations(stored, '2026-12', content), ['podlaznniczka']);
-    assert.deepEqual(winterDecorations({ ...stored, taken: [3, 12, 19] }, '2026-12', content), ['podlaznniczka', 'snopek']);
-    // Last year's days count for nothing.
-    assert.deepEqual(winterDecorations(stored, '2027-12', content), []);
+    const stored = winterTakenState(winterTakenState(null, { period: '2026-12', day: 3 }, content), december, content);
+    assert.deepEqual(stored, { period: '2026-12', taken: [3, 12], decorations: ['podlaznniczka'] });
+    assert.deepEqual(winterDecorationsOwned(stored, content), ['podlaznniczka']);
+    // A day taken in the stored calendar counts as owned, of whatever year.
+    assert.deepEqual(winterDecorationsOwned({ period: '2025-12', taken: [3, 12, 19] }, content), ['podlaznniczka', 'snopek']);
+    // Next year's calendar keeps them, and the day's winter quests stay
+    // with the day taken.
+    const quests = { key: '2027-12-01', minutes: 40, fish: 0, dishes: 0, claimed: ['fir'], chest: false };
+    const next = winterTakenState({ ...stored, taken: [3, 12, 19], quests }, { period: '2027-12', day: 1 }, content);
+    assert.deepEqual(next, { period: '2027-12', taken: [1], decorations: ['podlaznniczka', 'snopek'], quests });
+    // Each with its calendar's day, on until turned off; off, then on again.
+    const off = campDecorationSwitched(next, 'snopek', false);
+    assert.deepEqual(campDecorations(off, content), [
+      { id: 'podlaznniczka', day: 12, on: true },
+      { id: 'snopek', day: 19, on: false },
+    ]);
+    assert.deepEqual(campDecorations(campDecorationSwitched(off, 'snopek', true), content), [
+      { id: 'podlaznniczka', day: 12, on: true },
+      { id: 'snopek', day: 19, on: true },
+    ]);
+    assert.deepEqual(campDecorations(null, content), []);
+  });
+
+  test('all the windows taken earn the winter look, shown outside December only with its switch on', () => {
+    const all = Array.from({ length: 24 }, (_, index) => index + 1);
+    const before = { period: '2026-12', taken: all.slice(0, 23) };
+    assert.equal(winterLookEarned(before, content), false);
+    const after = winterTakenState(before, { period: '2026-12', day: 24 }, content);
+    assert.equal(after.lookEarned, true);
+    // Kept for good, and a stored calendar with all its days counts too.
+    assert.equal(winterLookEarned(winterTakenState(after, { period: '2027-12', day: 1 }, content), content), true);
+    assert.equal(winterLookEarned({ period: '2026-12', taken: all }, content), true);
+    // A missed day earns nothing.
+    assert.equal(winterTakenState({ period: '2026-12', taken: all.slice(1, 23) }, { period: '2026-12', day: 24 }, content).lookEarned, undefined);
+    // December shows it to everyone; outside it, the switch earned and on.
+    assert.equal(winterLookShown(null, '2026-12', content), true);
+    assert.equal(winterLookShown(after, null, content), false);
+    assert.equal(winterLookShown(winterLookSwitched(after, true), null, content), true);
+    assert.equal(winterLookShown(winterLookSwitched(before, true), null, content), false);
   });
 
   test("taking the day keeps the day's winter quests (before 0.5.73 they were lost)", () => {
     const quests = { key: '2026-12-01', minutes: 120, fish: 2, dishes: 1, claimed: ['branches'], chest: false };
-    const stored = winterTakenState({ period: '2026-12', taken: [], quests }, { period: '2026-12', day: 1 });
+    const stored = winterTakenState({ period: '2026-12', taken: [], quests }, { period: '2026-12', day: 1 }, content);
     assert.deepEqual(stored, { period: '2026-12', taken: [1], quests });
   });
 });
@@ -65,19 +112,97 @@ describe('the calendar of Szczodre Gody (1044)', () => {
     ({ cookie } = await signUp('koledniczka'));
     await call('POST', '/api/character', { cookie, body: { name: 'Kolędniczka', classId: 'mage', appearance: 'female' } });
     await (await db()).prepare("UPDATE characters SET level = 64 WHERE name = 'Kolędniczka'").run();
-    // The session lasts past December's days (30 days from today's sign-up).
-    await (await db()).prepare('UPDATE sessions SET expires_at = ?').bind(Date.UTC(2027, 1, 1)).run();
+    // The session lasts past December's days (30 days from today's sign-up),
+    // to the next summer for the camp's decorations and the winter look.
+    await (await db()).prepare('UPDATE sessions SET expires_at = ?').bind(Date.UTC(2028, 0, 1)).run();
   });
 
-  test('all of December the camp stands under snow with the decorations of the days taken; not before', async () => {
-    const camp = async (day) => (await call('GET', '/api/character', { cookie, now: noon(day) })).data.character.winterCamp;
-    assert.equal(await camp(0), null);
-    assert.deepEqual(await camp(1), { decorations: [] });
+  test('all of December the camp stands under snow, and the decorations of the days taken stand in it all year', async () => {
+    const camp = async (day) => {
+      const { winterCamp, winterLook, winterLookSwitch, campDecorations } = (await call('GET', '/api/character', { cookie, now: noon(day) })).data.character;
+      return { winterCamp, winterLook, winterLookSwitch, decorations: campDecorations.map((one) => `${one.id}:${one.on}`) };
+    };
+    assert.deepEqual(await camp(0), { winterCamp: null, winterLook: false, winterLookSwitch: null, decorations: [] });
+    assert.deepEqual(await camp(1), { winterCamp: true, winterLook: true, winterLookSwitch: null, decorations: [] });
     await (await db()).prepare("UPDATE characters SET winter = '{\"period\":\"2026-12\",\"taken\":[12,19]}' WHERE name = 'Kolędniczka'").run();
-    assert.deepEqual(await camp(20), { decorations: ['podlaznniczka', 'snopek'] });
-    // The camp stays to the 31st, after the calendar's last day.
-    assert.deepEqual(await camp(31), { decorations: ['podlaznniczka', 'snopek'] });
-    assert.equal(await camp(32), null);
+    assert.deepEqual((await camp(20)).decorations, ['podlaznniczka:true', 'snopek:true']);
+    // The winter camp stays to the 31st, after the calendar's last day; the
+    // decorations stay after it, in the camp's own look.
+    assert.deepEqual(await camp(31), { winterCamp: true, winterLook: true, winterLookSwitch: null, decorations: ['podlaznniczka:true', 'snopek:true'] });
+    assert.deepEqual(await camp(32), { winterCamp: null, winterLook: false, winterLookSwitch: null, decorations: ['podlaznniczka:true', 'snopek:true'] });
+  });
+
+  test("the 12th's decoration is the character's for good, with its name and picture for „Ozdoby Obozu”", async () => {
+    const answer = await take(12);
+    assert.equal(answer.status, 200, JSON.stringify(answer.data));
+    assert.equal(answer.data.reward.decoration.id, 'podlaznniczka');
+    assert.deepEqual(JSON.parse((await row()).winter).decorations, ['podlaznniczka']);
+    assert.deepEqual(answer.data.character.campDecorations, [{ id: 'podlaznniczka', day: 12, on: true, name: 'Podłaźniczka', art: 'podlaznniczka', gender: 'f' }]);
+    // Next summer too.
+    const july = await call('GET', '/api/character', { cookie, now: noon(32) + 190 * DAY });
+    assert.deepEqual(
+      july.data.character.campDecorations.map((one) => one.id),
+      ['podlaznniczka'],
+    );
+  });
+
+  test('„Ozdoby Obozu”: a decoration owned turned off and on; one not owned, unknown or a switch not given refused', async () => {
+    const decorate = (body, day = 20) => call('POST', '/api/camp/decorations', { cookie, now: noon(day), body });
+    await (await db()).prepare("UPDATE characters SET winter = '{\"period\":\"2026-12\",\"taken\":[12]}' WHERE name = 'Kolędniczka'").run();
+    const off = await decorate({ id: 'podlaznniczka', on: false });
+    assert.equal(off.status, 200, JSON.stringify(off.data));
+    assert.deepEqual(
+      off.data.character.campDecorations.map((one) => [one.id, one.on]),
+      [['podlaznniczka', false]],
+    );
+    // The board's view leaves it out, in December and after it.
+    const shown = async (day) => (await call('GET', '/api/character', { cookie, now: noon(day) })).data.character.campDecorations.filter((one) => one.on);
+    assert.deepEqual(await shown(20), []);
+    assert.deepEqual(await shown(40), []);
+    assert.deepEqual(JSON.parse((await row()).winter).off, ['podlaznniczka']);
+    // The snopek is not the character's yet; an unknown id neither.
+    const notOwned = await decorate({ id: 'snopek', on: false });
+    assert.deepEqual([notOwned.status, notOwned.data.error.code, notOwned.data.error.message], [404, 'no_decoration', 'Nie masz takiej ozdoby.']);
+    assert.equal((await decorate({ id: 'choinka', on: true })).data.error.code, 'no_decoration');
+    assert.equal((await decorate({ id: 'podlaznniczka', on: 'tak' })).data.error.code, 'invalid_switch');
+    // On again, outside December too.
+    const on = await decorate({ id: 'podlaznniczka', on: true }, 40);
+    assert.equal(on.status, 200, JSON.stringify(on.data));
+    assert.deepEqual((await shown(40)).map((one) => one.id), ['podlaznniczka']);
+  });
+
+  test('„Zimowy wygląd”: refused before all the windows, earned by the 24th, kept; outside December the look only, while on', async () => {
+    const look = (on, day) => call('POST', '/api/winter/look', { cookie, now: noon(day), body: { on } });
+    const view = async (day) => (await call('GET', '/api/character', { cookie, now: noon(day) })).data.character;
+    const refused = await look(true, 40);
+    assert.deepEqual([refused.status, refused.data.error.code], [403, 'look_locked']);
+    assert.equal(refused.data.error.message, 'Zimowy wygląd dostaniesz za wszystkie 24 okienka kalendarza Szczodrych Godów.');
+    // The 1st to the 23rd taken, then the 24th: earned, off at first.
+    await (await db())
+      .prepare("UPDATE characters SET winter = ? WHERE name = 'Kolędniczka'")
+      .bind(JSON.stringify({ period: '2026-12', taken: Array.from({ length: 23 }, (_, index) => index + 1) }))
+      .run();
+    assert.equal((await take(24)).status, 200);
+    assert.equal(JSON.parse((await row()).winter).lookEarned, true);
+    const january = await view(40);
+    assert.deepEqual([january.winterCamp, january.winterLook, january.winterLookSwitch], [null, false, { on: false }]);
+    // On: the winter look outside December, and nothing of the season.
+    const on = await look(true, 40);
+    assert.equal(on.status, 200, JSON.stringify(on.data));
+    assert.deepEqual([on.data.character.winterCamp, on.data.character.winterLook, on.data.character.winterLookSwitch], [null, true, { on: true }]);
+    const summer = await view(40 + 180);
+    assert.deepEqual([summer.winterCamp, summer.winterLook], [null, true]);
+    assert.equal(summer.quests.winter, undefined);
+    assert.equal((await call('GET', '/api/winter', { cookie, now: noon(40) })).data.winter, null);
+    // Off again.
+    const off = await look(false, 40);
+    assert.deepEqual([off.data.character.winterLook, off.data.character.winterLookSwitch], [false, { on: false }]);
+    // A stored calendar with every day taken counts as earned too.
+    await (await db())
+      .prepare("UPDATE characters SET winter = ? WHERE name = 'Kolędniczka'")
+      .bind(JSON.stringify({ period: '2026-12', taken: Array.from({ length: 24 }, (_, index) => index + 1) }))
+      .run();
+    assert.equal((await look(true, 40)).status, 200);
   });
 
   test('outside its days there is no calendar and nothing to take', async () => {

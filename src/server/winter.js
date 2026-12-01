@@ -8,6 +8,8 @@
 
 import {
   bagCapacity,
+  campDecorationSwitched,
+  campDecorations,
   campLevels,
   professionOpen,
   professionState,
@@ -15,8 +17,11 @@ import {
   cosmeticsOf,
   winterCalendar,
   winterCampPeriod,
-  winterDecorations,
+  winterDecorationsOwned,
   winterFull,
+  winterLookEarned,
+  winterLookShown,
+  winterLookSwitched,
   winterQuestList,
   winterQuestsGain,
   winterQuestsTaken,
@@ -138,7 +143,7 @@ export async function takeWinter(context) {
       ...scrolls.binds,
       ...(others ? others.binds : []),
       ...(set ? [set] : []),
-      JSON.stringify(winterTakenState(stored, today)),
+      JSON.stringify(winterTakenState(stored, today, content())),
       row.id,
       row.version,
     )
@@ -182,13 +187,67 @@ export async function buyWinterSet(context) {
   return json({ winter: viewOf(fresh.row, context.now), text: words().bought.replace('{name}', name), character: characterView(fresh, context.now) });
 }
 
-// The winter camp on the camp's board (1044.3; engine/winter.js): while it
-// stands (all of December; on test every day), the decorations of the
-// calendar's days taken, in the calendar's order, else null.
-export function winterCampView(row, now) {
+// The camp's looks in the character's view (1044.3; engine/winter.js):
+// `winterCamp`, true while the winter camp stands (all of December; on test
+// every day), for what goes with the season (its music, the Sklep
+// Systemu's winter goods), else null; `winterLook`, whether the game shows
+// its winter look (the Obóz, the Warownia and the Osada under snow, the
+// lights by the campfire, the falling snow): in December, and outside it
+// for a character that earned the look and switched it on;
+// `winterLookSwitch`, its switch in the Ustawienia ({ on }), null until
+// earned; `campDecorations`, the camp's decorations owned for good, each
+// with its name, picture, calendar day and whether it stands on the board
+// („Ozdoby Obozu”).
+export function campLooksView(row, now) {
   const key = questPeriod('daily', now, content()).key;
   const period = winterCampPeriod(key, winter().camp, winterTestOn());
-  return period ? { decorations: winterDecorations(storedOf(row), period, content()) } : null;
+  const stored = storedOf(row);
+  const earned = winterLookEarned(stored, content());
+  return {
+    winterCamp: period ? true : null,
+    winterLook: winterLookShown(stored, period, content()),
+    winterLookSwitch: earned ? { on: stored?.lookOn === true } : null,
+    campDecorations: campDecorations(stored, content()).map((one) => {
+      const decoration = winter().decorations[one.id];
+      return { ...one, name: decoration.name, art: decoration.art, gender: decoration.gender };
+    }),
+  };
+}
+
+// Saves the character's stored calendar `next` (characters.winter) on the
+// row as it was read (its version), and gives the character as it is now.
+async function saveStored(context, session, row, next) {
+  const db = context.env.DB;
+  const { meta } = await db.prepare('UPDATE characters SET winter = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(next), row.id, row.version).run();
+  if (meta.changes !== 1) throw characterChanged();
+  return characterView(await loadPlayer(db, session.userId), context.now);
+}
+
+// POST /api/camp/decorations { id, on }: a decoration of the camp the
+// character owns turned on, to stand on the board, or off, out of sight
+// („Ozdoby Obozu”; the author, 1.12.2026: „osobny moduł rozwijany z opcją
+// włączania konkretnych ozdób i wyłączania jak ktoś je zdobędzie”).
+export async function switchCampDecoration(context) {
+  const { session, player } = await requirePlayer(context);
+  const body = await readJson(context.request);
+  if (typeof body.on !== 'boolean') throw new ApiError(400, 'invalid_switch', 'Wybierz: włączony albo wyłączony.');
+  const stored = storedOf(player.row);
+  if (!winterDecorationsOwned(stored, content()).includes(body.id)) throw new ApiError(404, 'no_decoration', words().decorNone);
+  const character = await saveStored(context, session, player.row, campDecorationSwitched(stored, body.id, body.on));
+  return json({ character });
+}
+
+// POST /api/winter/look { on }: „Zimowy wygląd” in the Ustawienia, for a
+// character that took all the windows of a calendar (the author,
+// 1.12.2026): the winter look of the game outside December, the look only.
+export async function switchWinterLook(context) {
+  const { session, player } = await requirePlayer(context);
+  const body = await readJson(context.request);
+  if (typeof body.on !== 'boolean') throw new ApiError(400, 'invalid_switch', 'Wybierz: włączony albo wyłączony.');
+  const stored = storedOf(player.row);
+  if (!winterLookEarned(stored, content())) throw new ApiError(403, 'look_locked', words().lookLocked);
+  const character = await saveStored(context, session, player.row, winterLookSwitched(stored, body.on));
+  return json({ character });
 }
 
 // The winter quests (1044.4; engine/winter.js): the day's key while the
