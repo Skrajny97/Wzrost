@@ -1,0 +1,17 @@
+{
+  "id": "settlement-stable-party",
+  "payload": {
+    "text": "On an exploration with your pact, you ride at your own mount’s pace, and your allies’ echoes keep up with you. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/settlement-stable-party-20261201T1146-0.mp3",
+    "audio/drafts/narrationEn/settlement-stable-party-20261201T1146-1.mp3"
+  ],
+  "credits": 290
+}
