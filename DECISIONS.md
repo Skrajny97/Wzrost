@@ -3384,6 +3384,109 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.91 (2.12.2026): mniej legendarnych, mitycznych i boskich łupów
+
+Autor przyjął propozycję na stronie ocen, całość i każde źródło osobno (1370–1375, 2.12.2026), po uwadze: „Ale nie skonsultowałeś ze mną zmiany w łupach”. Do tej chwili nic z niej nie było w grze.
+
+Autor: „Za dużo też zewsząd leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów.. tego jest od zatrzęsienia a zwykłych o wiele mniej z różnych portali itp. Sprawdź te ilości w gildii i wszędzie i zbalansuj sensownie”. A potem: „ja zakładam, że problem jest raczej z roznymi zrodlami tych legendarnych, mitycznych i boskich przedmiotow oraz materiałów na nizszych (do 150 poziomu) lvlach. One raczej nie są aż tak wcześnie potrzebne, szczególnie biorac pod uwage nierozwiniete rzemieślnictwo jeśli chodzi o materiały, a przedmioty to powinna być sroga rzadkość jednak”.
+
+1. **Pomiar.** Nowe narzędzie `tools/loot-flow.mjs` liczy, ile materiałów stworów, części, przedmiotów i kamieni każdej rzadkości dostaje dziennie aktywny gracz, źródło po źródle (`node tools/loot-flow.mjs`). Liczy wartości oczekiwane z danych i z reguł silnika, tymi samymi funkcjami i szansami, bez walk, więc wynik zawsze jest ten sam i liczy się w ułamku sekundy. Test porównuje je z prawdziwymi losowaniami silnika. Założenia:
+   - poziom postaci 60, 150, 250 i 400, każdy jako średnia dni na poziomach L − 10, L − 5, L, L + 5 i L + 10, po jednym na każde z pięciu miejsc wokół, bo ostatnie miejsce krainy ma rzadsze stwory; poziom klasy jak u typowej postaci (`tools/simulate.mjs`);
+   - 16 godzin wypraw dziennie, po 4 godziny, bez tropienia i unikania elit i czempionów, bez posiłku i premii tygodnia, z listami gończymi dnia;
+   - wszystkie dzienne limity: 5 czyszczeń Portalu Materiałów i Portalu Części na stopniu poziomu postaci i pierwsza wygrana nowego stopnia za każdy zdobyty poziom; 15 wejść do Wież, wszystkie wygrane, na piętrach poziomu postaci, czyli gracz, który się wspina, np. po ewolucji (gracz na granicy swoich sił wygrywa mniej, zob. punkt 4); Postrach Krainy co 3 dni pokonany, a postać z dużą skrzynią; Kulki Systemu i zadania;
+   - aktywna gildia: Bestia i wszyscy strażnicy Wyprawy padają co tydzień, Próby z wszystkimi progami, przedmiot z Kramu co tydzień, wygrana liga wojen raz na 4 tygodnie (3 przedmioty na 10 członków);
+   - Osada: dwóch towarzyszy (jeden na trzech pracuje w Rzemiośle) i przyjaźń z mieszkańcami, którzy dają materiały; Awatar Systemu kopie 8 godzin dziennie; wszystkie przedmioty dnia idą na Stół rozbiórki, stąd większość części.
+   - Labirynt daje tylko Artefakty Rdzenia (już od najczęstszej do najrzadszej rzadkości), a Talia, Arena, skrzynie Encyklopedii i Szczodre Gody żadnych materiałów, części, przedmiotów ani kamieni. Garbarnia, kupiec, wędrowny handlarz, Lada złomiarza i Koło Fortuny sprzedają za złoto, a Wymiana części, przemiana kamieni, Rzemiosło i Jubilerstwo przerabiają jedno w drugie, więc nie liczą się do napływu. Jednorazowe nagrody (stopnie bractw, Sala prób, seria „Do oporu” w portalu) też nie.
+2. **Przed → po do 150. poziomu**, sztuk dziennie:
+
+   | Materiały | pospolite | rzadkie | unikalne | epickie | legendarne | mityczne | boskie |
+   |---|---|---|---|---|---|---|---|
+   | 60 | 7,12 → 21,7 | 10,4 → 27,7 | 10,0 → 26,1 | 31,3 → 18,1 | 17,4 → 2,23 | 8,78 → 0,272 | 2,58 → 0,132 |
+   | 150 | 8,96 → 22,1 | 11,9 → 27,5 | 11,4 → 29,0 | 10,4 → 15,7 | 20,9 → 2,18 | 21,6 → 1,04 | 3,91 → 0,635 |
+
+   | Przedmioty | pospolite | rzadkie | unikalne | epickie | legendarne | mityczne | boskie |
+   |---|---|---|---|---|---|---|---|
+   | 60 | 9,77 | 3,33 → 5,65 | 1,78 → 2,88 | 4,14 → 1,57 | 0,945 → 0,096 | 0,011 → 0,0083 | 0,0017 |
+   | 150 | 9,77 | 3,33 → 5,40 | 1,70 → 2,90 | 2,85 → 1,67 | 1,86 → 0,183 | 0,463 → 0,035 | 0,0045 → 0,0063 |
+
+   | Części | pospolite | rzadkie | unikalne | epickie | legendarne | mityczne | boskie |
+   |---|---|---|---|---|---|---|---|
+   | 60 | 98,4 | 32,9 → 51,0 | 19,4 → 28,0 | 32,3 → 12,2 | 7,37 → 0,756 | 0,087 → 0,065 | 0,013 |
+   | 150 | 206 | 69,0 → 104 | 29,8 → 50,0 | 52,8 → 33,2 | 31,2 → 3,10 | 7,78 → 0,602 | 0,076 → 0,108 |
+
+   Na 60. poziomie legendarnych materiałów jest 8 razy mniej, mitycznych 32, boskich 20, a przedmiotów legendarnych i rzadszych 9 razy mniej: legendarny co 10 dni, mityczny co 4 miesiące. Na 150. poziomie (średnia 140–160, w której od 150. wchodzą trofea) legendarnych materiałów 10 razy mniej, mitycznych 21, boskich 6, przedmiotów legendarnych i rzadszych 10 razy mniej.
+3. **Przed → po na 250. i 400. poziomie**, sztuk dziennie:
+
+   | Materiały | pospolite | rzadkie | unikalne | epickie | legendarne | mityczne | boskie |
+   |---|---|---|---|---|---|---|---|
+   | 250 | 5,66 → 17,9 | 7,31 → 23,8 | 7,79 → 24,6 | 6,41 → 13,8 | 14,4 → 3,31 | 25,3 → 1,35 | 9,36 → 0,946 |
+   | 400 | 4,36 → 13,6 | 6,46 → 24,2 | 8,18 → 25,7 | 8,09 → 15,3 | 3,83 → 4,00 | 26,0 → 1,66 | 19,3 → 1,00 |
+
+   | Przedmioty | pospolite | rzadkie | unikalne | epickie | legendarne | mityczne | boskie |
+   |---|---|---|---|---|---|---|---|
+   | 250 | 5,09 | 1,86 → 3,74 | 1,26 → 2,42 | 0,449 → 1,65 | 2,75 → 0,270 | 1,60 → 0,059 | 0,235 → 0,015 |
+   | 400 | 5,09 | 1,86 → 3,56 | 1,26 → 2,42 | 0,449 → 1,69 | 0,531 → 0,361 | 2,64 → 0,094 | 1,41 → 0,026 |
+
+   | Części | pospolite | rzadkie | unikalne | epickie | legendarne | mityczne | boskie |
+   |---|---|---|---|---|---|---|---|
+   | 250 | 167 | 59,9 → 110 | 34,6 → 65,7 | 12,1 → 45,7 | 76,1 → 8,02 | 42,8 → 1,79 | 6,31 → 0,409 |
+   | 400 | 258 | 92,6 → 163 | 53,9 → 102 | 18,9 → 71,2 | 21,8 → 16,4 | 111 → 4,50 | 60,8 → 1,28 |
+
+   Kamienie bez zmian: Górnictwo daje każdą rzadkość dwa razy rzadziej od poprzedniej (np. na 250. poziomie 79,7 / 39,8 / 19,9 / 9,96 / 4,78 / 2,39 / 1,20 dziennie).
+4. **Najgorsze źródła**, materiały i przedmioty legendarne, mityczne i boskie razem, sztuk dziennie, przed → po (60 / 150 / 250 / 400):
+
+   | Materiały | 60 | 150 | 250 | 400 |
+   |---|---|---|---|---|
+   | Wieże | 24,1 → 0,225 | 42,4 → 1,27 | 45,6 → 3,48 | 45,6 → 4,58 |
+   | Postrach Krainy | 1,00 → 0,177 | 1,00 → 0,847 | 1,00 → 0,846 | 1,00 → 0,845 |
+   | Wyprawa Gildii | 1,09 → 0,255 | 1,08 → 0,367 | 1,08 → 0,394 | 1,08 → 0,392 |
+   | Bestia Gildii | 0,514 → 0,074 | 0,514 → 0,074 | 0,514 → 0,074 | 0,514 → 0,074 |
+   | Portale | 0,625 → 0,537 | 0,348 → 0,263 | 0,320 → 0,242 | 0,300 → 0,226 |
+   | Wyprawy (stwory, elity, czempioni; bez zmian) | 1,36 | 1,04 | 0,564 | 0,550 |
+
+   | Przedmioty | 60 | 150 | 250 | 400 |
+   |---|---|---|---|---|
+   | Wieże | 0,750 → 0,019 | 1,88 → 0,079 | 3,75 → 0,131 | 3,75 → 0,191 |
+   | Postrach Krainy | 0,033 → 0,0067 | 0,083 → 0,022 | 0,167 → 0,033 | 0,167 → 0,053 |
+   | Bestia, Wyprawa Gildii i Kram, każde | 0,029 → 0,0057 | 0,071 → 0,016 | 0,143 → 0,029 | 0,143 → 0,042 |
+   | Zadania (skrzynia tygodnia) | 0,017 → 0,0014 | 0,064 → 0,0100 | 0,143 → 0,049 | 0,143 → 0,058 |
+   | Wyprawy: skrzynie znalezisk (bez zmian) | 0,053 | 0,053 | 0,026 | 0,026 |
+
+   Wieże dawały najwięcej: przy 15 wygranych dziennie 45 materiałów, na 200. poziomie piętra 35% legendarnych, 50% mitycznych i 15% boskich, na piętrze elity wszystkie w jej trofeum (mityczne), a co 10. piętro i z 15% szansą przedmiot czempiona (od 200. poziomu legendarny albo rzadszy). Gracz, który wygrywa 4 piętra dziennie: na 60. poziomie legendarnych materiałów 5,86 → 2,06 dziennie, mitycznych 3,00 → 0,272, boskich 2,18 → 0,132; na 250. 4,36 → 1,66, 7,30 → 0,933 i 3,97 → 0,457; przedmiotów legendarnych na 250. 1,10 → 0,193, mitycznych 0,634 → 0,044, boskich 0,098 → 0,011.
+5. **Co się zmieniło, źródło po źródle.**
+   - **Wieże, materiały** (`towers.json`, `loot.materials.rarities`, wagi według poziomu piętra; sztuka nigdy poniżej rzadkości swojego stwora, więc pospolita waga to rzadkość stwora): przed od 50. poziomu epickie 55 / legendarne 40 / mityczne 5, od 100. epickie 20 / legendarne 50 / mityczne 30, od 200. legendarne 35 / mityczne 50 / boskie 15, od 400. mityczne 55 / boskie 45; po: rzadkość stwora i z małą szansą rzadsza, od 50. legendarne 0,5%, od 100. legendarne 1% i mityczne 0,2%, od 150. 2% / 0,5% / boskie 0,1%, od 200. 5% / 1,25% / 0,15%, od 300. 6% / 1,75% / 0,25%, od 400. 7% / 2,1% / 0,3%. Sztuki są zawsze ze zwykłych stworów walki, każdy tak często, jak często zostawia materiał (materialChance jego rzadkości, jak na wyprawie): przed każdy stwór tak samo, także elita, więc piętro elity dawało 3 jej mityczne trofea. Na piętrze elity i czempiona to stwory regionu tak, jak zostawiają je jego walki. 3 sztuki za wygraną bez zmian.
+   - **Wieże, przedmioty** (`loot.items`, nowe): przedmiot z łupu (15%, bez zmian) i ze skrzyni co 10 pięter ma rzadkość z własnych wag Wież zamiast przedmiotu czempiona: od 50. poziomu piętra rzadki 60 / unikalny 30 / epicki 9,5 / legendarny 0,5, od 100. 57 / 30 / 11,5 / 1,3 / mityczny 0,2, od 150. 54 / 30 / 13,5 / 2 / 0,4 / boski 0,1, od 200. 50 / 31 / 15,5 / 2,8 / 0,55 / 0,15, od 300. 47 / 31 / 17,5 / 3,5 / 0,8 / 0,2, od 400. 44 / 31 / 19,5 / 4,2 / 1 / 0,3.
+   - **Wieże, trofeum czempiona** (483 A): tylko na piętrach od 150. poziomu (`rewards.trophiesFrom`); niżej pierwsza wygrana piętra czempiona daje jak dotąd złoto, XP, materiały, Artefakt (864 A) i skrzynię, bez trofeum. Karta piętra pisze o trofeum tylko tam, gdzie ono czeka.
+   - **Przedmiot czempiona** (`balance.json`, `rewards.championItems`; skrzynia czempiona na wyprawie, Bestia, ostatni strażnik Wyprawy, Kram, wojny gildii, Postrach Krainy): przed od 50. epicki 80 / legendarny 20, od 100. 50 / 40 / mityczny 10, od 200. legendarny 60 / mityczny 35 / boski 5, od 300. 30 / 55 / 15, od 400. mityczny 60 / boski 40; po zawsze najczęściej epicki, a rzadsze wchodzą stopniowo: od 50. epicki 96 / legendarny 4, od 100. 92 / 7 / mityczny 1, od 150. 87 / 10 / 2,5 / boski 0,5, od 200. 80 / 15 / 4 / 1, od 300. 74 / 19 / 5,5 / 1,5, od 400. 68 / 23 / 7 / 2.
+   - **Bestia Gildii** (`guilds.json`, `beast.chests`): przed losowania trofeum bestii (czempiona, prawie zawsze boskie) 4 / 3 / 2 / 1 według paska; po żadnego trofeum, za to 12 / 9 / 6 / 3 sztuki materiałów zwykłych stworów jej krainy (`ordinary`), każda jak zostawiają je walki jednego z jej miejsc. Przedmiot za powaloną bestię bez zmian (z nowymi wagami czempiona).
+   - **Wyprawa Gildii** (`expedition.guardians`): przed losowania materiału strażnika 1 / 2 / 3 / 4 / 5 / 6 / 7, ostatni to czempion, czyli ok. 6 boskich trofeów tygodniowo; po 1 / 1 / 1 / 1 / 1 / 1 / 0, a do tego 2 / 3 / 4 / 5 / 6 / 8 / 10 sztuk materiałów zwykłych stworów krainy trasy (`ordinary`). Materiał elity jako strażnika liczy się od 150. poziomu strażnika, niżej zamiast niego sztuka zwykłego stwora.
+   - **Postrach Krainy** (`world-bosses.json`, `chests`, od małej do wielkiej): sztuki elity krainy bez zmian (1 / 2 / 2 / 3), sztuki czempiona 0 / 0 / 1 / 1 → 0 / 0 / 0 / 1; jedne i drugie tylko od 150. poziomu postaci w przedziale, niżej tyle samo sztuk zwykłych stworów. Do tego 4 / 8 / 12 / 16 sztuk materiałów zwykłych stworów krainy (`ordinary`). Skrzynia mówi teraz o materiałach stworów krainy bossa i liczy wszystkie sztuki.
+   - **Portal Materiałów**: liczba sztuk bez zmian, ale stwór każdej sztuki losuje się tak często, jak często walki stopnia zostawiają jego materiał (`placeMaterial` w `src/engine/hunt.js`), a nie każdy tak samo. W miejscu z jednym stworem pospolitym, jednym rzadkim i dwoma unikalnymi unikalnych było więcej niż pospolitych. Na 60. poziomie epickich materiałów z portalu 2,19 → 1,85 dziennie, legendarnych 0,562 → 0,484.
+   - **Próby Gildii**: materiał skrzyni tak samo, stwór tak często, jak często zostawia materiał (przed każdy tak samo).
+   - **Zadania** (`quests.json`, `levels`): skrzynia tygodnia przed od 25. poziomu rzadki 40 / unikalny 45 / epicki 13 / legendarny 2, od 50. unikalny 55 / epicki 33 / legendarny 10 / mityczny 2, od 100. epicki 55 / 33 / 10 / boski 2, od 200. legendarny 55 / mityczny 35 / boski 10, od 300. mityczny 70 / boski 30, od 400. mityczny 40 / boski 60; po od 25. rzadki 60 / unikalny 32 / epicki 8, od 50. 50 / 38 / 11 / legendarny 1, od 100. unikalny 55 / epicki 38 / legendarny 6 / mityczny 1, od 200. epicki 66 / legendarny 27 / mityczny 5,5 / boski 1,5, od 300. 62 / 29 / 7 / 2, od 400. 58 / 31 / 8,5 / 2,5. Części z nagród od 200. poziomu przed tylko najrzadsza część progu (Bursztyn, od 300. Krwawnik, od 400. Gwiezdny odprysk), po losowane z wag (`parts`): od 200. Okruchy kryształu 60 / Bursztyn 32 / Krwawnik 8, od 300. 45 / 37 / 14 / Gwiezdny odprysk 4, od 400. Bursztyn 60 / Krwawnik 30 / Gwiezdny odprysk 10. Poniżej 200. poziomu bez zmian.
+6. **Odbiorcy na 250. i 400. poziomie** (dni zbierania przy napływie z punktu 3; postać ma też zapas sprzed zmiany, którego nic nie rusza):
+   - Kowadło od +5 do +10 bierze ok. 50 materiałów rzadkości przedmiotu (ze Zwojami utrwalenia), do +7 ok. 11. Przedmiot legendarny do +10: na 250. poziomie 15 dni, na 400. 13; mityczny 37 i 30 dni; boski 53 i 50 dni (boski przedmiot przychodzi raz na 67 i 38 dni). Epickich materiałów 14–15 dziennie starcza na epicki ekwipunek gracza realistycznego.
+   - Kuźnia: przekucie na legendarny bierze 5 epickich, na mityczny 5 legendarnych (1,5 dnia), na boski 5 mitycznych (3–4 dni).
+   - Zaklinaczka: zaklęcia afiksów biorą materiały pospolite, rzadkie i unikalne (tych jest ok. 3 razy więcej niż przed zmianą), a gwiazdki Bursztyn 3 + 4 + 5, Krwawnik 2 i Gwiezdny odprysk 1 na przedmiot: na 250. poziomie Bursztynu 8 dziennie, Krwawnika 1,8, Gwiezdnych odprysków 0,41.
+   - Rzemiosło: broń na 250. poziomie bierze 31 części swojej rzadkości, na 400. 46. Legendarna to na 250. poziomie 4 dni części, mityczna 17, boska 76; na 400. 3, 10 i 36 dni. Do tego Wymiana części (10 za 1 rzadszą).
+   - Do 150. poziomu Rzemiosło dopiero rośnie (legendarne wzory od 40. poziomu profesji), a legendarnych przedmiotów jest 0,1–0,18 dziennie, więc 2,2 legendarnych materiałów i 0,8–3,1 legendarnych części dziennie starcza na ich Kowadło i pierwsze legendarne wyroby.
+7. **Czego nie ruszałem.**
+   - Wyprawy: szanse materiałów (`materialChance`: 30 / 20 / 14 / 10 / 7 / 5 / 3%), wyższe stopnie materiałów zwykłych stworów (25% o stopień wyżej od 50. poziomu, dziesięć razy rzadziej o każdy następny; „Uwagi autora po 0.0.54”), trofea elit i czempionów (90%) i rzadkość przedmiotów ze skrzyń (`dropWeight`). To ustalenia autora, a z wypraw szło niewiele najrzadszych: na 60. poziomie 1,4 materiału legendarnego lub rzadszego dziennie i przedmiot legendarny co 19 dni. Wyższe stopnie materiałów to też trofea Encyklopedii (+5% obrażeń), np. stwór epicki potrzebuje sztuk legendarnej i mitycznej.
+   - Dlatego materiały pospolite, rzadkie i unikalne przychodzą mniej więcej po równo: każde miejsce ma stwora każdej z tych rzadkości, a co czwarta sztuka bywa o stopień wyżej. Od epickich w górę każda rzadkość jest wyraźnie rzadsza (na 60. poziomie 8 razy, 8 razy i 2 razy na krok, na 400. 3,8, 2,4 i 1,7 raza). Przedmioty i części maleją z rzadkością na każdym poziomie.
+   - Najwyższy krok materiałów (mityczne → boskie) na 250. i 400. poziomie to 1,4–1,7 raza: przy 15 wygranych dziennie trofea czempionów co 25. piętro w obu Wieżach (483 A) dają ok. 0,6 boskiego dziennie. Przy 4 wygranych to 2–2,2 raza.
+   - Górnictwo (kamienie dwa razy rzadsze na każdą rzadkość) i Jubilerstwo (zmienione w 0.5.86–0.5.87).
+8. **Brakujące szczegóły, rozstrzygnięte najprościej.**
+   - Próg trofeów (150) jest jeden dla Bestii, Wyprawy, Postrachu Krainy i Wież (`rewards.trophiesFrom`), liczony od poziomu bestii, strażnika, postaci w przedziale bossa albo piętra.
+   - Sztuki zwykłych stworów w skrzyniach gildii i bossa są z całej krainy (losowane miejsce, potem stwór jak w jego walkach), a nie z miejsca czempiona, gdzie stwory są rzadsze.
+   - Skrzynie z tygodnia sprzed wdrożenia, otwierane po nim, liczą się według nowych zasad, jak każda skrzynia, której zawartość losuje się przy otwarciu.
+   - Strona Wież podaje teraz szanse na rzadszy materiał (wagi powyżej najniższej), bo najniższa waga to rzadkość stwora. Walidator pilnuje, żeby te rzadsze były powyżej materiału każdego zwykłego stwora (epickich).
+9. **Teksty** po polsku i po angielsku: wiersz łupu na karcie piętra Wież (szanse na rzadszy materiał), skrzynie Bestii i Postrachu Krainy (materiały stworów krainy) i zasady obu. Nowych nagrań nie ma.
+10. **Sprawdzone.**
+    - Nowy `test/loot-flow.test.js`: na 60., 150., 250. i 400. poziomie przedmioty i części maleją z rzadkością, od legendarnych co najmniej 3 razy na krok; materiały od epickich w górę co najmniej 3, 2 i 1,25 raza na krok, a cztery niższe rzadkości to co najmniej 90% materiałów; do 150. poziomu legendarnych i rzadszych materiałów najwyżej 3 (60.) i 4,5 (150.) dziennie, przedmiotów 0,15 i 0,3; skrzynie gildii i bossa na 60. poziomie bez mitycznych i boskich; na 400. Wieże, gildia i boss dają mniej mitycznych i boskich materiałów niż epickich i legendarnych i przedmioty głównie do epickich. Do tego, że obliczenie zgadza się z losowaniami silnika: wagi `rollRarity`, sztuki miejsca, Portalu Materiałów, Skrzyni Bestii, części zadań i Prób Gildii.
+    - Zmienione testy pod nowe liczby: `test/towers.test.js` (sztuki ze zwykłych stworów, nigdy elity; trofeum od 150. poziomu piętra, sprawdzane na 125. piętrze, a 25. bez trofeum; przedmioty z wag Wież), `test/guild-beast.test.js` (sztuki krainy, trofeum od progu), `test/guild-expedition.test.js`, `test/world-boss.test.js`, `test/world-boss-api.test.js`, `test/engine.test.js` (przedmioty czempiona).
+    - Uruchomione pliki testów (wszystkie, które dotyczą zmienionych plików): wyżej wymienione oraz `portals`, `guild-trials`, `review-towers-crafting`, `party-tower-companions`, `game-quests`, `guild-wars`, `review-guilds`, `guild-shrine`, `settlement`, `weeks`, `workshop`, `mining`, `professions`, `craft-move`, `chest-take-many`, `brotherhood-perks`, `brotherhood-perks-2`, `bald-mountains`, `nawia`, `new-moon-depths`, `pine-dunes`, `world-tree`, `myth-game`, `review-days`, `review-settle-ids`, `parties`, `party-trip-xp`, `game-time`, `cooking`, `brewing`, `client`, `combat-modes-page`, `herbalist-recipes`, `i18n-stage4`, `labyrinth-api`, `mana-carry`, `narrator-places`, `narrator`, `review-screens`, `class-level-curves`, `druid-summons`, `data`, `i18n`: bez błędów. Do tego `npx tsc -p tsconfig.json`, `node tools/validate-data.mjs` i `node tools/i18n-check.mjs --stamp` („kompletne”).
+11. **Pliki:** `tools/loot-flow.mjs` (nowe), `test/loot-flow.test.js` (nowe); silnik: `src/engine/items.js` (`rarityWeights`), `src/engine/crafting.js` (`raisedOdds`, `trophiesAt`), `src/engine/hunt.js` (`placeMaterialWeights`, `placeMaterial`, `placeMaterialOdds`, `landMaterial`, `landMaterialOdds`), `src/engine/portals.js` (`portalPieceOdds`), `src/engine/towers.js` (`towerCreatures`, `towerMaterialOdds`, `towerItemRarities`, `towerItemRarity`), `src/engine/guild-beast.js`, `src/engine/guild-expedition.js`, `src/engine/guild-trials.js`, `src/engine/world-boss.js`, `src/engine/quests.js` (`questPart`, `questPartOdds`); serwer: `src/server/towers.js` (`trophiesFrom` w widoku), `src/server/world-boss.js` (liczba sztuk); strona: `src/client/screens/towers.js`; dane: `balance.json`, `towers.json`, `guilds.json`, `world-bosses.json`, `quests.json`, `portals.json` (opis), ich schematy, `data/en/guilds.json`, `data/en/world-bosses.json`, `data/en/strings.json`, `data/en/sources.json`; `tools/validate-data.mjs` (części zadań z wagami, wagi Wież).
+
 ## Nowa Gildia: druga runda i grafiki planszy (1353–1362, 2.12.2026)
 
 Oceny autora na stronie ocen:

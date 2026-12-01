@@ -221,6 +221,12 @@
                 "type": "boolean"
               },
               "materials": {
+                "description": "Losowania materiału bestii (trofeum czempiona) w skrzyni, od poziomu bestii balance.json rewards.trophiesFrom; poniżej tyle samo sztuk materiałów zwykłych stworów jej krainy.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "ordinary": {
+                "description": "Sztuki materiałów zwykłych stworów krainy bestii, każda jak zostawiają je walki jednego z jej miejsc (landMaterial w src/engine/hunt.js).",
                 "type": "integer",
                 "minimum": 0
               }
@@ -2050,7 +2056,7 @@
           }
         },
         "guardians": {
-          "description": "Strażnicy etapów po kolei: attacks (typowe ataki na członka w HP strażnika), materials (losowania materiału strażnika w skrzyni), gold (złoto skrzyni: base + perLevel × poziom postaci) i item (przedmiot klasy postaci w skrzyni).",
+          "description": "Strażnicy etapów po kolei: attacks (typowe ataki na członka w HP strażnika), materials (losowania materiału strażnika w skrzyni; elity i czempiona od poziomu strażnika balance.json rewards.trophiesFrom, poniżej tyle samo sztuk ordinary), ordinary (sztuki materiałów zwykłych stworów krainy trasy, każda jak zostawiają je walki jednego z jej miejsc), gold (złoto skrzyni: base + perLevel × poziom postaci) i item (przedmiot klasy postaci w skrzyni).",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -2067,6 +2073,10 @@
                 "exclusiveMinimum": 0
               },
               "materials": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ordinary": {
                 "type": "integer",
                 "minimum": 0
               },

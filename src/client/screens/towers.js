@@ -102,22 +102,28 @@ export function mountTowers(container, { navigate }) {
   }
 
   // What a win on `floor` pays, in words: its gold, the materials' pieces
-  // with the odds of their rarities at its level, and the chance of an item
+  // with the odds of a rarer piece at its level, and the chance of an item
   // (towerGold, towerMaterials in the engine; the author: "o wiele więcej
-  // - rzadkie łupy i materiały szczególnie legendarne i mityczne").
+  // - rzadkie łupy i materiały szczególnie legendarne i mityczne", and on
+  // 1.12.2026: „Za dużo też zewsząd leci mitycznych, boskich a nawet
+  // legendarnych materiałów i przedmiotów”). A piece is never below its
+  // creature's rarity, so the step's lowest rarity is the creature's own
+  // and the others, each rarer than any ordinary creature's material
+  // (tools/validate-data.mjs), the chances of a rarer piece.
   function lootText(floor) {
     const { gold, pieces, rarities, itemChance } = view.loot;
     const step = rarities.filter((one) => one.fromLevel <= levelOf(floor)).at(-1) ?? rarities[0];
     const total = Object.values(step.rarities).reduce((sum, weight) => sum + weight, 0);
+    const order = state.content.rarities.map((rarity) => rarity.id);
+    const lowest = Math.min(...Object.keys(step.rarities).map((id) => order.indexOf(id)));
     const odds = Object.entries(step.rarities)
-      .map(([id, weight]) => `${state.content.rarities.find((rarity) => rarity.id === id)?.forms.pl ?? id} ${Math.round((weight / total) * 100)}%`)
+      .filter(([id]) => order.indexOf(id) > lowest)
+      .map(([id, weight]) => `${state.content.rarities.find((rarity) => rarity.id === id)?.forms.pl ?? id} ${formatDecimal((weight / total) * 100)}%`)
       .join(', ');
-    return t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra ({odds}), a z szansą {chance}% przedmiot.', {
-      gold: formatNumber(gold[floor - 1] ?? gold.at(-1)),
-      pieces,
-      odds,
-      chance: Math.round(itemChance * 100),
-    });
+    const values = { gold: formatNumber(gold[floor - 1] ?? gold.at(-1)), pieces, odds, chance: Math.round(itemChance * 100) };
+    return odds
+      ? t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra (czasem rzadsze: {odds}), a z szansą {chance}% przedmiot.', values)
+      : t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra, a z szansą {chance}% przedmiot.', values);
   }
 
   function towerCard(tower) {
@@ -128,8 +134,9 @@ export function mountTowers(container, { navigate }) {
     const champion = floor % view.championEvery === 0;
     const elite = floor % view.eliteEvery === 0 && eliteLap(floor);
     const chest = floor % view.chestEvery === 0 && !tower.chests.includes(floor);
-    // A champion leaves its trophy only at the first win of its floor (483 A).
-    const trophy = !(tower.champions ?? []).includes(floor);
+    // A champion leaves its trophy only at the first win of its floor (483 A),
+    // and only on a floor of trophiesFrom's level or higher (1.12.2026).
+    const trophy = levelOf(floor) >= (view.trophiesFrom ?? 0) && !(tower.champions ?? []).includes(floor);
     const waits = [
       champion && place.champion ? (trophy ? t('czempion i jego trofeum') : t('czempion')) : (champion || elite) && place.elite ? t('elita') : null,
       chest && t('skrzynia Wieży'),

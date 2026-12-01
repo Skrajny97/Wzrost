@@ -20,16 +20,16 @@
 
 import { simulateFight } from './combat.js';
 import { combatantView, playerCombatant } from './combatant.js';
-import { addCounts, materialDrops, stackKey } from './crafting.js';
+import { addCounts, materialDrops, stackKey, trophiesAt } from './crafting.js';
 import { strikeHpGrowth } from './guild-strike.js';
-import { championItemRarity, encounterCombatants } from './hunt.js';
+import { championItemRarity, encounterCombatants, landMaterial } from './hunt.js';
 import { randomItem } from './items.js';
 import { createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, champion?: string }} Lair */
 /** @typedef {{ monsterId: string, areaId: string, level: number, hp: number, maxHp: number }} Beast */
-/** @typedef {{ share: number, item?: boolean, materials: number }} ChestTier A chest of data/guilds.json `beast.chests`. */
+/** @typedef {{ share: number, item?: boolean, materials: number, ordinary?: number }} ChestTier A chest of data/guilds.json `beast.chests`. */
 
 /**
  * @param {Content} content
@@ -177,9 +177,14 @@ export function beastChestTier({ hp, maxHp }, content) {
 // What a chest (`tier`, beastChestTier) holds for a character (its level,
 // class and class level, and the slots it wears): with an item, one of its
 // class it can wear, at its level, of a champion's rarity, favouring its
-// empty slots, its affixes named by the creatures of the beast's region; and
+// empty slots, its affixes named by the creatures of the beast's region;
 // `tier.materials` draws of the beast's material, each as a beaten champion
-// leaves it (crafting.js), at the beast's level, at least one piece. The
+// leaves it (crafting.js), at the beast's level, at least one piece (from
+// trophiesFrom on, before it as many ordinary pieces); and
+// `tier.ordinary` pieces of the materials of its land's ordinary
+// creatures, as their fights leave them (landMaterial in hunt.js; since
+// 1.12.2026, when the beast's own draws went down: the author, „Za dużo też
+// zewsząd leci mitycznych, boskich a nawet legendarnych materiałów”). The
 // same seed, the same chest.
 /**
  * @param {{ level: number, classId: string, classLevel: number, wornSlots?: string[], beast: Beast, tier: ChestTier, seed: unknown }} chest
@@ -194,8 +199,15 @@ export function beastChest({ level, classId, classLevel, wornSlots = [], beast, 
     : null;
   /** @type {Record<string, number>} */
   let materials = {};
-  for (let draw = 0; draw < tier.materials; draw++) materials = addCounts(materials, materialDrops(beast.monsterId, beast.level, 1, rng, content));
+  // The beast's trophies from trophiesFrom on, before it as many
+  // ordinary pieces.
+  const trophies = trophiesAt(beast.level, content) ? tier.materials : 0;
+  for (let draw = 0; draw < trophies; draw++) materials = addCounts(materials, materialDrops(beast.monsterId, beast.level, 1, rng, content));
   const material = content.materialsByMonster[beast.monsterId];
-  if (material && tier.materials > 0 && Object.keys(materials).length === 0) materials = { [stackKey(material.id, material.rarity)]: 1 };
+  if (material && trophies > 0 && Object.keys(materials).length === 0) materials = { [stackKey(material.id, material.rarity)]: 1 };
+  for (let piece = 0; piece < (tier.ordinary ?? 0) + tier.materials - trophies; piece++) {
+    const key = landMaterial(area.regionId, beast.level, rng, content);
+    if (key) materials = addCounts(materials, { [key]: 1 });
+  }
   return { item, materials };
 }

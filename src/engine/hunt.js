@@ -27,7 +27,7 @@ import { challengeAt, challengeMode, combatantView, exploreStrength, fightingCla
 import { simulateFight } from './combat.js';
 import { areaLand, cardBonusLine, cardDrop, cardDropText, cardFrom, lowerLandCards, PACK, packDropText } from './cards.js';
 import { mealEffects, mealLine } from './cooking.js';
-import { addCounts, materialDrops, materialView, materialsText } from './crafting.js';
+import { addCounts, materialDrops, materialPiece, materialView, materialsText, raisedOdds, rarityUpChances } from './crafting.js';
 import { canUse, itemName, itemRank, itemView, levelFits, randomItem, wearerLevel } from './items.js';
 import { TIMED_KINDS, bladeOil, fightPotions } from './potions.js';
 import {
@@ -191,6 +191,110 @@ export function expectedExploration(area, level, minutes, content, classLevel = 
     materials: materials * fights * late,
     parts: finds('chest') * (crafting.salvageBase + Math.floor(level / crafting.salvageLevelStep)) * late,
   };
+}
+
+// The ordinary creatures of a place whose materials its fights leave, each
+// with its weight: the pieces of its material a fight leaves on average,
+// as expectedExploration counts them (its encounters' share, the group's
+// factor and its rarity's materialChance), of the encounters `level` lets
+// come (all of them when none). So a common pelt comes oftener than a rare
+// feather, as on an exploration. The Portal Materiałów draws its pieces'
+// creatures by them, and the chests of the guild and of the World Boss
+// their pieces of a place's creatures (placeMaterial; the author,
+// 1.12.2026: „Za dużo też zewsząd leci mitycznych, boskich a nawet
+// legendarnych materiałów i przedmiotów”).
+/**
+ * @param {Area} area
+ * @param {number} level
+ * @param {Content} content
+ * @returns {{ monsterId: string, weight: number }[]}
+ */
+export function placeMaterialWeights(area, level, content) {
+  const open = encountersFor(area, level);
+  /** @type {Encounter[]} */
+  const encounters = open.length > 0 ? open : area.encounters;
+  const total = encounters.reduce((sum, encounter) => sum + (encounter.weight ?? 1), 0);
+  /** @type {Map<string, number>} */
+  const weights = new Map();
+  for (const encounter of encounters) {
+    const groupFactor = content.balance.hunt.groupFactors[encounter.monsters.length - 1];
+    for (const id of encounter.monsters) {
+      const material = content.materialsByMonster[id];
+      if (!material) continue;
+      weights.set(id, (weights.get(id) ?? 0) + ((encounter.weight ?? 1) / total) * groupFactor * content.raritiesById[material.rarity].materialChance);
+    }
+  }
+  return [...weights].map(([monsterId, weight]) => ({ monsterId, weight }));
+}
+
+// One piece of a place's creatures' materials as its fights leave them: a
+// creature drawn by placeMaterialWeights, its material at a rarity drawn as
+// a beaten creature of `level` leaves it (materialPiece). Its stack key, or
+// null for a place without any.
+/**
+ * @param {Area} area
+ * @param {number} level
+ * @param {Rng} rng
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export function placeMaterial(area, level, rng, content) {
+  const weights = placeMaterialWeights(area, level, content);
+  if (weights.length === 0) return null;
+  const { monsterId } = rng.weighted(weights);
+  return materialPiece(content.materialsByMonster[monsterId], rarityUpChances(level, content), rng, content);
+}
+
+// The odds of the rarities of such a piece (placeMaterial), by rarity id.
+/**
+ * @param {Area} area
+ * @param {number} level
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function placeMaterialOdds(area, level, content) {
+  const weights = placeMaterialWeights(area, level, content);
+  const total = weights.reduce((sum, one) => sum + one.weight, 0);
+  const chances = rarityUpChances(level, content);
+  /** @type {Record<string, number>} */
+  const odds = {};
+  for (const { monsterId, weight } of weights) {
+    for (const [id, share] of Object.entries(raisedOdds(content.materialsByMonster[monsterId].rarity, chances, content))) odds[id] = (odds[id] ?? 0) + (share * weight) / total;
+  }
+  return odds;
+}
+
+// One piece of a land's creatures' materials: one of its places drawn
+// alike, then a piece as that place's fights leave it (placeMaterial). The
+// chests of the guild and of the World Boss give such pieces of the land
+// of their creature, as a whole land's creatures leave them, not only those
+// of the champion's place, whose creatures are rarer.
+/**
+ * @param {string} regionId
+ * @param {number} level
+ * @param {Rng} rng
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export function landMaterial(regionId, level, rng, content) {
+  const places = content.regionsById[regionId]?.areas ?? [];
+  return places.length > 0 ? placeMaterial(rng.pick(places), level, rng, content) : null;
+}
+
+// The odds of the rarities of such a piece (landMaterial), by rarity id.
+/**
+ * @param {string} regionId
+ * @param {number} level
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function landMaterialOdds(regionId, level, content) {
+  /** @type {Area[]} */
+  const places = content.regionsById[regionId]?.areas ?? [];
+  /** @type {Record<string, number>} */
+  const odds = {};
+  for (const place of places) for (const [id, share] of Object.entries(placeMaterialOdds(place, level, content))) odds[id] = (odds[id] ?? 0) + share / places.length;
+  return odds;
 }
 
 // The most potions of a kind an exploration of `minutes` takes along

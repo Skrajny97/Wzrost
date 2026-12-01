@@ -467,6 +467,46 @@ function shareCount(count, tuning, share) {
  */
 export const questLevel = (level, content) => content.quests.levels.findLast((/** @type {Record<string, any>} */ band) => band.fromLevel <= level);
 
+// The odds of the rarities of a quest's parts at `level`, by rarity id
+// (tools/loot-flow.mjs counts with them): the band's part, or its `parts`
+// by their weights (questPart).
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function questPartOdds(level, content) {
+  const band = questLevel(level, content);
+  const weights = /** @type {Record<string, number>} */ (band.parts ?? { [band.part]: 1 });
+  const total = Object.values(weights).reduce((sum, weight) => sum + weight, 0);
+  /** @type {Record<string, number>} */
+  const odds = {};
+  for (const [id, weight] of Object.entries(weights)) {
+    const { rarity } = content.partsById[id];
+    odds[rarity] = (odds[rarity] ?? 0) + weight / total;
+  }
+  return odds;
+}
+
+// The part a quest's reward of parts gives at `level`: the band's `part`,
+// or one of its `parts` drawn by their weights (since 1.12.2026 for the
+// highest bands, which until then gave only their rarest part, a
+// legendary from level 200, a mythic from 300 and a divine from 400: the
+// author, „Za dużo też zewsząd leci mitycznych, boskich a nawet
+// legendarnych materiałów i przedmiotów”). The draw comes only where the
+// band has `parts`, so the quests of the other bands come as before.
+/**
+ * @param {number} level
+ * @param {Rng} rng
+ * @param {Content} content
+ * @returns {string}
+ */
+export function questPart(level, rng, content) {
+  const band = questLevel(level, content);
+  if (!band.parts) return band.part;
+  return rng.weighted(/** @type {[string, number][]} */ (Object.entries(band.parts)), ([, weight]) => weight)[0];
+}
+
 // A quest's reward: gold, a resource or parts, more at a higher level, and
 // `factor` times as much for a rarer kind (rewardFactor in quests.json);
 // from the late class levels a part of it (lateRewards).
@@ -490,7 +530,7 @@ function questReward(periodId, level, classLevel, rng, content, factor = 1) {
     const [id, share] = rng.pick(/** @type {[string, number][]} */ (Object.entries(rewards.resources)));
     return { kind, id, amount: amount(share) };
   }
-  return { kind, id: questLevel(level, content).part, amount: amount() };
+  return { kind, id: questPart(level, rng, content), amount: amount() };
 }
 
 // A quest of a drawn option, with its count (`share` of it, for a week,

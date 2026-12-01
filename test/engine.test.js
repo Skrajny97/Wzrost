@@ -2621,12 +2621,19 @@ describe('champions', () => {
     assert.ok(report.fights.every((fight) => fight.champion === true && fight.elite === false));
   });
 
-  test('higher champions bring rarer items', () => {
+  test('higher champions bring rarer items, mostly epic at every level (0.5.89)', () => {
     const rng = createRng('skrzynie');
-    const rarities = (level) => new Set(Array.from({ length: 400 }, () => championItemRarity(level, rng, content)));
+    const draws = (level) => Array.from({ length: 2000 }, () => championItemRarity(level, rng, content));
+    const rarities = (level) => new Set(draws(level));
     assert.deepEqual([...rarities(27)], ['epic']);
     assert.deepEqual([...rarities(52)].sort(), ['epic', 'legendary']);
-    assert.deepEqual([...rarities(450)].sort(), ['divine', 'mythic']);
+    assert.deepEqual([...rarities(450)].sort(), ['divine', 'epic', 'legendary', 'mythic']);
+    // The share of the rarer ones grows with the level, but stays under
+    // half (until 1.12.2026 none epic from level 200 on).
+    const rarer = (level) => draws(level).filter((id) => id !== 'epic').length / 2000;
+    const shares = [52, 120, 250, 450].map(rarer);
+    assert.deepEqual(shares, [...shares].sort((a, b) => a - b));
+    assert.ok(shares.at(-1) < 0.5, `${shares}`);
   });
 
   test('losing to the champion of a safe region is a retreat, elsewhere a faint', () => {

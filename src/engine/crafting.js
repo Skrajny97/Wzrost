@@ -181,6 +181,24 @@ export function rarityNeedView(materials, need, content) {
   };
 }
 
+// Whether the trophies of elites and champions come at `level` from the
+// sources beside an exploration's own fights: the chests of the guild (the
+// Bestia Gildii, the Wyprawa Gildii) and of the World Boss (at their
+// creature's level, or the character's in the boss's band), and the
+// champions' floors of the Wieże (at the floor's level): from
+// rewards.trophiesFrom on (the author, 1.12.2026: „problem jest raczej z
+// roznymi zrodlami tych legendarnych, mitycznych i boskich przedmiotow oraz
+// materiałów na nizszych (do 150 poziomu) lvlach. One raczej nie są aż tak
+// wcześnie potrzebne”). Below it the chests give as many pieces of the
+// land's ordinary creatures instead (landMaterial in hunt.js), and a
+// champion's floor no trophy.
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {boolean}
+ */
+export const trophiesAt = (level, content) => level >= (content.balance.rewards.trophiesFrom ?? 0);
+
 // The chances that a creature of `level` leaves its material one, two or
 // more rarities above its species' (the author: the second grade sometimes,
 // the third much more rarely at low levels, and higher grades later). The
@@ -265,6 +283,28 @@ export function materialDrops(monsterId, level, weight, rng, content, trophy = n
 export function materialPiece(material, chances, rng, content) {
   const roll = rng.next();
   return stackKey(material.id, raisedRarity(material.rarity, chances.filter((chance) => roll < chance).length, content));
+}
+
+// The odds of the rarities a piece of `rarityId` comes out at, drawn
+// against `chances` (rarityUpChances, each below the one before) as
+// materialPiece draws it: a step up for each chance the draw falls under.
+// By rarity id, adding up to 1 (tools/loot-flow.mjs counts with them).
+/**
+ * @param {string} rarityId
+ * @param {number[]} chances
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function raisedOdds(rarityId, chances, content) {
+  /** @type {Record<string, number>} */
+  const odds = {};
+  for (let steps = 0; steps <= chances.length; steps++) {
+    const share = (steps === 0 ? 1 : chances[steps - 1]) - (steps < chances.length ? chances[steps] : 0);
+    if (share <= 0) continue;
+    const id = raisedRarity(rarityId, steps, content);
+    odds[id] = (odds[id] ?? 0) + share;
+  }
+  return odds;
 }
 
 // A stack as the report and the table show it. The name has the rarity only

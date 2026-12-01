@@ -204,12 +204,15 @@ describe('the World Boss through the API', () => {
     // The last blow's item at least, found in the bag by its id.
     assert.ok(opened.data.chest.items.length >= 1);
     for (const item of opened.data.chest.items) assert.equal(opened.data.character.bag.find((one) => one.id === item.id)?.name, item.name);
-    // The land's elite's and champion's materials.
+    // The materials of the land's ordinary creatures: below rewards.
+    // trophiesFrom no piece of its elite's or champion's (0.5.89).
     const land = content.regionsById['stone-glade'];
-    const allowed = [content.materialsByMonster[land.elite].id, content.materialsByMonster[land.areas.find((area) => area.champion).champion].id];
+    const trophies = [content.materialsByMonster[land.elite].id, content.materialsByMonster[land.areas.find((area) => area.champion).champion].id];
+    const ordinary = new Set(land.areas.flatMap((area) => area.encounters.flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
     const after = JSON.parse((await first("SELECT materials FROM characters WHERE name = 'Łowczyni'")).materials);
     const gained = Object.entries(after).filter(([key, count]) => count > (before[key] ?? 0));
-    assert.ok(gained.length > 0 && gained.every(([key]) => allowed.some((id) => key.startsWith(`${id}:`))), JSON.stringify(gained));
+    assert.ok(gained.length > 0 && gained.every(([key]) => ordinary.has(key.slice(0, key.lastIndexOf(':')))), JSON.stringify(gained));
+    assert.ok(!gained.some(([key]) => trophies.some((id) => key.startsWith(`${id}:`))), JSON.stringify(gained));
     assert.match(opened.data.chest.text, /Skrzynia Bossa otwarta/);
     assert.deepEqual(opened.data.chests, []);
     assert.equal(opened.data.worldBossChests, 0);

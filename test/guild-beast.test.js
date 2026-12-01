@@ -147,12 +147,35 @@ describe('the Bestia Gildii', () => {
     assert.ok(rarityIndex(fallen.item.rarity) >= rarityIndex('epic'));
     assert.ok(content.basesById[fallen.item.base].classes?.includes('archer') ?? true, fallen.item.base);
     const pieces = (materials) => Object.values(materials).reduce((sum, count) => sum + count, 0);
-    assert.ok(pieces(fallen.materials) >= 1 && pieces(fallen.materials) <= rules.chests[0].materials);
-    assert.ok(Object.keys(fallen.materials).every((key) => key.startsWith(`${material.id}:`)));
+    // Since 0.5.89 the pieces of the beast's land's ordinary creatures, not
+    // the beast's own trophy (materials 0).
+    const land = content.regionsById[content.areasById[beast.areaId].regionId];
+    const ordinary = new Set(land.areas.flatMap((area) => area.encounters.flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
+    const ofLand = (materials) => Object.keys(materials).every((key) => ordinary.has(key.slice(0, key.lastIndexOf(':'))));
+    assert.equal(pieces(fallen.materials), rules.chests[0].materials + rules.chests[0].ordinary);
+    assert.ok(ofLand(fallen.materials), JSON.stringify(fallen.materials));
+    assert.ok(!Object.keys(fallen.materials).some((key) => key.startsWith(`${material.id}:`)));
     assert.deepEqual(beastChest({ ...character, tier: tier(0) }, content), fallen);
     const quarter = beastChest({ ...character, tier: tier(700) }, content);
     assert.equal(quarter.item, null);
-    assert.equal(pieces(quarter.materials), 1);
+    assert.equal(pieces(quarter.materials), tier(700).materials + tier(700).ordinary);
+    assert.ok(ofLand(quarter.materials));
+  });
+
+  test('a chest\'s draws of the beast\'s trophy come from rewards.trophiesFrom on, below it as many ordinary pieces (0.5.89)', () => {
+    const from = content.balance.rewards.trophiesFrom;
+    const tier = { share: 1, item: false, materials: 2, ordinary: 3 };
+    const pieces = (materials) => Object.values(materials).reduce((sum, count) => sum + count, 0);
+    const chest = (level) => {
+      const beast = { ...guildBeast({ seed: 'trofeum', levels: [level] }, content), level };
+      const material = content.materialsByMonster[beast.monsterId];
+      const { materials } = beastChest({ level, classId: 'mage', classLevel: level, beast, tier, seed: `t:${level}` }, content);
+      return { total: pieces(materials), trophies: Object.entries(materials).filter(([key]) => key.startsWith(`${material.id}:`)).reduce((sum, [, count]) => sum + count, 0) };
+    };
+    assert.deepEqual(chest(from - 1), { total: 5, trophies: 0 });
+    const high = chest(from);
+    assert.ok(high.trophies >= 1 && high.trophies <= 2, JSON.stringify(high));
+    assert.equal(high.total, 3 + high.trophies);
   });
 });
 
@@ -297,11 +320,12 @@ describe('the Bestia Gildii through the API', () => {
     const item = JSON.parse((await first('SELECT data FROM items WHERE character_id = ? AND slot IS NULL', await characterId('Łowczyni'))).data);
     assert.equal(item.level, 40);
     assert.ok(rarityIndex(item.rarity) >= rarityIndex('epic'));
-    // The beast's own material.
-    const material = content.materialsByMonster[opened.data.beast.monsterId];
+    // The materials of the beast's land's ordinary creatures (0.5.89).
+    const land = content.regionsById[content.areas.find((area) => area.champion === opened.data.beast.monsterId).regionId];
+    const ordinary = new Set(land.areas.flatMap((area) => area.encounters.flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
     const after = JSON.parse((await first("SELECT materials FROM characters WHERE name = 'Łowczyni'")).materials);
     const gained = Object.entries(after).filter(([key, count]) => count > (before[key] ?? 0));
-    assert.ok(gained.length > 0 && gained.every(([key]) => key.startsWith(`${material.id}:`)), JSON.stringify(gained));
+    assert.ok(gained.length > 0 && gained.every(([key]) => ordinary.has(key.slice(0, key.lastIndexOf(':')))), JSON.stringify(gained));
     const again = await as('lowczyni', 'POST', '/api/guild/beast/claim', { week });
     assert.equal(again.status, 409);
     assert.equal(again.data.error.code, 'claimed');
@@ -336,7 +360,8 @@ describe('the Bestia Gildii through the API', () => {
     assert.equal(opened.status, 200, JSON.stringify(opened.data).slice(0, 300));
     assert.equal(opened.data.chest.item, null);
     const pieces = opened.data.chest.materials.reduce((sum, material) => sum + material.count, 0);
-    assert.ok(pieces >= 1 && pieces <= rules.chests.find((chest) => chest.share === 0.5).materials);
+    const half = rules.chests.find((chest) => chest.share === 0.5);
+    assert.equal(pieces, half.materials + half.ordinary);
     assert.equal((await first('SELECT COUNT(*) AS count FROM items')).count, 0);
     // A beast left with more than three quarters of its HP gives no chest.
     await run('DELETE FROM guild_beast_chests');

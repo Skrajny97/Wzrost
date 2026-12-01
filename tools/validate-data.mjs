@@ -1859,7 +1859,11 @@ function checkQuests(data, { resources, rarities }) {
   if (quests.levels[0].fromLevel !== 1) errors.push('quests.json: levels musi zaczynać się od poziomu 1');
   quests.levels.forEach((band, index) => {
     if (index > 0 && band.fromLevel <= quests.levels[index - 1].fromLevel) errors.push('quests.json: fromLevel w levels musi rosnąć');
-    if (!parts.has(band.part)) errors.push(`quests.json: nieznana część "${band.part}" od poziomu ${band.fromLevel}`);
+    // A band's part, or its `parts` by their weights (questPart in
+    // src/engine/quests.js).
+    for (const id of band.parts ? Object.keys(band.parts) : [band.part]) {
+      if (!parts.has(id)) errors.push(`quests.json: nieznana część "${id}" od poziomu ${band.fromLevel}`);
+    }
     for (const id of Object.keys(band.chestRarities)) {
       if (!rarities.has(id)) errors.push(`quests.json: nieznana rzadkość "${id}" od poziomu ${band.fromLevel}`);
     }
@@ -2113,6 +2117,28 @@ function checkTowers(data) {
     if (most > largest) errors.push(`towers.json: ${tower.id}: members[1] (${most}) większe niż size[1] (${largest})`);
     if (fewest > least) errors.push(`towers.json: ${tower.id}: members[0] (${fewest}) większe niż size[0] (${least})`);
     if (!tower.companions && (least !== fewest || largest !== most)) errors.push(`towers.json: ${tower.id}: bez towarzyszy size musi być równe members`);
+  }
+  // The loot's tables by the floor's level (towerMaterialRarities,
+  // towerItemRarities): known rarities, steps by a growing fromLevel, the
+  // first from level 1. A material piece is never below its creature's
+  // rarity, so a step's lowest rarity stands for the creature's own, and
+  // the page names the others as the chances of a rarer piece
+  // (src/client/screens/towers.js): each of them must be rarer than every
+  // ordinary creature's material.
+  const order = data.rarities.map((rarity) => rarity.id);
+  const monsters = new Map(data.monsters.map((monster) => [monster.id, monster]));
+  const ordinary = data.materials.materials.filter((material) => !monsters.get(material.monster)?.elite && !monsters.get(material.monster)?.champion);
+  const commonest = Math.max(...ordinary.map((material) => order.indexOf(material.rarity)));
+  for (const [key, steps] of [['loot.materials.rarities', data.towers.loot.materials.rarities], ['loot.items', data.towers.loot.items ?? []]]) {
+    if (steps[0]?.fromLevel !== 1) errors.push(`towers.json: ${key} musi zaczynać się od poziomu 1`);
+    steps.forEach((step, index) => {
+      if (index > 0 && step.fromLevel <= steps[index - 1].fromLevel) errors.push(`towers.json: fromLevel w ${key} musi rosnąć`);
+      const indexes = Object.keys(step.rarities).map((id) => order.indexOf(id));
+      if (indexes.includes(-1)) errors.push(`towers.json: ${key} od poziomu ${step.fromLevel} ma nieznaną rzadkość`);
+      else if (key === 'loot.materials.rarities' && indexes.some((one) => one !== Math.min(...indexes) && one <= commonest)) {
+        errors.push(`towers.json: ${key} od poziomu ${step.fromLevel}: rzadkości ponad najniższą muszą być rzadsze od materiału każdego zwykłego stwora (${order[commonest]})`);
+      }
+    });
   }
   return errors;
 }

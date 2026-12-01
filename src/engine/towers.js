@@ -27,8 +27,8 @@
 import { combatantView, fightingClassLevel, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionAt, companionCombatant, companionForm, trackerMaterials } from './companions.js';
-import { addCounts, materialDrops, materialsText, stackKey } from './crafting.js';
-import { championItemRarity, encounterCombatants, encountersFor, expectedExploration, explorationPace } from './hunt.js';
+import { addCounts, materialDrops, materialsText, stackKey, trophiesAt } from './crafting.js';
+import { encounterCombatants, encountersFor, expectedExploration, explorationPace, placeMaterialWeights } from './hunt.js';
 import { itemName, randomItem } from './items.js';
 import { lowLevelMultiplier, monsterXp } from './progression.js';
 import { createRng } from './rng.js';
@@ -138,14 +138,70 @@ export function towerMaterialRarities(floor, content) {
   return (steps.filter((step) => step.fromLevel <= level).at(-1) ?? steps[0]).rarities;
 }
 
+// The creatures whose materials a win on floor `floor` after a fight with
+// `enemies` brings, each with its weight: the ordinary creatures fought
+// (not the elite, whose trophy it is not, nor the champion), each as often
+// as its rarity's materialChance lets it leave its material, as on an
+// exploration (a common pelt oftener than a rare feather); on a floor of
+// the elite or the champion alone, the creatures of the floor's region as
+// its fights leave them (placeMaterialWeights in hunt.js). Until 1.12.2026
+// each creature fought came alike, the elite too, so an elite's floor paid
+// only its trophy.
+/**
+ * @param {number} floor
+ * @param {{ monsterId: string }[]} enemies
+ * @param {Content} content
+ * @returns {{ monsterId: string, weight: number }[]}
+ */
+function towerCreatures(floor, enemies, content) {
+  /** @type {Map<string, number>} */
+  const weights = new Map();
+  for (const { monsterId } of enemies) {
+    const material = content.materialsByMonster[monsterId];
+    const monster = content.monstersById[monsterId];
+    if (!material || monster?.elite || monster?.champion) continue;
+    weights.set(monsterId, (weights.get(monsterId) ?? 0) + content.raritiesById[material.rarity].materialChance);
+  }
+  if (weights.size > 0) return [...weights].map(([monsterId, weight]) => ({ monsterId, weight }));
+  return placeMaterialWeights(towerArea(floor, content), towerLevel(floor, content), content);
+}
+
+// The rarity weights of a tower's item on floor `floor`: those of the
+// highest loot.items step its level has reached (since 1.12.2026; until
+// then a champion's, championItems in balance.json, so that each win of a
+// climb at level 200 brought a legendary or rarer item by its chance and
+// every chestEvery floor one for certain: the author, „Za dużo też zewsząd
+// leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów”).
+/**
+ * @param {number} floor
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function towerItemRarities(floor, content) {
+  /** @type {{ fromLevel: number, rarities: Record<string, number> }[]} */
+  const steps = content.towers.loot.items;
+  const level = towerLevel(floor, content);
+  return (steps.filter((step) => step.fromLevel <= level).at(-1) ?? steps[0]).rarities;
+}
+
+// The rarity of a tower's item on floor `floor` (towerItemRarities).
+/**
+ * @param {number} floor
+ * @param {Rng} rng
+ * @param {Content} content
+ * @returns {string}
+ */
+export const towerItemRarity = (floor, rng, content) => rng.weighted(Object.entries(towerItemRarities(floor, content)), ([, weight]) => weight)[0];
+
 // The materials a win on floor `floor` brings for certain (the author:
 // "rzadkie łupy i materiały szczególnie legendarne i mityczne na
-// odpowiednich poziomach"): loot.materials.pieces pieces, each of one of
-// the ordinary creatures fought (on a champion's floor of the region's
-// creatures the floor's level lets come), its rarity drawn by the floor's
-// level (towerMaterialRarities) and never below its species' own. `more`:
-// the share more of the Tropiciel's trait (tracker), a part of a piece by
-// chance.
+// odpowiednich poziomach", and on 1.12.2026: „Za dużo też zewsząd leci
+// mitycznych, boskich a nawet legendarnych materiałów i przedmiotów”):
+// loot.materials.pieces pieces, each of one of the creatures of
+// towerCreatures, its rarity drawn by the floor's level
+// (towerMaterialRarities) and never below its species' own, so mostly the
+// species' own and now and then a rarer one. `more`: the share more of the
+// Tropiciel's trait (tracker), a part of a piece by chance.
 /**
  * @param {number} floor
  * @param {{ monsterId: string }[]} enemies
@@ -155,14 +211,7 @@ export function towerMaterialRarities(floor, content) {
  * @returns {Record<string, number>}
  */
 export function towerMaterials(floor, enemies, rng, content, more = 1) {
-  /** @param {string[]} ids */
-  const ordinary = (ids) => [...new Set(ids)].filter((id) => content.materialsByMonster[id] && !content.monstersById[id]?.champion);
-  let creatures = ordinary(enemies.map((enemy) => enemy.monsterId));
-  if (creatures.length === 0) {
-    const area = towerArea(floor, content);
-    const open = encountersFor(area, towerLevel(floor, content));
-    creatures = ordinary((open.length > 0 ? open : area.encounters).flatMap((/** @type {{ monsters: string[] }} */ encounter) => encounter.monsters));
-  }
+  const creatures = towerCreatures(floor, enemies, content);
   /** @type {Record<string, number>} */
   const found = {};
   if (creatures.length === 0) return found;
@@ -172,12 +221,43 @@ export function towerMaterials(floor, enemies, rng, content, more = 1) {
   const pieces = content.towers.loot.materials.pieces * more;
   const count = Math.floor(pieces) + (rng.chance(pieces - Math.floor(pieces)) ? 1 : 0);
   for (let i = 0; i < count; i++) {
-    const material = content.materialsByMonster[creatures[rng.int(0, creatures.length - 1)]];
+    const material = content.materialsByMonster[rng.weighted(creatures).monsterId];
     const [drawn] = rng.weighted(weights, ([, weight]) => weight);
     const key = stackKey(material.id, index(drawn) > index(material.rarity) ? drawn : material.rarity);
     found[key] = (found[key] ?? 0) + 1;
   }
   return found;
+}
+
+// The odds of the rarities one piece of towerMaterials comes out at on
+// floor `floor` after a fight with `enemies`, as it draws them, by rarity
+// id (tools/loot-flow.mjs counts with them, with the weights of another
+// level's floor as `rarities`).
+/**
+ * @param {number} floor
+ * @param {{ monsterId: string }[]} enemies
+ * @param {Content} content
+ * @param {Record<string, number>} [rarities]
+ * @returns {Record<string, number>}
+ */
+export function towerMaterialOdds(floor, enemies, content, rarities = towerMaterialRarities(floor, content)) {
+  const creatures = towerCreatures(floor, enemies, content);
+  /** @type {Record<string, number>} */
+  const odds = {};
+  const all = creatures.reduce((sum, one) => sum + one.weight, 0);
+  if (creatures.length === 0 || all <= 0) return odds;
+  /** @param {string} id */
+  const index = (id) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === id);
+  const weights = Object.entries(rarities);
+  const total = weights.reduce((sum, [, weight]) => sum + weight, 0);
+  for (const { monsterId, weight: share } of creatures) {
+    const species = content.materialsByMonster[monsterId].rarity;
+    for (const [drawn, weight] of weights) {
+      const rarity = index(drawn) > index(species) ? drawn : species;
+      odds[rarity] = (odds[rarity] ?? 0) + (weight / total) * (share / all);
+    }
+  }
+  return odds;
 }
 
 // One entry: a fight on floor `floor` (the author: "wspinaczka nie zajmuje
@@ -192,10 +272,11 @@ export function towerMaterials(floor, enemies, rng, content, more = 1) {
 // champion as a regular creature (the companions and the other players
 // take their shares of it as on an exploration), the gold of towerGold,
 // the rare materials of towerMaterials and, by loot.itemChance, an item of
-// the character's class it can wear, of the floor's level and a
-// champion's rarity. A champion leaves its trophy (its material) only at
+// the character's class it can wear, of the floor's level and a rarity of
+// towerItemRarities. A champion leaves its trophy (its material) only at
 // the first win of its floor in this tower (`championTrophy`, the server
-// knows; the author: 483 A), and then for certain, else none. A win of a
+// knows; the author: 483 A), and then for certain, else none, and only
+// from the floor's level of trophiesFrom on (crafting.js). A win of a
 // chestEvery floor the first time in this tower (`chest`, the server
 // knows) brings the tower's chest too: one more such item. Returns a hunt
 // of one fight, for applyHunt and huntReport, with `tower`. `week`: the
@@ -293,8 +374,9 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     for (const enemy of enemies) {
       const monster = content.monstersById[enemy.monsterId];
       fightXp += monsterXp({ ...monster, elite: false, champion: false }, enemy.level, content) * enemy.groupFactor * lowLevelMultiplier(character.level, enemy.level, content);
-      // A champion's trophy, its own material (483 A).
-      if (monster.champion) materials = addCounts(materials, materialDrops(enemy.monsterId, enemy.level, 1, rng, content, /** @type {any} */ (championTrophy)));
+      // A champion's trophy, its own material (483 A), from the floor's
+      // level of trophiesFrom on (crafting.js).
+      if (monster.champion) materials = addCounts(materials, materialDrops(enemy.monsterId, enemy.level, 1, rng, content, /** @type {any} */ (championTrophy && trophiesAt(plan.level, content))));
     }
     xp = Math.round(fightXp * (1 + tuning.soloXpBonus) * lengthed * partyXp * weekFactor(week, 'xp'));
     // The tower's loot (towerGold, towerMaterials), far above a portal's.
@@ -302,7 +384,7 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     materials = addCounts(materials, towerMaterials(floor, enemies, rng, content, moreMaterials));
     // items.js is not checked yet: its options are typed by their defaults
     // alone (classId, rarityId and area have none).
-    const classItem = () => randomItem(plan.level, rng, content, /** @type {any} */ ({ classId: gearKey(character.classId, character.evolution, content), maxClassLevel: character.classLevel, rarityId: championItemRarity(plan.level, rng, content), area }));
+    const classItem = () => randomItem(plan.level, rng, content, /** @type {any} */ ({ classId: gearKey(character.classId, character.evolution, content), maxClassLevel: character.classLevel, rarityId: towerItemRarity(floor, rng, content), area }));
     // The loot's item drawn first, so the chest changes nothing else.
     const lucky = rng.chance(weekChance(content.towers.loot.itemChance, week, 'items'));
     if (chest) items.push(classItem());

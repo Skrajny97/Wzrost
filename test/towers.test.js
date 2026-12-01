@@ -29,7 +29,9 @@ import {
   towerFight,
   towerFloor,
   towerGold,
+  towerItemRarities,
   towerLevel,
+  towerMaterialOdds,
   towerMaterialRarities,
   towerMaterials,
   towerTop,
@@ -42,6 +44,9 @@ import { useServer } from './helpers/server.js';
 // A champion's floor: every championEvery floors (data/towers.json; 342 A
 // said the 15th, the 25th since the 30 regions of Sosnowe Wydmy).
 const CHAMPION = content.towers.floors.championEvery;
+// The first champion's floor whose level gives its trophy (rewards.
+// trophiesFrom, 0.5.89): the 125th, of level 174.
+const TROPHY = Math.ceil((content.balance.rewards.trophiesFrom - content.towers.firstFloorLevel + 1) / CHAMPION) * CHAMPION;
 const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
 
 describe('the Wieże Systemu', () => {
@@ -206,22 +211,35 @@ describe('an entry\'s fight', () => {
   });
 
   test('a champion leaves its trophy only when asked (the first win of its floor in the tower), and then for certain; the rest of the pay the same (483 A)', () => {
-    const champion = towerFloor(CHAMPION, 'any', content).encounter.members[0].monsterId;
+    const champion = towerFloor(TROPHY, 'any', content).encounter.members[0].monsterId;
     assert.ok(content.monstersById[champion].champion);
+    assert.ok(towerLevel(TROPHY, content) >= content.balance.rewards.trophiesFrom);
     const trophy = content.materialsByMonster[champion].id;
     const pieces = (found) => Object.entries(found).filter(([key]) => parseStack(key).materialId === trophy).reduce((sum, [, count]) => sum + count, 0);
-    // The strong character wins the first champion's floor (Rokita, the
-    // 25th, of level 74).
-    for (let n = 0; n < 20; n++) {
-      const first = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: CHAMPION, seed: `trofeum${n}`, championTrophy: true }, content);
-      assert.equal(first.tower.won, true);
+    // The strong character wins a champion's floor of the trophies' levels
+    // (the 125th, of level 174) most of the time; the wins count.
+    let wins = 0;
+    for (let n = 0; n < 40 && wins < 15; n++) {
+      const first = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: TROPHY, seed: `trofeum${n}`, championTrophy: true }, content);
+      if (!first.tower.won) continue;
+      wins += 1;
       assert.equal(first.tower.champion, true);
       assert.equal(pieces(first.materials), 1, JSON.stringify(first.materials));
-      const again = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: CHAMPION, seed: `trofeum${n}`, championTrophy: false }, content);
+      const again = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: TROPHY, seed: `trofeum${n}`, championTrophy: false }, content);
       assert.equal(pieces(again.materials), 0, JSON.stringify(again.materials));
       assert.deepEqual([again.tower.won, again.xp, again.gold], [true, first.xp, first.gold]);
       // Not asked, none.
-      assert.equal(pieces(towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: CHAMPION, seed: `trofeum${n}` }, content).materials), 0);
+      assert.equal(pieces(towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: TROPHY, seed: `trofeum${n}` }, content).materials), 0);
+    }
+    assert.equal(wins, 15);
+    // Below the trophies' level (Rokita's floor, the 25th, of level 74) a
+    // champion leaves none, even at the first win (0.5.89).
+    const low = towerFloor(CHAMPION, 'any', content).encounter.members[0].monsterId;
+    const lowTrophy = content.materialsByMonster[low].id;
+    for (let n = 0; n < 5; n++) {
+      const first = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: CHAMPION, seed: `nisko${n}`, championTrophy: true }, content);
+      assert.equal(first.tower.won, true);
+      assert.ok(!Object.keys(first.materials).some((key) => parseStack(key).materialId === lowTrophy), JSON.stringify(first.materials));
     }
     // Elsewhere (an exploration, the Bestia Gildii) a champion leaves it by its chance, as before.
     const rng = createRng('czempion');
@@ -243,7 +261,8 @@ describe('an entry\'s fight', () => {
     assert.equal(chest.items.length, 1 + Number(chest.tower.lootItem));
     const [item] = chest.items;
     assert.equal(item.level, towerLevel(10, content));
-    assert.ok(content.rarities.findIndex((rarity) => rarity.id === item.rarity) >= content.rarities.findIndex((rarity) => rarity.id === 'epic'));
+    // Of the tower's items' rarities at the floor's level (loot.items, 0.5.89).
+    assert.ok(Object.keys(towerItemRarities(10, content)).includes(item.rarity), item.rarity);
   });
 
   // The author's 814: the items of the Wieże go by the class level, so Tier
@@ -278,19 +297,29 @@ describe('an entry\'s fight', () => {
     assert.equal(won.gold, towerGold(3, content));
   });
 
-  test('a win brings three materials of the floor\'s creatures, rarer with the floor\'s level: legendary and mythic high up, never below the species\' own', () => {
+  test('a win brings three materials of the floor\'s ordinary creatures, mostly at their own rarity, now and then rarer by the floor\'s level, never below the species\' own (0.5.89)', () => {
     const index = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
-    const top = (floor) => Math.max(...Object.keys(towerMaterialRarities(floor, content)).map(index));
     // By the floor's level: floor 1 is of level 50, so the step of 50 at once.
     const step = (level) => content.towers.loot.materials.rarities.filter((one) => one.fromLevel <= level).at(-1).rarities;
     assert.deepEqual(towerMaterialRarities(1, content), step(50));
-    assert.deepEqual(towerMaterialRarities(26, content), step(75));
     assert.deepEqual(towerMaterialRarities(51, content), step(100));
-    assert.ok(top(1) >= index('mythic'));
-    assert.ok(Object.keys(towerMaterialRarities(51, content)).includes('legendary'));
+    assert.deepEqual(towerMaterialRarities(151, content), step(200));
+    // The rarer pieces: none mythic or divine below level 100, and the
+    // higher the floor, the more of them (until 1.12.2026 at level 100
+    // already 80% legendary or mythic).
+    const rarer = (floor) => {
+      const weights = towerMaterialRarities(floor, content);
+      const total = Object.values(weights).reduce((sum, weight) => sum + weight, 0);
+      const lowest = Math.min(...Object.keys(weights).map(index));
+      return Object.entries(weights).filter(([id]) => index(id) > lowest).reduce((sum, [, weight]) => sum + weight, 0) / total;
+    };
+    assert.ok(Object.keys(towerMaterialRarities(1, content)).every((id) => index(id) < index('mythic') || id === 'common'));
+    assert.ok(rarer(1) < 0.02 && rarer(1) < rarer(51) && rarer(51) < rarer(101) && rarer(101) < rarer(351), `${rarer(1)} ${rarer(51)} ${rarer(101)} ${rarer(351)}`);
+    assert.ok(rarer(351) < 0.1, `${rarer(351)}`);
     for (const floor of [3, 26, 50, 100, 160]) {
       const plan = towerFloor(floor, 'm', content);
       const enemies = plan.encounter.members;
+      const ordinary = enemies.filter((enemy) => !content.monstersById[enemy.monsterId].elite && !content.monstersById[enemy.monsterId].champion);
       const counts = {};
       const rng = createRng(`materials${floor}`);
       for (let n = 0; n < 200; n++) {
@@ -300,26 +329,36 @@ describe('an entry\'s fight', () => {
           const { materialId, rarityId } = parseStack(key);
           const material = content.materialsById[materialId];
           assert.ok(index(rarityId) >= index(material.rarity), key);
-          // Of the creatures fought, the champion's trophy aside.
-          if (!plan.encounter.champion) assert.ok(enemies.some((enemy) => content.materialsByMonster[enemy.monsterId]?.id === materialId), `${floor}: ${key}`);
+          // Of the ordinary creatures fought; on an elite's or a champion's
+          // floor of the region's (no elite's trophy since 0.5.89).
+          const monster = content.monstersById[material.monster];
+          assert.ok(!monster.elite && !monster.champion, `${floor}: ${key}`);
+          if (ordinary.length > 0) assert.ok(ordinary.some((enemy) => content.materialsByMonster[enemy.monsterId]?.id === materialId), `${floor}: ${key}`);
           counts[rarityId] = (counts[rarityId] ?? 0) + count;
         }
       }
-      // The rarities drawn are those of the floor's level.
-      const allowed = Object.keys(towerMaterialRarities(floor, content)).map(index);
-      for (const rarityId of Object.keys(counts)) assert.ok(index(rarityId) >= Math.min(...allowed), `${floor}: ${rarityId}`);
+      // The rarities drawn are the creatures' own or the floor level's rarer ones.
+      const species = new Set(Object.keys(counts).filter((id) => index(id) <= index('epic')));
+      for (const rarityId of Object.keys(counts)) assert.ok(species.has(rarityId) || rarityId in towerMaterialRarities(floor, content), `${floor}: ${rarityId}`);
     }
-    // At floor 100 most pieces are legendary or mythic.
-    const rng = createRng('sto');
-    const enemies = towerFloor(101, 'm', content).encounter.members;
-    let rare = 0;
-    for (let n = 0; n < 300; n++) {
-      for (const [key, count] of Object.entries(towerMaterials(100, enemies, rng, content))) if (index(parseStack(key).rarityId) >= index('legendary')) rare += count;
+    // At floor 251 (level 300) the pieces come about as the odds say: of
+    // the creatures as an exploration's fights leave them, a common pelt
+    // oftener than a rarer one, and the floor's rarer ones by their chance.
+    const floor = 251;
+    const enemies = towerFloor(floor, 'm', content).encounter.members;
+    const odds = towerMaterialOdds(floor, enemies, content);
+    assert.ok(Math.abs(Object.values(odds).reduce((sum, share) => sum + share, 0) - 1) < 1e-9);
+    const rng = createRng('trzysta');
+    const counts = {};
+    const draws = 2000;
+    for (let n = 0; n < draws; n++) for (const [key, count] of Object.entries(towerMaterials(floor, enemies, rng, content))) counts[parseStack(key).rarityId] = (counts[parseStack(key).rarityId] ?? 0) + count;
+    for (const [rarityId, share] of Object.entries(odds)) {
+      const seen = (counts[rarityId] ?? 0) / (draws * content.towers.loot.materials.pieces);
+      assert.ok(Math.abs(seen - share) < 0.03, `${rarityId}: ${seen} vs ${share}`);
     }
-    assert.ok(rare / (300 * 3) > 0.6, `${rare}`);
   });
 
-  test('now and then a win brings an item of the character\'s class, of a champion\'s rarity at the floor\'s level', () => {
+  test('now and then a win brings an item of the character\'s class, of the tower\'s items\' rarity at the floor\'s level', () => {
     let wins = 0;
     let lucky = 0;
     for (let n = 0; n < 200; n++) {
@@ -331,8 +370,9 @@ describe('an entry\'s fight', () => {
         lucky += 1;
         const [item] = won.items;
         assert.equal(item.level, towerLevel(20, content));
-        // Of a champion's rarity at the floor's level (69): epic or legendary.
-        assert.ok(['epic', 'legendary'].includes(item.rarity), item.rarity);
+        // Of the tower's items' rarities at the floor's level (69; loot.items
+        // since 0.5.89, until then a champion's: epic or legendary).
+        assert.ok(Object.keys(towerItemRarities(20, content)).includes(item.rarity), item.rarity);
         assert.match(won.entries[0].text, new RegExp(content.towers.texts.loot.map((line) => line.split('{item}')[0]).join('|')));
       }
     }
@@ -458,28 +498,32 @@ describe('the Wieże through the API', () => {
   });
 
   test('a champion\'s floor won brings its trophy; the page knows the floors won (483 A)', async () => {
-    const champion = towerFloor(CHAMPION, 'any', content).encounter.members[0].monsterId;
+    const champion = towerFloor(TROPHY, 'any', content).encounter.members[0].monsterId;
     const trophy = content.materialsByMonster[champion].id;
     const row = async () => (await db()).prepare('SELECT materials, towers FROM characters').first();
     const pieces = async () =>
       Object.entries(JSON.parse((await row()).materials))
         .filter(([key]) => parseStack(key).materialId === trophy)
         .reduce((sum, [, count]) => sum + count, 0);
-    const solo = async () => (await as('wspinacz', 'GET', '/api/towers')).data.towers.towers.find((tower) => tower.id === 'solo');
-    // Strong enough, it wins Rokita's floor (the 25th, of level 74).
-    await strong(CHAMPION - 1);
+    const towers = async () => (await as('wspinacz', 'GET', '/api/towers')).data.towers;
+    const solo = async () => (await towers()).towers.find((tower) => tower.id === 'solo');
+    // The page knows from which floors' level a champion leaves its trophy.
+    assert.equal((await towers()).trophiesFrom, content.balance.rewards.trophiesFrom);
+    // Strong enough, it wins a champion's floor of the trophies' levels
+    // (the 125th, of level 174).
+    await strong(TROPHY - 1);
     assert.deepEqual((await solo()).champions, []);
     let first = null;
-    for (let i = 0; i < 5 && !first?.tower.won; i++) first = (await enter('wspinacz', { tower: 'solo', floor: CHAMPION })).data.report;
+    for (let i = 0; i < 5 && !first?.tower.won; i++) first = (await enter('wspinacz', { tower: 'solo', floor: TROPHY })).data.report;
     assert.equal(first.tower.won, true, 'the floor is won');
     assert.equal(first.fights[0].champion, true);
     assert.equal(await pieces(), 1);
-    assert.deepEqual((await solo()).champions, [CHAMPION]);
-    assert.deepEqual(JSON.parse((await row()).towers).champions, { solo: [CHAMPION] });
+    assert.deepEqual((await solo()).champions, [TROPHY]);
+    assert.deepEqual(JSON.parse((await row()).towers).champions, { solo: [TROPHY] });
     // A floor lost is not won: its trophy still waits.
-    await set('towers = ?', JSON.stringify({ best: { solo: 2 * CHAMPION - 1 }, champions: { solo: [CHAMPION] } }));
-    const lost = (await enter('wspinacz', { tower: 'solo', floor: 2 * CHAMPION })).data.report;
-    assert.equal((await solo()).champions.includes(2 * CHAMPION), lost.tower.won);
+    await set('towers = ?', JSON.stringify({ best: { solo: TROPHY + CHAMPION - 1 }, champions: { solo: [TROPHY] } }));
+    const lost = (await enter('wspinacz', { tower: 'solo', floor: TROPHY + CHAMPION })).data.report;
+    assert.equal((await solo()).champions.includes(TROPHY + CHAMPION), lost.tower.won);
   });
 
   test('the Dziennik keeps the towers\' reports apart from the others: each new report pushes out only the oldest of its own kind (486 A)', async () => {

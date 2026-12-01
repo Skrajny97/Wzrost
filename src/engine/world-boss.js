@@ -27,8 +27,8 @@
 import { simulateFight } from './combat.js';
 import { combatantView, monsterCombatant, playerCombatant } from './combatant.js';
 import { companionCombatant } from './companions.js';
-import { materialPiece, rarityUpChances } from './crafting.js';
-import { championItemRarity } from './hunt.js';
+import { materialPiece, rarityUpChances, trophiesAt } from './crafting.js';
+import { championItemRarity, landMaterial } from './hunt.js';
 import { randomItem } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, zoneClock, zoneMidnight } from './quests.js';
@@ -39,7 +39,7 @@ const DAY = 86400000;
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Boss A boss of data/world-bosses.json `bosses`. */
 /** @typedef {{ region: string, minLevel: number, maxLevel: number, last: boolean, boss: Boss }} Band A band of levels: a land with its boss; `last` the band of every level above it too. */
-/** @typedef {{ id: string, share: number, goldMinutes: number, elite: number, champion: number, itemChance: number }} BossChestTier A chest of data/world-bosses.json `chests`. */
+/** @typedef {{ id: string, share: number, goldMinutes: number, elite: number, champion: number, ordinary?: number, itemChance: number }} BossChestTier A chest of data/world-bosses.json `chests`. */
 
 /**
  * @param {Content} content
@@ -317,11 +317,13 @@ function chestGold(level, minutes, content) {
 /**
  * What a character's chest holds but its draws: its chest (`tier`), its
  * gold (with the last blow's), the pieces of the land's elite and champion
- * materials, the chance of its item and whether the last blow adds one; half
- * of it but the last blow (which only a fallen boss has) when the boss lived
- * through the week: gold and the item's chance times `unbeaten`, the elite's
- * pieces rounded up, the champion's down. `level` the character's level in
- * the band (bandLevel).
+ * materials and of its ordinary creatures' (`ordinary`), the chance of its
+ * item and whether the last blow adds one; half of it but the last blow
+ * (which only a fallen boss has) when the boss lived through the week: gold
+ * and the item's chance times `unbeaten`, the elite's and the ordinary
+ * pieces rounded up, the champion's down; the elite's and the champion's
+ * pieces only from trophiesFrom on, before it as many ordinary ones
+ * (crafting.js). `level` the character's level in the band (bandLevel).
  * @param {{ level: number, damage: number, part: number, fallen: boolean, lastBlow?: boolean }} chest
  * @param {Content} content
  */
@@ -330,13 +332,18 @@ export function worldBossChestPlan({ level, damage, part, fallen, lastBlow = fal
   const tier = worldBossChestTier(damage, part, content);
   const factor = fallen ? 1 : unbeaten;
   const last = fallen && lastBlow;
+  const elite = fallen ? tier.elite : Math.ceil(tier.elite * factor);
+  const champion = fallen ? tier.champion : Math.floor(tier.champion * factor);
+  // The trophies from trophiesFrom on, before it as many ordinary pieces.
+  const trophies = trophiesAt(level, content);
   return {
     tier,
     fallen,
     gold: chestGold(level, tier.goldMinutes * factor, content) + (last ? chestGold(level, blow.goldMinutes, content) : 0),
     lastBlowGold: last ? chestGold(level, blow.goldMinutes, content) : 0,
-    elite: fallen ? tier.elite : Math.ceil(tier.elite * factor),
-    champion: fallen ? tier.champion : Math.floor(tier.champion * factor),
+    elite: trophies ? elite : 0,
+    champion: trophies ? champion : 0,
+    ordinary: (fallen ? (tier.ordinary ?? 0) : Math.ceil((tier.ordinary ?? 0) * factor)) + (trophies ? 0 : elite + champion),
     itemChance: Math.min(1, tier.itemChance * factor),
     lastBlowItem: last && blow.item,
   };
@@ -345,7 +352,11 @@ export function worldBossChestPlan({ level, damage, part, fallen, lastBlow = fal
 /**
  * A character's Skrzynia Bossa (worldBossChestPlan, with its draws): the
  * pieces of the band's land's elite's and champion's materials, each as the
- * creature leaves it at `level` (a chance at a higher rarity), and the item
+ * creature leaves it at `level` (a chance at a higher rarity), the pieces of
+ * its ordinary creatures' materials, as their fights leave them
+ * (landMaterial in hunt.js; since 1.12.2026, when the elite's and the
+ * champion's pieces went down: the author, „Za dużo też zewsząd leci
+ * mitycznych, boskich a nawet legendarnych materiałów”), and the item
  * of the chest's chance and the last blow's: of the character's class
  * (`classId`, its gear key) and class level, of a champion's rarity, at
  * `level`, from the land (its creatures name the affixes), favouring the
@@ -378,6 +389,11 @@ export function worldBossChest({ region, level, classId, classLevel, wornSlots =
   const items = [];
   if (rng.chance(plan.itemChance)) items.push(item());
   if (plan.lastBlowItem) items.push(item());
+  // Drawn after the item, so the item of a seed stays as before them.
+  for (let piece = 0; piece < plan.ordinary; piece++) {
+    const key = landMaterial(region, level, rng, content);
+    if (key) materials[key] = (materials[key] ?? 0) + 1;
+  }
   return { ...plan, materials, items };
 }
 

@@ -284,7 +284,7 @@ export async function worldBossView(db, row, now) {
       fallen: chest.fallen,
       size: chest.plan.tier.id,
       gold: chest.plan.gold,
-      pieces: chest.plan.elite + chest.plan.champion,
+      pieces: chest.plan.elite + chest.plan.champion + chest.plan.ordinary,
       itemChance: chest.plan.itemChance,
       lastBlow: chest.plan.lastBlowItem ? { gold: chest.plan.lastBlowGold } : null,
       title: chest.place && chest.title_until > now ? { text: worldBossTitle(content().worldBossesById[chest.boss], row.appearance), place: chest.place, until: chest.title_until } : null,
