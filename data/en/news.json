@@ -1572,6 +1572,10 @@
     "0.5.62": {
       "title": "Version 0.5.62",
       "body": "- The Party is now the Pact. Each ally sets out alone, whenever they like: in Combat tick “With the pact”, and the System calls up the others' echoes as they are at the moment of “Set out”. Nobody needs to be in the game or wait for a leader.\n- The experience, gold and loot of such an exploration are yours alone. Each echo takes 4.5% of the experience, so three of you lose 9%, not 36% as before. The report, the time skip and a full bag work as on a solo exploration.\n- The range: class levels may differ by 30 at most, and by 50 when the lower of the two is above level 100. An ally out of range stays in the pact, but their echo does not come.\n- The pact's founder invites and removes allies. The Party Tower is now the Pact Tower.\n- There are no more mercenaries in the Tavern. Hired mercenaries received their whole pay at once."
+    },
+    "0.5.63": {
+      "title": "Version 0.5.63",
+      "body": "- Material Portal: “Max” from a low stage ended in a server error when the series gathered very many kinds of materials. It works now, and you lost nothing to the error."
     }
   }
 }

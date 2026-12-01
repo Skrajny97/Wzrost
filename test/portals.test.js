@@ -561,6 +561,23 @@ describe('the Portale through the API', () => {
     assert.equal(await reportCount(), 2);
   });
 
+  test('"Do oporu" in the Portal Materiałów from stage 1 at a high level: every kind of material of the series goes into the stores in one statement', async () => {
+    // A player of level 129 on stage 1 (1.12.2026): about 90 kinds of
+    // materials, three bound values a kind, went past D1's 100 in a
+    // statement, a server error at every tap. A stack the character had
+    // stays, the series' counts added to it.
+    await set('level = 129, class_level = 129, points = ?, materials = ?', JSON.stringify({ strength: 4000, vitality: 4000, endurance: 2000, dexterity: 1000 }), JSON.stringify({ 'golden-mask-shard:divine': 5 }));
+    const fought = await series('materials', 'max', 1);
+    assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
+    const { series: run } = fought.data.report.portal;
+    const materials = JSON.parse((await row()).materials);
+    const kinds = Object.keys(materials).filter((key) => key !== 'golden-mask-shard:divine');
+    assert.ok(kinds.length > 33, `${kinds.length} kinds of materials from stages ${run.from}–${run.to}`);
+    assert.ok(materials['golden-mask-shard:divine'] >= 5);
+    assert.ok(kinds.every((key) => materials[key] > 0));
+    assert.equal(JSON.parse((await row()).portals).best.materials, run.won);
+  });
+
   test('a stale or a double tap fights nothing: the stage the page saw must still be the next', async () => {
     await strong();
     await set('portals = ?', JSON.stringify({ best: { gold: 3 } }));
