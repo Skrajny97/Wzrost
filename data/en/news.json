@@ -1640,6 +1640,10 @@
     "0.5.87": {
       "title": "Version 0.5.87",
       "body": "- Jewelcrafting orders set earlier for longer than 48 h have been shortened: they end 48 h after this update. The gems and ore for the pieces that no longer fit are already back in your bag."
+    },
+    "0.5.88": {
+      "title": "Version 0.5.88",
+      "body": "- The Enchantress and the Forge now also work on items your companions wear: affix enchantment, elemental enchantment, stars and reforging to a higher rarity, without taking the item off. In the lists such items are marked “Worn by” with the companion's name, and the item's window on the companion's page has the “Enchant at the Enchantress” button."
     }
   }
 }

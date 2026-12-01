@@ -9,7 +9,9 @@
 // Walka's box „Z drużyną”, one of them too far by its class level for its
 // copy to go), and a companion hired in the Kwatery, on its short card there
 // and on its own page (1287 B: its numbers, its equipment in every slot of
-// the character's but the Rdzeń, its skills), with amulets of big numbers
+// the character's but the Rdzeń, its skills, its weapon's card with the way
+// to the Zaklinaczka), its items in the Zaklinaczka's and the Kuźnia's
+// lists with „Nosi {name}” (1.12.2026), with amulets of big numbers
 // in the bag for its amulet's slot and the comparison (one worn by the
 // companion), a sword at +10 with three of the
 // Zaklinaczka's stars, an item of the longest name with a gem in it and
@@ -108,6 +110,7 @@ const SCREENS = [
   '#/osada',
   '#/osada/board',
   '#/osada/enchanter',
+  '#/osada/forge',
   '#/osada/tavern',
   '#/osada/tavern/companions',
   '#/osada/trial-hall',
@@ -165,6 +168,7 @@ const TRANSLATED = new Set([
   '#/osada',
   '#/osada/board',
   '#/osada/enchanter',
+  '#/osada/forge',
   '#/osada/tavern',
   '#/osada/tavern/companions',
   '#/osada/trial-hall',
@@ -287,6 +291,17 @@ const SHEETS = {
     { name: 'Oprawianie › z plecaka', tap: '.set-bag .item-list > li:first-child > .set-bag-row', ready: '.set-chosen', words: true },
     { name: 'Oprawianie › towarzysz', anew: true, tap: '.set-companion-list > li:first-child .set-companion-slots > .slot:first-child', ready: '.set-chosen', words: true },
   ],
+  // The Zaklinaczka's lists of the zaklęcie afiksu and the zaklęcie żywiołu
+  // (1.12.2026): the items the hired companion wears among the character's,
+  // each with „Nosi {name}” where the character's worn ones have
+  // „Założony”.
+  '#/osada/enchanter': [
+    { name: 'Zaklnij afiks', tap: '[data-guide="enchanter-services"] > button.button:first-of-type', ready: '.item-list:has(.chip)', words: true },
+    { name: 'Zaklnij żywioł', anew: true, tap: '[data-guide="enchanter-services"] > button.button:last-of-type', ready: '.item-list:has(.chip)', words: true },
+  ],
+  // The Kuźnia's list of the raise of rarity, with the companion's items
+  // (1.12.2026).
+  '#/osada/forge': [{ name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so.
@@ -701,6 +716,9 @@ async function main() {
   SHEETS[page_] = [
     { name: 'Amulet', tap: '[data-guide="companion-slot-amulet"]', ready: '.item-list:has(.wear-choice)', words: true },
     { name: 'porównanie', tap: '#sheet .item-list > li:first-child .wear-choice > summary', ready: '.wear-choice[open] .preview-list', words: true },
+    // Its weapon's slot, with the way to the Zaklinaczka under the Kowadło
+    // (1.12.2026), as on the character's own item card.
+    { name: 'Broń', anew: true, tap: '[data-guide="companion-slot-weapon"]', ready: '.compare a.link-button[href="#/osada/enchanter"]', words: true },
   ];
   // A sword at +10 with three of the Zaklinaczka's stars and big numbers, and
   // her relation at Zaufany, for her "Gwiazdki" (ascension, 1180 B–1184 A),

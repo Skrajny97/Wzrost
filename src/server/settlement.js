@@ -9,6 +9,7 @@
 import {
   addCounts,
   addQuestProgress,
+  affixesMark,
   bagCapacity,
   bagStacks,
   brotherhoodPerk,
@@ -20,8 +21,10 @@ import {
   createRng,
   deliverBlock,
   bondBonus,
+  changedOnCompanion,
   companionClassName,
   companionForm,
+  companionGearKey,
   companionStanding,
   companionGift,
   companionSkillLevel,
@@ -99,6 +102,7 @@ import {
   withAffix,
   saleGold,
   seatBonuses,
+  settingMark,
   skillView,
   withSeatDiscount,
   candidateRedraw,
@@ -256,10 +260,25 @@ const choicesOf = (stored) => reforgeChoices(stored.relations[content().settleme
 // it waits, and `old` keeps the affix it had (the code review: with the old
 // affix kept until the choice, the item taken into the Skrzynia Konta and
 // back, a new row the choice no longer finds, kept it, and the paid
-// reforging was undone).
+// reforging was undone). Since 1.12.2026 a choice may wait on an item a
+// hired companion wears (reforgeOnCompanion): it names the companion and
+// the slot, and the item there is the one while it is reforged as many
+// times with the affixes the reforging left it (affixesMark); none when the
+// companion was dismissed or wears nothing or another item there, as for an
+// item of the character's gone. Then `item` has the id the lists give it
+// (companionItemId), `worn` is the item as the Osada keeps it, and
+// `companion` the companion.
 export function pendingOf(stored, items) {
-  const item = stored.pending && items.find((candidate) => candidate.id === stored.pending.itemId);
-  return item && (item.reforged ?? 0) === stored.pending.reforged ? { item, ...stored.pending } : null;
+  const waiting = stored.pending;
+  if (!waiting) return null;
+  if (waiting.companionId !== undefined) {
+    const companion = hiredOf(stored).find((one) => one.id === waiting.companionId);
+    const worn = companion?.gear.find((one) => one.slot === waiting.slot);
+    if (!worn || (worn.reforged ?? 0) !== waiting.reforged || affixesMark(worn) !== waiting.mark) return null;
+    return { item: { ...worn, id: companionItemId(companion.id, waiting.slot) }, worn, companion, ...waiting };
+  }
+  const item = items.find((candidate) => candidate.id === waiting.itemId);
+  return item && (item.reforged ?? 0) === waiting.reforged ? { item, ...waiting } : null;
 }
 
 // The item as it was before a reforging waiting for a choice: with the
@@ -391,8 +410,12 @@ export function settlementView(player, stored, board, now) {
       // The dice's rerolls left today (orderRerolls, 24.11.2026).
       reroll: rerollsView(orderRerolls(board, now, content())),
     },
+    // The items with affixes: what the character wears, what its hired
+    // companions wear (1.12.2026), then the bag (serviceItems).
     reforge: {
-      items: player.items.filter((item) => item.affixes?.length > 0).map((item) => reforgeView(item, stocks.materials, gearKey(player.row.class_id, player.row.evolution, content()))),
+      items: serviceItems(player, stored)
+        .filter(({ item }) => item.affixes?.length > 0)
+        .map((entry) => reforgeView(entry, stocks.materials, hintsKey(player.row, entry))),
       choices: choicesOf(stored),
       pending: pendingView(pendingOf(stored, player.items)),
     },
@@ -407,7 +430,7 @@ export function settlementView(player, stored, board, now) {
     herbalist: herbalistView(player, stored, now),
     forge: forgeView(player, stored, now),
     tannery: tanneryView(player, stored, now),
-    imbue: imbueView(player),
+    imbue: imbueView(player, stored),
     // The Zaklinaczka's stars for the items at +10 (ascension.js, 1180 B–1184 A).
     ascension: ascensionView(player, stored),
     // After an evolution the paths change with it, so no path reset. The
@@ -425,13 +448,14 @@ export function settlementView(player, stored, board, now) {
 
 // The Zaklinaczka's zaklęcie żywiołu for the page (part III, 101 A): the
 // elements with the material each takes and how many the character holds,
-// and the weapons and body armours it can go on, worn or in the bag, each
-// with its element now and the price in gold.
-function imbueView(player) {
+// and the weapons and body armours it can go on, worn, worn by a hired
+// companion (1.12.2026) or in the bag, each with its element now and the
+// price in gold.
+function imbueView(player, stored) {
   const { imbue } = content().settlement;
   const materials = JSON.parse(player.row.materials ?? '{}');
   const parts = JSON.parse(player.row.parts ?? '{}');
-  const items = player.items.filter((item) => imbue.slots.includes(item.slot));
+  const entries = serviceItems(player, stored).filter(({ item }) => imbue.slots.includes(item.slot));
   return {
     elements: imbue.elements.map(({ element, material }) => {
       const { stack, count } = imbueCost({ level: 1, rarity: 'common' }, element, content());
@@ -442,27 +466,32 @@ function imbueView(player) {
     }),
     // The parts that pay in place of the element's material (17.11.2026).
     parts: (imbue.parts ?? []).map(({ part, count }) => ({ id: part, name: content().partsById[part].name, count, have: parts[part] ?? 0 })),
-    items: items.map((item) => ({
-      id: item.id,
-      name: itemName(item, content()),
-      equipped: Boolean(item.equippedSlot),
-      slot: item.slot,
-      element: item.imbue?.element ?? null,
-      gold: imbueCost(item, imbue.elements[0].element, content()).gold,
-      effects: Object.fromEntries(imbue.elements.map(({ element }) => [element, imbueEffect(item, element, content())])),
-    })),
+    items: entries.map((entry) => {
+      const { item } = entry;
+      return {
+        id: item.id,
+        name: itemName(item, content()),
+        ...wearView(entry),
+        slot: item.slot,
+        element: item.imbue?.element ?? null,
+        gold: imbueCost(item, imbue.elements[0].element, content()).gold,
+        effects: Object.fromEntries(imbue.elements.map(({ element }) => [element, imbueEffect(item, element, content())])),
+      };
+    }),
   };
 }
 
 // { itemId, element }: the Zaklinaczka puts an element on a weapon or a
 // body armour, a worn one at home as every change of the gear, one in the
 // bag also while away; one already there gives way. Gold and the element's
-// material pay.
+// material pay. With { companionId, slot } in place of the item, on the
+// one a hired companion wears (imbueOnCompanion).
 export async function imbueAtEnchantress(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireOpen(row);
   const body = await readJson(context.request);
+  if (body.companionId !== undefined) return imbueOnCompanion(context, session, player, body);
   const item = player.items.find((candidate) => String(candidate.id) === String(body.itemId));
   if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
   // An item worn is changed at home; one in the bag also while away.
@@ -502,6 +531,46 @@ export async function imbueAtEnchantress(context) {
   // check of the gold after it answered "try again" to an imbue done (the
   // code review, 12.11.2026).
   if (paid.meta.changes !== 1) throw changed();
+  const after = await loadPlayer(db, session.userId);
+  return json({
+    imbued: { item: itemName(item, content()), element: content().elementsById[body.element].name },
+    settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
+    character: characterView(after, context.now),
+  });
+}
+
+// The zaklęcie żywiołu on the weapon or the body armour a hired companion
+// wears (gracz (poz. 213), 1.12.2026: „możliwość ulepszania zaklinania
+// przedmiotów prosto z ekwipunku towarzyszy”), by the rules of the
+// character's own items: the slots, the price, what pays and the relation's
+// growth. While the companion is away on an exploration it waits, as at
+// the Kowadło on its page; one in the Kwatery is served also while the
+// character explores. The item, kept in the Osada's record, and the payment
+// are saved in one statement, only while the character is as read, so two
+// taps at once make and pay one zaklęcie.
+async function imbueOnCompanion(context, session, player, body) {
+  const { row } = player;
+  const stored = settlementOf(row);
+  const { companion, slot, item } = companionItemOf(stored, body);
+  requireCompanionHome(player, companion, context.now);
+  const pay = typeof body.pay === 'string' ? body.pay : 'material';
+  const block = imbueBlock(item, body.element, { gold: row.gold, materials: JSON.parse(row.materials ?? '{}'), parts: JSON.parse(row.parts ?? '{}') }, content(), pay);
+  if (block) throw new ApiError(['wrong_slot', 'invalid_element', 'invalid_payment'].includes(block.code) ? 400 : 409, block.code, block.message);
+  const cost = imbueCost(item, body.element, content(), pay);
+  const imbued = { ...item, imbue: imbueEffect(item, body.element, content()) };
+  const next = { ...companionChanged(stored, companion, slot, imbued), relations: grow(stored.relations, content().settlement.imbue) };
+  // The element's material, or the parts that pay in its place.
+  const column = cost.part ? 'parts' : 'materials';
+  const taken = takenOff(column, { [cost.part ?? cost.stack]: cost.count });
+  const saved = JSON.stringify(next);
+  const db = context.env.DB;
+  const [result] = await db.batch([
+    db
+      .prepare(`UPDATE characters SET gold = gold - ?, settlement = ?, ${column} = ${taken.sql}, version = version + 1 WHERE id = ? AND version = ? AND gold >= ? AND ${taken.enough}`)
+      .bind(cost.gold, saved, ...taken.binds, row.id, row.version, cost.gold, ...taken.enoughBinds),
+    ...settingFollows(db, row, companion.id, slot, item, imbued, saved),
+  ]);
+  if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({
     imbued: { item: itemName(item, content()), element: content().elementsById[body.element].name },
@@ -841,10 +910,97 @@ function companionAway(player, companion) {
 
 // While a companion is away, the changes of its gear wait for its return,
 // as the character's own equipment waits on an exploration (characters.js):
-// putting on an item from the bag and upgrading one it wears.
-function requireCompanionHome(player, companion, now) {
+// putting on an item from the bag, upgrading one it wears, and since
+// 1.12.2026 the Zaklinaczka's and the Kuźnia's services on it.
+export function requireCompanionHome(player, companion, now) {
   if (companionAway(player, companion)) requireIdle(player, now);
 }
+
+// The hired companions as the Osada `stored` keeps them: a list, or none
+// for one kept otherwise (settlementOf leaves such a record as it is).
+const hiredOf = (stored) => (Array.isArray(stored.companions) ? stored.companions : []);
+
+// The id of an item a hired companion wears in the lists of the Osada's
+// services, beside the character's own items (gracz (poz. 213), 1.12.2026:
+// „możliwość ulepszania zaklinania przedmiotów prosto z ekwipunku
+// towarzyszy”): such an item has no number of its own, as it lives in the
+// Osada's record, so it is named by its companion and its slot, the slot
+// last (a companion's id has colons of its own, „2026-W48:1”), in a form no
+// number of the items' table takes, and the page finds it among the others
+// by its id as it does theirs.
+export const companionItemId = (companionId, slot) => `c:${companionId}:${slot}`;
+
+// The items an Osada service lists, as the author ordered them: those the
+// character wears, those its hired companions wear (the companions in the
+// order hired, each one's items in the order of the slots), then the bag.
+// Each as { item }, a companion's with its `companion` and `slot` and with
+// the id companionItemId gives it.
+export function serviceItems(player, stored) {
+  const slots = companionSlots(content());
+  const worn = hiredOf(stored).flatMap((companion) =>
+    slots.flatMap((slot) => {
+      const item = companion.gear.find((one) => one.slot === slot);
+      return item ? [{ item: { ...item, id: companionItemId(companion.id, slot) }, companion, slot }] : [];
+    }),
+  );
+  return [...player.items.filter((item) => item.equippedSlot).map((item) => ({ item })), ...worn, ...player.items.filter((item) => !item.equippedSlot).map((item) => ({ item }))];
+}
+
+// Who wears an item of a service's list (an entry of serviceItems), for
+// its chip on the page: the character (`equipped`, „Założony”), or a hired
+// companion, by its id and name, with the slot („Nosi Dobrogost”).
+export const wearView = ({ item, companion, slot }) => (companion ? { equipped: false, companion: { id: companion.id, name: companion.name }, slot } : { equipped: Boolean(item.equippedSlot) });
+
+// The item a hired companion wears that a service of the Osada works on
+// ({ companionId, slot } of the request in place of the character's
+// `itemId`): the companion, the slot, the item as the Osada `stored` keeps
+// it and its id in the lists; refused, in the Kowadło's words on the
+// companion's page, for a companion the character does not have or a slot
+// it wears nothing in.
+export function companionItemOf(stored, body) {
+  const companion = hiredOf(stored).find((one) => one.id === body.companionId);
+  if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
+  const slot = companionSlots(content()).includes(body.slot) ? body.slot : null;
+  const item = slot ? companion.gear.find((one) => one.slot === slot) : null;
+  if (!item) throw new ApiError(404, 'item_not_found', companionText('noItem', companion, content()));
+  return { companion, slot, item, id: companionItemId(companion.id, slot) };
+}
+
+// The Osada `stored` with `item` in place of what `companion` (one of its
+// hired) wears in `slot`.
+export const companionChanged = (stored, companion, slot, item) => ({ ...stored, companions: hiredOf(stored).map((one) => (one === companion ? changedOnCompanion(one, slot, item) : one)) });
+
+// A setting of a gem under way in the item a companion wears in `slot`
+// (Jubilerstwo, by the character or an Awatar; companionSettingOrder in
+// jewelcraft.js) finds the item at its end by its mark (settingMark), which
+// a service of the Osada changes with its affixes, element, stars or
+// rarity: the statements that move the setting's mark from the item as it
+// was (`before`) to the item as the service leaves it (`after`), so the gem
+// still goes into it, as into an item of the character's a service changed
+// meanwhile (found by its id). They change a setting only once the
+// service's own save went through (the Osada `saved`), and none when the
+// mark stays.
+export function settingFollows(db, row, companionId, slot, before, after, saved) {
+  const from = settingMark(before);
+  const to = settingMark(after);
+  if (from === to) return [];
+  return ['activities', 'avatar_activities', 'avatar2_activities'].map((table) =>
+    db
+      .prepare(
+        `UPDATE ${table} SET options = json_set(options, '$.mark', ?)
+         WHERE character_id = ? AND kind = 'jewels' AND json_extract(options, '$.companion') = ? AND json_extract(options, '$.slot') = ?
+           AND json_extract(options, '$.mark') = ? AND (SELECT settlement FROM characters WHERE id = ?) = ?`,
+      )
+      .bind(to, row.id, companionId, slot, from, row.id, saved),
+  );
+}
+
+// The key of the class whose stats the Zaklinaczka's hints on an item's
+// affixes weigh (affixHints): the character's, or for an item a hired
+// companion wears the companion's, at its form (companionGearKey), as it is
+// the one who wears it.
+const hintsKey = (row, { companion }) =>
+  companion ? companionGearKey(companionAt(companion, ownerLevels(row), content()), content()) : gearKey(row.class_id, row.evolution, content());
 
 // Whether a companion goes on the explorations or stays in the Kwatery (the
 // author: "[Zostań w kwaterze]"), in its words, with the switch to the
@@ -884,8 +1040,10 @@ function bondView(companion, now) {
 // them (with the Kowadło's upgrade) and the price, with the pieces of the
 // materials' rarity the character holds in all and those it would take
 // (rarityNeedView), and which affixes matter to its class and evolution
-// (`key`, gearKey).
-function reforgeView(item, materials, key) {
+// (`key`, gearKey; for an item a hired companion wears, the companion's,
+// hintsKey). `entry`: one of serviceItems, with who wears the item.
+function reforgeView(entry, materials, key) {
+  const { item } = entry;
   const shown = upgradedItem(item, content());
   const cost = reforgeCost(item, item.reforged ?? 0, content());
   const need = cost.materials;
@@ -893,7 +1051,7 @@ function reforgeView(item, materials, key) {
     id: item.id,
     name: itemName(item, content()),
     rarity: item.rarity,
-    equipped: Boolean(item.equippedSlot),
+    ...wearView(entry),
     affixes: shown.affixes.map((affix) => `${propertyName(affix.stat, content())}: +${affix.value}`),
     hints: affixHints(shown.affixes, key),
     gold: cost.gold,
@@ -928,13 +1086,15 @@ export function affixHints(affixes, key) {
 }
 
 // The affixes to choose from after a reforging: the item, the affix they
-// replace and each new one as the item would show it.
+// replace and each new one as the item would show it; for an item a hired
+// companion wears, who wears it and where (wearView).
 function pendingView(pending) {
   if (!pending) return null;
   const { item, affix, options } = pending;
   return {
     itemId: item.id,
     name: itemName(item, content()),
+    ...(pending.companion && wearView(pending)),
     old: affixLabel(beforeReforge(pending), affix),
     options: options.map((option) => affixLabel(withAffix(item, affix, option), affix)),
   };
@@ -1375,12 +1535,8 @@ export async function upgradeCompanionItem(context) {
   requireOpen(row);
   const body = await readJson(context.request);
   const stored = settlementOf(row);
-  const hired = stored.companions ?? [];
-  const companion = hired.find((one) => one.id === body.companionId);
-  if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
-  const slot = companionSlots(content()).includes(body.slot) ? body.slot : null;
-  const item = slot ? companion.gear.find((one) => one.slot === slot) : null;
-  if (!item) throw new ApiError(404, 'item_not_found', companionText('noItem', companion, content()));
+  const hired = hiredOf(stored);
+  const { companion, item } = companionItemOf(stored, body);
   const changedItem = () => new ApiError(409, 'item_changed', 'Przedmiot albo zapasy zmieniły się w międzyczasie. Spróbuj jeszcze raz.');
   if (typeof body.roll === 'string' && body.roll !== (item.lastRoll ?? '')) throw changedItem();
   requireCompanionHome(player, companion, context.now);
@@ -1585,7 +1741,9 @@ export async function rejectSettlementOrder(context) {
 // From a closer relation she draws two or three and the player keeps one
 // (chooseReforged); until then they wait in the Osada and no other affix
 // can be reforged. A worn item waits for the character at home, as at the
-// Kowadło; one in the bag is reforged also while it is away.
+// Kowadło; one in the bag is reforged also while it is away. With
+// { companionId, slot } in place of the item, the one a hired companion
+// wears (reforgeOnCompanion).
 export async function reforgeAtEnchantress(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -1593,6 +1751,7 @@ export async function reforgeAtEnchantress(context) {
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   if (pendingOf(stored, player.items)) throw new ApiError(409, 'choose_first', 'Najpierw wybierz afiks z poprzedniego zaklęcia.');
+  if (body.companionId !== undefined) return reforgeOnCompanion(context, session, player, stored, body);
   const item = player.items.find((candidate) => String(candidate.id) === String(body.itemId));
   if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
   requireUnworn(player, item, context.now);
@@ -1647,6 +1806,60 @@ export async function reforgeAtEnchantress(context) {
   });
 }
 
+// The reforging of an affix of the item a hired companion wears (gracz
+// (poz. 213), 1.12.2026: „możliwość ulepszania zaklinania przedmiotów prosto
+// z ekwipunku towarzyszy”), by the rules of the character's own items: the
+// price, the materials, the two or three affixes to choose from at a closer
+// relation and the relation's growth. While the companion is away on an
+// exploration it waits, as at the Kowadło on its page (requireCompanionHome);
+// one in the Kwatery is served also while the character explores. The item,
+// kept in the Osada's record, and the payment are saved in one statement,
+// only while the character is as read, so two taps at once make and pay one
+// reforging. A choice waiting on the item names the companion, the slot and
+// the mark of the affixes the reforging left it (pendingOf).
+async function reforgeOnCompanion(context, session, player, stored, body) {
+  const { row } = player;
+  const { companion, slot, item, id } = companionItemOf(stored, body);
+  requireCompanionHome(player, companion, context.now);
+  const times = item.reforged ?? 0;
+  const materials = JSON.parse(row.materials ?? '{}');
+  const block = reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
+  if (block) throw new ApiError(block.code.startsWith('invalid') || block.code === 'no_affixes' ? 400 : 409, block.code, block.message);
+  const cost = reforgeCost(item, times, content());
+  const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  const options = reforgeOptions(item, body.affix, choicesOf(stored), createRng(roll), content());
+  // The first new affix goes on the item at once, as on the character's.
+  const reforged = { ...(options.length > 0 ? withAffix(item, body.affix, options[0]) : item), reforged: times + 1, lastRoll: roll };
+  const { pending: _, ...rest } = companionChanged(stored, companion, slot, reforged);
+  const next = {
+    ...rest,
+    relations: grow(stored.relations, content().settlement.reforge),
+    ...(options.length > 1 && {
+      pending: { companionId: companion.id, slot, mark: affixesMark(reforged), affix: body.affix, options, roll, reforged: times + 1, old: item.affixes[body.affix] },
+    }),
+  };
+  const pay = takenOff('materials', cost.materials ? piecesOfRarity(materials, cost.materials, content()) : {});
+  const saved = JSON.stringify(next);
+  const db = context.env.DB;
+  const [result] = await db.batch([
+    db
+      .prepare(`UPDATE characters SET gold = gold - ?, settlement = ?, materials = ${pay.sql}, version = version + 1 WHERE id = ? AND version = ? AND gold >= ? AND ${pay.enough}`)
+      .bind(cost.gold, saved, ...pay.binds, row.id, row.version, cost.gold, ...pay.enoughBinds),
+    ...settingFollows(db, row, companion.id, slot, item, reforged, saved),
+  ]);
+  if (result.meta.changes !== 1) throw changed();
+  const after = await loadPlayer(db, session.userId);
+  const pending = pendingView(pendingOf(settlementOf(after.row), after.items));
+  const shown = { ...reforged, id };
+  return json({
+    item: shown,
+    gold: cost.gold,
+    pending,
+    result: pending ? null : reforgeResult({ ...item, id }, shown, body.affix),
+    character: characterView(after, context.now),
+  });
+}
+
 // An affix before and after a reforging, as the item card shows them.
 const reforgeResult = (before, after, affix) => ({ itemId: after.id, name: itemName(after, content()), old: affixLabel(before, affix), new: affixLabel(after, affix) });
 
@@ -1659,6 +1872,7 @@ export async function chooseReforged(context) {
   const stored = settlementOf(row);
   const pending = pendingOf(stored, player.items);
   if (!pending) throw new ApiError(404, 'no_choice', 'Nie ma afiksów do wyboru.');
+  if (pending.companion) return chooseOnCompanion(context, session, player, stored, pending, body);
   requireUnworn(player, pending.item, context.now);
   const option = pending.options[body.option];
   if (!Number.isInteger(body.option) || !option) throw new ApiError(400, 'invalid_option', 'Wybierz jeden z afiksów.');
@@ -1690,6 +1904,30 @@ export async function chooseReforged(context) {
   const saved = after.items.find((candidate) => candidate.id === pending.item.id);
   if (JSON.stringify(saved?.affixes) !== JSON.stringify(affixes)) throw changed();
   return json({ item: saved, result: reforgeResult(beforeReforge(pending), saved, pending.affix), character: characterView(after, context.now) });
+}
+
+// The affix kept of those a reforging drew for the item a hired companion
+// wears (pendingOf): written into the item in the Osada's record, the choice
+// gone with it, in one statement, only while the character is as read, so
+// the choice is made once. While the companion is away on an exploration it
+// waits, as its other changes do.
+async function chooseOnCompanion(context, session, player, stored, pending, body) {
+  const { row } = player;
+  requireCompanionHome(player, pending.companion, context.now);
+  const option = pending.options[body.option];
+  if (!Number.isInteger(body.option) || !option) throw new ApiError(400, 'invalid_option', 'Wybierz jeden z afiksów.');
+  const chosen = withAffix(pending.worn, pending.affix, option);
+  const { pending: _, ...next } = companionChanged(stored, pending.companion, pending.slot, chosen);
+  const saved = JSON.stringify(next);
+  const db = context.env.DB;
+  const [result] = await db.batch([
+    db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(saved, row.id, row.version),
+    ...settingFollows(db, row, pending.companion.id, pending.slot, pending.worn, chosen, saved),
+  ]);
+  if (result.meta.changes !== 1) throw changed();
+  const after = await loadPlayer(db, session.userId);
+  const shown = { ...chosen, id: pending.item.id };
+  return json({ item: shown, result: reforgeResult(beforeReforge(pending), shown, pending.affix), character: characterView(after, context.now) });
 }
 
 // The Zwój Niepamięci at the Pustelnik's for the page: its price past the

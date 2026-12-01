@@ -21,7 +21,7 @@ import { setMusicPlace } from '../music.js';
 import { dayPart } from '../scenes.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, pageHeading, rerollDie, rerollsText, systemPanel, toast, withButton } from '../ui.js';
-import { companionCard } from '../companions.js';
+import { companionCard, companionItemId } from '../companions.js';
 import { askGuildButton } from '../guild-requests.js';
 import { mountCasino } from '../casino.js';
 import { mountCards } from '../cards.js';
@@ -455,13 +455,23 @@ export function mountSettlement(container, { params = {} } = {}) {
     );
 
   // An item the Zaklinaczka can reforge as the bag and the equipment show
-  // it, with its picture and rarity, or its name alone.
-  const itemView = (id) => (state.character.bag ?? []).find((one) => one.id === id) ?? Object.values(state.character.equipment ?? {}).find((one) => one?.id === id);
+  // it, or as the Kwatery show one a hired companion wears (its id in the
+  // lists, companionItemId), with its picture and rarity, or its name alone.
+  const itemView = (id) => (state.character.bag ?? []).find((one) => one.id === id) ?? Object.values(state.character.equipment ?? {}).find((one) => one?.id === id) ?? companionWorn(id);
+  const companionWorn = (id) =>
+    (data?.companions?.hired ?? []).flatMap((companion) => companion.wear.filter((place) => place.item && companionItemId(companion.id, place.slot) === id).map((place) => place.item))[0];
   const itemHead = (item) => {
     const view = itemView(item.id);
     return view ? itemSummary(view) : h('span', { class: 'item-name', text: item.name });
   };
   const pickMark = () => h('span', { class: 'trade-pick-mark', 'aria-hidden': 'true' }, icon('check', { size: 18 }));
+  // Who wears an item of a service's list: „Założony” for the character's
+  // own, and „Nosi Dobrogost” for one a hired companion wears (1.12.2026).
+  const wornChip = (item) =>
+    item.companion ? h('span', { class: 'chip', text: t('Nosi {name}', { name: item.companion.name }) }) : item.equipped && h('span', { class: 'chip', text: t('Założony') });
+  // What a service's request names: the character's item by its id, or the
+  // companion and the slot of one a companion wears.
+  const itemTarget = (item) => (item.companion ? { companionId: item.companion.id, slot: item.slot } : { itemId: item.id });
 
   // What a service takes, as the Kowadło shows it: gold and the materials,
   // each as had / needed, red while short, and what is missing (a tester
@@ -537,7 +547,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   h(
                     'li',
                     {},
-                    h('button', { type: 'button', class: 'item-row', onClick: () => pickElement(item.id) }, itemHead(item), item.equipped && h('span', { class: 'chip', text: t('Założony') })),
+                    h('button', { type: 'button', class: 'item-row', onClick: () => pickElement(item.id) }, itemHead(item), wornChip(item)),
                   ),
                 ),
               ),
@@ -605,7 +615,7 @@ export function mountSettlement(container, { params = {} } = {}) {
               disabled: !ready,
               onClick: (event) =>
                 withButton(event.currentTarget, async () => {
-                  const answer = await call('POST', '/api/settlement/imbue', { itemId: item.id, element: element.element, ...(part && { pay: part.id }) });
+                  const answer = await call('POST', '/api/settlement/imbue', { ...itemTarget(item), element: element.element, ...(part && { pay: part.id }) });
                   apply(answer);
                   closeSheet();
                   toast(t('Zaklinaczka zaklęła żywioł w przedmiot {item}: {element}.', { item: answer.imbued.item, element: answer.imbued.element }));
@@ -640,7 +650,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   h(
                     'li',
                     {},
-                    h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), item.equipped && h('span', { class: 'chip', text: t('Założony') })),
+                    h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), wornChip(item)),
                   ),
                 ),
               ),
@@ -707,7 +717,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             disabled: !ready,
             onClick: (event) =>
               withButton(event.currentTarget, async () => {
-                const answer = await call('POST', '/api/settlement/reforge', { itemId, affix: chosen });
+                const answer = await call('POST', '/api/settlement/reforge', { ...itemTarget(item), affix: chosen });
                 await load();
                 if (answer.pending) choose(answer.pending, { affix: chosen });
                 else showResult(answer.result, { affix: chosen });
@@ -1283,7 +1293,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                 h(
                   'li',
                   {},
-                  h('button', { type: 'button', class: 'item-row', onClick: () => raiseItem(item.id) }, itemHead(item), item.equipped && h('span', { class: 'chip', text: t('Założony') })),
+                  h('button', { type: 'button', class: 'item-row', onClick: () => raiseItem(item.id) }, itemHead(item), wornChip(item)),
                 ),
               ),
             ),
@@ -1323,7 +1333,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             disabled: !ready,
             onClick: (event) =>
               withButton(event.currentTarget, async () => {
-                const answer = await call('POST', '/api/settlement/forge/raise', { itemId });
+                const answer = await call('POST', '/api/settlement/forge/raise', itemTarget(item));
                 apply(answer);
                 showResult(answer.raised);
               }),
@@ -1445,7 +1455,7 @@ export function mountSettlement(container, { params = {} } = {}) {
   const tryStar = async (item) => {
     let answer;
     try {
-      answer = await call('POST', '/api/settlement/stars', { itemId: item.id, stars: item.stars });
+      answer = await call('POST', '/api/settlement/stars', { ...itemTarget(item), stars: item.stars });
     } catch (error) {
       if (error.status === 409) load();
       throw error;
@@ -1472,7 +1482,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       return h(
         'li',
         { class: `stars-item${brought.includes(item) ? ' stars-item--brought' : ''}` },
-        h('div', { class: 'stars-item-head' }, itemHead(item), item.equipped && h('span', { class: 'chip', text: t('Założony') })),
+        h('div', { class: 'stars-item-head' }, itemHead(item), wornChip(item)),
         starsRow(item.stars, max),
         next
           ? [

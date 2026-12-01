@@ -2022,9 +2022,14 @@ function reopenOwned(done) {
 // Zaklinaczki) jak już Osada jest odblokowana”): her place opens with the
 // item chosen for the zaklęcie afiksu and the zaklęcie żywiołu, and first
 // among the items of her "Gwiazdki" for an item at +10 with stars to take.
-function enchanterLink(item) {
+// `id`: the item's id in her lists, its own by default; an item a hired
+// companion wears has its companion's and its slot's (companion-page.js,
+// companionItemId; gracz (poz. 213), 1.12.2026). `away`: the companion is
+// out on an exploration, so the way waits for its return, as its Kowadło's
+// "Ulepsz" does.
+export function enchanterLink(item, { id = item.id, away = false } = {}) {
   const { reforge, imbue, stars } = item.enchant ?? {};
-  if (!state.character.settlementOpen || !(reforge || imbue || stars) || item.id === undefined) return null;
+  if (!state.character.settlementOpen || !(reforge || imbue || stars) || id === undefined) return null;
   const percent = Math.round((state.content?.ascension?.bonus ?? 0) * 100);
   const hint = [
     reforge && imbue
@@ -2041,15 +2046,16 @@ function enchanterLink(item) {
     { class: 'compare' },
     h('p', { class: 'compare-title', text: t('Zaklinaczka') }),
     h('p', { class: 'system-hint', text: hint }),
-    h('a', {
-      class: 'link-button',
-      href: '#/osada/enchanter',
-      onClick: () => {
-        state.enchantItem = item.id;
-        closeSheet();
-      },
-      text: reforge || imbue ? t('Zaklnij u Zaklinaczki') : starWords('cardButton'),
-    }),
+    !away &&
+      h('a', {
+        class: 'link-button',
+        href: '#/osada/enchanter',
+        onClick: () => {
+          state.enchantItem = id;
+          closeSheet();
+        },
+        text: reforge || imbue ? t('Zaklnij u Zaklinaczki') : starWords('cardButton'),
+      }),
   );
 }
 
