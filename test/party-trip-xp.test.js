@@ -1,8 +1,9 @@
 // The XP of a Drużyna's trip. Since 1.12.2026 (1284 A) every member sets
 // out alone with copies of the others (src/server/parties.js), and each
 // copy beside it takes parties.xpCost of the XP of the fights, as a player
-// beside it in the Wieża Drużyn does: a trio 0.91, a duo 0.955
+// beside it in the Wieża Drużyn does: with 0.045 a trio 0.91, a duo 0.955
 // (partyTripXpShare in src/engine/parties.js); the class gets the same XP.
+// Later on 1.12.2026 the author removed the cost: parties.xpCost is 0.
 // Before, from 1274 A (26.11.2026), each other player took 0.18, as the
 // party skipped its trip's time together. Alone, with companions, with a
 // mercenary of an exploration from before 1.12.2026 and in the Wieża
@@ -32,24 +33,28 @@ function trip(roster, data) {
   return simulateHunt({ character: lead.character, equipped: lead.equipped, hp: lead.hp, name: lead.name, areaId: 'mossy-boulders', minutes: 60, seed: 'wyprawa-1284', lootSeed: 'łup-1284', roster, self: lead.id }, data);
 }
 
-describe("a Drużyna's trip with copies: each copy takes parties.xpCost of the XP (1284 A)", () => {
+describe("a Przymierze's trip with echoes: each echo takes parties.xpCost of the XP, none since 1.12.2026", () => {
+  // The author, 1.12.2026: „usuń z gry karę doświadczenia za grę w
+  // przymierzu”: parties.xpCost is 0. The mechanism is kept and tested with
+  // the cost it had (1284 A: 0.045).
+  const costly = { ...content, balance: { ...content.balance, parties: { ...parties, xpCost: 0.045 } } };
   const trio = [member('lider', 'warrior', 40), member('druh', 'cleric', 40), member('trzeci', 'mage', 40)];
   const duo = trio.slice(0, 2);
 
-  test('a trio 0.91 of the XP, a duo 0.955, alone all of it', () => {
-    assert.equal(parties.xpCost, 0.045);
-    near(partyTripXpShare(3, content), 0.91, 1e-9);
-    near(partyTripXpShare(2, content), 0.955, 1e-9);
-    assert.equal(partyTripXpShare(1, content), 1);
+  test('no cost now: a trio, a duo and alone all of the XP; with 0.045 a trio 0.91 and a duo 0.955', () => {
+    assert.equal(parties.xpCost, 0);
+    for (const players of [1, 2, 3]) assert.equal(partyTripXpShare(players, content), 1);
+    near(partyTripXpShare(3, costly), 0.91, 1e-9);
+    near(partyTripXpShare(2, costly), 0.955, 1e-9);
+    assert.equal(partyTripXpShare(1, costly), 1);
   });
 
   test('every fight of the trip pays its share of the XP, and the class as much', () => {
-    // The same trip with copies that cost nothing, for the XP of the fights alone.
-    const free = { ...content, balance: { ...content.balance, parties: { ...parties, xpCost: 0 } } };
+    // The game's trip (no cost) against the same trip with the cost of 1284 A.
     for (const roster of [trio, duo]) {
-      const share = partyTripXpShare(roster.length, content);
-      const now = trip(roster, content);
-      const whole = trip(roster, free);
+      const share = partyTripXpShare(roster.length, costly);
+      const now = trip(roster, costly);
+      const whole = trip(roster, content);
       assert.deepEqual(
         now.fights.map((fight) => fight.won),
         whole.fights.map((fight) => fight.won),

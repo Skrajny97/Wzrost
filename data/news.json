@@ -2005,6 +2005,11 @@
       "id": "0.5.69",
       "title": "Wersja 0.5.69",
       "body": "- Wszyscy towarzysze z Kwater mają nowe postacie w walce i w zdarzeniach, narysowane w tym samym stylu co postacie graczy. To wciąż te same osoby co na ich popiersiach."
+    },
+    {
+      "id": "0.5.71",
+      "title": "Wersja 0.5.71",
+      "body": "- Przymierze: echa sprzymierzeńców nie zabierają Ci już XP. Na wyprawie z echami dostajesz z walk całe XP, tyle co w pojedynkę, a Twoja klasa tak samo. W Wieży Przymierzy też nikt nie zabiera Ci XP."
     }
   ]
 }

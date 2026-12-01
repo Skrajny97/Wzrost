@@ -58,9 +58,10 @@ describe('a party in the engine', () => {
     }
   });
 
-  test('the copies fight beside the character, and each one costs parties.xpCost of the XP (1284 A)', () => {
+  test('the copies fight beside the character and, since 1.12.2026, take none of its XP (parties.xpCost 0)', () => {
+    // The author, 1.12.2026: „usuń z gry karę doświadczenia za grę w przymierzu” (1284 A was 0.045).
     const { xpCost } = content.balance.parties;
-    assert.equal(xpCost, 0.045);
+    assert.equal(xpCost, 0);
     assert.equal(partyTripXpShare(1, content), 1);
     assert.equal(partyTripXpShare(2, content), 1 - xpCost);
     assert.equal(partyTripXpShare(3, content), 1 - 2 * xpCost);
@@ -140,8 +141,8 @@ describe('Drużyna through the API', () => {
         ['Druh', false, null],
       ],
     );
-    // The share of the XP the copies take, for "Jak to działa?" (1284 A).
-    assert.deepEqual(joined.data.copiesXp, { one: 4.5, two: 9 });
+    // The share of the XP the copies take, for "Jak to działa?": none since 1.12.2026.
+    assert.deepEqual(joined.data.copiesXp, { one: 0, two: 0 });
     const before = await (await sql("SELECT xp, gold, hp, version FROM characters WHERE name = 'Lider'")).first();
     // The member, not the founder, sets out.
     const went = await as('druh', 'POST', '/api/party/hunt', { areaId: 'mossy-boulders', minutes: 30 });

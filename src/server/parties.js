@@ -13,7 +13,8 @@
 // copy gains nothing and loses nothing. The trip is one exploration of the
 // one who set out (partyHunt): its XP, gold and loot, its quests, Fame and
 // guild progress are its own; each copy takes parties.xpCost of its XP, as
-// a player beside it in the Wieża Drużyn (1284 A), and the creatures grow
+// a player beside it in the Wieża Drużyn (1284 A: 0.045; 0 since 1.12.2026,
+// the author: „usuń z gry karę doświadczenia za grę w przymierzu”), and the creatures grow
 // for every player as before. Its report, its time skip and a full bag go
 // as on an exploration of one's own, and the others do not see it. Before,
 // a leader sent the members free at that moment along, each on an
@@ -223,7 +224,7 @@ function copyOf(classLevel, memberClassLevel) {
 }
 
 // The share of a trip's XP one copy takes and two take, in percent, for the
-// Drużyna's "Jak to działa?" (1284 A: 4.5 and 9).
+// Drużyna's "Jak to działa?" (1284 A: 4.5 and 9; 0 and 0 since 1.12.2026).
 const copiesXp = () => {
   const cost = content().balance.parties.xpCost;
   return { one: Math.round(cost * 1000) / 10, two: Math.round(cost * 2000) / 10 };

@@ -98,8 +98,9 @@ export function partyPartView(part, content) {
 // The share of its fights' XP the one who set out gets on a Drużyna's trip
 // of `players` players, itself counted: each copy of another member beside
 // it takes parties.xpCost, as a player beside it in the Wieża Drużyn does
-// (1284 A, 1.12.2026): a trio 0.91, a duo 0.955. The character's class gets
-// the same XP. Before, from 1274 A (26.11.2026), each other player took
+// (1284 A, 1.12.2026): with 0.045 a trio 0.91, a duo 0.955; since the
+// author's „usuń z gry karę doświadczenia za grę w przymierzu” (1.12.2026)
+// parties.xpCost is 0, so all of it. The character's class gets the same XP. Before, from 1274 A (26.11.2026), each other player took
 // parties.tripXpCost 0.18, as the party skipped its trip's time together.
 /**
  * @param {number} players

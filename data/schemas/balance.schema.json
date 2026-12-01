@@ -1553,7 +1553,7 @@
       "required": ["size", "xpCost", "classSpread", "highClassSpread"],
       "properties": {
         "size": { "type": "integer", "minimum": 2 },
-        "xpCost": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "Część XP z walk, którą zabiera każda kopia członka drużyny obok na jej wyprawie i każdy gracz obok w Wieży Drużyn (1284 A: 0,045)." },
+        "xpCost": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "Część XP z walk, którą zabiera każde echo sprzymierzeńca obok na wyprawie i każdy gracz obok w Wieży Drużyn (1284 A: 0,045; od 1.12.2026 0, bez kary za grę w przymierzu)." },
         "classSpread": { "type": "integer", "minimum": 0, "description": "O ile najwyżej mogą się różnić poziomy klasy dwóch postaci drużyny (30)." },
         "highClassSpread": {
           "type": "object",

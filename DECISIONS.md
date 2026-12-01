@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.71 (1.12.2026): bez kary XP za grę w przymierzu
+
+Autor: „usuń z gry karę doświadczenia za grę w przymierzu”.
+
+1. **Echa nie zabierają XP.** `parties.xpCost` w `data/balance.json` to teraz 0 (od 1284 A było 0,045). Na wyprawie z echami sprzymierzeńców postać dostaje z walk całe XP, tak jak sama, a jej klasa tak samo. Mechanizm (`partyTripXpShare`) zostaje, a test sprawdza go z dawną liczbą.
+2. **Wieża Przymierzy tak samo.** Ta sama liczba liczyła część XP, którą zabiera gracz obok w Wieży Przymierzy, więc i tam nikt nie zabiera już XP. Najemnik z wyprawy sprzed 1.12.2026 też nie.
+3. **Co zostaje.** Stwory dalej rosną z każdym echem obok (`partyStrength`), a XP za walkę zależy tylko od stworów, nie od ich siły: w pomiarze na 40. poziomie (12 wypraw po godzinie) solo, duet i trio zebrały średnio 14 478, 15 055 i 14 429 XP. Towarzysze z Kwater dalej zabierają swoją część (`settlement.companions.xpCost`), bo to nie gra w przymierzu.
+4. **Tekst.** „Jak to działa?” w Przymierzu mówi teraz: „XP, złoto i łupy z wyprawy dostajesz tylko Ty, w całości: echa nie zabierają Ci doświadczenia. Same nic nie zdobywają i nic nie tracą.” Przy niezerowym `xpCost` wraca dawna linijka z procentami.
+
 ## Wersja 0.5.70 (1.12.2026): płatności Google Play włączone w grze
 
 Autor założył w Play Console cztery pakiety (`ps_250`, `ps_500`, `ps_1000`, `ps_2500`, ceny z 808 A, ikony z PixelLab), ma status przedsiębiorcy, konto usługi ma uprawnienia do zamówień, a testerem licencji jest tylko lista „Tylko autor” (tester licencji kupuje testową kartą, a gra i tak daje mu punkty, więc listy graczy nie mogą tam być). `PAYMENTS` w `wrangler.jsonc` to od teraz „google-play”. Przycisk zakupu pokazuje się tylko w aplikacji, której paczka ma Google Play Billing (od kodu wersji 3), więc najpierw tylko w teście wewnętrznym autora, a wszystkim dopiero z wersją produkcyjną. W przeglądarce i w paczkach 1 i 2 nic się nie zmienia.
