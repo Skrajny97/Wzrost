@@ -1,0 +1,14 @@
+{
+  "id": "guild-court",
+  "tool": "pixellab generate-image-v2",
+  "description": "top-down pixel art game map seen from above at a slight angle, bright vivid saturated colours, crisp dark outlines: an old guild stronghold on a rocky hill, an irregular ring of grey stone walls with crenellated battlements following the shape of the hill, several round and square towers of different sizes, a big gatehouse in the middle of the bottom edge with a wooden bridge over a moat, steep grassy and rocky slopes outside the walls going down to a dark forest and a winding river, inside the walls an irregular courtyard on two levels joined by stone steps, winding dirt paths, a few old oaks and birches with their whole crowns inside the picture, a well and a campfire ring, eight empty flat clearings of bare earth for buildings spread naturally over the courtyard, every tree, rock and wall whole and nothing cut at the edges of the picture, no buildings in the clearings, no people, no text",
+  "style": "src/client/art/board-fortress/fortress.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 25
+  },
+  "images": 1
+}
