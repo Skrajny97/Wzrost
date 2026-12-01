@@ -6,7 +6,7 @@
 // trips.js) and left by one called back; an exploration that took a
 // mercenary along still fights beside it (its own options.partners); and
 // the migration settles the Karczma's mercenaries and moves a party's boon
-// to its members (migrations/0177_parties_with_copies.sql).
+// to its members (migrations/0179_parties_with_copies.sql).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -130,7 +130,7 @@ describe('the migration of the new Drużyny (0177)', () => {
   const sql = async (query, ...binds) => (await db()).prepare(query).bind(...binds);
   // Its statements but the column it adds, which the tests' database has.
   const migrate = async () => {
-    const text = readFileSync(new URL('../migrations/0177_parties_with_copies.sql', import.meta.url), 'utf8').replace(/^\s*--.*$/gm, '');
+    const text = readFileSync(new URL('../migrations/0179_parties_with_copies.sql', import.meta.url), 'utf8').replace(/^\s*--.*$/gm, '');
     for (const statement of text.split(';').map((one) => one.trim()).filter((one) => one && !one.startsWith('ALTER'))) await (await sql(statement)).run();
   };
   const player = async (login, name) => {
