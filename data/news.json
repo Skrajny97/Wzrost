@@ -1950,6 +1950,11 @@
       "id": "0.5.58",
       "title": "Wersja 0.5.58",
       "body": "- Mikstury nie biorą już katalizatorów ze stworów. W ich miejsce 18 mikstur bierze jedną rybę, jeden plon albo jedną część na miksturę, np. Odtrutka cebulę, Zwykła mikstura szybkości węgorza, a Wywar kamiennej skóry ścinki. Pracownia pokazuje, ile masz tego w Spiżarni albo w plecaku."
+    },
+    {
+      "id": "0.5.59",
+      "title": "Wersja 0.5.59",
+      "body": "- Obóz: ścieżka nie biegnie już przez zamkniętą bramę i palisadę, tylko kończy się na środku bramy, zimą i latem, także w Warowni."
     }
   ]
 }

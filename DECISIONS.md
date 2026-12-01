@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.59 (1.12.2026): ścieżka obozu kończy się przy bramie
+
+## Ścieżka obozu przy zamkniętej bramie (1.12.2026)
+
+Autor przysłał zrzut zimowego obozu: „drobny błąd ścieżki wychodzącej z obozu w scenie zimowej”.
+
+1. **Przyczyna.** Ścieżki wydeptane w ziemi rysuje kod na obrazku planszy (`paths` w `src/client/camp-art.js`). Droga z dołu zaczynała się przy dolnej krawędzi planszy, więc biegła przez palisadę i zamkniętą bramę trzeciego wyglądu obozu i Warowni. Do tego była kilka pikseli na prawo od środka bramy. Latem ciemna ścieżka ginęła w brązowej drodze z obrazka, a zimą jasna ścieżka na brązowej bramie rzucała się w oczy.
+2. **Poprawka.** Na planszach z zamkniętą bramą, czyli na trzecim wyglądzie obozu i w Warowni, latem i zimą, ścieżki kończą się na górnej krawędzi muru (`GATES` i `pathsAtGate`), a droga z dołu trafia w środek bramy. Za bramą widać drogę z samego obrazka. Plansze pierwszego i drugiego wyglądu nie mają zamkniętej bramy i zostają bez zmian.
+3. **Warownia zimą** ma własną zimową planszę (`board-fortress-winter`), a gra wybiera ją zimą tak samo jak zimowe plansze obozu.
+
 ## Wersja 0.5.58 (1.12.2026): mikstury bez katalizatorów
 
 ## Mikstury bez katalizatorów: ryby, uprawy i części (1.12.2026)
