@@ -1,0 +1,14 @@
+{
+  "id": "guild-den",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, a single isolated object on a plain background, part of a stone stronghold at the edge of a forest, made of grey hewn stone, heavy timber and iron, standing directly on bare ground with no ground tile, base or platform under it, the guild beast's lair: a dark rocky cave mouth in a low hill of grey stone, heavy rusty iron chains and a broken iron cage at its entrance, huge claw marks on the rocks, scattered gnawed bones, two burning torches on poles and a red warning banner, the inside of the cave dark, no creature visible, no people and no figures",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "guild-laboratory",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, a single isolated object on a plain background, part of a stone stronghold at the edge of a forest, made of grey hewn stone, heavy timber and iron, standing directly on bare ground with no ground tile, base or platform under it, the guild laboratory: a tall round tower of grey hewn stone with a wooden upper storey and a conical shingle roof, a small brass telescope and an iron weathervane on top, windows glowing with ice-blue runes, a lean-to workshop at its foot with shelves of glass flasks, a small furnace with a copper alembic and a big wooden workbench with tools, no people and no figures",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
