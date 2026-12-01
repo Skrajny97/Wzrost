@@ -2258,7 +2258,14 @@ export function mountProfessions(container, { params, navigate }) {
                   'span',
                   { class: 'choice-text' },
                   h('span', { class: 'choice-name', text: one.name }),
-                  h('span', { class: 'choice-meta', text: t('od poz. {level} · ok. {count} szt. na godzinę', { level: one.level, count: formatDecimal(one.perHour / sownAfter) }) }),
+                  // How many the Spiżarnia has, as the fish's sheet shows it
+                  // (the author, 1.12.2026: „Przy wybieraniu co się uprawia co
+                  // się łowi itp powinno być widoczne zawsze ile czego jest w
+                  // Spiżarni”).
+                  h('span', {
+                    class: 'choice-meta',
+                    text: `${t('od poz. {level} · ok. {count} szt. na godzinę', { level: one.level, count: formatDecimal(one.perHour / sownAfter) })} · ${t('w Spiżarni: {count}', { count: formatNumber(one.count ?? 0) })}`,
+                  }),
                 ),
                 one.id === picked && icon('check', { size: 18 }),
               ),

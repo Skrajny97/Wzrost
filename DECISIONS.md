@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.56 (1.12.2026): zapas ze Spiżarni przy wyborze rośliny
+
+## Zapas ze Spiżarni przy wyborze rośliny (1.12.2026)
+
+Autor: „Przy wybieraniu co się uprawia co się łowi itp powinno być widoczne zawsze ile czego jest w Spiżarni. Przy łowieniu to jest, ale przy rolnictwie nie na przykład.”
+
+1. **Rolnictwo.** W okienku wyboru rośliny na grządkę każda roślina ma teraz obok poziomu i plonu na godzinę także „w Spiżarni: N”, tak jak ryby przy łowieniu.
+2. **Pozostałe wybory już to pokazują:** ryby („w Spiżarni”), zioła w Zbieractwie („w plecaku”, bo zioła leżą w plecaku) i potrawy w Gotowaniu („w Spiżarni”, także przy składnikach). Górnictwo nie ma wyboru: kopie naraz wszystkie znane minerały.
+
 ## Wersja 0.5.55 (30.11.2026): gotowe przedmioty do plecaka albo do Przechowalni
 
 ## Gotowe przedmioty do plecaka albo do Przechowalni (30.11.2026)

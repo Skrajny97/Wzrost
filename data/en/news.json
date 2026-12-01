@@ -1544,6 +1544,10 @@
     "0.5.55": {
       "title": "Version 0.5.55",
       "body": "- You decide where items from the Workshop and jewelry from the Gem Workshop go. In the Storeroom, pick “To the bag” and finished things go straight into your bag. When it runs out of room, the rest waits in the Storeroom. This also works for the Avatar's work."
+    },
+    "0.5.56": {
+      "title": "Version 0.5.56",
+      "body": "- Farming: when you choose a crop for a plot, you see how many you have in the Pantry, as with fish."
     }
   }
 }

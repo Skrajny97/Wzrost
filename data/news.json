@@ -1935,6 +1935,11 @@
       "id": "0.5.55",
       "title": "Wersja 0.5.55",
       "body": "- Sam decydujesz, gdzie trafiają przedmioty z Warsztatu i biżuteria ze Szlifierni. W Przechowalni wybierz „Do plecaka”, a gotowe rzeczy trafią prosto do plecaka. Gdy zabraknie w nim miejsca, reszta poczeka w Przechowalni. Działa to też przy pracy Awatara."
+    },
+    {
+      "id": "0.5.56",
+      "title": "Wersja 0.5.56",
+      "body": "- Rolnictwo: przy wyborze rośliny na grządkę widać, ile jej masz w Spiżarni, tak jak przy rybach."
     }
   ]
 }
