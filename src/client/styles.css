@@ -8915,6 +8915,77 @@ a.camp-level-button {
   margin: 0 0 8px;
 }
 
+/* The Gildia tab's pinned message (1.12.2026, screens/community.js): a
+   slim bar under the chat's tabs, in sight however far the messages go,
+   with the gold edge of a message that tags the player; its writer's name
+   in gold before its words, two lines at most (a tap shows them whole), and
+   "Odepnij" for the leader and the deputies. */
+.chat-pin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid rgba(217, 180, 90, 0.5);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.chat-pin-open {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-pin-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--gold);
+}
+
+.chat-pin-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.chat-pin-name {
+  color: var(--gold);
+  font-family: var(--font-world);
+  font-weight: 700;
+}
+
+.chat-pin-unpin {
+  flex: none;
+}
+
+/* Its sheet: the writer and the time over the words, who pinned it under
+   them. */
+.chat-pin-head {
+  margin: 0;
+}
+
+.chat-pin-by {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
 /* The guild's board of announcements on top of the Gildia (998.1): the
    newest announcement framed, the ones before folded under it, and the
    field of the leader and the deputies. */

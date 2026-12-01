@@ -1560,6 +1560,10 @@
     "0.5.59": {
       "title": "Version 0.5.59",
       "body": "- Camp: the path no longer runs over the closed gate and the palisade; it ends at the middle of the gate, in winter and summer, in the Fortress too."
+    },
+    "0.5.60": {
+      "title": "Version 0.5.60",
+      "body": "- Guild chat: the leader and the deputies can pin one message. It then stays at the top of the Guild tab, and a tap shows it in full. You pin it from the message's sheet (“Pin”) and unpin it with “Unpin” on the bar."
     }
   }
 }

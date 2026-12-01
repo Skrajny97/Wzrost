@@ -530,8 +530,9 @@ export async function cancelGuildInvite(context) {
 // in no longer theirs to take back (guild-chest.js), a guild left without
 // its leader gets its first deputy as leader, else the member there
 // longest, and a guild left empty goes with its invitations, its channel's
-// messages, its Siedziba's buildings (guild-seat.js) and its chest. Also
-// for a deleted character or account (characters.js, accounts.js).
+// messages and its pinned message (chat.js), its Siedziba's buildings
+// (guild-seat.js) and its chest. Also for a deleted character or account
+// (characters.js, accounts.js).
 export function guildRemoval(db, characters, binds, now) {
   // The channels of a guild gone: its own, its board and its leaders' (998).
   const gone = "(channel LIKE 'guild:%' OR channel LIKE 'notice:%' OR channel LIKE 'lead:%') AND substr(channel, instr(channel, ':') + 1) NOT IN (SELECT CAST(guild_id AS TEXT) FROM guild_members)";
@@ -550,6 +551,8 @@ export function guildRemoval(db, characters, binds, now) {
     db.prepare(`DELETE FROM chat_reports WHERE message_id IN (SELECT id FROM chat_messages WHERE ${gone})`),
     db.prepare(`DELETE FROM chat_mentions WHERE message_id IN (SELECT id FROM chat_messages WHERE ${gone})`),
     db.prepare(`DELETE FROM chat_messages WHERE ${gone}`),
+    // The pinned message of its channel (chat.js, pinChat).
+    db.prepare(`DELETE FROM chat_pins WHERE ${gone}`),
     db.prepare('DELETE FROM guild_seat WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     db.prepare('DELETE FROM guild_seat_donations WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     // The members' Sława of the weeks gone (guild-members.js).

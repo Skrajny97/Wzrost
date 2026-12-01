@@ -42,6 +42,13 @@
 // message's sheet and on a character's sheet does the same. A message that
 // tags the player shows gilded, and the tab of its channel lights until it
 // is read (chat-news.js, src/server/mentions.js).
+//
+// Over the Gildia tab, under the tabs, stands the message its leader or a
+// deputy pinned (1.12.2026, src/server/chat.js pinChat; the author:
+// „funkcja "Przypnij"”): a slim bar with its writer's name and its words,
+// two lines at most, a tap showing them whole. The leader and the deputies
+// pin with "Przypnij" in a message's sheet, their own messages' too, and
+// unpin with "Odepnij"; the others see it with the chat's next asking.
 
 import { chatOrder, ordered, setChatOrder } from '../chat-order.js';
 import { $, fill, h, icon } from '../dom.js';
@@ -348,6 +355,14 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   let conversations = [];
   let messages = [];
   let account = null;
+  // The Gildia tab's pinned message (src/server/chat.js, pinView) and
+  // whether the player pins and unpins there, as its leader or a deputy,
+  // from the tab's last answer.
+  let pin = null;
+  let canPin = false;
+  // How many times the player pinned or unpinned here, so an answer asked
+  // for before that does not bring the pin of before back.
+  let pinned = 0;
   // Whether the tab shown has had its first answer.
   let loaded = false;
   let error = null;
@@ -361,6 +376,9 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   const empty = h('p', { class: 'muted chat-empty', text: t('Wczytywanie…') });
   // Over the leaders' channel, who reads it (998.2).
   const leadNote = h('p', { class: 'muted chat-lead-note', text: t('Kanał lidera i zastępców. Członkowie gildii go nie widzą.'), hidden: true });
+  // The Gildia tab's pinned message, under the tabs (renderPin), so it stays
+  // in sight however far the messages go.
+  const pinBar = h('div', { class: 'chat-pin', hidden: true });
   const placeholder = () => (talk ? t('Do postaci {name}…', { name: talk.name }) : channel.items ? t('Napisz ofertę…') : t('Napisz wiadomość…'));
   // The admin writes links too, their addresses beyond the length shown.
   const admin = Boolean(state.user?.author);
@@ -815,7 +833,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
 
   // On a computer the tabs wrap into rows (styles.css, .chat-tabs--rooms).
   const tabs = h('div', { class: 'chat-tabs chat-tabs--rooms', role: 'tablist', 'aria-label': t('Rozmowy') });
-  fill(bar, tabs);
+  fill(bar, tabs, pinBar);
   fill(container, notices, hidden, room);
 
   // A tab, its light saying "Oznaczono Cię" when a message there tags the
@@ -890,6 +908,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     closeSuggestions();
     messages = [];
     fill(list);
+    pin = null;
+    canPin = false;
     loaded = false;
     error = null;
     delay = chat.pollSeconds.min;
@@ -986,21 +1006,24 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
         stamp,
       ),
       // The admin's message with links: its words with the links to tap, and
-      // a tap beside them opens what can be done with it.
+      // a tap beside them opens what can be done with it. One's own message
+      // opens a sheet only where the player pins it (ownActions).
       hasLink(message)
         ? h(
             'p',
             {
               class: 'chat-text chat-text--linked',
               onClick: (event) => {
-                if (!message.own && !event.target.closest('a')) actions(message);
+                if (event.target.closest('a')) return;
+                if (!message.own) actions(message);
+                else if (pinsHere()) ownActions(message);
               },
             },
             linkedText(message.text).flatMap((part) => (typeof part === 'string' ? withTags(part, message) : [part])),
           )
-        : message.own
+        : message.own && !pinsHere()
           ? h('p', { class: 'chat-text' }, withTags(message.text, message))
-          : h('button', { type: 'button', class: 'chat-text chat-text--button', onClick: () => actions(message) }, withTags(message.text, message)),
+          : h('button', { type: 'button', class: 'chat-text chat-text--button', onClick: () => (message.own ? ownActions(message) : actions(message)) }, withTags(message.text, message)),
       ...translation(message),
       message.items?.length > 0 &&
         h(
@@ -1099,9 +1122,103 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     for (const item of [...list.children]) if (out.has(Number(item.dataset.id))) item.remove();
   }
 
+  // Whether the player pins in the tab shown: the Gildia's, as its leader or
+  // a deputy (canPin).
+  const pinsHere = () => canPin && !talk && channel.id === GUILD.id;
+  // One's own messages drawn anew once the player comes to pin or pins no
+  // more (its role in the guild changed), as only then they open a sheet.
+  function redrawOwn() {
+    messages.forEach((message, index) => {
+      if (message.own && !message.system) list.children[index]?.replaceWith(messageItem(message));
+    });
+  }
+
+  // The pinned message under the tabs, in the Gildia tab only: its writer's
+  // name and its words, two lines at most, a tap showing them whole
+  // (openPin), and "Odepnij" for the leader and the deputies.
+  function renderPin() {
+    const over = !talk && channel.id === GUILD.id ? pin : null;
+    if (!changed('pin', over ? JSON.stringify([over, canPin]) : '')) return;
+    pinBar.hidden = !over;
+    fill(
+      pinBar,
+      over && [
+        h(
+          'button',
+          { type: 'button', class: 'chat-pin-open', title: t('Przypięta wiadomość'), onClick: () => openPin() },
+          icon('banner', { size: 18, className: 'chat-pin-icon' }),
+          h(
+            'span',
+            { class: 'chat-pin-text' },
+            h('span', { class: 'visually-hidden', text: `${t('Przypięta wiadomość')}: ` }),
+            h('span', { class: 'chat-pin-name', text: over.name }),
+            ` ${over.text}`,
+          ),
+        ),
+        canPin && h('button', { type: 'button', class: 'button button--world button--small chat-pin-unpin', text: t('Odepnij'), onClick: (event) => withButton(event.currentTarget, unpin) }),
+      ],
+    );
+  }
+
+  // The pinned message whole, in a sheet: its writer and time, its words,
+  // who pinned it and when, and "Odepnij" for the leader and the deputies.
+  function openPin() {
+    if (!pin) return;
+    const when = (ms) => dateTimeFormat.format(new Date(ms));
+    openSheet(
+      h('h2', { class: 'sheet-title chat-sheet', text: t('Przypięta wiadomość') }),
+      h(
+        'p',
+        { class: 'chat-head chat-pin-head' },
+        h('span', { class: 'chat-pin-name', text: pin.name }),
+        h('time', { class: 'chat-time', datetime: new Date(pin.createdAt).toISOString(), text: when(pin.createdAt) }),
+      ),
+      h('p', { class: 'sheet-text chat-sheet-text', text: pin.text }),
+      h('p', {
+        class: 'muted chat-pin-by',
+        text: pin.pinnedBy ? t('Przypięta przez: {name} · {time}', { name: pin.pinnedBy, time: when(pin.pinnedAt) }) : t('Przypięta: {time}', { time: when(pin.pinnedAt) }),
+      }),
+      canPin && h('div', { class: 'chat-sheet-actions' }, unpinAction()),
+    );
+  }
+
+  async function pinMessage(message) {
+    ({ pin } = await call('POST', '/api/chat/pin', { messageId: message.id }));
+    pinned += 1;
+    closeSheet();
+    render();
+    toast(t('Wiadomość przypięta.'));
+  }
+  async function unpin() {
+    await call('POST', '/api/chat/unpin', { channel: GUILD.id });
+    pin = null;
+    pinned += 1;
+    render();
+    toast(t('Wiadomość odpięta.'));
+  }
+  const unpinAction = () =>
+    act(t('Odepnij'), async () => {
+      await unpin();
+      closeSheet();
+    });
+  // "Przypnij" in a message's sheet where the player pins (pinsHere), while
+  // it may write, as the server asks; "Odepnij" for the message pinned now.
+  const pinAction = (message) =>
+    pinsHere() && !message.system && (pin?.messageId === message.id ? unpinAction() : canWrite() && act(t('Przypnij'), () => pinMessage(message)));
+
+  // The sheet of one's own message in the Gildia tab, for its leader and
+  // deputies: "Przypnij" (or "Odepnij").
+  function ownActions(message) {
+    openSheet(
+      h('h2', { class: 'sheet-title chat-sheet', text: message.name }),
+      h('p', { class: 'sheet-text chat-sheet-text', text: message.text }),
+      h('div', { class: 'chat-sheet-actions' }, pinAction(message)),
+    );
+  }
+
   // Each part changes only when what it shows changes, so the typed message,
   // an open list or a pressed button stay as they are between askings.
-  const shown = { notices: null, footer: null, hidden: null };
+  const shown = { notices: null, footer: null, hidden: null, pin: null };
   const changed = (part, key) => shown[part] !== key && ((shown[part] = key), true);
 
   function render() {
@@ -1120,6 +1237,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       );
     }
     leadNote.hidden = Boolean(talk) || channel.id !== LEAD.id;
+    renderPin();
     empty.hidden = messages.length > 0;
     empty.textContent = !loaded
       ? t('Wczytywanie…')
@@ -1226,6 +1344,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       h(
         'div',
         { class: 'chat-sheet-actions' },
+        // First for the guild's leader and deputies in the Gildia tab.
+        pinAction(message),
         act(t('Zobacz postać'), () => openProfile(message.name, { mention: tag })),
         // "@" and the name in this tab's line, while the player may write.
         canWrite() &&
@@ -1348,6 +1468,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     clearTimeout(timer);
     const asked = talk;
     const askedChannel = channel;
+    const askedPin = pinned;
     let answer = null;
     let failure = null;
     try {
@@ -1380,6 +1501,14 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       error = failure.message;
       delay = chat.pollSeconds.max;
     } else {
+      // The Gildia tab's pin, unless the player pinned or unpinned since it
+      // was asked for, and whether the player pins there, before the
+      // messages: one's own open a sheet only where one pins.
+      if (askedPin === pinned) pin = answer.pin ?? null;
+      if (Boolean(answer.canPin) !== canPin) {
+        canPin = Boolean(answer.canPin);
+        redrawOwn();
+      }
       drop(answer.hidden);
       const fresh = add(answer.messages);
       delay = fresh ? chat.pollSeconds.min : Math.min(delay + 2, chat.pollSeconds.max);

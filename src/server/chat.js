@@ -21,7 +21,8 @@
 // panel; the chat marks their characters. "@" and a character's whole name
 // tag it in a message (mentions.js). Where English is on, a message in the
 // other language than the reader's has "A→ Przetłumacz", a machine's
-// translation (translate.js).
+// translation (translate.js). A guild's leader and its deputies pin one
+// message of its channel over the Gildia tab (pinChat).
 
 import { isUnlocked, itemView, knownStack, materialView, questPeriod } from '../engine/index.js';
 import { isAuthor } from './author.js';
@@ -152,6 +153,31 @@ function groupChannelFor(db, character, asked, writing = false, role = null) {
   if (asked === STAFF) return staffChannelFor(role);
   return null;
 }
+// The pinned message of a guild's channel (1.12.2026; a player: „Brakuje
+// opcji aby Lider i Vice gildii miał możliwość podwieszać wiadomości
+// bezpośrednio na czacie Gildii”, the author: „funkcja "Przypnij"”;
+// chat_pins, migration 0178): one for the guild at a time, over its Gildia
+// tab, pinned and unpinned by its leader and deputies. It keeps a copy of
+// the message, as the channel keeps its last messages only, and shows its
+// writer's name now; a reader who hides the writer does not see it. A
+// message taken down goes from it (reportChat, moderateChat), and a guild
+// gone takes it along (guilds.js, guildRemoval).
+const pinOf = (db, channel, userId) =>
+  db
+    .prepare(
+      `SELECT p.message_id, COALESCE(c.name, p.name) AS name, p.text, p.created_at, p.pinned_at, b.name AS pinned_by_name
+       FROM chat_pins p LEFT JOIN characters c ON c.id = p.character_id LEFT JOIN characters b ON b.id = p.pinned_by
+       WHERE p.channel = ? AND p.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?)`,
+    )
+    .bind(channel, userId);
+// The pin as the page shows it: an admin's links as their labels, as in a
+// message's sheet (shownText).
+const pinView = (row) =>
+  row ? { messageId: row.message_id, name: row.name, text: shownText(row.text), createdAt: row.created_at, pinnedBy: row.pinned_by_name ?? null, pinnedAt: row.pinned_at } : null;
+// SQL true while the character (bound twice: its id, then its guild's id)
+// leads the guild, as its leader or a deputy, at the moment of the write.
+const LEADS_NOW = "EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND role IN ('leader', 'deputy'))";
+
 // The messages between two characters, either way (`m` is chat_messages).
 const PAIR = '((m.character_id = ? AND m.recipient_id = ?) OR (m.character_id = ? AND m.recipient_id = ?))';
 const pairOf = (one, other) => [one, other, other, one];
@@ -422,6 +448,10 @@ async function requireAdmin(context) {
 // players this one hides, and of the messages the page shows (from `from`
 // to `after`) the ones taken down since, with the private conversations for
 // the tabs. The moderation also hears how many messages wait in the reports.
+// The guild's channel comes with its pinned message (`pin`, pinView, or
+// null) and whether the reader pins and unpins there (`canPin`), as its
+// leader or a deputy; the page asks every few seconds, so a pin reaches the
+// whole guild with its next asking.
 export async function readChat(context) {
   const { session, character, account, role, db } = await requireChatter(context);
   const url = new URL(context.request.url);
@@ -437,7 +467,9 @@ export async function readChat(context) {
   const after = whole(url.searchParams.get('after'));
   const from = whole(url.searchParams.get('from'));
   const { userId } = session;
-  const [messages, hidden, blocked, reports, conversations] = await db.batch([
+  // The guild's own channel, whose pin comes along.
+  const pinned = !other && asked === GUILD ? group : null;
+  const [messages, hidden, blocked, reports, conversations, pin, member] = await db.batch([
     db
       .prepare(
         `SELECT m.id, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
@@ -451,6 +483,7 @@ export async function readChat(context) {
     blockedList(db, userId),
     db.prepare(role ? 'SELECT COUNT(DISTINCT message_id) AS count FROM chat_reports WHERE closed_at IS NULL' : 'SELECT NULL AS count'),
     conversationsOf(db, userId, character.id),
+    ...(pinned ? [pinOf(db, pinned, userId), db.prepare('SELECT role FROM guild_members WHERE character_id = ?').bind(character.id)] : []),
   ]);
   return json({
     channel: other ? PRIVATE : group ? asked : channel.id,
@@ -463,6 +496,7 @@ export async function readChat(context) {
     blocked: blocked.results,
     role,
     reports: role ? reports.results[0].count : undefined,
+    ...(pinned && { pin: pinView(pin.results[0]), canPin: leadsGuild(member.results[0]) }),
   });
 }
 
@@ -823,7 +857,7 @@ async function namedMessage(db, body, character = null) {
 
 // POST /api/chat/report {messageId}: a report for the moderation, once per
 // player and message; enough reports take the message down until the
-// moderation decides.
+// moderation decides, and off the pin of its guild's channel.
 export async function reportChat(context) {
   const { session, character, db } = await requireChatter(context);
   const message = await namedMessage(db, await readJson(context.request), character);
@@ -837,6 +871,7 @@ export async function reportChat(context) {
            AND (SELECT COUNT(*) FROM chat_reports WHERE message_id = ? AND closed_at IS NULL) >= ?`,
       )
       .bind(context.now, message.id, message.id, content().chat.rules.hideAfterReports),
+    db.prepare('DELETE FROM chat_pins WHERE message_id = ? AND EXISTS (SELECT 1 FROM chat_messages WHERE id = ? AND hidden_at IS NOT NULL)').bind(message.id, message.id),
   ]);
   return json({ text: t('Zgłoszono. Moderacja sprawdzi tę wiadomość.') });
 }
@@ -861,6 +896,57 @@ export async function unblockInChat(context) {
   const body = await readJson(context.request);
   if (Number.isInteger(body.id)) await db.prepare('DELETE FROM chat_blocks WHERE id = ? AND user_id = ?').bind(body.id, session.userId).run();
   return json({ blocked: (await blockedList(db, session.userId).all()).results });
+}
+
+const pinRefused = () => new ApiError(403, 'no_lead', 'Przypinać i odpinać wiadomości mogą lider i zastępcy.');
+const pinChanged = () => new ApiError(409, 'guild_changed', 'Gildia zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
+
+// POST /api/chat/pin {messageId}: the guild's leader or a deputy pins a
+// message of the guild's channel over its Gildia tab, in place of the one
+// pinned before (the guild has one), with the rules of the chat accepted
+// and not silenced, as for a message of its own. Not a line of the System,
+// which each member reads in its own language, nor a message taken down.
+// The copy is made from the message as it is at the write, while the
+// character still leads (LEADS_NOW): of a pin and a removal at once, either
+// lands whole.
+export async function pinChat(context) {
+  const { session, character, account, db } = await requireChatter(context);
+  const now = context.now;
+  const message = await namedMessage(db, await readJson(context.request), character);
+  const guild = await guildOf(db, character.id);
+  const channel = guild && guildChannel(guild.id);
+  if (message.hidden_at !== null) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');
+  if (message.channel !== channel) throw new ApiError(400, 'pin_channel', 'Przypiąć można tylko wiadomość z kanału Gildia.');
+  if (!leadsGuild(guild)) throw pinRefused();
+  if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie przypniesz.');
+  if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
+  if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
+  const saved = await db
+    .prepare(
+      `INSERT OR REPLACE INTO chat_pins (channel, message_id, user_id, character_id, name, text, created_at, pinned_by, pinned_at)
+       SELECT m.channel, m.id, m.user_id, m.character_id, m.name, m.text, m.created_at, ?, ?
+       FROM chat_messages m WHERE m.id = ? AND m.channel = ? AND m.hidden_at IS NULL AND m.system = 0 AND ${LEADS_NOW}`,
+    )
+    .bind(character.id, now, message.id, channel, character.id, guild.id)
+    .run();
+  if (saved.meta.changes !== 1) throw pinChanged();
+  return json({ pin: pinView(await pinOf(db, channel, session.userId).first()) });
+}
+
+// POST /api/chat/unpin {channel: "guild"}: the guild's leader or a deputy
+// takes the pin off its channel; none there, nothing changes.
+export async function unpinChat(context) {
+  const { character, db } = await requireChatter(context);
+  const body = await readJson(context.request);
+  if (body.channel !== GUILD) throw new ApiError(400, 'pin_channel', 'Przypięta wiadomość jest tylko w kanale Gildia.');
+  const guild = await guildOf(db, character.id);
+  if (!guild) throw new ApiError(403, 'no_guild', 'Nie należysz do gildii.');
+  if (!leadsGuild(guild)) throw pinRefused();
+  const channel = guildChannel(guild.id);
+  const removed = await db.prepare(`DELETE FROM chat_pins WHERE channel = ? AND ${LEADS_NOW}`).bind(channel, character.id, guild.id).run();
+  // Not removed: no pin there, or the character no longer leads.
+  if (removed.meta.changes === 0 && (await db.prepare('SELECT 1 AS pinned FROM chat_pins WHERE channel = ?').bind(channel).first())) throw pinChanged();
+  return json({ pin: null });
 }
 
 // GET /api/chat/reports: for the moderation, the messages with reports not
@@ -898,8 +984,9 @@ export async function chatReports(context) {
 }
 
 // POST /api/chat/moderate {messageId, action}: the moderation's decision on
-// a message. "hide" takes it down, "keep" brings it back, and both close its
-// reports; "muteDay" and "muteForever" silence the account that wrote it. A
+// a message. "hide" takes it down, also off the pin of its guild's channel,
+// "keep" brings it back (not onto the pin), and both close its reports;
+// "muteDay" and "muteForever" silence the account that wrote it. A
 // moderator decides on no message of the admin or of another moderator.
 export async function moderateChat(context) {
   const { role, db } = await requireModeration(context);
@@ -910,7 +997,7 @@ export async function moderateChat(context) {
   const close = db.prepare('UPDATE chat_reports SET closed_at = ? WHERE message_id = ? AND closed_at IS NULL').bind(now, message.id);
   const mute = (until) => [db.prepare('UPDATE users SET chat_muted_until = MAX(COALESCE(chat_muted_until, 0), ?) WHERE id = ?').bind(until, message.user_id)];
   const actions = {
-    hide: () => [db.prepare('UPDATE chat_messages SET hidden_at = COALESCE(hidden_at, ?) WHERE id = ?').bind(now, message.id), close],
+    hide: () => [db.prepare('UPDATE chat_messages SET hidden_at = COALESCE(hidden_at, ?) WHERE id = ?').bind(now, message.id), close, db.prepare('DELETE FROM chat_pins WHERE message_id = ?').bind(message.id)],
     keep: () => [db.prepare('UPDATE chat_messages SET hidden_at = NULL WHERE id = ?').bind(message.id), close],
     muteDay: () => mute(now + DAY),
     muteForever: () => mute(FOREVER),
