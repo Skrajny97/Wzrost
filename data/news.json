@@ -2015,6 +2015,11 @@
       "id": "0.5.72",
       "title": "Wersja 0.5.72",
       "body": "- Towarzysze z Kwater nie zabierają Ci już XP. Z towarzyszami dostajesz z walk całe XP, tyle co w pojedynkę: na wyprawach, w Wieżach, w Sali prób i w zdarzeniach."
+    },
+    {
+      "id": "0.5.73",
+      "title": "Wersja 0.5.73",
+      "body": "- Naprawiony błąd: odebranie okienka w kalendarzu Szczodrych Godów kasowało dzisiejszy postęp zimowych zadań, np. gałązki jodły zebrane na wyprawie. Teraz postęp zostaje."
     }
   ]
 }
