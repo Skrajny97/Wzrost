@@ -983,7 +983,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                 h('span', { class: 'tavern-candidate-name', text: t('{name}, {className}, poz. {level}', { name: candidate.name, className: candidate.className, level: candidate.level }) }),
                 h('span', { class: 'tavern-candidate-price', text: t('{gold} zł.', { gold: formatNumber(candidate.price) }) }),
               ),
-              companionCard(candidate, hire(candidate), apply),
+              companionCard(candidate, hire(candidate)),
             ),
           ),
       redrawRow,

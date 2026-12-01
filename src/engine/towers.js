@@ -26,7 +26,7 @@
 
 import { combatantView, fightingClassLevel, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
-import { companionCombatant, companionForm, trackerMaterials } from './companions.js';
+import { companionAt, companionCombatant, companionForm, trackerMaterials } from './companions.js';
 import { addCounts, materialDrops, materialsText, stackKey } from './crafting.js';
 import { championItemRarity, encounterCombatants, encountersFor, expectedExploration, explorationPace } from './hunt.js';
 import { itemName, randomItem } from './items.js';
@@ -257,7 +257,7 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     // The character's companions, stronger by its own class level
     // (companionBoost in companions.js).
     ...companions.map((companion, index) =>
-      inTower(companionCombatant(companion, /** @type {any} */ ({ area, id: `a${index + 1}`, classLevel: character.classLevel ?? 0 }), content), companionForm(companion, content)?.id),
+      inTower(companionCombatant(companion, /** @type {any} */ ({ area, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }), content), companionForm(companionAt(companion, character, content), content)?.id),
     ),
   ];
   // Alone on a floor (the Wieża Solo), the monsters have only a share of the

@@ -160,14 +160,18 @@ describe('the blow base from the weapon and the main stat', () => {
     }
   });
 
-  test('fists and the companions as before', () => {
+  test('fists as before; the companions as a character since 1287 B', () => {
     const player = playerOf('realistic', 'warrior', 120, content, 0);
     const bare = { ...player, equipped: player.equipped.filter((item) => item.slot !== 'weapon') };
     assert.equal(blow(bare, content), blow(bare, before));
+    // A companion wears all a character wears at the character's levels
+    // (1287 B), so its blow takes the main stat's share as a character's
+    // (statBase), no longer all from its weapon.
     for (const companion of companionsOf(player.plan, 120, 0, content)) {
-      const now = companionCombatant(companion, { classLevel: player.character.classLevel }, content);
-      const was = companionCombatant(companion, { classLevel: player.character.classLevel }, before);
-      assert.deepEqual([now.weapon.min, now.weapon.max], [was.weapon.min, was.weapon.max], companion.classId);
+      const at = { level: player.character.level, classLevel: player.character.classLevel };
+      const now = companionCombatant(companion, at, content);
+      const was = companionCombatant(companion, at, before);
+      assert.notDeepEqual([now.weapon.min, now.weapon.max], [was.weapon.min, was.weapon.max], companion.classId);
     }
   });
 

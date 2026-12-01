@@ -427,8 +427,8 @@ describe('the week outside fights', () => {
     assert.deepEqual(reward({ week: week('reputation', 100) }), { merchants: 15 });
     // The companions' relation: the time together and the talks.
     const [candidate] = drawCandidates({ character, seed: 'bond' }, NOW, content);
-    const together = companionAfterHunt(candidate, { xp: 10, fainted: false, minutes: 120, week: week('reputation', 100) }, 20, content);
-    close(together.relation, 2 * companionAfterHunt(candidate, { xp: 10, fainted: false, minutes: 120 }, 20, content).relation);
+    const together = companionAfterHunt(candidate, { fainted: false, minutes: 120, week: week('reputation', 100) }, content);
+    close(together.relation, 2 * companionAfterHunt(candidate, { fainted: false, minutes: 120 }, content).relation);
     const talk = talkWith(candidate, { seed: 's', now: NOW, week: week('reputation', 100) }, content);
     assert.equal(talk.talk.points, 2 * content.settlement.companions.relation.talk);
     assert.equal(talk.companion.relation, 2 * content.settlement.companions.relation.talk);

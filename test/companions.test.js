@@ -1,9 +1,10 @@
 // Companions (the Osada, part II): the Karczma's four candidates a week, the
 // price the relation with the innkeeper sets, a companion in the fights of
-// an exploration, its XP and its wounds, which heal with the character's
-// rest, hiring one through the API, its profession's gift of the week, the
-// items it gets from the bag and their upgrades on the Kowadło, and
-// "Zostań w kwaterze".
+// an exploration at its character's levels (1287 B), its wounds, which heal
+// with the character's rest, hiring one through the API, its profession's
+// gift of the week, the items it gets from the bag for every slot of the
+// character's but the Rdzeń and their upgrades on the Kowadło, what an item
+// would change in its numbers (1288), and "Zostań w kwaterze".
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,14 +13,16 @@ import { beforeEach, describe, test } from 'node:test';
 import {
   candidateRedraw,
   companionAfterHunt,
+  companionAt,
   companionCombatant,
+  companionForm,
   companionGift,
   companionGoes,
   companionReady,
+  companionSkillLevel,
   companionStays,
-  companionTrained,
-  companionTraining,
-  companionXp,
+  companionValues,
+  companionWearBlock,
   createRng,
   drawCandidates,
   estimateThreat,
@@ -49,7 +52,8 @@ describe('companions in the engine', () => {
     assert.notDeepEqual(drawCandidates({ character, seed: 's' }, NOW + WEEK, content), candidates);
     assert.equal(new Set(candidates.map((candidate) => candidate.name)).size, candidates.length);
     for (const candidate of candidates) {
-      assert.ok(candidate.level >= character.level + tuning.levelSpread[0] && candidate.level <= character.level + tuning.levelSpread[1]);
+      // At the character's level (1287 B: it fights at the character's levels).
+      assert.equal(candidate.level, character.level);
       assert.ok(candidate.traits.length === 2 || candidate.traits.length === 3);
       assert.equal(new Set(candidate.traits).size, candidate.traits.length);
       assert.equal(candidate.skills.length, 2);
@@ -80,7 +84,7 @@ describe('companions in the engine', () => {
     assert.equal(tough.companion, true);
   });
 
-  test('a companion fights beside the character, the same way for the same seed, and gains XP faster below the character', () => {
+  test('a companion fights beside the character, the same way for the same seed, and gains no XP of its own (1287 B)', () => {
     const candidates = drawCandidates({ character, seed: 's' }, NOW, content);
     const hunt = { character, equipped: [], name: 'Próba', areaId: 'boar-thicket', minutes: 60, seed: 'abc' };
     const party = simulateHunt({ ...hunt, companions: [candidates[0]] }, content);
@@ -89,23 +93,76 @@ describe('companions in the engine', () => {
     assert.equal(party.fights[0].allies[1].name, candidates[0].name);
     assert.equal(party.companions[0].id, candidates[0].id);
     assert.equal(simulateHunt(hunt, content).companions, undefined);
+    // The level it was stored with counts for nothing: it fights at the
+    // character's levels.
+    assert.deepEqual(simulateHunt({ ...hunt, companions: [{ ...candidates[0], level: 3 }] }, content), party);
     // Each companion along takes xpCost of the character's XP (235 B): the
     // same hunt without that cost has the same fights and 3% more XP.
     const free = { ...content, settlement: { ...content.settlement, companions: { ...tuning, xpCost: 0 } } };
     const full = simulateHunt({ ...hunt, companions: [candidates[0]] }, free);
     assert.ok(full.xp > 0);
     assert.ok(Math.abs(party.xp - full.xp * (1 - tuning.xpCost)) <= full.fights.length, `${full.xp} → ${party.xp}`);
-    const below = { ...candidates[0], level: character.level - 5 };
-    assert.equal(companionXp(below, 1000, character.level, content), Math.round(1000 * tuning.xpShare * (1 + tuning.catchUp * 5)));
-    const after = companionAfterHunt(below, { xp: 100000, fainted: false }, character.level, content);
-    assert.ok(after.level > below.level);
+    // After it: the relation of the hour together, no XP and no level.
+    const after = companionAfterHunt(candidates[0], { fainted: false, minutes: 60 }, content);
+    assert.deepEqual([after.level, after.xp], [candidates[0].level, candidates[0].xp]);
+    assert.equal(after.relation, content.settlement.companions.relation.perHour);
     assert.equal(after.wounded, undefined);
     // Fainted, it is wounded until the character has rested to full HP.
-    const hurt = companionAfterHunt(below, { xp: 0, fainted: true }, character.level, content);
+    const hurt = companionAfterHunt(candidates[0], { fainted: true }, content);
     assert.equal(hurt.wounded, true);
     assert.equal(companionReady(hurt, false), false);
     assert.equal(companionReady(hurt, true), true);
     assert.equal(companionReady(after, false), true);
+  });
+
+  test("a companion counts at its character's level and class level, whatever level it was hired at: its points, HP, form and skills (1287 B)", () => {
+    const [candidate] = drawCandidates({ character, seed: 's' }, NOW, content);
+    const owner = { level: 60, classLevel: 75 };
+    assert.deepEqual(companionCombatant({ ...candidate, level: 10 }, owner, content), companionCombatant({ ...candidate, level: 59 }, owner, content));
+    const at = companionAt({ ...candidate, level: 10 }, owner, content);
+    assert.deepEqual([at.level, at.classLevel], [60, 75]);
+    // More HP and a stronger blow at higher levels of its character.
+    const low = companionValues(candidate, { level: 25, classLevel: 25 }, content);
+    const high = companionValues(candidate, owner, content);
+    assert.ok(high.maxHp > low.maxHp && high.damage > low.damage, `${low.maxHp} → ${high.maxHp}`);
+    // Its form by the character's class level, along the path of its first skill.
+    assert.equal(companionForm(companionAt(candidate, { level: 45, classLevel: 49 }, content), content), null);
+    assert.equal(companionForm(companionAt(candidate, { level: 45, classLevel: 50 }, content), content).path, candidate.skills[0]);
+    // Its skills one level more every 2 class levels (skillStep, 1287 B; 4 before).
+    assert.equal(tuning.skillStep, 2);
+    const skill = content.skillsById[candidate.skills[0]];
+    assert.deepEqual(
+      [skill.classLevel, skill.classLevel + 1, skill.classLevel + 2, skill.classLevel + 5].map((classLevel) => companionSkillLevel(skill.id, classLevel, content)),
+      [1, 1, 2, 3],
+    );
+  });
+
+  test("a form taking another class's gear wears its own: its worn weapon made into the form's, and the form's weapons put on from the bag (1289)", () => {
+    const rng = createRng('regear');
+    const path = content.evolutionsById.inquisitor.path;
+    const other = content.skills.find((skill) => skill.classId === 'cleric' && !skill.evolution && skill.id !== path).id;
+    const cleric = { id: 'c', name: 'Bogna', appearance: 'female', classId: 'cleric', traits: [], skills: [path, other], profession: 'gathering', story: 0, relation: 0 };
+    const family = (id) => content.bases.find((base) => (base.family ?? base.id) === id);
+    const aspergillum = generateItem({ baseId: family(content.classesById.cleric.weapons[0]).id, level: 100, rarityId: 'rare' }, rng, content);
+    const sword = generateItem({ baseId: family('sword').id, level: 100, rarityId: 'rare' }, rng, content);
+    const owner = { level: 100, classLevel: 120 };
+    // Below class level 100 the Inkwizytor, with the Kleryk's kropidło.
+    const before = companionAt({ ...cleric, gear: [{ ...aspergillum, upgrade: 5 }] }, { level: 85, classLevel: 99 }, content);
+    assert.equal(companionForm(before, content).id, 'inquisitor');
+    assert.equal(before.gear[0].base, aspergillum.base);
+    // From 100 the Wielki Inkwizytor: the kropidło made into a miecz, its upgrade kept.
+    const at = companionAt({ ...cleric, gear: [{ ...aspergillum, upgrade: 5 }] }, owner, content);
+    assert.equal(companionForm(at, content).id, 'grand-inquisitor');
+    assert.equal(content.basesById[at.gear[0].base].family ?? at.gear[0].base, 'sword');
+    assert.deepEqual([at.gear[0].upgrade, at.gear[0].regeared.from], [5, aspergillum.base]);
+    // It fights with it as with a miecz of its own, not at a share of its blow.
+    const regeared = companionCombatant({ ...cleric, gear: [{ ...aspergillum, upgrade: 5 }] }, owner, content);
+    const own = companionCombatant({ ...cleric, gear: [at.gear[0]] }, owner, content);
+    assert.deepEqual([regeared.weapon.min, regeared.weapon.max], [own.weapon.min, own.weapon.max]);
+    // The form's weapons go on from the bag, the kropidło no longer does.
+    assert.equal(companionWearBlock(cleric, sword, content, owner), null);
+    assert.equal(companionWearBlock(cleric, aspergillum, content, owner).code, 'wrong_class');
+    assert.equal(companionWearBlock(cleric, sword, content, { level: 85, classLevel: 99 }).code, 'wrong_class');
   });
 
   test('one told to stay in the Kwatery goes on no exploration, nor does any while the character is in a Drużyna', () => {
@@ -141,31 +198,11 @@ describe('companions in the engine', () => {
     assert.deepEqual([he.stays, companionStays(he), companionStays(he, true)], [undefined, false, true]);
   });
 
-  test('training: a level for 25 gold times the level it goes up to, ten times a day (from 20.11.2026; three before), up to the character\'s level less three (829 B)', () => {
-    const { goldPerLevel, perDay, belowCharacter } = tuning.training;
-    assert.deepEqual([goldPerLevel, perDay, belowCharacter], [25, 10, 3]);
-    const [candidate] = drawCandidates({ character, seed: 's' }, NOW, content);
-    const companion = { ...candidate, level: 50, xp: 1234 };
-    // From 50 to 51: 1275 gold (the author's example, 829).
-    assert.deepEqual(companionTraining(companion, 60, NOW, content), { price: 1275, level: 51, cap: 57, left: 10, perDay: 10, below: 3, block: null });
-    // A level the same as one earned, its XP to the next from nothing, the
-    // day's trainings counted.
-    const day = questPeriod('daily', NOW, content).key;
-    let trained = companionTrained(companion, NOW, content);
-    assert.deepEqual(trained.trained, { day, count: 1 });
-    assert.deepEqual([trained.level, trained.xp, trained.trained.count], [51, 0, 1]);
-    assert.deepEqual({ ...trained, level: 50, xp: 1234, trained: undefined }, { ...companion, trained: undefined });
-    for (let more = 1; more < 10; more += 1) trained = companionTrained(trained, NOW, content);
-    assert.deepEqual([trained.level, trained.trained], [60, { day, count: 10 }]);
-    assert.deepEqual(companionTraining(trained, 80, NOW, content), { price: 1525, level: 61, cap: 77, left: 0, perDay: 10, below: 3, block: 'day' });
-    // The next day ten more.
-    const tomorrow = companionTraining(trained, 80, NOW + 86400000, content);
-    assert.deepEqual([tomorrow.left, tomorrow.block], [10, null]);
-    assert.equal(companionTrained(trained, NOW + 86400000, content).trained.count, 1);
-    // At the character's level less three, no more.
-    assert.equal(companionTraining({ ...companion, level: 57 }, 60, NOW, content).block, 'cap');
-    assert.equal(companionTraining({ ...companion, level: 59 }, 60, NOW, content).block, 'cap');
-    assert.equal(companionTraining({ ...companion, level: 56 }, 60, NOW, content).block, null);
+  test('no paid training any more (1287 B): its data is gone', () => {
+    assert.equal(tuning.training, undefined);
+    assert.equal(tuning.xpShare, undefined);
+    assert.equal(tuning.catchUp, undefined);
+    assert.equal(tuning.levelSpread, undefined);
   });
 
   test("an upgrade on a companion changes only the item in its place: the level and the try's seed, or the item gone when it broke", () => {
@@ -365,7 +402,8 @@ describe('companions through the API', () => {
     view = hired.data.settlement.companions;
     assert.deepEqual(view.hired.map((companion) => companion.id), [first.id]);
     assert.equal(view.candidates.length, tuning.candidates - 1);
-    // It goes on the next exploration and gains XP from it.
+    // It goes on the next exploration and gains the relation of the time
+    // together from it, no XP: it fights at the character's levels (1287 B).
     await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 5 } });
     const options = JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options);
     assert.deepEqual(options.companions.map((companion) => companion.id), [first.id]);
@@ -373,7 +411,8 @@ describe('companions through the API', () => {
     const claimed = await call('POST', '/api/hunts/claim', { cookie });
     assert.equal(claimed.status, 200);
     const after = (await settlement()).companions.hired[0];
-    assert.ok(after.xp > 0 || after.level > first.level);
+    assert.deepEqual([after.level, after.classLevel, after.xp], [25, 25, undefined]);
+    assert.ok(after.bond.points > 0);
     // Dismissed, it leaves and does not come back as a candidate this week.
     const dismissed = await call('POST', '/api/settlement/dismiss', { cookie, body: { companionId: first.id } });
     assert.equal(dismissed.data.settlement.companions.hired.length, 0);
@@ -450,65 +489,81 @@ describe('companions through the API', () => {
     assert.equal(taken.data.character.bagUsed, bagCapacity);
   });
 
-  test('items of its class and one piece of jewellery from the bag go on the companion, what it wore goes back, and it gives them back when dismissed (108 A)', async () => {
+  test("items for every slot of the character's but the Rdzeń go on the companion from the bag, by the character's rules at its levels; what it wore goes back, and it gives them back when dismissed (1287 B)", async () => {
     const [candidate] = (await settlement()).companions.candidates;
     await call('POST', '/api/settlement/hire', { cookie, body: { candidateId: candidate.id } });
     const database = await db();
     const rng = createRng('gear');
     const cls = content.classesById[candidate.classId];
-    const familyBase = (family) => content.bases.find((base) => (base.family ?? base.id) === family && !(base.classLevel > candidate.level));
+    const familyBase = (family) => content.bases.find((base) => (base.family ?? base.id) === family && !(base.classLevel > 25));
     const other = content.bases.find((base) => base.slot === 'weapon' && !cls.weapons.includes(base.family ?? base.id));
-    const put = async (base) => {
-      const item = generateItem({ baseId: base.id, level: candidate.level }, rng, content);
+    const put = async (base, level = 25) => {
+      const item = generateItem({ baseId: base.id, level }, rng, content);
       const { meta } = await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify(item)).run();
       return meta.last_row_id;
     };
     const weapon = await put(familyBase(cls.weapons.at(-1)));
-    const talisman = await put(content.bases.find((base) => base.slot === 'talisman'));
-    // The author: "zmień by towarzysze mogli nosić bizuterie ogolnie czyli
-    // amulety i pierscienie tez a nie sam talizman", and then "albo Amulet
-    // albo Pierścień albo Talizman a nie wszystko na raz".
-    const amulet = await put(content.bases.find((base) => base.slot === 'amulet'));
-    const ring = await put(content.bases.find((base) => base.slot === 'ring'));
+    const [talisman, amulet, ring] = await Promise.all(['talisman', 'amulet', 'ring'].map((slot) => put(content.bases.find((base) => base.slot === slot))));
+    const boots = await put(content.basesById.boots);
     const wrong = await put(other);
+    // Above the level lock of the character's levels (25): not yet.
+    const high = await put(familyBase(cls.weapons[0]), 120);
     const bagCount = async () => (await database.prepare('SELECT COUNT(*) AS n FROM items WHERE slot IS NULL').first()).n;
     let hired = (await settlement()).companions.hired[0];
-    assert.deepEqual(hired.wear.map((place) => place.slot), ['weapon', 'chest', 'jewelry']);
-    assert.deepEqual(hired.wear.map((place) => place.slotName), ['Broń', 'Pancerz', 'Biżuteria']);
-    assert.equal(hired.wear[2].item, null);
-    assert.ok([weapon, talisman, amulet, ring].every((id) => hired.wearable.includes(id)) && !hired.wearable.includes(wrong));
+    const slots = content.slots.filter((slot) => !slot.locked);
+    assert.deepEqual(hired.wear.map((place) => place.slot), slots.map((slot) => slot.id));
+    assert.deepEqual(hired.wear.map((place) => place.slotName), slots.map((slot) => slot.name));
+    assert.deepEqual(hired.wear.filter((place) => place.item).map((place) => place.slot).sort(), ['chest', 'weapon']);
+    assert.ok([weapon, talisman, amulet, ring, boots].every((id) => hired.wearable.includes(id)) && !hired.wearable.includes(wrong) && !hired.wearable.includes(high));
+    assert.deepEqual([hired.later.find((one) => one.id === wrong)?.block, hired.later.find((one) => one.id === high)?.block], ['wrong_class', 'item_level']);
     assert.equal((await call('POST', '/api/settlement/equip', { cookie, body: { companionId: candidate.id, itemId: wrong } })).data.error.code, 'wrong_class');
+    assert.equal((await call('POST', '/api/settlement/equip', { cookie, body: { companionId: candidate.id, itemId: high } })).data.error.code, 'item_level');
+    // What the boots would change (1288), as its numbers then are.
+    const preview = await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(candidate.id)}&itemId=${boots}`, { cookie });
+    assert.equal(preview.status, 200, JSON.stringify(preview.data));
+    assert.deepEqual(preview.data.now, hired.stats);
+    assert.ok(Object.keys(preview.data.changes).length > 0 && ['better', 'mixed'].includes(preview.data.verdict), JSON.stringify(preview.data.changes));
     // The weapon takes the old one's place, and the old one goes to the bag.
     const before = await bagCount();
     const armed = await call('POST', '/api/settlement/equip', { cookie, body: { companionId: candidate.id, itemId: weapon } });
     assert.equal(armed.status, 200);
     assert.equal(await bagCount(), before);
     hired = armed.data.settlement.companions.hired[0];
-    assert.equal(hired.wear[0].item.given, true);
+    assert.equal(hired.wear.find((place) => place.slot === 'weapon').item.given, true);
     assert.equal(await database.prepare('SELECT id FROM items WHERE id = ?').bind(weapon).first(), null);
-    // The talisman fills the empty place of jewellery; the amulet takes its
-    // place, and the ring the amulet's, each going back to the bag.
-    const charmed = await call('POST', '/api/settlement/equip', { cookie, body: { companionId: candidate.id, itemId: talisman } });
-    assert.equal(charmed.status, 200);
-    assert.equal(await bagCount(), before - 1);
-    assert.equal(charmed.data.settlement.companions.hired[0].wear[2].item.slot, 'talisman');
-    const hung = await call('POST', '/api/settlement/equip', { cookie, body: { companionId: candidate.id, itemId: amulet } });
-    assert.equal(hung.data.settlement.companions.hired[0].wear[2].item.slot, 'amulet');
-    const ringed = await call('POST', '/api/settlement/equip', { cookie, body: { companionId: candidate.id, itemId: ring } });
-    assert.equal(ringed.status, 200);
-    assert.equal(await bagCount(), before - 1);
-    assert.deepEqual(
-      ringed.data.settlement.companions.hired[0].wear.map((place) => place.item?.slot),
-      ['weapon', 'chest', 'ring'],
-    );
+    // The talisman, the amulet, the ring and the boots each fill a slot of their own.
+    for (const id of [talisman, amulet, ring, boots]) assert.equal((await call('POST', '/api/settlement/equip', { cookie, body: { companionId: candidate.id, itemId: id } })).status, 200);
+    assert.equal(await bagCount(), before - 4);
+    hired = (await settlement()).companions.hired[0];
+    assert.deepEqual(hired.wear.filter((place) => place.item).map((place) => place.slot).sort(), ['amulet', 'chest', 'feet', 'ring', 'talisman', 'weapon']);
     const worn = JSON.parse((await database.prepare('SELECT settlement FROM characters').first()).settlement).companions[0].gear;
-    assert.deepEqual(worn.map((item) => item.slot).sort(), ['chest', 'ring', 'weapon']);
-    // Dismissed, it gives back the two items from the bag and keeps its own armour.
+    assert.deepEqual(worn.map((item) => item.slot).sort(), ['amulet', 'chest', 'feet', 'ring', 'talisman', 'weapon']);
+    // Dismissed, it gives back the five items from the bag and keeps its own armour.
     const dismissed = await call('POST', '/api/settlement/dismiss', { cookie, body: { companionId: candidate.id } });
     assert.equal(dismissed.status, 200);
     assert.equal(await bagCount(), before + 1);
     const back = (await database.prepare('SELECT data FROM items WHERE slot IS NULL').all()).results.map((row) => JSON.parse(row.data));
-    assert.ok(['talisman', 'amulet', 'ring'].every((slot) => back.some((item) => item.slot === slot && !item.given)));
+    assert.ok(['talisman', 'amulet', 'ring', 'feet'].every((slot) => back.some((item) => item.slot === slot && !item.given)));
+  });
+
+  test('a companion of a form with another class\'s gear has its worn weapon made into the form\'s once the character\'s class level brings it there, kept so at the next save (1289)', async () => {
+    const database = await db();
+    const rng = createRng('regear-api');
+    const path = content.evolutionsById.inquisitor.path;
+    const other = content.skills.find((skill) => skill.classId === 'cleric' && !skill.evolution && skill.id !== path).id;
+    const family = (id) => content.bases.find((base) => (base.family ?? base.id) === id);
+    const aspergillum = { ...generateItem({ baseId: family(content.classesById.cleric.weapons[0]).id, level: 90, rarityId: 'rare' }, rng, content), upgrade: 4 };
+    const companion = { id: 'cleric-1', name: 'Bogna', appearance: 'female', classId: 'cleric', level: 40, xp: 10, traits: ['tough'], skills: [path, other], profession: 'gathering', story: 0, gear: [aspergillum] };
+    await database.prepare('UPDATE characters SET settlement = ?, level = 100, class_level = 120').bind(JSON.stringify({ companions: [companion] })).run();
+    const hired = (await settlement()).companions.hired[0];
+    assert.equal(hired.className, 'Wielka Inkwizytorka');
+    const weapon = hired.wear.find((place) => place.slot === 'weapon').item;
+    assert.deepEqual([weapon.family, weapon.upgrade], ['sword', 4]);
+    // Kept so with the next save of the Osada: a talk.
+    assert.equal((await call('POST', '/api/settlement/talk', { cookie, body: { companionId: 'cleric-1' } })).status, 200);
+    const stored = JSON.parse((await database.prepare('SELECT settlement FROM characters').first()).settlement).companions[0];
+    assert.equal(content.basesById[stored.gear[0].base].family ?? stored.gear[0].base, 'sword');
+    assert.deepEqual([stored.gear[0].upgrade, stored.gear[0].regeared.from], [4, aspergillum.base]);
   });
 
   // The camp's Kowadło at a level, and the character's gold and iron ore.
@@ -559,7 +614,7 @@ describe('companions through the API', () => {
     assert.deepEqual(bag.slice(-2), [plainTalisman, plainAmulet]);
     assert.equal((await database.prepare('SELECT version FROM characters').first()).version, version + 1);
     // The Kwatery show the ring in its place; a second run changes nothing.
-    assert.equal(placeOf(await settlement(), 'jewelry').item.slot, 'ring');
+    assert.equal(placeOf(await settlement(), 'ring').item.slot, 'ring');
     await migrate();
     assert.deepEqual(await stored(), after);
     assert.equal((await database.prepare('SELECT COUNT(*) AS n FROM items WHERE slot IS NULL').first()).n, bag.length);
@@ -769,71 +824,14 @@ describe('companions through the API', () => {
     assert.ok(!('companions' in alone));
   });
 
-  test('"Trenuj": a level for 25 gold times the level it goes up to, three times a day, up to the character\'s level less three, at home (829 B)', async () => {
-    const candidate = await hireFirst();
-    const database = await db();
-    const train = () => call('POST', '/api/settlement/companion-train', { cookie, body: { companionId: candidate.id } });
-    const write = async (change) => {
-      const saved = await stored();
-      saved.companions[0] = { ...saved.companions[0], ...change(saved.companions[0]) };
-      await database.prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify(saved)).run();
-    };
-    // Fallen behind: the companion at 50, some XP towards 51, the character at 60.
-    await write(() => ({ level: 50, xp: 500 }));
-    await database.prepare('UPDATE characters SET level = 60, gold = 1274').run();
-    const before = (await settlement()).companions.hired[0];
-    assert.deepEqual(before.training, { price: 1275, level: 51, cap: 57, left: 10, perDay: 10, below: 3, block: null });
-    // Not enough gold: nothing changes.
-    const poor = await train();
-    assert.deepEqual([poor.status, poor.data.error.code, poor.data.error.message], [409, 'not_enough_gold', 'Brakuje złota na trening.']);
-    assert.deepEqual([(await stored()).companions[0].level, (await database.prepare('SELECT gold FROM characters').first()).gold], [50, 1274]);
-    // From 50 to 51 for 1275 gold: a level as one earned, its numbers grow
-    // and its XP towards 52 starts from nothing; the gold shows at once.
-    await database.prepare('UPDATE characters SET gold = 10000').run();
-    const first = await train();
-    assert.equal(first.status, 200, JSON.stringify(first.data));
-    assert.deepEqual(first.data.trained, { name: candidate.name, level: 51, price: 1275 });
-    assert.equal(first.data.character.gold, 10000 - 1275);
-    let card = first.data.settlement.companions.hired[0];
-    assert.deepEqual([card.level, card.xp, card.training.price, card.training.left], [51, 0, 1300, 9]);
-    assert.ok(card.maxHp > before.maxHp, `${card.maxHp} > ${before.maxHp}`);
-    // Two more today, for 1300 and 1325; seven of the day's ten left.
-    assert.equal((await train()).status, 200);
-    const third = await train();
-    assert.equal(third.status, 200);
-    card = third.data.settlement.companions.hired[0];
-    assert.deepEqual([card.level, card.training.left, card.training.block], [53, 7, null]);
-    assert.equal(third.data.character.gold, 10000 - 1275 - 1300 - 1325);
-    // With the day's ten used, no more today.
-    await write((companion) => ({ trained: { ...companion.trained, count: 10 } }));
-    const fourth = await train();
-    assert.deepEqual([fourth.status, fourth.data.error.code, fourth.data.error.message], [409, 'trained_today', 'Dziś już 10 razy. Kolejny trening jutro.']);
-    assert.equal((await stored()).companions[0].level, 53);
-    // Another day: up to 57, the character's level less three, and no higher.
-    await write((companion) => ({ level: 56, trained: { ...companion.trained, day: '2026-01-01' } }));
-    const last = await train();
-    assert.equal(last.status, 200, JSON.stringify(last.data));
-    assert.deepEqual([last.data.trained.level, last.data.settlement.companions.hired[0].training.block], [57, 'cap']);
-    const capped = await train();
-    assert.deepEqual([capped.status, capped.data.error.code, capped.data.error.message], [409, 'level_cap', 'Trening najwyżej do poziomu postaci −3.']);
-    // Not while it is out on the character's exploration; at home, while
-    // the character explores without it, it trains.
-    await database.prepare('UPDATE characters SET level = 70').run();
-    await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 5 } });
-    assert.equal((await settlement()).companions.hired[0].training.block, null);
-    const away = await train();
-    assert.deepEqual([away.status, away.data.error.code], [409, 'busy']);
-    await call('POST', '/api/hunts/cancel', { cookie });
-    assert.equal((await call('POST', '/api/settlement/companion-stay', { cookie, body: { companionId: candidate.id, stays: true } })).status, 200);
-    await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 5 } });
-    assert.equal((await train()).status, 200);
-    await call('POST', '/api/hunts/cancel', { cookie });
-    // Two taps at once with one training left today buy one level.
-    await write((companion) => ({ trained: { ...companion.trained, count: 9 } }));
-    const gold = (await database.prepare('SELECT gold FROM characters').first()).gold;
-    const taps = await Promise.all([train(), train()]);
-    assert.deepEqual(taps.map((tap) => tap.status).sort(), [200, 409]);
-    assert.deepEqual([(await stored()).companions[0].level, (await database.prepare('SELECT gold FROM characters').first()).gold], [59, gold - 25 * 59]);
+  test('no "Trenuj" any more (1287 B): a companion is always at the character\'s levels', async () => {
+    await hireFirst();
+    assert.equal((await call('POST', '/api/settlement/companion-train', { cookie, body: {} })).status, 404);
+    const hired = (await settlement()).companions.hired[0];
+    assert.equal(hired.training, undefined);
+    await (await db()).prepare('UPDATE characters SET level = 70, class_level = 80').run();
+    const later = (await settlement()).companions.hired[0];
+    assert.deepEqual([later.level, later.classLevel], [70, 80]);
   });
 
   // The code review, 13.11.2026: the server keeps the threat's sample fights

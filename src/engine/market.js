@@ -365,10 +365,10 @@ export function goodsRarity({ kind, key, item }, content) {
 
 // Who of `team` can put `item` ({ base, slot, level }) on now: 'me', the
 // character, as "Załóż" asks (equipBlock: its class, the item's Tier and
-// the level lock), and the ids of its hired companions who can, as "Załóż
-// z plecaka" in the Kwatery asks (companionWearBlock: one of their places,
-// their class and their level, and the character's class level for the
-// level lock). `team`: { classId, classLevel, level, companions }.
+// the level lock), and the ids of its hired companions who can, as a
+// companion's page asks (companionWearBlock: by the character's rules, at
+// the character's levels, 1287 B). `team`: { classId, classLevel, level,
+// companions }.
 /**
  * @param {Record<string, any>} item
  * @param {Team} team
@@ -378,7 +378,7 @@ export function goodsRarity({ kind, key, item }, content) {
 export function wearersOf(item, team, content) {
   return [
     ...(equipBlock(item, team.classId, team.classLevel, content, team.level ?? team.classLevel) === null ? ['me'] : []),
-    ...(team.companions ?? []).filter((companion) => companionWearBlock(companion, item, content, team.classLevel) === null).map((companion) => companion.id),
+    ...(team.companions ?? []).filter((companion) => companionWearBlock(companion, item, content, { level: team.level ?? team.classLevel, classLevel: team.classLevel }) === null).map((companion) => companion.id),
   ];
 }
 

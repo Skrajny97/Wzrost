@@ -32183,3 +32183,278 @@ button.core-socket:focus-visible {
     min-width: 220px;
   }
 }
+
+/* The Kwatery's companions (companions.js, 1287 B): a short card each, the
+   whole card the way to the companion's own page. */
+.quarters-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quarters-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.quarters-card:hover,
+.quarters-card:focus-visible {
+  border-color: var(--bark-line);
+  background: var(--bark-active);
+}
+
+.quarters-card-bust {
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: #151d12;
+}
+
+.quarters-card-bust .companion-bust {
+  display: block;
+  width: 64px;
+  height: 85px;
+  object-fit: cover;
+  object-position: 50% 0;
+  image-rendering: pixelated;
+}
+
+.quarters-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quarters-card-name {
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.quarters-card-class,
+.quarters-card-stats,
+.quarters-card-stay {
+  color: var(--text-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.quarters-card-stats {
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quarters-card-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.quarters-mark {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.quarters-mark--ready {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.quarters-mark--wounded {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.quarters-card-open {
+  display: flex;
+  color: var(--icon-muted);
+}
+
+/* A companion's own page (companion-page.js, 1287 B): on a phone who it is
+   and its numbers first, then its equipment and skills; on a computer the
+   equipment and skills on the left, as the figure on the Postać, and who
+   it is and its numbers on the right. */
+.companion-page {
+  display: grid;
+  grid-template-areas: 'main' 'side';
+  gap: 16px;
+}
+
+.companion-main,
+.companion-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.companion-main {
+  grid-area: main;
+}
+
+.companion-side {
+  grid-area: side;
+}
+
+:root[data-layout='desktop'] .screen--game:has(.companion-page) {
+  max-width: 1120px;
+}
+
+:root[data-layout='desktop'] .companion-page {
+  grid-template-areas: 'side main';
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.companion-values {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+
+.companion-values .value-number {
+  overflow-wrap: anywhere;
+}
+
+.companion-subtitle {
+  margin: 10px 0 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.companion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.companion-chip {
+  display: flex;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg-deep);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.companion-chip .num {
+  color: var(--text);
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+}
+
+.companion-note {
+  margin: 8px 0 0;
+}
+
+.companion-portrait .slot--fits {
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+
+.companion-skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.companion-skill {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg-deep);
+}
+
+.companion-skill p {
+  margin: 0;
+}
+
+.companion-skill-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.companion-skill-level {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.companion-skill-effect {
+  margin-top: 2px;
+}
+
+.companion-verdict {
+  display: inline-flex;
+}
+
+/* The companion's page, its short head: a small bust beside the relation,
+   the stay, the profession with the gift and the story; the actions in one
+   row under them. */
+.companion-status-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.companion-status-bust {
+  flex: none;
+  width: 72px;
+  height: 96px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: #151d12;
+}
+
+.companion-status-bust .companion-bust {
+  display: block;
+  width: 72px;
+  height: 96px;
+  image-rendering: pixelated;
+}
+
+.companion-status-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.companion-status-text p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.companion-story {
+  font-style: italic;
+}
+
+.companion-actions {
+  flex-wrap: wrap;
+}

@@ -9,7 +9,9 @@
 // bedzie walczyć” and „to wypadaloby też wzmocnić towarzyszy od 100ego”):
 // their blows and HP, wherever they fight, and their card shows it. A
 // Drużyna's players are no companions, and what keeps its own measure keeps
-// it.
+// it. Since 1287 B (1.12.2026) a companion also counts at its character's
+// level and class level (companionAt), so each comparison takes it at the
+// same levels with the curve and without it (`flat`).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -139,19 +141,21 @@ describe('the companions by their character\'s class level', () => {
   });
 
   test('class 249 and 250 (and 99, 100): their blows and HP as the curve says, nothing else', () => {
-    const plain = companionCombatant(companion, {}, flat);
-    for (const classLevel of [0, 99, 100, 150, 200, 249, 250, 300]) {
+    for (const classLevel of [1, 99, 100, 150, 200, 249, 250, 300]) {
+      const at = { level: 230, classLevel };
+      const plain = companionCombatant(companion, at, flat);
       const boost = companionBoost(classLevel, content);
       assert.equal(boost, classLevelFactor(classLevel, companionCurve));
-      const unit = companionCombatant(companion, { classLevel }, content);
+      const unit = companionCombatant(companion, at, content);
       assert.equal(unit.maxHp, Math.round(plain.maxHp * boost), `HP at class ${classLevel}`);
       assert.equal(unit.weapon.min, boost === 1 ? plain.weapon.min : Math.round(plain.weapon.min * boost), `blows at class ${classLevel}`);
       assert.equal(unit.weapon.max, boost === 1 ? plain.weapon.max : Math.round(plain.weapon.max * boost), `blows at class ${classLevel}`);
       assert.deepEqual([unit.armor, unit.speed, unit.dodgeRating, unit.skills], [plain.armor, plain.speed, plain.dodgeRating, plain.skills]);
     }
     assert.equal(companionBoost(99, content), 1);
-    // Without a class level (a fight that keeps its own measure) as before.
-    assert.deepEqual(companionCombatant(companion, {}, content), plain);
+    // Without its character's levels (a candidate's card), at the levels it
+    // has, with their boost.
+    assert.deepEqual(companionCombatant(companion, {}, content), companionCombatant(companion, { level: 240, classLevel: 240 }, content));
   });
 
   test('in an exploration they fight with the boost of the character\'s class level', () => {
@@ -162,7 +166,7 @@ describe('the companions by their character\'s class level', () => {
       );
     for (const classLevel of [99, 150, 249, 250, 300]) {
       const mate = fought(classLevel).fights[0].allies.find((unit) => unit.companion);
-      assert.equal(mate.maxHp, companionCombatant(companion, { classLevel }, content).maxHp, `class ${classLevel}`);
+      assert.equal(mate.maxHp, companionCombatant(companion, { level: 120, classLevel }, content).maxHp, `class ${classLevel}`);
     }
     // Below the curve the exploration goes as before.
     assert.deepEqual(fought(99), fought(99, flat));
@@ -174,7 +178,7 @@ describe('the companions by their character\'s class level', () => {
       labyrinthFighters({ ...state, hp: { ...state.hp, [state.team[0]]: 0.5 } }, { character: newCharacter('mage', { level: 230, classLevel }), equipped: [], name: 'Magini', companions: [companion] }, content);
     for (const classLevel of [249, 250]) {
       const mate = team(classLevel).find((fighter) => fighter.key !== 'me').unit;
-      const full = companionCombatant(companion, { classLevel }, content).maxHp;
+      const full = companionCombatant(companion, { level: 230, classLevel }, content).maxHp;
       assert.equal(mate.maxHp, full, `class ${classLevel}`);
       assert.equal(mate.hp, Math.round(full * 0.5));
     }
@@ -194,10 +198,10 @@ describe('the companions by their character\'s class level', () => {
         },
         content,
       ).fights[0].allies.find((unit) => unit.companion).maxHp;
-    assert.equal(tower(250, 240), companionCombatant(companion, { classLevel: 250 }, content).maxHp);
-    assert.equal(tower(240, 250), companionCombatant(companion, { classLevel: 240 }, content).maxHp);
+    assert.equal(tower(250, 240), companionCombatant(companion, { level: 230, classLevel: 250 }, content).maxHp);
+    assert.equal(tower(240, 250), companionCombatant(companion, { level: 230, classLevel: 240 }, content).maxHp);
     const portal = portalFight({ character: newCharacter('warrior', { level: 120, classLevel: 249 }), equipped: [], name: 'Wędrowiec', portalId: 'gold', stage: 40, seed: 'p', companions: [companion] }, content);
-    assert.equal(portal.fights[0].allies.find((unit) => unit.companion).maxHp, companionCombatant(companion, { classLevel: 249 }, content).maxHp);
+    assert.equal(portal.fights[0].allies.find((unit) => unit.companion).maxHp, companionCombatant(companion, { level: 120, classLevel: 249 }, content).maxHp);
   });
 
   test('a Drużyna\'s trip has no companions: its players fight as before, whatever the companions\' curve', () => {
@@ -229,11 +233,10 @@ describe('the companion\'s card shows the HP it fights with', () => {
       const answer = await call('GET', '/api/settlement', { cookie });
       assert.equal(answer.status, 200, JSON.stringify(answer.data).slice(0, 300));
       const [card] = answer.data.settlement.companions.hired;
-      const unit = companionCombatant(companion, { classLevel }, content);
+      const unit = companionCombatant(companion, { level: 250, classLevel }, content);
       assert.deepEqual([card.maxHp, card.armor], [unit.maxHp, unit.armor], `class ${classLevel}`);
-      shown[classLevel] = card.maxHp;
+      shown[classLevel] = [card.maxHp, companionCombatant(companion, { level: 250, classLevel }, flat).maxHp];
     }
-    assert.equal(shown[100], Math.round(shown[99] * companionBoost(100, content)));
-    assert.equal(shown[250], Math.round(shown[99] * companionBoost(250, content)));
+    for (const classLevel of [99, 100, 249, 250]) assert.equal(shown[classLevel][0], Math.round(shown[classLevel][1] * companionBoost(classLevel, content)), `class ${classLevel}`);
   });
 });

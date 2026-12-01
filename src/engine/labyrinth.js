@@ -600,7 +600,7 @@ export function labyrinthFighters(state, { character, equipped, name, companions
     { key: 'me', unit: player },
     ...going.map((companion, index) => ({
       key: companionKey(companion),
-      unit: blessed(companionCombatant(companion, /** @type {any} */ ({ area, id: `a${index + 1}`, classLevel: character.classLevel ?? 0 }), content), boons.companions),
+      unit: blessed(companionCombatant(companion, /** @type {any} */ ({ area, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }), content), boons.companions),
     })),
   ];
   return fighters.map(({ key, unit }) => {
@@ -928,8 +928,10 @@ export function labyrinthFight({ state, type, row, room, party, seed }, content)
     const tuning = content.balance.hunt;
     const pace = explorationPace(rules(content).rewardMinutes, content);
     const lengthed = pace.timeFactor * (1 + pace.lengthBonus);
-    const companions = standing.length - 1;
-    const partyXp = 1 - companions * content.settlement.companions.xpCost;
+    // The companions take none of its XP here (1289, 1.12.2026): the
+    // Labirynt already makes its creatures to the strength of the whole
+    // party (labyrinthFit), so a companion along is no gain to pay for.
+    // Before, xpCost each, as on an exploration.
     let fightXp = 0;
     let fightGold = 0;
     for (const enemy of enemies) {
@@ -937,7 +939,7 @@ export function labyrinthFight({ state, type, row, room, party, seed }, content)
       fightXp += monsterXp({ ...monster, elite: false, champion: false }, enemy.level, content) * enemy.groupFactor * lowLevelMultiplier(character.level, enemy.level, content);
       fightGold += content.balance.rewards.goldPerLevel * enemy.level * monster.reward.gold * enemy.groupFactor * lootRng.float(0.5, 1.5);
     }
-    xp = Math.round(fightXp * (1 + tuning.soloXpBonus) * lengthed * partyXp * weekFactor(/** @type {any} */ (week), 'xp'));
+    xp = Math.round(fightXp * (1 + tuning.soloXpBonus) * lengthed * weekFactor(/** @type {any} */ (week), 'xp'));
     gold = Math.round(fightGold * lengthed * weekFactor(/** @type {any} */ (week), 'gold') * lateRewards(character.classLevel ?? 0, content));
   }
 

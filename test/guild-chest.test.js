@@ -192,7 +192,7 @@ describe('Skrzynia Gildii', () => {
     assert.equal(seen.items[0].raised, true);
     const [ziemowit] = seen.team;
     assert.deepEqual([ziemowit.id, ziemowit.name, ziemowit.level], ['c1', 'Ziemowit', 30]);
-    assert.equal(ziemowit.wear.find((place) => place.slot === 'jewelry').item.base, 'amulet');
+    assert.equal(ziemowit.wear.find((place) => place.slot === 'amulet').item.base, 'amulet');
     // One without companions: only itself.
     const own = await view('mistrz');
     assert.deepEqual([own.items[0].wearers, own.team], [['me'], []]);

@@ -888,7 +888,7 @@
     },
     "texts": {
       "going": "Goes on explorations with the character.",
-      "staying": "Stays in the quarters: does not go on explorations, so gains no experience or relation on them. Conversations work as usual.",
+      "staying": "Stays in the quarters: does not go on explorations, so gains no relation on them. Conversations work as usual.",
       "stayingAfter": "Will stay in the quarters after returning from this exploration.",
       "stay": "Stay in quarters",
       "go": "Go on explorations",
@@ -906,8 +906,7 @@
       "partyMakeTitle": "Found a pact?",
       "partyMake": "Found",
       "partyJoinTitle": "Join the pact?",
-      "partyJoin": "Join",
-      "jewelry": "Jewellery"
+      "partyJoin": "Join"
     }
   },
   "wanted": {

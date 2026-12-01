@@ -1,33 +1,46 @@
 // @ts-check
 // Companions (the Osada, part II, questions 104–113): the Karczma's
-// innkeeper has four candidates a week, each with a class, a level near the
-// character's, two or three traits, two of its class's skills and a short
-// story (data/settlement.json, `companions`). A companion hired goes on the
-// character's explorations as a second member of the party, with the
-// points of its level spread by its class, its skills growing with its
-// level, the gear it came with and its traits, and gains XP with the
-// character, faster while it is below it. Without wages (question 110).
-// Fainted in a fight, it is wounded until the character has rested to full
-// HP (the author: "Niech rany towarzyszy goją się wraz z ranami postaci").
-// At its 50th, 100th and 200th level it evolves by itself along the path of
-// the first skill on its card (896 A, companionForm): the form's name,
-// trait, growth and two skills, its own look.
+// innkeeper has four candidates a week, each with a class, two or three
+// traits, two of its class's skills and a short story (data/settlement.json,
+// `companions`). A companion hired goes on the character's explorations as
+// a second member of the party, with its traits and the items the player
+// puts on it. Without wages (question 110). Fainted in a fight, it is
+// wounded until the character has rested to full HP (the author: "Niech
+// rany towarzyszy goją się wraz z ranami postaci").
 //
-// Stored in the Osada: { id, name, appearance, classId, level, xp, traits,
-// skills, profession, story, gear: [items], wounded, giftWeek, stays,
-// trained }. An item of `gear` the player gave from the bag is marked
-// `given`; `stays` marks one told to stay in the Kwatery (companionStays);
-// `trained` counts the day's trainings ({ day, count }, companionTraining).
+// Since 1287 B (1.12.2026; the author: „Potrzebny jest także mocny rework
+// towarzyszy, bo na wyższych poziomach oni się do niczego nie nadają”, and a
+// player: „Możliwość założenia większej ilości przedmiotów i sprawdzenie
+// statystyk towarzyszy, żeby było to bardziej zbliżone do drużyny”) a
+// companion counts in every fight at its character's level and class level
+// (companionAt): the points of those levels spread by its class, its HP and
+// mana, its skills, one level more every skillStep class levels, and the
+// form of its line its character's class level has reached (896 A: by
+// itself, along the path of the first skill on its card; the form's name,
+// trait, growth and two skills, its own look). It wears an item in every
+// slot the character has but the Rdzeń, by the character's own rules
+// (companionWearBlock), and an item of another class's kind its form's
+// gear no longer takes is made into the form's own, as a character's
+// (regearItem, 988). So it has no XP of its own, no catching up and no
+// paid training any more.
+//
+// Stored in the Osada: { id, name, appearance, classId, traits, skills,
+// profession, story, gear: [items], relation, told, talkedOn, wounded,
+// giftWeek, stays }. An item of `gear` the player gave from the bag is
+// marked `given`; `stays` marks one told to stay in the Kwatery
+// (companionStays). A companion hired before 1287 B still keeps its own
+// `level`, `xp` and `trained`, which nothing reads any more.
 
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
-import { baseClassLevel, canUse, generateItem, levelFits, wearLevelFor } from './items.js';
+import { cappedChance, reduction } from './formulas.js';
+import { gearKey } from './gear.js';
+import { baseClassLevel, equipBlock, generateItem, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
-import { gainXp, xpToNext } from './progression.js';
-import { laterPeriod, questPeriod, samePeriod } from './quests.js';
+import { questPeriod, samePeriod } from './quests.js';
 import { createRng } from './rng.js';
 import { topLevel } from './skills.js';
-import { autoDistribute } from './stats.js';
+import { autoDistribute, computeStats } from './stats.js';
 import { word } from './text.js';
 import { weekCount, weekFactor } from './weeks.js';
 
@@ -52,32 +65,95 @@ const tuning = (content) => content.settlement.companions;
  */
 const classSkills = (classId, content) => content.skills.filter((/** @type {Record<string, any>} */ skill) => skill.classId === classId);
 
-// A skill's level at the companion's level: the first at the skill's class
-// level, one more every skillStep levels, up to the skills' top level. A
-// form's skill (896 A) counts its levels from the class's first skill
-// level, as the points of the class's skills come back for the form's at a
+// The class level a companion counts at: its character's, as companionAt
+// puts it on it (1287 B); one taken without its character, its own level
+// of before.
+/**
+ * @param {Companion} companion
+ * @returns {number}
+ */
+export const companionClassLevel = (companion) => companion.classLevel ?? companion.level ?? 1;
+
+// The companion as it is for its character (1287 B: „9 przedmiotów jak u
+// gracza, walka na poziomie klasy postaci”): at the character's level and
+// class level (`owner`: { level, classLevel }), and with the items it
+// wears of a kind its form's gear no longer takes made into the gear's own,
+// as a character's are at its evolution (regearItem in items.js; 1289: the
+// Wielki Inkwizytor's kropidło into a miecz, the Nekromanta's sztylet into
+// a kostur), so its weapon hits as its form's should. Without the levels,
+// the levels it has (a companion stored before 1287 B its own).
+/**
+ * @param {Companion} companion
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {Content} content
+ * @returns {Companion}
+ */
+export function companionAt(companion, owner, content) {
+  const level = Math.max(1, Math.round(owner?.level ?? companion.level ?? 1));
+  const classLevel = Math.max(1, Math.round(owner?.classLevel ?? companion.classLevel ?? level));
+  const at = { ...companion, level, classLevel };
+  const gear = regearedGear(at, content);
+  return gear === companion.gear ? at : { ...at, gear };
+}
+
+// The key of a companion's gear and build (gear.js): its class's, or its
+// form's own where the form's line takes another class's gear (988).
+/**
+ * @param {Companion} companion
+ * @param {Content} content
+ * @returns {string}
+ */
+export const companionGearKey = (companion, content) => gearKey(companion.classId, companionForm(companion, content)?.id ?? null, content);
+
+// The companion's worn items made into its form's own gear where they are
+// not (companionAt), or the same list when every one fits.
+/**
+ * @param {Companion} companion
+ * @param {Content} content
+ * @returns {Item[]}
+ */
+export function regearedGear(companion, content) {
+  const worn = companion.gear ?? [];
+  const key = companionGearKey(companion, content);
+  let changed = false;
+  const gear = worn.map((/** @type {Item} */ item) => {
+    const made = regearItem(item, key, content);
+    if (!made) return item;
+    changed = true;
+    return made;
+  });
+  return changed ? gear : worn;
+}
+
+// A skill's level at the companion's class level: the first at the
+// skill's class level, one more every skillStep class levels, up to the
+// skills' top level (1287 B: every 2 levels, before every 4). A form's
+// skill (896 A) counts its levels from the class's first skill level, as
+// the points of the class's skills come back for the form's at a
 // character's evolution, so the companion's skills do not fall back to the
 // first level when it evolves.
 /**
  * @param {string} skillId
- * @param {number} level
+ * @param {number} classLevel
  * @param {Content} content
  * @returns {number}
  */
-export function companionSkillLevel(skillId, level, content) {
+export function companionSkillLevel(skillId, classLevel, content) {
   const skill = content.skillsById[skillId];
-  if (!skill || level < skill.classLevel) return 0;
+  if (!skill || classLevel < skill.classLevel) return 0;
   const from = skill.evolution ? content.balance.skills.unlockClassLevel : skill.classLevel;
-  return Math.min(topLevel(skill, content), 1 + Math.floor((level - from) / tuning(content).skillStep));
+  return Math.min(topLevel(skill, content), 1 + Math.floor((classLevel - from) / tuning(content).skillStep));
 }
 
 // The form a companion has grown into (896 A; the author, 13.11.2026:
 // "sam, bez wyboru, ścieżką pierwszej umiejętności ze swojej karty"): from
 // the first evolution level (50) the first evolution of its class whose
 // path is the first of its skills (else the second's), and at each later
-// evolution level (100, 200) the form that grows out of the one before,
-// where the deployment has it. Null below the first evolution level or
-// with the evolutions off. Its look stays its own (companionCombatant).
+// evolution level (100, 200…) the form that grows out of the one before,
+// where the deployment has it, by the class level it counts at (its
+// character's since 1287 B, companionAt). Null below the first evolution
+// level or with the evolutions off. Its look stays its own
+// (companionCombatant).
 /**
  * @param {Companion} companion
  * @param {Content} content
@@ -85,11 +161,12 @@ export function companionSkillLevel(skillId, level, content) {
  */
 export function companionForm(companion, content) {
   const levels = content.balance.progression.classEvolutionLevels;
-  if (companion.level < levels[0]) return null;
+  const classLevel = companionClassLevel(companion);
+  if (classLevel < levels[0]) return null;
   const firsts = content.evolutions.filter((/** @type {Record<string, any>} */ evolution) => evolution.classId === companion.classId && !evolution.from);
   /** @type {Record<string, any> | null} */
   let form = companion.skills.map((/** @type {string} */ id) => firsts.find((/** @type {Record<string, any>} */ evolution) => evolution.path === id)).find(Boolean) ?? null;
-  for (let stage = 1; form && stage < levels.length && companion.level >= levels[stage]; stage++) {
+  for (let stage = 1; form && stage < levels.length && classLevel >= levels[stage]; stage++) {
     const next = nextFormOf(form, content);
     if (!next) break;
     form = next;
@@ -122,7 +199,8 @@ export function companionClassName(companion, content) {
 // How many more materials from creatures a tracker's trait (the Łowca's
 // Tropiciel and its later forms) brings on a trip: the most of the
 // character's form and its companions' forms (896 A: a companion's form's
-// trait works as a character's), counted once.
+// trait works as a character's), counted once. The companions' forms at the
+// character's class level (companionAt).
 /**
  * @param {Record<string, any>} character
  * @param {Companion[]} companions
@@ -130,13 +208,13 @@ export function companionClassName(companion, content) {
  * @returns {number}
  */
 export function trackerMaterials(character, companions, content) {
-  const traits = [evolutionOf(character, content)?.trait, ...companions.map((companion) => companionForm(companion, content)?.trait)];
+  const traits = [evolutionOf(character, content)?.trait, ...companions.map((companion) => companionForm(companionAt(companion, character, content), content)?.trait)];
   return Math.max(0, ...traits.filter((trait) => trait?.kind === 'tracker').map((trait) => trait.params.materials));
 }
 
 // The gear a candidate comes with (question 108 B for the start; the
 // player's items later): a common weapon of its class and the class's body
-// armour, both at its level.
+// armour, both at its level (its character's, 1287 B).
 /**
  * @param {string} classId
  * @param {number} level
@@ -160,7 +238,9 @@ function startingGear(classId, level, rng, content) {
 // the ids already hired, who no longer wait in the Karczma. `draw`: how
 // many new draws the character paid for this week (890 B, candidateRedraw);
 // each gives four others, with ids of their own, so a companion hired
-// before keeps its id and hides no one of the new four.
+// before keeps its id and hides no one of the new four. Each at the
+// character's level (1287 B: a companion fights at its character's levels,
+// so its werbunek and its gear go by them too).
 /**
  * @param {{ character: Record<string, any>, seed: string }} owner
  * @param {number} now
@@ -182,7 +262,10 @@ export function drawCandidates({ character, seed }, now, content, taken = [], dr
     const names = t.names[appearance].filter((/** @type {string} */ name) => !used.has(name));
     const name = rng.pick(names);
     used.add(name);
-    const level = Math.max(1, Math.min(content.balance.progression.maxLevel, character.level + rng.int(t.levelSpread[0], t.levelSpread[1])));
+    const level = Math.max(1, Math.min(content.balance.progression.maxLevel, character.level));
+    // The draw that gave a level near the character's before 1287 B, kept
+    // so the week's candidates keep the traits and skills they came with.
+    rng.next();
     // Two traits, and now and then a third ("2–3 cechy", the design).
     const count = rng.chance(t.thirdTraitChance) ? 3 : 2;
     /** @type {string[]} */
@@ -201,7 +284,7 @@ export function drawCandidates({ character, seed }, now, content, taken = [], dr
     const profession = rng.pick(t.professions).id;
     const story = rng.int(0, t.stories.length - 1);
     const gear = startingGear(classId, level, rng, content);
-    candidates.push({ id: draw > 0 ? `${week}:${draw}:${index}` : `${week}:${index}`, name, appearance, classId, level, xp: 0, traits, skills, profession, story, gear });
+    candidates.push({ id: draw > 0 ? `${week}:${draw}:${index}` : `${week}:${index}`, name, appearance, classId, level, traits, skills, profession, story, gear });
   }
   return candidates.filter((candidate) => !taken.includes(candidate.id));
 }
@@ -242,11 +325,14 @@ export function hireCost(companion, content, points = 0) {
   return Math.round(companion.level * tuning(content).goldPerLevel * (tuning(content).priceByStanding[standing.id] ?? 1));
 }
 
-// The companion as the engine's character: its points spread by its class
-// (the design: "automatyczny rozdział punktów według klasy"), its skills at
-// its level, its class's place in the line, and its form once it has
-// evolved (896 A), whose growth, trait and skills it takes as a
-// character's evolution would.
+// The companion as the engine's character, at the levels it counts at
+// (companionAt): the points of its level and class level spread by its
+// class (the design: "automatyczny rozdział punktów według klasy"), or by
+// its form's own spread where the form's line has one (988; before 1287 B
+// the class's, so a Nekromanta put no point into its kostur's Intelekt),
+// its skills at its class level, its class's place in the line, and its
+// form once it has evolved (896 A), whose growth, trait and skills it takes
+// as a character's evolution would.
 /**
  * @param {Companion} companion
  * @param {Content} content
@@ -255,11 +341,12 @@ export function hireCost(companion, content, points = 0) {
 export function companionCharacter(companion, content) {
   const cls = content.classesById[companion.classId];
   const form = companionForm(companion, content);
-  const base = { classId: companion.classId, level: companion.level, classLevel: companion.level, points: {}, professions: {}, appearance: companion.appearance };
+  const classLevel = companionClassLevel(companion);
+  const base = { classId: companion.classId, level: companion.level ?? classLevel, classLevel, points: {}, professions: {}, appearance: companion.appearance, ...(form && { evolution: form.id }) };
   /** @type {[string, number][]} */
-  const levels = (form?.skills ?? companion.skills).map((/** @type {string} */ id) => [id, companionSkillLevel(id, companion.level, content)]);
+  const levels = (form?.skills ?? companion.skills).map((/** @type {string} */ id) => [id, companionSkillLevel(id, classLevel, content)]);
   const skills = Object.fromEntries(levels.filter(([, level]) => level > 0));
-  return { ...base, points: autoDistribute(base, content), skills, position: cls.position, ...(form && { evolution: form.id }) };
+  return { ...base, points: autoDistribute(base, content), skills, position: cls.position };
 }
 
 // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.
@@ -427,31 +514,33 @@ export function companionAfterErrand(companion, { relation, errand }, content) {
  */
 export const companionBoost = (classLevel, content) => classLevelFactor(classLevel, content.balance.companions?.classLevelCurve);
 
-// The companion in a fight: a character of its class with its gear, its
-// traits on top, and the relation's bonus (296 A). `hp` its HP now (full
-// when not given). `classLevel`: the class level of the character it
-// fights for, whose companions hit harder and last longer from the class
-// level the creatures grow from (companionBoost); 0 for none. Its gear
-// counts up to the level lock of the higher of its level and that class
-// level (companionWearBlock).
+// The companion in a fight: a character of its class at the level and
+// class level of the character it fights for (`level`, `classLevel`; 1287
+// B, companionAt), with its gear, its traits on top, and the relation's
+// bonus (296 A). `hp` its HP now (full when not given). Its blows and HP
+// grow from the class level the creatures grow from (companionBoost). Its
+// gear counts up to the level lock of those levels, as a character's.
+// Without the levels, at the levels it has (a candidate's or one stored
+// before 1287 B).
 /**
  * @param {Companion} companion
- * @param {{ hp?: number | null, area?: Record<string, any> | null, id?: string, classLevel?: number }} fight
+ * @param {{ hp?: number | null, area?: Record<string, any> | null, id?: string, level?: number, classLevel?: number }} fight
  * @param {Content} content
  */
-export function companionCombatant(companion, { hp, area, id = 'a1', classLevel = 0 } = {}, content) {
+export function companionCombatant(companion, { hp, area, id = 'a1', level, classLevel } = {}, content) {
+  const at = companionAt(companion, { level: level ?? classLevel, classLevel: classLevel ?? level }, content);
   // Its form's portrait stays off: a companion keeps its own look (896 A).
-  const character = { ...companionCharacter(companion, content), lockLevel: classLevel };
-  // Its blow all from its weapon (statBase false): it wears the
-  // character's finds and its strength goes by classLevelCurve, and with
-  // its fewer items and points spread by the game a share from its main
-  // stat, counted as a character's, would take a fifth of its damage
-  // (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”).
-  const { evolution: _form, ...unit } = playerCombatant({ character, equipped: companion.gear, hp, name: companion.name, area, id, statBase: false }, content);
-  const bonus = traitBonuses(companion, content);
-  const bond = bondBonus(companion, content);
+  const character = companionCharacter(at, content);
+  // Its blow as a character's since 1287 B: a share of it from its main
+  // stat (statBase, „Broń daje mniej, statystyka główna więcej”), as it now
+  // wears all a character wears at the character's levels. Before, with
+  // three items, a class level of its own and its strength set by
+  // classLevelCurve, all of it from its weapon.
+  const { evolution: _form, ...unit } = playerCombatant({ character, equipped: at.gear, hp, name: at.name, area, id, statBase: true }, content);
+  const bonus = traitBonuses(at, content);
+  const bond = bondBonus(at, content);
   // Its blows (its weapon, as a creature's grow) and its HP, `boost` times.
-  const boost = companionBoost(classLevel, content);
+  const boost = companionBoost(companionClassLevel(at), content);
   const maxHp = Math.max(1, Math.round(unit.maxHp * (1 + (bonus.hp ?? 0) + bond) * boost));
   const weapon = boost === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, Math.round(unit.weapon.min * boost)), max: Math.max(1, Math.round(unit.weapon.max * boost)) };
   return {
@@ -470,36 +559,20 @@ export function companionCombatant(companion, { hp, area, id = 'a1', classLevel 
   };
 }
 
-// The XP a companion gains from an exploration's `xp`: xpShare of it, and
-// catchUp more for each level it is below the character (the design:
-// "z mnożnikiem nadrabiania").
+// The companion after an exploration of `minutes`: the relation the time
+// together brings (296 A), with the share of the week the exploration set
+// out in (`week`, reputation, weeks.js), and wounded when it fainted, until
+// the character rests to full HP (companionReady). No XP since 1287 B: it
+// fights at its character's levels.
 /**
  * @param {Companion} companion
- * @param {number} xp
- * @param {number} characterLevel
- * @param {Content} content
- * @returns {number}
- */
-export function companionXp(companion, xp, characterLevel, content) {
-  const t = tuning(content);
-  return Math.round(xp * t.xpShare * (1 + t.catchUp * Math.max(0, characterLevel - companion.level)));
-}
-
-// The companion after an exploration of `minutes`: its XP and levels, the
-// relation the time together brings (296 A), with the share of the week
-// the exploration set out in (`week`, reputation, weeks.js), and wounded
-// when it fainted, until the character rests to full HP (companionReady).
-/**
- * @param {Companion} companion
- * @param {{ xp: number, fainted?: boolean, minutes?: number, week?: Record<string, any> | null }} hunt
- * @param {number} characterLevel
+ * @param {{ fainted?: boolean, minutes?: number, week?: Record<string, any> | null }} hunt
  * @param {Content} content
  * @returns {Companion}
  */
-export function companionAfterHunt(companion, { xp, fainted, minutes, week = null }, characterLevel, content) {
-  const next = gainXp(companion.level, companion.xp ?? 0, companionXp(companion, xp, characterLevel, content), (level) => xpToNext(level, content), content.balance.progression.maxLevel);
+export function companionAfterHunt(companion, { fainted, minutes, week = null }, content) {
   const relation = minutes ? { relation: (companion.relation ?? 0) + bondPoints(minutes, content) * weekFactor(week, 'reputation') } : {};
-  const { woundedUntil: _, ...after } = /** @type {Companion} */ ({ ...companion, level: next.level, xp: next.xp, ...relation });
+  const { woundedUntil: _, ...after } = /** @type {Companion} */ ({ ...companion, ...relation });
   return fainted ? { ...after, wounded: true } : after;
 }
 
@@ -603,69 +676,20 @@ export function partyStayText(companions, content) {
   return (names.length === 1 ? texts.partyStayOne : texts.partyStayMany).replace('{names}', listed);
 }
 
-// Training a hired companion in the Kwatery (829 B, 11.11.2026; `training`
-// in data/settlement.json): a level for goldPerLevel gold times the level it
-// goes up to, at most perDay times a day for each companion (the day of the
-// quests, as every daily limit) and only up to the character's level less
-// belowCharacter. `block`: 'cap' at that level, 'day' after the day's
-// trainings, or null; `price` and `level` of the next one, how many are
-// `left` today and the `cap`.
-/**
- * @param {Companion} companion
- * @param {number} characterLevel
- * @param {number} now
- * @param {Content} content
- */
-export function companionTraining(companion, characterLevel, now, content) {
-  const { goldPerLevel, perDay, belowCharacter } = tuning(content).training;
-  const day = questPeriod('daily', now, content).key;
-  // The trainings of a later day leave none for today (laterPeriod in
-  // quests.js).
-  const done = laterPeriod(companion.trained?.day, day) ? perDay : companion.trained?.day === day ? companion.trained.count : 0;
-  const cap = Math.min(content.balance.progression.maxLevel, characterLevel - belowCharacter);
-  const level = companion.level + 1;
-  return {
-    price: Math.round(goldPerLevel * level),
-    level,
-    cap,
-    left: Math.max(0, perDay - done),
-    perDay,
-    below: belowCharacter,
-    block: companion.level >= cap ? 'cap' : done >= perDay ? 'day' : null,
-  };
-}
-
-// The companion after a training (companionTraining): a level up, the same
-// as one earned on the explorations (its numbers and skills follow its
-// level), with its XP towards the next level from nothing, as after a
-// level reached with just the XP it needed, and the day's trainings
-// counted (`trained`).
-/**
- * @param {Companion} companion
- * @param {number} now
- * @param {Content} content
- * @returns {Companion}
- */
-export function companionTrained(companion, now, content) {
-  const day = questPeriod('daily', now, content).key;
-  const done = companion.trained?.day === day ? companion.trained.count : 0;
-  return { ...companion, level: companion.level + 1, xp: 0, trained: { day, count: done + 1 } };
-}
-
-// The companion after a try at upgrading the item it wears in `place` on
+// The companion after a try at upgrading the item it wears in `slot` on
 // the Kowadło (rollUpgrade in items.js; the author: "niech tu będzie opcja
 // kliknięcia w przedmiot i ulepszania go jak na Kowadle"): the item at its
 // new level, with the try's seed (`roll`) as the character's items keep it,
-// or gone from its place when it broke.
+// or gone from its slot when it broke.
 /**
  * @param {Companion} companion
- * @param {string} place
+ * @param {string} slot
  * @param {{ result: string, upgrade?: number }} outcome
  * @param {unknown} roll
  * @returns {Companion}
  */
-export function upgradedOnCompanion(companion, place, outcome, roll) {
-  const worn = companion.gear.find((/** @type {Item} */ item) => companionPlace(item.slot) === companionPlace(place));
+export function upgradedOnCompanion(companion, slot, outcome, roll) {
+  const worn = companion.gear.find((/** @type {Item} */ item) => item.slot === slot);
   const gear =
     outcome.result === 'broken'
       ? companion.gear.filter((/** @type {Item} */ item) => item !== worn)
@@ -673,73 +697,169 @@ export function upgradedOnCompanion(companion, place, outcome, roll) {
   return { ...companion, gear };
 }
 
-// The places a companion wears items in (the design: "broń, pancerz,
-// talizman"): a weapon, armour and one piece of jewellery, an amulet, a
-// ring or a talisman (the author on 5.11.2026: "zmień by towarzysze mogli
-// nosić bizuterie ogolnie czyli amulety i pierscienie tez a nie sam
-// talizman", and then: "Towarzysz ma móc zakładać albo Amulet albo
-// Pierścień albo Talizman a nie wszystko na raz").
-export const COMPANION_PLACES = ['weapon', 'chest', 'jewelry'];
-const JEWELRY = ['amulet', 'ring', 'talisman'];
-
-// The companion's place for an item of `slot` (or the place itself), or null.
+// The slots a companion wears items in (1287 B: „9 przedmiotów jak u
+// gracza”): every slot of the character's (data/slots.json) but the
+// Rdzeń, locked to all but the character itself. Before, a weapon, body
+// armour and one piece of jewellery (an amulet, a ring or a talisman).
 /**
- * @param {string} slot
- * @returns {string | null}
+ * @param {Content} content
+ * @returns {string[]}
  */
-export const companionPlace = (slot) => (JEWELRY.includes(slot) ? 'jewelry' : COMPANION_PLACES.includes(slot) ? slot : null);
+export const companionSlots = (content) => content.slots.filter((/** @type {Record<string, any>} */ slot) => !slot.locked).map((/** @type {Record<string, any>} */ slot) => slot.id);
 
 // Why the companion cannot wear `item` from the character's bag (question
 // 108 A: "gracz zakłada towarzyszowi przedmioty jego klasy z plecaka"), or
-// null: one of its places, its class, and its class level (its level) for
-// the item's Tier, wherever the item came from, as for the character. And
-// the level lock (levelFits in items.js) by the higher of its level and
-// `classLevel`, its character's, as it wears its character's finds, which
-// come from the places of that class level (companionCombatant counts the
-// same).
+// null: by the character's own rules (equipBlock in items.js; 1287 B), at
+// the levels of its character (`owner`, companionAt): a slot it has, its
+// gear (its class's, or its form's own where the form's line takes another
+// class's: 1289, the Wielki Inkwizytor's miecze), the class level the
+// item's Tier asks for, and the level lock of the higher of the two levels.
 /**
  * @param {Companion} companion
  * @param {Item} item
  * @param {Content} content
- * @param {number} [classLevel]
+ * @param {{ level?: number, classLevel?: number }} [owner]
  * @returns {Block | null}
  */
-export function companionWearBlock(companion, item, content, classLevel = 0) {
-  if (!companionPlace(item.slot)) return { code: 'wrong_slot', message: 'Towarzysz nosi tylko broń, pancerz i jedną sztukę biżuterii: amulet, pierścień albo talizman.' };
-  if (!canUse(item.base, companion.classId, content)) return { code: 'wrong_class', message: 'Klasa towarzysza nie może używać tego przedmiotu.' };
-  if (!canUse(item.base, companion.classId, content, companion.level)) {
-    return { code: 'class_level', message: `Ten przedmiot towarzysz założy od poziomu ${baseClassLevel(item.base, content)}.` };
-  }
-  if (!levelFits(item, Math.max(companion.level, classLevel), content)) return { code: 'item_level', message: `Ten przedmiot towarzysz założy od poziomu ${wearLevelFor(item.level, content)}.` };
-  return null;
+export function companionWearBlock(companion, item, content, owner = {}) {
+  const at = companionAt(companion, owner, content);
+  const code = companionSlots(content).includes(item.slot) ? equipBlock(item, companionGearKey(at, content), companionClassLevel(at), content, at.level) : 'slot_locked';
+  if (code === null) return null;
+  /** @type {Record<string, string>} */
+  const messages = {
+    slot_locked: 'Towarzysz nie nosi przedmiotów w tym miejscu.',
+    wrong_class: 'Klasa towarzysza nie może używać tego przedmiotu.',
+    class_level: `Ten przedmiot towarzysz założy od poziomu klasy ${baseClassLevel(item.base, content)}.`,
+    item_level: `Ten przedmiot towarzysz założy od poziomu ${wearLevelFor(item.level, content)}.`,
+  };
+  return { code: code === 'slot_locked' ? 'wrong_slot' : code, message: messages[code] ?? messages.wrong_class };
 }
 
-// The companion wearing `item` (marked as given) in its place, and what it
-// wore there, which goes back to the bag (`off`): an amulet put on takes
-// the place of a ring or a talisman too.
+// The companion wearing `item` (marked as given) in its slot, and what it
+// wore there, which goes back to the bag (`off`).
 /**
  * @param {Companion} companion
  * @param {Item} item
  * @returns {{ companion: Companion, off: Item[] }}
  */
 export function wearOnCompanion(companion, item) {
-  const place = companionPlace(item.slot);
   /** @type {Item[]} */
-  const off = companion.gear.filter((/** @type {Item} */ worn) => companionPlace(worn.slot) === place);
+  const off = companion.gear.filter((/** @type {Item} */ worn) => worn.slot === item.slot);
   return { companion: { ...companion, gear: [...companion.gear.filter((/** @type {Item} */ worn) => !off.includes(worn)), { ...item, given: true }] }, off };
 }
 
-// The companion taking off what it wears in `place` (the author: "Brakuje
-// też opcji zdjęcia ekwipunku towarzyszowi"): the place is empty after it,
+// The companion taking off what it wears in `slot` (the author: "Brakuje
+// też opcji zdjęcia ekwipunku towarzyszowi"): the slot is empty after it,
 // and the item (`off`, given or its own) goes to the bag, as one taken off
-// by "Załóż z plecaka" does. Nothing in the place: nothing taken off.
+// by putting another on does. Nothing in the slot: nothing taken off.
 /**
  * @param {Companion} companion
- * @param {string} place
+ * @param {string} slot
  * @returns {{ companion: Companion, off: Item[] }}
  */
-export function takeOffCompanion(companion, place) {
+export function takeOffCompanion(companion, slot) {
   /** @type {Item[]} */
-  const off = companion.gear.filter((/** @type {Item} */ worn) => companionPlace(worn.slot) === place);
+  const off = companion.gear.filter((/** @type {Item} */ worn) => worn.slot === slot);
   return { companion: { ...companion, gear: companion.gear.filter((/** @type {Item} */ worn) => !off.includes(worn)) }, off };
+}
+
+// The numbers of a companion's card (1288: „Statystyki Towarzysza na jego
+// karcie”), as it fights for its character (`owner`, companionAt): its blow
+// (the least and the most, with its traits', relation's and
+// companionBoost's shares in them), armour and the share of physical damage
+// it takes away, HP, mana, the chances of a dodge, a critical hit and of
+// keeping off an effect (Wola), its speed, each element's resistance as
+// the share of its damage it takes away, and its stats' totals (`points`).
+// The chances and reductions against a creature of its character's level,
+// as the character's own Statystyki count them (preview.js). `gear`: other
+// items than those it wears, for what putting one on would change
+// (companionPreview).
+/**
+ * @param {Companion} companion
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {Content} content
+ * @param {Item[] | null} [gear]
+ */
+export function companionValues(companion, owner, content, gear = null) {
+  const at = companionAt(gear ? { ...companion, gear } : companion, owner, content);
+  const unit = companionCombatant(at, { level: at.level, classLevel: at.classLevel }, content);
+  const character = companionCharacter(at, content);
+  const { totals } = computeStats(character, wornNow(at.gear, character, content), content);
+  const balance = content.balance;
+  const tuning = balance.combat;
+  const level = at.level;
+  const scale = unit.damageScale * (1 + (unit.damageBonus ?? 0));
+  return {
+    damageMin: Math.round(unit.weapon.min * scale),
+    damageMax: Math.round(unit.weapon.max * scale),
+    damage: ((unit.weapon.min + unit.weapon.max) / 2) * scale,
+    armor: Math.round(unit.armor),
+    reduction: reduction(unit.armor, level, balance),
+    maxHp: unit.maxHp,
+    mana: unit.maxMana,
+    dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
+    crit: cappedChance(unit.critRating, level, tuning.critCap, balance),
+    effectResist: cappedChance(unit.willRating, level, tuning.willCap, balance),
+    speed: unit.speed,
+    /** @type {Record<string, number>} */
+    resist: Object.fromEntries(content.elements.map((/** @type {{ id: string }} */ { id }) => [id, reduction(unit.resist[id] ?? 0, level, balance)])),
+    /** @type {Record<string, number>} */
+    points: Object.fromEntries(content.statIds.map((/** @type {string} */ stat) => [stat, Math.round(totals[stat] ?? 0)])),
+    boost: companionBoost(companionClassLevel(at), content),
+  };
+}
+
+// The numbers of companionValues as the card shows them, and how each is
+// rounded for a change: the blow's average to a tenth, the shares to a
+// tenth of a per cent, the speed to a hundredth, the rest whole.
+/** @type {[string, (value: number) => number][]} */
+const SHOWN = [
+  ['damage', (value) => Math.round(value * 10) / 10],
+  ['armor', Math.round],
+  ['reduction', (value) => Math.round(value * 1000) / 10],
+  ['maxHp', Math.round],
+  ['mana', Math.round],
+  ['dodge', (value) => Math.round(value * 1000) / 10],
+  ['crit', (value) => Math.round(value * 1000) / 10],
+  ['effectResist', (value) => Math.round(value * 1000) / 10],
+  ['speed', (value) => Math.round(value * 100) / 100],
+];
+
+// What putting `item` on the companion would change (1288: „przy wyborze
+// przedmiotu, jak zmienią się te liczby”), as the bag's comparison does for
+// the character (inventory.js previewItem): the numbers now and after it
+// takes the place of what it wears in its slot, and each that changes, as
+// the card shows them (the shares in per cent), keyed as the card's rows
+// („resist.fire”, „points.strength”), with a verdict on the whole (better,
+// worse, mixed or the same). With `item` null, taking off what it wears in
+// `slot`.
+/**
+ * @param {Companion} companion
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {{ item?: Item | null, slot?: string }} change
+ * @param {Content} content
+ */
+export function companionPreview(companion, owner, { item = null, slot = item?.slot }, content) {
+  const now = companionValues(companion, owner, content);
+  const gear = [...(companion.gear ?? []).filter((/** @type {Item} */ worn) => worn.slot !== slot), ...(item ? [item] : [])];
+  const after = companionValues(companion, owner, content, gear);
+  /** @type {Record<string, number>} */
+  const changes = {};
+  /** @param {number} value */
+  const tenth = (value) => Math.round(value * 1000) / 10;
+  for (const [key, shown] of SHOWN) {
+    const change = Math.round((shown(/** @type {any} */ (after)[key]) - shown(/** @type {any} */ (now)[key])) * 100) / 100;
+    if (change !== 0) changes[key] = change;
+  }
+  for (const element of Object.keys(after.resist)) {
+    const change = Math.round((tenth(after.resist[element]) - tenth(now.resist[element])) * 100) / 100;
+    if (change !== 0) changes[`resist.${element}`] = change;
+  }
+  for (const stat of Object.keys(after.points)) {
+    const change = after.points[stat] - now.points[stat];
+    if (change !== 0) changes[`points.${stat}`] = change;
+  }
+  const up = Object.values(changes).some((change) => change > 0);
+  const down = Object.values(changes).some((change) => change < 0);
+  return { now, after, changes, verdict: up && down ? 'mixed' : up ? 'better' : down ? 'worse' : 'same' };
 }

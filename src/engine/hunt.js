@@ -830,7 +830,7 @@ export function simulateHunt(
   const mates = [
     ...friends,
     ...companions.map((/** @type {any} */ companion, /** @type {number} */ index) => {
-      const unit = companionCombatant(companion, { area, id: `a${index + 1}`, classLevel: character.classLevel ?? 0 }, content);
+      const unit = companionCombatant(companion, { area, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }, content);
       return { id: companion.id, unit, hp: unit.maxHp, out: false };
     }),
   ];

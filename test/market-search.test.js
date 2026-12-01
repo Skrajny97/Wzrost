@@ -41,8 +41,10 @@ describe('the search over the offers, in the engine', () => {
     assert.deepEqual(wearersOf(piece('staff'), team, content), ['me']);
     assert.deepEqual(wearersOf(piece('band-ring'), team, content), ['me', 'c1']);
     assert.deepEqual(wearersOf(piece('saber'), team, content), ['c1']);
-    // Tier IV asks for class level 50; gloves are in no companion's place.
+    // Tier IV asks for class level 50; plain gloves any of them puts on, a
+    // companion in every slot of the character's but the Rdzeń (1287 B).
     assert.deepEqual(wearersOf(piece('gauntlets'), team, content), []);
+    assert.deepEqual(wearersOf(piece('gloves'), team, content), ['me', 'c1']);
     assert.deepEqual(wearersOf(piece('band-ring'), { ...team, companions: [] }, content), ['me']);
   });
 
@@ -239,9 +241,10 @@ describe('the search over the offers, through the API', () => {
     assert.deepEqual(found.offers.map((one) => one.wearers), [['me', 'c1'], ['c1']]);
     const [ziemowit] = found.team;
     assert.deepEqual([ziemowit.id, ziemowit.name, ziemowit.className, ziemowit.level], ['c1', 'Ziemowit', content.classesById.warrior.name, 30]);
-    const jewelry = ziemowit.wear.find((place) => place.slot === 'jewelry');
-    assert.equal(jewelry.item.base, 'ring');
-    assert.ok(jewelry.item.lines.length > 0);
+    const ring = ziemowit.wear.find((place) => place.slot === 'ring');
+    assert.equal(ring.item.base, 'ring');
+    assert.ok(ring.item.lines.length > 0);
+    assert.deepEqual(ziemowit.wear.map((place) => place.slot), content.slots.filter((slot) => !slot.locked).map((slot) => slot.id));
     // The character's own: the staff and the ring.
     assert.deepEqual(
       (await market('Kupcowa', '?show=for-me')).offers.map((one) => one.id),

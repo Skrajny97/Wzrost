@@ -3384,6 +3384,53 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.68 (1.12.2026): towarzysze z pełnym ekwipunkiem, na poziomie postaci i z własną stroną
+
+## Towarzysze: pełny ekwipunek, poziom postaci i własna strona (1.12.2026)
+
+Autor (1.12.2026): „Potrzebny jest także mocny rework towarzyszy, bo na wyższych poziomach oni się do niczego nie nadają i są bezużyteczni. Trzeba ich jakoś wzmocnić i w ogóle poprawić raczej to jak działają.” i „towarzysze powinni mieć swoje zalety”. Gracz: „Możliwość założenia większej ilości przedmiotów i sprawdzenie statystyk towarzyszy, żeby było to bardziej zbliżone do drużyny”.
+
+Pomiar przed zmianą: towarzysz zadawał od 0,38 do 0,62 obrażeń gracza i miał mniej więcej połowę jego wytrzymałości, bo nosił tylko broń, pancerz i jedną sztukę biżuterii. Formy dostawał późno, bo szły za jego własnym poziomem, a poziom klasy postaci jest wyższy. Umiejętności rosły mu co 4 poziomy. Formy, które przechodzą na sprzęt innej klasy (Wielki Inkwizytor i Pogromca Demonów, Nekromanta i Licz), nie mogły założyć broni swojej formy i biły za 42–50%.
+
+Decyzje autora ze strony ocen (1.12.2026):
+
+- **1287 B**: „pełny ekwipunek (pomysł gracza). 9 przedmiotów jak u gracza, walka na poziomie klasy postaci, umiejętności co 2 poziomy.” Krzywa wzmocnienia towarzyszy (×1,4 od 100. poziomu klasy) zostaje bez zmian.
+- **1288**: „Statystyki Towarzysza na jego karcie”: obrażenia, pancerz, HP, unik, trafienie krytyczne, szybkość, Wola, odporności i punkty statystyk, a przy wyborze przedmiotu to, jak te liczby się zmienią, jak porównanie w plecaku. Makiety przed wdrożeniem.
+- **1289**: naprawa zmiany broni przy ewolucji (przedmioty towarzysza zmieniają się jak gracza), w Labiryncie towarzysze nie zabierają już 3% XP, bo Labirynt i tak dobiera stwory do całej drużyny, a stwory zostają bez zmian.
+- **Własna strona**: „karta Towarzyszy będzie musiala być osobną stroną jak Labirynt żeby była czytelna, trzeba to dobrze zrobić w tych Kwaterach.”
+
+Jak to działa:
+
+1. **Ekwipunek.** Towarzysz nosi przedmiot w każdym miejscu postaci poza Rdzeniem: hełm, amulet, pancerz, rękawice, buty, broń, drugą rękę, pierścień i talizman. Przedmioty zakłada się mu z plecaka postaci według tych samych zasad co postaci: rodzaj według klasy albo sprzętu formy, Tier według poziomu klasy postaci i blokada poziomu według wyższego z poziomów postaci i klasy. To, co nosił w tym miejscu, wraca do plecaka, a przy odprawie oddaje wszystko, co dostał. Przedmioty, które nosi, ulepszasz na Kowadle jak dotąd, ze swoich zapasów. Przedmioty, które już nosi, zostają na swoich miejscach: dawne jedno miejsce na biżuterię to teraz amulet, pierścień albo talizman, każde w swoim miejscu.
+2. **Poziom.** W każdej walce towarzysz liczy się na poziomie postaci i poziomie jej klasy: punkty tych poziomów rozdane według klasy (albo według formy, gdy jej linia rozdaje je inaczej, jak u Nekromanty), HP i mana, umiejętności, forma ścieżki pierwszej umiejętności według poziomu klasy postaci, Tier i blokada poziomu przedmiotów. Umiejętności rosną o poziom co 2 poziomy klasy (`skillStep` 4 → 2). Cios liczy się jak cios postaci, z częścią z głównej statystyki (wcześniej cały z broni, bo towarzysz miał trzy przedmioty i niższy poziom klasy).
+3. **Bez własnego XP.** Skoro towarzysz walczy na poziomach postaci, jego własne XP, nadrabianie i płatny trening przestały mieć sens. Zniknęły z danych (`xpShare`, `catchUp`, `training`, `levelSpread`), z serwera (`/api/settlement/companion-train`), z Kwater i z tekstów. Wyprawa daje towarzyszowi tylko relację. Relacja i rozmowy zostają jak były. Kandydaci w Karczmie przychodzą na poziomie postaci, z bronią i pancerzem jak dotąd, a werbunek kosztuje 30 zł za poziom postaci razy mnożnik stopnia relacji ze Zbylutem.
+4. **Zmiana broni przy ewolucji (1289).** Forma, która bierze sprzęt innej klasy, nosi jej broń i pancerz, a przedmioty, które towarzysz nosił, zmieniają się w przedmioty sprzętu formy tak jak u gracza (ulepszenie, rzadkość, afiksy i kamień zostają). Kropidło Wielkiego Inkwizytora staje się mieczem, a sztylet Nekromanty kosturem. W walce i na stronie działa to od razu, a w zapisie Osady przy jej najbliższym zapisie.
+5. **Labirynt.** Towarzysze nie zabierają w nim 3% XP. Na wyprawach, w Wieżach i w Sali prób zabierają jak dotąd.
+6. **Strona towarzysza** (`#/towarzysz/…`, `src/client/companion-page.js`). W Kwaterach każdy towarzysz ma krótką kartę: twarz, imię, forma i poziom, obrażenia, HP i pancerz, czy chodzi na wyprawy oraz znaczki „Prezent czeka”, „Można porozmawiać” i „Ranna”/„Ranny”. Stuknięcie otwiera jego stronę. Na górze relacja, rozmowa, prezent, „Zostań w kwaterze” albo „Idź na wyprawy” i „Odpraw”. Pod nimi Statystyki (1288), potem Ekwipunek jak w Postaci: postać towarzysza w ramce i miejsca po obu stronach. Stuknięcie miejsca otwiera kartę przedmiotu z Kowadłem i „Zdejmij” oraz przedmioty z plecaka na to miejsce, każdy z porównaniem z tym, co nosi, i z tym, jak zmienią się liczby towarzysza po założeniu (serwer liczy to jak dla postaci). Przedmioty, których jeszcze nie założy, są szare, z powodem. Na końcu Umiejętności i cechy. Na telefonie najpierw relacja i liczby, potem ekwipunek i umiejętności. Na komputerze ekwipunek i umiejętności są z lewej, a reszta z prawej.
+7. **Targowisko i Skrzynia Gildii**: „Dla mnie” dla towarzysza i porównanie biorą wszystkie jego miejsca.
+
+Co ustaliliśmy sami (najprostsze rozwiązania zgodne z filarami gry):
+
+- Migracja niepotrzebna. Dawne pola poziomu, XP i treningu zostają w zapisie, ale nic ich już nie czyta. Przedmiot zmieniony na sprzęt formy zapisuje się przy najbliższym zapisie Osady (rozmowa, założenie lub zdjęcie przedmiotu, ulepszenie, odprawa).
+- Losowanie kandydatów zużywa dalej liczbę, która dawniej dawała im poziom, więc kandydaci z tego tygodnia mają te same cechy i umiejętności co przed zmianą.
+- Rdzeń zostaje tylko dla postaci.
+- Symulacja (`tools/difficulty-sim.mjs`, `companionsOf`) zakłada, że realistyczny gracz daje towarzyszom przedmioty, z których sam wyrósł: wszystkie dziewięć miejsc, rzadkie, najnowszego Tieru, na poziomie przedmiotów postaci, z główną statystyką formy, ulepszone o 2 mniej niż u gracza. Towarzysz z Karczmy bez przedmiotów od gracza ma dalej tylko swoją broń i pancerz.
+
+Efekt, zmierzony narzędziem z przeglądu towarzyszy (najnowsze miejsce poziomu, wyprawy po 240 minut, realistyczny gracz z dwoma towarzyszami, 5 klas po 60 wypraw, na Trudnych po 40), przed → po:
+
+| Poziom | Omdlenia | Obrażenia towarzysza w walce względem gracza | XP na godzinę |
+| --- | --- | --- | --- |
+| 50 | 2% → 0% | 0,45 → 0,76 | 50 366 → 51 592 |
+| 100 | 1% → 0% | 0,46 → 0,98 | 112 648 → 112 633 |
+| 200 | 4% → 0% | 0,43 → 0,97 | 237 466 → 245 827 |
+| 300 | 12% → 1% | 0,38 → 1,00 | 347 234 → 384 194 |
+
+Trudne wyprawy: omdlenia 55% → 9% (50), 46% → 0% (100), 57% → 5% (200), 50% → 10% (300), a XP na godzinę od 29% do 40% więcej. Towarzysz walczy teraz mniej więcej jak drugi gracz tego samego poziomu w drużynie (w tym samym pomiarze dwie kopie gracza zadają 0,98–1,03 jego obrażeń, omdlenia 0–3%, na Trudnych 1–13%). Wyprawy z towarzyszami są więc wyraźnie łatwiejsze, na co autor się zgodził (stwory bez zmian). Silniejsi są też w Wieżach, Portalach, Sali prób, zdarzeniach i przy Postrachu Krainy, a w Labiryncie stwory rosną razem z nimi, bo Labirynt mierzy całą drużynę.
+
+Do rozważenia przez autora później: z pełnym ekwipunkiem i krzywą ×1,4 towarzysz od 100. poziomu klasy bije mniej więcej tak mocno jak postać, a ma od niej trochę więcej HP. Gdyby to było za dużo, wystarczy zmniejszyć `companions.classLevelCurve` w `data/balance.json`.
+
+Testy: TESTY_TUTAJ
+
 ## Wersja 0.5.67 (1.12.2026): Regulamin zakupu Punktów Systemu jako osobny dokument
 
 Autor o rozdziale płatności w Regulaminie od 15 grudnia: „dlaczego od 15 grudnia te płatne dodatki co jest, trzeba to ominąć”. Potem przyjął 1310 z uwagą „Wszystko okey ale ma dzialac od razy od dnia jutrzejszego” i przyjął 1311.

@@ -63,7 +63,7 @@ export const itemTitleParts = (item) => (item.upgrade > 0 && item.stars > 0 ? [`
 // The number in the corner of a slot: the upgrade level, and an item's
 // stars beside it as one gold star and their count ("+10★2"), as the tile
 // has no room for five.
-const upgradeBadge = (item) =>
+export const upgradeBadge = (item) =>
   item.upgrade > 0 && h('span', { class: 'slot-level' }, `+${item.upgrade}`, item.stars > 0 && h('span', { class: 'slot-stars', text: `★${item.stars}` }));
 
 // The gem set in a worn item (Jubilerstwo's Oprawianie), on its slot as in
@@ -72,7 +72,7 @@ const upgradeBadge = (item) =>
 // the author passed on, 17.11.2026: „Czy oprawienie przedmiotu może być
 // widoczne jak wejdę w postać przy przedmiocie?”). Only a gem set shows,
 // no empty socket (1069 A).
-const slotGem = (gem) => {
+export const slotGem = (gem) => {
   if (!gem) return null;
   const mark = h('span', { class: 'set-gem slot-gem', title: gem.name, 'aria-hidden': 'true' }, mineralSprite(gem.id));
   if (gem.color) mark.style.setProperty('--gem', gem.color);

@@ -358,7 +358,7 @@ export function threatSamples({ character, equipped, areaId, companions = [], pa
       const kit = fightPotions(one.potions, one.healBelow, content);
       return { ...one.unit, ...(Object.keys(kit).length > 0 && { potions: kit }) };
     }),
-    ...companionsGoing.map((companion, index) => companionCombatant(companion, /** @type {any} */ ({ area, id: `a${index + 1}`, classLevel: character.classLevel ?? 0 }), content)),
+    ...companionsGoing.map((companion, index) => companionCombatant(companion, /** @type {any} */ ({ area, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }), content)),
   ];
   const rng = createRng(`threat:${areaId}:${character.level}`);
   // The creatures by the highest class level of those who fight and by the

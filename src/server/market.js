@@ -14,7 +14,6 @@
 // buyers never both get through.
 
 import {
-  COMPANION_PLACES,
   bagCapacity,
   bidBlock,
   bagStacks,
@@ -23,8 +22,9 @@ import {
   buyCeiling,
   campBonus,
   campLevels,
+  companionAt,
   companionClassName,
-  companionPlace,
+  companionSlots,
   createRng,
   equipBlock,
   gearKey,
@@ -215,21 +215,25 @@ export function teamOf(row) {
   return { classId: gearKey(row.class_id, row.evolution, content()), classLevel: row.class_level, level: row.level, companions: settlementOf(row).companions ?? [] };
 }
 
-// The companions for the cards' comparisons: each with its class and level
-// and what it wears in its places (a weapon, armour and one piece of
-// jewellery, an amulet, a ring or a talisman), as the Kwatery show it.
+// The companions for the cards' comparisons: each with its class (its
+// form's name at the character's class level, 1287 B) and level, the
+// character's, and what it wears in each of its slots (all the
+// character's but the Rdzeń), as its page in the Kwatery shows it.
 export function teamView(team) {
-  return team.companions.map((companion) => ({
-    id: companion.id,
-    name: companion.name,
-    appearance: companion.appearance,
-    className: companionClassName(companion, content()).name,
-    level: companion.level,
-    wear: COMPANION_PLACES.map((place) => {
-      const worn = companion.gear.find((item) => companionPlace(item.slot) === place);
-      return { slot: place, slotName: content().slotsById[place]?.name ?? content().settlement.companions.texts.jewelry, item: worn ? itemView(worn, content()) : null };
-    }),
-  }));
+  return team.companions.map((companion) => {
+    const at = companionAt(companion, { level: team.level ?? team.classLevel, classLevel: team.classLevel }, content());
+    return {
+      id: companion.id,
+      name: companion.name,
+      appearance: companion.appearance,
+      className: companionClassName(at, content()).name,
+      level: at.level,
+      wear: companionSlots(content()).map((slot) => {
+        const worn = at.gear.find((item) => item.slot === slot);
+        return { slot, slotName: content().slotsById[slot].name, item: worn ? itemView(worn, content()) : null };
+      }),
+    };
+  });
 }
 
 // The search the page asks for (GET /api/market's query, or `view` in an
