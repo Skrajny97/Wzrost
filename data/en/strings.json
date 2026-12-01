@@ -3860,5 +3860,7 @@
   "Stuknij towarzysza, żeby zobaczyć jego statystyki, ekwipunek i umiejętności.": "Tap a companion to see their stats, equipment and skills.",
   "{className}, poz. {level}. Nosi przedmioty w tych samych miejscach co postać, poza Rdzeniem.": "{className}, level {level}. Wears items in the same slots as the character, except the Core.",
   "Towarzysz nie nosi przedmiotów w tym miejscu.": "The companion wears no items in this slot.",
-  "Ten przedmiot towarzysz założy od poziomu klasy {level}.": "The companion can wear this item from class level {level}."
+  "Ten przedmiot towarzysz założy od poziomu klasy {level}.": "The companion can wear this item from class level {level}.",
+  "Jedno zlecenie trwa najwyżej {hours} h. Tej biżuterii zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h. You can make at most {count} pieces of this jewellery in it.",
+  "Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h, so you can make at most {count} pieces in it."
 }

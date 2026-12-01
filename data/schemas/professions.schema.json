@@ -1263,11 +1263,21 @@
         "ores": {
           "type": "object",
           "minProperties": 1,
-          "description": "Ile kruszcu bierze jedna sztuka, według miejsca (slots.json). Tylko te miejsca da się wykonać.",
+          "description": "Ile kruszcu bierze jedna sztuka na 1. poziomie postaci, według miejsca (slots.json). Tylko te miejsca da się wykonać.",
           "additionalProperties": {
             "type": "integer",
             "minimum": 1
           }
+        },
+        "oreLevelStep": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Co tyle poziomów postaci sztuka bierze o `ores` kruszcu więcej: ores × (1 + poziom / oreLevelStep, w dół). Tyle samo poziomów co salvageLevelStep rozbiórki, więc rozbiórka nie oddaje więcej kruszcu, niż kosztował wyrób (autor, 1.12.2026: „ogranicz Jubilerstwo wyższymi cenami kruszców”)."
+        },
+        "maxMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Najdłuższe zlecenie wyrobu biżuterii w minutach (autor, 1.12.2026: „maksymalnym czasem pracy 48h”)."
         },
         "itemMinutes": {
           "type": "number",

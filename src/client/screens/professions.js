@@ -2672,12 +2672,14 @@ export function mountProfessions(container, { params, navigate }) {
       remember();
       show();
     }
-    // How many jewels the gems and the ore allow; the bag's room does not
-    // count, as they wait in the Przechowalnia (842).
+    // How many jewels the gems and the ore allow, and one order's time (48
+    // h, the author, 1.12.2026: `maxCount`); the bag's room does not count,
+    // as they wait in the Przechowalnia (842).
     function affordable() {
       const byGems = rarity.gem.have;
       const byOre = Math.floor(rarity.ore.have / slot.ores);
-      return { byGems, byOre, most: Math.min(byGems, byOre) };
+      const byTime = rarity.maxCount ?? Infinity;
+      return { byGems, byOre, byTime, most: Math.min(byGems, byOre, byTime) };
     }
     // For whom, from which class level, and whether the pattern came from a
     // jewel taken apart, as in the Warsztat.
@@ -2752,9 +2754,14 @@ export function mountProfessions(container, { params, navigate }) {
     // A slider of the jewels with buttons for one at a time, what they take
     // and how long, the chance, where the jewels go (the Przechowalnia, 842,
     // or the bag, as chosen there) and the start.
-    function countPicker({ byGems, byOre, most }) {
+    function countPicker({ byGems, byOre, byTime, most }) {
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
+      // When one order's time holds fewer than the gems and the ore allow.
+      const timeCap =
+        byTime < Math.min(byGems, byOre) && jewelcrafting.maxMinutes
+          ? h('p', { class: 'muted', text: t('Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.', { hours: Math.floor(jewelcrafting.maxMinutes / 60), count: formatNumber(byTime) }) })
+          : null;
       const slider = h('input', {
         type: 'range',
         class: 'duration-slider',
@@ -2816,6 +2823,7 @@ export function mountProfessions(container, { params, navigate }) {
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
         estimate,
+        timeCap,
         h('p', {
           class: 'muted',
           text: rarity.chance >= 1 ? t('Każda sztuka tej rzadkości się uda.') : t('Każda sztuka ma {chance} szans na powodzenie. Nieudana zabiera swój kamień, a kruszec wraca.', { chance: percentText(rarity.chance) }),

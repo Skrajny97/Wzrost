@@ -1632,6 +1632,10 @@
     "0.5.85": {
       "title": "Version 0.5.85",
       "body": "- Companions from the Quarters have 8 new stories, each with its own errand, and 50 new things to say by the fire and on the road. They repeat themselves less now."
+    },
+    "0.5.86": {
+      "title": "Version 0.5.86",
+      "body": "- One order in the Gem Workshop takes at most 48 h, so the slider only lets you pick as many pieces as can be made in that time.\n- Jewellery takes more ore the higher your character level: every 10 levels add as much as at level 1. At level 60 a ring takes 14 pieces of ore, and an amulet or talisman 21 each.\n- Orders already started finish as they were set."
     }
   }
 }

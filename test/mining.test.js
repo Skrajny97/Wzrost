@@ -22,8 +22,10 @@ import {
   jewelBases,
   jewelChance,
   jewelCost,
+  jewelMaxCount,
   jewelMinutes,
   jewelOrderMinutes,
+  jewelOres,
   jewelPatternFrom,
   jewelPatternLevel,
   jewelReport,
@@ -41,6 +43,7 @@ import {
   questPeriod,
   questText,
   addQuestProgress,
+  salvageYield,
   setMinutes,
   transmuteBlock,
   transmuteGems,
@@ -296,6 +299,31 @@ describe('Górnictwo in the engine', () => {
 });
 
 describe('Jubilerstwo in the engine', () => {
+  // The author, 1.12.2026: „ogranicz Jubilerstwo wyższymi cenami kruszców +
+  // maksymalnym czasem pracy 48h” (players had set orders of four weeks).
+  test('a jewel takes its ore once more every 10 levels, never less than its taking apart gives back, and one order lasts 48 h at most', () => {
+    assert.deepEqual([1, 9, 10, 25, 60, 249].map((level) => jewelOres('ring', level, content)), [2, 2, 4, 6, 14, 50]);
+    assert.deepEqual([1, 25, 100].map((level) => jewelOres('amulet', level, content)), [3, 9, 33]);
+    assert.deepEqual(jewelCost(content.basesById.ring, 'common', 2, content, 25), { quartz: 2, 'silver-ore': 12 });
+    for (const level of [1, 9, 10, 25, 60, 100, 249]) {
+      for (const baseId of ['ring', 'amulet', 'talisman']) {
+        const base = content.basesById[baseId];
+        const ore = oreOf('common', content).id;
+        const back = salvageYield({ base: baseId, slot: base.slot, level, rarity: 'common', affixes: [] }, content).minerals[ore];
+        assert.ok(back <= jewelCost(base, 'common', 1, content, level)[ore], `${baseId} at level ${level}: ${back} ore back`);
+      }
+    }
+    assert.equal(content.jewelcrafting.maxMinutes, 48 * 60);
+    assert.deepEqual(['common', 'epic', 'divine'].map((rarity) => jewelMaxCount(rarity, 1, content)), [96, 12, 1]);
+    for (const level of [1, 10, 50, 100]) {
+      for (const { id } of content.rarities) {
+        const most = jewelMaxCount(id, level, content);
+        assert.ok(most === 1 || jewelOrderMinutes(most, id, level, content) <= 48 * 60, `${id} at level ${level}`);
+        assert.ok(jewelOrderMinutes(most + 1, id, level, content) > 48 * 60, `${id} at level ${level}: one more fits`);
+      }
+    }
+  });
+
   test('rings, amulets and talismans, the first of each family at once and the later ones from 10, 25, 50, 75, 100, 125, 150, 175 and 200 (Tiers X, XI and XII); the Warsztat makes none of them', () => {
     assert.deepEqual(knownJewelPatterns(1, [], content).map((base) => base.id), ['amulet', 'ring', 'talisman']);
     assert.equal(knownJewelPatterns(10, [], content).length, 6);
@@ -643,9 +671,10 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.equal(mining.about[0].includes('2% więcej urobku'), true);
     assert.equal(jewelcrafting.place.name, 'Systemowa Szlifiernia');
     assert.deepEqual(jewelcrafting.slots.map((slot) => [slot.name, slot.ores]), [
-      ['Pierścień', 2],
-      ['Amulet', 3],
-      ['Talizman', 3],
+      // At level 25 the settings take their ore three times (1.12.2026).
+      ['Pierścień', 6],
+      ['Amulet', 9],
+      ['Talizman', 9],
     ]);
     assert.deepEqual(jewelcrafting.gems.filter((gem) => !gem.hidden).map((gem) => [gem.name, gem.bonus, gem.minutes]), [['Kwarc', 0.05, 15]]);
   });
@@ -749,7 +778,7 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     const found = dug.report.minerals.reduce((sum, mineral) => sum + mineral.count, 0);
     const progress = (view, kind) => view.quests.daily.quests.find((one) => one.kind === kind).progress;
     assert.equal(progress(dug.character, 'mineAny'), Math.min(12, found));
-    await set(`minerals = '{"quartz":2,"silver-ore":4}'`);
+    await set(`minerals = '{"quartz":2,"silver-ore":12}'`);
     assert.equal((await jewel({ baseId: 'ring', rarity: 'common', count: 2 })).status, 201);
     await age(60);
     const made = (await claim()).data;
@@ -757,8 +786,24 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.equal(progress(made.character, 'jewelAny'), 2);
   });
 
+  test('one order of jewels lasts 48 h at most: more is refused with the most it takes, and the Szlifiernia shows it', async () => {
+    const { jewelcrafting } = (await character()).professions;
+    assert.equal(jewelcrafting.maxMinutes, 2880);
+    assert.equal(jewelcrafting.rarities.find((rarity) => rarity.id === 'common').maxCount, 96);
+    await set(`minerals = '{"quartz":100,"silver-ore":600}'`);
+    const refused = await jewel({ baseId: 'ring', rarity: 'common', count: 97 });
+    assert.equal(refused.status, 400);
+    assert.equal(refused.data.error.code, 'order_too_long');
+    assert.equal(refused.data.error.message, 'Jedno zlecenie trwa najwyżej 48 h. Tej biżuterii zrobisz w nim najwyżej 96 szt.');
+    const started = await jewel({ baseId: 'ring', rarity: 'common', count: 96 });
+    assert.equal(started.status, 201);
+    assert.ok(started.data.character.activity.minutes <= 2880);
+    assert.deepEqual(minerals(started.data.character), { quartz: 4, 'silver-ore': 24 });
+  });
+
   test('an order of jewels takes the gems and the ore at once and brings the jewels at the character level; stopped early, the rest comes back', async () => {
-    await set(`minerals = '{"quartz":3,"silver-ore":5}'`);
+    // A ring takes 6 ore at level 25: 2 for each 10 levels begun (1.12.2026).
+    await set(`minerals = '{"quartz":3,"silver-ore":13}'`);
     assert.equal((await jewel({ baseId: 'signet-ring', rarity: 'common', count: 1 })).data.error.code, 'unknown_pattern');
     assert.equal((await jewel({ baseId: 'ring', rarity: 'rare', count: 1 })).data.error.code, 'unknown_rarity');
     assert.equal((await jewel({ baseId: 'ring', rarity: 'common', count: 3 })).data.error.code, 'no_minerals');
@@ -780,12 +825,12 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.deepEqual(after.professions.storage.items.map((item) => item.base), ['ring', 'ring']);
 
     // Stopped after the first of two: one ring, and the gem and the ore of the other back.
-    await set(`minerals = '{"quartz":2,"silver-ore":4}'`);
+    await set(`minerals = '{"quartz":2,"silver-ore":12}'`);
     await jewel({ baseId: 'ring', rarity: 'common', count: 2 });
     await age(35);
     const stopped = await call('POST', '/api/hunts/cancel', { cookie });
     assert.equal(stopped.data.report.items.length, 1);
-    assert.deepEqual(minerals(stopped.data.character), { quartz: 1, 'silver-ore': 2 });
+    assert.deepEqual(minerals(stopped.data.character), { quartz: 1, 'silver-ore': 6 });
   });
 
   // The player's choice of the bag for what is made (30.11.2026): the
@@ -793,7 +838,7 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
   // Przechowalnia.
   test('with the bag chosen, the jewels go into the bag while it has room, the rest into the Przechowalnia', async () => {
     assert.equal((await call('POST', '/api/professions/storage/destination', { cookie, body: { to: 'bag' } })).status, 200);
-    await set(`minerals = '{"quartz":4,"silver-ore":8}'`);
+    await set(`minerals = '{"quartz":4,"silver-ore":24}'`);
     const rings = (view) => view.bag.filter((item) => item.base === 'ring').length;
     assert.equal((await jewel({ baseId: 'ring', rarity: 'common', count: 2 })).status, 201);
     await age(60);

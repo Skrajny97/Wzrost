@@ -377,6 +377,8 @@
       "description": "Tarcze szlifierskie kręcą się tu same, a na stole czekają oprawy. Niektóre kamienie będą dla Ciebie dostępne dopiero, gdy System uzna, że sobie poradzisz."
     },
     "ores": { "ring": 2, "amulet": 3, "talisman": 3 },
+    "oreLevelStep": 10,
+    "maxMinutes": 2880,
     "itemMinutes": 30,
     "rarityTime": 2,
     "speedPerLevel": 0.01,
@@ -391,8 +393,8 @@
     "transmute": { "cost": 10 },
     "about": {
       "craft": [
-        "Pierścień, amulet albo talizman ma rzadkość kamienia, z którego go zrobisz. Na oprawę potrzeba też kruszcu: srebrnego, złotego albo gwiezdnego.",
-        "Wyrób może się nie udać: wtedy kamień przepada, a kruszec wraca. Gotowa biżuteria ma Twój poziom postaci, a jej właściwości noszą nazwy poznanych stworów."
+        "Pierścień, amulet albo talizman ma rzadkość kamienia, z którego go zrobisz. Na oprawę potrzeba też kruszcu: srebrnego, złotego albo gwiezdnego. Im wyższy poziom postaci, tym więcej kruszcu na sztukę.",
+        "Wyrób może się nie udać: wtedy kamień przepada, a kruszec wraca. Gotowa biżuteria ma Twój poziom postaci, a jej właściwości noszą nazwy poznanych stworów. Jedno zlecenie trwa najwyżej 48 h."
       ],
       "set": [
         "W każdym przedmiocie może tkwić jeden kamień. Podnosi wszystkie wartości przedmiotu o tyle procent, ile podaje kamień: im rzadszy, tym więcej.",

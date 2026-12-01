@@ -31,7 +31,9 @@ import {
   itemView,
   jewelBases,
   jewelChance,
+  jewelMaxCount,
   jewelMinutes,
+  jewelOres,
   jewelPatternLevel,
   masteryChance,
   mealBonusText,
@@ -544,10 +546,13 @@ function jewelView(level, row) {
     about: jewelcrafting.about,
     // The przemiana of gems (913): how many gems give one a rarity up.
     transmute: jewelcrafting.transmute,
+    // The longest order, in minutes (48 h, the author, 1.12.2026).
+    maxMinutes: jewelcrafting.maxMinutes ?? null,
     slots: Object.keys(jewelcrafting.ores).map((slotId) => ({
       id: slotId,
       name: content().slotsById[slotId].name,
-      ores: jewelcrafting.ores[slotId],
+      // The ore one jewel takes at the character's level (jewelOres).
+      ores: jewelOres(slotId, row.level, content()),
       patterns: bases
         .filter((base) => base.slot === slotId)
         .map((base) => {
@@ -566,7 +571,9 @@ function jewelView(level, row) {
         level: gem.level,
         gem: owned(gem),
         ore: owned(oreOf(rarity.id, content())),
-        ...(gem.level <= level ? { chance: jewelChance(rarity.id, level, content()), itemMinutes: jewelMinutes(rarity.id, level, content()) } : { hidden: true, hint: hint(gem.level) }),
+        ...(gem.level <= level
+          ? { chance: jewelChance(rarity.id, level, content()), itemMinutes: jewelMinutes(rarity.id, level, content()), maxCount: jewelMaxCount(rarity.id, level, content()) }
+          : { hidden: true, hint: hint(gem.level) }),
       };
     }),
     gems: content().minerals
