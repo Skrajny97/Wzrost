@@ -1,0 +1,14 @@
+{
+  "id": "ps-pack-1000",
+  "tool": "pixellab generate-image-v2",
+  "description": "a small heap of many glowing cyan diamond-shaped crystals of the System, sparkles above it, in the style of the given icon: a glowing cyan diamond-shaped crystal of the System with small sparkles, crisp pixel art, the subject centred and filling most of the image, no frame, no text, no numbers, no background",
+  "style": "src/client/art/icons/system-orb.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
