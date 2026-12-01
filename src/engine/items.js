@@ -141,6 +141,21 @@ export function affixValue(stat, share, tuning) {
  * @returns {string}
  */
 export function rollRarity(rng, content, bonus = 1, unique = 1, points = 0) {
+  const weights = rarityWeights(content, bonus, unique, points);
+  return rng.weighted(content.rarities, (rarity) => weights[rarity.id]).id;
+}
+
+// The weights rollRarity draws an item's rarity by, by rarity id, with the
+// same `bonus`, `unique` and `points` (tools/loot-flow.mjs reads the odds
+// of the explorations' chests from them).
+/**
+ * @param {Content} content
+ * @param {number} [bonus]
+ * @param {number} [unique]
+ * @param {number} [points]
+ * @returns {Record<string, number>}
+ */
+export function rarityWeights(content, bonus = 1, unique = 1, points = 0) {
   const from = content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === content.balance.hunt.uniqueLengthFrom);
   const raised = new Set(unique !== 1 && from >= 0 ? content.rarities.slice(from).map((/** @type {{ id: string }} */ rarity) => rarity.id) : []);
   const weight = (/** @type {Record<string, any>} */ rarity) => rarity.dropWeight * (rarity.affixes > 0 ? bonus : 1) * (raised.has(rarity.id) ? unique : 1);
@@ -154,7 +169,7 @@ export function rollRarity(rng, content, bonus = 1, unique = 1, points = 0) {
       lift = (target * (1 - share)) / (share * (1 - target));
     }
   }
-  return rng.weighted(content.rarities, (rarity) => weight(rarity) * (rarity.affixes > 0 ? lift : 1)).id;
+  return Object.fromEntries(content.rarities.map((/** @type {Record<string, any>} */ rarity) => [rarity.id, weight(rarity) * (rarity.affixes > 0 ? lift : 1)]));
 }
 
 // A family holds the bases of one kind of item, a category in the game, as

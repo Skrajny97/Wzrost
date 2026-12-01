@@ -12,17 +12,17 @@
 // to everyone who added minutes; the last one a rare item besides. Pure:
 // the levels, the minutes and the seeds are the server's.
 
-import { addCounts, materialDrops, stackKey } from './crafting.js';
+import { addCounts, materialDrops, stackKey, trophiesAt } from './crafting.js';
 import { beastAttackDamage } from './guild-beast.js';
 import { strikeHpGrowth } from './guild-strike.js';
-import { championItemRarity } from './hunt.js';
+import { championItemRarity, landMaterial } from './hunt.js';
 import { randomItem } from './items.js';
 import { lateRewards } from './progression.js';
 import { createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ monsterId: string, areaId: string }} Guardian */
-/** @typedef {{ attacks: number, materials: number, item?: boolean, gold: { base: number, perLevel: number } }} GuardianTuning A guardian of data/guilds.json `expedition.guardians`. */
+/** @typedef {{ attacks: number, materials: number, ordinary?: number, item?: boolean, gold: { base: number, perLevel: number } }} GuardianTuning A guardian of data/guilds.json `expedition.guardians`. */
 /** @typedef {{ id: string, minLevel: number, maxLevel: number }} Land */
 
 /**
@@ -176,10 +176,14 @@ export function expeditionProgress({ minutes, walked = 0, beaten = 0, need, stan
 // level, class and class level, and the slots it wears): gold by its level,
 // the stage's draws of the guardian's material, each as a beaten creature
 // of its kind leaves it (crafting.js), at the guardian's level, at least one
-// piece; and on the stage with `item` (the last one, the "rzadki łup"), an
-// item of the character's class it can wear, at its level, of a champion's
-// rarity, favouring its empty slots, as in the Skrzynia Bestii. The same
-// seed, the same chest.
+// piece (an elite's or a champion's from trophiesFrom on, before it as
+// many ordinary pieces), and the stage's `ordinary` pieces of the
+// materials of the ordinary creatures of the route's land, as their fights
+// leave them (landMaterial in hunt.js; since 1.12.2026, when the
+// champion's draws went down); and on the stage with `item` (the last one,
+// the "rzadki łup"), an item of the character's class it can wear, at its
+// level, of a champion's rarity, favouring its empty slots, as in the
+// Skrzynia Bestii. The same seed, the same chest.
 /**
  * @param {{ stage: number, level: number, classId: string, classLevel: number, wornSlots?: string[], guardian: Guardian & { level: number }, seed: unknown }} chest
  * @param {Content} content
@@ -194,8 +198,17 @@ export function expeditionChest({ stage, level, classId, classLevel, wornSlots =
     : null;
   /** @type {Record<string, number>} */
   let materials = {};
-  for (let draw = 0; draw < tuning.materials; draw++) materials = addCounts(materials, materialDrops(guardian.monsterId, guardian.level, 1, rng, content));
+  // The guardian's own material from trophiesFrom on, an elite's and
+  // a champion's trophy, before it as many ordinary pieces; an ordinary
+  // guardian's always (its material is no trophy).
+  const monster = content.monstersById[guardian.monsterId];
+  const trophies = trophiesAt(guardian.level, content) || !(monster?.elite || monster?.champion) ? tuning.materials : 0;
+  for (let draw = 0; draw < trophies; draw++) materials = addCounts(materials, materialDrops(guardian.monsterId, guardian.level, 1, rng, content));
   const material = content.materialsByMonster[guardian.monsterId];
-  if (material && tuning.materials > 0 && Object.keys(materials).length === 0) materials = { [stackKey(material.id, material.rarity)]: 1 };
+  if (material && trophies > 0 && Object.keys(materials).length === 0) materials = { [stackKey(material.id, material.rarity)]: 1 };
+  for (let piece = 0; piece < (tuning.ordinary ?? 0) + tuning.materials - trophies; piece++) {
+    const key = area ? landMaterial(area.regionId, guardian.level, rng, content) : null;
+    if (key) materials = addCounts(materials, { [key]: 1 });
+  }
   return { gold: Math.round((tuning.gold.base + tuning.gold.perLevel * level) * lateRewards(classLevel, content)), materials, item };
 }

@@ -848,7 +848,7 @@
         "championItems": {
           "type": "array",
           "minItems": 1,
-          "description": "Wagi rzadkości przedmiotu od czempiona według jego poziomu: obowiązuje próg o najwyższym fromLevel nie większym niż poziom czempiona.",
+          "description": "Wagi rzadkości przedmiotu od czempiona według jego poziomu: obowiązuje próg o najwyższym fromLevel nie większym niż poziom czempiona. Te same wagi mają przedmioty ze Skrzyni Bestii, z ostatniej skrzyni Wyprawy Gildii, z Kramu, ze skrzyni wojny gildii i ze Skrzyni Bossa (według poziomu postaci).",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -871,6 +871,11 @@
               }
             }
           }
+        },
+        "trophiesFrom": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Od tego poziomu trofea elit i czempionów (ich materiały) dają też skrzynie Bestii Gildii, Wyprawy Gildii i Postrachu Krainy (poziom bestii, strażnika albo postaci w przedziale bossa) oraz piętra czempionów w Wieżach (poziom piętra); poniżej skrzynie dają zamiast nich tyle samo sztuk materiałów zwykłych stworów krainy, a piętro czempiona trofeum nie daje (autor 1.12.2026: materiały legendarne, mityczne i boskie nie są potrzebne do 150. poziomu). Wyprawy bez zmian: elita i czempion zostawiają swój materiał jak dotąd."
         },
         "toughDropMultiplier": {
           "type": "number",

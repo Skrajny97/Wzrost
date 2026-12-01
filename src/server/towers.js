@@ -173,6 +173,9 @@ async function towersView(db, player, now) {
     left: Math.max(0, entries.perDay - entriesUsed(record, now)),
     chestEvery,
     firstFloorLevel: rules().firstFloorLevel,
+    // The floors' level from which a champion leaves its trophy (trophiesAt
+    // in src/engine/crafting.js).
+    trophiesFrom: content().balance.rewards.trophiesFrom ?? 0,
     strength: rules().strength,
     eliteEvery: rules().floors.eliteEvery,
     eliteLapEvery: rules().floors.eliteLapEvery,

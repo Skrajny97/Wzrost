@@ -358,7 +358,9 @@ export function trialThresholds(members, points, content) {
 
 // The material a chest gives: one of an ordinary creature of the newest
 // place open to the character's class, at its species' rarity, drawn with
-// `rng`; null where there is none.
+// `rng` as often as the creature leaves its material (its rarity's
+// materialChance: a common pelt oftener than a rare feather; until
+// 1.12.2026 each creature alike); null where there is none.
 /**
  * @param {Record<string, any>} character
  * @param {import('./rng.js').Rng} rng
@@ -374,7 +376,7 @@ function chestMaterial(character, rng, content) {
     .map((id) => content.materialsByMonster[id])
     .filter((material) => material && !content.monstersById[material.monster]?.elite && !content.monstersById[material.monster]?.champion);
   if (materials.length === 0) return null;
-  const material = rng.pick(materials);
+  const material = rng.weighted(materials, (one) => content.raritiesById[one.rarity].materialChance);
   return stackKey(material.id, material.rarity);
 }
 

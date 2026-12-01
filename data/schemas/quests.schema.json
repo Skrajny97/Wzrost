@@ -210,8 +210,19 @@
         "additionalProperties": false,
         "required": [
           "fromLevel",
-          "part",
           "chestRarities"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "part"
+            ]
+          },
+          {
+            "required": [
+              "parts"
+            ]
+          }
         ],
         "properties": {
           "fromLevel": {
@@ -220,7 +231,17 @@
           },
           "part": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Część z nagród zadań (materials.json, parts) od fromLevel, gdy próg nie ma parts."
+          },
+          "parts": {
+            "type": "object",
+            "description": "Wagi części z nagród zadań od fromLevel (id z materials.json, parts): każda nagroda w częściach losuje jedną z nich. Zamiast part.",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
           },
           "chestRarities": {
             "type": "object",

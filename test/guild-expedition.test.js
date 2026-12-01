@@ -48,10 +48,16 @@ describe('the Wyprawa Gildii', () => {
     const attacks = rules.guardians.map((guardian) => guardian.attacks);
     assert.deepEqual(attacks, [...attacks].sort((a, b) => a - b));
     assert.ok(attacks.at(-1) > attacks[0]);
+    // Since 0.5.89 a draw of each guardian's material but the champion's
+    // (until then 1 to 7, the champion's 7 divine trophies), and more
+    // pieces of the land's ordinary creatures, the more the later.
     assert.deepEqual(
       rules.guardians.map((guardian) => guardian.materials),
-      [1, 2, 3, 4, 5, 6, 7],
+      [1, 1, 1, 1, 1, 1, 0],
     );
+    const ordinary = rules.guardians.map((guardian) => guardian.ordinary);
+    assert.deepEqual(ordinary, [...ordinary].sort((a, b) => a - b));
+    assert.ok(ordinary[0] > 0 && ordinary.at(-1) > ordinary[0]);
     assert.deepEqual(
       rules.guardians.map((guardian) => Boolean(guardian.item)),
       [false, false, false, false, false, false, true],
@@ -138,10 +144,12 @@ describe('the Wyprawa Gildii', () => {
     assert.equal(at(9000, 2100, 7).done, true);
   });
 
-  test('a guardian\'s chest: gold by the level, its stage\'s draws of the guardian\'s material, and the last one an item of the class', () => {
+  test('a guardian\'s chest: gold by the level, its stage\'s draws of the guardian\'s material and pieces of the land\'s ordinary creatures, and the last one an item of the class', () => {
     const route = guildExpedition({ levels: [50] }, content);
     const guardian = (stage) => expeditionGuardian({ stage, level: route.level, members: 2, guardians: route.guardians }, content);
     const character = { level: 52, classId: 'archer', classLevel: 45, wornSlots: ['weapon'], seed: 'chest' };
+    const land = content.regionsById[route.landId];
+    const ordinary = new Set(land.areas.flatMap((area) => [...area.encounters, ...(area.tough ?? [])].flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
     for (let stage = 1; stage <= 7; stage++) {
       const one = guardian(stage);
       const chest = expeditionChest({ ...character, stage, guardian: one }, content);
@@ -149,8 +157,15 @@ describe('the Wyprawa Gildii', () => {
       assert.equal(chest.gold, Math.round(tuning.gold.base + tuning.gold.perLevel * 52));
       const material = content.materialsByMonster[one.monsterId];
       assert.ok(material, one.monsterId);
-      assert.ok(pieces(chest.materials) >= 1, `${stage}: ${JSON.stringify(chest.materials)}`);
-      assert.ok(Object.keys(chest.materials).every((key) => key.startsWith(`${material.id}:`)), JSON.stringify(chest.materials));
+      // Below rewards.trophiesFrom an elite's or a champion's draws come as
+      // ordinary pieces (0.5.89); an ordinary guardian's material always.
+      const monster = content.monstersById[one.monsterId];
+      const trophy = !(monster.elite || monster.champion);
+      const own = Object.entries(chest.materials).filter(([key]) => key.startsWith(`${material.id}:`)).reduce((sum, [, count]) => sum + count, 0);
+      if (trophy && tuning.materials > 0) assert.ok(own >= 1, `${stage}: ${JSON.stringify(chest.materials)}`);
+      if (!trophy) assert.equal(own, 0, `${stage}: ${JSON.stringify(chest.materials)}`);
+      assert.ok(pieces(chest.materials) >= tuning.ordinary + (trophy ? 0 : tuning.materials), `${stage}: ${JSON.stringify(chest.materials)}`);
+      assert.ok(Object.keys(chest.materials).every((key) => key.startsWith(`${material.id}:`) || ordinary.has(key.slice(0, key.lastIndexOf(':')))), JSON.stringify(chest.materials));
       assert.deepEqual(expeditionChest({ ...character, stage, guardian: one }, content), chest);
       if (stage < 7) assert.equal(chest.item, null);
       else {
@@ -403,9 +418,16 @@ describe('the Wyprawa Gildii through the API', () => {
     assert.match(opened.data.chest.text, /Skrzynia Wyprawy otwarta/);
     const row = await first("SELECT gold, materials FROM characters WHERE name = 'Łowczyni'");
     assert.equal(row.gold, before.gold + opened.data.chest.gold);
+    // The guardian's own material, and since 0.5.89 pieces of the land's
+    // ordinary creatures.
     const material = content.materialsByMonster[after.guardians[0].monsterId];
+    const land = content.regionsById[after.land.id];
+    const ordinary = new Set(land.areas.flatMap((area) => [...area.encounters, ...(area.tough ?? [])].flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
     const gained = Object.entries(JSON.parse(row.materials)).filter(([key, count]) => count > (JSON.parse(before.materials)[key] ?? 0));
-    assert.ok(gained.length > 0 && gained.every(([key]) => key.startsWith(`${material.id}:`)), JSON.stringify(gained));
+    assert.ok(gained.some(([key]) => key.startsWith(`${material.id}:`)), JSON.stringify(gained));
+    assert.ok(gained.every(([key]) => ordinary.has(key.slice(0, key.lastIndexOf(':')))), JSON.stringify(gained));
+    const counted = opened.data.chest.materials.reduce((sum, one) => sum + one.count, 0);
+    assert.ok(counted >= tuning.materials + tuning.ordinary, JSON.stringify(opened.data.chest.materials));
     for (const one of opened.data.chest.materials) assert.ok(opened.data.character.crafting.materials.some((stack) => stack.key === one.key), one.key);
     assert.deepEqual(opened.data.chests, []);
     assert.equal((await claim('lowczyni', week(), 1)).data.error.code, 'claimed');

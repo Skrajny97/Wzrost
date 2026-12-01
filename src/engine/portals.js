@@ -26,8 +26,8 @@
 import { combatantView, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionCombatant } from './companions.js';
-import { materialsText, raisedRarity, rarityUpChances, stackKey } from './crafting.js';
-import { encounterCombatants, encountersFor, expectedExploration } from './hunt.js';
+import { materialsText, raisedOdds, raisedRarity, rarityUpChances } from './crafting.js';
+import { encounterCombatants, encountersFor, expectedExploration, placeMaterial, placeMaterialOdds } from './hunt.js';
 import { countEvents, createRng } from './rng.js';
 import { nameInText, say, word } from './text.js';
 import { weekFactor, weekFighter } from './weeks.js';
@@ -102,27 +102,31 @@ export function portalAmount(portal, stage, first, content, classLevel = 0) {
   return Math.max(1, Math.round(value * (first ? content.portals.firstWinMultiplier : 1)));
 }
 
-// The ordinary creatures of a stage's region that its level lets come
-// (encountersFor), whose materials the Portal Materiałów pays.
+// The odds of the rarities one piece a Portal Materiałów or a Portal
+// Części pays on `stage` comes out at, as portalLoot draws it, by rarity
+// id (tools/loot-flow.mjs counts with them); none for the other portals.
 /**
- * @param {Area} area
+ * @param {Portal} portal
  * @param {number} stage
  * @param {Content} content
- * @returns {string[]}
+ * @returns {Record<string, number>}
  */
-function stageCreatures(area, stage, content) {
-  const open = encountersFor(area, stage);
-  /** @type {string[]} */
-  const ids = [...new Set((open.length > 0 ? open : area.encounters).flatMap((/** @type {{ monsters: string[] }} */ encounter) => encounter.monsters))];
-  return ids.filter((id) => content.materialsByMonster[id]);
+export function portalPieceOdds(portal, stage, content) {
+  if (portal.loot === 'material') return placeMaterialOdds(portalArea(stage, content), stage, content);
+  if (portal.loot === 'part') return raisedOdds(content.partsById[String(portal.part)].rarity, rarityUpChances(stage, content), content);
+  return {};
 }
 
 // A win's loot in a portal: { gold, resources, materials, parts }. Gold's
 // portal pays its amount in gold, a resource's in pieces of the resource;
 // the Portal Materiałów pays pieces of the materials of the stage's
-// ordinary creatures, the Portal Części pieces of its part; a material or a
-// part, piece by piece, is now and then rarer, as the explorations' finds
-// at the stage's level (rarityUpChances). A fight's loot takes the week of
+// ordinary creatures, each of a creature drawn as often as the stage's
+// fights leave its material (placeMaterial in hunt.js: a common pelt
+// oftener than a rare feather; until 1.12.2026 each creature alike, so a
+// place's rarer creatures came as often as its common ones), the Portal
+// Części pieces of its part; a material or a part, piece by piece, is now
+// and then rarer, as the explorations' finds at the stage's level
+// (rarityUpChances). A fight's loot takes the week of
 // its entry (`week`, weeks.js): its share more (or less) of a Portal
 // Złota's gold and a Portal Materiałów's pieces, made whole with the loot's
 // draws; a sweep, no fight, keeps the stage's loot as it is. `classLevel`
@@ -155,10 +159,10 @@ export function portalLoot(portal, stage, first, rng, content, week = null, clas
     return raisedRarity(rarityId, chances.filter((chance) => roll < chance).length, content);
   };
   if (portal.loot === 'material') {
-    const creatures = stageCreatures(portalArea(stage, content), stage, content);
-    for (let i = 0; i < pieces && creatures.length > 0; i++) {
-      const material = content.materialsByMonster[creatures[rng.int(0, creatures.length - 1)]];
-      const key = stackKey(material.id, raise(material.rarity));
+    const area = portalArea(stage, content);
+    for (let i = 0; i < pieces; i++) {
+      const key = placeMaterial(area, stage, rng, content);
+      if (!key) break;
       loot.materials[key] = (loot.materials[key] ?? 0) + 1;
     }
     return loot;

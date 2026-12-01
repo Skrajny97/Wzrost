@@ -2070,6 +2070,11 @@
       "id": "0.5.90",
       "title": "Wersja 0.5.90",
       "body": "- Opisy mikstur, ziół i materiałów podają teraz te same kolory co ich obrazki, np. Mniejsza mikstura szybkości jest zielona."
+    },
+    {
+      "id": "0.5.91",
+      "title": "Wersja 0.5.91",
+      "body": "- Legendarne, mityczne i boskie materiały i przedmioty są teraz naprawdę rzadkie, zwłaszcza do 150. poziomu. W ich miejsce wpada więcej pospolitych, rzadkich i unikatowych materiałów. Zmiany dotyczą Wież Systemu, skrzyń czempionów, Bestii i Wyprawy Gildii, Postrachu Krainy i skrzyń zadań tygodnia. To, co już masz, zostaje."
     }
   ]
 }

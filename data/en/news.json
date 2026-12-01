@@ -1652,6 +1652,10 @@
     "0.5.90": {
       "title": "Version 0.5.90",
       "body": "- Descriptions of potions, herbs and materials now name the same colours as their pictures, e.g. the lesser speed potion is green."
+    },
+    "0.5.91": {
+      "title": "Version 0.5.91",
+      "body": "- Legendary, mythic and divine materials and items are now truly rare, especially below level 150. In their place you get more common, rare and unique materials. This applies to the System Towers, champion chests, the Guild Beast and Guild Expedition, the World Boss and the weekly quest chests. What you already have stays."
     }
   }
 }
