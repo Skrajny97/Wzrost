@@ -1,0 +1,14 @@
+{
+  "id": "guild-war-tent-wide",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art building for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, the same war tent as in the picture, completed out to its ends where the mask is: the short grey hewn stone wall with dark timber beams behind the tent on the right finished with a squared stone end post, its whole top with the battlements inside the picture, the same stone, timber, colours, outlines and pixel style as in the picture, so that the whole tent and wall are inside the picture with a plain background around them, nothing else around them, no people and no figures",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": "art/inputs/fortress/guild-war-tent-wide.png",
+  "mask": "art/inputs/fortress/guild-war-tent-wide-mask.png",
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
