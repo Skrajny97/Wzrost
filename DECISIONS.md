@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.79 (1.12.2026): zakup czeka na Google w kolejce serwera, nie w telefonie
+
+Komunikat z 0.5.78 pokazał powód: „purchase not read (401)”. Serwer gry dostaje od Google klucz dostępu, ale Google nie pozwala mu odczytać zakupu. Konto usługi nie ma jeszcze działającego dostępu do zamówień: Google włącza nowe uprawnienia z opóźnieniem. Autor dostał kroki w Play Console: sprawdzić uprawnienia konta usługi i zmienić opis produktu, co zwykle przyspiesza ich włączenie.
+
+1. **Zakup zapamiętany na zamówieniu.** Do 0.5.78 serwer zapisywał token zakupu dopiero po odpowiedzi Google. Gdy Google nie odpowiedział, zakup zależał od tego, czy aplikacja poda token jeszcze raz. Przy pierwszej próbie autora ponowienie przy wejściu na stronę nic nie pokazało. Teraz serwer zapisuje token na zamówieniu, które wskazała aplikacja, a bez niego na najnowszym otwartym zamówieniu tego pakietu (`keepToken`). Co 10 minut sprawdza go u Google sam (`playMaintenance`) i dodaje punkty, gdy Google odpowie.
+2. **Test** (`test/payments-play.test.js`): Google odpowiada 401, token zostaje na zamówieniu, punkty nie dochodzą. Gdy Google znów odpowiada, zadanie serwera dodaje punkty i zużywa zakup.
+3. **Szybsze wdrożenia.** Od tej wersji testy gry z `game.test.js` leżą w pięciu plikach. Najdłuższa część testów przy wdrożeniu trwała 15 minut, bo ten plik szedł w niej po kolei przez około 11 minut.
+
 ## Wersja 0.5.78 (1.12.2026): powód, gdy serwer nie potwierdzi zakupu z Google Play
 
 W 0.5.77 okno Google Play się otworzyło, z kartą testową. Po zakupie zamówienie zostało jednak „Czeka na zapłatę”, a punkty nie doszły. Serwer nie potwierdził zakupu u Google, a komunikat nie mówił dlaczego.

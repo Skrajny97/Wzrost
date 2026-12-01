@@ -23,7 +23,9 @@ const ACCOUNT = JSON.stringify({ type: 'service_account', client_email: 'insight
 // signature with the account's public key; its purchases are what a test
 // puts in `purchases` (by token); consumptions, refunds and the voided list
 // are kept for the test to look at.
-const google = { purchases: new Map(), consumed: [], refunded: [], voided: [], tokens: 0, port: 0 };
+// `refuse`: Google answers 401 to the reading of a purchase, as when the
+// service account's access does not work yet.
+const google = { purchases: new Map(), consumed: [], refunded: [], voided: [], tokens: 0, port: 0, refuse: false };
 const fromBase64url = (text) => Buffer.from(text.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
 const mock = createServer((request, response) => {
   let body = '';
@@ -57,6 +59,7 @@ const mock = createServer((request, response) => {
       return send(200, {});
     }
     match = /^purchases\/products\/([^/]+)\/tokens\/([^/]+)$/.exec(path);
+    if (match && request.method === 'GET' && google.refuse) return send(401, { error: { code: 401 } });
     if (match && request.method === 'GET') {
       const one = google.purchases.get(match[2]);
       return one && one.productId === match[1] ? send(200, { kind: 'androidpublisher#productPurchase', ...one }) : send(404, { error: { code: 404 } });
@@ -177,6 +180,28 @@ describe('payments through Google Play, on the server', () => {
     await cron();
     assert.equal(await points(cookie), before + 500);
     assert.ok(google.consumed.includes('token-czeka'));
+  });
+
+  test('a purchase Google cannot be read for yet keeps its token on the order, and the cron credits it once Google answers', async () => {
+    const cookie = await buyer('cierpliwy');
+    const before = await points(cookie);
+    const placed = await order(cookie);
+    google.purchases.set('token-cierpliwego', bought('ps_250', 'GPA.5555-6666-7777-88888'));
+    google.refuse = true;
+    const refused = await confirm(cookie, { orderId: placed.orderId, token: 'token-cierpliwego', sku: 'ps_250' });
+    assert.equal(refused.status, 502);
+    assert.equal(refused.data.error.code, 'gateway_error');
+    const kept = await (await db()).prepare('SELECT status, provider_token FROM purchases WHERE public_id = ?').bind(placed.orderId).first();
+    assert.deepEqual([kept.status, kept.provider_token], ['pending', 'token-cierpliwego']);
+    assert.equal(await points(cookie), before);
+    // The app asking again while Google still refuses changes nothing.
+    assert.equal((await confirm(cookie, { token: 'token-cierpliwego', sku: 'ps_250' })).status, 502);
+    google.refuse = false;
+    await cron(Date.UTC(2026, 10, 14, 10, 20));
+    assert.equal(await points(cookie), before + 250);
+    assert.ok(google.consumed.includes('token-cierpliwego'));
+    const settled = await (await db()).prepare('SELECT status FROM purchases WHERE public_id = ?').bind(placed.orderId).first();
+    assert.equal(settled.status, 'paid');
   });
 
   test('an order left in Google’s window closes at once; a purchase whose order the app lost is still credited', async () => {
