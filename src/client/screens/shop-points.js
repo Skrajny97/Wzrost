@@ -104,6 +104,11 @@ export function mountShopPoints(container) {
   // prices by product.
   let play = false;
   let prices = new Map();
+  // An order written whose Google Play window did not open on the first
+  // tap ({ orderId, sku, pack }): the window may refuse to open once the
+  // wait for the server took the tap's moment, so a second tap opens it at
+  // once, with no wait before it (1.12.2026, the author's first test).
+  let retry = null;
   const throughPlay = () => shop?.provider === 'google-play';
 
   async function load() {
@@ -215,6 +220,7 @@ export function mountShopPoints(container) {
             'aria-checked': chosen === pack.id,
             disabled: !pack.available,
             onClick: () => {
+              if (retry && retry.pack.id !== pack.id) dropRetry();
               chosen = pack.id;
               render();
             },
@@ -256,6 +262,15 @@ export function mountShopPoints(container) {
   }
 
   function buyButton() {
+    if (retry) {
+      const order = retry;
+      return h('button', {
+        type: 'button',
+        class: 'button button--system points-buy',
+        text: t('Otwórz Google Play ({price})', { price: priceOf(order.pack) }),
+        onClick: (event) => withButton(event.currentTarget, () => payInPlay(order, true)),
+      });
+    }
     const pack = shop.packs.find((each) => each.id === chosen);
     const ready = pack && pack.available && terms && (adult || !shop.adultOnly);
     return h('button', {
@@ -288,35 +303,66 @@ export function mountShopPoints(container) {
     await withButton(button, async () => {
       const { orderId, sku } = await call('POST', '/api/payments/order', { packId: pack.id, terms: true, adult: true });
       keepPlayOrder({ orderId, sku });
-      let response;
-      try {
-        response = await buyInPlay(sku);
-      } catch (error) {
-        forgetPlayOrder();
-        await call('POST', '/api/payments/cancel', { orderId }).catch(() => {});
-        // The player's own closing of the window says nothing; any other
-        // refusal (the window did not open) asks for another tap.
-        if (/** @type {any} */ (error)?.name !== 'AbortError') toast(t('Okno zakupu Google Play się nie otworzyło. Spróbuj jeszcze raz.'));
-        await load();
+      await payInPlay({ orderId, sku, pack }, false);
+    });
+  }
+
+  // The window's refusal in words, after the game's sentence, so a player's
+  // screenshot says why (its name and the browser's message).
+  const why = (error) => {
+    const parts = [/** @type {any} */ (error)?.name, String(/** @type {any} */ (error)?.message ?? '').slice(0, 160)].filter(Boolean);
+    return parts.length > 0 ? `(${parts.join(': ')})` : '';
+  };
+
+  // The order of a retry left behind (another pack chosen): closed.
+  function dropRetry() {
+    const { orderId } = retry;
+    retry = null;
+    forgetPlayOrder();
+    call('POST', '/api/payments/cancel', { orderId }).catch(() => {});
+  }
+
+  // Google Play's window for an order written. The player's own closing of
+  // the window closes the order; any other refusal (the window did not
+  // open) keeps it once for a second tap (`retry`), and closes it after the
+  // second.
+  async function payInPlay(order, again) {
+    const { orderId, sku, pack } = order;
+    let response;
+    try {
+      response = await buyInPlay(sku);
+    } catch (error) {
+      const closed = /** @type {any} */ (error)?.name === 'AbortError';
+      if (!closed && !again) {
+        retry = order;
+        toast(`${t('Okno zakupu Google Play się nie otworzyło. Stuknij „Otwórz Google Play”.')} ${why(error)}`);
+        render();
         return;
       }
-      const token = response.details?.purchaseToken;
-      try {
-        const done = await call('POST', '/api/payments/play', { orderId, token, sku });
-        await response.complete('success').catch(() => {});
-        forgetPlayOrder();
-        if (done.state === 'paid') toast(t('Dodano {points}.', { points: systemPoints(pack.points) }));
-        else toast(t('Płatność czeka na potwierdzenie Google Play. Punkty dojdą same.'));
-        await call('GET', '/api/character').catch(() => {});
-      } catch (error) {
-        // Paid in Google Play, not yet credited: kept, and given to the server
-        // again when the page opens (finishPlay).
-        await response.complete('fail').catch(() => {});
-        toast(t('Zakup jest w Google Play, ale gra jeszcze go nie potwierdziła. Punkty dojdą, gdy otworzysz tę stronę ponownie.'));
-        console.error(error);
-      }
+      retry = null;
+      forgetPlayOrder();
+      await call('POST', '/api/payments/cancel', { orderId }).catch(() => {});
+      if (!closed) toast(`${t('Okno zakupu Google Play się nie otworzyło. Spróbuj jeszcze raz.')} ${why(error)}`);
       await load();
-    });
+      return;
+    }
+    retry = null;
+    const token = response.details?.purchaseToken;
+    try {
+      const done = await call('POST', '/api/payments/play', { orderId, token, sku });
+      await response.complete('success').catch(() => {});
+      forgetPlayOrder();
+      if (done.state === 'paid') toast(t('Dodano {points}.', { points: systemPoints(pack.points) }));
+      else toast(t('Płatność czeka na potwierdzenie Google Play. Punkty dojdą same.'));
+      await call('GET', '/api/character').catch(() => {});
+    } catch (error) {
+      // Paid in Google Play, not yet credited: kept, and given to the server
+      // again when the page opens (finishPlay).
+      await response.complete('fail').catch(() => {});
+      toast(t('Zakup jest w Google Play, ale gra jeszcze go nie potwierdziła. Punkty dojdą, gdy otworzysz tę stronę ponownie.'));
+      console.error(error);
+    }
+    await load();
   }
 
   function rules() {

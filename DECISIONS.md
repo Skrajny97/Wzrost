@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.74 (1.12.2026): okno Google Play przy pierwszym testowym zakupie
+
+Przy pierwszym testowym zakupie w aplikacji 1.0.2 ceny z Google Play wczytały się, ale po „Kupuję i płacę” okno Google Play się nie otworzyło: gra pokazała „Okno zakupu Google Play się nie otworzyło”, bez powodu.
+
+1. **Powód w komunikacie.** Komunikat podaje teraz nazwę i treść błędu przeglądarki w nawiasie, żeby zrzut ekranu mówił, co poszło nie tak.
+2. **Drugie stuknięcie.** Gra najpierw zapisuje zamówienie na serwerze, a dopiero potem otwiera okno Google Play. Przeglądarka może wtedy nie uznać tego za stuknięcie gracza. Zamówienie zostaje więc za pierwszym razem, a przycisk zmienia się na „Otwórz Google Play (cena)” i otwiera okno od razu, bez czekania na serwer. Drugi błąd zamyka zamówienie jak dotąd. Zamknięcie okna przez gracza zamyka zamówienie od razu, bez komunikatu. Wybranie innego pakietu też je zamyka.
+3. **Ceny w Google Play** są wyższe niż w grze i w Regulaminie zakupu: 6,09, 11,99, 24,99 i 60,99 zł zamiast 4,99, 9,99, 19,99 i 49,99 zł. Google potraktował kwoty z Play Console jako ceny bez VAT, doliczył 23% i zaokrąglił. Decyzja autora jest w toku.
+
 ## Wersja 0.5.73 (1.12.2026): okienko kalendarza nie kasuje zimowych zadań
 
 Błąd znaleziony przy pracy nad ozdobami Obozu. Zimowe zadania dnia (gałązki jodły z wypraw, ryby, potrawy i odebrane nagrody) leżą w `characters.winter` obok kalendarza. Odebranie okienka zapisywało kalendarz od nowa (`winterTakenState`) i gubiło te zadania. Kto odebrał wyprawę przed otwarciem okienka, tracił dzisiejszy postęp. Teraz odebranie okienka zachowuje resztę zapisu. Utraconego postępu nie da się odtworzyć, bo nie został nigdzie zapisany.
