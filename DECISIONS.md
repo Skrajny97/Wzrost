@@ -3384,6 +3384,26 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nowa Gildia: pierwsza runda pytań (1348–1352, 1.12.2026)
+
+Autor: „Potrzebujemy też więcej interakcji na żywo i komunikowania się dla chętnych w celu jakichś dodatkowych zysków z pozycji Gildii. Sporo z nich ma też te budynki siedziby na maksa ulepszone, trzeba by dać kolejne poziomy prawdopodobnie z o wiele wyższymi progami.” Do tego: „fajnie by było też Gildie zrobić jako osobną stronę z planszą jak Osada czy Obóz i zamienić właściwie te budynki siedziby na technologię dającą takie a nie inne bonusy w ramach jakiegoś jednego budynku (Laboratorium Gildii czy coś) na planszy” i „Tu dużo do dogadania będzie akurat, więc projekt złożony”.
+
+Oceny autora na stronie ocen:
+1. **1348 A.** Gildia ma planszę jak Osada i Obóz. Zakładki znikają, a każde miejsce otwiera to, co dawała zakładka:
+   - Laboratorium (technologie);
+   - Sala Narad (członkowie, ogłoszenia, ranking, Kram);
+   - Tablica (Próby, Prośby);
+   - Brama Wypraw (Wyprawa);
+   - Leże Bestii (Bestia);
+   - Plac Wymiany (Wymiana, Skrzynia);
+   - Namiot Wojenny (Wojna, Krainy);
+   - Kącina.
+2. **1349 A.** Cztery budynki siedziby stają się gałęziami technologii w Laboratorium Gildii. Dochodzą trzy nowe gałęzie: Warsztat (szybsza praca profesji), Spichlerz (więcej zasobów z Obozu) i Sala Ćwiczeń (więcej XP klasy). Obecne poziomy przechodzą bez zmian, a wpłaty działają jak dziś.
+3. **1350: oba warianty odrzucone.** Uwaga autora: „Dom Zwiadowców powyżej 10ego może dawać wyższą szansę rzadkich materiałów zamiast łupów.” Poprawiony plan poziomów czeka na ocenę jako 1354.
+4. **1351: wszystkie cztery drobne wydarzenia odrzucone.** Autor: „To chodzi o kompletnie nowy angażujący moduł a nie takie popierdółki”. Trzy kierunki nowego modułu na żywo czekają jako 1353: Oblężenie Grodu, wyprawa drużynowa na żywo i bitwa gildii na żywo.
+5. **1352 B.** Wszystko wchodzi naraz, po makietach planszy.
+6. **Uwaga techniczna.** Gra nie ma dziś niczego na żywo: jest tylko Worker z D1 i odpytywanie co kilka sekund. Moduł na żywo potrzebuje połączenia na bieżąco, np. Durable Objects z WebSocketami w obecnym planie Cloudflare. Nagrana kwestia narratora `guild-seat` („Tu gildia stawia cztery budynki…”) będzie do zmiany i ponownego nagrania, po akceptacji autora.
+
 ## Odstąpienie od zakupu Punktów Systemu zostaje (1347 A, 1.12.2026)
 
 Autor, pokazując mail Google Play o zrzeczeniu się prawa odstąpienia przy zakupie: „skoro google wysyła takie info zawsze to po co jakies odstepowanie od umowy u nas i zwrot srodkow niewykonalny praktycznie?”.
