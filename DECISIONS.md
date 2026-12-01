@@ -3384,6 +3384,13 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Odstąpienie od zakupu Punktów Systemu zostaje (1347 A, 1.12.2026)
+
+Autor, pokazując mail Google Play o zrzeczeniu się prawa odstąpienia przy zakupie: „skoro google wysyła takie info zawsze to po co jakies odstepowanie od umowy u nas i zwrot srodkow niewykonalny praktycznie?”.
+
+1. **1346 A i 1347 A.** Najpierw autor wybrał usunięcie naszego odstąpienia (1346 A, z mojego zalecenia). Przed zmianą sprawdziłem wytyczne sieci CPC o walutach w grach z 21.03.2025 (należy do niej UOKiK). Ich zasada 5 wymienia jako praktyki do unikania uznawanie waluty z gry za treść cyfrową wyłączoną z prawa odstąpienia i odmowę odstąpienia przez 14 dni dla waluty jeszcze niewydanej. Zgoda zbierana przez Google tego według nich nie zmienia. Autor wybrał 1347 A: „1347 a Google nie będzie miało z tym problemu? Jeśli nie, to A”. Nic się nie zmienia: obowiązuje 807 A, czyli 14 dni na zwrot niewydanych kupionych punktów przyciskiem „Odstąp od umowy” w grze.
+2. **Google Play.** Zasady Google wymagają tylko płatności przez Google Play Billing. Zwrot pieniędzy deweloper może zlecić w każdej chwili, w Play Console albo przez API (`orders.refund`), i z tego korzysta nasz przycisk. Działa, gdy konto serwera ma uprawnienie do zarządzania zamówieniami, to samo, które teraz daje 401.
+
 ## Wersja 0.5.88 (1.12.2026): Zaklinaczka i Kuźnia dla przedmiotów towarzyszy
 
 Gracz (poz. 213): „Hej można prosić możliwość ulepszania zaklinania przedmiotów prosto z ekwipunku towarzyszy? Niewygodnie jest zdejmowanie, zmiana statystyk i nakładanie.” Autor uznał to za ważne. Do tej pory (0.5.68) na przedmiotach, które nosi towarzysz, pracowało Kowadło na jego stronie, a od 0.5.82 Jubilerstwo. Zaklinaczka i Kuźnia brały tylko przedmioty postaci: przedmiot towarzysza trzeba było mu zdjąć, zakląć albo przekuć i założyć z powrotem.
