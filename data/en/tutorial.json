@@ -463,9 +463,8 @@
     },
     "towers-party": {
       "text": [
-        "You enter the Party Tower with wanderers from your Party or with companions from the Quarters."
-      ],
-      "voice": "audio/narration/en/towers-party.mp3"
+        "You enter the Pact Tower with your allies or with companions from the Quarters."
+      ]
     },
     "towers-ending": {
       "text": [
@@ -709,9 +708,8 @@
     },
     "party-intro": {
       "text": [
-        "A Party is up to three wanderers on one exploration, and their class levels may differ by ten at most. The leader sends the exploration off by ticking “With the party” above “Set out”."
-      ],
-      "voice": "audio/narration/en/party-intro.mp3"
+        "A Pact is up to three wanderers. Each of you sets out whenever you like: tick “With the pact” above “Set out”, and the System calls up your allies’ echoes. Their class levels may differ from yours by thirty at most, and by fifty above level one hundred."
+      ]
     },
     "professions-welcome": {
       "text": [
@@ -758,9 +756,8 @@
     },
     "community-tabs": {
       "text": [
-        "At the top you switch between the tabs: Friends, Ranking and Guild. You can form a Party from level 10."
-      ],
-      "voice": "audio/narration/en/community-tabs.mp3"
+        "At the top you switch between the tabs: Friends, Ranking and Guild. You can form a Pact from level 10."
+      ]
     },
     "community-rules": {
       "text": [
@@ -845,12 +842,6 @@
         "Every companion needs a place to sleep. Build the Quarters in your camp – that is where you will find them afterwards."
       ],
       "voice": "audio/narration/en/settlement-tavern-quarters.mp3"
-    },
-    "settlement-tavern-mercenaries": {
-      "text": [
-        "Here you can offer your character for hire, or take someone else's on your own exploration. Whoever hires pays, for every hour on the road."
-      ],
-      "voice": "audio/narration/en/settlement-tavern-mercenaries.mp3"
     },
     "settlement-board-wanted": {
       "text": [
@@ -974,9 +965,8 @@
     },
     "settlement-stable-party": {
       "text": [
-        "On a party's exploration, everyone rides at the pace of the slowest mount. If someone has no mount, the exploration takes the full time."
-      ],
-      "voice": "audio/narration/en/settlement-stable-party.mp3"
+        "On an exploration with your pact, you ride at your own mount’s pace, and your allies’ echoes keep up with you."
+      ]
     },
     "settlement-casino-lottery": {
       "text": [

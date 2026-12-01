@@ -190,7 +190,7 @@ test("on: a single place's line goes without a word", async () => {
 // (643–645, 0.1.70): on, they go at once, without the message "Osada czeka
 // w zakładce Osada.", which came in the Osada itself (664).
 test("on: the Osada's newer place lines, after its tour heard before them, go at once and without a word", async () => {
-  const newer = ['settlement-tavern-mercenaries', 'settlement-board-wanted', 'settlement-trial-hall'];
+  const newer = ['settlement-board-wanted', 'settlement-trial-hall'];
   state.user = { skipTutorials: true };
   state.character = character({ tutorial: [...intro, ...part('community'), ...part('settlement').filter((id) => !newer.includes(id))], level: 25, settlementOpen: true });
   narrator.narrate('#/walka');

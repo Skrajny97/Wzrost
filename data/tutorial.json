@@ -767,9 +767,8 @@
       "kind": "point",
       "chapter": "community",
       "text": [
-        "U góry przełączasz zakładki: Znajomi, Ranking i Gildia. Drużynę założysz od 10. poziomu."
-      ],
-      "voice": "audio/narration/community-tabs.mp3"
+        "U góry przełączasz zakładki: Znajomi, Ranking i Gildia. Przymierze założysz od 10. poziomu."
+      ]
     },
     {
       "id": "community-rules",
@@ -896,15 +895,6 @@
         "Każdy towarzysz potrzebuje posłania. Zbuduj Kwatery w obozie, tam też go potem znajdziesz."
       ],
       "voice": "audio/narration/settlement-tavern-quarters.mp3"
-    },
-    {
-      "id": "settlement-tavern-mercenaries",
-      "kind": "point",
-      "chapter": "settlement",
-      "text": [
-        "Tu wystawisz swoją postać do wynajęcia albo weźmiesz cudzą na swoją wyprawę. Płaci ten, kto najmuje, za każdą godzinę drogi."
-      ],
-      "voice": "audio/narration/settlement-tavern-mercenaries.mp3"
     },
     {
       "id": "settlement-board-wanted",
@@ -1091,9 +1081,8 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Na wyprawie drużyny wszyscy jadą tempem najwolniejszego wierzchowca. Gdy ktoś nie ma wierzchowca, wyprawa trwa pełny czas."
-      ],
-      "voice": "audio/narration/settlement-stable-party.mp3"
+        "Na wyprawie z przymierzem jedziesz tempem swojego wierzchowca, a echa sprzymierzeńców dotrzymują Ci kroku."
+      ]
     },
     {
       "id": "settlement-casino-lottery",
@@ -1223,9 +1212,8 @@
       "kind": "point",
       "chapter": "towers",
       "text": [
-        "Do Wieży Drużyn wejdziesz z wędrowcami ze swojej Drużyny albo z towarzyszami z Kwater."
-      ],
-      "voice": "audio/narration/towers-party.mp3"
+        "Do Wieży Przymierzy wejdziesz ze swoimi sprzymierzeńcami albo z towarzyszami z Kwater."
+      ]
     },
     {
       "id": "towers-ending",
@@ -1432,9 +1420,8 @@
       "kind": "point",
       "chapter": "party",
       "text": [
-        "Drużyna to do trzech wędrowców na jednej wyprawie, a ich poziomy klasy mogą się różnić najwyżej o dziesięć. Wyprawę wysyła lider, gdy nad „Wyrusz” zaznaczy „Z drużyną”."
-      ],
-      "voice": "audio/narration/party-intro.mp3"
+        "Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz nad „Wyrusz” „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt."
+      ]
     },
     {
       "id": "fortress-stone",
