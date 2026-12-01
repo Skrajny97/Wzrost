@@ -1,6 +1,9 @@
 // Alchemia: brewing in the engine (recipes, time, lucky potions, price,
 // report, quests and notifications) and through the API, where the
-// professions show only with PROFESSIONS on.
+// professions show only with PROFESSIONS on. Since 1.12.2026 some recipes
+// take beside the herbs an ingredient, a fish, a crop or a part, in place of
+// the creatures' materials, the catalysts (DECISIONS.md, „Mikstury bez
+// katalizatorów”).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -10,7 +13,6 @@ import {
   brewMinutes,
   brewPotions,
   brewingReport,
-  catalystChance,
   drawQuests,
   weekShare,
   knownPotions,
@@ -18,6 +20,7 @@ import {
   mostPotions,
   notificationsDue,
   potionMinutes,
+  potionIngredients,
   potionPrice,
   potionsDone,
   questText,
@@ -67,11 +70,46 @@ describe('brewing in the engine', () => {
     }
   });
 
-  test('a catalyst of a rarer grade than its species adds 15% a grade to every potion\'s chance of one more', () => {
-    assert.equal(catalystChance(null, content), 0);
-    assert.equal(catalystChance('viper-scales:common', content), 0);
-    assert.ok(Math.abs(catalystChance('viper-scales:rare', content) - 0.15) < 1e-9);
-    assert.ok(Math.abs(catalystChance('viper-scales:epic', content) - 0.45) < 1e-9);
+  // The author, 1.12.2026: „Trzeba usunąć katalizatory z mikstur w miarę
+  // sprawnie a najlepiej zastąpić je tak, by wymagać użycia części albo ryb
+  // albo upraw”.
+  test('the 18 recipes that took a creature\'s material take a fish, a crop or a part instead, a piece a potion', () => {
+    assert.deepEqual(Object.fromEntries(content.potions.filter((potion) => potion.ingredients).map((potion) => [potion.id, potion.ingredients])), {
+      antidote: { onion: 1 },
+      speed: { eel: 1 },
+      'stoneskin-brew': { scraps: 1 },
+      'strength-brew': { rye: 1 },
+      'focus-draught': { zander: 1 },
+      'owl-draught': { trout: 1 },
+      'bearskin-brew': { straps: 1 },
+      'wolf-strength-brew': { wheat: 1 },
+      'aconite-oil': { catfish: 1 },
+      'burn-brew': { cabbage: 1 },
+      'mistletoe-elixir': { fittings: 1 },
+      'evil-eye-brew': { shards: 1 },
+      'bison-hide-brew': { sturgeon: 1 },
+      'aurochs-strength-brew': { buckwheat: 1 },
+      'falcon-eye-draught': { salmon: 1 },
+      'halny-wind-draught': { 'golden-carp': 1 },
+      'henbane-oil': { 'water-catfish': 1 },
+      'springwort-elixir': { amber: 1 },
+    });
+    assert.ok(content.potions.every((potion) => !('catalyst' in potion)));
+    assert.ok(!('catalystStep' in content.brewing));
+    // As many as the herbs and the ingredient allow, and the 8 hours.
+    const antidote = content.potionsById.antidote;
+    assert.equal(mostPotions(antidote, 18, { calamus: 30 }, content), 0);
+    assert.equal(mostPotions(antidote, 18, { calamus: 30, onion: 4 }, content), 4);
+    assert.equal(mostPotions(antidote, 18, { calamus: 30, onion: 400 }, content), 10);
+    assert.equal(mostPotions(antidote, 18, { calamus: 3000, onion: 400 }, content), 57);
+    assert.equal(mostPotions(antidote, 18, { onion: 400 }, content), 0);
+    assert.deepEqual(potionIngredients(antidote, 4), { onion: 4 });
+    assert.deepEqual(potionIngredients(healing, 4), {});
+    // The scrapper's price is still the herbs' alone.
+    assert.equal(potionPrice(antidote, content), 1.5 * 3 * content.herbsById.calamus.price);
+  });
+
+  test('a brewing begun with a rarer catalyst before 1.12.2026 keeps its share more of a potion\'s chance of one more', () => {
     const runs = Array.from({ length: 200 }, (_, index) => brewPotions({ count: 40, seed: `k${index}`, extraChance: 0.15 }, content));
     const share = runs.reduce((sum, run) => sum + run.bonus, 0) / (200 * 40);
     assert.ok(share > 0.17 && share < 0.23, String(share));
@@ -120,6 +158,24 @@ describe('brewing in the engine', () => {
       `Zdobyto Mądrość: +${2 * content.professionsById[content.brewing.profession].statPerLevel}`,
       'System odsłania nowy przepis: Mniejsza mikstura many',
     ]);
+  });
+
+  test('a quest names a recipe only once the character can get its ingredient: a fish or a crop from level 25 (1.12.2026)', () => {
+    const professions = { [content.brewing.profession]: { level: 60, xp: 0 } };
+    const targets = (level) =>
+      new Set(
+        Array.from({ length: 60 }, (_, index) => drawQuests('daily', { character: { ...newCharacter('cleric', { level }), professions }, hasTable: true, hasProfessions: true, seed: `ing${index}` }, content))
+          .flat()
+          .filter((quest) => quest.kind === 'brew')
+          .map((quest) => quest.target),
+      );
+    const fromLand = (id) => Boolean(content.fishById[id] || content.cropsById[id]);
+    const needsLand = (id) => Object.keys(content.potionsById[id].ingredients ?? {}).some(fromLand);
+    const young = targets(20);
+    assert.ok(young.size > 0);
+    assert.ok([...young].every((id) => !needsLand(id)), [...young].join(', '));
+    // From level 25 Rybołówstwo and Rolnictwo are open, so their recipes come too.
+    assert.ok([...targets(30)].some(needsLand));
   });
 
   test('narrator quests ask for known potions with professions only, and brewing moves them', () => {
@@ -279,7 +335,7 @@ describe('brewing through the API', () => {
     assert.equal(report.kind, 'potions');
     assert.equal(report.minutes, 35);
     assert.equal(report.potion.count, 3 + report.potion.bonus);
-    assert.equal(report.stopped, 'Warzenie przerwane. Zioła na resztę wróciły do plecaka.');
+    assert.equal(report.stopped, 'Warzenie przerwane. Składniki na resztę mikstur wróciły na swoje miejsce.');
     assert.equal(report.profession.xp, 35);
     assert.equal(after.activity, null);
     assert.deepEqual(after.herbs.map((herb) => herb.count), [40 - 9]);
@@ -312,34 +368,130 @@ describe('brewing through the API', () => {
     assert.equal(stopped.data.character.bagUsed, stopped.data.character.bagCapacity);
   });
 
-  test('a recipe with a catalyst takes a piece of it a potion, of the grade chosen, and gives back the rest when stopped', async () => {
-    await set(`professions = '{"alchemy":{"level":18,"xp":0}}', herbs = '{"calamus":60}', materials = '{"viper-scales:common":2,"viper-scales:rare":5,"wolf-pelt:rare":9}'`);
-    const materials = async () => JSON.parse((await (await db()).prepare('SELECT materials FROM characters').first()).materials);
-    const recipe = (await character()).professions.brewing.recipes.find((one) => one.name === content.potionsById.antidote.name);
-    assert.equal(recipe.catalyst.id, 'viper-scales');
-    assert.deepEqual(
-      recipe.catalyst.stacks.map((stack) => [stack.key, stack.count, Math.round(stack.chance * 100)]),
-      [
-        ['viper-scales:common', 2, 5],
-        ['viper-scales:rare', 5, 20],
-      ],
-    );
-    assert.equal((await brew({ recipe: 'antidote', count: 1 })).data.error.code, 'no_catalyst');
-    assert.equal((await brew({ recipe: 'antidote', count: 1, catalyst: 'wolf-pelt:rare' })).data.error.code, 'no_catalyst');
-    assert.equal((await brew({ recipe: 'antidote', count: 1, catalyst: 'viper-scales:epic' })).data.error.code, 'no_catalyst');
-    assert.equal((await brew({ recipe: 'antidote', count: 6, catalyst: 'viper-scales:rare' })).data.error.code, 'invalid_count');
-    const started = await brew({ recipe: 'antidote', count: 4, catalyst: 'viper-scales:rare' });
+  // The ingredient beside the herbs (1.12.2026): a crop of the Spiżarnia.
+  test('a recipe with an ingredient shows it like the herbs, takes a piece a potion at the start, refuses too few and gives back the rest when stopped', async () => {
+    await set(`professions = '{"alchemy":{"level":18,"xp":0}}', herbs = '{"calamus":60}', pantry = '{"onion":5,"turnip":2}'`);
+    const stored = async (column) => JSON.parse((await (await db()).prepare(`SELECT ${column} FROM characters`).first())[column]);
+    const recipe = async () => (await character()).professions.brewing.recipes.find((one) => one.id === 'antidote');
+    const shown = await recipe();
+    assert.deepEqual(shown.herbs, [{ id: 'calamus', name: 'Tatarak', need: 3, have: 60 }]);
+    assert.deepEqual(shown.ingredients, [{ id: 'onion', name: 'Cebula', need: 1, have: 5, group: 'crop' }]);
+    assert.equal(shown.most, 5);
+    assert.ok(!('catalyst' in shown));
+    // A recipe of herbs alone has none.
+    assert.deepEqual((await character()).professions.brewing.recipes.find((one) => one.id === 'lesser-healing').ingredients, []);
+    assert.equal((await brew({ recipe: 'antidote', count: 6 })).data.error.code, 'invalid_count');
+
+    // Without the ingredient, a clear refusal, the herbs first.
+    await set(`pantry = '{"turnip":2}'`);
+    assert.equal((await recipe()).most, 0);
+    const refused = await brew({ recipe: 'antidote', count: 1 });
+    assert.deepEqual([refused.status, refused.data.error.code, refused.data.error.message], [409, 'no_ingredient', 'Brakuje składnika na tę miksturę: Cebula.']);
+    await set(`herbs = '{"calamus":2}'`);
+    assert.equal((await brew({ recipe: 'antidote', count: 1 })).data.error.code, 'no_herbs');
+
+    // All the pieces at the start, and all back when stopped before the first potion.
+    await set(`herbs = '{"calamus":60}', pantry = '{"onion":5,"turnip":2}'`);
+    const started = await brew({ recipe: 'antidote', count: 4 });
     assert.equal(started.status, 201, JSON.stringify(started.data));
-    assert.deepEqual(await materials(), { 'viper-scales:common': 2, 'viper-scales:rare': 1, 'wolf-pelt:rare': 9 });
+    assert.deepEqual(await stored('pantry'), { onion: 1, turnip: 2 });
+    assert.deepEqual(await stored('herbs'), { calamus: 48 });
     const back = await call('POST', '/api/hunts/cancel', { cookie });
     assert.equal(back.data.report, null);
-    assert.deepEqual(await materials(), { 'viper-scales:common': 2, 'viper-scales:rare': 5, 'wolf-pelt:rare': 9 });
+    assert.deepEqual(await stored('pantry'), { onion: 5, turnip: 2 });
+    assert.deepEqual(await stored('herbs'), { calamus: 60 });
+
+    // Stopped halfway, the pieces for the potions not brewed come back:
+    // 4 potions of 8.3 minutes at the 18th level, 2 done after 17 minutes.
+    await brew({ recipe: 'antidote', count: 4 });
+    await age(17);
+    const half = await call('POST', '/api/hunts/cancel', { cookie });
+    assert.equal(half.data.report.potion.count, 2 + half.data.report.potion.bonus);
+    assert.equal(half.data.report.stopped, 'Warzenie przerwane. Składniki na resztę mikstur wróciły na swoje miejsce.');
+    assert.deepEqual(await stored('pantry'), { onion: 3, turnip: 2 });
+    assert.deepEqual(await stored('herbs'), { calamus: 54 });
+
     // A whole brewing uses a piece a potion.
-    await brew({ recipe: 'antidote', count: 2, catalyst: 'viper-scales:common' });
+    await brew({ recipe: 'antidote', count: 3 });
     await age(600);
     const claimed = await call('POST', '/api/hunts/claim', { cookie });
+    assert.equal(claimed.data.report.potion.count, 3 + claimed.data.report.potion.bonus);
+    assert.deepEqual(await stored('pantry'), { turnip: 2 });
+    assert.deepEqual(await stored('herbs'), { calamus: 45 });
+  });
+
+  test('a part of the Warsztat as the ingredient comes from the parts and goes back to them', async () => {
+    await set(`professions = '{"alchemy":{"level":26,"xp":0}}', herbs = '{"arnica":30}', parts = '{"scraps":3,"straps":2}'`);
+    const parts = async () => JSON.parse((await (await db()).prepare('SELECT parts FROM characters').first()).parts);
+    const shown = (await character()).professions.brewing.recipes.find((one) => one.id === 'stoneskin-brew');
+    assert.deepEqual(shown.ingredients, [{ id: 'scraps', name: 'Ścinki', need: 1, have: 3, group: 'part' }]);
+    assert.equal(shown.most, 3);
+    assert.equal((await brew({ recipe: 'stoneskin-brew', count: 4 })).data.error.code, 'invalid_count');
+    assert.equal((await brew({ recipe: 'stoneskin-brew', count: 3 })).status, 201);
+    assert.deepEqual(await parts(), { straps: 2 });
+    assert.equal((await brew({ recipe: 'stoneskin-brew', count: 1 })).status, 409);
+    await call('POST', '/api/hunts/cancel', { cookie });
+    assert.deepEqual(await parts(), { straps: 2, scraps: 3 });
+    await set(`parts = '{"straps":2}'`);
+    const refused = await brew({ recipe: 'stoneskin-brew', count: 1 });
+    assert.deepEqual([refused.data.error.code, refused.data.error.message], ['no_ingredient', 'Brakuje składnika na tę miksturę: Ścinki.']);
+  });
+
+  test('the Awatar Systemu takes a fish from the Spiżarnia as the character does, and gives back what it did not use', async () => {
+    await set(`gold = 10000, professions = '{"alchemy":{"level":24,"xp":0}}', herbs = '{"nettle":20,"arnica":10}', pantry = '{"eel":3,"roach":2}'`);
+    assert.equal((await call('POST', '/api/avatar/buy', { cookie })).status, 200);
+    const pantry = async () => JSON.parse((await (await db()).prepare('SELECT pantry FROM characters').first()).pantry);
+    assert.deepEqual((await character()).professions.brewing.recipes.find((one) => one.id === 'speed').ingredients, [{ id: 'eel', name: 'Węgorz', need: 1, have: 3, group: 'fish' }]);
+    const started = await brew({ recipe: 'speed', count: 3, avatar: true });
+    assert.equal(started.status, 201, JSON.stringify(started.data));
+    assert.equal(started.data.character.professions.avatar.activity.kind, 'potions');
+    assert.deepEqual(await pantry(), { roach: 2 });
+    // Nothing left for the character's own brewing.
+    assert.equal((await brew({ recipe: 'speed', count: 1 })).data.error.code, 'no_ingredient');
+    const back = await call('POST', '/api/avatar/cancel', { cookie });
+    assert.equal(back.data.report, null);
+    assert.deepEqual(await pantry(), { roach: 2, eel: 3 });
+    await brew({ recipe: 'speed', count: 2, avatar: true });
+    await (await db()).prepare('UPDATE avatar_activities SET started_at = started_at - ?, ends_at = ends_at - ?').bind(600 * 60000, 600 * 60000).run();
+    const claimed = await call('POST', '/api/avatar/claim', { cookie });
+    assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
+    assert.equal(claimed.data.report.avatar, true);
     assert.equal(claimed.data.report.potion.count, 2 + claimed.data.report.potion.bonus);
-    assert.deepEqual(await materials(), { 'viper-scales:rare': 5, 'wolf-pelt:rare': 9 });
+    assert.deepEqual(await pantry(), { roach: 2, eel: 1 });
+  });
+
+  // A brewing begun with a catalyst before 1.12.2026 (its options as they
+  // were saved then: the catalyst's key and count, no ingredients) finishes
+  // as it would have: its catalysts not used back among the materials, and
+  // its grade's chance more of an extra potion.
+  test('a brewing begun with a catalyst before the change finishes as it would have', async () => {
+    await set(`professions = '{"alchemy":{"level":18,"xp":0}}', herbs = '{"calamus":120}', pantry = '{"onion":40}'`);
+    const materials = async () => JSON.parse((await (await db()).prepare('SELECT materials FROM characters').first()).materials);
+    // As the old start left it: the catalyst taken, the onions not.
+    const legacy = async (count) => {
+      assert.equal((await brew({ recipe: 'antidote', count })).status, 201);
+      await (await db())
+        .prepare(`UPDATE activities SET seed = 'dawny', options = json_set(json_remove(options, '$.ingredients'), '$.catalyst', json(?))`)
+        .bind(JSON.stringify({ key: 'viper-scales:epic', count }))
+        .run();
+      await set(`pantry = '{"onion":40}', materials = '{"viper-scales:epic":1}'`);
+    };
+    // Stopped before the first potion: all its catalysts back.
+    await legacy(20);
+    assert.equal((await call('POST', '/api/hunts/cancel', { cookie })).data.report, null);
+    assert.deepEqual(await materials(), { 'viper-scales:epic': 21 });
+    assert.deepEqual(JSON.parse((await (await db()).prepare('SELECT pantry FROM characters').first()).pantry), { onion: 40 });
+
+    // Stopped halfway: 10 of 20 potions of 8.3 minutes after 83 minutes,
+    // drawn with 3 grades × 15% more chance of one more, and the catalysts
+    // of the other 10 back.
+    await legacy(20);
+    await age(83);
+    const { report } = (await call('POST', '/api/hunts/cancel', { cookie })).data;
+    const expected = brewPotions({ count: 10, seed: 'dawny', extraChance: 0.45, level: 18 }, content);
+    assert.notEqual(expected.bonus, brewPotions({ count: 10, seed: 'dawny', level: 18 }, content).bonus);
+    assert.deepEqual([report.potion.count, report.potion.bonus], [expected.count, expected.bonus]);
+    assert.deepEqual(await materials(), { 'viper-scales:epic': 11 });
   });
 
   test('Time Points skip a brewing', async () => {

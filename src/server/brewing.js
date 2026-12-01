@@ -1,14 +1,16 @@
-// Alchemia on server time. The start takes the herbs for all the potions and
-// stores the recipe, the count and the seed with the activity; the claim
-// after the end brews them with that seed, puts what fits into the bag and
-// saves the report. Called back early, the character brings the potions done
-// so far with their report, and the herbs for the rest go back to the bag.
+// Alchemia on server time. The start takes the herbs for all the potions,
+// and the ingredient beside them for those recipes that have one (a fish or
+// a crop from the Spiżarnia, a part from the parts; 1.12.2026), and stores
+// the recipe, the count and the seed with the activity; the claim after the
+// end brews them with that seed, puts what fits into the bag and saves the
+// report. Called back early, the character brings the potions done so far
+// with their report, and the herbs and the ingredients for the rest go back
+// where they were kept.
 // Potions in the bag can be sold to the scrapper, thrown away or drunk. All
 // of it waits while the professions are hidden in this deployment
 // (features.js).
 
 import {
-  addCounts,
   addQuestProgress,
   bagCapacity,
   brewMinutes,
@@ -17,23 +19,24 @@ import {
   buffLeft,
   campBonus,
   campLevels,
-  catalystChance,
   drinkTimed,
   fightsText,
+  gradeSteps,
   knownStack,
   mostPotions,
-  parseStack,
   potionHerbs,
+  potionIngredients,
   potionPrice,
   potionsDone,
   minigameExtra,
   professionState,
+  settleCrafting,
   storeStacks,
   timedKind,
   saleGold,
 } from '../engine/index.js';
 import { content } from './content.js';
-import { avatarMark, bagPlaces, buffsOf, characterView, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, bagPlaces, buffsOf, characterView, craftingState, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { atomically, raced, sameVersion } from './atomic.js';
@@ -41,17 +44,22 @@ import { takenBefore, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workFamePoints } from './fame.js';
-import { herbsOf, potionKnown, potionUsableBy, potionsOf, settlementPointsOf } from './professions-view.js';
+import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf, settlementPointsOf } from './professions-view.js';
 import { perkOf } from './perks.js';
 import { trimReports } from './reports.js';
 import { tripOf } from './trips.js';
 import { say } from '../engine/text.js';
 import { withMinigame } from './minigame.js';
 
+// What `stock` keeps of its counts once `take` is taken, without the empty
+// ones.
+const leftOf = (stock, take) => Object.fromEntries(Object.entries(stock).map(([id, count]) => [id, count - (take[id] ?? 0)]).filter(([, count]) => count > 0));
+
 // A brewing of `count` potions of the recipe chosen, from now on, by the
 // character or by its Awatar Systemu (`avatar` in the request). The herbs
-// go into the cauldron at once, only if the character is still as seen, so
-// two taps at once start one brewing.
+// and the recipe's ingredient beside them go into the cauldron at once,
+// only if the character is still as seen, so two taps at once start one
+// brewing.
 export async function startBrewing(context) {
   const body = await readJson(context.request);
   const { session, player, avatar } = await requireWorker(context, body);
@@ -62,30 +70,37 @@ export async function startBrewing(context) {
   // From its level, and a rare one of the herbalist's once she has taught
   // it (121 A, potionKnown).
   if (!potion || !potionKnown(player.row, potion)) throw new ApiError(400, 'unknown_recipe', 'Tego przepisu jeszcze nie znasz.');
+  const now = context.now;
   const herbs = herbsOf(player.row);
+  // The ingredient beside the herbs (1.12.2026, in place of the catalysts;
+  // the author: „Trzeba usunąć katalizatory z mikstur w miarę sprawnie a
+  // najlepiej zastąpić je tak, by wymagać użycia części albo ryb albo
+  // upraw”): a fish or a crop of the Spiżarnia, or a part, those of the Stół
+  // rozbiórki's orders done by now among them, as the Warsztat takes them.
+  const pantry = pantryOf(player.row);
+  const table = settleCrafting(craftingState(player.row), now);
+  const stock = { ...herbs, ...pantry, ...table.parts };
+  const short = (needs) => Object.keys(needs ?? {}).find((id) => (stock[id] ?? 0) < needs[id]);
+  if (short(potion.herbs)) throw new ApiError(409, 'no_herbs', 'Brakuje ziół na tę miksturę.');
+  const missing = short(potion.ingredients);
+  if (missing) throw new ApiError(409, 'no_ingredient', `Brakuje składnika na tę miksturę: ${potionIngredient(missing)?.name ?? missing}.`);
   // The Bractwo Zielarzy brews faster (589 B), for the Awatar's work too.
   const faster = perkOf(player.row, 'brewFaster');
-  let most = mostPotions(potion, level, herbs, content(), faster);
-  if (most === 0) throw new ApiError(409, 'no_herbs', 'Brakuje ziół na tę miksturę.');
-  // A recipe with a catalyst (proposal 3: "Wybrane mikstury biorą jeden
-  // materiał stwora") takes a piece of its material a potion, of the grade
-  // chosen ({ catalyst: "viper-scales:rare" }).
-  const materials = JSON.parse(player.row.materials ?? '{}');
-  const catalystKey = potion.catalyst ? body.catalyst : null;
-  if (potion.catalyst) {
-    const have = knownStack(catalystKey, content()) && parseStack(catalystKey).materialId === potion.catalyst ? (materials[catalystKey] ?? 0) : 0;
-    if (have === 0) throw new ApiError(409, 'no_catalyst', `Ta mikstura bierze też katalizator: ${content().materialsById[potion.catalyst].name}.`);
-    most = Math.min(most, have);
-  }
+  const most = mostPotions(potion, level, stock, content(), faster);
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > most) {
     throw new ApiError(400, 'invalid_count', `Wybierz liczbę mikstur od 1 do ${most}.`);
   }
-  const catalyst = catalystKey ? { key: catalystKey, count: body.count } : null;
 
-  const now = context.now;
   const minutes = brewMinutes(body.count, level, content(), faster);
   const used = potionHerbs(potion, body.count);
-  const left = Object.fromEntries(Object.entries(herbs).map(([id, count]) => [id, count - (used[id] ?? 0)]).filter(([, count]) => count > 0));
+  // The ingredients by where they are kept: a fish or a crop in the
+  // Spiżarnia; a part among the parts, written with the table's queue they
+  // were counted with, as the Warsztat writes them.
+  const ingredients = potionIngredients(potion, body.count);
+  const kept = (column) => Object.fromEntries(Object.entries(ingredients).filter(([id]) => potionIngredient(id)?.column === column));
+  const sets = [['herbs', JSON.stringify(leftOf(herbs, used))]];
+  if (Object.keys(kept('pantry')).length > 0) sets.push(['pantry', JSON.stringify(leftOf(pantry, kept('pantry')))]);
+  if (Object.keys(kept('parts')).length > 0) sets.push(['parts', JSON.stringify(leftOf(table.parts, kept('parts')))], ['crafting', JSON.stringify(table.queue)]);
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const { row } = player;
@@ -98,17 +113,10 @@ export async function startBrewing(context) {
     // Awatar's work leaves it be.
     db
       .prepare(
-        `UPDATE characters SET herbs = ?${catalyst ? ', materials = ?' : ''}${avatar ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
+        `UPDATE characters SET ${sets.map(([column]) => `${column} = ?`).join(', ')}${avatar ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
          WHERE id = ? AND version = ? AND NOT EXISTS (SELECT 1 FROM ${workTable(avatar)} WHERE character_id = ?)`,
       )
-      .bind(
-        JSON.stringify(left),
-        ...(catalyst ? [JSON.stringify(addCounts(materials, { [catalyst.key]: -catalyst.count }))] : []),
-        ...(avatar ? [] : [hp, now]),
-        row.id,
-        row.version,
-        row.id,
-      ),
+      .bind(...sets.map(([, value]) => value), ...(avatar ? [] : [hp, now]), row.id, row.version, row.id),
     insertWork(db, avatar, row, {
       kind: 'potions',
       placeId: brewing.place.id,
@@ -117,7 +125,7 @@ export async function startBrewing(context) {
       seed,
       hp,
       // `begun`: when it really began, for the Próby Gildii (takenBefore).
-      options: { recipe: potion.id, count: body.count, herbs: used, ...(catalyst && { catalyst }), begun: now },
+      options: { recipe: potion.id, count: body.count, herbs: used, ...(Object.keys(ingredients).length > 0 && { ingredients }), begun: now },
     }),
   ]);
   if (taken.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
@@ -126,8 +134,9 @@ export async function startBrewing(context) {
 
 // The report of a brewing (claimHunt sends a finished one here), or with
 // `stop` of the part done before now (cancelHunt): the potions done, and
-// the herbs for the rest back in the bag. Stopped before the first potion,
-// it only gives the herbs back and makes no report (null). With `avatar`,
+// the herbs for the rest back in the bag, its ingredients back in the
+// Spiżarnia or among the parts. Stopped before the first potion, it only
+// gives them back and makes no report (null). With `avatar`,
 // the brewing of the Awatar Systemu (avatar.js), whose work brings the
 // potions and its share of the XP and of the levels (workGains).
 export async function finishBrewing(db, player, now, { stop = false, avatar = false, minigame = null } = {}) {
@@ -155,10 +164,24 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   // miejsce w plecaku”).
   const capacity = bagCapacity(campLevels(player.buildings, now, content()), content());
   const herbsBack = addTo('herbs', back);
-  // The catalyst: a piece a potion brewed, the rest back; its grade raises
-  // every potion's chance of an extra one (catalystChance).
+  // The ingredients for the potions not brewed, of those the data still
+  // has, back where they were kept (1.12.2026): a fish or a crop in the
+  // Spiżarnia, a part among the parts.
+  const ingredientsBack = { pantry: {}, parts: {} };
+  for (const [id, amount] of Object.entries(options.ingredients ?? {})) {
+    const column = potionIngredient(id)?.column;
+    if (column) ingredientsBack[column][id] = amount - Math.round((amount * done) / Math.max(1, options.count));
+  }
+  const pantryBack = addTo('pantry', ingredientsBack.pantry);
+  const partsBack = addTo('parts', ingredientsBack.parts);
+  // Legacy, until no brewing begun with a catalyst before 1.12.2026 waits
+  // (DECISIONS.md, „Mikstury bez katalizatorów”): its catalyst, a piece a
+  // potion brewed, the rest back among the materials, and every grade of it
+  // above its species' rarity 15% more chance of an extra potion, as the
+  // brewing was begun with (brewing.catalystStep, gone from the data).
   const catalyst = options.catalyst && knownStack(options.catalyst.key, content()) ? options.catalyst : null;
   const catalystsBack = addTo('materials', catalyst ? { [catalyst.key]: catalyst.count - Math.min(catalyst.count, done) } : {});
+  const catalystChance = catalyst ? gradeSteps(catalyst.key, content()) * 0.15 : 0;
   // Only while the activity is as seen, so two calls at once give back once.
   const ongoing = `EXISTS (SELECT 1 FROM ${table} WHERE character_id = ? AND started_at = ?)`;
   const end = db.prepare(`DELETE FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(row.id, activity.started_at);
@@ -172,8 +195,8 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
       await db.batch([
         workClaim(db, row, table, activity),
         db
-          .prepare(`UPDATE characters SET version = version + 1${herbsBack.sql}${catalystsBack.sql} WHERE id = ? AND ${ongoing}`)
-          .bind(...herbsBack.binds, ...catalystsBack.binds, row.id, row.id, activity.started_at),
+          .prepare(`UPDATE characters SET version = version + 1${herbsBack.sql}${pantryBack.sql}${partsBack.sql}${catalystsBack.sql} WHERE id = ? AND ${ongoing}`)
+          .bind(...herbsBack.binds, ...pantryBack.binds, ...partsBack.binds, ...catalystsBack.binds, row.id, row.id, activity.started_at),
         end,
       ]);
     } catch (error) {
@@ -185,7 +208,7 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
 
   // The Alchemia of the claim decides the extra potions, as Zielarstwo's
   // the herbs: past its mastery more of them (952.3 A, brewChance).
-  const brewed = brewPotions({ count: done, seed: activity.seed, extraChance: catalystChance(catalyst?.key, content()), level: before.level }, content());
+  const brewed = brewPotions({ count: done, seed: activity.seed, extraChance: catalystChance, level: before.level }, content());
   // The mini-game's hits (minigame.js; 1006): their share more of the potions.
   const made = { ...brewed, count: brewed.count + (minigameExtra({ [potion.id]: brewed.count }, minigame?.share ?? 0, activity.seed)[potion.id] ?? 0) };
   const { stored, lost } = storeStacks(potionsOf(row), { [potion.id]: made.count }, capacity - bagPlaces(player), content());
@@ -227,10 +250,10 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
       trimReports(db, row.id, 'potions'),
       db
         .prepare(
-          `UPDATE characters SET quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${herbsBack.sql}${catalystsBack.sql}${potions.sql}, version = version + 1
+          `UPDATE characters SET quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${herbsBack.sql}${pantryBack.sql}${partsBack.sql}${catalystsBack.sql}${potions.sql}, version = version + 1
            WHERE id = ? AND ${ongoing}`,
         )
-        .bind(row.quests, quests, ...sets.binds, ...herbsBack.binds, ...catalystsBack.binds, ...potions.binds, row.id, row.id, activity.started_at),
+        .bind(row.quests, quests, ...sets.binds, ...herbsBack.binds, ...pantryBack.binds, ...partsBack.binds, ...catalystsBack.binds, ...potions.binds, row.id, row.id, activity.started_at),
       // The Próby Gildii's trial too (guild-trials.js).
       // A trial taken before the brewing began (takenBefore).
       ...trialProgress(db, row.id, { potions: { [potion.id]: made.count } }, now, takenBefore(options.begun)),

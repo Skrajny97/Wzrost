@@ -128,9 +128,6 @@
     "potionHerbs": [
       "Ingredients: {herbs}."
     ],
-    "potionCatalyst": [
-      "Catalyst: {material}."
-    ],
     "potionTaught": [
       "Rare recipe: the herbalist Jagna shares it at standing {standing} with her or with the Brotherhood of Herbalists."
     ],

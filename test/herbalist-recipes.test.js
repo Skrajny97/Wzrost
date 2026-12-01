@@ -204,8 +204,8 @@ describe("Jagna's rare recipes through the API", () => {
     const before = await character();
     assert.deepEqual(recipe(before, 'owl-draught'), { id: 'owl-draught', level: 40, hidden: true, hint: hint('Zaufany', 40) });
     assert.deepEqual(recipe(before, 'jagna-balm'), { id: 'jagna-balm', level: 75, hidden: true, hint: hint('Przyjaciel', 75) });
-    await set(`herbs = '{"valerian":30,"st-johns-wort":10}', materials = '{"eagle-owl-feather:unique":5}'`);
-    const owlBrew = { recipe: 'owl-draught', count: 1, catalyst: 'eagle-owl-feather:unique' };
+    await set(`herbs = '{"valerian":30,"st-johns-wort":10}', pantry = '{"trout":5}'`);
+    const owlBrew = { recipe: 'owl-draught', count: 1 };
     assert.equal((await brew(owlBrew)).data.error.code, 'unknown_recipe');
 
     // The Bractwo Zielarzy's reputation alone teaches it.
@@ -214,7 +214,7 @@ describe("Jagna's rare recipes through the API", () => {
     const owl = recipe(after, 'owl-draught');
     assert.equal(owl.name, 'Sowi napar');
     assert.deepEqual(owl.herbs.map((herb) => [herb.id, herb.need]), [['valerian', 3], ['st-johns-wort', 1]]);
-    assert.equal(owl.catalyst.name, 'Pióro puchacza');
+    assert.deepEqual(owl.ingredients.map((one) => [one.id, one.name, one.have]), [['trout', 'Pstrąg', 5]]);
     // Taught, one above the level waits for it, as the System's recipes do.
     assert.equal(recipe(after, 'wolf-strength-brew').hint, 'Ukryte przez System do 50. poziomu Alchemii.');
     assert.equal(recipe(after, 'burn-brew').hint, hint('Przyjaciel', 60));

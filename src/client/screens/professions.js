@@ -849,8 +849,8 @@ export function mountProfessions(container, { params, navigate }) {
           title: t('Przerwać warzenie?'),
           text:
             done > 0
-              ? t('Gotowe mikstury ({count}) trafią do plecaka, a zioła na resztę wrócą.', { count: formatNumber(done) })
-              : t('Żadna mikstura nie jest jeszcze gotowa. Zioła wrócą do plecaka.'),
+              ? t('Gotowe mikstury ({count}) trafią do plecaka, a składniki na resztę wrócą.', { count: formatNumber(done) })
+              : t('Żadna mikstura nie jest jeszcze gotowa. Składniki wrócą na swoje miejsce.'),
           confirmLabel: t('Przerwij'),
           danger: true,
         });
@@ -1039,18 +1039,14 @@ export function mountProfessions(container, { params, navigate }) {
   }
 
   // The recipes (those the System still hides are shadows), how many
-  // potions, the time and the herbs they take, the room in the bag and the
-  // start.
+  // potions, the time and what they take (the herbs, and for some recipes
+  // an ingredient beside them: a fish, a crop or a part, 1.12.2026), the
+  // room in the bag and the start.
   function brewForm(character, brewing) {
     const who = workerPicker(character);
     const known = brewing.recipes.filter((recipe) => !recipe.hidden);
     let recipe = known.find((candidate) => candidate.id === brewChoice.recipe) ?? known[0];
     let count = 1;
-    // A recipe's catalyst (proposal 3: "Wybrane mikstury biorą jeden materiał
-    // stwora"): the grade chosen, and the most potions herbs and it allow.
-    let catalyst = null;
-    let limit = 1;
-    const catalystBox = h('div', { class: 'stack' });
 
     const list = choiceList(t('Przepisy'), { unknown: (count) => countOf(count, 'nieznany przepis', 'nieznane przepisy', 'nieznanych przepisów') });
     const about = h('p', { class: 'muted' });
@@ -1079,46 +1075,44 @@ export function mountProfessions(container, { params, navigate }) {
       show();
     }
 
-    // In the bag, and whether its herbs and its catalyst are there for one
-    // potion.
+    // A recipe's ingredients beside its herbs (none for herbs alone), and
+    // whether its herbs are there for one potion.
+    const ingredientsOf = (each) => each.ingredients ?? [];
+    const herbsShort = (each) => each.herbs.some((herb) => herb.have < herb.need);
+    // In the bag, and what one potion lacks: its herbs, or its ingredient.
     const recipeMeta = (each) =>
-      `${t('w plecaku: {count}', { count: formatNumber(each.count) })}${each.most === 0 ? ` · ${t('brak ziół')}` : each.catalyst && each.catalyst.stacks.length === 0 ? ` · ${t('brak katalizatora')}` : ''}`;
+      `${t('w plecaku: {count}', { count: formatNumber(each.count) })}${each.most === 0 ? ` · ${herbsShort(each) ? t('brak ziół') : t('brak składnika')}` : ''}`;
+    // What one potion takes and how many the character has, where it keeps
+    // them, as in the Kuchnia: the fish and the crops in the Spiżarnia, the
+    // herbs and the parts in the bag.
+    const held = (one) =>
+      one.group === 'fish' || one.group === 'crop'
+        ? t('{count} × {name} (w Spiżarni {have})', { count: one.need, name: one.name, have: formatNumber(one.have) })
+        : t('{count} × {name} (w plecaku {have})', { count: one.need, name: one.name, have: formatNumber(one.have) });
+    // The professions that bring a missing fish or crop; a part comes from
+    // the Stół rozbiórki or the Skup złomu, as the Warsztat says.
+    const SOURCES = { fish: ['fishing', 'Do Rybołówstwa'], crop: ['farming', 'Do Rolnictwa'] };
 
-    // A grade of a catalyst by its name with the rarity: "Rzadka łuska żmii".
-    const stackTitle = (stack) => `${stack.label.charAt(0).toUpperCase()}${stack.label.slice(1)}`;
-
-    // The grades of the catalyst the character has, the one chosen first:
-    // the one remembered, or else the commonest.
-    function catalystPicker() {
-      const { stacks, name } = recipe.catalyst;
-      if (stacks.length === 0) {
-        fill(catalystBox, h('p', { class: 'herb-room herb-room--full', text: t('Brakuje katalizatora: {name}. Zostawiają go pokonane stwory.', { name }) }));
-        return;
-      }
-      const select = h(
-        'select',
-        {
-          class: 'anvil-material',
-          'aria-label': t('Katalizator: {name}', { name }),
-          onChange: (event) => {
-            brewChoice.catalyst = event.currentTarget.value;
-            saveChoice(BREW_CHOICE, brewChoice);
-            show();
-          },
-        },
-        stacks.map((stack) =>
-          h('option', {
-            value: stack.key,
-            selected: stack.key === catalyst.key,
-            text: t('{name}: {count} szt. · {chance}% na dodatkową', { name: stackTitle(stack), count: formatNumber(stack.count), chance: formatNumber(Math.round(stack.chance * 100)) }),
-          }),
-        ),
-      );
-      fill(
-        catalystBox,
-        h('p', { class: 'herb-estimate', text: t('Katalizator: 1 × {name} na miksturę. Rzadszy daje większą szansę na dodatkową miksturę.', { name }) }),
-        select,
-      );
+    // What one potion lacks and where to get it: the herbs, the ingredient,
+    // or both.
+    function shortage() {
+      const missing = ingredientsOf(recipe).find((one) => one.have < one.need);
+      const source = missing && SOURCES[missing.group];
+      return [
+        herbsShort(recipe) && [
+          h('p', { class: 'herb-room herb-room--full', text: t('Brakuje ziół na tę miksturę. Zbierzesz je w Zielarstwie.') }),
+          h('a', { class: 'button button--world', href: HASHES.herbalism, text: t('Do Zielarstwa') }),
+        ],
+        missing && [
+          h('p', { class: 'herb-room herb-room--full', text: t('Brakuje składnika na tę miksturę: {name}.', { name: missing.name }) }),
+          source
+            ? h('a', { class: 'button button--world', href: HASHES[source[0]], text: t(source[1]) })
+            : [
+                h('p', { class: 'muted', text: t('Części zrobisz z materiałów na Stole rozbiórki albo kupisz w Skupie złomu.') }),
+                h('a', { class: 'button button--world', href: TABLE, text: t('Do Stołu rozbiórki') }),
+              ],
+        ],
+      ];
     }
 
     function show() {
@@ -1129,35 +1123,20 @@ export function mountProfessions(container, { params, navigate }) {
         choose,
       );
       about.textContent = recipe.description;
-      needs.textContent = t('Na jedną miksturę: {herbs}.', {
-        herbs: recipe.herbs.map((herb) => t('{count} × {name} (w plecaku {have})', { count: herb.need, name: herb.name, have: formatNumber(herb.have) })).join(', '),
-      });
-      const stacks = recipe.catalyst?.stacks ?? [];
-      catalyst = stacks.find((stack) => stack.key === brewChoice.catalyst) ?? stacks[0] ?? null;
-      limit = recipe.catalyst ? Math.min(recipe.most, catalyst?.count ?? 0) : recipe.most;
-      lucky.textContent = t('Każda uwarzona mikstura ma {chance}% szans na jedną dodatkową.', { chance: formatNumber(Math.round((catalyst?.chance ?? brewing.bonusChance) * 100)) });
-      if (recipe.catalyst) catalystPicker();
-      else fill(catalystBox);
+      needs.textContent = t('Na jedną miksturę: {herbs}.', { herbs: [...recipe.herbs, ...ingredientsOf(recipe)].map(held).join(', ') });
+      lucky.textContent = t('Każda uwarzona mikstura ma {chance}% szans na jedną dodatkową.', { chance: formatNumber(Math.round(brewing.bonusChance * 100)) });
       if (recipe.most === 0) {
-        fill(
-          picker,
-          h('p', { class: 'herb-room herb-room--full', text: t('Brakuje ziół na tę miksturę. Zbierzesz je w Zielarstwie.') }),
-          h('a', { class: 'button button--world', href: HASHES.herbalism, text: t('Do Zielarstwa') }),
-        );
+        fill(picker, shortage());
         return;
       }
-      if (limit === 0) {
-        fill(picker);
-        return;
-      }
-      count = Math.min(limit, Math.max(1, brewChoice.count ?? Math.min(limit, 6)));
+      count = Math.min(recipe.most, Math.max(1, brewChoice.count ?? Math.min(recipe.most, 6)));
       fill(picker, countPicker());
     }
 
     // A slider of the potions with buttons for one at a time, the time and
-    // the herbs they take, the room in the bag and the start.
+    // what they take, the room in the bag and the start.
     function countPicker() {
-      const most = limit;
+      const most = recipe.most;
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
       const room = h('p', { class: 'herb-room' });
@@ -1194,7 +1173,7 @@ export function mountProfessions(container, { params, navigate }) {
         value.textContent = label;
         less.disabled = count === 1;
         more.disabled = count === most;
-        const used = [...recipe.herbs.map((herb) => `${herb.need * count} × ${herb.name}`), catalyst && `${count} × ${stackTitle(catalyst)}`].filter(Boolean).join(', ');
+        const used = [...recipe.herbs, ...ingredientsOf(recipe)].map((one) => `${one.need * count} × ${one.name}`).join(', ');
         estimate.textContent = t('Czas warzenia: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, brewing.potionMinutes)), used });
         const fits = roomFor();
         room.className = `herb-room${count > fits ? ' herb-room--full' : ''}`;
@@ -1211,7 +1190,7 @@ export function mountProfessions(container, { params, navigate }) {
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             remember();
-            await call('POST', '/api/professions/brew', { recipe: recipe.id, count, ...(catalyst && { catalyst: catalyst.key }), ...who.body() });
+            await call('POST', '/api/professions/brew', { recipe: recipe.id, count, ...who.body() });
           }),
       });
       return [
@@ -1237,7 +1216,6 @@ export function mountProfessions(container, { params, navigate }) {
       list.element,
       about,
       needs,
-      catalystBox,
       lucky,
       picker,
     );

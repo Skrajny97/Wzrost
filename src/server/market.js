@@ -79,11 +79,12 @@ const changed = () => new ApiError(409, 'character_changed', 'Coś zmieniło si�
 const atomically = (db, statements) => atomicBatch(db, statements, changed);
 
 // What a good goes into (the author, 18.11.2026: „MIAŁO BYĆ CO DAJE TO A
-// NIE OPIS”): the potions a herb is brewed into and the dishes a herb, a
+// NIE OPIS”): the potions a herb is brewed into, and since 1.12.2026 those
+// a fish or a crop goes into beside the herbs, and the dishes a herb, a
 // fish or a crop is cooked into, by name.
 const ingredientOf = (key) => [
   ...content()
-    .potions.filter((potion) => potion.herbs?.[key])
+    .potions.filter((potion) => potion.herbs?.[key] || potion.ingredients?.[key])
     .map((potion) => potion.name),
   ...Object.values(content().dishesById)
     .filter((dish) => dish.ingredients?.[key])

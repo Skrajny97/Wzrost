@@ -299,7 +299,7 @@ function sourceFiles(root) {
 const ID_KEYS = new Set(
   `id monster monsters files file kind family category sound scaling rarity rarities voice position slot slots resource resources chapter element
   elements stat stats from classId area areas laterCreatures foes art color ramp swatch unit brotherhood resident place path scene part armor weapons
-  offhands kinds elite champion profession catalyst outlaws rows topRarity bonus exceptAreas families requires summon edge strike dotEffect skills
+  offhands kinds elite champion profession outlaws rows topRarity bonus exceptAreas families requires summon edge strike dotEffect skills
   evolution effect gender until for code base bases item items next prev after before areaId regionId region sprite icon image music track tracks loop
   frames anchor mood pose look looks drawn tone tones skin skins target goods trigger when screen tab anchorTo points pointer highlight route hash key
   keys type types mode condition feature features flag start column default renameAt language firstCase errand relation ids auto xpFoes

@@ -1552,6 +1552,10 @@
     "0.5.57": {
       "title": "Version 0.5.57",
       "body": "- Enchantress: each further enchantment of an item still costs 25% more, but at most twice the first price. The affixes offered always have different stats, never the one you are changing, so you will no longer see “Strength and Strength”."
+    },
+    "0.5.58": {
+      "title": "Version 0.5.58",
+      "body": "- Potions no longer take catalysts from creatures. Instead, 18 potions take one fish, one crop or one part per potion, e.g. the Antidote an onion, the Swiftness Potion an eel and the Stoneskin Brew scraps. The Laboratory shows how many you have in the Pantry or in your bag."
     }
   }
 }
