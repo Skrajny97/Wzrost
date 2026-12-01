@@ -7,6 +7,8 @@ import {
   baseFamily,
   brewChance,
   carryLimit,
+  companionAt,
+  companionSlots,
   craftChance,
   craftCost,
   craftLuck,
@@ -26,6 +28,7 @@ import {
   herbsPerHour,
   isUnlocked,
   itemMinutes,
+  itemView,
   jewelBases,
   jewelChance,
   jewelMinutes,
@@ -61,7 +64,7 @@ import {
   veinGoldPerHour,
 } from '../engine/index.js';
 import { content } from './content.js';
-import { craftingOn, professionsOn } from './features.js';
+import { craftingOn, professionsOn, settlementOn } from './features.js';
 import { t } from './i18n.js';
 import { perkOf } from './perks.js';
 import { decimalText, say } from '../engine/text.js';
@@ -573,7 +576,30 @@ function jewelView(level, row) {
           ? { id: gem.id, name: gem.name, color: mineralColor(gem), bonus: gem.setBonus, have: minerals[gem.id] ?? 0, minutes: setMinutes(gem.id, level, content()) }
           : { id: gem.id, level: gem.level, hidden: true, hint: hint(gem.level) },
       ),
+    // The items the hired companions wear, which take a gem as the
+    // character's own do (1.12.2026).
+    companions: settingCompanions(row),
   };
+}
+
+// The hired companions who wear something, for the Oprawianie (the author,
+// 1.12.2026: „Trzeba też jakoś zrobić tak, by przedmioty założone przez
+// towarzyszy też mogły być oprawiane”; src/server/jewelcraft.js): each with
+// its id, name, look and class, for its face, and the items it wears as the
+// page shows an item, in the order of the slots, as it fights at the
+// character's levels (companionAt: a form's own gear, 1289). None where
+// the Osada is off.
+function settingCompanions(row) {
+  if (!settlementOn()) return [];
+  const hired = JSON.parse(row.settlement ?? '{}').companions;
+  if (!Array.isArray(hired)) return [];
+  const owner = { level: row.level, classLevel: row.class_level };
+  return hired.flatMap((companion) => {
+    const gear = companionAt(companion, owner, content()).gear ?? [];
+    const items = companionSlots(content()).flatMap((slot) => gear.filter((item) => item.slot === slot).slice(0, 1));
+    if (items.length === 0) return [];
+    return [{ id: companion.id, name: companion.name, appearance: companion.appearance, classId: companion.classId, items: items.map((item) => itemView(item, content())) }];
+  });
 }
 
 // The Warsztat at a level of Rzemiosło, for the character's row. What

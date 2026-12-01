@@ -14,7 +14,8 @@
 // companion), a sword at +10 with three of the
 // Zaklinaczka's stars, an item of the longest name with a gem in it and
 // gems by the hundred thousand for Jubilerstwo's „Oprawianie” and its "Z
-// plecaka" (20.11.2026), the Osada's residents at several standings of the
+// plecaka" (20.11.2026) and „Towarzysze” with the items the companion
+// wears (1.12.2026), the Osada's residents at several standings of the
 // relation (one at the top in seven digits), the camp's two decorations
 // („Ozdoby Obozu”, one turned off) and the winter look earned (its switch
 // in the Ustawienia), on an account with the longest login and gold in
@@ -279,8 +280,13 @@ const TABS = {
 // the page makes smaller on a canvas and shows on it, "Usuń zrzut" under it.
 const SHEETS = {
   // The sheet of the first item of „Z plecaka” in „Oprawianie” (the tab
-  // TABS opens, 20.11.2026): the item of the longest name, with a gem in it.
-  '#/profesje/jubilerstwo': [{ name: 'Oprawianie › z plecaka', tap: '.set-bag .item-list > li:first-child > .set-bag-row', ready: '.set-chosen', words: true }],
+  // TABS opens, 20.11.2026): the item of the longest name, with a gem in it;
+  // then of the first item the companion hired below wears, under
+  // „Towarzysze” (1.12.2026).
+  '#/profesje/jubilerstwo': [
+    { name: 'Oprawianie › z plecaka', tap: '.set-bag .item-list > li:first-child > .set-bag-row', ready: '.set-chosen', words: true },
+    { name: 'Oprawianie › towarzysz', anew: true, tap: '.set-companion-list > li:first-child .set-companion-slots > .slot:first-child', ready: '.set-chosen', words: true },
+  ],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so.

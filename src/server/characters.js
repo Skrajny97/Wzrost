@@ -1566,13 +1566,15 @@ function activityPlace(activity, level) {
   // A Kultywacja (cultivation.js).
   if (activity.kind === 'cultivation') return cultivationPlace();
   if (activity.kind === 'jewels') {
-    const { base: baseId, rarity, count, set, gem, itemName } = JSON.parse(activity.options ?? '{}');
+    const { base: baseId, rarity, count, set, gem, itemName, companionName } = JSON.parse(activity.options ?? '{}');
     const base = content().basesById[baseId];
     return {
       profession: content().jewelcrafting.profession,
       placeName: content().jewelcrafting.place.name,
+      // A setting in an item a companion wears names the companion after
+      // the item (jewelcraft.js, 1.12.2026).
       ...(set
-        ? { set: { gem: content().mineralsById[gem]?.name ?? '', item: itemName ?? '' } }
+        ? { set: { gem: content().mineralsById[gem]?.name ?? '', item: companionName ? `${itemName ?? ''} (${companionName})` : (itemName ?? '') } }
         : { base: base ? { id: base.id, name: base.name } : null, rarityName: content().raritiesById[rarity]?.name ?? '', count: count ?? 0 }),
     };
   }

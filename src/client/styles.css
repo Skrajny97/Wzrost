@@ -26409,7 +26409,8 @@ button.core-socket:focus-visible {
    tap: only "Z plecaka" works (20.11.2026). With no
    one free for a new work, "Z plecaka" dims too (21.11.2026). */
 .set-doll .slot:disabled,
-.set-bag-row:disabled {
+.set-bag-row:disabled,
+.set-companion-slots .slot:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -26443,6 +26444,68 @@ button.core-socket:focus-visible {
 .set-bag-gem .set-gem,
 .set-bag-gem .set-socket {
   position: static;
+}
+
+/* "Towarzysze" between the figure and "Z plecaka" (1.12.2026): each hired
+   companion with its face, its name and the items it wears as the
+   figure's slots, the gem's mark in the corner of each. */
+.set-companions {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.set-companion-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set-companion {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.set-companion-bust {
+  flex: none;
+  box-sizing: content-box;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: #151d12;
+}
+
+.set-companion-bust .companion-bust {
+  display: block;
+  width: 48px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+
+.set-companion-body {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 0;
+}
+
+.set-companion-name {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.set-companion-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 5px 5px 0;
 }
 
 .set-chosen {

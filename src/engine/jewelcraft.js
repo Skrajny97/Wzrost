@@ -11,8 +11,9 @@
 // character's level and affixes named by the creatures the character has
 // met. Jubilerstwo also sets a gem in an item (538 A): one gem in an item,
 // raising all its numbers by the gem's bonus (items.js), a new gem
-// destroying the one before. A gem is cut and set from the level of
-// Jubilerstwo at which Górnictwo finds it (mining.js).
+// destroying the one before; since 1.12.2026 also in an item a hired
+// companion wears (settingMark, gemOnCompanion). A gem is cut and set from
+// the level of Jubilerstwo at which Górnictwo finds it (mining.js).
 
 import { gemView, generateItem, itemName, itemView } from './items.js';
 import { countList, professionLevelLines, professionProgress } from './professions.js';
@@ -241,6 +242,63 @@ export function weakerGem(gemId, current, content) {
   return Boolean(now && next && next.setBonus < now.setBonus);
 }
 
+// What the Kowadło, a setting and the wearing change in an item: its
+// upgrade and its last try, its gem (and one waiting to go in), and whether
+// it came to a companion from the bag.
+const SETTING_CHANGES = new Set(['upgrade', 'lastRoll', 'gem', 'pendingGem', 'given']);
+
+// The mark of an item a companion wears, kept by a setting of a gem in it
+// (the author, 1.12.2026: „Trzeba też jakoś zrobić tak, by przedmioty
+// założone przez towarzyszy też mogły być oprawiane”): such an item has no
+// id of its own, as it lives in the Osada's record, so the setting finds it
+// at its end by this mark, made of all of it but what SETTING_CHANGES names.
+// An item upgraded on the Kowadło meanwhile keeps its mark; one taken off,
+// swapped for another or broken is no longer there under it. A short mark,
+// as the companions' in the threat's key (companionsKey in hunts.js).
+/**
+ * @param {Item} item
+ * @returns {string}
+ */
+export function settingMark(item) {
+  /**
+   * @param {unknown} value
+   * @returns {unknown}
+   */
+  const sorted = (value) => {
+    if (Array.isArray(value)) return value.map(sorted);
+    if (!value || typeof value !== 'object') return value;
+    const fields = /** @type {Record<string, unknown>} */ (value);
+    return Object.fromEntries(
+      Object.keys(fields)
+        .sort()
+        .map((key) => [key, sorted(fields[key])]),
+    );
+  };
+  const kept = Object.fromEntries(Object.entries(item).filter(([key]) => !SETTING_CHANGES.has(key)));
+  return createRng(JSON.stringify(sorted(kept))).int(0, 2 ** 30).toString(36);
+}
+
+// The item a companion wears in `slot`, if it is the one a setting was
+// started for (its `mark`, settingMark), or null.
+/**
+ * @param {{ gear?: Item[] }} companion
+ * @param {string} slot
+ * @param {string} mark
+ * @returns {Item | null}
+ */
+export const companionSettingItem = (companion, slot, mark) => (companion.gear ?? []).find((item) => item.slot === slot && settingMark(item) === mark) ?? null;
+
+// The companion with `gemId` set in `item`, one it wears (the gem before it
+// gone, as in a character's item).
+/**
+ * @template {{ gear: Item[] }} C
+ * @param {C} companion
+ * @param {Item} item
+ * @param {string} gemId
+ * @returns {C}
+ */
+export const gemOnCompanion = (companion, item, gemId) => ({ ...companion, gear: companion.gear.map((worn) => (worn === item ? { ...worn, gem: gemId } : worn)) });
+
 // The gem one rarity up from a gem (Kwarc → Agat → … → Diament), or null
 // for the rarest and for a mineral that is no gem.
 /**
@@ -309,7 +367,7 @@ export function transmuteGems(minerals, gemId, count, content) {
  * @property {string} [rarityId] The rarity of the order's jewels.
  * @property {JewelResult[]} [results] The order's jewels.
  * @property {number | null} [bag] With the bag chosen for the jewels made (src/server/storage.js), how many went into it; null without (madeWhere in workshop.js).
- * @property {{ gem: string, item?: Item | null, core?: boolean, replaced?: string | null, pending?: string }} [set] A gem set instead of an order: in an item, or in the Rdzeń (`core`); `pending` ('hunt') when it waits for the character's return from an exploration.
+ * @property {{ gem: string, item?: Item | null, core?: boolean, replaced?: string | null, pending?: string, companion?: string }} [set] A gem set instead of an order: in an item, or in the Rdzeń (`core`); `pending` ('hunt') when it waits for the character's return from an exploration; `companion`, the name of the companion who wears the item (1.12.2026).
  * @property {string[]} [learned]
  * @property {number} minutes
  * @property {number} startedAt
@@ -362,21 +420,28 @@ export function jewelReport({ base, rarityId, results = [], bag = null, set, lea
     const target = set.item ? itemName(set.item, content) : null;
     // One claimed on an exploration waits for the character's return
     // (`pending`, src/server/jewelcraft.js), its gem before it still there
-    // till then.
+    // till then. One in a companion's item names it, also when it no
+    // longer wears the item and the gem came back.
+    const companion = typeof set.companion === 'string' ? set.companion : null;
     const text = set.pending
       ? set.core
         ? say(texts, 'pendingCore', 0, { gem: gem.name })
         : say(texts, 'pending', 0, { gem: gem.name, item: target })
       : set.core
         ? say(texts, 'setCore', 0, { gem: gem.name })
-        : target
-          ? say(texts, 'set', 0, { gem: gem.name, item: target })
-          : say(texts, 'missing', 0, { gem: gem.name });
+        : companion !== null
+          ? target
+            ? say(texts, 'setCompanion', 0, { gem: gem.name, item: target, name: companion })
+            : say(texts, 'missingCompanion', 0, { gem: gem.name, name: companion })
+          : target
+            ? say(texts, 'set', 0, { gem: gem.name, item: target })
+            : say(texts, 'missing', 0, { gem: gem.name });
     return {
       ...report,
       set: {
         gem: gemView(gem.id, content),
         item: set.item ? itemView(set.item, content) : null,
+        ...(companion !== null && { companion }),
         ...(set.core && { core: true }),
         ...(set.pending && { pending: true }),
         text,

@@ -1414,6 +1414,8 @@
             "missing",
             "pending",
             "pendingCore",
+            "setCompanion",
+            "missingCompanion",
             "revealed",
             "gem",
             "hidden",
@@ -1533,6 +1535,24 @@
             "pendingCore": {
               "type": "array",
               "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "setCompanion": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Raport oprawiania w przedmiocie, który nosi towarzysz (1.12.2026): {gem}, {item} i {name}, imię towarzysza.",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "missingCompanion": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Raport oprawiania, gdy towarzysz został odprawiony albo nie nosi już przedmiotu: kamień wraca do plecaka. {gem} i {name}.",
               "items": {
                 "type": "string",
                 "minLength": 1

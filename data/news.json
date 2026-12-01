@@ -2030,6 +2030,11 @@
       "id": "0.5.80",
       "title": "Wersja 0.5.80",
       "body": "- Targowisko: karta przedmiotu ma ramkę, z której wiesz, kto z Twoich towarzyszy może go założyć od razu, kto dopiero później i od którego poziomu, a komu nie pozwala klasa. Już nie kupujesz w ciemno."
+    },
+    {
+      "id": "0.5.82",
+      "title": "Wersja 0.5.82",
+      "body": "- Jubilerstwo › „Oprawianie”: kamień oprawisz teraz także w przedmiocie, który nosi Twój towarzysz. Jego przedmioty są w nowej części „Towarzysze”, a kamień działa w jego walkach. Zasady są takie jak przy przedmiotach, które nosi postać."
     }
   ]
 }

@@ -3139,6 +3139,8 @@
   "Postać {doing}, a Awatar Systemu jest zajęty. Oprawisz kamień, gdy któreś z nich będzie wolne.": "The character {doing} and the System Avatar is busy. You can set a stone once either of them is free.",
   "Postać {doing}. Oprawisz kamień, gdy będzie wolna.": "The character {doing}. You can set a stone once it is free.",
   "Oprawisz kamień w przedmiocie z plecaka, także gdy postać jest na wyprawie (pracę wykona Awatar Systemu).": "You can set a stone in an item from the bag even while the character is on an exploration (the System Avatar does the work).",
+  "nosi {name}": "worn by {name}",
+  "{name} nosi ten przedmiot.": "{name} wears this item.",
   "{gem} to najrzadszy kamień. Nie ma go w co przemienić.": "The {gem} is the rarest stone. There is nothing to transmute it into.",
   "Potrzeba co najmniej {count} × {gem}.": "At least {count} × {gem} needed.",
   "najwięcej ({count})": "most ({count})",

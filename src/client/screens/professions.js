@@ -18,7 +18,7 @@
 // its own card. Locked, or hidden in this deployment, the tab says so as
 // before.
 
-import { cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, professionSprite, scrollArt } from '../art.js';
+import { companionBust, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, professionSprite, scrollArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { materialIcon } from '../craft-table.js';
 import { fill, h, icon, setTimer } from '../dom.js';
@@ -37,7 +37,8 @@ import { settingLines } from '../jewel-setting.js';
 import { playMinigame } from '../minigame.js';
 import { characterLook, portraitLayers } from '../cosmetics.js';
 import { SLOT_ICONS } from '../icons.js';
-import { classFits, compareTable, findMark, itemSummary, itemTitle, salvagedText } from './character.js';
+import { itemTip } from '../item-tip.js';
+import { classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
 import { lockedScreen } from './locked.js';
 
 const HOME = '#/profesje';
@@ -2882,7 +2883,9 @@ export function mountProfessions(container, { params, navigate }) {
     const lines = settingLines(character, idle, character.activity ? t(DOING[character.activity.kind] ?? 'jest na wyprawie') : '');
     const head = h('h2', { class: 'section-title', id: 'set-title', text: t('Oprawianie') });
     const card = (...children) => h('section', { class: 'card gather-card', 'aria-labelledby': 'set-title', 'data-guide': 'jewel-setting' }, head, children);
-    if (worn.length === 0 && bag.length === 0) return card(h('p', { class: 'muted', text: idle ? lines.hint : t('Załóż przedmiot, żeby oprawić w nim kamień.') }));
+    // The hired companions who wear something (1.12.2026), with their items.
+    const companions = jewelcrafting.companions ?? [];
+    if (worn.length === 0 && bag.length === 0 && companions.length === 0) return card(h('p', { class: 'muted', text: idle ? lines.hint : t('Załóż przedmiot, żeby oprawić w nim kamień.') }));
     const gems = allGems.filter((gem) => !gem.hidden);
     const who = idle ? null : workerPicker(character);
     const itemArt = (each) => (each.core ? icon('core', { size: 24 }) : (itemSprite(each) ?? icon('ring', { size: 24 })));
@@ -2946,6 +2949,54 @@ export function mountProfessions(container, { params, navigate }) {
       h('span', {}, gemMark(null), t('bez kamienia')),
     );
 
+    // The items the hired companions wear (the author, 1.12.2026: „Trzeba
+    // też jakoś zrobić tak, by przedmioty założone przez towarzyszy też
+    // mogły być oprawiane”), worn items too, so under the figure and over
+    // „Z plecaka”: each companion with its face and name, and its items as
+    // the figure's slots, each with its gem's mark or an empty socket, the
+    // card under the mouse on a computer; a tap opens the same sheet. They
+    // wait while the character explores, as what it wears does
+    // (requireAtHome on the server), and dim with no one free.
+    const companionSlot = (companion, item) =>
+      itemTip(
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'slot',
+            disabled: away || idle,
+            vars: { '--rarity': item.color },
+            'aria-label': t('{slot}: {item}, {gem}', { slot: item.slotName, item: itemTitle(item), gem: gemNow(item) }),
+            onClick: () => openSetting({ ...item, companion }),
+          },
+          itemSprite(item) ?? icon(SLOT_ICONS[item.slot], { size: 24 }),
+          gemMark(item.gem),
+        ),
+        item,
+      );
+    const companionRow = (companion) => {
+      const bust = companionBust(companion.classId, companion.appearance);
+      return h(
+        'li',
+        { class: 'set-companion' },
+        bust && h('span', { class: 'set-companion-bust', 'aria-hidden': 'true' }, bust),
+        h(
+          'div',
+          { class: 'set-companion-body' },
+          h('p', { class: 'set-companion-name', text: companion.name }),
+          h('div', { class: 'set-companion-slots', role: 'group', 'aria-label': companion.name }, companion.items.map((item) => companionSlot(companion, item))),
+        ),
+      );
+    };
+    const companionSection =
+      companions.length > 0 &&
+      h(
+        'section',
+        { class: 'set-companions', 'aria-labelledby': 'set-companions-title' },
+        h('h3', { class: 'workshop-subtitle', id: 'set-companions-title', text: t('Towarzysze') }),
+        h('ul', { class: 'set-companion-list' }, companions.map(companionRow)),
+      );
+
     // „Z plecaka”: each item of the bag with its picture, name and level, and
     // its gem's mark or an empty socket as on the figure; a tap opens the
     // same sheet. A long bag shows SET_BAG_STEP of them, and as many more
@@ -2974,7 +3025,9 @@ export function mountProfessions(container, { params, navigate }) {
     );
 
     // The sheet of one item: the item and its gem now, the gem to set and
-    // the start, as the tab's form was before.
+    // the start, as the tab's form was before. A companion's item
+    // (`item.companion`) is named by the companion and its slot, as it
+    // has no id, and its line says who wears it.
     function openSetting(item) {
       setChoice.item = item.id;
       // The gem remembered, unless weaker than the one in the item; else the
@@ -3024,7 +3077,8 @@ export function mountProfessions(container, { params, navigate }) {
             }
             await withButton(button, async () => {
               remember();
-              await call('POST', '/api/professions/jewel', { set: true, itemId: item.id, gem: gem.id, ...who?.body() });
+              const target = item.companion ? { companionId: item.companion.id, slot: item.slot } : { itemId: item.id };
+              await call('POST', '/api/professions/jewel', { set: true, ...target, gem: gem.id, ...who?.body() });
               closeSheet();
               window.scrollTo(0, 0);
             });
@@ -3060,7 +3114,12 @@ export function mountProfessions(container, { params, navigate }) {
           'div',
           { class: 'set-chosen' },
           h('span', { class: 'set-chosen-art', vars: item.core ? {} : { '--rarity': item.color } }, itemArt(item)),
-          h('div', {}, h('p', { class: 'item-title', vars: item.core ? {} : { '--rarity': item.color }, text: titleOf(item) }), h('p', { class: 'muted small', text: `${item.slotName} · ${gemNow(item)}` })),
+          h(
+            'div',
+            {},
+            h('p', { class: 'item-title', vars: item.core ? {} : { '--rarity': item.color }, text: titleOf(item) }),
+            h('p', { class: 'muted small', text: [item.slotName, item.companion && t('nosi {name}', { name: item.companion.name }), gemNow(item)].filter(Boolean).join(' · ') }),
+          ),
         ),
         h('p', { class: 'duration-title', text: t('Kamień') }),
         stones.element,
@@ -3083,6 +3142,7 @@ export function mountProfessions(container, { params, navigate }) {
       worn.filter((each) => each.pendingGem).map((each) => h('p', { class: 'muted small', text: waitingText(each) })),
       h('div', { class: 'set-doll' }, h('div', { class: 'portrait-wrap' }, frame)),
       legend,
+      companionSection,
       bagSection,
     );
   }
@@ -3438,7 +3498,11 @@ export function dishesReport(report, heading) {
 // lines.
 export function jewelsReport(report, heading, findSheet) {
   const { set } = report;
-  const row = (item) => h('li', {}, h('button', { type: 'button', class: 'item-row', onClick: () => findSheet(item) }, itemSummary(item), findMark(item), icon('chevron', { size: 18 })));
+  // An item a companion wears (1.12.2026) is in neither the bag nor the
+  // character's equipment: its card says who wears it.
+  const worn = (item) => () => openSheet(itemDetails(item), h('p', { class: 'muted', text: t('{name} nosi ten przedmiot.', { name: set.companion }) }));
+  const row = (item) =>
+    h('li', {}, h('button', { type: 'button', class: 'item-row', onClick: set?.companion ? worn(item) : () => findSheet(item) }, itemSummary(item), findMark(item), icon('chevron', { size: 18 })));
   return [
     heading(set ? t('Raport z oprawiania') : t('Raport z wyrobu biżuterii'), `${report.placeName} · ${formatMinutes(report.minutes)} · ${dateTimeFormat.format(new Date(report.endsAt))}`),
     h(
