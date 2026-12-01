@@ -511,12 +511,38 @@ const TALL_PATHS = ' M180 424 Q156 424 134 428 M188 424 Q212 424 230 428';
 // gateway and past the Ołtarz Systemu, and a path leaves it for each
 // building beside them and for the Kapliczka.
 const FORTRESS_PATHS = ' M176 524 Q152 524 128 530 M192 524 Q216 524 240 530 M176 616 Q152 616 128 622 M192 616 Q216 616 240 622 M190 718 Q222 718 246 720';
-const boardPaths = (tall) =>
-  `${stretchPoints(PATHS, tall)}${tall === 'fortress' ? FORTRESS_PATHS : stretchPoints(CHEST_PATH, tall)}${tall ? TALL_PATHS : ''}`;
-const paths = (edge, middle, extra = '', tall = false) => {
-  const d = boardPaths(tall);
+// `gateX`: where the road from the bottom starts, the middle of the gate of
+// the board's picture (GATES).
+const boardPaths = (tall, gateX = 182) =>
+  `${stretchPoints(gateX === 182 ? PATHS : PATHS.replace('M182 545', `M${gateX} 545`), tall)}${tall === 'fortress' ? FORTRESS_PATHS : stretchPoints(CHEST_PATH, tall)}${tall ? TALL_PATHS : ''}`;
+const paths = (edge, middle, extra = '', tall = false, gateX = 182) => {
+  const d = boardPaths(tall, gateX);
   return `<g fill="none" stroke-linecap="round"${extra}><path d="${d}" stroke="${edge}" stroke-width="16"></path><path d="${d}" stroke="${middle}" stroke-width="10"></path></g>`;
 };
+
+// The closed gates in the bottom wall of the ground's pictures: the third
+// look's palisade and the Warownia's wall. `top`: the wall's top edge as a
+// share of the picture's height, on the board, the taller one and the
+// Warownia's; `x`: the gate's middle on the board. The paths worn into the
+// ground stop at the wall, meeting the gate's middle, and the picture's own
+// road goes on through the gate (the author's screenshot, 1.12.2026: in the
+// winter camp the light path ran down over the closed gate and the
+// palisade, a little right of the gate).
+const GATES = {
+  'camp-3': { top: { board: 428 / 480, tall: 511 / 563 }, x: 172 },
+  fortress: { top: { fortress: 651 / 729 }, x: 181 },
+};
+// The clip and the gate of a ground's picture (`src`), or none.
+function pathsAtGate(src, tall) {
+  const gate = GATES[/([a-z0-9-]+)\.png$/.exec(src)?.[1] ?? ''];
+  const top = gate?.top[tall === 'fortress' ? 'fortress' : tall ? 'tall' : 'board'];
+  if (!top) return { clip: '', extra: '', x: 182 };
+  return {
+    clip: `<clipPath id="camp-path-gate"><rect width="${BOARD_WIDTH}" height="${(top * boardHeight(tall)).toFixed(1)}"></rect></clipPath>`,
+    extra: ' clip-path="url(#camp-path-gate)"',
+    x: gate.x,
+  };
+}
 
 // The glade drawn in vectors, for a board without its picture.
 const vectorBoard = (tall) => {
@@ -566,12 +592,20 @@ function toneMatrix({ saturation: s, light, floor = 0 }) {
 // paths worn into it: earthen, soft-edged and partly see-through. Under the
 // winter camp's snow (`winter`) a little less dimmed, so that the snow stays
 // white, and the paths trodden into the snow, grey-blue.
-const pictureBoard = (src, tall, winter = false) => `<filter id="camp-ground" color-interpolation-filters="sRGB">
+// The paths stop at a closed gate of the picture (pathsAtGate).
+const pictureBoard = (src, tall, winter = false) => {
+  const gate = pathsAtGate(src, tall);
+  return `<filter id="camp-ground" color-interpolation-filters="sRGB">
 <feColorMatrix type="matrix" values="${toneMatrix(winter ? WINTER_GROUND_TONE : GROUND_TONE)}"></feColorMatrix>
 </filter>
-<filter id="camp-path"><feGaussianBlur stdDeviation="1.6"></feGaussianBlur></filter>
+<filter id="camp-path"><feGaussianBlur stdDeviation="1.6"></feGaussianBlur></filter>${gate.clip}
 <image href="${src}" width="360" height="${boardHeight(tall)}" preserveAspectRatio="xMidYMid slice" filter="url(#camp-ground)"></image>
-${winter ? paths('#7d8c99', '#a3b2bf', ' filter="url(#camp-path)" opacity="0.75"', tall) : paths('#3a2f1f', '#56462e', ' filter="url(#camp-path)" opacity="0.8"', tall)}`;
+${
+  winter
+    ? paths('#7d8c99', '#a3b2bf', ` filter="url(#camp-path)" opacity="0.75"${gate.extra}`, tall, gate.x)
+    : paths('#3a2f1f', '#56462e', ` filter="url(#camp-path)" opacity="0.8"${gate.extra}`, tall, gate.x)
+}`;
+};
 
 // The glade at the camp's level: its palisade grows with the camp as a
 // building does, in three looks, on the taller board with the Osada, and
