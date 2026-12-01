@@ -1616,6 +1616,10 @@
     "0.5.76": {
       "title": "Version 0.5.76",
       "body": "- Decorations from the Generous Feast calendar stay in your Camp for good, also after December. Under the Camp's board there is a new section, “Camp decorations”: switch each decoration you won on or off there.\n- Whoever takes all 24 windows of the calendar gets a “Winter look” switch in the Settings: the Camp and the Settlement under snow after December too. Only the look of the game changes."
+    },
+    "0.5.80": {
+      "title": "Version 0.5.80",
+      "body": "- Marketplace: an item's card has a frame telling you which of your companions can wear it right away, which only later and from what level, and whose class can't. No more buying blind."
     }
   }
 }

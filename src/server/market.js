@@ -51,6 +51,7 @@ import {
   tradeView,
   wandererGoods,
   wearersOf,
+  wearFromOf,
 } from '../engine/index.js';
 import { bagItems, bagPlaces, characterView, loadPlayer, requireOffRack, requirePlayer } from './characters.js';
 import { content } from './content.js';
@@ -183,11 +184,14 @@ const offerOf = (row) => ({
 // `myBid`, the character's own last bid on it (market_bids), or null, so
 // "Licytuję" shows whether it leads or was outbid; and for an item,
 // `equipBlock`, why `wearer` cannot wear it now, or null, as "Załóż" asks
-// (equipBlock in the engine), for "Dla mnie"; and `wearers`, who of the
+// (equipBlock in the engine), for "Dla mnie"; `wearers`, who of the
 // character's own can put it on now ('me' and its companions' ids,
 // wearersOf), so its card compares it with what each of them wears (a
 // player's remark, 11.11.2026: compared with what a companion wears, as
-// with what the character wears).
+// with what the character wears); and `wearFrom`, from when each of the
+// other companions can (wearFromOf: never, or from which class level and
+// level), for the card's frame of who can wear it (the author, 1.12.2026:
+// „Może założyć: x i y”).
 function offerView(row, wearer, team = teamOf(wearer)) {
   const offer = offerOf(row);
   const item = row.kind === 'item' ? JSON.parse(row.item) : null;
@@ -204,7 +208,11 @@ function offerView(row, wearer, team = teamOf(wearer)) {
     leading: row.bidder_id === wearer.id,
     own: row.seller_id === wearer.id,
     myBid: row.my_bid ?? null,
-    ...(item && { equipBlock: equipBlock(item, gearKey(wearer.class_id, wearer.evolution, content()), wearer.class_level, content(), wearer.level), wearers: wearersOf(item, team, content()) }),
+    ...(item && {
+      equipBlock: equipBlock(item, gearKey(wearer.class_id, wearer.evolution, content()), wearer.class_level, content(), wearer.level),
+      wearers: wearersOf(item, team, content()),
+      wearFrom: wearFromOf(item, team, content()),
+    }),
   };
 }
 
@@ -448,6 +456,7 @@ function residentsView(player, stored, now) {
   const wanderer = wandererFor(row, stored, now);
   const taken = stored.market?.wandererDay === wanderer.comes.key ? (stored.market.wanderer ?? []) : [];
   const points = merchantPoints(stored);
+  const team = teamOf(row);
   return {
     merchant: {
       endsAt: stock.endsAt,
@@ -466,7 +475,8 @@ function residentsView(player, stored, now) {
           item: itemView(good.item, content()),
           price: good.price,
           bought: taken.includes(good.id),
-          wearers: wearersOf(good.item, teamOf(row), content()),
+          wearers: wearersOf(good.item, team, content()),
+          wearFrom: wearFromOf(good.item, team, content()),
         })) ?? null,
     },
   };

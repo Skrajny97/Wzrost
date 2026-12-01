@@ -15035,6 +15035,34 @@ button.farm-plot {
   font-weight: 600;
 }
 
+/* Who of the character's companions can wear an item, on its card at the
+   Targowisko (market.js wearersFrame; the author, 1.12.2026: „Taka osobna
+   ramka”): a System frame of its own under the item's numbers, a line for
+   those who can, those who cannot yet and those whose class never can, the
+   start of each in the System's colour. */
+.market-wearers {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--system-line);
+  background: var(--system-fill);
+  font-family: var(--font-system);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.market-wearers .market-wearers-line {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.market-wearers-label {
+  color: var(--system);
+  font-weight: 600;
+}
+
 /* The Salon Gier (casino.js): the Loteria and the Koło Fortuny, each a card
    under Szczęsny's; today's pot and the stake's chance in the System's
    letters, the last draw as the System said it, the prizes won dimmed. */
