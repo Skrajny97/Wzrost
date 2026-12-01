@@ -203,7 +203,7 @@ describe('the code review: the Stół rozbiórki', () => {
     // Level 30: Jubilerstwo is open, at its 1st level, which shows the first
     // ring's pattern only. The Sygnet (pattern level 10) is in the bag.
     const signet = generateItem({ baseId: 'signet-ring', level: 20, rarityId: 'common' }, createRng('signet'), content);
-    await database.prepare('UPDATE characters SET level = 30, minerals = ? WHERE id = ?').bind(JSON.stringify({ quartz: 1, 'silver-ore': 2 }), id).run();
+    await database.prepare('UPDATE characters SET level = 30, minerals = ? WHERE id = ?').bind(JSON.stringify({ quartz: 1, 'silver-ore': 8 }), id).run();
     const ringId = (await database.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)').bind(id, JSON.stringify(signet)).run()).meta.last_row_id;
     const order = { baseId: 'signet-ring', rarity: 'common', count: 1 };
     assert.equal((await call('POST', '/api/professions/jewel', { cookie, body: order })).data.error?.code, 'unknown_pattern', 'the Sygnet is not known yet');

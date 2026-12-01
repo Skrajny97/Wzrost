@@ -472,8 +472,8 @@
     },
     "about": {
       "craft": [
-        "A ring, amulet or talisman has the rarity of the stone you make it from. The setting also needs ore: silver, gold or star ore.",
-        "Making can fail: then the stone is lost, and the ore comes back. Finished jewellery has your character level, and its properties bear the names of creatures you know."
+        "A ring, amulet or talisman has the rarity of the stone you make it from. The setting also needs ore: silver, gold or star ore. The higher your character level, the more ore each piece takes.",
+        "Making can fail: then the stone is lost, and the ore comes back. Finished jewellery has your character level, and its properties bear the names of creatures you know. One order takes at most 48 h."
       ],
       "set": [
         "Each item can hold one stone. It raises all the item's values by the percentage the stone gives: the rarer the stone, the more.",

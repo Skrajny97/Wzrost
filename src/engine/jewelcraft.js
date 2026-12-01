@@ -170,19 +170,54 @@ export function jewelMinutes(rarityId, level, content) {
  */
 export const jewelOrderMinutes = (count, rarityId, level, content) => wholeMinutes(count * jewelMinutes(rarityId, level, content));
 
+// The ore one jewel of a slot takes from a character of `level`: the
+// slot's `ores` once more every `oreLevelStep` levels (the author,
+// 1.12.2026: „ogranicz Jubilerstwo wyższymi cenami kruszców”), so taking
+// a jewel apart, which gives back ore by its level as well (jewelSalvage
+// in crafting.js), never gives back more than its making took.
+/**
+ * @param {string} slotId
+ * @param {number} level The character's level, the jewel's.
+ * @param {Content} content
+ * @returns {number}
+ */
+export function jewelOres(slotId, level, content) {
+  const { ores, oreLevelStep } = content.jewelcrafting;
+  return ores[slotId] * (oreLevelStep ? 1 + Math.floor(Math.max(0, level) / oreLevelStep) : 1);
+}
+
 // What `count` jewels of a base and rarity take, by mineral id: a gem of
-// the rarity each, and the ore of its setting, as much as the slot takes.
+// the rarity each, and the ore of its setting, as much as the slot takes
+// at the character's `level` (jewelOres).
 /**
  * @param {Base} base
  * @param {string} rarityId A rarity that has a gem and an ore.
  * @param {number} count
  * @param {Content} content
+ * @param {number} [level] The character's level.
  * @returns {Record<string, number>}
  */
-export function jewelCost(base, rarityId, count, content) {
+export function jewelCost(base, rarityId, count, content, level = 1) {
   const gem = /** @type {Mineral} */ (gemOf(rarityId, content));
   const ore = /** @type {Mineral} */ (oreOf(rarityId, content));
-  return { [gem.id]: count, [ore.id]: content.jewelcrafting.ores[base.slot] * count };
+  return { [gem.id]: count, [ore.id]: jewelOres(base.slot, level, content) * count };
+}
+
+// The most jewels of a rarity one order makes at a level of Jubilerstwo:
+// as many as fit in `maxMinutes` (the author, 1.12.2026: „maksymalnym
+// czasem pracy 48h”; players had set orders of four weeks), at least one.
+/**
+ * @param {string} rarityId
+ * @param {number} level The level of Jubilerstwo.
+ * @param {Content} content
+ * @returns {number}
+ */
+export function jewelMaxCount(rarityId, level, content) {
+  const { maxMinutes } = content.jewelcrafting;
+  if (!maxMinutes) return Number.MAX_SAFE_INTEGER;
+  let count = Math.max(1, Math.floor(maxMinutes / jewelMinutes(rarityId, level, content)));
+  while (count > 1 && jewelOrderMinutes(count, rarityId, level, content) > maxMinutes) count -= 1;
+  return count;
 }
 
 // The `count` jewels of an order, one after another from the seed: whether

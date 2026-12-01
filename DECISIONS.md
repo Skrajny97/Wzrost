@@ -3384,6 +3384,25 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.86 (1.12.2026): Jubilerstwo z limitem 48 h i droższym kruszcem
+
+Autor, ze zrzutem czatu, w którym gracze mówią o zleceniach Jubilerstwa na cztery tygodnie (ponad 700 godzin): „ogranicz Jubilerstwo wyższymi cenami kruszców + maksymalnym czasem pracy 48h”.
+
+1. **Kruszec rośnie z poziomem postaci.** Wyrób biżuterii bierze kruszec z `ores` razy (1 + pełne dziesiątki poziomu postaci), `oreLevelStep: 10` w `data/professions.json`:
+
+   | Poziom postaci | Pierścień | Amulet, talizman |
+   |---|---|---|
+   | 1–9 | 2 | 3 |
+   | 25 | 6 | 9 |
+   | 60 | 14 | 21 |
+   | 100 | 22 | 33 |
+   | 249 | 50 | 75 |
+
+   Liczy się poziom postaci, bo to on daje poziom biżuterii. Rozbiórka oddaje 2 + pełne dziesiątki poziomu przedmiotu, więc nigdy nie zwraca więcej kruszcu, niż zabrało zrobienie. Wcześniej pierścień na 25. poziomie brał 2 kruszce, a rozbiórka oddawała 4, więc pętla „zrób i rozbierz” dawała kruszec za darmo.
+2. **Jedno zlecenie trwa najwyżej 48 h** (`maxMinutes: 2880`). Najwięcej sztuk w zleceniu liczy `jewelMaxCount` z czasu sztuki danej rzadkości przy obecnym poziomie Jubilerstwa: na 1. poziomie 96 pospolitych, 12 epickich i 1 boską. Rzadkość, której jedna sztuka trwa dłużej niż 48 h, robi się po jednej. Większe zlecenie serwer odrzuca komunikatem „Jedno zlecenie trwa najwyżej 48 h. Tej biżuterii zrobisz w nim najwyżej {count} szt.”. Suwak w Szlifierni kończy się na tej liczbie i pod oszacowaniem mówi, dlaczego.
+3. **Zlecenia już rozpoczęte** kończą się tak, jak je ustawiono, bez zmian w kosztach i czasie. Gdyby autor chciał je skrócić, trzeba to zrobić osobno.
+4. **Opis Jubilerstwa** w grze mówi o obu zasadach („Im wyższy poziom postaci, tym więcej kruszcu na sztukę.”, „Jedno zlecenie trwa najwyżej 48 h.”).
+
 ## Wersja 0.5.85 (1.12.2026): więcej historii i rozmów towarzyszy
 
 Autor: „możesz wygenerować więcej opcji rozmów i tych takich opisów towarzyszy. Bo się powtarzają dość mocno. Daj trochę tych opcji”. Potem: „Albo jednak bez zatwierdzania wrzuć tylko przypilnuj gramatyki i idiomów, żeby nie brzmiały dziwacznie”.

@@ -23,6 +23,7 @@ import {
   gemOnCompanion,
   itemName,
   jewelCost,
+  jewelMaxCount,
   jewelOrderMinutes,
   jewelReport,
   knowsJewelPattern,
@@ -63,10 +64,16 @@ function jewelOrder(player, level, body) {
   if (!base || !jewelcrafting.ores[base.slot] || !knowsJewelPattern(base, level, learned, content())) throw new ApiError(400, 'unknown_pattern', 'Tego wzoru jeszcze nie znasz.');
   const gem = typeof body.rarity === 'string' ? gemOf(body.rarity, content()) : undefined;
   if (!gem || gem.level > level) throw new ApiError(400, 'unknown_rarity', 'Tego kamienia jeszcze nie szlifujesz.');
-  // As many as the gems and the ore allow (checked by the caller).
+  // As many as the gems and the ore allow (checked by the caller), and as
+  // fit in one order's time (jewelMaxCount: 48 h, the author, 1.12.2026).
   if (!Number.isSafeInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');
+  const most = jewelMaxCount(gem.rarity, level, content());
+  if (body.count > most) {
+    throw new ApiError(400, 'order_too_long', t('Jedno zlecenie trwa najwyżej {hours} h. Tej biżuterii zrobisz w nim najwyżej {count} szt.', { hours: Math.floor(jewelcrafting.maxMinutes / 60), count: most }));
+  }
   return {
-    cost: jewelCost(base, gem.rarity, body.count, content()),
+    // The ore by the character's level, the jewels' (jewelOres).
+    cost: jewelCost(base, gem.rarity, body.count, content(), player.row.level),
     minutes: jewelOrderMinutes(body.count, gem.rarity, level, content()),
     options: { base: base.id, rarity: gem.rarity, count: body.count, level: player.row.level },
   };
