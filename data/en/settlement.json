@@ -712,7 +712,15 @@
       "Life at a great lord's manor was dull. Prefers the forest, adventure, and the tavern afterwards.",
       "Says little, but always keeps their word.",
       "Is looking for a brother who went deep into the wilds and never came back.",
-      "Has heard that treasures wait in the wilds, and wants to see how much truth there is in it."
+      "Has heard that treasures wait in the wilds, and wants to see how much truth there is in it.",
+      "Smells of honey and smoke. Has been taking honey from wild forest hives since childhood.",
+      "Knows the river from source to mouth, but hasn't set foot on a raft since the spring flood.",
+      "Spent years collecting tribute in the villages near the town. Now prefers counting the loot from explorations.",
+      "Plays the fiddle at weddings and fairs. In the wilds plays only for the wolves, who at least aren't picky.",
+      "Comes from a family of horse breeders, but is scared to death of horses.",
+      "Burns charcoal in forest kilns and can tell by the smell of the smoke whether a batch came out well.",
+      "Spent years learning in a temple. Now guards the campfire instead of the sacred fire.",
+      "A dancing bear at a fair brings in good money. Pity the bear preferred the forest."
     ],
     "relation": {
       "standings": [
@@ -732,7 +740,15 @@
         "That messenger is probably still telling the manor how I turned the lord down. I don’t regret a single day.",
         "My friend’s sword lies beneath the shrine. Promise kept, and partly thanks to you.",
         "My brother sends his greetings from the Settlement. He says he owes you for the rest of his life.",
-        "That chest under the oak… I still can’t believe it. Shall we check the next map together too?"
+        "That chest under the oak… I still can’t believe it. Shall we check the next map together too?",
+        "Yesterday I looked in on Grandad’s hive. The bees are back, as if nothing had happened. I’m glad I wasn’t there alone that day.",
+        "Since that crossing I dream of water again. Calm water, this time.",
+        "The old woman sent me a cheese through Zbylut. Goat’s cheese. The first gift I’ve ever had from someone I once took something from.",
+        "The old fiddle sounds just as it used to. This evening I’ll play you my mother’s tune. In tune, this time.",
+        "Father sent word with a travelling merchant. The grey is back in the stable, and he asks when we’ll come for dinner. On foot, naturally.",
+        "I took the charcoal from our kiln to Żelisław. He says he hasn’t had such an even heat in ages. First time in years anyone’s praised my work.",
+        "The priest sent me some sleeping herbs. I sleep like a log after them. Good thing I don’t guard the sacred fire anymore.",
+        "I often think of Bury and his cubs. I wonder if he’s teaching them to bow to people. And to pinch pretzels."
       ],
       "stories": [
         [
@@ -790,6 +806,62 @@
           "On the map there's a cross by three stones. The Stone Glade? Maybe. Or maybe Grandad just drew crooked.",
           "I've dug up two pots already. One had nails in it, the other chicken bones. But I haven't lost hope.",
           "The other half of the map turned up. At Gościwit's, for three pennies. When we're back from our exploration, we'll go and check that cross together."
+        ],
+        [
+          "Can you smell smoke on me? It's from the tinder fungus. Smoke makes bees gentle. Sadly, it doesn't work on people.",
+          "My grandad taught me to take honey. He had thirty hives in the wilds and cut his mark on every one: two lines and a circle.",
+          "In front of a hive Grandad would hang a log on a rope. A bear would shove it aside, the log would swing back and whack it on the head. After the third time the bear gave up.",
+          "Grandad used to say bees sting those who are afraid. They hardly ever sting me. But I'm still afraid of people, I've just learned to hide it.",
+          "With you I don't have to hide anything. In spring I'll hollow out a hive in a lime tree near the Crossroads, and the first honeycomb will be yours."
+        ],
+        [
+          "I don't like water. Strange, eh? I spent half my life on a raft.",
+          "We floated timber down to the town. My [husband|wife] stood at the front oar, me at the back. We sang the whole way so we wouldn't fall asleep.",
+          "In spring the river flooded and the raft broke up on sunken logs. I made it to the bank. [He|She] didn't.",
+          "For a long time I blamed the river. Then myself. Now I don't blame anyone. I just miss [him|her].",
+          "My [husband|wife] would have liked you. [He|She] used to say you know a person by how they share bread on a raft. You share fairly."
+        ],
+        [
+          "Don't ask what I used to do. People usually hide their purses right after.",
+          "I collected tribute for the town. In one village an old farmer hid his hens up a tree every year. I never found them once. I still respect him for it.",
+          "Once I took an old woman's last goat, because the lord of the town ordered it. That night I didn't sleep a wink, and in the morning I quit.",
+          "For so many years nobody wanted to sit at the same table as me. At the tavern I always sat alone in the corner.",
+          "You sit with me by the fire as if it were nothing. That can't be counted, and I count everything."
+        ],
+        [
+          "No, I won't play today. This fiddle squeals like a piglet, and I have my pride.",
+          "My old fiddle had a voice like a bell. It was stolen at a fair in town. I bought this one at Gościwit's and knew straight away I'd paid too much.",
+          "On my old fiddle I used to play a tune my mother taught me. On this one it just won't come out right. And sometimes at night I hear it in the forest, as if someone were playing my fiddle.",
+          "My mother died when I was little. All I have left of her is that tune. Well, that and singing off-key just like she did.",
+          "I've made up a song about us. No, I won't sing it now. You'll hear it at the Tavern when we come back from our longest exploration."
+        ],
+        [
+          "No, I'm better off on foot. Closer to the ground, and the ground doesn't bite.",
+          "My father breeds horses near the town. The best around: the lord of the town buys only from us. Every horse of ours has our brand burned on: a horseshoe with a line through it.",
+          "As a child I fell off a foal straight into the nettles. Since then horses have looked down on me, and I've looked at them from a distance.",
+          "Father wanted me to take over the stud farm. I couldn't tell him I was scared. One night I just walked out of the house and never came back.",
+          "One day I'll go back to my father and tell him the truth. Will you come with me? I'm less scared with you around. Even of horses."
+        ],
+        [
+          "Charcoal is patience. A kiln smoulders for ten days, and for ten days you don't sleep. On explorations at least I get some rest.",
+          "I learned the trade from an old charcoal burner missing two fingers. He said you can read anything in smoke. So far I've only read that it's going to rain.",
+          "When the old man died, I left our kiln in the wilds and walked away. It's probably overgrown with moss by now. Or something's moved in.",
+          "At the kiln I'd go weeks without seeing a soul. I talked to the trees. Sometimes they answered, but that was probably the smoke.",
+          "Now I've got someone to talk to, so the trees get some peace. It's good talking with you. And good being quiet with you."
+        ],
+        [
+          "No, I don't know any prayers. All right, I know two. Both for toothache.",
+          "I was seven when my parents gave me to the temple. The old priest taught me herbs, prayers and patience. Patience went worst of all.",
+          "My job was to guard the sacred fire. One winter night I fell asleep by the hearth. By morning there was nothing left of it but ash.",
+          "The priest didn't say a word. He just looked at me. I was more afraid of that look than of any punishment, so I ran away that same day.",
+          "Know why I like you? You never look at me the way the priest did back then. Not even when I mess something up."
+        ],
+        [
+          "If we meet a bear, don't make any sudden moves. Let me have a word with him first.",
+          "I used to go round the fairs with a bear. His name was Bury. He danced, he bowed, and he pinched pretzels off the stalls.",
+          "Bury danced on a chain, but every night he looked toward the forest. In the end I let him off the chain. To this day I don't know if he managed in the wilds.",
+          "Without Bury I had nothing to live on. All winter I slept in barns and ate whatever people gave me. I don't regret it.",
+          "Someday we'll go to the fair in town together. I'll buy you a pretzel. With money, not like Bury."
         ]
       ],
       "chatter": {
@@ -808,7 +880,17 @@
           "Zbylut says you can be trusted. We shall see.",
           "When things get hot, don't run. I won't either.",
           "I don't ask what you're looking for in the wilds. Don't ask me either.",
-          "A tidy camp. You can tell someone here thinks about tomorrow."
+          "A tidy camp. You can tell someone here thinks about tomorrow.",
+          "Your bag jingles with every step. In the forest you can be heard from far off.",
+          "My things are on the left side of the fire. Don't move them, I have my own order.",
+          "The biscuits got wet again. I dried them by the fire, but they taste like bark.",
+          "Full moon. On nights like this nobody in the wilds sleeps, neither people nor beasts.",
+          "The tracks on the path are fresh. Someone came this way ahead of us, and not long ago.",
+          "Just so we're clear: in a fight I'll stand wherever you tell me. But by the fire I sit where I like.",
+          "They say I talk in my sleep. If you hear anything, I don't remember a thing.",
+          "A boar has been rooting here since morning, you can tell by the ground. Better go round it.",
+          "Let me say it now so there's no trouble later: I can't stand snoring. I don't snore myself. I think.",
+          "I'll put a thicker log on for the night. Twigs alone will burn out before you fall asleep."
         ],
         "acquaintance": [
           "Zbylut watered the ale again. Ah well, at least it's cold.",
@@ -827,7 +909,17 @@
           "Bogumił remembers every debt in the Crossroads. Better not borrow so much as a spoon from him.",
           "Sambor was sitting in front of his hut again, staring into the forest. What does he see out there?",
           "A marten once stole a biscuit right out of my satchel. A thief, but a pretty one.",
-          "The water from the well at the Crossroads is the coldest I've ever drunk. It makes your teeth ache."
+          "The water from the well at the Crossroads is the coldest I've ever drunk. It makes your teeth ache.",
+          "Szczęsny talked me into the Wheel of Fortune. I only lost a little. All right, quite a lot.",
+          "Wszebor looked me up and down as if he were working out how much leather I'd make.",
+          "They say Wiedana talks to objects. I heard her whispering to an old pot.",
+          "In the Crane Meadows an elk walked through our camp as if it were his own yard. Nobody dared say a word to him.",
+          "In the Fox Ravines I saw a fox carrying someone's boot in its mouth. I wonder whose.",
+          "The lynx on Lynx Ridge looked down at us as if it were deciding who gets to pass.",
+          "The beavers have dammed the stream again. Hard workers. Shame they don't build bridges.",
+          "The frogs in the Reed Marsh croak all night long. Almost like the guests at the Tavern.",
+          "The headman is counting the sheep behind his fence again. He gets a different number every time.",
+          "Sambor showed me how to light a fire without a flint. It took me half a day and him a moment."
         ],
         "regular": [
           "I dreamt golden mushrooms were growing in the Windfalls. I know, a silly dream.",
@@ -845,7 +937,17 @@
           "How many explorations together now? I've lost count.",
           "Next time I pick the way. Your shortcuts always lead through mud.",
           "In the Drowned Forest any log might be a crocodile. That's why I don't sit on logs there.",
-          "Grabbing the best loot again. One day I'll catch you at it."
+          "Grabbing the best loot again. One day I'll catch you at it.",
+          "Remember that badger that wouldn't get off the path? To this day I think he won.",
+          "In the Viper Deadfall every stick looks like a viper. And every viper like a stick.",
+          "The Raven Hollows are a good place to twist an ankle. I checked.",
+          "When we come back with good loot, you walk differently. Straighter. You can see it from afar.",
+          "I know how you fight by now. I know when to get out of your way and when to stand beside you.",
+          "A drowner only looks frightening from afar. Up close it looks even worse.",
+          "When you say “a short exploration”, I pack food for three days. I know you a bit by now.",
+          "I lost my favourite spoon in the Boar Thicket. If anyone asks, that's where it is.",
+          "Whoever says the spiders in Spider Gully are harmless has never been there.",
+          "Zbylut keeps count at the Tavern of which of us eats more after an exploration. You're in the lead."
         ],
         "trusted": [
           "Will you tell me someday where you come from? Not today. Someday.",
@@ -863,7 +965,17 @@
           "The first time I got lost in the wilds, a fox led me out. To this day I don't know if it was by chance.",
           "I rarely trust anyone. I'm starting to trust you, and it worries me a little.",
           "You take too much on yourself. Leave something for me now and then.",
-          "When you set out without me, I can't settle. Come back soon."
+          "When you set out without me, I can't settle. Come back soon.",
+          "If something in the forest calls you by name, don't answer. People don't call from the bog.",
+          "Always keep dry foot wraps in your pack. Wet feet have lost more explorations than wolves have.",
+          "When I was little, my grandmother wouldn't let me whistle in the forest. She said whistling calls up the Licho. I still don't whistle.",
+          "Sometimes I wonder what would have happened if I'd stayed at home. I'd have been bored to death. But safe.",
+          "Sometimes I dream that we come back from an exploration and the camp is gone. I wake up and check straight away that everything's still standing.",
+          "I used to prefer collapsing to asking for help. With you it somehow comes easier.",
+          "Don't eat mushrooms Jagna doesn't know. I ate one once and saw two moons till morning.",
+          "I keep a pebble from the river back home in my purse. It's worth nothing, but I wouldn't give it up for any gold.",
+          "If I ever vanish without a word, look for me at the Tavern first. Then in the wilds. In that order.",
+          "At the Tavern they ask why I go with you of all people. I say it's for the loot. It isn't, but don't tell them."
         ],
         "friend": [
           "Hear that? Only the wind. I like evenings like this.",
@@ -882,7 +994,17 @@
           "I rarely say thank you, so I'll say it once and properly: thank you. For everything.",
           "I don't know what waits deeper in the wilds. I only know I want to see it with you.",
           "I used to think a sellsword has only those who pay. I was wrong.",
-          "Remember our first conversation? I was as prickly as a hedgehog back then. Good thing it didn't scare you off."
+          "Remember our first conversation? I was as prickly as a hedgehog back then. Good thing it didn't scare you off.",
+          "I know your footsteps even in my sleep. When you come back to camp, I know straight away it's you.",
+          "When we're old, we'll sit outside a cottage and argue about who saved whom back then.",
+          "I sewed up the hole in your sleeve. It's crooked, but it holds.",
+          "You're the first person I laugh out loud with. Just don't tell anyone, or who would be afraid of me then?",
+          "I worry about you more than about myself. A strange feeling, but a good one.",
+          "If I fall asleep by the fire, throw something over me. And don't draw a moustache on me with charcoal like last time.",
+          "I have a present for you. Well, I did, but I left it in the Quarters. It's the thought that counts, right?",
+          "Everyone at the Tavern knows that whoever picks on you will have me to deal with.",
+          "When you're angry, you make the same face as Bogumił when his sheep don’t add up. I'm only saying it because I like you.",
+          "If I could pick my own brothers and sisters, I'd pick you."
         ]
       }
     },
