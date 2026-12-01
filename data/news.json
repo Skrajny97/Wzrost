@@ -2049,7 +2049,12 @@
     {
       "id": "0.5.86",
       "title": "Wersja 0.5.86",
-      "body": "- Jedno zlecenie w Szlifierni trwa najwyżej 48 h, więc suwak pozwala wybrać tylko tyle sztuk, ile zdążysz w tym czasie zrobić.\n- Wyrób biżuterii bierze tym więcej kruszcu, im wyższy poziom postaci: co 10 poziomów dochodzi tyle, ile na 1. poziomie. Na 60. poziomie pierścień bierze 14 sztuk kruszcu, a amulet i talizman po 21.\n- Zlecenia już rozpoczęte kończą się tak, jak je ustawiono."
+      "body": "- Jedno zlecenie w Szlifierni trwa najwyżej 48 h, więc suwak pozwala wybrać tylko tyle sztuk, ile zdążysz w tym czasie zrobić.\n- Wyrób biżuterii bierze tym więcej kruszcu, im wyższy poziom postaci: co 10 poziomów dochodzi tyle, ile na 1. poziomie. Na 60. poziomie pierścień bierze 14 sztuk kruszcu, a amulet i talizman po 21."
+    },
+    {
+      "id": "0.5.87",
+      "title": "Wersja 0.5.87",
+      "body": "- Zlecenia Jubilerstwa ustawione wcześniej na dłużej niż 48 h zostały skrócone: skończą się 48 h po tej aktualizacji. Kamienie i kruszec za sztuki, które się nie zmieszczą, wróciły już do plecaka."
     }
   ]
 }

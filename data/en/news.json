@@ -1635,7 +1635,11 @@
     },
     "0.5.86": {
       "title": "Version 0.5.86",
-      "body": "- One order in the Gem Workshop takes at most 48 h, so the slider only lets you pick as many pieces as can be made in that time.\n- Jewellery takes more ore the higher your character level: every 10 levels add as much as at level 1. At level 60 a ring takes 14 pieces of ore, and an amulet or talisman 21 each.\n- Orders already started finish as they were set."
+      "body": "- One order in the Gem Workshop takes at most 48 h, so the slider only lets you pick as many pieces as can be made in that time.\n- Jewellery takes more ore the higher your character level: every 10 levels add as much as at level 1. At level 60 a ring takes 14 pieces of ore, and an amulet or talisman 21 each."
+    },
+    "0.5.87": {
+      "title": "Version 0.5.87",
+      "body": "- Jewelcrafting orders set earlier for longer than 48 h have been shortened: they end 48 h after this update. The gems and ore for the pieces that no longer fit are already back in your bag."
     }
   }
 }

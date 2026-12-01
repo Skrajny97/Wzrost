@@ -1,7 +1,8 @@
 // Jubilerstwo in the Systemowa Szlifiernia (src/engine/jewelcraft.js): an
 // order of as many jewels of one pattern and gem as the gems and the ore
-// allow, with no cap on their number or time (as in the Warsztat, the
-// author, 12.11.2026), takes the gems and the ore at the start, and its
+// allow and as fit in 48 h (the author, 1.12.2026: „maksymalnym czasem
+// pracy 48h”; before, as in the Warsztat, it had no cap, the author,
+// 12.11.2026), takes the gems and the ore at the start, and its
 // report brings the jewels made into the Przechowalnia, out of the bag (842,
 // storage.js), or since 30.11.2026 into the bag while it has room, as the
 // player chose there (madeItems), the gems of the failed ones lost and their
@@ -77,6 +78,57 @@ function jewelOrder(player, level, body) {
     minutes: jewelOrderMinutes(body.count, gem.rarity, level, content()),
     options: { base: base.id, rarity: gem.rarity, count: body.count, level: player.row.level },
   };
+}
+
+// The orders of jewels set before one order had its cap (jewelOrder, 1.12.
+// 2026: players had set orders of four weeks), longer than `maxMinutes`
+// from now, cut to end `maxMinutes` after the first run of this job (1345 A,
+// the author: „przytnę je do 48 h od wdrożenia”): the jewels done by then
+// are what the order makes, and the gems and the ore of the rest come back
+// to the character at once, as a stop gives them back (finishJewels), the
+// order keeping its share. Of the character's and of its Awatars' works,
+// each only while it is as read. A new order fits in `maxMinutes`, and one
+// cut ends before the next run's `now` plus `maxMinutes`, so after its
+// first run the job finds none. An order of one jewel stays as it is, as
+// one jewel longer than `maxMinutes` is a whole order (jewelMaxCount).
+/**
+ * @param {any} db The D1 database.
+ * @param {number} now
+ * @returns {Promise<number>} How many orders were cut.
+ */
+export async function trimLongJewelOrders(db, now) {
+  const { maxMinutes } = content().jewelcrafting;
+  if (!maxMinutes) return 0;
+  const cut = now + maxMinutes * 60000;
+  let trimmed = 0;
+  for (const table of [workTable(false), workTable(true), workTable(2)]) {
+    const { results } = await db
+      .prepare(`SELECT character_id, minutes, started_at, ends_at, options FROM ${table} WHERE kind = 'jewels' AND minutes > ? AND ends_at > ?`)
+      .bind(maxMinutes, cut)
+      .all();
+    for (const work of results) {
+      const options = JSON.parse(work.options ?? '{}');
+      // A setting, or an order that gave its gems and ore no record, stays.
+      if (options.set || !Number.isSafeInteger(options.count) || options.count < 2 || !options.minerals) continue;
+      const minutes = Math.ceil((cut - work.started_at) / 60000);
+      const count = Math.max(1, potionsDone(options.count, work.minutes, minutes * 60000));
+      if (count >= options.count) continue;
+      const back = shareOf(options.minerals, options.count - count, options.count);
+      const kept = Object.fromEntries(Object.entries(options.minerals).map(([id, amount]) => [id, amount - (back[id] ?? 0)]));
+      const minerals = addTo('minerals', back);
+      const same = [work.character_id, work.started_at, work.minutes];
+      const [given] = await db.batch([
+        db
+          .prepare(`UPDATE characters SET version = version + 1${minerals.sql} WHERE id = ? AND EXISTS (SELECT 1 FROM ${table} WHERE character_id = ? AND started_at = ? AND minutes = ?)`)
+          .bind(...minerals.binds, work.character_id, ...same),
+        db
+          .prepare(`UPDATE ${table} SET minutes = ?, ends_at = ?, options = ? WHERE character_id = ? AND started_at = ? AND minutes = ?`)
+          .bind(minutes, work.started_at + minutes * 60000, JSON.stringify({ ...options, count, minerals: kept, trimmed: { count: options.count, minutes: work.minutes } }), ...same),
+      ]);
+      trimmed += given.meta.changes;
+    }
+  }
+  return trimmed;
 }
 
 // While the character explores, a setting starts only in an item of the
