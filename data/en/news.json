@@ -1588,6 +1588,10 @@
     "0.5.66": {
       "title": "Version 0.5.66",
       "body": "- The narrator reads its lines about the Pact aloud again, the new ones this time, in Polish and in English."
+    },
+    "0.5.67": {
+      "title": "Version 0.5.67",
+      "body": "- New: the Terms of Purchase of System Points (insightrpg.com/purchases). They apply from 2 December 2026. System Points cannot be bought yet: buying will start in the app from Google Play.\n- The Privacy Policy also says what data we keep for such a purchase."
     }
   }
 }

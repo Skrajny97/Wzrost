@@ -600,7 +600,7 @@ test('the new account form asks for 16 or over and links the terms and the priva
   const app = readFileSync(join(CLIENT, 'app.js'), 'utf8');
   assert.match(app, /adult: data\.adult === 'on'/);
   assert.match(app, /legalLinks\(\)/);
-  for (const page of ['regulamin', 'terms', 'prywatnosc', 'privacy', 'usun-konto', 'delete-account']) assert.ok(existsSync(join(CLIENT, `${page}.html`)), page);
+  for (const page of ['regulamin', 'terms', 'prywatnosc', 'privacy', 'usun-konto', 'delete-account', 'zakupy', 'purchases']) assert.ok(existsSync(join(CLIENT, `${page}.html`)), page);
 });
 
 // The English of what shows outside the game (0.2.2): the offline page, the

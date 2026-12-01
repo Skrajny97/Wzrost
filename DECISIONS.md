@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.67 (1.12.2026): Regulamin zakupu Punktów Systemu jako osobny dokument
+
+Autor o rozdziale płatności w Regulaminie od 15 grudnia: „dlaczego od 15 grudnia te płatne dodatki co jest, trzeba to ominąć”. Potem przyjął 1310 z uwagą „Wszystko okey ale ma dzialac od razy od dnia jutrzejszego” i przyjął 1311.
+
+1. **Osobny dokument zamiast rozdziału Regulaminu gry.** Zmiana Regulaminu gry wymaga ogłoszenia 14 dni wcześniej (jego punkt 10). Zasady zakupu są więc osobnym „Regulaminem zakupu Punktów Systemu” pod adresem `/zakupy`, a po angielsku `/purchases` (`src/client/zakupy.html`, `purchases.html`). Nie zmienia on umowy, którą gracze już mają: wiąże tylko kupującego, a akceptuje się go przy zakupie. Obowiązuje od 2 grudnia 2026 r. Treść jest taka jak w 1308 i w ustaleniach 806 A, 807 A, 808 A i 941 A.
+2. **Ekran zakupu** odsyła w polu „Akceptuję…” do `/zakupy` (po angielsku `/purchases`). Przy zamówieniu zapisuje się wersja `termsVersion` 2026-12-02 (`data/payments.json`).
+3. **Regulamin gry** zostaje bez zmian, poza przymierzami od 15 grudnia. Jego punkt 2.2 („Ich ceny i zasady, w tym prawa kupującego, Regulamin opisze, zanim staną się dostępne”) spełnia Regulamin zakupu. Punkt 4 wpisu 0.5.65 (14 dni przed płatnościami) jest nieaktualny.
+4. **Polityka prywatności** (wersja z 1 grudnia 2026 r.) mówi o danych zakupów, ich podstawie prawnej, Google Play jako odbiorcy i przechowywaniu przez 5 lat od końca roku podatkowego (1311).
+5. **Adres i telefon** sprzedawcy są nadal tylko w sekcji „Kontakt z deweloperem” w Sklepie Play (941 A).
+
 ## Wersja 0.5.65 (1.12.2026): Regulamin i Polityka prywatności o przymierzach
 
 Autor zaakceptował 1297: oba dokumenty, po polsku i po angielsku, mówią o przymierzach („pacts”) zamiast o drużynach („parties”). Poza tym słowem nic się nie zmienia.

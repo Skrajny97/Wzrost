@@ -1990,6 +1990,11 @@
       "id": "0.5.66",
       "title": "Wersja 0.5.66",
       "body": "- Narrator znów czyta na głos swoje kwestie o Przymierzu, tym razem nowe, po polsku i po angielsku."
+    },
+    {
+      "id": "0.5.67",
+      "title": "Wersja 0.5.67",
+      "body": "- Doszedł Regulamin zakupu Punktów Systemu (insightrpg.com/zakupy). Obowiązuje od 2 grudnia 2026 r. Kupowania Punktów Systemu jeszcze nie ma: ruszy w aplikacji z Google Play.\n- Polityka prywatności mówi też, jakie dane zapisujemy przy takim zakupie."
     }
   ]
 }
