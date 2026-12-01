@@ -3384,6 +3384,12 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.81 (1.12.2026): słowa Google w komunikacie o niepotwierdzonym zakupie
+
+Uprawnienia konta usługi, które autor pokazał na zrzutach z Play Console, są dobre. Na poziomie konta są zaznaczone „Wyświetlanie danych finansowych, zamówień i odpowiedzi z ankiety na temat anulowania” oraz „Zarządzanie zamówieniami i subskrypcjami”. W aplikacji Insight RPG przyszły z konta te same dwa. Google mimo to odpowiadał 401. Autor zapisał zmianę w produkcie ps_250, co zwykle przyspiesza włączenie uprawnień.
+
+Gdy Google odmawia odczytu zakupu, błąd niesie teraz jego własne słowa (`error.message` odpowiedzi), np. „The current user has insufficient permissions…”. Widać je w dzienniku serwera i w komunikacie na koncie autora, więc wiadomo, czy to brak dostępu, czy zły klucz.
+
 ## Wersja 0.5.80 (1.12.2026): Targowisko mówi, kto z towarzyszy założy przedmiot
 
 Autor (1.12.2026): „Nie widać co może założyć jakiś towarzysz niech będzie, że na Targowisku przy przedmiotach konkretnych wyświetla się co może założyć dany towarzysz. Taka osobna ramka po kliknieciu danej ikonki przedmiotu "Może założyć: x i y"”. Gracz (poz. 168) pytał na czacie o ofertę „legendarny · Druga ręka · poz. 271 · Tier VI”: od którego poziomu klasy założy ją jego towarzysz, bo karta tego nie mówi, a on nie chce kupować w ciemno.
