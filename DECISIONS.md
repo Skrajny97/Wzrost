@@ -3384,6 +3384,26 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nowa Gildia: druga runda i grafiki planszy (1353–1362, 2.12.2026)
+
+Oceny autora na stronie ocen:
+1. **1353 B: wyprawa drużynowa.** Kilku członków schodzi razem do lochu gildii, wybierają drogę i razem walczą z bossem. Oblężenie Grodu (A) i bitwa gildii na żywo (C) odrzucone. Uwaga autora: „Niekoniecznie muszą te moduły być bardzo "na żywo", ale powinny zachęcać w ciekawy sposób do interakcji. Można też większe elementy wspólnej progresji itp.” Szczegóły modułu idą do trzeciej rundy.
+2. **1354: poziomy 11–30 z poprawką autora.**
+   - Każdy kolejny poziom jest o 35% droższy.
+   - Od 11. poziomu bonus rośnie o połowę tego, co do 10. na poziom.
+   - Dom Zwiadowców od 11. poziomu daje dwa bonusy. Uwaga autora: „Dodatkowo daje szanse na rzadkie materiały - dwa bonusy”. Rosną dalej rzadsze przedmioty, jak dotąd, i do tego dochodzi szansa na rzadkie materiały.
+3. **Miejsca na planszę (PixelLab, styl Warowni, 128 × 96):**
+   - 1355 Laboratorium: wersja 1;
+   - 1356 Sala Narad: wersja 4;
+   - 1357 Tablica: wersja 3;
+   - 1358 Brama Wypraw: wersja 3;
+   - 1359 Leże Bestii: wersja 3;
+   - 1360 Plac Wymiany: wersja 4;
+   - 1361 Namiot Wojenny: wersja 3.
+
+   Kącina zostaje taka jak dziś. Namiot w wersji 3 miał mur ucięty na brzegu obrazka. PixelLab dorysowuje jego koniec (inpaint, `guild-war-tent-wide`), a wygląd zostaje ten, który autor wybrał.
+4. **1362 Plac grodu: odrzucony.** Uwaga autora: „Mocno poprzycinana roślinność i strasznie generyczny wygląd”. Nowe 4 wersje rysuję z innym poleceniem: gród na skalistym wzgórzu z nieregularnym murem, dziedziniec na dwóch poziomach, rzeka i las wokół, nic nieucięte na brzegach.
+
 ## Wersja 0.5.90 (2.12.2026): kolory w opisach zgodne z obrazkami
 
 Autor, ze zrzutem Mniejszej mikstury szybkości: „mikstura szybkości jest zielona a nie żółtozielona... oby takich problemów nie bylo wiecej...”.
