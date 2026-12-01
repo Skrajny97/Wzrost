@@ -3384,6 +3384,23 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nowa Gildia: plac grodu i Oblężenia Grodów (1363–1383, 2.12.2026)
+
+Trzecia runda (1363–1369):
+1. **Loch pod Grodem odrzucony.** Autor: „generyczne na maksa, już poprzednia opcja na żywo była ciekawsza”. Pytania o szczegóły lochu (1364–1367) przepadły razem z nim.
+2. **Plac grodu: wersja 1 (1368).** Gród na skalistym wzgórzu, z nieregularnym murem, rzeką i lasem wokół (`art/references/guild-board/guild-court.png`, 320 × 512).
+3. **Namiot Wojenny bez muru (1369).** Autor: „usuń ten mur lepiej”. Mur zniknął z obrazka ręcznie, a namiot został taki, jak w wybranej wersji 3 (`art/references/guild-board/guild-war-tent.png`).
+
+Czwarta runda (1376–1382), pomysł autora: „Może zrobić coś w stylu Oblężeń Grodów - jedna gildia atakująca, druga broniąca się i jakieś intuicyjne ale przyjemne mechaniki zmuszające do zaglądania do gry dla chętnych co parę godzin”. Oceny autora:
+1. **1376: Oblężenie Grodu przyjęte.** Gildia atakująca tura po turze próbuje zdobyć gród gildii broniącej. Polem bitwy jest plansza grodu z trzema pierścieniami: mury z bramą i wieżami, dziedziniec i Sala Narad. W każdej turze chętny członek wydaje rozkaz. Atakujący wybiera odcinek i sposób (szturm, ostrzał albo podkop), a broniący odcinek i obronę (obsadzić, naprawić albo wylać smołę). Rozkazy drugiej strony są ukryte do końca tury. Gdzie atak przeważy, odcinek pęka, a gdy padnie cały pierścień, walka idzie dalej. Siła rozkazu rośnie z poziomem postaci, a liczy się też, ilu przyszło i czy się zgrali.
+2. **1377: tura co 4 godziny, z poprawką autora.** Uwaga autora: „tura co 4 godziny, ale rozkazy nie przechodzą”. Jeden rozkaz na turę, a niewydany rozkaz przepada.
+3. **1378: co tydzień atak i obrona, z poprawką autora.** Każda gildia raz atakuje i raz się broni, przeciw dwóm różnym gildiom. Atak od poniedziałku do środy, obrona od czwartku do soboty, niedziela wolna. Uwaga autora: „to ale niekoniecznie o podobnej sile gildie, bo mało ich jest”, więc pary nie zależą od siły gildii.
+4. **1379 A: machiny i umocnienia.** Członkowie wpłacają materiały i zasoby. Atakujący budują taran (bije w bramę), katapultę (bije w mury) i drabiny (szybszy szturm). Broniący stawiają palisady, kotły ze smołą i kusze na wieżach. Machina wzmacnia rozkazy na swoim odcinku.
+5. **1380 A: zwiad i podstęp.** Zamiast walki można wysłać zwiad, który pokazuje, ilu obrońców albo napastników stoi w tej turze na wybranym odcinku. Podstęp udaje siłę na innym odcinku, niż się naprawdę uderza.
+6. **1381: nagrody odrzucone.** Odrzucone były: A (Sława, skrzynie dla walczących i zdobyty sztandar na tydzień, bez strat) i B (jak A, a przegrana gildia oddaje część zasobów). Uwaga autora przy A: „nie wiem czy te nagrody wystarczą do motywowania graczy, ale możliwe, jeśli zrobimy czy zwiększymy nagrody za Sławę Gildii dla członków.” Nagrody za Sławę dla członków czekają na ocenę jako 1383 (Skrzynia Sławy za progi Sławy gildii, nagrody za miejsce w rankingu albo za Sławę zdobytą przez członka).
+7. **1382 A: Oblężenia zastępują ligę wojen gildii.**
+8. **Dalej:** makiety planszy gildii i ekranu oblężenia (telefon 390 px, komputer 1366 i 1920 px) na stronę ocen. Całość wchodzi naraz, po makietach (1352 B).
+
 ## Wersja 0.5.91 (2.12.2026): mniej legendarnych, mitycznych i boskich łupów
 
 Autor przyjął propozycję na stronie ocen, całość i każde źródło osobno (1370–1375, 2.12.2026), po uwadze: „Ale nie skonsultowałeś ze mną zmiany w łupach”. Do tej chwili nic z niej nie było w grze.
