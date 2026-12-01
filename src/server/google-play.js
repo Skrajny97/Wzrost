@@ -53,6 +53,15 @@ function signingKey(pem) {
 
 export class PlayError extends Error {}
 
+// Google's own words on a refused call (its error's message), for the
+// logs and the author's message: a 401 says whether the token was bad or
+// the account has no access (the first test purchase, 1.12.2026).
+async function googleWords(response) {
+  const answer = await response.json().catch(() => null);
+  const message = typeof answer?.error?.message === 'string' ? answer.error.message.slice(0, 160) : '';
+  return message ? `: ${message}` : '';
+}
+
 // An access token for the API, from a JWT the account signs (OAuth 2.0 for
 // service accounts), kept while it is good for more than a minute.
 let cached = null;
@@ -95,7 +104,7 @@ async function call(env, method, path, fetcher) {
 export async function productPurchase(env, productId, token, fetcher = fetch) {
   const response = await call(env, 'GET', `purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(token)}`, fetcher);
   if (response.status === 400 || response.status === 404 || response.status === 410) return null;
-  if (!response.ok) throw new PlayError(`purchase not read (${response.status})`);
+  if (!response.ok) throw new PlayError(`purchase not read (${response.status}${await googleWords(response)})`);
   return response.json();
 }
 
