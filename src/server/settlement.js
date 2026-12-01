@@ -196,7 +196,7 @@ export function settlementOf(row) {
     ...(stored.pending && { pending: stored.pending }),
     ...(stored.evolutionChanges && { evolutionChanges: stored.evolutionChanges }),
     ...(stored.rumor && { rumor: stored.rumor }),
-    ...(stored.companions && { companions: stored.companions.map((companion) => keptCompanion(companion, row)) }),
+    ...(stored.companions && { companions: Array.isArray(stored.companions) ? stored.companions.map((companion) => keptCompanion(companion, row)) : stored.companions }),
     ...(stored.dismissed && { dismissed: stored.dismissed }),
     // The new draws of the Karczma's candidates paid for this week (890 B).
     ...(stored.candidateDraws && { candidateDraws: stored.candidateDraws }),

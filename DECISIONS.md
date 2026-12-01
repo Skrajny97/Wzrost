@@ -3414,6 +3414,7 @@ Co ustaliliśmy sami (najprostsze rozwiązania zgodne z filarami gry):
 - Migracja niepotrzebna. Dawne pola poziomu, XP i treningu zostają w zapisie, ale nic ich już nie czyta. Przedmiot zmieniony na sprzęt formy zapisuje się przy najbliższym zapisie Osady (rozmowa, założenie lub zdjęcie przedmiotu, ulepszenie, odprawa).
 - Losowanie kandydatów zużywa dalej liczbę, która dawniej dawała im poziom, więc kandydaci z tego tygodnia mają te same cechy i umiejętności co przed zmianą.
 - Rdzeń zostaje tylko dla postaci.
+- Z usług dla przedmiotów towarzysz ma, jak dotąd, Kowadło na swojej karcie przedmiotu. Zaklinaczka, Kowal i Jubilerstwo pracują na przedmiotach z plecaka, bo przedmioty towarzysza leżą w zapisie Osady, a nie w plecaku: przedmiot zdejmujesz mu jednym stuknięciem, oddajesz do nich i zakładasz z powrotem.
 - Symulacja (`tools/difficulty-sim.mjs`, `companionsOf`) zakłada, że realistyczny gracz daje towarzyszom przedmioty, z których sam wyrósł: wszystkie dziewięć miejsc, rzadkie, najnowszego Tieru, na poziomie przedmiotów postaci, z główną statystyką formy, ulepszone o 2 mniej niż u gracza. Towarzysz z Karczmy bez przedmiotów od gracza ma dalej tylko swoją broń i pancerz.
 
 Efekt, zmierzony narzędziem z przeglądu towarzyszy (najnowsze miejsce poziomu, wyprawy po 240 minut, realistyczny gracz z dwoma towarzyszami, 5 klas po 60 wypraw, na Trudnych po 40), przed → po:
@@ -3429,7 +3430,18 @@ Trudne wyprawy: omdlenia 55% → 9% (50), 46% → 0% (100), 57% → 5% (200), 50
 
 Do rozważenia przez autora później: z pełnym ekwipunkiem i krzywą ×1,4 towarzysz od 100. poziomu klasy bije mniej więcej tak mocno jak postać, a ma od niej trochę więcej HP. Gdyby to było za dużo, wystarczy zmniejszyć `companions.classLevelCurve` w `data/balance.json`.
 
-Testy: TESTY_TUTAJ
+Testy i sprawdzenia: pełny `npm test` lokalnie (przy mocno obciążonej maszynie, w dwóch częściach) przechodzi; kilka testów padło tylko od obciążenia (pomiar czasu procesora przy szacunku zagrożenia i „fetch failed” przy migracjach bazy w czterech testach API) i przechodzi uruchomione osobno. Do tego `npx tsc`, `tools/validate-data.mjs`, `tools/i18n-check.mjs --stamp` („kompletne”), `tools/layout-check.cjs` (strona towarzysza z arkuszem miejsca i porównaniem na wszystkich dziewięciu rozmiarach bez problemów) i `tools/first-steps.cjs` (telefon, 1366 i 1920 px: pierwsza wyprawa rusza). Zmienione testy:
+
+- `test/companions.test.js`: kandydaci na poziomie postaci; towarzysz walczy na poziomach postaci i z wyprawy dostaje tylko relację; nowe: poziomy, forma i umiejętności co 2 poziomy klasy, zmiana broni formy (1289) w silniku i przez API z zapisem przy najbliższym zapisie Osady, dziewięć miejsc według zasad postaci z podglądem zmian liczb (1288) i przedmiotami „jeszcze nie” z powodem, brak treningu (404) i jego danych.
+- `test/class-level-curves.test.js`: wzmocnienie ×1,4 porównane przy tych samych poziomach z krzywą i bez niej.
+- `test/companion-evolution.test.js`: krok umiejętności z danych, cecha tropiciela według poziomu klasy postaci.
+- `test/companion-bond.test.js`, `test/weeks.test.js`: wyprawa bez XP towarzysza.
+- `test/item-level-lock.test.js`: blokada poziomu według poziomów postaci.
+- `test/stat-damage.test.js`: cios towarzysza bierze część z głównej statystyki, jak cios postaci.
+- `test/market-search.test.js`, `test/guild-chest.test.js`, `test/i18n-stage4.test.js`: wszystkie miejsca towarzysza i nowe komunikaty po polsku i angielsku.
+- `test/review-days.test.js`: przypadek treningu z kolejnego dnia zniknął razem z treningiem.
+- Testy, które mierzą szacunek zagrożenia albo ryzyko najnowszego miejsca, przestały mieć co mierzyć, bo wyprawa z w pełni wyposażonymi towarzyszami prawie nie kończy się omdleniem (autor zgodził się na łatwiejsze wyprawy). `test/threat-trips.test.js`, `test/mana-carry.test.js` i `test/newest-place.test.js` liczą więc z towarzyszami w samym sprzęcie z Karczmy (w symulacji model `-nocompgear`), a ich progi zostały te same. Taki towarzysz bez przedmiotów od gracza ma na najnowszym miejscu 4 godziny wyprawy około 8% omdleń na 50. poziomie, 2% na 100. i 19% na 300.
+- `settlementOf` zostawia nietkniętych towarzyszy zapisanych nie jako lista (`test/settlement-keys.test.js` sprawdza klucze Osady takim zapisem).
 
 ## Wersja 0.5.67 (1.12.2026): Regulamin zakupu Punktów Systemu jako osobny dokument
 

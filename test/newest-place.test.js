@@ -187,16 +187,24 @@ describe('on an exploration', () => {
     // exploration of the newest place seldom ends in a faint below the 200th
     // (at the 150th, where this was measured before, none from 24.11 and
     // about 1% since they stand halfway, 25.11.2026), and from the 240th
-    // about 10–17% of them (6–10% from 24.11).
+    // about 10–17% of them (6–10% from 24.11). Since 1287 B (1.12.2026) the
+    // companions with the player's hand-me-downs in all nine slots fight as
+    // a second player would, and a 4-hour exploration of the newest place
+    // ends in a faint about once in a hundred (the author accepted easier
+    // explorations with companions; DECISIONS.md, „Towarzysze: pełny
+    // ekwipunek, poziom postaci i własna strona”). So the newest place's
+    // own risk is measured with the companions as they come from the
+    // Karczma (`-nocompgear`), whose player has given them nothing.
     const level = 300;
+    const model = 'realistic-nocompgear';
     const rate = (offset, party = 1) =>
-      ['warrior', 'mage'].reduce((sum, classId) => sum + measureCell({ model: 'realistic', classId, level, minutes: 240, hunts: 30, offset, party }, content).faintRate, 0) / 2;
+      ['warrior', 'mage'].reduce((sum, classId) => sum + measureCell({ model, classId, level, minutes: 240, hunts: 30, offset, party }, content).faintRate, 0) / 2;
     const newestRate = rate(0);
     assert.ok(newestRate >= 0.05, `the newest place: ${newestRate}`);
     assert.ok(rate(-1) <= 0.02, `one place lower: ${rate(-1)}`);
     assert.equal(rate(-2), 0);
     // Before, the newest place was as safe as the lower ones.
-    const was = ['warrior', 'mage'].reduce((sum, classId) => sum + measureCell({ model: 'realistic', classId, level, minutes: 240, hunts: 30, offset: 0 }, before).faintRate, 0) / 2;
+    const was = ['warrior', 'mage'].reduce((sum, classId) => sum + measureCell({ model, classId, level, minutes: 240, hunts: 30, offset: 0 }, before).faintRate, 0) / 2;
     assert.ok(was <= 0.02, `before: ${was}`);
   });
 });

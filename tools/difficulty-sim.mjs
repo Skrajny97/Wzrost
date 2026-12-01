@@ -35,7 +35,8 @@
 // nothing more), `casualcomp` (the same with companions as they come from
 // the Karczma), `low` and `realistic` (below). `realistic-nocomp` and the
 // like leave one part out: -nocomp, -noevo, -noupg, -nopot, -notier,
-// -norarity, -notrophy.
+// -norarity, -notrophy, and -nocompgear, the player's items on the
+// companions (they keep the weapon and body armour they came with).
 //
 // The newest inner region of a level is the one holding it (the character
 // at its top, as at 50 in Serce Uroczyska, 46–50), and past the content a
@@ -249,6 +250,7 @@ export function playerOf(model, classId, level, content, set = 0, path = null) {
   const [variant, ...without] = model.split('-');
   let plan = realisticPlan(level, variant);
   if (without.includes('nocomp')) plan = { ...plan, companions: 0 };
+  if (without.includes('nocompgear')) plan = { ...plan, companionGear: 'starting', companionUpgrade: 0 };
   if (without.includes('noevo')) plan = { ...plan, evolution: false };
   if (without.includes('noupg')) plan = { ...plan, upgrade: 0, weaponUpgrade: 0, companionUpgrade: 0 };
   if (without.includes('nopot')) plan = { ...plan, potion: null };
