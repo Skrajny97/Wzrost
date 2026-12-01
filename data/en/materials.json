@@ -175,7 +175,7 @@
     },
     "eagle-feather": {
       "name": "Eagle Feather",
-      "description": "A large brown flight feather, strong as a reed."
+      "description": "A large brown flight feather, stiff and strong."
     },
     "cormorant-feather": {
       "name": "Cormorant Feather",
@@ -303,7 +303,7 @@
     },
     "werewolf-fur": {
       "name": "Werewolf Hair",
-      "description": "A tuft of coarse grey hair. It smells of a storm."
+      "description": "A tuft of coarse grey hair. It reeks of wet dog."
     },
     "shepherd-crook": {
       "name": "Shepherd's Crook",
@@ -427,7 +427,7 @@
     },
     "everheather": {
       "name": "Undying Heather",
-      "description": "A sprig of heather that never withers. It smells of honey and sleep."
+      "description": "A sprig of heather that never withers. Its honey scent makes you drowsy."
     },
     "nightjar-feather": {
       "name": "Nightjar Feather",
@@ -747,7 +747,7 @@
     },
     "gilded-frame": {
       "name": "Gilded Frame",
-      "description": "A piece of a gilded frame. Someone in it is watching you."
+      "description": "A piece of gilded frame from a haunted portrait. Frost settles on it even in summer."
     },
     "black-page": {
       "name": "Black Page",
@@ -823,7 +823,7 @@
     },
     "iron-tooth": {
       "name": "Iron Tooth",
-      "description": "An iron tooth pulled from Baba Yaga herself. It still wants to bite."
+      "description": "An iron tooth pulled from Baba Yaga herself. Rusty, but sharp as a nail."
     },
     "scythe-tip": {
       "name": "Scythe Tip",
@@ -871,7 +871,7 @@
     },
     "two-headed-fang": {
       "name": "Two-Headed Fang",
-      "description": "A fang from one of the two heads. The other head is still looking for it."
+      "description": "A fang from one of the two heads of a two-headed snake, with dried venom on its tip."
     },
     "snuffing-cap": {
       "name": "Snuffing Cap",
@@ -995,11 +995,11 @@
     },
     "mayfly-wing": {
       "name": "Mayfly Wing",
-      "description": "A transparent wing that lives longer than the mayfly itself."
+      "description": "A mayfly's transparent wing. The mayfly itself lives only a single day."
     },
     "longing-tear": {
       "name": "Tear of Longing",
-      "description": "A tear that does not dry as long as someone remembers someone."
+      "description": "A cold tear that will not dry as long as someone is pining for another."
     },
     "dread-mask": {
       "name": "Mask of Dread",
@@ -1023,19 +1023,19 @@
     },
     "ice-diadem": {
       "name": "Ice Diadem",
-      "description": "A diadem of ice in which the memory of a former name has frozen."
+      "description": "The ice diadem of an enchanted princess. It does not melt even in a warm hand."
     },
     "marzanna-braid": {
       "name": "Marzanna's Straw Braid",
-      "description": "A braid of straw, frosted and stiff as iron. No one will drown it."
+      "description": "A braid of straw, frosted and stiff as iron. Thrown into a river, it will not sink."
     },
     "koschei-needle": {
       "name": "Koschei's Needle",
-      "description": "The needle in which Koschei hid his death. Cool, light and terrible."
+      "description": "The needle in which Koschei hid his death. Break it, and Koschei dies."
     },
     "horseshoe-crab-shell": {
       "name": "Horseshoe Crab Shell",
-      "description": "A hard olive shell like a helmet, older than the oldest trees."
+      "description": "A hard olive shell like a helmet. Horseshoe crabs lived on earth before the first trees grew."
     },
     "starfish-arm": {
       "name": "Starfish Arm",

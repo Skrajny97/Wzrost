@@ -175,7 +175,7 @@
     "texts": {
       "report": [
         "In the Workshop the hammer rings, and the pattern slowly takes shape.",
-        "The parts fit together as if they had been waiting for the right hands.",
+        "The parts fit together perfectly, and the seams hold fast.",
         "The System's blue lines guide every seam and every blow."
       ],
       "made": [
@@ -329,7 +329,7 @@
   "farming": {
     "place": {
       "name": "System Field",
-      "description": "The earth gives to those who understand it. The System shows new crops when it judges that you can grow them."
+      "description": "The black, rich soil here is already ploughed. The System shows new crops when it judges that you can grow them."
     },
     "about": [
       "You tap a plot and choose what will grow on it: each plot can have a different crop. Then you choose how long to farm, from 10 minutes to 8 hours. The time is shared evenly among the sown plots.",
@@ -487,7 +487,7 @@
     "texts": {
       "report": [
         "The grinding wheel sings, and the stone takes on its shine.",
-        "The setting closes round the stone as if it had been waiting for just this one.",
+        "The setting closes tight round the stone and holds it fast.",
         "The System's blue lines guide every cut and every setting."
       ],
       "made": [
@@ -596,12 +596,12 @@
     "ruby": {
       "name": "Ruby",
       "genitive": "Ruby",
-      "description": "Red as embers that never go out."
+      "description": "Red as the embers in a hearth, and as hard as sapphire."
     },
     "diamond": {
       "name": "Diamond",
       "genitive": "Diamond",
-      "description": "The hardest stone in the Mine. It shines even in total darkness."
+      "description": "The hardest stone in the Mine. In the light it flashes every colour of the rainbow."
     },
     "silver-ore": {
       "name": "Silver Ore",
@@ -678,7 +678,7 @@
     "sturgeon": {
       "name": "Sturgeon",
       "genitive": "Sturgeon",
-      "description": "Armoured like a fish of old times. It lives a hundred years."
+      "description": "Instead of scales it has rows of bony plates along its sides. It can live a hundred years."
     },
     "salmon": {
       "name": "Salmon",
@@ -693,7 +693,7 @@
     "water-catfish": {
       "name": "Nix's Catfish",
       "genitive": "Nix's Catfish",
-      "description": "The Nix keeps it in his pond like a dog. Better not come back to the water after dark."
+      "description": "The Nix keeps it in his pond like a dog. Better stay away from the water after dark."
     },
     "silverfish": {
       "name": "Świteź Silverfish",
@@ -703,7 +703,7 @@
     "drowned-pike": {
       "name": "Drowned Man's Pike",
       "genitive": "Drowned Man's Pike",
-      "description": "Black and old as a mill. They say a drowned man's soul lives in it."
+      "description": "Black, huge and very old. They say a drowned man's soul lives in it."
     },
     "golden-fish": {
       "name": "Golden Fish",
@@ -913,7 +913,7 @@
     },
     "millet-crucian": {
       "name": "Millet with Crucian",
-      "description": "Golden millet and a golden crucian. For luck."
+      "description": "Golden millet and a golden crucian. People eat it for luck."
     },
     "oat-kissel": {
       "name": "Oat Kissel",
@@ -925,7 +925,7 @@
     },
     "fried-carp": {
       "name": "Fried Carp with Onion",
-      "description": "A golden crust, and keep a scale in your purse."
+      "description": "Fried golden, with onions. People keep a scale in their purse for luck."
     },
     "zurek": {
       "name": "Żurek",
@@ -933,15 +933,15 @@
     },
     "eel-beans": {
       "name": "Eel with Broad Beans",
-      "description": "Fat eel and young broad beans. A feast by the river."
+      "description": "Fat eel stewed with young broad beans."
     },
     "borscht": {
       "name": "Red Borscht",
-      "description": "Ruby red and clear as a potion."
+      "description": "Clear and ruby red, made of beetroot. Best hot, straight from a mug."
     },
     "pike-pierogi": {
       "name": "Pike Pierogi",
-      "description": "Made by the whole cottage. Each one comes out different."
+      "description": "Wheat dough with a pike filling. Best fried in butter."
     },
     "buckwheat-zander": {
       "name": "Buckwheat with Zander",
@@ -949,7 +949,7 @@
     },
     "campfire-trout": {
       "name": "Campfire Trout",
-      "description": "Roasted on a stick over the fire. It smells of smoke and the stream."
+      "description": "Roasted on a stick over the fire, with carrots baked in the embers. It smells of smoke."
     },
     "pumpkin-soup": {
       "name": "Pumpkin Soup",
@@ -969,7 +969,7 @@
     },
     "golden-carp-herbs": {
       "name": "Golden Carp in Herbs",
-      "description": "The golden scales crunch like coins."
+      "description": "Golden-scaled carp baked with St John's wort and giant turnip."
     },
     "switez-soup": {
       "name": "Świteź Soup",
@@ -1071,7 +1071,7 @@
     "mugwort": {
       "name": "Mugwort",
       "genitive": "Mugwort",
-      "description": "A silvery herb with a bitter scent. It clears the mind and wakes dormant power."
+      "description": "A silvery herb with a bitter scent. Mana potions are brewed from it."
     },
     "nettle": {
       "name": "Nettle",
@@ -1131,7 +1131,7 @@
     "adders-tongue": {
       "name": "Adder's-tongue",
       "genitive": "Adder's-tongue",
-      "description": "A whispering fern with a single leaf. When it is picked, a quiet whisper can be heard."
+      "description": "A small fern with a single leaf. Village wise women add it to love charms."
     },
     "mandrake": {
       "name": "Mandrake",

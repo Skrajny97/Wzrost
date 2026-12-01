@@ -1180,7 +1180,7 @@
       "meet": [
         "Ślady zgadzają się z listem gończym sołtysa. Przed Tobą {enemies}.",
         "To [ta|ten] z listu gończego: {enemies}.",
-        "Ktoś tu dawno nie wracał żywy. Z listu gończego: {enemies}."
+        "Stąd od dawna nikt nie wrócił żywy. Z listu gończego: {enemies}."
       ],
       "won": ["[Poszukiwana pokonana|Poszukiwany pokonany]. Nagroda czeka u sołtysa."],
       "trophy": ["Trofeum: {material}."],

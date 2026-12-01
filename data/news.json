@@ -2060,6 +2060,11 @@
       "id": "0.5.88",
       "title": "Wersja 0.5.88",
       "body": "- Zaklinaczka i Kuźnia pracują teraz także na przedmiotach, które noszą towarzysze: zaklęcie afiksu, zaklęcie żywiołu, gwiazdki i przekucie na wyższą rzadkość, bez zdejmowania przedmiotu. Na listach takie przedmioty mają znaczek „Nosi” z imieniem towarzysza, a w oknie przedmiotu na stronie towarzysza jest przycisk „Zaklnij u Zaklinaczki”."
+    },
+    {
+      "id": "0.5.89",
+      "title": "Wersja 0.5.89",
+      "body": "- Poprawione kilkadziesiąt opisów potraw, ryb, ziół, kamieni, materiałów i umiejętności, które brzmiały dziwnie albo nie miały sensu."
     }
   ]
 }

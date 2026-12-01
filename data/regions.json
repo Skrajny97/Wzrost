@@ -1845,7 +1845,7 @@
         "name": "Pod Zielonym Dębem",
         "minLevel": 371,
         "maxLevel": 375,
-        "description": "Stopy Drzewa Świata. Korzenie grube jak wały schodzą tu prosto do morza, a między nimi leżą żołędzie wielkie jak beczki.",
+        "description": "Podnóże Drzewa Świata. Korzenie grube jak wały schodzą tu prosto do morza, a między nimi leżą żołędzie wielkie jak beczki.",
         "encounters": [
           { "weight": 18, "monsters": ["acorn"] },
           { "weight": 14, "monsters": ["acorn-weevil"] },
