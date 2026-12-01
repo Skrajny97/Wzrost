@@ -120,13 +120,16 @@
     // The gateway of the payments for Punkty Systemu (src/server/payments.js,
     // src/server/payment-providers.js): "google-play", Google Play Billing in
     // the app from the Sklep Play (867 A; google-play.js), or empty: off.
-    // Off until the day the game is in the Sklep Play for everyone: the
+    // On from 1.12.2026, as the author set up the packs (ps_250 … ps_2500)
+    // and the licence tester in Play Console: buying shows only in the app
+    // whose package has Google Play Billing (from version code 3), first on
+    // the internal test, then for everyone with the production release (the
     // author, 14.11.2026, „platnosci wdrożymy rownoczesnie wszystkim na raz
-    // jak juz Sklep Play bedzie funkcjonalny”. Its key, the service account
+    // jak juz Sklep Play bedzie funkcjonalny”). Its key, the service account
     // GOOGLE_PLAY_SERVICE_ACCOUNT, is a Worker secret the deploy workflow
     // sets from the GitHub secret; without it the purchases stay off ("not
     // found"). ("autopay", 805 D, is in the code, unused.)
-    "PAYMENTS": "",
+    "PAYMENTS": "google-play",
     // "authors": the purchases only for the author's accounts; empty: for
     // every player (the author: everyone at once, no stage before).
     "PAYMENTS_FOR": "",
