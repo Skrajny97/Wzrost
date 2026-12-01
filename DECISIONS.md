@@ -3384,6 +3384,27 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Sklep Play: nowa karta sklepu (1.12.2026)
+
+Autor: „Czy mogę jakoś opisy pouzupełniać albo screeny aplikacji gdzieś sensownie?”, „Ale i opis i zrzuty oczywiście dasz w wygodnej formie do pobrania i prostą instrukcję jak wgrać je na nowo?” i „Nie na stronie instrukcji Sklepu Play tylko wrzuć to na calkiem nowego page'a dedykowanemu tylko tej aktualizacji”.
+
+1. **Strona:** [Nowa karta w Sklepie Play](https://claude.ai/artifact/BbvFgABf7XY2ZZ2HfMBWJN). Ma 6 kroków z telefonu, teksty z przyciskiem „Kopiuj” i zrzuty do zapisania w paczce zip na język albo pojedynczo. Autor wstawia to sam, więc nic z niej nie idzie na stronę ocen.
+2. **Opis po polsku i po angielsku:** nowości od 11.11:
+   - 17 krain i ponad 300 stworów;
+   - 12 Tierów i 8 profesji;
+   - ewolucje do 400. poziomu;
+   - Postrach Krainy, Kultywacja i Awatar Systemu;
+   - zima;
+   - zakup Punktów Systemu przez Google Play.
+
+   Akapit o zimie mówi „Co roku w grudniu”, żeby się nie zestarzał. Andrzejki z niego wypadły, bo już minęły. Nazwa gry i polski krótki opis zostają. Angielski krótki opis mówi „explore”, tak jak gra, a słowa „expedition” gra używa tylko o wyprawie gildii.
+3. **Zrzuty:** z gry z 1.12.2026, postacią pokazową Mirą. Mira i jej sprzymierzeńcy są zmyśleni, a czat ma zmyślone wiadomości, bez prawdziwych graczy. Na każdy język przypada:
+   - 8 zrzutów z telefonu, 1080 × 1920;
+   - 4 zrzuty z tabletu 7", 1440 × 2560;
+   - 4 zrzuty z tabletu 10", 2880 × 1620.
+
+   Google przyjmuje dla tabletów tylko 9:16 albo 16:9. Tablet 10" pokazuje układ „komputer”, który gracz włącza w Ustawieniach.
+
 ## Wersja 0.5.87 (1.12.2026): trwające zlecenia Jubilerstwa skrócone do 48 h (1345 A)
 
 Pytanie 1345: co ze zleceniami Jubilerstwa, które już trwają (te na 700+ h)? Wariant A: skrócić je do 48 h od wdrożenia, a za niezrobione sztuki oddać kamienie i kruszec, jak przy przerwaniu zlecenia. Autor: „1345 A”.
