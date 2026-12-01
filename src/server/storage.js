@@ -19,11 +19,17 @@ import { bagPlaces, characterView, loadPlayer, requirePlayer } from './character
 import { markedIds, salvageOrders } from './crafting.js';
 import { ApiError, json, readJson } from './http.js';
 
+// The most of a body of marked items: the Przechowalnia has no limit, and
+// a list of its items' ids outgrows the 4 KB of other bodies from about 500
+// items (1.12.2026: a player could do nothing with about 1200 amulets there,
+// „Za dużo danych w żądaniu”). 64 KB holds the ids of about 9000 items.
+const MARKED_BYTES = 64 * 1024;
+
 // The character and the items it marked, all of them still in its
 // Przechowalnia.
 async function marked(context) {
   const { session, player } = await requirePlayer(context);
-  const ids = markedIds(await readJson(context.request), 'Zaznacz przedmioty w Przechowalni.');
+  const ids = markedIds(await readJson(context.request, MARKED_BYTES), 'Zaznacz przedmioty w Przechowalni.');
   const items = ids.map((id) => player.stored.find((item) => item.id === id));
   if (items.includes(undefined)) throw new ApiError(404, 'item_not_found', 'Któregoś z tych przedmiotów nie ma już w Przechowalni.');
   return { session, player, ids, list: JSON.stringify(ids), items };
@@ -67,17 +73,22 @@ const whole = (value) => {
 // so an item sold twice at once pays once. The answer tells the gold paid
 // for the rows the batch took: one gone meanwhile pays nothing, and the
 // others pay what they paid (the code review, 13.11.2026: the answer said
-// 0 gold then).
+// 0 gold then). The prices go as one bound list of [id, price], not written
+// into the query, so it stays short however many items there are (a query
+// of D1 holds at most 100 KB).
 export async function sellStored(context) {
   const { session, player, list, items } = await marked(context);
   const { row } = player;
   const bonus = campBonus(campLevels(player.buildings, context.now, content()), 'sellPrice', content());
-  const prices = items.map((item) => `WHEN ${whole(item.id)} THEN ${whole(sellPrice(item, content(), bonus))}`).join(' ');
+  const prices = JSON.stringify(items.map((item) => [whole(item.id), whole(sellPrice(item, content(), bonus))]));
   const db = context.env.DB;
   const [, gone] = await db.batch([
     db
-      .prepare(`UPDATE characters SET gold = gold + (SELECT COALESCE(SUM(CASE id ${prices} ELSE 0 END), 0) FROM storage_items WHERE ${MARKED}), version = version + 1 WHERE id = ?`)
-      .bind(row.id, list, row.id),
+      .prepare(
+        `UPDATE characters SET gold = gold + (SELECT COALESCE(SUM(json_extract(p.value, '$[1]')), 0) FROM json_each(?) AS p
+           WHERE json_extract(p.value, '$[0]') IN (SELECT id FROM storage_items WHERE ${MARKED})), version = version + 1 WHERE id = ?`,
+      )
+      .bind(prices, row.id, list, row.id),
     db.prepare(`DELETE FROM storage_items WHERE ${MARKED} RETURNING id`).bind(row.id, list),
   ]);
   const taken = new Set(gone.results.map((one) => one.id));

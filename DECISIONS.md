@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.84 (1.12.2026): Przechowalnia z tysiącami przedmiotów
+
+Moderator (poz. 51) miał w Przechowalni około 1200 amuletów i nie mógł nic z nimi zrobić. Autor: „problem z przechowalnią, powinien być jakiś limit pokazany w niej albo błąd naprawiony”. Odtworzone w teście: lista numerów zaznaczonych przedmiotów przekraczała 4 KB, czyli limit treści zapytania, już przy około 500 przedmiotach. Serwer odpowiadał „Za dużo danych w żądaniu.”, a gracz zapamiętał to jako „za duża liczba zadań”.
+
+1. **Naprawione, bez limitu w Przechowalni.** „Do plecaka”, „Sprzedaj” i „Rozbierz” w Przechowalni przyjmują do 64 KB, czyli numery około 9000 przedmiotów naraz (`MARKED_BYTES` w `src/server/storage.js`). Inne zapytania zostają przy 4 KB.
+2. **Sprzedaż.** Ceny przedmiotów szły dotąd wpisane w samą treść zapytania do bazy, po jednej linijce na przedmiot. Przy tysiącach przedmiotów zapytanie przekroczyłoby 100 KB, czyli limit D1. Teraz idą jako jedna lista `[id, cena]` w parametrze (`json_each`), więc zapytanie ma tę samą długość bez względu na liczbę przedmiotów.
+3. **Test** (`test/storage-many.test.js`): 1200 amuletów o siedmiocyfrowych numerach. 600 z nich trafia na Stół rozbiórki, 600 do złomiarza, każda połowa w jednym zapytaniu ponad 4 KB. Sprawdzone złoto i pusta Przechowalnia.
+
 ## Wersja 0.5.83 (1.12.2026): adres konta usługi w komunikacie autora; bez maila o zakupach (1341 B)
 
 1. **Słowa Google z 0.5.81:** „401: The current user has insufficient permissions to perform the requested operation.” Klucz działa, ale konto, którym loguje się serwer, nie ma uprawnień do zamówień. Uprawnienia konta usługi na zrzutach autora są dobre, więc zostają dwie możliwości: Google ich jeszcze nie włączył albo serwer używa innego konta usługi niż to w Play Console. Komunikat na koncie autora podaje teraz także adres konta usługi, którym loguje się serwer (`client_email` klucza, sam adres, bez klucza). Autor porówna go z adresem w „Użytkownicy i uprawnienia”.

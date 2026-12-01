@@ -2035,6 +2035,11 @@
       "id": "0.5.82",
       "title": "Wersja 0.5.82",
       "body": "- Jubilerstwo › „Oprawianie”: kamień oprawisz teraz także w przedmiocie, który nosi Twój towarzysz. Jego przedmioty są w nowej części „Towarzysze”, a kamień działa w jego walkach. Zasady są takie jak przy przedmiotach, które nosi postać."
+    },
+    {
+      "id": "0.5.84",
+      "title": "Wersja 0.5.84",
+      "body": "- Naprawiony błąd: w Przechowalni sprzedaż, rozbiórka i przenoszenie do plecaka kilkuset zaznaczonych przedmiotów naraz kończyły się komunikatem „Za dużo danych w żądaniu”. Teraz działa to także dla tysięcy przedmiotów."
     }
   ]
 }
