@@ -3,6 +3,8 @@
 // their card, with the form's name, trait, growth and two skills, which
 // grow with the level from where the class's left off; their look stays
 // their own, and a tracker's trait brings its materials as a character's.
+// Since 1287 B (1.12.2026) by the class level of their character
+// (companionAt); a companion taken here without it, by its own level.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -76,7 +78,10 @@ describe('companion evolution (896 A)', () => {
     assert.equal(companionSkillLevel('renewal', 49, content), 0);
     // Never above the skill's top level.
     const top = content.skillsById['great-renewal'].maxLevel;
-    assert.equal(companionSkillLevel('great-renewal', content.balance.progression.maxLevel, content), Math.min(top, 1 + Math.floor((content.balance.progression.maxLevel - 10) / 4)));
+    assert.equal(
+      companionSkillLevel('great-renewal', content.balance.progression.maxLevel, content),
+      Math.min(top, 1 + Math.floor((content.balance.progression.maxLevel - content.balance.skills.unlockClassLevel) / content.settlement.companions.skillStep)),
+    );
     const character = companionCharacter(evolved, content);
     assert.equal(character.evolution, 'healer');
     assert.deepEqual(Object.keys(character.skills).sort(), [...content.evolutionsById.healer.skills].sort());
@@ -104,10 +109,12 @@ describe('companion evolution (896 A)', () => {
     const hunter = companion('archer', 60, ['pinning-shot', 'aimed-shot']);
     assert.equal(trackerMaterials(plain, [], content), 0);
     assert.equal(trackerMaterials(plain, [hunter], content), content.evolutionsById.hunter.trait.params.materials);
-    const master = { ...hunter, level: 100 };
-    assert.equal(trackerMaterials(plain, [hunter, master], content), content.evolutionsById['master-hunter'].trait.params.materials);
+    // Its form by its character's class level (1287 B): a Mistrz łowów from 100.
+    const veteran = newCharacter('warrior', { level: 90, classLevel: 100 });
+    assert.equal(trackerMaterials(veteran, [hunter, { ...hunter, id: 'w1:1' }], content), content.evolutionsById['master-hunter'].trait.params.materials);
     // The character's own tracker counts too, the larger one wins.
-    const huntingCharacter = newCharacter('archer', { level: 60, classLevel: 60, evolution: 'hunter' });
-    assert.equal(trackerMaterials(huntingCharacter, [master], content), content.evolutionsById['master-hunter'].trait.params.materials);
+    const huntingCharacter = newCharacter('archer', { level: 90, classLevel: 100, evolution: 'hunter' });
+    assert.equal(trackerMaterials(huntingCharacter, [hunter], content), content.evolutionsById['master-hunter'].trait.params.materials);
+    assert.equal(trackerMaterials(newCharacter('archer', { level: 60, classLevel: 60, evolution: 'hunter' }), [hunter], content), content.evolutionsById.hunter.trait.params.materials);
   });
 });

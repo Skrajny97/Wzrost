@@ -242,7 +242,7 @@ export function worldBossFight({ character, equipped, name, companions = [], bos
   const definition = content.worldBossesById[boss.id];
   const area = worldBossArea(boss.region, content);
   const player = playerCombatant(/** @type {any} */ ({ character, equipped, name, area }), content);
-  const mates = companions.map((companion, index) => companionCombatant(/** @type {any} */ (companion), { area, id: `a${index + 1}`, classLevel: character.classLevel ?? 0 }, content));
+  const mates = companions.map((companion, index) => companionCombatant(/** @type {any} */ (companion), { area, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }, content));
   const unit = monsterCombatant(
     {
       monsterId: definition.id,

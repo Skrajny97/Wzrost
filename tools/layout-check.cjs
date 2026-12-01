@@ -7,9 +7,11 @@
 // shortcut to help on the Walka screen), a Drużyna it founded with two busy
 // members of the longest names (their lines in the Drużyna and in the
 // Walka's box „Z drużyną”, one of them too far by its class level for its
-// copy to go), and a companion hired in the Kwatery, with its five
-// places for items and amulets of big numbers in the bag for "Załóż z
-// plecaka" (one worn by the companion), a sword at +10 with three of the
+// copy to go), and a companion hired in the Kwatery, on its short card there
+// and on its own page (1287 B: its numbers, its equipment in every slot of
+// the character's but the Rdzeń, its skills), with amulets of big numbers
+// in the bag for its amulet's slot and the comparison (one worn by the
+// companion), a sword at +10 with three of the
 // Zaklinaczka's stars, an item of the longest name with a gem in it and
 // gems by the hundred thousand for Jubilerstwo's „Oprawianie” and its "Z
 // plecaka" (20.11.2026), the Osada's residents at several standings of the
@@ -264,10 +266,6 @@ const TABS = {
 // them; and the same with a picture picked in "Dołącz zrzut ekranu", which
 // the page makes smaller on a canvas and shows on it, "Usuń zrzut" under it.
 const SHEETS = {
-  '#/oboz/quarters': [
-    { name: 'Załóż z plecaka', tap: `button:text-is("${said('Załóż z plecaka')}")`, ready: '.item-list:has(.wear-choice)', words: true },
-    { name: 'porównanie', tap: '#sheet .item-list > li:first-child .wear-choice > summary', ready: '.wear-choice[open] .compare', words: true },
-  ],
   // The sheet of the first item of „Z plecaka” in „Oprawianie” (the tab
   // TABS opens, 20.11.2026): the item of the longest name, with a gem in it.
   '#/profesje/jubilerstwo': [{ name: 'Oprawianie › z plecaka', tap: '.set-bag .item-list > li:first-child > .set-bag-row', ready: '.set-chosen', words: true }],
@@ -644,13 +642,25 @@ async function main() {
   // three lines in its narrow frame (0.3.94). The Kamieniołom to level 2.
   sql(`INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'quarry', 2, ${Date.now() - 600000}, ${Date.now() + 16932000} FROM characters WHERE name = '${name}'`);
   // Three amulets of one name and big numbers in the bag, one of them put on
-  // the companion, for "Załóż z plecaka" and its comparison.
+  // the companion, for its amulet's slot on its page and the comparison.
   for (const affixes of [[{ stat: 'strength', value: 9876 }, { stat: 'vitality', value: 8765 }], [{ stat: 'dexterity', value: 7654 }, { stat: 'perception', value: 6543 }], [{ stat: 'endurance', value: 5432 }]]) {
     const data = JSON.stringify({ base: 'amulet', slot: 'amulet', level: 146, rarity: 'legendary', affixes, implicit: { stat: 'will', value: 4321 } });
     sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${data}', 1 FROM characters WHERE name = '${name}'`);
   }
   const hired = (await page.evaluate(() => fetch('/api/settlement').then((response) => response.json()))).settlement?.companions?.hired?.[0];
-  if (!hired?.wearable?.length || (await api('POST', '/api/settlement/equip', { companionId: hired.id, itemId: hired.wearable[0] })) >= 400) throw new Error('Towarzysz nie założył amuletu.');
+  const bag = (await page.evaluate(() => fetch('/api/character').then((response) => response.json()))).character?.bag ?? [];
+  const amulet = bag.find((item) => item.slot === 'amulet' && hired?.wearable?.includes(item.id));
+  if (!amulet || (await api('POST', '/api/settlement/equip', { companionId: hired.id, itemId: amulet.id })) >= 400) throw new Error('Towarzysz nie założył amuletu.');
+  // Its own page (companion-page.js, 1287 B) after the Kwatery, and on it
+  // its amulet's slot: the amulet worn with its card, and the bag's two
+  // others with the comparison and what each would change in its numbers.
+  const page_ = `#/towarzysz/${encodeURIComponent(hired.id)}`;
+  SCREENS.splice(SCREENS.indexOf('#/oboz/quarters') + 1, 0, page_);
+  TRANSLATED.add(page_);
+  SHEETS[page_] = [
+    { name: 'Amulet', tap: '[data-guide="companion-slot-amulet"]', ready: '.item-list:has(.wear-choice)', words: true },
+    { name: 'porównanie', tap: '#sheet .item-list > li:first-child .wear-choice > summary', ready: '.wear-choice[open] .preview-list', words: true },
+  ];
   // A sword at +10 with three of the Zaklinaczka's stars and big numbers, and
   // her relation at Zaufany, for her "Gwiazdki" (ascension, 1180 B–1184 A),
   // the name with its stars and the tile's "+10★3". The other residents'

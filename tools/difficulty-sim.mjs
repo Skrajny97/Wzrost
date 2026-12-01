@@ -35,7 +35,8 @@
 // nothing more), `casualcomp` (the same with companions as they come from
 // the Karczma), `low` and `realistic` (below). `realistic-nocomp` and the
 // like leave one part out: -nocomp, -noevo, -noupg, -nopot, -notier,
-// -norarity, -notrophy.
+// -norarity, -notrophy, and -nocompgear, the player's items on the
+// companions (they keep the weapon and body armour they came with).
 //
 // The newest inner region of a level is the one holding it (the character
 // at its top, as at 50 in Serce Uroczyska, 46–50), and past the content a
@@ -67,13 +68,17 @@
 // - companions: none before 30 (the Osada opens at 20, the Kwatery and a
 //   hire cost about 2 500 gold, ten hours of exploring then), one from 30,
 //   two from 50 (the second bed costs 5 120 gold and 20 hours of building).
-//   Each a level below the character, of a class that changes from one
+//   Each at the character's level and class level (1287 B, 1.12.2026: a
+//   companion fights at its character's levels, with the form of its path
+//   the class level has reached), of a class that changes from one
 //   exploration to the next (all 20 pairs of classes in turn), with two of
-//   its class's skills and two traits in turn, a rare weapon, body armour
-//   and talisman of its Tier at the character's item level, upgraded two
-//   levels below the character's, and the relation's standing (Znajomy at
-//   30, Stały klient at 40, Zaufany from 50, Przyjaciel from 90, the second
-//   companion one standing lower);
+//   its class's skills and two traits in turn, and all nine slots filled
+//   with the player's hand-me-downs: rare items of the latest Tier at the
+//   character's item level, with its form's main stat, upgraded two levels
+//   below the character's (companionsOf), and the relation's standing
+//   (Znajomy at 30, Stały klient at 40, Zaufany from 50, Przyjaciel from 90,
+//   the second companion one standing lower). Before 1287 B: a level below
+//   the character, a rare weapon, body armour and talisman;
 // - healing potions: two Mniejsze at 20, then Zwykłe (35%) and from 100
 //   Duże (50%): three on an hour's exploration, five on longer ones,
 //   drunk below 40% HP (the game's default mark);
@@ -89,7 +94,7 @@ import { fileURLToPath } from 'node:url';
 import { writeFileSync } from 'node:fs';
 import * as engine from '../src/engine/index.js';
 import { loadData } from './validate-data.mjs';
-import { KIT, OTHER_BASES, SLOT_ORDER, hoursToReach, itemsPerHour, typicalCharacter } from './simulate.mjs';
+import { KIT, OTHER_BASES, SLOT_ORDER, hoursToReach, itemsPerHour, typicalCharacter, typicalClassLevel } from './simulate.mjs';
 import { evolvedSkills } from './evolution-sim.mjs';
 
 export const LEVELS = [10, 20, 30, 40, 50, 60, 75, 90, 100, 110, 125, 150];
@@ -245,6 +250,7 @@ export function playerOf(model, classId, level, content, set = 0, path = null) {
   const [variant, ...without] = model.split('-');
   let plan = realisticPlan(level, variant);
   if (without.includes('nocomp')) plan = { ...plan, companions: 0 };
+  if (without.includes('nocompgear')) plan = { ...plan, companionGear: 'starting', companionUpgrade: 0 };
   if (without.includes('noevo')) plan = { ...plan, evolution: false };
   if (without.includes('noupg')) plan = { ...plan, upgrade: 0, weaponUpgrade: 0, companionUpgrade: 0 };
   if (without.includes('nopot')) plan = { ...plan, potion: null };
@@ -309,14 +315,24 @@ export function partyRoster({ model, level, size, index, leader, area, minutes }
 }
 
 // The companions of a realistic player on its `index`-th exploration: the
-// classes, skills and traits change from one to the next.
+// classes, skills and traits change from one to the next. Since 1287 B
+// (1.12.2026) a companion fights at the character's level and class level
+// (companionAt in the engine), so each is at the player's level, with its
+// form of the player's class level, and wears all nine slots: hand-me-downs
+// of the player (`companionGear`, rare, from the gear the player wore
+// before), at the player's item level and of the latest Tier its class
+// level and the item's level allow, with the main stat of its form's
+// build among the affixes (as the player keeps its own), upgraded
+// `companionUpgrade` (two below the player's). `starting`: as they come
+// from the Karczma, a common weapon and body armour of the first Tier at
+// the character's level, no upgrades.
 export function companionsOf(plan, level, index, content) {
   if (!plan || plan.companions === 0) return [];
   const t = content.settlement.companions;
   const classes = content.classes.map((cls) => cls.id);
   const first = index % classes.length;
   const second = (first + 1 + (Math.floor(index / classes.length) % (classes.length - 1))) % classes.length;
-  const companionLevel = Math.max(1, level - 1);
+  const classLevel = typicalClassLevel(level, content);
   const itemLevel = Math.max(1, Math.min(level - 1, engine.gearLevel(level, content)));
   return [first, second].slice(0, plan.companions).map((which, n) => {
     const classId = classes[which];
@@ -324,32 +340,37 @@ export function companionsOf(plan, level, index, content) {
     const skills = engine.skillsOfClass(classId, content).map((skill) => skill.id);
     const k = (index + n) % skills.length;
     const traits = [t.traits[(index + 3 * n) % t.traits.length].id, t.traits[(index + 3 * n + 4) % t.traits.length].id];
-    const rng = engine.createRng(`companion-gear:${classId}:${level}:${plan.variant}:${index % GEAR_SETS}`);
-    const mainStat = mainStatOf(classId, content);
-    const slots = plan.companionGear === 'starting' ? [['weapon', cls.weapons[0]], ['chest', cls.armor.at(-1)]] : [['weapon', cls.weapons[0]], ['chest', cls.armor.at(-1)], ['talisman', 'talisman']];
-    const gear = slots.map(([, family]) => {
-      const base = plan.companionGear === 'starting' ? content.basesById[family] : bestBase(family, Math.min(companionLevel, itemLevel), content);
-      const item =
-        plan.companionGear === 'starting'
-          ? engine.generateItem({ baseId: base.id, level: companionLevel }, rng, content)
-          : keptItem({ baseId: base.id, level: itemLevel, rarityId: plan.companionGear, mainStat }, rng, content);
-      return plan.companionUpgrade > 0 ? { ...item, upgrade: plan.companionUpgrade } : item;
-    });
     const standing = content.settlement.standings[Math.max(0, plan.bond - n)];
-    return {
+    const companion = {
       id: `c${n}`,
       name: `Towarzysz ${n + 1}`,
       appearance: n === 0 ? 'female' : 'male',
       classId,
-      level: companionLevel,
-      xp: 0,
+      level,
       traits,
       skills: [skills[k], skills[(k + 1) % skills.length]],
       profession: 'gathering',
       story: 0,
-      gear,
+      gear: [],
       relation: standing.points,
     };
+    const rng = engine.createRng(`companion-gear:${classId}:${level}:${plan.variant}:${index % GEAR_SETS}`);
+    if (plan.companionGear === 'starting') {
+      const gear = [cls.weapons[0], cls.armor.at(-1)].map((family) => engine.generateItem({ baseId: content.basesById[family].id, level }, rng, content));
+      return { ...companion, gear };
+    }
+    // Its form's gear and build at the player's class level (gear.js, 988).
+    const key = engine.companionGearKey(engine.companionAt(companion, { level, classLevel }, content), content);
+    const lists = engine.gearLists(key, content);
+    const armor = Object.fromEntries(lists.armor.map((family) => [content.basesById[family].slot, family]));
+    const families = { weapon: lists.weapons[0], ...KIT[classId], ...(key !== classId && { offhand: lists.offhands[0], ...armor }), ...OTHER_BASES };
+    const mainStat = mainStatOf(key, content);
+    const gear = SLOT_ORDER.map((slot) => {
+      const base = bestBase(families[slot], Math.min(classLevel, itemLevel), content);
+      const item = keptItem({ baseId: base.id, level: itemLevel, rarityId: plan.companionGear, mainStat }, rng, content);
+      return plan.companionUpgrade > 0 ? { ...item, upgrade: plan.companionUpgrade } : item;
+    });
+    return { ...companion, gear };
   });
 }
 

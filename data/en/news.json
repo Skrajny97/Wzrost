@@ -1592,6 +1592,10 @@
     "0.5.67": {
       "title": "Version 0.5.67",
       "body": "- New: the Terms of Purchase of System Points (insightrpg.com/purchases). They apply from 2 December 2026. System Points cannot be bought yet: buying will start in the app from Google Play.\n- The Privacy Policy also says what data we keep for such a purchase."
+    },
+    "0.5.68": {
+      "title": "Version 0.5.68",
+      "body": "- Companions from the Quarters now fight at your character's level and class level and wear items in all nine slots, like your character. You equip them from your bag. At higher levels they hit about as hard as you.\n- Each companion has a page of their own: tap them in the Quarters. It shows the bond, talks and gift, all their stats, their equipment with a big bust, and their skills and traits.\n- Companions' skills grow every 2 class levels instead of every 4. Companions no longer have their own experience or training, as they always fight at your character's level.\n- A form that takes another class's gear also changes a companion's items, just as it changes yours.\n- In the Labyrinth, companions no longer take 3% of the experience, and the circles of your character and companions show busts with the face in the middle."
     }
   }
 }

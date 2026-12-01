@@ -177,9 +177,10 @@ export function woundedWaiting(player, now) {
 }
 
 // The companions going along as their fights count them: each with its
-// level, its gear and what its relation's standing gives it in a fight
-// (the code review, 13.11.2026: a closer bond kept the threat of before).
-const companionsInFights = (companions) => companions.map((companion) => [companion.id, companion.level, companion.gear, bondBonus(companion, content())]);
+// gear and what its relation's standing gives it in a fight (the code
+// review, 13.11.2026: a closer bond kept the threat of before); its levels
+// are its character's since 1287 B, which the key holds already.
+const companionsInFights = (companions) => companions.map((companion) => [companion.id, companion.gear, bondBonus(companion, content())]);
 
 // A short mark of the companions who would go along on an exploration now,
 // as the threat counts them (cachedSamples), or null for none: the same
@@ -908,8 +909,9 @@ export function finishActivity(db, player, now, { choice, minigame = null } = {}
 }
 
 // The Osada after an exploration of `minutes`: each companion who went
-// gains its share of the XP and the relation the time together brings (296
-// A), and one who fell is wounded until the character rests to full HP
+// gains the relation the time together brings (296 A; no XP since 1287 B,
+// as it fights at the character's levels), and one who fell is wounded
+// until the character rests to full HP
 // (companions.js), while a companion dismissed meanwhile is not brought
 // back; an event's reputation joins the brotherhoods' (question 225); and
 // the beggar's song tells today's rumor where the Karczma has not told it
@@ -929,7 +931,7 @@ function settlementAfterHunt(row, hunt, kept, minutes, event = null) {
   if (went) {
     next.companions = (stored.companions ?? []).map((companion) => {
       const one = hunt.companions.find((member) => member.id === companion.id);
-      return one ? companionAfterHunt(companion, { xp: hunt.xp, fainted: one.fainted, minutes, week: hunt.week }, row.level, content()) : companion;
+      return one ? companionAfterHunt(companion, { fainted: one.fainted, minutes, week: hunt.week }, content()) : companion;
     });
   }
   if (reward?.reputation) {

@@ -7,7 +7,6 @@
 // level, puts everyone at one standing and brings new orders at once.
 
 import {
-  COMPANION_PLACES,
   addCounts,
   addQuestProgress,
   bagCapacity,
@@ -22,7 +21,6 @@ import {
   deliverBlock,
   bondBonus,
   companionClassName,
-  companionCombatant,
   companionForm,
   companionStanding,
   companionGift,
@@ -32,9 +30,10 @@ import {
   companionsGoingMost,
   companionsSetToGo,
   companionText,
-  companionTrained,
-  companionTraining,
-  companionPlace,
+  companionAt,
+  companionPreview,
+  companionSlots,
+  companionValues,
   companionWearBlock,
   deliverOrder,
   drawCandidates,
@@ -98,9 +97,9 @@ import {
   upgradedOnCompanion,
   wearOnCompanion,
   withAffix,
-  xpToNext,
   saleGold,
   seatBonuses,
+  skillView,
   withSeatDiscount,
   candidateRedraw,
   questPeriod,
@@ -159,6 +158,20 @@ const COLUMNS = { herb: 'herbs', potion: 'potions', material: 'materials', resou
 // The relations after a service: its resident's grows by its relationGain.
 const grow = (relations, { resident, relationGain }) => ({ ...relations, [resident]: (relations[resident] ?? 0) + relationGain });
 
+// The levels a character's companions count at (1287 B, companionAt in the
+// engine): its own level and class level.
+export const ownerLevels = (row) => ({ level: row.level, classLevel: row.class_level });
+
+// A hired companion as the Osada keeps it: the items it wears of a kind its
+// form's gear no longer takes made into the gear's own (1289: „naprawić
+// zmianę broni przy ewolucji”, as regearWorn in characters.js does for the
+// character's), once the character's class level has brought it to that
+// form; the rest as it was (its old level and XP too, which nothing reads).
+function keptCompanion(companion, row) {
+  const { gear } = companionAt(companion, ownerLevels(row), content());
+  return gear === companion.gear ? companion : { ...companion, gear };
+}
+
 // The service each resident gives on the page, as the data names them: the
 // board's orders, the reforging, the resets, the Karczma, the Chata
 // zielarki, the Kuźnia or the Garbarnia; none for the others.
@@ -170,7 +183,10 @@ const serviceOf = (residentId) =>
 // the changes of evolution made at the Pustelnik's and `test` once "Testuj
 // Osadę" opened it below its level. Every key the game writes into the
 // Osada must be named here, or the next save of the Osada drops it (a test
-// in test/settlement-keys.test.js checks the keys hunts.js writes).
+// in test/settlement-keys.test.js checks the keys hunts.js writes). The
+// hired companions with their worn items made into their forms' own gear
+// at the character's class level (keptCompanion), so the next save of the
+// Osada keeps them so.
 export function settlementOf(row) {
   const stored = JSON.parse(row.settlement ?? '{}');
   return {
@@ -180,7 +196,7 @@ export function settlementOf(row) {
     ...(stored.pending && { pending: stored.pending }),
     ...(stored.evolutionChanges && { evolutionChanges: stored.evolutionChanges }),
     ...(stored.rumor && { rumor: stored.rumor }),
-    ...(stored.companions && { companions: stored.companions }),
+    ...(stored.companions && { companions: Array.isArray(stored.companions) ? stored.companions.map((companion) => keptCompanion(companion, row)) : stored.companions }),
     ...(stored.dismissed && { dismissed: stored.dismissed }),
     // The new draws of the Karczma's candidates paid for this week (890 B).
     ...(stored.candidateDraws && { candidateDraws: stored.candidateDraws }),
@@ -657,24 +673,26 @@ function tavernView(row, stored, now) {
   };
 }
 
-// A companion or a candidate as the Karczma shows it (companions.js): its
-// class and level (its form's name once it has evolved, 896 A, with the
-// class's beside it), its numbers in a fight, its traits in its own form
-// (and its form's trait after them), its skills at its level, the gear it
-// wears, its profession and story, and how long it is still wounded. With `upgradeCap` (the Kowadło's level,
-// for a hired one) each item it wears has the Kowadło's part of its card,
-// paid from the character's `materials` too, and `roll`, the seed of its
-// last try on the Kowadło, which the next try names (upgradeCompanionItem);
-// `anvilWeek`, the factor of the week's upgrade chance (weeks.js).
-// `classLevel`: the character's, whose companions are stronger from the
-// class level the creatures grow from (companionBoost), so the card shows
-// the HP it fights with; a candidate's as it would fight once hired.
-function companionView(companion, { upgradeCap, materials, anvilDiscount = 0, anvilWeek = 1, classLevel = 0 } = {}) {
-  const unit = companionCombatant(companion, { classLevel }, content());
+// A companion or a candidate as the Karczma, the Kwatery and the
+// companion's own page show it (companions.js, companion-page.js), at its
+// character's levels (1287 B, companionAt; `row`, the character's): its
+// class (its form's name once it has evolved, 896 A, with the class's
+// beside it), the levels it fights at, its numbers in a fight (1288:
+// companionValues, `stats`), its traits in its own form (and its form's
+// trait after them), its skills at its class level as the Umiejętności show
+// a skill (skillView), what it wears in each of its slots, its profession
+// and story. With `upgradeCap` (the Kowadło's level, for a hired one) each
+// item it wears has the Kowadło's part of its card, paid from the
+// character's `materials` too, and `roll`, the seed of its last try on the
+// Kowadło, which the next try names (upgradeCompanionItem); `anvilWeek`,
+// the factor of the week's upgrade chance (weeks.js).
+function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 0, anvilWeek = 1 } = {}) {
+  const at = companionAt(companion, ownerLevels(row), content());
+  const values = companionValues(at, ownerLevels(row), content());
   const female = companion.appearance === 'female';
   const { traits, professions, stories } = content().settlement.companions;
-  const form = companionForm(companion, content());
-  const named = companionClassName(companion, content());
+  const form = companionForm(at, content());
+  const named = companionClassName(at, content());
   return {
     id: companion.id,
     name: companion.name,
@@ -682,27 +700,27 @@ function companionView(companion, { upgradeCap, materials, anvilDiscount = 0, an
     classId: companion.classId,
     className: named.name,
     ...(named.base && { baseClassName: named.base }),
-    level: companion.level,
-    xp: companion.xp ?? 0,
-    xpToNext: xpToNext(companion.level, content()),
-    maxHp: unit.maxHp,
-    armor: unit.armor,
+    // The levels it fights at: its character's (1287 B).
+    level: at.level,
+    classLevel: at.classLevel,
+    maxHp: values.maxHp,
+    armor: values.armor,
+    stats: values,
     traits: [
       ...companion.traits.map((id) => {
         const trait = traits.find((one) => one.id === id);
         return { name: trait.names[female ? 0 : 1], text: trait.text };
       }),
-      ...(form ? [{ name: form.trait.name, text: form.trait.text }] : []),
+      ...(form ? [{ name: form.trait.name, text: form.trait.text, form: true }] : []),
     ],
-    skills: companionSkills(companion, content()).map((id) => ({ name: content().skillsById[id].name, level: companionSkillLevel(id, companion.level, content()) })),
-    gear: companion.gear.map((item) => itemName(item, content())),
-    // What it wears in each of its places (question 108 A), and whether
-    // the item came from the character's bag.
-    // Jewellery is one place, for an amulet, a ring or a talisman.
-    wear: COMPANION_PLACES.map((slot) => {
-      const worn = companion.gear.find((item) => companionPlace(item.slot) === slot);
+    skills: companionSkills(at, content()).map((id) => skillView(content().skillsById[id], companionSkillLevel(id, at.classLevel, content()), content(), values.mana)),
+    gear: at.gear.map((item) => itemName(item, content())),
+    // What it wears in each of its slots (1287 B: all the character's but
+    // the Rdzeń), and whether the item came from the character's bag.
+    wear: companionSlots(content()).map((slot) => {
+      const worn = at.gear.find((item) => item.slot === slot);
       const shown = worn && { ...itemView(worn, content(), { upgradeCap, materials, anvilDiscount, anvilWeek }), given: Boolean(worn.given), ...(upgradeCap !== undefined && { roll: worn.lastRoll ?? '' }) };
-      return { slot, slotName: content().slotsById[slot]?.name ?? content().settlement.companions.texts.jewelry, item: shown || null };
+      return { slot, slotName: content().slotsById[slot].name, item: shown || null };
     }),
     profession: professions.find((one) => one.id === companion.profession)?.name ?? null,
     story: stories[companion.story % stories.length],
@@ -752,9 +770,10 @@ const candidateDrawsOf = (stored, now) => {
 const candidatesOf = (row, stored, now) =>
   drawCandidates({ character: engineCharacter(row), seed: `${row.id}:settlement` }, now, content(), [...(stored.companions ?? []).map((companion) => companion.id), ...(stored.dismissed ?? [])], candidateDrawsOf(stored, now));
 
-// The Karczma's werbunek (questions 104–106): the places the Kwatery give,
-// the companions hired with this week's gift and this week's candidates not
-// hired yet, each with its price at the standing with the innkeeper.
+// The Karczma's werbunek (questions 104–106) and the Kwatery: the places
+// the Kwatery give, the companions hired with this week's gift and this
+// week's candidates not hired yet, each with its price at the standing with
+// the innkeeper.
 function companionsView(player, stored, now) {
   const { row } = player;
   const bag = bagItems(player);
@@ -765,29 +784,36 @@ function companionsView(player, stored, now) {
   const hired = stored.companions ?? [];
   const points = innkeeperPoints(stored);
   const candidates = candidatesOf(row, stored, now);
+  const slots = companionSlots(content());
+  const fitting = bag.filter((item) => slots.includes(item.slot));
   return {
     places,
     // Whether the Kwatery can give another bed, and whether a higher
     // standing with the innkeeper would make hiring cheaper.
     moreBeds: places < most,
     cheaper: hireCost({ level: 1 }, content(), points) > hireCost({ level: 1 }, content(), Infinity),
-    // Each with this week's gift and the items in the bag it can wear.
+    // Each with this week's gift and the items in the bag for its slots.
     hired: hired.map((companion) => {
       const away = companionAway(player, companion);
+      const blocks = fitting.map((item) => [item, companionWearBlock(companion, item, content(), ownerLevels(row))]);
       return {
         // The Kowadło's price with the Bractwo Kowali (590) and the guild's
         // Kuźnia Gildii (616 A), as for the character's own items.
-        ...companionView(companion, {
+        ...companionView(companion, row, {
           upgradeCap,
           materials,
           anvilDiscount: withSeatDiscount(brotherhoodPerk('anvilDiscount', stored.reputation, content()), seatBonuses(player.guildSeat, content()).anvil),
           anvilWeek: weekFactorFor(player.row, now, 'upgrade'),
-          classLevel: row.class_level,
         }),
         // Wounded until the character rests to full HP, and when that is.
         ...(companion.wounded && rested !== now && { wounded: true, healsAt: rested }),
         gift: giftOf(companion, row, now),
-        wearable: bag.filter((item) => !companionWearBlock(companion, item, content(), row.class_level)).map((item) => item.id),
+        // The bag's items for its slots (1287 B), as the character's slot
+        // sheet lists its own: those it can put on now, by id, and those it
+        // cannot yet, with why (`block`: its gear, the class level of the
+        // item's Tier or the level lock, companionWearBlock).
+        wearable: blocks.filter(([, block]) => !block).map(([item]) => item.id),
+        later: blocks.filter(([, block]) => block).map(([item, block]) => ({ id: item.id, block: block.code })),
         bond: bondView(companion, now),
         // Out on the character's exploration: its gear waits for its return,
         // in its words; null at home.
@@ -795,12 +821,9 @@ function companionsView(player, stored, now) {
         // The line of its item's card: who wears it and who pays.
         wornBy: companionText('wornBy', companion, content()),
         stay: stayView(companion, hired, away),
-        // "Trenuj" (829 B): the next level's price, the trainings left
-        // today, the highest level and why not (companionTraining).
-        training: companionTraining(companion, row.level, now, content()),
       };
     }),
-    candidates: candidates.map((candidate) => ({ ...companionView(candidate, { classLevel: row.class_level }), price: hireCost(candidate, content(), points) })),
+    candidates: candidates.map((candidate) => ({ ...companionView(candidate, row), price: hireCost(candidate, content(), points) })),
     // "Nowi kandydaci" (890 B): the next draw's gold and how many are left
     // this week, or none left ({ left: 0 }).
     redraw: candidateRedraw(row.level, candidateDrawsOf(stored, now), content()) ?? { gold: null, left: 0, perWeek: content().settlement.companions.redraws.perWeek },
@@ -1255,7 +1278,7 @@ export async function equipCompanion(context) {
   const item = player.items.find((one) => one.id === body.itemId && !one.equippedSlot);
   if (!item) throw new ApiError(404, 'item_not_found', 'Tego przedmiotu nie ma w plecaku.');
   requireOffRack(player, item);
-  const block = companionWearBlock(companion, item, content(), row.class_level);
+  const block = companionWearBlock(companion, item, content(), ownerLevels(row));
   if (block) throw new ApiError(403, block.code, block.message);
   const { id, equippedSlot, ...data } = item;
   const { companion: dressed, off } = wearOnCompanion(companion, data);
@@ -1276,13 +1299,35 @@ export async function equipCompanion(context) {
   return json({ settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now), character: characterView(after, context.now) });
 }
 
-// { companionId, slot }: the companion takes off what it wears in the place
-// of `slot` (the author, 6.11.2026: "Brakuje też opcji zdjęcia ekwipunku
+// ?companionId=…&itemId=…: what putting the bag's item on the companion
+// would change (1288: „przy wyborze przedmiotu, jak zmienią się te
+// liczby”), as an item's card in the bag shows it for the character
+// (inventory.js, previewItem): the companion's numbers now and after, each
+// change and a verdict on the whole (companionPreview in the engine). With
+// `slot` in place of the item, what taking off what it wears there would.
+export async function previewCompanionItem(context) {
+  const { player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  const params = new URL(context.request.url).searchParams;
+  const companion = (settlementOf(row).companions ?? []).find((one) => one.id === params.get('companionId'));
+  if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
+  const asked = params.get('itemId');
+  const item = asked === null ? null : (player.items.find((one) => String(one.id) === asked && !one.equippedSlot) ?? null);
+  if (asked !== null && !item) throw new ApiError(404, 'item_not_found', 'Tego przedmiotu nie ma w plecaku.');
+  const slot = item ? item.slot : params.get('slot');
+  if (!companionSlots(content()).includes(slot)) throw new ApiError(400, 'wrong_slot', 'Towarzysz nie nosi przedmiotów w tym miejscu.');
+  const { id: _id, equippedSlot: _slot, ...data } = item ?? {};
+  return json({ companionId: companion.id, ...(item && { itemId: item.id }), slot, ...companionPreview(companion, ownerLevels(row), { item: item ? data : null, slot }, content()) });
+}
+
+// { companionId, slot }: the companion takes off what it wears in `slot`
+// (the author, 6.11.2026: "Brakuje też opcji zdjęcia ekwipunku
 // towarzyszowi, powinna być"), and the item goes to the bag: when and where
-// "Załóż z plecaka" may be used (at home or at a profession's work, not
-// while the companion is away on an exploration), with room in the bag.
-// The place stays empty; the companion fights without it, as the character
-// does without a weapon.
+// an item may be put on it (at home or at a profession's work, not while
+// the companion is away on an exploration), with room in the bag. The slot
+// stays empty; the companion fights without it, as the character does
+// without a weapon.
 export async function unequipCompanion(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -1292,8 +1337,8 @@ export async function unequipCompanion(context) {
   const hired = stored.companions ?? [];
   const companion = hired.find((one) => one.id === body.companionId);
   if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
-  const place = companionPlace(body.slot);
-  const { companion: bare, off } = place ? takeOffCompanion(companion, place) : { companion, off: [] };
+  const slot = companionSlots(content()).includes(body.slot) ? body.slot : null;
+  const { companion: bare, off } = slot ? takeOffCompanion(companion, slot) : { companion, off: [] };
   if (off.length === 0) throw new ApiError(404, 'item_not_found', companionText('noItem', companion, content()));
   requireCompanionHome(player, companion, context.now);
   if (bagPlaces(player) + off.length > bagCapacity(campLevels(player.buildings, context.now, content()), content())) {
@@ -1333,8 +1378,8 @@ export async function upgradeCompanionItem(context) {
   const hired = stored.companions ?? [];
   const companion = hired.find((one) => one.id === body.companionId);
   if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
-  const place = companionPlace(body.slot);
-  const item = place ? companion.gear.find((one) => companionPlace(one.slot) === place) : null;
+  const slot = companionSlots(content()).includes(body.slot) ? body.slot : null;
+  const item = slot ? companion.gear.find((one) => one.slot === slot) : null;
   if (!item) throw new ApiError(404, 'item_not_found', companionText('noItem', companion, content()));
   const changedItem = () => new ApiError(409, 'item_changed', 'Przedmiot albo zapasy zmieniły się w międzyczasie. Spróbuj jeszcze raz.');
   if (typeof body.roll === 'string' && body.roll !== (item.lastRoll ?? '')) throw changedItem();
@@ -1417,40 +1462,6 @@ export async function setCompanionStay(context) {
   const after = await loadPlayer(context.env.DB, session.userId);
   return json({
     text: companionText(body.stays ? 'stayed' : 'goes', companion, content()),
-    settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
-    character: characterView(after, context.now),
-  });
-}
-
-// { companionId }: "Trenuj" (829 B, 11.11.2026): the companion goes a level
-// up for gold (companionTraining in the engine: the price of the level it
-// goes up to, a few times a day, up to the character's level less a few),
-// a level the same as one earned (companionTrained). At home only, as "Załóż
-// z plecaka": one out on the character's exploration waits for its return.
-// The gold and the Osada are saved at once, only while the character is as
-// read and has the gold, so two taps buy one level.
-export async function trainCompanion(context) {
-  const { session, player } = await requirePlayer(context);
-  const { row } = player;
-  requireOpen(row);
-  const body = await readJson(context.request);
-  const stored = settlementOf(row);
-  const hired = stored.companions ?? [];
-  const companion = hired.find((one) => one.id === body.companionId);
-  if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
-  requireCompanionHome(player, companion, context.now);
-  const training = companionTraining(companion, row.level, context.now, content());
-  if (training.block === 'cap') throw new ApiError(409, 'level_cap', `Trening najwyżej do poziomu postaci −${training.below}.`);
-  if (training.block === 'day') throw new ApiError(409, 'trained_today', `Dziś już ${training.perDay} razy. Kolejny trening jutro.`);
-  if (row.gold < training.price) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota na trening.');
-  const next = { ...stored, companions: hired.map((one) => (one === companion ? companionTrained(one, context.now, content()) : one)) };
-  const result = await context.env.DB.prepare('UPDATE characters SET gold = gold - ?, settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND gold >= ?')
-    .bind(training.price, JSON.stringify(next), row.id, row.version, training.price)
-    .run();
-  if (result.meta.changes !== 1) throw changed();
-  const after = await loadPlayer(context.env.DB, session.userId);
-  return json({
-    trained: { name: companion.name, level: training.level, price: training.price },
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
   });

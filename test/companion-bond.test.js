@@ -25,9 +25,9 @@ describe('the relation with a companion in the engine', () => {
     assert.ok(Math.abs(bondPoints(1, content) * 60 - tuning.relation.perHour) < 1e-9);
     assert.equal(bondPoints(60, content), tuning.relation.perHour);
     assert.equal(bondPoints(240, content), 4 * tuning.relation.perHour);
-    const after = companionAfterHunt({ ...candidate, relation: 7 }, { xp: 10, fainted: false, minutes: 120 }, 25, content);
+    const after = companionAfterHunt({ ...candidate, relation: 7 }, { fainted: false, minutes: 120 }, content);
     assert.equal(after.relation, 7 + 2 * tuning.relation.perHour);
-    assert.equal(companionAfterHunt(candidate, { xp: 10, fainted: false }, 25, content).relation, undefined);
+    assert.equal(companionAfterHunt(candidate, { fainted: false }, content).relation, undefined);
   });
 
   test("its standings are the residents' points under its own names, and each above the first adds damage and HP in a fight", () => {

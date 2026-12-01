@@ -32,7 +32,7 @@
 // redraws itself, as the Salon Gier's (casino.js), so a redraw never asks the
 // server again.
 
-import { companionPortrait, companionWalkerSheet, goldArt, labyrinthArt, monsterSprite, portraitSprite, roomPlaceholder, walkerSheet } from './art.js';
+import { companionFace, companionWalkerSheet, goldArt, labyrinthArt, monsterSprite, portraitFace, roomPlaceholder, walkerSheet } from './art.js';
 import { fill, h, icon } from './dom.js';
 import { formatCompact, formatNumber, formatShort } from './format.js';
 import { t } from './i18n.js';
@@ -260,10 +260,15 @@ function mountView(container, { navigate, board }) {
     );
   }
 
+  // A fighter's face in its round icon: the character's portrait in its
+  // look and skin tone, a companion's own bust, each scaled down to the
+  // head and shoulders with the face in the circle's middle (the author:
+  // „W Labiryncie też w ikonce daj zmniejszone popiersie i wycentruj
+  // ikonkę portretu postaci bo np. u Łowcy ucina twarz”).
   function fighterFace(fighter) {
-    if (fighter.companion) return companionPortrait(fighter.classId, fighter.appearance) ?? icon('person', { size: 20 });
+    if (fighter.companion) return companionFace(fighter.classId, fighter.appearance) ?? icon('person', { size: 20 });
     const character = state.character;
-    return portraitSprite(fighter.classId, fighter.appearance, { bust: true, skin: character.skin, evolution: character.evolution?.current?.id, outfit: character.cosmetics?.outfit }) ?? icon('person', { size: 20 });
+    return portraitFace(fighter.classId, fighter.appearance, { skin: character.skin, evolution: character.evolution?.current?.id, outfit: character.cosmetics?.outfit }) ?? icon('person', { size: 20 });
   }
 
   // The day's rewards so far, in one row; `compact`, the big numbers short
@@ -497,7 +502,7 @@ function mountView(container, { navigate, board }) {
     const sheet = walkerSheet(character.classId, character.appearance, character.skin, character.evolution?.current?.id, character.cosmetics?.outfit);
     const figure = h('span', { class: `lab-party${sheet ? '' : ' lab-party--face'}`, 'aria-label': t('Drużyna'), role: 'img' });
     if (sheet) figure.style.backgroundImage = `url("/${sheet}")`;
-    else figure.append(fighterFace(view.fighters[0] ?? { classId: character.classId, appearance: character.appearance }));
+    else figure.append(h('span', { class: 'lab-party-face' }, fighterFace(view.fighters[0] ?? { classId: character.classId, appearance: character.appearance })));
     const mates = view.fighters.filter((fighter) => fighter.companion);
     mates.slice(0, 2).forEach((mate, number) => {
       const own = companionWalkerSheet(mate.classId, mate.appearance);

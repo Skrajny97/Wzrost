@@ -80,7 +80,7 @@ describe('the level lock in the engine', () => {
     assert.deepEqual(wearersOf(sword(80), { classId: 'warrior', classLevel: 50, level: 20 }, content), ['me']);
   });
 
-  test("a companion counts the higher of its level and its character's class level, as it wears its character's finds", () => {
+  test("a companion counts the higher of its character's level and class level, as the character does (1287 B)", () => {
     const companion = {
       id: 'c1',
       name: 'Bogna',
@@ -93,15 +93,17 @@ describe('the level lock in the engine', () => {
       gear: [],
       relation: 0,
     };
-    assert.equal(companionWearBlock(companion, sword(50), content), null);
-    assert.deepEqual(companionWearBlock(companion, sword(51), content), { code: 'item_level', message: 'Ten przedmiot towarzysz założy od poziomu 21.' });
-    assert.equal(companionWearBlock(companion, sword(80), content, 50), null);
-    assert.equal(companionWearBlock(companion, sword(81), content, 50)?.code, 'item_level');
+    // Its own level of before counts for nothing beside its character's.
+    assert.equal(companionWearBlock(companion, sword(50), content, { level: 20, classLevel: 20 }), null);
+    assert.deepEqual(companionWearBlock(companion, sword(51), content, { level: 20, classLevel: 20 }), { code: 'item_level', message: 'Ten przedmiot towarzysz założy od poziomu 21.' });
+    assert.equal(companionWearBlock(companion, sword(80), content, { level: 20, classLevel: 50 }), null);
+    assert.equal(companionWearBlock(companion, sword(81), content, { level: 20, classLevel: 50 })?.code, 'item_level');
+    assert.equal(companionWearBlock({ ...companion, level: 90 }, sword(81), content, { level: 20, classLevel: 50 })?.code, 'item_level');
     assert.deepEqual(wearersOf(sword(80), { classId: 'warrior', classLevel: 50, level: 20, companions: [companion] }, content), ['me', 'c1']);
-    // In a fight too: by its character's class level its sword counts.
+    // In a fight too: by its character's levels its sword counts.
     const armed = { ...companion, gear: [sword(80)] };
-    assert.equal(companionCombatant(armed, { classLevel: 50 }, content).weapon.base, 'sword');
-    assert.notEqual(companionCombatant(armed, { classLevel: 20 }, content).weapon.base, 'sword');
+    assert.equal(companionCombatant(armed, { level: 20, classLevel: 50 }, content).weapon.base, 'sword');
+    assert.notEqual(companionCombatant(armed, { level: 20, classLevel: 20 }, content).weapon.base, 'sword');
   });
 
   test('a find above the lock goes to the bag, not into an empty slot', () => {

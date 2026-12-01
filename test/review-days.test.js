@@ -14,7 +14,6 @@ import { beforeEach, describe, test } from 'node:test';
 
 import {
   companionGift,
-  companionTraining,
   drawCandidates,
   givenToday,
   questPeriod,
@@ -41,11 +40,11 @@ describe('the Osada in the engine: a later day counts as today', () => {
     assert.equal(rumorToday(stored, NOW, content), stored);
   });
 
-  test("a companion's talk of a later day is today's, and its trainings of a later day leave none", () => {
+  // (Its trainings of a later day left none, until the training went with
+  // 1287 B, 1.12.2026: a companion fights at its character's levels.)
+  test("a companion's talk of a later day is today's", () => {
     const [candidate] = drawCandidates({ character, seed: 's' }, NOW, content);
     assert.equal(talkedToday({ ...candidate, talkedOn: tomorrow }, NOW, content), true);
-    const training = companionTraining({ ...candidate, level: 20, trained: { day: tomorrow, count: 1 } }, 60, NOW, content);
-    assert.deepEqual([training.left, training.block], [0, 'day']);
   });
 
   test("a companion's gift of a later week is this week's", () => {

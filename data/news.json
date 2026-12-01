@@ -1995,6 +1995,11 @@
       "id": "0.5.67",
       "title": "Wersja 0.5.67",
       "body": "- Doszedł Regulamin zakupu Punktów Systemu (insightrpg.com/zakupy). Obowiązuje od 2 grudnia 2026 r. Kupowania Punktów Systemu jeszcze nie ma: ruszy w aplikacji z Google Play.\n- Polityka prywatności mówi też, jakie dane zapisujemy przy takim zakupie."
+    },
+    {
+      "id": "0.5.68",
+      "title": "Wersja 0.5.68",
+      "body": "- Towarzysze z Kwater walczą teraz na poziomie Twojej postaci i jej poziomie klasy i noszą przedmioty we wszystkich dziewięciu miejscach, jak postać. Zakładasz im je z plecaka. Na wyższych poziomach biją mniej więcej tak mocno jak Ty.\n- Każdy towarzysz ma własną stronę: stuknij go w Kwaterach. Są na niej relacja, rozmowy i prezent, wszystkie statystyki, ekwipunek z dużym popiersiem oraz umiejętności i cechy.\n- Umiejętności towarzyszy rosną co 2 poziomy klasy zamiast co 4. Towarzysze nie mają już własnego doświadczenia ani treningu, bo zawsze walczą na poziomie postaci.\n- Forma, która bierze sprzęt innej klasy, zmienia też przedmioty towarzysza, tak jak Twoje.\n- W Labiryncie towarzysze nie zabierają już 3% doświadczenia, a kółka postaci i towarzyszy pokazują popiersia z twarzą na środku."
     }
   ]
 }

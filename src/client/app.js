@@ -52,6 +52,7 @@ import { mountJournal } from './screens/journal.js';
 import { mountTutorials } from './screens/tutorials.js';
 import { mountSettlement } from './screens/settlement.js';
 import { mountLabyrinthBoard } from './labyrinth.js';
+import { mountCompanionPage } from './companion-page.js';
 import { mountShop } from './screens/shop.js';
 import { takePaymentReturn } from './screens/shop-points.js';
 import { mountProfessions } from './screens/professions.js';
@@ -146,6 +147,10 @@ const ROUTES = [
   // menu): the board, or one building. The camp is a tab of its own
   // (`lit`), but not one to come back to with "Powrót".
   { pattern: /^#\/oboz(?:\/(?<building>[a-z0-9-]+))?$/, nav: 'main', tab: null, lit: 'oboz', music: 'camp', mount: mountCamp },
+  // A hired companion's own page (companion-page.js, 1287 B; the author:
+  // „karta Towarzyszy będzie musiala być osobną stroną jak Labirynt”), from
+  // its card in the camp's Kwatery, a view below them.
+  { pattern: /^#\/towarzysz\/(?<id>[^/]+)$/, nav: 'main', tab: null, lit: 'oboz', music: 'camp', mount: mountCompanionPage },
   // The Encyklopedia, from its book in the top bar, at one of its tabs.
   { pattern: /^#\/encyklopedia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'encyklopedia', mount: mountEncyclopedia },
   // The Sklep Systemu, from its stall in the top bar, at one of its tabs.

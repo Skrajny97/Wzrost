@@ -1,0 +1,481 @@
+// A hired companion's own page (1287 B, 1288; the author, 1.12.2026:
+// „karta Towarzyszy będzie musiala być osobną stroną jak Labirynt żeby była
+// czytelna, trzeba to dobrze zrobić w tych Kwaterach”), from its card in
+// the camp's Kwatery (companions.js): who it is and the levels it fights
+// at (its character's), its relation and talks, its gift, whether it goes
+// on the explorations, "Odpraw"; its numbers in a fight (1288: „Statystyki
+// Towarzysza na jego karcie”); its equipment in every slot of the
+// character's but the Rdzeń, drawn as the character's Ekwipunek, each slot
+// opening its item's card with the Kowadło and the bag's items for it, each
+// of those with what putting it on would change in those numbers
+// (companionPreview on the server, as the bag's comparison for the
+// character); and its skills and traits.
+
+import { companionBust, itemSprite } from './art.js';
+import { bondLine, CAMP_HISTORY, classLine, dismissButton, giftButton, giftText, stayButton, talkButton, talksFold, woundedText } from './companions.js';
+import { fill, h, icon } from './dom.js';
+import { formatDecimal, formatNumber, formatPrecise } from './format.js';
+import { leaveView } from './history.js';
+import { t } from './i18n.js';
+import { SLOT_ICONS, itemIcon } from './icons.js';
+import { itemTip } from './item-tip.js';
+import { portrait } from './portraits.js';
+import { call, state } from './state.js';
+import { closeSheet, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { anvilSection, compareTable, itemDetails, itemSummary, itemTitle, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
+
+const QUARTERS = '#/oboz/quarters';
+
+// The rows of the numbers, as the card and what an item changes name them;
+// the words in Polish, shown in the page's language (t()).
+const VALUE_NAMES = {
+  damage: ['Obrażenia', ''],
+  armor: ['Pancerz', ''],
+  reduction: ['Redukcja obrażeń', '%'],
+  maxHp: ['Maks. HP', ''],
+  mana: ['Maks. mana', ''],
+  dodge: ['Unik', '%'],
+  crit: ['Trafienie krytyczne', '%'],
+  effectResist: ['Odporność na efekty', '%'],
+  speed: ['Szybkość', ''],
+};
+
+// A change's name and unit: a number of VALUE_NAMES, an element's
+// resistance ("resist.fire") or a stat ("points.strength").
+function changeName(key) {
+  if (VALUE_NAMES[key]) return [t(VALUE_NAMES[key][0]), VALUE_NAMES[key][1]];
+  const [kind, id] = key.split('.');
+  if (kind === 'resist') return [state.content.elements.find((element) => element.id === id)?.resistance ?? id, '%'];
+  return [state.content.stats.find((stat) => stat.id === id)?.name ?? id, ''];
+}
+
+const percent = (share) => `${formatDecimal(Math.round(share * 1000) / 10)}%`;
+
+// The verdict of a change on the whole, in the companion's words.
+const VERDICT_LINES = {
+  better: 'Lepiej: towarzysz będzie silniejszy.',
+  worse: 'Gorzej: towarzysz będzie słabszy.',
+  mixed: 'Coś za coś: jedne wartości wzrosną, inne spadną.',
+  same: 'Bez zmian w liczbach towarzysza.',
+};
+
+// An item of the character's bag by its id (the bag's own view, with its
+// lines for the comparison).
+const bagItem = (id) => (state.character.bag ?? []).find((one) => one.id === id) ?? null;
+
+// Why the companion cannot put a bag item on yet (companionWearBlock's code,
+// sent with the companion), with the item's own numbers.
+function laterText(item, block) {
+  if (block === 'class_level') return t('Założy go od poziomu klasy {level}.', { level: item.classLevel });
+  if (block === 'item_level') return t('Założy go od {level}. poziomu postaci albo klasy.', { level: item.wearLevel });
+  return t('Klasa towarzysza nie może go używać.');
+}
+
+// The numbers in a fight (1288): its blow, armour, HP and mana, the chances
+// of a dodge, a critical hit and keeping off an effect (Wola), its speed,
+// each element's resistance and its stats' totals, all as they count in a
+// fight for its character, against a creature of the character's level.
+function statsCard(companion) {
+  const { stats } = companion;
+  const values = [
+    [t('Obrażenia'), `${formatNumber(stats.damageMin)}–${formatNumber(stats.damageMax)}`, t('jeden cios')],
+    [t('Pancerz'), formatNumber(stats.armor), t('redukcja obrażeń {percent}', { percent: percent(stats.reduction) })],
+    [t('Maks. HP'), formatNumber(stats.maxHp), null],
+    [t('Maks. mana'), formatNumber(stats.mana), null],
+    [t('Unik'), percent(stats.dodge), null],
+    [t('Trafienie krytyczne'), percent(stats.crit), null],
+    [t('Szybkość'), formatPrecise(stats.speed), null],
+    [t('Odporność na efekty'), percent(stats.effectResist), t('Wola {will}', { will: formatNumber(stats.points.will ?? 0) })],
+  ];
+  const boost = stats.boost > 1 ? stats.boost : null;
+  const note = [
+    t('Liczby jak w walce: na poziomie Twojej postaci ({level}) i jej klasy ({classLevel}), z cechami i relacją.', { level: formatNumber(companion.level), classLevel: formatNumber(companion.classLevel) }),
+    boost && t('Od 100. poziomu klasy towarzysze biją mocniej i mają więcej HP: ×{boost}.', { boost: formatDecimal(boost) }),
+    t('Procenty liczą się przeciw stworowi na poziomie Twojej postaci.'),
+  ].filter(Boolean);
+  return h(
+    'section',
+    { class: 'card companion-stats', 'aria-labelledby': 'companion-stats-title', 'data-guide': 'companion-stats' },
+    h('h2', { class: 'card-title', id: 'companion-stats-title', text: t('Statystyki') }),
+    h(
+      'div',
+      { class: 'value-grid companion-values' },
+      values.map(([label, value, sub]) =>
+        h('div', { class: 'value-card' }, h('span', { class: 'value-label', text: label }), h('span', { class: 'value-number', text: value }), sub && h('span', { class: 'value-note', text: sub })),
+      ),
+    ),
+    h('h3', { class: 'companion-subtitle', text: t('Odporności na żywioły') }),
+    h(
+      'ul',
+      { class: 'companion-chips' },
+      state.content.elements.map((element) => h('li', { class: 'companion-chip' }, h('span', { text: element.name }), h('span', { class: 'num', text: percent(stats.resist[element.id] ?? 0) }))),
+    ),
+    h('h3', { class: 'companion-subtitle', text: t('Atrybuty') }),
+    h(
+      'ul',
+      { class: 'companion-chips' },
+      state.content.stats.map((stat) => h('li', { class: 'companion-chip' }, h('span', { text: stat.name }), h('span', { class: 'num', text: formatNumber(stats.points[stat.id] ?? 0) }))),
+    ),
+    h('p', { class: 'muted small companion-note', text: note.join(' ') }),
+  );
+}
+
+// The skills it fights with at its class level, as the Umiejętności show
+// one (its level of the top, what it does and its cost), and its traits,
+// its form's last.
+function skillsCard(companion) {
+  return h(
+    'section',
+    { class: 'card companion-skills', 'aria-labelledby': 'companion-skills-title', 'data-guide': 'companion-skills' },
+    h('h2', { class: 'card-title', id: 'companion-skills-title', text: t('Umiejętności i cechy') }),
+    h(
+      'ul',
+      { class: 'companion-skill-list' },
+      companion.skills.map((skill) =>
+        h(
+          'li',
+          { class: 'companion-skill' },
+          h(
+            'p',
+            { class: 'companion-skill-head' },
+            h('strong', { text: skill.name }),
+            h('span', { class: 'companion-skill-level', text: skill.level > 0 ? t('poz. {level} z {max}', { level: skill.level, max: skill.maxLevel }) : t('jeszcze nie umie') }),
+          ),
+          h('p', { class: 'companion-skill-effect', text: skill.effect }),
+          skill.cost && h('p', { class: 'muted small', text: skill.cost }),
+        ),
+      ),
+    ),
+    h('h3', { class: 'companion-subtitle', text: t('Cechy') }),
+    h(
+      'ul',
+      { class: 'settlement-companion-list' },
+      companion.traits.map((trait) => h('li', {}, h('strong', { text: trait.name }), trait.form && h('span', { class: 'muted', text: ` (${t('cecha formy')})` }), `: ${trait.text}`)),
+    ),
+  );
+}
+
+// Who it is and what waits for the player, short, so its numbers stand
+// high on a phone: its face, the relation, whether it goes on the
+// explorations, its profession with the week's gift and its story, a
+// wound; the actions in one row ("Porozmawiaj", "Odbierz prezent", the
+// stay's switch, "Odpraw"); what it told in talks, folded.
+function statusCard(companion, apply) {
+  const bust = companionBust(companion.classId, companion.appearance);
+  const wounded = woundedText(companion);
+  const work = [companion.profession && t('Profesja: {name}.', { name: companion.profession }), companion.gift && giftText(companion.gift)].filter(Boolean).join(' ');
+  return h(
+    'section',
+    { class: 'card companion-status', 'aria-label': companion.name, 'data-guide': 'companion-status' },
+    h(
+      'div',
+      { class: 'companion-status-head' },
+      bust && h('span', { class: 'companion-status-bust' }, bust),
+      h(
+        'div',
+        { class: 'companion-status-text' },
+        h('p', { text: bondLine(companion.bond) }),
+        h('p', { class: 'muted', text: companion.stay.text }),
+        work && h('p', { class: 'muted', text: work }),
+        h('p', { class: 'muted companion-story', text: companion.story }),
+      ),
+    ),
+    wounded && h('p', { class: 'region-warning', text: wounded }),
+    h(
+      'div',
+      { class: 'settlement-actions companion-actions' },
+      talkButton(companion, apply),
+      companion.gift && giftButton(companion, apply),
+      stayButton(companion, apply),
+      dismissButton(companion, apply, () => leaveView(QUARTERS, 1, CAMP_HISTORY)),
+    ),
+    companion.bond.talked && h('p', { class: 'muted small', text: t('Następna rozmowa jutro.') }),
+    talksFold(companion.bond),
+  );
+}
+
+export function mountCompanionPage(container, { params }) {
+  const id = decodeURIComponent(params.id ?? '');
+  let companions = null;
+  let failure = null;
+  let gone = false;
+
+  const apply = (answer) => {
+    if (answer.settlement) companions = answer.settlement.companions;
+    if (!gone) render();
+  };
+  async function load() {
+    try {
+      companions = (await call('GET', '/api/settlement')).settlement.companions;
+      failure = null;
+    } catch (error) {
+      failure = error;
+    }
+    if (!gone) render();
+  }
+  const current = () => companions?.hired.find((one) => String(one.id) === id) ?? null;
+
+  const back = () =>
+    h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(QUARTERS, 1, CAMP_HISTORY) }, icon('back', { size: 20 }), t('Powrót'));
+
+  function heading(title, subtitle) {
+    return h(
+      'div',
+      { class: 'page-heading page-heading--back' },
+      h('div', { class: 'page-heading-text' }, h('div', { class: 'page-title-row' }, h('h1', { class: 'page-title', tabindex: '-1', text: title })), subtitle && h('p', { class: 'page-subtitle', text: subtitle })),
+      back(),
+    );
+  }
+
+  function render() {
+    if (failure) {
+      fill(container, heading(t('Towarzysz'), null), systemPanel(failure.message));
+      return;
+    }
+    if (!companions) {
+      fill(container, heading(t('Towarzysz'), null), h('p', { class: 'muted', text: t('Wczytywanie towarzyszy…') }));
+      return;
+    }
+    const companion = current();
+    if (!companion) {
+      fill(container, heading(t('Towarzysz'), null), systemPanel(t('Tego towarzysza nie ma już w Kwaterach.')), h('a', { class: 'button button--world', href: QUARTERS, text: t('Do Kwater') }));
+      return;
+    }
+    fill(
+      container,
+      heading(companion.name, t('{className} · poz. {level} · poz. klasy {classLevel}', { className: classLine(companion), level: formatNumber(companion.level), classLevel: formatNumber(companion.classLevel) })),
+      h(
+        'div',
+        { class: 'companion-page' },
+        h('div', { class: 'companion-side' }, gearCard(companion), skillsCard(companion)),
+        h('div', { class: 'companion-main' }, statusCard(companion, apply), statsCard(companion)),
+      ),
+    );
+  }
+
+  // Its equipment as the character's Ekwipunek: the forest in the
+  // portrait's frame and over it, where the character's whole figure
+  // stands, the companion's bust, big, filling the frame, never a whole
+  // figure (the author, 1.12.2026: „te portrety towarzyszy są tragiczne,
+  // trzeba je poprawić jakoś najlepiej usunąć i zostawic same popiersia -
+  // tak odroznic od gracza”, and on mock-up 1304: „usuwamy portret i
+  // dajemy duże popiersie”), so it tells at a glance from the character's
+  // own Ekwipunek; the slots in two columns over it, the character's own
+  // order (data/slots.json) without the Rdzeń.
+  function gearCard(companion) {
+    const bust = companionBust(companion.classId, companion.appearance);
+    const scenery = portrait(companion.classId, { figure: false });
+    scenery.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    const slots = state.content.slots.filter((slot) => companion.wear.some((place) => place.slot === slot.id));
+    const column = (side) =>
+      h(
+        'div',
+        { class: `slots slots--${side}` },
+        slots.filter((slot) => slot.column === side).map((slot) => slotButton(companion, slot, companion.wear.find((place) => place.slot === slot.id)?.item ?? null)),
+      );
+    return h(
+      'section',
+      { class: 'card companion-gear', 'aria-labelledby': 'companion-gear-title', 'data-guide': 'companion-gear' },
+      h('h2', { class: 'card-title', id: 'companion-gear-title', text: t('Ekwipunek') }),
+      h(
+        'div',
+        { class: 'portrait-wrap' },
+        h(
+          'div',
+          { class: 'portrait companion-portrait' },
+          h('div', { class: 'portrait-art' }, scenery),
+          bust && h('div', { class: 'companion-portrait-stage', 'aria-hidden': 'true' }, bust),
+          column('left'),
+          column('right'),
+        ),
+      ),
+      h('p', { class: 'muted small', text: t('Stuknij miejsce, żeby założyć przedmiot z plecaka, ulepszyć go albo zdjąć.') }),
+      companion.away && h('p', { class: 'muted', text: companion.away }),
+    );
+  }
+
+  function slotButton(companion, slot, item) {
+    const fitting = companion.wearable.filter((itemId) => bagItem(itemId)?.slot === slot.id).length;
+    if (!item) {
+      return h(
+        'button',
+        {
+          type: 'button',
+          class: `slot slot--empty${fitting > 0 ? ' slot--fits' : ''}`,
+          'data-guide': `companion-slot-${slot.id}`,
+          'aria-label': t('{slot}: pusty slot', { slot: slot.name }),
+          onClick: () => slotSheet(companion.id, slot.id),
+        },
+        icon(SLOT_ICONS[slot.id], { size: 24 }),
+      );
+    }
+    return itemTip(
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'slot',
+          'data-guide': `companion-slot-${slot.id}`,
+          vars: { '--rarity': item.color },
+          'aria-label': `${slot.name}: ${itemTitle(item)}, ${item.rarityName}`,
+          onClick: () => slotSheet(companion.id, slot.id),
+        },
+        itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
+        upgradeBadge(item),
+        slotGem(item.gem),
+      ),
+      item,
+    );
+  }
+
+  // A slot under a tap, as the character's own (screens/character.js): the
+  // item it wears there with its card, the line of who pays for its
+  // upgrades, the Kowadło and "Zdejmij"; then the bag's items for the slot,
+  // those it can put on first, each unfolding its comparison with the item
+  // worn and, asked of the server once, what it would change in the
+  // companion's numbers, with "Załóż"; those it cannot put on yet greyed,
+  // with why. While the companion is away on an exploration its gear waits
+  // for its return. `anvil`: the Kowadło open, as after a try.
+  function slotSheet(companionId, slotId, anvil = false) {
+    const companion = current();
+    if (!companion) {
+      closeSheet();
+      return;
+    }
+    const slot = state.content.slots.find((one) => one.id === slotId);
+    const worn = companion.wear.find((place) => place.slot === slotId)?.item ?? null;
+    const away = Boolean(companion.away);
+    const wearable = companion.wearable.map(bagItem).filter((item) => item?.slot === slotId);
+    const later = companion.later.map((one) => ({ item: bagItem(one.id), block: one.block })).filter((one) => one.item?.slot === slotId);
+    const send = async (choices) => {
+      try {
+        const answer = await call('POST', '/api/settlement/companion-upgrade', { companionId, slot: slotId, roll: worn.roll, ...choices });
+        apply(answer);
+        return answer;
+      } catch (error) {
+        if (error.status === 409) load();
+        throw error;
+      }
+    };
+    const reopen = (done, answer) => {
+      const after = answer.settlement?.companions.hired.find((one) => one.id === companionId);
+      if (after?.wear.find((place) => place.slot === slotId)?.item) slotSheet(companionId, slotId, true);
+      else closeSheet();
+    };
+    const takeOff = (event) =>
+      withButton(event.currentTarget, async () => {
+        apply(await call('POST', '/api/settlement/unequip', { companionId, slot: slotId }));
+        closeSheet();
+        toast(t('{name} wraca do plecaka.', { name: worn.name }));
+      });
+    const put = (item) => (event) =>
+      withButton(event.currentTarget, async () => {
+        apply(await call('POST', '/api/settlement/equip', { companionId, itemId: item.id }));
+        closeSheet();
+        toast(t('{name} nosi teraz: {item}.', { name: companion.name, item: item.name }));
+      });
+    const choice = (item) => {
+      const preview = h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
+      const mark = h('span', { class: 'companion-verdict' });
+      let asked = false;
+      const ask = async () => {
+        if (asked) return;
+        asked = true;
+        try {
+          const answer = await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(companionId)}&itemId=${encodeURIComponent(item.id)}`);
+          fillPreview(preview, answer);
+          const verdict = verdictMark(answer.verdict);
+          if (verdict) mark.replaceChildren(verdict);
+        } catch {
+          asked = false;
+          fill(preview);
+        }
+      };
+      const details = h(
+        'details',
+        { class: 'wear-choice', open: wearable.length === 1, onToggle: (event) => event.currentTarget.open && ask() },
+        h('summary', {}, h('span', { class: 'item-row wear-choice-row' }, itemSummary(item, { stats: true }), mark, h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' }))),
+        h(
+          'div',
+          { class: 'wear-choice-body' },
+          worn
+            ? compareTable(item, worn, { title: t('Porównanie z tym, co nosi {name}', { name: companion.name }), wornLabel: t('Nosi'), counted: {} })
+            : h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) }),
+          preview,
+          h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Załóż'), disabled: away, onClick: put(item) })),
+        ),
+      );
+      if (wearable.length === 1) ask();
+      return details;
+    };
+    const greyed = ({ item, block }) =>
+      h('div', { class: 'item-row slot-later' }, h('span', { class: 'slot-later-text' }, itemSummary(item, { stats: true }), h('span', { class: 'slot-later-why', text: laterText(item, block) })));
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('{slot}: {name}', { slot: slot.name, name: companion.name }) }),
+      worn
+        ? [
+            itemDetails(worn),
+            h('p', { class: 'muted', text: companion.wornBy }),
+            anvilSection(worn, away, anvil, { send, reopen }),
+            h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zdejmij'), disabled: away, onClick: takeOff })),
+          ]
+        : h('p', { class: 'sheet-text', text: t('Pusty slot.') }),
+      away && h('p', { class: 'muted', text: companion.away }),
+      h(
+        'section',
+        { class: 'slot-choices', 'aria-label': t('Z plecaka na to miejsce') },
+        h('p', { class: 'compare-title', text: t('Z plecaka na to miejsce') }),
+        wearable.length === 0 && later.length === 0
+          ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotu do tego slotu.') })
+          : [
+              wearable.length > 0 && h('ul', { class: 'item-list' }, wearable.map((item) => h('li', {}, choice(item)))),
+              later.length > 0 && [h('p', { class: 'muted slot-later-title', text: t('Jeszcze ich nie założy:') }), h('ul', { class: 'item-list' }, later.map((one) => h('li', {}, greyed(one))))],
+            ],
+        h('p', {
+          class: 'muted small',
+          text:
+            companion.appearance === 'female'
+              ? t('To, co nosiła w tym miejscu, wróci do plecaka. Przy odprawie odda wszystko, co od Ciebie dostała.')
+              : t('To, co nosił w tym miejscu, wróci do plecaka. Przy odprawie odda wszystko, co od Ciebie dostał.'),
+        }),
+      ),
+    );
+  }
+
+  // What putting the item on changes in the companion's numbers (the
+  // server's companionPreview): the verdict on the whole, then each number
+  // that changes.
+  function fillPreview(box, { changes, verdict }) {
+    const rows = Object.entries(changes);
+    fill(
+      box,
+      h('p', { class: 'compare-title', text: t('Po założeniu') }),
+      h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICT_LINES[verdict]) }),
+      rows.length > 0 &&
+        h(
+          'ul',
+          { class: 'preview-list' },
+          rows.map(([key, change]) => {
+            const [label, unit] = changeName(key);
+            return h(
+              'li',
+              { class: change > 0 ? 'preview-up' : 'preview-down' },
+              h('span', { text: label }),
+              h('span', { class: 'num', text: `${change > 0 ? '+' : '−'}${formatPrecise(Math.abs(change))}${unit}` }),
+            );
+          }),
+        ),
+    );
+  }
+
+  render();
+  load();
+  return {
+    update: () => {
+      if (!gone) render();
+    },
+    unmount() {
+      gone = true;
+    },
+  };
+}

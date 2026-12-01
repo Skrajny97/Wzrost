@@ -136,9 +136,12 @@ describe("the engine's errors, by their text or their shape", () => {
     assert.equal(english(imbueBlock({ ...item, slot: 'ring' }, 'fire', { gold: 0, materials: {} }, pl).message), 'An element can be enchanted only into a weapon or body armour.');
     const companion = { classId: 'warrior', level: 1 };
     const block = companionWearBlock(companion, { ...item, base: 'broadsword' }, pl);
-    assert.equal(block.message, `Ten przedmiot towarzysz założy od poziomu ${pl.basesById.broadsword.classLevel}.`);
-    assert.equal(english(block.message), `The companion can wear this item from level ${pl.basesById.broadsword.classLevel}.`);
-    assert.equal(english(companionWearBlock(companion, { ...item, slot: 'feet' }, pl).message), 'A companion wears only a weapon, armour and one piece of jewellery: an amulet, a ring or a talisman.');
+    assert.equal(block.message, `Ten przedmiot towarzysz założy od poziomu klasy ${pl.basesById.broadsword.classLevel}.`);
+    assert.equal(english(block.message), `The companion can wear this item from class level ${pl.basesById.broadsword.classLevel}.`);
+    // Every slot of the character's but the Rdzeń (1287 B; before: a weapon,
+    // armour and one piece of jewellery).
+    assert.equal(companionWearBlock(companion, { ...item, slot: 'feet', base: 'boots' }, pl), null);
+    assert.equal(english(companionWearBlock(companion, { ...item, slot: 'core' }, pl).message), 'The companion wears no items in this slot.');
   });
 });
 

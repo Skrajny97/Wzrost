@@ -21,12 +21,17 @@ const near = (actual, expected, within) => assert.ok(Math.abs(actual - expected)
 
 // A realistic player of tools/difficulty-sim.mjs in the newest place of its
 // level: its gear set and companions by `build`, the healing potions it
-// takes on a 4-hour exploration, also by id.
+// takes on a 4-hour exploration, also by id. Its companions with the gear
+// they come with from the Karczma (a common weapon and body armour): since
+// 1287 B (1.12.2026) companions with the player's hand-me-downs in all nine
+// slots hardly ever let an exploration end in a faint (at 300 about 1% on 4
+// hours), so they would leave the estimate nothing to measure; with the
+// Karczma's gear about 2% at 100 and 19% at 300 still do.
 function realistic(classId, level, build) {
   const area = newestArea(level, content);
   const local = withArea(area, content);
   const one = playerOf('realistic', classId, level, local, build % 8);
-  const companions = companionsOf(one.plan, level, build, local);
+  const companions = companionsOf({ ...one.plan, companionGear: 'starting', companionUpgrade: 0 }, level, build, local);
   const kit = roadKit(one.plan, area, 240, local);
   const [id] = Object.keys(kit.potions);
   const healing = { count: kit.potions[id], amount: local.potionsById[id].effect.heal, below: kit.healBelow, potions: kit.potions };

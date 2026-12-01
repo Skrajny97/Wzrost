@@ -154,7 +154,11 @@ describe('mana between the fights of an exploration (1220 B)', () => {
     const level = 100;
     // A Trudna wyprawa: since the weaker creatures (24.11.2026) a plain
     // exploration of the newest place hardly ever ends in a faint at this
-    // level, with or without the mana potions counted.
+    // level, with or without the mana potions counted. The companions with
+    // the gear they come with from the Karczma: since 1287 B (1.12.2026)
+    // those with the player's hand-me-downs in all nine slots keep even a
+    // Trudna wyprawa of this level from ending in a faint, so the mana
+    // potions would change nothing to measure.
     const hard = true;
     let estimate = 0;
     let real = 0;
@@ -169,7 +173,7 @@ describe('mana between the fights of an exploration (1220 B)', () => {
       const area = newestArea(level, content);
       const local = withArea(area, content);
       const one = playerOf('realistic', classId, level, local, build);
-      const companions = companionsOf(one.plan, level, build, local);
+      const companions = companionsOf({ ...one.plan, companionGear: 'starting', companionUpgrade: 0 }, level, build, local);
       const kit = roadKit(one.plan, area, 240, local);
       const [id] = Object.keys(kit.potions);
       const potions = { ...kit.potions, 'greater-mana': 10 };

@@ -342,12 +342,11 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
   ];
 }
 
-// An item beside what a companion who can put it on wears in its place
-// (its weapon, its armour, or its one piece of jewellery for an amulet, a
-// ring or a talisman), as "Załóż z plecaka" in the Kwatery compares them;
-// the Skrzynia Gildii's cards too (guild-chest.js).
+// An item beside what a companion who can put it on wears in its slot, as
+// the companion's page compares them (companion-page.js); the Skrzynia
+// Gildii's cards too (guild-chest.js).
 export function companionCompare(companion, item) {
-  const worn = (companion.wear.find((place) => place.slot === item.slot) ?? companion.wear.find((place) => place.slot === 'jewelry'))?.item ?? null;
+  const worn = companion.wear.find((place) => place.slot === item.slot)?.item ?? null;
   return worn
     ? compareTable(item, worn, { title: t('Porównanie z tym, co nosi {name}', { name: companion.name }), wornLabel: t('Nosi'), counted: {} })
     : h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) });
@@ -1126,7 +1125,7 @@ export function mountMarket(holder) {
       lists.length > 0 && h('div', { class: 'market-choices' }, lists),
       // Who a companion is and what it wears, as the list holds only what
       // it can put on now.
-      companion && h('p', { class: 'muted market-who', text: t('{className}, poz. {level}. Nosi broń, pancerz i jedną sztukę biżuterii.', { className: companion.className, level: companion.level }) }),
+      companion && h('p', { class: 'muted market-who', text: t('{className}, poz. {level}. Nosi przedmioty w tych samych miejscach co postać, poza Rdzeniem.', { className: companion.className, level: companion.level }) }),
       (categories.length > 1 || view.category !== ALL) &&
         h(
           'div',
