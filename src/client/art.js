@@ -173,6 +173,57 @@ export const SPRITES = {
       'heaven-sword-female': 50, 'heaven-sword-male': 52, 'all-seeing-female': 48, 'all-seeing-male': 49, 'soul-lord-female': 48,
       'soul-lord-male': 48, 'navia-emperor-female': 50, 'navia-emperor-male': 51, 'dark-king-female': 50, 'dark-king-male': 49,
     },
+    // `faceCentres`: the face's middle both ways, [x, y], where a round icon
+    // centres the head and shoulders (the Labirynt's fighters; art.js,
+    // portraitFace), measured on the face's skin, what differs between two
+    // skin tones of a look: x the middle of its first rows, y about the
+    // nose; under a mask or a closed helmet, the head's top and 16 rows;
+    // night-dancer-female's by eye, below the dagger held above her head.
+    faceCentres: {
+      'warrior-female': [51, 22], 'warrior-male': [51, 25], 'archer-female': [52, 22], 'archer-male': [54, 27], 'mage-female': [52, 20],
+      'mage-male': [50, 26], 'cleric-female': [50, 22], 'cleric-male': [51, 26], 'shadow-female': [50, 20], 'shadow-male': [53, 18],
+      'guardian-female': [51, 28], 'guardian-male': [49, 30], 'sniper-female': [45, 21], 'sniper-male': [47, 24], 'ice-lord-female': [49, 25],
+      'ice-lord-male': [46, 29], 'priest-female': [51, 22], 'priest-male': [50, 23], 'assassin-female': [54, 22], 'assassin-male': [53, 20],
+      'barbarian-female': [56, 24], 'barbarian-male': [57, 22], 'gladiator-female': [52, 32], 'gladiator-male': [52, 38],
+      'storm-archer-female': [46, 24], 'storm-archer-male': [52, 22], 'hunter-female': [49, 23], 'hunter-male': [51, 31],
+      'elementalist-female': [54, 18], 'elementalist-male': [50, 26], 'arcanist-female': [49, 20], 'arcanist-male': [53, 23],
+      'healer-female': [46, 25], 'healer-male': [44, 24], 'inquisitor-female': [44, 20], 'inquisitor-male': [48, 20], 'poisoner-female': [53, 19],
+      'poisoner-male': [51, 20], 'night-dancer-female': [50, 29], 'night-dancer-male': [50, 19], 'berserker-female': [51, 21],
+      'berserker-male': [50, 26], 'arena-champion-female': [51, 30], 'arena-champion-male': [50, 20], 'bastion-female': [48, 26],
+      'bastion-male': [46, 26], 'marksman-female': [47, 21], 'marksman-male': [48, 14], 'thunder-lord-female': [51, 24],
+      'thunder-lord-male': [52, 23], 'master-hunter-female': [52, 31], 'master-hunter-male': [50, 23], 'archmage-female': [49, 26],
+      'archmage-male': [52, 22], 'winter-lord-female': [52, 34], 'winter-lord-male': [49, 19], 'druid-female': [51, 30], 'druid-male': [48, 24],
+      'miracle-worker-female': [48, 24], 'miracle-worker-male': [43, 27], 'grand-inquisitor-female': [51, 18], 'grand-inquisitor-male': [48, 24],
+      'high-priest-female': [51, 28], 'high-priest-male': [49, 26], 'kingslayer-female': [56, 27], 'kingslayer-male': [54, 19],
+      'necromancer-female': [45, 32], 'necromancer-male': [50, 24], 'phantom-female': [49, 28], 'phantom-male': [46, 38],
+      'horde-slayer-female': [49, 32], 'horde-slayer-male': [50, 22], 'arena-legend-female': [50, 32], 'arena-legend-male': [50, 32],
+      'colossus-female': [50, 27], 'colossus-male': [48, 27], 'bow-master-female': [50, 28], 'bow-master-male': [52, 25],
+      'perun-chosen-female': [51, 26], 'perun-chosen-male': [51, 23], 'wild-lord-female': [52, 30], 'wild-lord-male': [50, 27],
+      'elemental-avatar-female': [54, 26], 'elemental-avatar-male': [52, 20], 'frost-monarch-female': [52, 30], 'frost-monarch-male': [51, 26],
+      'archdruid-female': [54, 36], 'archdruid-male': [50, 36], 'saint-female': [48, 30], 'saint-male': [52, 26], 'demon-slayer-female': [52, 19],
+      'demon-slayer-male': [53, 19], 'prophet-female': [49, 20], 'prophet-male': [50, 22], 'godslayer-female': [50, 20], 'godslayer-male': [52, 22],
+      'lich-female': [52, 32], 'lich-male': [51, 29], 'shadow-lord-female': [51, 23], 'shadow-lord-male': [50, 22], 'ravager-female': [51, 31],
+      'ravager-male': [50, 21], 'immortal-female': [50, 28], 'immortal-male': [51, 27], 'titan-female': [52, 29], 'titan-male': [52, 26],
+      'celestial-archer-female': [49, 24], 'celestial-archer-male': [52, 26], 'thunderer-female': [51, 30], 'thunderer-male': [50, 30],
+      'beast-lord-female': [50, 32], 'beast-lord-male': [50, 34], 'primordial-female': [53, 26], 'primordial-male': [52, 24],
+      'frost-god-female': [50, 34], 'frost-god-male': [50, 28], 'elder-druid-female': [51, 36], 'elder-druid-male': [51, 36],
+      'archangel-female': [47, 32], 'archangel-male': [48, 28], 'heaven-avenger-female': [50, 28], 'heaven-avenger-male': [51, 24],
+      'seer-female': [51, 28], 'seer-male': [52, 22], 'soul-reaper-female': [46, 19], 'soul-reaper-male': [52, 23], 'navia-king-female': [52, 34],
+      'navia-king-male': [52, 30], 'dark-prince-female': [50, 26], 'dark-prince-male': [50, 22], 'unstoppable-female': [52, 35],
+      'unstoppable-male': [52, 32], 'gods-champion-female': [50, 36], 'gods-champion-male': [52, 32], 'world-shield-female': [51, 34],
+      'world-shield-male': [52, 28], 'star-lord-female': [50, 30], 'star-lord-male': [48, 29], 'perun-son-female': [48, 32],
+      'perun-son-male': [50, 28], 'hunt-god-female': [52, 32], 'hunt-god-male': [51, 26], 'demiurge-female': [48, 38], 'demiurge-male': [50, 34],
+      'winter-incarnate-female': [50, 28], 'winter-incarnate-male': [52, 26], 'wilds-father-female': [51, 36], 'wilds-father-male': [51, 30],
+      'seraph-female': [49, 34], 'seraph-male': [50, 34], 'heaven-sword-female': [51, 26], 'heaven-sword-male': [52, 26],
+      'all-seeing-female': [49, 36], 'all-seeing-male': [50, 35], 'soul-lord-female': [48, 28], 'soul-lord-male': [48, 30],
+      'navia-emperor-female': [50, 27], 'navia-emperor-male': [51, 33], 'dark-king-female': [50, 34], 'dark-king-male': [50, 28],
+      'skin-night-raven-female': [51, 30], 'skin-night-raven-male': [52, 26], 'skin-forest-lord-female': [50, 30], 'skin-forest-lord-male': [50, 30],
+      'skin-perun-female': [51, 32], 'skin-perun-male': [50, 32], 'skin-dawn-female': [49, 30], 'skin-dawn-male': [53, 26],
+      'skin-eclipse-female': [52, 27], 'skin-eclipse-male': [52, 23], 'skin-winter-warrior-female': [50, 28], 'skin-winter-warrior-male': [50, 26],
+      'skin-winter-archer-female': [50, 22], 'skin-winter-archer-male': [50, 22], 'skin-winter-mage-female': [52, 27],
+      'skin-winter-mage-male': [52, 27], 'skin-winter-cleric-female': [50, 29], 'skin-winter-cleric-male': [50, 26],
+      'skin-winter-shadow-female': [50, 20], 'skin-winter-shadow-male': [50, 21],
+    },
     perches: {
       'warrior-female': [32, 38], 'warrior-male': [34, 40], 'archer-female': [34, 41], 'archer-male': [35, 36], 'mage-female': [34, 41],
       'mage-male': [33, 44], 'cleric-female': [32, 40], 'cleric-male': [34, 41], 'shadow-female': [33, 39], 'shadow-male': [35, 36],
@@ -727,6 +778,14 @@ export const SPRITES = {
     width: 96,
     height: 128,
     ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
+    // `faceCentres`: the face's middle, [x, y], halfway between the eyes and
+    // the mouth, read off each bust, where its round icon centres it
+    // (companionFace); archer-female's a little right of her face, which
+    // keeps the arrows the bust's edge cuts off outside the circle.
+    faceCentres: {
+      'warrior-female': [57, 51], 'warrior-male': [42, 44], 'archer-female': [45, 45], 'archer-male': [59, 51], 'mage-female': [58, 54],
+      'mage-male': [68, 51], 'cleric-female': [57, 43], 'cleric-male': [56, 52], 'shadow-female': [58, 55], 'shadow-male': [57, 53],
+    },
   },
   // The companions' whole figures for fights (the author: "Do popiersi
   // towarzyszy trzeba też wygenerować portrety do walki"), in the class
@@ -1173,6 +1232,46 @@ export function portraitSprite(classId, appearance, { bust = false, skin, evolut
     decoding: 'async',
     draggable: 'false',
   });
+}
+
+// A face in a small round icon (the Labirynt's fighters): the picture
+// scaled down until `span` of its pixels fill the circle, moved so that the
+// face's middle ([x, y], `faceCentres`) is in the circle's middle both ways,
+// so that the head and shoulders show whole. The icon's box is the circle,
+// with position: relative and its overflow hidden (styles.css,
+// .sprite--face); the sizes are its shares, so a ring of any size fits.
+function faceImage(src, { width, height }, [x, y], span) {
+  const share = (value) => `${((value / span) * 100).toFixed(3)}%`;
+  return h('img', {
+    src,
+    alt: '',
+    width,
+    height,
+    class: 'sprite sprite--face',
+    style: { width: share(width), height: share(height), left: `calc(50% - ${share(x)})`, top: `calc(50% - ${share(y)})` },
+    decoding: 'async',
+    draggable: 'false',
+  });
+}
+// The character's face in a round icon (faceImage): its look's portrait in
+// its skin tone, 52 of the portrait's pixels across the circle, or null
+// for a look without one. A look not measured yet takes its `faces` x and
+// the row where a figure's face usually is.
+export function portraitFace(classId, appearance, { skin, evolution, outfit } = {}) {
+  const id = lookId('portraits', classId, appearance, evolution, outfit);
+  if (!id) return null;
+  const file = toned.has(id) ? toneFile(id, skin) : id;
+  const { width, faces, faceCentres } = SPRITES.portraits;
+  return faceImage(`/art/portraits/${file}.png`, SPRITES.portraits, faceCentres[id] ?? [faces[id] ?? width / 2, 22], 52);
+}
+// A companion's face in a round icon: its own bust, 90 of the bust's pixels
+// across, which keeps the bust's cut edges outside the circle, or null
+// while it has none.
+export function companionFace(classId, appearance) {
+  const id = `${classId}-${appearance}`;
+  if (!available.companions.has(id)) return null;
+  const { width, height, faceCentres } = SPRITES.companions;
+  return faceImage(`/art/companions/${id}.png`, SPRITES.companions, faceCentres[id] ?? [width / 2, height * 0.4], 90);
 }
 
 // Where a pet perches on the portrait of a look (SPRITES.portraits.perches),

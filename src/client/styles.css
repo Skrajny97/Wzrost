@@ -25180,6 +25180,7 @@ button.core-socket:focus-visible {
 }
 
 .labyrinth-fighter-face {
+  position: relative;
   display: grid;
   place-items: center;
   width: 40px;
@@ -25191,11 +25192,12 @@ button.core-socket:focus-visible {
   color: var(--text-muted);
 }
 
-.labyrinth-fighter-face .sprite--bust {
-  width: 100%;
-  height: 100%;
-  object-fit: none;
-  image-rendering: pixelated;
+/* A face in a round icon (art.js, faceImage): the picture scaled down to
+   the head and shoulders and moved so that the face is in the circle's
+   middle; its size and place come with it, as shares of the circle. */
+.sprite--face {
+  position: absolute;
+  max-width: none;
 }
 
 .labyrinth-fighter-bar {
@@ -25871,6 +25873,9 @@ button.core-socket:focus-visible {
 }
 
 .lab-party--face > * {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 56%;
   height: 56%;
   overflow: hidden;
