@@ -3384,6 +3384,10 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.77 (1.12.2026): Google Play dopuszczony w zasadach bezpieczeństwa strony
+
+Dzięki komunikatowi z 0.5.74 widać, czemu okno Google Play się nie otwierało: „RangeError: Failed to construct 'PaymentRequest': https://play.google.com/billing payment method identifier violates Content Security Policy.” Chrome sprawdza adres metody płatności z zasadami `connect-src` strony, a te dopuszczały tylko adres gry. `src/client/_headers` dopuszcza teraz w `connect-src` także `https://play.google.com`. Reszta zasad się nie zmienia, a strona sama nic z tego adresu nie pobiera.
+
 ## Wersja 0.5.76 (1.12.2026): Ozdoby Obozu na zawsze i zimowy wygląd gry
 
 Autor (1.12.2026): „A i te ozdoby co wchodzą do Obozu to trzeba bedzię w Obozie zrobić na nie osobny moduł rozwijany z opcją włączania konkretnych ozdób i wyłączania jak ktoś je zdobędzie.”, potem: „Nieeee, chcemy by gracz zdobywał te ozdobę tego dnia jesli sie zaloguje i zostaje ona z nim na zawsze” i „Dodatkowo jeśli gracz zdobędzie wszystkie okienka od 1 do 24 grudnia to powinien móc przełączać tryb gry na zimowy jeśli chce (w sensie wygląd Osady, Obozu itp. bez mechanik gry”.
