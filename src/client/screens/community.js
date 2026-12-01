@@ -30,6 +30,12 @@
 // sheet: report it, or hide that player's messages. The moderation (the
 // admin and the moderators, marked by their names) also takes it down or
 // silences its writer there, and has the reports in a sheet of their own.
+// A tap on one's own message opens its sheet with "Usuń wiadomość", which
+// takes it down for everyone once the player says so again (1.12.2026, the
+// author: „Potrzebujemy możliwości usuwania wiadomości na czacie”;
+// src/server/chat.js, deleteChat). While something is typed in the line,
+// a counter on its upper edge says how many signs of the most it holds are
+// used, counted as the server counts them (../chat-length.js).
 // The rules come before the first message, and the hidden players wait over
 // the chat to be shown again. The chat reaches down to the bottom bar, so
 // the line to write in stays at the bottom of the screen, the messages right
@@ -77,6 +83,7 @@ import {
   setChatMuted,
 } from '../chat-news.js';
 import { accountNameHint } from '../account-name.js';
+import { chatLength, lengthState } from '../chat-length.js';
 import { discordButton } from '../discord.js';
 import { language, t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
@@ -86,7 +93,7 @@ import { linkedText } from '../links.js';
 import { slideInRow } from '../slide-row.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state } from '../state.js';
-import { closeSheet, framedName, guildTag, openSheet, pageHeading, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, framedName, guildTag, openSheet, pageHeading, toast, withButton } from '../ui.js';
 import { itemDetails, itemSummary } from './character.js';
 import { mountFame } from './fame.js';
 import { mountFriends } from './friends.js';
@@ -384,8 +391,11 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // in sight however far the messages go.
   const pinBar = h('div', { class: 'chat-pin', hidden: true });
   const placeholder = () => (talk ? t('Do postaci {name}…', { name: talk.name }) : channel.items ? t('Napisz ofertę…') : t('Napisz wiadomość…'));
-  // The admin writes links too, their addresses beyond the length shown.
+  // The admin writes links too, their addresses beyond the length shown,
+  // and much longer messages (1.12.2026).
   const admin = Boolean(state.user?.author);
+  // The most signs a message may have as the chat shows it.
+  const limit = admin ? chat.adminMaxLength : chat.maxLength;
   const text = h('input', {
     type: 'text',
     id: `${id}-text`,
@@ -394,7 +404,28 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     enterkeyhint: 'send',
     placeholder: placeholder(),
     'aria-label': t('Wiadomość'),
+    'aria-describedby': `${id}-count`,
   });
+  // The signs used of the most a message may have, "123/500", while
+  // something is typed (the author, 1.12.2026: „powinien być licznik i
+  // gracza i admina ile znaków zużyto w trakcie pisania wiadomości”),
+  // counted as the server counts them (../chat-length.js): gold from 90%,
+  // red at the most. It sits on the line's upper edge, so it takes no room
+  // from the line or from Wyślij.
+  const counter = h('span', { class: 'chat-count', id: `${id}-count`, hidden: true });
+  function countSigns() {
+    const used = chatLength(text.value, admin);
+    const look = lengthState(used, limit);
+    counter.hidden = used === 0;
+    counter.classList.toggle('chat-count--near', look === 'near');
+    counter.classList.toggle('chat-count--full', look === 'full');
+    counter.textContent = used === 0 ? '' : `${used}/${limit}`;
+    // A line too narrow for it (the admin's in the Wymiana, with the pouch
+    // and the link beside it): the signs used alone, the colour still
+    // telling how near the most they are.
+    if (used > 0 && counter.offsetWidth > field.clientWidth - 8) counter.textContent = String(used);
+  }
+  const field = h('span', { class: 'chat-field' }, text, counter);
   const sendButton = h('button', { type: 'submit', class: 'button button--system chat-send', text: t('Wyślij') });
   const attachButton = h(
     'button',
@@ -425,6 +456,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
         if (!shown) return toast(words.noLabel);
         if (!/^https?:\/\/[^\s()]+$/i.test(target)) return toast(words.invalid);
         text.value = `${text.value.trim()} [${shown}](${target})`.trim();
+        countSigns();
         closeSheet();
         text.focus();
       },
@@ -451,7 +483,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   const attachedList = h('ul', { class: 'chat-attached', 'aria-label': t('Przedmioty i materiały w wiadomości') });
   // The names "@" suggests, over the line (see suggest below).
   const suggestions = h('ul', { class: 'chat-mentions', id: `${id}-mentions`, role: 'listbox', 'aria-label': tagWords.suggestions, hidden: true });
-  const formRow = h('div', { class: 'chat-form-row' }, bell.element, attachButton, linkButton, text, sendButton);
+  const formRow = h('div', { class: 'chat-form-row' }, bell.element, attachButton, linkButton, field, sendButton);
   const form = h(
     'form',
     {
@@ -547,6 +579,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     if (!typed) return;
     const next = withMention(text.value, typed.start, text.selectionStart ?? text.value.length, person.name);
     text.value = next.value;
+    countSigns();
     text.focus();
     text.setSelectionRange(next.caret, next.caret);
     chosen = 0;
@@ -557,6 +590,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   text.addEventListener('input', () => {
     chosen = 0;
     suggest();
+    countSigns();
   });
   text.addEventListener('click', suggest);
   text.addEventListener('keyup', (event) => {
@@ -586,6 +620,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   function tag(name) {
     if (talk && talk.name.toLowerCase() !== name.toLowerCase()) switchTo(chatTabs()[0], null);
     text.value = appendMention(text.value, name);
+    countSigns();
     closeSuggestions();
     if (!form.isConnected) {
       focusLine = true;
@@ -1011,7 +1046,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       ),
       // The admin's message with links: its words with the links to tap, and
       // a tap beside them opens what can be done with it. One's own message
-      // opens a sheet only where the player pins it (ownActions).
+      // opens its own sheet (ownActions).
       hasLink(message)
         ? h(
             'p',
@@ -1019,15 +1054,13 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
               class: 'chat-text chat-text--linked',
               onClick: (event) => {
                 if (event.target.closest('a')) return;
-                if (!message.own) actions(message);
-                else if (pinsHere()) ownActions(message);
+                if (message.own) ownActions(message);
+                else actions(message);
               },
             },
             linkedText(message.text).flatMap((part) => (typeof part === 'string' ? withTags(part, message) : [part])),
           )
-        : message.own && !pinsHere()
-          ? h('p', { class: 'chat-text' }, withTags(message.text, message))
-          : h('button', { type: 'button', class: 'chat-text chat-text--button', onClick: () => (message.own ? ownActions(message) : actions(message)) }, withTags(message.text, message)),
+        : h('button', { type: 'button', class: 'chat-text chat-text--button', onClick: () => (message.own ? ownActions(message) : actions(message)) }, withTags(message.text, message)),
       ...translation(message),
       message.items?.length > 0 &&
         h(
@@ -1129,13 +1162,6 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // Whether the player pins in the tab shown: the Gildia's, as its leader or
   // a deputy (canPin).
   const pinsHere = () => canPin && !talk && channel.id === GUILD.id;
-  // One's own messages drawn anew once the player comes to pin or pins no
-  // more (its role in the guild changed), as only then they open a sheet.
-  function redrawOwn() {
-    messages.forEach((message, index) => {
-      if (message.own && !message.system) list.children[index]?.replaceWith(messageItem(message));
-    });
-  }
 
   // The pinned message under the tabs, in the Gildia tab only: its writer's
   // name and its words, two lines at most, a tap showing them whole
@@ -1210,14 +1236,48 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   const pinAction = (message) =>
     pinsHere() && !message.system && (pin?.messageId === message.id ? unpinAction() : canWrite() && act(t('Przypnij'), () => pinMessage(message)));
 
-  // The sheet of one's own message in the Gildia tab, for its leader and
-  // deputies: "Przypnij" (or "Odepnij").
+  // The sheet of one's own message: "Przypnij" (or "Odepnij") where the
+  // player pins, and "Usuń wiadomość" (1.12.2026).
   function ownActions(message) {
     openSheet(
       h('h2', { class: 'sheet-title chat-sheet', text: message.name }),
-      h('p', { class: 'sheet-text chat-sheet-text', text: message.text }),
-      h('div', { class: 'chat-sheet-actions' }, pinAction(message)),
+      hasLink(message) ? h('p', { class: 'sheet-text chat-sheet-text' }, linkedText(message.text)) : h('p', { class: 'sheet-text chat-sheet-text', text: message.text }),
+      h('div', { class: 'chat-sheet-actions' }, pinAction(message), act(t('Usuń wiadomość'), () => deleteOwn(message), 'danger')),
     );
+  }
+
+  // One's own message taken down for everyone (src/server/chat.js,
+  // deleteChat), once the player says so again in the game's question: the
+  // others' pages drop it at their next asking, as one the moderation takes
+  // down, and a pin of it goes too.
+  async function deleteOwn(message) {
+    const sure = await confirmAction({
+      title: t('Usunąć wiadomość?'),
+      text:
+        pin?.messageId === message.id
+          ? t('Wiadomość zniknie z czatu u wszystkich i przestanie być przypięta. Tego nie da się cofnąć.')
+          : t('Wiadomość zniknie z czatu u wszystkich. Tego nie da się cofnąć.'),
+      confirmLabel: t('Usuń'),
+      danger: true,
+    });
+    if (!sure) return;
+    try {
+      await call('POST', '/api/chat/delete', { messageId: message.id });
+    } catch (problem) {
+      if (problem.code !== 'no_message') throw problem;
+      // Gone already (taken down by the moderation, or past the channel's
+      // last messages): off this page too, the server's words in a toast.
+      drop([message.id]);
+      render();
+      throw problem;
+    }
+    drop([message.id]);
+    if (pin?.messageId === message.id) {
+      pin = null;
+      pinned += 1;
+    }
+    render();
+    toast(t('Wiadomość usunięta.'));
   }
 
   // Each part changes only when what it shows changes, so the typed message,
@@ -1424,7 +1484,9 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                     dateTimeFormat.format(new Date(report.createdAt)),
                     t('zgłoszenia: {count}', { count: report.reports }),
                     report.private && t('prywatna'),
-                    report.hidden && t('ukryta do decyzji'),
+                    // Taken down by its writer since it was reported: it
+                    // stays down, so there is nothing to keep (deleteChat).
+                    report.deleted ? t('usunięta przez nadawcę') : report.hidden && t('ukryta do decyzji'),
                     report.mutedUntil && t('czat wyciszony {until}', { until: untilText(report.mutedUntil) }),
                   ]
                     .filter(Boolean)
@@ -1435,7 +1497,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                     'div',
                     { class: 'chat-report-actions' },
                     act(t('Usuń'), decision(report, 'hide'), 'danger', 'button--small'),
-                    act(t('Zostaw'), decision(report, 'keep'), 'world', 'button--small'),
+                    !report.deleted && act(t('Zostaw'), decision(report, 'keep'), 'world', 'button--small'),
                     act(t('Wycisz na dobę'), decision(report, 'muteDay'), 'world', 'button--small'),
                     act(t('Wycisz na stałe'), decision(report, 'muteForever'), 'danger', 'button--small'),
                   ),
@@ -1456,6 +1518,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       talk ? { with: talk.id, text: value } : { channel: channel.id, text: value, ...(items.length > 0 && { items }), ...(stacks.length > 0 && { stacks }) },
     );
     text.value = '';
+    countSigns();
     attached = [];
     goods = [];
     renderAttached();
@@ -1506,13 +1569,9 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       delay = chat.pollSeconds.max;
     } else {
       // The Gildia tab's pin, unless the player pinned or unpinned since it
-      // was asked for, and whether the player pins there, before the
-      // messages: one's own open a sheet only where one pins.
+      // was asked for, and whether the player pins there.
       if (askedPin === pinned) pin = answer.pin ?? null;
-      if (Boolean(answer.canPin) !== canPin) {
-        canPin = Boolean(answer.canPin);
-        redrawOwn();
-      }
+      canPin = Boolean(answer.canPin);
       drop(answer.hidden);
       const fresh = add(answer.messages);
       delay = fresh ? chat.pollSeconds.min : Math.min(delay + 2, chat.pollSeconds.max);

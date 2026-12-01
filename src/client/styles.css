@@ -8763,6 +8763,42 @@ a.camp-level-button {
   box-shadow: 0 0 0 1px var(--system);
 }
 
+/* The line to write in with the counter of its signs while something is
+   typed (1.12.2026): "123/500" on the line's upper edge, on the footer's
+   ground like a label over a frame, so it takes no room from the line or
+   Wyślij on the narrowest phone; muted, gold from 90% of the most, red at
+   it. */
+.chat-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.chat-count {
+  position: absolute;
+  top: -7px;
+  right: 6px;
+  padding: 0 4px;
+  background: var(--bg-deep);
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chat-count--near {
+  color: var(--gold);
+}
+
+.chat-count--full {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 /* The admin's links in a message and in "Co nowego?": the label (or the
    address, broken anywhere) underlined in the System's colour; the window
    "Dodaj link" with its two fields. */
@@ -9105,7 +9141,15 @@ a.camp-level-button {
   gap: 8px;
 }
 
+/* The words of a message in its sheet; the admin's longest (5000 signs,
+   1.12.2026) scroll in their own box, so the buttons under them, "Usuń
+   wiadomość" too, stay in sight. A player's message most often fits it
+   whole. */
 .chat-sheet-text {
+  max-height: 60vh;
+  max-height: 60dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   overflow-wrap: anywhere;
 }
 
@@ -20604,6 +20648,18 @@ button.tcard-slot {
 
 .side .chat-form input {
   width: 0;
+}
+
+/* The admin's row in the column holds the link too (and the pouch in the
+   Wymiana): its buttons narrower, as on the narrowest phones, so the line
+   and its counter keep their room. */
+.side .chat-form-row:has(.chat-link-add) {
+  gap: 6px;
+}
+
+.side .chat-form-row:has(.chat-link-add) .chat-bell,
+.side .chat-form-row:has(.chat-link-add) .chat-attach {
+  width: 40px;
 }
 
 /* Windows in the middle of the screen (475 A). */

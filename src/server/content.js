@@ -541,8 +541,10 @@ export function publicContent() {
     chat: {
       channels: chatChannels({ own: true }),
       maxLength: game.chat.rules.maxLength,
-      // The admin's messages with links (chat.js, cleanText) and its window
-      // "Dodaj link".
+      // The admin's: its words as shown (the counter by the line,
+      // chat-length.js), and with the addresses of its links (chat.js,
+      // cleanText), and its window "Dodaj link".
+      adminMaxLength: game.chat.rules.adminMaxLength,
       linkMaxLength: game.chat.rules.linkMaxLength,
       link: game.chat.texts.link,
       itemsMax: game.chat.rules.items,

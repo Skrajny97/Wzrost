@@ -6,7 +6,9 @@
 
 import { h } from './dom.js';
 
-const LINKED = /\[([^[\]]{1,80})\]\((https?:\/\/[^\s()]{1,500})\)|(https?:\/\/[^\s()]{1,500})/giu;
+// As the server reads them (ADMIN_LINK); the chat's counter counts a
+// labelled one as its label (chat-length.js).
+export const LINKED = /\[([^[\]]{1,80})\]\((https?:\/\/[^\s()]{1,500})\)|(https?:\/\/[^\s()]{1,500})/giu;
 
 export function linkedText(text, className = 'chat-link') {
   const parts = [];

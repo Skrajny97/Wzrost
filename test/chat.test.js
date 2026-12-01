@@ -123,7 +123,9 @@ describe('Czat', () => {
     const address = `https://insightrpg.com/${'a'.repeat(Math.ceil(linkMaxLength / 2))}`;
     assert.equal((await send(author, `[link](${address}) [link](${address})`)).data.error.code, 'too_long');
     assert.ok(linkMaxLength > adminMaxLength && adminMaxLength > maxLength);
-    assert.deepEqual([maxLength, adminMaxLength], [500, 1000]);
+    // 5000 for the admin since 1.12.2026 (the author: „admin powinien mieć
+    // nieograniczoną albo bardzo dużą liczbę znaków”), 6000 with addresses.
+    assert.deepEqual([maxLength, adminMaxLength, linkMaxLength], [500, 5000, 6000]);
     // Rude words go to stars around the links and in the labels, the
     // addresses keep their letters.
     const masked = await send(author, 'KURWA [KURWA](https://insightrpg.com/kurwa)');
