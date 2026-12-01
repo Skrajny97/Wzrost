@@ -1940,6 +1940,11 @@
       "id": "0.5.56",
       "title": "Wersja 0.5.56",
       "body": "- Rolnictwo: przy wyborze rośliny na grządkę widać, ile jej masz w Spiżarni, tak jak przy rybach."
+    },
+    {
+      "id": "0.5.57",
+      "title": "Wersja 0.5.57",
+      "body": "- Zaklinaczka: każde kolejne zaklęcie przedmiotu dalej kosztuje o 25% więcej, ale najwyżej dwa razy tyle co pierwsze. Afiksy do wyboru mają zawsze różne statystyki i żadna nie jest tą, którą zmieniasz, więc nie zobaczysz już „Siła i Siła”."
     }
   ]
 }

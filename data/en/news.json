@@ -1548,6 +1548,10 @@
     "0.5.56": {
       "title": "Version 0.5.56",
       "body": "- Farming: when you choose a crop for a plot, you see how many you have in the Pantry, as with fish."
+    },
+    "0.5.57": {
+      "title": "Version 0.5.57",
+      "body": "- Enchantress: each further enchantment of an item still costs 25% more, but at most twice the first price. The affixes offered always have different stats, never the one you are changing, so you will no longer see “Strength and Strength”."
     }
   }
 }
