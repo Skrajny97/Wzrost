@@ -30,7 +30,7 @@ import {
 import { acceptChatRules, blockInChat, chatPeople, chatReports, closeChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 import { acceptFriend, claimGifts, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { claimReferral, inviterView, referralView } from './referrals.js';
-import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt, setPartyMeal, setPartyPotions } from './parties.js';
+import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
 import { settlePartyEvents } from './party-events.js';
 import { enterTower, getTowers } from './towers.js';
 import { enterPortal, getPortals, sweepAllPortals, sweepPortal } from './portals.js';
@@ -140,7 +140,6 @@ import { claimCardArenaReward, getCardArena, playCardArenaTurn, redrawCardArena,
 import { ascendAtEnchantress } from './ascension.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithCompanion, deliverSettlementOrder, dismissCompanion, equipCompanion, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, trainCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
-import { claimMercenary, listMercenaries, offerMercenary, withdrawMercenary } from './mercenaries.js';
 import { buyFromTanner, sellToTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
 import { skipWithTimePoints } from './time.js';
@@ -363,11 +362,6 @@ const routes = [
   ['POST', '/api/settlement/wanted/reroll', rerollWanted],
   ['POST', '/api/settlement/hire', hireCompanion],
   ['POST', '/api/settlement/redraw', redrawCandidates],
-  // The Karczma's mercenaries (mercenaries.js).
-  ['GET', '/api/mercenaries', listMercenaries],
-  ['POST', '/api/mercenary/offer', offerMercenary],
-  ['POST', '/api/mercenary/withdraw', withdrawMercenary],
-  ['POST', '/api/mercenary/claim', claimMercenary],
   ['POST', '/api/settlement/stable', buyMount],
   ['GET', '/api/market', getMarket],
   // The Targowisko's Rejestr (market.js).
@@ -481,8 +475,6 @@ const routes = [
   ['POST', '/api/party/kick', kickFromParty],
   ['POST', '/api/party/lead', handPartyLead],
   ['POST', '/api/party/hunt', partyHunt],
-  ['PUT', '/api/party/potions', setPartyPotions],
-  ['PUT', '/api/party/meal', setPartyMeal],
   ['GET', '/api/towers', getTowers],
   ['GET', '/api/portals', getPortals],
   ['GET', '/api/guild', getGuild],

@@ -49,7 +49,7 @@ import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
 import { chronicle } from './guild-chronicle.js';
 import { boostsText, strikeKind, strikePlan, strikeView } from './guild-strike.js';
-import { attackBlocked, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requireNotExploring, requirePlayer, trophiesFor } from './characters.js';
+import { bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { guildOf } from './guilds.js';
@@ -186,13 +186,11 @@ function cardTexts() {
 
 // The Bestia for the card: the guild's beast of the week (none outside a
 // guild) with its monster, level, region and HP, and who felled it; the
-// attacks the character has left today, with the words of why it may not
-// attack at all while its `activity` is an offer or a service as a
-// mercenary (`attacks.blocked`, attackBlocked); the "Wkład tygodnia", who
+// attacks the character has left today; the "Wkład tygodnia", who
 // hit it with how much and how often, the most first (a character removed
 // since is left out; its damage stays off the bar); the character's own
 // part; the chests it may open; and the card's words.
-export async function beastView(db, row, now, activity = null) {
+export async function beastView(db, row, now) {
   const guild = await guildOf(db, row.id);
   const { current } = weeksAround(now);
   const day = questPeriod('daily', now, content()).key;
@@ -227,7 +225,7 @@ export async function beastView(db, row, now, activity = null) {
       members: beast.members,
       endsAt: current.endsAt,
     },
-    attacks: { left: Math.max(0, rules().attacksPerDay - used.results[0].count), perDay: rules().attacksPerDay, blocked: attackBlocked(activity, rules().texts.mercenary) },
+    attacks: { left: Math.max(0, rules().attacksPerDay - used.results[0].count), perDay: rules().attacksPerDay },
     contribution,
     own: { damage: own?.damage ?? 0, hits: own?.hits ?? 0 },
     chests: (await chestsOf(db, row, now)).map(({ week, fallen, share, item, until }) => ({ week, fallen, share, item, until })),
@@ -239,8 +237,8 @@ export async function beastView(db, row, now, activity = null) {
 // classes of the day, the rally and the podcięcia waiting on the beast
 // (strikeView, guild-strike.js); `strike` null outside a guild. Not for
 // the guild's dots (guild-todo.js), which need beastView alone.
-export async function beastPage(db, row, now, activity = null) {
-  const view = await beastView(db, row, now, activity);
+export async function beastPage(db, row, now) {
+  const view = await beastView(db, row, now);
   const guild = view.beast ? await guildOf(db, row.id) : null;
   if (!guild) return { ...view, strike: null };
   const beast = await db.prepare('SELECT id FROM guild_beasts WHERE guild_id = ? AND week = ?').bind(guild.id, view.beast.week).first();
@@ -250,7 +248,7 @@ export async function beastPage(db, row, now, activity = null) {
 // GET /api/guild/beast
 export async function getGuildBeast(context) {
   const { player } = await requireBeastPlayer(context);
-  return json(await beastPage(context.env.DB, player.row, context.now, player.activity));
+  return json(await beastPage(context.env.DB, player.row, context.now));
 }
 
 // POST /api/guild/beast/attack { kind }: one fight on the guild's beast, a
@@ -269,9 +267,6 @@ export async function attackGuildBeast(context) {
   const db = context.env.DB;
   const now = context.now;
   const kind = await strikeKind(context.request);
-  // A character offering itself as a mercenary, or serving, does not fight
-  // the beast (DECISIONS.md, "Najemnicy w Karczmie", 2).
-  if (player.activity?.kind === 'mercenary') requireNotExploring(player, now);
   const guild = await guildOf(db, row.id);
   if (!guild) throw new ApiError(409, 'no_guild', errors().noGuild);
   const day = questPeriod('daily', now, content()).key;
@@ -337,7 +332,7 @@ export async function attackGuildBeast(context) {
     },
     // The card the attack left, with its words for the page's toast.
     ...(card && { cards: card.cards }),
-    ...(await beastPage(db, row, now, player.activity)),
+    ...(await beastPage(db, row, now)),
   });
 }
 
@@ -407,6 +402,6 @@ export async function claimGuildBeastChest(context) {
       text: filled(rules().texts.opened, { contents }),
     },
     character: characterView(after, now),
-    ...(await beastPage(db, after.row, now, after.activity)),
+    ...(await beastPage(db, after.row, now)),
   });
 }

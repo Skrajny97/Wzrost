@@ -193,7 +193,7 @@ export const communityNewsText = () =>
       ? t('propozycja wymiany czeka')
       : t('trwa wymiana')
     : partyNews()
-        ? t('zaproszenie do drużyny czeka')
+        ? t('zaproszenie do przymierza czeka')
         : guildNews()
           ? t('zaproszenie do gildii czeka')
           : guildTodoNews()

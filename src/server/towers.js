@@ -39,6 +39,7 @@ import {
   artifactView,
   createRng,
   makeArtifact,
+  partyFits,
   sellPrice,
   towerArea,
   towerFight,
@@ -108,8 +109,10 @@ function entriesUsed(record, now) {
 }
 
 // Who climbs a tower beside the character: in the Wieża Drużyn the other
-// players of its Drużyna first, as they are (within the class levels'
-// spread, as every party is: parties.js), then its companions in the
+// players of its Drużyna first, as they are, those whose class levels fit
+// with its own (engine partyFits: since 1.12.2026 a member out of that
+// range stays in the party, and goes along neither on a trip nor here;
+// parties.js), then its companions in the
 // places left (a wounded one too: the tower takes nobody's HP), up to the
 // most fighters of `size`; in the Wieża Solo nobody. Since 10.11.2026 the
 // character goes in with its companions alone too (the author: „Wieża
@@ -127,7 +130,9 @@ async function climbersFor(db, player, tower) {
   const [least, most] = tower.size;
   if (most === 1) return { partners: [], companions: [], top, missing: null };
   const party = tower.members[1] > 1 ? await partyOf(db, row.id) : null;
-  const others = party ? (await Promise.all(party.memberIds.filter((id) => id !== row.id).map((id) => loadCharacter(db, id)))).filter(Boolean) : [];
+  const others = party
+    ? (await Promise.all(party.memberIds.filter((id) => id !== row.id).map((id) => loadCharacter(db, id)))).filter((other) => other && partyFits(row.class_level, other.row.class_level, content()))
+    : [];
   const partners = others.slice(0, Math.min(tower.members[1], most) - 1).map((other) => ({ id: other.row.id, name: other.row.name, level: other.row.level, character: engineCharacter(other.row), equipped: equippedItems(other) }));
   const places = Math.max(0, most - 1 - partners.length);
   // Those who go on explorations first, then the Kwatery's reserves.
@@ -136,9 +141,9 @@ async function climbersFor(db, player, tower) {
   const companions = hired.slice(0, places);
   const missing =
     1 + partners.length < tower.members[0]
-      ? t('Do Wieży Drużyn wchodzi się z drużyną: co najmniej {count} postacie graczy. Drużynę założysz w Społeczności.', { count: tower.members[0] })
+      ? t('Do Wieży Przymierzy wchodzi się z przymierzem: co najmniej {count} postacie graczy. Przymierze założysz w Społeczności.', { count: tower.members[0] })
       : 1 + partners.length + companions.length < least
-        ? t('Do Wieży Drużyn nie wchodzi się w pojedynkę: obok Ciebie musi walczyć co najmniej {count} z graczy Twojej Drużyny albo towarzyszy z Kwater. Drużynę założysz w Społeczności, a towarzysza zwerbujesz w Karczmie w Osadzie.', {
+        ? t('Do Wieży Przymierzy nie wchodzi się w pojedynkę: obok Ciebie musi walczyć co najmniej {count} z Twoich sprzymierzeńców albo towarzyszy z Kwater. Przymierze założysz w Społeczności, a towarzysza zwerbujesz w Karczmie w Osadzie.', {
             count: least - 1,
           })
         : null;

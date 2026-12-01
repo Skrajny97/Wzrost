@@ -241,7 +241,7 @@ describe('the Wyprawa Gildii through the API', () => {
       expedition.guardians.map((guardian) => [guardian.monsterId, guardian.level, guardian.state]),
       expeditionGuardians(expedition.land.id, content).map((guardian, index) => [guardian.monsterId, 45 + index, 'ahead']),
     );
-    assert.deepEqual(seen.attacks, { left: rules.attacksPerDay, perDay: rules.attacksPerDay, blocked: null });
+    assert.deepEqual(seen.attacks, { left: rules.attacksPerDay, perDay: rules.attacksPerDay });
     assert.equal(seen.contributor, false);
     assert.deepEqual(seen.contribution, []);
     assert.deepEqual(seen.chests, []);
@@ -298,9 +298,9 @@ describe('the Wyprawa Gildii through the API', () => {
     assert.equal((await first('SELECT SUM(minutes) AS total FROM guild_expedition_minutes')).total, 10);
   });
 
-  test('a Drużyna\'s trip counts for each member who went', async () => {
+  test('a Drużyna\'s trip counts for the one who set out: its copies add nothing (1.12.2026)', async () => {
     await view('lowczyni');
-    // Within the Drużyna's spread of class levels.
+    // Within the Drużyna's range of class levels.
     await run("UPDATE characters SET class_level = 40 WHERE name = 'Tropiciel'");
     const invited = await as('lowczyni', 'POST', '/api/party/invite', { name: 'Tropiciel' });
     assert.equal(invited.status, 200, JSON.stringify(invited.data).slice(0, 300));
@@ -309,16 +309,14 @@ describe('the Wyprawa Gildii through the API', () => {
     // (651 C), and a random one at level 40 without gear now and then does.
     const went = await as('lowczyni', 'POST', '/api/party/hunt', { areaId: 'windfalls-edge', minutes: 30 });
     assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 300));
+    assert.deepEqual(went.data.went, ['Tropiciel']);
     await as('lowczyni', 'POST', '/api/test/skip-time');
-    for (const login of ['lowczyni', 'tropiciel']) assert.equal((await as(login, 'POST', '/api/hunts/claim')).status, 200);
+    assert.equal((await as('lowczyni', 'POST', '/api/hunts/claim')).status, 200);
     const seen = await view('lowczyni');
-    assert.equal(seen.expedition.progress, 60);
+    assert.equal(seen.expedition.progress, 30);
     assert.deepEqual(
-      seen.contribution.map((entry) => [entry.name, entry.minutes]).sort(),
-      [
-        ['Tropiciel', 30],
-        ['Łowczyni', 30],
-      ],
+      seen.contribution.map((entry) => [entry.name, entry.minutes]),
+      [['Łowczyni', 30]],
     );
   });
 

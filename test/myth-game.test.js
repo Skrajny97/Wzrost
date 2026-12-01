@@ -9,7 +9,8 @@
 // fight (fightingClassLevel, the highest of a Drużyna's players), whatever
 // the creature's own level, and balance.rewards.lateRewards by the class
 // level of the character paid. Neither for one player with its companions
-// or a mercenary as a party, nor below class level 250 (612 C). The Bestia
+// (or the mercenary of an exploration from before 1.12.2026) as a party,
+// nor below class level 250 (612 C). The Bestia
 // Gildii and the cards of Talia Systemu keep their own measure.
 
 import assert from 'node:assert/strict';
@@ -103,7 +104,7 @@ describe('against a Drużyna\'s players fighting together, from class level 250'
     assert.deepEqual(monster(300, { classLevel: 249, players: 3 }), monster(300, { classLevel: 249 }));
   });
 
-  test('on a trip the highest class level of its roster decides, so nobody hides behind a lower leader; a mercenary is no player', () => {
+  test('on a trip the highest class level of its roster decides, so nobody hides behind a lower leader; the mercenary of an exploration from before 1.12.2026 is no player', () => {
     const player = (classId, id, classLevel) => ({ id, name: id, character: newCharacter(classId, { level: 245, classLevel }), equipped: [], hp: null, windows: {}, trophies: {} });
     const leader = player('warrior', 'lead', 249);
     const first = (extra) =>

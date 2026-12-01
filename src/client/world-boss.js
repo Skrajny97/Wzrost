@@ -215,9 +215,7 @@ export function worldBossCard({ onView } = {}) {
     );
   }
 
-  // The bar, and the fall or the attacks left today with "Atakuj"; shut,
-  // with the words of why, while the character offers itself or serves as
-  // a mercenary (attacks.blocked).
+  // The bar, and the fall or the attacks left today with "Atakuj".
   function fightPart() {
     const { boss, attacks, texts } = view;
     if (boss.fallen) {
@@ -227,12 +225,11 @@ export function worldBossCard({ onView } = {}) {
         h('p', { class: 'muted', text: filled(texts.next, { day: dayWords(boss.endsAt, texts.days.on) }) }),
       ];
     }
-    const disabled = attacks.left === 0 || Boolean(attacks.blocked);
+    const disabled = attacks.left === 0;
     return [
       hpBar(boss),
       h('p', { class: 'muted', text: filled(texts.stays, { day: dayWords(boss.endsAt - 1, texts.days.to) }) }),
       h('p', { class: 'world-boss-attacks', text: [filled(texts.attacksLeft, { left: attacks.left, perDay: attacks.perDay }), attacks.left === 0 && texts.newAttacks].filter(Boolean).join('. ') }),
-      attacks.blocked && h('p', { class: 'muted', text: attacks.blocked }),
       h('button', {
         type: 'button',
         class: 'button button--system world-boss-attack',

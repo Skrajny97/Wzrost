@@ -269,7 +269,6 @@ export function mountPvpArena(holder, place = null) {
         ),
       ),
       fights.left === 0 && h('p', { class: 'muted', text: texts.used }),
-      view.blocked && h('p', { class: 'region-warning', text: view.blocked }),
     );
     if (art) card.style.setProperty('--place-art', `url("${art}")`);
     return card;
@@ -389,7 +388,7 @@ export function mountPvpArena(holder, place = null) {
   // rating, what a win and a loss would bring, and "Walcz".
   function rivalCard(rival) {
     const { texts, fights } = view;
-    const shut = fights.left === 0 || Boolean(view.blocked);
+    const shut = fights.left === 0;
     return h(
       'li',
       { class: 'card pvp-arena-rival' },

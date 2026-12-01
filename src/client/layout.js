@@ -14,7 +14,6 @@ import { communityNews, communityNewsText } from './chat-news.js';
 import { $, fill, h, icon, setTimer } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber, formatShort } from './format.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
-import { MERCENARIES_HASH } from './mercenaries.js';
 import { CULTIVATION_HASH } from './cultivation.js';
 import { combatModeList, combatModeNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
@@ -476,23 +475,19 @@ export function updateTopbar(now = serverNow()) {
   const activity = character.activity;
   const { activityLabel, activityTime } = topbar;
   topbar.activity.classList.toggle('activity--done', activityFinished(activity, now));
-  // A profession's work leads to its screen, a mercenary's offer or service
-  // to the Karczma's Najemnicy tab (mercenaries.js), a Kultywacja to its
-  // screen (cultivation.js), the rest to Walka.
+  // A profession's work leads to its screen, a Kultywacja to its screen
+  // (cultivation.js), the rest to Walka.
   const work = WORK_SCREENS[activity?.kind];
-  const serving = activity?.kind === 'mercenary';
   const meditating = activity?.kind === 'cultivation';
-  topbar.activity.setAttribute('href', work ? work.href : serving ? MERCENARIES_HASH : meditating ? CULTIVATION_HASH : '#/walka');
+  topbar.activity.setAttribute('href', work ? work.href : meditating ? CULTIVATION_HASH : '#/walka');
   if (activity) {
     activityLabel.textContent = work
       ? t('{work} · {place}', { work: t(work.label), place: activity.placeName })
-      : serving
-        ? t('USŁUGA NAJEMNA · {place}', { place: activity.placeName })
-        : meditating
-          ? t('KULTYWACJA')
-          : t('EKSPLORACJA · {area}', { area: activity.areaName });
+      : meditating
+        ? t('KULTYWACJA')
+        : t('EKSPLORACJA · {area}', { area: activity.areaName });
     if (!activityFinished(activity, now)) setTimer(activityTime, formatCountdown(activity.endsAt - now));
-    else activityTime.textContent = serving ? (activity.service?.hired ? t('ZAPŁATA CZEKA') : t('OGŁOSZENIE WYGASŁO')) : t('RAPORT GOTOWY');
+    else activityTime.textContent = t('RAPORT GOTOWY');
   } else {
     const hpNow = currentHp(character, now);
     activityLabel.textContent = t('ODPOCZYNEK');

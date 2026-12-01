@@ -117,7 +117,7 @@
         "texts": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["lead", "leadTitle", "leadText", "leadConfirm", "led", "notLeader", "self", "potionsTitle", "potionsHint", "potionsNone", "claimedBy", "partsTitle", "partYou", "partLevel", "partClassLevel", "partPotions", "partWorn", "partLost", "waiting", "open", "listed", "mealTitle", "mealPick", "mealOption", "mealAuto", "mealHint", "mealNone"],
+          "required": ["lead", "leadTitle", "leadText", "leadConfirm", "led", "notLeader", "self", "claimedBy", "partsTitle", "partYou", "partLevel", "partClassLevel", "partPotions", "partWorn", "partLost", "waiting", "open", "listed"],
           "properties": {
             "lead": { "type": "string", "minLength": 1 },
             "leadTitle": { "type": "string", "minLength": 1 },
@@ -126,9 +126,6 @@
             "led": { "type": "string", "pattern": "\\{name\\}" },
             "notLeader": { "type": "string", "minLength": 1 },
             "self": { "type": "string", "minLength": 1 },
-            "potionsTitle": { "type": "string", "minLength": 1 },
-            "potionsHint": { "type": "string", "minLength": 1 },
-            "potionsNone": { "type": "string", "minLength": 1 },
             "claimedBy": { "type": "string", "pattern": "\\{name\\}" },
             "partsTitle": { "type": "string", "minLength": 1 },
             "partYou": { "type": "string", "minLength": 1 },
@@ -137,12 +134,6 @@
             "partPotions": { "type": "string", "minLength": 1 },
             "partWorn": { "type": "string", "minLength": 1 },
             "partLost": { "type": "string", "minLength": 1 },
-            "mealTitle": { "type": "string", "minLength": 1 },
-            "mealPick": { "type": "string", "minLength": 1 },
-            "mealOption": { "type": "string", "pattern": "\\{dish\\}.*\\{count\\}" },
-            "mealAuto": { "type": "string", "minLength": 1 },
-            "mealHint": { "type": "string", "minLength": 1 },
-            "mealNone": { "type": "string", "minLength": 1 },
             "waiting": { "type": "string", "pattern": "\\{name\\}" },
             "open": { "type": "string", "minLength": 1 },
             "listed": { "type": "string", "pattern": "\\{name\\}" }

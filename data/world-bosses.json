@@ -438,7 +438,6 @@
     "attacksLeft": "Ataki na dziś: {left} z {perDay}",
     "newAttacks": "Nowe o północy.",
     "attack": "Atakuj",
-    "mercenary": "Najemnik nie atakuje. Zaatakujesz, gdy zdejmiesz swoje ogłoszenie albo odbierzesz zapłatę za usługę.",
     "lastAttack": "Twój atak zabrał bossowi {damage} HP.",
     "fell": "Boss pada!",
     "fallen": "Boss padł {at}.",

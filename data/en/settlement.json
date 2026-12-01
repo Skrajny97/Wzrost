@@ -1,5 +1,5 @@
 {
-  "$comment": "English texts of data/settlement.json (src/engine/overlay.js): the Settlement (Crossroads) with its places, residents, brotherhoods and standings, the Order Board, the Tavern with its rumours, the companions, the Stable, the Games Parlour, the Trial Hall, the Wanted posters and the mercenaries. Personal names stay as they are (Bogumił, Jagna…), and the companions' names are left out: they are names, drawn from the Polish list. A resident's `title` is written small, after the name (\"Bogumił, headman\"). The Polish [female|male] forms have one English text where the sentence is the same for both. `anyMaterial` and `recipes.counted` are a noun after a number, [one, other, other] (src/engine/text.js, countedForm): \"32 common materials\". A rumour's {creature} is the creature's name (its `counted` one), so the lines say \"the {creature}\". The Wanted variants are named variants of creatures named in data/en/monsters.json.",
+  "$comment": "English texts of data/settlement.json (src/engine/overlay.js): the Settlement (Crossroads) with its places, residents, brotherhoods and standings, the Order Board, the Tavern with its rumours, the companions, the Stable, the Games Parlour, the Trial Hall and the Wanted posters. Personal names stay as they are (Bogumił, Jagna…), and the companions' names are left out: they are names, drawn from the Polish list. A resident's `title` is written small, after the name (\"Bogumił, headman\"). The Polish [female|male] forms have one English text where the sentence is the same for both. `anyMaterial` and `recipes.counted` are a noun after a number, [one, other, other] (src/engine/text.js, countedForm): \"32 common materials\". A rumour's {creature} is the creature's name (its `counted` one), so the lines say \"the {creature}\". The Wanted variants are named variants of creatures named in data/en/monsters.json.",
   "name": "Crossroads",
   "description": "A settlement where forest roads cross, beyond the wilds. The people here trade with everyone who comes out of the forest alive.",
   "places": {
@@ -470,7 +470,7 @@
   "arena": {
     "texts": {
       "intro": "In the Arena you face other players' characters. Your rival need not be in the game: their character defends itself.",
-      "rules": "Fights a day: {perDay}, from midnight. You pick one of three rivals with a similar rating, and the fight takes place at once: your character against the rival's character as it is saved now, with its stats, gear, skills and evolution, but without companions, mercenaries and potions. Both sides have more HP than usual, so that the fight lasts a few rounds: {hpFactor} times as much for two characters of your level. Summons have as much HP as on explorations. After {moves} moves the judge ends the fight: whoever dealt a bigger share of the rival's HP wins, counting the damage the rival healed afterwards, and when both dealt almost the same, it is a draw.",
+      "rules": "Fights a day: {perDay}, from midnight. You pick one of three rivals with a similar rating, and the fight takes place at once: your character against the rival's character as it is saved now, with its stats, gear, skills and evolution, but without companions and potions. Both sides have more HP than usual, so that the fight lasts a few rounds: {hpFactor} times as much for two characters of your level. Summons have as much HP as on explorations. After {moves} moves the judge ends the fight: whoever dealt a bigger share of the rival's HP wins, counting the damage the rival healed afterwards, and when both dealt almost the same, it is a draw.",
       "rerollRule": "If the rivals don't suit you, you can reroll them for others with a similar rating. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
       "armorRule": "Armour protects less here than on explorations, as characters wear far more of it than creatures do: for two characters of your level, {armor}% of the armour counts. The same share of the damage reflected by skills counts.",
       "ratingRules": "The rating starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings: a win against a higher-rated rival brings you more. When someone challenges your character, its rating moves less. On the first day of each month a new season begins: every rating then moves {share}% of the way back to {start}.",
@@ -480,7 +480,6 @@
       "noPlace": "Fight once, and you join the week's table.",
       "fightsLeft": "Fights today: {left} of {perDay}",
       "used": "Today's fights are behind you. The next ones from midnight.",
-      "mercenary": "A character serving as a mercenary does not fight in the Arena.",
       "rivals": "Choose a rival",
       "noRivals": "There are no rivals in the Arena yet. Look in later.",
       "rival": "{className} · lvl {level} · rating {rating}",
@@ -902,11 +901,11 @@
       "away": "The companion is on an exploration. Items are equipped and upgraded after the return.",
       "wornBy": "{name} wears this item. You pay for the upgrade from your own supplies.",
       "noItem": "The companion wears nothing in this slot.",
-      "partyStayOne": "{names} will not go on the party's explorations: the party hunts without companions from the Quarters. They will still go with you on your own explorations, into the Labyrinth and the Portals.",
-      "partyStayMany": "{names} will not go on the party's explorations: the party hunts without companions from the Quarters. They will still go with you on your own explorations, into the Labyrinth and the Portals.",
-      "partyMakeTitle": "Start a party?",
-      "partyMake": "Start",
-      "partyJoinTitle": "Join the party?",
+      "partyStayOne": "{names} will not go on explorations with the pact: only your allies' echoes go on them, without companions from the Quarters. They will still go with you on your own explorations, into the Labyrinth and the Portals.",
+      "partyStayMany": "{names} will not go on explorations with the pact: only your allies' echoes go on them, without companions from the Quarters. They will still go with you on your own explorations, into the Labyrinth and the Portals.",
+      "partyMakeTitle": "Found a pact?",
+      "partyMake": "Found",
+      "partyJoinTitle": "Join the pact?",
       "partyJoin": "Join",
       "jewelry": "Jewellery"
     }
@@ -1171,7 +1170,7 @@
     },
     "texts": {
       "title": "Wanted",
-      "intro": "Every day Headman Bogumił posts three wanted posters for creatures from places a few levels below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. He also posts one for an outlaw. Still, a poster earns you as much gold as in your highest places. Take a poster, and on a regular exploration of that place you will meet the wanted one more often. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On a Party trip you may meet the wanted one from a party member's poster, and everyone holding a poster for it gets the bounty.",
+      "intro": "Every day Headman Bogumił posts three wanted posters for creatures from places a few levels below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. He also posts one for an outlaw. Still, a poster earns you as much gold as in your highest places. Take a poster, and on a regular exploration of that place you will meet the wanted one more often. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On an exploration with the pact only your own posters count: your allies' echoes bring none of theirs.",
       "footer": "For defeating the wanted one, the headman pays a reward: gold, Time Points and reputation with the Brotherhood of Hunters. A creature leaves a trophy: its material in the rarity you still lack in the Encyclopedia for the +5% damage bonus against it. An outlaw leaves rare loot. One poster at a time, new posters every day.",
       "wanted": "Wanted",
       "outlaw": "Outlaw",
@@ -1209,60 +1208,6 @@
       "loot": [
         "In the outlaw's saddlebags: {item}."
       ]
-    }
-  },
-  "mercenaries": {
-    "texts": {
-      "title": "Mercenaries",
-      "offerTitle": "Your services",
-      "intro": "Offer your character for hire. Another player will take it on one exploration and pay as much as you ask for each of its hours.",
-      "hoursLabel": "For how many hours",
-      "priceLabel": "Price per hour of exploration",
-      "offer": "Offer services",
-      "confirmTitle": "Offer your services?",
-      "confirm": "For {hours} the character will not set out on an exploration, work at a profession or change gear, unless you take down the notice. Once hired, it serves until the end of one exploration, and then the notice cannot be taken down.",
-      "waiting": "You are waiting to be hired until {time}. Price: {price} gold per hour of exploration.",
-      "hired": "{name} hired you for an exploration to {area}. You serve until {time}, and the pay is {gold} gold.",
-      "done": "Mercenary service over. Pay waiting: {gold} gold.",
-      "expired": "Nobody hired you; the notice has expired.",
-      "withdraw": "Take down notice",
-      "claim": "Claim pay",
-      "close": "Close notice",
-      "paid": "Pay for the service: +{gold} gold.",
-      "withdrawn": "Notice taken down.",
-      "activity": "Mercenary service",
-      "place": "Tavern",
-      "busy": "The character is waiting to be hired at the Tavern. Take down the notice to do something else.",
-      "busyHired": "The character is on mercenary service until the end of the exploration.",
-      "claimFirst": "The mercenary service is over. Claim your pay at the Tavern.",
-      "locked": "Mercenaries are available from character level {level}.",
-      "pickTitle": "Mercenary",
-      "pickHint": "A mercenary comes with all their gear and fights like a Party member, in place of one companion. You pay up front, for the hours of the exploration.",
-      "pick": "Choose a mercenary",
-      "change": "Change",
-      "remove": "No mercenary",
-      "none": "No suitable mercenary is waiting to be hired right now.",
-      "row": "lvl {level}, class {classLevel} · {price} gold/h",
-      "chosen": "{name}: {gold} gold for this exploration",
-      "gone": "This mercenary is no longer waiting to be hired.",
-      "priceChanged": "The mercenary has changed the notice. Check it again.",
-      "own": "You cannot hire a character from your own account.",
-      "spread": "Class levels may differ by {spread} at most.",
-      "noGold": "Not enough gold for the mercenary.",
-      "plainOnly": "A mercenary goes only on a regular exploration, without a party.",
-      "hiredLocked": "The character has been hired. The notice cannot be taken down until the exploration ends.",
-      "notOffering": "You have no services on offer.",
-      "invalidHours": "Choose for how many hours.",
-      "invalidPrice": "The price must be from {min} to {max} gold per hour.",
-      "offerBusy": "The character is busy now. You can offer your services when it returns.",
-      "hireTitle": "Waiting to be hired",
-      "hireIntro": "The mercenary will go with you on your next regular exploration, in place of one companion. You choose the place and time in Combat, and you pay at “Set out”, for every hour of the exploration.",
-      "hire": "Hire",
-      "hireToast": "{name} will go with you. Choose the place of your exploration.",
-      "hireBusy": "The character is busy now. You can hire a mercenary after claiming the report.",
-      "hireOwnOffer": "You can hire a mercenary once you take down your notice or claim the pay for your service.",
-      "dotPay": "pay to claim",
-      "dotClose": "notice to close"
     }
   },
   "gifts": {

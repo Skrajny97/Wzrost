@@ -31,9 +31,6 @@ export const state = {
   // the World Boss's answers, src/server/world-boss.js), for the dot of the
   // Postrach Krainy's tab in the Walka (combat-modes.js).
   worldBossChests: 0,
-  // The mercenary taken from the Karczma or picked in "Opcje wyprawy", for
-  // the next exploration of the character named `by` (mercenaries.js).
-  mercenary: null,
 };
 
 const listeners = new Set();
@@ -199,7 +196,6 @@ export const DOING = {
   fish: 'łowi ryby',
   crops: 'uprawia pole',
   dishes: 'gotuje',
-  mercenary: 'wykonuje usługę najemną',
   cultivation: 'medytuje w Kultywacji',
 };
 
@@ -215,16 +211,12 @@ export function meditationOf(character = state.character) {
   return null;
 }
 
-// While the character explores, or offers itself or serves as a mercenary
-// in the Karczma (mercenaries.js), what its fights are counted with waits:
-// its gear, stat points, skills and evolution (the server's
+// While the character explores, what its fights are counted with waits: its
+// gear, stat points, skills and evolution (the server's
 // requireNotExploring). The words of the wait, `then` what comes after it
 // ("Ekwipunek zmienisz").
-export const buildLocked = (character) => ['hunt', 'mercenary'].includes(character?.activity?.kind);
-export const buildLockedText = (character, then) =>
-  character?.activity?.kind === 'mercenary'
-    ? t('Postać wykonuje usługę najemną. {then} po jej końcu{or}.', { then, or: character.activity.service?.hired ? '' : t(' albo po zdjęciu ogłoszenia w Karczmie') })
-    : t('Postać jest na wyprawie. {then} po jej powrocie.', { then });
+export const buildLocked = (character) => character?.activity?.kind === 'hunt';
+export const buildLockedText = (character, then) => t('Postać jest na wyprawie. {then} po jej powrocie.', { then });
 
 export const isUnlocked = (id) => state.character.features.includes(id);
 export const unlockInfo = (id) => state.content.unlocks.find((unlock) => unlock.id === id);

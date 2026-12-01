@@ -11440,8 +11440,8 @@ button.farm-plot {
   --figure-bottom: 22px;
   --walker-bottom: 28px;
   --ride-bottom: 18px;
-  /* A Drużyna, a mercenary or the companions from the Kwatery on the way
-     (scenes.js member, 640 A, 648, 654 A): the step between two walkers, a
+  /* A Drużyna or the companions from the Kwatery on the way (scenes.js
+     member, 640 A, 648): the step between two walkers, a
      fifth of the scene within 56-88 px (longer when one rides). */
   --party-step: clamp(56px, 20%, 88px);
 }
@@ -11499,8 +11499,8 @@ button.farm-plot {
   bottom: var(--walker-bottom);
 }
 /* A walker on the way with its light, trail and pet (scenes.js member), in a
-   holder the size of the scene. In a Drużyna, or with a mercenary or
-   companions, the holders stand in a line on one ground (the author:
+   holder the size of the scene. In a Drużyna, or with companions, the
+   holders stand in a line on one ground (the author:
    "nierówno z postacią"): the character in front on the right, leading, and
    each next one --slot steps to the left, behind the one before (its
    z-index comes from scenes.js). */
@@ -17092,9 +17092,10 @@ button.tcard-slot {
   text-underline-offset: 3px;
 }
 
-/* The Drużyna (screens/party.js): the leader's mark by its name, the words
-   of an invitation, "Opuść drużynę" under the cards; and the party's names
-   at the top of a report (screens/report.js). */
+/* The Drużyna (screens/party.js): the founder's mark by its name
+   (Założyciel since 1.12.2026), the words of an invitation, "Opuść drużynę"
+   under the cards; and the party's names at the top of a report
+   (screens/report.js). */
 .party-leader {
   flex: none;
   padding: 1px 8px;
@@ -17128,6 +17129,22 @@ button.tcard-slot {
   content: '·';
   content: '·' / '';
   margin: 0 6px;
+}
+
+/* Under it, whether the member's copy would go with the character now
+   (screens/party.js copyLine, 1.12.2026), in the System's colour; one that
+   stays home, its class level too far, in the colour of a warning. */
+.party-copy {
+  flex: 1 0 100%;
+  min-width: 0;
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.party-copy--stays {
+  color: var(--danger);
 }
 
 /* A guild member's rank by its name (1062; screens/guild.js): R4 and R3 in
@@ -17170,19 +17187,6 @@ button.tcard-slot {
   padding: 8px 0 16px;
 }
 
-/* A member's potions for the party's trips (screens/party.js
-   potionsRubric), under the members, in the look of "Opcje wyprawy". On the
-   narrowest phones the potion's name keeps the room of its picture. */
-.party-potions {
-  margin-top: 14px;
-}
-
-@media (max-width: 359px) {
-  .party-potions .potion-pick-art {
-    display: none;
-  }
-}
-
 .party-choice {
   display: grid;
   gap: 4px;
@@ -17198,6 +17202,49 @@ button.tcard-slot {
   margin: 0;
   color: var(--text-muted);
   font-size: 13px;
+}
+
+/* The other members under it (1.12.2026): each with whether its copy goes,
+   and what the member does now, a row each that wraps on a narrow phone. */
+.party-copies {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.party-copies-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.party-copies-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.party-copies-state {
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.party-copies-row--stays .party-copies-state {
+  color: var(--danger);
+}
+
+.party-copies-doing {
+  flex: 1 0 100%;
+  min-width: 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .report-party {
@@ -21378,154 +21425,6 @@ button.tcard-slot {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-/* Najemnicy in the Karczma (mercenaries.js): the hours as buttons, the
-   price, and in "Opcje wyprawy" the picker and its list of those waiting. */
-.mercenary-label {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  font-weight: 600;
-}
-
-.mercenary-hours {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.mercenary-hours .button[aria-pressed='true'] {
-  border-color: var(--system-line);
-  background: rgba(143, 227, 239, 0.14);
-  color: var(--system-text);
-}
-
-.mercenary-price {
-  width: 100%;
-  max-width: 180px;
-  min-height: 44px;
-  padding: 6px 10px;
-  font: inherit;
-}
-
-.mercenary-choice {
-  display: grid;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.mercenary-choice-title {
-  margin: 0;
-  font-family: var(--font-system);
-  font-size: 14px;
-}
-
-.mercenary-choice-note {
-  margin: 0;
-  font-size: 13px;
-}
-
-.mercenary-chosen {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.mercenary-chosen > span {
-  flex: 1 1 100%;
-}
-
-.mercenary-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 10px;
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.mercenary-row:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.mercenary-row-name {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.mercenary-row-line {
-  grid-column: 1;
-  color: var(--muted, #a9a39a);
-  font-size: 14px;
-}
-
-.mercenary-row-fee {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  color: var(--gold, #e0b04a);
-  font-family: var(--font-system);
-}
-
-/* The chosen mercenary's fee more than the gold the character has. */
-.mercenary-chosen > .mercenary-chosen-short {
-  flex-basis: 100%;
-}
-
-/* The Karczma's list of those waiting to be hired, each with its price an
-   hour and "Weź na wyprawę" beside it (or under it on a narrow phone), as
-   the rows of "Opcje wyprawy" look. */
-.mercenary-hire {
-  margin-top: 8px;
-}
-
-.mercenary-offers {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mercenary-offer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 2px 10px;
-  min-height: 48px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface);
-}
-
-.mercenary-offer > .mercenary-row-name,
-.mercenary-offer > .mercenary-row-line {
-  grid-column: 1;
-}
-
-.mercenary-offer-take {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-
-@media (max-width: 380px) {
-  .mercenary-offer-take {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    justify-self: start;
-    margin-top: 6px;
-  }
 }
 
 /* Phones: the level badges keep their whole text, "POZ. 146" and the class
@@ -26340,8 +26239,8 @@ button.core-socket:focus-visible {
   bottom: auto;
 }
 
-/* On an exploration or a mercenary's service the figure's items and the
-   Rdzeń dim and take no tap: only "Z plecaka" works (20.11.2026). With no
+/* On an exploration the figure's items and the Rdzeń dim and take no
+   tap: only "Z plecaka" works (20.11.2026). With no
    one free for a new work, "Z plecaka" dims too (21.11.2026). */
 .set-doll .slot:disabled,
 .set-bag-row:disabled {

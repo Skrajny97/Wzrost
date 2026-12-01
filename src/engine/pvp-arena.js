@@ -106,8 +106,8 @@ export function duelArmorShare(levelA, levelB, content) {
 }
 
 // One side of a duel: the character as it is saved, with its stats, gear,
-// skills and evolution, and nothing else: no companions, mercenaries or
-// potions (none are given), in no place (no place's trait), at full HP
+// skills and evolution, and nothing else: no companions or potions (none
+// are given), in no place (no place's trait), at full HP
 // times `factor` (duelHpFactor), so that the fight lasts a few rounds, and
 // with `armor` of its armour (duelArmorShare). What it throws back of the
 // blows it takes (Nieugięty, Niezłomny, Wyzwanie, Lustro many) counts in

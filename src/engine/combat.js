@@ -464,7 +464,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // from its blow, skill, trait, stance, shield or summon, lands with its
   // chance less the target's Will. Only a character's side keeps them off
   // so (characters, the members of a Drużyna, the Arena's and the guild
-  // wars' rivals, mercenaries, companions); a creature's Will keeps off
+  // wars' rivals, companions); a creature's Will keeps off
   // what it always did (an effect over time, applyDot), so the explorations
   // go as before. A sure effect on a target without Will draws no number.
   // Wieczna zima (the Lodowy Bóg's trait, `willPierce`; 1282 C): its control

@@ -1,11 +1,14 @@
 // Fixes from the code review of explorations of 12.11.2026 (DECISIONS.md,
 // "Wersja 0.2.72"): a Drużyna's trip claimed while another member moves it
-// pays once, and a member's own rumor from the Karczma waits for its own
-// exploration. Each test failed on the code as it was reviewed.
+// pays once (a trip of before 1.12.2026, every member on an exploration of
+// its own with one timer, as those under way then are still claimed), and
+// a member's own rumor from the Karczma waits for its own exploration. Each
+// test failed on the code as it was reviewed.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
+import { newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 describe('review: a Drużyna trip claimed while another member skips its end', () => {
@@ -42,11 +45,26 @@ describe('review: a Drużyna trip claimed while another member skips its end', (
     // An earlier report, so neither claim is the very first exploration.
     const lider = await row('Lider');
     await database.prepare("INSERT INTO reports (character_id, activity_key, kind, created_at, summary, data) VALUES (?, 'earlier', 'hunt', 0, '{}', '{}')").bind(lider.id).run();
-    const went = await as('lider', 'POST', '/api/party/hunt', { areaId: 'windfalls-edge', minutes: 30 });
-    assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 300));
-    assert.deepEqual(went.data.went, ['Druh']);
-    // The trip has just ended, for both (one shared timer).
-    await database.prepare('UPDATE activities SET started_at = started_at - 1805000, ends_at = ends_at - 1805000').run();
+    // The trip as the leader's setting out wrote it before 1.12.2026: an
+    // exploration of each, one crew, one timer; it has just ended for both.
+    const druhRow = await row('Druh');
+    const { party_id: partyId } = await database.prepare('SELECT party_id FROM party_members WHERE character_id = ?').bind(lider.id).first();
+    const start = Date.now() - 1805000;
+    const crew = {
+      id: partyId,
+      leader: 'Lider',
+      names: ['Lider', 'Druh'],
+      trip: start,
+      seed: 'review-trip',
+      roster: [lider, druhRow].map((one) => ({ id: one.id, name: one.name, character: newCharacter('warrior', { level: 30, classLevel: 30 }), equipped: [], hp: 300, windows: {}, trophies: {} })),
+      encounter: { avoidRare: false, seekRare: false, rumor: 1, tracked: [], unknown: [], met: [] },
+    };
+    for (const one of [lider, druhRow]) {
+      await database
+        .prepare("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'hunt', 'windfalls-edge', 30, ?, ?, ?, 300, ?)")
+        .bind(one.id, start, start + 1800000, `own-${one.id}`, JSON.stringify({ begun: start, levels: { level: 30, classLevel: 30 }, party: crew }))
+        .run();
+    }
     const trip = await database.prepare('SELECT started_at, options FROM activities WHERE character_id = ?').bind(lider.id).first();
     const { party } = JSON.parse(trip.options);
     const druh = await row('Druh');
@@ -108,12 +126,11 @@ describe('review: a Drużyna member\'s own rumor from the Karczma', () => {
     await as('druh', 'POST', '/api/party/accept', { partyId: data.party.id });
   });
 
-  // Druh buys a mug and hears of a place; the leader, who heard nothing,
-  // takes the party there. The member's beginHunt (hunts.js) marks its rumor
-  // used, but the trip's fights follow the leader's rumor only
-  // (parties.js: encounter.rumor = lead.rumor; hunts.js finishHunt: rumor =
-  // trip.encounter.rumor), so the member's mug of the day is lost for nothing.
-  test('a member\'s rumor the trip uses up is one its fights use', async () => {
+  // Druh buys a mug and hears of a place. Before 1.12.2026 the leader took
+  // the party there and Druh's rumor was used up for the leader's fights;
+  // since then Lider sets out with Druh's copy, which brings nothing and
+  // uses nothing, and Druh's own trip with the party uses it.
+  test("a member's rumor waits for its own trip, and that trip's fights use it", async () => {
     const bought = await as('druh', 'POST', '/api/settlement/tavern');
     assert.equal(bought.status, 200, JSON.stringify(bought.data).slice(0, 300));
     const told = JSON.parse((await row('Druh')).settlement).rumor;
@@ -121,12 +138,12 @@ describe('review: a Drużyna member\'s own rumor from the Karczma', () => {
     const went = await as('lider', 'POST', '/api/party/hunt', { areaId: told.areaId, minutes: 30 });
     assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 300));
     assert.deepEqual(went.data.went, ['Druh']);
+    assert.equal(JSON.parse((await row('Druh')).settlement).rumor.used, false);
+    const own = await as('druh', 'POST', '/api/party/hunt', { areaId: told.areaId, minutes: 30 });
+    assert.equal(own.status, 201, JSON.stringify(own.data).slice(0, 300));
     const druh = await row('Druh');
-    const after = JSON.parse(druh.settlement).rumor;
+    assert.equal(JSON.parse(druh.settlement).rumor.used, true);
     const options = JSON.parse((await (await db()).prepare('SELECT options FROM activities WHERE character_id = ?').bind(druh.id).first()).options);
-    assert.ok(
-      !after.used || options.party.encounter.rumor > 1,
-      `Druh's rumor of ${told.areaId} is used (${after.used}), its exploration kept rumor ${options.rumor}, but the trip's fights take rumor ${options.party.encounter.rumor}`,
-    );
+    assert.ok(options.party.encounter.rumor > 1, JSON.stringify(options.party.encounter));
   });
 });

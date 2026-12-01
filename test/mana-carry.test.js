@@ -5,8 +5,9 @@
 // with full mana; each next fight starts with what the last one left and
 // balance.hunt.manaRecoveryAfterFight of the missing mana after a won one
 // (restedMana), the mana potions drunk in it counted. Each player of a
-// Drużyna's trip has its own; the companions and the mercenary carry no
-// potions and start each fight full; an event's fight at the end goes on
+// Drużyna's trip has its own (the copies of the others since 1.12.2026
+// carry no potions); the companions carry no potions and start each fight
+// full; an event's fight at the end goes on
 // from the exploration's mana. The threat's explorations with companions
 // do the same, with the mana potions taken along. The Wieże, the Labirynt
 // and the Arena start each fight full, as before.

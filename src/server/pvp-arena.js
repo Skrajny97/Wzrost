@@ -16,8 +16,7 @@
 // visit marked new, and watches each from its own side (875).
 // Like the Bestia Gildii's attacks, a fight goes in whatever the character
 // is doing (an exploration too: it changes nothing of the character, and
-// the gear it fights with is the one the exploration keeps), but not while
-// it offers itself or serves as a mercenary.
+// the gear it fights with is the one the exploration keeps).
 //
 // The week's table holds the characters that fought that week, by their
 // rating; the first request of the Arena in a new week freezes the weeks
@@ -55,7 +54,7 @@ import {
 import { assertion, atomically } from './atomic.js';
 import { featGains } from './achievements.js';
 import { cardArenaBrief } from './card-arena.js';
-import { attackBlocked, characterView, engineCharacter, equippedItems, loadCharacter, loadPlayer, requireNotExploring, requirePlayer } from './characters.js';
+import { characterView, engineCharacter, equippedItems, loadCharacter, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { arenaOn } from './features.js';
@@ -234,8 +233,7 @@ async function recentDefences(db, row, record) {
 }
 
 // The Arena for the page: the character's rating and place on this week's
-// table, the fights left today (or why it cannot fight: a mercenary's
-// service), the rivals offered and the draws of others left today, its last
+// table, the fights left today, the rivals offered and the draws of others left today, its last
 // fight with its log, its last defences (`defences`, at a look), this
 // week's table (the first table.size and its own place), the rewards of the
 // places and those waiting for "Odbierz", the season's end, the numbers of
@@ -266,7 +264,6 @@ async function arenaView(db, player, record, rivals, now, defences = null) {
     rating: record.rating,
     place,
     fights: { left: fightsLeft(record, now, content()), perDay: arena.fightsPerDay, endsAt: arenaDay(now, content()).endsAt },
-    blocked: attackBlocked(player.activity, arena.texts.mercenary),
     rivals: rivals.map((rival) => rivalView(rival, record.rating)),
     rerolls: { left: rerollsLeft(record, now, content()), perDay: arena.rivals.rerollsPerDay },
     last,
@@ -335,9 +332,6 @@ export async function arenaFight(context) {
   const { row } = player;
   requireArena(row);
   const now = context.now;
-  // A character offering itself as a mercenary, or serving, does not fight
-  // (as the Bestia Gildii's attacks).
-  if (player.activity?.kind === 'mercenary') requireNotExploring(player, now);
   const body = await readJson(context.request);
   const rivalId = Number(body.rivalId);
   const db = context.env.DB;

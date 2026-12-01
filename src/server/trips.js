@@ -1,16 +1,21 @@
-// The explorations of one Drużyna's trip (parties.js: partyHunt), marked by
-// the party's id and the moment it set out (`party.trip` in their options):
-// they share their timer, so a "Przewiń" of any member moves them all and
-// the others hear who skipped (time.js, testing.js; the author: "Musi być
-// wspólny timer" and "xxx przewinął czas o xxx"), and one called back
-// fights in none of them any more (hunts.js: cancelHunt; the author: "niech
-// się nie okaże, że jednak 3 walczą").
+// The explorations of one Drużyna's trip of before 1.12.2026 (parties.js),
+// marked by the party's id and the moment it set out (`party.trip` in their
+// options): they share their timer, so a "Przewiń" of any member moves them
+// all and the others hear who skipped (time.js, testing.js; the author:
+// "Musi być wspólny timer" and "xxx przewinął czas o xxx"), and one called
+// back fights in none of them any more (hunts.js: cancelHunt; the author:
+// "niech się nie okaże, że jednak 3 walczą"). Since 1.12.2026 a party's
+// trip is one exploration of the one who set out, with copies of the
+// others (`party.copies`), skipped and called back alone; this is kept for
+// the trips under way as the new parties came (DECISIONS.md: the code may
+// go a week after).
 
-// The party trip of an exploration (parties.js), or null.
+// The party trip of an exploration of before 1.12.2026 (parties.js), or
+// null; a trip with copies is the character's own.
 export function tripOf(activity) {
   if (activity.kind !== 'hunt') return null;
   const party = JSON.parse(activity.options ?? '{}').party;
-  return party?.trip ? party : null;
+  return party?.trip && party.copies !== true ? party : null;
 }
 
 // Who skipped a trip's time and by how many minutes, as the others read it

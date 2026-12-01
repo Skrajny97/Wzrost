@@ -45,7 +45,6 @@ describe('the help in the engine', () => {
     assert.equal(helpableWork('herbs'), true);
     assert.equal(helpableWork('dishes'), true);
     assert.equal(helpableWork('hunt'), false);
-    assert.equal(helpableWork('mercenary'), false);
     assert.equal(helpProfession('herbs', content).name, 'Zielarstwo');
     assert.equal(helpProfession('jewels', content).name, 'Jubilerstwo');
     assert.equal(helpProfession('hunt', content), null);

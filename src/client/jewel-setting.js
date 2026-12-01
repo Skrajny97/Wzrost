@@ -8,9 +8,9 @@
 
 import { t } from './i18n.js';
 
-// The kinds of work that take the character away (buildLocked, state.js):
-// then only the Awatar sets a gem, and only in an item from the bag.
-const AWAY = new Set(['hunt', 'mercenary']);
+// The work that takes the character away (buildLocked, state.js): then
+// only the Awatar sets a gem, and only in an item from the bag.
+const AWAY = new Set(['hunt']);
 
 /**
  * The line in the hint's place over the figure (`hint`) and the one under
@@ -24,21 +24,14 @@ const AWAY = new Set(['hunt', 'mercenary']);
 export function settingLines(character, idle, doing) {
   const kind = character.activity?.kind;
   const away = AWAY.has(kind);
-  const serving = kind === 'mercenary';
   const owned = character.professions.avatar.owned;
   let hint;
   if (!idle) {
-    hint = !away
-      ? t('Stuknij przedmiot albo Rdzeń, żeby oprawić w nim kamień.')
-      : serving
-        ? t('Na usłudze najemnej oprawisz tylko przedmioty z plecaka.')
-        : t('Na wyprawie oprawisz tylko przedmioty z plecaka.');
+    hint = !away ? t('Stuknij przedmiot albo Rdzeń, żeby oprawić w nim kamień.') : t('Na wyprawie oprawisz tylko przedmioty z plecaka.');
   } else if (away && owned) {
-    hint = serving
-      ? t('Postać wykonuje usługę najemną. Kamień w przedmiocie z plecaka oprawi Awatar Systemu, gdy będzie wolny.')
-      : t('Postać jest na wyprawie. Kamień w przedmiocie z plecaka oprawi Awatar Systemu, gdy będzie wolny.');
+    hint = t('Postać jest na wyprawie. Kamień w przedmiocie z plecaka oprawi Awatar Systemu, gdy będzie wolny.');
   } else if (away) {
-    hint = serving ? t('Postać wykonuje usługę najemną. W trakcie usługi oprawia tylko Awatar Systemu.') : t('Postać jest na wyprawie. W trakcie wyprawy oprawia tylko Awatar Systemu.');
+    hint = t('Postać jest na wyprawie. W trakcie wyprawy oprawia tylko Awatar Systemu.');
   } else {
     hint = owned
       ? t('Postać {doing}, a Awatar Systemu jest zajęty. Oprawisz kamień, gdy któreś z nich będzie wolne.', { doing })

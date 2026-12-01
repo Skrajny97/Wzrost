@@ -1,14 +1,15 @@
 // The Trudna and the Piekielna wyprawa with a Drużyna (the author,
 // 19.11.2026: „Trudne i Piekielne wyprawy zrób tak by można je bylo robić z
-// drużyną”). The leader ticks one with "Z drużyną" and the whole trip goes
-// so (src/server/parties.js, partyHunt): the trip keeps the mode with its
-// crew, so every member's report is fought with the same creatures, the
-// mode's times as strong, on top of the class level 250's and the party's
-// own (myth-game.test.js), and each member gets the mode's XP, gold and, on
-// a Piekielna, chests and materials on its own loot, halved from its own
-// class level 250 as on every exploration. A member going who has not
-// opened the mode keeps the party home, named. Alone, the boxes work as
-// ever (challenge.test.js). The names are synthetic.
+// drużyną”). A member ticks one with "Z drużyną" and its trip with the
+// copies of the others goes so (src/server/parties.js, partyHunt; since
+// 1.12.2026 the trip is its own exploration): the trip keeps the mode with
+// its crew, its creatures the mode's times as strong, on top of the class
+// level 250's and the party's own (myth-game.test.js), and the one who set
+// out gets the mode's XP, gold and, on a Piekielna, chests and materials on
+// its own loot, halved from its own class level 250 as on every
+// exploration. The mode is the one's own who sets out: a copy of one who
+// has not opened it goes all the same. Alone, the boxes work as ever
+// (challenge.test.js). The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -224,90 +225,67 @@ describe('the Trudna and the Piekielna wyprawa of a Drużyna, through the API', 
   for (const [name, hard, numbers] of MODES) {
     const key = hard === 'hell' ? 'hell' : 'hard';
     const other = hard === 'hell' ? 'hard' : 'hell';
-    test(`with "Z drużyną" the ${name} wyprawa is the whole trip's: every member's exploration and report say so, and each is fought and paid in it`, async () => {
+    test(`with "Z drużyną" the ${name} wyprawa is the trip's: its exploration and report say so, and it is fought and paid in it`, async () => {
       // Both boxes sent: the Piekielna wins, as alone.
       const went = await as('lider', 'POST', '/api/party/hunt', { areaId: 'raven-hollows', minutes: 60, hard: true, hell: hard === 'hell' });
       assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 300));
       assert.deepEqual(went.data.went, ['Druh', 'Trzeci']);
-      // Kept by every member's exploration and by the trip's crew.
+      // Kept by the exploration and by the trip's crew.
       const trip = await hunts();
       assert.deepEqual(
         trip.map((row) => row.name),
-        ['Druh', 'Lider', 'Trzeci'],
+        ['Lider'],
       );
-      for (const { name: who, options } of trip) {
-        assert.equal(options[key], true, who);
-        assert.equal(options[other], undefined, who);
-        assert.equal(options.party[key], true, who);
-        assert.equal(options.party[other], undefined, who);
-        assert.deepEqual(options.party.roster.map((one) => one.name), ['Lider', 'Druh', 'Trzeci']);
-      }
-      // Each member's Walka says so while it goes.
-      for (const login of ['lider', 'druh', 'trzeci']) {
-        const { activity } = (await as(login, 'GET', '/api/character')).data.character;
-        assert.equal(activity[key], true, login);
-        assert.equal(activity[other], undefined, login);
-        assert.ok(activity.party, login);
-      }
+      const [{ options }] = trip;
+      assert.equal(options[key], true);
+      assert.equal(options[other], undefined);
+      assert.equal(options.party[key], true);
+      assert.equal(options.party[other], undefined);
+      assert.deepEqual(options.party.roster.map((one) => one.name), ['Lider', 'Druh', 'Trzeci']);
+      const { activity } = (await as('lider', 'GET', '/api/character')).data.character;
+      assert.equal(activity[key], true);
+      assert.equal(activity[other], undefined);
+      assert.ok(activity.party);
       // The same trip, plain, for what the mode changed.
-      const plain = Object.fromEntries(trip.map((row) => [row.name, again(row, false)]));
-      const fought = Object.fromEntries(trip.map((row) => [row.name, again(row, hard)]));
-      const reports = await claimAll(60);
-      let compared = 0;
-      for (const [who, report] of Object.entries(reports)) {
-        assert.equal(report[key], true, who);
-        assert.equal(report[other], undefined, who);
-        assert.deepEqual(report.party, ['Lider', 'Druh', 'Trzeci']);
-        // The trip's fights, the same in every report, as the mode fights them.
-        assert.deepEqual(foes(report.fights.map((fight) => fight.enemies)), foes(reports.Lider.fights.map((fight) => fight.enemies)), who);
-        assert.deepEqual(foes(report.fights.map((fight) => fight.enemies)), foes(fought[who].fights.map((fight) => fight.enemiesView)), who);
-        // Its creatures the mode's times as strong as the plain trip's (HP in
-        // whole points: since the weaker creatures of 24.11.2026 those of
-        // Krucze Wykroty have about 30 of them, so the rounding moves the
-        // share by up to 0.07).
-        for (const ratio of hpRatios(plain[who].fights[0].enemiesView, report.fights[0].enemies)) near(ratio, numbers.hp, 0.075);
-        // Its own XP and gold as the mode pays them, and on the first fight
-        // it wins both ways (the trip's seed decides which, so a weaker
-        // member may lose its first one in the mode) the mode's share more
-        // XP than on the plain trip.
-        assert.deepEqual(pay(report.fights), pay(fought[who].fights), who);
-        const both = report.fights.findIndex((fight, at) => fight.won && plain[who].fights[at]?.won);
-        if (both < 0) continue;
-        near(report.fights[both].xp, plain[who].fights[both].xp * (1 + numbers.xp), 1.5);
-        compared += 1;
-      }
-      // The party of level 30 wins its Trudna trip; on the Piekielna one
-      // (threefold creatures) the trip's seed often has it lose its first
-      // fight and come home, so there the pay above, the engine's own, is
-      // the check (the bonus itself is the engine tests' above).
-      if (hard !== 'hell') assert.ok(compared > 0, 'no member won a fight both ways');
+      const plain = again(trip[0], false);
+      const fought = again(trip[0], hard);
+      const { Lider: report } = await claimAll(60);
+      assert.equal(report[key], true);
+      assert.equal(report[other], undefined);
+      assert.deepEqual(report.party, ['Lider', 'Druh', 'Trzeci']);
+      assert.deepEqual(foes(report.fights.map((fight) => fight.enemies)), foes(fought.fights.map((fight) => fight.enemiesView)));
+      // Its creatures the mode's times as strong as the plain trip's (HP in
+      // whole points: the rounding moves the share by up to 0.07).
+      for (const ratio of hpRatios(plain.fights[0].enemiesView, report.fights[0].enemies)) near(ratio, numbers.hp, 0.075);
+      assert.deepEqual(pay(report.fights), pay(fought.fights));
+      const both = report.fights.findIndex((fight, at) => fight.won && plain.fights[at]?.won);
+      if (both >= 0) near(report.fights[both].xp, plain.fights[both].xp * (1 + numbers.xp), 1.5);
+      // The Trudna trip of a party of level 30 wins a fight both ways; on
+      // the Piekielna one (threefold creatures) the seed often has it lose
+      // its first fight, so there the pay above is the check.
+      if (hard !== 'hell') assert.ok(both >= 0, 'no fight won both ways');
     });
   }
 
-  test('a member who has not opened the mode keeps the whole party home, named; without the mode the party goes', async () => {
+  test("the mode is the own of the one who sets out: a copy of a member who has not opened it goes all the same; that member's own trip in it is refused (below the Drużyna's level too)", async () => {
     await (await db()).prepare("UPDATE characters SET level = ? WHERE name = 'Druh'").bind(challenge.fromLevel - 1).run();
-    for (const [key, code, words] of [
-      ['hard', 'party_hard_locked', 'Trudnej'],
-      ['hell', 'party_hell_locked', 'Piekielnej'],
-    ]) {
-      const refused = await as('lider', 'POST', '/api/party/hunt', { areaId: 'raven-hollows', minutes: 30, [key]: true });
-      assert.equal(refused.status, 403, JSON.stringify(refused.data).slice(0, 300));
-      assert.equal(refused.data.error.code, code);
-      assert.equal(
-        refused.data.error.message,
-        `Druh nie ma jeszcze ${words} wyprawy: otworzy się na ${challenge.fromLevel}. poziomie postaci. Drużyna idzie na nią tylko wtedy, gdy może każdy z was.`,
-      );
-    }
-    assert.deepEqual(await hunts(), []);
-    const went = await as('lider', 'POST', '/api/party/hunt', { areaId: 'raven-hollows', minutes: 30 });
+    const went = await as('lider', 'POST', '/api/party/hunt', { areaId: 'raven-hollows', minutes: 30, hell: true });
     assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 300));
     assert.deepEqual(went.data.went, ['Druh', 'Trzeci']);
-    for (const { options } of await hunts()) {
-      for (const key of ['hard', 'hell']) {
-        assert.equal(options[key], undefined);
-        assert.equal(options.party[key], undefined);
-      }
+    const [{ options }] = await hunts();
+    assert.equal(options.party.hell, true);
+    for (const [key, code] of [
+      ['hard', 'hard_locked'],
+      ['hell', 'hell_locked'],
+    ]) {
+      const refused = await as('druh', 'POST', '/api/hunts', { areaId: 'windfalls-edge', minutes: 30, [key]: true });
+      assert.equal(refused.status, 403, JSON.stringify(refused.data).slice(0, 300));
+      assert.equal(refused.data.error.code, code);
     }
+    assert.deepEqual(
+      (await hunts()).map((row) => row.name),
+      ['Lider'],
+    );
   });
 
   test('without "Z drużyną" the leader goes alone in the mode, as before, and the party stays home', async () => {

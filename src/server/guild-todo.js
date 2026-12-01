@@ -6,8 +6,7 @@
 // taking, so none waits to be taken); an attack on the Bestia Gildii left
 // today while it lives, or its chest to open; an attack left today on the
 // Wyprawa's guardian barring the way, for one who added minutes this week,
-// or a guardian's chest to open (no attack while the character offers
-// itself or serves as a mercenary);
+// or a guardian's chest to open;
 // a gift to its request not thanked for yet; an item waiting for it in the
 // Skrzynia Gildii (guild-chest.js; the author, 10.11.2026: an item left
 // for one member lights its dot); a build or a work of another member the
@@ -41,8 +40,8 @@ export async function getGuildTodo(context) {
   const cards = await trialCards(db, player, context.now);
   const [trials, beast, expedition, requests, chest, help, vote] = await Promise.all([
     trialsView(db, player, guild, context.now),
-    beastView(db, player.row, context.now, player.activity),
-    expeditionView(db, player.row, guild, context.now, player.activity),
+    beastView(db, player.row, context.now),
+    expeditionView(db, player.row, guild, context.now),
     requestsView(db, player, guild, context.now),
     chestWaiting(db, player.row, guild.id),
     // A build or a work of another member to help (1196 A and B), on the
@@ -53,9 +52,8 @@ export async function getGuildTodo(context) {
   ]);
   await trialsChronicle(db, guild.id, trials.bar, context.now);
   const ready = (bar) => Boolean(bar?.thresholds.some((threshold) => threshold.ready));
-  // An attack it may make now: none while it offers itself or serves as a
-  // mercenary (attacks.blocked), as the attack would refuse.
-  const canAttack = (attacks) => attacks.left > 0 && !attacks.blocked;
+  // An attack it may make now.
+  const canAttack = (attacks) => attacks.left > 0;
   return json({
     todo: {
       // A chest to open: the trials themselves run without taking (617).

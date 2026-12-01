@@ -541,8 +541,8 @@ describe('the Wieże through the API', () => {
     const climbed = (await as('wspinacz', 'GET', '/api/towers')).data.towers.towers.find((tower) => tower.id === 'party');
     assert.equal(climbed.top, 13);
     assert.equal(climbed.missing, null);
-    // One grown beyond the class levels' spread leaves the party, so it
-    // climbs no more (parties.js).
+    // One grown beyond the class levels' range stays in the party (since
+    // 1.12.2026), but climbs no more beside it (towers.js, partyFits).
     await (await db()).prepare("UPDATE characters SET class_level = ? WHERE name = 'Druh'").bind(50 + content.balance.parties.classSpread + 1).run();
     const apart = (await as('wspinacz', 'GET', '/api/towers')).data.towers.towers.find((tower) => tower.id === 'party');
     assert.deepEqual(apart.partners, []);

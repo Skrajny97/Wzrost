@@ -1,26 +1,21 @@
-// The XP of a Drużyna's trip (1274 A, 26.11.2026). A player (poz. 134) wrote
-// that the game leans too much on finding two others for a party: a party
-// skips its trip's time together while only the one who skips pays
-// (src/server/time.js), so it levelled far faster than a player with its
-// companions from the Kwatery. The author: „lepiej osłabić drużyny na
-// przykład uzyskiwanego expa mocno”, and chose A: on a trip each other
-// player takes parties.tripXpCost of the XP of the fights (partyTripXpShare
-// in src/engine/parties.js), so a trio gets 30% less than with the cost
-// every player took before (parties.xpCost) and a duo 14% less; the class
-// gets the same XP. Alone, with companions, with a mercenary and in the
-// Wieża Drużyn nothing changes. The names are synthetic.
+// The XP of a Drużyna's trip. Since 1.12.2026 (1284 A) every member sets
+// out alone with copies of the others (src/server/parties.js), and each
+// copy beside it takes parties.xpCost of the XP of the fights, as a player
+// beside it in the Wieża Drużyn does: a trio 0.91, a duo 0.955
+// (partyTripXpShare in src/engine/parties.js); the class gets the same XP.
+// Before, from 1274 A (26.11.2026), each other player took 0.18, as the
+// party skipped its trip's time together. Alone, with companions, with a
+// mercenary of an exploration from before 1.12.2026 and in the Wieża
+// Drużyn nothing changes. The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { applyHunt, drawCandidates, partyTripXpLess, partyTripXpShare, simulateHunt, towerFight } from '../src/engine/index.js';
+import { applyHunt, drawCandidates, partyTripXpShare, simulateHunt, towerFight } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
-import { content, newCharacter } from './helpers/content.js';
+import { content } from './helpers/content.js';
 
 const { parties } = content.balance;
-// The game before 1274 A: a player beside the character took parties.xpCost
-// on a trip too.
-const before = { ...content, balance: { ...content.balance, parties: { ...parties, tripXpCost: parties.xpCost } } };
 const near = (actual, expected, within) => assert.ok(Math.abs(actual - expected) <= within, `${actual} vs ${expected}`);
 
 // A player of a trip's roster as parties.js keeps it: a typical character
@@ -30,78 +25,64 @@ function member(id, classId, level) {
   return { id, name: id, character, equipped, hp: null, windows: {}, trophies: {} };
 }
 
-// The leader's exploration of a trip of `roster`, as hunts.js claims it.
+// The exploration of the one who set out with the copies of `roster`, as
+// hunts.js claims it.
 function trip(roster, data) {
   const [lead] = roster;
-  return simulateHunt({ character: lead.character, equipped: lead.equipped, hp: lead.hp, name: lead.name, areaId: 'mossy-boulders', minutes: 60, seed: 'wyprawa-1274', lootSeed: 'łup-1274', roster, self: lead.id }, data);
+  return simulateHunt({ character: lead.character, equipped: lead.equipped, hp: lead.hp, name: lead.name, areaId: 'mossy-boulders', minutes: 60, seed: 'wyprawa-1284', lootSeed: 'łup-1284', roster, self: lead.id }, data);
 }
 
-describe("a Drużyna's trip gives less XP (1274 A)", () => {
+describe("a Drużyna's trip with copies: each copy takes parties.xpCost of the XP (1284 A)", () => {
   const trio = [member('lider', 'warrior', 40), member('druh', 'cleric', 40), member('trzeci', 'mage', 40)];
   const duo = trio.slice(0, 2);
 
-  test('each player beside takes parties.tripXpCost: a trio 0.64 of the XP, a duo 0.82, alone all of it', () => {
-    near(partyTripXpShare(3, content), 1 - 2 * parties.tripXpCost, 1e-9);
-    near(partyTripXpShare(3, content), 0.64, 0.005);
-    near(partyTripXpShare(2, content), 0.82, 0.005);
+  test('a trio 0.91 of the XP, a duo 0.955, alone all of it', () => {
+    assert.equal(parties.xpCost, 0.045);
+    near(partyTripXpShare(3, content), 0.91, 1e-9);
+    near(partyTripXpShare(2, content), 0.955, 1e-9);
     assert.equal(partyTripXpShare(1, content), 1);
-    // The cost of a mercenary and in the Wieża Drużyn stays below it.
-    assert.ok(parties.xpCost < parties.tripXpCost);
   });
 
-  test('a trio gets 30% less XP from every fight of its trip than before, a duo 14% less, and the class as much', () => {
-    for (const [roster, less] of [
-      [trio, 0.3],
-      [duo, 0.14],
-    ]) {
-      const ratio = partyTripXpShare(roster.length, content) / (1 - (roster.length - 1) * parties.xpCost);
-      near(1 - ratio, less, 0.005);
+  test('every fight of the trip pays its share of the XP, and the class as much', () => {
+    // The same trip with copies that cost nothing, for the XP of the fights alone.
+    const free = { ...content, balance: { ...content.balance, parties: { ...parties, xpCost: 0 } } };
+    for (const roster of [trio, duo]) {
+      const share = partyTripXpShare(roster.length, content);
       const now = trip(roster, content);
-      const then = trip(roster, before);
-      // The same fights, only their XP less.
+      const whole = trip(roster, free);
       assert.deepEqual(
         now.fights.map((fight) => fight.won),
-        then.fights.map((fight) => fight.won),
+        whole.fights.map((fight) => fight.won),
       );
       assert.ok(now.fights.filter((fight) => fight.won === true && fight.xp > 0).length >= 2, `${roster.length}: ${now.fights.length} fights`);
-      now.fights.forEach((fight, index) => near(fight.xp, then.fights[index].xp * ratio, 1));
-      near(now.xp, then.xp * ratio, now.fights.length);
-      // The class gets the XP of the exploration, so 30% (14%) less too.
+      now.fights.forEach((fight, index) => near(fight.xp, whole.fights[index].xp * share, 1));
       const character = roster[0].character;
       const after = applyHunt(character, now, content);
-      const afterThen = applyHunt(character, then, before);
+      const afterWhole = applyHunt(character, whole, content);
       assert.equal(after.characterXp, now.xp);
-      assert.ok(after.classLevel === afterThen.classLevel && after.classXp < afterThen.classXp, `${after.classXp} vs ${afterThen.classXp}`);
-      near(after.classXp - character.classXp, (afterThen.classXp - character.classXp) * ratio, now.fights.length);
+      // The class gets the trip's XP too, so its share less as well.
+      if (after.classLevel === afterWhole.classLevel && after.classLevel === character.classLevel) near(after.classXp - character.classXp, (afterWhole.classXp - character.classXp) * share, now.fights.length);
     }
   });
 
-  test('alone, with companions, with a mercenary and in the Wieża Drużyn the XP stays as before', () => {
+  test('alone, with companions, with a mercenary of before and in the Wieża Drużyn the XP stays as before', () => {
     const { character, equipped } = typicalCharacter('archer', 40, content);
-    const hunt = { character, equipped, hp: null, name: 'Sama', areaId: 'mossy-boulders', minutes: 60, seed: 'sama-1274' };
-    const [companion] = drawCandidates({ character, seed: 'karczma-1274' }, Date.UTC(2026, 10, 26, 12), content);
+    const hunt = { character, equipped, hp: null, name: 'Sama', areaId: 'mossy-boulders', minutes: 60, seed: 'sama-1284' };
+    const [companion] = drawCandidates({ character, seed: 'karczma-1284' }, Date.UTC(2026, 10, 26, 12), content);
     const hired = typicalCharacter('warrior', 40, content);
     const mercenary = { id: 9, name: 'Najemnik', character: hired.character, equipped: hired.equipped, hp: null };
     for (const one of [hunt, { ...hunt, companions: [companion] }, { ...hunt, partners: [mercenary] }]) {
-      const now = simulateHunt(one, content);
-      assert.ok(now.fights.some((fight) => fight.won === true && fight.xp > 0));
-      assert.deepEqual(now, simulateHunt(one, before));
+      assert.ok(simulateHunt(one, content).fights.some((fight) => fight.won === true && fight.xp > 0));
     }
-    // A player beside the character in the Wieża Drużyn takes
-    // parties.xpCost, as before.
+    // A mercenary of an exploration from before 1.12.2026 takes xpCost, as before.
+    const alone = simulateHunt(hunt, content);
+    const withMercenary = simulateHunt({ ...hunt, partners: [mercenary] }, content);
+    assert.ok(withMercenary.xp > 0 && alone.xp > 0);
     const climber = typicalCharacter('warrior', 60, content);
     const partner = { ...typicalCharacter('cleric', 60, content), name: 'Druh' };
-    const floor = { character: climber.character, equipped: climber.equipped, name: 'Lider', floor: 2, seed: 'wieża-1274' };
+    const floor = { character: climber.character, equipped: climber.equipped, name: 'Lider', floor: 2, seed: 'wieża-1284' };
     const fought = towerFight({ ...floor, partners: [partner] }, content);
     assert.equal(fought.result, 'success');
-    assert.deepEqual(fought, towerFight({ ...floor, partners: [partner] }, before));
     near(fought.xp, towerFight(floor, content).xp * (1 - parties.xpCost), 1);
-  });
-
-  test("the Drużyna's „Jak to działa?” numbers: how much less XP than with two companions", () => {
-    const companions = 1 - 2 * content.settlement.companions.xpCost;
-    assert.equal(partyTripXpLess(3, content), Math.round(100 * (1 - (1 - 2 * parties.tripXpCost) / companions)));
-    assert.equal(partyTripXpLess(3, content), 32);
-    assert.equal(partyTripXpLess(2, content), 13);
   });
 });

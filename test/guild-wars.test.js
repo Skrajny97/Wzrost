@@ -287,7 +287,7 @@ describe("the guild wars' rules", () => {
       assert.equal(loser.length, 0);
     }
     assert.equal(battle.fight.won, battle.result === 'a' ? true : battle.result === 'b' ? false : null);
-    // Without companions, mercenaries or potions.
+    // Without companions or potions.
     assert.ok(battle.fight.events.every((event) => event.kind !== 'potion'));
     // A strong team against a weak one wins; three on five fight too.
     const strong = ['warrior', 'cleric', 'mage'].map((classId, index) => fighter(classId, 200, `Silny${index}`, index));

@@ -1,11 +1,12 @@
-// A full bag on a Drużyna's trip (the author, 24.11.2026: „w plecaku
+// A full bag on a Drużyna's trip. Since 1.12.2026 the trip with the copies
+// of the others is the one's own who set out, and its full bag goes as on
+// an exploration alone: the scrapper buys the weakest (the plan 1286).
+// Before, on a trip of every member (the author, 24.11.2026: „w plecaku
 // zostaja rzeczy do maksymalnego napełnienia a pozniej przepadają dopóki
-// ktos nie posprząta”): each member's finds go into its bag while it has
-// places, the best of them first, and those beyond them are lost, said in
-// its report and in the shared list of what each got; nothing in the bag is
-// touched and the scrapper buys nothing (src/engine/parties.js:
-// partyBagLost; src/server/hunts.js: huntClaim's `partyBag`). Alone, the
-// scrapper's rule stays (engine.test.js).
+// ktos nie posprząta”), each member's finds went into its bag while it had
+// places, the best of them first, and those beyond them were lost
+// (src/engine/parties.js: partyBagLost; src/server/hunts.js: huntClaim's
+// `partyBag`), as the trips under way then are still claimed.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -42,7 +43,7 @@ describe('the finds a full bag loses on a Drużyna\'s trip (engine)', () => {
     );
     assert.equal(report.summary.bestFind.name, itemName(finds[3], content));
     assert.ok(
-      report.system.includes(`Plecak jest pełny (30 miejsc), więc te łupy wyprawy drużyny przepadły: ${itemName(finds[1], content)}, ${itemName(finds[2], content)}. Zrób w nim miejsce, a kolejne trafią do plecaka.`),
+      report.system.includes(`Plecak jest pełny (30 miejsc), więc te łupy wyprawy z przymierzem przepadły: ${itemName(finds[1], content)}, ${itemName(finds[2], content)}. Zrób w nim miejsce, a kolejne trafią do plecaka.`),
       JSON.stringify(report.system),
     );
     // Without `lost`, as ever.
@@ -78,8 +79,7 @@ describe("a Drużyna's trip with full bags (API)", () => {
     }
   };
   const bag = async (name) => (await (await sql('SELECT i.id, i.data FROM items i JOIN characters c ON c.id = i.character_id WHERE c.name = ? AND i.slot IS NULL ORDER BY i.id', name)).all()).results;
-  const row = async (name) => (await sql('SELECT * FROM characters WHERE name = ?', name)).first();
-  const as = (login, method, path, body) => call(method, path, { cookie: cookies[login], body });
+    const as = (login, method, path, body) => call(method, path, { cookie: cookies[login], body });
   // A member's trip as kept, its loot fought again in the engine as the
   // claim fights it, with the loot's seed `seed`.
   const found = ({ character_id: id, region_id: areaId, minutes, options }, seed) => {
@@ -115,67 +115,32 @@ describe("a Drużyna's trip with full bags (API)", () => {
     await as('druh', 'POST', '/api/party/accept', { partyId: data.party.id });
   });
 
-  test('a full bag loses every find, one with a place left keeps the best; nothing in the bags is touched, nothing is sold', async () => {
+  test("the trip with copies: a full bag of the one who set out goes as alone, the scrapper buying the weakest; the copy's bag is untouched", async () => {
+    await fill('Lider', places);
     await fill('Druh', places);
-    await fill('Lider', places - 1);
-    const before = { Lider: await row('Lider'), Druh: await row('Druh') };
     const bags = { Lider: await bag('Lider'), Druh: await bag('Druh') };
     const went = await as('lider', 'POST', '/api/party/hunt', { areaId: 'boar-thicket', minutes: 60 });
     assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 300));
-    // Each one's loot of a seed that finds at least two items.
-    const finds = {};
-    for (const name of ['Lider', 'Druh']) {
-      const trip = await (await sql('SELECT a.* FROM activities a JOIN characters c ON c.id = a.character_id WHERE c.name = ?', name)).first();
-      const options = JSON.parse(trip.options);
-      let seed = 0;
-      while (found({ ...trip, options }, `loot-${seed}`).length < 2) seed += 1;
-      finds[name] = found({ ...trip, options }, `loot-${seed}`);
-      await (await sql('UPDATE activities SET seed = ? WHERE character_id = ?', `loot-${seed}`, trip.character_id)).run();
-    }
-    await (await sql('UPDATE activities SET started_at = started_at - 3600000, ends_at = ends_at - 3600000')).run();
-
+    // A loot's seed that finds at least two items.
+    const trip = await (await sql("SELECT a.* FROM activities a JOIN characters c ON c.id = a.character_id WHERE c.name = 'Lider'")).first();
+    const options = JSON.parse(trip.options);
+    let seed = 0;
+    while (found({ ...trip, options }, `loot-${seed}`).length < 2) seed += 1;
+    await (await sql('UPDATE activities SET seed = ?, started_at = started_at - 3600000, ends_at = ends_at - 3600000', `loot-${seed}`)).run();
     const claimed = await as('lider', 'POST', '/api/hunts/claim');
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 300));
-    const druh = (await as('druh', 'POST', '/api/hunts/claim')).data.report;
-    const reports = { Lider: claimed.data.report, Druh: druh };
-    for (const name of ['Lider', 'Druh']) {
-      const report = reports[name];
-      assert.equal(report.items.length, finds[name].length);
-      // The bag's items as they were, and the finds kept after them.
-      const now = await bag(name);
-      assert.deepEqual(
-        now.slice(0, bags[name].length).map((item) => [item.id, item.data]),
-        bags[name].map((item) => [item.id, item.data]),
-      );
-      assert.equal(now.length, places);
-      // No scrapper: the gold is the trip's own.
-      assert.equal((await row(name)).gold, before[name].gold + report.summary.gold);
-      assert.ok(!report.system.some((line) => line.startsWith('Plecak był pełny')), JSON.stringify(report.system));
-      const lost = report.items.filter((item) => item.lost);
-      assert.ok(
-        report.system.includes(`Plecak jest pełny (${places} miejsc), więc te łupy wyprawy drużyny przepadły: ${lost.map((item) => item.name).join(', ')}. Zrób w nim miejsce, a kolejne trafią do plecaka.`),
-        JSON.stringify(report.system),
-      );
-      // And the shared list says the same of each.
-      for (const shared of Object.values(reports)) {
-        const part = shared.partyClaim.members.find((one) => one.name === name);
-        assert.deepEqual(
-          part.items.map((item) => item.lost ?? false),
-          report.items.map((item) => item.lost ?? false),
-        );
-      }
-    }
-    // Druh had no place: all its finds are lost.
-    assert.ok(reports.Druh.items.every((item) => item.lost));
-    // The leader had one: it keeps the best of its finds, as the engine
-    // weighs them.
-    const keptIndex = reports.Lider.items.findIndex((item) => !item.lost);
-    const weighed = partyBagLost(finds.Lider, 1, 'warrior', content);
+    const { report } = claimed.data;
+    assert.ok(report.items.length >= 2);
+    // Nothing lost: the scrapper bought what did not fit, the weakest of old
+    // and new, and the bag is full.
+    assert.ok(report.items.every((item) => !item.lost));
+    assert.ok(report.system.some((line) => line.startsWith('Plecak był pełny')), JSON.stringify(report.system));
+    assert.equal((await bag('Lider')).length, places);
+    assert.equal(report.partyClaim, undefined);
+    // Druh's bag as it was.
     assert.deepEqual(
-      reports.Lider.items.map((item, index) => index !== keptIndex),
-      finds.Lider.map((item, index) => weighed.includes(index)),
+      (await bag('Druh')).map((item) => [item.id, item.data]),
+      bags.Druh.map((item) => [item.id, item.data]),
     );
-    assert.equal(JSON.parse((await bag('Lider')).at(-1).data).base, finds.Lider[keptIndex].base);
-    assert.equal(reports.Lider.summary.bestFind.name, reports.Lider.items[keptIndex].name);
   });
 });

@@ -173,8 +173,7 @@ export function mountStats(container) {
 
     const pendingTotal = Object.values(pending).reduce((sum, value) => sum + value, 0);
     const free = character.freePoints - pendingTotal;
-    // Only an exploration counts its fights with the points (hunts.js), and
-    // a mercenary goes as it is (mercenaries.js).
+    // Only an exploration counts its fights with the points (hunts.js).
     const busy = buildLocked(character);
     const sources = SOURCES.filter((source) => !source.unlock || isUnlocked(source.unlock));
     const widest = Math.max(1, ...character.stats.map((stat) => stat.total + (pending[stat.id] ?? 0)));

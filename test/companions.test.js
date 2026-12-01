@@ -128,8 +128,8 @@ describe('companions in the engine', () => {
     const she = { ...candidate, name: 'Dobrosława', appearance: 'female' };
     const he = { ...candidate, name: 'Dobrogost', appearance: 'male' };
     const third = { ...candidate, name: 'Milena', appearance: 'female' };
-    const one = 'nie pójdzie na wyprawy drużyny: drużyna poluje bez towarzyszy z Kwater. Na Twoje własne wyprawy, do Labiryntu i Portali pójdzie z Tobą jak zawsze.';
-    const many = 'nie pójdą na wyprawy drużyny: drużyna poluje bez towarzyszy z Kwater. Na Twoje własne wyprawy, do Labiryntu i Portali pójdą z Tobą jak zawsze.';
+    const one = 'nie pójdzie na wyprawy z przymierzem: idą na nie tylko echa sprzymierzeńców, bez towarzyszy z Kwater. Na Twoje własne wyprawy, do Labiryntu i Portali pójdzie z Tobą jak zawsze.';
+    const many = 'nie pójdą na wyprawy z przymierzem: idą na nie tylko echa sprzymierzeńców, bez towarzyszy z Kwater. Na Twoje własne wyprawy, do Labiryntu i Portali pójdą z Tobą jak zawsze.';
     // None asked when no companion goes: none hired, or all told to stay.
     assert.equal(partyStayText([], content), null);
     assert.equal(partyStayText([staying(she, true), staying(he, true)], content), null);

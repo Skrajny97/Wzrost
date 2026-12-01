@@ -15,8 +15,8 @@
 // guild duels every member of the other (1v1), and every trio of one, drawn
 // by the game, fights every trio of the other (3v3); a trio the guild has
 // too few members to fill loses its fights by walkover. A fight is as at
-// the Arena, the characters as they are saved, without companions or
-// mercenaries; the side with someone still standing wins (798 A). The
+// the Arena, the characters as they are saved, without companions; the
+// side with someone still standing wins (798 A). The
 // week's table counts the fights won and lost, walkovers too; its best
 // places on Sunday bring Sława and war chests, and every fight won brings
 // its fighters gold (799 A). Pure: the seed and the time are the server's.
@@ -295,7 +295,7 @@ export function matchFights({ duelsA, duelsB, triosA, triosB }, _content) {
 // the characters as they are saved), `sideA` at the bottom of its playback
 // and `sideB` at the top, from the server's `seed`: the same fighters and
 // seed, the same battle. Each fights as at the Arena (duelist): without
-// companions, mercenaries or potions, at full HP times the duel's factor and
+// companions or potions, at full HP times the duel's factor and
 // with the duel's share of its armour, both at the average level of all of
 // them, the factor grown as a duel's where a third form fights
 // (thirdFormHp). The side with someone still standing wins; one that goes on and on

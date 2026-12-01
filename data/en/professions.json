@@ -526,14 +526,8 @@
       "pending": [
         "The stone ({gem}) is waiting: it goes into the item {item} once the character is back from the exploration."
       ],
-      "pendingMercenary": [
-        "The stone ({gem}) is waiting: it goes into the item {item} once the character finishes the mercenary service or takes down the notice."
-      ],
       "pendingCore": [
         "The stone ({gem}) is waiting: it goes into the Core once the character is back from the exploration."
-      ],
-      "pendingCoreMercenary": [
-        "The stone ({gem}) is waiting: it goes into the Core once the character finishes the mercenary service or takes down the notice."
       ],
       "revealed": [
         "The System reveals new patterns: {patterns}"
@@ -1037,7 +1031,7 @@
         "The character drinks {potion}. Damage from magic falls by {bonus}% for {fights}."
       ],
       "drunkTrip": [
-        "The party fights this exploration as it set out, so this bonus will work from the next exploration."
+        "The pact fights this exploration as it set out, so this bonus will work from the next exploration."
       ],
       "armorFights": [
         "Tough Skin was active in {fights} of {all} fights."

@@ -140,7 +140,7 @@ describe('Kultywacja', () => {
     assert.equal(await activity('Rowny'), null);
   });
 
-  test('busy meanwhile, as at a profession: no exploration, profession, mercenary offer or second Kultywacja', async () => {
+  test('busy meanwhile, as at a profession: no exploration, profession or second Kultywacja', async () => {
     await meditate('mnich', 60);
     for (const [path, body] of [
       ['/api/hunts', { areaId: 'windfalls-edge', minutes: 30 }],
@@ -294,7 +294,7 @@ describe('Kultywacja', () => {
     assert.deepEqual([after.cultivation_level, after.cultivation_xp], [0, 30]);
   });
 
-  test("a member meditating stays home from the Drużyna's trip; one whose Kultywacja ended goes, its report claimed", async () => {
+  test("a member meditating says so in the Drużyna, and its copy goes with the others all the same, its Kultywacja untouched (1.12.2026)", async () => {
     await player('lider', 'Lider', { level: 30, classLevel: 30 });
     await (await sql('UPDATE characters SET level = 28, class_level = 30 WHERE name = ?', 'Mnich')).run();
     const { data } = await as('lider', 'POST', '/api/party/invite', { name: 'Mnich' });
@@ -302,29 +302,10 @@ describe('Kultywacja', () => {
     assert.equal((await meditate('mnich', 30)).status, 201);
     const view = await as('lider', 'GET', '/api/party');
     assert.equal(view.data.party.members.find((member) => member.name === 'Mnich').status, 'meditating');
-    // Nobody else to take: nobody goes.
-    const alone = await as('lider', 'POST', '/api/party/hunt', { areaId: 'windfalls-edge', minutes: 30 });
-    assert.equal(alone.status, 409);
-    assert.equal(alone.data.error.code, 'nobody_free');
-    assert.equal((await activity('Mnich')).kind, 'cultivation');
-    // Over: the party's setting out claims it, and the member goes.
-    const gained = Math.min(JSON.parse((await activity('Mnich')).options).xp, xpToLevel(28, 0, 30, content));
-    const expected = gainXp(28, 0, gained, toNext, maxLevel);
-    await end('Mnich');
     const went = await as('lider', 'POST', '/api/party/hunt', { areaId: 'windfalls-edge', minutes: 30 });
     assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 400));
     assert.deepEqual(went.data.went, ['Mnich']);
-    assert.equal((await activity('Mnich')).kind, 'hunt');
-    // Away on the trip: the page keeps the Kultywacja's level (for the
-    // bonuses' list), with no plan.
-    const away = (await as('mnich', 'GET', '/api/character')).data.character.cultivation;
-    assert.equal(away.level, 0);
-    assert.equal(away.plan, undefined);
-    assert.equal(away.running, undefined);
-    const kept = await (await sql("SELECT r.data FROM reports r JOIN characters c ON c.id = r.character_id WHERE c.name = 'Mnich' AND r.kind = 'cultivation'")).first();
-    assert.deepEqual(JSON.parse(kept.data).summary, { xp: gained, levelBefore: 28, levelAfter: expected.level, timePoints: 2 * (expected.level - 28) });
-    assert.ok(expected.level > 28);
-    assert.equal((await row('Mnich')).level, expected.level);
+    assert.equal((await activity('Mnich')).kind, 'cultivation');
   });
 
   test('its end is told on the phone, leading to its tab of the Walka', () => {

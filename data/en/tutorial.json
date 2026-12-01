@@ -75,9 +75,9 @@
       "skippedText": "Explanation skipped. Evolution waits in the Character tab."
     },
     "party": {
-      "title": "Party",
+      "title": "Pact",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Party waits in the Community, in the Party tab."
+      "skippedText": "Explanation skipped. The Pact waits in the Community, in the Pact tab."
     },
     "professions": {
       "title": "Professions",

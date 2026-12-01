@@ -1,17 +1,18 @@
 // Zdarzenia drużynowe on server time (src/engine/party-events.js; the
 // author's 844 A, 845 A, 846 A, 847 B and 848, 12.11.2026). The first claim
-// of any exploration of a Drużyna's trip that ended as planned draws the
-// trip's event from its seed and keeps it (party_events, one row a trip),
-// with who went and their HP at the trip's end. The trip's leader chooses
-// at the claim of its own report (hunts.js: finishHunt); 12 hours after the
-// trip's end, or when its report is claimed as the party sets out under
-// another leader (parties.js: claimForTrip), the event settles itself with
-// its `auto` option (the cron: settlePartyEvents). The result is computed
-// once and kept, the first to keep it wins (a second resolution takes the
-// kept one), and every member gets its own report of it, with its rewards,
-// in its account's language: one batch each, while the character is as
-// read, under a report's unique key, so nobody gets it twice. The trip
-// reports of all who went name the event in a line of the System.
+// of a Drużyna's trip that ended as planned draws the trip's event from its
+// seed and keeps it (party_events, one row a trip), with who went and their
+// HP at the trip's end. The one who set out chooses at the claim of its
+// report (hunts.js: finishHunt); 12 hours after the trip's end the event
+// settles itself with its `auto` option (the cron: settlePartyEvents). The
+// result is computed once and kept, the first to keep it wins (a second
+// resolution takes the kept one), and the one who set out gets its own
+// report of it, with its rewards, in its account's language: one batch,
+// while the character is as read, under a report's unique key, so it never
+// comes twice. Since 1.12.2026 the others went as copies (parties.js),
+// which fight the event's fight as they set out and get nothing of it; a
+// trip of before, every member on an exploration of its own, gives every
+// one who went its report, as before.
 
 import {
   addCounts,
@@ -57,11 +58,12 @@ const TRIES = 3;
 // The event of a trip's exploration claimed now (finishHunt), or null: the
 // one the trip's seed draws for a trip that ended as planned (party events
 // come where the exploration's events do, their drafts where theirs do),
-// kept at the first claim of any member's report, and its row as it is
-// now. `trip`: the exploration's options.party, with its roster in the
-// trip's order (its leader first) and seed; `hunt`: the exploration as the
-// claim simulates it, whose HP and mana and the partners' are those of the
-// trip's end, the same in every member's.
+// kept at the first claim of the trip, and its row as it is now. `trip`:
+// the exploration's options.party, with its roster in the trip's order (the
+// one who set out first) and seed; `hunt`: the exploration as the claim
+// simulates it, whose HP and mana and the partners' are those of the
+// trip's end. A copy (since 1.12.2026) is kept whole, with its character
+// and gear as it set out, for the event's fight (membersNow).
 export async function tripEvent(db, { row, activity, trip, hunt, area, now }) {
   const event = partyEventFor({ hunt, seed: trip.seed, drafts: eventDraftsOn() }, content());
   if (!event || activity.ends_at < now - KEEP_MS) return null;
@@ -69,7 +71,13 @@ export async function tripEvent(db, { row, activity, trip, hunt, area, now }) {
   const partners = new Map((hunt.partners ?? []).map((one) => [one.id, one]));
   const members = trip.roster.map((one) => {
     const manaEnd = one.id === row.id ? hunt.manaEnd : partners.get(one.id)?.manaEnd;
-    return { id: one.id, name: one.name, hpEnd: one.id === row.id ? hunt.hpEnd : (partners.get(one.id)?.hpEnd ?? one.hp), ...(manaEnd !== undefined && { manaEnd }) };
+    return {
+      id: one.id,
+      name: one.name,
+      hpEnd: one.id === row.id ? hunt.hpEnd : (partners.get(one.id)?.hpEnd ?? one.hp),
+      ...(manaEnd !== undefined && { manaEnd }),
+      ...(one.copy && { copy: true, character: one.character, equipped: one.equipped }),
+    };
   });
   await db
     .prepare(
@@ -125,22 +133,32 @@ export function tripLine(eventRow) {
 
 // Those who went, as the event is resolved: each still there, as it is now,
 // with its HP and mana at the trip's end (an event kept before 1220 B has
-// no mana: full).
+// no mana: full); a copy as it set out.
 async function membersNow(db, eventRow) {
   const listed = JSON.parse(eventRow.members);
-  const loaded = await Promise.all(listed.map((one) => loadCharacter(db, one.id)));
+  const loaded = await Promise.all(listed.map((one) => (one.copy ? null : loadCharacter(db, one.id))));
   return listed.flatMap((one, index) => {
+    const mana = one.manaEnd !== undefined ? { manaEnd: one.manaEnd } : {};
+    if (one.copy) return [{ id: one.id, name: one.name, hpEnd: one.hpEnd, ...mana, character: one.character, equipped: one.equipped }];
     const member = loaded[index];
-    return member ? [{ id: one.id, name: member.row.name, hpEnd: one.hpEnd, ...(one.manaEnd !== undefined && { manaEnd: one.manaEnd }), character: engineCharacter(member.row), equipped: equippedItems(member) }] : [];
+    return member ? [{ id: one.id, name: member.row.name, hpEnd: one.hpEnd, ...mana, character: engineCharacter(member.row), equipped: equippedItems(member) }] : [];
   });
 }
 
-// The event settled with `optionId`, chosen by the leader or `auto`: the
-// whole result computed first (the same from the trip's seed whoever
-// computes it), its fight in Polish and, where English is on, in English
-// too (its texts take no draws), then kept only if nobody kept one first,
-// with the boon added to the party's in the same batch. Gives the row as
-// it is kept, another's result when another was first.
+// Who gets an event's result: those who went themselves, not the copies.
+const receivers = (eventRow) =>
+  JSON.parse(eventRow.members)
+    .filter((one) => !one.copy)
+    .map((one) => one.id);
+
+// The event settled with `optionId`, chosen by the one who set out
+// ('leader') or `auto`: the whole result computed first (the same from the
+// trip's seed whoever computes it), its fight in Polish and, where English
+// is on, in English too (its texts take no draws), then kept only if nobody
+// kept one first, with its boon added in the same batch to the next party
+// trip of each who gets it (characters.party_boon; the party's before
+// 1.12.2026). Gives the row as it is kept, another's result when another
+// was first.
 export async function resolvePartyRow(db, eventRow, { optionId, chosenBy, now }) {
   const members = await membersNow(db, eventRow);
   const input = { optionId, seed: eventRow.trip_key, areaId: eventRow.area_id, level: eventRow.level, leaderId: eventRow.leader_id, members, drafts: eventDraftsOn() };
@@ -154,15 +172,17 @@ export async function resolvePartyRow(db, eventRow, { optionId, chosenBy, now })
   const kept = JSON.stringify({ ...result, fight });
   const [claimed] = await db.batch([
     db.prepare('UPDATE party_events SET choice = ?, chosen_by = ?, result = ?, resolved_at = ? WHERE id = ? AND choice IS NULL').bind(optionId, chosenBy, kept, now, eventRow.id),
-    // The boon of the party's next trip, only with the result kept now;
-    // one waiting already keeps what this one does not name.
+    // The boon of the next party trip of each who gets it, only with the
+    // result kept now; one waiting already keeps what this one does not
+    // name.
     ...(result.boon
       ? [
           db
             .prepare(
-              "UPDATE parties SET boon = json_patch(COALESCE(boon, '{}'), ?) WHERE id = ? AND EXISTS (SELECT 1 FROM party_events WHERE id = ? AND resolved_at = ? AND chosen_by = ? AND result = ?)",
+              `UPDATE characters SET party_boon = json_patch(COALESCE(party_boon, '{}'), ?)
+               WHERE id IN (${receivers(eventRow).map(() => '?').join(', ') || 'NULL'}) AND EXISTS (SELECT 1 FROM party_events WHERE id = ? AND resolved_at = ? AND chosen_by = ? AND result = ?)`,
             )
-            .bind(JSON.stringify(result.boon), eventRow.party_id, eventRow.id, now, chosenBy, kept),
+            .bind(JSON.stringify(result.boon), ...receivers(eventRow), eventRow.id, now, chosenBy, kept),
         ]
       : []),
   ]);
@@ -171,17 +191,21 @@ export async function resolvePartyRow(db, eventRow, { optionId, chosenBy, now })
 }
 
 // The event settled with its `auto` option: nobody chose in time
-// (`chosenBy` 'auto'), or another claimed the trip for the whole party
-// before its leader chose ('claim': a member, or the party's setting out;
-// hunts.js: claimTrip).
+// (`chosenBy` 'auto'), or, on a trip of before 1.12.2026, another claimed
+// the trip for the whole party before its leader chose ('claim'; hunts.js:
+// claimTrip).
 export const resolveAuto = (db, eventRow, now, chosenBy = 'auto') => resolvePartyRow(db, eventRow, { optionId: content().partyEventsById[eventRow.event_id].auto, chosenBy, now });
 
-// Its result given to every member still there, each its own report once
-// (giveMember); the row marked `applied` once all of them have it. A member
+// Its result given to each who gets it (receivers: the one who set out, or
+// on a trip of before 1.12.2026 every member who went), each its own report
+// once (giveMember); the row marked `applied` once all of them have it. One
 // whose character keeps changing waits for the cron's next run.
 export async function applyPartyEvent(db, eventRow, now) {
   const result = JSON.parse(eventRow.result);
-  const ids = Object.keys(result.members).map(Number);
+  const getting = new Set(receivers(eventRow));
+  const ids = Object.keys(result.members)
+    .map(Number)
+    .filter((id) => getting.has(id));
   let given = 0;
   for (const id of ids) {
     if (await giveTo(db, eventRow, result, id, now)) given += 1;

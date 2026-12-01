@@ -1,10 +1,11 @@
-// The Walka and the report of a Drużyna's leader with the Trudna or the
+// The Walka and the report of a Drużyna's member with the Trudna or the
 // Piekielna wyprawa (the author, 19.11.2026: „Trudne i Piekielne wyprawy
 // zrób tak by można je bylo robić z drużyną”), on just enough of a page
-// (helpers/narrator-page.js): the boxes stay with "Z drużyną" and their
-// lines no longer leave the party out, the threat counts the mode's
-// creatures, for the whole party since 24.11.2026 („party=1”, gracz (poz.
-// 95)), "Wyrusz" sends the party out in it, and "Wyrusz ponownie z
+// (helpers/narrator-page.js): since 1.12.2026 any member sets out with the
+// copies of the others (src/server/parties.js), the boxes stay with "Z
+// drużyną" and their lines no longer leave the party out, the threat
+// counts the mode's creatures, for the whole party („party=1”, gracz (poz.
+// 95)), "Wyrusz" sets out with the party in it, and "Wyrusz ponownie z
 // drużyną" keeps it, as the boxes are kept. The names are synthetic.
 
 import assert from 'node:assert/strict';
@@ -16,9 +17,8 @@ const page = narratorPage();
 const { challenge } = JSON.parse(readFileSync(new URL('../data/balance.json', import.meta.url), 'utf8'));
 const area = { id: 'windfalls-edge', name: 'Skraj Wiatrołomów', minLevel: 1, maxLevel: 5, unlockClassLevel: 1, description: 'Polana.', dangers: [] };
 const region = { id: 'windfalls', name: 'Wiatrołomy', minLevel: 1, maxLevel: 10, areas: [area] };
-const member = (name, own) => ({ name, own, leader: own, status: 'free' });
-// The party the leader sends out, with a member free now.
-const leading = { members: [member('Próbna', true), member('Druhna', false)], limits: { minutes: 60, minutesBy: 'Druhna', classLevel: 30, classLevelBy: 'Druhna', mount: { shorter: 0, by: 'Druhna' } } };
+// The party: the character a member, its founder's copy going with it.
+const leading = { members: [{ name: 'Próbna', own: true, leader: false, status: 'free' }, { name: 'Druhna', own: false, leader: true, status: 'away', copy: { goes: true } }] };
 
 let state;
 let boxes;
@@ -38,7 +38,7 @@ before(async () => {
   globalThis.fetch = async (path, options = {}) => {
     const url = String(path);
     sent.push({ method: options.method ?? 'GET', path: url, body: options.body ? JSON.parse(options.body) : null });
-    const answer = url === '/api/party/hunt' ? { went: ['Druhna'], notes: [] } : url.startsWith('/api/party') ? { party: leading } : { areas: [{ id: area.id, threat: { 5: 'low', 15: 'low', 30: 'moderate' }, threatAvoiding: { 5: 'low', 15: 'low', 30: 'low' }, threatSeeking: { 5: 'low', 15: 'moderate', 30: 'high' } }] };
+    const answer = url === '/api/party/hunt' ? { went: ['Druhna'], left: [] } : url.startsWith('/api/party') ? { party: leading } : { areas: [{ id: area.id, threat: { 5: 'low', 15: 'low', 30: 'moderate' }, threatAvoiding: { 5: 'low', 15: 'low', 30: 'low' }, threatSeeking: { 5: 'low', 15: 'moderate', 30: 'high' } }] };
     return new Response(JSON.stringify(answer), { status: 200 });
   };
 });
@@ -55,7 +55,7 @@ beforeEach(() => {
   boxes.setHellHunt(false);
 });
 
-// A leader of level 30 with both boxes open, at home.
+// A member of level 30 with both boxes open, at home.
 function character() {
   return {
     id: 7,
@@ -79,7 +79,6 @@ function character() {
     huntDurations: [5, 15, 30],
     huntNext: null,
     mount: null,
-    mercenaries: null,
     quickHunts: null,
     hardHunt: challenge.hard,
     hellHunt: challenge.hell,
@@ -110,12 +109,12 @@ async function place() {
   };
 }
 
-describe('the Walka of a Drużyna\'s leader', () => {
+describe('the Walka of a Drużyna\'s member', () => {
   for (const [name, key, other] of [
     ['Trudna', 'hard', 'hell'],
     ['Piekielna', 'hell', 'hard'],
   ]) {
-    test(`with "Z drużyną" the ${name} wyprawa's box stays: the threat counts its creatures and "Wyrusz" sends the party out in it`, async () => {
+    test(`with "Z drużyną" the ${name} wyprawa's box stays: the threat counts its creatures and "Wyrusz" sets out with the party in it`, async () => {
       const shown = await place();
       const { screen } = shown;
       // "Z drużyną" ticked, as it comes.
@@ -129,7 +128,7 @@ describe('the Walka of a Drużyna\'s leader', () => {
       assert.equal(lines.length, 2, lines.join(' | '));
       for (const line of lines) {
         assert.ok(line.endsWith('Nie na Szybkim i Błyskawicznym polowaniu.'), line);
-        assert.ok(!line.includes('drużyn'), line);
+        assert.ok(!line.includes('przymierz'), line);
       }
       tick(box, true);
       await settled();
@@ -183,8 +182,8 @@ describe('the report of a Drużyna\'s trip', () => {
     const view = mountReport(screen, { params: { id: 'wyprawa-druzyny' }, navigate() {} });
     await settled();
     assert.ok(screen.textContent.includes('Piekielna wyprawa: dużo silniejsze stwory, więcej XP, złota i łupów.'), screen.textContent);
-    assert.ok(screen.textContent.includes('W drużynie: Próbna, Druhna.'));
-    const again = screen.find((node) => node.tagName === 'BUTTON' && node.textContent.startsWith('Wyrusz ponownie z drużyną'));
+    assert.ok(screen.textContent.includes('W przymierzu: Próbna, Druhna.'));
+    const again = screen.find((node) => node.tagName === 'BUTTON' && node.textContent.startsWith('Wyrusz ponownie z przymierzem'));
     assert.equal(again.length, 1, screen.textContent);
     again[0].click();
     await settled();

@@ -78,7 +78,6 @@ import {
 import { say } from '../engine/text.js';
 import { huntWait, mountStage } from '../engine/stable.js';
 import { finishBrewing } from './brewing.js';
-import { endService, hireMercenary, hireRaced, withdrawMercenary } from './mercenaries.js';
 import { content } from './content.js';
 import {
   bagItems,
@@ -129,7 +128,7 @@ import { finishFishing } from './fishing.js';
 import { finishFarming } from './farming.js';
 import { cultivationShare, finishCultivation } from './cultivation.js';
 import { applyPartyEvent, checkedChoice, leaderView, resolveAuto, resolvePartyRow, tripEvent, tripLine } from './party-events.js';
-import { partyGate, threatCrew } from './parties.js';
+import { threatCrew } from './parties.js';
 import { wantedAfterHunt, wantedGoing, wantedOnTrip } from './wanted.js';
 import { keptWeek, weekFor } from './weeks.js';
 import { winterGainSql } from './winter.js';
@@ -310,10 +309,12 @@ function huntFeats(hunt, kills) {
 // ?area=… asks for one inner region, which keeps each request within the CPU
 // limit. Without it the answer covers the inner region of each region that fits
 // the character's level, if it is open. ?party=1: the threat of a Drużyna's
-// trip, its leader with the others as they would go (gracz (poz. 95),
-// 24.11.2026: „żeby system przeliczał ryzyko wyprawy dla drużyny razem z
-// innymi graczami w drużynie”; parties.js: threatCrew), each area's answer
-// with `party` true; without a member to take, the character's own.
+// trip, the character with the copies of the others that would go now, at
+// full HP and without potions (gracz (poz. 95), 24.11.2026: „żeby system
+// przeliczał ryzyko wyprawy dla drużyny razem z innymi graczami w
+// drużynie”; parties.js: threatCrew), for any member since 1.12.2026, each
+// area's answer with `party` true; without a copy to take, the character's
+// own.
 export async function huntOptions(context) {
   const { player } = await requirePlayer(context);
   const character = engineCharacter(player.row);
@@ -339,7 +340,7 @@ export async function huntOptions(context) {
   // count too (healingFor).
   const met = JSON.parse(player.row.met ?? '[]');
   const healing = healingFor(player, params);
-  const crew = params.get('party') === '1' ? await threatCrew(context.env.DB, player, context.now) : null;
+  const crew = params.get('party') === '1' ? await threatCrew(context.env.DB, player) : null;
   // ?hard=1: the threats of a Trudna wyprawa, ?hell=1 of a Piekielna (which
   // wins when both come), from the challenge's level (629 A; the author,
   // 19.11.2026).
@@ -423,13 +424,13 @@ export async function quickHunt(context) {
   return json({ report: { id, createdAt: now, ...report }, character: characterView(await loadPlayer(db, session.userId), now) });
 }
 
+// A member of a Drużyna sets out alone so too, staying in it: since
+// 1.12.2026 nothing keeps its party home (parties.js). Before, it was asked
+// first whether to leave the party (1178 B, 19.11.2026).
 export async function startHunt(context) {
   const { session, player } = await requireIdlePlayer(context);
   const body = await readJson(context.request);
-  // A member of a Drużyna setting out alone is asked to leave it first
-  // (1178 B, partyGate in parties.js); the leaving goes with the start.
-  const leaving = await partyGate(context.env.DB, player.row.id, body);
-  await beginHunt(context.env.DB, player, body, context.now, { also: leaving });
+  await beginHunt(context.env.DB, player, body, context.now);
   return json({ character: characterView(await loadPlayer(context.env.DB, session.userId), context.now) }, 201);
 }
 
@@ -444,15 +445,16 @@ export async function startHunt(context) {
 // A Szybkie Polowanie (`quick`) is over as it starts: it began `minutes`
 // ago; a Błyskawiczne polowanie is one too (`flash`, for its report's name).
 // An exploration of a Drużyna (parties.js) keeps the party (its id, the
-// moment its trip set out and, written with it, the trip's crew); it goes
-// without companions (the author: "wtedy nie poluje się z towarzyszem,
-// tylko samemu/z drużyną"). `mount`: the stage of the Stajnia's mount the
-// exploration goes at, which the party code gives a Drużyna's trip. `hard`:
-// a Trudna wyprawa (629 A), from the challenge's level, on a "Wyrusz" alone
-// or with a Drużyna (the author, 19.11.2026: „Trudne i Piekielne wyprawy
-// zrób tak by można je bylo robić z drużyną”; the party code gives every
-// member the leader's), not on a Szybkie or a Błyskawiczne polowanie: its
-// creatures are stronger, for more XP and gold (simulateHunt).
+// moment its trip set out and, written with it, the trip's crew with the
+// copies of the others); it goes without companions (the author: "wtedy
+// nie poluje się z towarzyszem, tylko samemu/z drużyną"). `mount`: the
+// stage of the Stajnia's mount the exploration goes at, which the party
+// code gives a Drużyna's trip (the character's own since 1.12.2026).
+// `hard`: a Trudna wyprawa (629 A), from the challenge's level, on a
+// "Wyrusz" alone or with a Drużyna (the author, 19.11.2026: „Trudne i
+// Piekielne wyprawy zrób tak by można je bylo robić z drużyną”), not on a
+// Szybkie or a Błyskawiczne polowanie: its creatures are stronger, for more
+// XP and gold (simulateHunt).
 // `hell`: a Piekielna wyprawa (the author, 19.11.2026), on the same terms:
 // creatures stronger still, for more gold, chests and materials; it wins
 // over `hard` when both come.
@@ -463,9 +465,9 @@ export async function startHunt(context) {
 export async function beginHunt(
   db,
   player,
-  { areaId, regionId, minutes, avoidRare = false, seekRare = false, trackQuests = false, trackUnknown = false, potions, healBelow, scout = null, hard = false, hell = false, mercenary = null, meal = null, mealPortions = 1, mealReplaces = null } = {},
+  { areaId, regionId, minutes, avoidRare = false, seekRare = false, trackQuests = false, trackUnknown = false, potions, healBelow, scout = null, hard = false, hell = false, meal = null, mealPortions = 1, mealReplaces = null } = {},
   now,
-  { quick = false, flash = false, party: crew = null, mount = null, haste = 0, follower = false, also = [], check = false, defer = false } = {},
+  { quick = false, flash = false, party: crew = null, mount = null, haste = 0, also = [], defer = false } = {},
 ) {
   // regionId: "Wyrusz ponownie" from a report made before inner regions.
   const id = areaId ?? regionId;
@@ -505,7 +507,7 @@ export async function beginHunt(
   // place of the meal at work or on top of its portions (`mealReplaces`,
   // mealAtStart); the meal at work covers this exploration's time, as much
   // as it has left, and what is left waits for the next one. On a
-  // Drużyna's trip each member's own.
+  // Drużyna's trip the one's who set out (its copies eat nothing).
   const fed = mealAtStart(player, meal, minutes, mealReplaces, mealPortions);
   // The strengthening potions drunk before cover the exploration's first
   // fights, as many as theirs; they are used up only when its report is
@@ -523,7 +525,7 @@ export async function beginHunt(
   // tracked (fortress.js); not on a Drużyna's trip.
   const scouted = scout !== null && fortressOn() ? scoutedCreature(campLevels(player.buildings, now, content()), area, scout, content()) : null;
   if (scout !== null && (!scouted || crew)) {
-    throw new ApiError(409, 'cannot_scout', 'Tropienie stwora wymaga Strażnicy Warowni na 2. poziomie i stwora z tego miejsca, a na wyprawie Drużyny go nie ma.');
+    throw new ApiError(409, 'cannot_scout', 'Tropienie stwora wymaga Strażnicy Warowni na 2. poziomie i stwora z tego miejsca, a na wyprawie z przymierzem go nie ma.');
   }
   // The Encyklopedia's trophies for the creatures of this place, as at the
   // start: the report comes out the same whenever it is claimed.
@@ -531,13 +533,10 @@ export async function beginHunt(
   // A rumor about this place, from the Karczma or from the beggar's song
   // (an event, also without the Osada; settlement.js): the exploration
   // meets its elite and champion rumor.factor times as often, and uses the
-  // rumor up. Not a Szybkie Polowanie, nor one avoiding them, nor a
-  // Drużyna member's (`follower`): the trip's fights follow its leader's
-  // rumor alone (parties.js), so a member keeps its own for another day's
-  // exploration (the code review, 0.2.72: it was used up for nothing).
+  // rumor up. Not a Szybkie Polowanie, nor one avoiding them.
   const stored = JSON.parse(player.row.settlement ?? '{}');
   const kept = settlementOn() ? stored : null;
-  const rumor = !quick && !avoidRare && !follower ? rumorFactor(stored.rumor, area.id, now, content()) : 1;
+  const rumor = !quick && !avoidRare ? rumorFactor(stored.rumor, area.id, now, content()) : 1;
   // The Bractwo Łowców (591 A, B), as at the start: more materials from the
   // character's own creatures, and the elite and the champion more often (on
   // a Drużyna's trip, its leader's, as its encounters), not on a Szybkie
@@ -564,8 +563,7 @@ export async function beginHunt(
   // who stay too. On a Szybkie and a Błyskawiczne polowanie too (711 A),
   // not on a Drużyna's trip.
   const healed = kept && restedNow(player, now) && (kept.companions ?? []).some((companion) => companion.wounded);
-  // A mercenary from the Karczma takes one companion's place (633.3 A).
-  const party = kept && !crew ? companionsGoing(player, now).slice(0, mercenary === null ? undefined : content().balance.parties.size - 2) : [];
+  const party = kept && !crew ? companionsGoing(player, now) : [];
   // The sołtys's wanted poster in hand, for this place (wanted.js): its
   // target may come on the way. Not on a Szybkie Polowanie. On a Drużyna's
   // trip too since 10.11.2026: the trip seeks the target most of those who
@@ -597,16 +595,13 @@ export async function beginHunt(
   // wait: an hour with the first stage (5%) ends after 57 minutes, while
   // `minutes` stays the length chosen, so the fights, the rewards, the XP
   // and the report's minutes are those of the full hour. Not a Szybkie or a
-  // Błyskawiczne polowanie, over as they start. A Drużyna's trip keeps one
-  // time for all who go: it takes the stage the party code gives (`mount`,
-  // the slowest mount among them), and without one goes the full length.
+  // Błyskawiczne polowanie, over as they start. A Drużyna's trip takes the
+  // stage the party code gives (`mount`: the character's own since
+  // 1.12.2026, the slowest of those who went before), and without one goes
+  // the full length.
   const stage = quick ? 0 : (mount ?? (crew ? 0 : mountStage(kept, content())));
   const endsAt = startsAt + huntWait(minutes, stage, content(), haste);
 
-  // A mercenary from the Karczma (mercenaries.js), on a plain "Wyrusz"
-  // only: hired with the start, in its batch, its fee paid at once; it
-  // fights beside the character as a Drużyna's member would.
-  const hire = mercenary === null ? null : await hireMercenary(db, player, mercenary, { area, minutes, startsAt, endsAt, now, plain: !quick && !crew });
   // What an exploration of its own keeps and a Drużyna's trip does not. The
   // Ołtarz's blessing of the day, for its first fights; a trip's fights are
   // one for all (fortress.js). The professions' levels as it sets out, whose
@@ -643,7 +638,6 @@ export async function beginHunt(
     ...(sought && { wanted: sought }),
     // A Piekielna wyprawa, or else a Trudna.
     ...(hell ? { hell: true } : hard && { hard: true }),
-    ...(hire && { partners: [hire.partner], mercenary: hire.view }),
     // The meal's bonus for this exploration, and the meal as it was before,
     // for a call back, which costs nothing (cancelHunt).
     ...(fed && { meal: fed.bonus, mealBack: fed.back }),
@@ -651,9 +645,6 @@ export async function beginHunt(
     ...(quick && { quick }),
     ...(flash && { flash }),
   };
-  // `check`: the choices checked, nothing saved; a Drużyna's leader is
-  // checked so before its members' reports are claimed (parties.js).
-  if (check) return null;
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const tracked = trackQuests ? questCreatures(questsNow(player, now), area) : [];
@@ -661,7 +652,6 @@ export async function beginHunt(
     // The HP, potions, buffs and the Osada below are computed from the row
     // read: the whole start holds only while it is as read (atomic.js).
     sameVersion(db, player.row),
-    ...(hire ? hire.statements : []),
     db
       .prepare(
         'INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, avoid_rare, seek_rare, tracked, options) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -683,18 +673,18 @@ export async function beginHunt(
     // The HP rested so far is saved now, so it is not counted again later.
     db
       .prepare(
-        `UPDATE characters SET hp = ?, hp_at = ?${settlement ? ', settlement = ?' : ''}${reserving ? ', potions = ?' : ''}${hire ? ', gold = gold - ?' : ''}${fed ? fed.sets.sql : ''}, version = version + 1 WHERE id = ?`,
+        `UPDATE characters SET hp = ?, hp_at = ?${settlement ? ', settlement = ?' : ''}${reserving ? ', potions = ?' : ''}${fed ? fed.sets.sql : ''}, version = version + 1 WHERE id = ?`,
       )
       .bind(
         hp,
         now,
         ...(settlement ? [settlement] : []),
         ...(reserving ? [JSON.stringify(bagPotions)] : []),
-        ...(hire ? [hire.fee] : []),
         ...(fed ? fed.sets.binds : []),
         player.row.id,
       ),
-    // What goes with this start alone (`also`): a Szybkie Polowanie's count.
+    // What goes with this start alone (`also`): a Szybkie Polowanie's count,
+    // a Drużyna's boon taken (parties.js).
     ...also,
   ];
   // What it set out with, for the roster of a Drużyna's trip (parties.js).
@@ -703,7 +693,7 @@ export async function beginHunt(
   try {
     await db.batch(statements);
   } catch (error) {
-    if (raced(error)) throw hire ? await hireRaced(db, hire) : characterChanged();
+    if (raced(error)) throw characterChanged();
     if (String(error?.message).includes('constraint')) {
       throw new ApiError(409, 'busy', 'Postać jest już na wyprawie.');
     }
@@ -809,9 +799,6 @@ export async function cancelHunt(context) {
   const { session, player } = await requirePlayer(context);
   const activity = player.activity;
   if (!activity) throw new ApiError(409, 'no_activity', 'Postać nie jest na wyprawie.');
-  // A mercenary's offer is taken back as in the Karczma, and a hired one
-  // serves to the end (mercenaries.js).
-  if (activity.kind === 'mercenary') return withdrawMercenary(context);
   if (activity.ends_at <= context.now) {
     throw new ApiError(409, 'claim_first', 'Wyprawa się skończyła. Odbierz raport.');
   }
@@ -838,7 +825,8 @@ export async function cancelHunt(context) {
   // The potions written back are computed from the row read: the call holds
   // only while the row is as read and the exploration still goes on, so a
   // claim or a sale meanwhile is not undone (atomic.js). One called back
-  // from a Drużyna's trip leaves the others' fights (trips.js).
+  // from a Drużyna's trip of before 1.12.2026 leaves the others' fights
+  // (trips.js); a trip with copies is the character's own.
   const trip = tripOf(activity);
   await atomically(db, [
     assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND started_at = ?)', [
@@ -859,8 +847,6 @@ export async function cancelHunt(context) {
         ]
       : []),
     ...(trip ? [leaveTrip(db, trip, player.row)] : []),
-    // The mercenary taken along has served: its pay waits (mercenaries.js).
-    ...(options.mercenary ? [endService(db, options, player.row.id, context.now)] : []),
   ]);
   return json({ character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
@@ -873,9 +859,9 @@ export async function claimHunt(context) {
   const { session, player } = await requirePlayer(context);
   const now = context.now;
   const db = context.env.DB;
-  // A Drużyna's trip another claimed for the whole party (claimTrip): its
-  // report opens as claimed (a Walka from before that claim still offered
-  // it), with nothing more given.
+  // A Drużyna's trip of before 1.12.2026 another claimed for the whole
+  // party (claimTrip): its report opens as claimed (a Walka from before that
+  // claim still offered it), with nothing more given.
   const shared = async (row) => {
     const report = await openPartyReport(db, row);
     return report && json({ report, character: characterView(await loadPlayer(db, session.userId), now) });
@@ -884,10 +870,6 @@ export async function claimHunt(context) {
     const opened = await shared(player.row);
     if (opened) return opened;
   }
-  // A mercenary's offer or service has no report: its pay or its close
-  // waits in the Karczma (mercenaries.js), as these words say (the code
-  // review: it ran into the exploration's claim and failed).
-  if (player.activity?.kind === 'mercenary') requireIdle(player, now);
   // The option chosen in the event at the exploration's end, if one came.
   const body = (context.request.headers.get('Content-Type') ?? '').startsWith('application/json') ? await readJson(context.request) : {};
   let done;
@@ -913,11 +895,8 @@ export async function claimHunt(context) {
 
 // The claim of the activity that ended, as "Odbierz raport" makes it: a
 // profession's work by its own finish, an exploration by finishHunt (with
-// the option chosen in the event at its end, if one came). Also the claim
-// of a Drużyna's member as its party sets out (parties.js, `forTrip`, with
-// `claimer` the leader who sends it: a trip's report is then claimed for
-// all who went, claimTrip).
-export function finishActivity(db, player, now, { choice, forTrip = false, claimer = null, minigame = null } = {}) {
+// the option chosen in the event at its end, if one came).
+export function finishActivity(db, player, now, { choice, minigame = null } = {}) {
   // A Kultywacja has its own claim (cultivation.js).
   if (player.activity?.kind === 'cultivation') {
     if (player.activity.ends_at > now) throw new ApiError(409, 'not_finished', 'Kultywacja jeszcze trwa.');
@@ -925,7 +904,7 @@ export function finishActivity(db, player, now, { choice, forTrip = false, claim
   }
   const finish = { herbs: finishGathering, potions: finishBrewing, items: finishCrafting, minerals: finishMining, jewels: finishJewels, fish: finishFishing, crops: finishFarming, dishes: finishCooking }[player.activity?.kind];
   // A work's mini-game, if it was begun, by the taps of the claim (minigame.js).
-  return finish && player.activity.ends_at <= now ? finish(db, player, now, { minigame: minigameOutcome(player.activity, minigame, now) }) : finishHunt(db, player, now, { choice, forTrip, claimer });
+  return finish && player.activity.ends_at <= now ? finish(db, player, now, { minigame: minigameOutcome(player.activity, minigame, now) }) : finishHunt(db, player, now, { choice });
 }
 
 // The Osada after an exploration of `minutes`: each companion who went
@@ -998,29 +977,67 @@ function huntMates(stored, hunt, setOut = []) {
 // saved at its start, and the character gets what it brought. An event at
 // its end (events.js) comes first: without `choice` only the event is
 // returned ({ event }), and nothing is saved; with an option of it, the
-// exploration takes the option's outcome. A Drużyna's trip is claimed for
-// all who went at once (claimTrip): its party event (party-events.js) comes
-// the same way to the trip's leader claiming it, and settles itself when
-// another claims, or as the party sets out (`forTrip`; `claimer`, the one
-// who sends it).
-export async function finishHunt(db, player, now, { choice, forTrip = false, claimer = null } = {}) {
+// exploration takes the option's outcome. A Drużyna's trip with the copies
+// of the others (since 1.12.2026, parties.js) is claimed so too, its party
+// event (party-events.js) coming the same way to the one who set out
+// (ownTripEvent), its result given to it alone. A Drużyna's trip of before
+// is claimed for all who went at once (claimTrip).
+export async function finishHunt(db, player, now, { choice } = {}) {
   const activity = player.activity;
   if (!activity) throw new ApiError(409, 'no_activity', 'Postać nie jest na wyprawie.');
   if (activity.ends_at > now) throw new ApiError(409, 'not_finished', 'Wyprawa jeszcze trwa.');
   const shared = sharedTrip(activity);
-  if (shared) return claimTrip(db, player, now, shared, { choice, forTrip, claimer });
-  const claim = await huntClaim(db, player, now, { choice });
+  if (shared) return claimTrip(db, player, now, shared, { choice });
+  let decided;
+  const decideEvent = copiesTrip(activity) ? (context) => (decided ??= ownTripEvent(db, context, choice, now)) : null;
+  const claim = await huntClaim(db, player, now, { choice, decideEvent });
   if (claim.event) return claim;
   const [id] = await commitClaims(db, [claim]);
+  // The party event's result, given now; one that fails waits for the cron
+  // (party-events.js): the claim stays made.
+  const eventRow = await decided;
+  if (eventRow?.choice && !eventRow.applied) {
+    try {
+      await applyPartyEvent(db, eventRow, now);
+    } catch (error) {
+      console.error(error);
+    }
+  }
   return { id, report: claim.report };
 }
 
-// The trip of a Drużyna's exploration claimed for all who went at once
-// (claimTrip): one with its roster and seed (parties.js), or null.
-function sharedTrip(activity) {
+// The trip of a Drużyna's exploration, its roster and seed kept with it
+// (parties.js), or null.
+function tripCrew(activity) {
   if (activity.kind !== 'hunt') return null;
   const party = JSON.parse(activity.options ?? '{}').party;
   return party?.seed && party.trip && party.roster?.length > 0 ? party : null;
+}
+
+// A trip with the copies of the others (since 1.12.2026): the exploration
+// of the one who set out alone.
+const copiesTrip = (activity) => tripCrew(activity)?.copies === true;
+
+// A trip of before 1.12.2026, every member on an exploration of its own,
+// claimed for all who went at once (claimTrip), or null. Kept for the
+// trips under way as the new parties came (DECISIONS.md: the code may go
+// a week after).
+function sharedTrip(activity) {
+  const party = tripCrew(activity);
+  return party && party.copies !== true ? party : null;
+}
+
+// The party event of a trip with copies (party-events.js), decided at the
+// claim of the one who set out: kept at its first claim; chosen by its
+// `choice`, or { event } for its choice first; settled by itself with its
+// careful option once autoHours have passed since the trip's end (or by
+// the cron then). Its row, or null for none.
+async function ownTripEvent(db, context, choice, now) {
+  const eventRow = eventsOn() ? await tripEvent(db, context) : null;
+  if (!eventRow || eventRow.choice) return eventRow;
+  if (now >= eventRow.auto_at) return resolveAuto(db, eventRow, now);
+  if (choice === undefined) return { event: leaderView(eventRow, context.area, context.bagPotions) };
+  return resolvePartyRow(db, eventRow, { optionId: checkedChoice(eventRow, choice, context.bagPotions), chosenBy: 'leader', now });
 }
 
 // The claims made ready (huntClaim) written in one batch, with `extra`
@@ -1048,9 +1065,11 @@ async function commitClaims(db, claims, extra = []) {
 
 // Wspólny raport drużyny (24.11.2026; the author: „niech lider odbiera raport
 // za wszystkich, niech wszyscy mają wspólny”, and „niech moga isc dalej na
-// wyprawy nawet jak jednego gracza nie ma”). The first claim of a Drużyna's
-// trip by any who went, normally its leader, claims it for every one of
-// them at once, in one batch: each gets all its own claim would give (XP,
+// wyprawy nawet jak jednego gracza nie ma”), for the trips of before
+// 1.12.2026 still under way as the new parties came (finishHunt). The first
+// claim of a Drużyna's trip by any who went, normally its leader, claims it
+// for every one of them at once, in one batch: each gets all its own claim
+// would give (XP,
 // gold, levels, finds, materials, the potions not drunk back, the quests and
 // all), but for a full bag: its finds go into it up to its places and those
 // beyond them are lost (`partyBag`, huntClaim; the author: „w plecaku
@@ -1060,23 +1079,21 @@ async function commitClaims(db, claims, extra = []) {
 // it. What a member would spend, free stat points or Skill Points, waits on
 // the character. Each other member's report is marked for its Walka until
 // it opens it (characters.party_report). The trip's party event is the trip
-// leader's to choose only when it claims (`choice`); claimed by another, or
-// as the party sets out (`forTrip`), it settles itself with its careful
-// option. `claimer`: who claims for the party, { id, name }, the one whose
-// claim it is unless the party's setting out claims it (parties.js:
-// claimForTrip). The members whose character changed at that very moment
-// are read anew, a few times at most. Gives the claimer's report as a solo
-// claim does, and `shared`: the report ids by character.
+// leader's to choose only when it claims (`choice`); claimed by another, it
+// settles itself with its careful option. The members whose character
+// changed at that very moment are read anew, a few times at most. Gives the
+// claimer's report as a solo claim does, and `shared`: the report ids by
+// character.
 const CLAIM_TRIES = 3;
 
-async function claimTrip(db, player, now, trip, { choice, forTrip = false, claimer = null }) {
-  const by = claimer ?? { id: player.row.id, name: player.row.name };
+async function claimTrip(db, player, now, trip, { choice }) {
+  const by = { id: player.row.id, name: player.row.name };
   for (let tries = 1; ; tries += 1) {
     const members = await tripMembers(db, tries === 1 ? player : null, player.row.id, trip, now);
     if (!members[0]) throw new ApiError(409, 'no_activity', 'Postać nie jest na wyprawie.');
     // The party event, decided once for the trip, at the claim of the first
     // of them (the one claiming): the trip's leader chooses at its own
-    // claim; anyone else's, or one as the party sets out, settles it.
+    // claim; anyone else's settles it.
     let decided;
     const decideEvent = async (context) => {
       if (decided !== undefined) return decided;
@@ -1084,9 +1101,9 @@ async function claimTrip(db, player, now, trip, { choice, forTrip = false, claim
       if (eventRow && !eventRow.choice) {
         const leads = eventRow.leader_id === context.row.id && context.row.id === by.id;
         const late = now >= eventRow.auto_at;
-        if (leads && !forTrip && !late && choice === undefined) return { event: leaderView(eventRow, context.area, context.bagPotions) };
+        if (leads && !late && choice === undefined) return { event: leaderView(eventRow, context.area, context.bagPotions) };
         eventRow =
-          leads && !forTrip && !late
+          leads && !late
             ? await resolvePartyRow(db, eventRow, { optionId: checkedChoice(eventRow, choice, context.bagPotions), chosenBy: 'leader', now })
             : await resolveAuto(db, eventRow, now, late ? 'auto' : 'claim');
       }
@@ -1128,11 +1145,9 @@ async function claimTrip(db, player, now, trip, { choice, forTrip = false, claim
       if (error instanceof ApiError && error.code === 'character_changed' && tries < CLAIM_TRIES) continue;
       throw error;
     }
-    // The party event's result for everyone who went, given now (or by the
-    // cron a minute later as the party sets out: its start holds only while
-    // its members are as it read them, parties.js). One that fails waits
-    // for the cron: the claim stays made.
-    if (!forTrip && decided?.choice && !decided.applied) {
+    // The party event's result for everyone who went, given now. One that
+    // fails waits for the cron: the claim stays made.
+    if (decided?.choice && !decided.applied) {
       try {
         await applyPartyEvent(db, decided, now);
       } catch (error) {

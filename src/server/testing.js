@@ -13,7 +13,6 @@ import { ApiError, json, readJson } from './http.js';
 import { requireSession } from './sessions.js';
 import { testMode, testModeFor, tutorialTestsFor } from './test-mode.js';
 import { shiftTrip, skipRecord, tripOf } from './trips.js';
-import { endService } from './mercenaries.js';
 import { caughtOrbs, orbTimes } from './orbs.js';
 import { workOrbTimesOf } from './profession-orbs.js';
 
@@ -40,16 +39,14 @@ export async function skipTime(context) {
   };
   if (player.avatarActivity) await end('avatar_activities', player.avatarActivity);
   if (player.avatar2Activity) await end('avatar2_activities', player.avatar2Activity);
-  // A Drużyna's trip ends for all its members, as with "Przewiń" (time.js).
+  // A Drużyna's trip of before 1.12.2026 ends for all its members, as with
+  // "Przewiń" (time.js); a trip with copies is the character's own.
   const trip = activity && tripOf(activity);
   if (trip) {
     const shift = Math.max(0, activity.ends_at - (now - 2000));
     await shiftTrip(db, trip, activity.started_at, shift, skipRecord(player.row, Math.max(1, Math.round(shift / 60000)))).run();
   } else if (activity) {
     await end('activities', activity);
-    // The mercenary it took along serves until it ends (mercenaries.js).
-    const options = activity.kind === 'hunt' ? JSON.parse(activity.options ?? '{}') : {};
-    if (options.mercenary) await endService(db, options, player.row.id, now - 2000).run();
   } else {
     const { maxHp } = currentHp(player, now);
     await db

@@ -105,7 +105,6 @@ function character(id, name) {
     huntDurations: [5, 15, 30],
     huntNext: null,
     mount: null,
-    mercenaries: null,
     quickHunts: null,
     hardHunt: challenge.hard,
     hellHunt: challenge.hell,

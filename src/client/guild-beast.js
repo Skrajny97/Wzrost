@@ -168,13 +168,11 @@ export function mountGuildBeast(container) {
   }
 
   // The beast, its bar, the classes of the day and the podcięcia waiting,
-  // and "Cios" and "Podcięcie" with the attacks left today; shut, with the
-  // words of why, while the character offers itself or serves as a
-  // mercenary (attacks.blocked). The narrator's line about the Bestia rings
-  // the three (narrator.js).
+  // and "Cios" and "Podcięcie" with the attacks left today. The narrator's
+  // line about the Bestia rings the three (narrator.js).
   function beastPart() {
     const { beast, attacks, texts, strike } = view;
-    const disabled = beast.fallen || attacks.left === 0 || Boolean(attacks.blocked);
+    const disabled = beast.fallen || attacks.left === 0;
     const button = strike
       ? attackChoice(strike, { disabled, onAttack: attack, guide: 'guild-beast' })
       : h('button', {
@@ -205,7 +203,6 @@ export function mountGuildBeast(container) {
         strike && classDayPart(strike),
         strike && undercutsPart(strike),
         h('p', { class: 'guild-beast-attacks', text: [filled(texts.attacksLeft, { left: attacks.left, perDay: attacks.perDay }), attacks.left === 0 && texts.newAttacks].filter(Boolean).join('. ') }),
-        attacks.blocked && h('p', { class: 'muted', text: attacks.blocked }),
         button,
       ],
     ];

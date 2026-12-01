@@ -73,7 +73,7 @@ describe('the World Boss through the API', () => {
     assert.equal(seen.boss.maxHp, Math.round(rules.hp.attacksPerPlayer * (worldBossDamage(40, content) + worldBossDamage(45, content))));
     assert.equal(seen.boss.week, week());
     assert.equal(seen.boss.sprite, 'lynx');
-    assert.deepEqual(seen.attacks, { left: rules.attacksPerDay, perDay: rules.attacksPerDay, blocked: null });
+    assert.deepEqual(seen.attacks, { left: rules.attacksPerDay, perDay: rules.attacksPerDay });
     assert.deepEqual(seen.top, []);
     assert.equal(seen.own, null);
     assert.deepEqual(seen.chests, []);

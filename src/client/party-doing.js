@@ -4,11 +4,12 @@
 // 25.11.2026, on the report of gracz (poz. 120): „powinno być widoczne co
 // robi dany gracz z drużyny i dlaczego nie może iść na wyprawę”): the line
 // under each member's name in the Drużyna (screens/party.js) and, without
-// the place, the words in brackets by each one who stays home in the
-// Walka's line under „Z drużyną” (screens/combat.js). A time is a clock
-// time as the rest of the game gives it (format.js: "13:31"), with the day
-// where it is 12 hours away or more ("26 lis, 09:00"): an order in the
-// Warsztat has no limit of time, and a mercenary's offer lasts up to a day.
+// the place, the words by each member in the Walka's box „Z drużyną”
+// (screens/combat.js). Since 1.12.2026 none of it keeps a member's copy
+// home: it says only what the member does now. A time is a clock time as
+// the rest of the game gives it (format.js: "13:31"), with the day where it
+// is 12 hours away or more ("26 lis, 09:00"): an order in the Warsztat has
+// no limit of time.
 
 import { dateTimeFormat, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
@@ -21,26 +22,21 @@ export const clockAt = (at, now) => (at - now < WITH_DAY_MS ? timeFormat : dateT
 
 // What `member` is doing at `now`, with when it is free again: „na wyprawie
 // drużyny: Smolne Doły, wróci o 13:31”, „medytuje w Kultywacji do 14:00”,
-// „może iść na wyprawę”. With `place` false an exploration's place is left
-// out.
+// „bez zajęć”. With `place` false an exploration's place is left out.
 export function doingText(member, now, { place = true } = {}) {
   const doing = member.doing;
-  if (!doing) return member.status && member.status !== 'free' ? t('zajęte') : t('może iść na wyprawę');
+  if (!doing) return member.status && member.status !== 'free' ? t('zajęte') : t('bez zajęć');
   const time = doing.until ? clockAt(doing.until, now) : '';
   const where = place && doing.place ? doing.place : null;
   switch (doing.kind) {
     case 'trip':
-      return where ? t('na wyprawie drużyny: {place}, wróci o {time}', { place: where, time }) : t('na wyprawie drużyny, wróci o {time}', { time });
+      return where ? t('na wyprawie przymierza: {place}, wróci o {time}', { place: where, time }) : t('na wyprawie przymierza, wróci o {time}', { time });
     case 'hunt':
       return where ? t('na własnej wyprawie: {place}, wróci o {time}', { place: where, time }) : t('na własnej wyprawie, wróci o {time}', { time });
     case 'work':
       return doing.profession ? t('pracuje w profesji {profession} do {time}', { profession: doing.profession, time }) : t('pracuje w profesji do {time}', { time });
     case 'cultivation':
       return t('medytuje w Kultywacji do {time}', { time });
-    // One whose offer or service is over is free: the party's setting out
-    // closes it (src/server/parties.js).
-    case 'mercenary':
-      return doing.hired ? t('na usłudze najemnej do {time}', { time }) : t('czeka w Karczmie na werbunek do {time}', { time });
     default:
       return t('zajęte');
   }

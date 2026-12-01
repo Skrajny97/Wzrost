@@ -416,22 +416,13 @@ describe('the Labirynt Systemu through the API', () => {
     assert.equal(left.pending, null);
   });
 
-  test('the Labirynt goes on during an exploration, not while serving as a mercenary', async () => {
+  test('the Labirynt goes on during an exploration', async () => {
     const id = (await (await db()).prepare('SELECT id FROM characters').first()).id;
     await (await db())
       .prepare("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'hunt', 'windfalls-edge', 60, ?, ?, 'x', 100, '{}')")
       .bind(id, Date.now(), Date.now() + 3600000)
       .run();
     assert.equal((await enter({ level: 1, row: 0, room: 0 })).status, 200);
-    // Offered as a mercenary, it goes into no Labirynt, as into no Portal
-    // (portals.js: requireFree).
-    await (await db()).prepare('DELETE FROM activities').run();
-    await (await db())
-      .prepare("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'mercenary', '', 240, ?, ?, '', 100, ?)")
-      .bind(id, Date.now(), Date.now() + 4 * 3600000, JSON.stringify({ perHour: 400 }))
-      .run();
-    const serving = await call('POST', '/api/labyrinth/room', { cookie, body: { level: 1, row: 1, room: 0 } });
-    assert.deepEqual([serving.status, serving.data.error.code], [409, 'busy']);
   });
 
   // The code review, 13.11.2026: a new level won in the Labirynt during an

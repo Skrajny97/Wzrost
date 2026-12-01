@@ -1,6 +1,8 @@
 // Punkty Czasu (Time Points): 1 point skips 1 minute of the current wait, an
-// exploration, resting or a camp upgrade. An exploration of a Drużyna moves
-// with the others of its trip (parties.js). One comes every half an hour by
+// exploration, resting or a camp upgrade. An exploration of a Drużyna's trip
+// of before 1.12.2026 moves with the others of its trip (trips.js); one with
+// the copies of the others (since 1.12.2026, parties.js) is the character's
+// own and moves alone. One comes every half an hour by
 // itself, also while the player is away (characters.js: settleTimePoints),
 // and more from playing (the narrator, levels and rare finds); they are never
 // sold. With fewer points than minutes left, the wait gets as much shorter
@@ -12,7 +14,6 @@ import { buildQueue, characterView, currentHp, loadSettled, requirePlayer } from
 import { atomically, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { shiftTrip, skipRecord, tripOf } from './trips.js';
-import { shiftService } from './mercenaries.js';
 
 const MINUTE = 60000;
 // The page shows a report a second after the end, so a wait skipped to its
@@ -67,20 +68,13 @@ const skipAvatar2 = (db, player, now) => skipWork(db, player, now, 'avatar2_acti
 function skipWork(db, player, now, table, activity, none) {
   const { row } = player;
   if (!activity || activity.ends_at <= now) throw nothing(none);
-  // A mercenary's offer or service in the Karczma has no time to skip: it
-  // waits for the werbunek, or serves to its exploration's end
-  // (mercenaries.js).
-  if (activity.kind === 'mercenary') throw nothing('Usługi najemnej nie da się przewinąć.');
-  // The mercenary an exploration took along serves until it ends, so its
-  // service moves with it.
-  const hired = table === 'activities' && activity.kind === 'hunt' ? JSON.parse(activity.options ?? '{}') : null;
   const { spent, shift } = cost(activity.ends_at - now, row.time_points);
-  // A Drużyna's trip shares its timer: every exploration of it moves, not
-  // only the skipper's, and each keeps who skipped and by how much, for the
-  // others' Walka screen and report (the author: "Postać z drużyny moze
-  // przewijać eksplorację ale to nie przewija wszystkim, a musi nawet jesli
-  // nie jest liderem. Musi być wspólny timer." and "xxx przewinął czas o
-  // xxx").
+  // A Drużyna's trip of before 1.12.2026 shares its timer: every
+  // exploration of it moves, not only the skipper's, and each keeps who
+  // skipped and by how much, for the others' Walka screen and report (the
+  // author: "Postać z drużyny moze przewijać eksplorację ale to nie przewija
+  // wszystkim, a musi nawet jesli nie jest liderem. Musi być wspólny timer."
+  // and "xxx przewinął czas o xxx").
   const trip = table === 'activities' ? tripOf(activity) : null;
   return {
     spent,
@@ -103,9 +97,6 @@ function skipWork(db, player, now, table, activity, none) {
                WHERE character_id = ? AND started_at = ? AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)`,
             )
             .bind(shift, shift, row.id, activity.started_at, row.id, row.version + 1),
-      ...(hired?.mercenary
-        ? [shiftService(db, hired, row.id, shift, { sql: ' AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)', binds: [row.id, row.version + 1] })]
-        : []),
     ],
   };
 }

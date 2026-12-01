@@ -19,11 +19,10 @@ import { LABYRINTH_BOARD, labyrinthReportOn, setLabyrinthReport } from '../labyr
 import { narrate } from '../narrator.js';
 import { scrapperSheet } from '../scrapper.js';
 import { findMark, itemDetails, itemSheet, itemSummary, ownedCopy, storedCopy } from './character.js';
-import { partyFree, partyWent, skipLines } from './party.js';
+import { partyCopies, partyWent, skipLines } from './party.js';
 import { portalFightButtons } from './portals.js';
 import { cropsReport, dishesReport, fishReport, herbsReport, itemsReport, jewelsReport, mineralsReport, potionsReport } from './professions.js';
 import { cultivationReport } from '../cultivation.js';
-import { partyGated } from '../party-gate.js';
 import { keptSupplies } from '../hunt-supplies.js';
 
 // "skóra wilka ×2, rzadkie pióro kruka": what beaten creatures left.
@@ -41,15 +40,15 @@ const introOver = (character) => !character?.tutorial || character.tutorial.incl
 // The free points of a report that raised a level, spent from its System
 // words (894.5 A, 13.11.2026): "Rozdaj według klasy" at once, or "Rozdaj
 // ręcznie" in the Statystyki; after the introduction only, and not while
-// the character is away on an exploration or a mercenary's service, whose
-// points wait for its return (the server says "Postać jest na wyprawie";
+// the character is away on an exploration, whose points wait for its
+// return (the server says "Postać jest na wyprawie";
 // the code review, 13.11.2026: a Labirynt's or a party event's new level
 // comes then too).
 function pointsBox(report) {
   const character = state.character;
   const summary = report.summary;
   if (!introOver(character) || !isUnlocked('stats') || !(character.freePoints > 0)) return null;
-  if (['hunt', 'mercenary'].includes(character.activity?.kind)) return null;
+  if (character.activity?.kind === 'hunt') return null;
   if (!(summary?.levelAfter > summary?.levelBefore) && !(summary?.classLevelAfter > summary?.classLevelBefore)) return null;
   const box = h('div', { class: 'report-points' });
   const auto = h('button', {
@@ -249,7 +248,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
         (report.tower.partners.length > 0 || report.tower.companions.length > 0) &&
         h('p', { class: 'report-party', text: t('Z postacią: {names}.', { names: [...report.tower.partners, ...report.tower.companions].join(', ') }) }),
       // An exploration of a Drużyna names those who went (parties.js).
-      report.party?.length > 1 && h('p', { class: 'report-party', text: t('W drużynie: {names}.', { names: report.party.join(', ') }) }),
+      report.party?.length > 1 && h('p', { class: 'report-party', text: t('W przymierzu: {names}.', { names: report.party.join(', ') }) }),
       // A Drużyna's trip claimed once for everyone, and by whom (hunts.js:
       // claimTrip; the author, 24.11.2026: „niech lider odbiera raport za
       // wszystkich”).
@@ -785,12 +784,12 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
   function renderActions() {
     const character = state.character;
     const idle = !character.activity;
-    // A party's leader with members free now sets out again with them, as
-    // "Wyrusz" with "Z drużyną" ticked; in a party otherwise the button
-    // says the trip goes without the party (a player's bug report,
-    // 12.11.2026: „Po wyruszeniu na wyprawę z drużyną czasem nie załącza
-    // się jazda w 2 tylko solo”: this button sent a leader alone).
-    const along = partyFree(party).length > 0;
+    // A member of a Drużyna with copies to take sets out again with them,
+    // as "Wyrusz" with "Z drużyną" ticked (every member since 1.12.2026,
+    // parties.js); in a party otherwise the button says the trip goes
+    // without the party (a player's bug report, 12.11.2026: „Po wyruszeniu
+    // na wyprawę z drużyną czasem nie załącza się jazda w 2 tylko solo”).
+    const along = partyCopies(party).length > 0;
     const place = { area: report.areaName ?? report.regionName, time: formatMinutes(report.minutes) };
     const again =
       idle &&
@@ -799,16 +798,16 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
         type: 'button',
         class: 'button button--system',
         text: along
-          ? t('Wyrusz ponownie z drużyną: {area}, {time}', place)
+          ? t('Wyrusz ponownie z przymierzem: {area}, {time}', place)
           : party
-            ? t('Wyrusz ponownie bez drużyny: {area}, {time}', place)
+            ? t('Wyrusz ponownie bez przymierza: {area}, {time}', place)
             : t('Wyrusz ponownie: {area}, {time}', place),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             // Not before the Drużyna is known: a tap in the first moment
-            // would send a leader alone.
-            const withParty = partyFree(await partyAsked).length > 0;
-            const answer = await partyGated(withParty ? '/api/party/hunt' : '/api/hunts', {
+            // would set out alone.
+            const withParty = partyCopies(await partyAsked).length > 0;
+            const answer = await call('POST', withParty ? '/api/party/hunt' : '/api/hunts', {
               areaId: report.areaId ?? report.regionId,
               minutes: report.minutes,
               avoidRare: avoidRareOn(),
@@ -818,18 +817,16 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
               // The potions and the meal of "Opcje wyprawy" as this browser
               // keeps them for the character (each its own, like the boxes
               // above and below: state.js, keptChoice; gracz, 26.11.2026),
-              // as "Wyrusz" sends them, alone and with the
-              // Drużyna, whose members eat and take their own (gracz (poz.
-              // 202), 26.11.2026: „Jak jesteś liderem drużyny i klikasz
-              // powtórz wyprawę, to nie dodaje z automatu jedzenia”).
+              // as "Wyrusz" sends them, alone and with the Drużyna (gracz
+              // (poz. 202), 26.11.2026: „Jak jesteś liderem drużyny i
+              // klikasz powtórz wyprawę, to nie dodaje z automatu
+              // jedzenia”), whose copies take none (1.12.2026).
               ...keptSupplies(state.character, report.minutes),
               // The Trudna or the Piekielna as the boxes are kept, with the
               // Drużyna too (parties.js).
               ...(character.hardHunt && hardHuntOn() && { hard: true }),
               ...(character.hellHunt && hellHuntOn() && { hell: true }),
             });
-            // Stayed in the Drużyna when asked (1178 B, party-gate.js).
-            if (answer === null) return;
             if (withParty) toast(partyWent(answer));
             navigate('#/walka');
           }),

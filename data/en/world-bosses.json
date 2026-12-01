@@ -128,7 +128,6 @@
     "attacksLeft": "Attacks today: {left} of {perDay}",
     "newAttacks": "New ones at midnight.",
     "attack": "Attack",
-    "mercenary": "A mercenary does not attack. You can attack once you take down your notice or collect your pay for the service.",
     "lastAttack": "Your attack took {damage} HP from the boss.",
     "fell": "The boss falls!",
     "fallen": "The boss fell on {at}.",

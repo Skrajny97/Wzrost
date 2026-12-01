@@ -82,11 +82,11 @@ describe("a Drużyna's shared report", () => {
     const said = (chosenBy) => partyTripLine({ event, leaderName: 'Lider', chosenBy, optionId: event.auto }, content);
     assert.equal(
       said('claim'),
-      'Zdarzenie drużyny: Ranny łowca. Raport odebrano za całą drużynę, zanim wybrał lider (Lider), więc drużyna wybrała najostrożniej: Odprowadzamy go do osady. Wynik jest w osobnym raporcie w Dzienniku.',
+      'Zdarzenie przymierza: Ranny łowca. Raport odebrano za całe przymierze przed wyborem (Lider), więc przymierze wybrało najostrożniej: Odprowadzamy go do osady. Wynik jest w osobnym raporcie w Dzienniku.',
     );
     assert.equal(
       said('auto'),
-      'Zdarzenie drużyny: Ranny łowca. Lider nie wybrał w ciągu 12 godzin, więc drużyna wybrała najostrożniej: Odprowadzamy go do osady. Wynik jest w osobnym raporcie w Dzienniku.',
+      'Zdarzenie przymierza: Ranny łowca. Nikt nie wybrał w ciągu 12 godzin, więc przymierze wybrało najostrożniej: Odprowadzamy go do osady. Wynik jest w osobnym raporcie w Dzienniku.',
     );
   });
 });

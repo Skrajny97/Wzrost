@@ -47,7 +47,7 @@ import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
 import { chronicle } from './guild-chronicle.js';
 import { boostsText, strikeKind, strikePlan, strikeView } from './guild-strike.js';
-import { attackBlocked, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requireNotExploring, requirePlayer, trophiesFor } from './characters.js';
+import { bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { guildOf } from './guilds.js';
@@ -81,8 +81,8 @@ function weeksAround(now) {
 // The statement that adds an exploration's minutes to the route of the
 // guild the character is in now, for its week, to put into the claim's own
 // batch (hunts.js), so they land only with the report; none outside a
-// guild. A Drużyna's trip counts for each member as it claims its own
-// report; a mercenary of the Karczma claims none.
+// guild. A Drużyna's trip counts for the one who set out, as it claims its
+// report.
 export function expeditionMinutes(db, characterId, minutes, now) {
   if (!(minutes > 0)) return [];
   const { key: week } = questPeriod('weekly', now, content());
@@ -268,11 +268,9 @@ const chestView = (chest) => ({ week: chest.week, stage: chest.stage, monsterId:
 // level, the stage now with its minutes walked and needed, the minutes kept
 // at a guardian, every stage's guardian (fallen, barring the way, or ahead
 // with the minutes to it), the attacks the character has left today and
-// whether it may attack (it added minutes this week; `attacks.blocked`, the
-// words of why not, while its `activity` is an offer or a service as a
-// mercenary: attackBlocked), the "Wkład tygodnia" (who added how many
+// whether it may attack (it added minutes this week), the "Wkład tygodnia" (who added how many
 // minutes, the most first), its chests, and the words.
-export async function expeditionView(db, row, guild, now, activity = null) {
+export async function expeditionView(db, row, guild, now) {
   const chests = (await chestsOf(db, row, now)).map(chestView);
   if (!guild) return { expedition: null, chests, texts: tabTexts() };
   const state = await routeState(db, guild, row, now);
@@ -319,7 +317,7 @@ export async function expeditionView(db, row, guild, now, activity = null) {
       guardians,
       placeName: area?.name ?? null,
     },
-    attacks: { left: Math.max(0, perDay - state.used), perDay, blocked: attackBlocked(activity, words().mercenary) },
+    attacks: { left: Math.max(0, perDay - state.used), perDay },
     contributor: state.own > 0,
     own: { minutes: state.own },
     contribution: state.minutes.filter((one) => one.name && one.minutes > 0).map((one) => ({ name: one.name, minutes: one.minutes, own: one.character_id === row.id })),
@@ -332,8 +330,8 @@ export async function expeditionView(db, row, guild, now, activity = null) {
 // the day, the rally and the podcięcia waiting on the guardian barring the
 // way (strikeView, guild-strike.js); `strike` null outside a guild. Not for
 // the guild's dots (guild-todo.js).
-async function expeditionPage(db, row, guild, now, activity = null) {
-  const view = await expeditionView(db, row, guild, now, activity);
+async function expeditionPage(db, row, guild, now) {
+  const view = await expeditionView(db, row, guild, now);
   if (!guild || !view.expedition) return { ...view, strike: null };
   const standing = await db
     .prepare(
@@ -348,7 +346,7 @@ async function expeditionPage(db, row, guild, now, activity = null) {
 // GET /api/guild/expedition
 export async function getGuildExpedition(context) {
   const { player, db } = await requireExpeditionPlayer(context);
-  return json(await expeditionPage(db, player.row, await guildOf(db, player.row.id), context.now, player.activity));
+  return json(await expeditionPage(db, player.row, await guildOf(db, player.row.id), context.now));
 }
 
 // The engine's guardian, for the Bestia's fight, from its row.
@@ -372,8 +370,6 @@ export async function attackGuildGuardian(context) {
   const { row } = player;
   const now = context.now;
   const kind = await strikeKind(context.request);
-  // Not while offering itself as a mercenary or serving, as at the Bestia.
-  if (player.activity?.kind === 'mercenary') requireNotExploring(player, now);
   const guild = await guildOf(db, row.id);
   if (!guild) throw new ApiError(409, 'no_guild', errors().noGuild);
   const state = await routeState(db, guild, row, now);
@@ -448,7 +444,7 @@ export async function attackGuildGuardian(context) {
     },
     // The card the fight left, with its words for the page's toast.
     ...(card && { cards: card.cards }),
-    ...(await expeditionPage(db, row, guild, now, player.activity)),
+    ...(await expeditionPage(db, row, guild, now)),
   });
 }
 
@@ -523,6 +519,6 @@ export async function claimGuildExpeditionChest(context) {
       text: filled(words().opened, { contents }),
     },
     character: characterView(after, now),
-    ...(await expeditionPage(db, after.row, await guildOf(db, after.row.id), now, after.activity)),
+    ...(await expeditionPage(db, after.row, await guildOf(db, after.row.id), now)),
   });
 }

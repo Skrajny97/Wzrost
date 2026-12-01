@@ -9,9 +9,7 @@
 // won yet, the tower's chest not taken yet), who climbs beside the
 // character in the Wieża Drużyn, and
 // "Wejdź", whose report opens at once. While the character is on an
-// exploration, or its report waits, the towers wait for it (towers.js), and
-// so they do while it offers itself or serves as a mercenary, or its pay
-// waits in the Karczma.
+// exploration, or its report waits, the towers wait for it (towers.js).
 // Over each card its tower,
 // huge and grim (data/towers.json, place; the author: "ogromne budzące
 // grozę Wieże"). The words are shown in the page's language (t(),
@@ -23,7 +21,6 @@ import { combatModes } from '../combat-modes.js';
 import { fill, h } from '../dom.js';
 import { formatDecimal, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
-import { MERCENARIES_HASH, serviceBusy } from '../mercenaries.js';
 import { activityFinished, call, isUnlocked, reportCache, state, unlockInfo } from '../state.js';
 import { howItWorks, systemLink, systemPanel, withButton } from '../ui.js';
 
@@ -49,7 +46,7 @@ export function mountTowers(container, { navigate }) {
         howItWorks(
           t('Wejście to jedna walka na pierwszym niezdobytym piętrze, z wynikiem od razu.'),
           t(
-            'Postać walczy z pełnym HP, bez mikstur i bez ich bonusów. W czasie pracy w profesji wejść można, a w czasie wyprawy Wieże czekają na powrót postaci. Piętro 1 ma poziom {first}, a każde następne o jeden więcej. Postać wchodzi zawsze na pierwsze niezdobyte piętro, bez względu na swój poziom: wygrana prowadzi piętro wyżej, a po przegranej czeka to samo piętro. Piętro ma stwory jednego regionu, po kolei przez wszystkie krainy, a System je wzmacnia: obrażenia ×{damage}, HP ×{hp}. W Wieży Drużyn to wzmocnienie mnoży się jeszcze przez liczbę walczących po stronie drużyny. {elites} Na zwykłych piętrach czasem czeka elita. Co {championEvery}. piętro czeka czempion, a co {chestEvery}. piętro daje skrzynię Wieży.',
+            'Postać walczy z pełnym HP, bez mikstur i bez ich bonusów. W czasie pracy w profesji wejść można, a w czasie wyprawy Wieże czekają na powrót postaci. Piętro 1 ma poziom {first}, a każde następne o jeden więcej. Postać wchodzi zawsze na pierwsze niezdobyte piętro, bez względu na swój poziom: wygrana prowadzi piętro wyżej, a po przegranej czeka to samo piętro. Piętro ma stwory jednego regionu, po kolei przez wszystkie krainy, a System je wzmacnia: obrażenia ×{damage}, HP ×{hp}. W Wieży Przymierzy to wzmocnienie mnoży się jeszcze przez liczbę walczących po Twojej stronie. {elites} Na zwykłych piętrach czasem czeka elita. Co {championEvery}. piętro czeka czempion, a co {chestEvery}. piętro daje skrzynię Wieży.',
             {
               first: view.firstFloorLevel,
               damage: formatDecimal(view.strength[0]),
@@ -67,22 +64,18 @@ export function mountTowers(container, { navigate }) {
   }
 
   // Why the towers wait: an exploration under way, or its report to claim,
-  // or the character's offer or service as a mercenary, in the server's
-  // words (the code review, 13.11.2026: the towers stayed open to it, and
-  // the server refused); null when the character may go in.
+  // in the server's words; null when the character may go in.
   function exploring() {
     const activity = state.character.activity;
-    if (activity?.kind !== 'hunt') return serviceBusy(activity);
+    if (activity?.kind !== 'hunt') return null;
     return activityFinished(activity)
       ? t('Wyprawa się skończyła. Odbierz raport w Walce, a potem wejdź do Wieży.')
       : t('Postać jest na wyprawie. Wejdziesz do Wież po jej powrocie.');
   }
 
-  // Where the wait ends: the Walka for an exploration's report, the
-  // Karczma for a mercenary's offer, service or pay.
+  // Where the wait ends: the Walka for an exploration's report.
   function waitLink() {
     const activity = state.character.activity;
-    if (activity?.kind === 'mercenary') return systemLink(MERCENARIES_HASH, t('Do Karczmy'));
     return activityFinished(activity) && systemLink('#/walka', t('Odbierz raport'));
   }
 

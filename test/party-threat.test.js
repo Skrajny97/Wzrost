@@ -2,9 +2,11 @@
 // 24.11.2026: „żeby system przeliczał ryzyko wyprawy dla drużyny razem z
 // innymi graczami w drużynie”): the engine's sample fights and trips with
 // the other players beside the character (src/engine/threat.js, `partners`),
-// and the leader's threat of a place with "Z drużyną" (GET
-// /api/hunts/options?party=1; src/server/parties.js: threatCrew). Before,
-// it was the leader's alone (926 B).
+// and a member's threat of a place with "Z drużyną" (GET
+// /api/hunts/options?party=1; src/server/parties.js: threatCrew): since
+// 1.12.2026 any member's, with the copies of the others that would go, at
+// full HP and without potions. Before, the leader's alone (926 B), then
+// the leader's with the members free at that moment (24.11.2026).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -65,7 +67,7 @@ describe('the threat with the party (engine)', () => {
   });
 });
 
-describe("the leader's threat of a place with the party (API)", () => {
+describe("a member's threat of a place with the party (API)", () => {
   const { call, db, signUp } = useServer({ PROFESSIONS: 'on' });
   const cookies = {};
   const sql = async (query, ...binds) => (await db()).prepare(query).bind(...binds);
@@ -92,30 +94,28 @@ describe("the leader's threat of a place with the party (API)", () => {
     await as('trzeci', 'POST', '/api/party/accept', { partyId: data.party.id });
   });
 
-  test('with "Z drużyną" the leader sees the whole party\'s threat: no higher than its own, for every length', async () => {
-    const alone = await options('lider');
-    const together = await options('lider', true);
-    assert.equal(alone.party, undefined);
-    assert.equal(together.party, true);
-    for (const [minutes, level] of Object.entries(alone.threat)) assert.ok(rank(together.threat[minutes]) <= rank(level), `${minutes} min: ${together.threat[minutes]} / ${level}`);
-    assert.ok(Object.keys(alone.threat).some((minutes) => rank(together.threat[minutes]) < rank(alone.threat[minutes])), JSON.stringify([alone.threat, together.threat]));
+  test('with "Z drużyną" any member sees the whole party\'s threat: no higher than its own, for every length', async () => {
+    for (const login of ['lider', 'druh']) {
+      const alone = await options(login);
+      const together = await options(login, true);
+      assert.equal(alone.party, undefined);
+      assert.equal(together.party, true);
+      for (const [minutes, level] of Object.entries(alone.threat)) assert.ok(rank(together.threat[minutes]) <= rank(level), `${login} ${minutes} min: ${together.threat[minutes]} / ${level}`);
+      assert.ok(Object.keys(alone.threat).some((minutes) => rank(together.threat[minutes]) < rank(alone.threat[minutes])), JSON.stringify([alone.threat, together.threat]));
+    }
   });
 
-  test('only those who would go count: a member at a profession\'s work stays out, and with nobody to take the threat is the leader\'s own', async () => {
+  test("the copies count as they would go: a member busy elsewhere counts all the same, at full HP; one out of the range does not", async () => {
     const all = await options('lider', true);
     assert.equal((await as('druh', 'POST', '/api/professions/gather', { herbs: ['comfrey'], minutes: 60 })).status, 201);
-    const two = await options('lider', true);
-    assert.equal(two.party, true);
-    assert.ok(Object.keys(all.threat).every((minutes) => rank(two.threat[minutes]) >= rank(all.threat[minutes])), JSON.stringify([all.threat, two.threat]));
-    assert.equal((await as('trzeci', 'POST', '/api/professions/gather', { herbs: ['comfrey'], minutes: 60 })).status, 201);
+    // Wounded and busy, its copy goes at full HP: the threat as before.
+    await (await sql("UPDATE characters SET hp = 1, hp_at = ? WHERE name = 'Druh'", Date.now())).run();
+    assert.deepEqual((await options('lider', true)).threat, all.threat);
+    // Out of the range, Trzeci's and Druh's copies stay home: the threat is
+    // the character's own.
+    await (await sql("UPDATE characters SET class_level = 59 WHERE name IN ('Druh', 'Trzeci')")).run();
     const none = await options('lider', true);
     assert.equal(none.party, undefined);
     assert.deepEqual(none.threat, (await options('lider')).threat);
-  });
-
-  test('a member who does not lead asks for its own threat only', async () => {
-    const asked = await options('druh', true);
-    assert.equal(asked.party, undefined);
-    assert.deepEqual(asked.threat, (await options('druh')).threat);
   });
 });

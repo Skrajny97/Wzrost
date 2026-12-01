@@ -245,18 +245,15 @@ export function mountGuildExpedition(container) {
     const hp =
       standing &&
       bar({ label: 'HP', value: guardian.hp, max: guardian.maxHp, text: `${formatNumber(guardian.hp)} / ${formatNumber(guardian.maxHp)}`, kind: 'hp', className: 'guild-beast-hp', name: `${guardian.name}: HP` });
-    // "Atakuj" shut, with the words of why, while the character offers
-    // itself or serves as a mercenary (attacks.blocked).
     // The classes of the day and the podcięcia waiting, then "Cios" and
     // "Podcięcie" (1197, 1203).
-    const disabled = attacks.left === 0 || Boolean(attacks.blocked);
+    const disabled = attacks.left === 0;
     const actions = standing
       ? contributor
         ? [
             strike && classDayPart(strike),
             strike && undercutsPart(strike),
             h('p', { class: 'guild-beast-attacks', text: [filled(texts.attacksLeft, { left: attacks.left, perDay: attacks.perDay }), attacks.left === 0 && texts.newAttacks].filter(Boolean).join('. ') }),
-            attacks.blocked && h('p', { class: 'muted', text: attacks.blocked }),
             strike
               ? attackChoice(strike, { disabled, onAttack: attack })
               : h('button', {

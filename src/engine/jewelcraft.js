@@ -309,7 +309,7 @@ export function transmuteGems(minerals, gemId, count, content) {
  * @property {string} [rarityId] The rarity of the order's jewels.
  * @property {JewelResult[]} [results] The order's jewels.
  * @property {number | null} [bag] With the bag chosen for the jewels made (src/server/storage.js), how many went into it; null without (madeWhere in workshop.js).
- * @property {{ gem: string, item?: Item | null, core?: boolean, replaced?: string | null, pending?: string }} [set] A gem set instead of an order: in an item, or in the Rdzeń (`core`); `pending` ('hunt' or 'mercenary') when it waits for the character's return.
+ * @property {{ gem: string, item?: Item | null, core?: boolean, replaced?: string | null, pending?: string }} [set] A gem set instead of an order: in an item, or in the Rdzeń (`core`); `pending` ('hunt') when it waits for the character's return from an exploration.
  * @property {string[]} [learned]
  * @property {number} minutes
  * @property {number} startedAt
@@ -360,14 +360,13 @@ export function jewelReport({ base, rarityId, results = [], bag = null, set, lea
     // w Rdzeniu." (setCore; the code review, 13.11.2026: it said "…
     // w przedmiocie: Rdzeń.").
     const target = set.item ? itemName(set.item, content) : null;
-    // One claimed on an exploration or a mercenary's service waits for the
-    // character's return (`pending`, src/server/jewelcraft.js), its gem
-    // before it still there till then.
-    const serving = set.pending === 'mercenary';
+    // One claimed on an exploration waits for the character's return
+    // (`pending`, src/server/jewelcraft.js), its gem before it still there
+    // till then.
     const text = set.pending
       ? set.core
-        ? say(texts, serving ? 'pendingCoreMercenary' : 'pendingCore', 0, { gem: gem.name })
-        : say(texts, serving ? 'pendingMercenary' : 'pending', 0, { gem: gem.name, item: target })
+        ? say(texts, 'pendingCore', 0, { gem: gem.name })
+        : say(texts, 'pending', 0, { gem: gem.name, item: target })
       : set.core
         ? say(texts, 'setCore', 0, { gem: gem.name })
         : target

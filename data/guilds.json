@@ -217,7 +217,7 @@
       "lead": "Minuty wypraw członków prowadzą gildię przez {stages} etapów. Na końcu każdego etapu drogę zagradza strażnik.",
       "how": [
         "Co tydzień, od poniedziałku od północy, gildia rusza na nową trasę przez krainę na średnim poziomie aktywnych członków, czyli tych, których konto było w grze w ostatnich {days} dniach.",
-        "Każda minuta wyprawy członka gildii przesuwa trasę, gdy odbierze on raport. Liczą się też Szybkie polowania i wyprawy Drużyny.",
+        "Każda minuta wyprawy członka gildii przesuwa trasę, gdy odbierze on raport. Liczą się też Szybkie polowania i wyprawy z przymierzem.",
         "Etap to {perMember} minut wypraw na każdego aktywnego członka gildii.",
         "Na końcu etapu czeka strażnik. Trasa stoi, aż gildia go pokona. Minuty zebrane w tym czasie czekają i przesuwają trasę zaraz po jego upadku.",
         "Strażnika atakuje każdy, kto w tym tygodniu dołożył minut: {attacks} razy dziennie, osobno od ataków na Bestię. Atak to jedna walka z pełnym HP i bez mikstur.",
@@ -238,7 +238,6 @@
       "attacksLeft": "Ataki na dziś: {left} z {perDay}",
       "newAttacks": "Nowe o północy.",
       "attack": "Atakuj",
-      "mercenary": "Najemnik nie atakuje. Zaatakujesz, gdy zdejmiesz swoje ogłoszenie albo odbierzesz zapłatę za usługę.",
       "contributeFirst": "Atakuje ten, kto w tym tygodniu dołożył minut wypraw. Odbierz raport z wyprawy, a dołączysz.",
       "lastAttack": "Ostatni atak zabrał strażnikowi {damage} HP.",
       "fell": "Strażnik pada! Trasa rusza dalej.",
@@ -307,7 +306,6 @@
       "newAttacks": "Nowe o północy.",
       "attackForms": ["atak", "ataki", "ataków"],
       "attack": "Atakuj",
-      "mercenary": "Najemnik nie atakuje. Zaatakujesz, gdy zdejmiesz swoje ogłoszenie albo odbierzesz zapłatę za usługę.",
       "lastAttack": "Ostatni atak zabrał bestii {damage} HP.",
       "fell": "Bestia pada!",
       "fallen": "Bestia padła {at}.",
@@ -935,7 +933,7 @@
       "how": [
         "Co tydzień gildie grają ligę, każda z każdą. Od poniedziałku co wieczór o {hour} Twoja gildia gra mecz z kolejną gildią, aż zagra z każdą. Gdy gildii jest nieparzysta ilość, w każdej rundzie jedna ma wolne, każda raz w tygodniu. Przy więcej niż 8 gildiach niektóre wieczory mają po dwa mecze.",
         "Mecz to walki 1v1 i 3v3: każdy członek Twojej gildii walczy z każdym członkiem gildii rywala, a każda trójka z każdą trójką rywala. Trójki losuje gra o północy, na cały dzień: kto dołączy w ciągu dnia, walczy tego wieczoru tylko w 1v1, a kto odejdzie, zostawia w trójce puste miejsce. Niepełna trójka walczy w mniejszym składzie. Walk 3v3 jest tyle, jakby obie gildie miały tyle trójek co większa: każda trójka, której brakuje mniejszej gildii, przegrywa walkowerem z każdą trójką rywala. Przykład: 6 trójek na 10 to 100 walk, z czego 60 się rozegra, a 40 mniejsza gildia odda walkowerem.",
-        "Walczą postacie takie, jakie są zapisane, jak na Arenie, bez towarzyszy i najemników.",
+        "Walczą postacie takie, jakie są zapisane, jak na Arenie, bez towarzyszy.",
         "Tabela liczy wygrane i przegrane walki z całego tygodnia, razem z walkowerami.",
         "W niedzielę o {hour} liga się kończy. 1. miejsce zgarnia {first} i {firstItems} w rzadkości czempiona do Skrzyni gildii, 2. miejsce {second} i {secondItems}, a 3. miejsce {third}. Nagroda za miejsce jest tylko wtedy, gdy w tabeli ktoś jest niżej.",
         "Za każdą wygraną walkę zgarniesz {gold} złota, a za wygrany mecz, w którym walczysz, {systemPoints}."
@@ -1088,7 +1086,7 @@
       "otherBanner": "Sztandar gildii {name} [{tag}] stoi tu do niedzieli.",
       "report": "Sztandar Twojej gildii w tej krainie: +{bonus}% złota i materiałów ze stworów.",
       "how": [
-        "Każda minuta wyprawy liczy się dla krainy, w której była wyprawa, gdy członek odbierze raport. Na wyprawie drużyny każdy liczy swoje minuty.",
+        "Każda minuta wyprawy liczy się dla krainy, w której była wyprawa, gdy członek odbierze raport. Na wyprawie z przymierzem liczą się minuty tego, kto wyruszył.",
         "W poniedziałek o północy krainę dostaje gildia z najwięcej minut. Przy remisie wygrywa starsza gildia, a gdzie nikt nie był, sztandaru nie ma.",
         "Sztandar stoi cały tydzień, a skrót gildii widzą na karcie krainy wszyscy gracze.",
         "Za każdą krainę gildia zgarnia {fame} Sławy, a członkowie dzielą ją według swoich minut w tej krainie.",

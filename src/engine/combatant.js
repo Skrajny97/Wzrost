@@ -449,9 +449,9 @@ export const weakerBy = (level, curve = []) => (curve.length === 0 ? 1 : classLe
 
 // The class level that decides how strong the creatures are for those who
 // fight them (the myth game, partyStrength): the highest of the players'
-// own (the characters of a Drużyna's trip, of the Wieża Drużyn or of a
-// party event, or the one character), so that nobody hides behind a lower
-// leader. Companions and a mercenary are no players.
+// own (the characters of a Drużyna's trip, its copies too, of the Wieża
+// Drużyn or of a party event, or the one character), so that nobody hides
+// behind a lower one. Companions are no players.
 /**
  * @param {{ classLevel?: number }[]} characters
  * @returns {number}

@@ -5,7 +5,6 @@
 
 import { monsterSprite, placeArt } from './art.js';
 import { h, icon } from './dom.js';
-import { serviceBusy } from './mercenaries.js';
 import { activityFinished, buildLocked, call, reportCache, state } from './state.js';
 import { systemPanel, withButton } from './ui.js';
 
@@ -18,19 +17,17 @@ function fightTile(fight, index, texts) {
 }
 
 // Why the trial waits now, or null: an exploration under way or its report
-// to claim, or the character's offer or service as a mercenary (the
-// server's requireNotExploring refuses them all).
+// to claim (the server's requireNotExploring refuses both).
 function waitText(texts) {
   const activity = state.character?.activity;
   if (activity?.kind === 'hunt') return activityFinished(activity) ? texts.claimFirst : texts.exploring;
-  return serviceBusy(activity);
+  return null;
 }
 
 // The hall's cards for the Osada's place screen: `view` is the Osada's
 // trialHall, `place` the board's place (its backdrop), `navigate` opens the
-// report. Not while the character is on an exploration or a mercenary's
-// offer or service: the button waits and says why (the code review,
-// 13.11.2026: it stayed on for a mercenary, whom the server refuses).
+// report. Not while the character is on an exploration: the button waits
+// and says why.
 export function trialHallCards(view, place, navigate) {
   if (!view) return null;
   const { texts, target } = view;
