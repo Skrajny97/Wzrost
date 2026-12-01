@@ -22,7 +22,7 @@ const pack = (id) => packOf(rules, id);
 
 describe('payments in the engine', () => {
   test('a pack by its id; nothing for another', () => {
-    assert.deepEqual(pack('ps-250'), { id: 'ps-250', points: 250, price: 499, playId: 'ps_250' });
+    assert.deepEqual(pack('ps-250'), { id: 'ps-250', points: 250, price: 609, playId: 'ps_250' });
     assert.equal(pack('ps-7'), null);
     assert.equal(pack(250), null);
   });
@@ -35,8 +35,8 @@ describe('payments in the engine', () => {
     assert.equal(orderBlock({ ...ok, consents: { adult: true } }).code, 'terms_required');
     assert.equal(orderBlock({ ...ok, consents: { terms: true } }).code, 'adult_required');
     assert.equal(orderBlock({ ...ok, blocked: true }).code, 'purchases_blocked');
-    assert.equal(orderBlock({ ...ok, spent: rules.monthlyLimit - 998 }).code, 'monthly_limit');
-    assert.equal(orderBlock({ ...ok, spent: rules.monthlyLimit - 999 }), null);
+    assert.equal(orderBlock({ ...ok, spent: rules.monthlyLimit - 1198 }).code, 'monthly_limit');
+    assert.equal(orderBlock({ ...ok, spent: rules.monthlyLimit - 1199 }), null);
     const zl = (grosze) => new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(grosze / 100);
     assert.equal(orderBlock({ ...ok, spent: rules.monthlyLimit - 500 }).message, `Limit zakupów to ${zl(40000)} na 30 dni. Do wykorzystania zostało ${zl(500)}.`);
     assert.match(zl(40000), /^400,00\s+zł$/);
@@ -69,8 +69,8 @@ describe('payments in the engine', () => {
   test('a pack is sold while the quarter has room for it, and again from the next quarter', () => {
     const quarter = quarterAt(Date.UTC(2026, 10, 11, 6), rules);
     const ok = { rules, pack: pack('ps-500'), consents: { terms: true, adult: true }, spent: 0, blocked: false, quarter };
-    assert.equal(orderBlock({ ...ok, taken: rules.quarterLimit - 999 }), null);
-    const paused = orderBlock({ ...ok, taken: rules.quarterLimit - 998 });
+    assert.equal(orderBlock({ ...ok, taken: rules.quarterLimit - 1199 }), null);
+    const paused = orderBlock({ ...ok, taken: rules.quarterLimit - 1198 });
     assert.equal(paused.code, 'sales_paused');
     assert.equal(paused.message, 'Ten pakiet będzie można kupić od 1.01.2027.');
     assert.equal(quarterFits({ ...rules, quarterLimit: null }, 10 ** 9, pack('ps-2500')), true);
@@ -154,7 +154,7 @@ describe('payments through the test gateway', () => {
     });
     return response.status;
   }
-  const paid = (orderId, more = {}) => notify({ orderId, ref: `test-${orderId}`, status: 'paid', amount: 499, currency: 'PLN', ...more });
+  const paid = (orderId, more = {}) => notify({ orderId, ref: `test-${orderId}`, status: 'paid', amount: 609, currency: 'PLN', ...more });
   // The author's account (AUTHOR_LOGINS, signed in with Google).
   async function authorCookie() {
     const { cookie: author } = await signUp('szef');
@@ -180,7 +180,7 @@ describe('payments through the test gateway', () => {
     assert.equal(status, 201);
     assert.equal((await purchase(data.orderId)).status, 'pending');
     // News with a forged signature: nothing.
-    assert.equal(await notify({ orderId: data.orderId, ref: `test-${data.orderId}`, status: 'paid', amount: 499, currency: 'PLN' }, 'zly-klucz'), 401);
+    assert.equal(await notify({ orderId: data.orderId, ref: `test-${data.orderId}`, status: 'paid', amount: 609, currency: 'PLN' }, 'zly-klucz'), 401);
     assert.deepEqual(await points(), { system_points: 100, system_points_paid: 0 });
     // The gateway's own: the pack's points, as bought ones.
     assert.equal(await paid(data.orderId), 200);
@@ -191,7 +191,7 @@ describe('payments through the test gateway', () => {
     const stored = await purchase(data.orderId);
     assert.equal(stored.status, 'paid');
     assert.equal(stored.points, 250);
-    assert.equal(stored.price, 499);
+    assert.equal(stored.price, 609);
     assert.equal(JSON.parse(stored.consents).terms, rules.termsVersion);
   });
 
@@ -236,7 +236,7 @@ describe('payments through the test gateway', () => {
     const { data } = await order();
     await paid(data.orderId);
     await call('POST', '/api/cosmetics/buy', { cookie, body: { id: 'frame-gold' } });
-    assert.equal(await notify({ orderId: data.orderId, status: 'charged_back', amount: 499, currency: 'PLN' }), 200);
+    assert.equal(await notify({ orderId: data.orderId, status: 'charged_back', amount: 609, currency: 'PLN' }), 200);
     assert.deepEqual(await points(), { system_points: 0, system_points_paid: 0 });
     assert.equal((await purchase(data.orderId)).status, 'charged_back');
     assert.equal((await order()).data.error.code, 'purchases_blocked');
@@ -244,21 +244,26 @@ describe('payments through the test gateway', () => {
   });
 
   test('the limit stops an order over it', async () => {
-    for (let i = 0; i < 8; i += 1) assert.equal((await order({ packId: 'ps-2500' })).status, 201);
+    // As many of the biggest pack as the limit holds, and the rest of it
+    // too small for one more of the smallest (1331 B: 60.99 and 6.09 PLN).
+    const most = Math.floor(rules.monthlyLimit / 6099);
+    for (let i = 0; i < most; i += 1) assert.equal((await order({ packId: 'ps-2500' })).status, 201);
+    for (let i = 0; i < Math.floor((rules.monthlyLimit - most * 6099) / 609); i += 1) assert.equal((await order()).status, 201);
     const over = await order();
     assert.equal(over.status, 409);
     assert.equal(over.data.error.code, 'monthly_limit');
   });
 
   test("the quarter's limit stops the packs that no longer fit until the next quarter", async () => {
-    // Others' purchases paid this quarter, 6 zł short of the limit.
+    // Others' purchases paid this quarter, 7 zł short of the limit: room
+    // for the smallest pack only (1331 B: 6.09 PLN).
     const now = Date.now();
     await (await db())
       .prepare(
         `INSERT INTO purchases (public_id, user_id, character_id, pack_id, points, price, currency, provider, status, consents, created_at, paid_at)
          VALUES ('inni', 999, 999, 'ps-2500', 2500, ?, 'PLN', 'test', 'paid', '{}', ?, ?)`,
       )
-      .bind(rules.quarterLimit - 600, now, now)
+      .bind(rules.quarterLimit - 700, now, now)
       .run();
     const shop = (await call('GET', '/api/payments', { cookie })).data;
     assert.deepEqual(
@@ -298,19 +303,21 @@ describe('payments through the test gateway', () => {
     assert.ok(refused.every((one) => one.data.error.code === 'monthly_limit'), JSON.stringify(refused.map((one) => one.data.error.code)));
     const { sum } = await (await db()).prepare("SELECT SUM(price) AS sum FROM purchases WHERE status = 'pending'").first();
     assert.ok(sum <= rules.monthlyLimit, `${sum} > ${rules.monthlyLimit}`);
-    assert.equal(made, Math.floor(rules.monthlyLimit / 4999));
+    assert.equal(made, Math.floor(rules.monthlyLimit / 6099));
   });
 
   test('an order whose try of paying failed still counts against the limits while it can be paid', async () => {
     const made = [];
-    for (let i = 0; i < 8; i += 1) made.push((await order({ packId: 'ps-2500' })).data.orderId);
-    for (const id of made) assert.equal(await notify({ orderId: id, ref: `f-${id}`, status: 'failed', amount: 4999, currency: 'PLN' }), 200);
+    // As many of the biggest pack as the limit holds (1331 B: 60.99 PLN each).
+    const most = Math.floor(rules.monthlyLimit / 6099);
+    for (let i = 0; i < most; i += 1) made.push((await order({ packId: 'ps-2500' })).data.orderId);
+    for (const id of made) assert.equal(await notify({ orderId: id, ref: `f-${id}`, status: 'failed', amount: 6099, currency: 'PLN' }), 200);
     assert.ok((await Promise.all(made.map(purchase))).every((one) => one.status === 'failed'));
     assert.equal((await order({ packId: 'ps-2500' })).data.error.code, 'monthly_limit');
-    assert.equal((await call('GET', '/api/payments', { cookie })).data.spent, 8 * 4999);
+    assert.equal((await call('GET', '/api/payments', { cookie })).data.spent, most * 6099);
     // Paid another way after all: each once.
-    for (const id of made) await paid(id, { ref: `s-${id}`, amount: 4999 });
-    assert.deepEqual(await points(), { system_points: 100 + 8 * 2500, system_points_paid: 8 * 2500 });
+    for (const id of made) await paid(id, { ref: `s-${id}`, amount: 6099 });
+    assert.deepEqual(await points(), { system_points: 100 + most * 2500, system_points_paid: most * 2500 });
   });
 
   test("a second payment of an order already paid credits nothing and waits for the author to give it back", async () => {
@@ -323,7 +330,7 @@ describe('payments through the test gateway', () => {
     const author = await authorCookie();
     let record = (await call('GET', '/api/author/payments', { cookie: author })).data;
     assert.equal(record.extras.length, 1);
-    assert.deepEqual([record.extras[0].orderId, record.extras[0].ref, record.extras[0].amount, record.extras[0].status], [data.orderId, 'R2', 499, 'paid']);
+    assert.deepEqual([record.extras[0].orderId, record.extras[0].ref, record.extras[0].amount, record.extras[0].status], [data.orderId, 'R2', 609, 'paid']);
     // Given back through the gateway (the test gateway does it at once).
     record = (await call('POST', '/api/author/payments/action', { cookie: author, body: { orderId: data.orderId, action: 'extra_refund', extraId: record.extras[0].id } })).data;
     assert.deepEqual([record.extras[0].status, record.extras[0].refundState], ['refunded', 'done']);
@@ -410,9 +417,9 @@ describe('payments through the test gateway', () => {
     const record = (await call('GET', '/api/author/payments', { cookie: author })).data;
     assert.equal(record.days.length, 1);
     assert.equal(record.days[0].sales, 1);
-    assert.equal(record.days[0].gross, 499);
+    assert.equal(record.days[0].gross, 609);
     assert.equal(record.purchases[0].status, 'paid');
-    assert.equal(record.quarter.paid, 499);
+    assert.equal(record.quarter.paid, 609);
     assert.equal(record.quarter.waiting, 0);
     assert.equal(record.quarter.limit, rules.quarterLimit);
   });

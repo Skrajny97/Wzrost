@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.75 (1.12.2026): ceny pakietów jak w Google Play (1331 B)
+
+Google Play potraktował ceny z Play Console (4,99, 9,99, 19,99 i 49,99 zł) jako ceny bez VAT. Doliczył 23% i zaokrąglił, więc w Polsce kupujący płaci 6,09, 11,99, 24,99 i 60,99 zł. Pytanie 1331: A, ustawić w Play Console ceny dla Polski tak, żeby z VAT wyszło 4,99 i reszta, albo B, przyjąć ceny Google. Autor: „Chujowo to działa, więc 1331 B”.
+
+1. **Ceny w grze** (`data/payments.json`): 609, 1199, 2499 i 6099 groszy. Ekran zakupu pokazywał je już wcześniej, bo bierze ceny z Google Play. Teraz tyle samo zapisuje serwer i tyle samo liczy się do limitów.
+2. **Regulamin zakupu** (`/zakupy`, `/purchases`) podaje nowe ceny brutto z VAT. Data wejścia w życie zostaje: 2 grudnia 2026 r. Sprzedaż jeszcze nie ruszyła, a zmiana przychodzi przed tą datą.
+3. **Limity bez zmian:** 400 zł na 30 dni i limit kwartalny działalności nierejestrowanej. Przy nowych cenach w limicie 30 dni mieści się 6 największych pakietów zamiast 8.
+4. **Kwota dla autora:** z pakietu 250 zostaje około 4,21 zł (po VAT i 15% prowizji Google), zamiast około 3,45 zł w wariancie A.
+5. Strona instrukcji Sklepu Play podaje przy produktach cenę z Play Console i cenę dla kupującego.
+
 ## Wersja 0.5.74 (1.12.2026): okno Google Play przy pierwszym testowym zakupie
 
 Przy pierwszym testowym zakupie w aplikacji 1.0.2 ceny z Google Play wczytały się, ale po „Kupuję i płacę” okno Google Play się nie otworzyło: gra pokazała „Okno zakupu Google Play się nie otworzyło”, bez powodu.
