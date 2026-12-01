@@ -1751,7 +1751,7 @@ export function characterView(player, now) {
   const character = engineCharacter(row);
   const spent = spentPoints(character);
   const equipped = equippedItems(player);
-  const professions = professionsView(row);
+  const professions = professionsView(row, now);
   const { totals, sources, moved } = computeStats(character, equipped, content());
   const { hp, maxHp, combatant, rest } = currentHp(player, now);
   const values = combatValues(character, equipped, content());

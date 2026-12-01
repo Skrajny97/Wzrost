@@ -77,18 +77,20 @@ describe('the professions past their mastery in the engine (952)', () => {
   test('nine recipes of the mastery, stronger kinds of those that work already, each from its level (952.2)', () => {
     assert.deepEqual(
       MASTERY_POTIONS.map((id) => {
-        const { name, level, effect, fights = null, catalyst = null } = content.potionsById[id];
-        return [name, level, effect, fights, catalyst];
+        const { name, level, effect, fights = null, ingredients = null } = content.potionsById[id];
+        return [name, level, effect, fights, ingredients];
       }),
+      // Their ingredients beside the herbs since 1.12.2026, in place of the
+      // creatures' materials (the catalysts).
       [
         ['Eliksir many', 100, { mana: 0.8 }, null, null],
         ['Wielki balsam leczenia', 105, { heal: 0.85 }, null, null],
-        ['Wywar żubrzej skóry', 110, { armor: 0.45 }, 2, 'turtle-shell'],
-        ['Wywar turzej siły', 120, { damage: 0.3 }, 2, 'bies-horn'],
-        ['Napar sokolego oka', 130, { focus: 0.3 }, 2, 'rarog-feather'],
-        ['Napar halnego wiatru', 140, { speed: 0.45 }, 2, 'latawiec-membrane'],
-        ['Olejek z lulka', 150, { poison: 0.75 }, 2, 'moth-dust'],
-        ['Eliksir z rozrywu', 165, { ward: 0.5 }, 2, 'bell-clapper'],
+        ['Wywar żubrzej skóry', 110, { armor: 0.45 }, 2, { sturgeon: 1 }],
+        ['Wywar turzej siły', 120, { damage: 0.3 }, 2, { buckwheat: 1 }],
+        ['Napar sokolego oka', 130, { focus: 0.3 }, 2, { salmon: 1 }],
+        ['Napar halnego wiatru', 140, { speed: 0.45 }, 2, { 'golden-carp': 1 }],
+        ['Olejek z lulka', 150, { poison: 0.75 }, 2, { 'water-catfish': 1 }],
+        ['Eliksir z rozrywu', 165, { ward: 0.5 }, 2, { amber: 1 }],
         ['Woda żywa', 180, { revive: 0.5 }, null, null],
       ],
     );
@@ -99,18 +101,6 @@ describe('the professions past their mastery in the engine (952)', () => {
       // A herb of the mastery in each, and only herbs known by the recipe's level.
       assert.ok(Object.keys(potion.herbs).some((herb) => MASTERY_HERBS.includes(herb)), id);
       for (const herb of Object.keys(potion.herbs)) assert.ok(content.herbsById[herb].level <= potion.level, `${id}: ${herb}`);
-    }
-    // The catalysts are materials of creatures of the highest lands.
-    const lands = ['black-bog', 'pine-dunes', 'silent-wilds', 'new-moon-depths'];
-    const living = new Set(
-      content.regions
-        .filter((region) => lands.includes(region.id))
-        .flatMap((region) => region.areas)
-        .flatMap((area) => [...area.encounters, ...area.tough].flatMap((encounter) => encounter.monsters).concat(area.elite ?? [], area.champion ?? [])),
-    );
-    for (const id of MASTERY_POTIONS) {
-      const { catalyst } = content.potionsById[id];
-      if (catalyst) assert.ok(living.has(content.materialsById[catalyst].monster), `${id}: ${catalyst}`);
     }
     // The level that reaches the 100th of Alchemia reveals the first of them.
     const report = brewingReport(
@@ -255,7 +245,7 @@ describe('the professions past their mastery in the engine (952)', () => {
     close(share(100), 0.05, 0.01);
     close(share(150), 0.1, 0.012);
     close(share(200), 0.15, 0.015);
-    // A rarer catalyst adds its grades on top.
+    // A brewing begun with a rarer catalyst before 1.12.2026 adds its grades on top.
     close(share(200, 0.15), 0.3, 0.02);
     // A brewing stopped early keeps the draws of the potions it made.
     for (let index = 0; index < 20; index += 1) {
@@ -353,14 +343,14 @@ describe('the professions past their mastery through the API (952)', () => {
     assert.equal(professions.mining.mastery, null);
     close(professions.brewing.bonusChance, 0.05);
     await levels({ herbalism: 150, alchemy: 150, mining: 101 });
-    await set(`materials = '{"turtle-shell:rare":2}'`);
+    await set(`pantry = '{"sturgeon":2}'`);
     ({ professions } = await character());
     assert.equal(professions.gathering.mastery, 'Każde zebrane zioło ma 5% szans na jedno dodatkowe.');
     assert.equal(professions.mining.mastery, 'Każdy wydobyty minerał ma 0,1% szans na jeden dodatkowy.');
     close(professions.brewing.bonusChance, 0.1);
-    // A rarer catalyst's grade on top of it (turtle-shell is rare already: no step).
+    // A recipe of the mastery with its ingredient beside the herbs (1.12.2026).
     const bison = professions.brewing.recipes.find((recipe) => recipe.id === 'bison-hide-brew');
-    assert.deepEqual(bison.catalyst.stacks.map((stack) => [stack.key, Math.round(stack.chance * 100)]), [['turtle-shell:rare', 10]]);
+    assert.deepEqual(bison.ingredients, [{ id: 'sturgeon', name: 'Jesiotr', need: 1, have: 2, group: 'fish' }]);
     // The recipes and herbs of the mastery show from their levels, the rest wait.
     assert.ok(!professions.brewing.recipes.find((recipe) => recipe.id === 'mana-elixir').hidden);
     assert.equal(professions.brewing.recipes.find((recipe) => recipe.id === 'living-water').hint, 'Ukryte przez System do 180. poziomu Alchemii.');

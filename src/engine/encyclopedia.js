@@ -450,7 +450,8 @@ function itemEntry(base, discovered, content, maker) {
 
 // A potion's entry: where its recipe comes from (a rare one of the
 // herbalist's from a standing of the relation with her, 121 A), and once
-// discovered its herbs and catalyst.
+// discovered what it is brewed of: its herbs, and its ingredient beside
+// them, a fish, a crop or a part (1.12.2026).
 /**
  * @param {import('./brewing.js').Recipe & Record<string, any>} potion
  * @param {Discovered} discovered
@@ -458,7 +459,10 @@ function itemEntry(base, discovered, content, maker) {
  */
 function potionEntry(potion, discovered, content) {
   const found = Boolean(discovered[`potion:${potion.id}`]);
-  const herbs = Object.entries(potion.herbs).map(([id, count]) => `${count} × ${content.herbsById[id].name}`);
+  const herbs = [
+    ...Object.entries(potion.herbs).map(([id, count]) => `${count} × ${content.herbsById[id].name}`),
+    ...Object.entries(potion.ingredients ?? {}).map(([id, count]) => `${count} × ${(content.pantryById[id] ?? content.partsById[id])?.name ?? id}`),
+  ];
   const standing = recipeStanding(potion, content);
   return {
     id: potion.id,
@@ -470,7 +474,6 @@ function potionEntry(potion, discovered, content) {
       text(content, 'potionRecipe', { level: potion.level }),
       standing && text(content, 'potionTaught', { standing: standing.name }),
       found && text(content, 'potionHerbs', { herbs: herbs.join(', ') }),
-      found && potion.catalyst && text(content, 'potionCatalyst', { material: content.materialsById[potion.catalyst].name }),
     ].filter(Boolean),
   };
 }

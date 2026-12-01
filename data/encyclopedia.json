@@ -68,7 +68,6 @@
     "itemBest": ["Najlepszy zdobyty: {rarity}."],
     "potionRecipe": ["Alchemia: przepis od {level}. poziomu."],
     "potionHerbs": ["Składniki: {herbs}."],
-    "potionCatalyst": ["Katalizator: {material}."],
     "potionTaught": ["Rzadki przepis: zdradza go zielarka Jagna od stopnia {standing} w relacji z nią albo w reputacji Bractwa Zielarzy."],
     "herbGather": ["Zielarstwo: od {level}. poziomu, w Zagajniku."],
     "herbEvent": ["Czasem daje go też zdarzenie na wyprawie."],

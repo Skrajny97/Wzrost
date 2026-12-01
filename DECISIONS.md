@@ -3384,6 +3384,58 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.58 (1.12.2026): mikstury bez katalizatorów
+
+## Mikstury bez katalizatorów: ryby, uprawy i części (1.12.2026)
+
+Autor: „Trzeba usunąć katalizatory z mikstur w miarę sprawnie a najlepiej zastąpić je tak, by wymagać użycia części albo ryb albo upraw”. To zastępuje punkt 3 części „Materiały: Skup złomu, Wymiana, katalizatory i Kowadło od +5 (29.10.2026)” oraz katalizatory przepisów od 100. poziomu Alchemii (952.2).
+
+1. **Co znika.** Mikstury nie biorą już materiałów stworów. Z gry znikają:
+    - pole `catalyst` w 18 przepisach i `brewing.catalystStep` w `data/professions.json`,
+    - wybór stopnia katalizatora w Pracowni,
+    - większa szansa na dodatkową miksturę z rzadszego katalizatora,
+    - wszystkie teksty o katalizatorach, po polsku i po angielsku: „brak katalizatora” na liście przepisów, zdania formularza, odpowiedź serwera `no_catalyst` i „Katalizator: …” w Encyklopedii.
+
+   Materiały stworów zostają bez zmian we wszystkim innym: Skup złomu, Wymiana, Kowadło, zaklęcia, zlecenia.
+2. **Co w zamian.** Te same 18 przepisów bierze teraz 1 sztukę jednego składnika na miksturę: rybę z Rybołówstwa, plon z Rolnictwa albo część z Warsztatu. Przepis zapisuje go tak jak potrawa Gotowania, w polu `ingredients`, np. `"ingredients": { "onion": 1 }`. Mikstura i jej składnik:
+    - Odtrutka: Cebula,
+    - Zwykła mikstura szybkości: Węgorz,
+    - Wywar kamiennej skóry: Ścinki,
+    - Wywar siły: Żyto,
+    - Mikstura skupienia: Sandacz,
+    - Sowi napar: Pstrąg,
+    - Wywar niedźwiedziej skóry: Rzemienie,
+    - Wywar wilczej siły: Pszenica,
+    - Olejek z tojadu: Sum,
+    - Wywar od oparzeń: Kapusta,
+    - Eliksir jemiołowy: Okucia,
+    - Napar od uroków: Okruchy kryształu,
+    - Wywar żubrzej skóry: Jesiotr,
+    - Wywar turzej siły: Gryka,
+    - Napar sokolego oka: Łosoś,
+    - Napar halnego wiatru: Złotołuski karp,
+    - Olejek z lulka: Sum wodnika,
+    - Eliksir z rozrywu: Bursztyn.
+
+   Pozostałe 13 przepisów, m.in. mikstury leczenia i many, Balsam Jagny i Woda żywa, dalej biorą same zioła.
+3. **Jak działa składnik.** Tak jak zioła i jak dawny katalizator:
+    - warzenie zabiera na starcie składnik na wszystkie zamówione mikstury: rybę albo plon ze Spiżarni, a część z części, razem z tymi, które Stół rozbiórki już skończył, jak w Warsztacie;
+    - przerwane warzenie oddaje składnik na mikstury nieuwarzone tam, skąd go wzięło;
+    - największa liczba mikstur naraz (`mostPotions`) i suwak w formularzu liczą też składnik;
+    - bez składnika serwer odpowiada 409 `no_ingredient`: „Brakuje składnika na tę miksturę: Cebula.” (po angielsku: „Missing an ingredient for this potion: Onion.”). Gdy brakuje też ziół, odpowiedź mówi najpierw o ziołach, jak dotąd (`no_herbs`);
+    - Awatar Systemu warzy tym samym kodem, więc bierze i oddaje składnik tak samo jak postać.
+4. **Pracownia.** Składnik stoi w tej samej linijce co zioła i tak samo wygląda: „Na jedną miksturę: 3 × Tatarak (w plecaku 60), 1 × Cebula (w Spiżarni 5).”. Ryba i plon mają „w Spiżarni”, jak w Kuchni, a część „w plecaku”, bo leży w zakładce Części plecaka. „Zużyjesz: …” pod suwakiem też go wymienia. Na liście przepisów brak składnika to „brak składnika”, a brak ziół dalej „brak ziół”. Gdy brakuje składnika, formularz pisze „Brakuje składnika na tę miksturę: …” i daje przycisk „Do Rybołówstwa” albo „Do Rolnictwa”. Przy części jest zdanie z Warsztatu „Części zrobisz z materiałów na Stole rozbiórki albo kupisz w Skupie złomu.” i przycisk „Do Stołu rozbiórki”. Gdy brakuje i ziół, i składnika, formularz pokazuje oba braki naraz. Szansa na dodatkową miksturę jest teraz jedna dla wszystkich przepisów: 5%, a powyżej 100. poziomu Alchemii więcej.
+5. **Brakujące szczegóły, rozstrzygnięte najprościej:**
+    - Złomiarz dalej płaci za miksturę według samych ziół, jak przy katalizatorach. Zlecenia Osady też liczą mikstury po staremu, z ziół i czasu warzenia, więc proszą o tyle samo mikstur.
+    - Zdania o przerwanym warzeniu mówią teraz o składnikach, bo wraca nie tylko zioło. Raport: „Warzenie przerwane. Składniki na resztę mikstur wróciły na swoje miejsce.” (wcześniej „Zioła na resztę wróciły do plecaka.”). Okno „Przerwać warzenie?”: „Gotowe mikstury (…) trafią do plecaka, a składniki na resztę wrócą.” albo „Żadna mikstura nie jest jeszcze gotowa. Składniki wrócą na swoje miejsce.”, jak w Gotowaniu.
+    - Na Targowisku karta ryby i plonu wymienia w linijce „Składnik: …” także mikstury, do których idzie.
+    - Encyklopedia wymienia składnik razem z ziołami: „Składniki: 3 × Tatarak, 1 × Cebula.”
+    - Walidator danych sprawdza, że każdy składnik mikstury to ryba, plon albo część.
+6. **Warzenia, które już trwają.** Warzenie zaczęte z katalizatorem przed wdrożeniem kończy się tak, jak by się skończyło: przerwane oddaje nieużyte katalizatory do materiałów, a każdy stopień katalizatora ponad rzadkość gatunku dalej dodaje 15% szansy na dodatkową miksturę. Takie warzenie nie zabrało składnika, więc składnik nie wraca. Robi to kilka linijek oznaczonych „Legacy” w `finishBrewing` w `src/server/brewing.js`, z parametrem `extraChance` w `brewPotions` (`src/engine/brewing.js`). Można je usunąć, gdy w bazie nie zostanie żadne takie warzenie, także skończone, ale jeszcze nieodebrane, czyli gdy `SELECT COUNT(*) FROM activities WHERE kind = 'potions' AND options LIKE '%"catalyst"%'` i to samo zapytanie dla `avatar_activities` i `avatar2_activities` zwrócą 0.
+7. **Testy:**
+    - `test/brewing.test.js`: lista 18 składników, `mostPotions` ze składnikiem, widok przepisu, start zabiera składnik, za mało składnika (`no_ingredient`), przerwanie oddaje nieużyte do Spiżarni i do części, warzenie Awatara z rybą, dawne warzenie z katalizatorem kończy się z jego szansą i oddaje katalizatory;
+    - `test/profession-mastery.test.js`, `test/herbalist-recipes.test.js` i `test/brotherhood-perks-2.test.js`: składniki zamiast katalizatorów.
+
 ## Wersja 0.5.57 (1.12.2026): tańsze kolejne zaklęcia i wybór bez powtórzeń
 
 ## Zaklinaczka: tańsze kolejne zaklęcia i afiksy bez powtórzeń (1.12.2026)

@@ -7,7 +7,6 @@ import {
   baseFamily,
   brewChance,
   carryLimit,
-  catalystChance,
   craftChance,
   craftCost,
   craftLuck,
@@ -36,13 +35,11 @@ import {
   mealName,
   mealOf,
   mealStacks,
-  materialView,
   mineralsPerHour,
   miningMinutes,
   mostDishes,
   mostPotions,
   oreOf,
-  parseStack,
   partSource,
   patternLevel,
   plotCount,
@@ -58,6 +55,7 @@ import {
   recipeTaught,
   scrollMinutes,
   setMinutes,
+  settleCrafting,
   timedKind,
   usablePotions,
   veinGoldPerHour,
@@ -78,6 +76,22 @@ export const mineralsOf = (row) => JSON.parse(row.minerals ?? '{}');
 // Gotowanie, by id: the Spiżarnia, which takes no room in the bag either
 // (fishing.js).
 export const pantryOf = (row) => JSON.parse(row.pantry ?? '{}');
+// The parts of the Warsztat the character has at `now`, those of the Stół
+// rozbiórki's orders done by then among them, as the Warsztat counts them
+// (workshop.js; craftingState in characters.js, not imported here).
+export const partsAt = (row, now) => settleCrafting({ materials: {}, parts: JSON.parse(row.parts ?? '{}'), queue: JSON.parse(row.crafting ?? '[]') }, now).parts;
+
+// A potion's ingredient beside its herbs (1.12.2026, in place of the
+// catalysts): where it is kept, the column of a part of the Warsztat
+// (`parts`) or of a fish or a crop of the Spiżarnia (`pantry`), with its
+// name and group (part, fish or crop); null for one the data no longer has.
+export function potionIngredient(id) {
+  const part = content().partsById[id];
+  if (part) return { column: 'parts', name: part.name, group: 'part' };
+  const good = content().pantryById[id];
+  return good && good.group !== 'dish' ? { column: 'pantry', name: good.name, group: good.group } : null;
+}
+
 // The points of the character's relations with the Osada's residents and of
 // its reputation with the brotherhoods, by id, as the row keeps them
 // ({ relations: { herbalist: 720 }, reputation: { herbalists: 300 } }): the
@@ -154,24 +168,6 @@ export function mealView(row) {
     left: meal.left,
     minutes: content().cooking.meal.minutes,
     swap: { title: texts.swapTitle[0], text: texts.swapText[0], eat: texts.swapEat[0], note: texts.swapNote[0] },
-  };
-}
-
-// A recipe's catalyst (proposal 3: "Wybrane mikstury biorą jeden materiał
-// stwora"): the material, and the grades of it the character has, each with
-// its chance of an extra potion, the commonest first. `chance`: a potion's
-// chance at the character's Alchemia, its mastery's with it (brewChance).
-function catalystView(potion, materials, chance) {
-  if (!potion.catalyst) return null;
-  const material = content().materialsById[potion.catalyst];
-  const index = (id) => content().rarities.findIndex((rarity) => rarity.id === id);
-  return {
-    id: material.id,
-    name: material.name,
-    stacks: Object.entries(materials)
-      .filter(([key]) => parseStack(key).materialId === material.id)
-      .map(([key, count]) => ({ ...materialView(key, count, content()), chance: chance + catalystChance(key, content()) }))
-      .sort((a, b) => index(a.rarity) - index(b.rarity)),
   };
 }
 
@@ -272,18 +268,21 @@ function recipeHint(potion, settlement) {
 // twice (masteryText), and each herb, known or hidden by the System; and the
 // brewing of Alchemia: its place, a potion's minutes, the chance of an extra
 // potion (with its mastery's, brewChance) and each recipe, known (with its
-// herbs and the most potions at once) or hidden (a rare one of the
+// herbs, its ingredient beside them with those at hand, and the most potions
+// at once, by the parts at `now` too) or hidden (a rare one of the
 // herbalist's also until she teaches it, recipeHint); and the Warsztat of
 // Rzemiosło: its place, the slots with their patterns, known (with what
 // one item takes) or hidden, and the rarities, once Rzemiosło opens.
 // Null while the professions are hidden in this deployment or not unlocked
 // yet.
-export function professionsView(row) {
+export function professionsView(row, now) {
   if (!professionsOn() || !isUnlocked('professions', row.level, content())) return null;
   const professions = JSON.parse(row.professions ?? '{}');
   const herbs = herbsOf(row);
   const potions = potionsOf(row);
-  const materials = JSON.parse(row.materials ?? '{}');
+  // The herbs, and for the ingredients beside them the Spiżarnia's fish and
+  // crops and the parts, by id (1.12.2026).
+  const stock = { ...herbs, ...pantryOf(row), ...partsAt(row, now) };
   const { gathering, brewing, workshop } = content();
   const gatherer = professionState(professions, gathering.profession);
   const brewer = professionState(professions, brewing.profession);
@@ -363,9 +362,11 @@ export function professionsView(row) {
               description: potion.description,
               level: potion.level,
               herbs: Object.entries(potion.herbs).map(([id, need]) => ({ id, name: content().herbsById[id].name, need, have: herbs[id] ?? 0 })),
-              catalyst: catalystView(potion, materials, potionChance),
+              // Its ingredient beside the herbs, with where it is kept
+              // (`group`: fish, crop or part) and how many are at hand.
+              ingredients: Object.entries(potion.ingredients ?? {}).map(([id, need]) => ({ id, name: potionIngredient(id)?.name ?? id, need, have: stock[id] ?? 0, group: potionIngredient(id)?.group ?? null })),
               count: potions[potion.id] ?? 0,
-              most: mostPotions(potion, brewer.level, herbs, content(), perkOf(row, 'brewFaster')),
+              most: mostPotions(potion, brewer.level, stock, content(), perkOf(row, 'brewFaster')),
             }
           : { id: potion.id, level: potion.level, hidden: true, hint: recipeHint(potion, settlement) },
       ),

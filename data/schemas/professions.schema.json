@@ -273,7 +273,6 @@
         "fastest",
         "maxMinutes",
         "bonusChance",
-        "catalystStep",
         "priceFactor",
         "texts"
       ],
@@ -344,12 +343,6 @@
             "to": { "type": "integer", "minimum": 2, "description": "Poziom profesji, na którym szansa sięga chance." },
             "chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Szansa na poziomie to." }
           }
-        },
-        "catalystStep": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "description": "O tyle rośnie szansa na dodatkową miksturę za każdy stopień rzadkości katalizatora powyżej rzadkości jego gatunku."
         },
         "priceFactor": {
           "type": "number",
@@ -3281,10 +3274,14 @@
             },
             "description": "Zioła na jedną miksturę: id zioła i liczba sztuk."
           },
-          "catalyst": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Katalizator (propozycja 3: „Wybrane mikstury biorą jeden materiał stwora”): id materiału z materials.json, 1 sztuka na miksturę. Rzadszy stopień materiału daje większą szansę na dodatkową miksturę (brewing.catalystStep)."
+          "ingredients": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Składnik na jedną miksturę poza ziołami (od 1.12.2026, w miejsce katalizatorów, autor: „Trzeba usunąć katalizatory z mikstur w miarę sprawnie a najlepiej zastąpić je tak, by wymagać użycia części albo ryb albo upraw”): id ryby albo plonu, które czekają w Spiżarni, albo części Warsztatu (parts w materials.json), i liczba sztuk."
           },
           "effect": {
             "type": "object",

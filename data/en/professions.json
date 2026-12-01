@@ -130,7 +130,7 @@
         "The bag was full. No room for: {potions}."
       ],
       "stopped": [
-        "Brewing stopped. The herbs for the rest went back to the bag."
+        "Brewing stopped. The ingredients for the rest of the potions went back where they were."
       ],
       "revealed": [
         "The System reveals a new recipe: {potion}"

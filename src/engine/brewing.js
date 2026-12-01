@@ -4,19 +4,24 @@
 // and no risk. The profession's level shows the recipes and makes each potion
 // quicker; a few rare recipes the Osada's herbalist teaches besides, at a
 // standing of the relation with her or of the reputation with her
-// brotherhood (recipeTaught). The herbs for all the potions are taken at the
-// start, and the seed saved then decides which potions come out twice. Stopped early, a brewing keeps the potions done
-// and gives back the herbs for the rest. Potions stack in the bag, a stack
-// to a place (herbs take none since 29.11.2026), and the work gives the
-// character the little XP gathering gives (professions.js).
+// brotherhood (recipeTaught). Some recipes take beside the herbs an
+// ingredient (`ingredients`, 1.12.2026, in place of the creatures'
+// materials, the catalysts; the author: „Trzeba usunąć katalizatory z
+// mikstur w miarę sprawnie a najlepiej zastąpić je tak, by wymagać użycia
+// części albo ryb albo upraw”): a fish or a crop of the Spiżarnia, or a
+// part of the Warsztat. The herbs and the ingredients for all the potions
+// are taken at the start, and the seed saved then decides which potions
+// come out twice. Stopped early, a brewing keeps the potions done and gives
+// back the herbs and the ingredients for the rest. Potions stack in the
+// bag, a stack to a place (herbs take none since 29.11.2026), and the work
+// gives the character the little XP gathering gives (professions.js).
 
-import { gradeSteps } from './crafting.js';
 import { countList, masteryChance, professionLevelLines, professionProgress } from './professions.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, name: string, level: number, herbs: Record<string, number>, taught?: string }} Recipe A potion of data/professions.json, as a recipe. */
+/** @typedef {{ id: string, name: string, level: number, herbs: Record<string, number>, ingredients?: Record<string, number>, taught?: string }} Recipe A potion of data/professions.json, as a recipe. */
 /** @typedef {{ id: string, points: number, name: string }} Standing A standing of the relation with a resident (data/settlement.json). */
 /** @typedef {{ relations?: Record<string, number>, reputation?: Record<string, number> } | null | undefined} SettlementPoints */
 
@@ -98,18 +103,20 @@ export function potionMinutes(level, content, faster = 0) {
 export const brewMinutes = (count, level, content, faster = 0) => Math.ceil(Math.round(count * potionMinutes(level, content, faster) * 1000) / 1000);
 
 // The most potions of a recipe brewed at once: as many as the longest
-// brewing allows and the herbs in the bag suffice for.
+// brewing allows and the herbs and the ingredients at hand suffice for
+// (`stock`: the bag's herbs, the Spiżarnia's fish and crops and the parts,
+// by id, as a dish's in cooking.js).
 /**
  * @param {Recipe} potion
  * @param {number} level
- * @param {Record<string, number>} herbs
+ * @param {Record<string, number>} stock
  * @param {Content} content
  */
-export function mostPotions(potion, level, herbs, content, faster = 0) {
+export function mostPotions(potion, level, stock, content, faster = 0) {
   const { maxMinutes } = content.brewing;
   let count = Math.floor(maxMinutes / potionMinutes(level, content, faster));
   while (count > 0 && brewMinutes(count, level, content, faster) > maxMinutes) count -= 1;
-  for (const [id, need] of Object.entries(potion.herbs)) count = Math.min(count, Math.floor((herbs[id] ?? 0) / need));
+  for (const [id, need] of [...Object.entries(potion.herbs), ...Object.entries(potion.ingredients ?? {})]) count = Math.min(count, Math.floor((stock[id] ?? 0) / need));
   return count;
 }
 
@@ -120,6 +127,15 @@ export function mostPotions(potion, level, herbs, content, faster = 0) {
  * @returns {Record<string, number>}
  */
 export const potionHerbs = (potion, count) => Object.fromEntries(Object.entries(potion.herbs).map(([id, need]) => [id, need * count]));
+
+// The ingredients beside the herbs `count` potions of a recipe take, by
+// id: none for a recipe of herbs alone.
+/**
+ * @param {Recipe} potion
+ * @param {number} count
+ * @returns {Record<string, number>}
+ */
+export const potionIngredients = (potion, count) => Object.fromEntries(Object.entries(potion.ingredients ?? {}).map(([id, need]) => [id, need * count]));
 
 // The potions of a brewing of `count` over `minutes` done after `elapsed`
 // ms: they come one after another, evenly.
@@ -142,7 +158,8 @@ export const potionsDone = (count, minutes, elapsed) => Math.min(count, Math.max
 export const brewChance = (level, content) => content.brewing.bonusChance + masteryChance(content.brewing, level);
 
 // The potions of `count` brewed at a `level` of Alchemia: each has its
-// chance of one more (brewChance, and `extraChance` with a rarer catalyst),
+// chance of one more (brewChance, and `extraChance` more for a brewing
+// begun before 1.12.2026 with a rarer catalyst, src/server/brewing.js),
 // drawn by the seed in order, so a brewing stopped early keeps the draws of
 // the potions it made.
 /**
@@ -159,18 +176,9 @@ export function brewPotions({ count, seed, extraChance = 0, level = 1 }, content
   return { count: count + bonus, bonus };
 }
 
-// What a catalyst of a rarer grade than its species adds to every potion's
-// chance of an extra one (proposal 3: "Rzadszy materiał daje szansę na
-// dodatkową miksturę"): catalystStep a grade.
-/**
- * @param {string | null | undefined} key
- * @param {Content} content
- * @returns {number}
- */
-export const catalystChance = (key, content) => (key ? gradeSteps(key, content) * content.brewing.catalystStep : 0);
-
 // What the scrapper pays for a potion, before the camp's Skup złomu:
-// priceFactor times the price of its herbs.
+// priceFactor times the price of its herbs (its ingredient beside them
+// counts for nothing, as the catalyst did not).
 /**
  * @param {Recipe} potion
  * @param {Content} content
