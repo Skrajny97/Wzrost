@@ -2000,6 +2000,11 @@
       "id": "0.5.68",
       "title": "Wersja 0.5.68",
       "body": "- Towarzysze z Kwater walczą teraz na poziomie Twojej postaci i jej poziomie klasy i noszą przedmioty we wszystkich dziewięciu miejscach, jak postać. Zakładasz im je z plecaka. Na wyższych poziomach biją mniej więcej tak mocno jak Ty.\n- Każdy towarzysz ma własną stronę: stuknij go w Kwaterach. Są na niej relacja, rozmowy i prezent, wszystkie statystyki, ekwipunek z dużym popiersiem oraz umiejętności i cechy.\n- Umiejętności towarzyszy rosną co 2 poziomy klasy zamiast co 4. Towarzysze nie mają już własnego doświadczenia ani treningu, bo zawsze walczą na poziomie postaci.\n- Forma, która bierze sprzęt innej klasy, zmienia też przedmioty towarzysza, tak jak Twoje.\n- W Labiryncie towarzysze nie zabierają już 3% doświadczenia, a kółka postaci i towarzyszy pokazują popiersia z twarzą na środku."
+    },
+    {
+      "id": "0.5.69",
+      "title": "Wersja 0.5.69",
+      "body": "- Wszyscy towarzysze z Kwater mają nowe postacie w walce i w zdarzeniach, narysowane w tym samym stylu co postacie graczy. To wciąż te same osoby co na ich popiersiach."
     }
   ]
 }
