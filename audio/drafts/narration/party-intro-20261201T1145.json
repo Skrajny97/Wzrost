@@ -1,0 +1,17 @@
+{
+  "id": "party-intro",
+  "payload": {
+    "text": "Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz nad „Wyrusz” „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt. [pauses] Tak.",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses] Tak.",
+  "files": [
+    "audio/drafts/narration/party-intro-20261201T1145-0.mp3",
+    "audio/drafts/narration/party-intro-20261201T1145-1.mp3"
+  ],
+  "credits": 540
+}
