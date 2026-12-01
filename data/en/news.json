@@ -1656,6 +1656,10 @@
     "0.5.91": {
       "title": "Version 0.5.91",
       "body": "- Legendary, mythic and divine materials and items are now truly rare, especially below level 150. In their place you get more common, rare and unique materials. This applies to the System Towers, champion chests, the Guild Beast and Guild Expedition, the World Boss and the weekly quest chests. What you already have stays."
+    },
+    "0.5.92": {
+      "title": "Version 0.5.92",
+      "body": "- In fight replays, an Eternal Legion knight of the Emperor of Nav that rises again with half its HP now shows a half-full HP bar instead of a full one."
     }
   }
 }
