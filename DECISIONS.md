@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.65 (1.12.2026): Regulamin i Polityka prywatności o przymierzach
+
+Autor zaakceptował 1297: oba dokumenty, po polsku i po angielsku, mówią o przymierzach („pacts”) zamiast o drużynach („parties”). Poza tym słowem nic się nie zmienia.
+
+1. **Polityka prywatności** obowiązuje w nowej wersji od 1 grudnia 2026 r., bo sama mówi tylko, że o zmianach informujemy w grze, a data na górze podaje, od kiedy obowiązuje obecna wersja.
+2. **Regulamin** obowiązuje w nowej wersji od 15 grudnia 2026 r., bo jego punkt 10 każe ogłosić zmianę w grze co najmniej 14 dni wcześniej. Najprostsze rozwiązanie bez drugiej strony: pod datą jedno zdanie, że do 14 grudnia obowiązuje wersja z 7 listopada i czym się różni (jednym słowem w punkcie 2.1).
+3. **Ogłoszenie w grze:** wpis 0.5.65 w „Co nowego?”, tego samego dnia.
+4. **Na później (płatności):** punkt 2.2 Regulaminu zapowiada, że ceny i prawa kupującego opisze, zanim płatne dodatki staną się dostępne, więc przed płatnościami w Sklepie Play trzeba ogłosić zmianę Regulaminu co najmniej 14 dni wcześniej.
+
 ## Wersja 0.5.64 (1.12.2026): własne wiadomości na czacie do usunięcia, dłuższe wiadomości admina, licznik znaków
 
 ## Czat: usuwanie własnych wiadomości, dłuższe wiadomości admina i licznik znaków (1.12.2026)

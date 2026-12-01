@@ -1980,6 +1980,11 @@
       "id": "0.5.64",
       "title": "Wersja 0.5.64",
       "body": "- Czat: swoją wiadomość możesz teraz usunąć. Stuknij ją i wybierz „Usuń wiadomość”. Po kilku sekundach zniknie u wszystkich.\n- Gdy piszesz wiadomość, na ramce pola widać licznik znaków, np. „61/500”.\n- Lider albo zastępca usunie też swoje ogłoszenie w Gildii.\n- Narrator mówi już o Przymierzu zamiast o Drużynie. Nowe nagrania tych kwestii dojdą wkrótce, do tego czasu narrator je tylko pokazuje."
+    },
+    {
+      "id": "0.5.65",
+      "title": "Wersja 0.5.65",
+      "body": "- Regulamin i Polityka prywatności mówią teraz o przymierzach zamiast o drużynach. Poza tym słowem nic się w nich nie zmienia. Nowa Polityka prywatności obowiązuje od 1 grudnia 2026 r., a nowy Regulamin od 15 grudnia 2026 r."
     }
   ]
 }
