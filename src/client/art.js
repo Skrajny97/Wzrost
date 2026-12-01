@@ -800,7 +800,7 @@ export const SPRITES = {
     width: 96,
     height: 128,
     ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
-    faces: { 'warrior-female': 54, 'warrior-male': 52, 'archer-female': 51, 'archer-male': 44, 'mage-female': 47, 'mage-male': 51, 'cleric-female': 52, 'cleric-male': 49, 'shadow-female': 51, 'shadow-male': 46 },
+    faces: { 'warrior-female': 53, 'warrior-male': 53, 'archer-female': 51, 'archer-male': 51, 'mage-female': 47, 'mage-male': 51, 'cleric-female': 52, 'cleric-male': 49, 'shadow-female': 51, 'shadow-male': 52 },
   },
   // The companions walking beside the character on the Walka scene (640 A,
   // 648), <class>-<look>: eight frames of 128×128 in a row, as the
