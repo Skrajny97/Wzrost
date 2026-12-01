@@ -3384,6 +3384,24 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.85 (1.12.2026): więcej historii i rozmów towarzyszy
+
+Autor: „możesz wygenerować więcej opcji rozmów i tych takich opisów towarzyszy. Bo się powtarzają dość mocno. Daj trochę tych opcji”. Potem: „Albo jednak bez zatwierdzania wrzuć tylko przypilnuj gramatyki i idiomów, żeby nie brzmiały dziwacznie”.
+
+1. **Treść:** 8 nowych historii (razem 16), każda z opisem, pięcioma zwierzeniami, wspomnieniem i własnym zleceniem, oraz 50 nowych luźnych wypowiedzi (razem 131). Szczegóły w części „Więcej historii i rozmów towarzyszy (1.12.2026)” niżej.
+2. **Korekta przed wdrożeniem.** Przeczytałem każdą nową linijkę i poprawiłem zwroty, które brzmiały nienaturalnie:
+   - „wydłubię barć” → „wydrążę barć”;
+   - „od źródła po ujście” → „od źródła do ujścia”;
+   - „przecięłam łańcuch” → „spuściłam go z łańcucha”;
+   - „postawię ci obwarzanka” → „kupię ci obwarzanka”;
+   - „gwizd woła złe” → „gwizdem woła się licho”;
+   - „kto zaczepi ciebie” → „kto cię zaczepi, ten…”;
+   - „minę jak Bogumił przy długach” → „…kiedy nie zgadzają mu się owce” (Bogumił to sołtys);
+   - w narracji „koniokradzi” zamiast „koniokrady”, „w jukach” zamiast „w juku”;
+   - dwa przecinki w miejscu kropki;
+   - opis z gontyny bez niezręcznego „nie wyszło”.
+   Angielskie linijki poprawione tak samo.
+
 ## Wersja 0.5.84 (1.12.2026): Przechowalnia z tysiącami przedmiotów
 
 Moderator (poz. 51) miał w Przechowalni około 1200 amuletów i nie mógł nic z nimi zrobić. Autor: „problem z przechowalnią, powinien być jakiś limit pokazany w niej albo błąd naprawiony”. Odtworzone w teście: lista numerów zaznaczonych przedmiotów przekraczała 4 KB, czyli limit treści zapytania, już przy około 500 przedmiotach. Serwer odpowiadał „Za dużo danych w żądaniu.”, a gracz zapamiętał to jako „za duża liczba zadań”.
@@ -14055,6 +14073,24 @@ Autor: „wygeneruj więcej opcji rozmów na różne stopnie dla towarzyszy”.
     - Do gracza zwraca się w drugiej osobie, bez form, które zdradzają płeć postaci.
     - Nazwy miejsc, stworów i mieszkańców pochodzą z gry.
 7. **Sprawdzanie.** `tools/validate-data.mjs` wymaga listy dla każdego stopnia i żadnej innej, a ta sama kwestia nie może stać na listach dwa razy. Testy sprawdzają kwestie każdego stopnia, udział kwestii ze stopnia niżej, tę samą kwestię w ciągu dnia oraz formy dla kobiety i mężczyzny.
+
+## Więcej historii i rozmów towarzyszy (1.12.2026)
+
+Autor: „możesz wygenerować więcej opcji rozmów i tych takich opisów towarzyszy. Bo się powtarzają dość mocno. Daj trochę tych opcji”.
+
+1. **Osiem nowych historii (8–15).** Kandydat w Karczmie losuje teraz jedną z 16 historii, a nie z 8. Każda nowa ma, jak dawne, opis na karcie, pięć kawałków do rozmów (po jednym na stopień relacji), wspomnienie po sprawie przebytej razem i własną sprawę towarzysza w zdarzeniu `companion-errand`, po polsku i po angielsku:
+    - bartnik: barć dziadka i szerszenie (walka z dwoma rojami szerszeni);
+    - wdowa albo wdowiec po flisaku: wiosło z rozbitej tratwy i przeprawa przez rzekę (bez walki);
+    - dawny poborca danin: złoto dla staruszki, której zabrał kozę (bez walki);
+    - wędrowny skrzypek: skrzypce skradzione przez chochliki (walka z trzema chochlikami);
+    - dziecko hodowcy koni, które boi się koni: koniokrady z koniem ze znakiem rodzinnej stadniny (walka z dwoma koniokradami i zbirem);
+    - węglarz: stary mielerz, w którym zalęgły się węgliki (walka z dwoma węglikami i popielcem);
+    - uciekinier z gontyny, który usnął przy świętym ogniu: przeprosiny u starego żercy (bez walki);
+    - dawny niedźwiednik: niedźwiedź Bury, wypuszczony kiedyś z łańcucha, żyje w puszczy z rodziną (bez walki).
+2. **Sprawy jak dotąd.** Pójście razem daje od razu kolejny stopień relacji i rzadszy przedmiot, a przy walce także złoto z wygranej. Walka niewygrana zamyka sprawę bez stopnia. Puszczenie towarzysza samego daje złoto i +30 relacji. Przeciwnicy to stwory i ludzie, których gra już ma.
+3. **Kwestie na dzień.** Każdy stopień ma 10 nowych kwestii: Obcy 25, Znajomy 27, Stały klient 26, Zaufany 26 i Przyjaciel 27, razem 131. Przyjaciel ma do wyboru 53 kwestie.
+4. **Zwerbowani towarzysze bez zmian (brakujący szczegół).** Towarzysz pamięta numer swojej historii, a nowe historie, wspomnienia i sprawy stoją na końcu list, więc zwerbowani mają te same historie, wspomnienia i sprawy co dotąd. Zmienia się tylko losowanie: kandydat tego tygodnia, jeszcze niezwerbowany, może po wdrożeniu mieć inny opis historii niż przed nim. Cechy, umiejętności i sprzęt kandydata zostają.
+5. **Zasady tekstów (brakujący szczegół).** Opis na karcie kandydata nie ma form [kobieta|mężczyzna], bo karta ich nie rozwiązuje: mówi o towarzyszu w czasie teraźniejszym albo bezosobowo. W rozmowach towarzysz nie mówi o sobie i postaci razem w czasie przeszłym („poszliśmy”), bo nie zna płci postaci. Imiona w nowych tekstach to tylko mieszkańcy Osady, a niedźwiedź ma na imię Bury. Kawałki historii od czwartego dalej pasują do każdego końca sprawy, bo sprawa przychodzi zwykle między trzecim a czwartym kawałkiem.
 
 ## Wersja 0.0.82 (2.11.2026)
 

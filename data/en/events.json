@@ -1182,6 +1182,130 @@
               "text": "{name} comes back laughing at [herself|himself]: the cross led to a hollow stump with only a few old coins at the bottom. [She|He] shares them with you (+{gold} gold, +30 relation)."
             }
           }
+        },
+        "hive": {
+          "name": "Grandad’s hive",
+          "text": "{name} stops under an old pine and looks up: “See that mark on the bark? Two lines and a circle. That’s my grandad’s hive! Only something’s buzzing up there far too loudly.”",
+          "outcomes": {
+            "together": {
+              "text": "You go up to the pine together. Hornets come pouring out of the hollow. They are the ones raiding the bees.",
+              "win": {
+                "text": "The last hornets drop into the moss. Something glints under the pine: {item}. {name} cuts Grandad’s mark into the bark afresh: “This hive is ours again” (your bond reaches its next stage)."
+              },
+              "lose": {
+                "text": "The hornets drive you away from the pine. {name} rubs a sting on [her|his] hand: “Grandad would have laughed. Never mind, let the hive stay wild.” And never brings it up again."
+              },
+              "start": "The hornets go for you: {enemies}."
+            },
+            "alone": {
+              "text": "{name} comes back with two stings on [her|his] cheek, but pleased. [She|He] smoked the hornets out, and some old honey was still left in the hollow. [She|He] sold it to Gościwit and shares the money with you (+{gold} gold, +30 relation)."
+            }
+          }
+        },
+        "raft": {
+          "name": "The raft oar",
+          "text": "By the river {name} stops dead. An oar with a carved mark lies in the reeds. “That’s the oar from our raft. The raftsmen hang oars like this on the willow by their landing, on the far bank. But how will I ever get across?”",
+          "outcomes": {
+            "together": {
+              "text": "You borrow a boat from a fisherman and cross together. {name} grips the side the whole way, but never once asks to turn back. The raftsmen hang the oar on the willow, and the oldest of them brings you a thank-you from his hut: {item} (your bond reaches its next stage)."
+            },
+            "alone": {
+              "text": "{name} comes back only in the evening, soaked to the waist, but calm. The oar hangs on the willow now, and the raftsmen paid out what they still owed for the last run downriver. {name} shares it with you (+{gold} gold, +30 relation)."
+            }
+          }
+        },
+        "goat": {
+          "name": "The last goat",
+          "text": "By a hut at the forest’s edge {name} suddenly stops: “This is it. The old woman I took the goat from lives here. I’ve been putting gold aside for her since our first exploration. But what if she chases me off with a broom?”",
+          "outcomes": {
+            "together": {
+              "text": "You knock on the door together. The old woman reaches for her broom first, but in the end she listens. She takes the gold, and in return pulls something of her late husband’s out of a chest: {item}. {name} leaves the hut with wet eyes (your bond reaches its next stage)."
+            },
+            "alone": {
+              "text": "{name} comes back an hour later with straw in [her|his] hair. The old woman chased [her|him] with the broom first, then took only half the gold: “That’s enough for a goat.” {name} presses the rest into your hand (+{gold} gold, +30 relation)."
+            }
+          }
+        },
+        "fiddle": {
+          "name": "The stolen fiddle",
+          "text": "{name} suddenly raises a hand: “Quiet! Hear that? Someone in the forest is playing my mother’s tune. On my old fiddle, I’d know it anywhere.”",
+          "outcomes": {
+            "together": {
+              "text": "You creep after the music together. Imps sit on a fallen trunk, taking turns sawing away at the fiddle.",
+              "win": {
+                "text": "The imps flee squealing. In their hideout under the trunk lies {item}, and the fiddle is in one piece, only out of tune. {name} tunes it at once and plays you [her|his] mother’s tune (your bond reaches its next stage)."
+              },
+              "lose": {
+                "text": "The imps vanish into the thicket with the fiddle, an out-of-tune melody trailing after them. {name} sighs: “At least I know someone’s playing it.” And never brings it up again."
+              },
+              "start": "The imps drop the fiddle in the moss and leap at you: {enemies}."
+            },
+            "alone": {
+              "text": "{name} comes back with the old fiddle under [her|his] arm, laughing: “I played for the imps on the one from Gościwit. They gave me mine back just to make me stop.” {name} hands you a fistful of coins from their hideout (+{gold} gold, +30 relation)."
+            }
+          }
+        },
+        "brand": {
+          "name": "The stud farm’s brand",
+          "text": "Three strangers pass you on the road, leading horses on ropes. {name} grabs your sleeve: “That grey has our brand, the horseshoe with a line! They’re horse thieves. Father would never sell him.”",
+          "outcomes": {
+            "together": {
+              "text": "Together you block their way. The horse thieves let go of the ropes and reach for their knives.",
+              "win": {
+                "text": "The horse thieves flee into the forest, and {item} is left behind in one of the saddlebags. {name} leads the grey by the bridle, keeping well clear of its teeth: “You’re going home, friend” (your bond reaches its next stage)."
+              },
+              "lose": {
+                "text": "The horse thieves gallop off with the horses. {name} dusts [herself|himself] off: “Pity about the grey. But at least no horse bit me today.” And never brings it up again."
+              },
+              "start": "The horse thieves attack: {enemies}."
+            },
+            "alone": {
+              "text": "{name} comes back after dark, out of breath but with good news: [she|he] followed the horse thieves to an inn by the road and brought the guards down on them. The grey is going home to [her|his] father, and the guards paid a reward for the thieves. {name} shares it with you (+{gold} gold, +30 relation)."
+            }
+          }
+        },
+        "kiln": {
+          "name": "The old kiln",
+          "text": "{name} sniffs the air like a hound: “Smell that? Charcoal smoke. This was the way to our old kiln. Someone’s lit it, and nobody ever goes there.”",
+          "outcomes": {
+            "together": {
+              "text": "The smoke leads you to a clearing where the old kiln is smouldering. Charcoal imps are crawling out of the embers.",
+              "win": {
+                "text": "The last charcoal imp crumbles to dust. In the kiln’s ashes lies {item}. {name} rakes the embers and nods: “The old man would be pleased. The charcoal came out well” (your bond reaches its next stage)."
+              },
+              "lose": {
+                "text": "The charcoal imps drive you away from the kiln, and the smoke thickens. {name} coughs and waves a hand: “Let them have it. The old man always said a kiln goes back to the forest in the end.” And never brings it up again."
+              },
+              "start": "Everything that has nested in the embers crawls out at you: {enemies}."
+            },
+            "alone": {
+              "text": "{name} comes back black with soot from head to toe. [She|He] put out the kiln, sold the charcoal to Żelisław and shares the money with you (+{gold} gold, +30 relation)."
+            }
+          }
+        },
+        "temple": {
+          "name": "The temple",
+          "text": "At a fork in the path {name} stops and looks down a narrow side track: “This way leads to the temple I ran away from. The priest is very old now. I want to apologise to him while I still can.”",
+          "outcomes": {
+            "together": {
+              "text": "The path leads to a temple on a hill. The old priest sits by the sacred fire and only nods when he sees you: “I knew you’d come back one day.” As you leave, he gives you something from the temple’s treasury: {item}. {name} keeps smiling for a long while (your bond reaches its next stage)."
+            },
+            "alone": {
+              "text": "{name} comes back and says at once: “He forgave me.” The priest gave [her|him] a purse “for new boots” for the road, but {name} would rather share it with you (+{gold} gold, +30 relation)."
+            }
+          }
+        },
+        "bear": {
+          "name": "An old friend",
+          "text": "{name} kneels over a huge paw print: “See that crooked claw? That’s Bury! I’d know him anywhere. He’s alive!”",
+          "outcomes": {
+            "together": {
+              "text": "The tracks lead you to a den under an uprooted tree. Bury comes out, rises on his hind legs and bows, just like at the fair. Behind him come a she-bear and two cubs. In the leaves before the den lies {item}. {name} wipes [her|his] eyes: “He has a family. He made it” (your bond reaches its next stage)."
+            },
+            "alone": {
+              "text": "{name} comes back with a torn sleeve and a grin from ear to ear. Bury knew [her|him] and gave [her|him] a hug, a bit too hard. By his den lay an abandoned purse, which {name} shares with you (+{gold} gold, +30 relation)."
+            }
+          }
         }
       }
     },

@@ -2040,6 +2040,11 @@
       "id": "0.5.84",
       "title": "Wersja 0.5.84",
       "body": "- Naprawiony błąd: w Przechowalni sprzedaż, rozbiórka i przenoszenie do plecaka kilkuset zaznaczonych przedmiotów naraz kończyły się komunikatem „Za dużo danych w żądaniu”. Teraz działa to także dla tysięcy przedmiotów."
+    },
+    {
+      "id": "0.5.85",
+      "title": "Wersja 0.5.85",
+      "body": "- Towarzysze z Kwater mają 8 nowych historii, każdą z własnym zleceniem, i 50 nowych wypowiedzi przy ognisku i w drodze. Rzadziej się teraz powtarzają."
     }
   ]
 }

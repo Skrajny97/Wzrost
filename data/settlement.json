@@ -727,7 +727,15 @@
       "Na dworze możnego pana było nudno. Woli las, przygody i karczmę po powrocie.",
       "Mówi niewiele, ale zawsze dotrzymuje słowa.",
       "Szuka brata, który poszedł w głąb puszczy i nie wrócił.",
-      "Słyszy, że w puszczy czekają skarby, i chce sprawdzić, ile w tym prawdy."
+      "Słyszy, że w puszczy czekają skarby, i chce sprawdzić, ile w tym prawdy.",
+      "Pachnie miodem i dymem. Od dziecka podbiera miód z leśnych barci.",
+      "Zna rzekę od źródła do ujścia, ale od wiosennej powodzi nie wsiada na tratwę.",
+      "Ma za sobą lata ściągania danin we wsiach pod grodem. Teraz woli liczyć łupy z wypraw.",
+      "Grywa na skrzypcach na weselach i jarmarkach. W puszczy gra tylko wilkom, bo te przynajmniej nie wybrzydzają.",
+      "Pochodzi z rodziny hodowców koni, ale konia boi się jak ognia.",
+      "Wypala węgiel w leśnych mielerzach i po zapachu dymu pozna, czy robota się udała.",
+      "Ma za sobą lata nauki w gontynie. Dziś zamiast świętego ognia pilnuje ogniska w obozie.",
+      "Tańczący niedźwiedź na jarmarku to dobry zarobek. Szkoda, że niedźwiedź wolał las."
     ],
     "relation": { "perHour": 4, "talk": 10, "bonus": 0.02, "standings": ["Dystans", "Koleżeństwo", "Zaufanie", "Przyjaźń", "Braterstwo broni"] },
     "talks": {
@@ -787,6 +795,62 @@
           "Na mapie jest krzyżyk przy trzech kamieniach. Uroczysko Kamieni? Może. A może dziadek po prostu krzywo rysował.",
           "[Odkopałam|Odkopałem] już dwa garnki. W jednym były gwoździe, w drugim kości kury. Ale nie tracę nadziei.",
           "Druga połowa mapy się znalazła. U Gościwita, za trzy grosze. Jak wrócimy z wyprawy, pójdziemy razem sprawdzić ten krzyżyk."
+        ],
+        [
+          "Czuć ode mnie dym? To od hubki. Od dymu pszczoły robią się łagodne. Ludzie niestety nie.",
+          "Podbierać miód nauczył mnie dziadek. Miał w puszczy trzydzieści barci i na każdej wycinał swój znak: dwie kreski i koło.",
+          "Przed barcią dziadek wieszał na sznurze kłodę. Niedźwiedź ją odpychał, a kłoda wracała i waliła go w łeb. Po trzecim razie dawał sobie spokój.",
+          "Dziadek mówił, że pszczoły żądlą tych, którzy się boją. Mnie prawie nie żądlą. Za to ludzi boję się do dziś, tylko [nauczyłam|nauczyłem] się to ukrywać.",
+          "Przy tobie nie muszę niczego ukrywać. Na wiosnę wydrążę barć w lipie pod Rozstajami, a pierwszy plaster miodu będzie twój."
+        ],
+        [
+          "Nie lubię wody. Dziwne, co? Pół życia [spędziłam|spędziłem] na tratwie.",
+          "Spławialiśmy drewno do grodu. [Mąż stał|Żona stała] z przodu przy wiośle, ja z tyłu. Przez całą drogę śpiewaliśmy, żeby nie zasnąć.",
+          "Wiosną rzeka wezbrała i tratwa rozbiła się o zatopione pnie. Ja [dopłynęłam|dopłynąłem] do brzegu. [On|Ona] nie.",
+          "Długo [obwiniałam|obwiniałem] rzekę. Potem siebie. Teraz już nikogo nie obwiniam. Po prostu tęsknię.",
+          "[Mąż|Żona] na pewno by cię [polubił|polubiła]. [Mawiał|Mawiała], że człowieka poznaje się po tym, jak dzieli chleb na tratwie. Ty dzielisz się uczciwie."
+        ],
+        [
+          "Nie pytaj, czym się [zajmowałam|zajmowałem]. Ludzie zwykle zaraz potem chowają sakiewki.",
+          "[Zbierałam|Zbierałem] daniny dla grodu. W jednej wsi stary chłop co roku chował kury na drzewie. Ani razu ich nie [znalazłam|znalazłem]. Do dziś go za to szanuję.",
+          "Raz [zabrałam|zabrałem] staruszce ostatnią kozę, bo tak kazał pan z grodu. Tamtej nocy nie [zmrużyłam|zmrużyłem] oka, a rano [rzuciłam|rzuciłem] tę robotę.",
+          "Przez tyle lat nikt nie chciał siedzieć ze mną przy jednym stole. W karczmie zawsze [siedziałam|siedziałem] w kącie, [sama|sam].",
+          "Ty siadasz ze mną przy ognisku, jakby nigdy nic. Tego się nie da policzyć, a ja liczę wszystko."
+        ],
+        [
+          "Nie, dziś nie zagram. Te skrzypce piszczą jak prosię, a ja mam swoją dumę.",
+          "Moje dawne skrzypce miały głos jak dzwon. Ukradli mi je na jarmarku w grodzie. Te tutaj [kupiłam|kupiłem] u Gościwita i od razu [wiedziałam|wiedziałem], że [przepłaciłam|przepłaciłem].",
+          "Na starych skrzypcach [grywałam|grywałem] melodię, której nauczyła mnie matka. Na tych jakoś mi nie wychodzi. A czasem nocą słyszę ją w lesie, jakby ktoś grał na moich skrzypcach.",
+          "Matka umarła, kiedy [byłam mała|byłem mały]. Została mi po niej tylko ta melodia. No i to, że fałszuję tak samo jak ona.",
+          "[Ułożyłam|Ułożyłem] o nas piosenkę. Nie, teraz jej nie zaśpiewam. Usłyszysz ją w Karczmie, jak wrócimy z najdłuższej wyprawy."
+        ],
+        [
+          "Nie, pieszo mi lepiej. Bliżej ziemi, a ziemia nie gryzie.",
+          "Ojciec hoduje konie pod grodem. Najlepsze w okolicy: pan z grodu kupuje tylko u nas. Każdy nasz koń ma wypalony znak: podkowę z kreską.",
+          "Jako dziecko [spadłam|spadłem] ze źrebaka prosto w pokrzywy. Od tamtej pory konie patrzą na mnie z góry, a ja na nie z daleka.",
+          "Ojciec chciał, żebym [przejęła|przejął] stadninę. Nie [umiałam|umiałem] mu powiedzieć, że się boję. Pewnej nocy po prostu [wyszłam|wyszedłem] z domu i już nie [wróciłam|wróciłem].",
+          "Kiedyś wrócę do ojca i powiem mu prawdę. Pójdziesz ze mną? Przy tobie mniej się boję. Nawet koni."
+        ],
+        [
+          "Węgiel to cierpliwość. Mielerz tli się dziesięć dni, a ty przez dziesięć dni nie śpisz. Na wyprawach przynajmniej się wysypiam.",
+          "Fachu nauczył mnie stary węglarz bez dwóch palców. Mówił, że z dymu można wyczytać wszystko. Na razie [wyczytałam|wyczytałem] tylko, że będzie padać.",
+          "Kiedy stary umarł, [zostawiłam|zostawiłem] nasz mielerz w puszczy i [odeszłam|odszedłem]. Pewnie zarósł mchem. Albo coś w nim zamieszkało.",
+          "Przy mielerzu całymi tygodniami nie [widziałam|widziałem] człowieka. [Gadałam|Gadałem] do drzew. Czasem mi odpowiadały, ale to pewnie od dymu.",
+          "Teraz mam z kim pogadać, więc drzewa mają ode mnie spokój. Dobrze się z tobą rozmawia. I dobrze się milczy."
+        ],
+        [
+          "Nie, nie znam żadnych modłów. No dobrze, znam dwa. Oba na ból zębów.",
+          "[Miałam|Miałem] siedem lat, kiedy rodzice oddali mnie do gontyny. Stary żerca uczył mnie ziół, modłów i cierpliwości. Z cierpliwością szło mi najgorzej.",
+          "Moim zadaniem było pilnować świętego ognia. Jednej zimowej nocy [usnęłam|usnąłem] przy palenisku. Rano został z niego sam popiół.",
+          "Żerca nic nie powiedział. Tylko na mnie popatrzył. Tego spojrzenia [bałam|bałem] się bardziej niż kary, więc jeszcze tego samego dnia [uciekłam|uciekłem].",
+          "Wiesz, za co cię lubię? Nigdy nie patrzysz na mnie tak, jak żerca patrzył wtedy. Nawet kiedy coś zawalę."
+        ],
+        [
+          "Jak spotkamy niedźwiedzia, nie rób gwałtownych ruchów. Najpierw ja z nim pogadam.",
+          "[Chodziłam|Chodziłem] po jarmarkach z niedźwiedziem. Miał na imię Bury. Tańczył, kłaniał się i podkradał obwarzanki z kramów.",
+          "Bury tańczył na łańcuchu, ale co noc patrzył w stronę lasu. W końcu [spuściłam|spuściłem] go z łańcucha. Do dziś nie wiem, czy poradził sobie w puszczy.",
+          "Bez Burego nie [miałam|miałem] z czego żyć. Całą zimę [spałam|spałem] w stodołach i [jadłam|jadłem], co kto dał. Nie żałuję.",
+          "Kiedyś pójdziemy razem na jarmark do grodu. Kupię ci obwarzanka. Za pieniądze, nie jak Bury."
         ]
       ],
       "lowerChance": 0.25,
@@ -798,7 +862,15 @@
         "Posłaniec pewnie dalej opowiada na dworze, jak [odmówiłam|odmówiłem] panu. Nie żałuję ani dnia.",
         "Miecz przyjaciela leży pod kapliczką. Słowo dotrzymane, a to także dzięki tobie.",
         "Brat pozdrawia cię z Osady. Mówi, że ma u ciebie dług do końca życia.",
-        "Ten kufer spod dębu… Wciąż nie mogę uwierzyć. Następną mapę też sprawdzimy razem?"
+        "Ten kufer spod dębu… Wciąż nie mogę uwierzyć. Następną mapę też sprawdzimy razem?",
+        "[Zajrzałam|Zajrzałem] wczoraj do barci dziadka. Pszczoły wróciły, jakby nic się nie stało. Dobrze, że nie [byłam|byłem] tam wtedy [sama|sam].",
+        "Od tamtej przeprawy znowu śni mi się woda. Tym razem spokojna.",
+        "Staruszka przysłała mi przez Zbyluta ser. Kozi. Pierwszy prezent od kogoś, komu kiedyś coś [zabrałam|zabrałem].",
+        "Stare skrzypce grają jak dawniej. Wieczorem zagram ci melodię matki. Tym razem bez fałszu.",
+        "Ojciec przysłał wiadomość przez wędrownego handlarza. Siwek stoi już w stajni, a ojciec pyta, kiedy przyjdziemy na obiad. Pieszo, rzecz jasna.",
+        "Węgiel z naszego mielerza [zaniosłam|zaniosłem] Żelisławowi. Mówi, że dawno nie miał tak równego żaru. Pierwszy raz od lat ktoś pochwalił moją robotę.",
+        "Żerca przysłał mi ziele na sen. Śpię po nim jak kamień. Dobrze, że nie pilnuję już świętego ognia.",
+        "Często myślę o Burym i jego małych. Ciekawe, czy uczy je kłaniać się ludziom. I podkradać obwarzanki."
       ],
       "chatter": {
         "stranger": [
@@ -816,7 +888,17 @@
           "Zbylut mówi, że można ci ufać. Zobaczymy.",
           "Kiedy zrobi się gorąco, nie uciekaj. Ja też nie ucieknę.",
           "Nie pytam, czego szukasz w puszczy. Ty mnie też nie pytaj.",
-          "Porządny obóz. Widać, że ktoś tu myśli o jutrze."
+          "Porządny obóz. Widać, że ktoś tu myśli o jutrze.",
+          "Twoja sakwa brzęczy przy każdym kroku. W lesie słychać cię z daleka.",
+          "Moje rzeczy leżą po lewej stronie ogniska. Nie przesuwaj ich, mam swój porządek.",
+          "Suchary znowu zamokły. [Suszyłam|Suszyłem] je przy ogniu, ale smakują jak kora.",
+          "Pełnia. W takie noce w puszczy nikt nie śpi, ani ludzie, ani zwierzęta.",
+          "Ślady na ścieżce są świeże. Ktoś szedł tędy przed nami, i to niedawno.",
+          "Tak dla jasności: w walce stanę tam, gdzie każesz. Ale przy ognisku siadam, gdzie chcę.",
+          "Podobno mówię przez sen. Jakby co, niczego nie pamiętam.",
+          "Dzik ryje tu od rana, widać po ziemi. Lepiej go obejdźmy.",
+          "Powiem od razu, żeby potem nie było: nie znoszę chrapania. [Sama|Sam] nie chrapię. Chyba.",
+          "Na noc dorzucę grubszy pień. Same gałęzie przepalą się, zanim zaśniesz."
         ],
         "acquaintance": [
           "Zbylut znowu podlał piwo wodą. Ale co tam, przynajmniej zimne.",
@@ -835,7 +917,17 @@
           "Bogumił pamięta każdy dług na Rozstajach. Lepiej nie pożyczać od niego nawet łyżki.",
           "Sambor znowu siedział przed chatą i patrzył w las. Co on tam widzi?",
           "Kuna kiedyś ukradła mi suchar prosto z sakwy. Złodziejka, ale ładna.",
-          "Woda ze studni na Rozstajach jest najzimniejsza, jaką [piłam|piłem]. Aż zęby bolą."
+          "Woda ze studni na Rozstajach jest najzimniejsza, jaką [piłam|piłem]. Aż zęby bolą.",
+          "Szczęsny namówił mnie na Koło Fortuny. [Przegrałam|Przegrałem] tylko trochę. No dobrze, sporo.",
+          "Wszebor zmierzył mnie wzrokiem, jakby liczył, ile by ze mnie było skóry.",
+          "Mówią, że Wiedana rozmawia z przedmiotami. [Słyszałam|Słyszałem], jak szeptała do starego garnka.",
+          "Na Żurawich Łąkach łoś przeszedł nam przez obóz jak przez własne podwórko. Nikt nie odważył się zwrócić mu uwagi.",
+          "W Lisich Jarach [widziałam|widziałem] lisa, który niósł w pysku czyjś but. Ciekawe, czyj.",
+          "Ryś na Rysiej Grani patrzył na nas z góry, jakby to on decydował, kogo przepuścić.",
+          "Bobry znowu przegrodziły strumień. Pracowite są. Szkoda, że nie budują mostów.",
+          "Żaby w Trzcinowisku rechoczą całą noc. Prawie jak goście w Karczmie.",
+          "Sołtys znowu liczy owce za płotem. Za każdym razem wychodzi mu inna liczba.",
+          "Sambor pokazał mi, jak rozpalić ogień bez krzesiwa. Mnie zajęło to pół dnia, jemu chwilę."
         ],
         "regular": [
           "Śniło mi się, że w Wiatrołomach rosną złote grzyby. Wiem, głupi sen.",
@@ -853,7 +945,17 @@
           "Ile to już wypraw razem? [Przestałam|Przestałem] liczyć.",
           "Następnym razem ja wybieram drogę. Twoje skróty zawsze prowadzą przez błoto.",
           "W Zatopionym Lesie każda kłoda może być krokodylem. Dlatego nie siadam tam na kłodach.",
-          "Znowu zgarniasz najlepsze łupy. Kiedyś cię na tym przyłapię."
+          "Znowu zgarniasz najlepsze łupy. Kiedyś cię na tym przyłapię.",
+          "Pamiętasz tego borsuka, co nie chciał zejść ze ścieżki? Do dziś uważam, że to on wygrał.",
+          "Na Żmijowym Zwalisku każdy patyk wygląda jak żmija. A każda żmija jak patyk.",
+          "Krucze Wykroty to dobre miejsce, żeby skręcić nogę. [Sprawdziłam|Sprawdziłem].",
+          "Kiedy wracamy z dobrym łupem, chodzisz inaczej. Prościej. Widać to z daleka.",
+          "Znam już twój sposób walki. Wiem, kiedy zejść ci z drogi, a kiedy stanąć obok.",
+          "Utopiec wygląda groźnie tylko z daleka. Z bliska wygląda jeszcze gorzej.",
+          "Kiedy mówisz „krótka wyprawa”, biorę zapasy na trzy dni. Trochę cię już znam.",
+          "W Dziczej Głuszy [zgubiłam|zgubiłem] ulubioną łyżkę. Jakby co, to tam jest.",
+          "Kto mówi, że pająki w Pajęczym Parowie są niegroźne, ten nigdy tam nie był.",
+          "Zbylut liczy w Karczmie, kto z nas więcej zje po wyprawie. Na razie prowadzisz."
         ],
         "trusted": [
           "Opowiesz mi kiedyś, skąd przychodzisz? Nie dziś. Kiedyś.",
@@ -871,7 +973,17 @@
           "Kiedy pierwszy raz [zgubiłam|zgubiłem] się w puszczy, wyprowadził mnie lis. Do dziś nie wiem, czy przypadkiem.",
           "Rzadko komuś ufam. Tobie zaczynam i trochę mnie to niepokoi.",
           "Za dużo bierzesz na siebie. Zostaw czasem coś dla mnie.",
-          "Gdy wyruszasz beze mnie, nie mogę sobie znaleźć miejsca. Wracaj szybko."
+          "Gdy wyruszasz beze mnie, nie mogę sobie znaleźć miejsca. Wracaj szybko.",
+          "Jak coś w lesie woła cię po imieniu, nie odpowiadaj. Ludzie nie wołają z bagna.",
+          "Zawsze miej w plecaku suche onuce. Mokre nogi przegrały więcej wypraw niż wilki.",
+          "Kiedy [byłam mała|byłem mały], babka nie pozwalała mi gwizdać w lesie. Mówiła, że gwizdem woła się licho. Do dziś nie gwiżdżę.",
+          "Czasem myślę, co by było, gdybym [została|został] w domu. [Nudziłabym|Nudziłbym] się na śmierć. Ale [byłabym bezpieczna|byłbym bezpieczny].",
+          "Śni mi się czasem, że wracamy z wyprawy, a obozu nie ma. Budzę się i od razu sprawdzam, czy wszystko stoi.",
+          "Dawniej [wolałabym|wolałbym] paść, niż poprosić o pomoc. Przy tobie jakoś łatwiej.",
+          "Nie jedz grzybów, których nie zna Jagna. Raz [zjadłam|zjadłem] takiego i do rana [widziałam|widziałem] dwa księżyce.",
+          "Noszę w sakiewce kamyk znad rodzinnej rzeki. Nic nie jest wart, ale nie [oddałabym|oddałbym] go za żadne złoto.",
+          "Gdybym kiedyś [zniknęła|zniknął] bez słowa, szukaj mnie najpierw w Karczmie. Potem w puszczy. W tej kolejności.",
+          "W Karczmie pytają, czemu chodzę właśnie z tobą. Mówię, że dla łupów. To nieprawda, ale im tego nie mów."
         ],
         "friend": [
           "Słyszysz? Tylko wiatr. Lubię takie wieczory.",
@@ -890,7 +1002,17 @@
           "Rzadko dziękuję, więc powiem raz, a porządnie: dziękuję. Za wszystko.",
           "Nie wiem, co czeka dalej w puszczy. Wiem tylko, że chcę to zobaczyć z tobą.",
           "Dawniej [myślałam|myślałem], że najemnik ma tylko tych, którzy mu płacą. [Myliłam|Myliłem] się.",
-          "Pamiętasz naszą pierwszą rozmowę? [Byłam|Byłem] wtedy jak jeż. Dobrze, że cię to nie odstraszyło."
+          "Pamiętasz naszą pierwszą rozmowę? [Byłam|Byłem] wtedy jak jeż. Dobrze, że cię to nie odstraszyło.",
+          "Poznaję twoje kroki nawet przez sen. Kiedy wracasz do obozu, od razu wiem, że to ty.",
+          "Jak się zestarzejemy, będziemy siedzieć przed chatą i kłócić się, kto kogo wtedy uratował.",
+          "[Zaszyłam|Zaszyłem] ci dziurę w rękawie. Krzywo, ale trzyma.",
+          "Jesteś pierwszą osobą, przy której śmieję się na głos. Tylko nikomu nie mów, bo kto by się mnie wtedy bał?",
+          "Martwię się o ciebie bardziej niż o siebie. Dziwne uczucie, ale dobre.",
+          "Jak zasnę przy ognisku, przykryj mnie czymś. I nie rysuj mi węglem wąsów, jak ostatnio.",
+          "Mam dla ciebie prezent. To znaczy [miałam|miałem], ale [zostawiłam|zostawiłem] go w Kwaterach. Liczą się chęci, prawda?",
+          "W Karczmie wszyscy wiedzą, że kto cię zaczepi, ten będzie miał do czynienia ze mną.",
+          "Kiedy się złościsz, robisz taką minę jak Bogumił, kiedy nie zgadzają mu się owce. Mówię, bo cię lubię.",
+          "Gdybym [mogła|mógł] wybrać sobie rodzeństwo, [wybrałabym|wybrałbym] ciebie."
         ]
       }
     },

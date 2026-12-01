@@ -1628,6 +1628,10 @@
     "0.5.84": {
       "title": "Version 0.5.84",
       "body": "- Bug fix: in the Storeroom, selling, salvaging or moving several hundred marked items at once ended with “Too much data in the request”. Now it works for thousands of items too."
+    },
+    "0.5.85": {
+      "title": "Version 0.5.85",
+      "body": "- Companions from the Quarters have 8 new stories, each with its own errand, and 50 new things to say by the fire and on the road. They repeat themselves less now."
     }
   }
 }

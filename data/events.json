@@ -2064,6 +2064,313 @@
               "text": "{name} wraca i śmieje się z siebie: krzyżyk prowadził do wydrążonego pnia, a na dnie leżało tylko kilka starych monet. Dzieli się nimi z tobą (+{gold} złota, +30 relacji)."
             }
           }
+        },
+        {
+          "id": "hive",
+          "name": "Barć dziadka",
+          "weight": 1,
+          "text": "{name} staje pod starą sosną i zadziera głowę: „Widzisz ten znak na korze? Dwie kreski i koło. To barć mojego dziadka! Tylko coś za głośno tam brzęczy”.",
+          "outcomes": {
+            "together": {
+              "kind": "fight",
+              "text": "Podchodzicie razem pod sosnę. Z dziupli wylatują szerszenie. To one napadły na pszczoły.",
+              "foes": [
+                "hornets",
+                "hornets"
+              ],
+              "itemChance": 0.35,
+              "win": {
+                "gold": 1,
+                "itemRarities": {
+                  "rare": 40,
+                  "unique": 45,
+                  "epic": 15
+                },
+                "companion": {
+                  "relation": "next",
+                  "errand": "together"
+                },
+                "text": "Ostatnie szerszenie padają w mech. Pod sosną coś błyszczy: {item}. {name} wycina na korze świeży znak dziadka: „Ta barć znowu jest nasza” (relacja wchodzi na kolejny stopień)."
+              },
+              "lose": {
+                "companion": {
+                  "errand": "lost"
+                },
+                "text": "Szerszenie przeganiają was spod sosny. {name} rozciera bąbel na ręce: „Dziadek by się uśmiał. Trudno, niech ta barć zostanie dzika”. Więcej o tym nie wspomina."
+              },
+              "start": "Szerszenie rzucają się na was: {enemies}."
+            },
+            "alone": {
+              "kind": "reward",
+              "gold": 1,
+              "companion": {
+                "relation": 30,
+                "errand": "alone"
+              },
+              "text": "{name} wraca z dwoma bąblami na policzku, ale [zadowolona|zadowolony]. Szerszenie [wykurzyła|wykurzył] dymem, a w dziupli został jeszcze stary miód. [Sprzedała|Sprzedał] go Gościwitowi i zarobkiem dzieli się z tobą (+{gold} złota, +30 relacji)."
+            }
+          }
+        },
+        {
+          "id": "raft",
+          "name": "Wiosło z tratwy",
+          "weight": 1,
+          "text": "Nad rzeką {name} staje jak [wryta|wryty]. W trzcinach leży wiosło z wyciętym znakiem. „To wiosło z naszej tratwy. Flisacy wieszają takie na wierzbie przy swojej przystani, na drugim brzegu. Tylko jak ja tam przepłynę?”",
+          "outcomes": {
+            "together": {
+              "kind": "reward",
+              "itemRarities": {
+                "rare": 50,
+                "unique": 40,
+                "epic": 10
+              },
+              "companion": {
+                "relation": "next",
+                "errand": "together"
+              },
+              "text": "Pożyczacie od rybaka łódkę i płyniecie razem. {name} przez całą drogę ściska burtę, ale ani razu nie każe zawracać. Flisacy wieszają wiosło na wierzbie, a najstarszy z nich przynosi wam z chaty podziękowanie: {item} (relacja wchodzi na kolejny stopień)."
+            },
+            "alone": {
+              "kind": "reward",
+              "gold": 1,
+              "companion": {
+                "relation": 30,
+                "errand": "alone"
+              },
+              "text": "{name} wraca dopiero wieczorem, [przemoczona|przemoczony] do pasa, ale [spokojna|spokojny]. Wiosło wisi już na wierzbie, a flisacy oddali zaległą zapłatę za ostatni spław. {name} dzieli się nią z tobą (+{gold} złota, +30 relacji)."
+            }
+          }
+        },
+        {
+          "id": "goat",
+          "name": "Ostatnia koza",
+          "weight": 1,
+          "text": "Przy chacie na skraju lasu {name} nagle się zatrzymuje: „To tu. Tu mieszka staruszka, której [zabrałam|zabrałem] kozę. Od pierwszej wyprawy odkładam dla niej złoto. Tylko czy ona mnie nie pogoni miotłą?”",
+          "outcomes": {
+            "together": {
+              "kind": "reward",
+              "itemRarities": {
+                "rare": 40,
+                "unique": 45,
+                "epic": 15
+              },
+              "companion": {
+                "relation": "next",
+                "errand": "together"
+              },
+              "text": "Pukacie razem do drzwi. Staruszka najpierw sięga po miotłę, ale w końcu słucha. Bierze złoto, a w zamian wyciąga ze skrzyni coś po mężu: {item}. {name} wychodzi z chaty z mokrymi oczami (relacja wchodzi na kolejny stopień)."
+            },
+            "alone": {
+              "kind": "reward",
+              "gold": 1,
+              "companion": {
+                "relation": 30,
+                "errand": "alone"
+              },
+              "text": "{name} wraca po godzinie ze słomą we włosach. Staruszka najpierw pogoniła [ją|go] miotłą, a potem wzięła tylko połowę złota: „Na kozę starczy”. Resztę {name} wciska tobie (+{gold} złota, +30 relacji)."
+            }
+          }
+        },
+        {
+          "id": "fiddle",
+          "name": "Skradzione skrzypce",
+          "weight": 1,
+          "text": "{name} nagle unosi rękę: „Cicho! Słyszysz? Ktoś w lesie gra melodię mojej matki. Na moich starych skrzypcach. Poznam je wszędzie”.",
+          "outcomes": {
+            "together": {
+              "kind": "fight",
+              "text": "Skradacie się razem za muzyką. Na zwalonym pniu siedzą chochliki i na zmianę rzępolą na skrzypcach.",
+              "foes": [
+                "imp",
+                "imp",
+                "imp"
+              ],
+              "itemChance": 0.35,
+              "win": {
+                "gold": 1,
+                "itemRarities": {
+                  "rare": 40,
+                  "unique": 45,
+                  "epic": 15
+                },
+                "companion": {
+                  "relation": "next",
+                  "errand": "together"
+                },
+                "text": "Chochliki uciekają z piskiem. W ich kryjówce pod pniem leży {item}, a skrzypce są całe, tylko rozstrojone. {name} od razu je stroi i gra ci melodię matki (relacja wchodzi na kolejny stopień)."
+              },
+              "lose": {
+                "companion": {
+                  "errand": "lost"
+                },
+                "text": "Chochliki znikają w gąszczu razem ze skrzypcami, a za nimi niesie się fałszywa melodia. {name} wzdycha: „Przynajmniej wiem, że ktoś na nich gra”. Więcej o tym nie wspomina."
+              },
+              "start": "Chochliki rzucają skrzypce w mech i skaczą na was: {enemies}."
+            },
+            "alone": {
+              "kind": "reward",
+              "gold": 1,
+              "companion": {
+                "relation": 30,
+                "errand": "alone"
+              },
+              "text": "{name} wraca ze starymi skrzypcami pod pachą i śmieje się: „[Zagrałam|Zagrałem] chochlikom na tych od Gościwita. Oddały mi moje, [żebym tylko przestała|żebym tylko przestał]”. Garść monet z ich kryjówki {name} oddaje tobie (+{gold} złota, +30 relacji)."
+            }
+          }
+        },
+        {
+          "id": "brand",
+          "name": "Znak stadniny",
+          "weight": 1,
+          "text": "Na trakcie mija was trzech obcych z końmi na postronkach. {name} chwyta cię za rękaw: „Ten siwek ma nasz znak, podkowę z kreską! To koniokradzi. Ojciec nigdy by go nie sprzedał”.",
+          "outcomes": {
+            "together": {
+              "kind": "fight",
+              "text": "Zastępujecie im razem drogę. Koniokradzi puszczają postronki i sięgają po noże.",
+              "foes": [
+                "horse-thief",
+                "horse-thief",
+                "bandit-thug"
+              ],
+              "itemChance": 0.35,
+              "win": {
+                "gold": 2,
+                "itemRarities": {
+                  "rare": 40,
+                  "unique": 45,
+                  "epic": 15
+                },
+                "companion": {
+                  "relation": "next",
+                  "errand": "together"
+                },
+                "text": "Koniokradzi uciekają w las, a w jukach jednego z koni zostaje {item}. {name} prowadzi siwka za uzdę, jak najdalej od jego zębów: „Wracasz do domu, kolego” (relacja wchodzi na kolejny stopień)."
+              },
+              "lose": {
+                "companion": {
+                  "errand": "lost"
+                },
+                "text": "Koniokradzi odjeżdżają galopem razem z końmi. {name} otrzepuje się z kurzu: „Szkoda siwka. Ale przynajmniej żaden koń mnie dziś nie ugryzł”. Więcej o tym nie wspomina."
+              },
+              "start": "Koniokrady atakują: {enemies}."
+            },
+            "alone": {
+              "kind": "reward",
+              "gold": 1.5,
+              "companion": {
+                "relation": 30,
+                "errand": "alone"
+              },
+              "text": "{name} wraca po zmroku [zdyszana|zdyszany], ale z dobrymi wieściami: [poszła|poszedł] za koniokradami aż do karczmy przy trakcie i [sprowadziła|sprowadził] na nich straż. Siwek wraca do ojca, a za złodziei straż płaci nagrodę. {name} dzieli się nią z tobą (+{gold} złota, +30 relacji)."
+            }
+          }
+        },
+        {
+          "id": "kiln",
+          "name": "Stary mielerz",
+          "weight": 1,
+          "text": "{name} węszy jak pies: „Czujesz? To dym z tlącego się węgla. Tędy szło się do naszego starego mielerza. Ktoś go rozpalił, a przecież nikt tam nie chodzi”.",
+          "outcomes": {
+            "together": {
+              "kind": "fight",
+              "text": "Dym prowadzi was na polanę, na której tli się stary mielerz. Z żaru wyłażą węgliki.",
+              "foes": [
+                "charcoal-imp",
+                "charcoal-imp",
+                "ash-wraith"
+              ],
+              "itemChance": 0.35,
+              "win": {
+                "gold": 1,
+                "itemRarities": {
+                  "rare": 40,
+                  "unique": 45,
+                  "epic": 15
+                },
+                "companion": {
+                  "relation": "next",
+                  "errand": "together"
+                },
+                "text": "Ostatni węglik rozsypuje się w pył. W popiele mielerza leży {item}. {name} rozgarnia żar i kiwa głową: „Stary by się ucieszył. Węgiel się udał” (relacja wchodzi na kolejny stopień)."
+              },
+              "lose": {
+                "companion": {
+                  "errand": "lost"
+                },
+                "text": "Węgliki przeganiają was od mielerza, a dym gęstnieje. {name} kaszle i macha ręką: „Niech mają. Stary mówił, że mielerz i tak w końcu wraca do lasu”. Więcej o tym nie wspomina."
+              },
+              "start": "Z żaru wyłazi wszystko, co się w nim zalęgło: {enemies}."
+            },
+            "alone": {
+              "kind": "reward",
+              "gold": 1,
+              "companion": {
+                "relation": 30,
+                "errand": "alone"
+              },
+              "text": "{name} wraca [czarna|czarny] od sadzy od stóp do głów. Mielerz [wygasiła|wygasił], a wypalony węgiel [sprzedała|sprzedał] Żelisławowi. Zarobkiem dzieli się z tobą (+{gold} złota, +30 relacji)."
+            }
+          }
+        },
+        {
+          "id": "temple",
+          "name": "Gontyna",
+          "weight": 1,
+          "text": "{name} zatrzymuje się na rozstaju i patrzy na wąską ścieżkę w bok: „Tędy idzie się do gontyny, z której [uciekłam|uciekłem]. Żerca jest już bardzo stary. Chcę go przeprosić, póki jeszcze mogę”.",
+          "outcomes": {
+            "together": {
+              "kind": "reward",
+              "itemRarities": {
+                "rare": 30,
+                "unique": 50,
+                "epic": 20
+              },
+              "companion": {
+                "relation": "next",
+                "errand": "together"
+              },
+              "text": "Ścieżka prowadzi do gontyny na wzgórzu. Stary żerca siedzi przy świętym ogniu i na wasz widok tylko kiwa głową: „Wiedziałem, że kiedyś wrócisz”. Na pożegnanie daje wam coś ze skarbca gontyny: {item}. {name} jeszcze długo się uśmiecha (relacja wchodzi na kolejny stopień)."
+            },
+            "alone": {
+              "kind": "reward",
+              "gold": 1,
+              "companion": {
+                "relation": 30,
+                "errand": "alone"
+              },
+              "text": "{name} wraca i od razu mówi: „Wybaczył mi”. Na drogę żerca dał [jej|mu] sakiewkę „na nowe buty”, ale {name} woli podzielić się nią z tobą (+{gold} złota, +30 relacji)."
+            }
+          }
+        },
+        {
+          "id": "bear",
+          "name": "Stary znajomy",
+          "weight": 1,
+          "text": "{name} klęka nad ogromnym śladem łapy: „Widzisz ten krzywy pazur? To Bury! [Poznałabym|Poznałbym] go wszędzie. Żyje!”",
+          "outcomes": {
+            "together": {
+              "kind": "reward",
+              "itemRarities": {
+                "rare": 40,
+                "unique": 45,
+                "epic": 15
+              },
+              "companion": {
+                "relation": "next",
+                "errand": "together"
+              },
+              "text": "Ślady prowadzą was do gawry pod wykrotem. Bury wychodzi, staje na tylnych łapach i kłania się jak na jarmarku. Za nim wychodzi niedźwiedzica z dwojgiem małych. Przed gawrą, wśród liści, leży {item}. {name} ociera oczy: „Ma rodzinę. Poradził sobie” (relacja wchodzi na kolejny stopień)."
+            },
+            "alone": {
+              "kind": "reward",
+              "gold": 1,
+              "companion": {
+                "relation": 30,
+                "errand": "alone"
+              },
+              "text": "{name} wraca z rozdartym rękawem i uśmiechem od ucha do ucha. Bury [ją|go] poznał i wyściskał, trochę za mocno. Przy jego gawrze leżała porzucona sakiewka, którą {name} dzieli się z tobą (+{gold} złota, +30 relacji)."
+            }
+          }
         }
       ]
     },
