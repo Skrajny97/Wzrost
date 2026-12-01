@@ -1564,6 +1564,10 @@
     "0.5.60": {
       "title": "Version 0.5.60",
       "body": "- Guild chat: the leader and the deputies can pin one message. It then stays at the top of the Guild tab, and a tap shows it in full. You pin it from the message's sheet (“Pin”) and unpin it with “Unpin” on the bar."
+    },
+    "0.5.61": {
+      "title": "Version 0.5.61",
+      "body": "- Core: absorbed Artifacts now show only in their sockets. Tap an Artifact in its socket to see its traits and ability, upgrade it or dissolve it. The list under the Core is now only the Cache, so the Artifacts to absorb no longer get mixed up with the absorbed ones."
     }
   }
 }

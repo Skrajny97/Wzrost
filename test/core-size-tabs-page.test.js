@@ -1,4 +1,6 @@
-// The tabs of the Artefakty's sizes over the Rdzeń's two lists
+// The tabs of the Artefakty's sizes over the Skrytka Rdzenia, and since
+// 1.12.2026 the absorbed Artefakty only in their sockets, a tap opening one,
+// formerly the tabs over the Rdzeń's two lists
 // (src/client/screens/core.js; a player, 29.11.2026: „w rdzeniu fajnie
 // gdyby były zakładki (takie jak w ekwipunku) na rdzenie i podział duże,
 // średnie małe”), on just enough of a page (helpers/narrator-page.js): over
@@ -73,39 +75,63 @@ const tap = async (stash, text) => {
   await settled();
 };
 
-test('each list has the tabs of the sizes, each with its count; a tap shows that size alone', async () => {
+// The absorbed Artefakty's sockets in the Rdzeń's card.
+const sockets = () => holder.find((node) => node.classList.contains('core-socket--taken'));
+
+test('the Skrytka has the tabs of the sizes, each with its count; a tap shows that size alone', async () => {
   core = view([artifact(1, 'large', 'Duży Artefakt ognia'), artifact(2, 'small', 'Mały Artefakt ognia')], [artifact(3, 'large', 'Duży Artefakt mrozu'), artifact(4, 'medium', 'Średni Artefakt wody'), artifact(5, 'medium', 'Średni Artefakt ziemi')]);
   await open();
-  assert.deepEqual(tabTexts(false), ['Wszystkie (2)', 'Duże (1)', 'Średnie', 'Małe (1)']);
   assert.deepEqual(tabTexts(true), ['Wszystkie (3)', 'Duże (1)', 'Średnie (2)', 'Małe']);
-  assert.deepEqual([pressed(false), pressed(true)], [['Wszystkie (2)'], ['Wszystkie (3)']]);
+  assert.deepEqual(pressed(true), ['Wszystkie (3)']);
   assert.deepEqual(names(true), ['Duży Artefakt mrozu', 'Średni Artefakt wody', 'Średni Artefakt ziemi']);
-
   await tap(true, 'Średnie (2)');
   assert.deepEqual(pressed(true), ['Średnie (2)']);
   assert.deepEqual(names(true), ['Średni Artefakt wody', 'Średni Artefakt ziemi']);
-  // The other list stays as it was.
-  assert.deepEqual(names(false), ['Duży Artefakt ognia', 'Mały Artefakt ognia']);
-
   await tap(true, 'Małe');
   assert.deepEqual([names(true), line(true)], [[], ['W Skrytce nie ma małych Artefaktów.']]);
-  await tap(false, 'Średnie');
-  assert.deepEqual([names(false), line(false)], [[], ['Rdzeń nie ma średnich Artefaktów.']]);
-  await tap(false, 'Duże (1)');
-  assert.deepEqual(names(false), ['Duży Artefakt ognia']);
 });
 
-test('the tabs chosen stay while the page is open, and an empty list has no tabs', async () => {
-  core = view([artifact(1, 'large', 'Duży Artefakt ognia'), artifact(2, 'small', 'Mały Artefakt ognia')], [artifact(4, 'medium', 'Średni Artefakt wody'), artifact(6, 'small', 'Mały Artefakt trucizny')]);
+// The author, 1.12.2026: „Wchłonięte Artefakty w Rdzeniu powinny być
+// reprezentowane tylko graficznie a ich statystyki itp wyświetlane po
+// kliknięciu w zajmowane przez nie gniazda”.
+test('the absorbed Artefakty show only in their sockets; a tap on one opens its card with Ulepsz and Rozpuść', async () => {
+  core = view([artifact(1, 'large', 'Duży Artefakt ognia'), artifact(2, 'small', 'Mały Artefakt ognia')], []);
   await open();
-  assert.deepEqual([pressed(false), pressed(true)], [['Duże (1)'], ['Małe (1)']]);
-  assert.deepEqual([names(false), names(true)], [['Duży Artefakt ognia'], ['Mały Artefakt trucizny']]);
+  // No list of the absorbed ones on the page.
+  assert.equal(holder.find((node) => node.classList.contains('core-list') && !node.classList.contains('core-list--stash')).length, 0);
+  assert.equal(holder.find((node) => node.classList.contains('core-artifact')).length, 0);
+  assert.deepEqual(sockets().map((socket) => [socket.tagName, socket.getAttribute('aria-label')]), [
+    ['BUTTON', 'Duży Artefakt ognia: zobacz cechy'],
+    ['BUTTON', 'Mały Artefakt ognia: zobacz cechy'],
+  ]);
+  assert.ok(holder.textContent.includes('Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.'));
+  // The game's one sheet (index.html's #sheet), found as the page finds it.
+  const dialog = document.createElement('dialog');
+  page.places.set('#sheet', [dialog]);
+  globalThis.HTMLElement ??= globalThis.Node;
+  sockets()[0].click();
+  await settled();
+  const sheet = dialog.find((node) => node.classList.contains('core-artifacts--sheet'))[0];
+  page.places.delete('#sheet');
+  assert.ok(sheet, 'the sheet of the Artefakt');
+  assert.equal(sheet.find((node) => node.classList.contains('item-name'))[0].textContent, 'Duży Artefakt ognia');
+  const buttons = sheet.find((node) => node.tagName === 'BUTTON').map((button) => button.textContent);
+  assert.deepEqual(buttons, ['Ulepsz do +1: 2 Odł.', 'Rozpuść']);
+});
+
+test("the Skrytka's tab chosen stays while the page is open; an empty Skrytka and an empty Rdzeń have their lines", async () => {
+  core = view([artifact(1, 'large', 'Duży Artefakt ognia')], [artifact(4, 'medium', 'Średni Artefakt wody'), artifact(6, 'small', 'Mały Artefakt trucizny')]);
+  await open();
+  assert.deepEqual(pressed(true), ['Małe (1)']);
+  assert.deepEqual(names(true), ['Mały Artefakt trucizny']);
   await tap(true, 'Wszystkie (2)');
   assert.deepEqual(names(true), ['Średni Artefakt wody', 'Mały Artefakt trucizny']);
   holder.remove();
 
-  core = view([artifact(1, 'large', 'Duży Artefakt ognia')], []);
+  core = view([], []);
   await open();
   assert.deepEqual(tabs(true), []);
   assert.deepEqual(line(true), ['Skrytka jest pusta. Artefakty zostawiają strażnicy Labiryntu Systemu i czempioni Wież.']);
+  assert.deepEqual(sockets(), []);
+  assert.ok(holder.textContent.includes('Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.'));
 });

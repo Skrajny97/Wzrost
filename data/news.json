@@ -1960,6 +1960,11 @@
       "id": "0.5.60",
       "title": "Wersja 0.5.60",
       "body": "- Czat gildii: lider i zastępcy mogą przypiąć jedną wiadomość. Stoi wtedy na górze zakładki Gildia, a stuknięcie pokazuje ją całą. Przypinasz w okienku wiadomości („Przypnij”), a odpinasz przyciskiem „Odepnij” na pasku."
+    },
+    {
+      "id": "0.5.61",
+      "title": "Wersja 0.5.61",
+      "body": "- Rdzeń: wchłonięte Artefakty widać już tylko w ich gniazdach. Stuknij Artefakt w gnieździe, a zobaczysz jego cechy i zdolność, ulepszysz go albo rozpuścisz. Lista pod Rdzeniem to teraz tylko Skrytka, więc Artefakty do wchłonięcia nie mylą się z wchłoniętymi."
     }
   ]
 }
