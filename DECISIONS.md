@@ -3384,6 +3384,11 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.83 (1.12.2026): adres konta usługi w komunikacie autora; bez maila o zakupach (1341 B)
+
+1. **Słowa Google z 0.5.81:** „401: The current user has insufficient permissions to perform the requested operation.” Klucz działa, ale konto, którym loguje się serwer, nie ma uprawnień do zamówień. Uprawnienia konta usługi na zrzutach autora są dobre, więc zostają dwie możliwości: Google ich jeszcze nie włączył albo serwer używa innego konta usługi niż to w Play Console. Komunikat na koncie autora podaje teraz także adres konta usługi, którym loguje się serwer (`client_email` klucza, sam adres, bez klucza). Autor porówna go z adresem w „Użytkownicy i uprawnienia”.
+2. **1341 B.** Pytanie: mail do autora, gdy zakup gracza czeka na potwierdzenie Google dłużej niż godzinę (A), albo bez maila (B). Autor: „1341 B”. Autor sprawdza zamówienia w Play Console sam.
+
 ## Wersja 0.5.82 (1.12.2026): oprawianie w przedmiotach towarzyszy
 
 Autor (1.12.2026): „Trzeba też jakoś zrobić tak, by przedmioty założone przez towarzyszy też mogły być oprawiane”. Do tej pory (0.5.68) Jubilerstwo oprawiało kamień tylko w przedmiotach postaci: noszonych, z plecaka i w Rdzeniu, a przedmiot towarzysza trzeba było mu zdjąć, oprawić i założyć z powrotem.

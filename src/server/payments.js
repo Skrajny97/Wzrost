@@ -58,7 +58,7 @@ import { isAuthor } from './author.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { toHex } from './encoding.js';
 import { paymentsOnlyForAuthors, paymentsProvider } from './features.js';
-import { consumePurchase, packOfProduct, productOf, productPurchase, voidedPurchases, voidedStatus } from './google-play.js';
+import { consumePurchase, packOfProduct, productOf, productPurchase, serviceAccount, voidedPurchases, voidedStatus } from './google-play.js';
 import { ApiError, json, readJson } from './http.js';
 import { providerFor } from './payment-providers.js';
 import { requireSession } from './sessions.js';
@@ -558,7 +558,12 @@ export async function confirmPlayPurchase(context) {
     if (error instanceof ApiError) throw error;
     console.error(`google play: ${error?.message ?? error}`);
     await keepToken(db, session.userId, body, token).catch((kept) => console.error(`google play: the token not kept: ${kept?.message ?? kept}`));
-    throw playDown(isAuthor(env, session.user) ? String(error?.message ?? error).slice(0, 200) : null);
+    // For the author also the service account the server signs in as, to
+    // compare with the one in Play Console's „Użytkownicy i uprawnienia”
+    // (1.12.2026: Google's 401 „insufficient permissions” with the
+    // permissions there looking right).
+    const account = serviceAccount(env)?.client_email;
+    throw playDown(isAuthor(env, session.user) ? `${String(error?.message ?? error).slice(0, 200)}${account ? ` · konto: ${account}` : ''}` : null);
   }
 }
 
