@@ -23,7 +23,7 @@
 import { knownPotions } from './brewing.js';
 import { easyPlace, encountersFor } from './hunt.js';
 import { randomItem } from './items.js';
-import { knownHerbs, professionState } from './professions.js';
+import { knownHerbs, professionState, professionUnlockLevel } from './professions.js';
 import { lateRewards } from './progression.js';
 import { createRng } from './rng.js';
 import { countedForm } from './text.js';
@@ -317,7 +317,27 @@ const questHerbs = (character, content) =>
  * @param {Content} content
  */
 const questPotions = (character, content) =>
-  content.brewing ? knownPotions(professionState(character.professions, content.brewing.profession).level, content, character.settlement) : [];
+  content.brewing
+    ? knownPotions(professionState(character.professions, content.brewing.profession).level, content, character.settlement).filter((/** @type {Record<string, any>} */ potion) =>
+        Object.keys(potion.ingredients ?? {}).every((id) => ingredientOpen(id, character, content)),
+      )
+    : [];
+
+// Whether the character can already get a potion's ingredient (1.12.2026,
+// in place of the catalysts): a fish once Rybołówstwo opens, a crop once
+// Rolnictwo opens, a part once the Warsztat (and its Stół rozbiórki)
+// opens, at their professions' character levels. A quest names no recipe
+// the character could not brew for want of it.
+/**
+ * @param {string} id
+ * @param {Character} character
+ * @param {Content} content
+ */
+function ingredientOpen(id, character, content) {
+  const source = content.fishById[id] ? content.fishing : content.cropsById[id] ? content.farming : content.partsById[id] ? content.workshop : null;
+  const profession = source ? content.professionsById[source.profession] : null;
+  return !profession || (character.level ?? 1) >= professionUnlockLevel(profession, content);
+}
 
 // What can be drawn: each kind once for each of its variants (kill: each
 // creature that the period's most fights bring at least once on average;

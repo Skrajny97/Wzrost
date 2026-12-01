@@ -160,6 +160,24 @@ describe('brewing in the engine', () => {
     ]);
   });
 
+  test('a quest names a recipe only once the character can get its ingredient: a fish or a crop from level 25 (1.12.2026)', () => {
+    const professions = { [content.brewing.profession]: { level: 60, xp: 0 } };
+    const targets = (level) =>
+      new Set(
+        Array.from({ length: 60 }, (_, index) => drawQuests('daily', { character: { ...newCharacter('cleric', { level }), professions }, hasTable: true, hasProfessions: true, seed: `ing${index}` }, content))
+          .flat()
+          .filter((quest) => quest.kind === 'brew')
+          .map((quest) => quest.target),
+      );
+    const fromLand = (id) => Boolean(content.fishById[id] || content.cropsById[id]);
+    const needsLand = (id) => Object.keys(content.potionsById[id].ingredients ?? {}).some(fromLand);
+    const young = targets(20);
+    assert.ok(young.size > 0);
+    assert.ok([...young].every((id) => !needsLand(id)), [...young].join(', '));
+    // From level 25 Rybołówstwo and Rolnictwo are open, so their recipes come too.
+    assert.ok([...targets(30)].some(needsLand));
+  });
+
   test('narrator quests ask for known potions with professions only, and brewing moves them', () => {
     const character = newCharacter('cleric', { level: 12 });
     const drawn = (hasProfessions, periodId) =>

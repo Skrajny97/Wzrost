@@ -1945,6 +1945,11 @@
       "id": "0.5.57",
       "title": "Wersja 0.5.57",
       "body": "- Zaklinaczka: każde kolejne zaklęcie przedmiotu dalej kosztuje o 25% więcej, ale najwyżej dwa razy tyle co pierwsze. Afiksy do wyboru mają zawsze różne statystyki i żadna nie jest tą, którą zmieniasz, więc nie zobaczysz już „Siła i Siła”."
+    },
+    {
+      "id": "0.5.58",
+      "title": "Wersja 0.5.58",
+      "body": "- Mikstury nie biorą już katalizatorów ze stworów. W ich miejsce 18 mikstur bierze jedną rybę, jeden plon albo jedną część na miksturę, np. Odtrutka cebulę, Zwykła mikstura szybkości węgorza, a Wywar kamiennej skóry ścinki. Pracownia pokazuje, ile masz tego w Spiżarni albo w plecaku."
     }
   ]
 }

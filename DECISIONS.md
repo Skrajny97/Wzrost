@@ -3436,6 +3436,8 @@ Autor: „Trzeba usunąć katalizatory z mikstur w miarę sprawnie a najlepiej z
     - `test/brewing.test.js`: lista 18 składników, `mostPotions` ze składnikiem, widok przepisu, start zabiera składnik, za mało składnika (`no_ingredient`), przerwanie oddaje nieużyte do Spiżarni i do części, warzenie Awatara z rybą, dawne warzenie z katalizatorem kończy się z jego szansą i oddaje katalizatory;
     - `test/profession-mastery.test.js`, `test/herbalist-recipes.test.js` i `test/brotherhood-perks-2.test.js`: składniki zamiast katalizatorów.
 
+8. **Zadania narratora.** Zadanie „Uwarz…” nie prosi o miksturę, na którą postać nie zdobędzie jeszcze składnika. Ryby są z Rybołówstwa, a plony z Rolnictwa, oba od 25. poziomu postaci, a części z Warsztatu od 15. (`ingredientOpen` w `src/engine/quests.js`). Przepis sam w sobie zostaje dostępny: postać 18.–24. poziomu z 18. poziomem Alchemii uwarzy Odtrutkę, gdy kupi cebulę na Targowisku. Test: `test/brewing.test.js`.
+
 ## Wersja 0.5.57 (1.12.2026): tańsze kolejne zaklęcia i wybór bez powtórzeń
 
 ## Zaklinaczka: tańsze kolejne zaklęcia i afiksy bez powtórzeń (1.12.2026)
