@@ -3388,11 +3388,11 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
 
 Moderator (poz. 257) w czacie gry: „Solo jest za latwa, za to drużynowa lekko za trudna”. Dochodzi w Wieży Solo do pięter około 425. poziomu, a przedmiotów stamtąd „nie założy przez rok”. Autor najpierw: „i poziom trudności do podwyższenia”, a potem: „Trzeba zrobić w ogóle rework tych Wież - niech nie beda uzaleznione od krain, ale niech idą w nieskończoność, coraz trudniejsze, z roznymi stworami na roznych poziomach, nie tylko elity i czempiony a wszystko w roznych kombinacjach, minimum 1000 stopni i co jakiś czas dodawane nowe tylko trudne i z lepszymi nagrodami”.
 
-1. **Pytania na stronie ocen (1393–1396):**
-   - 1393: stały skład piętra z całego Bestiariusza, z elitami i czempionami w różnych połączeniach (A), albo skład losowany przy każdym wejściu (B);
-   - 1394: wszyscy od 1. piętra (A) albo od piętra zgodnego z dzisiejszym wynikiem (B);
-   - 1395: przedmioty na poziomie postaci, rzadsze im wyżej (A), albo jak dziś na poziomie piętra (B);
-   - 1396: 1000 pięter na start i co miesiąc 100 nowych, same (A), albo nowe ręcznie z aktualizacjami (B).
+1. **Decyzje autora (1393–1396, 2.12.2026), wszędzie A:**
+   - 1393 A: każde piętro ma stały skład, ten sam dla wszystkich graczy: od 2 do 5 stworów z całego Bestiariusza, z różnych krain naraz. Co 10. piętro w składzie jest elita, co 25. czempion z obstawą, a co 100. kilku czempionów naraz. Po przegranej czeka ten sam skład. (B, skład losowany przy każdym wejściu, odrzucone.)
+   - 1394 A: wszyscy zaczynają nowe Wieże od 1. piętra, a skrzynie i trofea z pięter da się zdobyć od nowa.
+   - 1395 A: przedmioty z Wież mają poziom postaci, a nie piętra. Im wyżej piętro, tym większa szansa na rzadsze przedmioty i materiały. Skrzynia co 10 pięter i trofeum czempiona za pierwszą wygraną zostają.
+   - 1396 A: na start 1000 pięter, a co miesiąc dochodzi 100 nowych, trudniejszych i z lepszymi nagrodami, same, bez nowej wersji gry.
 2. **Trudność.** Pomiar dzisiejszych Wież i 2–3 krzywe trudności nowych pięter z wynikami symulacji (do którego piętra dochodzi postać na danym poziomie, sama i w przymierzu) trafią na stronę ocen jako osobne pytanie. Potem makiety ekranu Wież.
 3. **Wieża Przymierzy** ma mieć te same piętra co Wieża Solo, a stwory rosną w niej z liczbą walczących, jak dziś.
 4. **Osobna plansza.** Autor: „i tez niech ta Wieza bedzie osobną planszą”. Ekran Wież ma być planszą, tak jak Obóz, Osada, Labirynt i plac Gildii, a nie listą kart: wysoka wieża z grafiki z PixelLab, która ciągnie się w górę bez końca, z piętrami jako miejscami na niej. Na planszy widać piętro postaci, piętra z elitą, czempionem i skrzynią, a po stuknięciu piętra jego skład i przycisk wejścia. Makiety (telefon 390 px, komputer 1366 i 1920 px) z dwoma pomysłami na grafikę przyjdą po decyzjach 1393–1396 i po krzywej trudności.
