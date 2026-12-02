@@ -46,11 +46,22 @@ describe('the plac grodu on its real parts', () => {
     assert.equal(lab.buildings.length, content.guilds.laboratory.technologies.length);
   });
 
-  test("the Namiot Wojenny's second part is the Krainy alone, under their own name, as the Oblężenia replace the league (1382 A)", async () => {
-    const { guildBoard } = (await call('GET', '/api/content')).data;
+  // The page (guild-war.js, landsAlone) shows the Wojna's league as the tab
+  // of before while the one drawn before the Oblężenia is fought, till that
+  // week's end, under the tab's name; with no league, the Krainy alone,
+  // under their own (1382 A).
+  test("the Namiot Wojenny's second part: with no league of the wars, the Krainy alone, under their own name (1382 A)", async () => {
+    const { guildBoard, guildTabs } = (await call('GET', '/api/content')).data;
     const tent = guildBoard.places.find((place) => place.id === 'tent');
     assert.deepEqual([tent.parts, tent.line], [['siege', 'war'], 'Oblężenia i krainy pod sztandarem']);
     assert.equal(guildBoard.partNames.war, 'Krainy');
+    assert.equal(guildTabs.find((tab) => tab.id === 'war').name, 'Wojna');
+    // The guild has no league this week (no rival here, and no new league
+    // is drawn where the Oblężenia are on): the Wojna answers with none, so
+    // the part is the Krainy alone till the week's end.
+    const war = await as('druh', 'GET', '/api/guild/war');
+    assert.equal(war.status, 200, JSON.stringify(war.data).slice(0, 200));
+    assert.deepEqual([war.data.league, war.data.week.endsAt > war.data.now], [null, true]);
     const lands = await as('druh', 'GET', '/api/guild/lands');
     assert.equal(lands.status, 200, JSON.stringify(lands.data).slice(0, 200));
   });
