@@ -2,8 +2,8 @@
 // 1349 A, 1376–1382, 1385 A; GUILD_BOARD, on in npm run dev): the board with
 // the Sława tygodnia (a), the Laboratorium (b), the Oblężenie Grodu in the
 // Namiot Wojenny from the attacking side (c), its order sheet (d) and from
-// the defending side (e), the Tablica with the Próby of before (f) and the
-// Skrzynia Sławy's sheet (g), each on a phone (390 × 844 at twice the
+// the defending side (e) with its order sheet (h), the Tablica with the Próby
+// of before (f) and the Skrzynia Sławy's sheet (g), each on a phone (390 × 844 at twice the
 // pixels) and on computers (1366 × 768 and 1920 × 1080), the whole page
 // where it is long. A sheet is taken with the window as tall as the sheet,
 // so that it shows whole. By day in Poland, whenever it runs: the board
@@ -255,6 +255,18 @@ async function main() {
       await view.waitForTimeout(600);
       await look(view, size, 'oblężenie: obrona');
       await shot('e-siege-defend', { sticky: true });
+      // (h) The defender's order sheet, with the defence's ways (Tarcze,
+      // Naprawa, Smoła; 1387.4), on the first section open.
+      step = 'h';
+      await closeSheets(view);
+      await view.locator('.siege-give').click();
+      await view.locator('#sheet[open]').waitFor({ timeout: 5000 });
+      await view.waitForTimeout(400);
+      await tallFor(view, size);
+      await look(view, size, 'rozkaz obrony', '#sheet');
+      await shot('h-order-sheet-defend', { full: false });
+      await view.setViewportSize({ width: size.width, height: size.height });
+      await closeSheets(view);
       // (f) The Tablica, on its Próby.
       step = 'f';
       await open('#/gildia/trials', '.guild-place-tabs');
