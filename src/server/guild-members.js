@@ -40,7 +40,7 @@
 import { countedForm, questPeriod } from '../engine/index.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
-import { guildWarsOn } from './features.js';
+import { guildLeagueOn } from './features.js';
 import { requireMember } from './guild-trials.js';
 import { json } from './http.js';
 import { numberText } from './i18n.js';
@@ -177,7 +177,7 @@ export function weekFameJoins(guildId, now, column) {
 // ended, where the wars are on (a match still being fought would lose its
 // Sława).
 function warsOver(week) {
-  if (!guildWarsOn()) return { sql: '', binds: [] };
+  if (!guildLeagueOn()) return { sql: '', binds: [] };
   return { sql: ' AND NOT EXISTS (SELECT 1 FROM guild_war_weeks WHERE week = ? AND ended_at IS NULL)', binds: [week.key] };
 }
 
@@ -243,7 +243,7 @@ function rankingTexts() {
   const vars = fameNumbers();
   const { $comment: _comment, howWar, list: _list, ...rest } = texts;
   const lands = filled(content().guilds.lands.texts.howMembers, vars);
-  const how = [...texts.how.slice(0, 5), ...(guildWarsOn() ? [howWar] : []), lands, ...texts.how.slice(5)];
+  const how = [...texts.how.slice(0, 5), ...(guildLeagueOn() ? [howWar] : []), lands, ...texts.how.slice(5)];
   return { ...rest, how: how.map((line) => filled(line, vars)) };
 }
 

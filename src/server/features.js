@@ -119,6 +119,10 @@ export const guildWarsOn = () => guildWars;
 // (npm run dev) while the author rates the mock-ups. Off, the Gildia's page
 // has its tabs as before and the routes answer "not found".
 export const guildBoardOn = () => guildBoard;
+// The guild wars' league (guild-wars.js) draws and fights its matches where
+// the wars are on and the Oblężenia Grodów (guild-siege.js, GUILD_BOARD) have
+// not taken its place (1382 A: „Oblężenia zastępują ligę wojen gildii”).
+export const guildLeagueOn = () => guildWars && !guildBoard;
 // The payments for Punkty Systemu (payments.js): the gateway they go through,
 // or '' where they are off. Off, nothing of them answers.
 export const paymentsProvider = () => payments;

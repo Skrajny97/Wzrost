@@ -49,7 +49,8 @@ import { getGuildChest, putGoodsInGuildChest, putInGuildChest, takeFromGuildChes
 import { getGuildWar, getGuildWarBattle, getGuildWarMatchBattles, settleWars, testGuildWar } from './guild-wars.js';
 import { donateToGuildSeat, getGuildSeat, preferGuildSeat } from './guild-seat.js';
 import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
-import { getGuildFameChest, getGuildLaboratory, getGuildSiege, getSiegeReplay, giveSiegeOrder, mockLaboratoryAction, mockSiegeDonation, setSiegeChampions } from './guild-board.js';
+import { getGuildFameChest, getGuildLaboratory, mockLaboratoryAction } from './guild-board.js';
+import { donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, settleSieges } from './guild-siege.js';
 import { getGuildHelp, helpGuildAll, helpGuildMember } from './guild-help.js';
 import { changePassword, forgotPassword, resetPassword } from './password.js';
 import { championOf, guildRanking } from './guild-fame.js';
@@ -82,7 +83,7 @@ import {
 import { publicContent } from './content.js';
 import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { ApiError, errorResponse, json } from './http.js';
-import { englishOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
+import { englishOn, guildBoardOn, guildLeagueOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketLog, listOffer, settleMarket } from './market.js';
 import { cancelHunt, claimHunt, eatDish, huntOptions, quickHunt, startHunt } from './hunts.js';
@@ -503,14 +504,14 @@ const routes = [
   ['GET', '/api/guild/shrine', getGuildShrine],
   ['POST', '/api/guild/shrine/vote', voteAtShrine],
   // The Gildia as a board, where GUILD_BOARD is on (guild-board.js, 1348 A):
-  // the mock-ups of the Laboratorium Gildii, the Oblężenie Grodu and the
-  // Skrzynia Sławy.
+  // the mock-ups of the Laboratorium Gildii and the Skrzynia Sławy, and the
+  // Oblężenie Grodu (guild-siege.js, 1376–1414).
   ['GET', '/api/guild/laboratory', getGuildLaboratory],
   ['POST', '/api/guild/laboratory/donate', mockLaboratoryAction],
   ['POST', '/api/guild/laboratory/prefer', mockLaboratoryAction],
   ['GET', '/api/guild/siege', getGuildSiege],
   ['POST', '/api/guild/siege/order', giveSiegeOrder],
-  ['POST', '/api/guild/siege/donate', mockSiegeDonation],
+  ['POST', '/api/guild/siege/donate', donateToSiege],
   ['POST', '/api/guild/siege/champions', setSiegeChampions],
   ['GET', '/api/guild/siege/replay', getSiegeReplay],
   ['GET', '/api/guild/fame-chest', getGuildFameChest],
@@ -707,8 +708,13 @@ export default {
       // sendNotifications).
       () => announceRallies(env.DB, controller.scheduledTime),
       // The guild wars' rivals drawn as the week starts and their battles
-      // fought every evening at 20:00 (guild-wars.js), where they are on.
-      () => guildWarsOn() && settleWars(env.DB, controller.scheduledTime),
+      // fought every evening at 20:00 (guild-wars.js), where they are on and
+      // the Oblężenia Grodów have not taken the league's place (1382 A).
+      () => guildLeagueOn() && settleWars(env.DB, controller.scheduledTime),
+      // The Oblężenia Grodów (guild-siege.js, where GUILD_BOARD is on): the
+      // week's sieges drawn as it starts and every turn ended resolved, for
+      // at most 20 s of a run; the rest the next minute.
+      () => guildBoardOn() && settleSieges(env.DB, controller.scheduledTime, { until: Date.now() + 20000 }),
       // The week gone frozen for every guild, its lands' banners raised and
       // its heroes named (guild-fame.js, 1198 A, 1200 A), once, so they come
       // at midnight, whoever looks first.

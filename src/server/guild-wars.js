@@ -52,7 +52,7 @@ import { engineCharacter } from './characters.js';
 import { content, contentIn } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { fromBase64, toBase64, toHex } from './encoding.js';
-import { englishOn, guildWarsOn } from './features.js';
+import { englishOn, guildLeagueOn, guildWarsOn } from './features.js';
 import { warChestStatements } from './guild-chest.js';
 import { chronicle } from './guild-chronicle.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
@@ -458,9 +458,10 @@ async function drawLeague(db, week, now, firstDay = null) {
 // week's still unfinished, fought; with `guildId`, only that guild's (a
 // look at its tab). After Sunday's matches, the league's end (endLeague).
 // The cron runs it every minute (index.js), and before the Sława of last
-// week is frozen (guild-fame.js) it finishes last week's league.
+// week is frozen (guild-fame.js) it finishes last week's league. Nothing
+// where the Oblężenia Grodów took the league's place (1382 A, guildLeagueOn).
 export async function settleWars(db, now, { guildId = null } = {}) {
-  if (!guildWarsOn() || !rules()) return;
+  if (!guildLeagueOn() || !rules()) return;
   const week = warWeek(now, content());
   await drawLeague(db, week, now);
   const previous = warWeek(week.startsAt - 1, content());

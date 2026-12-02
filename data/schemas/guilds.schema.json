@@ -3526,6 +3526,11 @@
                   "pattern": "\\{warThird\\}"
                 }
               ]
+            },
+            "howSiege": {
+              "description": "Linijka „Jak to działa?” o Sławie z Oblężeń Grodów, tam, gdzie są włączone (GUILD_BOARD); {siegeFame} to Sława pierścieni.",
+              "type": "string",
+              "pattern": "\\{siegeFame\\}"
             }
           }
         },
@@ -4477,15 +4482,24 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "name", "icon", "text"],
-      "properties": { "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" }, "name": { "$ref": "#/definitions/text" }, "icon": { "type": "string", "minLength": 1 }, "text": { "$ref": "#/definitions/text" } }
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "name": { "$ref": "#/definitions/text" },
+        "icon": { "type": "string", "minLength": 1 },
+        "beats": { "description": "Sposób ataku: obrona, którą bije (1391).", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "stoppedBy": { "description": "Sposób ataku: obrona, z którą przegrywa (1391).", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "mends": { "description": "Sposób obrony, który łata odcinek, gdy obrona przeważy (Naprawa).", "const": true },
+        "text": { "$ref": "#/definitions/text" }
+      }
     },
     "siegeMachine": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "icon", "sections", "bonus", "text", "cost"],
+      "required": ["id", "name", "accusative", "icon", "sections", "bonus", "text", "cost"],
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
         "name": { "$ref": "#/definitions/text" },
+        "accusative": { "description": "Nazwa w bierniku, do „Wpłać na …”.", "$ref": "#/definitions/text" },
         "icon": { "type": "string", "minLength": 1 },
         "sections": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" } },
         "ways": { "description": "Sposoby, które machina wzmacnia; bez tego każdy rozkaz walki na jej odcinkach.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" } },
@@ -4495,16 +4509,63 @@
       }
     },
     "siege": {
-      "description": "Oblężenia Grodów (1376–1382 A; makieta w src/server/guild-board.js, src/client/guild-siege.js).",
+      "description": "Oblężenia Grodów (1376–1414; src/engine/guild-siege.js, src/server/guild-siege.js, src/client/guild-siege.js).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["turnHours", "attackDays", "defendDays", "champions", "rings", "sections", "ways", "machines", "texts"],
+      "required": ["turnHours", "phases", "champions", "strength", "together", "edge", "toughness", "mendRate", "loserShare", "feint", "rewards", "rings", "sections", "ways", "machines", "texts"],
       "properties": {
         "$comment": { "type": "string" },
-        "turnHours": { "type": "integer", "minimum": 1, "maximum": 24 },
-        "attackDays": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 7 } },
-        "defendDays": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 7 } },
+        "turnHours": { "description": "Ile godzin trwa tura; doba musi się dzielić na tury.", "type": "integer", "enum": [1, 2, 3, 4, 6, 8, 12, 24] },
+        "phases": {
+          "description": "Części tygodnia, w których idą oblężenia, każda dniami po kolei (1 = poniedziałek); oblężenia losowanej kolejki idą w nich na zmianę.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 7 } }
+        },
         "champions": { "description": "Ilu czempionów każda gildia wystawia do pojedynków o ostatni pierścień, Salę Narad (1388 C).", "type": "integer", "minimum": 1 },
+        "strength": {
+          "description": "Siła rozkazu: base + perLevel × poziom postaci.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["base", "perLevel"],
+          "properties": { "base": { "type": "number", "minimum": 0 }, "perLevel": { "type": "number", "exclusiveMinimum": 0 } }
+        },
+        "together": {
+          "description": "Zgranie: siła strony na odcinku rośnie o perOrder za każdy jej rozkaz walki ponad pierwszy, najwyżej o max.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["perOrder", "max"],
+          "properties": { "perOrder": { "type": "number", "minimum": 0 }, "max": { "type": "number", "minimum": 0 } }
+        },
+        "edge": { "description": "O ile sposób ataku liczy się mocniej przeciw obronie, którą bije, i słabiej przeciw tej, z którą przegrywa (razy jej udział w sile obrony).", "type": "number", "minimum": 0, "maximum": 1 },
+        "toughness": { "description": "Ile średnich sił członka gildii broniącej nadwyżki zabiera cały odcinek (100% wytrzymałości).", "type": "number", "exclusiveMinimum": 0 },
+        "mendRate": { "description": "Jaką część zapasu obrony naprawa zamienia w łatanie odcinka.", "type": "number", "minimum": 0, "maximum": 1 },
+        "loserShare": { "description": "Z jaką częścią siły liczy się rozkaz tego, kto przegrał starcie (1388 A).", "type": "number", "minimum": 0, "maximum": 1 },
+        "feint": { "description": "Ilu udawanych ludzi każdy podstęp dokłada do tego, co widzi wrogi zwiad.", "type": "integer", "minimum": 0 },
+        "rewards": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fame", "chest", "bannerDays"],
+          "properties": {
+            "fame": { "description": "Sława za każdy pierścień, po kolei pierścieni, dla gildii, która go zdobyła albo utrzymała.", "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } },
+            "chest": {
+              "description": "Skrzynia za każdy wygrany pierścień dla każdego, kto walczył: złoto gold.base + gold.perLevel × poziom postaci i systemPoints Punktów Systemu.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["gold", "systemPoints"],
+              "properties": {
+                "gold": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["base", "perLevel"],
+                  "properties": { "base": { "type": "number", "minimum": 0 }, "perLevel": { "type": "number", "minimum": 0 } }
+                },
+                "systemPoints": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "bannerDays": { "description": "Na ile dni gildia, która zdobyła cały gród, wiesza u siebie sztandar wroga.", "type": "integer", "minimum": 1 }
+          }
+        },
         "rings": {
           "type": "array",
           "minItems": 1,

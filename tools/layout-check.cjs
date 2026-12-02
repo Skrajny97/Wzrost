@@ -40,8 +40,10 @@
 // on the tabs TABS opens and in the sheets SHEETS opens over a screen (the
 // Ustawienia and "Zgłoś błąd", with a screenshot picked too; where the
 // Gildia is a board, GUILD_BOARD, the Skrzynia Sławy over it, the
-// Oblężenie's order sheet and a clash's playback, and the Sala Narad's
-// duel, ?siege=hall, with the champions' sheet), it looks for a
+// Oblężenie's order sheet and a clash's playback, a machine's donation
+// sheet, and the defence at the Sala Narad, ?siege=defend, with the
+// champions' sheet; the guild's sieges real ones, tools/siege-scene.cjs),
+// it looks for a
 // page wider than the screen (a sheet that scrolls sideways), text out of
 // its frame and elements past the right edge, and lists text cut with "…"
 // for a look. In a ranking's row a character's name has to show whole, or
@@ -64,6 +66,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { rivalsSql, siegeSql } = require('./siege-scene.cjs');
 
 const args = process.argv.slice(2);
 const langAt = args.indexOf('--lang');
@@ -263,8 +266,12 @@ const TABS = {
   // The Ranking członków on the Gildia's part, which the board (GUILD_BOARD)
   // has at #/gildia/guild and the tabs at #/gildia too.
   '#/gildia/guild': [MEMBERS.views.donations, MEMBERS.periods.all],
-  // The Oblężenie Grodu's defence (guild-siege.js, where GUILD_BOARD is on).
-  '#/gildia/siege': [{ name: 'Nasza obrona', tap: '.siege-sides [data-side="defend"]' }],
+  // The Oblężenie Grodu's defence (guild-siege.js, where GUILD_BOARD is on),
+  // then its attack again, for the sheets.
+  '#/gildia/siege': [
+    { name: 'Nasza obrona', tap: '.siege-sides [data-side="defend"]' },
+    { name: 'Nasz atak', tap: '.siege-sides [data-side="attack"]' },
+  ],
   // The Kowadło's "Sortuj:" at its fifth order, Ulepszenie, and the bag in
   // "Zaznacz do sprzedaży" with an item marked and the bar at the bottom
   // (19.11.2026; their words in data/buildings.json).
@@ -831,19 +838,24 @@ async function main() {
   });
   const picture = { name: 'zrzut-ekranu.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') };
   // Where the Gildia is a board (GUILD_BOARD, 1348 A): the Skrzynia Sławy's
-  // sheet from the Sława tygodnia over the board, and the Oblężenie's order
-  // sheet, on the character's order or with none (1376–1385), then the
-  // playback of the first clash of the turn before (1388 A). After the
-  // siege, the mock-up's third state, the attack at the Sala Narad
-  // (?siege=hall, 1388 C), with its "Jak to działa?" open and the sheet of
-  // the guild's champions from "Ustaw czempionów".
+  // sheet from the Sława tygodnia over the board, and the guild's sieges of
+  // this week laid around the moment (tools/siege-scene.cjs, 1376–1414):
+  // the attack on its fifth turn, with the Oblężenie's order sheet on the
+  // character's order, then the playback of the first clash of the turn
+  // before (1388 A) and a machine's donation sheet (1379 A); and the
+  // defence at the Sala Narad (?siege=defend, 1388 C), with its "Jak to
+  // działa?" open and the sheet of the guild's champions from "Ustaw
+  // czempionów".
   if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).guildBoard) {
     SHEETS['#/gildia'] = [{ name: 'Skrzynia Sławy', tap: '.fame-strip', ready: '.fame-tiers', words: true }];
+    sql(rivalsSql(stamp).join('; '));
+    sql(siegeSql({ leader: name, members: [...Array.from({ length: 15 }, (_, index) => `Rezerwowy${stamp}${index}`), marked], stamp, now: Date.now(), defendAt: 'hall' }).join('; '));
     SHEETS['#/gildia/siege'] = [
       { name: 'rozkaz', tap: '.siege-give, .siege-change', ready: '.siege-sheet-summary', words: true },
       { name: 'starcie', anew: true, tap: '.siege-pair-watch', script: true, ready: '.arena', timeout: 15000, words: true },
+      { name: 'wpłata', anew: true, tap: '.siege-machine-donate', script: true, ready: '.siege-donate-sheet', words: true },
     ];
-    const hall = '?siege=hall#/gildia/siege';
+    const hall = '?siege=defend#/gildia/siege';
     SCREENS.splice(SCREENS.indexOf('#/gildia/siege') + 1, 0, hall);
     TRANSLATED.add(hall);
     FOLDS[hall] = '.siege details:not([open]) > summary';

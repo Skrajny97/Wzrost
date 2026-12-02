@@ -971,6 +971,7 @@ function checkReferences(data) {
   errors.push(...checkGuildSeat(data, { resources }));
   errors.push(...checkGuildShrine(data, { stats }));
   errors.push(...checkGuildBoard(data, { resources, rarities }));
+  errors.push(...checkGuildSiege(data));
   errors.push(...checkGuildExpedition(data));
   errors.push(...checkGuildStrike(data));
   errors.push(...checkGuildWeek(data));
@@ -1259,6 +1260,40 @@ function checkGuildBoard(data, { resources, rarities }) {
     for (const material of tier.materials) if (!rarities.has(material.rarity)) errors.push(`guilds.json: próg ${tier.id} Skrzyni Sławy ma nieznaną rzadkość "${material.rarity}"`);
   }
   for (const id of [fameChest.lowLevel.rarity, fameChest.lowLevel.item]) if (!rarities.has(id)) errors.push(`guilds.json: Skrzynia Sławy poniżej ${fameChest.lowLevel.below}. poziomu ma nieznaną rzadkość "${id}"`);
+  return errors;
+}
+
+// The Oblężenie Grodu's rules (guilds.json siege; src/engine/guild-siege.js):
+// the parts of the week on days of their own, in order and none on two;
+// each way of attack beating one defence and stopped by another, so that
+// each defence is beaten by one way and stops one (1391), and one defence
+// that mends; a ring's Sława for every ring; the last ring, decided by the
+// champions' duels, of one section; the texts' week phrases for every
+// part of the week.
+function checkGuildSiege(data) {
+  const errors = [];
+  const { siege } = data.guilds;
+  const days = siege.phases.flat();
+  if (new Set(days).size !== days.length) errors.push('guilds.json: części tygodnia oblężeń (phases) mają wspólne dni');
+  for (const [index, phase] of siege.phases.entries()) {
+    if (phase.some((day, at) => at > 0 && day !== phase[at - 1] + 1)) errors.push(`guilds.json: część ${index + 1} tygodnia oblężeń ma dni nie po kolei`);
+    if (index > 0 && phase[0] <= siege.phases[index - 1].at(-1)) errors.push(`guilds.json: część ${index + 1} tygodnia oblężeń zaczyna się przed końcem poprzedniej`);
+  }
+  const defences = siege.ways.defend.map((way) => way.id);
+  for (const way of siege.ways.attack) {
+    for (const key of ['beats', 'stoppedBy']) if (!defences.includes(way[key])) errors.push(`guilds.json: sposób ataku ${way.id} nie ma obrony ${key} wśród ways.defend ("${way[key]}")`);
+    if (way.beats === way.stoppedBy) errors.push(`guilds.json: sposób ataku ${way.id} bije tę samą obronę, z którą przegrywa`);
+  }
+  for (const id of defences) {
+    if (siege.ways.attack.filter((way) => way.beats === id).length !== 1) errors.push(`guilds.json: obronę ${id} powinien bić dokładnie jeden sposób ataku`);
+    if (siege.ways.attack.filter((way) => way.stoppedBy === id).length !== 1) errors.push(`guilds.json: obrona ${id} powinna zatrzymywać dokładnie jeden sposób ataku`);
+  }
+  for (const way of [...siege.ways.defend, ...siege.ways.both]) if (way.beats || way.stoppedBy) errors.push(`guilds.json: tylko sposoby ataku biją obrony (${way.id})`);
+  if (siege.ways.defend.filter((way) => way.mends).length !== 1) errors.push('guilds.json: dokładnie jeden sposób obrony powinien łatać odcinek (mends)');
+  if (siege.ways.attack.some((way) => way.mends) || siege.ways.both.some((way) => way.mends)) errors.push('guilds.json: łata (mends) tylko sposób obrony');
+  if (siege.rewards.fame.length !== siege.rings.length) errors.push(`guilds.json: Sława oblężenia (rewards.fame) powinna mieć ${siege.rings.length} liczb, po jednej na pierścień`);
+  if (siege.rings.length < 2 || siege.rings.at(-1).sections.length !== 1) errors.push('guilds.json: ostatni pierścień grodu (pojedynki czempionów) powinien mieć jeden odcinek, a przed nim choć jeden inny pierścień');
+  for (const key of ['phaseDays', 'phaseStarts']) if (siege.texts[key]?.length !== siege.phases.length) errors.push(`guilds.json: siege.texts.${key} powinno mieć słowa dla każdej części tygodnia (${siege.phases.length})`);
   return errors;
 }
 

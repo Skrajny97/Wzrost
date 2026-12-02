@@ -1,11 +1,11 @@
 // Screenshots of the Gildia as a board for the author's review page (1348 A,
-// 1349 A, 1376–1382, 1385 A, 1388; GUILD_BOARD, on in npm run dev): the board with
+// 1349 A, 1376–1414, 1385 A, 1388; GUILD_BOARD, on in npm run dev): the board with
 // the Sława tygodnia (a), the Laboratorium (b), the Oblężenie Grodu in the
 // Namiot Wojenny from the attacking side (c), its order sheet (d) and from
 // the defending side (e) with its order sheet (h), each with the last
-// turn's clashes on the sections (1388 A), the duel for the Sala Narad in
-// the mock-up's third state, ?siege=hall (i), with the sheet of the
-// guild's champions (j; 1388 C), the Tablica with the Próby
+// turn's clashes on the sections (1388 A), the duel for the Sala Narad (i),
+// with the sheet of the guild's champions (j; 1388 C) and a machine's
+// donation sheet (k; 1379 A), the Tablica with the Próby
 // of before (f) and the Skrzynia Sławy's sheet (g), each on a phone (390 × 844 at twice the
 // pixels) and on computers (1366 × 768 and 1920 × 1080), the whole page
 // where it is long. A sheet is taken with the window as tall as the sheet,
@@ -18,7 +18,14 @@
 // A character of level 146 with a guild of twelve: the character leads it,
 // eleven others of an account of their own are its members, with names of
 // the old Slavic kind, no player's. Their names and the guild's are freed
-// first where an earlier run left them.
+// first where an earlier run left them. The sieges are real (tools/siege-scene.cjs): the guild attacks
+// Wilcza Wataha [WW] on its fifth turn and Krucza Straż [KS] attacks the
+// guild's fort on its eleventh, laid anew for each size around the moment,
+// whatever the day, their last turns ended resolved by the server at the
+// page's first look (their clashes fought as at the Arena); for the Sala
+// Narad (i) the attack is laid anew on its fourteenth turn, the walls and
+// the courtyard taken, its turn before resolved with the champions the
+// server drew, and the character puts up five for this one.
 // On a computer the siege's field stays in sight beside the cards while the
 // page scrolls (position: sticky), which a picture of the whole page cannot
 // show: the siege (c, e, i) is taken there at the screen's size, at the top of
@@ -45,6 +52,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { rivalsSql, siegeSql } = require('./siege-scene.cjs');
 
 const args = process.argv.slice(2);
 const onlyAt = args.indexOf('--only');
@@ -152,8 +160,15 @@ async function main() {
         WHERE c.user_id = (SELECT id FROM users WHERE login = '${aside}') AND m.character_id = (SELECT id FROM characters WHERE name = '${NAME}')`,
     ].join('; '),
   );
+  // The rival guilds of the sieges, with their members.
+  sql(rivalsSql(stamp).join('; '));
+  // The guild's sieges laid anew around the moment: the attack on the walls
+  // and the defence on the courtyard, or with `attackAt` 'hall' the attack at
+  // the Sala Narad.
+  const scene = (options = {}) => sql(siegeSql({ leader: NAME, members: MEMBERS, stamp, now: Date.now(), ...options }).join('; '));
+  // The siege as the page reads it.
+  const siegeView = () => page.evaluate(async () => (await fetch('/api/guild/siege')).json());
   const storage = await first.storageState();
-  await first.close();
 
   let problems = 0;
   const look = async (view, size, screen, frame = null) => {
@@ -293,6 +308,7 @@ async function main() {
       await shot('b-laboratory');
       // (c) The siege, attacking.
       step = 'c';
+      scene();
       await open('#/gildia/siege', '.siege-field');
       const attack = view.locator('.siege-sides [data-side="attack"]');
       if ((await attack.getAttribute('aria-pressed')) !== 'true') {
@@ -342,11 +358,33 @@ async function main() {
       await shot('h-order-sheet-defend', { full: false });
       await view.setViewportSize({ width: size.width, height: size.height });
       await closeSheets(view);
-      // (i) The mock-up's third state (1388 C): the attack at the Sala
-      // Narad, the walls and the courtyard taken, its duel in place of the
-      // order.
+      // (k) A machine's donation sheet (1379 A), from the Katapulta's
+      // "Wpłać".
+      step = 'k';
+      await open('#/gildia/siege', '.siege-field');
+      await view.locator('.siege-sides [data-side="attack"]').evaluate((button) => button.click());
+      await view.waitForTimeout(400);
+      await view.locator('.siege-machine-donate').first().evaluate((button) => button.click());
+      await view.locator('#sheet[open] .siege-donate-sheet').waitFor({ timeout: 5000 });
+      await view.waitForTimeout(400);
+      await tallFor(view, size);
+      await look(view, size, 'wpłata na machinę', '#sheet');
+      await shot('k-donate-sheet', { full: false });
+      await view.setViewportSize({ width: size.width, height: size.height });
+      await closeSheets(view);
+      // (i) The attack at the Sala Narad (1388 C), the walls and the
+      // courtyard taken, its duel in place of the order: its turn before
+      // resolved at the first look, with the champions the server drew, and
+      // five put up by the character for this one.
       step = 'i';
-      await open('?siege=hall#/gildia/siege', '.siege-field');
+      scene({ attackAt: 'hall' });
+      await siegeView();
+      const hallMembers = (await siegeView()).sides.attack.hall.members;
+      const putUp = [...hallMembers].sort((a, b) => b.level - a.level).slice(0, 5).map((one) => one.id);
+      await page.evaluate(async (champions) => {
+        await fetch('/api/guild/siege/champions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ side: 'attack', champions }) });
+      }, putUp);
+      await open('#/gildia/siege', '.siege-field');
       const hallSide = view.locator('.siege-sides [data-side="attack"]');
       if ((await hallSide.getAttribute('aria-pressed')) !== 'true') {
         await hallSide.click();

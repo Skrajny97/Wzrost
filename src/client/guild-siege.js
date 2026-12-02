@@ -1,11 +1,13 @@
 // The Oblężenie Grodu in the Namiot Wojenny of the Gildia's board
-// (1376–1382; the server's guild-board.js, a mock-up until the sieges are
-// built; data/guilds.json, siege). This week's attack and defence, one at a
-// time under a switch, the one going on today first. For the one shown:
+// (1376–1414; the server's guild-siege.js; data/guilds.json, siege). This
+// week's attack and defence, one at a time under a switch, the one going on
+// (or to come first) shown first. For the one shown:
 // - the rival, the turn and the time left („Tura 5 z 18 · koniec tury za
-//   2:14:05”) and the three rings, the fallen ones crossed out and the one
-//   under attack lit;
+//   2:14:05”), or the time to its start, or that it is over, and the three
+//   rings, the fallen ones crossed out and the one under attack lit;
 // - the character's order of this turn, or a big button to give one;
+//   before the siege, when it starts; after it, how it ended and what it
+//   brought the guild and the character;
 // - the field: the defending guild's court (guild-board-art.js) with each
 //   section marked in its state, whole, damaged or taken, the ring under
 //   attack outlined and the rings behind it shut; each section's tag says
@@ -13,8 +15,10 @@
 // - who of the guild gave an order this turn and where, for coordination
 //   („wszyscy na bramę!”), the last turn's results section by section and
 //   this turn's scouting;
-// - the side's machines with what is collected for them;
-// - the rewards' line, the week's rivals and the rules.
+// - the side's machines with what is collected for them, each with
+//   "Wpłać" for a sheet of its resources (as the Siedziba's donation);
+// - the rewards' line, the enemies' banners taken, the week's rivals and
+//   the rules.
 // The guild's orders, the turn's results, this turn's scouting and the
 // machines fold under their titles with ▶ or ▼, open by default, as the
 // player left them on this device, each with a few words of what lies
@@ -30,9 +34,7 @@
 // the Sala Narad takes no orders (C): in place of the order, the duel for
 // it, the guild's champions in their order, the rival's hidden, the last
 // turn's duels and their score, and for the leader or a deputy "Ustaw
-// czempionów", a sheet to choose them and set their order. The mock-up
-// shows that state on the page's ?siege=hall (the server's guild-board.js,
-// MOCK_HALL).
+// czempionów", a sheet to choose them and set their order.
 // The order sheet: a section of the ring under attack, picked on the field
 // or on the list, then the way (the side's three, or scouting or a ruse
 // instead of fighting), with the order's strength and the guild's orders
@@ -41,15 +43,15 @@
 // { unmount() }.
 
 import { createArena } from './arena.js';
-import { guildBoardArt } from './art.js';
+import { guildBoardArt, resourceArt } from './art.js';
 import { fill, h, icon, setTimer } from './dom.js';
-import { countOf, formatCountdown, formatNumber, timeFormat } from './format.js';
+import { countOf, dateTimeFormat, formatCountdown, formatNumber, timeFormat } from './format.js';
 import { COURT_HEIGHT, COURT_WIDTH, FIELD_BOTTOM, FIELD_TOP, SIEGE_SECTIONS, fieldX, fieldY, hallOnField } from './guild-board-art.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { reorderable } from './reorder.js';
 import { call, serverNow, state } from './state.js';
-import { afterSheet, closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { afterSheet, closeSheet, confirmAction, howItWorks, openSheet, toast, withButton } from './ui.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
@@ -87,17 +89,15 @@ function keepOpen(key, open) {
 export function mountGuildSiege(container) {
   let view = null;
   let gone = false;
-  // The side shown: the one going on today at first, then the switch's.
+  // The side shown: at first as show() picks it, then the switch's.
   let side = null;
   // A fight played back now, stopped when the part goes.
   let watching = null;
   const clocks = [];
-  // The mock-up's third state, the attack at the Sala Narad, asked for by
-  // the page's address (?siege=hall), so the server answers in it.
-  const stage = new URLSearchParams(location.search).get('siege') === 'hall' ? '?siege=hall' : '';
   const body = h('div', { class: 'siege' }, h('section', { class: 'card' }, h('p', { class: 'muted', text: t('Wczytywanie…') })));
   container.append(body);
 
+  // The siege shown, or null where the guild has none on that side.
   const now = () => (view ? view.sides[side] : null);
   const sectionOf = (id) => view.sections.find((section) => section.id === id);
   const ringOf = (id) => view.rings.findIndex((ring) => ring.sections.includes(id)) + 1;
@@ -106,11 +106,20 @@ export function mountGuildSiege(container) {
   const fights = (id) => view.ways[side].some((way) => way.id === id);
   // A section's state in words, in the gender of its name.
   const stateWord = (id, status) => view.texts.states[status][sectionOf(id).gender];
+  // A ring's place against the ring under attack: fallen, under attack or
+  // still shut; every ring fallen once the whole fort is taken.
+  const ringStatus = (ring) => {
+    const siege = now();
+    if (siege.end?.result === 'taken') return 'fallen';
+    return ring < siege.ring ? 'fallen' : ring === siege.ring ? 'now' : 'locked';
+  };
   // Whether a section is a target this turn: in the ring under attack.
   const open = (id) => ringOf(id) === now().ring;
-  // Whether an order can go to a section: one of the ring under attack, but
-  // none while the champions' duels decide the Sala Narad (1388 C).
-  const orderable = (id) => open(id) && !now().hall;
+  // Whether orders are given now: while the siege goes on, but not while
+  // the champions' duels decide the Sala Narad (1388 C).
+  const ordering = () => now().state === 'going' && !now().hall;
+  // Whether an order can go to a section: one of the ring under attack.
+  const orderable = (id) => open(id) && ordering();
 
   // --- The folds (1410). --------------------------------------------------
 
@@ -160,10 +169,16 @@ export function mountGuildSiege(container) {
     return fold;
   }
 
+  // The side first shown: the one the page's address asks for
+  // (?siege=attack or ?siege=defend, as a link to the defence would), else
+  // the one the server puts first.
   function show(next) {
     if (gone) return;
     view = next;
-    if (!view.sides || !view.sides[side]) side = view.side ?? 'attack';
+    if (!side) {
+      const asked = new URLSearchParams(location.search).get('siege');
+      side = asked === 'attack' || asked === 'defend' ? asked : (view.side ?? 'attack');
+    }
     render();
   }
 
@@ -202,6 +217,40 @@ export function mountGuildSiege(container) {
     return time;
   }
 
+  // The turn's line: the turn and the time left in it; before the siege
+  // the time to its start, after it that it is over.
+  function turnLine() {
+    const siege = now();
+    const { texts } = view;
+    const dot = h('span', { class: 'siege-turn-dot', 'aria-hidden': 'true', text: '·' });
+    if (siege.state === 'waiting') {
+      return h('p', { class: 'siege-turn' }, h('span', { class: 'siege-turn-ends' }, icon('hourglass', { size: 14 }), `${texts.startsIn.replace('{time}', '').trim()} `, clock(siege.startsAt)));
+    }
+    if (siege.state === 'ended') {
+      return h('p', { class: 'siege-turn' }, h('strong', { class: 'siege-turn-number', text: texts.end.title }), dot, h('span', { class: 'siege-turn-ends', text: filled(texts.turn, { turn: siege.turn.number, turns: siege.turn.of }) }));
+    }
+    return h(
+      'p',
+      { class: 'siege-turn' },
+      h('strong', { class: 'siege-turn-number', text: filled(texts.turn, { turn: siege.turn.number, turns: siege.turn.of }) }),
+      dot,
+      h('span', { class: 'siege-turn-ends' }, icon('hourglass', { size: 14 }), `${texts.turnEnds.replace('{time}', '').trim()} `, clock(siege.turn.endsAt)),
+    );
+  }
+
+  // The head where the guild has no siege on the side shown: the switch
+  // and why.
+  function noneCard() {
+    const { texts } = view;
+    return h(
+      'section',
+      { class: 'card siege-head', 'aria-labelledby': 'siege-title' },
+      h('div', { class: 'siege-head-top' }, h('h2', { class: 'card-title', id: 'siege-title' }, icon('keep', { size: 22 }), texts.title)),
+      sideSwitch(),
+      h('p', { class: 'siege-lead', text: view.none ? texts.none[view.none] : texts.noSide[side] }),
+    );
+  }
+
   function headCard() {
     const siege = now();
     const { texts } = view;
@@ -219,18 +268,12 @@ export function mountGuildSiege(container) {
       ),
       sideSwitch(),
       h('p', { class: 'siege-lead', text: filled(texts.lead[side], { rival }) }),
-      h(
-        'p',
-        { class: 'siege-turn' },
-        h('strong', { class: 'siege-turn-number', text: filled(texts.turn, { turn: siege.turn.number, turns: siege.turn.of }) }),
-        h('span', { class: 'siege-turn-dot', 'aria-hidden': 'true', text: '·' }),
-        h('span', { class: 'siege-turn-ends' }, icon('hourglass', { size: 14 }), `${texts.turnEnds.replace('{time}', '').trim()} `, clock(siege.turn.endsAt)),
-      ),
+      turnLine(),
       h(
         'ol',
         { class: 'siege-rings', 'aria-label': filled(texts.ring, { ring: siege.ring, rings: view.rings.length, name: view.rings[siege.ring - 1].name }) },
         view.rings.map((ring, index) => {
-          const status = index + 1 < siege.ring ? 'fallen' : index + 1 === siege.ring ? 'now' : 'locked';
+          const status = ringStatus(index + 1);
           return h(
             'li',
             { class: `siege-ring siege-ring--${status}` },
@@ -259,8 +302,9 @@ export function mountGuildSiege(container) {
 
   const orderText = (order) => filled(view.texts.order.given, { way: wayOf(order.way)?.name ?? order.way, section: sectionOf(order.section)?.name ?? order.section });
 
-  // The character's own clash in the turn before (1388 A): won or lost
-  // against whom, or without a pair; none without a fighting order then.
+  // The character's own clash in the turn before (1388 A): won, lost or
+  // drawn against whom, or without a pair; none without a fighting order
+  // then.
   function ownClash() {
     const { clashes } = now();
     const own = clashes?.own;
@@ -270,8 +314,39 @@ export function mountGuildSiege(container) {
     return h('p', { class: `siege-own-clash siege-own-clash--${own.result}` }, icon('swords', { size: 16 }), h('span', { text }));
   }
 
+  // Before the siege: when it starts, and that the machines are built in
+  // the meantime.
+  function waitingCard() {
+    const siege = now();
+    const { texts } = view;
+    return h(
+      'section',
+      { class: 'card siege-order siege-order--none', 'aria-labelledby': 'siege-order-title' },
+      h('h2', { class: 'card-title', id: 'siege-order-title', text: texts.order.title }),
+      h('p', { class: 'siege-order-none', text: filled(texts.waiting[side], { start: texts.phaseStarts[siege.phase] ?? '' }) }),
+      h('p', { class: 'muted siege-order-note', text: texts.order.lost }),
+    );
+  }
+
+  // After the siege: how it ended and what it brought the guild and the
+  // character.
+  function endCard() {
+    const siege = now();
+    const { texts } = view;
+    const { end } = siege;
+    return h(
+      'section',
+      { class: `card siege-order siege-end siege-end--${end?.result ?? 'held'}`, 'aria-labelledby': 'siege-order-title' },
+      h('h2', { class: 'card-title', id: 'siege-order-title', text: texts.end.title }),
+      end && h('p', { class: 'siege-order-none', text: end.text }),
+      ...(end?.lines ?? []).map((line) => h('p', { class: 'siege-end-line', text: line })),
+    );
+  }
+
   function orderCard() {
     const siege = now();
+    if (siege.state === 'waiting') return waitingCard();
+    if (siege.state === 'ended') return endCard();
     const { texts } = view;
     const { order } = siege;
     if (!order) {
@@ -314,8 +389,8 @@ export function mountGuildSiege(container) {
   // The court with the sections' marks and tags. `pick` (the order sheet):
   // the tags of the ring under attack are buttons that pick their section,
   // with only their names; otherwise the tags say each section's state, its
-  // durability and the guild's orders there, and a tap on one of the ring
-  // under attack opens the order sheet on it.
+  // durability and the guild's orders there, and while orders are given a
+  // tap on one of the ring under attack opens the order sheet on it.
   function field({ pick = null, chosen = null } = {}) {
     const siege = now();
     // The court's picture and the Sala Narad's, the board's (guild-board.js).
@@ -325,8 +400,7 @@ export function mountGuildSiege(container) {
     const marks = svg('svg', { class: 'siege-marks', viewBox: `0 ${FIELD_TOP} ${COURT_WIDTH} ${FIELD_BOTTOM - FIELD_TOP}`, 'aria-hidden': 'true', focusable: 'false' });
     for (const [id, shape] of Object.entries(SIEGE_SECTIONS)) {
       const section = siege.sections[id];
-      const ring = ringOf(id);
-      const status = ring < siege.ring ? 'fallen' : ring === siege.ring ? 'now' : 'locked';
+      const status = ringStatus(ringOf(id));
       const className = `siege-mark siege-mark--${section.state} siege-mark--${status}${id === chosen ? ' siege-mark--chosen' : ''}`;
       if (shape.walls) {
         const points = shape.walls.map(([x, y]) => `${x},${y}`).join(' ');
@@ -340,8 +414,7 @@ export function mountGuildSiege(container) {
     const tags = Object.entries(SIEGE_SECTIONS).map(([id, shape]) => {
       const section = siege.sections[id];
       const name = sectionOf(id).name;
-      const ring = ringOf(id);
-      const status = ring < siege.ring ? 'fallen' : ring === siege.ring ? 'now' : 'locked';
+      const status = ringStatus(ringOf(id));
       const [x, y] = shape.label;
       // The character's own order of this turn stands on its section's tag.
       const mine = !pick && siege.order?.section === id && fights(siege.order.way);
@@ -385,7 +458,7 @@ export function mountGuildSiege(container) {
             : h('span', { class: 'siege-tag-row' }, h('span', { class: 'siege-tag-bar', 'aria-hidden': 'true' }, bar), h('span', { class: 'siege-tag-percent', text: `${section.durability}%` })),
       ];
       const label = `${name}: ${status === 'locked' ? view.texts.locked : stateWord(id, section.state)}, ${section.durability}%`;
-      return status === 'now' && section.state !== 'broken'
+      return orderable(id) && section.state !== 'broken'
         ? h('button', { type: 'button', class: className, style: position, 'data-section': id, 'aria-label': label, onClick: () => orderSheet(id, siege.order?.section === id ? siege.order.way : null) }, parts)
         : h('span', { class: className, style: position, role: 'img', 'aria-label': label }, parts);
     });
@@ -403,7 +476,7 @@ export function mountGuildSiege(container) {
   // The field; the line on the numbers by the sections only while orders
   // are given (none at the Sala Narad's duels).
   function fieldCard() {
-    return h('section', { class: 'card siege-field-card', 'aria-label': view.texts.field }, field(), !now().hall && h('p', { class: 'muted siege-field-hint', text: view.texts.fieldHint }));
+    return h('section', { class: 'card siege-field-card', 'aria-label': view.texts.field }, field(), ordering() && h('p', { class: 'muted siege-field-hint', text: view.texts.fieldHint }));
   }
 
   // --- The guild's orders, the results, the scouting. ---------------------
@@ -475,10 +548,9 @@ export function mountGuildSiege(container) {
   // A fight played back as the Arena plays its fights (pvp-arena.js): in a
   // sheet under its title and its line (words, or the parts of a clash's
   // line), on the Arena's sand, stopped once the sheet closes or the part
-  // goes. Its log is fetched at the tap; the mock-up has one fight for all
-  // (the server's mockReplay).
-  async function watch(title, line) {
-    const { fight, board } = await call('GET', '/api/guild/siege/replay');
+  // goes. Its log (`fight`, its address) is fetched at the tap.
+  async function watch(fightId, title, line) {
+    const { fight, board } = await call('GET', `/api/guild/siege/replay?fight=${encodeURIComponent(fightId)}`);
     if (gone) return;
     watching?.stop();
     const playback = createArena(fight, { autoplay: 'now', board });
@@ -490,16 +562,19 @@ export function mountGuildSiege(container) {
     });
   }
 
-  // Won or lost for the guild, as the Arena's badge says it.
-  const badge = (won) => h('span', { class: `pvp-arena-badge pvp-arena-badge--${won ? 'win' : 'loss'}`, text: won ? t('Wygrana') : t('Przegrana') });
+  // Won, lost or drawn for the guild, as the Arena's badge says it.
+  const badge = (fight) => {
+    const result = fight.draw ? 'draw' : fight.won ? 'win' : 'loss';
+    return h('span', { class: `pvp-arena-badge pvp-arena-badge--${result}`, text: { win: t('Wygrana'), loss: t('Przegrana'), draw: t('Remis') }[result] });
+  };
 
   // A fight's row of the Sala Narad's duels: its badge, its line and
   // "Obejrzyj walkę"; `title`, the playback sheet's.
-  function fightRow(line, won, title) {
+  function fightRow(fight, line, title) {
     return h(
       'li',
       { class: 'siege-fight' },
-      badge(won),
+      badge(fight),
       h('p', { class: 'siege-fight-text', text: line }),
       h(
         'button',
@@ -507,7 +582,7 @@ export function mountGuildSiege(container) {
           type: 'button',
           class: 'button button--world button--small pvp-arena-watch',
           'aria-label': `${t('Obejrzyj walkę')}: ${line}`,
-          onClick: (event) => withButton(event.currentTarget, () => watch(title, line)),
+          onClick: (event) => withButton(event.currentTarget, () => watch(fight.fight, title, line)),
         },
         icon('eye', { size: 16 }),
         h('span', { text: t('Obejrzyj walkę') }),
@@ -516,8 +591,11 @@ export function mountGuildSiege(container) {
   }
 
   // A duel's line of the Sala Narad, its winner first: the guild's
-  // character or the rival's.
-  const fightLine = (text, fight, vars = {}) => filled(text, { ...vars, winner: who(fight.won ? fight.ours : fight.theirs), loser: who(fight.won ? fight.theirs : fight.ours) });
+  // character or the rival's; a draw names the guild's first.
+  const fightLine = (words, fight, vars = {}) =>
+    fight.draw
+      ? filled(words.duelDraw, { ...vars, ours: who(fight.ours), theirs: who(fight.theirs) })
+      : filled(words.duel, { ...vars, winner: who(fight.won ? fight.ours : fight.theirs), loser: who(fight.won ? fight.theirs : fight.ours) });
 
   // A clash's pair in one line (1402): how it ended for the guild in the
   // Arena's badge, the guild's member against the rival's („Wojmira (poz.
@@ -529,7 +607,7 @@ export function mountGuildSiege(container) {
     return h(
       'li',
       { class: 'siege-pair' },
-      badge(pair.won),
+      badge(pair),
       h('p', { class: 'siege-pair-text' }, sides()),
       h(
         'button',
@@ -538,7 +616,7 @@ export function mountGuildSiege(container) {
           class: 'button button--world button--small siege-pair-watch',
           'aria-label': `${t('Obejrzyj walkę')}: ${who(pair.ours)} – ${who(pair.theirs)}`,
           title: t('Obejrzyj walkę'),
-          onClick: (event) => withButton(event.currentTarget, () => watch(title, h('span', { class: 'siege-pair-result' }, badge(pair.won), ' ', sides()))),
+          onClick: (event) => withButton(event.currentTarget, () => watch(pair.fight, title, h('span', { class: 'siege-pair-result' }, badge(pair), ' ', sides()))),
         },
         icon('eye', { size: 18 }),
       ),
@@ -555,7 +633,11 @@ export function mountGuildSiege(container) {
     if (!clashes || clashes.sections.length === 0) return null;
     const words = view.texts.clashes;
     const title = filled(words.title, { turn: clashes.turn });
-    const score = (pairs) => filled(words.score, { won: pairs.filter((pair) => pair.won).length, lost: pairs.filter((pair) => !pair.won).length });
+    const score = (pairs) => {
+      const drawn = pairs.filter((pair) => pair.draw).length;
+      const vars = { won: pairs.filter((pair) => pair.won).length, lost: pairs.filter((pair) => !pair.won && !pair.draw).length, drawn };
+      return filled(drawn > 0 ? words.scoreDraws : words.score, vars);
+    };
     // Folded by default, then as the player left it (1410).
     const fold = h('details', { class: 'guild-members siege-clashes', open: leftOpen('clashes', false), 'data-fold': 'clashes' });
     fold.addEventListener('toggle', syncFoldAll);
@@ -629,25 +711,27 @@ export function mountGuildSiege(container) {
           ),
           clashesPart(),
         ),
-      foldBlock(
-        { key: 'scouting', title: texts.scouting.title, heading: 'h3', note: scouted || null },
-        siege.scouting.length === 0
-          ? h('p', { class: 'muted', text: texts.scouting.none })
-          : h(
-              'ul',
-              { class: 'siege-scout-list' },
-              siege.scouting.map((scout) =>
-                h(
-                  'li',
-                  { class: 'siege-scout' },
-                  icon('eye', { size: 16 }),
-                  h('strong', { text: sectionOf(scout.section)?.name ?? scout.section }),
-                  h('span', { text: filled(texts.scouting.count[side], { count: scout.count }) }),
-                  h('span', { class: 'muted siege-scout-by', text: filled(texts.scouting.by, { name: scout.by, time: timeFormat.format(new Date(scout.at)) }) }),
+      // This turn's scouting, while orders are given.
+      ordering() &&
+        foldBlock(
+          { key: 'scouting', title: texts.scouting.title, heading: 'h3', note: scouted || null },
+          siege.scouting.length === 0
+            ? h('p', { class: 'muted', text: texts.scouting.none })
+            : h(
+                'ul',
+                { class: 'siege-scout-list' },
+                siege.scouting.map((scout) =>
+                  h(
+                    'li',
+                    { class: 'siege-scout' },
+                    icon('eye', { size: 16 }),
+                    h('strong', { text: sectionOf(scout.section)?.name ?? scout.section }),
+                    h('span', { text: filled(texts.scouting.count[side], { count: scout.count }) }),
+                    h('span', { class: 'muted siege-scout-by', text: filled(texts.scouting.by, { name: scout.by, time: timeFormat.format(new Date(scout.at)) }) }),
+                  ),
                 ),
               ),
-            ),
-      ),
+        ),
     );
   }
 
@@ -658,6 +742,9 @@ export function mountGuildSiege(container) {
     const { texts } = view;
     // While folded (1410): how many of them are built.
     const ready = view.machines[side].filter((machine) => siege.machines.find((one) => one.id === machine.id)?.ready).length;
+    // Donations go to the machines till the siege ends, from the players'
+    // Wymiana's level on.
+    const donating = siege.state !== 'ended' && !view.donation.locked;
     return h(
       'section',
       { class: 'card siege-machines', 'aria-labelledby': 'siege-machines-title' },
@@ -692,19 +779,104 @@ export function mountGuildSiege(container) {
                   }),
               ),
               !own.ready &&
+                donating &&
                 h('button', {
                   type: 'button',
                   class: 'button button--world button--small siege-machine-donate',
                   text: texts.machines.donate,
-                  onClick: (event) =>
-                    withButton(event.currentTarget, async () => {
-                      await call('POST', '/api/guild/siege/donate', { side, machine: machine.id });
-                    }),
+                  onClick: () => donationSheet(machine),
                 }),
             );
           }),
         ),
         h('p', { class: 'muted', text: texts.machines.how }),
+        siege.state !== 'ended' && view.donation.locked && h('p', { class: 'muted siege-machine-locked', text: filled(texts.machines.sheet.level, { level: view.donation.level }) }),
+      ),
+    );
+  }
+
+  // "Wpłać" on a machine (1379 A), as the Siedziba's donation
+  // (guild-seat.js): a field for each resource the machine still lacks, with
+  // what the character holds, the quick amounts and "Do końca", what the
+  // machine still lacks of it; each up to what the character holds and the
+  // machine lacks. "Wpłać" asks first, as the donation never comes back.
+  function donationSheet(machine) {
+    const siege = now();
+    const words = view.texts.machines.sheet;
+    const own = siege.machines.find((one) => one.id === machine.id);
+    const fields = Object.entries(own.progress).map(([resource, [collected, need]]) => {
+      const have = view.donation.have[resource] ?? 0;
+      const lacking = Math.max(0, need - collected);
+      const most = Math.min(have, lacking);
+      const id = `siege-donate-${machine.id}-${resource}`;
+      const input = h('input', { type: 'number', id, class: 'trade-number guild-seat-number', min: '0', max: String(most), step: '1', inputmode: 'numeric', placeholder: '0', disabled: most === 0 });
+      const set = (amount) => {
+        input.value = String(amount);
+      };
+      const name = view.resources[resource]?.name ?? resource;
+      const genitive = view.resources[resource]?.genitive ?? resource;
+      return {
+        resource,
+        input,
+        element: h(
+          'div',
+          { class: 'guild-seat-field' },
+          h(
+            'div',
+            { class: 'guild-seat-field-head' },
+            h('label', { for: id, class: 'guild-seat-field-name' }, resourceArt(resource, 20), h('span', { text: name })),
+            h('span', { class: 'guild-ask-have', text: filled(words.have, { have: formatNumber(have) }) }),
+          ),
+          lacking === 0
+            ? h('p', { class: 'guild-seat-note', text: filled(words.enough, { what: genitive.charAt(0).toUpperCase() + genitive.slice(1) }) })
+            : [
+                input,
+                h(
+                  'div',
+                  { class: 'guild-seat-quicks' },
+                  view.donation.quick.map((amount) =>
+                    h('button', { type: 'button', class: 'button button--world button--small guild-seat-quick', text: formatNumber(amount), disabled: amount > most, onClick: () => set(amount) }),
+                  ),
+                  h('button', { type: 'button', class: 'button button--world button--small guild-seat-quick guild-seat-quick--rest', text: words.rest, disabled: most === 0, onClick: () => set(most) }),
+                ),
+              ],
+        ),
+      };
+    });
+    // "300 drewna i 120 rudy żelaza": the amounts above nothing.
+    const amountsText = (amounts) => {
+      const parts = Object.entries(amounts)
+        .filter(([, count]) => count > 0)
+        .map(([resource, count]) => `${formatNumber(count)} ${view.resources[resource]?.genitive ?? resource}`);
+      const { comma, and } = view.donation.list;
+      return parts.length <= 1 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(comma)}${and}${parts.at(-1)}`;
+    };
+    const send = h('button', {
+      type: 'button',
+      class: 'button button--system guild-seat-send siege-donate-send',
+      text: words.send,
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          const amounts = Object.fromEntries(fields.map((one) => [one.resource, one.input.value.trim() === '' ? 0 : Number(one.input.value)]));
+          const whole = Object.values(amounts).every((amount) => Number.isInteger(amount) && amount >= 0);
+          const text = whole ? amountsText(amounts) : '';
+          // What the server refuses (nothing, not a whole number) it says
+          // itself; a donation goes only once the player confirms it.
+          if (text && !(await confirmAction({ title: filled(words.confirmTitle, { name: machine.accusative }), text: filled(words.confirmText, { amounts: text }), confirmLabel: words.send }))) return;
+          const answer = await call('POST', '/api/guild/siege/donate', { side, machine: machine.id, resources: amounts });
+          closeSheet();
+          show(answer);
+          if (answer.text) toast(answer.text);
+        }),
+    });
+    openSheet(
+      h(
+        'div',
+        { class: 'siege-sheet siege-donate-sheet' },
+        h('h2', { class: 'sheet-title', text: filled(words.title, { name: machine.accusative }) }),
+        h('p', { class: 'muted', text: filled(machine.text, { bonus: machine.bonus }) }),
+        h('div', { class: 'guild-seat-fields' }, fields.map((one) => one.element)),
+        send,
       ),
     );
   }
@@ -715,7 +887,9 @@ export function mountGuildSiege(container) {
     return h(
       'section',
       { class: 'card siege-foot' },
-      h('p', { class: 'siege-rewards' }, icon('trophy', { size: 18 }), h('span', { text: siege.rewards })),
+      siege && siege.state !== 'ended' && h('p', { class: 'siege-rewards' }, icon('trophy', { size: 18 }), h('span', { text: siege.rewards })),
+      // The enemies' banners the guild took (1381 A), while they hang.
+      view.banners?.map((banner) => h('p', { class: 'siege-rewards siege-banner' }, icon('banner', { size: 18 }), h('span', { text: filled(texts.banner, { guild: banner.guild, date: dateTimeFormat.format(new Date(banner.until)) }) }))),
       h('p', { class: 'muted', text: texts.week }),
       howItWorks(null, texts.how),
     );
@@ -739,30 +913,35 @@ export function mountGuildSiege(container) {
   // rival's hidden, "Ustaw czempionów" for the leader or a deputy, who puts
   // them up and the server's draw when nobody does, then the turn before's
   // duels with their score, whether the server drew the champions, each
-  // duel to watch, and what they brought.
+  // duel to watch, and what they brought. After the siege, only the last
+  // duels.
   function hallCard() {
-    const { hall } = now();
+    const siege = now();
+    const { hall } = siege;
     const words = view.texts.hall;
     const { last } = hall;
+    const going = siege.state === 'going';
     return h(
       'section',
       { class: 'card siege-hall', 'aria-labelledby': 'siege-hall-title' },
       h('h2', { class: 'card-title', id: 'siege-hall-title' }, icon('swords', { size: 22 }), words.title),
-      h('p', { class: 'siege-hall-lead', text: words.lead }),
-      h('p', { class: 'muted siege-order-note', text: words.when }),
-      h('h3', { class: 'guild-subtitle', text: words.ours }),
-      hall.champions.length > 0 && h('ol', { class: 'siege-champions' }, hall.champions.map(championRow)),
-      h('p', { class: 'siege-hall-theirs' }, icon('eye-off', { size: 16 }), h('span', { text: words.theirs })),
-      hall.canSet && h('button', { type: 'button', class: 'button button--system siege-champions-set', onClick: () => championsSheet() }, icon('swords', { size: 20 }), words.set),
-      h('p', { class: 'muted siege-order-note', text: words.who }),
-      h('p', { class: 'muted siege-order-note', text: words.auto }),
+      going && [
+        h('p', { class: 'siege-hall-lead', text: words.lead }),
+        h('p', { class: 'muted siege-order-note', text: words.when }),
+        h('h3', { class: 'guild-subtitle', text: words.ours }),
+        hall.champions.length > 0 && h('ol', { class: 'siege-champions' }, hall.champions.map(championRow)),
+        h('p', { class: 'siege-hall-theirs' }, icon('eye-off', { size: 16 }), h('span', { text: words.theirs })),
+        hall.canSet && h('button', { type: 'button', class: 'button button--system siege-champions-set', onClick: () => championsSheet() }, icon('swords', { size: 20 }), words.set),
+        h('p', { class: 'muted siege-order-note', text: words.who }),
+        h('p', { class: 'muted siege-order-note', text: words.auto }),
+      ],
       last && [
         h('h3', { class: 'guild-subtitle', text: filled(words.duels, { turn: last.turn, ours: last.ours, theirs: last.theirs }) }),
         last.drawn && h('p', { class: 'siege-hall-drawn' }, icon('dice', { size: 16 }), h('span', { text: words.drawn })),
         h(
           'ol',
           { class: 'siege-fights' },
-          last.duels.map((duel, index) => fightRow(fightLine(words.duel, duel, { n: index + 1 }), duel.won, words.title)),
+          last.duels.map((duel, index) => fightRow(duel, fightLine(words, duel, { n: index + 1 }), words.title)),
         ),
         h('p', { class: `siege-hall-outcome siege-hall-outcome--${side}-${last.result}`, text: words.outcome[side][last.result] }),
       ],
@@ -791,9 +970,10 @@ export function mountGuildSiege(container) {
       text: words.sheet.save,
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
-          const answer = await call('POST', `/api/guild/siege/champions${stage}`, { side, champions: chosen });
+          const answer = await call('POST', '/api/guild/siege/champions', { side, champions: chosen });
           closeSheet();
           show(answer);
+          if (answer.text) toast(answer.text);
         }),
     });
     function draw(focus = null) {
@@ -891,7 +1071,7 @@ export function mountGuildSiege(container) {
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
           if (!chosen || !picked) return toast(texts.sheet.pick);
-          const answer = await call('POST', `/api/guild/siege/order${stage}`, { side, section: chosen, way: picked });
+          const answer = await call('POST', '/api/guild/siege/order', { side, section: chosen, way: picked });
           closeSheet();
           show(answer);
           if (answer.text) toast(answer.text);
@@ -967,15 +1147,24 @@ export function mountGuildSiege(container) {
       fill(body, h('section', { class: 'card' }, h('h2', { class: 'card-title', text: view.texts.title }), howItWorks(null, view.texts.how)));
       return;
     }
+    const siege = now();
+    // No siege on the side shown this week: why, and the rules.
+    if (!siege) {
+      fill(body, h('div', { class: 'siege-main' }, noneCard()), h('div', { class: 'siege-more' }, footCard()));
+      return;
+    }
     // At the Sala Narad (1388 C) its duel stands in place of the order, and
     // with no orders given there, neither the guild's orders nor the
     // sections' results are there, nor the machines, which strengthen
-    // orders only.
-    if (now().hall) {
-      fill(body, h('div', { class: 'siege-main' }, headCard(), hallCard()), fieldCard(), h('div', { class: 'siege-more' }, footCard()));
+    // orders only; after the siege, how it ended over its last duels.
+    if (siege.hall) {
+      fill(body, h('div', { class: 'siege-main' }, headCard(), siege.state === 'ended' && endCard(), hallCard()), fieldCard(), h('div', { class: 'siege-more' }, footCard()));
       return;
     }
-    fill(body, h('div', { class: 'siege-main' }, headCard(), orderCard()), fieldCard(), h('div', { class: 'siege-more' }, ordersCard(), resultsCard(), machinesCard(), footCard()));
+    // Before the siege no orders or results yet, only the machines; after
+    // it the last turn's results and the machines as built.
+    const more = siege.state === 'waiting' ? [machinesCard(), footCard()] : siege.state === 'ended' ? [resultsCard(), machinesCard(), footCard()] : [ordersCard(), resultsCard(), machinesCard(), footCard()];
+    fill(body, h('div', { class: 'siege-main' }, headCard(), orderCard()), fieldCard(), h('div', { class: 'siege-more' }, more));
     syncFoldAll();
   }
 
@@ -983,7 +1172,7 @@ export function mountGuildSiege(container) {
     for (const tick of clocks) tick();
   }, 1000);
 
-  call('GET', `/api/guild/siege${stage}`)
+  call('GET', '/api/guild/siege')
     .then(show)
     .catch((error) => {
       if (!gone) fill(body, h('section', { class: 'card' }, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać oblężenia.') })));

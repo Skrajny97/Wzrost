@@ -831,6 +831,7 @@
         "The guild with the most Fame in the previous week has a gold tag for the whole week. In a tie, the older guild wins."
       ],
       "howWar": "Guild war league: {warFirst} for 1st place in the week, {warSecond} for 2nd and {warThird} for 3rd.",
+      "howSiege": "Fort Sieges: Fame for every ring of a fort the guild took or held ({siegeFame}).",
       "pointForms": ["point", "points", "points"],
       "columns": { "guild": "Guild", "members": "Members", "fame": "Fame" },
       "own": "Your guild's place: {place}.",
@@ -1120,14 +1121,14 @@
     },
     "machines": {
       "attack": {
-        "ram": { "name": "Battering Ram", "text": "Smashes the Gate: orders on the Gate are {bonus}% stronger." },
-        "catapult": { "name": "Catapult", "text": "Volleys at the walls and the tower are {bonus}% stronger." },
-        "ladders": { "name": "Ladders", "text": "Assaults on the walls and the tower are {bonus}% stronger." }
+        "ram": { "name": "Battering Ram", "accusative": "the Battering Ram", "text": "Smashes the Gate: orders on the Gate are {bonus}% stronger." },
+        "catapult": { "name": "Catapult", "accusative": "the Catapult", "text": "Volleys at the walls and the tower are {bonus}% stronger." },
+        "ladders": { "name": "Ladders", "accusative": "the Ladders", "text": "Assaults on the walls and the tower are {bonus}% stronger." }
       },
       "defend": {
-        "palisade": { "name": "Palisades", "text": "Defence of the courtyard is {bonus}% stronger." },
-        "pitch-pots": { "name": "Pitch Cauldrons", "text": "Pitch on the Gate and the walls is {bonus}% stronger." },
-        "crossbows": { "name": "Tower Crossbows", "text": "Defenders behind shields on the tower and the walls are {bonus}% stronger." }
+        "palisade": { "name": "Palisades", "accusative": "the Palisades", "text": "Defence of the courtyard is {bonus}% stronger." },
+        "pitch-pots": { "name": "Pitch Cauldrons", "accusative": "the Pitch Cauldrons", "text": "Pitch on the Gate and the walls is {bonus}% stronger." },
+        "crossbows": { "name": "Tower Crossbows", "accusative": "the Tower Crossbows", "text": "Defenders behind shields on the tower and the walls are {bonus}% stronger." }
       }
     },
     "texts": {
@@ -1137,6 +1138,7 @@
       "lead": { "attack": "You are besieging the fort of {rival}.", "defend": "{rival} is besieging your fort." },
       "turn": "Turn {turn} of {turns}",
       "turnEnds": "turn ends in {time}",
+      "startsIn": "starts in {time}",
       "ring": "Ring {ring} of {rings}: {name}",
       "states": {
         "whole": { "m": "intact", "f": "intact" },
@@ -1194,10 +1196,12 @@
       "clashes": {
         "title": "Clashes in turn {turn}",
         "score": "won: {won}, lost: {lost}",
+        "scoreDraws": "won: {won}, lost: {lost}, drawn: {drawn}",
         "alone": "No pair: {names}. Their orders count at full strength.",
         "own": {
           "won": "Your clash in turn {turn}: you beat {name}.",
           "lost": "Your clash in turn {turn}: {name} beats you.",
+          "draw": "Your clash in turn {turn}: a draw with {name}, so your order counted at full strength.",
           "alone": "In turn {turn} you had no pair, so your order counted at full strength."
         },
         "hint": "When both guilds stand on a section, you fight in pairs at the end of the turn, as in the Arena."
@@ -1218,13 +1222,15 @@
         "set": "Set champions",
         "sheet": {
           "title": "Guild champions",
-          "hint": "Choose five members and set their order. You can change them until the end of the turn.",
-          "save": "Save champions"
+          "hint": "Choose five members and set their order. They fight at the end of every turn until you change them, and you can change them until the end of the turn.",
+          "save": "Save champions",
+          "saved": "Champions saved."
         },
         "auto": "If nobody puts up champions by the end of the turn, the server draws them by lot from the members who gave at least one order in this siege.",
         "drawn": "The server drew the champions because nobody put them up.",
         "duels": "Duels in turn {turn}: {ours}:{theirs}",
         "duel": "{n}. {winner} beats {loser}",
+        "duelDraw": "{n}. A draw: {ours} and {theirs}.",
         "outcome": {
           "attack": { "won": "The Council Hall is taken!", "lost": "The Council Hall still holds." },
           "defend": { "won": "The Council Hall holds!", "lost": "The Council Hall is lost." }
@@ -1237,24 +1243,85 @@
         "summary": "{ready} of {count} ready",
         "donate": "Donate",
         "how": "A finished engine strengthens the orders on its sections. Members donate to it, each from their own resources.",
-        "mock": "This is only a mock-up for now: donations to the engines start together with the Sieges."
+        "sheet": {
+          "title": "Donate to {name}",
+          "have": "You have: {have}",
+          "rest": "To the end",
+          "send": "Donate",
+          "confirmTitle": "Donate to {name}?",
+          "confirmText": "You donate {amounts}. Donations do not come back.",
+          "enough": "There is already enough {what} for this build.",
+          "level": "Donations to engines and fortifications open for you at character level {level}."
+        },
+        "donated": "Donated to {name}: {amounts}.",
+        "built": { "attack": "Engine ready: {name}.", "defend": "Fortification ready: {name}." }
       },
       "rewards": {
-        "attack": "For taking the fort you will get Fame, chests and the enemy's banner.",
+        "attack": "For each ring you take you will get Fame and chests, and for the whole fort the enemy's banner too.",
         "defend": "For each ring you hold you will get Fame and chests."
       },
-      "week": "This week you attack the fort of {attack} (Monday to Wednesday), and from Thursday to Saturday you defend against {defend}. Sunday is free.",
+      "phaseDays": ["from Monday to Wednesday", "from Thursday to Saturday"],
+      "phaseStarts": ["on Monday at midnight", "on Thursday at midnight"],
+      "week": "This week you attack the fort of {attack} {attackDays} and defend against {defend} {defendDays}. Sunday is free.",
+      "none": {
+        "late": "Your guild was founded after this week's pairs were drawn. Its sieges start next Monday.",
+        "alone": "Sieges need at least two guilds. The game draws the pairs every Monday."
+      },
+      "noSide": {
+        "attack": "This week your guild besieges nobody.",
+        "defend": "This week nobody besieges your fort."
+      },
+      "waiting": {
+        "attack": "The siege starts {start}. Until then you can build siege engines.",
+        "defend": "The siege starts {start}. Until then you can put up fortifications."
+      },
+      "end": {
+        "title": "The siege is over",
+        "attack": {
+          "taken": "You took the fort of {rival}!",
+          "held": "The fort of {rival} held out. Rings taken: {rings} of {total}."
+        },
+        "defend": {
+          "taken": "{rival} took your fort.",
+          "held": "Your fort held out. Rings held: {rings} of {total}."
+        },
+        "void": "The siege is void because one of the guilds is gone.",
+        "fame": "Your guild gets {fame} Fame.",
+        "nothing": "This time your guild gets no Fame and no chests.",
+        "chests": "Your chests: {chests}, holding {gold} gold and {points}.",
+        "noChests": "Chests go to the members who gave at least one order in this siege or fought for the Council Hall.",
+        "banner": "The banner of {rival} will hang in your fort for {days} days."
+      },
+      "banner": "The captured banner of {guild} hangs in your fort until {date}.",
+      "chestForms": ["chest", "chests", "chests"],
+      "pointForms": ["System Point", "System Points", "System Points"],
       "how": [
-        "Every week your guild attacks once and defends once, each time against another guild. The attack runs from Monday to Wednesday, the defence from Thursday to Saturday, and Sunday is free.",
+        "Every week your guild attacks once and defends once, each time against another guild. The game draws the pairs every Monday, whatever the guilds' strength. A siege runs from Monday to Wednesday or from Thursday to Saturday, and Sunday is free.",
         "A turn lasts {hours} hours. In every turn each willing member gives one order: a section and a way. An order not given by the end of the turn is lost and does not carry over to the next.",
         "The other side's orders stay hidden until the turn ends. Then the game compares the strength of the attack and the defence on each section. Where the attack wins, the section loses durability, and without it, it falls.",
+        "Every way of attack beats something and loses to something: an assault beats repairs and loses to pitch, a volley beats pitch and loses to shields, and sapping beats shields and loses to repairs. Where the defence wins, repairs also patch the section's breaches.",
         "The fort has three rings: the walls with the Gate and the towers, the courtyard on two levels, and the Council Hall. Once all the sections of a ring have fallen, the fight moves on to the next.",
-        "Once the whole courtyard falls, the Council Hall is decided by champions' duels. Each guild puts up five, and if neither the leader nor a deputy does it by the end of the turn, the server draws them by lot. The duels take place at the end of every turn until the attackers take the Hall or the siege ends.",
+        "Once the whole courtyard falls, the Council Hall is decided by champions' duels. Each guild puts up five, and if neither the leader nor a deputy does it by the end of the turn, the server draws them by lot. The duels take place at the end of every turn until the attackers take the Hall or the siege ends. On a draw the Hall stays with the defenders.",
         "An order's strength grows with the character's level. How many of you came to a section and whether you coordinated counts too: several orders on one section weigh more than the same orders spread across the fort.",
         "At the end of a turn, on every section where both guilds stand, attackers and defenders fight in pairs, as in the Arena: the strongest against the strongest, the second against the second and so on. The winner's order counts at full strength and the loser's at half. Whoever has no pair does not fight, and their order counts at full strength. Scouting and Ruse do not fight.",
-        "Instead of fighting, you can send scouts: you will see how many enemies stand on the chosen section this turn. A ruse does the opposite: enemy scouts will see more of your people there than actually stand.",
-        "You build engines and fortifications together: every member donates their own resources. A finished engine strengthens the orders on its sections."
-      ]
+        "Instead of fighting, you can send scouts: you will see how many enemies stand on the chosen section at the moment you give the order. A ruse does the opposite: enemy scouts will see more of your people there than actually stand.",
+        "You build engines and fortifications together for every siege: every member from character level {level} donates their own resources. A finished engine strengthens the orders on its sections until the end of that siege.",
+        "Every ring brings Fame to the guild that took it or held it ({fame}). Whoever gave at least one order in the siege or fought for the Council Hall gets a chest for every such ring: gold that grows with the character's level and {points}. The guild that takes the whole fort hangs the enemy's banner in its own for {days} days."
+      ],
+      "errors": {
+        "noSiege": "Your guild has no such siege this week.",
+        "waiting": "The siege has not started yet.",
+        "ended": "This siege is already over.",
+        "broken": "This section is already taken.",
+        "noMachine": "There is no such engine or fortification.",
+        "built": "This build is already finished.",
+        "invalidAmount": "Enter a whole number, 0 or more.",
+        "nothing": "Enter how many resources you donate.",
+        "notEnough": "You only have {have}.",
+        "tooMuch": "This build takes at most {room} more.",
+        "noFight": "This fight can no longer be watched.",
+        "changed": "Something changed in the meantime. Try again."
+      }
     }
   },
   "fameChest": {
