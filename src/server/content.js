@@ -8,7 +8,7 @@
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
 import { areaDangers, areaUnlockLevel, bestiaryChest, buildContent, evolutionArt, landBestiaryChest, meetingChances, ordinaryMaterial, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
-import { arenaOn, buildingOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn, towerBoardOn } from './features.js';
+import { arenaOn, buildingOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
@@ -376,23 +376,6 @@ export function publicContent() {
     // the Bestia, the Próby, the Prośby Gildii, the Wymiana, the Skrzynia
     // and, where the guild wars are on (features.js), the Wojna.
     guildTabs: game.guilds.tabs.filter((tab) => tab.id !== 'war' || guildWarsOn()),
-    // The Wieże as a board instead of the cards, where TOWER_BOARD is on
-    // (src/client/tower-board.js): how many floors there are, how many come
-    // each month, and which floors hold an elite, a champion with its guard,
-    // champions at once and the chest (data/towers.json, board). Null where
-    // it is off: the Wieże have their cards.
-    towerBoard: towerBoardOn()
-      ? {
-          floors: game.towers.board.floors,
-          monthly: game.towers.board.monthly,
-          eliteEvery: game.towers.board.eliteEvery,
-          championEvery: game.towers.board.championEvery,
-          championsEvery: game.towers.board.championsEvery,
-          champions: game.towers.board.champions,
-          creatures: game.towers.board.creatures,
-          chestEvery: game.towers.chestEvery,
-        }
-      : null,
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,

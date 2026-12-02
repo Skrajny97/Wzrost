@@ -1,13 +1,11 @@
-// Screenshots of the Wieże as a board for the author's review page
-// (DECISIONS.md, "Nowe Wieże: przebudowa", 4; TOWER_BOARD, on in npm run
-// dev), in each of the tower's two looks (?towerArt=outside and
-// ?towerArt=inside, tower-board-art.js): the board as it opens, on the
+// Screenshots of the Wieże's board (tower-board.js; DECISIONS.md, "Nowe
+// Wieże: przebudowa", 4) for the author: the board as it opens, on the
 // character's next floor (a); scrolled to floor 100, the first of several
 // champions at once (b); the floor of a champion with its guard, floor 150,
 // tapped: its sheet on a phone, its panel beside the board on a computer
 // (c); and the Wieża Przymierzy, on its own next floor (d). Each on a phone
 // (390 × 844 at twice the pixels) and on computers (1366 × 768 and
-// 1920 × 1080), saved as <look>-<letter>-<size>.png; a sheet is taken with
+// 1920 × 1080), saved as <letter>-<size>.png; a sheet is taken with
 // the window as tall as the sheet, so that it shows whole. On each screen it
 // also looks, at the three sizes and at 320 and 430 px, for a page wider
 // than the screen and text out of its frame (as tools/layout-check.cjs
@@ -35,7 +33,6 @@ const BASE = args[0] ?? 'http://localhost:8787';
 const OUT = args[1] ?? path.join(process.cwd(), 'tower-board-shots');
 const sql = (command) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', command], { stdio: 'ignore' });
 
-const LOOKS = ['outside', 'inside'];
 const SIZES = [
   { id: '390', width: 390, height: 844, scale: 2, mobile: true },
   { id: '1366', width: 1366, height: 768, scale: 1, mobile: false },
@@ -169,76 +166,74 @@ async function main() {
     }
   };
 
-  for (const tower of LOOKS) {
-    for (const size of [...SIZES, ...CHECKED]) {
-      const keep = SIZES.includes(size);
-      const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale, isMobile: size.mobile, hasTouch: size.mobile, locale: 'pl-PL', timezoneId: 'Europe/Warsaw', storageState: storage });
-      const view = await context.newPage();
-      const errors = [];
-      view.on('pageerror', (error) => errors.push(error.message));
-      // The board fits the screen, so each is taken at the screen's size,
-      // once the pictures on it (the creatures' sprites) are in.
-      const shot = async (letter) => {
-        if (!keep || (ONLY && !ONLY.has(letter))) return;
-        await view.waitForFunction(() => [...document.images].every((image) => image.complete), null, { timeout: 10000 }).catch(() => {});
-        await view.screenshot({ path: path.join(OUT, `${tower}-${letter}-${size.id}.png`) });
-      };
-      let step = '';
-      try {
-        // (a) The board as it opens, on the character's next floor.
-        step = 'a';
-        await view.goto(`${BASE}/?towerArt=${tower}#/wieze`);
-        await view.locator('.tower-board-floor--next').first().waitFor({ timeout: 15000 });
-        await view.waitForTimeout(1500);
+  for (const size of [...SIZES, ...CHECKED]) {
+    const keep = SIZES.includes(size);
+    const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale, isMobile: size.mobile, hasTouch: size.mobile, locale: 'pl-PL', timezoneId: 'Europe/Warsaw', storageState: storage });
+    const view = await context.newPage();
+    const errors = [];
+    view.on('pageerror', (error) => errors.push(error.message));
+    // The board fits the screen, so each is taken at the screen's size,
+    // once the pictures on it (the creatures' sprites) are in.
+    const shot = async (letter) => {
+      if (!keep || (ONLY && !ONLY.has(letter))) return;
+      await view.waitForFunction(() => [...document.images].every((image) => image.complete), null, { timeout: 10000 }).catch(() => {});
+      await view.screenshot({ path: path.join(OUT, `${letter}-${size.id}.png`) });
+    };
+    let step = '';
+    try {
+      // (a) The board as it opens, on the character's next floor.
+      step = 'a';
+      await view.goto(`${BASE}/#/wieze`);
+      await view.locator('.tower-board-floor--next').first().waitFor({ timeout: 15000 });
+      await view.waitForTimeout(1500);
+      await closeSheets(view);
+      await look(view, size, 'plansza');
+      await shot('a');
+      // (b) Scrolled down to floor 100, of several champions at once.
+      step = 'b';
+      await view.evaluate(scrollToFloor, HUNDREDTH);
+      await view.locator(`.tower-board-floor[data-floor="${HUNDREDTH}"]`).waitFor({ timeout: 5000 });
+      await view.waitForTimeout(600);
+      await look(view, size, `piętro ${HUNDREDTH}`);
+      await shot('b');
+      // (c) Floor 150's champion with its guard: its sheet on a phone,
+      // its panel beside the board on a computer.
+      step = 'c';
+      await view.evaluate(scrollToFloor, CHAMPION);
+      const floor = view.locator(`.tower-board-floor[data-floor="${CHAMPION}"]`);
+      await floor.waitFor({ timeout: 5000 });
+      await view.waitForTimeout(400);
+      await floor.locator('.tower-board-plate').click();
+      if (size.mobile) {
+        await view.locator('#sheet[open] .tower-board-sheet .danger-row').first().waitFor({ timeout: 5000 });
+        await tallFor(view, size);
+        await look(view, size, `okienko piętra ${CHAMPION}`, '#sheet');
+        await shot('c');
+        await view.setViewportSize({ width: size.width, height: size.height });
         await closeSheets(view);
-        await look(view, size, `${tower} plansza`);
-        await shot('a');
-        // (b) Scrolled down to floor 100, of several champions at once.
-        step = 'b';
-        await view.evaluate(scrollToFloor, HUNDREDTH);
-        await view.locator(`.tower-board-floor[data-floor="${HUNDREDTH}"]`).waitFor({ timeout: 5000 });
-        await view.waitForTimeout(600);
-        await look(view, size, `${tower} piętro ${HUNDREDTH}`);
-        await shot('b');
-        // (c) Floor 150's champion with its guard: its sheet on a phone,
-        // its panel beside the board on a computer.
-        step = 'c';
-        await view.evaluate(scrollToFloor, CHAMPION);
-        const floor = view.locator(`.tower-board-floor[data-floor="${CHAMPION}"]`);
-        await floor.waitFor({ timeout: 5000 });
+      } else {
+        await view.locator(`.tower-board-panel .card-title:text("${CHAMPION}")`).waitFor({ timeout: 5000 });
         await view.waitForTimeout(400);
-        await floor.locator('.tower-board-plate').click();
-        if (size.mobile) {
-          await view.locator('#sheet[open] .tower-board-sheet .danger-row').first().waitFor({ timeout: 5000 });
-          await tallFor(view, size);
-          await look(view, size, `${tower} okienko piętra ${CHAMPION}`, '#sheet');
-          await shot('c');
-          await view.setViewportSize({ width: size.width, height: size.height });
-          await closeSheets(view);
-        } else {
-          await view.locator(`.tower-board-panel .card-title:text("${CHAMPION}")`).waitFor({ timeout: 5000 });
-          await view.waitForTimeout(400);
-          await look(view, size, `${tower} panel piętra ${CHAMPION}`);
-          await shot('c');
-        }
-        // (d) The Wieża Przymierzy, on its own next floor.
-        step = 'd';
-        await view.locator('.tower-board-switch [data-tower="party"]').click();
-        await view.locator('.tower-board-floor--next[data-floor="42"]').waitFor({ timeout: 5000 });
-        await view.waitForTimeout(800);
-        await look(view, size, `${tower} Wieża Przymierzy`);
-        await shot('d');
-      } catch (error) {
-        problems += 1;
-        console.log(`✖ ${tower} ${size.id} (${step}): ${error.message.split('\n').slice(0, 12).join(' | ')}`);
-        if (keep) await view.screenshot({ path: path.join(OUT, `error-${tower}-${size.id}.png`) }).catch(() => {});
+        await look(view, size, `panel piętra ${CHAMPION}`);
+        await shot('c');
       }
-      if (errors.length > 0) {
-        problems += errors.length;
-        console.log(`✖ ${tower} ${size.id}: błędy strony: ${errors.join(' | ')}`);
-      }
-      await context.close();
+      // (d) The Wieża Przymierzy, on its own next floor.
+      step = 'd';
+      await view.locator('.tower-board-switch [data-tower="party"]').click();
+      await view.locator('.tower-board-floor--next[data-floor="42"]').waitFor({ timeout: 5000 });
+      await view.waitForTimeout(800);
+      await look(view, size, 'Wieża Przymierzy');
+      await shot('d');
+    } catch (error) {
+      problems += 1;
+      console.log(`✖ ${size.id} (${step}): ${error.message.split('\n').slice(0, 12).join(' | ')}`);
+      if (keep) await view.screenshot({ path: path.join(OUT, `error-${size.id}.png`) }).catch(() => {});
     }
+    if (errors.length > 0) {
+      problems += errors.length;
+      console.log(`✖ ${size.id}: błędy strony: ${errors.join(' | ')}`);
+    }
+    await context.close();
   }
   await browser.close();
   console.log(problems === 0 ? `✔ Zrzuty w ${OUT}, bez problemów.` : `✖ Problemów: ${problems}. Zrzuty w ${OUT}.`);

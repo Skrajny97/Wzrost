@@ -214,7 +214,10 @@ export function trialText(kindId, count, content) {
 // character of `level`: of a level at most the kind's levelsBelow below
 // its own (floor 1 is of the towers' firstFloorLevel), so a high character
 // does not do the trial on the first floor (the author: 488 A); any floor
-// when the kind sets no such limit.
+// when the kind sets no such limit, as since the endless Wieże of
+// 2.12.2026 (DECISIONS.md, „Nowe Wieże: przebudowa”), whose floors grow
+// stronger faster than their level, so that from level 200 or so a climb
+// stops well below the floors of its own level.
 /**
  * @param {number} level
  * @param {Content} content

@@ -86,7 +86,6 @@ export * from './resident-relation.js';
 export * from './names.js';
 export * from './mentions.js';
 export * from './towers.js';
-export * from './tower-board-fixture.js';
 export * from './portals.js';
 export * from './labyrinth.js';
 export * from './core.js';

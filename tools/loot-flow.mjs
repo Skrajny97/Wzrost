@@ -233,11 +233,13 @@ function portals(player, assumptions, content) {
 }
 
 // The Wieże (towers.js): `towerWins` floors won a day at the edge of the
-// climb, each on a floor of the character's level: its materials
-// (towerMaterials) from the fights of a whole cycle of floors (every place,
-// the elites' laps and the champions' floors in turn), a champion's trophy
-// on one floor in championEvery, the chance of an item and the tower's
-// chest on one floor in chestEvery.
+// climb, each on the floor of the character's level (floor 1 is of the
+// towers' first level; since the endless Wieże of 2.12.2026 a climb stops
+// there or below, 1397 C, so this is the most it may bring): its materials
+// (towerMaterials, rarer by the floor) from the fights of the hundred
+// floors from it (every kind of floor in turn, a boss's among them), the
+// champions' trophies of those floors, one a floor (towerTrophyChampion),
+// the chance of an item and the tower's chest on one floor in chestEvery.
 function towers(player, assumptions, content) {
   const source = empty();
   const rules = content.towers;
@@ -245,14 +247,14 @@ function towers(player, assumptions, content) {
   const wins = assumptions.towerWins;
   const at = player.level - rules.firstFloorLevel + 1;
   const table = engine.towerMaterialRarities(at, content);
-  const cycle = content.areas.length * (rules.floors.eliteLapEvery ?? 1);
+  const cycle = rules.floors.bossEvery;
   const pieces = {};
   const trophies = {};
   for (let floor = at; floor < at + cycle; floor++) {
-    const plan = engine.towerFloor(floor, 'loot-flow', content);
+    const plan = engine.towerFloor(floor, content);
     addOdds(pieces, engine.towerMaterialOdds(floor, plan.encounter.members, content, table), 1 / cycle);
-    const material = plan.encounter.champion && engine.trophiesAt(player.level, content) ? content.materialsByMonster[engine.towerArea(floor, content).champion] : null;
-    if (material) addOdds(trophies, raisedOdds(material.rarity, player.level, content), 1 / cycle);
+    const champion = engine.towerTrophyChampion(plan.encounter);
+    if (champion && engine.trophiesAt(player.level, content)) addOdds(trophies, raisedOdds(content.materialsByMonster[champion].rarity, player.level, content), 1 / cycle);
   }
   addOdds(source.materials, pieces, wins * rules.loot.materials.pieces);
   addOdds(source.materials, trophies, wins);

@@ -21,12 +21,16 @@
       "The floor's door opens. Inside: {enemies}."
     ],
     "eliteStart": [
-      "The air thickens. Tower elite: {enemies}.",
-      "The floor falls silent. Tower elite: {enemies}."
+      "The air thickens. A Tower elite waits on this floor. Foes: {enemies}.",
+      "The floor falls silent. A Tower elite waits here. Foes: {enemies}."
     ],
     "championStart": [
-      "The flagstones tremble under heavy steps. Tower champion: {enemies}.",
-      "The whole Tower goes quiet and waits. The champion steps out: {enemies}."
+      "The flagstones tremble under heavy steps. The Tower champion and its guards: {enemies}.",
+      "The whole Tower goes quiet and waits. The champion steps out with its guards: {enemies}."
+    ],
+    "bossStart": [
+      "The whole Tower trembles. The Tower's champions step out: {enemies}.",
+      "Several champions step out of the dark at once: {enemies}."
     ],
     "chest": [
       "A Tower chest waits on this floor. Inside: {item}."

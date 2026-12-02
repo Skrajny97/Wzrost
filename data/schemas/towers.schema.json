@@ -3,7 +3,7 @@
   "title": "Wieże Systemu",
   "type": "object",
   "additionalProperties": false,
-  "required": ["towers", "floors", "firstFloorLevel", "strength", "rewardMinutes", "chestEvery", "loot", "texts"],
+  "required": ["towers", "floors", "firstFloorLevel", "levelCap", "strength", "group", "perFighter", "open", "rewardMinutes", "chestEvery", "loot", "texts"],
   "properties": {
     "$comment": { "type": "string" },
     "towers": {
@@ -19,40 +19,70 @@
           "place": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
           "members": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 }, "description": "Najmniej i najwięcej postaci graczy, licząc postać, która wchodzi." },
           "companions": { "type": "boolean", "description": "Czy wolne miejsca zajmują towarzysze z Kwater." },
-          "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 }, "description": "Najmniej i najwięcej walczących po stronie postaci, licząc graczy i towarzyszy (Wieża Drużyn od 10.11.2026 także z samymi towarzyszami)." }
+          "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 }, "description": "Najmniej i najwięcej walczących po stronie postaci, licząc graczy i towarzyszy (Wieża Przymierzy od 10.11.2026 także z samymi towarzyszami)." }
         }
       }
     },
     "floors": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["eliteEvery", "eliteLapEvery", "eliteChance", "championEvery"],
+      "required": ["size", "eliteEvery", "championEvery", "guards", "bossEvery", "bossChampions", "seed", "rerolls"],
+      "description": "Stały skład każdego piętra (1393 A), ten sam dla wszystkich graczy.",
       "properties": {
-        "eliteEvery": { "type": "integer", "minimum": 1 },
-        "eliteLapEvery": { "type": "integer", "minimum": 1, "description": "Stałe elity co eliteEvery piętro tylko w co eliteLapEvery okrążeniu regionów, od pierwszego (1: w każdym)." },
-        "eliteChance": { "type": "number", "minimum": 0, "maximum": 1 },
-        "championEvery": { "type": "integer", "minimum": 1 }
+        "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 }, "description": "Najmniej i najwięcej stworów zwykłego piętra; piętro elity ma elitę i od 1 do size[1] − 1 innych." },
+        "eliteEvery": { "type": "integer", "minimum": 1, "description": "Co tyle pięter wśród stworów jest elita." },
+        "championEvery": { "type": "integer", "minimum": 1, "description": "Co tyle pięter czeka czempion z obstawą." },
+        "guards": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 }, "description": "Najmniej i najwięcej stworów obstawy czempiona; na piętrze, które jest też piętrem elity, jeden z nich to elita." },
+        "bossEvery": { "type": "integer", "minimum": 1, "description": "Co tyle pięter czeka kilku czempionów naraz." },
+        "bossChampions": { "type": "integer", "minimum": 2, "description": "Ilu czempionów czeka na takim piętrze." },
+        "seed": { "type": "string", "minLength": 1, "description": "Ziarno losowania składów pięter." },
+        "rerolls": {
+          "type": "object",
+          "description": "Piętra losowane jeszcze raz, z numerem losowania: te, które przez cechy stworów wyszły dużo trudniejsze od pięter wokół (1397 C; tools/tower-walls.mjs).",
+          "propertyNames": { "pattern": "^[1-9][0-9]*$" },
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        }
       }
     },
-    "board": {
+    "firstFloorLevel": { "type": "integer", "minimum": 1, "description": "Poziom stworów piętra 1; każde kolejne piętro o jeden wyżej, najwyżej levelCap." },
+    "levelCap": { "type": "integer", "minimum": 1, "description": "Najwyższy poziom stworów Wież (1397 C)." },
+    "strength": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["floors", "monthly", "maxLevel", "creatures", "eliteEvery", "championEvery", "championsEvery", "champions"],
-      "description": "Nowe Wieże na makiecie planszy (TOWER_BOARD), zanim powstaną (1393–1400).",
+      "required": ["points", "tail"],
+      "description": "Siła Systemu na piętrze, mnożnik obrażeń i HP stworów (1397 C, krzywa C).",
       "properties": {
-        "$comment": { "type": "string" },
-        "floors": { "type": "integer", "minimum": 1, "description": "Pięter na start." },
-        "monthly": { "type": "integer", "minimum": 1, "description": "Ile nowych pięter dochodzi co miesiąc." },
-        "maxLevel": { "type": "integer", "minimum": 1, "description": "Najwyższy poziom piętra i jego stworów (1397 C)." },
-        "creatures": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 }, "description": "Najmniej i najwięcej stworów na piętrze, każdy z innej krainy." },
-        "eliteEvery": { "type": "integer", "minimum": 1, "description": "Co tyle pięter w składzie jest elita." },
-        "championEvery": { "type": "integer", "minimum": 1, "description": "Co tyle pięter czeka czempion z obstawą." },
-        "championsEvery": { "type": "integer", "minimum": 1, "description": "Co tyle pięter czeka kilku czempionów naraz." },
-        "champions": { "type": "integer", "minimum": 2, "description": "Ilu czempionów naraz co championsEvery pięter." }
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Punkty [piętro, siła], piętra rosnąco, siła nie maleje; między nimi log-liniowo, przed pierwszym jak w pierwszym.",
+          "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": [{ "type": "integer", "minimum": 1 }, { "type": "number", "exclusiveMinimum": 0 }] }
+        },
+        "tail": { "type": "number", "minimum": 0, "description": "O tyle siła rośnie z każdym piętrem za ostatnim punktem (0,005: ×1,005 na piętro)." }
       }
     },
-    "firstFloorLevel": { "type": "integer", "minimum": 1, "description": "Poziom piętra 1; każde kolejne piętro o jeden wyżej." },
-    "strength": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "O tyle System wzmacnia stwory w Wieżach: [obrażenia, HP]." },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["units", "reference"],
+      "description": "Jeden mnożnik grupy na piętro: √(units / U), U to wielkość grupy w stworach reference (HP do przebicia razy ciosy, które jeszcze padną).",
+      "properties": {
+        "units": { "type": "number", "exclusiveMinimum": 0 },
+        "reference": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Stwór miary (zwykły stwór z monsters.json)." }
+      }
+    },
+    "perFighter": { "type": "number", "minimum": 0, "description": "W Wieży Przymierzy stwory są o tyle silniejsze z każdym walczącym obok postaci (1400 B: 0,5, czyli 1,5 raza przy dwóch i 2 razy przy trzech)." },
+    "open": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["floors", "perMonth", "since"],
+      "description": "Ile pięter jest otwartych (1396 A): floors na start i perMonth więcej z początkiem każdego miesiąca od since (czas polski).",
+      "properties": {
+        "floors": { "type": "integer", "minimum": 1 },
+        "perMonth": { "type": "integer", "minimum": 0 },
+        "since": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$", "description": "Pierwszy miesiąc, który dokłada piętra (rok-miesiąc)." }
+      }
+    },
     "rewardMinutes": { "type": "integer", "minimum": 1 },
     "chestEvery": { "type": "integer", "minimum": 1 },
     "loot": {
@@ -70,30 +100,30 @@
             "rarities": {
               "type": "array",
               "minItems": 1,
-              "description": "Wagi rzadkości każdej sztuki od poziomu piętra fromLevel (najwyższy osiągnięty próg); nigdy poniżej rzadkości gatunku, więc pierwsza (najniższa) rzadkość progu to sztuka w rzadkości jej stwora, a wyższe od niej muszą być rzadsze od materiału każdego zwykłego stwora (pilnuje tego walidator), bo strona Wież podaje je jako szanse na rzadszy materiał.",
+              "description": "Wagi rzadkości każdej sztuki od piętra fromFloor (ostatni osiągnięty próg); nigdy poniżej rzadkości gatunku, więc pierwsza (najniższa) rzadkość progu to sztuka w rzadkości jej stwora, a wyższe od niej muszą być rzadsze od materiału każdego zwykłego stwora (pilnuje tego walidator), bo strona Wież podaje je jako szanse na rzadszy materiał.",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["fromLevel", "rarities"],
+                "required": ["fromFloor", "rarities"],
                 "properties": {
-                  "fromLevel": { "type": "integer", "minimum": 1 },
+                  "fromFloor": { "type": "integer", "minimum": 1 },
                   "rarities": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } }
                 }
               }
             }
           }
         },
-        "itemChance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Szansa, że wygrana da też przedmiot klasy postaci na poziomie piętra, o rzadkości z items." },
+        "itemChance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Szansa, że wygrana da też przedmiot klasy postaci na jej poziomie, o rzadkości z items." },
         "items": {
           "type": "array",
           "minItems": 1,
-          "description": "Wagi rzadkości przedmiotu Wieży (z itemChance i ze skrzyni co chestEvery pięter) od poziomu piętra fromLevel (najwyższy osiągnięty próg).",
+          "description": "Wagi rzadkości przedmiotu Wieży (z itemChance i ze skrzyni co chestEvery pięter) od piętra fromFloor (ostatni osiągnięty próg).",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["fromLevel", "rarities"],
+            "required": ["fromFloor", "rarities"],
             "properties": {
-              "fromLevel": { "type": "integer", "minimum": 1 },
+              "fromFloor": { "type": "integer", "minimum": 1 },
               "rarities": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } }
             }
           }
@@ -103,7 +133,7 @@
     "texts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["won", "lost", "defeat", "fightStart", "eliteStart", "championStart", "chest", "loot"],
+      "required": ["won", "lost", "defeat", "fightStart", "eliteStart", "championStart", "bossStart", "chest", "loot"],
       "properties": {
         "won": { "$ref": "#/definitions/variants" },
         "lost": { "$ref": "#/definitions/variants" },
@@ -111,6 +141,7 @@
         "fightStart": { "$ref": "#/definitions/variants", "description": "Początek walki na piętrze; {enemies}: przeciwnicy z poziomami." },
         "eliteStart": { "$ref": "#/definitions/variants" },
         "championStart": { "$ref": "#/definitions/variants" },
+        "bossStart": { "$ref": "#/definitions/variants", "description": "Początek walki na piętrze kilku czempionów." },
         "chest": { "$ref": "#/definitions/variants" },
         "loot": { "$ref": "#/definitions/variants", "description": "Przedmiot z łupów Wieży (itemChance); {item}: jego nazwa." }
       }

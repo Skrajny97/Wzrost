@@ -15,9 +15,7 @@
 // (src/server/weeks.js) give their effects where WEEKS is "on"; the API
 // tests turn them off, so a test's numbers do not hang on the week it runs
 // in. The guild wars (guild-wars.js) are only where GUILD_WARS is "on":
-// first on the test version. The Wieże as a board (TOWER_BOARD "on",
-// tower-board.js; DECISIONS.md, "Nowe Wieże: przebudowa", 4) only in local
-// work, for the mock-ups. The payments for Punkty Systemu (payments.js)
+// first on the test version. The payments for Punkty Systemu (payments.js)
 // are only where PAYMENTS names the gateway they go through ("test": the
 // tests' own, signed with PAYMENTS_TEST_SECRET); off everywhere else. The
 // env is the same for every request of a deployment, so the switches are
@@ -39,7 +37,6 @@ let english = false;
 let arena = false;
 let weeks = false;
 let guildWars = false;
-let towerBoard = false;
 let payments = '';
 let paymentsForAuthors = false;
 let labyrinth = false;
@@ -63,7 +60,6 @@ export function readFeatures(env) {
   arena = env.ARENA === 'on';
   weeks = env.WEEKS === 'on';
   guildWars = env.GUILD_WARS === 'on';
-  towerBoard = env.TOWER_BOARD === 'on';
   payments = typeof env.PAYMENTS === 'string' ? env.PAYMENTS.trim() : '';
   paymentsForAuthors = env.PAYMENTS_FOR === 'authors';
   labyrinth = env.LABYRINTH === 'on';
@@ -113,12 +109,6 @@ export const weeksOn = () => weeks;
 // on the test version. Off, nothing of them shows: not the Gildia's Wojna
 // tab, the routes, the evening's battles nor their Sława.
 export const guildWarsOn = () => guildWars;
-// The Wieże as a board (tower-board.js; DECISIONS.md, "Nowe Wieże:
-// przebudowa", 4): the new climb's floors on a tall tower instead of the
-// cards, where TOWER_BOARD is "on": only in local work (npm run dev) while
-// the author rates the mock-ups. Off, the Wieże have their cards as before
-// and the board's routes answer "not found".
-export const towerBoardOn = () => towerBoard;
 // The payments for Punkty Systemu (payments.js): the gateway they go through,
 // or '' where they are off. Off, nothing of them answers.
 export const paymentsProvider = () => payments;
