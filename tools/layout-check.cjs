@@ -38,7 +38,10 @@
 // with the longest line („od 250. poziomu klasy i od 300. poziomu postaci
 // albo klasy”). On each screen,
 // on the tabs TABS opens and in the sheets SHEETS opens over a screen (the
-// Ustawienia and "Zgłoś błąd", with a screenshot picked too), it looks for a
+// Ustawienia and "Zgłoś błąd", with a screenshot picked too; where the
+// Gildia is a board, GUILD_BOARD, the Skrzynia Sławy over it, the
+// Oblężenie's order sheet and a clash's playback, and the Sala Narad's
+// duel, ?siege=hall, with the champions' sheet), it looks for a
 // page wider than the screen (a sheet that scrolls sideways), text out of
 // its frame and elements past the right edge, and lists text cut with "…"
 // for a look. In a ranking's row a character's name has to show whole, or
@@ -127,7 +130,10 @@ const SCREENS = [
   '#/spolecznosc/slawa',
   '#/czat',
   '#/gildia',
+  '#/gildia/guild',
   '#/gildia/seat',
+  '#/gildia/shrine',
+  '#/gildia/siege',
   '#/gildia/expedition',
   '#/gildia/beast',
   '#/gildia/trials',
@@ -185,7 +191,10 @@ const TRANSLATED = new Set([
   '#/spolecznosc/slawa',
   '#/czat',
   '#/gildia',
+  '#/gildia/guild',
   '#/gildia/seat',
+  '#/gildia/shrine',
+  '#/gildia/siege',
   '#/gildia/expedition',
   '#/gildia/beast',
   '#/gildia/trials',
@@ -225,6 +234,8 @@ const FOLDS = {
   '#/portale': '.portal-toggle[aria-expanded="false"]',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
   '#/gildia/war': '.war details:not([open]) > summary',
+  // Who of the guild gave an order this turn and the siege's rules.
+  '#/gildia/siege': '.siege details:not([open]) > summary',
   // The Targowisko's item offers, each card with the frame of who of the
   // character's companions can wear it (1.12.2026, market.js wearersFrame).
   '#/osada/market': '.market-list .market-offer > details.profile-item:not([open]) > summary',
@@ -249,7 +260,11 @@ const TABS = {
   '#/spolecznosc/ranking': [said('Poziom Profesji'), GUILDS_TAB],
   // The Czat's Gildia tab, with its pinned message under the tabs (1.12.2026).
   '#/czat': [{ name: said('Gildia'), tap: '.chat-tab[data-channel="guild"]', wait: 1500 }],
-  '#/gildia': [MEMBERS.views.donations, MEMBERS.periods.all],
+  // The Ranking członków on the Gildia's part, which the board (GUILD_BOARD)
+  // has at #/gildia/guild and the tabs at #/gildia too.
+  '#/gildia/guild': [MEMBERS.views.donations, MEMBERS.periods.all],
+  // The Oblężenie Grodu's defence (guild-siege.js, where GUILD_BOARD is on).
+  '#/gildia/siege': [{ name: 'Nasza obrona', tap: '.siege-sides [data-side="defend"]' }],
   // The Kowadło's "Sortuj:" at its fifth order, Ulepszenie, and the bag in
   // "Zaznacz do sprzedaży" with an item marked and the bar at the bottom
   // (19.11.2026; their words in data/buildings.json).
@@ -815,6 +830,25 @@ async function main() {
     return canvas.toDataURL('image/png').split(',')[1];
   });
   const picture = { name: 'zrzut-ekranu.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') };
+  // Where the Gildia is a board (GUILD_BOARD, 1348 A): the Skrzynia Sławy's
+  // sheet from the Sława tygodnia over the board, and the Oblężenie's order
+  // sheet, on the character's order or with none (1376–1385), then the
+  // playback of the first clash of the turn before (1388 A). After the
+  // siege, the mock-up's third state, the attack at the Sala Narad
+  // (?siege=hall, 1388 C), with its "Jak to działa?" open and the sheet of
+  // the guild's champions from "Ustaw czempionów".
+  if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).guildBoard) {
+    SHEETS['#/gildia'] = [{ name: 'Skrzynia Sławy', tap: '.fame-strip', ready: '.fame-tiers', words: true }];
+    SHEETS['#/gildia/siege'] = [
+      { name: 'rozkaz', tap: '.siege-give, .siege-change', ready: '.siege-sheet-summary', words: true },
+      { name: 'starcie', anew: true, tap: '.siege-pair-watch', script: true, ready: '.arena', timeout: 15000, words: true },
+    ];
+    const hall = '?siege=hall#/gildia/siege';
+    SCREENS.splice(SCREENS.indexOf('#/gildia/siege') + 1, 0, hall);
+    TRANSLATED.add(hall);
+    FOLDS[hall] = '.siege details:not([open]) > summary';
+    SHEETS[hall] = [{ name: 'czempioni', tap: '.siege-champions-set', script: true, ready: '.siege-champions-sheet .siege-champions-save', words: true }];
+  }
   const storage = await first.storageState();
   // For the screens before the game: an account with two characters, both
   // with long names, and the longest login, signed in with the form. The
