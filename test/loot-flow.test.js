@@ -28,7 +28,7 @@ import {
   rollRarity,
   trialChest,
 } from '../src/engine/index.js';
-import { LEVELS, lootFlow } from '../tools/loot-flow.mjs';
+import { LEVELS, lootFlow, portalHeld, portalSeriesLoot, portalTopStage } from '../tools/loot-flow.mjs';
 import { content } from './helpers/content.js';
 
 const RARITIES = content.rarities.map((rarity) => rarity.id);
@@ -98,6 +98,42 @@ describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
   });
 });
 
+describe('the Portale (the author, 2.12.2026: „trzeba zrewidować Portale - czy nie dropią za dużo legendarnych, mitycznych i boskich materiałów i części”)', () => {
+  const top = RARITIES.slice(4);
+
+  test('a small part of the day\'s legendary or rarer: fewer such materials than the explorations bring, and practically no such parts', () => {
+    for (const level of LEVELS) {
+      const { sources, total } = flows[level];
+      const explorations = ['explore', 'explore-elite', 'explore-champion'].reduce((all, id) => all + sum(sources[id].materials, top), 0);
+      assert.ok(sum(sources.portals.materials, top) < explorations, `${level}: ${sum(sources.portals.materials, top)} vs ${explorations}`);
+      assert.ok(sum(sources.portals.parts, top) < 0.01 * sum(total.parts, top), `${level}: ${JSON.stringify(sources.portals.parts)}`);
+    }
+  });
+
+  test('a Portal Materiałów held on its best stage, swept every day with no new stage won, brings under half a legendary or rarer piece a day, and up to level 150 the day stays within its bounds', () => {
+    // Before 2.12.2026, held on stage 50 (the Serce Polany's epic creatures
+    // alone): 1.25 a day at every level, so 3.34 at level 60 and 4.85 at 150.
+    for (const level of LEVELS) assert.ok(sum(portalHeld(level, content).materials, top) < 0.5, `${level}: ${JSON.stringify(portalHeld(level, content))}`);
+    for (const [level, bound] of [[60, 3], [150, 4.5]]) {
+      const { sources, total } = flows[level];
+      const day = sum(total.materials, top) - sum(sources.portals.materials, top) + sum(portalHeld(level, content).materials, top);
+      assert.ok(day <= bound, `${level}: ${day}`);
+    }
+    // No stage pays legendary or rarer in more than one piece in ten, nor a
+    // part of the Portal Części in a thousand.
+    assert.ok(portalTopStage(portalById('materials', content), 500, content).share <= 0.1);
+    assert.ok(portalTopStage(portalById('parts', content), 500, content).share <= 0.001);
+  });
+
+  test('a series from stage 1 ("Do oporu" of a character new to the portals), once, brings fewer legendary or rarer materials than three days of every source', () => {
+    for (const level of LEVELS) {
+      const series = portalSeriesLoot(level, content);
+      assert.ok(sum(series.materials, top) < 3 * sum(flows[level].total.materials, top), `${level}: ${JSON.stringify(series.materials)}`);
+      assert.ok(sum(series.parts, top) < sum(flows[level].total.parts, top), `${level}: ${JSON.stringify(series.parts)}`);
+    }
+  });
+});
+
 describe('the draws the calculation counts with', () => {
   test('rarityWeights are the weights rollRarity draws by', () => {
     for (const [bonus, unique, points] of [[1, 1, 0], [3, 1.1, 0], [1.2, 1, 0.05]]) {
@@ -131,7 +167,9 @@ describe('the draws the calculation counts with', () => {
       const odds = portalPieceOdds(portal, stage, content);
       const counts = {};
       let pieces = 0;
-      for (let n = 0; n < 600; n++) {
+      // One piece an entry: enough of them for a share within 0.03 (since
+      // 2.12.2026 each piece's place is drawn too, from the stage's land).
+      for (let n = 0; n < 4000; n++) {
         for (const [key, count] of Object.entries(portalLoot(portal, stage, false, createRng(`portal${stage}:${n}`), content).materials)) {
           counts[parseStack(key).rarityId] = (counts[parseStack(key).rarityId] ?? 0) + count;
           pieces += count;
