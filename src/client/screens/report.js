@@ -242,6 +242,14 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       // blessing's choice and the next level wait, and the switch of the
       // report first.
       fresh && report.labyrinth && labyrinthSkip(),
+      // A tower's fresh report goes on at once, at its very top like a
+      // portal's next stage (the author, 2.12.2026: „do tych wież trzeba
+      // przycisk zrobić po raporcie od razu "Następny poziom"” and „ten
+      // przycisk ma być na górze raportu”, on a player's idea, since 0.5.93
+      // with no daily limit): after a win to the next floor, after a loss the
+      // same one again; the server picks the first floor not won yet. Not on
+      // an exploration, where the Wieże wait for the character (towers.js).
+      fresh && report.tower?.id && state.character.activity?.kind !== 'hunt' && towerClimb(report),
       report.portal?.companions?.length > 0 && h('p', { class: 'report-party', text: t('Z postacią: {names}.', { names: report.portal.companions.join(', ') }) }),
       report.labyrinth?.companions?.length > 0 && h('p', { class: 'report-party', text: t('Z postacią: {names}.', { names: report.labyrinth.companions.join(', ') }) }),
       report.tower &&
@@ -286,6 +294,26 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     showFight(selected);
     renderActions();
     if (report.system.length > 0 && firstPlayback) playSound('system');
+  }
+
+  function towerClimb(report) {
+    return h(
+      'div',
+      { class: 'report-next-stage report-next-floor' },
+      h('button', {
+        type: 'button',
+        class: 'button button--system',
+        'data-guide': 'report-next-floor',
+        text: report.tower.won ? t('Następny poziom') : t('Spróbuj jeszcze raz'),
+        onClick: (event) =>
+          withButton(event.currentTarget, async () => {
+            const { report: next } = await call('POST', '/api/towers/enter', { tower: report.tower.id });
+            reportCache.set(String(next.id), next);
+            state.freshReport = String(next.id);
+            navigate(`#/raport/${next.id}`);
+          }),
+      }),
+    );
   }
 
   // "Pomiń raport" and "Raport walki od razu" over a Labirynt's fight (the
@@ -839,32 +867,9 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     const held = Boolean(again) && introOver(character);
     fill(againBar, held ? again : null);
     againBar.hidden = !held;
-    // A tower's fresh report goes on at once (the author, 2.12.2026: „do
-    // tych wież trzeba przycisk zrobić po raporcie od razu "Następny
-    // poziom"”, on a player's idea, since 0.5.93 with no daily limit): after
-    // a win to the next floor, after a loss the same one again; the server
-    // picks the first floor not won yet. Not on an exploration, where the
-    // Wieże wait for the character (towers.js).
-    const climb =
-      report.tower?.id &&
-      state.freshReport === String(report.id) &&
-      character.activity?.kind !== 'hunt' &&
-      h('button', {
-        type: 'button',
-        class: 'button button--system',
-        text: report.tower.won ? t('Następny poziom') : t('Spróbuj jeszcze raz'),
-        onClick: (event) =>
-          withButton(event.currentTarget, async () => {
-            const { report: next } = await call('POST', '/api/towers/enter', { tower: report.tower.id });
-            reportCache.set(String(next.id), next);
-            state.freshReport = String(next.id);
-            navigate(`#/raport/${next.id}`);
-          }),
-      });
     fill(
       actionBox,
-      climb,
-      report.tower && h('a', { class: `button ${climb ? 'button--world' : 'button--system'}`, href: '#/wieze', text: t('Wróć do Wież') }),
+      report.tower && h('a', { class: 'button button--system', href: '#/wieze', text: t('Wróć do Wież') }),
       // A room of the Labirynt goes back to its board, where the next room
       // waits (labyrinth.js; the code review, 13.11.2026: it led to the
       // Sala prób's door, a tap away from the board); a trial to the trials,

@@ -1675,7 +1675,7 @@
     },
     "0.5.96": {
       "title": "Version 0.5.96",
-      "body": "- Forms with summons now hit weaker themselves, but their summons are stronger, and for eight forms they come more often or stay longer. For example, the Lich now summons its knight every 8 moves instead of every 11. In the Arena and on explorations these forms are as strong as before.\n- This applies to 16 forms: the Arcanist, Druid, Archdruid, Elder Druid, Father of the Wilds, Creator of Elements, Huntmaster, Ruler of the Wilds, Lord of Beasts, God of the Hunt, Poisoner, Necromancer, Lich, King of Navia, Emperor of Nav and Sword of Heaven.\n- Towers: after a win the report has a “Next floor” button, and after a loss “Try again”, so you go on without going back to the Towers."
+      "body": "- Forms with summons now hit weaker themselves, but their summons are stronger, and for eight forms they come more often or stay longer. For example, the Lich now summons its knight every 8 moves instead of every 11. In the Arena and on explorations these forms are as strong as before.\n- This applies to 16 forms: the Arcanist, Druid, Archdruid, Elder Druid, Father of the Wilds, Creator of Elements, Huntmaster, Ruler of the Wilds, Lord of Beasts, God of the Hunt, Poisoner, Necromancer, Lich, King of Navia, Emperor of Nav and Sword of Heaven.\n- Towers: after a win the top of the report has a “Next floor” button, and after a loss “Try again”, so you go on without going back to the Towers."
     }
   }
 }
