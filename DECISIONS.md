@@ -3384,6 +3384,23 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Kamienny Tron i Portal Materiałów (1419 A, 1420 B, 1421 A, 0.6.5, 2.12.2026)
+
+Moderator (poz. 196) w czacie gry: czempion Kamiennego Tronu (Stolem) to „cienias” przy elicie (Gryf), bo elita kładzie cały zespół, a czempion nikogo. Autor: „do sprawdzenia elita i czempion”. Autor o Portalach: „Przy okazji - trzeba zrewidować Portale - czy nie dropią za dużo legendarnych, mitycznych i boskich materiałów i częsci”.
+
+1. **Kamienny Tron (1419 A).** Błędu nie było. Stolem miał 3,4 raza więcej HP niż Gryf, ale bił o połowę słabiej i bez efektów, więc mocny zespół, który leczy albo unieruchamia, nikogo przy nim nie tracił. Gryf bije w tylną linię i zadaje krwawienie, którego zbroja nie zmniejsza. Pomiar: postać na 196. poziomie (poziom klasy 226), 15 form, po 3000 walk na przypadek, sama, z towarzyszami i w przymierzu.
+   - Stolem bije mocniej, a ma mniej HP: `damageFactor` 0,684 → 1,2, `hpFactor` 2,374 → 1,45 (`data/monsters.json`). Walka trwa 4,2 zamiast 6,9 rundy, a z towarzyszami ktoś pada w 18,3% walk, tak jak przy Gryfie (18,5%).
+   - Uboczne skutki: karta Stolema w Talii Systemu ma 14/41 zamiast 10/56, a w tygodniu, gdy Bestią Gildii jest Stolem, jeden atak zada mu o 35–44% mniej obrażeń, bo Stolem szybciej powala.
+   - Testy w `test/bald-mountains.test.js`. (B, słabszy Gryf jak przed 1169 B, i C, A z B razem, odrzucone.)
+2. **Czempioni a unieruchamianie (1420 B).** Pięć form, które leczą albo unieruchamiają (Lodowy Król, Arcydruid, Prorok, Święty, Pogromca Hord), i przy A nie traci nikogo przy Stolemie: przy Lodowym Królu Stolem robi 0,9 ruchu na walkę. Zostaje jak jest, bo to siła tych form. (A, czempioni odpierają połowę każdego unieruchomienia, odrzucone: wszyscy czempioni byliby dużo trudniejsi, także w Wieżach, Labiryncie i na Bestii Gildii.)
+3. **Portal Materiałów z całej krainy (1421 A).** Średnio Portale dawały tyle, ile zaplanowano w 0.5.91: 3–9% legendarnych, mitycznych i boskich materiałów dnia (na 60. poziomie 20%), a części tej rzadkości najwyżej 0,6% (te dają rozbiórka i zadania). Za dużo było w dwóch miejscach:
+   - na ostatnim stopniu każdej krainy co 7. materiał był legendarny albo rzadszy (na stopniach 46–50 co 4.), bo ostatnie miejsce krainy ma same stwory unikalne i epickie;
+   - gracz, który zatrzymał się na stopniu 50 (Serce Polany, same stwory epickie) i tylko go czyścił, dostawał 1,25 takiego materiału dziennie na każdym poziomie, 3–5 razy więcej niż z Wież na poziomach 60–100.
+   - Teraz każda sztuka pochodzi z jednego z 5 miejsc krainy stopnia, losowanego po równo (`from: "land"` w `data/portals.json`, `portalPlaces` w `src/engine/portals.js`), jak w skrzyniach Gildii i Postrachu Krainy. Na stopniu jest najwyżej 7,5% legendarnych i rzadszych sztuk (było do 25%), stopień 50 daje 0,38 dziennie, a cała kraina razem tyle samo co przedtem. Części bez zmian.
+   - Opis Portalu: „Za wygraną zgarniesz materiały stworów ze stopnia i z pobliskich stopni.”, a na karcie „materiały stworów ×{count}”.
+   - Pomiar: `tools/loot-flow.mjs --portals` (realistyczny gracz czyści oba Portale po 5 razy dziennie na stopniu swojego poziomu i wygrywa nowe stopnie). (B, rzadsze sztuki o połowę rzadziej w obu Portalach, odrzucone: skoki na ostatnich stopniach zostawały. C, nic powyżej epickiego, odrzucone: na 150. poziomie legendarnych byłoby mniej niż 2 razy więcej niż mitycznych.)
+4. **Liczby dzienne do Podboju (1417).** Ze wszystkich źródeł razem (Wieże liczone jako 15 wygranych dziennie) postać zdobywa dziennie materiałów legendarnych / mitycznych / boskich: na 150. poziomie 2,2 / 1 / 0,6, na 250. 3,3 / 1,35 / 0,95, na 400. 4 / 1,7 / 1.
+
 ## Ramka towarzyszy w plecaku (1405 A, 1409 A, 2.12.2026)
 
 Gracz (poz. 252): „Moglbys zrobic zeby u towarzyszy bylo widac jaki przedmiot im wymienic z plecaka? Zeby podswietlalo sie czy cos”. Autor: „Zrób ramkę w plecaku wokół dostępnych przedmiotów dla towarzyszy … i niech tego samego koloru będzie info wszędzie że Towarzysz może założyć”.
