@@ -3384,6 +3384,22 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nowa Gildia: Podbój (1415–1418, 2.12.2026)
+
+Autor: „Myślę, że brakuje jeszcze jakiejś jednej aktywności i będzie można wtedy wdrażać nowe Gildie. Chodzi o aktywność typu Podbój jakichś miejsc, terytorialnie na jakiejś osobnej mapie, gdzie jedna rzecz generuje materiały, druga części i różne takie unikalne rzeczy w wysokich stopniach rzadkości jak gildia utrzyma dane terytorium przez jakiś czas to wtedy każdy członek dostaje 1 sztukę jakiegoś materiału mitycznego nawet czy boskiego itp.” Podbój jest częścią nowego modułu gildii i trafi do gry dopiero za zgodą autora.
+
+1. **Jak się zdobywa terytorium (1415 C).** Niczyje terytorium pilnuje strażnik Systemu, którego członkowie gildii biją na wspólny pasek HP, jak Bestię Gildii. Gildia, która go pokona, bierze terytorium. Inne gildie mogą je odbić, pokonując echa jego obrońców. (A, rozkazy w niedzielę jak w Oblężeniu, i B, wpływ z wypraw przez cały tydzień, odrzucone.)
+2. **Mapa (1416 A).** „Ziemie Niczyje”: 9 rodzajów terytoriów, każdy z innym łupem, np. kopalnia (kamienie szlachetne i kruszce), puszcza (drewno i zioła), kuźnia runiczna (części), kamieniołom (kamień i ruda), ołtarz pradawnych (materiały stworów), skarbiec (złoto). Osobna plansza z PixelLab, jak plac grodu. (B, 3 pierścienie z sercem mapy, odrzucone.)
+3. **Nagrody (1417, uwaga autora).** „każdy członek dostaje paczkę łupu terytorium w zależności jak długo jego gildia włada danym terytorium (maksymalnie 1 dobę, później automatyczny reset terytorium)”. Łup rośnie więc z czasem władania, najwyżej do doby, a potem terytorium samo wraca do Systemu. (A, paczka co dzień i mityczny materiał za 2 niedziele, boski za 4; B, łup do skarbca gildii; C, tylko nagroda za utrzymanie, odrzucone.) Ile łupu na godzinę i kiedy mityczny albo boski materiał, przyjdzie z makietami jako warianty. Dla porównania (pomiar z 2.12.2026, wszystkie źródła razem, Wieże liczone jako 15 wygranych dziennie) postać zdobywa dziennie materiałów legendarnych / mitycznych / boskich: na 150. poziomie 2,2 / 1 / 0,6, na 250. 3,3 / 1,35 / 0,95, na 400. 4 / 1,7 / 1.
+4. **Ile terytoriów (1418 A).** Gildia trzyma najwyżej 3 terytoria naraz. Uwaga autora: „ilość dublowanych terytoriów powinna się skalować wraz z ilością istniejacych gildii, czyli im wiecej gildii tym wiecej kopii każdego terytorium, tylko dobrze ustawione”. Każdy rodzaj terytorium ma więc kilka kopii, a ich liczba rośnie z liczbą gildii. (B, bez limitu, ale z malejącym łupem, i C, limit z Laboratorium, odrzucone.)
+
+## Towarzysz: lepszy przedmiot w plecaku (0.6.6, 2.12.2026)
+
+Autor: „Niech na karcie towarzysza na magentowy kolor podświetla się ikonka slotu nawet gdy ten ma coś założone w nim, ale tylko wtedy gdy do założenia jest coś lepszego”.
+
+1. **Kiedy:** w plecaku jest przedmiot, który towarzysz może założyć teraz (`companionWearBlock`), i jest lepszy niż to, co nosi w tym miejscu: tak jak „lepiej” przy przedmiotach postaci (`equipVerdict`, wzdłuż ścieżki klasy, na poziomach postaci), czyli coś rośnie i nic nie spada. Przy „mieszanym” (coś rośnie, coś spada) miejsce nie świeci. Serwer liczy to przy widoku Kwater (`better`, `companionBetterSlots`).
+2. **Jak:** zajęte miejsce dostaje cztery krótkie rogi w kolorze towarzyszy, takie jak przedmioty w plecaku (1409 A), więc ramka rzadkości przedmiotu zostaje. Puste miejsce, na które jest coś w plecaku, świeci jak dotąd (1405 A). Czytnik ekranu dostaje dopisek „w plecaku jest coś lepszego”.
+
 ## Kamienny Tron i Portal Materiałów (1419 A, 1420 B, 1421 A, 0.6.5, 2.12.2026)
 
 Moderator (poz. 196) w czacie gry: czempion Kamiennego Tronu (Stolem) to „cienias” przy elicie (Gryf), bo elita kładzie cały zespół, a czempion nikogo. Autor: „do sprawdzenia elita i czempion”. Autor o Portalach: „Przy okazji - trzeba zrewidować Portale - czy nie dropią za dużo legendarnych, mitycznych i boskich materiałów i częsci”.
