@@ -338,13 +338,14 @@
     }
   },
   "chronicle": {
-    "$comment": "Kronika Gildii (1195 A, przyjęta przez autora na stronie ocen 19.11.2026; src/server/guild-chronicle.js; DECISIONS.md, „Kronika Gildii w czacie”): krótkie linijki [ SYSTEM ] w kanale Gildia na czacie o dużych chwilach gildii, dwie, trzy dziennie, bez stukania: upadek Bestii i strażnika Wyprawy z imieniem postaci, która zadała ostatni cios, nowy próg Prób, nowy poziom budynku Siedziby, wynik wieczoru ligi, nowy członek, początek zbiórki (rally), a w poniedziałek Bohaterowie tygodnia (heroes, 1198 A, każdy wpis jak hero), sztandary gildii w krainach (banner przy jednej krainie, banners przy kilku; 1200 A) i opiekun tygodnia z Kąciny (patron, a patronNone, gdy w zeszłym tygodniu nikt nie zagłosował; 1201 A), a także zakup tytułu Strażnika Sztandaru w Kramie (warden, wardenFemale; 1202 A). Linijka pamięta swój klucz i liczby, więc każdy czyta ją w swoim języku: {monster} to nazwa stwora, {building} budynku Siedziby, {until} godzina czasu polskiego, {heroes} wyróżnienia z imionami (dla kobiet żeńskie nazwy), {timePoints} Punkty Czasu nagrody, {lands} nazwy krain, {god} bóg w dopełniaczu, a {bonus} jego premia. Każde wydarzenie pisze się raz. Linijki Systemu nikogo nie oznaczają i nie dają powiadomień na telefon. texts: słowa linijek; {…} wypełnia gra.",
+    "$comment": "Kronika Gildii (1195 A, przyjęta przez autora na stronie ocen 19.11.2026; src/server/guild-chronicle.js; DECISIONS.md, „Kronika Gildii w czacie”): krótkie linijki [ SYSTEM ] w kanale Gildia na czacie o dużych chwilach gildii, dwie, trzy dziennie, bez stukania: upadek Bestii i strażnika Wyprawy z imieniem postaci, która zadała ostatni cios, nowy próg Prób, nowy poziom budynku Siedziby albo technologii Laboratorium, wynik wieczoru ligi, nowy członek, początek zbiórki (rally), a w poniedziałek Bohaterowie tygodnia (heroes, 1198 A, każdy wpis jak hero), sztandary gildii w krainach (banner przy jednej krainie, banners przy kilku; 1200 A) i opiekun tygodnia z Kąciny (patron, a patronNone, gdy w zeszłym tygodniu nikt nie zagłosował; 1201 A), a także zakup tytułu Strażnika Sztandaru w Kramie (warden, wardenFemale; 1202 A). Linijka pamięta swój klucz i liczby, więc każdy czyta ją w swoim języku: {monster} to nazwa stwora, {building} budynku Siedziby, {technology} technologii Laboratorium, {until} godzina czasu polskiego, {heroes} wyróżnienia z imionami (dla kobiet żeńskie nazwy), {timePoints} Punkty Czasu nagrody, {lands} nazwy krain, {god} bóg w dopełniaczu, a {bonus} jego premia. Każde wydarzenie pisze się raz. Linijki Systemu nikogo nie oznaczają i nie dają powiadomień na telefon. texts: słowa linijek; {…} wypełnia gra.",
     "texts": {
       "beastFell": "Bestia padła: {monster}. Ostatni cios: {name}.",
       "guardianFell": "Strażnik etapu {stage} Wyprawy padł: {monster}. Ostatni cios: {name}.",
       "guardianLast": "Strażnik etapu {stage} Wyprawy padł: {monster}. Ostatni cios: {name}. Trasa tygodnia przebyta!",
       "trials": "Próby Gildii: próg {threshold} z {thresholds} osiągnięty.",
       "seat": "Siedziba: {building} wchodzi na {level}. poziom.",
+      "laboratory": "Laboratorium: {technology} wchodzi na {level}. poziom.",
       "warWon": "Wieczór ligi: wygrana z [{tag}] {guild}, walki {won}:{lost}.",
       "warLost": "Wieczór ligi: przegrana z [{tag}] {guild}, walki {won}:{lost}.",
       "warDraw": "Wieczór ligi: remis z [{tag}] {guild}, walki {won}:{lost}.",
@@ -1193,7 +1194,7 @@
     }
   },
   "laboratory": {
-    "$comment": "Laboratorium Gildii (1349 A, 1354, 1387.2; makieta, src/server/guild-board.js): siedem technologii (technologies), po kolei, każda z premią dla każdego członka gildii i z poziomami do maxLevel. Technologia o id budynku Siedziby (seat.buildings) przejmuje jego poziomy i zasady (zasób, premię i jej opis) pod własną nazwą: Taktyka po Sztandarze, Kupiectwo po Skarbcu, Kowalstwo po Kuźni Gildii i Tropienie po Domu Zwiadowców. Nowa technologia ma własne zasady: resource (id z resources.json), bonus (work: szybsza praca profesji, camp: więcej zasobów z Obozu, class-xp: więcej XP klasy), perLevel i effect ({value}: procent na danym poziomie). Każda ma name, accusative (biernik: „wpłać na Taktykę”) i art: ikonę 48 × 48 z PixelLab (src/client/art/laboratory/<art>.png), pokazaną dwa razy większą zamiast obrazka budynku. Do 10. poziomu koszt i premia jak w Siedzibie; od boostFrom każdy poziom kosztuje costGrowth razy tyle, co poprzedni, a premia rośnie o bonusShare tego, co technologia dawała na poziom do 10. Tropienie od boostFrom daje drugą premię, scoutsMaterials (perLevel za każdy poziom od boostFrom). texts: słowa Laboratorium, które różnią się od słów Siedziby (seat.texts), także tylko po angielsku (donateTitle: nazwa technologii bez „the”); {…} wypełnia gra.",
+    "$comment": "Laboratorium Gildii (1349 A, 1354, 1387.2, 1390; src/engine/guild-laboratory.js, src/server/guild-lab.js, src/client/guild-seat.js; DECISIONS.md, „Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica”), tylko tam, gdzie GUILD_BOARD jest włączone, w miejsce Siedziby (seat). Siedem technologii (technologies), po kolei, każda z premią dla każdego członka gildii i z poziomami do maxLevel. Technologia o id budynku Siedziby (seat.buildings) jest tym budynkiem pod własną nazwą i ikoną: ma jego zasób, premię i jej opis oraz jego poziomy, bo poziom wynika z tych samych wpłat (wiersze guild_seat po id) i do 10. poziomu z tych samych kosztów. Taktyka to dawny Sztandar, Kupiectwo Skarbiec, Kowalstwo Kuźnia Gildii, a Tropienie Dom Zwiadowców. Nowa technologia ma własne zasady: resource (id z resources.json), bonus (work: praca w profesjach szybciej, postaci i Awatara, bo jej czas mija o tyle szybciej, a wynik zostaje ten sam; camp: więcej zasobów z budynków Obozu przy zbieraniu, bez złota Stawu Midasa; class-xp: więcej XP klasy z walk wypraw), perLevel i effect ({value}: procent na danym poziomie). Każda ma name, accusative (biernik: „wpłać na Taktykę”) i art: ikonę 48 × 48 z PixelLab (src/client/art/laboratory/<art>.png), pokazaną dwa razy większą zamiast obrazka budynku. Do 10. poziomu koszt i premia jak w Siedzibie; od boostFrom każdy poziom kosztuje costGrowth razy tyle, co poziom przed boostFrom za każdy poziom ponad niego (złoto do pełnych 100, zasób do pełnych 10), a premia rośnie o bonusShare tego, co technologia dawała na poziom do 10. Tropienie od boostFrom daje drugą premię, scoutsMaterials: szanse sztuki materiału o rzadkość lub więcej wyżej niż jej gatunek razy (1 + perLevel za każdy poziom od boostFrom). Kowalstwo z upustem Bractwa Kowali obniża cenę Kowadła najwyżej o połowę (1 − balance.upgrades.sellRefund), żeby na ulepszaniu nie dało się zarobić. Wyprawa bierze premie z chwili wyruszenia, Kowadło z chwili ulepszania, praca w profesji z chwili jej początku, a budynki Obozu z chwili zbierania. texts: słowa Laboratorium, które różnią się od słów Siedziby (seat.texts), także tylko po angielsku (donateTitle, donated i raised: nazwa technologii bez „the”); report, reportMaterials i reportClassXp to linijka raportu wyprawy o premiach technologii; {…} wypełnia gra.",
     "maxLevel": 30,
     "boostFrom": 11,
     "costGrowth": 1.35,
@@ -1203,9 +1204,9 @@
       { "id": "guild-treasury", "name": "Kupiectwo", "accusative": "Kupiectwo", "art": "commerce" },
       { "id": "guild-forge", "name": "Kowalstwo", "accusative": "Kowalstwo", "art": "smithing" },
       { "id": "scouts-house", "name": "Tropienie", "accusative": "Tropienie", "art": "tracking" },
-      { "id": "workshop", "name": "Mechanika", "accusative": "Mechanikę", "art": "mechanics", "resource": "iron-ore", "bonus": "work", "perLevel": 0.01, "effect": "praca w profesjach {value}% szybciej" },
-      { "id": "granary", "name": "Gospodarka", "accusative": "Gospodarkę", "art": "economy", "resource": "wood", "bonus": "camp", "perLevel": 0.01, "effect": "+{value}% zasobów z budynków Obozu" },
-      { "id": "training-hall", "name": "Szkolenie", "accusative": "Szkolenie", "art": "training", "resource": "stone", "bonus": "class-xp", "perLevel": 0.01, "effect": "+{value}% XP klasy" }
+      { "id": "mechanics", "name": "Mechanika", "accusative": "Mechanikę", "art": "mechanics", "resource": "iron-ore", "bonus": "work", "perLevel": 0.01, "effect": "praca w profesjach {value}% szybciej" },
+      { "id": "economy", "name": "Gospodarka", "accusative": "Gospodarkę", "art": "economy", "resource": "wood", "bonus": "camp", "perLevel": 0.01, "effect": "+{value}% zasobów z budynków Obozu" },
+      { "id": "training", "name": "Szkolenie", "accusative": "Szkolenie", "art": "training", "resource": "stone", "bonus": "class-xp", "perLevel": 0.01, "effect": "+{value}% XP klasy z wypraw" }
     ],
     "scoutsMaterials": {
       "perLevel": 0.01,
@@ -1221,8 +1222,9 @@
         "Pierwszy poziom kosztuje {firstGold} złota i {firstResource} sztuk zasobu. Od {boost}. poziomu każdy kolejny jest o {growth}% droższy od poprzedniego, aż do {lastGold} złota i {lastResource} sztuk na {max}. poziomie.",
         "Do 10. poziomu każdy poziom technologii dodaje tyle samo premii, a od {boost}. poziomu po połowie tego.",
         "Tropienie od {boost}. poziomu daje dwie premie: rzadsze przedmioty z wypraw, jak dotąd, i do tego większą szansę na rzadsze materiały ze stworów.",
+        "Kowalstwo razem z Bractwem Kowali obniża cenę Kowadła najwyżej o połowę.",
         "Lider i zastępcy mogą oznaczyć technologie jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
-        "Premie działają u każdego członka gildii. Wyprawa bierze je z chwili wyruszenia, Kowadło z chwili ulepszania, a praca w profesji z chwili jej początku. Po wyjściu z gildii premie znikają."
+        "Premie działają u każdego członka gildii. Wyprawa bierze je z chwili wyruszenia, Kowadło z chwili ulepszania, praca w profesji z chwili jej początku, a budynki Obozu z chwili zbierania. Po wyjściu z gildii premie znikają."
       ],
       "noBonuses": "Laboratorium nie daje jeszcze premii. Pierwszy poziom każdej technologii da premię wszystkim członkom.",
       "top": "Najwyższy poziom. Na tę technologię nie trzeba już wpłacać.",
@@ -1231,8 +1233,19 @@
       "enough": "{what} na tę technologię starczy już do najwyższego poziomu.",
       "donateTitle": "Wpłacić na {name}?",
       "donateLevel": "Wpłaty na Laboratorium otworzą się dla Ciebie na {level}. poziomie postaci.",
+      "donated": "Wpłata na {name}: {amounts}.",
+      "raised": "{name} wchodzi na {level}. poziom!",
       "noGuild": "Laboratorium rozwijają członkowie gildii. Dołącz do gildii albo załóż własną.",
-      "mock": "To na razie makieta: wpłaty ruszą razem z Laboratorium."
+      "report": "Technologie Twojej gildii: {bonuses} z wyprawy.",
+      "reportMaterials": "+{value}% szans na rzadsze materiały",
+      "reportClassXp": "+{value}% XP klasy",
+      "errors": {
+        "noBuilding": "Nie ma takiej technologii.",
+        "top": "Ta technologia ma już najwyższy poziom.",
+        "tooMuch": "Ta technologia przyjmie jeszcze najwyżej {room}.",
+        "notAllowed": "Technologie oznacza lider albo zastępca.",
+        "invalidMark": "Wybierz, czy technologia ma być preferowana."
+      }
     }
   },
   "siege": {
@@ -1411,13 +1424,13 @@
     }
   },
   "fameChest": {
-    "$comment": "Skrzynia Sławy (1385 A; makieta, src/server/guild-board.js, src/client/guild-fame-chest.js). Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie albo rozkaz w Oblężeniu), dostaje Skrzynię Sławy. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, points Punktów Systemu, materials materiały danej rzadkości, item przedmiot: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny; contents to samo słowami). Każda skrzynia ma też złoto, które rośnie z poziomem postaci. Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot z V progu lowLevel.item. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
+    "$comment": "Skrzynia Sławy (1385 A, 1387.7; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js; DECISIONS.md, „Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica”), tylko tam, gdzie GUILD_BOARD jest włączone. Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie albo rozkaz w Oblężeniu), otwiera raz Skrzynię Sławy za ten tydzień, do niedzieli. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia, zapisana w poniedziałek (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, points Punktów Systemu, gold złoto: base + perLevel × poziom postaci, materials materiały danej rzadkości, każda sztuka materiałem zwykłego stwora z krain, które otworzył poziom klasy postaci, item przedmiot klasy postaci na jej poziomie: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny z tych wag; contents to samo słowami). Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot z V progu lowLevel.item. Przedmiot potrzebuje miejsca w plecaku. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
     "tiers": [
-      { "id": "1", "fame": 100, "points": 10, "materials": [{ "rarity": "epic", "count": 3 }], "contents": "3 materiały epickie" },
-      { "id": "2", "fame": 250, "points": 20, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 1 }], "contents": "4 materiały epickie i 1 legendarny" },
-      { "id": "3", "fame": 500, "points": 35, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 2 }], "contents": "4 materiały epickie i 2 legendarne" },
-      { "id": "4", "fame": 1000, "points": 50, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 1 }], "item": "champion", "contents": "3 materiały legendarne i 1 mityczny oraz przedmiot czempiona" },
-      { "id": "5", "fame": 2000, "points": 75, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "item": "legendary", "contents": "3 materiały legendarne, 2 mityczne i 1 boski oraz przedmiot co najmniej legendarny" }
+      { "id": "1", "fame": 100, "points": 10, "gold": { "base": 50, "perLevel": 20 }, "materials": [{ "rarity": "epic", "count": 3 }], "contents": "3 materiały epickie" },
+      { "id": "2", "fame": 250, "points": 20, "gold": { "base": 100, "perLevel": 40 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 1 }], "contents": "4 materiały epickie i 1 legendarny" },
+      { "id": "3", "fame": 500, "points": 35, "gold": { "base": 150, "perLevel": 60 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 2 }], "contents": "4 materiały epickie i 2 legendarne" },
+      { "id": "4", "fame": 1000, "points": 50, "gold": { "base": 250, "perLevel": 100 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 1 }], "item": "champion", "contents": "3 materiały legendarne i 1 mityczny oraz przedmiot czempiona" },
+      { "id": "5", "fame": 2000, "points": 75, "gold": { "base": 400, "perLevel": 160 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "item": "legendary", "contents": "3 materiały legendarne, 2 mityczne i 1 boski oraz przedmiot co najmniej legendarny" }
     ],
     "lowLevel": { "below": 150, "rarity": "legendary", "item": "epic" },
     "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege"],
@@ -1447,7 +1460,23 @@
         "expedition": "walka na Wyprawie Gildii",
         "siege": "rozkaz w Oblężeniu"
       },
-      "monday": "Skrzynie przychodzą w poniedziałek, po północy."
+      "monday": "Skrzynie przychodzą w poniedziałek po północy i czekają do niedzieli.",
+      "waiting": "Skrzynia za zeszły tydzień czeka",
+      "last": "Skrzynia za zeszły tydzień",
+      "ready": "W zeszłym tygodniu gildia zebrała {fame} Sławy: próg {tier}. Skrzynia czeka na Ciebie do niedzieli.",
+      "claim": "Otwórz skrzynię",
+      "claimed": "Skrzynia za zeszły tydzień jest już otwarta.",
+      "unearned": "Za zeszły tydzień skrzyni nie ma: trzeba było zrobić dla gildii choć jedną rzecz z listy niżej.",
+      "below": "Za zeszły tydzień skrzyni nie ma: gildia zebrała {fame} Sławy, a pierwszy próg to {first}.",
+      "pending": "Sława zeszłego tygodnia jeszcze się liczy. Skrzynia przyjdzie za chwilę.",
+      "opened": "Skrzynia Sławy otwarta. W środku: {contents}.",
+      "goldAmount": "{count} złota",
+      "points": "{count} Punktów Systemu",
+      "errors": {
+        "noChest": "Nie ma takiej skrzyni do otwarcia.",
+        "claimed": "Ta skrzynia jest już otwarta.",
+        "bagFull": "Plecak jest pełny. Zrób w nim miejsce, żeby otworzyć skrzynię."
+      }
     }
   }
 }

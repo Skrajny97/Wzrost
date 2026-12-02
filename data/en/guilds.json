@@ -251,6 +251,7 @@
       "guardianLast": "The Expedition's stage {stage} guardian has fallen: {monster}. Last blow: {name}. The week's route is done!",
       "trials": "Guild Trials: threshold {threshold} of {thresholds} reached.",
       "seat": "Guild Hall: the {building} reaches level {level}.",
+      "laboratory": "Laboratory: {technology} reaches level {level}.",
       "warWon": "League evening: a win against [{tag}] {guild}, fights {won}:{lost}.",
       "warLost": "League evening: a loss to [{tag}] {guild}, fights {won}:{lost}.",
       "warDraw": "League evening: a draw with [{tag}] {guild}, fights {won}:{lost}.",
@@ -1056,9 +1057,9 @@
       "guild-treasury": { "name": "Commerce", "accusative": "Commerce" },
       "guild-forge": { "name": "Smithing", "accusative": "Smithing" },
       "scouts-house": { "name": "Tracking", "accusative": "Tracking" },
-      "workshop": { "name": "Mechanics", "accusative": "Mechanics", "effect": "profession work {value}% faster" },
-      "granary": { "name": "Economy", "accusative": "Economy", "effect": "+{value}% resources from Camp buildings" },
-      "training-hall": { "name": "Training", "accusative": "Training", "effect": "+{value}% class XP" }
+      "mechanics": { "name": "Mechanics", "accusative": "Mechanics", "effect": "profession work {value}% faster" },
+      "economy": { "name": "Economy", "accusative": "Economy", "effect": "+{value}% resources from Camp buildings" },
+      "training": { "name": "Training", "accusative": "Training", "effect": "+{value}% class XP from explorations" }
     },
     "scoutsMaterials": {
       "effect": "+{value}% chance of rarer materials from creatures"
@@ -1073,8 +1074,9 @@
         "The first level costs {firstGold} gold and {firstResource} of the resource. From level {boost}, each level costs {growth}% more than the one before, up to {lastGold} gold and {lastResource} of the resource at level {max}.",
         "Up to level 10, every level of a technology adds the same bonus, and from level {boost} half of it.",
         "From level {boost}, Tracking gives two bonuses: rarer items from explorations, as before, and a better chance of rarer materials from creatures.",
+        "Smithing together with the Smiths' Brotherhood lowers the Anvil's price by half at most.",
         "The leader and deputies can mark technologies as preferred, so the guild knows what to save up for now. It is only a hint: you donate to whatever you like.",
-        "The bonuses work for every guild member. An exploration takes them from the moment it sets out, the Anvil from the moment of upgrading, and profession work from its start. After leaving the guild, the bonuses are gone."
+        "The bonuses work for every guild member. An exploration takes them from the moment it sets out, the Anvil from the moment of upgrading, profession work from its start, and the Camp buildings from the moment you collect. After leaving the guild, the bonuses are gone."
       ],
       "noBonuses": "The Laboratory gives no bonuses yet. The first level of each technology will give a bonus to all members.",
       "top": "Highest level. This technology needs no more donations.",
@@ -1083,8 +1085,19 @@
       "enough": "{what} for this technology is already enough for the highest level.",
       "donateTitle": "Donate to {name}?",
       "donateLevel": "Donations to the Laboratory open for you at character level {level}.",
+      "donated": "Donation to {name}: {amounts}.",
+      "raised": "{name} reaches level {level}!",
       "noGuild": "The Laboratory is developed by guild members. Join a guild or found your own.",
-      "mock": "This is only a mock-up for now: donations start together with the Laboratory."
+      "report": "Your guild's technologies: {bonuses} from the exploration.",
+      "reportMaterials": "+{value}% chance of rarer materials",
+      "reportClassXp": "+{value}% class XP",
+      "errors": {
+        "noBuilding": "There is no such technology.",
+        "top": "This technology is already at the highest level.",
+        "tooMuch": "This technology will take at most {room} more.",
+        "notAllowed": "Technologies are marked by the leader or a deputy.",
+        "invalidMark": "Choose whether the technology is to be preferred."
+      }
     }
   },
   "siege": {
@@ -1291,7 +1304,23 @@
         "expedition": "a fight on the Guild Expedition",
         "siege": "an order in a Siege"
       },
-      "monday": "The chests come on Monday, after midnight."
+      "monday": "The chests come on Monday after midnight and wait until Sunday.",
+      "waiting": "Last week's chest is waiting",
+      "last": "Last week's chest",
+      "ready": "Last week your guild gathered {fame} Fame: tier {tier}. The chest waits for you until Sunday.",
+      "claim": "Open the chest",
+      "claimed": "Last week's chest is already open.",
+      "unearned": "There is no chest for last week: you had to do at least one thing from the list below for the guild.",
+      "below": "There is no chest for last week: the guild gathered {fame} Fame, and the first tier is {first}.",
+      "pending": "Last week's Fame is still being counted. The chest will come in a moment.",
+      "opened": "Fame Chest opened. Inside: {contents}.",
+      "goldAmount": "{count} gold",
+      "points": "{count} System Points",
+      "errors": {
+        "noChest": "There is no such chest to open.",
+        "claimed": "This chest is already open.",
+        "bagFull": "Your bag is full. Make room in it to open the chest."
+      }
     }
   }
 }

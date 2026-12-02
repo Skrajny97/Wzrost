@@ -5,7 +5,7 @@
 // nothing, as from the Zagajnik. The crops take no room in the bag; the
 // innkeeper Zbylut buys them, as the fish (fishing.js).
 
-import { farmingMinutes, farmingReport, harvest, knownCrops, minigameExtra, plotCount, professionState, weekFactor } from '../engine/index.js';
+import { farmingMinutes, farmingReport, harvest, knownCrops, minigameExtra, plotCount, professionState, weekFactor, workSpan } from '../engine/index.js';
 import { content } from './content.js';
 import { avatarMark, avatarTexts, characterView, currentHp, loadPlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
@@ -13,6 +13,7 @@ import { toHex } from './encoding.js';
 import { characterChanged, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { addTo, alreadyClaimed, requireProfessions, startLevels, workClaim, workClaimFailed, workGains } from './professions.js';
+import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { requireOpen } from './mining.js';
 import { trimReports } from './reports.js';
@@ -53,7 +54,8 @@ export async function startFarming(context) {
   const field = Array.from({ length: count }, (_, index) => plots[index] ?? null);
   const week = weekFor(row, now);
   const options = JSON.stringify({ plots: field, begun: now, ...startLevels(row), ...(week && { week }) });
-  const ends = now + body.minutes * 60000;
+  // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).
+  const ends = now + workSpan(body.minutes, workHaste(player));
   try {
     await db.batch(
       avatar

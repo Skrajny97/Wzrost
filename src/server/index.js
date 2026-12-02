@@ -49,7 +49,9 @@ import { getGuildChest, putGoodsInGuildChest, putInGuildChest, takeFromGuildChes
 import { getGuildWar, getGuildWarBattle, getGuildWarMatchBattles, settleWars, testGuildWar } from './guild-wars.js';
 import { donateToGuildSeat, getGuildSeat, preferGuildSeat } from './guild-seat.js';
 import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
-import { getGuildFameChest, getGuildLaboratory, getGuildSiege, getSiegeReplay, giveSiegeOrder, mockLaboratoryAction, mockSiegeDonation, setSiegeChampions } from './guild-board.js';
+import { getGuildSiege, getSiegeReplay, giveSiegeOrder, mockSiegeDonation, setSiegeChampions } from './guild-board.js';
+import { donateToLaboratory, getGuildLaboratory, preferInLaboratory } from './guild-lab.js';
+import { claimFameChest, getGuildFameChest } from './guild-fame-chest.js';
 import { getGuildHelp, helpGuildAll, helpGuildMember } from './guild-help.js';
 import { changePassword, forgotPassword, resetPassword } from './password.js';
 import { championOf, guildRanking } from './guild-fame.js';
@@ -502,18 +504,19 @@ const routes = [
   // The Kącina in the Siedziba (guild-shrine.js, 1201 A).
   ['GET', '/api/guild/shrine', getGuildShrine],
   ['POST', '/api/guild/shrine/vote', voteAtShrine],
-  // The Gildia as a board, where GUILD_BOARD is on (guild-board.js, 1348 A):
-  // the mock-ups of the Laboratorium Gildii, the Oblężenie Grodu and the
-  // Skrzynia Sławy.
+  // The Gildia as a board, where GUILD_BOARD is on (1348 A): the
+  // Laboratorium Gildii (guild-lab.js, 1349 A, 1390), the Oblężenie Grodu
+  // (guild-board.js) and the Skrzynia Sławy (guild-fame-chest.js, 1385 A).
   ['GET', '/api/guild/laboratory', getGuildLaboratory],
-  ['POST', '/api/guild/laboratory/donate', mockLaboratoryAction],
-  ['POST', '/api/guild/laboratory/prefer', mockLaboratoryAction],
+  ['POST', '/api/guild/laboratory/donate', donateToLaboratory],
+  ['POST', '/api/guild/laboratory/prefer', preferInLaboratory],
   ['GET', '/api/guild/siege', getGuildSiege],
   ['POST', '/api/guild/siege/order', giveSiegeOrder],
   ['POST', '/api/guild/siege/donate', mockSiegeDonation],
   ['POST', '/api/guild/siege/champions', setSiegeChampions],
   ['GET', '/api/guild/siege/replay', getSiegeReplay],
   ['GET', '/api/guild/fame-chest', getGuildFameChest],
+  ['POST', '/api/guild/fame-chest/claim', claimFameChest],
   // Pomoc przy budowach i przy pracy on the Gildia tab (guild-help.js, 1196 A and B).
   ['GET', '/api/guild/help', getGuildHelp],
   ['POST', '/api/guild/help', helpGuildMember],

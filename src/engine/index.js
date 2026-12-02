@@ -99,6 +99,8 @@ export * from './guild-beast.js';
 export * from './guild-strike.js';
 export * from './guild-trials.js';
 export * from './guild-seat.js';
+export * from './guild-laboratory.js';
+export * from './guild-fame-chest.js';
 export * from './guild-help.js';
 export * from './guild-shrine.js';
 export * from './guild-expedition.js';

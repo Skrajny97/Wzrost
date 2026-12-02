@@ -37,7 +37,6 @@ import {
   scoutChances,
   scoutedCreature,
   scouting,
-  seatHuntBonus,
   carryLimit,
   drawRumor,
   durationsUpTo,
@@ -546,9 +545,11 @@ export async function beginHunt(
   const rareMore = !quick && !avoidRare ? perkOf(player.row, 'rareOdds') : 0;
   // The Siedziba Gildii (616 A), as at the start: more XP and gold and rarer
   // items by the levels of the character's guild's buildings now
-  // (guild-seat.js), on a Drużyna's trip too, each member its own guild's;
-  // a character that left its guild sets out without them.
-  const seat = seatHuntBonus(player.guildSeat, content());
+  // (guild-seat.js), or where the Gildia is a board its Laboratorium's, with
+  // rarer materials and more class XP too (guild-lab.js, characters.js), on
+  // a Drużyna's trip too, each member its own guild's; a character that
+  // left its guild sets out without them.
+  const seat = player.guildHunt;
   // The banner of the character's guild over the place's land this week
   // (1200 A, guild-lands.js), as at the start: more gold and materials from
   // its creatures, on a Drużyna's trip each member its own guild's.

@@ -118,33 +118,6 @@ describe('the Gildia board, on', () => {
     assert.equal(guildBoard.art, content.guilds.board.art);
   });
 
-  test('the Laboratorium: seven technologies to level 30, dearer and half the bonus from the 11th', async () => {
-    await leader();
-    const lab = (await as('wodz', 'GET', '/api/guild/laboratory')).data;
-    const { technologies } = content.guilds.laboratory;
-    assert.deepEqual(
-      lab.buildings.map((technology) => [technology.id, technology.name, technology.art]),
-      technologies.map((technology) => [technology.id, technology.name, technology.art]),
-    );
-    // The Siedziba's buildings keep their ids there, so their levels carry
-    // over, under the technologies' names (1387.2).
-    for (const building of content.guilds.seat.buildings) {
-      const technology = lab.buildings.find((one) => one.id === building.id);
-      assert.ok(technology && technology.name !== building.name, building.id);
-    }
-    assert.ok(lab.buildings.every((technology) => technology.maxLevel === 30));
-    const banner = lab.buildings.find((technology) => technology.id === 'guild-banner');
-    // Level 14 at 1% a level to the 10th and half of it after: 12%.
-    assert.equal(banner.level, 14);
-    assert.match(banner.effect, /^\+12% /);
-    // Level 15 costs 50 000 gold × 1.35^5, to the hundred.
-    assert.equal(banner.next.cost.gold, Math.round((50000 * 1.35 ** 5) / 100) * 100);
-    const scouts = lab.buildings.find((technology) => technology.id === 'scouts-house');
-    assert.equal(scouts.effect.split(', ').length, 2);
-    assert.equal(lab.texts.title, content.guilds.laboratory.texts.title);
-    assert.equal((await as('wodz', 'POST', '/api/guild/laboratory/donate', { buildingId: 'workshop', gold: 1000, resource: 0 })).status, 409);
-  });
-
   test('the Oblężenie: both sides, an order on the ring under attack, scouting on it too', async () => {
     await leader();
     const siege = (await as('wodz', 'GET', '/api/guild/siege')).data;
@@ -235,15 +208,5 @@ describe('the Gildia board, on', () => {
     assert.equal((await as('woj', 'POST', '/api/guild/siege/champions?siege=hall', { champions: [second, first] })).status, 403);
     // Before the courtyard falls there are none to put up.
     assert.equal((await as('wodz', 'POST', '/api/guild/siege/champions', { champions: [second, first] })).status, 409);
-  });
-
-  test('the Skrzynia Sławy: the tiers, the one reached and what the next lacks', async () => {
-    await leader();
-    const chest = (await as('wodz', 'GET', '/api/guild/fame-chest')).data;
-    assert.deepEqual(chest.tiers.map((tier) => tier.roman), ['I', 'II', 'III', 'IV', 'V']);
-    assert.deepEqual(chest.tiers.map((tier) => tier.fame), [100, 250, 500, 1000, 2000]);
-    assert.equal(chest.reached, '3');
-    assert.deepEqual(chest.next, { id: '4', roman: 'IV', missing: 1000 - chest.fame });
-    assert.equal(chest.low, true);
   });
 });

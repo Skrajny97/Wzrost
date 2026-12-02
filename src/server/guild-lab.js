@@ -1,0 +1,309 @@
+// The Laboratorium Gildii (the author's 1349 A, 1354, 1387.2 and 1390; the
+// engine's guild-laboratory.js has the rules, data/guilds.json `laboratory`
+// the numbers and the words; DECISIONS.md, "Nowa Gildia: Laboratorium,
+// Skrzynia Sławy i Tablica"), where the Gildia is a board (GUILD_BOARD,
+// features.js), in the Siedziba's place (guild-seat.js): seven
+// technologies of a guild, each raised by what the members donate to it, as
+// the Siedziba's buildings were. Four of them are the Siedziba's buildings
+// under their new names, by the same ids, so they keep the very rows of
+// guild_seat (all the gold and the resource ever donated) and their levels
+// with them: those follow from the donations at the same costs up to the
+// 10th level, whenever the board is turned on, and nothing is copied that
+// could miss a donation made in between. The new three have rows of their
+// own in the same table. Every donation is kept with its giver and its week
+// (guild_seat_donations, for the members' ranking, 897), in one batch with
+// an assertion at its head, as the Siedziba's: the gold and the pieces leave
+// the character only while it holds them and is in the guild, and a
+// technology takes no more than its top level needs. A level reached is
+// told in the guild's chat by the Kronika (guild-chronicle.js), once.
+//
+// The bonuses come with the character (characters.js: guildPerks): where the
+// board is on, the Laboratorium's; else the Siedziba's, as before. An
+// exploration keeps those of its start (hunts.js), the Kowadło takes those
+// of the upgrade (perks.js), a work in a profession those of its start
+// (workHaste: professions.js and the professions' own), the camp's
+// buildings those of the collection (campShare: camp.js, characters.js).
+
+import {
+  guildAnvilDiscount,
+  laboratoryBonuses,
+  laboratoryCostTo,
+  laboratoryEffect,
+  laboratoryHuntBonus,
+  laboratoryLevelCost,
+  laboratoryLevels,
+  laboratoryProgress,
+  laboratoryTechnologies,
+  laboratoryTechnology,
+  questPeriod,
+  seatBonuses,
+  seatHuntBonus,
+  seatLevels,
+} from '../engine/index.js';
+import { assertion, atomically } from './atomic.js';
+import { characterView, loadPlayer, walletOf } from './characters.js';
+import { content } from './content.js';
+import { guildBoardOn } from './features.js';
+import { chronicle } from './guild-chronicle.js';
+import { guildPlayer, requireMember } from './guild-trials.js';
+import { ApiError, json, readJson } from './http.js';
+import { numberText } from './i18n.js';
+
+const lab = () => content().guilds.laboratory;
+const seat = () => content().guilds.seat;
+// The Laboratorium's words: the Siedziba's, with its own in their place.
+const words = () => ({ ...seat().texts, ...lab().texts, errors: { ...seat().texts.errors, ...lab().texts.errors } });
+const errors = () => words().errors;
+const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
+const number = (value) => numberText(value);
+const path = (id) => `$."${id}"`;
+const changed = () => new ApiError(409, 'changed', errors().changed);
+const minLevel = () => content().community.trade.minLevel;
+
+function requireBoard() {
+  if (!guildBoardOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+}
+
+// --- The bonuses ---------------------------------------------------------
+
+// The guild's levels and bonuses for a character, from the donations to its
+// guild's rows (guildSeatSql, by id: { gold, resource }), as characters.js
+// loads them: where the board is on, the Laboratorium's (its technologies'
+// levels, its bonuses and those an exploration takes along); else the
+// Siedziba's, its four bonuses and nothing of the new ones.
+export function guildPerks(donated) {
+  if (guildBoardOn()) {
+    const levels = laboratoryLevels(donated, content());
+    return { levels, bonuses: laboratoryBonuses(levels, content()), hunt: laboratoryHuntBonus(levels, content()) };
+  }
+  const levels = seatLevels(donated, content());
+  return { levels, bonuses: { ...seatBonuses(levels, content()), materials: 0, work: 0, camp: 0, classXp: 0 }, hunt: seatHuntBonus(levels, content()) };
+}
+
+// The Kowadło's discount for a character (as loaded by loadPlayer) after
+// another one (`discount`, the Bractwo Kowali's, 590): the guild's off what
+// that leaves, never past the half (guildAnvilDiscount).
+export const anvilDiscountWith = (player, discount) => guildAnvilDiscount(discount, player.guildBonuses?.anvil ?? 0, content());
+
+// The Mechanika's share faster of a work in a profession the character (or
+// its Awatar) begins now.
+export const workHaste = (player) => player.guildBonuses?.work ?? 0;
+
+// The Gospodarka's share more of what a camp's production building gives
+// at its collection: of the resources' buildings, not the Staw Midasa's
+// gold.
+export const campShare = (player, building) => (building?.effect?.resource && building.effect.resource !== 'gold' ? (player.guildBonuses?.camp ?? 0) : 0);
+
+// --- The Laboratorium's page --------------------------------------------
+
+// "5000 złota", "300 drewna": gold, or pieces of the technology's resource.
+const goldText = (count) => filled(words().goldAmount, { count: number(count) });
+const resourceText = (technology, count) => filled(words().resourceAmount, { count: number(count), genitive: content().resourcesById[technology.resource].genitive });
+
+// "5000 złota i 300 drewna": what a donation gives, the parts above nothing.
+function amountsText(technology, gold, resource) {
+  const parts = [gold > 0 && goldText(gold), resource > 0 && resourceText(technology, resource)].filter(Boolean);
+  return parts.length === 2 ? filled(words().both, { first: parts[0], second: parts[1] }) : parts[0];
+}
+
+// The card's words, with the rules' numbers filled in (all but the answers'
+// errors).
+function cardTexts() {
+  const { maxLevel, boostFrom, costGrowth } = lab();
+  const { errors: _, ...texts } = words();
+  const first = laboratoryLevelCost(1, content());
+  const last = laboratoryLevelCost(maxLevel, content());
+  const vars = {
+    max: maxLevel,
+    boost: boostFrom,
+    growth: Math.round((costGrowth - 1) * 100),
+    firstGold: number(first.gold),
+    firstResource: number(first.resource),
+    lastGold: number(last.gold),
+    lastResource: number(last.resource),
+    level: minLevel(),
+  };
+  return { ...texts, how: texts.how.map((line) => filled(line, vars)), donateLevel: filled(texts.donateLevel, vars) };
+}
+
+// The donations to a guild's technologies, by id ({ gold, resource }), and
+// those marked as preferred: the Siedziba's rows.
+async function rowsOf(db, guildId) {
+  const { results } = await db.prepare('SELECT building_id, gold, resource, preferred FROM guild_seat WHERE guild_id = ?').bind(guildId).all();
+  return {
+    donated: Object.fromEntries(results.map((row) => [row.building_id, { gold: row.gold, resource: row.resource }])),
+    preferred: new Set(results.filter((row) => row.preferred).map((row) => row.building_id)),
+  };
+}
+
+// The Laboratorium for the page, in the Siedziba's shape (guild-seat.js,
+// seatView; src/client/guild-seat.js draws both): each technology (as
+// `buildings`) with its icon (`art`), its level, what it gives every member
+// now and at its next level, that level's cost with what is collected for
+// it and the surplus beyond, the most that can still be donated, its mark
+// and what the character holds of its gold and resource; whether the
+// character may mark (the leader and the deputies); the guild's bonuses, in
+// a line of words too; the quick amounts and the words.
+async function labView(db, player, guild) {
+  const wallet = walletOf(player.row);
+  const { donated, preferred } = await rowsOf(db, guild.id);
+  const technologies = laboratoryTechnologies(content()).map((technology) => {
+    const progress = laboratoryProgress(donated[technology.id], content());
+    const resource = content().resourcesById[technology.resource];
+    return {
+      id: technology.id,
+      name: technology.name,
+      accusative: technology.accusative,
+      art: technology.art,
+      resource: { id: resource.id, name: resource.name, genitive: resource.genitive },
+      level: progress.level,
+      maxLevel: progress.maxLevel,
+      effect: laboratoryEffect(technology, progress.level, content()),
+      nextEffect: progress.next && laboratoryEffect(technology, progress.next.level, content()),
+      next: progress.next,
+      room: progress.room,
+      preferred: preferred.has(technology.id),
+      have: { gold: wallet.gold, resource: wallet[technology.resource] ?? 0 },
+    };
+  });
+  const effects = technologies.map((technology) => technology.effect).filter(Boolean);
+  return {
+    guild: { name: guild.name, tag: guild.tag },
+    canMark: guild.role !== 'member',
+    locked: player.row.level < minLevel(),
+    buildings: technologies,
+    bonuses: laboratoryBonuses(Object.fromEntries(technologies.map((technology) => [technology.id, technology.level])), content()),
+    bonusesText: effects.length > 0 ? filled(words().bonuses, { bonuses: effects.join(', ') }) : words().noBonuses,
+    rules: { maxLevel: lab().maxLevel, quick: seat().quick },
+    texts: cardTexts(),
+  };
+}
+
+// GET /api/guild/laboratory: outside a guild, only the card's words.
+export async function getGuildLaboratory(context) {
+  requireBoard();
+  const { player, guild, db } = await guildPlayer(context, errors());
+  if (!guild) return json({ guild: null, texts: cardTexts() });
+  return json(await labView(db, player, guild));
+}
+
+// The technology a request names.
+function technologyOf(body) {
+  const technology = typeof body.buildingId === 'string' ? laboratoryTechnology(body.buildingId, content()) : null;
+  if (!technology) throw new ApiError(400, 'invalid_building', errors().noBuilding);
+  return technology;
+}
+
+// A donation past the technology's top level: how much more it takes, or,
+// with none, that it has enough of it (`genitive`: "złota", "drewna").
+const tooMuch = (room, genitive, roomText) =>
+  room > 0
+    ? new ApiError(409, 'too_much', filled(errors().tooMuch, { room: roomText }))
+    : new ApiError(409, 'too_much', filled(words().enough, { what: genitive.charAt(0).toUpperCase() + genitive.slice(1) }));
+
+// An amount of a donation from a request: a whole number from 0 up; none
+// given is 0.
+function amountOf(value) {
+  if (value === undefined || value === null) return 0;
+  if (!Number.isInteger(value) || value < 0) throw new ApiError(400, 'invalid_amount', errors().invalidAmount);
+  return value;
+}
+
+// POST /api/guild/laboratory/donate { buildingId, gold, resource }: a member
+// gives gold and pieces of the technology's resource to the technology it
+// picks, at least one of them, no more than it holds and than the
+// technology can still take below its top level. The level follows from all
+// the donations to it, the surplus of a level carried over to the next; a
+// level reached is told in the answer's words, and by the Kronika in the
+// guild's chat, once a level, after the donation.
+export async function donateToLaboratory(context) {
+  requireBoard();
+  const { session, player, guild, db } = await requireMember(context, errors());
+  if (player.row.level < minLevel()) throw new ApiError(403, 'seat_level', cardTexts().donateLevel);
+  const body = await readJson(context.request);
+  const technology = technologyOf(body);
+  const gold = amountOf(body.gold);
+  const resource = amountOf(body.resource);
+  if (gold + resource === 0) throw new ApiError(400, 'nothing', errors().nothing);
+  const { row } = player;
+  const wallet = walletOf(row);
+  const held = wallet[technology.resource] ?? 0;
+  if (gold > wallet.gold) throw new ApiError(409, 'not_enough', filled(errors().notEnough, { have: goldText(wallet.gold) }));
+  if (resource > held) throw new ApiError(409, 'not_enough', filled(errors().notEnough, { have: resourceText(technology, held) }));
+  const before = (await db.prepare('SELECT gold, resource FROM guild_seat WHERE guild_id = ? AND building_id = ?').bind(guild.id, technology.id).first()) ?? { gold: 0, resource: 0 };
+  const progress = laboratoryProgress(before, content());
+  if (!progress.next) throw new ApiError(409, 'top', errors().top);
+  if (gold > progress.room.gold) throw tooMuch(progress.room.gold, words().goldGenitive, goldText(progress.room.gold));
+  if (resource > progress.room.resource) {
+    throw tooMuch(progress.room.resource, content().resourcesById[technology.resource].genitive, resourceText(technology, progress.room.resource));
+  }
+  const top = laboratoryCostTo(lab().maxLevel, content());
+  const onRow = (column) => `COALESCE((SELECT ${column} FROM guild_seat WHERE guild_id = ? AND building_id = ?), 0)`;
+  const taken = [gold > 0 && 'gold = gold - ?', resource > 0 && 'resources = json_set(resources, ?, COALESCE(json_extract(resources, ?), 0) - ?)'].filter(Boolean);
+  const takenBinds = [...(gold > 0 ? [gold] : []), ...(resource > 0 ? [path(technology.resource), path(technology.resource), resource] : [])];
+  await atomically(
+    db,
+    [
+      assertion(
+        db,
+        `(SELECT gold FROM characters WHERE id = ?) >= ?
+         AND COALESCE((SELECT json_extract(resources, ?) FROM characters WHERE id = ?), 0) >= ?
+         AND EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
+         AND ${onRow('gold')} + ? <= ? AND ${onRow('resource')} + ? <= ?`,
+        [row.id, gold, path(technology.resource), row.id, resource, row.id, guild.id, guild.id, technology.id, gold, top.gold, guild.id, technology.id, resource, top.resource],
+      ),
+      db.prepare(`UPDATE characters SET ${taken.join(', ')}, version = version + 1 WHERE id = ?`).bind(...takenBinds, row.id),
+      db
+        .prepare(
+          `INSERT INTO guild_seat (guild_id, building_id, gold, resource) VALUES (?, ?, ?, ?)
+           ON CONFLICT (guild_id, building_id) DO UPDATE SET gold = gold + excluded.gold, resource = resource + excluded.resource`,
+        )
+        .bind(guild.id, technology.id, gold, resource),
+      // Who gave it, and in which week (the members' ranking, 897).
+      db
+        .prepare(
+          `INSERT INTO guild_seat_donations (guild_id, character_id, week, building_id, gold, resource) VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT (guild_id, character_id, week, building_id) DO UPDATE SET gold = gold + excluded.gold, resource = resource + excluded.resource`,
+        )
+        .bind(guild.id, row.id, questPeriod('weekly', context.now, content()).key, technology.id, gold, resource),
+    ],
+    changed,
+  );
+  const after = await loadPlayer(db, session.userId);
+  const view = await labView(db, after, guild);
+  const level = view.buildings.find((one) => one.id === technology.id).level;
+  if (level > progress.level) {
+    await chronicle(db, guild.id, 'laboratory', { technology: technology.id, level }, context.now, { characterId: row.id, once: `laboratory:${technology.id}:${level}` }).run();
+  }
+  const text = [
+    filled(words().donated, { name: technology.accusative, amounts: amountsText(technology, gold, resource) }),
+    level > progress.level && filled(words().raised, { name: technology.name, level }),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return json({ ...view, text, character: characterView(after, context.now) });
+}
+
+// POST /api/guild/laboratory/prefer { buildingId, preferred }: the leader or
+// a deputy marks a technology as preferred, or takes the mark off, and the
+// members see it; the only thing the leaders decide in the Laboratorium, as
+// in the Siedziba (616 A). Saved only while the one who asks still leads or
+// deputises in the guild.
+export async function preferInLaboratory(context) {
+  requireBoard();
+  const { player, guild, db } = await requireMember(context, errors());
+  if (guild.role === 'member') throw new ApiError(403, 'not_allowed', errors().notAllowed);
+  const body = await readJson(context.request);
+  const technology = technologyOf(body);
+  if (typeof body.preferred !== 'boolean') throw new ApiError(400, 'invalid_mark', errors().invalidMark);
+  const marked = await db
+    .prepare(
+      `INSERT INTO guild_seat (guild_id, building_id, preferred)
+       SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND role IN ('leader', 'deputy'))
+       ON CONFLICT (guild_id, building_id) DO UPDATE SET preferred = excluded.preferred`,
+    )
+    .bind(guild.id, technology.id, body.preferred ? 1 : 0, player.row.id, guild.id)
+    .run();
+  if (marked.meta.changes !== 1) throw new ApiError(403, 'not_allowed', errors().notAllowed);
+  return json({ ...(await labView(db, player, guild)), text: filled(body.preferred ? words().preferredOn : words().preferredOff, { name: technology.name }) });
+}

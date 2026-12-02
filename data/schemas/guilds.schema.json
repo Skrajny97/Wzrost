@@ -315,7 +315,7 @@
         "$comment": { "type": "string" },
         "texts": {
           "type": "object",
-          "required": ["beastFell", "guardianFell", "guardianLast", "trials", "seat", "warWon", "warLost", "warDraw", "joined", "rally", "heroes", "hero", "banner", "banners", "patron", "patronNone", "warden", "wardenFemale"],
+          "required": ["beastFell", "guardianFell", "guardianLast", "trials", "seat", "warWon", "warLost", "warDraw", "joined", "rally", "heroes", "hero", "banner", "banners", "patron", "patronNone", "warden", "wardenFemale", "laboratory"],
           "additionalProperties": { "type": "string", "minLength": 1 }
         }
       }
@@ -4432,7 +4432,7 @@
       }
     },
     "laboratory": {
-      "description": "Laboratorium Gildii (1349 A, 1354, 1387.2; makieta w src/server/guild-board.js).",
+      "description": "Laboratorium Gildii (1349 A, 1354, 1387.2, 1390; src/engine/guild-laboratory.js, src/server/guild-lab.js), w miejsce Siedziby tam, gdzie GUILD_BOARD jest włączone.",
       "type": "object",
       "additionalProperties": false,
       "required": ["maxLevel", "boostFrom", "costGrowth", "bonusShare", "technologies", "scoutsMaterials", "texts"],
@@ -4456,7 +4456,7 @@
               "accusative": { "type": "string", "minLength": 1 },
               "art": { "description": "Ikona technologii: src/client/art/laboratory/<art>.png, 48 × 48.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
               "resource": { "type": "string", "minLength": 1 },
-              "bonus": { "description": "work: szybsza praca profesji, camp: więcej zasobów z budynków Obozu, class-xp: więcej XP klasy.", "enum": ["work", "camp", "class-xp"] },
+              "bonus": { "description": "work: praca w profesjach szybciej, camp: więcej zasobów z budynków Obozu, class-xp: więcej XP klasy z wypraw.", "enum": ["work", "camp", "class-xp"] },
               "perLevel": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.1 },
               "effect": { "type": "string", "pattern": "\\{value\\}" }
             },
@@ -4553,7 +4553,7 @@
       }
     },
     "fameChest": {
-      "description": "Skrzynia Sławy (1385 A; makieta w src/server/guild-board.js, src/client/guild-fame-chest.js).",
+      "description": "Skrzynia Sławy (1385 A; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js).",
       "type": "object",
       "additionalProperties": false,
       "required": ["tiers", "lowLevel", "parts", "texts"],
@@ -4565,11 +4565,18 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "fame", "points", "materials", "contents"],
+            "required": ["id", "fame", "points", "gold", "materials", "contents"],
             "properties": {
               "id": { "description": "Numer progu; na ekranie rzymski.", "type": "string", "pattern": "^[1-9]$" },
               "fame": { "description": "Od ilu Sławy gildii w tygodniu.", "type": "integer", "minimum": 1 },
               "points": { "description": "Punkty Systemu w skrzyni.", "type": "integer", "minimum": 0 },
+              "gold": {
+                "description": "Złoto w skrzyni: base + perLevel × poziom postaci.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["base", "perLevel"],
+                "properties": { "base": { "type": "integer", "minimum": 0 }, "perLevel": { "type": "integer", "minimum": 0 } }
+              },
               "materials": {
                 "type": "array",
                 "minItems": 1,
