@@ -2,7 +2,8 @@
 // ramki, tła i tygrys szablozębny"), from the stall in the top bar: frames,
 // backgrounds, auras, trails, the mount's look and pets (chowańce) for
 // Punkty Systemu, in six tabs, and a seventh, Skórki, for a class with an
-// outfit (763 A), across the row under them. Each shows itself on the
+// outfit (763 A) or a character after its first evolution, across the row
+// under them. Each shows itself on the
 // character's own
 // portrait, with what else it wears (a trail behind the character walking on
 // the path, the mount's look its picture, once it has one), its words and
@@ -10,8 +11,16 @@
 // place. With a frame worn, the switch "Kolor imienia jak ramka". Where the
 // account can buy Punkty Systemu (the server's payments answer), "Kup Punkty
 // Systemu" by the points opens their page, #/sklep/punkty (shop-points.js).
+// The Skórki show two buttons first, „Darmowe” and „Płatne”, and a list
+// only after a tap on one (the author, 1412: „po kliknięciu jednego z
+// przycisków dopiero rozwijać się lista powinna”), never remembered: the
+// free looks of evolution (the author, 2.12.2026: „chodzi także o te które
+// uzyskujemy w trakcie ewolucji”), the class's look from before the first
+// evolution and each form's since, each on the character's portrait, worn
+// and taken off as an outfit is, one look at a time, the current form's
+// worn while no other is; and the outfits bought for Punkty Systemu.
 
-import { mountArt, walkerSheet } from '../art.js';
+import { formShown, mountArt, walkerSheet } from '../art.js';
 import { characterLook, portraitBox } from '../cosmetics.js';
 import { fill, h, icon } from '../dom.js';
 import { formatNumber } from '../format.js';
@@ -20,7 +29,7 @@ import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { playBilling } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
-import { confirmAction, howItWorks, pageHeading, toast, withButton } from '../ui.js';
+import { confirmAction, howItWorks, lockLabel, pageHeading, toast, withButton } from '../ui.js';
 import { mountShopPoints } from './shop-points.js';
 
 const HOME = '#/sklep';
@@ -33,6 +42,13 @@ const TABS = [
   { id: 'wierzchowiec', kind: 'mountSkin', name: 'Wierzchowiec' },
   { id: 'chowance', kind: 'pet', name: 'Chowańce' },
   { id: 'skorki', kind: 'outfit', name: 'Skórki' },
+];
+// The Skórki's two sides, their names and, for a side with nothing for the
+// character, why, in the page's language (t()): no look of evolution
+// before the first one, no outfit for a class without any.
+const SIDES = [
+  { id: 'free', name: 'Darmowe', none: 'po ewolucji', lock: true },
+  { id: 'paid', name: 'Płatne', none: 'brak dla tej klasy', lock: false },
 ];
 
 // An item the character can wear: an outfit only for its own class.
@@ -54,6 +70,9 @@ let paymentsOpen = null;
 export function mountShop(container, { params }) {
   if (params.tab === 'punkty') return mountShopPoints(container);
   let tab = TABS.find((each) => each.id === params.tab) ?? TABS[0];
+  // The Skórki's side tapped, none till a tap: a new visit, or another tab,
+  // starts with the two buttons alone.
+  let side = null;
   if (paymentsOpen === null) {
     // Through Google Play only in the app from the Sklep Play (867 A): a
     // browser has nothing to buy with (play-billing.js).
@@ -68,10 +87,19 @@ export function mountShop(container, { params }) {
   function render() {
     const character = state.character;
     const { items, texts } = state.content.cosmetics;
-    // The tabs with something for the character: Skórki only for a class
-    // with an outfit.
-    const tabs = TABS.filter((each) => items.some((item) => item.kind === each.kind && forCharacter(item, character)));
+    // The looks of evolution (the server's formLooksView), none before the
+    // first evolution.
+    const looks = character.formLooks ?? [];
+    // The tabs with something for the character: Skórki for a class with an
+    // outfit, or with looks of evolution.
+    const tabs = TABS.filter((each) => (each.kind === 'outfit' && looks.length > 0) || items.some((item) => item.kind === each.kind && forCharacter(item, character)));
     if (!tabs.includes(tab)) tab = TABS[0];
+    const sold = items.filter((item) => item.kind === tab.kind && forCharacter(item, character));
+    // In the Skórki, „Darmowe” (the looks of evolution) and „Płatne” (the
+    // outfits), each while it has something.
+    const skins = tab.kind === 'outfit';
+    const open = { free: looks.length > 0, paid: sold.length > 0 };
+    if (side && !open[side]) side = null;
     fill(
       container,
       pageHeading(t('Sklep Systemu')),
@@ -86,15 +114,18 @@ export function mountShop(container, { params }) {
       howItWorks(texts.lead, texts.rules),
       h('div', { class: 'segmented shop-tabs', role: 'group', 'aria-label': t('Działy Sklepu Systemu') }, tabs.map(tabButton)),
       tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),
-      h(
-        'ul',
-        { class: 'shop-items' },
-        items.filter((item) => item.kind === tab.kind && forCharacter(item, character)).map((item) => card(item, character)),
-      ),
+      skins && h('div', { class: 'segmented shop-sides', role: 'group', 'aria-label': t('Skórki darmowe i płatne') }, SIDES.map((each) => sideButton(each, open[each.id]))),
+      (!skins || side) &&
+        h(
+          'ul',
+          { class: 'shop-items' },
+          side === 'free' ? looks.map((look) => formCard(look, character)) : sold.map((item) => card(item, character)),
+        ),
     );
   }
 
-  // The tab changes here; the address keeps it for a reload.
+  // The tab changes here; the address keeps it for a reload. The Skórki
+  // open again with their two buttons alone.
   const tabButton = (each) =>
     h('button', {
       type: 'button',
@@ -103,10 +134,32 @@ export function mountShop(container, { params }) {
       text: t(each.name),
       onClick: () => {
         tab = each;
+        side = null;
         history.replaceState(history.state, '', each === TABS[0] ? HOME : `${HOME}/${each.id}`);
         render();
       },
     });
+
+  // „Darmowe” or „Płatne” in the tabs' look: a tap shows its list, the other
+  // one's in its place; one with nothing for the character stays off, with
+  // why under its name, as a locked part of the Walka (combat-modes.js).
+  const sideButton = (each, open) =>
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'segmented-option',
+        'data-side': each.id,
+        'aria-pressed': side === each.id,
+        disabled: !open,
+        onClick: () => {
+          side = each.id;
+          render();
+        },
+      },
+      t(each.name),
+      !open && [' ', each.lock ? lockLabel(t(each.none)) : h('span', { class: 'lock-label', text: t(each.none) })],
+    );
 
   function card(item, character) {
     const { cosmetics } = character;
@@ -127,6 +180,42 @@ export function mountShop(container, { params }) {
     );
   }
 
+  // A look of evolution: the character in it, on its portrait with the
+  // frame, the background, the aura and the pet it wears, the form's name
+  // (its class's, before the first evolution) and when it came, and
+  // "Załóż", or "Zdejmij" while worn, which goes back to the current form's
+  // look; that one, worn while no other is, has nothing to take off.
+  function formCard(look, character) {
+    const { frame, background, aura, pet, outfit, form } = character.cosmetics;
+    const current = look.id === (character.evolution?.current?.id ?? null);
+    const worn = current ? !outfit && !form : form === look.id;
+    const figure = { ...characterLook(character), evolution: formShown({ classId: character.classId, form: look.id }), outfit: null };
+    const when = current ? t('Twoja obecna forma.') : look.level ? t('Ewolucja na {level}. poziomie klasy.', { level: look.level }) : t('Wygląd sprzed pierwszej ewolucji.');
+    return h(
+      'li',
+      { class: ['card', 'shop-item', worn && 'shop-item--worn'].filter(Boolean).join(' '), 'data-form': look.id },
+      portraitBox(figure, { frame, background, aura, pet }, 'shop-preview'),
+      h(
+        'div',
+        { class: 'shop-item-text' },
+        h('h2', { class: 'shop-item-name' }, look.name, worn && [' ', h('span', { class: 'chip chip--success', text: t('W użyciu') })]),
+        h('p', { class: 'muted', text: when }),
+        !(worn && current) &&
+          h('button', {
+            type: 'button',
+            class: `button button--small ${worn ? 'button--world' : 'button--system'}`,
+            text: worn ? t('Zdejmij') : t('Załóż'),
+            onClick: (event) => withButton(event.currentTarget, () => wearForm(look, worn ? null : look.id)),
+          }),
+      ),
+    );
+  }
+
+  async function wearForm(look, id) {
+    await call('POST', '/api/cosmetics/wear', { kind: 'form', id });
+    toast(id ? t('Założono: {name}.', { name: look.name }) : t('Zdjęto: {name}.', { name: look.name }));
+  }
+
   // The item on the character's own portrait, with the frame, the
   // background, the aura and the pet it wears besides; a trail behind the
   // character on the path; the mount's look as its picture, or none while it
@@ -135,7 +224,7 @@ export function mountShop(container, { params }) {
     if (item.kind === 'mountSkin') return mountArt(item.art);
     if (item.kind === 'trail') return trailPreview(item, character);
     const { frame, background, aura, pet } = character.cosmetics;
-    // An outfit on the character itself, in its skin tone and evolution.
+    // An outfit on the character itself, in its skin tone.
     if (item.kind === 'outfit') return portraitBox({ ...characterLook(character), outfit: item.id }, { frame, background, aura, pet }, 'shop-preview');
     return portraitBox(characterLook(character), { frame, background, aura, pet, [item.kind]: item.id }, 'shop-preview');
   }
@@ -143,7 +232,8 @@ export function mountShop(container, { params }) {
   // A trail as the Walka scene shows it: the character on a bit of the path,
   // still, with its footprints glowing behind it, fainter the further.
   function trailPreview(item, character) {
-    const sheet = walkerSheet(character.classId, character.appearance, character.skin, character.evolution?.current?.id, character.cosmetics?.outfit);
+    const look = characterLook(character);
+    const sheet = walkerSheet(look.classId, look.appearance, look.skin, look.evolution, look.outfit);
     const box = h('div', { class: 'shop-trail', 'aria-hidden': 'true' });
     box.style.setProperty('--trail', item.trail.color);
     box.style.setProperty('--path', `url("/${state.content.animations.walk.path}")`);

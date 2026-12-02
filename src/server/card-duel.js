@@ -32,7 +32,7 @@ import { cardLevel, casinoDay, classNameOf } from '../engine/index.js';
 import { duelCatchUp, duelMove, duelPayout, duelPot, duelRedraw, duelRedrawBlock, duelStakes, duelTurnBlock, duelView, liveRules, newDuel, surrenderDuel } from '../engine/card-duel.js';
 import { assertion, atomically } from './atomic.js';
 import { cardCollection, cardsHere, deckOf, heroOf } from './cards.js';
-import { characterView, loadPlayer } from './characters.js';
+import { characterView, loadPlayer, lookOfRow } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
@@ -166,10 +166,11 @@ const targetOf = (db, id) =>
     : null;
 
 // A character as a duel's views show it: its name, class (or evolution, in
-// its form for a woman or a man), level and look; one gone from the game a
-// rival without a name.
+// its form for a woman or a man), level and look (with the outfit or the
+// look of evolution it wears); one gone from the game a rival without a
+// name.
 function personView(one) {
-  if (!one) return { id: null, name: t('Rywal'), classId: 'warrior', className: '', level: 0, appearance: 'male', skin: content().defaultSkin, evolution: null, female: false };
+  if (!one) return { id: null, name: t('Rywal'), classId: 'warrior', className: '', level: 0, appearance: 'male', skin: content().defaultSkin, evolution: null, outfit: null, form: null, female: false };
   return {
     id: one.id,
     name: one.name,
@@ -179,12 +180,13 @@ function personView(one) {
     appearance: one.appearance,
     skin: one.skin ?? content().defaultSkin,
     evolution: content().evolutionsById[one.evolution] ? one.evolution : null,
+    ...lookOfRow(one),
     female: one.appearance === 'female',
   };
 }
 
 async function peopleOf(db, row) {
-  const { results } = await db.prepare('SELECT id, name, class_id, level, appearance, skin, evolution FROM characters WHERE id IN (?, ?)').bind(row.from_id, row.to_id).all();
+  const { results } = await db.prepare('SELECT id, name, class_id, level, appearance, skin, evolution, cosmetics FROM characters WHERE id IN (?, ?)').bind(row.from_id, row.to_id).all();
   return new Map(results.map((one) => [one.id, one]));
 }
 
