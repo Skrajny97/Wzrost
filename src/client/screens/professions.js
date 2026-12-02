@@ -1413,10 +1413,14 @@ export function mountProfessions(container, { params, navigate }) {
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
         estimate,
-        h('p', {
-          class: 'muted',
-          text: rarity.chance >= 1 ? t('Każdy przedmiot tej rzadkości się uda.') : t('Każdy przedmiot ma {chance}% szans na powodzenie. Nieudany zabiera swoje części, a zasoby wracają.', { chance }),
-        }),
+        // Every item comes out since 0.5.98 (1401 A), and then the page says
+        // nothing of it (the author, 2.12.2026: „trzeba w ogóle pominąć takie
+        // wzmianki”); a rarity with a chance of failing would say so.
+        rarity.chance < 1 &&
+          h('p', {
+            class: 'muted',
+            text: t('Każdy przedmiot ma {chance}% szans na powodzenie. Nieudany zabiera swoje części, a zasoby wracają.', { chance }),
+          }),
         h('p', { class: 'muted', text: upgradesText(workshop) }),
         h('p', { class: 'muted', text: luckText(workshop) }),
         h('p', { class: 'muted', text: t('Przedmioty dostaną poziom postaci: {level}.', { level: formatNumber(character.level) }) }),
@@ -1772,7 +1776,7 @@ export function mountProfessions(container, { params, navigate }) {
         h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
       ),
       estimate,
-      h('p', { class: 'muted', text: t('Każdy zwój się uda. Zwoje nie zajmują miejsca w plecaku.') }),
+      h('p', { class: 'muted', text: t('Zwoje nie zajmują miejsca w plecaku.') }),
       start,
     );
   }
@@ -2823,10 +2827,13 @@ export function mountProfessions(container, { params, navigate }) {
         ),
         estimate,
         timeCap,
-        h('p', {
-          class: 'muted',
-          text: rarity.chance >= 1 ? t('Każda sztuka tej rzadkości się uda.') : t('Każda sztuka ma {chance} szans na powodzenie. Nieudana zabiera swój kamień, a kruszec wraca.', { chance: percentText(rarity.chance) }),
-        }),
+        // Every piece comes out since 0.5.99 (1401 A); as at the Warsztat,
+        // the page says so only of a rarity that can fail.
+        rarity.chance < 1 &&
+          h('p', {
+            class: 'muted',
+            text: t('Każda sztuka ma {chance} szans na powodzenie. Nieudana zabiera swój kamień, a kruszec wraca.', { chance: percentText(rarity.chance) }),
+          }),
         h('p', { class: 'muted', text: t('Biżuteria dostanie poziom postaci: {level}.', { level: formatNumber(character.level) }) }),
         h('p', {
           class: 'muted',
