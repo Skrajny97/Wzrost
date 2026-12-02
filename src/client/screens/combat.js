@@ -1236,7 +1236,9 @@ export function mountCombat(container, { params, navigate }) {
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
           remember();
-          const along = party?.along();
+          // Not before the Przymierze is known (partyChoice): a tap in the
+          // first moment would set out with the companions only.
+          const along = await party?.along();
           const answer = await call('POST', along ? '/api/party/hunt' : '/api/hunts', {
             areaId: area.id,
             minutes,
@@ -1482,7 +1484,17 @@ export function mountCombat(container, { params, navigate }) {
     };
     ask();
     partyAgain = ask;
-    return { element, along: () => (partyTicked && copies.length > 0 && !element.hidden ? copies : null) };
+    // along() waits for the Przymierze's answer still on its way: a tap on
+    // "Wyrusz" before it came set out with the companions alone, and the
+    // echoes stayed home (gracz (poz. 254), 2.12.2026, from the Wanted
+    // poster's place: „nie wczytało mi przymierza tylko wrzuciło
+    // towarzyszy”; the author: „powinno domyślnie jak jesteś w Przymierzu
+    // brać echa sprzymierzeńców”), as "Wyrusz ponownie" already waits.
+    const along = async () => {
+      if (partyAsked) await partyAsked.then(show).catch(() => {});
+      return partyTicked && copies.length > 0 && !element.hidden ? copies : null;
+    };
+    return { element, along };
   }
 
   // "Szybkie Polowanie" and "Błyskawiczne polowanie" under "Wyrusz", each
