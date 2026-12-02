@@ -1479,6 +1479,7 @@
   "{slot}: zablokowany": "{slot}: locked",
   "{name} odblokuje się {condition}.": "{name} unlocks {condition}.",
   "{slot}: pusty slot": "{slot}: empty slot",
+  "w plecaku jest coś lepszego": "something better is in the bag",
   "Plecak": "Bag",
   "Zawartość plecaka": "Bag contents",
   "Minerały ({count})": "Minerals ({count})",
