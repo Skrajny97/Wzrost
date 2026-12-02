@@ -23,7 +23,7 @@
 import { countedForm, questPeriod } from '../engine/index.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
-import { guildBoardOn, guildLeagueOn } from './features.js';
+import { guildBoardOn, guildLeagueOn, guildWarsOn } from './features.js';
 import { nameHeroes } from './guild-heroes.js';
 import { raiseBanners } from './guild-lands.js';
 import { fameNumbers, memberFameFreeze } from './guild-members.js';
@@ -153,7 +153,9 @@ export async function championOf(db, now) {
     // (11.11.2026: else a match still being fought by another run, or one
     // that failed, lost its Sława for good); until then the next request
     // tries again.
-    const wars = guildLeagueOn();
+    // (Also where the sieges took the league's place: a league drawn before
+    // them is fought to its end.)
+    const wars = guildWarsOn();
     if (wars) await settleWars(db, now).catch((error) => console.error(error));
     // So are the sieges of that week (guild-siege.js), where they are on: the
     // week is frozen only once each of them has ended.

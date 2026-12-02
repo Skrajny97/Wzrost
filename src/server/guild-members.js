@@ -40,7 +40,7 @@
 import { countedForm, questPeriod } from '../engine/index.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
-import { guildLeagueOn } from './features.js';
+import { guildLeagueOn, guildWarsOn } from './features.js';
 import { requireMember } from './guild-trials.js';
 import { json } from './http.js';
 import { numberText } from './i18n.js';
@@ -177,7 +177,7 @@ export function weekFameJoins(guildId, now, column) {
 // ended, where the wars are on (a match still being fought would lose its
 // Sława).
 function warsOver(week) {
-  if (!guildLeagueOn()) return { sql: '', binds: [] };
+  if (!guildWarsOn()) return { sql: '', binds: [] };
   return { sql: ' AND NOT EXISTS (SELECT 1 FROM guild_war_weeks WHERE week = ? AND ended_at IS NULL)', binds: [week.key] };
 }
 
