@@ -22,7 +22,7 @@ import { slideInRow } from '../slide-row.js';
 import { itemTip, setTipRenderer } from '../item-tip.js';
 import { afterSheet, closeSheet, confirmAction, openSheet, pageHeading, systemLink, systemPanel, toast, withButton } from '../ui.js';
 import { bust } from './select.js';
-import { bagListing } from './market.js';
+import { bagListing, wearersFrame } from './market.js';
 import { transmutePart } from '../transmute.js';
 
 // The words of these tables are written in Polish and shown in the page's
@@ -122,6 +122,27 @@ export function verdictMark(verdict, { tile = false } = {}) {
   return tile
     ? h('span', { class: `slot-verdict verdict verdict--${verdict}`, 'aria-hidden': 'true' })
     : h('span', { class: `verdict verdict--${verdict}`, text: t(VERDICTS[verdict].text) });
+}
+
+// The character's companions who can put a bag item on now (the server's
+// `wearers`, without the character's own 'me' the Targowisko's carry), as
+// the bag's team names them: the tile of such an item has corners in the
+// companions' colour (the author, 2.12.2026: „Zrób ramkę w plecaku wokół
+// dostępnych przedmiotów dla towarzyszy”, then „krótkie rogi zamiast
+// obwódki”).
+const companionWearers = (item) =>
+  (item.wearers ?? []).map((id) => (state.character.team ?? []).find((companion) => companion.id === id)).filter(Boolean);
+
+// A bag tile's classes: the companions' corners on one they can wear now, in
+// the bag, in "Zaznacz do sprzedaży" and in "Rozbierz kilka" (so none is
+// sold or taken apart unseen).
+const bagTileClass = (item, more = '') => `slot slot--bag${more}${companionWearers(item).length > 0 ? ' slot--companion' : ''}`;
+
+// The words a screen reader says after a bag tile's own, for its corners:
+// „Może założyć: Radosław, Milena” (the start of the card's frame's line).
+function companionWords(item) {
+  const names = companionWearers(item).map((companion) => companion.name);
+  return names.length > 0 ? `${t('Może założyć:')} ${names.join(', ')}` : null;
 }
 
 // A report keeps copies of its finds; the same item in the bag has an id.
@@ -661,7 +682,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
         'button',
         {
           type: 'button',
-          class: `slot slot--bag salvage-pick${favorite ? ' salvage-pick--favorite' : ''}`,
+          class: bagTileClass(item, ` salvage-pick${favorite ? ' salvage-pick--favorite' : ''}`),
           vars: { '--rarity': item.color },
           'aria-disabled': favorite ? 'true' : null,
           'aria-pressed': String(selling.has(item.id)),
@@ -671,6 +692,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
             item.slotName,
             t('poziom {level}', { level: item.level }),
             favorite && t('ulubiony'),
+            companionWords(item),
           ]
             .filter(Boolean)
             .join(', '),
@@ -1159,7 +1181,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
               'button',
               {
                 type: 'button',
-                class: 'slot slot--bag',
+                class: bagTileClass(item),
                 vars: { '--rarity': item.color },
                 'aria-label': [
                   itemTitle(item),
@@ -1168,6 +1190,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
                   t('poziom {level}', { level: item.level }),
                   verdictMark(item.verdict) && t(VERDICTS[item.verdict].text),
                   item.favorite && t('ulubiony'),
+                  companionWords(item),
                 ]
                   .filter(Boolean)
                   .join(', '),
@@ -1594,6 +1617,12 @@ function itemCard(item, { equipped, anvil = false, preview: withPreview = true, 
       itemDetails(item),
       // A report's copy of an item has no id: no star for it.
       item.id !== undefined && favoriteToggle(item, reopen),
+      // A bag item's frame of who of the companions can wear it, as on the
+      // Targowisko's card (the author, 2.12.2026: the bag's mark on the
+      // items for the companions, and the same colour wherever the game
+      // says a companion can wear one): under its numbers, over the
+      // comparisons. None on a worn item or a report's copy (no `wearFrom`).
+      !equipped && wearersFrame(state.character.team ?? [], item.wearers, item.wearFrom),
       bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń') })),
       preview,
       table,
@@ -1888,7 +1917,7 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
       'button',
       {
         type: 'button',
-        class: `slot slot--bag salvage-pick${favorite ? ' salvage-pick--favorite' : ''}`,
+        class: bagTileClass(item, ` salvage-pick${favorite ? ' salvage-pick--favorite' : ''}`),
         vars: { '--rarity': item.color },
         disabled: !takes(item),
         'aria-disabled': favorite ? 'true' : null,
@@ -1900,6 +1929,7 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
           t('poziom {level}', { level: item.level }),
           t('daje: {what}', { what: `${item.salvage.part} ×${item.salvage.parts}${item.salvage.minerals ? `, ${mineralsLine(item.salvage.minerals)}` : ''}` }),
           favorite && t('ulubiony'),
+          companionWords(item),
         ]
           .filter(Boolean)
           .join(', '),
