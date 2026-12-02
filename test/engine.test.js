@@ -81,6 +81,7 @@ import {
   estimateThreat,
   explorationPace,
   faintChances,
+  threatSamples,
   faintPenalty,
   freePoints,
   gainedTimePoints,
@@ -1949,22 +1950,24 @@ test('the threat level follows the simulated chance of fainting', () => {
 });
 
 test('the threat estimate for one inner region stays well within the CPU budget', () => {
-  // Below the levels of the place many kinds of fights are in doubt: the costliest case.
+  // Characters alone below the levels of the place.
   const cases = [['shadow', 20], ['warrior', 15], ['mage', 26]].map(([classId, level]) => typicalCharacter(classId, level, content));
   for (const { character, equipped } of cases) faintChances({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, content);
-  // The best of five rounds measures the warmed code (about 2 ms), not the compiling
-  // or a busy machine: the first round alone came close to the limit on an idle
+  // The best of five rounds measures the warmed code, not the compiling or a
+  // busy machine: the first round alone came close to the limit on an idle
   // computer and went over it on a slow GitHub runner. GitHub's runners, with
   // the other tests of a shard running beside it, measure the same code about
-  // three times longer (6.1 and 6.7 ms in November 2026), so there the limit is 10 ms.
-  const limit = process.env.CI ? 10 : 6;
+  // three times longer (6.1 and 6.7 ms in November 2026 for about 2 ms here).
+  // Since 1429 B (2.12.2026) a character alone goes on the estimate's 100
+  // explorations of 1, 2 and 4 hours too, as with companions: about 1450
+  // fights for each of these estimates instead of 65, 38 ms instead of 2.5
+  // here, so the limits are 100 ms here and 200 ms there, from 6 and 10.
+  const limit = process.env.CI ? 200 : 100;
   let best = Infinity;
   for (let round = 0; round < 5; round++) {
     const started = performance.now();
-    for (let i = 0; i < 10; i++) {
-      for (const { character, equipped } of cases) faintChances({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, content);
-    }
-    best = Math.min(best, (performance.now() - started) / 30);
+    for (const { character, equipped } of cases) faintChances({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, content);
+    best = Math.min(best, (performance.now() - started) / cases.length);
   }
   assert.ok(best < limit, `the average estimate took too long: ${best.toFixed(2)} ms (limit ${limit} ms)`);
 });
@@ -2671,14 +2674,19 @@ describe('champions', () => {
       assert.ok(avoids.fights.length > 0 && avoids.fights.every((fight) => !fight.elite && !fight.champion), areaId);
     }
     // Without them, fainting in Serce Uroczyska is as likely as with neither
-    // in the game at all (a mage below the place's levels, as above).
+    // in the game at all (a mage below the place's levels, as above). Here
+    // every exploration of the estimate meets them, so with them avoided none
+    // is left to count, and the sample fights tell it alone, as they do with
+    // neither in the game; where the odds are the game's, only the
+    // explorations that met neither count (threat-trips.test.js), which a
+    // character alone goes on too since 1429 B.
     const glade = { ...geared('mage', 40), hp: 99999, areaId: 'glade-heart' };
     const none = {
       ...content,
       balance: { ...content.balance, hunt: { ...content.balance.hunt, eliteChancePerFight: 0, championChancePerFight: 0 } },
     };
     const avoided = faintChances({ ...glade, avoidRare: true }, game);
-    const without = faintChances(glade, none);
+    const without = faintChances(glade, none, { ...threatSamples(glade, none), trips: null });
     for (const minutes of [15, 60]) assert.ok(Math.abs(avoided[minutes] - without[minutes]) < 1e-9, `${minutes}: ${avoided[minutes]} vs ${without[minutes]}`);
     assert.ok(avoided[60] < faintChances(glade, game)[60]);
   });

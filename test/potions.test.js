@@ -288,21 +288,23 @@ describe('potions in fights', () => {
 
   test('healing potions taken along lower the chance of fainting', () => {
     // A Cień of level 20 in Pajęczy Parów (31–35), whose fights cost it HP
-    // one after another: 13.8% an hour, 3.8% with the potions (of 2000
-    // explorations 37.7% end in a faint, 6% with them; against the elite
-    // 3.3% and 3.6%). The one of level 22 there, measured here before,
+    // one after another: 41% an hour, 6% with five Mniejsze mikstury (of
+    // 2000 explorations 37.7% end in a faint, 6% with them; against the
+    // elite 3.3% and 3.6%). Since 1429 B (2.12.2026) a character alone goes
+    // on the estimate's explorations too, which drink the potions as on the
+    // way, by id as the server gives them (hunts.js: healingFor); before,
+    // its sample fights alone, which start each fight with full mana, showed
+    // 13.8% and 3.8%. The one of level 22 there, measured here before 0.6.8,
     // faints mostly against the elite, which beats it nearly every time,
-    // potions or not, as the estimate counts since the elite has 8 sample
-    // fights instead of 3 (2.12.2026: 3.7% an hour, 3.5% with them; of 3000
-    // explorations 5% and 3.2%, against the elite 3.5% and 3.1%; with 3
-    // fights 2.6% and 1.7%), as the one of level 20 in Omszałe Głazy since
-    // the creatures stand halfway (25.11.2026).
+    // potions or not (3000 explorations: 5% and 3.2%, against the elite
+    // 3.5% and 3.1%), as the one of level 20 in Omszałe Głazy since the
+    // creatures stand halfway (25.11.2026).
     const { character, equipped } = typicalCharacter('shadow', 20, content);
     const input = { character, equipped, hp: 9999, areaId: 'spider-gully' };
-    const samples = threatSamples(input, calm);
-    const plain = faintChances(input, calm, samples);
-    const none = faintChances({ ...input, healing: { count: 0, amount: 0.2, below: 0.4 } }, calm, samples);
-    const healed = faintChances({ ...input, healing: { count: 5, amount: 0.2, below: 0.4 } }, calm, samples);
+    const chances = (healing) => faintChances({ ...input, healing }, calm, threatSamples({ ...input, healing }, calm));
+    const plain = chances(null);
+    const none = chances({ count: 0, amount: 0.2, below: 0.4, potions: {} });
+    const healed = chances({ count: 5, amount: 0.2, below: 0.4, potions: { 'lesser-healing': 5 } });
     assert.deepEqual(none, plain);
     for (const minutes of Object.keys(plain)) assert.ok(healed[minutes] <= plain[minutes] + 1e-12, `${minutes} min`);
     assert.ok(healed[60] < plain[60] * 0.8, `${healed[60]} vs ${plain[60]}`);
@@ -365,16 +367,22 @@ describe('potions in fights', () => {
   test('the threat counts potions of several strengths, the strongest drunk first', () => {
     const { character, equipped } = typicalCharacter('shadow', 20, content);
     const input = { character, equipped, hp: 9999, areaId: 'mossy-boulders' };
-    const samples = threatSamples(input, calm);
-    const weak = faintChances({ ...input, healing: { count: 4, amount: 0.2, below: 0.4 } }, calm, samples);
-    const same = faintChances({ ...input, healing: { count: 4, amount: 0.2, below: 0.4, amounts: [0.2, 0.2, 0.2, 0.2] } }, calm, samples);
-    const mixed = faintChances({ ...input, healing: { count: 4, amount: 0.5, below: 0.4, amounts: [0.5, 0.5, 0.2, 0.2] } }, calm, samples);
-    const strong = faintChances({ ...input, healing: { count: 4, amount: 0.5, below: 0.4 } }, calm, samples);
+    // The potions by id too, which the estimate's explorations drink (1429 B).
+    const chances = (healing) => faintChances({ ...input, healing }, calm, threatSamples({ ...input, healing }, calm));
+    const weak = chances({ count: 4, amount: 0.2, below: 0.4, potions: { 'lesser-healing': 4 } });
+    const same = chances({ count: 4, amount: 0.2, below: 0.4, amounts: [0.2, 0.2, 0.2, 0.2], potions: { 'lesser-healing': 4 } });
+    const mixed = chances({ count: 4, amount: 0.5, below: 0.4, amounts: [0.5, 0.5, 0.2, 0.2], potions: { 'greater-healing': 2, 'lesser-healing': 2 } });
+    const strong = chances({ count: 4, amount: 0.5, below: 0.4, potions: { 'greater-healing': 4 } });
     assert.deepEqual(same, weak);
+    // Between the explorations' lengths, where the strong potions' and the
+    // mixed ones' explorations end alike, the sample fights' recursion that
+    // moves them to the length asked may come out a thousandth of a point
+    // the other way.
     for (const minutes of Object.keys(weak)) {
-      assert.ok(mixed[minutes] <= weak[minutes] + 1e-12, `${minutes} min: ${mixed[minutes]} vs ${weak[minutes]}`);
-      assert.ok(strong[minutes] <= mixed[minutes] + 1e-12, `${minutes} min: ${strong[minutes]} vs ${mixed[minutes]}`);
+      assert.ok(mixed[minutes] <= weak[minutes] + 1e-4, `${minutes} min: ${mixed[minutes]} vs ${weak[minutes]}`);
+      assert.ok(strong[minutes] <= mixed[minutes] + 1e-4, `${minutes} min: ${strong[minutes]} vs ${mixed[minutes]}`);
     }
+    assert.ok(strong[240] < weak[240] * 0.75, `${strong[240]} vs ${weak[240]}`);
   });
 });
 

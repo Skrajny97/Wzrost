@@ -13,22 +13,22 @@
 // the player's mark. Speed potions only make the fights easier, so the
 // estimate leaves them out and stays on the safe side. The sample fights
 // start with full mana, though on the way the mana goes on from fight to
-// fight (1220 B): alone, without companions, a realistic character of
-// levels 10–25 fainted at most 1.5 points more often so, with mana
-// potions or without, so they leave the mana and its potions out.
-// With companions that alone is far too low: their HP goes from fight to
-// fight as the character's and some of them fall, and once they are down
-// the creatures turn on the character (19.11.2026: a realistic player of
-// level 100 with two companions was shown 1.8% where one 4-hour exploration
-// in five ended in a faint). So a build with companions also goes on
+// fight (1220 B), and the companions' HP goes from fight to fight as the
+// character's and some of them fall, after which the creatures turn on the
+// character: so the sample fights alone are far too low (19.11.2026: a
+// realistic player of level 100 with two companions was shown 1.8% where
+// one 4-hour exploration in five ended in a faint; 2.12.2026: typical
+// characters of levels 16–28 alone were shown 43% for 4 hours where 50%
+// fainted, one of them 2% where 15% did). So every build also goes on
 // explorations of 1, 2 and 4 hours (THREAT_TRIP_MINUTES), fight after fight
 // as simulateHunt fights them, everyone's HP carried on and the fallen out,
-// the character's mana too, with the mana potions taken along (tripFaints):
-// the share of them fainted within each number of fights is
-// the chance for an exploration of that many fights at that pace, and the
-// sample fights' recursion only moves it by what changes from there to the
-// exploration asked for (its own pace, the HP it starts with, the elite and
-// the champion sought or avoided).
+// the character's mana too, with the potions taken along (tripFaints): the
+// share of them fainted within each number of fights is the chance for an
+// exploration of that many fights at that pace, and the sample fights'
+// recursion only moves it by what changes from there to the exploration
+// asked for (its own pace, the HP it starts with, the elite and the
+// champion sought or avoided). Until 2.12.2026 only a build with companions
+// or a Drużyna's echoes went on them (the author's 1429 B: alone too).
 // A Drużyna's trip counts the whole party as it would go (gracz (poz. 95),
 // 24.11.2026: „żeby system przeliczał ryzyko wyprawy dla drużyny razem z
 // innymi graczami w drużynie”): the other players (`partners`) fight beside
@@ -66,14 +66,14 @@ import { durationsUpTo } from './unlocks.js';
  */
 /**
  * @typedef {{ minutes: number, by: number[], count: number, paths: string[], faints: boolean[] }} ThreatTrips
- *   Explorations of `minutes` with the companions (tripFaints): `by[n]`, the
+ *   Explorations of `minutes` (tripFaints): `by[n]`, the
  *   share of the `count` of them fainted within their first n fights; each
  *   one's kinds of encounter (`paths`) and whether it ended in a faint.
  */
 /**
  * @typedef {{ maxHp: number, recovery: number, potionBonus?: number, regular: number[], tough: number[] | null, elite: number[], champion: number[] | null, safe: boolean, trips?: ThreatTrips[] | null }} ThreatSamples
- *   The sample fights of a build, mixed by kind (threatSamples), and with
- *   companions its explorations of each THREAT_TRIP_MINUTES (tripFaints).
+ *   The sample fights of a build, mixed by kind (threatSamples), and its
+ *   explorations of each THREAT_TRIP_MINUTES (tripFaints).
  */
 /**
  * @typedef {{ character: Record<string, any>, equipped: Record<string, any>[], name?: string, hpShare?: number, potions?: Record<string, number>, healBelow?: number }} Partner
@@ -108,8 +108,8 @@ const LOST = STEPS + 1;
 export const THREAT_LEVELS = ['low', 'moderate', 'high', 'very-high'];
 // Highest chance of fainting for "low", "moderate" and "high".
 const LIMITS = [0.01, 0.05, 0.15];
-// Explorations a build with companions goes on (tripFaints): of each length
-// of THREAT_TRIP_MINUTES (those up to the longest), THREAT_TRIPS of them.
+// Explorations every build goes on (tripFaints): of each length of
+// THREAT_TRIP_MINUTES (those up to the longest), THREAT_TRIPS of them.
 // Each length asked for takes the longest of them it reaches (the shorter
 // ones the first), whose pace is nearest its own; with 100 a chance of one
 // in five comes out within about four points, one in twenty within two.
@@ -353,10 +353,11 @@ function tripShare(went, fights, pace, ownPace, champion, tough) {
 }
 
 // The expensive part: sample fights for the character's current build, with
-// its companions (companions.js) at full HP beside it, and with companions
-// its explorations (tripFaints) with the healing and mana potions taken
-// along (`healing.potions`, by id). It does not depend on HP or the length, so
-// the server can keep it until the build or those potions change.
+// its companions (companions.js) at full HP beside it, and its explorations
+// (tripFaints), alone too since 1429 B, with the healing and mana potions
+// taken along (`healing.potions`, by id: only those go along, as on the
+// way). It does not depend on HP or the length, so the server can keep it
+// until the build or those potions change.
 // `hard`: against the stronger creatures of a Trudna wyprawa (true, 629 A)
 // or of a Piekielna ('hell'; exploreStrength in combatant.js).
 // `partners`: the other players of a Drużyna's trip, as it would set out
@@ -434,12 +435,9 @@ export function threatSamples({ character, equipped, areaId, companions = [], pa
     // Against the elite or the champion of a safe region running out of HP
     // is a retreat.
     safe: Boolean(area.safe),
-    trips:
-      mates.length > 0
-        ? THREAT_TRIP_MINUTES.filter((minutes) => minutes <= content.balance.hunt.maxMinutes).map((minutes) =>
-            tripFaints({ minutes, character, area, player, mates: mates.slice(others.length), partners: others, strength, classLevel, players, potions, healBelow }, content),
-          )
-        : null,
+    trips: THREAT_TRIP_MINUTES.filter((minutes) => minutes <= content.balance.hunt.maxMinutes).map((minutes) =>
+      tripFaints({ minutes, character, area, player, mates: mates.slice(others.length), partners: others, strength, classLevel, players, potions, healBelow }, content),
+    ),
   };
 }
 
@@ -448,7 +446,7 @@ export function threatSamples({ character, equipped, areaId, companions = [], pa
 // one for each fight of a length; with `amounts` (strongest first) potions
 // of several strengths, drunk the strongest first (959: a kind and the
 // weaker ones that make up for it).
-// With the companions' explorations (samples.trips), each length takes the
+// With the explorations (samples.trips), each length takes the
 // share of them that fainted within its number of fights, and the
 // recursion below only says how much more or less often it ends so than
 // those fights of the longest exploration from full HP: the chance of
@@ -461,7 +459,7 @@ export function threatSamples({ character, equipped, areaId, companions = [], pa
  * @returns {Record<string, number>}
  */
 export function faintChances({ character, equipped, hp, areaId, avoidRare = false, seekRare = false, catchUp = null, healing = null, hard = false }, content, samples) {
-  const { maxHp, recovery, potionBonus = 0, regular, tough, elite, champion, safe, trips = null } = samples ?? threatSamples({ character, equipped, areaId, hard }, content);
+  const { maxHp, recovery, potionBonus = 0, regular, tough, elite, champion, safe, trips = null } = samples ?? threatSamples({ character, equipped, areaId, hard, healing }, content);
   const start = Math.round((Math.min(hp, maxHp) / maxHp) * STEPS);
   // A healing potion, in steps: what it heals, with the share more the
   // character's Mądrość gives (as combat.js drinks it), and the HP below

@@ -9,12 +9,15 @@
 // length takes their share fainted within its number of fights, weighed to
 // its odds of each kind of encounter (the elite and the champion avoided or
 // sought too), moved by the sample fights' recursion for its rest and HP.
+// Since 1429 B (2.12.2026) a character alone too, as its mana goes on from
+// fight to fight while the sample fights start with full mana.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { THREAT_TRIPS, THREAT_TRIP_MINUTES, explorationPace, faintChances, playerCombatant, simulateHunt, threatSamples } from '../src/engine/index.js';
+import { THREAT_LEVELS, THREAT_TRIPS, THREAT_TRIP_MINUTES, explorationPace, faintChances, playerCombatant, simulateHunt, threatLevel, threatSamples } from '../src/engine/index.js';
 import { companionsOf, newestArea, playerOf, roadKit, withArea } from '../tools/difficulty-sim.mjs';
+import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
 
 const near = (actual, expected, within) => assert.ok(Math.abs(actual - expected) <= within, `${actual} vs ${expected} (±${within})`);
@@ -50,7 +53,7 @@ function simulated({ area, local, character, equipped, companions, kit, maxHp },
   return faints / count;
 }
 
-describe('the companions\' explorations', () => {
+describe('the estimate\'s explorations, with companions and alone', () => {
   // A Cień of level 300: since the weaker creatures (24.11.2026, halfway
   // back since 25.11.2026) a realistic player of level 100 with companions
   // hardly ever faints in the newest place, so little there would move the
@@ -58,20 +61,20 @@ describe('the companions\' explorations', () => {
   const one = realistic('shadow', 300, 0);
   const samples = threatSamples({ character: one.character, equipped: one.equipped, areaId: one.area.id, companions: one.companions, healing: one.healing }, one.local);
 
-  test('they go only with companions, THREAT_TRIPS of each length of THREAT_TRIP_MINUTES, the share fainted growing with the fights', () => {
-    assert.ok(samples.trips);
-    assert.deepEqual(
-      samples.trips.map((trip) => trip.minutes),
-      THREAT_TRIP_MINUTES,
-    );
-    for (const trip of samples.trips) {
-      assert.equal(trip.count, THREAT_TRIPS);
-      assert.equal(trip.by.length, explorationPace(trip.minutes, content, one.character.level).fights + 1);
-      assert.equal(trip.by[0], 0);
-      for (let fights = 1; fights < trip.by.length; fights++) assert.ok(trip.by[fights] >= trip.by[fights - 1]);
-    }
+  test('every build goes on them, alone too (1429 B): THREAT_TRIPS of each length of THREAT_TRIP_MINUTES, the share fainted growing with the fights', () => {
     const alone = threatSamples({ character: one.character, equipped: one.equipped, areaId: one.area.id, healing: one.healing }, one.local);
-    assert.equal(alone.trips, null);
+    for (const trips of [samples.trips, alone.trips]) {
+      assert.deepEqual(
+        trips.map((trip) => trip.minutes),
+        THREAT_TRIP_MINUTES,
+      );
+      for (const trip of trips) {
+        assert.equal(trip.count, THREAT_TRIPS);
+        assert.equal(trip.by.length, explorationPace(trip.minutes, content, one.character.level).fights + 1);
+        assert.equal(trip.by[0], 0);
+        for (let fights = 1; fights < trip.by.length; fights++) assert.ok(trip.by[fights] >= trip.by[fights - 1]);
+      }
+    }
     // The same build, the same explorations.
     assert.deepEqual(threatSamples({ character: one.character, equipped: one.equipped, areaId: one.area.id, companions: one.companions, healing: one.healing }, one.local).trips, samples.trips);
   });
@@ -98,11 +101,10 @@ describe('the companions\' explorations', () => {
     assert.ok(chances({})[60] < chances({})[longest]);
   });
 
-  test('without companions the estimate is the sample fights\' recursion, as before', () => {
+  test('alone too, each of their lengths from full HP is their share itself (1429 B; before, the sample fights\' recursion alone)', () => {
     const alone = threatSamples({ character: one.character, equipped: one.equipped, areaId: one.area.id, healing: one.healing }, one.local);
-    const plain = { ...alone, trips: null };
-    const input = { character: one.character, equipped: one.equipped, hp: one.maxHp, areaId: one.area.id, healing: one.healing };
-    assert.deepEqual(faintChances(input, one.local, alone), faintChances(input, one.local, plain));
+    const chances = faintChances({ character: one.character, equipped: one.equipped, hp: one.maxHp, areaId: one.area.id, healing: one.healing }, one.local, alone);
+    for (const trip of alone.trips) near(chances[trip.minutes], trip.by.at(-1), 1e-9);
   });
 });
 
@@ -146,4 +148,47 @@ describe('the estimate against explorations as the game runs them', () => {
       }
     });
   }
+
+  // Alone (1429 B, 2.12.2026): the typical character of tools/simulate.mjs
+  // of every class, at levels 16 to 28 in the newest place of its level and
+  // at 20 and 24 in the next one, against 150 explorations each. The sample
+  // fights alone start each fight with full mana, where on the way the mana
+  // goes on from fight to fight (1220 B), so they showed 26% for 4 hours
+  // where 35% of these fainted (a Wojownik of level 24: 2%, where 15% of 400
+  // did); with the explorations 34% (the Wojownik 18%).
+  test('alone, levels 16 to 28: 1 and 4 hours, never two levels off', () => {
+    const level = (chance) => THREAT_LEVELS.indexOf(threatLevel(chance));
+    const rows = { 60: { estimate: 0, real: 0, before: 0 }, 240: { estimate: 0, real: 0, before: 0 } };
+    let cases = 0;
+    for (const [characterLevel, offset] of [[16, 0], [20, 0], [24, 0], [28, 0], [20, 1], [24, 1]]) {
+      const area = newestArea(characterLevel, content, offset);
+      const local = withArea(area, content);
+      for (const cls of content.classes) {
+        const { character, equipped } = typicalCharacter(cls.id, characterLevel, content);
+        const maxHp = playerCombatant({ character, equipped, name: 'Próba', area }, local).maxHp;
+        const input = { character, equipped, hp: maxHp, areaId: area.id };
+        const samples = threatSamples({ character, equipped, areaId: area.id }, local);
+        const chances = faintChances(input, local, samples);
+        const before = faintChances(input, local, { ...samples, trips: null });
+        for (const minutes of [60, 240]) {
+          let faints = 0;
+          for (let i = 0; i < 150; i++) {
+            const hunt = simulateHunt({ ...input, name: 'Próba', minutes, seed: `w pojedynkę:${cls.id}:${characterLevel}:${offset}:${minutes}:${i}` }, local);
+            if (hunt.result === 'fainted') faints += 1;
+          }
+          const real = faints / 150;
+          assert.ok(Math.abs(level(chances[minutes]) - level(real)) <= 1, `${cls.id}, level ${characterLevel} in ${area.id}, ${minutes} min: ${chances[minutes]} against ${real}`);
+          rows[minutes].estimate += chances[minutes];
+          rows[minutes].real += real;
+          rows[minutes].before += before[minutes];
+        }
+        cases += 1;
+      }
+    }
+    for (const minutes of [60, 240]) {
+      const { estimate, real, before } = Object.fromEntries(Object.entries(rows[minutes]).map(([key, sum]) => [key, sum / cases]));
+      near(estimate, real, 0.03);
+      if (minutes === 240) assert.ok(before < real - 0.05, `before: ${before}, real: ${real}`);
+    }
+  });
 });
