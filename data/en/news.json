@@ -1688,6 +1688,10 @@
     "0.5.99": {
       "title": "Version 0.5.99",
       "body": "- Jewelcrafting: every piece of jewellery comes out, at every rarity, just like items in Crafting. Gems are no longer lost."
+    },
+    "0.6.0": {
+      "title": "Version 0.6.0",
+      "body": "- Cleric: the support forms deal more damage to creatures when they fight with no one at their side: the Miracle Worker and the High Priest 25% more, the Saint 75%, the Prophet 125%, the Archangel 200%, the Seer 150%, the Seraph 300% and the All-Seeing 150%. This helps on explorations without companions and in the Towers. The trait of each of these forms says so.\n- Nothing changes when you fight with companions or in a party, in the Arena, in guild wars, against the World Boss, the Guild Beast or the Guild Expedition's guardians."
     }
   }
 }
