@@ -85,9 +85,12 @@ describe("a Przymierze's trip with echoes: each echo takes parties.xpCost of the
     assert.ok(withMercenary.xp > 0 && alone.xp > 0);
     const climber = typicalCharacter('warrior', 60, content);
     const partner = { ...typicalCharacter('cleric', 60, content), name: 'Druh' };
-    const floor = { character: climber.character, equipped: climber.equipped, name: 'Lider', floor: 2, seed: 'wieża-1284' };
+    // Floor 4 of the endless Wieże (2.12.2026), which the typical warrior wins
+    // alone and with a partner.
+    const floor = { character: climber.character, equipped: climber.equipped, name: 'Lider', floor: 4, seed: 'wieża-1284' };
     const fought = towerFight({ ...floor, partners: [partner] }, content);
     assert.equal(fought.result, 'success');
+    assert.equal(towerFight(floor, content).result, 'success');
     near(fought.xp, towerFight(floor, content).xp * (1 - parties.xpCost), 1);
   });
 });

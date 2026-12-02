@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 
-import { buildContent, createRng, monsterCombatant, playerCombatant, restedMana, simulateFight, towerArea, towerFloor, worldBossBand, worldBossBands } from '../src/engine/index.js';
+import { buildContent, createRng, monsterCombatant, playerCombatant, restedMana, simulateFight, towerFloor, worldBossBand, worldBossBands } from '../src/engine/index.js';
 import { loadData, validateData } from '../tools/validate-data.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
@@ -143,14 +143,17 @@ describe('the World Tree', () => {
     for (const one of variants) assert.ok(PLACES[one.area][2].includes(one.monster), one.area);
   });
 
-  test('in the Wieże every champion still waits on a floor of its own: Ośmiornica on the 75th, Serce Pnia on the 250th, Pycha on the 425th', () => {
-    const { championEvery } = content.towers.floors;
-    const floorOf = (placeId) => Array.from({ length: 2000 }, (_, index) => index + 1).find((one) => one % championEvery === 0 && towerArea(one, content).id === placeId);
-    assert.deepEqual(['green-oak', 'bottomless-hollow', 'highest-bough'].map(floorOf), [75, 250, 425]);
-    for (const [floor, champion] of [[75, 'octopus'], [250, 'heartwood'], [425, 'pride']]) {
-      const { encounter } = towerFloor(floor, 'any', content);
+  // Since the endless Wieże of 2.12.2026 the champions of every land wait
+  // on the champions' floors (every 25th, three of them every 100th), the
+  // same for everyone (with the Wieże of the lands the 75th, 250th and
+  // 425th).
+  test('in the Wieże the World Tree\'s champions wait on the champions\' floors: Ośmiornica first on the 150th, Serce Pnia on the 100th, Pycha on the 350th', () => {
+    const firstFloor = (monsterId) => Array.from({ length: 2000 }, (_, index) => index + 1).find((floor) => towerFloor(floor, content).encounter.members.some((member) => member.monsterId === monsterId));
+    for (const [champion, floor] of [['octopus', 150], ['heartwood', 100], ['pride', 350]]) {
+      assert.equal(firstFloor(champion), floor, champion);
+      const { encounter } = towerFloor(floor, content);
       assert.equal(encounter.champion, true);
-      assert.equal(encounter.members[0].monsterId, champion);
+      assert.ok(encounter.members.some((member) => member.monsterId === champion && member.champion), champion);
     }
   });
 

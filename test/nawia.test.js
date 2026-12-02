@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { createRng, monsterCombatant, playerCombatant, simulateFight, towerArea, towerFloor } from '../src/engine/index.js';
+import { createRng, monsterCombatant, playerCombatant, simulateFight, towerFloor } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
 
@@ -289,15 +289,17 @@ describe('Nawia', () => {
     for (const one of variants) assert.ok(PLACES[one.area][2].includes(one.monster), one.area);
   });
 
-  // With the World Tree's 85 places (with Nawia's 70 the 200th, 275th and 350th).
-  test('in the Wieże every champion still waits on a floor of its own: Nyja on the 400th, Weles on the 150th, Kościej on the 325th', () => {
-    const { championEvery } = content.towers.floors;
-    const floorOf = (placeId) => Array.from({ length: 2000 }, (_, index) => index + 1).find((one) => one % championEvery === 0 && towerArea(one, content).id === placeId);
-    assert.deepEqual(['gate-of-nav', 'veles-court', 'koschei-castle'].map(floorOf), [400, 150, 325]);
-    for (const [floor, champion] of [[400, 'nyja'], [150, 'veles'], [325, 'koschei']]) {
-      const { encounter } = towerFloor(floor, 'any', content);
+  // Since the endless Wieże of 2.12.2026 the champions of every land wait
+  // on the champions' floors (every 25th, three of them every 100th), the
+  // same for everyone (with the Wieże of the lands Nyja waited on the 400th,
+  // Weles on the 150th and Kościej on the 325th).
+  test('in the Wieże Nawia\'s champions wait on the champions\' floors: Nyja first on the 50th, Weles on the 125th, Kościej on the 525th', () => {
+    const firstFloor = (monsterId) => Array.from({ length: 2000 }, (_, index) => index + 1).find((floor) => towerFloor(floor, content).encounter.members.some((member) => member.monsterId === monsterId));
+    for (const [champion, floor] of [['nyja', 50], ['veles', 125], ['koschei', 525]]) {
+      assert.equal(firstFloor(champion), floor, champion);
+      const { encounter } = towerFloor(floor, content);
       assert.equal(encounter.champion, true);
-      assert.equal(encounter.members[0].monsterId, champion);
+      assert.ok(encounter.members.some((member) => member.monsterId === champion && member.champion), champion);
     }
   });
 });
