@@ -1504,6 +1504,46 @@
         "noFight": "Tej walki nie da się już obejrzeć.",
         "changed": "Coś zmieniło się w międzyczasie. Spróbuj jeszcze raz."
       }
+    },
+    "tutorial": {
+      "$comment": "Samouczek oblężenia z filmikami z gry (punkt 14 sekcji „Nowa Gildia: plac grodu i Oblężenia Grodów” w DECISIONS.md; src/client/siege-tutorial.js), tylko tam, gdzie SIEGE_TUTORIAL jest włączone (na razie makieta do oceny autora). Otwiera się przy pierwszym wejściu w Oblężenie na tym urządzeniu, a potem z „Obejrzyj samouczek” w „Jak to działa?”. steps: karty po kolei, każda z filmikiem (clip: plik src/client/video/siege-tutorial/<język>/<clip>.mp4, wyciszony, zapętlony), tytułem i jedną wskazówką. texts: słowa okienka; {…} wypełnia gra.",
+      "steps": [
+        { "id": "order", "clip": "order", "title": "Rozkaz w każdej turze", "text": "Co 4 godziny zaczyna się nowa tura. Wybierz w niej odcinek i sposób walki, a potem wydaj rozkaz, bo niewydany przepada." },
+        {
+          "id": "together",
+          "clip": "together",
+          "title": "Razem na jeden odcinek",
+          "text": "Uderzajcie razem: kilka rozkazów na jednym odcinku waży więcej niż te same rozkazy rozrzucone po grodzie. Gdzie staną obie gildie, na koniec tury walczycie parami jak na Arenie."
+        },
+        {
+          "id": "machines",
+          "clip": "machines",
+          "title": "Machiny i umocnienia",
+          "text": "Wpłacajcie zasoby na machiny oblężnicze albo umocnienia, także przed oblężeniem. Gotowa machina wzmacnia rozkazy na swoich odcinkach do końca oblężenia."
+        },
+        {
+          "id": "hall",
+          "clip": "hall",
+          "title": "Sala Narad",
+          "text": "Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów, po pięciu z każdej gildii, na koniec każdej tury. Wystawia ich lider albo zastępca, a gdy nikt tego nie zrobi, wylosuje ich serwer."
+        },
+        {
+          "id": "rewards",
+          "clip": "rewards",
+          "title": "Nagrody",
+          "text": "Za każdy zdobyty albo utrzymany pierścień gildia zgarnia Sławę. Każdy, kto wydał choć jeden rozkaz, dostaje za taki pierścień skrzynię ze złotem i Punktami Systemu."
+        }
+      ],
+      "texts": {
+        "title": "Samouczek oblężenia",
+        "step": "{n} z {count}",
+        "video": "Filmik z gry: {title}",
+        "next": "Dalej",
+        "back": "Wstecz",
+        "skip": "Pomiń",
+        "close": "Zamknij",
+        "again": "Obejrzyj samouczek"
+      }
     }
   },
   "fameChest": {

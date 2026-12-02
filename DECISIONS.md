@@ -3384,6 +3384,30 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Samouczek oblężenia i kwestie narratora o nowej Gildii: makieta (2.12.2026, poza grą)
+
+Autor: „co do samouczka oblężenia i ogólnie samouczków i kwestii narratora to przygotujesz je osobno” i „Stare kwestie narratora i samouczki pójdą do utylizacji raczej”. Samouczek oblężenia z filmikami (punkt 14 sekcji „Nowa Gildia: plac grodu i Oblężenia Grodów”) jest makietą do oceny autora za przełącznikiem `SIEGE_TUTORIAL`: wyłączonym w grze, w wersji testowej i w `npm run dev`, włączanym tylko przez `--var SIEGE_TUTORIAL:on`. Kwestie narratora są na razie tylko tekstami do zatwierdzenia, bez kodu i nagrań.
+
+1. **Pięć kart samouczka**, każda z filmikiem z gry i jedną wskazówką (`siege.tutorial` w `data/guilds.json`, po angielsku w `data/en/guilds.json`):
+   - „Rozkaz w każdej turze”: „Co 4 godziny zaczyna się nowa tura. Wybierz w niej odcinek i sposób walki, a potem wydaj rozkaz, bo niewydany przepada.”
+   - „Razem na jeden odcinek”: „Uderzajcie razem: kilka rozkazów na jednym odcinku waży więcej niż te same rozkazy rozrzucone po grodzie. Gdzie staną obie gildie, na koniec tury walczycie parami jak na Arenie.”
+   - „Machiny i umocnienia”: „Wpłacajcie zasoby na machiny oblężnicze albo umocnienia, także przed oblężeniem. Gotowa machina wzmacnia rozkazy na swoich odcinkach do końca oblężenia.”
+   - „Sala Narad”: „Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów, po pięciu z każdej gildii, na koniec każdej tury. Wystawia ich lider albo zastępca, a gdy nikt tego nie zrobi, wylosuje ich serwer.”
+   - „Nagrody”: „Za każdy zdobyty albo utrzymany pierścień gildia zgarnia Sławę. Każdy, kto wydał choć jeden rozkaz, dostaje za taki pierścień skrzynię ze złotem i Punktami Systemu.”
+2. **Filmiki** (`src/client/video/siege-tutorial/pl/` i `en/`, MP4 H.264 yuv420p, 780 × 976, 30 klatek na sekundę, 10–13 s, bez dźwięku) nagrywa z prawdziwej gry `tools/siege-clips.cjs`: postać na 146. poziomie prowadzi gildię dwunastu postaci o słowiańskich imionach, a oblężenia kładzie `tools/siege-scene.cjs` i rozstrzyga serwer. W miejscu stuknięcia pojawia się jasne kółko, kadr 4 : 5 jedzie za tym, co się dzieje, a filmik zaczyna się i kończy krótkim przyciemnieniem, żeby było widać, gdzie pętla zaczyna się od nowa. Śnieg grudnia, zakładki przy krawędzi ekranu i dymek czatu są w filmikach ukryte, bo nie należą do oblężenia.
+3. **Ustalone przy makiecie** (do zmiany przez autora przy ocenie):
+   - Przyciski: „Pomiń” na pierwszej karcie w miejscu „Wstecz”, „Wstecz” na dalszych, „Dalej”, a na ostatniej „Zamknij”. Między nimi kropki kart, a krzyżyk w rogu zamyka jak w każdym okienku.
+   - Samouczek otwiera się sam przy pierwszym wejściu w Oblężenie na tym urządzeniu (zapis w przeglądarce), dopiero gdy narrator nic nie mówi i nie ma innego okienka. Potem otwiera go „Obejrzyj samouczek” na górze „Jak to działa?” Oblężenia. Przy „Pomijaj objaśnienia narratora” nie otwiera się sam. Przy wdrożeniu lepiej zapisywać to przy postaci na serwerze, jak kwestie narratora, żeby samouczek nie wracał na innym urządzeniu.
+   - Na telefonie okienko od dołu z filmikiem nad wskazówką; na niskim ekranie (do 640 px) mniejszy tytuł i wskazówka, żeby okienko się nie przewijało (320 × 568 bez przewijania). Na komputerze szersze okienko (780 px) z filmikiem obok wskazówki.
+   - Zrzuty makiety i sprawdzenie układu (390, 1366 i 1920 px, a także 320, 360 i 430 px): `tools/siege-tutorial-shots.cjs`.
+4. **Kwestie narratora o nowej Gildii (projekt do zatwierdzenia):** `guild-court` (plac grodu i kropki) zamiast `guild-tabs`, `guild-fame` (pasek Sławy tygodnia i Skrzynia Sławy), `guild-lab` (Laboratorium) zamiast `guild-seat` i `guild-siege` (Oblężenie, przed samouczkiem). Bez zmian zostają `guild-beast`, `guild-trials`, `guild-requests` i `guild-expedition`, a `guild-exchange` proponuję pominąć, żeby rozdział miał 8 kwestii. Sala Narad, Kącina i Skrzynia Gildii nie dostają kwestii, bo ich karty mówią w jednym zdaniu, o co chodzi.
+5. **Znalezione przy sprawdzaniu, do decyzji:**
+   - Stara kwestia `guild-tabs` gra dziś przy planszy (nie sprawdza `guildBoard`), mówiąc o zakładkach, których już nie ma.
+   - „Jak to działa?” Oblężenia mówi „za każdym razem przeciw innej gildii”, a przy dwóch gildiach obie oblegają siebie nawzajem.
+   - Punkt 3 sekcji „Nowa Gildia w grze” mówi, że przy nieparzystej liczbie gildii pierwsza w kolejności nie ma oblężenia; kod daje jej atak i obronę w tej samej części tygodnia (poniedziałek–środa).
+   - „Jak to działa?” Kąciny mówi „Kącina stoi w Siedzibie”, a przy planszy Kącina jest osobnym miejscem.
+6. **Kod:** `src/client/siege-tutorial.js` (nowy), `src/client/guild-siege.js` (otwarcie przy pierwszym wejściu i „Obejrzyj samouczek”), `src/client/styles.css`, `src/server/features.js` (`siegeTutorialOn`), `src/server/guild-siege.js` (`tutorial` w odpowiedzi), `data/guilds.json`, `data/en/guilds.json`, schemat, `wrangler.jsonc` (`SIEGE_TUTORIAL: "off"`), `src/client/_headers` (`/video/*` jak obrazki i dźwięki), `tools/i18n-check.mjs` (`clip` to id), test `test/siege-tutorial.test.js`.
+
 ## Towarzysze: oceny od razu i przejście z plecaka (0.6.14, 2.12.2026)
 
 Gracz (poz. 117) zgłosił dwie rzeczy, a autor przekazał je jako „drobniejsze uwagi warte poprawy”.

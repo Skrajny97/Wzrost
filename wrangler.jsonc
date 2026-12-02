@@ -113,6 +113,12 @@
     // game from version 0.6.10, without the Podbój (the author, 2.12.2026:
     // „no to jak będzie gotowe to wdrażaj moduł gildii bez podboju póki co”).
     "GUILD_BOARD": "on",
+    // "on": the Oblężenie's tutorial with its clips from the game
+    // (src/client/siege-tutorial.js; DECISIONS.md, "Nowa Gildia: plac grodu
+    // i Oblężenia Grodów", point 14), with the board on. A mock-up for the
+    // author's review page: off here, on only in a local run started with
+    // --var SIEGE_TUTORIAL:on.
+    "SIEGE_TUTORIAL": "off",
     // "on": the Labirynt Systemu and the Rdzeń with its Artefakty
     // (src/server/labyrinth.js, src/server/core.js; 850–866), the Labirynt
     // tab of the Sala prób from character level 30. In the live game from

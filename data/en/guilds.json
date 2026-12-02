@@ -1337,6 +1337,37 @@
         "noFight": "This fight can no longer be watched.",
         "changed": "Something changed in the meantime. Try again."
       }
+    },
+    "tutorial": {
+      "steps": {
+        "order": { "title": "An order every turn", "text": "A new turn starts every 4 hours. Pick a section and a way of fighting in it, then give your order: an order not given is lost." },
+        "together": {
+          "title": "Together on one section",
+          "text": "Strike together: several orders on one section weigh more than the same orders spread across the fort. Where both guilds stand, you fight in pairs at the end of the turn, as in the Arena."
+        },
+        "machines": {
+          "title": "Engines and fortifications",
+          "text": "Donate resources to siege engines or fortifications, even before the siege starts. A finished engine strengthens the orders on its sections until the siege ends."
+        },
+        "hall": {
+          "title": "The Council Hall",
+          "text": "Once the whole courtyard falls, the Council Hall is decided by champions' duels, five from each guild, at the end of every turn. The leader or a deputy puts them up, and if nobody does, the server draws them."
+        },
+        "rewards": {
+          "title": "Rewards",
+          "text": "For every ring taken or held, the guild gets Fame. Everyone who gave at least one order gets a chest of gold and System Points for each such ring."
+        }
+      },
+      "texts": {
+        "title": "Siege tutorial",
+        "step": "{n} of {count}",
+        "video": "Clip from the game: {title}",
+        "next": "Next",
+        "back": "Back",
+        "skip": "Skip",
+        "close": "Close",
+        "again": "Watch the tutorial"
+      }
     }
   },
   "fameChest": {
