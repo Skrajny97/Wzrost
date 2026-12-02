@@ -3395,6 +3395,7 @@ Moderator (poz. 257) w czacie gry: „Solo jest za latwa, za to drużynowa lekko
    - 1396: 1000 pięter na start i co miesiąc 100 nowych, same (A), albo nowe ręcznie z aktualizacjami (B).
 2. **Trudność.** Pomiar dzisiejszych Wież i 2–3 krzywe trudności nowych pięter z wynikami symulacji (do którego piętra dochodzi postać na danym poziomie, sama i w przymierzu) trafią na stronę ocen jako osobne pytanie. Potem makiety ekranu Wież.
 3. **Wieża Przymierzy** ma mieć te same piętra co Wieża Solo, a stwory rosną w niej z liczbą walczących, jak dziś.
+4. **Osobna plansza.** Autor: „i tez niech ta Wieza bedzie osobną planszą”. Ekran Wież ma być planszą, tak jak Obóz, Osada, Labirynt i plac Gildii, a nie listą kart: wysoka wieża z grafiki z PixelLab, która ciągnie się w górę bez końca, z piętrami jako miejscami na niej. Na planszy widać piętro postaci, piętra z elitą, czempionem i skrzynią, a po stuknięciu piętra jego skład i przycisk wejścia. Makiety (telefon 390 px, komputer 1366 i 1920 px) z dwoma pomysłami na grafikę przyjdą po decyzjach 1393–1396 i po krzywej trudności.
 
 ## Wersja 0.5.96 (2.12.2026): siła przywoływaczy z przywołańców (1392 B) i „Następny poziom” w Wieżach
 
