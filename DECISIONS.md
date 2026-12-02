@@ -3384,6 +3384,27 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Podbój w grze (0.6.16, 2.12.2026)
+
+Autor przyjął prawdziwe ekrany Podboju (1438), wybrał 1439 A, 1440 A i 1441 A i zgodził się włączyć Podbój w grze (1442). Przełącznik `CONQUEST` jest od tej wersji włączony w grze i na wersji testowej.
+
+1. **Gdzie.** Podbój to trzecia część Namiotu Wojennego (1434 A), obok Oblężenia i Krain (`#/gildia/conquest`). Dawny adres `#/podboj` i tymczasowy przycisk „Ziemie Niczyje” zniknęły. Opis Namiotu na placu grodu brzmi teraz „Oblężenia, krainy pod sztandarem i Podbój”.
+2. **Pasek strażnika** (wolne terytorium) to: aktywni członkowie gildii (widziani w ostatnich 7 dniach, co najmniej 1) × ataki danego rodzaju × typowy atak na ich zaokrąglonym średnim poziomie. Gdy nikt nie jest aktywny, liczą się wszyscy członkowie. Pasek ustala się przy pierwszym ciosie gildii w danym okresie władania.
+3. **Ataki.** Każda postać ma 3 ataki Podboju dziennie, liczone od północy czasu polskiego. Są wspólne dla strażników i pojedynków, osobne od Bestii i Wyprawy. Przegrany albo zremisowany pojedynek zużywa atak i niczego nie łamie.
+4. **Zdobycie.** Terytorium bierze cios, który opróżni pasek. Gdy gildia nie ma wtedy wolnego miejsca albo ma już terytorium tego rodzaju, pasek zostaje na 0, a „Zajmij terytorium” bierze je później bez zużywania ataku.
+5. **Obrońcy.** Po strażniku bronią członkowie, którzy zadali mu najwięcej, potem najsilniejsi aktywni, potem pozostali. Po odbiciu terytorium bronią ci, którzy łamali echa, w tej kolejności. Echo to postać taka, jak zapisana: ekwipunek, ewolucja, pełne HP, bez mikstur. Obrońca, który odejdzie z gildii, broni dalej do końca władania (1439 A). Echo usuniętej postaci liczy się jako złamane.
+6. **Złamania** liczą się tylko dla gildii, która je zadała, i znikają, gdy terytorium zmieni właściciela.
+7. **Walki.** Atakujący walczy ze strażnikiem z pełnym HP, jak z Bestią Gildii, a pojedynek z echem to pojedynek z Areny, obie strony z pełnym HP, jak w Oblężeniu.
+8. **Skrzynie Podboju.** Gdy władanie się kończy (z czasem albo po odbiciu), każdy obecny członek dostaje skrzynię za godziny, które terytorium było w gildii (co do 0,01 h). Premia przychodzi, gdy władanie trwało co najmniej 12 h, a członek był w gildii przez 12 h z tego czasu. Zawartość losuje się przy otwarciu, na poziomie postaci z tej chwili. Skrzynie nie przepadają i można je otworzyć także poza gildią. Kto odszedł przed końcem władania, nie dostaje skrzyni (1440 A).
+9. **Mapa** powstaje przy pierwszym spojrzeniu albo pierwszym przebiegu co minutę. Liczba kopii przelicza się tylko wtedy, gdy terytorium wraca do Systemu, a nadmiarowe kopie znikają tylko wolne, od najwyższych numerów. Na komputerze cała mapa mieści się pod zakładkami Namiotu (1441 A). Tabliczki są szerokie jak nazwa, trzymają się co najmniej 2% szerokości mapy od brzegu i rozsuwają się, gdy zachodzą na sąsiednią.
+10. **Rozwiązana gildia** oddaje swoje terytoria Systemowi od razu, bez skrzyń.
+11. **Kronika** zapisuje zdobycie (ostatni cios), odbicie (ostatni pojedynek), utratę (z liczbą godzin) i powrót terytorium do Systemu.
+12. **Kropka** przy części Podbój świeci, gdy czeka skrzynia do otwarcia albo gdy zostały ataki, a pasek gildii jest w toku.
+13. **Skrzynia Sławy.** Każdy atak Podboju (Cios, Podcięcie albo pojedynek, z każdym wynikiem) liczy się jako zrobienie czegoś dla gildii.
+14. **Wyścig (1435 B)** liczy inne gildie, które naruszyły swój pasek, a procent prowadzącej zaokrągla się w dół.
+15. **Łup** mieści się w granicach z 0.5.91: przy najwyższym możliwym (Ołtarz, Kuźnia i Kopalnia trzymane 24 h każdego dnia, z premią) materiałów legendarnych i rzadszych jest 2,80 na 3 dziennie na 60. poziomie i 4,38 na 4,5 na 150., a mitycznych z boskimi na 150. poziomie 1,77 na 2.
+16. **Kod.** Silnik `src/engine/conquest.js`, migracja `0191_conquest.sql`, serwer `src/server/conquest.js` (GET `/api/guild/conquest`, POST `/attack`, `/challenge`, `/claim`, przebieg co minutę `settleConquest` tylko przy włączonym `CONQUEST`), strona jako część Namiotu Wojennego (`BOARD_MOUNTS.conquest`), dane PL i EN, testy `conquest-engine` i `conquest`, Podbój w `tools/loot-flow.mjs`, zrzuty `tools/conquest-shots.cjs`.
+
 ## Stajnia: wierzchowce bez kolejności (0.6.15, 2.12.2026)
 
 Gracz (poz. 117) zgłosił, że spełnia warunki poziomu i złota, a nie może kupić Rumaka bez Konia wierzchowego, choć nigdzie nie było tego napisane. Autor: „zwiększ po prostu cenę najdroższego konia i średniego i pozwól kupować z pominięciem poprzedniego etapu”.

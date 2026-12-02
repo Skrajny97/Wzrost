@@ -1752,6 +1752,10 @@
     "0.6.15": {
       "title": "Version 0.6.15",
       "body": "- Stable: you can buy a better mount straight away, without the weaker ones. The Riding Horse now costs 32,500 gold and the Steed 182,500. If you already have a mount, Mirosław takes it in part-exchange, so with the Riding Horse the Steed still costs 150,000."
+    },
+    "0.6.16": {
+      "title": "Version 0.6.16",
+      "body": "- Conquest: the guild's War Tent has a new part, “Conquest”, with the map of No Man's Land. A free territory goes to the guild that first empties its guardian's bar, and another guild's is taken by breaking the echoes of its defenders.\n- For every hour your guild holds a territory, each member collects its loot in a Conquest chest, with a bonus for 12 hours in a row.\n- Every character has 3 Conquest attacks a day. A Conquest attack counts as doing something for your guild, so it counts for the Fame Chest."
     }
   }
 }

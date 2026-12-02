@@ -1,0 +1,692 @@
+// Podbój, the Ziemie Niczyje of the new Gildia (1415–1428, 1433–1436;
+// CONQUEST, the server's features.js; data/guilds.json `conquest`;
+// src/server/conquest.js), the Namiot Wojenny's third part next to the
+// Oblężenie and the Krainy (1434 A; screens/guild.js, BOARD_MOUNTS): the map
+// from PixelLab (1423 A) with its nine territories, each with a plate of its
+// name and a square for every copy, free (the System's), the character's
+// guild's or another guild's (1436 A); a tap on one shows its copies (I,
+// II, …): who holds each and how long it has left on its 24 h clock
+// (1428 B); a free one's guardian with the guild's own bar of it, how many
+// other guilds strike it and how far the leader is (1435 B), and "Cios" or
+// "Podcięcie" with the classes of the day and the podcięcia waiting, as at
+// the Bestia (guild-strike.js; 1425 A); another guild's three defenders'
+// echoes with "Wyzwij" and those broken, a duel played back as the Arena's
+// (1426 A); and the loot at the character's level, an hour, a day and the
+// bonus after 12 hours in a row (1424 A). Under the map, the guild's part:
+// its territories with their hours and what the members have gathered so
+// far, its free places, and the chests of holds ended, "Odbierz" for each.
+// On a phone a territory opens in a sheet; on a computer the board fits the
+// screen's height and the territory takes the panel beside it, where the
+// guild's part is otherwise. The page asks for the map anew every minute.
+
+import { createArena } from './arena.js';
+import { conquestArt, cropSprite, fishSprite, goldArt, herbSprite, materialSprite, mineralSprite, monsterSprite, portraitFace, resourceArt, scrollArt } from './art.js';
+import { checkGuildTodo } from './chat-news.js';
+import { fill, h, icon } from './dom.js';
+import { formatDecimal, formatMinutes, formatNumber, plural } from './format.js';
+import { attackChoice, classDayPart, undercutsPart } from './guild-strike.js';
+import { t } from './i18n.js';
+import { desktopLayout, onLayoutChange } from './layout-mode.js';
+import { dayPart } from './scenes.js';
+import { call, serverNow, state } from './state.js';
+import { afterSheet, guildTag, howItWorks, openSheet, toast, withButton } from './ui.js';
+
+const BOARD_WIDTH = 320;
+const BOARD_HEIGHT = 512;
+const HOUR = 3600000;
+// On a computer: the room left beside the board for the panel, and the gap.
+const SIDE_MIN = 340;
+const SIDE_GAP = 20;
+// A plate keeps this share of the map's width from its edges (1436 A: the
+// Obelisk Systemu's was cut at the right edge on a 390 px phone).
+const PLATE_MARGIN = 0.02;
+// The least room between two plates side by side, in pixels.
+const PLATE_GAP = 3;
+
+const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
+const span = (ms) => formatMinutes(Math.max(1, Math.round(ms / 60000)));
+// A count of loot: whole from 10 up, else to a tenth (two places under 0.1).
+const amount = (value) => (value >= 10 ? formatNumber(Math.round(value)) : value >= 0.1 ? formatDecimal(Math.round(value * 10) / 10) : formatDecimal(Math.round(value * 100) / 100));
+
+// Pieces of loot in words: "9 × Kwarc", and gold as its number beside its
+// coin.
+const pieceText = (entry, count, format = formatNumber) => (entry.kind === 'gold' ? format(count) : `${format(count)} × ${entry.name}`);
+
+// A territory's state for the character: free (the System's), its guild's
+// or another guild's.
+const stateOf = (territory) => (!territory.holder ? 'free' : territory.holder.own ? 'ours' : 'theirs');
+
+// A piece of the map as a small picture: the territory's place on it, cut
+// out by the map as a background (its area, data/guilds.json), `size` px
+// across its longer side.
+function thumb(kind, size) {
+  const art = conquestArt(state.content.conquest.art);
+  const [left, top, right, bottom] = kind.area;
+  const scale = size / Math.max(right - left, bottom - top);
+  const box = h('span', { class: 'conquest-thumb', 'aria-hidden': 'true' });
+  box.style.width = `${Math.round((right - left) * scale)}px`;
+  box.style.height = `${Math.round((bottom - top) * scale)}px`;
+  if (art) {
+    box.style.backgroundImage = `url("${art}")`;
+    box.style.backgroundSize = `${BOARD_WIDTH * scale}px ${BOARD_HEIGHT * scale}px`;
+    box.style.backgroundPosition = `${-left * scale}px ${-top * scale}px`;
+  }
+  return box;
+}
+
+// The picture of a piece of loot (the server's conquestHourly).
+function lootArt(entry) {
+  const art =
+    entry.kind === 'gold'
+      ? goldArt(32)
+      : entry.kind === 'resource'
+        ? resourceArt(entry.id, 32)
+        : entry.kind === 'scroll'
+          ? scrollArt(entry.id, 32)
+          : entry.kind === 'herb'
+            ? herbSprite(entry.id)
+            : entry.kind === 'fish'
+              ? fishSprite(entry.id)
+              : entry.kind === 'crop'
+                ? cropSprite(entry.id)
+                : entry.kind === 'mineral'
+                  ? mineralSprite(entry.id)
+                  : entry.id && materialSprite(entry.id);
+  return h('span', { class: 'conquest-loot-art', 'aria-hidden': 'true' }, art ?? icon('pouch', { size: 20 }));
+}
+
+// The odds of the rare bonus piece, each rarity in its colour: "epicka 60%".
+function oddsLine(odds) {
+  const rarities = state.content.rarities ?? [];
+  return odds.flatMap(({ rarity, share }, index) => {
+    const known = rarities.find((one) => one.id === rarity);
+    const word = h('span', { class: 'conquest-odds', text: `${known?.forms?.f ?? known?.name ?? rarity} ${formatNumber(Math.round(share * 100))}%` });
+    if (known?.color) word.style.color = known.color;
+    return index > 0 ? [', ', word] : [word];
+  });
+}
+
+export function mountConquest(container) {
+  const rules = state.content.conquest;
+  const root = h('div', { class: 'conquest' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
+  container.append(root);
+  if (!rules) return { unmount: () => root.remove() };
+  const texts = rules.texts;
+  const kinds = rules.kinds;
+  const kindById = new Map(kinds.map((kind) => [kind.id, kind]));
+  let view = null;
+  let gone = false;
+  // The territory shown in the computer's panel, or null for the guild's part.
+  let shown = null;
+  // The words of the chest opened last, while the page stays.
+  let opened = null;
+  // A fight played back now, stopped when the part goes.
+  let watching = null;
+  // The map's picture, made once, so a new answer does not blink it.
+  const art = conquestArt(rules.art);
+  const ground = art && h('img', { class: 'conquest-map-ground', src: art, alt: '', decoding: 'async', draggable: 'false' });
+
+  const copiesOf = (kindId) => view.territories.filter((territory) => territory.kind === kindId).sort((a, b) => a.copy - b.copy);
+  const ownOf = (kindId) => view.territories.some((territory) => territory.kind === kindId && territory.holder?.own);
+  const held = () => view.guild?.held ?? 0;
+
+  // Why the character's guild cannot take a territory of `kindId` now
+  // (strike its guardian or challenge its echoes), or null.
+  function takeBlock(kindId) {
+    if (!view.guild) return texts.noGuild;
+    if (!view.guild.qualifies) return filled(texts.notQualified, { count: rules.minActive, days: rules.activeDays, active: view.guild.active });
+    if (ownOf(kindId)) return texts.kindTaken;
+    if (held() >= rules.maxHeld) return filled(texts.full, { max: rules.maxHeld });
+    return null;
+  }
+
+  // --- The answers --------------------------------------------------------
+
+  function show(next) {
+    if (gone) return;
+    view = next;
+    render();
+  }
+
+  // The map asked for anew; quietly, every minute and after a refusal.
+  function load() {
+    return call('GET', '/api/guild/conquest')
+      .then((data) => show(data.conquest))
+      .catch((error) => {
+        if (!view && !gone) fill(root, h('p', { class: 'muted', text: error.message }));
+      });
+  }
+
+  // An action, the map asked for anew when the server refused it because
+  // the map changed meanwhile.
+  async function act(action) {
+    try {
+      return await action();
+    } catch (error) {
+      if (error.status === 409 || error.status === 404) load();
+      throw error;
+    }
+  }
+
+  // A fight played back in a sheet under its title and its words, stopped
+  // once the sheet closes or the part goes; on a phone with the way back to
+  // its territory.
+  function playFight(title, line, fight, kindId) {
+    watching?.stop();
+    const playback = createArena(fight, { autoplay: 'now' });
+    watching = playback;
+    const back =
+      !desktopLayout() &&
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'button button--system conquest-back-sheet',
+          onClick: () => {
+            playback.stop();
+            openTerritory(kindId);
+          },
+        },
+        icon('back', { size: 16 }),
+        filled(texts.backTo, { name: kindById.get(kindId)?.name ?? '' }),
+      );
+    openSheet(h('h2', { class: 'sheet-title', text: title }), h('p', { class: 'sheet-text', text: line }), playback.element, back);
+    afterSheet(() => {
+      playback.stop();
+      if (watching === playback) watching = null;
+    });
+  }
+
+  // A Cios or a Podcięcie (`kind`) on a free territory's guardian.
+  async function attack(territory, kind) {
+    const answer = await act(() => call('POST', '/api/guild/conquest/attack', { territory: territory.id, kind }));
+    checkGuildTodo({ now: true });
+    show(answer.conquest);
+    const { attack: done } = answer;
+    const line = [done.text, done.boostsText, done.kind === 'undercut' && view.strike?.texts.undercut.undercutDone].filter(Boolean).join(' ');
+    if (done.fight) playFight(texts.fightTitle, line, done.fight, territory.kind);
+    else toast(line);
+  }
+
+  // A duel with a defender's echo.
+  async function challenge(territory, echo) {
+    const answer = await act(() => call('POST', '/api/guild/conquest/challenge', { territory: territory.id, defender: echo.id }));
+    checkGuildTodo({ now: true });
+    show(answer.conquest);
+    playFight(filled(texts.duelTitle, { name: echo.name }), answer.duel.text, answer.duel.fight, territory.kind);
+  }
+
+  // A chest of a hold opened.
+  async function claim(chest) {
+    const answer = await act(() => call('POST', '/api/guild/conquest/claim', { chest: chest.id }));
+    checkGuildTodo({ now: true });
+    opened = answer.chest.text;
+    show(answer.conquest);
+    toast(answer.chest.text);
+  }
+
+  // --- The board --------------------------------------------------------
+
+  // A territory's place on the map: its area tapped, its plate under it
+  // with its name and a square for every copy (1436 A).
+  function place(kind) {
+    const copies = copiesOf(kind.id);
+    const count = (which) => copies.filter((territory) => stateOf(territory) === which).length;
+    const [left, top, right, bottom] = kind.area;
+    const label = filled(texts.plate, { name: kind.name, count: copies.length, free: count('free'), ours: count('ours') });
+    const button = h(
+      'button',
+      {
+        type: 'button',
+        class: `conquest-place${ownOf(kind.id) ? ' conquest-place--ours' : ''}${shown === kind.id ? ' conquest-place--shown' : ''}`,
+        'data-kind': kind.id,
+        'aria-label': label,
+        onClick: () => openTerritory(kind.id),
+      },
+      h(
+        'span',
+        { class: 'conquest-plate', 'aria-hidden': 'true' },
+        h('span', { class: 'conquest-plate-name', text: kind.name }),
+        h(
+          'span',
+          { class: 'conquest-pips' },
+          copies.map((territory) => h('span', { class: `conquest-pip conquest-pip--${stateOf(territory)}` })),
+        ),
+      ),
+    );
+    button.style.left = `${(left / BOARD_WIDTH) * 100}%`;
+    button.style.top = `${(top / BOARD_HEIGHT) * 100}%`;
+    button.style.width = `${((right - left) / BOARD_WIDTH) * 100}%`;
+    button.style.height = `${((bottom - top) / BOARD_HEIGHT) * 100}%`;
+    return button;
+  }
+
+  const board = () => h('div', { class: `conquest-map conquest-map--${dayPart()}`, role: 'group', 'aria-label': texts.board }, ground, kinds.map(place));
+
+  const legend = () =>
+    h(
+      'p',
+      { class: 'conquest-legend' },
+      ['free', 'ours', 'theirs'].map((which) => h('span', { class: 'conquest-legend-item' }, h('span', { class: `conquest-pip conquest-pip--${which}` }), texts.legend[which])),
+    );
+
+  // The guild's territories and the character's attacks, over the board,
+  // and why the guild cannot take territories, while it cannot.
+  function status() {
+    if (!view.guild) return h('p', { class: 'conquest-status muted', text: texts.noGuild });
+    return h(
+      'div',
+      { class: 'conquest-status' },
+      h('span', { class: 'conquest-status-item' }, icon('banner', { size: 16 }), filled(texts.held, { held: held(), max: rules.maxHeld })),
+      h('span', { class: 'conquest-status-item' }, icon('swords', { size: 16 }), filled(texts.attacksLeft, { left: view.attacks.left, perDay: view.attacks.perDay })),
+      !view.guild.qualifies && h('span', { class: 'conquest-status-note', text: filled(texts.notQualified, { count: rules.minActive, days: rules.activeDays, active: view.guild.active }) }),
+    );
+  }
+
+  const heading = () => h('div', { class: 'conquest-heading' }, h('h2', { class: 'conquest-title', text: texts.title }), h('p', { class: 'conquest-lead muted', text: texts.lead }));
+
+  // --- A territory ------------------------------------------------------
+
+  // A held copy's clock: how long it has been held and how long it has left
+  // of its 24 hours.
+  function clockLines(territory, now) {
+    return [
+      h('p', { class: 'conquest-copy-line', text: filled(territory.holder.own ? texts.ownSince : texts.heldSince, { time: span(now - territory.since) }) }),
+      h('p', { class: 'conquest-copy-line', text: filled(texts.endsIn, { time: span(territory.endsAt - now) }) }),
+    ];
+  }
+
+  // The 24 hours of a held copy as a bar, with the mark of the bonus at 12.
+  function holdBar(territory, now) {
+    const whole = territory.endsAt - territory.since;
+    const share = Math.max(0, Math.min(1, (now - territory.since) / whole));
+    const bar = h('span', { class: 'conquest-hold-fill' });
+    bar.style.width = `${share * 100}%`;
+    const mark = h('span', { class: 'conquest-hold-mark' });
+    mark.style.left = `${((territory.bonusAt - territory.since) / whole) * 100}%`;
+    const reached = now >= territory.bonusAt;
+    return h(
+      'div',
+      { class: 'conquest-hold' },
+      h('span', { class: 'conquest-hold-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': rules.holdHours, 'aria-valuenow': Math.floor((now - territory.since) / HOUR) }, bar, mark),
+      h('span', { class: `conquest-hold-bonus${reached ? ' conquest-hold-bonus--reached' : ''}`, text: reached ? texts.bonusReached : filled(texts.bonusIn, { time: span(territory.bonusAt - now) }) }),
+    );
+  }
+
+  // How the race for a free copy stands (1435 B): how many other guilds
+  // strike its guardian, and how much of its bar the best of them has
+  // knocked off.
+  function raceLine(race) {
+    if (race.others === 0) return h('p', { class: 'conquest-race', text: texts.raceNone });
+    const [one, few, many] = texts.raceForms;
+    return h(
+      'p',
+      { class: 'conquest-race conquest-race--on' },
+      icon('swords', { size: 14 }),
+      filled(texts.raceOthers, { count: race.others, guilds: plural(race.others, one, few, many), percent: Math.floor(race.leader * 100) }),
+    );
+  }
+
+  // The guardian of a free copy, the guild's own bar of it, the race and
+  // the attack.
+  function guardianPart(territory) {
+    const { guardian } = territory;
+    const bar = h('div', { class: 'meter-fill' });
+    bar.style.width = `${guardian.maxHp > 0 ? Math.max(0, Math.min(1, guardian.hp / guardian.maxHp)) * 100 : 0}%`;
+    const blocked = takeBlock(territory.kind);
+    const empty = guardian.started && guardian.hp <= 0;
+    const strike = view.strike && { ...view.strike, undercuts: territory.undercuts ?? view.strike.undercuts };
+    return [
+      h(
+        'div',
+        { class: 'conquest-guardian' },
+        h('span', { class: 'conquest-guardian-art' }, monsterSprite(guardian.monsterId)),
+        h(
+          'div',
+          { class: 'conquest-guardian-who' },
+          h('p', { class: 'conquest-guardian-name', text: filled(texts.guardian, { name: guardian.name }) }),
+          h('p', { class: 'muted', text: filled(texts.level, { level: guardian.level }) }),
+        ),
+      ),
+      h(
+        'div',
+        { class: 'meter meter--hp conquest-bar' },
+        h('div', { class: 'meter-label' }, h('span', { text: guardian.started ? texts.bar : texts.barNew }), h('span', { class: 'meter-value', text: filled(texts.barLine, { hp: formatNumber(guardian.hp), max: formatNumber(guardian.maxHp) }) })),
+        h('div', { class: 'meter-track', role: 'progressbar', 'aria-label': texts.bar, 'aria-valuemin': 0, 'aria-valuemax': guardian.maxHp, 'aria-valuenow': guardian.hp }, bar),
+      ),
+      raceLine(territory.race),
+      h('p', { class: 'conquest-note muted', text: texts.race }),
+      blocked
+        ? h('p', { class: 'conquest-note conquest-note--blocked', text: blocked })
+        : empty
+          ? h('button', { type: 'button', class: 'button button--system conquest-act', text: texts.occupy, onClick: (event) => withButton(event.currentTarget, () => attack(territory, 'strike')) })
+          : strike && [
+              h('p', { class: 'conquest-attacks', text: [filled(texts.attacksLeft, { left: view.attacks.left, perDay: view.attacks.perDay }), view.attacks.left === 0 && texts.newAttacks].filter(Boolean).join('. ') }),
+              classDayPart(strike),
+              guardian.started && undercutsPart(strike),
+              attackChoice(strike, { disabled: view.attacks.left === 0, onAttack: (kind) => attack(territory, kind) }),
+            ],
+    ];
+  }
+
+  // Why the character's guild cannot challenge a held copy now, or null.
+  function challengeBlock(territory, now) {
+    if (territory.shieldUntil > now) return texts.shielded;
+    const blocked = takeBlock(territory.kind);
+    if (blocked) return blocked;
+    if (view.attacks.left === 0) return [filled(texts.attacksLeft, { left: 0, perDay: view.attacks.perDay }), texts.newAttacks].join('. ');
+    return null;
+  }
+
+  // The defenders' echoes of a held copy: another guild's with "Wyzwij" and
+  // those the character's guild has broken; its own as they stand. An echo
+  // of a character since removed stands no more.
+  function defendersPart(territory, now) {
+    const own = territory.holder.own;
+    const blocked = own ? null : challengeBlock(territory, now);
+    const broken = territory.defenders.filter((echo) => echo.broken).length;
+    const echoRow = (echo) =>
+      echo.gone
+        ? h('li', { class: 'conquest-echo conquest-echo--broken' }, h('span', { class: 'conquest-echo-face' }, icon('person', { size: 20 })), h('span', { class: 'conquest-echo-who' }, h('span', { class: 'conquest-echo-name muted', text: texts.echoGone })))
+        : h(
+            'li',
+            { class: `conquest-echo${echo.broken ? ' conquest-echo--broken' : ''}` },
+            h('span', { class: 'conquest-echo-face' }, portraitFace(echo.classId, echo.appearance, { skin: echo.skin, evolution: echo.evolution }) ?? icon('person', { size: 20 })),
+            h('span', { class: 'conquest-echo-who' }, h('span', { class: 'conquest-echo-name', text: echo.name }), h('span', { class: 'conquest-echo-level muted', text: filled(texts.level, { level: echo.level }) })),
+            own
+              ? null
+              : echo.broken
+                ? h('span', { class: 'conquest-echo-broken' }, icon('check', { size: 14 }), texts.broken)
+                : h('button', {
+                    type: 'button',
+                    class: 'button button--system button--small conquest-challenge',
+                    text: texts.challenge,
+                    disabled: Boolean(blocked),
+                    onClick: (event) => withButton(event.currentTarget, () => challenge(territory, echo)),
+                  }),
+          );
+    return h(
+      'div',
+      { class: 'conquest-defenders' },
+      h('h4', { class: 'conquest-subtitle', text: own ? texts.ownDefenders : texts.defenders }),
+      h('p', { class: 'conquest-note muted', text: own ? texts.ownDefendersLead : texts.defendersLead }),
+      h('ul', { class: 'conquest-echoes' }, territory.defenders.map(echoRow)),
+      !own && h('p', { class: 'conquest-copy-line', text: filled(texts.brokenCount, { broken, total: territory.defenders.length }) }),
+      blocked && h('p', { class: 'conquest-note conquest-note--blocked', text: blocked }),
+    );
+  }
+
+  function copyPart(territory, now) {
+    const which = stateOf(territory);
+    const holder =
+      which === 'free'
+        ? h('span', { class: 'conquest-holder', text: texts.system })
+        : which === 'ours'
+          ? h('span', { class: 'conquest-holder' }, texts.yours, ' ', guildTag(territory.holder.tag))
+          : h('span', { class: 'conquest-holder' }, guildTag(territory.holder.tag), ' ', territory.holder.name);
+    const shielded = which !== 'free' && territory.shieldUntil > now;
+    return h(
+      'li',
+      { class: `conquest-copy conquest-copy--${which}` },
+      h('div', { class: 'conquest-copy-head' }, h('span', { class: `conquest-pip conquest-pip--${which}`, 'aria-hidden': 'true' }), h('h3', { class: 'conquest-copy-title', text: territory.name }), holder),
+      shielded && h('p', { class: 'conquest-shield' }, icon('shield', { size: 14 }), filled(texts.shield, { time: span(territory.shieldUntil - now) })),
+      which === 'free' ? guardianPart(territory) : [clockLines(territory, now), which === 'ours' && holdBar(territory, now), defendersPart(territory, now)],
+    );
+  }
+
+  // The loot of a kind at the character's level: an hour and a whole hold,
+  // and the bonus after bonusHours in a row.
+  function lootPart(kind) {
+    const loot = view.loot[kind.id];
+    const { bonus } = loot;
+    return h(
+      'section',
+      { class: 'conquest-loot' },
+      h('h4', { class: 'conquest-subtitle', text: texts.hourly }),
+      h(
+        'table',
+        { class: 'conquest-loot-table' },
+        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }), h('th', { scope: 'col', text: texts.perHour }), h('th', { scope: 'col', text: texts.perDay }))),
+        h(
+          'tbody',
+          {},
+          loot.hourly.map((entry) =>
+            h(
+              'tr',
+              {},
+              h('th', { scope: 'row' }, h('span', { class: 'conquest-loot-name' }, lootArt(entry), h('span', { text: entry.name }))),
+              h('td', { text: amount(entry.count) }),
+              h('td', { text: amount(entry.count * rules.holdHours) }),
+            ),
+          ),
+        ),
+      ),
+      h('p', { class: 'conquest-note muted', text: filled(texts.levelNote, { level: view.level }) }),
+      h(
+        'div',
+        { class: 'conquest-bonus' },
+        h('h4', { class: 'conquest-subtitle', text: filled(texts.bonus, { hours: rules.bonusHours }) }),
+        bonus.rare && [h('p', {}, filled(texts.bonusRare, { odds: '' }), oddsLine(bonus.rare)), !bonus.rare.some((one) => one.rarity === 'mythic') && h('p', { class: 'conquest-note muted', text: texts.rareLater })],
+        bonus.items && h('ul', { class: 'conquest-bonus-items' }, bonus.items.map((entry) => h('li', { class: 'conquest-loot-name' }, lootArt(entry), h('span', { text: pieceText(entry, entry.count) })))),
+        bonus.hours &&
+          h(
+            'p',
+            { class: 'conquest-loot-name' },
+            lootArt(loot.hourly[0]),
+            h('span', { text: `${filled(texts.bonusHours, { hours: bonus.hours })}: ${loot.hourly.map((entry) => pieceText(entry, entry.count * bonus.hours, amount)).join(', ')}` }),
+          ),
+      ),
+    );
+  }
+
+  // A territory: its picture, name and loot in words, its copies and its
+  // loot at the character's level.
+  function territoryPart(kindId, { back = false } = {}) {
+    const kind = kindById.get(kindId);
+    const now = serverNow();
+    return h(
+      'div',
+      { class: 'conquest-territory' },
+      back && h('button', { type: 'button', class: 'link-button conquest-back-panel', onClick: () => showPanel(null) }, icon('back', { size: 16 }), texts.summary),
+      h(
+        'div',
+        { class: 'conquest-territory-head' },
+        thumb(kind, 72),
+        h('div', { class: 'conquest-territory-who' }, h('h2', { class: 'card-title', text: kind.name }), h('p', { class: 'muted', text: kind.description }), h('p', { class: 'conquest-territory-loot', text: filled(texts.loot, { loot: kind.loot }) })),
+      ),
+      h(
+        'ul',
+        { class: 'conquest-copies' },
+        copiesOf(kindId).map((territory) => copyPart(territory, now)),
+      ),
+      lootPart(kind),
+    );
+  }
+
+  // --- The guild's part -----------------------------------------------------
+
+  // What the members have gathered of a held copy so far: its whole hours
+  // times an hour's loot, whole pieces.
+  const gathered = (territory, now) => {
+    const hours = Math.floor((now - territory.since) / HOUR);
+    return view.loot[territory.kind].hourly.map((entry) => ({ ...entry, count: Math.floor(entry.count * hours) })).filter((entry) => entry.count > 0);
+  };
+
+  function chestsPart() {
+    if (view.chests.length === 0 && !opened) return null;
+    return h(
+      'div',
+      { class: 'conquest-chests' },
+      h('h3', { class: 'conquest-subtitle', text: texts.chests }),
+      opened && h('p', { class: 'conquest-opened', text: opened }),
+      view.chests.map((chest) => {
+        const kind = kindById.get(chest.kind);
+        return h(
+          'div',
+          { class: 'conquest-chest' },
+          kind && thumb(kind, 40),
+          h(
+            'div',
+            { class: 'conquest-chest-body' },
+            h('p', { class: 'conquest-chest-line', text: filled(texts.chestLine, { territory: chest.name, hours: formatDecimal(Math.floor(chest.hours * 10) / 10) }) }),
+            chest.bonus && h('p', { class: 'conquest-chest-bonus', text: texts.chestBonus }),
+          ),
+          h('button', { type: 'button', class: 'button button--system button--small', text: texts.chestOpen, onClick: (event) => withButton(event.currentTarget, () => claim(chest)) }),
+        );
+      }),
+    );
+  }
+
+  function summary() {
+    const now = serverNow();
+    const ours = view.territories.filter((territory) => territory.holder?.own);
+    const free = Math.max(0, rules.maxHeld - ours.length);
+    const [lead, ...rest] = texts.how;
+    return h(
+      'section',
+      { class: 'card conquest-summary', 'aria-labelledby': 'conquest-summary-title' },
+      h('h2', { class: 'card-title', id: 'conquest-summary-title', text: texts.summary }),
+      !view.guild && h('p', { class: 'muted', text: texts.noGuild }),
+      view.guild &&
+        h(
+          'ul',
+          { class: 'conquest-slots' },
+          ours.map((territory) => {
+            const kind = kindById.get(territory.kind);
+            const got = gathered(territory, now);
+            return h(
+              'li',
+              { class: 'conquest-slot' },
+              h('button', { type: 'button', class: 'conquest-slot-thumb', 'aria-label': territory.name, onClick: () => openTerritory(territory.kind) }, thumb(kind, 56)),
+              h(
+                'div',
+                { class: 'conquest-slot-body' },
+                h('h3', { class: 'conquest-copy-title', text: territory.name }),
+                clockLines(territory, now),
+                holdBar(territory, now),
+                got.length > 0 &&
+                  h(
+                    'div',
+                    { class: 'conquest-collected' },
+                    h('span', { class: 'conquest-collected-title', text: texts.collected }),
+                    h('span', { class: 'conquest-collected-items' }, got.map((entry) => h('span', { class: 'conquest-loot-name' }, lootArt(entry), h('span', { text: pieceText(entry, entry.count) })))),
+                  ),
+              ),
+            );
+          }),
+          Array.from({ length: free }, () =>
+            h(
+              'li',
+              { class: 'conquest-slot conquest-slot--free' },
+              h('span', { class: 'conquest-slot-empty', 'aria-hidden': 'true' }, icon('plus', { size: 18 })),
+              h('div', { class: 'conquest-slot-body' }, h('h3', { class: 'conquest-copy-title', text: texts.slotFree }), h('p', { class: 'conquest-copy-line muted', text: texts.slotFreeLine })),
+            ),
+          ),
+        ),
+      chestsPart(),
+      howItWorks(lead, rest),
+    );
+  }
+
+  // --- The page ---------------------------------------------------------------
+
+  const panel = h('div', { class: 'conquest-panel' });
+  function showPanel(kindId) {
+    shown = kindId;
+    fill(panel, kindId ? territoryPart(kindId, { back: true }) : summary());
+    for (const element of root.querySelectorAll('.conquest-place')) element.classList.toggle('conquest-place--shown', element.dataset.kind === kindId);
+  }
+
+  // A territory: on a computer in the panel beside the board, on a phone in
+  // a sheet over the page.
+  function openTerritory(kindId) {
+    if (!desktopLayout()) {
+      openSheet(territoryPart(kindId));
+      return;
+    }
+    showPanel(kindId);
+    // The panel's top in sight when the page was scrolled past it.
+    const bar = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+    const top = panel.getBoundingClientRect().top;
+    if (top < bar) window.scrollBy(0, top - bar - 12);
+  }
+
+  function render() {
+    fill(root, h('div', { class: 'conquest-view' }, h('div', { class: 'conquest-head' }, heading(), status()), h('div', { class: 'conquest-board' }, board(), legend()), panel));
+    showPanel(desktopLayout() ? shown : null);
+    fitBoard();
+  }
+
+  // A plate by the map's edge moves inwards, so its name shows whole, as the
+  // Osada's names do, and two plates side by side move apart, so neither
+  // covers the other on a narrow map (--plate-shift, styles.css).
+  function keepPlates() {
+    const map = root.querySelector('.conquest-map');
+    if (!map) return;
+    const box = map.getBoundingClientRect();
+    const margin = Math.max(4, box.width * PLATE_MARGIN);
+    const plates = [...map.querySelectorAll('.conquest-plate')];
+    for (const plate of plates) plate.style.setProperty('--plate-shift', '0px');
+    const items = plates.map((plate) => ({ plate, rect: plate.getBoundingClientRect(), shift: 0 }));
+    const left = (item) => item.rect.left + item.shift;
+    const right = (item) => item.rect.right + item.shift;
+    const inside = (item) => {
+      if (left(item) < box.left + margin) item.shift += box.left + margin - left(item);
+      else if (right(item) > box.right - margin) item.shift -= right(item) - (box.right - margin);
+    };
+    items.forEach(inside);
+    for (let round = 0; round < 4; round += 1) {
+      let moved = false;
+      for (const [index, one] of items.entries()) {
+        for (const other of items.slice(index + 1)) {
+          if (one.rect.top >= other.rect.bottom || other.rect.top >= one.rect.bottom) continue;
+          const [first, second] = left(one) <= left(other) ? [one, other] : [other, one];
+          const overlap = right(first) + PLATE_GAP - left(second);
+          if (overlap <= 0) continue;
+          first.shift -= overlap / 2;
+          second.shift += overlap / 2;
+          moved = true;
+        }
+      }
+      items.forEach(inside);
+      if (!moved) break;
+    }
+    for (const item of items) item.plate.style.setProperty('--plate-shift', `${Math.round(item.shift)}px`);
+  }
+
+  // On a computer the board fits the screen's height under the Namiot
+  // Wojenny's heading and tabs, shrunk evenly, with SIDE_MIN beside it, as
+  // the Osada's and the gród's.
+  function fitBoard() {
+    const viewBox = root.querySelector('.conquest-view');
+    const map = root.querySelector('.conquest-map');
+    if (viewBox && map && desktopLayout()) {
+      const page = root.closest('.screen--game');
+      const below = (page ? parseFloat(getComputedStyle(page).paddingBottom) || 0 : 0) + 40;
+      const room = window.innerHeight - (viewBox.getBoundingClientRect().top + window.scrollY) - below;
+      const beside = viewBox.clientWidth - SIDE_GAP - SIDE_MIN;
+      viewBox.style.setProperty('--board-fit', `${Math.floor(Math.max(288, Math.min((room * BOARD_WIDTH) / BOARD_HEIGHT, beside)))}px`);
+    }
+    // The plates once the board has its size.
+    requestAnimationFrame(keepPlates);
+  }
+
+  load().then(() => {
+    // The plates' letters come with the fonts.
+    document.fonts?.ready.then(() => !gone && fitBoard());
+  });
+  // The map anew every minute: the clocks move on and other guilds strike.
+  const ticker = setInterval(load, 60000);
+  const stopLayout = onLayoutChange(() => view && render());
+  window.addEventListener('resize', fitBoard);
+  return {
+    unmount() {
+      gone = true;
+      clearInterval(ticker);
+      stopLayout();
+      watching?.stop();
+      window.removeEventListener('resize', fitBoard);
+      root.remove();
+    },
+  };
+}

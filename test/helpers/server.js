@@ -30,12 +30,13 @@ export function useServer(vars = {}) {
   // payments.test.js), for every player when a test turns them on
   // (PAYMENTS_FOR). So are the Labirynt Systemu and the Rdzeń (LABYRINTH,
   // labyrinth-api.test.js), in the game from 0.2.87: the Rdzeń's Artefakty
-  // would change the other tests' fights.
+  // would change the other tests' fights. So is Podbój (CONQUEST,
+  // conquest.test.js), off in the game until the author turns it on.
   const server = createTestHarness({
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', CONQUEST: '', ...vars },
       },
     ],
   });

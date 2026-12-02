@@ -733,6 +733,14 @@ export const SPRITES = {
     size: 48,
     ids: ['tactics', 'commerce', 'smithing', 'tracking', 'mechanics', 'economy', 'training'],
   },
+  // Podbój's map of the Ziemie Niczyje (data/guilds.json, conquest; 1423 A),
+  // 320×512 with its nine territories drawn in, from PixelLab, the author's
+  // pick; shown only where CONQUEST is on.
+  conquest: {
+    width: 320,
+    height: 512,
+    ids: ['no-mans-land'],
+  },
   // The events at the end of an exploration (data/events.json): the people
   // met, 96×128, and the scenes behind them, 192×96, filled in as they are
   // approved.
@@ -1144,6 +1152,8 @@ export const guildBoardArt = (id) => (available['guild-board'].has(id) ? `/art/g
 // A technology of the Laboratorium Gildii (1387.2) by its icon's id, or
 // null while it has none.
 export const technologySprite = (id) => sprite('laboratory', id, 'sprite--technology');
+// The address of Podbój's map (1423 A), or null while there is none.
+export const conquestArt = (id) => (available.conquest.has(id) ? `/art/conquest/${id}.png` : null);
 // The figure of an event and the address of its scene, or null while there
 // is none.
 export const eventFigure = (id) =>

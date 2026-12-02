@@ -51,6 +51,7 @@ import { mountGuildRequests } from '../guild-requests.js';
 import { mountGuildSeat } from '../guild-seat.js';
 import { guildShrineCard } from '../guild-shrine.js';
 import { mountGuildSiege } from '../guild-siege.js';
+import { mountConquest } from '../guild-conquest.js';
 import { mountGuildBoard } from '../guild-board.js';
 import { mountGuildStall } from '../guild-stall.js';
 import { mountGuildTrials } from '../guild-trials.js';
@@ -123,8 +124,10 @@ const technologyPicture = (technology) => h('span', { class: 'guild-technology-i
 // without the Kącina, which has a place of its own; the Wojna, which is
 // its league there while the one drawn before the Oblężenia is still
 // fought, then the Krainy pod sztandarem alone, as the Oblężenia replace
-// the league of the wars (1382 A; guild-war.js, landsAlone); and the
-// Oblężenie Grodu (guild-siege.js).
+// the league of the wars (1382 A; guild-war.js, landsAlone); the Oblężenie
+// Grodu (guild-siege.js); and Podbój, the Ziemie Niczyje (guild-conquest.js,
+// 1434 A), where CONQUEST is on (the server leaves it out of the Namiot
+// Wojenny's parts elsewhere).
 const BOARD_MOUNTS = {
   ...TAB_MOUNTS,
   seat: (container) => mountGuildSeat(container, { path: '/api/guild/laboratory', shrine: false, picture: technologyPicture }),
@@ -135,6 +138,7 @@ const BOARD_MOUNTS = {
   },
   war: (container, { redrawTabs } = {}) => mountGuildWar(container, { landsAlone: true, onLeague: redrawTabs }),
   siege: mountGuildSiege,
+  conquest: mountConquest,
 };
 
 export function mountGuildPage(container, context) {
