@@ -2205,6 +2205,11 @@
       "id": "0.6.17",
       "title": "Wersja 0.6.17",
       "body": "- Samouczek Oblężenia: przy pierwszym wejściu w Oblężenie zobaczysz krótki samouczek z filmikami z gry. Obejrzysz go znowu z „Jak to działa?”.\n- Narrator opowiada teraz o nowym grodzie gildii: placu, pasku Sławy, Laboratorium i Oblężeniu.\n- Poprawione opisy Kąciny, Skrzyni Sławy i Oblężenia."
+    },
+    {
+      "id": "0.6.18",
+      "title": "Wersja 0.6.18",
+      "body": "- Nowe kwestie narratora o grodzie gildii mają już głos."
     }
   ]
 }
