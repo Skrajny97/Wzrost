@@ -34,8 +34,8 @@
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { cappedChance, reduction } from './formulas.js';
-import { gearKey } from './gear.js';
-import { combatValues, equipVerdict, pathGear } from './preview.js';
+import { gearKey, statWeightsOf } from './gear.js';
+import { combatValues, equipVerdict, gearVerdict, pathGear } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod } from './quests.js';
@@ -809,6 +809,55 @@ export function companionWearFrom(companion, item, content, owner = {}) {
   };
 }
 
+// The companion as the verdicts on its gear count it: its character at the
+// levels of the character's (`owner`, companionAt), what it wears now, the
+// slots taken, and the verdict on putting an item on in place of what its
+// slot holds, along the class's path as a character's bag item has it
+// (equipVerdict): its worn gear and values counted once for all items.
+/**
+ * @param {Companion} companion
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {Content} content
+ */
+function companionJudge(companion, owner, content) {
+  const at = companionAt(companion, owner, content);
+  const character = companionCharacter(at, content);
+  const worn = wornNow(at.gear ?? [], character, content);
+  /** @type {{ worn: Item[], values: any } | null} */
+  let path = null;
+  return {
+    character,
+    worn,
+    taken: new Set(worn.map((/** @type {Item} */ item) => item.slot)),
+    /** @param {Item} item */
+    verdict: (item) => {
+      if (!path) {
+        const pathWorn = pathGear(character, worn, content);
+        path = { worn: pathWorn, values: combatValues(character, pathWorn, content) };
+      }
+      return equipVerdict(character, item, content, path.worn, path.values);
+    },
+  };
+}
+
+// The verdict on each of `items` (bag items it can put on now,
+// companionWearBlock), by the item's id, as the character's own bag items
+// carry theirs (characterView): shown at once by each item of its slot's
+// list (a player, 2.12.2026: „dopiero po rozwinięciu pokazuje się czy dany
+// przedmiot jest lepszy czy gorszy”).
+/**
+ * @param {Companion} companion
+ * @param {Item[]} items
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {Content} content
+ * @returns {Record<string, string>}
+ */
+export function companionVerdicts(companion, items, owner, content) {
+  if (items.length === 0) return {};
+  const judge = companionJudge(companion, owner, content);
+  return Object.fromEntries(items.map((item) => [item.id, judge.verdict(item)]));
+}
+
 // The slots where the companion wears something that one of `items` (bag
 // items it can put on now, companionWearBlock) would beat, for the mark on
 // its page (the author, 2.12.2026: „Niech na karcie towarzysza na
@@ -817,26 +866,22 @@ export function companionWearFrom(companion, item, content, owner = {}) {
 // character's bag item is (equipVerdict): along the class's path at the
 // levels of its character (`owner`, companionAt), something goes up and
 // nothing down; an empty slot has its own mark, so it is left out.
+// `verdicts`: those of companionVerdicts, when counted already.
 /**
  * @param {Companion} companion
  * @param {Item[]} items
  * @param {{ level?: number, classLevel?: number }} owner
  * @param {Content} content
+ * @param {Record<string, string> | null} [verdicts]
  * @returns {string[]}
  */
-export function companionBetterSlots(companion, items, owner, content) {
-  const at = companionAt(companion, owner, content);
-  const character = companionCharacter(at, content);
-  const worn = wornNow(at.gear ?? [], character, content);
-  const taken = new Set(worn.map((/** @type {Item} */ item) => item.slot));
-  const candidates = items.filter((item) => taken.has(item.slot));
-  if (candidates.length === 0) return [];
-  const pathWorn = pathGear(character, worn, content);
-  const pathNow = combatValues(character, pathWorn, content);
+export function companionBetterSlots(companion, items, owner, content, verdicts = null) {
+  const judge = companionJudge(companion, owner, content);
   /** @type {Set<string>} */
   const better = new Set();
-  for (const item of candidates) {
-    if (!better.has(item.slot) && equipVerdict(character, item, content, pathWorn, pathNow) === 'better') better.add(item.slot);
+  for (const item of items) {
+    if (!judge.taken.has(item.slot) || better.has(item.slot)) continue;
+    if ((verdicts ? verdicts[item.id] : judge.verdict(item)) === 'better') better.add(item.slot);
   }
   return [...better];
 }
@@ -937,7 +982,11 @@ const SHOWN = [
 // takes the place of what it wears in its slot, and each that changes, as
 // the card shows them (the shares in per cent), keyed as the card's rows
 // („resist.fire”, „points.strength”), with a verdict on the whole (better,
-// worse, mixed or the same). With `item` null, taking off what it wears in
+// worse, mixed or the same) along the class's path, as the bag's item and
+// the mark by it in its slot's list have it (companionVerdicts; a player,
+// 2.12.2026: the list's mark changed once the item was unfolded), and the
+// attributes that verdict counts (`path`: the main one first, as the
+// character's `statPath`). With `item` null, taking off what it wears in
 // `slot`.
 /**
  * @param {Companion} companion
@@ -965,7 +1014,18 @@ export function companionPreview(companion, owner, { item = null, slot = item?.s
     const change = after.points[stat] - now.points[stat];
     if (change !== 0) changes[`points.${stat}`] = change;
   }
-  const up = Object.values(changes).some((change) => change > 0);
-  const down = Object.values(changes).some((change) => change < 0);
-  return { now, after, changes, verdict: up && down ? 'mixed' : up ? 'better' : down ? 'worse' : 'same' };
+  const judge = companionJudge(companion, owner, content);
+  const verdict = item
+    ? judge.verdict(item)
+    : gearVerdict(
+        judge.character,
+        judge.worn,
+        judge.worn.filter((/** @type {Item} */ worn) => worn.slot !== slot),
+        content,
+      );
+  const path = Object.entries(statWeightsOf(gearKey(judge.character.classId, judge.character.evolution, content), content))
+    .filter(([, weight]) => weight > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([stat]) => stat);
+  return { now, after, changes, verdict, path };
 }

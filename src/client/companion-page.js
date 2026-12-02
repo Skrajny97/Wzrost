@@ -13,7 +13,7 @@
 // character); and its skills and traits.
 
 import { companionBust, itemSprite } from './art.js';
-import { bondLine, CAMP_HISTORY, classLine, companionItemId, dismissButton, giftButton, giftText, stayButton, talkButton, talksFold, woundedText } from './companions.js';
+import { bondLine, CAMP_HISTORY, classLine, companionItemId, dismissButton, giftButton, giftText, stayButton, takeCompanionFocus, talkButton, talksFold, woundedText } from './companions.js';
 import { fill, h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatPrecise } from './format.js';
 import { leaveView } from './history.js';
@@ -52,12 +52,14 @@ function changeName(key) {
 
 const percent = (share) => `${formatDecimal(Math.round(share * 1000) / 10)}%`;
 
-// The verdict of a change on the whole, in the companion's words.
+// The verdict of a change on the whole, in the companion's words: along
+// its class's path, as the character's card has it (companionPreview), so
+// "the same" is for its class, as the attributes under it say.
 const VERDICT_LINES = {
   better: 'Lepiej: towarzysz będzie silniejszy.',
   worse: 'Gorzej: towarzysz będzie słabszy.',
   mixed: 'Coś za coś: jedne wartości wzrosną, inne spadną.',
-  same: 'Bez zmian w liczbach towarzysza.',
+  same: 'Bez zmian dla klasy towarzysza.',
 };
 
 // An item of the character's bag by its id (the bag's own view, with its
@@ -212,7 +214,12 @@ export function mountCompanionPage(container, { params }) {
     } catch (error) {
       failure = error;
     }
-    if (!gone) render();
+    if (gone) return;
+    render();
+    // Come from a name in „Może założyć:” of a bag item's card: the item's
+    // slot at once, the item unfolded in it (openCompanionFor).
+    const focus = current() && takeCompanionFocus(id);
+    if (focus) slotSheet(current().id, focus.slot, false, focus.itemId);
   }
   const current = () => companions?.hired.find((one) => String(one.id) === id) ?? null;
 
@@ -342,8 +349,13 @@ export function mountCompanionPage(container, { params }) {
   // worn and, asked of the server once, what it would change in the
   // companion's numbers, with "Załóż"; those it cannot put on yet greyed,
   // with why. While the companion is away on an exploration its gear waits
-  // for its return. `anvil`: the Kowadło open, as after a try.
-  function slotSheet(companionId, slotId, anvil = false) {
+  // for its return. `anvil`: the Kowadło open, as after a try. `focusId`:
+  // the bag item to unfold and show at once (openCompanionFor). Each item
+  // has its mark (better, worse, a trade-off) from the start, as the
+  // server counts it along the companion's class's path (`verdicts`; a
+  // player, 2.12.2026: „dopiero po rozwinięciu pokazuje się czy dany
+  // przedmiot jest lepszy czy gorszy”).
+  function slotSheet(companionId, slotId, anvil = false, focusId = null) {
     const companion = current();
     if (!companion) {
       closeSheet();
@@ -381,9 +393,11 @@ export function mountCompanionPage(container, { params }) {
         closeSheet();
         toast(t('{name} nosi teraz: {item}.', { name: companion.name, item: item.name }));
       });
+    let focused = null;
     const choice = (item) => {
       const preview = h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
-      const mark = h('span', { class: 'companion-verdict' });
+      const mark = h('span', { class: 'companion-verdict' }, verdictMark(companion.verdicts?.[item.id]));
+      const unfolded = wearable.length === 1 || item.id === focusId;
       let asked = false;
       const ask = async () => {
         if (asked) return;
@@ -400,7 +414,7 @@ export function mountCompanionPage(container, { params }) {
       };
       const details = h(
         'details',
-        { class: 'wear-choice', open: wearable.length === 1, onToggle: (event) => event.currentTarget.open && ask() },
+        { class: 'wear-choice', open: unfolded, onToggle: (event) => event.currentTarget.open && ask() },
         h('summary', {}, h('span', { class: 'item-row wear-choice-row' }, itemSummary(item, { stats: true }), mark, h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' }))),
         h(
           'div',
@@ -412,7 +426,8 @@ export function mountCompanionPage(container, { params }) {
           h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Załóż'), disabled: away, onClick: put(item) })),
         ),
       );
-      if (wearable.length === 1) ask();
+      if (unfolded) ask();
+      if (item.id === focusId) focused = details;
       return details;
     };
     const greyed = ({ item, block }) =>
@@ -448,17 +463,24 @@ export function mountCompanionPage(container, { params }) {
         }),
       ),
     );
+    // The item come for in sight, its comparison under it.
+    if (focused) requestAnimationFrame(() => focused.scrollIntoView({ block: 'start' }));
   }
 
   // What putting the item on changes in the companion's numbers (the
   // server's companionPreview): the verdict on the whole, then each number
   // that changes.
-  function fillPreview(box, { changes, verdict }) {
+  function fillPreview(box, { changes, verdict, path = [] }) {
     const rows = Object.entries(changes);
+    const names = path.map((id) => state.content.stats.find((stat) => stat.id === id)?.name).filter(Boolean);
     fill(
       box,
       h('p', { class: 'compare-title', text: t('Po założeniu') }),
       h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICT_LINES[verdict]) }),
+      // Which attributes the verdict counts, as the character's own card
+      // says it (screens/character.js), for a verdict against a number
+      // that goes up.
+      names.length > 0 && h('p', { class: 'muted small', text: t('Ocena liczy atrybuty klasy towarzysza: {stats}.', { stats: names.join(', ') }) }),
       rows.length > 0 &&
         h(
           'ul',

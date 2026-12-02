@@ -15114,6 +15114,23 @@ button.farm-plot {
   color: var(--companion-wear);
 }
 
+/* A name in „Może założyć:” on a bag item's card: a link to the companion's
+   page, at the item's slot with the item unfolded (openCompanionFor; a
+   player, 2.12.2026: „po kliknięciu od razu odsyła do niego”). */
+.market-wearers-link {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--companion-wear);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.market-wearers-link:hover,
+.market-wearers-link:focus-visible {
+  text-decoration-style: solid;
+}
+
 /* The Salon Gier (casino.js): the Loteria and the Koło Fortuny, each a card
    under Szczęsny's; today's pot and the stake's chance in the System's
    letters, the last draw as the System said it, the prizes won dimmed. */

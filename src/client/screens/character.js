@@ -8,6 +8,7 @@ import { bonusList } from '../bonuses.js';
 import { showAchievements } from '../achievements.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
+import { openCompanionFor } from '../companions.js';
 import { characterLook, portraitLayers } from '../cosmetics.js';
 import { MATERIALS_HINT, materialIcon, materialSheet, materialTitle } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
@@ -1622,7 +1623,12 @@ function itemCard(item, { equipped, anvil = false, preview: withPreview = true, 
       // items for the companions, and the same colour wherever the game
       // says a companion can wear one): under its numbers, over the
       // comparisons. None on a worn item or a report's copy (no `wearFrom`).
-      !equipped && wearersFrame(state.character.team ?? [], item.wearers, item.wearFrom),
+      // Each name of those who can wear it now opens the companion's page
+      // at the item's slot, the item unfolded there (openCompanionFor).
+      !equipped &&
+        wearersFrame(state.character.team ?? [], item.wearers, item.wearFrom, {
+          open: item.id === undefined ? null : (event, companion) => openCompanionFor(event, companion.id, item),
+        }),
       bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń') })),
       preview,
       table,
