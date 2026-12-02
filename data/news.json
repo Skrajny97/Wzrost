@@ -2110,6 +2110,11 @@
       "id": "0.5.98",
       "title": "Wersja 0.5.98",
       "body": "- Rzemiosło: każdy przedmiot się udaje, w każdej rzadkości. Części już nie przepadają."
+    },
+    {
+      "id": "0.5.99",
+      "title": "Wersja 0.5.99",
+      "body": "- Jubilerstwo: każda sztuka biżuterii się udaje, w każdej rzadkości, tak jak przedmioty w Rzemiośle. Kamienie już nie przepadają."
     }
   ]
 }

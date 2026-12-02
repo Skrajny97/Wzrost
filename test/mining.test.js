@@ -457,20 +457,24 @@ describe('Jubilerstwo in the engine', () => {
     assert.deepEqual(knownGems(24, content).map((gem) => gem.id), ['quartz', 'agate', 'amethyst']);
   });
 
-  test('time and chance as in the Warsztat: 30 minutes for a common jewel, twice as long a rarity up, quicker with the level, and rarer ones may fail', () => {
+  // Since 0.5.99 every jewel comes out, as every item of the Warsztat since 0.5.98 (1401 A).
+  test('time and chance as in the Warsztat: 30 minutes for a common jewel, twice as long a rarity up, quicker with the level, and every rarity comes out', () => {
     assert.equal(jewelMinutes('common', 1, content), 30);
     assert.equal(jewelMinutes('epic', 1, content), 240);
     assert.equal(jewelMinutes('common', 51, content), 15);
     assert.equal(jewelOrderMinutes(3, 'rare', 11, content), 162);
-    assert.equal(jewelChance('common', 1, content), 1);
-    assert.equal(jewelChance('rare', 5, content), 0.92);
-    assert.equal(jewelChance('divine', 100, content), 0.595);
+    for (const rarity of Object.keys(content.jewelcrafting.chances)) assert.equal(jewelChance(rarity, 1, content), 1, rarity);
+    // The rule stays for chances below 1, with the chances before 0.5.99.
+    const old = { ...content, jewelcrafting: { ...content.jewelcrafting, chances: { common: 1, rare: 0.9, unique: 0.75, epic: 0.55, legendary: 0.35, mythic: 0.2, divine: 0.1 } } };
+    assert.equal(jewelChance('common', 1, old), 1);
+    assert.equal(jewelChance('rare', 5, old), 0.92);
+    assert.equal(jewelChance('divine', 100, old), 0.595);
   });
 
-  test('jewels have the character level and affixes named by the creatures met, and some fail', () => {
+  test('jewels have the character level and affixes named by the creatures met, and all of them come out', () => {
     const results = craftJewels({ baseId: 'amulet', rarityId: 'legendary', count: 20, level: 40, professionLevel: 40, met: ['wolf'], seed: 'j' }, content);
     const made = results.filter((result) => result.made);
-    assert.ok(made.length > 0 && made.length < 20, String(made.length));
+    assert.equal(made.length, 20);
     for (const { item } of made) {
       assert.deepEqual([item.base, item.rarity, item.level, item.affixes.length], ['amulet', 'legendary', 40, 4]);
       assert.ok(item.affixes.every((affix) => affix.monster === 'wolf'));
