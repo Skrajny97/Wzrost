@@ -132,6 +132,15 @@
   --src-professions: #c9a14a;
   --src-equipment: #5f86b0;
   --src-core: #8fe3ef;
+  /* The companions' colour (the author, 2.12.2026: „Zrób ramkę w plecaku
+     wokół dostępnych przedmiotów dla towarzyszy […] i niech tego samego
+     koloru będzie info wszędzie że Towarzysz może założyć”; of three
+     mock-ups he took this magenta: „w porządku kolor”): the corners around
+     a bag item a companion can wear now, „Może założyć:” on the cards of
+     the bag, the Targowisko and the Skrzynia Gildii, and an empty slot of a
+     companion's page the bag has an item for. The one hue no rarity and no
+     other mark of the game has. */
+  --companion-wear: #ff3df5;
   --nav-height: 68px;
   --font-world: 'Alegreya', Georgia, serif;
   --font-system: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
@@ -2516,6 +2525,42 @@ a.segmented-option {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* A bag item a companion can wear now (character.js, the server's
+   `wearers`; the author, 2.12.2026: „Zrób ramkę w plecaku wokół dostępnych
+   przedmiotów dla towarzyszy”, and of a ring around it: „zbyt oczojebna i
+   myląca ta obwódka - może niech to będą tylko krótkie rogi zamiast
+   obwódki?”): four short corners in the companions' colour, as in a
+   viewfinder, just outside its rarity's frame with a dark gap between, so
+   that frame reads whole and the picture stays clear. They lie under the
+   tile's marks, which stand on the same corners (5 px out, as they do).
+   Their arms are a share of the tile, so they grow with it: 7 px of the
+   tile's 48, the shorter of two (1409 A). Also in "Zaznacz do sprzedaży"
+   and "Rozbierz kilka", where a tile marked has the System's frame
+   alone. */
+.slot--companion::before {
+  --arm: 13%;
+  --line: 2px;
+  --corner: linear-gradient(var(--companion-wear) 0 0);
+  content: '';
+  position: absolute;
+  inset: -5px;
+  background:
+    var(--corner) left top / var(--arm) var(--line),
+    var(--corner) left top / var(--line) var(--arm),
+    var(--corner) right top / var(--arm) var(--line),
+    var(--corner) right top / var(--line) var(--arm),
+    var(--corner) left bottom / var(--arm) var(--line),
+    var(--corner) left bottom / var(--line) var(--arm),
+    var(--corner) right bottom / var(--arm) var(--line),
+    var(--corner) right bottom / var(--line) var(--arm);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.salvage-pick[aria-pressed='true']::before {
+  content: none;
 }
 
 /* Przedmioty and Materiały above the bag's slots. */
@@ -15037,9 +15082,11 @@ button.farm-plot {
 
 /* Who of the character's companions can wear an item, on its card at the
    Targowisko (market.js wearersFrame; the author, 1.12.2026: „Taka osobna
-   ramka”): a System frame of its own under the item's numbers, a line for
-   those who can, those who cannot yet and those whose class never can, the
-   start of each in the System's colour. */
+   ramka”), in the bag and in the Skrzynia Gildii: a System frame of its own
+   under the item's numbers, a line for those who can, those who cannot yet
+   and those whose class never can, the start of each in the System's
+   colour, but „Może założyć:” in the companions' (2.12.2026), as the
+   corners around such an item in the bag. */
 .market-wearers {
   display: grid;
   gap: 4px;
@@ -15061,6 +15108,10 @@ button.farm-plot {
 .market-wearers-label {
   color: var(--system);
   font-weight: 600;
+}
+
+.market-wearers-label--now {
+  color: var(--companion-wear);
 }
 
 /* The Salon Gier (casino.js): the Loteria and the Koło Fortuny, each a card
@@ -32545,9 +32596,11 @@ button.core-socket:focus-visible {
   margin: 8px 0 0;
 }
 
+/* An empty slot the bag has an item for that the companion can wear now
+   (companion-page.js), in the companions' colour (2.12.2026). */
 .companion-portrait .slot--fits {
-  border-color: var(--leaf);
-  color: var(--leaf);
+  border-color: var(--companion-wear);
+  color: var(--companion-wear);
 }
 
 .companion-skill-list {

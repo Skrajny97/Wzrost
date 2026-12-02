@@ -42,7 +42,7 @@
 // still in the chest, so two taps at once move an item once, and none is
 // lost or doubled; a batch that fails on them changes nothing.
 
-import { bagCapacity, campLevels, canUse, countedForm, gearKey, itemName, itemView, wearersOf } from '../engine/index.js';
+import { bagCapacity, campLevels, canUse, countedForm, gearKey, itemName, itemView, wearFromOf, wearersOf } from '../engine/index.js';
 import { assertion, raced, sameVersion } from './atomic.js';
 import { bagPlaces, characterView, loadPlayer, requireOffRack } from './characters.js';
 import { content } from './content.js';
@@ -123,11 +123,12 @@ const logKept = (db, guildId) =>
 // an item for; the log of the last moves; the bag's items a gem is being
 // set in (no "Włóż" for them); the rules and the words. With each item,
 // who of the character's own can put it on now (`wearers`, as on the
-// Targowisko: 'me' and its companions' ids), and the companions with what
-// they wear (`team`), so its card compares it with what each of them wears
-// (a player's remark, 12.11.2026: „W oknie skrzyni gildii można by również
-// dać możliwość porównania eq swojego i swoich towarzyszy z włożonymi w
-// skrzynię gildii”).
+// Targowisko: 'me' and its companions' ids) and from when the other
+// companions can (`wearFrom`), and the companions with what they wear
+// (`team`), so its card says who of them can wear it and compares it with
+// what each of them wears (a player's remark, 12.11.2026: „W oknie skrzyni
+// gildii można by również dać możliwość porównania eq swojego i swoich
+// towarzyszy z włożonymi w skrzynię gildii”).
 export async function chestView(db, player, guild, now) {
   const { row } = player;
   // A Nowicjusz (1062) takes only the items for it and its own.
@@ -186,6 +187,9 @@ export async function chestView(db, player, guild, now) {
       usable: canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()),
       wornFrom: view.classLevel,
       wearers: wearersOf(item, team, content()),
+      // From when the other companions can (wearFromOf), for the frame of
+      // who can wear it on its card, as on the Targowisko's (2.12.2026).
+      wearFrom: wearFromOf(item, team, content()),
     };
   });
   entries.sort((a, b) => rank(a) - rank(b) || b.putAt - a.putAt || b.id - a.id);

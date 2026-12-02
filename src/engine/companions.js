@@ -89,11 +89,24 @@ export const companionClassLevel = (companion) => companion.classLevel ?? compan
  * @returns {Companion}
  */
 export function companionAt(companion, owner, content) {
-  const level = Math.max(1, Math.round(owner?.level ?? companion.level ?? 1));
-  const classLevel = Math.max(1, Math.round(owner?.classLevel ?? companion.classLevel ?? level));
-  const at = { ...companion, level, classLevel };
+  const at = companionLevels(companion, owner);
   const gear = regearedGear(at, content);
   return gear === companion.gear ? at : { ...at, gear };
+}
+
+// The companion at its character's levels alone, its gear as it is: all
+// that who can wear what asks (companionWearBlock, companionWearFrom), so
+// the bag's items, each asking it (2.12.2026), do not make its worn items
+// into its form's gear anew every time (companionAt).
+/**
+ * @param {Companion} companion
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @returns {Companion}
+ */
+function companionLevels(companion, owner) {
+  const level = Math.max(1, Math.round(owner?.level ?? companion.level ?? 1));
+  const classLevel = Math.max(1, Math.round(owner?.classLevel ?? companion.classLevel ?? level));
+  return { ...companion, level, classLevel };
 }
 
 // The key of a companion's gear and build (gear.js): its class's, or its
@@ -163,6 +176,15 @@ export function companionForm(companion, content) {
   const levels = content.balance.progression.classEvolutionLevels;
   const classLevel = companionClassLevel(companion);
   if (classLevel < levels[0]) return null;
+  // The same class, skills and evolution levels reached give the same form,
+  // for the evolutions the deployment has (`content.evolutions`, one list
+  // for each of its states): kept, as the bag asks it for every item it
+  // holds and each companion (wearFromOf).
+  let known = formsCache.get(content.evolutions);
+  if (!known) formsCache.set(content.evolutions, (known = new Map()));
+  const key = `${companion.classId}|${companion.skills.join('|')}|${levels.filter((/** @type {number} */ level) => classLevel >= level).length}`;
+  const kept = known.get(key);
+  if (kept !== undefined) return kept;
   const firsts = content.evolutions.filter((/** @type {Record<string, any>} */ evolution) => evolution.classId === companion.classId && !evolution.from);
   /** @type {Record<string, any> | null} */
   let form = companion.skills.map((/** @type {string} */ id) => firsts.find((/** @type {Record<string, any>} */ evolution) => evolution.path === id)).find(Boolean) ?? null;
@@ -171,8 +193,11 @@ export function companionForm(companion, content) {
     if (!next) break;
     form = next;
   }
+  known.set(key, form);
   return form;
 }
+/** @type {WeakMap<Record<string, any>[], Map<string, Record<string, any> | null>>} */
+const formsCache = new WeakMap();
 
 // The skills a companion fights with: its form's two once it has evolved,
 // else the two of its class it came with.
@@ -735,7 +760,7 @@ export const companionSlots = (content) => content.slots.filter((/** @type {Reco
  * @returns {Block | null}
  */
 export function companionWearBlock(companion, item, content, owner = {}) {
-  const at = companionAt(companion, owner, content);
+  const at = companionLevels(companion, owner);
   const code = companionSlots(content).includes(item.slot) ? equipBlock(item, companionGearKey(at, content), companionClassLevel(at), content, at.level) : 'slot_locked';
   if (code === null) return null;
   /** @type {Record<string, string>} */
@@ -770,7 +795,7 @@ export function companionWearBlock(companion, item, content, owner = {}) {
 export function companionWearFrom(companion, item, content, owner = {}) {
   if (companionWearBlock(companion, item, content, owner) === null) return null;
   if (!companionSlots(content).includes(item.slot)) return { never: true };
-  const at = companionAt(companion, owner, content);
+  const at = companionLevels(companion, owner);
   const now = companionClassLevel(at);
   const start = Math.max(now, baseClassLevel(item.base, content));
   // Its form changes only at the evolution levels (companionForm).

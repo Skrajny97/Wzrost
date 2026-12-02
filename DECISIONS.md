@@ -3384,6 +3384,13 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Ramka towarzyszy w plecaku (1405 A, 1409 A, 2.12.2026)
+
+Gracz (poz. 252): „Moglbys zrobic zeby u towarzyszy bylo widac jaki przedmiot im wymienic z plecaka? Zeby podswietlalo sie czy cos”. Autor: „Zrób ramkę w plecaku wokół dostępnych przedmiotów dla towarzyszy … i niech tego samego koloru będzie info wszędzie że Towarzysz może założyć”.
+1. **Kolor (1405 A):** magenta `#ff3df5` w `--companion-wear`; tego odcienia nie ma nigdzie w grze. Tym kolorem jest „Może założyć:” na kartach (plecak, Targowisko, Skrzynia Gildii) i puste miejsce na stronie towarzysza, na które w plecaku jest pasujący przedmiot.
+2. **Rogi zamiast obwódki (1409 A).** Uwaga autora przy 1405: „w porządku kolor ale zbyt oczojebna i myląca ta obwódka - może niech to będą tylko krótkie rogi zamiast obwódki?”. Przedmiot, który może założyć któryś z towarzyszy, ma cztery krótkie rogi (ok. 7 px przy kafelku 48 px, 2 px grubości) tuż za ramką rzadkości; ramka rzadkości zostaje cała. Tak samo przy „Zaznacz do sprzedaży” i „Rozbierz kilka”, a zaznaczony kafelek ma zamiast nich ramkę Systemu. (B, dłuższe rogi, odrzucone.)
+3. **W grze od 0.6.3.** Wearers liczone na serwerze raz na przedmiot (`wearFromOf`), poziomy towarzyszy bez przeliczania ich ekwipunku (`companionLevels`), ok. 5 ms na 120 przedmiotów i 4 towarzyszy.
+
 ## Przymierze: echa domyślnie, a bez nich tylko z wyboru gracza albo po pytaniu (0.6.2, 2.12.2026)
 
 Gracz (poz. 254), Kleryk z 276. poziomem klasy: „Straciłem 6mln expa bo nie wczytało mi przymierza tylko wrzuciło towarzyszy jak kliknąłem kolejną bitwę”. Autor: „powinno domyślnie jak jesteś w Przymierzu brać echa sprzymierzeńców”, „kliknięcie kolejna bitwa, wyprawa i wszystko ma dawać to domyślnie albo pytać” i „Wyrusz ponownie nie wczytało Przymierza”.
@@ -3569,6 +3576,7 @@ Czwarta runda (1376–1382), pomysł autora: „Może zrobić coś w stylu Oblę
     - całe „Starcia w turze …” zwinięte domyślnie do jednego wiersza z wynikiem gildii („wygrane: 5, przegrane: 2”);
     - w środku każdy odcinek też zwinięty do jednego wiersza;
     - para w jednej linijce: odznaka, nasz członek, potem przeciwnik („Wojmira (poz. 146) – Bożydar (poz. 149)”) i sam przycisk-oko do powtórki.
+17. **1410 (2.12.2026).** Zwinięte starcia przyjęte z uwagą autora: „Okey, ale niech będzie opcja zwijania wszystkiego - wyników tury i machin również”. Zwijać się mają też „Wyniki tury”, „Machiny oblężnicze” i inne długie karty oblężenia: starcia domyślnie zwinięte, reszta domyślnie rozwinięta, a wybór gracza zapamiętany w przeglądarce.
 
 ## Wersja 0.5.91 (2.12.2026): mniej legendarnych, mitycznych i boskich łupów
 

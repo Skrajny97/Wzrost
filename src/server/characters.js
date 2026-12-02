@@ -132,6 +132,7 @@ import {
   gendered,
   wantedName,
   wantedOf,
+  wearFromOf,
 } from '../engine/index.js';
 import { mountView } from '../engine/stable.js';
 import { say } from '../engine/text.js';
@@ -148,7 +149,7 @@ import { buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlem
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
-import { bagMarket, marketRemoval } from './market.js';
+import { bagMarket, marketRemoval, teamOf, teamView } from './market.js';
 import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName } from './names.js';
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
@@ -1797,6 +1798,11 @@ export function characterView(player, now) {
   const pathNow = combatValues(character, pathWorn, content());
   const verdict = (item) =>
     canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()) && !content().slotsById[item.slot].locked ? equipVerdict(character, item, content(), pathWorn, pathNow) : null;
+  // The character with its hired companions where the Osada is on, for who
+  // of them can put each bag item on (teamOf in market.js, as the
+  // Targowisko asks it).
+  const team = settlementOn() ? teamOf(row) : null;
+  const companions = team?.companions ?? [];
   const { gold, ...resources } = walletOf(row);
   const weapon = combatant.weapon;
   const cosmetics = JSON.parse(row.cosmetics ?? '{}');
@@ -1971,12 +1977,29 @@ export function characterView(player, now) {
     // With why the character cannot wear one now, if it cannot, as "Załóż"
     // refuses it (equipBlock in the engine): for the list of a slot's items.
     // One above the level lock has no verdict: no fight would count it.
+    // With companions hired, who of them can put it on now (`wearers`, their
+    // ids) and from when the others can (`wearFrom`, wearFromOf, as on the
+    // Targowisko's cards), for the corners around its tile and the frame on
+    // its card (the author, 2.12.2026: „Zrób ramkę w plecaku wokół dostępnych
+    // przedmiotów dla towarzyszy”). wearFromOf names every companion who
+    // cannot put it on now, so the others can: one pass of the engine for
+    // each item, as the bag holds many.
     bag: bagItems(player)
       .reverse()
       .map((item) => {
         const block = equipBlock(item, gearKey(row.class_id, row.evolution, content()), row.class_level, content(), row.level);
-        return { ...toItem(item), verdict: block === 'item_level' ? null : verdict(item), ...(block && { equipBlock: block }) };
+        const wearFrom = companions.length > 0 ? wearFromOf(item, team, content()) : null;
+        return {
+          ...toItem(item),
+          verdict: block === 'item_level' ? null : verdict(item),
+          ...(block && { equipBlock: block }),
+          ...(wearFrom && { wearers: companions.filter((companion) => !wearFrom.some((from) => from.id === companion.id)).map((companion) => companion.id), wearFrom }),
+        };
       }),
+    // The companions those ids name, with the names of their classes or
+    // forms, for the frame on the bag item's card (wearersFrame in
+    // market.js); none without companions.
+    team: team ? teamView(team, { wear: false }) : [],
     // The herbs in the bag, which take none of its places (29.11.2026), and
     // the potions, which take them by the stack.
     herbs: bagHerbs(row, sellBonus),
