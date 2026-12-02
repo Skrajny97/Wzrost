@@ -1,21 +1,20 @@
 // The Wieże in the Walka (src/server/towers.js), from character level 50:
-// each tower with its next floor, entered without a daily limit (0.5.93): always the
-// first one not won yet, never one lower or higher (the author, 7.11.2026:
-// "stopień po prostu masz konkretny i nie mozesz zejsc nizej ani wyżej").
-// The card shows the floor's inner region, its
-// level (floor 1 is of the towers' firstFloorLevel, each next one a level
-// higher) and what waits there (an elite of every fifth floor in every other
-// lap of the regions, a champion with its trophy while its floor is not
-// won yet, the tower's chest not taken yet), who climbs beside the
-// character in the Wieża Drużyn, and
-// "Wejdź", whose report opens at once. While the character is on an
-// exploration, or its report waits, the towers wait for it (towers.js).
-// Over each card its tower,
-// huge and grim (data/towers.json, place; the author: "ogromne budzące
-// grozę Wieże"). The words are shown in the page's language (t(),
-// i18n.js); English counts the floors without ordinals ("Every 25 floors").
+// each tower with its next floor, entered without a daily limit (0.5.93):
+// always the first one not won yet, never one lower or higher (the author,
+// 7.11.2026: "stopień po prostu masz konkretny i nie mozesz zejsc nizej ani
+// wyżej"). Since the rework of 2.12.2026 the floors go on without end, each
+// with a fixed group of creatures of different lands, the same for
+// everyone (DECISIONS.md, "Nowe Wieże: przebudowa"). The card shows the
+// next floor, its level, its creatures (an elite and a champion marked),
+// what waits there (a champion's trophies while its floor is not won yet,
+// the tower's chest not taken yet), what a win pays, who climbs beside the
+// character in the Wieża Przymierzy, and "Wejdź", whose report opens at
+// once. While the character is on an exploration, or its report waits,
+// the towers wait for it (towers.js). Over each card its tower, huge and
+// grim (data/towers.json, place; the author: "ogromne budzące grozę
+// Wieże"). A board of the floors comes later. The words are shown in the
+// page's language (t(), i18n.js).
 
-import { areaArt } from '../area-art.js';
 import { placeArt } from '../art.js';
 import { combatModes } from '../combat-modes.js';
 import { fill, h } from '../dom.js';
@@ -46,14 +45,16 @@ export function mountTowers(container, { navigate }) {
         howItWorks(
           t('Wejście to jedna walka na pierwszym niezdobytym piętrze, z wynikiem od razu.'),
           t(
-            'Postać walczy z pełnym HP, bez mikstur i bez ich bonusów. W czasie pracy w profesji wejść można, a w czasie wyprawy Wieże czekają na powrót postaci. Piętro 1 ma poziom {first}, a każde następne o jeden więcej. Postać wchodzi zawsze na pierwsze niezdobyte piętro, bez względu na swój poziom: wygrana prowadzi piętro wyżej, a po przegranej czeka to samo piętro. Piętro ma stwory jednego regionu, po kolei przez wszystkie krainy, a System je wzmacnia: obrażenia ×{damage}, HP ×{hp}. W Wieży Przymierzy to wzmocnienie mnoży się jeszcze przez liczbę walczących po Twojej stronie. {elites} Na zwykłych piętrach czasem czeka elita. Co {championEvery}. piętro czeka czempion, a co {chestEvery}. piętro daje skrzynię Wieży.',
+            'Postać walczy z pełnym HP, bez mikstur i bez ich bonusów. W czasie pracy w profesji wejść można, a w czasie wyprawy Wieże czekają na powrót postaci. Wygrana prowadzi piętro wyżej, a po przegranej czeka to samo piętro z tymi samymi stworami. Każde piętro ma stały skład, ten sam dla wszystkich: od 2 do 5 stworów z różnych krain. Piętro 1 ma poziom {first}, każde następne o jeden więcej, aż do {cap}, a z każdym piętrem System coraz mocniej wzmacnia stwory. Co {eliteEvery}. piętro czeka elita, co {championEvery}. czempion z obstawą, a co {bossEvery}. kilku czempionów naraz. Co {chestEvery}. piętro daje skrzynię Wieży, a czempion zostawia trofeum tylko za pierwszym zwycięstwem na swoim piętrze. Im wyżej, tym większa szansa na rzadsze przedmioty i materiały, a przedmioty mają Twój poziom. W Wieży Przymierzy stwory są silniejsze z każdym walczącym po Twojej stronie. Otwartych pięter jest {open}, a z początkiem każdego miesiąca dochodzi {more} nowych.',
             {
               first: view.firstFloorLevel,
-              damage: formatDecimal(view.strength[0]),
-              hp: formatDecimal(view.strength[1]),
-              elites: eliteText(),
+              cap: view.levelCap,
+              eliteEvery: view.eliteEvery,
               championEvery: view.championEvery,
+              bossEvery: view.bossEvery,
               chestEvery: view.chestEvery,
+              open: formatNumber(view.open.floors),
+              more: formatNumber(view.open.next.floors - view.open.floors),
             },
           ),
         ),
@@ -79,40 +80,18 @@ export function mountTowers(container, { navigate }) {
     return activityFinished(activity) && systemLink('#/walka', t('Odbierz raport'));
   }
 
-  // A tower's floor: the first one not won yet, whatever the character's
-  // level.
-  const floorOf = (tower) => Math.max(1, tower.top);
-  // The level of `floor` (towerLevel in the engine).
-  const levelOf = (floor) => floor + view.firstFloorLevel - 1;
-
-  // Whether a floor is in a lap of the regions with the elites of every
-  // eliteEvery floor: one lap in eliteLapEvery, from the first (the
-  // author: 484 A; towerEliteFloor in the engine).
-  const eliteLap = (floor) => Math.floor((floor - 1) / view.cycle.length) % (view.eliteLapEvery ?? 1) === 0;
-
-  // The intro's words on those elites, with the floors of their first laps.
-  function eliteText() {
-    const every = view.eliteLapEvery ?? 1;
-    if (every <= 1) return t('Co {every}. piętro czeka elita.', { every: view.eliteEvery });
-    const lap = view.cycle.length;
-    const floors = [0, 1, 2].map((index) => `${index * every * lap + 1}–${index * every * lap + lap}`).join(', ');
-    return every === 2
-      ? t('Co {every}. piętro czeka elita, ale tylko w co drugim okrążeniu regionów: na piętrach {floors} i tak dalej.', { every: view.eliteEvery, floors })
-      : t('Co {every}. piętro czeka elita, ale tylko w co {laps}. okrążeniu regionów: na piętrach {floors} i tak dalej.', { every: view.eliteEvery, laps: every, floors });
-  }
-
-  // What a win on `floor` pays, in words: its gold, the materials' pieces
-  // with the odds of a rarer piece at its level, and the chance of an item
-  // (towerGold, towerMaterials in the engine; the author: "o wiele więcej
-  // - rzadkie łupy i materiały szczególnie legendarne i mityczne", and on
-  // 1.12.2026: „Za dużo też zewsząd leci mitycznych, boskich a nawet
+  // What a win on the floor `next` pays, in words: its gold, the materials'
+  // pieces with the odds of a rarer piece on that floor, and the chance of
+  // an item (towerGold, towerMaterials in the engine; the author: "o wiele
+  // więcej - rzadkie łupy i materiały szczególnie legendarne i mityczne",
+  // and on 1.12.2026: „Za dużo też zewsząd leci mitycznych, boskich a nawet
   // legendarnych materiałów i przedmiotów”). A piece is never below its
   // creature's rarity, so the step's lowest rarity is the creature's own
   // and the others, each rarer than any ordinary creature's material
   // (tools/validate-data.mjs), the chances of a rarer piece.
-  function lootText(floor) {
-    const { gold, pieces, rarities, itemChance } = view.loot;
-    const step = rarities.filter((one) => one.fromLevel <= levelOf(floor)).at(-1) ?? rarities[0];
+  function lootText(next) {
+    const { pieces, rarities, itemChance } = view.loot;
+    const step = rarities.filter((one) => one.fromFloor <= next.floor).at(-1) ?? rarities[0];
     const total = Object.values(step.rarities).reduce((sum, weight) => sum + weight, 0);
     const order = state.content.rarities.map((rarity) => rarity.id);
     const lowest = Math.min(...Object.keys(step.rarities).map((id) => order.indexOf(id)));
@@ -120,38 +99,60 @@ export function mountTowers(container, { navigate }) {
       .filter(([id]) => order.indexOf(id) > lowest)
       .map(([id, weight]) => `${state.content.rarities.find((rarity) => rarity.id === id)?.forms.pl ?? id} ${formatDecimal((weight / total) * 100)}%`)
       .join(', ');
-    const values = { gold: formatNumber(gold[floor - 1] ?? gold.at(-1)), pieces, odds, chance: Math.round(itemChance * 100) };
+    const values = { gold: formatNumber(next.gold), pieces, odds, chance: Math.round(itemChance * 100) };
     return odds
       ? t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra (czasem rzadsze: {odds}), a z szansą {chance}% przedmiot.', values)
       : t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra, a z szansą {chance}% przedmiot.', values);
   }
 
+  // The floor's creatures, an elite and a champion marked.
+  const creatures = (next) =>
+    next.members
+      .map((member) =>
+        member.champion
+          ? t('{name} (czempion, poz. {level})', { name: member.name, level: member.level })
+          : member.elite
+            ? t('{name} (elita, poz. {level})', { name: member.name, level: member.level })
+            : t('{name} (poz. {level})', { name: member.name, level: member.level }),
+      )
+      .join(', ');
+
   function towerCard(tower) {
-    const floor = floorOf(tower);
+    const next = tower.next;
+    const floor = next.floor;
     // The narrator's Wieże chapter points at the cards and at what waits on
     // the Wieża Solo's floor (narrator.js).
-    const place = view.cycle[(floor - 1) % view.cycle.length];
-    const champion = floor % view.championEvery === 0;
-    const elite = floor % view.eliteEvery === 0 && eliteLap(floor);
-    const chest = floor % view.chestEvery === 0 && !tower.chests.includes(floor);
-    // A champion leaves its trophy only at the first win of its floor (483 A),
-    // and only on a floor of trophiesFrom's level or higher (1.12.2026).
-    const trophy = levelOf(floor) >= (view.trophiesFrom ?? 0) && !(tower.champions ?? []).includes(floor);
+    const chest = next.chest && !tower.chests.includes(floor);
+    // A champion leaves its trophy only at the first win of its floor (483
+    // A), and only on a floor of trophiesFrom's level or higher
+    // (next.trophy); of several champions one.
+    const trophy = next.trophy && !(tower.champions ?? []).includes(floor);
+    const champions = next.members.filter((member) => member.champion).length;
     const waits = [
-      champion && place.champion ? (trophy ? t('czempion i jego trofeum') : t('czempion')) : (champion || elite) && place.elite ? t('elita') : null,
+      next.kind === 'boss'
+        ? trophy
+          ? t('{count} czempionów i trofeum', { count: champions })
+          : t('{count} czempionów', { count: champions })
+        : next.kind === 'champion'
+          ? trophy
+            ? t('czempion i jego trofeum')
+            : t('czempion')
+          : next.kind === 'elite'
+            ? t('elita')
+            : null,
       chest && t('skrzynia Wieży'),
     ].filter(Boolean);
     const details = h(
       'div',
       { class: 'tower-floor', 'data-guide': `tower-${tower.id}-floor` },
-      h('span', { class: 'area-circle tower-circle' }, areaArt(place.id)),
       h(
         'div',
         { class: 'tower-floor-text' },
-        h('p', { class: 'tower-floor-title', text: t('Piętro {floor} · poz. {level}', { floor, level: levelOf(floor) }) }),
-        h('p', { text: `${place.name} (${place.regionName})` }),
+        h('p', { class: 'tower-floor-title', text: t('Piętro {floor} · poz. {level}', { floor: formatNumber(floor), level: next.level }) }),
+        h('p', { text: t('Stwory: {creatures}.', { creatures: creatures(next) }) }),
         waits.length > 0 && h('p', { class: 'tower-waits', text: t('Czeka: {gifts}.', { gifts: waits.join(', ') }) }),
-        view.loot && h('p', { text: lootText(floor) }),
+        h('p', { class: 'muted', text: t('System wzmacnia tu stwory ×{strength}.', { strength: formatDecimal(next.strength) }) }),
+        view.loot && h('p', { text: lootText(next) }),
       ),
     );
     const enter = h('button', {

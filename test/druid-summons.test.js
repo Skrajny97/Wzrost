@@ -492,7 +492,10 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     const [mate] = companionsOf(warrior.plan, 301, 2, content);
     const companion = { ...mate, classId: 'mage', skills: ['mana-shield', 'fireball'] };
     assert.equal(companionForm(companion, content)?.id, 'elder-druid');
-    const climb = (options, data) => towerFight({ floor: 250, seed: 'tower-share', ...options }, data);
+    // Floor 211, of ordinary creatures, where every one of the three fights
+    // goes otherwise with the share (on the 250th, a champion's, the
+    // companion's would not).
+    const climb = (options, data) => towerFight({ floor: 211, seed: 'tower-share', ...options }, data);
     for (const options of [
       { character: pradruid.character, equipped: pradruid.equipped, name: 'Pradruid' },
       { character: warrior.character, equipped: warrior.equipped, name: 'Wojownik', partners: [pradruid] },
@@ -524,14 +527,14 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     assert.deepEqual(now, then);
   });
 
-  test('alone at level 300 it climbs the Wieża Solo about as high as the best other fourth form (within 7%), and without the share lower (1271 B; far higher until then)', () => {
+  test('alone at level 300 it climbs the Wieża Solo about as high as the best other fourth form (within 7%), with the share and on the endless floors without it too (1271 B; far higher until then)', () => {
     // Each path's realistic player, each draw of its gear, climbs as in the
     // measurement (DECISIONS.md, „Druid: przywołańce na wyprawach i na
     // Arenie”, point 17): from a floor some 40 levels below it, every floor
     // up to 3 entries, a champion's up to 15 (a day's), to the first floor
     // lost every time; the median of the highest floor won.
     const level = 300;
-    const champion = (floor, data) => towerFloor(floor, 'x', data).encounter.champion === true;
+    const champion = (floor, data) => towerFloor(floor, data).encounter.champion === true;
     const climb = ({ character, equipped }, set, data) => {
       const wins = (floor) => {
         for (let attempt = 0; attempt < (champion(floor, data) ? 15 : 3); attempt++) {
@@ -571,9 +574,12 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     const now = climbs('mage', 'mana-shield', content);
     assert.ok(Math.abs(now / best - 1) <= 0.07, `the Pradruid ${now}, the best other fourth form ${best}`);
     // With its roots' full strength (1271 B: Wisdom no longer in its
-    // summons' blows, its oaks' roots halved) more than 7% lower; until
-    // 1271 B more than 20% higher.
+    // summons' blows, its oaks' roots halved) it was more than 7% lower in
+    // the Wieże of the lands, and until 1271 B more than 20% higher. On the
+    // endless Wieże's floors (2.12.2026), of two to five creatures of
+    // different lands, its roots hardly change the climb: without the
+    // share it climbs about as high too, never above the best other form.
     const without = climbs('mage', 'mana-shield', whole);
-    assert.ok(without < 0.93 * best, `the Pradruid without the share ${without}, the best other fourth form ${best}`);
+    assert.ok(Math.abs(without / best - 1) <= 0.07, `the Pradruid without the share ${without}, the best other fourth form ${best}`);
   });
 });

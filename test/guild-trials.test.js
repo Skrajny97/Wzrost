@@ -87,14 +87,21 @@ describe('the Próby Gildii', () => {
     assert.equal(trialLock('orders', { settlement: 'off' }, content), rules.locks.off);
   });
 
-  test('a tower win counts only on a floor of a level at most levelsBelow below the character (488 A), floor 1 of level 50; the note says from which floor', () => {
-    assert.equal(rules.kinds.find((kind) => kind.id === 'towers').levelsBelow, 10);
-    assert.equal(trialTowerFloor(110, content), 51);
-    assert.equal(trialTowerFloor(61, content), 2);
-    assert.equal(trialTowerFloor(60, content), 1);
-    assert.equal(trialTowerFloor(5, content), 1);
-    assert.equal(trialNote('towers', 60, content), 'Liczą się piętra od 1. w górę.');
-    assert.equal(trialNote('towers', 73, content), 'Liczą się piętra od 14. w górę.');
+  test('every tower win counts since the endless Wieże (2.12.2026), with no note; a kind with levelsBelow counts only floors of a level at most so many below the character (488 A), floor 1 of level 50', () => {
+    const towers = rules.kinds.find((kind) => kind.id === 'towers');
+    assert.deepEqual([towers.levelsBelow, towers.note], [undefined, undefined]);
+    for (const level of [5, 60, 110, 300, 500]) assert.equal(trialTowerFloor(level, content), 1);
+    assert.equal(trialNote('towers', 300, content), null);
+    // The rule of 488 A, where a kind sets it: floors of a level at most 10
+    // below the character's, as the note says.
+    const kinds = rules.kinds.map((kind) => (kind.id === 'towers' ? { ...kind, levelsBelow: 10, note: 'Liczą się piętra od {floor}. w górę.' } : kind));
+    const limited = { ...content, guilds: { ...content.guilds, trials: { ...rules, kinds } } };
+    assert.equal(trialTowerFloor(110, limited), 51);
+    assert.equal(trialTowerFloor(61, limited), 2);
+    assert.equal(trialTowerFloor(60, limited), 1);
+    assert.equal(trialTowerFloor(5, limited), 1);
+    assert.equal(trialNote('towers', 60, limited), 'Liczą się piętra od 1. w górę.');
+    assert.equal(trialNote('towers', 73, limited), 'Liczą się piętra od 14. w górę.');
     // Other notes as they are, and none where a kind has none.
     assert.equal(trialNote('makeAny', 60, content), rules.kinds.find((kind) => kind.id === 'makeAny').note);
     assert.equal(trialNote('explore', 60, content), null);
@@ -634,30 +641,29 @@ describe('the Próby Gildii through the API', () => {
     assert.equal(await progress(1), 1);
   });
 
-  test('a fight won in a Wieża moves a trial on only on a floor at most 10 levels below the character, as its note says (488 A)', async () => {
+  test('every fight won in a Wieża moves a trial on, whatever the floor\'s level, and the trial has no note (the endless Wieże, 2.12.2026)', async () => {
     const id = await idOf('Mistrz');
-    // At level 61 floor 1 (of level 50) is 11 levels below, floor 2 ten;
-    // the gear of tests/helpers/climb.js wins them (0.2.11). Its items, of
-    // level 199 and Tier 175, ask for class level 175: the level lock
-    // (24.11.2026) counts the higher of the two levels.
+    // At level 61 floor 1 (of level 50) is 11 levels below: until the
+    // endless Wieże (488 A) it counted for nothing. The gear of
+    // tests/helpers/climb.js wins it (0.2.11). Its items, of level 199 and
+    // Tier 175, ask for class level 175: the level lock (24.11.2026) counts
+    // the higher of the two levels.
     await run('UPDATE characters SET level = 61, class_level = 175, points = ? WHERE id = ?', JSON.stringify(STRONG), id);
     await wearClimbingGear(await db(), id);
     await as('mistrz', 'GET', '/api/guild/trials');
     await setBoard([{ kind: 'towers', size: 0, roll: 0 }]);
     const board = (await as('mistrz', 'GET', '/api/guild/trials')).data;
-    assert.equal(board.trials[0].note, 'Liczą się piętra od 2. w górę.');
+    assert.equal(board.trials[0].note, null);
     await run('UPDATE guild_trials SET count = 100 WHERE character_id = ?', id);
     const progress = async () => (await rowOf('Mistrz', 0)).progress;
-    // The first floor, won with ease: it counts for nothing.
-    const low = await as('mistrz', 'POST', '/api/towers/enter', { tower: 'solo', floor: 1 });
-    assert.equal(low.status, 200, JSON.stringify(low.data).slice(0, 300));
-    assert.equal(low.data.report.tower.won, true);
-    assert.equal(await progress(), 0);
-    // A floor 10 levels below the character, won: it counts.
+    const first = await as('mistrz', 'POST', '/api/towers/enter', { tower: 'solo', floor: 1 });
+    assert.equal(first.status, 200, JSON.stringify(first.data).slice(0, 300));
+    assert.equal(first.data.report.tower.won, true);
+    assert.equal(await progress(), 1);
     let won = null;
     for (let i = 0; i < 8 && !won; i++) won = (await as('mistrz', 'POST', '/api/towers/enter', { tower: 'solo', floor: 2 })).data.report.tower.won ? true : null;
     assert.equal(won, true, 'the floor is won');
-    assert.equal(await progress(), 1);
+    assert.equal(await progress(), 2);
   });
 
   test('a member who leaves and joins again in the same week is counted once on the board; one who joins later adds its share once', async () => {

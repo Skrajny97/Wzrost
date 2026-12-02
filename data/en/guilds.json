@@ -350,7 +350,7 @@
     "kinds": {
       "killAny": { "text": "Defeat {count} {noun} in total.", "counted": ["creature", "creatures", "creatures"], "note": "Creatures from explorations and from the Towers count." },
       "explore": { "text": "Explore for {count} {noun} in total.", "counted": ["minute", "minutes", "minutes"] },
-      "towers": { "text": "Win {count} {noun} in the Towers.", "counted": ["fight", "fights", "fights"], "note": "Floors from {floor} up count." },
+      "towers": { "text": "Win {count} {noun} in the Towers.", "counted": ["fight", "fights", "fights"] },
       "gatherAny": { "text": "Gather {count} {noun} in total.", "counted": ["herb", "herbs", "herbs"] },
       "brewAny": { "text": "Brew {count} {noun} in total.", "counted": ["potion", "potions", "potions"] },
       "makeAny": { "text": "Craft {count} {noun} in the Workshop.", "counted": ["item", "items", "items"], "note": "Successful crafts count." },

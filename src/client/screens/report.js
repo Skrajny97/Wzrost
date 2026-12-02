@@ -210,9 +210,11 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
         : // A room of the Labirynt Systemu (labyrinth.js): its level and room.
       report.labyrinth
         ? heading(t('Labirynt Systemu'), t('{level} · {room} · {date}', { level: report.labyrinth.levelName, room: report.labyrinth.typeName, date: dateTimeFormat.format(new Date(report.endsAt)) }))
-        : // An entry to a Wieża (towers.js): its tower and floor, no length.
+        : // An entry to a Wieża (towers.js): its tower, floor and the floor's
+          // level, no length (since the endless Wieże of 2.12.2026 a floor
+          // has creatures of many lands, so no land's place).
       report.tower
-        ? heading(report.tower.name, t('Piętro {floor} · {area} · {date}', { floor: report.tower.floor, area: report.areaName, date: dateTimeFormat.format(new Date(report.endsAt)) }))
+        ? heading(report.tower.name, t('Piętro {floor} · poz. {level} · {date}', { floor: report.tower.floor, level: report.tower.level, date: dateTimeFormat.format(new Date(report.endsAt)) }))
         : // An entry to a Portal Systemu (portals.js): its portal and stage,
           // a series' stages from the first fought to the last.
           report.portal

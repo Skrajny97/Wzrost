@@ -859,6 +859,8 @@
     "!guilds:war.fightBoard",
     "!guilds:war.banner",
     "towers",
+    "!towers:floors.seed",
+    "!towers:group.reference",
     "portals",
     "!portals:portals.gold.loot",
     "!portals:portals.wood.loot",
