@@ -222,8 +222,7 @@ const GUILDS_TAB = GUILDS.fame.texts.tabs.guilds;
 // The Ranking członków of the Gildia tab (guild-ranking.js, 897 A): its
 // "Wpłaty" from the start, the line of the donations of before under all.
 const MEMBERS = GUILDS.members;
-// Folds opened on a screen after its tabs, all at once: the Portale's
-// cards, each its picture till a tap shows its stage (7.11.2026).
+// Folds opened on a screen after its tabs, all at once.
 // The Encyklopedia's "Karty" (where CARDS is on), every land's cards.
 // The league of the Wojna (996): its trios, the evenings' results and the
 // fights, and "Jak to działa?", all opened.
@@ -235,7 +234,6 @@ const FOLDS = {
   '#/oboz': '.camp-decor details:not([open]) > summary',
   // The Kultywacja's "Jak to działa?" (cultivation.js, 1230 A).
   '#/kultywacja': '.how-more:not([open]) > summary',
-  '#/portale': '.portal-toggle[aria-expanded="false"]',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
   '#/gildia/war': '.war details:not([open]) > summary',
   // Who of the guild gave an order this turn and the siege's rules.
@@ -303,6 +301,10 @@ const TABS = {
     { name: 'Wieża Solo', tap: '.tower-board-switch [data-tower="solo"]' },
     { name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', desktop: true },
   ],
+  // The Portale's map (portal-board.js): on a computer the panel of the
+  // Portal Drewna beside the map, its next stage the 100th (a step's
+  // `desktop`; a phone's is its sheet, in SHEETS).
+  '#/portale': [{ name: 'Portal Drewna', tap: '.portal-board-place[data-portal="wood"]', desktop: true }],
 };
 // Sheets opened over a screen after its tabs, each from the one before (a
 // tap on `tap`, a picture given to the file field `pick`, or `value` typed
@@ -348,6 +350,10 @@ const SHEETS = {
   // a computer has its panel, opened in TABS): a champion's with its guard,
   // the most on its plate and in its sheet.
   '#/wieze': [{ name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', ready: '.tower-board-sheet .tower-board-enter', words: true, phone: true }],
+  // The sheet of the Portal Drewna on the Portale's map on a phone (a step's
+  // `phone`; a computer has its panel, opened in TABS): its next stage with
+  // a few at one tap, the companions and its sweep.
+  '#/portale': [{ name: 'Portal Drewna', tap: '.portal-board-place[data-portal="wood"]', ready: '.portal-board-sheet .portal-fight', words: true, phone: true }],
   // An attack on the World Boss on its tab of the Walka (Postrach Krainy,
   // 24.11.2026) with its fight played in the arena, the boss's HP of ten
   // digits on its card. The button under a short phone's bars is tapped as

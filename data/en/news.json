@@ -1740,6 +1740,10 @@
     "0.6.12": {
       "title": "Version 0.6.12",
       "body": "- Trade: you can now add crafting parts to your offer for another player too, from Scraps to Star Shard."
+    },
+    "0.6.13": {
+      "title": "Version 0.6.13",
+      "body": "- The Portals now have their own map: six portals around the System's crystal, each with your stage beside it. Tap a portal to fight or to sweep."
     }
   }
 }
