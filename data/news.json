@@ -2100,6 +2100,11 @@
       "id": "0.5.96",
       "title": "Wersja 0.5.96",
       "body": "- Formy z przywołańcami same biją teraz słabiej, za to ich przywołańcy są silniejsi, a u ośmiu form przychodzą częściej albo zostają dłużej. Na przykład Licz przywołuje rycerza co 8 ruchów zamiast co 11. Na Arenie i na wyprawach te formy są tak samo mocne jak dotąd.\n- Dotyczy to 16 form: Arkanisty, Druida, Arcydruida, Pradruida, Ojca Puszczy, Stwórcy Żywiołów, Mistrza Łowów, Władcy Puszczy, Pana Zwierząt, Boga Łowów, Truciciela, Nekromanty, Licza, Króla Nawii, Cesarza Nawii i Miecza Niebios.\n- Wieże: na górze raportu po wygranej jest przycisk „Następny poziom”, a po przegranej „Spróbuj jeszcze raz”, więc wchodzisz dalej bez wracania do Wież."
+    },
+    {
+      "id": "0.5.97",
+      "title": "Wersja 0.5.97",
+      "body": "- Wieże: wchodzisz najwyżej na piętro o poziomie Twojej klasy. Wyższe piętro poczeka, aż poziom klasy do niego dorośnie."
     }
   ]
 }

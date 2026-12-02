@@ -487,6 +487,19 @@ describe('the Wieże through the API', () => {
     assert.equal(record.used, undefined);
   });
 
+  test('no floor above the class level (0.5.97): the next floor waits until the class level reaches its level', async () => {
+    await strong(0);
+    await set('class_level = 60, towers = ?', JSON.stringify({ best: { solo: 11 } }));
+    const solo = async () => (await as('wspinacz', 'GET', '/api/towers')).data.towers.towers.find((tower) => tower.id === 'solo');
+    assert.equal((await solo()).top, 12);
+    assert.equal((await solo()).missing, 'Piętro 12 ma poziom 61. Wejdziesz na nie od 61. poziomu klasy.');
+    const refused = await enter('wspinacz', { tower: 'solo' });
+    assert.deepEqual([refused.status, refused.data.error.code], [409, 'class_level']);
+    await set('class_level = 61');
+    assert.equal((await solo()).missing, null);
+    assert.equal((await enter('wspinacz', { tower: 'solo' })).status, 200);
+  });
+
   test('a tenth floor won brings the chest; then the climb goes on above it, never back to it (0.2.19)', async () => {
     await strong(9);
     let first = null;
@@ -583,14 +596,15 @@ describe('the Wieże through the API', () => {
     assert.deepEqual(entered.data.report.tower.partners, ['Druh']);
     assert.ok(entered.data.report.fights[0].allies.some((unit) => unit.name === 'Druh'));
     // The floors open by the character's own climb in this tower, whatever
-    // the levels in the Drużyna.
-    await (await db()).prepare("UPDATE characters SET towers = ? WHERE name = 'Wspinacz'").bind(JSON.stringify({ best: { party: 12 } })).run();
+    // the levels in the Drużyna, up to its class level (0.5.97: floor 13 is
+    // of level 62).
+    await (await db()).prepare("UPDATE characters SET towers = ?, class_level = 62 WHERE name = 'Wspinacz'").bind(JSON.stringify({ best: { party: 12 } })).run();
     const climbed = (await as('wspinacz', 'GET', '/api/towers')).data.towers.towers.find((tower) => tower.id === 'party');
     assert.equal(climbed.top, 13);
     assert.equal(climbed.missing, null);
     // One grown beyond the class levels' range stays in the party (since
     // 1.12.2026), but climbs no more beside it (towers.js, partyFits).
-    await (await db()).prepare("UPDATE characters SET class_level = ? WHERE name = 'Druh'").bind(50 + content.balance.parties.classSpread + 1).run();
+    await (await db()).prepare("UPDATE characters SET class_level = ? WHERE name = 'Druh'").bind(62 + content.balance.parties.classSpread + 1).run();
     const apart = (await as('wspinacz', 'GET', '/api/towers')).data.towers.towers.find((tower) => tower.id === 'party');
     assert.deepEqual(apart.partners, []);
     assert.match(apart.missing, /co najmniej/);
