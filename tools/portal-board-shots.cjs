@@ -2,11 +2,12 @@
 // „Portale też przeróbmy na mapę z PixelLab z 6 portalami i tylko stopniami
 // przy nich”) for the author: the map as it opens (a); on a phone the page
 // scrolled down to the whole map over the bottom bar (c); and a portal
-// opened (b): the Portal Drewna, with its next stage, a few stages at one
-// tap, the companions and its sweeps, in its sheet on a phone and in the
-// panel beside the map on a computer. Each on a phone (390 × 844 at twice
-// the pixels) and on computers (1366 × 768 and 1920 × 1080), saved as
-// <look>-<letter>-<size>.png; a sheet is taken with the window as tall as
+// opened (b): on a phone the Portal Drewna's sheet, with its next stage, a
+// few stages at one tap, the companions and its sweeps; on a computer,
+// whose panel beside the map shows it from the start (a), the Portal Złota
+// picked, with no stage open above the one won. Each on a phone (390 × 844
+// at twice the pixels) and on computers (1366 × 768 and 1920 × 1080), saved
+// as <look>-<letter>-<size>.png; a sheet is taken with the window as tall as
 // the sheet, so that it shows whole. On each screen it also looks, at the
 // three sizes and at 320 and 430 px, for a page wider than the screen, text
 // out of its frame and a plate off the map or over another (as
@@ -61,8 +62,10 @@ const NAME = 'Bogumir';
 const LEVEL = 150;
 const BEST = { gold: 150, wood: 142, stone: 121, ore: 97, materials: 135 };
 const SWEPT = { gold: 5, wood: 2, ore: 3, materials: 1 };
-// The portal opened in (b).
-const OPENED = 'wood';
+// The portal opened in (b): on a phone, and on a computer, whose panel
+// shows the Portal Drewna from the start, the first with a stage to fight
+// for.
+const OPENED = { phone: 'wood', desktop: 'gold' };
 
 // What is out of place on the screen, or in the sheet `frame` (as in
 // tools/layout-check.cjs, audit): a page or a sheet wider than the
@@ -208,10 +211,11 @@ async function main() {
         await shot('c');
         await view.evaluate(() => window.scrollTo(0, 0));
       }
-      // (b) The Portal Drewna opened: its sheet on a phone, its panel beside
-      // the map on a computer.
+      // (b) A portal opened: its sheet on a phone, its panel beside the map
+      // on a computer.
       step = 'b';
-      await view.locator(`.portal-board-place[data-portal="${OPENED}"]`).click();
+      const opened = OPENED[size.mobile ? 'phone' : 'desktop'];
+      await view.locator(`.portal-board-place[data-portal="${opened}"]`).click();
       if (size.mobile) {
         await view.locator('#sheet[open] .portal-board-sheet .portal-fight').waitFor({ timeout: 5000 });
         await tallFor(view, size);
@@ -220,8 +224,8 @@ async function main() {
         await view.setViewportSize({ width: size.width, height: size.height });
         await closeSheets(view);
       } else {
-        await view.locator(`.portal-board-place[data-portal="${OPENED}"][aria-pressed="true"]`).waitFor({ timeout: 5000 });
-        await view.locator('.portal-board-panel .portal-fight').waitFor({ timeout: 5000 });
+        await view.locator(`.portal-board-place[data-portal="${opened}"][aria-pressed="true"]`).waitFor({ timeout: 5000 });
+        await view.locator('.portal-board-panel .button--world').waitFor({ timeout: 5000 });
         await view.waitForTimeout(400);
         await look(view, size, 'panel portalu');
         await shot('b');
