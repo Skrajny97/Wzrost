@@ -19,7 +19,7 @@ import { LABYRINTH_BOARD, labyrinthReportOn, setLabyrinthReport } from '../labyr
 import { narrate } from '../narrator.js';
 import { scrapperSheet } from '../scrapper.js';
 import { findMark, itemDetails, itemSheet, itemSummary, ownedCopy, storedCopy } from './character.js';
-import { partyCopies, partyWent, skipLines } from './party.js';
+import { partyCopies, partyEchoes, setOutTrip, skipLines } from './party.js';
 import { portalFightButtons } from './portals.js';
 import { cropsReport, dishesReport, fishReport, herbsReport, itemsReport, jewelsReport, mineralsReport, potionsReport } from './professions.js';
 import { cultivationReport } from '../cultivation.js';
@@ -98,17 +98,25 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
   // The report of a fight just fought (not one opened from the Dziennik).
   const fresh = state.freshReport === String(params.id);
   // The character's Drużyna (/api/party's `party`), for "Wyrusz ponownie":
-  // null out of a party or until it is known.
+  // null out of a party or until it is known. `partyAsked`: the server's
+  // answer on its way or come, null before it is asked and after it failed,
+  // when the tap asks anew (partyEchoes in ./party.js).
   let party = null;
-  const partyAsked = isUnlocked('party')
-    ? call('GET', '/api/party')
-        .then((answer) => {
-          party = answer.party ?? null;
-          if (!gone && report) renderActions();
-          return party;
-        })
-        .catch(() => null)
-    : Promise.resolve(null);
+  let partyAsked = null;
+  const askParty = () => {
+    const asked = call('GET', '/api/party');
+    partyAsked = asked;
+    asked
+      .then((answer) => {
+        party = answer.party ?? null;
+        if (!gone && report) renderActions();
+      })
+      .catch(() => {
+        if (partyAsked === asked) partyAsked = null;
+      });
+    return asked;
+  };
+  if (isUnlocked('party')) askParty();
   const actionBox = h('div', { class: 'stack' });
   // "Wyrusz ponownie" held above the bottom tabs while the report scrolls,
   // after the introduction (894.4 A, 13.11.2026).
@@ -816,7 +824,8 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     // as "Wyrusz" with "Z drużyną" ticked (every member since 1.12.2026,
     // parties.js); in a party otherwise the button says the trip goes
     // without the party (a player's bug report, 12.11.2026: „Po wyruszeniu
-    // na wyprawę z drużyną czasem nie załącza się jazda w 2 tylko solo”).
+    // na wyprawę z drużyną czasem nie załącza się jazda w 2 tylko solo”),
+    // and asks before it does (partyEchoes).
     const along = partyCopies(party).length > 0;
     const place = { area: report.areaName ?? report.regionName, time: formatMinutes(report.minutes) };
     const again =
@@ -833,9 +842,16 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             // Not before the Drużyna is known: a tap in the first moment
-            // would set out alone.
-            const withParty = partyCopies(await partyAsked).length > 0;
-            const answer = await call('POST', withParty ? '/api/party/hunt' : '/api/hunts', {
+            // would set out alone. With the echoes of the Przymierze by
+            // default, and without them only after a question: when none
+            // fits by class level, or the Przymierze did not load even when
+            // asked anew (partyEchoes; gracz (poz. 254), 2.12.2026: „nie
+            // wczytało mi przymierza tylko wrzuciło towarzyszy”, and the
+            // author: „Wyrusz ponownie nie wczytało Przymierza”). Null: the
+            // player stayed.
+            const echoes = isUnlocked('party') ? await partyEchoes((anew) => (!anew && partyAsked) || askParty()) : [];
+            if (!echoes) return;
+            const answer = await setOutTrip(echoes.length > 0, () => ({
               areaId: report.areaId ?? report.regionId,
               minutes: report.minutes,
               avoidRare: avoidRareOn(),
@@ -854,9 +870,9 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
               // Drużyna too (parties.js).
               ...(character.hardHunt && hardHuntOn() && { hard: true }),
               ...(character.hellHunt && hellHuntOn() && { hell: true }),
-            });
-            if (withParty) toast(partyWent(answer));
-            navigate('#/walka');
+            }));
+            // With the toast of the echoes that went (setOutTrip).
+            if (answer) navigate('#/walka');
           }),
       });
     const waiting = character.activity && activityFinished(character.activity);

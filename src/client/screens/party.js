@@ -108,6 +108,104 @@ export function partyWent(answer) {
     .join(' ');
 }
 
+// The question before a trip goes without the echoes of the character's
+// Przymierze (partyEchoes, setOutTrip), in the game's own sheet: why, in
+// `text`, what more it shows (`details`), and with `retry` "Spróbuj jeszcze
+// raz", which resolves to 'again'. True sets out without the echoes, false
+// stays.
+const askAlone = (text, { details = null, retry = false } = {}) =>
+  confirmAction({
+    title: t('Wyruszyć bez przymierza?'),
+    text,
+    details,
+    confirmLabel: t('Wyrusz bez przymierza'),
+    ...(retry && { other: { label: t('Spróbuj jeszcze raz'), value: 'again' } }),
+  });
+
+// Each ally whose echo stays home and why, as the Walka's party box says it
+// (screens/combat.js partyChoice), for the question.
+const stayingList = (party) =>
+  h(
+    'ul',
+    { class: 'party-copies' },
+    party.members
+      .filter((member) => !member.own && member.copy && !member.copy.goes)
+      .map((member) => h('li', { class: 'party-copies-row party-copies-row--stays' }, h('strong', { class: 'party-copies-name', text: member.name }), h('span', { class: 'party-copies-state', text: copyShort(member.copy) }))),
+  );
+
+// The echoes a trip takes as it sets out: "Wyrusz" in the Walka and "Wyrusz
+// ponownie" in a report. In a Przymierze of two or more, those of the
+// allies whose class levels fit (partyCopies) go by default (the author,
+// 2.12.2026: „powinno domyślnie jak jesteś w Przymierzu brać echa
+// sprzymierzeńców”), and a trip that would go without them for any other
+// reason than the player's own choice (`alone`: "Z towarzyszami", or "Z
+// przymierzem" unticked) asks first (the author: „kliknięcie kolejna
+// bitwa, wyprawa i wszystko ma dawać to domyślnie albo pytać”): no echo
+// fits by class level, or the Przymierze did not load, which "Spróbuj
+// jeszcze raz" asks for anew. Before, such a trip set out with the
+// companions alone, unasked (gracz (poz. 254), 2.12.2026: „Straciłem 6mln
+// expa bo nie wczytało mi przymierza tylko wrzuciło towarzyszy jak
+// kliknąłem kolejną bitwę”). `load(again)` gives the server's answer (GET
+// /api/party, `party` null out of one): the one come or on its way, a new
+// one after a failure and with `again`. A character in no Przymierze by its
+// own view (`allies`, src/server/characters.js) whose Przymierze did not
+// load sets out as it always did. Resolves to the names of the echoes, [] to
+// set out without them, or null when the player stayed.
+export async function partyEchoes(load, { alone = false } = {}) {
+  if (alone) return [];
+  for (let again = false; ; again = true) {
+    let view = null;
+    try {
+      view = await load(again);
+    } catch {
+      // Not loaded: asked below.
+    }
+    if (view && Object.hasOwn(view, 'party')) {
+      const { party } = view;
+      if (!party || party.members.length < 2) return [];
+      const copies = partyCopies(party);
+      if (copies.length > 0) return copies;
+      const sure = await askAlone(t('Wyprawa pójdzie bez ech przymierza: wasze poziomy klasy za bardzo się różnią. Wyruszyć mimo to?'), { details: stayingList(party) });
+      return sure === true ? [] : null;
+    }
+    if (!(state.character?.allies > 0)) return [];
+    const answer = await askAlone(t('Wyprawa pójdzie bez ech przymierza: nie udało się wczytać przymierza. Wyruszyć mimo to?'), { retry: true });
+    if (answer !== 'again') return answer === true ? [] : null;
+  }
+}
+
+// Why a trip with the echoes the server refused may still go without them,
+// for the question before it (setOutTrip): no echo fits by now, or the
+// character is in no Przymierze any more (src/server/parties.js, setOut);
+// null for any other refusal, which a trip alone would meet too.
+function refusedText(code) {
+  if (code === 'nobody_fits') return t('Wyprawa pójdzie bez ech przymierza: wasze poziomy klasy za bardzo się różnią. Wyruszyć mimo to?');
+  if (code === 'no_party') return t('Wyprawa pójdzie bez ech przymierza: nie jesteś już w przymierzu. Wyruszyć mimo to?');
+  return null;
+}
+
+// Sets out as partyEchoes decided: with the echoes (`along`), POST
+// /api/party/hunt, with the toast of who went (partyWent), or without them,
+// POST /api/hunts; `body(along)` is what it sends. A trip with the echoes
+// the server refuses because a class level or the Przymierze changed since
+// it was read (refusedText) asks before it goes without them, and never
+// sets out so unasked. Resolves to the server's answer, or null when the
+// player stayed.
+export async function setOutTrip(along, body) {
+  if (along) {
+    try {
+      const answer = await call('POST', '/api/party/hunt', body(true));
+      toast(partyWent(answer));
+      return answer;
+    } catch (error) {
+      const why = refusedText(error?.code);
+      if (!why) throw error;
+      if ((await askAlone(why)) !== true) return null;
+    }
+  }
+  return call('POST', '/api/hunts', body(false));
+}
+
 export function mountParty(container) {
   let view = null;
   let friends = [];
