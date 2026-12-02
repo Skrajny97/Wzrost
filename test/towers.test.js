@@ -7,7 +7,7 @@
 // champions of every land in turn, every creature somewhere, the top open
 // to a party; an entry's fight and its pay, the champion's trophy only at the
 // first win of its floor; and the towers through the API, from level 50,
-// with the entries of a day, the chest of a tenth floor once, the trophy
+// with no daily limit of entries, the chest of a tenth floor once, the trophy
 // once, the Wieża Drużyn with a Drużyna, never on an exploration, and
 // their reports kept in the Dziennik apart from the explorations'.
 
@@ -427,7 +427,7 @@ describe('the Wieże through the API', () => {
 
   test('an entry fights one floor and brings its report at once; at first only floor 1, the 50th level, is open', async () => {
     const { towers } = (await as('wspinacz', 'GET', '/api/towers')).data;
-    assert.equal(towers.left, content.towers.entries.perDay);
+    assert.equal(towers.left, undefined);
     assert.equal(towers.cycle.length, content.areas.length);
     const solo = towers.towers.find((tower) => tower.id === 'solo');
     assert.equal(solo.top, 1);
@@ -443,7 +443,6 @@ describe('the Wieże through the API', () => {
     assert.equal(report.tower.floor, 1);
     assert.equal(report.tower.level, 50);
     assert.equal(report.fights.length, 1);
-    assert.equal(entered.data.towers.left, content.towers.entries.perDay - 1);
     // The creatures fought are in the Bestiariusz, and the report in the Dziennik.
     const row = await (await db()).prepare('SELECT met, towers FROM characters').first();
     const met = JSON.parse(row.met);
@@ -474,14 +473,18 @@ describe('the Wieże through the API', () => {
     assert.equal((await enter('wspinacz', { tower: 'solo' })).data.report.tower.floor, 41);
   });
 
-  test('the entries of a day run out and come back from midnight', async () => {
-    const today = (await as('wspinacz', 'GET', '/api/towers')).data;
-    assert.ok(today.towers.left > 0);
+  test('the entries have no daily limit (0.5.93): a record of a day with many entries used still goes in, and keeps going in', async () => {
+    assert.equal(content.towers.entries, undefined);
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: content.quests.timeZone }).format(new Date());
-    await set('towers = ?', JSON.stringify({ day, used: content.towers.entries.perDay }));
-    assert.equal((await enter('wspinacz', { tower: 'solo', floor: 1 })).data.error.code, 'no_entries');
-    await set('towers = ?', JSON.stringify({ day: '2020-01-01', used: content.towers.entries.perDay }));
-    assert.equal((await enter('wspinacz', { tower: 'solo', floor: 1 })).status, 200);
+    // A record from before 0.5.93, with the day's 15 entries used up.
+    await set('towers = ?', JSON.stringify({ day, used: 15 }));
+    for (let n = 0; n < 3; n++) {
+      const entered = await enter('wspinacz', { tower: 'solo' });
+      assert.equal(entered.status, 200, JSON.stringify(entered.data).slice(0, 300));
+    }
+    const record = JSON.parse((await (await db()).prepare('SELECT towers FROM characters').first()).towers);
+    assert.equal(record.day, undefined);
+    assert.equal(record.used, undefined);
   });
 
   test('a tenth floor won brings the chest; then the climb goes on above it, never back to it (0.2.19)', async () => {

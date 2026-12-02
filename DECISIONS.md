@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.93 (2.12.2026): Wieże bez dziennego limitu wejść
+
+Autor (2.12.2026): „W wieżach usuń dzienny limit wejść.”
+
+1. **Bez limitu.** Do Wież wchodzi się tyle razy, ile gracz chce. Nie ma już 15 wejść na dobę: `entries.perDay` zniknęło z `data/towers.json` i ze schematu. Reszta zasad się nie zmienia. Wejście to jedna walka na pierwszym niezdobytym piętrze, nie w czasie wyprawy ani przed odebraniem jej raportu, a wygrana płaci jak dotąd. Zapis postaci nie trzyma już dnia ani liczby wejść, a stary zapis z tymi polami działa dalej.
+2. **Teksty.** Strona Wież mówi „Do Wież wchodzisz bez limitu.” zamiast „Wejścia na dziś: … Nowe od północy.”. Komunikat odblokowania Wież mówi „Walczysz tam bez limitu, między wyprawami i także w czasie pracy w profesji.”, a zasady Bestii Gildii nie wspominają już o wejściach do Wież. Wszystko także po angielsku.
+3. **Narrator.** Kwestia `towers-ending` zaczynała się od „Wejść masz kilkanaście na dzień, nowe od północy.”, więc zostaje z niej drugie zdanie: „Wieże pomogą Ci też uzupełnić dawne wpisy Bestiariusza.”. Polskie i angielskie nagranie są wycięte z przyjętych: bez pierwszego zdania i z 0,3 s ciszy po ostatnim słowie. Czekają na ocenę autora (1389), a do tego czasu ta kwestia jest w grze bez głosu, jak przy 1298.
+4. **Testy:** `test/towers.test.js` sprawdza, że zapis z 15 wejściami z tego samego dnia dalej wchodzi, kilka razy z rzędu, i że nowy zapis nie ma już dnia ani liczby wejść.
+
 ## Licz na Arenie: szkielet, który nie wstaje (2.12.2026)
 
 Moderator (poz. 250): „Coś jest nie tak z liczem na arenie, zabijam szkieleta i on już więcej nie wstaje potem”. Moderator (poz. 243) to potwierdził.

@@ -2,9 +2,10 @@
 // "Wieże Systemu i Gildia"), from character level 50: the Wieża Solo and
 // the Wieża Drużyn. An entry is one fight on a floor the player picks, up
 // to the one above the highest it has won in that tower, whatever its
-// level (towerTop; floor 1 is of level 50), with its report at once; the
-// entries of a day are counted together for both towers, from midnight in
-// Poland. The climb does not
+// level (towerTop; floor 1 is of level 50), with its report at once. The
+// entries have no daily limit since 0.5.93 (the author, 2.12.2026: "W
+// wieżach usuń dzienny limit wejść."; before, 15 a day for both towers
+// together). The climb does not
 // keep the character from anything (the author: "wspinaczka nie zajmuje
 // postaci"): it goes in also while it works in a profession, at full HP and
 // with no potions, and its HP stays as it was, unless a new level heals it.
@@ -34,8 +35,6 @@ import {
   huntKills,
   huntReport,
   isUnlocked,
-  laterPeriod,
-  questPeriod,
   artifactView,
   createRng,
   makeArtifact,
@@ -85,11 +84,12 @@ function requireUnlocked(row) {
   }
 }
 
-// The character's record of the towers: the day and the entries used on
-// it, the highest floor won in each tower, the floors whose chest it has
-// taken there and the champions' floors it has won there, whose trophy
-// comes only with the first win (the author: 483 A; a record from before
-// has none, so each champion's floor brings its trophy once more).
+// The character's record of the towers: the highest floor won in each
+// tower, the floors whose chest it has taken there and the champions'
+// floors it has won there, whose trophy comes only with the first win (the
+// author: 483 A; a record from before has none, so each champion's floor
+// brings its trophy once more). A record from before 0.5.93 also has the
+// day and the entries used on it, which nothing reads any more.
 function recordOf(row) {
   let stored;
   try {
@@ -97,15 +97,7 @@ function recordOf(row) {
   } catch {
     stored = {};
   }
-  return { day: stored.day ?? null, used: stored.used ?? 0, best: stored.best ?? {}, chests: stored.chests ?? {}, champions: stored.champions ?? {} };
-}
-
-// The entries of a later day leave none for today (laterPeriod in
-// quests.js): a request still of the day gone climbs no floor and writes no
-// day back (the code review, 12.11.2026).
-function entriesUsed(record, now) {
-  const day = questPeriod('daily', now, content()).key;
-  return laterPeriod(record.day, day) ? rules().entries.perDay : record.day === day ? record.used : 0;
+  return { best: stored.best ?? {}, chests: stored.chests ?? {}, champions: stored.champions ?? {} };
 }
 
 // Who climbs a tower beside the character: in the Wieża Drużyn the other
@@ -150,7 +142,7 @@ async function climbersFor(db, player, tower) {
   return { partners, companions, top, missing };
 }
 
-// The towers for the page: the entries left today, the order of the
+// The towers for the page: the order of the
 // inner regions the floors go through, what a win pays (the gold of each
 // floor up to the highest open, the materials' pieces and their rarities
 // by the floor's level, the chance of an item), and each tower with its
@@ -159,7 +151,7 @@ async function climbersFor(db, player, tower) {
 async function towersView(db, player, now) {
   const row = player.row;
   const record = recordOf(row);
-  const { towers, entries, chestEvery, loot } = rules();
+  const { towers, chestEvery, loot } = rules();
   const climbs = await Promise.all(towers.map((tower) => climbersFor(db, player, tower)));
   const top = Math.max(1, ...climbs.map((climbers) => climbers.top));
   return {
@@ -169,8 +161,6 @@ async function towersView(db, player, now) {
       rarities: loot.materials.rarities,
       itemChance: loot.itemChance,
     },
-    perDay: entries.perDay,
-    left: Math.max(0, entries.perDay - entriesUsed(record, now)),
     chestEvery,
     firstFloorLevel: rules().firstFloorLevel,
     // The floors' level from which a champion leaves its trophy (trophiesAt
@@ -220,8 +210,6 @@ export async function enterTower(context) {
   const tower = rules().towers.find((one) => one.id === body.tower);
   if (!tower) throw new ApiError(400, 'invalid_tower', 'Wybierz wieżę.');
   const record = recordOf(row);
-  const used = entriesUsed(record, now);
-  if (used >= rules().entries.perDay) throw new ApiError(409, 'no_entries', 'Wejścia do Wież na dziś się skończyły. Nowe od północy.');
   const climbers = await climbersFor(db, player, tower);
   if (climbers.missing) throw new ApiError(409, 'no_party', climbers.missing);
   // Always the first floor not won yet, never one lower or higher (the
@@ -314,10 +302,7 @@ export async function enterTower(context) {
     system: report.system,
   };
 
-  const today = questPeriod('daily', now, content()).key;
   const next = {
-    day: today,
-    used: used + 1,
     best: { ...record.best, [tower.id]: won ? Math.max(record.best[tower.id] ?? 0, floor) : (record.best[tower.id] ?? 0) },
     chests: { ...record.chests, [tower.id]: won && chest ? [...taken, floor].sort((a, b) => a - b) : taken },
     champions: { ...record.champions, [tower.id]: won && hunt.tower.champion && championTrophy ? [...beaten, floor].sort((a, b) => a - b) : beaten },

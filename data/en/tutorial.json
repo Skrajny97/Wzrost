@@ -469,9 +469,8 @@
     },
     "towers-ending": {
       "text": [
-        "You have a dozen or so entries a day, with new ones from midnight. The Towers will also help you fill in old Bestiary entries."
-      ],
-      "voice": "audio/narration/en/towers-ending.mp3"
+        "The Towers will also help you fill in old Bestiary entries."
+      ]
     },
     "guild-tabs": {
       "text": [

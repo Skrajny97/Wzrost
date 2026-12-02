@@ -1,5 +1,5 @@
 // The Wieże in the Walka (src/server/towers.js), from character level 50:
-// the entries left today and each tower with its next floor: always the
+// each tower with its next floor, entered without a daily limit (0.5.93): always the
 // first one not won yet, never one lower or higher (the author, 7.11.2026:
 // "stopień po prostu masz konkretny i nie mozesz zejsc nizej ani wyżej").
 // The card shows the floor's inner region, its
@@ -42,7 +42,7 @@ export function mountTowers(container, { navigate }) {
       h(
         'section',
         { class: 'card towers-intro' },
-        h('p', { class: 'towers-entries', 'data-guide': 'towers-entries', text: t('Wejścia na dziś: {left} z {perDay}. Nowe od północy.', { left: view.left, perDay: view.perDay }) }),
+        h('p', { class: 'towers-entries', 'data-guide': 'towers-entries', text: t('Do Wież wchodzisz bez limitu.') }),
         howItWorks(
           t('Wejście to jedna walka na pierwszym niezdobytym piętrze, z wynikiem od razu.'),
           t(
@@ -157,7 +157,7 @@ export function mountTowers(container, { navigate }) {
     const enter = h('button', {
       type: 'button',
       class: 'button button--system',
-      disabled: view.left === 0 || Boolean(tower.missing) || Boolean(exploring()),
+      disabled: Boolean(tower.missing) || Boolean(exploring()),
       text: t('Wejdź na piętro {floor}', { floor }),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
