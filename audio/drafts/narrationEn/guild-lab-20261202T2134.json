@@ -1,0 +1,17 @@
+{
+  "id": "guild-lab",
+  "payload": {
+    "text": "Each technology in the Laboratory gives a bonus to every guild member, and a bigger one with every level. You donate gold and resources to the one you choose. Donations do not come back. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/guild-lab-20261202T2134-0.mp3",
+    "audio/drafts/narrationEn/guild-lab-20261202T2134-1.mp3"
+  ],
+  "credits": 442
+}
