@@ -19,7 +19,10 @@
 // than the screen, text out of its frame and the map's plates over each
 // other or out of the map (as tools/layout-check.cjs does), and lists them.
 //
-// A character of level 146 leads a guild of twelve: eleven others of an
+// A character of level 146, a cleric with the gear, skills and evolution a
+// player of that level has (tools/difficulty-sim.mjs, realistic), at full
+// HP (a guardian or an echo is fought at full HP anyway, as the Bestia and
+// the Arena are), leads a guild of twelve: eleven others of an
 // account of their own are its members, with names of the old Slavic kind,
 // no player's, as are the rival guilds' (tools/siege-scene.cjs). Their names
 // and the guilds' are freed first where an earlier run left them, and the
@@ -201,7 +204,20 @@ async function setup(browser) {
     sql(`UPDATE users SET email_confirmed_at = 1 WHERE login = '${login}'`);
     await api('POST', '/api/auth/login', { identifier: login, password: 'pierwszekroki1' });
     if ((await api('POST', '/api/character', { name: NAME, classId: 'cleric', appearance: 'female' })) >= 400) throw new Error('Nie powstała postać.');
-    sql(`UPDATE characters SET level = 146, class_level = 99, gold = 987654, tutorial = NULL WHERE name = '${NAME}'`);
+    // The character as a player of its level is (tools/difficulty-sim.mjs,
+    // the realistic cleric of level 146): its points, skills, evolution
+    // and gear, rested to full HP, so its Cios shows real blows on the bar.
+    const engine = await import('../src/engine/index.js');
+    const { loadData } = await import('./validate-data.mjs');
+    const { playerOf } = await import('./difficulty-sim.mjs');
+    const realistic = playerOf('realistic', 'cleric', 146, engine.buildContent(loadData()));
+    const self = `(SELECT id FROM characters WHERE name = '${NAME}')`;
+    sql(
+      [
+        `UPDATE characters SET level = 146, class_level = ${realistic.character.classLevel}, points = ${quote(JSON.stringify(realistic.character.points))}, skills = ${quote(JSON.stringify(realistic.character.skills))}, evolution = ${realistic.character.evolution ? quote(realistic.character.evolution) : 'NULL'}, hp = 999999, gold = 987654, tutorial = NULL WHERE name = '${NAME}'`,
+        ...realistic.equipped.map((item) => `INSERT INTO items (character_id, slot, data, created_at) VALUES (${self}, ${quote(item.slot)}, ${quote(JSON.stringify(item))}, 0)`),
+      ].join('; '),
+    );
     if ((await api('POST', '/api/guild/found', GUILD)) >= 400) throw new Error('Nie powstała gildia.');
     // Today's rewards of the days in a row and of the Szczodre Gody calendar
     // taken, so that their windows do not open over the screens.
