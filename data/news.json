@@ -2155,6 +2155,11 @@
       "id": "0.6.7",
       "title": "Wersja 0.6.7",
       "body": "- Rzemiosło i Jubilerstwo: krótsze opisy, bez zbędnych wzmianek o tym, czy wyrób się uda. Każdy przedmiot i każda sztuka biżuterii zawsze wychodzą."
+    },
+    {
+      "id": "0.6.8",
+      "title": "Wersja 0.6.8",
+      "body": "- Zagrożenie przed wyprawą nie skacze już przy tym samym składzie: awans, ulepszenie czy mikstura mniej zmieniają je tylko o tyle, o ile naprawdę zmieniają ryzyko. Przy tej wersji część ocen zmieni się jeden raz."
     }
   ]
 }

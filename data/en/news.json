@@ -1720,6 +1720,10 @@
     "0.6.7": {
       "title": "Version 0.6.7",
       "body": "- Crafting and Jewelcrafting: shorter descriptions, without needless notes on whether a piece will succeed. Every item and every piece of jewellery always comes out."
+    },
+    "0.6.8": {
+      "title": "Version 0.6.8",
+      "body": "- The threat before an exploration no longer jumps around for the same party: a level-up, an upgrade or one potion fewer now moves it only as much as it really changes the risk. With this version some ratings change once."
     }
   }
 }
