@@ -2,8 +2,12 @@
 // The Stajnia in the Osada (data/settlement.json, `stable`; the author's
 // 327 A: "postawimy Stajnie w Osadzie, gdzie możliwy będzie zakup
 // Wierzchowców na stałe pozwalający przyspieszyć wyprawy"). The koniuszy
-// sells mounts for good, one stage after another, each from a level of the
-// character's: a higher stage takes the place of the lower. A mount shortens
+// sells mounts for good, each from a level of the character's: a higher
+// stage takes the place of the lower, and any higher stage may be bought
+// at once, without the ones below it (the author, 2.12.2026: „zwiększ po
+// prostu cenę najdroższego konia i średniego i pozwól kupować z pominięciem
+// poprzedniego etapu”), for its price less that of the mount the character
+// has (mountPrice). A mount shortens
 // the wait for the end of every exploration of the character's own, by its
 // `shorter` share: an hour with the first (5%) takes 57 minutes. Only the
 // wait: the exploration's fights, rewards, XP and minutes stay those of the
@@ -71,10 +75,27 @@ export function mountView(stored, content) {
   return mount && { stage, id: mount.id, name: mount.name, shorter: mount.shorter };
 }
 
+// The gold the mount of `stage` costs a character with the mount of
+// `owned` (0 for none): its price less that of the one the koniuszy takes
+// in part-payment. The prices in the data add up the stages below each
+// (2 500, 32 500, 182 500), so a mount costs as much at once as it did
+// bought stage by stage before, and nobody pays for a stage twice.
+/**
+ * @param {number} stage
+ * @param {number} owned
+ * @param {StableContent} content
+ * @returns {number | null}
+ */
+export function mountPrice(stage, owned, content) {
+  const mount = mountOf(stage, content);
+  if (!mount) return null;
+  return Math.max(0, mount.gold - (mountOf(owned, content)?.gold ?? 0));
+}
+
 // Why the character, with the mount of `owned` (0 for none), its `level`
 // and `gold`, cannot buy the mount of `stage` now, as { code, message }, or
-// null when it can: the stages go in order, each from its level, for its
-// gold.
+// null when it can: any stage above the one it has, from its level, for its
+// price (mountPrice).
 /**
  * @param {number} stage
  * @param {number} owned
@@ -83,13 +104,11 @@ export function mountView(stored, content) {
  * @returns {{ code: string, message: string } | null}
  */
 export function mountBlock(stage, owned, { level, gold }, content) {
-  const mounts = mountsOf(content);
   const mount = mountOf(stage, content);
   if (!mount) return { code: 'invalid_mount', message: 'Nie ma takiego wierzchowca.' };
   if (stage === owned) return { code: 'owned', message: 'Masz już tego wierzchowca.' };
   if (stage < owned) return { code: 'owned', message: 'Masz już lepszego wierzchowca.' };
-  if (stage > owned + 1) return { code: 'mount_order', message: `Wierzchowce kupuje się po kolei. Najpierw: ${mounts[owned].name}.` };
   if (level < mount.level) return { code: 'locked', message: `${mount.name}: od ${mount.level}. poziomu postaci.` };
-  if (gold < mount.gold) return { code: 'not_enough_gold', message: 'Brakuje złota.' };
+  if (gold < (mountPrice(stage, owned, content) ?? Infinity)) return { code: 'not_enough_gold', message: 'Brakuje złota.' };
   return null;
 }

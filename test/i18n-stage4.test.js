@@ -119,7 +119,7 @@ describe("the engine's errors, by their text or their shape", () => {
     assert.equal(english(deliverBlock({ slots: [], weekly: null }, 7, {}, pl).message), 'This order is no longer on the board.');
     // A name of the content in the message stays as the content has it.
     for (const content of [pl, en]) {
-      assert.equal(english(mountBlock(2, 0, { level: 99, gold: 0 }, content).message), `Mounts are bought in order. First: ${mountOf(1, content).name}.`);
+      assert.equal(english(mountBlock(2, 0, { level: 99, gold: 0 }, content).message), 'Not enough gold.');
       assert.equal(english(mountBlock(1, 0, { level: 1, gold: 0 }, content).message), `${mountOf(1, content).name}: from character level ${mountOf(1, content).level}.`);
     }
     assert.equal(mountBlock(1, 0, { level: 1, gold: 0 }, pl).message, `${mountOf(1, pl).name}: od ${mountOf(1, pl).level}. poziomu postaci.`);
