@@ -128,7 +128,9 @@ const personOf = (row) => ({ id: row.id, since: row.created_at, name: row.name, 
 
 // The sieges of a week, drawn once, at its first run (or look): every guild
 // with members then (siegePairs), each siege in its part of the week, its
-// sections whole; a part that has ended has none. The draw also takes the
+// sections whole; a part whose first turn is over has none (the week the
+// sieges come into the game, a part already under way, nearly over, would
+// give its defenders its rings' Sława for nothing). The draw also takes the
 // rows of the weeks before the one before. Two runs at once draw once: the
 // week's row comes first in the batch.
 async function drawSieges(db, now) {
@@ -142,7 +144,7 @@ async function drawSieges(db, now) {
     results.map((row) => row.id),
     seed,
     week.phases.length,
-  ).filter((pair) => week.phases[pair.phase].endsAt > now);
+  ).filter((pair) => week.phases[pair.phase].startsAt + siegeTurnMs(game) > now);
   const sections = JSON.stringify(Object.fromEntries(rules().sections.map((section) => [section.id, 100])));
   const previous = siegeWeek(week.startsAt - 1, game).key;
   const old = 'SELECT id FROM guild_sieges WHERE week < ?';

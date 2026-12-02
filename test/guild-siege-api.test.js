@@ -398,4 +398,58 @@ describe('the sieges in place of the league', () => {
     assert.equal((await s.all('SELECT * FROM guild_siege_weeks')).length, 1);
     assert.equal((await s.all('SELECT * FROM guild_sieges')).length, 2);
   });
+
+  test("a league drawn before the sieges came is fought to its end, with its places", async () => {
+    await s.player('alfa', 'Alfa');
+    await s.player('beta', 'Beta');
+    const alfa = await s.guild('alfa', 'Gontyna', 'GT');
+    const beta = await s.guild('beta', 'Wilcza Wataha', 'WW');
+    // This week's league, drawn before the sieges: one match, on Monday's
+    // evening.
+    const guilds = JSON.stringify([
+      { id: alfa, name: 'Gontyna', tag: 'GT' },
+      { id: beta, name: 'Wilcza Wataha', tag: 'WW' },
+    ]);
+    await s.run("INSERT INTO guild_war_weeks (week, seed, drawn_at, guilds, first_day, ended_at) VALUES ('2026-11-30', 'liga', ?, ?, 0, NULL)", MONDAY - DAY, guilds);
+    await s.run(
+      "INSERT INTO guild_wars (week, day, round, guild_a, guild_b, name_a, tag_a, members_a, name_b, tag_b, members_b, seed, created_at) VALUES ('2026-11-30', 0, 0, ?, ?, 'Gontyna', 'GT', 1, 'Wilcza Wataha', 'WW', 1, 'liga:0', ?)",
+      alfa,
+      beta,
+      MONDAY - DAY,
+    );
+    // Monday 20:01 in Poland: the evening's match fought.
+    await s.cron(Date.UTC(2026, 10, 30, 19, 1));
+    assert.equal((await s.first('SELECT days_done FROM guild_wars')).days_done, 1);
+    // After Sunday's evening the league ends, with its places.
+    await s.cron(Date.UTC(2026, 11, 6, 19, 1));
+    assert.ok((await s.first("SELECT ended_at FROM guild_war_weeks WHERE week = '2026-11-30'")).ended_at);
+    assert.equal((await s.all("SELECT * FROM guild_league_places WHERE week = '2026-11-30'")).length, 2);
+    // And the week after, no league.
+    await s.cron(Date.UTC(2026, 11, 7, 0, 30));
+    assert.equal((await s.all("SELECT * FROM guild_war_weeks WHERE week = '2026-12-07'")).length, 0);
+  });
+});
+
+describe('the sieges coming into the game mid-week', () => {
+  const s = siegeServer();
+
+  test("drawn on a Wednesday evening, only the week's second part has its sieges, from Thursday's midnight", async () => {
+    await s.player('alfa', 'Alfa');
+    await s.player('beta', 'Beta');
+    await s.guild('alfa', 'Gontyna', 'GT');
+    await s.guild('beta', 'Wilcza Wataha', 'WW');
+    // Wednesday 2 December 2026, 21:00 in Poland.
+    const evening = Date.UTC(2026, 11, 2, 20);
+    const { data } = await s.siegeOf('alfa', evening);
+    const sieges = await s.all('SELECT phase, starts_at FROM guild_sieges');
+    assert.deepEqual(
+      sieges.map((one) => one.phase),
+      [1],
+    );
+    // One of the two guilds attacks, the other defends, from Thursday 00:00.
+    const own = data.sides.attack ?? data.sides.defend;
+    assert.equal(own.state, 'waiting');
+    assert.equal(own.startsAt, Date.UTC(2026, 11, 2, 23));
+    assert.equal(data.sides.attack === null || data.sides.defend === null, true);
+  });
 });

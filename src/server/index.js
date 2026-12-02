@@ -84,7 +84,7 @@ import {
 import { publicContent } from './content.js';
 import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { ApiError, errorResponse, json } from './http.js';
-import { englishOn, guildBoardOn, guildLeagueOn, readFeatures, registrationOpen, settlementOn } from './features.js';
+import { englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketLog, listOffer, settleMarket } from './market.js';
 import { cancelHunt, claimHunt, eatDish, huntOptions, quickHunt, startHunt } from './hunts.js';
@@ -713,9 +713,10 @@ export default {
       // sendNotifications).
       () => announceRallies(env.DB, controller.scheduledTime),
       // The guild wars' rivals drawn as the week starts and their battles
-      // fought every evening at 20:00 (guild-wars.js), where they are on and
-      // the Oblężenia Grodów have not taken the league's place (1382 A).
-      () => guildLeagueOn() && settleWars(env.DB, controller.scheduledTime),
+      // fought every evening at 20:00 (guild-wars.js), where they are on;
+      // once the Oblężenia Grodów have taken the league's place (1382 A), no
+      // new league, the one drawn before them fought to its end.
+      () => guildWarsOn() && settleWars(env.DB, controller.scheduledTime),
       // The Oblężenia Grodów (guild-siege.js, where GUILD_BOARD is on): the
       // week's sieges drawn as it starts and every turn ended resolved, for
       // at most 20 s of a run; the rest the next minute.
