@@ -3384,6 +3384,10 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.6.11 (2.12.2026): domknięte reguły stylów planszy Wież
+
+Przy scalaniu stylów nowej Gildii z planszą Wież (0.6.10) konflikty w `src/client/styles.css` rozwiązałem, sklejając obie strony każdego kawałka, a cztery kawałki zaczynały się w środku reguły. Cztery reguły planszy Wież straciły końcówkę i klamrę (`.tower-board-floor:focus-visible .tower-board-plate`, `.tower-board-subtitle`, `:root[data-layout='desktop'] .tower-board-view` i `:root[data-layout='desktop'] .tower-board-panel`), więc wszystko po pierwszej z nich (dalsze style Wież, plansza Gildii, Oblężenia) trafiało do jej środka i nie działało. Znalazł to agent Podboju. Wdrożenie 0.6.10 zatrzymałem, zanim weszło do gry, i od razu poszła 0.6.11 z poprawką. Test w `test/client.test.js` pilnuje teraz, że każdy blok arkusza jest domknięty. Na przyszłość: po rozwiązaniu konfliktu w CSS liczę klamry i porównuję z obiema stronami, a przy różnicy szukam przyczyny, zanim pójdę dalej.
+
 ## Nowa Gildia w grze (0.6.10, 2.12.2026)
 
 Autor: „no to jak będzie gotowe to wdrażaj moduł gildii bez podboju póki co”, a przy samouczkach: „co do samouczka oblężenia i ogólnie samouczków i kwestii narratora to przygotujesz je osobno”, „Jest, jak mniemam "Jak to działa?" w wielu miejscach i opisy tymczasowo”, „chodzi o wdrożenie tego nowego modułu gildii z planszą jeszcze dzisiaj”, „Stare kwestie narratora i samouczki pójdą do utylizacji raczej”.

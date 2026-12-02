@@ -2170,6 +2170,11 @@
       "id": "0.6.10",
       "title": "Wersja 0.6.10",
       "body": "- Nowa Gildia: Twoja gildia ma teraz własny gród na planszy. Stuknij miejsce, żeby do niego wejść: Sala Narad (członkowie, ogłoszenia, ranking i Kram), Kącina, Laboratorium, Tablica (Próby i Prośby Gildii), Plac Wymiany, Leże Bestii, Namiot Wojenny i Brama Wypraw.\n- Laboratorium: dawne budynki Siedziby to teraz technologie do 30. poziomu: Taktyka, Kupiectwo, Kowalstwo i Tropienie, a do tego nowe: Mechanika, Gospodarka i Szkolenie. Zdobyte poziomy zostają.\n- Skrzynia Sławy: w każdy poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla gildii, dostaje skrzynię. Im więcej Sławy zbierze cała gildia, tym wyższy próg skrzyni, aż do mitycznych i boskich materiałów i przedmiotu.\n- Oblężenia Grodów: co tydzień Twoja gildia raz atakuje gród innej gildii i raz broni swojego, każde przez trzy dni, a niedziela jest wolna. Co 4 godziny wydajesz rozkaz, wpłacasz na machiny i umocnienia, a o Salę Narad walczą czempioni w pojedynkach. Za oblężenie gildia zgarnia Sławę, skrzynie dla walczących i sztandar wroga. Pierwsze oblężenia ruszają w czwartek o północy, w tym tygodniu dla części gildii, a od poniedziałku dla wszystkich.\n- Oblężenia zastępują ligę wojen gildii: liga z tego tygodnia dokończy się do niedzieli, a od poniedziałku 7.12 nowej już nie będzie.\n- Krainy pod sztandarem zostają w Namiocie Wojennym. Samouczki do nowej gildii i Podbój terytoriów dojdą wkrótce, a do tego czasu podpowiadają karty „Jak to działa?”."
+    },
+    {
+      "id": "0.6.11",
+      "title": "Wersja 0.6.11",
+      "body": "- Poprawka wyglądu: plansza Wież i nowa Gildia z Oblężeniami wyświetlają się w pełni, z właściwymi kolorami i układem na telefonie i komputerze."
     }
   ]
 }
