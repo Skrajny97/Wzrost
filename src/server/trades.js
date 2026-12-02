@@ -48,23 +48,25 @@ const playedOnline = (row, now) => row?.role === 'player' && (row.seen_at ?? 0) 
 // (scroll-goods.js), so they are no STACKS.
 // The Spiżarnia's goods (`pantry`: fish, crops and dishes, the author,
 // 18.11.2026) take no places either.
+// The Stół rozbiórki's parts (`parts`: Ścinki, Rzemienie… the author,
+// 2.12.2026: „dodaj części do wymiany”) take none either.
 // The cards of Talia Systemu (card-goods.js; the author, 19.11.2026:
 // „powinno się móc nimi też handlować i wymieniać miedzy graczami”): copies
 // of creatures' cards (`cards`, by the creature's id) and of effect cards
 // (`effectCards`), from the character's collection to the other's, which
 // takes them as from others (its Encyklopedia leaves them out). They take
 // no places in the bag.
-const emptyOffer = () => ({ gold: 0, items: [], herbs: {}, potions: {}, materials: {}, minerals: {}, resources: {}, pantry: {}, scrolls: {}, cards: {}, effectCards: {} });
+const emptyOffer = () => ({ gold: 0, items: [], herbs: {}, potions: {}, materials: {}, parts: {}, minerals: {}, resources: {}, pantry: {}, scrolls: {}, cards: {}, effectCards: {} });
 // The offer's fields of cards, by the kind of card (card-goods.js).
 const CARD_FIELDS = [
   ['cards', 'card'],
   ['effectCards', 'effect-card'],
 ];
 // The stacks an offer holds, each kept in the characters' column of its name.
-const STACKS = ['herbs', 'potions', 'materials', 'minerals', 'resources', 'pantry'];
+const STACKS = ['herbs', 'potions', 'materials', 'parts', 'minerals', 'resources', 'pantry'];
 // A stack's key in the Encyklopedia's record of goods got in a trade; the
 // camp's resources are in no Encyklopedia, so none is kept for them.
-const FOREIGN = { herbs: 'herb', potions: 'potion', materials: 'material', minerals: 'mineral' };
+const FOREIGN = { herbs: 'herb', potions: 'potion', materials: 'material', parts: 'part', minerals: 'mineral' };
 const offerOf = (raw) => ({ ...emptyOffer(), ...JSON.parse(raw || '{}') });
 const sideOf = (trade, characterId) => (trade.from_id === characterId ? 'from' : 'to');
 const offerColumn = (side) => (side === 'from' ? 'from_offer' : 'to_offer');
@@ -161,6 +163,12 @@ async function tradeView(db, trade, character, now) {
       .map(([key, count]) => {
         const { label, materialId, rarity, color } = materialView(key, count, content());
         return { id: key, materialId, label, rarity, color, count };
+      }),
+    parts: Object.entries(offer.parts)
+      .filter(([id]) => Object.hasOwn(content().partsById, id))
+      .map(([id, count]) => {
+        const { name, rarity } = content().partsById[id];
+        return { id, name, rarity, color: content().raritiesById[rarity].color, count };
       }),
     minerals: Object.entries(offer.minerals)
       .filter(([id]) => Object.hasOwn(content().mineralsById, id))
@@ -297,8 +305,8 @@ export async function answerTrade(context) {
 }
 
 // An offer as kept: gold, items from the bag (not worn), herbs, potions,
-// materials, minerals and the camp's resources the character has, none of
-// them more than it has.
+// materials, parts, minerals and the camp's resources the character has,
+// none of them more than it has.
 function cleanOffer(raw, player) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new ApiError(400, 'invalid_offer', 'Nieprawidłowa oferta.');
   const offer = emptyOffer();
@@ -321,6 +329,7 @@ function cleanOffer(raw, player) {
     ['herbs', herbsOf(player.row), named(content().herbsById)],
     ['potions', potionsOf(player.row), named(content().potionsById)],
     ['materials', JSON.parse(player.row.materials ?? '{}'), (key) => (knownStack(key, content()) ? materialView(key, 0, content()).label : null)],
+    ['parts', JSON.parse(player.row.parts ?? '{}'), named(content().partsById)],
     ['minerals', mineralsOf(player.row), named(content().mineralsById)],
     ['resources', JSON.parse(player.row.resources ?? '{}'), named(content().resourcesById)],
     ['pantry', pantryOf(player.row), named(content().pantryById)],
