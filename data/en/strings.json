@@ -2039,6 +2039,7 @@
   "Do Wieży Przymierzy wchodzi się z przymierzem: co najmniej {count} postacie graczy. Przymierze założysz w Społeczności.": "The Pact Tower is entered with a pact: at least {count} players' characters. You can found a Pact in the Community.",
   "Wybierz wieżę.": "Choose a tower.",
   "Wejść można tylko na piętro {floor}.": "You can only enter floor {floor}.",
+  "Piętro {floor} ma poziom {level}. Wejdziesz na nie od {level}. poziomu klasy.": "Floor {floor} is level {level}. You can enter it from class level {level}.",
   "Trening wymaga Placu treningowego w Warowni.": "Training needs the Training Yard in the Stronghold.",
   "Najpierw odbierz poprzedni trening.": "Claim the previous training first.",
   "Nie ma treningu do odebrania.": "There is no training to claim.",

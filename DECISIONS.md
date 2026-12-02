@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.97 (2.12.2026): Wieże najwyżej do poziomu klasy
+
+Gracz (poz. 253) w czacie gry: „I dzieki wiezy nabilem 11000 czasu wiec nie wiem czy tak powinno byc?”. Autor: „Trzeba szybki fix ustawić”, „dają z Encyklopedii pewnie Bestiariusz”, „trzeba zrobić że Wieże teraz maks do poziomu klasy”, „na szybko”. Bez dziennego limitu (0.5.93) postać wchodzi w Wieży Solo na piętra dużo wyżej od swojego poziomu, a łupy i stwory z takich pięter wypełniają jej Encyklopedię i Bestiariusz, które dają Punkty Czasu. Sama Wieża Punktów Czasu nie daje: w próbie postać na 253. poziomie przeszła 80 pięter i nie dostała żadnego.
+
+1. **Do poziomu klasy.** Postać wchodzi najwyżej na piętro, którego poziom nie przekracza jej poziomu klasy (piętro 1 ma poziom 50, każde kolejne o jeden więcej). Wyższe piętro czeka, a strona Wież mówi przy wieży: „Piętro {floor} ma poziom {level}. Wejdziesz na nie od {level}. poziomu klasy.”, i przycisk wejścia jest wyłączony. Serwer odmawia z kodem `class_level`. W Wieży Przymierzy liczy się poziom klasy postaci, która wchodzi.
+2. **Rekordy zostają.** Kto już wszedł wyżej, zachowuje swój rekord i nagrody, ale na kolejne piętro wejdzie dopiero wtedy, gdy poziom klasy dorośnie do poziomu tego piętra. To szybka poprawka do czasu przebudowy Wież, w której wszyscy zaczną od 1. piętra (1394 A).
+3. **Testy:** `test/towers.test.js` sprawdza, że piętro 12 (poziom 61) czeka przy 60. poziomie klasy i otwiera się przy 61., a test Wieży Przymierzy ustawia postaci poziom klasy pod piętro 13.
+
 ## Nowe Wieże: przebudowa (2.12.2026, w toku)
 
 Moderator (poz. 257) w czacie gry: „Solo jest za latwa, za to drużynowa lekko za trudna”. Dochodzi w Wieży Solo do pięter około 425. poziomu, a przedmiotów stamtąd „nie założy przez rok”. Autor najpierw: „i poziom trudności do podwyższenia”, a potem: „Trzeba zrobić w ogóle rework tych Wież - niech nie beda uzaleznione od krain, ale niech idą w nieskończoność, coraz trudniejsze, z roznymi stworami na roznych poziomach, nie tylko elity i czempiony a wszystko w roznych kombinacjach, minimum 1000 stopni i co jakiś czas dodawane nowe tylko trudne i z lepszymi nagrodami”.

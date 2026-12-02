@@ -43,6 +43,7 @@ import {
   towerArea,
   towerFight,
   towerGold,
+  towerLevel,
   towerTop,
   trialTowerFloor,
 } from '../engine/index.js';
@@ -119,8 +120,14 @@ function recordOf(row) {
 async function climbersFor(db, player, tower) {
   const row = player.row;
   const top = towerTop(recordOf(row).best[tower.id]);
+  // Since 0.5.97 no floor above the character's class level (the author,
+  // 2.12.2026: „trzeba zrobić że Wieże teraz maks do poziomu klasy”, „na
+  // szybko”, after floors far above it filled players' Encyklopedia): the
+  // floor waits until the class level reaches the floor's level.
+  const topLevel = towerLevel(top, content());
+  const capped = topLevel > row.class_level ? t('Piętro {floor} ma poziom {level}. Wejdziesz na nie od {level}. poziomu klasy.', { floor: top, level: topLevel }) : null;
   const [least, most] = tower.size;
-  if (most === 1) return { partners: [], companions: [], top, missing: null };
+  if (most === 1) return { partners: [], companions: [], top, capped, missing: capped };
   const party = tower.members[1] > 1 ? await partyOf(db, row.id) : null;
   const others = party
     ? (await Promise.all(party.memberIds.filter((id) => id !== row.id).map((id) => loadCharacter(db, id)))).filter((other) => other && partyFits(row.class_level, other.row.class_level, content()))
@@ -139,7 +146,7 @@ async function climbersFor(db, player, tower) {
             count: least - 1,
           })
         : null;
-  return { partners, companions, top, missing };
+  return { partners, companions, top, capped, missing: capped ?? missing };
 }
 
 // The towers for the page: the order of the
@@ -211,6 +218,7 @@ export async function enterTower(context) {
   if (!tower) throw new ApiError(400, 'invalid_tower', 'Wybierz wieżę.');
   const record = recordOf(row);
   const climbers = await climbersFor(db, player, tower);
+  if (climbers.capped) throw new ApiError(409, 'class_level', climbers.capped);
   if (climbers.missing) throw new ApiError(409, 'no_party', climbers.missing);
   // Always the first floor not won yet, never one lower or higher (the
   // author, 7.11.2026: "stopień po prostu masz konkretny i nie mozesz zejsc
