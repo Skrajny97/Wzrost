@@ -72,7 +72,7 @@ describe('the Osada in the engine: a later day counts as today', () => {
   });
 });
 
-describe('the Wieże and the Portale: a later day counts as today', () => {
+describe('the Wieże (no daily limit since 0.5.93) and the Portale: a later day counts as today', () => {
   const { call, db, signUp } = useServer();
   let cookie;
   let id;
@@ -83,15 +83,16 @@ describe('the Wieże and the Portale: a later day counts as today', () => {
   });
   const realTomorrow = () => questPeriod('daily', Date.now() + DAY, content).key;
 
-  test("the Wieże's entries of a later day leave none, and the record stays", async () => {
+  test("the Wieże have no daily limit since 0.5.93: a record with a later day's entries used still goes in", async () => {
     const database = await db();
     await makeClimber(database, id);
-    const record = JSON.stringify({ day: realTomorrow(), used: content.towers.entries.perDay, best: {} });
+    const record = JSON.stringify({ day: realTomorrow(), used: 15, best: {} });
     await database.prepare('UPDATE characters SET towers = ? WHERE id = ?').bind(record, id).run();
     const entered = await call('POST', '/api/towers/enter', { cookie, body: { tower: 'solo' } });
-    assert.equal(entered.status, 409, `a request of the day before entered a tower with the entries of ${realTomorrow()} used (${entered.status})`);
-    assert.equal(entered.data.error.code, 'no_entries');
-    assert.equal((await database.prepare('SELECT towers FROM characters WHERE id = ?').bind(id).first()).towers, record);
+    assert.equal(entered.status, 200, JSON.stringify(entered.data).slice(0, 300));
+    const stored = JSON.parse((await database.prepare('SELECT towers FROM characters WHERE id = ?').bind(id).first()).towers);
+    assert.equal(stored.day, undefined);
+    assert.equal(stored.used, undefined);
   });
 
   test("the Portale's sweeps of a later day leave none, and the record stays", async () => {
