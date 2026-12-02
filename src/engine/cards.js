@@ -44,7 +44,7 @@
 // kart”) brings a pack of cards instead (PACK), opened as Szczęsny's.
 
 import { monsterCombatant } from './combatant.js';
-import { createRng } from './rng.js';
+import { createRng, shuffled } from './rng.js';
 import { say } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -1096,20 +1096,6 @@ export const lifeLeft = (side) => side.cards.filter((card) => !side.out.includes
 export function refill(side, content) {
   const size = cardRules(content).hand;
   while (side.hand.length < size && side.deck.length > 0) side.hand.push(/** @type {number} */ (side.deck.shift()));
-}
-
-// `keys` shuffled by `rng` (Fisher–Yates).
-/**
- * @param {number[]} keys
- * @param {Rng} rng
- */
-function shuffled(keys, rng) {
-  const list = [...keys];
-  for (let index = list.length - 1; index > 0; index -= 1) {
-    const other = rng.int(0, index);
-    [list[index], list[other]] = [list[other], list[index]];
-  }
-  return list;
 }
 
 // What a card is worth to the rival's AI against the player's cards on the
