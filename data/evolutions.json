@@ -263,7 +263,7 @@
       "nameFemale": "Cudotwórczyni",
       "description": "Jego dotyk zamyka rany szybciej, niż wróg zdąży je zadać.",
       "growth": { "intellect": 3, "wisdom": 2, "vitality": 2 },
-      "trait": { "name": "Łaska", "text": "Leczenie jest o 35% silniejsze i zdejmuje wszystkie złe efekty. Efekty zdejmuje uleczenie w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, poza Postrachem Krainy i Bestią Gildii.", "kind": "caretaker", "params": { "heal": 0.35, "cleanseAll": true, "alone": 0.25 } },
+      "trait": { "name": "Łaska", "text": "Leczenie jest o 35% silniejsze i zdejmuje wszystkie złe efekty. Efekty zdejmuje uleczenie w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.35, "cleanseAll": true, "alone": 0.25 } },
       "skills": ["great-renewal", "life-aura"]
     },
     {
@@ -290,7 +290,7 @@
       "nameFemale": "Arcykapłanka",
       "description": "Jego błogosławieństwo niesie całą drużynę. Śpiew dodaje sił i leczy rany.",
       "growth": { "wisdom": 3, "intellect": 3, "vitality": 1 },
-      "trait": { "name": "Wielkie namaszczenie", "text": "Premie z błogosławieństw są o 40% większe i nie dzielą się w drużynie. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, poza Postrachem Krainy i Bestią Gildii.", "kind": "anointing", "params": { "bonus": 0.4, "crowd": 1, "alone": 0.25 } },
+      "trait": { "name": "Wielkie namaszczenie", "text": "Premie z błogosławieństw są o 40% większe i nie dzielą się w drużynie. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 0.4, "crowd": 1, "alone": 0.25 } },
       "skills": ["choir", "divine-shield"]
     },
     {
@@ -436,7 +436,7 @@
       "nameFemale": "Święta",
       "description": "Gdzie przechodzi, tam rany się goją, a polegli wstają.",
       "growth": { "intellect": 4, "wisdom": 3, "vitality": 2 },
-      "trait": { "name": "Cudowne ocalenie", "text": "Leczenie o 50% silniejsze, a raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 75% więcej obrażeń, poza Postrachem Krainy i Bestią Gildii.", "kind": "caretaker", "params": { "heal": 0.5, "cleanseAll": true, "revive": 0.4, "alone": 0.75 } },
+      "trait": { "name": "Cudowne ocalenie", "text": "Leczenie o 50% silniejsze, a raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 75% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.5, "cleanseAll": true, "revive": 0.4, "alone": 0.75 } },
       "skills": ["miraculous-healing", "holy-light"]
     },
     {
@@ -459,7 +459,7 @@
       "nameFemale": "Prorokini",
       "description": "Widzi bitwę, zanim się zacznie. Drużyna wchodzi do walki już pobłogosławiona.",
       "growth": { "wisdom": 4, "intellect": 3, "vitality": 2 },
-      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +24%, obrażenia +13%. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, poza Postrachem Krainy i Bestią Gildii.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25 } },
+      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +24%, obrażenia +13%. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25 } },
       "skills": ["hymn", "vision"]
     },
     {
@@ -607,7 +607,7 @@
       "nameFemale": "Archanielica",
       "description": "Skrzydlaty obrońca drużyny. Jego światło leczy rany, zanim zdążą zaboleć.",
       "growth": { "intellect": 5, "wisdom": 3, "vitality": 3 },
-      "trait": { "name": "Anielska opieka", "text": "Leczenie o 70% silniejsze, a raz na walkę podnosi poległego z drużyny: wstaje on z 60% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, poza Postrachem Krainy i Bestią Gildii.", "kind": "caretaker", "params": { "heal": 0.7, "cleanseAll": true, "revive": 0.6, "overheal": 0.3, "alone": 2 } },
+      "trait": { "name": "Anielska opieka", "text": "Leczenie o 70% silniejsze, a raz na walkę podnosi poległego z drużyny: wstaje on z 60% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.7, "cleanseAll": true, "revive": 0.6, "overheal": 0.3, "alone": 2 } },
       "skills": ["divine-healing", "wings-of-light"]
     },
     {
@@ -630,7 +630,7 @@
       "nameFemale": "Wieszczka",
       "description": "Widzi, co nadejdzie, zanim się stanie. Wróg uderza tam, gdzie drużyny już nie ma.",
       "growth": { "wisdom": 5, "intellect": 3, "vitality": 3 },
-      "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy i Bestią Gildii.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.25, "resist": 0.25, "damage": 0.12 }, "firstMiss": true, "alone": 1.5 } },
+      "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.25, "resist": 0.25, "damage": 0.12 }, "firstMiss": true, "alone": 1.5 } },
       "skills": ["clairvoyance", "fate-reversal"]
     },
     {
@@ -776,7 +776,7 @@
       "nameFemale": "Serafina",
       "description": "Najwyższy chór aniołów zstępuje na ziemię. Biały ogień sześciu skrzydeł leczy przyjaciół, a wrogów pali do kości.",
       "growth": { "intellect": 6, "wisdom": 3, "vitality": 4 },
-      "trait": { "name": "Chór serafinów", "text": "Leczenie o 85% silniejsze, a raz na walkę podnosi każdego poległego z drużyny: wstaje on z 75% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 300% więcej obrażeń, poza Postrachem Krainy i Bestią Gildii.", "kind": "caretaker", "params": { "heal": 0.85, "cleanseAll": true, "revive": 0.75, "reviveAll": true, "overheal": 0.4, "alone": 3 } },
+      "trait": { "name": "Chór serafinów", "text": "Leczenie o 85% silniejsze, a raz na walkę podnosi każdego poległego z drużyny: wstaje on z 75% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 300% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.85, "cleanseAll": true, "revive": 0.75, "reviveAll": true, "overheal": 0.4, "alone": 3 } },
       "skills": ["six-wings", "breath-of-life"]
     },
     {
@@ -798,7 +798,7 @@
       "nameFemale": "Wszechwidząca",
       "description": "Widzi wszystko, co było, jest i będzie. Ciosy wrogów spadają tam, gdzie drużyny już dawno nie ma.",
       "growth": { "wisdom": 6, "intellect": 3, "vitality": 4 },
-      "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +60%, obrażenia +30%. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy i Bestią Gildii.", "kind": "anointing", "params": { "bonus": 1.0, "crowd": 1, "start": { "armor": 0.3, "resist": 0.3, "damage": 0.15 }, "firstMiss": true, "foresee": 0.25, "alone": 1.5 } },
+      "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +60%, obrażenia +30%. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 1.0, "crowd": 1, "start": { "armor": 0.3, "resist": 0.3, "damage": 0.15 }, "firstMiss": true, "foresee": 0.25, "alone": 1.5 } },
       "skills": ["destiny", "book-of-fate"]
     },
     {

@@ -2115,6 +2115,11 @@
       "id": "0.5.99",
       "title": "Wersja 0.5.99",
       "body": "- Jubilerstwo: każda sztuka biżuterii się udaje, w każdej rzadkości, tak jak przedmioty w Rzemiośle. Kamienie już nie przepadają."
+    },
+    {
+      "id": "0.6.0",
+      "title": "Wersja 0.6.0",
+      "body": "- Kleryk: formy wspierające zadają stworom więcej obrażeń, gdy walczą bez nikogo u boku: Cudotwórca i Arcykapłan o 25%, Święty o 75%, Prorok o 125%, Archanioł o 200%, Wieszcz o 150%, Serafin o 300%, a Wszechwidzący o 150%. Pomaga to na wyprawach bez towarzyszy i w Wieżach. Opis cechy każdej z tych form mówi to wprost.\n- Nic się nie zmienia, gdy walczysz z towarzyszami albo w drużynie, na Arenie, w wojnach gildii, z Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii."
     }
   ]
 }

@@ -90,8 +90,8 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     for (const one of forms) assert.equal(one.classId, 'cleric', one.id);
     for (const [id, share] of Object.entries(SHARES)) {
       const percent = Math.round(share * 100);
-      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń, poza Postrachem Krainy i Bestią Gildii.`), id);
-      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures, except the World Boss and the Guild Beast.`), id);
+      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.`), id);
+      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians.`), id);
     }
     // The Inkwizytor's line fights well alone already, and the first forms too.
     for (const id of ['healer', 'inquisitor', 'priest', 'grand-inquisitor', 'demon-slayer', 'heaven-avenger', 'heaven-sword']) assert.equal(content.evolutionsById[id].trait.params.alone, undefined, id);
@@ -164,11 +164,12 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
       const onBeast = (data, extra = {}) => guildBeastFight({ ...one(data), beast, seed: `alone-beast:${form}`, ...extra }, data);
       assert.deepEqual(onBeast(content), onBeast(without), `the Bestia Gildii: ${form}`);
       assert.ok(!said(onBeast(content).log), form);
-      // A guardian of the Wyprawa Gildii is fought the same way, but is no
-      // Bestia: there the form is alone as anywhere else.
+      // A guardian of the Wyprawa Gildii is fought the same way and, as the
+      // server calls it, without the bonus too (1407 B); the engine's switch
+      // still gives it where a caller asks for it.
       const guardian = onBeast(content, { soloBonus: true });
       assert.ok(said(guardian.log), form);
-      assert.ok(guardian.damage > onBeast(without, { soloBonus: true }).damage, `the guardian: ${form}`);
+      assert.ok(guardian.damage > onBeast(without, { soloBonus: true }).damage, `the switch: ${form}`);
       // The Postrach Krainy of the level's band, attacked alone.
       const bands = worldBossBands(content);
       const band = bands.find((each) => level <= each.maxLevel) ?? bands.at(-1);

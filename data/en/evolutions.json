@@ -192,7 +192,7 @@
       "description": "Their touch closes wounds faster than the enemy can deal them.",
       "trait": {
         "name": "Grace",
-        "text": "Healing is 35% stronger and removes all harmful effects. The effects are removed by the heal at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, except the World Boss and the Guild Beast."
+        "text": "Healing is 35% stronger and removes all harmful effects. The effects are removed by the heal at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "grand-inquisitor": {
@@ -210,7 +210,7 @@
       "description": "Their blessing carries the whole party. Their song gives strength and heals wounds.",
       "trait": {
         "name": "Great Anointing",
-        "text": "Bonuses from blessings are 40% greater and are not split in a party. With no one at its side, it deals 25% more damage to creatures, except the World Boss and the Guild Beast."
+        "text": "Bonuses from blessings are 40% greater and are not split in a party. With no one at its side, it deals 25% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "kingslayer": {
@@ -329,7 +329,7 @@
       "description": "Where the Saint passes, wounds heal and the fallen rise.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Healing 50% stronger, and once per fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes every harmful effect. With no one at its side, it deals 75% more damage to creatures, except the World Boss and the Guild Beast."
+        "text": "Healing 50% stronger, and once per fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes every harmful effect. With no one at its side, it deals 75% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "demon-slayer": {
@@ -347,7 +347,7 @@
       "description": "The Prophet sees the battle before it begins. The party enters the fight already blessed.",
       "trait": {
         "name": "Prophecy",
-        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and resistances +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures, except the World Boss and the Guild Beast."
+        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and resistances +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "godslayer": {
@@ -469,7 +469,7 @@
       "description": "The winged guardian of the party. Their light heals wounds before they can hurt.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield, of up to 30% of the healed one’s max HP. With no one at its side, it deals 200% more damage to creatures, except the World Boss and the Guild Beast."
+        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield, of up to 30% of the healed one’s max HP. With no one at its side, it deals 200% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "heaven-avenger": {
@@ -487,7 +487,7 @@
       "description": "They see what is coming before it happens. The enemy strikes where the party no longer is.",
       "trait": {
         "name": "Gift of Sight",
-        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and resistances +45%, damage +22%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 150% more damage to creatures, except the World Boss and the Guild Beast."
+        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and resistances +45%, damage +22%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "soul-reaper": {
@@ -607,7 +607,7 @@
       "description": "The highest choir of angels comes down to earth. The white fire of six wings heals friends and burns enemies to the bone.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield, up to 40% of the healed one’s max HP. With no one at its side, it deals 300% more damage to creatures, except the World Boss and the Guild Beast."
+        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield, up to 40% of the healed one’s max HP. With no one at its side, it deals 300% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "heaven-sword": {
@@ -624,7 +624,7 @@
       "description": "They see all that was, is and will be. The enemies’ blows fall where the party left long ago.",
       "trait": {
         "name": "Omniscience",
-        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and resistances +60%, damage +30%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss and the Guild Beast."
+        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and resistances +60%, damage +30%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "soul-lord": {
