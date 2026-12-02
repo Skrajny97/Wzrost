@@ -216,8 +216,12 @@ export function initSheet() {
 // Asks before something that cannot be undone. Resolves to true or false.
 // With `typed`, the confirm button waits until that word is typed in, as the
 // account's login before deleting the account. `cancelLabel` names the way
-// back when "Anuluj" is the thing asked about.
-export function confirmAction({ title, text, confirmLabel, cancelLabel = t('Anuluj'), danger = false, typed = null }) {
+// back when "Anuluj" is the thing asked about. `details`: what more the
+// question shows under its text (a list, say). `other`: a third answer, {
+// label, value }, on a button of its own over the two, which resolves to its
+// `value` (as "Spróbuj jeszcze raz" before a trip goes without the
+// Przymierze's echoes, screens/party.js).
+export function confirmAction({ title, text, confirmLabel, cancelLabel = t('Anuluj'), danger = false, typed = null, details = null, other = null }) {
   return new Promise((resolve) => {
     let answered = false;
     const answer = (value) => {
@@ -249,7 +253,9 @@ export function confirmAction({ title, text, confirmLabel, cancelLabel = t('Anul
     const dialog = openSheet(
       h('h2', { class: 'sheet-title', text: title }),
       h('p', { class: 'sheet-text', text }),
+      details,
       input && h('div', { class: 'field' }, h('label', { for: 'confirm-typed', text: t('Wpisz „{typed}”, żeby potwierdzić.', { typed }) }), input),
+      other && h('button', { type: 'button', class: 'button button--system', onClick: () => answer(other.value), text: other.label }),
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', onClick: () => answer(false), text: cancelLabel }), confirm),
     );
     dialog.addEventListener('close', () => answer(false), { once: true });

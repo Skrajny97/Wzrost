@@ -395,6 +395,31 @@ describe('Drużyna through the API', () => {
     assert.equal((await as('lider', 'POST', '/api/party/hunt', { areaId: 'windfalls-edge', minutes: 5 })).data.error.code, 'no_party');
   });
 
+  // The page asks before a member's exploration goes without the echoes
+  // when the Przymierze itself does not load (screens/party.js:
+  // partyEchoes; gracz (poz. 254), 2.12.2026): the character's own view
+  // says whether it has allies.
+  test('the character tells the page how many allies it has in its Przymierze', async () => {
+    const allies = async (login) => (await as(login, 'GET', '/api/character')).data.character.allies;
+    await player('trzeci', 'Trzeci');
+    assert.equal(await allies('lider'), 0);
+    // A party of one, waiting for the answer to its invitation: no ally yet.
+    const made = await as('lider', 'POST', '/api/party/invite', { name: 'Druh' });
+    assert.equal(made.status, 200, JSON.stringify(made.data));
+    assert.equal(await allies('lider'), 0);
+    assert.equal((await as('druh', 'POST', '/api/party/accept', { partyId: made.data.party.id })).status, 200);
+    assert.deepEqual([await allies('lider'), await allies('druh'), await allies('trzeci')], [1, 1, 0]);
+    await as('lider', 'POST', '/api/party/invite', { name: 'Trzeci' });
+    assert.equal((await as('trzeci', 'POST', '/api/party/accept', { partyId: made.data.party.id })).status, 200);
+    assert.deepEqual([await allies('lider'), await allies('druh'), await allies('trzeci')], [2, 2, 2]);
+    // The answer of an action brings it too, as the character it carries.
+    const went = await as('druh', 'POST', '/api/hunts', { areaId: 'windfalls-edge', minutes: 5 });
+    assert.equal(went.status, 201, JSON.stringify(went.data));
+    assert.equal(went.data.character.allies, 2);
+    assert.equal((await as('trzeci', 'POST', '/api/party/leave')).status, 200);
+    assert.deepEqual([await allies('lider'), await allies('druh'), await allies('trzeci')], [1, 1, 0]);
+  });
+
   test('a deleted account leaves its party', async () => {
     await player('trzeci', 'Trzeci');
     await party('Druh', 'Trzeci');
