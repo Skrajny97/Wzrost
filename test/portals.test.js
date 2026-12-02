@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { createRng, encounterCombatants, encountersFor, explorationPace, portalAmount, portalArea, portalById, portalExpected, portalFight, portalLoot, portalLootText, portalNext, portalSeries, portalStage, portalSweep } from '../src/engine/index.js';
+import { createRng, encounterCombatants, encountersFor, explorationPace, portalAmount, portalArea, portalById, portalExpected, portalFight, portalLoot, portalLootText, portalNext, portalPieceOdds, portalPlaces, portalSeries, portalStage, portalSweep } from '../src/engine/index.js';
 import { say } from '../src/engine/text.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -132,13 +132,18 @@ describe('the Portale Systemu', () => {
     assert.ok(portalAmount(portal('gold'), 60, false, content) > portalAmount(portal('gold'), 20, false, content));
   });
 
-  test('the Portal Materiałów pays materials of the stage\'s ordinary creatures, the Portal Części its parts, now and then rarer', () => {
+  test('the Portal Materiałów pays materials of the ordinary creatures of the places of the stage\'s land, the Portal Części its parts, now and then rarer', () => {
     const stage = 60;
-    const area = portalArea(stage, content);
-    const ordinary = new Set(encountersFor(area, stage).flatMap((encounter) => encounter.monsters).map((id) => content.materialsByMonster[id]?.id));
+    const places = portalPlaces(portal('materials'), stage, content);
+    // The stage's place (56–60) and the other places of its land (51–75).
+    assert.deepEqual(places, content.regionsById[portalArea(stage, content).regionId].areas);
+    assert.ok(places.includes(portalArea(stage, content)));
+    const ordinary = new Set(places.flatMap((place) => encountersFor(place, stage).flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
     const pieces = portalAmount(portal('materials'), stage, false, content);
     let raised = 0;
-    for (let n = 0; n < 40; n++) {
+    /** @type {Set<string>} */
+    const fromPlaces = new Set();
+    for (let n = 0; n < 200; n++) {
       const loot = portalLoot(portal('materials'), stage, false, createRng(`m${n}`), content);
       assert.deepEqual([loot.gold, loot.resources, loot.parts], [0, {}, {}]);
       assert.equal(Object.values(loot.materials).reduce((sum, count) => sum + count, 0), pieces);
@@ -146,9 +151,12 @@ describe('the Portale Systemu', () => {
         const [materialId, rarityId] = key.split(':');
         assert.ok(ordinary.has(materialId), key);
         if (rarityIndex(rarityId) > rarityIndex(content.materialsById[materialId].rarity)) raised += 1;
+        fromPlaces.add(places.find((place) => encountersFor(place, stage).some((encounter) => encounter.monsters.some((id) => content.materialsByMonster[id]?.id === materialId))).id);
       }
     }
     assert.ok(raised > 0, 'some pieces are rarer');
+    // Not only the stage's own place's creatures.
+    assert.ok(fromPlaces.size >= 4, [...fromPlaces].join(', '));
     const base = content.partsById[portal('parts').part];
     let rarer = 0;
     for (let n = 0; n < 40; n++) {
@@ -157,6 +165,34 @@ describe('the Portale Systemu', () => {
       for (const id of Object.keys(loot.parts)) if (id !== base.id) rarer += 1;
     }
     assert.ok(rarer > 0, 'some parts are rarer');
+  });
+
+  test('the Portal Materiałów\'s pieces from the whole land of the stage (2.12.2026: „czy nie dropią za dużo legendarnych, mitycznych i boskich”): no stage pays legendary or rarer in more than one piece in ten, and a land\'s stages as many altogether as from their own places', () => {
+    const materials = portal('materials');
+    const own = { ...materials, from: 'place' };
+    assert.equal(materials.from, 'land');
+    const top = (odds) => ['legendary', 'mythic', 'divine'].reduce((sum, id) => sum + (odds[id] ?? 0), 0);
+    for (let stage = 1; stage <= rules.maxStage; stage++) {
+      const odds = portalPieceOdds(materials, stage, content);
+      assert.ok(Math.abs(Object.values(odds).reduce((sum, share) => sum + share, 0) - 1) < 1e-9, `${stage}`);
+      assert.ok(top(odds) <= 0.1, `${stage}: ${JSON.stringify(odds)}`);
+    }
+    // From their own places alone a land's last place paid one piece in
+    // seven legendary or rarer, the Serce Polany one in four, and so did
+    // every stage past the last land (its last place).
+    assert.ok(top(portalPieceOdds(own, 50, content)) > 0.2);
+    for (const stage of [150, 250, 400, 450, rules.maxStage]) assert.ok(top(portalPieceOdds(own, stage, content)) > 0.12, `${stage}`);
+    // From the third land on, its stages' chances of a rarer piece are all
+    // alike (rarityUpChances), so the land pays as much as before altogether.
+    for (const region of content.regions.filter((one) => one.minLevel > 50 && one.areas.length > 0)) {
+      let land = 0;
+      let alone = 0;
+      for (let stage = region.minLevel; stage <= region.maxLevel; stage++) {
+        land += top(portalPieceOdds(materials, stage, content));
+        alone += top(portalPieceOdds(own, stage, content));
+      }
+      assert.ok(Math.abs(land - alone) < 1e-6, `${region.id}: ${land} vs ${alone}`);
+    }
   });
 });
 
