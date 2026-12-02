@@ -37,10 +37,10 @@ import { meanwhile, posted } from './helpers/meanwhile.js';
 import { useServer } from './helpers/server.js';
 
 describe('Gotowanie in the engine', () => {
-  test('it opens at character level 25, as Górnictwo, next to Rzemiosło, and raises Witalność and Intelekt up to the 200th level', () => {
+  test('it opens at character level 25, as Górnictwo, next to Rybołówstwo, and raises Witalność and Intelekt up to the 200th level', () => {
     const cooking = content.professionsById.cooking;
     assert.deepEqual([cooking.name, cooking.unlockLevel, cooking.stats, cooking.maxLevel, cooking.masteryLevel], ['Gotowanie', content.professionsById.mining.unlockLevel, ['vitality', 'intellect'], 200, 100]);
-    assert.deepEqual(content.professionRows.at(-1), ['cooking', 'crafting']);
+    assert.deepEqual(content.professionRows.at(-1), ['cooking', 'fishing']);
     const stats = professionStats({ cooking: { level: 11, xp: 0 } }, content);
     assert.deepEqual([stats.vitality, stats.intellect, stats.strength], [10 * cooking.statPerLevel, 10 * cooking.statPerLevel, 0]);
   });

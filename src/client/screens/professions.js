@@ -409,10 +409,9 @@ export function mountProfessions(container, { params, navigate }) {
     );
   }
 
-  // The squares in their rows (`rows`, data/professions.json): the
-  // gathering professions on top, each above the one that works with what it
-  // brings, and Rzemiosło below; without rows the first on top and the
-  // others below it.
+  // The squares in their rows (`rows`, data/professions.json), in the
+  // order the author set (since 0.5.95 Rzemiosło and Rybołówstwo swapped
+  // places); without rows the first on top and the others below it.
   function triangle(character) {
     const { list, rows } = character.professions;
     const byId = Object.fromEntries(list.map((profession) => [profession.id, profession]));

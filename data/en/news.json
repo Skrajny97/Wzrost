@@ -1668,6 +1668,10 @@
     "0.5.94": {
       "title": "Version 0.5.94",
       "body": "- The narrator reads the end of the Towers introduction again, now without the sentence about the daily entry limit."
+    },
+    "0.5.95": {
+      "title": "Version 0.5.95",
+      "body": "- Professions: Crafting and Fishing have swapped places on the Professions screen."
     }
   }
 }
