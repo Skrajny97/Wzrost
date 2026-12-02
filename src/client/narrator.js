@@ -645,13 +645,22 @@ const BEATS = {
   'labyrinth-guardians': { place: mark('labyrinth-gains'), when: labyrinthHere },
   // The Gildia, for a member (6.11.2026): its tabs on the first look at its
   // page, then each tab on its first look, the Wyprawa Gildii (646) too.
-  'guild-tabs': { place: mark('guild-tabs'), when: (hash, read) => onGuildPage(hash) && inGuild(read) },
+  // Not where the Gildia is a board (GUILD_BOARD): it has no tabs, so the
+  // court and its Fame strip have lines of their own (the author's 1443).
+  'guild-tabs': { place: mark('guild-tabs'), when: (hash, read) => !state.content.guildBoard && onGuildPage(hash) && inGuild(read) },
+  'guild-court': { place: mark('guild-tabs'), when: (hash, read) => Boolean(state.content.guildBoard) && hash === '#/gildia' && inGuild(read) },
+  'guild-fame': { place: mark('guild-fame'), when: (hash, read) => Boolean(state.content.guildBoard) && hash === '#/gildia' && inGuild(read) },
   // The four buildings, folded, in one ring. Not where the Gildia is a board
   // (GUILD_BOARD): the Laboratorium took the Siedziba's place, and the line
   // still tells of its four buildings; a new one comes with the board's own
   // tutorials (the author, 2.12.2026: „Stare kwestie narratora i samouczki
   // pójdą do utylizacji raczej”).
   'guild-seat': { place: mark('guild-seat-building'), when: (hash, read) => !state.content.guildBoard && guildTab('seat')(hash, read) },
+  // Its place on the board, the Laboratorium (1443).
+  'guild-lab': { place: mark('guild-seat-building'), when: (hash, read) => Boolean(state.content.guildBoard) && guildTab('seat')(hash, read) },
+  // The Oblężenie's head; its tutorial opens once the narrator is quiet
+  // (siege-tutorial.js, 1444).
+  'guild-siege': { place: mark('siege-head'), when: (hash, read) => Boolean(state.content.guildBoard) && guildTab('siege')(hash, read) },
   // The beast with its HP bar and "Atakuj", in one ring.
   'guild-beast': { place: mark('guild-beast'), whole: true, when: guildTab('beast') },
   // The board's title and the words under it, "Liczy się to, co zrobisz od

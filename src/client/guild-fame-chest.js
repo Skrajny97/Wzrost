@@ -129,7 +129,12 @@ function chestSheet(view, open) {
 }
 
 export function guildFameStrip(onGuild = () => {}) {
-  const strip = h('button', { type: 'button', class: 'fame-strip', 'aria-busy': 'true', disabled: true }, h('span', { class: 'fame-strip-loading muted', text: t('Wczytywanie…') }));
+  // Marked for the narrator's line on it (guild-fame, the author's 1443).
+  const strip = h(
+    'button',
+    { type: 'button', class: 'fame-strip', 'data-guide': 'guild-fame', 'aria-busy': 'true', disabled: true },
+    h('span', { class: 'fame-strip-loading muted', text: t('Wczytywanie…') }),
+  );
   let view = null;
   // The strip anew from an answer: its words, its dot.
   const draw = (next) => {

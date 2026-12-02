@@ -1756,6 +1756,10 @@
     "0.6.16": {
       "title": "Version 0.6.16",
       "body": "- Conquest: the guild's War Tent has a new part, “Conquest”, with the map of No Man's Land. A free territory goes to the guild that first empties its guardian's bar, and another guild's is taken by breaking the echoes of its defenders.\n- For every hour your guild holds a territory, each member collects its loot in a Conquest chest, with a bonus for 12 hours in a row.\n- Every character has 3 Conquest attacks a day. A Conquest attack counts as doing something for your guild, so it counts for the Fame Chest."
+    },
+    "0.6.17": {
+      "title": "Version 0.6.17",
+      "body": "- Siege tutorial: the first time you open the Siege you will see a short tutorial with clips from the game. You can watch it again from “How it works?”.\n- The narrator now tells you about your guild's new fort: the court, the Fame bar, the Laboratory and the Siege.\n- Fixed descriptions of the Temple, the Fame Chest and the Siege."
     }
   }
 }

@@ -18,7 +18,9 @@
 // - the side's machines with what is collected for them, each with
 //   "Wpłać" for a sheet of its resources (as the Siedziba's donation);
 // - the rewards' line, the enemies' banners taken, the week's rivals and
-//   the rules.
+//   the rules, where SIEGE_TUTORIAL is on with "Obejrzyj samouczek" first
+//   (siege-tutorial.js), whose tutorial also opens by itself on the first
+//   look at the Oblężenie on the device.
 // The guild's orders, the turn's results, this turn's scouting and the
 // machines fold under their titles with ▶ or ▼, open by default, as the
 // player left them on this device, each with a few words of what lies
@@ -50,6 +52,7 @@ import { COURT_HEIGHT, COURT_WIDTH, FIELD_BOTTOM, FIELD_TOP, SIEGE_SECTIONS, fie
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { reorderable } from './reorder.js';
+import { firstSiegeTutorial, siegeTutorialButton } from './siege-tutorial.js';
 import { call, serverNow, state } from './state.js';
 import { afterSheet, closeSheet, confirmAction, howItWorks, openSheet, toast, withButton } from './ui.js';
 
@@ -244,7 +247,7 @@ export function mountGuildSiege(container) {
     const { texts } = view;
     return h(
       'section',
-      { class: 'card siege-head', 'aria-labelledby': 'siege-title' },
+      { class: 'card siege-head', 'aria-labelledby': 'siege-title', 'data-guide': 'siege-head' },
       h('div', { class: 'siege-head-top' }, h('h2', { class: 'card-title', id: 'siege-title' }, icon('keep', { size: 22 }), texts.title)),
       sideSwitch(),
       h('p', { class: 'siege-lead', text: view.none ? texts.none[view.none] : texts.noSide[side] }),
@@ -257,7 +260,7 @@ export function mountGuildSiege(container) {
     const rival = `${siege.rival.name} [${siege.rival.tag}]`;
     return h(
       'section',
-      { class: 'card siege-head', 'aria-labelledby': 'siege-title' },
+      { class: 'card siege-head', 'aria-labelledby': 'siege-title', 'data-guide': 'siege-head' },
       // "Zwiń wszystko" beside the title (1410), where the blocks fold: not
       // at the Sala Narad, whose duel stands open.
       h(
@@ -891,7 +894,8 @@ export function mountGuildSiege(container) {
       // The enemies' banners the guild took (1381 A), while they hang.
       view.banners?.map((banner) => h('p', { class: 'siege-rewards siege-banner' }, icon('banner', { size: 18 }), h('span', { text: filled(texts.banner, { guild: banner.guild, date: dateTimeFormat.format(new Date(banner.until)) }) }))),
       h('p', { class: 'muted', text: texts.week }),
-      howItWorks(null, texts.how),
+      // The tutorial with its clips again (SIEGE_TUTORIAL), first in the rules.
+      howItWorks(null, [view.tutorial && siegeTutorialButton(view.tutorial), ...texts.how].filter(Boolean)),
     );
   }
 
@@ -1173,7 +1177,11 @@ export function mountGuildSiege(container) {
   }, 1000);
 
   call('GET', '/api/guild/siege')
-    .then(show)
+    .then((answer) => {
+      show(answer);
+      // The tutorial on the first look at the Oblężenie (SIEGE_TUTORIAL).
+      firstSiegeTutorial(answer, () => !gone);
+    })
     .catch((error) => {
       if (!gone) fill(body, h('section', { class: 'card' }, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać oblężenia.') })));
     });

@@ -163,7 +163,7 @@
         "W poniedziałek o północy wygrywa bóg, który ma najwięcej głosów. Przy remisie wygrywa bóg, na którego głosował lider, a gdy lider na żadnego z nich nie głosował, ten, który pierwszy zebrał tyle głosów. Gdy nikt nie zagłosuje, gildia przez tydzień nie ma opiekuna.",
         "Opiekun przez cały tydzień daje premię każdemu członkowi gildii, tak jak Tygodnie roku: wyprawa i praca w profesji biorą premię z chwili, w której się zaczęły, a Kowadło z chwili ulepszania. Kto dołączy do gildii w trakcie tygodnia, ma premię od razu, a kto odejdzie, traci ją.",
         "W tym tygodniu połowa prób na tablicy Prób jest z dziedziny opiekuna i ma jego znak.",
-        "Kącina stoi w Siedzibie od początku i nie ma poziomów."
+        "Kącina stoi w grodzie od początku i nie ma poziomów."
       ],
       "patron": "Opiekun tego tygodnia",
       "patronNow": "W tym tygodniu gildia jest pod opieką {god}.",
@@ -187,7 +187,7 @@
       "lineNone": "Bez opiekuna w tym tygodniu",
       "board": "Tydzień pod opieką {god}: połowa prób jest z dziedziny opiekuna i ma jego znak.",
       "report": "Opieka {god}: {effects}.",
-      "noGuild": "Kącina stoi w Siedzibie każdej gildii. Dołącz do gildii albo załóż własną.",
+      "noGuild": "Kącina stoi w grodzie każdej gildii. Dołącz do gildii albo załóż własną.",
       "errors": {
         "locked": "Gildie odblokujesz na poziomie postaci {level}.",
         "noGuild": "Nie należysz do gildii.",
@@ -1483,7 +1483,7 @@
       "chestForms": ["skrzynia", "skrzynie", "skrzyń"],
       "pointForms": ["Punkt Systemu", "Punkty Systemu", "Punktów Systemu"],
       "how": [
-        "Co tydzień Twoja gildia raz atakuje i raz się broni, za każdym razem przeciw innej gildii. Pary losuje gra w każdy poniedziałek, bez względu na siłę gildii. Oblężenie trwa od poniedziałku do środy albo od czwartku do soboty, a niedziela jest wolna.",
+        "Co tydzień Twoja gildia raz atakuje gród innej gildii i raz broni swojego. Pary losuje gra w każdy poniedziałek, bez względu na siłę gildii. Oblężenie trwa od poniedziałku do środy albo od czwartku do soboty, a niedziela jest wolna.",
         "Tura trwa {hours} godziny. W każdej turze każdy chętny członek wydaje jeden rozkaz: wybiera odcinek i sposób. Rozkaz niewydany do końca tury przepada, nie przechodzi na następną.",
         "Rozkazy drugiej strony są ukryte do końca tury. Wtedy gra porównuje siłę ataku i obrony na każdym odcinku. Gdzie atak przeważy, odcinek traci wytrzymałość, a bez niej pada.",
         "Każdy sposób ataku coś bije i z czymś przegrywa: szturm bije naprawę i przegrywa ze smołą, ostrzał bije smołę i przegrywa z tarczami, a podkop bije tarcze i przegrywa z naprawą. Gdzie obrona przeważy, naprawa łata też wyrwy w odcinku.",
@@ -1509,6 +1509,46 @@
         "noFight": "Tej walki nie da się już obejrzeć.",
         "changed": "Coś zmieniło się w międzyczasie. Spróbuj jeszcze raz."
       }
+    },
+    "tutorial": {
+      "$comment": "Samouczek oblężenia z filmikami z gry (punkt 14 sekcji „Nowa Gildia: plac grodu i Oblężenia Grodów” w DECISIONS.md; src/client/siege-tutorial.js), tylko tam, gdzie SIEGE_TUTORIAL jest włączone (na razie makieta do oceny autora). Otwiera się przy pierwszym wejściu w Oblężenie na tym urządzeniu, a potem z „Obejrzyj samouczek” w „Jak to działa?”. steps: karty po kolei, każda z filmikiem (clip: plik src/client/video/siege-tutorial/<język>/<clip>.mp4, wyciszony, zapętlony), tytułem i jedną wskazówką. texts: słowa okienka; {…} wypełnia gra.",
+      "steps": [
+        { "id": "order", "clip": "order", "title": "Rozkaz w każdej turze", "text": "Co 4 godziny zaczyna się nowa tura. Wybierz w niej odcinek i sposób walki, a potem wydaj rozkaz, bo niewydany przepada." },
+        {
+          "id": "together",
+          "clip": "together",
+          "title": "Razem na jeden odcinek",
+          "text": "Uderzajcie razem: kilka rozkazów na jednym odcinku waży więcej niż te same rozkazy rozrzucone po grodzie. Gdzie staną obie gildie, na koniec tury walczycie parami jak na Arenie."
+        },
+        {
+          "id": "machines",
+          "clip": "machines",
+          "title": "Machiny i umocnienia",
+          "text": "Wpłacajcie zasoby na machiny oblężnicze albo umocnienia, także przed oblężeniem. Gotowa machina wzmacnia rozkazy na swoich odcinkach do końca oblężenia."
+        },
+        {
+          "id": "hall",
+          "clip": "hall",
+          "title": "Sala Narad",
+          "text": "Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów, po pięciu z każdej gildii, na koniec każdej tury. Wystawia ich lider albo zastępca, a gdy nikt tego nie zrobi, wylosuje ich serwer."
+        },
+        {
+          "id": "rewards",
+          "clip": "rewards",
+          "title": "Nagrody",
+          "text": "Za każdy zdobyty albo utrzymany pierścień gildia zgarnia Sławę. Każdy, kto wydał choć jeden rozkaz, dostaje za taki pierścień skrzynię ze złotem i Punktami Systemu."
+        }
+      ],
+      "texts": {
+        "title": "Samouczek oblężenia",
+        "step": "{n} z {count}",
+        "video": "Filmik z gry: {title}",
+        "next": "Dalej",
+        "back": "Wstecz",
+        "skip": "Pomiń",
+        "close": "Zamknij",
+        "again": "Obejrzyj samouczek"
+      }
     }
   },
   "fameChest": {
@@ -1531,7 +1571,7 @@
       "top": "Gildia ma najwyższy próg tygodnia.",
       "open": "Sława tygodnia: {fame}. Zobacz Skrzynię Sławy",
       "chest": "Skrzynia Sławy",
-      "lead": "Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla gildii, dostaje Skrzynię Sławy. Im więcej Sławy zbierze cała gildia, tym wyższy próg skrzyni.",
+      "lead": "Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla gildii, dostaje Skrzynię Sławy, gdy gildia zbierze co najmniej 100 Sławy. Im więcej Sławy zbierze cała gildia, tym wyższy próg skrzyni.",
       "now": "W tym tygodniu Twoja gildia ma {fame} Sławy.",
       "columns": { "tier": "Próg", "fame": "Sława", "points": "Punkty Systemu", "contents": "Materiały i przedmiot" },
       "reached": "osiągnięty",

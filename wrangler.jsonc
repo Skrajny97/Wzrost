@@ -116,6 +116,10 @@
     // "on": Podbój, the Ziemie Niczyje in the Namiot Wojenny (conquest.js,
     // 1415–1442), in the game from version 0.6.16 (the author's 1442).
     "CONQUEST": "on",
+    // "on": the Oblężenie's tutorial with its clips from the game
+    // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
+    // game from version 0.6.17.
+    "SIEGE_TUTORIAL": "on",
     // "on": the Labirynt Systemu and the Rdzeń with its Artefakty
     // (src/server/labyrinth.js, src/server/core.js; 850–866), the Labirynt
     // tab of the Sala prób from character level 30. In the live game from
@@ -220,6 +224,8 @@
         "GUILD_BOARD": "on",
         // Podbój, as in the game (1442).
         "CONQUEST": "on",
+        // The Oblężenie's tutorial, as in the game (1444, 1445).
+        "SIEGE_TUTORIAL": "on",
         // The Labirynt Systemu and the Rdzeń with its Artefakty, as in the
         // game (850–866).
         "LABYRINTH": "on",

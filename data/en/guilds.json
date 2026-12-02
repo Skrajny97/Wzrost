@@ -96,7 +96,7 @@
         "On Monday at midnight the god with the most votes wins. In a tie, the god the leader voted for wins; if the leader voted for none of them, the one that reached that many votes first. If nobody votes, the guild has no patron for the week.",
         "The patron gives every guild member a bonus for the whole week, like the Weeks: an exploration and a profession's work take the bonus of the moment they began, and the Anvil of the moment of upgrading. Whoever joins the guild during the week has the bonus at once, and whoever leaves loses it.",
         "That week half of the trials on the Trials board are from the patron's domain and bear its sign.",
-        "The Temple stands in the Hall from the start and has no levels."
+        "The Temple stands in the fort from the start and has no levels."
       ],
       "patron": "This week's patron",
       "patronNow": "This week the guild is under {god} protection.",
@@ -120,7 +120,7 @@
       "lineNone": "No patron this week",
       "board": "A week under {god} protection: half the trials are from the patron's domain and bear its sign.",
       "report": "{god} protection: {effects}.",
-      "noGuild": "Every guild's Hall has a Temple. Join a guild or found your own.",
+      "noGuild": "Every guild's fort has a Temple. Join a guild or found your own.",
       "errors": {
         "locked": "You will unlock guilds at character level {level}.",
         "noGuild": "You are not in a guild.",
@@ -1316,7 +1316,7 @@
       "chestForms": ["chest", "chests", "chests"],
       "pointForms": ["System Point", "System Points", "System Points"],
       "how": [
-        "Every week your guild attacks once and defends once, each time against another guild. The game draws the pairs every Monday, whatever the guilds' strength. A siege runs from Monday to Wednesday or from Thursday to Saturday, and Sunday is free.",
+        "Every week your guild attacks another guild's fort once and defends its own once. The game draws the pairs every Monday, whatever the guilds' strength. A siege runs from Monday to Wednesday or from Thursday to Saturday, and Sunday is free.",
         "A turn lasts {hours} hours. In every turn each willing member gives one order: a section and a way. An order not given by the end of the turn is lost and does not carry over to the next.",
         "The other side's orders stay hidden until the turn ends. Then the game compares the strength of the attack and the defence on each section. Where the attack wins, the section loses durability, and without it, it falls.",
         "Every way of attack beats something and loses to something: an assault beats repairs and loses to pitch, a volley beats pitch and loses to shields, and sapping beats shields and loses to repairs. Where the defence wins, repairs also patch the section's breaches.",
@@ -1342,6 +1342,37 @@
         "noFight": "This fight can no longer be watched.",
         "changed": "Something changed in the meantime. Try again."
       }
+    },
+    "tutorial": {
+      "steps": {
+        "order": { "title": "An order every turn", "text": "A new turn starts every 4 hours. Pick a section and a way of fighting in it, then give your order: an order not given is lost." },
+        "together": {
+          "title": "Together on one section",
+          "text": "Strike together: several orders on one section weigh more than the same orders spread across the fort. Where both guilds stand, you fight in pairs at the end of the turn, as in the Arena."
+        },
+        "machines": {
+          "title": "Engines and fortifications",
+          "text": "Donate resources to siege engines or fortifications, even before the siege starts. A finished engine strengthens the orders on its sections until the siege ends."
+        },
+        "hall": {
+          "title": "The Council Hall",
+          "text": "Once the whole courtyard falls, the Council Hall is decided by champions' duels, five from each guild, at the end of every turn. The leader or a deputy puts them up, and if nobody does, the server draws them."
+        },
+        "rewards": {
+          "title": "Rewards",
+          "text": "For every ring taken or held, the guild gets Fame. Everyone who gave at least one order gets a chest of gold and System Points for each such ring."
+        }
+      },
+      "texts": {
+        "title": "Siege tutorial",
+        "step": "{n} of {count}",
+        "video": "Clip from the game: {title}",
+        "next": "Next",
+        "back": "Back",
+        "skip": "Skip",
+        "close": "Close",
+        "again": "Watch the tutorial"
+      }
     }
   },
   "fameChest": {
@@ -1361,7 +1392,7 @@
       "top": "Your guild has the highest tier of the week.",
       "open": "Fame of the week: {fame}. See the Fame Chest",
       "chest": "Fame Chest",
-      "lead": "Every Monday, each member who did something for the guild the week before gets a Fame Chest. The more Fame the whole guild gathers, the higher the chest's tier.",
+      "lead": "Every Monday, each member who did something for the guild the week before gets a Fame Chest, once the guild gathers at least 100 Fame. The more Fame the whole guild gathers, the higher the chest's tier.",
       "now": "This week your guild has {fame} Fame.",
       "columns": { "tier": "Tier", "fame": "Fame", "points": "System Points", "contents": "Materials and item" },
       "reached": "reached",

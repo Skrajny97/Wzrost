@@ -1356,6 +1356,22 @@
       "voice": "audio/narration/guild-tabs.mp3"
     },
     {
+      "id": "guild-court",
+      "kind": "point",
+      "chapter": "guild",
+      "text": [
+        "Każde miejsce w grodzie to inna wspólna sprawa gildii. Stuknij je, żeby wejść. Złota kropka przy miejscu powie Ci, że coś tam na Ciebie czeka."
+      ]
+    },
+    {
+      "id": "guild-fame",
+      "kind": "point",
+      "chapter": "guild",
+      "text": [
+        "Ten pasek to Sława, którą gildia zbiera przez cały tydzień. Gdy dojdzie do progu, w poniedziałek każdy, kto coś dla niej zrobił, znajdzie tu Skrzynię Sławy. Im wyższy próg, tym lepsza skrzynia."
+      ]
+    },
+    {
       "id": "guild-seat",
       "kind": "point",
       "chapter": "guild",
@@ -1363,6 +1379,14 @@
         "Tu gildia stawia cztery budynki, a każdy ich poziom daje premię wszystkim członkom. Wpłacasz złoto i zasoby na ten, który wybierzesz. Wpłaty nie wracają."
       ],
       "voice": "audio/narration/guild-seat.mp3"
+    },
+    {
+      "id": "guild-lab",
+      "kind": "point",
+      "chapter": "guild",
+      "text": [
+        "Każda technologia w Laboratorium daje premię wszystkim członkom gildii, a z każdym poziomem większą. Wpłacasz złoto i zasoby na tę, którą sam wybierzesz. Wpłaty nie wracają."
+      ]
     },
     {
       "id": "guild-beast",
@@ -1408,6 +1432,14 @@
         "Każda minuta Twoich wypraw prowadzi gildię naprzód. Na końcu etapu czeka strażnik. Atakujesz go trzy razy dziennie, a gdy padnie, każdy, kto dołożył minut, dostaje skrzynię."
       ],
       "voice": "audio/narration/guild-expedition.mp3"
+    },
+    {
+      "id": "guild-siege",
+      "kind": "point",
+      "chapter": "guild",
+      "text": [
+        "Co tydzień Twoja gildia raz oblega cudzy gród i raz broni swojego. Tura trwa cztery godziny, a w każdej możesz wydać jeden rozkaz. Za każdy zdobyty albo utrzymany pierścień zgarniecie Sławę i skrzynie."
+      ]
     },
     {
       "id": "fortress-welcome",
