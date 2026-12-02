@@ -1,0 +1,14 @@
+{
+  "id": "no-mans-land-grid",
+  "tool": "pixellab generate-image-v2",
+  "description": "top-down pixel art game map seen from above at a slight angle, bright vivid saturated colours, crisp dark outlines: a wild borderland, green meadows and low hills crossed by winding dirt roads and a small blue river, with nine landmarks spread evenly over the map in three rows of three, each landmark big, whole and standing alone on open grass. Top row, left to right: the dark mouth of a mine in a grey rocky hill with wooden beams, rails, a mine cart and glowing purple crystals; a dense primeval forest grove around one giant ancient oak; a stone quarry, a stepped grey pit with cut stone blocks and a wooden crane. Middle row: a runic forge, a small stone smithy with a glowing orange furnace, an anvil and glowing blue runes; an ancient pagan altar, a ring of standing stones around a tall carved wooden idol and a fire; an old stone treasure vault with an iron door, open chests and heaps of gold coins. Bottom row: a blue lake with reeds, a wooden fishing pier and a boat; golden wheat fields with haystacks and a small wooden granary; a tall black stone obelisk with glowing ice-blue runes on a round stone dais. Dark misty forest along the edges of the map, nothing cut at the edges of the picture, no people, no creatures, no text, no letters",
+  "style": "art/references/guild-board/guild-court.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 25
+  },
+  "images": 1
+}
