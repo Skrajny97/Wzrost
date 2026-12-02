@@ -10,12 +10,15 @@
 // the lands (the author, 7.11.2026: "po prostu się klika w te tła Portal
 // Złota itp. i pokazuje stopień", "nie ma byc nic o krainach to jest poza
 // wyprawami"). The words are shown in the page's language (t(), i18n.js).
+// Where PORTAL_BOARD is on (local work only), the map of the six portals
+// (portal-board.js) stands in place of the cards.
 
 import { placeArt } from '../art.js';
 import { combatModes } from '../combat-modes.js';
 import { fill, h } from '../dom.js';
 import { formatNumber } from '../format.js';
 import { language, t } from '../i18n.js';
+import { mountPortalBoard } from '../portal-board.js';
 import { call, isUnlocked, reportCache, setCharacter, state, unlockInfo } from '../state.js';
 import { howItWorks, systemPanel, toast, withButton } from '../ui.js';
 
@@ -39,6 +42,39 @@ function setTakesCompanions(value) {
   } catch {
     // Without storage the box starts ticked on the next visit.
   }
+}
+
+// The box that takes the companions along, with their names: on the
+// Portale's intro and in a portal's sheet or panel on the map.
+export function companionsBox(names) {
+  const box = h('input', { type: 'checkbox', id: 'portal-companions', class: 'avoid-rare-box', checked: takesCompanions(), onChange: () => setTakesCompanions(box.checked) });
+  return h('label', { class: 'avoid-rare', for: 'portal-companions' }, box, h('span', { text: t('Zabierz towarzyszy: {names}', { names: names.join(', ') }) }));
+}
+
+// A loot of `pieces` in words: its gold, or so many pieces of the portal's
+// goods (the server counts them: portalAmount in the engine).
+export function lootText(portal, pieces) {
+  const resource = portal.resource && state.content.resources.find((one) => one.id === portal.resource);
+  if (portal.loot === 'gold') return t('{gold} złota', { gold: formatNumber(pieces) });
+  if (portal.loot === 'resource') return `${inText(resource?.name ?? portal.resource)} +${formatNumber(pieces)}`;
+  if (portal.loot === 'material') return t('materiały stworów ×{count}', { count: formatNumber(pieces) });
+  return `${inText(portal.part)} ×${formatNumber(pieces)}`;
+}
+
+// The Portale's rules under "Jak to działa?", `view` as GET /api/portals
+// gives it: on the intro and under the map.
+export function portalsHow(view) {
+  return howItWorks(
+    t('Walcz o kolejne stopnie portali, ile chcesz. Pokonane stopnie czyścisz: łup od razu, bez walki, {count} razy dziennie w każdym portalu.', { count: view.sweepsPerDay }),
+    [
+      t(
+        'Postać walczy z pełnym HP i bez mikstur, a może zabrać towarzyszy z Kwater (bez przymierza). Wejść można zawsze, także w czasie wyprawy i pracy w profesji. W każdym portalu za wygraną zgarniesz tylko jego łup: złoto, zasób obozu, materiały stworów albo części do rzemiosła. Na stopniu czekają zwykłe stwory jego poziomu, silniejsze niż w Eksploracji, bez elit i czempionów. Pokonany stopień otwiera następny, najwyżej do stopnia równego poziomowi postaci i do {max}. Za wygraną i za czyszczenie zgarniesz tyle, ile daje około {minutes} minut wyprawy na poziomie stopnia, więc im wyższy stopień, tym większy łup. Czyszczenie daje łup najwyższego pokonanego stopnia. Portale nie dają doświadczenia ani przedmiotów.',
+        { max: view.maxStage, minutes: view.lootMinutes },
+      ),
+      // A few stages at one tap (data/portals.json, series.page).
+      state.content.portalSeries?.page.about,
+    ].filter(Boolean),
+  );
 }
 
 // A fight for a portal's next stage, with or without the companions as the
@@ -118,19 +154,9 @@ export function mountPortals(container, { navigate }) {
       h(
         'section',
         { class: 'card towers-intro portals-intro' },
-        view.companions.length > 0 && companionsBox(),
+        view.companions.length > 0 && companionsBox(view.companions),
         sweepAllButton(),
-        howItWorks(
-          t('Walcz o kolejne stopnie portali, ile chcesz. Pokonane stopnie czyścisz: łup od razu, bez walki, {count} razy dziennie w każdym portalu.', { count: view.sweepsPerDay }),
-          [
-            t(
-              'Postać walczy z pełnym HP i bez mikstur, a może zabrać towarzyszy z Kwater (bez przymierza). Wejść można zawsze, także w czasie wyprawy i pracy w profesji. W każdym portalu za wygraną zgarniesz tylko jego łup: złoto, zasób obozu, materiały stworów albo części do rzemiosła. Na stopniu czekają zwykłe stwory jego poziomu, silniejsze niż w Eksploracji, bez elit i czempionów. Pokonany stopień otwiera następny, najwyżej do stopnia równego poziomowi postaci i do {max}. Za wygraną i za czyszczenie zgarniesz tyle, ile daje około {minutes} minut wyprawy na poziomie stopnia, więc im wyższy stopień, tym większy łup. Czyszczenie daje łup najwyższego pokonanego stopnia. Portale nie dają doświadczenia ani przedmiotów.',
-              { max: view.maxStage, minutes: view.lootMinutes },
-            ),
-            // A few stages at one tap (data/portals.json, series.page).
-            state.content.portalSeries?.page.about,
-          ].filter(Boolean),
-        ),
+        portalsHow(view),
       ),
       view.portals.map(portalCard),
     );
@@ -157,22 +183,6 @@ export function mountPortals(container, { navigate }) {
           toast(result.sweep.text);
         }),
     });
-  }
-
-  // The box that takes the companions along, with their names.
-  function companionsBox() {
-    const box = h('input', { type: 'checkbox', id: 'portal-companions', class: 'avoid-rare-box', checked: takesCompanions(), onChange: () => setTakesCompanions(box.checked) });
-    return h('label', { class: 'avoid-rare', for: 'portal-companions' }, box, h('span', { text: t('Zabierz towarzyszy: {names}', { names: view.companions.join(', ') }) }));
-  }
-
-  // A loot of `pieces` in words: its gold, or so many pieces of the portal's
-  // goods (the server counts them: portalAmount in the engine).
-  function lootText(portal, pieces) {
-    const resource = portal.resource && state.content.resources.find((one) => one.id === portal.resource);
-    if (portal.loot === 'gold') return t('{gold} złota', { gold: formatNumber(pieces) });
-    if (portal.loot === 'resource') return `${inText(resource?.name ?? portal.resource)} +${formatNumber(pieces)}`;
-    if (portal.loot === 'material') return t('materiały stworów ×{count}', { count: formatNumber(pieces) });
-    return `${inText(portal.part)} ×${formatNumber(pieces)}`;
   }
 
   function portalCard(portal) {
@@ -277,6 +287,9 @@ export function mountPortals(container, { navigate }) {
     show(t('Portale odblokujesz na poziomie postaci {level}. Twój poziom: {own}.', { level: unlock.level, own: state.character.level }));
     return { unmount() {} };
   }
+  // The map of the six portals (portal-board.js), where PORTAL_BOARD is on:
+  // only in local work, for the mock-ups.
+  if (state.content.portalBoard) return mountPortalBoard(container, { navigate, heading });
 
   fill(container, ...heading(), h('p', { class: 'muted', text: t('Wczytywanie…') }));
   const load = () =>

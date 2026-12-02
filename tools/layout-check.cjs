@@ -514,6 +514,14 @@ async function main() {
   // The Portale high up, and one entry for the Dziennik's row.
   sql(`UPDATE characters SET portals = '${JSON.stringify({ best: { gold: 100, wood: 99, materials: 95, parts: 12 } })}' WHERE name = '${name}'`);
   if ((await api('POST', '/api/portals/enter', { portal: 'materials' })) >= 400) throw new Error('Nie udało się wejść do Portalu.');
+  // Where the Portale are a map (PORTAL_BOARD, portal-board.js): the Portal
+  // Drewna, its next stage the 100th, opened in its sheet on a phone and in
+  // the panel beside the map on a computer (a step's `phone` or `desktop`).
+  if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).portalBoard) {
+    const wood = '.portal-board-place[data-portal="wood"]';
+    TABS['#/portale'] = [{ name: 'Portal Drewna', tap: wood, desktop: true }];
+    SHEETS['#/portale'] = [{ name: 'Portal Drewna', tap: wood, ready: '.portal-board-sheet .portal-fight', words: true, phone: true }];
+  }
   // The Labirynt Systemu (the Sala prób's first tab) on its second level,
   // with blessings taken (one twice) and the choice of three waiting over
   // the map, and the Rdzeń open
@@ -899,11 +907,13 @@ async function main() {
     view.on('pageerror', (error) => errors.push(error.message));
     await view.goto(`${BASE}/${SCREENS[0]}`);
     await view.waitForTimeout(2500);
+    // A step only for a phone's layout (`phone`) or a computer's (`desktop`).
+    const fits = (step) => typeof step === 'string' || ((!step.phone || size.mobile) && (!step.desktop || !size.mobile));
     for (const screen of SCREENS) {
       await view.goto(`${BASE}/${screen}`);
       await view.waitForTimeout(1500);
       await check(screen, null, TRANSLATED.has(screen));
-      for (const tab of TABS[screen] ?? []) {
+      for (const tab of (TABS[screen] ?? []).filter(fits)) {
         // A tab the screen does not show (as Poszukiwani with no posters)
         // is named and skipped. A tab given as { name, tap } is found by
         // `tap`, a selector (the Arena's switch to the cards' table).
@@ -937,17 +947,18 @@ async function main() {
       // A sheet that does not open or close is a problem; the steps after it
       // are left, and the page loaded anew.
       const trail = [screen];
+      const steps = (SHEETS[screen] ?? []).filter(fits);
       try {
         // A sheet the game opened by itself (the series of days' reward,
         // the Szczodre Gody calendar) closed first, as a player would: it
         // covers the buttons that open the sheets checked here.
-        if (SHEETS[screen]) {
+        if (steps.length > 0) {
           for (let tries = 0; tries < 3 && (await view.locator('#sheet[open]').count()) > 0; tries += 1) {
             await view.keyboard.press('Escape');
             await view.waitForTimeout(400);
           }
         }
-        for (const step of SHEETS[screen] ?? []) {
+        for (const step of steps) {
           trail.push(step.name);
           if (step.anew) {
             await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
@@ -963,7 +974,7 @@ async function main() {
           await view.waitForTimeout(500);
           await check(trail.join(' › '), '#sheet', step.words);
         }
-        if (SHEETS[screen]) {
+        if (steps.length > 0) {
           trail.push('Zamknij');
           await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
           await view.locator('#sheet').waitFor({ state: 'hidden', timeout: 5000 });

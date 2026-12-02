@@ -43,6 +43,7 @@ let labyrinth = false;
 let cards = false;
 let winterTest = false;
 let andrzejkiTest = false;
+let portalBoard = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -66,6 +67,7 @@ export function readFeatures(env) {
   cards = env.CARDS === 'on';
   winterTest = env.WINTER === 'test';
   andrzejkiTest = env.ANDRZEJKI === 'test';
+  portalBoard = env.PORTAL_BOARD === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -136,6 +138,13 @@ export const winterTestOn = () => winterTest;
 // November everywhere; where ANDRZEJKI is "test" (the test version) every
 // day, an odd one as the wax and an even one as the cups.
 export const andrzejkiTestOn = () => andrzejkiTest;
+// The Portale as a map (portal-board.js; the author, 2.12.2026: „Portale
+// też przeróbmy na mapę z PixelLab z 6 portalami i tylko stopniami przy
+// nich”): the six portals on one picture, each with its stage, a tap
+// opening it, where PORTAL_BOARD is "on": only in local work (npm run dev)
+// while the author rates the mock-ups. Off, the Portale have their cards as
+// before.
+export const portalBoardOn = () => portalBoard;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.
