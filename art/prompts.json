@@ -1920,7 +1920,14 @@
       "jewelcrafting": "a golden ring set with a cut red gemstone next to a small jeweller's loupe, fantasy RPG profession icon, bold readable shape, isolated on a plain flat background",
       "fishing": {"prompt": "a wooden fishing rod with its line and a red and white float, beside a small wicker basket with a silver fish tail sticking out, fantasy RPG profession icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
       "farming": {"prompt": "a small iron hoe leaning against a sheaf of golden wheat, a green sprout in front, fantasy RPG profession icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
-      "cooking": {"prompt": "a black iron cooking pot of steaming soup with a wooden ladle, a carrot and an onion beside it, fantasy RPG profession icon, bold readable shape, isolated on a plain flat background", "tool": "flash"}
+      "cooking": {"prompt": "a black iron cooking pot of steaming soup with a wooden ladle, a carrot and an onion beside it, fantasy RPG profession icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
+      "lab-tactics": {"prompt": "an unrolled parchment battle map with red and blue painted arrows and two small carved wooden army figures standing on it, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
+      "lab-commerce": {"prompt": "a brass merchant balance scale with a small stack of gold coins on one pan and a leather coin pouch beside it, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
+      "lab-smithing": {"prompt": "a blacksmith hammer and iron tongs holding a glowing orange-hot sword blade, a few bright sparks, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
+      "lab-tracking": {"prompt": "a brass spyglass lying across a folded old map with a red cross on it and a trail of animal paw prints, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
+      "lab-inventions": {"prompt": "two interlocking bronze cogwheels with a small brass hourglass of golden sand in front of them, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
+      "lab-economy": {"prompt": "a small pile of resources: a bundle of cut logs tied with rope, a grey stone block and a lump of rusty iron ore, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
+      "lab-training": {"prompt": "a wooden training dummy made of straw and sacking on a post, with a wooden practice sword stuck in it, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"}
     },
     "pixellab": {"style": "src/client/art/professions/herbalism.png"}
   },
