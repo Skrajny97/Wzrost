@@ -1,0 +1,17 @@
+{
+  "id": "guild-court",
+  "payload": {
+    "text": "Każde miejsce w grodzie to inna wspólna sprawa gildii. Stuknij je, żeby wejść. Złota kropka przy miejscu powie Ci, że coś tam na Ciebie czeka. [pauses] Tak.",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses] Tak.",
+  "files": [
+    "audio/drafts/narration/guild-court-20261202T2133-0.mp3",
+    "audio/drafts/narration/guild-court-20261202T2133-1.mp3"
+  ],
+  "credits": 312
+}

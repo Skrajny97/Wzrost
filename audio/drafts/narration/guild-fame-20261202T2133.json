@@ -1,0 +1,17 @@
+{
+  "id": "guild-fame",
+  "payload": {
+    "text": "Ten pasek to Sława, którą gildia zbiera przez cały tydzień. Gdy dojdzie do progu, w poniedziałek każdy, kto coś dla niej zrobił, znajdzie tu Skrzynię Sławy. Im wyższy próg, tym lepsza skrzynia. [pauses] Tak.",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses] Tak.",
+  "files": [
+    "audio/drafts/narration/guild-fame-20261202T2133-0.mp3",
+    "audio/drafts/narration/guild-fame-20261202T2133-1.mp3"
+  ],
+  "credits": 414
+}

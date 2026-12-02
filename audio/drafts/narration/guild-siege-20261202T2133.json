@@ -1,0 +1,17 @@
+{
+  "id": "guild-siege",
+  "payload": {
+    "text": "Co tydzień Twoja gildia raz oblega cudzy gród i raz broni swojego. Tura trwa cztery godziny, a w każdej możesz wydać jeden rozkaz. Za każdy zdobyty albo utrzymany pierścień zgarniecie Sławę i skrzynie. [pauses] Tak.",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses] Tak.",
+  "files": [
+    "audio/drafts/narration/guild-siege-20261202T2133-0.mp3",
+    "audio/drafts/narration/guild-siege-20261202T2133-1.mp3"
+  ],
+  "credits": 430
+}

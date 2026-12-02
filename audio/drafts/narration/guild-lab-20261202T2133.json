@@ -1,0 +1,17 @@
+{
+  "id": "guild-lab",
+  "payload": {
+    "text": "Każda technologia w Laboratorium daje premię wszystkim członkom gildii, a z każdym poziomem większą. Wpłacasz złoto i zasoby na tę, którą sam wybierzesz. Wpłaty nie wracają. [pauses] Tak.",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses] Tak.",
+  "files": [
+    "audio/drafts/narration/guild-lab-20261202T2133-0.mp3",
+    "audio/drafts/narration/guild-lab-20261202T2133-1.mp3"
+  ],
+  "credits": 374
+}
