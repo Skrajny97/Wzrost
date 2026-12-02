@@ -1,0 +1,14 @@
+{
+  "id": "portal-board-ring",
+  "tool": "pixellab generate-image-v2",
+  "description": "top-down pixel art game map seen from above at a slight angle, the hidden sanctuary of the System in a dark ancient forest at night: a wide round plaza of old cracked grey flagstones in a forest clearing, thin luminous ice-blue lines and runes on the ground run from a tall glowing ice-blue crystal in the middle to six big ancient stone portal arches that stand upright around the plaza facing the viewer, two at the top, one on the left and one on the right in the middle, two at the bottom, each arch carved with thin ice-blue glowing runes and filled with a swirling vortex of its own colour, the six clearly different at a glance: a golden vortex with heaps of gold coins and an open treasure chest in front of it; a green vortex in an arch overgrown with roots and leaves, with stacked logs and an axe in a stump in front of it; a pale grey vortex in an arch of rough granite, with cut stone blocks and boulders in front of it; a fiery orange vortex in an arch of dark rusty rock at a mine entrance, with a mine cart full of iron ore on rails in front of it; a deep crimson vortex in an arch of giant bones and horns, with hides, claws and feathers in front of it; a steel-blue vortex in an arch of riveted iron with cogwheels, with chains, iron plates and a small anvil in front of it; a small empty patch of flat flagstones in front of each portal, dark old trees, ferns and soft mist only along the edges, deep greens and teals with glowing accents, crisp dark outlines, every portal whole and away from the edges, nothing cut at the edges of the picture, no text, no letters, no people, no creatures",
+  "style": "src/client/art/places/portal-gold.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 25
+  },
+  "images": 1
+}
