@@ -580,7 +580,7 @@ describe('Time Points and the narrator', () => {
     await see({ skip: true });
     const before = (await see({ skip: true, chapter: 'skills' })).data.character.tutorial;
     for (const [chapter, lines] of [
-      ['guild', ['guild-tabs', 'guild-seat', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition']],
+      ['guild', ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-siege']],
       ['fortress', ['fortress-welcome']],
       ['party', ['party-intro']],
       ['cornerstone', ['fortress-stone']],
@@ -615,9 +615,11 @@ describe('Time Points and the narrator', () => {
     assert.equal(at('shop-system'), at('encyclopedia') + 1);
     assert.equal(at('ending'), at('shop-system') + 1);
     assert.deepEqual(line('shop-system').text, ['Punkty Systemu wydasz w Sklepie Systemu. Kupisz w nim ozdoby, które zmieniają wygląd.']);
-    // The Gildia: its tabs first, its Wyprawa last.
+    // The Gildia: its tabs first (the court and its Fame strip after them
+    // where the Gildia is a board, the author's 1443), the Siedziba (the
+    // Laboratorium after it), the Wyprawa, and the Oblężenie last.
     const guild = tutorial.lines.filter((one) => one.chapter === 'guild').map((one) => one.id);
-    assert.deepEqual(guild, ['guild-tabs', 'guild-seat', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition']);
+    assert.deepEqual(guild, ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-siege']);
     assert.deepEqual(skipWords(tutorial.chapters.guild), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Gildia czeka w Społeczności, w zakładce Gildia.' });
     assert.deepEqual(line('guild-tabs').text, ['Każda zakładka to inna wspólna sprawa gildii. Kropka przy zakładce powie Ci, że coś tam na Ciebie czeka.']);
     assert.deepEqual(line('guild-exchange').text, ['Tu wymienisz zasoby z innymi członkami gildii, także na złoto.']);
