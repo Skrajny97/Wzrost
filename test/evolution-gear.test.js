@@ -38,6 +38,8 @@ const necromancer = content.evolutionsById.necromancer;
 describe('Ewolucje, które zmieniają broń (988)', () => {
   test('the gear key: the Nekromanta and the Licz have the Mag\'s weapons, off-hands and armour (991 A); the Truciciel and the Cień their own', () => {
     assert.equal(gearKey('shadow', null, content), 'shadow');
+    // The Truciciel's daggers hit by a share of their damage since 2.12.2026
+    // (weaponDamage, weaponShareOf), and it keeps the Cień's key and gear.
     assert.equal(gearKey('shadow', 'poisoner', content), 'shadow');
     assert.equal(gearKey('shadow', 'necromancer', content), 'shadow:necromancer');
     assert.equal(gearKey('shadow', 'lich', content), 'shadow:lich');
@@ -124,11 +126,13 @@ describe('Ewolucje, które zmieniają broń (988)', () => {
     // The kostur hits by weaponDamage of its blow base, its upgrade in it:
     // half from the kostur's numbers and half from its Intelekt, its
     // Zręczność in it (balance.combat.statDamage, 28.11.2026).
+    // Since 2.12.2026 its own blows are weaker and its summons stronger
+    // (the author: „jej siła ma z nich wynikać”): 0.48 of a Mag's, 0.8 before.
     const held = upgradedItem(equipped.find((item) => item.slot === 'weapon'), content);
-    assert.equal(necromancer.weaponDamage, 0.8);
+    assert.equal(necromancer.weaponDamage, 0.48);
     const base = statBlend((held.damage.min + held.damage.max) / 2, totals.intellect, statDamagePerPoint(150, content.classesById.shadow.statDamage), statDamageShare(150, content.balance));
     assert.ok(base > 0.8 && base < 1.25, String(base));
-    assert.deepEqual([unit.weapon.min, unit.weapon.max], [Math.round(held.damage.min * 0.8 * base), Math.round(held.damage.max * 0.8 * base)]);
+    assert.deepEqual([unit.weapon.min, unit.weapon.max], [Math.round(held.damage.min * 0.48 * base), Math.round(held.damage.max * 0.48 * base)]);
   });
 });
 

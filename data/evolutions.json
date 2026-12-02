@@ -95,6 +95,7 @@
       "name": "Arkanista",
       "growth": { "intellect": 2, "wisdom": 2, "vitality": 1 },
       "perClassLevel": { "hp": 3, "mana": 4 },
+      "weaponDamage": 0.6,
       "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03 } },
       "skills": ["mana-mirror", "elemental-summon"]
     },
@@ -140,6 +141,7 @@
       "path": "poisoned-blade",
       "name": "Truciciel",
       "growth": { "dexterity": 3, "perception": 1, "will": 1 },
+      "weaponDamage": 0.7,
       "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a odporność na truciznę rośnie o 20%.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
       "skills": ["black-venom", "toxic-slime"]
     },
@@ -214,6 +216,7 @@
       "nameFemale": "Mistrzyni Łowów",
       "description": "Puszcza nie ma przed nim tajemnic. Zwierzyna sama wpada w jego sidła.",
       "growth": { "strength": 4, "perception": 2, "vitality": 1 },
+      "weaponDamage": 0.6,
       "trait": { "name": "Pan puszczy", "text": "+20% obrażeń przeciw zwierzętom i ptakom i 20% więcej materiałów ze stworów.", "kind": "tracker", "params": { "damage": 0.2, "families": ["beast", "bird"], "materials": 0.2 } },
       "skills": ["harpoon", "wolf-call"]
     },
@@ -248,6 +251,7 @@
       "description": "Zamiast czystej many sięga po moc puszczy. Na jego wezwanie przychodzą drzewa i zwierzęta.",
       "growth": { "intellect": 3, "wisdom": 3, "vitality": 1 },
       "perClassLevel": { "hp": 4, "mana": 5 },
+      "weaponDamage": 0.75,
       "trait": { "name": "Moc puszczy", "text": "Maks. mana +25%, co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Dwa przywołańce naraz: Ent i Niedźwiedź. Każdy ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "kind": "arcana", "params": { "mana": 0.25, "regen": 0.05, "summonHp": 0.3, "summonPower": 0.3, "summons": 2, "summonLife": 0.75, "lure": true } },
       "skills": ["ent-summon", "bear-summon"]
     },
@@ -309,10 +313,10 @@
       "description": "Trucizna to był tylko początek. Nekromanta nabywa cech nekrotycznych.",
       "growth": { "intellect": 4, "perception": 1, "will": 1, "vitality": 1 },
       "gear": { "weapons": ["staff"], "offhands": ["focus"], "armor": ["hood", "robe"] },
-      "weaponDamage": 0.8,
+      "weaponDamage": 0.48,
       "as": { "dexterity": "intellect" },
       "autoPoints": { "intellect": 4, "perception": 2, "vitality": 2 },
-      "trait": { "name": "Żniwo", "text": "Zatrucie zadaje o 40% więcej i trwa 2 ruchy dłużej. Wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki.", "kind": "toxins", "params": { "damage": 0.4, "ticks": 2, "raise": true, "raiseHp": 0.3, "raisePower": 0.5, "raiseName": "Szkielet" } },
+      "trait": { "name": "Żniwo", "text": "Zatrucie zadaje o 40% więcej i trwa 2 ruchy dłużej. Wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki.", "kind": "toxins", "params": { "damage": 0.4, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 1.11, "raiseName": "Szkielet" } },
       "skills": ["raise-dead", "curse-of-decay"]
     },
     {
@@ -386,6 +390,7 @@
       "nameFemale": "Władczyni Puszczy",
       "description": "Wilki idą za nim jak za przewodnikiem stada, a orzeł krąży nad jego głową.",
       "growth": { "strength": 5, "perception": 2, "vitality": 2 },
+      "weaponDamage": 0.6,
       "trait": { "name": "Prawo puszczy", "text": "+30% obrażeń przeciw zwierzętom i ptakom i 30% więcej materiałów ze stworów.", "kind": "tracker", "params": { "damage": 0.3, "families": ["beast", "bird"], "materials": 0.3 } },
       "skills": ["pack-leader", "eagle-talon"]
     },
@@ -419,6 +424,7 @@
       "description": "Najstarsze drzewa puszczy budzą się na jego wezwanie.",
       "growth": { "intellect": 4, "wisdom": 3, "vitality": 2 },
       "perClassLevel": { "hp": 5, "mana": 6 },
+      "weaponDamage": 0.6,
       "trait": { "name": "Serce puszczy", "text": "+40% many i do trzech przywołańców naraz: Prastary dąb, Żubr i Niedźwiedź. Co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "kind": "arcana", "params": { "mana": 0.4, "regen": 0.05, "summonHp": 0.3, "summonPower": 0.3, "summons": 3, "summonLife": 0.75, "lure": true } },
       "skills": ["oak-awakening", "bison-call"]
     },
@@ -474,7 +480,8 @@
       "name": "Licz",
       "description": "Śmierć już po niego przyszła i odeszła z niczym. Teraz to on rządzi umarłymi.",
       "growth": { "intellect": 4, "perception": 2, "will": 1, "vitality": 2 },
-      "trait": { "name": "Nieśmiertelność", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 60% więcej. Zatrucie trwa 2 ruchy dłużej, a wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki.", "kind": "toxins", "params": { "damage": 0.6, "ticks": 2, "raise": true, "raiseHp": 0.3, "raisePower": 0.5, "raiseName": "Szkielet", "undying": true } },
+      "weaponDamage": 0.48,
+      "trait": { "name": "Nieśmiertelność", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 60% więcej. Zatrucie trwa 2 ruchy dłużej, a wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki.", "kind": "toxins", "params": { "damage": 0.6, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 1.11, "raiseName": "Szkielet", "undying": true } },
       "skills": ["army-of-dead", "death-touch"]
     },
     {
@@ -551,6 +558,7 @@
       "nameFemale": "Pani Zwierząt",
       "description": "Stado walczy przy nim jak przy przewodniku. Wilk i niedźwiedź słuchają jednego jego gwizdu.",
       "growth": { "strength": 6, "perception": 2, "vitality": 3 },
+      "weaponDamage": 0.6,
       "trait": { "name": "Prawo stada", "text": "+40% obrażeń przeciw zwierzętom, ptakom i wężom i 40% więcej materiałów ze stworów. Dwa przywołańce naraz, a każdy z nich zadaje o 30% więcej obrażeń.", "kind": "tracker", "params": { "damage": 0.4, "families": ["beast", "bird", "snake"], "materials": 0.4, "summons": 2, "summonPower": 0.3 } },
       "skills": ["pack-chief", "bear-call"]
     },
@@ -562,6 +570,7 @@
       "nameFemale": "Stwórczyni Żywiołów",
       "description": "Cztery żywioły słuchają go jak dzieci. Każde jego zaklęcie bije tym, czego wróg boi się najbardziej.",
       "growth": { "intellect": 6, "vitality": 3, "wisdom": 2 },
+      "weaponDamage": 0.85,
       "trait": { "name": "Pierwotna moc", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 50% silniejsze, a ich efekty trwają o 4 ruchy dłużej. Zwykły atak bierze zawsze ten z czterech żywiołów, na który cel jest najsłabszy.", "kind": "elements", "params": { "damage": 0.5, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 4, "weakest": true } },
       "skills": ["primal-chaos", "elemental"]
     },
@@ -586,6 +595,7 @@
       "description": "Najstarszy z druidów. Na jego wezwanie z ziemi wstają dęby, a zwierzęta puszczy stają przy nim do walki.",
       "perClassLevel": { "hp": 6, "mana": 7 },
       "growth": { "intellect": 5, "wisdom": 3, "vitality": 3 },
+      "weaponDamage": 0.6,
       "trait": { "name": "Korzenie świata", "text": "+50% many i do czterech przywołańców naraz: dwa Dęby wieków, Żubr i Niedźwiedź. Co ruch wraca 6% many, a przywołańce mają o 40% więcej HP i zadają o 40% więcej obrażeń. Każde 20 punktów Mądrości daje przywołańcom jeszcze 1% HP. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Dębów wieków spowalniają wrogów o 15% mocniej.", "kind": "arcana", "params": { "mana": 0.5, "regen": 0.06, "summonHp": 0.4, "summonPower": 0.4, "summons": 4, "wisdomPer": 20, "summonLife": 0.75, "lure": true, "wisdomPower": false } },
       "skills": ["oak-of-ages", "ancient-herd"]
     },
@@ -642,7 +652,8 @@
       "nameFemale": "Królowa Nawii",
       "description": "Pan słowiańskich zaświatów. Z każdą walką jego nieumarła armia rośnie.",
       "growth": { "intellect": 5, "perception": 2, "will": 1, "vitality": 3 },
-      "trait": { "name": "Władca Nawii", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 80% więcej i trwa 3 ruchy dłużej. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej trzech naraz.", "kind": "toxins", "params": { "damage": 0.8, "ticks": 3, "raise": true, "raiseAll": true, "summons": 3, "raiseHp": 0.35, "raisePower": 0.55, "raiseName": "Upiór Nawii", "undying": true } },
+      "weaponDamage": 0.48,
+      "trait": { "name": "Władca Nawii", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 80% więcej i trwa 3 ruchy dłużej. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej trzech naraz.", "kind": "toxins", "params": { "damage": 0.8, "ticks": 3, "raise": true, "raiseAll": true, "summons": 3, "raiseHp": 0.35, "raisePower": 1.23, "raiseName": "Upiór Nawii", "undying": true } },
       "skills": ["navia-legion", "navia-mist"]
     },
     {
@@ -718,6 +729,7 @@
       "nameFemale": "Bogini Łowów",
       "description": "Gdy zadmie w róg, cała puszcza rusza na łowy, a wataha biegnie pierwsza.",
       "growth": { "strength": 7, "perception": 2, "vitality": 4 },
+      "weaponDamage": 0.75,
       "trait": { "name": "Prawo łowów", "text": "Cała drużyna zadaje o 50% więcej obrażeń zwierzętom, ptakom i wężom, a ze stworów jest 50% więcej materiałów. Do czterech przywołańców naraz, a każdy z nich zadaje o 40% więcej obrażeń.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird", "snake"], "party": true, "materials": 0.5, "summons": 4, "summonPower": 0.4 } },
       "skills": ["white-pack", "aurochs-call"]
     },
@@ -728,6 +740,7 @@
       "name": "Demiurg",
       "description": "Stwórca, który ulepił świat. Ogień, lód, burza i kamień krążą wokół jak małe światy.",
       "growth": { "intellect": 7, "vitality": 4, "wisdom": 2 },
+      "weaponDamage": 1,
       "trait": { "name": "Moc stworzenia", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 60% silniejsze, a ich efekty trwają o 5 ruchów dłużej. Każde zaklęcie, zwykły atak i umiejętność, bije tym z czterech żywiołów, na który cel jest najsłabszy.", "kind": "elements", "params": { "damage": 0.6, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 5, "weakest": true, "weakestAll": true } },
       "skills": ["world-genesis", "sunbirth"]
     },
@@ -751,6 +764,7 @@
       "description": "Puszcza słucha tego głosu od zawsze. Na jedno słowo z ziemi wstają dęby, a stado rusza do walki.",
       "perClassLevel": { "hp": 7, "mana": 8 },
       "growth": { "intellect": 6, "wisdom": 3, "vitality": 4 },
+      "weaponDamage": 0.6,
       "trait": { "name": "Dusza puszczy", "text": "+60% many i do pięciu przywołańców naraz: dwa Odwieczne dęby, Żubr, Niedźwiedź i Łoś. Co ruch wraca 7% many, a przywołańce mają o 60% więcej HP i zadają o 50% więcej obrażeń. Każde 15 punktów Mądrości daje przywołańcom jeszcze 1% HP. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Odwiecznych dębów spowalniają wrogów o 63% słabiej.", "kind": "arcana", "params": { "mana": 0.6, "regen": 0.07, "summonHp": 0.6, "summonPower": 0.5, "summons": 5, "wisdomPer": 15, "summonLife": 0.75, "lure": true, "wisdomPower": false } },
       "skills": ["eternal-grove", "eternal-herd"]
     },
@@ -772,6 +786,7 @@
       "name": "Miecz Niebios",
       "description": "Miecz, którym niebo wymierza sprawiedliwość. Gdy zapada wyrok, z nieba zstępują świetliści rycerze.",
       "growth": { "strength": 6, "wisdom": 2, "vitality": 5 },
+      "weaponDamage": 0.68,
       "trait": { "name": "Święty płomień", "text": "Sakrum o 70% silniejsze, a przeciw duchom i demonom o 140%. Trafione sakrum duchy płoną: przez 4 ruchy tracą po 40% obrażeń ciosu, a inni wrogowie po 15%. Każde trafienie sakrum ma 25% szans oślepić wroga: przez 2 ruchy chybia 35% ciosów. Dwa przywołańce naraz.", "kind": "zeal", "params": { "damage": 0.7, "spirits": 1.4, "element": "sacred", "burn": 0.4, "burnTicks": 4, "burnAll": 0.15, "blindChance": 0.25, "blind": 0.35, "blindTurns": 2, "summons": 2 } },
       "skills": ["fiery-sword", "heavenly-host"]
     },
@@ -805,7 +820,8 @@
       "nameFemale": "Cesarzowa Nawii",
       "description": "Włada całą Nawią. Zaraza przechodzi z wroga na wroga, a umarli wstają do walki, ilekroć padną.",
       "growth": { "intellect": 6, "perception": 2, "will": 1, "vitality": 4 },
-      "trait": { "name": "Cesarstwo umarłych", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 100% więcej i trwa 4 ruchy dłużej. Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej czterech naraz.", "kind": "toxins", "params": { "damage": 1.0, "ticks": 4, "raise": true, "raiseAll": true, "summons": 4, "raiseHp": 0.45, "raisePower": 0.65, "raiseName": "Upiór Nawii", "undying": true, "spread": true } },
+      "weaponDamage": 0.48,
+      "trait": { "name": "Cesarstwo umarłych", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 100% więcej i trwa 4 ruchy dłużej. Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej czterech naraz.", "kind": "toxins", "params": { "damage": 1.0, "ticks": 4, "raise": true, "raiseAll": true, "summons": 4, "raiseHp": 0.45, "raisePower": 1.39, "raiseName": "Upiór Nawii", "undying": true, "spread": true } },
       "skills": ["eternal-legion", "pestilence"]
     },
     {
@@ -1043,7 +1059,7 @@
       "mana": 18,
       "manaShare": 0.25,
       "cooldown": 8,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.4, "power": [0.4, 0.9], "summon": "elemental", "summonName": "Żywiołak" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.45, "power": [2.14, 2.46], "summon": "elemental", "summonName": "Żywiołak" }
     },
     {
       "id": "renewal",
@@ -1165,7 +1181,7 @@
       "kind": "summon",
       "mana": 18,
       "cooldown": 8,
-      "params": { "turns": 4, "hp": 0.3, "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.1, 0.25], "dotTicks": 3, "burst": true }
+      "params": { "turns": 6, "hp": 0.2, "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.6, 0.84], "dotTicks": 3, "burst": true }
     },
     {
       "id": "blade-dance",
@@ -1337,8 +1353,8 @@
       "effect": "Przywołuje wilka na {turns|swój ruch|swoje ruchy|swoich ruchów}. Wilk staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch gryzie losowego wroga za {power%} obrażeń.",
       "kind": "summon",
       "mana": 18,
-      "cooldown": 9,
-      "params": { "turns": 4, "hp": [0.25, 0.35], "power": [0.4, 0.8], "physical": true, "summon": "wolf", "summonName": "Wilk" }
+      "cooldown": 7,
+      "params": { "turns": 6, "hp": [0.31, 0.43], "power": [1.31, 2.61], "physical": true, "summon": "wolf", "summonName": "Wilk" }
     },
     {
       "id": "meteor-shower",
@@ -1400,7 +1416,7 @@
       "mana": 20,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.3, 0.45], "power": [0.9, 1.5], "physical": true, "summon": "ent", "summonName": "Ent" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.52, 0.78], "power": [1.31, 2.19], "physical": true, "summon": "ent", "summonName": "Ent" }
     },
     {
       "id": "bear-summon",
@@ -1413,7 +1429,7 @@
       "mana": 20,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.25, 0.35], "power": [1.2, 1.9], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.43, 0.61], "power": [1.75, 2.77], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
     },
     {
       "id": "great-renewal",
@@ -1525,7 +1541,7 @@
       "kind": "summon",
       "mana": 20,
       "cooldown": 8,
-      "params": { "turns": 5, "hp": [0.3, 0.45], "power": [0.75, 1.35], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.25, 0.4], "dotTicks": 3 }
+      "params": { "turns": 6, "hp": [0.32, 0.48], "power": [1.66, 2.99], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.25, 0.4], "dotTicks": 3 }
     },
     {
       "id": "curse-of-decay",
@@ -1698,8 +1714,8 @@
       "effect": "Przywołuje białego basiora na {turns|swój ruch|swoje ruchy|swoich ruchów}. Basior staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch gryzie losowego wroga za {power%} obrażeń, a póki stoi, jego wycie daje całej drużynie {howl%} więcej obrażeń.",
       "kind": "summon",
       "mana": 20,
-      "cooldown": 9,
-      "params": { "turns": 5, "hp": [0.35, 0.5], "power": [0.8, 1.3], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
+      "cooldown": 8,
+      "params": { "turns": 7, "hp": [0.35, 0.5], "power": [1.67, 2.72], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
     },
     {
       "id": "eagle-talon",
@@ -1774,7 +1790,7 @@
       "mana": 22,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.45, 0.6], "power": [1.5, 2.2], "physical": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.56, 0.75], "power": [2.76, 4.05], "physical": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
     },
     {
       "id": "bison-call",
@@ -1793,8 +1809,8 @@
         "turns": 5,
         "physical": true,
         "pack": [
-          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.35, 0.5], "power": [1.9, 2.7], "charge": [2.5, 3.5], "stunLabel": "ogłuszony" },
-          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.25, 0.35], "power": [1.2, 1.9] }
+          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.44, 0.63], "power": [3.5, 4.97], "charge": [4.6, 6.45], "stunLabel": "ogłuszony" },
+          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.31, 0.44], "power": [2.21, 3.5] }
         ]
       }
     },
@@ -1908,8 +1924,8 @@
       "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstaje szkieletowy rycerz. Staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu.",
       "kind": "summon",
       "mana": 22,
-      "cooldown": 11,
-      "params": { "turns": 4, "hp": [0.45, 0.5], "power": [1.35, 1.95], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4, 0.55], "dotTicks": 3 }
+      "cooldown": 8,
+      "params": { "turns": 6, "hp": [0.48, 0.53], "power": [2.43, 3.51], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4, 0.55], "dotTicks": 3 }
     },
     {
       "id": "death-touch",
@@ -2084,7 +2100,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 9,
-      "params": { "turns": 6, "hp": [0.36, 0.69], "power": [0.9, 1.73], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.18, 0.34], "dotTicks": 3 }
+      "params": { "turns": 6, "hp": [0.38, 0.72], "power": [1.62, 3.11], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.18, 0.34], "dotTicks": 3 }
     },
     {
       "id": "bear-call",
@@ -2096,7 +2112,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 10,
-      "params": { "turns": 5, "hp": [0.42, 0.8], "power": [1.0, 1.92], "physical": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
+      "params": { "turns": 5, "hp": [0.44, 0.83], "power": [1.8, 3.46], "physical": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
     },
     {
       "id": "primal-chaos",
@@ -2122,7 +2138,7 @@
       "mana": 22,
       "manaShare": 0.25,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.3, 0.57], "power": [1.2, 2.3], "category": "magical", "weakestElement": true, "summon": "elemental", "summonName": "Żywiołak" }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.3, 0.57], "power": [3.25, 6.22], "category": "magical", "weakestElement": true, "summon": "elemental", "summonName": "Żywiołak" }
     },
     {
       "id": "ice-eternity",
@@ -2163,8 +2179,8 @@
       "params": {
         "hpFrom": "mana",
         "turns": 6,
-        "hp": [0.2, 0.34],
-        "power": [0.8, 1.53],
+        "hp": [0.25, 0.42],
+        "power": [1.49, 2.86],
         "physical": true,
         "root": [0.15, 0.28],
         "partyHeal": [0.018, 0.034],
@@ -2191,8 +2207,8 @@
         "turns": 6,
         "physical": true,
         "pack": [
-          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.14, 0.28], "power": [0.8, 1.53], "charge": [1.04, 1.99], "stunLabel": "ogłuszony" },
-          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1, 0.2], "power": [0.5, 0.97] }
+          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.17, 0.35], "power": [1.49, 2.86], "charge": [1.94, 3.71], "stunLabel": "ogłuszony" },
+          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.13, 0.25], "power": [0.93, 1.81] }
         ]
       }
     },
@@ -2306,8 +2322,8 @@
       "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwaj szkieletowi rycerze. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu.",
       "kind": "summon",
       "mana": 24,
-      "cooldown": 11,
-      "params": { "turns": 5, "count": 2, "hp": [0.24, 0.46], "power": [0.8, 1.53], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.3, 0.57], "dotTicks": 3 }
+      "cooldown": 8,
+      "params": { "turns": 7, "count": 2, "hp": [0.24, 0.46], "power": [1.79, 3.42], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.3, 0.57], "dotTicks": 3 }
     },
     {
       "id": "navia-mist",
@@ -2482,7 +2498,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 9,
-      "params": { "turns": 7, "count": 3, "hp": [0.14, 0.31], "power": [0.55, 1.21], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.19, 0.42], "dotTicks": 3 }
+      "params": { "turns": 7, "count": 3, "hp": [0.16, 0.35], "power": [0.73, 1.61], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.19, 0.42], "dotTicks": 3 }
     },
     {
       "id": "aurochs-call",
@@ -2494,7 +2510,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 10,
-      "params": { "turns": 6, "hp": [0.5, 1.1], "power": [0.5, 1.1], "charge": [1.2, 2.64], "physical": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
+      "params": { "turns": 6, "hp": [0.57, 1.26], "power": [0.67, 1.47], "charge": [1.6, 3.52], "physical": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
     },
     {
       "id": "world-genesis",
@@ -2561,8 +2577,8 @@
       "params": {
         "hpFrom": "mana",
         "turns": 7,
-        "hp": [0.21, 0.46],
-        "power": [0.84, 1.85],
+        "hp": [0.23, 0.51],
+        "power": [1.54, 3.39],
         "physical": true,
         "root": [0.32, 0.62],
         "partyHeal": [0.024, 0.053],
@@ -2589,9 +2605,9 @@
         "turns": 6,
         "physical": true,
         "pack": [
-          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.15, 0.33], "power": [0.84, 1.85], "charge": [1.09, 2.4], "stunLabel": "ogłuszony" },
-          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.105, 0.23], "power": [0.53, 1.16] },
-          { "summon": "elk", "summonName": "Łoś", "hp": [0.12, 0.26], "power": [0.6, 1.32], "charge": [0.8, 1.76], "stunLabel": "ogłuszony" }
+          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.17, 0.36], "power": [1.54, 3.39], "charge": [2, 4.4], "stunLabel": "ogłuszony" },
+          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.12, 0.25], "power": [0.97, 2.13] },
+          { "summon": "elk", "summonName": "Łoś", "hp": [0.13, 0.29], "power": [1.1, 2.42], "charge": [1.47, 3.23], "stunLabel": "ogłuszony" }
         ]
       }
     },
@@ -2642,8 +2658,8 @@
       "effect": "Przywołuje dwóch świetlistych rycerzy na {turns|swój ruch|swoje ruchy|swoich ruchów}. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch każdy tnie losowego wroga za {power%} obrażeń sakrum.",
       "kind": "summon",
       "mana": 24,
-      "cooldown": 10,
-      "params": { "turns": 5, "count": 2, "hp": [0.2, 0.44], "power": [0.6, 1.32], "category": "magical", "element": "sacred", "summon": "radiant-knight", "summonName": "Świetlisty rycerz" }
+      "cooldown": 7,
+      "params": { "turns": 6, "count": 2, "hp": [0.3, 0.66], "power": [0.77, 1.69], "category": "magical", "element": "sacred", "summon": "radiant-knight", "summonName": "Świetlisty rycerz" }
     },
     {
       "id": "destiny",
@@ -2705,7 +2721,7 @@
       "kind": "summon",
       "mana": 26,
       "cooldown": 11,
-      "params": { "turns": 6, "count": 2, "hp": [0.25, 0.55], "power": [0.84, 1.85], "physical": true, "summon": "skeleton", "summonName": "Umarły rycerz", "dotEffect": "poisoned", "dotPower": [0.32, 0.7], "dotTicks": 3, "returns": 0.5 }
+      "params": { "turns": 6, "count": 2, "hp": [0.25, 0.55], "power": [1.79, 3.95], "physical": true, "summon": "skeleton", "summonName": "Umarły rycerz", "dotEffect": "poisoned", "dotPower": [0.32, 0.7], "dotTicks": 3, "returns": 0.5 }
     },
     {
       "id": "pestilence",

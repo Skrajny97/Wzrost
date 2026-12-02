@@ -11,8 +11,10 @@
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 
 // What a form changes (988): the fields of evolutions.json that make it
-// another class's kind.
-const CHANGES = ['gear', 'scaling', 'as', 'autoPoints', 'weaponDamage'];
+// another class's kind. Not `weaponDamage` (weaponShareOf): since 2.12.2026
+// forms that only hit weaker with their class's own gear (every form with
+// summons) keep their class's key, so what they find and wear goes as it did.
+const CHANGES = ['gear', 'scaling', 'as', 'autoPoints'];
 
 // The key of a character's gear and build: its class's id, or `class:form`
 // (its own form) when a form of its line changes them. What a character can
@@ -170,12 +172,22 @@ export const gearElementOf = (key, content) => fieldOf(key, 'gear', content)?.el
  */
 export const statDamageOf = (key, content) => fieldOf(key, 'statDamage', content) ?? 1;
 
-// The share of their damage a gear key's weapons hit with (`weaponDamage`:
-// the Nekromanta's kostury hit by 0.8 of a Mag's, as it keeps a Cień's
-// speed, dodge and HP), 1 for a class's own.
+// The share of their damage a form's weapons hit with (`weaponDamage`: the
+// Nekromanta's kostury hit by 0.8 of a Mag's, as it keeps a Cień's speed,
+// dodge and HP; since 2.12.2026 every form with summons hits weaker itself,
+// as its strength comes from its summons), its own or its line's before it,
+// 1 for none. By the form, not the gear key: such a form may keep its
+// class's gear and key.
 /**
- * @param {string} key
+ * @param {string | null | undefined} evolutionId
  * @param {Content} content
  * @returns {number}
  */
-export const gearDamageOf = (key, content) => fieldOf(key, 'weaponDamage', content) ?? 1;
+export function weaponShareOf(evolutionId, content) {
+  let form = evolutionId ? (content.evolutionsById?.[evolutionId] ?? null) : null;
+  while (form) {
+    if (form.weaponDamage !== undefined) return form.weaponDamage;
+    form = form.from ? (content.evolutionsById[form.from] ?? null) : null;
+  }
+  return 1;
+}

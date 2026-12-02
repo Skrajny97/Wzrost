@@ -839,9 +839,32 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     const held = Boolean(again) && introOver(character);
     fill(againBar, held ? again : null);
     againBar.hidden = !held;
+    // A tower's fresh report goes on at once (the author, 2.12.2026: „do
+    // tych wież trzeba przycisk zrobić po raporcie od razu "Następny
+    // poziom"”, on a player's idea, since 0.5.93 with no daily limit): after
+    // a win to the next floor, after a loss the same one again; the server
+    // picks the first floor not won yet. Not on an exploration, where the
+    // Wieże wait for the character (towers.js).
+    const climb =
+      report.tower?.id &&
+      state.freshReport === String(report.id) &&
+      character.activity?.kind !== 'hunt' &&
+      h('button', {
+        type: 'button',
+        class: 'button button--system',
+        text: report.tower.won ? t('Następny poziom') : t('Spróbuj jeszcze raz'),
+        onClick: (event) =>
+          withButton(event.currentTarget, async () => {
+            const { report: next } = await call('POST', '/api/towers/enter', { tower: report.tower.id });
+            reportCache.set(String(next.id), next);
+            state.freshReport = String(next.id);
+            navigate(`#/raport/${next.id}`);
+          }),
+      });
     fill(
       actionBox,
-      report.tower && h('a', { class: 'button button--system', href: '#/wieze', text: t('Wróć do Wież') }),
+      climb,
+      report.tower && h('a', { class: `button ${climb ? 'button--world' : 'button--system'}`, href: '#/wieze', text: t('Wróć do Wież') }),
       // A room of the Labirynt goes back to its board, where the next room
       // waits (labyrinth.js; the code review, 13.11.2026: it led to the
       // Sala prób's door, a tap away from the board); a trial to the trials,
