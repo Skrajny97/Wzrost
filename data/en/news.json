@@ -1664,6 +1664,10 @@
     "0.5.93": {
       "title": "Version 0.5.93",
       "body": "- The Towers no longer have a daily entry limit: enter as often as you like."
+    },
+    "0.5.94": {
+      "title": "Version 0.5.94",
+      "body": "- The narrator reads the end of the Towers introduction again, now without the sentence about the daily entry limit."
     }
   }
 }
