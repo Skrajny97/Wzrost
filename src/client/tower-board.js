@@ -189,6 +189,7 @@ export function mountTowerBoard(container, { navigate, heading }) {
             towerId = one.id;
             selected = ownFloor();
             drawAll();
+            refit();
             centre(ownFloor());
           },
         }),
@@ -553,12 +554,13 @@ export function mountTowerBoard(container, { navigate, heading }) {
     );
   }
 
+  // All of the tower anew, for another tower: then measured anew (refit),
+  // which on a computer draws the floor's panel too.
   function drawAll() {
     drawSwitch();
     drawGo();
     drawSummary();
     redraw();
-    if (desktopLayout()) drawPanel();
   }
 
   // --- The board's size ---------------------------------------------------
@@ -604,13 +606,17 @@ export function mountTowerBoard(container, { navigate, heading }) {
     }
   }
 
-  window.addEventListener('resize', fit);
-  const stopLayout = onLayoutChange(fit);
-  // The page's letters, loaded after the first look, may move the board.
-  document.fonts?.ready.then(() => {
+  // The board measured anew: after the first look, once the page's letters
+  // are in, and when the way in in its bar changes (another tower, or the
+  // character set out or came back), which changes the bar's height.
+  function refit() {
     fittedWidth = null;
     fit();
-  });
+  }
+
+  window.addEventListener('resize', fit);
+  const stopLayout = onLayoutChange(fit);
+  document.fonts?.ready.then(refit);
 
   fill(container, view_);
   fill(summary, h('p', { class: 'muted', text: t('Wczytywanie…') }));
@@ -625,11 +631,10 @@ export function mountTowerBoard(container, { navigate, heading }) {
       drawSwitch();
       drawGo();
       drawSummary();
-      // Measured anew with the switch and the way in in its bar.
-      fittedWidth = null;
-      fit();
+      // Measured anew with the switch and the way in in its bar; on a
+      // computer the floor's panel drawn with it.
+      refit();
       centre(ownFloor());
-      if (desktopLayout()) drawPanel();
     })
     .catch((error) => {
       if (!gone) fill(container, ...heading(), systemPanel(error.message ?? t('Nie udało się wczytać Wież.')));
@@ -642,7 +647,8 @@ export function mountTowerBoard(container, { navigate, heading }) {
       if (!view) return;
       drawGo();
       drawSummary();
-      if (desktopLayout()) drawPanel();
+      // Measured anew, and on a computer the floor's panel drawn anew.
+      refit();
     },
     unmount() {
       gone = true;
