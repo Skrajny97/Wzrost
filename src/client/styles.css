@@ -32657,3 +32657,529 @@ button.core-socket:focus-visible {
   object-position: 50% 100%;
   image-rendering: pixelated;
 }
+
+/* The Wieże as a board (tower-board.js; TOWER_BOARD, only in npm run dev):
+   the Walka's heading over the board on a phone and beside it on a
+   computer; the board framed as the Osada's and the Obóz's, the switch of
+   the two towers in its bar, the tower as tall as the screen leaves room
+   for, scrolling in its frame; beside it on a computer the tower's summary
+   and the panel of the floor tapped, which stays in sight. */
+.tower-board-view,
+.tower-board-head,
+.tower-board-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tower-board {
+  --tower-sky: #15182b;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--tower-sky);
+}
+
+.tower-board-bar {
+  padding: 8px;
+  border-bottom: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.94);
+}
+
+.tower-board-switch .segmented-option {
+  min-height: 40px;
+  letter-spacing: 0.04em;
+}
+
+/* On the narrowest phones "Wieża Przymierzy" on one line too. */
+@media (max-width: 374px) {
+  .tower-board-switch .segmented-option {
+    padding: 0 4px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+}
+
+.tower-board-wrap {
+  position: relative;
+  height: var(--tower-stage-height, 520px);
+}
+
+/* The tower's edges fade into the colour round it, and the board's top and
+   bottom into the dark, over the floors, letting the taps through. */
+.tower-board-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background:
+    linear-gradient(
+      90deg,
+      var(--tower-sky) 0,
+      transparent calc(50% - var(--tower-tile-width, 320px) / 2 + 28px),
+      transparent calc(50% + var(--tower-tile-width, 320px) / 2 - 28px),
+      var(--tower-sky) 100%
+    ),
+    linear-gradient(180deg, rgba(5, 7, 10, 0.5), transparent 32px, transparent calc(100% - 32px), rgba(5, 7, 10, 0.5));
+  pointer-events: none;
+}
+
+/* The tower scrolls in its frame without a bar: a thousand floors make its
+   thumb a speck, and "Twoje piętro" leads back. */
+.tower-board-stage {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: var(--tower-sky);
+}
+
+.tower-board-stage::-webkit-scrollbar {
+  display: none;
+}
+
+.tower-board-shaft {
+  position: relative;
+  width: 100%;
+  background-position: 50% 0;
+  background-repeat: repeat-y;
+  image-rendering: pixelated;
+}
+
+/* Over the top floor the floors to come fade into the mist, with the words
+   that new ones come every month; under floor 1 the tower's foot fades
+   into the dark. */
+.tower-board-top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 16px 22px;
+  background: linear-gradient(180deg, var(--tower-sky) 0, var(--tower-sky) 22%, color-mix(in srgb, var(--tower-sky) 72%, transparent) 62%, transparent);
+}
+
+.tower-board-note {
+  max-width: 280px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--system-line);
+  border-radius: 6px;
+  background: rgba(6, 12, 15, 0.9);
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.tower-board-foot {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: linear-gradient(180deg, transparent, rgba(5, 7, 10, 0.85) 55%, #05070a);
+}
+
+/* A floor: its tile's band of the board, tapped anywhere on it. Floors not
+   reached yet are a little darker, the climbed ones as drawn. */
+.tower-board-floor {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tower-board-floor--ahead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--tower-tile-width, 320px) / 2);
+  width: var(--tower-tile-width, 320px);
+  background: rgba(5, 7, 10, 0.24);
+  pointer-events: none;
+}
+
+.tower-board-floor:focus-visible {
+  outline: none;
+}
+
+.tower-board-floor:focus-visible .tower-board-plate {
+  outline: 2px solid var(--system);
+  outline-offset: 2px;
+}
+
+/* The floor's plate: its number, a check once won, the marks of an elite
+   (a star), a champion with its guard or champions at once (a crown) and
+   the chest (a coffer), in the look of the places' names on the boards. */
+.tower-board-plate {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: rgba(13, 17, 11, 0.9);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.tower-board-plate-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.tower-board-plate-check {
+  display: inline-flex;
+  color: var(--system);
+}
+
+.tower-board-floor--cleared .tower-board-plate {
+  color: var(--text-muted);
+}
+
+.tower-board-floor--next .tower-board-plate {
+  border-color: var(--system);
+  color: var(--system-text);
+  box-shadow: 0 0 10px rgba(143, 227, 239, 0.6);
+}
+
+.tower-board-floor[aria-pressed='true'] .tower-board-plate {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 0 10px rgba(217, 180, 90, 0.55);
+}
+
+.tower-board-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 12px;
+}
+
+.tower-board-mark--elite {
+  color: #e0a03c;
+}
+
+.tower-board-mark--champion {
+  color: #ff5b63;
+}
+
+/* The star and the crown filled, so that they read at a glance. */
+.tower-board-mark--elite svg,
+.tower-board-mark--champion svg path:first-child {
+  fill: currentColor;
+}
+
+/* Twice the pixels on a big computer screen: the plates a little bigger. */
+.tower-board-view--x2 .tower-board-plate {
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 11px;
+  font-size: 17px;
+}
+
+.tower-board-view--x2 .tower-board-mark svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tower-board-mark--chest {
+  color: var(--gold);
+}
+
+.tower-board-floor--cleared .tower-board-mark {
+  opacity: 0.6;
+}
+
+/* The light in the window or over the seal of a floor with an elite
+   (amber) or champions (blood red). */
+.tower-board-glow {
+  position: absolute;
+  z-index: 1;
+  width: calc(var(--tower-scale, 1) * 92px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 170, 60, 0.42), rgba(255, 170, 60, 0));
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.tower-board-glow--champion {
+  background: radial-gradient(closest-side, rgba(255, 60, 72, 0.55), rgba(255, 60, 72, 0));
+}
+
+.tower-board-floor--cleared .tower-board-glow {
+  opacity: 0.45;
+}
+
+/* The character on its floor, as on the Labirynt's board: its walk's first
+   frame, or its face in a ring. */
+.tower-board-hero {
+  position: absolute;
+  z-index: 2;
+  background: 0 0 / 800% 100% no-repeat;
+  filter: drop-shadow(0 0 6px rgba(143, 227, 239, 0.75));
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.tower-board-hero--face {
+  display: grid;
+  place-items: center;
+  filter: none;
+}
+
+.tower-board-hero-face {
+  display: grid;
+  place-items: center;
+  width: 60%;
+  height: 60%;
+  overflow: hidden;
+  border: 2px solid var(--system);
+  border-radius: 50%;
+  background: #151d12;
+}
+
+/* Over the board's foot: what to do, or, in its corner, clear of the
+   floors' plates, the way back to the character's floor once it is out of
+   sight. */
+.tower-board-hint,
+.tower-board-home {
+  position: absolute;
+  bottom: 12px;
+  z-index: 5;
+  max-width: calc(100% - 24px);
+}
+
+.tower-board-hint {
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--system-line);
+  border-radius: 999px;
+  background: rgba(6, 12, 15, 0.88);
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tower-board-home {
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--system);
+  border-radius: 999px;
+  background: rgba(6, 12, 15, 0.92);
+  box-shadow: 0 0 12px rgba(143, 227, 239, 0.35);
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tower-board-home[hidden],
+.tower-board-hint[hidden] {
+  display: none;
+}
+
+.tower-board-home-arrow {
+  display: inline-flex;
+}
+
+.tower-board-home[data-way='up'] .tower-board-home-arrow {
+  transform: rotate(-90deg);
+}
+
+.tower-board-home[data-way='down'] .tower-board-home-arrow {
+  transform: rotate(90deg);
+}
+
+/* The tower's summary and a floor's panel or sheet. */
+.tower-board-summary p,
+.tower-board-panel p,
+.tower-board-sheet p {
+  margin: 0 0 6px;
+}
+
+.tower-board-next {
+  font-family: var(--font-system);
+  font-weight: 600;
+}
+
+.tower-board-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tower-board-chip {
+  font-size: 11px;
+}
+
+.tower-board-chip--own {
+  border-color: var(--system);
+  color: var(--system-text);
+}
+
+.tower-board-chip--cleared {
+  color: var(--text-muted);
+}
+
+.tower-board-chip--champion,
+.tower-board-chip--champions {
+  border-color: rgba(179, 18, 31, 0.9);
+  background: rgba(120, 8, 18, 0.3);
+  color: #e8414d;
+}
+
+.tower-board-chip--elite {
+  border-color: rgba(224, 160, 60, 0.7);
+  color: #e0a03c;
+}
+
+.tower-board-chip--chest {
+  border-color: rgba(217, 180, 90, 0.6);
+  color: var(--gold);
+}
+
+.tower-board-subtitle {
+  margin: 12px 0 4px;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tower-board-meta--elite {
+  color: #e0a03c;
+  font-weight: 600;
+}
+
+.tower-board-rewards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.tower-board-rewards li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.35;
+}
+
+.tower-board-rewards svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gold);
+}
+
+.tower-board-reward--trophy svg {
+  color: #e8414d;
+}
+
+.tower-board-enter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tower-board-enter p {
+  margin: 0;
+}
+
+.tower-board-done {
+  margin-top: 12px;
+}
+
+/* A floor's panel is the computer's; a phone shows the floor in a sheet. */
+.tower-board-panel {
+  display: none;
+}
+
+/* On a computer: the board on the left, as tall as the screen leaves room
+   for; on the right the Walka's heading over the floor's panel and the
+   tower's summary, which end with the board and scroll inside their column
+   when they are longer; both stay in sight under the top bar. */
+:root[data-layout='desktop'] .screen--game:has(.tower-board-view) {
+  max-width: 1120px;
+}
+
+:root[data-layout='desktop'] .tower-board-view {
+  display: grid;
+  grid-template-columns: max(340px, calc(var(--tower-tile-width, 320px) + 56px)) minmax(0, 1fr);
+  grid-template-areas:
+    'board head'
+    'board side';
+  grid-template-rows: auto 1fr;
+  gap: 16px 20px;
+  align-items: start;
+}
+
+:root[data-layout='desktop'] .tower-board-head {
+  grid-area: head;
+}
+
+:root[data-layout='desktop'] .tower-board {
+  position: sticky;
+  top: calc(var(--topbar-height, 72px) + 16px);
+  grid-area: board;
+}
+
+:root[data-layout='desktop'] .tower-board-side {
+  position: sticky;
+  top: calc(var(--topbar-height, 72px) + 16px);
+  grid-area: side;
+  max-height: var(--tower-side-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+:root[data-layout='desktop'] .tower-board-side > .card {
+  flex: none;
+  margin: 0;
+}
+
+:root[data-layout='desktop'] .tower-board-panel {
+  display: block;
+}

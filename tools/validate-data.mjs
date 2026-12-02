@@ -2118,6 +2118,27 @@ function checkTowers(data) {
     if (fewest > least) errors.push(`towers.json: ${tower.id}: members[0] (${fewest}) większe niż size[0] (${least})`);
     if (!tower.companions && (least !== fewest || largest !== most)) errors.push(`towers.json: ${tower.id}: bez towarzyszy size musi być równe members`);
   }
+  // The new Wieże on the board's mock-up (board,
+  // src/engine/tower-board-fixture.js): the levels' cap not below floor 1's
+  // level, the most creatures of a floor fit its fewest, every land gives
+  // one at most, and the floors with an elite, a champion and its guard, or
+  // the champions at once with the elite, find room for them all.
+  const board = data.towers.board;
+  if (board) {
+    const [fewest, most] = board.creatures;
+    const lands = new Set(data.regions.filter((region) => !region.soon).map((region) => region.land));
+    if (board.maxLevel < data.towers.firstFloorLevel) errors.push(`towers.json: board.maxLevel (${board.maxLevel}) niższy niż poziom piętra 1 (${data.towers.firstFloorLevel})`);
+    if (fewest > most) errors.push(`towers.json: board.creatures od ${fewest} do ${most}`);
+    if (most > lands.size) errors.push(`towers.json: board.creatures[1] (${most}) większe niż liczba krain (${lands.size}), a każdy stwór ma być z innej krainy`);
+    for (let floor = 1; floor <= board.floors; floor++) {
+      const champions = floor % board.championsEvery === 0 ? board.champions : floor % board.championEvery === 0 ? 1 : 0;
+      const needed = champions + (floor % board.eliteEvery === 0 ? 1 : 0) + (champions === 1 ? 1 : 0);
+      if (needed > most) {
+        errors.push(`towers.json: piętro ${floor} potrzebuje ${needed} stworów, a board.creatures[1] to ${most}`);
+        break;
+      }
+    }
+  }
   // The loot's tables by the floor's level (towerMaterialRarities,
   // towerItemRarities): known rarities, steps by a growing fromLevel, the
   // first from level 1. A material piece is never below its creature's

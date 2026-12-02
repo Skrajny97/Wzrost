@@ -3866,5 +3866,21 @@
   "Towarzysz nie nosi przedmiotów w tym miejscu.": "The companion wears no items in this slot.",
   "Ten przedmiot towarzysz założy od poziomu klasy {level}.": "The companion can wear this item from class level {level}.",
   "Jedno zlecenie trwa najwyżej {hours} h. Tej biżuterii zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h. You can make at most {count} pieces of this jewellery in it.",
-  "Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h, so you can make at most {count} pieces in it."
+  "Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h, so you can make at most {count} pieces in it.",
+  "{count} czempionów": "{count} champions",
+  "czempion z obstawą": "champion with guards",
+  "Piętro {floor} to na razie szczyt. Co miesiąc dochodzi {count} nowych pięter, trudniejszych i z lepszymi nagrodami.": "Floor {floor} is the top for now. Every month {count} new floors are added, harder and with better rewards.",
+  "Plansza Wież": "Towers board",
+  "Stuknij piętro, żeby zobaczyć, kto na nim czeka.": "Tap a floor to see who waits there.",
+  "Twoje piętro": "Your floor",
+  "Za wygraną zgarniesz doświadczenie, złoto i materiały stworów z tego piętra.": "Win to collect XP, gold and the materials of this floor's creatures.",
+  "Skrzynia Wieży za pierwszą wygraną.": "A Tower chest for the first win.",
+  "Trofea czempionów za pierwszą wygraną.": "The champions' trophies for the first win.",
+  "Trofeum czempiona za pierwszą wygraną.": "The champion's trophy for the first win.",
+  "To piętro masz już za sobą.": "You have already won this floor.",
+  "Najpierw zdobądź piętro {floor}.": "Win floor {floor} first.",
+  "To tylko makieta. Na nowe piętra wejdziesz, gdy nowe Wieże trafią do gry.": "This is only a mock-up. You can enter the new floors once the new Towers are in the game.",
+  "Przed Tobą piętro {floor} z {floors}.": "Next up: floor {floor} of {floors}.",
+  "Każde piętro ma stały skład, ten sam dla wszystkich: od {least} do {most} stworów z różnych krain. Co {elite}. piętro czeka elita, co {champion}. czempion z obstawą, a co {champions}. kilku czempionów naraz. Co {chest}. piętro daje też skrzynię Wieży, a za pierwszą wygraną z czempionem zgarniesz jego trofeum. Po przegranej czeka ten sam skład.": "Every floor has a fixed lineup, the same for everyone: {least} to {most} creatures from different lands. An elite waits every {elite} floors, a champion with guards every {champion}, and several champions at once every {champions}. Every {chest} floors also give a Tower chest, and your first win over a champion gets you its trophy. After a loss the same lineup waits.",
+  "Wieża Przymierzy ma te same piętra, ale własny postęp, a jej stwory rosną w siłę z każdym walczącym po Twojej stronie.": "The Pact Tower has the same floors with progress of its own, and its creatures grow stronger with every fighter on your side."
 }

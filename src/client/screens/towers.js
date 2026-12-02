@@ -14,6 +14,8 @@
 // huge and grim (data/towers.json, place; the author: "ogromne budzące
 // grozę Wieże"). The words are shown in the page's language (t(),
 // i18n.js); English counts the floors without ordinals ("Every 25 floors").
+// Where TOWER_BOARD is on (local work only), the mock-up of the new Wieże
+// as a board stands in place of the cards (tower-board.js).
 
 import { areaArt } from '../area-art.js';
 import { placeArt } from '../art.js';
@@ -22,6 +24,7 @@ import { fill, h } from '../dom.js';
 import { formatDecimal, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { activityFinished, call, isUnlocked, reportCache, state, unlockInfo } from '../state.js';
+import { mountTowerBoard } from '../tower-board.js';
 import { howItWorks, systemLink, systemPanel, withButton } from '../ui.js';
 
 export function mountTowers(container, { navigate }) {
@@ -194,6 +197,9 @@ export function mountTowers(container, { navigate }) {
     show(t('Wieże odblokujesz na poziomie postaci {level}. Twój poziom: {own}.', { level: unlock.level, own: state.character.level }));
     return { unmount() {} };
   }
+  // The new Wieże as a board (tower-board.js), where TOWER_BOARD is on:
+  // only in local work, for the mock-ups.
+  if (state.content.towerBoard) return mountTowerBoard(container, { heading });
 
   fill(container, ...heading(), h('p', { class: 'muted', text: t('Wczytywanie…') }));
   call('GET', '/api/towers')

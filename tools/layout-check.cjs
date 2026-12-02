@@ -38,7 +38,9 @@
 // with the longest line („od 250. poziomu klasy i od 300. poziomu postaci
 // albo klasy”). On each screen,
 // on the tabs TABS opens and in the sheets SHEETS opens over a screen (the
-// Ustawienia and "Zgłoś błąd", with a screenshot picked too), it looks for a
+// Ustawienia and "Zgłoś błąd", with a screenshot picked too; where the
+// Wieże are a board, TOWER_BOARD, the Wieża Przymierzy's switch and the
+// next floor's sheet on a phone, its panel on a computer), it looks for a
 // page wider than the screen (a sheet that scrolls sideways), text out of
 // its frame and elements past the right edge, and lists text cut with "…"
 // for a look. In a ranking's row a character's name has to show whole, or
@@ -815,6 +817,23 @@ async function main() {
     return canvas.toDataURL('image/png').split(',')[1];
   });
   const picture = { name: 'zrzut-ekranu.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') };
+  // Where the Wieże are a board (TOWER_BOARD, tower-board.js): the Wieża Solo
+  // won up to floor 124, so that the next floor is a champion's with its
+  // guard, with the most on its plate and in its sheet (its way in open, as
+  // the new Wieże have no cap by the class level, 1398 A); the Wieża
+  // Przymierzy's switch and back; then the next floor's sheet on a phone,
+  // its panel beside the board on a computer (a step's `phone` or
+  // `desktop`).
+  if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).towerBoard) {
+    sql(`UPDATE characters SET towers = '${JSON.stringify({ best: { solo: 124, party: 49 } })}' WHERE name = '${name}'`);
+    const next = '.tower-board-floor--next .tower-board-plate';
+    TABS['#/wieze'] = [
+      { name: 'Wieża Przymierzy', tap: '.tower-board-switch [data-tower="party"]' },
+      { name: 'Wieża Solo', tap: '.tower-board-switch [data-tower="solo"]' },
+      { name: 'piętro 125', tap: next, desktop: true },
+    ];
+    SHEETS['#/wieze'] = [{ name: 'piętro 125', tap: next, ready: '.tower-board-sheet .tower-board-enter', words: true, phone: true }];
+  }
   const storage = await first.storageState();
   // For the screens before the game: an account with two characters, both
   // with long names, and the longest login, signed in with the form. The
@@ -899,11 +918,13 @@ async function main() {
     view.on('pageerror', (error) => errors.push(error.message));
     await view.goto(`${BASE}/${SCREENS[0]}`);
     await view.waitForTimeout(2500);
+    // A step only for a phone's layout (`phone`) or a computer's (`desktop`).
+    const fits = (step) => typeof step === 'string' || ((!step.phone || size.mobile) && (!step.desktop || !size.mobile));
     for (const screen of SCREENS) {
       await view.goto(`${BASE}/${screen}`);
       await view.waitForTimeout(1500);
       await check(screen, null, TRANSLATED.has(screen));
-      for (const tab of TABS[screen] ?? []) {
+      for (const tab of (TABS[screen] ?? []).filter(fits)) {
         // A tab the screen does not show (as Poszukiwani with no posters)
         // is named and skipped. A tab given as { name, tap } is found by
         // `tap`, a selector (the Arena's switch to the cards' table).
@@ -937,17 +958,18 @@ async function main() {
       // A sheet that does not open or close is a problem; the steps after it
       // are left, and the page loaded anew.
       const trail = [screen];
+      const steps = (SHEETS[screen] ?? []).filter(fits);
       try {
         // A sheet the game opened by itself (the series of days' reward,
         // the Szczodre Gody calendar) closed first, as a player would: it
         // covers the buttons that open the sheets checked here.
-        if (SHEETS[screen]) {
+        if (steps.length > 0) {
           for (let tries = 0; tries < 3 && (await view.locator('#sheet[open]').count()) > 0; tries += 1) {
             await view.keyboard.press('Escape');
             await view.waitForTimeout(400);
           }
         }
-        for (const step of SHEETS[screen] ?? []) {
+        for (const step of steps) {
           trail.push(step.name);
           if (step.anew) {
             await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
@@ -963,7 +985,7 @@ async function main() {
           await view.waitForTimeout(500);
           await check(trail.join(' › '), '#sheet', step.words);
         }
-        if (SHEETS[screen]) {
+        if (steps.length > 0) {
           trail.push('Zamknij');
           await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
           await view.locator('#sheet').waitFor({ state: 'hidden', timeout: 5000 });

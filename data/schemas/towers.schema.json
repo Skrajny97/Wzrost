@@ -34,6 +34,23 @@
         "championEvery": { "type": "integer", "minimum": 1 }
       }
     },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["floors", "monthly", "maxLevel", "creatures", "eliteEvery", "championEvery", "championsEvery", "champions"],
+      "description": "Nowe Wieże na makiecie planszy (TOWER_BOARD), zanim powstaną (1393–1400).",
+      "properties": {
+        "$comment": { "type": "string" },
+        "floors": { "type": "integer", "minimum": 1, "description": "Pięter na start." },
+        "monthly": { "type": "integer", "minimum": 1, "description": "Ile nowych pięter dochodzi co miesiąc." },
+        "maxLevel": { "type": "integer", "minimum": 1, "description": "Najwyższy poziom piętra i jego stworów (1397 C)." },
+        "creatures": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 }, "description": "Najmniej i najwięcej stworów na piętrze, każdy z innej krainy." },
+        "eliteEvery": { "type": "integer", "minimum": 1, "description": "Co tyle pięter w składzie jest elita." },
+        "championEvery": { "type": "integer", "minimum": 1, "description": "Co tyle pięter czeka czempion z obstawą." },
+        "championsEvery": { "type": "integer", "minimum": 1, "description": "Co tyle pięter czeka kilku czempionów naraz." },
+        "champions": { "type": "integer", "minimum": 2, "description": "Ilu czempionów naraz co championsEvery pięter." }
+      }
+    },
     "firstFloorLevel": { "type": "integer", "minimum": 1, "description": "Poziom piętra 1; każde kolejne piętro o jeden wyżej." },
     "strength": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "O tyle System wzmacnia stwory w Wieżach: [obrażenia, HP]." },
     "rewardMinutes": { "type": "integer", "minimum": 1 },

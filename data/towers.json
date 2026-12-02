@@ -30,6 +30,17 @@
     "eliteChance": 0.1,
     "championEvery": 25
   },
+  "board": {
+    "$comment": "Nowe Wieże (DECISIONS.md, „Nowe Wieże: przebudowa”, 1393–1400) na makiecie planszy Wież (TOWER_BOARD, tylko w npm run dev), zanim powstaną: floors pięter na start, a co miesiąc monthly nowych (1396 A). Każde piętro ma stały skład, ten sam dla wszystkich: od creatures[0] do creatures[1] stworów z całego Bestiariusza, każdy z innej krainy (1393 A; newTowerFloor w src/engine/tower-board-fixture.js). Co eliteEvery piętro jeden z nich to elita, co championEvery czempion z obstawą (co najmniej jednym stworem obok), a co championsEvery champions czempionów naraz. Skrzynia co chestEvery pięter jak dziś (1395 A). Poziom piętra jak w dzisiejszych Wieżach, piętro 1 na poziomie firstFloorLevel, ale najwyżej maxLevel (krzywa 1397 C: od piętra 451 stwory mają poziom 500; newTowerLevel). Bez limitu poziomu klasy (1398 A).",
+    "floors": 1000,
+    "monthly": 100,
+    "maxLevel": 500,
+    "creatures": [2, 5],
+    "eliteEvery": 10,
+    "championEvery": 25,
+    "championsEvery": 100,
+    "champions": 3
+  },
   "firstFloorLevel": 50,
   "strength": [3, 3],
   "rewardMinutes": 60,

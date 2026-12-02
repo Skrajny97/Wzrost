@@ -116,8 +116,10 @@ function recordOf(row) {
 // places left. The creatures' strength still grows with every fighter
 // (towerFight in the engine). `top` is the highest floor open (one above
 // the highest the character has won in this tower), `missing` why the
-// tower is shut.
-async function climbersFor(db, player, tower) {
+// tower is shut, and `short` that reason without the class level's cap:
+// too few fighters for the Wieża Przymierzy. The board's mock-up asks the
+// same (tower-board.js), where the new Wieże have no cap (1398 A).
+export async function climbersFor(db, player, tower) {
   const row = player.row;
   const top = towerTop(recordOf(row).best[tower.id]);
   // Since 0.5.97 no floor above the character's class level (the author,
@@ -127,7 +129,7 @@ async function climbersFor(db, player, tower) {
   const topLevel = towerLevel(top, content());
   const capped = topLevel > row.class_level ? t('Piętro {floor} ma poziom {level}. Wejdziesz na nie od {level}. poziomu klasy.', { floor: top, level: topLevel }) : null;
   const [least, most] = tower.size;
-  if (most === 1) return { partners: [], companions: [], top, capped, missing: capped };
+  if (most === 1) return { partners: [], companions: [], top, capped, short: null, missing: capped };
   const party = tower.members[1] > 1 ? await partyOf(db, row.id) : null;
   const others = party
     ? (await Promise.all(party.memberIds.filter((id) => id !== row.id).map((id) => loadCharacter(db, id)))).filter((other) => other && partyFits(row.class_level, other.row.class_level, content()))
@@ -146,7 +148,7 @@ async function climbersFor(db, player, tower) {
             count: least - 1,
           })
         : null;
-  return { partners, companions, top, capped, missing: capped ?? missing };
+  return { partners, companions, top, capped, short: missing, missing: capped ?? missing };
 }
 
 // The towers for the page: the order of the
