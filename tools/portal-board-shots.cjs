@@ -7,7 +7,7 @@
 // whose panel beside the map shows it from the start (a), the Portal Złota
 // picked, with no stage open above the one won. Each on a phone (390 × 844
 // at twice the pixels) and on computers (1366 × 768 and 1920 × 1080), saved
-// as <look>-<letter>-<size>.png; a sheet is taken with the window as tall as
+// as <letter>-<size>.png; a sheet is taken with the window as tall as
 // the sheet, so that it shows whole. On each screen it also looks, at the
 // three sizes and at 320 and 430 px, for a page wider than the screen, text
 // out of its frame and a plate off the map or over another (as
@@ -21,12 +21,11 @@
 // used, and the Portal Części not entered yet; and a companion hired in the
 // Kwatery to go along. Its name is of the old Slavic kind, no player's,
 // freed first where an earlier run left it. Against a dev server
-// (npm run dev, where PORTAL_BOARD is on) from the repo folder whose local
-// D1 it uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/portal-board-shots.cjs [base URL] [folder] [--only a,b] [--look ring|terraces] [--narrow]
+// (npm run dev) from the repo folder whose local D1 it uses, as
+// tools/first-steps.cjs:
+//   NODE_PATH=$(npm root -g) node tools/portal-board-shots.cjs [base URL] [folder] [--only a,b] [--narrow]
 // --only: the letters of the screenshots to take anew; the others are only
-// looked at. --look: the map's look (portal-board-art.js), the ring by
-// default. --narrow: the screenshots at 320 and 430 px kept too.
+// looked at. --narrow: the screenshots at 320 and 430 px kept too.
 // Exit code 1 when a screen has a problem or a step fails.
 
 const { execFileSync } = require('node:child_process');
@@ -41,7 +40,6 @@ const option = (name) => {
 };
 const only = option('--only');
 const ONLY = only ? new Set(only.split(',')) : null;
-const LOOK = option('--look') ?? 'ring';
 const narrowAt = args.indexOf('--narrow');
 const NARROW = narrowAt >= 0 && Boolean(args.splice(narrowAt, 1));
 const BASE = args[0] ?? 'http://localhost:8787';
@@ -151,7 +149,6 @@ async function main() {
   const { settlement } = await page.evaluate(() => fetch('/api/settlement').then((response) => response.json()));
   const candidate = settlement?.companions?.candidates?.[0];
   if (!candidate || (await api('POST', '/api/settlement/hire', { candidateId: candidate.id })) >= 400) throw new Error('Nie udało się zwerbować towarzysza.');
-  if (!(await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).portalBoard) throw new Error('Mapa Portali jest wyłączona: uruchom npm run dev (PORTAL_BOARD).');
   const storage = await first.storageState();
   await first.close();
 
@@ -185,14 +182,14 @@ async function main() {
     const shot = async (letter) => {
       if (!keep || (ONLY && !ONLY.has(letter))) return;
       await view.waitForFunction(() => [...document.images].every((image) => image.complete), null, { timeout: 10000 }).catch(() => {});
-      await view.screenshot({ path: path.join(OUT, `${LOOK}-${letter}-${size.id}.png`) });
+      await view.screenshot({ path: path.join(OUT, `${letter}-${size.id}.png`) });
     };
     let step = '';
     try {
       // (a) The map as it opens.
       step = 'a';
-      await view.goto(`${BASE}/?portalArt=${LOOK}#/portale`);
-      await view.locator(`.portal-board--${LOOK} .portal-board-place`).first().waitFor({ timeout: 15000 });
+      await view.goto(`${BASE}/#/portale`);
+      await view.locator('.portal-board-place').first().waitFor({ timeout: 15000 });
       await view.waitForTimeout(1500);
       await closeSheets(view);
       await look(view, size, 'mapa');
@@ -233,7 +230,7 @@ async function main() {
     } catch (error) {
       problems += 1;
       console.log(`✖ ${size.id} (${step}): ${error.message.split('\n').slice(0, 12).join(' | ')}`);
-      if (keep) await view.screenshot({ path: path.join(OUT, `${LOOK}-error-${size.id}.png`) }).catch(() => {});
+      if (keep) await view.screenshot({ path: path.join(OUT, `error-${size.id}.png`) }).catch(() => {});
     }
     if (errors.length > 0) {
       problems += errors.length;

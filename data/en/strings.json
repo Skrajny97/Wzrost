@@ -2786,8 +2786,6 @@
   "wczoraj, {time}": "yesterday, {time}",
   "Arena zmieniła się w międzyczasie. Spróbuj jeszcze raz.": "The Arena changed in the meantime. Try once more.",
   "Areny jeszcze nie ma.": "There is no Arena yet.",
-  "Najwyżej pokonany stopień: {best} z {limit} dostępnych teraz.": "Highest stage won: {best} of {limit} open now.",
-  "{stage} · maks.": "{stage} · max",
   "Mapa Portali": "Portal map",
   "Stuknij portal, żeby go otworzyć.": "Tap a portal to open it.",
   "{portal}: stopień {stage}": "{portal}: stage {stage}",

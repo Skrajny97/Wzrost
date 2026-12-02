@@ -20,7 +20,7 @@ import { narrate } from '../narrator.js';
 import { scrapperSheet } from '../scrapper.js';
 import { findMark, itemDetails, itemSheet, itemSummary, ownedCopy, storedCopy } from './character.js';
 import { partyCopies, partyEchoes, setOutTrip, skipLines } from './party.js';
-import { portalFightButtons } from './portals.js';
+import { portalFightButtons } from '../portal-board.js';
 import { cropsReport, dishesReport, fishReport, herbsReport, itemsReport, jewelsReport, mineralsReport, potionsReport } from './professions.js';
 import { cultivationReport } from '../cultivation.js';
 import { keptSupplies } from '../hunt-supplies.js';

@@ -9,7 +9,6 @@
 
 import { areaDangers, areaUnlockLevel, bestiaryChest, buildContent, evolutionArt, landBestiaryChest, meetingChances, ordinaryMaterial, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
 import { arenaOn, buildingOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
-import { portalBoardOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
@@ -461,9 +460,6 @@ export function publicContent() {
       page: game.portals.series.page,
       maxStage: game.portals.maxStage,
     },
-    // The Portale as a map instead of the cards, where PORTAL_BOARD is on
-    // (src/client/portal-board.js): only in local work, for the mock-ups.
-    portalBoard: portalBoardOn(),
     durations: { min: game.balance.hunt.minMinutes, step: game.balance.hunt.stepMinutes, max: game.balance.hunt.maxMinutes },
     lengths: game.texts.lengths,
     // The words of the page beyond its screens: the name of "Na górę"

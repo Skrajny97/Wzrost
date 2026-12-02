@@ -1,7 +1,8 @@
-// The Portale as a map (src/client/portal-board.js; PORTAL_BOARD; the author,
-// 2.12.2026: „Portale też przeróbmy na mapę z PixelLab z 6 portalami i tylko
-// stopniami przy nich. Tak żeby klikało się w dany Portal na mapie a nie
-// paski banery”), on just enough of a page (helpers/narrator-page.js): the
+// The Portale as a map (src/client/portal-board.js; the author, 2.12.2026:
+// „Portale też przeróbmy na mapę z PixelLab z 6 portalami i tylko stopniami
+// przy nich. Tak żeby klikało się w dany Portal na mapie a nie paski
+// banery”, the look chosen in 1437 A), on just enough of a page
+// (helpers/narrator-page.js): the
 // six portals each a place on the map with only its stage on its plate, the
 // stage to fight for next, or the one won in gold with a padlock while no
 // higher one is open, and stage 1 in a portal never entered; the Portal
@@ -10,7 +11,7 @@
 // (the next fight with its loot and a few stages at one tap, the
 // companions, the sweep with the sweeps left), and a sweep there is answered
 // in the sheet and on the map; on a computer the panel beside the map shows
-// the portal picked. Where PORTAL_BOARD is off, the cards as before.
+// the portal picked. The cards of before are gone.
 
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
@@ -73,7 +74,6 @@ describe('the Portale as a map', () => {
         { id: 'iron-ore', name: 'Ruda żelaza' },
       ],
       portalSeries: SERIES,
-      portalBoard: true,
     };
     globalThis.HTMLElement ??= globalThis.Node;
     globalThis.fetch = async (path, options = {}) => {
@@ -94,7 +94,7 @@ describe('the Portale as a map', () => {
   // The Portale for a character of level 150, in the page's body, with the
   // game's one sheet (index.html's #sheet) found as the page finds it;
   // `layout`: the layout chosen on this device.
-  async function show({ layout = null } = {}) {
+  async function show({ layout = null, navigate = () => {} } = {}) {
     sent = [];
     answer = (path) => (path === '/api/portals' ? { portals: portalsView() } : {});
     state.character = { id: 1, name: 'Bogumir', level: 150, classLevel: 170, features: ['portals'], activity: null, tutorial: null, professions: null };
@@ -104,7 +104,7 @@ describe('the Portale as a map', () => {
     page.places.set('#sheet', [dialog]);
     const container = new globalThis.Node('main');
     globalThis.document.body.replaceChildren(container, dialog);
-    const screen = mountPortals(container, { navigate() {} });
+    const screen = mountPortals(container, { navigate });
     await settled();
     return { container, dialog, screen, stored };
   }
@@ -221,18 +221,17 @@ describe('the Portale as a map', () => {
     assert.deepEqual(texts(fresh, 'BUTTON'), ['Walcz o stopień 1', '×5', '×10', 'Do oporu']);
   });
 
-  test('where PORTAL_BOARD is off, the cards as before', async () => {
-    state.content = { ...state.content, portalBoard: false };
-    try {
-      const { container } = await show();
-      assert.equal(byClass(container, 'portal-board').length, 0);
-      assert.equal(byClass(container, 'portal-card').length, 6);
-      assert.deepEqual(
-        byClass(container, 'portal-sweep-all').map((node) => node.textContent),
-        ['Wyczyść wszystkie (14)'],
-      );
-    } finally {
-      state.content = { ...state.content, portalBoard: true };
-    }
+  test('the fight for the next stage, from a sheet, takes the companions as the box says and opens its report', async () => {
+    const went = [];
+    const { container, dialog } = await show({ navigate: (hash) => went.push(hash) });
+    place(container, 'wood').click();
+    await settled();
+    answer = (path) => (path === '/api/portals/enter' ? { report: { id: 77, portal: { id: 'wood', stage: 143 } } } : {});
+    byClass(dialog, 'portal-board-sheet')[0]
+      .find((node) => node.tagName === 'BUTTON' && node.textContent === 'Walcz o stopień 143')[0]
+      .click();
+    await settled();
+    assert.deepEqual(sent.at(-1), { method: 'POST', path: '/api/portals/enter', body: { portal: 'wood', companions: true } });
+    assert.deepEqual(went, ['#/raport/77']);
   });
 });
