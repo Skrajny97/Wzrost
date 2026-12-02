@@ -3384,6 +3384,24 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nowa Gildia w grze (0.6.10, 2.12.2026)
+
+Autor: „no to jak będzie gotowe to wdrażaj moduł gildii bez podboju póki co”, a przy samouczkach: „co do samouczka oblężenia i ogólnie samouczków i kwestii narratora to przygotujesz je osobno”, „Jest, jak mniemam "Jak to działa?" w wielu miejscach i opisy tymczasowo”, „chodzi o wdrożenie tego nowego modułu gildii z planszą jeszcze dzisiaj”, „Stare kwestie narratora i samouczki pójdą do utylizacji raczej”.
+
+1. **Co weszło:** plac grodu (1348 A, 1387.1), Laboratorium z technologiami (1390), Skrzynia Sławy (1385 A, 1387.7, 1432), Tablica (1387.6) i Oblężenia Grodów (1376–1414, 1430 A, 1431), za przełącznikiem `GUILD_BOARD`, teraz włączonym w grze i w wersji testowej. Bez Podboju (1415–1428), który dojdzie osobno.
+2. **Kod:** Oblężenie w `src/engine/guild-siege.js` i `src/server/guild-siege.js` (migracja 0190), Laboratorium w `src/server/guild-lab.js` (bez migracji: czyta te same wiersze Siedziby), Skrzynia Sławy w `src/server/guild-fame-chest.js` (migracja 0183). Makiety z serwerowego `guild-board.js` zniknęły. Rozkaz w Oblężeniu liczy się do Skrzyni Sławy.
+3. **1430 A, połowy tygodnia.** Losowanie bierze wszystkie gildie z członkami w losowej kolejności (siła się nie liczy); każda atakuje następną, a ostatnia pierwszą. Oblężenia nr 1, 3, … idą na poniedziałek–środę, a nr 2, 4, … na czwartek–sobotę; przy nieparzystej liczbie gildii pierwsza w kolejności nie ma oblężenia w tym tygodniu. Od 7.12 kolejność losuje się co tydzień od nowa, a rywale mogą się powtarzać. Gildia założona po losowaniu czeka do poniedziałku.
+4. **Wejście w środku tygodnia.** Połowa tygodnia, której pierwsza tura już minęła, nie dostaje oblężeń. Przy wdrożeniu w środę wieczorem w tym tygodniu ruszają tylko oblężenia czwartek–sobota, od czwartku 3.12 o północy, 18 tur po 4 godziny, do niedzieli o północy.
+5. **Liga wojen gildii (1382 A).** Liga z tego tygodnia, już wylosowana, toczy się do niedzieli 6.12 (bitwy o 20:00, miejsca, Sława i skrzynie). Od 7.12 nowej ligi nie ma; „Wojna” w Namiocie Wojennym pokazuje wtedy tylko Krainy.
+6. **Ustalone przy budowie oblężeń** (do zmiany przez autora):
+   - rozkazy, także zwiad i podstęp, tylko na stojących odcinkach atakowanego pierścienia, do zmiany do końca tury; liczą się tylko rozkazy obecnych członków;
+   - zwiad widzi rozkazy walczące wroga na odcinku w chwili wysłania, plus 3 za każdy podstęp wroga tam;
+   - machiny należą do jednego oblężenia, wpłaty od 20. poziomu jak w Siedzibie, a machina działa od pierwszej tury, która skończy się po jej zbudowaniu;
+   - czempioni zostają do zmiany, brakujących losuje serwer; pojedynków jest tyle, ile ma mniejszy skład; remis nie liczy się nikomu;
+   - skrzynie za oblężenie trafiają do postaci same, gdy oblężenie się skończy; Sława z oblężenia liczy się tylko do Sławy gildii z tygodnia; oblężenie przepada, gdy jedna z gildii zniknie;
+   - liczby (`siege` w `data/guilds.json`): siła 40 + 8 × poziom, +5% za każdy kolejny rozkaz walczący na odcinku (najwyżej +50%), przewaga sposobu nad sposobem 0,5, wytrzymałość 6, naprawa 0,4, przegrany w starciu z połową siły, podstęp 3; Sława za pierścień 20 / 30 / 50, skrzynia za każdy zdobyty pierścień dla każdego walczącego (50 + 10 × poziom złota i 2 Punkty Systemu), sztandar na 7 dni. W symulacji wyrównane gildie biorą mniej więcej mury, aktywny napastnik przeciw biernej obronie bierze gród ok. 8. tury, a gildia o połowę mniejsza nic.
+7. **Narrator i samouczki:** kwestia `guild-seat` (cztery budynki Siedziby) nie gra przy planszy. Nowe kwestie narratora, samouczek oblężenia z filmikami (punkt 14 wyżej) i samouczki planszy przyjdą osobno; do tego czasu tłumaczą karty „Jak to działa?”.
+
 ## Zagrożenie bez skoków (0.6.8, 2.12.2026)
 
 Autor: „Problem z liczeniem zagrożenia które zmienia się jak szalone”. Moderator (poz. 253): „ja biorę trudny i raz mam umiarkowany a raz wysoki a skład taki sam i tyle samo godzin”, z pełnym HP. Moderator (poz. 205) pytał, czy zagrożenie zależy od elit, które trafią się na wyprawie.
