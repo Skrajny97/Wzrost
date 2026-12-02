@@ -185,7 +185,7 @@ describe('the Skrzynia Sławy, the board on', () => {
       state: 'ready',
       fame: 1200,
       tier: { id: '4', roman: 'IV' },
-      text: 'W zeszłym tygodniu gildia zebrała 1200 Sławy: próg IV. Skrzynia czeka na Ciebie do niedzieli.',
+      text: 'W zeszłym tygodniu Twoja gildia zebrała 1200 Sławy: próg IV. Skrzynia czeka na Ciebie do niedzieli.',
     });
     assert.equal((await as('wodz', 'GET', '/api/guild/todo')).data.todo.fame, true);
     // Wojsław did nothing for the guild last week.
@@ -246,7 +246,7 @@ describe('the Skrzynia Sławy, the board on', () => {
     await helped('Wódz', LAST);
     const below = await view('wodz');
     assert.equal(below.last.state, 'below');
-    assert.equal(below.last.text, 'Za zeszły tydzień skrzyni nie ma: gildia zebrała 60 Sławy, a pierwszy próg to 100.');
+    assert.equal(below.last.text, 'Za zeszły tydzień nie ma skrzyni: Twoja gildia zebrała 60 Sławy, a pierwszy próg to 100.');
     assert.equal((await claim('wodz')).status, 404);
     // A help written before the character was made counts for nobody.
     await lastFame(300);
