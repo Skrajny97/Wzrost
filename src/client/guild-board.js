@@ -1,0 +1,229 @@
+// The Gildia as a board, like the Osada and the Obóz (1348 A; GUILD_BOARD,
+// the server's features.js; data/guilds.json, board): the page's tabs give
+// way to the guild's gród (guild-board-art.js), each place on it opening
+// what the tabs opened, the same parts as before (screens/guild.js,
+// TAB_MOUNTS): the Sala Narad the Gildia's members, announcements and
+// ranking and the Kram, the Laboratorium its technologies, which take over
+// the Siedziba's buildings (1349 A, 1387.2), the Kącina its card, the Tablica
+// the Próby and the Prośby, the Plac Wymiany the Wymiana and the Skrzynia,
+// the Leże Bestii the Bestia, the Namiot Wojenny the Oblężenie Grodu
+// (guild-siege.js, 1376–1382) and the Wojna with the Krainy, and the Brama
+// Wypraw the Wyprawa. A place of several parts has them in its tabs, in the
+// look of the Osada's places' tabs. Over the board the Sława tygodnia with
+// the Skrzynia Sławy (guild-fame-chest.js, 1385 A), and each place has the
+// dot of a tab of before while something waits in one of its parts.
+//
+// The address names the part shown (#/gildia/<part>, the tabs' ids of
+// before, so their links and the narrator's lines keep working), the board
+// none; a place opens one view below the board, so "Powrót" and the phone's
+// back button lead back to it. On a computer the board fits the screen's
+// height, with the guild's name, the Sława and the list of the places
+// beside it, as the Osada's board has its title beside it.
+
+import { guildBoardArt } from './art.js';
+import { checkGuildTodo, guildTodoNews, noticeNews, onChatNews } from './chat-news.js';
+import { fill, h, icon } from './dom.js';
+import { guildFameStrip } from './guild-fame-chest.js';
+import { BOARD_HEIGHT, BOARD_WIDTH, placeBox, placeDot, placeLabel } from './guild-board-art.js';
+import { leaveView, openView } from './history.js';
+import { t } from './i18n.js';
+import { desktopLayout, onLayoutChange } from './layout-mode.js';
+import { narrate } from './narrator.js';
+import { dayPart } from './scenes.js';
+import { state } from './state.js';
+import { guildTag } from './ui.js';
+
+const PAGE = '#/gildia';
+const HISTORY_KEY = 'gildia';
+// On a computer: the room left beside the board for the guild's name, the
+// Sława and the places, and the gap between (styles.css, .guild-board-view).
+const SIDE_MIN = 260;
+const SIDE_GAP = 20;
+
+// The place holding a part of the page, or null.
+const placeOf = (board, part) => board.places.find((place) => place.parts.includes(part)) ?? null;
+// A part's name: its tab's of before, or the board's own (the Oblężenie,
+// the Kącina).
+const partName = (board, part) => state.content.guildTabs.find((tab) => tab.id === part)?.name ?? board.partNames[part] ?? part;
+// Something waits in a part (the dots of the tabs of before, chat-news.js):
+// a trial's chest, an attack, a gift to thank for, an item in the Skrzynia,
+// a new announcement on the Gildia's. The Siedziba's dot was the Kącina's
+// vote (guild-shrine.js), so it lights the Kącina, and the Laboratorium has
+// none, as its buildings had none.
+const NEWS_OF = { shrine: 'seat', seat: null };
+const partNews = (part) => {
+  const news = Object.hasOwn(NEWS_OF, part) ? NEWS_OF[part] : part;
+  return Boolean(news) && (guildTodoNews(news) || (news === 'guild' && noticeNews()));
+};
+
+// `mounts`: the parts' mounts by id (screens/guild.js), each mounting into
+// a container and giving { unmount() }. `asked`: the part the address
+// names, or none for the board.
+export function mountGuildBoard(container, { board, mounts, asked }) {
+  const place = asked ? placeOf(board, asked) : null;
+  if (place) return mountPlace(container, board, place, asked, mounts);
+  // A part the board has not (the Wojna where the wars are off): the board.
+  if (asked) history.replaceState(history.state, '', PAGE);
+  return mountCourt(container, board);
+}
+
+// The board: the guild's name and the Sława tygodnia over the court with
+// its places, and on a computer the places' list beside it.
+function mountCourt(container, board) {
+  const { texts } = board;
+  const title = h('h1', { class: 'page-title', tabindex: '-1', text: t('Gildia') });
+  const heading = h('div', { class: 'page-heading guild-board-heading' }, title, h('p', { class: 'page-subtitle', text: texts.lead }));
+  const strip = guildFameStrip((guild) => fill(title, `${guild.name} `, guildTag(guild.tag)));
+  const court = guildBoardArt(board.art);
+  const map = h(
+    'div',
+    // The narrator's first line of the Gildia points at the board, where the
+    // tabs were (narrator.js).
+    { class: `guild-court guild-court--${dayPart()}`, role: 'group', 'aria-label': texts.board, 'data-guide': 'guild-tabs' },
+    court && h('img', { class: 'guild-court-ground', src: court, alt: '', decoding: 'async', draggable: 'false' }),
+    board.places.map((place) => placeLink(board, place)),
+  );
+  const list = h('nav', { class: 'guild-board-list', 'aria-label': texts.places }, h('h2', { class: 'guild-board-list-title', text: texts.places }), h('ul', {}, board.places.map((place) => placeRow(board, place))));
+  fill(
+    container,
+    h('a', { class: 'link-button guild-back', href: '#/spolecznosc' }, icon('back', { size: 16 }), t('Społeczność')),
+    h('div', { class: 'guild-board-view' }, h('div', { class: 'guild-board-side' }, heading, strip, list), map),
+  );
+
+  // The dots follow what waits in the guild, asked for at once here.
+  const redraw = () => {
+    for (const element of container.querySelectorAll('[data-place]')) {
+      const one = board.places.find((candidate) => candidate.id === element.dataset.place);
+      element.querySelector('.guild-place-dot')?.toggleAttribute('hidden', !one?.parts.some(partNews));
+    }
+  };
+  const stopNews = onChatNews(redraw);
+  checkGuildTodo({ now: true });
+
+  // On a computer the board fits the screen's height, shrunk evenly, with
+  // SIDE_MIN beside it, as the Osada's (screens/settlement.js, fitMap).
+  function fitBoard() {
+    const view = container.querySelector('.guild-board-view');
+    if (!view || !desktopLayout()) return;
+    const page = container.closest('.screen--game');
+    const below = (page ? parseFloat(getComputedStyle(page).paddingBottom) || 0 : 0) + (parseFloat(getComputedStyle(map).marginBottom) || 0);
+    const room = window.innerHeight - (map.getBoundingClientRect().top + window.scrollY) - below;
+    const beside = view.clientWidth - SIDE_GAP - SIDE_MIN;
+    view.style.setProperty('--board-fit', `${Math.floor(Math.min((room * BOARD_WIDTH) / BOARD_HEIGHT, beside))}px`);
+  }
+  window.addEventListener('resize', fitBoard);
+  const stopLayout = onLayoutChange(fitBoard);
+  document.fonts?.ready.then(fitBoard);
+  fitBoard();
+  return {
+    unmount() {
+      stopNews();
+      stopLayout();
+      window.removeEventListener('resize', fitBoard);
+    },
+  };
+}
+
+// A place on the board: its picture at its spot and scale, its name on the
+// side of the picture it has there (guild-board-art.js, placeLabel), and
+// the dot while something waits in one of its parts.
+function placeLink(board, place) {
+  const hash = `${PAGE}/${place.parts[0]}`;
+  const art = guildBoardArt(place.art);
+  const box = placeBox(place.id);
+  const label = placeLabel(place.id, place.art);
+  const dot = placeDot(place.art);
+  return h(
+    'a',
+    {
+      class: 'guild-place',
+      href: hash,
+      style: { left: box.left, top: box.top, width: box.width },
+      'aria-label': place.name,
+      'data-place': place.id,
+      'data-guide': `guild-place-${place.id}`,
+      onClick: (event) => openView(event, hash, HISTORY_KEY),
+    },
+    h('span', { class: 'guild-place-art-box' }, art ? h('img', { class: 'guild-place-art', src: art, alt: '', decoding: 'async', draggable: 'false' }) : h('span', { class: 'guild-place-empty' })),
+    h('span', { class: `guild-place-label guild-place-label--${label.side}`, style: { left: label.left, top: label.top }, text: place.name }),
+    h('span', { class: 'guild-place-dot', style: { left: dot.left, top: dot.top }, 'aria-hidden': 'true', hidden: !place.parts.some(partNews) }),
+  );
+}
+
+// A place on the computer's list beside the board: its name, what it holds
+// and its dot.
+function placeRow(board, place) {
+  const hash = `${PAGE}/${place.parts[0]}`;
+  return h(
+    'li',
+    {},
+    h(
+      'a',
+      { class: 'guild-board-row', href: hash, 'data-place': place.id, onClick: (event) => openView(event, hash, HISTORY_KEY) },
+      h('span', { class: 'guild-board-row-name', text: place.name }),
+      h('span', { class: 'guild-board-row-line', text: place.line }),
+      h('span', { class: 'guild-place-dot', 'aria-hidden': 'true', hidden: !place.parts.some(partNews) }),
+    ),
+  );
+}
+
+// A place: its name and what it holds over "Powrót", its parts' tabs when
+// it has more than one, and the part shown.
+function mountPlace(container, board, place, asked, mounts) {
+  const body = h('div', { class: 'guild-body' });
+  const tabs = place.parts.length > 1 && h('div', { class: 'chat-tabs market-tabs guild-place-tabs', role: 'tablist', 'aria-label': place.name });
+  fill(
+    container,
+    h(
+      'div',
+      { class: 'page-heading page-heading--back' },
+      h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: place.name }), h('p', { class: 'page-subtitle', text: place.line })),
+      h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(PAGE, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
+    ),
+    tabs,
+    body,
+  );
+  let current = null;
+  let part = null;
+  function drawTabs() {
+    if (!tabs) return;
+    fill(
+      tabs,
+      place.parts.map((id) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'chat-tab',
+            role: 'tab',
+            'data-guide': `guild-tab-${id}`,
+            'aria-selected': String(id === current),
+            onClick: () => id !== current && show(id),
+          },
+          h('span', { class: 'chat-tab-name', text: partName(board, id) }),
+          partNews(id) && h('span', { class: 'community-dot', role: 'img', 'aria-label': t('do zrobienia') }),
+        ),
+      ),
+    );
+  }
+  function show(id) {
+    current = id;
+    history.replaceState(history.state, '', `${PAGE}/${id}`);
+    part?.unmount();
+    fill(body);
+    part = mounts[id](body);
+    drawTabs();
+    // The new address changes no route, so the narrator is told of it, as
+    // the tabs of before told it (screens/guild.js).
+    narrate(location.hash);
+  }
+  show(asked);
+  const stopNews = onChatNews(drawTabs);
+  checkGuildTodo({ now: true });
+  return {
+    unmount() {
+      part?.unmount();
+      stopNews();
+    },
+  };
+}

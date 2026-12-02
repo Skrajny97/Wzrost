@@ -1373,6 +1373,8 @@
   "Nie udało się wczytać gildii.": "Could not load the guild.",
   "Nie udało się wczytać Siedziby.": "Could not load the Guild Hall.",
   "Nie udało się wczytać Kąciny.": "Could not load the Temple.",
+  "Nie udało się wczytać.": "Could not load.",
+  "Nie udało się wczytać oblężenia.": "Could not load the siege.",
   "Nie udało się wczytać pomocy.": "Could not load the help.",
   "Nie udało się wczytać Wyprawy Gildii.": "Could not load the Guild Expedition.",
   "Nie udało się wczytać Bestii Gildii.": "Could not load the Guild Beast.",
@@ -3880,5 +3882,7 @@
   "Płatne": "Paid",
   "brak dla tej klasy": "none for this class",
   "Skórki darmowe i płatne": "Free and paid outfits",
-  "po ewolucji": "after evolution"
+  "po ewolucji": "after evolution",
+  "Zwiń wszystko": "Collapse all",
+  "Rozwiń wszystko": "Expand all"
 }

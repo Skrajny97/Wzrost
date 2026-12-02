@@ -15,7 +15,8 @@
 // (src/server/weeks.js) give their effects where WEEKS is "on"; the API
 // tests turn them off, so a test's numbers do not hang on the week it runs
 // in. The guild wars (guild-wars.js) are only where GUILD_WARS is "on":
-// first on the test version. The payments for Punkty Systemu (payments.js)
+// first on the test version. The Gildia as a board (GUILD_BOARD "on",
+// guild-board.js; 1348 A) only in local work, for the mock-ups. The payments for Punkty Systemu (payments.js)
 // are only where PAYMENTS names the gateway they go through ("test": the
 // tests' own, signed with PAYMENTS_TEST_SECRET); off everywhere else. The
 // env is the same for every request of a deployment, so the switches are
@@ -37,6 +38,7 @@ let english = false;
 let arena = false;
 let weeks = false;
 let guildWars = false;
+let guildBoard = false;
 let payments = '';
 let paymentsForAuthors = false;
 let labyrinth = false;
@@ -60,6 +62,7 @@ export function readFeatures(env) {
   arena = env.ARENA === 'on';
   weeks = env.WEEKS === 'on';
   guildWars = env.GUILD_WARS === 'on';
+  guildBoard = env.GUILD_BOARD === 'on';
   payments = typeof env.PAYMENTS === 'string' ? env.PAYMENTS.trim() : '';
   paymentsForAuthors = env.PAYMENTS_FOR === 'authors';
   labyrinth = env.LABYRINTH === 'on';
@@ -109,6 +112,13 @@ export const weeksOn = () => weeks;
 // on the test version. Off, nothing of them shows: not the Gildia's Wojna
 // tab, the routes, the evening's battles nor their Sława.
 export const guildWarsOn = () => guildWars;
+// The Gildia as a board like the Osada and the Obóz (1348 A; guild-board.js):
+// its gród with a place for each part of the page instead of the tabs, the
+// Laboratorium Gildii (1349 A, 1354), the Oblężenia Grodów (1376–1382) and
+// the Skrzynia Sławy (1385 A), where GUILD_BOARD is "on": only in local work
+// (npm run dev) while the author rates the mock-ups. Off, the Gildia's page
+// has its tabs as before and the routes answer "not found".
+export const guildBoardOn = () => guildBoard;
 // The payments for Punkty Systemu (payments.js): the gateway they go through,
 // or '' where they are off. Off, nothing of them answers.
 export const paymentsProvider = () => payments;

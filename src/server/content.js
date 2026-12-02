@@ -8,7 +8,7 @@
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
 import { areaDangers, areaUnlockLevel, bestiaryChest, buildContent, evolutionArt, landBestiaryChest, meetingChances, ordinaryMaterial, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
-import { arenaOn, buildingOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
+import { arenaOn, buildingOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, guildBoardOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
@@ -376,6 +376,20 @@ export function publicContent() {
     // the Bestia, the Próby, the Prośby Gildii, the Wymiana, the Skrzynia
     // and, where the guild wars are on (features.js), the Wojna.
     guildTabs: game.guilds.tabs.filter((tab) => tab.id !== 'war' || guildWarsOn()),
+    // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
+    // (1348 A; screens/guild.js): the court's picture, its places, each with
+    // the parts of the page it opens (the Wojna only where the guild wars
+    // are on), the names of the parts that are no tab, the Kącina's picture
+    // and the board's words. Null where it is off: the page has its tabs.
+    guildBoard: guildBoardOn()
+      ? {
+          art: game.guilds.board.art,
+          places: game.guilds.board.places.map((place) => ({ ...place, parts: place.parts.filter((part) => part !== 'war' || guildWarsOn()) })),
+          partNames: game.guilds.board.partNames,
+          shrineArt: game.guilds.shrine.id,
+          texts: game.guilds.board.texts,
+        }
+      : null,
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,
