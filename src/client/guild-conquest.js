@@ -40,6 +40,8 @@ const SIDE_GAP = 20;
 // A plate keeps this share of the map's width from its edges (1436 A: the
 // Obelisk Systemu's was cut at the right edge on a 390 px phone).
 const PLATE_MARGIN = 0.02;
+// The least room between two plates side by side, in pixels.
+const PLATE_GAP = 3;
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 const span = (ms) => formatMinutes(Math.max(1, Math.round(ms / 60000)));
@@ -616,29 +618,52 @@ export function mountConquest(container) {
   }
 
   // A plate by the map's edge moves inwards, so its name shows whole, as the
-  // Osada's names do (--plate-shift, styles.css).
+  // Osada's names do, and two plates side by side move apart, so neither
+  // covers the other on a narrow map (--plate-shift, styles.css).
   function keepPlates() {
     const map = root.querySelector('.conquest-map');
     if (!map) return;
     const box = map.getBoundingClientRect();
     const margin = Math.max(4, box.width * PLATE_MARGIN);
-    for (const plate of map.querySelectorAll('.conquest-plate')) {
-      plate.style.setProperty('--plate-shift', '0px');
-      const rect = plate.getBoundingClientRect();
-      const shift = rect.left < box.left + margin ? box.left + margin - rect.left : rect.right > box.right - margin ? box.right - margin - rect.right : 0;
-      plate.style.setProperty('--plate-shift', `${Math.round(shift)}px`);
+    const plates = [...map.querySelectorAll('.conquest-plate')];
+    for (const plate of plates) plate.style.setProperty('--plate-shift', '0px');
+    const items = plates.map((plate) => ({ plate, rect: plate.getBoundingClientRect(), shift: 0 }));
+    const left = (item) => item.rect.left + item.shift;
+    const right = (item) => item.rect.right + item.shift;
+    const inside = (item) => {
+      if (left(item) < box.left + margin) item.shift += box.left + margin - left(item);
+      else if (right(item) > box.right - margin) item.shift -= right(item) - (box.right - margin);
+    };
+    items.forEach(inside);
+    for (let round = 0; round < 4; round += 1) {
+      let moved = false;
+      for (const [index, one] of items.entries()) {
+        for (const other of items.slice(index + 1)) {
+          if (one.rect.top >= other.rect.bottom || other.rect.top >= one.rect.bottom) continue;
+          const [first, second] = left(one) <= left(other) ? [one, other] : [other, one];
+          const overlap = right(first) + PLATE_GAP - left(second);
+          if (overlap <= 0) continue;
+          first.shift -= overlap / 2;
+          second.shift += overlap / 2;
+          moved = true;
+        }
+      }
+      items.forEach(inside);
+      if (!moved) break;
     }
+    for (const item of items) item.plate.style.setProperty('--plate-shift', `${Math.round(item.shift)}px`);
   }
 
-  // On a computer the board fits the screen's height under the top bar,
-  // where it stays while the page scrolls, shrunk evenly, with SIDE_MIN
-  // beside it, as the Osada's.
+  // On a computer the board fits the screen's height under the Namiot
+  // Wojenny's heading and tabs, shrunk evenly, with SIDE_MIN beside it, as
+  // the Osada's and the gród's.
   function fitBoard() {
     const viewBox = root.querySelector('.conquest-view');
     const map = root.querySelector('.conquest-map');
     if (viewBox && map && desktopLayout()) {
-      const bar = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 72;
-      const room = window.innerHeight - bar - 16 - 48;
+      const page = root.closest('.screen--game');
+      const below = (page ? parseFloat(getComputedStyle(page).paddingBottom) || 0 : 0) + 40;
+      const room = window.innerHeight - (viewBox.getBoundingClientRect().top + window.scrollY) - below;
       const beside = viewBox.clientWidth - SIDE_GAP - SIDE_MIN;
       viewBox.style.setProperty('--board-fit', `${Math.floor(Math.max(288, Math.min((room * BOARD_WIDTH) / BOARD_HEIGHT, beside)))}px`);
     }

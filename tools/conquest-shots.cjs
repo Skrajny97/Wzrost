@@ -171,7 +171,7 @@ function sceneSql(now, ownBar) {
     bar(ks, 143, 6, Math.round(ownBar.maxHp * 0.52), 0.8),
     `INSERT INTO guild_undercuts (guild_id, target, week, character_id, user_id, uses_left, created_at)
       SELECT ${own}, 'conquest:' || t.id || ':' || t.tenure || ':' || ${own}, '9999-12-31', c.id, c.user_id, 2, ${now - HOUR} FROM conquest_territories t, characters c WHERE t.kind = 'altar' AND t.copy = 1 AND c.name = 'Radogost'`,
-    `INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at) VALUES (${id(NAME)}, ${own}, 'treasury', 1, 24, 1, ${now - 30 * HOUR}, ${now - 6 * HOUR}, ${now - 6 * HOUR})`,
+    `INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at) VALUES (${id(NAME)}, ${own}, 'treasury', 1, 24, 1, ${now - 30 * HOUR}, ${now - 6 * HOUR}, ${now})`,
   ].join('; ');
 }
 
@@ -228,12 +228,19 @@ async function setup(browser) {
     // The map made, the guild active; the bar of the Ołtarz's guardian the
     // guild would have, as the page tells it, and the scene around it.
     const now = Date.now();
-    sql(`UPDATE users SET seen_at = ${now} WHERE id IN (SELECT user_id FROM characters WHERE name = '${NAME}' OR user_id = (SELECT id FROM users WHERE login = '${aside}'))`);
+    sql(
+      [
+        `UPDATE users SET seen_at = ${now} WHERE id IN (SELECT user_id FROM characters WHERE name = '${NAME}' OR user_id = (SELECT id FROM users WHERE login = '${aside}'))`,
+        // Every territory the System's again, so the Ołtarz's bar reads as new.
+        'DELETE FROM conquest_bars',
+        'UPDATE conquest_territories SET guild_id = NULL, ends_at = NULL, shield_until = NULL',
+      ].join('; '),
+    );
     const map = await call('GET', '/api/guild/conquest');
     if (map.status >= 400) throw new Error(`Nie ma mapy Podboju: ${JSON.stringify(map.data)}`);
     const altar = map.data.conquest.territories.find((one) => one.kind === 'altar' && one.copy === 1);
     sql(sceneSql(now, altar.guardian));
-    return await first.storageState();
+    return { storage: await first.storageState(), login };
   } finally {
     await first.close().catch(() => {});
   }
@@ -403,10 +410,10 @@ async function main() {
   const fresh = async () => {
     if (!browser.isConnected()) browser = await launch();
   };
-  let storage = null;
-  for (let attempt = 1; !storage; attempt += 1) {
+  let made = null;
+  for (let attempt = 1; !made; attempt += 1) {
     try {
-      storage = await setup(browser);
+      made = await setup(browser);
     } catch (error) {
       if (attempt >= 3 || !CRASH.test(error.message)) throw error;
       console.log(`… przygotowanie: strona przeglądarki padła, próba ${attempt + 1}`);
@@ -416,7 +423,11 @@ async function main() {
     }
   }
   let problems = 0;
+  const { storage, login } = made;
   for (const lang of LANGS) {
+    // The account's language, which the page shows (the browser's only
+    // picks it for a new account).
+    sql(`UPDATE users SET language = '${lang}' WHERE login = '${login}'`);
     for (const size of [...SIZES, ...CHECKED]) {
       for (let attempt = 1; attempt <= 3; attempt += 1) {
         await fresh();
