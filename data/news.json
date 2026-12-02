@@ -2090,6 +2090,11 @@
       "id": "0.5.94",
       "title": "Wersja 0.5.94",
       "body": "- Narrator znowu czyta zakończenie wprowadzenia do Wież, już bez zdania o dziennym limicie wejść."
+    },
+    {
+      "id": "0.5.95",
+      "title": "Wersja 0.5.95",
+      "body": "- Profesje: Rzemiosło i Rybołówstwo zamieniły się miejscami na ekranie Profesji."
     }
   ]
 }

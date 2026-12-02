@@ -3384,6 +3384,10 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.95 (2.12.2026): Rzemiosło i Rybołówstwo zamienione miejscami
+
+Autor (2.12.2026): „Ikonkę rzemiosła w Profesjach trzeba zamienić miejscami z ikonką Rybołówstwa”. Kafelki na ekranie Profesji (`rows` w `data/professions.json`) stoją teraz tak: Zielarstwo i Górnictwo, Alchemia i Jubilerstwo, Rzemiosło i Rolnictwo, Gotowanie i Rybołówstwo. Lista profesji w menu bocznym się nie zmienia. Testy Rybołówstwa, Rolnictwa, Gotowania i Górnictwa sprawdzają nowe rzędy.
+
 ## Wersje 0.5.93 i 0.5.94 (2.12.2026): Wieże bez dziennego limitu wejść
 
 Autor (2.12.2026): „W wieżach usuń dzienny limit wejść.”

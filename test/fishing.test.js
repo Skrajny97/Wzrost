@@ -14,11 +14,11 @@ const near = (actual, expected, share) => assert.ok(Math.abs(actual - expected) 
 describe('Rybołówstwo in the engine', () => {
   // The author, 16.11.2026: „Niech te nowe profesje odblokowują się tak jak
   // Górnictwo i Jubilerstwo na tym samym poziomie”.
-  test('it opens at character level 25, as Górnictwo, next to Rolnictwo, and raises Zręczność and Wola up to the 200th level', () => {
+  test('it opens at character level 25, as Górnictwo, next to Gotowanie (0.5.95), and raises Zręczność and Wola up to the 200th level', () => {
     const fishing = content.professionsById.fishing;
     assert.deepEqual([fishing.name, fishing.unlockLevel, fishing.stats, fishing.maxLevel, fishing.masteryLevel], ['Rybołówstwo', content.professionsById.mining.unlockLevel, ['dexterity', 'will'], 200, 100]);
     assert.equal(fishing.unlockLevel, 25);
-    assert.ok(content.professionRows.some((row) => row.includes('fishing') && row.includes('farming')));
+    assert.ok(content.professionRows.some((row) => row.includes('fishing') && row.includes('cooking')));
     const stats = professionStats({ fishing: { level: 11, xp: 0 } }, content);
     assert.deepEqual([stats.dexterity, stats.will, stats.strength], [10 * fishing.statPerLevel, 10 * fishing.statPerLevel, 0]);
   });
@@ -107,7 +107,7 @@ describe('Rybołówstwo through the API', () => {
   const claim = () => call('POST', '/api/hunts/claim', { cookie });
   const pantry = (view) => Object.fromEntries(view.pantry.map((good) => [good.id, good.count]));
 
-  test('the Staw with the fish the System shows, the others hidden by level; the square next to Rolnictwo, locked below level 25', async () => {
+  test('the Staw with the fish the System shows, the others hidden by level; the square next to Gotowanie (0.5.95), locked below level 25', async () => {
     await set('level = 24');
     const before = (await character()).professions;
     const locked = before.list.find((profession) => profession.id === 'fishing');
@@ -116,7 +116,7 @@ describe('Rybołówstwo through the API', () => {
     assert.deepEqual([refused.status, refused.data.error.message], [403, 'Rybołówstwo odblokujesz na poziomie postaci 25.']);
     await set('level = 25');
     const { professions } = await character();
-    assert.deepEqual(professions.rows, [['herbalism', 'mining'], ['alchemy', 'jewelcrafting'], ['fishing', 'farming'], ['cooking', 'crafting']]);
+    assert.deepEqual(professions.rows, [['herbalism', 'mining'], ['alchemy', 'jewelcrafting'], ['crafting', 'farming'], ['cooking', 'fishing']]);
     const square = professions.list.find((profession) => profession.id === 'fishing');
     assert.deepEqual([square.name, square.locked, square.level], ['Rybołówstwo', false, 1]);
     const { fishing } = professions;

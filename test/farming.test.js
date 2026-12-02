@@ -28,10 +28,10 @@ const near = (actual, expected, share) => assert.ok(Math.abs(actual - expected) 
 describe('Rolnictwo in the engine', () => {
   // The author, 16.11.2026: „Niech te nowe profesje odblokowują się tak jak
   // Górnictwo i Jubilerstwo na tym samym poziomie”.
-  test('it opens at character level 25, as Górnictwo, next to Rybołówstwo, and raises Siła and Wytrzymałość up to the 200th level', () => {
+  test('it opens at character level 25, as Górnictwo, next to Rzemiosło (0.5.95), and raises Siła and Wytrzymałość up to the 200th level', () => {
     const farming = content.professionsById.farming;
     assert.deepEqual([farming.name, farming.unlockLevel, farming.stats, farming.maxLevel, farming.masteryLevel], ['Rolnictwo', content.professionsById.mining.unlockLevel, ['strength', 'endurance'], 200, 100]);
-    assert.ok(content.professionRows.some((row) => row.includes('fishing') && row.includes('farming')));
+    assert.ok(content.professionRows.some((row) => row.includes('crafting') && row.includes('farming')));
     const stats = professionStats({ farming: { level: 11, xp: 0 } }, content);
     assert.deepEqual([stats.strength, stats.endurance, stats.dexterity], [10 * farming.statPerLevel, 10 * farming.statPerLevel, 0]);
   });
