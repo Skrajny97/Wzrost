@@ -3384,6 +3384,10 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Rzemiosło i Jubilerstwo bez wzmianek o powodzeniu (0.6.7, 2.12.2026)
+
+Autor: „Opisy w Rzemiośle i Jubilerstwie trzeba zmienić, bo przedmioty zawsze się już udają (a nie że Każdy przedmioty tej rzadkości się uda, trzeba w ogóle pominąć takie wzmianki)”. Od 0.5.98 i 0.5.99 (1401 A) każdy wyrób się udaje, więc strony nic o tym nie mówią: zniknęło „Każdy przedmiot tej rzadkości się uda.”, „Każda sztuka tej rzadkości się uda.”, „Każdy zwój się uda.” (zostaje „Zwoje nie zajmują miejsca w plecaku.”) i „Każda sztuka się udaje.” z opisu Jubilerstwa. Zdanie o szansie powodzenia wraca samo tylko przy rzadkości, która może się nie udać (`chance` poniżej 1 w danych).
+
 ## Nowa Gildia: Podbój (1415–1418, 2.12.2026)
 
 Autor: „Myślę, że brakuje jeszcze jakiejś jednej aktywności i będzie można wtedy wdrażać nowe Gildie. Chodzi o aktywność typu Podbój jakichś miejsc, terytorialnie na jakiejś osobnej mapie, gdzie jedna rzecz generuje materiały, druga części i różne takie unikalne rzeczy w wysokich stopniach rzadkości jak gildia utrzyma dane terytorium przez jakiś czas to wtedy każdy członek dostaje 1 sztukę jakiegoś materiału mitycznego nawet czy boskiego itp.” Podbój jest częścią nowego modułu gildii i trafi do gry dopiero za zgodą autora.
