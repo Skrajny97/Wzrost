@@ -17471,6 +17471,11 @@ button.tcard-slot {
   margin: 0 0 12px;
 }
 
+/* A tower's "Następny poziom" at the top of its fresh report (0.5.96). */
+.report-next-floor {
+  display: grid;
+}
+
 /* A Labirynt's fight report opened first (labyrinth.js): "Pomiń raport"
    back to the board, the box "Raport walki od razu" under it, in the
    middle, clear of the tabs on the screen's edges. */
