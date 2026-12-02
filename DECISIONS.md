@@ -3384,6 +3384,10 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Przymierze: „Wyrusz” czeka na wczytanie przymierza (0.6.0, 2.12.2026)
+
+Gracz (poz. 254) poszedł na wyprawę bez ech: „nie wczytało mi przymierza tylko wrzuciło towarzyszy”, gdy wszedł na miejsce z listu gończego i od razu stuknął „Wyrusz”. Autor: „powinno domyślnie jak jesteś w Przymierzu brać echa sprzymierzeńców”. Domyślnie już tak było (pole „Z przymierzem” zaznaczone), ale przycisk pytał o przymierze, zanim przyszła odpowiedź serwera, i wtedy wysyłał wyprawę samej postaci z towarzyszami. Teraz `along()` w `partyChoice` (`src/client/screens/combat.js`) czeka na tę odpowiedź, tak jak „Wyrusz ponownie” w raporcie.
+
 ## Kleryk w pojedynkę: „Samotność” (1406 A, 1407 B, 2.12.2026)
 
 Gracz (poz. 254) w czacie gry: Kleryk w pojedynkę nie dorównuje innym zadającym obrażenia, a boss na 250. poziomie Wieży jest dla niego nie do przejścia. Autor: „Trzeba bedzie przyjrzec sie Klerykowi zeby sobie radzil solo”.
