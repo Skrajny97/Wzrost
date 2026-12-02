@@ -33425,6 +33425,13 @@ button.core-socket:focus-visible {
   font-size: 13px;
 }
 
+/* After the siege: what it brought the guild and the character, each in a
+   line of its own under its result. */
+.siege-end-line {
+  margin: 0;
+  font-size: 15px;
+}
+
 /* The field: the court cut to the stronghold, the sections' marks over it
    in their states' colours, and their tags. */
 .siege-field-card {
