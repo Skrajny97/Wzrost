@@ -2105,6 +2105,31 @@
       "id": "0.5.97",
       "title": "Wersja 0.5.97",
       "body": "- Wieże: wchodzisz najwyżej na piętro o poziomie Twojej klasy. Wyższe piętro poczeka, aż poziom klasy do niego dorośnie.\n- Kto wszedł wyżej, wraca na najwyższe piętro, na które pozwala mu poziom klasy. Skrzynie i trofea już zdobyte zostają."
+    },
+    {
+      "id": "0.5.98",
+      "title": "Wersja 0.5.98",
+      "body": "- Rzemiosło: każdy przedmiot się udaje, w każdej rzadkości. Części już nie przepadają."
+    },
+    {
+      "id": "0.5.99",
+      "title": "Wersja 0.5.99",
+      "body": "- Jubilerstwo: każda sztuka biżuterii się udaje, w każdej rzadkości, tak jak przedmioty w Rzemiośle. Kamienie już nie przepadają."
+    },
+    {
+      "id": "0.6.0",
+      "title": "Wersja 0.6.0",
+      "body": "- Kleryk: formy wspierające zadają stworom więcej obrażeń, gdy walczą bez nikogo u boku: Cudotwórca i Arcykapłan o 25%, Święty o 75%, Prorok o 125%, Archanioł o 200%, Wieszcz o 150%, Serafin o 300%, a Wszechwidzący o 150%. Pomaga to na wyprawach bez towarzyszy i w Wieżach. Opis cechy każdej z tych form mówi to wprost.\n- Nic się nie zmienia, gdy walczysz z towarzyszami albo w drużynie, na Arenie, w wojnach gildii, z Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.\n- Przymierze: „Wyrusz” czeka, aż gra wczyta Twoje przymierze, więc echa sprzymierzeńców idą z Tobą także wtedy, gdy stukniesz od razu po wejściu na miejsce wyprawy, np. z listu gończego."
+    },
+    {
+      "id": "0.6.1",
+      "title": "Wersja 0.6.1",
+      "body": "- Kody podarunkowe mogą teraz dawać XP postaci, razem z awansami i Punktami Czasu za nie."
+    },
+    {
+      "id": "0.6.2",
+      "title": "Wersja 0.6.2",
+      "body": "- Przymierze: „Wyrusz” i „Wyrusz ponownie” zawsze biorą echa sprzymierzeńców, chyba że sam wybierzesz „Z towarzyszami”. Gdy echa nie mogą iść, bo nie udało się wczytać przymierza albo wasze poziomy klasy za bardzo się różnią, gra najpierw zapyta, czy wyruszyć bez nich."
     }
   ]
 }

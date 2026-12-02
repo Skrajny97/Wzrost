@@ -4,10 +4,11 @@
 // until the code expires. The server says which codes the account has used
 // and what time it is.
 
+import { gainXp, xpToNext } from './progression.js';
 import { nameInText } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ systemPoints?: number, timePoints?: number, gold?: number, resources?: Record<string, number> }} Rewards */
+/** @typedef {{ systemPoints?: number, timePoints?: number, gold?: number, xp?: number, resources?: Record<string, number> }} Rewards */
 /** @typedef {{ id: string, code: string, from?: string, until: string, for?: string, rewards: Rewards }} GiftCode A code of data/gift-codes.json. */
 /** @typedef {{ id: number, userId: number, key: string }} CodeCharacter */
 
@@ -63,8 +64,26 @@ export function giftRewardsText(rewards, content) {
   if (rewards.systemPoints) parts.push(`${texts.systemPoints} +${rewards.systemPoints}`);
   if (rewards.timePoints) parts.push(`${texts.timePoints} +${rewards.timePoints}`);
   if (rewards.gold) parts.push(`${texts.gold} +${rewards.gold}`);
+  if (rewards.xp) parts.push(`${texts.xp} +${String(rewards.xp).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}`);
   for (const [id, amount] of Object.entries(rewards.resources ?? {})) parts.push(`${nameInText(content.resourcesById[id].name, content)} +${amount}`);
   return parts.join(', ');
+}
+
+// The character's level and XP after a gift's character XP (`rewards.xp`,
+// since 0.6.1, the author 2.12.2026: XP given back to a player whom a bug
+// cost it), with the Time Points of the levels it brings, as an exploration
+// gives them (balance.timePoints.perLevel). Only the character's XP, never
+// the class's.
+/**
+ * @param {{ level: number, xp: number }} character
+ * @param {number} gained
+ * @param {Content} content
+ * @returns {{ level: number, xp: number, timePoints: number }}
+ */
+export function giftXp({ level, xp }, gained, content) {
+  if (!(gained > 0)) return { level, xp, timePoints: 0 };
+  const next = gainXp(level, xp, gained, (at) => xpToNext(at, content), content.balance.progression.maxLevel);
+  return { level: next.level, xp: next.xp, timePoints: next.levels * content.balance.timePoints.perLevel };
 }
 
 // The resources after a gift (`resources`: the character's stock by id).
