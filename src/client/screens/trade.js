@@ -3,7 +3,7 @@
 // players are online, at home or away (the bags stay at hand on an
 // exploration and at a profession's work). The other accepts the
 // proposal, both put their offers together (gold, items, herbs, potions,
-// materials, the minerals of Górnictwo and the camp's resources), and the
+// materials, parts, the minerals of Górnictwo and the camp's resources), and the
 // first confirmation freezes both: the other side then only accepts the
 // trade, when all of it moves at once, or rejects it. Each confirmation asks
 // first, with what goes and what comes. While the screen is open and the page is in front, it asks
@@ -109,12 +109,14 @@ export function tradeBanner() {
   return h('section', { class: 'card trade-banner', 'aria-label': t('Wymiana') }, icon('swap', { size: 22, className: 'trade-banner-icon' }), parts);
 }
 
-// The herbs, potions, materials, minerals and camp resources of an offer,
-// each with its name.
+// The herbs, potions, materials, parts, minerals and camp resources of an
+// offer, each with its name.
 const stacksOf = (offer) => [
   ...offer.herbs.map((stack) => ({ ...stack, herb: true })),
   ...offer.potions.map((stack) => ({ ...stack, potion: true })),
   ...(offer.materials ?? []).map((stack) => ({ ...stack, name: materialTitle(stack), material: true })),
+  // The Stół rozbiórki's parts (the author, 2.12.2026).
+  ...(offer.parts ?? []).map((stack) => ({ ...stack, part: true })),
   ...(offer.minerals ?? []).map((stack) => ({ ...stack, mineral: true })),
   ...(offer.resources ?? []).map((stack) => ({ ...stack, resource: true })),
   // The Spiżarnia's fish, crops and dishes (the author, 18.11.2026).
@@ -323,7 +325,7 @@ export function mountTrade(container, { backHash }) {
     ];
   }
 
-  // Herbs, potions, materials, minerals or camp resources of an offer; a
+  // Herbs, potions, materials, parts, minerals or camp resources of an offer; a
   // potion the character could not use yet says from which level of the
   // character, or of Alchemia, it may (1272).
   function stackEntry(stack, mine) {
@@ -331,6 +333,8 @@ export function mountTrade(container, { backHash }) {
       ? cardThumb(stack.face)
       : stack.material
       ? materialIcon(stack.materialId, 20)
+      : stack.part
+        ? materialIcon(stack.id, 20)
       : stack.scroll
         ? scrollArt(stack.id, 20)
       : stack.pantry
@@ -365,7 +369,7 @@ export function mountTrade(container, { backHash }) {
   }
 
   // The player's offer in a sheet: gold, the camp's resources, items from the
-  // bag (not those worn), herbs, potions, materials and minerals, saved at
+  // bag (not those worn), herbs, potions, materials, parts and minerals, saved at
   // once for the other to see.
   function editOffer() {
     const character = state.character;
@@ -396,6 +400,8 @@ export function mountTrade(container, { backHash }) {
     const potions = stackFields(character.potions ?? [], 'potion', (entry) => potionSprite(entry.id) ?? icon('flask', { size: 20 }));
     const owned = (character.crafting?.materials ?? []).map((material) => ({ id: material.key, name: materialTitle(material), count: material.count, materialId: material.materialId }));
     const materials = stackFields(owned, 'material', (entry) => materialIcon(entry.materialId, 20));
+    // The Stół rozbiórki's parts the character has.
+    const parts = stackFields((character.crafting?.parts ?? []).filter((part) => part.count > 0), 'part', (entry) => materialIcon(entry.id, 20));
     const minerals = stackFields(character.minerals ?? [], 'mineral', (entry) => mineralSprite(entry.id) ?? icon('ore', { size: 20 }));
     // The scrolls the character holds (1061).
     const scrolls = stackFields(character.scrollGoods ?? [], 'scroll', (entry) => scrollArt(entry.id, 20));
@@ -456,7 +462,7 @@ export function mountTrade(container, { backHash }) {
       let offer;
       try {
         const kept = (fields) => Object.fromEntries(fields.map((entry) => [entry.id, entry.read()]).filter(([, value]) => value > 0));
-        offer = { gold: gold.read(), resources: kept(resources), items: [...picked], herbs: kept(herbs), potions: kept(potions), materials: kept(materials), minerals: kept(minerals), pantry: kept(pantry), scrolls: kept(scrolls) };
+        offer = { gold: gold.read(), resources: kept(resources), items: [...picked], herbs: kept(herbs), potions: kept(potions), materials: kept(materials), parts: kept(parts), minerals: kept(minerals), pantry: kept(pantry), scrolls: kept(scrolls) };
         if (view.cards) {
           offer.cards = kept(cardFields.filter((entry) => entry.kind === 'card'));
           offer.effectCards = kept(cardFields.filter((entry) => entry.kind === 'effect-card'));
@@ -491,6 +497,7 @@ export function mountTrade(container, { backHash }) {
       herbs.length > 0 && section('herb', t('Zioła'), herbs.length, herbs.map((entry) => entry.element)),
       potions.length > 0 && section('potion', t('Mikstury'), potions.length, potions.map((entry) => entry.element)),
       materials.length > 0 && section('material', t('Materiały'), materials.length, materials.map((entry) => entry.element)),
+      parts.length > 0 && section('part', t('Części'), parts.length, parts.map((entry) => entry.element)),
       minerals.length > 0 && section('mineral', t('Minerały'), minerals.length, minerals.map((entry) => entry.element)),
       scrolls.length > 0 && section('scroll', t('Zwoje'), scrolls.length, scrolls.map((entry) => entry.element)),
       pantry.length > 0 && section('pantry', t('Spiżarnia'), pantry.length, pantry.map((entry) => entry.element)),

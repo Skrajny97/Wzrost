@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Części w Wymianie (0.6.12, 2.12.2026)
+
+Gracz zapytał na czacie: „Nie można już części przez trade dać?”, a autor: „dodaj części do wymiany”.
+
+1. **Części w ofercie.** Oferta w Wymianie między graczami ma nową grupę „Części”, od Ścinek po Gwiezdny odprysk, każda z liczbą sztuk, które postać ma. Części, jak materiały i minerały, nie zajmują miejsca w plecaku.
+2. **Encyklopedia.** Część z Wymiany liczy się tak, jak część kupiona na Targowisku: nie zalicza odkrycia w Encyklopedii (`foreign_stacks`, klucz `part:`). Zalicza je dopiero część zdobyta samemu.
+3. **Kod.** `parts` w `STACKS`, `FOREIGN`, `emptyOffer`, `cleanOffer` i widoku oferty w `src/server/trades.js` (kolumna `parts` postaci, jak w `src/server/market.js`), grupa „Części” w `src/client/screens/trade.js`, test „parts go in a trade too” w `test/trades.test.js`.
+
 ## Wersja 0.6.11 (2.12.2026): domknięte reguły stylów planszy Wież
 
 Przy scalaniu stylów nowej Gildii z planszą Wież (0.6.10) konflikty w `src/client/styles.css` rozwiązałem, sklejając obie strony każdego kawałka, a cztery kawałki zaczynały się w środku reguły. Cztery reguły planszy Wież straciły końcówkę i klamrę (`.tower-board-floor:focus-visible .tower-board-plate`, `.tower-board-subtitle`, `:root[data-layout='desktop'] .tower-board-view` i `:root[data-layout='desktop'] .tower-board-panel`), więc wszystko po pierwszej z nich (dalsze style Wież, plansza Gildii, Oblężenia) trafiało do jej środka i nie działało. Znalazł to agent Podboju. Wdrożenie 0.6.10 zatrzymałem, zanim weszło do gry, i od razu poszła 0.6.11 z poprawką. Test w `test/client.test.js` pilnuje teraz, że każdy blok arkusza jest domknięty. Na przyszłość: po rozwiązaniu konfliktu w CSS liczę klamry i porównuję z obiema stronami, a przy różnicy szukam przyczyny, zanim pójdę dalej.

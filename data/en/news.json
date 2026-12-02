@@ -1736,6 +1736,10 @@
     "0.6.11": {
       "title": "Version 0.6.11",
       "body": "- Look fix: the Towers board and the new Guild with its Sieges now show in full, with the right colours and layout on phones and computers."
+    },
+    "0.6.12": {
+      "title": "Version 0.6.12",
+      "body": "- Trade: you can now add crafting parts to your offer for another player too, from Scraps to Star Shard."
     }
   }
 }

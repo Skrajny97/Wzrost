@@ -254,6 +254,44 @@ describe('Wymiana', () => {
     assert.equal(ala.discovered['mineral:quartz'], undefined);
   });
 
+  // A player's question (2.12.2026: „Nie można już części przez trade
+  // dać?”) and the author's „dodaj części do wymiany”: the Stół rozbiórki's
+  // parts in the Wymiana too, out of the Encyklopedia as the minerals.
+  test('parts go in a trade too and stay out of the Encyklopedia', async () => {
+    const stock = (name, parts) => db().then((database) => database.prepare('UPDATE characters SET parts = ? WHERE name = ?').bind(JSON.stringify(parts), name).run());
+    const held = async (name) => {
+      const found = await (await db()).prepare('SELECT parts, foreign_stacks, discovered FROM characters WHERE name = ?').bind(name).first();
+      return { parts: JSON.parse(found.parts), foreign: JSON.parse(found.foreign_stacks), discovered: JSON.parse(found.discovered) };
+    };
+    await stock('Ala', { scraps: 30, amber: 2 });
+    await stock('Ola', { straps: 5 });
+    const id = await opened();
+    assert.equal((await trade(players.ala, 'offer', { id, offer: { parts: { amber: 3 } } })).data.error.code, 'not_enough');
+    assert.equal((await trade(players.ala, 'offer', { id, offer: { parts: { glass: 1 } } })).data.error.code, 'invalid_offer');
+    await trade(players.ala, 'offer', { id, offer: { parts: { scraps: 10, amber: 2 } } });
+    const offered = await trade(players.ola, 'offer', { id, offer: { parts: { straps: 4 } } });
+    assert.deepEqual(
+      offered.data.trade.theirs.parts.map((stack) => [stack.id, stack.name, stack.rarity, stack.count]),
+      [
+        ['scraps', 'Ścinki', 'common', 10],
+        ['amber', 'Bursztyn', 'legendary', 2],
+      ],
+    );
+    const locked = await trade(players.ola, 'confirm', { id, version: offered.data.trade.version });
+    const done = await trade(players.ala, 'confirm', { id, version: locked.data.trade.version });
+    assert.equal(done.data.trade.state, 'done', JSON.stringify(done.data));
+    for (const cookie of [players.ala, players.ola]) await call('GET', '/api/character', { cookie });
+    const ala = await held('Ala');
+    const ola = await held('Ola');
+    assert.deepEqual(ala.parts, { scraps: 20, straps: 4 });
+    assert.deepEqual(ola.parts, { straps: 1, scraps: 10, amber: 2 });
+    assert.deepEqual(ala.foreign, { 'part:straps': 4 });
+    assert.deepEqual(ola.foreign, { 'part:scraps': 10, 'part:amber': 2 });
+    // Ola's own Rzemienie count in the Encyklopedia, the Bursztyn from the trade does not.
+    assert.deepEqual([ola.discovered['part:straps'], ola.discovered['part:amber']], [1, undefined]);
+    assert.equal(ala.discovered['part:straps'], undefined);
+  });
+
   // The author's "Konieczne" (4.11.2026, after a player's question on the
   // chat): the camp's wood, stone and ore in the Wymiana too, as in the
   // Gildia's Wymiana.

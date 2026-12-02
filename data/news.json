@@ -2175,6 +2175,11 @@
       "id": "0.6.11",
       "title": "Wersja 0.6.11",
       "body": "- Poprawka wyglądu: plansza Wież i nowa Gildia z Oblężeniami wyświetlają się w pełni, z właściwymi kolorami i układem na telefonie i komputerze."
+    },
+    {
+      "id": "0.6.12",
+      "title": "Wersja 0.6.12",
+      "body": "- Wymiana: do oferty dla innego gracza możesz teraz dodać także części do rzemiosła, od Ścinek po Gwiezdny odprysk."
     }
   ]
 }
