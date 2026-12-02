@@ -1,0 +1,14 @@
+{
+  "id": "tower-board-outside",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game board background, a tall vertical section of a gigantic ancient stone tower seen from the front at a slight angle, the tower rising beyond the top and the bottom edge of the image, weathered grey and blue-grey stone blocks with moss and ivy, three wide stone balconies with crenellated railings stacked one above another at equal distances, each balcony with a dark arched doorway and two burning torches, thin ice-blue glowing runes carved into the stone between the balconies, a dark night sky with faint stars and drifting clouds on both sides of the tower, the tower fills the middle of the image, bright vivid colours, crisp dark outlines, seamless vertical tiling: the top edge continues exactly the bottom edge, no text, no people, no creatures",
+  "style": "src/client/art/places/tower-solo.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 25
+  },
+  "images": 1
+}

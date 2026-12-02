@@ -1,0 +1,14 @@
+{
+  "id": "tower-board-inside",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game board background seen from above at a slight angle, the inside of a gigantic hollow round stone tower, a wide spiral stone staircase winding up along the walls, three wide stone landings stacked one above another at equal distances, each landing lit by torches and marked by a glowing ice-blue rune circle on its floor, dark depths below, the stairs continuing beyond the top edge of the image, weathered grey stone walls with old banners and chains, bright vivid colours, crisp dark outlines, seamless vertical tiling: the top edge continues exactly the bottom edge, no text, no people, no creatures",
+  "style": "src/client/art/places/tower-solo.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 25
+  },
+  "images": 1
+}
