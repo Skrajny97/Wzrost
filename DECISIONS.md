@@ -3384,6 +3384,29 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.96 (2.12.2026): siła przywoływaczy z przywołańców (1392 B) i „Następny poziom” w Wieżach
+
+Autor przy 1386 B: „Każda forma która ma Przywołańców powinna mieć je silniejsze/częstsze a sama bić słabiej, jej siła ma z nich wynikać”. Na stronie ocen przyjął wariant B (1392), a A odrzucił.
+
+1. **Kogo dotyczy.** 16 form z przywołańcami: Arkanista, Druid, Arcydruid, Pradruid, Ojciec Puszczy, Stwórca Żywiołów, Mistrz Łowów, Władca Puszczy, Pan Zwierząt, Bóg Łowów, Truciciel, Nekromanta, Licz, Król Nawii, Cesarz Nawii i Miecz Niebios.
+2. **Słabsze własne ciosy.** `weaponDamage` w `data/evolutions.json` ma teraz każda z tych form. Zwykle ×0,6, Druid i Bóg Łowów ×0,75, Truciciel ×0,7, Stwórca Żywiołów ×0,85 (Demiurg dostaje 1, żeby tego nie dziedziczył), Miecz Niebios ×0,9. Nekromanta i jego dalsze formy biły już ×0,8, więc teraz ×0,48.
+3. **Silniejsi przywołańcy.** Liczby przywołańców (`power`, `charge`, `dotPower` Trującego Szlamu, `raisePower`) są częściami tego słabszego ciosu, dobranymi tak, żeby przywołaniec bił mocniej niż dotąd. Dostają też więcej HP. Trujący Szlam jako jedyny ma mniej HP (20% zamiast 30%), za to dużo mocniejszą truciznę.
+4. **Częściej i dłużej, u ośmiu form.**
+   - Mistrz Łowów: wilk co 7 ruchów zamiast co 9, stoi 6 ruchów zamiast 4.
+   - Władca Puszczy: basior co 8 zamiast co 9, stoi 7 zamiast 5.
+   - Licz: rycerz co 8 zamiast co 11, stoi 6 zamiast 4.
+   - Król Nawii: rycerze co 8 zamiast co 11, stoją 7 zamiast 5.
+   - Miecz Niebios: rycerze co 7 zamiast co 10, stoją 6 zamiast 5.
+   - Stwórca Żywiołów, Truciciel i Nekromanta: przywołaniec stoi 6 ruchów.
+5. **Pomiar** (6144 pojedynków na formę i poziom, 960 godzinnych wypraw, 64 ataki na Postrach Krainy, Wieża Solo z 8 wspinaczek):
+   - Arena w granicach mniej więcej ±3 punktów procentowych na poziomach każdej formy (wyjątki: Licz na 280. −3,8, Pan Zwierząt na 340. −3,2), a szybkość walk na wyprawach w granicach ±5% (wyjątki: Arkanista na 60. −7,8%, Licz na 246. −5,5%).
+   - Udział przywołańców w obrażeniach w pojedynkach, dziś → po zmianie: Arkanista 21–25% → 50–52%, Druid 57–58% → 66–68%, Arcydruid 72–73% → 83–84%, Pradruid 70–71% → 82–83%, Ojciec Puszczy 83–84% → 90–91%, Stwórca Żywiołów 13–14% → 32–34%, Mistrz Łowów 11% → 39–40%, Władca Puszczy 24% → 45%, Pan Zwierząt 76–78% → 86–87%, Bóg Łowów 84–86% → 88–89%, Truciciel 3% → 37%, Nekromanta 24–27% → 50–55%, Licz 23–24% → 46–47%, Król Nawii 18–19% → 49–50%, Cesarz Nawii 34% → 59–60%, Miecz Niebios 8% → 12%.
+   - Postrach Krainy u większości form w granicach ±5%. Wyjątki: Król Nawii na 340. +27%, Stwórca Żywiołów na 340. +19%, Truciciel na 75. −14%, Mistrz Łowów na 100. −12%, Cesarz Nawii −9 do −11%, Nekromanta na 100. −10%, Licz na 200. −9%.
+   - Stwórca Żywiołów i Miecz Niebios zmieniają się mniej, bo ich siła to atak obszarowy i cios dobijający, których jeden przywołaniec nie zastąpi.
+6. **Silnik.** `weaponDamage` nie zmienia już klucza sprzętu (`gearKey` w `src/engine/gear.js`), a udział broni bierze się z formy i jej wcześniejszych form (`weaponShareOf` zamiast `gearDamageOf`). Formy, które tylko biją słabiej, zachowują więc klucz swojej klasy, a z nim łupy i ekwipunek jak dotąd.
+7. **Testy:** liczby linii Nekromanty, przywołania Licza na Arenie co 8 ruchów, udział kostura Nekromanty, HP żywiołaka i szkieletu Żniwa, `weaponShareOf` w testach obrażeń broni i ekranu statystyk. Przed wdrożeniem przeszedł cały zestaw testów (3149 z 3149).
+8. **„Następny poziom” w Wieżach.** Autor (2.12.2026, na prośbę gracza (poz. 252)): „do tych wież trzeba przycisk zrobić po raporcie od razu "Następny poziom"”. Świeży raport z Wieży (ten, do którego postać właśnie weszła) ma po wygranej przycisk „Następny poziom”, a po przegranej „Spróbuj jeszcze raz”. Przycisk wchodzi do tej samej wieży na pierwsze niezdobyte piętro, a przycisk „Wróć do Wież” staje się drugorzędny. Na wyprawie przycisku nie ma, bo wtedy Wieże czekają (`src/client/screens/report.js`).
+
 ## Wersja 0.5.95 (2.12.2026): Rzemiosło i Rybołówstwo zamienione miejscami
 
 Autor (2.12.2026): „Ikonkę rzemiosła w Profesjach trzeba zamienić miejscami z ikonką Rybołówstwa”. Kafelki na ekranie Profesji (`rows` w `data/professions.json`) stoją teraz tak: Zielarstwo i Górnictwo, Alchemia i Jubilerstwo, Rzemiosło i Rolnictwo, Gotowanie i Rybołówstwo. Lista profesji w menu bocznym się nie zmienia. Testy Rybołówstwa, Rolnictwa, Gotowania i Górnictwa sprawdzają nowe rzędy.
@@ -3414,6 +3437,7 @@ Moderator (poz. 250): „Coś jest nie tak z liczem na arenie, zabijam szkieleta
 5. **Do decyzji autora, bez zmiany balansu:** dziennik walki mówi przy upadku przywołańca, kiedy umiejętność znów będzie gotowa (np. „Szkieletowy rycerz pada. Armia umarłych będzie gotowa za 10 ruchów.”), albo zasady Areny dopowiadają, że przywołaniec, który padnie, wraca dopiero z kolejnym użyciem umiejętności. Krótsze odnowienie w pojedynkach albo rycerz z HP pojedynku zmieniłyby już balans.
 6. **Testy:** `test/arena-summons.test.js`, pojedynki z ustalonymi ziarnami. Licz na 246. poziomie przeciw Pogromcy Hord: rycerz pada od pierwszego ciosu, a Licz przywołuje go znowu dokładnie w 11. ruchu po pierwszym przywołaniu (`licz-1`); w krótszym pojedynku tylko raz (`licz-0`); w 24 pojedynkach, w ataku i w obronie, przywołania przychodzą w pierwszym ruchu Licza i potem co 11 ruchów, póki trwa pojedynek, i nigdy, gdy rycerz stoi; szkielet z trucizny wstaje tylko na koniec pojedynku. Cesarz Nawii na 400. poziomie (8 pojedynków z Niepowstrzymanym): rycerz wstaje znowu w najbliższym ruchu z połową HP, dopóki trwa jego czas, a karta pokazuje to HP wobec pełnego.
 7. **Ocena autora (1386, 2.12.2026): A, B i C odrzucone.** Uwaga autora przy B: „Każda forma która ma Przywołańców powinna mieć je silniejsze/częstsze a sama bić słabiej, jej siła ma z nich wynikać”. Dalej: przegląd wszystkich form z przywołańcami i warianty, w których siła formy przechodzi z jej ciosów na przywołańców, z wynikami symulacji Areny i wypraw. Autor wybiera wariant, zanim zmiana trafi do gry.
+8. **1392 B przyjęte (0.5.96).** Rycerz Licza przychodzi co 8 ruchów zamiast co 11 i stoi 6 ruchów zamiast 4, więc w każdym z 24 pojedynków testu Areny wraca. Szczegóły w „Wersja 0.5.96”.
 
 ## Nowa Gildia: plac grodu i Oblężenia Grodów (1363–1383, 2.12.2026)
 
