@@ -3590,6 +3590,7 @@ Czwarta runda (1376–1382), pomysł autora: „Może zrobić coś w stylu Oblę
     - w środku każdy odcinek też zwinięty do jednego wiersza;
     - para w jednej linijce: odznaka, nasz członek, potem przeciwnik („Wojmira (poz. 146) – Bożydar (poz. 149)”) i sam przycisk-oko do powtórki.
 17. **1410 (2.12.2026).** Zwinięte starcia przyjęte z uwagą autora: „Okey, ale niech będzie opcja zwijania wszystkiego - wyników tury i machin również”. Zwijać się mają też „Wyniki tury”, „Machiny oblężnicze” i inne długie karty oblężenia: starcia domyślnie zwinięte, reszta domyślnie rozwinięta, a wybór gracza zapamiętany w przeglądarce.
+18. **1414 przyjęte (2.12.2026).** Każdy duży blok oblężenia się zwija („Rozkazy Twojej gildii”, „Wyniki tury” ze starciami, „Zwiad w tej turze”, „Machiny oblężnicze” / „Umocnienia”), zwinięty z jednowierszowym podsumowaniem, np. „Wyniki tury 4 · 1 odcinek padł, 2 odcinki uszkodzone”, „Machiny oblężnicze · gotowe 1 z 3”. Starcia domyślnie zwinięte, reszta rozwinięta, wybór w przeglądarce (`insight-fold-siege-<blok>`). Przy tytule „Oblężenie Grodu” przycisk „Zwiń wszystko” / „Rozwiń wszystko” (nie w stanie Sali Narad). Gałąź gildii: 64cbd2e48.
 
 ## Wersja 0.5.91 (2.12.2026): mniej legendarnych, mitycznych i boskich łupów
 

@@ -2135,6 +2135,11 @@
       "id": "0.6.3",
       "title": "Wersja 0.6.3",
       "body": "- Plecak: przedmiot, który może założyć któryś z Twoich towarzyszy, ma cztery krótkie rogi w kolorze magenty. Tym samym kolorem jest napis „Może założyć:” na kartach przedmiotów w plecaku, na Targowisku i w Skrzyni Gildii."
+    },
+    {
+      "id": "0.6.4",
+      "title": "Wersja 0.6.4",
+      "body": "- Skórki: w Sklepie Systemu w zakładce „Skórki” są teraz przyciski „Darmowe” i „Płatne”. Pod „Darmowe” po pierwszej ewolucji możesz za darmo założyć wygląd klasy sprzed ewolucji albo każdej formy, przez którą przeszła Twoja postać, i w każdej chwili go zdjąć. Zmienia się tylko wygląd.\n- Kupione skórki widać teraz także u członków przymierza w scenie Walki oraz u rywali na Arenie i w Kartach."
     }
   ]
 }
