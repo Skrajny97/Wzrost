@@ -289,7 +289,9 @@
       "Wierzchowiec zmienia tylko wygląd kupionego ze Stajni, więc kupi go postać, która ma już wierzchowca.",
       "Aura świeci wokół postaci na portrecie, na karcie postaci i w scenie Walki. Świetliste ślady zostają za postacią w scenie Walki, także za jej wierzchowcem.",
       "Chowaniec towarzyszy postaci na portrecie, na karcie postaci i w scenie Walki, także przy jej wierzchowcu. Postać ma przy sobie jednego chowańca naraz.",
-      "Skórka zmienia wygląd postaci swojej klasy przy każdej ewolucji: na portrecie, na karcie postaci, w scenie Walki i w siodle, w odcieniu skóry postaci. Zakładka Skórki jest w sklepie, gdy jest skórka dla klasy postaci."
+      "Skórka zmienia wygląd postaci swojej klasy przy każdej ewolucji: na portrecie, na karcie postaci, w scenie Walki i w siodle, w odcieniu skóry postaci.",
+      "Po pierwszej ewolucji w zakładce Skórki pod przyciskiem „Darmowe” możesz założyć wygląd klasy sprzed ewolucji albo każdej formy, przez którą przeszła Twoja postać. Kupione skórki są pod przyciskiem „Płatne”. Zmienia się tylko wygląd: nazwa klasy, statystyki i umiejętności zostają bez zmian.",
+      "Postać nosi jeden wygląd naraz: skórkę albo wygląd z ewolucji. „Zdejmij” przywraca wygląd obecnej formy."
     ]
   }
 }

@@ -117,7 +117,9 @@ import {
   TIMED_KINDS,
   timedKind,
   cosmeticsOf,
+  formLooksView,
   nameColor,
+  wornLook,
   seatLevels,
   collectorTakes,
   weekAt,
@@ -1051,8 +1053,15 @@ export function coreOf(row) {
   };
 }
 
+// How the character of a row looks wherever its portrait or figure shows,
+// to the player and to others: the outfit it wears (skórka) and its look of
+// evolution (`form`: its class's or an earlier form's id, in the Sklep
+// Systemu's Skórki), at most one of them, or neither (wornLook in the
+// engine's cosmetics.js).
+export const lookOfRow = (row) => wornLook(JSON.parse(row.cosmetics ?? '{}'), { classId: row.class_id, evolution: row.evolution ?? null }, content());
+
 export function engineCharacter(row) {
-  const outfit = row.cosmetics ? cosmeticsOf(JSON.parse(row.cosmetics), content()).outfit : null;
+  const { outfit, form } = row.cosmetics ? lookOfRow(row) : { outfit: null, form: null };
   // The Rdzeń's Artefakty and its gem work in the character's fights and
   // stats (core.js in the engine), where the Labirynt is on.
   const core = labyrinthOn() ? coreOf(row) : null;
@@ -1074,8 +1083,10 @@ export function engineCharacter(row) {
     evolution: row.evolution ?? null,
     // The professions' levels and XP (professions.js).
     professions: JSON.parse(row.professions ?? '{}'),
-    // The Sklep Systemu's skórka worn (cosmetics.js), for the fights' busts.
+    // The Sklep Systemu's skórka worn (cosmetics.js), for the fights' busts,
+    // or the look of evolution worn there (its class's or an earlier form's).
     ...(outfit && { outfit }),
+    ...(form && { form }),
     ...(core && core.absorbed.length > 0 && { core: { absorbed: core.absorbed, gem: core.gem } }),
   };
 }
@@ -1836,9 +1847,14 @@ export function characterView(player, now) {
     gold,
     systemPoints: row.system_points,
     // The Sklep Systemu (cosmetics.js): the cosmetics bought for Punkty
-    // Systemu and those worn, and whether the name shows in the frame's
-    // colour.
-    cosmetics: cosmeticsOf(cosmetics, content()),
+    // Systemu and those worn, the look of evolution worn (`form`: its
+    // class's or an earlier form's id, or null for its current form's), and
+    // whether the name shows in the frame's colour.
+    cosmetics: { ...cosmeticsOf(cosmetics, content()), ...wornLook(cosmetics, character, content()) },
+    // The looks of evolution the Skórki tab offers (formLooksView): its
+    // class's own and each form of its line, with their names and class
+    // levels; none before the first evolution.
+    formLooks: formLooksView(character, content()),
     // Punkty Czasu: 1 point skips 1 minute of a wait (time.js). One more
     // comes every `minutes` from `since`; the page counts them up the same way.
     timePoints: row.time_points,
@@ -2149,8 +2165,10 @@ export async function characterProfile(context) {
       background: view.cosmetics.background,
       aura: view.cosmetics.aura,
       pet: view.cosmetics.pet,
-      // The outfit worn (skórka), in place of its class's look.
+      // The outfit worn (skórka), in place of its class's look, or the look
+      // of evolution worn (its class's or an earlier form's id).
       outfit: view.cosmetics.outfit,
+      form: view.cosmetics.form,
       nameColor: view.nameColor,
       level: view.level,
       classLevel: view.classLevel,
@@ -2339,8 +2357,8 @@ export async function listCharacters(context) {
       appearance: row.appearance,
       skin: row.skin ?? content().defaultSkin,
       evolution: content().evolutionsById[row.evolution] ? row.evolution : null,
-      // The outfit worn (skórka), for its bust.
-      outfit: cosmeticsOf(JSON.parse(row.cosmetics ?? '{}'), content()).outfit,
+      // The outfit worn (skórka), or the look of evolution worn, for its bust.
+      ...lookOfRow(row),
       level: row.level,
       classLevel: row.class_level,
       played: row.role === 'player',

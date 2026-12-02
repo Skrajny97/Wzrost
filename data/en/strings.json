@@ -3866,5 +3866,14 @@
   "Towarzysz nie nosi przedmiotów w tym miejscu.": "The companion wears no items in this slot.",
   "Ten przedmiot towarzysz założy od poziomu klasy {level}.": "The companion can wear this item from class level {level}.",
   "Jedno zlecenie trwa najwyżej {hours} h. Tej biżuterii zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h. You can make at most {count} pieces of this jewellery in it.",
-  "Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h, so you can make at most {count} pieces in it."
+  "Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h, so you can make at most {count} pieces in it.",
+  "Twoja obecna forma.": "Your current form.",
+  "Ewolucja na {level}. poziomie klasy.": "Evolution at class level {level}.",
+  "Wygląd sprzed pierwszej ewolucji.": "Your look from before the first evolution.",
+  "Ta postać nie ma takiego wyglądu.": "This character has no such look.",
+  "Darmowe": "Free",
+  "Płatne": "Paid",
+  "brak dla tej klasy": "none for this class",
+  "Skórki darmowe i płatne": "Free and paid outfits",
+  "po ewolucji": "after evolution"
 }

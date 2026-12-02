@@ -8,7 +8,7 @@
 // fight's names and lines come from the server in it.
 
 import { createFx } from './arena-fx.js';
-import { boardArt, companionBust, companionPortrait, monsterSprite, portraitSprite, summonSprite } from './art.js';
+import { boardArt, companionBust, companionPortrait, formShown, monsterSprite, portraitSprite, summonSprite } from './art.js';
 import { classArt } from './class-art.js';
 import { h, icon } from './dom.js';
 import { manaChanges, manaStart } from './fight-mana.js';
@@ -178,13 +178,14 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
     // the monster's sprite or a summon's figure, with the level in its
     // corner; without one, the vector bust or the old line icon beside the
     // level. A character among the foes (the Arena's rival, pvp-arena.js)
-    // has its own bust too.
+    // has its own bust too, each in the outfit or the look of evolution it
+    // wears (art.js formShown).
     const person = unit.side === 'ally' || Boolean(unit.classId);
     const art = unit.summon
       ? summonSprite(unit.summon, unit.figure)
       : person
         ? ((unit.companion ? (companionPortrait(unit.classId, unit.appearance ?? 'male') ?? companionBust(unit.classId, unit.appearance ?? 'male')) : null) ??
-          portraitSprite(unit.classId, unit.appearance ?? 'male', { bust: true, skin: unit.skin, evolution: unit.evolution, outfit: unit.outfit }) ??
+          portraitSprite(unit.classId, unit.appearance ?? 'male', { bust: true, skin: unit.skin, evolution: formShown(unit), outfit: unit.outfit }) ??
           classArt(unit.classId))
         : monsterSprite(unit.monsterId);
     const card = h(

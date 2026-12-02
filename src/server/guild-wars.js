@@ -179,7 +179,9 @@ function fighterRecord(fighter, reward = null) {
     appearance: character.appearance,
     skin: character.skin,
     evolution: character.evolution ?? null,
+    // Its bust as it fought: the outfit worn, or the look of evolution worn.
     ...(character.outfit && { outfit: character.outfit }),
+    ...(character.form && { form: character.form }),
     ...(reward && reward),
   };
 }
@@ -545,6 +547,7 @@ function memberView(row) {
     skin: character.skin,
     evolution: row.evolution ?? null,
     outfit: character.outfit ?? null,
+    form: character.form ?? null,
     role: row.guild_role,
   };
 }

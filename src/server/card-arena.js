@@ -236,6 +236,9 @@ function rivalView(rival, rating) {
     appearance: rival.appearance,
     skin: character.skin,
     evolution: rival.evolution ?? null,
+    // Its bust: the outfit worn, or the look of evolution worn.
+    outfit: character.outfit ?? null,
+    form: character.form ?? null,
     rating: rival.card_rating,
     strength: deckStrength(rival.deck, content()),
     stakes: cardRatingStakes(rating, rival.card_rating, content()).attacker,

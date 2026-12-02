@@ -25,7 +25,7 @@
 // table. The words come with the server's answers (data/cards.json,
 // texts.live), the rest is the page's (t()).
 
-import { portraitSprite } from './art.js';
+import { formShown, portraitSprite } from './art.js';
 import { createCardsFx } from './cards-fx.js';
 import { deckSlotsRow, loadDecks } from './deck-slots.js';
 import { h, icon } from './dom.js';
@@ -79,7 +79,7 @@ function take(answer) {
 }
 
 // A character's bust, as the Arena's rivals show it.
-const bust = (person) => portraitSprite(person.classId, person.appearance, { bust: true, skin: person.skin, evolution: person.evolution ?? undefined }) ?? icon(person.classId, { size: 32 });
+const bust = (person) => portraitSprite(person.classId, person.appearance, { bust: true, skin: person.skin, evolution: formShown(person), outfit: person.outfit }) ?? icon(person.classId, { size: 32 });
 const button = (label, kind, run, { disabled = false } = {}) =>
   h('button', { type: 'button', class: `button button--${kind}`, text: label, disabled, onClick: (event) => withButton(event.currentTarget, run) });
 const goldText = (gold) => t('{gold} zł', { gold: formatNumber(gold) });
@@ -1006,7 +1006,7 @@ export function mountDuel(holder, { cardFace, redrawRow = null, onLayout = () =>
       h(
         'section',
         { class: 'card cards-hero cards-hero--compact' },
-        h('span', { class: 'cards-hero-portrait' }, portraitSprite(self.classId, self.appearance, { bust: true, skin: self.skin, evolution: self.evolution ?? undefined }) ?? icon(self.classId, { size: 40 })),
+        h('span', { class: 'cards-hero-portrait' }, portraitSprite(self.classId, self.appearance, { bust: true, skin: self.skin, evolution: formShown(self), outfit: self.outfit }) ?? icon(self.classId, { size: 40 })),
         h('div', { class: 'cards-hero-text' }, h('p', { class: 'cards-hero-label', text: t('Karta bohatera: {title}', { title: self.className }) }), skill && h('p', { class: 'cards-hero-skill', text: skill.name })),
       ),
       h('p', { class: 'muted cards-skill-text', text: skill?.text ?? '' }),
