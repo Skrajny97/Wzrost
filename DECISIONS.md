@@ -3384,7 +3384,7 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
-## Przymierze: echa domyślnie, a bez nich tylko z wyboru gracza albo po pytaniu (2.12.2026)
+## Przymierze: echa domyślnie, a bez nich tylko z wyboru gracza albo po pytaniu (0.6.2, 2.12.2026)
 
 Gracz (poz. 254), Kleryk z 276. poziomem klasy: „Straciłem 6mln expa bo nie wczytało mi przymierza tylko wrzuciło towarzyszy jak kliknąłem kolejną bitwę”. Autor: „powinno domyślnie jak jesteś w Przymierzu brać echa sprzymierzeńców”, „kliknięcie kolejna bitwa, wyprawa i wszystko ma dawać to domyślnie albo pytać” i „Wyrusz ponownie nie wczytało Przymierza”.
 
@@ -3402,7 +3402,7 @@ Gracz (poz. 254), Kleryk z 276. poziomem klasy: „Straciłem 6mln expa bo nie w
 
 Gracz (poz. 254) poszedł na wyprawę bez ech: „nie wczytało mi przymierza tylko wrzuciło towarzyszy”, gdy wszedł na miejsce z listu gończego i od razu stuknął „Wyrusz”. Autor: „powinno domyślnie jak jesteś w Przymierzu brać echa sprzymierzeńców”. Domyślnie już tak było (pole „Z przymierzem” zaznaczone), ale przycisk pytał o przymierze, zanim przyszła odpowiedź serwera, i wtedy wysyłał wyprawę samej postaci z towarzyszami. Teraz `along()` w `partyChoice` (`src/client/screens/combat.js`) czeka na tę odpowiedź, tak jak „Wyrusz ponownie” w raporcie. *Przyczynę z „Wyrusz ponownie” i całą zasadę opisuje wpis „Przymierze: echa domyślnie, a bez nich tylko z wyboru gracza albo po pytaniu”.*
 
-Autor potem: „Wyrusz ponownie nie wczytało Przymierza, zle zrozumiales” i „kliknięcie kolejna bitwa, wyprawa i wszystko ma dawać to domyślnie albo pytać”. Przegląd wszystkich przycisków wyjścia na wyprawę (wszędzie domyślnie przymierze, a gdy echa nie mogą iść, gra pyta) jest w toku.
+Autor potem: „Wyrusz ponownie nie wczytało Przymierza, zle zrozumiales” i „kliknięcie kolejna bitwa, wyprawa i wszystko ma dawać to domyślnie albo pytać”. Przegląd wszystkich przycisków wyjścia na wyprawę zrobiony w 0.6.2: zob. „Przymierze: echa domyślnie, a bez nich tylko z wyboru gracza albo po pytaniu” wyżej.
 
 **Zwrot XP (0.6.1).** Autor: „możesz wrócić graczowi z tym problemem exp”. Kody podarunkowe mogą dawać XP postaci (`rewards.xp`, `giftXp` w `src/engine/gift-codes.js`: z awansami i Punktami Czasu za nie, nigdy XP klasy). Kod ECHA jest tylko dla postaci gracza (poz. 254) (w danych skrót imienia), do końca 16.12.2026, i daje 6 646 639 XP: najwięcej, ile omdlenie zabiera na 254. poziomie (połowa XP poziomu), bo gracz pisał o „6mln”. Kod przekazuje mu autor.
 

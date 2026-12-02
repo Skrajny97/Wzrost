@@ -1696,6 +1696,10 @@
     "0.6.1": {
       "title": "Version 0.6.1",
       "body": "- Gift codes can now give character XP, together with the levels and Time Points it brings."
+    },
+    "0.6.2": {
+      "title": "Version 0.6.2",
+      "body": "- Pact: “Set out” and “Set out again” always take your allies' echoes unless you choose “With companions” yourself. When the echoes cannot go, because the pact could not be loaded or your class levels differ too much, the game asks first whether to set out without them."
     }
   }
 }
