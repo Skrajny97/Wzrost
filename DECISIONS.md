@@ -3384,6 +3384,18 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nowe Wieże: przebudowa (2.12.2026, w toku)
+
+Moderator (poz. 257) w czacie gry: „Solo jest za latwa, za to drużynowa lekko za trudna”. Dochodzi w Wieży Solo do pięter około 425. poziomu, a przedmiotów stamtąd „nie założy przez rok”. Autor najpierw: „i poziom trudności do podwyższenia”, a potem: „Trzeba zrobić w ogóle rework tych Wież - niech nie beda uzaleznione od krain, ale niech idą w nieskończoność, coraz trudniejsze, z roznymi stworami na roznych poziomach, nie tylko elity i czempiony a wszystko w roznych kombinacjach, minimum 1000 stopni i co jakiś czas dodawane nowe tylko trudne i z lepszymi nagrodami”.
+
+1. **Pytania na stronie ocen (1393–1396):**
+   - 1393: stały skład piętra z całego Bestiariusza, z elitami i czempionami w różnych połączeniach (A), albo skład losowany przy każdym wejściu (B);
+   - 1394: wszyscy od 1. piętra (A) albo od piętra zgodnego z dzisiejszym wynikiem (B);
+   - 1395: przedmioty na poziomie postaci, rzadsze im wyżej (A), albo jak dziś na poziomie piętra (B);
+   - 1396: 1000 pięter na start i co miesiąc 100 nowych, same (A), albo nowe ręcznie z aktualizacjami (B).
+2. **Trudność.** Pomiar dzisiejszych Wież i 2–3 krzywe trudności nowych pięter z wynikami symulacji (do którego piętra dochodzi postać na danym poziomie, sama i w przymierzu) trafią na stronę ocen jako osobne pytanie. Potem makiety ekranu Wież.
+3. **Wieża Przymierzy** ma mieć te same piętra co Wieża Solo, a stwory rosną w niej z liczbą walczących, jak dziś.
+
 ## Wersja 0.5.96 (2.12.2026): siła przywoływaczy z przywołańców (1392 B) i „Następny poziom” w Wieżach
 
 Autor przy 1386 B: „Każda forma która ma Przywołańców powinna mieć je silniejsze/częstsze a sama bić słabiej, jej siła ma z nich wynikać”. Na stronie ocen przyjął wariant B (1392), a A odrzucił.
