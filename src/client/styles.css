@@ -32874,6 +32874,9 @@ button.core-socket:focus-visible {
 }
 
 .tower-board-floor:focus-visible .tower-board-plate {
+  outline: 2px solid var(--system);
+  outline-offset: 2px;
+}
 
 /* The Gildia as a board (guild-board.js, 1348 A; GUILD_BOARD): the guild's
    name and the Sława tygodnia over the court, as the Osada's title over its
@@ -33253,6 +33256,13 @@ button.core-socket:focus-visible {
 
 .tower-board-subtitle {
   margin: 12px 0 4px;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 
 /* The camp's tones and the light of the hour in Poland, as on the Osada's
    board (the author: the boards' saturation and their day and night as in
@@ -33341,6 +33351,9 @@ button.core-socket:focus-visible {
     'board head'
     'board side';
   grid-template-rows: auto 1fr;
+  gap: 16px 20px;
+  align-items: start;
+}
 
 .guild-board-list ul {
   display: flex;
@@ -35037,6 +35050,7 @@ button.siege-tag {
 
 :root[data-layout='desktop'] .tower-board-panel {
   display: block;
+}
 
 /* The field's column stays in sight under the top bar while the orders,
    the results and the machines scroll by beside it, the field as big as

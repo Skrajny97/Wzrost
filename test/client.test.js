@@ -373,6 +373,31 @@ test('every sprite on the list has its file at its size, and every class has its
   }
 });
 
+// Every block of the stylesheet closed where it ends: a rule cut short (as
+// four of the Wieże's board were when the new Gildia's styles went in, in
+// 0.6.10) takes every rule after it inside itself, and none of them works.
+test('every block of styles.css is closed', () => {
+  const css = readFileSync(join(CLIENT, 'styles.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '))
+    .replace(/'[^'\n]*'|"[^"\n]*"/g, (text) => text.replace(/[{}]/g, ' '));
+  const open = [];
+  let line = 1;
+  for (const char of css) {
+    if (char === '\n') line += 1;
+    else if (char === '{') open.push(line);
+    else if (char === '}') assert.ok(open.pop() !== undefined, `line ${line}: a } with no {`);
+  }
+  assert.deepEqual(open, [], `blocks opened at lines ${open.join(', ')} are never closed`);
+  // A rule's declarations end before the next rule starts: no selector
+  // opens a block inside another style rule's declarations.
+  const lines = css.split('\n');
+  for (const [index, text] of lines.entries()) {
+    if (!/^\S.*\{\s*$/.test(text) || text.startsWith('@')) continue;
+    const next = lines.slice(index + 1).find((one) => one.trim() !== '');
+    assert.ok(next === undefined || !/^\S.*\{\s*$/.test(next) || next.startsWith('@'), `line ${index + 1}: „${text.trim()}” has a rule right inside it`);
+  }
+});
+
 // The Walka scene's riding (scenes.js ride): each mount's trot is a row of
 // frames with the saddle's place in each, and the rider follows it with the
 // keyframes for that many frames.
