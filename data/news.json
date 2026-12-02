@@ -2120,6 +2120,11 @@
       "id": "0.6.0",
       "title": "Wersja 0.6.0",
       "body": "- Kleryk: formy wspierające zadają stworom więcej obrażeń, gdy walczą bez nikogo u boku: Cudotwórca i Arcykapłan o 25%, Święty o 75%, Prorok o 125%, Archanioł o 200%, Wieszcz o 150%, Serafin o 300%, a Wszechwidzący o 150%. Pomaga to na wyprawach bez towarzyszy i w Wieżach. Opis cechy każdej z tych form mówi to wprost.\n- Nic się nie zmienia, gdy walczysz z towarzyszami albo w drużynie, na Arenie, w wojnach gildii, z Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.\n- Przymierze: „Wyrusz” czeka, aż gra wczyta Twoje przymierze, więc echa sprzymierzeńców idą z Tobą także wtedy, gdy stukniesz od razu po wejściu na miejsce wyprawy, np. z listu gończego."
+    },
+    {
+      "id": "0.6.1",
+      "title": "Wersja 0.6.1",
+      "body": "- Kody podarunkowe mogą teraz dawać XP postaci, razem z awansami i Punktami Czasu za nie."
     }
   ]
 }
