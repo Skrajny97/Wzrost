@@ -1,0 +1,28 @@
+# Whether the game's service account may read Google Play's orders yet
+# (tools/play-check.mjs): run on a push of the check to the work branch,
+# and again with "Re-run" (or the API's rerun) while Google's permissions
+# settle. Prints the account's address and Google's answers, never the key.
+name: Sprawdzenie Google Play
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/play-check.mjs, .github/workflows/play-check.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pytanie do Google Play
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+        run: node tools/play-check.mjs

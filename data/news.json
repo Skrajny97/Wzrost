@@ -2145,6 +2145,21 @@
       "id": "0.6.5",
       "title": "Wersja 0.6.5",
       "body": "- Kamienny Tron: czempion Stolem bije mocniej, ale ma mniej zdrowia. Walka z nim jest krótsza i groźniejsza, mniej więcej tak jak z Gryfem.\n- Portal Materiałów: każdy materiał pochodzi teraz od stworów z całej krainy stopnia, więc żaden stopień nie daje już dużo częściej legendarnych, mitycznych i boskich materiałów niż inne."
+    },
+    {
+      "id": "0.6.6",
+      "title": "Wersja 0.6.6",
+      "body": "- Nowe Wieże: idą w górę bez końca. Każde piętro ma stały skład od 2 do 5 stworów z całego Bestiariusza, taki sam dla wszystkich. Co 10. piętro czeka elita, co 25. czempion, a co 100. kilku czempionów naraz. Na start jest 1000 pięter, a z początkiem każdego miesiąca dochodzi 100 nowych, trudniejszych i z lepszymi nagrodami.\n- Wszyscy zaczynają Wieże od nowa, od 1. piętra w obu wieżach. Skrzynie i trofea czempionów z pięter zdobędziesz jeszcze raz.\n- Wieże to teraz osobna plansza: wysoka wieża, na której widać Twoje piętro, elity, czempionów i skrzynie. Stuknij piętro, żeby zobaczyć, kto na nim czeka i co zgarniesz za wygraną.\n- Przedmioty z Wież mają poziom Twojej postaci. Im wyższe piętro, tym częściej trafiają się rzadsze przedmioty i materiały.\n- Wieża Przymierzy ma te same piętra co Wieża Solo, ale osobny postęp. Stwory rosną w niej wolniej niż dotąd: są 1,5 raza silniejsze, gdy walczycie we dwoje, i 2 razy, gdy we troje.\n- Wieże nie zależą już od poziomu klasy. Stwór z Wieży trafia do Bestiariusza, gdy Twoja postać ma już poziom jego krainy.\n- Próba gildii „Wygraj w Wieżach” liczy teraz każdą wygraną w Wieżach.\n- Towarzysze: na stronie towarzysza zajęte miejsce dostaje magentowe rogi, gdy w plecaku masz dla niego coś lepszego."
+    },
+    {
+      "id": "0.6.7",
+      "title": "Wersja 0.6.7",
+      "body": "- Rzemiosło i Jubilerstwo: krótsze opisy, bez zbędnych wzmianek o tym, czy wyrób się uda. Każdy przedmiot i każda sztuka biżuterii zawsze wychodzą."
+    },
+    {
+      "id": "0.6.8",
+      "title": "Wersja 0.6.8",
+      "body": "- Zagrożenie przed wyprawą nie skacze już przy tym samym składzie: awans, ulepszenie czy mikstura mniej zmieniają je tylko o tyle, o ile naprawdę zmieniają ryzyko. Przy tej wersji część ocen zmieni się jeden raz."
     }
   ]
 }

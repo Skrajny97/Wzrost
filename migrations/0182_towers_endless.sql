@@ -1,0 +1,12 @@
+-- The endless Wieże (2.12.2026; DECISIONS.md, „Nowe Wieże: przebudowa”),
+-- 1394 A: everyone starts the new towers from floor 1, and the floors'
+-- chests and champions' trophies can be won again (the author: „wszyscy
+-- zaczynają nowe Wieże od 1. piętra, a skrzynie i trofea z pięter da się
+-- zdobyć od nowa”). Every character's record of both towers starts anew:
+-- no floor won, no chest or trophy taken, in the Wieża Solo and in the
+-- Wieża Przymierzy (the floors are new: none of the old ones is the same).
+-- What the towers gave stays with the characters, and the reports of the
+-- fights stay in the Dziennik. The version goes up, as in 0181, so a
+-- request that read a character before writes nothing over its new record
+-- (atomic.js).
+UPDATE characters SET towers = '{}', version = version + 1 WHERE towers <> '{}';

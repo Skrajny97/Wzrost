@@ -1,27 +1,29 @@
 // The Wieże Systemu (data/towers.json, src/engine/towers.js; DECISIONS.md,
-// "Wieże Systemu i Gildia"), from character level 50: the Wieża Solo and
-// the Wieża Drużyn. An entry is one fight on a floor the player picks, up
-// to the one above the highest it has won in that tower, whatever its
-// level (towerTop; floor 1 is of level 50), with its report at once. The
-// entries have no daily limit since 0.5.93 (the author, 2.12.2026: "W
-// wieżach usuń dzienny limit wejść."; before, 15 a day for both towers
-// together). The climb does not
-// keep the character from anything (the author: "wspinaczka nie zajmuje
-// postaci"): it goes in also while it works in a profession, at full HP and
-// with no potions, and its HP stays as it was, unless a new level heals it.
-// Not while it is on an exploration, nor before its report is claimed: the
-// report is made with the character as it is then (the author: "by nie
-// można było robić natychmiastowych Wież w trakcie Wypraw (bo może to
-// zmienić stan Postaci przed ukończeniem Wyprawy)"). A win pays as a fight of an exploration and writes the
-// creatures into the Bestiariusz; a floor of every chestEvery won the
-// first time in a tower brings the tower's chest, and a champion's floor
-// won the first time there its trophy (483 A). Everything is saved in
-// one batch only while the character is as read (atomic.js).
+// "Wieże Systemu i Gildia" and "Nowe Wieże: przebudowa"), from character
+// level 50: the Wieża Solo and the Wieża Przymierzy, both on the same
+// endless floors, each with its own climb (1400 B). An entry is one fight on
+// the first floor not won yet in that tower (towerTop), whatever the
+// character's level and class level (1398 A: no cap since the rework), with
+// its report at once, up to the floors open at the moment (towerOpenFloors,
+// 1396 A: a hundred more every month). The entries have no daily limit
+// since 0.5.93 (the author, 2.12.2026: "W wieżach usuń dzienny limit
+// wejść."). The climb does not keep the character from anything (the
+// author: "wspinaczka nie zajmuje postaci"): it goes in also while it works
+// in a profession, at full HP and with no potions, and its HP stays as it
+// was, unless a new level heals it. Not while it is on an exploration, nor
+// before its report is claimed: the report is made with the character as it
+// is then (the author: "by nie można było robić natychmiastowych Wież w
+// trakcie Wypraw (bo może to zmienić stan Postaci przed ukończeniem
+// Wyprawy)"). A win pays as a fight of an exploration and writes into the
+// Bestiariusz the creatures of the lands the character's level has reached
+// (towerMet, 1399 A); a floor of every chestEvery won the first time in a
+// tower brings the tower's chest, and a champion's floor won the first time
+// there a champion's trophy (483 A). Everything is saved in one batch only
+// while the character is as read (atomic.js).
 
 import {
   addQuestProgress,
   applyHunt,
-  areaDangers,
   areasOpened,
   autoEquip,
   bagCapacity,
@@ -40,11 +42,16 @@ import {
   makeArtifact,
   partyFits,
   sellPrice,
-  towerArea,
+  towerChestFloor,
   towerFight,
+  towerFloor,
   towerGold,
-  towerLevel,
+  towerMet,
+  towerNextFloors,
+  towerOpenFloors,
+  towerStrength,
   towerTop,
+  towerTrophyFloor,
   trialTowerFloor,
 } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
@@ -88,9 +95,10 @@ function requireUnlocked(row) {
 // The character's record of the towers: the highest floor won in each
 // tower, the floors whose chest it has taken there and the champions'
 // floors it has won there, whose trophy comes only with the first win (the
-// author: 483 A; a record from before has none, so each champion's floor
-// brings its trophy once more). A record from before 0.5.93 also has the
-// day and the entries used on it, which nothing reads any more.
+// author: 483 A). The rework of 2.12.2026 started every record anew (1394 A,
+// migrations/0182_towers_endless.sql), so every chest and trophy can be won
+// again. A record from before 0.5.93 also has the day and the entries used
+// on it, which nothing reads any more.
 function recordOf(row) {
   let stored;
   try {
@@ -101,33 +109,29 @@ function recordOf(row) {
   return { best: stored.best ?? {}, chests: stored.chests ?? {}, champions: stored.champions ?? {} };
 }
 
-// Who climbs a tower beside the character: in the Wieża Drużyn the other
-// players of its Drużyna first, as they are, those whose class levels fit
-// with its own (engine partyFits: since 1.12.2026 a member out of that
+// Who climbs a tower beside the character: in the Wieża Przymierzy the
+// other players of its Drużyna first, as they are, those whose class levels
+// fit with its own (engine partyFits: since 1.12.2026 a member out of that
 // range stays in the party, and goes along neither on a trip nor here;
-// parties.js), then its companions in the
-// places left (a wounded one too: the tower takes nobody's HP), up to the
-// most fighters of `size`; in the Wieża Solo nobody. Since 10.11.2026 the
-// character goes in with its companions alone too (the author: „Wieża
-// Drużyn niech będzie możliwa także z towarzyszami.”): the tower asks only
-// for the fewest fighters of `size` on its side, players and companions
-// together, and the fewest players of `members`, itself counted; before,
-// two players of a Drużyna at least, and the companions only filled the
-// places left. The creatures' strength still grows with every fighter
-// (towerFight in the engine). `top` is the highest floor open (one above
-// the highest the character has won in this tower), `missing` why the
-// tower is shut.
-async function climbersFor(db, player, tower) {
+// parties.js), then its companions in the places left (a wounded one too:
+// the tower takes nobody's HP), up to the most fighters of `size`; in the
+// Wieża Solo nobody. Since 10.11.2026 the character goes in with its
+// companions alone too (the author: „Wieża Drużyn niech będzie możliwa
+// także z towarzyszami.”): the tower asks only for the fewest fighters of
+// `size` on its side, players and companions together, and the fewest
+// players of `members`, itself counted. The creatures' strength grows with
+// every fighter (towerFighters in the engine). `top` is the floor the climb
+// goes on at (one above the highest the character has won in this tower),
+// `missing` why the tower is shut: its floor not open yet (`shut`, 1396 A),
+// or too few beside the character. No class level holds the climb back
+// since the rework (1398 A; from 0.5.97 a floor waited until the class
+// level reached its level).
+async function climbersFor(db, player, tower, now) {
   const row = player.row;
   const top = towerTop(recordOf(row).best[tower.id]);
-  // Since 0.5.97 no floor above the character's class level (the author,
-  // 2.12.2026: „trzeba zrobić że Wieże teraz maks do poziomu klasy”, „na
-  // szybko”, after floors far above it filled players' Encyklopedia): the
-  // floor waits until the class level reaches the floor's level.
-  const topLevel = towerLevel(top, content());
-  const capped = topLevel > row.class_level ? t('Piętro {floor} ma poziom {level}. Wejdziesz na nie od {level}. poziomu klasy.', { floor: top, level: topLevel }) : null;
+  const shut = top > towerOpenFloors(now, content()) ? t('Piętro {floor} jeszcze się nie otworzyło. Nowe piętra dochodzą z początkiem każdego miesiąca.', { floor: top }) : null;
   const [least, most] = tower.size;
-  if (most === 1) return { partners: [], companions: [], top, capped, missing: capped };
+  if (most === 1) return { partners: [], companions: [], top, shut, missing: shut };
   const party = tower.members[1] > 1 ? await partyOf(db, row.id) : null;
   const others = party
     ? (await Promise.all(party.memberIds.filter((id) => id !== row.id).map((id) => loadCharacter(db, id)))).filter((other) => other && partyFits(row.class_level, other.row.class_level, content()))
@@ -146,20 +150,55 @@ async function climbersFor(db, player, tower) {
             count: least - 1,
           })
         : null;
-  return { partners, companions, top, capped, missing: capped ?? missing };
+  return { partners, companions, top, shut, missing: shut ?? missing };
 }
 
-// The towers for the page: the order of the
-// inner regions the floors go through, what a win pays (the gold of each
-// floor up to the highest open, the materials' pieces and their rarities
-// by the floor's level, the chance of an item), and each tower with its
-// highest floor open, the highest won, the chests taken, the champions'
-// floors won (their trophies taken) and who climbs with the character.
+// A floor as the page shows it, the same for everyone (1393 A): its number,
+// its creatures' level, its kind (regular, elite, champion or boss, with
+// several champions), the System's strength there, its creatures with
+// their names and levels, an elite and a champion marked, whether its first
+// win in a tower brings the tower's chest and its champions' trophies, and
+// the gold a win pays a character of class level `classLevel`.
+function floorView(floor, classLevel) {
+  const game = content();
+  const plan = towerFloor(floor, game);
+  return {
+    floor,
+    level: plan.level,
+    kind: plan.kind,
+    strength: Math.round(towerStrength(floor, game) * 100) / 100,
+    members: plan.encounter.members.map((member) => ({
+      monsterId: member.monsterId,
+      name: game.monstersById[member.monsterId].name,
+      level: member.level,
+      elite: Boolean(member.elite),
+      champion: Boolean(member.champion),
+    })),
+    chest: towerChestFloor(floor, game),
+    trophy: towerTrophyFloor(floor, game),
+    gold: towerGold(floor, game, classLevel),
+  };
+}
+
+// The floors open at `now` (1396 A), and the next ones with the moment they
+// open.
+const openView = (now) => ({ floors: towerOpenFloors(now, content()), next: towerNextFloors(now, content()) });
+
+// The towers for the page: what a win pays (the gold of each floor up to
+// the highest the character climbs at, the materials' pieces and the
+// rarities of a piece and of an item by the floor, the chance of an item),
+// how the floors go (an elite every eliteEvery floor, a champion every
+// championEvery, several every bossEvery, a chest every chestEvery, the
+// floors' level from which a champion leaves its trophy), the floors open,
+// and each tower with the floor its climb goes on at (`top`, and `next`,
+// that floor as floorView shows it), the highest won, the chests taken, the
+// champions' floors won (their trophies taken) and who climbs with the
+// character.
 async function towersView(db, player, now) {
   const row = player.row;
   const record = recordOf(row);
-  const { towers, chestEvery, loot } = rules();
-  const climbs = await Promise.all(towers.map((tower) => climbersFor(db, player, tower)));
+  const { towers, chestEvery, loot, floors } = rules();
+  const climbs = await Promise.all(towers.map((tower) => climbersFor(db, player, tower, now)));
   const top = Math.max(1, ...climbs.map((climbers) => climbers.top));
   return {
     loot: {
@@ -167,24 +206,30 @@ async function towersView(db, player, now) {
       pieces: loot.materials.pieces,
       rarities: loot.materials.rarities,
       itemChance: loot.itemChance,
+      items: loot.items,
     },
     chestEvery,
     firstFloorLevel: rules().firstFloorLevel,
+    levelCap: rules().levelCap,
     // The floors' level from which a champion leaves its trophy (trophiesAt
     // in src/engine/crafting.js).
     trophiesFrom: content().balance.rewards.trophiesFrom ?? 0,
-    strength: rules().strength,
-    eliteEvery: rules().floors.eliteEvery,
-    eliteLapEvery: rules().floors.eliteLapEvery,
-    championEvery: rules().floors.championEvery,
-    cycle: content().areas.map((area) => ({ id: area.id, name: area.name, regionName: area.regionName, elite: Boolean(area.elite), champion: Boolean(area.champion) })),
+    eliteEvery: floors.eliteEvery,
+    championEvery: floors.championEvery,
+    bossEvery: floors.bossEvery,
+    perFighter: rules().perFighter,
+    open: openView(now),
     towers: towers.map((tower, index) => {
       const climbers = climbs[index];
       return {
         id: tower.id,
         name: tower.name,
         place: tower.place ?? null,
+        // The fewest and the most fighters on the character's side, itself
+        // counted (the board shows the creatures' strength with them).
+        size: tower.size,
         top: climbers.top,
+        next: floorView(climbers.top, row.class_level),
         best: record.best[tower.id] ?? 0,
         chests: record.chests[tower.id] ?? [],
         champions: record.champions[tower.id] ?? [],
@@ -202,10 +247,32 @@ export async function getTowers(context) {
   return json({ towers: await towersView(context.env.DB, player, context.now) });
 }
 
-// { tower, floor? }: an entry, on the first floor not won yet. The report comes at once; the character's
-// gains, the chest's item (worn at once in an empty slot, else in the bag,
-// where the scrapper buys the weakest items that do not fit, as after an
-// exploration), the Bestiariusz and the quests are saved with the entry.
+// The most floors one asking for them gets (getTowerFloors).
+export const FLOORS_AT_ONCE = 100;
+
+// GET /api/towers/floors?from=&to=: the floors from `from` to `to` as
+// floorView shows them, for the board of the Wieże, at most FLOORS_AT_ONCE
+// of them and none above those open, with the floors open. Without `to`, as
+// many as may come from `from`.
+export async function getTowerFloors(context) {
+  const { player } = await requirePlayer(context);
+  requireUnlocked(player.row);
+  const now = context.now;
+  const open = towerOpenFloors(now, content());
+  const query = new URL(context.request.url).searchParams;
+  const from = query.has('from') ? Number(query.get('from')) : 1;
+  const to = query.has('to') ? Number(query.get('to')) : Math.min(open, from + FLOORS_AT_ONCE - 1);
+  if (![from, to].every(Number.isInteger) || from < 1 || to < from || to > open || to - from + 1 > FLOORS_AT_ONCE) {
+    throw new ApiError(400, 'invalid_floors', t('Podaj piętra od 1 do {open}, najwyżej {most} naraz.', { open, most: FLOORS_AT_ONCE }));
+  }
+  return json({ floors: Array.from({ length: to - from + 1 }, (_, index) => floorView(from + index, player.row.class_level)), open: openView(now) });
+}
+
+// { tower, floor? }: an entry, on the first floor not won yet. The report
+// comes at once; the character's gains, the chest's item (worn at once in
+// an empty slot, else in the bag, where the scrapper buys the weakest items
+// that do not fit, as after an exploration), the Bestiariusz and the quests
+// are saved with the entry.
 export async function enterTower(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -217,8 +284,8 @@ export async function enterTower(context) {
   const tower = rules().towers.find((one) => one.id === body.tower);
   if (!tower) throw new ApiError(400, 'invalid_tower', 'Wybierz wieżę.');
   const record = recordOf(row);
-  const climbers = await climbersFor(db, player, tower);
-  if (climbers.capped) throw new ApiError(409, 'class_level', climbers.capped);
+  const climbers = await climbersFor(db, player, tower, now);
+  if (climbers.shut) throw new ApiError(409, 'not_open', climbers.shut);
   if (climbers.missing) throw new ApiError(409, 'no_party', climbers.missing);
   // Always the first floor not won yet, never one lower or higher (the
   // author, 7.11.2026: "stopień po prostu masz konkretny i nie mozesz zejsc
@@ -229,13 +296,13 @@ export async function enterTower(context) {
   const character = engineCharacter(row);
   const equipped = equippedItems(player);
   const taken = record.chests[tower.id] ?? [];
-  const chest = floor % rules().chestEvery === 0 && !taken.includes(floor);
+  const chest = towerChestFloor(floor, content()) && !taken.includes(floor);
   // A champion's trophy only at the first win of its floor in this tower.
   const beaten = record.champions[tower.id] ?? [];
   const championTrophy = !beaten.includes(floor);
-  const area = towerArea(floor, content());
-  // The Encyklopedia's trophies for the creatures of the floor's region.
-  const trophies = trophiesFor(player, now, areaDangers(area, content()).map((danger) => danger.monsterId));
+  // The Encyklopedia's trophies for the floor's creatures.
+  const fought = towerFloor(floor, content()).encounter.members.map((member) => member.monsterId);
+  const trophies = trophiesFor(player, now, fought);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   // The week of the year of the entry (weeks.js).
   const hunt = towerFight({ character, equipped, name: row.name, floor, seed, partners: climbers.partners, companions: climbers.companions, trophies, chest, championTrophy, week: weekFor(row, now) }, content());
@@ -266,7 +333,7 @@ export async function enterTower(context) {
   const overflow = sold.length > 0 ? { capacity, count: sold.length, gold: sold.reduce((sum, index) => sum + sellPrice(candidates[index], content(), sellBonus), 0), sold: soldFound } : null;
 
   const report = {
-    ...huntReport({ hunt, applied, character, areaId: area.id, startedAt: now, endsAt: now, autoEquipped, overflow }, content()),
+    ...huntReport({ hunt, applied, character, areaId: hunt.areaId, startedAt: now, endsAt: now, autoEquipped, overflow }, content()),
     kind: 'tower',
     resultText: hunt.tower.text,
     tower: {
@@ -274,6 +341,7 @@ export async function enterTower(context) {
       name: tower.name,
       floor,
       level: hunt.tower.level,
+      floorKind: hunt.tower.kind,
       won,
       chest: hunt.tower.chest,
       lootItem: hunt.tower.lootItem,
@@ -315,8 +383,11 @@ export async function enterTower(context) {
     chests: { ...record.chests, [tower.id]: won && chest ? [...taken, floor].sort((a, b) => a - b) : taken },
     champions: { ...record.champions, [tower.id]: won && hunt.tower.champion && championTrophy ? [...beaten, floor].sort((a, b) => a - b) : beaten },
   };
-  // The creatures fought join those the character has met (the Bestiariusz).
-  const met = [...new Set([...JSON.parse(row.met ?? '[]'), ...hunt.fights.flatMap((fight) => fight.enemies.map((enemy) => enemy.monsterId))])];
+  // The creatures fought join those the character has met (the
+  // Bestiariusz), only those of the lands its level has reached (1399 A):
+  // a floor mixes creatures of every land, the first one already.
+  const beatenHere = hunt.fights.flatMap((fight) => fight.enemies.map((enemy) => enemy.monsterId));
+  const met = [...new Set([...JSON.parse(row.met ?? '[]'), ...towerMet(beatenHere, row.level, content())])];
   const opened = areasOpened(character.classLevel, applied.classLevel, content());
   const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { kills: huntKills(hunt, content()), opened }));
   const found = Object.entries(hunt.materials);

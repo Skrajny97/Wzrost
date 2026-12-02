@@ -37,6 +37,7 @@ import {
   companionPreview,
   companionSlots,
   companionValues,
+  companionBetterSlots,
   companionWearBlock,
   deliverOrder,
   drawCandidates,
@@ -883,6 +884,15 @@ function companionsView(player, stored, now) {
         // item's Tier or the level lock, companionWearBlock).
         wearable: blocks.filter(([, block]) => !block).map(([item]) => item.id),
         later: blocks.filter(([, block]) => block).map(([item, block]) => ({ id: item.id, block: block.code })),
+        // The slots it wears something in that one of those it can put on
+        // now beats (companionBetterSlots), marked on its page in the
+        // companions' colour (the author, 2.12.2026).
+        better: companionBetterSlots(
+          companion,
+          blocks.filter(([, block]) => !block).map(([item]) => item),
+          ownerLevels(row),
+          content(),
+        ),
         bond: bondView(companion, now),
         // Out on the character's exploration: its gear waits for its return,
         // in its words; null at home.

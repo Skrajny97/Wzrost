@@ -30,6 +30,8 @@ import {
   simulateFight,
   simulateHunt,
   towerFight,
+  towerFloor,
+  towerMet,
   worldBossBands,
   worldBossFight,
 } from '../src/engine/index.js';
@@ -199,13 +201,25 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
   });
 
-  test('at level 254 the Święty and the Prorok beat the Wieża Solo\'s Rarog (floor 200, level 249) far more often than before', () => {
-    // 25 fights a draw of the gear over the 8 draws (the measurement): the
+  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 199 (level 248) far more often than before", () => {
+    // Measured first in the towers of before, on the Rarog's floor 200
+    // (level 249), 25 fights a draw of the gear over the 8 draws: the
     // Święty 8% → 94%, the Prorok 21% → 90%, the other classes' forms 77%
-    // (median). Here 16 fights each, with the Encyklopedia's trophies for
-    // the floor's creatures, as the realistic player has them.
-    const floor = 200;
-    const trophies = { rarog: content.encyclopedia.trophy.damage };
+    // (median). In the endless towers (DECISIONS.md, "Nowe Wieże:
+    // przebudowa") floor 200 has three champions at once, which nobody of
+    // level 254 beats (the curve 1397 C reaches about floor 190 there), so
+    // floor 199, the last before it, takes its place: the other classes'
+    // paths win it 63% (median, 8 fights each), the Święty 8 → 16 fights of
+    // 16, the Prorok 0 → 13. Here 16 fights each, with the Encyklopedia's
+    // trophies for the floor's creatures of the lands the character has
+    // reached (towerMet, 1399 A), as the realistic player has them.
+    const floor = 199;
+    const met = towerMet(
+      towerFloor(floor, content).encounter.members.map((member) => member.monsterId),
+      254,
+      content,
+    );
+    const trophies = Object.fromEntries(met.map((monsterId) => [monsterId, content.encyclopedia.trophy.damage]));
     for (const path of [null, 'blessing']) {
       const wins = (data) => {
         let won = 0;

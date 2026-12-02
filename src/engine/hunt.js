@@ -740,18 +740,22 @@ export function fightingPlayer({ unit, character, equipped, name, area, hp, mana
   };
 }
 
+// The creatures of an encounter as they fight, each weakened by the group
+// factor of their number (balance.hunt.groupFactors), or by `groupFactor`
+// where the fight has its own measure (a floor of the Wieże:
+// towerGroupFactor in towers.js).
 /**
  * @param {Encounter} encounter
  * @param {Content} content
- * @param {{ growth?: any, strength?: any, classLevel?: number, players?: number }} [options2]
+ * @param {{ growth?: any, strength?: any, classLevel?: number, players?: number, groupFactor?: number }} [options2]
  */
-export function encounterCombatants(encounter, content, { growth = 1, strength = [1, 1], classLevel = 0, players = 1 } = {}) {
+export function encounterCombatants(encounter, content, { growth = 1, strength = [1, 1], classLevel = 0, players = 1, groupFactor: own } = {}) {
   /** @type {Record<string, number>} */
   const counts = {};
   for (const member of encounter.members) counts[member.monsterId] = (counts[member.monsterId] ?? 0) + 1;
   /** @type {Record<string, number>} */
   const seen = {};
-  const groupFactor = content.balance.hunt.groupFactors[encounter.members.length - 1];
+  const groupFactor = own ?? content.balance.hunt.groupFactors[encounter.members.length - 1];
   return encounter.members.map((/** @type {any} */ member, /** @type {number} */ index) => {
     seen[member.monsterId] = (seen[member.monsterId] ?? 0) + 1;
     // A wanted creature of the Osada's posters (wanted.js) has its own name.
