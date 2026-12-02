@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Stajnia: wierzchowce bez kolejności (0.6.15, 2.12.2026)
+
+Gracz (poz. 117) zgłosił, że spełnia warunki poziomu i złota, a nie może kupić Rumaka bez Konia wierzchowego, choć nigdzie nie było tego napisane. Autor: „zwiększ po prostu cenę najdroższego konia i średniego i pozwól kupować z pominięciem poprzedniego etapu”.
+
+1. **Bez kolejności.** Każdego wierzchowca lepszego od tego, którego masz, kupisz od razu, od jego poziomu. Lepszy dalej zastępuje słabszego.
+2. **Nowe ceny.** Cena każdego wierzchowca to suma cen wszystkich wierzchowców do niego włącznie, więc kupiony od razu kosztuje tyle samo, ile dotąd kosztowało dojście do niego krok po kroku: Kuc 2 500 zł (bez zmian), Koń wierzchowy 32 500 zł (było 30 000), Rumak 182 500 zł (było 150 000).
+3. **Brakujący szczegół: Twój wierzchowiec w rozliczeniu.** Kto ma już wierzchowca, płaci za lepszego jego cenę pomniejszoną o cenę swojego (`mountPrice`). Kto kupował po kolei, płaci więc tyle samo co dotąd (z Koniem wierzchowym Rumak kosztuje 150 000 zł) i nikt nie płaci dwa razy za ten sam etap. Stajnia pokazuje cenę dla Twojej postaci, z dopiskiem „z Twoim wierzchowcem w rozliczeniu”.
+4. **Kod.** `mountPrice` i `mountBlock` bez kodu `mount_order` w `src/engine/stable.js`, `price` w widoku Stajni i zapłata w `src/server/stable.js`, przyciski „Kup” przy wszystkich lepszych wierzchowcach w `src/client/stable.js`, ceny w `data/settlement.json`, testy w `test/stable.test.js` i `test/i18n-stage4.test.js`.
+
 ## Towarzysze: oceny od razu i przejście z plecaka (0.6.14, 2.12.2026)
 
 Gracz (poz. 117) zgłosił dwie rzeczy, a autor przekazał je jako „drobniejsze uwagi warte poprawy”.

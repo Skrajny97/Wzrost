@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { huntWait, mountBlock, mountOf, mountStage, mountView, standingOf } from '../src/engine/index.js';
+import { huntWait, mountBlock, mountOf, mountPrice, mountStage, mountView, standingOf } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -16,13 +16,16 @@ const MINUTE = 60000;
 const { stable } = content.settlement;
 
 describe('the Stajnia in the engine', () => {
-  test("three stages as the author set them: 5, 10 and 15% for 2 500 (343 A), 30 000 and 150 000 gold, from levels 20, 50 and 100", () => {
+  // The author set 2 500 (343 A), 30 000 and 150 000 gold, bought in order;
+  // since 2.12.2026 any stage at once, its price the stages below it and its
+  // own added up: 2 500, 32 500 and 182 500.
+  test('three stages: 5, 10 and 15% for 2 500, 32 500 and 182 500 gold, from levels 20, 50 and 100', () => {
     assert.deepEqual(
       stable.mounts.map(({ shorter, gold, level }) => [shorter, gold, level]),
       [
         [0.05, 2500, 20],
-        [0.1, 30000, 50],
-        [0.15, 150000, 100],
+        [0.1, 32500, 50],
+        [0.15, 182500, 100],
       ],
     );
     // Mirosław the koniuszy sells them, in a place of his own on the board.
@@ -62,12 +65,21 @@ describe('the Stajnia in the engine', () => {
     assert.deepEqual(mountView({ mount: 1 }, content), { stage: 1, id: 'pony', name: stable.mounts[0].name, shorter: 0.05 });
   });
 
-  test('mounts are bought in order, each from its level and for its gold', () => {
+  // The author, 2.12.2026: „zwiększ po prostu cenę najdroższego konia i
+  // średniego i pozwól kupować z pominięciem poprzedniego etapu”.
+  test('any stage above the one owned can be bought at once, for its price less the mount owned, each from its level', () => {
     const rich = { level: 100, gold: 1e9 };
     assert.equal(mountBlock(1, 0, rich, content), null);
-    assert.equal(mountBlock(2, 0, rich, content).code, 'mount_order');
-    assert.equal(mountBlock(3, 1, rich, content).code, 'mount_order');
+    assert.equal(mountBlock(2, 0, rich, content), null);
+    assert.equal(mountBlock(3, 0, rich, content), null);
+    assert.equal(mountBlock(3, 1, rich, content), null);
     assert.equal(mountBlock(2, 1, rich, content), null);
+    // Each stage costs as much as the stages up to it did one by one.
+    assert.deepEqual([mountPrice(1, 0, content), mountPrice(2, 0, content), mountPrice(3, 0, content)], [2500, 32500, 182500]);
+    assert.deepEqual([mountPrice(2, 1, content), mountPrice(3, 1, content), mountPrice(3, 2, content)], [30000, 180000, 150000]);
+    assert.equal(mountPrice(4, 0, content), null);
+    assert.equal(mountBlock(3, 2, { level: 100, gold: 150000 }, content), null);
+    assert.equal(mountBlock(3, 0, { level: 100, gold: 150000 }, content).code, 'not_enough_gold');
     assert.equal(mountBlock(1, 1, rich, content).code, 'owned');
     assert.equal(mountBlock(1, 2, rich, content).code, 'owned');
     assert.equal(mountBlock(4, 3, rich, content).code, 'invalid_mount');
@@ -93,21 +105,21 @@ describe('the Stajnia through the API', () => {
   const stored = async () => JSON.parse((await (await db()).prepare('SELECT settlement FROM characters').first()).settlement ?? '{}');
   const buy = (stage) => call('POST', '/api/settlement/stable', { cookie, body: { stage } });
 
-  test('the stages are bought in order, from their levels, for their gold, the higher in place of the lower', async () => {
+  test('the stages are bought from their levels, for their price less the mount owned, the higher in place of the lower', async () => {
     const view = (await call('GET', '/api/settlement', { cookie })).data.settlement;
     assert.equal(view.stable.stage, 0);
     assert.deepEqual(
-      view.stable.mounts.map(({ stage, gold, level }) => [stage, gold, level]),
+      view.stable.mounts.map(({ stage, gold, price, level }) => [stage, gold, price, level]),
       [
-        [1, 2500, 20],
-        [2, 30000, 50],
-        [3, 150000, 100],
+        [1, 2500, 2500, 20],
+        [2, 32500, 32500, 50],
+        [3, 182500, 182500, 100],
       ],
     );
     assert.equal((await call('GET', '/api/character', { cookie })).data.character.mount, null);
 
     assert.equal((await buy(1)).data.error.code, 'not_enough_gold');
-    assert.equal((await buy(2)).data.error.code, 'mount_order');
+    assert.equal((await buy(2)).data.error.code, 'locked');
     assert.equal((await buy(4)).status, 400);
     await set('gold = 2500');
     const first = await buy(1);
@@ -139,10 +151,27 @@ describe('the Stajnia through the API', () => {
     assert.equal((await stored()).relations[stable.resident], stable.relationGain * 2);
     assert.equal((await buy(1)).data.error.code, 'owned');
     assert.equal((await buy(3)).data.error.code, 'locked');
+    // With the Koń wierzchowy given in part-payment the Rumak costs what it
+    // did before, 150 000.
+    const owner = (await call('GET', '/api/settlement', { cookie })).data.settlement.stable;
+    assert.deepEqual(owner.mounts.map((mount) => mount.price ?? null), [null, null, 150000]);
 
     // The mount stays when the Osada is saved for something else.
     await call('POST', '/api/test/settlement', { cookie, body: { action: 'standing', standing: 'friend' } });
     assert.equal((await stored()).mount, 2);
+  });
+
+  test('the Rumak straight away, without the stages below it, for the price of all three', async () => {
+    await set('level = 100, gold = 182499');
+    assert.equal((await buy(3)).data.error.code, 'not_enough_gold');
+    await set('gold = 182500');
+    const steed = await buy(3);
+    assert.equal(steed.status, 200, JSON.stringify(steed.data));
+    assert.equal(steed.data.character.gold, 0);
+    assert.equal(steed.data.bought.gold, 182500);
+    assert.equal((await stored()).mount, 3);
+    assert.equal(steed.data.character.mount.id, 'steed');
+    assert.equal((await buy(2)).data.error.code, 'owned');
   });
 
   test('an exploration ends sooner with a mount, and its report keeps the length chosen', async () => {

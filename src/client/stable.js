@@ -33,16 +33,20 @@ const percent = (share) => `${Math.round(share * 100)}%`;
 
 // The Stajnia's mounts on its screen (`stable` of the Osada's view): each
 // with its words, its share of the wait, its price and level, the one the
-// character has marked. Only the next one can be bought, and its button
-// says what is missing. `apply` takes the server's answer, as the Osada's
-// other places do.
+// character has marked. Any one above it can be bought at once (the author,
+// 2.12.2026: „pozwól kupować z pominięciem poprzedniego etapu”), for its
+// price less the character's mount (`price`, mountPrice in the engine), and
+// its button says what is missing. `apply` takes the server's answer, as
+// the Osada's other places do.
 export function stableCard({ stage, mounts }, apply) {
   const { level, gold } = state.character;
+  // What a mount costs this character, as the server counts it.
+  const priceOf = (mount) => mount.price ?? mount.gold;
   const buy = (mount) => async (event) => {
     const button = event.currentTarget;
     const sure = await confirmAction({
       title: t('Kupić wierzchowca?'),
-      text: t('{name} za {gold} zł. Każda wyprawa będzie krótsza o {percent}.', { name: mount.name, gold: formatNumber(mount.gold), percent: percent(mount.shorter) }),
+      text: t('{name} za {gold} zł. Każda wyprawa będzie krótsza o {percent}.', { name: mount.name, gold: formatNumber(priceOf(mount)), percent: percent(mount.shorter) }),
       confirmLabel: t('Kup'),
     });
     if (!sure) return;
@@ -59,18 +63,24 @@ export function stableCard({ stage, mounts }, apply) {
   const status = (mount) => {
     if (mount.stage < stage) return h('p', { class: 'muted', text: t('Masz już lepszego.') });
     if (mount.stage === stage) return null;
+    const price = priceOf(mount);
     const low = level < mount.level;
-    const short = gold < mount.gold;
+    const short = gold < price;
     return [
-      h('p', { class: 'muted', text: t('Cena: {gold} zł. Od {level}. poziomu postaci.', { gold: formatNumber(mount.gold), level: mount.level }) }),
-      mount.stage === stage + 1 &&
-        h('button', {
-          type: 'button',
-          class: 'button button--world button--small',
-          text: low ? t('Od {level}. poziomu postaci', { level: mount.level }) : short ? t('Brakuje złota') : t('Kup ({gold} zł.)', { gold: formatNumber(mount.gold) }),
-          disabled: low || short,
-          onClick: buy(mount),
-        }),
+      h('p', {
+        class: 'muted',
+        text:
+          stage > 0
+            ? t('Cena: {gold} zł, z Twoim wierzchowcem w rozliczeniu. Od {level}. poziomu postaci.', { gold: formatNumber(price), level: mount.level })
+            : t('Cena: {gold} zł. Od {level}. poziomu postaci.', { gold: formatNumber(price), level: mount.level }),
+      }),
+      h('button', {
+        type: 'button',
+        class: 'button button--world button--small',
+        text: low ? t('Od {level}. poziomu postaci', { level: mount.level }) : short ? t('Brakuje złota') : t('Kup ({gold} zł.)', { gold: formatNumber(price) }),
+        disabled: low || short,
+        onClick: buy(mount),
+      }),
     ];
   };
   return h(
@@ -82,7 +92,7 @@ export function stableCard({ stage, mounts }, apply) {
     howItWorks(null, [
       t('Wierzchowiec zostaje na stałe i skraca czekanie na koniec każdej wyprawy.'),
       t('Nagrody, doświadczenie i walki są jak za pełny czas wyprawy.'),
-      t('Wierzchowce kupuje się po kolei, a lepszy zastępuje słabszego.'),
+      t('Lepszego wierzchowca kupisz od razu, bez słabszych. Lepszy zastępuje słabszego, a koniuszy bierze Twojego w rozliczeniu.'),
     ]),
     h(
       'ul',
