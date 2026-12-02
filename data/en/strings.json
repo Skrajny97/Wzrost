@@ -1391,6 +1391,7 @@
   "{count} czempionów i trofeum": "{count} champions and a trophy",
   "{count} czempionów": "{count} champions",
   "System wzmacnia tu stwory ×{strength}.": "The System strengthens the creatures here ×{strength}.",
+  "Gdy walczycie we dwoje, System wzmacnia tu stwory ×{two}, a gdy we troje ×{three}.": "With two of you fighting, the System strengthens the creatures here ×{two}; with three, ×{three}.",
   "czempion i jego trofeum": "champion and its trophy",
   "skrzynia Wieży": "Tower chest",
   "Piętro {floor} · poz. {level}": "Floor {floor} · lvl {level}",

@@ -453,10 +453,20 @@ export function mountTowerBoard(container, { navigate, heading }) {
       h('h3', { class: 'tower-board-subtitle', text: t('Przeciwnicy') }),
       h('ul', { class: 'danger-list tower-board-creatures' }, creatures),
       waits.length > 0 && h('p', { class: 'tower-waits', text: t('Czeka: {gifts}.', { gifts: waits.join(', ') }) }),
-      h('p', { class: 'muted', text: t('System wzmacnia tu stwory ×{strength}.', { strength: formatDecimal(lineup.strength) }) }),
+      h('p', { class: 'muted', text: strengthText(lineup.strength) }),
       status !== 'cleared' && view.loot && h('p', { text: lootText(lineup) }),
       status === 'cleared' ? h('p', { class: 'muted tower-board-done', text: t('To piętro masz już za sobą.') }) : wayIn(floor, status),
     ];
+  }
+
+  // The System's strength on a floor: in the Wieża Przymierzy (two or three
+  // fighters, the character counted) towerFighters times the floor's, with
+  // two and with three of them (1400 B), as the fight takes it.
+  function strengthText(strength) {
+    const [least, most] = tower().size ?? [1, 1];
+    const times = (fighters) => formatDecimal(strength * (1 + view.perFighter * (fighters - 1)));
+    if (least === 2 && most === 3) return t('Gdy walczycie we dwoje, System wzmacnia tu stwory ×{two}, a gdy we troje ×{three}.', { two: times(2), three: times(3) });
+    return t('System wzmacnia tu stwory ×{strength}.', { strength: formatDecimal(strength) });
   }
 
   // Into the tower, on the first floor not won yet (the server picks it):

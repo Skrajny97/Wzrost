@@ -225,6 +225,9 @@ async function towersView(db, player, now) {
         id: tower.id,
         name: tower.name,
         place: tower.place ?? null,
+        // The fewest and the most fighters on the character's side, itself
+        // counted (the board shows the creatures' strength with them).
+        size: tower.size,
         top: climbers.top,
         next: floorView(climbers.top, row.class_level),
         best: record.best[tower.id] ?? 0,
