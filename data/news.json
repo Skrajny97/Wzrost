@@ -2125,6 +2125,11 @@
       "id": "0.6.1",
       "title": "Wersja 0.6.1",
       "body": "- Kody podarunkowe mogą teraz dawać XP postaci, razem z awansami i Punktami Czasu za nie."
+    },
+    {
+      "id": "0.6.2",
+      "title": "Wersja 0.6.2",
+      "body": "- Przymierze: „Wyrusz” i „Wyrusz ponownie” zawsze biorą echa sprzymierzeńców, chyba że sam wybierzesz „Z towarzyszami”. Gdy echa nie mogą iść, bo nie udało się wczytać przymierza albo wasze poziomy klasy za bardzo się różnią, gra najpierw zapyta, czy wyruszyć bez nich."
     }
   ]
 }
