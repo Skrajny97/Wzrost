@@ -287,14 +287,17 @@ describe('potions in fights', () => {
   });
 
   test('healing potions taken along lower the chance of fainting', () => {
-    // A Cień of level 22 in Pajęczy Parów (31–35), whose fights cost it HP
-    // one after another: 2.6% an hour, 1.7% with the potions (under four
-    // fifths of it too with the weaker creatures of 24.11.2026 and without
-    // them). Since the creatures stand halfway (25.11.2026) the one of level
-    // 20 in Omszałe Głazy, where this was measured before, faints there
-    // almost only against the elite, which beats it every time, potions or
-    // not (3.9% an hour, 3.7% with them).
-    const { character, equipped } = typicalCharacter('shadow', 22, content);
+    // A Cień of level 20 in Pajęczy Parów (31–35), whose fights cost it HP
+    // one after another: 13.8% an hour, 3.8% with the potions (of 2000
+    // explorations 37.7% end in a faint, 6% with them; against the elite
+    // 3.3% and 3.6%). The one of level 22 there, measured here before,
+    // faints mostly against the elite, which beats it nearly every time,
+    // potions or not, as the estimate counts since the elite has 8 sample
+    // fights instead of 3 (2.12.2026: 3.7% an hour, 3.5% with them; of 3000
+    // explorations 5% and 3.2%, against the elite 3.5% and 3.1%; with 3
+    // fights 2.6% and 1.7%), as the one of level 20 in Omszałe Głazy since
+    // the creatures stand halfway (25.11.2026).
+    const { character, equipped } = typicalCharacter('shadow', 20, content);
     const input = { character, equipped, hp: 9999, areaId: 'spider-gully' };
     const samples = threatSamples(input, calm);
     const plain = faintChances(input, calm, samples);
