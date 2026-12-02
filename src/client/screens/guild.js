@@ -44,6 +44,7 @@ import { mountGuildBeast } from '../guild-beast.js';
 import { mountGuildChest } from '../guild-chest.js';
 import { mountGuildExchange } from '../guild-exchange.js';
 import { mountGuildExpedition } from '../guild-expedition.js';
+import { guildLandsCard } from '../guild-lands.js';
 import { guildHeroesCard, heroBadges } from '../guild-heroes.js';
 import { guildHelpCard } from '../guild-help.js';
 import { guildRankingCard } from '../guild-ranking.js';
@@ -120,13 +121,20 @@ const technologyPicture = (technology) => h('span', { class: 'guild-technology-i
 // The parts of the page on the Gildia's board (guild-board.js, 1348 A,
 // where GUILD_BOARD is on): the tabs' parts as they are, but the Siedziba,
 // which is the Laboratorium Gildii there (1349 A), its cards technologies,
-// without the Kącina, which has a place of its own; and the Oblężenie
-// Grodu (guild-siege.js).
+// without the Kącina, which has a place of its own; the Wojna, which is
+// the Krainy pod sztandarem alone there (guild-lands.js), as the Oblężenia
+// replace the league of the wars (1382 A); and the Oblężenie Grodu
+// (guild-siege.js).
 const BOARD_MOUNTS = {
   ...TAB_MOUNTS,
   seat: (container) => mountGuildSeat(container, { path: '/api/guild/laboratory', shrine: false, picture: technologyPicture }),
   shrine: (container) => {
     const part = h('div', { class: 'guild-seat' }, guildShrineCard());
+    container.append(part);
+    return { unmount: () => part.remove() };
+  },
+  war: (container) => {
+    const part = h('div', { class: 'war' }, guildLandsCard());
     container.append(part);
     return { unmount: () => part.remove() };
   },

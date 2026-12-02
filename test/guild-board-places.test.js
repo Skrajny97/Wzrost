@@ -12,7 +12,7 @@ import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 describe('the plac grodu on its real parts', () => {
-  const { call, db, signUp } = useServer({ GUILD_BOARD: 'on' });
+  const { call, db, signUp } = useServer({ GUILD_BOARD: 'on', GUILD_WARS: 'on' });
   const cookies = {};
   const as = (login, method, path, body) => call(method, path, { cookie: cookies[login], body });
   const run = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).run();
@@ -44,6 +44,15 @@ describe('the plac grodu on its real parts', () => {
     const lab = (await as('druh', 'GET', '/api/guild/laboratory')).data;
     assert.equal(lab.guild.tag, 'LB');
     assert.equal(lab.buildings.length, content.guilds.laboratory.technologies.length);
+  });
+
+  test("the Namiot Wojenny's second part is the Krainy alone, under their own name, as the Oblężenia replace the league (1382 A)", async () => {
+    const { guildBoard } = (await call('GET', '/api/content')).data;
+    const tent = guildBoard.places.find((place) => place.id === 'tent');
+    assert.deepEqual([tent.parts, tent.line], [['siege', 'war'], 'Oblężenia i krainy pod sztandarem']);
+    assert.equal(guildBoard.partNames.war, 'Krainy');
+    const lands = await as('druh', 'GET', '/api/guild/lands');
+    assert.equal(lands.status, 200, JSON.stringify(lands.data).slice(0, 200));
   });
 
   test("the Tablica's Prośby and Próby answer with the guild's own, and a gift lights the asker's dot", async () => {

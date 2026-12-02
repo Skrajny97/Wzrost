@@ -4422,11 +4422,11 @@
           }
         },
         "partNames": {
-          "description": "Nazwy części, których nie ma w tabs.",
+          "description": "Nazwy części, których nie ma w tabs, i tych, które na planszy mają inną nazwę niż zakładka (war: same Krainy, 1382 A).",
           "type": "object",
           "additionalProperties": false,
           "required": ["siege", "shrine"],
-          "properties": { "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" } }
+          "properties": { "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" }, "war": { "$ref": "#/definitions/text" } }
         },
         "texts": { "$ref": "#/definitions/texts" }
       }

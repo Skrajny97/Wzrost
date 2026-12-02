@@ -1170,7 +1170,7 @@
     "days": 4
   },
   "board": {
-    "$comment": "Gildia jako plansza, jak Osada i Obóz (1348 A; src/server/guild-board.js, screens/guild.js, src/client/guild-board-art.js), tylko tam, gdzie GUILD_BOARD jest włączone (na razie lokalnie, do makiet). Zakładki znikają, a każde miejsce na planszy grodu otwiera to, co dawały zakładki: parts to części strony (id zakładek z tabs oraz siege, Oblężenie Grodów, i shrine, Kącina), po kolei; miejsce z kilkoma częściami ma je w swoich zakładkach. art: obrazek grodu (src/client/art/guild-board/<art>.png, 320 × 512, 1368), a przy miejscu obrazek miejsca (guild-board/<art>.png, 128 × 96, 1355–1361; Kącina ma swój dotychczasowy obrazek z guild/, 1348 A). line: kilka słów pod nazwą miejsca. partNames: nazwy części, których nie ma w tabs. texts: słowa planszy; {…} wypełnia gra.",
+    "$comment": "Gildia jako plansza, jak Osada i Obóz (1348 A; src/server/guild-board.js, screens/guild.js, src/client/guild-board-art.js), tylko tam, gdzie GUILD_BOARD jest włączone (na razie lokalnie, do makiet). Zakładki znikają, a każde miejsce na planszy grodu otwiera to, co dawały zakładki: parts to części strony (id zakładek z tabs oraz siege, Oblężenie Grodów, i shrine, Kącina), po kolei; miejsce z kilkoma częściami ma je w swoich zakładkach. art: obrazek grodu (src/client/art/guild-board/<art>.png, 320 × 512, 1368), a przy miejscu obrazek miejsca (guild-board/<art>.png, 128 × 96, 1355–1361; Kącina ma swój dotychczasowy obrazek z guild/, 1348 A). line: kilka słów pod nazwą miejsca. partNames: nazwy części, których nie ma w tabs, i tej, która na planszy ma inną nazwę niż jej zakładka: war to tu same Krainy pod sztandarem, bez ligi wojen, bo ligę zastępują Oblężenia (1382 A). texts: słowa planszy; {…} wypełnia gra.",
     "art": "guild-court",
     "places": [
       { "id": "hall", "name": "Sala Narad", "art": "guild-hall", "parts": ["guild", "stall"], "line": "Członkowie, ogłoszenia, ranking i Kram" },
@@ -1179,12 +1179,13 @@
       { "id": "notice", "name": "Tablica", "art": "guild-notice", "parts": ["trials", "requests"], "line": "Próby i Prośby Gildii" },
       { "id": "market", "name": "Plac Wymiany", "art": "guild-market", "parts": ["exchange", "chest"], "line": "Wymiana i Skrzynia Gildii" },
       { "id": "den", "name": "Leże Bestii", "art": "guild-den", "parts": ["beast"], "line": "Bestia Gildii" },
-      { "id": "tent", "name": "Namiot Wojenny", "art": "guild-war-tent", "parts": ["siege", "war"], "line": "Oblężenia, wojny i krainy pod sztandarem" },
+      { "id": "tent", "name": "Namiot Wojenny", "art": "guild-war-tent", "parts": ["siege", "war"], "line": "Oblężenia i krainy pod sztandarem" },
       { "id": "gate", "name": "Brama Wypraw", "art": "guild-gate", "parts": ["expedition"], "line": "Wyprawa Gildii" }
     ],
     "partNames": {
       "siege": "Oblężenie",
-      "shrine": "Kącina"
+      "shrine": "Kącina",
+      "war": "Krainy"
     },
     "texts": {
       "lead": "Gród Twojej gildii. Stuknij miejsce, żeby do niego wejść.",

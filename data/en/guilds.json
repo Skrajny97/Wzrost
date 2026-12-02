@@ -1037,12 +1037,13 @@
       "notice": { "name": "Notice Board", "line": "Guild Trials and Requests" },
       "market": { "name": "Trade Square", "line": "The Exchange and the Guild Chest" },
       "den": { "name": "Beast's Lair", "line": "The Guild Beast" },
-      "tent": { "name": "War Tent", "line": "Sieges, wars and lands under the banner" },
+      "tent": { "name": "War Tent", "line": "Sieges and lands under the banner" },
       "gate": { "name": "Expedition Gate", "line": "Guild Expedition" }
     },
     "partNames": {
       "siege": "Siege",
-      "shrine": "Temple"
+      "shrine": "Temple",
+      "war": "Lands"
     },
     "texts": {
       "lead": "Your guild's fort. Tap a place to go in.",
