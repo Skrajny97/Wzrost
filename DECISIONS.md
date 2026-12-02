@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wersja 0.5.98 (2.12.2026): każdy przedmiot Rzemiosła się udaje
+
+Moderator (poz. 258) w czacie gry pytał, czy da się nie tracić części przy tworzeniu przedmiotu w Rzemiośle: zbierał je od początku gry, stać go na jeden przedmiot i nie chce ryzykować „50/50”. Autor: „Niech rzemiosło ma 100% szansy wytworzenia przedmiotu, bo to zbyt risky jest teraz”.
+
+1. **Szansa 1 w każdej rzadkości.** `workshop.rarities` w `data/professions.json` ma wszędzie `chance` 1 (wcześniej rzadki 0,9, unikatowy 0,75, epicki 0,55, legendarny 0,35, mityczny 0,2 i boski 0,1, z `chancePerLevel` 0,005 na poziom, najwyżej 0,95). `chancePerLevel`, `maxChance` i reguła w `craftChance` zostały na wypadek powrotu szans; test sprawdza ją na dawnych szansach.
+2. **Ekran.** Przy każdej rzadkości Warsztat pisze teraz „Każdy przedmiot tej rzadkości się uda.” (to zdanie było już w grze dla pospolitych). Zdanie raportu o nieudanych przedmiotach zostaje w danych, ale się nie pojawi.
+3. **Jubilerstwo bez zmian.** Ma osobne szanse (`jewelcrafting.chances`) i nieudana sztuka dalej zabiera swój kamień. Autor mówił o Rzemiośle, więc pytanie o Jubilerstwo jest na stronie ocen (1401).
+
 ## Wersja 0.5.97 (2.12.2026): Wieże najwyżej do poziomu klasy
 
 Gracz (poz. 253) w czacie gry: „I dzieki wiezy nabilem 11000 czasu wiec nie wiem czy tak powinno byc?”. Autor: „Trzeba szybki fix ustawić”, „dają z Encyklopedii pewnie Bestiariusz”, „trzeba zrobić że Wieże teraz maks do poziomu klasy”, „na szybko”. Bez dziennego limitu (0.5.93) postać wchodzi w Wieży Solo na piętra dużo wyżej od swojego poziomu, a łupy i stwory z takich pięter wypełniają jej Encyklopedię i Bestiariusz, które dają Punkty Czasu. Sama Wieża Punktów Czasu nie daje: w próbie postać na 253. poziomie przeszła 80 pięter i nie dostała żadnego.
