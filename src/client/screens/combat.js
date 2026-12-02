@@ -426,8 +426,8 @@ export function mountCombat(container, { params, navigate }) {
 
   // The healing potions taken along, for the threat: "&heal=2&below=0.4",
   // with the kind chosen from the list (959); and the mana potions,
-  // "&mana=3&manaKind=mana", which its explorations with companions drink
-  // too, as the mana goes on from fight to fight (1220 B).
+  // "&mana=3&manaKind=mana", which its explorations drink too, as the mana
+  // goes on from fight to fight (1220 B; alone too since 1429 B).
   function healingQuery() {
     const healing = potions?.healing();
     const mana = potions?.mana();
