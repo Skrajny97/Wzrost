@@ -2085,6 +2085,11 @@
       "id": "0.5.93",
       "title": "Wersja 0.5.93",
       "body": "- Wieże nie mają już dziennego limitu wejść: wchodzisz, ile chcesz."
+    },
+    {
+      "id": "0.5.94",
+      "title": "Wersja 0.5.94",
+      "body": "- Narrator znowu czyta zakończenie wprowadzenia do Wież, już bez zdania o dziennym limicie wejść."
     }
   ]
 }

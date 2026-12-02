@@ -470,7 +470,8 @@
     "towers-ending": {
       "text": [
         "The Towers will also help you fill in old Bestiary entries."
-      ]
+      ],
+      "voice": "audio/narration/en/towers-ending.mp3"
     },
     "guild-tabs": {
       "text": [

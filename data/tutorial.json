@@ -1224,7 +1224,8 @@
       "chapter": "towers",
       "text": [
         "Wieże pomogą Ci też uzupełnić dawne wpisy Bestiariusza."
-      ]
+      ],
+      "voice": "audio/narration/towers-ending.mp3"
     },
     {
       "id": "mining-welcome",
