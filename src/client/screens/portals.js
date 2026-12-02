@@ -171,7 +171,7 @@ export function mountPortals(container, { navigate }) {
     const resource = portal.resource && state.content.resources.find((one) => one.id === portal.resource);
     if (portal.loot === 'gold') return t('{gold} złota', { gold: formatNumber(pieces) });
     if (portal.loot === 'resource') return `${inText(resource?.name ?? portal.resource)} +${formatNumber(pieces)}`;
-    if (portal.loot === 'material') return t('materiały stworów stopnia ×{count}', { count: formatNumber(pieces) });
+    if (portal.loot === 'material') return t('materiały stworów ×{count}', { count: formatNumber(pieces) });
     return `${inText(portal.part)} ×${formatNumber(pieces)}`;
   }
 

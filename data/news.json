@@ -2140,6 +2140,11 @@
       "id": "0.6.4",
       "title": "Wersja 0.6.4",
       "body": "- Skórki: w Sklepie Systemu w zakładce „Skórki” są teraz przyciski „Darmowe” i „Płatne”. Pod „Darmowe” po pierwszej ewolucji możesz za darmo założyć wygląd klasy sprzed ewolucji albo każdej formy, przez którą przeszła Twoja postać, i w każdej chwili go zdjąć. Zmienia się tylko wygląd.\n- Kupione skórki widać teraz także u członków przymierza w scenie Walki oraz u rywali na Arenie i w Kartach."
+    },
+    {
+      "id": "0.6.5",
+      "title": "Wersja 0.6.5",
+      "body": "- Kamienny Tron: czempion Stolem bije mocniej, ale ma mniej zdrowia. Walka z nim jest krótsza i groźniejsza, mniej więcej tak jak z Gryfem.\n- Portal Materiałów: każdy materiał pochodzi teraz od stworów z całej krainy stopnia, więc żaden stopień nie daje już dużo częściej legendarnych, mitycznych i boskich materiałów niż inne."
     }
   ]
 }

@@ -34,7 +34,7 @@ import { weekFactor, weekFighter } from './weeks.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, minLevel: number, maxLevel: number, encounters: { monsters: string[], weight?: number }[] } & Record<string, any>} Area An inner region (data/areas.json). */
-/** @typedef {{ id: string, name: string, loot: 'gold' | 'resource' | 'material' | 'part', resource?: string, part?: string } & Record<string, any>} Portal A portal of data/portals.json. */
+/** @typedef {{ id: string, name: string, loot: 'gold' | 'resource' | 'material' | 'part', resource?: string, part?: string, from?: 'place' | 'land' } & Record<string, any>} Portal A portal of data/portals.json. */
 /** @typedef {{ gold: number, resources: Record<string, number>, materials: Record<string, number>, parts: Record<string, number> }} Loot */
 /** @typedef {import('./rng.js').Rng} Rng */
 
@@ -102,6 +102,30 @@ export function portalAmount(portal, stage, first, content, classLevel = 0) {
   return Math.max(1, Math.round(value * (first ? content.portals.firstWinMultiplier : 1)));
 }
 
+// The places the Portal Materiałów's pieces on `stage` come from: with
+// `from` "land" every place of the land of the stage's place (portalArea),
+// as the chests of the guild and of the Postrach Krainy draw their pieces
+// (landMaterial in hunt.js), else the stage's place alone. "land" since
+// 2.12.2026 (the author: „trzeba zrewidować Portale - czy nie dropią za
+// dużo legendarnych, mitycznych i boskich materiałów i części”): a land's
+// last place has only unique and epic creatures (the Serce Polany only epic
+// ones), so with its place alone a stage there paid legendary or rarer in
+// one piece in seven (one in four on stages 46–50, and so on every stage
+// past the last land), and as a sweep pays the highest stage won and the
+// portal one piece on every stage, a portal held there paid that every
+// day. A land's stages now pay alike, as often as its explorations do on
+// average, and from the third land on as much as before altogether.
+/**
+ * @param {Portal} portal
+ * @param {number} stage
+ * @param {Content} content
+ * @returns {Area[]}
+ */
+export function portalPlaces(portal, stage, content) {
+  const area = portalArea(stage, content);
+  return portal.from === 'land' ? content.regionsById[area.regionId].areas : [area];
+}
+
 // The odds of the rarities one piece a Portal Materiałów or a Portal
 // Części pays on `stage` comes out at, as portalLoot draws it, by rarity
 // id (tools/loot-flow.mjs counts with them); none for the other portals.
@@ -112,25 +136,32 @@ export function portalAmount(portal, stage, first, content, classLevel = 0) {
  * @returns {Record<string, number>}
  */
 export function portalPieceOdds(portal, stage, content) {
-  if (portal.loot === 'material') return placeMaterialOdds(portalArea(stage, content), stage, content);
+  if (portal.loot === 'material') {
+    const places = portalPlaces(portal, stage, content);
+    /** @type {Record<string, number>} */
+    const odds = {};
+    for (const place of places) for (const [id, share] of Object.entries(placeMaterialOdds(place, stage, content))) odds[id] = (odds[id] ?? 0) + share / places.length;
+    return odds;
+  }
   if (portal.loot === 'part') return raisedOdds(content.partsById[String(portal.part)].rarity, rarityUpChances(stage, content), content);
   return {};
 }
 
 // A win's loot in a portal: { gold, resources, materials, parts }. Gold's
 // portal pays its amount in gold, a resource's in pieces of the resource;
-// the Portal Materiałów pays pieces of the materials of the stage's
-// ordinary creatures, each of a creature drawn as often as the stage's
+// the Portal Materiałów pays pieces of the materials of the ordinary
+// creatures of the places of portalPlaces (the stage's land), each of one
+// of them drawn alike and of a creature drawn as often as that place's
 // fights leave its material (placeMaterial in hunt.js: a common pelt
 // oftener than a rare feather; until 1.12.2026 each creature alike, so a
-// place's rarer creatures came as often as its common ones), the Portal
-// Części pieces of its part; a material or a part, piece by piece, is now
-// and then rarer, as the explorations' finds at the stage's level
-// (rarityUpChances). A fight's loot takes the week of
-// its entry (`week`, weeks.js): its share more (or less) of a Portal
-// Złota's gold and a Portal Materiałów's pieces, made whole with the loot's
-// draws; a sweep, no fight, keeps the stage's loot as it is. `classLevel`
-// as in portalExpected.
+// place's rarer creatures came as often as its common ones; until
+// 2.12.2026 of the stage's place alone), the Portal Części pieces of its
+// part; a material or a part, piece by piece, is now and then rarer, as the
+// explorations' finds at the stage's level (rarityUpChances). A fight's
+// loot takes the week of its entry (`week`, weeks.js): its share more (or
+// less) of a Portal Złota's gold and a Portal Materiałów's pieces, made
+// whole with the loot's draws; a sweep, no fight, keeps the stage's loot as
+// it is. `classLevel` as in portalExpected.
 /**
  * @param {Portal} portal
  * @param {number} stage
@@ -159,10 +190,10 @@ export function portalLoot(portal, stage, first, rng, content, week = null, clas
     return raisedRarity(rarityId, chances.filter((chance) => roll < chance).length, content);
   };
   if (portal.loot === 'material') {
-    const area = portalArea(stage, content);
+    const places = portalPlaces(portal, stage, content);
     for (let i = 0; i < pieces; i++) {
-      const key = placeMaterial(area, stage, rng, content);
-      if (!key) break;
+      const key = placeMaterial(rng.pick(places), stage, rng, content);
+      if (!key) continue;
       loot.materials[key] = (loot.materials[key] ?? 0) + 1;
     }
     return loot;

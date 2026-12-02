@@ -30,6 +30,7 @@
           "loot": { "enum": ["gold", "resource", "material", "part"], "description": "Czym płaci portal." },
           "resource": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Zasób obozu portalu zasobu." },
           "part": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Część portalu części, od której liczy się rzadkość." },
+          "from": { "enum": ["place", "land"], "description": "Portal materiałów: skąd sztuki, land – z miejsc całej krainy stopnia (każde tak samo często), place – z samego miejsca stopnia (bez from)." },
           "art": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Tło portalu w src/client/art." }
         }
       }
