@@ -1395,6 +1395,13 @@
   "skrzynia Wieży": "Tower chest",
   "Piętro {floor} · poz. {level}": "Floor {floor} · lvl {level}",
   "Wejdź na piętro {floor}": "Enter floor {floor}",
+  "Piętro {floor} to na razie szczyt. Kolejne {count} pięter, trudniejszych i z lepszymi nagrodami, dojdzie {date}.": "Floor {floor} is the top for now. The next {count} floors, harder and with better rewards, come on {date}.",
+  "Plansza Wież": "Towers board",
+  "Stuknij piętro, żeby zobaczyć, kto na nim czeka.": "Tap a floor to see who waits there.",
+  "Twoje piętro": "Your floor",
+  "To piętro masz już za sobą.": "You have already won this floor.",
+  "Najpierw zdobądź piętro {floor}.": "Win floor {floor} first.",
+  "Przed Tobą piętro {floor} z {floors}.": "Next up: floor {floor} of {floors}.",
   "Z Tobą: {climbers}.": "With you: {climbers}.",
   "Najwyżej zdobyte: {best}.": "Highest won: {best}.",
   "piętro {floor}": "floor {floor}",
@@ -3874,12 +3881,5 @@
   "Towarzysz nie nosi przedmiotów w tym miejscu.": "The companion wears no items in this slot.",
   "Ten przedmiot towarzysz założy od poziomu klasy {level}.": "The companion can wear this item from class level {level}.",
   "Jedno zlecenie trwa najwyżej {hours} h. Tej biżuterii zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h. You can make at most {count} pieces of this jewellery in it.",
-  "Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h, so you can make at most {count} pieces in it.",
-  "Piętro {floor} to na razie szczyt. Kolejne {count} pięter, trudniejszych i z lepszymi nagrodami, dojdzie {date}.": "Floor {floor} is the top for now. The next {count} floors, harder and with better rewards, come on {date}.",
-  "Plansza Wież": "Towers board",
-  "Stuknij piętro, żeby zobaczyć, kto na nim czeka.": "Tap a floor to see who waits there.",
-  "Twoje piętro": "Your floor",
-  "To piętro masz już za sobą.": "You have already won this floor.",
-  "Najpierw zdobądź piętro {floor}.": "Win floor {floor} first.",
-  "Przed Tobą piętro {floor} z {floors}.": "Next up: floor {floor} of {floors}."
+  "Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.": "One order takes at most {hours} h, so you can make at most {count} pieces in it."
 }
