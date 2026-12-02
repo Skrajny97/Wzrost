@@ -28,6 +28,11 @@
 // shown last on the device, or on "Gildia" outside a guild. Its own words
 // are shown in the page's language (t(), i18n.js); the tabs' names and the
 // parts' words come in it from the server.
+//
+// Where the Gildia is a board (GUILD_BOARD, 1348 A; guild-board.js), a
+// member's page is the guild's gród with its places instead of the tabs,
+// each place opening the same parts (BOARD_MOUNTS), and outside a guild the
+// page is the first tab's invitations and founding alone.
 
 import { placeArt } from '../art.js';
 import { chatLength } from '../chat-length.js';
@@ -44,6 +49,9 @@ import { guildHelpCard } from '../guild-help.js';
 import { guildRankingCard } from '../guild-ranking.js';
 import { mountGuildRequests } from '../guild-requests.js';
 import { mountGuildSeat } from '../guild-seat.js';
+import { guildShrineCard } from '../guild-shrine.js';
+import { mountGuildSiege } from '../guild-siege.js';
+import { mountGuildBoard } from '../guild-board.js';
 import { mountGuildStall } from '../guild-stall.js';
 import { mountGuildTrials } from '../guild-trials.js';
 import { mountGuildWar } from '../guild-war.js';
@@ -105,12 +113,38 @@ function firstTab(tabs, asked) {
   return state.character.guildTag && ids.includes(kept) ? kept : ids[0];
 }
 
+// The parts of the page on the Gildia's board (guild-board.js, 1348 A,
+// where GUILD_BOARD is on): the tabs' parts as they are, but the Siedziba,
+// which is the Laboratorium Gildii there (1349 A), without the Kącina,
+// which has a place of its own; and the Oblężenie Grodu (guild-siege.js).
+const BOARD_MOUNTS = {
+  ...TAB_MOUNTS,
+  seat: (container) => mountGuildSeat(container, { path: '/api/guild/laboratory', shrine: false }),
+  shrine: (container) => {
+    const part = h('div', { class: 'guild-seat' }, guildShrineCard());
+    container.append(part);
+    return { unmount: () => part.remove() };
+  },
+  siege: mountGuildSiege,
+};
+
 export function mountGuildPage(container, context) {
   if (!isUnlocked('community')) return lockedScreen('community', 'Gildia')(container, context);
+  // Where the Gildia is a board, a member's page is the board or one of its
+  // places; outside a guild, the invitations and the founding of one, as
+  // the first tab had them, with no tabs.
+  const board = state.content.guildBoard;
+  if (board && state.character.guildTag) return mountGuildBoard(container, { board, mounts: BOARD_MOUNTS, asked: context?.params?.tab ?? null });
   const art = placeArt(state.content.guildPlace);
   const heading = h('div', { class: `page-heading${art ? ' guild-heading' : ''}` }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Gildia') }));
   if (art) heading.style.setProperty('--place-art', `url("${art}")`);
   const back = h('a', { class: 'link-button guild-back', href: '#/spolecznosc' }, icon('back', { size: 16 }), t('Społeczność'));
+  if (board) {
+    const body = h('div', { class: 'guild-body' });
+    fill(container, back, heading, body);
+    const part = mountGuild(body);
+    return { unmount: () => part.unmount() };
+  }
   const tabs = state.content.guildTabs;
   // The narrator points at the tabs on a member's first look (narrator.js).
   const row = h('div', { class: 'community-tabs', role: 'tablist', 'aria-label': t('Części Gildii'), 'data-guide': 'guild-tabs' });

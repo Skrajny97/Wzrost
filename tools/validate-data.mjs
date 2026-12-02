@@ -970,6 +970,7 @@ function checkReferences(data) {
   errors.push(...checkCards(data, { rarities }));
   errors.push(...checkGuildSeat(data, { resources }));
   errors.push(...checkGuildShrine(data, { stats }));
+  errors.push(...checkGuildBoard(data, { resources, rarities }));
   errors.push(...checkGuildExpedition(data));
   errors.push(...checkGuildStrike(data));
   errors.push(...checkGuildWeek(data));
@@ -1198,6 +1199,56 @@ function checkGuildSeat(data, { resources }) {
     if (!existsSync(new URL(`art/guild/${building.id}.png`, CLIENT_DIR))) errors.push(`guilds.json: budynek Siedziby ${building.id} nie ma obrazka src/client/art/guild/${building.id}.png`);
   }
   if (!data.guilds.tabs.some((tab) => tab.id === 'seat')) errors.push('guilds.json: strona Gildii nie ma zakładki Siedziby (seat)');
+  return errors;
+}
+
+// The Gildia as a board (guilds.json board, laboratory, siege, fameChest;
+// 1348 A, 1349 A, 1354, 1376–1382, 1385 A): the court's picture and each
+// place's (src/client/art/guild-board, the Kącina's in guild/), places of
+// their own ids holding every tab of the page, the Oblężenie and the Kącina
+// once each; the Laboratorium's new branches of their own ids beside the
+// Siedziba's buildings, of known resources; the siege's rings made of its
+// sections, each section in one ring, the machines on known sections and of
+// known resources; the Skrzynia Sławy's tiers of known rarities, each
+// needing more Sława than the one before.
+function checkGuildBoard(data, { resources, rarities }) {
+  const errors = [];
+  const { board, laboratory, siege, fameChest, tabs, seat, shrine } = data.guilds;
+  if (!existsSync(new URL(`art/guild-board/${board.art}.png`, CLIENT_DIR))) errors.push(`guilds.json: plansza Gildii nie ma obrazka grodu src/client/art/guild-board/${board.art}.png`);
+  uniqueIds(errors, 'guilds (board)', board.places);
+  for (const place of board.places) {
+    const folder = place.art === shrine.id ? 'guild' : 'guild-board';
+    if (!existsSync(new URL(`art/${folder}/${place.art}.png`, CLIENT_DIR))) errors.push(`guilds.json: miejsce ${place.id} planszy Gildii nie ma obrazka src/client/art/${folder}/${place.art}.png`);
+  }
+  const parts = board.places.flatMap((place) => place.parts);
+  for (const part of [...tabs.map((tab) => tab.id), 'siege', 'shrine']) {
+    const count = parts.filter((one) => one === part).length;
+    if (count !== 1) errors.push(`guilds.json: część "${part}" strony Gildii jest w ${count} miejscach planszy, a powinna w jednym`);
+  }
+  uniqueIds(errors, 'guilds (laboratory)', [...seat.buildings, ...laboratory.branches]);
+  for (const branch of laboratory.branches) if (!resources.has(branch.resource)) errors.push(`guilds.json: gałąź Laboratorium ${branch.id} bierze nieznany zasób "${branch.resource}"`);
+  if (laboratory.boostFrom > laboratory.maxLevel) errors.push(`guilds.json: Laboratorium ma ${laboratory.maxLevel} poziomów, a droższe zaczynają się od ${laboratory.boostFrom}.`);
+  const sections = uniqueIds(errors, 'guilds (siege)', siege.sections);
+  uniqueIds(errors, 'guilds (siege rings)', siege.rings);
+  const ringed = siege.rings.flatMap((ring) => ring.sections);
+  for (const id of sections) if (ringed.filter((one) => one === id).length !== 1) errors.push(`guilds.json: odcinek oblężenia ${id} powinien być w jednym pierścieniu`);
+  for (const id of ringed) if (!sections.has(id)) errors.push(`guilds.json: pierścień oblężenia ma nieznany odcinek "${id}"`);
+  uniqueIds(errors, 'guilds (siege ways)', [...siege.ways.attack, ...siege.ways.defend, ...siege.ways.both]);
+  uniqueIds(errors, 'guilds (siege machines)', [...siege.machines.attack, ...siege.machines.defend]);
+  for (const [side, machines] of Object.entries(siege.machines)) {
+    const ways = new Set(siege.ways[side].map((way) => way.id));
+    for (const machine of machines) for (const id of machine.ways ?? []) if (!ways.has(id)) errors.push(`guilds.json: machina ${machine.id} wzmacnia sposób "${id}", którego ta strona nie ma`);
+  }
+  for (const machine of [...siege.machines.attack, ...siege.machines.defend]) {
+    for (const id of machine.sections) if (!sections.has(id)) errors.push(`guilds.json: machina ${machine.id} stoi na nieznanym odcinku "${id}"`);
+    for (const id of Object.keys(machine.cost)) if (!resources.has(id)) errors.push(`guilds.json: machina ${machine.id} bierze nieznany zasób "${id}"`);
+  }
+  uniqueIds(errors, 'guilds (fameChest)', fameChest.tiers);
+  for (const [index, tier] of fameChest.tiers.entries()) {
+    if (index > 0 && tier.fame <= fameChest.tiers[index - 1].fame) errors.push(`guilds.json: próg ${tier.id} Skrzyni Sławy powinien wymagać więcej Sławy niż poprzedni`);
+    for (const material of tier.materials) if (!rarities.has(material.rarity)) errors.push(`guilds.json: próg ${tier.id} Skrzyni Sławy ma nieznaną rzadkość "${material.rarity}"`);
+  }
+  for (const id of [fameChest.lowLevel.rarity, fameChest.lowLevel.item]) if (!rarities.has(id)) errors.push(`guilds.json: Skrzynia Sławy poniżej ${fameChest.lowLevel.below}. poziomu ma nieznaną rzadkość "${id}"`);
   return errors;
 }
 
