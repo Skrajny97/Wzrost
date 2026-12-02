@@ -1104,9 +1104,9 @@
     },
     "ways": {
       "attack": {
-        "storm": { "name": "Assault", "text": "You charge the section with full force. Repairs won't stop it, but pitch will." },
+        "storm": { "name": "Assault", "text": "You charge the section with full force. Repairs won't stop you, but pitch will." },
         "volley": { "name": "Volley", "text": "You shoot at the defenders from afar. Pitch can't reach you, but shields will stop the arrows." },
-        "sap": { "name": "Sapping", "text": "You dig a tunnel under the section. Shields won't stop it, but repairs will." }
+        "sap": { "name": "Sapping", "text": "You dig a tunnel under the section. Shields won't stop you, but repairs will." }
       },
       "defend": {
         "man": { "name": "Shields", "text": "You stand on the section behind your shields. You'll stop a volley, but not sapping." },
@@ -1186,7 +1186,21 @@
         "damage": "−{damage}% durability",
         "repair": "+{repair}% durability",
         "broken": "the section fell!",
-        "none": "The first turn is still on."
+        "none": "The first turn is still on.",
+        "brokenForms": ["section fell", "sections fell", "sections fell"],
+        "damagedForms": ["section damaged", "sections damaged", "sections damaged"],
+        "repairedForms": ["section repaired", "sections repaired", "sections repaired"]
+      },
+      "clashes": {
+        "title": "Clashes in turn {turn}",
+        "score": "won: {won}, lost: {lost}",
+        "alone": "No pair: {names}. Their orders count at full strength.",
+        "own": {
+          "won": "Your clash in turn {turn}: you beat {name}.",
+          "lost": "Your clash in turn {turn}: {name} beats you.",
+          "alone": "In turn {turn} you had no pair, so your order counted at full strength."
+        },
+        "hint": "When both guilds stand on a section, you fight in pairs at the end of the turn, as in the Arena."
       },
       "scouting": {
         "title": "Scouting this turn",
@@ -1194,10 +1208,33 @@
         "by": "{name}, {time}",
         "none": "Nobody in your guild has sent scouts this turn yet."
       },
+      "hall": {
+        "title": "Duel for the Council Hall",
+        "lead": "The Council Hall is decided by champions' duels. Each guild puts up five, and they fight in turn: the first against the first, the second against the second and so on. Whoever wins more duels takes the Hall or holds it.",
+        "when": "The duels take place at the end of every turn until the attackers take the Hall or the siege ends.",
+        "who": "The leader or a deputy puts up the champions.",
+        "ours": "Your champions",
+        "theirs": "You will see the enemy's champions in the duel.",
+        "set": "Set champions",
+        "sheet": {
+          "title": "Guild champions",
+          "hint": "Choose five members and set their order. You can change them until the end of the turn.",
+          "save": "Save champions"
+        },
+        "auto": "If nobody puts up champions by the end of the turn, the server draws them by lot from the members who gave at least one order in this siege.",
+        "drawn": "The server drew the champions because nobody put them up.",
+        "duels": "Duels in turn {turn}: {ours}:{theirs}",
+        "duel": "{n}. {winner} beats {loser}",
+        "outcome": {
+          "attack": { "won": "The Council Hall is taken!", "lost": "The Council Hall still holds." },
+          "defend": { "won": "The Council Hall holds!", "lost": "The Council Hall is lost." }
+        }
+      },
       "machines": {
         "title": { "attack": "Siege engines", "defend": "Fortifications" },
         "ready": "Built",
         "building": "Building: {percent}%",
+        "summary": "{ready} of {count} ready",
         "donate": "Donate",
         "how": "A finished engine strengthens the orders on its sections. Members donate to it, each from their own resources.",
         "mock": "This is only a mock-up for now: donations to the engines start together with the Sieges."
@@ -1212,7 +1249,9 @@
         "A turn lasts {hours} hours. In every turn each willing member gives one order: a section and a way. An order not given by the end of the turn is lost and does not carry over to the next.",
         "The other side's orders stay hidden until the turn ends. Then the game compares the strength of the attack and the defence on each section. Where the attack wins, the section loses durability, and without it, it falls.",
         "The fort has three rings: the walls with the Gate and the towers, the courtyard on two levels, and the Council Hall. Once all the sections of a ring have fallen, the fight moves on to the next.",
+        "Once the whole courtyard falls, the Council Hall is decided by champions' duels. Each guild puts up five, and if neither the leader nor a deputy does it by the end of the turn, the server draws them by lot. The duels take place at the end of every turn until the attackers take the Hall or the siege ends.",
         "An order's strength grows with the character's level. How many of you came to a section and whether you coordinated counts too: several orders on one section weigh more than the same orders spread across the fort.",
+        "At the end of a turn, on every section where both guilds stand, attackers and defenders fight in pairs, as in the Arena: the strongest against the strongest, the second against the second and so on. The winner's order counts at full strength and the loser's at half. Whoever has no pair does not fight, and their order counts at full strength. Scouting and Ruse do not fight.",
         "Instead of fighting, you can send scouts: you will see how many enemies stand on the chosen section this turn. A ruse does the opposite: enemy scouts will see more of your people there than actually stand.",
         "You build engines and fortifications together: every member donates their own resources. A finished engine strengthens the orders on its sections."
       ]

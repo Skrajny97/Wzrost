@@ -1,8 +1,11 @@
 // Screenshots of the Gildia as a board for the author's review page (1348 A,
-// 1349 A, 1376–1382, 1385 A; GUILD_BOARD, on in npm run dev): the board with
+// 1349 A, 1376–1382, 1385 A, 1388; GUILD_BOARD, on in npm run dev): the board with
 // the Sława tygodnia (a), the Laboratorium (b), the Oblężenie Grodu in the
 // Namiot Wojenny from the attacking side (c), its order sheet (d) and from
-// the defending side (e) with its order sheet (h), the Tablica with the Próby
+// the defending side (e) with its order sheet (h), each with the last
+// turn's clashes on the sections (1388 A), the duel for the Sala Narad in
+// the mock-up's third state, ?siege=hall (i), with the sheet of the
+// guild's champions (j; 1388 C), the Tablica with the Próby
 // of before (f) and the Skrzynia Sławy's sheet (g), each on a phone (390 × 844 at twice the
 // pixels) and on computers (1366 × 768 and 1920 × 1080), the whole page
 // where it is long. A sheet is taken with the window as tall as the sheet,
@@ -18,11 +21,23 @@
 // first where an earlier run left them.
 // On a computer the siege's field stays in sight beside the cards while the
 // page scrolls (position: sticky), which a picture of the whole page cannot
-// show: the siege (c, e) is taken there at the screen's size, at the top of
-// the page and again scrolled to its end (<letter>-<what>-scrolled-<size>).
+// show: the siege (c, e, i) is taken there at the screen's size, at the top of
+// the page, scrolled to the players' fights in its middle, the clashes
+// (<letter>-<what>-clashes-<size>, c and e) or the champions and their
+// duels (i-siege-hall-champions-<size>), and scrolled to its end
+// (<letter>-<what>-scrolled-<size>). On a phone the Sala Narad (i) is
+// taken with its "Jak to działa?" open, so the rules of both fights show.
+// The clashes are folded by default (1402), so c and e show them folded,
+// and again with the fold and its first section open
+// (<letter>-<what>-open-<size>): on a phone the whole page, on a computer
+// at the screen's size scrolled to them. The siege's blocks fold too, open
+// by default (1410): c is taken once more with all of them folded by
+// "Zwiń wszystko" (c-siege-attack-collapsed-<size>), the whole page; the
+// folds the page keeps on this device are forgotten after each siege's
+// variants, so the next screens open as by default.
 // Against a dev server (npm run dev) from the repo folder whose local D1 it
 // uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/guild-board-shots.cjs [base URL] [folder] [--only a,c,d,e,g]
+//   NODE_PATH=$(npm root -g) node tools/guild-board-shots.cjs [base URL] [folder] [--only a,c,d,e,i,j]
 // --only: the letters of the screenshots to take anew; the others are only
 // looked at. Exit code 1 when a screen has a problem or a step fails.
 
@@ -153,6 +168,30 @@ async function main() {
     await view.setViewportSize({ width: size.width, height: Math.max(size.height, Math.ceil(height / room) + 8) });
     await view.waitForTimeout(400);
   };
+  // The last turn's clashes opened (1402): their fold, then its first
+  // section; tapped as a script would, as a summary may stand under the
+  // bar fixed over a phone's page.
+  const openClashesOn = async (view) => {
+    await view.locator('.siege-clashes > summary').evaluate((summary) => summary.click());
+    await view.locator('.siege-clashes > .siege-clash > summary').first().evaluate((summary) => summary.click());
+    await view.waitForTimeout(400);
+  };
+  // Every block of the siege folded with "Zwiń wszystko" (1410).
+  const foldAllOn = async (view) => {
+    if ((await view.locator('details[data-fold][open]').count()) > 0) await view.locator('.siege-fold-all').evaluate((button) => button.click());
+    await view.waitForTimeout(400);
+  };
+  // The folds the page keeps on this device forgotten, and `side` drawn
+  // anew as by default (through the other side and back).
+  const freshFoldsOn = async (view, side) => {
+    await view.evaluate(() => {
+      for (const key of Object.keys(localStorage)) if (key.startsWith('insight-fold-siege-')) localStorage.removeItem(key);
+    });
+    for (const one of [side === 'attack' ? 'defend' : 'attack', side]) {
+      await view.locator(`.siege-sides [data-side="${one}"]`).evaluate((button) => button.click());
+      await view.waitForTimeout(300);
+    }
+  };
   const closeSheets = async (view) => {
     for (let tries = 0; tries < 3 && (await view.locator('#sheet[open]').count()) > 0; tries += 1) {
       await view.keyboard.press('Escape');
@@ -172,13 +211,38 @@ async function main() {
     // computer's side columns reach down to it, as a long screen would
     // show them. The board on a computer fits the screen's height, so it
     // is taken at the screen's size (`fits`).
-    const shot = async (name, { full = true, fits = false, sticky = false } = {}) => {
+    // A part of the page scrolled to, its top just under the bar fixed over
+    // the page.
+    const scrollTo = async (selector) => {
+      await view.evaluate((part) => {
+        const top = document.querySelector(part).getBoundingClientRect().top;
+        const bar = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+        window.scrollTo(0, window.scrollY + top - bar - 16);
+      }, selector);
+      await view.waitForTimeout(600);
+    };
+    // `middle`: [what, selector], the part the computer's middle shot
+    // scrolls to. `at`: the part a computer's shot is taken at, at the
+    // screen's size (a phone's is the whole page).
+    const shot = async (name, { full = true, fits = false, sticky = false, middle = null, at = null } = {}) => {
       if (!keep || (ONLY && !ONLY.has(name[0]))) return;
       const file = path.join(OUT, `${name}-${size.id}.png`);
+      if (at && !size.mobile) {
+        await scrollTo(at);
+        await view.screenshot({ path: file });
+        await view.evaluate(() => window.scrollTo(0, 0));
+        await view.waitForTimeout(300);
+        return;
+      }
       if (sticky && !size.mobile) {
         await view.evaluate(() => window.scrollTo(0, 0));
         await view.waitForTimeout(400);
         await view.screenshot({ path: file });
+        if (middle) {
+          const [what, selector] = middle;
+          await scrollTo(selector);
+          await view.screenshot({ path: path.join(OUT, `${name}-${what}-${size.id}.png`) });
+        }
         await view.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await view.waitForTimeout(600);
         await view.screenshot({ path: path.join(OUT, `${name}-scrolled-${size.id}.png`) });
@@ -237,7 +301,14 @@ async function main() {
         await view.waitForTimeout(500);
       }
       await look(view, size, 'oblężenie: atak');
-      await shot('c-siege-attack', { sticky: true });
+      await shot('c-siege-attack', { sticky: true, middle: ['clashes', '.siege-clashes'] });
+      await openClashesOn(view);
+      await look(view, size, 'oblężenie: atak, starcia otwarte');
+      await shot('c-siege-attack-open', { at: '.siege-clashes' });
+      await foldAllOn(view);
+      await look(view, size, 'oblężenie: atak, wszystko zwinięte');
+      await shot('c-siege-attack-collapsed');
+      await freshFoldsOn(view, 'attack');
       // (d) Its order sheet, on the character's order (Brama, Szturm).
       step = 'd';
       await closeSheets(view);
@@ -254,7 +325,11 @@ async function main() {
       await view.locator('.siege-sides [data-side="defend"]').click();
       await view.waitForTimeout(600);
       await look(view, size, 'oblężenie: obrona');
-      await shot('e-siege-defend', { sticky: true });
+      await shot('e-siege-defend', { sticky: true, middle: ['clashes', '.siege-clashes'] });
+      await openClashesOn(view);
+      await look(view, size, 'oblężenie: obrona, starcia otwarte');
+      await shot('e-siege-defend-open', { at: '.siege-clashes' });
+      await freshFoldsOn(view, 'defend');
       // (h) The defender's order sheet, with the defence's ways (Tarcze,
       // Naprawa, Smoła; 1387.4), on the first section open.
       step = 'h';
@@ -265,6 +340,34 @@ async function main() {
       await tallFor(view, size);
       await look(view, size, 'rozkaz obrony', '#sheet');
       await shot('h-order-sheet-defend', { full: false });
+      await view.setViewportSize({ width: size.width, height: size.height });
+      await closeSheets(view);
+      // (i) The mock-up's third state (1388 C): the attack at the Sala
+      // Narad, the walls and the courtyard taken, its duel in place of the
+      // order.
+      step = 'i';
+      await open('?siege=hall#/gildia/siege', '.siege-field');
+      const hallSide = view.locator('.siege-sides [data-side="attack"]');
+      if ((await hallSide.getAttribute('aria-pressed')) !== 'true') {
+        await hallSide.click();
+        await view.waitForTimeout(500);
+      }
+      await view.locator('.siege-hall').waitFor({ timeout: 5000 });
+      if (size.mobile) {
+        await view.locator('.siege-foot .how-toggle').evaluate((summary) => summary.click());
+        await view.waitForTimeout(300);
+      }
+      await look(view, size, 'oblężenie: Sala Narad');
+      await shot('i-siege-hall', { sticky: true, middle: ['champions', '.siege-hall .guild-subtitle'] });
+      // (j) The sheet of the guild's champions, from "Ustaw czempionów".
+      step = 'j';
+      await closeSheets(view);
+      await view.locator('.siege-champions-set').click();
+      await view.locator('#sheet[open] .siege-champions-sheet .siege-slot').first().waitFor({ timeout: 5000 });
+      await view.waitForTimeout(400);
+      await tallFor(view, size);
+      await look(view, size, 'czempioni', '#sheet');
+      await shot('j-champions-sheet', { full: false });
       await view.setViewportSize({ width: size.width, height: size.height });
       await closeSheets(view);
       // (f) The Tablica, on its Próby.

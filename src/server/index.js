@@ -49,7 +49,7 @@ import { getGuildChest, putGoodsInGuildChest, putInGuildChest, takeFromGuildChes
 import { getGuildWar, getGuildWarBattle, getGuildWarMatchBattles, settleWars, testGuildWar } from './guild-wars.js';
 import { donateToGuildSeat, getGuildSeat, preferGuildSeat } from './guild-seat.js';
 import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
-import { getGuildFameChest, getGuildLaboratory, getGuildSiege, giveSiegeOrder, mockLaboratoryAction, mockSiegeDonation } from './guild-board.js';
+import { getGuildFameChest, getGuildLaboratory, getGuildSiege, getSiegeReplay, giveSiegeOrder, mockLaboratoryAction, mockSiegeDonation, setSiegeChampions } from './guild-board.js';
 import { getGuildHelp, helpGuildAll, helpGuildMember } from './guild-help.js';
 import { changePassword, forgotPassword, resetPassword } from './password.js';
 import { championOf, guildRanking } from './guild-fame.js';
@@ -511,6 +511,8 @@ const routes = [
   ['GET', '/api/guild/siege', getGuildSiege],
   ['POST', '/api/guild/siege/order', giveSiegeOrder],
   ['POST', '/api/guild/siege/donate', mockSiegeDonation],
+  ['POST', '/api/guild/siege/champions', setSiegeChampions],
+  ['GET', '/api/guild/siege/replay', getSiegeReplay],
   ['GET', '/api/guild/fame-chest', getGuildFameChest],
   // Pomoc przy budowach i przy pracy on the Gildia tab (guild-help.js, 1196 A and B).
   ['GET', '/api/guild/help', getGuildHelp],

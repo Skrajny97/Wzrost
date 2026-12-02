@@ -1236,10 +1236,11 @@
     }
   },
   "siege": {
-    "$comment": "Oblężenia Grodów (1376–1382 A; makieta, src/server/guild-board.js, src/client/guild-siege.js). Gildia atakująca tura po turze próbuje zdobyć gród gildii broniącej. Polem bitwy jest plansza grodu z trzema pierścieniami (rings): mury z bramą i wieżami, dziedziniec na dwóch poziomach i Sala Narad; każdy ma swoje odcinki (sections, gender: rodzaj nazwy do słów stanu). Tura trwa turnHours godzin; chętny członek wydaje w turze jeden rozkaz, a niewydany przepada (1377). Atakujący wybiera odcinek i sposób (ways.attack), broniący odcinek i obronę (ways.defend); zamiast walki obie strony mogą wysłać zwiad albo zrobić podstęp (ways.both, 1380 A). Rozkazy drugiej strony są ukryte do końca tury. Gdzie atak przeważy, odcinek traci wytrzymałość, a bez niej pada; gdy padną wszystkie odcinki pierścienia, walka idzie dalej. Machiny (machines, 1379 A): członkowie wpłacają na nie zasoby (cost), a gotowa machina wzmacnia o bonus procent rozkazy na swoich odcinkach (sections), a gdy ma ways, tylko te sposoby. Co tydzień każda gildia raz atakuje (dni attackDays, 1 = poniedziałek) i raz się broni (defendDays), przeciw dwóm różnym gildiom; niedziela wolna (1378). Nagrody czekają na decyzję (1383): rewards to na razie tylko linijka na ekranie. texts: słowa ekranu; {…} wypełnia gra.",
+    "$comment": "Oblężenia Grodów (1376–1382 A; makieta, src/server/guild-board.js, src/client/guild-siege.js). Gildia atakująca tura po turze próbuje zdobyć gród gildii broniącej. Polem bitwy jest plansza grodu z trzema pierścieniami (rings): mury z bramą i wieżami, dziedziniec na dwóch poziomach i Sala Narad; każdy ma swoje odcinki (sections, gender: rodzaj nazwy do słów stanu). Tura trwa turnHours godzin; chętny członek wydaje w turze jeden rozkaz, a niewydany przepada (1377). Atakujący wybiera odcinek i sposób (ways.attack), broniący odcinek i obronę (ways.defend); zamiast walki obie strony mogą wysłać zwiad albo zrobić podstęp (ways.both, 1380 A). Rozkazy drugiej strony są ukryte do końca tury. Gdzie atak przeważy, odcinek traci wytrzymałość, a bez niej pada; gdy padną wszystkie odcinki pierścienia, walka idzie dalej. Machiny (machines, 1379 A): członkowie wpłacają na nie zasoby (cost), a gotowa machina wzmacnia o bonus procent rozkazy na swoich odcinkach (sections), a gdy ma ways, tylko te sposoby. Co tydzień każda gildia raz atakuje (dni attackDays, 1 = poniedziałek) i raz się broni (defendDays), przeciw dwóm różnym gildiom; niedziela wolna (1378). Nagrody czekają na decyzję (1383): rewards to na razie tylko linijka na ekranie. Walki graczy (1388): na koniec tury na każdym odcinku, na którym obie gildie mają rozkazy walki, napastnicy i obrońcy walczą parami jak na Arenie, najsilniejszy z najsilniejszym, a zwiad i podstęp nie walczą; rozkaz zwycięzcy liczy się z pełną siłą, przegranego z połową, a kto nie ma pary, z pełną (A). Ostatni pierścień, Salę Narad, rozstrzygają pojedynki czempionów (C): każda gildia wystawia ich champions, w kolejności, a robi to lider albo zastępca; gdy nikt tego nie zrobi do końca tury, serwer losuje ich spośród członków, którzy wydali w tym oblężeniu choć jeden rozkaz (gdy takich jest mniej, spośród wszystkich członków), więc walka nie staje (poprawka autora). Kto wygra więcej pojedynków, zdobywa Salę albo ją utrzymuje. texts: słowa ekranu; {…} wypełnia gra.",
     "turnHours": 4,
     "attackDays": [1, 2, 3],
     "defendDays": [4, 5, 6],
+    "champions": 5,
     "rings": [
       { "id": "walls", "name": "Mury", "sections": ["gate", "west-wall", "east-wall", "north-tower"], "locked": "Mury bronią się jako pierwsze." },
       { "id": "yard", "name": "Dziedziniec", "sections": ["lower-yard", "upper-yard"], "locked": "Dziedziniec otworzy się, gdy padną wszystkie mury." },
@@ -1256,9 +1257,9 @@
     ],
     "ways": {
       "attack": [
-        { "id": "storm", "name": "Szturm", "icon": "swords", "text": "Ruszacie całą siłą prosto na odcinek. Naprawa go nie zatrzyma, ale smoła tak." },
+        { "id": "storm", "name": "Szturm", "icon": "swords", "text": "Ruszacie całą siłą prosto na odcinek. Naprawa Was nie zatrzyma, ale smoła tak." },
         { "id": "volley", "name": "Ostrzał", "icon": "bow", "text": "Strzelacie do obrońców z daleka. Smoła Was nie sięgnie, ale tarcze zatrzymają strzały." },
-        { "id": "sap", "name": "Podkop", "icon": "stone", "text": "Kopiecie tunel pod odcinkiem. Tarcze go nie zatrzymają, ale naprawa tak." }
+        { "id": "sap", "name": "Podkop", "icon": "stone", "text": "Kopiecie tunel pod odcinkiem. Tarcze Was nie zatrzymają, ale naprawa tak." }
       ],
       "defend": [
         { "id": "man", "name": "Tarcze", "icon": "shield", "text": "Stajecie na odcinku za tarczami. Zatrzymacie ostrzał, ale nie podkop." },
@@ -1338,7 +1339,21 @@
         "damage": "−{damage}% wytrzymałości",
         "repair": "+{repair}% wytrzymałości",
         "broken": "odcinek padł!",
-        "none": "Pierwsza tura jeszcze trwa."
+        "none": "Pierwsza tura jeszcze trwa.",
+        "brokenForms": ["odcinek padł", "odcinki padły", "odcinków padło"],
+        "damagedForms": ["odcinek uszkodzony", "odcinki uszkodzone", "odcinków uszkodzonych"],
+        "repairedForms": ["odcinek naprawiony", "odcinki naprawione", "odcinków naprawionych"]
+      },
+      "clashes": {
+        "title": "Starcia w turze {turn}",
+        "score": "wygrane: {won}, przegrane: {lost}",
+        "alone": "Bez pary: {names}. Ich rozkazy liczą się z pełną siłą.",
+        "own": {
+          "won": "Twoje starcie w turze {turn}: wygrywasz. Przeciwnik: {name}.",
+          "lost": "Twoje starcie w turze {turn}: przegrywasz. Przeciwnik: {name}.",
+          "alone": "W turze {turn} zabrakło Ci pary, więc Twój rozkaz liczył się z pełną siłą."
+        },
+        "hint": "Gdy na odcinku staną obie gildie, na koniec tury walczycie parami jak na Arenie."
       },
       "scouting": {
         "title": "Zwiad w tej turze",
@@ -1346,10 +1361,33 @@
         "by": "{name}, {time}",
         "none": "Nikt z Twojej gildii nie wysłał jeszcze zwiadu w tej turze."
       },
+      "hall": {
+        "title": "Pojedynek o Salę Narad",
+        "lead": "Salę Narad rozstrzygają pojedynki czempionów. Każda gildia wystawia pięciu, a walczą po kolei: pierwszy z pierwszym, drugi z drugim i tak dalej. Kto wygra więcej pojedynków, ten zdobywa Salę albo ją utrzymuje.",
+        "when": "Pojedynki odbywają się na koniec każdej tury, dopóki napastnicy nie zdobędą Sali albo nie skończy się oblężenie.",
+        "who": "Czempionów wystawia lider albo zastępca.",
+        "ours": "Wasi czempioni",
+        "theirs": "Czempionów wroga poznacie w pojedynku.",
+        "set": "Ustaw czempionów",
+        "sheet": {
+          "title": "Czempioni gildii",
+          "hint": "Wybierz pięciu członków i ustaw ich kolejność. Zmienić ich możesz do końca tury.",
+          "save": "Zapisz czempionów"
+        },
+        "auto": "Jeśli do końca tury nikt nie wystawi czempionów, serwer sam ich wylosuje spośród członków, którzy wydali w tym oblężeniu choć jeden rozkaz.",
+        "drawn": "Czempionów wylosował serwer, bo nikt ich nie wystawił.",
+        "duels": "Pojedynki w turze {turn}: {ours}:{theirs}",
+        "duel": "{n}. Wygrywa {winner}, przegrywa {loser}.",
+        "outcome": {
+          "attack": { "won": "Sala Narad zdobyta!", "lost": "Sala Narad jeszcze się broni." },
+          "defend": { "won": "Sala Narad utrzymana!", "lost": "Sala Narad stracona." }
+        }
+      },
       "machines": {
         "title": { "attack": "Machiny oblężnicze", "defend": "Umocnienia" },
         "ready": "Zbudowano",
         "building": "Budowa: {percent}%",
+        "summary": "gotowe {ready} z {count}",
         "donate": "Wpłać",
         "how": "Gotowa machina wzmacnia rozkazy na swoich odcinkach. Wpłacają na nią członkowie, każdy z własnych zasobów.",
         "mock": "To na razie makieta: wpłaty na machiny ruszą razem z Oblężeniami."
@@ -1364,7 +1402,9 @@
         "Tura trwa {hours} godziny. W każdej turze każdy chętny członek wydaje jeden rozkaz: wybiera odcinek i sposób. Rozkaz niewydany do końca tury przepada, nie przechodzi na następną.",
         "Rozkazy drugiej strony są ukryte do końca tury. Wtedy gra porównuje siłę ataku i obrony na każdym odcinku. Gdzie atak przeważy, odcinek traci wytrzymałość, a bez niej pada.",
         "Gród ma trzy pierścienie: mury z Bramą i wieżami, dziedziniec na dwóch poziomach i Salę Narad. Gdy padną wszystkie odcinki pierścienia, walka idzie do następnego.",
+        "Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów. Każda gildia wystawia pięciu, a gdy lider ani zastępca tego nie zrobią do końca tury, serwer sam ich wylosuje. Pojedynki odbywają się na koniec każdej tury, dopóki napastnicy nie zdobędą Sali albo nie skończy się oblężenie.",
         "Siła rozkazu rośnie z poziomem postaci. Liczy się też, ilu Was przyszło na odcinek i czy się zgraliście: kilka rozkazów na jeden odcinek waży więcej niż te same rozkazy rozrzucone po całym grodzie.",
+        "Na koniec tury na każdym odcinku, na którym stoją obie gildie, napastnicy i obrońcy walczą parami, jak na Arenie: najsilniejszy z najsilniejszym, drugi z drugim i tak dalej. Rozkaz zwycięzcy liczy się z pełną siłą, a przegranego z połową. Kto nie ma pary, nie walczy, a jego rozkaz liczy się z pełną siłą. Zwiad i Podstęp nie walczą.",
         "Zamiast walczyć, możesz wysłać zwiad: zobaczysz, ilu wrogów stoi w tej turze na wybranym odcinku. Podstęp robi coś odwrotnego: wrogi zwiad zobaczy tam więcej Waszych ludzi, niż naprawdę stoi.",
         "Machiny i umocnienia budujecie wspólnie: każdy członek wpłaca na nie swoje zasoby. Gotowa machina wzmacnia rozkazy na swoich odcinkach."
       ]

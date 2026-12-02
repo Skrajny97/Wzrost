@@ -39,8 +39,9 @@
 // albo klasy”). On each screen,
 // on the tabs TABS opens and in the sheets SHEETS opens over a screen (the
 // Ustawienia and "Zgłoś błąd", with a screenshot picked too; where the
-// Gildia is a board, GUILD_BOARD, the Skrzynia Sławy over it and the
-// Oblężenie's order sheet), it looks for a
+// Gildia is a board, GUILD_BOARD, the Skrzynia Sławy over it, the
+// Oblężenie's order sheet and a clash's playback, and the Sala Narad's
+// duel, ?siege=hall, with the champions' sheet), it looks for a
 // page wider than the screen (a sheet that scrolls sideways), text out of
 // its frame and elements past the right edge, and lists text cut with "…"
 // for a look. In a ranking's row a character's name has to show whole, or
@@ -831,10 +832,22 @@ async function main() {
   const picture = { name: 'zrzut-ekranu.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') };
   // Where the Gildia is a board (GUILD_BOARD, 1348 A): the Skrzynia Sławy's
   // sheet from the Sława tygodnia over the board, and the Oblężenie's order
-  // sheet, on the character's order or with none (1376–1385).
+  // sheet, on the character's order or with none (1376–1385), then the
+  // playback of the first clash of the turn before (1388 A). After the
+  // siege, the mock-up's third state, the attack at the Sala Narad
+  // (?siege=hall, 1388 C), with its "Jak to działa?" open and the sheet of
+  // the guild's champions from "Ustaw czempionów".
   if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).guildBoard) {
     SHEETS['#/gildia'] = [{ name: 'Skrzynia Sławy', tap: '.fame-strip', ready: '.fame-tiers', words: true }];
-    SHEETS['#/gildia/siege'] = [{ name: 'rozkaz', tap: '.siege-give, .siege-change', ready: '.siege-sheet-summary', words: true }];
+    SHEETS['#/gildia/siege'] = [
+      { name: 'rozkaz', tap: '.siege-give, .siege-change', ready: '.siege-sheet-summary', words: true },
+      { name: 'starcie', anew: true, tap: '.siege-pair-watch', script: true, ready: '.arena', timeout: 15000, words: true },
+    ];
+    const hall = '?siege=hall#/gildia/siege';
+    SCREENS.splice(SCREENS.indexOf('#/gildia/siege') + 1, 0, hall);
+    TRANSLATED.add(hall);
+    FOLDS[hall] = '.siege details:not([open]) > summary';
+    SHEETS[hall] = [{ name: 'czempioni', tap: '.siege-champions-set', script: true, ready: '.siege-champions-sheet .siege-champions-save', words: true }];
   }
   const storage = await first.storageState();
   // For the screens before the game: an account with two characters, both

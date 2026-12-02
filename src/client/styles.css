@@ -34023,6 +34023,426 @@ button.siege-tag {
   font-size: 18px;
 }
 
+/* The siege's blocks folding under their titles (guild-siege.js, 1410), as
+   the clashes do: the title, a card's heading or a part's, with ▶ or ▼
+   before it and, while folded, a few words of what lies inside after it;
+   the block's parts under it as the card had them, and a card folded to
+   its title's row as slim as that row. "Zwiń wszystko" at the right of the
+   siege's title, a small button as „Zmień rozkaz”, under it where the row
+   is too narrow. */
+.siege-fold-toggle {
+  overflow-wrap: anywhere;
+}
+
+.siege-fold-title {
+  display: inline;
+}
+
+/* A part's title in a card (the scouting) folds without its gap above. */
+.siege-fold-title.guild-subtitle {
+  margin: 0;
+}
+
+/* A card whose block is folded keeps only its title's row. */
+.card:has(> .siege-fold:only-child:not([open])) {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.siege-fold-note {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.siege-fold[open] > summary .siege-fold-note {
+  display: none;
+}
+
+/* Each part of a fold's words whole on its line („gotowe 1 z 3”). */
+.siege-fold-part {
+  white-space: nowrap;
+}
+
+.siege-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.siege-head-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.button.siege-fold-all {
+  min-height: 36px;
+  margin-left: auto;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+/* The players' fights (guild-siege.js, 1388). The last turn's clashes on
+   the sections, folded as "Kto już wydał rozkaz" (1402): the block's row
+   with the guild's score, in it each section's row, set in under it, and
+   in an open section its pairs, each in one line where the names fit and
+   in two at most: the badge, the guild's member against the rival's, each
+   side whole on its line, and the eye. The Sala Narad's duels, each its
+   result for the guild in the Arena's badge, its line and "Obejrzyj walkę"
+   beside it where the row has room and under it on a phone; the
+   character's own clash under its order. */
+.siege-clashes-toggle,
+.siege-clash-toggle {
+  overflow-wrap: anywhere;
+}
+
+.siege-clash-toggle {
+  font-size: 16px;
+}
+
+.siege-clashes-score {
+  color: var(--text-muted);
+}
+
+.siege-clash {
+  margin-left: 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.siege-pairs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.siege-pair {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-pair .pvp-arena-badge {
+  padding: 2px 6px;
+  font-size: 13px;
+}
+
+.siege-pair-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.siege-pair-side {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.button.siege-pair-watch {
+  min-height: 40px;
+  padding: 6px 10px;
+}
+
+/* The badge in a clash's playback's line, as small as in its row. */
+.siege-pair-result .pvp-arena-badge {
+  padding: 2px 8px;
+  font-size: 14px;
+  font-weight: 400;
+  vertical-align: 2px;
+}
+
+/* The line beside the sections runs on from one to the next. */
+.siege-clash[open] {
+  padding-bottom: 6px;
+}
+
+.siege-clash > .siege-clash-alone {
+  margin: 6px 0 0;
+}
+
+.siege-fights {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.siege-fight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-fight .pvp-arena-badge {
+  padding: 2px 8px;
+  font-size: 14px;
+}
+
+.siege-fight-text {
+  flex: 1 1 10em;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.siege-fight .pvp-arena-watch {
+  flex: none;
+  margin-left: auto;
+}
+
+.siege-clash-alone {
+  margin: 0;
+  font-size: 14px;
+}
+
+.siege-own-clash {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.siege-own-clash svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.siege-own-clash--won {
+  color: var(--leaf);
+}
+
+.siege-own-clash--lost {
+  color: var(--danger);
+}
+
+.siege-own-clash--alone {
+  color: var(--text-muted);
+}
+
+.siege-sheet-clash {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* The duel for the Sala Narad (1388 C), in place of the order: the
+   guild's champions in their order, the rival's hidden, "Ustaw
+   czempionów", the last turn's duels and what they brought. */
+.siege-hall {
+  gap: 8px;
+}
+
+.siege-hall-lead {
+  margin: 0;
+  font-size: 16px;
+}
+
+.siege-champions,
+.siege-slots,
+.siege-members {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.siege-champion,
+.siege-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-champion-number,
+.siege-member-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.siege-champion-name {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.siege-champion .chat-level,
+.siege-slot .chat-level {
+  margin-left: auto;
+}
+
+.siege-champion--own .siege-champion-name {
+  color: var(--gold);
+}
+
+.siege-hall-theirs,
+.siege-hall-drawn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.siege-hall-theirs {
+  color: var(--text-muted);
+}
+
+.siege-hall-drawn {
+  color: var(--system-text);
+}
+
+.siege-hall-theirs svg,
+.siege-hall-drawn svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.button.siege-champions-set {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  font-size: 18px;
+}
+
+.siege-hall-outcome {
+  margin: 4px 0 0;
+  font-family: var(--font-world);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.siege-hall-outcome--attack-won,
+.siege-hall-outcome--defend-won {
+  color: var(--leaf);
+}
+
+.siege-hall-outcome--attack-lost {
+  color: var(--time);
+}
+
+.siege-hall-outcome--defend-lost {
+  color: var(--danger);
+}
+
+/* The champions' sheet: the places taken, each with its ≡ to move it
+   (reorder.js), the places still empty, dashed, and the members to pick,
+   the place each holds in its circle. */
+.siege-slot {
+  position: relative;
+  min-height: 44px;
+  padding: 4px 8px 4px 40px;
+  background: var(--surface);
+}
+
+.siege-slot-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  width: 36px;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.siege-slot-handle:focus-visible {
+  outline-offset: -3px;
+}
+
+.siege-slot--empty {
+  border-bottom-style: dashed;
+}
+
+.siege-slot--empty .siege-champion-number {
+  border-style: dashed;
+  border-color: var(--line);
+  color: var(--text-muted);
+}
+
+.siege-members {
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.siege-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg-deep);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.siege-member .chat-level {
+  margin-left: auto;
+}
+
+.siege-member .siege-member-mark {
+  border-color: var(--line);
+}
+
+.siege-member--picked {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.1);
+}
+
+.siege-member--picked .siege-member-mark {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.18);
+}
+
+.siege-member:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 :root[data-layout='desktop'] .screen--game:has(.siege) {
   max-width: 1120px;
 }
