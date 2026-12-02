@@ -7,9 +7,10 @@
 // the Siedziba's buildings (1349 A, 1387.2), the Kącina its card, the Tablica
 // the Próby and the Prośby, the Plac Wymiany the Wymiana and the Skrzynia,
 // the Leże Bestii the Bestia, the Namiot Wojenny the Oblężenie Grodu
-// (guild-siege.js, 1376–1382) and the Krainy pod sztandarem, without the
-// Wojna's league, which the Oblężenia replace (1382 A), and the Brama
-// Wypraw the Wyprawa. A place of several parts has them in its tabs, in the
+// (guild-siege.js, 1376–1382) and the Wojna: its league while the one
+// drawn before the Oblężenia is still fought, then the Krainy pod
+// sztandarem alone, as the Oblężenia replace the league (1382 A), and the
+// Brama Wypraw the Wyprawa. A place of several parts has them in its tabs, in the
 // look of the Osada's places' tabs. Over the board the Sława tygodnia with
 // the Skrzynia Sławy (guild-fame-chest.js, 1385 A), and each place has the
 // dot of a tab of before while something waits in one of its parts.
@@ -25,6 +26,7 @@ import { guildBoardArt } from './art.js';
 import { checkGuildTodo, guildTodoNews, noticeNews, onChatNews } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { guildFameStrip } from './guild-fame-chest.js';
+import { lookAtWarLeague, warLeagueRunning } from './guild-war.js';
 import { BOARD_HEIGHT, BOARD_WIDTH, placeBox, placeDot, placeLabel } from './guild-board-art.js';
 import { leaveView, openView } from './history.js';
 import { t } from './i18n.js';
@@ -44,8 +46,11 @@ const SIDE_GAP = 20;
 // The place holding a part of the page, or null.
 const placeOf = (board, part) => board.places.find((place) => place.parts.includes(part)) ?? null;
 // A part's name: the board's own (the Oblężenie, the Kącina, and the
-// Krainy where the Wojna's league was, 1382 A), or its tab's of before.
-const partName = (board, part) => board.partNames[part] ?? state.content.guildTabs.find((tab) => tab.id === part)?.name ?? part;
+// Krainy where the Wojna's league was, 1382 A), or its tab's of before:
+// the Wojna's own while the league drawn before the Oblężenia is still
+// fought this week (guild-war.js).
+const partName = (board, part) =>
+  (part === 'war' && warLeagueRunning() ? null : board.partNames[part]) ?? state.content.guildTabs.find((tab) => tab.id === part)?.name ?? part;
 // Something waits in a part (the dots of the tabs of before, chat-news.js):
 // a trial's chest, an attack, a gift to thank for, an item in the Skrzynia,
 // a new announcement on the Gildia's. The Siedziba's dot was the Kącina's
@@ -186,8 +191,9 @@ function mountPlace(container, board, place, asked, mounts) {
   );
   let current = null;
   let part = null;
+  let gone = false;
   function drawTabs() {
-    if (!tabs) return;
+    if (!tabs || gone) return;
     fill(
       tabs,
       place.parts.map((id) =>
@@ -212,17 +218,21 @@ function mountPlace(container, board, place, asked, mounts) {
     history.replaceState(history.state, '', `${PAGE}/${id}`);
     part?.unmount();
     fill(body);
-    part = mounts[id](body);
+    part = mounts[id](body, { redrawTabs: drawTabs });
     drawTabs();
     // The new address changes no route, so the narrator is told of it, as
     // the tabs of before told it (screens/guild.js).
     narrate(location.hash);
   }
   show(asked);
+  // The Wojna's name, told by a look at its league once a week, before its
+  // part is opened (opened, it looks itself and redraws the tabs).
+  if (asked !== 'war' && place.parts.includes('war') && warLeagueRunning() === null) lookAtWarLeague().then(drawTabs);
   const stopNews = onChatNews(drawTabs);
   checkGuildTodo({ now: true });
   return {
     unmount() {
+      gone = true;
       part?.unmount();
       stopNews();
     },

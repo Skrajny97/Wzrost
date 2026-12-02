@@ -3635,19 +3635,30 @@ Prawdziwe części nowej Gildii poza Oblężeniem, zbudowane z przyjętych makie
    - Przedmiot V progu od 150. poziomu losuje się z wag przedmiotu czempiona na poziomie postaci, tylko spośród rzadkości od legendarnej w górę.
    - Co daje prawo do skrzyni: wykonana Próba, dar w Prośbach, wzięta oferta Wymiany (wystawiający i biorący), pomoc przy budowie albo pracy, atak na Bestię albo na strażnika Wyprawy, w obecnej gildii, w tamtym tygodniu. Źródła trzymają wiersze tygodnia do końca następnego. Rozkaz w Oblężeniu dojdzie razem z Oblężeniem.
    - Skrzynia czeka do końca tygodnia, w którym przyszła. Nieotwarta przepada, jak Skrzynia Bestii.
-   - Strona: pod paskiem Sławy tygodnia linijka „Skrzynia za zeszły tydzień czeka” z żółtą kropką, a w okienku Skrzyni Sławy na górze część „Skrzynia za zeszły tydzień” z „Otwórz skrzynię” albo zdaniem, czemu jej nie ma. Kropka świeci też na zakładce Społeczności. Po otwarciu zawartość pokazuje się w komunikacie.
+   - Strona: pod paskiem Sławy tygodnia linijka „Skrzynia za zeszły tydzień czeka” z żółtą kropką, a w okienku Skrzyni Sławy na górze część „Skrzynia za zeszły tydzień” z „Otwórz skrzynię” albo zdaniem, czemu jej nie ma. Kropka świeci też na zakładce Społeczności. Po otwarciu zawartość pokazuje się w komunikacie. Obu tych dodatków nie było na przyjętej makiecie 1387.7. Autor przyjął je na stronie ocen (1432).
    - Odpowiedź serwera podaje Sławę gildii pod kluczem `guildFame`. W makiecie był to klucz `fame`, a strona bierze `fame` z każdej odpowiedzi za stan Punktów Sławy, więc wejście na planszę gasiło kropkę nagrody Punktów Sławy.
    - Nowa tabela `guild_fame_chests` (migracja 0183) zapisuje otwarte skrzynie. Postać usunięta i jej numer nadany od nowa nie biorą niczego po poprzedniej.
 7. **Tablica (1387.6).** Bez zmian: miejsce na placu otwiera dzisiejsze Próby i Prośby z prawdziwymi danymi gildii. Kropka Tablicy świeci, gdy czeka coś w Próbach albo Prośbach.
 8. **Plac grodu (1387.1).** Laboratorium, Tablica i pasek Sławy ze Skrzynią Sławy działają na prawdziwych danych. Oblężenie zostaje makietą do czasu scalenia pracy nad Oblężeniem. Część Oblężenia w `src/server/guild-board.js` się nie zmieniła. Laboratorium i Skrzynia Sławy mają własne moduły: `src/server/guild-lab.js` i `src/server/guild-fame-chest.js`.
+   - Namiot Wojenny ma dwie części: Oblężenie i Wojnę. Ligę wojen zastępują Oblężenia (1382 A), ale liga wylosowana przed nimi toczy się do końca swojego tygodnia (bitwy o 20:00, miejsca, Sława i skrzynie), a nowa już się nie losuje.
+     - Póki ta liga trwa, do końca jej tygodnia (tym razem do niedzieli 6.12), część pokazuje ją jak dawna zakładka, z Krainami pod sztandarem, pod nazwą „Wojna”.
+     - Gdy gildia nie ma ligi w tym tygodniu (od poniedziałku 7.12 każda), część to sama karta Krainy pod sztandarem, pod nazwą „Krainy” (`board.partNames.war`), bez pustej zakładki ligi.
+     - Nazwę części strona zna od razu: przy wejściu do Namiotu raz w tygodniu pyta o ligę (`/api/guild/war`, jak dawna zakładka przy każdym wejściu).
+     - Opis miejsca brzmi: „Oblężenia i krainy pod sztandarem”. Adres `#/gildia/war` zostaje. Strona z zakładkami (bez planszy) się nie zmienia.
 9. **Pliki.**
    - Silnik: `src/engine/guild-laboratory.js`, `src/engine/guild-fame-chest.js` (nowe), `hunt.js` (Szkolenie, Tropienie, linijka raportu), `crafting.js` (`materialDrops` z premią na rzadsze sztuki).
    - Serwer: `guild-lab.js` i `guild-fame-chest.js` (nowe), `characters.js` (premie gildii postaci: `guildPerks`), `hunts.js`, `perks.js`, `settlement.js`, `camp.js`, `professions.js`, `brewing.js`, `cooking.js`, `workshop.js`, `jewelcraft.js`, `mining.js`, `fishing.js`, `farming.js`, `guild-members.js`, `guild-chronicle.js`, `guild-fame.js`, `guild-todo.js`, `guild-board.js` (bez makiet Laboratorium i Skrzyni), `index.js`.
-   - Strona: `src/client/guild-fame-chest.js`, `styles.css`.
+   - Strona: `src/client/guild-fame-chest.js`, `guild-board.js`, `guild-war.js` i `screens/guild.js` (Wojna i Krainy w Namiocie Wojennym), `guild-seat.js`, `styles.css`.
    - Dane: `data/guilds.json` (`laboratory`, `fameChest`, `chronicle`), `data/en/guilds.json`, `data/en/sources.json`, schemat.
    - Narzędzia: `tools/validate-data.mjs`, `tools/guild-board-shots.cjs` (prawdziwe dane do zrzutów a, b, f i g).
    - Migracja: `migrations/0183_guild_fame_chests.sql`.
-10. **Czeka na autora:** kwestia narratora `guild-seat` mówi jeszcze o budynkach Siedziby (1352). Nowy tekst i nagranie przed wdrożeniem, za zgodą autora.
+10. **Na później:** kwestie narratora o gildii mówią jeszcze o zakładkach (`guild-tabs`) i o budynkach Siedziby (`guild-seat`, 1352). Nowe teksty, nagrania i samouczki powstaną osobno, później, za zgodą autora.
+11. **Sprawdzone.**
+    - Nowe testy: `test/guild-lab.test.js` (20 testów: silnik, wpłaty, poziomy, każda premia tam, gdzie gra ją daje, i to, że poziomy dawnych budynków to poziomy technologii), `test/guild-fame-chest.test.js` (9: silnik, progi, otwarcie raz, plecak, poziomy poniżej 150., tabela 0183), `test/guild-board-places.test.js` (4: Tablica, Laboratorium, Krainy w Namiocie Wojennym bez ligi, Sława nad planszą). `test/guild-board.test.js` bez testów makiet Laboratorium i Skrzyni.
+    - Pozostałe testy zmienionych części przeszły: Siedziba, plansza, Bestia, Wyprawa, Próby, Prośby, Wymiana, Skrzynia Gildii, pomoc, Kronika, ranking członków, Sława gildii, Kącina, profesje (Alchemia, Gotowanie, Rybołówstwo, Rolnictwo, Górnictwo, Jubilerstwo i Kulki Profesji), Kowadło, obóz, wyprawy, silnik, przepływ łupów i Kultywacja.
+    - Bez błędów: `npx tsc -p tsconfig.json`, `node tools/validate-data.mjs` i `node tools/i18n-check.mjs` („kompletne”, po `--stamp-all`).
+    - `tools/first-steps.cjs` na porcie 8797 przeszedł na telefonie, komputerze i dużym monitorze. `tools/guild-board-shots.cjs --only a,b,f,g` na prawdziwych danych nie znalazł problemów.
+    - Pełne `npm test` i `tools/layout-check.cjs` przerwane na prośbę koordynatora. Pełne testy zrobi on po scaleniu obu gałęzi, bo maszyna przy równoległych testach kilku sesji zabijała procesy z braku pamięci (OOM). Zanim je przerwano, przeszło ponad 1900 testów. Pliki i testy, które wtedy padły, ponowione osobno przeszły: m.in. `game.test.js` i `fifth-evolution.test.js` (57 testów), `news.test.js` (10) oraz Targowisko i zdarzenie z kupcem przy drodze. Pamięć zajmowały też procesy `workerd` po przerwanych przebiegach (56 procesów, około 4 GB). Usunięte.
 
 ## Wersja 0.5.91 (2.12.2026): mniej legendarnych, mitycznych i boskich łupów
 

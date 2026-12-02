@@ -15,6 +15,10 @@
 // Under the league's table, the Krainy pod sztandarem (guild-lands.js, 1200
 // A): where the guild leads this week and where it chases, made once for
 // the tab and kept as it is drawn anew.
+// On the Gildia's board (guild-board.js, GUILD_BOARD), the Namiot
+// Wojenny's part: the league as here while the one drawn before the
+// Oblężenia is still fought, till that week's end, and then, as no league
+// is drawn any more (1382 A), the Krainy alone (`landsAlone`).
 // The words are the server's (data/guilds.json, war.texts), in the page's
 // language; the tab's own few go through t() (i18n.js).
 
@@ -145,8 +149,41 @@ const heading = (text) =>
 
 const portrait = (person) => h('span', { class: 'select-portrait', 'aria-hidden': 'true' }, bust(person));
 
+// Whether the guild's league is fought this week, as the last look found
+// it, till the week's end: the board names the Namiot Wojenny's part by it
+// (guild-board.js), "Wojna" while the league drawn before the Oblężenia is
+// fought, "Krainy" after (1382 A).
+let leagueSeen = null;
+const seeLeague = (view) => {
+  if (view?.guild && view.week) leagueSeen = { running: Boolean(view.league), endsAt: view.week.endsAt };
+};
 
-export function mountGuildWar(container) {
+// True or false, or null where no look this week told it.
+export function warLeagueRunning() {
+  if (!leagueSeen || serverNow() >= leagueSeen.endsAt) return null;
+  return leagueSeen.running;
+}
+
+// A look at the Wojna for the board, where this week's is not known yet:
+// its league fought or not (warLeagueRunning), null where the look failed.
+let looking = null;
+export function lookAtWarLeague() {
+  if (warLeagueRunning() !== null) return Promise.resolve(warLeagueRunning());
+  looking ??= call('GET', '/api/guild/war')
+    .then((answer) => {
+      seeLeague(answer);
+      return warLeagueRunning();
+    })
+    .catch(() => null)
+    .finally(() => {
+      looking = null;
+    });
+  return looking;
+}
+
+// `landsAlone`: without a league this week, the Krainy alone (the board's,
+// 1382 A); `onLeague`: told after each look, as the league may have ended.
+export function mountGuildWar(container, { landsAlone = false, onLeague = null } = {}) {
   let view = null;
   let failure = null;
   let gone = false;
@@ -167,18 +204,21 @@ export function mountGuildWar(container) {
       const answer = await call('GET', '/api/guild/war');
       if (mine !== asked || gone) return;
       view = answer;
+      seeLeague(view);
       failure = null;
     } catch (error) {
       if (mine !== asked || gone) return;
       failure = error;
     }
     render();
+    onLeague?.();
   }
 
   // An action's answer: the tab after it, newer than any look on its way.
   function apply(answer) {
     asked += 1;
     view = answer;
+    seeLeague(view);
     failure = null;
     if (!gone) render();
   }
@@ -857,6 +897,7 @@ export function mountGuildWar(container) {
 
   function overview() {
     const { league } = view;
+    if (!league && landsAlone) return [landsPart()];
     if (!league) return [noLeague(), landsPart(), teamsPart(), nextTeamPart(), howItWorks(null, texts().how), testPart()];
     return [
       hero(),
