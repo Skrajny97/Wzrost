@@ -1,0 +1,14 @@
+{
+  "id": "lab-inventions",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two interlocking bronze cogwheels with a small brass hourglass of golden sand in front of them, fantasy RPG icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/herbalism.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "lab-tactics",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an unrolled parchment battle map with red and blue painted arrows and two small carved wooden army figures standing on it, fantasy RPG icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/herbalism.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

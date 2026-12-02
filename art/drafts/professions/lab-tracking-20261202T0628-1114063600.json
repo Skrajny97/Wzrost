@@ -1,0 +1,14 @@
+{
+  "id": "lab-tracking",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a brass spyglass lying across a folded old map with a red cross on it and a trail of animal paw prints, fantasy RPG icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/herbalism.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "lab-training",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a wooden training dummy made of straw and sacking on a post, with a wooden practice sword stuck in it, fantasy RPG icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/herbalism.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "lab-economy",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small pile of resources: a bundle of cut logs tied with rope, a grey stone block and a lump of rusty iron ore, fantasy RPG icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/herbalism.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

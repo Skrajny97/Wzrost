@@ -1,0 +1,14 @@
+{
+  "id": "lab-commerce",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a brass merchant balance scale with a small stack of gold coins on one pan and a leather coin pouch beside it, fantasy RPG icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/herbalism.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

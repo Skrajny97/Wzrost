@@ -1,0 +1,14 @@
+{
+  "id": "lab-smithing",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a blacksmith hammer and iron tongs holding a glowing orange-hot sword blade, a few bright sparks, fantasy RPG icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/herbalism.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
