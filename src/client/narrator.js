@@ -630,7 +630,7 @@ const BEATS = {
     when: (hash, read) => portalsTour(hash, read) && hash !== '#/walka' && !onPortals(hash) && !read.has('portals-lands'),
   },
   'portals-lands': { place: mark('portal-gold'), go: portalsTrip, when: portalsHere },
-  'portals-stages': { place: mark('portal-gold-stage'), tab: mark('portal-gold-open'), when: portalsHere },
+  'portals-stages': { place: mark('portal-gold-stage'), when: portalsHere },
   'portals-sweep': { when: portalsHere },
   // The Labirynt chapter, after all the others (878): the map, the
   // fighters with the HP they carry, the day's levels and its rewards.

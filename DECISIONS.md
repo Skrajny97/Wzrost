@@ -3384,6 +3384,18 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Mapa Portali (0.6.13, 2.12.2026)
+
+Autor: „Portale też przeróbmy na mapę z PixelLab z 6 portalami i tylko stopniami przy nich. Tak żeby klikało się w dany Portal na mapie a nie paski banery”. Wygląd wybrał w 1437 A: sześć portali w kręgu wokół kryształu Systemu.
+
+1. **Mapa zamiast kart.** Ekran Portali to jeden obrazek z PixelLab (`src/client/art/portal-board/ring.png`) z sześcioma portalami. Przy każdym portalu jest tylko tabliczka ze stopniem, a dawne karty z banerami zniknęły.
+2. **Tabliczka.** Pokazuje stopień, o który portal walczy teraz, w świetle Systemu. Gdy wyżej nie ma otwartego stopnia (doszedłeś do swojego poziomu albo do ostatniego stopnia portalu), tabliczka pokazuje stopień pokonany, na złoto i z kłódką.
+3. **Stuknięcie portalu** otwiera wszystko, co miała jego karta: opis, najwyżej pokonany stopień, następną walkę z nagrodą i kilka walk naraz, towarzyszy do zabrania i czyszczenie z liczbą czyszczeń na dziś. Na telefonie w arkuszu, a na komputerze w panelu obok mapy, który pokazuje ostatnio wybrany portal.
+4. **„Wyczyść wszystkie (N)”** stoi nad mapą na telefonie i na górze kolumny obok mapy na komputerze. Zasady są pod mapą w „Jak to działa?”, jak na planszy Wież.
+5. **Podpowiedź** „Stuknij portal, żeby go otworzyć.” stoi pod mapą na telefonie do pierwszego stuknięcia na tym urządzeniu.
+6. **Skala.** Obrazek rysuje się piksel w piksel: 1× na telefonie i przy 1366 px, 2× w oknach od 1600 × 900, jak plansza Wież. Na wąskim telefonie mapa sięga krawędzi ekranu.
+7. **Kod.** `src/client/portal-board.js` i `src/client/portal-board-art.js`, uproszczony `src/client/screens/portals.js`, przyciski walki w raporcie z `portal-board.js`, test `test/portal-board-page.test.js`, zrzuty `tools/portal-board-shots.cjs`. Przełącznik `PORTAL_BOARD` z czasu makiet zniknął: mapa jest dla wszystkich.
+
 ## Części w Wymianie (0.6.12, 2.12.2026)
 
 Gracz zapytał na czacie: „Nie można już części przez trade dać?”, a autor: „dodaj części do wymiany”.

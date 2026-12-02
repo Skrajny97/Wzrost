@@ -2180,6 +2180,11 @@
       "id": "0.6.12",
       "title": "Wersja 0.6.12",
       "body": "- Wymiana: do oferty dla innego gracza możesz teraz dodać także części do rzemiosła, od Ścinek po Gwiezdny odprysk."
+    },
+    {
+      "id": "0.6.13",
+      "title": "Wersja 0.6.13",
+      "body": "- Portale mają teraz swoją mapę: sześć portali wokół kryształu Systemu, przy każdym Twój stopień. Stuknij portal, żeby walczyć albo czyścić."
     }
   ]
 }

@@ -17826,9 +17826,9 @@ button.tcard-slot {
   margin-top: 8px;
 }
 
-/* The cards of the Portale and the Labirynt (screens/portals.js,
-   labyrinth.js), once the Wieże's too: one column no wider than the card,
-   so that nothing in it widens it past a 320 px phone. */
+/* The cards of the Labirynt (labyrinth.js), once the Wieże's and the
+   Portale's too: one column no wider than the card, so that nothing in it
+   widens it past a 320 px phone. */
 .tower-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -17877,86 +17877,16 @@ button.tcard-slot {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
-/* A portal's card: its picture with its name, and a tap anywhere on the
-   picture shows the stage below it (7.11.2026). Closed, the picture is the
-   whole card. */
-.portal-head {
-  position: relative;
-}
-
-/* Closed, the picture is a low strip of its middle (the author: "pozwól
-   też zwijać i rozwijać portale, żeby nie trzeba było tyle scrollować"). */
-.portal-card:not(.portal-card--open) .tower-head--art {
-  aspect-ratio: auto;
-  height: 76px;
-  margin-bottom: -14px;
-  border-bottom: 0;
-  border-radius: 4px;
-}
-
+/* "Wyczyść wszystkie" over the Portale's map (portal-board.js): as wide as
+   its bar. */
 .portal-sweep-all {
   width: 100%;
 }
 
-/* "Jak to działa?" of the Portale: its rules, then a few stages at once. */
-.portals-intro .how-more > p + p {
+/* "Jak to działa?" of the Portale under their map: its rules, then a few
+   stages at once. */
+.portal-board-summary .how-more > p + p {
   margin-top: 6px;
-}
-
-.portal-head .card-title {
-  flex: 1;
-  min-width: 0;
-}
-
-.portal-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.portal-toggle::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.portal-toggle:focus-visible {
-  outline: none;
-}
-
-.portal-toggle:focus-visible::after {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.portal-marker::before {
-  content: '▾';
-  font-size: 16px;
-}
-
-.portal-toggle[aria-expanded='true'] .portal-marker::before {
-  content: '▴';
-}
-
-.portal-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-
-.portal-body[hidden] {
-  display: none;
 }
 
 .portal-stage p {
@@ -18001,8 +17931,8 @@ button.tcard-slot {
   color: var(--gold);
 }
 
-/* A portal's stage (screens/portals.js), and on the Wieże's board what
-   waits on a floor and why a tower is shut (tower-board.js). */
+/* A portal's stage (portal-board.js), and on the Wieże's board what waits
+   on a floor and why a tower is shut (tower-board.js). */
 .tower-floor-title {
   font-family: var(--font-system);
 }
@@ -22480,27 +22410,299 @@ a.social-button {
   margin-top: 0;
 }
 
-/* Portale: the stage reached beside the portal's name (the author,
-   10.11.2026), gold once it is the highest open now. */
-.portal-name {
-  flex: 1 1 auto;
+/* The Portale as a map (portal-board.js; the author, 2.12.2026: „Portale
+   też przeróbmy na mapę z PixelLab z 6 portalami i tylko stopniami przy
+   nich”): the Walka's heading over the map on a phone and beside it on a
+   computer; the map framed as the Wieże's board, "Wyczyść wszystkie" over it
+   on a phone, the picture pixel for pixel, each portal a place with its
+   stage's plate; under it the rules, and on a computer beside it the panel
+   of the portal picked. */
+.portal-board-view,
+.portal-board-head,
+.portal-board-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   min-width: 0;
 }
 
-.portal-reached {
-  flex: none;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-  white-space: nowrap;
+/* On a phone narrower than the picture the map reaches the screen's edges:
+   its frame's line is a shadow, which takes no room. */
+.portal-board {
+  --portal-edge: #101c1f;
+  display: flex;
+  flex-direction: column;
+  margin-right: min(0px, calc((100% - var(--portal-map-width, 320px)) / 2));
+  margin-left: min(0px, calc((100% - var(--portal-map-width, 320px)) / 2));
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--portal-edge);
+  box-shadow: 0 0 0 1px var(--bark-line);
 }
 
-.portal-reached--max {
+@media (max-width: 351px) {
+  .portal-board {
+    border-radius: 0;
+  }
+}
+
+.portal-board-bar {
+  padding: 8px;
+  border-bottom: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.94);
+}
+
+.portal-board-bar[hidden],
+.portal-board-sweep[hidden],
+.portal-board-hint[hidden] {
+  display: none;
+}
+
+/* The map scrolls inside its frame only on a computer whose window is lower
+   than the picture (portal-board.js, fit), without a bar, which would take
+   the picture's last pixels: the portals stay in sight. On a phone the page
+   scrolls, a finger on the map too. */
+.portal-board-stage {
+  position: relative;
+  overflow: hidden;
+}
+
+:root[data-layout='desktop'] .portal-board-stage {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+:root[data-layout='desktop'] .portal-board-stage::-webkit-scrollbar {
+  display: none;
+}
+
+/* Its own layer, so that the plates stand over every portal's place and
+   nothing of the page around. */
+.portal-board-map {
+  position: relative;
+  isolation: isolate;
+  width: var(--portal-map-width, 320px);
+  height: var(--portal-map-height, 480px);
+  margin: 0 auto;
+  background: 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* The picture's sides fade into the colour round it. */
+.portal-board-map::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(90deg, var(--portal-edge), transparent 12px, transparent calc(100% - 12px), var(--portal-edge));
+  pointer-events: none;
+}
+
+/* A portal: the part of the picture it stands on, tapped anywhere on it or
+   on its plate. Pointed at, and in a computer's panel, it is lit. */
+.portal-board-place {
+  position: absolute;
+  top: calc(var(--y) * var(--portal-scale, 1) * 1px);
+  left: calc(var(--x) * var(--portal-scale, 1) * 1px);
+  width: calc(var(--w) * var(--portal-scale, 1) * 1px);
+  height: calc(var(--h) * var(--portal-scale, 1) * 1px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.portal-board-place::before {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(143, 227, 239, 0.36), rgba(143, 227, 239, 0));
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .portal-board-place:hover::before {
+    opacity: 1;
+  }
+}
+
+.portal-board-place:focus-visible::before,
+.portal-board-place[aria-pressed='true']::before {
+  opacity: 1;
+}
+
+.portal-board-place[aria-pressed='true']::before {
+  background: radial-gradient(closest-side, rgba(214, 246, 250, 0.34), rgba(214, 246, 250, 0));
+}
+
+.portal-board-place:focus-visible {
+  outline: none;
+}
+
+.portal-board-place:focus-visible .portal-board-plate {
+  outline: 2px solid var(--system);
+  outline-offset: 2px;
+}
+
+/* The portal's stage on the flat stones in front of it, in the look of the
+   Wieże's plates: the stage to fight for in the System's light, the stage
+   won in gold with a padlock while no higher one is open. */
+.portal-board-plate {
+  position: absolute;
+  top: calc(var(--plate-y) * var(--portal-scale, 1) * 1px);
+  left: calc(var(--plate-x) * var(--portal-scale, 1) * 1px);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: rgba(13, 17, 11, 0.9);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* A tail on its top edge points up at its portal. */
+.portal-board-plate::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  border: 5px solid transparent;
+  border-top: 0;
+  border-bottom-color: inherit;
+  transform: translateX(-50%);
+}
+
+.portal-board-plate--open {
+  border-color: var(--system);
+  color: var(--system-text);
+  box-shadow: 0 0 10px rgba(143, 227, 239, 0.55);
+}
+
+.portal-board-plate--top {
+  border-color: var(--gold);
   color: var(--gold);
-  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.portal-board-plate-lock {
+  display: inline-flex;
+}
+
+.portal-board-place[aria-pressed='true'] .portal-board-plate {
+  box-shadow: 0 0 0 1px var(--gold), 0 0 10px rgba(217, 180, 90, 0.55);
+}
+
+/* Twice the pixels in a big computer window: the plates a little bigger. */
+.portal-board-view--x2 .portal-board-plate {
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 11px;
+  font-size: 16px;
+}
+
+.portal-board-view--x2 .portal-board-plate::before {
+  border-width: 0 7px 7px;
+}
+
+.portal-board-view--x2 .portal-board-plate-lock svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Under the map on a phone, until the first tap. */
+.portal-board-hint {
+  margin: 0;
+  padding: 6px 12px;
+  border-top: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.94);
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* A portal opened: in a phone's sheet, or in a computer's panel. */
+.portal-board-panel,
+.portal-board-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.portal-board-panel > p,
+.portal-board-sheet > p,
+.portal-board-panel .card-title,
+.portal-board-sheet .sheet-title {
+  margin: 0;
+}
+
+.portal-board-panel {
+  display: none;
+}
+
+/* On a computer: the map on the left, under the top bar while the page
+   scrolls; on the right the Walka's heading, "Wyczyść wszystkie", the panel
+   of the portal picked and the rules. A big window, with the picture twice,
+   gives the screen a wider column. */
+:root[data-layout='desktop'] .screen--game:has(.portal-board-view--x2) {
+  max-width: 1120px;
+}
+
+:root[data-layout='desktop'] .portal-board-view {
+  display: grid;
+  grid-template-columns: var(--portal-map-width, 320px) minmax(0, 1fr);
+  grid-template-areas:
+    'board head'
+    'board side';
+  grid-template-rows: auto 1fr;
+  gap: 16px 20px;
+  align-items: start;
+}
+
+:root[data-layout='desktop'] .portal-board-head {
+  grid-area: head;
+}
+
+:root[data-layout='desktop'] .portal-board {
+  position: sticky;
+  top: calc(var(--topbar-height, 72px) + 16px);
+  grid-area: board;
+  margin: 0;
+}
+
+:root[data-layout='desktop'] .portal-board-side {
+  grid-area: side;
+}
+
+:root[data-layout='desktop'] .portal-board-side > .card {
+  margin: 0;
+}
+
+:root[data-layout='desktop'] .portal-board-panel {
+  display: grid;
+}
+
+:root[data-layout='desktop'] .portal-board-hint {
+  display: none;
 }
 
 /* The weeks of the year (weeks.js): this week's slim line under the top bar

@@ -1009,6 +1009,8 @@
     "src/client/guild-war.js",
     "src/client/screens/towers.js",
     "src/client/screens/portals.js",
+    "src/client/portal-board.js",
+    "src/client/portal-board-art.js",
     "src/client/fortress.js",
     "src/client/class-art.js",
     "src/client/icons.js",
