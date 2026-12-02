@@ -42,7 +42,6 @@ import { mountCore } from './screens/core.js';
 import { mountCommunity } from './screens/community.js';
 import { mountChatScreen } from './screens/chat.js';
 import { mountGuildPage } from './screens/guild.js';
-import { mountConquest } from './guild-conquest.js';
 import { checkChat, onActivityEnds, onChatNews } from './chat-news.js';
 import { activityMoved } from './activity-sync.js';
 import { checkOnline, mountOnline } from './online.js';
@@ -139,10 +138,6 @@ const ROUTES = [
   // The Gildia's own page, from its tab in the Społeczność, at one of its
   // tabs (data/guilds.json, tabs).
   { pattern: /^#\/gildia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'spolecznosc', part: () => 'guilds', mount: mountGuildPage },
-  // Podbój, the Ziemie Niczyje of the new Gildia (guild-conquest.js,
-  // 1415–1428), from the Gildia's page, only where CONQUEST is on; else the
-  // Gildia's page.
-  { pattern: /^#\/podboj$/, nav: 'main', tab: null, lit: 'spolecznosc', part: () => 'guilds', mount: (container, context) => (state.content.conquest ? mountConquest(container, context) : mountGuildPage(container, context)) },
   // A Wymiana with another player's character, from the Społeczność.
   { pattern: /^#\/wymiana$/, nav: 'main', tab: null, lit: 'spolecznosc', mount: mountTrade },
   { pattern: /^#\/dziennik(?:\/(?<tab>system))?$/, nav: 'main', tab: 'dziennik', mount: mountJournal },

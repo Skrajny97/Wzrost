@@ -31,7 +31,7 @@ export function useServer(vars = {}) {
   // (PAYMENTS_FOR). So are the Labirynt Systemu and the Rdzeń (LABYRINTH,
   // labyrinth-api.test.js), in the game from 0.2.87: the Rdzeń's Artefakty
   // would change the other tests' fights. So is Podbój (CONQUEST,
-  // conquest.test.js), mock-ups only in local work.
+  // conquest.test.js), off in the game until the author turns it on.
   const server = createTestHarness({
     workers: [
       {

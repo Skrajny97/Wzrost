@@ -15,19 +15,22 @@
 // vote of the week in the Kącina not cast yet (guild-shrine.js, 1201 A), on
 // the Siedziba's; where the Gildia is a board, its Skrzynia Sławy of the
 // week before to open (guild-fame-chest.js, 1385 A), on the Sława's strip
-// over the board (`fame`). The page asks
+// over the board (`fame`); where CONQUEST is on, a chest of Podbój to open
+// or an attack left today while the guild strikes a guardian (conquest.js),
+// on its part of the Namiot Wojenny. The page asks
 // for it about once a minute (src/client/chat-news.js) and after its
 // actions in the guild. The cards of Talia Systemu left by the Próby
 // finished since the last look (903, trialCards in guild-trials.js) come
 // with it, for the page's toast. A threshold of the Próby reached since is
 // told then in the guild's chat (1195 A, guild-chronicle.js).
 
+import { conquestTodo } from './conquest.js';
 import { beastView } from './guild-beast.js';
 import { chestWaiting } from './guild-chest.js';
 import { trialsChronicle } from './guild-chronicle.js';
 import { expeditionView } from './guild-expedition.js';
 import { lastChest } from './guild-fame-chest.js';
-import { guildBoardOn } from './features.js';
+import { conquestOn, guildBoardOn } from './features.js';
 import { helpTodo } from './guild-help.js';
 import { requestsView } from './guild-requests.js';
 import { shrineTodo } from './guild-shrine.js';
@@ -35,7 +38,7 @@ import { guildPlayer, trialCards, trialsView } from './guild-trials.js';
 import { json } from './http.js';
 
 // GET /api/guild/todo: {todo: {trials, beast, expedition, requests,
-// chest, guild, seat, fame?}, help, cards?}, or {todo: null} outside a
+// chest, guild, seat, fame?, conquest?}, help, cards?}, or {todo: null} outside a
 // guild; each key of `todo` the id of the tab whose dot it lights (`fame`
 // the board's Sława strip), `help` how many builds and works the character
 // may help now.
@@ -44,7 +47,7 @@ export async function getGuildTodo(context) {
   if (!guild) return json({ todo: null });
   const cards = await trialCards(db, player, context.now);
   const board = guildBoardOn();
-  const [trials, beast, expedition, requests, chest, help, vote, fame] = await Promise.all([
+  const [trials, beast, expedition, requests, chest, help, vote, fame, conquest] = await Promise.all([
     trialsView(db, player, guild, context.now),
     beastView(db, player.row, context.now),
     expeditionView(db, player.row, guild, context.now),
@@ -56,6 +59,7 @@ export async function getGuildTodo(context) {
     helpTodo(db, player, guild, context.now),
     shrineTodo(db, player.row, guild.id, context.now),
     board ? lastChest(db, player, guild, context.now) : null,
+    conquestTodo(db, player.row, guild, context.now),
   ]);
   await trialsChronicle(db, guild.id, trials.bar, context.now);
   const ready = (bar) => Boolean(bar?.thresholds.some((threshold) => threshold.ready));
@@ -72,6 +76,7 @@ export async function getGuildTodo(context) {
       guild: help > 0,
       seat: vote,
       ...(board && { fame: fame?.state === 'ready' }),
+      ...(conquestOn() && { conquest }),
     },
     help,
     ...(cards.length > 0 && { cards }),

@@ -11,9 +11,9 @@
 // in now, if it did something for that guild in that week: a Próba done, a
 // gift in the Prośby, an offer of the Wymiana taken (its giver or its
 // taker), a help with a member's build or work, an attack on the Bestia or
-// on a guardian of the Wyprawa (the sources keep that week's rows through
-// the next one). The orders of the Oblężenie join them once the siege is
-// built (its own module; `parts` names it already). The opening is one
+// on a guardian of the Wyprawa, an order in the Oblężenie and, where
+// CONQUEST is on, an attack of Podbój (the sources keep that week's rows
+// through the next one). The opening is one
 // batch that holds only while the character is as read, with the chest
 // written down by it (guild_fame_chests, 0183), so two taps open it once;
 // its item needs a place in the bag, as the Skrzynia Bestii's. A character
@@ -23,7 +23,7 @@ import { bagCapacity, campLevels, fameChest, fameChestNext, fameChestTier, gearK
 import { atomically, sameVersion } from './atomic.js';
 import { bagPlaces, characterView, equippedItems, loadPlayer } from './characters.js';
 import { content } from './content.js';
-import { guildBoardOn } from './features.js';
+import { conquestOn, guildBoardOn } from './features.js';
 import { championOf, guildWeekFame } from './guild-fame.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
@@ -51,7 +51,8 @@ function weeksAround(now) {
 
 // Whether the character (`row`) did something for the guild `guildId` in
 // `week` (its key and bounds): one of the parts of the chest's rule, each
-// from its source's rows of that week written since the character was made.
+// from its source's rows of that week written since the character was made
+// (a Podbój attack, on a guardian or an echo, counts as one, conquest.js).
 async function earnedIn(db, row, guildId, week) {
   const since = row.created_at;
   const found = await db
@@ -64,7 +65,8 @@ async function earnedIn(db, row, guildId, week) {
          OR EXISTS (SELECT 1 FROM guild_beast_hits h JOIN guild_beasts b ON b.id = h.beast_id WHERE b.guild_id = ?1 AND b.week = ?3 AND h.character_id = ?2 AND h.created_at >= ?6)
          OR EXISTS (SELECT 1 FROM guild_expedition_hits h JOIN guild_expedition_guardians s ON s.id = h.guardian_id JOIN guild_expeditions e ON e.id = s.expedition_id
                     WHERE e.guild_id = ?1 AND e.week = ?3 AND h.character_id = ?2 AND h.created_at >= ?6)
-         OR EXISTS (SELECT 1 FROM guild_siege_orders WHERE guild_id = ?1 AND character_id = ?2 AND at >= ?4 AND at < ?5 AND at >= ?6) AS earned`,
+         OR EXISTS (SELECT 1 FROM guild_siege_orders WHERE guild_id = ?1 AND character_id = ?2 AND at >= ?4 AND at < ?5 AND at >= ?6)
+         OR EXISTS (SELECT 1 FROM conquest_attacks WHERE guild_id = ?1 AND character_id = ?2 AND at >= ?4 AND at < ?5 AND at >= ?6) AS earned`,
     )
     .bind(guildId, row.id, week.key, week.startsAt, week.endsAt, since)
     .first();
@@ -132,7 +134,8 @@ async function chestView(db, player, guild, now) {
     reached: reached?.id ?? null,
     next: next && { id: next.id, roman: roman(next), missing: next.fame - fame },
     low: player.row.level < lowLevel.below,
-    parts,
+    // Podbój's attacks only where it is on (CONQUEST, conquest.js).
+    parts: parts.filter((part) => part !== 'conquest' || conquestOn()),
     last: last && { week: last.week, state: last.state, fame: last.fame, tier: last.tier && { id: last.tier.id, roman: roman(last.tier) }, text: lastText(last) },
     texts: { ...texts, low: filled(texts.low, { level: lowLevel.below }) },
   };

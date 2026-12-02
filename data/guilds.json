@@ -358,7 +358,11 @@
       "patron": "Kącina: w tym tygodniu gildia jest pod opieką {god} ({bonus}).",
       "patronNone": "Kącina: w tym tygodniu gildia nie ma opiekuna, bo w zeszłym tygodniu nikt nie zagłosował.",
       "warden": "{name} zostaje Strażnikiem Sztandaru.",
-      "wardenFemale": "{name} zostaje Strażniczką Sztandaru."
+      "wardenFemale": "{name} zostaje Strażniczką Sztandaru.",
+      "conquestTaken": "Podbój: gildia zajmuje terytorium {territory}. Ostatni cios: {name}.",
+      "conquestWon": "Podbój: gildia odbiera terytorium {territory} gildii [{tag}] {guild}. Ostatni pojedynek: {name}.",
+      "conquestLost": "Podbój: [{tag}] {guild} odbiera gildii terytorium {territory} po {hours} godz. Skrzynie za te godziny czekają w Podboju.",
+      "conquestEnded": "Podbój: terytorium {territory} wraca do Systemu po {hours} godz. Skrzynie za te godziny czekają w Podboju."
     }
   },
   "classDay": {
@@ -1180,13 +1184,14 @@
       { "id": "notice", "name": "Tablica", "art": "guild-notice", "parts": ["trials", "requests"], "line": "Próby i Prośby Gildii" },
       { "id": "market", "name": "Plac Wymiany", "art": "guild-market", "parts": ["exchange", "chest"], "line": "Wymiana i Skrzynia Gildii" },
       { "id": "den", "name": "Leże Bestii", "art": "guild-den", "parts": ["beast"], "line": "Bestia Gildii" },
-      { "id": "tent", "name": "Namiot Wojenny", "art": "guild-war-tent", "parts": ["siege", "war"], "line": "Oblężenia i krainy pod sztandarem" },
+      { "id": "tent", "name": "Namiot Wojenny", "art": "guild-war-tent", "parts": ["siege", "war", "conquest"], "line": "Oblężenia i krainy pod sztandarem", "lineConquest": "Oblężenia, krainy pod sztandarem i Podbój" },
       { "id": "gate", "name": "Brama Wypraw", "art": "guild-gate", "parts": ["expedition"], "line": "Wyprawa Gildii" }
     ],
     "partNames": {
       "siege": "Oblężenie",
       "shrine": "Kącina",
-      "war": "Krainy"
+      "war": "Krainy",
+      "conquest": "Podbój"
     },
     "texts": {
       "lead": "Gród Twojej gildii. Stuknij miejsce, żeby do niego wejść.",
@@ -1516,7 +1521,7 @@
       { "id": "5", "fame": 2000, "points": 75, "gold": { "base": 400, "perLevel": 160 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "item": "legendary", "contents": "3 materiały legendarne, 2 mityczne i 1 boski oraz przedmiot co najmniej legendarny" }
     ],
     "lowLevel": { "below": 150, "rarity": "legendary", "item": "epic" },
-    "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege"],
+    "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "conquest"],
     "texts": {
       "title": "Sława tygodnia",
       "fame": "{fame} Sławy",
@@ -1541,7 +1546,8 @@
         "help": "pomoc przy budowie albo pracy",
         "beast": "atak na Bestię",
         "expedition": "walka na Wyprawie Gildii",
-        "siege": "rozkaz w Oblężeniu"
+        "siege": "rozkaz w Oblężeniu",
+        "conquest": "atak w Podboju"
       },
       "monday": "Skrzynie przychodzą w poniedziałek po północy i czekają do niedzieli.",
       "waiting": "Skrzynia za zeszły tydzień czeka",
@@ -1660,7 +1666,42 @@
       "chests": "Skrzynie Podboju",
       "chestLine": "{territory}: {hours} h władania",
       "chestOpen": "Odbierz",
-      "mock": "To makieta: nic się nie zapisało.",
+      "barNew": "Pasek, który dostanie Twoja gildia",
+      "raceNone": "Żadna inna gildia nie bije teraz tego strażnika.",
+      "raceOthers": "Bije go też {count} {guilds}. Prowadząca zbiła już {percent}% swojego paska.",
+      "raceForms": ["inna gildia", "inne gildie", "innych gildii"],
+      "occupy": "Zajmij terytorium",
+      "notQualified": "Podbój jest dla gildii z co najmniej {count} członkami aktywnymi w ostatnich {days} dniach. Twoja gildia ma ich teraz {active}.",
+      "struck": "Zbijasz {damage} HP z paska Twojej gildii.",
+      "taken": "Pasek pusty: {territory} należy teraz do Twojej gildii!",
+      "emptied": "Pasek jest pusty, ale terytorium nie przeszło na Twoją gildię.",
+      "takenBack": "Wszystkie echa złamane: {territory} przechodzi na Twoją gildię!",
+      "fightTitle": "Walka ze strażnikiem",
+      "duelTitle": "Pojedynek z echem: {name}",
+      "duelWon": "Wygrywasz pojedynek z echem: {name}. To echo jest złamane.",
+      "duelLost": "Przegrywasz pojedynek z echem: {name}.",
+      "duelDraw": "Remis z echem: {name}. Echo stoi dalej.",
+      "backTo": "Wróć do: {name}",
+      "echoGone": "Echo zniknęło",
+      "chestBonus": "Z premią za władanie z rzędu",
+      "opened": "Skrzynia z terytorium {territory} otwarta. W środku: {contents}.",
+      "goldCount": "{count} złota",
+      "nothing": "nic, bo władanie trwało za krótko",
+      "errors": {
+        "locked": "Gildie odblokujesz na poziomie postaci {level}.",
+        "noGuild": "Nie należysz do gildii.",
+        "noTerritory": "Nie ma takiego terytorium.",
+        "held": "To terytorium ma już właściciela. Złam echa jego obrońców.",
+        "notHeld": "To terytorium jest wolne: pokonaj jego strażnika.",
+        "own": "To terytorium Twojej gildii.",
+        "noAttacks": "Na dziś nie masz już ataków Podboju. Nowe o północy.",
+        "noDefender": "Nie ma takiego obrońcy.",
+        "broken": "Twoja gildia już złamała to echo.",
+        "raced": "Terytorium zmieniło się w międzyczasie. Spróbuj jeszcze raz.",
+        "notQualified": "Podbój jest dla gildii z co najmniej {count} członkami aktywnymi w ostatnich {days} dniach.",
+        "noChest": "Nie ma takiej skrzyni do otwarcia.",
+        "claimed": "Ta skrzynia jest już otwarta."
+      },
       "noGuild": "Podbój jest dla gildii. Dołącz do gildii albo załóż własną.",
       "how": [
         "Ziemie Niczyje mają dziewięć rodzajów terytoriów, każdy z innym łupem. Im więcej gildii gra, tym więcej kopii każdego rodzaju: jedna na każde rozpoczęte 9 gildii z co najmniej 3 członkami aktywnymi w ostatnich 7 dniach.",

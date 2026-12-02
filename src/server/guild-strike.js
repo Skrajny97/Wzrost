@@ -142,3 +142,25 @@ export async function strikeView(db, { guild, row, target, now }) {
     texts: strikeTexts(),
   };
 }
+
+// The podcięcia waiting on each of several targets (the Podbój's
+// guardians, one bar each), in strikeView's `undercuts` shape: a Map of
+// target to { waiting, bonus, percent, uses }.
+export async function undercutsOn(db, targets, row) {
+  const found = new Map();
+  if (targets.length === 0) return found;
+  const { undercut } = tuning();
+  const [one, few, many] = undercut.texts.strikeForms;
+  const lists = await db.batch(targets.map((target) => waitingOn(db, target)));
+  targets.forEach((target, index) => {
+    const waiting = lists[index].results;
+    const bonus = usableBy(waiting, row.user_id);
+    found.set(target, {
+      waiting: waiting.map((cut) => ({ name: cut.name, left: cut.uses_left, strikes: countedForm(cut.uses_left, [one, few, many]), own: cut.user_id === row.user_id })),
+      bonus: bonus ? { name: bonus.name } : null,
+      percent: percentOf(undercut.bonus),
+      uses: undercut.uses,
+    });
+  });
+  return found;
+}

@@ -264,7 +264,11 @@
       "patron": "Temple: this week the guild is under {god} protection ({bonus}).",
       "patronNone": "Temple: this week the guild has no patron, because nobody voted last week.",
       "warden": "{name} becomes a Banner Warden.",
-      "wardenFemale": "{name} becomes a Banner Warden."
+      "wardenFemale": "{name} becomes a Banner Warden.",
+      "conquestTaken": "Conquest: the guild takes {territory}. Last blow: {name}.",
+      "conquestWon": "Conquest: the guild takes {territory} from [{tag}] {guild}. Last duel: {name}.",
+      "conquestLost": "Conquest: [{tag}] {guild} takes {territory} from the guild after {hours} h. Chests for those hours wait in Conquest.",
+      "conquestEnded": "Conquest: {territory} goes back to the System after {hours} h. Chests for those hours wait in Conquest."
     }
   },
   "classDay": {
@@ -1038,13 +1042,14 @@
       "notice": { "name": "Notice Board", "line": "Guild Trials and Requests" },
       "market": { "name": "Trade Square", "line": "The Exchange and the Guild Chest" },
       "den": { "name": "Beast's Lair", "line": "The Guild Beast" },
-      "tent": { "name": "War Tent", "line": "Sieges and lands under the banner" },
+      "tent": { "name": "War Tent", "line": "Sieges and lands under the banner", "lineConquest": "Sieges, lands under the banner and Conquest" },
       "gate": { "name": "Expedition Gate", "line": "Guild Expedition" }
     },
     "partNames": {
       "siege": "Siege",
       "shrine": "Temple",
-      "war": "Lands"
+      "war": "Lands",
+      "conquest": "Conquest"
     },
     "texts": {
       "lead": "Your guild's fort. Tap a place to go in.",
@@ -1371,7 +1376,8 @@
         "help": "help with a build or work",
         "beast": "an attack on the Beast",
         "expedition": "a fight on the Guild Expedition",
-        "siege": "an order in a Siege"
+        "siege": "an order in a Siege",
+        "conquest": "an attack in Conquest"
       },
       "monday": "The chests come on Monday after midnight and wait until Sunday.",
       "waiting": "Last week's chest is waiting",
@@ -1459,7 +1465,42 @@
       "chests": "Conquest chests",
       "chestLine": "{territory}: {hours} h held",
       "chestOpen": "Collect",
-      "mock": "This is a mock-up: nothing was saved.",
+      "barNew": "The bar your guild would get",
+      "raceNone": "No other guild is striking this guardian now.",
+      "raceOthers": "It is also struck by {count} other {guilds}. The furthest has knocked {percent}% off its bar.",
+      "raceForms": ["guild", "guilds", "guilds"],
+      "occupy": "Take the territory",
+      "notQualified": "Conquest is for guilds with at least {count} members active in the last {days} days. Your guild has {active} now.",
+      "struck": "You knock {damage} HP off your guild's bar.",
+      "taken": "The bar is empty: {territory} now belongs to your guild!",
+      "emptied": "The bar is empty, but the territory did not pass to your guild.",
+      "takenBack": "All the echoes are broken: {territory} passes to your guild!",
+      "fightTitle": "Fight with the guardian",
+      "duelTitle": "Duel with the echo of {name}",
+      "duelWon": "You win the duel with the echo of {name}. That echo is broken.",
+      "duelLost": "You lose the duel with the echo of {name}.",
+      "duelDraw": "A draw with the echo of {name}. The echo still stands.",
+      "backTo": "Back to {name}",
+      "echoGone": "The echo is gone",
+      "chestBonus": "With the bonus for holding it in a row",
+      "opened": "The chest of {territory} is open. Inside: {contents}.",
+      "goldCount": "{count} gold",
+      "nothing": "nothing, the hold was too short",
+      "errors": {
+        "locked": "You will unlock guilds at character level {level}.",
+        "noGuild": "You are not in a guild.",
+        "noTerritory": "There is no such territory.",
+        "held": "This territory already has a holder. Break its defenders' echoes.",
+        "notHeld": "This territory is free: beat its guardian.",
+        "own": "This is your guild's territory.",
+        "noAttacks": "You have no conquest attacks left today. New ones at midnight.",
+        "noDefender": "There is no such defender.",
+        "broken": "Your guild has already broken this echo.",
+        "raced": "The territory changed in the meantime. Try again.",
+        "notQualified": "Conquest is for guilds with at least {count} members active in the last {days} days.",
+        "noChest": "There is no such chest to open.",
+        "claimed": "This chest is already open."
+      },
       "noGuild": "Conquest is for guilds. Join a guild or found your own.",
       "how": [
         "No Man's Land has nine kinds of territories, each with its own loot. The more guilds play, the more copies of each kind: one for each started group of 9 guilds with at least 3 members active in the last 7 days.",

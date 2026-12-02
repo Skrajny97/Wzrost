@@ -58,7 +58,7 @@ import { championOf, guildRanking } from './guild-fame.js';
 import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
-import { getConquest } from './conquest.js';
+import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
 import { getGuildRanking } from './guild-members.js';
 import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
@@ -85,7 +85,7 @@ import {
 import { publicContent } from './content.js';
 import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { ApiError, errorResponse, json } from './http.js';
-import { englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
+import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketLog, listOffer, settleMarket } from './market.js';
 import { cancelHunt, claimHunt, eatDish, huntOptions, quickHunt, startHunt } from './hunts.js';
@@ -567,9 +567,13 @@ const routes = [
   ['GET', '/api/guild/heroes', getGuildHeroes],
   ['GET', '/api/guild/lands', getGuildLands],
   ['GET', '/api/guild/stall', getGuildStall],
-  // Podbój, the Ziemie Niczyje (conquest.js, 1415–1428): a made-up answer
-  // for the mock-ups, where CONQUEST is on; "not found" elsewhere.
+  // Podbój, the Ziemie Niczyje (conquest.js, 1415–1436), where CONQUEST is
+  // on; "not found" elsewhere: the map, an attack on a guardian, a duel
+  // with a defender's echo, a chest of a hold opened.
   ['GET', '/api/guild/conquest', getConquest],
+  ['POST', '/api/guild/conquest/attack', attackConquest],
+  ['POST', '/api/guild/conquest/challenge', challengeConquest],
+  ['POST', '/api/guild/conquest/claim', claimConquestChest],
   ['POST', '/api/guild/stall/buy', buyFromGuildStall],
   // The guild wars (guild-wars.js, 792–800), where GUILD_WARS is on.
   ['GET', '/api/guild/war', getGuildWar],
@@ -725,6 +729,10 @@ export default {
       // week's sieges drawn as it starts and every turn ended resolved, for
       // at most 20 s of a run; the rest the next minute.
       () => guildBoardOn() && settleSieges(env.DB, controller.scheduledTime, { until: Date.now() + 20000 }),
+      // Podbój's territories held 24 hours back with the System, their
+      // guilds' members' chests made, and the map's copies counted anew
+      // (conquest.js), where CONQUEST is on.
+      () => conquestOn() && settleConquest(env.DB, controller.scheduledTime),
       // The week gone frozen for every guild, its lands' banners raised and
       // its heroes named (guild-fame.js, 1198 A, 1200 A), once, so they come
       // at midnight, whoever looks first.

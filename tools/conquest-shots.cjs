@@ -1,25 +1,31 @@
-// Screenshots of Podbój's mock-ups for the author's review page (1415–1428;
-// CONQUEST, on in npm run dev; src/client/guild-conquest.js): the Ziemie
-// Niczyje's board with the guild's part (a), and a territory open over it:
-// the Ołtarz Pradawnych with the guild's bar of its guardian (b), the
-// Kuźnia Runiczna of another guild with its defenders' echoes, one broken
-// (c), and the guild's own Kopalnia with its clock, its bonus and its
-// defenders (d); on a phone (390 × 844 at twice the pixels) in a sheet, on
+// Screenshots of Podbój for the author (1415–1436; CONQUEST, on in npm run
+// dev; src/client/guild-conquest.js, src/server/conquest.js): the real
+// screens, the Namiot Wojenny's third part (1434 A) with a scene laid in the
+// local database: the Ziemie Niczyje's board with the guild's part (a), its
+// two territories with their clocks and what the members have gathered, a
+// free place and a chest to open; and a territory open over it: the Ołtarz
+// Pradawnych with the guild's bar of its guardian, a podcięcie waiting on it
+// and the race with two other guilds (1435 B) (b), the Kuźnia Runiczna of
+// Wilcza Wataha with its defenders' echoes, one broken by the guild (c),
+// and the guild's own Kopalnia with its clock, its bonus and its defenders
+// (d); then a Cios on the Ołtarz's guardian with its fight played back (e).
+// On a phone (390 × 844 at twice the pixels) a territory in a sheet, on
 // computers (1366 × 768 and 1920 × 1080) in the panel beside the board, at
-// the screen's size and as the whole page; and the way to Podbój under the
-// Gildia page's heading on a phone (e). A phone's sheet is taken with the
-// window as tall as the sheet, its board's page with the window as tall as
-// the page. The page's clock stands at noon in Poland, so the board has the
-// day's light (dayPart). On each screen it also looks, at the three sizes
-// and at 320 and 430 px, in Polish and in English, for a page wider than
-// the screen, text out of its frame and the map's plates over each other or
-// out of the map (as tools/layout-check.cjs does), and lists them.
+// the screen's size and as the whole page. A phone's sheet is taken with
+// the window as tall as the sheet, its board's page with the window as tall
+// as the page. The page's clock stands at noon in Poland, so the board has
+// the day's light (dayPart). On each screen it also looks, at the three
+// sizes and at 320 and 430 px, in Polish and in English, for a page wider
+// than the screen, text out of its frame and the map's plates over each
+// other or out of the map (as tools/layout-check.cjs does), and lists them.
 //
 // A character of level 146 leads a guild of twelve: eleven others of an
 // account of their own are its members, with names of the old Slavic kind,
-// no player's. Their names and the guild's are freed first where an earlier
-// run left them. On a machine short of memory the browser's page may crash:
-// the step is then tried again, up to three times.
+// no player's, as are the rival guilds' (tools/siege-scene.cjs). Their names
+// and the guilds' are freed first where an earlier run left them, and the
+// map's holds, bars and echoes of earlier runs cleared. On a machine short
+// of memory the browser's page may crash: the step is then tried again, up
+// to three times.
 // Against a dev server (npm run dev) from the repo folder whose local D1 it
 // uses, as tools/first-steps.cjs:
 //   NODE_PATH=$(npm root -g) node tools/conquest-shots.cjs [base URL] [folder] [--lang pl|en|pl,en]
@@ -31,6 +37,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { RIVALS, rivalsSql } = require('./siege-scene.cjs');
 
 const args = process.argv.slice(2);
 const langAt = args.indexOf('--lang');
@@ -38,6 +45,7 @@ const LANGS = langAt >= 0 ? args.splice(langAt, 2)[1].split(',') : ['pl', 'en'];
 const BASE = args[0] ?? 'http://localhost:8787';
 const OUT = args[1] ?? path.join(process.cwd(), 'conquest-shots');
 const sql = (command) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', command], { stdio: 'ignore' });
+const HOUR = 3600000;
 
 const SIZES = [
   { id: '390', width: 390, height: 844, scale: 2, mobile: true },
@@ -53,6 +61,7 @@ const NAME = 'Wojmira';
 const MEMBERS = ['Radogost', 'Dobrosława', 'Mścisław', 'Wszebora', 'Sulisław', 'Ziemowit', 'Jarogniew', 'Świętosław', 'Dobromira', 'Gniewomir', 'Bogna'];
 const GUILD = { name: 'Strażnicy Grodu', tag: 'SG' };
 const CLASSES = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
+const PAGE = '#/gildia/conquest';
 // The territories opened over the board: [letter, kind, what].
 const TERRITORIES = [
   ['b', 'altar', 'guardian'],
@@ -62,6 +71,8 @@ const TERRITORIES = [
 // Noon in Poland today.
 const NOON = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' }).format(new Date())}T11:00:00Z`);
 const CRASH = /Target crashed|Page crashed|has been closed/;
+const quote = (text) => `'${String(text).replace(/'/g, "''")}'`;
+const id = (name) => `(SELECT id FROM characters WHERE name = ${quote(name)})`;
 
 // What is out of place on the screen, or in the sheet `frame` (as in
 // tools/layout-check.cjs, audit): a page or a sheet wider than the
@@ -101,12 +112,16 @@ function audit(frame) {
     }
     if (box.right > vw + 1 && box.left < vw && !clipped(el) && style.position !== 'fixed') found.push(`${label(el)}: ${Math.round(box.right - vw)} px za prawą krawędzią`);
   }
+  // The plates: each whole inside the map, none over another (1436 A: the
+  // Obelisk Systemu's was cut at the right edge on a 390 px phone).
   const ground = document.querySelector('.conquest-map');
   const outer = ground?.getBoundingClientRect();
   const map = outer && { left: outer.left + ground.clientLeft, right: outer.left + ground.clientLeft + ground.clientWidth, bottom: outer.top + ground.clientTop + ground.clientHeight };
-  const plates = [...document.querySelectorAll('.conquest-plate')].map((plate) => ({ name: plate.textContent, box: plate.getBoundingClientRect() }));
+  const plates = [...document.querySelectorAll('.conquest-plate')].map((plate) => ({ name: plate.textContent, box: plate.getBoundingClientRect(), name_: plate.querySelector('.conquest-plate-name') }));
   for (const [index, one] of plates.entries()) {
     if (map && (one.box.left < map.left - 0.5 || one.box.right > map.right + 0.5 || one.box.bottom > map.bottom + 0.5)) found.push(`tabliczka „${one.name}” wychodzi poza mapę`);
+    const name = one.name_?.getBoundingClientRect();
+    if (name && (name.left < one.box.left - 0.5 || name.right > one.box.right + 0.5)) found.push(`nazwa „${one.name}” wychodzi z tabliczki`);
     for (const other of plates.slice(index + 1)) {
       const overlap = one.box.left < other.box.right && other.box.left < one.box.right && one.box.top < other.box.bottom && other.box.top < one.box.bottom;
       if (overlap) found.push(`tabliczki „${one.name}” i „${other.name}” nachodzą na siebie`);
@@ -117,8 +132,51 @@ function audit(frame) {
 
 const launch = () => chromium.launch({ args: ['--disable-gpu', '--disable-dev-shm-usage'] });
 
-// The account, the character and its guild of twelve; the browser's state
-// with the character's session.
+// The scene of Podbój in the local database, around `now`: the map's holds,
+// bars, echoes and podcięcia of earlier runs cleared; the three guilds
+// active; the guild holding the Kopalnia (7 h 21 min) and the Łany
+// (13 h 6 min), Wilcza Wataha the Kuźnia (2 h, its shield over), one of its
+// echoes broken by the guild; the guild's bar of the Ołtarz's guardian at
+// 62 %, a podcięcie of Radogost waiting on it, Wilcza Wataha's at 37 % and
+// Krucza Straż's at 80 %; and the character's chest of a Skarbiec held 24
+// hours. `ownBar`: the guild's bar of the Ołtarz in full, as the page gave it.
+function sceneSql(now, ownBar) {
+  const own = `(SELECT guild_id FROM guild_members WHERE character_id = ${id(NAME)})`;
+  const ww = "(SELECT id FROM guilds WHERE tag = 'WW')";
+  const ks = "(SELECT id FROM guilds WHERE tag = 'KS')";
+  const territory = (kind) => `(SELECT id FROM conquest_territories WHERE kind = '${kind}' AND copy = 1)`;
+  const tenure = (kind) => `(SELECT tenure FROM conquest_territories WHERE kind = '${kind}' AND copy = 1)`;
+  const hold = (guild, kind, minutes) =>
+    `UPDATE conquest_territories SET guild_id = ${guild}, tenure = tenure + 1, since = ${now - minutes * 60000}, ends_at = ${now - minutes * 60000 + 24 * HOUR}, shield_until = ${now - minutes * 60000 + HOUR} WHERE kind = '${kind}' AND copy = 1`;
+  const defend = (kind, names) => names.map((name, place) => `INSERT INTO conquest_defenders (territory_id, tenure, character_id, place) VALUES (${territory(kind)}, ${tenure(kind)}, ${id(name)}, ${place})`);
+  const bar = (guild, level, members, max, share) =>
+    `INSERT INTO conquest_bars (territory_id, tenure, guild_id, level, members, max_hp, hp, created_at) VALUES (${territory('altar')}, ${tenure('altar')}, ${guild}, ${level}, ${members}, ${max}, ${Math.round(max * share)}, ${now - 3 * HOUR})`;
+  const [wwFirst, ...wwRest] = RIVALS.WW.members.map(([name]) => name);
+  return [
+    'DELETE FROM conquest_bars',
+    'DELETE FROM conquest_defenders',
+    'DELETE FROM conquest_breaks',
+    "DELETE FROM guild_undercuts WHERE target LIKE 'conquest:%'",
+    'UPDATE conquest_territories SET guild_id = NULL, ends_at = NULL, shield_until = NULL',
+    `UPDATE users SET seen_at = ${now} WHERE id IN (SELECT c.user_id FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE m.guild_id IN (${own}, ${ww}, ${ks}))`,
+    hold(own, 'mine', 7 * 60 + 21),
+    hold(own, 'fields', 13 * 60 + 6),
+    hold(ww, 'forge', 2 * 60),
+    ...defend('mine', ['Radogost', 'Dobrosława', 'Mścisław']),
+    ...defend('fields', ['Wszebora', NAME, 'Sulisław']),
+    ...defend('forge', [wwFirst, ...wwRest.slice(0, 2)]),
+    `INSERT INTO conquest_breaks (territory_id, tenure, guild_id, defender_id, breaker_id, at) VALUES (${territory('forge')}, ${tenure('forge')}, ${own}, ${id(wwFirst)}, ${id('Radogost')}, ${now - 40 * 60000})`,
+    bar(own, ownBar.level, 12, ownBar.maxHp, 0.62),
+    bar(ww, 141, 5, Math.round(ownBar.maxHp * 0.45), 0.37),
+    bar(ks, 143, 6, Math.round(ownBar.maxHp * 0.52), 0.8),
+    `INSERT INTO guild_undercuts (guild_id, target, week, character_id, user_id, uses_left, created_at)
+      SELECT ${own}, 'conquest:' || t.id || ':' || t.tenure || ':' || ${own}, '9999-12-31', c.id, c.user_id, 2, ${now - HOUR} FROM conquest_territories t, characters c WHERE t.kind = 'altar' AND t.copy = 1 AND c.name = 'Radogost'`,
+    `INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at) VALUES (${id(NAME)}, ${own}, 'treasury', 1, 24, 1, ${now - 30 * HOUR}, ${now - 6 * HOUR}, ${now - 6 * HOUR})`,
+  ].join('; ');
+}
+
+// The account, the character and its guild of twelve, the rival guilds and
+// the scene; the browser's state with the character's session.
 async function setup(browser) {
   const stamp = Date.now().toString(36).slice(-5);
   const login = `makieta${stamp}`;
@@ -130,8 +188,15 @@ async function setup(browser) {
   try {
     const page = await first.newPage();
     await page.goto(BASE);
-    const api = (method, url, body) =>
-      page.evaluate(async ({ method, url, body }) => (await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })).status, { method, url, body });
+    const call = (method, url, body) =>
+      page.evaluate(
+        async ({ method, url, body }) => {
+          const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+          return { status: response.status, data: await response.json().catch(() => null) };
+        },
+        { method, url, body },
+      );
+    const api = async (method, url, body) => (await call(method, url, body)).status;
     await api('POST', '/api/auth/register', { login, email: `${login}@example.com`, password: 'pierwszekroki1', adult: true });
     sql(`UPDATE users SET email_confirmed_at = 1 WHERE login = '${login}'`);
     await api('POST', '/api/auth/login', { identifier: login, password: 'pierwszekroki1' });
@@ -143,7 +208,7 @@ async function setup(browser) {
     await api('POST', '/api/streak');
     await api('POST', '/api/winter');
     // Eleven members of an account of their own, made in the database, so
-    // the session stays the character's.
+    // the session stays the character's; and the rival guilds.
     const aside = `czlonkowie${stamp}`;
     sql(
       [
@@ -157,8 +222,17 @@ async function setup(browser) {
         `INSERT INTO guild_members (character_id, guild_id, role, joined_at)
           SELECT c.id, m.guild_id, CASE WHEN c.name = '${MEMBERS[0]}' THEN 'deputy' ELSE 'member' END, 2 + c.id FROM characters c, guild_members m
           WHERE c.user_id = (SELECT id FROM users WHERE login = '${aside}') AND m.character_id = (SELECT id FROM characters WHERE name = '${NAME}')`,
+        ...rivalsSql(stamp),
       ].join('; '),
     );
+    // The map made, the guild active; the bar of the Ołtarz's guardian the
+    // guild would have, as the page tells it, and the scene around it.
+    const now = Date.now();
+    sql(`UPDATE users SET seen_at = ${now} WHERE id IN (SELECT user_id FROM characters WHERE name = '${NAME}' OR user_id = (SELECT id FROM users WHERE login = '${aside}'))`);
+    const map = await call('GET', '/api/guild/conquest');
+    if (map.status >= 400) throw new Error(`Nie ma mapy Podboju: ${JSON.stringify(map.data)}`);
+    const altar = map.data.conquest.territories.find((one) => one.kind === 'altar' && one.copy === 1);
+    sql(sceneSql(now, altar.guardian));
     return await first.storageState();
   } finally {
     await first.close().catch(() => {});
@@ -231,11 +305,37 @@ async function oneSize(browser, storage, lang, size) {
   // Every picture of the page drawn before a shot (a guardian's or an
   // echo's comes when its territory opens).
   const pictures = () => view.waitForFunction(() => [...document.images].every((image) => image.complete), null, { timeout: 10000 }).catch(() => {});
+  // A territory opened: in a sheet on a phone, in the panel on a computer.
+  const openTerritory = async (kind) => {
+    await closeSheets(view);
+    const opened = size.mobile ? '#sheet[open] .conquest-territory' : '.conquest-panel .conquest-territory';
+    const place = view.locator(`.conquest-place[data-kind="${kind}"]`);
+    // A tap where the place is not covered, and once more if the page was
+    // still busy with the first; what covers it is a problem of its own.
+    const covering = await place.evaluate((element) => {
+      // In the middle of the screen, away from the bars fixed over the page.
+      element.scrollIntoView({ block: 'center' });
+      const box = element.getBoundingClientRect();
+      const at = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return at && !element.contains(at) ? `${at.tagName.toLowerCase()}.${String(at.className).split(' ')[0]}` : null;
+    });
+    if (covering) problems.push(`✖ ${where} terytorium ${kind}: miejsce zasłania ${covering}`);
+    await place.click({ timeout: 10000 });
+    await view
+      .locator(opened)
+      .waitFor({ timeout: 8000 })
+      .catch(async () => {
+        await place.click({ timeout: 10000 });
+        await view.locator(opened).waitFor({ timeout: 8000 });
+      });
+    await view.waitForTimeout(400);
+    await pictures();
+  };
   let step = '';
   try {
-    // (a) The board with the guild's part.
+    // (a) The board with the guild's part, under the Namiot Wojenny's tabs.
     step = 'a';
-    await view.goto(`${BASE}/#/podboj`);
+    await view.goto(`${BASE}/${PAGE}`);
     await view.locator('.conquest-map .conquest-place').first().waitFor({ timeout: 20000 });
     await view.waitForTimeout(1500);
     await closeSheets(view);
@@ -246,32 +346,10 @@ async function oneSize(browser, storage, lang, size) {
       await view.screenshot({ path: shot('a-board') });
       await whole(shot('a-board-whole'));
     }
-    // (b–d) A territory: in a sheet on a phone, in the panel on a computer.
+    // (b–d) A territory.
     for (const [letter, kind, what] of TERRITORIES) {
       step = letter;
-      await closeSheets(view);
-      const opened = size.mobile ? '#sheet[open] .conquest-territory' : '.conquest-panel .conquest-territory';
-      const place = view.locator(`.conquest-place[data-kind="${kind}"]`);
-      // A tap where the place is not covered, and once more if the page was
-      // still busy with the first; what covers it is a problem of its own.
-      const covering = await place.evaluate((element) => {
-        // In the middle of the screen, away from the bars fixed over the page.
-        element.scrollIntoView({ block: 'center' });
-        const box = element.getBoundingClientRect();
-        const at = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-        return at && !element.contains(at) ? `${at.tagName.toLowerCase()}.${String(at.className).split(' ')[0]}` : null;
-      });
-      if (covering) problems.push(`✖ ${where} terytorium ${kind}: miejsce zasłania ${covering}`);
-      await place.click({ timeout: 10000 });
-      await view
-        .locator(opened)
-        .waitFor({ timeout: 8000 })
-        .catch(async () => {
-          await place.click({ timeout: 10000 });
-          await view.locator(opened).waitFor({ timeout: 8000 });
-        });
-      await view.waitForTimeout(400);
-      await pictures();
+      await openTerritory(kind);
       if (size.mobile) {
         // Only a sheet kept is taken whole; the checks need no taller window.
         if (keep) await tallFor();
@@ -290,15 +368,23 @@ async function oneSize(browser, storage, lang, size) {
         }
       }
     }
-    // (e) The way to Podbój under the Gildia page's heading.
-    step = 'e';
-    await closeSheets(view);
-    await view.goto(`${BASE}/#/gildia`);
-    await view.locator('.guild-conquest-link').waitFor({ timeout: 15000 });
-    await view.waitForTimeout(800);
-    await closeSheets(view);
-    await look('Gildia z drogą do Podboju');
-    if (keep && size.mobile) await view.screenshot({ path: shot('e-guild-link') });
+    // (e) A Cios on the Ołtarz's guardian, its fight played back in a sheet;
+    // only where the shots are kept (a character has three attacks a day).
+    if (keep) {
+      step = 'e';
+      await openTerritory('altar');
+      const strike = view.locator(`${size.mobile ? '#sheet[open]' : '.conquest-panel'} .guild-strike-option .button--system`).first();
+      await strike.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      await strike.click({ timeout: 10000 });
+      await view.locator('#sheet[open] .arena').waitFor({ timeout: 15000 });
+      await view.waitForTimeout(2500);
+      await pictures();
+      await look('walka ze strażnikiem', '#sheet');
+      if (size.mobile) await tallFor();
+      await view.screenshot({ path: shot('e-altar-fight') });
+      await view.setViewportSize({ width: size.width, height: size.height });
+      await closeSheets(view);
+    }
   } catch (error) {
     if (CRASH.test(error.message)) {
       await context.close().catch(() => {});

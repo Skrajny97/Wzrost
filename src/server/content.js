@@ -336,12 +336,14 @@ function ascensionContent(game) {
   return { max: chances.length, upgrade: game.balance.upgrades.chances.length, bonus: game.balance.upgrades.bonusPerStar, texts: words };
 }
 
-// Podbój for the page (data/guilds.json `conquest`, 1415–1428): the map's
+// Podbój for the page (data/guilds.json `conquest`, 1415–1436): the map's
 // picture, the nine kinds with their places on it, their loot in words and
-// their guardians' names, the rules' numbers the page writes, and its words.
+// their guardians' names, the rules' numbers the page writes, and its words
+// without the server's refusals.
 function conquestContent(rules) {
   const game = content();
-  const { art, attacksPerDay, maxHeld, holdHours, bonusHours, protectionHours, defenders, kinds, texts } = rules;
+  const { art, attacksPerDay, maxHeld, holdHours, bonusHours, protectionHours, defenders, minActive, activeDays, kinds, texts } = rules;
+  const { errors: _refusals, ...words } = texts;
   return {
     art,
     attacksPerDay,
@@ -350,9 +352,20 @@ function conquestContent(rules) {
     bonusHours,
     protectionHours,
     defenders,
+    minActive,
+    activeDays,
     kinds: kinds.map(({ id, name, loot, description, monster, rare = false, area }) => ({ id, name, loot, description, guardian: monster, guardianName: game.monstersById[monster]?.name ?? monster, rare, area })),
-    texts,
+    texts: words,
   };
+}
+
+// A place of the Gildia's board as the page has it: its parts without the
+// Wojna where the guild wars are off and without Podbój where CONQUEST is
+// off (1434 A: the Namiot Wojenny's third part), its line naming what it
+// holds then.
+function boardPlace({ lineConquest, ...place }) {
+  const parts = place.parts.filter((part) => (part !== 'war' || guildWarsOn()) && (part !== 'conquest' || conquestOn()));
+  return { ...place, parts, line: parts.includes('conquest') && lineConquest ? lineConquest : place.line };
 }
 
 // What the page needs to label things; no balance numbers.
@@ -403,7 +416,7 @@ export function publicContent() {
     guildBoard: guildBoardOn()
       ? {
           art: game.guilds.board.art,
-          places: game.guilds.board.places.map((place) => ({ ...place, parts: place.parts.filter((part) => part !== 'war' || guildWarsOn()) })),
+          places: game.guilds.board.places.map(boardPlace),
           partNames: game.guilds.board.partNames,
           shrineArt: game.guilds.shrine.id,
           texts: game.guilds.board.texts,
@@ -426,7 +439,7 @@ export function publicContent() {
       otherBanner: game.guilds.lands.texts.otherBanner,
       bonusPercent: Math.round(game.guilds.lands.bonus * 100),
     },
-    // Podbój, the Ziemie Niczyje (1415–1428; src/client/guild-conquest.js),
+    // Podbój, the Ziemie Niczyje (1415–1436; src/client/guild-conquest.js),
     // where CONQUEST is on (features.js): the map, its nine kinds of
     // territories with their guardians and places on it, the rules' numbers
     // and the page's words. Null where it is off: nothing of it shows.
