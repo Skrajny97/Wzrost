@@ -106,6 +106,13 @@
     // below). In the live game from version 0.2.54, built on the accepted
     // mock-ups 792 v2; the first war is drawn on the Monday after.
     "GUILD_WARS": "on",
+    // "on": the Gildia as a board (1348 A): the plac grodu with the
+    // Laboratorium (guild-lab.js), the Skrzynia Sławy (guild-fame-chest.js),
+    // the Tablica and the Oblężenia Grodów (guild-siege.js, 1376–1414, 1430
+    // A), which take the guild wars' league's place (1382 A). In the live
+    // game from version 0.6.10, without the Podbój (the author, 2.12.2026:
+    // „no to jak będzie gotowe to wdrażaj moduł gildii bez podboju póki co”).
+    "GUILD_BOARD": "on",
     // "on": the Labirynt Systemu and the Rdzeń with its Artefakty
     // (src/server/labyrinth.js, src/server/core.js; 850–866), the Labirynt
     // tab of the Sala prób from character level 30. In the live game from
@@ -206,6 +213,8 @@
         // The guild wars (src/server/guild-wars.js, 792–800), only here for
         // now, with "Test wojny" in the Wojna tab (TUTORIAL_TESTS).
         "GUILD_WARS": "on",
+        // The Gildia as a board with the Oblężenia, as in the game (1348 A).
+        "GUILD_BOARD": "on",
         // The Labirynt Systemu and the Rdzeń with its Artefakty, as in the
         // game (850–866).
         "LABYRINTH": "on",

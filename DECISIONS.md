@@ -3384,6 +3384,24 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nowa Gildia w grze (0.6.10, 2.12.2026)
+
+Autor: „no to jak będzie gotowe to wdrażaj moduł gildii bez podboju póki co”, a przy samouczkach: „co do samouczka oblężenia i ogólnie samouczków i kwestii narratora to przygotujesz je osobno”, „Jest, jak mniemam "Jak to działa?" w wielu miejscach i opisy tymczasowo”, „chodzi o wdrożenie tego nowego modułu gildii z planszą jeszcze dzisiaj”, „Stare kwestie narratora i samouczki pójdą do utylizacji raczej”.
+
+1. **Co weszło:** plac grodu (1348 A, 1387.1), Laboratorium z technologiami (1390), Skrzynia Sławy (1385 A, 1387.7, 1432), Tablica (1387.6) i Oblężenia Grodów (1376–1414, 1430 A, 1431), za przełącznikiem `GUILD_BOARD`, teraz włączonym w grze i w wersji testowej. Bez Podboju (1415–1428), który dojdzie osobno.
+2. **Kod:** Oblężenie w `src/engine/guild-siege.js` i `src/server/guild-siege.js` (migracja 0190), Laboratorium w `src/server/guild-lab.js` (bez migracji: czyta te same wiersze Siedziby), Skrzynia Sławy w `src/server/guild-fame-chest.js` (migracja 0183). Makiety z serwerowego `guild-board.js` zniknęły. Rozkaz w Oblężeniu liczy się do Skrzyni Sławy.
+3. **1430 A, połowy tygodnia.** Losowanie bierze wszystkie gildie z członkami w losowej kolejności (siła się nie liczy); każda atakuje następną, a ostatnia pierwszą. Oblężenia nr 1, 3, … idą na poniedziałek–środę, a nr 2, 4, … na czwartek–sobotę; przy nieparzystej liczbie gildii pierwsza w kolejności nie ma oblężenia w tym tygodniu. Od 7.12 kolejność losuje się co tydzień od nowa, a rywale mogą się powtarzać. Gildia założona po losowaniu czeka do poniedziałku.
+4. **Wejście w środku tygodnia.** Połowa tygodnia, której pierwsza tura już minęła, nie dostaje oblężeń. Przy wdrożeniu w środę wieczorem w tym tygodniu ruszają tylko oblężenia czwartek–sobota, od czwartku 3.12 o północy, 18 tur po 4 godziny, do niedzieli o północy.
+5. **Liga wojen gildii (1382 A).** Liga z tego tygodnia, już wylosowana, toczy się do niedzieli 6.12 (bitwy o 20:00, miejsca, Sława i skrzynie). Od 7.12 nowej ligi nie ma; „Wojna” w Namiocie Wojennym pokazuje wtedy tylko Krainy.
+6. **Ustalone przy budowie oblężeń** (do zmiany przez autora):
+   - rozkazy, także zwiad i podstęp, tylko na stojących odcinkach atakowanego pierścienia, do zmiany do końca tury; liczą się tylko rozkazy obecnych członków;
+   - zwiad widzi rozkazy walczące wroga na odcinku w chwili wysłania, plus 3 za każdy podstęp wroga tam;
+   - machiny należą do jednego oblężenia, wpłaty od 20. poziomu jak w Siedzibie, a machina działa od pierwszej tury, która skończy się po jej zbudowaniu;
+   - czempioni zostają do zmiany, brakujących losuje serwer; pojedynków jest tyle, ile ma mniejszy skład; remis nie liczy się nikomu;
+   - skrzynie za oblężenie trafiają do postaci same, gdy oblężenie się skończy; Sława z oblężenia liczy się tylko do Sławy gildii z tygodnia; oblężenie przepada, gdy jedna z gildii zniknie;
+   - liczby (`siege` w `data/guilds.json`): siła 40 + 8 × poziom, +5% za każdy kolejny rozkaz walczący na odcinku (najwyżej +50%), przewaga sposobu nad sposobem 0,5, wytrzymałość 6, naprawa 0,4, przegrany w starciu z połową siły, podstęp 3; Sława za pierścień 20 / 30 / 50, skrzynia za każdy zdobyty pierścień dla każdego walczącego (50 + 10 × poziom złota i 2 Punkty Systemu), sztandar na 7 dni. W symulacji wyrównane gildie biorą mniej więcej mury, aktywny napastnik przeciw biernej obronie bierze gród ok. 8. tury, a gildia o połowę mniejsza nic.
+7. **Narrator i samouczki:** kwestia `guild-seat` (cztery budynki Siedziby) nie gra przy planszy. Nowe kwestie narratora, samouczek oblężenia z filmikami (punkt 14 wyżej) i samouczki planszy przyjdą osobno; do tego czasu tłumaczą karty „Jak to działa?”.
+
 ## Zagrożenie bez skoków (0.6.8, 2.12.2026)
 
 Autor: „Problem z liczeniem zagrożenia które zmienia się jak szalone”. Moderator (poz. 253): „ja biorę trudny i raz mam umiarkowany a raz wysoki a skład taki sam i tyle samo godzin”, z pełnym HP. Moderator (poz. 205) pytał, czy zagrożenie zależy od elit, które trafią się na wyprawie.
@@ -3416,6 +3434,12 @@ Autor: „Myślę, że brakuje jeszcze jakiejś jednej aktywności i będzie mo�
    - **Kopie (1427 C):** kopia każdego rodzaju na każde rozpoczęte 9 gildii, które mają co najmniej 3 członków aktywnych w ostatnich 7 dniach (tylko takie gildie zdobywają terytoria): ok. 1 terytorium na gildię, ostra walka. Gildia trzyma najwyżej 3 terytoria i najwyżej jedno każdego rodzaju. (A, co 6 gildii, i B, co 3, odrzucone.)
    - **Reset (1428 B):** każde terytorium ma własny zegar: 24 godziny po zdobyciu płaci łup za czas władania (z premią) i wraca do Systemu ze świeżym strażnikiem. Kopie przeliczają się, gdy terytorium wraca do Systemu. (A, o północy, i C, o 20:00, odrzucone.)
    - **Dalej:** makiety ekranów Podboju (mapa, karta terytorium z kopiami, strażnik, obrońcy, paczki) na telefon i komputer, potem budowa. Podbój jest częścią nowego modułu gildii i trafi do gry dopiero za zgodą autora.
+6. **Makiety (1433–1436, 2.12.2026).** Przyjęte wszystkie ekrany 1433 (mapa z tabliczkami i kwadracikami kopii, „Podbój Twojej gildii” z zegarem 24 godzin i paskiem premii, karta terytorium ze strażnikiem, echami obrońców, złamanym echem i ochroną Systemu, łup na poziomie postaci). Do poprawy: tabliczka „Obelisk Systemu” ucina się na telefonie na prawym brzegu mapy.
+   - **Wejście (1434 A):** trzecia część Namiotu Wojennego, obok „Oblężenie” i „Wojna”. (B, Brama Wypraw, i C, osobne miejsce na placu, odrzucone.)
+   - **Wyścig o wolne terytorium (1435 B):** karta pokazuje pasek Twojej gildii, a pod nim, ile innych gildii bije tego strażnika i ile procent ma prowadząca. (A, tylko własny pasek, i C, paski wszystkich gildii, odrzucone.)
+   - **Tabliczki na mapie (1436 A):** nazwa i kwadracik na każdą kopię (wolna, Twojej gildii, innej gildii). (B, napis „wolne 1 z 2”, odrzucone.)
+   - **Ustalone przy makietach:** strażnicy: Kopalnia – Bazyliszek, Puszcza – Serce Pnia, Kamieniołom – Stolem, Kuźnia Runiczna – Raróg, Ołtarz Pradawnych – Weles, Skarbiec – Rokita, Jezioro – Wodnik, Łany – Południca, Obelisk Systemu – Kościej Nieśmiertelny. Łup na godzinę na poziomie członka: złoto, zasoby, zioła, ryby, plony i kamienie tyle, ile daje 10 minut tej czynności; Ołtarz 0,5 materiału stworów krainy członka (od pospolitych do epickich); Kuźnia 4 części (Ścinki 50%, Rzemienie 30%, Okucia 15%, Okruchy 5%); Kopalnia kamienie do epickich i trzy kruszce; Obelisk 1 Zwój utrwalenia na 4 godziny. Premia za 12 godzin: Ołtarz, Kuźnia i Kopalnia jedna rzadka sztuka (mityczna i boska od 150. poziomu), Skarbiec i Kamieniołom 6 godzin łupu więcej, Puszcza, Jezioro i Łany 3 sztuki najrzadszego zioła, ryby albo plonu, które członek zna, Obelisk jeden Zwój ochronny. Atak: „Cios” albo „Podcięcie”, jak przy Bestii. Angielski: No Man's Land, Mine, Wilds, Quarry, Runic Forge, Altar of the Ancients, Treasury, Lake, Fields, System Obelisk.
+   - **Dalej:** budowa serwera Podboju (za przełącznikiem `CONQUEST`), potem zgoda autora na wdrożenie.
 
 ## Towarzysz: lepszy przedmiot w plecaku (0.6.6, 2.12.2026)
 
@@ -3671,6 +3695,74 @@ Czwarta runda (1376–1382), pomysł autora: „Może zrobić coś w stylu Oblę
     - para w jednej linijce: odznaka, nasz członek, potem przeciwnik („Wojmira (poz. 146) – Bożydar (poz. 149)”) i sam przycisk-oko do powtórki.
 17. **1410 (2.12.2026).** Zwinięte starcia przyjęte z uwagą autora: „Okey, ale niech będzie opcja zwijania wszystkiego - wyników tury i machin również”. Zwijać się mają też „Wyniki tury”, „Machiny oblężnicze” i inne długie karty oblężenia: starcia domyślnie zwinięte, reszta domyślnie rozwinięta, a wybór gracza zapamiętany w przeglądarce.
 18. **1414 przyjęte (2.12.2026).** Każdy duży blok oblężenia się zwija („Rozkazy Twojej gildii”, „Wyniki tury” ze starciami, „Zwiad w tej turze”, „Machiny oblężnicze” / „Umocnienia”), zwinięty z jednowierszowym podsumowaniem, np. „Wyniki tury 4 · 1 odcinek padł, 2 odcinki uszkodzone”, „Machiny oblężnicze · gotowe 1 z 3”. Starcia domyślnie zwinięte, reszta rozwinięta, wybór w przeglądarce (`insight-fold-siege-<blok>`). Przy tytule „Oblężenie Grodu” przycisk „Zwiń wszystko” / „Rozwiń wszystko” (nie w stanie Sali Narad). Gałąź gildii: 64cbd2e48.
+
+## Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica (budowa, 2.12.2026)
+
+Prawdziwe części nowej Gildii poza Oblężeniem, zbudowane z przyjętych makiet: plac grodu (1387.1), Tablica (1387.6), Skrzynia Sławy (1387.7, 1385 A) i Laboratorium z technologiami (1390). Wszystko działa tylko za przełącznikiem `GUILD_BOARD` (włącza go jedynie `npm run dev`). Do gry wejdzie dopiero na wyraźne pozwolenie autora (punkt 9 sekcji „Nowa Gildia: plac grodu i Oblężenia Grodów”). Bez przełącznika Siedziba działa jak dotąd i daje dokładnie to, co dawała.
+
+1. **Laboratorium.** Siedem technologii, każda od 0 do 30. poziomu:
+   - Taktyka (dawny Sztandar): XP z wypraw;
+   - Kupiectwo (Skarbiec): złoto z wypraw;
+   - Kowalstwo (Kuźnia Gildii): tańsze Kowadło;
+   - Tropienie (Dom Zwiadowców): rzadsze przedmioty z wypraw, a od 11. poziomu także rzadsze materiały ze stworów;
+   - Mechanika: praca w profesjach szybciej;
+   - Gospodarka: więcej zasobów z budynków Obozu;
+   - Szkolenie: więcej XP klasy z wypraw.
+
+   Koszty i premie są takie jak na makiecie (1354): do 10. poziomu jak w Siedzibie, potem każdy poziom o 35% droższy, a premia rośnie o połowę tego, co dawał poziom do 10. Wpłaty, nadwyżka, oznaczanie przez lidera i zastępców oraz zapis „kto ile wpłacił” działają jak w Siedzibie. Nowy poziom ogłasza Kronika w czacie gildii: „Laboratorium: Mechanika wchodzi na 1. poziom.”
+2. **Poziomy przechodzą bez migracji.** Cztery dawne budynki zachowują swoje id jako technologie i czytają te same wiersze tabeli `guild_seat`, czyli wszystkie złoto i zasoby, jakie na nie wpłacono. Do 10. poziomu koszty są te same, więc z tych samych wpłat wychodzą te same poziomy. Budynek na 10. poziomie jest technologią na 10. poziomie i zaczyna zbierać na 11. Tak jest w każdej chwili włączenia planszy. Migracja, która kopiowałaby poziomy do nowej tabeli, zgubiłaby wpłaty z czasu między wdrożeniem a włączeniem przełącznika, dlatego jej nie ma. Walidator danych pilnuje, żeby Laboratorium nie drożało przed 11. poziomem. Nowe technologie mają własne wiersze w tej samej tabeli. Gildia, która znika, zabiera je razem z resztą.
+3. **Gdzie działa każda premia.** Bez planszy wszystkie liczą się z Siedziby, jak dotąd.
+   - Taktyka, Kupiectwo i Tropienie (przedmioty): tak jak premie budynków Siedziby. Wyprawa bierze je z chwili wyruszenia, także wyprawa przymierza, a każdy członek ma premie swojej gildii.
+   - Tropienie od 11. poziomu: +1% na poziom do szans, że sztuka materiału ze stwora wypadnie o rzadkość (albo więcej) wyżej niż jej gatunek. Szanse rosną razy (1 + premia). Działa w walkach wypraw, jak premia na przedmioty.
+   - Szkolenie: klasa dostaje z walk wyprawy o tyle więcej XP. XP postaci zostaje bez zmian, a raport pokazuje XP klasy już z premią.
+   - Kowalstwo: upust na Kowadle (postaci i towarzyszy) po upuście Bractwa Kowali, w chwili ulepszania.
+   - Mechanika: praca w każdej z 8 profesji, postaci i obu Awatarów, kończy się o tyle wcześniej (czas razy 1 − premia). Minuty pracy, XP i to, co praca daje, zostają te z wybranego czasu, jak przy wierzchowcu na wyprawie. Premia liczy się z chwili początku pracy. Przerwane warzenie, gotowanie, zlecenie Warsztatu i Szlifierni zostawia tyle, ile praca zrobiła w swoim tempie: po połowie czasu połowę sztuk i połowę minut.
+   - Gospodarka: Tartak, Kamieniołom i Kopalnia dają o tyle więcej przy zbieraniu, także przez Zbieracza Systemu i przy rozpoczęciu budowy, która zabiera magazyn. Premia liczy się z chwili zbierania, jak premia tygodnia.
+   - Linijka raportu wyprawy: „Technologie Twojej gildii: +12% XP, +11% złota, … i +5% XP klasy z wyprawy.” Wyprawa, która wyruszyła z premiami Siedziby, ma dawną linijkę o budynkach.
+4. **Brakujące szczegóły Laboratorium, rozstrzygnięte najprościej:**
+   - Nowe technologie mają id `mechanics`, `economy` i `training`, takie jak ich ikony, a nie id z pierwszej rundy (Warsztat, Spichlerz, Sala Ćwiczeń).
+   - Gospodarka nie dotyczy złota Stawu Midasa, bo jej opis mówi o zasobach.
+   - Opis Szkolenia mówi „+X% XP klasy z wypraw”, bo działa tylko na wyprawach.
+   - Kowalstwo z upustem Bractwa Kowali obniża cenę Kowadła najwyżej o połowę, a w „Jak to działa?” doszła o tym linijka. Bez tej granicy przy Kowalstwie od 28. poziomu i Bractwie na stopniu Przyjaciela upust wyniósłby 52%, a ulepszony przedmiot przy sprzedaży oddaje połowę ceny ulepszeń. Na ulepszaniu dałoby się wtedy zarabiać, a Siedziba tego wprost nie pozwalała (616 A, punkt 8).
+   - Ostatnia linijka „Jak to działa?” mówi też, kiedy działa Gospodarka: „a budynki Obozu z chwili zbierania”.
+   - Dawne trasy Siedziby zostają. Czytają te same wiersze, ale tylko do 10. poziomu. Z planszą strona używa Laboratorium.
+5. **Skrzynia Sławy (1385 A).** Każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii, otwiera raz skrzynię za ten tydzień, od poniedziałkowej północy do końca niedzieli, jak Skrzynię Bestii. Próg wyznacza Sława gildii z tamtego tygodnia, zapisana w poniedziałek (`guild_fame`). W skrzyni:
+   - Punkty Systemu progu;
+   - złoto zależne od poziomu postaci;
+   - materiały progu;
+   - od IV progu przedmiot klasy postaci na jej poziomie: w IV na wagach przedmiotu czempiona, w V co najmniej legendarny.
+
+   Poniżej 150. poziomu materiały mityczne i boskie są legendarne, a przedmiot z V progu jest epicki. Przedmiot potrzebuje miejsca w plecaku. Przy pełnym plecaku gra prosi o zrobienie miejsca, jak przy Skrzyni Bestii.
+6. **Brakujące szczegóły Skrzyni Sławy, rozstrzygnięte najprościej:**
+   - Złoto: podstawa + stawka × poziom postaci. I: 50 + 20 na poziom, II: 100 + 40, III: 150 + 60, IV: 250 + 100, V: 400 + 160. Na 150. poziomie to od 3050 do 24 400 złota, czyli od półtorej do jedenastu godzin złota z wypraw.
+   - Materiał: każda sztuka to materiał zwykłego stwora z krain, które otworzył poziom klasy postaci, w rzadkości progu, jak nagrody Koła Fortuny. Gatunek nie jest rzadszy niż sztuka.
+   - Przedmiot V progu od 150. poziomu losuje się z wag przedmiotu czempiona na poziomie postaci, tylko spośród rzadkości od legendarnej w górę.
+   - Co daje prawo do skrzyni: wykonana Próba, dar w Prośbach, wzięta oferta Wymiany (wystawiający i biorący), pomoc przy budowie albo pracy, atak na Bestię albo na strażnika Wyprawy, w obecnej gildii, w tamtym tygodniu. Źródła trzymają wiersze tygodnia do końca następnego. Rozkaz w Oblężeniu dojdzie razem z Oblężeniem.
+   - Skrzynia czeka do końca tygodnia, w którym przyszła. Nieotwarta przepada, jak Skrzynia Bestii.
+   - Strona: pod paskiem Sławy tygodnia linijka „Skrzynia za zeszły tydzień czeka” z żółtą kropką, a w okienku Skrzyni Sławy na górze część „Skrzynia za zeszły tydzień” z „Otwórz skrzynię” albo zdaniem, czemu jej nie ma. Kropka świeci też na zakładce Społeczności. Po otwarciu zawartość pokazuje się w komunikacie. Obu tych dodatków nie było na przyjętej makiecie 1387.7. Autor przyjął je na stronie ocen (1432).
+   - Odpowiedź serwera podaje Sławę gildii pod kluczem `guildFame`. W makiecie był to klucz `fame`, a strona bierze `fame` z każdej odpowiedzi za stan Punktów Sławy, więc wejście na planszę gasiło kropkę nagrody Punktów Sławy.
+   - Nowa tabela `guild_fame_chests` (migracja 0183) zapisuje otwarte skrzynie. Postać usunięta i jej numer nadany od nowa nie biorą niczego po poprzedniej.
+7. **Tablica (1387.6).** Bez zmian: miejsce na placu otwiera dzisiejsze Próby i Prośby z prawdziwymi danymi gildii. Kropka Tablicy świeci, gdy czeka coś w Próbach albo Prośbach.
+8. **Plac grodu (1387.1).** Laboratorium, Tablica i pasek Sławy ze Skrzynią Sławy działają na prawdziwych danych. Oblężenie zostaje makietą do czasu scalenia pracy nad Oblężeniem. Część Oblężenia w `src/server/guild-board.js` się nie zmieniła. Laboratorium i Skrzynia Sławy mają własne moduły: `src/server/guild-lab.js` i `src/server/guild-fame-chest.js`.
+   - Namiot Wojenny ma dwie części: Oblężenie i Wojnę. Ligę wojen zastępują Oblężenia (1382 A), ale liga wylosowana przed nimi toczy się do końca swojego tygodnia (bitwy o 20:00, miejsca, Sława i skrzynie), a nowa już się nie losuje.
+     - Póki ta liga trwa, do końca jej tygodnia (tym razem do niedzieli 6.12), część pokazuje ją jak dawna zakładka, z Krainami pod sztandarem, pod nazwą „Wojna”.
+     - Gdy gildia nie ma ligi w tym tygodniu (od poniedziałku 7.12 każda), część to sama karta Krainy pod sztandarem, pod nazwą „Krainy” (`board.partNames.war`), bez pustej zakładki ligi.
+     - Nazwę części strona zna od razu: przy wejściu do Namiotu raz w tygodniu pyta o ligę (`/api/guild/war`, jak dawna zakładka przy każdym wejściu).
+     - Opis miejsca brzmi: „Oblężenia i krainy pod sztandarem”. Adres `#/gildia/war` zostaje. Strona z zakładkami (bez planszy) się nie zmienia.
+9. **Pliki.**
+   - Silnik: `src/engine/guild-laboratory.js`, `src/engine/guild-fame-chest.js` (nowe), `hunt.js` (Szkolenie, Tropienie, linijka raportu), `crafting.js` (`materialDrops` z premią na rzadsze sztuki).
+   - Serwer: `guild-lab.js` i `guild-fame-chest.js` (nowe), `characters.js` (premie gildii postaci: `guildPerks`), `hunts.js`, `perks.js`, `settlement.js`, `camp.js`, `professions.js`, `brewing.js`, `cooking.js`, `workshop.js`, `jewelcraft.js`, `mining.js`, `fishing.js`, `farming.js`, `guild-members.js`, `guild-chronicle.js`, `guild-fame.js`, `guild-todo.js`, `guild-board.js` (bez makiet Laboratorium i Skrzyni), `index.js`.
+   - Strona: `src/client/guild-fame-chest.js`, `guild-board.js`, `guild-war.js` i `screens/guild.js` (Wojna i Krainy w Namiocie Wojennym), `guild-seat.js`, `styles.css`.
+   - Dane: `data/guilds.json` (`laboratory`, `fameChest`, `chronicle`), `data/en/guilds.json`, `data/en/sources.json`, schemat.
+   - Narzędzia: `tools/validate-data.mjs`, `tools/guild-board-shots.cjs` (prawdziwe dane do zrzutów a, b, f i g).
+   - Migracja: `migrations/0183_guild_fame_chests.sql`.
+10. **Na później:** kwestie narratora o gildii mówią jeszcze o zakładkach (`guild-tabs`) i o budynkach Siedziby (`guild-seat`, 1352). Nowe teksty, nagrania i samouczki powstaną osobno, później, za zgodą autora.
+11. **Sprawdzone.**
+    - Nowe testy: `test/guild-lab.test.js` (20 testów: silnik, wpłaty, poziomy, każda premia tam, gdzie gra ją daje, i to, że poziomy dawnych budynków to poziomy technologii), `test/guild-fame-chest.test.js` (9: silnik, progi, otwarcie raz, plecak, poziomy poniżej 150., tabela 0183), `test/guild-board-places.test.js` (4: Tablica, Laboratorium, Krainy w Namiocie Wojennym bez ligi, Sława nad planszą). `test/guild-board.test.js` bez testów makiet Laboratorium i Skrzyni.
+    - Pozostałe testy zmienionych części przeszły: Siedziba, plansza, Bestia, Wyprawa, Próby, Prośby, Wymiana, Skrzynia Gildii, pomoc, Kronika, ranking członków, Sława gildii, Kącina, profesje (Alchemia, Gotowanie, Rybołówstwo, Rolnictwo, Górnictwo, Jubilerstwo i Kulki Profesji), Kowadło, obóz, wyprawy, silnik, przepływ łupów i Kultywacja.
+    - Bez błędów: `npx tsc -p tsconfig.json`, `node tools/validate-data.mjs` i `node tools/i18n-check.mjs` („kompletne”, po `--stamp-all`).
+    - `tools/first-steps.cjs` na porcie 8797 przeszedł na telefonie, komputerze i dużym monitorze. `tools/guild-board-shots.cjs --only a,b,f,g` na prawdziwych danych nie znalazł problemów.
+    - Pełne `npm test` i `tools/layout-check.cjs` przerwane na prośbę koordynatora. Pełne testy zrobi on po scaleniu obu gałęzi, bo maszyna przy równoległych testach kilku sesji zabijała procesy z braku pamięci (OOM). Zanim je przerwano, przeszło ponad 1900 testów. Pliki i testy, które wtedy padły, ponowione osobno przeszły: m.in. `game.test.js` i `fifth-evolution.test.js` (57 testów), `news.test.js` (10) oraz Targowisko i zdarzenie z kupcem przy drodze. Pamięć zajmowały też procesy `workerd` po przerwanych przebiegach (56 procesów, około 4 GB). Usunięte.
 
 ## Wersja 0.5.91 (2.12.2026): mniej legendarnych, mitycznych i boskich łupów
 

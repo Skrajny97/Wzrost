@@ -315,7 +315,7 @@
         "$comment": { "type": "string" },
         "texts": {
           "type": "object",
-          "required": ["beastFell", "guardianFell", "guardianLast", "trials", "seat", "warWon", "warLost", "warDraw", "joined", "rally", "heroes", "hero", "banner", "banners", "patron", "patronNone", "warden", "wardenFemale"],
+          "required": ["beastFell", "guardianFell", "guardianLast", "trials", "seat", "warWon", "warLost", "warDraw", "joined", "rally", "heroes", "hero", "banner", "banners", "patron", "patronNone", "warden", "wardenFemale", "laboratory"],
           "additionalProperties": { "type": "string", "minLength": 1 }
         }
       }
@@ -753,6 +753,18 @@
     },
     "stall": {
       "$ref": "#/definitions/stall"
+    },
+    "board": {
+      "$ref": "#/definitions/board"
+    },
+    "laboratory": {
+      "$ref": "#/definitions/laboratory"
+    },
+    "siege": {
+      "$ref": "#/definitions/siege"
+    },
+    "fameChest": {
+      "$ref": "#/definitions/fameChest"
     }
   },
   "definitions": {
@@ -3514,6 +3526,11 @@
                   "pattern": "\\{warThird\\}"
                 }
               ]
+            },
+            "howSiege": {
+              "description": "Linijka „Jak to działa?” o Sławie z Oblężeń Grodów, tam, gdzie są włączone (GUILD_BOARD); {siegeFame} to Sława pierścieni.",
+              "type": "string",
+              "pattern": "\\{siegeFame\\}"
             }
           }
         },
@@ -4365,6 +4382,285 @@
             "noFights": { "type": "string", "minLength": 1 }
           }
         }
+      }
+    },
+    "text": { "type": "string", "minLength": 1 },
+    "texts": {
+      "description": "Słowa ekranu: tekst, lista tekstów albo grupa słów; {…} wypełnia gra.",
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          { "type": "string", "minLength": 1 },
+          { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          { "$ref": "#/definitions/texts" }
+        ]
+      }
+    },
+    "board": {
+      "description": "Gildia jako plansza (1348 A; src/server/guild-board.js, screens/guild.js), tylko tam, gdzie GUILD_BOARD jest włączone.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["art", "places", "partNames", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "art": { "description": "Obrazek grodu: src/client/art/guild-board/<art>.png.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "places": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "art", "parts", "line"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z]+$" },
+              "name": { "type": "string", "minLength": 1 },
+              "art": { "description": "Obrazek miejsca: guild-board/<art>.png, a Kąciny guild/<art>.png.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+              "parts": {
+                "description": "Części strony Gildii w tym miejscu, po kolei: id zakładek (tabs), siege (Oblężenie Grodów) i shrine (Kącina).",
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "enum": ["guild", "seat", "expedition", "beast", "trials", "requests", "exchange", "chest", "stall", "war", "siege", "shrine"] }
+              },
+              "line": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "partNames": {
+          "description": "Nazwy części, których nie ma w tabs, i tych, które na planszy mają inną nazwę niż zakładka (war: same Krainy, 1382 A).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["siege", "shrine"],
+          "properties": { "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" }, "war": { "$ref": "#/definitions/text" } }
+        },
+        "texts": { "$ref": "#/definitions/texts" }
+      }
+    },
+    "laboratory": {
+      "description": "Laboratorium Gildii (1349 A, 1354, 1387.2, 1390; src/engine/guild-laboratory.js, src/server/guild-lab.js), w miejsce Siedziby tam, gdzie GUILD_BOARD jest włączone.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxLevel", "boostFrom", "costGrowth", "bonusShare", "technologies", "scoutsMaterials", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "maxLevel": { "type": "integer", "minimum": 11 },
+        "boostFrom": { "description": "Pierwszy poziom droższy o costGrowth i z premią mniejszą o bonusShare.", "type": "integer", "minimum": 2 },
+        "costGrowth": { "description": "Ile razy droższy od poprzedniego jest każdy poziom od boostFrom.", "type": "number", "exclusiveMinimum": 1 },
+        "bonusShare": { "description": "Jaką część premii za poziom do boostFrom daje każdy poziom od boostFrom.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "technologies": {
+          "description": "Technologie Laboratorium, po kolei (1387.2). Ta o id budynku Siedziby (seat.buildings) przejmuje jego poziomy i zasady, a nowa ma własne: resource, bonus, perLevel i effect.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "accusative", "art"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+              "name": { "type": "string", "minLength": 1 },
+              "accusative": { "type": "string", "minLength": 1 },
+              "art": { "description": "Ikona technologii: src/client/art/laboratory/<art>.png, 48 × 48.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+              "resource": { "type": "string", "minLength": 1 },
+              "bonus": { "description": "work: praca w profesjach szybciej, camp: więcej zasobów z budynków Obozu, class-xp: więcej XP klasy z wypraw.", "enum": ["work", "camp", "class-xp"] },
+              "perLevel": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.1 },
+              "effect": { "type": "string", "pattern": "\\{value\\}" }
+            },
+            "dependencies": { "resource": ["bonus", "perLevel", "effect"], "bonus": ["resource"], "perLevel": ["resource"], "effect": ["resource"] }
+          }
+        },
+        "scoutsMaterials": {
+          "description": "Druga premia Tropienia (dawnego Domu Zwiadowców) od boostFrom: większa szansa na rzadsze materiały ze stworów.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["perLevel", "effect"],
+          "properties": { "perLevel": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.1 }, "effect": { "type": "string", "pattern": "\\{value\\}" } }
+        },
+        "texts": { "$ref": "#/definitions/texts" }
+      }
+    },
+    "siegeWay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "icon", "text"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "name": { "$ref": "#/definitions/text" },
+        "icon": { "type": "string", "minLength": 1 },
+        "beats": { "description": "Sposób ataku: obrona, którą bije (1391).", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "stoppedBy": { "description": "Sposób ataku: obrona, z którą przegrywa (1391).", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "mends": { "description": "Sposób obrony, który łata odcinek, gdy obrona przeważy (Naprawa).", "const": true },
+        "text": { "$ref": "#/definitions/text" }
+      }
+    },
+    "siegeMachine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "accusative", "icon", "sections", "bonus", "text", "cost"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "name": { "$ref": "#/definitions/text" },
+        "accusative": { "description": "Nazwa w bierniku, do „Wpłać na …”.", "$ref": "#/definitions/text" },
+        "icon": { "type": "string", "minLength": 1 },
+        "sections": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" } },
+        "ways": { "description": "Sposoby, które machina wzmacnia; bez tego każdy rozkaz walki na jej odcinkach.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" } },
+        "bonus": { "description": "O ile procent gotowa machina wzmacnia rozkazy na swoich odcinkach.", "type": "integer", "minimum": 1, "maximum": 100 },
+        "text": { "type": "string", "pattern": "\\{bonus\\}" },
+        "cost": { "description": "Zasoby do zbudowania machiny, po id z resources.json.", "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 } }
+      }
+    },
+    "siege": {
+      "description": "Oblężenia Grodów (1376–1414; src/engine/guild-siege.js, src/server/guild-siege.js, src/client/guild-siege.js).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["turnHours", "phases", "champions", "strength", "together", "edge", "toughness", "mendRate", "loserShare", "feint", "rewards", "rings", "sections", "ways", "machines", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "turnHours": { "description": "Ile godzin trwa tura; doba musi się dzielić na tury.", "type": "integer", "enum": [1, 2, 3, 4, 6, 8, 12, 24] },
+        "phases": {
+          "description": "Części tygodnia, w których idą oblężenia, każda dniami po kolei (1 = poniedziałek); oblężenia losowanej kolejki idą w nich na zmianę.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 7 } }
+        },
+        "champions": { "description": "Ilu czempionów każda gildia wystawia do pojedynków o ostatni pierścień, Salę Narad (1388 C).", "type": "integer", "minimum": 1 },
+        "strength": {
+          "description": "Siła rozkazu: base + perLevel × poziom postaci.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["base", "perLevel"],
+          "properties": { "base": { "type": "number", "minimum": 0 }, "perLevel": { "type": "number", "exclusiveMinimum": 0 } }
+        },
+        "together": {
+          "description": "Zgranie: siła strony na odcinku rośnie o perOrder za każdy jej rozkaz walki ponad pierwszy, najwyżej o max.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["perOrder", "max"],
+          "properties": { "perOrder": { "type": "number", "minimum": 0 }, "max": { "type": "number", "minimum": 0 } }
+        },
+        "edge": { "description": "O ile sposób ataku liczy się mocniej przeciw obronie, którą bije, i słabiej przeciw tej, z którą przegrywa (razy jej udział w sile obrony).", "type": "number", "minimum": 0, "maximum": 1 },
+        "toughness": { "description": "Ile średnich sił członka gildii broniącej nadwyżki zabiera cały odcinek (100% wytrzymałości).", "type": "number", "exclusiveMinimum": 0 },
+        "mendRate": { "description": "Jaką część zapasu obrony naprawa zamienia w łatanie odcinka.", "type": "number", "minimum": 0, "maximum": 1 },
+        "loserShare": { "description": "Z jaką częścią siły liczy się rozkaz tego, kto przegrał starcie (1388 A).", "type": "number", "minimum": 0, "maximum": 1 },
+        "feint": { "description": "Ilu udawanych ludzi każdy podstęp dokłada do tego, co widzi wrogi zwiad.", "type": "integer", "minimum": 0 },
+        "rewards": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fame", "chest", "bannerDays"],
+          "properties": {
+            "fame": { "description": "Sława za każdy pierścień, po kolei pierścieni, dla gildii, która go zdobyła albo utrzymała.", "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } },
+            "chest": {
+              "description": "Skrzynia za każdy wygrany pierścień dla każdego, kto walczył: złoto gold.base + gold.perLevel × poziom postaci i systemPoints Punktów Systemu.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["gold", "systemPoints"],
+              "properties": {
+                "gold": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["base", "perLevel"],
+                  "properties": { "base": { "type": "number", "minimum": 0 }, "perLevel": { "type": "number", "minimum": 0 } }
+                },
+                "systemPoints": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "bannerDays": { "description": "Na ile dni gildia, która zdobyła cały gród, wiesza u siebie sztandar wroga.", "type": "integer", "minimum": 1 }
+          }
+        },
+        "rings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "sections", "locked"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z]+$" },
+              "name": { "$ref": "#/definitions/text" },
+              "sections": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" } },
+              "locked": { "$ref": "#/definitions/text" }
+            }
+          }
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "gender"],
+            "properties": { "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" }, "name": { "$ref": "#/definitions/text" }, "gender": { "enum": ["m", "f"] } }
+          }
+        },
+        "ways": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["attack", "defend", "both"],
+          "properties": {
+            "attack": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/siegeWay" } },
+            "defend": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/siegeWay" } },
+            "both": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/siegeWay" } }
+          }
+        },
+        "machines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["attack", "defend"],
+          "properties": {
+            "attack": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/siegeMachine" } },
+            "defend": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/siegeMachine" } }
+          }
+        },
+        "texts": { "$ref": "#/definitions/texts" }
+      }
+    },
+    "fameChest": {
+      "description": "Skrzynia Sławy (1385 A; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tiers", "lowLevel", "parts", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "tiers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "fame", "points", "gold", "materials", "contents"],
+            "properties": {
+              "id": { "description": "Numer progu; na ekranie rzymski.", "type": "string", "pattern": "^[1-9]$" },
+              "fame": { "description": "Od ilu Sławy gildii w tygodniu.", "type": "integer", "minimum": 1 },
+              "points": { "description": "Punkty Systemu w skrzyni.", "type": "integer", "minimum": 0 },
+              "gold": {
+                "description": "Złoto w skrzyni: base + perLevel × poziom postaci.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["base", "perLevel"],
+                "properties": { "base": { "type": "integer", "minimum": 0 }, "perLevel": { "type": "integer", "minimum": 0 } }
+              },
+              "materials": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["rarity", "count"],
+                  "properties": { "rarity": { "type": "string", "minLength": 1 }, "count": { "type": "integer", "minimum": 1 } }
+                }
+              },
+              "item": { "description": "champion: przedmiot na wagach przedmiotu czempiona; legendary: co najmniej legendarny.", "enum": ["champion", "legendary"] },
+              "contents": { "$ref": "#/definitions/text" }
+            }
+          }
+        },
+        "lowLevel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["below", "rarity", "item"],
+          "properties": { "below": { "type": "integer", "minimum": 1 }, "rarity": { "type": "string", "minLength": 1 }, "item": { "type": "string", "minLength": 1 } }
+        },
+        "parts": { "description": "Za co członek dostaje skrzynię: części Gildii, w których zrobił coś w minionym tygodniu.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege"] } },
+        "texts": { "$ref": "#/definitions/texts" }
       }
     }
   }

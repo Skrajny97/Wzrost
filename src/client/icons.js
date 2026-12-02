@@ -81,6 +81,10 @@ export const ICONS = {
   star: [path('M12 3.3l2.2 5.9 6.4.3-5 4 1.7 6.1L12 16.1l-5.3 3.5 1.7-6.1-5-4 6.4-.3z')],
   // The Siedziba Gildii: a keep with battlements and an arched gate.
   keep: [path('M4.5 21V6h3v2.5h3V6h3v2.5h3V6h3v15z'), path('M10 21v-4a2 2 0 0 1 4 0v4'), path('M12 11.5V13'), path('M3 21h18')],
+  // The siege's Drabiny and Palisady (guild-siege.js, 1379 A): a ladder's
+  // two poles and its rungs; three pointed stakes bound across.
+  ladder: [path('M8 3v18M16 3v18'), path('M8 7h8M8 11.5h8M8 16h8')],
+  palisade: [path('M5 21V8l2-3 2 3v13M10 21V8l2-3 2 3v13M15 21V8l2-3 2 3v13'), path('M3.5 11.5h17M3.5 17h17')],
   // A snowflake (Szczodre Gody, winter-calendar.js): three lines through the
   // middle, each with a fork at both ends.
   snowflake: [path('M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9'), path('M9.6 4.6 12 7l2.4-2.4M9.6 19.4 12 17l2.4 2.4M4.1 10.4l3.3-.9-.9-3.3M19.9 13.6l-3.3.9.9 3.3M4.1 13.6l3.3.9-.9 3.3M19.9 10.4l-3.3-.9.9-3.3')],

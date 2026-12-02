@@ -47,7 +47,7 @@ import { evolutionBlock, skillPoints } from './skills.js';
 import { companionCombatant, gendered, trackerMaterials } from './companions.js';
 import { wantedEncounter, wantedLootRarity, wantedName, wantedOf, wantedStrength } from './wanted.js';
 import { omenLines, raisedOutcome, weekChance, weekFactor, weekFighter, weekLine } from './weeks.js';
-import { seatLine } from './guild-seat.js';
+import { laboratoryLine } from './guild-laboratory.js';
 import { bannerLine } from './guild-lands.js';
 import { partyTripXpShare } from './parties.js';
 import { gearKey } from './gear.js';
@@ -825,7 +825,10 @@ function settingOut(one, week, area, id, content) {
 // Drużyna's trip the trip's target, with `own` false when the character
 // holds no poster for it (tripWanted). `seat`: the
 // Siedziba Gildii's bonuses for the character as it set out (guild-seat.js,
-// seatHuntBonus): { xp, gold, rarity } shares, or null. `hard`: a Trudna
+// seatHuntBonus): { xp, gold, rarity } shares, or null; or the Laboratorium
+// Gildii's (guild-laboratory.js, laboratoryHuntBonus, `lab`), with the
+// Tropienie's rarer materials (`materials`) and the Szkolenie's class XP
+// (`classXp`, applyHunt) too. `hard`: a Trudna
 // wyprawa (true, 629 A), from the challenge's level: its creatures are
 // challenge.hard times stronger, and its fights and finds give that much
 // more XP and gold; or a Piekielna ('hell', the author, 19.11.2026), the
@@ -1276,7 +1279,7 @@ export function simulateHunt(
         const goldFactor = rank * enemy.groupFactor * share * (1 + pace.lengthBonus) * blessedBy('gold', fights.length - 1) * seatGold * cardsGold * mealGold * hardGold * weekGold * late * bannerShare;
         fightGold += rewards.goldPerLevel * enemy.level * monster.reward.gold * lootRng.float(0.5, 1.5) * goldFactor;
         const weight = enemy.groupFactor * share * (encounter.tough ? rewards.toughDropMultiplier : 1) * moreMaterials * late * bannerShare;
-        summary.materials = addCounts(summary.materials, materialDrops(enemy.monsterId, enemy.level, weight, lootRng, content));
+        summary.materials = addCounts(summary.materials, materialDrops(enemy.monsterId, enemy.level, weight, lootRng, content, null, seat?.materials ?? 0));
         // A card of the creature (874 A), not of the wanted's target nor
         // twice of one creature in an exploration.
         const card = cardRng && !meeting ? cardDrop(enemy.monsterId, cardRng, { maxed: [...cards.maxed ?? [], ...cardsFound], more: fed.cards }, content) : null;
@@ -1407,7 +1410,7 @@ export function simulateHunt(
     // Gildii's, the share of its guild's banner over the land, the kind of
     // the Ołtarz's blessing (its fights in blessingFights) and the Bractwo
     // Łowców's share more materials.
-    ...((seat?.xp > 0 || seat?.gold > 0 || seat?.rarity > 0) && { seat }),
+    ...(['xp', 'gold', 'rarity', 'materials', 'classXp'].some((kind) => seat?.[kind] > 0) && { seat }),
     ...(bannerShare > 1 && { banner }),
     ...(blessing && { blessingKind: blessing.kind }),
     ...(materialsMore > 0 && { materialsMore }),
@@ -1485,8 +1488,11 @@ export function faintForfeit(hunt) {
 // heal either (the code review, 13.11.2026). `cultivation`: the level of
 // the character's Kultywacja and its share more character XP
 // (cultivationBonus in cultivation.js), on an exploration's XP, alone or on
-// a Drużyna's trip; the class gets the XP as it is. `characterXp` tells the
-// character's, and `cultivation` the share's XP, for the report's line.
+// a Drużyna's trip; the class gets the XP as it is, with the share more of
+// the Laboratorium Gildii's Szkolenie the exploration set out with
+// (`hunt.seat.classXp`, guild-laboratory.js). `characterXp` tells the
+// character's, `classXpGain` the class's, and `cultivation` the share's
+// XP, for the report's lines.
 /**
  * @param {Character} character
  * @param {Hunt} hunt
@@ -1496,8 +1502,9 @@ export function faintForfeit(hunt) {
 export function applyHunt(character, hunt, content, { evolutionGate = true, faintShare = 1, heal = true, cultivation = null } = {}) {
   const maxLevel = content.balance.progression.maxLevel;
   const characterXp = cultivation && cultivation.share > 0 ? Math.round(hunt.xp * (1 + cultivation.share)) : hunt.xp;
+  const classXpGain = hunt.seat?.classXp > 0 ? Math.round(hunt.xp * (1 + hunt.seat.classXp)) : hunt.xp;
   const next = gainXp(character.level, character.xp, characterXp, (level) => xpToNext(level, content), maxLevel);
-  const { next: nextClass, wait } = classGain(character, hunt.xp, content, evolutionGate);
+  const { next: nextClass, wait } = classGain(character, classXpGain, content, evolutionGate);
   const penalty = hunt.result === 'fainted' ? faintPenalty(next.level, next.xp, content, faintShare) : 0;
 
   const messages = levelUpMessages(character, { level: next.level, classLevel: nextClass.level, heal }, content);
@@ -1519,6 +1526,7 @@ export function applyHunt(character, hunt, content, { evolutionGate = true, fain
     timePoints: time.perLevel * levels + time.perClassLevel * classLevels + (hunt.timePoints ?? 0),
     messages,
     characterXp,
+    classXpGain,
     ...(characterXp > hunt.xp && cultivation && { cultivation: { level: cultivation.level, share: cultivation.share, xp: characterXp - hunt.xp } }),
   };
 }
@@ -1698,10 +1706,11 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
       // a line.
       ...(hunt.forfeit && { forfeit: say(content.texts, 'faintForfeit', 0, {}) }),
       // Fights give the same XP to the character and the class (solo), the
-      // character's with its Kultywacja's share more (applyHunt); the
-      // fainting penalty takes only character XP.
+      // character's with its Kultywacja's share more and the class's with
+      // the Laboratorium's Szkolenie's (applyHunt); the fainting penalty
+      // takes only character XP.
       xp: applied.characterXp ?? hunt.xp,
-      classXp: hunt.xp,
+      classXp: applied.classXpGain ?? hunt.xp,
       penalty: applied.penalty,
       gold: hunt.gold,
       resources: hunt.resources,
@@ -1741,7 +1750,7 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
       ...[
         weekLine(hunt, content),
         ...omenLines(hunt, content),
-        seatLine(hunt, content),
+        laboratoryLine(hunt, content),
         bannerLine(hunt, content),
         cardBonusLine(hunt, content),
         // The Kultywacja's share more character XP (cultivation.js).

@@ -243,7 +243,10 @@ export function raisedRarity(rarityId, steps, content) {
 // stands for many can leave more than one. A champion is a trophy: it
 // leaves its own material almost always, one piece, whatever the length;
 // `trophy` settles it instead of the chance, one piece for certain (true)
-// or none (false), as in the Wieże (towers.js).
+// or none (false), as in the Wieże (towers.js). `rarer`: the share more of
+// the chances of a piece a rarity or more above its species' (the
+// Laboratorium Gildii's Tropienie from its 11th level, 1354), each at most
+// certain; with none, the draws are as ever.
 /**
  * @param {string} monsterId
  * @param {number} level
@@ -251,9 +254,10 @@ export function raisedRarity(rarityId, steps, content) {
  * @param {Rng} rng
  * @param {Content} content
  * @param {boolean | null} [trophy]
+ * @param {number} [rarer]
  * @returns {Counts}
  */
-export function materialDrops(monsterId, level, weight, rng, content, trophy = null) {
+export function materialDrops(monsterId, level, weight, rng, content, trophy = null, rarer = 0) {
   const material = content.materialsByMonster[monsterId];
   /** @type {Counts} */
   const found = {};
@@ -261,7 +265,7 @@ export function materialDrops(monsterId, level, weight, rng, content, trophy = n
   const count = content.monstersById[monsterId]?.champion
     ? Number(trophy ?? rng.chance(content.balance.rewards.championMaterialChance))
     : countEvents(content.raritiesById[material.rarity].materialChance * weight, rng);
-  const chances = rarityUpChances(level, content);
+  const chances = rarer > 0 ? rarityUpChances(level, content).map((chance) => Math.min(1, chance * (1 + rarer))) : rarityUpChances(level, content);
   for (let i = 0; i < count; i++) {
     const key = materialPiece(material, chances, rng, content);
     found[key] = (found[key] ?? 0) + 1;

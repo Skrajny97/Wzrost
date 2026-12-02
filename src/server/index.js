@@ -49,6 +49,9 @@ import { getGuildChest, putGoodsInGuildChest, putInGuildChest, takeFromGuildChes
 import { getGuildWar, getGuildWarBattle, getGuildWarMatchBattles, settleWars, testGuildWar } from './guild-wars.js';
 import { donateToGuildSeat, getGuildSeat, preferGuildSeat } from './guild-seat.js';
 import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
+import { donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, settleSieges } from './guild-siege.js';
+import { donateToLaboratory, getGuildLaboratory, preferInLaboratory } from './guild-lab.js';
+import { claimFameChest, getGuildFameChest } from './guild-fame-chest.js';
 import { getGuildHelp, helpGuildAll, helpGuildMember } from './guild-help.js';
 import { changePassword, forgotPassword, resetPassword } from './password.js';
 import { championOf, guildRanking } from './guild-fame.js';
@@ -81,7 +84,7 @@ import {
 import { publicContent } from './content.js';
 import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { ApiError, errorResponse, json } from './http.js';
-import { englishOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
+import { englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketLog, listOffer, settleMarket } from './market.js';
 import { cancelHunt, claimHunt, eatDish, huntOptions, quickHunt, startHunt } from './hunts.js';
@@ -503,6 +506,20 @@ const routes = [
   // The Kącina in the Siedziba (guild-shrine.js, 1201 A).
   ['GET', '/api/guild/shrine', getGuildShrine],
   ['POST', '/api/guild/shrine/vote', voteAtShrine],
+  // The Gildia as a board, where GUILD_BOARD is on (1348 A): the
+  // Laboratorium Gildii (guild-lab.js, 1349 A, 1390), the Oblężenie Grodu
+  // (guild-siege.js, 1376–1414) and the Skrzynia Sławy (guild-fame-chest.js,
+  // 1385 A).
+  ['GET', '/api/guild/laboratory', getGuildLaboratory],
+  ['POST', '/api/guild/laboratory/donate', donateToLaboratory],
+  ['POST', '/api/guild/laboratory/prefer', preferInLaboratory],
+  ['GET', '/api/guild/siege', getGuildSiege],
+  ['POST', '/api/guild/siege/order', giveSiegeOrder],
+  ['POST', '/api/guild/siege/donate', donateToSiege],
+  ['POST', '/api/guild/siege/champions', setSiegeChampions],
+  ['GET', '/api/guild/siege/replay', getSiegeReplay],
+  ['GET', '/api/guild/fame-chest', getGuildFameChest],
+  ['POST', '/api/guild/fame-chest/claim', claimFameChest],
   // Pomoc przy budowach i przy pracy on the Gildia tab (guild-help.js, 1196 A and B).
   ['GET', '/api/guild/help', getGuildHelp],
   ['POST', '/api/guild/help', helpGuildMember],
@@ -696,8 +713,14 @@ export default {
       // sendNotifications).
       () => announceRallies(env.DB, controller.scheduledTime),
       // The guild wars' rivals drawn as the week starts and their battles
-      // fought every evening at 20:00 (guild-wars.js), where they are on.
+      // fought every evening at 20:00 (guild-wars.js), where they are on;
+      // once the Oblężenia Grodów have taken the league's place (1382 A), no
+      // new league, the one drawn before them fought to its end.
       () => guildWarsOn() && settleWars(env.DB, controller.scheduledTime),
+      // The Oblężenia Grodów (guild-siege.js, where GUILD_BOARD is on): the
+      // week's sieges drawn as it starts and every turn ended resolved, for
+      // at most 20 s of a run; the rest the next minute.
+      () => guildBoardOn() && settleSieges(env.DB, controller.scheduledTime, { until: Date.now() + 20000 }),
       // The week gone frozen for every guild, its lands' banners raised and
       // its heroes named (guild-fame.js, 1198 A, 1200 A), once, so they come
       // at midnight, whoever looks first.

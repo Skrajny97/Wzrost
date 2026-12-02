@@ -5,7 +5,7 @@
 // fish take no room in the bag; the innkeeper Zbylut buys them, or they go
 // away.
 
-import { fishCatch, fishingMinutes, fishingReport, fishSlots, minigameExtra, professionState, saleGold, weekFactor } from '../engine/index.js';
+import { fishCatch, fishingMinutes, fishingReport, fishSlots, minigameExtra, professionState, saleGold, weekFactor, workSpan } from '../engine/index.js';
 import { content } from './content.js';
 import { avatarMark, avatarTexts, characterView, currentHp, loadPlayer, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
@@ -13,6 +13,7 @@ import { toHex } from './encoding.js';
 import { characterChanged, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { addTo, alreadyClaimed, requireProfessions, startLevels, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
+import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { requireOpen } from './mining.js';
 import { pantryOf } from './professions-view.js';
@@ -56,7 +57,8 @@ export async function startFishing(context) {
   // (startLevels); `week`, the week of the year it begins in (weeks.js).
   const week = weekFor(row, now);
   const options = JSON.stringify({ fish: fishIds, begun: now, ...startLevels(row), ...(week && { week }) });
-  const ends = now + body.minutes * 60000;
+  // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).
+  const ends = now + workSpan(body.minutes, workHaste(player));
   try {
     await db.batch(
       avatar

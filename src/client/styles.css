@@ -32874,6 +32874,145 @@ button.core-socket:focus-visible {
 }
 
 .tower-board-floor:focus-visible .tower-board-plate {
+
+/* The Gildia as a board (guild-board.js, 1348 A; GUILD_BOARD): the guild's
+   name and the Sława tygodnia over the court, as the Osada's title over its
+   board; on a computer beside it, with the list of the places. */
+.guild-board-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guild-board-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.guild-board-heading .page-title {
+  overflow-wrap: anywhere;
+}
+
+/* The court keeps the 360 × 576 shape of its picture (320 × 512); the
+   places sit on it in percent of its size (guild-board-art.js). */
+.guild-court {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto 16px;
+  aspect-ratio: 360 / 576;
+  overflow: hidden;
+  /* The names' letters count in the board's width (cqw), as the camp's. */
+  container-type: inline-size;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #151d12;
+}
+
+.guild-court-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* A place: its picture with a soft shadow under it, its name hanging below
+   as a camp building's, and the gold dot while something waits in it. */
+.guild-place {
+  position: absolute;
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.guild-place-art-box {
+  position: relative;
+  display: block;
+  transition: transform 0.12s ease;
+}
+
+.guild-place-art-box::before {
+  content: '';
+  position: absolute;
+  right: 8%;
+  bottom: 1%;
+  left: 8%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(11, 15, 9, 0.62), rgba(11, 15, 9, 0));
+}
+
+.guild-place:active .guild-place-art-box {
+  transform: scale(0.95);
+}
+
+.guild-place-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.guild-place-empty {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border: 1px dashed var(--bark-line);
+  border-radius: 50%;
+}
+
+/* A place's name in the camp's look, on its own side of the picture
+   (guild-board-art.js, placeLabel): the point it is given is its top
+   middle below the picture, its bottom middle above it, its right middle
+   to its left and its left middle to its right. */
+.guild-place-label {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 50%;
+  padding: 2px clamp(4px, 2cqw, 7px);
+  transform: translate(-50%, 0);
+  background: rgba(13, 17, 11, 0.86);
+  border: 1px solid var(--bark-line);
+  font-family: var(--font-system);
+  font-size: clamp(10px, 3.35cqw, 12px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.guild-place-label--above {
+  transform: translate(-50%, -100%);
+}
+
+.guild-place-label--left {
+  transform: translate(-100%, -50%);
+}
+
+.guild-place-label--right {
+  transform: translate(0, -50%);
+}
+
+/* The dot inside the top right corner of the picture's drawn part
+   (guild-board-art.js, placeDot). */
+.guild-place-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #151d12;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.guild-place-dot[hidden] {
+  display: none;
+}
+
+.guild-place:focus-visible {
   outline: 2px solid var(--system);
   outline-offset: 2px;
 }
@@ -33114,6 +33253,42 @@ button.core-socket:focus-visible {
 
 .tower-board-subtitle {
   margin: 12px 0 4px;
+
+/* The camp's tones and the light of the hour in Poland, as on the Osada's
+   board (the author: the boards' saturation and their day and night as in
+   the Obóz). */
+.guild-court-ground {
+  filter: saturate(0.5) brightness(0.7);
+}
+.guild-place-art {
+  filter: saturate(0.5) brightness(0.72);
+}
+.guild-court--dawn .guild-court-ground {
+  filter: saturate(0.5) brightness(0.7) brightness(1.04) sepia(0.18) saturate(1.1);
+}
+.guild-court--dawn .guild-place-art {
+  filter: saturate(0.5) brightness(0.72) brightness(1.04) sepia(0.18) saturate(1.1);
+}
+.guild-court--dusk .guild-court-ground {
+  filter: saturate(0.5) brightness(0.7) brightness(0.82) sepia(0.3) saturate(1.15);
+}
+.guild-court--dusk .guild-place-art {
+  filter: saturate(0.5) brightness(0.72) brightness(0.82) sepia(0.3) saturate(1.15);
+}
+.guild-court--night .guild-court-ground {
+  filter: saturate(0.5) brightness(0.7) brightness(0.62) saturate(0.75);
+}
+.guild-court--night .guild-place-art {
+  filter: saturate(0.5) brightness(0.72) brightness(0.62) saturate(0.75);
+}
+
+/* The places as a list, only on a computer, beside the board. */
+.guild-board-list {
+  display: none;
+}
+
+.guild-board-list-title {
+  margin: 0 0 6px;
   color: var(--text-muted);
   font-family: var(--font-system);
   font-size: 12px;
@@ -33166,6 +33341,1671 @@ button.core-socket:focus-visible {
     'board head'
     'board side';
   grid-template-rows: auto 1fr;
+
+.guild-board-list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guild-board-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 28px 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.guild-board-row:hover {
+  border-color: var(--bark-line);
+  background: var(--bark);
+}
+
+.guild-board-row-name {
+  font-weight: 600;
+}
+
+.guild-board-row-line {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.guild-board-row .guild-place-dot {
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+
+:root[data-layout='desktop'] .screen--game:has(.guild-board-view) {
+  max-width: 1120px;
+}
+
+/* The board fits the screen's height, shrunk evenly (guild-board.js,
+   fitBoard), with the guild's name, the Sława and the places beside it. */
+:root[data-layout='desktop'] .guild-board-view {
+  display: grid;
+  grid-template-columns: min(720px, max(288px, var(--board-fit, 560px))) minmax(0, 1fr);
+  column-gap: 20px;
+  align-items: start;
+}
+
+:root[data-layout='desktop'] .guild-board-view > .guild-court {
+  grid-column: 1;
+  grid-row: 1;
+  max-width: none;
+  margin: 0;
+}
+
+:root[data-layout='desktop'] .guild-board-side {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+:root[data-layout='desktop'] .guild-board-list {
+  display: block;
+}
+
+/* Two places a row, so that the list ends with the board on a laptop's
+   screen too. */
+:root[data-layout='desktop'] .guild-board-list ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* A place's parts under its heading, as the Osada's places' tabs. */
+.guild-place-tabs {
+  margin-bottom: 4px;
+}
+
+/* A technology of the Laboratorium (1387.2): its 48 × 48 icon at exactly
+   twice its size, so its pixels stay sharp, in the middle of the frame a
+   building's picture has in the Siedziba. On a narrow phone the frame is as
+   narrow as the Siedziba's there, but as tall as the icon, which keeps its
+   size. */
+.guild-technology-icon {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 96px;
+}
+
+.sprite--technology {
+  width: 96px;
+  height: 96px;
+}
+
+@media (max-width: 374px) {
+  .guild-technology-icon {
+    width: 96px;
+  }
+}
+
+/* The Sława tygodnia (guild-fame-chest.js, 1385 A): the guild's Sława, the
+   tier reached, a bar with the five tiers' marks and what the next lacks;
+   a tap shows the Skrzynia Sławy. */
+.fame-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(217, 180, 90, 0.1), transparent 60%), var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fame-strip:disabled {
+  cursor: default;
+}
+
+.fame-strip:not(:disabled):active {
+  background: radial-gradient(120% 140% at 0% 0%, rgba(217, 180, 90, 0.16), transparent 60%), var(--bark);
+}
+
+.fame-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.fame-strip-chest {
+  display: flex;
+  flex: none;
+}
+
+.fame-strip-chest .sprite {
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
+}
+
+.fame-strip-title {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fame-strip-value {
+  color: var(--gold);
+  font-size: 17px;
+}
+
+.fame-strip-tier {
+  margin-left: auto;
+  border-color: var(--gold);
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-weight: 600;
+}
+
+.fame-strip-tier--none {
+  border-style: dashed;
+  border-color: var(--bark-line);
+  color: var(--text-muted);
+}
+
+/* The bar: its track and, under it, the tiers' ticks with their numerals,
+   evenly apart; the last at the bar's end. */
+.fame-strip-bar {
+  position: relative;
+  display: block;
+  height: 30px;
+  margin: 4px 10px 0 0;
+}
+
+.fame-strip-track {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  left: 0;
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.fame-strip-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #8a6a2a, var(--gold));
+}
+
+.fame-strip-mark {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.fame-strip-mark::before {
+  content: '';
+  width: 2px;
+  height: 16px;
+  margin-bottom: 2px;
+  background: var(--bark-line);
+}
+
+.fame-strip-mark--reached {
+  color: var(--gold);
+}
+
+.fame-strip-mark--reached::before {
+  background: var(--gold);
+}
+
+.fame-strip-next {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* The Skrzynia Sławy's sheet: its tiers in a table, the reached one lit. */
+.fame-sheet-now,
+.fame-sheet-next {
+  margin: 0;
+}
+
+.fame-sheet-now {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.fame-tiers {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.fame-tiers th,
+.fame-tiers td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.fame-tiers thead th {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+.fame-tiers .fame-tier-number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fame-tiers thead th:nth-child(2),
+.fame-tiers thead th:nth-child(3) {
+  text-align: right;
+}
+
+.fame-tier-roman {
+  display: block;
+  font-family: var(--font-system);
+  font-weight: 700;
+}
+
+.fame-tier--reached {
+  background: rgba(217, 180, 90, 0.12);
+}
+
+.fame-tier--reached .fame-tier-roman,
+.fame-tier--past .fame-tier-roman {
+  color: var(--gold);
+}
+
+.fame-tier-reached {
+  display: block;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.fame-sheet-gold {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.fame-sheet-gold svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gold);
+}
+
+.fame-sheet-low {
+  margin: 0;
+}
+
+.fame-sheet-low--own {
+  color: var(--text);
+}
+
+.fame-sheet-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fame-sheet-counts li {
+  padding: 3px 9px;
+  border: 1px solid var(--bark-line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+/* The chest of the week before waiting (guild-fame-chest.js): a line under
+   the bar with the dot of what waits in the guild, and in the sheet its
+   part on top, lit while it waits, with "Otwórz skrzynię". */
+.fame-strip-waiting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fame-sheet-last {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+}
+
+.fame-sheet-last .guild-subtitle,
+.fame-sheet-last p {
+  margin: 0;
+}
+
+.fame-sheet-last--ready {
+  border-color: var(--gold);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(217, 180, 90, 0.12), transparent 60%);
+}
+
+.fame-sheet-claim {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fame-sheet-claim .sprite {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+/* The Oblężenie Grodu (guild-siege.js, 1376–1382): on a phone one card
+   under another, the field between the order and the guild's orders; on a
+   computer the field beside them, staying in sight while they scroll. */
+.siege,
+.siege-main,
+.siege-more {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.siege-sides {
+  margin: 4px 0 2px;
+}
+
+.siege-sides .segmented-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.siege-lead {
+  margin: 0;
+  font-size: 16px;
+}
+
+.siege-turn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 0;
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.siege-turn-number {
+  color: var(--system-text);
+}
+
+.siege-turn-dot {
+  color: var(--text-muted);
+}
+
+.siege-turn-ends {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--time);
+  white-space: nowrap;
+}
+
+/* The three rings, the one under attack lit, the fallen ones crossed out. */
+.siege-rings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.siege-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.siege-ring-number {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.siege-ring-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.siege-ring--now {
+  border-color: var(--time);
+  background: rgba(227, 155, 91, 0.12);
+  color: var(--text);
+}
+
+.siege-ring--fallen {
+  border-color: rgba(239, 154, 133, 0.4);
+  color: var(--danger);
+}
+
+.siege-ring--fallen .siege-ring-name {
+  text-decoration: line-through;
+}
+
+/* The character's order, or the big button to give one. */
+.siege-order {
+  gap: 10px;
+}
+
+.siege-order--none {
+  border-color: var(--system-line);
+  background: linear-gradient(rgba(143, 227, 239, 0.07), rgba(143, 227, 239, 0.02)), var(--surface);
+}
+
+.siege-order-none {
+  margin: 0;
+  font-size: 16px;
+}
+
+.button.siege-give {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  font-size: 19px;
+}
+
+.siege-order-given {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  align-items: center;
+}
+
+.siege-order-icon {
+  display: grid;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 1px solid var(--system-line);
+  border-radius: 50%;
+  background: rgba(143, 227, 239, 0.1);
+  color: var(--system-text);
+}
+
+.siege-order-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.siege-order-text strong {
+  color: var(--system-text);
+  font-size: 19px;
+}
+
+.siege-order-strength {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.button.siege-change {
+  grid-column: 2;
+  justify-self: start;
+  width: auto;
+}
+
+.siege-order-note {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* After the siege: what it brought the guild and the character, each in a
+   line of its own under its result. */
+.siege-end-line {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* The field: the court cut to the stronghold, the sections' marks over it
+   in their states' colours, and their tags. */
+.siege-field-card {
+  gap: 6px;
+  padding: 8px;
+}
+
+.siege-field {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 320 / 424;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: #151d12;
+}
+
+.siege-field-ground {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  image-rendering: pixelated;
+  filter: saturate(0.5) brightness(0.62);
+}
+
+.siege-field-hall {
+  position: absolute;
+  height: auto;
+  image-rendering: pixelated;
+  filter: saturate(0.6) brightness(0.8);
+}
+
+.siege-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.siege-mark {
+  --mark: #a7c47f;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.siege-mark--damaged {
+  --mark: #e39b5b;
+}
+
+.siege-mark--broken {
+  --mark: #ef9a85;
+}
+
+.siege-mark--locked {
+  --mark: #8f907f;
+}
+
+.siege-mark-edge {
+  stroke: rgba(8, 10, 6, 0.85);
+  stroke-width: 9;
+}
+
+.siege-mark-wall {
+  stroke: var(--mark);
+  stroke-width: 5;
+}
+
+.siege-mark-area {
+  fill: var(--mark);
+  fill-opacity: 0.16;
+  stroke: var(--mark);
+  stroke-width: 1.6;
+}
+
+.siege-mark--locked.siege-mark-area {
+  fill-opacity: 0.05;
+  stroke-dasharray: 4 4;
+}
+
+.siege-mark--locked.siege-mark-wall,
+.siege-mark--locked.siege-mark-edge {
+  opacity: 0.45;
+}
+
+.siege-mark--broken.siege-mark-wall {
+  stroke-dasharray: 7 6;
+}
+
+.siege-mark--fallen {
+  opacity: 0.6;
+}
+
+/* The ring under attack breathes, still with the game's calm look. */
+.siege-mark--now.siege-mark-wall,
+.siege-mark--now.siege-mark-area {
+  animation: siege-pulse 1.8s ease-in-out infinite;
+}
+
+.calm .siege-mark--now.siege-mark-wall,
+.calm .siege-mark--now.siege-mark-area {
+  animation: none;
+}
+
+@keyframes siege-pulse {
+  50% {
+    stroke-opacity: 0.45;
+  }
+}
+
+.siege-mark--chosen.siege-mark-wall {
+  stroke: var(--system);
+  stroke-width: 7;
+}
+
+.siege-mark--chosen.siege-mark-area {
+  fill: var(--system);
+  fill-opacity: 0.22;
+  stroke: var(--system);
+  stroke-width: 2.4;
+}
+
+/* A section's tag: its name with the guild's orders there, its durability
+   or its state; a whole one of the ring under attack opens the order
+   sheet. The two side walls' tags lean inwards from the field's edges. */
+.siege-tag {
+  --tag: rgba(167, 196, 127, 0.75);
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px 6px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--tag);
+  border-radius: 4px;
+  background: rgba(13, 17, 11, 0.88);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: clamp(9px, 3.2cqw, 12px);
+  line-height: 1.15;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.siege-tag {
+  cursor: pointer;
+}
+
+.siege-tag--left {
+  transform: translate(0, -50%);
+}
+
+.siege-tag--right {
+  transform: translate(-100%, -50%);
+}
+
+.siege-tag--damaged {
+  --tag: #e39b5b;
+}
+
+.siege-tag--broken {
+  --tag: #ef9a85;
+}
+
+.siege-tag--locked {
+  --tag: var(--line);
+  color: var(--text-muted);
+}
+
+.siege-tag--now:not(.siege-tag--broken) {
+  box-shadow: 0 0 0 1px var(--tag), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.siege-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.siege-tag-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.siege-tag-ours {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: rgba(143, 227, 239, 0.2);
+  color: var(--system-text);
+  font-weight: 700;
+}
+
+.siege-tag-bar {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 28px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.siege-tag-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--tag);
+}
+
+.siege-tag-percent {
+  color: var(--text-muted);
+}
+
+.siege-tag-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.siege-tag--broken .siege-tag-state {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.siege-tag--chosen {
+  border-color: var(--system);
+  background: rgba(16, 36, 40, 0.95);
+  box-shadow: 0 0 0 2px var(--system);
+}
+
+/* The tag of the section of the character's own order. */
+.siege-tag--mine {
+  outline: 2px solid var(--system);
+  outline-offset: 1px;
+}
+
+.siege-field--pick .siege-tag {
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 7px;
+}
+
+.siege-field--pick .siege-tag:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.siege-field-hint {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* The bars of the guild's orders given and of a machine's resources. */
+.siege-orders-meter .meter-track,
+.siege-machine-meter .meter-track {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.siege-orders-meter .meter-fill {
+  background: var(--system);
+}
+
+.siege-machine-meter .meter-fill {
+  background: var(--gold);
+}
+
+/* The guild's orders: how many gave one, by section and way, and who. */
+.siege-tally,
+.siege-who,
+.siege-result-list,
+.siege-scout-list,
+.siege-machine-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.siege-tally-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-tally-name {
+  font-weight: 600;
+}
+
+.siege-tally-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.siege-tally-way {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.siege-who {
+  margin-top: 6px;
+}
+
+.siege-who-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-who-name {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.siege-who-order {
+  margin-left: auto;
+  color: var(--system-text);
+  font-size: 14px;
+}
+
+.siege-who-row--waiting .siege-who-order {
+  color: var(--text-muted);
+}
+
+.siege-who-row--own .siege-who-name {
+  color: var(--gold);
+}
+
+/* The last turn's results and this turn's scouting. */
+.siege-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-result-name {
+  font-weight: 600;
+}
+
+.siege-result-numbers {
+  grid-column: 1;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.siege-result-own {
+  color: var(--text);
+}
+
+.siege-result-outcome {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  color: var(--text-muted);
+}
+
+.siege-result--damage .siege-result-outcome {
+  border-color: var(--time);
+  color: var(--time);
+}
+
+.siege-result--broken .siege-result-outcome {
+  border-color: var(--danger);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.siege-result--repair .siege-result-outcome {
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+
+.siege-scout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-scout svg {
+  color: var(--system);
+}
+
+.siege-scout-by {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+/* The machines, each with what is collected for it. */
+.siege-machine {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-machine-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--bark);
+  color: var(--text);
+}
+
+.siege-machine--ready .siege-machine-icon {
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+
+.siege-machine-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.siege-machine-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+}
+
+.siege-machine-state {
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.siege-machine-state--ready {
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+
+.siege-machine-text {
+  margin: 0;
+  font-size: 14px;
+}
+
+.button.siege-machine-donate {
+  grid-column: 2;
+  justify-self: start;
+  width: auto;
+}
+
+.siege-rewards {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--gold);
+  font-size: 15px;
+}
+
+.siege-rewards svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* The order sheet: the field to pick a section on, the sections as buttons,
+   the ways, what the order weighs and "Wydaj rozkaz". */
+.siege-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.siege-sheet-turn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--time);
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.siege-sheet-step {
+  margin: 6px 0 0;
+  font-size: 17px;
+}
+
+.siege-sheet-step + .muted {
+  margin: 0;
+}
+
+.siege-sheet-field .siege-field {
+  max-width: 260px;
+  margin: 0 auto;
+}
+
+.siege-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.siege-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+
+.siege-pick span:not(.siege-tag-ours) {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.siege-pick[aria-pressed='true'] {
+  border-color: var(--system);
+  background: rgba(143, 227, 239, 0.14);
+}
+
+.siege-pick:disabled {
+  opacity: 0.5;
+}
+
+.siege-ways {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.siege-sheet-group {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.siege-way {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.siege-way[aria-pressed='true'] {
+  border-color: var(--system);
+  background: rgba(143, 227, 239, 0.14);
+}
+
+.siege-way-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--bark-line);
+  border-radius: 50%;
+  background: var(--bark);
+}
+
+.siege-way[aria-pressed='true'] .siege-way-icon {
+  border-color: var(--system);
+  color: var(--system-text);
+}
+
+.siege-way-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.siege-way-text strong {
+  font-size: 16px;
+}
+
+.siege-way-text span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.siege-sheet-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px dashed var(--system-line);
+  border-radius: 4px;
+}
+
+.siege-sheet-summary p {
+  margin: 0;
+}
+
+.siege-sheet-order {
+  color: var(--system-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.siege-sheet-strength {
+  font-family: var(--font-system);
+}
+
+.button.siege-send {
+  min-height: 54px;
+  font-size: 18px;
+}
+
+/* The siege's blocks folding under their titles (guild-siege.js, 1410), as
+   the clashes do: the title, a card's heading or a part's, with ▶ or ▼
+   before it and, while folded, a few words of what lies inside after it;
+   the block's parts under it as the card had them, and a card folded to
+   its title's row as slim as that row. "Zwiń wszystko" at the right of the
+   siege's title, a small button as „Zmień rozkaz”, under it where the row
+   is too narrow. */
+.siege-fold-toggle {
+  overflow-wrap: anywhere;
+}
+
+.siege-fold-title {
+  display: inline;
+}
+
+/* A part's title in a card (the scouting) folds without its gap above. */
+.siege-fold-title.guild-subtitle {
+  margin: 0;
+}
+
+/* A card whose block is folded keeps only its title's row. */
+.card:has(> .siege-fold:only-child:not([open])) {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.siege-fold-note {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.siege-fold[open] > summary .siege-fold-note {
+  display: none;
+}
+
+/* Each part of a fold's words whole on its line („gotowe 1 z 3”). */
+.siege-fold-part {
+  white-space: nowrap;
+}
+
+.siege-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.siege-head-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.button.siege-fold-all {
+  min-height: 36px;
+  margin-left: auto;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+/* The players' fights (guild-siege.js, 1388). The last turn's clashes on
+   the sections, folded as "Kto już wydał rozkaz" (1402): the block's row
+   with the guild's score, in it each section's row, set in under it, and
+   in an open section its pairs, each in one line where the names fit and
+   in two at most: the badge, the guild's member against the rival's, each
+   side whole on its line, and the eye. The Sala Narad's duels, each its
+   result for the guild in the Arena's badge, its line and "Obejrzyj walkę"
+   beside it where the row has room and under it on a phone; the
+   character's own clash under its order. */
+.siege-clashes-toggle,
+.siege-clash-toggle {
+  overflow-wrap: anywhere;
+}
+
+.siege-clash-toggle {
+  font-size: 16px;
+}
+
+.siege-clashes-score {
+  color: var(--text-muted);
+}
+
+.siege-clash {
+  margin-left: 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.siege-pairs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.siege-pair {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-pair .pvp-arena-badge {
+  padding: 2px 6px;
+  font-size: 13px;
+}
+
+.siege-pair-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.siege-pair-side {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.button.siege-pair-watch {
+  min-height: 40px;
+  padding: 6px 10px;
+}
+
+/* The badge in a clash's playback's line, as small as in its row. */
+.siege-pair-result .pvp-arena-badge {
+  padding: 2px 8px;
+  font-size: 14px;
+  font-weight: 400;
+  vertical-align: 2px;
+}
+
+/* The line beside the sections runs on from one to the next. */
+.siege-clash[open] {
+  padding-bottom: 6px;
+}
+
+.siege-clash > .siege-clash-alone {
+  margin: 6px 0 0;
+}
+
+.siege-fights {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.siege-fight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-fight .pvp-arena-badge {
+  padding: 2px 8px;
+  font-size: 14px;
+}
+
+.siege-fight-text {
+  flex: 1 1 10em;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.siege-fight .pvp-arena-watch {
+  flex: none;
+  margin-left: auto;
+}
+
+.siege-clash-alone {
+  margin: 0;
+  font-size: 14px;
+}
+
+.siege-own-clash {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.siege-own-clash svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.siege-own-clash--won {
+  color: var(--leaf);
+}
+
+.siege-own-clash--lost {
+  color: var(--danger);
+}
+
+.siege-own-clash--alone {
+  color: var(--text-muted);
+}
+
+.siege-sheet-clash {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* The duel for the Sala Narad (1388 C), in place of the order: the
+   guild's champions in their order, the rival's hidden, "Ustaw
+   czempionów", the last turn's duels and what they brought. */
+.siege-hall {
+  gap: 8px;
+}
+
+.siege-hall-lead {
+  margin: 0;
+  font-size: 16px;
+}
+
+.siege-champions,
+.siege-slots,
+.siege-members {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.siege-champion,
+.siege-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.siege-champion-number,
+.siege-member-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.siege-champion-name {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.siege-champion .chat-level,
+.siege-slot .chat-level {
+  margin-left: auto;
+}
+
+.siege-champion--own .siege-champion-name {
+  color: var(--gold);
+}
+
+.siege-hall-theirs,
+.siege-hall-drawn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.siege-hall-theirs {
+  color: var(--text-muted);
+}
+
+.siege-hall-drawn {
+  color: var(--system-text);
+}
+
+.siege-hall-theirs svg,
+.siege-hall-drawn svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.button.siege-champions-set {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  font-size: 18px;
+}
+
+.siege-hall-outcome {
+  margin: 4px 0 0;
+  font-family: var(--font-world);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.siege-hall-outcome--attack-won,
+.siege-hall-outcome--defend-won {
+  color: var(--leaf);
+}
+
+.siege-hall-outcome--attack-lost {
+  color: var(--time);
+}
+
+.siege-hall-outcome--defend-lost {
+  color: var(--danger);
+}
+
+/* The champions' sheet: the places taken, each with its ≡ to move it
+   (reorder.js), the places still empty, dashed, and the members to pick,
+   the place each holds in its circle. */
+.siege-slot {
+  position: relative;
+  min-height: 44px;
+  padding: 4px 8px 4px 40px;
+  background: var(--surface);
+}
+
+.siege-slot-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  width: 36px;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.siege-slot-handle:focus-visible {
+  outline-offset: -3px;
+}
+
+.siege-slot--empty {
+  border-bottom-style: dashed;
+}
+
+.siege-slot--empty .siege-champion-number {
+  border-style: dashed;
+  border-color: var(--line);
+  color: var(--text-muted);
+}
+
+.siege-members {
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.siege-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg-deep);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.siege-member .chat-level {
+  margin-left: auto;
+}
+
+.siege-member .siege-member-mark {
+  border-color: var(--line);
+}
+
+.siege-member--picked {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.1);
+}
+
+.siege-member--picked .siege-member-mark {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.18);
+}
+
+.siege-member:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:root[data-layout='desktop'] .screen--game:has(.siege) {
+  max-width: 1120px;
+}
+
+:root[data-layout='desktop'] .siege {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(340px, 1fr);
   gap: 16px 20px;
   align-items: start;
 }
@@ -33197,4 +35037,28 @@ button.core-socket:focus-visible {
 
 :root[data-layout='desktop'] .tower-board-panel {
   display: block;
+
+/* The field's column stays in sight under the top bar while the orders,
+   the results and the machines scroll by beside it, the field as big as
+   the screen's height leaves room for (its shape is 320 : 424). */
+:root[data-layout='desktop'] .siege-field-card {
+  position: sticky;
+  top: calc(var(--topbar-height, 72px) + 12px);
+  grid-row: 1 / span 2;
+  grid-column: 1;
+}
+
+:root[data-layout='desktop'] .siege-field-card .siege-field {
+  max-width: calc((100vh - var(--topbar-height, 72px) - 84px) * 320 / 424);
+  margin: 0 auto;
+}
+
+:root[data-layout='desktop'] .siege-main {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+:root[data-layout='desktop'] .siege-more {
+  grid-column: 2;
+  grid-row: 2;
 }

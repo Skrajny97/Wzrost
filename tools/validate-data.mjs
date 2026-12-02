@@ -970,6 +970,8 @@ function checkReferences(data) {
   errors.push(...checkCards(data, { rarities }));
   errors.push(...checkGuildSeat(data, { resources }));
   errors.push(...checkGuildShrine(data, { stats }));
+  errors.push(...checkGuildBoard(data, { resources, rarities }));
+  errors.push(...checkGuildSiege(data));
   errors.push(...checkGuildExpedition(data));
   errors.push(...checkGuildStrike(data));
   errors.push(...checkGuildWeek(data));
@@ -1198,6 +1200,107 @@ function checkGuildSeat(data, { resources }) {
     if (!existsSync(new URL(`art/guild/${building.id}.png`, CLIENT_DIR))) errors.push(`guilds.json: budynek Siedziby ${building.id} nie ma obrazka src/client/art/guild/${building.id}.png`);
   }
   if (!data.guilds.tabs.some((tab) => tab.id === 'seat')) errors.push('guilds.json: strona Gildii nie ma zakładki Siedziby (seat)');
+  return errors;
+}
+
+// The Gildia as a board (guilds.json board, laboratory, siege, fameChest;
+// 1348 A, 1349 A, 1354, 1376–1382, 1385 A): the court's picture and each
+// place's (src/client/art/guild-board, the Kącina's in guild/), places of
+// their own ids holding every tab of the page, the Oblężenie and the Kącina
+// once each; the Laboratorium's technologies of their own ids, each with
+// its icon (src/client/art/laboratory, 1387.2), one for each of the
+// Siedziba's buildings, which takes over its rules, and the new ones with
+// rules of their own, of known resources, its costs the Siedziba's up to
+// the Siedziba's top (so the buildings keep their levels); the siege's rings made of its
+// sections, each section in one ring, the machines on known sections and of
+// known resources; the Skrzynia Sławy's tiers of known rarities, each
+// needing more Sława than the one before.
+function checkGuildBoard(data, { resources, rarities }) {
+  const errors = [];
+  const { board, laboratory, siege, fameChest, tabs, seat, shrine } = data.guilds;
+  if (!existsSync(new URL(`art/guild-board/${board.art}.png`, CLIENT_DIR))) errors.push(`guilds.json: plansza Gildii nie ma obrazka grodu src/client/art/guild-board/${board.art}.png`);
+  uniqueIds(errors, 'guilds (board)', board.places);
+  for (const place of board.places) {
+    const folder = place.art === shrine.id ? 'guild' : 'guild-board';
+    if (!existsSync(new URL(`art/${folder}/${place.art}.png`, CLIENT_DIR))) errors.push(`guilds.json: miejsce ${place.id} planszy Gildii nie ma obrazka src/client/art/${folder}/${place.art}.png`);
+  }
+  const parts = board.places.flatMap((place) => place.parts);
+  for (const part of [...tabs.map((tab) => tab.id), 'siege', 'shrine']) {
+    const count = parts.filter((one) => one === part).length;
+    if (count !== 1) errors.push(`guilds.json: część "${part}" strony Gildii jest w ${count} miejscach planszy, a powinna w jednym`);
+  }
+  uniqueIds(errors, 'guilds (laboratory)', laboratory.technologies);
+  const buildings = new Set(seat.buildings.map((building) => building.id));
+  for (const technology of laboratory.technologies) {
+    const where = `guilds.json: technologia Laboratorium ${technology.id}`;
+    if (buildings.has(technology.id) && technology.resource) errors.push(`${where} przejmuje zasady budynku Siedziby, więc nie ma własnych (resource, bonus, perLevel, effect)`);
+    if (!buildings.has(technology.id) && !technology.resource) errors.push(`${where} nie ma budynku Siedziby o tym id ani własnych zasad (resource, bonus, perLevel, effect)`);
+    if (technology.resource && !resources.has(technology.resource)) errors.push(`${where} bierze nieznany zasób "${technology.resource}"`);
+    if (!existsSync(new URL(`art/laboratory/${technology.art}.png`, CLIENT_DIR))) errors.push(`${where} nie ma ikony src/client/art/laboratory/${technology.art}.png`);
+  }
+  for (const id of buildings) if (!laboratory.technologies.some((technology) => technology.id === id)) errors.push(`guilds.json: budynek Siedziby ${id} nie ma technologii w Laboratorium, więc jego poziomy by przepadły`);
+  if (laboratory.boostFrom > laboratory.maxLevel) errors.push(`guilds.json: Laboratorium ma ${laboratory.maxLevel} poziomów, a droższe zaczynają się od ${laboratory.boostFrom}.`);
+  // The technologies keep the buildings' levels from the same donations
+  // only while their costs to the Siedziba's top are the Siedziba's.
+  if (laboratory.boostFrom <= seat.maxLevel) errors.push(`guilds.json: Laboratorium drożeje od ${laboratory.boostFrom}. poziomu, a Siedziba ma ${seat.maxLevel}, więc budynki straciłyby poziomy`);
+  if (laboratory.maxLevel < seat.maxLevel) errors.push(`guilds.json: Laboratorium ma mniej poziomów (${laboratory.maxLevel}) niż Siedziba (${seat.maxLevel})`);
+  // A tier's item: the champion's (its weights) or at least a rarity.
+  for (const tier of fameChest.tiers) if (tier.item && tier.item !== 'champion' && !rarities.has(tier.item)) errors.push(`guilds.json: próg ${tier.id} Skrzyni Sławy ma przedmiot nieznanej rzadkości "${tier.item}"`);
+  const sections = uniqueIds(errors, 'guilds (siege)', siege.sections);
+  uniqueIds(errors, 'guilds (siege rings)', siege.rings);
+  const ringed = siege.rings.flatMap((ring) => ring.sections);
+  for (const id of sections) if (ringed.filter((one) => one === id).length !== 1) errors.push(`guilds.json: odcinek oblężenia ${id} powinien być w jednym pierścieniu`);
+  for (const id of ringed) if (!sections.has(id)) errors.push(`guilds.json: pierścień oblężenia ma nieznany odcinek "${id}"`);
+  uniqueIds(errors, 'guilds (siege ways)', [...siege.ways.attack, ...siege.ways.defend, ...siege.ways.both]);
+  uniqueIds(errors, 'guilds (siege machines)', [...siege.machines.attack, ...siege.machines.defend]);
+  for (const [side, machines] of Object.entries(siege.machines)) {
+    const ways = new Set(siege.ways[side].map((way) => way.id));
+    for (const machine of machines) for (const id of machine.ways ?? []) if (!ways.has(id)) errors.push(`guilds.json: machina ${machine.id} wzmacnia sposób "${id}", którego ta strona nie ma`);
+  }
+  for (const machine of [...siege.machines.attack, ...siege.machines.defend]) {
+    for (const id of machine.sections) if (!sections.has(id)) errors.push(`guilds.json: machina ${machine.id} stoi na nieznanym odcinku "${id}"`);
+    for (const id of Object.keys(machine.cost)) if (!resources.has(id)) errors.push(`guilds.json: machina ${machine.id} bierze nieznany zasób "${id}"`);
+  }
+  uniqueIds(errors, 'guilds (fameChest)', fameChest.tiers);
+  for (const [index, tier] of fameChest.tiers.entries()) {
+    if (index > 0 && tier.fame <= fameChest.tiers[index - 1].fame) errors.push(`guilds.json: próg ${tier.id} Skrzyni Sławy powinien wymagać więcej Sławy niż poprzedni`);
+    for (const material of tier.materials) if (!rarities.has(material.rarity)) errors.push(`guilds.json: próg ${tier.id} Skrzyni Sławy ma nieznaną rzadkość "${material.rarity}"`);
+  }
+  for (const id of [fameChest.lowLevel.rarity, fameChest.lowLevel.item]) if (!rarities.has(id)) errors.push(`guilds.json: Skrzynia Sławy poniżej ${fameChest.lowLevel.below}. poziomu ma nieznaną rzadkość "${id}"`);
+  return errors;
+}
+
+// The Oblężenie Grodu's rules (guilds.json siege; src/engine/guild-siege.js):
+// the parts of the week on days of their own, in order and none on two;
+// each way of attack beating one defence and stopped by another, so that
+// each defence is beaten by one way and stops one (1391), and one defence
+// that mends; a ring's Sława for every ring; the last ring, decided by the
+// champions' duels, of one section; the texts' week phrases for every
+// part of the week.
+function checkGuildSiege(data) {
+  const errors = [];
+  const { siege } = data.guilds;
+  const days = siege.phases.flat();
+  if (new Set(days).size !== days.length) errors.push('guilds.json: części tygodnia oblężeń (phases) mają wspólne dni');
+  for (const [index, phase] of siege.phases.entries()) {
+    if (phase.some((day, at) => at > 0 && day !== phase[at - 1] + 1)) errors.push(`guilds.json: część ${index + 1} tygodnia oblężeń ma dni nie po kolei`);
+    if (index > 0 && phase[0] <= siege.phases[index - 1].at(-1)) errors.push(`guilds.json: część ${index + 1} tygodnia oblężeń zaczyna się przed końcem poprzedniej`);
+  }
+  const defences = siege.ways.defend.map((way) => way.id);
+  for (const way of siege.ways.attack) {
+    for (const key of ['beats', 'stoppedBy']) if (!defences.includes(way[key])) errors.push(`guilds.json: sposób ataku ${way.id} nie ma obrony ${key} wśród ways.defend ("${way[key]}")`);
+    if (way.beats === way.stoppedBy) errors.push(`guilds.json: sposób ataku ${way.id} bije tę samą obronę, z którą przegrywa`);
+  }
+  for (const id of defences) {
+    if (siege.ways.attack.filter((way) => way.beats === id).length !== 1) errors.push(`guilds.json: obronę ${id} powinien bić dokładnie jeden sposób ataku`);
+    if (siege.ways.attack.filter((way) => way.stoppedBy === id).length !== 1) errors.push(`guilds.json: obrona ${id} powinna zatrzymywać dokładnie jeden sposób ataku`);
+  }
+  for (const way of [...siege.ways.defend, ...siege.ways.both]) if (way.beats || way.stoppedBy) errors.push(`guilds.json: tylko sposoby ataku biją obrony (${way.id})`);
+  if (siege.ways.defend.filter((way) => way.mends).length !== 1) errors.push('guilds.json: dokładnie jeden sposób obrony powinien łatać odcinek (mends)');
+  if (siege.ways.attack.some((way) => way.mends) || siege.ways.both.some((way) => way.mends)) errors.push('guilds.json: łata (mends) tylko sposób obrony');
+  if (siege.rewards.fame.length !== siege.rings.length) errors.push(`guilds.json: Sława oblężenia (rewards.fame) powinna mieć ${siege.rings.length} liczb, po jednej na pierścień`);
+  if (siege.rings.length < 2 || siege.rings.at(-1).sections.length !== 1) errors.push('guilds.json: ostatni pierścień grodu (pojedynki czempionów) powinien mieć jeden odcinek, a przed nim choć jeden inny pierścień');
+  for (const key of ['phaseDays', 'phaseStarts']) if (siege.texts[key]?.length !== siege.phases.length) errors.push(`guilds.json: siege.texts.${key} powinno mieć słowa dla każdej części tygodnia (${siege.phases.length})`);
   return errors;
 }
 

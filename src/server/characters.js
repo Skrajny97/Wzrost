@@ -120,7 +120,6 @@ import {
   formLooksView,
   nameColor,
   wornLook,
-  seatLevels,
   collectorTakes,
   weekAt,
   weekRest,
@@ -159,6 +158,7 @@ import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
 import { fameNotice } from './fame.js';
 import { guildOf, guildRemoval, guildTagSql } from './guilds.js';
+import { campShare, guildPerks } from './guild-lab.js';
 import { guildSeatSql } from './guild-seat.js';
 import { guildPatronSql } from './guild-shrine.js';
 import { companionsKey, woundedWaiting } from './hunts.js';
@@ -333,6 +333,9 @@ async function playerOf(db, row) {
   ]);
   // Its guild's patron goes with the row, as weekFor reads the row alone.
   if (parcels.results[0]?.guild_patron) row.guild_patron = parcels.results[0].guild_patron;
+  // Its guild's Siedziba, or where the Gildia is a board its Laboratorium
+  // (guild-lab.js), from the same donations.
+  const guild = guildPerks(JSON.parse(parcels.results[0]?.guild_seat ?? '{}'));
   return {
     row,
     // equippedSlot is where the item is worn (null in the bag); item.slot is where it can go.
@@ -367,9 +370,13 @@ async function playerOf(db, row) {
     // companionsGoing); the page learns from it whether the character has
     // allies (characterView's `allies`).
     partyMembers: parcels.results[0]?.in_party ? ((await partyOf(db, row.id))?.memberIds.length ?? 0) : 0,
-    // The levels of its guild's Siedziba, by building, all 0 outside a guild
-    // (guild-seat.js): the bonuses it has as a member.
-    guildSeat: seatLevels(JSON.parse(parcels.results[0]?.guild_seat ?? '{}'), content()),
+    // The levels of its guild's Siedziba, by building, or of its
+    // Laboratorium, by technology, all 0 outside a guild (guild-lab.js):
+    // the bonuses it has as a member ({ xp, gold, anvil, rarity, materials,
+    // work, camp, classXp }) and those an exploration takes along (or null).
+    guildSeat: guild.levels,
+    guildBonuses: guild.bonuses,
+    guildHunt: guild.hunt,
     // { campfire: { level, startedAt, endsAt, collectedAt } }: see camp.js in
     // the engine; `cost`, what a build was paid, once kept (camp.js).
     buildings: Object.fromEntries(
@@ -617,7 +624,8 @@ export async function settleCollector(db, player, now) {
         // With the week's share of what the buildings give and the
         // guild's patron's from the Kącina (weeks.js; Mokosz since
         // 20.11.2026).
-        return { building, stored, gathered: collectorTakes(building, stored, now, row.collector_at, every, weekFactorFor(row, now, 'camp')) };
+        // And the Laboratorium's Gospodarka's (guild-lab.js, campShare).
+        return { building, stored, gathered: collectorTakes(building, stored, now, row.collector_at, every, weekFactorFor(row, now, 'camp') * (1 + campShare(player, building))) };
       })
       .filter((fill) => fill.gathered);
     if (fills.length === 0) return;
@@ -657,7 +665,7 @@ async function settleBuilds(db, player, now) {
     // The store goes as the build begins, with that week's share and the
     // guild's patron's if it reigned then (weeks.js: the row brings the
     // latest patron).
-    const week = weekFactorFor(row, at, 'camp');
+    const week = weekFactorFor(row, at, 'camp') * (1 + campShare(player, building));
     const gathered = !producing ? null : row.collector_at ? collectWithFills(building, stored, at, row.collector_at, week) : collect(building, stored, at, week);
     const resting = restsDuring(player.activity);
     const hp = resting ? currentHp(player, at).hp : null;

@@ -1728,6 +1728,10 @@
     "0.6.9": {
       "title": "Version 0.6.9",
       "body": "- The threat of an exploration alone now also counts the mana that carries over from fight to fight, so long explorations without companions show a higher, truer risk."
+    },
+    "0.6.10": {
+      "title": "Version 0.6.10",
+      "body": "- New Guild: your guild now has its own fort on a board. Tap a place to enter it: the Council Hall (members, announcements, ranking and the Stall), the Temple, the Laboratory, the Notice Board (Guild Trials and Requests), the Trade Square, the Beast's Lair, the War Tent and the Expedition Gate.\n- Laboratory: the old Seat buildings are now technologies up to level 30: Tactics, Commerce, Smithing and Tracking, plus new ones: Mechanics, Economy and Training. The levels you reached stay.\n- Fame Chest: every Monday each member who did something for the guild in the past week gets a chest. The more Fame the whole guild gathers, the higher the chest's tier, up to mythic and divine materials and an item.\n- Fort Sieges: every week your guild attacks another guild's fort once and defends its own once, each for three days, with Sunday off. Every 4 hours you give an order, donate to siege machines and defences, and champions duel for the Council Hall. For a siege the guild collects Fame, chests for its fighters and the enemy's banner. The first sieges start on Thursday at midnight, this week for some guilds and from Monday for all.\n- Sieges replace the guild war league: this week's league plays out until Sunday, and from Monday 7.12 no new one is drawn.\n- Lands under the banner stay in the War Tent. Tutorials for the new guild and the Conquest of territories are coming soon; until then the \"How it works?\" cards explain."
     }
   }
 }
