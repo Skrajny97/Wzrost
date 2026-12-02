@@ -443,7 +443,8 @@ describe('Time Points and the narrator', () => {
     );
     // The author's words, as approved: "515 wszystko OK".
     assert.equal(lines[0].text[0], 'Pięćdziesiąty poziom postaci… System otworzył przed Tobą Wieże.');
-    assert.equal(lines.at(-1).text[0], 'Wejść masz kilkanaście na dzień, nowe od północy. Wieże pomogą Ci też uzupełnić dawne wpisy Bestiariusza.');
+    // Without the daily limit since 0.5.93, its first sentence is gone (1389).
+    assert.equal(lines.at(-1).text[0], 'Wieże pomogą Ci też uzupełnić dawne wpisy Bestiariusza.');
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
     assert.ok(at('towers-welcome') > at('evolution-ending'));
     assert.deepEqual(skipWords(tutorial.chapters.towers), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Wieże czekają w zakładce Walka.' });
