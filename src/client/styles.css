@@ -35295,3 +35295,806 @@ button.siege-tag {
   grid-column: 2;
   grid-row: 2;
 }
+
+/* Podbój, the Ziemie Niczyje (guild-conquest.js, 1415–1436; CONQUEST): the
+   Namiot Wojenny's third part (1434 A), the map with its nine territories,
+   a territory's copies and loot, and the guild's part. On a phone the map
+   over the guild's part, a territory in a sheet; on a computer the map fits
+   the screen's height (--board-fit), the panel beside it. */
+.conquest-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.conquest-head,
+.conquest-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.conquest-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.conquest-title {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.conquest-lead {
+  margin: 0;
+  font-size: 14px;
+}
+
+.conquest-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(217, 180, 90, 0.1), transparent 60%), var(--surface);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.conquest-status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.conquest-status-item svg {
+  flex: none;
+  color: var(--gold);
+}
+
+/* Why the guild cannot take territories, while it cannot (1427 C). */
+.conquest-status-note {
+  flex: 1 1 100%;
+  color: var(--danger);
+}
+
+/* The map keeps the 320 × 512 shape of its picture; the places sit on it
+   in percent of its size, their plates' letters in the board's width. */
+.conquest-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.conquest-map {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  aspect-ratio: 320 / 512;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #151d12;
+  box-shadow: 0 0 0 3px rgba(13, 17, 11, 0.6), 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.conquest-map-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* The camp's tones and the light of the hour in Poland, as the other
+   boards. */
+.conquest-map-ground {
+  filter: saturate(0.6) brightness(0.78);
+}
+.conquest-map--dawn .conquest-map-ground {
+  filter: saturate(0.6) brightness(0.78) brightness(1.04) sepia(0.18) saturate(1.1);
+}
+.conquest-map--dusk .conquest-map-ground {
+  filter: saturate(0.6) brightness(0.78) brightness(0.82) sepia(0.3) saturate(1.15);
+}
+.conquest-map--night .conquest-map-ground {
+  filter: saturate(0.6) brightness(0.78) brightness(0.62) saturate(0.75);
+}
+
+/* A territory: its whole place on the map is the button, its plate under
+   the picture's drawn part. */
+.conquest-place {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.conquest-place:hover,
+.conquest-place:focus-visible {
+  border-color: rgba(231, 220, 194, 0.35);
+  background: rgba(231, 220, 194, 0.06);
+}
+
+.conquest-place:focus-visible {
+  outline: 2px solid var(--system);
+  outline-offset: 2px;
+}
+
+.conquest-place--shown {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.1);
+}
+
+.conquest-plate {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  padding: 2px clamp(4px, 2cqw, 7px) 3px;
+  /* --plate-shift: moved inwards by the map's edge (guild-conquest.js). */
+  transform: translate(calc(-50% + var(--plate-shift, 0px)), -55%);
+  background: rgba(13, 17, 11, 0.88);
+  border: 1px solid var(--bark-line);
+  font-family: var(--font-system);
+  font-size: clamp(10px, 3.4cqw, 13px);
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.conquest-place--ours .conquest-plate {
+  border-color: var(--leaf);
+}
+
+.conquest-plate-name {
+  max-width: 100%;
+}
+
+.conquest-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+/* A copy's mark: free (the System's), the character's guild's or another
+   guild's. */
+.conquest-pip {
+  display: inline-block;
+  flex: none;
+  width: clamp(7px, 2.2cqw, 9px);
+  height: clamp(7px, 2.2cqw, 9px);
+  border: 1px solid var(--system-line);
+  border-radius: 2px;
+  background: var(--system-fill);
+}
+
+.conquest-pip--ours {
+  border-color: var(--leaf);
+  background: var(--leaf);
+}
+
+.conquest-pip--theirs {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.conquest-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.conquest-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.conquest-legend .conquest-pip {
+  width: 9px;
+  height: 9px;
+}
+
+/* A piece of the map as a small picture (thumb). */
+.conquest-thumb {
+  display: block;
+  flex: none;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background-color: #151d12;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+/* A territory, in the sheet or in the computer's panel. */
+.conquest-territory {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.conquest-back-panel {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.conquest-territory-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.conquest-territory-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.conquest-territory-who p {
+  margin: 0;
+}
+
+.conquest-territory-loot {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.conquest-copies {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conquest-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--system-line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.conquest-copy--ours {
+  border-left-color: var(--leaf);
+  background: linear-gradient(90deg, rgba(167, 196, 127, 0.08), transparent 60%), var(--surface);
+}
+
+.conquest-copy--theirs {
+  border-left-color: var(--danger);
+}
+
+.conquest-copy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.conquest-copy-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.conquest-holder {
+  min-width: 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.conquest-copy-line,
+.conquest-note,
+.conquest-attacks {
+  margin: 0;
+  font-size: 14px;
+}
+
+.conquest-note--blocked {
+  color: var(--danger);
+}
+
+/* The race for a free copy (1435 B): how many other guilds strike its
+   guardian and how far the furthest is. */
+.conquest-race {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.conquest-race svg {
+  flex: none;
+}
+
+.conquest-race--on {
+  color: var(--gold);
+}
+
+/* The way back from a fight to its territory, on a phone. */
+.conquest-back-sheet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.conquest-shield {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+/* The 24 hours of a held copy, the bonus's mark at 12. */
+.conquest-hold {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.conquest-hold-track {
+  position: relative;
+  flex: 1 1 140px;
+  height: 8px;
+  overflow: visible;
+  border-radius: 4px;
+  background: var(--xp-track);
+}
+
+.conquest-hold-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--leaf);
+}
+
+.conquest-hold-mark {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  transform: translateX(-1px);
+  background: var(--gold);
+}
+
+.conquest-hold-bonus {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.conquest-hold-bonus--reached {
+  color: var(--gold);
+}
+
+.conquest-guardian {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.conquest-guardian-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: radial-gradient(circle at 50% 60%, rgba(143, 227, 239, 0.12), transparent 70%), var(--bg-deep);
+}
+
+.conquest-guardian-art .sprite {
+  width: 48px;
+  height: 48px;
+}
+
+.conquest-guardian-who p {
+  margin: 0;
+}
+
+.conquest-guardian-name {
+  font-weight: 700;
+}
+
+.conquest-act {
+  align-self: flex-start;
+}
+
+.conquest-subtitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.conquest-defenders {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.conquest-echoes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conquest-echo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.conquest-echo-face {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border: 1px solid var(--system-line);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #1c2b2f, #0a1114);
+  color: var(--text-muted);
+}
+
+/* An echo of a defender: the System's ghostly blue over the face. */
+.conquest-echo-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, transparent 45%, rgba(143, 227, 239, 0.28));
+}
+
+.conquest-echo--broken .conquest-echo-face {
+  filter: grayscale(1) brightness(0.7);
+}
+
+.conquest-echo-who {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.conquest-echo-name {
+  overflow-wrap: anywhere;
+}
+
+.conquest-echo-level {
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.conquest-echo-broken {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--leaf);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.conquest-challenge {
+  flex: none;
+}
+
+/* "Wyzwij" and "Atakuj" while the guild cannot: clearly out. */
+.conquest-challenge:disabled,
+.conquest-act:disabled {
+  border-color: var(--line);
+  background: none;
+  color: var(--text-muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* The loot at the character's level: an hour and a day. */
+.conquest-loot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(217, 180, 90, 0.07), transparent 70%), var(--bg-deep);
+}
+
+.conquest-loot-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.conquest-loot-table th,
+.conquest-loot-table td {
+  padding: 3px 0;
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.conquest-loot-table thead th {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.conquest-loot-table tbody th {
+  text-align: left;
+  white-space: normal;
+}
+
+.conquest-loot-table td {
+  width: 4.5em;
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+}
+
+.conquest-loot-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.conquest-loot-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+
+.conquest-loot-art .sprite,
+.conquest-loot-art img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+
+.conquest-bonus {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.conquest-bonus p {
+  margin: 0;
+}
+
+.conquest-bonus-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conquest-odds {
+  font-family: var(--font-system);
+  font-weight: 600;
+}
+
+/* The guild's part: its territories, its free slot and its chests. */
+.conquest-summary .how {
+  margin-top: 4px;
+}
+
+.conquest-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conquest-slot {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--leaf);
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(167, 196, 127, 0.08), transparent 60%), var(--bg-deep);
+}
+
+.conquest-slot--free {
+  align-items: center;
+  border-style: dashed;
+  border-left-style: solid;
+  border-left-color: var(--bark-line);
+  background: var(--bg-deep);
+}
+
+.conquest-slot-thumb {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.conquest-slot-empty {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px dashed var(--bark-line);
+  border-radius: 4px;
+  color: var(--text-muted);
+}
+
+.conquest-slot-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.conquest-collected {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.conquest-collected-title {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.conquest-collected-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.conquest-chests {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.conquest-chest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(217, 180, 90, 0.12), transparent 60%), var(--bg-deep);
+}
+
+.conquest-chest-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.conquest-chest-line {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.conquest-chest-bonus {
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.conquest-chest .button {
+  flex: none;
+}
+
+/* What the chest opened last held. */
+.conquest-opened {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* On a computer: the map beside the panel, both in sight while the page
+   scrolls. */
+:root[data-layout='desktop'] .screen--game:has(.conquest-view) {
+  max-width: 1120px;
+}
+
+:root[data-layout='desktop'] .conquest-view {
+  display: grid;
+  grid-template-columns: min(560px, max(288px, var(--board-fit, 420px))) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'board head'
+    'board panel';
+  gap: 12px 20px;
+  align-items: start;
+}
+
+:root[data-layout='desktop'] .conquest-board {
+  position: sticky;
+  top: calc(var(--topbar-height, 72px) + 16px);
+  grid-area: board;
+}
+
+:root[data-layout='desktop'] .conquest-head {
+  grid-area: head;
+}
+
+:root[data-layout='desktop'] .conquest-panel {
+  grid-area: panel;
+}
+
+:root[data-layout='desktop'] .conquest-map {
+  max-width: none;
+}
+
+:root[data-layout='desktop'] .conquest-panel .conquest-territory {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}

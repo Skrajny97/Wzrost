@@ -146,6 +146,9 @@ const SCREENS = [
   '#/gildia/chest',
   '#/gildia/stall',
   '#/gildia/war',
+  // Podbój's Ziemie Niczyje, the Namiot Wojenny's third part (CONQUEST, on
+  // in npm run dev).
+  '#/gildia/conquest',
   '#/sklep',
   '#/encyklopedia',
   '#/encyklopedia/cards',
@@ -207,6 +210,9 @@ const TRANSLATED = new Set([
   '#/gildia/chest',
   '#/gildia/stall',
   '#/gildia/war',
+  // Podbój's Ziemie Niczyje, the Namiot Wojenny's third part (CONQUEST, on
+  // in npm run dev).
+  '#/gildia/conquest',
   '#/sklep',
   '#/encyklopedia',
   '#/encyklopedia/cards',
@@ -883,6 +889,46 @@ async function main() {
     TRANSLATED.add(hall);
     FOLDS[hall] = '.siege details:not([open]) > summary';
     SHEETS[hall] = [{ name: 'czempioni', tap: '.siege-champions-set', script: true, ready: '.siege-champions-sheet .siege-champions-save', words: true }];
+    // Podbój's Ziemie Niczyje (CONQUEST, 1415–1436), the Namiot Wojenny's
+    // third part: the guild active, holding the Ołtarz and the Obelisk (at
+    // the map's right edge) for 13 hours with the member of the longest name
+    // among their echoes, striking the Kopalnia's guardian with the Wilcza
+    // Wataha racing it, which holds the Kuźnia; and a chest of the Skarbiec
+    // to open. On a phone each of the three territories in its sheet, on a
+    // computer in the panel beside the map.
+    if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).conquest) {
+      const now = Date.now();
+      if ((await api('GET', '/api/guild/conquest')) >= 400) throw new Error('Nie powstała mapa Podboju.');
+      const own = `(SELECT guild_id FROM guild_members WHERE character_id = (SELECT id FROM characters WHERE name = '${name}'))`;
+      const rival = "(SELECT id FROM guilds WHERE tag = 'WW')";
+      const hold = (guild, kinds, hours) =>
+        `UPDATE conquest_territories SET guild_id = ${guild}, tenure = tenure + 1, since = ${now - hours * 3600000}, ends_at = ${now + (24 - hours) * 3600000}, shield_until = ${now - (hours - 1) * 3600000} WHERE copy = 1 AND kind IN (${kinds.map((kind) => `'${kind}'`).join(', ')})`;
+      const defend = (kind, members) =>
+        `INSERT OR IGNORE INTO conquest_defenders (territory_id, tenure, character_id, place)
+          SELECT t.id, t.tenure, c.id, CASE c.name ${members.map((member, index) => `WHEN '${member}' THEN ${index}`).join(' ')} END
+          FROM conquest_territories t, characters c WHERE t.kind = '${kind}' AND t.copy = 1 AND c.name IN (${members.map((member) => `'${member}'`).join(', ')})`;
+      const bar = (guild, share) =>
+        `INSERT OR REPLACE INTO conquest_bars (territory_id, tenure, guild_id, level, members, max_hp, hp, created_at)
+          SELECT id, tenure, ${guild}, 146, 17, 9876543, ${Math.round(9876543 * share)}, ${now} FROM conquest_territories WHERE kind = 'mine' AND copy = 1`;
+      sql(
+        [
+          `UPDATE users SET seen_at = ${now} WHERE id IN (SELECT c.user_id FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE m.guild_id IN (${own}, ${rival}))`,
+          hold(own, ['altar', 'obelisk'], 13),
+          hold(rival, ['forge'], 3),
+          defend('altar', [marked, `Rezerwowy${stamp}0`, `Rezerwowy${stamp}1`]),
+          defend('obelisk', [marked, `Rezerwowy${stamp}2`, name]),
+          `INSERT OR IGNORE INTO conquest_defenders (territory_id, tenure, character_id, place)
+            SELECT t.id, t.tenure, m.character_id, m.joined_at FROM conquest_territories t, guild_members m WHERE t.kind = 'forge' AND t.copy = 1 AND m.guild_id = ${rival}`,
+          bar(own, 0.62),
+          bar(rival, 0.37),
+          `INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at)
+            SELECT c.id, m.guild_id, 'treasury', 1, 24, 1, ${now - 30 * 3600000}, ${now - 6 * 3600000}, ${now} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${name}'`,
+        ].join('; '),
+      );
+      const place = (kind) => `.conquest-place[data-kind="${kind}"]`;
+      SHEETS['#/gildia/conquest'] = ['forge', 'mine', 'obelisk'].map((kind, index) => ({ name: kind, phone: true, anew: index > 0, tap: place(kind), script: true, ready: '.conquest-territory', words: true }));
+      TABS['#/gildia/conquest'] = ['forge', 'mine', 'obelisk'].map((kind) => ({ name: kind, desktop: true, tap: place(kind), wait: 800 }));
+    }
   }
   const storage = await first.storageState();
   // For the screens before the game: an account with two characters, both

@@ -45,6 +45,7 @@ let labyrinth = false;
 let cards = false;
 let winterTest = false;
 let andrzejkiTest = false;
+let conquest = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -69,6 +70,7 @@ export function readFeatures(env) {
   cards = env.CARDS === 'on';
   winterTest = env.WINTER === 'test';
   andrzejkiTest = env.ANDRZEJKI === 'test';
+  conquest = env.CONQUEST === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -150,6 +152,12 @@ export const winterTestOn = () => winterTest;
 // November everywhere; where ANDRZEJKI is "test" (the test version) every
 // day, an odd one as the wax and an even one as the cups.
 export const andrzejkiTestOn = () => andrzejkiTest;
+// Podbój, the Ziemie Niczyje of the new Gildia (1415–1442; conquest.js),
+// where CONQUEST is "on": the game and the test version from 0.6.16 (the
+// author's 1442) and local work (npm run dev). Off (the tests, unless one
+// asks for it), nothing of it shows: not its part of the Namiot Wojenny nor
+// its routes, which answer "not found".
+export const conquestOn = () => conquest;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.

@@ -9,8 +9,9 @@
 // the Leże Bestii the Bestia, the Namiot Wojenny the Oblężenie Grodu
 // (guild-siege.js, 1376–1382) and the Wojna: its league while the one
 // drawn before the Oblężenia is still fought, then the Krainy pod
-// sztandarem alone, as the Oblężenia replace the league (1382 A), and the
-// Brama Wypraw the Wyprawa. A place of several parts has them in its tabs, in the
+// sztandarem alone, as the Oblężenia replace the league (1382 A), and,
+// where CONQUEST is on, Podbój's Ziemie Niczyje (guild-conquest.js, 1434 A),
+// and the Brama Wypraw the Wyprawa. A place of several parts has them in its tabs, in the
 // look of the Osada's places' tabs. Over the board the Sława tygodnia with
 // the Skrzynia Sławy (guild-fame-chest.js, 1385 A), and each place has the
 // dot of a tab of before while something waits in one of its parts.

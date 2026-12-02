@@ -12,6 +12,7 @@ import { describe, test } from 'node:test';
 
 import {
   beastChest,
+  conquestChest,
   createRng,
   guildBeast,
   landMaterialOdds,
@@ -28,7 +29,7 @@ import {
   rollRarity,
   trialChest,
 } from '../src/engine/index.js';
-import { LEVELS, lootFlow, portalHeld, portalSeriesLoot, portalTopStage } from '../tools/loot-flow.mjs';
+import { ASSUMPTIONS, LEVELS, lootFlow, lootFlowAt, portalHeld, portalSeriesLoot, portalTopStage } from '../tools/loot-flow.mjs';
 import { content } from './helpers/content.js';
 
 const RARITIES = content.rarities.map((rarity) => rarity.id);
@@ -86,7 +87,7 @@ describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
   });
 
   test('the Wieże, the guild and the World Boss no longer pour out the rarest: at 400 each gives fewer mythic and divine materials than epic and legendary, and mostly epic or lower items', () => {
-    for (const id of ['towers', 'guild-beast', 'guild-expedition', 'world-boss']) {
+    for (const id of ['towers', 'guild-beast', 'guild-expedition', 'world-boss', 'conquest']) {
       const { materials } = flows[400].sources[id];
       assert.ok((materials.legendary ?? 0) + (materials.epic ?? 0) > (materials.mythic ?? 0) + (materials.divine ?? 0), `${id}: ${JSON.stringify(materials)}`);
     }
@@ -95,6 +96,42 @@ describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
       const { items } = flows[400].sources[id];
       assert.ok(sum(items, RARITIES.slice(0, 4)) > sum(items, RARITIES.slice(4)), `${id}: ${JSON.stringify(items)}`);
     }
+  });
+});
+
+describe('Podbój (conquest.js; 1424 A): the Ołtarz, the Kuźnia and the Kopalnia held every hour of the day, the bonus each day', () => {
+  const top = RARITIES.slice(4);
+
+  test('the day stays within its bounds with it (the tests above count it), its legendary and rarer pieces the bonus\'s one a day, mythic or divine only from level 150', () => {
+    for (const level of LEVELS) {
+      const { conquest } = flows[level].sources;
+      assert.ok(sum(conquest.materials) > 0 && sum(conquest.parts) > 0 && sum(conquest.gems) > 0, `${level}`);
+      // The hourly pieces up to epic (the Ołtarz's of the land's ordinary
+      // creatures at their own rarity), the rare piece at most once a day.
+      for (const kind of ['materials', 'parts', 'gems']) assert.ok(sum(conquest[kind], top) <= 1 + 1e-9, `${level} ${kind}: ${JSON.stringify(conquest[kind])}`);
+    }
+    assert.equal(sum(flows[60].sources.conquest.materials, top.slice(1)), 0);
+    // Without Podbój (CONQUEST off, as in the game until the author turns it
+    // on), the source is empty.
+    const without = lootFlow(150, content, { ...ASSUMPTIONS, conquestHours: 0 });
+    assert.equal(sum(without.sources.conquest.materials), 0);
+    assert.ok(sum(without.total.materials, top) < sum(flows[150].total.materials, top));
+  });
+
+  test("the Ołtarz's pieces come as the land's ordinary creatures leave them, at their species' rarity", () => {
+    const level = 230;
+    const odds = lootFlowAt(level, content, { ...ASSUMPTIONS, conquestHours: 1 }).sources.conquest.materials;
+    const total = sum(odds);
+    const counts = {};
+    let pieces = 0;
+    for (let n = 0; n < 300; n++) {
+      for (const [key, count] of Object.entries(conquestChest({ kind: 'altar', level, classLevel: 250, hours: 24, bonus: false, seed: `oltarz${n}` }, content).materials)) {
+        counts[parseStack(key).rarityId] = (counts[parseStack(key).rarityId] ?? 0) + count;
+        pieces += count;
+      }
+    }
+    assert.equal(pieces, 300 * 24 * content.guilds.conquest.package.materials);
+    for (const [rarity, count] of Object.entries(odds)) assert.ok(Math.abs((counts[rarity] ?? 0) / pieces - count / total) < 0.03, `${rarity}: ${(counts[rarity] ?? 0) / pieces} vs ${count / total}`);
   });
 });
 

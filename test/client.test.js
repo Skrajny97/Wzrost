@@ -250,6 +250,8 @@ test('every sprite on the list has its file at its size, and every class has its
     guild: [...data('guilds').seat.buildings.map((building) => building.id), data('guilds').shrine.id],
     // The Kącina's gods (1201 A).
     'guild/gods': data('guilds').shrine.gods.map((god) => god.id),
+    // Podbój's map (1423 A).
+    conquest: [data('guilds').conquest.art],
     // The Gildia's board (1348 A): its court and its places but the Kącina,
     // whose picture is the Siedziba's.
     'guild-board': [data('guilds').board.art, ...data('guilds').board.places.map((place) => place.art).filter((art) => art !== data('guilds').shrine.id)],

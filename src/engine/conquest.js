@@ -1,0 +1,496 @@
+// @ts-check
+// Podbój, the Ziemie Niczyje of the new Gildia (1415–1428; data/guilds.json
+// `conquest`; src/server/conquest.js; DECISIONS.md, "Nowa Gildia: Podbój"):
+// nine kinds of territories, each copy the System's, kept by its guardian,
+// or a guild's for 24 hours. The rules, pure, the seeds and the moments the
+// server's:
+//   - copies: one of each kind for every started `guildsPerCopy` guilds with
+//     `minActive` members active in the last `activeDays` days (1427 C);
+//   - a guardian: a creature of the game (kind.monster) at the level of the
+//     guild that strikes it, with HP for each of its active members, as the
+//     Wyprawa Gildii's guardian (1425 A): `kind.attacks` typical attacks
+//     each, grown as the Bestia's (strikeHpGrowth); every guild strikes its
+//     own bar, fought as the Bestia is (guildBeastFight);
+//   - the defenders: three echoes of the holding guild's members, those who
+//     dealt the guardian the most (after a takeover, who broke the echoes),
+//     topped up with the strongest active members (1426 A);
+//   - the loot (1424 A with the author's note): for every hour a member was
+//     in the guild while it held the territory, the territory's hourly
+//     package at the member's character level (package: `minutes` of the
+//     matching pursuit, the Ołtarz's materials, the Kuźnia's parts, the
+//     Obelisk's scrolls), and after `bonusHours` in a row the bonus: a rare
+//     piece of the Ołtarz, the Kuźnia and the Kopalnia, more loot of the
+//     others. A chest holds it, drawn as it opens.
+
+import { beastAttackDamage, guildBeastFight } from './guild-beast.js';
+import { strikeHpGrowth } from './guild-strike.js';
+import { expectedExploration, placeMaterialWeights } from './hunt.js';
+import { stackKey } from './crafting.js';
+import { herbsPerHour } from './professions.js';
+import { fishPerHour } from './fishing.js';
+import { cropsPerHour } from './farming.js';
+import { knownMinerals, mineralsPerHour } from './mining.js';
+import { createRng } from './rng.js';
+
+/** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
+/** @typedef {{ id: string, name: string, monster: string, attacks: number, rare?: boolean, area: number[] }} TerritoryKind */
+/** @typedef {{ kind: string, id: string | null, name: string, count: number }} LootEntry A piece of loot: its kind, its id and name, how many (an hour, or in a chest). */
+/** @typedef {{ gold: number, resources: Record<string, number>, materials: Record<string, number>, parts: Record<string, number>, minerals: Record<string, number>, herbs: Record<string, number>, pantry: Record<string, number>, scrolls: Record<string, number> }} Goods */
+
+const HOUR = 3600000;
+
+/**
+ * @param {Content} content
+ */
+export const conquestRules = (content) => content.guilds.conquest;
+
+/**
+ * @param {string} id
+ * @param {Content} content
+ * @returns {TerritoryKind | null}
+ */
+export const conquestKind = (id, content) => conquestRules(content).kinds.find((/** @type {TerritoryKind} */ kind) => kind.id === id) ?? null;
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+// A territory's name: its kind's and its copy's number, "Kopalnia II".
+/**
+ * @param {string} kindId
+ * @param {number} copy
+ * @param {Content} content
+ * @returns {string}
+ */
+export const conquestTerritoryName = (kindId, copy, content) => `${conquestKind(kindId, content)?.name ?? kindId} ${ROMAN[copy - 1] ?? String(copy)}`;
+
+// How many copies of each kind the map has for `qualifying` guilds (those
+// with minActive active members): one for every started guildsPerCopy, at
+// least one.
+/**
+ * @param {number} qualifying
+ * @param {Content} content
+ * @returns {number}
+ */
+export const conquestCopies = (qualifying, content) => Math.max(1, Math.ceil(Math.max(0, qualifying) / conquestRules(content).guildsPerCopy));
+
+// A guild's bar of a guardian of `kind`: `members` active members (at least
+// one) at `level` (their average), each kind.attacks typical attacks of a
+// character of that level on the Bestia, grown as the Bestia's.
+/**
+ * @param {{ members: number, level: number, kind: TerritoryKind }} guild
+ * @param {Content} content
+ * @returns {number}
+ */
+export const conquestGuardianHp = ({ members, level, kind }, content) =>
+  Math.max(1, Math.round(Math.max(1, members) * kind.attacks * beastAttackDamage(Math.max(1, level), content) * strikeHpGrowth(content)));
+
+// The place a guardian fights in (its region's trait counts, as the
+// Bestia's): an area whose champion it is, else one of the region whose
+// elite it is, else the first.
+/**
+ * @param {string} monsterId
+ * @param {Content} content
+ * @returns {string}
+ */
+export function conquestGuardianArea(monsterId, content) {
+  const champion = content.areas.find((/** @type {{ champion?: string }} */ area) => area.champion === monsterId);
+  if (champion) return champion.id;
+  const region = content.regions.find((/** @type {{ elite?: string }} */ one) => one.elite === monsterId);
+  const area = region && content.areas.find((/** @type {{ regionId: string }} */ one) => one.regionId === region.id);
+  return (area ?? content.areas[0]).id;
+}
+
+// An attack on a guardian (`guardian`: its monster, level, HP left and
+// most HP): a fight as the Bestia's, with the attack's power (Cios or
+// podcięcie, the class of the day, the rally) and the Encyklopedia's
+// trophies; the damage, the HP left and whether it fell, and the fight.
+/**
+ * @param {{ character: Record<string, any>, equipped: Record<string, any>[], name: string, guardian: { monsterId: string, level: number, hp: number, maxHp: number }, seed: unknown, trophies?: Record<string, any>, power?: number }} attack
+ * @param {Content} content
+ */
+export function conquestGuardianFight({ character, equipped, name, guardian, seed, trophies = {}, power = 1 }, content) {
+  const beast = { monsterId: guardian.monsterId, areaId: conquestGuardianArea(guardian.monsterId, content), level: guardian.level, hp: guardian.hp, maxHp: guardian.maxHp };
+  return guildBeastFight({ character, equipped, name, beast, seed: `${seed}:conquest`, trophies, power, soloBonus: true }, content);
+}
+
+// The defenders of a territory taken (1426 A): those who dealt its
+// guardian the most (`hits`: character id and damage, or the echoes'
+// breakers, each counted once), then the strongest active members, then
+// the strongest of the others, `count` of them at most.
+/**
+ * @param {{ hits: { characterId: number, damage: number }[], members: { id: number, level: number, active: boolean }[] }} guild
+ * @param {number} count
+ * @returns {number[]}
+ */
+export function conquestDefenders({ hits, members }, count) {
+  const by = new Map();
+  for (const hit of hits) by.set(hit.characterId, (by.get(hit.characterId) ?? 0) + hit.damage);
+  const inGuild = new Set(members.map((member) => member.id));
+  const first = [...by.entries()]
+    .filter(([id]) => inGuild.has(id))
+    .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+    .map(([id]) => id);
+  const rest = [...members].sort((a, b) => Number(b.active) - Number(a.active) || b.level - a.level || a.id - b.id).map((member) => member.id);
+  return [...new Set([...first, ...rest])].slice(0, count);
+}
+
+// The race for a free territory (1435 B), as a guild sees it: how many other
+// guilds strike its guardian, and the largest share of its bar one of them
+// has knocked off.
+/**
+ * @param {{ guildId: number, hp: number, maxHp: number }[]} bars
+ * @param {number} guildId
+ */
+export function conquestRace(bars, guildId) {
+  const others = bars.filter((bar) => bar.guildId !== guildId && bar.hp < bar.maxHp);
+  const leader = others.reduce((best, bar) => Math.max(best, bar.maxHp > 0 ? (bar.maxHp - bar.hp) / bar.maxHp : 0), 0);
+  return { others: others.length, leader };
+}
+
+// The hours of a hold (from `from` to `to`) each member of the guild was
+// in it (`members`: its id and when it joined), and whether the bonus came
+// with them: the guild held it bonusHours in a row, and the member was in
+// it for bonusHours of them. A member who joined after it ended gets none.
+/**
+ * @param {{ from: number, to: number, members: { id: number, joinedAt: number }[] }} hold
+ * @param {Content} content
+ */
+export function conquestPayout({ from, to, members }, content) {
+  const { bonusHours } = conquestRules(content);
+  const whole = (to - from) / HOUR;
+  return members
+    .map((member) => {
+      const hours = Math.max(0, (to - Math.max(from, member.joinedAt)) / HOUR);
+      return { id: member.id, hours: Math.round(hours * 100) / 100, bonus: whole >= bonusHours && hours >= bonusHours };
+    })
+    .filter((member) => member.hours > 0);
+}
+
+// The inner region a character of `level` explores, past the last its last.
+/**
+ * @param {number} level
+ * @param {Content} content
+ */
+function areaOfLevel(level, content) {
+  /** @type {{ minLevel: number, maxLevel: number, regionId: string }[]} */
+  const areas = content.areas;
+  return areas.find((area) => area.minLevel <= level && level <= area.maxLevel) ?? areas.reduce((last, area) => (area.maxLevel > last.maxLevel ? area : last));
+}
+
+// The level a profession counts at for a character of `level`: its own, at
+// most the professions' last.
+/**
+ * @param {number} level
+ * @param {Content} content
+ */
+const craftLevel = (level, content) => Math.min(level, ...['herbalism', 'fishing', 'farming', 'mining'].map((id) => content.professionsById[id]?.maxLevel ?? level));
+
+// The rarity index of an id.
+/**
+ * @param {string} id
+ * @param {Content} content
+ */
+const rank = (id, content) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === id);
+
+// The goods of a profession known at `level`: the three rarest by name,
+// then the others together, an hour of the profession at `level` times
+// `share` (`other`: the words of the others).
+/**
+ * @param {string} kind
+ * @param {{ id: string, name: string, level: number }[]} list
+ * @param {(good: any, level: number, content: Content) => number} perHour
+ * @param {number} level
+ * @param {number} share
+ * @param {string} other
+ * @param {Content} content
+ * @returns {LootEntry[]}
+ */
+function professionGoods(kind, list, perHour, level, share, other, content) {
+  const known = list.filter((good) => good.level <= level);
+  const rarest = known.slice(-3).reverse();
+  const rest = known.slice(0, -3).reduce((sum, good) => sum + perHour(good, level, content), 0) * share;
+  return [...rarest.map((good) => ({ kind, id: good.id, name: good.name, count: perHour(good, level, content) * share })), ...(rest > 0 ? [{ kind, id: null, name: other, count: rest }] : [])];
+}
+
+// What an hour of holding a territory of `kindId` brings a member of
+// character level `level` (class level `classLevel`), on average: the
+// pieces of its package, each with how many an hour (package, 1424 A).
+// Gold and resources as `minutes` of exploring give them, herbs, fish,
+// crops and minerals as `minutes` of the profession at the character's
+// level (gems only up to topRarity); the Ołtarz's materials of the
+// character's land's ordinary creatures, the Kuźnia's parts, the Obelisk's
+// scrolls.
+/**
+ * @param {string} kindId
+ * @param {number} level
+ * @param {number} classLevel
+ * @param {Content} content
+ * @returns {LootEntry[]}
+ */
+export function conquestHourly(kindId, level, classLevel, content) {
+  const rules = conquestRules(content);
+  const loot = rules.package;
+  const texts = rules.texts;
+  const share = loot.minutes / 60;
+  const craft = craftLevel(level, content);
+  // An hour of exploring as a 4-hour exploration gives it (as the day's
+  // loot is measured, tools/loot-flow.mjs), times the package's share.
+  const exploring = () => {
+    const run = expectedExploration(areaOfLevel(level, content), level, 240, content, classLevel);
+    return { gold: (run.gold / 4) * share, resources: (run.resources / 4) * share };
+  };
+  const resource = (/** @type {string} */ id, /** @type {number} */ count) => ({ kind: 'resource', id, name: content.resourcesById[id]?.name ?? id, count });
+  switch (kindId) {
+    case 'mine': {
+      const top = rank(loot.topRarity, content);
+      /** @type {(import('./mining.js').Mineral & { rarity?: string })[]} */
+      const known = knownMinerals(craft, content);
+      return known
+        .filter((mineral) => mineral.kind !== 'gem' || rank(mineral.rarity ?? '', content) <= top)
+        .map((mineral) => ({ kind: 'mineral', id: mineral.id, name: mineral.name, count: mineralsPerHour(mineral, craft, content) * share }));
+    }
+    case 'forest':
+      return [resource('wood', exploring().resources), ...professionGoods('herb', content.herbs, herbsPerHour, craft, share, texts.otherHerbs, content)];
+    case 'quarry': {
+      const { resources } = exploring();
+      return [resource('stone', resources / 2), resource('iron-ore', resources / 2)];
+    }
+    case 'forge': {
+      const total = Object.values(loot.parts.weights).reduce((sum, weight) => sum + weight, 0);
+      return Object.entries(loot.parts.weights).map(([id, weight]) => ({ kind: 'part', id, name: content.partsById[id]?.name ?? id, count: (loot.parts.count * weight) / total }));
+    }
+    case 'altar':
+      return [{ kind: 'material', id: landCommonMaterial(level, content), name: texts.landMaterials, count: loot.materials }];
+    case 'treasury':
+      return [{ kind: 'gold', id: 'gold', name: texts.gold, count: exploring().gold }];
+    case 'lake':
+      return professionGoods('fish', content.fish, fishPerHour, craft, share, texts.otherFish, content);
+    case 'fields':
+      return professionGoods('crop', content.crops, cropsPerHour, craft, share, texts.otherCrops, content);
+    case 'obelisk':
+      return [{ kind: 'scroll', id: loot.scroll.id, name: scrollName(loot.scroll.id, content), count: loot.scroll.perHour }];
+    default:
+      return [];
+  }
+}
+
+// A scroll's name by its id (data/professions.json, workshop).
+/**
+ * @param {string} id
+ * @param {Content} content
+ */
+const scrollName = (id, content) => [content.workshop?.scroll, content.workshop?.steadyScroll].find((scroll) => scroll?.id === id)?.name ?? id;
+
+// The material of the commonest ordinary creature of the land of a
+// character of `level`, for the Ołtarz's picture.
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {string | null}
+ */
+function landCommonMaterial(level, content) {
+  const region = content.regionsById[areaOfLevel(level, content).regionId];
+  for (const area of region?.areas ?? []) {
+    for (const { monsterId } of placeMaterialWeights(area, level, content)) {
+      const material = content.materialsByMonster[monsterId];
+      if (material?.rarity === 'common') return material.id;
+    }
+  }
+  return null;
+}
+
+// The rarities of the rare bonus piece for a character of `level`: the
+// step of bonus.rare it has reached, as shares.
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {{ rarity: string, share: number }[]}
+ */
+export function conquestRareOdds(level, content) {
+  /** @type {{ fromLevel: number, rarities: Record<string, number> }[]} */
+  const steps = conquestRules(content).package.bonus.rare;
+  const step = steps.filter((one) => one.fromLevel <= level).at(-1) ?? steps[0];
+  const total = Object.values(step.rarities).reduce((sum, weight) => sum + weight, 0);
+  return Object.entries(step.rarities).map(([rarity, weight]) => ({ rarity, share: weight / total }));
+}
+
+// The bonus after bonusHours in a row, as a member of `level` sees it: the
+// odds of the rare piece (Ołtarz, Kuźnia, Kopalnia), hours of loot more
+// (Skarbiec, Kamieniołom), or pieces (the rarest herb, fish or crop known;
+// the Obelisk's scroll).
+/**
+ * @param {string} kindId
+ * @param {number} level
+ * @param {Content} content
+ * @returns {{ rare?: { rarity: string, share: number }[], hours?: number, items?: LootEntry[] }}
+ */
+export function conquestBonus(kindId, level, content) {
+  const { bonus } = conquestRules(content).package;
+  const craft = craftLevel(level, content);
+  const best = (/** @type {string} */ kind, /** @type {{ id: string, name: string, level: number }[]} */ list) => {
+    const good = list.filter((one) => one.level <= craft).at(-1) ?? list[0];
+    return { items: [{ kind, id: good.id, name: good.name, count: bonus.best }] };
+  };
+  switch (kindId) {
+    case 'mine':
+    case 'forge':
+    case 'altar':
+      return { rare: conquestRareOdds(level, content) };
+    case 'treasury':
+    case 'quarry':
+      return { hours: bonus.hours };
+    case 'forest':
+      return best('herb', content.herbs);
+    case 'lake':
+      return best('fish', content.fish);
+    case 'fields':
+      return best('crop', content.crops);
+    case 'obelisk':
+      return { items: [{ kind: 'scroll', id: bonus.item, name: scrollName(bonus.item, content), count: 1 }] };
+    default:
+      return {};
+  }
+}
+
+// Goods with nothing in them.
+/** @returns {Goods} */
+export const emptyGoods = () => ({ gold: 0, resources: {}, materials: {}, parts: {}, minerals: {}, herbs: {}, pantry: {}, scrolls: {} });
+
+/**
+ * @param {Record<string, number>} into
+ * @param {string} key
+ * @param {number} count
+ */
+function put(into, key, count) {
+  if (count > 0) into[key] = (into[key] ?? 0) + count;
+}
+
+// A whole number from an expected one: its whole part and one more with
+// the chance of the rest.
+/**
+ * @param {number} value
+ * @param {{ next: () => number }} rng
+ */
+const whole = (value, rng) => Math.floor(value) + (rng.next() < value - Math.floor(value) ? 1 : 0);
+
+// One piece of the materials of the land of a character of `level`: a place
+// of the land drawn alike, a creature as its fights leave materials, at the
+// species' own rarity (the Ołtarz's hourly pieces, common to epic).
+/**
+ * @param {number} level
+ * @param {{ next: () => number, pick: <T>(list: readonly T[]) => T, weighted: <T>(list: readonly T[], weightOf?: (item: T) => number) => T }} rng
+ * @param {Content} content
+ * @returns {string | null}
+ */
+function landPiece(level, rng, content) {
+  const region = content.regionsById[areaOfLevel(level, content).regionId];
+  const places = region?.areas ?? [];
+  if (places.length === 0) return null;
+  const weights = placeMaterialWeights(rng.pick(places), level, content);
+  if (weights.length === 0) return null;
+  const { monsterId } = rng.weighted(weights);
+  const material = content.materialsByMonster[monsterId];
+  return material ? stackKey(material.id, material.rarity) : null;
+}
+
+// The rare bonus piece of a kind, of `rarity`: of the Ołtarz a material of
+// the land's (epic: an ordinary epic creature's; legendary: an ordinary
+// creature's at that grade; mythic: the land's elite's trophy; divine: its
+// champion's), of the Kuźnia a part, of the Kopalnia a gem of that rarity.
+/**
+ * @param {string} kindId
+ * @param {string} rarity
+ * @param {number} level
+ * @param {{ next: () => number, pick: <T>(list: readonly T[]) => T, weighted: <T>(list: readonly T[], weightOf?: (item: T) => number) => T }} rng
+ * @param {Content} content
+ * @param {Goods} goods
+ */
+function rarePiece(kindId, rarity, level, rng, content, goods) {
+  if (kindId === 'forge') {
+    const part = content.parts.find((/** @type {{ rarity: string }} */ one) => one.rarity === rarity);
+    if (part) put(goods.parts, part.id, 1);
+    return;
+  }
+  if (kindId === 'mine') {
+    const gem = content.minerals.find((/** @type {{ kind: string, rarity: string }} */ one) => one.kind === 'gem' && one.rarity === rarity);
+    if (gem) put(goods.minerals, gem.id, 1);
+    return;
+  }
+  const region = content.regionsById[areaOfLevel(level, content).regionId];
+  if (rarity === 'mythic' || rarity === 'divine') {
+    const champion = (region?.areas ?? []).map((/** @type {{ champion?: string }} */ area) => area.champion).find(Boolean);
+    const monster = rarity === 'mythic' ? region?.elite : champion;
+    const material = monster ? content.materialsByMonster[monster] : null;
+    if (material) {
+      put(goods.materials, stackKey(material.id, rarity), 1);
+      return;
+    }
+  }
+  // An ordinary creature's material of the land, at the rarity drawn (an
+  // epic one of an epic creature, where the land has one).
+  const ordinary = (region?.areas ?? [])
+    .flatMap((/** @type {Record<string, any>} */ area) => placeMaterialWeights(area, level, content))
+    .map((/** @type {{ monsterId: string }} */ { monsterId }) => content.materialsByMonster[monsterId])
+    .filter(Boolean);
+  const own = ordinary.filter((/** @type {{ rarity: string }} */ material) => material.rarity === rarity);
+  const material = own.length > 0 ? rng.pick(own) : ordinary.length > 0 ? rng.pick(ordinary) : null;
+  if (material) put(goods.materials, stackKey(material.id, rarity), 1);
+}
+
+// A member's chest of a hold (1424 A): `hours` of the territory's package at
+// the character's level, whole pieces drawn from the expected numbers, and
+// the bonus when it came. The same seed, the same chest.
+/**
+ * @param {{ kind: string, level: number, classLevel: number, hours: number, bonus: boolean, seed: unknown }} chest
+ * @param {Content} content
+ * @returns {Goods}
+ */
+export function conquestChest({ kind, level, classLevel, hours, bonus, seed }, content) {
+  const rng = createRng(`${seed}:conquest-chest`);
+  const goods = emptyGoods();
+  const hourly = conquestHourly(kind, level, classLevel, content);
+  const extra = bonus ? conquestBonus(kind, level, content) : {};
+  const times = hours + (extra.hours ?? 0);
+  const craft = craftLevel(level, content);
+  for (const entry of hourly) {
+    const count = whole(entry.count * times, rng);
+    if (count <= 0) continue;
+    if (entry.kind === 'gold') goods.gold += count;
+    else if (entry.kind === 'resource' && entry.id) put(goods.resources, entry.id, count);
+    else if (entry.kind === 'mineral' && entry.id) put(goods.minerals, entry.id, count);
+    else if (entry.kind === 'part' && entry.id) put(goods.parts, entry.id, count);
+    else if (entry.kind === 'scroll' && entry.id) put(goods.scrolls, entry.id, count);
+    else if (entry.kind === 'material') {
+      for (let piece = 0; piece < count; piece++) {
+        const key = landPiece(level, rng, content);
+        if (key) put(goods.materials, key, 1);
+      }
+    } else if (entry.kind === 'herb' || entry.kind === 'fish' || entry.kind === 'crop') {
+      const into = entry.kind === 'herb' ? goods.herbs : goods.pantry;
+      if (entry.id) put(into, entry.id, count);
+      else {
+        // The others together: each known one by its share of them.
+        const list = entry.kind === 'herb' ? content.herbs : entry.kind === 'fish' ? content.fish : content.crops;
+        const perHour = entry.kind === 'herb' ? herbsPerHour : entry.kind === 'fish' ? fishPerHour : cropsPerHour;
+        const others = list.filter((/** @type {{ level: number }} */ good) => good.level <= craft).slice(0, -3);
+        const total = others.reduce((/** @type {number} */ sum, /** @type {any} */ good) => sum + perHour(good, craft, content), 0);
+        for (const good of others) put(into, good.id, whole((count * perHour(good, craft, content)) / total, rng));
+      }
+    }
+  }
+  if (extra.rare) {
+    const { rarity } = rng.weighted(extra.rare, (one) => one.share);
+    rarePiece(kind, rarity, level, rng, content, goods);
+  }
+  for (const item of extra.items ?? []) {
+    if (item.kind === 'scroll' && item.id) put(goods.scrolls, item.id, item.count);
+    else if (item.kind === 'herb' && item.id) put(goods.herbs, item.id, item.count);
+    else if (item.id) put(goods.pantry, item.id, item.count);
+  }
+  return goods;
+}
+
+// Whether goods hold nothing.
+/**
+ * @param {Goods} goods
+ */
+export const goodsEmpty = (goods) => goods.gold <= 0 && ['resources', 'materials', 'parts', 'minerals', 'herbs', 'pantry', 'scrolls'].every((key) => Object.keys(/** @type {Record<string, any>} */ (goods)[key]).length === 0);

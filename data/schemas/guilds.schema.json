@@ -29,7 +29,8 @@
     "ranks",
     "heroes",
     "lands",
-    "stall"
+    "stall",
+    "conquest"
   ],
   "properties": {
     "$comment": {
@@ -315,7 +316,7 @@
         "$comment": { "type": "string" },
         "texts": {
           "type": "object",
-          "required": ["beastFell", "guardianFell", "guardianLast", "trials", "seat", "warWon", "warLost", "warDraw", "joined", "rally", "heroes", "hero", "banner", "banners", "patron", "patronNone", "warden", "wardenFemale", "laboratory"],
+          "required": ["beastFell", "guardianFell", "guardianLast", "trials", "seat", "warWon", "warLost", "warDraw", "joined", "rally", "heroes", "hero", "banner", "banners", "patron", "patronNone", "warden", "wardenFemale", "laboratory", "conquestTaken", "conquestWon", "conquestLost", "conquestEnded"],
           "additionalProperties": { "type": "string", "minLength": 1 }
         }
       }
@@ -765,6 +766,165 @@
     },
     "fameChest": {
       "$ref": "#/definitions/fameChest"
+    },
+    "conquest": {
+      "description": "Podbój (1415–1428; src/server/conquest.js, src/client/guild-conquest.js): mapa Ziem Niczyich z dziewięcioma rodzajami terytoriów, liczby zasad i słowa strony. Za przełącznikiem CONQUEST, wyłączonym w grze, póki autor go nie włączy.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["art", "attacksPerDay", "maxHeld", "holdHours", "bonusHours", "protectionHours", "defenders", "guildsPerCopy", "minActive", "activeDays", "package", "kinds", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "art": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "attacksPerDay": { "type": "integer", "minimum": 1 },
+        "maxHeld": { "type": "integer", "minimum": 1 },
+        "holdHours": { "type": "number", "exclusiveMinimum": 0 },
+        "bonusHours": { "type": "number", "exclusiveMinimum": 0 },
+        "protectionHours": { "type": "number", "minimum": 0 },
+        "defenders": { "type": "integer", "minimum": 1 },
+        "guildsPerCopy": { "type": "integer", "minimum": 1 },
+        "minActive": { "type": "integer", "minimum": 1 },
+        "activeDays": { "type": "integer", "minimum": 1 },
+        "package": {
+          "type": "object",
+          "description": "A territory's loot for a member, an hour held, from the member's character level (1424 A).",
+          "additionalProperties": false,
+          "required": ["minutes", "topRarity", "materials", "parts", "scroll", "bonus"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "minutes": { "type": "number", "exclusiveMinimum": 0 },
+            "topRarity": { "enum": ["common", "rare", "unique", "epic", "legendary", "mythic", "divine"] },
+            "materials": { "type": "number", "exclusiveMinimum": 0 },
+            "parts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["count", "weights"],
+              "properties": {
+                "count": { "type": "number", "exclusiveMinimum": 0 },
+                "weights": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } }
+              }
+            },
+            "scroll": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "perHour"],
+              "properties": { "id": { "type": "string", "minLength": 1 }, "perHour": { "type": "number", "exclusiveMinimum": 0 } }
+            },
+            "bonus": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["hours", "best", "item", "rare"],
+              "properties": {
+                "hours": { "type": "number", "exclusiveMinimum": 0 },
+                "best": { "type": "integer", "minimum": 1 },
+                "item": { "type": "string", "minLength": 1 },
+                "rare": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["fromLevel", "rarities"],
+                    "properties": {
+                      "fromLevel": { "type": "integer", "minimum": 1 },
+                      "rarities": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "propertyNames": { "enum": ["common", "rare", "unique", "epic", "legendary", "mythic", "divine"] },
+                        "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "kinds": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "loot", "description", "monster", "attacks", "area"],
+            "properties": {
+              "id": { "enum": ["mine", "forest", "quarry", "forge", "altar", "treasury", "lake", "fields", "obelisk"] },
+              "name": { "type": "string", "minLength": 1 },
+              "loot": { "type": "string", "minLength": 1 },
+              "description": { "type": "string", "minLength": 1 },
+              "monster": { "type": "string", "minLength": 1, "description": "The territory's guardian, a creature of data/monsters.json (1425 A)." },
+              "attacks": { "type": "number", "exclusiveMinimum": 0, "description": "The guardian's HP in typical attacks for each active member, as the Wyprawa Gildii's guardian's." },
+              "rare": { "type": "boolean", "description": "The bonus after bonusHours is one rare piece (a material, a part or a gem)." },
+              "area": {
+                "type": "array",
+                "description": "The place on the 320 × 512 map: left, top, right, bottom; its plate stands under it.",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": { "type": "integer", "minimum": 0, "maximum": 512 }
+              }
+            }
+          }
+        },
+        "texts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title", "lead", "board", "places", "legend", "plate", "held", "attacksLeft", "newAttacks", "system", "yours", "heldSince", "ownSince", "endsIn", "shield",
+            "guardian", "level", "bar", "barLine", "race", "attack", "defenders", "defendersLead", "ownDefenders", "ownDefendersLead", "broken", "challenge", "brokenCount",
+            "kindTaken", "full", "shielded", "loot", "hourly", "gold", "landMaterials", "otherHerbs", "otherFish", "otherCrops", "perHour", "perDay", "levelNote", "bonus", "bonusRare", "rareLater", "bonusHours", "bonusReached", "bonusIn",
+            "summary", "slotFree", "slotFreeLine", "collected", "chests", "chestLine", "chestOpen", "noGuild", "how",
+            "barNew", "raceNone", "occupy", "emptied", "fightTitle", "echoGone", "chestBonus", "nothing", "raceOthers", "notQualified", "struck", "taken", "takenBack", "duelTitle", "duelWon", "duelLost", "duelDraw", "backTo", "opened", "goldCount", "raceForms", "errors"
+          ],
+          "properties": {
+            "legend": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["free", "ours", "theirs"],
+              "properties": { "free": { "type": "string", "minLength": 1 }, "ours": { "type": "string", "minLength": 1 }, "theirs": { "type": "string", "minLength": 1 } }
+            },
+            "plate": { "type": "string", "allOf": [{ "pattern": "\\{name\\}" }, { "pattern": "\\{count\\}" }, { "pattern": "\\{free\\}" }, { "pattern": "\\{ours\\}" }] },
+            "held": { "type": "string", "allOf": [{ "pattern": "\\{held\\}" }, { "pattern": "\\{max\\}" }] },
+            "attacksLeft": { "type": "string", "allOf": [{ "pattern": "\\{left\\}" }, { "pattern": "\\{perDay\\}" }] },
+            "heldSince": { "type": "string", "pattern": "\\{time\\}" },
+            "ownSince": { "type": "string", "pattern": "\\{time\\}" },
+            "endsIn": { "type": "string", "pattern": "\\{time\\}" },
+            "shield": { "type": "string", "pattern": "\\{time\\}" },
+            "guardian": { "type": "string", "pattern": "\\{name\\}" },
+            "level": { "type": "string", "pattern": "\\{level\\}" },
+            "barLine": { "type": "string", "allOf": [{ "pattern": "\\{hp\\}" }, { "pattern": "\\{max\\}" }] },
+            "brokenCount": { "type": "string", "allOf": [{ "pattern": "\\{broken\\}" }, { "pattern": "\\{total\\}" }] },
+            "full": { "type": "string", "pattern": "\\{max\\}" },
+            "loot": { "type": "string", "pattern": "\\{loot\\}" },
+            "levelNote": { "type": "string", "pattern": "\\{level\\}" },
+            "bonus": { "type": "string", "pattern": "\\{hours\\}" },
+            "bonusRare": { "type": "string", "pattern": "\\{odds\\}" },
+            "bonusHours": { "type": "string", "pattern": "\\{hours\\}" },
+            "bonusIn": { "type": "string", "pattern": "\\{time\\}" },
+            "chestLine": { "type": "string", "allOf": [{ "pattern": "\\{territory\\}" }, { "pattern": "\\{hours\\}" }] },
+            "raceOthers": { "type": "string", "allOf": [{ "pattern": "\\{count\\}" }, { "pattern": "\\{guilds\\}" }, { "pattern": "\\{percent\\}" }] },
+            "notQualified": { "type": "string", "allOf": [{ "pattern": "\\{count\\}" }, { "pattern": "\\{days\\}" }, { "pattern": "\\{active\\}" }] },
+            "struck": { "type": "string", "pattern": "\\{damage\\}" },
+            "taken": { "type": "string", "pattern": "\\{territory\\}" },
+            "takenBack": { "type": "string", "pattern": "\\{territory\\}" },
+            "duelTitle": { "type": "string", "pattern": "\\{name\\}" },
+            "duelWon": { "type": "string", "pattern": "\\{name\\}" },
+            "duelLost": { "type": "string", "pattern": "\\{name\\}" },
+            "duelDraw": { "type": "string", "pattern": "\\{name\\}" },
+            "backTo": { "type": "string", "pattern": "\\{name\\}" },
+            "opened": { "type": "string", "allOf": [{ "pattern": "\\{territory\\}" }, { "pattern": "\\{contents\\}" }] },
+            "goldCount": { "type": "string", "pattern": "\\{count\\}" },
+            "raceForms": { "description": "Odmiana „inna gildia” po liczbie: 1, 2–4, 5 i więcej.", "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } },
+            "errors": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["locked", "noGuild", "noTerritory", "held", "notHeld", "own", "noAttacks", "noDefender", "broken", "raced", "notQualified", "noChest", "claimed"],
+              "properties": { "locked": { "type": "string", "pattern": "\\{level\\}" }, "noGuild": { "type": "string", "minLength": 1 }, "noTerritory": { "type": "string", "minLength": 1 }, "held": { "type": "string", "minLength": 1 }, "notHeld": { "type": "string", "minLength": 1 }, "own": { "type": "string", "minLength": 1 }, "noAttacks": { "type": "string", "minLength": 1 }, "noDefender": { "type": "string", "minLength": 1 }, "broken": { "type": "string", "minLength": 1 }, "raced": { "type": "string", "minLength": 1 }, "notQualified": { "type": "string", "allOf": [{ "pattern": "\\{count\\}" }, { "pattern": "\\{days\\}" }] }, "noChest": { "type": "string", "minLength": 1 }, "claimed": { "type": "string", "minLength": 1 } }
+            },
+            "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+          },
+          "patternProperties": { "^(title|lead|board|places|newAttacks|system|yours|bar|race|attack|defenders|defendersLead|ownDefenders|ownDefendersLead|broken|challenge|kindTaken|shielded|hourly|gold|landMaterials|otherHerbs|otherFish|otherCrops|perHour|perDay|rareLater|bonusReached|summary|slotFree|slotFreeLine|collected|chests|chestOpen|noGuild|barNew|raceNone|occupy|emptied|fightTitle|echoGone|chestBonus|nothing)$": { "type": "string", "minLength": 1 } }
+        }
+      }
     }
   },
   "definitions": {
@@ -4416,13 +4576,14 @@
               "name": { "type": "string", "minLength": 1 },
               "art": { "description": "Obrazek miejsca: guild-board/<art>.png, a Kąciny guild/<art>.png.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
               "parts": {
-                "description": "Części strony Gildii w tym miejscu, po kolei: id zakładek (tabs), siege (Oblężenie Grodów) i shrine (Kącina).",
+                "description": "Części strony Gildii w tym miejscu, po kolei: id zakładek (tabs), siege (Oblężenie Grodów), shrine (Kącina) i conquest (Podbój, 1434 A, tylko z CONQUEST).",
                 "type": "array",
                 "minItems": 1,
                 "uniqueItems": true,
-                "items": { "enum": ["guild", "seat", "expedition", "beast", "trials", "requests", "exchange", "chest", "stall", "war", "siege", "shrine"] }
+                "items": { "enum": ["guild", "seat", "expedition", "beast", "trials", "requests", "exchange", "chest", "stall", "war", "siege", "shrine", "conquest"] }
               },
-              "line": { "type": "string", "minLength": 1 }
+              "line": { "type": "string", "minLength": 1 },
+              "lineConquest": { "description": "Linijka miejsca, gdy jest w nim Podbój (CONQUEST włączone).", "type": "string", "minLength": 1 }
             }
           }
         },
@@ -4431,7 +4592,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["siege", "shrine"],
-          "properties": { "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" }, "war": { "$ref": "#/definitions/text" } }
+          "properties": { "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" }, "war": { "$ref": "#/definitions/text" }, "conquest": { "$ref": "#/definitions/text" } }
         },
         "texts": { "$ref": "#/definitions/texts" }
       }
@@ -4659,7 +4820,7 @@
           "required": ["below", "rarity", "item"],
           "properties": { "below": { "type": "integer", "minimum": 1 }, "rarity": { "type": "string", "minLength": 1 }, "item": { "type": "string", "minLength": 1 } }
         },
-        "parts": { "description": "Za co członek dostaje skrzynię: części Gildii, w których zrobił coś w minionym tygodniu.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege"] } },
+        "parts": { "description": "Za co członek dostaje skrzynię: części Gildii, w których zrobił coś w minionym tygodniu.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "conquest"] } },
         "texts": { "$ref": "#/definitions/texts" }
       }
     }

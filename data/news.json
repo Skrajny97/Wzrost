@@ -2195,6 +2195,11 @@
       "id": "0.6.15",
       "title": "Wersja 0.6.15",
       "body": "- Stajnia: lepszego wierzchowca kupisz od razu, bez słabszych. Koń wierzchowy kosztuje teraz 32 500 zł, a Rumak 182 500 zł. Gdy masz już wierzchowca, Mirosław bierze go w rozliczeniu, więc z Koniem wierzchowym Rumak dalej kosztuje 150 000 zł."
+    },
+    {
+      "id": "0.6.16",
+      "title": "Wersja 0.6.16",
+      "body": "- Podbój: w Namiocie Wojennym gildii jest nowa część „Podbój” z mapą Ziem Niczyich. Wolne terytorium zdobywa gildia, która pierwsza zbije pasek jego strażnika, a cudze odbija się, łamiąc echa jego obrońców.\n- Za każdą godzinę władania terytorium każdy członek gildii zgarnie jego łup w Skrzyni Podboju, a za 12 godzin z rzędu także premię.\n- Każda postać ma 3 ataki Podboju dziennie. Atakiem Podboju robisz też coś dla gildii, więc liczy się do Skrzyni Sławy."
     }
   ]
 }

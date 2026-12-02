@@ -25,7 +25,12 @@
 //     and quests all done;
 //   - an active guild: the Bestia Gildii and every guardian of the Wyprawa
 //     Gildii fall each week, every threshold of the Próby Gildii reached,
-//     the Kram's item bought each week, a war league won now and then;
+//     the Kram's item bought each week, a war league won now and then; in
+//     Podbój (where CONQUEST is on) the three territories with a rare
+//     bonus piece, the Ołtarz Pradawnych, the Kuźnia Runiczna and the
+//     Kopalnia, held every hour of the day, the bonus each day (the most
+//     Podbój can bring: a hold is 24 hours, the territory then the
+//     System's again till a guild beats its guardian);
 //   - the Osada: two companions (one in three works in Rzemiosło), friends
 //     with the residents who give materials;
 //   - the Awatar Systemu digs 8 hours a day at the character's level;
@@ -60,6 +65,7 @@ export const ASSUMPTIONS = {
   guildMembers: 10,
   warItemsPerWeek: 3,
   warWeeksWon: 0.25,
+  conquestHours: 24,
   companions: 2,
   miningHours: 8,
   salvage: true,
@@ -390,6 +396,38 @@ function guildWars(player, assumptions, content) {
   return { 'guild-wars': source };
 }
 
+// Podbój (conquest.js; 1424 A): the guild holds the Ołtarz Pradawnych,
+// the Kuźnia Runiczna and the Kopalnia `conquestHours` a day each, so each
+// member gets their hours' packages at the character's level (the
+// Ołtarz's pieces of the land's ordinary creatures at their own rarity, each
+// place of the land alike, as conquestChest draws them; the Kuźnia's parts;
+// the Kopalnia's gems) and, held bonusHours in a row, one rare piece of
+// each a day (conquestRareOdds).
+function conquest(player, assumptions, content) {
+  const source = empty();
+  const rules = content.guilds.conquest;
+  const hours = assumptions.conquestHours ?? 0;
+  if (!rules || hours <= 0) return { conquest: source };
+  const hourly = (kind) => engine.conquestHourly(kind, player.level, player.classLevel, content);
+  const altar = hourly('altar').reduce((sum, entry) => sum + entry.count, 0) * hours;
+  const places = content.regionsById[player.area.regionId]?.areas ?? [];
+  for (const place of places) {
+    const weights = engine.placeMaterialWeights(place, player.level, content);
+    const total = weights.reduce((sum, one) => sum + one.weight, 0);
+    for (const { monsterId, weight } of weights) add(source.materials, content.materialsByMonster[monsterId].rarity, (altar * weight) / total / places.length);
+  }
+  for (const entry of hourly('forge')) add(source.parts, content.partsById[entry.id].rarity, entry.count * hours);
+  for (const entry of hourly('mine')) {
+    const mineral = content.mineralsById[entry.id];
+    if (mineral?.kind === 'gem') add(source.gems, mineral.rarity, entry.count * hours);
+  }
+  if (hours >= rules.bonusHours) {
+    const odds = Object.fromEntries(engine.conquestRareOdds(player.level, content).map(({ rarity, share }) => [rarity, share]));
+    for (const kind of ['materials', 'parts', 'gems']) addOdds(source[kind], odds, 1);
+  }
+  return { conquest: source };
+}
+
 // The narrator's quests (quests.js): a part reward in one of every
 // rewards.weights of the quests, of the level band's part (or its odds),
 // and the weekly chest's item.
@@ -505,6 +543,7 @@ export function lootFlowAt(level, content, assumptions = ASSUMPTIONS) {
     ...guildTrials(player, assumptions, content),
     ...guildStall(player, assumptions, content),
     ...guildWars(player, assumptions, content),
+    ...conquest(player, assumptions, content),
     ...quests(player, assumptions, content),
     ...residents(player, assumptions, content),
     ...companions(player, assumptions, content),
