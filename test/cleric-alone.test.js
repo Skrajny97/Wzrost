@@ -10,14 +10,30 @@
 // the Wieża Solo at Weles (floor 150) while the others reach the class
 // level's top floor. A form of these lines now deals creatures more damage
 // when nobody stands on its side (the trait's `alone`), and nowhere else:
-// not beside companions or a Drużyna, not in the Arena or the guild wars.
+// not beside companions or a Drużyna, not in the Arena or the guild wars,
+// and not on the Postrach Krainy and the Bestia Gildii (1407 B: „bez Bestii
+// Gildii. Samotność działa na wyprawach i w Wieżach, czyli tam, skąd
+// przyszła skarga”).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 
-import { arenaDuel, createRng, monsterCombatant, playerCombatant, simulateFight, towerFight } from '../src/engine/index.js';
-import { playerOf } from '../tools/difficulty-sim.mjs';
+import {
+  arenaDuel,
+  bandLevel,
+  beastLairs,
+  createRng,
+  guildBeastFight,
+  monsterCombatant,
+  playerCombatant,
+  simulateFight,
+  simulateHunt,
+  towerFight,
+  worldBossBands,
+  worldBossFight,
+} from '../src/engine/index.js';
+import { newestArea, playerOf, withArea } from '../tools/difficulty-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
 
@@ -74,8 +90,8 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     for (const one of forms) assert.equal(one.classId, 'cleric', one.id);
     for (const [id, share] of Object.entries(SHARES)) {
       const percent = Math.round(share * 100);
-      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń.`), id);
-      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures.`), id);
+      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń, poza Postrachem Krainy i Bestią Gildii.`), id);
+      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures, except the World Boss and the Guild Beast.`), id);
     }
     // The Inkwizytor's line fights well alone already, and the first forms too.
     for (const id of ['healer', 'inquisitor', 'priest', 'grand-inquisitor', 'demon-slayer', 'heaven-avenger', 'heaven-sword']) assert.equal(content.evolutionsById[id].trait.params.alone, undefined, id);
@@ -126,6 +142,59 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
         assert.ok(SHARES[playerOf('realistic', classId, level, content, 0, path).character.evolution], `${path} ${level}`);
         assert.deepEqual(now, duel(without), `${path} ${level} ${rival}`);
       }
+    }
+  });
+
+  test('alone on the Postrach Krainy and the Bestia Gildii nothing changes; in the Wieża Solo and on an exploration it does (1407 B)', () => {
+    // The Święty and the Prorok of level 254 and the Archanioł of level 300,
+    // the realistic player alone, each fight with and without `alone`.
+    const said = (lines) => lines.some((line) => /Bez nikogo u boku/.test(line ?? ''));
+    const firstBlow = (events) => events.find((event) => event.actor === 'a0' && (event.kind === 'hit' || event.kind === 'crit') && String(event.target).startsWith('e'));
+    for (const [path, level] of [[null, 254], ['blessing', 254], [null, 300]]) {
+      const one = (data) => {
+        const { character, equipped } = playerOf('realistic', 'cleric', level, data, 0, path);
+        return { character, equipped, name: 'Kleryk' };
+      };
+      const form = one(content).character.evolution;
+      const share = SHARES[form];
+      assert.ok(share, form);
+      // The Bestia Gildii: a lair's champion with HP to spare.
+      const lair = beastLairs(content)[3];
+      const beast = { monsterId: lair.champion, areaId: lair.id, level, hp: 1e9, maxHp: 1e9 };
+      const onBeast = (data, extra = {}) => guildBeastFight({ ...one(data), beast, seed: `alone-beast:${form}`, ...extra }, data);
+      assert.deepEqual(onBeast(content), onBeast(without), `the Bestia Gildii: ${form}`);
+      assert.ok(!said(onBeast(content).log), form);
+      // A guardian of the Wyprawa Gildii is fought the same way, but is no
+      // Bestia: there the form is alone as anywhere else.
+      const guardian = onBeast(content, { soloBonus: true });
+      assert.ok(said(guardian.log), form);
+      assert.ok(guardian.damage > onBeast(without, { soloBonus: true }).damage, `the guardian: ${form}`);
+      // The Postrach Krainy of the level's band, attacked alone.
+      const bands = worldBossBands(content);
+      const band = bands.find((each) => level <= each.maxLevel) ?? bands.at(-1);
+      const boss = { id: band.boss.id, region: band.region, level: bandLevel(band, level), hp: 1e12, maxHp: 1e12 };
+      const onBoss = (data) => worldBossFight({ ...one(data), boss, seed: `alone-boss:${form}` }, data);
+      assert.deepEqual(onBoss(content), onBoss(without), `the Postrach Krainy: ${form}`);
+      assert.ok(!said(onBoss(content).log), form);
+      // The Wieża Solo: the same floor and draws, the share more from the first blow.
+      const climb = (data) => towerFight({ ...one(data), floor: 150, seed: `alone-floor:${form}` }, data).fights[0].events;
+      const [now, then] = [climb(content), climb(without)];
+      assert.ok(said(now.map((event) => event.text)) && !said(then.map((event) => event.text)), `the Wieża Solo: ${form}`);
+      assert.equal(firstBlow(now).t, firstBlow(then).t, form);
+      assert.ok(Math.abs(firstBlow(now).damage - firstBlow(then).damage * (1 + share)) <= 1 + share, `the Wieża Solo: ${form}`);
+      // An exploration without companions of the newest place: its first
+      // fight says it and strikes the share harder.
+      const area = newestArea(level, content);
+      const explore = (data) => {
+        const { character, equipped, name } = one(data);
+        const local = withArea(area, data);
+        const hp = playerCombatant({ character, equipped, name, area }, local).maxHp;
+        return simulateHunt({ character, equipped, hp, name, areaId: area.id, minutes: 60, seed: `alone-hunt:${form}` }, local).fights[0].events;
+      };
+      const [walk, before] = [explore(content), explore(without)];
+      assert.ok(said(walk.map((event) => event.text)) && !said(before.map((event) => event.text)), `the exploration: ${form}`);
+      assert.equal(firstBlow(walk).t, firstBlow(before).t, form);
+      assert.ok(Math.abs(firstBlow(walk).damage - firstBlow(before).damage * (1 + share)) <= 1 + share, `the exploration: ${form}`);
     }
   });
 

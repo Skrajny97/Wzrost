@@ -385,7 +385,8 @@ export async function attackGuildGuardian(context) {
   // The Encyklopedia's trophy against the guardian's creature counts.
   const trophies = trophiesFor(player, now, [guardian.monster_id]);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const fight = guildBeastFight({ character: engineCharacter(row), equipped: equippedItems(player), name: row.name, beast: engineGuardian(guardian), seed, trophies, power: plan.power }, content());
+  // The guardian is no Bestia: the Kleryk's Samotność counts (soloBonus).
+  const fight = guildBeastFight({ character: engineCharacter(row), equipped: equippedItems(player), name: row.name, beast: engineGuardian(guardian), seed, trophies, power: plan.power, soloBonus: true }, content());
   const stages = expeditionStages(content());
   // A card the fight may leave (903, cards.js), from the attack's seed.
   const card = await guildCard(db, row, seed);
