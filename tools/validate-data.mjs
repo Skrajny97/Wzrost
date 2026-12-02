@@ -2153,7 +2153,7 @@ function checkTowers(data) {
 
 // The Portale Systemu (src/engine/portals.js): each portal has an id of
 // its own and pays what it says: gold alone, or a camp resource or a part
-// that exists, or materials.
+// that exists, or materials, from where (from) only of a portal of materials.
 function checkPortals(data) {
   const errors = [];
   const resources = new Set(data.resources.map((resource) => resource.id));
@@ -2164,6 +2164,7 @@ function checkPortals(data) {
     ids.add(portal.id);
     if ((portal.loot === 'resource') !== (portal.resource !== undefined) || (portal.resource !== undefined && !resources.has(portal.resource))) errors.push(`portals.json: portal ${portal.id}: zasób tylko w portalu zasobu, i znany`);
     if ((portal.loot === 'part') !== (portal.part !== undefined) || (portal.part !== undefined && !parts.has(portal.part))) errors.push(`portals.json: portal ${portal.id}: część tylko w portalu części, i znana`);
+    if (portal.from !== undefined && portal.loot !== 'material') errors.push(`portals.json: portal ${portal.id}: from tylko w portalu materiałów`);
   }
   return errors;
 }

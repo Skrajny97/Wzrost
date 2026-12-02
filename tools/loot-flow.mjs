@@ -31,8 +31,17 @@
 //   - the Awatar Systemu digs 8 hours a day at the character's level;
 //   - every item of the day goes to the Stół rozbiórki (its parts).
 //
+// The Portale beyond that day (2.12.2026; the author: „trzeba zrewidować
+// Portale - czy nie dropią za dużo legendarnych, mitycznych i boskich
+// materiałów i części”): the Portal Materiałów held on the stage up to the
+// level whose sweeps pay the most legendary or rarer pieces (portalHeld: a
+// sweep pays the highest stage won), a series from stage 1 ("Do oporu" of a
+// character new to the portals, once: portalSeriesLoot), and the largest
+// share of legendary or rarer pieces of a stage (portalTopStage).
+//
 //   node tools/loot-flow.mjs                  the four levels, every source
 //   node tools/loot-flow.mjs --levels 100,300 other levels
+//   node tools/loot-flow.mjs --portals        the Portale's views instead
 //   node tools/loot-flow.mjs --json           the numbers as JSON
 
 import { fileURLToPath } from 'node:url';
@@ -510,6 +519,61 @@ export function lootFlowAt(level, content, assumptions = ASSUMPTIONS) {
   return { level, classLevel: player.classLevel, area: player.area.id, sources, total };
 }
 
+// ---------------------------------------------------------------- the Portale
+
+// The rarities from legendary up, which the Portale's views count.
+const topRarities = (content) => content.rarities.slice(content.rarities.findIndex((rarity) => rarity.id === 'legendary')).map((rarity) => rarity.id);
+
+// The share of a piece of `portal` on `stage` that comes out legendary or
+// rarer (portalPieceOdds).
+export function portalTopShare(portal, stage, content) {
+  const odds = engine.portalPieceOdds(portal, stage, content);
+  return topRarities(content).reduce((sum, rarity) => sum + (odds[rarity] ?? 0), 0);
+}
+
+// The stage up to `level` (and the last stage) of `portal` whose pieces
+// come out legendary or rarer most often, with that share.
+export function portalTopStage(portal, level, content) {
+  let best = { stage: 1, share: -1 };
+  for (let stage = 1; stage <= Math.min(level, content.portals.maxStage); stage++) {
+    const share = portalTopShare(portal, stage, content);
+    if (share > best.share + 1e-12) best = { stage, share };
+  }
+  return best;
+}
+
+// The Portal Materiałów held by a player of `level`: no new stage won, its
+// sweeps each day on the stage up to its level whose sweeps pay the most
+// legendary or rarer pieces (a sweep pays the highest stage won):
+// { stage, materials } a day, by rarity.
+export function portalHeld(level, content) {
+  const portal = engine.portalById('materials', content);
+  const { classLevel } = playerAt(level, content);
+  let best = { stage: 1, top: -1, materials: {} };
+  for (let stage = 1; stage <= Math.min(level, content.portals.maxStage); stage++) {
+    const materials = {};
+    addOdds(materials, engine.portalPieceOdds(portal, stage, content), engine.portalAmount(portal, stage, false, content, classLevel) * content.portals.sweeps.perDay);
+    const top = topRarities(content).reduce((sum, rarity) => sum + (materials[rarity] ?? 0), 0);
+    if (top > best.top + 1e-12) best = { stage, top, materials };
+  }
+  return { stage: best.stage, materials: best.materials };
+}
+
+// A series from stage `from` up to `level` in the Portal Materiałów and the
+// Portal Części, each stage's first win: what a character new to the
+// portals (or back to them) gets once, { materials, parts } by rarity.
+export function portalSeriesLoot(level, content, from = 1) {
+  const { classLevel } = playerAt(level, content);
+  const loot = { materials: {}, parts: {} };
+  for (const portal of content.portals.portals) {
+    if (portal.loot !== 'material' && portal.loot !== 'part') continue;
+    for (let stage = from; stage <= Math.min(level, content.portals.maxStage); stage++) {
+      addOdds(portal.loot === 'material' ? loot.materials : loot.parts, engine.portalPieceOdds(portal, stage, content), engine.portalAmount(portal, stage, true, content, classLevel));
+    }
+  }
+  return loot;
+}
+
 // ---------------------------------------------------------------- the table
 
 const pad = (text, width) => String(text).padStart(width);
@@ -529,11 +593,38 @@ export function printFlow(flow, content) {
   return lines.join('\n');
 }
 
+// The Portale's views at `flow`'s level: the day's (the table's row), the
+// whole day's of every source, the Portal Materiałów held, a series from
+// stage 1, and the largest share of legendary or rarer pieces of a stage;
+// the last column the legendary or rarer pieces together.
+export function printPortals(flow, content) {
+  const rarities = content.rarities.map((rarity) => rarity.id);
+  const top = topRarities(content);
+  const row = (label, counts) => `    ${label}`.padEnd(34) + rarities.map((rarity) => pad(number(counts[rarity]), 8)).join('') + pad(number(top.reduce((sum, rarity) => sum + (counts[rarity] ?? 0), 0)), 9);
+  const held = portalHeld(flow.level, content);
+  const series = portalSeriesLoot(flow.level, content);
+  const lines = [`Poziom ${flow.level}, Portale (klasa ${flow.classLevel})`];
+  for (const kind of ['materials', 'parts']) {
+    lines.push(`  ${kind}`.padEnd(34) + rarities.map((rarity) => pad(rarity.slice(0, 6), 8)).join('') + pad('legend+', 9));
+    lines.push(row('portale, dzień', flow.sources.portals[kind]));
+    lines.push(row('wszystkie źródła, dzień', flow.total[kind]));
+    if (kind === 'materials') lines.push(row(`trzymany na stopniu ${held.stage}, dzień`, held.materials));
+    lines.push(row(`seria 1–${Math.min(flow.level, content.portals.maxStage)}, raz`, series[kind]));
+  }
+  const share = (id) => {
+    const best = portalTopStage(engine.portalById(id, content), flow.level, content);
+    return `${(best.share * 100).toFixed(best.share < 0.01 ? 3 : 1)}% (stopień ${best.stage})`;
+  };
+  lines.push(`  najwięcej legendarnych i rzadszych na sztukę: materiały ${share('materials')}, części ${share('parts')}`);
+  return lines.join('\n');
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const content = engine.buildContent(loadData());
   const at = process.argv.indexOf('--levels');
   const levels = at > 0 ? process.argv[at + 1].split(',').map(Number) : LEVELS;
   const flows = levels.map((level) => lootFlow(level, content));
   if (process.argv.includes('--json')) console.log(JSON.stringify(flows, null, 1));
+  else if (process.argv.includes('--portals')) console.log(flows.map((flow) => printPortals(flow, content)).join('\n\n'));
   else console.log(flows.map((flow) => printFlow(flow, content)).join('\n\n'));
 }

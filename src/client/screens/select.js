@@ -6,7 +6,7 @@
 // on meanwhile. The characters stand in the order their busts have over the
 // Postać tab on this device (character-order.js, 20.11.2026).
 
-import { portraitSprite } from '../art.js';
+import { formShown, portraitSprite } from '../art.js';
 import { orderedCharacters } from '../character-order.js';
 import { classArt } from '../class-art.js';
 import { $, fill, h, icon } from '../dom.js';
@@ -29,8 +29,11 @@ function doing(activity) {
   return `${what} · ${activity.finished ? t('raport gotowy') : t('do {time}', { time: timeFormat.format(new Date(activity.endsAt)) })}`;
 }
 
+// A character's bust in the outfit or the look of evolution it wears (art.js
+// formShown): the account's characters, the Arena's rivals, a guild's
+// members and fighters in the Wojna.
 export const bust = (character) =>
-  portraitSprite(character.classId, character.appearance, { bust: true, skin: character.skin, evolution: character.evolution, outfit: character.outfit }) ??
+  portraitSprite(character.classId, character.appearance, { bust: true, skin: character.skin, evolution: formShown(character), outfit: character.outfit }) ??
   classArt(character.classId) ??
   icon(CLASS_ICONS[character.classId] ?? 'person', { size: 26 });
 

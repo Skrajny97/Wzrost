@@ -16,13 +16,29 @@
 // genders with one purchase (the author: "Niech kupno przedmiotu
 // kosmetycznego odblokowuje wersję i męską i żeńską").
 //
+// A look of evolution (`form`; the author, 2.12.2026: „Skórki powinno się
+// móc dowolnie wyłączać i przełączać jeśli są kupione”, „chodzi także o te
+// które uzyskujemy w trakcie ewolucji”): after its first evolution a
+// character may wear, for free and at will, the look of its class from
+// before it or of any form of its evolution's line up to the one it has now
+// (formLooks), in the Skórki tab. Only the look: its portrait, walk, ride
+// and fight figure, never the name of its class, its stats or its skills.
+// One look at a time: an outfit worn takes off the look of evolution, and a
+// look of evolution the outfit (afterWearing); with neither the character
+// shows its current form.
+//
 // Stored state (characters.cosmetics): {"owned": [ids], "frame": id,
 // "background": id, "mountSkin": id, "aura": id, "trail": id, "pet": id,
-// "outfit": id, "nameFromFrame": true}.
+// "outfit": id, "form": id, "nameFromFrame": true}; `form` is the id of the
+// class (its look before the first evolution) or of an evolution of its
+// line, none for its current form's.
+
+import { evolutionLine, evolutionName } from './evolutions.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, kind: string, price: number, classId?: string, nameColor?: string, event?: string, season?: string }} Cosmetic An entry of data/cosmetics.json. */
 /** @typedef {{ code: string, message: string }} Block */
+/** @typedef {{ classId: string, evolution?: string | null, appearance?: string | null }} Wearer A character as its looks of evolution take it. */
 
 // The places a cosmetic is worn in, one of each kind at a time.
 export const COSMETIC_KINDS = ['frame', 'background', 'mountSkin', 'aura', 'trail', 'pet', 'outfit'];
@@ -60,8 +76,80 @@ export function cosmeticsOf(stored, content) {
     trail: worn('trail'),
     pet: worn('pet'),
     outfit: worn('outfit'),
+    // The look of evolution worn, a class's or an evolution's id the data
+    // has; whether it is one of the character's own, formWorn says.
+    form: knownForm(stored?.form, content) ? stored?.form : null,
     nameFromFrame: stored?.nameFromFrame === true,
   };
+}
+
+// Whether `id` names a class or an evolution of the data.
+/**
+ * @param {unknown} id
+ * @param {Content} content
+ * @returns {id is string}
+ */
+const knownForm = (id, content) => typeof id === 'string' && (Object.hasOwn(content.classesById ?? {}, id) || Object.hasOwn(content.evolutionsById ?? {}, id));
+
+// The looks of evolution the character has: its class's own, by the class's
+// id, and each form of its evolution's line, the first evolution first and
+// the one it has now last; none before its first evolution.
+/**
+ * @param {Wearer} character
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function formLooks(character, content) {
+  const line = evolutionLine(character, content);
+  return line.length > 0 ? [character.classId, ...line.map((evolution) => evolution.id)] : [];
+}
+
+// The look of evolution the character wears: its class's or an earlier
+// form's id, while that is still one of its looks (a form of the line it
+// has now: the Pustelnik's change of evolution or an evolution undone on the
+// test version may leave another stored), else null: its current form's.
+/**
+ * @param {Record<string, any> | null | undefined} stored
+ * @param {Wearer} character
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export function formWorn(stored, character, content) {
+  const form = stored?.form;
+  if (typeof form !== 'string' || form === character.evolution) return null;
+  return formLooks(character, content).includes(form) ? form : null;
+}
+
+// The looks of evolution as the Skórki tab shows them, in the line's
+// order: each with its name for the character's look (a woman's where the
+// evolution has one) and the class level its evolution came at, null for
+// the class's own.
+/**
+ * @param {Wearer} character
+ * @param {Content} content
+ * @returns {{ id: string, name: string, level: number | null }[]}
+ */
+export function formLooksView(character, content) {
+  const levels = content.balance.progression.classEvolutionLevels;
+  return formLooks(character, content).map((id) => {
+    const evolution = content.evolutionsById[id];
+    return evolution
+      ? { id, name: evolutionName(evolution, character.appearance), level: levels[(evolution.stage ?? 1) - 1] ?? null }
+      : { id, name: content.classesById[id].name, level: null };
+  });
+}
+
+// How the character looks wherever its portrait or figure shows: the
+// outfit it wears (skórka) and its look of evolution, at most one of them.
+/**
+ * @param {Record<string, any> | null | undefined} stored
+ * @param {Wearer} character
+ * @param {Content} content
+ * @returns {{ outfit: string | null, form: string | null }}
+ */
+export function wornLook(stored, character, content) {
+  const { outfit } = cosmeticsOf(stored, content);
+  return { outfit, form: outfit ? null : formWorn(stored, character, content) };
 }
 
 // Why the character, with its Punkty Systemu, its Stajnia's mount (null for
@@ -93,21 +181,45 @@ export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season
 }
 
 // Why the character cannot wear the cosmetic `id` as its `kind` now (null
-// takes off what is worn there), as { code, message }, or null.
+// takes off what is worn there), as { code, message }, or null. The kind
+// "form" is a look of evolution (formLooks), one of the character's own.
 /**
  * @param {string} kind
  * @param {unknown} id
  * @param {Record<string, any> | null | undefined} stored
  * @param {Content} content
+ * @param {Wearer | null} [character]
  * @returns {Block | null}
  */
-export function wearBlock(kind, id, stored, content) {
+export function wearBlock(kind, id, stored, content, character = null) {
+  if (kind === 'form') {
+    if (id === null) return null;
+    return typeof id === 'string' && character && formLooks(character, content).includes(id) ? null : { code: 'invalid_form', message: 'Ta postać nie ma takiego wyglądu.' };
+  }
   if (!COSMETIC_KINDS.includes(kind)) return { code: 'invalid_kind', message: 'Nie ma takiego miejsca na przedmiot.' };
   if (id === null) return null;
   const item = itemOf(id, content);
   if (!item || item.kind !== kind) return { code: 'invalid_cosmetic', message: 'Nie ma takiego przedmiotu.' };
   if (!cosmeticsOf(stored, content).owned.includes(item.id)) return { code: 'not_owned', message: 'Najpierw kup ten przedmiot.' };
   return null;
+}
+
+// What the character stores after it wears `id` as `kind` (wearBlock
+// allows it; null takes off what is worn there): one look at a time, so an
+// outfit takes off the look of evolution, and a look of evolution the
+// outfit. Its current form's look is the one worn without any: worn, it is
+// kept as none, so after a further evolution the character shows its new
+// form, while an earlier form's look stays, still one of its own.
+/**
+ * @param {string} kind
+ * @param {string | null} id
+ * @param {Record<string, any>} stored
+ * @param {Wearer} character
+ * @returns {Record<string, any>}
+ */
+export function afterWearing(kind, id, stored, character) {
+  if (kind === 'form') return { ...stored, form: id === character.evolution ? null : id, ...(id !== null && { outfit: null }) };
+  return { ...stored, [kind]: id, ...(kind === 'outfit' && id !== null && { form: null }) };
 }
 
 // The colour of the character's name: its frame's, while it wears one and

@@ -19,7 +19,7 @@
     },
     "materials": {
       "name": "Material Portal",
-      "description": "A gate to the creatures' lairs. Win to collect the materials of the stage's creatures."
+      "description": "A gate to the creatures' lairs. Win to collect the materials of creatures from the stage and nearby stages."
     },
     "parts": {
       "name": "Parts Portal",

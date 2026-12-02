@@ -41,7 +41,7 @@
 // and its match on the same table as Szczęsny's. A match is played at its
 // own table: elsewhere the panel says where it waits.
 
-import { areaArtUrl, monsterSprite, placeArt, portraitSprite, residentBust } from './art.js';
+import { areaArtUrl, formShown, monsterSprite, placeArt, portraitSprite, residentBust } from './art.js';
 import { effectBlow, effectHint, effectMarks, effectsSection, rivalEffectLine, roundEffects } from './card-effects.js';
 import { liveMatch, mountDuel, onLiveMatch } from './card-duel.js';
 import { createCardsFx, fxDroppedCards } from './cards-fx.js';
@@ -688,7 +688,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
     return h(
       'section',
       { class: `card cards-hero${compact ? ' cards-hero--compact' : ''}`, 'data-guide': 'cards-hero' },
-      h('span', { class: 'cards-hero-portrait' }, portraitSprite(hero.classId, hero.appearance, { bust: true, skin: hero.skin, evolution: hero.evolution ?? undefined }) ?? icon(hero.classId, { size: 40 })),
+      h('span', { class: 'cards-hero-portrait' }, portraitSprite(hero.classId, hero.appearance, { bust: true, skin: hero.skin, evolution: formShown(hero), outfit: hero.outfit }) ?? icon(hero.classId, { size: 40 })),
       h(
         'div',
         { class: 'cards-hero-text' },

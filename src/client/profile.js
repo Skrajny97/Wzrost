@@ -14,6 +14,7 @@
 // in the line of the chat it was opened from (`mention`,
 // screens/community.js), else in the Globalny's in the Społeczność.
 
+import { formShown } from './art.js';
 import { friendsSeen, wantConversation, wantMention } from './chat-news.js';
 import { portraitBox } from './cosmetics.js';
 import { h, icon } from './dom.js';
@@ -37,7 +38,8 @@ export async function openProfile(name, { onChange, mention } = {}) {
     h(
       'div',
       { class: 'profile-head' },
-      portraitBox(profile, { frame: profile.frame, background: profile.background, aura: profile.aura, pet: profile.pet }, 'profile-portrait'),
+      // In the outfit or the look of evolution it wears (art.js formShown).
+      portraitBox({ ...profile, evolution: formShown(profile) }, { frame: profile.frame, background: profile.background, aura: profile.aura, pet: profile.pet }, 'profile-portrait'),
       h(
         'div',
         { class: 'profile-title' },

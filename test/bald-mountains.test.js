@@ -10,7 +10,19 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { createRng, monsterCombatant, playerCombatant, simulateFight, towerFloor } from '../src/engine/index.js';
+import {
+  championEncounter,
+  createRng,
+  eliteEncounter,
+  encounterCombatants,
+  exploreStrength,
+  monsterCombatant,
+  playerCombatant,
+  simulateFight,
+  simulateHunt,
+  towerFloor,
+} from '../src/engine/index.js';
+import { GEAR_SETS, companionsOf, playerOf, roadKit, withArea } from '../tools/difficulty-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
 
@@ -204,5 +216,71 @@ describe('the blows at the whole line of the Łysogóry', () => {
       assert.equal(encounter.champion, true);
       assert.ok(encounter.members.some((member) => member.monsterId === champion && member.champion), champion);
     }
+  });
+});
+
+// The champion of Gołoborza against its elite in Kamienny Tron. A moderator
+// (poz. 196), 2.12.2026: „czempion z Kamienny Tron to cienias w porównaniu
+// do elity”, „elita złoży cały mój team a czempion nawet 1 z nas nie jest w
+// stanie zabić”. The Gryf strikes the one standing furthest back with a
+// blow above a member's HP and a bleeding no armour keeps off; the Stolem,
+// with three and a half times the Gryf's HP, struck with half its blow,
+// which armour cut to a third of a member's HP, so a party that heals,
+// slows or freezes it hardly lost anyone to it (with companions a member
+// fell in 14% of its fights and in 18.5% of the Gryf's: 15 forms of the
+// realistic player of tools/difficulty-sim.mjs at level 196, 200 fights
+// each). Since then it strikes nearly as hard as the Gryf, with less HP
+// (damageFactor 0.684 → 1.2, hpFactor 2.374 → 1.45): about as hard to beat
+// as before, and it fells more members than the Gryf, 0.28 a fight against
+// 0.22.
+describe('the champion of Kamienny Tron against the elite of Gołoborza', () => {
+  const place = content.areasById['stone-throne'];
+  const LEVEL = 196;
+
+  test('the Stolem strikes nearly as hard as the Gryf, and still has twice its HP', () => {
+    const { classLevel } = playerOf('realistic', 'warrior', LEVEL, content).character;
+    const strength = exploreStrength(place, LEVEL, content, false, { classLevel, players: 1 });
+    const [gryf] = encounterCombatants(eliteEncounter(place, content), content, { strength, classLevel });
+    const [stolem] = encounterCombatants(championEncounter(place, content), content, { strength, classLevel });
+    assert.deepEqual([gryf.monsterId, stolem.monsterId], ['griffin', 'stolem']);
+    const blow = (unit) => ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale;
+    // Before: half the Gryf's blow and 3.45 times its HP.
+    assert.ok(blow(stolem) >= 0.8 * blow(gryf), `${Math.round(blow(stolem))} against ${Math.round(blow(gryf))}`);
+    assert.ok(stolem.maxHp >= 2 * gryf.maxHp, `${stolem.maxHp} against ${gryf.maxHp}`);
+  });
+
+  test('with companions, the Stolem fells the members of the party at least as often as the Gryf', () => {
+    // The realistic player of each class with its two companions, 40 single
+    // fights with each at full HP, as on an exploration (measureRare in
+    // tools/difficulty-sim.mjs: a minute's exploration with a rumour), and
+    // the members down when the fight ends. Before: 0.27 a fight against
+    // the Gryf and 0.20 against the Stolem.
+    const fallen = (kind) => {
+      const area = kind === 'elite' ? { ...place, champion: null, id: `${place.id}-elite` } : place;
+      const local = withArea(area, content);
+      let down = 0;
+      let fights = 0;
+      for (const cls of content.classes) {
+        for (let i = 0; i < 40; i++) {
+          const one = playerOf('realistic', cls.id, LEVEL, local, i % GEAR_SETS);
+          const hp = playerCombatant({ character: one.character, equipped: one.equipped, name: 'Mira', area }, local).maxHp;
+          const hunt = simulateHunt(
+            { character: one.character, equipped: one.equipped, hp, name: 'Mira', areaId: area.id, minutes: 1, seed: `kamienny-tron:${cls.id}:${i}`, rumor: 1e9, companions: companionsOf(one.plan, LEVEL, i, local), ...roadKit(one.plan, area, 60, local) },
+            local,
+          );
+          const [fight] = hunt.fights;
+          assert.ok(kind === 'elite' ? fight.elite : fight.champion, kind);
+          // The character and its companions, by the HP the fight's events
+          // left them.
+          const left = Object.fromEntries(fight.allies.map((unit) => [unit.id, unit.hp]));
+          for (const event of fight.events) if (event.target in left && typeof event.hp === 'number') left[event.target] = event.hp;
+          down += Object.values(left).filter((value) => value <= 0).length;
+          fights += 1;
+        }
+      }
+      return down / fights;
+    };
+    const [gryf, stolem] = [fallen('elite'), fallen('champion')];
+    assert.ok(stolem >= gryf, `the Stolem ${stolem.toFixed(3)}, the Gryf ${gryf.toFixed(3)} a fight`);
   });
 });

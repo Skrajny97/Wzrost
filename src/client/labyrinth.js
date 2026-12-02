@@ -33,6 +33,7 @@
 // server again.
 
 import { companionFace, companionWalkerSheet, goldArt, labyrinthArt, monsterSprite, portraitFace, roomPlaceholder, walkerSheet } from './art.js';
+import { characterLook } from './cosmetics.js';
 import { fill, h, icon } from './dom.js';
 import { formatCompact, formatNumber, formatShort } from './format.js';
 import { t } from './i18n.js';
@@ -267,8 +268,9 @@ function mountView(container, { navigate, board }) {
   // ikonkę portretu postaci bo np. u Łowcy ucina twarz”).
   function fighterFace(fighter) {
     if (fighter.companion) return companionFace(fighter.classId, fighter.appearance) ?? icon('person', { size: 20 });
-    const character = state.character;
-    return portraitFace(fighter.classId, fighter.appearance, { skin: character.skin, evolution: character.evolution?.current?.id, outfit: character.cosmetics?.outfit }) ?? icon('person', { size: 20 });
+    // In the look the character wears (cosmetics.js characterLook).
+    const { skin, evolution, outfit } = characterLook(state.character);
+    return portraitFace(fighter.classId, fighter.appearance, { skin, evolution, outfit }) ?? icon('person', { size: 20 });
   }
 
   // The day's rewards so far, in one row; `compact`, the big numbers short
@@ -499,7 +501,8 @@ function mountView(container, { navigate, board }) {
   // its portrait in a ring for a look without a walk.
   function partyFigure([left, top]) {
     const character = state.character;
-    const sheet = walkerSheet(character.classId, character.appearance, character.skin, character.evolution?.current?.id, character.cosmetics?.outfit);
+    const look = characterLook(character);
+    const sheet = walkerSheet(look.classId, look.appearance, look.skin, look.evolution, look.outfit);
     const figure = h('span', { class: `lab-party${sheet ? '' : ' lab-party--face'}`, 'aria-label': t('Drużyna'), role: 'img' });
     if (sheet) figure.style.backgroundImage = `url("/${sheet}")`;
     else figure.append(h('span', { class: 'lab-party-face' }, fighterFace(view.fighters[0] ?? { classId: character.classId, appearance: character.appearance })));
