@@ -1704,6 +1704,10 @@
     "0.6.3": {
       "title": "Version 0.6.3",
       "body": "- Bag: an item one of your companions can wear has four short magenta corners. The “Can wear it:” label on item cards in the bag, the Marketplace and the Guild Chest has the same colour."
+    },
+    "0.6.4": {
+      "title": "Version 0.6.4",
+      "body": "- Outfits: the Outfits tab of the System Shop now has “Free” and “Paid” buttons. After your first evolution, under “Free”, you can put on, for free, the look of your class from before the evolution or of any form your character has gone through, and take it off at any time. Only the look changes.\n- Bought outfits now also show on pact members in the Combat scene and on rivals in the Arena and in Cards."
     }
   }
 }

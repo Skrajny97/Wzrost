@@ -1199,6 +1199,16 @@ const toned = new Set([...SPRITES.portraits.toned, ...SPRITES.portraits.tonedEvo
 // cosmetic's id: its `look`, the prefix of its pictures, or null.
 const outfitLook = (id) => (id ? (state.content?.cosmetics?.items.find((item) => item.id === id && item.kind === 'outfit')?.look ?? null) : null);
 
+// The evolution a character's look is drawn as, for the look functions
+// below: the look of evolution it wears from the Sklep Systemu's Skórki
+// (`form`: an earlier form's id, or its class's id for its look from before
+// the first evolution), else its own evolution's; null for its class's look.
+// Older records without `form` show their evolution's.
+export function formShown({ classId, evolution = null, form = null }) {
+  const shown = form ?? evolution ?? null;
+  return shown === classId ? null : shown;
+}
+
 // The ids a look is drawn under, best first: the outfit's worn (`outfit`,
 // the cosmetic's id), the evolution's, then for a second or third form
 // without its own art yet the forms it grew out of, the nearest first (the

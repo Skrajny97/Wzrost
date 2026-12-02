@@ -7,7 +7,7 @@
 // animations stills the light and the pet (.calm in styles.css). A name in
 // its frame's colour is ui.js framedName.
 
-import { cosmeticArt, portraitPerch, portraitPetSpot, portraitSprite, SPRITES } from './art.js';
+import { cosmeticArt, formShown, portraitPerch, portraitPetSpot, portraitSprite, SPRITES } from './art.js';
 import { h } from './dom.js';
 import { portrait } from './portraits.js';
 import { state } from './state.js';
@@ -30,12 +30,15 @@ const MOTES = [
 // A cosmetic of the data by its id, or null.
 export const cosmeticOf = (id) => (id ? (state.content?.cosmetics?.items.find((item) => item.id === id) ?? null) : null);
 
-// The look of the player's own character, as a portrait takes it.
+// The look of the player's own character, as a portrait takes it: its
+// current form's, or the look of evolution it wears (cosmetics.form; art.js
+// formShown). A member of its Drużyna on the way (scenes.js) has the same
+// shape.
 export const characterLook = (character) => ({
   classId: character.classId,
   appearance: character.appearance,
   skin: character.skin,
-  evolution: character.evolution?.current?.id,
+  evolution: formShown({ classId: character.classId, evolution: character.evolution?.current?.id, form: character.cosmetics?.form }),
   // The outfit worn (skórka), by the cosmetic's id.
   outfit: character.cosmetics?.outfit ?? null,
 });

@@ -5,17 +5,20 @@
 // (characters.cosmetics), and worn or taken off at will, one of a kind at a
 // time. With a frame worn, the character's name may show in
 // the frame's colour wherever names show, as its guild's tag does
-// (nameColorOf beside guildTagSql).
+// (nameColorOf beside guildTagSql). In the Skórki, besides the outfits,
+// the looks of evolution: after its first evolution the character may wear
+// for free its class's look from before it or an earlier form's, one look
+// at a time with an outfit (formLooks in the engine).
 
-import { cosmeticBlock, cosmeticsOf, mountView, nameColor, wearBlock } from '../engine/index.js';
+import { afterWearing, cosmeticBlock, cosmeticsOf, mountView, nameColor, wearBlock } from '../engine/index.js';
 import { characterChanged } from './atomic.js';
-import { characterView, loadPlayer, requirePlayer } from './characters.js';
+import { characterView, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { winterQuestsKey } from './winter.js';
 
-const STATUS = { invalid_cosmetic: 400, invalid_kind: 400, not_owned: 403 };
+const STATUS = { invalid_cosmetic: 400, invalid_kind: 400, invalid_form: 400, not_owned: 403 };
 
 // What the character of a row owns and wears.
 export const cosmeticsOfRow = (row) => cosmeticsOf(JSON.parse(row.cosmetics ?? '{}'), content());
@@ -26,9 +29,10 @@ export const nameColorOf = (text) => nameColor(JSON.parse(text ?? '{}'), content
 
 // How the character of a row looks on the way, for another player's Walka
 // scene (scenes.js): its class, look and skin tone, its evolution's form,
-// its Stajnia's mount and the looks it wears from the Sklep Systemu, as it
-// set out. The members of a Drużyna walk side by side (640 A, parties.js):
-// since 1.12.2026 the copies beside the one who set out.
+// its Stajnia's mount and the looks it wears from the Sklep Systemu (the
+// outfit or the look of evolution among them), as it set out. The members
+// of a Drużyna walk side by side (640 A, parties.js): since 1.12.2026 the
+// copies beside the one who set out.
 export function wayLook(row) {
   const worn = cosmeticsOfRow(row);
   const mount = settlementOn() ? mountView(JSON.parse(row.settlement ?? '{}'), content()) : null;
@@ -42,7 +46,7 @@ export function wayLook(row) {
     aura: worn.aura,
     trail: worn.trail,
     pet: worn.pet,
-    outfit: worn.outfit,
+    ...lookOfRow(row),
   };
 }
 
@@ -84,15 +88,20 @@ export async function buyCosmetic(context) {
 }
 
 // POST /api/cosmetics/wear { kind, id }: an owned cosmetic worn in its
-// place, in place of the one there; `id` null takes it off.
+// place, in place of the one there; `id` null takes it off. The kind
+// "form" wears a look of evolution, free: the id of the character's class
+// or of a form of its line; null, or its current form's id, goes back to
+// its current form's look. An outfit and a look of evolution take each
+// other off (afterWearing).
 export async function wearCosmetic(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
   const id = body.id ?? null;
   const stored = cosmeticsOfRow(player.row);
-  const block = wearBlock(body.kind, id, stored, content());
+  const character = { classId: player.row.class_id, evolution: player.row.evolution ?? null };
+  const block = wearBlock(body.kind, id, stored, content(), character);
   if (block) throw refuse(block);
-  const after = await save(context, session, player.row, { ...stored, [body.kind]: id });
+  const after = await save(context, session, player.row, afterWearing(body.kind, id, stored, character));
   return json({ character: characterView(after, context.now) });
 }
 

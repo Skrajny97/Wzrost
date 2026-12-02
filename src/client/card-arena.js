@@ -34,7 +34,7 @@
 // through t(). The panel lives while the Arena's does, so a match being laid
 // survives the Arena's redraws and tabs.
 
-import { placeArt, portraitSprite } from './art.js';
+import { formShown, placeArt, portraitSprite } from './art.js';
 import { effectBlow, effectHint, effectMarks, effectsSection, rivalEffectLine, roundEffects } from './card-effects.js';
 import { cardFace, redrawRow } from './cards.js';
 import { createCardsFx } from './cards-fx.js';
@@ -241,7 +241,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
     h(
       'div',
       { class: 'card-arena-hero' },
-      h('span', { class: 'cards-hero-portrait' }, portraitSprite(hero.classId, hero.appearance, { bust: true, skin: hero.skin, evolution: hero.evolution ?? undefined }) ?? icon(CLASS_ICONS[hero.classId] ?? 'person', { size: 40 })),
+      h('span', { class: 'cards-hero-portrait' }, portraitSprite(hero.classId, hero.appearance, { bust: true, skin: hero.skin, evolution: formShown(hero), outfit: hero.outfit }) ?? icon(CLASS_ICONS[hero.classId] ?? 'person', { size: 40 })),
       h('div', { class: 'cards-hero-text' }, h('p', { class: 'cards-hero-label', text: t('Karta bohatera: {title}', { title: hero.title }) }), hero.skill && h('p', { class: 'cards-hero-skill', text: hero.skill.name })),
     );
 

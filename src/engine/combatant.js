@@ -171,9 +171,12 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     classId: character.classId,
     appearance: character.appearance,
     skin: character.skin,
-    // The evolution's portrait in the playback, and the skórka's over it.
+    // The evolution's portrait in the playback, and the skórka's over it,
+    // or the look of evolution worn in its place (`form`: the class's or an
+    // earlier form's id; cosmetics.js).
     ...(character.evolution && { evolution: character.evolution }),
     ...(character.outfit && { outfit: character.outfit }),
+    ...(character.form && { form: character.form }),
     family: 'player',
     elite: false,
     position: character.position,
@@ -684,6 +687,7 @@ export function combatantView(unit, opponentLevel, content) {
     skin: unit.skin,
     evolution: unit.evolution,
     ...(unit.outfit && { outfit: unit.outfit }),
+    ...(unit.form && { form: unit.form }),
     monsterId: unit.monsterId,
     // A companion from the Karczma shows its own bust (question 107 B).
     ...(unit.companion && { companion: true }),

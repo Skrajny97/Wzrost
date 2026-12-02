@@ -85,7 +85,7 @@ import {
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
 import { assertion, atomically, characterChanged } from './atomic.js';
-import { characterView, loadPlayer, requirePlayer } from './characters.js';
+import { characterView, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { cardsOn } from './features.js';
@@ -440,9 +440,10 @@ const runningMatch = (db, characterId) => db.prepare('SELECT * FROM card_matches
 // before the first), as a match plays it (here, card-arena.js, card-duel.js).
 export const heroOf = (row) => ({ classId: row.class_id, stage: row.evolution ? (content().evolutionsById[row.evolution]?.stage ?? 1) : 0 });
 
-// The character's hero card for the page (872 A): its portrait, its class or
-// evolution's name and its skill at the evolution's stage, in the Salon's
-// tab and in the Arena's Karty (card-arena.js) alike.
+// The character's hero card for the page (872 A): its portrait (in the
+// outfit or the look of evolution it wears), its class or evolution's name
+// and its skill at the evolution's stage, in the Salon's tab and in the
+// Arena's Karty (card-arena.js) alike.
 export function heroView(row) {
   const hero = heroOf(row);
   return {
@@ -450,6 +451,7 @@ export function heroView(row) {
     appearance: row.appearance,
     skin: row.skin ?? content().defaultSkin,
     evolution: content().evolutionsById[row.evolution] ? row.evolution : null,
+    ...lookOfRow(row),
     title: content().evolutionsById[row.evolution]?.name ?? content().classesById[row.class_id]?.name ?? '',
     skill: heroSkill(hero.classId, hero.stage, content()),
   };
