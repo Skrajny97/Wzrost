@@ -3389,6 +3389,7 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
 Gracz (poz. 252): „Moglbys zrobic zeby u towarzyszy bylo widac jaki przedmiot im wymienic z plecaka? Zeby podswietlalo sie czy cos”. Autor: „Zrób ramkę w plecaku wokół dostępnych przedmiotów dla towarzyszy … i niech tego samego koloru będzie info wszędzie że Towarzysz może założyć”.
 1. **Kolor (1405 A):** magenta `#ff3df5` w `--companion-wear`; tego odcienia nie ma nigdzie w grze. Tym kolorem jest „Może założyć:” na kartach (plecak, Targowisko, Skrzynia Gildii) i puste miejsce na stronie towarzysza, na które w plecaku jest pasujący przedmiot.
 2. **Rogi zamiast obwódki (1409 A).** Uwaga autora przy 1405: „w porządku kolor ale zbyt oczojebna i myląca ta obwódka - może niech to będą tylko krótkie rogi zamiast obwódki?”. Przedmiot, który może założyć któryś z towarzyszy, ma cztery krótkie rogi (ok. 7 px przy kafelku 48 px, 2 px grubości) tuż za ramką rzadkości; ramka rzadkości zostaje cała. Tak samo przy „Zaznacz do sprzedaży” i „Rozbierz kilka”, a zaznaczony kafelek ma zamiast nich ramkę Systemu. (B, dłuższe rogi, odrzucone.)
+3. **W grze od 0.6.3.** Wearers liczone na serwerze raz na przedmiot (`wearFromOf`), poziomy towarzyszy bez przeliczania ich ekwipunku (`companionLevels`), ok. 5 ms na 120 przedmiotów i 4 towarzyszy.
 
 ## Przymierze: echa domyślnie, a bez nich tylko z wyboru gracza albo po pytaniu (0.6.2, 2.12.2026)
 
