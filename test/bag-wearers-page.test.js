@@ -162,6 +162,41 @@ describe("the bag's corners around the items for the companions", () => {
     assert.match(tiles[0].getAttribute('aria-label'), /, Może założyć: Radosław, Milena$/);
   });
 
+  // A player, 2.12.2026: „fajnie by było jakby z mojego plecaka jak klikam
+  // Item i jest "może założyć .." towarzysz to po kliknięciu od razu odsyła
+  // do niego bo wchodzenie w namiot i szukanie jest uciążliwe”.
+  test("each name in „Może założyć:” opens that companion's page at the item's slot, the card closed", async () => {
+    const pushed = [];
+    globalThis.history = {
+      state: null,
+      pushState: (data, title, hash) => {
+        pushed.push([data, hash]);
+        globalThis.location.hash = hash;
+      },
+    };
+    globalThis.window.dispatchEvent = () => true;
+    globalThis.HashChangeEvent ??= class {
+      constructor(type) {
+        this.type = type;
+      }
+    };
+    const { takeCompanionFocus } = await import('../src/client/companions.js');
+    state.character = character();
+    itemSheet(SHIELD, { equipped: false });
+    await settled();
+    const links = frameIn(dialog).find((node) => node.classList.contains('market-wearers-link'));
+    assert.deepEqual(links.map((link) => link.textContent), ['Radosław', 'Milena']);
+    assert.equal(dialog.open, true);
+    links[1].click();
+    assert.deepEqual(pushed, [[{ oboz: 1 }, '#/towarzysz/m']]);
+    assert.equal(dialog.open, false);
+    assert.equal(takeCompanionFocus('r'), null);
+    assert.deepEqual(takeCompanionFocus('m'), { companionId: 'm', slot: 'offhand', itemId: 1 });
+    assert.equal(takeCompanionFocus('m'), null);
+    // The Targowisko's frame, for goods not in the bag, has no links.
+    assert.deepEqual(wearersFrame(TEAM, ['r'], []).find((node) => node.classList.contains('market-wearers-link')), []);
+  });
+
   test("the Targowisko's frame says „Może założyć:” in the companions' colour too, the other lines in the System's", () => {
     const frame = wearersFrame(TEAM, ['me', 'm'], [
       { id: 'r', classLevel: 200, level: null },

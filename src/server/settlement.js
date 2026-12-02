@@ -38,6 +38,7 @@ import {
   companionSlots,
   companionValues,
   companionBetterSlots,
+  companionVerdicts,
   companionWearBlock,
   deliverOrder,
   drawCandidates,
@@ -865,6 +866,8 @@ function companionsView(player, stored, now) {
     hired: hired.map((companion) => {
       const away = companionAway(player, companion);
       const blocks = fitting.map((item) => [item, companionWearBlock(companion, item, content(), ownerLevels(row))]);
+      const wearable = blocks.filter(([, block]) => !block).map(([item]) => item);
+      const verdicts = companionVerdicts(companion, wearable, ownerLevels(row), content());
       return {
         // The Kowadło's price with the Bractwo Kowali (590) and the guild's
         // Kuźnia Gildii (616 A) or Kowalstwo (guild-lab.js), as for the
@@ -882,17 +885,16 @@ function companionsView(player, stored, now) {
         // sheet lists its own: those it can put on now, by id, and those it
         // cannot yet, with why (`block`: its gear, the class level of the
         // item's Tier or the level lock, companionWearBlock).
-        wearable: blocks.filter(([, block]) => !block).map(([item]) => item.id),
+        wearable: wearable.map((item) => item.id),
+        // The verdict on each of those, by id, along its class's path as the
+        // character's own bag items have theirs (companionVerdicts): by each
+        // item of its slot's list at once (a player, 2.12.2026).
+        verdicts,
         later: blocks.filter(([, block]) => block).map(([item, block]) => ({ id: item.id, block: block.code })),
         // The slots it wears something in that one of those it can put on
         // now beats (companionBetterSlots), marked on its page in the
         // companions' colour (the author, 2.12.2026).
-        better: companionBetterSlots(
-          companion,
-          blocks.filter(([, block]) => !block).map(([item]) => item),
-          ownerLevels(row),
-          content(),
-        ),
+        better: companionBetterSlots(companion, wearable, ownerLevels(row), content(), verdicts),
         bond: bondView(companion, now),
         // Out on the character's exploration: its gear waits for its return,
         // in its words; null at home.

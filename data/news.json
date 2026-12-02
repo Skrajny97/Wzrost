@@ -2185,6 +2185,11 @@
       "id": "0.6.13",
       "title": "Wersja 0.6.13",
       "body": "- Portale mają teraz swoją mapę: sześć portali wokół kryształu Systemu, przy każdym Twój stopień. Stuknij portal, żeby walczyć albo czyścić."
+    },
+    {
+      "id": "0.6.14",
+      "title": "Wersja 0.6.14",
+      "body": "- Towarzysze: gdy wybierasz przedmiot z plecaka, każdy od razu pokazuje, czy jest lepszy, gorszy, czy to coś za coś. Liczy się tak samo jak przy postaci, według atrybutów klasy towarzysza.\n- Plecak: stuknij imię towarzysza przy „Może założyć:”, a od razu przejdziesz do niego, żeby założyć mu ten przedmiot."
     }
   ]
 }

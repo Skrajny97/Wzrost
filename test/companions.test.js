@@ -19,10 +19,12 @@ import {
   companionForm,
   companionGift,
   companionGoes,
+  companionPreview,
   companionReady,
   companionSkillLevel,
   companionStays,
   companionValues,
+  companionVerdicts,
   companionWearBlock,
   createRng,
   drawCandidates,
@@ -188,6 +190,23 @@ describe('companions in the engine', () => {
     assert.deepEqual(companionBetterSlots(wearing, [], owner, content), []);
     // Nothing worn there: the empty slot has its own mark, not this one.
     assert.deepEqual(companionBetterSlots({ ...cleric, gear: [] }, [strong], owner, content), []);
+    // Each item's verdict at once, by its id, for the marks of its slot's
+    // list (a player, 2.12.2026: „dopiero po rozwinięciu pokazuje się czy
+    // dany przedmiot jest lepszy czy gorszy”); the slot's mark and an
+    // unfolded item's preview say the same.
+    const verdicts = companionVerdicts(wearing, [{ ...strong, id: 11 }, { ...weak, id: 12 }], owner, content);
+    assert.equal(verdicts[11], 'better');
+    assert.ok(['worse', 'mixed'].includes(verdicts[12]), verdicts[12]);
+    assert.deepEqual(companionBetterSlots(wearing, [{ ...strong, id: 11 }, { ...weak, id: 12 }], owner, content, verdicts), ['weapon']);
+    assert.deepEqual(companionBetterSlots(wearing, [{ ...weak, id: 12 }], owner, content, verdicts), []);
+    assert.deepEqual(
+      [companionPreview(wearing, owner, { item: strong }, content).verdict, companionPreview(wearing, owner, { item: weak }, content).verdict],
+      [verdicts[11], verdicts[12]],
+    );
+    assert.deepEqual(companionVerdicts(wearing, [], owner, content), {});
+    // With the attributes it counts, for the line under it.
+    const { path } = companionPreview(wearing, owner, { item: strong }, content);
+    assert.ok(path.length > 0 && path.every((id) => content.statIds.includes(id)), JSON.stringify(path));
   });
 
   test('one told to stay in the Kwatery goes on no exploration, nor does any while the character is in a Drużyna', () => {
@@ -548,6 +567,10 @@ describe('companions through the API', () => {
     assert.equal(preview.status, 200, JSON.stringify(preview.data));
     assert.deepEqual(preview.data.now, hired.stats);
     assert.ok(Object.keys(preview.data.changes).length > 0 && ['better', 'mixed'].includes(preview.data.verdict), JSON.stringify(preview.data.changes));
+    // The list's mark of each item it can put on now, from the start, and
+    // the same as its preview's (a player, 2.12.2026).
+    assert.deepEqual(Object.keys(hired.verdicts).map(Number).sort(), [...hired.wearable].sort());
+    assert.equal(hired.verdicts[boots], preview.data.verdict);
     // The weapon takes the old one's place, and the old one goes to the bag.
     const before = await bagCount();
     const armed = await call('POST', '/api/settlement/equip', { cookie, body: { companionId: candidate.id, itemId: weapon } });

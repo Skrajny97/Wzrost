@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Towarzysze: oceny od razu i przejście z plecaka (0.6.14, 2.12.2026)
+
+Gracz (poz. 117) zgłosił dwie rzeczy, a autor przekazał je jako „drobniejsze uwagi warte poprawy”.
+
+1. **Oceny od razu.** Gracz: „W wyborze ekwipunku dla towarzysza dopiero po rozwinięciu pokazuje się, czy dany przedmiot jest lepszy czy gorszy”. Na liście „Z plecaka na to miejsce” każdy przedmiot ma teraz znak (lepiej, gorzej, coś za coś) od razu po otwarciu. Serwer liczy ocenę każdego przedmiotu, który towarzysz może założyć, i wysyła ją razem z towarzyszem (`verdicts`, `companionVerdicts` w silniku).
+2. **Jedna ocena wszędzie.** Znak przy przedmiocie, magentowe rogi slotu i ocena po rozwinięciu liczą to samo: zmianę według atrybutów klasy towarzysza, tak jak plecak postaci (`equipVerdict`). Dotąd ocena po rozwinięciu porównywała wszystkie liczby, więc prawie zawsze wychodziło „coś za coś”, a slot świecił na magentowo bez wskazania, który przedmiot jest lepszy. Pod oceną jest teraz zdanie „Ocena liczy atrybuty klasy towarzysza: …”, jak na karcie postaci, a ocena „bez zmian” brzmi „Bez zmian dla klasy towarzysza.”
+3. **Z plecaka prosto do towarzysza.** Gracz: „fajnie by było jakby z mojego plecaka jak klikam Item i jest "może założyć .." towarzysz to po kliknięciu od razu odsyła do niego”. Imiona w „Może założyć:” na karcie przedmiotu w plecaku są teraz linkami w kolorze towarzyszy. Stuknięcie otwiera stronę towarzysza z miejscem na ten przedmiot, a sam przedmiot jest tam od razu rozwinięty. „Powrót” wraca do plecaka. Na Targowisku i w Skrzyni Gildii imiona zostają zwykłym tekstem, bo tego przedmiotu nie ma w plecaku.
+4. **Kod.** `companionVerdicts` i ocena z `path` w `companionPreview` (`src/engine/companions.js`), `verdicts` w widoku towarzysza (`src/server/settlement.js`), `openCompanionFor` i `takeCompanionFocus` (`src/client/companions.js`), linki w `wearersFrame` (`src/client/screens/market.js`), lista i zdanie pod oceną w `src/client/companion-page.js`, testy w `test/companions.test.js` i `test/bag-wearers-page.test.js`.
+
 ## Mapa Portali (0.6.13, 2.12.2026)
 
 Autor: „Portale też przeróbmy na mapę z PixelLab z 6 portalami i tylko stopniami przy nich. Tak żeby klikało się w dany Portal na mapie a nie paski banery”. Wygląd wybrał w 1437 A: sześć portali w kręgu wokół kryształu Systemu.

@@ -24,6 +24,25 @@ import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js
 export const companionHash = (id) => `#/towarzysz/${encodeURIComponent(id)}`;
 export const CAMP_HISTORY = 'oboz';
 
+// The slot to open at once on a companion's page, with a bag item unfolded
+// in it: from a name in „Może założyć:” on the item's card in the bag (a
+// player, 2.12.2026: „fajnie by było jakby z mojego plecaka jak klikam Item
+// i jest "może założyć .." towarzysz to po kliknięciu od razu odsyła do
+// niego bo wchodzenie w namiot i szukanie jest uciążliwe”). The page takes
+// it once (companion-page.js), and its "Powrót" leads back to the bag.
+let focus = null;
+export function openCompanionFor(event, companionId, item) {
+  focus = { companionId: String(companionId), slot: item.slot, itemId: item.id };
+  closeSheet();
+  openView(event, companionHash(companionId), CAMP_HISTORY);
+}
+export function takeCompanionFocus(companionId) {
+  if (focus?.companionId !== String(companionId)) return null;
+  const taken = focus;
+  focus = null;
+  return taken;
+}
+
 // The id an item a hired companion wears has in the lists of the Osada's
 // services (companionItemId in src/server/settlement.js; gracz (poz. 213),
 // 1.12.2026: „możliwość ulepszania zaklinania przedmiotów prosto z

@@ -370,10 +370,12 @@ function wearFromText(from) {
 // dla klasy:” those whose class never can, each with its class (`wearFrom`,
 // wearFromOf in the engine). A line with nobody in it stays out. None
 // without companions, nor without `wearFrom` (the Rejestr's goods, the
-// Salon Gier's prizes).
-export function wearersFrame(team, wearers, wearFrom) {
+// Salon Gier's prizes). `open(event, companion)`: each name of those who can
+// wear it now a link that does it (a bag item's card, openCompanionFor).
+export function wearersFrame(team, wearers, wearFrom, { open = null } = {}) {
   if (!Array.isArray(wearFrom) || team.length === 0) return null;
-  const now = team.filter((companion) => wearers?.includes(companion.id)).map((companion) => companion.name);
+  const wearing = team.filter((companion) => wearers?.includes(companion.id));
+  const now = wearing.map((companion) => companion.name);
   const later = new Map();
   const never = [];
   for (const from of wearFrom) {
@@ -391,7 +393,7 @@ export function wearersFrame(team, wearers, wearFrom) {
   // item in the bag (the author, 2.12.2026: „niech tego samego koloru będzie
   // info wszędzie że Towarzysz może założyć”); the other two in the System's.
   const lines = [
-    now.length > 0 && [t('Może założyć:'), listNames(now), ' market-wearers-label--now'],
+    now.length > 0 && [t('Może założyć:'), open ? linkedNames(wearing, open) : listNames(now), ' market-wearers-label--now'],
     notYet.length > 0 && [t('Jeszcze nie:'), notYet.join(', '), ''],
     never.length > 0 && [t('Nie dla klasy:'), listNames(never), ''],
   ].filter(Boolean);
@@ -401,6 +403,15 @@ export function wearersFrame(team, wearers, wearFrom) {
     { class: 'market-wearers', role: 'group', 'aria-label': t('Kto z towarzyszy założy ten przedmiot') },
     lines.map(([label, names, mark]) => h('p', { class: 'market-wearers-line' }, h('span', { class: `market-wearers-label${mark}`, text: label }), ' ', names)),
   );
+}
+
+// Companions' names as listNames joins them, each a button for `open`.
+function linkedNames(companions, open) {
+  const links = companions.map((companion) => h('button', { type: 'button', class: 'market-wearers-link', text: companion.name, onClick: (event) => open(event, companion) }));
+  if (links.length === 1) return links;
+  const [before, between, after] = t('{first} i {last}', { first: '\u0001', last: '\u0002' }).split(/[\u0001\u0002]/);
+  const first = links.slice(0, -1).flatMap((link, index) => (index === 0 ? [link] : [', ', link]));
+  return [before, ...first, between, links.at(-1), after].filter((part) => part !== '');
 }
 
 // An item beside what a companion who can put it on wears in its slot, as

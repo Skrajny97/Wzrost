@@ -1744,6 +1744,10 @@
     "0.6.13": {
       "title": "Version 0.6.13",
       "body": "- The Portals now have their own map: six portals around the System's crystal, each with your stage beside it. Tap a portal to fight or to sweep."
+    },
+    "0.6.14": {
+      "title": "Version 0.6.14",
+      "body": "- Companions: when you pick an item from the bag, each one shows at once whether it is better, worse or a trade-off, counted as for your character, by the attributes of the companion's class.\n- Bag: tap a companion's name by “Can wear it:” to go straight to them and put the item on."
     }
   }
 }
