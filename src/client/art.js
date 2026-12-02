@@ -706,6 +706,18 @@ export const SPRITES = {
     height: 96,
     ids: ['guild-banner', 'guild-treasury', 'guild-forge', 'scouts-house', 'guild-shrine'],
   },
+  // The Gildia as a board (1348 A; data/guilds.json, board; GUILD_BOARD):
+  // its court, a gród on a rocky hill, 320×512 (1368), and its places,
+  // 128×96 on a transparent ground (1355–1361, the Namiot Wojenny without
+  // its wall, 1369), drawn in PixelLab, the author's picks; no picture is
+  // bigger than the court (`fit`). The Kącina keeps its picture of the
+  // Siedziba (`guild`).
+  'guild-board': {
+    width: 320,
+    height: 512,
+    fit: true,
+    ids: ['guild-court', 'guild-hall', 'guild-laboratory', 'guild-notice', 'guild-market', 'guild-den', 'guild-war-tent', 'guild-gate'],
+  },
   // The gods of the Kącina (data/guilds.json, shrine.gods; 1201 A), busts
   // as the residents', drawn in PixelLab.
   'guild/gods': {
@@ -1117,6 +1129,10 @@ export function guildSeatSprite(buildingId) {
   const { width, height } = SPRITES.guild;
   return h('img', { src: `/art/guild/${buildingId}.png`, alt: '', width, height, class: 'sprite sprite--seat', decoding: 'async', draggable: 'false' });
 }
+// The address of the Gildia board's court or of a place's picture (1348 A),
+// a place's from the board's pictures or, as the Kącina's, from the
+// Siedziba's; null while there is none.
+export const guildBoardArt = (id) => (available['guild-board'].has(id) ? `/art/guild-board/${id}.png` : available.guild.has(id) ? `/art/guild/${id}.png` : null);
 // The figure of an event and the address of its scene, or null while there
 // is none.
 export const eventFigure = (id) =>
