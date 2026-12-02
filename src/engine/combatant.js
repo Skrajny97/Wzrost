@@ -5,7 +5,7 @@
 import { coreEffects } from './core.js';
 import { evolutionOf, perClassLevelOf } from './evolutions.js';
 import { budget, cappedChance, damageScale, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
-import { gearDamageOf, gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf } from './gear.js';
+import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
 import { upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
 import { learnedSkills, manaCostRule, skillMana } from './skills.js';
@@ -72,9 +72,10 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   const scalingOf = weaponScalingOf(key, content);
   const agile = statAsOf(key, content).dexterity ?? 'dexterity';
   // A form's own weapons may hit by a share less than in their own class's
-  // hands (gear.damage: the Nekromanta's kostury, as its class keeps a
-  // Cień's HP and speed).
-  const share = gearDamageOf(key, content);
+  // hands (weaponDamage: the Nekromanta's kostury, as its class keeps a
+  // Cień's HP and speed; a form with summons, whose strength comes from
+  // them).
+  const share = weaponShareOf(character.evolution, content);
   const element = gearElementOf(key, content);
   const held = weaponItem ? itemWeapon(weaponItem, content) : null;
   // The weapon gives less and the main stat more (balance.combat.statDamage,

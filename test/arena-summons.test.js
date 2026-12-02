@@ -16,6 +16,12 @@
 // (6 332 / 6 332 for a knight of 12 664 HP) and now keeps its full HP
 // (summonMaxHp, src/client/summon-place.js). A foe raised by poison (Żniwo,
 // Nieśmiertelność) rises the moment it falls, so in a duel only as it ends.
+// Since the same day (the author: „Każda forma która ma Przywołańców powinna
+// mieć je silniejsze/częstsze a sama bić słabiej, jej siła ma z nich
+// wynikać”) Armia umarłych is ready again 8 of the Licz's moves after it
+// was used and its knight stands 6, so the knight comes back in almost
+// every duel: in all 24 duels below (with 11 moves at least 4 of them ended
+// before it came back).
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -72,17 +78,17 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.equal(licz.character.evolution, 'lich');
     assert.ok(licz.character.skills['army-of-dead'] > 0);
     assert.equal(rival.character.evolution, 'horde-slayer');
-    assert.equal(army.cooldown, 11);
-    assert.equal(army.params.turns, 4);
+    assert.equal(army.cooldown, 8);
+    assert.equal(army.params.turns, 6);
   });
 
-  test('a longer duel: the knight falls to the first blow it takes, and the Licz calls it again exactly when Armia umarłych is ready, 11 of its moves after the first call', () => {
+  test('a longer duel: the knight falls to the first blow it takes, and the Licz calls it again exactly when Armia umarłych is ready, 8 of its moves after the first call', () => {
     const duel = arenaDuel({ attacker: licz, defender: rival, seed: 'licz-1' }, content);
     const { events } = duel.fight;
     const times = ownMoves(events, 'a0');
     const calls = callsOf(events, 'a0', 'army-of-dead');
     const falls = fallsOf(events, 'a0', 'army-of-dead');
-    // Called on the Licz's first move and again on its 11th move after it.
+    // Called on the Licz's first move and again on its 8th move after it.
     assert.deepEqual(
       calls.map((call) => times.indexOf(call.t)),
       [0, army.cooldown],
@@ -94,7 +100,7 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.equal(calls[0].summonHp, Math.round(unit.baseMaxHp * share));
     assert.ok(calls[0].summonHp < duel.fight.allies[0].maxHp / 10);
     // The rival's first blow at it takes more than all of its HP, and it
-    // falls long before its 4 moves run out.
+    // falls long before its 6 moves run out.
     const firstHit = events.find((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0');
     assert.ok(firstHit.damage >= calls[0].summonHp, JSON.stringify(firstHit));
     assert.equal(firstHit.summonHp, 0);
@@ -108,8 +114,8 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.ok(calls[1].mana.a0 > 10 * cost, JSON.stringify({ start, cost, left: calls[1].mana.a0 }));
   });
 
-  test('a shorter duel: the knight falls and the duel ends before the Licz\'s 11th move after the call, so it is called only once (the moderators\' duels)', () => {
-    const duel = arenaDuel({ attacker: licz, defender: rival, seed: 'licz-0' }, content);
+  test('a short duel: the knight falls and the duel ends before the Licz\'s 8th move after the call, so it is called only once (the moderators\' duels, now rare)', () => {
+    const duel = arenaDuel({ attacker: licz, defender: rival, seed: 'licz-28' }, content);
     const { events } = duel.fight;
     const times = ownMoves(events, 'a0');
     assert.equal(callsOf(events, 'a0', 'army-of-dead').length, 1);
@@ -118,7 +124,7 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.equal(duel.limit, false);
   });
 
-  test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 11, 22… as long as the duel lasts, and never while it stands', () => {
+  test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 8, 16… as long as the duel lasts, and never while it stands', () => {
     let again = 0;
     let once = 0;
     for (let seed = 0; seed < 12; seed++) {
@@ -145,8 +151,8 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
         else once += 1;
       }
     }
-    // Both cases come up: the knight called again, and a duel over first.
-    assert.ok(again >= 4 && once >= 4, `again ${again}, once ${once}`);
+    // The knight comes back in almost every duel.
+    assert.ok(again >= 20, `again ${again}, once ${once}`);
   });
 
   test('a foe raised by poison rises only as it falls, so in a duel only at its end: no blow comes after it', () => {
@@ -206,7 +212,7 @@ describe('the Cesarz Nawii in the Arena: Wieczny legion', () => {
         const shown = summonMaxHp(cards.get(back.order), back.summonHp);
         cards.set(back.order, shown);
         assert.equal(shown, called.hp);
-        assert.equal(back.summonHp / shown, legion.params.returns);
+        assert.equal(back.summonHp, Math.max(1, Math.round(shown * legion.params.returns)));
       }
     }
     assert.ok(returns >= 8, `${returns} knights rose again`);

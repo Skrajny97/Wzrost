@@ -15,7 +15,6 @@ import {
   buildContent,
   companionCombatant,
   createRng,
-  gearDamageOf,
   gearKey,
   generateItem,
   playerCombatant,
@@ -24,6 +23,7 @@ import {
   statDamagePerPoint,
   statDamageShare,
   upgradedItem,
+  weaponShareOf,
 } from '../src/engine/index.js';
 import { loadData } from '../tools/validate-data.mjs';
 import { GEAR_SETS, companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
@@ -86,8 +86,9 @@ describe('the blow base from the weapon and the main stat', () => {
           const { character, equipped } = playerOf('realistic', cls.id, level, before, 0, path);
           const unit = playerCombatant({ character, equipped, name: 'x' }, before);
           const item = upgradedItem(/** @type {Record<string, any>} */ (equipped.find((one) => one.slot === 'weapon')), before);
-          // The Nekromanta's kostury and the Wielki Inkwizytor's swords by their share.
-          const share = gearDamageOf(gearKey(character.classId, character.evolution, before), before);
+          // The Nekromanta's kostury and the Wielki Inkwizytor's swords by their
+          // share, and since 2.12.2026 every form with summons (weaponDamage).
+          const share = weaponShareOf(character.evolution, before);
           const expected = share === 1 ? [item.damage.min, item.damage.max] : [Math.max(1, Math.round(item.damage.min * share)), Math.max(1, Math.round(item.damage.max * share))];
           assert.deepEqual([unit.weapon.min, unit.weapon.max], expected, `${character.evolution ?? cls.id} at ${level}`);
         }

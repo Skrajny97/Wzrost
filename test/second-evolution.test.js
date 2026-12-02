@@ -315,7 +315,9 @@ describe('the second forms in fights', () => {
     assert.equal(result.events[killed - 1].effect, 'Zatrucie');
     const risen = result.events[killed + 1];
     assert.deepEqual([risen.kind, risen.state, risen.actor, risen.skill, risen.figure], ['summon', 'up', 'a0', 'risen', 'skeleton']);
-    assert.equal(risen.summonHp, Math.round(necromancer.maxHp * 0.3));
+    // Its share of the Nekromanta's HP (raiseHp: 0.32 since 2.12.2026, 0.3 before).
+    assert.equal(risen.summonHp, Math.round(necromancer.maxHp * necromancer.feat.raiseHp));
+    assert.equal(necromancer.feat.raiseHp, 0.32);
     assert.match(risen.text, /wstaje jako szkielet/);
     const later = result.events.slice(killed + 2);
     // It strikes the foes and takes their blows, and does not go away.
