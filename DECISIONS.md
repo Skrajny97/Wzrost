@@ -3529,6 +3529,10 @@ Czwarta runda (1376–1382), pomysł autora: „Może zrobić coś w stylu Oblę
     - **Remis w walce** (walka Areny może skończyć się remisem na limicie ruchów), rozstrzygnięty przeze mnie jako najprostszy: w starciu na odcinku oba rozkazy liczą się z pełną siłą, jak bez pary, a remisowy pojedynek o Salę Narad nie jest niczyją wygraną.
     - **Teksty o wygranej bez odmiany imion.** Po polsku imię po „z” trzeba odmienić („wygrywa z Bożydarem”), a gra nie odmienia imion graczy, więc zdania stawiają imię w mianowniku: „Wygrywa {zwycięzca}, przegrywa {przegrany}.”, „{n}. Wygrywa …, przegrywa ….”, „Twoje starcie w turze {tura}: wygrywasz. Przeciwnik: {imię}.” i „…: przegrywasz. Przeciwnik: {imię}.”
     - **Powtórka walki** w makiecie to jedna prawdziwa walka Areny (`arenaDuel`) dwóch postaci z próbnych danych, w odtwarzaczu Areny. Przycisk nazywa się jak na Arenie: „Obejrzyj walkę”.
+16. **Oceny makiet walk (2.12.2026).** Przyjęte: 1403 (pojedynek o Salę Narad) i 1404 (rozkazy z poprawką 1391). 1402 (starcia na odcinkach) do poprawy. Uwaga autora: „Strasznie rozległe to jest i musi być zwijane mocno i to domyślnie”. Poprawka:
+    - całe „Starcia w turze …” zwinięte domyślnie do jednego wiersza z wynikiem gildii („wygrane: 5, przegrane: 2”);
+    - w środku każdy odcinek też zwinięty do jednego wiersza;
+    - para w jednej linijce: odznaka, nasz członek, potem przeciwnik („Wojmira (poz. 146) – Bożydar (poz. 149)”) i sam przycisk-oko do powtórki.
 
 ## Wersja 0.5.91 (2.12.2026): mniej legendarnych, mitycznych i boskich łupów
 
