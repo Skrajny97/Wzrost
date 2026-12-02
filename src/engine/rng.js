@@ -34,7 +34,16 @@ export function createRng(seed) {
     return (t >>> 0) / 4294967296;
   };
   for (let i = 0; i < 15; i++) next();
+  return rngOf(next);
+}
 
+// A generator drawing from `next`: createRng's sequence, or numbers given
+// another way, as the threat estimate's draws in strata (threat.js).
+/**
+ * @param {() => number} next A number from 0 (inclusive) to 1 (exclusive).
+ * @returns {Rng}
+ */
+export function rngOf(next) {
   return {
     next,
     float: (min, max) => min + (max - min) * next(),
@@ -52,6 +61,22 @@ export function createRng(seed) {
       return list[list.length - 1];
     },
   };
+}
+
+// `list` shuffled by `rng` (Fisher–Yates).
+/**
+ * @template T
+ * @param {readonly T[]} list
+ * @param {Rng} rng
+ * @returns {T[]}
+ */
+export function shuffled(list, rng) {
+  const result = [...list];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const other = rng.int(0, index);
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
 }
 
 // An expected count like 2.4 becomes 2 or 3, with the right average.

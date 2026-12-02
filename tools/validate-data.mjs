@@ -2071,32 +2071,40 @@ function checkResidentGifts(data) {
   return errors;
 }
 
-// The Wieże (src/engine/towers.js): floor f holds the inner region (f - 1)
-// mod the regions' number, so with the regions as they are the champion
-// floors must come round to every land's champion (342 A: "kolejno",
-// not the same two), and every region must have a usual floor, without
-// an elite or a champion, in some lap (484 A). A new land may break it:
-// with 30 regions every 15th floor met only two of them, as 30 is twice 15.
+// The Wieże (src/engine/towers.js; DECISIONS.md, "Nowe Wieże: przebudowa"):
+// every floor a fixed group of creatures of the whole Bestiariusz, each of
+// another land (1393 A), so the lands must have enough ordinary creatures
+// for the largest floor, elites for the elites' floors and champions for
+// the champions' and the bosses' ones; the reference creature of the group
+// factor an ordinary creature of a land; the strength's points by a growing
+// floor, the strength never falling, its tail not below 0 (1397 C).
 function checkTowers(data) {
   const errors = [];
-  const { championEvery, eliteEvery, eliteLapEvery } = data.towers.floors;
-  const areas = data.regions.flatMap((region) => region.areas);
-  const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
-  const lap = areas.length * eliteLapEvery;
-  const champions = new Set();
-  const usual = new Set();
-  for (let floor = 1; floor <= (championEvery * lap) / gcd(championEvery, lap); floor++) {
-    const area = areas[(floor - 1) % areas.length];
-    const elite = floor % eliteEvery === 0 && Math.floor((floor - 1) / areas.length) % eliteLapEvery === 0;
-    if (floor % championEvery === 0 && area.champion) champions.add(area.champion);
-    else if (!elite && floor % championEvery !== 0) usual.add(area.id);
-  }
-  for (const area of areas) {
-    if (area.champion && !champions.has(area.champion)) {
-      errors.push(`towers.json: czempion ${area.champion} nie czeka na żadnym piętrze (co ${championEvery}. piętro przy ${areas.length} regionach, 342 A)`);
-    }
-    if (!usual.has(area.id)) errors.push(`towers.json: region ${area.id} nie ma w Wieżach zwykłego piętra (484 A)`);
-  }
+  const { floors, strength, group } = data.towers;
+  const lands = data.regions
+    .filter((region) => !region.soon)
+    .map((region) => {
+      const areas = region.areas;
+      const ordinary = new Set(areas.flatMap((area) => [...(area.encounters ?? []), ...(area.tough ?? [])].flatMap((encounter) => encounter.monsters)));
+      return { id: region.id, ordinary, elite: areas.some((area) => area.elite ?? region.elite), champion: areas.some((area) => area.champion) };
+    });
+  const withOrdinary = lands.filter((land) => land.ordinary.size > 0).length;
+  const withElite = lands.filter((land) => land.elite).length;
+  const withChampion = lands.filter((land) => land.champion).length;
+  if (floors.size[0] > floors.size[1]) errors.push(`towers.json: floors.size od ${floors.size[0]} do ${floors.size[1]}`);
+  if (floors.guards[0] > floors.guards[1]) errors.push(`towers.json: floors.guards od ${floors.guards[0]} do ${floors.guards[1]}`);
+  if (withOrdinary < floors.size[1]) errors.push(`towers.json: ${floors.size[1]} stworów piętra z różnych krain, a krain ze zwykłymi stworami jest ${withOrdinary}`);
+  if (withElite < 1) errors.push('towers.json: żadna kraina nie ma elity dla pięter elity');
+  if (withChampion < floors.bossChampions) errors.push(`towers.json: ${floors.bossChampions} czempionów piętra z różnych krain, a krain z czempionem jest ${withChampion}`);
+  if (withOrdinary < floors.guards[1] + 1) errors.push(`towers.json: obstawa czempiona do ${floors.guards[1]} stworów z różnych krain, a krain ze zwykłymi stworami jest ${withOrdinary}`);
+  if (!lands.some((land) => land.ordinary.has(group.reference))) errors.push(`towers.json: group.reference ${group.reference} nie jest zwykłym stworem żadnej krainy`);
+  strength.points.forEach(([floor, power], index) => {
+    if (index === 0) return;
+    const [before, was] = strength.points[index - 1];
+    if (floor <= before) errors.push(`towers.json: strength.points: piętra muszą rosnąć (${before}, ${floor})`);
+    if (power < was) errors.push(`towers.json: strength.points: siła nie może maleć (piętro ${floor})`);
+  });
+  if (data.towers.levelCap < data.towers.firstFloorLevel) errors.push(`towers.json: levelCap ${data.towers.levelCap} niższy niż firstFloorLevel ${data.towers.firstFloorLevel}`);
   // Floor 1 is the level the towers open at, so the first floor is open
   // to every character that may enter (0.2.11).
   const unlock = data.unlocks.find((one) => one.id === 'towers');
@@ -2118,11 +2126,11 @@ function checkTowers(data) {
     if (fewest > least) errors.push(`towers.json: ${tower.id}: members[0] (${fewest}) większe niż size[0] (${least})`);
     if (!tower.companions && (least !== fewest || largest !== most)) errors.push(`towers.json: ${tower.id}: bez towarzyszy size musi być równe members`);
   }
-  // The loot's tables by the floor's level (towerMaterialRarities,
-  // towerItemRarities): known rarities, steps by a growing fromLevel, the
-  // first from level 1. A material piece is never below its creature's
-  // rarity, so a step's lowest rarity stands for the creature's own, and
-  // the page names the others as the chances of a rarer piece
+  // The loot's tables by the floor (towerMaterialRarities,
+  // towerItemRarities; 1395 A): known rarities, steps by a growing
+  // fromFloor, the first from floor 1. A material piece is never below its
+  // creature's rarity, so a step's lowest rarity stands for the creature's
+  // own, and the page names the others as the chances of a rarer piece
   // (src/client/screens/towers.js): each of them must be rarer than every
   // ordinary creature's material.
   const order = data.rarities.map((rarity) => rarity.id);
@@ -2130,13 +2138,13 @@ function checkTowers(data) {
   const ordinary = data.materials.materials.filter((material) => !monsters.get(material.monster)?.elite && !monsters.get(material.monster)?.champion);
   const commonest = Math.max(...ordinary.map((material) => order.indexOf(material.rarity)));
   for (const [key, steps] of [['loot.materials.rarities', data.towers.loot.materials.rarities], ['loot.items', data.towers.loot.items ?? []]]) {
-    if (steps[0]?.fromLevel !== 1) errors.push(`towers.json: ${key} musi zaczynać się od poziomu 1`);
+    if (steps[0]?.fromFloor !== 1) errors.push(`towers.json: ${key} musi zaczynać się od piętra 1`);
     steps.forEach((step, index) => {
-      if (index > 0 && step.fromLevel <= steps[index - 1].fromLevel) errors.push(`towers.json: fromLevel w ${key} musi rosnąć`);
+      if (index > 0 && step.fromFloor <= steps[index - 1].fromFloor) errors.push(`towers.json: fromFloor w ${key} musi rosnąć`);
       const indexes = Object.keys(step.rarities).map((id) => order.indexOf(id));
-      if (indexes.includes(-1)) errors.push(`towers.json: ${key} od poziomu ${step.fromLevel} ma nieznaną rzadkość`);
+      if (indexes.includes(-1)) errors.push(`towers.json: ${key} od piętra ${step.fromFloor} ma nieznaną rzadkość`);
       else if (key === 'loot.materials.rarities' && indexes.some((one) => one !== Math.min(...indexes) && one <= commonest)) {
-        errors.push(`towers.json: ${key} od poziomu ${step.fromLevel}: rzadkości ponad najniższą muszą być rzadsze od materiału każdego zwykłego stwora (${order[commonest]})`);
+        errors.push(`towers.json: ${key} od piętra ${step.fromFloor}: rzadkości ponad najniższą muszą być rzadsze od materiału każdego zwykłego stwora (${order[commonest]})`);
       }
     });
   }

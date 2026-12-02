@@ -35,6 +35,7 @@ import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { cappedChance, reduction } from './formulas.js';
 import { gearKey } from './gear.js';
+import { combatValues, equipVerdict, pathGear } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod } from './quests.js';
@@ -806,6 +807,38 @@ export function companionWearFrom(companion, item, content, owner = {}) {
     classLevel: classLevel > now ? classLevel : null,
     level: levelFits(item, Math.max(at.level, classLevel), content) ? null : wearLevelFor(item.level ?? 0, content),
   };
+}
+
+// The slots where the companion wears something that one of `items` (bag
+// items it can put on now, companionWearBlock) would beat, for the mark on
+// its page (the author, 2.12.2026: „Niech na karcie towarzysza na
+// magentowy kolor podświetla się ikonka slotu nawet gdy ten ma coś założone
+// w nim, ale tylko wtedy gdy do założenia jest coś lepszego”). Better as a
+// character's bag item is (equipVerdict): along the class's path at the
+// levels of its character (`owner`, companionAt), something goes up and
+// nothing down; an empty slot has its own mark, so it is left out.
+/**
+ * @param {Companion} companion
+ * @param {Item[]} items
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function companionBetterSlots(companion, items, owner, content) {
+  const at = companionAt(companion, owner, content);
+  const character = companionCharacter(at, content);
+  const worn = wornNow(at.gear ?? [], character, content);
+  const taken = new Set(worn.map((/** @type {Item} */ item) => item.slot));
+  const candidates = items.filter((item) => taken.has(item.slot));
+  if (candidates.length === 0) return [];
+  const pathWorn = pathGear(character, worn, content);
+  const pathNow = combatValues(character, pathWorn, content);
+  /** @type {Set<string>} */
+  const better = new Set();
+  for (const item of candidates) {
+    if (!better.has(item.slot) && equipVerdict(character, item, content, pathWorn, pathNow) === 'better') better.add(item.slot);
+  }
+  return [...better];
 }
 
 // The companion wearing `item` (marked as given) in its slot, and what it

@@ -310,15 +310,19 @@ export function mountCompanionPage(container, { params }) {
         icon(SLOT_ICONS[slot.id], { size: 24 }),
       );
     }
+    // Something better for it in the bag (the server's `better`): the bag's
+    // corners in the companions' colour (1409 A) around what it wears (the
+    // author, 2.12.2026).
+    const better = (companion.better ?? []).includes(slot.id);
     return itemTip(
       h(
         'button',
         {
           type: 'button',
-          class: 'slot',
+          class: `slot${better ? ' slot--companion' : ''}`,
           'data-guide': `companion-slot-${slot.id}`,
           vars: { '--rarity': item.color },
-          'aria-label': `${slot.name}: ${itemTitle(item)}, ${item.rarityName}`,
+          'aria-label': [`${slot.name}: ${itemTitle(item)}`, item.rarityName, better && t('w plecaku jest coś lepszego')].filter(Boolean).join(', '),
           onClick: () => slotSheet(companion.id, slot.id),
         },
         itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),

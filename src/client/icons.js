@@ -74,6 +74,9 @@ export const ICONS = {
   chat: [path('M4 5h16v11H10l-6 4.5z'), path('M8 9h8M8 12.5h5')],
   trophy: [path('M8 3.5h8V9a4 4 0 0 1-8 0z'), path('M8 5.5H4.5c0 3 1.5 4.8 3.7 5M16 5.5h3.5c0 3-1.5 4.8-3.7 5'), path('M12 13v3.5M9 20.5h6M10 16.5h4v4h-4z')],
   banner: [path('M6 21V3'), path('M6 4h12l-3 4 3 4H6')],
+  // A champion's floor on the Wieże's board (tower-board.js): a crown of
+  // three points over its band.
+  crown: [path('M4.5 16.5L3 7.5l5 4.2 4-6.7 4 6.7 5-4.2-1.5 9z'), path('M4.5 19.5h15')],
   // The Sława of the characters (screens/fame.js): a five-pointed star.
   star: [path('M12 3.3l2.2 5.9 6.4.3-5 4 1.7 6.1L12 16.1l-5.3 3.5 1.7-6.1-5-4 6.4-.3z')],
   // The Siedziba Gildii: a keep with battlements and an arched gate.

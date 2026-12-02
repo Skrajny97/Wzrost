@@ -196,10 +196,11 @@ export function companionsKey(player, now, rested) {
 
 // `hard`: against the creatures of a Trudna wyprawa (true, 629 A) or of a
 // Piekielna ('hell'). `healing`: the healing potions taken along
-// (healingFor), which the explorations with companions drink as on the way
-// (threatSamples' trips), so they are part of the key. `crew`: the others
-// of a Drużyna's trip as it would go (parties.js: threatCrew), who fight
-// beside the character in place of its companions, each whole in the key.
+// (healingFor), which the explorations drink as on the way (threatSamples'
+// trips, alone too since 1429 B), so they are part of the key. `crew`: the
+// others of a Drużyna's trip as it would go (parties.js: threatCrew), who
+// fight beside the character in place of its companions, each whole in the
+// key.
 function cachedSamples(player, character, equipped, areaId, now, hard = false, healing = null, crew = null) {
   // Each item worn whole: an upgrade, a reforged affix or an element keeps
   // the item's id; and the evolution and the professions, whose levels give
@@ -212,8 +213,8 @@ function cachedSamples(player, character, equipped, areaId, now, hard = false, h
   const party = companionsInFights(companions);
   const partners = (crew ?? []).map((one) => ({ character: one.character, equipped: one.equipped, name: one.name, hpShare: one.hpShare, potions: one.potions, healBelow: one.healBelow }));
   const others = (crew ?? []).map((one) => [one.id, one.character, gearOf(one.equipped), one.hpShare, one.potions, one.healBelow ?? null]);
-  // The potions count only where the explorations with others drink them.
-  const potions = (party.length > 0 || partners.length > 0) && healing ? [healing.potions, healing.below] : null;
+  // The potions the explorations drink, alone too (1429 B).
+  const potions = healing ? [healing.potions, healing.below] : null;
   // The Rdzeń's Artefakty and gem too (core.js), which change the fights.
   const key = JSON.stringify([player.row.id, areaId, character.level, character.classLevel, character.points, character.skills, character.evolution, character.professions, gear, party, hard, character.core ?? null, potions, others]);
   let samples = samplesCache.get(key);
@@ -229,7 +230,7 @@ function cachedSamples(player, character, equipped, areaId, now, hard = false, h
 // (potions.js): as many as asked of the kind chosen and, where the bag has
 // fewer of it, of the weaker ones after it (kindLine, 959), the strongest
 // carried without a kind, drunk below the mark asked. `potions`: the same
-// by id, for the explorations with companions (threatSamples), with the
+// by id, for the explorations of the threat (threatSamples), with the
 // mana potions of ?mana=…&manaKind=… chosen the same way, which they drink
 // as on the way since the mana goes on from fight to fight (1220 B). Null
 // without either.

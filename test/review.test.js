@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { canUse, craftItems, encountersFor, itemName, levelUpMessages, salvageYield, simulateHunt, towerArea, towerFloor, towerLevel } from '../src/engine/index.js';
+import { canUse, craftItems, itemName, levelUpMessages, salvageYield, simulateHunt, towerFloor, towerLevel } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -70,13 +70,15 @@ describe('the code review: the engine', () => {
     for (const { item } of made) assert.ok(itemName(item, content).length > 0);
   });
 
-  test('a tower\'s floor brings only the encounters its level lets come', () => {
-    // Floor 1 is of level 50 (0.2.11).
-    const open = new Set(encountersFor(towerArea(1, content), towerLevel(1, content)).map((encounter) => encounter.monsters.join()));
-    for (let n = 0; n < 300; n += 1) {
-      const { encounter } = towerFloor(1, `s${n}`, content);
-      if (encounter.elite || encounter.champion) continue;
-      assert.ok(open.has(encounter.members.map((member) => member.monsterId).join()), `s${n}`);
+  test('a tower\'s first floors bring their creatures at the floor\'s level, the same group every time', () => {
+    // Floor 1 is of level 50 (0.2.11); since the endless Wieże of 2.12.2026
+    // each floor has a fixed group of creatures of different lands (1393 A),
+    // no longer a region's encounters drawn by a seed.
+    for (const floor of [1, 2, 3]) {
+      const { encounter, level } = towerFloor(floor, content);
+      assert.equal(level, towerLevel(floor, content));
+      assert.ok(encounter.members.every((member) => member.level === level), String(floor));
+      assert.deepEqual(towerFloor(floor, content).encounter, encounter);
     }
   });
 });

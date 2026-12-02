@@ -1,118 +1,364 @@
 // @ts-check
-// The Wieże Systemu (data/towers.json; DECISIONS.md, "Wieże i Gildia:
-// podwaliny" and "Wieże Systemu i Gildia"; the author: "Wieże Systemu które
-// będzie robić się niezależnie od wypraw, profesji. Bedzie podział na Wieże
-// Solo i w Tercecie"). A tower is a climb, floor after floor: floor f
-// holds the creatures of one inner region, in order from the first one and
-// round again after the last, at the floor's level: floor 1 at
-// firstFloorLevel, each next one a level higher (the author, 7.11.2026:
-// "Wieże to tak jakby 1 poziom był 50ty w zamyśle"), so the climb leads
-// through the creatures of every land at the character's level (the
-// author: "Pomoże to uzupełniać zaległe Bestiariusze po Ewolucji Klasy by
-// się nie cofać"). The System makes them stronger by `strength` (the
-// author, 744: "nie o 50% więcej [...] a nawet 100% więcej").
-// Every eliteEvery floor waits the region's elite, but only in every
-// eliteLapEvery lap of the regions (the author: 484 A), so in the laps
-// between those floors are their region's usual ones and every creature
-// comes in the towers; on the usual floors an elite now and then
-// (eliteChance; "Elity mogą częściej"), and every championEvery floor, in
-// every lap, its champion (an elite where the region has none). The
-// champion leaves its trophy only at the first win of its floor in a tower
-// (483 A, the server knows). The floors open one by one as they are won,
-// whatever the character's level (the author, 7.11.2026: "wieże się
-// odblokowują niezależnie od poziomu mozna isc w gore bez poziomu
-// odpowiedniego inaczej niż Portale").
-// Pure: the seed is the server's.
+// The Wieże Systemu, endless since the rework of 2.12.2026 (data/towers.json;
+// DECISIONS.md, "Nowe Wieże: przebudowa"; the author: "niech nie beda
+// uzaleznione od krain, ale niech idą w nieskończoność, coraz trudniejsze, z
+// roznymi stworami na roznych poziomach, nie tylko elity i czempiony a
+// wszystko w roznych kombinacjach, minimum 1000 stopni i co jakiś czas
+// dodawane nowe"). A tower is a climb, floor after floor, and every floor
+// holds a fixed group, the same for every player and after every loss
+// (1393 A): two to five creatures of the whole Bestiariusz, each of another
+// land, an elite among them every eliteEvery floor, a champion with its
+// guards every championEvery and several champions every bossEvery floor.
+// The creatures are of level firstFloorLevel - 1 + floor, at most levelCap,
+// the System makes them stronger by the floor's strength (towerStrength,
+// 1397 C), and one group factor per floor evens out how many they are
+// (towerGroupFactor). Both towers have the same floors (1400 B), the Wieża
+// Przymierzy its creatures stronger with each fighter beside the character
+// by perFighter. open.floors floors are open at the start, and
+// open.perMonth more with each month (towerOpenFloors, 1396 A).
+// Pure: the seed of a fight and the moment of an entry are the server's.
 
-import { combatantView, fightingClassLevel, playerCombatant } from './combatant.js';
+import { combatantView, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionAt, companionCombatant, companionForm, trackerMaterials } from './companions.js';
 import { addCounts, materialDrops, materialsText, stackKey, trophiesAt } from './crafting.js';
-import { encounterCombatants, encountersFor, expectedExploration, explorationPace, placeMaterialWeights } from './hunt.js';
+import { areaDangers, encounterCombatants, expectedExploration, explorationPace, placeMaterialWeights } from './hunt.js';
 import { itemName, randomItem } from './items.js';
+import { portalArea } from './portals.js';
 import { lowLevelMultiplier, monsterXp } from './progression.js';
+import { zoneClock, zoneMidnight } from './quests.js';
 import { createRng } from './rng.js';
 import { say, word } from './text.js';
 import { weekChance, weekFactor, weekFighter } from './weeks.js';
 import { gearKey } from './gear.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, champion?: string, elite?: string, encounters: { monsters: string[], weight?: number }[] } & Record<string, any>} Area An inner region (data/areas.json). */
-/** @typedef {{ elite: boolean, champion?: boolean, members: { monsterId: string, level: number }[] }} Encounter */
-/** @typedef {{ floor: number, level: number, areaId: string, encounter: Encounter }} TowerFloor */
+/** @typedef {{ monsterId: string, level: number, elite?: boolean, champion?: boolean }} Member One creature of a floor. */
+/** @typedef {{ elite: boolean, champion?: boolean, members: Member[] }} Encounter */
+/** @typedef {'regular' | 'elite' | 'champion' | 'boss'} FloorKind */
+/** @typedef {{ floor: number, level: number, kind: FloorKind, draw: number, encounter: Encounter }} TowerFloor */
+/** @typedef {{ id: string, minLevel: number, regular: string[], elite: string[], champion: string[] }} TowerLand A land of the towers' pool: its ordinary creatures, its elites and its champions. */
 /** @typedef {import('./rng.js').Rng} Rng */
 
-// The level of floor `floor`: floor 1 at firstFloorLevel, each next one a
-// level higher.
+// The level of the creatures of floor `floor`: firstFloorLevel on floor 1
+// (the author, 7.11.2026: "Wieże to tak jakby 1 poziom był 50ty w
+// zamyśle"), each next one a level higher, at most levelCap (1397 C:
+// 49 + N, at most 500).
 /**
  * @param {number} floor
  * @param {Content} content
  * @returns {number}
  */
-export const towerLevel = (floor, content) => floor + content.towers.firstFloorLevel - 1;
+export const towerLevel = (floor, content) => Math.min(floor + content.towers.firstFloorLevel - 1, content.towers.levelCap);
 
-// The highest floor open in a tower: the one above the highest won there
-// (`best`), whatever the character's level.
+// The floor a climb goes on at in a tower: the one above the highest won
+// there (`best`), whatever the character's level.
 /** @param {number | null | undefined} best */
 export const towerTop = (best) => Math.max(0, best ?? 0) + 1;
 
-// The inner region whose creatures live on floor `floor`.
+// The System's strength on floor `floor` (1397 C): log-linear between the
+// points [floor, s] of `strength.points`, the first one's before it, and
+// past the last one `strength.tail` more with every floor (×1.005: 1% more
+// power a floor, as the creatures' blows and HP both grow by it).
 /**
  * @param {number} floor
  * @param {Content} content
- * @returns {Area}
+ * @returns {number}
  */
-export function towerArea(floor, content) {
-  const { areas } = content;
-  return areas[(floor - 1) % areas.length];
+export function towerStrength(floor, content) {
+  /** @type {{ points: [number, number][], tail: number }} */
+  const { points, tail } = content.towers.strength;
+  if (floor <= points[0][0]) return points[0][1];
+  const last = points[points.length - 1];
+  if (floor >= last[0]) return last[1] * (1 + tail) ** (floor - last[0]);
+  const next = points.findIndex(([at]) => at > floor);
+  const [x0, y0] = points[next - 1];
+  const [x1, y1] = points[next];
+  return Math.exp(Math.log(y0) + ((Math.log(y1) - Math.log(y0)) * (floor - x0)) / (x1 - x0));
 }
 
-// Whether floor `floor` has its region's elite for certain: every
-// eliteEvery floor of every eliteLapEvery lap of the inner regions, from
-// the first lap (floors 1–20 with 20 regions), so in the laps between,
-// those floors are their region's usual ones (the author: "stałe elity co
-// 5. piętro tylko w co drugim okrążeniu regionów", 484 A).
+// What kind of floor `floor` is: several champions every bossEvery floor,
+// a champion with its guards every championEvery, an elite among the
+// creatures every eliteEvery, else a regular one (1393 A).
 /**
  * @param {number} floor
  * @param {Content} content
- * @returns {boolean}
+ * @returns {FloorKind}
  */
-export function towerEliteFloor(floor, content) {
-  const { floors } = content.towers;
-  const lap = Math.floor((floor - 1) / content.areas.length);
-  return floor % floors.eliteEvery === 0 && lap % floors.eliteLapEvery === 0;
+export function towerKind(floor, content) {
+  const { bossEvery, championEvery, eliteEvery } = content.towers.floors;
+  return floor % bossEvery === 0 ? 'boss' : floor % championEvery === 0 ? 'champion' : floor % eliteEvery === 0 ? 'elite' : 'regular';
 }
 
-// What waits on floor `floor` of a climb with `seed`: the region, the level
-// and the encounter, as the hunt's encounters are (hunt.js), regular,
-// elite or champion. A regular one is of those the floor's level lets come
-// (the pairs at the end of the first land from level 5, encountersFor).
+/** @type {WeakMap<Content, { lands: TowerLand[], byMonster: Map<string, TowerLand> }>} */
+const pools = new WeakMap();
+
+// The towers' pool: every land of the game in its order, with the
+// creatures of its places (areaDangers), its ordinary ones, its elites and
+// its champions apart, each once; and the land of each creature. Built
+// once for each content: the game's data does not change while it runs.
+/**
+ * @param {Content} content
+ */
+function towerPool(content) {
+  const built = pools.get(content);
+  if (built) return built;
+  /** @type {Map<string, TowerLand>} */
+  const lands = new Map();
+  /** @type {Map<string, TowerLand>} */
+  const byMonster = new Map();
+  for (const area of content.areas) {
+    const region = content.regionsById[area.regionId];
+    if (!lands.has(region.id)) lands.set(region.id, { id: region.id, minLevel: region.minLevel, regular: [], elite: [], champion: [] });
+    const land = /** @type {TowerLand} */ (lands.get(region.id));
+    for (const danger of areaDangers(area, content)) {
+      const list = land[danger.champion ? 'champion' : danger.elite ? 'elite' : 'regular'];
+      if (!list.includes(danger.monsterId)) list.push(danger.monsterId);
+      if (!byMonster.has(danger.monsterId)) byMonster.set(danger.monsterId, land);
+    }
+  }
+  const pool = { lands: [...lands.values()], byMonster };
+  pools.set(content, pool);
+  return pool;
+}
+
+// The land a creature lives in, or undefined for one of no land.
+/**
+ * @param {string} monsterId
+ * @param {Content} content
+ * @returns {TowerLand | undefined}
+ */
+export const towerLand = (monsterId, content) => towerPool(content).byMonster.get(monsterId);
+
+// The creatures beaten in a tower that go into the character's
+// Bestiariusz: those of the lands its level has reached, by the land's
+// first level (regions.json minLevel; 1399 A: "Stwór pokonany w Wieży
+// trafia do Bestiariusza tylko wtedy, gdy postać ma już poziom jego
+// krainy"). The others it meets there for good once it grows into their
+// land.
+/**
+ * @param {string[]} monsterIds
+ * @param {number} level
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export const towerMet = (monsterIds, level, content) => monsterIds.filter((monsterId) => (towerLand(monsterId, content)?.minLevel ?? Infinity) <= level);
+
+/**
+ * @template T
+ * @param {T[]} list
+ * @param {Rng} rng
+ * @returns {T[]}
+ */
+function shuffled(list, rng) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+// What waits on floor `floor`, the same for everyone, whenever (1393 A):
+// drawn from floors.seed and the floor, the lands in an order of its own,
+// each creature from the next land not used yet that has one of its kind
+// (so every creature of a floor is of another land). A regular floor has
+// size[0] to size[1] ordinary creatures; an elite's floor its elite and
+// one to size[1] - 1 others; a champion's floor its champion and guards[0]
+// to guards[1] guards, one of them an elite where the floor is an elite's
+// one too; a boss's floor bossChampions champions. A floor of
+// floors.rerolls is drawn again, its number of times over (`draw`): the
+// floors whose creatures' traits made them far harder than the floors
+// around them (tools/tower-walls.mjs; 1397 C).
 /**
  * @param {number} floor
- * @param {string | number} seed
  * @param {Content} content
  * @returns {TowerFloor}
  */
-export function towerFloor(floor, seed, content) {
+export function towerFloor(floor, content) {
   const { floors } = content.towers;
-  const area = towerArea(floor, content);
   const level = towerLevel(floor, content);
-  const rng = createRng(`${seed}:floor:${floor}`);
-  const champion = floor % floors.championEvery === 0 && area.champion;
-  const elite = !champion && (towerEliteFloor(floor, content) || floor % floors.championEvery === 0 || rng.chance(floors.eliteChance)) && area.elite;
-  if (champion) return { floor, level, areaId: area.id, encounter: { elite: false, champion: true, members: [{ monsterId: champion, level }] } };
-  if (elite) return { floor, level, areaId: area.id, encounter: { elite: true, members: [{ monsterId: elite, level }] } };
-  const open = encountersFor(area, level);
-  const group = rng.weighted(open.length > 0 ? open : area.encounters, (/** @type {{ monsters: string[], weight?: number }} */ encounter) => encounter.weight ?? 1);
-  return { floor, level, areaId: area.id, encounter: { elite: false, members: group.monsters.map((/** @type {string} */ monsterId) => ({ monsterId, level })) } };
+  const kind = towerKind(floor, content);
+  const draw = Number(floors.rerolls?.[String(floor)] ?? 0);
+  const rng = createRng(draw > 0 ? `${floors.seed}:${floor}:${draw}` : `${floors.seed}:${floor}`);
+  const order = shuffled([...towerPool(content).lands], rng);
+  /** @type {Set<string>} */
+  const used = new Set();
+  /**
+   * @param {'regular' | 'elite' | 'champion'} of
+   * @returns {Member}
+   */
+  const take = (of) => {
+    const land = /** @type {TowerLand} */ (order.find((one) => !used.has(one.id) && one[of].length > 0));
+    used.add(land.id);
+    return { monsterId: rng.pick(land[of]), level, ...(of === 'elite' && { elite: true }), ...(of === 'champion' && { champion: true }) };
+  };
+  const [fewest, most] = floors.size;
+  /** @type {Member[]} */
+  let members;
+  if (kind === 'boss') {
+    members = Array.from({ length: floors.bossChampions }, () => take('champion'));
+  } else if (kind === 'champion') {
+    const guards = rng.int(floors.guards[0], floors.guards[1]);
+    const elite = floor % floors.eliteEvery === 0;
+    members = [take('champion'), ...(elite ? [take('elite')] : []), ...Array.from({ length: elite ? guards - 1 : guards }, () => take('regular'))];
+    while (members.length < fewest) members.push(take('regular'));
+  } else if (kind === 'elite') {
+    members = [take('elite'), ...Array.from({ length: rng.int(fewest - 1, most - 1) }, () => take('regular'))];
+  } else {
+    members = Array.from({ length: rng.int(fewest, most) }, () => take('regular'));
+  }
+  return { floor, level, kind, draw, encounter: { elite: kind === 'elite', champion: kind === 'champion' || kind === 'boss', members } };
 }
 
+/** @type {WeakMap<Content, Map<string, { hp: number, blow: number, position: string }>>} */
+const unitsBuilt = new WeakMap();
+
+// A creature of `level` as the floors' measure sees it: its HP and its
+// average blow, as it comes with no strength, growth or group.
+/**
+ * @param {string} monsterId
+ * @param {number} level
+ * @param {Content} content
+ */
+function towerUnit(monsterId, level, content) {
+  let units = unitsBuilt.get(content);
+  if (!units) unitsBuilt.set(content, (units = new Map()));
+  const key = `${monsterId}:${level}`;
+  let unit = units.get(key);
+  if (!unit) {
+    const one = monsterCombatant({ monsterId, level, id: 'r' }, content);
+    unit = { hp: one.maxHp, blow: ((one.weapon.min + one.weapon.max) / 2) * one.damageScale, position: one.position };
+    units.set(key, unit);
+  }
+  return unit;
+}
+
+const ROWS = /** @type {Record<string, number>} */ ({ front: 0, middle: 1, back: 2 });
+
+// The one group factor of a floor's creatures (1397 C): g = √(units / U),
+// U the floor's size in creatures of the reference one (group.reference,
+// the Wrzosowa Mara, which keeps to the median ordinary creature at every
+// level): the HP to cut through, the front row first and the weakest
+// first, each times the blows still coming while it stands. So a floor of
+// two strong creatures is about as hard as one of five weak ones, and
+// group.units is three median creatures at the hunt's group factor of
+// three (0.55). The elites and champions stay harder by their own traits.
+/**
+ * @param {{ monsterId: string }[]} members
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export function towerGroupFactor(members, level, content) {
+  const { units, reference } = content.towers.group;
+  const ref = towerUnit(reference, level, content);
+  const list = members
+    .map(({ monsterId }) => towerUnit(monsterId, level, content))
+    .map((unit) => ({ hp: unit.hp / ref.hp, blow: unit.blow / ref.blow, row: ROWS[unit.position] ?? 1 }))
+    .sort((a, b) => a.row - b.row || a.hp - b.hp);
+  let blows = list.reduce((sum, unit) => sum + unit.blow, 0);
+  let total = 0;
+  for (const unit of list) {
+    total += unit.hp * blows;
+    blows -= unit.blow;
+  }
+  return Math.sqrt(units / total);
+}
+
+// How many times stronger the creatures of the Wieża Przymierzy are with
+// `fighters` on the character's side, itself counted: perFighter more with
+// each one beside it, ×1.5 with two, ×2 with three (1400 B; until then as
+// many times as there were fighters).
+/**
+ * @param {number} fighters
+ * @param {Content} content
+ * @returns {number}
+ */
+export const towerFighters = (fighters, content) => 1 + content.towers.perFighter * Math.max(0, fighters - 1);
+
+// The month of `ms` on the towers' clock (Polish time) and the first month
+// open.since names, counted in months.
+/**
+ * @param {number} ms
+ * @param {Content} content
+ */
+function towerMonths(ms, content) {
+  const [year, month] = String(content.towers.open.since).split('-').map(Number);
+  const clock = zoneClock(ms, content.quests.timeZone);
+  return { now: clock.year * 12 + clock.month - 1, since: year * 12 + month - 1, clock };
+}
+
+// How many floors are open at `now` (1396 A): open.floors at the start, and
+// open.perMonth more from the midnight (Polish time) before the first day
+// of each month from open.since on, by themselves, with no new version of
+// the game: 1100 from 1.01.2027, 1200 from 1.02.2027 and so on.
+/**
+ * @param {number} now
+ * @param {Content} content
+ * @returns {number}
+ */
+export function towerOpenFloors(now, content) {
+  const { floors, perMonth } = content.towers.open;
+  const months = towerMonths(now, content);
+  return floors + perMonth * Math.max(0, months.now - months.since + 1);
+}
+
+// The next floors to open after `now`: how many are open then and the
+// moment they open (the midnight before the first day of the next month,
+// or of open.since's while it has not come).
+/**
+ * @param {number} now
+ * @param {Content} content
+ * @returns {{ floors: number, at: number }}
+ */
+export function towerNextFloors(now, content) {
+  const months = towerMonths(now, content);
+  const next = Math.max(months.now + 1, months.since);
+  const { clock } = months;
+  const days = Math.round((Date.UTC(Math.floor(next / 12), next % 12, 1) - Date.UTC(clock.year, clock.month - 1, clock.day)) / 86400000);
+  return { floors: towerOpenFloors(now, content) + content.towers.open.perMonth, at: zoneMidnight(now, content.quests.timeZone, days) };
+}
+
+// The champion whose trophy the first win of a floor brings: its first
+// one, so a floor of several champions leaves one trophy too, as many a
+// hundred floors as before the rework (four: 0.5.91 measured the trophies'
+// inflow by them); undefined on a floor without one.
+/**
+ * @param {Encounter} encounter
+ * @returns {string | undefined}
+ */
+export const towerTrophyChampion = (encounter) => encounter.members.find((member) => member.champion)?.monsterId;
+
+// Whether a first win of floor `floor` brings the tower's chest (every
+// chestEvery floor), and whether it brings a champion's trophy (a
+// champion's or a boss's floor of a level from rewards.trophiesFrom on).
+/**
+ * @param {number} floor
+ * @param {Content} content
+ */
+export const towerChestFloor = (floor, content) => floor % content.towers.chestEvery === 0;
+/**
+ * @param {number} floor
+ * @param {Content} content
+ */
+export const towerTrophyFloor = (floor, content) => ['champion', 'boss'].includes(towerKind(floor, content)) && trophiesAt(towerLevel(floor, content), content);
+
+// The inner region of a level, for the measure of a win's gold and the
+// names of its items: the one whose levels hold it, past the lands the
+// last one (portalArea in portals.js).
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {Record<string, any>}
+ */
+export const towerPlace = (level, content) => portalArea(level, content);
+
 // The gold a win on floor `floor` pays: what a whole exploration of
-// rewardMinutes brings on average at the floor's level in its region,
-// loot.goldMultiplier times (the author: "zmodyfikować Wieże by dawały
-// więcej niż Portale, o wiele więcej"); for a character of class level
-// `classLevel`, a part of it from the late class levels on (lateRewards in
-// expectedExploration), 0 for all of it.
+// rewardMinutes brings on average at the floor's level, in the place of
+// that level, loot.goldMultiplier times (the author: "zmodyfikować Wieże by
+// dawały więcej niż Portale, o wiele więcej"); for a character of class
+// level `classLevel`, a part of it from the late class levels on
+// (lateRewards in expectedExploration), 0 for all of it.
 /**
  * @param {number} floor
  * @param {Content} content
@@ -121,39 +367,45 @@ export function towerFloor(floor, seed, content) {
  */
 export function towerGold(floor, content, classLevel = 0) {
   const { rewardMinutes, loot } = content.towers;
-  return Math.round(expectedExploration(towerArea(floor, content), towerLevel(floor, content), rewardMinutes, content, classLevel).gold * loot.goldMultiplier);
+  const level = towerLevel(floor, content);
+  return Math.round(expectedExploration(towerPlace(level, content), level, rewardMinutes, content, classLevel).gold * loot.goldMultiplier);
 }
 
-// The rarity weights of a tower material on floor `floor`: those of the
-// highest loot.materials.rarities step its level has reached.
+// The step of a table by the floor (loot.materials.rarities, loot.items):
+// the last one whose fromFloor the floor has reached, so the higher the
+// floor, the rarer (1395 A).
+/**
+ * @param {{ fromFloor: number, rarities: Record<string, number> }[]} steps
+ * @param {number} floor
+ * @returns {Record<string, number>}
+ */
+const stepAt = (steps, floor) => (steps.filter((step) => step.fromFloor <= floor).at(-1) ?? steps[0]).rarities;
+
+// The rarity weights of a tower material on floor `floor`
+// (loot.materials.rarities): the lowest rarity of the step stands for the
+// creature's own, the others are the chances of a rarer piece.
 /**
  * @param {number} floor
  * @param {Content} content
  * @returns {Record<string, number>}
  */
-export function towerMaterialRarities(floor, content) {
-  /** @type {{ fromLevel: number, rarities: Record<string, number> }[]} */
-  const steps = content.towers.loot.materials.rarities;
-  const level = towerLevel(floor, content);
-  return (steps.filter((step) => step.fromLevel <= level).at(-1) ?? steps[0]).rarities;
-}
+export const towerMaterialRarities = (floor, content) => stepAt(content.towers.loot.materials.rarities, floor);
 
-// The creatures whose materials a win on floor `floor` after a fight with
-// `enemies` brings, each with its weight: the ordinary creatures fought
-// (not the elite, whose trophy it is not, nor the champion), each as often
-// as its rarity's materialChance lets it leave its material, as on an
-// exploration (a common pelt oftener than a rare feather); on a floor of
-// the elite or the champion alone, the creatures of the floor's region as
-// its fights leave them (placeMaterialWeights in hunt.js). Until 1.12.2026
-// each creature fought came alike, the elite too, so an elite's floor paid
-// only its trophy.
+// The creatures whose materials a win after a fight with `enemies` brings,
+// each with its weight: the ordinary creatures fought (not the elite,
+// whose trophy it is not, nor the champions), each as often as its
+// rarity's materialChance lets it leave its material, as on an
+// exploration (a common pelt oftener than a rare feather). On a floor of
+// elites and champions alone, the ordinary creatures of their lands, each
+// land alike and each of its places alike, as the places' fights leave
+// them (placeMaterialWeights in hunt.js), as the guild's chests give a
+// land's pieces (landMaterial).
 /**
- * @param {number} floor
  * @param {{ monsterId: string }[]} enemies
  * @param {Content} content
  * @returns {{ monsterId: string, weight: number }[]}
  */
-function towerCreatures(floor, enemies, content) {
+function towerCreatures(enemies, content) {
   /** @type {Map<string, number>} */
   const weights = new Map();
   for (const { monsterId } of enemies) {
@@ -163,26 +415,27 @@ function towerCreatures(floor, enemies, content) {
     weights.set(monsterId, (weights.get(monsterId) ?? 0) + content.raritiesById[material.rarity].materialChance);
   }
   if (weights.size > 0) return [...weights].map(([monsterId, weight]) => ({ monsterId, weight }));
-  return placeMaterialWeights(towerArea(floor, content), towerLevel(floor, content), content);
+  const lands = [...new Set(enemies.map(({ monsterId }) => towerLand(monsterId, content)?.id).filter((id) => id !== undefined))];
+  for (const id of lands) {
+    /** @type {Record<string, any>[]} */
+    const places = content.regionsById[/** @type {string} */ (id)].areas;
+    for (const place of places) {
+      const list = placeMaterialWeights(place, place.maxLevel, content);
+      const total = list.reduce((sum, one) => sum + one.weight, 0);
+      if (total <= 0) continue;
+      for (const { monsterId, weight } of list) weights.set(monsterId, (weights.get(monsterId) ?? 0) + weight / total / places.length / lands.length);
+    }
+  }
+  return [...weights].map(([monsterId, weight]) => ({ monsterId, weight }));
 }
 
-// The rarity weights of a tower's item on floor `floor`: those of the
-// highest loot.items step its level has reached (since 1.12.2026; until
-// then a champion's, championItems in balance.json, so that each win of a
-// climb at level 200 brought a legendary or rarer item by its chance and
-// every chestEvery floor one for certain: the author, „Za dużo też zewsząd
-// leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów”).
+// The rarity weights of a tower's item on floor `floor` (loot.items).
 /**
  * @param {number} floor
  * @param {Content} content
  * @returns {Record<string, number>}
  */
-export function towerItemRarities(floor, content) {
-  /** @type {{ fromLevel: number, rarities: Record<string, number> }[]} */
-  const steps = content.towers.loot.items;
-  const level = towerLevel(floor, content);
-  return (steps.filter((step) => step.fromLevel <= level).at(-1) ?? steps[0]).rarities;
-}
+export const towerItemRarities = (floor, content) => stepAt(content.towers.loot.items, floor);
 
 // The rarity of a tower's item on floor `floor` (towerItemRarities).
 /**
@@ -198,10 +451,10 @@ export const towerItemRarity = (floor, rng, content) => rng.weighted(Object.entr
 // odpowiednich poziomach", and on 1.12.2026: „Za dużo też zewsząd leci
 // mitycznych, boskich a nawet legendarnych materiałów i przedmiotów”):
 // loot.materials.pieces pieces, each of one of the creatures of
-// towerCreatures, its rarity drawn by the floor's level
-// (towerMaterialRarities) and never below its species' own, so mostly the
-// species' own and now and then a rarer one. `more`: the share more of the
-// Tropiciel's trait (tracker), a part of a piece by chance.
+// towerCreatures, its rarity drawn by the floor (towerMaterialRarities) and
+// never below its species' own, so mostly the species' own and now and
+// then a rarer one. `more`: the share more of the Tropiciel's trait
+// (tracker), a part of a piece by chance.
 /**
  * @param {number} floor
  * @param {{ monsterId: string }[]} enemies
@@ -211,7 +464,7 @@ export const towerItemRarity = (floor, rng, content) => rng.weighted(Object.entr
  * @returns {Record<string, number>}
  */
 export function towerMaterials(floor, enemies, rng, content, more = 1) {
-  const creatures = towerCreatures(floor, enemies, content);
+  const creatures = towerCreatures(enemies, content);
   /** @type {Record<string, number>} */
   const found = {};
   if (creatures.length === 0) return found;
@@ -231,8 +484,8 @@ export function towerMaterials(floor, enemies, rng, content, more = 1) {
 
 // The odds of the rarities one piece of towerMaterials comes out at on
 // floor `floor` after a fight with `enemies`, as it draws them, by rarity
-// id (tools/loot-flow.mjs counts with them, with the weights of another
-// level's floor as `rarities`).
+// id (tools/loot-flow.mjs counts with them, with another floor's weights
+// as `rarities`).
 /**
  * @param {number} floor
  * @param {{ monsterId: string }[]} enemies
@@ -241,7 +494,7 @@ export function towerMaterials(floor, enemies, rng, content, more = 1) {
  * @returns {Record<string, number>}
  */
 export function towerMaterialOdds(floor, enemies, content, rarities = towerMaterialRarities(floor, content)) {
-  const creatures = towerCreatures(floor, enemies, content);
+  const creatures = towerCreatures(enemies, content);
   /** @type {Record<string, number>} */
   const odds = {};
   const all = creatures.reduce((sum, one) => sum + one.weight, 0);
@@ -262,26 +515,32 @@ export function towerMaterialOdds(floor, enemies, content, rarities = towerMater
 
 // One entry: a fight on floor `floor` (the author: "wspinaczka nie zajmuje
 // postaci: kilka wejść dziennie, wynik od razu"), the character at full HP
-// with no potions, beside it in the Wieża Drużyn the other players of its
-// Drużyna as they are (`partners`, as in parties.js) and its companions,
-// in the floor's region (its trait counts). A win pays far more than a
-// portal (the author: "zmodyfikować Wieże by dawały więcej niż Portale, o
-// wiele więcej - rzadkie łupy i materiały szczególnie legendarne i
-// mityczne na odpowiednich poziomach"): the XP of one fight of an
-// exploration of rewardMinutes at the floor's level, the elite and the
-// champion as a regular creature (the companions and the other players
-// take their shares of it as on an exploration), the gold of towerGold,
-// the rare materials of towerMaterials and, by loot.itemChance, an item of
-// the character's class it can wear, of the floor's level and a rarity of
-// towerItemRarities. A champion leaves its trophy (its material) only at
-// the first win of its floor in this tower (`championTrophy`, the server
-// knows; the author: 483 A), and then for certain, else none, and only
-// from the floor's level of trophiesFrom on (crafting.js). A win of a
-// chestEvery floor the first time in this tower (`chest`, the server
-// knows) brings the tower's chest too: one more such item. Returns a hunt
-// of one fight, for applyHunt and huntReport, with `tower`. `week`: the
-// week of the year of the entry (weeks.js), or null: its share more (or
-// less) of the win's XP and gold, of the chance of the loot's item, of the
+// with no potions, beside it in the Wieża Przymierzy the other players of
+// its Drużyna as they are (`partners`, as in parties.js) and its
+// companions. The floor's group is towerFloor's, at its level, each
+// creature with the floor's group factor (towerGroupFactor) and the
+// System's strength of the floor (towerStrength) for its blows and its HP,
+// in the Wieża Przymierzy towerFighters times that; a mixed floor has no
+// land, so no land's trait counts. A win pays far more than a portal (the
+// author: "zmodyfikować Wieże by dawały więcej niż Portale, o wiele
+// więcej"): the XP of one fight of an exploration of rewardMinutes, the
+// elite and the champions as regular creatures (the companions and the
+// other players take their shares of it as on an exploration), the gold of
+// towerGold, the materials of towerMaterials and, by loot.itemChance, an
+// item of the character's class it can wear, of the character's level
+// (1395 A: "przedmioty z Wież mają poziom postaci, a nie piętra") and of a
+// rarity of towerItemRarities. A champion leaves its trophy (its
+// material) only at the first win of its floor in this tower
+// (`championTrophy`, the server knows; the author: 483 A), and then for
+// certain, else none, and only from the floor's level of trophiesFrom on
+// (crafting.js); of several champions the first one (towerTrophyChampion).
+// A win of a chestEvery
+// floor the first time in this tower (`chest`, the server knows) brings
+// the tower's chest too: one more such item. Returns a hunt of one fight,
+// for applyHunt and huntReport, with `tower`; its place (areaId) is the
+// one of the character's level, which names its items. `week`: the week
+// of the year of the entry (weeks.js), or null: its share more (or less) of
+// the win's XP and gold, of the chance of the loot's item, of the
 // materials and of the players' stats in the fight.
 /**
  * @param {{
@@ -301,8 +560,8 @@ export function towerMaterialOdds(floor, enemies, content, rarities = towerMater
  * @returns {Record<string, any>}
  */
 export function towerFight({ character, equipped, name, floor, seed, partners = [], companions = [], trophies = {}, chest = false, championTrophy = false, week = null }, content) {
-  const plan = towerFloor(floor, seed, content);
-  const area = content.areasById[plan.areaId];
+  const plan = towerFloor(floor, content);
+  const place = towerPlace(character.level, content);
   const rng = createRng(`${seed}:fight`);
   const tuning = content.balance.hunt;
   const { texts } = content.towers;
@@ -311,8 +570,9 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
   const partyXp = 1 - companions.length * content.settlement.companions.xpCost - partners.length * content.balance.parties.xpCost;
   const moreMaterials = (1 + trackerMaterials(character, companions, content)) * weekFactor(week, 'materials');
   // combatant.js and companions.js are not checked yet: their options are
-  // typed by their defaults alone (hp, area).
-  const player = playerCombatant(/** @type {any} */ ({ character: weekFighter(character, week), equipped, name, area }), content);
+  // typed by their defaults alone (hp, area). A mixed floor has no land,
+  // so no land's trait (area: null).
+  const player = playerCombatant(/** @type {any} */ ({ character: weekFighter(character, week), equipped, name, area: null }), content);
   // In the Wieże a form's summons may root their foes by a share of what
   // they do elsewhere (evolutions.json towerSummonRoot; combat.js), so that
   // the form climbs about as high as the best other form of its evolution
@@ -333,32 +593,33 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
   const allies = [
     inTower({ ...player, ...(Object.keys(trophies).length > 0 && { trophies }) }, character.evolution),
     ...partners.map((partner, index) =>
-      inTower(playerCombatant(/** @type {any} */ ({ character: weekFighter(partner.character, week), equipped: partner.equipped, name: partner.name, area, id: `p${index + 1}` }), content), partner.character.evolution),
+      inTower(playerCombatant(/** @type {any} */ ({ character: weekFighter(partner.character, week), equipped: partner.equipped, name: partner.name, area: null, id: `p${index + 1}` }), content), partner.character.evolution),
     ),
     // The character's companions, stronger by its own class level
     // (companionBoost in companions.js).
     ...companions.map((companion, index) =>
-      inTower(companionCombatant(companion, /** @type {any} */ ({ area, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }), content), companionForm(companionAt(companion, character, content), content)?.id),
+      inTower(companionCombatant(companion, /** @type {any} */ ({ area: null, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }), content), companionForm(companionAt(companion, character, content), content)?.id),
     ),
   ];
   // Alone on a floor (the Wieża Solo), the monsters have only a share of the
   // late and end game's growth, as no companion helps (the author: 438.3 A).
-  const alone = partners.length === 0 && companions.length === 0;
-  // The System's strength on top, in both towers (744), as many times over
-  // as there are fighters on the character's side: in the Wieża Drużyn three
-  // players or companions face creatures three times as strong as the Wieża
-  // Solo's (the author, 7.11.2026: "drużynowych chyba nie ruszałeś bo dalej
-  // są banalnie łatwe").
-  // From class level 250 of the highest of its players the creatures are
-  // stronger (the myth game), and the players of the Drużyna make them
-  // stronger still, beyond that, as on a trip (fightingClassLevel and
-  // partyStrength in combatant.js; the author, 19.11.2026: „szczególnie z
-  // drużyną”): three players more than a player with two companions.
-  const [damage, hp] = content.towers.strength;
-  const strength = [damage * allies.length, hp * allies.length];
+  const alone = allies.length === 1;
+  // The System's strength of the floor (1397 C), for blows and HP alike, in
+  // the Wieża Przymierzy towerFighters times over (1400 B). From class
+  // level 250 of the highest of its players the creatures are stronger (the
+  // myth game), and the players of the Drużyna make them stronger still,
+  // beyond that, as on a trip (fightingClassLevel and partyStrength in
+  // combatant.js; the author, 19.11.2026: „szczególnie z drużyną”).
+  const power = towerStrength(floor, content) * towerFighters(allies.length, content);
   const classLevel = fightingClassLevel([character, ...partners.map((partner) => partner.character)]);
-  const enemies = encounterCombatants(plan.encounter, content, { growth: alone ? content.balance.monsters.soloGrowth : 1, strength, classLevel, players: 1 + partners.length });
-  const fight = simulateFight({ allies, enemies, rng, content, record: true, trait: area.trait });
+  const enemies = encounterCombatants(plan.encounter, content, {
+    growth: alone ? content.balance.monsters.soloGrowth : 1,
+    strength: [power, power],
+    classLevel,
+    players: 1 + partners.length,
+    groupFactor: towerGroupFactor(plan.encounter.members, plan.level, content),
+  });
+  const fight = simulateFight({ allies, enemies, rng, content, record: true, trait: null });
   const won = fight.won === true;
   const hpAfter = Math.max(0, fight.units.find((/** @type {{ id: string }} */ unit) => unit.id === player.id)?.hp ?? 0);
 
@@ -371,20 +632,23 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
   let lootItem = null;
   if (won) {
     let fightXp = 0;
+    const trophyFrom = towerTrophyChampion(plan.encounter);
     for (const enemy of enemies) {
       const monster = content.monstersById[enemy.monsterId];
       fightXp += monsterXp({ ...monster, elite: false, champion: false }, enemy.level, content) * enemy.groupFactor * lowLevelMultiplier(character.level, enemy.level, content);
       // A champion's trophy, its own material (483 A), from the floor's
-      // level of trophiesFrom on (crafting.js).
-      if (monster.champion) materials = addCounts(materials, materialDrops(enemy.monsterId, enemy.level, 1, rng, content, /** @type {any} */ (championTrophy && trophiesAt(plan.level, content))));
+      // level of trophiesFrom on (crafting.js), one a floor.
+      if (monster.champion && enemy.monsterId === trophyFrom) materials = addCounts(materials, materialDrops(enemy.monsterId, enemy.level, 1, rng, content, /** @type {any} */ (championTrophy && trophiesAt(plan.level, content))));
     }
     xp = Math.round(fightXp * (1 + tuning.soloXpBonus) * lengthed * partyXp * weekFactor(week, 'xp'));
     // The tower's loot (towerGold, towerMaterials), far above a portal's.
     gold = Math.round(towerGold(floor, content, character.classLevel ?? 0) * weekFactor(week, 'gold'));
     materials = addCounts(materials, towerMaterials(floor, enemies, rng, content, moreMaterials));
     // items.js is not checked yet: its options are typed by their defaults
-    // alone (classId, rarityId and area have none).
-    const classItem = () => randomItem(plan.level, rng, content, /** @type {any} */ ({ classId: gearKey(character.classId, character.evolution, content), maxClassLevel: character.classLevel, rarityId: towerItemRarity(floor, rng, content), area }));
+    // alone (classId, rarityId and area have none). Of the character's
+    // level, its rarity by the floor (1395 A).
+    const classItem = () =>
+      randomItem(character.level, rng, content, /** @type {any} */ ({ classId: gearKey(character.classId, character.evolution, content), maxClassLevel: character.classLevel, rarityId: towerItemRarity(floor, rng, content), area: place }));
     // The loot's item drawn first, so the chest changes nothing else.
     const lucky = rng.chance(weekChance(content.towers.loot.itemChance, week, 'items'));
     if (chest) items.push(classItem());
@@ -395,7 +659,7 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
   }
 
   const enemyList = enemies.map((/** @type {{ name: string, level: number }} */ enemy) => word(content, '{name} (poz. {level})', { name: enemy.name, level: enemy.level })).join(', ');
-  const start = plan.encounter.champion ? 'championStart' : plan.encounter.elite ? 'eliteStart' : 'fightStart';
+  const start = { boss: 'bossStart', champion: 'championStart', elite: 'eliteStart', regular: 'fightStart' }[plan.kind];
   // The towers' own words for the start, not the forest's and the road's.
   const lines = [say(texts, start, floor, { enemies: enemyList })];
   if (won) {
@@ -425,7 +689,7 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     events: fight.events,
   };
   return {
-    areaId: area.id,
+    areaId: place.id,
     minutes: 0,
     // A lost floor costs no XP: the System only leads the character out.
     result: won ? 'success' : 'escaped',
@@ -448,6 +712,7 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     tower: {
       floor,
       level: plan.level,
+      kind: plan.kind,
       won,
       elite: plan.encounter.elite,
       champion: plan.encounter.champion ?? false,

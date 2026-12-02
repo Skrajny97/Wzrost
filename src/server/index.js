@@ -32,7 +32,7 @@ import { acceptFriend, claimGifts, friendsView, inviteFriend, ranking, removeFri
 import { claimReferral, inviterView, referralView } from './referrals.js';
 import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
 import { settlePartyEvents } from './party-events.js';
-import { enterTower, getTowers } from './towers.js';
+import { enterTower, getTowerFloors, getTowers } from './towers.js';
 import { enterPortal, getPortals, sweepAllPortals, sweepPortal } from './portals.js';
 import { chooseLabyrinthBlessing, enterLabyrinth, getLabyrinth, labyrinthMerchant, resetLabyrinthDay } from './labyrinth.js';
 import { absorbArtifact, breakArtifact, dissolveArtifact, getCore, upgradeArtifact } from './core.js';
@@ -480,6 +480,8 @@ const routes = [
   ['POST', '/api/party/lead', handPartyLead],
   ['POST', '/api/party/hunt', partyHunt],
   ['GET', '/api/towers', getTowers],
+  // The floors of the Wieże by number, for their board (towers.js).
+  ['GET', '/api/towers/floors', getTowerFloors],
   ['GET', '/api/portals', getPortals],
   ['GET', '/api/guild', getGuild],
   ['POST', '/api/guild/found', foundGuild],

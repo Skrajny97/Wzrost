@@ -38,7 +38,9 @@
 // with the longest line („od 250. poziomu klasy i od 300. poziomu postaci
 // albo klasy”). On each screen,
 // on the tabs TABS opens and in the sheets SHEETS opens over a screen (the
-// Ustawienia and "Zgłoś błąd", with a screenshot picked too), it looks for a
+// Ustawienia and "Zgłoś błąd", with a screenshot picked too; on the Wieże's
+// board the Wieża Przymierzy's switch and the next floor's sheet on a
+// phone, its panel on a computer), it looks for a
 // page wider than the screen (a sheet that scrolls sideways), text out of
 // its frame and elements past the right edge, and lists text cut with "…"
 // for a look. In a ranking's row a character's name has to show whole, or
@@ -272,6 +274,14 @@ const TABS = {
     { name: `${said('Przechowalnia')} › ${said('Do plecaka')}`, tap: '#storage-title ~ .worker-picker .segmented-option:last-child', wait: 1000 },
     said('Oprawianie'),
   ],
+  // The Wieże's board (tower-board.js): the Wieża Przymierzy's switch and
+  // back, then on a computer the panel of the next floor beside the board
+  // (a step's `desktop`; a phone's is its sheet, in SHEETS).
+  '#/wieze': [
+    { name: 'Wieża Przymierzy', tap: '.tower-board-switch [data-tower="party"]' },
+    { name: 'Wieża Solo', tap: '.tower-board-switch [data-tower="solo"]' },
+    { name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', desktop: true },
+  ],
 };
 // Sheets opened over a screen after its tabs, each from the one before (a
 // tap on `tap`, a picture given to the file field `pick`, or `value` typed
@@ -313,6 +323,10 @@ const SHEETS = {
   // The sheet Tygodnie from the week's line on the Walka screen (weeks.js),
   // its whole year left as the player left it.
   '#/walka': [{ name: 'Tygodnie', tap: '.week-line', ready: '.week-card--now', words: true }],
+  // The sheet of the Wieża Solo's next floor on a phone (a step's `phone`;
+  // a computer has its panel, opened in TABS): a champion's with its guard,
+  // the most on its plate and in its sheet.
+  '#/wieze': [{ name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', ready: '.tower-board-sheet .tower-board-enter', words: true, phone: true }],
   // An attack on the World Boss on its tab of the Walka (Postrach Krainy,
   // 24.11.2026) with its fight played in the arena, the boss's HP of ten
   // digits on its card. The button under a short phone's bars is tapped as
@@ -513,6 +527,10 @@ async function main() {
   sql(`INSERT INTO news (title, body, published_at) VALUES ('Sprawdzenie układu', 'Dołącz przez link: ${longLink}\n- Albo tu: [Zostań testerem](${longLink})', ${Date.now()})`);
   // The Portale high up, and one entry for the Dziennik's row.
   sql(`UPDATE characters SET portals = '${JSON.stringify({ best: { gold: 100, wood: 99, materials: 95, parts: 12 } })}' WHERE name = '${name}'`);
+  // The Wieże's board high up: the Wieża Solo won up to floor 124, so that
+  // the next floor is a champion's with its guard, the most on its plate
+  // and in its sheet; the Wieża Przymierzy up to 49.
+  sql(`UPDATE characters SET towers = '${JSON.stringify({ best: { solo: 124, party: 49 } })}' WHERE name = '${name}'`);
   if ((await api('POST', '/api/portals/enter', { portal: 'materials' })) >= 400) throw new Error('Nie udało się wejść do Portalu.');
   // Where the Portale are a map (PORTAL_BOARD, portal-board.js): the Portal
   // Drewna, its next stage the 100th, opened in its sheet on a phone and in

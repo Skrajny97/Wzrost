@@ -1,14 +1,11 @@
 {
-  "$comment": "Wieże Systemu (src/engine/towers.js, src/server/towers.js; DECISIONS.md, „Wieże Systemu i Gildia”). Dawne Lochy (autor: „Lochy zamieniamy na Wieże”), od 50. poziomu postaci (unlocks.json, towers). towers: Wieża Solo i Wieża Drużyn; members: najmniej i najwięcej postaci graczy, licząc postać, która wchodzi; companions: czy wolne miejsca zajmują towarzysze z Kwater (autor: „Wieże Drużyn można robić ze zwerbowanymi postaciami”); size: najmniej i najwięcej walczących po stronie postaci, licząc graczy i towarzyszy: najpierw idą gracze z jej Drużyny, potem jej towarzysze, aż do size[1]. Od 10.11.2026 do Wieży Drużyn wchodzi się także bez Drużyny, z samymi towarzyszami, byle po stronie postaci walczyło co najmniej size[0] (autor: „Wieża Drużyn niech będzie możliwa także z towarzyszami.”); wcześniej trzeba było co najmniej dwóch postaci graczy z Drużyny (members [2, 3]), a towarzysze zajmowali tylko wolne miejsca (pilnuje tego walidator: members i size od najmniej do najwięcej, members[1] nie więcej niż size[1], a bez towarzyszy size to members). Piętro f ma stwory jednego regionu wewnętrznego, po kolei od pierwszego (piętro 1 Skraj Wiatrołomów, 2 Lisie Jary…, a po ostatnim znów od pierwszego), na poziomie piętra: piętro 1 ma poziom firstFloorLevel, a każde kolejne o jeden więcej (autor 7.11.2026, od 0.2.11: „pierwszy poziom wieży ma byc już trudny, maja być tam stwory ale wzmocnione tak by pasowały na poziom 50ty postaci”, „Wieże to tak jakby 1 poziom był 50ty w zamyśle”; wcześniej piętro f miało poziom f; autor: „Pomoże to uzupełniać zaległe Bestiariusze po Ewolucji Klasy by się nie cofać”). strength: o tyle System wzmacnia stwory w obu Wieżach, [obrażenia, HP]: od 0.2.12 trzy razy (autor 7.11.2026, 746 B: „Ty za mało czynników bierzesz pod uwagę i to bedzie dalej za latwe”; w 0.2.11 dwa razy, 744: „nie o 50% więcej jak w 744 C a nawet 100% więcej”), a do tego tyle razy, ilu walczy po stronie postaci: w Wieży Solo raz, w Wieży Drużyn dwa albo trzy razy, licząc graczy i towarzyszy (autor 7.11.2026, od 0.2.18: „drużynowych chyba nie ruszałeś bo dalej są banalnie łatwe”; tercet doszedł bez tego mniej więcej 2,5 raza wyżej niż gracz solo); w Wieży Solo stwory mają przy tym połowę wzrostu późnej gry (438.3 A). firstFloorLevel równa się poziomowi odblokowania Wież (pilnuje tego walidator). Co eliteEvery piętro czeka elita tego regionu, ale tylko w co eliteLapEvery okrążeniu regionów, licząc od pierwszego (przy 20 regionach i 2: piętra 1–20, 41–60, 81–100…; autor: 484 A, „stałe elity co 5. piętro tylko w co drugim okrążeniu regionów”). W pozostałych okrążeniach to zwykłe piętra swojego regionu, więc w Wieżach walczy się z każdym stworem. Na zwykłych piętrach elita czeka z szansą eliteChance (autor: „Elity mogą częściej”). Co championEvery piętro, w każdym okrążeniu, czeka czempion (gdy region go nie ma, elita); championEvery dobiera się do liczby regionów tak, żeby czempioni szli kolejno ze wszystkich krain (342 A), a każdy region miał też zwykłe piętra (484 A): przy 30 regionach co 15. piętro trafiałoby tylko w Stare Koryto i Pogorzelisko, więc od Sosnowych Wydm co 25. (pilnuje tego walidator). Piętra idą po kolei, wygranymi, bez względu na poziom postaci: postać wchodzi zawsze na pierwsze niezdobyte piętro danej wieży (jedno powyżej najwyżej zdobytego, na start piętro 1), bez wyboru niższego ani wyższego (autor 7.11.2026, od 0.2.12: „wieże się odblokowują niezależnie od poziomu mozna isc w gore bez poziomu odpowiedniego inaczej niż Portale”; od 0.2.19: „stopień po prostu masz konkretny i nie mozesz zejsc nizej ani wyżej”; wcześniej najwyżej piętro poziomu postaci, a do 0.2.18 dowolne z otwartych). W Wieży Drużyn liczy się zapis postaci, która wchodzi. Wejścia są bez limitu od 0.5.93 (autor 2.12.2026: „W wieżach usuń dzienny limit wejść.”; wcześniej entries.perDay, 15 wejść na dobę, wspólnych dla obu wież, od północy czasu polskiego; autor: „kilkanaście wejść dziennie”); wejście to jedna walka na wybranym piętrze, z wynikiem od razu, także w czasie pracy w profesji, ale nie w czasie wyprawy ani przed odebraniem jej raportu (autor: „trzeba zrobić tak, by nie można było robić natychmiastowych Wież w trakcie Wypraw (bo może to zmienić stan Postaci przed ukończeniem Wyprawy)”). Wygrana płaci dużo więcej niż Portale (autor 7.11.2026: „zmodyfikować Wieże by dawały więcej niż Portale, o wiele więcej - rzadkie łupy i materiały szczególnie legendarne i mityczne na odpowiednich poziomach”; od 0.2.7): doświadczenie jak jedna walka wyprawy trwającej rewardMinutes, na poziomie piętra, a elita i czempion jak zwykły stwór (bez mnożników z wypraw, żeby wejścia nie służyły do farmienia czempionów); złoto tyle, ile średnio daje cała taka wyprawa na poziomie piętra, razy loot.goldMultiplier; loot.materials.pieces materiałów zwykłych stworów z walki, każdy stwór tak często, jak często zostawia swój materiał (materialChance jego rzadkości w rarities.json, jak na wyprawie), bez elity (na piętrze elity albo czempiona: stworów regionu tak, jak zostawiają je jego walki); każda sztuka o rzadkości losowanej z wag loot.materials.rarities najwyższego progu fromLevel, jaki osiągnął poziom piętra, ale nigdy niższej niż rzadkość gatunku, więc najniższa rzadkość progu to rzadkość stwora, a wyższe (rzadsze od materiału każdego zwykłego stwora, pilnuje tego walidator) to szanse na rzadszą sztukę, które podaje strona Wież (Tropiciel dokłada swoją część); z szansą loot.itemChance przedmiot klasy postaci na poziomie piętra, o rzadkości z wag loot.items najwyższego progu fromLevel, jaki osiągnął poziom piętra. Do 1.12.2026 sztuki miały na 200. poziomie piętra 35% legendarnych, 50% mitycznych i 15% boskich, na piętrze elity szły wszystkie w jej trofeum, a przedmiot miał rzadkość przedmiotu czempiona (autor 1.12.2026: „Za dużo też zewsząd leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów”; DECISIONS.md, „Wersja 0.5.89”). Trofeum czempiona, czyli jego materiał, daje tylko pierwsza wygrana danego piętra w danej wieży, za to na pewno; kolejne wygrane tego piętra płacą bez niego (autor: 483 A); od 1.12.2026 tylko na piętrach od poziomu balance.json rewards.trophiesFrom. chestEvery: piętro, które przy pierwszej wygranej w danej wieży daje skrzynię z jeszcze jednym przedmiotem klasy postaci, o rzadkości z loot.items. place: tło karty wieży, grafika z art/places (autor: „Musimy też zrobić tla do Wież czyli właśnie ogromne budzące grozę Wieże”). texts: zdania raportu (loot: przedmiot z łupów Wieży).",
+  "$comment": "Wieże Systemu (src/engine/towers.js, src/server/towers.js; DECISIONS.md, „Nowe Wieże: przebudowa”), od 50. poziomu postaci (unlocks.json, towers). Od przebudowy z 2.12.2026 Wieże nie są związane z krainami i idą w górę bez końca (autor: „niech nie beda uzaleznione od krain, ale niech idą w nieskończoność, coraz trudniejsze, z roznymi stworami na roznych poziomach”). towers: Wieża Solo i Wieża Przymierzy, z tymi samymi piętrami i osobnym postępem (1400 B); members: najmniej i najwięcej postaci graczy, licząc postać, która wchodzi; companions: czy wolne miejsca zajmują towarzysze z Kwater (autor: „Wieże Drużyn można robić ze zwerbowanymi postaciami”); size: najmniej i najwięcej walczących po stronie postaci, licząc graczy i towarzyszy: najpierw gracze z jej Drużyny, potem jej towarzysze, aż do size[1]. Od 10.11.2026 do Wieży Przymierzy wchodzi się także z samymi towarzyszami (autor: „Wieża Drużyn niech będzie możliwa także z towarzyszami.”); pilnuje tego walidator: members i size od najmniej do najwięcej, members[1] nie więcej niż size[1], a bez towarzyszy size to members. place: tło karty wieży, grafika z art/places (autor: „ogromne budzące grozę Wieże”). floors: każde piętro ma stały skład, ten sam dla wszystkich graczy i po każdej przegranej (1393 A: „od 2 do 5 stworów z całego Bestiariusza, z różnych krain naraz”). Zwykłe piętro ma od size[0] do size[1] zwykłych stworów. Co eliteEvery piętro jest wśród nich elita (i od 1 do size[1] − 1 innych stworów), co championEvery czempion z obstawą od guards[0] do guards[1] stworów, a na piętrze, które jest też piętrem elity, jeden z nich to elita. Co bossEvery piętro czeka bossChampions czempionów naraz. Każdy stwór piętra jest z innej krainy. Skład losuje się z seed i numeru piętra; rerolls to piętra, które przez cechy stworów wyszły dużo trudniejsze od pięter wokół (1397 C), z numerem nowego losowania (znajduje je tools/tower-walls.mjs). firstFloorLevel: poziom stworów 1. piętra, równy poziomowi odblokowania Wież (pilnuje tego walidator); każde kolejne piętro o jeden wyżej, najwyżej levelCap (1397 C: 49 + numer piętra, najwyżej 500; autor 7.11.2026: „Wieże to tak jakby 1 poziom był 50ty w zamyśle”). strength: siła Systemu na piętrze, czyli mnożnik obrażeń i HP stworów, log-liniowo między punktami [piętro, siła], przed pierwszym jak w pierwszym, a za ostatnim z każdym piętrem tail więcej (krzywa C, 1397 C: do 150. poziomu przeciętna postać dochodzi do piętra o poziomie zbliżonym do swojego, potem coraz trudniej). group: jeden mnożnik grupy dla wszystkich stworów piętra, √(units / U), gdzie U to HP do przebicia razy ciosy, które jeszcze padną, liczone w stworach reference (Wrzosowa Mara, mediana zwykłych stworów); dzięki temu piętro z dwoma stworami jest tak trudne jak piętro z pięcioma, a elity i czempioni są trudniejsi przez swoje cechy. perFighter: w Wieży Przymierzy stwory są o tyle silniejsze z każdym walczącym obok postaci, 1,5 raza przy dwóch walczących i 2 razy przy trzech (1400 B; wcześniej tyle razy, ilu walczyło). W Wieży Solo stwory mają połowę wzrostu późnej gry (balance.json soloGrowth, 438.3 A). open: na start floors pięter, a od północy (czasu polskiego) przed 1. dniem każdego miesiąca, licząc od miesiąca since, perMonth więcej, same, bez nowej wersji gry (1396 A: 1100 od 1.01.2027, 1200 od 1.02.2027 i tak dalej). Postać wchodzi zawsze na pierwsze niezdobyte piętro danej wieży, bez wyboru niższego ani wyższego (autor 7.11.2026: „stopień po prostu masz konkretny i nie mozesz zejsc nizej ani wyżej”), bez limitu poziomu klasy (1398 A) i bez dziennego limitu wejść (od 0.5.93). Przy przebudowie wszyscy zaczynają od 1. piętra, a skrzynie i trofea da się zdobyć od nowa (1394 A, migracja 0182). Wejście to jedna walka z wynikiem od razu, także w czasie pracy w profesji, ale nie w czasie wyprawy ani przed odebraniem jej raportu. Wygrana płaci dużo więcej niż Portale (autor 7.11.2026: „zmodyfikować Wieże by dawały więcej niż Portale, o wiele więcej”): doświadczenie jak jedna walka wyprawy trwającej rewardMinutes, na poziomie piętra, a elita i czempion jak zwykły stwór; złoto tyle, ile średnio daje cała taka wyprawa na poziomie piętra, razy loot.goldMultiplier; loot.materials.pieces materiałów zwykłych stworów piętra, każdy stwór tak często, jak często zostawia swój materiał (materialChance jego rzadkości), a na piętrze bez zwykłych stworów zwykłych stworów krain jego elity i czempionów. Każda sztuka ma rzadkość z wag loot.materials.rarities ostatniego progu fromFloor, który osiągnęło piętro, ale nigdy niższą niż rzadkość gatunku: najniższa rzadkość progu to rzadkość stwora, a wyższe to szanse na rzadszą sztukę (rzadsze od materiału każdego zwykłego stwora, pilnuje tego walidator). Z szansą loot.itemChance wygrana daje przedmiot klasy postaci na jej poziomie (1395 A: „przedmioty z Wież mają poziom postaci, a nie piętra”), o rzadkości z wag loot.items ostatniego progu fromFloor, który osiągnęło piętro (1395 A: im wyżej piętro, tym większa szansa na rzadsze przedmioty i materiały). Progi do 351. piętra to progi z 0.5.91 według poziomu piętra (piętro = poziom − 49), a progi od 501., 701. i 1001. piętra dokładają po trochu. chestEvery: piętro, które przy pierwszej wygranej w danej wieży daje skrzynię Wieży z jeszcze jednym takim przedmiotem. Trofeum czempiona, czyli jego materiał, daje tylko pierwsza wygrana piętra w danej wieży, za to na pewno (483 A), na piętrze kilku czempionów jedno, pierwszego z nich (tyle trofeów na 100 pięter co przed przebudową, jak liczyło je 0.5.91), tylko na piętrach od poziomu balance.json rewards.trophiesFrom. Stwór pokonany w Wieży trafia do Bestiariusza tylko wtedy, gdy postać ma już poziom jego krainy (1399 A). texts: zdania raportu (bossStart: piętro kilku czempionów; loot: przedmiot z łupów Wieży).",
   "towers": [
     {
       "id": "solo",
       "name": "Wieża Solo",
       "place": "tower-solo",
-      "members": [
-        1,
-        1
-      ],
+      "members": [1, 1],
       "companions": false,
       "size": [1, 1]
     },
@@ -16,22 +13,48 @@
       "id": "party",
       "name": "Wieża Przymierzy",
       "place": "tower-party",
-      "members": [
-        1,
-        3
-      ],
+      "members": [1, 3],
       "companions": true,
       "size": [2, 3]
     }
   ],
   "floors": {
-    "eliteEvery": 5,
-    "eliteLapEvery": 2,
-    "eliteChance": 0.1,
-    "championEvery": 25
+    "size": [2, 5],
+    "eliteEvery": 10,
+    "championEvery": 25,
+    "guards": [1, 3],
+    "bossEvery": 100,
+    "bossChampions": 3,
+    "seed": "nowa-wieza:1",
+    "rerolls": { "73": 1, "90": 1, "154": 1, "180": 1, "196": 1, "202": 1, "205": 1, "221": 1, "233": 1, "246": 2, "265": 1, "346": 2, "355": 1, "380": 1, "382": 1, "387": 1, "393": 1, "410": 1, "416": 1, "423": 1, "424": 2 }
   },
   "firstFloorLevel": 50,
-  "strength": [3, 3],
+  "levelCap": 500,
+  "strength": {
+    "points": [
+      [1, 3.49],
+      [51, 3.49],
+      [101, 3.97],
+      [143, 4.8],
+      [181, 4.88],
+      [213, 7.41],
+      [241, 8.19],
+      [263, 11.51],
+      [301, 11.95],
+      [338, 11.95]
+    ],
+    "tail": 0.005
+  },
+  "group": {
+    "units": 1.8,
+    "reference": "heather-mare"
+  },
+  "perFighter": 0.5,
+  "open": {
+    "floors": 1000,
+    "perMonth": 100,
+    "since": "2027-01"
+  },
   "rewardMinutes": 60,
   "chestEvery": 10,
   "loot": {
@@ -39,24 +62,28 @@
     "materials": {
       "pieces": 3,
       "rarities": [
-        { "fromLevel": 1, "rarities": { "common": 100 } },
-        { "fromLevel": 50, "rarities": { "common": 99.5, "legendary": 0.5 } },
-        { "fromLevel": 100, "rarities": { "common": 98.8, "legendary": 1, "mythic": 0.2 } },
-        { "fromLevel": 150, "rarities": { "common": 97.4, "legendary": 2, "mythic": 0.5, "divine": 0.1 } },
-        { "fromLevel": 200, "rarities": { "common": 93.6, "legendary": 5, "mythic": 1.25, "divine": 0.15 } },
-        { "fromLevel": 300, "rarities": { "common": 92, "legendary": 6, "mythic": 1.75, "divine": 0.25 } },
-        { "fromLevel": 400, "rarities": { "common": 90.6, "legendary": 7, "mythic": 2.1, "divine": 0.3 } }
+        { "fromFloor": 1, "rarities": { "common": 99.5, "legendary": 0.5 } },
+        { "fromFloor": 51, "rarities": { "common": 98.8, "legendary": 1, "mythic": 0.2 } },
+        { "fromFloor": 101, "rarities": { "common": 97.4, "legendary": 2, "mythic": 0.5, "divine": 0.1 } },
+        { "fromFloor": 151, "rarities": { "common": 93.6, "legendary": 5, "mythic": 1.25, "divine": 0.15 } },
+        { "fromFloor": 251, "rarities": { "common": 92, "legendary": 6, "mythic": 1.75, "divine": 0.25 } },
+        { "fromFloor": 351, "rarities": { "common": 90.6, "legendary": 7, "mythic": 2.1, "divine": 0.3 } },
+        { "fromFloor": 501, "rarities": { "common": 89.15, "legendary": 8, "mythic": 2.5, "divine": 0.35 } },
+        { "fromFloor": 701, "rarities": { "common": 87.7, "legendary": 9, "mythic": 2.9, "divine": 0.4 } },
+        { "fromFloor": 1001, "rarities": { "common": 86.25, "legendary": 10, "mythic": 3.3, "divine": 0.45 } }
       ]
     },
     "itemChance": 0.15,
     "items": [
-      { "fromLevel": 1, "rarities": { "rare": 62, "unique": 30, "epic": 8 } },
-      { "fromLevel": 50, "rarities": { "rare": 60, "unique": 30, "epic": 9.5, "legendary": 0.5 } },
-      { "fromLevel": 100, "rarities": { "rare": 57, "unique": 30, "epic": 11.5, "legendary": 1.3, "mythic": 0.2 } },
-      { "fromLevel": 150, "rarities": { "rare": 54, "unique": 30, "epic": 13.5, "legendary": 2, "mythic": 0.4, "divine": 0.1 } },
-      { "fromLevel": 200, "rarities": { "rare": 50, "unique": 31, "epic": 15.5, "legendary": 2.8, "mythic": 0.55, "divine": 0.15 } },
-      { "fromLevel": 300, "rarities": { "rare": 47, "unique": 31, "epic": 17.5, "legendary": 3.5, "mythic": 0.8, "divine": 0.2 } },
-      { "fromLevel": 400, "rarities": { "rare": 44, "unique": 31, "epic": 19.5, "legendary": 4.2, "mythic": 1, "divine": 0.3 } }
+      { "fromFloor": 1, "rarities": { "rare": 60, "unique": 30, "epic": 9.5, "legendary": 0.5 } },
+      { "fromFloor": 51, "rarities": { "rare": 57, "unique": 30, "epic": 11.5, "legendary": 1.3, "mythic": 0.2 } },
+      { "fromFloor": 101, "rarities": { "rare": 54, "unique": 30, "epic": 13.5, "legendary": 2, "mythic": 0.4, "divine": 0.1 } },
+      { "fromFloor": 151, "rarities": { "rare": 50, "unique": 31, "epic": 15.5, "legendary": 2.8, "mythic": 0.55, "divine": 0.15 } },
+      { "fromFloor": 251, "rarities": { "rare": 47, "unique": 31, "epic": 17.5, "legendary": 3.5, "mythic": 0.8, "divine": 0.2 } },
+      { "fromFloor": 351, "rarities": { "rare": 44, "unique": 31, "epic": 19.5, "legendary": 4.2, "mythic": 1, "divine": 0.3 } },
+      { "fromFloor": 501, "rarities": { "rare": 41, "unique": 31, "epic": 21.5, "legendary": 4.9, "mythic": 1.2, "divine": 0.4 } },
+      { "fromFloor": 701, "rarities": { "rare": 38, "unique": 31, "epic": 23.5, "legendary": 5.6, "mythic": 1.4, "divine": 0.5 } },
+      { "fromFloor": 1001, "rarities": { "rare": 35, "unique": 31, "epic": 25.5, "legendary": 6.3, "mythic": 1.6, "divine": 0.6 } }
     ]
   },
   "texts": {
@@ -76,16 +103,23 @@
       "Drzwi piętra się otwierają. W środku: {enemies}."
     ],
     "eliteStart": [
-      "Powietrze gęstnieje. Elita Wieży: {enemies}.",
-      "Piętro milknie. Elita Wieży: {enemies}."
+      "Powietrze gęstnieje. Na piętrze czeka elita Wieży. Przeciwnicy: {enemies}.",
+      "Piętro milknie. Tu czeka elita Wieży. Przeciwnicy: {enemies}."
     ],
     "championStart": [
-      "Posadzka drży pod ciężkimi krokami. Czempion Wieży: {enemies}.",
-      "Cała Wieża cichnie i czeka. Wychodzi czempion: {enemies}."
+      "Posadzka drży pod ciężkimi krokami. Czempion Wieży i jego obstawa: {enemies}.",
+      "Cała Wieża cichnie i czeka. Wychodzi czempion ze swoją obstawą: {enemies}."
+    ],
+    "bossStart": [
+      "Cała Wieża drży. Wychodzą czempioni Wieży: {enemies}.",
+      "Z ciemności wychodzi kilku czempionów naraz: {enemies}."
     ],
     "chest": [
       "Na tym piętrze czeka skrzynia Wieży. W środku: {item}."
     ],
-    "loot": ["Wśród łupów Wieży: {item}.", "Na piętrze leży łup Wieży: {item}."]
+    "loot": [
+      "Wśród łupów Wieży: {item}.",
+      "Na piętrze leży łup Wieży: {item}."
+    ]
   }
 }

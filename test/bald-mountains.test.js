@@ -20,7 +20,6 @@ import {
   playerCombatant,
   simulateFight,
   simulateHunt,
-  towerArea,
   towerFloor,
 } from '../src/engine/index.js';
 import { GEAR_SETS, companionsOf, playerOf, roadKit, withArea } from '../tools/difficulty-sim.mjs';
@@ -205,17 +204,17 @@ describe('the blows at the whole line of the Łysogóry', () => {
     });
   }
 
-  // With the World Tree's 85 places (test/world-tree.test.js): Twardowski
-  // stays on the 50th floor, Baba Jaga waits on the 225th and the Stolem on
-  // the 300th (with Nawia's 70 the 125th and the 325th).
-  test('in the Wieże the champions wait on their floors: Twardowski on the 50th, Baba Jaga on the 225th, the Stolem on the 300th', () => {
-    const { championEvery } = content.towers.floors;
-    const floorOf = (placeId) => Array.from({ length: 1000 }, (_, index) => index + 1).find((one) => one % championEvery === 0 && towerArea(one, content).id === placeId);
-    assert.deepEqual(['cursed-manor', 'stone-throne', 'baba-yaga-hut'].map(floorOf), [50, 300, 225]);
-    for (const [floor, champion] of [[50, 'twardowski'], [300, 'stolem'], [225, 'baba-yaga']]) {
-      const { encounter } = towerFloor(floor, 'any', content);
+  // Since the endless Wieże of 2.12.2026 the champions of every land wait
+  // on the champions' floors (every 25th, three of them every 100th), the
+  // same for everyone (with the Wieże of the lands Twardowski waited on the
+  // 50th, Baba Jaga on the 225th and the Stolem on the 300th).
+  test('in the Wieże the Łysogóry\'s champions wait on the champions\' floors: the Stolem first on the 25th, Twardowski on the 450th, Baba Jaga on the 825th', () => {
+    const firstFloor = (monsterId) => Array.from({ length: 2000 }, (_, index) => index + 1).find((floor) => towerFloor(floor, content).encounter.members.some((member) => member.monsterId === monsterId));
+    for (const [champion, floor] of [['stolem', 25], ['twardowski', 450], ['baba-yaga', 825]]) {
+      assert.equal(firstFloor(champion), floor, champion);
+      const { encounter } = towerFloor(floor, content);
       assert.equal(encounter.champion, true);
-      assert.equal(encounter.members[0].monsterId, champion);
+      assert.ok(encounter.members.some((member) => member.monsterId === champion && member.champion), champion);
     }
   });
 });
