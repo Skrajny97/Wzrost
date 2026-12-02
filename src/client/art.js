@@ -725,6 +725,14 @@ export const SPRITES = {
     height: 128,
     ids: ['perun', 'weles', 'swarog', 'mokosz'],
   },
+  // The technologies of the Laboratorium Gildii (data/guilds.json,
+  // laboratory.technologies, by their `art`; 1387.2; GUILD_BOARD), 48×48,
+  // drawn in PixelLab in the professions' look, shown at twice their size
+  // where the Siedziba's buildings show their pictures.
+  laboratory: {
+    size: 48,
+    ids: ['tactics', 'commerce', 'smithing', 'tracking', 'mechanics', 'economy', 'training'],
+  },
   // The events at the end of an exploration (data/events.json): the people
   // met, 96×128, and the scenes behind them, 192×96, filled in as they are
   // approved.
@@ -1133,6 +1141,9 @@ export function guildSeatSprite(buildingId) {
 // a place's from the board's pictures or, as the Kącina's, from the
 // Siedziba's; null while there is none.
 export const guildBoardArt = (id) => (available['guild-board'].has(id) ? `/art/guild-board/${id}.png` : available.guild.has(id) ? `/art/guild/${id}.png` : null);
+// A technology of the Laboratorium Gildii (1387.2) by its icon's id, or
+// null while it has none.
+export const technologySprite = (id) => sprite('laboratory', id, 'sprite--technology');
 // The figure of an event and the address of its scene, or null while there
 // is none.
 export const eventFigure = (id) =>

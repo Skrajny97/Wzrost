@@ -18,10 +18,10 @@
 // go through t() (i18n.js). mountGuildSeat(container) adds the cards
 // to the container and gives { unmount() }, which takes them away.
 // On the Gildia's board (guild-board.js, 1348 A) the same cards are the
-// Laboratorium Gildii (1349 A, the server's guild-board.js): `path` names
-// its answer and its actions, its new branches show their icon where they
-// have no picture yet, and without the Kącina (`shrine` false), which has a
-// place of its own there.
+// Laboratorium Gildii's technologies (1349 A, the server's guild-board.js):
+// `path` names its answer and its actions, `picture` gives a card its
+// technology's icon in place of a building's picture (1387.2), and without
+// the Kącina (`shrine` false), which has a place of its own there.
 
 import { goldArt, guildSeatSprite, resourceArt } from './art.js';
 import { fill, h, icon } from './dom.js';
@@ -35,7 +35,7 @@ import { confirmAction, foldPart, howItWorks, toast, withButton } from './ui.js'
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const KINDS = ['gold', 'resource'];
 
-export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: withShrine = true } = {}) {
+export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: withShrine = true, picture = (building) => guildSeatSprite(building.id) } = {}) {
   let view = null;
   let gone = false;
   const body = h('div', { class: 'guild-seat' }, h('section', { class: 'card' }, h('p', { class: 'muted', text: t('Wczytywanie…') })));
@@ -235,7 +235,7 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
           card: true,
           id: titleId,
           open: building.preferred,
-          art: guildSeatSprite(building.id) ?? (building.icon ? h('span', { class: 'guild-seat-icon' }, icon(building.icon, { size: 44 })) : null),
+          art: picture(building),
           badge,
           line: `${filled(texts.level, { level: building.level, max: building.maxLevel })} · ${building.effect ?? texts.none}`,
           className: 'guild-seat-fold',

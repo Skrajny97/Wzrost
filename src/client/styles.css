@@ -32922,20 +32922,26 @@ button.core-socket:focus-visible {
   margin-bottom: 4px;
 }
 
-/* A branch of the Laboratorium without its picture yet: its icon in the
-   picture's frame. */
-.guild-seat-icon {
+/* A technology of the Laboratorium (1387.2): its 48 × 48 icon at exactly
+   twice its size, so its pixels stay sharp, in the middle of the frame a
+   building's picture has in the Siedziba. On a narrow phone the frame is as
+   narrow as the Siedziba's there, but as tall as the icon, which keeps its
+   size. */
+.guild-technology-icon {
   display: grid;
   place-items: center;
   width: 128px;
   height: 96px;
-  color: var(--gold);
+}
+
+.sprite--technology {
+  width: 96px;
+  height: 96px;
 }
 
 @media (max-width: 374px) {
-  .guild-seat-icon {
+  .guild-technology-icon {
     width: 96px;
-    height: 72px;
   }
 }
 

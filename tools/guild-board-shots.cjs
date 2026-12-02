@@ -222,7 +222,7 @@ async function main() {
       await shot('g-fame-chest', { full: false });
       await view.setViewportSize({ width: size.width, height: size.height });
       await closeSheets(view);
-      // (b) The Laboratorium, the preferred Dom Zwiadowców open.
+      // (b) The Laboratorium, the preferred Tropienie open.
       step = 'b';
       await open('#/gildia/seat', '.guild-seat-building');
       await look(view, size, 'Laboratorium');

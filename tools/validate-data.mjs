@@ -1206,8 +1206,10 @@ function checkGuildSeat(data, { resources }) {
 // 1348 A, 1349 A, 1354, 1376–1382, 1385 A): the court's picture and each
 // place's (src/client/art/guild-board, the Kącina's in guild/), places of
 // their own ids holding every tab of the page, the Oblężenie and the Kącina
-// once each; the Laboratorium's new branches of their own ids beside the
-// Siedziba's buildings, of known resources; the siege's rings made of its
+// once each; the Laboratorium's technologies of their own ids, each with
+// its icon (src/client/art/laboratory, 1387.2), one for each of the
+// Siedziba's buildings, which takes over its rules, and the new ones with
+// rules of their own, of known resources; the siege's rings made of its
 // sections, each section in one ring, the machines on known sections and of
 // known resources; the Skrzynia Sławy's tiers of known rarities, each
 // needing more Sława than the one before.
@@ -1225,8 +1227,16 @@ function checkGuildBoard(data, { resources, rarities }) {
     const count = parts.filter((one) => one === part).length;
     if (count !== 1) errors.push(`guilds.json: część "${part}" strony Gildii jest w ${count} miejscach planszy, a powinna w jednym`);
   }
-  uniqueIds(errors, 'guilds (laboratory)', [...seat.buildings, ...laboratory.branches]);
-  for (const branch of laboratory.branches) if (!resources.has(branch.resource)) errors.push(`guilds.json: gałąź Laboratorium ${branch.id} bierze nieznany zasób "${branch.resource}"`);
+  uniqueIds(errors, 'guilds (laboratory)', laboratory.technologies);
+  const buildings = new Set(seat.buildings.map((building) => building.id));
+  for (const technology of laboratory.technologies) {
+    const where = `guilds.json: technologia Laboratorium ${technology.id}`;
+    if (buildings.has(technology.id) && technology.resource) errors.push(`${where} przejmuje zasady budynku Siedziby, więc nie ma własnych (resource, bonus, perLevel, effect)`);
+    if (!buildings.has(technology.id) && !technology.resource) errors.push(`${where} nie ma budynku Siedziby o tym id ani własnych zasad (resource, bonus, perLevel, effect)`);
+    if (technology.resource && !resources.has(technology.resource)) errors.push(`${where} bierze nieznany zasób "${technology.resource}"`);
+    if (!existsSync(new URL(`art/laboratory/${technology.art}.png`, CLIENT_DIR))) errors.push(`${where} nie ma ikony src/client/art/laboratory/${technology.art}.png`);
+  }
+  for (const id of buildings) if (!laboratory.technologies.some((technology) => technology.id === id)) errors.push(`guilds.json: budynek Siedziby ${id} nie ma technologii w Laboratorium, więc jego poziomy by przepadły`);
   if (laboratory.boostFrom > laboratory.maxLevel) errors.push(`guilds.json: Laboratorium ma ${laboratory.maxLevel} poziomów, a droższe zaczynają się od ${laboratory.boostFrom}.`);
   const sections = uniqueIds(errors, 'guilds (siege)', siege.sections);
   uniqueIds(errors, 'guilds (siege rings)', siege.rings);

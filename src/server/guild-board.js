@@ -31,9 +31,10 @@ function requireBoard() {
 
 // --- The Laboratorium Gildii ------------------------------------------------
 
-// Each branch's level, the share of the next level's gold and resource
-// collected, and the leaders' mark, for the mock-up: the Siedziba's four
-// buildings above their old top (10) and the three new branches lower.
+// Each technology's level, the share of the next level's gold and resource
+// collected, and the leaders' mark, for the mock-up: the four that take
+// over the Siedziba's buildings above their old top (10) and the three new
+// ones lower.
 const MOCK_LABORATORY = {
   'guild-banner': { level: 14, collected: [0.62, 0.48] },
   'guild-treasury': { level: 12, collected: [0.3, 0.55] },
@@ -48,8 +49,9 @@ const laboratory = () => guilds().laboratory;
 // Gold to the hundred and the resource to the ten, as the costs are written.
 const roundCost = ({ gold, resource }) => ({ gold: Math.round(gold / 100) * 100, resource: Math.round(resource / 10) * 10 });
 
-// What level `level` of a branch costs (1354): as the Siedziba's up to the
-// level before boostFrom, then each level costGrowth times the one before.
+// What level `level` of a technology costs (1354): as the Siedziba's up to
+// the level before boostFrom, then each level costGrowth times the one
+// before.
 export function laboratoryLevelCost(level) {
   const { boostFrom, costGrowth } = laboratory();
   if (level < boostFrom) return seatLevelCost(level, content());
@@ -58,23 +60,23 @@ export function laboratoryLevelCost(level) {
   return roundCost({ gold: base.gold * times, resource: base.resource * times });
 }
 
-// A branch's bonus at a level, as a share (1354): perLevel a level up to
-// the level before boostFrom, then bonusShare of it a level.
-export function laboratoryBonusAt(branch, level) {
+// A technology's bonus at a level, as a share (1354): perLevel a level up
+// to the level before boostFrom, then bonusShare of it a level.
+export function laboratoryBonusAt(technology, level) {
   const { boostFrom, bonusShare } = laboratory();
   const full = Math.min(level, boostFrom - 1);
   const half = Math.max(0, level - (boostFrom - 1));
-  return Math.round((branch.perLevel * full + branch.perLevel * bonusShare * half) * 10000) / 10000;
+  return Math.round((technology.perLevel * full + technology.perLevel * bonusShare * half) * 10000) / 10000;
 }
 
-// What a branch gives every member at a level, in words; the Dom
-// Zwiadowców's second bonus, rarer materials, from boostFrom on (1354).
-function laboratoryEffect(branch, level) {
+// What a technology gives every member at a level, in words; the
+// Tropienie's second bonus, rarer materials, from boostFrom on (1354).
+function laboratoryEffect(technology, level) {
   if (level <= 0) return null;
   const percent = (share) => decimalText(Math.round(share * 1000) / 10, content());
   const { boostFrom, scoutsMaterials } = laboratory();
-  const first = branch.effect.replace('{value}', percent(laboratoryBonusAt(branch, level)));
-  if (branch.bonus !== 'rarity' || level < boostFrom) return first;
+  const first = technology.effect.replace('{value}', percent(laboratoryBonusAt(technology, level)));
+  if (technology.bonus !== 'rarity' || level < boostFrom) return first;
   const second = scoutsMaterials.effect.replace('{value}', percent(scoutsMaterials.perLevel * (level - boostFrom + 1)));
   return `${first}, ${second}`;
 }
@@ -99,14 +101,20 @@ function laboratoryTexts() {
   return { ...seat, ...texts, how: texts.how.map((line) => filled(line, vars)), donateLevel: filled(texts.donateLevel, vars) };
 }
 
-// The branches: the Siedziba's buildings, then the new ones.
-const laboratoryBranches = () => [...seatBuildings(content()), ...laboratory().branches];
+// The technologies, in their order (1387.2): one with a Siedziba
+// building's id takes over its levels and its rules (its resource, its
+// bonus and its words) under its own name and icon; a new one has its own.
+function laboratoryTechnologies() {
+  const buildings = new Map(seatBuildings(content()).map((building) => [building.id, building]));
+  return laboratory().technologies.map((technology) => ({ ...buildings.get(technology.id), ...technology }));
+}
 
 // GET /api/guild/laboratory: the Laboratorium in the Siedziba's shape
-// (src/server/guild-seat.js, seatView), each branch with its level to
-// maxLevel, what it gives now and at its next level, that level's cost
-// with what is collected for it, the room left and what the character holds;
-// outside a guild, only the words.
+// (src/server/guild-seat.js, seatView), each technology with its icon
+// (`art`, src/client/art/laboratory), its level to maxLevel, what it gives
+// now and at its next level, that level's cost with what is collected for
+// it, the room left and what the character holds; outside a guild, only
+// the words.
 export async function getGuildLaboratory(context) {
   requireBoard();
   const { player, guild } = await guildPlayer(context, guilds().seat.texts.errors);
@@ -114,9 +122,9 @@ export async function getGuildLaboratory(context) {
   if (!guild) return json({ guild: null, texts });
   const { maxLevel } = laboratory();
   const wallet = walletOf(player.row);
-  const buildings = laboratoryBranches().map((branch) => {
-    const mock = MOCK_LABORATORY[branch.id] ?? { level: 0, collected: [0, 0] };
-    const resource = content().resourcesById[branch.resource];
+  const buildings = laboratoryTechnologies().map((technology) => {
+    const mock = MOCK_LABORATORY[technology.id] ?? { level: 0, collected: [0, 0] };
+    const resource = content().resourcesById[technology.resource];
     const top = mock.level >= maxLevel;
     const cost = top ? null : laboratoryLevelCost(mock.level + 1);
     let room = { gold: 0, resource: 0 };
@@ -126,19 +134,19 @@ export async function getGuildLaboratory(context) {
     }
     const collected = cost && { gold: Math.round(cost.gold * mock.collected[0]), resource: Math.round(cost.resource * mock.collected[1]) };
     return {
-      id: branch.id,
-      name: branch.name,
-      accusative: branch.accusative,
-      icon: branch.icon ?? null,
+      id: technology.id,
+      name: technology.name,
+      accusative: technology.accusative,
+      art: technology.art,
       resource: { id: resource.id, name: resource.name, genitive: resource.genitive },
       level: mock.level,
       maxLevel,
-      effect: laboratoryEffect(branch, mock.level),
-      nextEffect: top ? null : laboratoryEffect(branch, mock.level + 1),
+      effect: laboratoryEffect(technology, mock.level),
+      nextEffect: top ? null : laboratoryEffect(technology, mock.level + 1),
       next: cost && { level: mock.level + 1, cost, collected, surplus: { gold: 0, resource: 0 } },
       room: collected ? { gold: room.gold - collected.gold, resource: room.resource - collected.resource } : room,
       preferred: Boolean(mock.preferred),
-      have: { gold: wallet.gold, resource: wallet[branch.resource] ?? 0 },
+      have: { gold: wallet.gold, resource: wallet[technology.resource] ?? 0 },
     };
   });
   const effects = buildings.map((building) => building.effect).filter(Boolean);

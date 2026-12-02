@@ -3,8 +3,8 @@
 // way to the guild's gród (guild-board-art.js), each place on it opening
 // what the tabs opened, the same parts as before (screens/guild.js,
 // TAB_MOUNTS): the Sala Narad the Gildia's members, announcements and
-// ranking and the Kram, the Laboratorium the Siedziba's buildings as the
-// branches of its technologies (1349 A), the Kącina its card, the Tablica
+// ranking and the Kram, the Laboratorium its technologies, which take over
+// the Siedziba's buildings (1349 A, 1387.2), the Kącina its card, the Tablica
 // the Próby and the Prośby, the Plac Wymiany the Wymiana and the Skrzynia,
 // the Leże Bestii the Bestia, the Namiot Wojenny the Oblężenie Grodu
 // (guild-siege.js, 1376–1382) and the Wojna with the Krainy, and the Brama

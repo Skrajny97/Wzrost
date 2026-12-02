@@ -1193,15 +1193,19 @@
     }
   },
   "laboratory": {
-    "$comment": "Laboratorium Gildii (1349 A, 1354; makieta, src/server/guild-board.js): cztery budynki Siedziby (seat.buildings) stają się gałęziami technologii, a dochodzą trzy nowe (branches). Poziomy do maxLevel. Do 10. poziomu koszt i premia jak w Siedzibie; od boostFrom każdy poziom kosztuje costGrowth razy tyle, co poprzedni, a premia rośnie o bonusShare tego, co gałąź dawała na poziom do 10. Dom Zwiadowców od boostFrom daje drugą premię, scoutsMaterials (perLevel za każdy poziom od boostFrom). Nowa gałąź: name, accusative, resource (id z resources.json), bonus (work: szybsza praca profesji, camp: więcej zasobów z Obozu, class-xp: więcej XP klasy), perLevel, effect ({value}: procent na danym poziomie) i icon, ikona w miejscu obrazka, póki gałąź go nie ma. texts: słowa Laboratorium, które różnią się od słów Siedziby (seat.texts); {…} wypełnia gra.",
+    "$comment": "Laboratorium Gildii (1349 A, 1354, 1387.2; makieta, src/server/guild-board.js): siedem technologii (technologies), po kolei, każda z premią dla każdego członka gildii i z poziomami do maxLevel. Technologia o id budynku Siedziby (seat.buildings) przejmuje jego poziomy i zasady (zasób, premię i jej opis) pod własną nazwą: Taktyka po Sztandarze, Kupiectwo po Skarbcu, Kowalstwo po Kuźni Gildii i Tropienie po Domu Zwiadowców. Nowa technologia ma własne zasady: resource (id z resources.json), bonus (work: szybsza praca profesji, camp: więcej zasobów z Obozu, class-xp: więcej XP klasy), perLevel i effect ({value}: procent na danym poziomie). Każda ma name, accusative (biernik: „wpłać na Taktykę”) i art: ikonę 48 × 48 z PixelLab (src/client/art/laboratory/<art>.png), pokazaną dwa razy większą zamiast obrazka budynku. Do 10. poziomu koszt i premia jak w Siedzibie; od boostFrom każdy poziom kosztuje costGrowth razy tyle, co poprzedni, a premia rośnie o bonusShare tego, co technologia dawała na poziom do 10. Tropienie od boostFrom daje drugą premię, scoutsMaterials (perLevel za każdy poziom od boostFrom). texts: słowa Laboratorium, które różnią się od słów Siedziby (seat.texts), także tylko po angielsku (donateTitle: nazwa technologii bez „the”); {…} wypełnia gra.",
     "maxLevel": 30,
     "boostFrom": 11,
     "costGrowth": 1.35,
     "bonusShare": 0.5,
-    "branches": [
-      { "id": "workshop", "name": "Warsztat", "accusative": "Warsztat", "resource": "iron-ore", "bonus": "work", "perLevel": 0.01, "effect": "praca w profesjach {value}% szybciej", "icon": "hammer" },
-      { "id": "granary", "name": "Spichlerz", "accusative": "Spichlerz", "resource": "wood", "bonus": "camp", "perLevel": 0.01, "effect": "+{value}% zasobów z budynków Obozu", "icon": "sprout" },
-      { "id": "training-hall", "name": "Sala Ćwiczeń", "accusative": "Salę Ćwiczeń", "resource": "stone", "bonus": "class-xp", "perLevel": 0.01, "effect": "+{value}% XP klasy", "icon": "swords" }
+    "technologies": [
+      { "id": "guild-banner", "name": "Taktyka", "accusative": "Taktykę", "art": "tactics" },
+      { "id": "guild-treasury", "name": "Kupiectwo", "accusative": "Kupiectwo", "art": "commerce" },
+      { "id": "guild-forge", "name": "Kowalstwo", "accusative": "Kowalstwo", "art": "smithing" },
+      { "id": "scouts-house", "name": "Tropienie", "accusative": "Tropienie", "art": "tracking" },
+      { "id": "workshop", "name": "Mechanika", "accusative": "Mechanikę", "art": "mechanics", "resource": "iron-ore", "bonus": "work", "perLevel": 0.01, "effect": "praca w profesjach {value}% szybciej" },
+      { "id": "granary", "name": "Gospodarka", "accusative": "Gospodarkę", "art": "economy", "resource": "wood", "bonus": "camp", "perLevel": 0.01, "effect": "+{value}% zasobów z budynków Obozu" },
+      { "id": "training-hall", "name": "Szkolenie", "accusative": "Szkolenie", "art": "training", "resource": "stone", "bonus": "class-xp", "perLevel": 0.01, "effect": "+{value}% XP klasy" }
     ],
     "scoutsMaterials": {
       "perLevel": 0.01,
@@ -1209,21 +1213,23 @@
     },
     "texts": {
       "title": "Laboratorium Gildii",
-      "intro": "Gałęzie technologii dają premie każdemu członkowi gildii. Wpłacasz złoto i zasoby na gałąź, którą sam wybierzesz.",
+      "intro": "Technologie dają premie każdemu członkowi gildii. Wpłacasz złoto i zasoby na technologię, którą sam wybierzesz.",
       "how": [
-        "Gildia nie ma wspólnej skarbnicy. Każdy członek od {level}. poziomu postaci wpłaca ze swojego złota i zasobów na gałąź, którą sam wybierze. Wpłaty nie wracają, także po wyjściu z gildii.",
-        "Każda gałąź rośnie od zera do {max}. poziomu. Wchodzi na kolejny poziom, gdy wpłaty pokryją cały koszt tego poziomu: złoto i zasób. To, co wpłacisz ponad koszt, przechodzi na następny poziom.",
+        "Gildia nie ma wspólnej skarbnicy. Każdy członek od {level}. poziomu postaci wpłaca ze swojego złota i zasobów na technologię, którą sam wybierze. Wpłaty nie wracają, także po wyjściu z gildii.",
+        "Technologie przejmują poziomy dawnych budynków Siedziby: Taktyka po Sztandarze, Kupiectwo po Skarbcu, Kowalstwo po Kuźni Gildii, a Tropienie po Domu Zwiadowców.",
+        "Każda technologia rośnie od zera do {max}. poziomu. Wchodzi na kolejny poziom, gdy wpłaty pokryją cały koszt tego poziomu: złoto i zasób. To, co wpłacisz ponad koszt, przechodzi na następny poziom.",
         "Pierwszy poziom kosztuje {firstGold} złota i {firstResource} sztuk zasobu. Od {boost}. poziomu każdy kolejny jest o {growth}% droższy od poprzedniego, aż do {lastGold} złota i {lastResource} sztuk na {max}. poziomie.",
-        "Do 10. poziomu każdy poziom gałęzi dodaje tyle samo premii, a od {boost}. poziomu po połowie tego.",
-        "Dom Zwiadowców od {boost}. poziomu daje dwie premie: rzadsze przedmioty z wypraw, jak dotąd, i do tego większą szansę na rzadsze materiały ze stworów.",
-        "Lider i zastępcy mogą oznaczyć gałęzie jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
+        "Do 10. poziomu każdy poziom technologii dodaje tyle samo premii, a od {boost}. poziomu po połowie tego.",
+        "Tropienie od {boost}. poziomu daje dwie premie: rzadsze przedmioty z wypraw, jak dotąd, i do tego większą szansę na rzadsze materiały ze stworów.",
+        "Lider i zastępcy mogą oznaczyć technologie jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
         "Premie działają u każdego członka gildii. Wyprawa bierze je z chwili wyruszenia, Kowadło z chwili ulepszania, a praca w profesji z chwili jej początku. Po wyjściu z gildii premie znikają."
       ],
-      "noBonuses": "Laboratorium nie daje jeszcze premii. Pierwszy poziom każdej gałęzi da premię wszystkim członkom.",
-      "top": "Najwyższy poziom. Na tę gałąź nie trzeba już wpłacać.",
+      "noBonuses": "Laboratorium nie daje jeszcze premii. Pierwszy poziom każdej technologii da premię wszystkim członkom.",
+      "top": "Najwyższy poziom. Na tę technologię nie trzeba już wpłacać.",
       "preferred": "Preferowana",
       "prefer": "Oznacz jako preferowaną",
-      "enough": "{what} na tę gałąź starczy już do najwyższego poziomu.",
+      "enough": "{what} na tę technologię starczy już do najwyższego poziomu.",
+      "donateTitle": "Wpłacić na {name}?",
       "donateLevel": "Wpłaty na Laboratorium otworzą się dla Ciebie na {level}. poziomie postaci.",
       "noGuild": "Laboratorium rozwijają członkowie gildii. Dołącz do gildii albo załóż własną.",
       "mock": "To na razie makieta: wpłaty ruszą razem z Laboratorium."
@@ -1250,30 +1256,30 @@
     ],
     "ways": {
       "attack": [
-        { "id": "storm", "name": "Szturm", "icon": "swords", "text": "Uderzacie wprost na odcinek. Szturm jest najsilniejszy, gdy idzie wielu naraz, ale smoła mu szkodzi." },
-        { "id": "volley", "name": "Ostrzał", "icon": "bow", "text": "Razicie obrońców z dystansu. Smoła Was nie dosięgnie, ale obsada się osłoni." },
-        { "id": "sap", "name": "Podkop", "icon": "stone", "text": "Kopiecie pod murem i omijacie obsadę. Naprawy go zatrzymują." }
+        { "id": "storm", "name": "Szturm", "icon": "swords", "text": "Ruszacie całą siłą prosto na odcinek. Naprawa go nie zatrzyma, ale smoła tak." },
+        { "id": "volley", "name": "Ostrzał", "icon": "bow", "text": "Strzelacie do obrońców z daleka. Smoła Was nie sięgnie, ale tarcze zatrzymają strzały." },
+        { "id": "sap", "name": "Podkop", "icon": "stone", "text": "Kopiecie tunel pod odcinkiem. Tarcze go nie zatrzymają, ale naprawa tak." }
       ],
       "defend": [
-        { "id": "man", "name": "Obsadzić", "icon": "shield", "text": "Stajecie na odcinku z bronią. Chroni przed ostrzałem, gorzej przed podkopem." },
-        { "id": "repair", "name": "Naprawić", "icon": "hammer", "text": "Łatacie uszkodzenia i zasypujecie podkopy. Gorzej przed szturmem." },
-        { "id": "pitch", "name": "Wylać smołę", "icon": "pot", "text": "Smoła leje się na szturmujących. Przed ostrzałem nie chroni." }
+        { "id": "man", "name": "Tarcze", "icon": "shield", "text": "Stajecie na odcinku za tarczami. Zatrzymacie ostrzał, ale nie podkop." },
+        { "id": "repair", "name": "Naprawa", "icon": "hammer", "text": "Łatacie wyrwy i zasypujecie tunele. Zatrzymacie podkop, ale nie szturm." },
+        { "id": "pitch", "name": "Smoła", "icon": "pot", "text": "Lejecie wrzącą smołę na napastników. Zatrzymacie szturm, ale nie ostrzał." }
       ],
       "both": [
-        { "id": "scout", "name": "Zwiad", "icon": "eye", "text": "Zamiast walczyć, sprawdzasz, ilu wrogów stoi w tej turze na wybranym odcinku." },
-        { "id": "feint", "name": "Podstęp", "icon": "eye-off", "text": "Udajesz siłę na wybranym odcinku: wrogi zwiad zobaczy tam więcej Waszych ludzi." }
+        { "id": "scout", "name": "Zwiad", "icon": "eye", "text": "Nie walczysz, tylko sprawdzasz, ilu wrogów stoi w tej turze na wybranym odcinku." },
+        { "id": "feint", "name": "Podstęp", "icon": "eye-off", "text": "Nie walczysz, tylko udajesz, że na wybranym odcinku stoi Was więcej. Wrogi zwiad da się nabrać." }
       ]
     },
     "machines": {
       "attack": [
-        { "id": "ram", "name": "Taran", "icon": "hammer", "sections": ["gate"], "bonus": 30, "text": "Bije w Bramę: rozkazy na Bramie mocniejsze o {bonus}%.", "cost": { "wood": 3000, "iron-ore": 1200 } },
-        { "id": "catapult", "name": "Katapulta", "icon": "stone", "sections": ["west-wall", "east-wall", "north-tower"], "ways": ["volley"], "bonus": 25, "text": "Bije w mury: ostrzał murów i wieży mocniejszy o {bonus}%.", "cost": { "wood": 2500, "stone": 2500 } },
-        { "id": "ladders", "name": "Drabiny", "icon": "ladder", "sections": ["west-wall", "east-wall", "north-tower"], "ways": ["storm"], "bonus": 20, "text": "Szturm na mury i wieżę idzie szybciej i jest mocniejszy o {bonus}%.", "cost": { "wood": 2000 } }
+        { "id": "ram", "name": "Taran", "icon": "hammer", "sections": ["gate"], "bonus": 30, "text": "Rozbija Bramę: rozkazy na Bramie są o {bonus}% mocniejsze.", "cost": { "wood": 3000, "iron-ore": 1200 } },
+        { "id": "catapult", "name": "Katapulta", "icon": "stone", "sections": ["west-wall", "east-wall", "north-tower"], "ways": ["volley"], "bonus": 25, "text": "Ostrzał murów i wieży jest o {bonus}% mocniejszy.", "cost": { "wood": 2500, "stone": 2500 } },
+        { "id": "ladders", "name": "Drabiny", "icon": "ladder", "sections": ["west-wall", "east-wall", "north-tower"], "ways": ["storm"], "bonus": 20, "text": "Szturm na mury i wieżę jest o {bonus}% mocniejszy.", "cost": { "wood": 2000 } }
       ],
       "defend": [
-        { "id": "palisade", "name": "Palisady", "icon": "palisade", "sections": ["lower-yard", "upper-yard"], "bonus": 30, "text": "Zatrzymują wroga na dziedzińcu: obrona dziedzińca mocniejsza o {bonus}%.", "cost": { "wood": 3000, "stone": 1000 } },
-        { "id": "pitch-pots", "name": "Kotły ze smołą", "icon": "pot", "sections": ["gate", "west-wall", "east-wall"], "ways": ["pitch"], "bonus": 25, "text": "Smoła na Bramie i murach mocniejsza o {bonus}%.", "cost": { "iron-ore": 1500, "wood": 1000 } },
-        { "id": "crossbows", "name": "Kusze na wieżach", "icon": "bow", "sections": ["north-tower", "west-wall", "east-wall"], "ways": ["man"], "bonus": 20, "text": "Obsada wieży i murów mocniejsza o {bonus}%.", "cost": { "wood": 1500, "iron-ore": 1500 } }
+        { "id": "palisade", "name": "Palisady", "icon": "palisade", "sections": ["lower-yard", "upper-yard"], "bonus": 30, "text": "Obrona dziedzińca jest o {bonus}% mocniejsza.", "cost": { "wood": 3000, "stone": 1000 } },
+        { "id": "pitch-pots", "name": "Kotły ze smołą", "icon": "pot", "sections": ["gate", "west-wall", "east-wall"], "ways": ["pitch"], "bonus": 25, "text": "Smoła na Bramie i murach jest o {bonus}% mocniejsza.", "cost": { "iron-ore": 1500, "wood": 1000 } },
+        { "id": "crossbows", "name": "Kusze na wieżach", "icon": "bow", "sections": ["north-tower", "west-wall", "east-wall"], "ways": ["man"], "bonus": 20, "text": "Obrońcy za tarczami na wieży i murach są o {bonus}% mocniejsi.", "cost": { "wood": 1500, "iron-ore": 1500 } }
       ]
     },
     "texts": {
@@ -1309,7 +1315,7 @@
         "way": "2. Wybierz, co robisz",
         "fight": "Sposób walki",
         "instead": "Zamiast walki",
-        "closed": "Ten odcinek nie jest jeszcze celem.",
+        "closed": "Ten odcinek otworzy się, gdy padnie poprzedni pierścień.",
         "pick": "Wybierz odcinek i sposób.",
         "send": "Wydaj rozkaz",
         "sent": "Rozkaz wydany: {order}.",

@@ -34,7 +34,7 @@
 // each place opening the same parts (BOARD_MOUNTS), and outside a guild the
 // page is the first tab's invitations and founding alone.
 
-import { placeArt } from '../art.js';
+import { placeArt, technologySprite } from '../art.js';
 import { chatLength } from '../chat-length.js';
 import { channelRead, checkGuildTodo, guildSeen, guildTodoNews, noticeNews, onChatNews } from '../chat-news.js';
 import { $, fill, h, icon } from '../dom.js';
@@ -113,13 +113,18 @@ function firstTab(tabs, asked) {
   return state.character.guildTag && ids.includes(kept) ? kept : ids[0];
 }
 
+// A technology's card in the Laboratorium Gildii (1387.2) shows its icon,
+// never a building's picture.
+const technologyPicture = (technology) => h('span', { class: 'guild-technology-icon' }, technologySprite(technology.art));
+
 // The parts of the page on the Gildia's board (guild-board.js, 1348 A,
 // where GUILD_BOARD is on): the tabs' parts as they are, but the Siedziba,
-// which is the Laboratorium Gildii there (1349 A), without the Kącina,
-// which has a place of its own; and the Oblężenie Grodu (guild-siege.js).
+// which is the Laboratorium Gildii there (1349 A), its cards technologies,
+// without the Kącina, which has a place of its own; and the Oblężenie
+// Grodu (guild-siege.js).
 const BOARD_MOUNTS = {
   ...TAB_MOUNTS,
-  seat: (container) => mountGuildSeat(container, { path: '/api/guild/laboratory', shrine: false }),
+  seat: (container) => mountGuildSeat(container, { path: '/api/guild/laboratory', shrine: false, picture: technologyPicture }),
   shrine: (container) => {
     const part = h('div', { class: 'guild-seat' }, guildShrineCard());
     container.append(part);

@@ -253,6 +253,8 @@ test('every sprite on the list has its file at its size, and every class has its
     // The Gildia's board (1348 A): its court and its places but the Kącina,
     // whose picture is the Siedziba's.
     'guild-board': [data('guilds').board.art, ...data('guilds').board.places.map((place) => place.art).filter((art) => art !== data('guilds').shrine.id)],
+    // The Laboratorium's technologies (1387.2), by their icons.
+    laboratory: data('guilds').laboratory.technologies.map((technology) => technology.art),
     events: data('events').list.map((event) => event.art),
     'event-scenes': data('events').list.map((event) => event.scene),
     // The camp's resources in place of their line icons.

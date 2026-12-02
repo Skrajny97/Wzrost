@@ -4432,38 +4432,39 @@
       }
     },
     "laboratory": {
-      "description": "Laboratorium Gildii (1349 A, 1354; makieta w src/server/guild-board.js).",
+      "description": "Laboratorium Gildii (1349 A, 1354, 1387.2; makieta w src/server/guild-board.js).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["maxLevel", "boostFrom", "costGrowth", "bonusShare", "branches", "scoutsMaterials", "texts"],
+      "required": ["maxLevel", "boostFrom", "costGrowth", "bonusShare", "technologies", "scoutsMaterials", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "maxLevel": { "type": "integer", "minimum": 11 },
         "boostFrom": { "description": "Pierwszy poziom droższy o costGrowth i z premią mniejszą o bonusShare.", "type": "integer", "minimum": 2 },
         "costGrowth": { "description": "Ile razy droższy od poprzedniego jest każdy poziom od boostFrom.", "type": "number", "exclusiveMinimum": 1 },
         "bonusShare": { "description": "Jaką część premii za poziom do boostFrom daje każdy poziom od boostFrom.", "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
-        "branches": {
-          "description": "Nowe gałęzie technologii obok budynków Siedziby (seat.buildings).",
+        "technologies": {
+          "description": "Technologie Laboratorium, po kolei (1387.2). Ta o id budynku Siedziby (seat.buildings) przejmuje jego poziomy i zasady, a nowa ma własne: resource, bonus, perLevel i effect.",
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "name", "accusative", "resource", "bonus", "perLevel", "effect", "icon"],
+            "required": ["id", "name", "accusative", "art"],
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
               "name": { "type": "string", "minLength": 1 },
               "accusative": { "type": "string", "minLength": 1 },
+              "art": { "description": "Ikona technologii: src/client/art/laboratory/<art>.png, 48 × 48.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
               "resource": { "type": "string", "minLength": 1 },
               "bonus": { "description": "work: szybsza praca profesji, camp: więcej zasobów z budynków Obozu, class-xp: więcej XP klasy.", "enum": ["work", "camp", "class-xp"] },
               "perLevel": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.1 },
-              "effect": { "type": "string", "pattern": "\\{value\\}" },
-              "icon": { "description": "Ikona z src/client/icons.js w miejscu obrazka.", "type": "string", "minLength": 1 }
-            }
+              "effect": { "type": "string", "pattern": "\\{value\\}" }
+            },
+            "dependencies": { "resource": ["bonus", "perLevel", "effect"], "bonus": ["resource"], "perLevel": ["resource"], "effect": ["resource"] }
           }
         },
         "scoutsMaterials": {
-          "description": "Druga premia Domu Zwiadowców od boostFrom: większa szansa na rzadsze materiały ze stworów.",
+          "description": "Druga premia Tropienia (dawnego Domu Zwiadowców) od boostFrom: większa szansa na rzadsze materiały ze stworów.",
           "type": "object",
           "additionalProperties": false,
           "required": ["perLevel", "effect"],
