@@ -1679,7 +1679,7 @@
     },
     "0.5.97": {
       "title": "Version 0.5.97",
-      "body": "- Towers: you can enter floors up to your class level. A higher floor waits until your class level reaches it."
+      "body": "- Towers: you can enter floors up to your class level. A higher floor waits until your class level reaches it.\n- If you had climbed higher, you are back on the highest floor your class level allows. The chests and trophies you have taken stay yours."
     }
   }
 }
