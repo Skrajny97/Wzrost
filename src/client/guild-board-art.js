@@ -21,34 +21,86 @@ export const PLOT_WIDTH = 94;
 export const PLOT_HEIGHT = 75;
 
 // Each place's middle on the board and its scale, by the place's id
-// (data/guilds.json, board.places). The upper courtyard has the Sala Narad,
-// the Kącina under the oak and the Laboratorium's tower by the east wall;
-// the lower one the Tablica by the well, the Plac Wymiany by the east wall,
-// the Leże Bestii by the west tower and the Namiot Wojenny before the gate.
-// The rows keep their names (under the pictures) clear of each other.
+// (data/guilds.json, board.places), and where its name stands: `side`,
+// below, above, left or right of its picture's drawn part (ART_BOXES),
+// moved along that side by `shift` board units. The upper courtyard has
+// the Sala Narad, the Tablica at the foot of the oak and the Laboratorium's
+// tower by the east wall; the Kącina stands by the west wall under the
+// ledge; the lower courtyard has the Namiot Wojenny below the well, the
+// Plac Wymiany by the east wall and the Leże Bestii by the west tower. No
+// name covers a place's picture, another name, a wall or a tower, at any
+// width: the names were placed for their biggest share of the board, a
+// 320 px phone's, in the longer of the Polish and the English (the review
+// of the mock-ups, 2.12.2026: names over the Laboratorium, the Namiot
+// Wojenny and the battlements).
 export const PLACE_SPOTS = {
-  hall: { x: 146, y: 118, scale: 0.8 },
-  shrine: { x: 219, y: 150, scale: 0.58 },
-  laboratory: { x: 277, y: 165, scale: 0.74 },
-  notice: { x: 205, y: 268, scale: 0.6 },
-  market: { x: 262, y: 294, scale: 0.7 },
-  den: { x: 114, y: 314, scale: 0.72 },
-  tent: { x: 200, y: 330, scale: 0.72 },
-  gate: { x: 262, y: 505, scale: 0.74 },
+  hall: { x: 142, y: 118, scale: 0.8, side: 'below', shift: 0 },
+  notice: { x: 223, y: 148, scale: 0.6, side: 'above', shift: 0 },
+  laboratory: { x: 277, y: 165, scale: 0.74, side: 'below', shift: -32 },
+  shrine: { x: 89, y: 232, scale: 0.5, side: 'below', shift: 16 },
+  tent: { x: 218, y: 294, scale: 0.72, side: 'below', shift: 0 },
+  market: { x: 266, y: 290, scale: 0.7, side: 'above', shift: -24 },
+  den: { x: 126, y: 326, scale: 0.72, side: 'above', shift: 4 },
+  gate: { x: 262, y: 505, scale: 0.74, side: 'below', shift: 0 },
 };
+
+// The drawn part of each place's picture in its 128 × 96 frame: left, top,
+// right and bottom, by the picture's id (art/guild-board, art/guild).
+export const ART_BOXES = {
+  'guild-hall': [13, 7, 118, 87],
+  'guild-notice': [14, 5, 112, 90],
+  'guild-laboratory': [25, 1, 111, 87],
+  'guild-shrine': [13, 2, 115, 87],
+  'guild-war-tent': [8, 5, 99, 89],
+  'guild-market': [13, 8, 120, 87],
+  'guild-den': [6, 9, 119, 88],
+  'guild-gate': [14, 1, 115, 93],
+};
+const FRAME = [128, 96];
+const spotOf = (id) => PLACE_SPOTS[id] ?? { x: BOARD_WIDTH / 2, y: BOARD_HEIGHT / 2, scale: 0.7, side: 'below', shift: 0 };
+const percent = (value) => `${value.toFixed(3)}%`;
 
 // A place's picture box on the board, in percent of the board: its left,
 // top and width; the picture fills its width at its own shape (4 : 3), its
 // top a little below the box's, as a camp building stands in its box.
 export function placeBox(id) {
-  const spot = PLACE_SPOTS[id] ?? { x: BOARD_WIDTH / 2, y: BOARD_HEIGHT / 2, scale: 0.7 };
+  const spot = spotOf(id);
   const width = PLOT_WIDTH * spot.scale;
   const top = spot.y - (PLOT_HEIGHT * spot.scale) / 2 + 2.6 * spot.scale;
   return {
-    left: `${(((spot.x - width / 2) / BOARD_WIDTH) * 100).toFixed(3)}%`,
-    top: `${((top / BOARD_HEIGHT) * 100).toFixed(3)}%`,
-    width: `${((width / BOARD_WIDTH) * 100).toFixed(3)}%`,
+    left: percent(((spot.x - width / 2) / BOARD_WIDTH) * 100),
+    top: percent((top / BOARD_HEIGHT) * 100),
+    width: percent((width / BOARD_WIDTH) * 100),
   };
+}
+
+// Where a place's name stands, in percent of its picture's box: the side
+// (styles.css, .guild-place-label--<side>, which makes the point the
+// name's top middle, bottom middle, right middle or left middle) and the
+// point, a board unit off the drawn part of the picture (`art`), moved by
+// the shift along that side.
+export function placeLabel(id, art) {
+  const spot = spotOf(id);
+  const [left, top, right, bottom] = ART_BOXES[art] ?? [0, 0, ...FRAME];
+  const width = PLOT_WIDTH * spot.scale;
+  // Board units in percent of the box's width and of its height (4 : 3).
+  const across = (units) => (units / width) * 100;
+  const down = (units) => (units / (width * 0.75)) * 100;
+  const middle = ((left + right) / 2 / FRAME[0]) * 100;
+  const level = ((top + bottom) / 2 / FRAME[1]) * 100;
+  const side = spot.side ?? 'below';
+  const shift = spot.shift ?? 0;
+  if (side === 'above') return { side, left: percent(middle + across(shift)), top: percent((top / FRAME[1]) * 100 - down(1)) };
+  if (side === 'left') return { side, left: percent((left / FRAME[0]) * 100 - across(1)), top: percent(level + down(shift)) };
+  if (side === 'right') return { side, left: percent((right / FRAME[0]) * 100 + across(1)), top: percent(level + down(shift)) };
+  return { side: 'below', left: percent(middle + across(shift)), top: percent((bottom / FRAME[1]) * 100 + down(1)) };
+}
+
+// The gold dot of a place where something waits: inside the top right
+// corner of the picture's drawn part, clear of a name above or beside it.
+export function placeDot(art) {
+  const [, top, right] = ART_BOXES[art] ?? [0, 0, ...FRAME];
+  return { left: percent((right / FRAME[0]) * 100 - 10), top: percent((top / FRAME[1]) * 100 + 8) };
 }
 
 // The siege's field: the court's picture, cut to the stronghold with a

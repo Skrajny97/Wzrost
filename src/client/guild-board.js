@@ -24,7 +24,7 @@ import { guildBoardArt } from './art.js';
 import { checkGuildTodo, guildTodoNews, noticeNews, onChatNews } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { guildFameStrip } from './guild-fame-chest.js';
-import { BOARD_HEIGHT, BOARD_WIDTH, placeBox } from './guild-board-art.js';
+import { BOARD_HEIGHT, BOARD_WIDTH, placeBox, placeDot, placeLabel } from './guild-board-art.js';
 import { leaveView, openView } from './history.js';
 import { t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
@@ -124,12 +124,15 @@ function mountCourt(container, board) {
   };
 }
 
-// A place on the board: its picture at its spot and scale, its name under
-// it, and the dot while something waits in one of its parts.
+// A place on the board: its picture at its spot and scale, its name on the
+// side of the picture it has there (guild-board-art.js, placeLabel), and
+// the dot while something waits in one of its parts.
 function placeLink(board, place) {
   const hash = `${PAGE}/${place.parts[0]}`;
   const art = guildBoardArt(place.art);
   const box = placeBox(place.id);
+  const label = placeLabel(place.id, place.art);
+  const dot = placeDot(place.art);
   return h(
     'a',
     {
@@ -142,8 +145,8 @@ function placeLink(board, place) {
       onClick: (event) => openView(event, hash, HISTORY_KEY),
     },
     h('span', { class: 'guild-place-art-box' }, art ? h('img', { class: 'guild-place-art', src: art, alt: '', decoding: 'async', draggable: 'false' }) : h('span', { class: 'guild-place-empty' })),
-    h('span', { class: 'guild-place-label', text: place.name }),
-    h('span', { class: 'guild-place-dot', 'aria-hidden': 'true', hidden: !place.parts.some(partNews) }),
+    h('span', { class: `guild-place-label guild-place-label--${label.side}`, style: { left: label.left, top: label.top }, text: place.name }),
+    h('span', { class: 'guild-place-dot', style: { left: dot.left, top: dot.top }, 'aria-hidden': 'true', hidden: !place.parts.some(partNews) }),
   );
 }
 

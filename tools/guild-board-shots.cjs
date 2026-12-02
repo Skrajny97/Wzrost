@@ -16,18 +16,26 @@
 // eleven others of an account of their own are its members, with names of
 // the old Slavic kind, no player's. Their names and the guild's are freed
 // first where an earlier run left them.
+// On a computer the siege's field stays in sight beside the cards while the
+// page scrolls (position: sticky), which a picture of the whole page cannot
+// show: the siege (c, e) is taken there at the screen's size, at the top of
+// the page and again scrolled to its end (<letter>-<what>-scrolled-<size>).
 // Against a dev server (npm run dev) from the repo folder whose local D1 it
 // uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/guild-board-shots.cjs [base URL] [folder]
-// Exit code 1 when a screen has a problem or a step fails.
+//   NODE_PATH=$(npm root -g) node tools/guild-board-shots.cjs [base URL] [folder] [--only a,c,d,e,g]
+// --only: the letters of the screenshots to take anew; the others are only
+// looked at. Exit code 1 when a screen has a problem or a step fails.
 
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const BASE = process.argv[2] ?? 'http://localhost:8787';
-const OUT = process.argv[3] ?? path.join(process.cwd(), 'guild-board-shots');
+const args = process.argv.slice(2);
+const onlyAt = args.indexOf('--only');
+const ONLY = onlyAt >= 0 ? new Set(args.splice(onlyAt, 2)[1].split(',')) : null;
+const BASE = args[0] ?? 'http://localhost:8787';
+const OUT = args[1] ?? path.join(process.cwd(), 'guild-board-shots');
 const sql = (command) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', command], { stdio: 'ignore' });
 
 const SIZES = [
@@ -164,9 +172,20 @@ async function main() {
     // computer's side columns reach down to it, as a long screen would
     // show them. The board on a computer fits the screen's height, so it
     // is taken at the screen's size (`fits`).
-    const shot = async (name, { full = true, fits = false } = {}) => {
-      if (!keep) return;
+    const shot = async (name, { full = true, fits = false, sticky = false } = {}) => {
+      if (!keep || (ONLY && !ONLY.has(name[0]))) return;
       const file = path.join(OUT, `${name}-${size.id}.png`);
+      if (sticky && !size.mobile) {
+        await view.evaluate(() => window.scrollTo(0, 0));
+        await view.waitForTimeout(400);
+        await view.screenshot({ path: file });
+        await view.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await view.waitForTimeout(600);
+        await view.screenshot({ path: path.join(OUT, `${name}-scrolled-${size.id}.png`) });
+        await view.evaluate(() => window.scrollTo(0, 0));
+        await view.waitForTimeout(300);
+        return;
+      }
       if (!full || fits) {
         await view.screenshot({ path: file, fullPage: full });
         return;
@@ -218,7 +237,7 @@ async function main() {
         await view.waitForTimeout(500);
       }
       await look(view, size, 'oblężenie: atak');
-      await shot('c-siege-attack');
+      await shot('c-siege-attack', { sticky: true });
       // (d) Its order sheet, on the character's order (Brama, Szturm).
       step = 'd';
       await closeSheets(view);
@@ -235,7 +254,7 @@ async function main() {
       await view.locator('.siege-sides [data-side="defend"]').click();
       await view.waitForTimeout(600);
       await look(view, size, 'oblężenie: obrona');
-      await shot('e-siege-defend');
+      await shot('e-siege-defend', { sticky: true });
       // (f) The Tablica, on its Próby.
       step = 'f';
       await open('#/gildia/trials', '.guild-place-tabs');
