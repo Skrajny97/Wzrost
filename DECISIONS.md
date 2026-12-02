@@ -3384,13 +3384,13 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
-## Wersja 0.5.98 (2.12.2026): każdy przedmiot Rzemiosła się udaje
+## Wersje 0.5.98 i 0.5.99 (2.12.2026): każdy przedmiot Rzemiosła i każda sztuka Jubilerstwa się udaje
 
 Moderator (poz. 258) w czacie gry pytał, czy da się nie tracić części przy tworzeniu przedmiotu w Rzemiośle: zbierał je od początku gry, stać go na jeden przedmiot i nie chce ryzykować „50/50”. Autor: „Niech rzemiosło ma 100% szansy wytworzenia przedmiotu, bo to zbyt risky jest teraz”.
 
 1. **Szansa 1 w każdej rzadkości.** `workshop.rarities` w `data/professions.json` ma wszędzie `chance` 1 (wcześniej rzadki 0,9, unikatowy 0,75, epicki 0,55, legendarny 0,35, mityczny 0,2 i boski 0,1, z `chancePerLevel` 0,005 na poziom, najwyżej 0,95). `chancePerLevel`, `maxChance` i reguła w `craftChance` zostały na wypadek powrotu szans; test sprawdza ją na dawnych szansach.
 2. **Ekran.** Przy każdej rzadkości Warsztat pisze teraz „Każdy przedmiot tej rzadkości się uda.” (to zdanie było już w grze dla pospolitych). Zdanie raportu o nieudanych przedmiotach zostaje w danych, ale się nie pojawi.
-3. **Jubilerstwo bez zmian.** Ma osobne szanse (`jewelcrafting.chances`) i nieudana sztuka dalej zabiera swój kamień. Autor mówił o Rzemiośle, więc pytanie o Jubilerstwo jest na stronie ocen (1401).
+3. **Jubilerstwo też, od 0.5.99 (1401 A).** Autor mówił o Rzemiośle, więc zapytałem osobno o Jubilerstwo, które miało te same szanse i w którym nieudana sztuka zabierała swój kamień. Autor przyjął A: `jewelcrafting.chances` ma wszędzie 1, a opis „Jak to działa?” mówi „Każda sztuka się udaje.” zamiast zdania o kamieniu, który przepada (po angielsku "Every piece comes out.").
 
 ## Wersja 0.5.97 (2.12.2026): Wieże najwyżej do poziomu klasy
 
@@ -3409,9 +3409,15 @@ Moderator (poz. 257) w czacie gry: „Solo jest za latwa, za to drużynowa lekko
    - 1394 A: wszyscy zaczynają nowe Wieże od 1. piętra, a skrzynie i trofea z pięter da się zdobyć od nowa.
    - 1395 A: przedmioty z Wież mają poziom postaci, a nie piętra. Im wyżej piętro, tym większa szansa na rzadsze przedmioty i materiały. Skrzynia co 10 pięter i trofeum czempiona za pierwszą wygraną zostają.
    - 1396 A: na start 1000 pięter, a co miesiąc dochodzi 100 nowych, trudniejszych i z lepszymi nagrodami, same, bez nowej wersji gry.
-2. **Trudność.** Pomiar dzisiejszych Wież i 2–3 krzywe trudności nowych pięter z wynikami symulacji (do którego piętra dochodzi postać na danym poziomie, sama i w przymierzu) trafią na stronę ocen jako osobne pytanie. Potem makiety ekranu Wież.
-3. **Wieża Przymierzy** ma mieć te same piętra co Wieża Solo, a stwory rosną w niej z liczbą walczących, jak dziś.
-4. **Osobna plansza.** Autor: „i tez niech ta Wieza bedzie osobną planszą”. Ekran Wież ma być planszą, tak jak Obóz, Osada, Labirynt i plac Gildii, a nie listą kart: wysoka wieża z grafiki z PixelLab, która ciągnie się w górę bez końca, z piętrami jako miejscami na niej. Na planszy widać piętro postaci, piętra z elitą, czempionem i skrzynią, a po stuknięciu piętra jego skład i przycisk wejścia. Makiety (telefon 390 px, komputer 1366 i 1920 px) z dwoma pomysłami na grafikę przyjdą po decyzjach 1393–1396 i po krzywej trudności.
+2. **Trudność: krzywa C (1397 C, 2.12.2026).** Do 150. poziomu przeciętna postać dochodzi do piętra o poziomie zbliżonym do swojego (piętro ≈ poziom − 49), potem coraz trudniej, a od 400. poziomu o jedną czwartą niżej. (A, „piętro ≈ Twój poziom” na każdym poziomie, i B, o jedną czwartą niżej od początku, odrzucone.)
+   - Siła piętra s(N) rośnie log-liniowo między punktami [piętro, s]: [1, 3,49], [51, 3,49], [101, 3,97], [143, 4,8], [181, 4,88], [213, 7,41], [241, 8,19], [263, 11,51], [301, 11,95], [338, 11,95], a za ostatnim ×1,005 na piętro. Poziom stworów to 49 + N, najwyżej 500.
+   - Wszystkie stwory piętra dostają jeden mnożnik g = √(1,8 / U), gdzie U to HP do przebicia razy ciosy, które jeszcze padną, liczone względem Wrzosowej Mary (`heather-mare`, mediana zwykłych stworów). Dzięki temu piętro z dwoma stworami jest tak samo trudne jak piętro z pięcioma. Elity, czempioni i kilku czempionów są trudniejsi przez swoje cechy.
+   - Pomiar (prawdziwe walki silnika, 120 wspinaczek na poziom, do 20 prób na piętro), Solo: 50. poziom 9. piętro, 100. 49, 150. 99, 200. 153, 250. 185, 257. 189 (najsilniejsze formy 231, w starych Wieżach 394), 300. 225, 400. 292, 500. 323. Skrypty: `scratchpad/nt/` sesji z 2.12.2026, model w `model.mjs`.
+   - Piętra, które przez cechy stworów wyjdą dużo trudniejsze niż reszta (np. w modelu 233: Piewik i Kot Bajun), dostaną inny skład przy budowie pięter, sprawdzony testem.
+3. **Wieża Przymierzy** ma te same piętra co Wieża Solo, ale osobny postęp. Stwory rosną w niej wolniej niż dziś (1400 B): 1,5 raza przy dwóch walczących i 2 razy przy trzech (każdy kolejny dodaje 0,5), a nie tyle razy, ilu jest walczących. Przy C postać z dwoma towarzyszami dochodzi prawie tak wysoko jak sama: 100. poziom 49, 150. 89, 200. 148, 257. 189, 300. 227, 400. 265, 500. 322 (A, jak dziś, odrzucone: 151 na 257. poziomie).
+4. **Osobna plansza.** Autor: „i tez niech ta Wieza bedzie osobną planszą”. Ekran Wież ma być planszą, tak jak Obóz, Osada, Labirynt i plac Gildii, a nie listą kart: wysoka wieża z grafiki z PixelLab, która ciągnie się w górę bez końca, z piętrami jako miejscami na niej. Na planszy widać piętro postaci, piętra z elitą, czempionem i skrzynią, a po stuknięciu piętra jego skład i przycisk wejścia. Makiety (telefon 390 px, komputer 1366 i 1920 px) z dwoma pomysłami na grafikę ze szkiców PixelLab (wieża z zewnątrz i wnętrze z pieczęciami pięter) przyjdą na stronę ocen.
+5. **Bez limitu poziomu klasy (1398 A).** Limit z 0.5.97 (piętro najwyżej o poziomie klasy) znika razem z nowymi Wieżami. Przy C i tak prawie nikogo by nie zatrzymał, przedmioty mają poziom postaci (1395 A), a Bestiariusz pilnuje punkt 6. (B, limit zostaje, odrzucone: piętra powyżej ok. 524. byłyby zamknięte dla wszystkich.)
+6. **Bestiariusz (1399 A).** Stwór pokonany w Wieży trafia do Bestiariusza tylko wtedy, gdy postać ma już poziom jego krainy. Stwory z wyższych krain gracz pozna, gdy do nich dorośnie. Bez tej reguły postać na 257. poziomie po 220 piętrach ukończyłaby Bestiariusz 19 krain powyżej swojego poziomu (ok. 13 200 Punktów Czasu), bo już 1. piętro ma stwory ze wszystkich regionów. (B, Wieże w ogóle nie liczą się do Bestiariusza, odrzucone.)
 
 ## Wersja 0.5.96 (2.12.2026): siła przywoływaczy z przywołańców (1392 B) i „Następny poziom” w Wieżach
 
