@@ -39,6 +39,7 @@ let arena = false;
 let weeks = false;
 let guildWars = false;
 let guildBoard = false;
+let siegeTutorial = false;
 let payments = '';
 let paymentsForAuthors = false;
 let labyrinth = false;
@@ -64,6 +65,7 @@ export function readFeatures(env) {
   weeks = env.WEEKS === 'on';
   guildWars = env.GUILD_WARS === 'on';
   guildBoard = env.GUILD_BOARD === 'on';
+  siegeTutorial = env.SIEGE_TUTORIAL === 'on';
   payments = typeof env.PAYMENTS === 'string' ? env.PAYMENTS.trim() : '';
   paymentsForAuthors = env.PAYMENTS_FOR === 'authors';
   labyrinth = env.LABYRINTH === 'on';
@@ -121,6 +123,12 @@ export const guildWarsOn = () => guildWars;
 // (npm run dev) while the author rates the mock-ups. Off, the Gildia's page
 // has its tabs as before and the routes answer "not found".
 export const guildBoardOn = () => guildBoard;
+// The Oblężenie's tutorial with its clips from the game (DECISIONS.md,
+// "Nowa Gildia: plac grodu i Oblężenia Grodów", point 14), where the board
+// is on and SIEGE_TUTORIAL is "on": a mock-up for the author's review page,
+// only in a local run for now. Off, the Oblężenie has no tutorial and its
+// "Jak to działa?" no "Obejrzyj samouczek" (guild-siege.js).
+export const siegeTutorialOn = () => guildBoard && siegeTutorial;
 // The guild wars' league (guild-wars.js) draws and fights its matches where
 // the wars are on and the Oblężenia Grodów (guild-siege.js, GUILD_BOARD) have
 // not taken its place (1382 A: „Oblężenia zastępują ligę wojen gildii”).

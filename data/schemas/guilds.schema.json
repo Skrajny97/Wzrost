@@ -4771,7 +4771,32 @@
             "defend": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/siegeMachine" } }
           }
         },
-        "texts": { "$ref": "#/definitions/texts" }
+        "texts": { "$ref": "#/definitions/texts" },
+        "tutorial": {
+          "description": "Samouczek oblężenia z filmikami z gry (src/client/siege-tutorial.js), tylko tam, gdzie SIEGE_TUTORIAL jest włączone: karty po kolei, każda z filmikiem src/client/video/siege-tutorial/<język>/<clip>.mp4, tytułem i wskazówką.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["steps", "texts"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "clip", "title", "text"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+                  "clip": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+                  "title": { "$ref": "#/definitions/text" },
+                  "text": { "$ref": "#/definitions/text" }
+                }
+              }
+            },
+            "texts": { "$ref": "#/definitions/texts" }
+          }
+        }
       }
     },
     "fameChest": {

@@ -2200,6 +2200,11 @@
       "id": "0.6.16",
       "title": "Wersja 0.6.16",
       "body": "- Podbój: w Namiocie Wojennym gildii jest nowa część „Podbój” z mapą Ziem Niczyich. Wolne terytorium zdobywa gildia, która pierwsza zbije pasek jego strażnika, a cudze odbija się, łamiąc echa jego obrońców.\n- Za każdą godzinę władania terytorium każdy członek gildii zgarnie jego łup w Skrzyni Podboju, a za 12 godzin z rzędu także premię.\n- Każda postać ma 3 ataki Podboju dziennie. Atakiem Podboju robisz też coś dla gildii, więc liczy się do Skrzyni Sławy."
+    },
+    {
+      "id": "0.6.17",
+      "title": "Wersja 0.6.17",
+      "body": "- Samouczek Oblężenia: przy pierwszym wejściu w Oblężenie zobaczysz krótki samouczek z filmikami z gry. Obejrzysz go znowu z „Jak to działa?”.\n- Narrator opowiada teraz o nowym grodzie gildii: placu, pasku Sławy, Laboratorium i Oblężeniu.\n- Poprawione opisy Kąciny, Skrzyni Sławy i Oblężenia."
     }
   ]
 }

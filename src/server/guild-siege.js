@@ -55,7 +55,7 @@ import { assertion, atomically, raced } from './atomic.js';
 import { characterView, engineCharacter, loadPlayer, walletOf } from './characters.js';
 import { content, contentIn } from './content.js';
 import { fromBase64, toBase64, toHex } from './encoding.js';
-import { englishOn, guildBoardOn } from './features.js';
+import { englishOn, guildBoardOn, siegeTutorialOn } from './features.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, numberText } from './i18n.js';
@@ -612,10 +612,20 @@ function siegeTexts() {
   return { ...rest, how: texts.how.map((line) => filled(line, vars)) };
 }
 
+// The siege's tutorial with its clips (DECISIONS.md, "Nowa Gildia: plac
+// grodu i Oblężenia Grodów", point 14), where SIEGE_TUTORIAL is on: its
+// steps, each with its clip's name, title and tip, and its words; null
+// where it is off (src/client/siege-tutorial.js).
+function siegeTutorialView() {
+  const tutorial = siegeTutorialOn() ? rules().tutorial : null;
+  if (!tutorial) return null;
+  return { steps: tutorial.steps.map(({ id, clip, title, text }) => ({ id, clip, title, text })), texts: tutorial.texts };
+}
+
 function siegeRulesView() {
   const { rings, sections, ways, machines } = rules();
   const resources = Object.fromEntries(content().resources.map((resource) => [resource.id, { name: resource.name, genitive: resource.genitive }]));
-  return { rings, sections, ways, machines, resources, texts: siegeTexts() };
+  return { rings, sections, ways, machines, resources, texts: siegeTexts(), tutorial: siegeTutorialView() };
 }
 
 // The side to show first: the one going on (the attack where both are),
