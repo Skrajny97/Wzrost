@@ -2080,6 +2080,11 @@
       "id": "0.5.92",
       "title": "Wersja 0.5.92",
       "body": "- W powtórce walki rycerz Wiecznego legionu Cesarza Nawii, który wstaje znowu z połową HP, ma teraz pasek z połową HP, a nie pełny."
+    },
+    {
+      "id": "0.5.93",
+      "title": "Wersja 0.5.93",
+      "body": "- Wieże nie mają już dziennego limitu wejść: wchodzisz, ile chcesz."
     }
   ]
 }

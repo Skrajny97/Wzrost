@@ -201,7 +201,7 @@
       "lead": "Every week the whole guild hunts one beast. The damage stays on its shared HP bar.",
       "rules": [
         "The beast is the champion of one of the lands, at the guild members' average level. The more members, the more HP it has.",
-        "Each character attacks {attacks} times a day, separately from the entries to the Towers. New attacks come at midnight.",
+        "Each character attacks {attacks} times a day. New attacks come at midnight.",
         "An attack is one fight with full HP and no potions, with the result at once. It gives no XP, gold or loot. You can attack during an exploration, too.",
         "The beast stays until Sunday midnight. On Monday a new one comes.",
         "Every guild member gets a Beast Chest, even without attacking. It counts everyone who was in the guild when the beast came or joined before it fell. If the beast falls, the chest holds an item of the character's class at their level and materials of the creatures of the beast's land.",

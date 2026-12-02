@@ -1223,9 +1223,8 @@
       "kind": "card",
       "chapter": "towers",
       "text": [
-        "Wejść masz kilkanaście na dzień, nowe od północy. Wieże pomogą Ci też uzupełnić dawne wpisy Bestiariusza."
-      ],
-      "voice": "audio/narration/towers-ending.mp3"
+        "Wieże pomogą Ci też uzupełnić dawne wpisy Bestiariusza."
+      ]
     },
     {
       "id": "mining-welcome",

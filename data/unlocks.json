@@ -123,7 +123,7 @@
     "id": "towers",
     "name": "Wieże",
     "level": 50,
-    "message": "Odblokowano Wieże Systemu. Wejdź do nich w zakładce Walka, w części Wieże: kilkanaście walk dziennie, między wyprawami i także w czasie pracy w profesji."
+    "message": "Odblokowano Wieże Systemu. Wejdź do nich w zakładce Walka, w części Wieże. Walczysz tam bez limitu, między wyprawami i także w czasie pracy w profesji."
   },
   {
     "id": "labyrinth",

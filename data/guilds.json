@@ -294,7 +294,7 @@
       "lead": "Co tydzień cała gildia poluje na jedną bestię. Obrażenia zostają na jej wspólnym pasku HP.",
       "rules": [
         "Bestia to czempion jednej z krain, na średnim poziomie członków gildii. Im więcej członków, tym więcej ma HP.",
-        "Każda postać atakuje {attacks} razy dziennie, osobno od wejść do Wież. Nowe ataki przychodzą o północy.",
+        "Każda postać atakuje {attacks} razy dziennie. Nowe ataki przychodzą o północy.",
         "Atak to jedna walka z pełnym HP i bez mikstur, z wynikiem od razu. Nie daje XP, złota ani łupów. Atakujesz także w trakcie wyprawy.",
         "Bestia zostaje do niedzieli, do północy. W poniedziałek przychodzi nowa.",
         "Skrzynię Bestii dostaje każdy członek gildii, nawet jeśli nie atakował. Liczy się każdy, kto był w gildii, gdy przyszła bestia, albo dołączył, zanim padła. Gdy bestia padnie, w skrzyni czeka przedmiot klasy postaci na jej poziomie i materiały stworów z krainy bestii.",
