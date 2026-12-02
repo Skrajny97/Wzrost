@@ -358,11 +358,13 @@ async function playerOf(db, row) {
     marketWaiting: parcels.results[0]?.waiting ?? 0,
     marketEnds: JSON.parse(parcels.results[0]?.market_ends ?? '[]'),
     guildTag: parcels.results[0]?.guild_tag ?? null,
-    // A party of one, with no invitation waiting, ends here too (partyOf),
-    // as soon as the character is loaded. Since
-    // 18.11.2026 a Drużyna no longer keeps the companions home but from its
-    // own trips (hunts.js companionsGoing), so nothing else asks for it.
-    inParty: Boolean(parcels.results[0]?.in_party) && Boolean(await partyOf(db, row.id)),
+    // The characters of its Przymierze, itself counted, 0 outside one. A
+    // party of one, with no invitation waiting, ends here too (partyOf), as
+    // soon as the character is loaded. Since 18.11.2026 a Drużyna no longer
+    // keeps the companions home but from its own trips (hunts.js
+    // companionsGoing); the page learns from it whether the character has
+    // allies (characterView's `allies`).
+    partyMembers: parcels.results[0]?.in_party ? ((await partyOf(db, row.id))?.memberIds.length ?? 0) : 0,
     // The levels of its guild's Siedziba, by building, all 0 outside a guild
     // (guild-seat.js): the bonuses it has as a member.
     guildSeat: seatLevels(JSON.parse(parcels.results[0]?.guild_seat ?? '{}'), content()),
@@ -2074,6 +2076,12 @@ export function characterView(player, now) {
     // party, not opened yet, for its line on the Walka screen (hunts.js:
     // claimTrip): { id, by }, or null.
     partyReport: partyReportOf(row),
+    // How many allies the character has in its Przymierze, 0 outside one
+    // and in a party of one waiting for an answer to its invitation: an
+    // exploration of a member that would set out without the echoes when
+    // the Przymierze itself did not load asks first (screens/party.js,
+    // partyEchoes).
+    allies: Math.max(0, (player.partyMembers ?? 0) - 1),
     // The week of the year and the three after it, for the line on the
     // Walka screen and the sheet Tygodnie, with the notice of a new week not
     // told yet (weeks.js), or null where the weeks are off.

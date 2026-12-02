@@ -51,7 +51,7 @@ import { skipControl, timePoints } from '../time.js';
 import { formatWait, stableNote } from '../stable.js';
 import { confirmAction, lockLabel, openSheet, systemLink, systemPanel, toast, withButton } from '../ui.js';
 import { openEvent } from '../event.js';
-import { copyShort, partyCopies, partyWent, skipLines } from './party.js';
+import { copyShort, partyCopies, partyEchoes, setOutTrip, skipLines } from './party.js';
 import { clockAt, doingText } from '../party-doing.js';
 import { combatModes } from '../combat-modes.js';
 import { weekLine } from '../weeks.js';
@@ -1236,8 +1236,14 @@ export function mountCombat(container, { params, navigate }) {
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
           remember();
-          const along = party?.along();
-          const answer = await call('POST', along ? '/api/party/hunt' : '/api/hunts', {
+          // The echoes of the Przymierze, once it is known, or a question
+          // before the trip goes without them (partyChoice, partyEchoes in
+          // ./party.js); null: the player stayed.
+          const echoes = party ? await party.along() : [];
+          if (!echoes) return;
+          // With the toast of the echoes that went, as the server says: a
+          // member's class level may have changed meanwhile (setOutTrip).
+          const answer = await setOutTrip(echoes.length > 0, (along) => ({
             areaId: area.id,
             minutes,
             avoidRare: avoiding(),
@@ -1253,11 +1259,8 @@ export function mountCombat(container, { params, navigate }) {
             // (parties.js).
             ...(hardOn() && { hard: true }),
             ...(hellOn() && { hell: true }),
-          });
-          // The copies that went, as the server says: a member's class level
-          // may have changed meanwhile.
-          if (along) toast(partyWent(answer));
-          leaveView(HOME, 2);
+          }));
+          if (answer) leaveView(HOME, 2);
         }),
     });
     startLabel();
@@ -1360,13 +1363,15 @@ export function mountCombat(container, { params, navigate }) {
   // The box "Z drużyną" over "Wyrusz" for a member of a Drużyna of two or
   // more: since 1.12.2026 every member sets out with the copies of the
   // others (parties.js), and along() gives the names of those that go while
-  // it is ticked, else null. Under it each other member, with whether its
-  // copy goes or why not (its class level too far: ./party.js copyShort),
-  // and what the member does now (../party-doing.js; the author,
-  // 25.11.2026: „powinno być widoczne co robi dany gracz z drużyny”). `told`
-  // hears every change of who goes, for the threat. The box is asked again
-  // now and then (partyAskedAt), and drawn again only when what it says
-  // changed, so it does not jump under the finger.
+  // it is ticked, [] to set out without them, or null when the player stayed
+  // at the question before a trip without them (partyEchoes in ./party.js).
+  // Under it each other member, with whether its copy goes or why not (its
+  // class level too far: ./party.js copyShort), and what the member does
+  // now (../party-doing.js; the author, 25.11.2026: „powinno być widoczne co
+  // robi dany gracz z drużyny”). `told` hears every change of who goes, for
+  // the threat. The box is asked again now and then (partyAskedAt), and
+  // drawn again only when what it says changed, so it does not jump under
+  // the finger.
   function partyChoice(told) {
     const element = h('div', { class: 'party-choice', hidden: true });
     let copies = [];
@@ -1470,19 +1475,34 @@ export function mountCombat(container, { params, navigate }) {
       say();
       element.hidden = false;
     };
-    const ask = () => {
-      if (!isUnlocked('party')) return;
-      if (!partyAsked || Date.now() - partyAskedAt > PARTY_FRESH_MS) {
+    // The Przymierze's answer: the one on its way or come while fresh, else
+    // (or `again`) a new one; a failed one is asked anew next time.
+    const ask = (again = false) => {
+      if (!isUnlocked('party')) return Promise.resolve({ party: null });
+      if (again || !partyAsked || Date.now() - partyAskedAt > PARTY_FRESH_MS) {
         partyAsked = call('GET', '/api/party');
         partyAskedAt = Date.now();
       }
-      partyAsked.then(show).catch(() => {
-        partyAsked = null;
+      const asked = partyAsked;
+      asked.then(show).catch(() => {
+        if (partyAsked === asked) partyAsked = null;
       });
+      return asked;
     };
     ask();
-    partyAgain = ask;
-    return { element, along: () => (partyTicked && copies.length > 0 && !element.hidden ? copies : null) };
+    partyAgain = () => ask();
+    // along() waits for the Przymierze's answer still on its way, and asks
+    // anew for one that failed: a tap on "Wyrusz" before it came set out
+    // with the companions alone, and the echoes stayed home (gracz (poz.
+    // 254), 2.12.2026: „nie wczytało mi przymierza tylko wrzuciło
+    // towarzyszy”; the author: „powinno domyślnie jak jesteś w Przymierzu
+    // brać echa sprzymierzeńców”). The echoes go by default; without them
+    // only by the player's choice here ("Z towarzyszami", the box
+    // unticked), or after a question (partyEchoes in ./party.js). The
+    // answer come is taken as it is: the server sends the echoes that fit
+    // as the trip sets out (setOutTrip).
+    const along = () => partyEchoes((again) => (!again && partyAsked) || ask(true), { alone: !partyTicked });
+    return { element, along };
   }
 
   // "Szybkie Polowanie" and "Błyskawiczne polowanie" under "Wyrusz", each

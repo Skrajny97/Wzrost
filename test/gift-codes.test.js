@@ -6,7 +6,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { createHash } from 'node:crypto';
 
-import { giftCodeOf, giftMovePair, giftRewardsText, itemName, normalCode, sellPrice, withGiftResources } from '../src/engine/index.js';
+import { faintPenalty, giftCodeOf, giftMovePair, giftRewardsText, giftXp, itemName, normalCode, sellPrice, withGiftResources, xpToNext } from '../src/engine/index.js';
 import { characterKey, looseKey, moveGiftRewards, returnGiftItems, usedCodes } from '../src/server/gift-codes.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -167,6 +167,26 @@ describe('gift codes in the engine', () => {
     assert.equal(giftCodeOf('DISCORD100', Date.parse('2026-12-18T00:00:00+01:00'), [], content, gift.for).reason, 'expired');
     assert.equal(giftCodeOf('DISCORD100', Date.parse('2026-11-17T19:00:00+01:00'), ['discord-2026-11'], content, gift.for).reason, 'used');
     assert.equal(giftCodeOf('DISCORD100', Date.parse('2026-11-17T19:00:00+01:00'), [], content, key('Kodowiec')).reason, 'unknown');
+  });
+
+  test('ECHA gives back to one character the XP a faint took on a trip that went without its pact\'s echoes, with the levels it brings', () => {
+    // The author, 2.12.2026: „możesz wrócić graczowi z tym problemem exp”.
+    // 6 646 639 is the most a faint takes at level 254 (half its level's XP).
+    const gift = content.giftCodes.find((each) => each.id === 'echoes-xp-2026-12');
+    assert.equal(gift.code, 'ECHA');
+    assert.match(gift.for, /^[0-9a-f]{64}$/);
+    assert.deepEqual(gift.rewards, { xp: 6646639 });
+    assert.equal(faintPenalty(254, 1e12, content), 6646639);
+    assert.equal(giftRewardsText(gift.rewards, content), 'XP postaci +6\u00a0646\u00a0639');
+    assert.equal(giftCodeOf('echa', Date.parse('2026-12-16T23:59:00+01:00'), [], content, gift.for).gift, gift);
+    assert.equal(giftCodeOf('ECHA', Date.parse('2026-12-17T00:00:00+01:00'), [], content, gift.for).reason, 'expired');
+    assert.equal(giftCodeOf('ECHA', Date.parse('2026-12-03T12:00:00+01:00'), [], content, key('Kodowiec')).reason, 'unknown');
+    // Back where the faint left it: within the level, no level and no Time Points.
+    assert.deepEqual(giftXp({ level: 254, xp: 0 }, 6646639, content), { level: 254, xp: 6646639, timePoints: 0 });
+    // Past the level's end, a level up with its Time Points, as an exploration's.
+    const toNext = xpToNext(254, content);
+    assert.deepEqual(giftXp({ level: 254, xp: toNext - 100 }, 6646639, content), { level: 255, xp: 6646539, timePoints: content.balance.timePoints.perLevel });
+    assert.deepEqual(giftXp({ level: 254, xp: 5 }, 0, content), { level: 254, xp: 5, timePoints: 0 });
   });
 
   test('the rewards in words, and the resources added to what the character has', () => {

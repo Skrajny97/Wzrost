@@ -137,6 +137,10 @@
 // from the HP before the duel's factor (`baseMaxHp`), and what a shield
 // took counts as dealt (`dealt`, the duel's judge).
 //
+// Samotność (2.12.2026) adds a Kleryk form's trait `alone`: more damage to
+// creatures for a form that starts the fight with nobody on its side, but
+// not on the Postrach Krainy and the Bestia Gildii (`soloBonus` false).
+//
 // Wola (28.11.2026) keeps off every control effect of another unit's, as it
 // keeps off a creature's stun: a stun, a freeze, a blindness, a slow, a
 // chill or a silence from a blow, a skill, a trait, a stance, a shield or a
@@ -309,10 +313,13 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 // allies do (the guild wars' battles of five on five, guild-wars.js); else
 // the foes, creatures, pick theirs at random by position, and two equal
 // teams of characters were not equal: the allies won four battles in five.
+// `soloBonus`: false for an attack on a boss whose damage goes into a bar
+// shared by many (the Postrach Krainy, world-boss.js; the Bestia Gildii,
+// guild-beast.js), where the Kleryk's Samotność does not count (1407 B).
 /**
- * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean }} fight
+ * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean }} fight
  */
-export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false }) {
+export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true }) {
   const balance = content.balance;
   const tuning = balance.combat;
   const actionLimit = maxActions ?? tuning.maxActions;
@@ -1222,6 +1229,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     }
     for (const stance of actor.stances) if (stance.damage) factor *= 1 + stance.damage;
     for (const stance of target.stances) if (stance.taken) factor *= 1 + stance.taken;
+    // Samotność: a Kleryk form alone against creatures (at the fight's start).
+    if (actor.aloneBonus) factor *= 1 + actor.aloneBonus;
     // Żniwo: every soul the unit gathered strengthens its blows.
     if (feat?.soul && actor.souls) factor *= 1 + Math.min(feat.soulMax, feat.soul * actor.souls);
     // Tarcza tytana: the Tytan's party takes less; Lodowe serce: so does the
@@ -2630,6 +2639,25 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       targets: [],
       text: say(texts, 'blessedStart', 0, { actor: unit.name, trait: unit.feat.name, armor: percent(start.armor), damage: percent(start.damage) }),
     }));
+  }
+
+  // Samotność (a Kleryk form's trait `alone`, 2.12.2026: „Trzeba bedzie
+  // przyjrzec sie Klerykowi zeby sobie radzil solo”): a form that starts a
+  // fight against creatures with nobody else on its side (no companion, no
+  // other player: the Wieże, an exploration, a portal or an event without
+  // companions) deals them that share more damage, to the end of the
+  // fight. The skills of its support paths help a party, so alone it had
+  // too little damage to finish its foes. Never beside companions or a
+  // Drużyna, nor in the players' duels (the Arena, the guild wars), whose
+  // foes are players, nor on the Postrach Krainy and the Bestia Gildii
+  // (`soloBonus` false, 1407 B: „bez Bestii Gildii. Samotność działa na
+  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”). Draws no
+  // random numbers.
+  for (const unit of evolving && soloBonus ? units : NO_SKILLS) {
+    const alone = unit.feat?.alone;
+    if (!alone || units.some((other) => other !== unit && (other.side === unit.side || other.isPlayer))) continue;
+    unit.aloneBonus = alone;
+    log(() => ({ t: 0, kind: 'skill', actor: unit.id, skillName: unit.feat.name, targets: [], text: say(texts, 'aloneStart', 0, { actor: unit.name, trait: unit.feat.name, damage: Math.round(alone * 100) }) }));
   }
 
   // Wieczna zima: the foes of a Lodowy Bóg start the fight chilled, those

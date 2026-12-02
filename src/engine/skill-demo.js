@@ -121,9 +121,12 @@ export function skillDemo(skillId, content) {
         : 1;
   // Its blow all from its weapon (statBase false), as the preview was built
   // for: its plain items carry none of its class's stat, and it is no
-  // fight of the game (balance.combat.statDamage).
+  // fight of the game (balance.combat.statDamage). Nor the Kleryk's
+  // Samotność (a trait's `alone`, combat.js): the preview shows the skill,
+  // and a form alone would fell its foes before a miracle's faint.
   const full = playerCombatant(/** @type {any} */ ({ character, equipped, name: evolution?.name ?? cls.name, statBase: false }), content);
-  const player = { ...full, hp: Math.max(1, Math.round(full.maxHp * Math.min(1, below))) };
+  const own = full.feat?.alone ? { ...full, feat: { ...full.feat, alone: undefined } } : full;
+  const player = { ...own, hp: Math.max(1, Math.round(own.maxHp * Math.min(1, below))) };
   // The first fight that shows the skill whole: what it may cause by chance
   // (a burn, a paralysis), a guard's end and a miracle's won fight too; else
   // the first that shows the skill at all.
