@@ -29,7 +29,7 @@ import { CLASS_ICONS } from './icons.js';
 import { call, onCharacterChange, state } from './state.js';
 import { closeSheet, foldPart, framedName, howItWorks, openSheet, toast, withButton } from './ui.js';
 import { compareTable, itemDetails, itemSheet, itemSummary, levelLocked } from './screens/character.js';
-import { companionCompare } from './screens/market.js';
+import { companionCompare, wearersFrame } from './screens/market.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const when = (at) => dateTimeFormat.format(new Date(at));
@@ -100,18 +100,21 @@ export function mountGuildChest(container) {
   }
 
   // An item's card from the chest: its properties and gem, who left it for
-  // whom, then how it compares with what the character wears in its place
-  // and with what each companion who can put it on wears there, as on the
-  // Targowisko (market.js; a player's remark, 12.11.2026: „W oknie skrzyni
-  // gildii można by również dać możliwość porównania eq swojego i swoich
-  // towarzyszy z włożonymi w skrzynię gildii”), and the same "Weź". The
-  // scrapper's price stays off: it is not the bag's.
+  // whom, the frame of who of the companions can wear it (2.12.2026, as on
+  // the Targowisko's card, „Może założyć:” in the companions' colour), then
+  // how it compares with what the character wears in its place and with
+  // what each companion who can put it on wears there, as on the Targowisko
+  // (market.js; a player's remark, 12.11.2026: „W oknie skrzyni gildii można
+  // by również dać możliwość porównania eq swojego i swoich towarzyszy z
+  // włożonymi w skrzynię gildii”), and the same "Weź". The scrapper's price
+  // stays off: it is not the bag's.
   function openItem(item) {
     const worn = state.character.equipment?.[item.slot] ?? null;
     const companions = (item.wearers ?? []).map((id) => (view.team ?? []).find((one) => one.id === id)).filter(Boolean);
     openSheet(
       itemDetails({ ...item, price: undefined }),
       h('p', { class: 'sheet-text guild-stash-sheet-note', text: note(item) }),
+      wearersFrame(view.team ?? [], item.wearers, item.wearFrom),
       item.usable && (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
       companions.map((companion) => companionCompare(companion, item)),
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet }), takePart(item, { closing: true })),

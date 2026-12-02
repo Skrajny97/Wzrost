@@ -387,16 +387,19 @@ export function wearersFrame(team, wearers, wearFrom) {
     later.set(when, [...(later.get(when) ?? []), companion.name]);
   }
   const notYet = [...later].map(([when, names]) => (when ? `${listNames(names)} (${when})` : listNames(names)));
+  // „Może założyć:” in the companions' colour, as the corners around such an
+  // item in the bag (the author, 2.12.2026: „niech tego samego koloru będzie
+  // info wszędzie że Towarzysz może założyć”); the other two in the System's.
   const lines = [
-    now.length > 0 && [t('Może założyć:'), listNames(now)],
-    notYet.length > 0 && [t('Jeszcze nie:'), notYet.join(', ')],
-    never.length > 0 && [t('Nie dla klasy:'), listNames(never)],
+    now.length > 0 && [t('Może założyć:'), listNames(now), ' market-wearers-label--now'],
+    notYet.length > 0 && [t('Jeszcze nie:'), notYet.join(', '), ''],
+    never.length > 0 && [t('Nie dla klasy:'), listNames(never), ''],
   ].filter(Boolean);
   if (lines.length === 0) return null;
   return h(
     'div',
     { class: 'market-wearers', role: 'group', 'aria-label': t('Kto z towarzyszy założy ten przedmiot') },
-    lines.map(([label, names]) => h('p', { class: 'market-wearers-line' }, h('span', { class: 'market-wearers-label', text: label }), ' ', names)),
+    lines.map(([label, names, mark]) => h('p', { class: 'market-wearers-line' }, h('span', { class: `market-wearers-label${mark}`, text: label }), ' ', names)),
   );
 }
 

@@ -218,7 +218,7 @@ function offerView(row, wearer, team = teamOf(wearer)) {
 
 // The character, with its levels for the Tier and the level lock, and its
 // hired companions, for who can put an item on (also the Skrzynia Gildii's
-// cards, guild-chest.js).
+// cards, guild-chest.js, and the bag's items, characters.js).
 export function teamOf(row) {
   return { classId: gearKey(row.class_id, row.evolution, content()), classLevel: row.class_level, level: row.level, companions: settlementOf(row).companions ?? [] };
 }
@@ -227,7 +227,9 @@ export function teamOf(row) {
 // form's name at the character's class level, 1287 B) and level, the
 // character's, and what it wears in each of its slots (all the
 // character's but the Rdzeń), as its page in the Kwatery shows it.
-export function teamView(team) {
+// `wear: false` leaves out what they wear, for the frame of who can wear
+// an item alone (the bag's, characters.js).
+export function teamView(team, { wear = true } = {}) {
   return team.companions.map((companion) => {
     const at = companionAt(companion, { level: team.level ?? team.classLevel, classLevel: team.classLevel }, content());
     return {
@@ -236,9 +238,11 @@ export function teamView(team) {
       appearance: companion.appearance,
       className: companionClassName(at, content()).name,
       level: at.level,
-      wear: companionSlots(content()).map((slot) => {
-        const worn = at.gear.find((item) => item.slot === slot);
-        return { slot, slotName: content().slotsById[slot].name, item: worn ? itemView(worn, content()) : null };
+      ...(wear && {
+        wear: companionSlots(content()).map((slot) => {
+          const worn = at.gear.find((item) => item.slot === slot);
+          return { slot, slotName: content().slotsById[slot].name, item: worn ? itemView(worn, content()) : null };
+        }),
       }),
     };
   });

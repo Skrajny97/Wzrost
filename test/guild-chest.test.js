@@ -189,13 +189,16 @@ describe('Skrzynia Gildii', () => {
     assert.equal((await put('mistrz', await inBag('Mistrz', amulet(30, { raised: true })))).status, 200);
     const seen = await view('druh');
     assert.deepEqual(seen.items[0].wearers, ['me', 'c1']);
+    // Nobody else to wait for (2.12.2026: the card's frame of who of the
+    // companions can wear it, as on the Targowisko).
+    assert.deepEqual(seen.items[0].wearFrom, []);
     assert.equal(seen.items[0].raised, true);
     const [ziemowit] = seen.team;
     assert.deepEqual([ziemowit.id, ziemowit.name, ziemowit.level], ['c1', 'Ziemowit', 30]);
     assert.equal(ziemowit.wear.find((place) => place.slot === 'amulet').item.base, 'amulet');
     // One without companions: only itself.
     const own = await view('mistrz');
-    assert.deepEqual([own.items[0].wearers, own.team], [['me'], []]);
+    assert.deepEqual([own.items[0].wearers, own.items[0].wearFrom, own.team], [['me'], [], []]);
   });
 
   test('taking needs a place in the bag', async () => {

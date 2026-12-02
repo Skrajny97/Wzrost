@@ -3389,6 +3389,7 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
 Gracz (poz. 252): „Moglbys zrobic zeby u towarzyszy bylo widac jaki przedmiot im wymienic z plecaka? Zeby podswietlalo sie czy cos”. Autor: „Zrób ramkę w plecaku wokół dostępnych przedmiotów dla towarzyszy … i niech tego samego koloru będzie info wszędzie że Towarzysz może założyć”.
 1. **Kolor (1405 A):** magenta `#ff3df5` w `--companion-wear`; tego odcienia nie ma nigdzie w grze. Tym kolorem jest „Może założyć:” na kartach (plecak, Targowisko, Skrzynia Gildii) i puste miejsce na stronie towarzysza, na które w plecaku jest pasujący przedmiot.
 2. **Rogi zamiast obwódki (1409 A).** Uwaga autora przy 1405: „w porządku kolor ale zbyt oczojebna i myląca ta obwódka - może niech to będą tylko krótkie rogi zamiast obwódki?”. Przedmiot, który może założyć któryś z towarzyszy, ma cztery krótkie rogi (ok. 7 px przy kafelku 48 px, 2 px grubości) tuż za ramką rzadkości; ramka rzadkości zostaje cała. Tak samo przy „Zaznacz do sprzedaży” i „Rozbierz kilka”, a zaznaczony kafelek ma zamiast nich ramkę Systemu. (B, dłuższe rogi, odrzucone.)
+3. **W grze od 0.6.3.** Wearers liczone na serwerze raz na przedmiot (`wearFromOf`), poziomy towarzyszy bez przeliczania ich ekwipunku (`companionLevels`), ok. 5 ms na 120 przedmiotów i 4 towarzyszy.
 
 ## Przymierze: echa domyślnie, a bez nich tylko z wyboru gracza albo po pytaniu (0.6.2, 2.12.2026)
 
@@ -3476,6 +3477,7 @@ Moderator (poz. 257) w czacie gry: „Solo jest za latwa, za to drużynowa lekko
    - **API dla planszy:** `GET /api/towers` daje przy każdej wieży jej następne piętro (`next`) i liczbę otwartych pięter (`open`), a `GET /api/towers/floors?from=&to=` do 100 pięter naraz (numer, poziom, rodzaj, siła, stwory z nazwami, poziomami i oznaczeniem elity i czempiona, skrzynia, trofeum, złoto).
    - **Migracja 0182** zeruje zapis Wież każdej postaci (obie wieże, piętra, skrzynie i trofea) i podnosi wersję postaci, jak 0181.
    - **Pomiar na silniku gry** (15 ścieżek po 2 zestawy ekwipunku, do 20 prób na piętro, od 1. piętra), Solo: 50. poziom 9. piętro, 100. 49, 150. 100, 200. 151,5, 257. 192,5, 300. 237,5 (ściany 221 i 233 przelosowane), 400. 292, 500. 332,5; z dwoma towarzyszami (jeden zestaw): 100. 49, 150. 99, 200. 147, 257. 181, 300. 229. Test sprawdza 100., 200. i 300. poziom (±15% od krzywej C).
+8. **Próba gildii „Wygraj w Wieżach” (1411 A, 2.12.2026).** Do próby liczy się każda wygrana w Wieżach, a nie tylko na piętrach najwyżej 10 poziomów poniżej postaci (488 A): przy krzywej C postać od ok. 200. poziomu prawie nie dochodzi do pięter swojego poziomu, a w nowych Wieżach i tak walczy się zawsze z następnym niezdobytym piętrem. (B, próba znika, odrzucone.)
 
 ## Wersja 0.5.96 (2.12.2026): siła przywoływaczy z przywołańców (1392 B) i „Następny poziom” w Wieżach
 
