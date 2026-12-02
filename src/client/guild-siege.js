@@ -322,7 +322,7 @@ export function mountGuildSiege(container) {
     return h(
       'section',
       { class: 'card siege-order siege-order--none', 'aria-labelledby': 'siege-order-title' },
-      h('h2', { class: 'card-title', id: 'siege-order-title', text: texts.order.title }),
+      h('h2', { class: 'card-title', id: 'siege-order-title', text: texts.waiting.title }),
       h('p', { class: 'siege-order-none', text: filled(texts.waiting[side], { start: texts.phaseStarts[siege.phase] ?? '' }) }),
       h('p', { class: 'muted siege-order-note', text: texts.order.lost }),
     );

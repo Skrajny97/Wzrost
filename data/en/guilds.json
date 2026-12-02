@@ -1272,6 +1272,7 @@
         "defend": "This week nobody besieges your fort."
       },
       "waiting": {
+        "title": "Before the siege",
         "attack": "The siege starts {start}. Until then you can build siege engines.",
         "defend": "The siege starts {start}. Until then you can put up fortifications."
       },

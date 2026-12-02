@@ -1439,6 +1439,7 @@
         "defend": "W tym tygodniu nikt nie oblega Waszego grodu."
       },
       "waiting": {
+        "title": "Przed oblężeniem",
         "attack": "Oblężenie zacznie się {start}. Do tego czasu możecie budować machiny oblężnicze.",
         "defend": "Oblężenie zacznie się {start}. Do tego czasu możecie stawiać umocnienia."
       },
