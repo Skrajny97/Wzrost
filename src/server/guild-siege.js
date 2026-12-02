@@ -390,7 +390,7 @@ export async function settleSieges(db, now, { guildId = null, until = Infinity }
   for (const first of results) {
     let siege = first;
     while (siege && siege.ended_at === null && siege.turn < siegeClock({ startsAt: siege.starts_at, turns: siege.turns }, now, content()).due) {
-      if (Date.now() > until) return;
+      if (Date.now() > until) break;
       try {
         await resolveTurn(db, siege, siege.turn + 1, now);
       } catch (error) {

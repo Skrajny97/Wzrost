@@ -59,7 +59,7 @@ const onlyAt = args.indexOf('--only');
 const ONLY = onlyAt >= 0 ? new Set(args.splice(onlyAt, 2)[1].split(',')) : null;
 const BASE = args[0] ?? 'http://localhost:8787';
 const OUT = args[1] ?? path.join(process.cwd(), 'guild-board-shots');
-const sql = (command) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', command], { stdio: 'ignore' });
+const sql = (command) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', command], { stdio: ['ignore', 'ignore', 'pipe'] });
 
 const SIZES = [
   { id: '390', width: 390, height: 844, scale: 2, mobile: true },
@@ -384,7 +384,9 @@ async function main() {
       await page.evaluate(async (champions) => {
         await fetch('/api/guild/siege/champions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ side: 'attack', champions }) });
       }, putUp);
-      await open('#/gildia/siege', '.siege-field');
+      // Another address than the page's (the attack asked for), so that it
+      // loads anew.
+      await open('?siege=attack#/gildia/siege', '.siege-field');
       const hallSide = view.locator('.siege-sides [data-side="attack"]');
       if ((await hallSide.getAttribute('aria-pressed')) !== 'true') {
         await hallSide.click();

@@ -97,14 +97,19 @@ function siegeSql({ leader, members, stamp, now, defendAt = 'yard', attackAt = '
   const own = [leader, ...members];
   const ww = RIVALS.WW.members.map(([name]) => name);
   const ks = RIVALS.KS.members.map(([name]) => name);
+  // The guild's and its rivals' sieges of this week: the server may have
+  // drawn some already (at the first character loaded in the week, as the
+  // week's Sława is frozen, guild-fame.js), and this run laid its own.
+  const theirs = `(${[guildOf(leader), "(SELECT id FROM guilds WHERE tag = 'WW')", "(SELECT id FROM guilds WHERE tag = 'KS')"].join(', ')})`;
+  const these = `SELECT id FROM guild_sieges WHERE week = '${week}' AND (attacker_id IN ${theirs} OR defender_id IN ${theirs})`;
   const statements = [
     // No draw of this week where the server has none yet: the guilds of the
     // dev database stay out of it.
     `INSERT OR IGNORE INTO guild_siege_weeks (week, seed, guilds, drawn_at) VALUES ('${week}', 'scene', '[]', ${now})`,
     ...['guild_siege_orders', 'guild_siege_machines', 'guild_siege_champions', 'guild_siege_turns', 'guild_siege_fights', 'guild_siege_chests', 'guild_siege_results'].map(
-      (table) => `DELETE FROM ${table} WHERE siege_id IN (SELECT id FROM guild_sieges WHERE seed LIKE 'scene-${stamp}-%')`,
+      (table) => `DELETE FROM ${table} WHERE siege_id IN (${these})`,
     ),
-    `DELETE FROM guild_sieges WHERE seed LIKE 'scene-${stamp}-%'`,
+    `DELETE FROM guild_sieges WHERE id IN (${these})`,
   ];
   // A siege on its turn `current` (half gone), `resolved` turns resolved.
   const insertSiege = (which, { attacker, defender, phase, current, resolved, ring, sections }) =>
