@@ -34,6 +34,7 @@ import {
   storeStacks,
   timedKind,
   saleGold,
+  workElapsed,
 } from '../engine/index.js';
 import { content } from './content.js';
 import { avatarMark, bagPlaces, buffsOf, characterView, craftingState, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
@@ -43,6 +44,7 @@ import { atomically, raced, sameVersion } from './atomic.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
+import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf, settlementPointsOf } from './professions-view.js';
 import { perkOf } from './perks.js';
@@ -119,6 +121,7 @@ export async function startBrewing(context) {
       .bind(...sets.map(([, value]) => value), ...(avatar ? [] : [hp, now]), row.id, row.version, row.id),
     insertWork(db, avatar, row, {
       kind: 'potions',
+      haste: workHaste(player),
       placeId: brewing.place.id,
       minutes,
       now,
@@ -149,7 +152,9 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   // A recipe the data no longer has brews nothing.
   const potion = content().potionsById[options.recipe];
   const count = potion ? options.count : 0;
-  const elapsed = now - activity.started_at;
+  // At the work's own pace: sped up by the Mechanika or helped by the
+  // guild, as much is done as the share of its wait gone by.
+  const elapsed = workElapsed(activity, now);
   const done = stop ? potionsDone(count, activity.minutes, elapsed) : count;
   const worked = stop ? Math.floor(elapsed / 60000) : activity.minutes;
   // The herbs for the potions not brewed, of herbs the data still has.

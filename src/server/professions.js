@@ -24,6 +24,7 @@ import {
   saleGold,
   sideStats,
   weekFactor,
+  workSpan,
 } from '../engine/index.js';
 import { content } from './content.js';
 import { avatarMark, avatarTexts, characterView, currentHp, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
@@ -39,6 +40,7 @@ import { perkOf } from './perks.js';
 import { trimReports } from './reports.js';
 import { keptWeek, weekFor } from './weeks.js';
 import { withMinigame } from './minigame.js';
+import { workHaste } from './guild-lab.js';
 
 // A JSON path for an id with a hyphen.
 const path = (id) => `$."${id}"`;
@@ -141,11 +143,13 @@ export const startLevels = (row) => ({ levels: { level: row.level, classLevel: r
 // assertion that the row is as read (atomic.js), so the version one higher
 // here is the statement before's own. The work keeps the week of the year
 // it begins in (`week`, weeks.js), whose share of its XP it gets, and the
-// levels it begins with (startLevels).
-export function insertWork(db, avatar, row, { kind, placeId, minutes, now, seed, hp, options }) {
+// levels it begins with (startLevels). `haste`: the Laboratorium Gildii's
+// Mechanika's share faster (guild-lab.js, workHaste): the work ends that
+// much sooner, its minutes and what they give the same (workSpan).
+export function insertWork(db, avatar, row, { kind, placeId, minutes, now, seed, hp, options, haste = 0 }) {
   const week = weekFor(row, now);
   const columns = ['character_id', 'kind', 'region_id', 'minutes', 'started_at', 'ends_at', 'seed', ...(avatar ? [] : ['hp_at_start']), 'options'];
-  const values = [row.id, kind, placeId, minutes, now, now + minutes * 60000, seed, ...(avatar ? [] : [hp]), JSON.stringify({ ...options, ...startLevels(row), ...(week && { week }) })];
+  const values = [row.id, kind, placeId, minutes, now, now + workSpan(minutes, haste), seed, ...(avatar ? [] : [hp]), JSON.stringify({ ...options, ...startLevels(row), ...(week && { week }) })];
   return db
     .prepare(
       `INSERT INTO ${workTable(avatar)} (${columns.join(', ')})
@@ -196,7 +200,8 @@ export async function startGathering(context) {
   const more = perkOf(player.row, 'herbYield');
   const week = weekFor(player.row, now);
   const options = JSON.stringify({ herbs: herbIds, begun: now, ...(more > 0 && { more }), ...startLevels(player.row), ...(week && { week }) });
-  const ends = now + body.minutes * 60000;
+  // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).
+  const ends = now + workSpan(body.minutes, workHaste(player));
   try {
     await db.batch(
       avatar

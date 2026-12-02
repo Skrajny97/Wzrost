@@ -1724,6 +1724,10 @@
     "0.6.8": {
       "title": "Version 0.6.8",
       "body": "- The threat before an exploration no longer jumps around for the same party: a level-up, an upgrade or one potion fewer now moves it only as much as it really changes the risk. With this version some ratings change once."
+    },
+    "0.6.9": {
+      "title": "Version 0.6.9",
+      "body": "- The threat of an exploration alone now also counts the mana that carries over from fight to fight, so long explorations without companions show a higher, truer risk."
     }
   }
 }

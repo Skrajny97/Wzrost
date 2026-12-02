@@ -2160,6 +2160,11 @@
       "id": "0.6.8",
       "title": "Wersja 0.6.8",
       "body": "- Zagrożenie przed wyprawą nie skacze już przy tym samym składzie: awans, ulepszenie czy mikstura mniej zmieniają je tylko o tyle, o ile naprawdę zmieniają ryzyko. Przy tej wersji część ocen zmieni się jeden raz."
+    },
+    {
+      "id": "0.6.9",
+      "title": "Wersja 0.6.9",
+      "body": "- Zagrożenie przed wyprawą w pojedynkę liczy teraz także manę, która przechodzi z walki na walkę, więc długie wyprawy bez towarzyszy pokazują wyższe, prawdziwe ryzyko."
     }
   ]
 }

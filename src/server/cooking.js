@@ -7,7 +7,7 @@
 // with their report, and the ingredients for the rest go back. The meal a
 // dish makes is eaten as an exploration sets out (hunts.js, mealAtStart).
 
-import { cookDishes, cookingReport, cookMinutes, dishesDone, dishIngredients, minigameExtra, mostDishes, professionState } from '../engine/index.js';
+import { cookDishes, cookingReport, cookMinutes, dishesDone, dishIngredients, minigameExtra, mostDishes, professionState, workElapsed } from '../engine/index.js';
 import { content } from './content.js';
 import { avatarMark, characterView, currentHp, loadPlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
@@ -15,6 +15,7 @@ import { toHex } from './encoding.js';
 import { atomically, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, workClaim, workClaimFailed, workGains } from './professions.js';
+import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { herbsOf, pantryOf } from './professions-view.js';
 import { requireOpen } from './mining.js';
@@ -76,6 +77,7 @@ export async function startCooking(context) {
       .bind(JSON.stringify(left(pantry, taken.pantry)), ...(herbsTaken ? [JSON.stringify(left(herbs, taken.herbs))] : []), ...(avatar ? [] : [hp, now]), row.id, row.version, row.id),
     insertWork(db, avatar, row, {
       kind: 'dishes',
+      haste: workHaste(player),
       placeId: cooking.place.id,
       minutes,
       now,
@@ -105,7 +107,9 @@ export async function finishCooking(db, player, now, { stop = false, avatar = fa
   // A recipe the data no longer has cooks nothing.
   const dish = content().dishesById[options.recipe];
   const count = dish ? options.count : 0;
-  const elapsed = now - activity.started_at;
+  // At the work's own pace: sped up by the Mechanika or helped by the
+  // guild, as much is done as the share of its wait gone by.
+  const elapsed = workElapsed(activity, now);
   const done = stop ? dishesDone(count, activity.minutes, elapsed) : count;
   const worked = stop ? Math.floor(elapsed / 60000) : activity.minutes;
   // The ingredients for the dishes not cooked, of those the data still has.

@@ -36,6 +36,7 @@ import {
   transmuteBlock,
   transmuteGems,
   weakerGem,
+  workElapsed,
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
 import { content } from './content.js';
@@ -49,6 +50,7 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { requireOpen } from './mining.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workGains } from './professions.js';
+import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
@@ -272,6 +274,7 @@ export async function startJewelcraft(context) {
       .bind(JSON.stringify(left), ...(avatar ? [] : [hp, now]), row.id, row.version, row.id),
     insertWork(db, avatar, row, {
       kind: 'jewels',
+      haste: workHaste(player),
       placeId: jewelcrafting.place.id,
       minutes: order.minutes,
       now,
@@ -394,7 +397,9 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
   const gem = gemOf(options.rarity, content());
   // A pattern or a gem the data no longer has makes nothing.
   const count = base && gem ? options.count : 0;
-  const elapsed = now - activity.started_at;
+  // At the work's own pace: sped up by the Mechanika or helped by the
+  // guild, as much is done as the share of its wait gone by.
+  const elapsed = workElapsed(activity, now);
   const done = stop ? potionsDone(count, activity.minutes, elapsed) : count;
   const worked = stop ? Math.floor(elapsed / 60000) : activity.minutes;
   const results =

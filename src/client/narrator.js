@@ -646,8 +646,12 @@ const BEATS = {
   // The Gildia, for a member (6.11.2026): its tabs on the first look at its
   // page, then each tab on its first look, the Wyprawa Gildii (646) too.
   'guild-tabs': { place: mark('guild-tabs'), when: (hash, read) => onGuildPage(hash) && inGuild(read) },
-  // The four buildings, folded, in one ring.
-  'guild-seat': { place: mark('guild-seat-building'), when: guildTab('seat') },
+  // The four buildings, folded, in one ring. Not where the Gildia is a board
+  // (GUILD_BOARD): the Laboratorium took the Siedziba's place, and the line
+  // still tells of its four buildings; a new one comes with the board's own
+  // tutorials (the author, 2.12.2026: „Stare kwestie narratora i samouczki
+  // pójdą do utylizacji raczej”).
+  'guild-seat': { place: mark('guild-seat-building'), when: (hash, read) => !state.content.guildBoard && guildTab('seat')(hash, read) },
   // The beast with its HP bar and "Atakuj", in one ring.
   'guild-beast': { place: mark('guild-beast'), whole: true, when: guildTab('beast') },
   // The board's title and the words under it, "Liczy się to, co zrobisz od

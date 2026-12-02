@@ -41,8 +41,9 @@ describe('the threat with the party (engine)', () => {
     assert.ok(solo[60] > 0.2, `alone: ${solo[60]}`);
     assert.ok(together[60] < solo[60] / 4, `together: ${together[60]}, alone: ${solo[60]}`);
     for (const minutes of Object.keys(solo)) assert.ok(together[minutes] <= solo[minutes], `${minutes} min`);
-    // The party's trips are fought, as the companions' are.
-    assert.equal(alone.trips, null);
+    // The party's trips are fought, as the companions' are, and since 1429 B
+    // the character's alone too.
+    assert.ok(alone.trips.length > 0);
     assert.ok(party.trips.length > 0);
   });
 

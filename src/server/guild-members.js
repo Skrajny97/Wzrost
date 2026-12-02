@@ -37,10 +37,10 @@
 // together under the members of "Od początku". Only the guild's members of
 // now are ranked.
 
-import { countedForm, questPeriod } from '../engine/index.js';
+import { countedForm, laboratoryTechnologies, questPeriod } from '../engine/index.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
-import { guildWarsOn } from './features.js';
+import { guildLeagueOn, guildWarsOn } from './features.js';
 import { requireMember } from './guild-trials.js';
 import { json } from './http.js';
 import { numberText } from './i18n.js';
@@ -243,7 +243,7 @@ function rankingTexts() {
   const vars = fameNumbers();
   const { $comment: _comment, howWar, list: _list, ...rest } = texts;
   const lands = filled(content().guilds.lands.texts.howMembers, vars);
-  const how = [...texts.how.slice(0, 5), ...(guildWarsOn() ? [howWar] : []), lands, ...texts.how.slice(5)];
+  const how = [...texts.how.slice(0, 5), ...(guildLeagueOn() ? [howWar] : []), lands, ...texts.how.slice(5)];
   return { ...rest, how: how.map((line) => filled(line, vars)) };
 }
 
@@ -273,8 +273,9 @@ export function fameNumbers() {
   };
 }
 
-// The resources of the Siedziba's buildings, each once, in their order.
-const seatResources = () => [...new Set(content().guilds.seat.buildings.map((building) => building.resource))];
+// The resources of the Siedziba's buildings and the Laboratorium's
+// technologies, each once, in their order.
+const seatResources = () => [...new Set(laboratoryTechnologies(content()).map((technology) => technology.resource))];
 
 // GET /api/guild/ranking: the members of the guild of the one who asks, each
 // with its class, name and its frame's colour, ranked by their Sława and by
@@ -291,7 +292,9 @@ export async function getGuildRanking(context) {
   // written, each statement with its week.
   const live = [current, ...(waiting ? [previous] : [])].flatMap((week) => memberFame(week, guild.id).map((one) => ({ ...one, week })));
   const resources = seatResources();
-  const resourceOf = Object.fromEntries(content().guilds.seat.buildings.map((building) => [building.id, building.resource]));
+  // The resource of each building of the Siedziba and each technology of the
+  // Laboratorium (guild-lab.js), which keeps the buildings' ids.
+  const resourceOf = Object.fromEntries(laboratoryTechnologies(content()).map((technology) => [technology.id, technology.resource]));
   const [members, weeks, kept, donations, seat, ...counted] = await db.batch([
     db
       .prepare(

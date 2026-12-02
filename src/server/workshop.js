@@ -28,6 +28,7 @@ import {
   scrollOrderMinutes,
   settleCrafting,
   workshopReport,
+  workElapsed,
 } from '../engine/index.js';
 import { content } from './content.js';
 import { avatarMark, characterView, craftingState, currentHp, loadPlayer, questsNow, requirePlayer, requireWorker, walletOf, workOf, workTable } from './characters.js';
@@ -41,6 +42,7 @@ import { requireOpen } from './mining.js';
 import { perkOf } from './perks.js';
 import { madeItems } from './storage.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workGains } from './professions.js';
+import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { trimReports } from './reports.js';
 import { say } from '../engine/text.js';
@@ -97,6 +99,7 @@ export async function startCrafting(context) {
       .bind(JSON.stringify(partsLeft), JSON.stringify(table.queue), JSON.stringify(resources), ...(avatar ? [] : [hp, now]), row.id, row.version, row.id),
     insertWork(db, avatar, row, {
       kind: 'items',
+      haste: workHaste(player),
       placeId: workshop.place.id,
       minutes,
       now,
@@ -191,7 +194,9 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
   // A base the data no longer has makes nothing.
   const base = scroll ? (scroll === 'steady' ? workshop.steadyScroll : workshop.scroll) : content().basesById[options.base];
   const count = base ? options.count : 0;
-  const elapsed = now - activity.started_at;
+  // At the work's own pace: sped up by the Mechanika or helped by the
+  // guild, as much is done as the share of its wait gone by.
+  const elapsed = workElapsed(activity, now);
   const done = stop ? potionsDone(count, activity.minutes, elapsed) : count;
   const worked = stop ? Math.floor(elapsed / 60000) : activity.minutes;
   const results =

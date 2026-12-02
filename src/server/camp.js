@@ -61,6 +61,7 @@ import {
 } from './characters.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
+import { campShare } from './guild-lab.js';
 import { weekFactorFor } from './weeks.js';
 
 // A JSON path for a resource id with a hyphen ("iron-ore").
@@ -131,10 +132,11 @@ export async function beginBuilding(db, player, buildingId, now) {
   const endsAt = now + buildMinutes(building, target, campLevel(player.buildings, now, content()), content()) * 60000;
   // A production building stops during the upgrade: what its store holds goes
   // to the resources now, with the week's share and the guild's patron's
-  // from the Kącina (weeks.js; Mokosz since 20.11.2026), and it fills again
-  // from the end of the upgrade.
+  // from the Kącina (weeks.js; Mokosz since 20.11.2026) and the Laboratorium
+  // Gildii's Gospodarka's (guild-lab.js), and it fills again from the end of
+  // the upgrade.
   const producing = building.effect?.kind === 'production';
-  const gathered = producing ? collect(building, stored, now, weekFactorFor(player.row, now, 'camp')) : null;
+  const gathered = producing ? collect(building, stored, now, weekFactorFor(player.row, now, 'camp') * (1 + campShare(player, building))) : null;
   const changes = Object.fromEntries(resources.map((id) => [id, -cost[id]]));
   // A store of gold (Staw Midasa) pays part of the cost.
   const gatheredGold = gathered?.resource === 'gold' ? gathered.amount : 0;
@@ -506,8 +508,9 @@ export async function collectProduction(context) {
   const stored = player.buildings[building.id];
   // With the week's share of what the buildings give and the guild's
   // patron's from the Kącina, as the store is collected (weeks.js; Mokosz
-  // since 20.11.2026).
-  const gathered = collect(building, stored, now, weekFactorFor(player.row, now, 'camp'));
+  // since 20.11.2026), and the Laboratorium Gildii's Gospodarka's
+  // (guild-lab.js, campShare): of the resources, not the Staw Midasa's gold.
+  const gathered = collect(building, stored, now, weekFactorFor(player.row, now, 'camp') * (1 + campShare(player, building)));
   if (!gathered) throw new ApiError(409, 'nothing_to_collect', 'Magazyn jest jeszcze pusty.');
 
   const db = context.env.DB;

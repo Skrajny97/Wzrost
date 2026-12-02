@@ -78,10 +78,18 @@ describe('the threat of the same setup', () => {
     'two companions, level 253': setup('mage', 253),
     'two echoes, level 202': setup('cleric', 202, { echoes: [['warrior', 201], ['mage', 204]], hard: false }),
   };
+  // And alone, which goes on the estimate's explorations too since 1429 B: a
+  // Łucznik of level 24 on a Trudna wyprawa (2%, 8%, 10% and 25%). Not in
+  // the small changes below: alone at such a level a +1 on the weapon, a
+  // class level or one of its two potions changes the real risk itself by
+  // 4 to 8 points at 4 hours (of 1000 explorations: 21.1% → 14.5%, 17.4%,
+  // 29%), and the estimate follows (25% → 17%, 22%, 33%).
+  const alone = setup('archer', 24);
   const base = Object.fromEntries(Object.entries(setups).map(([name, one]) => [name, chances(one)]));
 
-  test('the same setup always shows the same chances', () => {
+  test('the same setup always shows the same chances, alone too', () => {
     for (const [name, one] of Object.entries(setups)) assert.deepEqual(chances(one), base[name], name);
+    assert.deepEqual(chances(alone), chances(setup('archer', 24)));
   });
 
   // Before: with the companions 4 hours went from 17% to 23% with the weapon
@@ -113,18 +121,20 @@ describe('the threat of the same setup', () => {
     threatSamples({ character: who.character, equipped: who.equipped, areaId: who.area.id, companions: who.companions, hard: who.hard, healing: who.healing }, who.local).trips;
 
   test('its explorations meet the encounters of the place, whatever the build', () => {
-    // Another player, one level lower, with its own companions: each of its
-    // explorations meets what the first one's does until one of them ends,
-    // so the estimate tells nothing of what a real exploration, with a seed
-    // of its own drawn as it sets out, will meet.
+    // Another player, one level lower, with its own companions, and the same
+    // one alone: each of their explorations meets what the first one's does
+    // until one of them ends, so the estimate tells nothing of what a real
+    // exploration, with a seed of its own drawn as it sets out, will meet.
     const mine = paths(setups['two companions, level 253']);
-    const theirs = paths(setup('warrior', 252));
-    mine.forEach((went, length) => {
-      went.paths.forEach((path, trip) => {
-        const another = theirs[length].paths[trip];
-        assert.ok(path.startsWith(another) || another.startsWith(path), `${went.minutes} min, exploration ${trip}: ${path} / ${another}`);
+    const other = setup('warrior', 252);
+    for (const theirs of [paths(other), paths({ ...other, companions: [] })]) {
+      mine.forEach((went, length) => {
+        went.paths.forEach((path, trip) => {
+          const another = theirs[length].paths[trip];
+          assert.ok(path.startsWith(another) || another.startsWith(path), `${went.minutes} min, exploration ${trip}: ${path} / ${another}`);
+        });
       });
-    });
+    }
   });
 
   test('in each fight of its explorations the elite comes as often as its odds say, within two', () => {

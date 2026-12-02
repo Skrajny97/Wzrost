@@ -5,7 +5,7 @@
 // character brings nothing, as from the Zagajnik. Minerals take no room in
 // the bag; they sell to the scrapper or go away.
 
-import { addQuestProgress, campBonus, campLevels, mineMinerals, minigameExtra, miningMinutes, miningReport, professionOpen, professionState, professionUnlockLevel, saleGold, weekFactor } from '../engine/index.js';
+import { addQuestProgress, campBonus, campLevels, mineMinerals, minigameExtra, miningMinutes, miningReport, professionOpen, professionState, professionUnlockLevel, saleGold, weekFactor, workSpan } from '../engine/index.js';
 import { content } from './content.js';
 import { avatarMark, avatarTexts, characterView, currentHp, loadPlayer, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
@@ -13,6 +13,7 @@ import { toHex } from './encoding.js';
 import { characterChanged, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { addTo, alreadyClaimed, requireProfessions, startLevels, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
+import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
@@ -48,7 +49,8 @@ export async function startMining(context) {
   // week of the year it begins in (weeks.js).
   const week = weekFor(row, now);
   const options = JSON.stringify({ level: row.level, begun: now, ...startLevels(row), ...(week && { week }) });
-  const ends = now + body.minutes * 60000;
+  // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).
+  const ends = now + workSpan(body.minutes, workHaste(player));
   try {
     await db.batch(
       avatar
