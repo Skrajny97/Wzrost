@@ -118,7 +118,10 @@ export function mountGuildPage(container, context) {
   // Społeczność's does (styles.css).
   const picker = h('div', { class: 'community-picker guild-picker' }, row);
   const body = h('div', { class: 'guild-body' });
-  fill(container, back, heading, picker, body);
+  // Podbój's Ziemie Niczyje (guild-conquest.js), only where CONQUEST is on:
+  // until the new Gildia's board, a way to its page under the heading.
+  const conquest = state.content.conquest && h('a', { class: 'button button--system guild-conquest-link', href: '#/podboj' }, icon('swords', { size: 16 }), state.content.conquest.texts.title);
+  fill(container, back, heading, conquest, picker, body);
   const topbar = $('.topbar');
   const stick = () => picker.style.setProperty('--community-top', `${topbar?.offsetHeight ?? 0}px`);
   const watcher = topbar && typeof ResizeObserver === 'function' ? new ResizeObserver(stick) : null;

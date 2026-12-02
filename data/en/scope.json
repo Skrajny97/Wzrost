@@ -1248,7 +1248,9 @@
   "src/server/guild-stall.js",
   "src/engine/guild-heroes.js",
   "src/engine/guild-lands.js",
-  "src/engine/guild-stall.js"
+  "src/engine/guild-stall.js",
+  "src/client/guild-conquest.js",
+  "src/server/conquest.js"
   ],
   "ignore": [
     "w z na nie się sie jest że ze co jak ktoś ktos gdzie mam masz ma czy ale tak już juz jestem dla po od ja ty mi mnie tu tam jaki jakie który ktory kto ile bo też tez teraz jeszcze może moze wszyscy wszystkim proszę prosze dzięki dzieki siema hej cześć czesc elo spoko fajnie fajny dobry dobra dobre poziom poziomie mój moj twój twoj ten ta tego tym kiedy coś cos nic był byl była byla będzie bedzie trzeba warto chyba bardzo",
@@ -1294,6 +1296,15 @@
     "M{} {}H{}V{}H{}Z",
     "path(evenodd, 'M0 0H{}V{}H0Z{}')",
     "muted small",
-    "Total"
+    "Total",
+    "Żmijowe Bractwo",
+    "Bractwo Runów",
+    "Wierzchosława",
+    "Jarosława",
+    "Unisław",
+    "Bożena",
+    "Wojsław",
+    "Zbysława",
+    "Gościrad"
   ]
 }

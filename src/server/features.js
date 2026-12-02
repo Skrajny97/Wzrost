@@ -43,6 +43,7 @@ let labyrinth = false;
 let cards = false;
 let winterTest = false;
 let andrzejkiTest = false;
+let conquest = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -66,6 +67,7 @@ export function readFeatures(env) {
   cards = env.CARDS === 'on';
   winterTest = env.WINTER === 'test';
   andrzejkiTest = env.ANDRZEJKI === 'test';
+  conquest = env.CONQUEST === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -136,6 +138,14 @@ export const winterTestOn = () => winterTest;
 // November everywhere; where ANDRZEJKI is "test" (the test version) every
 // day, an odd one as the wax and an even one as the cups.
 export const andrzejkiTestOn = () => andrzejkiTest;
+// Podbój, the Ziemie Niczyje of the new Gildia (1415–1428; conquest.js),
+// where CONQUEST is "on": only in local work (npm run dev), as mock-ups for
+// the author, with a made-up answer of the server. Off (the game, the test
+// version and the tests), nothing of it shows: not its page, its link on
+// the Gildia's page nor its route, which answers "not found". The new Gildia
+// comes into the game only with the author's leave (DECISIONS.md, „Nowa
+// Gildia: plac grodu i Oblężenia Grodów”, 9).
+export const conquestOn = () => conquest;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.

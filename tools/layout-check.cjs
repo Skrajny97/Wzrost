@@ -138,6 +138,8 @@ const SCREENS = [
   '#/gildia/chest',
   '#/gildia/stall',
   '#/gildia/war',
+  // Podbój's Ziemie Niczyje (CONQUEST, on in npm run dev; mock-ups).
+  '#/podboj',
   '#/sklep',
   '#/encyklopedia',
   '#/encyklopedia/cards',
@@ -196,6 +198,8 @@ const TRANSLATED = new Set([
   '#/gildia/chest',
   '#/gildia/stall',
   '#/gildia/war',
+  // Podbój's Ziemie Niczyje (CONQUEST, on in npm run dev; mock-ups).
+  '#/podboj',
   '#/sklep',
   '#/encyklopedia',
   '#/encyklopedia/cards',

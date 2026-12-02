@@ -713,6 +713,14 @@ export const SPRITES = {
     height: 128,
     ids: ['perun', 'weles', 'swarog', 'mokosz'],
   },
+  // Podbój's map of the Ziemie Niczyje (data/guilds.json, conquest; 1423 A),
+  // 320×512 with its nine territories drawn in, from PixelLab, the author's
+  // pick; shown only where CONQUEST is on.
+  conquest: {
+    width: 320,
+    height: 512,
+    ids: ['no-mans-land'],
+  },
   // The events at the end of an exploration (data/events.json): the people
   // met, 96×128, and the scenes behind them, 192×96, filled in as they are
   // approved.
@@ -1117,6 +1125,8 @@ export function guildSeatSprite(buildingId) {
   const { width, height } = SPRITES.guild;
   return h('img', { src: `/art/guild/${buildingId}.png`, alt: '', width, height, class: 'sprite sprite--seat', decoding: 'async', draggable: 'false' });
 }
+// The address of Podbój's map (1423 A), or null while there is none.
+export const conquestArt = (id) => (available.conquest.has(id) ? `/art/conquest/${id}.png` : null);
 // The figure of an event and the address of its scene, or null while there
 // is none.
 export const eventFigure = (id) =>

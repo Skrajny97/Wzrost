@@ -969,6 +969,7 @@ function checkReferences(data) {
   errors.push(...checkLabyrinth(data, { stats, elements, rarities }));
   errors.push(...checkCards(data, { rarities }));
   errors.push(...checkGuildSeat(data, { resources }));
+  errors.push(...checkGuildConquest(data));
   errors.push(...checkGuildShrine(data, { stats }));
   errors.push(...checkGuildExpedition(data));
   errors.push(...checkGuildStrike(data));
@@ -1198,6 +1199,31 @@ function checkGuildSeat(data, { resources }) {
     if (!existsSync(new URL(`art/guild/${building.id}.png`, CLIENT_DIR))) errors.push(`guilds.json: budynek Siedziby ${building.id} nie ma obrazka src/client/art/guild/${building.id}.png`);
   }
   if (!data.guilds.tabs.some((tab) => tab.id === 'seat')) errors.push('guilds.json: strona Gildii nie ma zakładki Siedziby (seat)');
+  return errors;
+}
+
+// Podbój (guilds.json, conquest; 1415–1428): the map's picture is there
+// (src/client/art/conquest), each kind's guardian is a creature of
+// monsters.json and its place lies on the 320 × 512 map, the parts and the
+// scrolls of the loot are known ones, and the rare bonus's steps go up.
+function checkGuildConquest(data) {
+  const errors = [];
+  const { art, kinds, package: loot } = data.guilds.conquest;
+  if (!existsSync(new URL(`art/conquest/${art}.png`, CLIENT_DIR))) errors.push(`guilds.json: Podbój nie ma mapy src/client/art/conquest/${art}.png`);
+  uniqueIds(errors, 'guilds (conquest)', kinds);
+  const monsters = new Set(data.monsters.map((monster) => monster.id));
+  for (const kind of kinds) {
+    if (!monsters.has(kind.monster)) errors.push(`guilds.json: strażnik terytorium ${kind.id} "${kind.monster}" nie jest stworem z monsters.json`);
+    const [left, top, right, bottom] = kind.area;
+    if (!(left < right && top < bottom && right <= 320 && bottom <= 512)) errors.push(`guilds.json: miejsce terytorium ${kind.id} leży poza mapą 320 × 512: ${kind.area.join(', ')}`);
+  }
+  const parts = new Set(data.materials.parts.map((part) => part.id));
+  for (const id of Object.keys(loot.parts.weights)) if (!parts.has(id)) errors.push(`guilds.json: łup Kuźni Runicznej ma nieznaną część "${id}"`);
+  const scrolls = new Set([data.professions.workshop.scroll.id, data.professions.workshop.steadyScroll.id]);
+  for (const id of [loot.scroll.id, loot.bonus.item]) if (!scrolls.has(id)) errors.push(`guilds.json: łup Obelisku Systemu ma nieznany zwój "${id}"`);
+  for (const [index, step] of loot.bonus.rare.entries()) {
+    if (index > 0 && step.fromLevel <= loot.bonus.rare[index - 1].fromLevel) errors.push('guilds.json: progi premii Podboju (bonus.rare) powinny iść w górę');
+  }
   return errors;
 }
 

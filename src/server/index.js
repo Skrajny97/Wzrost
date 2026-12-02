@@ -55,6 +55,7 @@ import { championOf, guildRanking } from './guild-fame.js';
 import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
+import { getConquest } from './conquest.js';
 import { getGuildRanking } from './guild-members.js';
 import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
@@ -549,6 +550,9 @@ const routes = [
   ['GET', '/api/guild/heroes', getGuildHeroes],
   ['GET', '/api/guild/lands', getGuildLands],
   ['GET', '/api/guild/stall', getGuildStall],
+  // Podbój, the Ziemie Niczyje (conquest.js, 1415–1428): a made-up answer
+  // for the mock-ups, where CONQUEST is on; "not found" elsewhere.
+  ['GET', '/api/guild/conquest', getConquest],
   ['POST', '/api/guild/stall/buy', buyFromGuildStall],
   // The guild wars (guild-wars.js, 792–800), where GUILD_WARS is on.
   ['GET', '/api/guild/war', getGuildWar],
