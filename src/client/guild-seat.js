@@ -17,11 +17,6 @@
 // (data/guilds.json, seat.texts), in the page's language; the tab's own few
 // go through t() (i18n.js). mountGuildSeat(container) adds the cards
 // to the container and gives { unmount() }, which takes them away.
-// On the Gildia's board (guild-board.js, 1348 A) the same cards are the
-// Laboratorium Gildii (1349 A, the server's guild-board.js): `path` names
-// its answer and its actions, its new branches show their icon where they
-// have no picture yet, and without the Kącina (`shrine` false), which has a
-// place of its own there.
 
 import { goldArt, guildSeatSprite, resourceArt } from './art.js';
 import { fill, h, icon } from './dom.js';
@@ -35,7 +30,7 @@ import { confirmAction, foldPart, howItWorks, toast, withButton } from './ui.js'
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const KINDS = ['gold', 'resource'];
 
-export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: withShrine = true } = {}) {
+export function mountGuildSeat(container) {
   let view = null;
   let gone = false;
   const body = h('div', { class: 'guild-seat' }, h('section', { class: 'card' }, h('p', { class: 'muted', text: t('Wczytywanie…') })));
@@ -187,7 +182,7 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
           // What the server refuses (nothing, not a whole number) it says
           // itself; a donation goes only once the player confirms it.
           if (amounts && !(await confirmAction({ title: filled(texts.donateTitle, { name: building.accusative }), text: filled(texts.donateText, { amounts }), confirmLabel: texts.donate }))) return;
-          await act(`${path}/donate`, { buildingId: building.id, gold, resource });
+          await act('/api/guild/seat/donate', { buildingId: building.id, gold, resource });
         }),
     });
     return h('div', { class: 'guild-part guild-seat-donation' }, h('h3', { class: 'guild-subtitle', text: texts.donation }), h('div', { class: 'guild-seat-fields' }, fields.map((field) => field.element)), send);
@@ -209,7 +204,7 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
         type: 'button',
         class: 'button button--world button--small guild-seat-mark',
         'aria-pressed': String(building.preferred),
-        onClick: (event) => withButton(event.currentTarget, () => act(`${path}/prefer`, { buildingId: building.id, preferred: !building.preferred })),
+        onClick: (event) => withButton(event.currentTarget, () => act('/api/guild/seat/prefer', { buildingId: building.id, preferred: !building.preferred })),
       },
       icon('banner', { size: 18 }),
       h('span', { text: building.preferred ? texts.unprefer : texts.prefer }),
@@ -235,7 +230,7 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
           card: true,
           id: titleId,
           open: building.preferred,
-          art: guildSeatSprite(building.id) ?? (building.icon ? h('span', { class: 'guild-seat-icon' }, icon(building.icon, { size: 44 })) : null),
+          art: guildSeatSprite(building.id),
           badge,
           line: `${filled(texts.level, { level: building.level, max: building.maxLevel })} · ${building.effect ?? texts.none}`,
           className: 'guild-seat-fold',
@@ -255,11 +250,11 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
   // for its own part, once for the tab.
   let shrine = null;
   function render() {
-    if (view.guild && withShrine && !shrine) shrine = guildShrineCard();
+    if (view.guild && !shrine) shrine = guildShrineCard();
     fill(body, headCard(), view.guild && [shrine, view.buildings.map(buildingCard)]);
   }
 
-  call('GET', path)
+  call('GET', '/api/guild/seat')
     .then(show)
     .catch((error) => {
       if (!gone) fill(body, h('section', { class: 'card' }, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Siedziby.') })));

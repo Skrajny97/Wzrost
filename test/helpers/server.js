@@ -21,9 +21,7 @@ export function useServer(vars = {}) {
   // Arena (ARENA), in the game from 0.2.38: its unlock and its place on the
   // Osada's board would change the other tests' (pvp-arena.test.js). So are
   // the guild wars (GUILD_WARS, guild-wars.test.js), first on the test
-  // version: their Wojna tab and their evening's battles. So is the Gildia
-  // as a board (GUILD_BOARD, guild-board.test.js), only in local work for
-  // its mock-ups: its places and the routes of its new parts. So is Talia
+  // version: their Wojna tab and their evening's battles. So is Talia
   // Systemu (CARDS, cards-api.test.js), in the game from 0.2.93: the cards
   // the creatures leave and the collection's bonus would change the other
   // tests' reports. So are the payments for Punkty Systemu (PAYMENTS,
@@ -35,7 +33,7 @@ export function useServer(vars = {}) {
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', ...vars },
       },
     ],
   });

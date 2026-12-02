@@ -49,7 +49,6 @@ import { getGuildChest, putGoodsInGuildChest, putInGuildChest, takeFromGuildChes
 import { getGuildWar, getGuildWarBattle, getGuildWarMatchBattles, settleWars, testGuildWar } from './guild-wars.js';
 import { donateToGuildSeat, getGuildSeat, preferGuildSeat } from './guild-seat.js';
 import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
-import { getGuildFameChest, getGuildLaboratory, getGuildSiege, giveSiegeOrder, mockLaboratoryAction, mockSiegeDonation } from './guild-board.js';
 import { getGuildHelp, helpGuildAll, helpGuildMember } from './guild-help.js';
 import { changePassword, forgotPassword, resetPassword } from './password.js';
 import { championOf, guildRanking } from './guild-fame.js';
@@ -502,16 +501,6 @@ const routes = [
   // The Kącina in the Siedziba (guild-shrine.js, 1201 A).
   ['GET', '/api/guild/shrine', getGuildShrine],
   ['POST', '/api/guild/shrine/vote', voteAtShrine],
-  // The Gildia as a board, where GUILD_BOARD is on (guild-board.js, 1348 A):
-  // the mock-ups of the Laboratorium Gildii, the Oblężenie Grodu and the
-  // Skrzynia Sławy.
-  ['GET', '/api/guild/laboratory', getGuildLaboratory],
-  ['POST', '/api/guild/laboratory/donate', mockLaboratoryAction],
-  ['POST', '/api/guild/laboratory/prefer', mockLaboratoryAction],
-  ['GET', '/api/guild/siege', getGuildSiege],
-  ['POST', '/api/guild/siege/order', giveSiegeOrder],
-  ['POST', '/api/guild/siege/donate', mockSiegeDonation],
-  ['GET', '/api/guild/fame-chest', getGuildFameChest],
   // Pomoc przy budowach i przy pracy on the Gildia tab (guild-help.js, 1196 A and B).
   ['GET', '/api/guild/help', getGuildHelp],
   ['POST', '/api/guild/help', helpGuildMember],
