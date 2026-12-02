@@ -1,15 +1,15 @@
-// The Wieża Drużyn with companions alone (data/towers.json, size;
+// The Wieża Przymierzy with companions alone (data/towers.json, size;
 // src/server/towers.js, climbersFor; 10.11.2026, the author: „Wieża Drużyn
 // niech będzie możliwa także z towarzyszami.”): at least two fighters on the
 // character's side, players of its Drużyna and its companions from the
 // Kwatery together, up to three; the players first, then the companions.
 // The creatures' strength grows with every fighter, a companion's as a
-// player's.
+// player's, by perFighter since the endless Wieże (1400 B).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { towerFight, towerFloor } from '../src/engine/index.js';
+import { towerFight, towerFighters, towerFloor, towerGroupFactor, towerStrength } from '../src/engine/index.js';
 import { encounterCombatants } from '../src/engine/hunt.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -26,15 +26,18 @@ describe('the Wieża Drużyn\'s rules in the data', () => {
     assert.deepEqual([solo.members, solo.size, solo.companions], [[1, 1], [1, 1], false]);
   });
 
-  test('a companion makes the creatures as much stronger as a player does', () => {
+  test('a companion makes the creatures as much stronger as a player does: ×1.5 with two fighters, ×2 with three (1400 B)', () => {
     const climber = newCharacter('warrior', { level: 60, classLevel: 50 });
     const enemy = (extra) => towerFight({ character: climber, equipped: [], name: 'Wspinacz', floor: 3, seed: 'moc', ...extra }, content).fights[0].enemiesView[0].maxHp;
-    const [damage, hp] = content.towers.strength;
-    const expected = (fighters) => encounterCombatants(towerFloor(3, 'moc', content).encounter, content, { strength: [damage * fighters, hp * fighters] })[0].maxHp;
-    assert.equal(enemy({ companions: [companion('c1', 'Bratomir')] }), expected(2));
-    assert.equal(enemy({ companions: [companion('c1', 'Bratomir'), companion('c2', 'Dobrosław')] }), expected(3));
+    const plan = towerFloor(3, content);
+    const strength = towerStrength(3, content);
+    const groupFactor = towerGroupFactor(plan.encounter.members, plan.level, content);
+    const expected = (fighters, players) => encounterCombatants(plan.encounter, content, { strength: [strength * towerFighters(fighters, content), strength * towerFighters(fighters, content)], classLevel: 50, players, groupFactor })[0].maxHp;
+    assert.deepEqual([towerFighters(2, content), towerFighters(3, content)], [1.5, 2]);
+    assert.equal(enemy({ companions: [companion('c1', 'Bratomir')] }), expected(2, 1));
+    assert.equal(enemy({ companions: [companion('c1', 'Bratomir'), companion('c2', 'Dobrosław')] }), expected(3, 1));
     const partner = { character: newCharacter('cleric', { level: 60, classLevel: 50 }), equipped: [], name: 'Druh' };
-    assert.equal(enemy({ partners: [partner], companions: [companion('c1', 'Bratomir')] }), expected(3));
+    assert.equal(enemy({ partners: [partner], companions: [companion('c1', 'Bratomir')] }), expected(3, 2));
   });
 });
 

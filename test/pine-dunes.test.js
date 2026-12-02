@@ -18,7 +18,6 @@ import {
   simulateFight,
   simulateHunt,
   threatSamples,
-  towerArea,
   towerFight,
   towerFloor,
 } from '../src/engine/index.js';
@@ -175,13 +174,13 @@ describe('Zasadzka (464)', () => {
       assert.equal(fight.events[0].kind === 'ambush', lurking(fight));
       if (lurking(fight)) assert.ok(creaturesFirst(fight, fight.enemiesView.map((enemy) => enemy.id)));
     }
-    // A floor of Wrzosowe Wydmy in the Wieże (the 26th, the first of the
-    // sixth land) with a Piaskun.
-    const floor = content.areas.findIndex((area) => area.id === 'heather-dunes') + 1;
-    assert.equal(towerArea(floor, content).id, 'heather-dunes');
-    const seed = Array.from({ length: 50 }, (_, n) => `piętro${n}`).find((one) => towerFloor(floor, one, content).encounter.members.some((member) => member.monsterId === 'sandman'));
+    // A floor of the Wieże with a Piaskun: since the endless Wieże of
+    // 2.12.2026 every floor mixes creatures of different lands, the 6th has
+    // one.
+    const floor = Array.from({ length: 1000 }, (_, index) => index + 1).find((one) => towerFloor(one, content).encounter.members.some((member) => member.monsterId === 'sandman'));
+    assert.equal(floor, 6);
     const climber = newCharacter('warrior', { level: 60, classLevel: 50 });
-    const entry = towerFight({ character: { ...climber, points: autoDistribute(climber, content) }, equipped: [], name: 'Wspinacz', floor, seed }, content);
+    const entry = towerFight({ character: { ...climber, points: autoDistribute(climber, content) }, equipped: [], name: 'Wspinacz', floor, seed: 'piaskun' }, content);
     assert.equal(entry.fights[0].events[0].kind, 'ambush');
     assert.ok(creaturesFirst(entry.fights[0], entry.fights[0].enemiesView.map((enemy) => enemy.id)));
     // The threat estimate fights the same fights: it counts the ambush too.

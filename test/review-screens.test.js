@@ -78,18 +78,20 @@ describe("the Sala prób's trial and the Wieże wait for an exploration, and say
   });
 
   describe('the towers', () => {
+    // As GET /api/towers gives the endless Wieże (src/server/towers.js).
+    const next = { floor: 1, level: 50, kind: 'regular', strength: 3.49, members: [{ monsterId: 'wolf', name: 'Wilk', level: 50, elite: false, champion: false }], chest: false, trophy: false, gold: 120 };
     const towers = {
-      left: 3,
-      perDay: 3,
       firstFloorLevel: 50,
-      strength: [1.5, 2],
+      levelCap: 500,
       championEvery: 25,
       chestEvery: 10,
-      eliteEvery: 5,
-      eliteLapEvery: 1,
-      cycle: [{ id: 'mossy-boulders', name: 'Omszałe Głazy', regionName: 'Wiatrołomy', elite: true, champion: true }],
+      eliteEvery: 10,
+      bossEvery: 100,
+      perFighter: 0.5,
+      trophiesFrom: 150,
+      open: { floors: 1000, next: { floors: 1100, at: Date.now() + HOUR } },
       loot: null,
-      towers: [{ id: 'solo', name: 'Wieża Solo', top: 1, best: 0, chests: [], champions: [], partners: [], companions: [], missing: null, place: null }],
+      towers: [{ id: 'solo', name: 'Wieża Solo', top: 1, next, best: 0, chests: [], champions: [], partners: [], companions: [], missing: null, place: null }],
     };
     let fetchBefore;
     beforeEach(() => {

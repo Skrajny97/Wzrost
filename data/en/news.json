@@ -1712,6 +1712,10 @@
     "0.6.5": {
       "title": "Version 0.6.5",
       "body": "- Stone Throne: the champion Stone Giant hits harder but has less health. The fight with it is shorter and more dangerous, about as much as the one with the Griffin.\n- Material Portal: each material now comes from the creatures of the stage's whole land, so no stage gives legendary, mythic or divine materials much more often than the others."
+    },
+    "0.6.6": {
+      "title": "Version 0.6.6",
+      "body": "- New Towers: they now go up without end. Each floor has a fixed line-up of 2 to 5 creatures from the whole Bestiary, the same for everyone. Every 10th floor holds an elite, every 25th a champion, and every 100th several champions at once. 1000 floors are open at the start, and at the start of each month 100 new ones come, harder and with better rewards.\n- Everyone starts the Towers over, from floor 1 in both towers. You can win the floors' chests and champion trophies again.\n- The Towers are now a board of their own: a tall tower that shows your floor, the elites, the champions and the chests. Tap a floor to see who waits on it and what you collect for a win.\n- Items from the Towers have your character's level. The higher the floor, the more often items and materials come rarer.\n- The Pact Tower has the same floors as the Solo Tower, but its own progress. Its creatures grow slower than before: 1.5 times stronger when two of you fight, and 2 times when three do.\n- The Towers no longer depend on class level. A creature from the Towers enters the Bestiary once your character has reached its land's level.\n- The guild trial of wins in the Towers now counts every win in the Towers.\n- Companions: on a companion's page a filled slot gets magenta corners when your bag holds something better for it."
     }
   }
 }

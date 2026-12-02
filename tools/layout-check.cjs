@@ -38,7 +38,9 @@
 // with the longest line („od 250. poziomu klasy i od 300. poziomu postaci
 // albo klasy”). On each screen,
 // on the tabs TABS opens and in the sheets SHEETS opens over a screen (the
-// Ustawienia and "Zgłoś błąd", with a screenshot picked too), it looks for a
+// Ustawienia and "Zgłoś błąd", with a screenshot picked too; on the Wieże's
+// board the Wieża Przymierzy's switch and the next floor's sheet on a
+// phone, its panel on a computer), it looks for a
 // page wider than the screen (a sheet that scrolls sideways), text out of
 // its frame and elements past the right edge, and lists text cut with "…"
 // for a look. In a ranking's row a character's name has to show whole, or
@@ -272,6 +274,14 @@ const TABS = {
     { name: `${said('Przechowalnia')} › ${said('Do plecaka')}`, tap: '#storage-title ~ .worker-picker .segmented-option:last-child', wait: 1000 },
     said('Oprawianie'),
   ],
+  // The Wieże's board (tower-board.js): the Wieża Przymierzy's switch and
+  // back, then on a computer the panel of the next floor beside the board
+  // (a step's `desktop`; a phone's is its sheet, in SHEETS).
+  '#/wieze': [
+    { name: 'Wieża Przymierzy', tap: '.tower-board-switch [data-tower="party"]' },
+    { name: 'Wieża Solo', tap: '.tower-board-switch [data-tower="solo"]' },
+    { name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', desktop: true },
+  ],
 };
 // Sheets opened over a screen after its tabs, each from the one before (a
 // tap on `tap`, a picture given to the file field `pick`, or `value` typed
@@ -313,6 +323,10 @@ const SHEETS = {
   // The sheet Tygodnie from the week's line on the Walka screen (weeks.js),
   // its whole year left as the player left it.
   '#/walka': [{ name: 'Tygodnie', tap: '.week-line', ready: '.week-card--now', words: true }],
+  // The sheet of the Wieża Solo's next floor on a phone (a step's `phone`;
+  // a computer has its panel, opened in TABS): a champion's with its guard,
+  // the most on its plate and in its sheet.
+  '#/wieze': [{ name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', ready: '.tower-board-sheet .tower-board-enter', words: true, phone: true }],
   // An attack on the World Boss on its tab of the Walka (Postrach Krainy,
   // 24.11.2026) with its fight played in the arena, the boss's HP of ten
   // digits on its card. The button under a short phone's bars is tapped as
@@ -513,6 +527,10 @@ async function main() {
   sql(`INSERT INTO news (title, body, published_at) VALUES ('Sprawdzenie układu', 'Dołącz przez link: ${longLink}\n- Albo tu: [Zostań testerem](${longLink})', ${Date.now()})`);
   // The Portale high up, and one entry for the Dziennik's row.
   sql(`UPDATE characters SET portals = '${JSON.stringify({ best: { gold: 100, wood: 99, materials: 95, parts: 12 } })}' WHERE name = '${name}'`);
+  // The Wieże's board high up: the Wieża Solo won up to floor 124, so that
+  // the next floor is a champion's with its guard, the most on its plate
+  // and in its sheet; the Wieża Przymierzy up to 49.
+  sql(`UPDATE characters SET towers = '${JSON.stringify({ best: { solo: 124, party: 49 } })}' WHERE name = '${name}'`);
   if ((await api('POST', '/api/portals/enter', { portal: 'materials' })) >= 400) throw new Error('Nie udało się wejść do Portalu.');
   // The Labirynt Systemu (the Sala prób's first tab) on its second level,
   // with blessings taken (one twice) and the choice of three waiting over
@@ -899,11 +917,13 @@ async function main() {
     view.on('pageerror', (error) => errors.push(error.message));
     await view.goto(`${BASE}/${SCREENS[0]}`);
     await view.waitForTimeout(2500);
+    // A step only for a phone's layout (`phone`) or a computer's (`desktop`).
+    const fits = (step) => typeof step === 'string' || ((!step.phone || size.mobile) && (!step.desktop || !size.mobile));
     for (const screen of SCREENS) {
       await view.goto(`${BASE}/${screen}`);
       await view.waitForTimeout(1500);
       await check(screen, null, TRANSLATED.has(screen));
-      for (const tab of TABS[screen] ?? []) {
+      for (const tab of (TABS[screen] ?? []).filter(fits)) {
         // A tab the screen does not show (as Poszukiwani with no posters)
         // is named and skipped. A tab given as { name, tap } is found by
         // `tap`, a selector (the Arena's switch to the cards' table).
@@ -937,17 +957,18 @@ async function main() {
       // A sheet that does not open or close is a problem; the steps after it
       // are left, and the page loaded anew.
       const trail = [screen];
+      const steps = (SHEETS[screen] ?? []).filter(fits);
       try {
         // A sheet the game opened by itself (the series of days' reward,
         // the Szczodre Gody calendar) closed first, as a player would: it
         // covers the buttons that open the sheets checked here.
-        if (SHEETS[screen]) {
+        if (steps.length > 0) {
           for (let tries = 0; tries < 3 && (await view.locator('#sheet[open]').count()) > 0; tries += 1) {
             await view.keyboard.press('Escape');
             await view.waitForTimeout(400);
           }
         }
-        for (const step of SHEETS[screen] ?? []) {
+        for (const step of steps) {
           trail.push(step.name);
           if (step.anew) {
             await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
@@ -963,7 +984,7 @@ async function main() {
           await view.waitForTimeout(500);
           await check(trail.join(' › '), '#sheet', step.words);
         }
-        if (SHEETS[screen]) {
+        if (steps.length > 0) {
           trail.push('Zamknij');
           await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
           await view.locator('#sheet').waitFor({ state: 'hidden', timeout: 5000 });

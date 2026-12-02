@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { autoDistribute, createRng, monsterCombatant, playerCombatant, simulateFight, towerArea, towerFight, towerFloor } from '../src/engine/index.js';
+import { autoDistribute, createRng, monsterCombatant, playerCombatant, simulateFight, towerFight, towerFloor } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content, newCharacter } from './helpers/content.js';
 
@@ -166,14 +166,15 @@ describe('Cios w cały szyk (666)', () => {
     assert.ok(blowsByMoment(alone, 'e0').every((blows) => blows.length === 1));
   });
 
-  test('in the Wieże the Księżycożerca waits on its champion floor, the 125th; the same seed, the same fight', () => {
-    // Every 25th floor: with 85 places (since the World Tree; with 70 the
-    // 250th, with 55 the 150th, with 40 the 200th) the 125th is Zaćmiona
-    // Polana's.
-    const { championEvery } = content.towers.floors;
-    const floor = Array.from({ length: 400 }, (_, index) => index + 1).find((one) => one % championEvery === 0 && towerArea(one, content).id === 'eclipsed-glade');
-    assert.equal(floor, 125);
-    assert.equal(towerFloor(floor, 'any', content).encounter.members[0].monsterId, 'moon-eater');
+  test('in the Wieże the Księżycożerca waits on a champions\' floor, first the 1175th; the same seed, the same fight', () => {
+    // Since the endless Wieże of 2.12.2026 the champions of every land wait
+    // on the champions' floors, the same for everyone (with the Wieże of
+    // the lands on the 125th, Zaćmiona Polana's): the Księżycożerca, as the
+    // only creature of the Bestiariusz, not among the first 1000 floors,
+    // but on the 1175th, open from 1.02.2027 (1396 A).
+    const floor = Array.from({ length: 2000 }, (_, index) => index + 1).find((one) => towerFloor(one, content).encounter.members.some((member) => member.monsterId === 'moon-eater'));
+    assert.equal(floor, 1175);
+    assert.ok(towerFloor(floor, content).encounter.members.some((member) => member.monsterId === 'moon-eater' && member.champion));
     const climber = newCharacter('warrior', { level: 200, classLevel: 200 });
     const entry = towerFight({ character: { ...climber, points: autoDistribute(climber, content) }, equipped: [], name: 'Wspinacz', floor, seed: 'nów' }, content);
     assert.equal(entry.fights[0].champion, true);

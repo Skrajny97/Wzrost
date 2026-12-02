@@ -14,6 +14,7 @@ import {
   candidateRedraw,
   companionAfterHunt,
   companionAt,
+  companionBetterSlots,
   companionCombatant,
   companionForm,
   companionGift,
@@ -167,6 +168,26 @@ describe('companions in the engine', () => {
     assert.equal(companionWearBlock(cleric, sword, content, owner), null);
     assert.equal(companionWearBlock(cleric, aspergillum, content, owner).code, 'wrong_class');
     assert.equal(companionWearBlock(cleric, sword, content, { level: 85, classLevel: 99 }).code, 'wrong_class');
+  });
+
+  // The author, 2.12.2026: „Niech na karcie towarzysza na magentowy kolor
+  // podświetla się ikonka slotu nawet gdy ten ma coś założone w nim, ale
+  // tylko wtedy gdy do założenia jest coś lepszego”.
+  test('a worn slot is marked only when the bag has something better for it; an empty slot never', () => {
+    const rng = createRng('better-slots');
+    const cleric = { id: 'c', name: 'Bogna', appearance: 'female', classId: 'cleric', traits: [], skills: [], profession: 'gathering', story: 0, relation: 0 };
+    const owner = { level: 60, classLevel: 60 };
+    const weaponBase = content.bases.find((base) => (base.family ?? base.id) === content.classesById.cleric.weapons[0]).id;
+    const weapon = (level, rarityId) => generateItem({ baseId: weaponBase, level, rarityId }, rng, content);
+    const worn = { ...weapon(40, 'common'), slot: 'weapon' };
+    const strong = weapon(60, 'epic');
+    const weak = weapon(10, 'common');
+    const wearing = { ...cleric, gear: [worn] };
+    assert.deepEqual(companionBetterSlots(wearing, [strong], owner, content), ['weapon']);
+    assert.deepEqual(companionBetterSlots(wearing, [weak], owner, content), []);
+    assert.deepEqual(companionBetterSlots(wearing, [], owner, content), []);
+    // Nothing worn there: the empty slot has its own mark, not this one.
+    assert.deepEqual(companionBetterSlots({ ...cleric, gear: [] }, [strong], owner, content), []);
   });
 
   test('one told to stay in the Kwatery goes on no exploration, nor does any while the character is in a Drużyna', () => {
