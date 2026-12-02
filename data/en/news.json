@@ -1680,6 +1680,14 @@
     "0.5.97": {
       "title": "Version 0.5.97",
       "body": "- Towers: you can enter floors up to your class level. A higher floor waits until your class level reaches it.\n- If you had climbed higher, you are back on the highest floor your class level allows. The chests and trophies you have taken stay yours."
+    },
+    "0.5.98": {
+      "title": "Version 0.5.98",
+      "body": "- Crafting: every item comes out, at every rarity. Parts are no longer lost."
+    },
+    "0.5.99": {
+      "title": "Version 0.5.99",
+      "body": "- Jewelcrafting: every piece of jewellery comes out, at every rarity, just like items in Crafting. Gems are no longer lost."
     }
   }
 }

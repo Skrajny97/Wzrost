@@ -160,16 +160,20 @@ describe('the Warsztat in the engine', () => {
     assert.equal(orderMinutes(1, 'rare', 5, content), 58);
   });
 
-  test('a common item always comes out; the others more often with each level, at most 95%', () => {
-    assert.equal(craftChance('common', 1, content), 1);
-    assert.equal(craftChance('common', 100, content), 1);
-    near(craftChance('rare', 5, content), 0.92);
-    near(craftChance('epic', 25, content), 0.67);
-    near(craftChance('divine', 80, content), 0.495);
-    assert.equal(craftChance('rare', 100, content), 0.95);
+  test('every rarity always comes out (0.5.98); a chance below 1 would grow with each level, at most 95%', () => {
+    for (const level of [1, 80, 200]) assert.equal(craftChance('divine', level, content), 1);
+    // The rule stays for chances below 1, with the chances before 0.5.98.
+    const before = { common: 1, rare: 0.9, unique: 0.75, epic: 0.55, legendary: 0.35, mythic: 0.2, divine: 0.1 };
+    const old = { ...content, workshop: { ...content.workshop, rarities: content.workshop.rarities.map((rarity) => ({ ...rarity, chance: before[rarity.id] })) } };
+    assert.equal(craftChance('common', 1, old), 1);
+    assert.equal(craftChance('common', 100, old), 1);
+    near(craftChance('rare', 5, old), 0.92);
+    near(craftChance('epic', 25, old), 0.67);
+    near(craftChance('divine', 80, old), 0.495);
+    assert.equal(craftChance('rare', 100, old), 0.95);
     // Past the 100th (825) never above 95%.
-    assert.equal(craftChance('divine', 200, content), 0.95);
-    assert.equal(craftChance('common', 200, content), 1);
+    assert.equal(craftChance('divine', 200, old), 0.95);
+    assert.equal(craftChance('common', 200, old), 1);
   });
 
   test('the items come from the seed one after another, as loot of the base, rarity and level, named by the creatures met', () => {
@@ -243,15 +247,16 @@ describe('the Warsztat in the engine', () => {
     assert.ok(report.system[0].startsWith('Łut szczęścia! Przedmiot wyższej rzadkości: '), report.system.join(' | '));
   });
 
-  test('a rarer item fails as often as its chance says', () => {
-    let failed = 0;
-    for (let index = 0; index < 200; index++) {
-      const results = craftItems({ baseId: 'axe', rarityId: 'rare', count: 5, level: 10, professionLevel: 5, seed: `f${index}` }, content);
-      failed += results.filter((result) => !result.made).length;
-      assert.ok(results.every((result) => result.made === Boolean(result.item)));
+  // Since 0.5.98 every item of every rarity comes out (the author,
+  // 2.12.2026: „Niech rzemiosło ma 100% szansy wytworzenia przedmiotu, bo to
+  // zbyt risky jest teraz”); before, a rare one at level 5 failed about 8%
+  // of the time.
+  test('every item of every rarity comes out', () => {
+    for (const { id, level } of content.workshop.rarities) {
+      assert.equal(craftChance(id, level, content), 1, id);
+      const results = craftItems({ baseId: 'axe', rarityId: id, count: 20, level: 10, professionLevel: level, seed: `f-${id}` }, content);
+      assert.ok(results.every((result) => result.made && Boolean(result.item)), id);
     }
-    const share = failed / 1000;
-    assert.ok(share > 0.04 && share < 0.12, String(share));
   });
 
   test('the report names the items made and failed, and the patterns and rarities the System opens', () => {
