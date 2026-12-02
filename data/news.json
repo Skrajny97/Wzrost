@@ -2105,6 +2105,11 @@
       "id": "0.5.97",
       "title": "Wersja 0.5.97",
       "body": "- Wieże: wchodzisz najwyżej na piętro o poziomie Twojej klasy. Wyższe piętro poczeka, aż poziom klasy do niego dorośnie.\n- Kto wszedł wyżej, wraca na najwyższe piętro, na które pozwala mu poziom klasy. Skrzynie i trofea już zdobyte zostają."
+    },
+    {
+      "id": "0.5.98",
+      "title": "Wersja 0.5.98",
+      "body": "- Rzemiosło: każdy przedmiot się udaje, w każdej rzadkości. Części już nie przepadają."
     }
   ]
 }
