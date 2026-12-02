@@ -33690,6 +33690,51 @@ button.core-socket:focus-visible {
   font-size: 14px;
 }
 
+/* The chest of the week before waiting (guild-fame-chest.js): a line under
+   the bar with the dot of what waits in the guild, and in the sheet its
+   part on top, lit while it waits, with "Otwórz skrzynię". */
+.fame-strip-waiting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fame-sheet-last {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+}
+
+.fame-sheet-last .guild-subtitle,
+.fame-sheet-last p {
+  margin: 0;
+}
+
+.fame-sheet-last--ready {
+  border-color: var(--gold);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(217, 180, 90, 0.12), transparent 60%);
+}
+
+.fame-sheet-claim {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fame-sheet-claim .sprite {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
 /* The Oblężenie Grodu (guild-siege.js, 1376–1382): on a phone one card
    under another, the field between the order and the guild's orders; on a
    computer the field beside them, staying in sight while they scroll. */

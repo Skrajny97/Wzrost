@@ -26,6 +26,11 @@
 // Narad (i) the attack is laid anew on its fourteenth turn, the walls and
 // the courtyard taken, its turn before resolved with the champions the
 // server drew, and the character puts up five for this one.
+// first where an earlier run left them. The parts of the board that are
+// built (a, b, f, g) show the guild's real data, made in the database as
+// the game makes it (seedBoard): the Laboratorium's technologies at the
+// levels of the mock-up 1387.2, this week's Sława from its sources and last
+// week's as written on Monday, with the character's Skrzynia Sławy waiting.
 // On a computer the siege's field stays in sight beside the cards while the
 // page scrolls (position: sticky), which a picture of the whole page cannot
 // show: the siege (c, e, i) is taken there at the screen's size, at the top of
@@ -51,6 +56,7 @@
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const { rivalsSql, siegeSql } = require('./siege-scene.cjs');
 
@@ -118,6 +124,52 @@ function audit(frame) {
   return [...new Set(found)];
 }
 
+// The guild's real data for the built parts of the board, through the
+// game's own tables: each technology of the Laboratorium (its row of
+// guild_seat, by id) at the level of the mock-up 1387.2 with a share of its
+// next level collected, the Tropienie marked as preferred; this week's
+// Sława from its sources (twenty helps of each member, each member's most
+// in a week, and the guild's banners over thirteen lands: 630, between the
+// III and the IV tier); and last week's Sława as written on Monday (1200,
+// the IV tier) with a help of the character that week, so its Skrzynia
+// Sławy of that week waits to be opened. The weeks and the costs come from
+// the game's own rules.
+async function seedBoard() {
+  const engine = await import(pathToFileURL(path.join(process.cwd(), 'src/engine/index.js')).href);
+  const { content } = await import(pathToFileURL(path.join(process.cwd(), 'test/helpers/content.js')).href);
+  const now = Date.now();
+  const week = engine.questPeriod('weekly', now, content);
+  const last = engine.questPeriod('weekly', week.startsAt - 1, content);
+  const guild = `(SELECT m.guild_id FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.name = '${NAME}')`;
+  const levels = {
+    'guild-banner': [14, 0.62, 0.48],
+    'guild-treasury': [12, 0.3, 0.55],
+    'guild-forge': [10, 0.84, 0.9],
+    'scouts-house': [12, 0.45, 0.2],
+    mechanics: [6, 0.7, 0.35],
+    economy: [3, 0.15, 0.6],
+    training: [0, 0.25, 0.1],
+  };
+  const technologies = Object.entries(levels).map(([id, [level, gold, resource]]) => {
+    const reached = engine.laboratoryCostTo(level, content);
+    const next = engine.laboratoryLevelCost(level + 1, content);
+    return `INSERT INTO guild_seat (guild_id, building_id, gold, resource, preferred) SELECT ${guild}, '${id}', ${reached.gold + Math.round(next.gold * gold)}, ${reached.resource + Math.round(next.resource * resource)}, ${id === 'scouts-house' ? 1 : 0}`;
+  });
+  const lands = content.regions.slice(0, 13).map((region) => `INSERT OR IGNORE INTO guild_land_banners (week, land_id, guild_id, minutes, created_at) SELECT '${week.key}', '${region.id}', ${guild}, 600, ${week.startsAt}`);
+  sql(
+    [
+      ...technologies,
+      `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20)
+       INSERT INTO guild_helps (guild_id, week, helper_id, owner_id, target, cut, created_at)
+       SELECT m.guild_id, '${week.key}', m.character_id, m.character_id, 'work', 60000, ${week.startsAt + 3600000} FROM guild_members m, n WHERE m.guild_id = ${guild}`,
+      ...lands,
+      `INSERT OR REPLACE INTO guild_fame (guild_id, week, points) SELECT ${guild}, '${last.key}', 1200`,
+      `INSERT INTO guild_helps (guild_id, week, helper_id, owner_id, target, cut, created_at) SELECT ${guild}, '${last.key}', c.id, c.id, 'work', 60000, ${last.startsAt + 3600000} FROM characters c WHERE c.name = '${NAME}'`,
+      `UPDATE characters SET created_at = ${last.startsAt} WHERE name = '${NAME}'`,
+    ].join('; '),
+  );
+}
+
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
@@ -168,6 +220,7 @@ async function main() {
   const scene = (options = {}) => sql(siegeSql({ leader: NAME, members: MEMBERS, stamp, now: Date.now(), ...options }).join('; '));
   // The siege as the page reads it.
   const siegeView = () => page.evaluate(async () => (await fetch('/api/guild/siege')).json());
+  await seedBoard();
   const storage = await first.storageState();
 
   let problems = 0;

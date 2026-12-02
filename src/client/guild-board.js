@@ -7,7 +7,8 @@
 // the Siedziba's buildings (1349 A, 1387.2), the Kącina its card, the Tablica
 // the Próby and the Prośby, the Plac Wymiany the Wymiana and the Skrzynia,
 // the Leże Bestii the Bestia, the Namiot Wojenny the Oblężenie Grodu
-// (guild-siege.js, 1376–1382) and the Wojna with the Krainy, and the Brama
+// (guild-siege.js, 1376–1382) and the Krainy pod sztandarem, without the
+// Wojna's league, which the Oblężenia replace (1382 A), and the Brama
 // Wypraw the Wyprawa. A place of several parts has them in its tabs, in the
 // look of the Osada's places' tabs. Over the board the Sława tygodnia with
 // the Skrzynia Sławy (guild-fame-chest.js, 1385 A), and each place has the
@@ -42,9 +43,9 @@ const SIDE_GAP = 20;
 
 // The place holding a part of the page, or null.
 const placeOf = (board, part) => board.places.find((place) => place.parts.includes(part)) ?? null;
-// A part's name: its tab's of before, or the board's own (the Oblężenie,
-// the Kącina).
-const partName = (board, part) => state.content.guildTabs.find((tab) => tab.id === part)?.name ?? board.partNames[part] ?? part;
+// A part's name: the board's own (the Oblężenie, the Kącina, and the
+// Krainy where the Wojna's league was, 1382 A), or its tab's of before.
+const partName = (board, part) => board.partNames[part] ?? state.content.guildTabs.find((tab) => tab.id === part)?.name ?? part;
 // Something waits in a part (the dots of the tabs of before, chat-news.js):
 // a trial's chest, an attack, a gift to thank for, an item in the Skrzynia,
 // a new announcement on the Gildia's. The Siedziba's dot was the Kącina's

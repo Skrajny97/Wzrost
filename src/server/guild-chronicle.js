@@ -5,8 +5,9 @@
 // anything: the Bestia's and a strażnik's fall with the name of the
 // character who struck the last blow, a new threshold of the Próby, a new
 // level of a building of the Siedziba, a league evening's result, a new
-// member and the start of the guild's rally; and as a week starts, the
-// Bohaterowie tygodnia (1198 A, guild-heroes.js), the lands under the
+// member and the start of the guild's rally, a new level of a technology of
+// the Laboratorium where the Gildia is a board (guild-lab.js); and as a week
+// starts, the Bohaterowie tygodnia (1198 A, guild-heroes.js), the lands under the
 // guild's banner (1200 A, guild-lands.js) and the Kącina's patron of the
 // week (1201 A, guild-shrine.js); and a member who bought the title of the
 // Strażnik Sztandaru in the Kram (1202 A, guild-stall.js). Shown as the
@@ -26,7 +27,7 @@
 // never brings a phone notification (mentions.js reads only the tags of
 // players' messages).
 
-import { countedForm, godBonusText, heroName, shrineGod } from '../engine/index.js';
+import { countedForm, godBonusText, heroName, laboratoryTechnology, shrineGod } from '../engine/index.js';
 import { content } from './content.js';
 import { language, numberText, runInLanguage } from './i18n.js';
 
@@ -39,9 +40,9 @@ const hourFormats = { pl: new Intl.DateTimeFormat('pl-PL', hourOptions), en: new
 export const hourText = (ms) => (hourFormats[language()] ?? hourFormats.pl).format(new Date(ms));
 
 // A line in the language of the request: its words with the params filled
-// in, a creature's id as its name, a Siedziba building's as its name, a
-// moment (`until`) as its hour, a number as the language writes it. Null
-// for a key the data no longer has.
+// in, a creature's id as its name, a Siedziba building's and a Laboratorium
+// technology's as its name, a moment (`until`) as its hour, a number as the
+// language writes it. Null for a key the data no longer has.
 export function chronicleText(key, params = {}) {
   const template = words()[key];
   if (typeof template !== 'string') return null;
@@ -50,6 +51,7 @@ export function chronicleText(key, params = {}) {
   for (const [name, value] of Object.entries(params)) vars[name] = typeof value === 'number' ? numberText(value) : value;
   if (params.monster) vars.monster = game.monstersById[params.monster]?.name ?? params.monster;
   if (params.building) vars.building = game.guilds.seat.buildings.find((building) => building.id === params.building)?.name ?? params.building;
+  if (params.technology) vars.technology = laboratoryTechnology(params.technology, game)?.name ?? params.technology;
   if (params.until) vars.until = hourText(params.until);
   // Plain numbers: a stage, a level, a threshold and fights won are small.
   for (const name of ['stage', 'level', 'threshold', 'thresholds', 'percent']) if (typeof params[name] === 'number') vars[name] = String(params[name]);

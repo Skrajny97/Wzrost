@@ -1210,7 +1210,8 @@ function checkGuildSeat(data, { resources }) {
 // once each; the Laboratorium's technologies of their own ids, each with
 // its icon (src/client/art/laboratory, 1387.2), one for each of the
 // Siedziba's buildings, which takes over its rules, and the new ones with
-// rules of their own, of known resources; the siege's rings made of its
+// rules of their own, of known resources, its costs the Siedziba's up to
+// the Siedziba's top (so the buildings keep their levels); the siege's rings made of its
 // sections, each section in one ring, the machines on known sections and of
 // known resources; the Skrzynia Sławy's tiers of known rarities, each
 // needing more Sława than the one before.
@@ -1239,6 +1240,12 @@ function checkGuildBoard(data, { resources, rarities }) {
   }
   for (const id of buildings) if (!laboratory.technologies.some((technology) => technology.id === id)) errors.push(`guilds.json: budynek Siedziby ${id} nie ma technologii w Laboratorium, więc jego poziomy by przepadły`);
   if (laboratory.boostFrom > laboratory.maxLevel) errors.push(`guilds.json: Laboratorium ma ${laboratory.maxLevel} poziomów, a droższe zaczynają się od ${laboratory.boostFrom}.`);
+  // The technologies keep the buildings' levels from the same donations
+  // only while their costs to the Siedziba's top are the Siedziba's.
+  if (laboratory.boostFrom <= seat.maxLevel) errors.push(`guilds.json: Laboratorium drożeje od ${laboratory.boostFrom}. poziomu, a Siedziba ma ${seat.maxLevel}, więc budynki straciłyby poziomy`);
+  if (laboratory.maxLevel < seat.maxLevel) errors.push(`guilds.json: Laboratorium ma mniej poziomów (${laboratory.maxLevel}) niż Siedziba (${seat.maxLevel})`);
+  // A tier's item: the champion's (its weights) or at least a rarity.
+  for (const tier of fameChest.tiers) if (tier.item && tier.item !== 'champion' && !rarities.has(tier.item)) errors.push(`guilds.json: próg ${tier.id} Skrzyni Sławy ma przedmiot nieznanej rzadkości "${tier.item}"`);
   const sections = uniqueIds(errors, 'guilds (siege)', siege.sections);
   uniqueIds(errors, 'guilds (siege rings)', siege.rings);
   const ringed = siege.rings.flatMap((ring) => ring.sections);

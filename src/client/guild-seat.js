@@ -18,7 +18,7 @@
 // go through t() (i18n.js). mountGuildSeat(container) adds the cards
 // to the container and gives { unmount() }, which takes them away.
 // On the Gildia's board (guild-board.js, 1348 A) the same cards are the
-// Laboratorium Gildii's technologies (1349 A, the server's guild-board.js):
+// Laboratorium Gildii's technologies (1349 A, 1390; the server's guild-lab.js):
 // `path` names its answer and its actions, `picture` gives a card its
 // technology's icon in place of a building's picture (1387.2), and without
 // the Kącina (`shrine` false), which has a place of its own there.

@@ -116,6 +116,15 @@ function weekFame(week) {
   };
 }
 
+// The Sława of one guild in a week (`week`: its key and bounds), counted
+// from its sources as the ranking counts this week's (weekFame): the
+// Skrzynia Sławy's bar on the Gildia's board (guild-fame-chest.js).
+export async function guildWeekFame(db, guildId, week) {
+  const fame = weekFame(week);
+  const row = await db.prepare(`SELECT points FROM (${fame.sql}) WHERE guild_id = ?`).bind(...fame.binds, guildId).first();
+  return row?.points ?? 0;
+}
+
 // The best guild of a week as frozen, or no row.
 const bestStatement = (db, week) =>
   db.prepare('SELECT f.guild_id AS id, g.tag, f.points FROM guild_fame f JOIN guilds g ON g.id = f.guild_id WHERE f.week = ? ORDER BY f.points DESC, f.guild_id LIMIT 1').bind(week);

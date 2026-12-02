@@ -102,10 +102,8 @@ import {
   wearOnCompanion,
   withAffix,
   saleGold,
-  seatBonuses,
   settingMark,
   skillView,
-  withSeatDiscount,
   candidateRedraw,
   questPeriod,
   residentRelation,
@@ -144,6 +142,7 @@ import { sourceFamePoints, upgradeFamePoints } from './fame.js';
 import { favoriteIds } from './favorites.js';
 import { fallenGem, fallenGems, gemNamed, upgradePayment, upgradePlan } from './inventory.js';
 import { addTo } from './professions.js';
+import { anvilDiscountWith } from './guild-lab.js';
 import { counted, foreign, takenOff, testMarket } from './market.js';
 import { settlementTestsFor } from './test-mode.js';
 import { stableView } from './stable.js';
@@ -868,11 +867,12 @@ function companionsView(player, stored, now) {
       const blocks = fitting.map((item) => [item, companionWearBlock(companion, item, content(), ownerLevels(row))]);
       return {
         // The Kowadło's price with the Bractwo Kowali (590) and the guild's
-        // Kuźnia Gildii (616 A), as for the character's own items.
+        // Kuźnia Gildii (616 A) or Kowalstwo (guild-lab.js), as for the
+        // character's own items.
         ...companionView(companion, row, {
           upgradeCap,
           materials,
-          anvilDiscount: withSeatDiscount(brotherhoodPerk('anvilDiscount', stored.reputation, content()), seatBonuses(player.guildSeat, content()).anvil),
+          anvilDiscount: anvilDiscountWith(player, brotherhoodPerk('anvilDiscount', stored.reputation, content())),
           anvilWeek: weekFactorFor(player.row, now, 'upgrade'),
         }),
         // Wounded until the character rests to full HP, and when that is.

@@ -3672,6 +3672,63 @@ Czwarta runda (1376–1382), pomysł autora: „Może zrobić coś w stylu Oblę
 17. **1410 (2.12.2026).** Zwinięte starcia przyjęte z uwagą autora: „Okey, ale niech będzie opcja zwijania wszystkiego - wyników tury i machin również”. Zwijać się mają też „Wyniki tury”, „Machiny oblężnicze” i inne długie karty oblężenia: starcia domyślnie zwinięte, reszta domyślnie rozwinięta, a wybór gracza zapamiętany w przeglądarce.
 18. **1414 przyjęte (2.12.2026).** Każdy duży blok oblężenia się zwija („Rozkazy Twojej gildii”, „Wyniki tury” ze starciami, „Zwiad w tej turze”, „Machiny oblężnicze” / „Umocnienia”), zwinięty z jednowierszowym podsumowaniem, np. „Wyniki tury 4 · 1 odcinek padł, 2 odcinki uszkodzone”, „Machiny oblężnicze · gotowe 1 z 3”. Starcia domyślnie zwinięte, reszta rozwinięta, wybór w przeglądarce (`insight-fold-siege-<blok>`). Przy tytule „Oblężenie Grodu” przycisk „Zwiń wszystko” / „Rozwiń wszystko” (nie w stanie Sali Narad). Gałąź gildii: 64cbd2e48.
 
+## Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica (budowa, 2.12.2026)
+
+Prawdziwe części nowej Gildii poza Oblężeniem, zbudowane z przyjętych makiet: plac grodu (1387.1), Tablica (1387.6), Skrzynia Sławy (1387.7, 1385 A) i Laboratorium z technologiami (1390). Wszystko działa tylko za przełącznikiem `GUILD_BOARD` (włącza go jedynie `npm run dev`). Do gry wejdzie dopiero na wyraźne pozwolenie autora (punkt 9 sekcji „Nowa Gildia: plac grodu i Oblężenia Grodów”). Bez przełącznika Siedziba działa jak dotąd i daje dokładnie to, co dawała.
+
+1. **Laboratorium.** Siedem technologii, każda od 0 do 30. poziomu:
+   - Taktyka (dawny Sztandar): XP z wypraw;
+   - Kupiectwo (Skarbiec): złoto z wypraw;
+   - Kowalstwo (Kuźnia Gildii): tańsze Kowadło;
+   - Tropienie (Dom Zwiadowców): rzadsze przedmioty z wypraw, a od 11. poziomu także rzadsze materiały ze stworów;
+   - Mechanika: praca w profesjach szybciej;
+   - Gospodarka: więcej zasobów z budynków Obozu;
+   - Szkolenie: więcej XP klasy z wypraw.
+
+   Koszty i premie są takie jak na makiecie (1354): do 10. poziomu jak w Siedzibie, potem każdy poziom o 35% droższy, a premia rośnie o połowę tego, co dawał poziom do 10. Wpłaty, nadwyżka, oznaczanie przez lidera i zastępców oraz zapis „kto ile wpłacił” działają jak w Siedzibie. Nowy poziom ogłasza Kronika w czacie gildii: „Laboratorium: Mechanika wchodzi na 1. poziom.”
+2. **Poziomy przechodzą bez migracji.** Cztery dawne budynki zachowują swoje id jako technologie i czytają te same wiersze tabeli `guild_seat`, czyli wszystkie złoto i zasoby, jakie na nie wpłacono. Do 10. poziomu koszty są te same, więc z tych samych wpłat wychodzą te same poziomy. Budynek na 10. poziomie jest technologią na 10. poziomie i zaczyna zbierać na 11. Tak jest w każdej chwili włączenia planszy. Migracja, która kopiowałaby poziomy do nowej tabeli, zgubiłaby wpłaty z czasu między wdrożeniem a włączeniem przełącznika, dlatego jej nie ma. Walidator danych pilnuje, żeby Laboratorium nie drożało przed 11. poziomem. Nowe technologie mają własne wiersze w tej samej tabeli. Gildia, która znika, zabiera je razem z resztą.
+3. **Gdzie działa każda premia.** Bez planszy wszystkie liczą się z Siedziby, jak dotąd.
+   - Taktyka, Kupiectwo i Tropienie (przedmioty): tak jak premie budynków Siedziby. Wyprawa bierze je z chwili wyruszenia, także wyprawa przymierza, a każdy członek ma premie swojej gildii.
+   - Tropienie od 11. poziomu: +1% na poziom do szans, że sztuka materiału ze stwora wypadnie o rzadkość (albo więcej) wyżej niż jej gatunek. Szanse rosną razy (1 + premia). Działa w walkach wypraw, jak premia na przedmioty.
+   - Szkolenie: klasa dostaje z walk wyprawy o tyle więcej XP. XP postaci zostaje bez zmian, a raport pokazuje XP klasy już z premią.
+   - Kowalstwo: upust na Kowadle (postaci i towarzyszy) po upuście Bractwa Kowali, w chwili ulepszania.
+   - Mechanika: praca w każdej z 8 profesji, postaci i obu Awatarów, kończy się o tyle wcześniej (czas razy 1 − premia). Minuty pracy, XP i to, co praca daje, zostają te z wybranego czasu, jak przy wierzchowcu na wyprawie. Premia liczy się z chwili początku pracy. Przerwane warzenie, gotowanie, zlecenie Warsztatu i Szlifierni zostawia tyle, ile praca zrobiła w swoim tempie: po połowie czasu połowę sztuk i połowę minut.
+   - Gospodarka: Tartak, Kamieniołom i Kopalnia dają o tyle więcej przy zbieraniu, także przez Zbieracza Systemu i przy rozpoczęciu budowy, która zabiera magazyn. Premia liczy się z chwili zbierania, jak premia tygodnia.
+   - Linijka raportu wyprawy: „Technologie Twojej gildii: +12% XP, +11% złota, … i +5% XP klasy z wyprawy.” Wyprawa, która wyruszyła z premiami Siedziby, ma dawną linijkę o budynkach.
+4. **Brakujące szczegóły Laboratorium, rozstrzygnięte najprościej:**
+   - Nowe technologie mają id `mechanics`, `economy` i `training`, takie jak ich ikony, a nie id z pierwszej rundy (Warsztat, Spichlerz, Sala Ćwiczeń).
+   - Gospodarka nie dotyczy złota Stawu Midasa, bo jej opis mówi o zasobach.
+   - Opis Szkolenia mówi „+X% XP klasy z wypraw”, bo działa tylko na wyprawach.
+   - Kowalstwo z upustem Bractwa Kowali obniża cenę Kowadła najwyżej o połowę, a w „Jak to działa?” doszła o tym linijka. Bez tej granicy przy Kowalstwie od 28. poziomu i Bractwie na stopniu Przyjaciela upust wyniósłby 52%, a ulepszony przedmiot przy sprzedaży oddaje połowę ceny ulepszeń. Na ulepszaniu dałoby się wtedy zarabiać, a Siedziba tego wprost nie pozwalała (616 A, punkt 8).
+   - Ostatnia linijka „Jak to działa?” mówi też, kiedy działa Gospodarka: „a budynki Obozu z chwili zbierania”.
+   - Dawne trasy Siedziby zostają. Czytają te same wiersze, ale tylko do 10. poziomu. Z planszą strona używa Laboratorium.
+5. **Skrzynia Sławy (1385 A).** Każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii, otwiera raz skrzynię za ten tydzień, od poniedziałkowej północy do końca niedzieli, jak Skrzynię Bestii. Próg wyznacza Sława gildii z tamtego tygodnia, zapisana w poniedziałek (`guild_fame`). W skrzyni:
+   - Punkty Systemu progu;
+   - złoto zależne od poziomu postaci;
+   - materiały progu;
+   - od IV progu przedmiot klasy postaci na jej poziomie: w IV na wagach przedmiotu czempiona, w V co najmniej legendarny.
+
+   Poniżej 150. poziomu materiały mityczne i boskie są legendarne, a przedmiot z V progu jest epicki. Przedmiot potrzebuje miejsca w plecaku. Przy pełnym plecaku gra prosi o zrobienie miejsca, jak przy Skrzyni Bestii.
+6. **Brakujące szczegóły Skrzyni Sławy, rozstrzygnięte najprościej:**
+   - Złoto: podstawa + stawka × poziom postaci. I: 50 + 20 na poziom, II: 100 + 40, III: 150 + 60, IV: 250 + 100, V: 400 + 160. Na 150. poziomie to od 3050 do 24 400 złota, czyli od półtorej do jedenastu godzin złota z wypraw.
+   - Materiał: każda sztuka to materiał zwykłego stwora z krain, które otworzył poziom klasy postaci, w rzadkości progu, jak nagrody Koła Fortuny. Gatunek nie jest rzadszy niż sztuka.
+   - Przedmiot V progu od 150. poziomu losuje się z wag przedmiotu czempiona na poziomie postaci, tylko spośród rzadkości od legendarnej w górę.
+   - Co daje prawo do skrzyni: wykonana Próba, dar w Prośbach, wzięta oferta Wymiany (wystawiający i biorący), pomoc przy budowie albo pracy, atak na Bestię albo na strażnika Wyprawy, w obecnej gildii, w tamtym tygodniu. Źródła trzymają wiersze tygodnia do końca następnego. Rozkaz w Oblężeniu dojdzie razem z Oblężeniem.
+   - Skrzynia czeka do końca tygodnia, w którym przyszła. Nieotwarta przepada, jak Skrzynia Bestii.
+   - Strona: pod paskiem Sławy tygodnia linijka „Skrzynia za zeszły tydzień czeka” z żółtą kropką, a w okienku Skrzyni Sławy na górze część „Skrzynia za zeszły tydzień” z „Otwórz skrzynię” albo zdaniem, czemu jej nie ma. Kropka świeci też na zakładce Społeczności. Po otwarciu zawartość pokazuje się w komunikacie.
+   - Odpowiedź serwera podaje Sławę gildii pod kluczem `guildFame`. W makiecie był to klucz `fame`, a strona bierze `fame` z każdej odpowiedzi za stan Punktów Sławy, więc wejście na planszę gasiło kropkę nagrody Punktów Sławy.
+   - Nowa tabela `guild_fame_chests` (migracja 0183) zapisuje otwarte skrzynie. Postać usunięta i jej numer nadany od nowa nie biorą niczego po poprzedniej.
+7. **Tablica (1387.6).** Bez zmian: miejsce na placu otwiera dzisiejsze Próby i Prośby z prawdziwymi danymi gildii. Kropka Tablicy świeci, gdy czeka coś w Próbach albo Prośbach.
+8. **Plac grodu (1387.1).** Laboratorium, Tablica i pasek Sławy ze Skrzynią Sławy działają na prawdziwych danych. Oblężenie zostaje makietą do czasu scalenia pracy nad Oblężeniem. Część Oblężenia w `src/server/guild-board.js` się nie zmieniła. Laboratorium i Skrzynia Sławy mają własne moduły: `src/server/guild-lab.js` i `src/server/guild-fame-chest.js`.
+9. **Pliki.**
+   - Silnik: `src/engine/guild-laboratory.js`, `src/engine/guild-fame-chest.js` (nowe), `hunt.js` (Szkolenie, Tropienie, linijka raportu), `crafting.js` (`materialDrops` z premią na rzadsze sztuki).
+   - Serwer: `guild-lab.js` i `guild-fame-chest.js` (nowe), `characters.js` (premie gildii postaci: `guildPerks`), `hunts.js`, `perks.js`, `settlement.js`, `camp.js`, `professions.js`, `brewing.js`, `cooking.js`, `workshop.js`, `jewelcraft.js`, `mining.js`, `fishing.js`, `farming.js`, `guild-members.js`, `guild-chronicle.js`, `guild-fame.js`, `guild-todo.js`, `guild-board.js` (bez makiet Laboratorium i Skrzyni), `index.js`.
+   - Strona: `src/client/guild-fame-chest.js`, `styles.css`.
+   - Dane: `data/guilds.json` (`laboratory`, `fameChest`, `chronicle`), `data/en/guilds.json`, `data/en/sources.json`, schemat.
+   - Narzędzia: `tools/validate-data.mjs`, `tools/guild-board-shots.cjs` (prawdziwe dane do zrzutów a, b, f i g).
+   - Migracja: `migrations/0183_guild_fame_chests.sql`.
+10. **Czeka na autora:** kwestia narratora `guild-seat` mówi jeszcze o budynkach Siedziby (1352). Nowy tekst i nagranie przed wdrożeniem, za zgodą autora.
+
 ## Wersja 0.5.91 (2.12.2026): mniej legendarnych, mitycznych i boskich łupów
 
 Autor przyjął propozycję na stronie ocen, całość i każde źródło osobno (1370–1375, 2.12.2026), po uwadze: „Ale nie skonsultowałeś ze mną zmiany w łupach”. Do tej chwili nic z niej nie było w grze.

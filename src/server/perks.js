@@ -3,12 +3,15 @@
 // character's standing with its Bractwo, from the reputation kept in the
 // Osada's state.
 
-import { brotherhoodPerk, seatBonuses, withSeatDiscount } from '../engine/index.js';
+import { brotherhoodPerk } from '../engine/index.js';
 import { content } from './content.js';
+import { anvilDiscountWith } from './guild-lab.js';
 
 export const perkOf = (row, perkId) => brotherhoodPerk(perkId, JSON.parse(row.settlement ?? '{}').reputation ?? {}, content());
 
 // The share of gold the Kowadło takes off for a character (as loaded by
 // loadPlayer): its Bractwo Kowali's (590), then its guild's Kuźnia Gildii's
-// (616 A, from the levels of its Siedziba) off the price that leaves.
-export const anvilDiscountOf = (player) => withSeatDiscount(perkOf(player.row, 'anvilDiscount'), seatBonuses(player.guildSeat, content()).anvil);
+// (616 A, from the levels of its Siedziba) or, where the Gildia is a board,
+// its Laboratorium's Kowalstwo's off the price that leaves, never past the
+// half (guild-lab.js).
+export const anvilDiscountOf = (player) => anvilDiscountWith(player, perkOf(player.row, 'anvilDiscount'));
