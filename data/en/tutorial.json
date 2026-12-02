@@ -482,12 +482,14 @@
     "guild-court": {
       "text": [
         "Each place in the fort is another of the guild's shared undertakings. Tap one to go in. A gold dot by a place tells you something is waiting for you there."
-      ]
+      ],
+      "voice": "audio/narration/en/guild-court.mp3"
     },
     "guild-fame": {
       "text": [
         "This bar is the Fame your guild gathers all week. Once it reaches a tier, on Monday everyone who did something for the guild finds a Fame Chest here. The higher the tier, the better the chest."
-      ]
+      ],
+      "voice": "audio/narration/en/guild-fame.mp3"
     },
     "guild-seat": {
       "text": [
@@ -498,7 +500,8 @@
     "guild-lab": {
       "text": [
         "Each technology in the Laboratory gives a bonus to every guild member, and a bigger one with every level. You donate gold and resources to the one you choose. Donations do not come back."
-      ]
+      ],
+      "voice": "audio/narration/en/guild-lab.mp3"
     },
     "guild-beast": {
       "text": [
@@ -533,7 +536,8 @@
     "guild-siege": {
       "text": [
         "Every week your guild besieges another fort once and defends its own once. A turn lasts four hours, and in each one you can give one order. For every ring you take or hold, you will get Fame and chests."
-      ]
+      ],
+      "voice": "audio/narration/en/guild-siege.mp3"
     },
     "fortress-welcome": {
       "text": [
