@@ -2847,8 +2847,8 @@
       "base": { "strength": 11, "dexterity": 3, "vitality": 11, "endurance": 9, "intellect": 1, "wisdom": 2, "perception": 4, "will": 8 },
       "growth": { "strength": 3.2, "dexterity": 0.8, "vitality": 4.4, "endurance": 3, "perception": 0.8, "will": 2 }
     },
-    "attack": { "name": "Rzut skałą", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.684, "variance": 0.25, "cleave": 0.6 },
-    "hpFactor": 2.374,
+    "attack": { "name": "Rzut skałą", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 1.2, "variance": 0.25, "cleave": 0.6 },
+    "hpFactor": 1.45,
     "armorFactor": 0.8,
     "resistances": { "earth": { "base": 40, "perLevel": 5 } },
     "reward": { "xp": 1.0, "gold": 1.0 }
