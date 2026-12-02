@@ -3388,6 +3388,10 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
 
 Gracz (poz. 254) poszedł na wyprawę bez ech: „nie wczytało mi przymierza tylko wrzuciło towarzyszy”, gdy wszedł na miejsce z listu gończego i od razu stuknął „Wyrusz”. Autor: „powinno domyślnie jak jesteś w Przymierzu brać echa sprzymierzeńców”. Domyślnie już tak było (pole „Z przymierzem” zaznaczone), ale przycisk pytał o przymierze, zanim przyszła odpowiedź serwera, i wtedy wysyłał wyprawę samej postaci z towarzyszami. Teraz `along()` w `partyChoice` (`src/client/screens/combat.js`) czeka na tę odpowiedź, tak jak „Wyrusz ponownie” w raporcie.
 
+Autor potem: „Wyrusz ponownie nie wczytało Przymierza, zle zrozumiales” i „kliknięcie kolejna bitwa, wyprawa i wszystko ma dawać to domyślnie albo pytać”. Przegląd wszystkich przycisków wyjścia na wyprawę (wszędzie domyślnie przymierze, a gdy echa nie mogą iść, gra pyta) jest w toku.
+
+**Zwrot XP (0.6.1).** Autor: „możesz wrócić graczowi z tym problemem exp”. Kody podarunkowe mogą dawać XP postaci (`rewards.xp`, `giftXp` w `src/engine/gift-codes.js`: z awansami i Punktami Czasu za nie, nigdy XP klasy). Kod ECHA jest tylko dla postaci gracza (poz. 254) (w danych skrót imienia), do końca 16.12.2026, i daje 6 646 639 XP: najwięcej, ile omdlenie zabiera na 254. poziomie (połowa XP poziomu), bo gracz pisał o „6mln”. Kod przekazuje mu autor.
+
 ## Kleryk w pojedynkę: „Samotność” (1406 A, 1407 B, 2.12.2026)
 
 Gracz (poz. 254) w czacie gry: Kleryk w pojedynkę nie dorównuje innym zadającym obrażenia, a boss na 250. poziomie Wieży jest dla niego nie do przejścia. Autor: „Trzeba bedzie przyjrzec sie Klerykowi zeby sobie radzil solo”.

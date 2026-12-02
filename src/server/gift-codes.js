@@ -4,7 +4,7 @@
 // written together with the rewards, only if the character is as read (its
 // version), so two taps give one gift and a code taken already gives none.
 
-import { giftCodeOf, giftMovePair, giftRewardsText, normalCode, withGiftResources } from '../engine/index.js';
+import { giftCodeOf, giftMovePair, giftRewardsText, giftXp, normalCode, withGiftResources } from '../engine/index.js';
 import { isAuthor } from './author.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
@@ -131,9 +131,11 @@ export async function redeemGiftCode(context) {
   if (found.reason === 'expired') throw new ApiError(400, 'expired_code', texts.expired);
   if (found.reason === 'used') throw new ApiError(409, 'used_code', usedText());
   const { gift } = found;
-  const { systemPoints = 0, timePoints = 0, gold = 0 } = gift.rewards;
+  const { systemPoints = 0, timePoints = 0, gold = 0, xp = 0 } = gift.rewards;
   const row = player.row;
   const resources = withGiftResources(JSON.parse(row.resources ?? '{}'), gift.rewards);
+  // Character XP, with the levels and Time Points it brings (giftXp).
+  const grown = giftXp({ level: row.level, xp: row.xp }, xp, content());
   let updated;
   try {
     // The batch holds only while the character is as read (atomic.js), so the
@@ -142,10 +144,10 @@ export async function redeemGiftCode(context) {
       sameVersion(db, row),
       db
         .prepare(
-          `UPDATE characters SET gold = gold + ?, time_points = time_points + ?, system_points = system_points + ?, resources = ?, version = version + 1
+          `UPDATE characters SET gold = gold + ?, time_points = time_points + ?, system_points = system_points + ?, resources = ?, level = ?, xp = ?, version = version + 1
            WHERE id = ? AND version = ?`,
         )
-        .bind(gold, timePoints, systemPoints, JSON.stringify(resources), row.id, row.version),
+        .bind(gold, timePoints + grown.timePoints, systemPoints, JSON.stringify(resources), grown.level, grown.xp, row.id, row.version),
       db
         .prepare('INSERT INTO gift_codes_used (user_id, gift_id, character_id, used_at) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)')
         .bind(session.userId, gift.id, row.id, context.now, row.id, row.version + 1),

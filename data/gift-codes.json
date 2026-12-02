@@ -1,5 +1,5 @@
 {
-  "$comment": "Kody podarunkowe (DECISIONS.md, „Kod podarunkowy”). Gracz wpisuje kod w Ustawieniach; wielkość liter, spacje i myślniki nie mają znaczenia. Każdy kod działa raz na konto, do chwili `until` (czas z przesunięciem, np. Warszawy); kod z `from` gra zna dopiero od tej chwili. Nagrody idą do postaci: Punkty Systemu, Punkty Czasu, złoto i zasoby obozu po id z resources.json. Repozytorium jest publiczne, więc kod widać w tym pliku. Kod dla jednej postaci (`for`) ma zamiast jej imienia skrót SHA-256 imienia małymi literami; inne postacie go nie znają. Takie kody dodaje się tylko na polecenie autora (kod PC: za zaangażowanie). `moves`: nagroda kodu przeniesiona na polecenie autora z jednej postaci konta na drugą (raz; postacie po skrócie SHA-256 imienia bez spacji i znaków innych niż litery i cyfry, małymi literami; robi to serwer, src/server/gift-codes.js).",
+  "$comment": "Kody podarunkowe (DECISIONS.md, „Kod podarunkowy”). Gracz wpisuje kod w Ustawieniach; wielkość liter, spacje i myślniki nie mają znaczenia. Każdy kod działa raz na konto, do chwili `until` (czas z przesunięciem, np. Warszawy); kod z `from` gra zna dopiero od tej chwili. Nagrody idą do postaci: Punkty Systemu, Punkty Czasu, złoto, XP postaci (od 0.6.1, z awansami i Punktami Czasu za nie, jak z wyprawy; nigdy XP klasy) i zasoby obozu po id z resources.json. ECHA (2.12.2026, na polecenie autora: „możesz wrócić graczowi z tym problemem exp”) oddaje graczowi (poz. 254) XP, które zabrało mu omdlenie na wyprawie, która przez błąd poszła bez ech przymierza: 6 646 639 XP, czyli najwięcej, ile omdlenie zabiera na 254. poziomie (połowa XP poziomu). Repozytorium jest publiczne, więc kod widać w tym pliku. Kod dla jednej postaci (`for`) ma zamiast jej imienia skrót SHA-256 imienia małymi literami; inne postacie go nie znają. Takie kody dodaje się tylko na polecenie autora (kod PC: za zaangażowanie). `moves`: nagroda kodu przeniesiona na polecenie autora z jednej postaci konta na drugą (raz; postacie po skrócie SHA-256 imienia bez spacji i znaków innych niż litery i cyfry, małymi literami; robi to serwer, src/server/gift-codes.js).",
   "codes": [
     {
       "id": "eleven-eleven-2026",
@@ -140,6 +140,13 @@
       "for": "9065c094332fa61d2736c1e94f552170a20483258a4b5353fb8673ae913005e1",
       "until": "2026-12-18T00:00:00+01:00",
       "rewards": { "systemPoints": 100, "timePoints": 100 }
+    },
+    {
+      "id": "echoes-xp-2026-12",
+      "code": "ECHA",
+      "for": "71138deab2cce562c9233a27b7e8036b7d8c5040ad62fcaadf9171e9a7b953d8",
+      "until": "2026-12-17T00:00:00+01:00",
+      "rewards": { "xp": 6646639 }
     }
   ],
   "moves": [
@@ -216,6 +223,7 @@
     "used": "Ten kod został już odebrany na tym koncie.",
     "systemPoints": "Punkty Systemu",
     "timePoints": "Punkty Czasu",
-    "gold": "złoto"
+    "gold": "złoto",
+    "xp": "XP postaci"
   }
 }
