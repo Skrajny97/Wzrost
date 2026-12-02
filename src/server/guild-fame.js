@@ -20,13 +20,14 @@
 // best guild of the week before (the most Sława, if any; of two with as
 // much, the older) has its tag in gold the whole week (380 C).
 
-import { questPeriod } from '../engine/index.js';
+import { countedForm, questPeriod } from '../engine/index.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
-import { guildWarsOn } from './features.js';
+import { guildBoardOn, guildLeagueOn } from './features.js';
 import { nameHeroes } from './guild-heroes.js';
 import { raiseBanners } from './guild-lands.js';
 import { fameNumbers, memberFameFreeze } from './guild-members.js';
+import { settleSieges } from './guild-siege.js';
 import { settleWars } from './guild-wars.js';
 import { json } from './http.js';
 import { askedPage, lastOffset } from './ranking-pages.js';
@@ -57,11 +58,13 @@ function weeksAround(now) {
 // are fought and its places written (guild-wars.js). Krainy: lands.fame for
 // each land whose banner the guild raised for that week (1200 A). Pomoc:
 // perHelp for each help with a member's build or work that week
-// (guild-help.js, 1196 A and B), each helper's up to its cap.
+// (guild-help.js, 1196 A and B), each helper's up to its cap. Oblężenia:
+// the Sława of the rings the guild took or held in that week's sieges
+// (guild-siege.js, 1381 A), once each siege ended.
 function weekFame(week) {
   const { beast, expedition, trials, requests, exchange, help } = rules();
   return {
-    sql: `SELECT g.id AS guild_id, COALESCE(b.points, 0) + COALESCE(t.points, 0) + COALESCE(r.points, 0) + COALESCE(x.points, 0) + COALESCE(w.points, 0) + COALESCE(v.points, 0) + COALESCE(l.points, 0) + COALESCE(p.points, 0) AS points
+    sql: `SELECT g.id AS guild_id, COALESCE(b.points, 0) + COALESCE(t.points, 0) + COALESCE(r.points, 0) + COALESCE(x.points, 0) + COALESCE(w.points, 0) + COALESCE(v.points, 0) + COALESCE(l.points, 0) + COALESCE(p.points, 0) + COALESCE(o.points, 0) AS points
       FROM guilds g
       LEFT JOIN (SELECT guild_id, SUM(CAST(MAX(0, max_hp - hp) * 100 / max_hp AS INTEGER) * ? + CASE WHEN fallen_at IS NULL THEN 0 ELSE ? END) AS points
                  FROM guild_beasts WHERE week = ? AND max_hp > 0 GROUP BY guild_id) b ON b.guild_id = g.id
@@ -81,7 +84,8 @@ function weekFame(week) {
       LEFT JOIN (SELECT guild_id, COUNT(*) * ? AS points FROM guild_land_banners WHERE week = ? GROUP BY guild_id) l ON l.guild_id = g.id
       LEFT JOIN (SELECT guild_id, SUM(MIN(n, ?)) * ? AS points
                  FROM (SELECT guild_id, COUNT(*) AS n FROM guild_helps WHERE week = ? GROUP BY guild_id, helper_id)
-                 GROUP BY guild_id) p ON p.guild_id = g.id`,
+                 GROUP BY guild_id) p ON p.guild_id = g.id
+      LEFT JOIN (SELECT guild_id, SUM(fame) AS points FROM guild_siege_results WHERE week = ? GROUP BY guild_id) o ON o.guild_id = g.id`,
     binds: [
       beast.perPercent,
       beast.fell,
@@ -106,6 +110,7 @@ function weekFame(week) {
       week.key,
       help.cap,
       help.perHelp,
+      week.key,
       week.key,
     ],
   };
@@ -148,13 +153,19 @@ export async function championOf(db, now) {
     // (11.11.2026: else a match still being fought by another run, or one
     // that failed, lost its Sława for good); until then the next request
     // tries again.
-    const wars = guildWarsOn();
+    const wars = guildLeagueOn();
     if (wars) await settleWars(db, now).catch((error) => console.error(error));
+    // So are the sieges of that week (guild-siege.js), where they are on: the
+    // week is frozen only once each of them has ended.
+    const sieges = guildBoardOn();
+    if (sieges) await settleSieges(db, now).catch((error) => console.error(error));
     const fame = weekFame(previous);
-    const finished = wars ? ' AND NOT EXISTS (SELECT 1 FROM guild_war_weeks WHERE week = ? AND ended_at IS NULL)' : '';
+    const finished =
+      (wars ? ' AND NOT EXISTS (SELECT 1 FROM guild_war_weeks WHERE week = ? AND ended_at IS NULL)' : '') +
+      (sieges ? ' AND NOT EXISTS (SELECT 1 FROM guild_sieges WHERE week = ? AND ended_at IS NULL)' : '');
     await db
       .prepare(`INSERT OR IGNORE INTO guild_fame (guild_id, week, points) SELECT guild_id, ?, points FROM (${fame.sql}) WHERE NOT EXISTS (SELECT 1 FROM guild_fame WHERE week = ?)${finished}`)
-      .bind(previous.key, ...fame.binds, previous.key, ...(wars ? [previous.key] : []))
+      .bind(previous.key, ...fame.binds, previous.key, ...(wars ? [previous.key] : []), ...(sieges ? [previous.key] : []))
       .run();
     // The members' Sława of that week too (guild-members.js), on its own:
     // should it fail, the members' ranking writes it when next asked, and
@@ -174,14 +185,22 @@ export async function championOf(db, now) {
 }
 
 // The words of the Ranking's "Gildie", with the rules' numbers filled in;
-// the war's line only where the guild wars are on.
+// the war's line only where the league is played, the sieges' only where
+// they are on.
 function rankingTexts() {
   const texts = words();
-  const vars = fameNumbers();
-  const { howWar, ...rest } = texts;
+  const vars = { ...fameNumbers(), siegeFame: siegeFameText() };
+  const { howWar, howSiege, ...rest } = texts;
   const lands = content().guilds.lands.texts.howFame;
-  const how = [...texts.how.slice(0, -2), ...(guildWarsOn() ? [howWar] : []), lands, ...texts.how.slice(-2)];
+  const how = [...texts.how.slice(0, -2), ...(guildLeagueOn() ? [howWar] : []), ...(guildBoardOn() ? [howSiege] : []), lands, ...texts.how.slice(-2)];
   return { ...rest, how: how.map((line) => filled(line, vars)) };
+}
+
+// "Mury: 20 punktów, Dziedziniec: 30 punktów, Sala Narad: 50 punktów": the
+// Sława of each ring of the Oblężenie Grodu (guild-siege.js, 1381 A).
+function siegeFameText() {
+  const { rings, rewards } = content().guilds.siege;
+  return rings.map((ring, index) => `${ring.name}: ${rewards.fame[index]} ${countedForm(rewards.fame[index], words().pointForms)}`).join(', ');
 }
 
 // GET /api/ranking/guilds?period=week|all&offset=…&limit=…: the guilds by

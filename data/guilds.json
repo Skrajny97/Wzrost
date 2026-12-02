@@ -1004,6 +1004,7 @@
         "Gildia z największą Sławą poprzedniego tygodnia ma przez cały tydzień złoty skrót. Przy remisie wygrywa starsza gildia."
       ],
       "howWar": "Liga wojen gildii: {warFirst} za 1. miejsce w tygodniu, {warSecond} za 2. i {warThird} za 3.",
+      "howSiege": "Oblężenia Grodów: Sława za każdy pierścień grodu, który gildia zdobyła albo utrzymała ({siegeFame}).",
       "pointForms": ["punkt", "punkty", "punktów"],
       "columns": { "place": "#", "guild": "Gildia", "members": "Członkowie", "fame": "Sława" },
       "own": "Twoja gildia: {place}. miejsce.",
@@ -1167,5 +1168,368 @@
   "leaderAway": {
     "$comment": "Lider, który nie zagląda do gry swoją postacią przez tyle dni, oddaje gildię zastępcy, który grał ostatnio w tych dniach, i sam zostaje zastępcą (autor, 14.11.2026: „Spraw by 4-dniowa nieobecność Lidera Gildii przekazywała dowodzenie jednemu z zastępców, a samemu Liderowi nadawała rolę Zastępcy”). Sprawdzane, gdy ktoś z gildii otworzy jej stronę; bez obecnego zastępcy nic się nie zmienia.",
     "days": 4
+  },
+  "board": {
+    "$comment": "Gildia jako plansza, jak Osada i Obóz (1348 A; src/server/guild-board.js, screens/guild.js, src/client/guild-board-art.js), tylko tam, gdzie GUILD_BOARD jest włączone (na razie lokalnie, do makiet). Zakładki znikają, a każde miejsce na planszy grodu otwiera to, co dawały zakładki: parts to części strony (id zakładek z tabs oraz siege, Oblężenie Grodów, i shrine, Kącina), po kolei; miejsce z kilkoma częściami ma je w swoich zakładkach. art: obrazek grodu (src/client/art/guild-board/<art>.png, 320 × 512, 1368), a przy miejscu obrazek miejsca (guild-board/<art>.png, 128 × 96, 1355–1361; Kącina ma swój dotychczasowy obrazek z guild/, 1348 A). line: kilka słów pod nazwą miejsca. partNames: nazwy części, których nie ma w tabs. texts: słowa planszy; {…} wypełnia gra.",
+    "art": "guild-court",
+    "places": [
+      { "id": "hall", "name": "Sala Narad", "art": "guild-hall", "parts": ["guild", "stall"], "line": "Członkowie, ogłoszenia, ranking i Kram" },
+      { "id": "shrine", "name": "Kącina", "art": "guild-shrine", "parts": ["shrine"], "line": "Opiekun tygodnia i głosowanie" },
+      { "id": "laboratory", "name": "Laboratorium", "art": "guild-laboratory", "parts": ["seat"], "line": "Technologie z premiami dla każdego członka" },
+      { "id": "notice", "name": "Tablica", "art": "guild-notice", "parts": ["trials", "requests"], "line": "Próby i Prośby Gildii" },
+      { "id": "market", "name": "Plac Wymiany", "art": "guild-market", "parts": ["exchange", "chest"], "line": "Wymiana i Skrzynia Gildii" },
+      { "id": "den", "name": "Leże Bestii", "art": "guild-den", "parts": ["beast"], "line": "Bestia Gildii" },
+      { "id": "tent", "name": "Namiot Wojenny", "art": "guild-war-tent", "parts": ["siege", "war"], "line": "Oblężenia, wojny i krainy pod sztandarem" },
+      { "id": "gate", "name": "Brama Wypraw", "art": "guild-gate", "parts": ["expedition"], "line": "Wyprawa Gildii" }
+    ],
+    "partNames": {
+      "siege": "Oblężenie",
+      "shrine": "Kącina"
+    },
+    "texts": {
+      "lead": "Gród Twojej gildii. Stuknij miejsce, żeby do niego wejść.",
+      "board": "Plansza grodu",
+      "places": "Miejsca w grodzie",
+      "members": "Członkowie: {count} z {size}"
+    }
+  },
+  "laboratory": {
+    "$comment": "Laboratorium Gildii (1349 A, 1354, 1387.2; makieta, src/server/guild-board.js): siedem technologii (technologies), po kolei, każda z premią dla każdego członka gildii i z poziomami do maxLevel. Technologia o id budynku Siedziby (seat.buildings) przejmuje jego poziomy i zasady (zasób, premię i jej opis) pod własną nazwą: Taktyka po Sztandarze, Kupiectwo po Skarbcu, Kowalstwo po Kuźni Gildii i Tropienie po Domu Zwiadowców. Nowa technologia ma własne zasady: resource (id z resources.json), bonus (work: szybsza praca profesji, camp: więcej zasobów z Obozu, class-xp: więcej XP klasy), perLevel i effect ({value}: procent na danym poziomie). Każda ma name, accusative (biernik: „wpłać na Taktykę”) i art: ikonę 48 × 48 z PixelLab (src/client/art/laboratory/<art>.png), pokazaną dwa razy większą zamiast obrazka budynku. Do 10. poziomu koszt i premia jak w Siedzibie; od boostFrom każdy poziom kosztuje costGrowth razy tyle, co poprzedni, a premia rośnie o bonusShare tego, co technologia dawała na poziom do 10. Tropienie od boostFrom daje drugą premię, scoutsMaterials (perLevel za każdy poziom od boostFrom). texts: słowa Laboratorium, które różnią się od słów Siedziby (seat.texts), także tylko po angielsku (donateTitle: nazwa technologii bez „the”); {…} wypełnia gra.",
+    "maxLevel": 30,
+    "boostFrom": 11,
+    "costGrowth": 1.35,
+    "bonusShare": 0.5,
+    "technologies": [
+      { "id": "guild-banner", "name": "Taktyka", "accusative": "Taktykę", "art": "tactics" },
+      { "id": "guild-treasury", "name": "Kupiectwo", "accusative": "Kupiectwo", "art": "commerce" },
+      { "id": "guild-forge", "name": "Kowalstwo", "accusative": "Kowalstwo", "art": "smithing" },
+      { "id": "scouts-house", "name": "Tropienie", "accusative": "Tropienie", "art": "tracking" },
+      { "id": "workshop", "name": "Mechanika", "accusative": "Mechanikę", "art": "mechanics", "resource": "iron-ore", "bonus": "work", "perLevel": 0.01, "effect": "praca w profesjach {value}% szybciej" },
+      { "id": "granary", "name": "Gospodarka", "accusative": "Gospodarkę", "art": "economy", "resource": "wood", "bonus": "camp", "perLevel": 0.01, "effect": "+{value}% zasobów z budynków Obozu" },
+      { "id": "training-hall", "name": "Szkolenie", "accusative": "Szkolenie", "art": "training", "resource": "stone", "bonus": "class-xp", "perLevel": 0.01, "effect": "+{value}% XP klasy" }
+    ],
+    "scoutsMaterials": {
+      "perLevel": 0.01,
+      "effect": "+{value}% szans na rzadsze materiały ze stworów"
+    },
+    "texts": {
+      "title": "Laboratorium Gildii",
+      "intro": "Technologie dają premie każdemu członkowi gildii. Wpłacasz złoto i zasoby na technologię, którą sam wybierzesz.",
+      "how": [
+        "Gildia nie ma wspólnej skarbnicy. Każdy członek od {level}. poziomu postaci wpłaca ze swojego złota i zasobów na technologię, którą sam wybierze. Wpłaty nie wracają, także po wyjściu z gildii.",
+        "Technologie przejmują poziomy dawnych budynków Siedziby: Taktyka po Sztandarze, Kupiectwo po Skarbcu, Kowalstwo po Kuźni Gildii, a Tropienie po Domu Zwiadowców.",
+        "Każda technologia rośnie od zera do {max}. poziomu. Wchodzi na kolejny poziom, gdy wpłaty pokryją cały koszt tego poziomu: złoto i zasób. To, co wpłacisz ponad koszt, przechodzi na następny poziom.",
+        "Pierwszy poziom kosztuje {firstGold} złota i {firstResource} sztuk zasobu. Od {boost}. poziomu każdy kolejny jest o {growth}% droższy od poprzedniego, aż do {lastGold} złota i {lastResource} sztuk na {max}. poziomie.",
+        "Do 10. poziomu każdy poziom technologii dodaje tyle samo premii, a od {boost}. poziomu po połowie tego.",
+        "Tropienie od {boost}. poziomu daje dwie premie: rzadsze przedmioty z wypraw, jak dotąd, i do tego większą szansę na rzadsze materiały ze stworów.",
+        "Lider i zastępcy mogą oznaczyć technologie jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
+        "Premie działają u każdego członka gildii. Wyprawa bierze je z chwili wyruszenia, Kowadło z chwili ulepszania, a praca w profesji z chwili jej początku. Po wyjściu z gildii premie znikają."
+      ],
+      "noBonuses": "Laboratorium nie daje jeszcze premii. Pierwszy poziom każdej technologii da premię wszystkim członkom.",
+      "top": "Najwyższy poziom. Na tę technologię nie trzeba już wpłacać.",
+      "preferred": "Preferowana",
+      "prefer": "Oznacz jako preferowaną",
+      "enough": "{what} na tę technologię starczy już do najwyższego poziomu.",
+      "donateTitle": "Wpłacić na {name}?",
+      "donateLevel": "Wpłaty na Laboratorium otworzą się dla Ciebie na {level}. poziomie postaci.",
+      "noGuild": "Laboratorium rozwijają członkowie gildii. Dołącz do gildii albo załóż własną.",
+      "mock": "To na razie makieta: wpłaty ruszą razem z Laboratorium."
+    }
+  },
+  "siege": {
+    "$comment": "Oblężenia Grodów (1376–1414; src/engine/guild-siege.js ma zasady, src/server/guild-siege.js zapis i trasy, src/client/guild-siege.js stronę; tylko tam, gdzie GUILD_BOARD jest włączone). Gildia atakująca tura po turze próbuje zdobyć gród gildii broniącej. Polem bitwy jest plansza grodu z trzema pierścieniami (rings): mury z bramą i wieżami, dziedziniec na dwóch poziomach i Sala Narad; każdy ma swoje odcinki (sections, gender: rodzaj nazwy do słów stanu). Tydzień (1378): w każdy poniedziałek gra losuje kolejność gildii bez względu na ich siłę i każda oblega następną w kolejce, a ostatnia pierwszą, więc każda raz atakuje i raz się broni, przy dwóch gildiach z tą samą. Oblężenia idą na zmianę w częściach tygodnia (phases: dni od 1 = poniedziałek), pierwsze w pierwszej, drugie w drugiej i tak dalej, więc gildia zwykle atakuje w jednej części, a broni się w drugiej; niedziela wolna. Tura trwa turnHours godzin, od północy pierwszego dnia części; chętny członek wydaje w turze jeden rozkaz, a niewydany przepada (1377). Atakujący wybiera odcinek i sposób (ways.attack), broniący odcinek i obronę (ways.defend); zamiast walki obie strony mogą wysłać zwiad albo zrobić podstęp (ways.both, 1380 A). Każdy sposób ataku bije jedną obronę (beats) i przegrywa z jedną (stoppedBy, 1391): przeciw obronie, którą bije, liczy się mocniej o edge jej udziału w sile obrony na odcinku, a przeciw tej, z którą przegrywa, słabiej. Rozkazy drugiej strony są ukryte do końca tury. Siła rozkazu (strength): base + perLevel × poziom postaci, z premią gotowych machin jej strony na odcinku; siła strony na odcinku rośnie o together.perOrder za każdy jej rozkaz walki ponad pierwszy, najwyżej o together.max. Gdzie atak przeważy, odcinek traci 100 × nadwyżka / (toughness × średnia siła członka gildii broniącej) procent wytrzymałości, co najmniej 1, a bez niej pada; gdzie obrona przeważy, sposób z mends łata odcinek: jego udział w zapasie obrony, razy mendRate, tą samą miarą. Gdy padną wszystkie odcinki pierścienia, walka idzie dalej od następnej tury. Machiny (machines, 1379 A): na każde oblężenie członkowie wpłacają na nie zasoby (cost), a gotowa machina wzmacnia o bonus procent rozkazy na swoich odcinkach (sections), a gdy ma ways, tylko te sposoby, od tury, która kończy się po jej zbudowaniu. Walki graczy (1388): na koniec tury na każdym odcinku, na którym obie gildie mają rozkazy walki, napastnicy i obrońcy walczą parami jak na Arenie, najsilniejszy z najsilniejszym, a zwiad i podstęp nie walczą; rozkaz zwycięzcy liczy się z pełną siłą, przegranego z loserShare siły, a kto nie ma pary albo zremisował, z pełną (A). Ostatni pierścień, Salę Narad, rozstrzygają pojedynki czempionów (C): każda gildia wystawia ich champions, w kolejności, a robi to lider albo zastępca, i zostają, dopóki ich nie zmieni; gdy nikt tego nie zrobi do końca tury, serwer losuje ich spośród członków, którzy wydali w tym oblężeniu choć jeden rozkaz (gdy takich jest mniej, spośród wszystkich członków), więc walka nie staje (poprawka autora). Kto wygra więcej pojedynków, zdobywa Salę albo ją utrzymuje; remis zostawia ją obrońcom. Zwiad widzi rozkazy walki wroga na odcinku w chwili wydania, a każdy podstęp wroga dokłada do nich feint. Nagrody (1381 A i 1385 A): każdy pierścień daje Sławę (rewards.fame, po kolei pierścieni) gildii, która go zdobyła albo utrzymała, a każdy jej członek, który wydał w oblężeniu choć jeden rozkaz albo walczył o Salę Narad, dostaje za każdy taki pierścień skrzynię (rewards.chest: złoto gold.base + gold.perLevel × poziom postaci i systemPoints Punktów Systemu); gildia, która zdobędzie cały gród, wiesza u siebie sztandar wroga na rewards.bannerDays dni. texts: słowa ekranu; {…} wypełnia gra.",
+    "turnHours": 4,
+    "phases": [
+      [1, 2, 3],
+      [4, 5, 6]
+    ],
+    "champions": 5,
+    "strength": { "base": 40, "perLevel": 8 },
+    "together": { "perOrder": 0.05, "max": 0.5 },
+    "edge": 0.5,
+    "toughness": 6,
+    "mendRate": 0.4,
+    "loserShare": 0.5,
+    "feint": 3,
+    "rewards": {
+      "fame": [20, 30, 50],
+      "chest": { "gold": { "base": 50, "perLevel": 10 }, "systemPoints": 2 },
+      "bannerDays": 7
+    },
+    "rings": [
+      { "id": "walls", "name": "Mury", "sections": ["gate", "west-wall", "east-wall", "north-tower"], "locked": "Mury bronią się jako pierwsze." },
+      { "id": "yard", "name": "Dziedziniec", "sections": ["lower-yard", "upper-yard"], "locked": "Dziedziniec otworzy się, gdy padną wszystkie mury." },
+      { "id": "hall", "name": "Sala Narad", "sections": ["hall"], "locked": "Sala Narad otworzy się, gdy padnie cały dziedziniec." }
+    ],
+    "sections": [
+      { "id": "gate", "name": "Brama", "gender": "f" },
+      { "id": "west-wall", "name": "Mur zachodni", "gender": "m" },
+      { "id": "east-wall", "name": "Mur wschodni", "gender": "m" },
+      { "id": "north-tower", "name": "Wieża północna", "gender": "f" },
+      { "id": "lower-yard", "name": "Dolny dziedziniec", "gender": "m" },
+      { "id": "upper-yard", "name": "Górny dziedziniec", "gender": "m" },
+      { "id": "hall", "name": "Sala Narad", "gender": "f" }
+    ],
+    "ways": {
+      "attack": [
+        { "id": "storm", "name": "Szturm", "icon": "swords", "beats": "repair", "stoppedBy": "pitch", "text": "Ruszacie całą siłą prosto na odcinek. Naprawa Was nie zatrzyma, ale smoła tak." },
+        { "id": "volley", "name": "Ostrzał", "icon": "bow", "beats": "pitch", "stoppedBy": "man", "text": "Strzelacie do obrońców z daleka. Smoła Was nie sięgnie, ale tarcze zatrzymają strzały." },
+        { "id": "sap", "name": "Podkop", "icon": "stone", "beats": "man", "stoppedBy": "repair", "text": "Kopiecie tunel pod odcinkiem. Tarcze Was nie zatrzymają, ale naprawa tak." }
+      ],
+      "defend": [
+        { "id": "man", "name": "Tarcze", "icon": "shield", "text": "Stajecie na odcinku za tarczami. Zatrzymacie ostrzał, ale nie podkop." },
+        { "id": "repair", "name": "Naprawa", "icon": "hammer", "mends": true, "text": "Łatacie wyrwy i zasypujecie tunele. Zatrzymacie podkop, ale nie szturm." },
+        { "id": "pitch", "name": "Smoła", "icon": "pot", "text": "Lejecie wrzącą smołę na napastników. Zatrzymacie szturm, ale nie ostrzał." }
+      ],
+      "both": [
+        { "id": "scout", "name": "Zwiad", "icon": "eye", "text": "Nie walczysz, tylko sprawdzasz, ilu wrogów stoi w tej turze na wybranym odcinku." },
+        { "id": "feint", "name": "Podstęp", "icon": "eye-off", "text": "Nie walczysz, tylko udajesz, że na wybranym odcinku stoi Was więcej. Wrogi zwiad da się nabrać." }
+      ]
+    },
+    "machines": {
+      "attack": [
+        { "id": "ram", "name": "Taran", "accusative": "Taran", "icon": "hammer", "sections": ["gate"], "bonus": 30, "text": "Rozbija Bramę: rozkazy na Bramie są o {bonus}% mocniejsze.", "cost": { "wood": 3000, "iron-ore": 1200 } },
+        { "id": "catapult", "name": "Katapulta", "accusative": "Katapultę", "icon": "stone", "sections": ["west-wall", "east-wall", "north-tower"], "ways": ["volley"], "bonus": 25, "text": "Ostrzał murów i wieży jest o {bonus}% mocniejszy.", "cost": { "wood": 2500, "stone": 2500 } },
+        { "id": "ladders", "name": "Drabiny", "accusative": "Drabiny", "icon": "ladder", "sections": ["west-wall", "east-wall", "north-tower"], "ways": ["storm"], "bonus": 20, "text": "Szturm na mury i wieżę jest o {bonus}% mocniejszy.", "cost": { "wood": 2000 } }
+      ],
+      "defend": [
+        { "id": "palisade", "name": "Palisady", "accusative": "Palisady", "icon": "palisade", "sections": ["lower-yard", "upper-yard"], "bonus": 30, "text": "Obrona dziedzińca jest o {bonus}% mocniejsza.", "cost": { "wood": 3000, "stone": 1000 } },
+        { "id": "pitch-pots", "name": "Kotły ze smołą", "accusative": "Kotły ze smołą", "icon": "pot", "sections": ["gate", "west-wall", "east-wall"], "ways": ["pitch"], "bonus": 25, "text": "Smoła na Bramie i murach jest o {bonus}% mocniejsza.", "cost": { "iron-ore": 1500, "wood": 1000 } },
+        { "id": "crossbows", "name": "Kusze na wieżach", "accusative": "Kusze na wieżach", "icon": "bow", "sections": ["north-tower", "west-wall", "east-wall"], "ways": ["man"], "bonus": 20, "text": "Obrońcy za tarczami na wieży i murach są o {bonus}% mocniejsi.", "cost": { "wood": 1500, "iron-ore": 1500 } }
+      ]
+    },
+    "texts": {
+      "title": "Oblężenie Grodu",
+      "sides": { "attack": "Nasz atak", "defend": "Nasza obrona" },
+      "sidesLabel": "Które oblężenie",
+      "lead": { "attack": "Oblegacie gród gildii {rival}.", "defend": "Gildia {rival} oblega Wasz gród." },
+      "turn": "Tura {turn} z {turns}",
+      "turnEnds": "koniec tury za {time}",
+      "startsIn": "początek za {time}",
+      "ring": "Pierścień {ring} z {rings}: {name}",
+      "states": {
+        "whole": { "m": "cały", "f": "cała" },
+        "damaged": { "m": "uszkodzony", "f": "uszkodzona" },
+        "broken": { "m": "zdobyty", "f": "zdobyta" }
+      },
+      "locked": "jeszcze zamknięty",
+      "field": "Pole bitwy",
+      "fieldHint": "Liczby przy odcinkach to rozkazy Twojej gildii w tej turze.",
+      "order": {
+        "title": "Twój rozkaz w tej turze",
+        "none": "Nie masz jeszcze rozkazu w tej turze.",
+        "give": "Wydaj rozkaz",
+        "change": "Zmień rozkaz",
+        "given": "{way} · {section}",
+        "strength": "Siła rozkazu: {strength}",
+        "lost": "Rozkaz niewydany do końca tury przepada.",
+        "hidden": "Twój rozkaz widzą tylko członkowie Twojej gildii. Wróg pozna go dopiero po końcu tury."
+      },
+      "sheet": {
+        "title": "Rozkaz na turę {turn}",
+        "section": "1. Wybierz odcinek",
+        "sectionHint": "Stuknij odcinek na planszy albo na liście.",
+        "way": "2. Wybierz, co robisz",
+        "fight": "Sposób walki",
+        "instead": "Zamiast walki",
+        "closed": "Ten odcinek otworzy się, gdy padnie poprzedni pierścień.",
+        "pick": "Wybierz odcinek i sposób.",
+        "send": "Wydaj rozkaz",
+        "sent": "Rozkaz wydany: {order}.",
+        "strength": "Twoja siła: {strength}",
+        "machine": "{machine}: +{bonus}%",
+        "together": "Rozkazy Twojej gildii na tym odcinku: {count}"
+      },
+      "orders": {
+        "title": "Rozkazy Twojej gildii",
+        "count": "Wydane: {given} z {members}",
+        "who": "Kto już wydał rozkaz",
+        "waiting": "jeszcze nie",
+        "coordinate": "Uderzajcie razem: siła rośnie, gdy wielu członków wybierze ten sam odcinek. Umówcie się w Czacie gildii."
+      },
+      "results": {
+        "title": "Wyniki tury {turn}",
+        "attack": "Atak",
+        "defence": "Obrona",
+        "held": "bez zmian",
+        "damage": "−{damage}% wytrzymałości",
+        "repair": "+{repair}% wytrzymałości",
+        "broken": "odcinek padł!",
+        "none": "Pierwsza tura jeszcze trwa.",
+        "brokenForms": ["odcinek padł", "odcinki padły", "odcinków padło"],
+        "damagedForms": ["odcinek uszkodzony", "odcinki uszkodzone", "odcinków uszkodzonych"],
+        "repairedForms": ["odcinek naprawiony", "odcinki naprawione", "odcinków naprawionych"]
+      },
+      "clashes": {
+        "title": "Starcia w turze {turn}",
+        "score": "wygrane: {won}, przegrane: {lost}",
+        "scoreDraws": "wygrane: {won}, przegrane: {lost}, remisy: {drawn}",
+        "alone": "Bez pary: {names}. Ich rozkazy liczą się z pełną siłą.",
+        "own": {
+          "won": "Twoje starcie w turze {turn}: wygrywasz. Przeciwnik: {name}.",
+          "lost": "Twoje starcie w turze {turn}: przegrywasz. Przeciwnik: {name}.",
+          "draw": "Twoje starcie w turze {turn}: remis, więc Twój rozkaz liczył się z pełną siłą. Przeciwnik: {name}.",
+          "alone": "W turze {turn} zabrakło Ci pary, więc Twój rozkaz liczył się z pełną siłą."
+        },
+        "hint": "Gdy na odcinku staną obie gildie, na koniec tury walczycie parami jak na Arenie."
+      },
+      "scouting": {
+        "title": "Zwiad w tej turze",
+        "count": { "attack": "obrońcy: {count}", "defend": "napastnicy: {count}" },
+        "by": "{name}, {time}",
+        "none": "Nikt z Twojej gildii nie wysłał jeszcze zwiadu w tej turze."
+      },
+      "hall": {
+        "title": "Pojedynek o Salę Narad",
+        "lead": "Salę Narad rozstrzygają pojedynki czempionów. Każda gildia wystawia pięciu, a walczą po kolei: pierwszy z pierwszym, drugi z drugim i tak dalej. Kto wygra więcej pojedynków, ten zdobywa Salę albo ją utrzymuje.",
+        "when": "Pojedynki odbywają się na koniec każdej tury, dopóki napastnicy nie zdobędą Sali albo nie skończy się oblężenie.",
+        "who": "Czempionów wystawia lider albo zastępca.",
+        "ours": "Wasi czempioni",
+        "theirs": "Czempionów wroga poznacie w pojedynku.",
+        "set": "Ustaw czempionów",
+        "sheet": {
+          "title": "Czempioni gildii",
+          "hint": "Wybierz pięciu członków i ustaw ich kolejność. Walczą na koniec każdej tury, dopóki ich nie zmienisz, a zmienić ich możesz do końca tury.",
+          "save": "Zapisz czempionów",
+          "saved": "Czempioni zapisani."
+        },
+        "auto": "Jeśli do końca tury nikt nie wystawi czempionów, serwer sam ich wylosuje spośród członków, którzy wydali w tym oblężeniu choć jeden rozkaz.",
+        "drawn": "Czempionów wylosował serwer, bo nikt ich nie wystawił.",
+        "duels": "Pojedynki w turze {turn}: {ours}:{theirs}",
+        "duel": "{n}. Wygrywa {winner}, przegrywa {loser}.",
+        "duelDraw": "{n}. Remis: {ours} i {theirs}.",
+        "outcome": {
+          "attack": { "won": "Sala Narad zdobyta!", "lost": "Sala Narad jeszcze się broni." },
+          "defend": { "won": "Sala Narad utrzymana!", "lost": "Sala Narad stracona." }
+        }
+      },
+      "machines": {
+        "title": { "attack": "Machiny oblężnicze", "defend": "Umocnienia" },
+        "ready": "Zbudowano",
+        "building": "Budowa: {percent}%",
+        "summary": "gotowe {ready} z {count}",
+        "donate": "Wpłać",
+        "how": "Gotowa machina wzmacnia rozkazy na swoich odcinkach. Wpłacają na nią członkowie, każdy z własnych zasobów.",
+        "sheet": {
+          "title": "Wpłać na {name}",
+          "have": "Masz: {have}",
+          "rest": "Do końca",
+          "send": "Wpłać",
+          "confirmTitle": "Wpłacić na {name}?",
+          "confirmText": "Wpłacasz {amounts}. Wpłaty nie wracają.",
+          "enough": "{what} na tę budowę już starczy.",
+          "level": "Wpłaty na machiny i umocnienia otworzą się dla Ciebie na {level}. poziomie postaci."
+        },
+        "donated": "Wpłata na {name}: {amounts}.",
+        "built": { "attack": "Machina gotowa: {name}.", "defend": "Umocnienie gotowe: {name}." }
+      },
+      "rewards": {
+        "attack": "Za każdy zdobyty pierścień zgarniecie Sławę i skrzynie, a za cały gród także sztandar wroga.",
+        "defend": "Za każdy utrzymany pierścień zgarniecie Sławę i skrzynie."
+      },
+      "phaseDays": ["od poniedziałku do środy", "od czwartku do soboty"],
+      "phaseStarts": ["w poniedziałek o północy", "w czwartek o północy"],
+      "week": "W tym tygodniu atakujecie gród gildii {attack} {attackDays}, a bronicie się przed gildią {defend} {defendDays}. Niedziela jest wolna.",
+      "none": {
+        "late": "Twoja gildia powstała już po losowaniu par na ten tydzień. Oblężenia czekają na nią od przyszłego poniedziałku.",
+        "alone": "Do oblężeń potrzeba co najmniej dwóch gildii. Pary losuje gra w każdy poniedziałek."
+      },
+      "noSide": {
+        "attack": "W tym tygodniu Twoja gildia nikogo nie oblega.",
+        "defend": "W tym tygodniu nikt nie oblega Waszego grodu."
+      },
+      "waiting": {
+        "title": "Przed oblężeniem",
+        "attack": "Oblężenie zacznie się {start}. Do tego czasu możecie budować machiny oblężnicze.",
+        "defend": "Oblężenie zacznie się {start}. Do tego czasu możecie stawiać umocnienia."
+      },
+      "end": {
+        "title": "Oblężenie skończone",
+        "attack": {
+          "taken": "Zdobyliście gród gildii {rival}!",
+          "held": "Gród gildii {rival} się obronił. Zdobyte pierścienie: {rings} z {total}."
+        },
+        "defend": {
+          "taken": "Gildia {rival} zdobyła Wasz gród.",
+          "held": "Wasz gród się obronił. Utrzymane pierścienie: {rings} z {total}."
+        },
+        "void": "Oblężenie przepadło, bo jednej z gildii już nie ma.",
+        "fame": "Twoja gildia zgarnia {fame} Sławy.",
+        "nothing": "Tym razem Twoja gildia nie zgarnia Sławy ani skrzyń.",
+        "chests": "Twoje skrzynie: {chests}, a w nich {gold} złota i {points}.",
+        "noChests": "Skrzynie dostają członkowie, którzy wydali w tym oblężeniu choć jeden rozkaz albo walczyli o Salę Narad.",
+        "banner": "Sztandar gildii {rival} zawiśnie w Waszym grodzie na {days} dni."
+      },
+      "banner": "Zdobyty sztandar gildii {guild} wisi w Waszym grodzie do {date}.",
+      "chestForms": ["skrzynia", "skrzynie", "skrzyń"],
+      "pointForms": ["Punkt Systemu", "Punkty Systemu", "Punktów Systemu"],
+      "how": [
+        "Co tydzień Twoja gildia raz atakuje i raz się broni, za każdym razem przeciw innej gildii. Pary losuje gra w każdy poniedziałek, bez względu na siłę gildii. Oblężenie trwa od poniedziałku do środy albo od czwartku do soboty, a niedziela jest wolna.",
+        "Tura trwa {hours} godziny. W każdej turze każdy chętny członek wydaje jeden rozkaz: wybiera odcinek i sposób. Rozkaz niewydany do końca tury przepada, nie przechodzi na następną.",
+        "Rozkazy drugiej strony są ukryte do końca tury. Wtedy gra porównuje siłę ataku i obrony na każdym odcinku. Gdzie atak przeważy, odcinek traci wytrzymałość, a bez niej pada.",
+        "Każdy sposób ataku coś bije i z czymś przegrywa: szturm bije naprawę i przegrywa ze smołą, ostrzał bije smołę i przegrywa z tarczami, a podkop bije tarcze i przegrywa z naprawą. Gdzie obrona przeważy, naprawa łata też wyrwy w odcinku.",
+        "Gród ma trzy pierścienie: mury z Bramą i wieżami, dziedziniec na dwóch poziomach i Salę Narad. Gdy padną wszystkie odcinki pierścienia, walka idzie do następnego.",
+        "Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów. Każda gildia wystawia pięciu, a gdy lider ani zastępca tego nie zrobią do końca tury, serwer sam ich wylosuje. Pojedynki odbywają się na koniec każdej tury, dopóki napastnicy nie zdobędą Sali albo nie skończy się oblężenie. Przy remisie Sala zostaje u obrońców.",
+        "Siła rozkazu rośnie z poziomem postaci. Liczy się też, ilu Was przyszło na odcinek i czy się zgraliście: kilka rozkazów na jeden odcinek waży więcej niż te same rozkazy rozrzucone po całym grodzie.",
+        "Na koniec tury na każdym odcinku, na którym stoją obie gildie, napastnicy i obrońcy walczą parami, jak na Arenie: najsilniejszy z najsilniejszym, drugi z drugim i tak dalej. Rozkaz zwycięzcy liczy się z pełną siłą, a przegranego z połową. Kto nie ma pary, nie walczy, a jego rozkaz liczy się z pełną siłą. Zwiad i Podstęp nie walczą.",
+        "Zamiast walczyć, możesz wysłać zwiad: zobaczysz, ilu wrogów stoi na wybranym odcinku w chwili, gdy wydajesz rozkaz. Podstęp robi coś odwrotnego: wrogi zwiad zobaczy tam więcej Waszych ludzi, niż naprawdę stoi.",
+        "Machiny i umocnienia budujecie wspólnie na każde oblężenie: każdy członek od {level}. poziomu postaci wpłaca na nie swoje zasoby. Gotowa machina wzmacnia rozkazy na swoich odcinkach do końca tego oblężenia.",
+        "Każdy pierścień daje Sławę gildii, która go zdobyła albo utrzymała ({fame}). Kto wydał w oblężeniu choć jeden rozkaz albo walczył o Salę Narad, dostaje za każdy taki pierścień skrzynię: złoto rosnące z poziomem postaci i {points}. Gildia, która zdobędzie cały gród, wiesza u siebie sztandar wroga na {days} dni."
+      ],
+      "errors": {
+        "noSiege": "W tym tygodniu Twoja gildia nie ma takiego oblężenia.",
+        "waiting": "Oblężenie jeszcze się nie zaczęło.",
+        "ended": "To oblężenie już się skończyło.",
+        "broken": "Ten odcinek jest już zdobyty.",
+        "noMachine": "Nie ma takiej machiny ani umocnienia.",
+        "built": "Ta budowa jest już skończona.",
+        "invalidAmount": "Wpisz całą liczbę, od 0 w górę.",
+        "nothing": "Wpisz, ile zasobów wpłacasz.",
+        "notEnough": "Masz tylko {have}.",
+        "tooMuch": "Ta budowa przyjmie jeszcze najwyżej {room}.",
+        "noFight": "Tej walki nie da się już obejrzeć.",
+        "changed": "Coś zmieniło się w międzyczasie. Spróbuj jeszcze raz."
+      }
+    }
+  },
+  "fameChest": {
+    "$comment": "Skrzynia Sławy (1385 A; makieta, src/server/guild-board.js, src/client/guild-fame-chest.js). Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie albo rozkaz w Oblężeniu), dostaje Skrzynię Sławy. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, points Punktów Systemu, materials materiały danej rzadkości, item przedmiot: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny; contents to samo słowami). Każda skrzynia ma też złoto, które rośnie z poziomem postaci. Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot z V progu lowLevel.item. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
+    "tiers": [
+      { "id": "1", "fame": 100, "points": 10, "materials": [{ "rarity": "epic", "count": 3 }], "contents": "3 materiały epickie" },
+      { "id": "2", "fame": 250, "points": 20, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 1 }], "contents": "4 materiały epickie i 1 legendarny" },
+      { "id": "3", "fame": 500, "points": 35, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 2 }], "contents": "4 materiały epickie i 2 legendarne" },
+      { "id": "4", "fame": 1000, "points": 50, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 1 }], "item": "champion", "contents": "3 materiały legendarne i 1 mityczny oraz przedmiot czempiona" },
+      { "id": "5", "fame": 2000, "points": 75, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "item": "legendary", "contents": "3 materiały legendarne, 2 mityczne i 1 boski oraz przedmiot co najmniej legendarny" }
+    ],
+    "lowLevel": { "below": 150, "rarity": "legendary", "item": "epic" },
+    "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege"],
+    "texts": {
+      "title": "Sława tygodnia",
+      "fame": "{fame} Sławy",
+      "tier": "Próg {tier}",
+      "tierNone": "Bez progu",
+      "next": "Do {tier} progu brakuje {missing} Sławy",
+      "top": "Gildia ma najwyższy próg tygodnia.",
+      "open": "Sława tygodnia: {fame}. Zobacz Skrzynię Sławy",
+      "chest": "Skrzynia Sławy",
+      "lead": "Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla gildii, dostaje Skrzynię Sławy. Im więcej Sławy zbierze cała gildia, tym wyższy próg skrzyni.",
+      "now": "W tym tygodniu Twoja gildia ma {fame} Sławy.",
+      "columns": { "tier": "Próg", "fame": "Sława", "points": "Punkty Systemu", "contents": "Materiały i przedmiot" },
+      "reached": "osiągnięty",
+      "gold": "Każda skrzynia ma też złoto: im wyższy poziom postaci, tym więcej.",
+      "low": "Poniżej {level}. poziomu postaci skrzynia daje materiały legendarne zamiast mitycznych i boskich, a przedmiot z V progu jest epicki.",
+      "countsTitle": "Za co dostaniesz skrzynię",
+      "counts": "Wystarczy, że w minionym tygodniu zrobisz dla gildii choć jedno z tych:",
+      "activities": {
+        "trials": "Próba Gildii",
+        "requests": "dar w Prośbach Gildii",
+        "exchange": "Wymiana w gildii",
+        "help": "pomoc przy budowie albo pracy",
+        "beast": "atak na Bestię",
+        "expedition": "walka na Wyprawie Gildii",
+        "siege": "rozkaz w Oblężeniu"
+      },
+      "monday": "Skrzynie przychodzą w poniedziałek, po północy."
+    }
   }
 }

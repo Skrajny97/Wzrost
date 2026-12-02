@@ -40,7 +40,11 @@
 // on the tabs TABS opens and in the sheets SHEETS opens over a screen (the
 // Ustawienia and "Zgłoś błąd", with a screenshot picked too; on the Wieże's
 // board the Wieża Przymierzy's switch and the next floor's sheet on a
-// phone, its panel on a computer), it looks for a
+// phone, its panel on a computer; where the Gildia is a board, GUILD_BOARD,
+// the Skrzynia Sławy over it, the Oblężenie's order sheet and a clash's
+// playback, a machine's donation sheet, and the defence at the Sala Narad,
+// ?siege=defend, with the champions' sheet; the guild's sieges real ones,
+// tools/siege-scene.cjs), it looks for a
 // page wider than the screen (a sheet that scrolls sideways), text out of
 // its frame and elements past the right edge, and lists text cut with "…"
 // for a look. In a ranking's row a character's name has to show whole, or
@@ -63,6 +67,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { rivalsSql, siegeSql } = require('./siege-scene.cjs');
 
 const args = process.argv.slice(2);
 const langAt = args.indexOf('--lang');
@@ -129,7 +134,10 @@ const SCREENS = [
   '#/spolecznosc/slawa',
   '#/czat',
   '#/gildia',
+  '#/gildia/guild',
   '#/gildia/seat',
+  '#/gildia/shrine',
+  '#/gildia/siege',
   '#/gildia/expedition',
   '#/gildia/beast',
   '#/gildia/trials',
@@ -187,7 +195,10 @@ const TRANSLATED = new Set([
   '#/spolecznosc/slawa',
   '#/czat',
   '#/gildia',
+  '#/gildia/guild',
   '#/gildia/seat',
+  '#/gildia/shrine',
+  '#/gildia/siege',
   '#/gildia/expedition',
   '#/gildia/beast',
   '#/gildia/trials',
@@ -227,6 +238,8 @@ const FOLDS = {
   '#/portale': '.portal-toggle[aria-expanded="false"]',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
   '#/gildia/war': '.war details:not([open]) > summary',
+  // Who of the guild gave an order this turn and the siege's rules.
+  '#/gildia/siege': '.siege details:not([open]) > summary',
   // The Targowisko's item offers, each card with the frame of who of the
   // character's companions can wear it (1.12.2026, market.js wearersFrame).
   '#/osada/market': '.market-list .market-offer > details.profile-item:not([open]) > summary',
@@ -251,7 +264,15 @@ const TABS = {
   '#/spolecznosc/ranking': [said('Poziom Profesji'), GUILDS_TAB],
   // The Czat's Gildia tab, with its pinned message under the tabs (1.12.2026).
   '#/czat': [{ name: said('Gildia'), tap: '.chat-tab[data-channel="guild"]', wait: 1500 }],
-  '#/gildia': [MEMBERS.views.donations, MEMBERS.periods.all],
+  // The Ranking członków on the Gildia's part, which the board (GUILD_BOARD)
+  // has at #/gildia/guild and the tabs at #/gildia too.
+  '#/gildia/guild': [MEMBERS.views.donations, MEMBERS.periods.all],
+  // The Oblężenie Grodu's defence (guild-siege.js, where GUILD_BOARD is on),
+  // then its attack again, for the sheets.
+  '#/gildia/siege': [
+    { name: 'Nasza obrona', tap: '.siege-sides [data-side="defend"]' },
+    { name: 'Nasz atak', tap: '.siege-sides [data-side="attack"]' },
+  ],
   // The Kowadło's "Sortuj:" at its fifth order, Ulepszenie, and the bag in
   // "Zaznacz do sprzedaży" with an item marked and the bar at the bottom
   // (19.11.2026; their words in data/buildings.json).
@@ -833,6 +854,30 @@ async function main() {
     return canvas.toDataURL('image/png').split(',')[1];
   });
   const picture = { name: 'zrzut-ekranu.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') };
+  // Where the Gildia is a board (GUILD_BOARD, 1348 A): the Skrzynia Sławy's
+  // sheet from the Sława tygodnia over the board, and the guild's sieges of
+  // this week laid around the moment (tools/siege-scene.cjs, 1376–1414):
+  // the attack on its fifth turn, with the Oblężenie's order sheet on the
+  // character's order, then the playback of the first clash of the turn
+  // before (1388 A) and a machine's donation sheet (1379 A); and the
+  // defence at the Sala Narad (?siege=defend, 1388 C), with its "Jak to
+  // działa?" open and the sheet of the guild's champions from "Ustaw
+  // czempionów".
+  if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).guildBoard) {
+    SHEETS['#/gildia'] = [{ name: 'Skrzynia Sławy', tap: '.fame-strip', ready: '.fame-tiers', words: true }];
+    sql(rivalsSql(stamp).join('; '));
+    sql(siegeSql({ leader: name, members: [...Array.from({ length: 15 }, (_, index) => `Rezerwowy${stamp}${index}`), marked], stamp, now: Date.now(), defendAt: 'hall' }).join('; '));
+    SHEETS['#/gildia/siege'] = [
+      { name: 'rozkaz', tap: '.siege-give, .siege-change', ready: '.siege-sheet-summary', words: true },
+      { name: 'starcie', anew: true, tap: '.siege-pair-watch', script: true, ready: '.arena', timeout: 15000, words: true },
+      { name: 'wpłata', anew: true, tap: '.siege-machine-donate', script: true, ready: '.siege-donate-sheet', words: true },
+    ];
+    const hall = '?siege=defend#/gildia/siege';
+    SCREENS.splice(SCREENS.indexOf('#/gildia/siege') + 1, 0, hall);
+    TRANSLATED.add(hall);
+    FOLDS[hall] = '.siege details:not([open]) > summary';
+    SHEETS[hall] = [{ name: 'czempioni', tap: '.siege-champions-set', script: true, ready: '.siege-champions-sheet .siege-champions-save', words: true }];
+  }
   const storage = await first.storageState();
   // For the screens before the game: an account with two characters, both
   // with long names, and the longest login, signed in with the form. The
