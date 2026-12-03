@@ -1820,6 +1820,10 @@
     "0.6.32": {
       "title": "Version 0.6.32",
       "body": "- Achievements: claiming a reward now has an animation, like the one for quests.\n- Generous Feast: taking a calendar window's reward has an animation, like the reward for days in a row."
+    },
+    "0.6.33": {
+      "title": "Version 0.6.33",
+      "body": "- Achievements: “Claim all” now stands at the top of the window even when only one reward waits, so you don't have to scroll to its card."
     }
   }
 }

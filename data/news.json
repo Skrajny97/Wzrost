@@ -2280,6 +2280,11 @@
       "id": "0.6.32",
       "title": "Wersja 0.6.32",
       "body": "- Osiągnięcia: odebranie nagrody ma teraz animację, taką jak przy zadaniach.\n- Szczodre Gody: odebranie nagrody z okienka kalendarza ma animację, taką jak przy nagrodzie za kolejne dni."
+    },
+    {
+      "id": "0.6.33",
+      "title": "Wersja 0.6.33",
+      "body": "- Osiągnięcia: „Odbierz wszystkie” stoi na górze okna już wtedy, gdy czeka jedna nagroda, więc nie trzeba przewijać do jej karty."
     }
   ]
 }

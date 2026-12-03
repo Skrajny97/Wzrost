@@ -5,10 +5,12 @@
 // already has (a creature, an item, a profession, an icon, an Andrzejki
 // omen), so no new icons. The window opens from the Postać tab, under the
 // portrait. Since 3.12.2026 the reward of an achievement reached waits in
-// the window for "Odbierz" (and "Odbierz wszystkie" when two or more wait),
-// and while one waits a yellow dot lights Postać in the menu and its
-// "Osiągnięcia" (the author: „Niech Achievementy też się świecą żółtą
-// kropką a nagrody będą ręcznie do odebrania”).
+// the window for "Odbierz" (and "Odbierz wszystkie" at its top, from
+// 0.6.33 even for one, so no scrolling to its card: the author, „Daj
+// przycisk Odbierz wszystkie na górę osiągnięć nawet jeśli jest tylko jedno
+// do odebrania”), and while one waits a yellow dot lights Postać in the menu
+// and its "Osiągnięcia" (the author: „Niech Achievementy też się świecą
+// żółtą kropką a nagrody będą ręcznie do odebrania”).
 
 import { itemSprite, monsterSprite, omenSprite, professionSprite, timePointsArt } from './art.js';
 import { h, icon } from './dom.js';
@@ -155,7 +157,7 @@ function openAchievements(view) {
     h('h2', { class: 'sheet-title', text: t('Osiągnięcia') }),
     h('p', { class: 'sheet-text', text: t('Zdobyte: {done} z {all}. Każde daje tytuł, który możesz nosić w profilu i w Rankingu.', { done: formatNumber(done), all: formatNumber(all.length) }) }),
     h('p', { class: 'sheet-text muted', text: view.since }),
-    view.waiting >= 2 &&
+    view.waiting > 0 &&
       h('button', {
         type: 'button',
         class: 'button quest-claim achievements-claim-all',
