@@ -1,15 +1,20 @@
 // Osiągnięcia z tytułami (1030; 1036.1–1036.2 accepted, the title only in
 // the profile and the Ranking: 1036.3 B; data/achievements.json, the counts
 // in src/engine/achievements.js): the character's facts, gathered at a look
-// at the window; an achievement done is given then, once, with its reward
-// (Punkty Czasu and Punkty Systemu); its title the character may wear. The
-// counts the game kept nowhere before go in `feats` (featGains), from the
-// version that brought them (0.4.6).
+// at the window; an achievement reached waits there with its reward (Punkty
+// Czasu and Punkty Systemu) until its "Odbierz", once (the author,
+// 3.12.2026: „Niech Achievementy też się świecą żółtą kropką a nagrody będą
+// ręcznie do odebrania”); its title the character may wear once claimed.
+// How many wait lights the yellow dot on Postać and on its "Osiągnięcia".
+// The counts the game kept nowhere before go in `feats` (featGains), from
+// the version that brought them (0.4.6).
 
-import { achievementFact, achievementOf, achievementsView, areaOpenFor, cardHomes, newlyDone, titleOf, wornTitle } from '../engine/index.js';
+import { achievementFact, achievementOf, achievementsView, areaOpenFor, cardHomes, titleOf, waitingAchievements, wornTitle } from '../engine/index.js';
+import { characterChanged } from './atomic.js';
 import { characterView, earlyAreaOf, loadPlayer, requirePlayer } from './characters.js';
 import { content, contentIn } from './content.js';
 import { ApiError, json, readJson } from './http.js';
+import { requirePlayable } from './sessions.js';
 
 const WEEK = 7 * 24 * 3600000;
 
@@ -97,54 +102,110 @@ export async function factsOf(db, row, now) {
   return facts;
 }
 
-// The achievements done since the last look, given now: their rewards to the
-// character, once (in a statement that holds only while the character is as
-// read; one raced gives them at the next look).
-async function grantDone(db, row, facts, now) {
-  const granted = JSON.parse(row.achievements ?? '{}');
-  const fresh = newlyDone(facts, granted, content());
-  if (fresh.length === 0) return { granted, fresh };
-  const next = { ...granted, ...Object.fromEntries(fresh.map((one) => [one.id, now])) };
-  const timePoints = fresh.reduce((sum, one) => sum + (one.reward.timePoints ?? 0), 0);
-  const systemPoints = fresh.reduce((sum, one) => sum + (one.reward.systemPoints ?? 0), 0);
-  const { meta } = await db
-    .prepare('UPDATE characters SET achievements = ?, time_points = time_points + ?, system_points = system_points + ?, version = version + 1 WHERE id = ? AND version = ?')
-    .bind(JSON.stringify(next), timePoints, systemPoints, row.id, row.version)
-    .run();
-  return meta.changes === 1 ? { granted: next, fresh } : { granted, fresh: [] };
+// The achievements whose rewards a character (its row) claimed, by id, with
+// the moment: before 3.12.2026 those given at a look at the window.
+const claimedOf = (row) => JSON.parse(row.achievements ?? '{}');
+
+const viewOf = (row, facts, claimed) => achievementsView(facts, claimed, row.title ?? null, row.appearance, content());
+
+// How many achievements a character (its row) reached whose rewards wait to
+// be claimed: the yellow dot on Postać and on its "Osiągnięcia" (GET
+// /api/character and GET /api/achievements/waiting).
+export const achievementsWaiting = async (db, row, now) => waitingAchievements(await factsOf(db, row, now), claimedOf(row), content()).length;
+
+// GET /api/achievements: the window, nothing given at a look any more;
+// `achievementsWaiting` for the dot.
+export async function getAchievements(context) {
+  const { player } = await requirePlayer(context);
+  const view = viewOf(player.row, await factsOf(context.env.DB, player.row, context.now), claimedOf(player.row));
+  return json({ achievements: view, achievementsWaiting: view.waiting });
 }
 
-const viewOf = (row, facts, granted) => achievementsView(facts, granted, row.title ?? null, row.appearance, content());
-
-// GET /api/achievements: the window; the achievements done since the last
-// look given now, named in `fresh` for the page's message.
-export async function getAchievements(context) {
-  const { session, player } = await requirePlayer(context);
+// GET /api/achievements/waiting: how many achievements wait to be claimed,
+// for the dot, which the page asks for every few minutes while the game is
+// in front and as Postać opens (src/client/achievements.js). It reads the
+// character's row alone, without its items, buildings and the rest: the
+// facts need nothing else, and the check stays light.
+export async function getAchievementsWaiting(context) {
+  const session = await requirePlayable(context);
   const db = context.env.DB;
-  const facts = await factsOf(db, player.row, context.now);
-  const { granted, fresh } = await grantDone(db, player.row, facts, context.now);
-  const loaded = fresh.length > 0 ? await loadPlayer(db, session.userId) : player;
+  const row = await db.prepare("SELECT * FROM characters WHERE user_id = ? AND role = 'player'").bind(session.userId).first();
+  if (!row) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
+  return json({ achievementsWaiting: await achievementsWaiting(db, row, context.now) });
+}
+
+// The rewards of the achievements `pick` chooses among those waiting
+// (`waiting`, `claimed`: those claimed before) to the character, claimed in
+// one statement that holds only while the character is as read: two taps
+// at once, or a tap on two devices, give them once, and the one that lost
+// the race is told the character changed (409).
+async function claimRewards(context, session, player, pick) {
+  const db = context.env.DB;
+  const row = player.row;
+  const facts = await factsOf(db, row, context.now);
+  const claimed = claimedOf(row);
+  const list = pick(waitingAchievements(facts, claimed, content()), claimed);
+  const after = { ...claimed, ...Object.fromEntries(list.map((one) => [one.id, context.now])) };
+  const reward = {
+    timePoints: list.reduce((sum, one) => sum + (one.reward.timePoints ?? 0), 0),
+    systemPoints: list.reduce((sum, one) => sum + (one.reward.systemPoints ?? 0), 0),
+  };
+  const { meta } = await db
+    .prepare('UPDATE characters SET achievements = ?, time_points = time_points + ?, system_points = system_points + ?, version = version + 1 WHERE id = ? AND version = ?')
+    .bind(JSON.stringify(after), reward.timePoints, reward.systemPoints, row.id, row.version)
+    .run();
+  if (meta.changes !== 1) throw characterChanged();
+  const loaded = await loadPlayer(db, session.userId);
+  const view = viewOf(loaded.row, facts, after);
   return json({
-    achievements: viewOf(loaded.row, facts, granted),
-    fresh: fresh.map((one) => ({ name: one.name, title: titleOf(one, player.row.appearance), reward: one.reward })),
-    ...(fresh.length > 0 && { character: characterView(loaded, context.now) }),
+    achievements: view,
+    claimed: list.map((one) => ({ id: one.id, name: one.name, title: titleOf(one, row.appearance), reward: one.reward })),
+    reward,
+    achievementsWaiting: view.waiting,
+    character: characterView(loaded, context.now),
   });
 }
 
-// POST /api/achievements/title { id }: the title of an achievement given to
-// wear, or none (id null).
+// POST /api/achievements/claim { id }: the reward of one achievement
+// reached, once.
+export async function claimAchievement(context) {
+  const { session, player } = await requirePlayer(context);
+  const body = await readJson(context.request);
+  const texts = content().achievements.texts;
+  const one = typeof body.id === 'string' ? achievementOf(body.id, content()) : null;
+  if (!one) throw new ApiError(404, 'no_achievement', texts.unknown);
+  return claimRewards(context, session, player, (waiting, claimed) => {
+    if (claimed[one.id]) throw new ApiError(409, 'claimed', 'Ta nagroda jest już odebrana.');
+    if (!waiting.some((each) => each.id === one.id)) throw new ApiError(409, 'not_reached', texts.notReached);
+    return [one];
+  });
+}
+
+// POST /api/achievements/claim-all: the rewards of every achievement
+// reached and not claimed yet, in one go ("Odbierz wszystkie").
+export async function claimAllAchievements(context) {
+  const { session, player } = await requirePlayer(context);
+  return claimRewards(context, session, player, (waiting) => {
+    if (waiting.length === 0) throw new ApiError(409, 'nothing_to_claim', 'Nie ma nagród do odebrania.');
+    return waiting;
+  });
+}
+
+// POST /api/achievements/title { id }: the title of an achievement claimed
+// to wear, or none (id null).
 export async function wearTitle(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
   const db = context.env.DB;
-  const granted = JSON.parse(player.row.achievements ?? '{}');
+  const claimed = claimedOf(player.row);
   const id = body.id ?? null;
-  if (id !== null && (typeof id !== 'string' || !granted[id] || !achievementOf(id, content()))) throw new ApiError(400, 'invalid_title', 'Tego tytułu jeszcze nie masz.');
+  if (id !== null && (typeof id !== 'string' || !claimed[id] || !achievementOf(id, content()))) throw new ApiError(400, 'invalid_title', 'Tego tytułu jeszcze nie masz.');
   await db.prepare('UPDATE characters SET title = ?, version = version + 1 WHERE id = ?').bind(id, player.row.id).run();
   const loaded = await loadPlayer(db, session.userId);
-  return json({ achievements: viewOf(loaded.row, await factsOf(db, loaded.row, context.now), granted) });
+  const view = viewOf(loaded.row, await factsOf(db, loaded.row, context.now), claimed);
+  return json({ achievements: view, achievementsWaiting: view.waiting });
 }
 
 // The title a character (its row) wears, in the page's language, or null:
 // for its profile and the Ranking.
-export const titleText = (row) => wornTitle(row.title ?? null, JSON.parse(row.achievements ?? '{}'), row.appearance, content());
+export const titleText = (row) => wornTitle(row.title ?? null, claimedOf(row), row.appearance, content());

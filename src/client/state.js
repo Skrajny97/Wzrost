@@ -31,9 +31,22 @@ export const state = {
   // the World Boss's answers, src/server/world-boss.js), for the dot of the
   // Postrach Krainy's tab in the Walka (combat-modes.js).
   worldBossChests: 0,
+  // How many achievements reached wait for their rewards (GET
+  // /api/character, the Osiągnięcia's answers and their check,
+  // achievements.js), for the dot on Postać and on its "Osiągnięcia"
+  // (3.12.2026), and when the server last told it, by the page's clock.
+  achievementsWaiting: 0,
+  achievementsAt: -Infinity,
 };
 
 const listeners = new Set();
+// Told when the achievements waiting change in an answer that brings no
+// character, whose change would redraw everything anyway (app.js).
+const waitingListeners = new Set();
+export function onAchievementsWaiting(listener) {
+  waitingListeners.add(listener);
+  return () => waitingListeners.delete(listener);
+}
 
 export const serverNow = () => Date.now() + state.offset;
 
@@ -105,11 +118,21 @@ export async function call(method, path, body) {
   if (data && Object.hasOwn(data, 'fame')) state.fame = data.fame;
   if (data && Object.hasOwn(data, 'landBanners')) state.landBanners = data.landBanners ?? {};
   if (data && Object.hasOwn(data, 'worldBossChests')) state.worldBossChests = data.worldBossChests ?? 0;
+  // The achievements waiting, as the character: a read sent before an
+  // action shown since (a claim) tells them as they were, so it is left,
+  // and the dot never lights again for a reward just claimed.
+  let waitingChanged = false;
+  if (data && Object.hasOwn(data, 'achievementsWaiting') && (action || actionsShown === shownBefore)) {
+    const waiting = data.achievementsWaiting ?? 0;
+    waitingChanged = waiting !== state.achievementsWaiting;
+    state.achievementsWaiting = waiting;
+    state.achievementsAt = Date.now();
+  }
   if (data?.character && (action || actionsShown === shownBefore)) {
     if (action) actionsShown += 1;
     state.offset = data.character.serverTime - (sentAt + Date.now()) / 2;
     setCharacter(data.character);
-  }
+  } else if (waitingChanged) for (const listener of waitingListeners) listener();
   return data;
 }
 

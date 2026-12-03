@@ -144,7 +144,7 @@ import { chatRole } from './chat.js';
 import { isAuthor } from './author.js';
 import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
-import { titleText } from './achievements.js';
+import { achievementsWaiting, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, weeksOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
@@ -2122,16 +2122,21 @@ export function characterView(player, now) {
 // lands' banners of the week, by land, for every land's card (1200 A,
 // guild-lands.js), raised first by championOf when the week is new. And
 // how many Skrzynie Bossa the character may open, for the dot of the
-// Postrach Krainy's tab in the Walka (world-boss.js, 24.11.2026).
+// Postrach Krainy's tab in the Walka (world-boss.js, 24.11.2026). And how
+// many achievements reached wait for their rewards, for the dot on Postać
+// and on its "Osiągnięcia" (achievements.js, 3.12.2026): asked beside the
+// rest, so the answer comes no later, and only here and in the
+// Osiągnięcia's own answers, not with every action (the page keeps it).
 export async function getCharacter(context) {
   const { player } = await requirePlayer(context);
-  const [champion, fame, worldBossChests] = await Promise.all([
+  const [champion, fame, worldBossChests, waiting] = await Promise.all([
     championOf(context.env.DB, context.now),
     fameNotice(context.env.DB, player.row.id, context.now),
     worldBossChestCount(context.env.DB, player.row, context.now),
+    achievementsWaiting(context.env.DB, player.row, context.now),
   ]);
   const landBanners = await bannersNow(context.env.DB, context.now);
-  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, worldBossChests });
+  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, worldBossChests, achievementsWaiting: waiting });
 }
 
 // GET /api/profile/:name: another player's character as everyone may see

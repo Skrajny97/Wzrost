@@ -5,7 +5,7 @@
 
 import { herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { bonusList } from '../bonuses.js';
-import { showAchievements } from '../achievements.js';
+import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
 import { openCompanionFor } from '../companions.js';
@@ -450,12 +450,14 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           // What works on the character now, over its figure (the author).
           bonusList(character),
           h('div', { class: 'portrait-wrap' }, frame),
-          // The achievements and their titles (1036.2).
+          // The achievements and their titles (1036.2), with the yellow dot
+          // while a reward waits there to be claimed (achievements.js).
           h(
             'button',
             { type: 'button', class: 'button button--world button--small character-achievements', onClick: (event) => withButton(event.currentTarget, showAchievements) },
             icon('trophy', { size: 18 }),
             h('span', { text: t('Osiągnięcia') }),
+            achievementsDot(),
           ),
           systemPanel(...characterMessage(character, busy)),
         ),
@@ -1314,6 +1316,9 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   }
 
   render();
+  // Whether achievements wait, asked anew as Postać opens unless an answer
+  // told it within the last minute (achievements.js).
+  checkAchievements(60000);
   return { update: render, tick: (now) => switchTicks.forEach((update) => update(now)) };
 }
 

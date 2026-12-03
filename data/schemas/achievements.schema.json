@@ -23,12 +23,30 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "since"
+        "since",
+        "claimedAll",
+        "notReached",
+        "unknown"
       ],
       "properties": {
         "since": {
           "type": "string",
           "minLength": 1
+        },
+        "claimedAll": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Komunikat po „Odbierz wszystkie”; {reward}: Punkty Czasu i Punkty Systemu słowami."
+        },
+        "notReached": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Odmowa odbioru osiągnięcia, którego cel nie jest osiągnięty."
+        },
+        "unknown": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Odmowa odbioru osiągnięcia, którego nie ma w danych."
         }
       }
     },

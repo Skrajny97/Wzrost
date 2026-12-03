@@ -68,10 +68,11 @@ import { setSnow } from './snowfall.js';
 import { ZOOM_MAX, ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomOffered } from './zoom.js';
 import { forgetPart, narrate, narrateSoon, passTold } from './narrator.js';
 import { forgetNews, watchNews } from './news.js';
+import { checkAchievements, forgetAchievements } from './achievements.js';
 import { LANGUAGES, LANGUAGE_NAMES, englishOffered, followAccount, language, languageSwitch, pickLanguage, prepareLanguage, t } from './i18n.js';
 import { pushDiagnosis, pushRow, stopPush, syncPush } from './push.js';
 import { effectsVolume, playSound, setEffectsVolume, setRecordings, unlockSound } from './sound.js';
-import { call, filledForCollector, handleSessionLost, isUnlocked, loadContent, onCharacterChange, reportCache, serverNow, setTestMode, state, testModeOn, unlockInfo } from './state.js';
+import { call, filledForCollector, handleSessionLost, isUnlocked, loadContent, onAchievementsWaiting, onCharacterChange, reportCache, serverNow, setTestMode, state, testModeOn, unlockInfo } from './state.js';
 import { offerPointsReset, openEvolutionTests } from './evolution.js';
 import { accountNameRow } from './account-name.js';
 import { giftCodeRow } from './gift-code.js';
@@ -465,6 +466,9 @@ function openGame() {
     watchQuests(now);
     // A new entry of "Co nowego?" lights the scroll's dot (news.js).
     watchNews(now);
+    // An achievement's reward waiting lights Postać's dot, asked every few
+    // minutes (achievements.js).
+    checkAchievements();
     checkChat();
     checkOnline();
     offerTrade();
@@ -641,6 +645,15 @@ onCharacterChange(() => {
   narrateSoon();
   // The narrator's lines read: the invitation may come once he is done.
   setTimeout(inviteToConfirm, 1500);
+});
+
+// The achievements waiting changed in an answer without the character (their
+// check, the window's): Postać's dot in the menu, and on the Postać screen
+// its "Osiągnięcia" (achievements.js).
+onAchievementsWaiting(() => {
+  if (views.game.hidden || !current) return;
+  renderNav();
+  if (current.route.tab === 'equipment') current.screen.update?.();
 });
 
 // Coming back to the page after a new version of the game was deployed
@@ -1831,6 +1844,7 @@ function leaveGame(note = null, options = {}) {
   state.character = null;
   state.freshReport = null;
   forgetNews();
+  forgetAchievements();
   // The narrator leaves with the character, and gives the screen back.
   narrate();
   enterAuth(note, options);
