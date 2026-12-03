@@ -3545,9 +3545,31 @@ Moderator (poz. 263) zgłosił 3.12.2026, że od kilku dni nie pokonuje strażni
 5. **Testy:** `test/labyrinth.test.js`, nowa część „the blows of an elite and a guardian against a party with companions (3.12.2026)”: cios jak siła do `from`, dalej wolniej i nigdy mniej dla silniejszej drużyny, bez `fit.single` cała siła; z towarzyszami elita i strażnik z całą siłą w HP, a zwykła walka i silna komnata bez zmian; w walce z towarzyszami strażnik ma całe HP i słabszy cios, także po upadku towarzysza; postać sama ma strażnika i elitę dokładnie jak bez `fit.single` (siła, walka cios w cios i obwódka), a towarzysze, którzy tego dnia nie poszli, się nie liczą; drużyna gracza „realistycznego” 263. poziomu z dwoma towarzyszami częściej pokonuje strażnika 2. poziomu niż z ciosem z całą siłą, a drużyna z siłą do 3 walczy cios w cios jak dotąd. Przechodzą `test/labyrinth.test.js`, `test/labyrinth-api.test.js`, `test/labyrinth-report-first.test.js` i testy Labiryntu w `test/card-sources.test.js`, `test/mana-carry.test.js`, `test/newest-place.test.js`, `test/cards-api.test.js`, `test/parties.test.js`, `test/class-level-curves.test.js` i `test/myth-game.test.js`, a także `npm run typecheck`, `tools/validate-data.mjs` i `tools/i18n-check.mjs`.
 6. **Pliki:** `data/labyrinth.json` (`fit.single`, `$comment`), `data/schemas/labyrinth.schema.json`, `src/engine/labyrinth.js` (`singleBlows`, `labyrinthStrength` z `withCompanions`, `roomDanger`, `labyrinthFight`), `test/labyrinth.test.js`.
 
+## Labirynt: stwory o 20% słabsze, nie o 60% (3.12.2026, od 0.6.28)
+
+Autor po wersji 0.6.25 (niżej, „Labirynt dużo łatwiejszy: stwory o 60% słabsze”), 3.12.2026: „stwory Labiryntu mają 40% dawnej siły? czyś Ty oszalał? Ja myślałem raczej o zrobieniu -20% maks, gdzie to taka obniżka” i „przesadziłeś z osłabieniem stworów (pisałeś, że mają 40% poprzedniej siły, co jest jakimś szaleństwem, maksymalnie myslalem zejsc 20% w dol do 80%)”.
+
+1. **Zmiana.** Każdy stwór Labiryntu ma dla każdej drużyny 80% siły z wersji 0.6.24, w ciosie i w HP, zamiast 40% z wersji 0.6.25. Sposób ten sam co w 0.6.25 (proporcjonalnie, bez reguł zależnych od ekwipunku), tylko trzy liczby w `data/labyrinth.json` są razy 0,8 zamiast 0,4: `fit.share` 0,5 → 0,4, `fit.least` 1 → 0,8 i `fit.single.from` 3 → 2,4. Kod bez zmian. Zmiana działa od razu, także w Labiryncie zaczętym tego dnia, a plansza i walka liczą tak samo, więc obwódki dalej mówią prawdę.
+2. **Pomiar** (ten sam co w 0.6.25: `labh`, pięć klas po 14 dni z 20.11–3.12.2026, dwaj towarzysze w 9 przedmiotach rzadkich +8, gracz patrzy na obwódki, HP przechodzi z walki do walki), dni z przejściem 1., 2. i 3. poziomu oraz Piekielnego w procentach:
+
+   | Poziom postaci (klasy) | Ekwipunek | Wersja 0.6.24 (100%) | 0.6.25 (40%) | Od 0.6.28 (80%) |
+   | --- | --- | --- | --- | --- |
+   | 107 (126) | „realistyczny” | 93/86/69/14 | 100/100/100/86 | 99/94/89/27 |
+   | 107 (126) | najlepszy | 96/92/73/23 | 100/100/100/94 | 100/97/90/37 |
+   | 200 (231) | „realistyczny” | 97/83/61/24 | 100/100/99/83 | 100/91/76/43 |
+   | 200 (231) | najlepszy | 97/87/70/36 | 100/100/100/90 | 99/94/83/47 |
+   | 263 (278) | „realistyczny” | 99/83/64/26 | 100/100/100/86 | 100/93/80/42 |
+   | 263 (278) | najlepszy | 99/90/74/40 | 100/100/100/93 | 100/100/93/57 |
+
+   Na 263. poziomie z najlepszym ekwipunkiem 3. poziom przechodzi się w 86–100% dni zależnie od klasy, a Piekielny w 43–71%.
+3. **Testy:** `test/labyrinth.test.js`, część „every creature proportionally weaker for every party (3.12.2026)”: `fit.share`, `fit.least` i `fit.single.from` są razy ta sama część liczb z wersji 0.6.24, nie mniejsza niż 0,8 („by a fifth at most”); reszta tej części (siła na miarę drużyny, cios i HP stworów każdej komnaty, strażnik Piekielnego w walce) sprawdza tę samą część co dotąd.
+4. **Pliki:** `data/labyrinth.json` (`fit`, `$comment`), `test/labyrinth.test.js`.
+
 ## Labirynt dużo łatwiejszy: stwory o 60% słabsze (3.12.2026)
 
 Autor, 3.12.2026: „musisz mocno zmniejszyć poziom trudnosci Labiryntu gość z boskim eq tak ulepszonym itp to powinien sobie radzić dobrze i przechodzić nawet Piekielny dość sprawnie”, a zaraz potem: „ale to nie powinno być jakimiś funkcjami robione, że if boski ekwipunek to stwory słabsze tylko po prostu powinny być proporcjonalnie słabsze”. Chodzi o moderatora (poz. 263) i jego zgłoszenia z tego dnia (wyżej, „Labirynt: strażnik 2. poziomu znów do pokonania”, i niżej, „Labirynt: leczenie liczy się w połowie”).
+
+Od wersji 0.6.28 stwory mają 80%, a nie 40% siły z wersji 0.6.24 (wyżej, „Labirynt: stwory o 20% słabsze, nie o 60%”).
 
 1. **Zmiana.** Każdy stwór Labiryntu ma dla każdej drużyny 40% siły z wersji 0.6.24, w ciosie i w HP: zwykłe walki, silne komnaty, elity i strażnicy, na wszystkich poziomach, z towarzyszami i bez. W `data/labyrinth.json` trzy liczby siły na miarę drużyny (1253 A) są razy 0,4: `fit.share` 0,5 → 0,2, `fit.least` 1 → 0,4 i `fit.single.from` 3 → 1,2. Wtedy siła na miarę drużyny (`labyrinthFit`) i wolniejszy cios elity i strażnika (`singleBlows`) są dokładnie 0,4 dawnych dla każdej drużyny, także tej na dolnej granicy. Nie ma żadnej reguły zależnej od ekwipunku: Labirynt mierzy drużynę jak dotąd, więc lepszy ekwipunek dalej daje mocniejsze stwory, tylko wszystkie są o 60% słabsze. Plansza i walka liczą tak samo, więc obwódki dalej mówią prawdę. Nagrody i ekran bez zmian. Zmiana działa od razu, także w Labiryncie zaczętym tego dnia, bo siła na miarę drużyny liczy się przy każdym spojrzeniu na planszę i każdej walce.
 2. **Pierwsza wersja, której nie ma w grze.** Wcześniej tego dnia powstała granica siły stworów (`fit.most` 4: drużyna zmierzona silniej trafia na te same stwory, więc lepszy ekwipunek daje łatwiejszy Labirynt). Była tylko na wersji testowej. Autor odrzucił taki sposób („nie powinno być jakimiś funkcjami robione, że if boski ekwipunek to stwory słabsze”), więc zniknęła z kodu i z danych, a z nią jej warianty (granica 3 albo 5, siła do potęgi 0,6 albo 0,7).
