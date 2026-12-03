@@ -14,6 +14,7 @@ import { characterLook, portraitBox } from './cosmetics.js';
 import { streakSettled } from './daily-streak.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import { fxStreak } from './game-fx.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { systemPoints } from './quests.js';
@@ -199,8 +200,11 @@ async function take() {
   const data = await call('POST', '/api/winter');
   calendar = data.winter;
   showTab();
-  if (calendar) openWinter(calendar, take, noteOf(data.reward));
-  else closeSheet();
+  if (calendar) {
+    openWinter(calendar, take, noteOf(data.reward));
+    // Today's window lit, as the days in a row's (GAME_FX, game-fx.js).
+    fxStreak();
+  } else closeSheet();
 }
 
 // The window from the tab, with the calendar as it stands now.

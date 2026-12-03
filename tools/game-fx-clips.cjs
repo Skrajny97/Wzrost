@@ -23,6 +23,11 @@
 //                  wszystkie"
 //   quest-chest    the chests of the day, the week and the month
 //   streak         the reward of the 3rd, the 6th and the 7th day in a row
+//   achievement-claim  the achievements' window: a reward "Odbierz" twice,
+//                  then "Odbierz wszystkie" (the quests' effect, after
+//                  1468–1475)
+//   winter-take    today's window of Szczodre Gody's calendar taken twice
+//                  (the days in a row's effect; only in 1–24 December)
 //   boss-attack    "Atakuj" on the Postrach Krainy twice, then the blow that
 //                  fells it, each once its fight's playback is closed
 //   beast-attack   a Cios and a Podcięcie on the Bestia Gildii, then the Cios
@@ -367,6 +372,64 @@ const CLIPS = {
         if (!offered) {
           await tap(page, '.streak-tab');
           await page.locator('#sheet[open] .streak-days').waitFor({ timeout: 10000 });
+        }
+        await page.waitForTimeout(500);
+        rec.keep();
+        await page.waitForTimeout(600);
+        await tap(page, '#sheet[open] .sheet-body > .button--system, #sheet[open] .sheet-actions .button--system');
+        await page.waitForTimeout(2000);
+        rec.cut();
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(400);
+      }
+    },
+  },
+  // Every reward reached waiting again: the first waiting card brought to
+  // the middle of the window, claimed, twice; then all the rest at once.
+  'achievement-claim': {
+    page: '/#/postac',
+    ready: '.character-achievements',
+    prepare: () => sql(`UPDATE characters SET achievements = '{}' WHERE id = ${me}`),
+    async play(page, rec) {
+      await tap(page, '.character-achievements');
+      await page.locator('#sheet[open] .achievements').first().waitFor({ timeout: 10000 });
+      await page.waitForTimeout(800);
+      for (let round = 0; round < 2; round += 1) {
+        await page.locator('#sheet[open] .achievement--ready').first().evaluate((card) => card.scrollIntoView({ block: 'center' }));
+        await page.waitForTimeout(400);
+        rec.keep();
+        await page.waitForTimeout(600);
+        await tap(page, '#sheet[open] .achievement--ready .achievement-claim');
+        await page.waitForTimeout(2000);
+        rec.cut();
+      }
+      await page.locator('#sheet[open] .achievements-claim-all').evaluate((button) => button.scrollIntoView({ block: 'start' }));
+      await page.waitForTimeout(400);
+      rec.keep();
+      await page.waitForTimeout(600);
+      await tap(page, '#sheet[open] .achievements-claim-all');
+      await page.waitForTimeout(2400);
+      rec.cut();
+    },
+  },
+  // The calendar not taken yet (and the day's series taken, so that its
+  // window does not come first), opened by itself or from its tab.
+  'winter-take': {
+    page: '/#/postac',
+    ready: '.quest-button',
+    hidden: '.snowfall, .chat-bubble, .chat-bubble-bin { display: none !important; }',
+    async play(page, rec) {
+      for (let round = 0; round < 2; round += 1) {
+        sql(`UPDATE characters SET winter = NULL, streak_at = '${dayKey(0)}' WHERE id = ${me}`);
+        await reload(page, '.quest-button');
+        const offered = await page
+          .locator('#sheet[open] .winter-days')
+          .waitFor({ timeout: 4000 })
+          .then(() => true)
+          .catch(() => false);
+        if (!offered) {
+          await tap(page, '.winter-tab');
+          await page.locator('#sheet[open] .winter-days').waitFor({ timeout: 10000 });
         }
         await page.waitForTimeout(500);
         rec.keep();
