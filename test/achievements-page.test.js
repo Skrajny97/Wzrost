@@ -3,7 +3,8 @@
 // ręcznie do odebrania”; src/client/achievements.js, layout.js, state.js),
 // on just enough of a page (helpers/narrator-page.js): a goal reached waits
 // in the window with its reward and "Odbierz", and "Odbierz wszystkie (N)"
-// stands over the list while two or more wait; a claim sends the
+// stands over the list while one or more wait (from 0.6.33 one too; until
+// then two or more); a claim sends the
 // achievement, says what came and draws the window anew; one refused draws
 // it as the server has it. The dot lights "Osiągnięcia" and Postać in the
 // menu while one waits and goes out once all are claimed; the check of how
@@ -96,7 +97,7 @@ function postacTab() {
 }
 
 describe('the Osiągnięcia claimed by hand', () => {
-  test('a goal reached waits with its reward and „Odbierz”; „Odbierz wszystkie (2)” over the list while two wait', async () => {
+  test('a goal reached waits with its reward and „Odbierz”; „Odbierz wszystkie (N)” over the list while any wait', async () => {
     answers['/api/achievements'] = { achievements: windowOf([reached(FIRST), reached(SECOND), THIRD, claimed(FOURTH)]), achievementsWaiting: 2 };
     await achievements.showAchievements();
     assert.equal(dialog.open, true);
@@ -123,11 +124,16 @@ describe('the Osiągnięcia claimed by hand', () => {
     assert.ok(body[all].classList.contains('quest-claim'));
     assert.ok(body[all + 1].classList.contains('achievement-title-now'));
     assert.equal(page.state.achievementsWaiting, 2);
-    // One waiting: no "Odbierz wszystkie".
+    // One waiting: "Odbierz wszystkie (1)" at the top too, so no scrolling
+    // to its card (the author, 3.12.2026).
     answers['/api/achievements'] = { achievements: windowOf([reached(FIRST), THIRD]), achievementsWaiting: 1 };
     await achievements.showAchievements();
+    assert.deepEqual(buttonsIn(dialog), ['Odbierz wszystkie (1)', 'Odbierz']);
+    // None waiting: no "Odbierz wszystkie".
+    answers['/api/achievements'] = { achievements: windowOf([claimed(FIRST), THIRD]), achievementsWaiting: 0 };
+    await achievements.showAchievements();
     assert.deepEqual(withClass(dialog, 'achievements-claim-all'), []);
-    assert.deepEqual(buttonsIn(dialog), ['Odbierz']);
+    assert.deepEqual(buttonsIn(dialog), ['Noś ten tytuł']);
   });
 
   test('„Odbierz” sends the achievement, says what came with its title, and draws the window anew where it was', async () => {
@@ -146,7 +152,10 @@ describe('the Osiągnięcia claimed by hand', () => {
     assert.deepEqual(sent, [{ method: 'POST', path: '/api/achievements/claim', body: { id: 'first-step' } }]);
     assert.equal(page.toastBox.textContent, 'Osiągnięcie „Pierwszy krok”: tytuł „Krocząca” i 25 Punktów Czasu.');
     assert.deepEqual(cards().map(buttonsIn), [['Noś ten tytuł'], ['Odbierz'], []]);
-    assert.deepEqual(withClass(dialog, 'achievements-claim-all'), []);
+    assert.deepEqual(
+      withClass(dialog, 'achievements-claim-all').map((node) => node.textContent),
+      ['Odbierz wszystkie (1)'],
+    );
     assert.equal(dialog.scrollTop, 240);
     assert.equal(page.state.achievementsWaiting, 1);
   });
