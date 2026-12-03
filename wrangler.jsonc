@@ -120,6 +120,10 @@
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.
     "SIEGE_TUTORIAL": "on",
+    // "on": the effects of the Oblężenia's and the Podbój's actions
+    // (src/client/guild-fx.js; DECISIONS.md, "Efekty Oblężeń i Podboju:
+    // makieta"): a mock-up for the author, off until he accepts its clips.
+    "GUILD_FX": "",
     // "on": the Labirynt Systemu and the Rdzeń with its Artefakty
     // (src/server/labyrinth.js, src/server/core.js; 850–866), the Labirynt
     // tab of the Sala prób from character level 30. In the live game from
@@ -226,6 +230,9 @@
         "CONQUEST": "on",
         // The Oblężenie's tutorial, as in the game (1444, 1445).
         "SIEGE_TUTORIAL": "on",
+        // The effects of the Oblężenia and the Podbój, off as in the game
+        // until the author accepts their clips.
+        "GUILD_FX": "",
         // The Labirynt Systemu and the Rdzeń with its Artefakty, as in the
         // game (850–866).
         "LABYRINTH": "on",

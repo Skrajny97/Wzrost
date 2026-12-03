@@ -49,6 +49,8 @@ import { guildBoardArt, resourceArt } from './art.js';
 import { fill, h, icon, setTimer } from './dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatNumber, timeFormat } from './format.js';
 import { COURT_HEIGHT, COURT_WIDTH, FIELD_BOTTOM, FIELD_TOP, SIEGE_SECTIONS, fieldX, fieldY, hallOnField } from './guild-board-art.js';
+import { fxSiegeDonation, fxSiegeOrder, guildFxOn, watchSiegeNews } from './guild-fx.js';
+import { donationChange } from './guild-fx-plan.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { reorderable } from './reorder.js';
@@ -96,6 +98,9 @@ export function mountGuildSiege(container) {
   let side = null;
   // A fight played back now, stopped when the part goes.
   let watching = null;
+  // The effects of what came on the siege shown still waiting to come in
+  // sight (GUILD_FX, guild-fx.js), stopped when the page is drawn anew.
+  let news = null;
   const clocks = [];
   const body = h('div', { class: 'siege' }, h('section', { class: 'card' }, h('p', { class: 'muted', text: t('Wczytywanie…') })));
   container.append(body);
@@ -866,10 +871,17 @@ export function mountGuildSiege(container) {
           // What the server refuses (nothing, not a whole number) it says
           // itself; a donation goes only once the player confirms it.
           if (text && !(await confirmAction({ title: filled(words.confirmTitle, { name: machine.accusative }), text: filled(words.confirmText, { amounts: text }), confirmLabel: words.send }))) return;
+          // The machine before the donation, for its effect (GUILD_FX).
+          const before = guildFxOn() ? now()?.machines.find((one) => one.id === machine.id) : null;
           const answer = await call('POST', '/api/guild/siege/donate', { side, machine: machine.id, resources: amounts });
           closeSheet();
           show(answer);
           if (answer.text) toast(answer.text);
+          // The resources flying into the machine (GUILD_FX).
+          if (before) {
+            const after = now()?.machines.find((one) => one.id === machine.id);
+            fxSiegeDonation(body, { index: view.machines[side].findIndex((one) => one.id === machine.id), change: donationChange(before, after) });
+          }
         }),
     });
     openSheet(
@@ -1079,6 +1091,8 @@ export function mountGuildSiege(container) {
           closeSheet();
           show(answer);
           if (answer.text) toast(answer.text);
+          // The order's seal on its card and its section lit (GUILD_FX).
+          fxSiegeOrder(body, { section: chosen });
         }),
     });
     const wayButton = (one) =>
@@ -1145,7 +1159,15 @@ export function mountGuildSiege(container) {
 
   // --- The whole part. ----------------------------------------------------
 
+  // The page drawn anew, and the effects of what came on the siege shown
+  // since this device's last look at it (GUILD_FX, guild-fx.js).
   function render() {
+    paint();
+    news?.();
+    news = view.guild && guildFxOn() ? watchSiegeNews(body, { siege: now(), side, rings: view.rings.length }) : null;
+  }
+
+  function paint() {
     clocks.length = 0;
     if (!view.guild) {
       fill(body, h('section', { class: 'card' }, h('h2', { class: 'card-title', text: view.texts.title }), howItWorks(null, view.texts.how)));
@@ -1191,6 +1213,7 @@ export function mountGuildSiege(container) {
       gone = true;
       clearInterval(timer);
       watching?.stop();
+      news?.();
       body.remove();
     },
   };

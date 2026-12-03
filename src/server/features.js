@@ -40,6 +40,7 @@ let weeks = false;
 let guildWars = false;
 let guildBoard = false;
 let siegeTutorial = false;
+let guildFx = false;
 let payments = '';
 let paymentsForAuthors = false;
 let labyrinth = false;
@@ -66,6 +67,7 @@ export function readFeatures(env) {
   guildWars = env.GUILD_WARS === 'on';
   guildBoard = env.GUILD_BOARD === 'on';
   siegeTutorial = env.SIEGE_TUTORIAL === 'on';
+  guildFx = env.GUILD_FX === 'on';
   payments = typeof env.PAYMENTS === 'string' ? env.PAYMENTS.trim() : '';
   paymentsForAuthors = env.PAYMENTS_FOR === 'authors';
   labyrinth = env.LABYRINTH === 'on';
@@ -129,6 +131,13 @@ export const guildBoardOn = () => guildBoard;
 // only in a local run for now. Off, the Oblężenie has no tutorial and its
 // "Jak to działa?" no "Obejrzyj samouczek" (guild-siege.js).
 export const siegeTutorialOn = () => guildBoard && siegeTutorial;
+// The effects of the Oblężenia's and the Podbój's actions (src/client/
+// guild-fx.js; DECISIONS.md, "Efekty Oblężeń i Podboju: makieta"): the
+// order's seal, the gifts flying to a machine, the strikes on the guardian
+// and the lands taken, where the board is on and GUILD_FX is "on": a mock-up
+// for the author's review page, only in a local run for now. Off, the pages
+// play as before them, without an effect.
+export const guildFxOn = () => guildBoard && guildFx;
 // The guild wars' league (guild-wars.js) draws and fights its matches where
 // the wars are on and the Oblężenia Grodów (guild-siege.js, GUILD_BOARD) have
 // not taken its place (1382 A: „Oblężenia zastępują ligę wojen gildii”).
