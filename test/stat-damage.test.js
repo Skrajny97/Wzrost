@@ -36,6 +36,21 @@ const before = (() => {
   return buildContent(raw);
 })();
 
+// The game with the items the curves of statDamage were fitted to
+// (28.11.2026), up to Tier XII: Tier XIII (from class level 300,
+// 3.12.2026) came after, and its better weapon gives half its extra, as any
+// better weapon does (DECISIONS.md, „Tier XIII przedmiotów (3.12.2026)”).
+// With `share`, the share of the blow base from the stat.
+/** @param {number} [share] */
+const upToTierXii = (share) => {
+  const raw = loadData();
+  if (share !== undefined) raw.balance.combat.statDamage = { ...raw.balance.combat.statDamage, share };
+  raw['item-bases'] = raw['item-bases'].filter((/** @type {{ classLevel?: number }} */ base) => !((base.classLevel ?? 0) >= 300));
+  return buildContent(raw);
+};
+const fitted = upToTierXii();
+const fittedBefore = upToTierXii(0);
+
 /**
  * @param {{ character: Record<string, any>, equipped: Record<string, any>[] }} player
  * @param {Record<string, any>} game
@@ -107,18 +122,33 @@ describe('the blow base from the weapon and the main stat', () => {
     }
   });
 
-  test('the usual character of each class hits as before, within 4%, from the 50th level to the 400th', () => {
+  test('the usual character of each class hits as before, within 4%, from the 50th level to the 400th, with the items the curves were fitted to', () => {
     for (const level of [50, 100, 150, 200, 300, 400]) {
-      for (const cls of content.classes) {
+      for (const cls of fitted.classes) {
         let now = 0;
         let was = 0;
         for (let set = 0; set < GEAR_SETS; set++) {
-          const player = playerOf('realistic', cls.id, level, content, set);
-          now += blow(player, content);
-          was += blow(player, before);
+          const player = playerOf('realistic', cls.id, level, fitted, set);
+          now += blow(player, fitted);
+          was += blow(player, fittedBefore);
         }
         const change = now / was - 1;
         assert.ok(Math.abs(change) < 0.04, `${cls.id} at ${level}: ${(change * 100).toFixed(1)}%`);
+      }
+    }
+  });
+
+  test('Tier XIII: from the 325th level the usual character hits 8–22% harder than with Tier XII, its better weapon giving half its extra', () => {
+    for (const level of [325, 400, 500]) {
+      for (const cls of content.classes) {
+        let now = 0;
+        let xii = 0;
+        for (let set = 0; set < GEAR_SETS; set++) {
+          now += blow(playerOf('realistic', cls.id, level, content, set), content);
+          xii += blow(playerOf('realistic', cls.id, level, fitted, set), fitted);
+        }
+        const gain = now / xii - 1;
+        assert.ok(gain > 0.08 && gain < 0.22, `${cls.id} at ${level}: +${(gain * 100).toFixed(1)}%`);
       }
     }
   });
