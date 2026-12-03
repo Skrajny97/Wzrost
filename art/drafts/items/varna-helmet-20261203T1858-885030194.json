@@ -1,0 +1,14 @@
+{
+  "id": "varna-helmet",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the helmet of king wladyslaw of varna: a gleaming polished steel bascinet helmet with a pointed visor lowered over the face, a slim golden royal crown fixed around it, a tall white feather plume, an empty helmet with nobody wearing it, single inventory item icon",
+  "style": "src/client/art/items/wrymouth-helmet.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

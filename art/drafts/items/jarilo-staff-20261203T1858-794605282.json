@@ -1,0 +1,14 @@
+{
+  "id": "jarilo-staff",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the staff of jarilo, the slavic god of spring and the young sun: a tall staff of pale golden wood wreathed with red poppies and golden rye ears, crowned with a white horse head carved from bone inside a ring of bright sun rays, a warm glow, diagonal, single inventory item icon",
+  "style": "src/client/art/items/rod-staff.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

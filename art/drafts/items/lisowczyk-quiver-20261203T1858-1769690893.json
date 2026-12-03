@@ -1,0 +1,14 @@
+{
+  "id": "lisowczyk-quiver",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the quiver of a lisowczyk, a fierce polish light cavalryman: a long cavalry quiver of black leather covered with a grey wolf skin, studded with silver rivets, a white horsetail tassel hanging from it, arrows fletched with black and white feathers, single inventory item icon",
+  "style": "src/client/art/items/vyraj-quiver.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

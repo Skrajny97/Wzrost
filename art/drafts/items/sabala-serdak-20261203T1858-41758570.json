@@ -1,0 +1,14 @@
+{
+  "id": "sabala-serdak",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the serdak of sabala, the legendary highland storyteller of the tatra mountains: a short sleeveless highland vest of honey yellow sheepskin leather with curly white fleece edges, richly embroidered with bright red, green and blue flowers, small brass studs, single inventory item icon",
+  "style": "src/client/art/items/wernyhora-kaftan.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

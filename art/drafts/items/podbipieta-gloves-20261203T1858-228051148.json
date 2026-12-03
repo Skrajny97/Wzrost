@@ -1,0 +1,14 @@
+{
+  "id": "podbipieta-gloves",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the gauntlets of longinus podbipieta, the gentle giant knight of the trilogy: a pair of huge heavy plate gauntlets of polished bright steel with long flared cuffs edged with gold, three small crosses engraved on the cuffs, single inventory item icon",
+  "style": "src/client/art/items/kmicic-gloves.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

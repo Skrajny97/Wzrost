@@ -1,0 +1,14 @@
+{
+  "id": "wolodyjowski-sabre",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the sabre of michal wolodyjowski, the finest swordsman of the polish commonwealth: a long slender curved polish sabre with a gleaming blade of blued damascus steel inlaid with thin gold lines, a closed brass knuckle guard, a black leather grip with a small eagle head pommel, a cold blue glow, diagonal, single inventory item icon",
+  "style": "src/client/art/items/arkona-sword.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

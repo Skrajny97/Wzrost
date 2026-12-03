@@ -1,0 +1,14 @@
+{
+  "id": "kordecki-habit",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the habit of prior augustyn kordecki, the defender of the jasna gora monastery against the swedes: a long white monk's habit of the pauline order with a white hood and a short white cape, a black leather belt with a wooden rosary, a soft holy glow, single inventory item icon",
+  "style": "src/client/art/items/saint-florian-chasuble.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

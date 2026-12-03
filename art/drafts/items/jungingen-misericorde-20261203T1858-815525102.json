@@ -1,0 +1,14 @@
+{
+  "id": "jungingen-misericorde",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the misericorde of the grand master of the teutonic knights, taken as a trophy at grunwald: a long thin straight three-sided blade of dark steel, a small golden crossguard, a white enamelled grip and a round white pommel with a black cross, a cold grey glow, diagonal, single inventory item icon",
+  "style": "src/client/art/items/boruta-claw.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "polel-bow",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the bow of polel, the slavic god of friendship and twin brother of lel: a graceful bow of dark cherry wood carved with twining green ivy and small white lilies, a small silver star at each tip, a bowstring of shimmering pale moonlight, diagonal, single inventory item icon",
+  "style": "src/client/art/items/khors-bow.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

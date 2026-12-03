@@ -1,0 +1,14 @@
+{
+  "id": "water-of-life",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the water of life from slavic fairy tales that brings the dead back to life: a small teardrop shaped crystal phial hanging on a silver chain, filled with clear shining water, silver leaves around its neck, a soft white and golden glow, single inventory item icon",
+  "style": "src/client/art/items/thunderstone.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

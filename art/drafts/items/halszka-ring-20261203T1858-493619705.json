@@ -1,0 +1,14 @@
+{
+  "id": "halszka-ring",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the ring of halszka of ostrog, the richest heiress of the commonwealth: a broad golden ring set with a large square violet amethyst framed by small white diamonds, a faint violet glow, single inventory item icon",
+  "style": "src/client/art/items/snake-king-ring.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

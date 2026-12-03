@@ -1,0 +1,14 @@
+{
+  "id": "chodkiewicz-armor",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the armour of hetman jan karol chodkiewicz, the victor of kircholm: a heavy breastplate of dark blackened steel with a wide golden border and broad shoulder plates, a golden griffin on its chest, a dark red silk sash across it, a faint red glow, single inventory item icon",
+  "style": "src/client/art/items/bathory-armor.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

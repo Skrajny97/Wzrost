@@ -1,0 +1,14 @@
+{
+  "id": "vineta-shield",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the shield of vineta, the rich slavic city that sank into the baltic sea: a tall kite shield of sea green bronze encrusted with barnacles, small sea shells and pearls, a silver sunken tower in its centre, white foam along its rim, a soft blue green glow, single inventory item icon",
+  "style": "src/client/art/items/belobog-shield.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

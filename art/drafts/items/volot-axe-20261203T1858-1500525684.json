@@ -1,0 +1,14 @@
+{
+  "id": "volot-axe",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the axe of the volots, the ancient slavic giants who could crush hills: a colossal double-bladed axe of dark weathered bronze carved with primitive runes, a thick haft of black oak bound with iron rings, glowing orange cracks in the blades, diagonal, single inventory item icon",
+  "style": "src/client/art/items/siemowit-axe.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

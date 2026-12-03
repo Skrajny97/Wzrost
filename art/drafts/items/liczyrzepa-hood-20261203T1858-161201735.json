@@ -1,0 +1,14 @@
+{
+  "id": "liczyrzepa-hood",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the hood of liczyrzepa, the mischievous mountain spirit of the karkonosze: a long hood of deep forest green wool with ragged edges, trimmed with red fox fur, small sprigs of dwarf mountain pine and blue gentian flowers pinned to it, the inside of the hood dark and empty with no face, single inventory item icon",
+  "style": "src/client/art/items/volkhv-hood.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

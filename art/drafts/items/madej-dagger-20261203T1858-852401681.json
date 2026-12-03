@@ -1,0 +1,14 @@
+{
+  "id": "madej-dagger",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the dagger of madej, the most fearsome robber of polish legend: a heavy straight dagger with a broad blade of bright steel stained with dark rust red, a crossguard of black iron thorns, a grip wrapped with an iron chain, a faint crimson glow, diagonal, single inventory item icon",
+  "style": "src/client/art/items/chernobog-dagger.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

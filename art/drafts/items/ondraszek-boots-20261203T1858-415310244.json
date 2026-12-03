@@ -1,0 +1,14 @@
+{
+  "id": "ondraszek-boots",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the boots of ondraszek, the legendary robber hero of the silesian beskids: a pair of tall black leather boots with red woollen laces wound around the calves, small brass buckles and green tassels at the top, single inventory item icon",
+  "style": "src/client/art/items/pozvizd-boots.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

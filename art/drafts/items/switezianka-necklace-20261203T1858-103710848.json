@@ -1,0 +1,14 @@
+{
+  "id": "switezianka-necklace",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the necklace of switezianka, the water maiden of lake switez: a thin silver chain with small dark blue sapphire drops and a large round crystal pendant holding a tiny glowing lake under a full moon, a faint cold blue glow, single inventory item icon",
+  "style": "src/client/art/items/dzidzilela-necklace.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

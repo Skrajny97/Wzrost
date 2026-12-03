@@ -1,0 +1,14 @@
+{
+  "id": "kalisz-chalice",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the kalisz chalice, the oldest polish chalice from the twelfth century: a tall chalice of gilded silver with a wide cup engraved with small figures of saints under arches, a round knop on its stem and a broad round foot, a holy golden glow, single inventory item icon",
+  "style": "src/client/art/items/sigismund-bell.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

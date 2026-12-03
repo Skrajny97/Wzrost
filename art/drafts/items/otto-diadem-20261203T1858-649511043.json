@@ -1,0 +1,14 @@
+{
+  "id": "otto-diadem",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the diadem of emperor otto the third, given to boleslaw the brave at the congress of gniezno: a slim low imperial circlet of hinged golden plates set with blue sapphires and white pearls, with no points and no cross, a deep blue glow, single inventory item icon",
+  "style": "src/client/art/items/piast-crown.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
