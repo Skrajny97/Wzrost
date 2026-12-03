@@ -583,6 +583,23 @@ export function bestDeck(collection, content) {
   return { cards, short, missing: deckSize - cards.length };
 }
 
+// The deck a character with no whole deck of its own defends with at the
+// Arena's Karty (the author, 3.12.2026: „Niech osoby które nie grały nigdy w
+// karty na Arenie też grają tam w obronie … bronią choćby defaultową
+// talią”): the best deck (bestDeck) of its collection and a copy of each
+// card of the starter deck it lacks, so a whole one, 4/4/4, each card at
+// the level its copies give.
+/**
+ * @param {Map<string, number>} collection
+ * @param {Content} content
+ * @returns {{ id: string, level: number }[]}
+ */
+export function defenceDeck(collection, content) {
+  const pool = new Map([...collection].filter(([id, copies]) => isCard(id, content) && copies > 0));
+  for (const id of starterDeck(content)) if (!pool.has(id)) pool.set(id, 1);
+  return bestDeck(pool, content).cards.map((id) => ({ id, level: cardLevel(pool.get(id) ?? 1, content) }));
+}
+
 // --- Szczęsny --------------------------------------------------------------
 
 // Szczęsny's tiers (873 A), the first one first.

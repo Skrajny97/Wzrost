@@ -28,6 +28,7 @@ import {
   createRng,
   deckBlock,
   deckStrength,
+  defenceDeck,
   faintForfeit,
   firstWinCard,
   heroSkill,
@@ -215,6 +216,26 @@ describe('Talia Systemu: „Najlepsza możliwa” (27.11.2026)', () => {
     const fifth = [...strong].sort((a, b) => strengthOf(collection, b) - strengthOf(collection, a))[each];
     assert.ok(!best.cards.includes(fifth));
     assert.ok(ofType(best.cards, 'dexterity').every((id) => strengthOf(collection, id) < strengthOf(collection, fifth)));
+  });
+
+  test('a character with no deck defends at the Arena with the best of its collection and the starter deck (the author, 3.12.2026)', () => {
+    // No card at all: the starter deck, every card at the first level.
+    const none = defenceDeck(new Map(), content);
+    assert.deepEqual(none.map((card) => card.id).sort(), [...starterDeck(content)].sort());
+    assert.ok(none.every((card) => card.level === 1));
+    // Two strong cards of Siła, one of three copies: they take two of Siła's
+    // places, the starter's strongest two of Siła the other two, and the
+    // places of Zręczność and Magia stay the starter's.
+    const collection = collectionOf(['octopus', 3], 'heartwood');
+    const deck = defenceDeck(collection, content);
+    assert.equal(deck.length, rules.deckSize);
+    assert.equal(new Set(deck.map((card) => card.id)).size, rules.deckSize);
+    for (const type of rules.types) assert.equal(ofType(deck.map((card) => card.id), type.id).length, each, type.id);
+    assert.deepEqual(deck.find((card) => card.id === 'octopus'), { id: 'octopus', level: cardLevel(3, content) });
+    assert.deepEqual(deck.find((card) => card.id === 'heartwood'), { id: 'heartwood', level: 1 });
+    assert.deepEqual(ofType(deck.map((card) => card.id), 'dexterity').sort(), ofType(starterDeck(content), 'dexterity').sort());
+    // A card no longer of the game is left out.
+    assert.deepEqual(defenceDeck(collectionOf('no-such-card'), content), none);
   });
 
   test('a card\'s level counts, and of two cards as strong the rarer goes in, then the one of the higher level', () => {

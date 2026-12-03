@@ -3384,6 +3384,19 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Arena: każdy gracz broni się sam (3.12.2026, od 0.6.35)
+
+Autor: „Niech osoby które nie grały nigdy w karty na Arenie też grają tam w obronie z aktualną swoją talią, bo jest mało graczy. Niech automatycznie sie tam wyswietlają i bronią choćby defaultową talią. To samo reszta graczy na arenie zwykłej.”
+
+1. **Karty na Arenie.** Rywalem może być każda postać innego konta od poziomu Areny, także bez talii. Kto ma ułożoną talię, broni się nią, jak dotąd. Kto jej nie ma albo jego talia nie jest już cała, broni się najlepszą talią ze swojej kolekcji i talii startowej (`defenceDeck` w `src/engine/cards.js`, brakujący szczegół):
+    - gra dokłada do kolekcji po jednej sztuce każdej karty talii startowej, której postać nie ma, i wybiera z tego najlepszą talię 4/4/4, tak jak „Najlepsza możliwa” (`bestDeck`);
+    - postać bez żadnej karty broni się więc talią startową, z kartami na 1. poziomie, i kartą bohatera swojej klasy;
+    - tej talii gra nie zapisuje: postać dalej układa własną w Salonie Gier;
+    - gracz, który atakuje, nadal musi mieć ułożoną talię.
+2. **Pojedynki na Arenie** już tak działały: rywalem jest każda postać innego konta od poziomu Areny, także taka, która nigdy nie walczyła, i broni się swoim obecnym ekwipunkiem. Tu nic się nie zmienia.
+3. **Teksty.** „Na Arenie nie ma jeszcze rywali. Zajrzyj później.” bez „z ułożoną talią”. W zasadach Kart doszło zdanie: „Kto nie ułożył jeszcze talii, broni się najlepszymi kartami ze swojej kolekcji i talii startowej.” Po angielsku tak samo.
+4. **Pliki:** `src/engine/cards.js` (`defenceDeck`), `src/server/card-arena.js` (`decksOf` z obrońcami, `rivalCandidates` bez warunku talii), `data/settlement.json`, `data/en/settlement.json`. Testy: `test/cards.test.js` i `test/card-arena.test.js`.
+
 ## Tier XIII przedmiotów (3.12.2026)
 
 Autor: „Brakuje też kolejnych przedmiotów, co z tego że Tier XII sięga 500 poziomu skoro jest dostępny już od 250? Kolejne tiery jednak będziemy robić rak XIII - Dostępny od 300 XIV - Dostępny od 400 XV - Dostępny na 500 (na przyszłość) Zróbmy zatem Tier XIII najpierw żeby nadgonić temat”.

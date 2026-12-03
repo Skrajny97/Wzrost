@@ -44,6 +44,7 @@ import {
   cardSeasonFactor,
   classNameOf,
   deckBlock,
+  defenceDeck,
   deckStrength,
   deckTypeCounts,
   drawCardRivals,
@@ -89,8 +90,8 @@ function requireCardArena(row) {
 }
 
 // A character the Karty may offer as a rival to `row`'s, as the duels: of
-// another account, played or set aside, at the Arena's level at least (its
-// deck checked apart, decksOf).
+// another account, played or set aside, at the Arena's level at least,
+// with a deck of its own or none (it defends with defenceDeck then).
 const fairRival = (rival, row) => rival.user_id !== row.user_id && ['player', 'aside'].includes(rival.role) && rival.level >= unlockLevel();
 
 // Every request of the Karty first catches up with time, in one batch, as
@@ -134,8 +135,10 @@ async function recordOf(db, row, now) {
 // The decks of the characters `ids` as a match plays them: each its twelve
 // cards ({ id, level }, the level from the copies its character has), only
 // a whole one (deckBlock: twelve different cards of its collection, every
-// one still a card of the game).
-async function decksOf(db, ids) {
+// one still a card of the game). Those of `defenders` with no whole deck
+// defend with the one their collection and the starter deck give
+// (defenceDeck; the author, 3.12.2026), so every one of them has a deck.
+async function decksOf(db, ids, defenders = []) {
   const found = new Map();
   if (ids.length === 0) return found;
   const marks = ids.map(() => '?').join(', ');
@@ -163,19 +166,21 @@ async function decksOf(db, ids) {
       cards.map((id) => ({ id, level: cardLevel(collection.get(id), content()) })),
     );
   }
+  for (const id of defenders) if (!found.has(id)) found.set(id, defenceDeck(collections.get(id) ?? new Map(), content()));
   return found;
 }
 
-// The characters a rival is drawn from: those fair to `row` with a deck
-// saved, the nearest to `rating` first (one that never played has the start
-// rating), at most rivals.pool of them; among as near ones the order `seed`
-// gives, as in the duels.
+// The characters a rival is drawn from: those fair to `row`, with a deck
+// saved or not (the author, 3.12.2026: „Niech automatycznie sie tam
+// wyswietlają i bronią choćby defaultową talią”), the nearest to `rating`
+// first (one that never played has the start rating), at most rivals.pool
+// of them; among as near ones the order `seed` gives, as in the duels.
 async function rivalCandidates(db, row, rating, seed) {
   const { start } = rules().rating;
   const mix = 1 + (parseInt(seed.slice(0, 8), 16) % 999983);
   const { results } = await db
     .prepare(
-      `SELECT c.id, COALESCE(r.rating, ?) AS rating FROM characters c JOIN card_decks d ON d.character_id = c.id LEFT JOIN card_arena_ratings r ON r.character_id = c.id
+      `SELECT c.id, COALESCE(r.rating, ?) AS rating FROM characters c LEFT JOIN card_arena_ratings r ON r.character_id = c.id
        WHERE c.${OWN_CHARACTERS} AND c.user_id <> ? AND c.level >= ?
        ORDER BY ABS(COALESCE(r.rating, ?) - ?), (c.id * ?) % 1000003 LIMIT ?`,
     )
@@ -184,8 +189,8 @@ async function rivalCandidates(db, row, rating, seed) {
   return results;
 }
 
-// The rivals offered, as stored (ids), each read as it is now with its
-// deck; those no longer fair, or with no whole deck, left out.
+// The rivals offered, as stored (ids), each read as it is now with the deck
+// it defends with; those no longer fair left out.
 async function rivalsOf(db, row, record) {
   const ids = JSON.parse(record.rivals ?? '[]');
   if (ids.length === 0) return [];
@@ -194,10 +199,10 @@ async function rivalsOf(db, row, record) {
       .prepare(`SELECT c.*, COALESCE(r.rating, ?) AS card_rating FROM characters c LEFT JOIN card_arena_ratings r ON r.character_id = c.id WHERE c.id IN (${ids.map(() => '?').join(', ')})`)
       .bind(rules().rating.start, ...ids)
       .all(),
-    decksOf(db, ids),
+    decksOf(db, ids, ids),
   ]);
   return results
-    .filter((rival) => fairRival(rival, row) && decks.has(rival.id))
+    .filter((rival) => fairRival(rival, row))
     .map((rival) => ({ ...rival, deck: decks.get(rival.id) }))
     .sort((a, b) => b.card_rating - a.card_rating || a.id - b.id);
 }
@@ -420,7 +425,7 @@ export async function startCardArenaMatch(context) {
   if (await runningMatch(db, row.id)) throw new ApiError(409, 'match_running', texts().running);
   if (cardMatchesLeft(record, now, content()) <= 0) throw new ApiError(409, 'used', texts().used);
   if (!Number.isInteger(rivalId) || !JSON.parse(record.rivals).includes(rivalId)) throw new ApiError(409, 'gone', texts().gone);
-  const [decks, effects] = await Promise.all([decksOf(db, [row.id, rivalId]), effectDecksOf(db, [row.id, rivalId])]);
+  const [decks, effects] = await Promise.all([decksOf(db, [row.id, rivalId], [rivalId]), effectDecksOf(db, [row.id, rivalId])]);
   const mine = decks.get(row.id);
   if (!mine) throw new ApiError(409, 'no_deck', texts().noDeckPlay);
   const rival = await db
@@ -428,7 +433,7 @@ export async function startCardArenaMatch(context) {
     .bind(rules().rating.start, rivalId)
     .first();
   const theirs = decks.get(rivalId);
-  if (!rival || !fairRival(rival, row) || !theirs) throw new ApiError(409, 'gone', texts().gone);
+  if (!rival || !fairRival(rival, row)) throw new ApiError(409, 'gone', texts().gone);
   const stakes = cardRatingStakes(record.rating, rival.card_rating, content());
   // Both decks' effect cards (976, 977), the rival's played by the game.
   const state = newMatch(
