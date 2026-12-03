@@ -169,12 +169,15 @@ describe('against a Drużyna\'s players fighting together, from class level 250'
 });
 
 describe('half the rewards from class level 250, whatever the character\'s or the place\'s level', () => {
-  test('the Portale, the Wieże and the Labirynt pay by the class level of the character', () => {
+  test('the Wieże and the Labirynt pay by the class level of the character, and so do the Portale with their lateRewards on (since 1450 A, 3.12.2026, off: their whole loot)', () => {
     const { factor } = content.balance.rewards.lateRewards;
     const gold = portalById('gold', content);
+    const halved = { ...content, portals: { ...content.portals, lateRewards: true } };
+    const whole = { ...content, portals: { ...content.portals, lateRewards: false } };
     for (const stage of [40, 260]) {
-      const [low, high] = [portalAmount(gold, stage, false, content, 249), portalAmount(gold, stage, false, content, 250)];
+      const [low, high] = [portalAmount(gold, stage, false, halved, 249), portalAmount(gold, stage, false, halved, 250)];
       assert.ok(Math.abs(high - low * factor) <= 1, `stage ${stage}: ${low} → ${high}`);
+      assert.equal(portalAmount(gold, stage, false, whole, 250), portalAmount(gold, stage, false, whole, 249), `stage ${stage}`);
     }
     for (const floor of [3, 230]) assert.ok(Math.abs(towerGold(floor, content, 250) - towerGold(floor, content, 249) * factor) <= 1, `floor ${floor}`);
     for (const charLevel of [100, 260]) assert.ok(Math.abs(labyrinthGold(60, charLevel, content, 250) - labyrinthGold(60, charLevel, content, 249) * factor) <= 1, `labyrinth ${charLevel}`);

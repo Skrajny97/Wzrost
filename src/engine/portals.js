@@ -34,7 +34,7 @@ import { weekFactor, weekFighter } from './weeks.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, minLevel: number, maxLevel: number, encounters: { monsters: string[], weight?: number }[] } & Record<string, any>} Area An inner region (data/areas.json). */
-/** @typedef {{ id: string, name: string, loot: 'gold' | 'resource' | 'material' | 'part', resource?: string, part?: string, from?: 'place' | 'land' } & Record<string, any>} Portal A portal of data/portals.json. */
+/** @typedef {{ id: string, name: string, loot: 'gold' | 'resource' | 'material' | 'part', resource?: string, parts?: { from: number, part: string }[], from?: 'place' | 'land', piecesEvery?: number } & Record<string, any>} Portal A portal of data/portals.json. */
 /** @typedef {{ gold: number, resources: Record<string, number>, materials: Record<string, number>, parts: Record<string, number> }} Loot */
 /** @typedef {import('./rng.js').Rng} Rng */
 
@@ -76,18 +76,29 @@ export function portalArea(stage, content) {
 // together), the materials the creatures leave, and the parts the finds'
 // chests give when taken apart (salvageYield). `classLevel`: the class
 // level of the character it pays, a part of it from the late class levels
-// on (lateRewards); 0 pays it whole.
+// on (lateRewards); 0 pays it whole. With the portals' lateRewards false
+// (data/portals.json; 1450 A, 3.12.2026, a moderator at level 263: „Można
+// by portale bardziej dostosować do poziomu, bo na wysokim totalnie nic
+// nie dają”) it is whole at every class level: every amount of the portals
+// comes through here, those a page shows (portalAmount) and those paid
+// (portalLoot), so they stay the same.
 /**
  * @param {number} stage
  * @param {Content} content
  * @param {number} [classLevel]
  * @returns {{ gold: number, resources: number, materials: number, parts: number } & Record<string, any>}
  */
-export const portalExpected = (stage, content, classLevel = 0) => expectedExploration(portalArea(stage, content), stage, content.portals.lootMinutes, content, classLevel);
+export const portalExpected = (stage, content, classLevel = 0) =>
+  expectedExploration(portalArea(stage, content), stage, content.portals.lootMinutes, content, content.portals.lateRewards === false ? 0 : classLevel);
 
 // How much a portal pays on `stage`: its part of portalExpected, in whole
-// pieces, at least one, firstWinMultiplier times as much at the stage's
-// first win; `classLevel` as in portalExpected.
+// pieces, firstWinMultiplier times as much at the stage's first win, at
+// least one, and with piecesEvery (the Portal Materiałów, 1452 A,
+// 3.12.2026) at least one more for every piecesEvery stages: 45 minutes of
+// an exploration leave fewer than one and a half pieces of materials on
+// every stage, so it paid one on each of them, from 1 to 500, and with 100
+// it pays two from stage 100, three from 200, up to six on stage 500.
+// `classLevel` as in portalExpected.
 /**
  * @param {Portal} portal
  * @param {number} stage
@@ -99,7 +110,26 @@ export const portalExpected = (stage, content, classLevel = 0) => expectedExplor
 export function portalAmount(portal, stage, first, content, classLevel = 0) {
   const expected = portalExpected(stage, content, classLevel);
   const value = { gold: expected.gold, resource: expected.resources, material: expected.materials, part: expected.parts }[portal.loot];
-  return Math.max(1, Math.round(value * (first ? content.portals.firstWinMultiplier : 1)));
+  const least = 1 + (portal.piecesEvery ? Math.floor(stage / portal.piecesEvery) : 0);
+  return Math.max(least, Math.round(value * (first ? content.portals.firstWinMultiplier : 1)));
+}
+
+// The part a Portal Części pays on `stage`, as the rarity its pieces start
+// from: that of the last of its parts whose stage `from` it has reached (a
+// part of materials.json), none for the other portals. With 1451 A
+// (3.12.2026) ścinki up to stage 149, rzemienie from 150 and okucia from
+// 300; before it ścinki on every stage, so from stage 50 to 500 the same
+// rarities.
+/**
+ * @param {Portal} portal
+ * @param {number} stage
+ * @param {Content} content
+ * @returns {Record<string, any> | null}
+ */
+export function portalPart(portal, stage, content) {
+  if (!portal.parts) return null;
+  const step = portal.parts.filter((one) => one.from <= stage).at(-1) ?? portal.parts[0];
+  return content.partsById[step.part];
 }
 
 // The places the Portal Materiałów's pieces on `stage` come from: with
@@ -128,7 +158,8 @@ export function portalPlaces(portal, stage, content) {
 
 // The odds of the rarities one piece a Portal Materiałów or a Portal
 // Części pays on `stage` comes out at, as portalLoot draws it, by rarity
-// id (tools/loot-flow.mjs counts with them); none for the other portals.
+// id (tools/loot-flow.mjs counts with them): a part from the stage's part
+// (portalPart) up; none for the other portals.
 /**
  * @param {Portal} portal
  * @param {number} stage
@@ -143,7 +174,7 @@ export function portalPieceOdds(portal, stage, content) {
     for (const place of places) for (const [id, share] of Object.entries(placeMaterialOdds(place, stage, content))) odds[id] = (odds[id] ?? 0) + share / places.length;
     return odds;
   }
-  if (portal.loot === 'part') return raisedOdds(content.partsById[String(portal.part)].rarity, rarityUpChances(stage, content), content);
+  if (portal.loot === 'part') return raisedOdds(/** @type {Record<string, any>} */ (portalPart(portal, stage, content)).rarity, rarityUpChances(stage, content), content);
   return {};
 }
 
@@ -155,13 +186,13 @@ export function portalPieceOdds(portal, stage, content) {
 // fights leave its material (placeMaterial in hunt.js: a common pelt
 // oftener than a rare feather; until 1.12.2026 each creature alike, so a
 // place's rarer creatures came as often as its common ones; until
-// 2.12.2026 of the stage's place alone), the Portal Części pieces of its
-// part; a material or a part, piece by piece, is now and then rarer, as the
-// explorations' finds at the stage's level (rarityUpChances). A fight's
-// loot takes the week of its entry (`week`, weeks.js): its share more (or
-// less) of a Portal Złota's gold and a Portal Materiałów's pieces, made
-// whole with the loot's draws; a sweep, no fight, keeps the stage's loot as
-// it is. `classLevel` as in portalExpected.
+// 2.12.2026 of the stage's place alone), the Portal Części pieces of the
+// stage's part (portalPart); a material or a part, piece by piece, is now
+// and then rarer, as the explorations' finds at the stage's level
+// (rarityUpChances). A fight's loot takes the week of its entry (`week`,
+// weeks.js): its share more (or less) of a Portal Złota's gold and a Portal
+// Materiałów's pieces, made whole with the loot's draws; a sweep, no fight,
+// keeps the stage's loot as it is. `classLevel` as in portalExpected.
 /**
  * @param {Portal} portal
  * @param {number} stage
@@ -198,7 +229,7 @@ export function portalLoot(portal, stage, first, rng, content, week = null, clas
     }
     return loot;
   }
-  const base = content.partsById[String(portal.part)];
+  const base = /** @type {Record<string, any>} */ (portalPart(portal, stage, content));
   for (let i = 0; i < pieces; i++) {
     const id = content.partsByRarity[raise(base.rarity)]?.id ?? base.id;
     loot.parts[id] = (loot.parts[id] ?? 0) + 1;

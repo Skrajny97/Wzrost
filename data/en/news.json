@@ -1764,6 +1764,10 @@
     "0.6.18": {
       "title": "Version 0.6.18",
       "body": "- The narrator's new lines about your guild's fort now have a voice."
+    },
+    "0.6.19": {
+      "title": "Version 0.6.19",
+      "body": "- From class level 250, the Portals give their full loot instead of half. For example, sweeping stage 263 of the Gold Portal now gives 2,663 gold instead of 1,332.\n- The Parts Portal gives Straps from stage 150 and Fittings from stage 300. Each piece can still come out rarer.\n- The Material Portal gives one more material every 100 stages: two per sweep from stage 100, three from 200 and so on, up to six on stage 500."
     }
   }
 }

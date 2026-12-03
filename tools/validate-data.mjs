@@ -2281,8 +2281,10 @@ function checkTowers(data) {
 }
 
 // The Portale Systemu (src/engine/portals.js): each portal has an id of
-// its own and pays what it says: gold alone, or a camp resource or a part
-// that exists, or materials, from where (from) only of a portal of materials.
+// its own and pays what it says: gold alone, or a camp resource that
+// exists, or parts that exist, by stage (parts: the first from stage 1,
+// each next from a higher one, 1451 A), or materials, from where (from) and
+// how many at least (piecesEvery, 1452 A) only of a portal of materials.
 function checkPortals(data) {
   const errors = [];
   const resources = new Set(data.resources.map((resource) => resource.id));
@@ -2292,8 +2294,11 @@ function checkPortals(data) {
     if (ids.has(portal.id)) errors.push(`portals.json: portal ${portal.id} jest dwa razy`);
     ids.add(portal.id);
     if ((portal.loot === 'resource') !== (portal.resource !== undefined) || (portal.resource !== undefined && !resources.has(portal.resource))) errors.push(`portals.json: portal ${portal.id}: zasób tylko w portalu zasobu, i znany`);
-    if ((portal.loot === 'part') !== (portal.part !== undefined) || (portal.part !== undefined && !parts.has(portal.part))) errors.push(`portals.json: portal ${portal.id}: część tylko w portalu części, i znana`);
+    const steps = portal.parts ?? [];
+    if ((portal.loot === 'part') !== (portal.parts !== undefined) || steps.some((step) => !parts.has(step.part))) errors.push(`portals.json: portal ${portal.id}: części tylko w portalu części, i znane`);
+    if (steps.length > 0 && (steps[0].from !== 1 || steps.some((step, index) => index > 0 && step.from <= steps[index - 1].from))) errors.push(`portals.json: portal ${portal.id}: pierwsza część od stopnia 1, każda następna od wyższego`);
     if (portal.from !== undefined && portal.loot !== 'material') errors.push(`portals.json: portal ${portal.id}: from tylko w portalu materiałów`);
+    if (portal.piecesEvery !== undefined && portal.loot !== 'material') errors.push(`portals.json: portal ${portal.id}: piecesEvery tylko w portalu materiałów`);
   }
   return errors;
 }
