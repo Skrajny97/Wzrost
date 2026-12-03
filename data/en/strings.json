@@ -181,6 +181,8 @@
   "z {max}": "of {max}",
   "Najwyższy poziom.": "Highest level.",
   "Do następnego poziomu: {time} {work}.": "To the next level: {time} of {work}.",
+  "Mechanika Gildii: praca w profesjach trwa o {share}% krócej.": "Guild Mechanics: profession work takes {share}% less time.",
+  "Mechanika Gildii skraca tę pracę o {share}%: potrwa {time} zamiast {full}.": "Guild Mechanics shortens this work by {share}%: it takes {time} instead of {full}.",
   "Tej pracy nie da się już dokończyć. Zabrane rzeczy wróciły.": "This work can no longer be finished. What it took has come back.",
   "Raport będzie gotowy o {time}. Do tego czasu rozbuduj obóz albo sprawdź zadania.": "The report will be ready at {time}. Until then, build up the camp or check your quests.",
   "Zbieranie zakończone: {herbs}, {time}.": "Gathering finished: {herbs}, {time}.",

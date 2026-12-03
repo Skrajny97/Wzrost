@@ -461,6 +461,9 @@ describe('the Laboratorium Gildii through the API, the board on', () => {
     const work = await first("SELECT a.minutes, a.started_at, a.ends_at FROM activities a JOIN characters c ON c.id = a.character_id WHERE c.name = 'Druh'");
     assert.equal(work.minutes, 100);
     assert.equal(work.ends_at - work.started_at, 90 * 60000);
+    // The page told how much sooner, for the Profesje's screens (0.6.27).
+    assert.equal(started.data.character.professions.haste, 0.1);
+    assert.deepEqual([started.data.character.activity.minutes, started.data.character.activity.endsAt - started.data.character.activity.startedAt], [100, 90 * 60000]);
     // Half of its wait gone: half of its potions made, half of its minutes.
     await run('UPDATE activities SET started_at = started_at - ?, ends_at = ends_at - ?', 45 * 60000, 45 * 60000);
     const stopped = await as('druh', 'POST', '/api/hunts/cancel');
