@@ -23,260 +23,67 @@
 //   the damage over it and its bar draining; a territory taken: its banner
 //   dropping onto it in gold and its place on the map lit; an echo broken
 //   in a duel: cut and greyed, or lit in blue where it stood; a chest of a
-//   hold opened: the chest bursting with what it held.
+//   hold opened: the chest bursting with what it held;
+// - a donation to a technology of the Laboratorium (guild-seat.js), as to
+//   a machine: its gold and resource flying into its bars, a level it
+//   completed lit in gold and its words stamped in (the author, 3.12.2026:
+//   „trzeba dodać tę samą co do wpłat na machiny to do technologii w
+//   laboratorium”; DECISIONS.md, "Efekty w innych modułach", 1).
 // Everything is drawn in code (CSS, the Web Animations API and the card
-// game's specks, cards-fx.js) with the game's own pictures. With the game's
-// animations off ("Animacje", motion.js) none plays: the page shows at once
-// how things stand.
+// game's specks, cards-fx.js) with the game's own pictures, the tools of it
+// shared with the other modules' effects (fx-kit.js, game-fx.js). With the
+// game's animations off ("Animacje", motion.js) none plays: the page shows
+// at once how things stand.
 
 import { goldArt, herbSprite, landBannerArt, materialSprite, mineralSprite, pantrySprite, resourceArt, scrollArt } from './art.js';
-import { createRun, createSparks } from './cards-fx.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import {
+  EASE_OUT,
+  FLIGHT,
+  GLOWS,
+  RESOURCE_SPECKS,
+  SPECKS,
+  after,
+  bringIntoSight,
+  countTo,
+  cut,
+  drainBar,
+  dropChest,
+  endSparks,
+  fillBars,
+  floatNumber,
+  flyBits,
+  glideIntoSight,
+  glow,
+  goldBurst,
+  hide,
+  percent,
+  pin,
+  play,
+  put,
+  readMark,
+  ring,
+  screenRoom,
+  shake,
+  spot,
+  stamp,
+  sweep,
+  swell,
+  unhide,
+  whole,
+  writeMark,
+} from './fx-kit.js';
 import { SIEGE_SECTIONS } from './guild-board-art.js';
 import { chestPieces, sameMark, siegeMark, siegeNews } from './guild-fx-plan.js';
 import { motionOn } from './motion.js';
 import { state } from './state.js';
 
-const EASE_OUT = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
-const EASE_IN = 'cubic-bezier(0.5, 0, 0.75, 0)';
-// The specks' colours, the game's own (styles.css: --gold, --system,
-// --danger, --leaf, the card game's dust).
-const SPECKS = {
-  gold: ['#fff6d8', '#f7d36a', '#d9b45a'],
-  system: ['#d6f6fa', '#8fe3ef', '#4fa7b5'],
-  hit: ['#fff6d8', '#ffd27a', '#ef9a85', '#c8553d'],
-  leaf: ['#e4f2c9', '#a7c47f', '#6f8f4b'],
-  dust: ['#c9c1b0', '#9b9384', '#6f685b'],
-};
-// The glows round a thing lit, in the same colours.
-const GLOWS = { gold: '247, 211, 106', system: '143, 227, 239', danger: '239, 154, 133', leaf: '167, 196, 127' };
-// The specks of a resource given to a machine, in its colour.
-const RESOURCE_SPECKS = { wood: ['#f0c58a', '#d9a86a', '#a0703c'], stone: ['#ece6d8', '#c9c1b0', '#9b9384'], 'iron-ore': ['#f3b48a', '#e0a37a', '#b5653a'] };
-// How long a donation's resources fly before they land in their bars.
-const FLIGHT = 420;
 const SECTION_IDS = Object.keys(SIEGE_SECTIONS);
 const NEWS_KEY = 'insight-guild-fx-siege-';
 
 export const guildFxOn = () => Boolean(state.content?.guildFx);
 const moving = () => guildFxOn() && motionOn();
-
-// --- The tools ---------------------------------------------------------------
-
-// The hosts of the effects under way: a card that stands in the page's flow
-// is placed relative for their layer while one plays, and only then.
-const hosts = new WeakMap();
-function hold(host) {
-  const held = hosts.get(host) ?? { count: 0, placed: false };
-  if (held.count === 0) held.placed = getComputedStyle(host).position === 'static';
-  if (held.placed) host.classList.add('gfx-host');
-  held.count += 1;
-  hosts.set(host, held);
-  return () => {
-    held.count -= 1;
-    if (held.count === 0 && held.placed) host.classList.remove('gfx-host');
-  };
-}
-
-// An effect over `host`: a layer clipped by it for the specks and marks,
-// gone with them once the effect ends.
-async function play(host, effect) {
-  if (!host?.isConnected) return;
-  const run = createRun();
-  const release = hold(host);
-  const layer = h('div', { class: 'gfx-layer', 'aria-hidden': 'true' });
-  host.append(layer);
-  const sparks = createSparks(layer);
-  try {
-    await effect({ run, layer, sparks });
-  } catch {
-    // An effect never stops the game.
-  } finally {
-    sparks.stop();
-    run.close();
-    layer.remove();
-    release();
-  }
-}
-
-// The middle of `element` in `layer`'s pixels, and its size.
-function spot(element, layer) {
-  const box = element.getBoundingClientRect();
-  const origin = layer.getBoundingClientRect();
-  return { x: box.left - origin.left + box.width / 2, y: box.top - origin.top + box.height / 2, width: box.width, height: box.height };
-}
-
-// A thing of the effect's own in the layer, its middle at `at`.
-function put(layer, element, at) {
-  element.style.left = `${Math.round(at.x)}px`;
-  element.style.top = `${Math.round(at.y)}px`;
-  layer.append(element);
-  return element;
-}
-
-// A ring spreading from `at` and fading.
-function ring(run, layer, at, tone, size, { delay = 0, grow = 2 } = {}) {
-  const element = put(layer, h('span', { class: `gfx-ring gfx-ring--${tone}` }), at);
-  element.style.width = `${Math.round(size)}px`;
-  element.style.height = `${Math.round(size)}px`;
-  return run.animate(element, [{ opacity: 0.95, transform: 'scale(0.35)' }, { opacity: 0, transform: `scale(${grow})` }], { duration: 560, delay, easing: EASE_OUT, fill: 'both' });
-}
-
-// A thing shaken on the spot.
-function shake(run, element, power, { duration = 380, delay = 0 } = {}) {
-  const p = power;
-  return run.animate(
-    element,
-    [{ translate: '0 0' }, { translate: `${-p}px 0` }, { translate: `${p}px ${-p / 3}px` }, { translate: `${-p * 0.6}px 0` }, { translate: `${p * 0.35}px 0` }, { translate: '0 0' }],
-    { duration, delay, easing: 'linear' },
-  );
-}
-
-// Something done `ms` from now, unless the effect was cut short meanwhile.
-const after = (run, ms, then) => run.wait(ms).then(() => !run.skipped && then());
-
-// A thing lit round its edge for a moment.
-function glow(run, element, tone, duration = 700, { delay = 0 } = {}) {
-  const rgb = GLOWS[tone];
-  return run.animate(
-    element,
-    [{ boxShadow: `0 0 0 0 rgba(${rgb}, 0)` }, { boxShadow: `0 0 0 2px rgba(${rgb}, 0.95), 0 0 14px rgba(${rgb}, 0.65)`, offset: 0.25 }, { boxShadow: `0 0 0 0 rgba(${rgb}, 0)` }],
-    { duration, delay, easing: EASE_OUT },
-  );
-}
-
-// A thing swelling for a moment about its middle (or about `origin`, as a
-// title along its card's left edge), over the transform it already has (a
-// field's tag stands centred on its point by one).
-function swell(run, element, peak, duration = 520, { origin = null } = {}) {
-  const base = getComputedStyle(element).transform;
-  const own = base && base !== 'none' ? `${base} ` : '';
-  const at = origin ? { transformOrigin: origin } : {};
-  return run.animate(
-    element,
-    [
-      { transform: `${own}scale(1)`, ...at },
-      { transform: `${own}scale(${peak})`, offset: 0.3, ...at },
-      { transform: `${own}scale(1)`, ...at },
-    ],
-    { duration, easing: EASE_OUT },
-  );
-}
-
-// A word or a sign stamped on: from big and clear down onto its place
-// (about its middle, or about `origin`, as a word at its card's right
-// edge, which grows from there inwards).
-function stamp(run, element, { delay = 0, from = 1.8, duration = 460, origin = null } = {}) {
-  const at = origin ? { transformOrigin: origin } : {};
-  return run.animate(element, [{ opacity: 0, scale: from, ...at }, { opacity: 1, scale: 0.9, offset: 0.65, ...at }, { opacity: 1, scale: 1, ...at }], { duration, delay, easing: EASE_IN, fill: 'backwards' });
-}
-
-// A number of the effect's rising `rise` pixels over `at` and fading, kept
-// inside the layer at its biggest; `at` may be worked out from that width.
-function floatNumber(run, layer, at, text, tone, { rise = 32 } = {}) {
-  const number = h('span', { class: `gfx-number gfx-number--${tone}`, text });
-  layer.append(number);
-  const width = number.offsetWidth * 1.25;
-  const where = typeof at === 'function' ? at(width) : at;
-  const half = width / 2 + 4;
-  put(layer, number, { x: Math.min(Math.max(where.x, half), layer.clientWidth - half), y: where.y });
-  const up = (share) => `${-Math.round(rise * share)}px`;
-  return run.animate(
-    number,
-    [
-      { opacity: 0, transform: 'translateY(6px) scale(0.6)' },
-      { opacity: 1, transform: `translateY(${up(0.31)}) scale(1.25)`, offset: 0.18 },
-      { opacity: 1, transform: `translateY(${up(0.62)}) scale(1)`, offset: 0.65 },
-      { opacity: 0, transform: `translateY(${up(1)}) scale(1)` },
-    ],
-    { duration: 1150, easing: EASE_OUT, fill: 'both' },
-  );
-}
-
-// A blade's cut drawn across `at` at `angle` degrees, `double` for two
-// parallel cuts (never a cross: that is the mark of a fallen unit,
-// arena-fx.js).
-function cut(run, layer, at, { length, angle, tone, double = false }) {
-  const lines = double ? [-4, 4] : [0];
-  return lines.map((shift, index) => {
-    const line = put(layer, h('span', { class: `gfx-cut gfx-cut--${tone}` }), { x: at.x, y: at.y + shift });
-    line.style.width = `${Math.round(length)}px`;
-    line.style.rotate = `${angle}deg`;
-    return run.animate(
-      line,
-      [
-        { clipPath: 'inset(0 100% 0 0)', opacity: 1 },
-        { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.35 },
-        { clipPath: 'inset(0 0 0 0)', opacity: 0 },
-      ],
-      { duration: 480, delay: index * 60, easing: EASE_OUT, fill: 'both' },
-    );
-  });
-}
-
-// A light passing over `box` (in the layer) from left to right.
-function sweep(run, layer, box, tone, { delay = 0 } = {}) {
-  const light = h('span', { class: `gfx-sweep gfx-sweep--${tone}` });
-  light.style.left = `${Math.round(box.x - box.width / 2)}px`;
-  light.style.top = `${Math.round(box.y - box.height / 2)}px`;
-  light.style.width = `${Math.round(box.width)}px`;
-  light.style.height = `${Math.round(box.height)}px`;
-  layer.append(light);
-  return run.animate(light, [{ backgroundPosition: '-100% 0' }, { backgroundPosition: '200% 0' }], { duration: 760, delay, easing: 'ease-in-out', fill: 'both' });
-}
-
-// Bits flying in an arc from `from` to `to` (in the layer), one after the
-// other, as a donation's resources go into its machine.
-function flyBits(run, layer, from, to, colors, count) {
-  return Array.from({ length: count }, (unused, index) => {
-    const bit = put(layer, h('span', { class: 'gfx-bit' }), from);
-    bit.style.background = colors[index % colors.length];
-    const dx = to.x - from.x + ((index % 3) - 1) * 4;
-    const dy = to.y - from.y + ((index % 2) * 2 - 1) * 3;
-    const lift = -22 - (index % 3) * 8;
-    return run.animate(
-      bit,
-      [
-        { opacity: 0, transform: 'translate(0, 0) scale(0.6)' },
-        { opacity: 1, transform: `translate(${dx * 0.45}px, ${dy * 0.45 + lift}px) scale(1.1)`, offset: 0.45 },
-        { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(0.8)`, offset: 0.92 },
-        { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(0.4)` },
-      ],
-      { duration: 560, delay: index * 55, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'both' },
-    );
-  });
-}
-
-// A number in a text counted from `from` to `to`, as a bar moves.
-function countTo(run, element, from, to, { duration, delay = 0, format }) {
-  if (!element) return;
-  const start = performance.now() + delay;
-  const end = format(to);
-  let frame = requestAnimationFrame(function step(time) {
-    const progress = Math.max(0, Math.min(1, (time - start) / duration));
-    element.textContent = format(from + (to - from) * (1 - (1 - progress) ** 2));
-    frame = progress < 1 && !run.skipped ? requestAnimationFrame(step) : 0;
-    if (!frame) element.textContent = end;
-  });
-  run.later(() => {
-    cancelAnimationFrame(frame);
-    element.textContent = end;
-  });
-}
-
-const percent = (value) => `${Math.round(value * 100)}%`;
-
-// A thing brought into sight before its effect where it lies outside it
-// (a territory's second copy further down its sheet): in the middle of the
-// sheet, or of the screen between the top bar and the menu at the bottom.
-function bringIntoSight(element) {
-  const box = element.getBoundingClientRect();
-  const sheet = element.closest('dialog');
-  const room = sheet ? null : screenRoom();
-  const top = sheet ? sheet.getBoundingClientRect().top : room.top;
-  const bottom = sheet ? sheet.getBoundingClientRect().bottom : window.innerHeight - room.bottom;
-  if (box.top < top || box.bottom > bottom) element.scrollIntoView({ block: 'center' });
-}
 
 // --- The Oblężenie ---------------------------------------------------------
 
@@ -344,8 +151,8 @@ export function fxSiegeDonation(root, { index, change }) {
   play(card, async ({ run, layer, sparks }) => {
     const target = spot(box, layer);
     const button = row.querySelector('.siege-machine-donate');
-    const whole = spot(row, layer);
-    const source = button ? spot(button, layer) : { x: whole.x + whole.width / 2 - 32, y: target.y };
+    const across = spot(row, layer);
+    const source = button ? spot(button, layer) : { x: across.x + across.width / 2 - 32, y: target.y };
     const thunk = () => run.animate(box, [{ translate: '0 0' }, { translate: '0 3px', offset: 0.3 }, { translate: '0 -1px', offset: 0.65 }, { translate: '0 0' }], { duration: 360, easing: EASE_OUT });
     if (change.built) {
       const chip = row.querySelector('.siege-machine-state');
@@ -354,44 +161,45 @@ export function fxSiegeDonation(root, { index, change }) {
       flyBits(run, layer, source, target, colors.length > 0 ? colors : SPECKS.gold, 10);
       await run.wait(FLIGHT);
       thunk();
-      run.animate(
-        box,
-        [
-          { scale: 1, boxShadow: `0 0 0 0 rgba(${GLOWS.gold}, 0)` },
-          { scale: 1.2, boxShadow: `0 0 0 2px rgba(${GLOWS.gold}, 0.95), 0 0 18px rgba(${GLOWS.gold}, 0.7)`, offset: 0.35 },
-          { scale: 1, boxShadow: `0 0 0 0 rgba(${GLOWS.gold}, 0)` },
-        ],
-        { duration: 900, easing: EASE_OUT },
-      );
-      ring(run, layer, target, 'gold', target.width, { grow: 2.4 });
-      ring(run, layer, target, 'gold', target.width, { grow: 2.4, delay: 220 });
-      sparks.burst({ x: target.x, y: target.y, count: 26, colors: SPECKS.gold, angle: -Math.PI / 2, spread: Math.PI / 1.4, speed: [80, 210], life: [420, 760], sizes: [2, 3.5], gravity: 260 });
-      sweep(run, layer, spot(row, layer), 'gold', { delay: 120 });
+      goldPop(run, box, 900);
+      goldBurst(run, layer, sparks, target, spot(row, layer));
       await run.wait(1000);
       return;
     }
     const meters = [...row.querySelectorAll('.siege-machine-meter')];
-    const ends = [];
-    for (const one of change.resources) {
-      const meter = meters[one.index];
-      const bar = meter?.querySelector('.meter-fill');
-      const track = meter?.querySelector('.meter-track');
-      if (!bar || !track) continue;
-      const line = spot(track, layer);
-      const colors = RESOURCE_SPECKS[one.resource] ?? SPECKS.gold;
-      flyBits(run, layer, source, { x: line.x - line.width / 2 + line.width * one.from, y: line.y }, colors, 6);
-      run.animate(bar, [{ width: percent(one.from), filter: 'brightness(1)' }, { width: percent(one.to), filter: 'brightness(1.9)', offset: 0.75 }, { width: percent(one.to), filter: 'brightness(1)' }], { duration: 780, delay: FLIGHT, easing: EASE_OUT, fill: 'backwards' });
-      countTo(run, meter.querySelector('.meter-value'), one.have.from, one.have.to, { duration: 700, delay: FLIGHT, format: (value) => `${formatNumber(Math.round(value))} / ${formatNumber(one.need)}` });
-      ends.push({ x: line.x - line.width / 2 + line.width * one.to, y: line.y, colors });
-    }
+    const bars = change.resources
+      .map((one) => {
+        const meter = meters[one.index];
+        const fill = meter?.querySelector('.meter-fill');
+        const track = meter?.querySelector('.meter-track');
+        if (!fill || !track) return null;
+        const format = (value) => `${formatNumber(Math.round(value))} / ${formatNumber(one.need)}`;
+        return { track, fill, value: meter.querySelector('.meter-value'), from: one.from, to: one.to, have: one.have, format, colors: RESOURCE_SPECKS[one.resource] ?? SPECKS.gold };
+      })
+      .filter(Boolean);
+    const ends = fillBars(run, layer, source, bars);
     const chip = row.querySelector('.siege-machine-state');
     if (chip) run.animate(chip, [{ scale: 1 }, { scale: 1.16, offset: 0.4 }, { scale: 1 }], { duration: 420, delay: FLIGHT + 300, easing: EASE_OUT });
     await run.wait(FLIGHT);
     thunk();
     await run.wait(380);
-    for (const end of ends) sparks.burst({ x: end.x, y: end.y, count: 12, colors: end.colors, angle: -Math.PI / 2, spread: Math.PI / 2.4, speed: [40, 120], life: [300, 560], sizes: [1.5, 3], gravity: 220 });
+    endSparks(sparks, ends);
     await run.wait(700);
   });
+}
+
+// A thing a donation finished swelling for a moment, lit in gold round its
+// edge (`delay` after the effect's start).
+function goldPop(run, element, duration, { delay = 0 } = {}) {
+  return run.animate(
+    element,
+    [
+      { scale: 1, boxShadow: `0 0 0 0 rgba(${GLOWS.gold}, 0)` },
+      { scale: 1.2, boxShadow: `0 0 0 2px rgba(${GLOWS.gold}, 0.95), 0 0 18px rgba(${GLOWS.gold}, 0.7)`, offset: 0.35 },
+      { scale: 1, boxShadow: `0 0 0 0 rgba(${GLOWS.gold}, 0)` },
+    ],
+    { duration, delay, easing: EASE_OUT },
+  );
 }
 
 // What came on the siege shown since this device's last look at it, each
@@ -472,21 +280,6 @@ export function watchSiegeNews(root, { siege, side, rings }) {
   return () => stops.forEach((stop) => stop());
 }
 
-// The part of the screen the page shows in: under the top bar and, on a
-// phone, over the menu fixed at the screen's foot (CSS pixels off its top
-// and bottom).
-function screenRoom() {
-  const bar = document.querySelector('#topbar');
-  const top = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0;
-  const menu = [...document.querySelectorAll('.nav')].find((one) => !one.hidden && getComputedStyle(one).position === 'fixed' && one.getBoundingClientRect().top > window.innerHeight / 2);
-  const bottom = menu ? Math.max(0, Math.round(window.innerHeight - menu.getBoundingClientRect().top)) : 0;
-  return { top, bottom };
-}
-
-// A thing hidden till its effect draws it, and shown again.
-const hide = (element) => element && (element.style.opacity = '0');
-const unhide = (element) => element && (element.style.opacity = '');
-
 // The crosses of the rings fallen since (by their numbers).
 const crosses = (root, numbers) => numbers.map((number) => root.querySelectorAll('.siege-rings .siege-ring')[number - 1]?.querySelector('svg')).filter(Boolean);
 
@@ -502,22 +295,6 @@ function sectionsAt(root, rows, when) {
     const number = tag.querySelector('.siege-tag-percent');
     if (number) number.textContent = `${Math.round(row[when])}%`;
     if (row.outcome === 'broken') (when === 'from' ? hide : unhide)(tag.querySelector('.siege-tag-state'));
-  }
-}
-
-function readMark(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null');
-  } catch {
-    return null;
-  }
-}
-
-function writeMark(key, mark) {
-  try {
-    localStorage.setItem(key, JSON.stringify(mark));
-  } catch {
-    // Without storage the news play on every look.
   }
 }
 
@@ -629,7 +406,7 @@ function fxEnd(root, outcome) {
     if (title) swell(run, title, outcome === 'win' ? 1.1 : 1.05, 620, { origin: 'left center' });
     if (outcome === 'win') {
       glow(run, card, 'gold', 1200);
-      sweep(run, layer, { x: layer.clientWidth / 2, y: layer.clientHeight / 2, width: layer.clientWidth, height: layer.clientHeight }, 'gold', { delay: 120 });
+      sweep(run, layer, whole(layer), 'gold', { delay: 120 });
     }
     outcomeSpecks(layer, sparks, outcome, title ? spot(title, layer) : { y: 24 });
     await run.wait(1300);
@@ -683,22 +460,7 @@ function fxStrike(copy, effect) {
   const HIT = 120;
   play(copy, async ({ run, layer, sparks }) => {
     const at = spot(art, layer);
-    const bar = copy.querySelector('.conquest-bar .meter-fill');
-    const track = copy.querySelector('.conquest-bar .meter-track');
-    if (bar && track && effect.from > effect.to) {
-      // What the strike took off, lit, fading as the bar drains to it.
-      const line = spot(track, layer);
-      const lost = put(layer, h('span', { class: 'gfx-lost' }), { x: line.x - line.width / 2 + line.width * effect.to, y: line.y - line.height / 2 });
-      lost.style.width = `${Math.max(2, Math.round(line.width * (effect.from - effect.to)))}px`;
-      lost.style.height = `${Math.round(line.height)}px`;
-      run.animate(lost, [{ opacity: 0 }, { opacity: 0.95, offset: 0.08 }, { opacity: 0.95, offset: 0.35 }, { opacity: 0 }], { duration: 900, delay: HIT, easing: 'ease-out', fill: 'both' });
-      run.animate(bar, [{ width: percent(effect.from) }, { width: percent(effect.from), offset: 0.25 }, { width: percent(effect.to) }], { duration: 900, delay: HIT, easing: EASE_OUT, fill: 'backwards' });
-      // Its HP counted down with it, in the line as the page words it.
-      const value = copy.querySelector('.conquest-bar .meter-value');
-      const now = formatNumber(effect.hp.to);
-      const words = value?.textContent ?? '';
-      if (words.includes(now)) countTo(run, value, effect.hp.from, effect.hp.to, { duration: 680, delay: HIT + 225, format: (hp) => words.replace(now, formatNumber(Math.round(hp))) });
-    }
+    drainBar(run, layer, copy.querySelector('.conquest-bar'), effect, { delay: HIT });
     const mark = undercut && copy.querySelector('.guild-undercut--own');
     if (mark) stamp(run, mark, { delay: HIT + 380, from: 1.4 });
     cut(run, layer, at, { length: at.width * 1.35, angle: undercut ? 14 : -40, tone: undercut ? 'system' : 'gold', double: undercut });
@@ -766,7 +528,7 @@ function fxCapture(copy) {
     ring(run, layer, place, 'gold', 44, { grow: 2.6, delay: 200 });
     sparks.burst({ x: place.x, y: place.y + 12, count: 24, colors: SPECKS.gold, angle: -Math.PI / 2, spread: Math.PI / 1.5, speed: [70, 190], life: [420, 760], sizes: [2, 3.5], gravity: 280 });
     glow(run, copy, 'gold', 1100);
-    sweep(run, layer, { x: layer.clientWidth / 2, y: layer.clientHeight / 2, width: layer.clientWidth, height: layer.clientHeight }, 'gold', { delay: 100 });
+    sweep(run, layer, whole(layer), 'gold', { delay: 100 });
     await run.wait(1100);
   });
 }
@@ -854,26 +616,9 @@ export function fxConquestChest(root, goods) {
   play(card, async ({ run, layer, sparks }) => {
     const head = spot(title, layer);
     const at = { x: Math.round(layer.clientWidth * 0.72), y: head.y - 2 };
-    const chest = put(layer, h('span', { class: 'gfx-chest' }, materialSprite('chest') ?? icon('pouch', { size: 28 })), at);
+    const opening = dropChest(run, layer, sparks, at);
     run.animate(line, [{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 420, delay: 760, easing: EASE_OUT, fill: 'backwards' });
-    run.animate(
-      chest,
-      [
-        { opacity: 0, transform: 'translateY(-26px) scale(0.7)' },
-        { opacity: 1, transform: 'translateY(0) scale(1) rotate(0deg)', offset: 0.22 },
-        { transform: 'translateY(0) scale(1) rotate(-9deg)', offset: 0.32 },
-        { transform: 'translateY(0) scale(1) rotate(8deg)', offset: 0.42 },
-        { transform: 'translateY(0) scale(1) rotate(-6deg)', offset: 0.5 },
-        { transform: 'translateY(0) scale(1) rotate(0deg)', offset: 0.56 },
-        { opacity: 1, transform: 'translateY(0) scale(1.3) rotate(0deg)', offset: 0.64 },
-        { opacity: 1, transform: 'translateY(0) scale(1) rotate(0deg)', offset: 0.74 },
-        { opacity: 0, transform: 'translateY(0) scale(1) rotate(0deg)' },
-      ],
-      { duration: 1500, easing: 'ease-out', fill: 'both' },
-    );
-    await run.wait(900);
-    ring(run, layer, at, 'gold', 40, { grow: 2.6 });
-    sparks.burst({ x: at.x, y: at.y, count: 26, colors: SPECKS.gold, angle: -Math.PI / 2, spread: Math.PI / 1.6, speed: [80, 200], life: [380, 700], sizes: [2, 3.5], gravity: 300 });
+    await opening;
     // The pieces fan out along the title's line, past its words, where they
     // cover nothing.
     const pieces = chestPieces(goods);
@@ -901,5 +646,119 @@ export function fxConquestChest(root, goods) {
       );
     });
     await run.wait(1000 + pieces.length * 70);
+  });
+}
+
+// --- The Laboratorium ------------------------------------------------------
+
+// A donation to the technology `id` of the Laboratorium (`change`,
+// technologyChange; `collected`, the words of a bar's number, "{collected}
+// z {cost}"; `tapped`, where "Wpłać" stood on the screen, for a donation
+// that took the technology to its top level and its bars away), as a
+// machine's (fxSiegeDonation): its gold and resource flying in an arc from
+// "Wpłać" into their bars, each bar growing from where it stood, its number
+// counted up and sparks at its new end. A level the donation completed:
+// the bars filled to their end, then the technology lit in gold (two rings
+// and gold sparks over its bars, a light across them, its icon swelling),
+// the next level's "Zbiórka na … poziom" and its level's line stamped in
+// like a machine's "Gotowa", and its bars filling anew from nothing to what
+// was carried over. Its top level: the gold flying into its words of the
+// top, which burst in gold and stamp in. Where its bars lie outside the
+// screen, the page glides to them first, the bars held as they stood.
+export function fxLabDonation(root, { id, change, collected, tapped = null }) {
+  if (!moving() || !change) return;
+  const card = root.querySelector(`#${CSS.escape(`guild-seat-${id}-title`)}`)?.closest('.guild-seat-building');
+  const target = change.top ? card?.querySelector('.guild-seat-top') : card?.querySelector('.guild-seat-progress');
+  if (!card || !target) return;
+  const words = (value, need) => collected.replace('{collected}', formatNumber(Math.round(value))).replace('{cost}', formatNumber(need));
+  const colors = (kind) => (kind === 'gold' ? SPECKS.gold : (RESOURCE_SPECKS[change.resource] ?? SPECKS.dust));
+  play(card, { clip: true }, async ({ run, layer, sparks }) => {
+    const send = card.querySelector('.guild-seat-send');
+    const line = card.querySelector('.fold-part-line');
+    const icon = card.querySelector('.fold-part-art');
+    const subtitle = change.top ? null : target.querySelector('.guild-subtitle');
+    const meters = change.top
+      ? []
+      : change.bars
+          .map((bar) => {
+            const meter = card.querySelector(`.guild-seat-meter--${bar.kind}`);
+            const fill = meter?.querySelector('.meter-fill');
+            const track = meter?.querySelector('.meter-track');
+            const value = meter?.querySelector('.meter-value');
+            return fill && track ? { bar, fill, track, value, now: value?.textContent } : null;
+          })
+          .filter(Boolean);
+    // The numbers as they stand now at the end, whatever counted them last.
+    for (const { value, now } of meters) if (value) run.later(() => (value.textContent = now));
+    // As things stood before the donation, while the page glides to them:
+    // the bars and their numbers, and the words a level reached brings.
+    const bars = meters.map(({ bar, fill, value }) => {
+      if (value) value.textContent = words(bar.have.from, bar.need);
+      return pin(run, fill, { width: percent(bar.from) });
+    });
+    const stamped = change.raised ? [pin(run, change.top ? target : subtitle, { opacity: 0 }), pin(run, line, { opacity: 0 })] : [];
+    await glideIntoSight(target, { then: send });
+    const box = spot(target, layer);
+    const origin = layer.getBoundingClientRect();
+    const source = send
+      ? spot(send, layer)
+      : tapped
+        ? { x: Math.min(Math.max(tapped.x - origin.left, 12), layer.clientWidth - 12), y: Math.min(Math.max(tapped.y - origin.top, 12), layer.clientHeight - 12) }
+        : { x: box.x, y: layer.clientHeight - 16 };
+    if (change.top) {
+      // Its top: the gold into its words of the top, stamped in.
+      stamped.forEach((release) => release());
+      stamp(run, target, { delay: FLIGHT + 160, from: 1.25, origin: 'left center' });
+      if (line) stamp(run, line, { delay: FLIGHT + 300, from: 1.2, origin: 'left center' });
+      flyBits(run, layer, source, box, [...SPECKS.gold, ...colors('resource')], 10);
+      await run.wait(FLIGHT);
+      if (icon) goldPop(run, icon, 900);
+      goldBurst(run, layer, sparks, { ...box, width: Math.min(box.height * 2, 56) }, box);
+      await run.wait(1000);
+      return;
+    }
+    bars.forEach((release) => release());
+    const filled = fillBars(
+      run,
+      layer,
+      source,
+      meters.map(({ bar, fill, track, value }) => ({
+        track,
+        fill,
+        value,
+        from: bar.from,
+        to: bar.to,
+        have: bar.have,
+        bits: bar.fed,
+        colors: colors(bar.kind),
+        format: (number) => words(number, bar.need),
+        // A level completed: to the end a little quicker, held there.
+        ...(change.raised && { duration: 560, hold: true }),
+      })),
+    );
+    if (!change.raised) {
+      await run.wait(FLIGHT + 380);
+      endSparks(sparks, filled);
+      await run.wait(700);
+      return;
+    }
+    // Filled to their end: the level reached, in gold, its words stamped
+    // in as the bars fill anew from nothing.
+    await run.wait(FLIGHT + 420);
+    const ys = meters.map(({ track }) => spot(track, layer).y);
+    const middle = { x: box.x, y: ys.length > 0 ? (Math.min(...ys) + Math.max(...ys)) / 2 : box.y, width: 48, height: 48 };
+    goldBurst(run, layer, sparks, middle, box);
+    if (icon) goldPop(run, icon, 900);
+    await run.wait(180);
+    stamped.forEach((release) => release());
+    if (subtitle) stamp(run, subtitle, { from: 1.5, origin: 'left center' });
+    if (line) stamp(run, line, { from: 1.2, delay: 80, origin: 'left center' });
+    meters.forEach(({ bar, fill, value }, index) => {
+      filled[index].animation?.cancel();
+      if (!bar.anew) return;
+      run.animate(fill, [{ width: '0%' }, { width: percent(bar.anew.to) }], { duration: 480, easing: EASE_OUT });
+      countTo(run, value, 0, bar.anew.have.to, { duration: 440, format: (number) => words(number, bar.anew.need) });
+    });
+    await run.wait(900);
   });
 }
