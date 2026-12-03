@@ -2285,6 +2285,11 @@
       "id": "0.6.33",
       "title": "Wersja 0.6.33",
       "body": "- Osiągnięcia: „Odbierz wszystkie” stoi na górze okna już wtedy, gdy czeka jedna nagroda, więc nie trzeba przewijać do jej karty."
+    },
+    {
+      "id": "0.6.34",
+      "title": "Wersja 0.6.34",
+      "body": "- Tier XIII przedmiotów: 22 nowe przedmioty od 500. poziomu klasy, po jednym w każdej rodzinie, m.in. Szabla Wołodyjowskiego, Łuk Polela, Tarcza Winety, Szata Białej Damy i Żywa woda.\n- Postaciom z klasą na 500. poziomie dają je skrzynia tygodniowa, handlarz, Salon Gier, Wieże, Bestia, Wyprawa Gildii i wojna gildii. Na wyprawach zaczną wypadać, a ich wzory dojdą do Rzemiosła i Jubilerstwa, gdy przyjdzie kolejna kraina (poz. 426–500).\n- Encyklopedia pokazuje Tier XIII z zestawami i skrzynią za pełny zestaw."
     }
   ]
 }

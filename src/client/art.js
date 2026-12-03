@@ -375,7 +375,7 @@ export const SPRITES = {
       'arkona-sword', 'siemowit-axe', 'chernobog-dagger', 'khors-bow', 'rod-staff', 'sigismund-bell', 'belobog-shield', 'vyraj-quiver', 'boruta-claw', 'rozhanitsy-spindle', 'volkhv-hood',
       'wrymouth-helmet', 'wernyhora-kaftan', 'bathory-armor', 'vila-robe', 'piast-crown', 'saint-florian-chasuble', 'kmicic-gloves', 'pozvizd-boots', 'dzidzilela-necklace', 'snake-king-ring', 'thunderstone',
       // The thirteenth bases, from class level 500 (1476, the author's picks).
-      'wolodyjowski-sabre', 'volot-axe', 'madej-dagger', 'polel-bow', 'kalisz-chalice', 'vineta-shield', 'lisowczyk-quiver', 'jungingen-misericorde', 'liczyrzepa-hood',
+      'wolodyjowski-sabre', 'volot-axe', 'madej-dagger', 'polel-bow', 'jarilo-staff', 'kalisz-chalice', 'vineta-shield', 'lisowczyk-quiver', 'jungingen-misericorde', 'kadlubek-chronicle', 'liczyrzepa-hood',
       'varna-helmet', 'sabala-serdak', 'chodkiewicz-armor', 'white-lady-robe', 'otto-diadem', 'kordecki-habit', 'podbipieta-gloves', 'ondraszek-boots', 'switezianka-necklace', 'halszka-ring', 'water-of-life',
     ],
   },
