@@ -48,12 +48,14 @@ describe('the achievements (1036)', () => {
     await call('POST', '/api/character', { cookie, body: { name: 'Wytrwała', classId: 'mage', appearance: 'female' } });
   });
 
-  test('87 in their groups, none reached at first, with the words of the counts that begin now', async () => {
+  test('86 in their groups, none reached at first, with the words of the counts that begin now', async () => {
     const { achievements, achievementsWaiting } = await look();
     // 24, Andrzejki's (1084 A), Nawia's explorer, the Kram Gildii's
     // Strażnik Sztandaru (1202 A), the 14 smaller ones of the Profesje
-    // (20.11.2026) and 45 of the other fields (0.6.26).
-    assert.equal(all(achievements).length, 87);
+    // (20.11.2026) and 45 of the other fields (0.6.26), without „Wojownik
+    // ligi”, retired on 3.12.2026.
+    assert.equal(all(achievements).length, 86);
+    assert.equal(find(achievements, 'league-warrior'), undefined);
     assert.equal(achievements.groups.find((group) => group.id === 'professions').list.length, 17);
     assert.ok(all(achievements).every((one) => !one.done && !one.ready));
     assert.deepEqual([achievements.waiting, achievementsWaiting], [0, 0]);
@@ -143,6 +145,29 @@ describe('the achievements (1036)', () => {
     assert.deepEqual(rest.data.claimed.map((one) => one.id), ['seasoned', 'hero']);
     assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + rewards(['seasoned', 'hero'], 'timePoints') });
     assert.equal((await claimAll()).data.error.code, 'nothing_to_claim');
+  });
+
+  // „Wojownik ligi” retired on 3.12.2026, since the Oblężenia took the
+  // league's place (the author: „to wywal zatem to osiągnięcie”): gone from
+  // the window of one who never claimed it, its count reached or not; kept,
+  // ticked, with its title, by one who did.
+  test('a retired achievement: gone where never claimed, kept with its title where claimed', async () => {
+    await set('feats = ?', JSON.stringify({ leagueWins: 30 }));
+    const gone = await look();
+    assert.equal(find(gone.achievements, 'league-warrior'), undefined);
+    assert.deepEqual([gone.achievements.waiting, gone.achievementsWaiting], [0, 0]);
+    assert.equal((await claim('league-warrior')).data.error.code, 'not_reached');
+    assert.equal((await claimAll()).data.error.code, 'nothing_to_claim');
+    assert.equal((await call('POST', '/api/achievements/title', { cookie, body: { id: 'league-warrior' } })).data.error.code, 'invalid_title');
+    await set("achievements = ?, title = 'league-warrior'", JSON.stringify({ 'league-warrior': 1763000000000 }));
+    const kept = await look();
+    assert.equal(all(kept.achievements).length, 87);
+    assert.deepEqual([find(kept.achievements, 'league-warrior').done, kept.achievements.worn, kept.achievements.wornId], [true, 'Wojowniczka Ligi', 'league-warrior']);
+    assert.equal((await call('GET', '/api/profile/Wytrwała', { cookie })).data.profile.title, 'Wojowniczka Ligi');
+    assert.equal((await claim('league-warrior')).data.error.code, 'claimed');
+    // Taken off, worn again.
+    await call('POST', '/api/achievements/title', { cookie, body: { id: null } });
+    assert.equal((await call('POST', '/api/achievements/title', { cookie, body: { id: 'league-warrior' } })).data.achievements.worn, 'Wojowniczka Ligi');
   });
 
   // The yellow dot on Postać and its "Osiągnięcia": how many wait, told by
