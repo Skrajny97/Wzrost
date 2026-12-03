@@ -63,13 +63,15 @@ export const titleOf = (one, appearance) => one.title[appearance === 'female' ? 
  * (`claimed`: those claimed, by id, with the moment; before 3.12.2026 the
  * rewards were given at a look at the window, and those given then count
  * as claimed). One whose count fell under its target again before its
- * claim, as the Arena's rating, waits for its goal again.
+ * claim, as the Arena's rating, waits for its goal again. A retired one
+ * (`retired`, „Wojownik ligi” since the Oblężenia took the league's place,
+ * 3.12.2026) waits never.
  * @param {Facts} facts
  * @param {Record<string, number>} claimed
  * @param {Content} content
  * @returns {Achievement[]}
  */
-export const waitingAchievements = (facts, claimed, content) => achievementList(content).filter((one) => !claimed[one.id] && achievementDone(one, facts));
+export const waitingAchievements = (facts, claimed, content) => achievementList(content).filter((one) => !one.retired && !claimed[one.id] && achievementDone(one, facts));
 
 /**
  * The title a character wears: its worn achievement's, once that is
@@ -107,11 +109,12 @@ export function achievementsView(facts, claimed, worn, appearance, content) {
     texts: { claimedAll: texts.claimedAll },
     waiting: waiting.size,
     worn: wornTitle(worn, claimed, appearance, content),
-    wornId: worn && claimed[worn] ? worn : null,
+    wornId: worn && claimed[worn] && achievementOf(worn, content) ? worn : null,
     groups: content.achievements.groups.map((/** @type {{ id: string, name: string, list: Achievement[] }} */ group) => ({
       id: group.id,
       name: group.name,
-      list: group.list.map((one) => {
+      // A retired one only where claimed, its title still worn (3.12.2026).
+      list: group.list.filter((one) => !one.retired || claimed[one.id]).map((one) => {
         const done = Boolean(claimed[one.id]);
         const ready = waiting.has(one.id);
         const bar = !done && !ready && shown[one.count] ? shown[one.count] : { count: done || ready ? one.target : achievementCount(one, facts), target: one.target };

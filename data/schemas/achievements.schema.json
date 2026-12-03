@@ -188,6 +188,10 @@
                   "type": "string",
                   "minLength": 1,
                   "description": "Profesja (id z professions.json) dla professionLevel."
+                },
+                "retired": {
+                  "const": true,
+                  "description": "Osiągnięcie wycofane: nie do zdobycia, widać je tylko u postaci, które je odebrały, i tylko one mogą nosić jego tytuł."
                 }
               }
             }

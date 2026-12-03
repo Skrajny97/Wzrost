@@ -2260,6 +2260,11 @@
       "id": "0.6.28",
       "title": "Wersja 0.6.28",
       "body": "- Labirynt: poprawka do zmiany z wersji 0.6.25. Stwory Labiryntu są teraz o 20% słabsze niż przed tamtą zmianą, a nie o 60%. Zmiana działa od razu, także w dzisiejszym Labiryncie."
+    },
+    {
+      "id": "0.6.29",
+      "title": "Wersja 0.6.29",
+      "body": "- Osiągnięcia: „Wojownik ligi” znika z listy, bo ligę gildii zastąpiły Oblężenia i nie da się go już zdobyć. Jeśli już je masz, zostaje u Ciebie razem z tytułem."
     }
   ]
 }
