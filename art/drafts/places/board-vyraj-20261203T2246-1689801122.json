@@ -1,0 +1,14 @@
+{
+  "id": "board-vyraj",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, top-down view straight from above of a soft meadow in a heavenly orchard: short green grass, scattered white and golden petals, a few fallen golden apples, small clover leaves, muted very dark palette of meadow green, gold and cream white, a faint pale strip of trampled ground across the middle dividing two halves, slightly darker edges, soft even dusk light, flat ground seen from above for a dim background behind game cards, very low contrast, no standing trees, no people, no animals, no weapons, no text, no border",
+  "style": "src/client/art/boards/arena-board.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
