@@ -1808,6 +1808,10 @@
     "0.6.29": {
       "title": "Version 0.6.29",
       "body": "- Achievements: “League Warrior” is gone from the list, as the Sieges took the guild league's place and it can no longer be earned. If you already have it, you keep it, with its title."
+    },
+    "0.6.30": {
+      "title": "Version 0.6.30",
+      "body": "- Crafting: in the Workshop you can now choose the item level, from the level of the pattern's Tier up to your character's level. It helps when you make items to sell to weaker characters, and a lower level takes fewer parts and resources. The slider shows once you untick “Craft items at the character's highest available level”.\n- Settlement: new orders for Workshop items take items from the level given in the order up."
     }
   }
 }

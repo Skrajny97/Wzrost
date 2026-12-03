@@ -21,6 +21,7 @@
 import { companionBust, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, professionSprite, scrollArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { materialIcon } from '../craft-table.js';
+import { patternCost } from '../craft-cost.js';
 import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { language, t } from '../i18n.js';
@@ -1255,12 +1256,23 @@ export function mountProfessions(container, { params, navigate }) {
     let pattern = known(slot).find((candidate) => candidate.id === craftChoice.pattern) ?? firstFor(slot);
     let rarity = rarities.find((candidate) => candidate.id === craftChoice.rarity) ?? rarities[0];
     let count = 1;
+    // The items' level: the character's own, or lower down to the pattern's
+    // Tier (the author, 3.12.2026); not kept for the next visit, so items
+    // come out at the character's level unless chosen.
+    let itemLevel = character.level;
+    // Ticked (as it starts), the items take the character's own level and
+    // the slider hides (the author, 3.12.2026: „Spraw by ten suwak poziomów
+    // można było ukryć jednym kliknięciem opcji…”); kept for the next visit.
+    const topLevel = () => craftChoice.topLevel !== false;
     const partCount = (id) => character.crafting.parts.find((part) => part.id === id)?.count ?? 0;
     const need = (resource) => resource.amount * rarity.step;
+    // What one item of the pattern takes at the items' level.
+    const costOf = () => patternCost(pattern, itemLevel, workshop.levelCost);
 
     const slotRow = h('div', { class: 'segmented workshop-slots', role: 'group', 'aria-label': t('Rodzaj przedmiotu') });
     const list = choiceList(t('Wzory'), { unknown: (count) => countOf(count, 'nieznany wzór', 'nieznane wzory', 'nieznanych wzorów') });
     const rarityRow = h('div', { class: 'workshop-rarities', role: 'group', 'aria-label': t('Rzadkość') });
+    const levelBox = h('div', { class: 'stack' });
     const picker = h('div', { class: 'stack' });
 
     const remember = () => {
@@ -1282,8 +1294,9 @@ export function mountProfessions(container, { params, navigate }) {
     // zalezna od czesci i materialow po prostu"); the bag's room does not
     // count, as they wait in the Przechowalnia (842).
     function affordable() {
-      const byParts = Math.floor(partCount(rarity.part.id) / pattern.parts);
-      const byResources = Math.min(...pattern.resources.map((resource) => Math.floor((character.resources[resource.id] ?? 0) / need(resource))));
+      const cost = costOf();
+      const byParts = Math.floor(partCount(rarity.part.id) / cost.parts);
+      const byResources = Math.min(...cost.resources.map((resource) => Math.floor((character.resources[resource.id] ?? 0) / need(resource))));
       return { byParts, byResources, most: Math.min(byParts, byResources) };
     }
 
@@ -1334,6 +1347,9 @@ export function mountProfessions(container, { params, navigate }) {
           }),
         ),
       );
+      const { least, most } = pattern.levels;
+      itemLevel = topLevel() ? most : Math.min(most, Math.max(least, itemLevel));
+      fill(levelBox, least < most ? levelChoice(least, most) : []);
       const plan = affordable();
       if (plan.most === 0) {
         fill(picker, shortage(plan));
@@ -1345,10 +1361,11 @@ export function mountProfessions(container, { params, navigate }) {
 
     // What one item still lacks, and where parts come from.
     function shortage({ byParts, byResources }) {
+      const cost = costOf();
       const lines = [];
-      if (byParts === 0) lines.push(t('Brakuje części: {name} (masz {have}, potrzeba {need}).', { name: rarity.part.name, have: formatNumber(partCount(rarity.part.id)), need: formatNumber(pattern.parts) }));
+      if (byParts === 0) lines.push(t('Brakuje części: {name} (masz {have}, potrzeba {need}).', { name: rarity.part.name, have: formatNumber(partCount(rarity.part.id)), need: formatNumber(cost.parts) }));
       if (byResources === 0) {
-        for (const resource of pattern.resources) {
+        for (const resource of cost.resources) {
           const have = character.resources[resource.id] ?? 0;
           if (have < need(resource)) lines.push(t('Brakuje zasobów: {name} (masz {have}, potrzeba {need}).', { name: resource.name, have: formatNumber(have), need: formatNumber(need(resource)) }));
         }
@@ -1357,6 +1374,64 @@ export function mountProfessions(container, { params, navigate }) {
         lines.map((text) => h('p', { class: 'herb-room herb-room--full', text })),
         byParts === 0 && h('p', { class: 'muted', text: t('Części zrobisz z materiałów na Stole rozbiórki albo kupisz w Skupie złomu.') }),
         byParts === 0 && h('a', { class: 'button button--world', href: TABLE, text: t('Do Stołu rozbiórki') }),
+      ];
+    }
+
+    // The box of the character's own level, and without it the slider.
+    function levelChoice(least, most) {
+      const box = h('input', {
+        type: 'checkbox',
+        id: 'craft-top-level',
+        class: 'avoid-rare-box',
+        checked: topLevel(),
+        onChange: () => choose(() => (craftChoice.topLevel = box.checked)),
+      });
+      return [
+        h('label', { class: 'avoid-rare', for: 'craft-top-level' }, box, h('span', { text: t('Wytwarzaj przedmioty na najwyższy dostępny poziom postaci') })),
+        !topLevel() && levelPicker(least, most),
+      ];
+    }
+
+    // A slider of the items' level, from the pattern's Tier to the
+    // character's own, with buttons for one level at a time; what an order
+    // takes and how many items it may have follow the level let go.
+    function levelPicker(least, most) {
+      const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
+      const slider = h('input', {
+        type: 'range',
+        class: 'duration-slider',
+        min: least,
+        max: most,
+        step: 1,
+        value: itemLevel,
+        'aria-label': t('Poziom przedmiotów'),
+        onInput: () => label(Number(slider.value)),
+        onChange: () => choose(() => (itemLevel = Number(slider.value))),
+      });
+      const stepButton = (sign, text) =>
+        h('button', {
+          type: 'button',
+          class: 'button button--world duration-step',
+          'aria-label': text,
+          text: sign < 0 ? '−' : '+',
+          disabled: sign < 0 ? itemLevel <= least : itemLevel >= most,
+          onClick: () => choose(() => (itemLevel = Math.min(most, Math.max(least, itemLevel + sign)))),
+        });
+      function label(level) {
+        value.textContent = t('poziom {level}', { level: formatNumber(level) });
+        slider.setAttribute('aria-valuetext', value.textContent);
+        slider.style.setProperty('--fill', `${((level - least) / (most - least)) * 100}%`);
+      }
+      label(itemLevel);
+      return [
+        h(
+          'div',
+          { class: 'duration-picker' },
+          h('p', { class: 'duration-head' }, h('span', { class: 'duration-title' }, t('Poziom przedmiotów')), value),
+          h('div', { class: 'duration-row' }, stepButton(-1, t('Niższy poziom')), slider, stepButton(1, t('Wyższy poziom'))),
+          h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: formatNumber(least) }), h('span', { text: formatNumber(most) })),
+        ),
+        h('p', { class: 'muted', text: t('Niższy poziom przyda się, gdy robisz przedmioty dla słabszych postaci. Taki wyrób zużywa mniej części i zasobów.') }),
       ];
     }
 
@@ -1399,7 +1474,8 @@ export function mountProfessions(container, { params, navigate }) {
         value.textContent = label;
         less.disabled = count === 1;
         more.disabled = count === most;
-        const used = [`${formatNumber(pattern.parts * count)} × ${rarity.part.name}`, ...pattern.resources.map((resource) => `${formatNumber(need(resource) * count)} × ${resource.name}`)];
+        const cost = costOf();
+        const used = [`${formatNumber(cost.parts * count)} × ${rarity.part.name}`, ...cost.resources.map((resource) => `${formatNumber(need(resource) * count)} × ${resource.name}`)];
         // The time of one item too, whatever the count (the author).
         const each = formatMinutes(workMinutes(1, rarity.itemMinutes));
         const time =
@@ -1417,7 +1493,7 @@ export function mountProfessions(container, { params, navigate }) {
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             remember();
-            await call('POST', '/api/professions/craft', { baseId: pattern.id, rarity: rarity.id, count, ...who.body() });
+            await call('POST', '/api/professions/craft', { baseId: pattern.id, rarity: rarity.id, count, level: itemLevel, ...who.body() });
             // The order's card is at the top, above the long form.
             window.scrollTo(0, 0);
           }),
@@ -1441,7 +1517,8 @@ export function mountProfessions(container, { params, navigate }) {
           }),
         h('p', { class: 'muted', text: upgradesText(workshop) }),
         h('p', { class: 'muted', text: luckText(workshop) }),
-        h('p', { class: 'muted', text: t('Przedmioty dostaną poziom postaci: {level}.', { level: formatNumber(character.level) }) }),
+        // With the slider out, its level is in it.
+        (pattern.levels.least === pattern.levels.most || topLevel()) && h('p', { class: 'muted', text: t('Przedmioty dostaną poziom postaci: {level}.', { level: formatNumber(character.level) }) }),
         h('p', {
           class: 'muted',
           text: character.professions.storage?.toBag
@@ -1463,6 +1540,7 @@ export function mountProfessions(container, { params, navigate }) {
       h('h3', { class: 'workshop-subtitle', text: t('Rzadkość') }),
       rarityRow,
       next && h('p', { class: 'muted', text: t('Następna rzadkość: {name}, od {level}. poziomu Rzemiosła.', { name: next.name, level: next.level }) }),
+      levelBox,
       picker,
     );
   }

@@ -17,6 +17,7 @@ import {
   addQuestProgress,
   craftCost,
   craftItems,
+  craftLevels,
   craftRarities,
   knowsPattern,
   orderMinutes,
@@ -146,20 +147,24 @@ export async function exchangeParts(context) {
 }
 
 // An order of items: a pattern the character knows, a rarity of its level
-// and what they take at the character's level, which is also the items'
-// level. The Bractwo Kowali shortens the work and adds to the luck of a
-// rarity up (590), the luck kept with the order.
+// and what they take at the items' level: the character's own, or with
+// `level` one chosen from the pattern's Tier up to it (craftLevels, the
+// author, 3.12.2026). The Bractwo Kowali shortens the work and adds to the
+// luck of a rarity up (590), the luck kept with the order.
 function itemOrder(row, level, body) {
   const base = typeof body.baseId === 'string' ? content().basesById[body.baseId] : undefined;
   const learned = JSON.parse(row.patterns ?? '[]');
   if (!base || !content().workshop.parts[base.slot] || !knowsPattern(base, level, learned, content())) throw new ApiError(400, 'unknown_pattern', 'Tego wzoru jeszcze nie znasz.');
   const rarity = craftRarities(level, content()).find((candidate) => candidate.id === body.rarity);
   if (!rarity) throw new ApiError(400, 'unknown_rarity', 'Tej rzadkości jeszcze nie wykonasz.');
+  const { least, most } = craftLevels(base, row.level);
+  const itemLevel = body.level ?? row.level;
+  if (!Number.isSafeInteger(itemLevel) || itemLevel < least || itemLevel > most) throw new ApiError(400, 'invalid_level', `Wybierz poziom przedmiotów od ${least} do ${most}.`);
   const luck = perkOf(row, 'workshopLuck');
   return {
-    cost: craftCost(base, rarity.id, body.count, row.level, content()),
+    cost: craftCost(base, rarity.id, body.count, itemLevel, content()),
     minutes: orderMinutes(body.count, rarity.id, level, content(), perkOf(row, 'workshopFaster')),
-    options: { base: base.id, rarity: rarity.id, level: row.level, ...(luck > 0 && { luck }) },
+    options: { base: base.id, rarity: rarity.id, level: itemLevel, ...(luck > 0 && { luck }) },
   };
 }
 

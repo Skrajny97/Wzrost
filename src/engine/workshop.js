@@ -223,6 +223,20 @@ export function slotParts(base, level, content) {
  */
 export const craftParts = (base, level, content) => slotParts(base, level, content) + Math.floor(level / content.workshop.partsLevelStep);
 
+// The item levels an order of a base may have: from its Tier's class level
+// (1 for Tier I) up to the character's own level, which is the default (the
+// author, 3.12.2026: „żeby poza tierem była opcja wybrania poziomu
+// przedmiotu (co pozwalałoby na sprzedaż później niższym poziomowo
+// postaciom)” and „by poziom przedmiotu nie był niższy niż poziom
+// wynikający z tieru przedmiotu”). A pattern of a Tier above the
+// character's level makes items of the character's level alone, as before.
+/**
+ * @param {Base} base
+ * @param {number} level the character's level
+ * @returns {{ least: number, most: number }}
+ */
+export const craftLevels = (base, level) => ({ least: Math.min(base.classLevel ?? 1, level), most: level });
+
 // What `count` items of a base and rarity at an item level take: the parts
 // of the rarity (craftParts), by id, and the camp's resources, by id: stone
 // per part of the slot (slotParts) and rarity step for anything, and as much

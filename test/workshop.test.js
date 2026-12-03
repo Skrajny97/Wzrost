@@ -11,6 +11,7 @@ import {
   craftChance,
   craftCost,
   craftItems,
+  craftLevels,
   craftLuck,
   craftParts,
   craftRarities,
@@ -46,6 +47,7 @@ import {
 } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
+import { patternCost } from '../src/client/craft-cost.js';
 
 const base = (id) => content.basesById[id];
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} ≠ ${expected}`);
@@ -125,6 +127,13 @@ describe('the Warsztat in the engine', () => {
       assert.ok(result.made, baseId);
       assert.deepEqual([result.item.base, result.item.level, result.item.crafted.rarity], [baseId, 360, 'common']);
     }
+  });
+
+  test('the items\' levels an order may have: from the Tier\'s class level up to the character\'s own, or that alone below the Tier (3.12.2026)', () => {
+    assert.deepEqual(craftLevels(base('sword'), 40), { least: 1, most: 40 });
+    assert.deepEqual(craftLevels(base('saber'), 40), { least: 25, most: 40 });
+    assert.deepEqual(craftLevels(base('saber'), 25), { least: 25, most: 25 });
+    assert.deepEqual(craftLevels(base('estoc'), 40), { least: 40, most: 40 });
   });
 
   test('the rarities open with the level: rare at 5, unique at 15 and divine at 80', () => {
@@ -430,9 +439,13 @@ describe('the Warsztat through the API', () => {
       // the level, with the resources of those parts.
       parts: swordCost.parts,
       resources: [
-        { id: 'stone', name: 'Kamień', amount: swordCost.stone },
-        { id: 'iron-ore', name: 'Ruda żelaza', amount: swordCost.ore },
+        { id: 'stone', name: 'Kamień', amount: swordCost.stone, perPart: 3 },
+        { id: 'iron-ore', name: 'Ruda żelaza', amount: swordCost.ore, perPart: 1 },
       ],
+      // The items' levels an order may have (3.12.2026) and the parts of
+      // the slot, for what one takes at another level.
+      levels: { least: 1, most: 15 },
+      slotParts: 6,
       // Its kind and classes, with the forms that wear it too (988).
       family: 'sword',
       classIds: ['warrior'],
@@ -441,6 +454,7 @@ describe('the Warsztat through the API', () => {
       classLevel: null,
     });
     assert.deepEqual(broadsword, { id: 'broadsword', level: 10, hidden: true, hint: 'Ukryte przez System do 10. poziomu Rzemiosła.' });
+    assert.deepEqual(workshop.levelCost, { fullCostLevel: content.workshop.fullCostLevel, partsLevelStep: content.workshop.partsLevelStep });
     assert.equal(workshop.slots[5].patterns[0].classNames, null);
     const [common, rare] = workshop.rarities;
     assert.deepEqual(common, { id: 'common', name: 'pospolity', color: '#9b9b9b', level: 1, step: 1, part: { id: 'scraps', name: 'Ścinki' }, chance: 1, itemMinutes: 30 });
@@ -500,6 +514,48 @@ describe('the Warsztat through the API', () => {
     const hunt = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 1 } });
     assert.equal(hunt.data.error.message, 'Postać wykonuje przedmioty. Poczekaj na koniec wyrobu.');
     assert.equal((await craft({ baseId: 'sword', rarity: 'common', count: 1 })).status, 409);
+  });
+
+  // The author, 3.12.2026: „żeby poza tierem była opcja wybrania poziomu
+  // przedmiotu (co pozwalałoby na sprzedaż później niższym poziomowo
+  // postaciom)” and „by poziom przedmiotu nie był niższy niż poziom
+  // wynikający z tieru przedmiotu”.
+  test('an order\'s items of a level chosen from the pattern\'s Tier up to the character\'s own, taking what that level takes', async () => {
+    await set(`level = 60, professions = '{"crafting":{"level":30,"xp":0}}', parts = '{"scraps":200}', resources = '{"wood":500,"stone":2000,"iron-ore":500}'`);
+    const { workshop } = (await character()).professions;
+    const pattern = (id) => workshop.slots.flatMap((slot) => slot.patterns).find((each) => each.id === id);
+    assert.deepEqual([pattern('sword').levels, pattern('saber').levels], [{ least: 1, most: 60 }, { least: 25, most: 60 }]);
+    // What the page counts for each level is what the order takes.
+    for (const each of workshop.slots.flatMap((slot) => slot.patterns).filter((one) => !one.hidden)) {
+      for (let level = each.levels.least; level <= each.levels.most; level++) {
+        const { parts, resources } = craftCost(base(each.id), 'common', 1, level, content);
+        const page = patternCost(each, level, workshop.levelCost);
+        assert.deepEqual([page.parts, Object.fromEntries(page.resources.map((one) => [one.id, one.amount]))], [Object.values(parts)[0], resources], `${each.id} at ${level}`);
+      }
+    }
+    const error = async (body) => (await craft({ rarity: 'common', count: 1, ...body })).data.error;
+    for (const level of [0, 61, 1.5, '10']) assert.equal((await error({ baseId: 'sword', level })).code, 'invalid_level', String(level));
+    assert.equal((await error({ baseId: 'saber', level: 24 })).message, 'Wybierz poziom przedmiotów od 25 do 60.');
+    // Two swords of the 10th level: the parts and resources of that level.
+    const started = await craft({ baseId: 'sword', rarity: 'common', count: 2, level: 10 });
+    assert.equal(started.status, 201, JSON.stringify(started.data));
+    const ten = craftCost(base('sword'), 'common', 2, 10, content);
+    assert.deepEqual(parts(started.data.character), { scraps: 200 - ten.parts.scraps });
+    assert.deepEqual(started.data.character.resources, { wood: 500, stone: 2000 - ten.resources.stone, 'iron-ore': 500 - ten.resources['iron-ore'] });
+    const options = async () => JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options);
+    assert.equal((await options()).level, 10);
+    // Made, they are of the 10th level.
+    await age(60);
+    const report = await call('POST', '/api/hunts/claim', { cookie });
+    assert.equal(report.status, 200, JSON.stringify(report.data));
+    assert.deepEqual(report.data.report.items.map((item) => [item.base, item.level]), [['sword', 10], ['sword', 10]]);
+    // Without a level, the character's own; a saber at the Tier's 25th.
+    await set(`parts = '{"scraps":200}'`);
+    assert.equal((await craft({ baseId: 'saber', rarity: 'common', count: 1 })).status, 201);
+    assert.equal((await options()).level, 60);
+    await call('POST', '/api/hunts/cancel', { cookie });
+    assert.equal((await craft({ baseId: 'saber', rarity: 'common', count: 1, level: 25 })).status, 201);
+    assert.equal((await options()).level, 25);
   });
 
   test('the parts of the table\'s orders done by now count, and the queue keeps the rest', async () => {

@@ -11,6 +11,7 @@ import {
   companionSlots,
   craftChance,
   craftCost,
+  craftLevels,
   craftLuck,
   craftUpgrades,
   craftableBases,
@@ -647,6 +648,8 @@ function workshopView(level, row) {
     // The chances of an item one or two rarities above the ordered one.
     luck: craftLuck(level, content(), perkOf(row, 'workshopLuck')),
     upgradesFrom: workshop.upgrades[0].level,
+    // What one item takes at an item level (craftCost; src/client/craft-cost.js).
+    levelCost: { fullCostLevel: workshop.fullCostLevel, partsLevelStep: workshop.partsLevelStep },
     // Parts of a rarity for one of the next, at once (exchangeParts): each
     // part with the one it is had for.
     exchange: {
@@ -669,6 +672,9 @@ function workshopView(level, row) {
             const taught = from > level && learned.includes(base.id);
             if (from > level && !taught) return { id: base.id, level: from, hidden: true, hint: hint(from) };
             const one = craftCost(base, 'common', 1, row.level, content());
+            // Of one part of its slot, for what one item takes at another
+            // item level (src/client/craft-cost.js).
+            const each = craftCost(base, 'common', 1, workshop.fullCostLevel, content()).resources;
             const classIds = baseClasses(base.id, content());
             const wearers = classIds ? gearWearers(baseFamily(base), content()) : null;
             return {
@@ -681,7 +687,11 @@ function workshopView(level, row) {
               classIds,
               level: from,
               parts: Object.values(one.parts)[0],
-              resources: Object.entries(one.resources).map(([id, amount]) => ({ id, name: content().resourcesById[id].name, amount })),
+              resources: Object.entries(one.resources).map(([id, amount]) => ({ id, name: content().resourcesById[id].name, amount, perPart: each[id] / workshop.parts[base.slot] })),
+              // The items' levels an order may have, the character's own the
+              // most (the author, 3.12.2026), and the parts of the slot.
+              levels: craftLevels(base, row.level),
+              slotParts: workshop.parts[base.slot],
               classNames: classIds && classIds.map((id) => content().classesById[id].name),
               ...(wearers?.forms.length ? { formNames: wearers.forms.map((id) => content().evolutionsById[id].name) } : {}),
               classLevel: base.classLevel ?? null,
