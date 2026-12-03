@@ -1,0 +1,14 @@
+{
+  "id": "world-summit",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, the summit of the world, the highest mountain above the clouds where perun rules: snowy peaks over a sea of clouds, a giant oak on the highest peak struck by lightning from a dark thundercloud, the glow of a forge in the rocks, wide panorama for a dim background behind text, low contrast, very dark muted palette of storm blue, snow white and gold, no text, no border, no people in front, no animals in front",
+  "style": "src/client/art/lands/black-bog.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}

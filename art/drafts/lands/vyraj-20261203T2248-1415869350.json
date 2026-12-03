@@ -1,0 +1,14 @@
+{
+  "id": "vyraj",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, vyraj, the slavic heaven where birds fly for the winter and souls rest: golden orchards, a slow white river of milk, flowering hills and a sacred grove under a warm low sun, a white and gold gate on the clouds in the distance, wide panorama for a dim background behind text, low contrast, very dark muted palette of warm gold, meadow green and pearl white, no text, no border, no people in front, no animals in front",
+  "style": "src/client/art/lands/black-bog.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}

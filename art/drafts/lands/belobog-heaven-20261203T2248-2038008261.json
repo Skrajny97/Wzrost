@@ -1,0 +1,14 @@
+{
+  "id": "belobog-heaven",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, the heaven of belobog, the white god of light: a sea of bright clouds, a rainbow staircase rising to a white stronghold with golden roofs, an endless dawn on the horizon and stars burning in stone hearths, wide panorama for a dim background behind text, low contrast, very dark muted palette of pearl white, pale gold and sky blue, no text, no border, no people in front, no animals in front",
+  "style": "src/client/art/lands/black-bog.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
