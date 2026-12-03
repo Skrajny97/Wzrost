@@ -11,7 +11,9 @@
 // danger of the rooms ahead on the board (899 A); the Labirynt measured
 // against the party (labyrinthFit, 1253), with the blows of an elite and a
 // guardian growing slower than the fit against a party with companions
-// (singleBlows, 3.12.2026); and the strong rooms (1253).
+// (singleBlows, 3.12.2026) and the HP healed back counted only in part in
+// the measure of a party with companions (fit.heals, 3.12.2026); and the
+// strong rooms (1253).
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -591,6 +593,52 @@ describe('the blows of an elite and a guardian against a party with companions (
     }
     assert.ok(fights >= 16, String(fights));
     assert.ok(won > wonBefore, `${won} / ${wonBefore} of ${fights}`);
+  });
+});
+
+// A moderator (level 263, a Kleryk, 3.12.2026): „100% hp każdy i połowa
+// stworów na czerwono/pomarańczowo na 2 poziomie”. The reference fight is
+// short, so a healer tops the whole party up by its end, and a Kleryk's
+// party with companions seemed to lose almost nothing: measured the
+// strongest of all, it met the hardest creatures. With companions the HP
+// healed back counts only as fit.heals of it (DECISIONS.md, „Labirynt:
+// leczenie liczy się w połowie”); the character alone counts all of it.
+describe('the heals in the measure of a party with companions (3.12.2026)', () => {
+  const { heals: _, ...wholeHeals } = rules.fit;
+  const without = { ...content, labyrinth: { ...rules, fit: wholeHeals } };
+  const counted = (/** @type {number} */ share) => ({ ...content, labyrinth: { ...rules, fit: { ...rules.fit, heals: share } } });
+  const partyOf = (/** @type {string} */ classId, alone = false) => {
+    const one = playerOf('realistic', classId, 263, content);
+    const going = alone ? [] : companionsOf(one.plan, 263, 0, content);
+    const party = { character: one.character, equipped: one.equipped, name: 'Drużyna', companions: going };
+    const state = newLabyrinth({ day: '2026-12-03', charLevel: labyrinthCharLevel(one.character), companions: going, seed: 'leczenie' });
+    return { party, state };
+  };
+
+  test('a share between none and all of it; all of it is the measure as before fit.heals', () => {
+    assert.ok(rules.fit.heals > 0 && rules.fit.heals < 1, String(rules.fit.heals));
+    const { party, state } = partyOf('cleric');
+    assert.equal(state.team.length, 2);
+    assert.equal(labyrinthFit(state, party, counted(1)), labyrinthFit(state, party, without));
+  });
+
+  test("a Kleryk's party with companions measured weaker than with its heals in full: no longer the strongest of all the classes' parties", () => {
+    const fits = Object.fromEntries(content.classes.map((cls) => {
+      const { party, state } = partyOf(cls.id);
+      return [cls.id, { now: labyrinthFit(state, party, content), before: labyrinthFit(state, party, without) }];
+    }));
+    const others = Object.entries(fits).filter(([id]) => id !== 'cleric').map(([, fit]) => fit);
+    assert.ok(fits.cleric.now < fits.cleric.before, JSON.stringify(fits));
+    assert.ok(others.every((fit) => fit.before < fits.cleric.before), JSON.stringify(fits));
+    assert.ok(others.some((fit) => fit.now > fits.cleric.now), JSON.stringify(fits));
+  });
+
+  test('the character alone counts all its heals, as before', () => {
+    const { party, state } = partyOf('cleric', true);
+    assert.equal(state.team.length, 0);
+    const before = labyrinthFit(state, party, without);
+    assert.equal(labyrinthFit(state, party, content), before);
+    assert.equal(labyrinthFit(state, party, counted(0)), before);
   });
 });
 

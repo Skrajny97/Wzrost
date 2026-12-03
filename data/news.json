@@ -2235,6 +2235,11 @@
       "id": "0.6.23",
       "title": "Wersja 0.6.23",
       "body": "- Znajomi: nowa karta „Propozycje Systemu”. System pokazuje kilka osób, które ostatnio grały. Możesz je od razu zaprosić albo poprosić o inne propozycje.\n- Oblężenia i Podbój mają animacje: rozkaz, wpłata na machinę, nowa tura, upadek pierścienia, koniec oblężenia, ciosy w strażnika, zdobyte terytorium, pojedynek z echem i Skrzynia Podboju. Przy wyłączonych Animacjach w Ustawieniach nic się nie rusza."
+    },
+    {
+      "id": "0.6.24",
+      "title": "Wersja 0.6.24",
+      "body": "- Labirynt: drużyna z towarzyszami, w której ktoś leczy (np. Kleryk), trafia teraz na słabsze stwory. Labirynt mierzy siłę drużyny w krótkiej walce, a leczenie sprawiało, że drużyna wyglądała na dużo silniejszą, niż jest. Teraz przy tym pomiarze leczenie liczy się w połowie. Zmiana działa od razu, także w dzisiejszym Labiryncie.\n- Osiągnięcia: nagrody odbierasz teraz sam, przyciskiem „Odbierz” albo „Odbierz wszystkie”. Gdy jakaś nagroda czeka, żółta kropka świeci na Postaci i na przycisku „Osiągnięcia”. Tytuł możesz nosić po odebraniu nagrody."
     }
   ]
 }

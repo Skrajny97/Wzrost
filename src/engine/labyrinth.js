@@ -330,6 +330,17 @@ export function singleBlows(fit, content) {
 // the party's own edge. Measured anew with each fight and each look at the
 // board, so a change of gear changes it at once and the creatures always
 // meet the party that fights them. 1 where the data has no fit.
+// The HP the party loses there is what its members took, less the HP
+// healed back in the fight (a Kleryk's heals, a potion, a lifesteal) only
+// as fit.heals of it, for a party with companions (1 where the data has no
+// fit.heals; the character alone counts all of it, as before). The
+// reference fight is short and its creatures fall in a few blows, so a
+// healer tops the whole party up by its end and the party seemed to lose
+// almost nothing: a Kleryk's party with companions was measured as the
+// strongest of all and met the hardest creatures (a moderator, level 263,
+// 3.12.2026: „połowa stworów na czerwono/pomarańczowo na 2 poziomie” at
+// full HP). Half of it puts a healer's party level with the others'
+// (DECISIONS.md, „Labirynt: leczenie liczy się w połowie”).
 const FIT_SAMPLES = 2;
 const FIT_STEPS = 6;
 const FIT_MOST = 32;
@@ -350,6 +361,7 @@ export function labyrinthFit(state, party, content) {
   const before = allies.reduce((sum, unit) => sum + unit.hp, 0);
   const [damage, hp] = labyrinthStrength(1, 'fight', state.charLevel, content);
   const classLevel = party.character.classLevel ?? 0;
+  const heals = allies.length > 1 ? fit.heals ?? 1 : 1;
   /** @param {number} times */
   const cost = (times) => {
     let lost = 0;
@@ -360,8 +372,12 @@ export function labyrinthFit(state, party, content) {
         lost += 1;
         continue;
       }
-      const after = allies.reduce((sum, unit) => sum + Math.max(0, fight.units.find((/** @type {{ id: string }} */ one) => one.id === unit.id)?.hp ?? 0), 0);
-      lost += (before - after) / before;
+      const lostHp = allies.reduce((sum, unit) => {
+        const net = unit.hp - Math.max(0, fight.units.find((/** @type {{ id: string }} */ one) => one.id === unit.id)?.hp ?? 0);
+        const taken = Math.min(unit.hp, Math.max(net, fight.taken?.[unit.id] ?? 0));
+        return sum + taken - heals * (taken - net);
+      }, 0);
+      lost += Math.min(1, lostHp / before);
     }
     return lost / FIT_SAMPLES;
   };

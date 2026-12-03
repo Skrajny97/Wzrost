@@ -74,6 +74,12 @@
             "from": { "type": "number", "minimum": 1 },
             "power": { "type": "number", "minimum": 0, "maximum": 1 }
           }
+        },
+        "heals": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Ile HP odzyskanego w walce odniesienia (leczenie, mikstury, wysysanie życia) odejmuje się od HP straconego przez drużynę z towarzyszami dnia (labyrinthFit, 3.12.2026): 1 w całości, 0 wcale. Postać sama i Labirynt bez heals: w całości."
         }
       }
     },

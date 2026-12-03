@@ -1784,6 +1784,10 @@
     "0.6.23": {
       "title": "Version 0.6.23",
       "body": "- Friends: a new “System suggestions” card. The System shows a few people who played recently. You can invite them right away or ask for other suggestions.\n- Sieges and Conquest have animations: your order, gifts to an engine, a new turn, a fallen ring, the end of a siege, strikes on the guardian, a land taken, a duel with an echo and a Conquest chest. With Animations off in Settings nothing moves."
+    },
+    "0.6.24": {
+      "title": "Version 0.6.24",
+      "body": "- Labyrinth: a party with companions where someone heals (for example a Cleric) now meets weaker creatures. The Labyrinth measures your party in a short fight, and healing made the party look much stronger than it is. Now healing counts only half in that measure. The change works right away, also in today's Labyrinth.\n- Achievements: you now claim rewards yourself with “Claim” or “Claim all”. When a reward is waiting, a yellow dot shows on Character and on the “Achievements” button. You can wear a title once you have claimed its reward."
     }
   }
 }
