@@ -146,10 +146,9 @@ export const guildFxOn = () => guildBoard && guildFx;
 // game-fx.js; DECISIONS.md, "Efekty w innych modułach"): a try on the
 // Kowadło, a store of the Obóz collected, the narrator's rewards and his
 // chests, the reward of the days in a row, the blows on the Postrach Krainy
-// and the Bestia Gildii and their chests, where GAME_FX is "on": a mock-up
-// for the author, off in the game and on the test version until the
-// author accepts it. Off (the tests, unless one asks for it), the pages
-// play as before.
+// and the Bestia Gildii and their chests, where GAME_FX is "on":
+// everywhere from version 0.6.31 (the author accepted 1468–1475). Off (the
+// tests, unless one asks for it), the pages play as before.
 export const gameFxOn = () => gameFx;
 // The guild wars' league (guild-wars.js) draws and fights its matches where
 // the wars are on and the Oblężenia Grodów (guild-siege.js, GUILD_BOARD) have
