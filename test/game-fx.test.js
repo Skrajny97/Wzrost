@@ -1,5 +1,5 @@
-// The effects of actions in the game's other modules (GAME_FX, a mock-up
-// for the author; src/client/game-fx.js; DECISIONS.md, "Efekty w innych
+// The effects of actions in the game's other modules (GAME_FX, in the game
+// from 0.6.31; src/client/game-fx.js; DECISIONS.md, "Efekty w innych
 // modułach"): the page learns of them from the game's content only where
 // they are on, and what each effect shows is worked out from the answers
 // (src/client/game-fx-plan.js).

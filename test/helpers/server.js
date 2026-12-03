@@ -32,9 +32,9 @@ export function useServer(vars = {}) {
   // labyrinth-api.test.js), in the game from 0.2.87: the Rdzeń's Artefakty
   // would change the other tests' fights. So is Podbój (CONQUEST,
   // conquest.test.js), off in the game until the author turns it on. So are
-  // the effects of the Oblężenia and the Podbój (GUILD_FX, guild-fx.test.js),
-  // a mock-up for the author. So are the effects of the other modules
-  // (GAME_FX, game-fx.test.js), a mock-up for the author too.
+  // the effects of the Oblężenia and the Podbój (GUILD_FX, guild-fx.test.js)
+  // and of the other modules (GAME_FX, game-fx.test.js), in the game from
+  // 0.6.23 and 0.6.31: only their own tests turn them on.
   const server = createTestHarness({
     workers: [
       {
