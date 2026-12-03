@@ -62,7 +62,7 @@
         },
         "bald-explorer": {
           "name": "Explorer of the Bald Mountains",
-          "goal": "Reach the Bald Mountains (character level 201).",
+          "goal": "Reach the Bald Mountains (class level 200).",
           "title": [
             "Explorer of the Bald Mountains",
             "Explorer of the Bald Mountains"
@@ -70,7 +70,7 @@
         },
         "nav-explorer": {
           "name": "Explorer of Nav",
-          "goal": "Reach Nav (character level 276).",
+          "goal": "Reach Nav (class level 275).",
           "title": [
             "Explorer of Nav",
             "Explorer of Nav"
@@ -78,7 +78,7 @@
         },
         "tree-explorer": {
           "name": "Explorer of the World Tree",
-          "goal": "Reach the World Tree (character level 351).",
+          "goal": "Reach the World Tree (class level 350).",
           "title": [
             "Explorer of the World Tree",
             "Explorer of the World Tree"

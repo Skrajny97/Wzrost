@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Osiągnięcia krain liczą poziom klasy (3.12.2026)
+
+Moderator (poz. 263) zgłosił, że nie dostał „Odkrywcy Nawii”, choć do Nawii dotarł dawno. Autor sprawdził: „to osiągnięcie sprawdziłem jest podpięte pod poziom postaci zamiast klasy - błąd”.
+
+1. Osiągnięcia krain („Wędrowiec”, „Odkrywca Łysogór”, „Odkrywca Nawii”, „Odkrywca Drzewa Świata”) liczą miejsca otwarte tak jak na wyprawie: poziomem klasy, jeden poziom przed pierwszym poziomem miejsca (`areaUnlockLead`), albo wcześniej w Sali prób (`areaOpenFor` w `src/server/achievements.js`). Do wersji 0.6.20 liczyły poziom postaci.
+2. Cele w oknie: „Dotrzyj do Łysogór (200. poziom klasy).”, „Dotrzyj do Nawii (275. poziom klasy).” i „Dotrzyj do Drzewa Świata (350. poziom klasy).”.
+3. Kto ma już taki poziom klasy, dostaje osiągnięcie z nagrodą przy najbliższym otwarciu okna Osiągnięć. Osiągnięcia zdobyte wcześniej poziomem postaci zostają.
+
 ## Loteria z wyższym losem (1453 A, 3.12.2026)
 
 Autor: „Trzeba też przerobić loterię, tak by była opcja wejścia wyższym losem, ale za to za zwielokrotnioną sumę jeśli się wygra”. Autor wybrał 1453 A, a B odrzucił, bez uwag. Zasady niżej są przyjęte. Makiety zakładki Loterii (1454) autor przyjął 3.12.2026, więc Loteria z wyższym losem jest w grze od wersji 0.6.20.
@@ -5725,7 +5733,7 @@ Dane trzech krain z 1088 B i 1096 są w grze bez grafik i okrzyków (te dojdą o
 9. **Poszukiwani** (jedna odmiana na miejsce): Czarne Czółno, Mostnik Poborca, Najstarszy Praszczur, Okuta Trumna, Stary Odźwierny, Siwy Nosorożec, Złoty Ćmok, Najmłodsza Wężowa Panna, Simargł Strażnik, Kowal Kajdan, Prastary Mamut, Sanie Bez Woźnicy, Czarny Lodowiec, Szczurzy Król Grodu, Kot Bajun Bajarz.
 10. **Wieże.** Przy 70 miejscach czempion dalej czeka co 25. piętro i trafiają się wszyscy (pilnuje tego walidator). Nyja czeka na 200. piętrze, Weles na 275., Kościej na 350. Stolem przesuwa się ze 100. na 325. piętro, a Baba Jaga z 275. na 125.; Twardowski zostaje na 50.
 11. **Talia Systemu:** 51 nowych kart (258 zamiast 207), liczonych względem stałej mediany (`stats.shapeMedian`), więc dawne karty się nie zmieniają.
-12. **Osiągnięcie** „Odkrywca Nawii” / „Odkrywczyni Nawii”: dotrzeć do Nawii (276. poziom postaci), jak „Odkrywca Łysogór”: 100 Punktów Czasu i 10 Punktów Systemu. Osiągnięcia jednej krainy liczą teraz każde swoją krainę (`achievementFact` w `src/engine/achievements.js`). Wcześniej gra miała jedną liczbę na rodzaj, więc drugie „dotarcie do krainy” nadpisywało pierwsze i Odkrywcy Łysogór nie dałoby się zdobyć przed 276. poziomem.
+12. **Osiągnięcie** „Odkrywca Nawii” / „Odkrywczyni Nawii”: dotrzeć do Nawii (276. poziom postaci; od 3.12.2026 275. poziom klasy, zob. „Osiągnięcia krain liczą poziom klasy”), jak „Odkrywca Łysogór”: 100 Punktów Czasu i 10 Punktów Systemu. Osiągnięcia jednej krainy liczą teraz każde swoją krainę (`achievementFact` w `src/engine/achievements.js`). Wcześniej gra miała jedną liczbę na rodzaj, więc drugie „dotarcie do krainy” nadpisywało pierwsze i Odkrywcy Łysogór nie dałoby się zdobyć przed 276. poziomem.
 13. **Po angielsku** (bez zatwierdzania, zasada z 6.11.2026): kraina Nav, regiony Misty Marshes of Nav, Meadows of Veles i Sunless Land, cechy Otherworld Fog, Veles' Sorcery i Sunless. Istoty z wierzeń są w słowniku (`data/en/glossary.json`): Nawia to Nav, Indryk to Indrik, Weles to Veles, Ćmok to House Serpent, Simargł to Simargl, Wróżda to Blood Feud, Kościej Nieśmiertelny to Koschei the Deathless, Kot Bajun to Bayun the Cat, a Nyja, Turoń i Marzanna zostają. Cień ma w słowniku angielską nazwę klasy, więc stwór Cień to po angielsku Shadow.
 14. **Bez grafik.** Kraina nie ma jeszcze obrazków stworów, materiałów, kręgów miejsc, kart krain ani plansz walki (`src/client/art.js` ich nie zna), ani okrzyków. Dopóki ich nie ma, Nawii nie wolno wdrożyć: żadna postać nie ma jeszcze 276. poziomu, ale Encyklopedia, Wieże i Talia Systemu pokazałyby stwory bez obrazków.
 

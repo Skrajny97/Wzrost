@@ -42,7 +42,7 @@ describe('the achievements (1036)', () => {
   });
 
   test('done from what the character has, given once with the reward; its title worn in the profile and the Ranking', async () => {
-    await (await db()).prepare("UPDATE characters SET level = 201, professions = ? WHERE name = 'Wytrwała'").bind(JSON.stringify({ mining: { level: 120, xp: 0 }, fishing: { level: 60, xp: 0 } })).run();
+    await (await db()).prepare("UPDATE characters SET level = 201, class_level = 200, professions = ? WHERE name = 'Wytrwała'").bind(JSON.stringify({ mining: { level: 120, xp: 0 }, fishing: { level: 60, xp: 0 } })).run();
     const before = await points();
     const first = await look();
     const done = all(first.achievements).filter((one) => one.done).map((one) => one.id).sort();
@@ -67,18 +67,33 @@ describe('the achievements (1036)', () => {
     assert.equal((await call('GET', '/api/profile/Wytrwała', { cookie })).data.profile.title, null);
   });
 
-  // Two achievements of one count, each of its own land: below the 276th
-  // level the Łysogóry's explorer only, from it Nawia's too.
-  test('the explorers of the Łysogóry and of Nawia each count their own land', async () => {
-    const levelTo = async (level) => (await db()).prepare("UPDATE characters SET level = ? WHERE name = 'Wytrwała'").bind(level).run();
+  // Two achievements of one count, each of its own land, reached as an
+  // exploration opens it: by the class level, not the character's
+  // (moderator (poz. 263), 3.12.2026). Below the 275th class level the
+  // Łysogóry's explorer only, from it Nawia's too.
+  test('the explorers of the Łysogóry and of Nawia each count their own land, opened by the class level', async () => {
+    const levelsTo = async (level, classLevel) => (await db()).prepare("UPDATE characters SET level = ?, class_level = ? WHERE name = 'Wytrwała'").bind(level, classLevel).run();
     const explorers = (view) => ['bald-explorer', 'nav-explorer'].map((id) => [id, find(view.achievements, id).done]);
-    await levelTo(275);
+    // The character's level alone opens no land.
+    await levelsTo(400, 199);
+    assert.deepEqual(explorers(await look()), [['bald-explorer', false], ['nav-explorer', false]]);
+    await levelsTo(200, 274);
     assert.deepEqual(explorers(await look()), [['bald-explorer', true], ['nav-explorer', false]]);
-    await levelTo(276);
+    await levelsTo(200, 275);
     const reached = await look();
     assert.deepEqual(explorers(reached), [['bald-explorer', true], ['nav-explorer', true]]);
     assert.deepEqual(reached.fresh.map((one) => one.name), ['Odkrywca Nawii']);
     assert.equal(find(reached.achievements, 'nav-explorer').title, 'Odkrywczyni Nawii');
+  });
+
+  // A place opened early in the Sala prób is open as on an exploration: the
+  // first of the Drzewo Świata's, a class level before it.
+  test('a land whose first place the Sala prób opened early is reached', async () => {
+    const tree = (view) => find(view.achievements, 'tree-explorer').done;
+    await (await db()).prepare("UPDATE characters SET class_level = 349 WHERE name = 'Wytrwała'").run();
+    assert.equal(tree(await look()), false);
+    await (await db()).prepare("UPDATE characters SET trial_hall = ? WHERE name = 'Wytrwała'").bind(JSON.stringify({ early: 'rocky-cape' })).run();
+    assert.equal(tree(await look()), true);
   });
 
   test('the counts kept from now on: creatures, champions, gold and the rest add up', async () => {
