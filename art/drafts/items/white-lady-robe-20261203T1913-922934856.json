@@ -1,0 +1,14 @@
+{
+  "id": "white-lady-robe",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the robe of the white lady, the ghost of a noblewoman who haunts old polish castles: an empty long old-fashioned gown laid out flat like a garment, with long sleeves, of pale blue grey silk with a black lace bodice and black lace trim, a faint cold blue glow along its hem, no person, no head, no face, no veil, no body inside, crisp dark outline, single inventory item icon",
+  "style": "src/client/art/items/vila-robe.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

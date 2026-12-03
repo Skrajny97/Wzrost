@@ -1,0 +1,14 @@
+{
+  "id": "water-of-life",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the water of life from slavic fairy tales that brings the dead back to life: a small round crystal flask standing upright, with a silver stopper and silver filigree leaves around its neck, filled with clear shining water with a warm golden light inside, no chain, no necklace, no string, crisp dark outline, single inventory item icon",
+  "style": "src/client/art/items/thunderstone.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
