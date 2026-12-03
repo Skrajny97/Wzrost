@@ -13,7 +13,7 @@
 // guardian growing slower than the fit against a party with companions
 // (singleBlows, 3.12.2026) and the HP healed back counted only in part in
 // the measure of a party with companions (fit.heals, 3.12.2026); every
-// creature 0.4 as strong as in 0.6.24 for every party (3.12.2026); and the
+// creature 0.8 as strong as in 0.6.24 for every party (3.12.2026); and the
 // strong rooms (1253).
 
 import assert from 'node:assert/strict';
@@ -566,8 +566,8 @@ describe('the blows of an elite and a guardian against a party with companions (
     }
   });
 
-  // Since the creatures are 0.4 as strong (3.12.2026) these parties beat
-  // the guardians of Poziomy 2 and 3 either way, so the one of Piekielny.
+  // On the guardian of Piekielny, the strongest, since the creatures are
+  // weaker than in 0.6.24 (3.12.2026).
   test('a party with two companions beats the guardian of Piekielny more often than with blows as strong as the whole fit; a party of a fit up to fit.single.from fights it blow by blow as before', () => {
     let won = 0;
     let wonBefore = 0;
@@ -649,11 +649,13 @@ describe('the heals in the measure of a party with companions (3.12.2026)', () =
 // Labiryntu gość z boskim eq tak ulepszonym itp to powinien sobie radzić
 // dobrze i przechodzić nawet Piekielny dość sprawnie” and „ale to nie
 // powinno być jakimiś funkcjami robione, że if boski ekwipunek to stwory
-// słabsze tylko po prostu powinny być proporcjonalnie słabsze”. fit.share,
-// fit.least and fit.single.from are all 0.4 of what they were in 0.6.24,
-// so every creature of the Labirynt is 0.4 as strong as it was against the
-// same party, whatever its gear (DECISIONS.md, „Labirynt dużo łatwiejszy:
-// stwory o 60% słabsze”).
+// słabsze tylko po prostu powinny być proporcjonalnie słabsze”, then, of
+// the 0.4 of 0.6.25: „Ja myślałem raczej o zrobieniu -20% maks” and
+// „maksymalnie myslalem zejsc 20% w dol do 80%”. fit.share, fit.least and
+// fit.single.from are all 0.8 of what they were in 0.6.24, so every
+// creature of the Labirynt is 0.8 as strong as it was against the same
+// party, whatever its gear (DECISIONS.md, „Labirynt: stwory o 20% słabsze,
+// nie o 60%”).
 describe('every creature proportionally weaker for every party (3.12.2026)', () => {
   // The Labirynt of version 0.6.24.
   const was = { share: 0.5, least: 1, from: 3 };
@@ -668,8 +670,8 @@ describe('every creature proportionally weaker for every party (3.12.2026)', () 
     return { party, state };
   };
 
-  test('the share, the least and fit.single.from all cut by the same part, to less than half', () => {
-    assert.ok(times > 0 && times < 0.5, String(times));
+  test('the share, the least and fit.single.from all cut by the same part, by a fifth at most', () => {
+    assert.ok(times >= 0.8 && times < 1, String(times));
     assert.ok(close(rules.fit.least, was.least * times), JSON.stringify(rules.fit));
     assert.ok(close(rules.fit.single.from, was.from * times), JSON.stringify(rules.fit));
   });

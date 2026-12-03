@@ -2255,6 +2255,11 @@
       "id": "0.6.27",
       "title": "Wersja 0.6.27",
       "body": "- Profesje: gdy Twoja gildia ma Mechanikę w Laboratorium, karta poziomu każdej profesji mówi, o ile krócej trwa praca, a przy pracy w toku widać, ile potrwa naprawdę, np. „potrwa 7 h 12 min zamiast 8 h”. Dotyczy postaci i Awatarów. Zioła, przedmioty i doświadczenie są jak za pełny czas."
+    },
+    {
+      "id": "0.6.28",
+      "title": "Wersja 0.6.28",
+      "body": "- Labirynt: poprawka do zmiany z wersji 0.6.25. Stwory Labiryntu są teraz o 20% słabsze niż przed tamtą zmianą, a nie o 60%. Zmiana działa od razu, także w dzisiejszym Labiryncie."
     }
   ]
 }

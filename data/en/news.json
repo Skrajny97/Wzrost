@@ -1800,6 +1800,10 @@
     "0.6.27": {
       "title": "Version 0.6.27",
       "body": "- Professions: when your guild has Mechanics in the Laboratory, each profession's level card says how much shorter work takes, and a work under way shows how long it really takes, e.g. “it takes 7 h 12 min instead of 8 h”. This goes for the character and the Avatars. Herbs, items and experience are the same as for the full time."
+    },
+    "0.6.28": {
+      "title": "Version 0.6.28",
+      "body": "- Labyrinth: a correction to the change in version 0.6.25. The Labyrinth's creatures are now 20% weaker than before that change, not 60%. The change works right away, also in today's Labyrinth."
     }
   }
 }
