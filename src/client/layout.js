@@ -541,16 +541,20 @@ export function updateTopbar(now = serverNow()) {
 // Builds a bottom bar; `active` is the id of the highlighted tab.
 // Free stat points light Postać and Statystyki with a gold dot, a skill to
 // choose or a Skill Point to spend lights Postać and Umiejętności, an
-// evolution to choose lights Postać and Ewolucja, an invitation, an Upominek
-// or a Wymiana lights Społeczność (chat-news.js; a message in the chat lights
-// the round chat button instead, chat-bubble.js), an order of the Osada that
-// can be delivered lights Osada, as a quest's reward lights the narrator's
-// face in the top bar.
+// evolution to choose lights Postać and Ewolucja, an achievement's reward to
+// claim lights Postać (and its "Osiągnięcia", achievements.js), an
+// invitation, an Upominek or a Wymiana lights Społeczność (chat-news.js; a
+// message in the chat lights the round chat button instead,
+// chat-bubble.js), an order of the Osada that can be delivered lights Osada,
+// as a quest's reward lights the narrator's face in the top bar.
 const pointsWaiting = () => (state.character?.freePoints ?? 0) > 0 && isUnlocked('stats');
 const skillsWaiting = () => Boolean(state.character?.skills?.ready) && isUnlocked('skills');
 // The evolutions to choose from, or the form the evolution grows into.
 const evolutionWaiting = () => ((state.character?.evolution?.choices?.length ?? 0) > 0 || Boolean(state.character?.evolution?.next)) && isUnlocked('evolution');
 const settlementWaiting = () => Boolean(state.character?.settlementWaiting) && isUnlocked('settlement');
+// How many achievements wait to be claimed, as the server last told it
+// (state.js, achievements.js).
+const achievementsWaiting = () => Boolean(state.character) && (state.achievementsWaiting ?? 0) > 0;
 // While the character explores or works in a profession, the tab of that
 // activity counts its time down in the System's light, as the camp counts a
 // build; then a dot says the report waits (updateNavTimers, every second).
@@ -589,7 +593,7 @@ function campNow(now = serverNow()) {
   return { building, busy, ready, said: [t(CAMP_TAB.label), busy && t('budowa: {name}', { name: building.name }), ready && t('pełny magazyn')].filter(Boolean).join(', ') };
 }
 const WAITING = {
-  postac: () => pointsWaiting() || skillsWaiting() || evolutionWaiting(),
+  postac: () => pointsWaiting() || skillsWaiting() || evolutionWaiting() || achievementsWaiting(),
   stats: pointsWaiting,
   skills: skillsWaiting,
   evolution: evolutionWaiting,
@@ -603,7 +607,7 @@ const WAITING_TEXTS = { walka: 'raport czeka', profesje: 'raport czeka', evoluti
 function waitingText(id) {
   if (id === 'spolecznosc') return communityNewsText();
   if (WAITING_TEXTS[id]) return t(WAITING_TEXTS[id]);
-  if (id === 'postac' && !pointsWaiting() && !skillsWaiting()) return t(WAITING_TEXTS.evolution);
+  if (id === 'postac' && !pointsWaiting() && !skillsWaiting()) return evolutionWaiting() ? t(WAITING_TEXTS.evolution) : t('czeka do odebrania');
   return id === 'skills' || (id === 'postac' && !pointsWaiting()) ? t('umiejętność czeka') : t('wolne punkty do rozdania');
 }
 

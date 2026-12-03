@@ -3,7 +3,9 @@
 // accepted, the title only in the profile and the Ranking: 1036.3 B; data in
 // data/achievements.json): each achievement's count from the character's
 // facts (what the server gathers: src/server/achievements.js), whether it is
-// done, the view of them all, and the title worn.
+// done, those whose rewards wait to be claimed by hand (the author,
+// 3.12.2026: „nagrody będą ręcznie do odebrania”), the view of them all,
+// and the title worn.
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Achievement An achievement as the data has it. */
@@ -57,53 +59,62 @@ export const achievementDone = (one, facts) => achievementCount(one, facts) >= o
 export const titleOf = (one, appearance) => one.title[appearance === 'female' ? 1 : 0];
 
 /**
- * The achievements done now whose rewards are not given yet (`granted`:
- * those given, by id).
+ * The achievements reached now whose rewards wait to be claimed
+ * (`claimed`: those claimed, by id, with the moment; before 3.12.2026 the
+ * rewards were given at a look at the window, and those given then count
+ * as claimed). One whose count fell under its target again before its
+ * claim, as the Arena's rating, waits for its goal again.
  * @param {Facts} facts
- * @param {Record<string, number>} granted
+ * @param {Record<string, number>} claimed
  * @param {Content} content
  * @returns {Achievement[]}
  */
-export const newlyDone = (facts, granted, content) => achievementList(content).filter((one) => !granted[one.id] && achievementDone(one, facts));
+export const waitingAchievements = (facts, claimed, content) => achievementList(content).filter((one) => !claimed[one.id] && achievementDone(one, facts));
 
 /**
- * The title a character wears: its worn achievement's, once that is given;
- * else null.
+ * The title a character wears: its worn achievement's, once that is
+ * claimed; else null.
  * @param {string | null} worn
- * @param {Record<string, number>} granted
+ * @param {Record<string, number>} claimed
  * @param {string} appearance
  * @param {Content} content
  * @returns {string | null}
  */
-export function wornTitle(worn, granted, appearance, content) {
-  const one = worn && granted[worn] ? achievementOf(worn, content) : null;
+export function wornTitle(worn, claimed, appearance, content) {
+  const one = worn && claimed[worn] ? achievementOf(worn, content) : null;
   return one ? titleOf(one, appearance) : null;
 }
 
 /**
  * The window of the achievements: the title worn and the groups, each
  * achievement with its count and target (or those `shown` for its bar), its
- * title for the character, its reward and picture, done (given), and
- * whether its count began with the version that brought it (`since`).
+ * title for the character, its reward and picture, done (claimed), ready
+ * (reached, its reward waiting for "Odbierz"), and whether its count began
+ * with the version that brought it (`since`); how many wait (`waiting`)
+ * and the window's words (`texts`).
  * @param {Facts} facts
- * @param {Record<string, number>} granted
+ * @param {Record<string, number>} claimed
  * @param {string | null} worn
  * @param {string} appearance
  * @param {Content} content
  */
-export function achievementsView(facts, granted, worn, appearance, content) {
+export function achievementsView(facts, claimed, worn, appearance, content) {
   const { since, texts } = content.achievements;
   const shown = /** @type {Record<string, { count: number, target: number }>} */ (facts.shown ?? {});
+  const waiting = new Set(waitingAchievements(facts, claimed, content).map((one) => one.id));
   return {
     since: texts.since,
-    worn: wornTitle(worn, granted, appearance, content),
-    wornId: worn && granted[worn] ? worn : null,
+    texts: { claimedAll: texts.claimedAll },
+    waiting: waiting.size,
+    worn: wornTitle(worn, claimed, appearance, content),
+    wornId: worn && claimed[worn] ? worn : null,
     groups: content.achievements.groups.map((/** @type {{ id: string, name: string, list: Achievement[] }} */ group) => ({
       id: group.id,
       name: group.name,
       list: group.list.map((one) => {
-        const done = Boolean(granted[one.id]);
-        const bar = !done && shown[one.count] ? shown[one.count] : { count: done ? one.target : achievementCount(one, facts), target: one.target };
+        const done = Boolean(claimed[one.id]);
+        const ready = waiting.has(one.id);
+        const bar = !done && !ready && shown[one.count] ? shown[one.count] : { count: done || ready ? one.target : achievementCount(one, facts), target: one.target };
         return {
           id: one.id,
           name: one.name,
@@ -111,6 +122,7 @@ export function achievementsView(facts, granted, worn, appearance, content) {
           count: bar.count,
           target: bar.target,
           done,
+          ready,
           title: titleOf(one, appearance),
           reward: one.reward,
           art: one.art,

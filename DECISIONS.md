@@ -3384,6 +3384,33 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Osiągnięcia do odebrania ręcznie i żółta kropka (3.12.2026)
+
+Autor: „Niech Achievementy też się świecą żółtą kropką a nagrody będą ręcznie do odebrania”. Bez makiet, bo autor napisał: „To ręczne odbieranie nagród i kropki powiadomień to raczej drobna zmiana - nie musisz mi pokazywać, wdrażaj normalnie”.
+
+1. **Nagroda do odebrania.** Osiągnięcie, którego cel jest osiągnięty, czeka w oknie Osiągnięć w złotej ramce, z nagrodą i przyciskiem „Odbierz” zamiast paska postępu. Samo otwarcie okna niczego już nie daje. „Odbierz” daje Punkty Czasu i Punkty Systemu raz, z dźwiękiem odbioru i komunikatem, np. „Osiągnięcie „Weteran”: tytuł „Weteranka” i 50 Punktów Czasu.”. Potem osiągnięcie ma ptaszek i „Noś ten tytuł”, jak dotąd.
+2. **„Odbierz wszystkie”.** Gdy czekają co najmniej dwie nagrody, na górze okna, pod zdaniem o licznikach, stoi „Odbierz wszystkie (3)”. Ten przycisk odbiera wszystkie naraz, z jednym komunikatem: „Nagrody za osiągnięcia: 95 Punktów Czasu, 10 Punktów Systemu.”
+3. **Tytuł** można nosić dopiero po odebraniu nagrody.
+4. **Osiągnięcia sprzed zmiany.** Nagrody dane dotąd przy otwarciu okna liczą się jako odebrane: tytuły zostają, a nagrody nie przychodzą drugi raz. Strażnik Sztandaru z Kramu Gildii jest odebrany od razu przy zakupie, jak dotąd, bo ten tytuł jest kupiony i nie ma nagrody.
+5. **Brakujący szczegół: cel liczony na bieżąco.** Gra nie zapamiętuje, że cel był osiągnięty, tylko liczy go za każdym razem. Gdy licznik spadnie przed odebraniem nagrody (np. ocena na Arenie), osiągnięcie znowu czeka na swój cel. Odebranego osiągnięcia nic już nie zabiera. To najprostsze rozwiązanie, bez nowej kolumny w bazie.
+6. **Żółta kropka.** Dopóki czeka choć jedna nagroda, złota kropka świeci na przycisku „Osiągnięcia” w Postaci i na Postaci w menu: na dolnym pasku telefonu i w menu z boku na komputerze, tak jak inne kropki „czeka do odebrania”. Gaśnie, gdy wszystko jest odebrane. Na telefonie, gdy otwarta jest Postać, dolny pasek pokazuje jej zakładki, a nie Postać, więc kropkę widać wtedy na „Osiągnięcia”.
+7. **Skąd strona wie, ile nagród czeka.** Liczenie osiągnięć to jedna paczka zapytań do bazy (karty, Arena, gildia, znajomi), więc gra nie robi tego przy każdej akcji:
+    - liczy je `GET /api/character` (równolegle z resztą: przy wejściu do gry, po powrocie do gry z innej karty przeglądarki itd.) i każda odpowiedź okna Osiągnięć;
+    - strona sama pyta lekkim `GET /api/achievements/waiting` najwyżej co 5 minut, gdy gra jest na ekranie, i przy wejściu w Postać, gdy ostatnia wiadomość jest starsza niż minuta. Cel osiągnięty na wyprawie zapala więc kropkę najpóźniej po kilku minutach, a zwykle od razu po wejściu w Postać;
+    - po odebraniu kropka gaśnie od razu, z odpowiedzi na odbiór. Odpowiedź na pytanie wysłane przed odbiorem, która przyjdzie już po nim, strona pomija, tak jak pomija wtedy starą postać, więc kropka nie zapala się ponownie. Odbiory z jednej strony idą po kolei.
+8. **API:**
+    - `POST /api/achievements/claim` z `{ id }` odbiera nagrodę jednego osiągnięcia. Odmowy: nieznane osiągnięcie (404 `no_achievement`, „Nie ma takiego osiągnięcia.”), cel jeszcze nieosiągnięty (409 `not_reached`, „Ten cel jest jeszcze przed Tobą.”), nagroda już odebrana (409 `claimed`, „Ta nagroda jest już odebrana.”).
+    - `POST /api/achievements/claim-all` odbiera wszystkie czekające nagrody. Gdy nic nie czeka: 409 `nothing_to_claim`, „Nie ma nagród do odebrania.”.
+    - Obie odpowiedzi niosą okno, odebrane osiągnięcia (`claimed`), nagrodę razem (`reward`), liczbę czekających (`achievementsWaiting`) i postać.
+    - Nagroda trafia do bazy jednym zapisem, który przechodzi tylko wtedy, gdy postać jest taka jak przy odczycie (jej `version`). Dwa stuknięcia naraz albo odbiór na dwóch urządzeniach dają nagrodę raz. Drugi odbiór dostaje odmowę, a okno pokazuje wtedy stan z serwera.
+    - `GET /api/achievements/waiting` zwraca `{ achievementsWaiting }`. `GET /api/achievements` niczego już nie daje i nie ma w nim `fresh`.
+9. **Teksty** po polsku i po angielsku: w `data/achievements.json` i `data/en/achievements.json` doszły `texts.claimedAll`, `texts.notReached` i `texts.unknown`. „Odbierz”, „Odbierz wszystkie”, „czeka do odebrania”, „Ta nagroda jest już odebrana.”, „Nie ma nagród do odebrania.” i komunikat o odebranym osiągnięciu już były w grze. Liczba punktów w komunikacie ma teraz poprawną odmianę („2 Punkty Czasu”, a nie „2 Punktów Czasu”).
+10. **Testy:**
+    - `test/achievements.test.js`: nic przy otwarciu okna, każda nagroda raz, odmowy, „Odbierz wszystkie”, tytuł dopiero po odebraniu, osiągnięcia sprzed zmiany, liczba dla kropki w obu zapytaniach, dwa odbiory naraz, cel utracony przed odebraniem;
+    - `test/achievements-page.test.js`: okno z „Odbierz” i „Odbierz wszystkie (N)”, odbiór z komunikatem, odmowa, kropka na „Osiągnięcia” i na Postaci, pytanie najwyżej co 5 minut i pominięta stara odpowiedź po odbiorze;
+    - `test/andrzejki.test.js`: Wróżka czeka na odebranie.
+11. **Układ** okna sprawdza `tools/layout-check.cjs` (okno Osiągnięć doszło do jego listy) na telefonach od 320 do 430 px, na tablecie i na komputerze (1366 i 1920 px).
+
 ## Osiągnięcia krain liczą poziom klasy (3.12.2026)
 
 Moderator (poz. 263) zgłosił, że nie dostał „Odkrywcy Nawii”, choć do Nawii dotarł dawno. Autor sprawdził: „to osiągnięcie sprawdziłem jest podpięte pod poziom postaci zamiast klasy - błąd”.
