@@ -3384,6 +3384,23 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Propozycje Systemu w Znajomych (1455, 3.12.2026)
+
+Autor: „Dodaj funkcje proponowania losowych osób z gry przez System w liście znajomych”.
+
+Czeka na ocenę makiety 1455 na stronie ocen. Do gry trafi po akceptacji (gałąź `friend-suggestions`).
+
+1. **Karta.** W Znajomych zaraz pod „Zaproś postać” stoi karta „Propozycje Systemu” (po angielsku „System suggestions”) z jedną linijką Systemu: „System wybrał kilka osób, które ostatnio grały. Może ktoś z nich zostanie Twoim znajomym?”. Pod nią do 5 postaci w wierszach takich jak na liście znajomych (ikona klasy, imię w jego kolorze, skrót gildii, poziom i kiedy ostatnio grała), każda z przyciskiem „Zaproś”. Na dole „Inne propozycje” losuje nowy zestaw. Teksty są w `data/community.json` (`friends.suggestions`), angielskie w `data/en/community.json`.
+2. **Kogo System proponuje.** Postać, którą gracz gra teraz (nie odłożoną na bok), z konta, które miało grę otwartą w ciągu 7 dni (`activeDays`), z otwartą Społecznością (od 5. poziomu). Pomija postacie własnego konta, znajomych i zaproszonych w obie strony, graczy ukrytych na czacie w obie strony (jak zaproszenie, którego serwer wtedy odmawia) i postacie z pełną listą znajomych i zaproszeń.
+3. **Losowanie.** Za każdym wejściem do Znajomych od nowa. Nic się nie zapisuje, więc nie ma nowej tabeli ani migracji. Serwer losuje 15 postaci (3 razy tyle, ile pokazuje) tylko spośród kont aktywnych w ciągu 7 dni (indeks `users_seen`), a listy znajomych liczy tylko wylosowanym i odrzuca pełne.
+4. **„Zaproś”.** Wysyła zwykłe zaproszenie po imieniu (`POST /api/friends/invite`), z tym samym komunikatem co zaproszenie wpisane ręcznie. Wiersz zostaje na miejscu z wyszarzonym „Zaproszono”, zaproszenie pojawia się w „Wysłane zaproszenia”, a reszta ekranu się odświeża. Zestaw się nie zmienia, dopóki gracz nie dotknie „Inne propozycje” albo nie wejdzie do Znajomych od nowa. „Zaproszono” stoi też przy postaci zaproszonej z jej karty albo przyjętej w międzyczasie do znajomych.
+5. **Pełna lista i pusto.** Gdy znajomi i wysłane zaproszenia gracza wypełniają listę (50), karta pokazuje tylko znaną już linijkę „Masz już 50 znajomych i zaproszeń. Usuń kogoś, żeby zaprosić nową postać.”, a strona nie pyta serwera. Gdy System nikogo nie znajdzie: „System nikogo teraz nie znalazł. Zajrzyj tu później.”, bez „Inne propozycje”.
+6. **API.** `GET /api/friends/suggestions` zwraca `{ suggestions }`: wiersze jak w `GET /api/friends` (bez `id`), z `lastSeen` i `online`, żeby „teraz” stało tylko przy kimś, kto gra w tej chwili.
+7. **Sprawdzenie.**
+   - `test/community.test.js` („Propozycje Systemu: …”): liczba i kształt wierszy, bez własnego konta, bez znajomych i zaproszonych w obie strony, bez ukrytych na czacie w obie strony, bez nieaktywnych, bez pełnych list, nic przy pełnej liście gracza.
+   - `test/friend-suggestions-page.test.js`: karta na stronie, „Zaproś” i „Zaproszono”, „Inne propozycje”, pełna lista i pusto.
+   - `tools/layout-check.cjs` sprawdza Znajomych (`#/spolecznosc/znajomi`) z Propozycjami Systemu na wszystkich rozmiarach ekranu, z imionami po 20 znaków i poziomami powyżej 100.
+
 ## Sklep Punktów Systemu tylko dla kont autora do czasu dostępu Google (0.6.19, 3.12.2026)
 
 Autor: „Ja widzę w ogóle na innym koncie niż autora też ten panel kupowania punktów systemu.. […] czy zaraz każdy nie będzie miał dostępu do niedziałającego sklepu z Punktami? albo już ma?”

@@ -28,7 +28,7 @@ import {
   wearGearSet,
 } from './fortress.js';
 import { acceptChatRules, blockInChat, chatPeople, chatReports, closeChat, deleteChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
-import { acceptFriend, claimGifts, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
+import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { claimReferral, inviterView, referralView } from './referrals.js';
 import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
 import { settlePartyEvents } from './party-events.js';
@@ -465,6 +465,7 @@ const routes = [
   ['POST', '/api/trade/settings', setTradeSettings],
   ['POST', '/api/trade/block', blockTrades],
   ['GET', '/api/friends', friendsView],
+  ['GET', '/api/friends/suggestions', friendSuggestions],
   ['GET', '/api/referral', inviterView],
   ['GET', '/api/referrals', referralView],
   ['POST', '/api/referrals/claim', claimReferral],

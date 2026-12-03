@@ -470,4 +470,156 @@ describe('Społeczność: Ranking, Znajomi i Upominek', () => {
     assert.equal((await database.prepare('SELECT COUNT(*) AS count FROM friends').first()).count, 0);
     assert.equal((await database.prepare('SELECT COUNT(*) AS count FROM gifts').first()).count, 0);
   });
+
+  // The Propozycje Systemu (1455; the author, 3.12.2026: „Dodaj funkcje
+  // proponowania losowych osób z gry przez System w liście znajomych”): a
+  // few characters at random that the character may invite and that could
+  // accept. Accounts are seen as the game sees them (users.seen_at).
+  const HOUR = 3600000;
+  const DAY = 24 * HOUR;
+  async function seen(at, ...names) {
+    const database = await db();
+    for (const name of names) await database.prepare('UPDATE users SET seen_at = ? WHERE id = (SELECT user_id FROM characters WHERE name = ?)').bind(at, name).run();
+  }
+  async function suggested(cookie) {
+    const answer = await call('GET', '/api/friends/suggestions', { cookie });
+    assert.equal(answer.status, 200, JSON.stringify(answer.data));
+    return answer.data.suggestions;
+  }
+  const suggestedNames = async (cookie) => (await suggested(cookie)).map(({ name }) => name).sort();
+
+  test('Propozycje Systemu: count characters drawn anew at each call, each as a row of the Znajomi with its last time online', async () => {
+    const { count } = content.community.friends.suggestions;
+    const classes = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
+    const names = ['Ewa', 'Iza', 'Basia', 'Kasia', 'Zosia', 'Marta', 'Lena'];
+    for (const [index, name] of names.entries()) await player(name, { level: 10 + index, classLevel: 2 + index, classId: classes[index % classes.length] });
+    const now = Date.now();
+    await seen(now - 3 * HOUR, 'Ola', ...names);
+    // Ewa plays now.
+    await seen(now, 'Ewa');
+    const all = ['Ola', ...names];
+    const database = await db();
+    const stored = new Map();
+    for (const name of all) {
+      stored.set(name, await database.prepare('SELECT c.id, c.class_id, c.level, c.class_level, u.seen_at FROM characters c JOIN users u ON u.id = c.user_id WHERE c.name = ?').bind(name).first());
+    }
+    const drawn = new Set();
+    for (let round = 0; round < 25; round += 1) {
+      const rows = await suggested(players.ala);
+      assert.equal(rows.length, count);
+      assert.equal(new Set(rows.map(({ name }) => name)).size, count);
+      for (const row of rows) {
+        const one = stored.get(row.name);
+        assert.ok(one, row.name);
+        // No friendship yet (id null), the character's own id for a Wymiana,
+        // and `online` while its player plays.
+        assert.deepEqual(row, {
+          id: null,
+          characterId: one.id,
+          name: row.name,
+          guildTag: null,
+          nameColor: null,
+          classId: one.class_id,
+          level: one.level,
+          classLevel: one.class_level,
+          lastSeen: one.seen_at,
+          online: row.name === 'Ewa',
+        });
+        drawn.add(row.name);
+      }
+    }
+    // Each call draws anew: in 25 calls each of the eight came.
+    assert.deepEqual([...drawn].sort(), [...all].sort());
+  });
+
+  test('Propozycje Systemu: never the character itself or another of its account, and only characters played now', async () => {
+    const database = await db();
+    // A character of Ala's account set aside, and one of Ola's.
+    const { id: _, ...ala } = await database.prepare("SELECT * FROM characters WHERE name = 'Ala'").first();
+    const aside = { ...ala, name: 'Ala Druga', name_key: 'ala druga', role: 'aside' };
+    const columns = Object.keys(aside);
+    await database
+      .prepare(`INSERT INTO characters (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`)
+      .bind(...columns.map((column) => aside[column]))
+      .run();
+    await others(1);
+    await seen(Date.now(), 'Ola');
+    assert.deepEqual(await suggestedNames(players.ala), ['Ola']);
+    // Ala's account was seen as she asked: Ola gets her, not her own one set aside.
+    assert.deepEqual(await suggestedNames(players.ola), ['Ala']);
+  });
+
+  test('Propozycje Systemu: no friend and no invitation, either way', async () => {
+    const names = ['Ewa', 'Iza', 'Basia', 'Kasia', 'Lena'];
+    for (const name of names) await player(name);
+    await seen(Date.now(), ...names);
+    const ala = await idOf('Ala');
+    // Friends Ala invited and friends who invited her; her invitation
+    // waiting, and one waiting for her.
+    await friendRow(ala, await idOf('Ewa'), 0);
+    await friendRow(await idOf('Iza'), ala, 0);
+    await friendRow(ala, await idOf('Basia'));
+    await friendRow(await idOf('Kasia'), ala);
+    assert.deepEqual(await suggestedNames(players.ala), ['Lena']);
+  });
+
+  test('Propozycje Systemu: nobody hidden in the chat, either way', async () => {
+    const names = ['Kasia', 'Zosia', 'Lena'];
+    for (const name of names) await player(name);
+    await seen(Date.now(), ...names);
+    const database = await db();
+    const account = async (name) => (await database.prepare('SELECT user_id FROM characters WHERE name = ?').bind(name).first()).user_id;
+    const hide = async (who, whom) =>
+      database.prepare('INSERT INTO chat_blocks (user_id, blocked_id, name, created_at) VALUES (?, ?, ?, ?)').bind(await account(who), await account(whom), whom, Date.now()).run();
+    // Ala hid Kasia, and Zosia hid Ala.
+    await hide('Ala', 'Kasia');
+    await hide('Zosia', 'Ala');
+    assert.deepEqual(await suggestedNames(players.ala), ['Lena']);
+    await database.prepare('DELETE FROM chat_blocks').run();
+    assert.deepEqual(await suggestedNames(players.ala), ['Kasia', 'Lena', 'Zosia']);
+  });
+
+  test('Propozycje Systemu: only accounts seen within activeDays days, and only characters with the Społeczność', async () => {
+    const { activeDays } = content.community.friends.suggestions;
+    for (const name of ['Ewa', 'Marta', 'Wanda']) await player(name);
+    await player('Hela', { level: 4 });
+    const now = Date.now();
+    await seen(now - activeDays * DAY + HOUR, 'Ewa');
+    await seen(now - activeDays * DAY - HOUR, 'Marta');
+    // Wanda's account has never been seen; Hela plays now, below the Społeczność.
+    await seen(null, 'Wanda');
+    await seen(now, 'Ola', 'Hela');
+    assert.deepEqual(await suggestedNames(players.ala), ['Ewa', 'Ola']);
+  });
+
+  test('Propozycje Systemu: nobody whose list of friends is full', async () => {
+    const { max } = content.community.friends;
+    await player('Lena');
+    await seen(Date.now(), 'Ola', 'Lena');
+    const ola = await idOf('Ola');
+    const filler = await others(max);
+    for (const id of filler) await friendRow(ola, id, 0);
+    assert.deepEqual(await suggestedNames(players.ala), ['Lena']);
+    // A place free on her list: Ola comes again. The invitations she sent
+    // do not close it, as for an invitation (inviteFriend).
+    await (await db()).prepare('DELETE FROM friends WHERE character_id = ? AND friend_id = ?').bind(ola, filler[0]).run();
+    await friendRow(ola, await idOf('Lena'));
+    assert.deepEqual(await suggestedNames(players.ala), ['Lena', 'Ola']);
+  });
+
+  test('Propozycje Systemu: none while the character\'s friends and the invitations it sent fill its list', async () => {
+    const { max } = content.community.friends;
+    await player('Lena');
+    await seen(Date.now(), 'Lena');
+    const ala = await idOf('Ala');
+    const filler = await others(max);
+    for (const id of filler.slice(0, max - 1)) await friendRow(ala, id, 0);
+    // An invitation waiting for her leaves her a place…
+    await friendRow(filler[max - 1], ala);
+    assert.deepEqual(await suggestedNames(players.ala), ['Lena']);
+    // …and one she sent takes it.
+    await (await db()).prepare('DELETE FROM friends WHERE character_id = ? AND friend_id = ?').bind(filler[max - 1], ala).run();
+    await friendRow(ala, filler[max - 1]);
+    assert.deepEqual(await suggested(players.ala), []);
+  });
 });
