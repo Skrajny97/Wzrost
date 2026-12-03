@@ -1,7 +1,9 @@
 // The Salon Gier in the Osada (answers 523–526 and 542 C): Szczęsny's
 // Loteria, a ticket of 50 zł a character a day and the whole pot of 100 zł
-// and every ticket to one ticket drawn at Polish midnight, once a day, with
-// the System's message in the Globalny; and the Koło Fortuny (the author on
+// and 50 zł for every ticket to one ticket drawn at Polish midnight, once a
+// day, with the System's message in the Globalny; a ticket ×10 or ×100 costs
+// that many times more and takes that many times the pot (1453 A); and the
+// Koło Fortuny (the author on
 // 4.11.2026: "Ma jedną pulę codziennie losowaną niezależnie od stawki,
 // stawka zwiększa prawdopodobieństwo trafienia lepszych przedmiotów"), a
 // stake of 100 zł or more in hundreds, each character's one pool of fifteen
@@ -22,7 +24,10 @@ import {
   dayStakes,
   generateItem,
   knownLandMaterials,
+  lotteryMultipliers,
   lotteryPot,
+  lotteryPrice,
+  lotteryPrize,
   lotteryWinner,
   parseStack,
   prizesLeft,
@@ -50,6 +55,9 @@ const character = (level, classLevel = level) => ({ level, classId: 'warrior', c
 describe('the Salon Gier in the engine', () => {
   test("the author's numbers and Szczęsny, the Salon's host, in a place of his own on the board", () => {
     assert.deepEqual([casino.lottery.ticket, casino.lottery.base], [50, 100]);
+    // 1453 A: "opcja wejścia wyższym losem, ale za to za zwielokrotnioną
+    // sumę jeśli się wygra".
+    assert.deepEqual(lotteryMultipliers(content), [1, 10, 100]);
     // 586: "nie 50/50 tylko 70/30 gdzie 70% to nic nietrafione na
     // najniższej stawce i rośnie wraz ze stawką do 60/40".
     assert.deepEqual([casino.wheel.step, casino.wheel.none], [100, { low: 0.7, high: 0.6 }]);
@@ -84,10 +92,63 @@ describe('the Salon Gier in the engine', () => {
     assert.equal(casinoDay(day.endsAt - 1, content).key, '2026-11-03');
   });
 
-  test('a ticket a day, for its price', () => {
+  test('a ticket a day, ×1, ×10 or ×100, for its price', () => {
     assert.equal(ticketBlock({ gold: 50, has: false }, content), null);
     assert.equal(ticketBlock({ gold: 49, has: false }, content).code, 'not_enough_gold');
     assert.equal(ticketBlock({ gold: 1000, has: true }, content).code, 'has_ticket');
+    // Without a multiplier the ticket is ×1; a higher one costs that many
+    // times more.
+    assert.equal(ticketBlock({ gold: 50, has: false, multiplier: 1 }, content), null);
+    assert.equal(ticketBlock({ gold: 500, has: false, multiplier: 10 }, content), null);
+    assert.equal(ticketBlock({ gold: 499, has: false, multiplier: 10 }, content).code, 'not_enough_gold');
+    assert.equal(ticketBlock({ gold: 5000, has: false, multiplier: 100 }, content), null);
+    assert.equal(ticketBlock({ gold: 4999, has: false, multiplier: 100 }, content).code, 'not_enough_gold');
+    assert.equal(ticketBlock({ gold: 100000, has: true, multiplier: 100 }, content).code, 'has_ticket');
+    // Only the data's multipliers.
+    for (const multiplier of [0, 2, 5, 1000, -10, 1.5, '10', null, NaN]) {
+      assert.deepEqual(ticketBlock({ gold: 1e9, has: false, multiplier }, content), { code: 'invalid_multiplier', message: 'Nie ma takiego losu.' }, String(multiplier));
+    }
+  });
+
+  test('a ticket ×10 or ×100 costs the ticket that many times and takes the pot that many times; the pot grows by 50 zł a ticket whatever its multiplier', () => {
+    assert.deepEqual([1, 10, 100].map((multiplier) => lotteryPrice(multiplier, content)), [50, 500, 5000]);
+    // Twenty tickets of the day: a pot of 1100 zł.
+    const pot = lotteryPot(20, content);
+    assert.equal(pot, 1100);
+    assert.deepEqual([1, 10, 100].map((multiplier) => lotteryPrize(pot, multiplier)), [1100, 11000, 110000]);
+  });
+
+  // The gold flow (1453 A): the pot counts every ticket as one ×1's price,
+  // and a ticket's price and prize are both its multiplier times a ×1's, so
+  // on average each ticket gives back the same share of its price, whatever
+  // its multiplier: the pot over the tickets' count times a ×1's price.
+  test('on average every ticket gives back the same share of its price, whatever its multiplier', () => {
+    for (const tickets of [[1], [1, 10], [1, 1, 1, 10, 10, 100], [100, 100, 100], [...Array(17).fill(1), 10, 10, 100]]) {
+      const pot = lotteryPot(tickets.length, content);
+      // Each ticket wins with the same chance, one in the tickets' count.
+      const shares = tickets.map((multiplier) => lotteryPrize(pot, multiplier) / tickets.length / lotteryPrice(multiplier, content));
+      for (const share of shares) assert.ok(Math.abs(share - pot / (tickets.length * lotteryPrice(1, content))) < 1e-12, `${tickets} ${shares}`);
+      // The System adds to the gold paid on average its base times the
+      // tickets' mean multiplier.
+      const paid = tickets.reduce((sum, multiplier) => sum + lotteryPrice(multiplier, content), 0);
+      const given = tickets.reduce((sum, multiplier) => sum + lotteryPrize(pot, multiplier), 0) / tickets.length;
+      const mean = tickets.reduce((sum, multiplier) => sum + multiplier, 0) / tickets.length;
+      assert.ok(Math.abs(given - paid - casino.lottery.base * mean) < 1e-9, String(tickets));
+    }
+    // Drawn over and over, each ticket's gold back over its gold paid comes
+    // out about the same for ×1, ×10 and ×100: on average 4/3 here.
+    const tickets = [1, 1, 1, 10, 10, 100];
+    const pot = lotteryPot(tickets.length, content);
+    const back = tickets.map(() => 0);
+    const draws = 30000;
+    for (let i = 0; i < draws; i += 1) {
+      const winner = lotteryWinner(tickets.length, `obieg:${i}`);
+      back[winner] += lotteryPrize(pot, tickets[winner]);
+    }
+    for (const [index, multiplier] of tickets.entries()) {
+      const share = back[index] / (draws * lotteryPrice(multiplier, content));
+      assert.ok(Math.abs(share - 4 / 3) < 0.05, `×${multiplier}: ${share}`);
+    }
   });
 
   test('the draw picks one of the tickets, the same for the same seed, each about as often', () => {
@@ -373,7 +434,7 @@ describe('the Salon Gier through the API', () => {
   const row = async (name = 'Gracz') => (await db()).prepare('SELECT * FROM characters WHERE name = ?').bind(name).first();
   const stored = async (name = 'Gracz') => JSON.parse((await row(name)).settlement ?? '{}');
   const salon = async (who = cookie, stake = null) => (await call('GET', `/api/settlement/casino${stake === null ? '' : `?stake=${stake}`}`, { cookie: who })).data.casino;
-  const ticket = (who = cookie) => call('POST', '/api/settlement/casino/ticket', { cookie: who });
+  const ticket = (who = cookie, multiplier) => call('POST', '/api/settlement/casino/ticket', { cookie: who, ...(multiplier !== undefined && { body: { multiplier } }) });
   const spin = (stake, who = cookie) => call('POST', '/api/settlement/casino/spin', { cookie: who, body: { stake } });
   const freeSpin = (who = cookie) => call('POST', '/api/settlement/casino/spin', { cookie: who, body: { free: true, stake: 100 } });
   const run = (at) => server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(at) });
@@ -386,7 +447,25 @@ describe('the Salon Gier through the API', () => {
     assert.deepEqual([locked.status, locked.data.error.code], [403, 'locked']);
     await set('level = 30');
     const view = await salon();
-    assert.deepEqual(view.lottery, { name: 'Loteria', ticket: 50, base: 100, tickets: 0, pot: 100, players: [], mine: false, endsAt: today().endsAt, last: null });
+    assert.deepEqual(view.lottery, {
+      name: 'Loteria',
+      ticket: 50,
+      base: 100,
+      tickets: 0,
+      pot: 100,
+      // The tickets on sale (1453 A), each with its price and what it takes
+      // when it wins with today's pot.
+      multipliers: [
+        { multiplier: 1, price: 50, win: 100 },
+        { multiplier: 10, price: 500, win: 1000 },
+        { multiplier: 100, price: 5000, win: 10000 },
+      ],
+      players: [],
+      mine: false,
+      myTicket: null,
+      endsAt: today().endsAt,
+      last: null,
+    });
     const { wheel } = view;
     assert.deepEqual([wheel.stakes, wheel.stake, wheel.step, wheel.none, wheel.left], [[100, 200, 300, 400], 100, 100, { low: 0.7, high: 0.6 }, 15]);
     assert.deepEqual(
@@ -435,7 +514,10 @@ describe('the Salon Gier through the API', () => {
     const bought = await ticket();
     assert.equal(bought.status, 200);
     assert.equal(bought.data.character.gold, 100000 - 50);
+    assert.deepEqual(bought.data.ticket, { day: today().key, gold: 50, multiplier: 1 });
     assert.deepEqual([bought.data.casino.lottery.tickets, bought.data.casino.lottery.pot, bought.data.casino.lottery.mine], [1, 150, true]);
+    // A ticket without a multiplier is ×1, and it takes the whole pot.
+    assert.deepEqual(bought.data.casino.lottery.myTicket, { multiplier: 1, win: 150 });
     assert.equal((await stored()).relations[casino.resident], casino.relationGain);
     const again = await ticket();
     assert.deepEqual([again.status, again.data.error.code], [409, 'has_ticket']);
@@ -446,7 +528,13 @@ describe('the Salon Gier through the API', () => {
     // kto bierze w niej udział").
     const other = await player('Ala');
     const second = (await ticket(other)).data.casino.lottery;
-    assert.deepEqual([second.pot, second.players], [200, [{ name: 'Gracz', guildTag: null }, { name: 'Ala', guildTag: null }]]);
+    assert.deepEqual([second.pot, second.players], [
+      200,
+      [
+        { name: 'Gracz', guildTag: null, multiplier: 1 },
+        { name: 'Ala', guildTag: null, multiplier: 1 },
+      ],
+    ]);
     assert.deepEqual((await salon()).lottery.players.map((one) => one.name), ['Gracz', 'Ala']);
     assert.deepEqual(await all('SELECT day FROM lottery_tickets ORDER BY character_id'), [{ day: today().key }, { day: today().key }]);
     // Without the gold, no ticket.
@@ -454,11 +542,66 @@ describe('the Salon Gier through the API', () => {
     assert.equal((await ticket(poor)).data.error.code, 'not_enough_gold');
   });
 
+  // 1453 A: "opcja wejścia wyższym losem, ale za to za zwielokrotnioną sumę
+  // jeśli się wygra".
+  test('a ticket ×10 for 500 zł and ×100 for 5000 zł: the pot grows by 50 zł for each, and each wins that many times the pot', async () => {
+    const bought = await ticket(cookie, 10);
+    assert.equal(bought.status, 200);
+    assert.deepEqual(bought.data.ticket, { day: today().key, gold: 500, multiplier: 10 });
+    assert.equal(bought.data.character.gold, 100000 - 500);
+    assert.equal((await row()).gold, 100000 - 500);
+    const mine = bought.data.casino.lottery;
+    assert.deepEqual([mine.tickets, mine.pot, mine.mine, mine.myTicket], [1, 150, true, { multiplier: 10, win: 1500 }]);
+    assert.deepEqual(mine.multipliers.map((one) => one.win), [150, 1500, 15000]);
+    assert.equal((await stored()).relations[casino.resident], casino.relationGain);
+    // One ticket a day, whatever its multiplier.
+    const again = await ticket(cookie, 1);
+    assert.deepEqual([again.status, again.data.error.code], [409, 'has_ticket']);
+    // Only the data's multipliers.
+    const other = await player('Ala');
+    for (const multiplier of [0, 5, 1000, '10', -1, 2.5]) {
+      const wrong = await ticket(other, multiplier);
+      assert.deepEqual([wrong.status, wrong.data.error.code], [400, 'invalid_multiplier'], String(multiplier));
+    }
+    assert.equal((await row('Ala')).gold, 100000);
+    // A ×100 grows the pot by 50 zł as any ticket, and its win grows with
+    // every ticket after it.
+    assert.equal((await ticket(other, 100)).status, 200);
+    assert.equal((await row('Ala')).gold, 100000 - 5000);
+    const third = await player('Ola');
+    assert.equal((await ticket(third, 1)).status, 200);
+    const view = await salon(other);
+    assert.deepEqual([view.lottery.tickets, view.lottery.pot, view.lottery.myTicket], [3, 250, { multiplier: 100, win: 25000 }]);
+    assert.deepEqual((await salon()).lottery.myTicket, { multiplier: 10, win: 2500 });
+    assert.deepEqual(
+      view.lottery.players.map((one) => [one.name, one.multiplier]),
+      [
+        ['Gracz', 10],
+        ['Ala', 100],
+        ['Ola', 1],
+      ],
+    );
+    assert.deepEqual(await all('SELECT multiplier FROM lottery_tickets ORDER BY character_id'), [{ multiplier: 10 }, { multiplier: 100 }, { multiplier: 1 }]);
+    // Without the gold for a ×100, no ticket and no gold gone.
+    const poor = await player('Ewa', { gold: 4999 });
+    assert.equal((await ticket(poor, 100)).data.error.code, 'not_enough_gold');
+    assert.equal((await row('Ewa')).gold, 4999);
+    assert.equal((await ticket(poor, 10)).status, 200);
+    assert.equal((await row('Ewa')).gold, 4499);
+  });
+
   test('two taps buy one ticket', async () => {
     const taps = await Promise.all([ticket(), ticket()]);
     assert.deepEqual(taps.map((tap) => tap.status).sort(), [200, 409]);
     assert.equal((await row()).gold, 100000 - 50);
     assert.equal((await all('SELECT * FROM lottery_tickets')).length, 1);
+    // Taps for tickets of different multipliers at once buy one of them,
+    // paid once.
+    const other = await player('Ala');
+    const mixed = await Promise.all([ticket(other, 100), ticket(other, 10)]);
+    assert.deepEqual(mixed.map((tap) => tap.status).sort(), [200, 409]);
+    const { multiplier } = (await all(`SELECT multiplier FROM lottery_tickets WHERE character_id = ${(await row('Ala')).id}`))[0];
+    assert.equal((await row('Ala')).gold, 100000 - 50 * multiplier);
   });
 
   test('at midnight the System draws once: the winner takes the whole pot, the Globalny hears it in Polish and the English channel in English', async () => {
@@ -521,6 +664,40 @@ describe('the Salon Gier through the API', () => {
     // The winner writes at once.
     const winner = draw.name === 'Gracz' ? cookie : ala;
     assert.equal((await call('POST', '/api/chat', { cookie: winner, body: { channel: 'global', text: 'Dziękuję!' } })).status, 201);
+  });
+
+  // 1453 A: the winning ticket takes the pot times its multiplier, and the
+  // System says so.
+  test('at midnight a ticket ×10 or ×100 that wins takes that many times the pot, and the chat and the Salon name its multiplier', async () => {
+    const tickets = { Gracz: 10, Ala: 100, Ola: 1 };
+    const cookies = { Gracz: cookie, Ala: await player('Ala'), Ola: await player('Ola') };
+    for (const [name, multiplier] of Object.entries(tickets)) assert.equal((await ticket(cookies[name], multiplier)).status, 200);
+    await run(today().endsAt + 30000);
+    const [draw] = await all('SELECT day, tickets, pot, multiplier, name FROM lottery_draws');
+    assert.deepEqual([draw.tickets, draw.pot, draw.multiplier], [3, 250, tickets[draw.name]]);
+    const prize = 250 * draw.multiplier;
+    for (const [name, multiplier] of Object.entries(tickets)) {
+      assert.equal((await row(name)).gold, 100000 - 50 * multiplier + (name === draw.name ? prize : 0), name);
+    }
+    const gold = new Intl.NumberFormat('pl-PL').format(prize);
+    const golden = new Intl.NumberFormat('en-GB').format(prize);
+    const text = draw.multiplier > 1 ? `Loterię wygrała ${draw.name}: ${gold} zł losem ×${draw.multiplier}.` : `Loterię wygrała ${draw.name}: ${gold} zł.`;
+    const english = draw.multiplier > 1 ? `${draw.name} won the Lottery: ${golden} gold with a ×${draw.multiplier} ticket.` : `${draw.name} won the Lottery: ${golden} gold.`;
+    assert.deepEqual(await all('SELECT channel, text FROM chat_messages ORDER BY id'), [
+      { channel: 'global', text },
+      { channel: 'english', text: english },
+    ]);
+    const last = (await salon(cookies[draw.name])).lottery.last;
+    assert.deepEqual([last.pot, last.multiplier, last.prize, last.text, last.own], [250, draw.multiplier, prize, text, true]);
+    // Each multiplier's words, whoever won: a draw of a ticket ×10 written
+    // down as the System says it.
+    await (await db()).prepare("UPDATE lottery_draws SET multiplier = 10, name = 'Dobromira', appearance = 'female'").run();
+    assert.equal((await salon()).lottery.last.text, 'Loterię wygrała Dobromira: 2500 zł losem ×10.');
+    await (await db()).prepare("UPDATE lottery_draws SET multiplier = 100, name = 'Bogumił', appearance = 'male'").run();
+    assert.deepEqual(
+      [(await salon()).lottery.last.text, (await salon()).lottery.last.prize],
+      [`Loterię wygrał Bogumił: ${new Intl.NumberFormat('pl-PL').format(25000)} zł losem ×100.`, 25000],
+    );
   });
 
   test('no ticket, no draw, and nothing carries over', async () => {

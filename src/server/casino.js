@@ -1,9 +1,10 @@
 // The Salon Gier in the Osada (answers 523–526; the rules are in the
 // engine's casino.js): Szczęsny's Loteria and Koło Fortuny.
 //
-// The Loteria's tickets wait in their own table, one a character a day, and
-// the minute's cron draws each day gone by once (drawLotteries): the winner
-// gets the whole pot, the draw is written down, and the Globalny gets the
+// The Loteria's tickets wait in their own table, one a character a day, each
+// with its multiplier (×1, ×10 or ×100, 1453 A), and the minute's cron draws
+// each day gone by once (drawLotteries): the winner gets the pot times its
+// ticket's multiplier, the draw is written down, and the Globalny gets the
 // System's message about it. The character's Wheel of the day (the basis
 // its one pool is drawn from and the prizes won) is kept in its Osada
 // (`casino` in characters.settlement), from the first time the character
@@ -24,6 +25,8 @@ import {
   itemName,
   itemView,
   lotteryPot,
+  lotteryPrice,
+  lotteryPrize,
   lotteryWinner,
   materialPrice,
   materialView,
@@ -55,8 +58,16 @@ const newSeed = () => toHex(crypto.getRandomValues(new Uint8Array(16)));
 const goldText = (gold) => numberText(gold);
 
 // The words of a draw, in the chat and in the Salon: "Loterię wygrała
-// Dobromira: 650 zł." (the author: „Loterię wygrał X: 650 zł”).
-const announcement = ({ name, appearance, pot }) => gendered(tuning().texts.announce, appearance).replaceAll('{name}', name).replaceAll('{gold}', goldText(pot));
+// Dobromira: 650 zł." (the author: „Loterię wygrał X: 650 zł”), and for a
+// ticket above ×1 with its multiplier, "Loterię wygrała Dobromira: 11 000 zł
+// losem ×10." (1453 A). The gold is the pot times the ticket's multiplier.
+const announcement = ({ name, appearance, pot, multiplier = 1 }) => {
+  const { texts } = tuning();
+  return gendered(multiplier > 1 ? texts.announceMultiplied : texts.announce, appearance)
+    .replaceAll('{name}', name)
+    .replaceAll('{gold}', goldText(lotteryPrize(pot, multiplier)))
+    .replaceAll('{multiplier}', goldText(multiplier));
+};
 
 // The character's own prices, which set what a prize is worth to it: the
 // camp's Skup złomu, and the Garbarnia's premium at its relation with the
@@ -126,36 +137,55 @@ function prizeView(prize, won, bonuses) {
   };
 }
 
-// The Loteria for the page: today's tickets and pot, who holds them (the
-// author: "Dodaj do loterii możliwość dla gracza, żeby widzieć kto bierze w
-// niej udział"), in the order bought, with their guilds' tags, whether the
-// character has its ticket, and the last draw, with the System's words of
-// it.
+// The Loteria for the page: today's tickets and pot, the tickets on sale
+// (1453 A), each with its price and what it takes when it wins with today's
+// pot, who holds a ticket (the author: "Dodaj do loterii możliwość dla
+// gracza, żeby widzieć kto bierze w niej udział"), in the order bought, with
+// their guilds' tags and multipliers, whether the character has its ticket
+// and which (`myTicket`, with what it takes when it wins; it grows with
+// each ticket bought), and the last draw, with the winning ticket's
+// multiplier, the prize and the System's words of it. `ticket` stays the
+// price of a ticket ×1, and `mine` whether the character has one of any
+// multiplier.
 async function lotteryView(db, row, now) {
   const day = casinoDay(now, content());
   const yesterday = casinoDay(day.startsAt - 1, content()).key;
   const [holders, last] = await db.batch([
     db
       .prepare(
-        `SELECT t.character_id, c.name, ${guildTagSql('t.character_id')} AS guild_tag FROM lottery_tickets t JOIN characters c ON c.id = t.character_id
+        `SELECT t.character_id, t.multiplier, c.name, ${guildTagSql('t.character_id')} AS guild_tag FROM lottery_tickets t JOIN characters c ON c.id = t.character_id
          WHERE t.day = ? ORDER BY t.created_at, t.character_id`,
       )
       .bind(day.key),
     db.prepare('SELECT * FROM lottery_draws ORDER BY day DESC LIMIT 1'),
   ]);
   const tickets = holders.results.length;
+  const pot = lotteryPot(tickets, content());
   const draw = last.results[0] ?? null;
+  const own = holders.results.find((holder) => holder.character_id === row.id);
   const { lottery } = tuning();
   return {
     name: lottery.name,
     ticket: lottery.ticket,
     base: lottery.base,
     tickets,
-    pot: lotteryPot(tickets, content()),
-    players: holders.results.map((holder) => ({ name: holder.name, guildTag: holder.guild_tag ?? null })),
-    mine: holders.results.some((holder) => holder.character_id === row.id),
+    pot,
+    multipliers: lottery.multipliers.map((multiplier) => ({ multiplier, price: lotteryPrice(multiplier, content()), win: lotteryPrize(pot, multiplier) })),
+    players: holders.results.map((holder) => ({ name: holder.name, guildTag: holder.guild_tag ?? null, multiplier: holder.multiplier })),
+    mine: Boolean(own),
+    myTicket: own ? { multiplier: own.multiplier, win: lotteryPrize(pot, own.multiplier) } : null,
     endsAt: day.endsAt,
-    last: draw && { day: draw.day, yesterday: draw.day === yesterday, tickets: draw.tickets, pot: draw.pot, name: draw.name, text: announcement(draw), own: draw.character_id === row.id },
+    last: draw && {
+      day: draw.day,
+      yesterday: draw.day === yesterday,
+      tickets: draw.tickets,
+      pot: draw.pot,
+      multiplier: draw.multiplier,
+      prize: lotteryPrize(draw.pot, draw.multiplier),
+      name: draw.name,
+      text: announcement(draw),
+      own: draw.character_id === row.id,
+    },
   };
 }
 
@@ -214,25 +244,27 @@ export async function getCasino(context) {
   return respond(context, session, Number(new URL(context.request.url).searchParams.get('stake')), {}, player);
 }
 
-// POST /api/settlement/casino/ticket { stake }: today's ticket of the
-// Loteria, one a day, for its price, which goes to the pot (`stake` is only
-// the Wheel's shown, for the answer). The relation with Szczęsny grows with
-// it. Also while the character is away, as a mug at the Karczma. Never for a
-// day already drawn (a ticket bought as midnight strikes).
+// POST /api/settlement/casino/ticket { stake, multiplier }: today's ticket of
+// the Loteria, one a day, ×1, ×10 or ×100 (`multiplier`, one of the data's;
+// none is ×1, 1453 A), for its price, the ticket's that many times; the pot
+// grows by a ticket ×1's price whatever the multiplier (`stake` is only the
+// Wheel's shown, for the answer). The relation with Szczęsny grows with it.
+// Also while the character is away, as a mug at the Karczma. Never for a day
+// already drawn (a ticket bought as midnight strikes).
 export async function buyTicket(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireOpen(row);
-  const asked = await readJson(context.request).then(
-    (body) => body?.stake,
-    () => null,
-  );
+  const body = await readJson(context.request).catch(() => null);
+  const asked = body?.stake;
+  const multiplier = body?.multiplier ?? 1;
   const db = context.env.DB;
   const day = casinoDay(context.now, content()).key;
   const has = await db.prepare('SELECT 1 AS ok FROM lottery_tickets WHERE day = ? AND character_id = ?').bind(day, row.id).first();
-  const block = ticketBlock({ gold: row.gold, has: Boolean(has) }, content());
-  if (block) throw new ApiError(409, block.code, block.message);
-  const { resident, relationGain, lottery } = tuning();
+  const block = ticketBlock({ gold: row.gold, has: Boolean(has), multiplier }, content());
+  if (block) throw new ApiError(block.code === 'invalid_multiplier' ? 400 : 409, block.code, block.message);
+  const price = lotteryPrice(multiplier, content());
+  const { resident, relationGain } = tuning();
   const stored = settlementOf(row);
   const next = { ...stored, relations: { ...stored.relations, [resident]: (stored.relations[resident] ?? 0) + relationGain } };
   await atomically(
@@ -242,14 +274,14 @@ export async function buyTicket(context) {
         db,
         `(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT gold FROM characters WHERE id = ?) >= ?
          AND NOT EXISTS (SELECT 1 FROM lottery_tickets WHERE day = ? AND character_id = ?) AND NOT EXISTS (SELECT 1 FROM lottery_draws WHERE day = ?)`,
-        [row.id, row.version, row.id, lottery.ticket, day, row.id, day],
+        [row.id, row.version, row.id, price, day, row.id, day],
       ),
-      db.prepare('UPDATE characters SET gold = gold - ?, settlement = ?, version = version + 1 WHERE id = ?').bind(lottery.ticket, JSON.stringify(next), row.id),
-      db.prepare('INSERT INTO lottery_tickets (day, character_id, created_at) VALUES (?, ?, ?)').bind(day, row.id, context.now),
+      db.prepare('UPDATE characters SET gold = gold - ?, settlement = ?, version = version + 1 WHERE id = ?').bind(price, JSON.stringify(next), row.id),
+      db.prepare('INSERT INTO lottery_tickets (day, character_id, created_at, multiplier) VALUES (?, ?, ?, ?)').bind(day, row.id, context.now, multiplier),
     ],
     changed,
   );
-  return respond(context, session, asked, { ticket: { day, gold: lottery.ticket } });
+  return respond(context, session, asked, { ticket: { day, gold: price, multiplier } });
 }
 
 // POST /api/settlement/casino/spin { stake } or { free: true }: the Wheel at
@@ -322,19 +354,22 @@ export async function drawLotteries(db, now) {
 }
 
 // One day's draw, written once (524 A): a ticket of the day, from the draw's
-// own seed, wins the whole pot; the draw is written down, the winner gets
-// the gold, the Globalny gets the System's message in Polish and the
-// English channel the same in English (922 A), and the day's tickets go. All of it or nothing, and only while the day is not drawn yet and its
-// tickets are the ones counted here; otherwise the next minute tries again.
+// own seed, each as likely, wins the pot times its multiplier (1453 A); the
+// draw is written down with that multiplier, the winner gets the gold, the
+// Globalny gets the System's message in Polish and the English channel the
+// same in English (922 A), and the day's tickets go. All of it or nothing,
+// and only while the day is not drawn yet and its tickets are the ones
+// counted here; otherwise the next minute tries again.
 async function drawLottery(db, day, now) {
   const { results: tickets } = await db
-    .prepare('SELECT t.character_id, c.name, c.appearance FROM lottery_tickets t JOIN characters c ON c.id = t.character_id WHERE t.day = ? ORDER BY t.character_id')
+    .prepare('SELECT t.character_id, t.multiplier, c.name, c.appearance FROM lottery_tickets t JOIN characters c ON c.id = t.character_id WHERE t.day = ? ORDER BY t.character_id')
     .bind(day)
     .all();
   if (tickets.length === 0) return null;
   const seed = newSeed();
   const winner = tickets[lotteryWinner(tickets.length, seed)];
   const pot = lotteryPot(tickets.length, content());
+  const prize = lotteryPrize(pot, winner.multiplier);
   // Each channel's message in the channel's own language, whatever the
   // language of the minute that draws it.
   const channels = content().chat.channels;
@@ -347,13 +382,13 @@ async function drawLottery(db, day, now) {
       assertion(
         db,
         `NOT EXISTS (SELECT 1 FROM lottery_draws WHERE day = ?) AND (SELECT COUNT(*) FROM lottery_tickets WHERE day = ?) = ?
-         AND EXISTS (SELECT 1 FROM lottery_tickets WHERE day = ? AND character_id = ?)`,
-        [day, day, tickets.length, day, winner.character_id],
+         AND EXISTS (SELECT 1 FROM lottery_tickets WHERE day = ? AND character_id = ? AND multiplier = ?)`,
+        [day, day, tickets.length, day, winner.character_id, winner.multiplier],
       ),
       db
-        .prepare('INSERT INTO lottery_draws (day, tickets, pot, character_id, name, appearance, seed, drawn_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(day, tickets.length, pot, winner.character_id, winner.name, winner.appearance, seed, now),
-      db.prepare('UPDATE characters SET gold = gold + ? WHERE id = ?').bind(pot, winner.character_id),
+        .prepare('INSERT INTO lottery_draws (day, tickets, pot, multiplier, character_id, name, appearance, seed, drawn_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(day, tickets.length, pot, winner.multiplier, winner.character_id, winner.name, winner.appearance, seed, now),
+      db.prepare('UPDATE characters SET gold = gold + ? WHERE id = ?').bind(prize, winner.character_id),
       ...said.map(({ channel, text: words }) =>
         db
           .prepare(
@@ -368,5 +403,5 @@ async function drawLottery(db, day, now) {
     if (raced(error)) return null;
     throw error;
   }
-  return { day, tickets: tickets.length, pot, characterId: winner.character_id, text };
+  return { day, tickets: tickets.length, pot, multiplier: winner.multiplier, prize, characterId: winner.character_id, text };
 }

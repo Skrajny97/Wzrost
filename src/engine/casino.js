@@ -5,9 +5,15 @@
 // the narrator's daily quests (Polish midnight).
 //
 // The Loteria (524 A): a ticket for `ticket` gold, one a character a day;
-// the pot is `base` gold from the System and every ticket's price; at
-// midnight the System draws one of the day's tickets and its character takes
-// the whole pot. With no ticket there is no draw, and nothing carries over.
+// the pot is `base` gold from the System and `ticket` gold for every ticket;
+// at midnight the System draws one of the day's tickets, each as likely, and
+// its character takes the whole pot. With no ticket there is no draw, and
+// nothing carries over. A higher ticket (1453 A; the author, 3.12.2026:
+// "opcja wejścia wyższym losem, ale za to za zwielokrotnioną sumę jeśli się
+// wygra"): the ticket comes ×1, ×10 or ×100 (`multipliers`), for its price
+// that many times, and takes the pot that many times when it wins; the pot
+// grows by `ticket` gold for each ticket whatever its multiplier, so on
+// average every ticket gives back the same share of its price.
 //
 // The Koło Fortuny (525 A, 542 C; changed by the author on 4.11.2026: "Ma
 // jedną pulę codziennie losowaną niezależnie od stawki, stawka zwiększa
@@ -69,14 +75,38 @@ const rarityIndex = (rarityId, content) => content.rarities.findIndex((/** @type
 export const casinoDay = (now, content) => /** @type {Period} */ (questPeriod('daily', now, content));
 
 // The Loteria's pot with `tickets` tickets of the day: the System's base and
-// every ticket's price (the author: "baza 100 sztuk złota"). It is paid only
-// when the day has a ticket.
+// a ticket's price for each of them (the author: "baza 100 sztuk złota"),
+// whatever their multipliers. It is paid only when the day has a ticket.
 /**
  * @param {number} tickets
  * @param {Content} content
  * @returns {number}
  */
 export const lotteryPot = (tickets, content) => tuning(content).lottery.base + tuning(content).lottery.ticket * tickets;
+
+// The multipliers a ticket comes with, ×1 first (1453 A).
+/**
+ * @param {Content} content
+ * @returns {number[]}
+ */
+export const lotteryMultipliers = (content) => tuning(content).lottery.multipliers;
+
+// What a ticket of `multiplier` costs: the ticket's price that many times.
+/**
+ * @param {number} multiplier
+ * @param {Content} content
+ * @returns {number}
+ */
+export const lotteryPrice = (multiplier, content) => tuning(content).lottery.ticket * multiplier;
+
+// What a ticket of `multiplier` takes when it wins with `pot` in the pot:
+// the pot that many times.
+/**
+ * @param {number} pot
+ * @param {number} multiplier
+ * @returns {number}
+ */
+export const lotteryPrize = (pot, multiplier) => pot * multiplier;
 
 // The ticket that wins a day's draw among `count` (as the server lists them,
 // by character), from the draw's own seed; null with none.
@@ -87,16 +117,18 @@ export const lotteryPot = (tickets, content) => tuning(content).lottery.base + t
  */
 export const lotteryWinner = (count, seed) => (count > 0 ? createRng(seed).int(0, count - 1) : null);
 
-// Why the character cannot buy today's ticket, or null: one a day, for its
-// price.
+// Why the character cannot buy today's ticket of `multiplier`, or null: one
+// of the data's multipliers (×1 when none is asked for), one ticket a day,
+// for its price.
 /**
- * @param {{ gold: number, has: boolean }} state
+ * @param {{ gold: number, has: boolean, multiplier?: unknown }} state
  * @param {Content} content
  * @returns {{ code: string, message: string } | null}
  */
-export function ticketBlock({ gold, has }, content) {
+export function ticketBlock({ gold, has, multiplier = 1 }, content) {
+  if (!Number.isInteger(multiplier) || !lotteryMultipliers(content).includes(/** @type {number} */ (multiplier))) return { code: 'invalid_multiplier', message: 'Nie ma takiego losu.' };
   if (has) return { code: 'has_ticket', message: 'Masz już los na dziś. Następny kupisz jutro.' };
-  if (gold < tuning(content).lottery.ticket) return { code: 'not_enough_gold', message: 'Brakuje złota na los.' };
+  if (gold < lotteryPrice(/** @type {number} */ (multiplier), content)) return { code: 'not_enough_gold', message: 'Brakuje złota na los.' };
   return null;
 }
 

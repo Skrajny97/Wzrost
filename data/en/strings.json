@@ -1926,6 +1926,7 @@
   "Awatar Systemu teraz nie pracuje.": "The System Avatar is not working now.",
   "Masz już los na dziś. Następny kupisz jutro.": "You already have a ticket for today. You can buy the next one tomorrow.",
   "Brakuje złota na los.": "Not enough gold for a ticket.",
+  "Nie ma takiego losu.": "There is no such ticket.",
   "Postaw od {min} do {max} zł, setkami.": "Stake {min} to {max} gold, in hundreds.",
   "Koło rozdało już całą dzisiejszą pulę. Nowa przyjdzie po północy.": "The Wheel has given out all of today's pool. A new one comes after midnight.",
   "Brakuje złota na taką stawkę.": "Not enough gold for this stake.",
