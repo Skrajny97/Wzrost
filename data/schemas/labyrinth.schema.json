@@ -69,7 +69,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["from", "power"],
-          "description": "Cios samotnego stwora, elity i strażnika (singleBlows, 3.12.2026): rośnie z siłą na miarę drużyny do from razy, a dalej jak from × (siła / from) do potęgi power. HP rośnie z całą siłą. Bez single cios rośnie z całą siłą, jak w zwykłej walce.",
+          "description": "Cios samotnego stwora, elity i strażnika, w drużynie z towarzyszami dnia (singleBlows, 3.12.2026): rośnie z siłą na miarę drużyny do from razy, a dalej jak from × (siła / from) do potęgi power. HP rośnie z całą siłą. Postać sama i Labirynt bez single: cios z całą siłą, jak w zwykłej walce.",
           "properties": {
             "from": { "type": "number", "minimum": 1 },
             "power": { "type": "number", "minimum": 0, "maximum": 1 }

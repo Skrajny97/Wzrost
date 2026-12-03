@@ -263,8 +263,10 @@ export function labyrinthFoes({ day, level, row, room, type, charLevel }, conten
 // strength (Piekielny twice the third's, 854 A), an elite's and a
 // guardian's on top, a strong room's (`strong`, strongRooms), and times
 // `fit`, how much stronger they are against this party (labyrinthFit; 1
-// for the Labirynt as it is for everyone); the blows of an elite and a
-// guardian, lone creatures, only as many times as singleBlows says.
+// for the Labirynt as it is for everyone); against a party with companions
+// (`withCompanions`: companions go with the character that day, those the
+// fit is measured with) the blows of an elite and a guardian, lone
+// creatures, only as many times as singleBlows says.
 /**
  * @param {number} level
  * @param {string} type
@@ -272,14 +274,15 @@ export function labyrinthFoes({ day, level, row, room, type, charLevel }, conten
  * @param {Content} content
  * @param {number} [fit]
  * @param {boolean} [strong]
+ * @param {boolean} [withCompanions]
  * @returns {[number, number]}
  */
-export function labyrinthStrength(level, type, charLevel, content, fit = 1, strong = false) {
+export function labyrinthStrength(level, type, charLevel, content, fit = 1, strong = false, withCompanions = false) {
   const [baseDamage, baseHp] = exploreStrength({ minLevel: charLevel, maxLevel: charLevel }, charLevel, content);
   const [damage, hp] = labyrinthLevel(level, content).strength;
   const [moreDamage, moreHp] = type === 'elite' ? rules(content).eliteStrength : type === 'guardian' ? rules(content).guardianStrength : [1, 1];
   const [strongDamage, strongHp] = strong && rules(content).strongRooms ? rules(content).strongRooms.strength : [1, 1];
-  const blows = type === 'elite' || type === 'guardian' ? singleBlows(fit, content) : fit;
+  const blows = withCompanions && (type === 'elite' || type === 'guardian') ? singleBlows(fit, content) : fit;
   return [baseDamage * damage * moreDamage * strongDamage * blows, baseHp * hp * moreHp * strongHp * fit];
 }
 
@@ -294,7 +297,9 @@ export function labyrinthStrength(level, type, charLevel, content, fit = 1, stro
 // nine items (1287 B, 1.12.2026) a party's fit is about twice what it was,
 // and with blows as strong as the whole fit the guardian took a
 // companion's whole HP in one blow (a moderator, level 263, 3.12.2026:
-// the guardian of Poziom 2 not beaten for days). The fit itself where the
+// the guardian of Poziom 2 not beaten for days). Only for a party with
+// companions (labyrinthStrength's `withCompanions`): the character alone
+// was not hit by that, so it meets them as before. The fit itself where the
 // data has no fit.single.
 /**
  * @param {number} fit
@@ -310,8 +315,8 @@ export function singleBlows(fit, content) {
 // The Labirynt against the party (fit in data/labyrinth.json; 1253, a
 // player of level 107: „Labirynt jest nudny i nie ważne jaką drogę
 // wybierasz i tak wszystko jest na zielono”): how many times stronger its
-// creatures are, in their blows and their HP alike (an elite's and a
-// guardian's blows less, singleBlows), so that a party
+// creatures are, in their blows and their HP alike (with companions, an
+// elite's and a guardian's blows less, singleBlows), so that a party
 // stronger than the Labirynt needs meets them stronger too, and the board
 // shows every party a mix of easy and harder fights. The party is measured
 // as it is now, its gear, Rdzeń and the day's companions, at full HP and
@@ -673,11 +678,12 @@ export function roomDanger({ state, type, row, room, party, seed }, content) {
   const { trophies = {} } = party;
   const plan = labyrinthFoes({ day: state.day, level: state.level, row, room, type, charLevel: state.charLevel }, content);
   const area = content.areasById[plan.areaId];
-  const standing = labyrinthFighters(state, { ...party, area }, content).filter((fighter) => fighter.unit.hp > 0);
+  const fighters = labyrinthFighters(state, { ...party, area }, content);
+  const standing = fighters.filter((fighter) => fighter.unit.hp > 0);
   if (!standing.some((fighter) => fighter.key === 'me')) return 'deadly';
   const allies = standing.map((fighter) => (fighter.key === 'me' && Object.keys(trophies).length > 0 ? { ...fighter.unit, trophies } : fighter.unit));
   const before = allies.reduce((sum, unit) => sum + unit.hp, 0);
-  const strength = labyrinthStrength(state.level, type, state.charLevel, content, party.fit ?? labyrinthFit(state, party, content), strongRoom(state, row, room, content));
+  const strength = labyrinthStrength(state.level, type, state.charLevel, content, party.fit ?? labyrinthFit(state, party, content), strongRoom(state, row, room, content), fighters.length > 1);
   let fought = 0;
   let lost = 0;
   let cost = 0;
@@ -930,7 +936,7 @@ export function labyrinthFight({ state, type, row, room, party, seed }, content)
   const me = fighters[0];
   const standing = fighters.filter((fighter) => fighter.unit.hp > 0);
   const allies = standing.map((fighter) => (fighter.key === 'me' && Object.keys(trophies).length > 0 ? { ...fighter.unit, trophies } : fighter.unit));
-  const strength = labyrinthStrength(state.level, type, state.charLevel, content, party.fit ?? labyrinthFit(state, party, content), strongRoom(state, row, room, content));
+  const strength = labyrinthStrength(state.level, type, state.charLevel, content, party.fit ?? labyrinthFit(state, party, content), strongRoom(state, row, room, content), fighters.length > 1);
   // From the character's class level 250 they are stronger still (the myth
   // game, monsterCombatant).
   const enemies = encounterCombatants(plan.encounter, content, { strength, classLevel: character.classLevel ?? 0 });
