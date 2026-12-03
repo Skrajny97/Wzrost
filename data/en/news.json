@@ -1772,6 +1772,10 @@
     "0.6.20": {
       "title": "Version 0.6.20",
       "body": "- The Lottery has higher tickets. When you buy one, you choose a ×1 ticket for 50 gold, a ×10 ticket for 500 gold or a ×100 ticket for 5,000 gold. Every ticket has the same chance, and the winning ticket takes the pot times its multiplier.\n- For example, with 20 tickets there are 1,100 gold in the pot. A win with a ×10 ticket gets you 11,000 gold, and with a ×100 ticket 110,000 gold."
+    },
+    "0.6.21": {
+      "title": "Version 0.6.21",
+      "body": "- The land achievements (Wanderer and the Explorers of the Bald Mountains, Nav and the World Tree) now count your class level, the same way the game opens exploration places. Before, they counted your character level.\n- If your class level is already there, you get the achievement and its reward the next time you open the Achievements window."
     }
   }
 }

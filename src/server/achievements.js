@@ -6,8 +6,8 @@
 // counts the game kept nowhere before go in `feats` (featGains), from the
 // version that brought them (0.4.6).
 
-import { achievementFact, achievementOf, achievementsView, cardHomes, newlyDone, titleOf, wornTitle } from '../engine/index.js';
-import { characterView, loadPlayer, requirePlayer } from './characters.js';
+import { achievementFact, achievementOf, achievementsView, areaOpenFor, cardHomes, newlyDone, titleOf, wornTitle } from '../engine/index.js';
+import { characterView, earlyAreaOf, loadPlayer, requirePlayer } from './characters.js';
 import { content, contentIn } from './content.js';
 import { ApiError, json, readJson } from './http.js';
 
@@ -58,9 +58,16 @@ export async function factsOf(db, row, now) {
     lands.set(home.landName, land);
   }
   const best = [...lands.values()].sort((a, b) => b.count / b.target - a.count / a.target)[0] ?? { count: 0, target: 1 };
-  // The places of a land the character's level has opened, and the level of
-  // its first.
-  const areasOf = (land) => polish.regions.filter((region) => region.land === land).flatMap((region) => region.areas);
+  // The places of a land open to the character as on an exploration: by its
+  // class level, or one opened early in the Sala prób (areaOpenFor), not by
+  // the character's level (moderator (poz. 263), 3.12.2026: Nawia reached at
+  // the 275th class level and no Odkrywca Nawii).
+  const early = earlyAreaOf(row);
+  const openIn = (land) =>
+    polish.regions
+      .filter((region) => region.land === land)
+      .flatMap((region) => region.areas)
+      .filter((area) => areaOpenFor(area, row.class_level, early, polish));
   const facts = {
     ...feats,
     level: row.level,
@@ -83,8 +90,8 @@ export async function factsOf(db, row, now) {
   // Each land's own count (achievementFact): the Łysogóry's explorer and
   // Nawia's count their lands apart; so does each profession's.
   for (const one of polish.achievements.groups.flatMap((group) => group.list)) {
-    if (one.count === 'landPlaces') facts[achievementFact(one)] = areasOf(one.land).filter((area) => area.minLevel <= row.level).length;
-    if (one.count === 'landReached') facts[achievementFact(one)] = row.level >= Math.min(...areasOf(one.land).map((area) => area.minLevel)) ? 1 : 0;
+    if (one.count === 'landPlaces') facts[achievementFact(one)] = openIn(one.land).length;
+    if (one.count === 'landReached') facts[achievementFact(one)] = openIn(one.land).length > 0 ? 1 : 0;
     if (one.count === 'professionLevel') facts[achievementFact(one)] = professionLevels[one.profession] ?? 0;
   }
   return facts;
