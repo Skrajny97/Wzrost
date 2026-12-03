@@ -164,6 +164,10 @@ describe('the siege through the API', () => {
       scouted.scouting.map((scout) => [scout.section, scout.count]),
       [['east-wall', 1 + content.guilds.siege.feint]],
     );
+    // For the achievements (0.6.26): one order a turn each, however often
+    // changed in it; those refused count nothing.
+    const orders = async (login) => JSON.parse((await s.first('SELECT feats FROM characters WHERE id = ?', s.ids[login])).feats).siegeOrders;
+    assert.deepEqual(await Promise.all([...mine, ...theirs].map(orders)), [1, 1, 1, 1]);
   });
 });
 

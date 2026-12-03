@@ -1,7 +1,7 @@
 {
   "$comment": "English texts of data/achievements.json (src/engine/achievements.js): each group's name, and each achievement's name, goal and title (a man's and a woman's).",
   "texts": {
-    "since": "Creatures, champions and wanted beaten, the explorations' gold, duels, league fights, Labyrinth clears and deals count from 16.11.2026.",
+    "since": "Creatures, champions and wanted beaten, the explorations' gold, duels, league fights, Labyrinth clears and deals count from 16.11.2026; World Boss fights, card wins, the Labyrinth's Hellish level, Siege orders and Conquest attacks from 3.12.2026.",
     "claimedAll": "Achievement rewards: {reward}.",
     "notReached": "This goal is still ahead of you.",
     "unknown": "There is no such achievement."
@@ -34,12 +34,28 @@
             "Legend of the Forest"
           ]
         },
+        "horde-breaker": {
+          "name": "Horde Breaker",
+          "goal": "Defeat 50,000 creatures on explorations.",
+          "title": [
+            "Horde Breaker",
+            "Horde Breaker"
+          ]
+        },
         "champion-slayer": {
           "name": "Champion Hunt",
           "goal": "Defeat 25 champions on explorations.",
           "title": [
             "Champion Slayer",
             "Champion Slayer"
+          ]
+        },
+        "champion-bane": {
+          "name": "Bane of Champions",
+          "goal": "Defeat 100 champions on explorations.",
+          "title": [
+            "Bane of Champions",
+            "Bane of Champions"
           ]
         },
         "bounty-hunter": {
@@ -49,6 +65,38 @@
             "Bounty Hunter",
             "Bounty Hunter"
           ]
+        },
+        "tracker": {
+          "name": "Tracker",
+          "goal": "Defeat 250 creatures from wanted posters.",
+          "title": [
+            "Tracker",
+            "Tracker"
+          ]
+        },
+        "daredevil": {
+          "name": "Daredevil",
+          "goal": "Fight the World Boss 10 times.",
+          "title": [
+            "Daredevil",
+            "Daredevil"
+          ]
+        },
+        "terror-of-terrors": {
+          "name": "Terror of Terrors",
+          "goal": "Fight the World Boss 100 times.",
+          "title": [
+            "Terror of Terrors",
+            "Terror of Terrors"
+          ]
+        },
+        "final-blow": {
+          "name": "The Final Blow",
+          "goal": "Land the final blow on a World Boss.",
+          "title": [
+            "Giant Slayer",
+            "Giant Slayer"
+          ]
         }
       }
     },
@@ -57,10 +105,26 @@
       "list": {
         "wanderer": {
           "name": "Wanderer",
-          "goal": "Open every place of the Forest's Edge.",
+          "goal": "Open every place of the Edge of the Wilds.",
           "title": [
             "Wanderer",
             "Wanderer"
+          ]
+        },
+        "bog-explorer": {
+          "name": "Explorer of the Peatlands",
+          "goal": "Reach the Peatlands (class level 50).",
+          "title": [
+            "Explorer of the Peatlands",
+            "Explorer of the Peatlands"
+          ]
+        },
+        "pine-explorer": {
+          "name": "Explorer of the Whispering Pines",
+          "goal": "Reach the Whispering Pines (class level 125).",
+          "title": [
+            "Explorer of the Whispering Pines",
+            "Explorer of the Whispering Pines"
           ]
         },
         "bald-explorer": {
@@ -69,6 +133,14 @@
           "title": [
             "Explorer of the Bald Mountains",
             "Explorer of the Bald Mountains"
+          ]
+        },
+        "highlander": {
+          "name": "Highlander",
+          "goal": "Open every place of the Bald Mountains.",
+          "title": [
+            "Highlander",
+            "Highlander"
           ]
         },
         "nav-explorer": {
@@ -86,12 +158,44 @@
             "Explorer of the World Tree",
             "Explorer of the World Tree"
           ]
+        },
+        "everywhere": {
+          "name": "Everywhere at Once",
+          "goal": "Open every place of the World Tree.",
+          "title": [
+            "Wayfarer",
+            "Wayfarer"
+          ]
+        },
+        "observer": {
+          "name": "Observer",
+          "goal": "Meet 100 different creatures in battle (Bestiary).",
+          "title": [
+            "Observer",
+            "Observer"
+          ]
+        },
+        "creature-expert": {
+          "name": "Creature Expert",
+          "goal": "Meet 250 different creatures in battle (Bestiary).",
+          "title": [
+            "Creature Expert",
+            "Creature Expert"
+          ]
         }
       }
     },
     "character": {
       "name": "Character",
       "list": {
+        "seasoned": {
+          "name": "Battle-Hardened",
+          "goal": "Reach character level 50.",
+          "title": [
+            "Battle-Hardened",
+            "Battle-Hardened"
+          ]
+        },
         "veteran": {
           "name": "Veteran",
           "goal": "Reach character level 100.",
@@ -100,12 +204,76 @@
             "Veteran"
           ]
         },
+        "hero": {
+          "name": "Hero",
+          "goal": "Reach character level 200.",
+          "title": [
+            "Hero",
+            "Heroine"
+          ]
+        },
+        "living-legend": {
+          "name": "Living Legend",
+          "goal": "Reach character level 300.",
+          "title": [
+            "Living Legend",
+            "Living Legend"
+          ]
+        },
+        "first-form": {
+          "name": "First Evolution",
+          "goal": "Choose the first evolution of your class (class level 50).",
+          "title": [
+            "Transformed",
+            "Transformed"
+          ]
+        },
         "awakening": {
           "name": "Awakening",
           "goal": "Reach the third form of your class.",
           "title": [
             "Awakened",
             "Awakened"
+          ]
+        },
+        "ascension": {
+          "name": "Ascension",
+          "goal": "Reach the fourth form of your class (class level 300).",
+          "title": [
+            "Ascended",
+            "Ascended"
+          ]
+        },
+        "apotheosis": {
+          "name": "Apotheosis",
+          "goal": "Reach the fifth form of your class (class level 400).",
+          "title": [
+            "Demigod",
+            "Demigoddess"
+          ]
+        },
+        "focus": {
+          "name": "Focus",
+          "goal": "Reach level 10 in Cultivation.",
+          "title": [
+            "Focused",
+            "Focused"
+          ]
+        },
+        "enlightenment": {
+          "name": "Enlightenment",
+          "goal": "Reach level 50 in Cultivation.",
+          "title": [
+            "Enlightened",
+            "Enlightened"
+          ]
+        },
+        "fullness": {
+          "name": "Fullness",
+          "goal": "Reach level 100 in Cultivation.",
+          "title": [
+            "Sage",
+            "Sage"
           ]
         }
       }
@@ -262,6 +430,22 @@
             "Collector"
           ]
         },
+        "gatherer": {
+          "name": "Gatherer",
+          "goal": "Collect 150 different cards.",
+          "title": [
+            "Gatherer",
+            "Gatherer"
+          ]
+        },
+        "archivist": {
+          "name": "Archivist",
+          "goal": "Collect 250 different cards.",
+          "title": [
+            "Archivist",
+            "Archivist"
+          ]
+        },
         "card-sage": {
           "name": "Card Sage",
           "goal": "Collect every card of one land.",
@@ -269,12 +453,36 @@
             "Card Sage",
             "Card Sage"
           ]
+        },
+        "card-player": {
+          "name": "At the Table",
+          "goal": "Win 10 card matches.",
+          "title": [
+            "Card Player",
+            "Card Player"
+          ]
+        },
+        "card-ace": {
+          "name": "Ace of the Deck",
+          "goal": "Win 100 card matches.",
+          "title": [
+            "Ace of the Deck",
+            "Ace of the Deck"
+          ]
         }
       }
     },
     "arena": {
       "name": "Arena",
       "list": {
+        "first-wins": {
+          "name": "First Wins",
+          "goal": "Win 10 duels in the Arena.",
+          "title": [
+            "Wrestler",
+            "Wrestler"
+          ]
+        },
         "gladiator": {
           "name": "Gladiator",
           "goal": "Win 100 duels in the Arena.",
@@ -283,12 +491,36 @@
             "Gladiator"
           ]
         },
+        "arena-champion": {
+          "name": "Arena Champion",
+          "goal": "Win 250 duels in the Arena.",
+          "title": [
+            "Arena Champion",
+            "Arena Champion"
+          ]
+        },
+        "contender": {
+          "name": "Contender",
+          "goal": "Reach a rating of 1200 in the Arena.",
+          "title": [
+            "Contender",
+            "Contender"
+          ]
+        },
         "arena-master": {
           "name": "Arena Master",
           "goal": "Reach a rating of 1500 in the Arena.",
           "title": [
             "Arena Master",
             "Arena Master"
+          ]
+        },
+        "podium": {
+          "name": "On the Podium",
+          "goal": "Finish a week of the Arena in the top three.",
+          "title": [
+            "Medalist",
+            "Medalist"
           ]
         }
       }
@@ -302,6 +534,46 @@
           "title": [
             "Loyal",
             "Loyal"
+          ]
+        },
+        "pillar": {
+          "name": "Pillar of the Guild",
+          "goal": "Stay 26 weeks in one guild.",
+          "title": [
+            "Pillar of the Guild",
+            "Pillar of the Guild"
+          ]
+        },
+        "under-the-walls": {
+          "name": "Under the Walls",
+          "goal": "Give 10 orders in Sieges.",
+          "title": [
+            "Warrior",
+            "Warrior"
+          ]
+        },
+        "commander": {
+          "name": "Commander",
+          "goal": "Give 100 orders in Sieges.",
+          "title": [
+            "Commander",
+            "Commander"
+          ]
+        },
+        "conqueror": {
+          "name": "Conqueror",
+          "goal": "Make 25 attacks in Conquest.",
+          "title": [
+            "Conqueror",
+            "Conqueror"
+          ]
+        },
+        "warlord": {
+          "name": "Warlord",
+          "goal": "Make 200 attacks in Conquest.",
+          "title": [
+            "Warlord",
+            "Warlord"
           ]
         },
         "league-warrior": {
@@ -325,12 +597,36 @@
     "towers": {
       "name": "Towers and Labyrinth",
       "list": {
+        "climber": {
+          "name": "The Climb",
+          "goal": "Reach floor 10 of any Tower.",
+          "title": [
+            "Climber",
+            "Climber"
+          ]
+        },
         "tower-lord": {
           "name": "Lord of the Towers",
           "goal": "Reach floor 50 of any Tower.",
           "title": [
             "Lord of the Towers",
             "Lady of the Towers"
+          ]
+        },
+        "above-the-clouds": {
+          "name": "Above the Clouds",
+          "goal": "Reach floor 150 of any Tower.",
+          "title": [
+            "Summit Seeker",
+            "Summit Seeker"
+          ]
+        },
+        "first-clear": {
+          "name": "First Clear",
+          "goal": "Clear the Labyrinth: defeat the guardian of its 3rd level.",
+          "title": [
+            "Seeker",
+            "Seeker"
           ]
         },
         "labyrinth-slayer": {
@@ -340,18 +636,58 @@
             "Labyrinth Slayer",
             "Labyrinth Slayer"
           ]
+        },
+        "labyrinth-lord": {
+          "name": "Master of the Labyrinth",
+          "goal": "Clear the Labyrinth 50 times.",
+          "title": [
+            "Master of the Labyrinth",
+            "Mistress of the Labyrinth"
+          ]
+        },
+        "through-hell": {
+          "name": "Through Hell",
+          "goal": "Defeat the guardian of the Labyrinth's Hellish level.",
+          "title": [
+            "Hellbreaker",
+            "Hellbreaker"
+          ]
+        },
+        "lord-of-hell": {
+          "name": "Lord of Hell",
+          "goal": "Defeat the guardian of the Labyrinth's Hellish level 25 times.",
+          "title": [
+            "Lord of Hell",
+            "Lady of Hell"
+          ]
         }
       }
     },
     "social": {
       "name": "Trade and community",
       "list": {
+        "first-deals": {
+          "name": "First Deals",
+          "goal": "Close 10 deals at the Marketplace.",
+          "title": [
+            "Peddler",
+            "Peddler"
+          ]
+        },
         "merchant": {
           "name": "Merchant",
           "goal": "Close 100 deals at the Marketplace.",
           "title": [
             "Merchant",
             "Merchant"
+          ]
+        },
+        "trader": {
+          "name": "Trader",
+          "goal": "Close 500 deals at the Marketplace.",
+          "title": [
+            "Trader",
+            "Trader"
           ]
         },
         "rich": {
@@ -362,6 +698,14 @@
             "Tycoon"
           ]
         },
+        "magnate": {
+          "name": "Magnate",
+          "goal": "Earn 5,000,000 gold on explorations.",
+          "title": [
+            "Magnate",
+            "Magnate"
+          ]
+        },
         "socialite": {
           "name": "Life of the Party",
           "goal": "Have 10 friends.",
@@ -370,12 +714,28 @@
             "Life of the Party"
           ]
         },
+        "well-liked": {
+          "name": "Well Liked",
+          "goal": "Have 25 friends.",
+          "title": [
+            "Well Liked",
+            "Well Liked"
+          ]
+        },
         "steadfast": {
           "name": "Perseverance",
           "goal": "Complete 4 full series of the reward for days in a row.",
           "title": [
             "Steadfast",
             "Steadfast"
+          ]
+        },
+        "unbreakable": {
+          "name": "Unbreakable",
+          "goal": "Complete 12 full series of the reward for days in a row.",
+          "title": [
+            "Unbreakable",
+            "Unbreakable"
           ]
         }
       }

@@ -158,6 +158,8 @@ describe('Podbój on', () => {
     clock.now = questPeriod('daily', TUESDAY, content).endsAt + 60000;
     assert.equal((await view('wodz')).attacks.left, 3);
     assert.equal((await attack('wodz', mine)).status, 200);
+    // Each attack made counts for the achievements (0.6.26), the refused one not.
+    assert.equal(JSON.parse((await first('SELECT feats FROM characters WHERE id = ?', await idOf('Wódz'))).feats).conquestAttacks, 4);
   });
 
   test('a guild without three members active in the last 7 days is kept out; another guild sees the race (1435 B)', async () => {
@@ -294,8 +296,10 @@ describe('Podbój on', () => {
       (await chronicle('GT')).map((one) => one.text),
       ['Podbój: [KR] Kruki odbiera gildii terytorium Kopalnia I po 6 godz. Skrzynie za te godziny czekają w Podboju.'],
     );
-    // Three duels: Wrona's attacks of the day are used up.
+    // Three duels: Wrona's attacks of the day are used up; each counts for
+    // the achievements (0.6.26), those refused before them not.
     assert.equal((await view('wrona')).attacks.left, 0);
+    assert.equal(JSON.parse((await first('SELECT feats FROM characters WHERE id = ?', await idOf('Wrona'))).feats).conquestAttacks, 3);
   });
 
   test("a hold's 24 hours: the cron gives the territory back to the System with a fresh guardian, the members' chests with the bonus, each opened once", async () => {

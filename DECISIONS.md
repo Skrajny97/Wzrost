@@ -3419,6 +3419,95 @@ Moderator (poz. 263) zgłosił, że nie dostał „Odkrywcy Nawii”, choć do N
 2. Cele w oknie: „Dotrzyj do Łysogór (200. poziom klasy).”, „Dotrzyj do Nawii (275. poziom klasy).” i „Dotrzyj do Drzewa Świata (350. poziom klasy).”.
 3. Kto ma już taki poziom klasy, dostaje osiągnięcie z nagrodą przy najbliższym otwarciu okna Osiągnięć. Osiągnięcia zdobyte wcześniej poziomem postaci zostają.
 
+## Więcej osiągnięć w innych dziedzinach (3.12.2026, od 0.6.26)
+
+Autor: „więcej osiągnięć trzeba też zrobić różnych dziedzin bo jest sporo na Profesje a w innych dziedzinach nie ma”. Osiągnięcia weszły od razu, a ich lista jest w raporcie, tak jak przy drobniejszych osiągnięciach Profesji (20.11.2026).
+
+1. **45 nowych osiągnięć**, razem 87. Profesje zostają przy 17, a każda inna grupa ma teraz od 6 do 11 osiągnięć (Wydarzenia nadal jedno). Nowe nagrody to razem 3060 Punktów Czasu i 110 Punktów Systemu:
+    - **Walka** (6 nowych, razem 11):
+        - „Niszczyciel hord”: Pokonaj 50 000 stworów na wyprawach. Tytuł „Niszczyciel Hord / Niszczycielka Hord”, 100 Punktów Czasu i 10 Punktów Systemu.
+        - „Zmora czempionów”: Pokonaj 100 czempionów na wyprawach. Tytuł „Zmora Czempionów”, 100 Punktów Czasu.
+        - „Tropiciel”: Pokonaj 250 stworów z listów gończych. Tytuł „Tropiciel / Tropicielka”, 100 Punktów Czasu.
+        - „Śmiałek”: Stocz 10 walk z Postrachem Krainy. Tytuł „Śmiałek / Śmiałkini”, 25 Punktów Czasu.
+        - „Postrach postrachów”: Stocz 100 walk z Postrachem Krainy. Tytuł „Postrach Postrachów”, 100 Punktów Czasu i 5 Punktów Systemu.
+        - „Ostatni cios”: Zadaj ostatni cios Postrachowi Krainy. Tytuł „Pogromca Olbrzymów / Pogromczyni Olbrzymów”, 50 Punktów Czasu.
+    - **Krainy** (6 nowych, razem 10):
+        - „Odkrywca Torfowisk”: Dotrzyj do Torfowisk (50. poziom klasy). Tytuł „Odkrywca Torfowisk / Odkrywczyni Torfowisk”, 25 Punktów Czasu.
+        - „Odkrywca Szumiącego Boru”: Dotrzyj do Szumiącego Boru (125. poziom klasy). Tytuł „Odkrywca Szumiącego Boru / Odkrywczyni Szumiącego Boru”, 50 Punktów Czasu.
+        - „Góral”: Otwórz wszystkie miejsca Łysogór. Tytuł „Góral / Góralka”, 50 Punktów Czasu.
+        - „Wszędobylski”: Otwórz wszystkie miejsca Drzewa Świata. Tytuł „Wszędobylski / Wszędobylska”, 100 Punktów Czasu i 10 Punktów Systemu.
+        - „Obserwator”: Poznaj w walce 100 różnych stworów (Bestiariusz). Tytuł „Obserwator / Obserwatorka”, 25 Punktów Czasu.
+        - „Znawca stworów”: Poznaj w walce 250 różnych stworów (Bestiariusz). Tytuł „Znawca Stworów / Znawczyni Stworów”, 100 Punktów Czasu i 5 Punktów Systemu.
+    - **Postać** (9 nowych, razem 11):
+        - „Zaprawiony w boju”: Zdobądź 50. poziom postaci. Tytuł „Zaprawiony w Boju / Zaprawiona w Boju”, 25 Punktów Czasu.
+        - „Bohater”: Zdobądź 200. poziom postaci. Tytuł „Bohater / Bohaterka”, 100 Punktów Czasu.
+        - „Żywa legenda”: Zdobądź 300. poziom postaci. Tytuł „Żywa Legenda”, 100 Punktów Czasu i 10 Punktów Systemu.
+        - „Pierwsza ewolucja”: Wybierz pierwszą ewolucję klasy (50. poziom klasy). Tytuł „Odmieniony / Odmieniona”, 25 Punktów Czasu.
+        - „Wzniesienie”: Zdobądź czwartą formę klasy (300. poziom klasy). Tytuł „Wzniesiony / Wzniesiona”, 100 Punktów Czasu.
+        - „Apoteoza”: Zdobądź piątą formę klasy (400. poziom klasy). Tytuł „Półbóg / Półbogini”, 100 Punktów Czasu i 10 Punktów Systemu.
+        - „Skupienie”: Zdobądź 10. poziom Kultywacji. Tytuł „Skupiony / Skupiona”, 25 Punktów Czasu.
+        - „Oświecenie”: Zdobądź 50. poziom Kultywacji. Tytuł „Oświecony / Oświecona”, 100 Punktów Czasu i 5 Punktów Systemu.
+        - „Pełnia”: Zdobądź 100. poziom Kultywacji. Tytuł „Mędrzec / Mędrczyni”, 100 Punktów Czasu i 10 Punktów Systemu.
+    - **Karty** (4 nowe, razem 6):
+        - „Zbieracz”: Zbierz 150 różnych kart. Tytuł „Zbieracz / Zbieraczka”, 50 Punktów Czasu.
+        - „Archiwista”: Zbierz 250 różnych kart. Tytuł „Archiwista / Archiwistka”, 100 Punktów Czasu i 5 Punktów Systemu.
+        - „Przy stoliku”: Wygraj 10 partii kart. Tytuł „Karciarz / Karciara”, 25 Punktów Czasu.
+        - „As talii”: Wygraj 100 partii kart. Tytuł „As Talii”, 100 Punktów Czasu.
+    - **Arena** (4 nowe, razem 6):
+        - „Pierwsze zwycięstwa”: Wygraj 10 pojedynków na Arenie. Tytuł „Zapaśnik / Zapaśniczka”, 25 Punktów Czasu.
+        - „Czempion areny”: Wygraj 250 pojedynków na Arenie. Tytuł „Czempion Areny / Czempionka Areny”, 100 Punktów Czasu i 5 Punktów Systemu.
+        - „Pretendent”: Zdobądź ocenę 1200 na Arenie. Tytuł „Pretendent / Pretendentka”, 25 Punktów Czasu.
+        - „Na podium”: Zakończ tydzień Areny w pierwszej trójce. Tytuł „Medalista / Medalistka”, 50 Punktów Czasu.
+    - **Gildia** (5 nowych, razem 8):
+        - „Filar gildii”: Bądź 26 tygodni w jednej gildii. Tytuł „Filar Gildii”, 50 Punktów Czasu.
+        - „Pod murami”: Wydaj 10 rozkazów w Oblężeniach. Tytuł „Wojak / Wojaczka”, 25 Punktów Czasu.
+        - „Dowódca”: Wydaj 100 rozkazów w Oblężeniach. Tytuł „Dowódca / Dowódczyni”, 100 Punktów Czasu.
+        - „Zdobywca”: Wykonaj 25 ataków w Podboju. Tytuł „Zdobywca / Zdobywczyni”, 50 Punktów Czasu.
+        - „Watażka”: Wykonaj 200 ataków w Podboju. Tytuł „Watażka”, 100 Punktów Czasu i 5 Punktów Systemu.
+    - **Wieże i Labirynt** (6 nowych, razem 8):
+        - „Wspinaczka”: Zdobądź 10. piętro dowolnej Wieży. Tytuł „Wspinacz / Wspinaczka”, 25 Punktów Czasu.
+        - „Ponad chmurami”: Zdobądź 150. piętro dowolnej Wieży. Tytuł „Zdobywca Szczytów / Zdobywczyni Szczytów”, 100 Punktów Czasu i 5 Punktów Systemu.
+        - „Pierwsze przejście”: Przejdź Labirynt: pokonaj strażnika jego 3. poziomu. Tytuł „Poszukiwacz / Poszukiwaczka”, 25 Punktów Czasu.
+        - „Pan labiryntu”: Przejdź Labirynt 50 razy. Tytuł „Pan Labiryntu / Pani Labiryntu”, 100 Punktów Czasu.
+        - „Przez piekło”: Pokonaj strażnika Piekielnego poziomu Labiryntu. Tytuł „Pogromca Piekieł / Pogromczyni Piekieł”, 50 Punktów Czasu.
+        - „Władca piekieł”: Pokonaj strażnika Piekielnego poziomu Labiryntu 25 razy. Tytuł „Władca Piekieł / Władczyni Piekieł”, 100 Punktów Czasu i 10 Punktów Systemu.
+    - **Handel i społeczność** (5 nowych, razem 9):
+        - „Pierwsze interesy”: Zawrzyj 10 transakcji na Targowisku. Tytuł „Kramarz / Kramarka”, 10 Punktów Czasu.
+        - „Kupiec”: Zawrzyj 500 transakcji na Targowisku. Tytuł „Kupiec / Kupcowa”, 100 Punktów Czasu.
+        - „Krezus”: Zarób 5 000 000 złota na wyprawach. Tytuł „Krezus / Krezuska”, 100 Punktów Czasu i 5 Punktów Systemu.
+        - „Lubiany”: Miej 25 znajomych. Tytuł „Lubiany / Lubiana”, 50 Punktów Czasu.
+        - „Niezłomność”: Ukończ 12 pełnych serii nagrody za kolejne dni. Tytuł „Niezłomny / Niezłomna”, 100 Punktów Czasu i 10 Punktów Systemu.
+2. **Nowe liczniki** w `feats` postaci, liczone od 3.12.2026, bo gra nie trzyma starych walk (tabele walk kart, Areny Kart, Postracha i Podboju są czyszczone). Zdanie na górze okna mówi o tym w obu językach (`texts.since`):
+    - `bossHits`: każda walka z Postrachem Krainy (`world-boss.js`);
+    - `bossFells`: ostatni cios, liczony tylko wtedy, gdy ta walka powaliła Postracha (`fallen_by` i `fallen_at` z tej samej walki), w tym samym zapisie co walka;
+    - `cardWins`: wygrane partie kart: stawkowe z Systemem (`cards.js`), pojedynki na żywo (`card-duel.js`, bez remisów) i Arena Kart (`card-arena.js`);
+    - `hells`: strażnicy Piekielnego poziomu Labiryntu pokonani (`labyrinth.js`, flaga `hell` poziomu);
+    - `siegeOrders`: rozkazy w Oblężeniach, jeden na turę: zmiana rozkazu w tej samej turze nie liczy się drugi raz (`guild-siege.js`);
+    - `conquestAttacks`: ataki w Podboju, także pojedynki z echami obrońców (`conquest.js`). Odmówiony atak, np. czwarty w ciągu dnia, się nie liczy.
+3. **Liczone z tego, co postać już ma**, więc działają też wstecz:
+    - forma klasy: pierwsza, czwarta i piąta (`firstForm`, `fourthForm`, `fifthForm`, z etapu ewolucji);
+    - poziom Kultywacji (`cultivation`, tak jak na jej ekranie);
+    - Bestiariusz: różne stwory poznane w walce (`bestiary`, kolumna `met`);
+    - podium Areny (`arenaPodium`): najlepsze miejsce w zakończonych tygodniach Areny (`arena_weeks`, ta tabela nie jest czyszczona);
+    - poziom postaci, krainy, karty, Arena, gildia, Wieże, Labirynt, Targowisko, złoto, znajomi i serie: te same liczniki co dotąd, z nowymi progami.
+4. **Brakujące szczegóły: progi z liczb gry.**
+    - Ocena Areny 1200: co miesiąc ocena wraca w połowie do 1000, a dziennie jest 5 walk, więc wyższa ocena byłaby prawie nieosiągalna.
+    - 5 000 000 złota z wypraw: na 263. poziomie wyprawy dają ok. 3750 złota na godzinę, więc to ok. 1300 godzin wypraw.
+    - 250 wygranych na Arenie i 500 transakcji: kilka miesięcy gry, a nie lata.
+    - Bestiariusz 100 i 250 z 309 stworów: Torfowiska i Szumiący Bór dają ok. 105 i 156 poznanych, Łysogóry 207, Nawia 258.
+    - 150. piętro Wieży to stwór 199. poziomu; 25 znajomych z 50 możliwych; 12 pełnych serii po 7 dni.
+    - „Góral” i „Wszędobylski” liczą miejsca Łysogór i Drzewa Świata otwarte tak jak „Wędrowiec” (poziom klasy albo Sala prób): wszystkie miejsca Łysogór są otwarte na 270. poziomie klasy, a Drzewa Świata na 420.
+5. **Poprawka „Przebudzenia”** (trzecia forma): do 0.6.25 czekało tylko na postać w trzeciej formie, więc postać w czwartej albo piątej formie go nie dostawała. Teraz liczy się trzecia forma albo każda dalsza. Tak samo liczą się nowe osiągnięcia form.
+6. **Grafiki** osiągnięć to istniejące obrazki gry: stwory, przedmioty, profesje i ikony. Nic nowego nie trzeba było rysować.
+7. **Kto ma już cel**, zobaczy żółtą kropkę i odbierze nagrodę ręcznie, jak każde osiągnięcie (0.6.24).
+8. **„Wojownik ligi”** (`leagueWins`) od nowej Gildii (0.6.10) nie jest do zdobycia, bo ligę wojen gildii zastąpiły Oblężenia (`guildLeagueOn` jest wyłączone, gdy działa plansza gildii). Kto go zdobył, ma go dalej. Co z nim dalej, zdecyduje autor.
+9. **Pliki:** `data/achievements.json`, `data/en/achievements.json`, `data/schemas/achievements.schema.json`, `src/server/achievements.js` (nowe fakty i `featGains` z warunkiem `when`, który dopisuje licznik tylko wtedy, gdy warunek SQL jest spełniony), `world-boss.js`, `cards.js`, `card-duel.js`, `card-arena.js`, `labyrinth.js`, `conquest.js` i `guild-siege.js` w `src/server/`.
+10. **Testy:**
+    - `test/achievements.test.js`: 87 osiągnięć, nowe cele z poziomu postaci, formy (z czwartą i piątą formą włączoną jak w grze), Kultywacja, Bestiariusz, podium Areny, licznik z warunkiem, dwa „Odbierz wszystkie” naraz;
+    - `test/world-boss-api.test.js`: walki i ostatni cios, odmowa po powaleniu nic nie liczy;
+    - `test/guild-siege-api.test.js`: jeden rozkaz na turę;
+    - `test/conquest.test.js`: ataki i pojedynki z echami, odmówiony atak się nie liczy.
+
 ## Labirynt: strażnik 2. poziomu znów do pokonania (3.12.2026)
 
 Moderator (poz. 263) zgłosił 3.12.2026, że od kilku dni nie pokonuje strażnika 2. poziomu Labiryntu, choć ma dobry ekwipunek (w większości boskie przedmioty) i wyposażonych towarzyszy, a jeszcze niedawno przechodził 3. poziom i Piekielny.

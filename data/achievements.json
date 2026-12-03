@@ -1,17 +1,23 @@
 {
-  "$comment": "Osiągnięcia z tytułami (1030; lista 1036.1 i okno 1036.2 przyjęte 16.11.2026, tytuł tylko w profilu i Rankingu: 1036.3 B; src/engine/achievements.js, src/server/achievements.js, src/client/achievements.js). groups: grupy w oknie, każda z listą osiągnięć: name, goal (cel słowami), count (co się liczy: monsters, champions i wanted to stwory, czempioni i stwory z listów gończych pokonane na wyprawach, gold złoto z wypraw, arenaWins pojedynki wygrane na Arenie, leagueWins walki wygrane w lidze wojen gildii, labyrinths strażnicy 3. poziomu Labiryntu pokonani, deals transakcje na Targowisku: te liczą się od wersji, która je wprowadziła; reszta od razu z tego, co postać ma: landPlaces miejsca krainy land otwarte jak na wyprawie, poziomem klasy albo wcześniej w Sali prób, landReached dotarcie do krainy land (otwarte jej pierwsze miejsce; do 3.12.2026 oba liczyły poziom postaci), level poziom postaci, thirdForm trzecia forma klasy, professionTop najwyższy poziom profesji, professionsAt10, professionsAt25, professionsAt50 i professionsAt100 profesje z takim poziomem, professionLevel poziom profesji profession (id z professions.json; drobniejsze osiągnięcia Profesji z 20.11.2026), cards różne karty, landCards wszystkie karty jednej krainy, arenaRating ocena na Arenie, guildWeeks pełne tygodnie w obecnej gildii, towerFloor najwyższe piętro Wieży, friends znajomi, streaks ukończone serie nagrody za kolejne dni, bannerWarden tytuł kupiony w Kramie Gildii za Znaki Gildii: 1202 A, bez nagrody, bo tytuł jest kupiony), target (ile trzeba), title (tytuł postaci mężczyzny i kobiety), reward (Punkty Czasu i Punkty Systemu, odbierane raz przyciskiem „Odbierz” w oknie, gdy cel jest osiągnięty; do 3.12.2026 dawane przy pierwszym spojrzeniu na okno) i art (obrazek z gry: monster, item, profession albo icon). since: liczniki, które gra prowadzi od wersji 0.4.6; texts.since mówi o tym w oknie. texts.claimedAll to komunikat po „Odbierz wszystkie”, a texts.notReached i texts.unknown to odmowy odbioru.",
+  "$comment": "Osiągnięcia z tytułami (1030; lista 1036.1 i okno 1036.2 przyjęte 16.11.2026, tytuł tylko w profilu i Rankingu: 1036.3 B; src/engine/achievements.js, src/server/achievements.js, src/client/achievements.js). groups: grupy w oknie, każda z listą osiągnięć: name, goal (cel słowami), count (co się liczy: monsters, champions i wanted to stwory, czempioni i stwory z listów gończych pokonane na wyprawach, gold złoto z wypraw, arenaWins pojedynki wygrane na Arenie, leagueWins walki wygrane w lidze wojen gildii, labyrinths strażnicy 3. poziomu Labiryntu pokonani, deals transakcje na Targowisku, a od 0.6.26 (3.12.2026; autor: „więcej osiągnięć trzeba też zrobić różnych dziedzin”) bossHits walki z Postrachem Krainy, bossFells ostatnie ciosy, które go powaliły, cardWins wygrane partie kart (stawkowe z Systemem, pojedynki na żywo i Arena kart), hells strażnicy Piekielnego poziomu Labiryntu pokonani, siegeOrders rozkazy w Oblężeniach (jeden na turę, zmiana rozkazu w tej samej turze nie liczy się drugi raz) i conquestAttacks ataki w Podboju (także pojedynki z echami obrońców): te liczą się od wersji, która je wprowadziła; reszta od razu z tego, co postać ma: landPlaces miejsca krainy land otwarte jak na wyprawie, poziomem klasy albo wcześniej w Sali prób, landReached dotarcie do krainy land (otwarte jej pierwsze miejsce; do 3.12.2026 oba liczyły poziom postaci), level poziom postaci, firstForm, thirdForm, fourthForm i fifthForm pierwsza, trzecia, czwarta i piąta forma klasy (forma dalsza też się liczy, więc postać w piątej formie ma i trzecią; do 0.6.26 thirdForm tylko w trzeciej), cultivation poziom Kultywacji, bestiary różne stwory poznane w walce (Bestiariusz), professionTop najwyższy poziom profesji, professionsAt10, professionsAt25, professionsAt50 i professionsAt100 profesje z takim poziomem, professionLevel poziom profesji profession (id z professions.json; drobniejsze osiągnięcia Profesji z 20.11.2026), cards różne karty, landCards wszystkie karty jednej krainy, arenaRating ocena na Arenie, arenaPodium tydzień Areny zakończony w pierwszej trójce, guildWeeks pełne tygodnie w obecnej gildii, towerFloor najwyższe piętro Wieży, friends znajomi, streaks ukończone serie nagrody za kolejne dni, bannerWarden tytuł kupiony w Kramie Gildii za Znaki Gildii: 1202 A, bez nagrody, bo tytuł jest kupiony), target (ile trzeba), title (tytuł postaci mężczyzny i kobiety), reward (Punkty Czasu i Punkty Systemu, odbierane raz przyciskiem „Odbierz” w oknie, gdy cel jest osiągnięty; do 3.12.2026 dawane przy pierwszym spojrzeniu na okno) i art (obrazek z gry: monster, item, profession albo icon). since: liczniki, które gra prowadzi od wersji 0.4.6 albo 0.6.26; texts.since mówi o tym w oknie. texts.claimedAll to komunikat po „Odbierz wszystkie”, a texts.notReached i texts.unknown to odmowy odbioru.",
   "since": [
     "arenaWins",
+    "bossFells",
+    "bossHits",
+    "cardWins",
     "champions",
+    "conquestAttacks",
     "deals",
     "gold",
+    "hells",
     "labyrinths",
     "leagueWins",
     "monsters",
+    "siegeOrders",
     "wanted"
   ],
   "texts": {
-    "since": "Pokonane stwory, czempioni, listy gończe, złoto z wypraw, pojedynki, walki ligi, przejścia Labiryntu i transakcje liczą się od 16.11.2026.",
+    "since": "Pokonane stwory, czempioni, listy gończe, złoto z wypraw, pojedynki, walki ligi, przejścia Labiryntu i transakcje liczą się od 16.11.2026, a walki z Postrachem Krainy, wygrane partie kart, Piekielny poziom Labiryntu, rozkazy w Oblężeniach i ataki w Podboju od 3.12.2026.",
     "claimedAll": "Nagrody za osiągnięcia: {reward}.",
     "notReached": "Ten cel jest jeszcze przed Tobą.",
     "unknown": "Nie ma takiego osiągnięcia."
@@ -77,6 +83,25 @@
           ]
         },
         {
+          "id": "horde-breaker",
+          "name": "Niszczyciel hord",
+          "goal": "Pokonaj 50 000 stworów na wyprawach.",
+          "count": "monsters",
+          "target": 50000,
+          "title": [
+            "Niszczyciel Hord",
+            "Niszczycielka Hord"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "mud-lord"
+          ]
+        },
+        {
           "id": "champion-slayer",
           "name": "Na czempionów",
           "goal": "Pokonaj 25 czempionów na wyprawach.",
@@ -95,6 +120,24 @@
           ]
         },
         {
+          "id": "champion-bane",
+          "name": "Zmora czempionów",
+          "goal": "Pokonaj 100 czempionów na wyprawach.",
+          "count": "champions",
+          "target": 100,
+          "title": [
+            "Zmora Czempionów",
+            "Zmora Czempionów"
+          ],
+          "reward": {
+            "timePoints": 100
+          },
+          "art": [
+            "monster",
+            "baba-yaga"
+          ]
+        },
+        {
           "id": "bounty-hunter",
           "name": "Łowca nagród",
           "goal": "Pokonaj 50 stworów z listów gończych.",
@@ -110,6 +153,79 @@
           "art": [
             "icon",
             "scroll"
+          ]
+        },
+        {
+          "id": "tracker",
+          "name": "Tropiciel",
+          "goal": "Pokonaj 250 stworów z listów gończych.",
+          "count": "wanted",
+          "target": 250,
+          "title": [
+            "Tropiciel",
+            "Tropicielka"
+          ],
+          "reward": {
+            "timePoints": 100
+          },
+          "art": [
+            "icon",
+            "eye"
+          ]
+        },
+        {
+          "id": "daredevil",
+          "name": "Śmiałek",
+          "goal": "Stocz 10 walk z Postrachem Krainy.",
+          "count": "bossHits",
+          "target": 10,
+          "title": [
+            "Śmiałek",
+            "Śmiałkini"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "monster",
+            "zmij"
+          ]
+        },
+        {
+          "id": "terror-of-terrors",
+          "name": "Postrach postrachów",
+          "goal": "Stocz 100 walk z Postrachem Krainy.",
+          "count": "bossHits",
+          "target": 100,
+          "title": [
+            "Postrach Postrachów",
+            "Postrach Postrachów"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "monster",
+            "koschei"
+          ]
+        },
+        {
+          "id": "final-blow",
+          "name": "Ostatni cios",
+          "goal": "Zadaj ostatni cios Postrachowi Krainy.",
+          "count": "bossFells",
+          "target": 1,
+          "title": [
+            "Pogromca Olbrzymów",
+            "Pogromczyni Olbrzymów"
+          ],
+          "reward": {
+            "timePoints": 50
+          },
+          "art": [
+            "monster",
+            "bies"
           ]
         }
       ]
@@ -138,6 +254,44 @@
           ]
         },
         {
+          "id": "bog-explorer",
+          "name": "Odkrywca Torfowisk",
+          "goal": "Dotrzyj do Torfowisk (50. poziom klasy).",
+          "count": "landReached",
+          "land": "Torfowiska",
+          "target": 1,
+          "title": [
+            "Odkrywca Torfowisk",
+            "Odkrywczyni Torfowisk"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "monster",
+            "kikimora"
+          ]
+        },
+        {
+          "id": "pine-explorer",
+          "name": "Odkrywca Szumiącego Boru",
+          "goal": "Dotrzyj do Szumiącego Boru (125. poziom klasy).",
+          "count": "landReached",
+          "land": "Szumiący Bór",
+          "target": 1,
+          "title": [
+            "Odkrywca Szumiącego Boru",
+            "Odkrywczyni Szumiącego Boru"
+          ],
+          "reward": {
+            "timePoints": 50
+          },
+          "art": [
+            "monster",
+            "rarog"
+          ]
+        },
+        {
           "id": "bald-explorer",
           "name": "Odkrywca Łysogór",
           "goal": "Dotrzyj do Łysogór (200. poziom klasy).",
@@ -155,6 +309,25 @@
           "art": [
             "icon",
             "star"
+          ]
+        },
+        {
+          "id": "highlander",
+          "name": "Góral",
+          "goal": "Otwórz wszystkie miejsca Łysogór.",
+          "count": "landPlaces",
+          "land": "Łysogóry",
+          "target": 15,
+          "title": [
+            "Góral",
+            "Góralka"
+          ],
+          "reward": {
+            "timePoints": 50
+          },
+          "art": [
+            "monster",
+            "griffin"
           ]
         },
         {
@@ -196,6 +369,63 @@
             "monster",
             "heartwood"
           ]
+        },
+        {
+          "id": "everywhere",
+          "name": "Wszędobylski",
+          "goal": "Otwórz wszystkie miejsca Drzewa Świata.",
+          "count": "landPlaces",
+          "land": "Drzewo Świata",
+          "target": 15,
+          "title": [
+            "Wszędobylski",
+            "Wszędobylska"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "pride"
+          ]
+        },
+        {
+          "id": "observer",
+          "name": "Obserwator",
+          "goal": "Poznaj w walce 100 różnych stworów (Bestiariusz).",
+          "count": "bestiary",
+          "target": 100,
+          "title": [
+            "Obserwator",
+            "Obserwatorka"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "beast"
+          ]
+        },
+        {
+          "id": "creature-expert",
+          "name": "Znawca stworów",
+          "goal": "Poznaj w walce 250 różnych stworów (Bestiariusz).",
+          "count": "bestiary",
+          "target": 250,
+          "title": [
+            "Znawca Stworów",
+            "Znawczyni Stworów"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "monster",
+            "indrik"
+          ]
         }
       ]
     },
@@ -203,6 +433,24 @@
       "id": "character",
       "name": "Postać",
       "list": [
+        {
+          "id": "seasoned",
+          "name": "Zaprawiony w boju",
+          "goal": "Zdobądź 50. poziom postaci.",
+          "count": "level",
+          "target": 50,
+          "title": [
+            "Zaprawiony w Boju",
+            "Zaprawiona w Boju"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "shield"
+          ]
+        },
         {
           "id": "veteran",
           "name": "Weteran",
@@ -222,6 +470,61 @@
           ]
         },
         {
+          "id": "hero",
+          "name": "Bohater",
+          "goal": "Zdobądź 200. poziom postaci.",
+          "count": "level",
+          "target": 200,
+          "title": [
+            "Bohater",
+            "Bohaterka"
+          ],
+          "reward": {
+            "timePoints": 100
+          },
+          "art": [
+            "icon",
+            "crown"
+          ]
+        },
+        {
+          "id": "living-legend",
+          "name": "Żywa legenda",
+          "goal": "Zdobądź 300. poziom postaci.",
+          "count": "level",
+          "target": 300,
+          "title": [
+            "Żywa Legenda",
+            "Żywa Legenda"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "star"
+          ]
+        },
+        {
+          "id": "first-form",
+          "name": "Pierwsza ewolucja",
+          "goal": "Wybierz pierwszą ewolucję klasy (50. poziom klasy).",
+          "count": "firstForm",
+          "target": 1,
+          "title": [
+            "Odmieniony",
+            "Odmieniona"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "evolution"
+          ]
+        },
+        {
           "id": "awakening",
           "name": "Przebudzenie",
           "goal": "Zdobądź trzecią formę klasy.",
@@ -237,6 +540,99 @@
           "art": [
             "icon",
             "evolution"
+          ]
+        },
+        {
+          "id": "ascension",
+          "name": "Wzniesienie",
+          "goal": "Zdobądź czwartą formę klasy (300. poziom klasy).",
+          "count": "fourthForm",
+          "target": 1,
+          "title": [
+            "Wzniesiony",
+            "Wzniesiona"
+          ],
+          "reward": {
+            "timePoints": 100
+          },
+          "art": [
+            "icon",
+            "evolution"
+          ]
+        },
+        {
+          "id": "apotheosis",
+          "name": "Apoteoza",
+          "goal": "Zdobądź piątą formę klasy (400. poziom klasy).",
+          "count": "fifthForm",
+          "target": 1,
+          "title": [
+            "Półbóg",
+            "Półbogini"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "evolution"
+          ]
+        },
+        {
+          "id": "focus",
+          "name": "Skupienie",
+          "goal": "Zdobądź 10. poziom Kultywacji.",
+          "count": "cultivation",
+          "target": 10,
+          "title": [
+            "Skupiony",
+            "Skupiona"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "focus"
+          ]
+        },
+        {
+          "id": "enlightenment",
+          "name": "Oświecenie",
+          "goal": "Zdobądź 50. poziom Kultywacji.",
+          "count": "cultivation",
+          "target": 50,
+          "title": [
+            "Oświecony",
+            "Oświecona"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "spirit"
+          ]
+        },
+        {
+          "id": "fullness",
+          "name": "Pełnia",
+          "goal": "Zdobądź 100. poziom Kultywacji.",
+          "count": "cultivation",
+          "target": 100,
+          "title": [
+            "Mędrzec",
+            "Mędrczyni"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "hourglass"
           ]
         }
       ]
@@ -585,6 +981,43 @@
           ]
         },
         {
+          "id": "gatherer",
+          "name": "Zbieracz",
+          "goal": "Zbierz 150 różnych kart.",
+          "count": "cards",
+          "target": 150,
+          "title": [
+            "Zbieracz",
+            "Zbieraczka"
+          ],
+          "reward": {
+            "timePoints": 50
+          },
+          "art": [
+            "icon",
+            "chest"
+          ]
+        },
+        {
+          "id": "archivist",
+          "name": "Archiwista",
+          "goal": "Zbierz 250 różnych kart.",
+          "count": "cards",
+          "target": 250,
+          "title": [
+            "Archiwista",
+            "Archiwistka"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "scroll"
+          ]
+        },
+        {
           "id": "card-sage",
           "name": "Znawca kart",
           "goal": "Zbierz wszystkie karty jednej krainy.",
@@ -601,6 +1034,42 @@
             "icon",
             "star"
           ]
+        },
+        {
+          "id": "card-player",
+          "name": "Przy stoliku",
+          "goal": "Wygraj 10 partii kart.",
+          "count": "cardWins",
+          "target": 10,
+          "title": [
+            "Karciarz",
+            "Karciara"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "dice"
+          ]
+        },
+        {
+          "id": "card-ace",
+          "name": "As talii",
+          "goal": "Wygraj 100 partii kart.",
+          "count": "cardWins",
+          "target": 100,
+          "title": [
+            "As Talii",
+            "As Talii"
+          ],
+          "reward": {
+            "timePoints": 100
+          },
+          "art": [
+            "icon",
+            "crown"
+          ]
         }
       ]
     },
@@ -608,6 +1077,24 @@
       "id": "arena",
       "name": "Arena",
       "list": [
+        {
+          "id": "first-wins",
+          "name": "Pierwsze zwycięstwa",
+          "goal": "Wygraj 10 pojedynków na Arenie.",
+          "count": "arenaWins",
+          "target": 10,
+          "title": [
+            "Zapaśnik",
+            "Zapaśniczka"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "swords"
+          ]
+        },
         {
           "id": "gladiator",
           "name": "Gladiator",
@@ -627,6 +1114,43 @@
           ]
         },
         {
+          "id": "arena-champion",
+          "name": "Czempion areny",
+          "goal": "Wygraj 250 pojedynków na Arenie.",
+          "count": "arenaWins",
+          "target": 250,
+          "title": [
+            "Czempion Areny",
+            "Czempionka Areny"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "crown"
+          ]
+        },
+        {
+          "id": "contender",
+          "name": "Pretendent",
+          "goal": "Zdobądź ocenę 1200 na Arenie.",
+          "count": "arenaRating",
+          "target": 1200,
+          "title": [
+            "Pretendent",
+            "Pretendentka"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "stats"
+          ]
+        },
+        {
           "id": "arena-master",
           "name": "Mistrz Areny",
           "goal": "Zdobądź ocenę 1500 na Arenie.",
@@ -638,6 +1162,24 @@
           ],
           "reward": {
             "timePoints": 100
+          },
+          "art": [
+            "icon",
+            "trophy"
+          ]
+        },
+        {
+          "id": "podium",
+          "name": "Na podium",
+          "goal": "Zakończ tydzień Areny w pierwszej trójce.",
+          "count": "arenaPodium",
+          "target": 1,
+          "title": [
+            "Medalista",
+            "Medalistka"
+          ],
+          "reward": {
+            "timePoints": 50
           },
           "art": [
             "icon",
@@ -662,6 +1204,97 @@
           ],
           "reward": {
             "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "banner"
+          ]
+        },
+        {
+          "id": "pillar",
+          "name": "Filar gildii",
+          "goal": "Bądź 26 tygodni w jednej gildii.",
+          "count": "guildWeeks",
+          "target": 26,
+          "title": [
+            "Filar Gildii",
+            "Filar Gildii"
+          ],
+          "reward": {
+            "timePoints": 50
+          },
+          "art": [
+            "icon",
+            "keep"
+          ]
+        },
+        {
+          "id": "under-the-walls",
+          "name": "Pod murami",
+          "goal": "Wydaj 10 rozkazów w Oblężeniach.",
+          "count": "siegeOrders",
+          "target": 10,
+          "title": [
+            "Wojak",
+            "Wojaczka"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "palisade"
+          ]
+        },
+        {
+          "id": "commander",
+          "name": "Dowódca",
+          "goal": "Wydaj 100 rozkazów w Oblężeniach.",
+          "count": "siegeOrders",
+          "target": 100,
+          "title": [
+            "Dowódca",
+            "Dowódczyni"
+          ],
+          "reward": {
+            "timePoints": 100
+          },
+          "art": [
+            "icon",
+            "ladder"
+          ]
+        },
+        {
+          "id": "conqueror",
+          "name": "Zdobywca",
+          "goal": "Wykonaj 25 ataków w Podboju.",
+          "count": "conquestAttacks",
+          "target": 25,
+          "title": [
+            "Zdobywca",
+            "Zdobywczyni"
+          ],
+          "reward": {
+            "timePoints": 50
+          },
+          "art": [
+            "icon",
+            "axe"
+          ]
+        },
+        {
+          "id": "warlord",
+          "name": "Watażka",
+          "goal": "Wykonaj 200 ataków w Podboju.",
+          "count": "conquestAttacks",
+          "target": 200,
+          "title": [
+            "Watażka",
+            "Watażka"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
           },
           "art": [
             "icon",
@@ -709,6 +1342,24 @@
       "name": "Wieże i Labirynt",
       "list": [
         {
+          "id": "climber",
+          "name": "Wspinaczka",
+          "goal": "Zdobądź 10. piętro dowolnej Wieży.",
+          "count": "towerFloor",
+          "target": 10,
+          "title": [
+            "Wspinacz",
+            "Wspinaczka"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "ladder"
+          ]
+        },
+        {
           "id": "tower-lord",
           "name": "Władca wież",
           "goal": "Zdobądź 50. piętro dowolnej Wieży.",
@@ -724,6 +1375,43 @@
           "art": [
             "icon",
             "keep"
+          ]
+        },
+        {
+          "id": "above-the-clouds",
+          "name": "Ponad chmurami",
+          "goal": "Zdobądź 150. piętro dowolnej Wieży.",
+          "count": "towerFloor",
+          "target": 150,
+          "title": [
+            "Zdobywca Szczytów",
+            "Zdobywczyni Szczytów"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "keep"
+          ]
+        },
+        {
+          "id": "first-clear",
+          "name": "Pierwsze przejście",
+          "goal": "Przejdź Labirynt: pokonaj strażnika jego 3. poziomu.",
+          "count": "labyrinths",
+          "target": 1,
+          "title": [
+            "Poszukiwacz",
+            "Poszukiwaczka"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "core"
           ]
         },
         {
@@ -743,6 +1431,61 @@
             "icon",
             "core"
           ]
+        },
+        {
+          "id": "labyrinth-lord",
+          "name": "Pan labiryntu",
+          "goal": "Przejdź Labirynt 50 razy.",
+          "count": "labyrinths",
+          "target": 50,
+          "title": [
+            "Pan Labiryntu",
+            "Pani Labiryntu"
+          ],
+          "reward": {
+            "timePoints": 100
+          },
+          "art": [
+            "icon",
+            "core"
+          ]
+        },
+        {
+          "id": "through-hell",
+          "name": "Przez piekło",
+          "goal": "Pokonaj strażnika Piekielnego poziomu Labiryntu.",
+          "count": "hells",
+          "target": 1,
+          "title": [
+            "Pogromca Piekieł",
+            "Pogromczyni Piekieł"
+          ],
+          "reward": {
+            "timePoints": 50
+          },
+          "art": [
+            "monster",
+            "kostucha"
+          ]
+        },
+        {
+          "id": "lord-of-hell",
+          "name": "Władca piekieł",
+          "goal": "Pokonaj strażnika Piekielnego poziomu Labiryntu 25 razy.",
+          "count": "hells",
+          "target": 25,
+          "title": [
+            "Władca Piekieł",
+            "Władczyni Piekieł"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "rokita"
+          ]
         }
       ]
     },
@@ -750,6 +1493,24 @@
       "id": "social",
       "name": "Handel i społeczność",
       "list": [
+        {
+          "id": "first-deals",
+          "name": "Pierwsze interesy",
+          "goal": "Zawrzyj 10 transakcji na Targowisku.",
+          "count": "deals",
+          "target": 10,
+          "title": [
+            "Kramarz",
+            "Kramarka"
+          ],
+          "reward": {
+            "timePoints": 10
+          },
+          "art": [
+            "icon",
+            "pouch"
+          ]
+        },
         {
           "id": "merchant",
           "name": "Handlarz",
@@ -766,6 +1527,24 @@
           "art": [
             "icon",
             "coin"
+          ]
+        },
+        {
+          "id": "trader",
+          "name": "Kupiec",
+          "goal": "Zawrzyj 500 transakcji na Targowisku.",
+          "count": "deals",
+          "target": 500,
+          "title": [
+            "Kupiec",
+            "Kupcowa"
+          ],
+          "reward": {
+            "timePoints": 100
+          },
+          "art": [
+            "icon",
+            "shop"
           ]
         },
         {
@@ -787,6 +1566,25 @@
           ]
         },
         {
+          "id": "magnate",
+          "name": "Krezus",
+          "goal": "Zarób 5 000 000 złota na wyprawach.",
+          "count": "gold",
+          "target": 5000000,
+          "title": [
+            "Krezus",
+            "Krezuska"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "coin"
+          ]
+        },
+        {
           "id": "socialite",
           "name": "Dusza towarzystwa",
           "goal": "Miej 10 znajomych.",
@@ -805,6 +1603,24 @@
           ]
         },
         {
+          "id": "well-liked",
+          "name": "Lubiany",
+          "goal": "Miej 25 znajomych.",
+          "count": "friends",
+          "target": 25,
+          "title": [
+            "Lubiany",
+            "Lubiana"
+          ],
+          "reward": {
+            "timePoints": 50
+          },
+          "art": [
+            "icon",
+            "heart"
+          ]
+        },
+        {
           "id": "steadfast",
           "name": "Wytrwałość",
           "goal": "Ukończ 4 pełne serie nagrody za kolejne dni.",
@@ -817,6 +1633,25 @@
           "reward": {
             "timePoints": 50,
             "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "calendar"
+          ]
+        },
+        {
+          "id": "unbreakable",
+          "name": "Niezłomność",
+          "goal": "Ukończ 12 pełnych serii nagrody za kolejne dni.",
+          "count": "streaks",
+          "target": 12,
+          "title": [
+            "Niezłomny",
+            "Niezłomna"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 10
           },
           "art": [
             "icon",

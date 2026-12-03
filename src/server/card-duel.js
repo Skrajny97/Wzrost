@@ -30,6 +30,7 @@
 
 import { cardLevel, casinoDay, classNameOf } from '../engine/index.js';
 import { duelCatchUp, duelMove, duelPayout, duelPot, duelRedraw, duelRedrawBlock, duelStakes, duelTurnBlock, duelView, liveRules, newDuel, surrenderDuel } from '../engine/card-duel.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically } from './atomic.js';
 import { cardCollection, cardsHere, deckOf, heroOf } from './cards.js';
 import { characterView, loadPlayer, lookOfRow } from './characters.js';
@@ -97,6 +98,9 @@ function saveStatements(db, row, game, now) {
   for (const [id, gold] of [[row.from_id, pay.me], [row.to_id, pay.foe]]) {
     if (gold > 0) statements.push(db.prepare('UPDATE characters SET gold = gold + ?, version = version + 1 WHERE id = ?').bind(gold, id));
   }
+  // The winner's win counts for the achievements (achievements.js, from
+  // 0.6.26).
+  statements.push(...featGains(db, winner, { cardWins: 1 }));
   return statements;
 }
 

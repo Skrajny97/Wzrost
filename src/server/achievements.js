@@ -7,9 +7,22 @@
 // ręcznie do odebrania”); its title the character may wear once claimed.
 // How many wait lights the yellow dot on Postać and on its "Osiągnięcia".
 // The counts the game kept nowhere before go in `feats` (featGains), from
-// the version that brought them (0.4.6).
+// the version that brought them (0.4.6; those of the Postrach Krainy, the
+// cards, the Labirynt's Piekielny, the Oblężenia and the Podbój from 0.6.26,
+// the author, 3.12.2026: „więcej osiągnięć trzeba też zrobić różnych
+// dziedzin”).
 
-import { achievementFact, achievementOf, achievementsView, areaOpenFor, cardHomes, titleOf, waitingAchievements, wornTitle } from '../engine/index.js';
+import {
+  achievementFact,
+  achievementOf,
+  achievementsView,
+  areaOpenFor,
+  cardHomes,
+  cultivationProgress,
+  titleOf,
+  waitingAchievements,
+  wornTitle,
+} from '../engine/index.js';
 import { characterChanged } from './atomic.js';
 import { characterView, earlyAreaOf, loadPlayer, requirePlayer } from './characters.js';
 import { content, contentIn } from './content.js';
@@ -19,24 +32,27 @@ import { requirePlayable } from './sessions.js';
 const WEEK = 7 * 24 * 3600000;
 
 // The statement that adds `gains` ({ monsters: 3, gold: 120 }) to a
-// character's feats, or none for nothing to add.
-export function featGains(db, characterId, gains) {
+// character's feats, or none for nothing to add; with `when` ({ sql, binds })
+// only where that holds as the batch runs (an order of the Oblężenie counted
+// once a turn, the Postrach Krainy's last blow only when this hit felled it).
+export function featGains(db, characterId, gains, when = null) {
   const entries = Object.entries(gains).filter(([, value]) => value > 0);
   if (entries.length === 0 || characterId === null || characterId === undefined) return [];
   const sets = entries.map(() => '?, COALESCE(json_extract(feats, ?), 0) + ?').join(', ');
   return [
     db
-      .prepare(`UPDATE characters SET feats = json_set(COALESCE(feats, '{}'), ${sets}) WHERE id = ?`)
-      .bind(...entries.flatMap(([key, value]) => [`$.${key}`, `$.${key}`, value]), characterId),
+      .prepare(`UPDATE characters SET feats = json_set(COALESCE(feats, '{}'), ${sets}) WHERE id = ?${when ? ` AND ${when.sql}` : ''}`)
+      .bind(...entries.flatMap(([key, value]) => [`$.${key}`, `$.${key}`, value]), characterId, ...(when?.binds ?? [])),
   ];
 }
 
 // What counts for the achievements of a character (its row): its feats,
-// levels, form, professions, cards, the Arena's rating, its weeks in its
-// guild, its friends, its best Tower floor and its series of days. Lands by
-// their Polish names (the data's `land`), whatever the page's language.
+// levels, forms, professions, cards, the Arena's rating and best week, its
+// weeks in its guild, its friends, its best Tower floor, its series of days,
+// its Kultywacja and the creatures it met. Lands by their Polish names (the
+// data's `land`), whatever the page's language.
 export async function factsOf(db, row, now) {
-  const [cards, arena, member, friends] = await db.batch([
+  const [cards, arena, member, friends, podium] = await db.batch([
     // Its own cards only, as the Encyklopedia counts them (ownCardCollection
     // in cards.js): those from others leave the counts as they were.
     db.prepare('SELECT monster_id FROM cards WHERE character_id = ? AND copies > traded').bind(row.id),
@@ -45,6 +61,8 @@ export async function factsOf(db, row, now) {
     db
       .prepare('SELECT COUNT(DISTINCT CASE WHEN character_id = ? THEN friend_id ELSE character_id END) AS n FROM friends WHERE (character_id = ? OR friend_id = ?) AND accepted_at IS NOT NULL')
       .bind(row.id, row.id, row.id),
+    // Its best place in a week of the Arena gone by (pvp-arena.js).
+    db.prepare('SELECT MIN(place) AS best FROM arena_weeks WHERE character_id = ?').bind(row.id),
   ]);
   const polish = contentIn('pl');
   const feats = JSON.parse(row.feats ?? '{}');
@@ -73,11 +91,25 @@ export async function factsOf(db, row, now) {
       .filter((region) => region.land === land)
       .flatMap((region) => region.areas)
       .filter((area) => areaOpenFor(area, row.class_level, early, polish));
+  // The stage of its evolution (content.js in the engine): 1 the first,
+  // chosen at the 50th class level, up to 5, the fifth form.
+  const stage = polish.evolutionsById[row.evolution]?.stage ?? 0;
+  const bestWeek = podium.results[0]?.best ?? null;
   const facts = {
     ...feats,
     level: row.level,
-    // The third form: an evolution's third stage (content.js in the engine).
-    thirdForm: polish.evolutionsById[row.evolution]?.stage === 3 ? 1 : 0,
+    // A form reached counts in the forms after it too: the third form's
+    // achievement waits for a character in its fourth or fifth form as well
+    // (until 0.6.26 only in the third).
+    firstForm: stage >= 1 ? 1 : 0,
+    thirdForm: stage >= 3 ? 1 : 0,
+    fourthForm: stage >= 4 ? 1 : 0,
+    fifthForm: stage >= 5 ? 1 : 0,
+    // The Kultywacja's level as its screen shows it (cultivation.js).
+    cultivation: cultivationProgress({ level: row.cultivation_level ?? 0, xp: row.cultivation_xp ?? 0 }, 0, polish).level,
+    // The creatures met in fights, as the Bestiariusz names them.
+    bestiary: JSON.parse(row.met ?? '[]').length,
+    arenaPodium: bestWeek !== null && bestWeek <= 3 ? 1 : 0,
     professionTop: Math.max(0, ...professions),
     professionsAt10: professionsAt(10),
     professionsAt25: professionsAt(25),

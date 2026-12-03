@@ -149,6 +149,11 @@ describe('the World Boss through the API', () => {
     const late = await attack('lowczyni');
     assert.equal(late.status, 409);
     assert.equal(late.data.error.code, 'fallen');
+    // For the achievements (0.6.26): each fight, and the last blow of the one
+    // who felled the boss; the attack refused counts nothing.
+    const feats = async (name) => JSON.parse((await first('SELECT feats FROM characters WHERE name = ?', name)).feats);
+    assert.deepEqual(await feats('Tropiciel'), { bossHits: 2, bossFells: 1 });
+    assert.deepEqual(await feats('Łowczyni'), { bossHits: 1 });
     // The titles: both, by their damage, to the end of the period after the boss's.
     const titles = (await (await db()).prepare('SELECT character_id, place, until, created_at FROM world_boss_titles ORDER BY place').all()).results;
     assert.equal(titles.length, 2);

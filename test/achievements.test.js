@@ -22,7 +22,8 @@ const byId = Object.fromEntries(achievementsData.groups.flatMap((group) => group
 const rewards = (ids, kind) => ids.reduce((sum, id) => sum + (byId[id].reward?.[kind] ?? 0), 0);
 
 describe('the achievements (1036)', () => {
-  const { call, db, signUp } = useServer();
+  // The fourth and fifth forms on, as in the game, for their achievements.
+  const { call, db, signUp } = useServer({ FOURTH_EVOLUTION: 'on', FIFTH_EVOLUTION: 'on' });
   let cookie;
   const all = (view) => view.groups.flatMap((group) => group.list);
   const find = (view, id) => all(view).find((one) => one.id === id);
@@ -47,12 +48,12 @@ describe('the achievements (1036)', () => {
     await call('POST', '/api/character', { cookie, body: { name: 'Wytrwała', classId: 'mage', appearance: 'female' } });
   });
 
-  test('42 in their groups, none reached at first, with the words of the counts that begin now', async () => {
+  test('87 in their groups, none reached at first, with the words of the counts that begin now', async () => {
     const { achievements, achievementsWaiting } = await look();
     // 24, Andrzejki's (1084 A), Nawia's explorer, the Kram Gildii's
-    // Strażnik Sztandaru (1202 A) and the 14 smaller ones of the Profesje
-    // (20.11.2026).
-    assert.equal(all(achievements).length, 42);
+    // Strażnik Sztandaru (1202 A), the 14 smaller ones of the Profesje
+    // (20.11.2026) and 45 of the other fields (0.6.26).
+    assert.equal(all(achievements).length, 87);
     assert.equal(achievements.groups.find((group) => group.id === 'professions').list.length, 17);
     assert.ok(all(achievements).every((one) => !one.done && !one.ready));
     assert.deepEqual([achievements.waiting, achievementsWaiting], [0, 0]);
@@ -67,11 +68,12 @@ describe('the achievements (1036)', () => {
     const before = await wallet();
     const first = await look();
     // Górnictwo at 120 and Rybołówstwo at 60: the best profession's four,
-    // the Górnik's and the Rybak's.
-    const reached = ['apprentice', 'bald-explorer', 'craftsman', 'fisher', 'journeyman', 'master-craft', 'miner', 'veteran', 'wanderer'];
+    // the Górnik's and the Rybak's; the 50th, 100th and 200th levels; the
+    // lands up to the Łysogóry.
+    const reached = ['apprentice', 'bald-explorer', 'bog-explorer', 'craftsman', 'fisher', 'hero', 'journeyman', 'master-craft', 'miner', 'pine-explorer', 'seasoned', 'veteran', 'wanderer'];
     assert.deepEqual(ready(first.achievements).sort(), reached);
     assert.ok(all(first.achievements).every((one) => !one.done));
-    assert.deepEqual([first.achievements.waiting, first.achievementsWaiting], [9, 9]);
+    assert.deepEqual([first.achievements.waiting, first.achievementsWaiting], [13, 13]);
     // A goal reached shows its bar full until its claim.
     assert.deepEqual([find(first.achievements, 'veteran').count, find(first.achievements, 'veteran').target], [100, 100]);
     // Nothing given at a look, however often.
@@ -84,7 +86,7 @@ describe('the achievements (1036)', () => {
     assert.deepEqual(one.data.reward, { timePoints: 100, systemPoints: 10 });
     assert.deepEqual(await wallet(), { timePoints: before.timePoints + 100, systemPoints: before.systemPoints + 10 });
     assert.deepEqual([find(one.data.achievements, 'bald-explorer').done, find(one.data.achievements, 'bald-explorer').ready], [true, false]);
-    assert.deepEqual([one.data.achievements.waiting, one.data.achievementsWaiting], [8, 8]);
+    assert.deepEqual([one.data.achievements.waiting, one.data.achievementsWaiting], [12, 12]);
     assert.equal(one.data.character.name, 'Wytrwała');
     // Claimed once: again refused, and nothing more given.
     const again = await claim('bald-explorer');
@@ -112,7 +114,7 @@ describe('the achievements (1036)', () => {
 
   test('a title to wear only once its reward is claimed, in the profile and the Ranking', async () => {
     await set('level = 201');
-    assert.deepEqual(ready((await look()).achievements), ['veteran']);
+    assert.deepEqual(ready((await look()).achievements), ['seasoned', 'veteran', 'hero']);
     // Reached, not claimed: not yet a title.
     assert.equal((await call('POST', '/api/achievements/title', { cookie, body: { id: 'veteran' } })).data.error.code, 'invalid_title');
     assert.equal((await call('POST', '/api/achievements/title', { cookie, body: { id: 'gladiator' } })).data.error.code, 'invalid_title');
@@ -128,15 +130,19 @@ describe('the achievements (1036)', () => {
   });
 
   // Before 3.12.2026 a look at the window gave the rewards: those given then
-  // stay claimed, their titles still worn, and nothing is given again.
+  // stay claimed, their titles still worn, and nothing is given again; the
+  // new ones of the same count (0.6.26) wait as any other.
   test('those given at a look before stay claimed', async () => {
     await set("level = 201, achievements = ?, title = 'veteran'", JSON.stringify({ veteran: 1763000000000 }));
     const before = await wallet();
     const { achievements, achievementsWaiting } = await look();
     assert.deepEqual([find(achievements, 'veteran').done, find(achievements, 'veteran').ready], [true, false]);
-    assert.deepEqual([achievements.waiting, achievementsWaiting, achievements.worn], [0, 0, 'Weteranka']);
-    assert.deepEqual([(await claim('veteran')).data.error.code, (await claimAll()).data.error.code], ['claimed', 'nothing_to_claim']);
-    assert.deepEqual(await wallet(), before);
+    assert.deepEqual([achievements.waiting, achievementsWaiting, achievements.worn], [2, 2, 'Weteranka']);
+    assert.equal((await claim('veteran')).data.error.code, 'claimed');
+    const rest = await claimAll();
+    assert.deepEqual(rest.data.claimed.map((one) => one.id), ['seasoned', 'hero']);
+    assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + rewards(['seasoned', 'hero'], 'timePoints') });
+    assert.equal((await claimAll()).data.error.code, 'nothing_to_claim');
   });
 
   // The yellow dot on Postać and its "Osiągnięcia": how many wait, told by
@@ -145,10 +151,11 @@ describe('the achievements (1036)', () => {
   test('how many wait, for the dot: on while one waits, out once all are claimed', async () => {
     assert.deepEqual(await dot(), [0, 0]);
     await set('level = 201, professions = ?', JSON.stringify({ mining: { level: 30, xp: 0 } }));
-    // Weteran, Terminator, Czeladnik and the Górnik's.
-    assert.deepEqual(await dot(), [4, 4]);
+    // Zaprawiony w boju, Weteran, Bohater, Terminator, Czeladnik and the
+    // Górnik's.
+    assert.deepEqual(await dot(), [6, 6]);
     await claim('veteran');
-    assert.deepEqual(await dot(), [3, 3]);
+    assert.deepEqual(await dot(), [5, 5]);
     await claimAll();
     assert.deepEqual(await dot(), [0, 0]);
     // A new goal reached lights it again.
@@ -164,9 +171,15 @@ describe('the achievements (1036)', () => {
     const answers = await Promise.all([claim('veteran'), claim('veteran')]);
     assert.deepEqual(answers.map((answer) => answer.status).sort(), [200, 409]);
     assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + byId.veteran.reward.timePoints });
+    // The rest, Zaprawiony w boju and Bohater, by two "Odbierz wszystkie" at
+    // once: given once.
+    const twice = await Promise.all([claimAll(), claimAll()]);
+    assert.deepEqual(twice.map((answer) => answer.status).sort(), [200, 409]);
+    const three = rewards(['seasoned', 'veteran', 'hero'], 'timePoints');
+    assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + three });
     const both = await Promise.all([claimAll(), claim('veteran')]);
     assert.ok(both.every((answer) => answer.status === 409));
-    assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + byId.veteran.reward.timePoints });
+    assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + three });
   });
 
   // Two achievements of one count, each of its own land, reached as an
@@ -190,7 +203,7 @@ describe('the achievements (1036)', () => {
     await levelsTo(200, 275);
     const reached = await look();
     assert.deepEqual(explorers(reached), [['bald-explorer', true], ['nav-explorer', true]]);
-    assert.deepEqual(ready(reached.achievements).filter((id) => id.endsWith('-explorer')), ['nav-explorer']);
+    assert.deepEqual(ready(reached.achievements).filter((id) => ['bald-explorer', 'nav-explorer'].includes(id)), ['nav-explorer']);
     assert.equal(find(reached.achievements, 'nav-explorer').title, 'Odkrywczyni Nawii');
     // Claimed, it stays so whatever comes after.
     await levelsTo(400, 199);
@@ -271,6 +284,54 @@ describe('the achievements (1036)', () => {
     // A title of one, worn.
     const worn = await call('POST', '/api/achievements/title', { cookie, body: { id: 'cook' } });
     assert.equal(worn.data.achievements.worn, 'Kucharka');
+  });
+
+  // The forms of the class (0.6.26): each reached by the form chosen or any
+  // after it, so the Przebudzenie (the third) is not lost with the fourth.
+  test('the forms: each reached by its own stage or any after it', async () => {
+    const forms = ['first-form', 'awakening', 'ascension', 'apotheosis'];
+    const reached = async () => {
+      const { achievements } = await look();
+      return forms.filter((id) => find(achievements, id).ready);
+    };
+    assert.deepEqual(await reached(), []);
+    // The mage's first form, its third, its fifth.
+    await set("evolution = 'elementalist'");
+    assert.deepEqual(await reached(), ['first-form']);
+    await set("evolution = 'elemental-avatar'");
+    assert.deepEqual(await reached(), ['first-form', 'awakening']);
+    await set("evolution = 'demiurge'");
+    assert.deepEqual(await reached(), forms);
+    assert.equal(find((await look()).achievements, 'apotheosis').title, 'Półbogini');
+  });
+
+  // The Kultywacja's level, the Bestiariusz's creatures met and a week of the
+  // Arena ended on its podium (0.6.26).
+  test('the Kultywacja, the Bestiariusz and the podium of the Arena', async () => {
+    const database = await db();
+    const { id } = await database.prepare("SELECT id FROM characters WHERE name = 'Wytrwała'").first();
+    const met = Array.from({ length: 99 }, (_, index) => `creature-${index}`);
+    await set('cultivation_level = 9, met = ?', JSON.stringify(met));
+    await database.prepare("INSERT INTO arena_weeks (character_id, week, place, rating) VALUES (?, '2026-W40', 4, 1100)").bind(id).run();
+    const ids = ['focus', 'observer', 'podium'];
+    const counts = (view) => ids.map((one) => [find(view.achievements, one).count, find(view.achievements, one).ready]);
+    assert.deepEqual(counts(await look()), [[9, false], [99, false], [0, false]]);
+    await set('cultivation_level = 10, met = ?', JSON.stringify([...met, 'creature-99']));
+    await database.prepare("INSERT INTO arena_weeks (character_id, week, place, rating) VALUES (?, '2026-W41', 2, 1180)").bind(id).run();
+    assert.deepEqual(counts(await look()), [[10, true], [100, true], [1, true]]);
+    const claimed = (await claimAll()).data.claimed;
+    assert.deepEqual(claimed.map((one) => one.title), ['Obserwatorka', 'Skupiona', 'Medalistka']);
+  });
+
+  // A count kept only when its condition holds: the last blow on Postrach
+  // Krainy counts only for the one whose attack felled it.
+  test('a count kept on a condition adds only when it holds', async () => {
+    const database = await db();
+    const { id } = await database.prepare("SELECT id FROM characters WHERE name = 'Wytrwała'").first();
+    for (const statement of featGains(database, id, { bossFells: 1 }, { sql: 'name = ?', binds: ['Nikt'] })) await statement.run();
+    assert.equal(find((await look()).achievements, 'final-blow').count, 0);
+    for (const statement of featGains(database, id, { bossFells: 1 }, { sql: 'name = ?', binds: ['Wytrwała'] })) await statement.run();
+    assert.deepEqual([find((await look()).achievements, 'final-blow').count, find((await look()).achievements, 'final-blow').ready], [1, true]);
   });
 });
 
