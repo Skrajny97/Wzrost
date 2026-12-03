@@ -57,6 +57,7 @@ import {
   surrenderMatch,
   turnBlock,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically } from './atomic.js';
 import { cardCollection, cardGameOf, deckSlots, effectDecksOf, heroOf, heroView } from './cards.js';
 import { characterView, engineCharacter, loadPlayer, requirePlayer } from './characters.js';
@@ -508,6 +509,8 @@ async function finish(db, player, match, state, now) {
         )
         .bind(row.id, row.id, now, result, state.round, change.attacker, change.defender, row.id, row.id),
       db.prepare('DELETE FROM card_arena_matches WHERE character_id = ?').bind(row.id),
+      // A win counts for the achievements (achievements.js, from 0.6.26).
+      ...featGains(db, row.id, { cardWins: state.result === 'won' ? 1 : 0 }),
     ],
     changed,
   );

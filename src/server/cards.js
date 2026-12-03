@@ -84,6 +84,7 @@ import {
   workCardChance,
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically, characterChanged } from './atomic.js';
 import { characterView, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
 import { content } from './content.js';
@@ -1040,6 +1041,8 @@ async function endStatements(db, player, match, state, now) {
     };
     statements.unshift(assertion(db, '(SELECT version FROM characters WHERE id = ?) = ?', [row.id, row.version]));
     statements.push(db.prepare('UPDATE characters SET gold = gold + ?, card_game = ?, version = version + 1 WHERE id = ?').bind(payout.gold + payout.daily + cardGold, JSON.stringify(next), row.id));
+    // A staked win counts for the achievements (achievements.js, from 0.6.26).
+    statements.push(...featGains(db, row.id, { cardWins: won ? 1 : 0 }));
     if (card) statements.push(...cardUpserts(db, row.id, [card], now));
     if (effectCard) statements.push(...effectUpserts(db, row.id, [effectCard], now));
   }

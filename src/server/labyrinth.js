@@ -441,8 +441,8 @@ export async function enterLabyrinth(context) {
   }
   // The Labirynt cleared, its 3rd level's guardian beaten, counts for the
   // achievements (achievements.js), once a day: not again before the place
-  // of the defeat.
-  if (type === 'guardian' && hunt?.labyrinth.won && state.level === 3 && !spent) statements.push(...featGains(db, row.id, { labyrinths: 1 }));
+  // of the defeat; so does the Piekielny's guardian (from 0.6.26).
+  if (type === 'guardian' && hunt?.labyrinth.won && !spent) statements.push(...featGains(db, row.id, { labyrinths: state.level === 3 ? 1 : 0, hells: labyrinthLevel(state.level, content()).hell ? 1 : 0 }));
   const results = await atomically(db, statements);
   const saved = report ? results[reportAt].meta.last_row_id : null;
   return answer(context, session, {

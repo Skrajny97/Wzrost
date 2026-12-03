@@ -48,6 +48,7 @@ import {
   materialsText,
   questPeriod,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { characterView, engineCharacter, equippedItems, loadPlayer, trophiesFor } from './characters.js';
 import { content } from './content.js';
@@ -506,6 +507,8 @@ export async function attackConquest(context) {
            SELECT ?, ?, ?, ?, ?, MIN(?, hp), ?, ? FROM conquest_bars WHERE territory_id = ? AND tenure = ? AND guild_id = ?`,
         )
         .bind(row.id, guild.id, territory.id, territory.tenure, kindOfStrike, fight.damage, day, now, ...where),
+      // The attack counts for the achievements (achievements.js, from 0.6.26).
+      ...featGains(db, row.id, { conquestAttacks: 1 }),
       db.prepare('UPDATE conquest_bars SET hp = MAX(0, hp - ?) WHERE territory_id = ? AND tenure = ? AND guild_id = ?').bind(fight.damage, ...where),
       db.prepare('SELECT hp FROM conquest_bars WHERE territory_id = ? AND tenure = ? AND guild_id = ?').bind(...where),
       ...plan.statements,
@@ -588,6 +591,7 @@ export async function challengeConquest(context) {
       db
         .prepare('INSERT INTO conquest_attacks (character_id, guild_id, territory_id, tenure, kind, defender_id, result, day, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(row.id, guild.id, territory.id, territory.tenure, 'duel', echo.id, duel.result, day, now),
+      ...featGains(db, row.id, { conquestAttacks: 1 }),
       ...(won
         ? [db.prepare('INSERT OR IGNORE INTO conquest_breaks (territory_id, tenure, guild_id, defender_id, breaker_id, at) VALUES (?, ?, ?, ?, ?, ?)').bind(territory.id, territory.tenure, guild.id, echo.id, row.id, now)]
         : []),

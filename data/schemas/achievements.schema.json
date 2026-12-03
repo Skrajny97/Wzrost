@@ -127,7 +127,19 @@
                     "landPlaces",
                     "landReached",
                     "andrzejki",
-                    "bannerWarden"
+                    "bannerWarden",
+                    "bossHits",
+                    "bossFells",
+                    "cardWins",
+                    "hells",
+                    "siegeOrders",
+                    "conquestAttacks",
+                    "firstForm",
+                    "fourthForm",
+                    "fifthForm",
+                    "cultivation",
+                    "bestiary",
+                    "arenaPodium"
                   ]
                 },
                 "target": {

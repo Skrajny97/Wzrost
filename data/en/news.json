@@ -1792,6 +1792,10 @@
     "0.6.25": {
       "title": "Version 0.6.25",
       "body": "- The Labyrinth is much easier: all its creatures, elites and guardians too, are 60% weaker, the same for every party. A well-equipped party will now clear level 3 almost every time and the Hellish level on most days. Strong rooms stay, so keep watching the colours on the board. The change works right away, also in today's Labyrinth."
+    },
+    "0.6.26": {
+      "title": "Version 0.6.26",
+      "body": "- 45 new achievements, 87 in all now. They cover every field: combat (World Boss fights and the final blow among them), lands and the Bestiary, character levels, evolutions and Cultivation, cards (card wins too), the Arena (a week's podium among them), Sieges and Conquest, Towers and the Labyrinth (the Hellish level too), trade, gold, friends and streaks. Each has its own title and reward.\n- You may have many of them already: open Character → Achievements and claim the rewards. World Boss fights, card wins, the Labyrinth's Hellish level, Siege orders and Conquest attacks count from today.\n- “Awakening” (the third form of a class) now also goes to a character in its fourth or fifth form."
     }
   }
 }

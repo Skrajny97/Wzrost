@@ -51,6 +51,7 @@ import {
   siegeWeek,
 } from '../engine/index.js';
 import { arenaDuel } from '../engine/pvp-arena.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically, raced } from './atomic.js';
 import { characterView, engineCharacter, loadPlayer, walletOf } from './characters.js';
 import { content, contentIn } from './content.js';
@@ -758,6 +759,9 @@ export async function giveSiegeOrder(context) {
     [
       stillMember(db, player.row.id, guild.id),
       stillGoing(db, siege, turn),
+      // The turn's first order counts for the achievements (achievements.js,
+      // from 0.6.26); one changed later in the turn, no more.
+      ...featGains(db, player.row.id, { siegeOrders: 1 }, { sql: 'NOT EXISTS (SELECT 1 FROM guild_siege_orders WHERE siege_id = ? AND turn = ? AND character_id = ?)', binds: [siege.id, turn, player.row.id] }),
       db
         .prepare(
           `INSERT INTO guild_siege_orders (siege_id, turn, character_id, guild_id, side, section, way, seen, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
