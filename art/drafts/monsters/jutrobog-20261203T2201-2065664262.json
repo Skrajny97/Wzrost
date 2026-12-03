@@ -1,0 +1,14 @@
+{
+  "id": "jutrobog",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Jutrobog, the Slavic god of the dawn, a radiant young god in long flowing rose-gold and pale pink robes, short golden hair, a big ornate golden key held up like a staff, a glowing pink and golden aura of sunrise behind him, glowing eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the god alone, no clouds, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

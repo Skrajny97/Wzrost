@@ -1,0 +1,14 @@
+{
+  "id": "jarovit",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Jarowit, the Slavic god of war, a tall mighty warrior god in shining golden armour and a golden helmet with a white plume, holding a huge round golden shield as tall as himself with golden studs, a long spear in the other hand, a stern glowing face, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the god alone, no rocks, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

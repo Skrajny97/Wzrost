@@ -1,0 +1,14 @@
+{
+  "id": "rainbow",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Tecza, the rainbow of Slavic beliefs that drinks water from the rivers, a huge glowing arch of seven bright bands of rainbow colours with a fierce horned head with glowing eyes at each of its two ends, both heads open-mouthed and drinking, shimmering light, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, floating, full body, three-quarter view, the creature alone, no clouds, no ground, no background, the whole creature inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

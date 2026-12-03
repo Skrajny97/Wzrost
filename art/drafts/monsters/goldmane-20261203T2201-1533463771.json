@@ -1,0 +1,14 @@
+{
+  "id": "goldmane",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Zlotogrzywy, a colossal sun lion, a huge majestic lion with shining golden fur, an enormous mane made of blazing sunrays and golden flames, eyes glowing like two little suns, roaring with open jaws, one big paw raised with sharp claws, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the creature alone, no rocks, no ground, no background, the whole creature inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

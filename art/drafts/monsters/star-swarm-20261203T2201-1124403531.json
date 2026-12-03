@@ -1,0 +1,14 @@
+{
+  "id": "star-swarm",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Gwiezdny Roj, a living swarm of stars, dozens of small bright white and golden stars with sharp rays swirling together in a big round swarm, forming a fierce face with two glowing eyes in the middle, sparks flying, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, floating, full body, three-quarter view, the swarm alone, no clouds, no ground, no background, the whole swarm inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "prism",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Pryzmat, a living crystal prism, a huge clear triangular crystal with sharp edges and a fierce glowing face inside it, bright rainbow beams of red, yellow, green and blue light shooting out of it, a white glow, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, floating, full body, three-quarter view, the crystal alone, no clouds, no ground, no background, the whole crystal inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

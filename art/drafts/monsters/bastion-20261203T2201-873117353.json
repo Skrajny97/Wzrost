@@ -1,0 +1,14 @@
+{
+  "id": "bastion",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Baszta, a living white castle tower walking on two short thick stone legs, white stone walls with battlements and a pointed golden roof on top, two arrow-slit windows glowing gold like eyes, a big arched gate like a mouth, two stone arms, a golden banner on the roof, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the tower alone, no rocks, no ground, no background, the whole tower inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

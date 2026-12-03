@@ -1,0 +1,14 @@
+{
+  "id": "golden-fish",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Zlota Rybka, the wish-granting golden fish of Slavic fairy tales, a big ornate shining golden fish with huge flowing veil-like fins and tail like silk, a tiny golden crown on its head, big wise glowing eyes, swimming through the air, golden sparkles, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the fish alone, no clouds, no ground, no background, the whole fish inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

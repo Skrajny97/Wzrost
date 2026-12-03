@@ -1,0 +1,14 @@
+{
+  "id": "fern-flower",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Kwiat Paproci, the magical fern flower of Slavic Kupala night, a huge blooming flower with five big blazing petals of golden fire, a blinding white-hot glowing core like a small sun with a fierce face in it, a short green stem with two curled fern leaves, sparks flying, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the flower alone, no clouds, no ground, no background, the whole flower inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "aurora",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Zorza Polarna, the northern lights come alive, a tall flowing being made of waving curtains of glowing green and violet light, a calm serene face of light at its top, long ribbon-like arms of light, faint stars inside it, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the creature alone, no clouds, no ground, no background, the whole creature inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "kupala",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Kupala, the wild young Slavic god of the midsummer night, a big wreath of flowers burning with flames on his head, a white embroidered shirt with a red sash, leaping and throwing a blazing torch, sparks and flames swirling around him, glowing orange eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the god alone, no rocks, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

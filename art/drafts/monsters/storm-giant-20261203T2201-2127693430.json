@@ -1,0 +1,14 @@
+{
+  "id": "storm-giant",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Burzowy Olbrzym, a storm giant, a huge muscular giant with storm-grey skin, a long beard and hair of dark swirling thunderclouds, blazing white lightning eyes, heavy bronze bracers, raising both fists crackling with lightning, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the giant alone, no rocks, no ground, no background, the whole giant inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

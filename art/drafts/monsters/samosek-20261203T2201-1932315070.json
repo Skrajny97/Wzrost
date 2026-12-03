@@ -1,0 +1,14 @@
+{
+  "id": "samosek",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Samosiek, the magic self-swinging sword of Slavic fairy tales, a long straight sword flying on its own, its blade glowing white-hot, an ornate golden hilt with two glowing eyes in the crossguard, slashing through the air, trails of fire and sparks, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, floating, full body, three-quarter view, the sword alone, no clouds, no ground, no background, the whole sword inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

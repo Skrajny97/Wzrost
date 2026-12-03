@@ -1,0 +1,14 @@
+{
+  "id": "wb-belobog",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Bialobog, the Slavic white god of light and good fortune, a towering majestic old god with a long white beard and long white hair, glowing golden eyes, a long shining white robe with golden embroidery, a tall white staff topped with a radiant golden sun, a huge halo of white light behind him, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the god alone, no rocks, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

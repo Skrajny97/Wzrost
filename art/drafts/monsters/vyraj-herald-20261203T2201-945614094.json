@@ -1,0 +1,14 @@
+{
+  "id": "vyraj-herald",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Herold Wyraju, the herald of the Slavic heaven, a tall noble young man in a long white and gold tabard with a big golden sun on the chest, a white cloak, golden hair, blowing a very long curved golden horn raised high, glowing golden sound rings coming out of the horn, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, full body, three-quarter view, the herald alone, no rocks, no ground, no background, the whole herald inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

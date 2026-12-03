@@ -1,0 +1,14 @@
+{
+  "id": "rugievit",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Rujewit, the seven-faced Slavic god of war, a huge armoured god with one big head with seven stern bearded faces around it under one golden crown, seven swords hanging at his belt, holding an eighth huge sword raised high, purple and gold armour, glowing eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the god alone, no rocks, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

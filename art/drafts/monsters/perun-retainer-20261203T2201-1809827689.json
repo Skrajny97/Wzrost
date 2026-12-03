@@ -1,0 +1,14 @@
+{
+  "id": "perun-retainer",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Druzynnik Peruna, a warrior of the thunder god Perun, a huge muscular warrior in steel-blue scale armour and a round steel helmet, a round shield with a white six-petal thunder rosette, swinging a massive stone war hammer crackling with blue lightning, glowing blue eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the warrior alone, no rocks, no ground, no background, the whole warrior inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

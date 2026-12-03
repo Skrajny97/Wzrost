@@ -1,0 +1,14 @@
+{
+  "id": "soulwing",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Duszyca, a giant soul butterfly of Slavic beliefs, huge wide-open wings like glowing stained glass in gold, white and pale blue light, a slim glowing body with a small serene ghostly face, long curled antennae, trails of golden light, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the butterfly alone, no clouds, no ground, no background, the whole butterfly inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

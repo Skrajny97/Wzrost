@@ -1,0 +1,14 @@
+{
+  "id": "triglav",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Trzyglow, the three-headed Slavic god of the sky, the earth and the underworld, a towering god with three bearded heads side by side, a golden band covering the eyes of each head, a long dark blue robe embroidered with silver, a glowing staff topped with a crescent moon in one hand, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the god alone, no rocks, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

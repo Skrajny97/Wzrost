@@ -1,0 +1,14 @@
+{
+  "id": "radegast",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Radogost, the Slavic god of war and hospitality, a mighty broad-shouldered god in red and gold armour, a golden helmet shaped like a bull's head with two big curved horns, a thick black beard, swinging a huge double-bladed battle axe, glowing eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the god alone, no rocks, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

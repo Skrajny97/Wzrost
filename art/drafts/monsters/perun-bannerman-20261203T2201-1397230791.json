@@ -1,0 +1,14 @@
+{
+  "id": "perun-bannerman",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Chorazy Peruna, the standard-bearer of the thunder god, a tall armoured warrior in steel-blue armour and a tall steel helmet, carrying a huge billowing dark blue banner with a white six-petal thunder rosette on a long pole, blue lightning crackling around the banner, a sword at his side, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the warrior alone, no rocks, no ground, no background, the whole warrior inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

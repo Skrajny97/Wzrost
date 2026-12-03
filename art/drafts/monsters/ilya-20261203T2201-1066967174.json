@@ -1,0 +1,14 @@
+{
+  "id": "ilya",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Ilja Muromiec, the greatest bogatyr of Slavic legends, a huge bearded warrior in a tall pointed steel helmet, gleaming chainmail and a long red cloak, a big round red shield, swinging a heavy iron mace, a fierce determined face, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the warrior alone, no rocks, no ground, no background, the whole warrior inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

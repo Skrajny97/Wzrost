@@ -1,0 +1,14 @@
+{
+  "id": "eye-of-day",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Oko Dnia, the all-seeing eye of the sun, a huge floating golden eye with a bright white iris and a black pupil, surrounded by a wreath of blazing flames and long sharp golden rays, golden eyelids, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, floating, full body, three-quarter view, the creature alone, no clouds, no ground, no background, the whole creature inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

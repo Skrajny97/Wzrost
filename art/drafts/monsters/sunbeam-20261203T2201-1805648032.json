@@ -1,0 +1,14 @@
+{
+  "id": "sunbeam",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Promien, a living sunbeam, a tall slender spirit made of pure white and golden light, a calm glowing face, a long body tapering down into a sharp point like a spear of light, two thin arms of light, bright rays shining out of it, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the creature alone, no clouds, no ground, no background, the whole creature inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "water-of-life",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Zywa Woda, the water of life of Slavic fairy tales come alive, a tall graceful figure made of bright clear turquoise water rising up like a fountain, a calm noble face of water, two arms of flowing water, glittering golden sparkles inside the water, a soft golden glow, an elemental creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the creature alone, no clouds, no ground, no background, the whole creature inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

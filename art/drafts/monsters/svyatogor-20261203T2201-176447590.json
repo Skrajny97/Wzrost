@@ -1,0 +1,14 @@
+{
+  "id": "svyatogor",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Swiatogor, the colossal giant bogatyr of Slavic legends so heavy that the earth cannot carry him, a gigantic bearded warrior in heavy golden plate armour and a pointed golden helmet, a huge golden mace raised with both hands, a red cloak, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the giant alone, no rocks, no ground, no background, the whole giant inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "stribog",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Strzybog, the old Slavic god of the winds, a powerful old god with a very long white beard and hair blown sideways, a cloak made of white swirling clouds, puffed cheeks blowing a mighty gust of wind, glowing pale blue eyes, swirling wind lines around him, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the god alone, no clouds, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

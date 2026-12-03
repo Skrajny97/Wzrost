@@ -1,0 +1,14 @@
+{
+  "id": "prove",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Prowe, the Slavic god of law and justice of the sacred oak groves, a stern tall old god with a long grey beard, a crown of golden oak leaves, a long white robe with a golden belt, holding a big sword of judgment upright in front of him with both hands, glowing white eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, full body, three-quarter view, the god alone, no rocks, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

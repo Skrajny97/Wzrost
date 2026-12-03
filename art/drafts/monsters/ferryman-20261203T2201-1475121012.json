@@ -1,0 +1,14 @@
+{
+  "id": "ferryman",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Przewoznik, the towering ferryman of souls across the milky river of heaven, a giant figure in a long white hooded robe, a calm pale bearded face glowing softly under the hood, holding a huge golden oar with both hands like a weapon, a small lantern of starlight hanging from the oar, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, full body, three-quarter view, the figure alone, no rocks, no ground, no background, the whole figure inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

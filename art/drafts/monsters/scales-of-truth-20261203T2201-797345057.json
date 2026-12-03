@@ -1,0 +1,14 @@
+{
+  "id": "scales-of-truth",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Szale Prawdy, the living scales of truth that weigh souls at the gates of heaven, a huge ornate golden balance scale, a tall golden pillar with a wide beam on top, two big round golden pans hanging on chains from both ends of the beam, one big glowing white eye with a golden iris in the middle of the beam, white light pouring from the pans, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the scales alone, no clouds, no ground, no background, the whole scales inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

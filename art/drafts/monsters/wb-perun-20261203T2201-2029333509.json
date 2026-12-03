@@ -1,0 +1,14 @@
+{
+  "id": "wb-perun",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Perun, the Slavic god of thunder, a towering mighty god with a big red-copper beard and wild hair, steel-blue armour with a lightning pattern, a huge double-headed battle axe crackling with blue-white lightning raised high, eyes blazing with lightning, storm sparks around him, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the god alone, no rocks, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

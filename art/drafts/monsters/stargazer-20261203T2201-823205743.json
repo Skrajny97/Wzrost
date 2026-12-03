@@ -1,0 +1,14 @@
+{
+  "id": "stargazer",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Gwiazdarz, a wise old star sage, a long white beard, a tall pointed hat and a long deep blue robe covered in golden stars and moons, holding a big glowing white star in his raised hand, glowing eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the sage alone, no clouds, no ground, no background, the whole sage inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

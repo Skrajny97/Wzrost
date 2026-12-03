@@ -1,0 +1,14 @@
+{
+  "id": "polkan",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Polkan, a centaur bogatyr of Slavic folk tales, the upper body of a mighty bearded knight in shining golden scale armour and a tall pointed golden helmet, the lower body of a powerful white horse, rearing up, a very long golden lance with a small red pennant held forward, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the creature alone, no rocks, no ground, no background, the whole creature inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

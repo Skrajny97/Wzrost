@@ -1,0 +1,14 @@
+{
+  "id": "wb-jarilo",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Jarylo, the young Slavic god of spring and the sun, a barefoot young man with golden hair, a wreath of spring flowers, a flowing white cloak, a sword blazing like the sun raised high in one hand, ears of golden rye in the other, a huge radiant golden glow behind him, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the god alone, no rocks, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "dodola",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Dodola, the Slavic goddess of rain, a young goddess spinning in a dance, a long dress made of green leaves and white flowers, long dark hair flying, silver rain pouring down from both raised hands, glowing pale blue eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the goddess alone, no clouds, no ground, no background, the whole goddess inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

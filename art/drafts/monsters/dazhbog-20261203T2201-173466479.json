@@ -1,0 +1,14 @@
+{
+  "id": "dazhbog",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Dadzbog, the Slavic sun god, a mighty broad-shouldered god with a golden beard in shining golden scale armour, a radiant crown of sharp golden sunrays, a big heavy golden mace with a round blazing sun for its head raised to strike, burning golden eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the god alone, no rocks, no ground, no background, the whole god inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

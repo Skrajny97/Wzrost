@@ -1,0 +1,14 @@
+{
+  "id": "living-gold",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Zywe Zloto, living molten gold from the forge of the gods, a big bubbling shape of glowing molten gold rising up like a fiery wave, a fierce face in the liquid gold, dripping arms of molten gold, bright yellow and orange glow, an elemental creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, floating, full body, three-quarter view, the creature alone, no clouds, no ground, no background, the whole creature inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

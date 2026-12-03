@@ -1,0 +1,14 @@
+{
+  "id": "looking-glass",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Zwierciadlo, a living magic mirror, a tall oval mirror in an ornate white and gold frame, its glass shining with blinding white light, a calm stern face looking out of the glass, beams of light reflected from it, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the mirror alone, no clouds, no ground, no background, the whole mirror inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

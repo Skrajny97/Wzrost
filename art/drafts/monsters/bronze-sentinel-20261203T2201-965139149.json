@@ -1,0 +1,14 @@
+{
+  "id": "bronze-sentinel",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Spizowy Straznik, a living bronze sentinel forged in the sky god's forge, a huge muscular warrior figure made of shining bronze metal, a glowing orange furnace fire in its chest, glowing orange eyes in a stern bronze face, two heavy bronze fists, rivets and seams, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the sentinel alone, no rocks, no ground, no background, the whole sentinel inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

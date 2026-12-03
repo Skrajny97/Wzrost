@@ -1,0 +1,14 @@
+{
+  "id": "vila",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Wila, a Slavic storm fairy warrior of the mountain peaks, a fierce beautiful young woman with very long flowing golden hair, a light white dress, big transparent shimmering dragonfly-like wings, throwing a javelin of crackling blue lightning, glowing blue eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, floating, full body, three-quarter view, the fairy alone, no clouds, no ground, no background, the whole fairy inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

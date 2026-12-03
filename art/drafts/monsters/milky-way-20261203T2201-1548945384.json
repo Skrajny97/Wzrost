@@ -1,0 +1,14 @@
+{
+  "id": "milky-way",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Droga Mleczna, the Milky Way come alive, a huge swirling spiral of milky white starlight full of countless tiny bright stars, a calm giant face made of stars in the centre of the spiral, two long arms of starlight, a cold blue-white glow, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the creature alone, no clouds, no ground, no background, the whole creature inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

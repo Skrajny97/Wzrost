@@ -1,0 +1,14 @@
+{
+  "id": "stained-glass",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Witraz, a living stained glass figure, a tall noble figure made entirely of bright coloured glass pieces in red, blue, gold and green held together by thick dark lead lines, glowing from inside with light, a calm glowing face of glass, a halo of glass, arms raised, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, floating, full body, three-quarter view, the figure alone, no clouds, no ground, no background, the whole figure inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

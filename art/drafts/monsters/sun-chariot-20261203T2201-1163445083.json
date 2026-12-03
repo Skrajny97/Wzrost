@@ -1,0 +1,14 @@
+{
+  "id": "sun-chariot",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Rydwan Slonca, the golden chariot of the sun rolling on its own, an ornate golden chariot with two big blazing spoked wheels of fire, a huge glowing sun disc with a fierce face standing on the chariot where the driver would be, rushing forward, trails of flame, no horses, an abstract creature, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the chariot alone, no ground, no background, the whole chariot inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

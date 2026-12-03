@@ -1,0 +1,14 @@
+{
+  "id": "tsar-maiden",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Car-Dziewica, the Tsar Maiden of Slavic fairy tales, a tall proud warrior queen in shining golden plate armour, a tall golden kokoshnik crown with white pearls, a long thick golden braid, a red cloak, swinging a huge broad sword with both hands, fierce glowing eyes, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the warrior queen alone, no rocks, no ground, no background, the whole warrior queen inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
