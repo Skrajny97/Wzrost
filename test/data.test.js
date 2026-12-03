@@ -67,18 +67,21 @@ test('the validator catches broken references and schema errors', () => {
   // The Salon Gier: the Wheel's chances of nothing and of the tiers adding up
   // to 1 at the lowest stake and at the highest, nothing no likelier at a
   // higher stake (586), rarities that exist, ranges from the fewer pieces,
-  // and the draw's words that name the winner and the gold.
+  // the Loteria's tickets from ×1 up (1453 A), and the draw's words that
+  // name the winner and the gold.
   const casino = structuredClone(loadData());
   casino.settlement.casino.wheel.none = { low: 0.5, high: 0.65 };
   casino.settlement.casino.wheel.goodRarity = 'golden';
   casino.settlement.casino.wheel.weakMaterials = [4, 2];
   casino.settlement.casino.texts.announce = 'Loterię [wygrała|wygrał] {name}.';
+  casino.settlement.casino.lottery.multipliers = [10, 100];
   assert.deepEqual(validateData(casino), [
     'settlement.json: casino.wheel: none.low i szanse progów (low) muszą dawać razem 1, a dają 0.8',
     'settlement.json: casino.wheel: none.high i szanse progów (high) muszą dawać razem 1, a dają 1.05',
     'settlement.json: casino.wheel.none.high nie może być większe niż none.low: wyższa stawka nie zmniejsza szansy na wygraną',
     'settlement.json: casino.wheel.goodRarity to nieznana rzadkość golden',
     'settlement.json: casino.wheel.weakMaterials: od nie może być więcej niż do',
+    'settlement.json: casino.lottery.multipliers zaczyna się od 1, a każdy następny jest większy',
     'settlement.json: casino.texts.announce nie ma {gold}',
   ]);
 

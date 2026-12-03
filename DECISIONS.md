@@ -3384,6 +3384,31 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Loteria z wyższym losem (1453 A, 3.12.2026)
+
+Autor: „Trzeba też przerobić loterię, tak by była opcja wejścia wyższym losem, ale za to za zwielokrotnioną sumę jeśli się wygra”. Autor wybrał 1453 A, a B odrzucił, bez uwag. Zasady niżej są przyjęte. Nowy wygląd zakładki Loterii czeka na ocenę makiet (1454 na stronie ocen), więc do gry trafi dopiero po akceptacji wyglądu.
+
+1. **Losy.** Los kosztuje 50 zł razy swój mnożnik: ×1 to 50 zł, ×10 to 500 zł, a ×100 to 5000 zł (`casino.lottery.multipliers` w `data/settlement.json`). Postać dalej kupuje jeden los na dobę, tylko wybiera, który. Każdy los ma te same szanse, bez względu na mnożnik.
+2. **Pula i wygrana.** Pula liczy się jak dotąd: 100 zł od Systemu i 50 zł za każdy kupiony los, także za los ×10 i ×100. Wygrany los zgarnia pulę razy swój mnożnik. Przy 20 losach pula ma 1100 zł, więc wygrany los ×1 zgarnia 1100 zł, ×10 zgarnia 11 000 zł, a ×100 aż 110 000 zł.
+3. **Ile oddaje los.** Każdy los oddaje średnio tę samą część swojej ceny, bez względu na mnożnik: przy 20 losach 110%, przy 5 losach 140% (`test/casino.test.js` sprawdza to też na 30 000 losowań). Ponad złoto z losów System dokłada swoje 100 zł razy mnożnik wygranego losu: gdy wygra los ×100, dokłada 10 000 zł.
+    - (do rozważenia) Kto kupi los ×100 jako jedyny danego dnia, wygrywa na pewno: 15 000 zł za 5000 zł. Przy samym losie ×1 było to 150 zł za 50 zł.
+4. **Ekran** (makiety 1454, zrzuty z telefonu i z komputera, 1366 i 1920 px):
+    - Pod dzisiejszą pulą stoją trzy losy obok siebie, jak zasoby na Stole rozbiórki: „Los ×10”, cena i „Wygrana: 10 500 zł” przy dzisiejszej puli. Wybrany los jest podświetlony, a przycisk pod losami mówi „Kup los ×10 (500 zł)”.
+    - Los, na który postaci nie stać, jest wyszarzony i zamiast wygranej ma „Brakuje złota”.
+    - Po zakupie Loteria pokazuje „Twój los na dziś: ×10” i „Za wygraną zgarniesz 11 000 zł, a każdy kolejny kupiony los podniesie tę kwotę. Losowanie o północy.”
+    - W „Kto gra dziś” po imieniu stoi ×10 albo ×100, a przy losie ×1 nic.
+    - „Jak to działa?” ma drugie zdanie: „Los ×10 lub ×100 kosztuje tyle razy więcej i tyle razy więcej zgarniesz za wygraną. Każdy los ma te same szanse.”
+    - Układ sprawdzony na telefonach od 320 do 430 px, na tablecie i na komputerze (1366 i 1920 px), po polsku i po angielsku, ze złotem ponad milion, wygraną 110 000 zł i imionami po 20 liter.
+5. **Ogłoszenia.** Salon („Wczorajsze losowanie”) i czat Globalny podają przy losie powyżej ×1 także mnożnik: „Loterię wygrała Dobrawa: 11 000 zł losem ×10.” Wygrana losem ×1 brzmi jak dotąd: „Loterię wygrał Radomir: 800 zł.” Kanał English dostaje to samo po angielsku: „Dobrawa won the Lottery: 11,000 gold with a ×10 ticket.”
+6. **Brakujące szczegóły:**
+    - Na start wybrany jest los ×1, najtańszy, żeby stuknięcie nigdy nie kupiło droższego losu, którego gracz nie wybrał.
+    - „Wygrana” przy losie to dzisiejsza pula razy mnożnik, jeszcze bez losu, który postać kupi. Po zakupie pula rośnie o 50 zł, więc kwota w „Za wygraną zgarniesz” jest trochę wyższa.
+    - Od miliona wygrana przy losie jest skrócona („1,1 mln zł”), żeby zmieściła się w jednej trzeciej szerokości telefonu. Zdanie po zakupie podaje pełną kwotę.
+    - Relacja ze Szczęsnym rośnie o tyle samo za każdy los, bez względu na mnożnik.
+    - Kwestia narratora o Loterii (`settlement-casino-lottery`: „…a jego właściciel zgarnia całą pulę”) zostaje bez zmian i bez nowego nagrania, bo dalej jest prawdziwa: wyższy los też zgarnia całą pulę, tylko razy swój mnożnik.
+    - Losy i losowania sprzed zmiany mają ×1. Zakup bez podanego mnożnika kupuje los ×1, więc strona otwarta przed wdrożeniem dalej działa, a nieznany mnożnik serwer odrzuca („Nie ma takiego losu.”).
+7. **Kod.** `lotteryMultipliers`, `lotteryPrice`, `lotteryPrize` i `ticketBlock` z mnożnikiem w `src/engine/casino.js`. W `src/server/casino.js` `POST /api/settlement/casino/ticket { multiplier }`, widok Loterii z ceną i wygraną każdego losu, losowanie z mnożnikiem i ogłoszenie `announceMultiplied`. Kolumna `multiplier` w `lottery_tickets` i `lottery_draws` (migracja `0192_lottery_multiplier.sql`). Wybór losu `ticketChoice` w `src/client/casino.js`. Teksty po polsku i po angielsku w `data/settlement.json` i `data/en/settlement.json`. Testy w `test/casino.test.js` i `test/data.test.js`, makiety i sprawdzenie układu w `tools/lottery-shots.cjs`.
+
 ## Samouczki nowej Gildii w grze (0.6.17, 2.12.2026)
 
 Autor przyjął kwestie narratora 1443-1, 1443-2 i 1443-4, wygląd samouczka Oblężenia (1444) i wszystkie jego filmiki ze wskazówkami (1445). Kwestię o Laboratorium (1443-3) odrzucił z uwagą: „Bez info o poziomu postaci - bez sensu i niepotrzebne”.
