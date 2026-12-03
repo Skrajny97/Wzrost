@@ -2244,7 +2244,7 @@
     {
       "id": "0.6.25",
       "title": "Wersja 0.6.25",
-      "body": "- Labirynt jest dużo łatwiejszy dla mocnych drużyn. Dalej dopasowuje stwory do siły drużyny, ale teraz tylko do pewnej granicy. Gdy Twoja drużyna jest silniejsza, stwory już nie rosną, więc lepszy ekwipunek naprawdę ułatwia Labirynt.\n- Z bardzo dobrym ekwipunkiem przejdziesz 3. poziom praktycznie zawsze, a Piekielny w większość dni. Zmiana działa od razu, także w dzisiejszym Labiryncie."
+      "body": "- Labirynt jest dużo łatwiejszy: wszystkie jego stwory, także elity i strażnicy, są o 60% słabsze, dla każdej drużyny tak samo. Dobrze wyposażona drużyna przejdzie teraz 3. poziom praktycznie zawsze, a Piekielny w większość dni. Silne komnaty zostają, więc dalej patrz na kolory na planszy. Zmiana działa od razu, także w dzisiejszym Labiryncie."
     }
   ]
 }

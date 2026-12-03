@@ -1791,7 +1791,7 @@
     },
     "0.6.25": {
       "title": "Version 0.6.25",
-      "body": "- The Labyrinth is much easier for strong parties. It still matches its creatures to your party's strength, but now only up to a limit. Once your party is stronger than that, the creatures stop growing, so better gear really makes the Labyrinth easier.\n- With very good gear you will clear level 3 almost every time and the Hellish level on most days. The change works right away, also in today's Labyrinth."
+      "body": "- The Labyrinth is much easier: all its creatures, elites and guardians too, are 60% weaker, the same for every party. A well-equipped party will now clear level 3 almost every time and the Hellish level on most days. Strong rooms stay, so keep watching the colours on the board. The change works right away, also in today's Labyrinth."
     }
   }
 }

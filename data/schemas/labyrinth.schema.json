@@ -60,12 +60,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["cost", "share", "least"],
-      "description": "Labirynt na miarę drużyny (1253, labyrinthFit): siła stworów, przy której drużyna w pełnym HP i bez błogosławieństw traci w dziennej walce odniesienia (1. poziom, 1. rząd, 1. komnata) średnio cost swojego HP, razy share, nie mniej niż least i nie więcej niż most. Bez fit Labirynt jest taki sam dla każdej drużyny.",
+      "description": "Labirynt na miarę drużyny (1253, labyrinthFit): siła stworów, przy której drużyna w pełnym HP i bez błogosławieństw traci w dziennej walce odniesienia (1. poziom, 1. rząd, 1. komnata) średnio cost swojego HP, razy share, nie mniej niż least. Bez fit Labirynt jest taki sam dla każdej drużyny.",
       "properties": {
         "cost": { "$ref": "#/definitions/share" },
         "share": { "type": "number", "exclusiveMinimum": 0 },
         "least": { "type": "number", "exclusiveMinimum": 0 },
-        "most": { "type": "number", "exclusiveMinimum": 0, "description": "Najwyżej tyle razy silniejsze stwory (3.12.2026): ponad to silniejsza drużyna trafia na te same stwory, więc lepszy ekwipunek daje łatwiejszy Labirynt. Bez most bez granicy." },
         "single": {
           "type": "object",
           "additionalProperties": false,

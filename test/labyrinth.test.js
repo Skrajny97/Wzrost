@@ -12,8 +12,9 @@
 // against the party (labyrinthFit, 1253), with the blows of an elite and a
 // guardian growing slower than the fit against a party with companions
 // (singleBlows, 3.12.2026) and the HP healed back counted only in part in
-// the measure of a party with companions (fit.heals, 3.12.2026), never
-// more than fit.most (3.12.2026); and the strong rooms (1253).
+// the measure of a party with companions (fit.heals, 3.12.2026); every
+// creature 0.4 as strong as in 0.6.24 for every party (3.12.2026); and the
+// strong rooms (1253).
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -434,7 +435,7 @@ describe('the Labirynt against the party (1253)', () => {
   const naked = { character: newCharacter('mage', { level: 30, classLevel: 30 }), equipped: [], name: 'Nagi', companions: [] };
   const fresh = (fields = {}) => ({ ...newLabyrinth({ day: '2026-11-12', charLevel: 30, companions: [], seed: 'test' }), ...fields });
 
-  test('a party stronger than the Labirynt needs meets its creatures stronger, a weak one as they are (fit.least); the same answer all day', () => {
+  test('a party stronger than the Labirynt needs meets stronger creatures than a weak one, which meets them at fit.least; the same answer all day', () => {
     const fit = labyrinthFit(fresh(), strong, content);
     assert.ok(fit > rules.fit.least * 2, String(fit));
     assert.equal(labyrinthFit(fresh(), strong, content), fit);
@@ -498,7 +499,7 @@ describe('the blows of an elite and a guardian against a party with companions (
 
   test('as the fit up to fit.single.from, then slower, as fit.single.from × (fit / from) ** power; never more than the fit, never less for a stronger party; the fit itself without fit.single', () => {
     assert.ok(single.from >= 1 && single.power > 0 && single.power < 1, JSON.stringify(single));
-    for (const one of [1, 1.5, single.from]) assert.equal(singleBlows(one, content), one);
+    for (const one of [single.from / 3, single.from / 2, single.from]) assert.equal(singleBlows(one, content), one);
     assert.ok(Math.abs(singleBlows(single.from * 4, content) - single.from * 4 ** single.power) < 1e-9);
     let last = 0;
     for (let one = 1; one <= 16; one += 0.25) {
@@ -565,14 +566,9 @@ describe('the blows of an elite and a guardian against a party with companions (
     }
   });
 
-  test('a party with two companions beats the guardian of Poziom 2 more often than with blows as strong as the whole fit; a party of a fit up to fit.single.from fights it blow by blow as before', () => {
-    // Measured without fit.most, so the parties are as strong as fit.single
-    // was made for (DECISIONS.md, „Labirynt dużo łatwiejszy: siła stworów
-    // najwyżej 4 razy”).
-    const { most: _most, ...measure } = rules.fit;
-    const { single: _single, ...measureWhole } = measure;
-    const open = { ...content, labyrinth: { ...rules, fit: measure } };
-    const openWithout = { ...content, labyrinth: { ...rules, fit: measureWhole } };
+  // Since the creatures are 0.4 as strong (3.12.2026) these parties beat
+  // the guardians of Poziomy 2 and 3 either way, so the one of Piekielny.
+  test('a party with two companions beats the guardian of Piekielny more often than with blows as strong as the whole fit; a party of a fit up to fit.single.from fights it blow by blow as before', () => {
     let won = 0;
     let wonBefore = 0;
     let fights = 0;
@@ -583,17 +579,17 @@ describe('the blows of an elite and a guardian against a party with companions (
         const party = { character: one.character, equipped: one.equipped, name: 'Drużyna', companions: going };
         const seed = `strażnik:${classId}:${i}`;
         const fresh = newLabyrinth({ day: `2026-12-0${i + 1}`, charLevel: labyrinthCharLevel(one.character), companions: going, seed });
-        const measured = labyrinthFit(fresh, party, open);
-        const state = { ...fresh, level: 2 };
-        const row = labyrinthMap(state.day, 2, content).rows.length - 1;
+        const measured = labyrinthFit(fresh, party, content);
+        const state = { ...fresh, level: 4 };
+        const row = labyrinthMap(state.day, 4, content).rows.length - 1;
         const fight = (data, at) => labyrinthFight({ state, type: 'guardian', row, room: 0, party: { ...party, fit: measured }, seed: `${seed}:${at}` }, data);
         for (let at = 0; at < 2; at++) {
           if (measured <= single.from) {
-            assert.deepEqual(fight(open, at).fights[0].events, fight(openWithout, at).fights[0].events);
+            assert.deepEqual(fight(content, at).fights[0].events, fight(without, at).fights[0].events);
             continue;
           }
-          won += fight(open, at).labyrinth.won ? 1 : 0;
-          wonBefore += fight(openWithout, at).labyrinth.won ? 1 : 0;
+          won += fight(content, at).labyrinth.won ? 1 : 0;
+          wonBefore += fight(without, at).labyrinth.won ? 1 : 0;
           fights += 1;
         }
       }
@@ -611,12 +607,9 @@ describe('the blows of an elite and a guardian against a party with companions (
 // healed back counts only as fit.heals of it (DECISIONS.md, „Labirynt:
 // leczenie liczy się w połowie”); the character alone counts all of it.
 describe('the heals in the measure of a party with companions (3.12.2026)', () => {
-  // The measure itself, without its cap (fit.most), which these parties pass.
-  const { most: _most, ...measure } = rules.fit;
-  const { heals: _, ...wholeHeals } = measure;
-  const open = { ...content, labyrinth: { ...rules, fit: measure } };
+  const { heals: _, ...wholeHeals } = rules.fit;
   const without = { ...content, labyrinth: { ...rules, fit: wholeHeals } };
-  const counted = (/** @type {number} */ share) => ({ ...content, labyrinth: { ...rules, fit: { ...measure, heals: share } } });
+  const counted = (/** @type {number} */ share) => ({ ...content, labyrinth: { ...rules, fit: { ...rules.fit, heals: share } } });
   const partyOf = (/** @type {string} */ classId, alone = false) => {
     const one = playerOf('realistic', classId, 263, content);
     const going = alone ? [] : companionsOf(one.plan, 263, 0, content);
@@ -635,7 +628,7 @@ describe('the heals in the measure of a party with companions (3.12.2026)', () =
   test("a Kleryk's party with companions measured weaker than with its heals in full: no longer the strongest of all the classes' parties", () => {
     const fits = Object.fromEntries(content.classes.map((cls) => {
       const { party, state } = partyOf(cls.id);
-      return [cls.id, { now: labyrinthFit(state, party, open), before: labyrinthFit(state, party, without) }];
+      return [cls.id, { now: labyrinthFit(state, party, content), before: labyrinthFit(state, party, without) }];
     }));
     const others = Object.entries(fits).filter(([id]) => id !== 'cleric').map(([, fit]) => fit);
     assert.ok(fits.cleric.now < fits.cleric.before, JSON.stringify(fits));
@@ -647,42 +640,72 @@ describe('the heals in the measure of a party with companions (3.12.2026)', () =
     const { party, state } = partyOf('cleric', true);
     assert.equal(state.team.length, 0);
     const before = labyrinthFit(state, party, without);
-    assert.equal(labyrinthFit(state, party, open), before);
+    assert.equal(labyrinthFit(state, party, content), before);
     assert.equal(labyrinthFit(state, party, counted(0)), before);
   });
 });
 
 // The author, 3.12.2026: „musisz mocno zmniejszyć poziom trudnosci
 // Labiryntu gość z boskim eq tak ulepszonym itp to powinien sobie radzić
-// dobrze i przechodzić nawet Piekielny dość sprawnie”. The creatures are
-// never more than fit.most times stronger, so past it a stronger party
-// meets the same creatures and its gear makes the Labirynt easier
-// (DECISIONS.md, „Labirynt dużo łatwiejszy: siła stworów najwyżej 4 razy”).
-describe('the Labirynt never more than fit.most times stronger (3.12.2026)', () => {
-  const { most: _, ...measure } = rules.fit;
-  const open = { ...content, labyrinth: { ...rules, fit: measure } };
-  const partyOf = (/** @type {number} */ level) => {
-    const one = playerOf('realistic', 'warrior', level, content);
-    const going = companionsOf(one.plan, level, 0, content);
+// dobrze i przechodzić nawet Piekielny dość sprawnie” and „ale to nie
+// powinno być jakimiś funkcjami robione, że if boski ekwipunek to stwory
+// słabsze tylko po prostu powinny być proporcjonalnie słabsze”. fit.share,
+// fit.least and fit.single.from are all 0.4 of what they were in 0.6.24,
+// so every creature of the Labirynt is 0.4 as strong as it was against the
+// same party, whatever its gear (DECISIONS.md, „Labirynt dużo łatwiejszy:
+// stwory o 60% słabsze”).
+describe('every creature proportionally weaker for every party (3.12.2026)', () => {
+  // The Labirynt of version 0.6.24.
+  const was = { share: 0.5, least: 1, from: 3 };
+  const before = { ...content, labyrinth: { ...rules, fit: { ...rules.fit, share: was.share, least: was.least, single: { ...rules.fit.single, from: was.from } } } };
+  const times = rules.fit.share / was.share;
+  const close = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b) <= 1e-9 * Math.abs(b);
+  const partyOf = (/** @type {string} */ classId, /** @type {number} */ level, alone = false) => {
+    const one = playerOf('realistic', classId, level, content);
+    const going = alone ? [] : companionsOf(one.plan, level, 0, content);
     const party = { character: one.character, equipped: one.equipped, name: 'Drużyna', companions: going };
-    const state = newLabyrinth({ day: '2026-12-03', charLevel: labyrinthCharLevel(one.character), companions: going, seed: 'granica' });
+    const state = newLabyrinth({ day: '2026-12-03', charLevel: labyrinthCharLevel(one.character), companions: going, seed: 'słabsze' });
     return { party, state };
   };
 
-  test('a party measured stronger meets the creatures fit.most times stronger, in the board and the fight; a weaker one as before; no cap without fit.most', () => {
-    assert.ok(rules.fit.most > rules.fit.least, JSON.stringify(rules.fit));
-    const strong = partyOf(263);
-    assert.ok(labyrinthFit(strong.state, strong.party, open) > rules.fit.most);
-    assert.equal(labyrinthFit(strong.state, strong.party, content), rules.fit.most);
-    const state = { ...strong.state, level: 2 };
-    const fight = (/** @type {Record<string, any>} */ party) => labyrinthFight({ state, type: 'fight', row: 1, room: 0, party, seed: 'granica' }, content).fights[0];
-    assert.deepEqual(fight(strong.party).events, fight({ ...strong.party, fit: rules.fit.most }).events);
-    const colour = (/** @type {Record<string, any>} */ party) => roomDanger({ state, type: 'fight', row: 1, room: 0, party, seed: 'granica' }, content);
-    assert.equal(colour(strong.party), colour({ ...strong.party, fit: rules.fit.most }));
-    const weaker = partyOf(107);
-    const measured = labyrinthFit(weaker.state, weaker.party, open);
-    assert.ok(measured > rules.fit.least && measured < rules.fit.most, String(measured));
-    assert.equal(labyrinthFit(weaker.state, weaker.party, content), measured);
+  test('the share, the least and fit.single.from all cut by the same part, to less than half', () => {
+    assert.ok(times > 0 && times < 0.5, String(times));
+    assert.ok(close(rules.fit.least, was.least * times), JSON.stringify(rules.fit));
+    assert.ok(close(rules.fit.single.from, was.from * times), JSON.stringify(rules.fit));
+  });
+
+  test("every party, strong, weak or alone, measured that part of what it was, and every room's creatures that part as strong in their blows and their HP", () => {
+    const naked = { party: { character: newCharacter('mage', { level: 30, classLevel: 30 }), equipped: [], name: 'Nagi', companions: [] }, state: newLabyrinth({ day: '2026-12-03', charLevel: 30, companions: [], seed: 'słabsze' }) };
+    const parties = [partyOf('warrior', 263), partyOf('cleric', 263), partyOf('mage', 107), partyOf('shadow', 263, true), naked];
+    for (const { party, state } of parties) {
+      const now = labyrinthFit(state, party, content);
+      const then = labyrinthFit(state, party, before);
+      assert.ok(close(now, then * times), `${now} ${then}`);
+      const withCompanions = state.team.length > 0;
+      for (const level of [1, 2, 3, 4]) {
+        for (const type of ['fight', 'elite', 'guardian']) {
+          for (const strong of type === 'fight' ? [false, true] : [false]) {
+            const a = labyrinthStrength(level, type, state.charLevel, content, now, strong, withCompanions);
+            const b = labyrinthStrength(level, type, state.charLevel, before, then, strong, withCompanions);
+            assert.ok(close(a[0], b[0] * times) && close(a[1], b[1] * times), `${level} ${type} ${strong}: ${a} ${b}`);
+          }
+        }
+      }
+    }
+    // The floor too: the weak party at fit.least now as at fit.least then.
+    assert.equal(labyrinthFit(naked.state, naked.party, content), rules.fit.least);
+  });
+
+  test('in the fight too: the guardian of Piekielny with that part of its HP and its blows', () => {
+    const { party, state } = partyOf('warrior', 263);
+    const hell = { ...state, level: 4 };
+    const row = labyrinthMap(hell.day, 4, content).rows.length - 1;
+    const guardian = (/** @type {Record<string, any>} */ data) => labyrinthFight({ state: hell, type: 'guardian', row, room: 0, party, seed: 'słabsze' }, data).fights[0].enemiesView[0];
+    const now = guardian(content);
+    const then = guardian(before);
+    assert.ok(Math.abs(now.maxHp / then.maxHp - times) < 0.02, `${now.maxHp} ${then.maxHp}`);
+    const most = (/** @type {{ damage: string }} */ enemy) => Number(enemy.damage.split('–')[1]);
+    assert.ok(Math.abs(most(now) / most(then) - times) < 0.05, `${now.damage} ${then.damage}`);
   });
 });
 

@@ -341,12 +341,6 @@ export function singleBlows(fit, content) {
 // 3.12.2026: „połowa stworów na czerwono/pomarańczowo na 2 poziomie” at
 // full HP). Half of it puts a healer's party level with the others'
 // (DECISIONS.md, „Labirynt: leczenie liczy się w połowie”).
-// Never more than fit.most (no cap where the data has none): past it a
-// stronger party meets the same creatures, so its gear makes the Labirynt
-// easier (the author, 3.12.2026: „musisz mocno zmniejszyć poziom trudnosci
-// Labiryntu gość z boskim eq tak ulepszonym itp to powinien sobie radzić
-// dobrze i przechodzić nawet Piekielny dość sprawnie”; DECISIONS.md,
-// „Labirynt dużo łatwiejszy: siła stworów najwyżej 4 razy”).
 const FIT_SAMPLES = 2;
 const FIT_STEPS = 6;
 const FIT_MOST = 32;
@@ -397,7 +391,7 @@ export function labyrinthFit(state, party, content) {
   // A party that loses that much already at the Labirynt's own strength
   // stays at it; one that never does gets the most.
   const times = low === 0 ? 1 : high === Math.log(FIT_MOST) ? FIT_MOST : Math.exp((low + high) / 2);
-  return Math.max(fit.least, Math.min(fit.most ?? Infinity, times * fit.share));
+  return Math.max(fit.least, times * fit.share);
 }
 
 // Whether a room of the day's map is a strong room (labyrinthMap).
