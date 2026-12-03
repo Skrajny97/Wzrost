@@ -408,6 +408,10 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
     // The rules an order of materials or resources was drawn by, so one
     // drawn before is drawn anew (ORDER_RULES).
     ...(REDRAWN.includes(kind) && { rules: ORDER_RULES }),
+    // The level a Warsztat's order pays for its items at, the character's,
+    // so only items from it up count (3.12.2026: an item may be made at a
+    // lower level, for less; craftLevels in workshop.js).
+    ...(kind === 'craft' && { level: character.level }),
     ...(weekly && { weekly: true }),
     ...(special && { special: true }),
   };
@@ -563,16 +567,17 @@ function freshStory(order, content) {
 
 // How many pieces of a good the character holds: herbs, potions, materials,
 // resources and parts by key, as the store keeps them, the Warsztat's items
-// in the bag by pattern (`crafted`), and for any materials of a rarity all
-// the stacks that count for them.
+// in the bag by pattern (`crafted`: their levels) from the order's `level`
+// up, and for any materials of a rarity all the stacks that count for them.
 /**
  * @param {Record<string, any>} options
  * @param {Record<string, any>} stocks
  * @param {Content} content
  */
-export function goodStock({ kind, key }, stocks, content) {
+export function goodStock({ kind, key, level = 0 }, stocks, content) {
   if (isAnyMaterial({ kind, key })) return anyMaterialStacks(key, stocks.materials ?? {}, content).reduce((sum, [, count]) => sum + count, 0);
-  const store = /** @type {Record<string, any>} */ ({ herb: stocks.herbs, potion: stocks.potions, material: stocks.materials, resource: stocks.resources, part: stocks.parts, craft: stocks.crafted })[kind];
+  if (kind === 'craft') return (stocks.crafted?.[key] ?? []).filter((/** @type {number} */ one) => one >= level).length;
+  const store = /** @type {Record<string, any>} */ ({ herb: stocks.herbs, potion: stocks.potions, material: stocks.materials, resource: stocks.resources, part: stocks.parts })[kind];
   return store?.[key] ?? 0;
 }
 
@@ -620,17 +625,19 @@ export function materialsTaken({ key, count }, materials, content) {
 }
 
 // The Warsztat's items of a pattern an order takes from the bag: the
-// weakest first (rarity, upgrade, level), never one worn.
+// weakest first (rarity, upgrade, level), never one worn, nor one below the
+// order's level (`least`, the level it pays for; goodStock).
 /**
  * @param {Item[]} items
  * @param {string} baseId
  * @param {number} count
  * @param {Content} content
+ * @param {number} [least]
  */
-export function craftedFor(items, baseId, count, content) {
+export function craftedFor(items, baseId, count, content, least = 0) {
   const rank = (/** @type {Item} */ item) => content.rarities.findIndex((/** @type {Record<string, any>} */ rarity) => rarity.id === item.rarity);
   return items
-    .filter((/** @type {Item} */ item) => item.crafted && item.base === baseId && !item.equippedSlot)
+    .filter((/** @type {Item} */ item) => item.crafted && item.base === baseId && !item.equippedSlot && item.level >= least)
     .sort((/** @type {Item} */ a, /** @type {Item} */ b) => rank(a) - rank(b) || (a.upgrade ?? 0) - (b.upgrade ?? 0) || a.level - b.level || a.id - b.id)
     .slice(0, count);
 }
@@ -714,7 +721,7 @@ export function deliverOrder(board, orderId, now, content, sellBonus = 0, week =
       slots: weekly ? board.slots : board.slots.map((/** @type {Record<string, any>} */ slot) => (slot.order?.id === orderId ? { readyAt: now + orders.refillMinutes * 60000 } : slot)),
       weekly: weekly ? { ...board.weekly, done: true } : board.weekly,
     },
-    take: { kind: order.kind, key: order.key, count: order.count },
+    take: { kind: order.kind, key: order.key, count: order.count, ...(order.level && { level: order.level }) },
     gold: orderGold(order, sellBonus, content),
     reputation: weekGains({ [order.brotherhood]: order.reputation }, week, 'reputation', `order:${order.id}:${now}`),
     relation: { [orders.resident]: orders.relationGain },

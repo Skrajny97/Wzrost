@@ -2265,6 +2265,11 @@
       "id": "0.6.29",
       "title": "Wersja 0.6.29",
       "body": "- Osiągnięcia: „Wojownik ligi” znika z listy, bo ligę gildii zastąpiły Oblężenia i nie da się go już zdobyć. Jeśli już je masz, zostaje u Ciebie razem z tytułem."
+    },
+    {
+      "id": "0.6.30",
+      "title": "Wersja 0.6.30",
+      "body": "- Rzemiosło: w Warsztacie możesz teraz wybrać poziom przedmiotów, od poziomu Tieru wzoru do poziomu postaci. Przyda się, gdy robisz przedmioty na sprzedaż słabszym postaciom, a niższy poziom zużywa mniej części i zasobów. Suwak pojawi się, gdy odznaczysz pole „Wytwarzaj przedmioty na najwyższy dostępny poziom postaci”.\n- Osada: nowe zlecenia na wyroby z Warsztatu biorą przedmioty od poziomu podanego w zleceniu w górę.\n- Gildia: wpłata na technologię w Laboratorium ma teraz ten sam efekt co wpłata na machinę oblężniczą: złoto i zasoby lecą do pasków, a ukończony poziom rozbłyska złotem."
     }
   ]
 }

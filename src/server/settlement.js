@@ -300,7 +300,7 @@ export function requireOpen(row) {
 }
 
 // A good's name on the board.
-function goodLabel({ kind, key }) {
+function goodLabel({ kind, key, level }) {
   if (kind === 'herb') return content().herbsById[key].name;
   if (kind === 'potion') return content().potionsById[key].name;
   if (isAnyMaterial({ kind, key })) {
@@ -312,7 +312,8 @@ function goodLabel({ kind, key }) {
     return label[0].toUpperCase() + label.slice(1);
   }
   if (kind === 'resource') return content().resourcesById[key].name;
-  if (kind === 'craft') return t('{name} z Warsztatu', { name: content().basesById[key].name });
+  // From its level up, where the order has one (3.12.2026).
+  if (kind === 'craft') return level ? t('{name} z Warsztatu, od poz. {level}', { name: content().basesById[key].name, level }) : t('{name} z Warsztatu', { name: content().basesById[key].name });
   return content().partsById[key].name;
 }
 
@@ -1288,7 +1289,7 @@ export async function deliverSettlementOrder(context) {
 async function deliverCrafted(db, player, done, { settlement, quests, trial = () => [] }) {
   const { row } = player;
   const favorites = favoriteIds(row);
-  const items = craftedFor(bagItems(player).filter((item) => !favorites.has(item.id)), done.take.key, done.take.count, content());
+  const items = craftedFor(bagItems(player).filter((item) => !favorites.has(item.id)), done.take.key, done.take.count, content(), done.take.level);
   const ids = items.map((item) => item.id);
   if (ids.length < done.take.count) throw new ApiError(409, 'not_enough', 'Brakuje Ci jeszcze tego, o co proszą.');
   const gems = addTo('minerals', fallenGems(items));

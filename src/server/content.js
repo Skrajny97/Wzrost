@@ -8,7 +8,7 @@
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
 import { areaDangers, areaUnlockLevel, bestiaryChest, buildContent, evolutionArt, landBestiaryChest, meetingChances, ordinaryMaterial, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
-import { arenaOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
+import { arenaOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
@@ -422,10 +422,14 @@ export function publicContent() {
           texts: game.guilds.board.texts,
         }
       : null,
-    // The effects of the Oblężenia's and the Podbój's actions (src/client/
-    // guild-fx.js), where GUILD_FX is on with the board (features.js): a
-    // mock-up for the author. False where it is off: no effect plays.
+    // The effects of the Oblężenia's, the Podbój's and the Laboratorium's
+    // actions (src/client/guild-fx.js), where GUILD_FX is on with the board
+    // (features.js). False where it is off: no effect plays.
     guildFx: guildFxOn(),
+    // The effects of actions in the game's other modules (src/client/
+    // game-fx.js), where GAME_FX is on (features.js): a mock-up for the
+    // author. False where it is off: no effect of them plays.
+    gameFx: gameFxOn(),
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,

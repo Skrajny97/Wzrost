@@ -42,6 +42,7 @@ import {
   orderStories,
   craftBuyCost,
   craftSellPrice,
+  craftedFor,
   partPrice,
   pathResetCost,
   questPeriod,
@@ -211,6 +212,34 @@ describe('the Osada in the engine', () => {
     assert.ok(!sword.some((story) => story.includes('łachmanach')));
     assert.ok(armour.some((story) => story.includes('łachmanach')));
     assert.ok(!armour.some((story) => story.includes('bez uzbrojenia')));
+  });
+
+  // An item may be made below the character's level since 3.12.2026
+  // (craftLevels in workshop.js), for less; an order pays for making it at
+  // the character's level, so it takes the Warsztat's items from there up.
+  test("a Warsztat's order keeps the level it pays for and takes the items only from it up", () => {
+    let order = null;
+    for (let i = 0; !order && i < 3000; i++) {
+      const drawn = drawOrder({ character, seed: `craft:${i}` }, content);
+      if (drawn?.kind === 'craft') order = { ...drawn, id: 1 };
+    }
+    assert.ok(order);
+    assert.equal(order.level, character.level);
+    assert.equal(goodStock(order, { crafted: { [order.key]: [character.level - 1, character.level, character.level + 5] } }, content), 2);
+    assert.equal(goodStock(order, { crafted: {} }, content), 0);
+    // One hung before keeps taking any, as it did.
+    const { level, ...before } = order;
+    assert.equal(goodStock(before, { crafted: { [order.key]: [1, 2] } }, content), 2);
+    const item = (itemLevel, id) => ({ id, base: order.key, level: itemLevel, rarity: 'common', crafted: { parts: 1, upgrade: 0 } });
+    assert.deepEqual(
+      craftedFor([item(5, 1), item(25, 2), item(20, 3)], order.key, 2, content, 20).map((one) => one.level),
+      [20, 25],
+    );
+    assert.deepEqual(craftedFor([item(5, 1), item(25, 2)], order.key, 2, content).map((one) => one.level), [5, 25]);
+    // Delivered, it takes them from that level.
+    const board = { ...emptyBoard(), slots: [{ order }] };
+    assert.equal(deliverOrder(board, 1, 0, content).take.level, character.level);
+    assert.equal(deliverOrder({ ...emptyBoard(), slots: [{ order: before }] }, 1, 0, content).take.level, undefined);
   });
 
   test('an order hung before its sentence was rewritten reads the new one', () => {

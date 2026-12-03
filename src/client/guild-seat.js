@@ -21,11 +21,15 @@
 // Laboratorium Gildii's technologies (1349 A, 1390; the server's guild-lab.js):
 // `path` names its answer and its actions, `picture` gives a card its
 // technology's icon in place of a building's picture (1387.2), and without
-// the Kącina (`shrine` false), which has a place of its own there.
+// the Kącina (`shrine` false), which has a place of its own there. There a
+// donation plays the machines' effect where GUILD_FX is on (guild-fx.js,
+// fxLabDonation; DECISIONS.md, "Efekty w innych modułach", 1).
 
 import { goldArt, guildSeatSprite, resourceArt } from './art.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import { fxLabDonation, guildFxOn } from './guild-fx.js';
+import { technologyChange } from './guild-fx-plan.js';
 import { askDonations } from './guild-ranking.js';
 import { guildShrineCard } from './guild-shrine.js';
 import { t } from './i18n.js';
@@ -187,7 +191,15 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
           // What the server refuses (nothing, not a whole number) it says
           // itself; a donation goes only once the player confirms it.
           if (amounts && !(await confirmAction({ title: filled(texts.donateTitle, { name: building.accusative }), text: filled(texts.donateText, { amounts }), confirmLabel: texts.donate }))) return;
+          // Where "Wpłać" stands, for the Laboratorium's effect (GUILD_FX,
+          // guild-fx.js), the technology as it stood before.
+          const tapped = guildFxOn() && send.getBoundingClientRect();
           await act(`${path}/donate`, { buildingId: building.id, gold, resource });
+          // Its gold and resource flying into its bars.
+          if (tapped) {
+            const change = technologyChange(building, view.buildings.find((one) => one.id === building.id), { gold, resource });
+            fxLabDonation(body, { id: building.id, change, collected: texts.collected, tapped: { x: tapped.left + tapped.width / 2, y: tapped.top + tapped.height / 2 } });
+          }
         }),
     });
     return h('div', { class: 'guild-part guild-seat-donation' }, h('h3', { class: 'guild-subtitle', text: texts.donation }), h('div', { class: 'guild-seat-fields' }, fields.map((field) => field.element)), send);
@@ -244,7 +256,7 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
           'div',
           { class: 'guild-seat-body' },
           effectsPart(building),
-          building.next ? [progressPart(building), view.locked ? lockedPart() : donationPart(building)] : h('p', { class: 'muted', text: texts.top }),
+          building.next ? [progressPart(building), view.locked ? lockedPart() : donationPart(building)] : h('p', { class: 'muted guild-seat-top', text: texts.top }),
           view.canMark && markButton(building),
         ),
       ),

@@ -33,12 +33,13 @@ export function useServer(vars = {}) {
   // would change the other tests' fights. So is Podbój (CONQUEST,
   // conquest.test.js), off in the game until the author turns it on. So are
   // the effects of the Oblężenia and the Podbój (GUILD_FX, guild-fx.test.js),
-  // a mock-up for the author.
+  // a mock-up for the author. So are the effects of the other modules
+  // (GAME_FX, game-fx.test.js), a mock-up for the author too.
   const server = createTestHarness({
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', CONQUEST: '', GUILD_FX: '', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', CONQUEST: '', GUILD_FX: '', GAME_FX: '', ...vars },
       },
     ],
   });

@@ -1,13 +1,14 @@
-// The effects of the Oblężenia's and the Podbój's actions (GUILD_FX, a
-// mock-up for the author; src/client/guild-fx.js; DECISIONS.md, "Efekty
-// Oblężeń i Podboju: makieta"): the page learns of them from the game's
-// content only where they are on, with the board, and what each effect
-// shows is worked out from the answers (src/client/guild-fx-plan.js).
+// The effects of the Oblężenia's, the Podbój's and the Laboratorium's
+// actions (GUILD_FX; src/client/guild-fx.js; DECISIONS.md, "Efekty Oblężeń
+// i Podboju" and "Efekty w innych modułach", 1): the page learns of them
+// from the game's content only where they are on, with the board, and what
+// each effect shows is worked out from the answers
+// (src/client/guild-fx-plan.js).
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { chestPieces, donationChange, duelEffect, endOutcome, sameMark, siegeMark, siegeNews, strikeEffect } from '../src/client/guild-fx-plan.js';
+import { chestPieces, donationChange, duelEffect, endOutcome, sameMark, siegeMark, siegeNews, strikeEffect, technologyChange } from '../src/client/guild-fx-plan.js';
 import { useServer } from './helpers/server.js';
 
 for (const [vars, on] of [
@@ -39,6 +40,49 @@ test('a donation fills the bars it raised and tells when it finished the machine
   );
   assert.equal(donationChange(before, before), null);
   assert.equal(donationChange(null, before), null);
+});
+
+describe("a donation to a technology of the Laboratorium (Efekty w innych modułach, 1)", () => {
+  const tech = (level, next) => ({ level, resource: { id: 'wood' }, next });
+  const at = (gold, resource, cost = [8000, 600]) => ({ level: 0, cost: { gold: cost[0], resource: cost[1] }, collected: { gold, resource } });
+
+  test('fills the bars it fed from where they stood', () => {
+    const change = technologyChange(tech(0, at(2000, 100)), tech(0, at(7000, 100)), { gold: 5000 });
+    assert.deepEqual(change, {
+      bars: [
+        { kind: 'gold', fed: true, from: 0.25, to: 0.875, have: { from: 2000, to: 7000 }, need: 8000 },
+        { kind: 'resource', fed: false, from: 100 / 600, to: 100 / 600, have: { from: 100, to: 100 }, need: 600 },
+      ],
+      raised: false,
+      top: false,
+      level: 0,
+      resource: 'wood',
+    });
+  });
+
+  test('a level reached: both bars to their end, then the next level from what was carried over', () => {
+    const change = technologyChange(tech(0, at(8000, 100)), tech(1, at(0, 0, [16000, 1200])), { resource: 500 });
+    assert.equal(change.raised, true);
+    assert.equal(change.top, false);
+    assert.equal(change.level, 1);
+    assert.deepEqual(change.bars[1], { kind: 'resource', fed: true, from: 100 / 600, to: 1, have: { from: 100, to: 600 }, need: 600, anew: { from: 0, to: 0, have: { from: 0, to: 0 }, need: 1200 } });
+    assert.deepEqual(change.bars[0].anew, { from: 0, to: 0, have: { from: 0, to: 0 }, need: 16000 });
+  });
+
+  test('the top level reached: no bars after it', () => {
+    const change = technologyChange(tech(29, at(8000, 100)), tech(30, null), { resource: 500 });
+    assert.equal(change.top, true);
+    assert.equal(change.level, 30);
+    assert.equal(change.bars[0].anew, null);
+    assert.equal(change.bars[1].anew, null);
+  });
+
+  test('nothing where nothing changed, or no technology before or after', () => {
+    assert.equal(technologyChange(tech(0, at(2000, 100)), tech(0, at(2000, 100)), {}), null);
+    assert.equal(technologyChange(tech(30, null), tech(30, null), { gold: 100 }), null);
+    assert.equal(technologyChange(null, tech(0, at(0, 0))), null);
+    assert.equal(technologyChange(tech(0, at(0, 0)), null), null);
+  });
 });
 
 test("a siege's end and the Sala Narad's duels are a win or a loss for the side shown", () => {

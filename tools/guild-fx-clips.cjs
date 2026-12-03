@@ -68,7 +68,8 @@ const HIDDEN = '.snowfall, .edge-tabs, .chat-bubble, .chat-bubble-bin { display:
 // --- Filming ---------------------------------------------------------------
 
 // The browser's frames while `steps` plays, each kept as a PNG with when it
-// was painted; `keep()` and `cut()` mark the parts that go into the clip.
+// was painted; `keep()` and `cut()` mark the parts that go into the clip,
+// `drop()` leaves the last of them out again.
 async function record(page, folder, steps) {
   fs.rmSync(folder, { recursive: true, force: true });
   fs.mkdirSync(folder, { recursive: true });
@@ -92,6 +93,12 @@ async function record(page, folder, steps) {
     cut: () => {
       if (from !== null) windows.push([from, now()]);
       from = null;
+    },
+    // The part kept last left out after all: a round whose outcome the clip
+    // does not show (tools/game-fx-clips.cjs).
+    drop: () => {
+      if (from !== null) from = null;
+      else windows.pop();
     },
   });
   if (from !== null) windows.push([from, now()]);
@@ -652,3 +659,7 @@ if (require.main === module) {
     process.exit(1);
   });
 }
+
+// The filming's tools, for the clips of the other modules' effects too
+// (tools/game-fx-clips.cjs).
+module.exports = { HIDDEN, encode, realistic, record, reload, scrollTo };

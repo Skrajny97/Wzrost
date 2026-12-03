@@ -41,6 +41,7 @@ let guildWars = false;
 let guildBoard = false;
 let siegeTutorial = false;
 let guildFx = false;
+let gameFx = false;
 let payments = '';
 let paymentsForAuthors = false;
 let labyrinth = false;
@@ -68,6 +69,7 @@ export function readFeatures(env) {
   guildBoard = env.GUILD_BOARD === 'on';
   siegeTutorial = env.SIEGE_TUTORIAL === 'on';
   guildFx = env.GUILD_FX === 'on';
+  gameFx = env.GAME_FX === 'on';
   payments = typeof env.PAYMENTS === 'string' ? env.PAYMENTS.trim() : '';
   paymentsForAuthors = env.PAYMENTS_FOR === 'authors';
   labyrinth = env.LABYRINTH === 'on';
@@ -135,9 +137,20 @@ export const siegeTutorialOn = () => guildBoard && siegeTutorial;
 // guild-fx.js; DECISIONS.md, "Efekty Oblężeń i Podboju"): the order's seal,
 // the gifts flying to a machine, the strikes on the guardian and the lands
 // taken, where the board is on and GUILD_FX is "on": everywhere from
-// version 0.6.23 (the author accepted 1456–1467). Off (the tests, unless
-// one asks for it), the pages play as before them, without an effect.
+// version 0.6.23 (the author accepted 1456–1467); and the gifts flying to a
+// technology of the Laboratorium as to a machine ("Efekty w innych
+// modułach", 1). Off (the tests, unless one asks for it), the pages play as
+// before them, without an effect.
 export const guildFxOn = () => guildBoard && guildFx;
+// The effects of actions in the game's other modules (src/client/
+// game-fx.js; DECISIONS.md, "Efekty w innych modułach"): a try on the
+// Kowadło, a store of the Obóz collected, the narrator's rewards and his
+// chests, the reward of the days in a row, the blows on the Postrach Krainy
+// and the Bestia Gildii and their chests, where GAME_FX is "on": a mock-up
+// for the author, off in the game and on the test version until the
+// author accepts it. Off (the tests, unless one asks for it), the pages
+// play as before.
+export const gameFxOn = () => gameFx;
 // The guild wars' league (guild-wars.js) draws and fights its matches where
 // the wars are on and the Oblężenia Grodów (guild-siege.js, GUILD_BOARD) have
 // not taken its place (1382 A: „Oblężenia zastępują ligę wojen gildii”).
