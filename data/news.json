@@ -2215,6 +2215,11 @@
       "id": "0.6.19",
       "title": "Wersja 0.6.19",
       "body": "- Portale od 250. poziomu klasy dają cały łup, a nie połowę. Na przykład czyszczenie stopnia 263 w Portalu Złota daje teraz 2 663 zł zamiast 1 332 zł.\n- Portal Części daje od stopnia 150 Rzemienie, a od stopnia 300 Okucia. Każda sztuka dalej czasem wypada rzadsza.\n- Portal Materiałów daje co 100 stopni jeden materiał więcej: od stopnia 100 dwa za czyszczenie, od 200 trzy i tak dalej, aż do sześciu na stopniu 500."
+    },
+    {
+      "id": "0.6.20",
+      "title": "Wersja 0.6.20",
+      "body": "- Loteria ma wyższe losy. Przy zakupie wybierasz los ×1 za 50 zł, ×10 za 500 zł albo ×100 za 5000 zł. Każdy los ma te same szanse, a wygrany los zgarnia pulę razy swój mnożnik.\n- Przykład: przy 20 losach w puli jest 1100 zł. Za wygraną losem ×10 zgarniesz 11 000 zł, a losem ×100 aż 110 000 zł."
     }
   ]
 }

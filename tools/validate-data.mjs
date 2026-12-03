@@ -2516,7 +2516,30 @@ function checkCasino(data) {
   for (const id of wheel.fairRarities) if (!rarities.includes(id)) errors.push(`settlement.json: casino.wheel.fairRarities ma nieznaną rzadkość ${id}`);
   for (const key of ['weakMaterials', 'fairMaterials']) if (wheel[key][0] > wheel[key][1]) errors.push(`settlement.json: casino.wheel.${key}: od nie może być więcej niż do`);
   if (lottery.base < 0 || lottery.ticket < 1) errors.push('settlement.json: casino.lottery potrzebuje ceny losu i bazy puli');
-  const needs = { lotteryAbout: ['ticket', 'base'], lotteryToday: ['pot', 'tickets'], lotteryBuy: ['ticket'], lotteryEarlier: ['date'], announce: ['name', 'gold'], wheelAbout: ['step', 'low', 'high'], wheelPool: ['left', 'all'], wheelStake: ['stake'], wheelOdds: ['great', 'good', 'fair', 'weak', 'none'], wheelSpin: ['stake'], won: ['prize'] };
+  // The ticket's multipliers (1453 A): ×1 first, as a ticket bought without
+  // one is ×1, then each higher than the one before.
+  if (lottery.multipliers[0] !== 1 || lottery.multipliers.some((multiplier, index) => index > 0 && multiplier <= lottery.multipliers[index - 1])) {
+    errors.push('settlement.json: casino.lottery.multipliers zaczyna się od 1, a każdy następny jest większy');
+  }
+  const needs = {
+    lotteryAbout: ['ticket', 'base'],
+    lotteryMultipliersAbout: ['higher'],
+    lotteryToday: ['pot', 'tickets'],
+    lotteryTicket: ['multiplier'],
+    lotteryWin: ['win'],
+    lotteryBuy: ['multiplier', 'price'],
+    lotteryHas: ['multiplier'],
+    lotteryHasWin: ['win'],
+    lotteryEarlier: ['date'],
+    announce: ['name', 'gold'],
+    announceMultiplied: ['name', 'gold', 'multiplier'],
+    wheelAbout: ['step', 'low', 'high'],
+    wheelPool: ['left', 'all'],
+    wheelStake: ['stake'],
+    wheelOdds: ['great', 'good', 'fair', 'weak', 'none'],
+    wheelSpin: ['stake'],
+    won: ['prize'],
+  };
   for (const [key, words] of Object.entries(needs)) {
     for (const word of words) if (!texts[key]?.includes(`{${word}}`)) errors.push(`settlement.json: casino.texts.${key} nie ma {${word}}`);
   }

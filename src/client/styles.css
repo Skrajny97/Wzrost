@@ -15164,6 +15164,28 @@ button.farm-plot {
   list-style: none;
 }
 
+/* The Loteria's tickets on sale (1453 A, casino.js): as the Stół
+   rozbiórki's exchange, with a line more, so with more room above and
+   below; the lines of the three level from the top, and "Wygrana: 10 500
+   zł" broken after its first word rather than before "zł". */
+.casino-tickets .exchange-option {
+  justify-content: flex-start;
+  padding: 8px 4px;
+}
+
+.casino-tickets .exchange-option small {
+  text-wrap: balance;
+}
+
+/* A ticket above ×1 after its player's name (1453 A), in the System's
+   letters and the gold of a win. */
+.casino-player-multiplier {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .casino-last,
 .casino-result {
   display: grid;

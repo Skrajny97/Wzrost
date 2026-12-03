@@ -2,7 +2,8 @@
 // 542 C), under Szczęsny's card on its screen, in two tabs (the author:
 // "Zadbaj o intuicyjne GUI jeśli chodzi o Salon Gier bo na screenach widzę
 // znowu dużo scrollowania, opisy chowaj jak zawsze pod 'Jak to działa?'"):
-// the Loteria, with today's pot, the ticket of the day and the last draw,
+// the Loteria, with today's pot, the choice of the ticket ×1, ×10 or ×100
+// (1453 A) and the ticket of the day, and the last draw,
 // and the Koło Fortuny, with the stake, stepping through the day's stakes,
 // the chances at the stake, the spin and the day's one pool, the same at
 // every stake (the author on 4.11.2026: "Ma jedną pulę codziennie losowaną
@@ -21,7 +22,7 @@
 
 import { resourceArt, salonArt } from './art.js';
 import { h } from './dom.js';
-import { formatDecimal, formatNumber } from './format.js';
+import { formatDecimal, formatNumber, formatShort } from './format.js';
 import { language, t } from './i18n.js';
 import { motionOn } from './motion.js';
 import { openProfile } from './profile.js';
@@ -47,6 +48,13 @@ const dayLabel = (key) => {
 
 // A prize's name in one line: an item's own, materials with their count.
 const prizeName = (prize) => (prize.kind === 'item' ? prize.name : `${prize.name} ×${formatNumber(prize.count)}`);
+
+// A ticket's multiplier as the Loteria writes it, "×10" (1453 A).
+const times = (multiplier) => `×${formatNumber(multiplier)}`;
+
+// Words in a list joined by "lub" ("or" in English): "×10 lub ×100".
+const either = (words) =>
+  typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(language() === 'en' ? 'en-GB' : 'pl-PL', { type: 'disjunction' }).format(words) : words.join(', ');
 
 // Szczęsny's words after a spin, one of the data's.
 const oneOf = (lines) => lines[Math.floor(Math.random() * lines.length)];
@@ -168,6 +176,9 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
   // The stake chosen, kept while the panel redraws; at first the server's
   // (the lowest).
   let stake = null;
+  // The Loteria's ticket chosen (1453 A), kept while the panel redraws; at
+  // first ×1, the cheapest, so that a tap never buys a dearer one unasked.
+  let multiplier = null;
   // The newest answer's number, so an older one never draws over it.
   let asked = 0;
   // The last spin, for its words over the pool: { win, text, words }.
@@ -181,6 +192,7 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
   function take(answer) {
     casino = answer.casino;
     if (!casino.wheel.stakes.includes(stake)) stake = casino.wheel.stake;
+    if (!casino.lottery.multipliers.some((one) => one.multiplier === multiplier)) multiplier = casino.lottery.multipliers[0].multiplier;
     if (tab === 'cards' && !casino.cards) tab = null;
     tab ??= casino.lottery.mine ? 'wheel' : 'lottery';
   }
@@ -254,12 +266,11 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
     );
   }
 
-  // The last draw in a line: the System's words of it, and the character's
-  // own win.
   // Who plays today (the author: "Dodaj do loterii możliwość dla gracza,
   // żeby widzieć kto bierze w niej udział"): folded under their count, in
   // the order the tickets were bought, each name with its guild's tag and
-  // opening the character's card, as in the chat.
+  // opening the character's card, as in the chat, and a ticket above ×1 with
+  // its multiplier after them (1453 A).
   function players() {
     const { texts, lottery } = casino;
     if (lottery.players.length === 0) return null;
@@ -283,6 +294,7 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
             {},
             h('button', { type: 'button', class: 'link-button', text: player.name, onClick: () => openProfile(player.name) }),
             player.guildTag && [' ', guildTag(player.guildTag)],
+            player.multiplier > 1 && [' ', h('span', { class: 'casino-player-multiplier', text: times(player.multiplier) })],
           ),
         ),
       ),
@@ -290,6 +302,8 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
     return fold;
   }
 
+  // The last draw in a line: the System's words of it, with the winning
+  // ticket's multiplier above ×1, and the character's own win.
   function lastDraw() {
     const { texts } = casino;
     const { last } = casino.lottery;
@@ -302,33 +316,79 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
     );
   }
 
-  // The Loteria (524 A): today's pot and tickets, the ticket of the day or
-  // the button that buys it, the last draw, and the rules folded.
+  // The tickets on sale side by side (1453 A), as the Stół rozbiórki's
+  // exchange lays its resources: each with its price and what it takes when
+  // it wins with today's pot; one the character cannot pay for is grey, with
+  // "Brakuje złota" instead. The one chosen is lit.
+  function ticketChoice() {
+    const { texts, lottery } = casino;
+    const gold = state.character.gold;
+    const choices = lottery.multipliers;
+    return h(
+      'div',
+      { class: `segmented${choices.length === 3 ? ' segmented--three' : ''} casino-tickets`, role: 'group', 'aria-label': texts.lotteryPick, 'data-guide': 'casino-tickets' },
+      choices.map((one) => {
+        const short = gold < one.price;
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: 'segmented-option exchange-option',
+            'aria-pressed': String(one.multiplier === multiplier),
+            disabled: short,
+            onClick: () => {
+              if (one.multiplier === multiplier) return;
+              multiplier = one.multiplier;
+              render();
+            },
+          },
+          h('span', { class: 'exchange-option-name', text: say(texts.lotteryTicket, { multiplier: one.multiplier }) }),
+          h('small', { text: t('{gold} zł', { gold: formatNumber(one.price) }) }),
+          // From a million on, "1,1 mln", to fit a phone's third.
+          h('small', { text: short ? t('Brakuje złota') : say(texts.lotteryWin, { win: formatShort(one.win) }) }),
+        );
+      }),
+    );
+  }
+
+  // The Loteria (524 A): today's pot and tickets, the choice of the ticket
+  // ×1, ×10 or ×100 and the button that buys the one chosen (1453 A), or
+  // the ticket of the day with its multiplier and what it takes when it
+  // wins, which grows with each ticket bought; the last draw, and the rules
+  // folded.
   function lotteryCard() {
     const { texts, lottery } = casino;
-    const short = state.character.gold < lottery.ticket;
+    const chosen = lottery.multipliers.find((one) => one.multiplier === multiplier) ?? lottery.multipliers[0];
+    const short = state.character.gold < chosen.price;
+    const higher = lottery.multipliers.filter((one) => one.multiplier > 1).map((one) => times(one.multiplier));
     return h(
       'section',
       { class: 'card stack casino-game', 'data-guide': 'casino-lottery' },
       h('p', { class: 'casino-pot', text: say(texts.lotteryToday, { pot: lottery.pot, tickets: lottery.tickets }) }),
-      lottery.mine
-        ? h('p', {}, h('span', { class: 'chip chip--success', text: texts.lotteryHas }))
-        : h('button', {
-            type: 'button',
-            class: 'button button--world',
-            text: short ? t('Brakuje złota') : say(texts.lotteryBuy, { ticket: lottery.ticket }),
-            disabled: short,
-            onClick: (event) =>
-              withButton(event.currentTarget, async () => {
-                const answer = await call('POST', '/api/settlement/casino/ticket', { stake });
-                if (showable(casino.show)) await ticketShow(casino.show);
-                apply(answer);
-                toast(texts.lotteryBought);
-              }),
-          }),
+      lottery.myTicket
+        ? [
+            h('p', {}, h('span', { class: 'chip chip--success', text: say(texts.lotteryHas, { multiplier: lottery.myTicket.multiplier }) })),
+            h('p', { text: say(texts.lotteryHasWin, { win: lottery.myTicket.win }) }),
+          ]
+        : [
+            ticketChoice(),
+            h('button', {
+              type: 'button',
+              class: 'button button--world',
+              text: short ? t('Brakuje złota') : say(texts.lotteryBuy, { multiplier: chosen.multiplier, price: chosen.price }),
+              disabled: short,
+              onClick: (event) =>
+                withButton(event.currentTarget, async () => {
+                  const answer = await call('POST', '/api/settlement/casino/ticket', { stake, multiplier: chosen.multiplier });
+                  if (showable(casino.show)) await ticketShow(casino.show);
+                  apply(answer);
+                  toast(texts.lotteryBought);
+                }),
+            }),
+          ],
       players(),
       lastDraw(),
-      howItWorks(null, say(texts.lotteryAbout, { ticket: lottery.ticket, base: lottery.base })),
+      howItWorks(null, [say(texts.lotteryAbout, { ticket: lottery.ticket, base: lottery.base }), higher.length > 0 && say(texts.lotteryMultipliersAbout, { higher: either(higher) })].filter(Boolean)),
     );
   }
 

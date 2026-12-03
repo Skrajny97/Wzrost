@@ -449,11 +449,18 @@
         "lottery": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["name", "ticket", "base"],
+          "required": ["name", "ticket", "base", "multipliers"],
           "properties": {
             "name": { "type": "string", "minLength": 1 },
-            "ticket": { "type": "integer", "minimum": 1, "description": "Cena losu w złocie; cała trafia do puli." },
-            "base": { "type": "integer", "minimum": 0, "description": "Złoto od Systemu w puli, gdy dzień ma choć jeden los." }
+            "ticket": { "type": "integer", "minimum": 1, "description": "Cena losu ×1 w złocie; tyle każdy los dokłada do puli, bez względu na mnożnik." },
+            "base": { "type": "integer", "minimum": 0, "description": "Złoto od Systemu w puli, gdy dzień ma choć jeden los." },
+            "multipliers": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "integer", "minimum": 1 },
+              "description": "Mnożniki losu do wyboru (1453 A), od najniższego, pierwszy to 1: los kosztuje ticket razy mnożnik, a za wygraną daje pulę razy mnożnik."
+            }
           }
         },
         "wheel": {
@@ -546,12 +553,17 @@
         "texts": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["lotteryAbout", "lotteryToday", "lotteryBuy", "lotteryHas", "lotteryBought", "lotteryYesterday", "lotteryEarlier", "lotteryMine", "lotteryNone", "lotteryPlayers", "announce", "wheelAbout", "wheelPool", "wheelPoolAbout", "wheelStake", "wheelSpin", "wheelFree", "wheelFreeAbout", "wheelGoneFree", "lostFree", "wheelEmpty", "wheelOdds", "wheelGone", "wheelWon", "wheelBag", "won", "lost", "win", "loss", "lossFree"],
+          "required": ["lotteryAbout", "lotteryMultipliersAbout", "lotteryToday", "lotteryPick", "lotteryTicket", "lotteryWin", "lotteryBuy", "lotteryHas", "lotteryHasWin", "lotteryBought", "lotteryYesterday", "lotteryEarlier", "lotteryMine", "lotteryNone", "lotteryPlayers", "announce", "announceMultiplied", "wheelAbout", "wheelPool", "wheelPoolAbout", "wheelStake", "wheelSpin", "wheelFree", "wheelFreeAbout", "wheelGoneFree", "lostFree", "wheelEmpty", "wheelOdds", "wheelGone", "wheelWon", "wheelBag", "won", "lost", "win", "loss", "lossFree"],
           "properties": {
             "lotteryAbout": { "type": "string", "minLength": 1 },
+            "lotteryMultipliersAbout": { "type": "string", "minLength": 1, "description": "Zdanie zasad o wyższym losie (1453 A), pod lotteryAbout; {higher} to mnożniki powyżej ×1 („×10 lub ×100”), które wstawia gra." },
             "lotteryToday": { "type": "string", "minLength": 1 },
-            "lotteryBuy": { "type": "string", "minLength": 1 },
-            "lotteryHas": { "type": "string", "minLength": 1 },
+            "lotteryPick": { "type": "string", "minLength": 1, "description": "Nazwa wyboru losu (dla czytnika ekranu)." },
+            "lotteryTicket": { "type": "string", "minLength": 1, "description": "Los do wyboru; {multiplier} to jego mnożnik." },
+            "lotteryWin": { "type": "string", "minLength": 1, "description": "Wygrana losu przy dzisiejszej puli, pod jego ceną; {win} to złoto." },
+            "lotteryBuy": { "type": "string", "minLength": 1, "description": "Przycisk kupna wybranego losu: {multiplier} i jego cena {price}." },
+            "lotteryHas": { "type": "string", "minLength": 1, "description": "Znaczek kupionego dziś losu z jego mnożnikiem {multiplier}." },
+            "lotteryHasWin": { "type": "string", "minLength": 1, "description": "Pod znaczkiem kupionego losu: {win}, złoto za jego wygraną przy dzisiejszej puli." },
             "lotteryBought": { "type": "string", "minLength": 1 },
             "lotteryYesterday": { "type": "string", "minLength": 1 },
             "lotteryEarlier": { "type": "string", "minLength": 1 },
@@ -559,6 +571,7 @@
             "lotteryNone": { "type": "string", "minLength": 1 },
             "lotteryPlayers": { "type": "string", "minLength": 1, "description": "Nagłówek zwiniętej listy graczy, którzy kupili dziś los; {tickets} to ich liczba." },
             "announce": { "type": "string", "minLength": 1, "description": "Komunikat Systemu w czacie i w Salonie po losowaniu: {name} zwycięzcy, {gold} złota, [a|b] forma dla kobiety i dla mężczyzny." },
+            "announceMultiplied": { "type": "string", "minLength": 1, "description": "To samo, gdy wygrał los powyżej ×1: także {multiplier} losu." },
             "wheelAbout": { "type": "string", "minLength": 1 },
             "wheelPool": { "type": "string", "minLength": 1 },
             "wheelPoolAbout": { "type": "string", "minLength": 1 },
