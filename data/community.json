@@ -1,5 +1,5 @@
 {
-  "$comment": "Społeczność (src/server/community.js, screens/community.js). sections: the parts of its drop-down list, in their order (the Czat is not one of them since 0.2.40, the author: „tylko z zakładki”; it opens from the round chat button over the game, src/client/chat-bubble.js, and on a computer stands in the side column); soon marks one that is not open yet („Wkrótce”). ranking.page: how many characters a page of the Ranking postaci shows, and guilds a page of the guilds' Ranking (the author, 10.11.2026: „Ranking max 50 postaci + przewijanie listy na dalsze pozycje strona po stronie”); also the most a request may ask for. friends.max: the most Znajomi a character may have, and the most invitations it may have waiting. gift: the daily Upominek to a friend (one a day to each, by the Warsaw day). The receiver collects at most claimsPerDay a day, so as many Time Points too; one not collected waits keepDays days. Each gives timePoints Time Points and, at random, gold (goldChance) or one resource, more with the receiver's level, but no higher than the sender's own while the sender is below trade.minLevel (giftLevel in src/engine/gifts.js; the author's 834 A, 12.11.2026): base + perLevel × level, rounded. trade: the Wymiana (src/server/trades.js). A player is online when the game asked the server within onlineSeconds; a proposal waits proposalSeconds for its answer and a trade idleMinutes for its next change; after rejectionsInRow proposals to one player turned down in a row the next waits pauseMinutes; an offer holds at most maxItems items from the bag. Both characters trade from character level minLevel (the author, 11.11.2026: „Wymiana od 20 levelu postaci”, so the gold and finds of new accounts' gift codes do not go at once to another account).",
+  "$comment": "Społeczność (src/server/community.js, screens/community.js). sections: the parts of its drop-down list, in their order (the Czat is not one of them since 0.2.40, the author: „tylko z zakładki”; it opens from the round chat button over the game, src/client/chat-bubble.js, and on a computer stands in the side column); soon marks one that is not open yet („Wkrótce”). ranking.page: how many characters a page of the Ranking postaci shows, and guilds a page of the guilds' Ranking (the author, 10.11.2026: „Ranking max 50 postaci + przewijanie listy na dalsze pozycje strona po stronie”); also the most a request may ask for. friends.max: the most Znajomi a character may have, and the most invitations it may have waiting. friends.suggestions: the card „Propozycje Systemu” in the Znajomi (1455, the author 3.12.2026: „Dodaj funkcje proponowania losowych osób z gry przez System w liście znajomych”; src/server/community.js friendSuggestions): count characters drawn at random, each time the Znajomi open and at „Inne propozycje”, among those a player plays now whose account had the game open within activeDays days, with the Społeczność open, of another account, neither friends nor invited either way, neither hidden by the other in the chat and with a free place on their list; none while the character's own friends and invitations fill its list. texts: the card's words (title; intro, the System's line over the characters; invited, the button of one invited; more, the button for a new set; none, when the System finds nobody). gift: the daily Upominek to a friend (one a day to each, by the Warsaw day). The receiver collects at most claimsPerDay a day, so as many Time Points too; one not collected waits keepDays days. Each gives timePoints Time Points and, at random, gold (goldChance) or one resource, more with the receiver's level, but no higher than the sender's own while the sender is below trade.minLevel (giftLevel in src/engine/gifts.js; the author's 834 A, 12.11.2026): base + perLevel × level, rounded. trade: the Wymiana (src/server/trades.js). A player is online when the game asked the server within onlineSeconds; a proposal waits proposalSeconds for its answer and a trade idleMinutes for its next change; after rejectionsInRow proposals to one player turned down in a row the next waits pauseMinutes; an offer holds at most maxItems items from the bag. Both characters trade from character level minLevel (the author, 11.11.2026: „Wymiana od 20 levelu postaci”, so the gold and finds of new accounts' gift codes do not go at once to another account).",
   "sections": [
     { "id": "friends", "name": "Znajomi" },
     { "id": "ranking", "name": "Ranking" },
@@ -8,7 +8,20 @@
     { "id": "fame", "name": "Sława" }
   ],
   "ranking": { "page": 50 },
-  "friends": { "max": 50 },
+  "friends": {
+    "max": 50,
+    "suggestions": {
+      "count": 5,
+      "activeDays": 7,
+      "texts": {
+        "title": "Propozycje Systemu",
+        "intro": "System wybrał kilka osób, które ostatnio grały. Może ktoś z nich zostanie Twoim znajomym?",
+        "invited": "Zaproszono",
+        "more": "Inne propozycje",
+        "none": "System nikogo teraz nie znalazł. Zajrzyj tu później."
+      }
+    }
+  },
   "gift": {
     "name": "Upominek",
     "claimsPerDay": 30,

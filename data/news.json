@@ -2230,6 +2230,11 @@
       "id": "0.6.22",
       "title": "Wersja 0.6.22",
       "body": "- Labirynt: strażnicy i elity znów są do pokonania z towarzyszami. Od 1.12 silniejsi towarzysze tak podbijali ciosy strażnika, że zabijał towarzysza jednym uderzeniem.\n- Teraz, gdy idziesz z towarzyszami, ciosy strażników i elit rosną wolniej, a ich HP zostaje bez zmian. Bez towarzyszy Labirynt jest taki jak był."
+    },
+    {
+      "id": "0.6.23",
+      "title": "Wersja 0.6.23",
+      "body": "- Znajomi: nowa karta „Propozycje Systemu”. System pokazuje kilka osób, które ostatnio grały. Możesz je od razu zaprosić albo poprosić o inne propozycje.\n- Oblężenia i Podbój mają animacje: rozkaz, wpłata na machinę, nowa tura, upadek pierścienia, koniec oblężenia, ciosy w strażnika, zdobyte terytorium, pojedynek z echem i Skrzynia Podboju. Przy wyłączonych Animacjach w Ustawieniach nic się nie rusza."
     }
   ]
 }

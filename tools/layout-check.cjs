@@ -24,7 +24,9 @@
 // billions in its Skrzynia Konta (its sheet "Wyjmij złoto" with all of it, and
 // with too much typed), and above it in the Ranking postaci and the Punkty
 // Sławy a member of its guild with all a row can hold (the longest name and
-// title, the moderator's mark, the guild's tag, a World Boss's title), and on
+// title, the moderator's mark, the guild's tag, a World Boss's title), it
+// and the Drużyna's member who plays now among the Znajomi's Propozycje
+// Systemu (1455, 3.12.2026), and on
 // the Walka's Postrach Krainy tab the World Boss of its band with HP in ten
 // digits, the best ten of the week and last week's chest to open (the dot
 // on its option of the Walka's switch), and an attack on it with the fight
@@ -129,6 +131,9 @@ const SCREENS = [
   '#/osada/market',
   '#/osada/market/cards',
   '#/spolecznosc',
+  // The Znajomi by their address, whatever part the Społeczność opens on,
+  // with the Propozycje Systemu under „Zaproś postać” (1455).
+  '#/spolecznosc/znajomi',
   '#/spolecznosc/przymierze',
   '#/spolecznosc/ranking',
   '#/spolecznosc/slawa',
@@ -193,6 +198,9 @@ const TRANSLATED = new Set([
   '#/osada/market',
   '#/osada/market/cards',
   '#/spolecznosc',
+  // The Znajomi by their address, whatever part the Społeczność opens on,
+  // with the Propozycje Systemu under „Zaproś postać” (1455).
+  '#/spolecznosc/znajomi',
   '#/spolecznosc/przymierze',
   '#/spolecznosc/ranking',
   '#/spolecznosc/slawa',
@@ -630,13 +638,14 @@ async function main() {
   // One more member, a level higher, so that it stands first in the Ranking
   // postaci, and with this week's Punkty Sławy, with all a row can hold
   // (24.11.2026): the longest name, the longest title worn, the moderator's
-  // mark of its own account and the guild's tag.
+  // mark of its own account and the guild's tag. Its player plays now, so
+  // the Znajomi's Propozycje Systemu may draw it (1455).
   const marked = `Świętomiłosława${stamp}`.slice(0, 20);
   const markedLogin = `moderator${stamp}`;
   const longestTitle = LANG === 'en' ? 'bald-explorer' : 'champion-slayer';
   sql(
     [
-      `INSERT INTO users (login, password_hash, created_at, chat_moderator) VALUES ('${markedLogin}', 'x', 1, 1)`,
+      `INSERT INTO users (login, password_hash, created_at, chat_moderator, seen_at) VALUES ('${markedLogin}', 'x', 1, 1, ${Date.now()})`,
       `INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, level, class_level, position, hp, hp_at, created_at, title, achievements, professions)
         SELECT u.id, 'player', '${marked}', '${marked.toLowerCase()}', 'archer', 'female', 147, 99, c.position, c.hp, c.hp_at, 1, '${longestTitle}', '${JSON.stringify({ [longestTitle]: 1 })}', '${JSON.stringify({ mining: { level: 150, xp: 0 } })}'
         FROM users u, characters c WHERE u.login = '${markedLogin}' AND c.name = '${name}'`,

@@ -8,7 +8,7 @@
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
 import { areaDangers, areaUnlockLevel, bestiaryChest, buildContent, evolutionArt, landBestiaryChest, meetingChances, ordinaryMaterial, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
-import { arenaOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, guildBoardOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
+import { arenaOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
@@ -422,6 +422,10 @@ export function publicContent() {
           texts: game.guilds.board.texts,
         }
       : null,
+    // The effects of the Oblężenia's and the Podbój's actions (src/client/
+    // guild-fx.js), where GUILD_FX is on with the board (features.js): a
+    // mock-up for the author. False where it is off: no effect plays.
+    guildFx: guildFxOn(),
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,
@@ -621,6 +625,9 @@ export function publicContent() {
     community: {
       sections: game.community.sections,
       friendsMax: game.community.friends.max,
+      // The words of the Propozycje Systemu in the Znajomi (1455,
+      // screens/friends.js).
+      suggestions: { texts: game.community.friends.suggestions.texts },
       gift: { name: game.community.gift.name, claimsPerDay: game.community.gift.claimsPerDay, timePoints: game.community.gift.timePoints },
       trade: { proposalSeconds: game.community.trade.proposalSeconds, maxItems: game.community.trade.maxItems },
       // The game's Discord server: its invite link and the page's words
