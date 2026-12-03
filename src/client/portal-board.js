@@ -89,13 +89,15 @@ function companionsBox(names) {
 }
 
 // A loot of `pieces` in words: its gold, or so many pieces of the portal's
-// goods (the server counts them: portalAmount in the engine).
-function lootText(portal, pieces) {
+// goods (the server counts them: portalAmount in the engine); a Portal
+// Części's of `part`, the part of the stage the loot is for (the server's
+// nextPart or sweepPart: since 1451 A higher stages pay rarer parts).
+function lootText(portal, pieces, part) {
   const resource = portal.resource && state.content.resources.find((one) => one.id === portal.resource);
   if (portal.loot === 'gold') return t('{gold} złota', { gold: formatNumber(pieces) });
   if (portal.loot === 'resource') return `${inText(resource?.name ?? portal.resource)} +${formatNumber(pieces)}`;
   if (portal.loot === 'material') return t('materiały stworów ×{count}', { count: formatNumber(pieces) });
-  return `${inText(portal.part)} ×${formatNumber(pieces)}`;
+  return `${inText(part)} ×${formatNumber(pieces)}`;
 }
 
 // The Portale's rules under "Jak to działa?", `view` as GET /api/portals
@@ -263,7 +265,7 @@ export function mountPortalBoard(container, { navigate, heading }) {
               'div',
               { class: 'portal-stage' },
               h('p', { class: 'tower-floor-title', text: t('Stopień {stage} · poz. {level}', { stage: portal.next, level: portal.next }) }),
-              h('p', { text: t('Za wygraną zgarniesz: {loot}.', { loot: lootText(portal, portal.nextLoot) }) }),
+              h('p', { text: t('Za wygraną zgarniesz: {loot}.', { loot: lootText(portal, portal.nextLoot, portal.nextPart) }) }),
             ),
             view.companions.length > 0 && companionsBox(view.companions),
             portalFightButtons(portal.id, portal.next, navigate, { failed: refused }),
@@ -272,7 +274,7 @@ export function mountPortalBoard(container, { navigate, heading }) {
       portal.best > 0 && [
         h('p', {
           class: 'muted',
-          text: t('Czyszczenie stopnia {stage}: {loot}. Na dziś zostało: {left} z {perDay}.', { stage: portal.best, loot: lootText(portal, portal.sweepLoot), left: portal.sweepsLeft, perDay: view.sweepsPerDay }),
+          text: t('Czyszczenie stopnia {stage}: {loot}. Na dziś zostało: {left} z {perDay}.', { stage: portal.best, loot: lootText(portal, portal.sweepLoot, portal.sweepPart), left: portal.sweepsLeft, perDay: view.sweepsPerDay }),
         }),
         h('button', {
           type: 'button',

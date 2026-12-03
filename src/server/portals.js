@@ -9,13 +9,16 @@
 // fight, sweeps.perDay times a day in each portal, from midnight in Poland
 // ("Na czyszczenia (swipe'y) będzie ograniczona ilość - do 5 dziennie").
 // The portals pay only their loot and write the creatures fought into the
-// Bestiariusz, so an entry may come at any time: during an exploration,
-// before its report is claimed, and during work in a profession. The
-// character fights at full HP with no potions and its HP stays as it was.
+// Bestiariusz; the page's amounts and those paid are the engine's alike
+// (portalAmount and portalLoot, by the character's class level, of no
+// account while the portals' lateRewards is false: 1450 A). An entry may
+// come at any time: during an exploration, before its report is claimed,
+// and during work in a profession. The character fights at full HP with no
+// potions and its HP stays as it was.
 // Everything is saved in one batch only while the character is as read
 // (atomic.js).
 
-import { applyHunt, areaDangers, companionReady, companionsGoingMost, companionStays, huntReport, isUnlocked, laterPeriod, portalAmount, portalArea, portalById, portalFight, portalNext, portalSeries, portalSweep, portalSweepAll, questPeriod } from '../engine/index.js';
+import { applyHunt, areaDangers, companionReady, companionsGoingMost, companionStays, huntReport, isUnlocked, laterPeriod, portalAmount, portalArea, portalById, portalFight, portalNext, portalPart, portalSeries, portalSweep, portalSweepAll, questPeriod } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
 import { content } from './content.js';
@@ -70,7 +73,11 @@ const sweptToday = (record, portalId, now) => (laterPeriod(record.day, today(now
 // The portals for the page: the last stage, the companions the character may take, and each portal with the
 // highest stage won, the stage of its next fight (null above the
 // character's level or the last stage) with what its win pays, and the
-// sweeps left today with what a sweep pays.
+// sweeps left today with what a sweep pays; a Portal Części's amounts with
+// the name of the part each stage pays (portalPart: since 1451 A rarer
+// parts on higher stages, so the next fight's may not be the sweep's), and
+// `part`, one for the whole portal, only for a page still open from before
+// that: the next fight's, or the sweep's with no next fight.
 function portalsView(player, now) {
   const { row } = player;
   const record = recordOf(row);
@@ -83,6 +90,7 @@ function portalsView(player, now) {
     portals: portals.map((portal) => {
       const best = record.best[portal.id] ?? 0;
       const next = portalNext(best, row.level, content());
+      const partOf = (stage) => portalPart(portal, stage, content())?.name ?? null;
       return {
         id: portal.id,
         name: portal.name,
@@ -90,11 +98,13 @@ function portalsView(player, now) {
         art: portal.art ?? null,
         loot: portal.loot,
         resource: portal.resource ?? null,
-        part: portal.part ? content().partsById[portal.part].name : null,
+        part: partOf(next ?? best),
         best,
         next,
         nextLoot: next === null ? null : portalAmount(portal, next, true, content(), row.class_level),
+        nextPart: next === null ? null : partOf(next),
         sweepLoot: best > 0 ? portalAmount(portal, best, false, content(), row.class_level) : null,
+        sweepPart: best > 0 ? partOf(best) : null,
         sweepsLeft: best > 0 ? Math.max(0, sweeps.perDay - sweptToday(record, portal.id, now)) : 0,
       };
     }),

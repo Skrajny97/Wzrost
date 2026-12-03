@@ -39,12 +39,20 @@ const sum = (counts, ids = RARITIES) => ids.reduce((total, id) => total + (count
 const steps = (counts, from = 'common') => RARITIES.slice(RARITIES.indexOf(from) + 1).map((id, index) => (counts[RARITIES[RARITIES.indexOf(from) + index]] ?? 0) / (counts[id] ?? 0));
 
 describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
-  test('items and parts: every rarity fewer than the one below it, the legendary and rarer ones at least 3 times fewer a step, at levels 60, 150, 250 and 400', () => {
+  test('items and parts: every rarity fewer than the one below it (parts from unique up), the legendary and rarer ones at least 3 times fewer a step, at levels 60, 150, 250 and 400', () => {
     for (const level of LEVELS) {
       for (const kind of ['items', 'parts']) {
         const ratios = steps(flows[level].total[kind]);
-        assert.ok(ratios.every((ratio) => ratio >= 1), `${level} ${kind}: ${ratios.map((ratio) => ratio.toFixed(2))}`);
-        assert.ok(ratios.slice(3).every((ratio) => ratio >= 3), `${level} ${kind}: ${ratios.map((ratio) => ratio.toFixed(2))}`);
+        const shown = `${level} ${kind}: ${ratios.map((ratio) => ratio.toFixed(2))}`;
+        // Since 1451 A (3.12.2026) the Portal Części pays rzemienie from
+        // stage 150 and okucia from 300, so at 250 and 400 the common, rare
+        // and unique parts come about alike (rare 189 to common 186 at 250,
+        // unique 202 to rare 179 at 400), as the materials below epic do;
+        // none of them far rarer than the next.
+        const lower = kind === 'parts' ? 2 : 0;
+        assert.ok(ratios.slice(0, lower).every((ratio) => ratio >= 0.8), shown);
+        assert.ok(ratios.slice(lower).every((ratio) => ratio >= 1), shown);
+        assert.ok(ratios.slice(3).every((ratio) => ratio >= 3), shown);
       }
     }
   });
@@ -65,9 +73,12 @@ describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
 
   test('up to level 150 the legendary, mythic and divine materials and items are scarce (the author: „One raczej nie są aż tak wcześnie potrzebne”)', () => {
     const top = RARITIES.slice(4);
+    // At 150 (levels 140–160) 4.75 materials since 1452 A (3.12.2026): the
+    // Portal Materiałów pays two pieces from stage 100, so 4.39 → 4.65 a day;
+    // 4.5 before it.
     const bounds = {
       60: { materials: 3, share: 0.04, mythic: 0.5, items: 0.15, mythicItems: 0.015 },
-      150: { materials: 4.5, share: 0.05, mythic: 2, items: 0.3, mythicItems: 0.06 },
+      150: { materials: 4.75, share: 0.05, mythic: 2, items: 0.3, mythicItems: 0.06 },
     };
     for (const [level, bound] of Object.entries(bounds)) {
       const { materials, items } = flows[level].total;
@@ -135,38 +146,60 @@ describe('Podbój (conquest.js; 1424 A): the Ołtarz, the Kuźnia and the Kopaln
   });
 });
 
+// Since 1450–1452 (3.12.2026; a moderator at level 263: „Można by portale
+// bardziej dostosować do poziomu, bo na wysokim totalnie nic nie dają”) the
+// portals pay more at the high levels: their whole loot from class level 250
+// on, rarer parts from stage 150 and 300, and one more piece of materials
+// every 100 stages. Their share of the day's legendary or rarer pieces is
+// then about what it was at level 60 already. Each bound holds with any of
+// the three switched off as well (data/portals.json), as each of them only
+// adds.
 describe('the Portale (the author, 2.12.2026: „trzeba zrewidować Portale - czy nie dropią za dużo legendarnych, mitycznych i boskich materiałów i części”)', () => {
   const top = RARITIES.slice(4);
 
-  test('a small part of the day\'s legendary or rarer: fewer such materials than the explorations bring, and practically no such parts', () => {
+  test('a small part of the day\'s legendary or rarer: at most a seventh of such materials and parts, and up to level 150 fewer such materials than the explorations bring', () => {
+    // Before 1450–1452 under 0.12 of the materials (0.11 at 60, 0.03 at
+    // 400) and under 0.01 of the parts; with them 0.11–0.12 of the
+    // materials and up to 0.11 of the parts (at 400, okucia from stage 300).
     for (const level of LEVELS) {
       const { sources, total } = flows[level];
+      assert.ok(sum(sources.portals.materials, top) <= sum(total.materials, top) / 7, `${level}: ${sum(sources.portals.materials, top)} of ${sum(total.materials, top)}`);
+      assert.ok(sum(sources.portals.parts, top) <= sum(total.parts, top) / 7, `${level}: ${JSON.stringify(sources.portals.parts)}`);
+      if (level > 150) continue;
       const explorations = ['explore', 'explore-elite', 'explore-champion'].reduce((all, id) => all + sum(sources[id].materials, top), 0);
       assert.ok(sum(sources.portals.materials, top) < explorations, `${level}: ${sum(sources.portals.materials, top)} vs ${explorations}`);
-      assert.ok(sum(sources.portals.parts, top) < 0.01 * sum(total.parts, top), `${level}: ${JSON.stringify(sources.portals.parts)}`);
     }
   });
 
-  test('a Portal Materiałów held on its best stage, swept every day with no new stage won, brings under half a legendary or rarer piece a day, and up to level 150 the day stays within its bounds', () => {
+  test('a Portal Materiałów held on its best stage, swept every day with no new stage won, brings under half a legendary or rarer piece a day up to level 150, and up to level 150 the day stays within its bounds', () => {
     // Before 2.12.2026, held on stage 50 (the Serce Polany's epic creatures
     // alone): 1.25 a day at every level, so 3.34 at level 60 and 4.85 at 150.
-    for (const level of LEVELS) assert.ok(sum(portalHeld(level, content).materials, top) < 0.5, `${level}: ${JSON.stringify(portalHeld(level, content))}`);
-    for (const [level, bound] of [[60, 3], [150, 4.5]]) {
+    // Since 1452 A a sweep pays one more piece every 100 stages, so the
+    // stage best held is a high one, no longer a land's last: 0.38 a day at
+    // 60, 0.45 at 150, 0.67 at 250 and 1.11 at 400 (0.38 at each before).
+    for (const [level, bound] of [[60, 0.5], [150, 0.5], [250, 0.75], [400, 1.25]]) assert.ok(sum(portalHeld(level, content).materials, top) < bound, `${level}: ${JSON.stringify(portalHeld(level, content))}`);
+    // At 150 4.75 since 1452 A, as in the bounds above (4.5 before it).
+    for (const [level, bound] of [[60, 3], [150, 4.75]]) {
       const { sources, total } = flows[level];
       const day = sum(total.materials, top) - sum(sources.portals.materials, top) + sum(portalHeld(level, content).materials, top);
       assert.ok(day <= bound, `${level}: ${day}`);
     }
     // No stage pays legendary or rarer in more than one piece in ten, nor a
-    // part of the Portal Części in a thousand.
+    // part of the Portal Części in more than one in forty (okucia from stage
+    // 300, 1451 A; one in four thousand with ścinki on every stage).
     assert.ok(portalTopStage(portalById('materials', content), 500, content).share <= 0.1);
-    assert.ok(portalTopStage(portalById('parts', content), 500, content).share <= 0.001);
+    assert.ok(portalTopStage(portalById('parts', content), 500, content).share <= 0.025 + 1e-9);
   });
 
-  test('a series from stage 1 ("Do oporu" of a character new to the portals), once, brings fewer legendary or rarer materials than three days of every source', () => {
+  test('a series from stage 1 ("Do oporu" of a character new to the portals), once, brings fewer legendary or rarer materials than six days of every source, and fewer such parts than three', () => {
+    // Before 1450–1452 fewer than three days of materials and one of parts;
+    // since them each stage's first win pays more pieces of materials from
+    // stage 100 and rarer parts from 150, so at 400 about five days of
+    // materials and two of parts.
     for (const level of LEVELS) {
       const series = portalSeriesLoot(level, content);
-      assert.ok(sum(series.materials, top) < 3 * sum(flows[level].total.materials, top), `${level}: ${JSON.stringify(series.materials)}`);
-      assert.ok(sum(series.parts, top) < sum(flows[level].total.parts, top), `${level}: ${JSON.stringify(series.parts)}`);
+      assert.ok(sum(series.materials, top) < 6 * sum(flows[level].total.materials, top), `${level}: ${JSON.stringify(series.materials)}`);
+      assert.ok(sum(series.parts, top) < 3 * sum(flows[level].total.parts, top), `${level}: ${JSON.stringify(series.parts)}`);
     }
   });
 });
@@ -204,8 +237,9 @@ describe('the draws the calculation counts with', () => {
       const odds = portalPieceOdds(portal, stage, content);
       const counts = {};
       let pieces = 0;
-      // One piece an entry: enough of them for a share within 0.03 (since
-      // 2.12.2026 each piece's place is drawn too, from the stage's land).
+      // One piece an entry on stage 60, three on 230 (1452 A): enough of
+      // them for a share within 0.03 (since 2.12.2026 each piece's place is
+      // drawn too, from the stage's land).
       for (let n = 0; n < 4000; n++) {
         for (const [key, count] of Object.entries(portalLoot(portal, stage, false, createRng(`portal${stage}:${n}`), content).materials)) {
           counts[parseStack(key).rarityId] = (counts[parseStack(key).rarityId] ?? 0) + count;

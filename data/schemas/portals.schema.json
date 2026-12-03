@@ -16,6 +16,7 @@
     "strength": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 1 }, "description": "[obrażenia, HP] stworów razy tyle co w Eksploracji." },
     "lootMinutes": { "type": "number", "exclusiveMinimum": 0, "description": "Łup wygranej i czyszczenia: tyle, ile średnio daje tyle minut wyprawy na poziomie stopnia." },
     "firstWinMultiplier": { "type": "number", "minimum": 1 },
+    "lateRewards": { "type": "boolean", "description": "Czy od 250. poziomu klasy portale płacą część łupu, jak inne zajęcia (balance.json, rewards.lateRewards). false: cały łup na każdym poziomie klasy (1450 A, 3.12.2026); bez tego pola albo true: część." },
     "portals": {
       "type": "array",
       "minItems": 1,
@@ -29,8 +30,22 @@
           "description": { "type": "string", "minLength": 1 },
           "loot": { "enum": ["gold", "resource", "material", "part"], "description": "Czym płaci portal." },
           "resource": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Zasób obozu portalu zasobu." },
-          "part": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Część portalu części, od której liczy się rzadkość." },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Portal części: od której części liczy się rzadkość, według stopnia (1451 A, 3.12.2026). Każda od stopnia from aż do następnej; pierwsza od stopnia 1.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "part"],
+              "properties": {
+                "from": { "type": "integer", "minimum": 1, "description": "Pierwszy stopień tej części." },
+                "part": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Część z materials.json (parts)." }
+              }
+            }
+          },
           "from": { "enum": ["place", "land"], "description": "Portal materiałów: skąd sztuki, land – z miejsc całej krainy stopnia (każde tak samo często), place – z samego miejsca stopnia (bez from)." },
+          "piecesEvery": { "type": "integer", "minimum": 1, "description": "Portal materiałów: co najmniej 1 sztuka i jedna więcej na każde pełne piecesEvery stopni (1452 A, 3.12.2026: 100). Bez tego pola co najmniej 1 sztuka." },
           "art": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Tło portalu w src/client/art." }
         }
       }

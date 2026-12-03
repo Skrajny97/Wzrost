@@ -21,27 +21,40 @@ import { narratorPage, settled } from './helpers/narrator-page.js';
 const page = narratorPage();
 
 const PORTALS = [
-  { id: 'gold', name: 'Portal Złota', description: 'Wrota do skarbca Systemu. Za wygraną zgarniesz złoto.', art: 'portal-gold', loot: 'gold', resource: null, part: null },
-  { id: 'wood', name: 'Portal Drewna', description: 'Wrota do puszczy, której nie ma na mapach. Za wygraną zgarniesz drewno.', art: 'portal-wood', loot: 'resource', resource: 'wood', part: null },
-  { id: 'stone', name: 'Portal Kamienia', description: 'Wrota do kamieniołomu Systemu. Za wygraną zgarniesz kamień.', art: 'portal-stone', loot: 'resource', resource: 'stone', part: null },
-  { id: 'ore', name: 'Portal Rudy', description: 'Wrota do głębokich sztolni. Za wygraną zgarniesz rudę żelaza.', art: 'portal-ore', loot: 'resource', resource: 'iron-ore', part: null },
-  { id: 'materials', name: 'Portal Materiałów', description: 'Wrota do legowisk stworów.', art: 'portal-materials', loot: 'material', resource: null, part: null },
-  { id: 'parts', name: 'Portal Części', description: 'Wrota do zbrojowni Systemu. Za wygraną zgarniesz części do rzemiosła.', art: 'portal-parts', loot: 'part', resource: null, part: 'Ścinki' },
+  { id: 'gold', name: 'Portal Złota', description: 'Wrota do skarbca Systemu. Za wygraną zgarniesz złoto.', art: 'portal-gold', loot: 'gold', resource: null },
+  { id: 'wood', name: 'Portal Drewna', description: 'Wrota do puszczy, której nie ma na mapach. Za wygraną zgarniesz drewno.', art: 'portal-wood', loot: 'resource', resource: 'wood' },
+  { id: 'stone', name: 'Portal Kamienia', description: 'Wrota do kamieniołomu Systemu. Za wygraną zgarniesz kamień.', art: 'portal-stone', loot: 'resource', resource: 'stone' },
+  { id: 'ore', name: 'Portal Rudy', description: 'Wrota do głębokich sztolni. Za wygraną zgarniesz rudę żelaza.', art: 'portal-ore', loot: 'resource', resource: 'iron-ore' },
+  { id: 'materials', name: 'Portal Materiałów', description: 'Wrota do legowisk stworów.', art: 'portal-materials', loot: 'material', resource: null },
+  { id: 'parts', name: 'Portal Części', description: 'Wrota do zbrojowni Systemu. Za wygraną zgarniesz części do rzemiosła.', art: 'portal-parts', loot: 'part', resource: null },
 ];
+// The part a stage of the Portal Części pays, as the server names it
+// (portalPart, 1451 A: ścinki up to stage 149, rzemienie from 150, okucia
+// from 300); none for the other portals.
+const partOf = (portal, stage) => (portal.loot !== 'part' ? null : stage >= 300 ? 'Okucia' : stage >= 150 ? 'Rzemienie' : 'Ścinki');
 // A character of level 150: the Portal Złota at the top open now, the
 // others lower, some of today's sweeps used, the Portal Części never
 // entered.
 const BEST = { gold: 150, wood: 142, stone: 121, ore: 97, materials: 135, parts: 0 };
 const LEFT = { gold: 0, wood: 3, stone: 5, ore: 2, materials: 4, parts: 0 };
-const portalsView = (left = LEFT) => ({
+const portalsView = (left = LEFT, top = BEST) => ({
   sweepsPerDay: 5,
   maxStage: 500,
   lootMinutes: 45,
   companions: ['Bogna'],
   portals: PORTALS.map((portal) => {
-    const best = BEST[portal.id];
+    const best = top[portal.id];
     const next = best + 1 <= 150 ? best + 1 : null;
-    return { ...portal, best, next, nextLoot: next && next * 5, sweepLoot: best > 0 ? best * 5 - 35 : null, sweepsLeft: best > 0 ? left[portal.id] : 0 };
+    return {
+      ...portal,
+      best,
+      next,
+      nextLoot: next && next * 5,
+      nextPart: next && partOf(portal, next),
+      sweepLoot: best > 0 ? best * 5 - 35 : null,
+      sweepPart: best > 0 ? partOf(portal, best) : null,
+      sweepsLeft: best > 0 ? left[portal.id] : 0,
+    };
   }),
 });
 
@@ -94,9 +107,9 @@ describe('the Portale as a map', () => {
   // The Portale for a character of level 150, in the page's body, with the
   // game's one sheet (index.html's #sheet) found as the page finds it;
   // `layout`: the layout chosen on this device.
-  async function show({ layout = null, navigate = () => {} } = {}) {
+  async function show({ layout = null, navigate = () => {}, view = portalsView() } = {}) {
     sent = [];
-    answer = (path) => (path === '/api/portals' ? { portals: portalsView() } : {});
+    answer = (path) => (path === '/api/portals' ? { portals: view } : {});
     state.character = { id: 1, name: 'Bogumir', level: 150, classLevel: 170, features: ['portals'], activity: null, tutorial: null, professions: null };
     const stored = { 'insight.motion': 'off', 'insight.narratorVoice': 'off', ...(layout && { 'insight.layout': layout }) };
     globalThis.localStorage = { getItem: (key) => stored[key] ?? null, setItem: (key, value) => (stored[key] = String(value)), removeItem: (key) => delete stored[key] };
@@ -219,6 +232,14 @@ describe('the Portale as a map', () => {
     const fresh = byClass(dialog, 'portal-board-sheet')[0];
     assert.ok(fresh.textContent.includes('Najwyżej pokonany: jeszcze żaden.'));
     assert.deepEqual(texts(fresh, 'BUTTON'), ['Walcz o stopień 1', '×5', '×10', 'Do oporu']);
+  });
+
+  test("the Portal Części names the part of each stage it pays: the next fight's and the sweep's apart (1451 A: rzemienie from stage 150)", async () => {
+    const { container, dialog } = await show({ view: portalsView(LEFT, { ...BEST, parts: 149 }) });
+    place(container, 'parts').click();
+    await settled();
+    const sheet = byClass(dialog, 'portal-board-sheet')[0];
+    assert.deepEqual(texts(sheet, 'P').slice(-2), ['Za wygraną zgarniesz: rzemienie ×750.', 'Czyszczenie stopnia 149: ścinki ×710. Na dziś zostało: 0 z 5.']);
   });
 
   test('the fight for the next stage, from a sheet, takes the companions as the box says and opens its report', async () => {

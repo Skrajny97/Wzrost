@@ -1463,8 +1463,9 @@ describe('progression', () => {
     assert.equal(lateRewards(500, content), 0.5);
     const without = { ...content, balance: { ...content.balance, rewards: { ...content.balance.rewards, lateRewards: undefined } } };
     const area = content.areas.find((one) => one.minLevel <= 250 && one.maxLevel >= 250) ?? content.areas[content.areas.length - 1];
-    // The estimates (Portale, Wieże, Labirynt, the card games' gold): by the
-    // class level of the character they pay, whatever the place's level.
+    // The estimates (Wieże, Labirynt, the card games' gold, and the Portale
+    // unless their lateRewards is false, 1450 A): by the class level of the
+    // character they pay, whatever the place's level.
     for (const [level, classLevel, factor] of [[249, 249, 1], [249, 250, 0.5], [300, 249, 1], [300, 300, 0.5], [120, 260, 0.5]]) {
       const late = expectedExplorationOf(area, level, 60, content, classLevel);
       const plain = expectedExplorationOf(area, level, 60, without, classLevel);

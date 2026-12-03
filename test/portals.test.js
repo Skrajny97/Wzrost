@@ -10,12 +10,15 @@
 // each portal, also during an exploration, and their reports kept in the
 // Dziennik apart from the others; and a few stages at one tap (×5, ×10, "Do
 // oporu", 19.11.2026), each fight a single entry's, until the first loss,
-// with one report for them all.
+// with one report for them all. At the high levels (1450–1452, 3.12.2026),
+// each switched by data/portals.json alone, so each is tried both ways: the
+// whole loot from class level 250 on (lateRewards false), rarer parts on
+// higher stages (parts) and more materials every 100 stages (piecesEvery).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { createRng, encounterCombatants, encountersFor, explorationPace, portalAmount, portalArea, portalById, portalExpected, portalFight, portalLoot, portalLootText, portalNext, portalPieceOdds, portalPlaces, portalSeries, portalStage, portalSweep } from '../src/engine/index.js';
+import { createRng, encounterCombatants, encountersFor, explorationPace, portalAmount, portalArea, portalById, portalExpected, portalFight, portalLoot, portalLootText, portalNext, portalPart, portalPieceOdds, portalPlaces, portalSeries, portalStage, portalSweep } from '../src/engine/index.js';
 import { say } from '../src/engine/text.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -157,7 +160,7 @@ describe('the Portale Systemu', () => {
     assert.ok(raised > 0, 'some pieces are rarer');
     // Not only the stage's own place's creatures.
     assert.ok(fromPlaces.size >= 4, [...fromPlaces].join(', '));
-    const base = content.partsById[portal('parts').part];
+    const base = portalPart(portal('parts'), stage, content);
     let rarer = 0;
     for (let n = 0; n < 40; n++) {
       const loot = portalLoot(portal('parts'), stage, true, createRng(`p${n}`), content);
@@ -193,6 +196,115 @@ describe('the Portale Systemu', () => {
       }
       assert.ok(Math.abs(land - alone) < 1e-6, `${region.id}: ${land} vs ${alone}`);
     }
+  });
+});
+
+// A moderator at level 263, 3.12.2026: „Można by portale bardziej dostosować
+// do poziomu, bo na wysokim totalnie nic nie dają”. Each answer A of
+// 1450–1452 is switched by data/portals.json alone; each test tries it on
+// and off, whatever the data holds now.
+describe('the Portale at the high levels (1450–1452)', () => {
+  const pieces = (counts) => Object.values(counts).reduce((sum, count) => sum + count, 0);
+  const top = (odds) => ['legendary', 'mythic', 'divine'].reduce((sum, id) => sum + (odds[id] ?? 0), 0);
+
+  test('1450 A: with lateRewards false the portals pay their whole loot from class level 250 on too, a sweep as much as the page shows; with it true or absent half, as before', () => {
+    const { fromClassLevel, factor } = content.balance.rewards.lateRewards;
+    const { lateRewards, ...plain } = rules;
+    const whole = { ...content, portals: { ...plain, lateRewards: false } };
+    const halved = [
+      { ...content, portals: { ...plain, lateRewards: true } },
+      { ...content, portals: plain },
+    ];
+    for (const id of ['gold', 'wood', 'parts']) {
+      for (const stage of [100, 263, rules.maxStage]) {
+        const full = portalAmount(portal(id), stage, false, whole, 0);
+        for (const classLevel of [fromClassLevel - 1, fromClassLevel, 279, 500]) assert.equal(portalAmount(portal(id), stage, false, whole, classLevel), full, `${id} ${stage} class ${classLevel}`);
+        for (const data of halved) {
+          assert.equal(portalAmount(portal(id), stage, false, data, fromClassLevel - 1), full, `${id} ${stage}`);
+          const half = portalAmount(portal(id), stage, false, data, fromClassLevel);
+          assert.ok(Math.abs(half - full * factor) <= 1, `${id} ${stage}: ${full} → ${half}`);
+        }
+      }
+    }
+    // The moderator's portals: stage 263 at class level 279 swept for less
+    // gold than stage 200 at 231 (typical characters of levels 263 and 200),
+    // and pays more with the whole loot.
+    const gold = portal('gold');
+    assert.ok(portalAmount(gold, 263, false, halved[0], 279) < portalAmount(gold, 200, false, halved[0], 231));
+    assert.ok(portalAmount(gold, 263, false, whole, 279) > portalAmount(gold, 200, false, whole, 231));
+    // What the page shows is what a sweep, all sweeps at once and a fight's
+    // loot pay, either way.
+    for (const data of [whole, ...halved]) {
+      const shown = portalAmount(gold, 263, false, data, 279);
+      assert.equal(portalSweep('gold', 263, 'late', data, 279).gold, shown);
+      assert.equal(portalLoot(gold, 263, true, createRng('late'), data, null, 279).gold, portalAmount(gold, 263, true, data, 279));
+      assert.equal(pieces(portalSweep('parts', 263, 'late', data, 279).parts), portalAmount(portal('parts'), 263, false, data, 279));
+    }
+  });
+
+  test('1451 A: the Portal Części pays ścinki up to stage 149, rzemienie from 150 and okucia from 300, each piece now and then rarer; with ścinki alone from stage 1 the same rarities on every stage from 101 on, as before', () => {
+    const byStage = { ...portal('parts'), parts: [{ from: 1, part: 'scraps' }, { from: 150, part: 'straps' }, { from: 300, part: 'fittings' }] };
+    const scraps = { ...portal('parts'), parts: [{ from: 1, part: 'scraps' }] };
+    for (const [stage, id] of [[1, 'scraps'], [60, 'scraps'], [149, 'scraps'], [150, 'straps'], [263, 'straps'], [299, 'straps'], [300, 'fittings'], [rules.maxStage, 'fittings']]) {
+      assert.equal(portalPart(byStage, stage, content).id, id, `${stage}`);
+      assert.equal(portalPart(scraps, stage, content).id, 'scraps', `${stage}`);
+      // A piece of the stage's part, or now and then rarer, never below it.
+      const base = content.partsById[id].rarity;
+      const odds = portalPieceOdds(byStage, stage, content);
+      assert.ok(Math.abs(pieces(odds) - 1) < 1e-9, `${stage}`);
+      assert.ok(Object.keys(odds).every((rarity) => rarityIndex(rarity) >= rarityIndex(base)), `${stage}: ${JSON.stringify(odds)}`);
+      assert.ok(Object.values(odds).every((share) => share <= odds[base]), `${stage}: ${JSON.stringify(odds)}`);
+    }
+    // Legendary or rarer (bursztyn, krwawnik, gwiezdny odprysk): one piece
+    // in forty from stage 300, one in four hundred from 150; with ścinki
+    // alone one in four thousand on every stage from 101 on.
+    assert.ok(Math.abs(top(portalPieceOdds(byStage, 300, content)) - 0.025) < 1e-9);
+    assert.ok(Math.abs(top(portalPieceOdds(byStage, 150, content)) - 0.0025) < 1e-9);
+    const before = portalPieceOdds(scraps, 101, content);
+    assert.ok(Math.abs(top(before) - 0.00025) < 1e-9);
+    for (const stage of [150, 300, rules.maxStage]) {
+      const odds = portalPieceOdds(scraps, stage, content);
+      assert.deepEqual(Object.keys(odds), Object.keys(before), `${stage}`);
+      for (const [rarity, share] of Object.entries(before)) assert.ok(Math.abs(odds[rarity] - share) < 1e-12, `${stage} ${rarity}`);
+    }
+    // The loot draws them: as many pieces as portalAmount says, of the
+    // stage's part or rarer, the part itself the commonest.
+    for (const stage of [149, 150, 300]) {
+      const base = portalPart(byStage, stage, content);
+      let own = 0;
+      let all = 0;
+      for (let n = 0; n < 40; n++) {
+        const loot = portalLoot(byStage, stage, false, createRng(`czesci${stage}:${n}`), content);
+        assert.equal(pieces(loot.parts), portalAmount(byStage, stage, false, content), `${stage}`);
+        for (const [id, count] of Object.entries(loot.parts)) {
+          assert.ok(rarityIndex(content.partsById[id].rarity) >= rarityIndex(base.rarity), `${stage}: ${id}`);
+          if (id === base.id) own += count;
+          all += count;
+        }
+      }
+      assert.ok(own > all / 2, `${stage}: ${own} of ${all}`);
+    }
+  });
+
+  test('1452 A: the Portal Materiałów pays at least one more piece every piecesEvery (100) stages: stages 1–99 as before, two on 100–199, three on 200–299, up to six on stage 500; without piecesEvery one piece on every stage, as before', () => {
+    const { piecesEvery, ...plain } = portal('materials');
+    const every = { ...plain, piecesEvery: 100 };
+    // 45 minutes of an exploration leave fewer than one and a half pieces of
+    // materials on every stage, so without it a sweep paid one piece from
+    // stage 1 to 500.
+    for (let stage = 1; stage <= rules.maxStage; stage++) {
+      assert.equal(portalAmount(plain, stage, false, content), 1, `${stage}`);
+      assert.equal(portalAmount(every, stage, false, content), 1 + Math.floor(stage / 100), `${stage}`);
+    }
+    for (const [stage, least] of [[1, 1], [99, 1], [100, 2], [199, 2], [200, 3], [263, 3], [300, 4], [400, 5], [499, 5], [500, 6]]) {
+      assert.equal(portalAmount(every, stage, false, content), Math.max(least, Math.round(portalExpected(stage, content).materials)), `${stage}`);
+      // A first win pays as a sweep, whatever the class level, and the loot
+      // as many pieces.
+      assert.equal(portalAmount(every, stage, true, content, 279), portalAmount(every, stage, false, content), `${stage}`);
+      assert.equal(pieces(portalLoot(every, stage, false, createRng(`sztuki${stage}`), content).materials), least, `${stage}`);
+    }
+    // The other portals have no piecesEvery: theirs as before.
+    for (const one of rules.portals.filter((candidate) => candidate.id !== 'materials')) assert.equal(one.piecesEvery, undefined, one.id);
   });
 });
 
@@ -437,6 +549,42 @@ describe('the Portale through the API', () => {
     assert.equal((await sweep('gold')).status, 200);
   });
 
+  test('at a high class level the page shows what a sweep pays, the Portal Części with the part of each stage, and a sweep pays just that (1450–1452)', async () => {
+    // Of level 300 and class level 279: the next fights on stages 264 and
+    // 300, the sweeps on 263 and 299.
+    await set('level = 300, class_level = 279, portals = ?', JSON.stringify({ best: { gold: 263, materials: 263, parts: 299 } }));
+    const portals = (await view()).portals;
+    const of = (id) => portals.find((one) => one.id === id);
+    assert.deepEqual(
+      [of('gold').sweepLoot, of('gold').nextLoot, of('materials').sweepLoot, of('parts').sweepLoot, of('parts').nextLoot],
+      [portalAmount(portal('gold'), 263, false, content, 279), portalAmount(portal('gold'), 264, true, content, 279), portalAmount(portal('materials'), 263, false, content, 279), portalAmount(portal('parts'), 299, false, content, 279), portalAmount(portal('parts'), 300, true, content, 279)],
+    );
+    // The part names the stages pay (1451 A: rzemienie on 299, okucia from
+    // 300), none for the other portals.
+    assert.deepEqual([of('parts').sweepPart, of('parts').nextPart], [portalPart(portal('parts'), 299, content).name, portalPart(portal('parts'), 300, content).name]);
+    assert.deepEqual([of('gold').sweepPart, of('gold').nextPart, of('materials').sweepPart, of('wood').nextPart], [null, null, null, null]);
+    // A page still open from before 1451 A names one part for the whole
+    // portal: it gets the next fight's.
+    assert.deepEqual([of('parts').part, of('gold').part], [of('parts').nextPart, null]);
+    // As the data holds it: the whole gold (1450 A), three pieces of
+    // materials on stage 263 (1452 A).
+    if (rules.lateRewards === false) assert.equal(of('gold').sweepLoot, portalAmount(portal('gold'), 263, false, content));
+    if (portal('materials').piecesEvery === 100) assert.equal(of('materials').sweepLoot, 3);
+    const before = await row();
+    for (const id of ['gold', 'materials', 'parts']) assert.equal((await sweep(id)).status, 200, id);
+    const after = await row();
+    const grew = (column) => {
+      const old = JSON.parse(before[column]);
+      const now = JSON.parse(after[column]);
+      return Object.keys(now).reduce((sum, key) => sum + now[key] - (old[key] ?? 0), 0);
+    };
+    assert.deepEqual([after.gold - before.gold, grew('materials'), grew('parts')], [of('gold').sweepLoot, of('materials').sweepLoot, of('parts').sweepLoot]);
+    // The parts of the sweep's part or rarer.
+    const base = portalPart(portal('parts'), 299, content);
+    const old = JSON.parse(before.parts);
+    for (const [id, count] of Object.entries(JSON.parse(after.parts))) if (count > (old[id] ?? 0)) assert.ok(rarityIndex(content.partsById[id].rarity) >= rarityIndex(base.rarity), id);
+  });
+
   test('"Wyczyść wszystkie" uses every sweep left today in every portal with a stage won, at once, and then says there is nothing left', async () => {
     const sweepAll = () => as('POST', '/api/portals/sweep-all');
     assert.equal((await sweepAll()).data.error.code, 'no_sweeps');
@@ -576,6 +724,21 @@ describe('the Portale through the API', () => {
     assert.equal(await reportCount(), 1);
     // The next tap starts from the stage lost.
     assert.equal((await series('gold', 'five', lost - 1)).data.error.code, 'stale_stage');
+  });
+
+  test('a series at a high class level pays each stage\'s first win as the page shows it (1450 A: whole, while the portals\' lateRewards is false)', async () => {
+    // Of class level 279, far stronger than stages 1–5 even with their
+    // creatures three times as strong from class level 250 (the myth game).
+    await set('level = 300, class_level = 279, points = ?', JSON.stringify({ strength: 4000, vitality: 4000, endurance: 2000, dexterity: 1000 }));
+    assert.equal((await view()).portals.find((one) => one.id === 'gold').nextLoot, portalAmount(portal('gold'), 1, true, content, 279));
+    const before = await row();
+    const fought = await series('gold', 'five', 1);
+    assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
+    assert.equal(fought.data.report.portal.series.won, 5);
+    const paid = [1, 2, 3, 4, 5].reduce((sum, stage) => sum + portalAmount(portal('gold'), stage, true, content, 279), 0);
+    assert.equal((await row()).gold - before.gold, paid);
+    assert.equal(fought.data.report.portal.series.loot, `${paid} złota`);
+    if (rules.lateRewards === false) assert.equal(paid, goldOf(1, 5));
   });
 
   test('"Do oporu" goes up to the character\'s level, ×10 too when fewer are open; then nothing is left to fight', async () => {
