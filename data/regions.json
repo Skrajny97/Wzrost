@@ -2102,5 +2102,183 @@
         "champion": "pride"
       }
     ]
+  },
+  {
+    "id": "vyraj",
+    "land": "Prawia",
+    "name": "Wyraj",
+    "minLevel": 426,
+    "maxLevel": 450,
+    "safe": false,
+    "soon": true,
+    "description": "Kraj wiecznej wiosny w koronie Drzewa Świata, dokąd po śmierci odchodzą dusze dobrych ludzi. Rosną tu złote jabłonie, a rzeki płyną mlekiem jak w bajkach.",
+    "trait": {
+      "name": "Złote jabłka",
+      "description": "Odpoczynek między walkami przywraca o 10% więcej many.",
+      "manaRestBonus": 0.1
+    },
+    "resources": { "wood": 5, "stone": 3, "iron-ore": 2 },
+    "fightBoard": "board-vyraj",
+    "areas": [
+      {
+        "id": "vyraj-gates",
+        "name": "Wrota Wyraju",
+        "minLevel": 426,
+        "maxLevel": 430,
+        "description": "Brama z białego kamienia i złota na skraju obłoków. Przez uchylone wrota bije jasne światło, a u progu złote szale ważą każdą duszę, która tu przychodzi.",
+        "encounters": []
+      },
+      {
+        "id": "golden-orchards",
+        "name": "Złote Sady",
+        "minLevel": 431,
+        "maxLevel": 435,
+        "description": "Niskie jabłonie o złotych liściach uginają się tu od złotych jabłek. W bajkach jedno takie jabłko przywraca młodość, a wśród korzeni bije źródło żywej wody.",
+        "encounters": []
+      },
+      {
+        "id": "milk-river",
+        "name": "Mleczna Rzeka",
+        "minLevel": 436,
+        "maxLevel": 440,
+        "description": "Rzeka mleka między kisielowymi brzegami, jak w starej bajce. Płynie powoli pod gwiazdami, a przewoźnik wiezie nią dusze na drugi brzeg.",
+        "encounters": []
+      },
+      {
+        "id": "flower-hills",
+        "name": "Kwietne Wzgórza",
+        "minLevel": 441,
+        "maxLevel": 445,
+        "description": "Łagodne wzgórza pełne maków, chabrów i rumianku, z białymi brzozami na szczytach. Wiosna nie kończy się tu nigdy, a w noc Kupały kwitnie kwiat paproci.",
+        "encounters": []
+      },
+      {
+        "id": "sun-grove",
+        "name": "Słoneczny Gaj",
+        "minLevel": 446,
+        "maxLevel": 450,
+        "description": "Święty gaj brzóz i starych dębów, w którym wieczorem odpoczywa słońce. Między pniami stoi krąg starych kamieni, a złote promienie świecą tu nawet nocą.",
+        "encounters": []
+      }
+    ]
+  },
+  {
+    "id": "belobog-heaven",
+    "land": "Prawia",
+    "name": "Niebo Białoboga",
+    "minLevel": 451,
+    "maxLevel": 475,
+    "safe": false,
+    "soon": true,
+    "description": "Niebo nad koroną, przez które przebija się wierzchołek Drzewa Świata. Nigdy nie zapada tu noc, a Białobóg, przeciwieństwo Czarnoboga, liczy wszystkie szczęścia świata.",
+    "trait": {
+      "name": "Szczęście Białoboga",
+      "description": "Trafienia krytyczne zdarzają się o 5% częściej, u stworów i u postaci.",
+      "critBonus": 0.05
+    },
+    "resources": { "wood": 3, "stone": 3, "iron-ore": 4 },
+    "fightBoard": "board-belobog-heaven",
+    "areas": [
+      {
+        "id": "bright-clouds",
+        "name": "Jasne Obłoki",
+        "minLevel": 451,
+        "maxLevel": 455,
+        "description": "Białe obłoki toczą się tu jak śnieżne wzgórza, a ich szczyty złocą się w słońcu. Chodzi się po nich jak po puchu, a w dole widać koronę Drzewa Świata.",
+        "encounters": []
+      },
+      {
+        "id": "rainbow-stairs",
+        "name": "Tęczowe Schody",
+        "minLevel": 456,
+        "maxLevel": 460,
+        "description": "Tęcza, która wspina się przez chmury jak schody do nieba. Każdy stopień ma inną barwę, a w barwnym świetle łatwo o złudzenie.",
+        "encounters": []
+      },
+      {
+        "id": "eternal-dawn",
+        "name": "Wieczny Świt",
+        "minLevel": 461,
+        "maxLevel": 465,
+        "description": "Niebo, na którym świt nigdy się nie kończy. Nad morzem chmur stoi różowozłota zorza, a gwiazda poranna świeci tu przez cały dzień.",
+        "encounters": []
+      },
+      {
+        "id": "star-hearths",
+        "name": "Gwiezdne Paleniska",
+        "minLevel": 466,
+        "maxLevel": 470,
+        "description": "Kamienne paleniska na unoszących się skałach, w których białym ogniem płoną nowe gwiazdy. Iskry lecą z nich w górę i zostają na niebie.",
+        "encounters": []
+      },
+      {
+        "id": "white-city",
+        "name": "Biały Gród",
+        "minLevel": 471,
+        "maxLevel": 475,
+        "description": "Gród Białoboga na chmurach: białe częstokoły, wysokie baszty i złote dachy. Jest jak odbicie Grodu Czarnoboga z Nawii, tylko pełne światła.",
+        "encounters": []
+      }
+    ]
+  },
+  {
+    "id": "world-summit",
+    "land": "Prawia",
+    "name": "Wierzchołek Świata",
+    "minLevel": 476,
+    "maxLevel": 500,
+    "safe": false,
+    "soon": true,
+    "description": "Sam czubek Drzewa Świata, który wyrasta ponad niebo jak góra. Rodzą się tu burze, a Perun, bóg gromu, ciska stąd pioruny we wszystko, co złe.",
+    "trait": {
+      "name": "Grzmot",
+      "description": "Każdy cios ma 5% szans ogłuszyć cel, u stworów i u postaci.",
+      "stunChance": 0.05,
+      "stunLabel": "ogłuszony"
+    },
+    "resources": { "wood": 2, "stone": 4, "iron-ore": 4 },
+    "fightBoard": "board-world-summit",
+    "areas": [
+      {
+        "id": "above-the-clouds",
+        "name": "Ponad Chmurami",
+        "minLevel": 476,
+        "maxLevel": 480,
+        "description": "Ostre, ośnieżone grzbiety wyrastają tu ponad morze chmur. Powietrze jest rzadkie i zimne, a na szczytach czasem widać własny cień w tęczowym kręgu.",
+        "encounters": []
+      },
+      {
+        "id": "hailstorm",
+        "name": "Gradobicie",
+        "minLevel": 481,
+        "maxLevel": 485,
+        "description": "Skalista przełęcz, nad którą nisko wirują czarne chmury. Grad bije tu bez przerwy, a w grzmotach słychać wojenne bębny Peruna.",
+        "encounters": []
+      },
+      {
+        "id": "split-oaks",
+        "name": "Rozszczepione Dęby",
+        "minLevel": 486,
+        "maxLevel": 490,
+        "description": "Stare dęby rozłupane piorunami na pół. W ich pniach wciąż tli się żar, a w świętych gajach bogowie odprawiają tu swoje sądy.",
+        "encounters": []
+      },
+      {
+        "id": "svarog-smithy",
+        "name": "Kuźnia Swaroga",
+        "minLevel": 491,
+        "maxLevel": 495,
+        "description": "Niebiańska kuźnia Swaroga, kowala bogów. Na kowadle z czarnego kamienia wykuwa się tu pioruny, a z paleniska lecą iskry aż do gwiazd.",
+        "encounters": []
+      },
+      {
+        "id": "perun-peak",
+        "name": "Perunowy Szczyt",
+        "minLevel": 496,
+        "maxLevel": 500,
+        "description": "Najwyższy szczyt świata, a na nim olbrzymi dąb Peruna. Pioruny biją w niego bez przerwy, a sam Perun patrzy stąd na cały świat.",
+        "encounters": []
+      }
+    ]
   }
 ]

@@ -67,6 +67,13 @@
 // armour (`frontArmorMalus`: Wicher). The third, Stromizna, is the rest
 // between fights (`restMalus`: combatant.js and hunt.js).
 //
+// Prawia's lands (levels 426–500) add three more: critical blows more often
+// (`critBonus`: Szczęście Białoboga), with no number drawn of its own, and a
+// blow that lands may stun its target (`stunChance`: Grzmot), kept off by
+// Will as a creature's stun, drawing a number only where it is at work; both
+// on both sides. The third, Złote jabłka, is the rest between fights
+// (`manaRestBonus`: hunt.js).
+//
 // An evolved character (evolutions.js) brings its trait (`feat`) and the
 // evolution's skills. A stance wakes at the start of the character's move,
 // besides its blow, and lasts a few of its own moves (a frenzy, a challenge
@@ -1082,12 +1089,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     log(() => ({ t, kind: 'slow', actor: actor.id, targets: [target.id], effect: effect.name, element: effect.element, text: say(texts, 'mired', actions, { ...vars, effect: effect.name }) }));
   };
 
-  // Ogłuszenie (a creature's `stun`, Nawia): the target's Will may keep it
-  // off, as with a mire; otherwise it loses its next move.
-  const applyStun = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {Record<string, any>} */ stun, /** @type {number} */ t, /** @type {Vars} */ vars) => {
+  // Ogłuszenie (a creature's `stun`, Nawia; the place's Grzmot): the
+  // target's Will may keep it off, as with a mire; otherwise it loses its
+  // next move.
+  const applyStun = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {Record<string, any>} */ stun, /** @type {number} */ t, /** @type {Vars} */ vars, words = 'stun') => {
     if (!stops(actor, target, stun.chance)) return;
     target.next += target.interval;
-    log(() => ({ t, kind: 'stun', target: target.id, label: stun.label, hp: target.hp, text: say(texts, 'stun', actions, vars) }));
+    log(() => ({ t, kind: 'stun', target: target.id, label: stun.label, hp: target.hp, text: say(texts, words, actions, vars) }));
   };
 
   // Cisza (a creature's `silence`, Nawia): the target's Will may keep it
@@ -1526,10 +1534,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (feat) actor.struck += 1;
     // Ostrze Rdzenia and Pierwsza krew: the unit's first own blow that lands
     // is critical; Bystre oko: points more of the chance. Spokojna ręka and
-    // Krwawy znak: critical blows more often.
+    // Krwawy znak: critical blows more often; so does the place's trait
+    // (`critBonus`: Szczęście Białoboga), on both sides, with no number
+    // drawn of its own.
     const opening = Boolean(actor.openingCrit) && !actor.openedCrit && ownBlow(move);
     if (opening) actor.openedCrit = true;
-    const critBonus = (move.critBonus ?? 0) + (actor.critChance ?? 0) + (steady?.critBonus ?? 0) + (evolving ? (target.bloodMark?.crit ?? 0) : 0);
+    const critBonus = (move.critBonus ?? 0) + (actor.critChance ?? 0) + (steady?.critBonus ?? 0) + (evolving ? (target.bloodMark?.crit ?? 0) : 0) + (trait?.critBonus ?? 0);
     const critical = move.alwaysCrit || sure || Boolean(vanished) || opening || rng.chance(Math.min(1, cappedChance(actor.critRating, target.level, tuning.critCap, balance) + critBonus));
     const critFactor = critical ? tuning.critMultiplier * (feat?.critDamage ? 1 + feat.critDamage : 1) : 1;
     // A blow of several elements (Promień Żywiołów) is split between them
@@ -1750,6 +1760,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     }
     if (weapon.slow && !move.counter) applySlow(actor, target, weapon.slow, t, vars);
     if (weapon.stun && !move.counter) applyStun(actor, target, weapon.stun, t, vars);
+    // Grzmot (the place's trait `stunChance`): any blow that lands may stun
+    // the one it strikes, on both sides, unless its Will keeps it off, as a
+    // creature's stun does (an answer to a blow never stuns). Draws a number
+    // only where the trait is.
+    if (trait?.stunChance && !move.counter) applyStun(actor, target, { chance: trait.stunChance, label: trait.stunLabel }, t, vars, 'thunderStun');
     if (weapon.silence && !move.counter) applySilence(actor, target, weapon.silence, t, vars);
     // Trzęsienie ziemi stuns only the foes in the foremost row (its chance
     // drawn for them alone). The target's Will may keep the stun off once it
