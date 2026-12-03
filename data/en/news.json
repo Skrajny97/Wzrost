@@ -1788,6 +1788,10 @@
     "0.6.24": {
       "title": "Version 0.6.24",
       "body": "- Labyrinth: a party with companions where someone heals (for example a Cleric) now meets weaker creatures. The Labyrinth measures your party in a short fight, and healing made the party look much stronger than it is. Now healing counts only half in that measure. The change works right away, also in today's Labyrinth.\n- Achievements: you now claim rewards yourself with “Claim” or “Claim all”. When a reward is waiting, a yellow dot shows on Character and on the “Achievements” button. You can wear a title once you have claimed its reward."
+    },
+    "0.6.25": {
+      "title": "Version 0.6.25",
+      "body": "- The Labyrinth is much easier: all its creatures, elites and guardians too, are 60% weaker, the same for every party. A well-equipped party will now clear level 3 almost every time and the Hellish level on most days. Strong rooms stay, so keep watching the colours on the board. The change works right away, also in today's Labyrinth."
     }
   }
 }
