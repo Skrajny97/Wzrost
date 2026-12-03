@@ -1,0 +1,14 @@
+{
+  "id": "rainbow-stairs",
+  "tool": "pixellab generate-image-v2",
+  "description": "a giant staircase made of a rainbow climbing through white clouds up to the heavens, each step a soft band of colour, clouds that fill the whole square picture to its edges and corners, no circular frame, no ring, no medallion, no vignette, pixel art scene, muted palette of soft rainbow colours, cloud white and pale blue, soft light, no text, no border, no people",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

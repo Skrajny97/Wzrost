@@ -1,0 +1,14 @@
+{
+  "id": "flower-hills",
+  "tool": "pixellab generate-image-v2",
+  "description": "rolling hills covered in wild spring flowers, poppies, cornflowers and daisies, a few white birches on the hilltops, a warm spring sky, a wide landscape that fills the whole square picture to its edges and corners, no circular frame, no ring, no medallion, no vignette, pixel art scene, muted palette of meadow green, poppy red and cornflower blue, soft light, no text, no border, no people",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
