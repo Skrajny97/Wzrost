@@ -149,6 +149,20 @@ function friendStatus(row, now) {
   return row.away || row.trading || row.trade_off || row.blocked ? 'busy' : 'online';
 }
 
+// A character in a row of the Znajomi: `id` its friendship's or
+// invitation's, null for one the System suggests (none yet), and
+// `characterId` its own, for a Wymiana.
+const person = (row) => ({
+  id: row.id,
+  characterId: row.other,
+  name: row.name,
+  guildTag: row.guild_tag ?? null,
+  nameColor: nameColorOf(row.cosmetics),
+  classId: row.class_id,
+  level: row.level,
+  classLevel: row.class_level,
+});
+
 async function friendsOf(db, id, now) {
   const day = today(now);
   const { proposalSeconds, idleMinutes } = content().community.trade;
@@ -176,16 +190,6 @@ async function friendsOf(db, id, now) {
   ]);
   const sentTo = new Set(sent.results.map((row) => row.receiver_id));
   const from = new Map(waiting.results.map((row) => [row.sender_id, row.count]));
-  const person = (row) => ({
-    id: row.id,
-    characterId: row.other,
-    name: row.name,
-    guildTag: row.guild_tag ?? null,
-    nameColor: nameColorOf(row.cosmetics),
-    classId: row.class_id,
-    level: row.level,
-    classLevel: row.class_level,
-  });
   const pending = rows.results.filter((row) => row.accepted_at === null);
   const { max } = content().community.friends;
   const { claimsPerDay } = content().community.gift;
@@ -248,9 +252,11 @@ export async function relationTo(db, id, otherId, now) {
   return { state: row.character_id === id ? 'sent' : 'received', id: row.id };
 }
 
-// SQL for how many friends the character `?` has (its id bound twice), and
-// how many of its invitations wait (its id once).
-const FRIENDS = '(SELECT COUNT(*) FROM friends WHERE (character_id = ? OR friend_id = ?) AND accepted_at IS NOT NULL)';
+// SQL for how many friends a character has (`who`: the column with its id),
+// for the character `?` (its id bound twice), and how many of its
+// invitations wait (its id once).
+const friendsCount = (who) => `(SELECT COUNT(*) FROM friends WHERE (character_id = ${who} OR friend_id = ${who}) AND accepted_at IS NOT NULL)`;
+const FRIENDS = friendsCount('?');
 const SENT = '(SELECT COUNT(*) FROM friends WHERE character_id = ? AND accepted_at IS NULL)';
 
 const friendCount = (db, id) => db.prepare(`SELECT ${FRIENDS} AS count`).bind(id, id).first();
@@ -310,6 +316,68 @@ export async function inviteFriend(context) {
     throw new ApiError(409, 'full', `Masz już ${max} znajomych i zaproszeń. Usuń kogoś, żeby zaprosić nową postać.`);
   }
   return json({ ...(await friendsOf(db, character.id, context.now)), text: t('Zaproszenie wysłane. {name} przyjmie je w Znajomych.', { name: target.name }) });
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+// How many characters the draw of the Propozycje Systemu takes for each it
+// shows: those with a full list are dropped after it.
+const SUGGESTIONS_DRAWN = 3;
+
+// GET /api/friends/suggestions: { suggestions }, the Propozycje Systemu in
+// the Znajomi (1455; the author, 3.12.2026: „Dodaj funkcje proponowania
+// losowych osób z gry przez System w liście znajomych”): up to
+// friends.suggestions.count characters at random that the character may
+// invite now and that could accept. Each is one a player plays now (not set
+// aside), whose account had the game open within activeDays days
+// (users.seen_at), with the Społeczność open, of another account, neither a
+// friend nor invited either way, neither of the two players hiding the
+// other in the chat (as inviteFriend refuses) and with a free place on its
+// list. Each comes as a row of the Znajomi, with its last time online and
+// `online` while its player plays now. None while the character's own
+// friends and invitations fill its list. Nothing is kept: each call draws
+// anew. Only the draw goes over all the active players: the accounts seen
+// within the days by users_seen, the CROSS JOIN keeping them the outer loop
+// (SQLite's planner otherwise may walk every account's played character),
+// and the character each plays by characters_user; the lists are counted
+// for the few drawn, SUGGESTIONS_DRAWN times as many as shown, and the full
+// ones dropped.
+export async function friendSuggestions(context) {
+  const { session, character, db } = await requireChatter(context);
+  const { max, suggestions } = content().community.friends;
+  const own = await db.prepare(`SELECT ${FRIENDS} + ${SENT} AS count`).bind(character.id, character.id, character.id).first();
+  if (own.count >= max) return json({ suggestions: [] });
+  const rows = (
+    await db
+      .prepare(
+        `SELECT NULL AS id, c.id AS other, c.name, c.class_id, c.level, c.class_level, c.cosmetics, u.seen_at, ${guildTagSql('c.id')} AS guild_tag
+         FROM (SELECT p.id, RANDOM() AS draw FROM users a CROSS JOIN characters p ON p.user_id = a.id AND p.role = 'player'
+               WHERE a.seen_at >= ? AND a.id <> ? AND p.level >= ?
+                 AND p.id NOT IN (SELECT friend_id FROM friends WHERE character_id = ? UNION ALL SELECT character_id FROM friends WHERE friend_id = ?)
+                 AND a.id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ? UNION ALL SELECT user_id FROM chat_blocks WHERE blocked_id = ?)
+               ORDER BY draw LIMIT ?) AS drawn
+         JOIN characters c ON c.id = drawn.id JOIN users u ON u.id = c.user_id
+         WHERE ${friendsCount('c.id')} < ?
+         ORDER BY drawn.draw LIMIT ?`,
+      )
+      .bind(
+        context.now - suggestions.activeDays * DAY,
+        session.userId,
+        // The level the Społeczność opens at, as isUnlocked('community') checks.
+        content().unlocksById.community.level,
+        character.id,
+        character.id,
+        session.userId,
+        session.userId,
+        suggestions.count * SUGGESTIONS_DRAWN,
+        max,
+        suggestions.count,
+      )
+      .all()
+  ).results;
+  const { onlineSeconds } = content().community.trade;
+  return json({
+    suggestions: rows.map((row) => ({ ...person(row), lastSeen: row.seen_at, online: row.seen_at >= context.now - onlineSeconds * 1000 })),
+  });
 }
 
 // POST /api/friends/accept { id }: an invitation to this character accepted.

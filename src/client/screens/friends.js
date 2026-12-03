@@ -1,7 +1,8 @@
 // The Znajomi in the Społeczność (src/server/community.js): the Upominki
 // waiting to be collected, the invitations to accept, the friends with a
 // Wymiana to propose (trade.js) and today's Upominek to send to each, a
-// name to invite and the invitations sent. The friends stand by their
+// name to invite, the characters the System suggests to invite and the
+// invitations sent. The friends stand by their
 // level, the highest first, each with when it was last online (the author,
 // 10.11.2026: „Sortowanie listy znajomych po poziomach oraz wskazywanie u
 // każdego kiedy ostatnio był online.”). A tap on a name shows that
@@ -34,8 +35,9 @@ export function seenTag(seenAt, online) {
   return seen && h('span', { class: 'friend-seen', title: t('Ostatnio online'), text: t(SEEN[seen.unit], { count: formatNumber(seen.count) }) });
 }
 
-// A friend's: "teraz" while its dot is green or yellow.
-const seenLine = (person) => seenTag(person.lastSeen, person.status !== 'offline');
+// A friend's: "teraz" while its dot is green or yellow; a character the
+// System suggests has no dot, and "teraz" while its player plays (`online`).
+const seenLine = (person) => seenTag(person.lastSeen, person.status ? person.status !== 'offline' : Boolean(person.online));
 
 // What the Upominki collected held: "Punkty Czasu +3, Złoto +40, Drewno +5".
 export const giftText = (reward) =>
@@ -52,6 +54,11 @@ export function mountFriends(container) {
   let view = null;
   // The card „Poleć grę” (/api/referrals), asked for beside the Znajomi.
   let referral = null;
+  // The Propozycje Systemu (/api/friends/suggestions) as drawn, null until
+  // they come; whether they were asked for, and why the first ask failed.
+  let suggested = null;
+  let suggestedAsked = false;
+  let suggestedError = null;
   let gone = false;
   const body = h('div', { class: 'friends' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
 
@@ -91,7 +98,27 @@ export function mountFriends(container) {
     if (gone) return;
     view = next;
     friendsSeen(view);
-    fill(body, giftsCard(), incomingCard(), friendsCard(), inviteCard(), referralCard(), outgoingCard());
+    // The Propozycje Systemu are asked for once, when the list has room.
+    if (!suggestedAsked && !listFull()) {
+      suggestedAsked = true;
+      suggest().catch((error) => {
+        suggestedError = error.message;
+        show(view);
+      });
+    }
+    fill(body, giftsCard(), incomingCard(), friendsCard(), inviteCard(), suggestionsCard(), referralCard(), outgoingCard());
+  }
+
+  // Whether the friends and the invitations sent fill the list: then the
+  // System suggests nobody, and the server is not asked.
+  const listFull = () => view.friends.length + view.outgoing.length >= view.max;
+
+  // A new set of the Propozycje Systemu, drawn by the server.
+  async function suggest() {
+    const answer = await call('GET', '/api/friends/suggestions');
+    suggested = answer.suggestions;
+    suggestedError = null;
+    show(view);
   }
 
   // An action answered with the Znajomi anew, its words in a toast.
@@ -257,6 +284,51 @@ export function mountFriends(container) {
 
   const inviteCard = () =>
     h('section', { class: 'card', 'aria-labelledby': 'friends-invite-title' }, h('h2', { class: 'card-title', id: 'friends-invite-title', text: t('Zaproś postać') }), inviteForm);
+
+  // „Propozycje Systemu” (1455; the author, 3.12.2026: „Dodaj funkcje
+  // proponowania losowych osób z gry przez System w liście znajomych”),
+  // under „Zaproś postać”: the System's line and a few characters drawn at
+  // random each time the Znajomi open, each in a friend's row with „Zaproś”,
+  // which invites it by its name as the line above does. One invited stays
+  // in its place with „Zaproszono” (so does one invited from its card, or a
+  // friend meanwhile); „Inne propozycje” draws a new set. With the list
+  // full, one line says so instead.
+  function suggestionsCard() {
+    const words = state.content.community.suggestions.texts;
+    const invited = new Set([...view.friends, ...view.outgoing].map((person) => person.characterId));
+    const more = () =>
+      h(
+        'button',
+        { type: 'button', class: 'button button--world friends-suggestions-more', onClick: (event) => withButton(event.currentTarget, suggest) },
+        icon('dice', { size: 18 }),
+        words.more,
+      );
+    const row = (person) =>
+      h(
+        'li',
+        { class: 'friend' },
+        who(person),
+        h(
+          'div',
+          { class: 'friend-actions' },
+          invited.has(person.characterId)
+            ? h('button', { type: 'button', class: 'button button--system button--small friend-invited', disabled: true }, icon('check', { size: 16 }), words.invited)
+            : button(t('Zaproś'), act('/api/friends/invite', { name: person.name }), 'system'),
+        ),
+      );
+    let parts;
+    if (listFull()) parts = [h('p', { class: 'muted', text: t('Masz już {count} znajomych i zaproszeń. Usuń kogoś, żeby zaprosić nową postać.', { count: view.max }) })];
+    else if (suggestedError !== null) parts = [h('p', { class: 'chat-error', role: 'status', text: suggestedError }), more()];
+    else if (suggested === null) parts = [h('p', { class: 'muted', text: t('Wczytywanie…') })];
+    else if (suggested.length === 0) parts = [h('p', { class: 'muted', text: words.none })];
+    else parts = [h('p', { class: 'friends-suggestions-intro', text: words.intro }), h('ul', { class: 'friends-list' }, suggested.map(row)), more()];
+    return h(
+      'section',
+      { class: 'card friends-suggestions', 'aria-labelledby': 'friends-suggestions-title' },
+      h('h2', { class: 'card-title', id: 'friends-suggestions-title', text: words.title }),
+      parts,
+    );
+  }
 
   // „Poleć grę” (982 A with the author's note, 15.11.2026; mock-ups 985;
   // src/server/referrals.js): the player's own link to the game with

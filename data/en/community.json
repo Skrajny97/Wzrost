@@ -1,5 +1,5 @@
 {
-  "$comment": "English texts of data/community.json (src/engine/overlay.js): the sections of the Community's drop-down list, the name of the daily Gift to a friend and the Discord texts.",
+  "$comment": "English texts of data/community.json (src/engine/overlay.js): the sections of the Community's drop-down list, the System suggestions in Friends, the name of the daily Gift to a friend and the Discord texts.",
   "sections": {
     "friends": {
       "name": "Friends"
@@ -15,6 +15,17 @@
     },
     "fame": {
       "name": "Fame"
+    }
+  },
+  "friends": {
+    "suggestions": {
+      "texts": {
+        "title": "System suggestions",
+        "intro": "The System has picked a few people who played recently. Maybe one of them will become your friend?",
+        "invited": "Invited",
+        "more": "Other suggestions",
+        "none": "The System found no one right now. Check back later."
+      }
     }
   },
   "gift": {

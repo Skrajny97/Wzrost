@@ -13210,6 +13210,34 @@ button.farm-plot {
   font-size: 14px;
 }
 
+/* „Propozycje Systemu” (1455, screens/friends.js): the System's line over
+   the characters, „Zaproszono” by one invited, which waits for nothing,
+   and „Inne propozycje” under them. */
+.friends-suggestions-intro {
+  margin: 0;
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.friend-invited {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.friend-invited:disabled {
+  cursor: default;
+}
+
+.friends-suggestions-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 .friends-list {
   display: grid;
   margin: 0;

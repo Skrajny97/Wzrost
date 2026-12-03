@@ -625,6 +625,9 @@ export function publicContent() {
     community: {
       sections: game.community.sections,
       friendsMax: game.community.friends.max,
+      // The words of the Propozycje Systemu in the Znajomi (1455,
+      // screens/friends.js).
+      suggestions: { texts: game.community.friends.suggestions.texts },
       gift: { name: game.community.gift.name, claimsPerDay: game.community.gift.claimsPerDay, timePoints: game.community.gift.timePoints },
       trade: { proposalSeconds: game.community.trade.proposalSeconds, maxItems: game.community.trade.maxItems },
       // The game's Discord server: its invite link and the page's words
