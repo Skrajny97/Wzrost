@@ -26,12 +26,14 @@ import { combatModes } from './combat-modes.js';
 import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber } from './format.js';
+import { BOSS_PARTS, fxBossBlow, fxBossChest } from './game-fx.js';
+import { bossBlow } from './game-fx-plan.js';
 import { language, t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
 import { playVoice, preloadVoices } from './sound.js';
 import { call, isUnlocked, onCharacterChange, state, unlockInfo } from './state.js';
-import { foldPart, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { afterSheet, foldPart, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { itemSheet } from './screens/character.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -112,6 +114,9 @@ export function worldBossCard({ onView } = {}) {
     last = answer.attack;
     opened = null;
     show(answer);
+    // The blow on the card, once its fight's playback is closed (GAME_FX,
+    // game-fx.js).
+    const blow = () => fxBossBlow(card, bossBlow(answer.boss, answer.attack), BOSS_PARTS.worldBoss);
     // The fight played back at once, as the Bestia's, with the boss's cry
     // (data/sounds.json, voices.<sound>.cry).
     if (answer.attack.fight) {
@@ -119,7 +124,8 @@ export function worldBossCard({ onView } = {}) {
       const arena = createArena(answer.attack.fight, { autoplay: 'now' });
       const dialog = openSheet(h('h2', { class: 'sheet-title', text: answer.texts.fightTitle }), h('p', { class: 'sheet-text', text: attackText(answer.attack, answer.texts) }), arena.element);
       dialog.addEventListener('close', () => arena.stop(), { once: true });
-    }
+      afterSheet(blow);
+    } else blow();
     if (answer.attack.fell) toast(answer.texts.fell);
   }
 
@@ -129,6 +135,7 @@ export function worldBossCard({ onView } = {}) {
     opened = { text: chest.text, items: chest.items.map((item) => character.bag.find((one) => one.id === item.id) ?? item), materials: chest.materials };
     show(answer);
     toast(chest.text);
+    fxBossChest(card);
   }
 
   // A tap on the chest's item or material: its card as the bag has it now,

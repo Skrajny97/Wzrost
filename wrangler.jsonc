@@ -125,6 +125,11 @@
     // in the game from version 0.6.23, once the author accepted all their
     // clips (1456–1467).
     "GUILD_FX": "on",
+    // "on": the effects of actions in the game's other modules
+    // (src/client/game-fx.js; DECISIONS.md, "Efekty w innych modułach"): a
+    // mock-up for the author, off ("") until he accepts its clips; on for
+    // the recordings with `--var GAME_FX:on` (tools/game-fx-clips.cjs).
+    "GAME_FX": "",
     // "on": the Labirynt Systemu and the Rdzeń with its Artefakty
     // (src/server/labyrinth.js, src/server/core.js; 850–866), the Labirynt
     // tab of the Sala prób from character level 30. In the live game from
@@ -241,6 +246,9 @@
         // The effects of the Oblężenia and the Podbój, as in the game
         // (1456–1467).
         "GUILD_FX": "on",
+        // The effects of actions in the other modules: off, as in the game,
+        // until the author accepts them.
+        "GAME_FX": "",
         // The Labirynt Systemu and the Rdzeń with its Artefakty, as in the
         // game (850–866).
         "LABYRINTH": "on",

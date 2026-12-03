@@ -20,6 +20,8 @@ import { campDecorationsPart } from '../camp-decorations.js';
 import { craftTableSection, materialIcon } from '../craft-table.js';
 import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
+import { fxCampStore } from '../game-fx.js';
+import { storeEffect } from '../game-fx-plan.js';
 import { leaveView, openView } from '../history.js';
 import { t } from '../i18n.js';
 import { playSound } from '../sound.js';
@@ -252,10 +254,14 @@ function queuePanel() {
   );
 }
 
-async function collectStore(building) {
+// `from`: where its bubble stood on the screen, for the effect of the store
+// collected from there (GAME_FX, game-fx.js).
+async function collectStore(building, from = null) {
+  const had = walletEntries().find((entry) => entry.id === building.production?.resource)?.amount ?? 0;
   const { collected } = await call('POST', '/api/camp/collect', { buildingId: building.id });
   playSound('collect');
   toast(t('Zebrano: {resource} +{amount}.', { resource: resourceName(collected.resource).toLowerCase(), amount: formatNumber(collected.amount) }));
+  fxCampStore(storeEffect(collected, had), from);
 }
 
 // Asked first (the author: "Wymiana złota na zasoby w ognisku potrzebuje
@@ -504,7 +510,7 @@ function mountBoard(container, backHash) {
       entries.map((entry) =>
         h(
           'li',
-          { class: 'camp-material' },
+          { class: 'camp-material', 'data-resource': entry.id },
           resourceArt(entry.id, 24),
           h('span', { text: entry.name }),
           h('strong', { text: formatNumber(entry.amount) }),
@@ -694,7 +700,10 @@ function mountBoard(container, backHash) {
       {
         type: 'button',
         class: `camp-bubble${place === 'side' ? ' camp-bubble--side' : ''}`,
-        onClick: (event) => withButton(event.currentTarget, () => collectStore(building)),
+        onClick: (event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          return withButton(event.currentTarget, () => collectStore(building, { x: box.left + box.width / 2, y: box.top + box.height / 2 }));
+        },
       },
       resourceArt(store.resource, 14),
       amount,

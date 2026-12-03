@@ -1,9 +1,10 @@
-// What the effects of the Oblężenia's and the Podbój's actions show
-// (guild-fx.js; GUILD_FX, DECISIONS.md, "Efekty Oblężeń i Podboju:
-// makieta"), worked out from the answers before and after an action, or
-// from a siege against this device's mark of its last look at it. Plain
-// functions of their arguments: no page, no storage and no clock, so the
-// tests read them as they are (test/guild-fx.test.js).
+// What the effects of the Oblężenia's, the Podbój's and the Laboratorium's
+// actions show (guild-fx.js; GUILD_FX, DECISIONS.md, "Efekty Oblężeń i
+// Podboju" and "Efekty w innych modułach", 1), worked out from the answers
+// before and after an action, or from a siege against this device's mark
+// of its last look at it. Plain functions of their arguments: no page, no
+// storage and no clock, so the tests read them as they are
+// (test/guild-fx.test.js).
 
 // A bar's share of its whole, 0 to 1.
 export const share = (value, whole) => (whole > 0 ? Math.max(0, Math.min(1, value / whole)) : 0);
@@ -24,6 +25,45 @@ export function donationChange(before, after) {
     .filter((one) => one.added > 0);
   const built = !before.ready && Boolean(after.ready);
   return resources.length > 0 || built ? { resources, built } : null;
+}
+
+// What a donation did to a technology of the Laboratorium (`before` and
+// `after`, the technology as the answers before and after it give it:
+// { level, next: { level, cost: { gold, resource }, collected: { gold,
+// resource } } or null at its top level }; `sent`, what was donated:
+// { gold, resource }): its two bars, gold's and the resource's, each with
+// whether the donation fed it (`fed`: bits fly into it), its share before
+// and after, and what was collected of it before and after out of `need`;
+// whether the donation took the technology up a level (`raised`: each bar
+// fills to its end, then, at the next level, `anew` from nothing to what
+// was carried over) and whether to its top (`top`: no bars after it), with
+// the level now and the technology's resource (for its specks' colour).
+// Null where it changed nothing.
+export function technologyChange(before, after, sent = {}) {
+  if (!before?.next || !after) return null;
+  const raised = after.level > before.level;
+  if (!raised && !after.next) return null;
+  const bars = ['gold', 'resource'].map((kind) => {
+    const was = before.next.collected[kind];
+    const need = before.next.cost[kind];
+    const fed = (sent[kind] ?? 0) > 0;
+    if (!raised) {
+      const now = after.next.collected[kind];
+      return { kind, fed, from: share(was, need), to: share(now, need), have: { from: was, to: now }, need };
+    }
+    const next = after.next;
+    return {
+      kind,
+      fed,
+      from: share(was, need),
+      to: 1,
+      have: { from: was, to: need },
+      need,
+      anew: next ? { from: 0, to: share(next.collected[kind], next.cost[kind]), have: { from: 0, to: next.collected[kind] }, need: next.cost[kind] } : null,
+    };
+  });
+  if (!raised && !bars.some((bar) => bar.fed || bar.to !== bar.from)) return null;
+  return { bars, raised, top: !after.next, level: after.level, resource: after.resource?.id ?? null };
 }
 
 // How a siege's end or a duel for the Sala Narad came out for the side

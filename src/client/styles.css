@@ -36328,6 +36328,12 @@ button.siege-tag {
   position: relative;
 }
 
+/* A card whose words an effect stamps on from big, clipped at its sides
+   while it plays (fx-kit.js, play), so nothing widens the page. */
+.gfx-clip {
+  overflow-x: clip;
+}
+
 .gfx-layer {
   position: absolute;
   inset: 0;
@@ -36398,6 +36404,10 @@ button.siege-tag {
 
 .gfx-number--system {
   color: var(--system-text);
+}
+
+.gfx-number--gold {
+  color: var(--champion-gold);
 }
 
 .gfx-cut {

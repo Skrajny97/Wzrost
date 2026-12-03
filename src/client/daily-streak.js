@@ -11,6 +11,7 @@
 import { goldArt, timePointsArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import { fxStreak } from './game-fx.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { narratorIdle } from './narrator.js';
@@ -88,12 +89,14 @@ export function mountStreakTab(view) {
   view.append(h('div', { class: 'edge-tabs edge-tabs--left' }, tab));
 }
 
-// Today's reward taken from the window: the window and the tab anew.
+// Today's reward taken from the window: the window and the tab anew, today
+// lit there (GAME_FX, game-fx.js).
 async function take() {
   const data = await call('POST', '/api/streak');
   streak = data.streak;
   showTab();
   openStreak(streak, take);
+  fxStreak();
 }
 
 // The window from the tab, with the series as it stands now.

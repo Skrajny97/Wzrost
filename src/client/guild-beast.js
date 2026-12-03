@@ -20,10 +20,12 @@ import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
+import { BOSS_PARTS, fxBossBlow, fxBossChest } from './game-fx.js';
+import { bossBlow } from './game-fx-plan.js';
 import { language, t } from './i18n.js';
 import { openProfile } from './profile.js';
 import { call, onCharacterChange, state } from './state.js';
-import { foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { afterSheet, foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
 import { itemSheet } from './screens/character.js';
 import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
 
@@ -75,6 +77,9 @@ export function mountGuildBeast(container) {
     last = answer.attack;
     opened = null;
     show(answer);
+    // The blow on the card, once its fight's playback is closed (GAME_FX,
+    // game-fx.js).
+    const blow = () => fxBossBlow(card, bossBlow(answer.beast, answer.attack), BOSS_PARTS.beast);
     // The fight played back at once, as a report's (the author: "Po Atakuj
     // w Bestii Gildii niech pokaże się ta walka symulacja").
     if (answer.attack.fight) {
@@ -85,7 +90,8 @@ export function mountGuildBeast(container) {
         arena.element,
       );
       dialog.addEventListener('close', () => arena.stop(), { once: true });
-    }
+      afterSheet(blow);
+    } else blow();
     // The beast's fall and a card of Talia Systemu the attack left (903).
     const said = [answer.attack.fell && answer.texts.fell, ...(answer.cards ?? []).map((card) => card.text)].filter(Boolean);
     if (said.length > 0) toast(said.join(' '));
@@ -98,6 +104,7 @@ export function mountGuildBeast(container) {
     opened = { text: chest.text, item: chest.item && character.bag.find((one) => one.id === chest.item.id), materials: chest.materials };
     show(answer);
     toast(chest.text);
+    fxBossChest(card);
   }
 
   // A tap on the chest's item or material: its card as the bag has it now,

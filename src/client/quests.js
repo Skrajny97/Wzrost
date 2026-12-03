@@ -9,6 +9,8 @@
 import { dishSprite, firBranchArt, fishSprite, materialSprite, monsterSprite, resourceArt, timePointsArt } from './art.js';
 import { $, fill, h, icon, setTimer } from './dom.js';
 import { countOf, formatCountdown, formatNumber } from './format.js';
+import { fxQuestChest, fxQuestsClaimed } from './game-fx.js';
+import { claimedQuests } from './game-fx-plan.js';
 import { t } from './i18n.js';
 import { rod, roll, stopRoll } from './parchment.js';
 import { playSound } from './sound.js';
@@ -330,18 +332,26 @@ async function reroll(periodId, quest) {
   toast(t('Narrator ma dla Ciebie nowe zadanie.'));
 }
 
+// The rewards taken lit on the parchment drawn anew (GAME_FX, game-fx.js),
+// from the period as it stood before (`before`).
+const claimedFx = (periodId, before) => fxQuestsClaimed(open?.page, claimedQuests(before, state.character?.quests?.[periodId]));
+
 async function claimReward(periodId, quest) {
+  const before = state.character.quests[periodId];
   const { reward, rewards } = await call('POST', '/api/quests/claim', { period: periodId, index: quest.index });
   playSound('collect');
   if (rewards) toast(t('Nagrody za zadania: {rewards}.', { rewards: rewardsText(rewards) }));
   else toast(t('Nagroda za zadanie: {reward} +{amount}.', { reward: rewardName(reward), amount: formatNumber(reward.amount) }));
+  claimedFx(periodId, before);
 }
 
 // Every reward of the period's quests done, in one go; the chest opens on its own.
 async function claimAll(periodId) {
+  const before = state.character.quests[periodId];
   const { rewards } = await call('POST', '/api/quests/claim-all', { period: periodId });
   playSound('collect');
   toast(t('Nagrody za zadania: {rewards}.', { rewards: rewardsText(rewards) }));
+  claimedFx(periodId, before);
 }
 
 async function openChest(periodId, period) {
@@ -358,6 +368,7 @@ async function openChest(periodId, period) {
   playSound('chest');
   const inside = [chest.item && chest.item.name, chest.gold > 0 && t('{gold} złota', { gold: formatNumber(chest.gold) }), chest.timePoints > 0 && timePoints(chest.timePoints), chest.systemPoints > 0 && systemPoints(chest.systemPoints), chest.packs > 0 && cardPacks(chest.packs)];
   toast(t('Skrzynia otwarta: {inside}.', { inside: inside.filter(Boolean).join(', ') }));
+  fxQuestChest(open?.page);
 }
 
 // Opens or closes the parchment of quests; it opens on the tab with

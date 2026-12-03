@@ -12,6 +12,8 @@ import { openCompanionFor } from '../companions.js';
 import { characterLook, portraitLayers } from '../cosmetics.js';
 import { MATERIALS_HINT, materialIcon, materialSheet, materialTitle } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
+import { fxAnvil } from '../game-fx.js';
+import { anvilEffect } from '../game-fx-plan.js';
 import { askGuildButton } from '../guild-requests.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber, formatPrecise, plural, saleGold, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
@@ -2109,7 +2111,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
   if (!anvil) return null;
   const title = h('p', { class: 'compare-title', text: t('Kowadło') });
   if (anvil.level >= anvil.max) {
-    return h('div', { class: 'compare' }, title, h('p', { class: 'muted', text: t('Przedmiot ma najwyższe ulepszenie: +{max}.', { max: anvil.max }) }));
+    return h('div', { class: 'compare anvil' }, title, h('p', { class: 'muted', text: t('Przedmiot ma najwyższe ulepszenie: +{max}.', { max: anvil.max }) }));
   }
   const { next } = anvil;
   if (!next) {
@@ -2117,7 +2119,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
       anvil.cap === 0
         ? t('Zbuduj Kowadło w obozie, żeby ulepszać przedmioty.')
         : t('Kowadło na poziomie {level} ulepsza do +{level}. Rozbuduj je w obozie, żeby iść wyżej.', { level: anvil.cap });
-    return h('div', { class: 'compare' }, title, h('p', { class: 'system-hint', text: hint }), h('a', { class: 'link-button', href: '#/oboz/anvil', onClick: closeSheet, text: t('Przejdź do Kowadła') }));
+    return h('div', { class: 'compare anvil' }, title, h('p', { class: 'system-hint', text: hint }), h('a', { class: 'link-button', href: '#/oboz/anvil', onClick: closeSheet, text: t('Przejdź do Kowadła') }));
   }
   const have = Object.fromEntries(walletEntries().map((entry) => [entry.id, entry]));
   const short = Object.entries(next.cost).some(([resource, amount]) => (have[resource]?.amount ?? 0) < amount);
@@ -2183,6 +2185,9 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
         );
       }
       reopen(done, answer);
+      // The try on the card open again (GAME_FX, game-fx.js): gold, or grey
+      // dust.
+      fxAnvil(anvilEffect(done));
     });
   // Where a scroll comes from: the Systemowy Warsztat (from the level of the
   // profession the scroll opens at), and the smith in the Osada's Kuźnia
