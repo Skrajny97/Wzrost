@@ -1780,6 +1780,10 @@
     "0.6.22": {
       "title": "Version 0.6.22",
       "body": "- Labyrinth: guardians and elites can be beaten with companions again. Since 1.12 the stronger companions pushed the guardian's blows up so much that it killed a companion in one hit.\n- Now, when you go with companions, the blows of guardians and elites grow more slowly, while their HP stays the same. Without companions the Labyrinth is as it was."
+    },
+    "0.6.23": {
+      "title": "Version 0.6.23",
+      "body": "- Friends: a new “System suggestions” card. The System shows a few people who played recently. You can invite them right away or ask for other suggestions.\n- Sieges and Conquest have animations: your order, gifts to an engine, a new turn, a fallen ring, the end of a siege, strikes on the guardian, a land taken, a duel with an echo and a Conquest chest. With Animations off in Settings nothing moves."
     }
   }
 }
