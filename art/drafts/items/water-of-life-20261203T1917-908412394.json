@@ -1,0 +1,14 @@
+{
+  "id": "water-of-life",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the water of life from slavic fairy tales that brings the dead back to life: a large teardrop shaped crystal of frozen living water, pale silvery cyan and almost clear, a warm golden spark of life glowing at its heart, a tiny green sprout with two leaves growing from its tip, no bottle, no flask, no cork, no chain, no necklace, crisp dark outline, single inventory item icon",
+  "style": "src/client/art/items/thunderstone.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
