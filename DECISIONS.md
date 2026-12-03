@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Sklep Punktów Systemu tylko dla kont autora do czasu dostępu Google (0.6.19, 3.12.2026)
+
+Autor: „Ja widzę w ogóle na innym koncie niż autora też ten panel kupowania punktów systemu.. […] czy zaraz każdy nie będzie miał dostępu do niedziałającego sklepu z Punktami? albo już ma?”
+
+1. **Stan.** Płatności były włączone dla wszystkich (`PAYMENTS_FOR` puste od 1.12.2026), a sklep pokazuje się w aplikacji ze Sklepu Play z Google Play Billing. Odkąd wersja aplikacji poszła na produkcję, widzi go każdy, kto ją zainstaluje albo zaktualizuje. Konto usługi gry wciąż dostaje od Google 401 („insufficient permissions”, sprawdzenie 3.12.2026 rano), więc gra nie potwierdzi zakupu: Google pobrałby pieniądze, a gracz zobaczyłby „Google Play nie odpowiada. Spróbuj za chwilę.”.
+2. **Co by się stało z takim zakupem.** Serwer zachowuje jego token i co 10 minut sprawdza go ponownie przez 7 dni, więc Punkty przyszłyby same, gdy Google da dostęp. Zakupu nie potwierdzonego w 3 dni Google sam zwraca kupującemu.
+3. **Zmiana.** `PAYMENTS_FOR` znów „authors” (`wrangler.jsonc`): sklep z Punktami widzą tylko konta autora, a inni gracze go nie widzą (serwer odpowiada im „nie znaleziono”, a aplikacja chowa sklep). Wraca do wszystkich, gdy `tools/play-check.mjs` (przebieg „Sprawdzenie Google Play”) powie ACCESS OK i przejdzie zakup próbny autora.
+
 ## Portale na wysokich poziomach (1450–1452)
 
 Moderator (poz. 263) w czacie gry: „Można by portale bardziej dostosować do poziomu, bo na wysokim totalnie nic nie dają”. Pomiar (`tools/loot-flow.mjs`) pokazał trzy przyczyny. Autor przyjął wszystkie trzy zmiany, 1450 A, 1451 A i 1452 A (3.12.2026), bez uwag; B (bez zmian) odrzucił za każdym razem. Każdą zmianę włącza i wyłącza samo `data/portals.json`, bez zmiany kodu.

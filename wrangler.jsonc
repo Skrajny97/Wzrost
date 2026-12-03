@@ -145,8 +145,15 @@
     // found"). ("autopay", 805 D, is in the code, unused.)
     "PAYMENTS": "google-play",
     // "authors": the purchases only for the author's accounts; empty: for
-    // every player (the author: everyone at once, no stage before).
-    "PAYMENTS_FOR": "",
+    // every player (the author: everyone at once, no stage before). Back to
+    // "authors" on 3.12.2026 (version 0.6.19): the production release of the
+    // app showed the shop to every player while Google still answered the
+    // service account with 401 („insufficient permissions”), so a purchase
+    // would be charged by Google and not confirmed by the game (the author:
+    // „czy zaraz każdy nie będzie miał dostępu do niedziałającego sklepu z
+    // Punktami?”). Empty again once tools/play-check.mjs says ACCESS OK and
+    // the author's own test purchase goes through.
+    "PAYMENTS_FOR": "authors",
     // Autopay's gateway: the real one in the game.
     "AUTOPAY_HOST": "https://pay.autopay.eu"
   },
