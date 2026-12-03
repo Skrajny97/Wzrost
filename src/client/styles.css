@@ -31172,7 +31172,8 @@ button.core-socket:focus-visible {
 }
 
 /* Osiągnięcia (1030, achievements.js): one card a goal, its picture on the
-   left; a bar while under way, a tick and "Noś ten tytuł" once reached. */
+   left; a bar while under way, "Odbierz" once reached, a tick and "Noś ten
+   tytuł" once its reward is claimed. */
 .achievements {
   display: grid;
   gap: 6px;
@@ -31201,6 +31202,17 @@ button.core-socket:focus-visible {
 
 .achievement--done {
   border-color: var(--gold);
+}
+
+/* Reached, its reward waiting for "Odbierz" (3.12.2026): framed in gold and
+   lit a little, as the dot on Postać that calls to it. */
+.achievement--ready {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 12%, rgba(13, 17, 11, 0.55));
+}
+
+.achievement-claim {
+  margin-top: 4px;
 }
 
 .achievement-art {

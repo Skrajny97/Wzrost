@@ -165,9 +165,13 @@ describe('the fortune evenings of Andrzejki through the API', () => {
       [drawFortune(`andrzejki:${id}:2026-11-29:0`, rules).line, drawFortune(`andrzejki:${id}:2026-11-30:2`, rules).line],
     );
     assert.equal(told.data.andrzejki.evening.told.line, rules.fortunes[fortunes['2026-11-30'].line]);
-    // The achievement is there to take, with its title.
+    // The achievement waits to be claimed ("Odbierz", 3.12.2026), with its
+    // title.
     const achievements = await call('GET', '/api/achievements', { cookie, now: next });
-    assert.ok(achievements.data.fresh.some((one) => one.title === 'Wróżka'));
+    const fortuneTeller = achievements.data.achievements.groups.flatMap((group) => group.list).find((one) => one.title === 'Wróżka');
+    assert.deepEqual([fortuneTeller.ready, fortuneTeller.done], [true, false]);
+    const claimed = await call('POST', '/api/achievements/claim', { cookie, now: next, body: { id: fortuneTeller.id } });
+    assert.deepEqual(claimed.data.claimed.map((one) => one.title), ['Wróżka']);
   });
 
   test("an exploration begun while an omen runs keeps it with the week's effects, marked", async () => {
