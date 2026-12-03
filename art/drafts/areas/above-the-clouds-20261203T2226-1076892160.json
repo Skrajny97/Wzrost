@@ -1,0 +1,14 @@
+{
+  "id": "above-the-clouds",
+  "tool": "pixellab generate-image-v2",
+  "description": "a high mountain ridge rising above a sea of clouds, sharp snowy peaks in golden light, a dark blue sky above, centered composition for a round medallion frame, pixel art scene, muted palette of snow white, slate grey and gold, soft light, no text, no border, no people",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

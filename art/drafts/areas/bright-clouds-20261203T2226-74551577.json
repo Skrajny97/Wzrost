@@ -1,0 +1,14 @@
+{
+  "id": "bright-clouds",
+  "tool": "pixellab generate-image-v2",
+  "description": "bright white clouds high in the heavens rolling like snowy hills, golden sunlight on their tops, a deep clear blue sky above, centered composition for a round medallion frame, pixel art scene, muted palette of cloud white, pale gold and sky blue, soft light, no text, no border, no people",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

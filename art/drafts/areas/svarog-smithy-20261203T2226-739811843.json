@@ -1,0 +1,14 @@
+{
+  "id": "svarog-smithy",
+  "tool": "pixellab generate-image-v2",
+  "description": "the heavenly forge of Svarog on a mountain top, a giant anvil of black stone, a glowing furnace built into the rock, huge hammers and tongs, sparks flying into the night sky, centered composition for a round medallion frame, pixel art scene, muted palette of black stone, forge orange and gold, soft light, no text, no border, no people",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "eternal-dawn",
+  "tool": "pixellab generate-image-v2",
+  "description": "a sky where the dawn never ends, a pink and gold sunrise on the horizon above a sea of clouds, the morning star still shining, centered composition for a round medallion frame, pixel art scene, muted palette of dawn pink, gold and pale violet, soft light, no text, no border, no people",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

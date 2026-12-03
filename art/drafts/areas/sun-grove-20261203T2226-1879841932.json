@@ -1,0 +1,14 @@
+{
+  "id": "sun-grove",
+  "tool": "pixellab generate-image-v2",
+  "description": "a sacred grove of tall white birches and old oaks where the sun rests in the evening, a huge golden sun sitting low between the trunks, long golden rays through the trees, a ring of old standing stones, centered composition for a round medallion frame, pixel art scene, muted palette of warm gold, birch white and deep green, soft light, no text, no border, no people",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "perun-peak",
+  "tool": "pixellab generate-image-v2",
+  "description": "the highest peak of the world where Perun lives, a sharp mountain summit crowned with a giant ancient oak, lightning striking the oak from a black thundercloud, centered composition for a round medallion frame, pixel art scene, muted palette of storm blue, lightning white and gold, soft light, no text, no border, no people",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

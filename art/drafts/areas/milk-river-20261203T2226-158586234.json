@@ -1,0 +1,14 @@
+{
+  "id": "milk-river",
+  "tool": "pixellab generate-image-v2",
+  "description": "a slow river of white milk between banks of golden kissel from Slavic fairy tales, winding through a soft meadow under a pale starry sky, the milky way reflected in the river, centered composition for a round medallion frame, pixel art scene, muted palette of milk white, pale gold and night blue, soft light, no text, no border, no people",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

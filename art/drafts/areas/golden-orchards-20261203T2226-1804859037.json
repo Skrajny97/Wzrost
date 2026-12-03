@@ -1,0 +1,14 @@
+{
+  "id": "golden-orchards",
+  "tool": "pixellab generate-image-v2",
+  "description": "a heavenly orchard: low apple trees with golden leaves heavy with shining golden apples, soft grass with white blossoms, a small spring of clear water among the roots, centered composition for a round medallion frame, pixel art scene, muted palette of warm gold, leaf green and cream white, soft light, no text, no border, no people",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
