@@ -1,0 +1,14 @@
+{
+  "id": "board-belobog-heaven",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, top-down view straight from above of a floor of dense white clouds: soft cloud puffs, thin golden streaks of light, a few tiny stars, muted very dark palette of pearl white, pale gold and dim blue, a faint pale strip of trampled ground across the middle dividing two halves, slightly darker edges, soft even dusk light, flat ground seen from above for a dim background behind game cards, very low contrast, no standing trees, no people, no animals, no weapons, no text, no border",
+  "style": "src/client/art/boards/arena-board.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
