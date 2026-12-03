@@ -725,6 +725,7 @@ export function mountProfessions(container, { params, navigate }) {
   // `work`: the work in the genitive, "zbierania".
   function levelCard(profession, work) {
     const top = profession.xpToNext === 0;
+    const haste = Math.round((state.character?.professions?.haste ?? 0) * 1000) / 10;
     const share = top ? 100 : (profession.xp / profession.xpToNext) * 100;
     return h(
       'section',
@@ -738,6 +739,9 @@ export function mountProfessions(container, { params, navigate }) {
       h('div', { class: 'bar bar--xp', role: 'presentation' }, h('div', { class: 'bar-fill', style: { width: `${share}%` } })),
       h('p', { class: 'muted', text: top ? t('Najwyższy poziom.') : t('Do następnego poziomu: {time} {work}.', { time: formatMinutes(profession.xpToNext - profession.xp), work }) }),
       h('p', { class: 'profession-stats', text: profession.stats.map((stat) => `${stat.name} +${formatNumber(stat.bonus)}`).join(' · ') }),
+      // The guild's Mechanika: every work here ends that much sooner, the
+      // character's and the Awatar's (gracz (poz. 135), 3.12.2026).
+      haste > 0 && h('p', { class: 'muted', text: t('Mechanika Gildii: praca w profesjach trwa o {share}% krócej.', { share: formatDecimal(haste) }) }),
     );
   }
 
@@ -779,6 +783,12 @@ export function mountProfessions(container, { params, navigate }) {
   // back; `extra`, what follows them and goes on with the time (the
   // Systemowe Pole's plants), { element, update(done) }.
   function workUnderWay(activity, what, label, cancel, avatar, extra = null) {
+    // A work the guild's Mechanika ends sooner (workSpan in the engine): its
+    // time as it was chosen and as it runs, so 8 h of herbs ending in 7 h 12
+    // min is no riddle (gracz (poz. 135), 3.12.2026). A skip moves its start
+    // and end together, so their span stays the work's own.
+    const span = activity.endsAt - activity.startedAt;
+    const shorter = Math.round((1 - span / (activity.minutes * 60000)) * 1000) / 10;
     const timer = {
       activity,
       countdown: h('p', { class: 'countdown', 'aria-live': 'off' }),
@@ -798,6 +808,14 @@ export function mountProfessions(container, { params, navigate }) {
         timer.countdown,
         h('div', { class: 'bar bar--system' }, timer.progress),
         h('p', { class: 'system-hint', text: t('Raport będzie gotowy o {time}. Do tego czasu rozbuduj obóz albo sprawdź zadania.', { time: timeFormat.format(new Date(activity.endsAt)) }) }),
+        ...(shorter > 0
+          ? [
+              h('p', {
+                class: 'system-hint',
+                text: t('Mechanika Gildii skraca tę pracę o {share}%: potrwa {time} zamiast {full}.', { share: formatDecimal(shorter), time: formatMinutes(Math.round(span / 60000)), full: formatMinutes(activity.minutes) }),
+              }),
+            ]
+          : []),
       ),
       timer.skipper.element,
       cancel,

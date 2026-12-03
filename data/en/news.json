@@ -1796,6 +1796,10 @@
     "0.6.26": {
       "title": "Version 0.6.26",
       "body": "- 45 new achievements, 87 in all now. They cover every field: combat (World Boss fights and the final blow among them), lands and the Bestiary, character levels, evolutions and Cultivation, cards (card wins too), the Arena (a week's podium among them), Sieges and Conquest, Towers and the Labyrinth (the Hellish level too), trade, gold, friends and streaks. Each has its own title and reward.\n- You may have many of them already: open Character → Achievements and claim the rewards. World Boss fights, card wins, the Labyrinth's Hellish level, Siege orders and Conquest attacks count from today.\n- “Awakening” (the third form of a class) now also goes to a character in its fourth or fifth form."
+    },
+    "0.6.27": {
+      "title": "Version 0.6.27",
+      "body": "- Professions: when your guild has Mechanics in the Laboratory, each profession's level card says how much shorter work takes, and a work under way shows how long it really takes, e.g. “it takes 7 h 12 min instead of 8 h”. This goes for the character and the Avatars. Herbs, items and experience are the same as for the full time."
     }
   }
 }

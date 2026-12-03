@@ -2049,6 +2049,10 @@ export function characterView(player, now) {
     professions: professions && {
       ...professions,
       avatar: avatarView(player, now),
+      // The share sooner the Laboratorium Gildii's Mechanika ends every work
+      // of the professions (guild-lab.js, workHaste), said on their screens
+      // (gracz (poz. 135), 3.12.2026: 8 h of herbs ending in 7 h 12 min).
+      haste: player.guildBonuses?.work ?? 0,
       ...((professions.workshop || professions.jewelcrafting) && {
         storage: { items: (player.stored ?? []).map(itemOf).reverse(), toBag: Boolean(row.made_to_bag) },
       }),

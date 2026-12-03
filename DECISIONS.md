@@ -3419,6 +3419,16 @@ Moderator (poz. 263) zgłosił, że nie dostał „Odkrywcy Nawii”, choć do N
 2. Cele w oknie: „Dotrzyj do Łysogór (200. poziom klasy).”, „Dotrzyj do Nawii (275. poziom klasy).” i „Dotrzyj do Drzewa Świata (350. poziom klasy).”.
 3. Kto ma już taki poziom klasy, dostaje osiągnięcie z nagrodą przy najbliższym otwarciu okna Osiągnięć. Osiągnięcia zdobyte wcześniej poziomem postaci zostają.
 
+## Mechanika Gildii widać przy pracy w profesjach (3.12.2026, od 0.6.27)
+
+Gracz (poz. 135) zapytał na czacie, dlaczego Awatar wysłany na 8 h zbierania ziół wraca po 7 h 12 min. To Mechanika z Laboratorium Gildii (`workHaste`, `workSpan`): skraca każdą pracę w profesjach postaci i obu Awatarów, a zioła, przedmioty i doświadczenie są jak za pełny czas. Na ekranach profesji nic o tym nie mówiło. Drobna zmiana w istniejących ekranach, więc bez makiet.
+
+1. **Karta poziomu profesji** (w każdej z ośmiu profesji): pod premiami profesji, gdy gildia ma Mechanikę, stoi linijka „Mechanika Gildii: praca w profesjach trwa o 10% krócej.”, z udziałem Mechaniki tak jak w Laboratorium (np. 10,5%).
+2. **Praca w toku** (zbieranie, warzenie, wyrób, kopanie, połów, uprawa, gotowanie, jubilerstwo): w panelu Systemu, pod godziną raportu, linijka „Mechanika Gildii skraca tę pracę o 10%: potrwa 7 h 12 min zamiast 8 h.”. Liczy się ją z samej pracy (jej początku, końca i minut), więc pokazuje udział z chwili rozpoczęcia, także gdy gildia zmieni się w trakcie. Przewinięcie Punktami Czasu przesuwa początek i koniec razem, więc linijka zostaje taka sama.
+3. **API:** widok postaci ma `professions.haste` (udział Mechaniki, np. 0.1), 0 poza gildią.
+4. **Teksty** po polsku i po angielsku („Guild Mechanics: profession work takes 10% less time.”, „Guild Mechanics shortens this work by 10%: it takes 7 h 12 min instead of 8 h.”).
+5. **Sprawdzone** na zrzutach Zielarstwa z pracą w toku (gildia z Mechaniką na 10. poziomie) na 320 i 390 px oraz 1366 i 1920 px, po polsku i po angielsku: bez przewijania na boki. Test: `test/guild-lab.test.js` (widok postaci z `professions.haste` 0,1 i pracą 100 minut kończącą się po 90).
+
 ## Więcej osiągnięć w innych dziedzinach (3.12.2026, od 0.6.26)
 
 Autor: „więcej osiągnięć trzeba też zrobić różnych dziedzin bo jest sporo na Profesje a w innych dziedzinach nie ma”. Osiągnięcia weszły od razu, a ich lista jest w raporcie, tak jak przy drobniejszych osiągnięciach Profesji (20.11.2026).
