@@ -53,7 +53,7 @@ import {
 } from '../src/engine/index.js';
 import { encounterCombatants } from '../src/engine/hunt.js';
 import { GEAR_SETS, playerOf } from '../tools/difficulty-sim.mjs';
-import { findWalls, floorRate, isWall, paths } from '../tools/tower-walls.mjs';
+import { climbersData, findWalls, floorRate, isWall, paths } from '../tools/tower-walls.mjs';
 import { loadData } from '../tools/validate-data.mjs';
 import { makeClimber, strongClimber } from './helpers/climb.js';
 import { content, newCharacter } from './helpers/content.js';
@@ -195,8 +195,12 @@ describe('the endless Wieże: floors, strength and groups', () => {
 
   test('the walls\' tool finds the walls 221 and 233 by its measure, and their new groups and the floors around them are none (tools/tower-walls.mjs)', () => {
     // The tool's measure on floors 211–243 (the ordinary floors' window of
-    // both): the plain draws, then the floors as the data draws them.
-    const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
+    // both): the plain draws, then the floors as the data draws them; its
+    // climbers in the items of its TARGETS (up to Tier XII: with Tier XIII
+    // those from the 301st level win nearly every floor around, 221 and 233
+    // still more than twice as seldom, and the measure no longer sees them).
+    const measured = buildContent(climbersData(loadData()));
+    const plain = { ...measured, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
     const floors = Array.from({ length: 33 }, (_, index) => 211 + index);
     const rates = new Map(floors.map((floor) => [floor, floorRate(floor, 0, plain)]));
     const walls = findWalls(rates, plain).map((wall) => wall.floor);
