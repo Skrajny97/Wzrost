@@ -13,6 +13,7 @@
 import { itemSprite, monsterSprite, omenSprite, professionSprite, timePointsArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import { fxAchievementsClaimed } from './game-fx.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { systemPoints } from './quests.js';
@@ -70,7 +71,7 @@ function card(one, view, { wear, claim }) {
   const underWay = !one.done && !one.ready;
   return h(
     'li',
-    { class: `achievement${one.done ? ' achievement--done' : ''}${one.ready ? ' achievement--ready' : ''}` },
+    { class: `achievement${one.done ? ' achievement--done' : ''}${one.ready ? ' achievement--ready' : ''}`, 'data-achievement': one.id },
     h('span', { class: 'achievement-art' }, art(one)),
     h(
       'div',
@@ -129,6 +130,8 @@ async function claimRewards(path, body) {
     const data = await call('POST', path, body);
     redraw(data.achievements);
     announce(data);
+    // The cards claimed lit (GAME_FX, game-fx.js).
+    fxAchievementsClaimed(data.claimed?.map((one) => one.id));
   } catch (error) {
     await call('GET', '/api/achievements').then((data) => redraw(data.achievements), () => {});
     throw error;

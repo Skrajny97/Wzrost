@@ -1816,6 +1816,10 @@
     "0.6.31": {
       "title": "Version 0.6.31",
       "body": "- New animations: upgrading at the Anvil, collecting from the bubbles in the Camp, claiming quest rewards and quest chests, the reward for days in a row, attacks on the World Boss and the Guild Beast, and opening their chests. With Animations off in Settings nothing moves."
+    },
+    "0.6.32": {
+      "title": "Version 0.6.32",
+      "body": "- Achievements: claiming a reward now has an animation, like the one for quests.\n- Generous Feast: taking a calendar window's reward has an animation, like the reward for days in a row."
     }
   }
 }

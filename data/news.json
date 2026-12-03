@@ -2275,6 +2275,11 @@
       "id": "0.6.31",
       "title": "Wersja 0.6.31",
       "body": "- Nowe animacje: ulepszanie w Kowadle, zbieranie z dymków w Obozie, odbiór nagród i skrzyń za zadania, nagroda za kolejne dni, ataki na Postrach Krainy i Bestię Gildii oraz otwieranie ich skrzyń. Przy wyłączonych Animacjach w Ustawieniach nic się nie rusza."
+    },
+    {
+      "id": "0.6.32",
+      "title": "Wersja 0.6.32",
+      "body": "- Osiągnięcia: odebranie nagrody ma teraz animację, taką jak przy zadaniach.\n- Szczodre Gody: odebranie nagrody z okienka kalendarza ma animację, taką jak przy nagrodzie za kolejne dni."
     }
   ]
 }

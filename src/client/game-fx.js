@@ -14,8 +14,12 @@
 //   gold, its rewards swelling in gold specks and "Odebrano" stamped on,
 //   one after another with "Odbierz wszystkie"; the period's chest opened
 //   shaking and bursting in gold, "Otwarta" stamped on;
-// - the reward of the days in a row (daily-streak.js): today's day lit in
-//   gold, its tick stamped on and its rewards swelling;
+// - the reward of the days in a row (daily-streak.js), and a window of
+//   Szczodre Gody's calendar taken (winter-calendar.js), the same: today's
+//   day lit in gold, its tick stamped on and its rewards swelling;
+// - an achievement's reward claimed (achievements.js), as a quest's: its
+//   card lit in gold, its reward line swelling in gold specks and its tick
+//   stamped on;
 // - a blow on the Postrach Krainy (world-boss.js) or the Bestia Gildii
 //   (guild-beast.js), once its fight's playback is closed: a gold cut (a
 //   Podcięcie's two blue ones), the picture shaken, the damage rising and
@@ -24,7 +28,7 @@
 //   chests' title, what it held popping in one by one.
 // Each plays in a layer its card clips (fx-kit.js), never holds the player
 // up and never takes a tap; only where GAME_FX is on (state.content.gameFx,
-// a mock-up for the author) and the game's "Animacje" are (motion.js).
+// in the game from 0.6.31) and the game's "Animacje" are (motion.js).
 
 import { formatNumber } from './format.js';
 import {
@@ -225,10 +229,56 @@ async function chestOpened(run, layer, sparks, page, delay) {
   sparks.burst({ x: at.x, y: at.y, count: 30, colors: SPECKS.gold, angle: -Math.PI / 2, spread: Math.PI / 1.3, speed: [80, 210], life: [400, 740], sizes: [2, 3.5], gravity: 300 });
 }
 
+// --- The achievements --------------------------------------------------------
+
+// Achievements' rewards claimed (`ids`), on their window drawn anew: each
+// one's card in sight lit in turn as a quest taken is, all of them within
+// half a second, its reward line swelling in gold specks and its tick
+// stamped on. A card out of sight ("Odbierz wszystkie" with the window
+// scrolled elsewhere) plays nothing. Each card holds its own layer: the
+// window is a long list, and one layer over all of it would be a canvas as
+// tall.
+export function fxAchievementsClaimed(ids) {
+  if (!moving() || !ids?.length) return;
+  const sheet = document.querySelector('#sheet[open]');
+  if (!sheet) return;
+  const box = sheet.getBoundingClientRect();
+  const top = Math.max(box.top, 0);
+  const bottom = Math.min(box.bottom, window.innerHeight);
+  const wanted = new Set(ids);
+  const cards = [...sheet.querySelectorAll('.achievement[data-achievement]')].filter((card) => {
+    if (!wanted.has(card.dataset.achievement)) return false;
+    const at = card.getBoundingClientRect();
+    return at.bottom > top + 8 && at.top < bottom - 8;
+  });
+  const step = Math.min(110, 440 / Math.max(1, cards.length));
+  cards.forEach((card, place) => {
+    const delay = place * step;
+    play(card, { clip: true }, async ({ run, layer, sparks }) => {
+      glow(run, card, 'gold', 900, { delay });
+      sweep(run, layer, spot(card, layer), 'gold', { delay });
+      const reward = card.querySelector('.achievement-reward');
+      if (reward) {
+        swell(run, reward, 1.08, 520, { delay: delay + 80, origin: 'left center' });
+        after(run, delay + 140, () => {
+          const end = wordsEnd(reward, layer);
+          goldUp(sparks, { x: end.x / 2, y: end.y });
+          goldUp(sparks, end, 8);
+        });
+      }
+      const check = card.querySelector('.achievement-check');
+      if (check) stamp(run, check, { delay: delay + 160, from: 2.4, duration: 380 });
+      await run.wait(1100 + delay);
+    });
+  });
+}
+
 // --- The days in a row -----------------------------------------------------
 
 // Today's reward of the days in a row taken, on its window drawn anew:
-// today's day lit in gold, its tick stamped on, its rewards swelling.
+// today's day lit in gold, its tick stamped on, its rewards swelling. The
+// window of Szczodre Gody's calendar is drawn as this one (its days are
+// the same tiles), so a window of it taken plays the same.
 export function fxStreak() {
   if (!moving()) return;
   const body = document.querySelector('#sheet[open] .sheet-body');
