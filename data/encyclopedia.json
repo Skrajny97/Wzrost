@@ -22,7 +22,8 @@
     { "name": "Tier IX", "classLevel": 175, "upTo": 275 },
     { "name": "Tier X", "classLevel": 200, "upTo": 350 },
     { "name": "Tier XI", "classLevel": 225, "upTo": 425 },
-    { "name": "Tier XII", "classLevel": 250, "upTo": 500 }
+    { "name": "Tier XII", "classLevel": 250, "upTo": 500 },
+    { "name": "Tier XIII", "classLevel": 500, "upTo": 575 }
   ],
   "chests": [
     { "gold": 50, "timePoints": 5, "systemPoints": 2 },
@@ -36,7 +37,8 @@
     { "gold": 97658, "timePoints": 90, "systemPoints": 100 },
     { "gold": 244145, "timePoints": 100, "systemPoints": 100 },
     { "gold": 610363, "timePoints": 110, "systemPoints": 100 },
-    { "gold": 1525908, "timePoints": 120, "systemPoints": 100 }
+    { "gold": 1525908, "timePoints": 120, "systemPoints": 100 },
+    { "gold": 3814770, "timePoints": 130, "systemPoints": 100 }
   ],
   "milestones": {
     "potions": [4, 8, 12, 16, 20, 24, 28, 31],
@@ -53,6 +55,7 @@
     "tierLevels": ["poziomy {from}–{to}"],
     "itemDrop": ["Wyprawy: wypada od regionu {area} (poz. {levels})."],
     "itemDropAny": ["Wyprawy: wypada w każdym regionie."],
+    "itemDropNone": ["Wyprawy: jeszcze nie wypada w żadnym regionie."],
     "itemClasses": ["Dla klas: {classes}."],
     "itemClass": ["Dla klasy: {classes}."],
     "itemAnyClass": ["Dla każdej klasy."],

@@ -1,5 +1,5 @@
 {
-  "$comment": "English texts of data/item-bases.json, by the base's id (src/engine/overlay.js): every base, Tiers I–XII, with the attack of a weapon.",
+  "$comment": "English texts of data/item-bases.json, by the base's id (src/engine/overlay.js): every base, Tiers I–XIII, with the attack of a weapon.",
   "sword": {
     "name": "Sword",
     "attackName": "Slash"
@@ -46,6 +46,10 @@
   },
   "arkona-sword": {
     "name": "Sword of Arkona",
+    "attackName": "Slash"
+  },
+  "wolodyjowski-sabre": {
+    "name": "Wołodyjowski's Sabre",
     "attackName": "Slash"
   },
   "axe": {
@@ -96,6 +100,10 @@
     "name": "Siemowit's Axe",
     "attackName": "Chop"
   },
+  "volot-axe": {
+    "name": "Axe of the Volots",
+    "attackName": "Chop"
+  },
   "dagger": {
     "name": "Dagger",
     "attackName": "Stab"
@@ -142,6 +150,10 @@
   },
   "chernobog-dagger": {
     "name": "Chernobog's Dagger",
+    "attackName": "Stab"
+  },
+  "madej-dagger": {
+    "name": "Madej's Dagger",
     "attackName": "Stab"
   },
   "bow": {
@@ -192,6 +204,10 @@
     "name": "Khors's Bow",
     "attackName": "Shot"
   },
+  "polel-bow": {
+    "name": "Polel's Bow",
+    "attackName": "Shot"
+  },
   "staff": {
     "name": "Staff",
     "attackName": "Elemental Bolt"
@@ -238,6 +254,10 @@
   },
   "rod-staff": {
     "name": "Rod's Staff",
+    "attackName": "Elemental Bolt"
+  },
+  "jarilo-staff": {
+    "name": "Jarilo's Staff",
     "attackName": "Elemental Bolt"
   },
   "aspergillum": {
@@ -288,6 +308,10 @@
     "name": "Sigismund Bell",
     "attackName": "Sacred Bolt"
   },
+  "kalisz-chalice": {
+    "name": "Kalisz Chalice",
+    "attackName": "Sacred Bolt"
+  },
   "shield": {
     "name": "Shield"
   },
@@ -323,6 +347,9 @@
   },
   "belobog-shield": {
     "name": "Belobog's Shield"
+  },
+  "vineta-shield": {
+    "name": "Shield of Vineta"
   },
   "quiver": {
     "name": "Quiver"
@@ -360,6 +387,9 @@
   "vyraj-quiver": {
     "name": "Quiver of Vyraj"
   },
+  "lisowczyk-quiver": {
+    "name": "Lisowczyk's Quiver"
+  },
   "misericorde": {
     "name": "Misericorde"
   },
@@ -395,6 +425,9 @@
   },
   "boruta-claw": {
     "name": "Boruta's Claw"
+  },
+  "jungingen-misericorde": {
+    "name": "Jungingen's Misericorde"
   },
   "focus": {
     "name": "Focus"
@@ -432,6 +465,9 @@
   "rozhanitsy-spindle": {
     "name": "Spindle of the Rozhanitsy"
   },
+  "kadlubek-chronicle": {
+    "name": "Kadłubek's Chronicle"
+  },
   "hood": {
     "name": "Hood"
   },
@@ -467,6 +503,9 @@
   },
   "volkhv-hood": {
     "name": "Volkhv's Hood"
+  },
+  "liczyrzepa-hood": {
+    "name": "Liczyrzepa's Hood"
   },
   "helmet": {
     "name": "Helmet"
@@ -504,6 +543,9 @@
   "wrymouth-helmet": {
     "name": "Wrymouth's Helmet"
   },
+  "varna-helmet": {
+    "name": "Helmet of Varna"
+  },
   "tunic": {
     "name": "Tunic"
   },
@@ -539,6 +581,9 @@
   },
   "wernyhora-kaftan": {
     "name": "Wernyhora's Kaftan"
+  },
+  "sabala-serdak": {
+    "name": "Sabała's Highland Vest"
   },
   "chainmail": {
     "name": "Chainmail"
@@ -576,6 +621,9 @@
   "bathory-armor": {
     "name": "Báthory's Armour"
   },
+  "chodkiewicz-armor": {
+    "name": "Chodkiewicz's Armour"
+  },
   "robe": {
     "name": "Robe"
   },
@@ -611,6 +659,9 @@
   },
   "vila-robe": {
     "name": "Vila's Robe"
+  },
+  "white-lady-robe": {
+    "name": "White Lady's Robe"
   },
   "cowl": {
     "name": "Cowl"
@@ -648,6 +699,9 @@
   "piast-crown": {
     "name": "Crown of the Piasts"
   },
+  "otto-diadem": {
+    "name": "Otto's Diadem"
+  },
   "surplice": {
     "name": "Surplice"
   },
@@ -683,6 +737,9 @@
   },
   "saint-florian-chasuble": {
     "name": "Saint Florian's Chasuble"
+  },
+  "kordecki-habit": {
+    "name": "Kordecki's Habit"
   },
   "gloves": {
     "name": "Gloves"
@@ -720,6 +777,9 @@
   "kmicic-gloves": {
     "name": "Kmicic's Gloves"
   },
+  "podbipieta-gloves": {
+    "name": "Podbipięta's Gauntlets"
+  },
   "boots": {
     "name": "Boots"
   },
@@ -755,6 +815,9 @@
   },
   "pozvizd-boots": {
     "name": "Pozvizd's Boots"
+  },
+  "ondraszek-boots": {
+    "name": "Ondraszek's Boots"
   },
   "amulet": {
     "name": "Amulet"
@@ -792,6 +855,9 @@
   "dzidzilela-necklace": {
     "name": "Dzidzilela's Necklace"
   },
+  "switezianka-necklace": {
+    "name": "Świtezianka's Necklace"
+  },
   "ring": {
     "name": "Ring"
   },
@@ -828,6 +894,9 @@
   "snake-king-ring": {
     "name": "Snake King's Ring"
   },
+  "halszka-ring": {
+    "name": "Halszka's Ring"
+  },
   "talisman": {
     "name": "Talisman"
   },
@@ -863,5 +932,8 @@
   },
   "thunderstone": {
     "name": "Thunderstone"
+  },
+  "water-of-life": {
+    "name": "Water of Life"
   }
 }

@@ -45,9 +45,9 @@ describe('the Encyklopedia in the engine', () => {
     assert.deepEqual(mergeDiscoveries({ 'item:sword': 2, 'herb:comfrey': 1 }, held), held);
   });
 
-  test('items come in twelve tiers by the class level they are worn from, each with a set for every class and one with the accessories', () => {
+  test('items come in thirteen tiers by the class level they are worn from, each with a set for every class and one with the accessories', () => {
     const sets = itemSets(content);
-    assert.equal(sets.length, 72);
+    assert.equal(sets.length, 78);
     assert.deepEqual(
       sets.filter((set) => set.tier === 0).map((set) => [set.name, set.bases.length]),
       [
@@ -76,6 +76,8 @@ describe('the Encyklopedia in the engine', () => {
     // i XII przedmiotów”).
     assert.deepEqual(sets.find((set) => set.id === 'items:11:warrior').bases.slice(0, 3), ['rugievit-sword', 'janosik-ciupaga', 'jarovit-shield']);
     assert.deepEqual(sets.find((set) => set.id === 'items:12:warrior').bases.slice(0, 3), ['arkona-sword', 'siemowit-axe', 'belobog-shield']);
+    // Tier XIII, from class level 500 (DECISIONS.md, „Tier XIII przedmiotów”).
+    assert.deepEqual(sets.find((set) => set.id === 'items:13:warrior').bases.slice(0, 3), ['wolodyjowski-sabre', 'volot-axe', 'vineta-shield']);
     const covered = new Set(sets.flatMap((set) => set.bases));
     assert.equal(covered.size, content.bases.length);
   });
@@ -318,7 +320,7 @@ describe('the Encyklopedia in the engine', () => {
   test('Tiers XI and XII: their items from class levels 225 and 250 with a set for every class and the accessories, their chests, their patterns at the professions\' last level since the World Tree\'s lands (1246 A), and the materials of the creatures above levels 350 and 425', () => {
     const levels = { level: 360, classLevel: 250, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
-    const [eleventh, twelfth] = view.items.tiers.slice(-2);
+    const [eleventh, twelfth] = ['Tier XI', 'Tier XII'].map((name) => view.items.tiers.find((tier) => tier.name === name));
     assert.deepEqual([eleventh.name, eleventh.range, eleventh.current, eleventh.entries.length], ['Tier XI', 'od 225. poziomu klasy', false, 22]);
     assert.deepEqual([twelfth.name, twelfth.range, twelfth.current, twelfth.entries.length], ['Tier XII', 'od 250. poziomu klasy', true, 22]);
     assert.deepEqual(
@@ -376,6 +378,52 @@ describe('the Encyklopedia in the engine', () => {
     assert.ok(eleventhMaterials.entries.every((entry) => entry.id !== 'hut-claw'));
     assert.deepEqual([twelfthMaterials.name, twelfthMaterials.range, twelfthMaterials.current], ['Tier XII', 'poziomy 426–500', false]);
     assert.deepEqual(twelfthMaterials.entries.map((entry) => entry.id), ['shield-bug-plate', 'ladybird-elytron', 'comet-shard', 'lightning-spark', 'golden-mask-shard']);
+  });
+
+  // Tier XIII (DECISIONS.md, „Tier XIII przedmiotów”): from class level 500
+  // (the author, 3.12.2026). No place reaches it yet (the lands end at 425),
+  // and the Warsztat and the Szlifiernia make no pattern of it until its
+  // lands come, as Tier X before the Nawia (1086.0 A). The materials, potions
+  // and herbs keep their tiers by level (Tier XII up to 500), so Tier XIII
+  // shows only among the items.
+  test('Tier XIII: its items from class level 500 with a set for every class and the accessories and its chest; no exploration drops it and no profession makes it yet, and no tier of its own among the materials', () => {
+    const levels = { level: 500, classLevel: 500, professions: {} };
+    const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
+    const [twelfth, thirteenth] = view.items.tiers.slice(-2);
+    assert.deepEqual([twelfth.name, twelfth.current], ['Tier XII', false]);
+    assert.deepEqual([thirteenth.name, thirteenth.range, thirteenth.current, thirteenth.entries.length], ['Tier XIII', 'od 500. poziomu klasy', true, 22]);
+    const below = encyclopediaView({ discovered: {}, claimed: [], met: [], levels: { level: 499, classLevel: 499, professions: {} } }, content).items.tiers.slice(-2);
+    assert.deepEqual(below.map((tier) => tier.current), [true, false]);
+    assert.deepEqual(
+      thirteenth.sets.map((set) => [set.name, set.bases]),
+      [
+        ['Wojownik', ['wolodyjowski-sabre', 'volot-axe', 'vineta-shield', 'varna-helmet', 'chodkiewicz-armor']],
+        ['Łucznik', ['polel-bow', 'lisowczyk-quiver', 'liczyrzepa-hood', 'sabala-serdak']],
+        ['Mag', ['jarilo-staff', 'kadlubek-chronicle', 'liczyrzepa-hood', 'white-lady-robe']],
+        ['Kleryk', ['kalisz-chalice', 'vineta-shield', 'kadlubek-chronicle', 'otto-diadem', 'kordecki-habit']],
+        ['Cień', ['madej-dagger', 'jungingen-misericorde', 'liczyrzepa-hood', 'sabala-serdak']],
+        ['Dodatki', ['podbipieta-gloves', 'ondraszek-boots', 'switezianka-necklace', 'halszka-ring', 'water-of-life']],
+      ],
+    );
+    // Tier XII's gold x2.5, Punkty Czasu 10 more, Punkty Systemu at most 100.
+    for (const set of thirteenth.sets) assert.deepEqual(set.chest, { gold: 3814770, timePoints: 130, systemPoints: 100 }, set.name);
+    const warrior = itemSets(content).find((set) => set.id === 'items:13:warrior');
+    const found = Object.fromEntries(warrior.bases.map((id) => [`item:${id}`, 1]));
+    assert.deepEqual(encyclopediaChest('items:13:warrior', found, [], content).chest, { gold: 3814770, timePoints: 130, systemPoints: 100 });
+    assert.deepEqual(thirteenth.entries.find((entry) => entry.id === 'wolodyjowski-sabre').sources, [
+      'Wyprawy: jeszcze nie wypada w żadnym regionie.',
+      'Dla klas: Wojownik, Wielki Inkwizytor, Pogromca Demonów, Mściciel Niebios, Miecz Niebios.',
+      'Założysz od 500. poziomu klasy.',
+    ]);
+    assert.deepEqual(thirteenth.entries.find((entry) => entry.id === 'water-of-life').sources, [
+      'Wyprawy: jeszcze nie wypada w żadnym regionie.',
+      'Dla każdej klasy.',
+      'Założysz od 500. poziomu klasy.',
+    ]);
+    assert.ok(thirteenth.entries.every((entry) => !entry.craft && !entry.sources.some((line) => /^(Warsztat|Szlifiernia)/.test(line))));
+    // Tier XII still drops from its place: Zaklęty Dwór (246–250).
+    assert.equal(twelfth.entries.find((entry) => entry.id === 'arkona-sword').sources[0], 'Wyprawy: wypada od regionu Zaklęty Dwór (poz. 246–250).');
+    for (const tab of [view.materials, view.potions, view.herbs, view.minerals]) assert.ok(tab.tiers.every((tier) => tier.name !== 'Tier XIII'));
   });
 
   test('a full set opens the chest of its tier, a count of discoveries its own chest in turn, each once', () => {
