@@ -24,6 +24,8 @@ import { conquestArt, cropSprite, fishSprite, goldArt, herbSprite, materialSprit
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatDecimal, formatMinutes, formatNumber, plural } from './format.js';
+import { fxConquestChest, fxConquestTerritory, fxPlace, guildFxOn } from './guild-fx.js';
+import { duelEffect, strikeEffect } from './guild-fx-plan.js';
 import { attackChoice, classDayPart, undercutsPart } from './guild-strike.js';
 import { t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
@@ -122,11 +124,16 @@ export function mountConquest(container) {
   let opened = null;
   // A fight played back now, stopped when the part goes.
   let watching = null;
+  // The effect of the last strike or duel (GUILD_FX, guild-fx.js), waiting
+  // for its territory to show again after the fight's playback.
+  let pending = null;
   // The map's picture, made once, so a new answer does not blink it.
   const art = conquestArt(rules.art);
   const ground = art && h('img', { class: 'conquest-map-ground', src: art, alt: '', decoding: 'async', draggable: 'false' });
 
   const copiesOf = (kindId) => view.territories.filter((territory) => territory.kind === kindId).sort((a, b) => a.copy - b.copy);
+  // A territory's place among the copies of its kind, as its part draws them.
+  const copyIndex = (territory) => copiesOf(territory.kind).findIndex((one) => one.id === territory.id);
   const ownOf = (kindId) => view.territories.some((territory) => territory.kind === kindId && territory.holder?.own);
   const held = () => view.guild?.held ?? 0;
 
@@ -199,13 +206,21 @@ export function mountConquest(container) {
 
   // A Cios or a Podcięcie (`kind`) on a free territory's guardian.
   async function attack(territory, kind) {
+    // The guardian's bar before the strike, for its effect (GUILD_FX).
+    const before = guildFxOn() && territory.guardian ? { hp: territory.guardian.hp, maxHp: territory.guardian.maxHp } : null;
     const answer = await act(() => call('POST', '/api/guild/conquest/attack', { territory: territory.id, kind }));
     checkGuildTodo({ now: true });
     show(answer.conquest);
     const { attack: done } = answer;
     const line = [done.text, done.boostsText, done.kind === 'undercut' && view.strike?.texts.undercut.undercutDone].filter(Boolean).join(' ');
-    if (done.fight) playFight(texts.fightTitle, line, done.fight, territory.kind);
-    else toast(line);
+    const effect = before && { ...strikeEffect(before, done), kindId: territory.kind, copy: copyIndex(territory) };
+    if (done.fight) {
+      playFight(texts.fightTitle, line, done.fight, territory.kind);
+      if (effect) afterFight(effect);
+    } else {
+      toast(line);
+      if (effect) showEffect(effect);
+    }
   }
 
   // A duel with a defender's echo.
@@ -214,6 +229,10 @@ export function mountConquest(container) {
     checkGuildTodo({ now: true });
     show(answer.conquest);
     playFight(filled(texts.duelTitle, { name: echo.name }), answer.duel.text, answer.duel.fight, territory.kind);
+    if (guildFxOn()) {
+      const after = view.territories.find((one) => one.id === territory.id);
+      afterFight({ ...duelEffect(answer.duel), kindId: territory.kind, copy: copyIndex(territory), echo: after ? after.defenders.findIndex((one) => one.id === echo.id) : -1 });
+    }
   }
 
   // A chest of a hold opened.
@@ -223,6 +242,48 @@ export function mountConquest(container) {
     opened = answer.chest.text;
     show(answer.conquest);
     toast(answer.chest.text);
+    // The chest bursting with what it held (GUILD_FX).
+    fxConquestChest(root, answer.chest.goods);
+  }
+
+  // --- The effects (GUILD_FX, guild-fx.js) -----------------------------------
+
+  // A strike's or a duel's effect, played once its territory shows again:
+  // back from the fight's playback on a phone (openTerritory), else once
+  // the playback closes, in the panel on a computer showing its territory
+  // or on the territory's place on the map.
+  function afterFight(effect) {
+    pending = effect;
+    afterSheet(() => {
+      if (pending !== effect || gone) return;
+      if (desktopLayout() && shown === effect.kindId) playPending(effect.kindId, panel);
+      else {
+        pending = null;
+        fxPlace(root, effect.kindId, effect.kind === 'capture' ? 'gold' : 'hit');
+      }
+    });
+  }
+
+  // "Zajmij" (no fight): the territory shown anew with its effect, on a
+  // phone in its sheet again.
+  function showEffect(effect) {
+    pending = effect;
+    if (!desktopLayout()) openTerritory(effect.kindId);
+    else if (shown === effect.kindId) playPending(effect.kindId, panel);
+    else pending = null;
+  }
+
+  // The effect waiting for the territory `kindId`, played in `where` (its
+  // sheet or the panel); a territory taken lights its place on the map too,
+  // on a phone once its sheet closes.
+  function playPending(kindId, where) {
+    if (pending?.kindId !== kindId) return;
+    const effect = pending;
+    pending = null;
+    fxConquestTerritory(where, effect);
+    if (effect.kind !== 'capture') return;
+    if (desktopLayout()) fxPlace(root, kindId, 'gold');
+    else afterSheet(() => !gone && fxPlace(root, kindId, 'gold'));
   }
 
   // --- The board --------------------------------------------------------
@@ -601,7 +662,8 @@ export function mountConquest(container) {
   // a sheet over the page.
   function openTerritory(kindId) {
     if (!desktopLayout()) {
-      openSheet(territoryPart(kindId));
+      const sheet = openSheet(territoryPart(kindId));
+      playPending(kindId, sheet);
       return;
     }
     showPanel(kindId);
@@ -609,6 +671,7 @@ export function mountConquest(container) {
     const bar = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
     const top = panel.getBoundingClientRect().top;
     if (top < bar) window.scrollBy(0, top - bar - 12);
+    playPending(kindId, panel);
   }
 
   function render() {
