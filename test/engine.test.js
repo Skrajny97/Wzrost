@@ -389,7 +389,7 @@ describe('items', () => {
       const before = content.bases
         .filter((other) => (other.family ?? other.id) === base.family && (other.classLevel ?? 1) < base.classLevel)
         .reduce((best, other) => ((other.classLevel ?? 1) > (best.classLevel ?? 1) ? other : best));
-      assert.ok([10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 300].includes(base.classLevel), base.id);
+      assert.ok([10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 500].includes(base.classLevel), base.id);
       // At most 60% above the first base's (Tier XIII: x1.60, rounded up to
       // hundredths; Tier XII: x1.55; Tier XI: x1.50; Tier X: x1.45).
       assert.ok(base[key[base.kind]] > before[key[base.kind]] && base[key[base.kind]] <= Math.ceil(first[key[base.kind]] * 160 - 1e-9) / 100, base.id);
@@ -406,11 +406,11 @@ describe('items', () => {
     }
   });
 
-  test('every category has bases from class levels 10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250 and 300, dropping from those levels', () => {
+  test('every category has bases from class levels 10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250 and 500, dropping from those levels', () => {
     const firsts = content.bases.filter((base) => !base.family);
     for (const first of firsts) {
       const levels = content.bases.filter((base) => base.family === first.id).map((base) => base.classLevel);
-      assert.deepEqual(levels, [10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 300], first.id);
+      assert.deepEqual(levels, [10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 500], first.id);
     }
     assert.equal(canUse('saber', 'warrior', content, 24), false);
     assert.equal(canUse('saber', 'warrior', content, 25), true);
@@ -446,10 +446,10 @@ describe('items', () => {
     assert.equal(canUse('arkona-sword', 'warrior', content, 250), true);
     assert.equal(canUse('arkona-sword', 'mage', content, 250), false);
     // Tier XIII (DECISIONS.md, „Tier XIII przedmiotów”): the Szabla
-    // Wołodyjowskiego from class level 300.
-    assert.equal(canUse('wolodyjowski-sabre', 'warrior', content, 299), false);
-    assert.equal(canUse('wolodyjowski-sabre', 'warrior', content, 300), true);
-    assert.equal(canUse('wolodyjowski-sabre', 'mage', content, 300), false);
+    // Wołodyjowskiego from class level 500.
+    assert.equal(canUse('wolodyjowski-sabre', 'warrior', content, 499), false);
+    assert.equal(canUse('wolodyjowski-sabre', 'warrior', content, 500), true);
+    assert.equal(canUse('wolodyjowski-sabre', 'mage', content, 500), false);
     assert.equal(canUse('self-swinging-sword', 'mage', content, 150), false);
     const rng = createRng('trzecie-bazy');
     const swords = (maxClassLevel) => {
@@ -481,9 +481,9 @@ describe('items', () => {
     // 246–250, the last place of Jodłowa Puszcza).
     assert.ok(!swords(224).includes('rugievit-sword') && swords(225).includes('rugievit-sword'));
     assert.ok(!swords(249).includes('arkona-sword') && swords(250).includes('arkona-sword'));
-    // The Szabla Wołodyjowskiego from 300 (Brama Nawii, 296–300, the last
-    // place of Mgliste Bagna Nawii).
-    assert.ok(!swords(299).includes('wolodyjowski-sabre') && swords(300).includes('wolodyjowski-sabre'));
+    // The Szabla Wołodyjowskiego from 500, by the class level alone for now:
+    // no place reaches it yet (the last, Najwyższa Gałąź, ends at 425).
+    assert.ok(!swords(499).includes('wolodyjowski-sabre') && swords(500).includes('wolodyjowski-sabre'));
   });
 
   // The author's 570 A and 665: Tier VI from class level 100, one base in
@@ -683,15 +683,15 @@ describe('items', () => {
     }
   });
 
-  // Tier XIII (DECISIONS.md, „Tier XIII przedmiotów”): the author's plan of
-  // 3.12.2026, Tier XIII from class level 300, Tier XIV from 400 and Tier XV
-  // at 500, by the rule of the Tiers before it: the first base's factor
-  // x1.60, rounded up to hundredths, and the bonus from one above Tier XII's
-  // best up to half again it, rounded down; all else as the family's Tier XII
-  // base has it.
-  test('Tier XIII follows the Tier rule from class level 300: the first base\'s factor x1.60 rounded up to hundredths, the bonus from one above Tier XII\'s best up to half again it, rounded down', () => {
+  // Tier XIII (DECISIONS.md, „Tier XIII przedmiotów”): from class level 500
+  // (the author, 3.12.2026: first from 300, then at 500, so that it upsets no
+  // balance below it), by the rule of the Tiers before it: the first base's
+  // factor x1.60, rounded up to hundredths, and the bonus from one above Tier
+  // XII's best up to half again it, rounded down; all else as the family's
+  // Tier XII base has it.
+  test('Tier XIII follows the Tier rule from class level 500: the first base\'s factor x1.60 rounded up to hundredths, the bonus from one above Tier XII\'s best up to half again it, rounded down', () => {
     const key = { weapon: 'damageFactor', armor: 'armorFactor', implicit: 'statFactor' };
-    const thirteenth = content.bases.filter((base) => base.classLevel === 300);
+    const thirteenth = content.bases.filter((base) => base.classLevel === 500);
     assert.deepEqual(
       thirteenth.map((base) => base.name),
       [
@@ -716,12 +716,12 @@ describe('items', () => {
     assert.deepEqual([content.basesById['wolodyjowski-sabre'].damageFactor, content.basesById['wolodyjowski-sabre'].bonus], [1.92, { min: 914, max: 1369 }]);
     assert.deepEqual([content.basesById['madej-dagger'].damageFactor, content.basesById['madej-dagger'].bonus], [1.36, { min: 658, max: 985 }]);
     // The weakest piece of each beats the best of Tier XII at the level it
-    // drops from, and up to 500.
+    // is worn from, the 500th.
     const number = (item) => (item.damage ? (item.damage.min + item.damage.max) / 2 : item.armor ?? item.implicit.value);
     const rng = createRng('trzynasty-tier');
     const rolls = (baseId, level) => Array.from({ length: 24 }, () => number(generateItem({ baseId, level }, rng, content)));
     for (const base of thirteenth) {
-      for (const level of [300, 400, 500]) {
+      for (const level of [500]) {
         const weakest = Math.min(...rolls(base.id, level));
         const best = Math.max(...rolls(twelfth(base).id, level));
         assert.ok(weakest > best, `${base.id} at level ${level}: ${weakest} against ${twelfth(base).id} ${best}`);
@@ -792,8 +792,8 @@ describe('items', () => {
   });
 
   // Tiers XI and XII the same way, from 225 and from 250, and Tier XIII
-  // from 300 (a character of level 310).
-  test('Tiers XI, XII and XIII from class levels 225, 250 and 300 in the weekly chest, from the wandering trader, in the Salon Gier and in the chests of the Bestia, the Wyprawa and the war of the guilds', () => {
+  // from 500 (a character of level 500).
+  test('Tiers XI, XII and XIII from class levels 225, 250 and 500 in the weekly chest, from the wandering trader, in the Salon Gier and in the chests of the Bestia, the Wyprawa and the war of the guilds', () => {
     const sourcesAt = (level, seed) => {
       const beast = guildBeast({ seed, levels: [level] }, content);
       const route = guildExpedition({ levels: [level] }, content);
@@ -814,8 +814,8 @@ describe('items', () => {
       };
     };
     const at260 = sourcesAt(260, 'jedenasty');
-    const at310 = sourcesAt(310, 'trzynasty');
-    for (const [tierLevel, sources] of [[225, at260], [250, at260], [300, at310]]) {
+    const at500 = sourcesAt(500, 'trzynasty');
+    for (const [tierLevel, sources] of [[225, at260], [250, at260], [500, at500]]) {
       const tier = new Set(content.bases.filter((base) => base.classLevel === tierLevel).map((base) => base.id));
       for (const [name, draw] of Object.entries(sources)) {
         const found = (classLevel) =>

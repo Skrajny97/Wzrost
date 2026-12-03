@@ -20,9 +20,7 @@
 // strength; `seeds` fights each, each with another draw of its gear, with
 // the Encyklopedia's trophies of the floor's creatures whose land its level
 // has reached. The floor's rate is the share of those fights won, its group
-// as the plain draw gives it (no reroll), whatever the data says. The
-// climbers wear the items the TARGETS were measured with (TARGETS_ITEMS):
-// with a later Tier they would be stronger than their level's median climb.
+// as the plain draw gives it (no reroll), whatever the data says.
 //
 // A wall (isWall): won at most RATIO (a third) as often as the median floor
 // of its kind around it (WINDOWS: the ordinary floors 10 floors either side,
@@ -57,19 +55,6 @@ export const TARGETS = [
   [400, 292],
   [500, 323],
 ];
-// The item bases the TARGETS were measured with (2.12.2026): those of a
-// class level up to TARGETS_ITEMS, Tier XII the last. A later Tier (XIII
-// from class level 300, 3.12.2026) makes the realistic player from the
-// 301st level stronger than the TARGETS say: the climbers of the floors
-// above some 220 win nearly every floor around, and the walls fade from the
-// measure (DECISIONS.md, „Tier XIII przedmiotów (3.12.2026)”). To be raised
-// once the TARGETS are measured anew with the later Tiers.
-export const TARGETS_ITEMS = 250;
-
-// The game's data as the climbers know it: without the item bases of a
-// class level above TARGETS_ITEMS.
-export const climbersData = (raw) => ({ ...raw, 'item-bases': raw['item-bases'].filter((base) => (base.classLevel ?? 0) <= TARGETS_ITEMS) });
-
 export const MARGIN = 5;
 export const RATIO = 1 / 3;
 export const ALPHA = 0.001;
@@ -233,7 +218,7 @@ async function main() {
   const to = option('to', 450);
   const seeds = option('seeds', SEEDS);
   const threads = option('threads', Math.max(1, Math.min(8, os.cpus().length)));
-  const content = engine.buildContent(climbersData(loadData()));
+  const content = engine.buildContent(loadData());
   const floors = Array.from({ length: to }, (_, index) => index + 1);
   const plain = await measure(
     floors.map((floor) => ({ floor, draw: 0 })),
@@ -280,7 +265,7 @@ async function main() {
 if (isMainThread) {
   if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
 } else {
-  const content = engine.buildContent(climbersData(loadData()));
+  const content = engine.buildContent(loadData());
   parentPort.on('message', (job) => {
     if (job === null) process.exit(0);
     parentPort.postMessage({ floor: job.floor, draw: job.draw, rate: floorRate(job.floor, job.draw, content, workerData.seeds) });

@@ -437,7 +437,11 @@ function itemEntry(base, discovered, content, maker) {
     slotId: base.slot,
     rarity: best > 0 ? content.rarities[best - 1].id : null,
     sources: [
-      area ? text(content, 'itemDrop', { area: area.name, levels: levels(area.minLevel, area.maxLevel) }) : text(content, 'itemDropAny'),
+      area
+        ? text(content, 'itemDrop', { area: area.name, levels: levels(area.minLevel, area.maxLevel) })
+        : // A Tier above the last place (Tier XIII from class level 500, while
+          // the lands end at 425) drops on no exploration yet.
+          text(content, classLevel > 1 ? 'itemDropNone' : 'itemDropAny'),
       classes ? text(content, wearing.length > 1 ? 'itemClasses' : 'itemClass', { classes: names }) : text(content, 'itemAnyClass'),
       notFor && text(content, 'itemNotFor', { classes: notFor }),
       classLevel > 1 && text(content, 'itemWear', { level: classLevel }),

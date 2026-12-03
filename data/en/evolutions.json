@@ -552,7 +552,7 @@
       "description": "The stars obey this bow. When an arrow flies, a whole constellation shoots along with it.",
       "trait": {
         "name": "Seven Stars",
-        "text": "Critical hits deal 80% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%."
+        "text": "Critical hits deal 100% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%."
       }
     },
     "perun-son": {

@@ -23,7 +23,7 @@
     { "name": "Tier X", "classLevel": 200, "upTo": 350 },
     { "name": "Tier XI", "classLevel": 225, "upTo": 425 },
     { "name": "Tier XII", "classLevel": 250, "upTo": 500 },
-    { "name": "Tier XIII", "classLevel": 300, "upTo": 575 }
+    { "name": "Tier XIII", "classLevel": 500, "upTo": 575 }
   ],
   "chests": [
     { "gold": 50, "timePoints": 5, "systemPoints": 2 },
@@ -55,6 +55,7 @@
     "tierLevels": ["poziomy {from}–{to}"],
     "itemDrop": ["Wyprawy: wypada od regionu {area} (poz. {levels})."],
     "itemDropAny": ["Wyprawy: wypada w każdym regionie."],
+    "itemDropNone": ["Wyprawy: jeszcze nie wypada w żadnym regionie."],
     "itemClasses": ["Dla klas: {classes}."],
     "itemClass": ["Dla klasy: {classes}."],
     "itemAnyClass": ["Dla każdej klasy."],

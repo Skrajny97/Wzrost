@@ -76,7 +76,7 @@ describe('the Encyklopedia in the engine', () => {
     // i XII przedmiotów”).
     assert.deepEqual(sets.find((set) => set.id === 'items:11:warrior').bases.slice(0, 3), ['rugievit-sword', 'janosik-ciupaga', 'jarovit-shield']);
     assert.deepEqual(sets.find((set) => set.id === 'items:12:warrior').bases.slice(0, 3), ['arkona-sword', 'siemowit-axe', 'belobog-shield']);
-    // Tier XIII, from class level 300 (DECISIONS.md, „Tier XIII przedmiotów”).
+    // Tier XIII, from class level 500 (DECISIONS.md, „Tier XIII przedmiotów”).
     assert.deepEqual(sets.find((set) => set.id === 'items:13:warrior').bases.slice(0, 3), ['wolodyjowski-sabre', 'volot-axe', 'vineta-shield']);
     const covered = new Set(sets.flatMap((set) => set.bases));
     assert.equal(covered.size, content.bases.length);
@@ -380,19 +380,20 @@ describe('the Encyklopedia in the engine', () => {
     assert.deepEqual(twelfthMaterials.entries.map((entry) => entry.id), ['shield-bug-plate', 'ladybird-elytron', 'comet-shard', 'lightning-spark', 'golden-mask-shard']);
   });
 
-  // Tier XIII (DECISIONS.md, „Tier XIII przedmiotów”): the author's plan of
-  // 3.12.2026, from class level 300 (Tier XIV from 400, Tier XV at 500). Its
-  // items drop from Brama Nawii (296–300), the last place of Mgliste Bagna
-  // Nawii, and the Warsztat and the Szlifiernia know its patterns from their
-  // last level, the 200th, as Tiers XI and XII (1246 A). The materials,
-  // potions and herbs keep their tiers by level (Tier XII up to 500), so
-  // Tier XIII shows only among the items.
-  test('Tier XIII: its items from class level 300 with a set for every class and the accessories, its chest, its patterns at the professions\' last level, and no tier of its own among the materials', () => {
-    const levels = { level: 310, classLevel: 300, professions: {} };
+  // Tier XIII (DECISIONS.md, „Tier XIII przedmiotów”): from class level 500
+  // (the author, 3.12.2026). No place reaches it yet (the lands end at 425),
+  // and the Warsztat and the Szlifiernia make no pattern of it until its
+  // lands come, as Tier X before the Nawia (1086.0 A). The materials, potions
+  // and herbs keep their tiers by level (Tier XII up to 500), so Tier XIII
+  // shows only among the items.
+  test('Tier XIII: its items from class level 500 with a set for every class and the accessories and its chest; no exploration drops it and no profession makes it yet, and no tier of its own among the materials', () => {
+    const levels = { level: 500, classLevel: 500, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const [twelfth, thirteenth] = view.items.tiers.slice(-2);
     assert.deepEqual([twelfth.name, twelfth.current], ['Tier XII', false]);
-    assert.deepEqual([thirteenth.name, thirteenth.range, thirteenth.current, thirteenth.entries.length], ['Tier XIII', 'od 300. poziomu klasy', true, 22]);
+    assert.deepEqual([thirteenth.name, thirteenth.range, thirteenth.current, thirteenth.entries.length], ['Tier XIII', 'od 500. poziomu klasy', true, 22]);
+    const below = encyclopediaView({ discovered: {}, claimed: [], met: [], levels: { level: 499, classLevel: 499, professions: {} } }, content).items.tiers.slice(-2);
+    assert.deepEqual(below.map((tier) => tier.current), [true, false]);
     assert.deepEqual(
       thirteenth.sets.map((set) => [set.name, set.bases]),
       [
@@ -410,18 +411,18 @@ describe('the Encyklopedia in the engine', () => {
     const found = Object.fromEntries(warrior.bases.map((id) => [`item:${id}`, 1]));
     assert.deepEqual(encyclopediaChest('items:13:warrior', found, [], content).chest, { gold: 3814770, timePoints: 130, systemPoints: 100 });
     assert.deepEqual(thirteenth.entries.find((entry) => entry.id === 'wolodyjowski-sabre').sources, [
-      'Wyprawy: wypada od regionu Brama Nawii (poz. 296–300).',
+      'Wyprawy: jeszcze nie wypada w żadnym regionie.',
       'Dla klas: Wojownik, Wielki Inkwizytor, Pogromca Demonów, Mściciel Niebios, Miecz Niebios.',
-      'Założysz od 300. poziomu klasy.',
-      'Warsztat: wzór od 200. poziomu Rzemiosła.',
+      'Założysz od 500. poziomu klasy.',
     ]);
     assert.deepEqual(thirteenth.entries.find((entry) => entry.id === 'water-of-life').sources, [
-      'Wyprawy: wypada od regionu Brama Nawii (poz. 296–300).',
+      'Wyprawy: jeszcze nie wypada w żadnym regionie.',
       'Dla każdej klasy.',
-      'Założysz od 300. poziomu klasy.',
-      'Szlifiernia: wzór od 200. poziomu Jubilerstwa.',
+      'Założysz od 500. poziomu klasy.',
     ]);
-    assert.ok(thirteenth.entries.every((entry) => entry.craft && entry.sources.some((line) => /^(Warsztat|Szlifiernia): wzór od 200\. poziomu /.test(line))));
+    assert.ok(thirteenth.entries.every((entry) => !entry.craft && !entry.sources.some((line) => /^(Warsztat|Szlifiernia)/.test(line))));
+    // Tier XII still drops from its place: Zaklęty Dwór (246–250).
+    assert.equal(twelfth.entries.find((entry) => entry.id === 'arkona-sword').sources[0], 'Wyprawy: wypada od regionu Zaklęty Dwór (poz. 246–250).');
     for (const tab of [view.materials, view.potions, view.herbs, view.minerals]) assert.ok(tab.tiers.every((tier) => tier.name !== 'Tier XIII'));
   });
 

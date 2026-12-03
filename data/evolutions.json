@@ -707,7 +707,7 @@
       "nameFemale": "Pani Gwiazd",
       "description": "Gwiazdy słuchają tego łuku. Gdy strzała leci, cały gwiazdozbiór strzela razem z nią.",
       "growth": { "dexterity": 6, "perception": 3, "vitality": 4 },
-      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 80% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%.", "kind": "coldBlood", "params": { "critDamage": 0.8, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4 } },
+      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%.", "kind": "coldBlood", "params": { "critDamage": 1.0, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4 } },
       "skills": ["comet", "constellation"]
     },
     {

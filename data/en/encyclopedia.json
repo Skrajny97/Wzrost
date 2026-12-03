@@ -86,6 +86,9 @@
     "itemDropAny": [
       "Explorations: drops in every region."
     ],
+    "itemDropNone": [
+      "Explorations: doesn't drop in any region yet."
+    ],
     "itemClasses": [
       "For classes: {classes}."
     ],
