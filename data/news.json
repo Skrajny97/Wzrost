@@ -2290,6 +2290,11 @@
       "id": "0.6.34",
       "title": "Wersja 0.6.34",
       "body": "- Tier XIII przedmiotów: 22 nowe przedmioty od 500. poziomu klasy, po jednym w każdej rodzinie, m.in. Szabla Wołodyjowskiego, Łuk Polela, Tarcza Winety, Szata Białej Damy i Żywa woda.\n- Postaciom z klasą na 500. poziomie dają je skrzynia tygodniowa, handlarz, Salon Gier, Wieże, Bestia, Wyprawa Gildii i wojna gildii. Na wyprawach zaczną wypadać, a ich wzory dojdą do Rzemiosła i Jubilerstwa, gdy przyjdzie kolejna kraina (poz. 426–500).\n- Encyklopedia pokazuje Tier XIII z zestawami i skrzynią za pełny zestaw."
+    },
+    {
+      "id": "0.6.35",
+      "title": "Wersja 0.6.35",
+      "body": "- Arena, Karty: rywalem może być teraz każdy gracz od poziomu Areny, także taki, który nigdy nie grał w karty. Broni się swoją talią, a gdy jej nie ułożył, najlepszymi kartami ze swojej kolekcji i talii startowej. Rywali do wyboru będzie więc więcej.\n- W pojedynkach na Arenie tak było już wcześniej: każdy gracz od poziomu Areny broni się swoim obecnym ekwipunkiem."
     }
   ]
 }

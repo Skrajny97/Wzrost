@@ -1828,6 +1828,10 @@
     "0.6.34": {
       "title": "Version 0.6.34",
       "body": "- Tier XIII items: 22 new items from class level 500, one in every family, among them Wołodyjowski's Sabre, Polel's Bow, the Shield of Vineta, the White Lady's Robe and the Water of Life.\n- For characters whose class is at level 500, the weekly chest, the trader, the Games Parlour, the Towers, the Beast, the Guild Expedition and the guild war give them. They will start dropping on explorations, and their patterns will come to Crafting and Jewelcrafting, when the next land (level 426–500) arrives.\n- The Encyclopedia shows Tier XIII with its sets and the chest for a full set."
+    },
+    "0.6.35": {
+      "title": "Version 0.6.35",
+      "body": "- Arena, Cards: any player from the Arena's level can now be your rival, even one who has never played cards. They defend with their deck, or, without one, with the best cards of their collection and the starter deck. So there will be more rivals to choose from.\n- In the Arena's duels it already worked this way: every player from the Arena's level defends with their current gear."
     }
   }
 }

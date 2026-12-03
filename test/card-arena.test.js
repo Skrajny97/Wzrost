@@ -37,6 +37,7 @@ import {
   cardType,
   deckStrength,
   deckTypeCounts,
+  defenceDeck,
   drawCardRivals,
   heroSkill,
   hostTier,
@@ -379,27 +380,54 @@ describe('the Karty of the Arena through the API', () => {
     assert.equal(await first('SELECT rating FROM arena_ratings WHERE character_id = ? AND rating <> 1000', ala.id), null);
   });
 
-  test("rivals are other accounts' characters at the Arena's level with a deck, each with its deck's strength and stakes", async () => {
+  test("rivals are other accounts' characters at the Arena's level, with a deck or none, each with its deck's strength and stakes", async () => {
     await call('POST', '/api/character', { cookie: ala.cookie, body: { name: 'Alicja', classId: 'archer', appearance: 'female' } });
     await run("UPDATE characters SET level = 30, class_level = 30, tutorial = NULL WHERE name = 'Alicja'");
     await call('POST', '/api/cards/starter', { cookie: ala.cookie });
+    // Cezary never played cards (the author, 3.12.2026: „Niech automatycznie
+    // sie tam wyswietlają i bronią choćby defaultową talią”).
     await player('kartycezary', 'Cezary', 'archer', 30, { deck: false });
     // Darek's deck taken at the Salon's level, then below the Arena's.
     await player('kartydarek', 'Darek', 'archer', 30);
     await run("UPDATE characters SET level = 10, class_level = 10 WHERE name = 'Darek'");
     const alicja = await first("SELECT id FROM characters WHERE name = 'Alicja'");
     const view = await look({ ...ala, id: alicja.id });
-    assert.deepEqual(view.rivals.map((rival) => rival.name), ['Bolek']);
-    const rival = view.rivals[0];
+    assert.deepEqual(view.rivals.map((rival) => rival.name), ['Bolek', 'Cezary']);
+    const [rival, cezary] = view.rivals;
     assert.equal(rival.className, content.classesById.mage.name);
     assert.equal(rival.strength, deckStrength(starter(), content));
     assert.deepEqual(rival.stakes, cardRatingStakes(1000, 1000, content).attacker);
     assert.equal(rival.skill, heroSkill('mage', 0, content).name);
-    // Bolek may meet both of Ala's characters, the one aside too.
-    assert.deepEqual((await look(bolek)).rivals.map((one) => one.name).sort(), ['Ala', 'Alicja']);
-    // One not offered cannot be played.
-    const cezary = await first("SELECT id FROM characters WHERE name = 'Cezary'");
-    assert.equal((await play(bolek, cezary.id)).data.error.code, 'gone');
+    // Cezary defends with the starter deck, his hero card his class's.
+    assert.equal(cezary.strength, deckStrength(starter(), content));
+    assert.equal(cezary.skill, heroSkill('archer', 0, content).name);
+    // Bolek may meet both of Ala's characters, the one aside too, and Cezary.
+    assert.deepEqual((await look(bolek)).rivals.map((one) => one.name).sort(), ['Ala', 'Alicja', 'Cezary']);
+    // One not offered cannot be played: Darek, below the Arena's level.
+    const darek = await first("SELECT id FROM characters WHERE name = 'Darek'");
+    assert.equal((await play(bolek, darek.id)).data.error.code, 'gone');
+  });
+
+  test('a rival with no deck defends with the best of its collection and the starter deck, at its levels', async () => {
+    const cezary = await player('kartycezary', 'Cezary', 'archer', 30, { deck: false });
+    // A strong card of Siła from an exploration, three copies, and no deck.
+    await run("INSERT INTO cards (character_id, monster_id, copies, created_at) VALUES (?, 'octopus', 3, 0)", cezary.id);
+    const collection = new Map([['octopus', 3]]);
+    const deck = defenceDeck(collection, content);
+    assert.ok(deck.some((card) => card.id === 'octopus' && card.level === cardLevel(3, content)));
+    assert.equal(deck.length, content.cards.deckSize);
+    const offered = (await look(ala)).rivals.find((one) => one.name === 'Cezary');
+    assert.equal(offered.strength, deckStrength(deck, content));
+    const started = await play(ala, cezary.id);
+    assert.equal(started.status, 200, JSON.stringify(started.data).slice(0, 300));
+    const state = await stateOf(ala);
+    assert.deepEqual(
+      state.foe.cards.map((card) => [card.id, card.level]).sort(),
+      deck.map((card) => [card.id, card.level]).sort(),
+    );
+    assert.deepEqual(state.foe.effects ?? [], []);
+    // Its deck stays its own business: none is saved for it.
+    assert.equal(await first('SELECT cards FROM card_decks WHERE character_id = ?', cezary.id), null);
   });
 
   test("a match against the rival's saved deck, at its levels, with its hero: the rival's cards laid first, its state never shown", async () => {
