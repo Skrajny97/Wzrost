@@ -1,0 +1,14 @@
+{
+  "id": "kadlubek-chronicle",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the chronicle of wincenty kadlubek, the medieval bishop who wrote down the legends of poland: a thick closed book lying still, bound in boards of pale oak wood with dark iron corners and an iron clasp, a small white eagle on a red shield in the middle of the front board, a simple clean bold shape with few details and nothing around it, single inventory item icon",
+  "style": "src/client/art/items/sendivogius-book.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

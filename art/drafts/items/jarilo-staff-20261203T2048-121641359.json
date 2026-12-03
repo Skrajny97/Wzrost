@@ -1,0 +1,14 @@
+{
+  "id": "jarilo-staff",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the staff of jarilo, the slavic god of spring and the young sun: a slim straight staff of pale golden wood, crowned with one big round golden sun with short thick rays, two small green leaves just under the sun, a simple clean bold shape with few details and nothing around it, diagonal, single inventory item icon",
+  "style": "src/client/art/items/rod-staff.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
