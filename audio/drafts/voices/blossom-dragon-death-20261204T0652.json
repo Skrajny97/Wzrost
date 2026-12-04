@@ -1,0 +1,13 @@
+{
+  "id": "blossom-dragon-death",
+  "payload": {
+    "text": "a majestic dragon gives a long fading roar that sinks into a low rumbling growl and a soft whoosh of fire going out, no words, video game monster death sound, close up, dry, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/blossom-dragon-death-20261204T0652-0.mp3",
+    "audio/drafts/voices/blossom-dragon-death-20261204T0652-1.mp3"
+  ],
+  "credits": 56
+}

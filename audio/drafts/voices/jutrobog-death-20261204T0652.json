@@ -1,0 +1,13 @@
+{
+  "id": "jutrobog-death",
+  "payload": {
+    "text": "a mighty god of the dawn gives a long deep agonized groan that fades into a soft shimmering hum, no words, video game monster death sound, close up, dry, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/jutrobog-death-20261204T0652-0.mp3",
+    "audio/drafts/voices/jutrobog-death-20261204T0652-1.mp3"
+  ],
+  "credits": 52
+}

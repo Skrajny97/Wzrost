@@ -1,0 +1,13 @@
+{
+  "id": "kupala-hurt",
+  "payload": {
+    "text": "a wild young fire god gives a sharp angry shout of pain over crackling flames, no words, video game monster hurt sound, close up, dry, no music",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/kupala-hurt-20261204T0652-0.mp3",
+    "audio/drafts/voices/kupala-hurt-20261204T0652-1.mp3"
+  ],
+  "credits": 20
+}

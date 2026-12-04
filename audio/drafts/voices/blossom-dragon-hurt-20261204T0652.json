@@ -1,0 +1,13 @@
+{
+  "id": "blossom-dragon-hurt",
+  "payload": {
+    "text": "a majestic dragon gives a sharp roaring snarl of pain with a crackle of fire, no words, video game monster hurt sound, close up, dry, no music",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/blossom-dragon-hurt-20261204T0652-0.mp3",
+    "audio/drafts/voices/blossom-dragon-hurt-20261204T0652-1.mp3"
+  ],
+  "credits": 24
+}

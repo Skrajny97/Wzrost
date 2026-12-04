@@ -1,0 +1,13 @@
+{
+  "id": "vyraj-herald-death",
+  "payload": {
+    "text": "an angelic herald gives a long anguished cry that breaks and fades away, ending with a faint broken horn note, no words, video game monster death sound, close up, dry, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/vyraj-herald-death-20261204T0652-0.mp3",
+    "audio/drafts/voices/vyraj-herald-death-20261204T0652-1.mp3"
+  ],
+  "credits": 56
+}
