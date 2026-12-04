@@ -1267,7 +1267,8 @@
       "death": { "files": ["audio/sfx/scales-of-truth-death-1.mp3", "audio/sfx/scales-of-truth-death-2.mp3"], "gain": 0.7 }
     },
     "vyraj-herald": {
-      "hurt": { "files": ["audio/sfx/vyraj-herald-hurt-1.mp3"], "gain": 0.6 }
+      "hurt": { "files": ["audio/sfx/vyraj-herald-hurt-1.mp3", "audio/sfx/vyraj-herald-hurt-2.mp3", "audio/sfx/vyraj-herald-hurt-3.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/vyraj-herald-death-1.mp3", "audio/sfx/vyraj-herald-death-2.mp3"], "gain": 0.7 }
     },
     "tsar-maiden": {
       "hurt": { "files": ["audio/sfx/tsar-maiden-hurt-1.mp3", "audio/sfx/tsar-maiden-hurt-2.mp3"], "gain": 0.6 },
@@ -1300,6 +1301,10 @@
     "lada": {
       "hurt": { "files": ["audio/sfx/lada-hurt-1.mp3", "audio/sfx/lada-hurt-2.mp3"], "gain": 0.6 },
       "death": { "files": ["audio/sfx/lada-death-1.mp3", "audio/sfx/lada-death-2.mp3"], "gain": 0.7 }
+    },
+    "blossom-dragon": {
+      "hurt": { "files": ["audio/sfx/blossom-dragon-hurt-1.mp3", "audio/sfx/blossom-dragon-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/blossom-dragon-death-1.mp3", "audio/sfx/blossom-dragon-death-2.mp3"], "gain": 0.7 }
     },
     "dazhbog": {
       "hurt": { "files": ["audio/sfx/dazhbog-hurt-1.mp3", "audio/sfx/dazhbog-hurt-2.mp3"], "gain": 0.6 },
@@ -1350,7 +1355,8 @@
       "death": { "files": ["audio/sfx/sun-chariot-death-1.mp3", "audio/sfx/sun-chariot-death-2.mp3"], "gain": 0.7 }
     },
     "jutrobog": {
-      "hurt": { "files": ["audio/sfx/jutrobog-hurt-1.mp3"], "gain": 0.6 }
+      "hurt": { "files": ["audio/sfx/jutrobog-hurt-1.mp3", "audio/sfx/jutrobog-hurt-2.mp3", "audio/sfx/jutrobog-hurt-3.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/jutrobog-death-1.mp3", "audio/sfx/jutrobog-death-2.mp3"], "gain": 0.7 }
     },
     "aurora": {
       "hurt": { "files": ["audio/sfx/aurora-hurt-1.mp3", "audio/sfx/aurora-hurt-2.mp3"], "gain": 0.6 },
@@ -1419,6 +1425,10 @@
     "prove": {
       "hurt": { "files": ["audio/sfx/prove-hurt-1.mp3", "audio/sfx/prove-hurt-2.mp3"], "gain": 0.6 },
       "death": { "files": ["audio/sfx/prove-death-1.mp3", "audio/sfx/prove-death-2.mp3"], "gain": 0.7 }
+    },
+    "kupala": {
+      "hurt": { "files": ["audio/sfx/kupala-hurt-1.mp3", "audio/sfx/kupala-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/kupala-death-1.mp3", "audio/sfx/kupala-death-2.mp3"], "gain": 0.7 }
     },
     "bronze-sentinel": {
       "hurt": { "files": ["audio/sfx/bronze-sentinel-hurt-1.mp3", "audio/sfx/bronze-sentinel-hurt-2.mp3"], "gain": 0.6 },

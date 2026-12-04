@@ -439,7 +439,7 @@ export const SPRITES = {
       'golden-mask-shard',
       // Prawia (426–500), as the author chose them (1480).
       'polkan-pennant', 'weight-of-truth', 'horn-mouthpiece', 'maiden-pearl', 'living-water-drop', 'soulwing-wing', 'ferryman-lantern', 'golden-fish-scale', 'stardust', 'twins-spearhead',
-      'lada-petal', 'dazhbog-ray', 'ring-of-suns', 'pupil-of-day', 'blossoming-bowstring', 'golden-mane-flame', 'jarovit-shield-rim', 'stribog-breath', 'captured-sunbeam', 'prism-shard',
+      'lada-petal', 'blossom-scale', 'dazhbog-ray', 'ring-of-suns', 'pupil-of-day', 'blossoming-bowstring', 'golden-mane-flame', 'jarovit-shield-rim', 'stribog-breath', 'captured-sunbeam', 'prism-shard',
       'coloured-glass', 'illusory-shimmer', 'sun-wheel-spoke', 'dawn-key', 'aurora-strand', 'sphere-hoop', 'sharp-star', 'silver-arrow', 'golden-roof-tile', 'radegast-axe-blade',
       'looking-glass-shard', 'rainbow-scale', 'omen-horn', 'mace-spike', 'spectre-glory', 'star-map', 'retainer-scale', 'rain-flower', 'storm-drumhead', 'giant-armband',
       'sacred-oak-leaf', 'burning-wreath', 'bronze-rivet', 'samosek-crossguard', 'living-gold-nugget', 'banner-scrap', 'seven-sword-belt', 'vila-hair', 'svyatogor-link', 'triglav-blindfold',
