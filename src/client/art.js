@@ -75,8 +75,8 @@ export const SPRITES = {
       'hesitation', 'hailstone', 'flying-carpet', 'thunder-arrow', 'bush-cricket', 'chameleon', 'oak-leaf', 'sleepwalker', 'glowworm', 'moon-halo', 'shield-bug', 'ladybird',
       'comet', 'ball-lightning', 'pride',
       'wb-whale-fish', 'wb-svarozhich', 'wb-miesiac',
-      // Prawia (426–500) and its three World Bosses (1477–1478), in stand-in
-      // pictures until the author rates them.
+      // Prawia (426–500) and its three World Bosses, as the author chose
+      // them (1477–1478).
       'polkan', 'scales-of-truth', 'vyraj-herald', 'tsar-maiden', 'water-of-life', 'soulwing', 'ferryman', 'golden-fish', 'milky-way', 'lel-and-polel', 'lada', 'fern-flower',
       'dazhbog', 'sun-dogs', 'eye-of-day', 'devana', 'goldmane', 'jarovit', 'stribog', 'sunbeam', 'prism', 'stained-glass', 'mirage', 'sun-chariot',
       'jutrobog', 'aurora', 'celestial-sphere', 'star-swarm', 'jutrzenka', 'bastion', 'radegast', 'looking-glass', 'rainbow', 'svetovit', 'ilya', 'brocken-spectre',
@@ -437,6 +437,12 @@ export const SPRITES = {
       'olm-skin', 'glowing-mycelium', 'pangolin-scale', 'heartwood-resin', 'sloth-moss', 'aphid-honeydew', 'signpost-board', 'ice-spike', 'carpet-tassel', 'thunderstone',
       'cricket-wing', 'chameleon-scale', 'world-tree-leaf', 'nightcap', 'glowworm-light', 'halo-ring', 'shield-bug-plate', 'ladybird-elytron', 'comet-shard', 'lightning-spark',
       'golden-mask-shard',
+      // Prawia (426–500), as the author chose them (1480).
+      'polkan-pennant', 'weight-of-truth', 'horn-mouthpiece', 'maiden-pearl', 'living-water-drop', 'soulwing-wing', 'ferryman-lantern', 'golden-fish-scale', 'stardust', 'twins-spearhead',
+      'lada-petal', 'dazhbog-ray', 'ring-of-suns', 'pupil-of-day', 'blossoming-bowstring', 'golden-mane-flame', 'jarovit-shield-rim', 'stribog-breath', 'captured-sunbeam', 'prism-shard',
+      'coloured-glass', 'illusory-shimmer', 'sun-wheel-spoke', 'dawn-key', 'aurora-strand', 'sphere-hoop', 'sharp-star', 'silver-arrow', 'golden-roof-tile', 'radegast-axe-blade',
+      'looking-glass-shard', 'rainbow-scale', 'omen-horn', 'mace-spike', 'spectre-glory', 'star-map', 'retainer-scale', 'rain-flower', 'storm-drumhead', 'giant-armband',
+      'sacred-oak-leaf', 'burning-wreath', 'bronze-rivet', 'samosek-crossguard', 'living-gold-nugget', 'banner-scrap', 'seven-sword-belt', 'vila-hair', 'svyatogor-link', 'triglav-blindfold',
     ],
   },
   // The skills of the classes (data/skills.json), 48×48.

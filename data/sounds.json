@@ -1258,6 +1258,200 @@
       "hurt": { "files": ["audio/sfx/pride-hurt-1.mp3", "audio/sfx/pride-hurt-2.mp3"], "gain": 0.6 },
       "death": { "files": ["audio/sfx/pride-death-1.mp3", "audio/sfx/pride-death-2.mp3"], "gain": 0.7 }
     },
+    "polkan": {
+      "hurt": { "files": ["audio/sfx/polkan-hurt-1.mp3", "audio/sfx/polkan-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/polkan-death-1.mp3", "audio/sfx/polkan-death-2.mp3"], "gain": 0.7 }
+    },
+    "scales-of-truth": {
+      "hurt": { "files": ["audio/sfx/scales-of-truth-hurt-1.mp3", "audio/sfx/scales-of-truth-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/scales-of-truth-death-1.mp3", "audio/sfx/scales-of-truth-death-2.mp3"], "gain": 0.7 }
+    },
+    "vyraj-herald": {
+      "hurt": { "files": ["audio/sfx/vyraj-herald-hurt-1.mp3"], "gain": 0.6 }
+    },
+    "tsar-maiden": {
+      "hurt": { "files": ["audio/sfx/tsar-maiden-hurt-1.mp3", "audio/sfx/tsar-maiden-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/tsar-maiden-death-1.mp3", "audio/sfx/tsar-maiden-death-2.mp3"], "gain": 0.7 }
+    },
+    "water-of-life": {
+      "hurt": { "files": ["audio/sfx/water-of-life-hurt-1.mp3", "audio/sfx/water-of-life-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/water-of-life-death-1.mp3", "audio/sfx/water-of-life-death-2.mp3"], "gain": 0.7 }
+    },
+    "soulwing": {
+      "hurt": { "files": ["audio/sfx/soulwing-hurt-1.mp3", "audio/sfx/soulwing-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/soulwing-death-1.mp3", "audio/sfx/soulwing-death-2.mp3"], "gain": 0.7 }
+    },
+    "ferryman": {
+      "hurt": { "files": ["audio/sfx/ferryman-hurt-1.mp3", "audio/sfx/ferryman-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/ferryman-death-1.mp3", "audio/sfx/ferryman-death-2.mp3"], "gain": 0.7 }
+    },
+    "golden-fish": {
+      "hurt": { "files": ["audio/sfx/golden-fish-hurt-1.mp3", "audio/sfx/golden-fish-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/golden-fish-death-1.mp3", "audio/sfx/golden-fish-death-2.mp3"], "gain": 0.7 }
+    },
+    "milky-way": {
+      "hurt": { "files": ["audio/sfx/milky-way-hurt-1.mp3", "audio/sfx/milky-way-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/milky-way-death-1.mp3", "audio/sfx/milky-way-death-2.mp3"], "gain": 0.7 }
+    },
+    "lel-and-polel": {
+      "hurt": { "files": ["audio/sfx/lel-and-polel-hurt-1.mp3", "audio/sfx/lel-and-polel-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/lel-and-polel-death-1.mp3", "audio/sfx/lel-and-polel-death-2.mp3"], "gain": 0.7 }
+    },
+    "lada": {
+      "hurt": { "files": ["audio/sfx/lada-hurt-1.mp3", "audio/sfx/lada-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/lada-death-1.mp3", "audio/sfx/lada-death-2.mp3"], "gain": 0.7 }
+    },
+    "dazhbog": {
+      "hurt": { "files": ["audio/sfx/dazhbog-hurt-1.mp3", "audio/sfx/dazhbog-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/dazhbog-death-1.mp3", "audio/sfx/dazhbog-death-2.mp3"], "gain": 0.7 }
+    },
+    "sun-dogs": {
+      "hurt": { "files": ["audio/sfx/sun-dogs-hurt-1.mp3", "audio/sfx/sun-dogs-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/sun-dogs-death-1.mp3", "audio/sfx/sun-dogs-death-2.mp3"], "gain": 0.7 }
+    },
+    "eye-of-day": {
+      "hurt": { "files": ["audio/sfx/eye-of-day-hurt-1.mp3", "audio/sfx/eye-of-day-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/eye-of-day-death-1.mp3", "audio/sfx/eye-of-day-death-2.mp3"], "gain": 0.7 }
+    },
+    "devana": {
+      "hurt": { "files": ["audio/sfx/devana-hurt-1.mp3", "audio/sfx/devana-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/devana-death-1.mp3", "audio/sfx/devana-death-2.mp3"], "gain": 0.7 }
+    },
+    "goldmane": {
+      "hurt": { "files": ["audio/sfx/goldmane-hurt-1.mp3", "audio/sfx/goldmane-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/goldmane-death-1.mp3", "audio/sfx/goldmane-death-2.mp3"], "gain": 0.7 }
+    },
+    "jarovit": {
+      "hurt": { "files": ["audio/sfx/jarovit-hurt-1.mp3", "audio/sfx/jarovit-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/jarovit-death-1.mp3", "audio/sfx/jarovit-death-2.mp3"], "gain": 0.7 }
+    },
+    "stribog": {
+      "hurt": { "files": ["audio/sfx/stribog-hurt-1.mp3", "audio/sfx/stribog-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/stribog-death-1.mp3", "audio/sfx/stribog-death-2.mp3"], "gain": 0.7 }
+    },
+    "sunbeam": {
+      "hurt": { "files": ["audio/sfx/sunbeam-hurt-1.mp3", "audio/sfx/sunbeam-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/sunbeam-death-1.mp3", "audio/sfx/sunbeam-death-2.mp3"], "gain": 0.7 }
+    },
+    "prism": {
+      "hurt": { "files": ["audio/sfx/prism-hurt-1.mp3", "audio/sfx/prism-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/prism-death-1.mp3", "audio/sfx/prism-death-2.mp3"], "gain": 0.7 }
+    },
+    "stained-glass": {
+      "hurt": { "files": ["audio/sfx/stained-glass-hurt-1.mp3", "audio/sfx/stained-glass-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/stained-glass-death-1.mp3", "audio/sfx/stained-glass-death-2.mp3"], "gain": 0.7 }
+    },
+    "mirage": {
+      "hurt": { "files": ["audio/sfx/mirage-hurt-1.mp3", "audio/sfx/mirage-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/mirage-death-1.mp3", "audio/sfx/mirage-death-2.mp3"], "gain": 0.7 }
+    },
+    "sun-chariot": {
+      "hurt": { "files": ["audio/sfx/sun-chariot-hurt-1.mp3", "audio/sfx/sun-chariot-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/sun-chariot-death-1.mp3", "audio/sfx/sun-chariot-death-2.mp3"], "gain": 0.7 }
+    },
+    "jutrobog": {
+      "hurt": { "files": ["audio/sfx/jutrobog-hurt-1.mp3"], "gain": 0.6 }
+    },
+    "aurora": {
+      "hurt": { "files": ["audio/sfx/aurora-hurt-1.mp3", "audio/sfx/aurora-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/aurora-death-1.mp3", "audio/sfx/aurora-death-2.mp3"], "gain": 0.7 }
+    },
+    "celestial-sphere": {
+      "hurt": { "files": ["audio/sfx/celestial-sphere-hurt-1.mp3", "audio/sfx/celestial-sphere-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/celestial-sphere-death-1.mp3", "audio/sfx/celestial-sphere-death-2.mp3"], "gain": 0.7 }
+    },
+    "star-swarm": {
+      "hurt": { "files": ["audio/sfx/star-swarm-hurt-1.mp3", "audio/sfx/star-swarm-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/star-swarm-death-1.mp3", "audio/sfx/star-swarm-death-2.mp3"], "gain": 0.7 }
+    },
+    "jutrzenka": {
+      "hurt": { "files": ["audio/sfx/jutrzenka-hurt-1.mp3", "audio/sfx/jutrzenka-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/jutrzenka-death-1.mp3", "audio/sfx/jutrzenka-death-2.mp3"], "gain": 0.7 }
+    },
+    "bastion": {
+      "hurt": { "files": ["audio/sfx/bastion-hurt-1.mp3", "audio/sfx/bastion-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/bastion-death-1.mp3", "audio/sfx/bastion-death-2.mp3"], "gain": 0.7 }
+    },
+    "radegast": {
+      "hurt": { "files": ["audio/sfx/radegast-hurt-1.mp3", "audio/sfx/radegast-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/radegast-death-1.mp3", "audio/sfx/radegast-death-2.mp3"], "gain": 0.7 }
+    },
+    "looking-glass": {
+      "hurt": { "files": ["audio/sfx/looking-glass-hurt-1.mp3", "audio/sfx/looking-glass-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/looking-glass-death-1.mp3", "audio/sfx/looking-glass-death-2.mp3"], "gain": 0.7 }
+    },
+    "rainbow": {
+      "hurt": { "files": ["audio/sfx/rainbow-hurt-1.mp3", "audio/sfx/rainbow-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/rainbow-death-1.mp3", "audio/sfx/rainbow-death-2.mp3"], "gain": 0.7 }
+    },
+    "svetovit": {
+      "hurt": { "files": ["audio/sfx/svetovit-hurt-1.mp3", "audio/sfx/svetovit-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/svetovit-death-1.mp3", "audio/sfx/svetovit-death-2.mp3"], "gain": 0.7 }
+    },
+    "ilya": {
+      "hurt": { "files": ["audio/sfx/ilya-hurt-1.mp3", "audio/sfx/ilya-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/ilya-death-1.mp3", "audio/sfx/ilya-death-2.mp3"], "gain": 0.7 }
+    },
+    "brocken-spectre": {
+      "hurt": { "files": ["audio/sfx/brocken-spectre-hurt-1.mp3", "audio/sfx/brocken-spectre-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/brocken-spectre-death-1.mp3", "audio/sfx/brocken-spectre-death-2.mp3"], "gain": 0.7 }
+    },
+    "stargazer": {
+      "hurt": { "files": ["audio/sfx/stargazer-hurt-1.mp3", "audio/sfx/stargazer-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/stargazer-death-1.mp3", "audio/sfx/stargazer-death-2.mp3"], "gain": 0.7 }
+    },
+    "perun-retainer": {
+      "hurt": { "files": ["audio/sfx/perun-retainer-hurt-1.mp3", "audio/sfx/perun-retainer-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/perun-retainer-death-1.mp3", "audio/sfx/perun-retainer-death-2.mp3"], "gain": 0.7 }
+    },
+    "dodola": {
+      "hurt": { "files": ["audio/sfx/dodola-hurt-1.mp3", "audio/sfx/dodola-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/dodola-death-1.mp3", "audio/sfx/dodola-death-2.mp3"], "gain": 0.7 }
+    },
+    "storm-drum": {
+      "hurt": { "files": ["audio/sfx/storm-drum-hurt-1.mp3", "audio/sfx/storm-drum-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/storm-drum-death-1.mp3", "audio/sfx/storm-drum-death-2.mp3"], "gain": 0.7 }
+    },
+    "storm-giant": {
+      "hurt": { "files": ["audio/sfx/storm-giant-hurt-1.mp3", "audio/sfx/storm-giant-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/storm-giant-death-1.mp3", "audio/sfx/storm-giant-death-2.mp3"], "gain": 0.7 }
+    },
+    "prove": {
+      "hurt": { "files": ["audio/sfx/prove-hurt-1.mp3", "audio/sfx/prove-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/prove-death-1.mp3", "audio/sfx/prove-death-2.mp3"], "gain": 0.7 }
+    },
+    "bronze-sentinel": {
+      "hurt": { "files": ["audio/sfx/bronze-sentinel-hurt-1.mp3", "audio/sfx/bronze-sentinel-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/bronze-sentinel-death-1.mp3", "audio/sfx/bronze-sentinel-death-2.mp3"], "gain": 0.7 }
+    },
+    "samosek": {
+      "hurt": { "files": ["audio/sfx/samosek-hurt-1.mp3", "audio/sfx/samosek-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/samosek-death-1.mp3", "audio/sfx/samosek-death-2.mp3"], "gain": 0.7 }
+    },
+    "living-gold": {
+      "hurt": { "files": ["audio/sfx/living-gold-hurt-1.mp3", "audio/sfx/living-gold-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/living-gold-death-1.mp3", "audio/sfx/living-gold-death-2.mp3"], "gain": 0.7 }
+    },
+    "perun-bannerman": {
+      "hurt": { "files": ["audio/sfx/perun-bannerman-hurt-1.mp3", "audio/sfx/perun-bannerman-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/perun-bannerman-death-1.mp3", "audio/sfx/perun-bannerman-death-2.mp3"], "gain": 0.7 }
+    },
+    "rugievit": {
+      "hurt": { "files": ["audio/sfx/rugievit-hurt-1.mp3", "audio/sfx/rugievit-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/rugievit-death-1.mp3", "audio/sfx/rugievit-death-2.mp3"], "gain": 0.7 }
+    },
+    "vila": {
+      "hurt": { "files": ["audio/sfx/vila-hurt-1.mp3", "audio/sfx/vila-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/vila-death-1.mp3", "audio/sfx/vila-death-2.mp3"], "gain": 0.7 }
+    },
+    "svyatogor": {
+      "hurt": { "files": ["audio/sfx/svyatogor-hurt-1.mp3", "audio/sfx/svyatogor-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/svyatogor-death-1.mp3", "audio/sfx/svyatogor-death-2.mp3"], "gain": 0.7 }
+    },
+    "triglav": {
+      "hurt": { "files": ["audio/sfx/triglav-hurt-1.mp3", "audio/sfx/triglav-hurt-2.mp3"], "gain": 0.6 },
+      "death": { "files": ["audio/sfx/triglav-death-1.mp3", "audio/sfx/triglav-death-2.mp3"], "gain": 0.7 }
+    },
     "wb-pochwist": { "cry": { "files": ["audio/sfx/wb-pochwist-cry-1.mp3"], "gain": 0.7 } },
     "wb-kotolak": { "cry": { "files": ["audio/sfx/wb-kotolak-cry-1.mp3"], "gain": 0.7 } },
     "wb-rusalka": { "cry": { "files": ["audio/sfx/wb-rusalka-cry-1.mp3"], "gain": 0.7 } },
@@ -1274,7 +1468,10 @@
     "wb-czarnobog": { "cry": { "files": ["audio/sfx/wb-czarnobog-cry-1.mp3"], "gain": 0.7 } },
     "wb-whale-fish": { "cry": { "files": ["audio/sfx/wb-whale-fish-cry-1.mp3"], "gain": 0.7 } },
     "wb-svarozhich": { "cry": { "files": ["audio/sfx/wb-svarozhich-cry-1.mp3"], "gain": 0.7 } },
-    "wb-miesiac": { "cry": { "files": ["audio/sfx/wb-miesiac-cry-1.mp3"], "gain": 0.7 } }
+    "wb-miesiac": { "cry": { "files": ["audio/sfx/wb-miesiac-cry-1.mp3"], "gain": 0.7 } },
+    "wb-jarilo": { "cry": { "files": ["audio/sfx/wb-jarilo-cry-1.mp3"], "gain": 0.7 } },
+    "wb-belobog": { "cry": { "files": ["audio/sfx/wb-belobog-cry-1.mp3"], "gain": 0.7 } },
+    "wb-perun": { "cry": { "files": ["audio/sfx/wb-perun-cry-1.mp3"], "gain": 0.7 } }
   },
   "effects": {
     "tab": { "files": ["audio/sfx/tab-1.mp3", "audio/sfx/tab-2.mp3"], "gain": 0.5 },
