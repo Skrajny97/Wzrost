@@ -1,0 +1,14 @@
+{
+  "id": "ring-of-suns",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a round golden ring of light, a glowing hoop with three tiny bright suns set evenly around it, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
