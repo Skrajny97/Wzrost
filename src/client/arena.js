@@ -710,6 +710,16 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
       await flash(event.target, '#f2c14e', 'rgba(242, 193, 78, 0.3)');
       return;
     }
+    // Leczenie razi (1487): a Kleryk fighting alone strikes the foe with the
+    // least HP by what its own healing gave back.
+    if (event.kind === 'smite') {
+      skills.callout(event.actor, t('Leczenie razi'), '#f2d675');
+      setHp(event.target, event.hp);
+      float(event.target, `−${event.damage}`, 'hit', 0, '#f2d675');
+      line();
+      await flash(event.target, '#f2d675', 'rgba(242, 214, 117, 0.3)');
+      return;
+    }
     // A summon: its card comes as its summoner calls it, takes the foes'
     // blows meant for the summoner, greys out when it falls and goes when its
     // time is up.

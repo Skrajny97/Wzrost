@@ -2530,6 +2530,7 @@
   "traci ruch": "loses a turn",
   "spowolniony": "slowed",
   "Odbicie": "Reflect",
+  "Leczenie razi": "Healing Smites",
   "Kontra": "Counter",
   ", w tym {damage} {from}": ", {damage} of it {from}",
   "osłona {amount}": "shield {amount}",

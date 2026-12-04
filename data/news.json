@@ -2340,6 +2340,11 @@
       "id": "0.6.44",
       "title": "Wersja 0.6.44",
       "body": "- Szybkie i Błyskawiczne polowanie idą teraz z przymierzem, tak jak „Wyrusz”: gdy w Walce jest zaznaczone „Z przymierzem”, z Tobą walczą echa sprzymierzeńców. Bez nich polowanie idzie tylko z Twojego wyboru albo wtedy, gdy żadne echo nie pasuje poziomem klasy (wtedy gra najpierw zapyta)."
+    },
+    {
+      "id": "0.6.45",
+      "title": "Wersja 0.6.45",
+      "body": "- Leczenie razi: Cudotwórca, Święty, Archanioł i Serafin walczący w pojedynkę ranią leczeniem stwora z najmniejszą liczbą HP. Traci on od sakrum tyle HP, ile leczenie przywróciło, a przy Cudotwórcy i Archaniele połowę tego. W walce widać to jako „Leczenie razi”.\n- Święty w pojedynkę zadaje stworom o 125% więcej obrażeń zamiast o 75%, a Serafin o 400% zamiast o 300%.\n- Leczenie razi nie działa z towarzyszami ani w drużynie, na Arenie, w wojnach gildii, na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Dotyczy też form żeńskich."
     }
   ]
 }

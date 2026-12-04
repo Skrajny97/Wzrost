@@ -131,6 +131,7 @@
   "stanceRegen": ["{actor}: {skill}. Przez {turns|ruch|ruchy|ruchów} cała drużyna odzyskuje co ruch po {heal}% maks. HP."],
   "cloudStrike": ["{skill}: pioruny biją we wrogów."],
   "reflect": ["{actor} odbija część ciosu. {target} traci {damage} HP."],
+  "smite": ["{actor}: leczenie razi. {target} traci {damage} HP."],
   "lifesteal": ["{actor} leczy się z zadanej rany: +{amount} HP."],
   "openingShield": ["{actor}: osłona przyjmie {shield} obrażeń."],
   "openingShieldName": ["Osłona"],

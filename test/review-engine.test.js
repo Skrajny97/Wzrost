@@ -144,7 +144,7 @@ function numbers(value, path = '', out = []) {
 
 // The fight's log against its result: every number in it whole or finite and
 // not below zero, no unfilled text, and each unit's HP followed through the
-// blows, ticks, reflections, heals, drains, potions and kills it names
+// blows, ticks, reflections, smites, heals, drains, potions and kills it names
 // coming out as the logged HP and, at the end, as the result's HP.
 function logProblems(allies, enemies, fight) {
   const problems = [];
@@ -160,7 +160,7 @@ function logProblems(allies, enemies, fight) {
     if (event.target === undefined || typeof event.hp !== 'number') return;
     const id = event.target;
     let expected = hp[id];
-    if (['hit', 'crit', 'tick', 'reflect'].includes(event.kind)) expected = Math.max(0, hp[id] - event.damage);
+    if (['hit', 'crit', 'tick', 'reflect', 'smite'].includes(event.kind)) expected = Math.max(0, hp[id] - event.damage);
     else if (['heal', 'drain'].includes(event.kind) || (event.kind === 'potion' && event.effect === 'heal')) expected = hp[id] + event.amount;
     else if (event.kind === 'potion' && event.effect === 'revive') expected = event.amount;
     else if (event.kind === 'kill') expected = 0;
