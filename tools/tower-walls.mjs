@@ -45,6 +45,14 @@
 // forms. STRONG_LEVEL is to grow with the strongest players, and the tool
 // to run again then.
 //
+// A redraw keeps the epic materials (0.6.41; DECISIONS.md, the same
+// section): when the plain group has creatures whose own material is epic,
+// the draw is the first that is no wall and has such creatures too, and the
+// first that is no wall only when none of the 12 has them. Without it the
+// redraws of 1485 B took the epic-material creatures off ten floors, and the
+// day's epic materials at level 400 fell below three times the legendary
+// (test/loot-flow.test.js, the pyramid of 0.5.89).
+//
 // The climbers' level grows with the floor only up to the TARGETS' last
 // (500), and the strongest of them get to some 400 floors, so the walls are
 // looked for up to `--to` (450): to look again when the levels or the
@@ -131,6 +139,14 @@ export function withDraw(content, floor, draw) {
   const key = `${floor}:${draw}`;
   if (!made.has(key)) made.set(key, { ...content, towers: { ...content.towers, floors: { ...content.towers.floors, rerolls: draw > 0 ? { [floor]: draw } : {} } } });
   return made.get(key);
+}
+
+// Whether the group of floor `floor`, draw `draw`, has creatures whose own
+// material is epic (towerMaterialOdds with the species' rarities alone).
+export function hasEpic(floor, draw, content) {
+  const own = { [content.rarities[0].id]: 1 };
+  const members = engine.towerFloor(floor, withDraw(content, floor, draw)).encounter.members;
+  return (engine.towerMaterialOdds(floor, members, withDraw(content, floor, draw), own).epic ?? 0) > 0;
 }
 
 // The fights won on floor `floor` with its group of draw `draw` by the
@@ -327,7 +343,8 @@ async function main() {
   const rateText = (floor, rate) => profiles.map((profile) => `${profile} ${PROFILES[profile].level(floor)}. poz. ${rate(profile).won}/${rate(profile).fights}`).join(', ');
   for (const floor of walls) {
     const judges = Object.fromEntries(profiles.map((profile) => [profile, measures[profile].judge(floor)]));
-    const draw = draws.find((one) => profiles.every((profile) => !judges[profile](tries.get(`${profile}:${floor}:${one}`))));
+    const fit = draws.filter((one) => profiles.every((profile) => !judges[profile](tries.get(`${profile}:${floor}:${one}`))));
+    const draw = (hasEpic(floor, 0, content) && fit.find((one) => hasEpic(floor, one, content))) || fit[0];
     console.log(
       `piętro ${floor} (${engine.towerKind(floor, content)}; ${found.get(floor).join('; ')}): ${rateText(floor, (profile) => measures[profile].rates.get(floor))}; ${groupOf(floor, 0)}` +
         (draw ? `\n  → losowanie ${draw}: ${rateText(floor, (profile) => tries.get(`${profile}:${floor}:${draw}`))}; ${groupOf(floor, draw)}` : '\n  → żadne z 12 losowań'),
