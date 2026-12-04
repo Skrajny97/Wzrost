@@ -1,0 +1,14 @@
+{
+  "id": "perun-bannerman",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Chorazy Peruna, the standard-bearer of the thunder god, a huge armoured knight in shining silver and steel-blue plate armour with golden trims, a tall helmet with small silver wings and glowing blue eyes in the visor, a flowing dark blue cape, holding upright a tall pole topped with a golden thunderbolt and a short square dark blue banner with a white six-petal thunder rosette, blue lightning crackling around him, the knight much bigger than the banner, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the knight alone, no rocks, no ground, no background, the whole knight inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "blossom-dragon",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Kwietny Smok, a majestic heavenly dragon of the flowering hills, a long powerful dragon body covered with scales like pink, white and golden flower petals, a mane of blossoms along its neck, big green wings shaped like leaves, glowing golden eyes, breathing a stream of golden fire full of flower petals, no flowers around it, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, epic high fantasy, majestic, glowing with divine light, menacing, full body, three-quarter view, the dragon alone, no rocks, no ground, no background, the whole dragon inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
