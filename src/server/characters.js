@@ -532,6 +532,34 @@ export function requireOffRack(player, ...items) {
   }
 }
 
+// The ids of the character's items a gem is being set in now, by the
+// character or by its Awatary Systemu (jewelcraft.js: a setting's options
+// name its item).
+export function itemsInSetting(player) {
+  const ids = new Set();
+  for (const work of [player.activity, player.avatarActivity, player.avatar2Activity]) {
+    if (work?.kind !== 'jewels') continue;
+    const options = JSON.parse(work.options ?? '{}');
+    if (options.set === true && options.item !== undefined) ids.add(options.item);
+  }
+  return ids;
+}
+
+// An item a gem is being set in stays with the character till the setting
+// ends: it is not put into the Skrzynia Konta, offered on the Targowisko or
+// in a Wymiana, or put on a companion meanwhile (the guild chest takes none
+// either, guild-chest.js). Else the setting finds it gone and gives its gem
+// back, and the item, back in the bag later with another id, has none (a
+// moderator (poz. 265), 4.12.2026: a night's setting of a diamond in boots,
+// „nie ma w nich diamentu”). Sold or taken apart it may be: then it is gone
+// for good, and the gem comes back as the report says.
+export function requireNotInSetting(player, ...items) {
+  const setting = itemsInSetting(player);
+  if (items.some((item) => item && setting.has(item.id))) {
+    throw new ApiError(409, 'setting_under_way', 'W tym przedmiocie trwa oprawianie kamienia. Poczekaj, aż się skończy.');
+  }
+}
+
 // The bag's places taken: one an item, and the potions by the stack. Herbs
 // take none since 29.11.2026 (the author: „zioła muszą przestać zajmować
 // miejsce w plecaku”).

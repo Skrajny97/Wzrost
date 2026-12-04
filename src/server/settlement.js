@@ -115,6 +115,7 @@ import { content, contentIn } from './content.js';
 import {
   bagItems,
   bagPlaces,
+  requireNotInSetting,
   requireOffRack,
   characterView,
   currentHp,
@@ -1451,6 +1452,7 @@ export async function equipCompanion(context) {
   const item = player.items.find((one) => one.id === body.itemId && !one.equippedSlot);
   if (!item) throw new ApiError(404, 'item_not_found', 'Tego przedmiotu nie ma w plecaku.');
   requireOffRack(player, item);
+  requireNotInSetting(player, item);
   const block = companionWearBlock(companion, item, content(), ownerLevels(row));
   if (block) throw new ApiError(403, block.code, block.message);
   const { id, equippedSlot, ...data } = item;

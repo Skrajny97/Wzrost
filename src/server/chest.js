@@ -25,7 +25,7 @@
 
 import { CHEST_GOODS, bagCapacity, campLevels, canUse, chestTakes, gearKey, itemView, knownStack, materialView, tradedLeaving } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
-import { bagPlaces, characterView, chestLock, loadPlayer, requireOffRack, requirePlayer } from './characters.js';
+import { bagPlaces, characterView, chestLock, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
 import { cardGoodView, cardsTaken, chestCards, isCardGood, putCardInChest, takeCardFromChest } from './chest-cards.js';
 import { content } from './content.js';
 import { withoutFavorites } from './favorites.js';
@@ -167,6 +167,7 @@ export async function putInChest(context) {
   if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
   if (item.equippedSlot) throw new ApiError(409, 'equipped', 'Najpierw zdejmij ten przedmiot.');
   requireOffRack(player, item);
+  requireNotInSetting(player, item);
   const db = context.env.DB;
   const full = () => new ApiError(409, 'chest_full', `Skrzynia Konta mieści ${slots(player, context.now)} przedmiotów. Wyjmij coś, żeby włożyć nowy.`);
   const now = context.now;

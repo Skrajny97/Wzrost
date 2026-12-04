@@ -224,6 +224,34 @@ describe("Oprawianie in a companion's item through the API", () => {
     assert.deepEqual([chest.gem, chest.upgrade ?? 0, chest.lastRoll.length > 0], ['quartz', tried.data.upgrade.to, true]);
   });
 
+  // A moderator (poz. 265), 4.12.2026: a night's setting of a diamond in
+  // boots ended with „Tego przedmiotu już nie ma” and boots with no gem:
+  // the item had left the bag meanwhile and come back with another id.
+  test('an item of the bag a gem is being set in stays there till the end: the Skrzynia Konta, the Targowisko and a companion take it only after', async () => {
+    const database = await db();
+    const boots = await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify(sword())).run();
+    const itemId = boots.meta.last_row_id;
+    const started = await jewel({ set: true, itemId, gem: 'quartz' });
+    assert.equal(started.status, 201, JSON.stringify(started.data));
+    const refused = [
+      await call('POST', '/api/chest/put', { cookie, body: { itemId } }),
+      await call('POST', '/api/market/list', { cookie, body: { kind: 'item', itemId, startPrice: 100, buyNow: null, hours: 24 } }),
+      await call('POST', '/api/settlement/equip', { cookie, body: { companionId: 'wojownik-1', itemId } }),
+    ];
+    for (const answer of refused) {
+      assert.equal(answer.status, 409);
+      assert.equal(answer.data.error.code, 'setting_under_way');
+      assert.equal(answer.data.error.message, 'W tym przedmiocie trwa oprawianie kamienia. Poczekaj, aż się skończy.');
+    }
+    // The item still in the bag takes its gem at the end, and then goes
+    // where it is put.
+    await age(started.data.character.activity.minutes);
+    const done = (await claim()).data;
+    assert.match(done.report.set.text, /^Kwarc tkwi teraz w przedmiocie/);
+    assert.equal(done.character.bag.find((item) => item.id === itemId).gem.id, 'quartz');
+    assert.equal((await call('POST', '/api/chest/put', { cookie, body: { itemId } })).status, 200);
+  });
+
   // The Awatar's setting claimed while the character explores: the
   // exploration keeps its companions as they set out (hunts.js), so the gem
   // goes into the companion's item at once and the exploration's fights

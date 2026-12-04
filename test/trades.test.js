@@ -331,6 +331,33 @@ describe('Wymiana', () => {
     assert.equal(Object.keys(ola.foreign).filter((key) => key.startsWith('resource:')).length, 0);
   });
 
+  // A moderator (poz. 265), 4.12.2026: an item a gem is being set in left
+  // the bag meanwhile, and the gem came back instead of going in. Such an
+  // item is offered only after the setting; one whose setting began after
+  // the offer ends the trade at its confirmation, and nothing moves.
+  test('an item a gem is being set in is not offered, and a setting begun after the offer ends the trade', async () => {
+    const given = await inBag('Ala', amulet(10));
+    const id = await opened();
+    const setting = async () =>
+      (await db())
+        .prepare("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'jewels', 'workshop', 60, ?, ?, 'x', 100, ?)")
+        .bind((await row('Ala')).id, Date.now(), Date.now() + 3600000, JSON.stringify({ set: true, item: given, gem: 'quartz' }))
+        .run();
+    await setting();
+    const refused = await trade(players.ala, 'offer', { id, offer: { items: [given] } });
+    assert.equal(refused.data.error.code, 'setting_under_way');
+    assert.equal(refused.data.error.message, 'W tym przedmiocie trwa oprawianie kamienia. Poczekaj, aż się skończy.');
+    await (await db()).prepare('DELETE FROM activities').run();
+    const offered = await trade(players.ala, 'offer', { id, offer: { items: [given] } });
+    assert.equal(offered.status, 200, JSON.stringify(offered.data));
+    const locked = await trade(players.ola, 'confirm', { id, version: offered.data.trade.version });
+    assert.equal(locked.data.trade.state, 'locked');
+    await setting();
+    assert.equal((await trade(players.ala, 'confirm', { id, version: locked.data.trade.version })).data.error.code, 'stale');
+    const kept = await (await db()).prepare('SELECT character_id FROM items WHERE id = ?').bind(given).first();
+    assert.equal(kept.character_id, (await row('Ala')).id);
+  });
+
   test('a confirmation is for the offers as seen, and a trade that lost its items moves nothing', async () => {
     const given = await inBag('Ala', amulet(3));
     const id = await opened();

@@ -2090,6 +2090,7 @@
   "Tego kamienia jeszcze nie szlifujesz.": "You cannot cut this stone yet.",
   "Nie masz tego przedmiotu.": "You do not have this item.",
   "W tym przedmiocie trwa już oprawianie kamienia.": "A stone is already being set in this item.",
+  "W tym przedmiocie trwa oprawianie kamienia. Poczekaj, aż się skończy.": "A stone is being set in this item. Wait until it is done.",
   "Nie ma takiego kamienia.": "There is no such stone.",
   "Brakuje: {name} (potrzeba {count}).": "Missing: {name} ({count} needed).",
   "Kamień ({gem}) czeka: trafi do przedmiotu {item}, gdy postać wróci z wyprawy.": "The stone ({gem}) is waiting: it goes into the item {item} once the character is back from the exploration.",
