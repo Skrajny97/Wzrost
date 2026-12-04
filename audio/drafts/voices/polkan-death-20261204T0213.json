@@ -1,0 +1,13 @@
+{
+  "id": "polkan-death",
+  "payload": {
+    "text": "a centaur knight gives a long loud fading neigh and falls with a crash of golden armour and a clatter of a lance, bright and clear, no words, close up, dry, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/polkan-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/polkan-death-20261204T0213-1.mp3"
+  ],
+  "credits": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "ilya-death",
+  "payload": {
+    "text": "a mighty bogatyr knight gives a long fading groan and falls with a loud crash of chainmail and an iron mace, no words, close up, dry, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/ilya-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/ilya-death-20261204T0213-1.mp3"
+  ],
+  "credits": 60
+}

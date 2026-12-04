@@ -1,0 +1,13 @@
+{
+  "id": "perun-retainer-death",
+  "payload": {
+    "text": "a thunder warrior gives a long fading roar and falls with a crash of armour and a last fizzing crackle of lightning, no words, close up, dry, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/perun-retainer-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/perun-retainer-death-20261204T0213-1.mp3"
+  ],
+  "credits": 56
+}

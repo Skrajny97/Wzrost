@@ -1,0 +1,13 @@
+{
+  "id": "milky-way-death",
+  "payload": {
+    "text": "a spirit of the starry sky gives a long cold shimmering chime that scatters into tinkling sparkles and fades, no words, close up, dry, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/milky-way-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/milky-way-death-20261204T0213-1.mp3"
+  ],
+  "credits": 56
+}

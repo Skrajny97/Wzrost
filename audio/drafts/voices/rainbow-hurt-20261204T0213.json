@@ -1,0 +1,13 @@
+{
+  "id": "rainbow-hurt",
+  "payload": {
+    "text": "a giant two-headed rainbow serpent gives a loud furious double hiss and a bright shimmering screech of pain, no words, video game boss hurt sound, close up, no music",
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/rainbow-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/rainbow-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 28
+}

@@ -1,0 +1,13 @@
+{
+  "id": "goldmane-death",
+  "payload": {
+    "text": "a giant golden lion of the sun gives a long mighty roar that fades into a bright crackle of dying flames, no words, video game boss death sound, close up, no music",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/goldmane-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/goldmane-death-20261204T0213-1.mp3"
+  ],
+  "credits": 64
+}

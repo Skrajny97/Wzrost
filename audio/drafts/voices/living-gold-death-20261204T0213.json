@@ -1,0 +1,13 @@
+{
+  "id": "living-gold-death",
+  "payload": {
+    "text": "a creature of molten gold gives a long bubbling sizzle that cools down with a bright metallic crackle, no words, close up, dry, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/living-gold-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/living-gold-death-20261204T0213-1.mp3"
+  ],
+  "credits": 52
+}

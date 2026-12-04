@@ -1,0 +1,13 @@
+{
+  "id": "triglav-hurt",
+  "payload": {
+    "text": "a three-headed god gives a loud furious roar of pain from three throats at once with a ringing clang, no words, video game boss hurt sound, close up, no music",
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/triglav-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/triglav-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 28
+}

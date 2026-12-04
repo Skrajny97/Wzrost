@@ -1,0 +1,13 @@
+{
+  "id": "stargazer-hurt",
+  "payload": {
+    "text": "an old star wizard gives a sharp shout of pain and a bright crackle of a bursting star, no words, video game monster hurt sound, close up, dry, no music",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/stargazer-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/stargazer-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 20
+}

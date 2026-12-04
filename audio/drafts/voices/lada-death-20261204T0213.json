@@ -1,0 +1,13 @@
+{
+  "id": "lada-death",
+  "payload": {
+    "text": "a goddess of love gives a long fading sigh that turns into a soft magical chime and the rustle of rose petals, no words, close up, dry, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/lada-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/lada-death-20261204T0213-1.mp3"
+  ],
+  "credits": 52
+}

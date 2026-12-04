@@ -1,0 +1,13 @@
+{
+  "id": "dazhbog-death",
+  "payload": {
+    "text": "a sun god gives a long powerful fading roar with a bright whoosh of flames dying out and a heavy golden clang, no words, close up, dry, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/dazhbog-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/dazhbog-death-20261204T0213-1.mp3"
+  ],
+  "credits": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "samosek-death",
+  "payload": {
+    "text": "a magic flying sword gives a long fading metallic ring and drops to the ground with a bright clatter, no words, close up, dry, no music",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/samosek-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/samosek-death-20261204T0213-1.mp3"
+  ],
+  "credits": 48
+}

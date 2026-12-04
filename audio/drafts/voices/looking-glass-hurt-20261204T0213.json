@@ -1,0 +1,13 @@
+{
+  "id": "looking-glass-hurt",
+  "payload": {
+    "text": "a magic mirror gives a sharp bright crack of glass and a high eerie ring of pain, no words, video game monster hurt sound, close up, dry, no music",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/looking-glass-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/looking-glass-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 20
+}

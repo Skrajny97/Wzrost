@@ -1,0 +1,13 @@
+{
+  "id": "jutrzenka-death",
+  "payload": {
+    "text": "a young star maiden archer gives a long fading clear cry and a soft silvery chime as her light goes out, no words, close up, dry, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/jutrzenka-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/jutrzenka-death-20261204T0213-1.mp3"
+  ],
+  "credits": 52
+}

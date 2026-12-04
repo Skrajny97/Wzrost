@@ -1,0 +1,13 @@
+{
+  "id": "water-of-life-death",
+  "payload": {
+    "text": "a spirit of living water gives a long bright trickling sigh that fades into gentle dripping, with a soft glassy chime, no words, close up, dry, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/water-of-life-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/water-of-life-death-20261204T0213-1.mp3"
+  ],
+  "credits": 52
+}

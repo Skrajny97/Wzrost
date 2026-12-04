@@ -1,0 +1,13 @@
+{
+  "id": "brocken-spectre-death",
+  "payload": {
+    "text": "a huge shadowy mountain spectre gives a long eerie echoing wail that fades into a cold whisper, no words, close up, dry, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/brocken-spectre-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/brocken-spectre-death-20261204T0213-1.mp3"
+  ],
+  "credits": 56
+}

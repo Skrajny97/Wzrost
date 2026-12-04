@@ -1,0 +1,13 @@
+{
+  "id": "vyraj-herald-hurt",
+  "payload": {
+    "text": "a heavenly herald gives a sharp bright cry of pain and a short broken blast of a golden horn, no words, video game monster hurt sound, close up, dry, no music",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/vyraj-herald-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/vyraj-herald-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 24
+}

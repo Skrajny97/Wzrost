@@ -1,0 +1,13 @@
+{
+  "id": "golden-fish-death",
+  "payload": {
+    "text": "a magic golden fish gives a long bright tinkling gurgle and a few last bubbles with a soft splash, no words, close up, dry, no music",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/golden-fish-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/golden-fish-death-20261204T0213-1.mp3"
+  ],
+  "credits": 48
+}

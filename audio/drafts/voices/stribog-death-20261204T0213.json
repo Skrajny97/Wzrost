@@ -1,0 +1,13 @@
+{
+  "id": "stribog-death",
+  "payload": {
+    "text": "a god of the winds gives a long fading howling cry that dies away with a last gust of wind, no words, close up, dry, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/stribog-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/stribog-death-20261204T0213-1.mp3"
+  ],
+  "credits": 56
+}

@@ -1,0 +1,13 @@
+{
+  "id": "dodola-death",
+  "payload": {
+    "text": "a rain maiden gives a long fading sigh that ends in a few soft bright drips of water, no words, close up, dry, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/dodola-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/dodola-death-20261204T0213-1.mp3"
+  ],
+  "credits": 52
+}

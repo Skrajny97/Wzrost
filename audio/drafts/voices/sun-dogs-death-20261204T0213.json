@@ -1,0 +1,13 @@
+{
+  "id": "sun-dogs-death",
+  "payload": {
+    "text": "three small suns give a long bright fading ringing chime and burn out one after another with a crackle, no words, close up, dry, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/sun-dogs-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/sun-dogs-death-20261204T0213-1.mp3"
+  ],
+  "credits": 52
+}

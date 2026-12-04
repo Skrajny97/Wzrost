@@ -1,0 +1,13 @@
+{
+  "id": "jarovit-death",
+  "payload": {
+    "text": "a war god gives a long fading roar and his golden shield falls with a loud ringing clang, no words, close up, dry, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/jarovit-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/jarovit-death-20261204T0213-1.mp3"
+  ],
+  "credits": 56
+}

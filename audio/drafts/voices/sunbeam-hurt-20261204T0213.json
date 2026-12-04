@@ -1,0 +1,13 @@
+{
+  "id": "sunbeam-hurt",
+  "payload": {
+    "text": "a focused beam of sunlight gives a sharp burning zap and a bright crackling fizz of pain, no words, video game monster hurt sound, close up, dry, no music",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/sunbeam-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/sunbeam-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 20
+}

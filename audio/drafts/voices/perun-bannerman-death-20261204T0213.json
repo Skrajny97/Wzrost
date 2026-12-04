@@ -1,0 +1,13 @@
+{
+  "id": "perun-bannerman-death",
+  "payload": {
+    "text": "a thunder god's standard-bearer gives a long defiant fading roar, and his banner pole falls with a wooden clatter, no words, close up, dry, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/perun-bannerman-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/perun-bannerman-death-20261204T0213-1.mp3"
+  ],
+  "credits": 56
+}

@@ -1,0 +1,13 @@
+{
+  "id": "storm-giant-death",
+  "payload": {
+    "text": "a huge storm giant gives a long booming groan and falls with a heavy crash and a bright fading crackle of lightning, no words, close up, dry, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/storm-giant-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/storm-giant-death-20261204T0213-1.mp3"
+  ],
+  "credits": 60
+}

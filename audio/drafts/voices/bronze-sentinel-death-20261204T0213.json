@@ -1,0 +1,13 @@
+{
+  "id": "bronze-sentinel-death",
+  "payload": {
+    "text": "a giant bronze automaton slows down with a long grinding metallic groan, a hiss of steam and a loud bright clang as it falls, no words, close up, dry, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/bronze-sentinel-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/bronze-sentinel-death-20261204T0213-1.mp3"
+  ],
+  "credits": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "sun-chariot-hurt",
+  "payload": {
+    "text": "a burning golden chariot gives a loud screech of wheels and a crackle of flames, bright and harsh, no words, video game monster hurt sound, close up, dry, no music",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/sun-chariot-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/sun-chariot-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 24
+}

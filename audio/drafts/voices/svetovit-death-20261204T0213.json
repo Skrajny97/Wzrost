@@ -1,0 +1,13 @@
+{
+  "id": "svetovit-death",
+  "payload": {
+    "text": "a mighty four-faced war god gives a long powerful fading roar from four mouths and his great sword falls with a loud ringing clang, no words, video game boss death sound, close up, no music",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/svetovit-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/svetovit-death-20261204T0213-1.mp3"
+  ],
+  "credits": 64
+}

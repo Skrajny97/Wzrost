@@ -1,0 +1,13 @@
+{
+  "id": "vyraj-herald-death",
+  "payload": {
+    "text": "a heavenly herald gives a long fading cry and a last wavering note of a golden horn that dies away, bright and clear, no words, close up, dry, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/vyraj-herald-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/vyraj-herald-death-20261204T0213-1.mp3"
+  ],
+  "credits": 56
+}

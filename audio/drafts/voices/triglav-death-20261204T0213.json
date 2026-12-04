@@ -1,0 +1,13 @@
+{
+  "id": "triglav-death",
+  "payload": {
+    "text": "a three-headed god gives a long powerful fading roar from three throats that ends in a ringing clang, no words, video game boss death sound, close up, no music",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/triglav-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/triglav-death-20261204T0213-1.mp3"
+  ],
+  "credits": 64
+}

@@ -1,0 +1,13 @@
+{
+  "id": "svetovit-hurt",
+  "payload": {
+    "text": "a mighty four-faced war god gives a loud thundering roar of pain from four mouths at once and the ring of a great sword, no words, video game boss hurt sound, close up, no music",
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/svetovit-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/svetovit-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 28
+}

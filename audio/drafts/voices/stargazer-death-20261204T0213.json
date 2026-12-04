@@ -1,0 +1,13 @@
+{
+  "id": "stargazer-death",
+  "payload": {
+    "text": "an old star wizard gives a long fading groan and a soft bright tinkling as his stars go out, no words, close up, dry, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/stargazer-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/stargazer-death-20261204T0213-1.mp3"
+  ],
+  "credits": 52
+}

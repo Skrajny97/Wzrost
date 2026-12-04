@@ -1,0 +1,13 @@
+{
+  "id": "ferryman-hurt",
+  "payload": {
+    "text": "an old ghostly ferryman gives a hoarse sharp groan of pain and a splash of an oar, no words, video game monster hurt sound, close up, dry, no music",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/ferryman-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/ferryman-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 24
+}

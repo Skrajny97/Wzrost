@@ -1,0 +1,13 @@
+{
+  "id": "polkan-hurt",
+  "payload": {
+    "text": "a centaur knight gives a loud angry neigh mixed with a sharp shout of pain and a clank of golden armour, bright and clear, no words, video game monster hurt sound, close up, dry, no music",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/polkan-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/polkan-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 24
+}

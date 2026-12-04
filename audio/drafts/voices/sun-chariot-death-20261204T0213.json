@@ -1,0 +1,13 @@
+{
+  "id": "sun-chariot-death",
+  "payload": {
+    "text": "a burning golden chariot crashes with a loud metallic crash, rolling wheels and a whoosh of flames dying out, no words, close up, dry, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/sun-chariot-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/sun-chariot-death-20261204T0213-1.mp3"
+  ],
+  "credits": 60
+}

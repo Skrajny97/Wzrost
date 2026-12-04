@@ -1,0 +1,13 @@
+{
+  "id": "bastion-hurt",
+  "payload": {
+    "text": "a living stone tower gives a loud cracking crunch of stone and a bright clang of its golden roof, no words, video game monster hurt sound, close up, dry, no music",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/bastion-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/bastion-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 24
+}

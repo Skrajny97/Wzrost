@@ -1,0 +1,13 @@
+{
+  "id": "jutrobog-death",
+  "payload": {
+    "text": "a god of the dawn gives a long fading clear cry that turns into a soft bright bell-like chime, no words, close up, dry, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/jutrobog-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/jutrobog-death-20261204T0213-1.mp3"
+  ],
+  "credits": 52
+}

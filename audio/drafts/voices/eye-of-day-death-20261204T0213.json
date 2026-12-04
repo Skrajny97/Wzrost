@@ -1,0 +1,13 @@
+{
+  "id": "eye-of-day-death",
+  "payload": {
+    "text": "a giant glowing eye of the sun gives a long high ringing hum that fades as its light dims with a soft sizzle, no words, close up, dry, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/eye-of-day-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/eye-of-day-death-20261204T0213-1.mp3"
+  ],
+  "credits": 52
+}

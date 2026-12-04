@@ -1,0 +1,13 @@
+{
+  "id": "svyatogor-death",
+  "payload": {
+    "text": "a colossal giant knight gives a long mighty groan and falls with a huge crash of armour that shakes the ground, no words, video game boss death sound, close up, no music",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/svyatogor-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/svyatogor-death-20261204T0213-1.mp3"
+  ],
+  "credits": 64
+}

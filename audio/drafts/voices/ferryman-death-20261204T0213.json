@@ -1,0 +1,13 @@
+{
+  "id": "ferryman-death",
+  "payload": {
+    "text": "an old ghostly ferryman gives a long hoarse sigh, his oar falls with a wooden clatter and a splash of water, no words, close up, dry, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/ferryman-death-20261204T0213-0.mp3",
+    "audio/drafts/voices/ferryman-death-20261204T0213-1.mp3"
+  ],
+  "credits": 56
+}

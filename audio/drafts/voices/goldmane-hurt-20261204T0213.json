@@ -1,0 +1,13 @@
+{
+  "id": "goldmane-hurt",
+  "payload": {
+    "text": "a giant golden lion of the sun gives a loud furious roar of pain with a bright crackle of fire, no words, video game boss hurt sound, close up, no music",
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/voices/goldmane-hurt-20261204T0213-0.mp3",
+    "audio/drafts/voices/goldmane-hurt-20261204T0213-1.mp3"
+  ],
+  "credits": 28
+}
