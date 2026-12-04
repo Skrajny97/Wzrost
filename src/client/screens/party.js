@@ -186,15 +186,18 @@ function refusedText(code) {
 
 // Sets out as partyEchoes decided: with the echoes (`along`), POST
 // /api/party/hunt, with the toast of who went (partyWent), or without them,
-// POST /api/hunts; `body(along)` is what it sends. A trip with the echoes
+// POST /api/hunts; `body(along)` is what it sends. A Szybkie or a
+// Błyskawiczne polowanie sends both to its own path (`path`, `partyPath`:
+// /api/hunts/quick, its body with `along` for the echoes; the author,
+// 4.12.2026). A trip with the echoes
 // the server refuses because a class level or the Przymierze changed since
 // it was read (refusedText) asks before it goes without them, and never
 // sets out so unasked. Resolves to the server's answer, or null when the
 // player stayed.
-export async function setOutTrip(along, body) {
+export async function setOutTrip(along, body, { path = '/api/hunts', partyPath = '/api/party/hunt' } = {}) {
   if (along) {
     try {
-      const answer = await call('POST', '/api/party/hunt', body(true));
+      const answer = await call('POST', partyPath, body(true));
       toast(partyWent(answer));
       return answer;
     } catch (error) {
@@ -203,7 +206,7 @@ export async function setOutTrip(along, body) {
       if ((await askAlone(why)) !== true) return null;
     }
   }
-  return call('POST', '/api/hunts', body(false));
+  return call('POST', path, body(false));
 }
 
 export function mountParty(container) {

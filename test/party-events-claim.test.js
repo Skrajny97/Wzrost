@@ -219,4 +219,17 @@ describe("a Drużyna's party event on a trip with copies", () => {
     assert.ok(!claim.data.report.system.some((line) => line.startsWith(texts.reportTitle)));
     assert.equal(await kept(), null);
   });
+
+  test('a Szybkie or a Błyskawiczne polowanie with the echoes ends in no party event: its report comes at once (4.12.2026)', async () => {
+    // A trip whose seed brings one, marked as a quick one (hunts.js:
+    // quickHunt claims it as it starts).
+    await trip(seedFor('wounded-hunter'));
+    await (await sql("UPDATE activities SET options = json_set(options, '$.quick', json('true'))")).run();
+    const claim = await as('druh', 'POST', '/api/hunts/claim');
+    assert.equal(claim.status, 200, JSON.stringify(claim.data).slice(0, 400));
+    assert.equal(claim.data.event, undefined);
+    assert.deepEqual(claim.data.report.party, ['Druh', 'Lider']);
+    assert.ok(!claim.data.report.system.some((line) => line.startsWith(texts.reportTitle)));
+    assert.equal(await kept(), null);
+  });
 });

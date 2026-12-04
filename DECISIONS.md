@@ -3384,6 +3384,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Szybkie i Błyskawiczne polowanie z przymierzem (4.12.2026, od 0.6.44)
+
+Gracz (poz. 261) zapytał, czy w przymierzu szybkie bitwy idą z sprzymierzeńcami. Autor: „Powinny byc szybkie/blyskawiczne ze sprzymierzeńcami” (4.12.2026).
+
+- Szybkie i Błyskawiczne polowanie biorą echa przymierza tak samo jak „Wyrusz”: domyślnie, gdy pole „Z przymierzem” w Walce jest zaznaczone. Bez ech idą tylko z wyboru gracza („Z towarzyszami” albo odznaczone pole) albo po pytaniu, gdy żadne echo nie pasuje poziomem klasy albo przymierze się nie wczytało (`partyEchoes` i `setOutTrip` w `src/client/screens/party.js`).
+- Serwer: `POST /api/hunts/quick` z `along: true` wyrusza jak `POST /api/party/hunt` (`quickTrip` i `setOut` w `src/server/parties.js`) i od razu oddaje raport z listą, kto poszedł (`went`, `left`). Odmowa (`nobody_fits`, `no_party`) nie zużywa polowania.
+- Raport ma dopisek „W przymierzu: …”, a echa walczą w walkach jak na zwykłej wyprawie z przymierzem i nic nie zyskują ani nie tracą.
+- Szybkie polowanie z echami nie kończy się zdarzeniem przymierza, tak jak nie kończy się zwykłym zdarzeniem: raport ma przyjść od razu. Nagroda ze zdarzenia przymierza (krótsza wyprawa, więcej XP i złota) czeka na następne „Wyrusz” z przymierzem, bo szybkie polowanie nie ma czasu oczekiwania do skrócenia.
+- Wyprawa szybka zaczyna się wstecz (`minutes` temu), więc skład wyprawy zapisuje się teraz przy jej własnym początku (`startsAt` z `beginHunt`), a nie przy „teraz”.
+- Wygląd Walki bez zmian: te same przyciski, więc bez makiet.
+
 ## Kuźnia i Kupiec: „Kup wszystkie” (4.12.2026, od 0.6.43)
 
 Moderator (poz. 208) w wiadomości, którą przekazał autor: „Hej, da rade wprowadzic w kuźni opcje kup wszystko (zwoje) i co tam jeszcze jest chyba tylko na targu w oknie mieszkańców. Na ogol i tak sie kupuje caly zapas a tak jest wiecej klikania 😅 na kompie są strzalki a na telefonie trzeba wpisywac.” (4.12.2026).

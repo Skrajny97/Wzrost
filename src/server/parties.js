@@ -625,9 +625,21 @@ export async function partyHunt(context) {
   );
 }
 
+// A Szybkie or a Błyskawiczne polowanie with the echoes of the character's
+// Przymierze (hunts.js: quickHunt; the author, 4.12.2026: „Powinny byc
+// szybkie/blyskawiczne ze sprzymierzeńcami”, after gracz (poz. 261) asked):
+// set out as partyHunt sets out, over as it starts (`quick`, `flash`), its
+// count in the start's batch (`also`). Gives { went, left } as setOut.
+export async function quickTrip(db, player, body, now, { flash = false, also = [] } = {}) {
+  requireUnlocked(player.row);
+  return setOut(db, player, body, now, { quick: true, flash, also });
+}
+
 // The trip's start and crew in one batch. Gives { went, left } for the
 // answer: the copies that went, and the members whose copies stayed home.
-async function setOut(db, player, body, now) {
+// `quick`, `flash`, `also`: a Szybkie or a Błyskawiczne polowanie
+// (quickTrip).
+async function setOut(db, player, body, now, { quick = false, flash = false, also = [] } = {}) {
   const found = await partyCopies(db, player);
   if (!found) throw new ApiError(409, 'no_party', 'Nie masz przymierza.');
   const { party, others, copies } = found;
@@ -643,8 +655,10 @@ async function setOut(db, player, body, now) {
   // character's own since 1.12.2026 (characters.party_boon): this trip's,
   // taken in the start's batch only as it was read, so no boon goes on two
   // trips. Its haste shortens the wait, as a mount does; its XP and gold go
-  // with the trip (`boon`) to the claim (hunts.js).
-  const kept = player.row.party_boon ?? null;
+  // with the trip (`boon`) to the claim (hunts.js). A Szybkie or a
+  // Błyskawiczne polowanie leaves it for the next "Wyrusz": no wait to
+  // shorten.
+  const kept = quick ? null : (player.row.party_boon ?? null);
   const boon = boonOf(kept);
   const takeBoon = kept
     ? [assertion(db, '(SELECT party_boon FROM characters WHERE id = ?) IS ?', [player.row.id, kept]), db.prepare('UPDATE characters SET party_boon = NULL WHERE id = ?').bind(player.row.id)]
@@ -657,7 +671,7 @@ async function setOut(db, player, body, now) {
   const crewBase = { id: party.id, leader: player.row.name, names, trip: now, copies: true };
   // The start as a "Wyrusz" alone makes it, with its own mount, not
   // written yet: below, in one batch with the trip's crew.
-  const setup = await beginHunt(db, player, body, now, { party: crewBase, mount: mountOfRow(player.row), haste: boon?.haste ?? 0, also: takeBoon, defer: true });
+  const setup = await beginHunt(db, player, body, now, { party: crewBase, mount: mountOfRow(player.row), haste: boon?.haste ?? 0, also: [...takeBoon, ...also], defer: true, quick, flash });
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   // The wanted target the trip seeks (tripWanted): the poster in hand of
   // the one who set out, for this place.
@@ -697,8 +711,10 @@ async function setOut(db, player, body, now) {
     await db.batch([
       ...setup.statements,
       db
+        // Its own start: a Szybkie or a Błyskawiczne polowanie began
+        // `minutes` ago (beginHunt).
         .prepare(`UPDATE activities SET options = ${other ? `json_remove(${set}, '$.wanted')` : set} WHERE character_id = ? AND kind = 'hunt' AND started_at = ?`)
-        .bind(JSON.stringify(crew), player.row.id, now),
+        .bind(JSON.stringify(crew), player.row.id, setup.startsAt),
     ]);
   } catch (error) {
     // The character or its boon changed since read, or an exploration began
