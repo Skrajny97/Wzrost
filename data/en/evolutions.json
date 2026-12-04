@@ -192,7 +192,7 @@
       "description": "Their touch closes wounds faster than the enemy can deal them.",
       "trait": {
         "name": "Grace",
-        "text": "Healing is 35% stronger and removes all harmful effects. The effects are removed by the heal at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
+        "text": "Healing is 35% stronger and removes all harmful effects. The effects are removed by the heal at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "grand-inquisitor": {
@@ -329,7 +329,7 @@
       "description": "Where the Saint passes, wounds heal and the fallen rise.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Healing 50% stronger, and once per fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
+        "text": "Healing 50% stronger, and once per fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "demon-slayer": {
@@ -338,7 +338,7 @@
       "description": "The Demon Slayer went down where no priest had gone, and came back with a fiend's skull at the belt.",
       "trait": {
         "name": "Great Exorcism",
-        "text": "Sacred damage 40% stronger, and 80% against spirits and demons. Spirits hit burn: for 3 turns they lose 20% of the blow's damage."
+        "text": "Sacred damage 40% stronger, and 80% against spirits and demons. Spirits hit burn: for 3 turns they lose 20% of the blow's damage. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "prophet": {
@@ -347,7 +347,7 @@
       "description": "The Prophet sees the battle before it begins. The party enters the fight already blessed.",
       "trait": {
         "name": "Prophecy",
-        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and resistances +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
+        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and resistances +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "godslayer": {
@@ -469,7 +469,7 @@
       "description": "The winged guardian of the party. Their light heals wounds before they can hurt.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield, of up to 30% of the healed one’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
+        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield, of up to 30% of the healed one’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "heaven-avenger": {
@@ -478,7 +478,7 @@
       "description": "A light that burns evil. Spirits and demons flee from them before they raise their weapon.",
       "trait": {
         "name": "Fire of Heaven",
-        "text": "Sacred is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows."
+        "text": "Sacred is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "seer": {
@@ -607,7 +607,7 @@
       "description": "The highest choir of angels comes down to earth. The white fire of six wings heals friends and burns enemies to the bone.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield, up to 40% of the healed one’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
+        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield, up to 40% of the healed one’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "heaven-sword": {

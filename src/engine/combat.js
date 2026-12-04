@@ -149,7 +149,10 @@
 //
 // Samotność (2.12.2026) adds a Kleryk form's trait `alone`: more damage to
 // creatures for a form that starts the fight with nobody on its side, but
-// not on the Postrach Krainy and the Bestia Gildii (`soloBonus` false).
+// not on the Postrach Krainy and the Bestia Gildii (`soloBonus` false);
+// Leczenie razi (`aloneSmite`, 1487 B) and Ciosy leczą (`aloneSteal`,
+// 1489 B) work on the same fights, and at a part beside companions or
+// other players' echoes (balance.combat.soloShare).
 //
 // Strzała przeznaczenia (1486, 4.12.2026) adds to the Mistrz Łuku's trait
 // (`coldBlood`): the archer aims at the foe whose blows cost it most for
@@ -1396,14 +1399,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const foesOf = (/** @type {Unit} */ unit) => units.filter((other) => other.side !== unit.side && other.hp > 0);
 
   // Leczenie razi (a Kleryk healing form's trait `aloneSmite`, 1487, 4.12.2026,
-  // from a player's report: „kogo jak leczę to nie biję”): while Samotność is
-  // on (the form fights alone, above), the HP its own healing gives back (a
-  // healing skill, Święte światło, a heal over time or an aura) strikes the
-  // foe in sight with the least HP as sacred damage of that share. Its
+  // from a player's report: „kogo jak leczę to nie biję”): against creatures
+  // (`soloSmite`, set at the fight's start with Samotność, below: in full
+  // alone, at a part beside companions or other players' echoes), the HP its
+  // own healing gives back (a healing skill, Święte światło, a heal over time
+  // or an aura) strikes the foe in sight with the least HP as sacred damage
+  // of that share. Its
   // resistance and weakness to sacred count as for any sacred blow, the
   // Samotność bonus does not. Draws no random numbers.
   const smite = (/** @type {Unit} */ actor, /** @type {number} */ healed, /** @type {number} */ t) => {
-    const share = actor.aloneBonus ? (actor.feat?.aloneSmite ?? 0) : 0;
+    const share = actor.soloSmite ?? 0;
     if (!share || healed <= 0 || actor.hp <= 0) return;
     const foes = inSight(foesOf(actor));
     if (foes.length === 0) return;
@@ -1763,6 +1768,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         if (feat.lifestealGrows) steal += feat.lifesteal * furyShare(actor, feat.at);
         else if (actor.hp < feat.lifestealBelow * actor.maxHp) steal += feat.lifesteal;
       }
+      // Ciosy leczą (a Kleryk form's trait `aloneSteal`, 1489 B): against
+      // creatures (set at the fight's start with Samotność: in full alone, at
+      // a part beside companions or other players' echoes) the form heals by
+      // a share of what its blow or skill dealt.
+      steal += actor.aloneSteal ?? 0;
       const healed = steal && actor.hp > 0 ? heal(actor, amount * steal) : 0;
       if (healed > 0) log(() => ({ t, kind: 'drain', actor: actor.id, target: actor.id, amount: healed, hp: actor.hp, text: say(texts, 'lifesteal', actions, { actor: actor.name, amount: healed }) }));
       if (!move.counter) throwBack(target, actor, amount, absorbed, t);
@@ -2725,13 +2735,35 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // Drużyna, nor in the players' duels (the Arena, the guild wars), whose
   // foes are players, nor on the Postrach Krainy and the Bestia Gildii
   // (`soloBonus` false, 1407 B: „bez Bestii Gildii. Samotność działa na
-  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”). Draws no
-  // random numbers.
+  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”).
+  //
+  // Leczenie razi (the trait's `aloneSmite`, 1487 B) and Ciosy leczą
+  // (`aloneSteal`, 1489 B, 4.12.2026: the form heals by that share of what
+  // its blows and skills deal, strike below) work on the same fights in
+  // full, and beside others at a part of it (balance.combat.soloShare):
+  // beside its companions alone `companions`, beside another player's echo
+  // (a Przymierze's, a Wieża Przymierzy's) `players`. The author,
+  // 4.12.2026: „Leczenie razi musi działać z towarzyszami, bo solo oznacza
+  // też z towarzyszami”, then „Albo niech razi w mniejszym stopniu z
+  // towarzyszami a z echami graczy w jeszcze mniejszym po prostu”. Never
+  // against players (the Arena, the guild wars). Draws no random numbers.
   for (const unit of evolving && soloBonus ? units : NO_SKILLS) {
-    const alone = unit.feat?.alone;
-    if (!alone || units.some((other) => other !== unit && (other.side === unit.side || other.isPlayer))) continue;
-    unit.aloneBonus = alone;
-    log(() => ({ t: 0, kind: 'skill', actor: unit.id, skillName: unit.feat.name, targets: [], text: say(texts, 'aloneStart', 0, { actor: unit.name, trait: unit.feat.name, damage: Math.round(alone * 100) }) }));
+    const alone = unit.feat?.alone ?? 0;
+    const smites = unit.feat?.aloneSmite ?? 0;
+    const steals = unit.feat?.aloneSteal ?? 0;
+    if (!alone && !smites && !steals) continue;
+    if (units.some((other) => other.side !== unit.side && other.isPlayer)) continue;
+    const mates = units.filter((other) => other !== unit && other.side === unit.side);
+    const lone = mates.length === 0;
+    const part = lone ? 1 : (balance.combat.soloShare?.[mates.some((other) => other.isPlayer) ? 'players' : 'companions'] ?? 0);
+    if (lone) unit.aloneBonus = alone;
+    unit.soloSmite = smites * part;
+    unit.aloneSteal = steals * part;
+    const bonus = lone ? alone : 0;
+    if (!bonus && !unit.aloneSteal) continue;
+    const key = !unit.aloneSteal ? 'aloneStart' : bonus ? 'aloneBothStart' : 'aloneStealStart';
+    const vars = { actor: unit.name, trait: unit.feat.name, damage: Math.round(bonus * 100), steal: Math.round(unit.aloneSteal * 100) };
+    log(() => ({ t: 0, kind: 'skill', actor: unit.id, skillName: unit.feat.name, targets: [], text: say(texts, key, 0, vars) }));
   }
 
   // Wieczna zima: the foes of a Lodowy Bóg start the fight chilled, those

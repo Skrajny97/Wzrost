@@ -184,6 +184,17 @@
             "fullLevel": { "type": "integer", "minimum": 1 }
           },
           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
+        },
+        "soloShare": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["companions", "players"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "companions": { "type": "number", "minimum": 0, "maximum": 1 },
+            "players": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "description": "Leczenie razi (aloneSmite, 1487 B) i Ciosy leczą (aloneSteal, 1489 B) Kleryka obok innych walczących, jako część pełnej siły z walki w pojedynkę: companions obok samych towarzyszy z Kwater, players obok echa innego gracza (przymierze, Wieża Przymierzy; z towarzyszami czy bez). Nie działają przeciw graczom (Arena, wojny gildii) ani na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii (soloBonus false). Samotność (alone) działa tylko bez nikogo u boku (1406 A)."
         }
       }
     },

@@ -237,6 +237,8 @@
   "rescued": ["{actor}: {trait}! {target} wstaje z {amount} HP."],
   "blessedStart": ["{actor}: {trait}. Drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +{armor}%, obrażenia +{damage}%."],
   "aloneStart": ["{actor}: {trait}. Bez nikogo u boku zadaje stworom o {damage}% więcej obrażeń."],
+  "aloneStealStart": ["{actor}: {trait}. Leczy się o {steal}% obrażeń zadanych stworom."],
+  "aloneBothStart": ["{actor}: {trait}. Bez nikogo u boku zadaje stworom o {damage}% więcej obrażeń i leczy się o {steal}% zadanych obrażeń."],
   "frozenMove": ["{target} zamarza i traci ruch."],
   "extraMove": ["{actor}: {trait}! Od razu rusza się jeszcze raz."],
   "lastStand": ["{actor}: {trait}! Śmierć musi poczekać: zostaje 1 HP, a przez {turns|ruch|ruchy|ruchów} nic nie powali ani nie zatrzyma postaci."],

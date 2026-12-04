@@ -263,7 +263,7 @@
       "nameFemale": "Cudotwórczyni",
       "description": "Jego dotyk zamyka rany szybciej, niż wróg zdąży je zadać.",
       "growth": { "intellect": 3, "wisdom": 2, "vitality": 2 },
-      "trait": { "name": "Łaska", "text": "Leczenie jest o 35% silniejsze i zdejmuje wszystkie złe efekty. Efekty zdejmuje uleczenie w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum połowę tego, co przywróciło. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.35, "cleanseAll": true, "alone": 0.25, "aloneSmite": 0.5 } },
+      "trait": { "name": "Łaska", "text": "Leczenie jest o 35% silniejsze i zdejmuje wszystkie złe efekty. Efekty zdejmuje uleczenie w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum połowę tego, co przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.35, "cleanseAll": true, "alone": 0.25, "aloneSmite": 0.5 } },
       "skills": ["great-renewal", "life-aura"]
     },
     {
@@ -436,7 +436,7 @@
       "nameFemale": "Święta",
       "description": "Gdzie przechodzi, tam rany się goją, a polegli wstają.",
       "growth": { "intellect": 4, "wisdom": 3, "vitality": 2 },
-      "trait": { "name": "Cudowne ocalenie", "text": "Leczenie o 50% silniejsze, a raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.5, "cleanseAll": true, "revive": 0.4, "alone": 1.25, "aloneSmite": 1 } },
+      "trait": { "name": "Cudowne ocalenie", "text": "Leczenie o 50% silniejsze, a raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.5, "cleanseAll": true, "revive": 0.4, "alone": 1.25, "aloneSmite": 1 } },
       "skills": ["miraculous-healing", "holy-light"]
     },
     {
@@ -448,7 +448,7 @@
       "description": "Zszedł tam, gdzie żaden kapłan nie zszedł, i wrócił z czaszką biesa u pasa.",
       "growth": { "strength": 4, "wisdom": 2, "vitality": 3 },
       "weaponDamage": 0.75,
-      "trait": { "name": "Wielki egzorcyzm", "text": "Sakrum o 40% silniejsze, a przeciw duchom i demonom o 80%. Trafione duchy płoną: przez 3 ruchy tracą po 20% obrażeń ciosu.", "kind": "zeal", "params": { "damage": 0.4, "spirits": 0.8, "element": "sacred", "burn": 0.2, "burnTicks": 3 } },
+      "trait": { "name": "Wielki egzorcyzm", "text": "Sakrum o 40% silniejsze, a przeciw duchom i demonom o 80%. Trafione duchy płoną: przez 3 ruchy tracą po 20% obrażeń ciosu. Bez nikogo u boku leczy się o 20% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "zeal", "params": { "damage": 0.4, "spirits": 0.8, "element": "sacred", "burn": 0.2, "burnTicks": 3, "aloneSteal": 0.2 } },
       "skills": ["last-judgment", "holy-seal"]
     },
     {
@@ -459,7 +459,7 @@
       "nameFemale": "Prorokini",
       "description": "Widzi bitwę, zanim się zacznie. Drużyna wchodzi do walki już pobłogosławiona.",
       "growth": { "wisdom": 4, "intellect": 3, "vitality": 2 },
-      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +24%, obrażenia +13%. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25 } },
+      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +24%, obrażenia +13%. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25, "aloneSteal": 0.15 } },
       "skills": ["hymn", "vision"]
     },
     {
@@ -607,7 +607,7 @@
       "nameFemale": "Archanielica",
       "description": "Skrzydlaty obrońca drużyny. Jego światło leczy rany, zanim zdążą zaboleć.",
       "growth": { "intellect": 5, "wisdom": 3, "vitality": 3 },
-      "trait": { "name": "Anielska opieka", "text": "Leczenie o 70% silniejsze, a raz na walkę podnosi poległego z drużyny: wstaje on z 60% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum połowę tego, co przywróciło. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.7, "cleanseAll": true, "revive": 0.6, "overheal": 0.3, "alone": 2, "aloneSmite": 0.5 } },
+      "trait": { "name": "Anielska opieka", "text": "Leczenie o 70% silniejsze, a raz na walkę podnosi poległego z drużyny: wstaje on z 60% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum połowę tego, co przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.7, "cleanseAll": true, "revive": 0.6, "overheal": 0.3, "alone": 2, "aloneSmite": 0.5 } },
       "skills": ["divine-healing", "wings-of-light"]
     },
     {
@@ -619,7 +619,7 @@
       "description": "Światło, które pali zło. Duchy i demony uciekają przed nim, zanim podniesie broń.",
       "weaponDamage": 0.75,
       "growth": { "strength": 5, "wisdom": 2, "vitality": 4 },
-      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2 } },
+      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 10% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.1 } },
       "skills": ["day-of-wrath", "pillar-of-light"]
     },
     {
@@ -776,7 +776,7 @@
       "nameFemale": "Serafina",
       "description": "Najwyższy chór aniołów zstępuje na ziemię. Biały ogień sześciu skrzydeł leczy przyjaciół, a wrogów pali do kości.",
       "growth": { "intellect": 6, "wisdom": 3, "vitality": 4 },
-      "trait": { "name": "Chór serafinów", "text": "Leczenie o 85% silniejsze, a raz na walkę podnosi każdego poległego z drużyny: wstaje on z 75% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.85, "cleanseAll": true, "revive": 0.75, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 1 } },
+      "trait": { "name": "Chór serafinów", "text": "Leczenie o 85% silniejsze, a raz na walkę podnosi każdego poległego z drużyny: wstaje on z 75% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.85, "cleanseAll": true, "revive": 0.75, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 1 } },
       "skills": ["six-wings", "breath-of-life"]
     },
     {

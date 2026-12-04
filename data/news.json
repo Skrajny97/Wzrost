@@ -2345,6 +2345,11 @@
       "id": "0.6.45",
       "title": "Wersja 0.6.45",
       "body": "- Leczenie razi: Cudotwórca, Święty, Archanioł i Serafin walczący w pojedynkę ranią leczeniem stwora z najmniejszą liczbą HP. Traci on od sakrum tyle HP, ile leczenie przywróciło, a przy Cudotwórcy i Archaniele połowę tego. W walce widać to jako „Leczenie razi”.\n- Święty w pojedynkę zadaje stworom o 125% więcej obrażeń zamiast o 75%, a Serafin o 400% zamiast o 300%.\n- Leczenie razi nie działa z towarzyszami ani w drużynie, na Arenie, w wojnach gildii, na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Dotyczy też form żeńskich."
+    },
+    {
+      "id": "0.6.46",
+      "title": "Wersja 0.6.46",
+      "body": "- Pogromca Demonów, Prorok i Mściciel Niebios leczą się teraz o część obrażeń, które zadają stworom ciosami i umiejętnościami. W pojedynkę Pogromca leczy się o 20%, Prorok o 15%, a Mściciel o 10%. W walce widać to jako „… leczy się z zadanej rany”.\n- To leczenie i Leczenie razi Cudotwórcy, Świętego, Archanioła i Serafina działają w pojedynkę w pełni, z towarzyszami o połowę słabiej, a z echami sprzymierzeńców (Przymierze, Wieża Przymierzy) czterokrotnie słabiej.\n- Obie zasady działają w Wieżach, na wyprawach, w portalach, w Labiryncie i w zdarzeniach. Nie działają na Arenie, w wojnach gildii, na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Większe obrażenia form wspierających działają jak dotąd tylko wtedy, gdy forma walczy bez nikogo u boku. Dotyczy też form żeńskich.\n- Wieże: część pięter ma inny skład stworów, dobrany od nowa pod dzisiejszą siłę postaci, tak by żadne piętro nie było dużo trudniejsze od pięter wokół."
     }
   ]
 }

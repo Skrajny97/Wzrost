@@ -710,8 +710,9 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
       await flash(event.target, '#f2c14e', 'rgba(242, 193, 78, 0.3)');
       return;
     }
-    // Leczenie razi (1487): a Kleryk fighting alone strikes the foe with the
-    // least HP by what its own healing gave back.
+    // Leczenie razi (1487): a Kleryk against creatures strikes the foe with
+    // the least HP by what its own healing gave back (in full alone, at a part
+    // beside companions or allies' echoes).
     if (event.kind === 'smite') {
       skills.callout(event.actor, t('Leczenie razi'), '#f2d675');
       setHp(event.target, event.hp);
