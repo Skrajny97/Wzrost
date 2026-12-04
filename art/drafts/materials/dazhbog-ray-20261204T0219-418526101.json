@@ -1,0 +1,14 @@
+{
+  "id": "dazhbog-ray",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a single long golden sunray spike from a crown, shining bright with a warm glow, drawn diagonally, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

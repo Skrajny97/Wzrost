@@ -1,0 +1,14 @@
+{
+  "id": "stardust",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small pile of milky white glittering dust with tiny twinkling stars in it, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

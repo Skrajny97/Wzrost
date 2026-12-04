@@ -1,0 +1,14 @@
+{
+  "id": "living-water-drop",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small white flower blooming again on a short green stem, with one big bright turquoise drop of water shining on its petals, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

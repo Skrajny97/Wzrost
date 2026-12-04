@@ -1,0 +1,14 @@
+{
+  "id": "ring-of-suns",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "three small bright golden suns linked together by a thin band of white light, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

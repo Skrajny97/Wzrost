@@ -1,0 +1,14 @@
+{
+  "id": "weight-of-truth",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small shiny golden balance weight shaped like a bell with a ring on top, glowing softly, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

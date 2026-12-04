@@ -1,0 +1,14 @@
+{
+  "id": "golden-fish-scale",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a single big round shiny golden fish scale like a coin, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

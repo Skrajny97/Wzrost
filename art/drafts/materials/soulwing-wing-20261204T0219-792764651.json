@@ -1,0 +1,14 @@
+{
+  "id": "soulwing-wing",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a single delicate butterfly wing made of glowing stained glass light in gold, white and pale blue, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

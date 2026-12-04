@@ -1,0 +1,14 @@
+{
+  "id": "horn-mouthpiece",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small golden horn mouthpiece shaped like a little cup on a short curved tube, shining, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
