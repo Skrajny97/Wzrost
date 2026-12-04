@@ -441,6 +441,38 @@ describe('the third forms in fights', () => {
     assert.ok(blows >= 12);
   });
 
+  test('Strzała przeznaczenia (1486): aims at the most dangerous foe in any row, gets HP back for every foe it kills, strikes elites and champions twice as hard, but not a boss of a shared bar', () => {
+    const archer = form('bow-master', { only: [] });
+    // Aim: the foe whose blows cost most, though it stands behind; the plain
+    // choice takes the front.
+    const front = sturdy('boar', 'e0', { position: 'front' });
+    const behind = sturdy('fox', 'e1', { position: 'back' });
+    const danger = { ...behind, damageScale: behind.damageScale * 8 };
+    const firstTarget = (unit, seed) => blowsOf(fight(seed, [unit], [front, danger]), 'a0')[0].target;
+    for (const seed of ['cel:1', 'cel:2', 'cel:3']) {
+      assert.equal(firstTarget(archer, seed), 'e1', seed);
+      assert.equal(firstTarget(withFeat(archer, 'focus', false), seed), 'e0', seed);
+    }
+    // HP back: 15% of the most HP for the foe it kills, nothing without it.
+    const wounded = form('bow-master', { only: [], hpShare: 0.5 });
+    const weak = { ...sturdy('fox', 'e0'), hp: 1, maxHp: 1 };
+    const backs = (unit) => {
+      const result = fight('zabity', [unit], [weak, sturdy('boar', 'e1')]);
+      const kill = result.events.findIndex((event) => event.actor === 'a0' && event.target === 'e0' && BLOWS.includes(event.kind));
+      return result.events.slice(kill).filter((event) => event.kind === 'drain' && event.actor === 'a0' && event.target === 'a0').map((event) => event.amount);
+    };
+    const [back] = backs(wounded);
+    near(back, 0.15 * wounded.maxHp, 2, 'HP back for a kill');
+    assert.deepEqual(backs(withFeat(wounded, 'killHeal', 0)), []);
+    // Elites and champions: the same first blow twice as hard; a boss of a
+    // shared bar (`soloBonus` false) takes it as it is.
+    const plain = sturdy('boar', 'e0');
+    const first = (foe, soloBonus = true) => blowsOf(simulateFight({ allies: [archer], enemies: [foe], rng: createRng('gruba-zwierzyna'), content, record: true, soloBonus }), 'a0')[0].damage;
+    near(first({ ...plain, elite: true }) / first(plain), 2, 0.01, 'an elite');
+    near(first({ ...plain, champion: true }) / first(plain), 2, 0.01, 'a champion');
+    near(first({ ...plain, champion: true }, false) / first(plain, false), 1, 0.01, 'a boss of a shared bar');
+  });
+
   test('Grom Peruna\'s spark jumps on to another foe; Gniew Peruna\'s bolts jump on; Znak gromu charges the party\'s blows with lightning', () => {
     const jumps = many(4, 'grom', (seed) => fight(seed, [form('perun-chosen', { only: [] })], [sturdy('boar', 'e0'), sturdy('wolf', 'e1')])).flatMap((result) => result.events);
     const leap = jumps.findIndex((event) => /Piorun z grotu przeskakuje dalej/.test(event.text ?? ''));

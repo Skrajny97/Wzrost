@@ -3384,6 +3384,25 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Mistrz Łuku: Strzała przeznaczenia celuje, leczy i mocniej bije elity (1486 B, 4.12.2026, od 0.6.42)
+
+Autor po zmianach 1484 B i 1485 B: „Tak czy siak Mistrz Łuku jest za słaby skoro ma wyższe poziomy wszystkiego, statystyki i wszystko a dalej nie radzi sobie dobrze” (4.12.2026). Autor wybrał na stronie ocen 1486 B.
+
+1. **Gdzie jest słaby.** Symulacja na 265. poziomie: Arena z `tools/pvp-arena-sim.mjs`, pojedynki przy równym ekwipunku, wspinaczka w Wieży Solo z najlepszym ekwipunkiem (jak w 1485 B) i ze zwykłym, wyprawy z `tools/class-balance-sim.mjs`.
+   - Arena: 48% walk na 265. poziomie (10. miejsce z 15 form) i 53% na 230. Pojedynki z Lodowym Królem 54%, z Liczem 36%, ze Świętą 28%.
+   - Wyprawy: zabija stwory o 18,5% szybciej niż średnio pięć klas.
+   - Wieże: przy najlepszym ekwipunku 319. piętro, a mediana 15 form to 324. (Lodowy Król 399., Święty 379., Arcydruid 355., Licz, Władca Puszczy i Awatar Żywiołów 349.). Przy zwykłym ekwipunku 199. piętro, w środku stawki (15 form 159.–229.).
+2. **Przyczyna.** Zatrzymują go piętra z elitami i czempionami, zwłaszcza ze stworami, które biją magią: 325. piętro (Rokita, czempion, bije ogniem) i 350. (Pycha, czempion, bije magią ziemi, a obok Turoń, elita). Łucznik strzela najpierw do stwora, którego najszybciej zabije, zwykle z przodu, a nie do tego, który zadaje mu najwięcej obrażeń.
+   - Żadna prosta dźwignia nie podnosi wspinaczki z najlepszym ekwipunkiem ponad 324. piętro: Mistrzowski strzał mocniejszy o 30% i 60%, mocniejsze albo częstsze krytyki, dłuższa Spokojna ręka, ogłuszanie strzałem, więcej Witalności z poziomów klasy, strzał przez cały szyk, 25–40% mniej obrażeń od magii.
+3. **Zmiana (1486 B).** Cecha Strzała przeznaczenia (Mistrz Łuku i Mistrzyni Łuku, `bow-master` w `data/evolutions.json`, rodzaj `coldBlood`) dostaje trzy rzeczy, liczone w `src/engine/combat.js`:
+   - `focus`: łucznik celuje w wroga, którego ciosy kosztują go najwięcej na każdy strzał potrzebny, by go zabić, w każdym rzędzie. Koszt ciosu to średni cios wroga po pancerzu albo odporności łucznika, razy szybkość wroga. Zwykły wybór celu dzieli liczbę strzałów przez wagę rzędu, więc bierze przód.
+   - `killHeal` 0,15: za każdego zabitego wroga 15% maks. HP, tak jak cios Tańca kosy.
+   - `bigGame` 1: elitom i czempionom dwa razy więcej obrażeń, poza walkami, w których nie liczy się Samotność Kleryka (`soloBonus` false: Postrach Krainy, Bestia Gildii i strażnicy Wyprawy Gildii).
+   - Opis cechy: „Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza. Celuje najpierw w najgroźniejszego wroga, a za każdego zabitego odzyskuje 15% maks. HP. Elitom i czempionom zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.” Po angielsku: „… Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the Guild Expedition's guardians.”
+4. **Skutek.** Wieże: 349. piętro zamiast 319. przy najlepszym ekwipunku (tyle co Licz, Władca Puszczy i Awatar Żywiołów; do Lodowego Króla zostaje 50 pięter) i 216. zamiast 199. przy zwykłym (więcej ma tylko Arcydruid, 229., a tyle samo Wybraniec Peruna). Arena i pojedynki bez zmian: w walce jeden na jeden nie ma między kim wybierać ani kogo dobić przed końcem. Wyprawy: 19,2% szybciej niż średnio pięć klas zamiast 18,5%.
+   - Odrzucone: A (bez zmian) i C (do tego magiczne ciosy słabsze o 25%, także na Arenie: Wieże 349. i 233. piętro, Arena 60% i 4. miejsce, pojedynki z Lodowym Królem 76%, z Liczem 50%, ze Świętą 86%).
+5. **Sprawdzone.** Nowy test w `test/third-evolution.test.js`: łucznik bije najpierw groźnego stwora z tyłu (bez `focus` stwora z przodu), za zabitego wroga odzyskuje 15% maks. HP, a pierwszy strzał w elitę i w czempiona jest dwa razy mocniejszy, ale nie w walce z `soloBonus` false. Testy walk i równowagi (22 pliki, 383 testy) przechodzą bez zmian liczb.
+
 ## Wieże: ściany także dla najsilniejszych postaci (1485 B, 4.12.2026, od 0.6.41)
 
 Druga część zgłoszenia moderatora (poz. 265): w Wieżach Mistrz Łuku jest ok. 150 pięter za Lodowym Królem, Liczem i Świętym. Autor wybrał na stronie ocen 1485 B: „te siedem pięter dostaje nowe składy stworów, a narzędzie ścian sprawdza odtąd też najlepszy ekwipunek i każdą formę osobno”. Potem napisał: „Po zmianach Mistrza Łuku gracz moderator dalej jest 120 poziomów za słabszymi od niego”.
