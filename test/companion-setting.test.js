@@ -6,6 +6,7 @@
 // back when the companion is dismissed or no longer wears the item.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import { companionSettingItem, companionValues, createRng, gemOnCompanion, generateItem, jewelReport, settingMark } from '../src/engine/index.js';
@@ -250,6 +251,48 @@ describe("Oprawianie in a companion's item through the API", () => {
     assert.match(done.report.set.text, /^Kwarc tkwi teraz w przedmiocie/);
     assert.equal(done.character.bag.find((item) => item.id === itemId).gem.id, 'quartz');
     assert.equal((await call('POST', '/api/chest/put', { cookie, body: { itemId } })).status, 200);
+  });
+
+  // The diamond of 0193 (4.12.2026, by the author's word): a moderator's
+  // boots whose setting lost track of them get it, found by their numbers
+  // alone. One such item gets it, with its character's new version. Two of
+  // them, or one a little else, get none, and a second run changes nothing.
+  test('the migration 0193 sets a diamond in the one pair of boots of its numbers, and in nothing else', async () => {
+    const database = await db();
+    const affixes = [
+      ['prefix', 'dexterity', 'nimble', 'badger'],
+      ['suffix', 'dexterity', 'nimble', 'coffin'],
+      ['prefix', 'vitality', 'oak'],
+      ['suffix', 'vitality', 'oak'],
+      ['prefix', 'perception', 'lynx'],
+      ['suffix', 'perception', 'lynx'],
+    ].map(([kind, stat, id, monster]) => ({ id, kind, stat, value: 251, ...(monster && { monster }) }));
+    const boots = (armor = 1127) => JSON.stringify({ base: 'lajkonik-boots', slot: 'feet', level: 248, rarity: 'divine', affixes, armor, upgrade: 10 });
+    const insert = async (data) => (await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(data).run()).meta.last_row_id;
+    const migration = readFileSync(new URL('../migrations/0193_setting_diamond.sql', import.meta.url), 'utf8')
+      .replace(/^\s*--.*$/gm, '')
+      .split(';')
+      .map((statement) => statement.trim())
+      .filter(Boolean);
+    const run = () => database.batch(migration.map((statement) => database.prepare(statement)));
+    const gem = async (id) => JSON.parse((await database.prepare('SELECT data FROM items WHERE id = ?').bind(id).first()).data).gem;
+    const version = async () => (await database.prepare('SELECT version FROM characters').first()).version;
+    const pair = await insert(boots());
+    const other = await insert(boots(1126));
+    const twin = await insert(boots());
+    const before = await version();
+    await run();
+    assert.deepEqual([await gem(pair), await gem(twin), await gem(other)], [undefined, undefined, undefined]);
+    assert.equal(await version(), before);
+    await database.prepare('DELETE FROM items WHERE id = ?').bind(twin).run();
+    await run();
+    assert.deepEqual([await gem(pair), await gem(other)], ['diamond', undefined]);
+    assert.equal(await version(), before + 1);
+    await run();
+    assert.equal(await version(), before + 1);
+    // The bag shows it with the diamond.
+    const bag = (await call('GET', '/api/character', { cookie })).data.character.bag;
+    assert.equal(bag.find((item) => item.id === pair).gem.id, 'diamond');
   });
 
   // The Awatar's setting claimed while the character explores: the

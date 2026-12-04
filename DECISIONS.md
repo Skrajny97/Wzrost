@@ -3393,6 +3393,7 @@ Zgłoszenie moderatora (poz. 265) przekazane przez autora: „Całą noc robiłe
    - Wymiana sprawdza to także przy potwierdzeniu: oprawianie zaczęte po złożeniu oferty kończy wymianę jak każda nieaktualna oferta, a przedmiot zostaje u właściciela.
    - Nadal można przedmiot założyć, zdjąć, sprzedać albo rozebrać: założony zostaje tym samym przedmiotem, a przy sprzedanym i rozebranym kamień wraca, jak zakładał projekt oprawiania.
 3. **Sprawdzone.** `test/companion-setting.test.js` (Skrzynia Konta, Targowisko i towarzysz odmawiają w trakcie pracy, a po raporcie kamień tkwi w przedmiocie i Skrzynia przyjmuje go normalnie) i `test/trades.test.js` (oferta z takim przedmiotem odrzucona, oprawianie po ofercie kończy wymianę jako nieaktualną).
+4. **Zadośćuczynienie (od 0.6.40).** Autor: „Trzeba w te buty […] oprawić Diament w ramach zadośćuczynienia”. Jednorazowa migracja `migrations/0193_setting_diamond.sql` oprawia Diament w buty moderatora (poz. 265), a Diament, który wrócił do plecaka, zostaje u gracza. Repozytorium jest publiczne, więc migracja szuka butów po samych liczbach: Borsucze Buty Lajkonika Trumny +10, boskie, 248. poziomu, pancerz 1127 (1803 przy +10), sześć cech po 251 (402 przy +10), bez kamienia. Zmienia je tylko wtedy, gdy takie buty są dokładnie jedne, w plecaku albo w Skrzyni Konta. Sprawdza to test w `test/companion-setting.test.js` (jedne buty dostają Diament, dwie pary i buty o innym pancerzu nie, drugie uruchomienie nic nie zmienia).
 
 ## Mistrz Łuku: krytyki pomijają 30% pancerza (1484 B, 4.12.2026, od 0.6.38)
 
