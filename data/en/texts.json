@@ -132,6 +132,7 @@
   "stanceRegen": ["{actor}: {skill}. For {turns} turns the whole party recovers {heal}% of max HP each turn."],
   "cloudStrike": ["{skill}: lightning strikes the enemies."],
   "reflect": ["{actor} reflects part of the blow. {target} loses {damage} HP."],
+  "smite": ["{actor}'s healing smites. {target} loses {damage} HP."],
   "lifesteal": ["{actor} heals from the wound dealt: +{amount} HP."],
   "openingShield": ["{actor}: a ward will take {shield} damage."],
   "openingShieldName": ["Ward"],

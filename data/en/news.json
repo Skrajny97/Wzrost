@@ -1868,6 +1868,10 @@
     "0.6.44": {
       "title": "Version 0.6.44",
       "body": "- Quick Hunts and Lightning Hunts now go with your pact, just like “Set out”: when “With the pact” is ticked in Combat, your allies' echoes fight beside you. A hunt goes without them only by your own choice, or when no echo fits your class level (the game asks you first)."
+    },
+    "0.6.45": {
+      "title": "Version 0.6.45",
+      "body": "- Healing Smites: the Miracle Worker, Saint, Archangel and Seraph fighting alone now strike the creature with the least HP with their healing. It loses as much HP to sacred power as the healing restored, half of that for the Miracle Worker and the Archangel. In a fight it shows as “Healing Smites”.\n- Alone, the Saint deals 125% more damage to creatures instead of 75%, and the Seraph 400% instead of 300%.\n- Healing Smites does not work with companions or in a party, in the Arena, in guild wars, against the World Boss, the Guild Beast or the Guild Expedition's guardians. The female forms get it too."
     }
   }
 }

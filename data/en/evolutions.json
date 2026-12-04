@@ -192,7 +192,7 @@
       "description": "Their touch closes wounds faster than the enemy can deal them.",
       "trait": {
         "name": "Grace",
-        "text": "Healing is 35% stronger and removes all harmful effects. The effects are removed by the heal at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
+        "text": "Healing is 35% stronger and removes all harmful effects. The effects are removed by the heal at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "grand-inquisitor": {
@@ -329,7 +329,7 @@
       "description": "Where the Saint passes, wounds heal and the fallen rise.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Healing 50% stronger, and once per fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes every harmful effect. With no one at its side, it deals 75% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
+        "text": "Healing 50% stronger, and once per fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "demon-slayer": {
@@ -469,7 +469,7 @@
       "description": "The winged guardian of the party. Their light heals wounds before they can hurt.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield, of up to 30% of the healed one’s max HP. With no one at its side, it deals 200% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
+        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield, of up to 30% of the healed one’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "heaven-avenger": {
@@ -607,7 +607,7 @@
       "description": "The highest choir of angels comes down to earth. The white fire of six wings heals friends and burns enemies to the bone.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield, up to 40% of the healed one’s max HP. With no one at its side, it deals 300% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
+        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield, up to 40% of the healed one’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "heaven-sword": {

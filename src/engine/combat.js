@@ -1395,6 +1395,34 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
 
   const foesOf = (/** @type {Unit} */ unit) => units.filter((other) => other.side !== unit.side && other.hp > 0);
 
+  // Leczenie razi (a Kleryk healing form's trait `aloneSmite`, 1487, 4.12.2026,
+  // from a player's report: „kogo jak leczę to nie biję”): while Samotność is
+  // on (the form fights alone, above), the HP its own healing gives back (a
+  // healing skill, Święte światło, a heal over time or an aura) strikes the
+  // foe in sight with the least HP as sacred damage of that share. Its
+  // resistance and weakness to sacred count as for any sacred blow, the
+  // Samotność bonus does not. Draws no random numbers.
+  const smite = (/** @type {Unit} */ actor, /** @type {number} */ healed, /** @type {number} */ t) => {
+    const share = actor.aloneBonus ? (actor.feat?.aloneSmite ?? 0) : 0;
+    if (!share || healed <= 0 || actor.hp <= 0) return;
+    const foes = inSight(foesOf(actor));
+    if (foes.length === 0) return;
+    const target = foes.reduce((low, unit) => (unit.hp < low.hp ? unit : low));
+    const bite = (1 - reduction(target.resist.sacred ?? 0, actor.level, balance)) * (1 + (target.weak?.sacred ?? 0));
+    const amount = bearable(target, Math.max(1, Math.round(healed * share * bite)));
+    if (amount <= 0) return;
+    damage(target, amount, actor.id);
+    const vars = { actor: actor.name, target: target.name, damage: amount };
+    log(() => ({ t, kind: 'smite', actor: actor.id, target: target.id, damage: amount, hp: target.hp, text: say(texts, 'smite', actions, vars) }));
+    if (target.hp === 0 && fell(target, t, vars)) return;
+    // As after any blow (throwBack, above): a guard, a shield or an evade
+    // wakes, and a healing potion is drunk, the moment the HP falls below
+    // its mark.
+    if (target.skills.length > 0) wounded(target, t);
+    if (target.potions?.heal) healPotion(target, t);
+    if (target.rally) rally(target, t);
+  };
+
   // A blow of the unit's own, plain or of a skill: not a counter, a dance's
   // cut, a storm cloud's or a pet's strike, a summon's blow or a shadow's
   // repeat. Only these wake a sure critical blow (Zniknięcie) and are
@@ -2154,6 +2182,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
               hp: member.hp,
               text: own ? say(texts, 'skillHeal', actions, { ...vars, amount }) : say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount }),
             }));
+          smite(actor, amount, t);
           // Cudowne uzdrowienie takes every bad effect off by itself.
           if (care > 1 || p.cleanse) cleanse(member, actor, t, Boolean(p.cleanse));
         }
@@ -2411,6 +2440,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             if (member.side !== actor.side || member.hp <= 0) continue;
             const amount = mend(member, p.partyHeal * member.maxHp * care);
             if (amount > 0) log(() => ({ ...base, kind: 'heal', target: member.id, amount, hp: member.hp, quiet: true, text: say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount }) }));
+            smite(actor, amount, t);
           }
         }
         // Tysiąc cieni: no foe can strike its user until its next move.
@@ -2647,6 +2677,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           if (amount > 0) {
             log(() => ({ t, kind: 'heal', actor: actor.id, target: member.id, skill: skill.id, skillName: skill.name, amount, hp: member.hp, quiet: true, text: say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount }) }));
           }
+          smite(actor, amount, t);
         }
       }
     }

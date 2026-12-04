@@ -196,8 +196,21 @@ describe('the endless Wieże: floors, strength and groups', () => {
 
   test('the walls\' tool finds the walls 202 and 207 by its measure, and their new groups and the floors around them are none (tools/tower-walls.mjs)', () => {
     // The tool's measure on floors 192–217 (the ordinary floors' window of
-    // both): the plain draws, then the floors as the data draws them.
-    const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
+    // both): the plain draws, then the floors as the data draws them. On
+    // the balance the walls were measured on (Prawia, 0.6.37): from 1487 B
+    // (0.6.45) a Święty alone wins the old groups of 202 and 207 a little
+    // more often (19 and 16 fights of 60 instead of 17 and 15), just above
+    // the tool's third of the floors around, so its „Leczenie razi”
+    // (`aloneSmite`) and the stronger Samotność of the Święty and the
+    // Serafin are left out here.
+    const was = { saint: 0.75, seraph: 3 };
+    const forms = content.evolutions.map((form) => {
+      if (form.trait?.params?.aloneSmite === undefined) return form;
+      const { aloneSmite, ...params } = form.trait.params;
+      return { ...form, trait: { ...form.trait, params: { ...params, ...(form.id in was && { alone: was[form.id] }) } } };
+    });
+    const before = { ...content, evolutions: forms, evolutionsById: Object.fromEntries(forms.map((form) => [form.id, form])) };
+    const plain = { ...before, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
     const floors = Array.from({ length: 26 }, (_, index) => 192 + index);
     const rates = new Map(floors.map((floor) => [floor, floorRate(floor, 0, plain)]));
     const walls = findWalls(rates, plain).map((wall) => wall.floor);

@@ -14,6 +14,13 @@
 // and not on the Postrach Krainy and the Bestia Gildii (1407 B: „bez Bestii
 // Gildii. Samotność działa na wyprawach i w Wieżach, czyli tam, skąd
 // przyszła skarga”).
+//
+// Leczenie razi (1487 B, 4.12.2026): a player of level 261 wrote that the
+// Uzdrowiciel alone is still weaker in the Wieże than a mage, „bo kogo jak
+// lecze to nje bije”. While Samotność is on, the HP an Uzdrowiciel's form
+// gives back by its own healing strikes the foe with the least HP as sacred
+// damage (`aloneSmite`), and the Święty and the Serafin, the two weaker
+// forms of the line, deal more damage alone than before.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -47,20 +54,24 @@ const englishTexts = JSON.parse(readFileSync(new URL('../data/en/texts.json', im
 const SHARES = {
   'miracle-worker': 0.25,
   'high-priest': 0.25,
-  saint: 0.75,
+  saint: 1.25,
   prophet: 1.25,
   archangel: 2,
   seer: 1.5,
-  seraph: 3,
+  seraph: 4,
   'all-seeing': 1.5,
 };
+// Leczenie razi (1487 B): the share of the HP given back by the form's own
+// healing that strikes a foe, by form: the Uzdrowiciel's line alone.
+const SMITES = { 'miracle-worker': 0.5, saint: 1, archangel: 0.5, seraph: 1 };
 
-// The game's data with no form's `alone`: as before 2.12.2026.
+// The game's data with no form's `alone` and `aloneSmite`: as before
+// 2.12.2026.
 const without = (() => {
   const evolutionsById = Object.fromEntries(
     Object.entries(content.evolutionsById).map(([id, form]) => {
       if (form.trait?.params?.alone === undefined) return [id, form];
-      const { alone, ...params } = form.trait.params;
+      const { alone, aloneSmite, ...params } = form.trait.params;
       return [id, { ...form, trait: { ...form.trait, params } }];
     }),
   );
@@ -90,10 +101,18 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     const forms = content.evolutions.filter((one) => one.trait?.params?.alone !== undefined);
     assert.deepEqual(Object.fromEntries(forms.map((one) => [one.id, one.trait.params.alone])), SHARES);
     for (const one of forms) assert.equal(one.classId, 'cleric', one.id);
+    assert.deepEqual(Object.fromEntries(content.evolutions.filter((one) => one.trait?.params?.aloneSmite !== undefined).map((one) => [one.id, one.trait.params.aloneSmite])), SMITES);
     for (const [id, share] of Object.entries(SHARES)) {
       const percent = Math.round(share * 100);
-      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.`), id);
-      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians.`), id);
+      const smite = SMITES[id];
+      const [pl, en] = !smite
+        ? [`, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.`, `, except the World Boss, the Guild Beast and the Guild Expedition's guardians.`]
+        : [
+            `, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum ${smite === 1 ? 'tyle HP, ile przywróciło' : 'połowę tego, co przywróciło'}. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.`,
+            `, and its healing also strikes the creature with the least HP for sacred damage equal to ${smite === 1 ? 'the HP restored' : 'half the HP restored'}. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians.`,
+          ];
+      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń${pl}`), id);
+      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures${en}`), id);
     }
     // The Inkwizytor's line fights well alone already, and the first forms too.
     for (const id of ['healer', 'inquisitor', 'priest', 'grand-inquisitor', 'demon-slayer', 'heaven-avenger', 'heaven-sword']) assert.equal(content.evolutionsById[id].trait.params.alone, undefined, id);
@@ -103,6 +122,49 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
     assert.match(content.texts.aloneStart[0], /Bez nikogo u boku zadaje stworom o \{damage\}% więcej obrażeń\./);
     assert.match(englishTexts.aloneStart[0], /they deal \{damage\}% more damage to creatures\./);
+    assert.deepEqual([content.texts.smite, englishTexts.smite], [['{actor}: leczenie razi. {target} traci {damage} HP.'], ["{actor}'s healing smites. {target} loses {damage} HP."]]);
+  });
+
+  test('Leczenie razi (1487 B): alone, each heal of an Uzdrowiciel\'s form strikes the foe with the least HP by its share of the HP given back', () => {
+    for (const [id, share] of Object.entries(SMITES)) {
+      // Wounded at the start, so the healing has HP to give back; the second
+      // foe has the least HP, and neither resists sacred.
+      const healer = form(id);
+      const enemies = [sturdy('wolf', 60, 'e0'), { ...sturdy('wolf', 60, 'e1'), hp: 300000 }];
+      for (const foe of enemies) assert.ok(!foe.resist.sacred && !foe.weak?.sacred, foe.id);
+      const result = fight(`smite:${id}`, [{ ...healer, hp: Math.round(healer.maxHp * 0.3) }], enemies);
+      const smites = result.events.filter((event) => event.kind === 'smite');
+      assert.ok(smites.length > 0, id);
+      result.events.forEach((event, index) => {
+        if (event.kind !== 'smite') return;
+        // Right after the heal that gave the HP back, on the foe with the least HP.
+        const heal = result.events[index - 1];
+        assert.equal(heal.kind, 'heal', id);
+        assert.equal(heal.actor, 'a0', id);
+        assert.equal(event.actor, 'a0', id);
+        assert.equal(event.target, 'e1', id);
+        assert.equal(event.damage, Math.max(1, Math.round(heal.amount * share)), id);
+        assert.match(event.text, new RegExp(`leczenie razi\\. .+ traci ${event.damage} HP\\.$`), id);
+      });
+      // Every heal of its own that gave HP back strikes.
+      const heals = result.events.filter((event) => event.kind === 'heal' && event.actor === 'a0' && event.amount > 0);
+      assert.equal(smites.length, heals.length, id);
+      // As before 4.12.2026 none.
+      const then = fight(`smite:${id}`, [{ ...form(id, without), hp: Math.round(healer.maxHp * 0.3) }], [sturdy('wolf', 60, 'e0'), { ...sturdy('wolf', 60, 'e1'), hp: 300000 }], without);
+      assert.ok(!then.events.some((event) => event.kind === 'smite'), id);
+    }
+    // The Kapłan's line has Samotność, but its healing does not strike.
+    const prophet = form('prophet');
+    const quiet = fight('smite:prophet', [{ ...prophet, hp: Math.round(prophet.maxHp * 0.3) }], [sturdy('wolf', 60, 'e0')]);
+    assert.ok(!quiet.events.some((event) => event.kind === 'smite'));
+  });
+
+  test('Leczenie razi: beside a companion no heal strikes', () => {
+    const enemies = [sturdy('wolf', 160, 'e0'), sturdy('boar', 160, 'e1')];
+    const saint = form('saint');
+    const result = fight('smite:mates', [{ ...saint, hp: Math.round(saint.maxHp * 0.3) }, { ...form('bow-master', content, 'a1'), id: 'a1' }], enemies);
+    assert.ok(result.events.some((event) => event.kind === 'heal' && event.actor === 'a0' && event.amount > 0));
+    assert.ok(!result.events.some((event) => event.kind === 'smite'));
   });
 
   test('alone against creatures every blow of the form is that share stronger, from the first one, and the fight says so', () => {
