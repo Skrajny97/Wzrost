@@ -2310,6 +2310,11 @@
       "id": "0.6.38",
       "title": "Wersja 0.6.38",
       "body": "- Mistrz Łuku i Mistrzyni Łuku: krytyki cechy Strzała przeznaczenia pomijają teraz 30% pancerza. Na Arenie łatwiej im wygrać z Lodowym Królem, Liczem i Świętym."
+    },
+    {
+      "id": "0.6.39",
+      "title": "Wersja 0.6.39",
+      "body": "- Oprawianie: przedmiotu, w którym trwa oprawianie kamienia, do końca pracy nie włożysz do Skrzyni Konta, nie wystawisz na Targowisku, nie dodasz do wymiany ani nie założysz towarzyszowi. Wcześniej taki przedmiot wracał potem bez kamienia, a kamień do plecaka."
     }
   ]
 }

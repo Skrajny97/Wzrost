@@ -1844,6 +1844,10 @@
     "0.6.38": {
       "title": "Version 0.6.38",
       "body": "- Bowmaster: critical hits of the Arrow of Fate trait now ignore 30% of armour. Arena duels against the Frost King, the Lich and the Saint are easier to win."
+    },
+    "0.6.39": {
+      "title": "Version 0.6.39",
+      "body": "- Setting: an item a stone is being set in can no longer be put in the Account Chest, listed on the Marketplace, added to a trade or given to a companion until the work is done. Before, such an item came back without the stone, and the stone went back to the bag."
     }
   }
 }

@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Oprawianie: przedmiot zostaje przy postaci do końca pracy (4.12.2026, od 0.6.39)
+
+Zgłoszenie moderatora (poz. 265) przekazane przez autora: „Całą noc robiłem buty obsadzane diamentem i nie ma w nich diamentu”, a raport Awatara Systemu z oprawiania mówił: „Tego przedmiotu już nie ma. Kamień wrócił do plecaka: Diament.” Autor dopisał, że buty nadal istnieją.
+
+1. **Przyczyna.** Oprawianie zapamiętuje przedmiot po jego numerze, a na końcu pracy szuka go w plecaku i ekwipunku postaci. Przed zmianą tylko Skarbiec gildii nie przyjmował przedmiotu, w którym trwa oprawianie. Skrzynia Konta, Targowisko, wymiana z graczem i ekwipunek towarzysza przyjmowały go w trakcie pracy, a przedmiot, który z nich wraca, dostaje nowy numer. Oprawianie nie znajdowało go więc na końcu i oddawało kamień, jak przy przedmiocie sprzedanym.
+2. **Zmiana.** Przedmiotu, w którym trwa oprawianie kamienia (postaci albo Awatara Systemu), do końca pracy nie włożysz do Skrzyni Konta ani Skarbca gildii, nie wystawisz na Targowisku, nie dodasz do oferty wymiany ani nie założysz towarzyszowi. Serwer odmawia kodem 409 `setting_under_way`: „W tym przedmiocie trwa oprawianie kamienia. Poczekaj, aż się skończy.” / „A stone is being set in this item. Wait until it is done.” (`requireNotInSetting` w `src/server/characters.js`, ta sama lista co w Skarbcu gildii).
+   - Wymiana sprawdza to także przy potwierdzeniu: oprawianie zaczęte po złożeniu oferty kończy wymianę jak każda nieaktualna oferta, a przedmiot zostaje u właściciela.
+   - Nadal można przedmiot założyć, zdjąć, sprzedać albo rozebrać: założony zostaje tym samym przedmiotem, a przy sprzedanym i rozebranym kamień wraca, jak zakładał projekt oprawiania.
+3. **Sprawdzone.** `test/companion-setting.test.js` (Skrzynia Konta, Targowisko i towarzysz odmawiają w trakcie pracy, a po raporcie kamień tkwi w przedmiocie i Skrzynia przyjmuje go normalnie) i `test/trades.test.js` (oferta z takim przedmiotem odrzucona, oprawianie po ofercie kończy wymianę jako nieaktualną).
+
 ## Mistrz Łuku: krytyki pomijają 30% pancerza (1484 B, 4.12.2026, od 0.6.38)
 
 Zgłoszenie moderatora (poz. 265): Mistrz Łuku przegrywa na Arenie z Lodowym Królem i Liczem, a ze Świętą ledwo wygrywa, choć ma lepszy ekwipunek. W Wieżach jest ok. 150 pięter za nimi. Sprawdzone w symulacji walk na 265. poziomie, z przedmiotami Tieru XII (`tools/pvp-arena-sim.mjs` i pojedynki jeden na jeden). Autor wybrał na stronie ocen 1484 B (4.12.2026).

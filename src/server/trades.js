@@ -21,7 +21,7 @@ import { bagCapacity, bagStacks, campLevels, cardAfter, isUnlocked, itemView, kn
 import { assertion, characterChanged } from './atomic.js';
 import { busyCards, cardNames, faceOf, freeManyCondition, goodsWords, heldCards, heldManyCondition, knownCard, ownedCards, setManyCopies } from './card-goods.js';
 import { cardCollection, cardsHere, effectCollection } from './cards.js';
-import { bagItems, characterView, loadPlayer, requireOffRack } from './characters.js';
+import { bagItems, characterView, loadPlayer, requireNotInSetting, requireOffRack } from './characters.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
 import { withoutFavorites } from './favorites.js';
@@ -322,6 +322,7 @@ function cleanOffer(raw, player) {
     if (!item) throw new ApiError(409, 'no_item', 'Tego przedmiotu nie ma już w plecaku.');
     if (item.equippedSlot) throw new ApiError(409, 'worn', 'Założonego przedmiotu nie wymienisz. Najpierw go zdejmij.');
     requireOffRack(player, item);
+    requireNotInSetting(player, item);
   }
   offer.items = ids;
   const named = (table) => (id) => (Object.hasOwn(table, id) ? table[id].name : null);

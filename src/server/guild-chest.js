@@ -44,7 +44,7 @@
 
 import { bagCapacity, campLevels, canUse, countedForm, gearKey, itemName, itemView, wearFromOf, wearersOf } from '../engine/index.js';
 import { assertion, raced, sameVersion } from './atomic.js';
-import { bagPlaces, characterView, loadPlayer, requireOffRack } from './characters.js';
+import { bagPlaces, characterView, itemsInSetting, loadPlayer, requireOffRack } from './characters.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
@@ -95,14 +95,8 @@ function cardTexts() {
 }
 
 // Whether a gem is being set in the item now, by the character or by its
-// Awatar Systemu (jewelcraft.js: a setting's options name its item).
-function inSetting(player, itemId) {
-  return [player.activity, player.avatarActivity, player.avatar2Activity].some((work) => {
-    if (work?.kind !== 'jewels') return false;
-    const options = JSON.parse(work.options ?? '{}');
-    return options.set === true && options.item === itemId;
-  });
-}
+// Awatar Systemu (itemsInSetting in characters.js).
+const inSetting = (player, itemId) => itemsInSetting(player).has(itemId);
 
 // SQL for the member an item of the chest (`c`) waits for: its for_id
 // while that character is in the guild, else NULL, for all.
@@ -213,7 +207,7 @@ export async function chestView(db, player, guild, now) {
       const rarity = content().raritiesById[item.rarity];
       return { id: move.id, kind: move.kind, name: move.name, forName: move.for_name, at: move.created_at, item: { name: titleOf(item), color: rarity?.color ?? null, base: item.base } };
     }),
-    setting: player.items.filter((item) => !item.equippedSlot && inSetting(player, item.id)).map((item) => item.id),
+    setting: [...itemsInSetting(player)].filter((id) => player.items.some((item) => item.id === id && !item.equippedSlot)),
     texts: cardTexts(),
   };
 }

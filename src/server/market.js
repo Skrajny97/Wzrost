@@ -53,7 +53,7 @@ import {
   wearersOf,
   wearFromOf,
 } from '../engine/index.js';
-import { bagItems, bagPlaces, characterView, loadPlayer, requireOffRack, requirePlayer } from './characters.js';
+import { bagItems, bagPlaces, characterView, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { assertion, atomically as atomicBatch, raced } from './atomic.js';
 import { featGains } from './achievements.js';
@@ -679,6 +679,7 @@ export async function listOffer(context) {
   if (isCardGood(kind)) return listCard(context, session, player, body);
   const item = kind === 'item' ? player.items.find((one) => one.id === Number(body.itemId) && !one.equippedSlot) : null;
   requireOffRack(player, item);
+  requireNotInSetting(player, item);
   const column = COLUMNS[kind];
   const key = typeof body.key === 'string' ? body.key : null;
   // A scroll is kept in a number column of its own (1061).
