@@ -56,6 +56,13 @@ function timeLeft(ms) {
   return days > 0 ? countOf(days, 'dzień', 'dni', 'dni') : formatHours(Math.max(hours, 1 / 60));
 }
 
+// "Kup wszystkie" in a shop's sheet: all of today's stock that is left, or
+// as many as the gold allows when it does not reach that far.
+const buyAllText = (most, left, price) =>
+  most === left
+    ? t('Kup wszystkie ({count} szt.) za {gold} zł.', { count: formatNumber(most), gold: formatNumber(most * price) })
+    : t('Kup {count} szt. za {gold} zł.', { count: formatNumber(most), gold: formatNumber(most * price) });
+
 const SETTLEMENT = '#/osada';
 const HISTORY_KEY = 'osada'; // a place's screen lies one view below the board
 // The Karczma's tabs, the first one opened by default; the address may
@@ -1236,38 +1243,38 @@ export function mountSettlement(container, { params = {} } = {}) {
     },
   };
 
-  // A scroll of the Kuźnia: as many as today's left and the gold allow.
+  // A scroll of the Kuźnia: as many as today's left and the gold allow,
+  // typed in, or the most at once under "Kup wszystkie" (a moderator's
+  // idea the author passed on, 4.12.2026: "Na ogół i tak się kupuje cały
+  // zapas", and on a phone the amount must be typed).
   function scrollSheet(which = 'scroll') {
     const scroll = data.forge[which];
     const words = SCROLLS[which];
     const most = Math.min(scroll.left, Math.floor(state.character.gold / scroll.price));
     const field = numberField('forge-scroll-count', t('Ile zwojów'), 1, 1, Math.max(1, most));
+    const buy = (amount) => (event) =>
+      withButton(event.currentTarget, async () => {
+        const answer = await call('POST', '/api/settlement/forge/scrolls', { count: amount(), kind: words.kind });
+        closeSheet();
+        apply(answer);
+        const { count, gold, points } = answer.bought;
+        toast(
+          `${t('Kupione: {name} ×{count} za {gold} zł.', { name: t(words.name), count: formatNumber(count), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Żelisławem i reputacja Bractwa Kowali +{points}.', { points })}` : ''}`,
+        );
+      });
     openSheet(
       h('h2', { class: 'sheet-title forge-scroll-title' }, scrollArt(words.icon, 32), t(words.plural)),
       h('p', {
         class: 'sheet-text',
         text: t('{price} zł. za sztukę. Możesz kupić najwyżej {most}: tyle kowal ma dziś dla Ciebie i na tyle starczy złota.', { price: formatNumber(scroll.price), most: formatNumber(most) }),
       }),
+      most > 1 && h('button', { type: 'button', class: 'button button--system', 'data-buy-all': '', text: buyAllText(most, scroll.left, scroll.price), onClick: buy(() => most) }),
       field.element,
       h(
         'div',
         { class: 'sheet-actions' },
         h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
-        h('button', {
-          type: 'button',
-          class: 'button button--system',
-          text: t('Kup'),
-          onClick: (event) =>
-            withButton(event.currentTarget, async () => {
-              const answer = await call('POST', '/api/settlement/forge/scrolls', { count: field.read(), kind: words.kind });
-              closeSheet();
-              apply(answer);
-              const { count, gold, points } = answer.bought;
-              toast(
-                `${t('Kupione: {name} ×{count} za {gold} zł.', { name: t(words.name), count: formatNumber(count), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Żelisławem i reputacja Bractwa Kowali +{points}.', { points })}` : ''}`,
-              );
-            }),
-        }),
+        h('button', { type: 'button', class: 'button button--system', text: t('Kup'), onClick: buy(() => field.read()) }),
       ),
     );
   }

@@ -2330,6 +2330,11 @@
       "id": "0.6.42",
       "title": "Wersja 0.6.42",
       "body": "- Mistrz Łuku i Mistrzyni Łuku: z cechą Strzała przeznaczenia celują najpierw w najgroźniejszego wroga, za każdego zabitego odzyskują 15% maks. HP, a elitom i czempionom zadają dwa razy więcej obrażeń (poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii). W Wieżach Systemu zajdą wyżej, a na Arenie nic się nie zmienia."
+    },
+    {
+      "id": "0.6.43",
+      "title": "Wersja 0.6.43",
+      "body": "- Kuźnia i Targowisko: w okienku zakupu zwojów u kowala i towaru u Kupca (zakładka Mieszkańcy) jest przycisk „Kup wszystkie”. Kupuje od razu wszystko, co zostało na dziś, a gdy złota nie starcza, tyle sztuk, na ile starczy. Nie trzeba już wpisywać liczby na telefonie."
     }
   ]
 }
