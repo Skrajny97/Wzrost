@@ -29,6 +29,10 @@ import { useServer } from './helpers/server.js';
 
 const rules = content.guilds.beast;
 const rarityIndex = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
+// A beast its last blow fells. The week's beast is drawn by the real date,
+// and it may rise once by its own HP (Kościej, Pycha, Złotogrzywy) or heal
+// (Serce Pnia), so the beast felled here is a champion who does neither.
+const plainLair = beastLairs(content).find(({ champion }) => !content.monstersById[champion].rises && !content.monstersById[champion].regen && !content.monstersById[champion].attack.drain);
 
 describe('the Bestia Gildii', () => {
   test('the data: the damage by rising levels, the chests from the fallen beast down', () => {
@@ -272,7 +276,7 @@ describe('the Bestia Gildii through the API', () => {
 
   test('the hit that fells the beast is written down; then it waits for the next week', async () => {
     await view('lowczyni');
-    await run('UPDATE guild_beasts SET hp = 3');
+    await run('UPDATE guild_beasts SET hp = 3, monster_id = ?, area_id = ?', plainLair.champion, plainLair.id);
     const felled = (await attack('tropiciel')).data;
     assert.equal(felled.attack.damage, 3);
     assert.equal(felled.attack.hp, 0);

@@ -692,6 +692,101 @@
           "pl": "Swaróg",
           "en": "Svarog",
           "note": "bóg ognia i kowal bogów, ojciec Swarożyca"
+        },
+        {
+          "pl": "Jaryło",
+          "en": "Jarilo",
+          "note": "młody bóg wiosny i słońca (Postrach Krainy Wyraju); jak Kostur Jaryły, Jarilo's Staff"
+        },
+        {
+          "pl": "Perun",
+          "en": "Perun",
+          "note": "bóg piorunów (Postrach Krainy Wierzchołka Świata); tak go znają angielskie opracowania"
+        },
+        {
+          "pl": "Dadźbóg",
+          "en": "Dazhbog",
+          "note": "bóg słońca; jak Łuk Dażboga, Dazhbog's Bow"
+        },
+        {
+          "pl": "Strzybóg",
+          "en": "Stribog",
+          "note": "bóg wiatrów; jak Kołczan Strzyboga, Stribog's Quiver"
+        },
+        {
+          "pl": "Świętowit",
+          "en": "Svetovit",
+          "note": "czworolicy bóg Słowian połabskich (czempion Nieba Białoboga); pisownia z angielskich opracowań"
+        },
+        {
+          "pl": "Trzygłów",
+          "en": "Triglav",
+          "note": "trójgłowy bóg (czempion Wierzchołka Świata); jak Kostur Trzygłowa, Triglav's Staff"
+        },
+        {
+          "pl": "Jarowit",
+          "en": "Jarovit",
+          "note": "połabski bóg wojny; jak Tarcza Jarowita, Jarovit's Shield"
+        },
+        {
+          "pl": "Radogost",
+          "en": "Radegast",
+          "note": "bóg Redarów; jak Kostur Radogosta, Radegast's Staff"
+        },
+        {
+          "pl": "Rujewit",
+          "en": "Rugievit",
+          "note": "siedmiolicy bóg wojny z Rugii; jak Miecz Rugiewita, Rugievit's Sword"
+        },
+        {
+          "pl": "Światogór",
+          "en": "Svyatogor",
+          "note": "olbrzymi bogatyr z bylin (elita Wierzchołka Świata); pisownia z angielskich przekładów"
+        },
+        {
+          "pl": "Ilja Muromiec",
+          "en": "Ilya Muromets",
+          "note": "najsłynniejszy bogatyr z bylin; tak go znają angielskie przekłady"
+        },
+        {
+          "pl": "Dziewanna",
+          "en": "Devana",
+          "note": "bogini wiosny i łowów (elita Wyraju); jak Łuk Dziewanny, Devana's Bow"
+        },
+        {
+          "pl": "Wiła",
+          "en": "Vila",
+          "note": "górska wojowniczka burzy; jak Szata Wiły, Vila's Robe"
+        },
+        {
+          "pl": "Łada",
+          "en": "Lada",
+          "note": "bogini miłości i zgody; jak Wieniec Łady, Wreath of Lada"
+        },
+        {
+          "pl": "Kupała",
+          "en": "Kupala",
+          "note": "bóg najkrótszej nocy roku; tak go znają angielskie opracowania"
+        },
+        {
+          "pl": "Samosiek",
+          "en": "Samosek",
+          "note": "żywy miecz z bajek (Kuźnia Swaroga), inny niż Miecz samosiek, przedmiot Tieru VIII (Self-Swinging Sword)"
+        },
+        {
+          "pl": "Polkan",
+          "en": "Polkan",
+          "note": "centaur bogatyr z ruskich bajek (Wrota Wyraju); angielski nie ma innej nazwy"
+        },
+        {
+          "pl": "Jutrzenka",
+          "en": "Jutrzenka",
+          "note": "bogini gwiazdy porannej (Gwiezdne Paleniska); jak Łuk Jutrzenki, Jutrzenka's Bow"
+        },
+        {
+          "pl": "Dodola",
+          "en": "Dodola",
+          "note": "bogini deszczu (Gradobicie); tak ją znają angielskie opracowania"
         }
       ]
     },

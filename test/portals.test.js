@@ -57,7 +57,10 @@ describe('the Portale Systemu', () => {
 
   test('a stage past the last land holds the creatures of its last place, at the stage\'s level, and pays more than the stage below', () => {
     const last = content.areas.reduce((top, area) => (area.maxLevel > top.maxLevel ? area : top));
-    for (const stage of [last.maxLevel + 1, 450, rules.maxStage]) {
+    // Since Prawia the lands reach the last stage, 500, the last place's
+    // own; a stage past them (were the stages to grow) holds its creatures.
+    assert.equal(last.maxLevel, rules.maxStage);
+    for (const stage of [rules.maxStage, last.maxLevel + 1, last.maxLevel + 50]) {
       assert.equal(portalArea(stage, content).id, last.id);
       const plan = portalStage(stage, 'far', content);
       assert.equal(plan.level, stage);

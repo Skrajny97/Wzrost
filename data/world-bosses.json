@@ -58,7 +58,16 @@
     [400, 827351],
     [401, 617455],
     [413, 668363],
-    [425, 665044]
+    [425, 665044],
+    [426, 2406494],
+    [438, 2616658],
+    [450, 2687469],
+    [451, 1441018],
+    [463, 1516274],
+    [475, 1367636],
+    [476, 2007773],
+    [488, 2246745],
+    [500, 2255863]
   ],
   "goldRound": 5,
   "chests": [
@@ -412,6 +421,66 @@
       "armorFactor": 0.6,
       "resistances": { "sacred": { "base": 40, "perLevel": 5 }, "frost": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "fire": 0.5, "earth": 0.3 }
+    },
+    {
+      "id": "wb-jarilo",
+      "region": "vyraj",
+      "name": "Jaryło",
+      "description": "Jaryło, młody bóg wiosny i słońca: bosy młodzieniec w białym płaszczu, w wianku z wiosennych kwiatów, z mieczem jasnym jak słońce i kłosami żyta. Gdzie przejdzie, budzi się wiosna. Tnie słonecznym mieczem cały pierwszy rząd naraz, a trafieni płoną.",
+      "title": ["Pogromca Jaryły", "Pogromczyni Jaryły"],
+      "art": "wb-jarilo",
+      "sprite": "dazhbog",
+      "sound": "wb-jarilo",
+      "family": "spirit",
+      "position": "front",
+      "stats": {
+        "base": { "strength": 11, "dexterity": 5, "vitality": 11, "endurance": 8, "intellect": 4, "wisdom": 3, "perception": 6, "will": 8 },
+        "growth": { "strength": 3.1, "dexterity": 1.2, "vitality": 4.4, "endurance": 2.8, "intellect": 0.8, "wisdom": 0.6, "perception": 1, "will": 2 }
+      },
+      "attack": { "name": "Słoneczny miecz", "sound": "blade", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "trample": true, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+      "armorFactor": 0.7,
+      "resistances": { "fire": { "base": 40, "perLevel": 5 }, "nature": { "base": 30, "perLevel": 4 } },
+      "weaknesses": { "frost": 0.5, "poison": 0.3 }
+    },
+    {
+      "id": "wb-belobog",
+      "region": "belobog-heaven",
+      "name": "Białobóg",
+      "description": "Białobóg, biały bóg światła i szczęścia, przeciwieństwo Czarnoboga: wysoki starzec w bieli, ze złotymi oczami i kosturem zwieńczonym słońcem. W jego niebie nigdy nie zapada noc. Jego światło spada na cel i tych obok, a trafieni mogą zostać oślepieni i stracić ruch.",
+      "title": ["Pogromca Białoboga", "Pogromczyni Białoboga"],
+      "art": "wb-belobog",
+      "sprite": "stribog",
+      "sound": "wb-belobog",
+      "family": "spirit",
+      "position": "middle",
+      "stats": {
+        "base": { "strength": 8, "dexterity": 6, "vitality": 11, "endurance": 8, "intellect": 11, "wisdom": 7, "perception": 7, "will": 9 },
+        "growth": { "strength": 2.2, "dexterity": 1.4, "vitality": 4.4, "endurance": 2.8, "intellect": 2.5, "wisdom": 1.2, "perception": 1, "will": 2.2 }
+      },
+      "attack": { "name": "Białe światło", "sound": "magic", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "near": true, "stun": { "chance": 0.15, "label": "oślepiony" } },
+      "armorFactor": 0.6,
+      "resistances": { "sacred": { "base": 40, "perLevel": 5 }, "fire": { "base": 30, "perLevel": 4 } },
+      "weaknesses": { "earth": 0.5, "poison": 0.3 }
+    },
+    {
+      "id": "wb-perun",
+      "region": "world-summit",
+      "name": "Perun",
+      "description": "Perun, bóg piorunów i pan Wierzchołka Świata: rudobrody olbrzym w stalowoniebieskiej zbroi, z toporem, z którego biją pioruny. Siedzi na samym szczycie świata i stamtąd ciska gromy. Jego piorun trafia cel i przeskakuje na tych obok, a trafieni mogą zostać ogłuszeni i stracić ruch.",
+      "title": ["Pogromca Peruna", "Pogromczyni Peruna"],
+      "art": "wb-perun",
+      "sprite": "perun-retainer",
+      "sound": "wb-perun",
+      "family": "spirit",
+      "position": "front",
+      "stats": {
+        "base": { "strength": 8, "dexterity": 6, "vitality": 11, "endurance": 8, "intellect": 11, "wisdom": 7, "perception": 7, "will": 9 },
+        "growth": { "strength": 2.2, "dexterity": 1.4, "vitality": 4.4, "endurance": 2.8, "intellect": 2.5, "wisdom": 1.2, "perception": 1, "will": 2.2 }
+      },
+      "attack": { "name": "Piorun Peruna", "sound": "magic", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "near": true, "stun": { "chance": 0.15, "label": "ogłuszony" } },
+      "armorFactor": 0.7,
+      "resistances": { "lightning": { "base": 40, "perLevel": 5 }, "fire": { "base": 30, "perLevel": 4 } },
+      "weaknesses": { "earth": 0.5, "nature": 0.3 }
     }
   ],
   "texts": {

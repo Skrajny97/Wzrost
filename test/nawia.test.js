@@ -292,10 +292,12 @@ describe('Nawia', () => {
   // Since the endless Wieże of 2.12.2026 the champions of every land wait
   // on the champions' floors (every 25th, three of them every 100th), the
   // same for everyone (with the Wieże of the lands Nyja waited on the 400th,
-  // Weles on the 150th and Kościej on the 325th).
-  test('in the Wieże Nawia\'s champions wait on the champions\' floors: Nyja first on the 50th, Weles on the 125th, Kościej on the 525th', () => {
+  // Weles on the 150th and Kościej on the 325th; before Prawia's lands, which
+  // draw every floor again, Nyja first on the 50th, Weles on the 125th and
+  // Kościej on the 525th).
+  test('in the Wieże Nawia\'s champions wait on the champions\' floors: Kościej first on the 75th, Nyja on the 650th, Weles on the 1000th', () => {
     const firstFloor = (monsterId) => Array.from({ length: 2000 }, (_, index) => index + 1).find((floor) => towerFloor(floor, content).encounter.members.some((member) => member.monsterId === monsterId));
-    for (const [champion, floor] of [['nyja', 50], ['veles', 125], ['koschei', 525]]) {
+    for (const [champion, floor] of [['nyja', 650], ['veles', 1000], ['koschei', 75]]) {
       assert.equal(firstFloor(champion), floor, champion);
       const { encounter } = towerFloor(floor, content);
       assert.equal(encounter.champion, true);

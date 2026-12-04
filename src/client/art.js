@@ -75,6 +75,14 @@ export const SPRITES = {
       'hesitation', 'hailstone', 'flying-carpet', 'thunder-arrow', 'bush-cricket', 'chameleon', 'oak-leaf', 'sleepwalker', 'glowworm', 'moon-halo', 'shield-bug', 'ladybird',
       'comet', 'ball-lightning', 'pride',
       'wb-whale-fish', 'wb-svarozhich', 'wb-miesiac',
+      // Prawia (426–500) and its three World Bosses (1477–1478), in stand-in
+      // pictures until the author rates them.
+      'polkan', 'scales-of-truth', 'vyraj-herald', 'tsar-maiden', 'water-of-life', 'soulwing', 'ferryman', 'golden-fish', 'milky-way', 'lel-and-polel', 'lada', 'fern-flower',
+      'dazhbog', 'sun-dogs', 'eye-of-day', 'devana', 'goldmane', 'jarovit', 'stribog', 'sunbeam', 'prism', 'stained-glass', 'mirage', 'sun-chariot',
+      'jutrobog', 'aurora', 'celestial-sphere', 'star-swarm', 'jutrzenka', 'bastion', 'radegast', 'looking-glass', 'rainbow', 'svetovit', 'ilya', 'brocken-spectre',
+      'stargazer', 'perun-retainer', 'dodola', 'storm-drum', 'storm-giant', 'prove', 'kupala', 'bronze-sentinel', 'samosek', 'living-gold', 'perun-bannerman', 'rugievit',
+      'vila', 'svyatogor', 'triglav',
+      'wb-jarilo', 'wb-belobog', 'wb-perun',
     ],
   },
   // <class>-<look>, 96×128 (3:4), filled in as the portraits are approved,
@@ -536,13 +544,16 @@ export const SPRITES = {
       'rocky-cape', 'shipwreck-bay', 'sea-caves', 'white-stone', 'green-oak',
       'bark-cliffs', 'fungus-terraces', 'honey-hives', 'amber-cascades', 'bottomless-hollow',
       'great-fork', 'cloud-bridges', 'sea-of-leaves', 'moon-cradle', 'highest-bough',
+      'vyraj-gates', 'golden-orchards', 'milk-river', 'flower-hills', 'sun-grove',
+      'bright-clouds', 'rainbow-stairs', 'eternal-dawn', 'star-hearths', 'white-city',
+      'above-the-clouds', 'hailstorm', 'split-oaks', 'svarog-smithy', 'perun-peak',
     ],
   },
   // The lands' wide scenes, dim behind the text of their cards, 192×96.
   lands: {
     width: 192,
     height: 96,
-    ids: ['windfalls', 'stone-glade', 'backwaters', 'peat-bogs', 'black-bog', 'pine-dunes', 'silent-wilds', 'new-moon-depths', 'scree-slopes', 'fir-forest', 'bald-mountain', 'navia-marshes', 'veles-meadows', 'sunless-land', 'isle-of-buyan', 'great-trunk', 'sky-boughs'],
+    ids: ['windfalls', 'stone-glade', 'backwaters', 'peat-bogs', 'black-bog', 'pine-dunes', 'silent-wilds', 'new-moon-depths', 'scree-slopes', 'fir-forest', 'bald-mountain', 'navia-marshes', 'veles-meadows', 'sunless-land', 'isle-of-buyan', 'great-trunk', 'sky-boughs', 'vyraj', 'belobog-heaven', 'world-summit'],
   },
   // The camp's buildings, <building>-<look> for the looks of levels 1–3, 4–7
   // and 8–10 (8–19 for the resource buildings, whose fourth look is the
@@ -698,7 +709,7 @@ export const SPRITES = {
   boards: {
     width: 192,
     height: 160,
-    ids: ['arena-board', 'board-windfalls', 'board-stone-glade', 'board-backwaters', 'board-peat-bogs', 'board-black-bog', 'board-pine-dunes', 'board-silent-wilds', 'board-new-moon-depths', 'board-scree-slopes', 'board-fir-forest', 'board-bald-mountain', 'board-navia-marshes', 'board-veles-meadows', 'board-sunless-land', 'board-isle-of-buyan', 'board-great-trunk', 'board-sky-boughs'],
+    ids: ['arena-board', 'board-windfalls', 'board-stone-glade', 'board-backwaters', 'board-peat-bogs', 'board-black-bog', 'board-pine-dunes', 'board-silent-wilds', 'board-new-moon-depths', 'board-scree-slopes', 'board-fir-forest', 'board-bald-mountain', 'board-navia-marshes', 'board-veles-meadows', 'board-sunless-land', 'board-isle-of-buyan', 'board-great-trunk', 'board-sky-boughs', 'board-vyraj', 'board-belobog-heaven', 'board-world-summit'],
   },
   // The buildings of the Siedziba Gildii (data/guilds.json, seat), by the
   // building's id, 128×96 on a transparent ground: the first look the

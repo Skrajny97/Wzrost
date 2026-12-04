@@ -5092,5 +5092,874 @@
     "weaknesses": { "sacred": 0.4 },
     "rises": 0.5,
     "reward": { "xp": 1.0, "gold": 1.0 }
+  },
+  {
+    "id": "polkan",
+    "name": "Polkan",
+    "counted": ["Polkana", "Polkanów", "Polkanów"],
+    "family": "beast",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
+      "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Szarża z kopią", "sound": "charge", "category": "physical", "scaling": "strength", "damageFactor": 0.288, "variance": 0.25, "trample": true },
+    "hpFactor": 0.95,
+    "armorFactor": 0.65,
+    "reward": { "xp": 1.049, "gold": 0.778 }
+  },
+  {
+    "id": "scales-of-truth",
+    "name": "Szale Prawdy",
+    "counted": ["Szale Prawdy", "Szale Prawdy", "Szal Prawdy"],
+    "family": "stone",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
+      "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Ważenie duszy", "sound": "magic", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.289, "variance": 0.25, "drain": 0.5 },
+    "hpFactor": 0.65,
+    "armorFactor": 0.45,
+    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "lightning": 0.4 },
+    "reward": { "xp": 0.92, "gold": 0.678 }
+  },
+  {
+    "id": "vyraj-herald",
+    "name": "Herold Wyraju",
+    "counted": ["herolda Wyraju", "heroldów Wyraju", "heroldów Wyraju"],
+    "family": "spirit",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Złoty róg", "sound": "magic", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 0.87, "gold": 0.648 }
+  },
+  {
+    "id": "tsar-maiden",
+    "name": "Car-Dziewica",
+    "counted": ["Car-Dziewicę", "Car-Dziewice", "Car-Dziewic"],
+    "family": "spirit",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
+      "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Szeroki miecz", "sound": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.27, "variance": 0.25, "cleave": 0.5, "near": true },
+    "hpFactor": 0.95,
+    "armorFactor": 0.65,
+    "reward": { "xp": 1.048, "gold": 0.783 }
+  },
+  {
+    "id": "water-of-life",
+    "name": "Żywa Woda",
+    "counted": ["żywą wodę", "żywe wody", "żywych wód"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
+      "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Strumień żywej wody", "sound": "magic", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25 },
+    "hpFactor": 0.65,
+    "armorFactor": 0.3,
+    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "lightning": 0.4 },
+    "regen": 0.04,
+    "reward": { "xp": 0.919, "gold": 0.683 }
+  },
+  {
+    "id": "soulwing",
+    "name": "Duszyca",
+    "counted": ["duszycę", "duszyce", "duszyc"],
+    "family": "insect",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Blask skrzydeł", "sound": "magic", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "target": "back" },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "fire": 0.4 },
+    "reward": { "xp": 0.869, "gold": 0.653 }
+  },
+  {
+    "id": "ferryman",
+    "name": "Przewoźnik",
+    "counted": ["przewoźnika", "przewoźników", "przewoźników"],
+    "family": "spirit",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
+      "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Uderzenie wiosłem", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
+    "hpFactor": 0.95,
+    "armorFactor": 0.5,
+    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "lightning": 0.4 },
+    "reward": { "xp": 1.05, "gold": 0.795 }
+  },
+  {
+    "id": "golden-fish",
+    "name": "Złota Rybka",
+    "counted": ["złotą rybkę", "złote rybki", "złotych rybek"],
+    "family": "snake",
+    "position": "middle",
+    "hidden": true,
+    "stats": {
+      "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
+      "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
+    },
+    "attack": { "name": "Smagnięcie płetwą", "sound": "fist", "category": "physical", "scaling": "dexterity", "damageFactor": 0.314, "variance": 0.25 },
+    "hpFactor": 0.7,
+    "armorFactor": 0.35,
+    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "reward": { "xp": 0.921, "gold": 0.692 }
+  },
+  {
+    "id": "milky-way",
+    "name": "Droga Mleczna",
+    "counted": ["Drogę Mleczną", "Drogi Mleczne", "Dróg Mlecznych"],
+    "family": "spirit",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Gwiezdny chłód", "sound": "magic", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "fire": 0.4 },
+    "reward": { "xp": 0.871, "gold": 0.662 }
+  },
+  {
+    "id": "lel-and-polel",
+    "name": "Lel i Polel",
+    "counted": ["Lela i Polela", "Lelów i Polelów", "Lelów i Polelów"],
+    "family": "spirit",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
+      "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Bliźniacze włócznie", "sound": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.198, "variance": 0.25, "hits": 2 },
+    "hpFactor": 0.95,
+    "armorFactor": 0.5,
+    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "reward": { "xp": 1.05, "gold": 0.781 }
+  },
+  {
+    "id": "lada",
+    "name": "Łada",
+    "counted": ["Ładę", "Łady", "Ład"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
+      "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Urok miłości", "sound": "magic", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.314, "variance": 0.25, "silence": { "chance": 0.3, "label": "uciszony" } },
+    "hpFactor": 0.65,
+    "armorFactor": 0.3,
+    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "fire": 0.4 },
+    "reward": { "xp": 0.921, "gold": 0.681 }
+  },
+  {
+    "id": "fern-flower",
+    "name": "Kwiat Paproci",
+    "counted": ["kwiat paproci", "kwiaty paproci", "kwiatów paproci"],
+    "family": "spirit",
+    "position": "back",
+    "ambush": true,
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Ognisty rozkwit", "sound": "magic", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25 },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "frost": 0.4 },
+    "reward": { "xp": 0.87, "gold": 0.651 }
+  },
+  {
+    "id": "dazhbog",
+    "name": "Dadźbóg",
+    "counted": ["Dadźboga", "Dadźbogów", "Dadźbogów"],
+    "family": "spirit",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
+      "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Słoneczna buława", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 0.95,
+    "armorFactor": 0.65,
+    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "frost": 0.4 },
+    "reward": { "xp": 1.028, "gold": 0.762 }
+  },
+  {
+    "id": "sun-dogs",
+    "name": "Słońca Poboczne",
+    "counted": ["słońca poboczne", "słońca poboczne", "słońc pobocznych"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
+      "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Trzy słońca", "sound": "magic", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.121, "variance": 0.25, "hits": 3 },
+    "hpFactor": 0.65,
+    "armorFactor": 0.3,
+    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "frost": 0.4 },
+    "reward": { "xp": 0.902, "gold": 0.664 }
+  },
+  {
+    "id": "eye-of-day",
+    "name": "Oko Dnia",
+    "counted": ["Oko Dnia", "Oczy Dnia", "Oczu Dnia"],
+    "family": "spirit",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Spojrzenie słońca", "sound": "magic", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "oślepiony" } },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 0.852, "gold": 0.635 }
+  },
+  {
+    "id": "devana",
+    "name": "Dziewanna",
+    "counted": ["Dziewannę", "Dziewanny", "Dziewann"],
+    "family": "spirit",
+    "position": "back",
+    "elite": true,
+    "stats": {
+      "base": { "strength": 7, "dexterity": 10, "vitality": 9, "endurance": 5, "intellect": 1, "wisdom": 2, "perception": 7, "will": 7 },
+      "growth": { "strength": 1.8, "dexterity": 3, "vitality": 3.6, "endurance": 2, "perception": 1.6, "will": 1.5 }
+    },
+    "attack": { "name": "Strzała z kwitnącej gałęzi", "sound": "arrow", "strike": "arrow", "category": "physical", "scaling": "dexterity", "damageFactor": 2.7, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
+    "hpFactor": 2.1,
+    "armorFactor": 0.3,
+    "resistances": { "nature": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "fire": 0.4 },
+    "reward": { "xp": 1.0, "gold": 1.0 }
+  },
+  {
+    "id": "goldmane",
+    "name": "Złotogrzywy",
+    "counted": ["Złotogrzywego", "Złotogrzywe", "Złotogrzywych"],
+    "family": "beast",
+    "position": "front",
+    "champion": true,
+    "stats": {
+      "base": { "strength": 11, "dexterity": 5, "vitality": 11, "endurance": 8, "intellect": 4, "wisdom": 3, "perception": 6, "will": 8 },
+      "growth": { "strength": 3.1, "dexterity": 1.2, "vitality": 4.4, "endurance": 2.8, "intellect": 0.8, "wisdom": 0.6, "perception": 1, "will": 2 }
+    },
+    "attack": { "name": "Słoneczne pazury", "sound": "claw", "category": "physical", "scaling": "strength", "damageFactor": 1, "variance": 0.25, "cleave": 1, "near": true },
+    "hpFactor": 2.1,
+    "armorFactor": 0.6,
+    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "frost": 0.4 },
+    "rises": 0.5,
+    "reward": { "xp": 1.0, "gold": 1.0 }
+  },
+  {
+    "id": "jarovit",
+    "name": "Jarowit",
+    "counted": ["Jarowita", "Jarowitów", "Jarowitów"],
+    "family": "spirit",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
+      "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Włócznia wojny", "sound": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.288, "variance": 0.25 },
+    "hpFactor": 0.95,
+    "armorFactor": 0.65,
+    "vengeance": 0.3,
+    "reward": { "xp": 1.048, "gold": 0.776 }
+  },
+  {
+    "id": "stribog",
+    "name": "Strzybóg",
+    "counted": ["Strzyboga", "Strzybogów", "Strzybogów"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
+      "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
+    },
+    "attack": { "name": "Podmuch wichru", "sound": "charge", "category": "physical", "scaling": "dexterity", "damageFactor": 0.33, "variance": 0.25, "target": "back" },
+    "hpFactor": 0.7,
+    "armorFactor": 0.25,
+    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 0.919, "gold": 0.676 }
+  },
+  {
+    "id": "sunbeam",
+    "name": "Promień",
+    "counted": ["promień", "promienie", "promieni"],
+    "family": "spirit",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Skupione światło", "sound": "magic", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "frost": 0.4 },
+    "reward": { "xp": 0.869, "gold": 0.646 }
+  },
+  {
+    "id": "prism",
+    "name": "Pryzmat",
+    "counted": ["pryzmat", "pryzmaty", "pryzmatów"],
+    "family": "stone",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 6, "dexterity": 3, "vitality": 9, "endurance": 6, "intellect": 8, "wisdom": 3, "perception": 4, "will": 6 },
+      "growth": { "strength": 1.6, "dexterity": 0.8, "vitality": 3.4, "endurance": 2.2, "intellect": 2.6, "wisdom": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Rozszczepione światło", "sound": "magic", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.27, "variance": 0.25, "cleave": 0.5, "near": true },
+    "hpFactor": 0.85,
+    "armorFactor": 0.9,
+    "resistances": { "sacred": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 1.051, "gold": 0.788 }
+  },
+  {
+    "id": "stained-glass",
+    "name": "Witraż",
+    "counted": ["witraż", "witraże", "witraży"],
+    "family": "stone",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
+      "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
+    },
+    "attack": { "name": "Odłamki szkła", "sound": "blade", "category": "physical", "scaling": "dexterity", "damageFactor": 0.182, "variance": 0.25, "hits": 2 },
+    "hpFactor": 0.7,
+    "armorFactor": 0.35,
+    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 0.922, "gold": 0.687 }
+  },
+  {
+    "id": "mirage",
+    "name": "Miraż",
+    "counted": ["miraż", "miraże", "miraży"],
+    "family": "spirit",
+    "position": "back",
+    "hidden": true,
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Złudny miecz", "sound": "magic", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25 },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "frost": 0.4 },
+    "reward": { "xp": 0.872, "gold": 0.657 }
+  },
+  {
+    "id": "sun-chariot",
+    "name": "Rydwan Słońca",
+    "counted": ["rydwan słońca", "rydwany słońca", "rydwanów słońca"],
+    "family": "stone",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
+      "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
+    },
+    "attack": { "name": "Płonące koła", "sound": "charge", "category": "physical", "scaling": "strength", "damageFactor": 0.288, "variance": 0.25, "trample": true },
+    "hpFactor": 0.95,
+    "armorFactor": 0.8,
+    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "water": 0.4 },
+    "reward": { "xp": 1.049, "gold": 0.775 }
+  },
+  {
+    "id": "jutrobog",
+    "name": "Jutrobóg",
+    "counted": ["Jutroboga", "Jutrobogów", "Jutrobogów"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
+      "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Blask poranka", "sound": "magic", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25 },
+    "hpFactor": 0.65,
+    "armorFactor": 0.3,
+    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "frost": 0.4 },
+    "regen": 0.04,
+    "reward": { "xp": 0.92, "gold": 0.676 }
+  },
+  {
+    "id": "aurora",
+    "name": "Zorza Polarna",
+    "counted": ["zorzę polarną", "zorze polarne", "zórz polarnych"],
+    "family": "spirit",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Hipnotyczny blask", "sound": "magic", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25, "silence": { "chance": 0.3, "label": "uciszony" } },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "fire": 0.4 },
+    "reward": { "xp": 0.87, "gold": 0.646 }
+  },
+  {
+    "id": "celestial-sphere",
+    "name": "Gwiezdna Sfera",
+    "counted": ["gwiezdną sferę", "gwiezdne sfery", "gwiezdnych sfer"],
+    "family": "stone",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
+      "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
+    },
+    "attack": { "name": "Krążące obręcze", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
+    "hpFactor": 0.95,
+    "armorFactor": 0.9,
+    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "lightning": 0.4 },
+    "reward": { "xp": 1.048, "gold": 0.778 }
+  },
+  {
+    "id": "star-swarm",
+    "name": "Gwiezdny Rój",
+    "counted": ["gwiezdny rój", "gwiezdne roje", "gwiezdnych rojów"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
+      "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
+    },
+    "attack": { "name": "Kłujące gwiazdki", "sound": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 0.121, "variance": 0.25, "hits": 3 },
+    "hpFactor": 0.7,
+    "armorFactor": 0.25,
+    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "water": 0.4 },
+    "reward": { "xp": 0.919, "gold": 0.678 }
+  },
+  {
+    "id": "jutrzenka",
+    "name": "Jutrzenka",
+    "counted": ["Jutrzenkę", "Jutrzenki", "Jutrzenek"],
+    "family": "spirit",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
+      "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
+    },
+    "attack": { "name": "Srebrna strzała", "sound": "arrow", "strike": "arrow", "category": "physical", "scaling": "dexterity", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 0.48,
+    "armorFactor": 0.2,
+    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "reward": { "xp": 0.869, "gold": 0.648 }
+  },
+  {
+    "id": "bastion",
+    "name": "Baszta",
+    "counted": ["basztę", "baszty", "baszt"],
+    "family": "stone",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
+      "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
+    },
+    "attack": { "name": "Ciężar muru", "sound": "charge", "category": "physical", "scaling": "strength", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
+    "hpFactor": 0.95,
+    "armorFactor": 1.0,
+    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "lightning": 0.4 },
+    "reward": { "xp": 1.026, "gold": 0.759 }
+  },
+  {
+    "id": "radegast",
+    "name": "Radogost",
+    "counted": ["Radogosta", "Radogostów", "Radogostów"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
+      "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
+    },
+    "attack": { "name": "Dwusieczny topór", "sound": "axe", "category": "physical", "scaling": "strength", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 0.7,
+    "armorFactor": 0.35,
+    "reward": { "xp": 0.9, "gold": 0.661 }
+  },
+  {
+    "id": "looking-glass",
+    "name": "Zwierciadło",
+    "counted": ["zwierciadło", "zwierciadła", "zwierciadeł"],
+    "family": "stone",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Odbite słońce", "sound": "magic", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.324, "variance": 0.25, "target": "back", "stun": { "chance": 0.2, "label": "oślepiony" } },
+    "hpFactor": 0.5,
+    "armorFactor": 0.3,
+    "resistances": { "sacred": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 0.851, "gold": 0.632 }
+  },
+  {
+    "id": "rainbow",
+    "name": "Tęcza",
+    "counted": ["tęczę", "tęcze", "tęcz"],
+    "family": "spirit",
+    "position": "middle",
+    "elite": true,
+    "stats": {
+      "base": { "strength": 10, "dexterity": 7, "vitality": 9, "endurance": 5, "intellect": 1, "wisdom": 2, "perception": 7, "will": 7 },
+      "growth": { "strength": 3, "dexterity": 1.8, "vitality": 3.6, "endurance": 2, "perception": 1.6, "will": 1.5 }
+    },
+    "attack": { "name": "Ukąszenia dwóch głów", "sound": "bite", "category": "physical", "scaling": "strength", "damageFactor": 0.95, "variance": 0.25, "hits": 2, "drain": 0.3 },
+    "hpFactor": 3,
+    "armorFactor": 0.35,
+    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 1.0, "gold": 1.0 }
+  },
+  {
+    "id": "svetovit",
+    "name": "Świętowit",
+    "counted": ["Świętowita", "Świętowitów", "Świętowitów"],
+    "family": "spirit",
+    "position": "front",
+    "champion": true,
+    "stats": {
+      "base": { "strength": 11, "dexterity": 5, "vitality": 11, "endurance": 8, "intellect": 4, "wisdom": 3, "perception": 6, "will": 8 },
+      "growth": { "strength": 3.1, "dexterity": 1.2, "vitality": 4.4, "endurance": 2.8, "intellect": 0.8, "wisdom": 0.6, "perception": 1, "will": 2 }
+    },
+    "attack": { "name": "Miecz czterech stron", "sound": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.8, "variance": 0.25, "cleave": 1, "near": true },
+    "hpFactor": 3.4,
+    "armorFactor": 0.7,
+    "resistances": { "sacred": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "poison": 0.4 },
+    "reward": { "xp": 1.0, "gold": 1.0 }
+  },
+  {
+    "id": "ilya",
+    "name": "Ilja Muromiec",
+    "counted": ["Ilję Muromca", "Iljów Muromców", "Iljów Muromców"],
+    "family": "spirit",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
+      "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Żelazna buława", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
+    "hpFactor": 0.95,
+    "armorFactor": 0.8,
+    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "reward": { "xp": 1.051, "gold": 0.777 }
+  },
+  {
+    "id": "brocken-spectre",
+    "name": "Widmo Brockenu",
+    "counted": ["widmo Brockenu", "widma Brockenu", "widm Brockenu"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
+      "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Lodowy cień", "sound": "magic", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 0.65,
+    "armorFactor": 0.3,
+    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "sacred": 0.4 },
+    "reward": { "xp": 0.922, "gold": 0.677 }
+  },
+  {
+    "id": "stargazer",
+    "name": "Gwiazdarz",
+    "counted": ["gwiazdarza", "gwiazdarzy", "gwiazdarzy"],
+    "family": "spirit",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Wybuchająca gwiazda", "sound": "magic", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.27, "variance": 0.25, "cleave": 0.5, "near": true },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 0.872, "gold": 0.647 }
+  },
+  {
+    "id": "perun-retainer",
+    "name": "Drużynnik Peruna",
+    "counted": ["drużynnika Peruna", "drużynników Peruna", "drużynników Peruna"],
+    "family": "spirit",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
+      "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Gromowy młot", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.27, "variance": 0.25, "cleave": 0.5, "near": true },
+    "hpFactor": 0.95,
+    "armorFactor": 0.8,
+    "resistances": { "lightning": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 1.05, "gold": 0.784 }
+  },
+  {
+    "id": "dodola",
+    "name": "Dodola",
+    "counted": ["Dodolę", "Dodole", "Dodol"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
+      "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Ulewa", "sound": "magic", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
+    "hpFactor": 0.65,
+    "armorFactor": 0.3,
+    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "lightning": 0.4 },
+    "reward": { "xp": 0.921, "gold": 0.683 }
+  },
+  {
+    "id": "storm-drum",
+    "name": "Bęben Burzy",
+    "counted": ["bęben burzy", "bębny burzy", "bębnów burzy"],
+    "family": "stone",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Grzmot bębna", "sound": "magic", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25, "silence": { "chance": 0.3, "label": "uciszony" } },
+    "hpFactor": 0.5,
+    "armorFactor": 0.3,
+    "resistances": { "lightning": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 0.871, "gold": 0.653 }
+  },
+  {
+    "id": "storm-giant",
+    "name": "Burzowy Olbrzym",
+    "counted": ["burzowego olbrzyma", "burzowe olbrzymy", "burzowych olbrzymów"],
+    "family": "spirit",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
+      "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Pięści burzy", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.288, "variance": 0.25, "trample": true },
+    "hpFactor": 0.95,
+    "armorFactor": 0.5,
+    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "fire": 0.4 },
+    "reward": { "xp": 1.047, "gold": 0.782 }
+  },
+  {
+    "id": "prove",
+    "name": "Prowe",
+    "counted": ["Prowe", "Prowe", "Prowe"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
+      "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
+    },
+    "attack": { "name": "Miecz sądu", "sound": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.247, "variance": 0.25 },
+    "hpFactor": 0.7,
+    "armorFactor": 0.35,
+    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "fire": 0.4 },
+    "vengeance": 0.5,
+    "reward": { "xp": 0.918, "gold": 0.681 }
+  },
+  {
+    "id": "kupala",
+    "name": "Kupała",
+    "counted": ["Kupałę", "Kupałów", "Kupałów"],
+    "family": "spirit",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Płonąca głownia", "sound": "magic", "strike": "arrow", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "target": "back" },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "water": 0.4 },
+    "reward": { "xp": 0.868, "gold": 0.651 }
+  },
+  {
+    "id": "bronze-sentinel",
+    "name": "Spiżowy Strażnik",
+    "counted": ["spiżowego strażnika", "spiżowych strażników", "spiżowych strażników"],
+    "family": "stone",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
+      "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
+    },
+    "attack": { "name": "Spiżowe pięści", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.198, "variance": 0.25, "hits": 2 },
+    "hpFactor": 0.95,
+    "armorFactor": 1.0,
+    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "lightning": 0.4 },
+    "reward": { "xp": 1.045, "gold": 0.773 }
+  },
+  {
+    "id": "samosek",
+    "name": "Samosiek",
+    "counted": ["samosiek", "samosieki", "samosieków"],
+    "family": "stone",
+    "position": "middle",
+    "ambush": true,
+    "stats": {
+      "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
+      "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
+    },
+    "attack": { "name": "Samosiekące ostrze", "sound": "blade", "category": "physical", "scaling": "dexterity", "damageFactor": 0.314, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 0.7,
+    "armorFactor": 0.35,
+    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "weaknesses": { "water": 0.4 },
+    "reward": { "xp": 0.916, "gold": 0.674 }
+  },
+  {
+    "id": "living-gold",
+    "name": "Żywe Złoto",
+    "counted": ["żywe złoto", "żywe złota", "żywych złot"],
+    "family": "spirit",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Roztopione złoto", "sound": "magic", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 0.5,
+    "armorFactor": 0.3,
+    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "frost": 0.4 },
+    "reward": { "xp": 0.866, "gold": 0.644 }
+  },
+  {
+    "id": "perun-bannerman",
+    "name": "Chorąży Peruna",
+    "counted": ["chorążego Peruna", "chorążych Peruna", "chorążych Peruna"],
+    "family": "spirit",
+    "position": "front",
+    "stats": {
+      "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
+      "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
+    },
+    "attack": { "name": "Drzewce chorągwi", "sound": "charge", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25 },
+    "hpFactor": 0.65,
+    "armorFactor": 0.8,
+    "resistances": { "lightning": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "earth": 0.4 },
+    "rises": 0.5,
+    "reward": { "xp": 1.025, "gold": 0.763 }
+  },
+  {
+    "id": "rugievit",
+    "name": "Rujewit",
+    "counted": ["Rujewita", "Rujewitów", "Rujewitów"],
+    "family": "spirit",
+    "position": "middle",
+    "stats": {
+      "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
+      "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
+    },
+    "attack": { "name": "Osiem mieczy", "sound": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.247, "variance": 0.25, "cleave": 0.5, "near": true },
+    "hpFactor": 0.7,
+    "armorFactor": 0.35,
+    "reward": { "xp": 0.899, "gold": 0.665 }
+  },
+  {
+    "id": "vila",
+    "name": "Wiła",
+    "counted": ["wiłę", "wiły", "wił"],
+    "family": "spirit",
+    "position": "back",
+    "stats": {
+      "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
+      "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
+    },
+    "attack": { "name": "Piorunowy oszczep", "sound": "magic", "strike": "arrow", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "target": "back" },
+    "hpFactor": 0.5,
+    "armorFactor": 0.15,
+    "resistances": { "lightning": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "earth": 0.4 },
+    "reward": { "xp": 0.85, "gold": 0.636 }
+  },
+  {
+    "id": "svyatogor",
+    "name": "Światogór",
+    "counted": ["Światogora", "Światogorów", "Światogorów"],
+    "family": "spirit",
+    "position": "front",
+    "elite": true,
+    "stats": {
+      "base": { "strength": 10, "dexterity": 5, "vitality": 9, "endurance": 8, "intellect": 1, "wisdom": 2, "perception": 6, "will": 7 },
+      "growth": { "strength": 3, "dexterity": 1.4, "vitality": 3.6, "endurance": 2.8, "perception": 1.2, "will": 1.5 }
+    },
+    "attack": { "name": "Buława olbrzyma", "sound": "charge", "category": "physical", "scaling": "strength", "damageFactor": 1.4, "variance": 0.25, "trample": true },
+    "hpFactor": 3.8,
+    "armorFactor": 0.7,
+    "resistances": { "earth": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "lightning": 0.4 },
+    "reward": { "xp": 1.0, "gold": 1.0 }
+  },
+  {
+    "id": "triglav",
+    "name": "Trzygłów",
+    "counted": ["Trzygłowa", "Trzygłowów", "Trzygłowów"],
+    "family": "spirit",
+    "position": "middle",
+    "champion": true,
+    "stats": {
+      "base": { "strength": 6, "dexterity": 6, "vitality": 11, "endurance": 7, "intellect": 10, "wisdom": 6, "perception": 7, "will": 8 },
+      "growth": { "strength": 1.8, "dexterity": 1.4, "vitality": 4.4, "endurance": 2.8, "intellect": 2.3, "wisdom": 1, "will": 2 }
+    },
+    "attack": { "name": "Trzy głowy", "sound": "magic", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 0.13, "variance": 0.25, "hits": 3 },
+    "hpFactor": 4.5,
+    "armorFactor": 0.6,
+    "resistances": { "earth": { "base": 40, "perLevel": 5 } },
+    "weaknesses": { "lightning": 0.4 },
+    "reward": { "xp": 1.0, "gold": 1.0 }
   }
 ]

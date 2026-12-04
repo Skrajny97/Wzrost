@@ -223,7 +223,7 @@
     "speedPerLevel": 0.01,
     "fastest": 0.5,
     "laterPatternLevel": 10,
-    "patternsUpTo": 250,
+    "patternsUpTo": 500,
     "partsLevelStep": 10,
     "fullCostLevel": 100,
     "upgrades": [
@@ -384,7 +384,7 @@
     "speedPerLevel": 0.01,
     "fastest": 0.5,
     "laterPatternLevel": 10,
-    "patternsUpTo": 250,
+    "patternsUpTo": 500,
     "chances": { "common": 1, "rare": 1, "unique": 1, "epic": 1, "legendary": 1, "mythic": 1, "divine": 1 },
     "chancePerLevel": 0.005,
     "maxChance": 0.95,

@@ -5,16 +5,16 @@
 // missing HP and mana) and Wicher (everyone at the front of the formation
 // fights with 5% less armour); their 51 creatures as the author rated them
 // (1240), their materials, Wanted, champions in the Wieże, the three World
-// Bosses of their bands (1241) and the explorer's achievement. A land may
-// also be written before its creatures (`soon` in data/regions.json): the
-// game does not see it then, and the validator checks it on its own.
+// Bosses of their bands (1241) and the explorer's achievement. Prawia
+// stands after it (test/prawia.test.js, with the example of a land written
+// before its creatures).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 
-import { buildContent, createRng, monsterCombatant, playerCombatant, restedMana, simulateFight, towerFloor, worldBossBand, worldBossBands } from '../src/engine/index.js';
-import { loadData, validateData } from '../tools/validate-data.mjs';
+import { createRng, monsterCombatant, playerCombatant, restedMana, simulateFight, towerFloor, worldBossBand, worldBossBands } from '../src/engine/index.js';
+import { loadData } from '../tools/validate-data.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
 
@@ -57,7 +57,7 @@ const fight = (allies, enemies, seed, trait = null) => simulateFight({ allies, e
 describe('the World Tree', () => {
   test('three lands after Kraina bez Słońca, each of five places of five levels, with its trait, its elite everywhere and its champion in the last place', () => {
     const after = content.regions.indexOf(region('sunless-land'));
-    assert.deepEqual(content.regions.slice(after + 1).map((one) => one.id), LANDS.map(([id]) => id));
+    assert.deepEqual(content.regions.slice(after + 1, after + 4).map((one) => one.id), LANDS.map(([id]) => id));
     for (const [id, name, from, to, elite, champion, trait] of LANDS) {
       const land = region(id);
       assert.deepEqual([land.land, land.name, land.minLevel, land.maxLevel, land.safe, land.fightBoard], ['Drzewo Świata', name, from, to, false, `board-${id}`]);
@@ -146,10 +146,11 @@ describe('the World Tree', () => {
   // Since the endless Wieże of 2.12.2026 the champions of every land wait
   // on the champions' floors (every 25th, three of them every 100th), the
   // same for everyone (with the Wieże of the lands the 75th, 250th and
-  // 425th).
-  test('in the Wieże the World Tree\'s champions wait on the champions\' floors: Ośmiornica first on the 150th, Serce Pnia on the 100th, Pycha on the 350th', () => {
+  // 425th; before Prawia's lands, which draw every floor again, the 150th,
+  // 100th and 350th).
+  test('in the Wieże the World Tree\'s champions wait on the champions\' floors: Ośmiornica first on the 100th, Pycha on the 350th, Serce Pnia on the 500th', () => {
     const firstFloor = (monsterId) => Array.from({ length: 2000 }, (_, index) => index + 1).find((floor) => towerFloor(floor, content).encounter.members.some((member) => member.monsterId === monsterId));
-    for (const [champion, floor] of [['octopus', 150], ['heartwood', 100], ['pride', 350]]) {
+    for (const [champion, floor] of [['octopus', 100], ['heartwood', 500], ['pride', 350]]) {
       assert.equal(firstFloor(champion), floor, champion);
       const { encounter } = towerFloor(floor, content);
       assert.equal(encounter.champion, true);
@@ -158,7 +159,7 @@ describe('the World Tree', () => {
   });
 
   test('three new bands of the World Boss: Ryba-Wieloryb for 351–375, Swarożyc for 376–400, Miesiąc for 401–425, each with its cry', () => {
-    const bands = worldBossBands(content).slice(-3);
+    const bands = worldBossBands(content).slice(-6, -3);
     assert.deepEqual(bands.map((band) => [band.boss.id, band.minLevel, band.maxLevel]), [['wb-whale-fish', 351, 375], ['wb-svarozhich', 376, 400], ['wb-miesiac', 401, 425]]);
     assert.equal(worldBossBand(388, 380, content).boss.id, 'wb-svarozhich');
     const { voices } = loadData().sounds;
@@ -189,63 +190,6 @@ describe('the World Tree', () => {
     }
     const bosses = read('world-bosses').bosses;
     assert.deepEqual(['wb-whale-fish', 'wb-svarozhich', 'wb-miesiac'].map((id) => bosses[id].name), ['Whale-Fish', 'Svarozhich', 'Myesyats']);
-  });
-});
-
-describe('a land written before its creatures (`soon`)', () => {
-  // The Podniebne Konary as if written before their creatures: no
-  // encounters, no elite or champion in them, and none of their creatures,
-  // materials, names, Wanted, cries or World Boss in the data.
-  const soonData = () => {
-    const raw = loadData();
-    const boughs = raw.regions.find((one) => one.id === 'sky-boughs');
-    const places = new Set(boughs.areas.map((area) => area.id));
-    const gone = new Set([boughs.elite, ...boughs.areas.flatMap((area) => [...area.encounters, ...area.tough].flatMap((encounter) => encounter.monsters).concat(area.champion ?? []))]);
-    boughs.soon = true;
-    delete boughs.elite;
-    for (const area of boughs.areas) {
-      area.encounters = [];
-      delete area.tough;
-      delete area.champion;
-    }
-    raw.monsters = raw.monsters.filter((monster) => !gone.has(monster.id));
-    raw.materials.materials = raw.materials.materials.filter((material) => !gone.has(material.monster));
-    raw.affixes.names = raw.affixes.names.filter((name) => !gone.has(name.monster));
-    raw.settlement.wanted.variants = raw.settlement.wanted.variants.filter((variant) => !places.has(variant.area));
-    for (const boss of raw['world-bosses'].bosses.filter((one) => one.region === 'sky-boughs')) delete raw.sounds.voices[boss.sound];
-    raw['world-bosses'].bosses = raw['world-bosses'].bosses.filter((boss) => boss.region !== 'sky-boughs');
-    for (const id of gone) delete raw.sounds.voices[id];
-    return raw;
-  };
-
-  test('the game does not see it: no character goes there, and the lands that are ready end before it', () => {
-    const raw = soonData();
-    assert.deepEqual(validateData(raw), []);
-    const game = buildContent(raw);
-    assert.equal(game.regionsById['sky-boughs'], undefined);
-    assert.equal(game.areasById['great-fork'], undefined);
-    assert.equal(game.regions.at(-1).id, 'great-trunk');
-    assert.equal(game.areas.at(-1).maxLevel, 400);
-  });
-
-  test('the validator: it stands after the ready lands and goes on with their levels; it may lack an elite and encounters, a ready one may not', () => {
-    const early = soonData();
-    const [boughs] = early.regions.splice(early.regions.findIndex((one) => one.id === 'sky-boughs'), 1);
-    early.regions.splice(1, 0, boughs);
-    assert.ok(validateData(early).includes('regions.json: gotowa kraina stone-glade stoi za krainą w przygotowaniu'), validateData(early).join('\n'));
-    const gap = soonData();
-    const moved = gap.regions.find((one) => one.id === 'sky-boughs');
-    moved.minLevel = 405;
-    moved.areas[0].minLevel = 405;
-    assert.ok(validateData(gap).includes('regions.json: kraina w przygotowaniu sky-boughs powinna zaczynać się od poziomu 401'), validateData(gap).join('\n'));
-    const ready = soonData();
-    delete ready.regions.find((one) => one.id === 'sky-boughs').soon;
-    const errors = validateData(ready);
-    assert.ok(errors.some((error) => error.startsWith('regions.json/16') && error.includes('elite')), errors.join('\n'));
-    assert.ok(errors.some((error) => error.startsWith('regions.json/16/areas/0/encounters')), errors.join('\n'));
-    const unknown = soonData();
-    unknown.regions.find((one) => one.id === 'sky-boughs').areas[0].encounters.push({ weight: 1, monsters: ['kraken'] });
-    assert.deepEqual(validateData(unknown), ['regions.json: great-fork ma nieznanego potwora "kraken"']);
   });
 });
 

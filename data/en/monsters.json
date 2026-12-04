@@ -3466,5 +3466,590 @@
     "attack": {
       "name": "Look from on High"
     }
+  },
+  "polkan": {
+    "name": "Polkan",
+    "counted": [
+      "Polkan",
+      "Polkans",
+      "Polkans"
+    ],
+    "attack": {
+      "name": "Lance Charge"
+    }
+  },
+  "scales-of-truth": {
+    "name": "Scales of Truth",
+    "counted": [
+      "Scales of Truth",
+      "Scales of Truth",
+      "Scales of Truth"
+    ],
+    "attack": {
+      "name": "Weighing of the Soul"
+    }
+  },
+  "vyraj-herald": {
+    "name": "Herald of Vyraj",
+    "counted": [
+      "Herald of Vyraj",
+      "Heralds of Vyraj",
+      "Heralds of Vyraj"
+    ],
+    "attack": {
+      "name": "Golden Horn",
+      "stun": {
+        "label": "stunned"
+      }
+    }
+  },
+  "tsar-maiden": {
+    "name": "Tsar Maiden",
+    "counted": [
+      "Tsar Maiden",
+      "Tsar Maidens",
+      "Tsar Maidens"
+    ],
+    "attack": {
+      "name": "Broad Sword"
+    }
+  },
+  "water-of-life": {
+    "name": "Water of Life",
+    "counted": [
+      "Water of Life",
+      "Waters of Life",
+      "Waters of Life"
+    ],
+    "attack": {
+      "name": "Stream of Living Water"
+    }
+  },
+  "soulwing": {
+    "name": "Soulwing",
+    "counted": [
+      "Soulwing",
+      "Soulwings",
+      "Soulwings"
+    ],
+    "attack": {
+      "name": "Glare of the Wings"
+    }
+  },
+  "ferryman": {
+    "name": "Ferryman",
+    "counted": [
+      "Ferryman",
+      "Ferrymen",
+      "Ferrymen"
+    ],
+    "attack": {
+      "name": "Oar Blow"
+    }
+  },
+  "golden-fish": {
+    "name": "Golden Fish",
+    "counted": [
+      "Golden Fish",
+      "Golden Fish",
+      "Golden Fish"
+    ],
+    "attack": {
+      "name": "Fin Lash"
+    }
+  },
+  "milky-way": {
+    "name": "Milky Way",
+    "counted": [
+      "Milky Way",
+      "Milky Ways",
+      "Milky Ways"
+    ],
+    "attack": {
+      "name": "Starry Chill"
+    }
+  },
+  "lel-and-polel": {
+    "name": "Lel and Polel",
+    "counted": [
+      "Lel and Polel",
+      "Lels and Polels",
+      "Lels and Polels"
+    ],
+    "attack": {
+      "name": "Twin Spears"
+    }
+  },
+  "lada": {
+    "name": "Lada",
+    "counted": [
+      "Lada",
+      "Ladas",
+      "Ladas"
+    ],
+    "attack": {
+      "name": "Charm of Love",
+      "silence": {
+        "label": "silenced"
+      }
+    }
+  },
+  "fern-flower": {
+    "name": "Fern Flower",
+    "counted": [
+      "Fern Flower",
+      "Fern Flowers",
+      "Fern Flowers"
+    ],
+    "attack": {
+      "name": "Fiery Bloom"
+    }
+  },
+  "dazhbog": {
+    "name": "Dazhbog",
+    "counted": [
+      "Dazhbog",
+      "Dazhbogs",
+      "Dazhbogs"
+    ],
+    "attack": {
+      "name": "Sun Mace"
+    }
+  },
+  "sun-dogs": {
+    "name": "Sun Dogs",
+    "counted": [
+      "Sun Dogs",
+      "Sun Dogs",
+      "Sun Dogs"
+    ],
+    "attack": {
+      "name": "Three Suns"
+    }
+  },
+  "eye-of-day": {
+    "name": "Eye of Day",
+    "counted": [
+      "Eye of Day",
+      "Eyes of Day",
+      "Eyes of Day"
+    ],
+    "attack": {
+      "name": "Gaze of the Sun",
+      "stun": {
+        "label": "blinded"
+      }
+    }
+  },
+  "devana": {
+    "name": "Devana",
+    "counted": [
+      "Devana",
+      "Devanas",
+      "Devanas"
+    ],
+    "attack": {
+      "name": "Blossom Arrow"
+    }
+  },
+  "goldmane": {
+    "name": "Goldmane",
+    "counted": [
+      "Goldmane",
+      "Goldmanes",
+      "Goldmanes"
+    ],
+    "attack": {
+      "name": "Sun Claws"
+    }
+  },
+  "jarovit": {
+    "name": "Jarovit",
+    "counted": [
+      "Jarovit",
+      "Jarovits",
+      "Jarovits"
+    ],
+    "attack": {
+      "name": "War Spear"
+    }
+  },
+  "stribog": {
+    "name": "Stribog",
+    "counted": [
+      "Stribog",
+      "Stribogs",
+      "Stribogs"
+    ],
+    "attack": {
+      "name": "Gust of the Winds"
+    }
+  },
+  "sunbeam": {
+    "name": "Sunbeam",
+    "counted": [
+      "Sunbeam",
+      "Sunbeams",
+      "Sunbeams"
+    ],
+    "attack": {
+      "name": "Focused Light"
+    }
+  },
+  "prism": {
+    "name": "Prism",
+    "counted": [
+      "Prism",
+      "Prisms",
+      "Prisms"
+    ],
+    "attack": {
+      "name": "Split Light"
+    }
+  },
+  "stained-glass": {
+    "name": "Stained Glass",
+    "counted": [
+      "Stained Glass",
+      "Stained Glasses",
+      "Stained Glasses"
+    ],
+    "attack": {
+      "name": "Glass Shards"
+    }
+  },
+  "mirage": {
+    "name": "Mirage",
+    "counted": [
+      "Mirage",
+      "Mirages",
+      "Mirages"
+    ],
+    "attack": {
+      "name": "Illusory Sword"
+    }
+  },
+  "sun-chariot": {
+    "name": "Sun Chariot",
+    "counted": [
+      "Sun Chariot",
+      "Sun Chariots",
+      "Sun Chariots"
+    ],
+    "attack": {
+      "name": "Burning Wheels"
+    }
+  },
+  "jutrobog": {
+    "name": "Jutrobog",
+    "counted": [
+      "Jutrobog",
+      "Jutrobogs",
+      "Jutrobogs"
+    ],
+    "attack": {
+      "name": "Morning Glow"
+    }
+  },
+  "aurora": {
+    "name": "Aurora",
+    "counted": [
+      "Aurora",
+      "Auroras",
+      "Auroras"
+    ],
+    "attack": {
+      "name": "Spellbinding Glow",
+      "silence": {
+        "label": "silenced"
+      }
+    }
+  },
+  "celestial-sphere": {
+    "name": "Celestial Sphere",
+    "counted": [
+      "Celestial Sphere",
+      "Celestial Spheres",
+      "Celestial Spheres"
+    ],
+    "attack": {
+      "name": "Circling Hoops"
+    }
+  },
+  "star-swarm": {
+    "name": "Star Swarm",
+    "counted": [
+      "Star Swarm",
+      "Star Swarms",
+      "Star Swarms"
+    ],
+    "attack": {
+      "name": "Stinging Stars"
+    }
+  },
+  "jutrzenka": {
+    "name": "Jutrzenka",
+    "counted": [
+      "Jutrzenka",
+      "Jutrzenkas",
+      "Jutrzenkas"
+    ],
+    "attack": {
+      "name": "Silver Arrow"
+    }
+  },
+  "bastion": {
+    "name": "Bastion",
+    "counted": [
+      "Bastion",
+      "Bastions",
+      "Bastions"
+    ],
+    "attack": {
+      "name": "Weight of the Wall",
+      "stun": {
+        "label": "stunned"
+      }
+    }
+  },
+  "radegast": {
+    "name": "Radegast",
+    "counted": [
+      "Radegast",
+      "Radegasts",
+      "Radegasts"
+    ],
+    "attack": {
+      "name": "Double-Headed Axe"
+    }
+  },
+  "looking-glass": {
+    "name": "Looking Glass",
+    "counted": [
+      "Looking Glass",
+      "Looking Glasses",
+      "Looking Glasses"
+    ],
+    "attack": {
+      "name": "Reflected Sun",
+      "stun": {
+        "label": "blinded"
+      }
+    }
+  },
+  "rainbow": {
+    "name": "Rainbow",
+    "counted": [
+      "Rainbow",
+      "Rainbows",
+      "Rainbows"
+    ],
+    "attack": {
+      "name": "Bites of Two Heads"
+    }
+  },
+  "svetovit": {
+    "name": "Svetovit",
+    "counted": [
+      "Svetovit",
+      "Svetovits",
+      "Svetovits"
+    ],
+    "attack": {
+      "name": "Sword of the Four Quarters"
+    }
+  },
+  "ilya": {
+    "name": "Ilya Muromets",
+    "counted": [
+      "Ilya Muromets",
+      "Ilya Murometses",
+      "Ilya Murometses"
+    ],
+    "attack": {
+      "name": "Iron Mace",
+      "stun": {
+        "label": "stunned"
+      }
+    }
+  },
+  "brocken-spectre": {
+    "name": "Brocken Spectre",
+    "counted": [
+      "Brocken Spectre",
+      "Brocken Spectres",
+      "Brocken Spectres"
+    ],
+    "attack": {
+      "name": "Icy Shadow"
+    }
+  },
+  "stargazer": {
+    "name": "Stargazer",
+    "counted": [
+      "Stargazer",
+      "Stargazers",
+      "Stargazers"
+    ],
+    "attack": {
+      "name": "Bursting Star"
+    }
+  },
+  "perun-retainer": {
+    "name": "Perun's Retainer",
+    "counted": [
+      "Perun's Retainer",
+      "Perun's Retainers",
+      "Perun's Retainers"
+    ],
+    "attack": {
+      "name": "Thunder Hammer"
+    }
+  },
+  "dodola": {
+    "name": "Dodola",
+    "counted": [
+      "Dodola",
+      "Dodolas",
+      "Dodolas"
+    ],
+    "attack": {
+      "name": "Downpour"
+    }
+  },
+  "storm-drum": {
+    "name": "Storm Drum",
+    "counted": [
+      "Storm Drum",
+      "Storm Drums",
+      "Storm Drums"
+    ],
+    "attack": {
+      "name": "Drum Thunder",
+      "silence": {
+        "label": "silenced"
+      }
+    }
+  },
+  "storm-giant": {
+    "name": "Storm Giant",
+    "counted": [
+      "Storm Giant",
+      "Storm Giants",
+      "Storm Giants"
+    ],
+    "attack": {
+      "name": "Storm Fists"
+    }
+  },
+  "prove": {
+    "name": "Prove",
+    "counted": [
+      "Prove",
+      "Proves",
+      "Proves"
+    ],
+    "attack": {
+      "name": "Sword of Judgement"
+    }
+  },
+  "kupala": {
+    "name": "Kupala",
+    "counted": [
+      "Kupala",
+      "Kupalas",
+      "Kupalas"
+    ],
+    "attack": {
+      "name": "Burning Brand"
+    }
+  },
+  "bronze-sentinel": {
+    "name": "Bronze Sentinel",
+    "counted": [
+      "Bronze Sentinel",
+      "Bronze Sentinels",
+      "Bronze Sentinels"
+    ],
+    "attack": {
+      "name": "Bronze Fists"
+    }
+  },
+  "samosek": {
+    "name": "Samosek",
+    "counted": [
+      "Samosek",
+      "Samoseks",
+      "Samoseks"
+    ],
+    "attack": {
+      "name": "Self-Swinging Blade"
+    }
+  },
+  "living-gold": {
+    "name": "Living Gold",
+    "counted": [
+      "Living Gold",
+      "Living Golds",
+      "Living Golds"
+    ],
+    "attack": {
+      "name": "Molten Gold"
+    }
+  },
+  "perun-bannerman": {
+    "name": "Perun's Standard-Bearer",
+    "counted": [
+      "Perun's Standard-Bearer",
+      "Perun's Standard-Bearers",
+      "Perun's Standard-Bearers"
+    ],
+    "attack": {
+      "name": "Banner Pole"
+    }
+  },
+  "rugievit": {
+    "name": "Rugievit",
+    "counted": [
+      "Rugievit",
+      "Rugievits",
+      "Rugievits"
+    ],
+    "attack": {
+      "name": "Eight Swords"
+    }
+  },
+  "vila": {
+    "name": "Vila",
+    "counted": [
+      "Vila",
+      "Vilas",
+      "Vilas"
+    ],
+    "attack": {
+      "name": "Lightning Javelin"
+    }
+  },
+  "svyatogor": {
+    "name": "Svyatogor",
+    "counted": [
+      "Svyatogor",
+      "Svyatogors",
+      "Svyatogors"
+    ],
+    "attack": {
+      "name": "Giant's Mace"
+    }
+  },
+  "triglav": {
+    "name": "Triglav",
+    "counted": [
+      "Triglav",
+      "Triglavs",
+      "Triglavs"
+    ],
+    "attack": {
+      "name": "Three Heads"
+    }
   }
 }
