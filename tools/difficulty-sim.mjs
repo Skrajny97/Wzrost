@@ -268,6 +268,34 @@ export function playerOf(model, classId, level, content, set = 0, path = null) {
   return { character, equipped: realisticGear(classId, level, base.classLevel, plan, content, set, key), plan };
 }
 
+// The strongest player of today (1485 B, 4.12.2026; tools/tower-walls.mjs):
+// the path's evolution at the typical class level, every profession at
+// level 100 and every slot filled with an item of its own level, the best
+// base of its class level, +10 and with a diamond: divine in the weapon,
+// chest, offhand, head and amulet slots, legendary in the others, the
+// affixes kept as the realistic player's (keptItem). `set` picks one of
+// several draws of the affixes.
+const BEST_DIVINE_SLOTS = new Set(['weapon', 'chest', 'offhand', 'head', 'amulet']);
+export function bestPlayerOf(classId, level, content, set = 0, path = null) {
+  const base = typicalCharacter(classId, level, content).character;
+  const evolution = mainEvolution(classId, base.classLevel, content, path);
+  const character = evolution ? { ...base, points: {}, evolution: evolution.id, skills: evolvedSkills(evolution, base.classLevel, content) } : { ...base };
+  if (evolution) character.points = engine.autoDistribute(character, content);
+  character.professions = Object.fromEntries(content.professions.map((profession) => [profession.id, { level: 100, xp: 0 }]));
+  const key = engine.gearKey(classId, character.evolution, content);
+  const lists = engine.gearLists(key, content);
+  const armor = Object.fromEntries(lists.armor.map((family) => [content.basesById[family].slot, family]));
+  const families = { weapon: lists.weapons[0], ...KIT[classId], ...(key !== classId && { offhand: lists.offhands[0], ...armor }), ...OTHER_BASES };
+  const mainStat = mainStatOf(key, content);
+  const rng = engine.createRng(`best-gear:${classId}:${path}:${level}:${set}`);
+  const equipped = SLOT_ORDER.map((slot) => {
+    const rarityId = BEST_DIVINE_SLOTS.has(slot) ? 'divine' : 'legendary';
+    const item = keptItem({ baseId: bestBase(families[slot], base.classLevel, content).id, level, rarityId, mainStat }, rng, content);
+    return { ...item, upgrade: 10, gem: 'diamond' };
+  });
+  return { character, equipped };
+}
+
 // The players of a model, one for each draw of the gear (the typical
 // character has one), and the one for the `index`-th exploration.
 function playersOf(model, classId, level, content) {

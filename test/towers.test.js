@@ -53,7 +53,7 @@ import {
 } from '../src/engine/index.js';
 import { encounterCombatants } from '../src/engine/hunt.js';
 import { GEAR_SETS, playerOf } from '../tools/difficulty-sim.mjs';
-import { findWalls, floorRate, isWall, paths } from '../tools/tower-walls.mjs';
+import { STRONG_MANY, findWalls, floorRate, isWall, paths, wallsOf } from '../tools/tower-walls.mjs';
 import { loadData } from '../tools/validate-data.mjs';
 import { makeClimber, strongClimber } from './helpers/climb.js';
 import { content, newCharacter } from './helpers/content.js';
@@ -207,6 +207,23 @@ describe('the endless Wieże: floors, strength and groups', () => {
       assert.ok(!isWall(drawn, wall.around), `${wall.floor}: ${drawn.won}/${drawn.fights} at ${wall.around}`);
       assert.ok(String(wall.floor) in rules.floors.rerolls, `${wall.floor} is on the list`);
     }
+  });
+
+  test('the strongest players\' measure finds floor 265 a wall for many forms, which the average misses, and its new group none (1485 B, tools/tower-walls.mjs)', () => {
+    // Floors 255–275 (the window of 265) in the plain draws, measured by the
+    // strongest players of level 265 (bestPlayerOf): four of the floor's
+    // five creatures strike with magic, and most forms lose every fight
+    // there while they win around it (the moderator's (poz. 265) report).
+    const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
+    const floors = Array.from({ length: 21 }, (_, index) => 255 + index);
+    const rates = new Map(floors.map((floor) => [floor, floorRate(floor, 0, plain, { profile: 'strong' })]));
+    const { average, manyForms, judge } = wallsOf(rates, plain, STRONG_MANY);
+    assert.ok(!average.some((wall) => wall.floor === 265), JSON.stringify(average));
+    const wall = manyForms.find((one) => one.floor === 265);
+    assert.ok(wall && wall.forms >= 5, JSON.stringify(manyForms));
+    assert.equal(rules.floors.rerolls['265'], 1);
+    const drawn = floorRate(265, 1, plain, { profile: 'strong' });
+    assert.ok(!judge(265)(drawn), `${drawn.won}/${drawn.fights}: ${drawn.paths.join(' ')}`);
   });
 
   test('one group factor a floor, √(1.8 / U) against the Wrzosowa Mara: one Mara 1.34, two 0.77, three 0.55 (1397 C)', () => {
