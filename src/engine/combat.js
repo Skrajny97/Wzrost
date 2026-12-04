@@ -151,6 +151,14 @@
 // creatures for a form that starts the fight with nobody on its side, but
 // not on the Postrach Krainy and the Bestia Gildii (`soloBonus` false).
 //
+// Strzała przeznaczenia (1486, 4.12.2026) adds to the Mistrz Łuku's trait
+// (`coldBlood`): the archer aims at the foe whose blows cost it most for
+// each blow it needs to fell it, in any row (`focus`), every foe it kills
+// gives a share of its HP back (`killHeal`, as Taniec kosy's blow does) and
+// its blows strike elites and champions harder (`bigGame`), but not the
+// Postrach Krainy, the Bestia Gildii and the Wyprawa Gildii's guardians
+// (`soloBonus` false, as for Samotność).
+//
 // Wola (28.11.2026) keeps off every control effect of another unit's, as it
 // keeps off a creature's stun: a stun, a freeze, a blindness, a slow, a
 // chill or a silence from a blow, a skill, a trait, a stance, a shield or a
@@ -954,15 +962,23 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // hits count divided by the position's target weight, so the middle goes
   // first when it needs at most 60% of the front's hits and the back at
   // most 40%. The choice holds until the target falls, so blows do not
-  // scatter.
+  // scatter. Strzała przeznaczenia (`focus`): the hits count divided by what
+  // one of the opponent's blows costs the actor instead, in any row.
+  const blowCost = (/** @type {Unit} */ unit, /** @type {Unit} */ actor) => {
+    const weapon = unit.weapon;
+    const defense = weapon.category === 'physical' ? actor.armor : (actor.resist[weapon.element] ?? 0);
+    return Math.max(1e-9, ((weapon.min + weapon.max) / 2) * unit.damageScale * (1 - reduction(defense, unit.level, balance)) * (unit.speed ?? 1));
+  };
   const quickestKill = (/** @type {Unit} */ actor, /** @type {Unit[]} */ opponents) => {
     const weapon = actor.weapon;
     const average = ((weapon.min + weapon.max) / 2) * actor.damageScale;
+    const focus = evolving && actor.feat?.focus;
     let best = null;
     let fewest = Infinity;
     for (const unit of opponents) {
       const defense = weapon.category === 'physical' ? unit.armor : (unit.resist[weapon.element] ?? 0);
-      const hits = unit.hp / Math.max(1, average * (1 - reduction(defense, actor.level, balance))) / tuning.targetWeights[unit.position];
+      const needed = unit.hp / Math.max(1, average * (1 - reduction(defense, actor.level, balance)));
+      const hits = focus ? needed / blowCost(unit, actor) : needed / tuning.targetWeights[unit.position];
       if (hits < fewest) {
         best = unit;
         fewest = hits;
@@ -1224,6 +1240,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     else if (feat?.kind === 'elements' && category === 'magical' && elements.some((/** @type {string} */ element) => feat.elements.includes(element))) factor *= 1 + feat.damage;
     else if (feat?.kind === 'zeal' && elements.includes(feat.element)) factor *= 1 + (target.family === 'spirit' ? feat.spirits : feat.damage);
     else if (feat?.kind === 'precision' && target.dots.some((/** @type {Dot} */ dot) => dot.effect === 'poisoned')) factor *= 1 + feat.poisoned;
+    // Strzała przeznaczenia: elites and champions, no boss of a shared bar.
+    else if (feat?.kind === 'coldBlood' && feat.bigGame && soloBonus && (target.elite || target.champion)) factor *= 1 + feat.bigGame;
     else if (feat?.kind === 'shadowStep' && actor.nextBlow && !move.counter && !move.blade) {
       factor *= 1 + actor.nextBlow;
       actor.nextBlow = 0;
@@ -1738,10 +1756,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       for (const foe of swept) applyDot(actor, foe, dot, raw, t, { ...vars, target: foe.name });
       // Ostatni cios: a kill by the unit's own blow gives it one more move.
       if (feat?.extraMove && ownBlow(move)) actor.extraMove = true;
-      // Żniwo: a soul for every foe the unit kills; Taniec kosy: HP too.
+      // Żniwo: a soul for every foe the unit kills; Taniec kosy: HP too, and
+      // Strzała przeznaczenia for every foe.
       if (feat?.soul) actor.souls = (actor.souls ?? 0) + 1;
-      if (move.killHeal && actor.hp > 0) {
-        const healed = heal(actor, move.killHeal * actor.maxHp);
+      const killHeal = (move.killHeal ?? 0) + (feat?.kind === 'coldBlood' ? (feat.killHeal ?? 0) : 0);
+      if (killHeal && actor.hp > 0) {
+        const healed = heal(actor, killHeal * actor.maxHp);
         if (healed > 0) log(() => ({ t, kind: 'drain', actor: actor.id, target: actor.id, amount: healed, hp: actor.hp, text: say(texts, 'lifesteal', actions, { actor: actor.name, amount: healed }) }));
       }
       // Władca Nawii: a foe struck down rises too, for a Król Nawii of the

@@ -1856,6 +1856,10 @@
     "0.6.41": {
       "title": "Version 0.6.41",
       "body": "- System Towers: 40 floors between the 240th and the 405th have new creature line-ups. On each of them at least two third-evolution forms lost every fight, though they cleared the floors around it with ease. The Bowmaster, the Lich, the Prophet and the Ruler of the Wilds gain the most."
+    },
+    "0.6.42": {
+      "title": "Version 0.6.42",
+      "body": "- Bowmaster: with the Arrow of Fate trait, the archer aims at the most dangerous enemy first, regains 15% of max HP for every enemy it kills and deals double damage to elites and champions (except the World Boss, the Guild Beast and the Guild Expedition's guardians). It climbs higher in the System Towers, and nothing changes in the Arena."
     }
   }
 }

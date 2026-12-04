@@ -273,7 +273,7 @@
       "description": "Never misses. An arrow loosed by the Bowmaster's hand always finds its mark.",
       "trait": {
         "name": "Arrow of Fate",
-        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour."
+        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "perun-chosen": {

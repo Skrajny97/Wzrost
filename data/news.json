@@ -2325,6 +2325,11 @@
       "id": "0.6.41",
       "title": "Wersja 0.6.41",
       "body": "- Wieże Systemu: 40 pięter między 240. a 405. ma nowe składy stworów. Na każdym z nich co najmniej dwie formy trzeciej ewolucji przegrywały każdą walkę, choć piętra obok przechodziły bez trudu. Najbardziej zyskują Mistrz Łuku, Licz, Prorok i Władca Puszczy."
+    },
+    {
+      "id": "0.6.42",
+      "title": "Wersja 0.6.42",
+      "body": "- Mistrz Łuku i Mistrzyni Łuku: z cechą Strzała przeznaczenia celują najpierw w najgroźniejszego wroga, za każdego zabitego odzyskują 15% maks. HP, a elitom i czempionom zadają dwa razy więcej obrażeń (poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii). W Wieżach Systemu zajdą wyżej, a na Arenie nic się nie zmienia."
     }
   ]
 }
