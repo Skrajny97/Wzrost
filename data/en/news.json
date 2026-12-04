@@ -1860,6 +1860,10 @@
     "0.6.42": {
       "title": "Version 0.6.42",
       "body": "- Bowmaster: with the Arrow of Fate trait, the archer aims at the most dangerous enemy first, regains 15% of max HP for every enemy it kills and deals double damage to elites and champions (except the World Boss, the Guild Beast and the Guild Expedition's guardians). It climbs higher in the System Towers, and nothing changes in the Arena."
+    },
+    "0.6.43": {
+      "title": "Version 0.6.43",
+      "body": "- Forge and Marketplace: the window for buying the smith's scrolls and the Merchant's goods (Residents tab) has a “Buy all” button. It buys everything left for today at once or, when the gold runs short, as many as the gold allows. No more typing the number on a phone."
     }
   }
 }

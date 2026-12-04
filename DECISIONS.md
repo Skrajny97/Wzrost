@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Kuźnia i Kupiec: „Kup wszystkie” (4.12.2026, od 0.6.43)
+
+Moderator (poz. 208) w wiadomości, którą przekazał autor: „Hej, da rade wprowadzic w kuźni opcje kup wszystko (zwoje) i co tam jeszcze jest chyba tylko na targu w oknie mieszkańców. Na ogol i tak sie kupuje caly zapas a tak jest wiecej klikania 😅 na kompie są strzalki a na telefonie trzeba wpisywac.” (4.12.2026).
+
+- Okienko zakupu zwojów w Kuźni (`scrollSheet` w `src/client/screens/settlement.js`) i towaru Kupca na Targowisku, w zakładce Mieszkańcy (`merchantSheet` w `src/client/screens/market.js`), ma nad polem z liczbą przycisk „Kup wszystkie (3 szt.) za 6000 zł.”. Kupuje od razu wszystko, co zostało na dziś. Gdy złota starcza na mniej, przycisk mówi „Kup 2 szt. za 4000 zł.” i kupuje tyle, na ile starcza złota. Gdy da się kupić tylko jedną sztukę, przycisku nie ma.
+- Serwer bez zmian: przycisk wysyła tę samą prośbę co „Kup” z wpisaną liczbą.
+- Chata zielarki i Garbarnia nie mają dziennego zapasu, tylko limit złota, więc „Kup wszystkie” wydałoby całe złoto na jeden towar. Tam przycisku nie ma.
+- To drobna zmiana w istniejącym okienku, więc idzie bez makiet (zasada z 3.12.2026). Wygląd sprawdzony na zrzutach (320, 390, 1366 i 1920 px) i w `tools/layout-check.cjs`.
+
 ## Mistrz Łuku: Strzała przeznaczenia celuje, leczy i mocniej bije elity (1486 B, 4.12.2026, od 0.6.42)
 
 Autor po zmianach 1484 B i 1485 B: „Tak czy siak Mistrz Łuku jest za słaby skoro ma wyższe poziomy wszystkiego, statystyki i wszystko a dalej nie radzi sobie dobrze” (4.12.2026). Autor wybrał na stronie ocen 1486 B.

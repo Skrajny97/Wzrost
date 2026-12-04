@@ -995,25 +995,36 @@ export function mountMarket(holder) {
     ];
   }
 
+  // The merchant's goods: as many as today's stock and the gold allow,
+  // typed in, or the most at once under "Kup wszystkie" (a moderator's idea
+  // the author passed on, 4.12.2026, as in the Kuźnia).
   function merchantSheet(good) {
     const most = Math.min(good.left, Math.max(1, Math.floor(state.character.gold / good.price)));
     const field = numberField('market-merchant-count', t('Ile sztuk'), 1, 1, most);
+    const buy = (amount) =>
+      submit('/api/market/resident', () => ({ from: 'merchant', id: good.id, count: amount() }), ({ bought }) =>
+        t('Kupione: {name} ×{count}.', { name: bought.name, count: formatNumber(bought.count) }),
+      );
     openSheet(
       h('h2', { class: 'sheet-title', text: good.name }),
       h('p', { class: 'sheet-text', text: t('{gold} zł za sztukę. Dziś możesz kupić jeszcze {left} szt.', { gold: formatNumber(good.price), left: formatNumber(good.left) }) }),
+      most > 1 &&
+        h('button', {
+          type: 'button',
+          class: 'button button--system',
+          'data-buy-all': '',
+          text:
+            most === good.left
+              ? t('Kup wszystkie ({count} szt.) za {gold} zł', { count: formatNumber(most), gold: formatNumber(most * good.price) })
+              : t('Kup {count} szt. za {gold} zł', { count: formatNumber(most), gold: formatNumber(most * good.price) }),
+          onClick: buy(() => most),
+        }),
       field.element,
       h(
         'div',
         { class: 'sheet-actions' },
         h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
-        h('button', {
-          type: 'button',
-          class: 'button button--system',
-          text: t('Kup'),
-          onClick: submit('/api/market/resident', () => ({ from: 'merchant', id: good.id, count: field.read() }), ({ bought }) =>
-            t('Kupione: {name} ×{count}.', { name: bought.name, count: formatNumber(bought.count) }),
-          ),
-        }),
+        h('button', { type: 'button', class: 'button button--system', text: t('Kup'), onClick: buy(() => field.read()) }),
       ),
     );
   }
