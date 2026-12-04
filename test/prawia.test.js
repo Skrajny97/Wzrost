@@ -28,7 +28,7 @@ const PLACES = {
   'vyraj-gates': ['Wrota Wyraju', 426, ['polkan', 'scales-of-truth', 'vyraj-herald']],
   'golden-orchards': ['Złote Sady', 431, ['tsar-maiden', 'water-of-life', 'soulwing']],
   'milk-river': ['Mleczna Rzeka', 436, ['ferryman', 'golden-fish', 'milky-way']],
-  'flower-hills': ['Kwietne Wzgórza', 441, ['lel-and-polel', 'lada', 'fern-flower']],
+  'flower-hills': ['Kwietne Wzgórza', 441, ['lel-and-polel', 'lada', 'blossom-dragon']],
   'sun-grove': ['Słoneczny Gaj', 446, ['dazhbog', 'sun-dogs', 'eye-of-day']],
   'bright-clouds': ['Jasne Obłoki', 451, ['jarovit', 'stribog', 'sunbeam']],
   'rainbow-stairs': ['Tęczowe Schody', 456, ['prism', 'stained-glass', 'mirage']],
@@ -120,7 +120,7 @@ describe('Prawia', () => {
   });
 
   test('the ways of fighting of 1477–1479', () => {
-    assert.deepEqual(which((monster) => monster.ambush), ['fern-flower', 'samosek']);
+    assert.deepEqual(which((monster) => monster.ambush), ['blossom-dragon', 'samosek']);
     assert.deepEqual(which((monster) => monster.hidden), ['golden-fish', 'mirage']);
     assert.deepEqual(which((monster) => monster.attack.target === 'back'), ['kupala', 'looking-glass', 'soulwing', 'stribog', 'vila']);
     // Every blow at many of Prawia strikes the target and those next to it.

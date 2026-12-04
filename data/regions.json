@@ -2185,19 +2185,19 @@
         "name": "Kwietne Wzgórza",
         "minLevel": 441,
         "maxLevel": 445,
-        "description": "Łagodne wzgórza pełne maków, chabrów i rumianku, z białymi brzozami na szczytach. Wiosna nie kończy się tu nigdy, a w noc Kupały kwitnie kwiat paproci.",
+        "description": "Łagodne wzgórza pełne maków, chabrów i rumianku, z białymi brzozami na szczytach. Wiosna nie kończy się tu nigdy, a nad łąkami krąży smok o łuskach jak płatki kwiatów.",
         "encounters": [
           { "weight": 18, "monsters": ["lel-and-polel"] },
           { "weight": 14, "monsters": ["lada"] },
-          { "weight": 14, "monsters": ["fern-flower", "fern-flower"] },
-          { "weight": 12, "monsters": ["lel-and-polel", "fern-flower"] },
+          { "weight": 14, "monsters": ["blossom-dragon", "blossom-dragon"] },
+          { "weight": 12, "monsters": ["lel-and-polel", "blossom-dragon"] },
           { "weight": 12, "monsters": ["lada", "lada"] },
           { "weight": 10, "monsters": ["lel-and-polel", "lada"] }
         ],
         "tough": [
-          { "weight": 8, "monsters": ["lel-and-polel", "lada", "fern-flower"] },
+          { "weight": 8, "monsters": ["lel-and-polel", "lada", "blossom-dragon"] },
           { "weight": 6, "monsters": ["lel-and-polel", "lel-and-polel"] },
-          { "weight": 6, "monsters": ["lada", "fern-flower", "fern-flower"] }
+          { "weight": 6, "monsters": ["lada", "blossom-dragon", "blossom-dragon"] }
         ]
       },
       {

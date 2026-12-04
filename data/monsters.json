@@ -5159,15 +5159,15 @@
   },
   {
     "id": "water-of-life",
-    "name": "Żywa Woda",
-    "counted": ["żywą wodę", "żywe wody", "żywych wód"],
+    "name": "Pani Źródeł",
+    "counted": ["panią źródeł", "panie źródeł", "pań źródeł"],
     "family": "spirit",
     "position": "middle",
     "stats": {
       "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
       "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Strumień żywej wody", "sound": "magic", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25 },
+    "attack": { "name": "Strumień ze źródła", "sound": "magic", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25 },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
     "resistances": { "water": { "base": 40, "perLevel": 5 } },
@@ -5194,8 +5194,8 @@
   },
   {
     "id": "ferryman",
-    "name": "Przewoźnik",
-    "counted": ["przewoźnika", "przewoźników", "przewoźników"],
+    "name": "Przewoźnik Dusz",
+    "counted": ["przewoźnika dusz", "przewoźników dusz", "przewoźników dusz"],
     "family": "spirit",
     "position": "front",
     "stats": {
@@ -5211,8 +5211,8 @@
   },
   {
     "id": "golden-fish",
-    "name": "Złota Rybka",
-    "counted": ["złotą rybkę", "złote rybki", "złotych rybek"],
+    "name": "Królowa Ryb",
+    "counted": ["królową ryb", "królowe ryb", "królowych ryb"],
     "family": "snake",
     "position": "middle",
     "hidden": true,
@@ -5277,17 +5277,17 @@
     "reward": { "xp": 0.921, "gold": 0.681 }
   },
   {
-    "id": "fern-flower",
-    "name": "Kwiat Paproci",
-    "counted": ["kwiat paproci", "kwiaty paproci", "kwiatów paproci"],
-    "family": "spirit",
+    "id": "blossom-dragon",
+    "name": "Kwietny Smok",
+    "counted": ["kwietnego smoka", "kwietne smoki", "kwietnych smoków"],
+    "family": "snake",
     "position": "back",
     "ambush": true,
     "stats": {
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Ognisty rozkwit", "sound": "magic", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25 },
+    "attack": { "name": "Kwietny płomień", "sound": "magic", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25 },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
     "resistances": { "fire": { "base": 40, "perLevel": 5 } },

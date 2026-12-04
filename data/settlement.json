@@ -1158,7 +1158,7 @@
       { "area": "vyraj-gates", "monster": "polkan", "name": "Złoty Polkan" },
       { "area": "golden-orchards", "monster": "tsar-maiden", "name": "Car-Dziewica Wiecznie Młoda", "female": true },
       { "area": "milk-river", "monster": "ferryman", "name": "Ostatni Przewoźnik" },
-      { "area": "flower-hills", "monster": "fern-flower", "name": "Kwiat Paproci o Północy" },
+      { "area": "flower-hills", "monster": "blossom-dragon", "name": "Kwietny Smok Stu Wiosen" },
       { "area": "sun-grove", "monster": "dazhbog", "name": "Dadźbóg Szczodry" },
       { "area": "bright-clouds", "monster": "stribog", "name": "Siwy Strzybóg" },
       { "area": "rainbow-stairs", "monster": "stained-glass", "name": "Witraż Świątynny" },

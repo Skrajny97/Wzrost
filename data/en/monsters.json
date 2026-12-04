@@ -3515,14 +3515,14 @@
     }
   },
   "water-of-life": {
-    "name": "Water of Life",
+    "name": "Lady of the Springs",
     "counted": [
-      "Water of Life",
-      "Waters of Life",
-      "Waters of Life"
+      "Lady of the Springs",
+      "Ladies of the Springs",
+      "Ladies of the Springs"
     ],
     "attack": {
-      "name": "Stream of Living Water"
+      "name": "Spring Stream"
     }
   },
   "soulwing": {
@@ -3537,22 +3537,22 @@
     }
   },
   "ferryman": {
-    "name": "Ferryman",
+    "name": "Ferryman of Souls",
     "counted": [
-      "Ferryman",
-      "Ferrymen",
-      "Ferrymen"
+      "Ferryman of Souls",
+      "Ferrymen of Souls",
+      "Ferrymen of Souls"
     ],
     "attack": {
       "name": "Oar Blow"
     }
   },
   "golden-fish": {
-    "name": "Golden Fish",
+    "name": "Queen of Fishes",
     "counted": [
-      "Golden Fish",
-      "Golden Fish",
-      "Golden Fish"
+      "Queen of Fishes",
+      "Queens of Fishes",
+      "Queens of Fishes"
     ],
     "attack": {
       "name": "Fin Lash"
@@ -3594,15 +3594,15 @@
       }
     }
   },
-  "fern-flower": {
-    "name": "Fern Flower",
+  "blossom-dragon": {
+    "name": "Blossom Dragon",
     "counted": [
-      "Fern Flower",
-      "Fern Flowers",
-      "Fern Flowers"
+      "Blossom Dragon",
+      "Blossom Dragons",
+      "Blossom Dragons"
     ],
     "attack": {
-      "name": "Fiery Bloom"
+      "name": "Blossom Flame"
     }
   },
   "dazhbog": {

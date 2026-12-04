@@ -77,7 +77,7 @@ export const SPRITES = {
       'wb-whale-fish', 'wb-svarozhich', 'wb-miesiac',
       // Prawia (426–500) and its three World Bosses, as the author chose
       // them (1477–1478).
-      'polkan', 'scales-of-truth', 'vyraj-herald', 'tsar-maiden', 'water-of-life', 'soulwing', 'ferryman', 'golden-fish', 'milky-way', 'lel-and-polel', 'lada', 'fern-flower',
+      'polkan', 'scales-of-truth', 'vyraj-herald', 'tsar-maiden', 'water-of-life', 'soulwing', 'ferryman', 'golden-fish', 'milky-way', 'lel-and-polel', 'lada', 'blossom-dragon',
       'dazhbog', 'sun-dogs', 'eye-of-day', 'devana', 'goldmane', 'jarovit', 'stribog', 'sunbeam', 'prism', 'stained-glass', 'mirage', 'sun-chariot',
       'jutrobog', 'aurora', 'celestial-sphere', 'star-swarm', 'jutrzenka', 'bastion', 'radegast', 'looking-glass', 'rainbow', 'svetovit', 'ilya', 'brocken-spectre',
       'stargazer', 'perun-retainer', 'dodola', 'storm-drum', 'storm-giant', 'prove', 'kupala', 'bronze-sentinel', 'samosek', 'living-gold', 'perun-bannerman', 'rugievit',
