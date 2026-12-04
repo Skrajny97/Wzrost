@@ -1852,6 +1852,10 @@
     "0.6.40": {
       "title": "Version 0.6.40",
       "body": "- Setting: the boots that came back from a setting without their Diamond, through the bug fixed in 0.6.39, now have it in them. The Diamond that went back to the bag then stays there."
+    },
+    "0.6.41": {
+      "title": "Version 0.6.41",
+      "body": "- System Towers: 40 floors between the 240th and the 405th have new creature line-ups. On each of them at least two third-evolution forms lost every fight, though they cleared the floors around it with ease. The Bowmaster, the Lich, the Prophet and the Ruler of the Wilds gain the most."
     }
   }
 }

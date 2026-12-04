@@ -3384,6 +3384,31 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wieże: ściany także dla najsilniejszych postaci (1485 B, 4.12.2026, od 0.6.41)
+
+Druga część zgłoszenia moderatora (poz. 265): w Wieżach Mistrz Łuku jest ok. 150 pięter za Lodowym Królem, Liczem i Świętym. Autor wybrał na stronie ocen 1485 B: „te siedem pięter dostaje nowe składy stworów, a narzędzie ścian sprawdza odtąd też najlepszy ekwipunek i każdą formę osobno”. Potem napisał: „Po zmianach Mistrza Łuku gracz moderator dalej jest 120 poziomów za słabszymi od niego”.
+
+1. **Przyczyna.** Przy najlepszym ekwipunku wiele form przegrywa na niektórych piętrach każdą walkę, a na piętrach obok wygrywa prawie zawsze. Na 265. piętrze cztery z pięciu stworów biją magią. Narzędzie ścian (`tools/tower-walls.mjs`) liczyło tylko średnią wszystkich form przy zwykłym ekwipunku, więc takich pięter nie widziało.
+2. **Narzędzie.** Każde piętro jest teraz mierzone dwa razy.
+   - Zwykły pomiar zostaje jak dotąd: postać ze zwykłym ekwipunkiem na poziomie z krzywej C, średnia wszystkich form.
+   - Drugi pomiar to najsilniejsze postacie dziś (`bestPlayerOf` w `tools/difficulty-sim.mjs`): broń, pancerz, druga ręka, hełm i amulet boskie, reszta legendarna, wszystko +10 z diamentem, wszystkie profesje na 100. poziomie. Mierzy na 265. poziomie (`STRONG_LEVEL`), po 8 walk na każdą z 15 form, każda walka z innym losowaniem ekwipunku. `STRONG_LEVEL` ma rosnąć razem z najsilniejszymi graczami, a narzędzie trzeba wtedy uruchomić jeszcze raz.
+   - W drugim pomiarze ścianą jest piętro ze średnią jak dotąd albo piętro, które przegrywają co najmniej dwie formy, każda mierzona osobno wobec swoich pięter obok (`STRONG_MANY`). Przy pięciu formach Mistrz Łuku dochodził tylko do 277. piętra: zatrzymywało go 278. piętro, ściana dla niego i dla Proroka.
+   - Zwykły pomiar zostaje przy samej średniej. Ściany co najmniej pięciu form w zwykłym pomiarze (m.in. piętra 34, 55 i 66) po nowym losowaniu podnoszą medianę wspinaczki na 100. poziomie z 49 do 59 pięter. To ponad krzywą C (1397 C) i ponad próg testu (15%). Do tego cztery walki na formę mówią mało o jednej formie.
+   - Nowy skład piętra to pierwsze losowanie, które nie jest ścianą w żadnym pomiarze.
+3. **Zmiana w grze.** Nowe składy stworów dostało 40 pięter: 240, 264, 265, 269, 278, 282, 284, 290 (inne losowanie niż dotąd), 295, 296, 298, 303, 305, 307, 309, 313, 314, 318, 320, 321, 323, 328, 331, 338, 340, 341, 342, 343, 353, 360, 362, 367, 373, 375, 382, 388, 394, 397, 403 i 405. Wśród nich jest siedem pięter z pytania (265, 269, 282, 290, 295, 303, 314). Lista `floors.rerolls` w `data/towers.json` ma teraz 58 pięter. Ściany zwykłego pomiaru są te same co dotąd.
+4. **Skutek.** Wspinaczka w Wieży Solo na 265. poziomie z najlepszym ekwipunkiem, mediana 8 losowań ekwipunku, przed zmianą i po niej:
+   - Mistrz Łuku z 264. do 319. piętra. W pytaniu 1485 było 295. piętro, policzone na czterech losowaniach ekwipunku.
+   - Lodowy Król bez zmian na 399. piętrze.
+   - Święty z 339. do 379., Arcydruid z 351. do 355., Pogromca Hord z 302. do 353., Prorok z 264. do 353.
+   - Licz z 264. do 349., Władca Puszczy z 264. do 349., Awatar Żywiołów z 339. do 349.
+   - Wybraniec Peruna z 289. do 324., Legenda Areny z 281. do 324.
+   - Kolos z 263. do 299., Bogobójca z 264. do 299., Władca Cieni z 268. do 299., Pogromca Demonów z 264. do 298.
+   - Mediana wszystkich form rośnie z 264. do 324. piętra. Przy zwykłym ekwipunku wspinaczka zostaje przy krzywej C.
+5. **Co zostaje.** Różnica do Lodowego Króla (80 pięter przy najlepszym ekwipunku) wynika ze sposobu walki. Lodowa nawałnica trafia i spowalnia wszystkie stwory naraz, a Mistrz Łuku strzela do jednego.
+6. **Sprawdzone.** Nowy test w `test/towers.test.js`: pomiar najsilniejszych postaci uznaje 265. piętro za ścianę dla co najmniej pięciu form, której średnia nie widzi, a nowy skład tego piętra nie jest ścianą. Krzywa C i ściany 202 i 207 zostają bez zmian, a wszystkie 38 testów Wież przechodzi. Dwa testy opisywały stare składy pięter i mają nowe liczby:
+   - `test/bald-mountains.test.js`: Twardowski pierwszy raz staje na 600. piętrze, bo 375. piętro (ściana najsilniejszych) dostało nowy skład.
+   - `test/druid-summons.test.js`: Król Nawii na 300. poziomie dochodzi teraz do 248. piętra zamiast 239., bo 240. piętro ma nowy skład. Pradruid z udziałem korzeni zostaje na 233. piętrze, czyli w progu 7% z decyzji 1271 B. Bez udziału dochodzi do 229. piętra, więc test porównuje go odtąd z Pradruidem z udziałem, a nie z Królem Nawii.
+
 ## Oprawianie: przedmiot zostaje przy postaci do końca pracy (4.12.2026, od 0.6.39)
 
 Zgłoszenie moderatora (poz. 265) przekazane przez autora: „Całą noc robiłem buty obsadzane diamentem i nie ma w nich diamentu”, a raport Awatara Systemu z oprawiania mówił: „Tego przedmiotu już nie ma. Kamień wrócił do plecaka: Diament.” Autor dopisał, że buty nadal istnieją.

@@ -11,6 +11,7 @@
 //   node tools/tower-walls.mjs --to 500 --seeds 6 --threads 8
 //   node tools/tower-walls.mjs --write            and writes them into data/towers.json (floors.rerolls)
 //   node tools/tower-walls.mjs --rates            every floor's rate too
+//   node tools/tower-walls.mjs --profiles strong --strong-seeds 12   one measure alone (no --write)
 //
 // How a floor is measured (floorRate): every path of every class (the
 // class's three skills lead its three paths: 15 players) as the realistic
@@ -30,6 +31,20 @@
 // where its whole window was measured. Its reroll: the first draw (1, 2, …)
 // whose group is no wall by the same measure, against the same median.
 //
+// Since 1485 B (4.12.2026; DECISIONS.md, „Wieże: ściany także dla
+// najsilniejszych postaci”) every floor is measured twice (PROFILES): by the
+// realistic player as above, and by the strongest players of today
+// (bestPlayerOf in tools/difficulty-sim.mjs: divine and legendary gear +10
+// with diamonds, every profession at 100) at their level, STRONG_LEVEL,
+// STRONG_SEEDS fights a path. In that measure a floor is also a wall when at
+// least STRONG_MANY of the 15 paths, each measured alone against its own
+// median around, find it one (wallsOf): a floor that stops some forms for
+// good, while the others pass it easily, is no wall on the average, and the
+// climbs of those forms end there. A wall of any measure is drawn again,
+// the first draw that is no wall in any measure, on the average or for its
+// forms. STRONG_LEVEL is to grow with the strongest players, and the tool
+// to run again then.
+//
 // The climbers' level grows with the floor only up to the TARGETS' last
 // (500), and the strongest of them get to some 400 floors, so the walls are
 // looked for up to `--to` (450): to look again when the levels or the
@@ -40,7 +55,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import * as engine from '../src/engine/index.js';
-import { GEAR_SETS, playerOf } from './difficulty-sim.mjs';
+import { GEAR_SETS, bestPlayerOf, playerOf } from './difficulty-sim.mjs';
 import { loadData } from './validate-data.mjs';
 
 // The median Wieża Solo climb of the realistic player by its level (1397 C,
@@ -55,12 +70,24 @@ export const TARGETS = [
   [400, 292],
   [500, 323],
 ];
+// The level of the strongest players of today (1485 B, 4.12.2026: the
+// moderator's (poz. 265) report of the Mistrz Łuku in the Wieże).
+export const STRONG_LEVEL = 265;
 export const MARGIN = 5;
 export const RATIO = 1 / 3;
 export const ALPHA = 0.001;
 export const WINDOWS = { regular: 10, elite: 40, champion: 75, boss: 200 };
 export const MIN_AROUND = { regular: 3, elite: 3, champion: 3, boss: 2 };
 export const SEEDS = 4;
+export const STRONG_SEEDS = 8;
+// The paths a floor must stop to be a wall for its forms (1485 B): two of
+// the strongest ones, whose climbs it ends (the Mistrz Łuku and the Prorok
+// at 278). The realistic measure looks at the average alone, as the curve
+// C of its climbs (1397 C, test/towers.test.js) was set with it: walls of
+// five of its forms (floors 34, 55, 66 among them) drawn again lift the
+// median climb at level 100 from curve C's 49 to 59. Its four fights a path
+// tell little of one form alone besides.
+export const STRONG_MANY = 2;
 
 // The level of the climbers who measure floor `floor`: the one whose median
 // climb reaches `margin` floors above it, between the TARGETS' first and
@@ -76,15 +103,22 @@ export function climbLevel(floor, margin = MARGIN) {
   return TARGETS[TARGETS.length - 1][0];
 }
 
+// The measures (1485 B): who climbs, at what level for each floor, how many
+// fights a path, the fights' seed, and how many paths make a wall.
+export const PROFILES = {
+  realistic: { level: (floor) => climbLevel(floor), seeds: SEEDS, seed: 'walls', player: (classId, level, content, set, path) => playerOf('realistic', classId, level, content, set, path), many: Infinity },
+  strong: { level: () => STRONG_LEVEL, seeds: STRONG_SEEDS, seed: 'walls:strong', player: bestPlayerOf, many: STRONG_MANY },
+};
+
 // The paths: each class's skills lead its paths, the first one the main.
 export const paths = (content) => content.classes.flatMap((cls) => content.skills.filter((skill) => skill.classId === cls.id).map((skill, index) => [cls.id, index === 0 ? null : skill.id]));
 
 const playersMade = new WeakMap();
-function climber(content, classId, path, level, set) {
+function climber(content, profile, classId, path, level, set) {
   if (!playersMade.has(content)) playersMade.set(content, new Map());
   const made = playersMade.get(content);
-  const key = `${classId}:${path}:${level}:${set}`;
-  if (!made.has(key)) made.set(key, playerOf('realistic', classId, level, content, set, path));
+  const key = `${profile}:${classId}:${path}:${level}:${set}`;
+  if (!made.has(key)) made.set(key, PROFILES[profile].player(classId, level, content, set, path));
   return made.get(key);
 }
 
@@ -99,11 +133,13 @@ export function withDraw(content, floor, draw) {
   return made.get(key);
 }
 
-// The fights won on floor `floor` with its group of draw `draw`, of all
-// fought: { won, fights }.
-export function floorRate(floor, draw, content, seeds = SEEDS) {
+// The fights won on floor `floor` with its group of draw `draw` by the
+// climbers of a measure (`profile`, PROFILES), of all fought, and by each
+// path (paths below) of its `seeds` fights: { won, fights, paths }.
+export function floorRate(floor, draw, content, { profile = 'realistic', seeds = PROFILES[profile].seeds } = {}) {
+  const { seed } = PROFILES[profile];
   const local = withDraw(content, floor, draw);
-  const level = climbLevel(floor);
+  const level = PROFILES[profile].level(floor);
   const plan = engine.towerFloor(floor, local);
   const trophy = content.encyclopedia.trophy.damage;
   const known = engine.towerMet(
@@ -112,17 +148,15 @@ export function floorRate(floor, draw, content, seeds = SEEDS) {
     content,
   );
   const trophies = Object.fromEntries(known.map((id) => [id, trophy]));
-  let won = 0;
-  let fights = 0;
-  for (const [classId, path] of paths(content)) {
+  const wins = paths(content).map(([classId, path]) => {
+    let won = 0;
     for (let n = 0; n < seeds; n++) {
-      const { character, equipped } = climber(content, classId, path, level, n % GEAR_SETS);
-      const entry = engine.towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `walls:${floor}:${classId}:${path}:${n}`, trophies }, local);
-      fights += 1;
-      if (entry.tower.won) won += 1;
+      const { character, equipped } = climber(content, profile, classId, path, level, n % GEAR_SETS);
+      if (engine.towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `${seed}:${floor}:${classId}:${path}:${n}`, trophies }, local).tower.won) won += 1;
     }
-  }
-  return { won, fights };
+    return won;
+  });
+  return { won: wins.reduce((sum, won) => sum + won, 0), fights: wins.length * seeds, paths: wins };
 }
 
 // The chance of at most `won` wins of `fights` at the rate `rate`.
@@ -183,8 +217,39 @@ export function findWalls(rates, content) {
   return found.sort((a, b) => a.floor - b.floor);
 }
 
-// Runs `jobs` ({ floor, draw }) on `threads` workers: their rates by
-// "floor:draw".
+// Each path's own rates of the floors measured (rates of floorRate).
+const pathRates = (rates, index) => new Map([...rates].map(([floor, rate]) => [floor, { won: rate.paths[index], fights: rate.fights / rate.paths.length }]));
+
+// How many paths a floor's rate (`rate`, of floorRate) stops: a wall for
+// each against its own median around (`arounds`).
+export const formsStopped = (rate, arounds) => arounds.filter((around, index) => isWall({ won: rate.paths[index], fights: rate.fights / rate.paths.length }, around)).length;
+
+// The walls of one measure (rates: a Map of each floor measured to its
+// floorRate): on the average (findWalls), and for many forms (1485 B): the
+// floors that at least `many` of the paths, each measured alone, find
+// walls (findWalls on its own rates), [{ floor, forms }]; and `judge`,
+// which tells of another rate of a floor (another draw of its group)
+// whether it is a wall by this measure, against the same medians.
+export function wallsOf(rates, content, many = STRONG_MANY) {
+  const average = findWalls(rates, content);
+  const averageWalls = new Set(average.map((wall) => wall.floor));
+  const count = rates.values().next().value.paths.length;
+  const own = Array.from({ length: count }, (_, index) => pathRates(rates, index));
+  const ownWalls = own.map((one) => new Set(findWalls(one, content).map((wall) => wall.floor)));
+  const manyForms = [...rates.keys()]
+    .map((floor) => ({ floor, forms: ownWalls.filter((walls) => walls.has(floor)).length }))
+    .filter((wall) => wall.forms >= many)
+    .sort((a, b) => a.floor - b.floor);
+  const judge = (floor) => {
+    const around = average.find((wall) => wall.floor === floor)?.around ?? aroundRate(floor, rates, content, averageWalls);
+    const arounds = own.map((one, index) => aroundRate(floor, one, content, ownWalls[index]));
+    return (rate) => isWall(rate, around) || formsStopped(rate, arounds) >= many;
+  };
+  return { average, manyForms, judge };
+}
+
+// Runs `jobs` ({ profile, floor, draw }) on `threads` workers, `seeds`
+// fights a path in each measure: their rates by "profile:floor:draw".
 async function measure(jobs, threads, seeds) {
   const results = new Map();
   if (jobs.length === 0) return results;
@@ -197,7 +262,7 @@ async function measure(jobs, threads, seeds) {
       const feed = () => (next < jobs.length ? worker.postMessage(jobs[next++]) : worker.postMessage(null));
       worker.on('message', (message) => {
         if (message.ready) return feed();
-        results.set(`${message.floor}:${message.draw}`, message.rate);
+        results.set(`${message.profile}:${message.floor}:${message.draw}`, message.rate);
         done += 1;
         if (done % 50 === 0 || done === jobs.length) process.stderr.write(`${done}/${jobs.length} ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
         if (done === jobs.length) resolve(undefined);
@@ -216,20 +281,39 @@ async function main() {
     return index >= 0 ? Number(args[index + 1]) : fallback;
   };
   const to = option('to', 450);
-  const seeds = option('seeds', SEEDS);
+  const seeds = { realistic: option('seeds', SEEDS), strong: option('strong-seeds', STRONG_SEEDS) };
   const threads = option('threads', Math.max(1, Math.min(8, os.cpus().length)));
+  const listed = args.indexOf('--profiles');
+  const profiles = listed >= 0 ? args[listed + 1].split(',') : Object.keys(PROFILES);
+  if (profiles.some((profile) => !(profile in PROFILES))) throw new Error(`--profiles: ${Object.keys(PROFILES).join(', ')}`);
+  // The list written holds the walls of every measure, so it is written
+  // only from all of them.
+  if (args.includes('--write') && profiles.length < Object.keys(PROFILES).length) throw new Error('--write: only with every measure');
   const content = engine.buildContent(loadData());
   const floors = Array.from({ length: to }, (_, index) => index + 1);
   const plain = await measure(
-    floors.map((floor) => ({ floor, draw: 0 })),
+    profiles.flatMap((profile) => floors.map((floor) => ({ profile, floor, draw: 0 }))),
     threads,
     seeds,
   );
-  const rates = new Map(floors.map((floor) => [floor, plain.get(`${floor}:0`)]));
-  const found = findWalls(rates, content);
-  // Each wall's draw: the first that is no wall, up to 12 draws.
+  const measures = Object.fromEntries(
+    profiles.map((profile) => {
+      const rates = new Map(floors.map((floor) => [floor, plain.get(`${profile}:${floor}:0`)]));
+      return [profile, { rates, ...wallsOf(rates, content, PROFILES[profile].many) }];
+    }),
+  );
+  // The walls of any measure, each with what found it.
+  const found = new Map();
+  const note = (floor, why) => found.set(floor, [...(found.get(floor) ?? []), why]);
+  for (const profile of profiles) {
+    for (const { floor, around } of measures[profile].average) note(floor, `${profile}: średnio przy medianie ${(around * 100).toFixed(0)}% wokół`);
+    for (const { floor, forms } of measures[profile].manyForms) note(floor, `${profile}: ściana dla ${forms} z 15 ścieżek`);
+  }
+  const walls = [...found.keys()].sort((a, b) => a - b);
+  // Each wall's draw: the first that is no wall in any measure, up to 12 draws.
+  const draws = Array.from({ length: 12 }, (_, index) => index + 1);
   const tries = await measure(
-    found.flatMap(({ floor }) => Array.from({ length: 12 }, (_, index) => ({ floor, draw: index + 1 }))),
+    walls.flatMap((floor) => profiles.flatMap((profile) => draws.map((draw) => ({ profile, floor, draw })))),
     threads,
     seeds,
   );
@@ -240,17 +324,19 @@ async function main() {
       .towerFloor(floor, withDraw(content, floor, draw))
       .encounter.members.map((member) => name(member.monsterId))
       .join(', ');
-  for (const { floor, around } of found) {
-    const draw = Array.from({ length: 12 }, (_, index) => index + 1).find((one) => !isWall(tries.get(`${floor}:${one}`), around));
-    const before = rates.get(floor);
-    const after = draw && tries.get(`${floor}:${draw}`);
+  const rateText = (floor, rate) => profiles.map((profile) => `${profile} ${PROFILES[profile].level(floor)}. poz. ${rate(profile).won}/${rate(profile).fights}`).join(', ');
+  for (const floor of walls) {
+    const judges = Object.fromEntries(profiles.map((profile) => [profile, measures[profile].judge(floor)]));
+    const draw = draws.find((one) => profiles.every((profile) => !judges[profile](tries.get(`${profile}:${floor}:${one}`))));
     console.log(
-      `piętro ${floor} (${engine.towerKind(floor, content)}, wspinacze na ${climbLevel(floor)}. poziomie): ${before.won}/${before.fights} wygranych przy medianie ${(around * 100).toFixed(0)}% wokół; ${groupOf(floor, 0)}` +
-        (draw ? ` → losowanie ${draw}: ${after.won}/${after.fights}; ${groupOf(floor, draw)}` : ' → żadne z 12 losowań'),
+      `piętro ${floor} (${engine.towerKind(floor, content)}; ${found.get(floor).join('; ')}): ${rateText(floor, (profile) => measures[profile].rates.get(floor))}; ${groupOf(floor, 0)}` +
+        (draw ? `\n  → losowanie ${draw}: ${rateText(floor, (profile) => tries.get(`${profile}:${floor}:${draw}`))}; ${groupOf(floor, draw)}` : '\n  → żadne z 12 losowań'),
     );
     if (draw) rerolls[floor] = draw;
   }
-  if (args.includes('--rates')) for (const floor of floors) console.log(`${floor}\t${engine.towerKind(floor, content)}\t${rates.get(floor).won}/${rates.get(floor).fights}`);
+  if (args.includes('--rates')) {
+    for (const floor of floors) console.log(`${floor}\t${engine.towerKind(floor, content)}\t${profiles.map((profile) => `${measures[profile].rates.get(floor).won}/${measures[profile].rates.get(floor).fights}`).join('\t')}`);
+  }
   console.log(JSON.stringify({ rerolls }));
   if (args.includes('--write')) {
     const path = fileURLToPath(new URL('../data/towers.json', import.meta.url));
@@ -268,7 +354,7 @@ if (isMainThread) {
   const content = engine.buildContent(loadData());
   parentPort.on('message', (job) => {
     if (job === null) process.exit(0);
-    parentPort.postMessage({ floor: job.floor, draw: job.draw, rate: floorRate(job.floor, job.draw, content, workerData.seeds) });
+    parentPort.postMessage({ ...job, rate: floorRate(job.floor, job.draw, content, { profile: job.profile, seeds: workerData.seeds[job.profile] }) });
   });
   parentPort.postMessage({ ready: true });
 }

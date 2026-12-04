@@ -578,8 +578,11 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     // the Wieże of the lands, and until 1271 B more than 20% higher. On the
     // endless Wieże's floors (2.12.2026), of two to five creatures of
     // different lands, its roots hardly change the climb: without the
-    // share it climbs about as high too, never above the best other form.
+    // share it climbs about as high as with it, never above the best other
+    // form. (Since 1485 B, which drew the 240th floor again, the Król Nawii
+    // climbs to the 248th, not the 239th: the Pradruid 233 with the share,
+    // 6% below it, and 229 without.)
     const without = climbs('mage', 'mana-shield', whole);
-    assert.ok(Math.abs(without / best - 1) <= 0.07, `the Pradruid without the share ${without}, the best other fourth form ${best}`);
+    assert.ok(Math.abs(without / now - 1) <= 0.07 && without <= best, `the Pradruid without the share ${without}, with it ${now}, the best other fourth form ${best}`);
   });
 });

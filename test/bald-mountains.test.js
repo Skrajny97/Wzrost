@@ -209,10 +209,12 @@ describe('the blows at the whole line of the Łysogóry', () => {
   // same for everyone (with the Wieże of the lands Twardowski waited on the
   // 50th, Baba Jaga on the 225th and the Stolem on the 300th; before
   // Prawia's lands, which draw every floor again, the Stolem first on the
-  // 25th, Twardowski on the 450th and Baba Jaga on the 825th).
-  test('in the Wieże the Łysogóry\'s champions wait on the champions\' floors: Baba Jaga first on the 150th, the Stolem on the 200th, Twardowski on the 375th', () => {
+  // 25th, Twardowski on the 450th and Baba Jaga on the 825th; before 1485 B,
+  // which drew the 375th floor again, a wall of the strongest players,
+  // Twardowski on the 375th).
+  test('in the Wieże the Łysogóry\'s champions wait on the champions\' floors: Baba Jaga first on the 150th, the Stolem on the 200th, Twardowski on the 600th', () => {
     const firstFloor = (monsterId) => Array.from({ length: 2000 }, (_, index) => index + 1).find((floor) => towerFloor(floor, content).encounter.members.some((member) => member.monsterId === monsterId));
-    for (const [champion, floor] of [['stolem', 200], ['twardowski', 375], ['baba-yaga', 150]]) {
+    for (const [champion, floor] of [['stolem', 200], ['twardowski', 600], ['baba-yaga', 150]]) {
       assert.equal(firstFloor(champion), floor, champion);
       const { encounter } = towerFloor(floor, content);
       assert.equal(encounter.champion, true);
