@@ -2315,6 +2315,11 @@
       "id": "0.6.39",
       "title": "Wersja 0.6.39",
       "body": "- Oprawianie: przedmiotu, w którym trwa oprawianie kamienia, do końca pracy nie włożysz do Skrzyni Konta, nie wystawisz na Targowisku, nie dodasz do wymiany ani nie założysz towarzyszowi. Wcześniej taki przedmiot wracał potem bez kamienia, a kamień do plecaka."
+    },
+    {
+      "id": "0.6.40",
+      "title": "Wersja 0.6.40",
+      "body": "- Oprawianie: buty, które przez błąd poprawiony w 0.6.39 wróciły z oprawiania bez Diamentu, mają go już w sobie. Diament, który wtedy wrócił do plecaka, zostaje w nim."
     }
   ]
 }

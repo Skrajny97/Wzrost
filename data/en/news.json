@@ -1848,6 +1848,10 @@
     "0.6.39": {
       "title": "Version 0.6.39",
       "body": "- Setting: an item a stone is being set in can no longer be put in the Account Chest, listed on the Marketplace, added to a trade or given to a companion until the work is done. Before, such an item came back without the stone, and the stone went back to the bag."
+    },
+    "0.6.40": {
+      "title": "Version 0.6.40",
+      "body": "- Setting: the boots that came back from a setting without their Diamond, through the bug fixed in 0.6.39, now have it in them. The Diamond that went back to the bag then stays there."
     }
   }
 }
