@@ -3384,6 +3384,21 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Mistrz Łuku: krytyki pomijają 30% pancerza (1484 B, 4.12.2026, od 0.6.38)
+
+Zgłoszenie moderatora (poz. 265): Mistrz Łuku przegrywa na Arenie z Lodowym Królem i Liczem, a ze Świętą ledwo wygrywa, choć ma lepszy ekwipunek. W Wieżach jest ok. 150 pięter za nimi. Sprawdzone w symulacji walk na 265. poziomie, z przedmiotami Tieru XII (`tools/pvp-arena-sim.mjs` i pojedynki jeden na jeden). Autor wybrał na stronie ocen 1484 B (4.12.2026).
+
+1. **Błędu nie ma.** Karty przedmiotów i klejnotów zgadzają się z tym, co liczy walka. Przy ekwipunku z opisu (Mistrz Łuku: połowa przedmiotów boskich i diamenty, rywale: przedmioty legendarne i szafiry) Mistrz Łuku wygrywa z Lodowym Królem 85% pojedynków, z Liczem 84%, a ze Świętą 66%. Przegrywa dopiero wtedy, gdy rywale mają wszystkie profesje na 100. poziomie albo przedmioty mityczne zamiast epickich.
+2. **Przy równym ekwipunku było gorzej:** z Lodowym Królem 42% pojedynków, z Liczem 26%, ze Świętą 3%, a na całej Arenie 32% (mniej miał tylko Władca Puszczy, 28%, a Lodowy Król i Licz mają 61–63%).
+   - Przyczyna: strzała zadaje obrażenia fizyczne, a te zatrzymuje pancerz. Pancerz rośnie z ulepszeniem przedmiotu i z klejnotem, a odporność na magię daje tylko losowa cecha przedmiotu. Na tym poziomie przez pancerz rywala przechodzi 30–48% obrażeń strzały, a przez odporność 77–90% obrażeń zaklęcia.
+   - Do tego Lodowy Król spowalnia i zamraża, Licz wystawia szkieleta, który przyjmuje strzały, a Święta się leczy. Pancerz omijał dopiero Niebiański Łucznik, czwarta forma od 300. poziomu klasy (jego krytyki pomijają 40% pancerza).
+3. **Zmiana (1484 B):** cecha Strzała przeznaczenia (Mistrz Łuku i Mistrzyni Łuku, `bow-master` w `data/evolutions.json`) mówi teraz: „Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza.” (`critArmorIgnore` 0,3). To o krok mniej niż u Niebiańskiego Łucznika. Silnik liczy to już dla tego rodzaju cechy (`coldBlood`, `src/engine/combat.js`), więc zmieniły się tylko dane. Po angielsku: „Critical hits ignore 30% of armour.”
+   - Przy równym ekwipunku Mistrz Łuku wygrywa z Lodowym Królem 54% pojedynków, z Liczem 42%, a ze Świętą 27%. Na całej Arenie 48% na 265. poziomie i 53% na 230. Każda forma mieści się w progu Areny (25–75%).
+   - Na wyprawach zabija ok. 1,5% szybciej niż dotąd, a w Wieżach prawie bez zmian.
+   - Odrzucone: A (bez zmian) i C (Mistrzowski strzał pomija 30–50% pancerza; na całej Arenie 59–60%, blisko najsilniejszych form).
+4. **Test progu klas** (`test/pvp-arena.test.js`, „no class loses most of its duels…”) mierzy teraz 6 losowań ekwipunku na poziom zamiast 3. Po zmianie trzy losowania dawały Łucznikowi na 200. poziomie 70,3%, czyli jeden pojedynek z 64 ponad progiem 70%, a sześć i dwanaście losowań daje 67,7% i 66,4%. Sam próg się nie zmienia.
+5. **Wieże do sprawdzenia osobno.** Przy równym ekwipunku Mistrz Łuku dochodzi do 189. piętra, a Lodowy Król, Licz i Święta do 213.–226. Różnica ok. 150 pięter wychodzi tylko przy najlepszym ekwipunku i profesjach na 100. poziomie, a żaden z wariantów 1484 jej nie zmienia.
+
 ## Prawia: krainy 426–500, najpierw bez stworów (1234 B, 3.12.2026)
 
 Autor wybrał na stronie ocen 1234 B (24.11.2026): po Drzewie Świata droga postaci wychodzi ponad jego koronę, do Prawii, świata bogów, na końcu drogi do 500. poziomu. 3.12.2026: „A w międzyczasie szykuj też propozycje kolejnej, ostatniej póki co, krainy”, „do Prawii stwórz bardzo epickie stwory” i „bardzo high fantasy”. Krainy, miejsca i cechy są z propozycji 1234 B, bez zmian.

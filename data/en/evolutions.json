@@ -273,7 +273,7 @@
       "description": "Never misses. An arrow loosed by the Bowmaster's hand always finds its mark.",
       "trait": {
         "name": "Arrow of Fate",
-        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical."
+        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour."
       }
     },
     "perun-chosen": {

@@ -2305,6 +2305,11 @@
       "id": "0.6.37",
       "title": "Wersja 0.6.37",
       "body": "- Prawia, ostatnia kraina, czeka za Drzewem Świata, na poziomach 426–500: Wyraj, Niebo Białoboga i Wierzchołek Świata, 15 miejsc i 51 nowych stworów z własnymi sposobami walki, w tym elity Dziewanna, Tęcza i Światogór oraz czempioni Złotogrzywy, Świętowit i Trzygłów.\n- Cechy krain: w Wyraju odpoczynek między walkami przywraca o 10% więcej many, w Niebie Białoboga trafienia krytyczne zdarzają się o 5% częściej, a na Wierzchołku Świata każdy cios ma 5% szans ogłuszyć cel, u stworów i u postaci.\n- Postrach Krainy ma trzy nowe przedziały: Jaryło (426–450), Białobóg (451–475) i Perun (476–500).\n- Postrach Krainy ma HP na miarę dzisiejszej siły postaci: od 38. poziomu więcej niż dotąd, a na poziomach 15–37 trochę mniej. Nowe HP ma Postrach, który pojawi się po tej wersji.\n- Nowe materiały, karty Talii Systemu, listy gończe i osiągnięcie „Odkrywca Prawii”.\n- Wzory Tieru XIII odsłania 200. poziom Rzemiosła i Jubilerstwa, a rozbiórka takiego przedmiotu jeszcze wcześniej. Przedmioty Tieru XIII wypadają też na wyprawach na Perunowy Szczyt.\n- Wieże Systemu losują piętra także ze stworów Prawii, więc składy pięter są nowe."
+    },
+    {
+      "id": "0.6.38",
+      "title": "Wersja 0.6.38",
+      "body": "- Mistrz Łuku i Mistrzyni Łuku: krytyki cechy Strzała przeznaczenia pomijają teraz 30% pancerza. Na Arenie łatwiej im wygrać z Lodowym Królem, Liczem i Świętym."
     }
   ]
 }
