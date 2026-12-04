@@ -1,0 +1,14 @@
+{
+  "id": "blossom-scale",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a single big dragon scale shaped like a pink and white flower petal with a shining golden edge, softly glowing warm, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
