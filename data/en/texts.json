@@ -227,6 +227,7 @@
   "skillShieldRetort": ["Whoever strikes it burns, slows down or loses a turn."],
   "undying": ["{actor}: {trait}. Death leaves empty-handed: 1 HP remains."],
   "fogMiss": ["{actor} misses in the fog.", "The fog hides the target: {actor} misses."],
+  "thunderStun": ["Thunder stuns {target}: the next turn is lost.", "Lightning strikes close by: {target} loses the next turn."],
   "silenced": ["{target} falls silent: no skills on the next move."],
   "deathless": ["{actor} rises again with {amount} HP."],
   "shapeshift": ["{actor} changes shape: {form}."],

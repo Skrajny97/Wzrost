@@ -526,5 +526,99 @@
         "description": "The last branch of the World Tree, above the clouds. From here the whole world can be seen, and storms rumble overhead."
       }
     }
+  },
+  "vyraj": {
+    "land": "Prav",
+    "name": "Vyraj",
+    "description": "The land of eternal spring in the crown of the World Tree, where the souls of good people go after death. Golden apple trees grow here, and the rivers run with milk, as in fairy tales.",
+    "trait": {
+      "name": "Golden Apples",
+      "description": "Rest between fights restores 10% more mana."
+    },
+    "areas": {
+      "vyraj-gates": {
+        "name": "Gates of Vyraj",
+        "description": "A gate of white stone and gold at the edge of the clouds. Bright light pours through its half-open doors, and on the threshold golden scales weigh every soul that comes here."
+      },
+      "golden-orchards": {
+        "name": "Golden Orchards",
+        "description": "Low apple trees with golden leaves bend here under golden apples. In fairy tales one such apple gives back youth, and among the roots wells a spring of the water of life."
+      },
+      "milk-river": {
+        "name": "Milk River",
+        "description": "A river of milk between banks of kissel, as in the old fairy tale. It flows slowly under the stars, and a ferryman carries souls across it to the other bank."
+      },
+      "flower-hills": {
+        "name": "Flower Hills",
+        "description": "Gentle hills full of poppies, cornflowers and chamomile, with white birches on their tops. Spring never ends here, and on Kupala Night the fern flower blooms."
+      },
+      "sun-grove": {
+        "name": "Sun Grove",
+        "description": "A sacred grove of birches and old oaks where the sun rests in the evening. A ring of old standing stones stands between the trunks, and golden rays shine here even at night."
+      }
+    }
+  },
+  "belobog-heaven": {
+    "land": "Prav",
+    "name": "Heaven of Belobog",
+    "description": "The heaven above the crown, pierced by the top of the World Tree. Night never falls here, and Belobog, the opposite of Chernobog, counts every stroke of luck in the world.",
+    "trait": {
+      "name": "Belobog's Luck",
+      "description": "Critical hits happen 5% more often, for creatures and characters alike."
+    },
+    "areas": {
+      "bright-clouds": {
+        "name": "Bright Clouds",
+        "description": "White clouds roll here like snowy hills, their tops golden in the sun. Walking on them feels like walking on down, and far below you can see the crown of the World Tree."
+      },
+      "rainbow-stairs": {
+        "name": "Rainbow Stairs",
+        "description": "A rainbow that climbs through the clouds like a staircase to heaven. Each step has its own colour, and in the coloured light it is easy to be deceived."
+      },
+      "eternal-dawn": {
+        "name": "Eternal Dawn",
+        "description": "A sky where dawn never ends. A pink and golden glow hangs over a sea of clouds, and the morning star shines here all day long."
+      },
+      "star-hearths": {
+        "name": "Star Hearths",
+        "description": "Stone hearths on floating rocks, where newborn stars burn with white fire. Sparks fly up from them and stay in the sky."
+      },
+      "white-city": {
+        "name": "White Stronghold",
+        "description": "The stronghold of Belobog on the clouds: white palisades, tall watchtowers and golden roofs. It is like a reflection of the Stronghold of Chernobog in Nav, only full of light."
+      }
+    }
+  },
+  "world-summit": {
+    "land": "Prav",
+    "name": "Top of the World",
+    "description": "The very top of the World Tree, rising above the sky like a mountain. Storms are born here, and Perun, the god of thunder, hurls his lightning from here at everything evil.",
+    "trait": {
+      "name": "Thunder",
+      "description": "Every blow has a 5% chance to stun its target, for creatures and characters alike.",
+      "stunLabel": "stunned"
+    },
+    "areas": {
+      "above-the-clouds": {
+        "name": "Above the Clouds",
+        "description": "Sharp, snowy ridges rise here above a sea of clouds. The air is thin and cold, and on the peaks you can sometimes see your own shadow in a rainbow ring."
+      },
+      "hailstorm": {
+        "name": "Hailstorm",
+        "description": "A rocky pass with black clouds whirling low above it. Hail pounds it without end, and in the thunder you can hear Perun's war drums."
+      },
+      "split-oaks": {
+        "name": "Split Oaks",
+        "description": "Old oaks split in half by lightning. Embers still smoulder in their trunks, and in the sacred groves the gods hold their courts."
+      },
+      "svarog-smithy": {
+        "name": "Forge of Svarog",
+        "description": "The heavenly forge of Svarog, the smith of the gods. Thunderbolts are forged here on an anvil of black stone, and sparks fly from the furnace up to the stars."
+      },
+      "perun-peak": {
+        "name": "Perun's Peak",
+        "description": "The highest peak in the world, with Perun's giant oak on top. Lightning strikes it without end, and Perun himself watches the whole world from here."
+      }
+    }
   }
 }

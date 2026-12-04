@@ -226,6 +226,7 @@
   "skillShieldRetort": ["Kto w nią uderzy, ten płonie, zwalnia albo traci ruch."],
   "undying": ["{actor}: {trait}. Śmierć odchodzi z niczym: zostaje 1 HP."],
   "fogMiss": ["{actor} chybia we mgle.", "Mgła zasłania cel: {actor} chybia."],
+  "thunderStun": ["Grzmot ogłusza {target}: traci najbliższy ruch.", "Piorun bije tuż obok: {target} traci najbliższy ruch."],
   "silenced": ["{target} milknie: w najbliższym ruchu nie użyje umiejętności."],
   "deathless": ["{actor} wstaje znowu z {amount} HP."],
   "shapeshift": ["{actor} zmienia postać: {form}."],

@@ -696,7 +696,8 @@ export function championItemRarity(level, rng, content) {
 // wars, the Bestia Gildii) each start full. null (full, nothing spent yet)
 // stays null. A steep place (the place's trait `restMalus`: Stromizna)
 // gives back a share less of the missing mana, as of the missing HP
-// (combatant.js: recovery).
+// (combatant.js: recovery); Wyraj's golden apples (`manaRestBonus`: Złote
+// jabłka) a share more of it, the HP's rest as it was.
 /**
  * @param {number | null} mana
  * @param {number} maxMana
@@ -706,7 +707,7 @@ export function championItemRarity(level, rng, content) {
  */
 export function restedMana(mana, maxMana, content, trait = null) {
   if (mana === null) return null;
-  const share = Math.max(0, content.balance.hunt.manaRecoveryAfterFight - (trait?.restMalus ?? 0));
+  const share = Math.min(1, Math.max(0, content.balance.hunt.manaRecoveryAfterFight - (trait?.restMalus ?? 0) + (trait?.manaRestBonus ?? 0)));
   return mana + Math.round(Math.max(0, maxMana - mana) * share);
 }
 

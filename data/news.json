@@ -2295,6 +2295,11 @@
       "id": "0.6.35",
       "title": "Wersja 0.6.35",
       "body": "- Arena, Karty: rywalem może być teraz każdy gracz od poziomu Areny, także taki, który nigdy nie grał w karty. Broni się swoją talią, a gdy jej nie ułożył, najlepszymi kartami ze swojej kolekcji i talii startowej. Rywali do wyboru będzie więc więcej.\n- W pojedynkach na Arenie tak było już wcześniej: każdy gracz od poziomu Areny broni się swoim obecnym ekwipunkiem."
+    },
+    {
+      "id": "0.6.36",
+      "title": "Wersja 0.6.36",
+      "body": "- Listy gończe Drzewa Świata: Żabnica z Głębin, Korowódka bez Końca i Siedmiokropka mają teraz na liście „Poszukiwana”, „Szukaj jej” i „Pokonana!”."
     }
   ]
 }

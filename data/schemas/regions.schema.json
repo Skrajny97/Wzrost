@@ -156,6 +156,29 @@
             "description": "O taką część mniej HP przywraca każde leczenie w walce (umiejętności, mikstury, wysysanie, źródło), u stworów i u postaci (Bez słońca).",
             "exclusiveMinimum": 0,
             "maximum": 0.2
+          },
+          "manaRestBonus": {
+            "type": "number",
+            "description": "O taką część więcej brakującej many przywraca odpoczynek między walkami na wyprawie, każdemu z drużyny (Złote jabłka).",
+            "exclusiveMinimum": 0,
+            "maximum": 0.2
+          },
+          "critBonus": {
+            "type": "number",
+            "description": "O tyle większa szansa na trafienie krytyczne, u stworów i u postaci (Szczęście Białoboga).",
+            "exclusiveMinimum": 0,
+            "maximum": 0.2
+          },
+          "stunChance": {
+            "type": "number",
+            "description": "Z taką szansą każdy cios, który trafi, ogłusza cel, u stworów i u postaci; Wola może ogłuszenie odeprzeć, a odpowiedź na cios nie ogłusza (Grzmot).",
+            "exclusiveMinimum": 0,
+            "maximum": 0.2
+          },
+          "stunLabel": {
+            "type": "string",
+            "description": "Napis na karcie ogłuszonego przez cechę (stunChance), jak przy ogłuszeniu stwora.",
+            "minLength": 1
           }
         }
       },
