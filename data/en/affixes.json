@@ -2126,6 +2126,285 @@
         "pl": "Haughty"
       },
       "suffix": "of Pride"
+    },
+    "polkan": {
+      "prefix": {
+        "m": "Lancer",
+        "f": "Lancer",
+        "n": "Lancer",
+        "pl": "Lancer"
+      },
+      "suffix": "of Polkan"
+    },
+    "scales-of-truth": {
+      "suffix": "of Truth"
+    },
+    "vyraj-herald": {
+      "suffix": "of the Herald"
+    },
+    "tsar-maiden": {
+      "prefix": {
+        "m": "Tsarist",
+        "f": "Tsarist",
+        "n": "Tsarist",
+        "pl": "Tsarist"
+      },
+      "suffix": "of the Tsar Maiden"
+    },
+    "water-of-life": {
+      "suffix": "of Rebirth"
+    },
+    "soulwing": {
+      "suffix": "of the Soulwing"
+    },
+    "ferryman": {
+      "suffix": "of the Ferryman of Souls"
+    },
+    "golden-fish": {
+      "prefix": {
+        "m": "Wishing",
+        "f": "Wishing",
+        "n": "Wishing",
+        "pl": "Wishing"
+      },
+      "suffix": "of the Queen of Fishes"
+    },
+    "milky-way": {
+      "suffix": "of the Milky Way"
+    },
+    "lel-and-polel": {
+      "prefix": {
+        "m": "Twin",
+        "f": "Twin",
+        "n": "Twin",
+        "pl": "Twin"
+      },
+      "suffix": "of the Twins"
+    },
+    "lada": {
+      "suffix": "of the Goddess of Love"
+    },
+    "blossom-dragon": {
+      "suffix": "of the Blossom Dragon"
+    },
+    "dazhbog": {
+      "prefix": {
+        "m": "Sunny",
+        "f": "Sunny",
+        "n": "Sunny",
+        "pl": "Sunny"
+      },
+      "suffix": "of the Sun God"
+    },
+    "sun-dogs": {
+      "suffix": "of the Sun Dogs"
+    },
+    "eye-of-day": {
+      "suffix": "of the Eye of Day"
+    },
+    "devana": {
+      "prefix": {
+        "m": "Blossoming",
+        "f": "Blossoming",
+        "n": "Blossoming",
+        "pl": "Blossoming"
+      },
+      "suffix": "of the Huntress"
+    },
+    "goldmane": {
+      "prefix": {
+        "m": "Golden-Maned",
+        "f": "Golden-Maned",
+        "n": "Golden-Maned",
+        "pl": "Golden-Maned"
+      },
+      "suffix": "of Goldmane"
+    },
+    "jarovit": {
+      "prefix": {
+        "m": "Martial",
+        "f": "Martial",
+        "n": "Martial",
+        "pl": "Martial"
+      },
+      "suffix": "of the War God"
+    },
+    "stribog": {
+      "suffix": "of the Winds"
+    },
+    "sunbeam": {
+      "suffix": "of the Sunbeam"
+    },
+    "prism": {
+      "prefix": {
+        "m": "Prismatic",
+        "f": "Prismatic",
+        "n": "Prismatic",
+        "pl": "Prismatic"
+      },
+      "suffix": "of the Prism"
+    },
+    "stained-glass": {
+      "suffix": "of the Stained Glass"
+    },
+    "mirage": {
+      "suffix": "of the Mirage"
+    },
+    "sun-chariot": {
+      "suffix": "of the Sun Chariot"
+    },
+    "jutrobog": {
+      "prefix": {
+        "m": "Morning",
+        "f": "Morning",
+        "n": "Morning",
+        "pl": "Morning"
+      },
+      "suffix": "of Jutrobog"
+    },
+    "aurora": {
+      "suffix": "of the Northern Lights"
+    },
+    "celestial-sphere": {
+      "prefix": {
+        "m": "Heavenly",
+        "f": "Heavenly",
+        "n": "Heavenly",
+        "pl": "Heavenly"
+      },
+      "suffix": "of the Firmament"
+    },
+    "star-swarm": {
+      "suffix": "of the Star Swarm"
+    },
+    "jutrzenka": {
+      "suffix": "of the Morning Star"
+    },
+    "bastion": {
+      "prefix": {
+        "m": "Fortified",
+        "f": "Fortified",
+        "n": "Fortified",
+        "pl": "Fortified"
+      },
+      "suffix": "of the Bastion"
+    },
+    "radegast": {
+      "suffix": "of the Redarians"
+    },
+    "looking-glass": {
+      "suffix": "of the Looking Glass"
+    },
+    "rainbow": {
+      "prefix": {
+        "m": "Seven-Hued",
+        "f": "Seven-Hued",
+        "n": "Seven-Hued",
+        "pl": "Seven-Hued"
+      },
+      "suffix": "of the Rainbow"
+    },
+    "svetovit": {
+      "prefix": {
+        "m": "Four-Faced",
+        "f": "Four-Faced",
+        "n": "Four-Faced",
+        "pl": "Four-Faced"
+      },
+      "suffix": "of Svetovit"
+    },
+    "ilya": {
+      "prefix": {
+        "m": "Heroic",
+        "f": "Heroic",
+        "n": "Heroic",
+        "pl": "Heroic"
+      },
+      "suffix": "of Ilya Muromets"
+    },
+    "brocken-spectre": {
+      "suffix": "of the Brocken Spectre"
+    },
+    "stargazer": {
+      "suffix": "of the Stargazer"
+    },
+    "perun-retainer": {
+      "suffix": "of the Retainer"
+    },
+    "dodola": {
+      "prefix": {
+        "m": "Rainy",
+        "f": "Rainy",
+        "n": "Rainy",
+        "pl": "Rainy"
+      },
+      "suffix": "of Dodola"
+    },
+    "storm-drum": {
+      "suffix": "of the Storm Drum"
+    },
+    "storm-giant": {
+      "prefix": {
+        "m": "Stormy",
+        "f": "Stormy",
+        "n": "Stormy",
+        "pl": "Stormy"
+      },
+      "suffix": "of the Storm Giant"
+    },
+    "prove": {
+      "suffix": "of Prove"
+    },
+    "kupala": {
+      "suffix": "of Kupala"
+    },
+    "bronze-sentinel": {
+      "prefix": {
+        "m": "Bronze",
+        "f": "Bronze",
+        "n": "Bronze",
+        "pl": "Bronze"
+      },
+      "suffix": "of the Bronze Sentinel"
+    },
+    "samosek": {
+      "suffix": "of the Masterless Steel"
+    },
+    "living-gold": {
+      "suffix": "of Molten Gold"
+    },
+    "perun-bannerman": {
+      "prefix": {
+        "m": "Unbroken",
+        "f": "Unbroken",
+        "n": "Unbroken",
+        "pl": "Unbroken"
+      },
+      "suffix": "of the Standard-Bearer"
+    },
+    "rugievit": {
+      "suffix": "of the Seven Faces"
+    },
+    "vila": {
+      "suffix": "of the Storm Maiden"
+    },
+    "svyatogor": {
+      "prefix": {
+        "m": "Colossal",
+        "f": "Colossal",
+        "n": "Colossal",
+        "pl": "Colossal"
+      },
+      "suffix": "of Svyatogor"
+    },
+    "triglav": {
+      "prefix": {
+        "m": "Three-Headed",
+        "f": "Three-Headed",
+        "n": "Three-Headed",
+        "pl": "Three-Headed"
+      },
+      "suffix": "of the Three Heads"
     }
   }
 }

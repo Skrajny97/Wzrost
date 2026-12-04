@@ -1236,6 +1236,210 @@
     "golden-mask-shard": {
       "name": "Golden Mask Shard",
       "description": "A shard of the golden mask of Pride. Whoever looks at it feels better than everyone else."
+    },
+    "polkan-pennant": {
+      "name": "Polkan's Pennant",
+      "description": "A red pennant from Polkan's lance. It flutters even without wind."
+    },
+    "weight-of-truth": {
+      "name": "Weight of Truth",
+      "description": "A small golden weight from the scales. They say it weighs as much as good deeds."
+    },
+    "horn-mouthpiece": {
+      "name": "Golden Horn Mouthpiece",
+      "description": "The mouthpiece of the herald's golden horn. Breathe on it and it plays softly."
+    },
+    "maiden-pearl": {
+      "name": "Tsar Maiden's Pearl",
+      "description": "A large pearl from her tall crown. It shines like a little moon."
+    },
+    "living-water-drop": {
+      "name": "Spring Drop",
+      "description": "A drop that never dries. A wilted flower it falls on blooms again."
+    },
+    "soulwing-wing": {
+      "name": "Soulwing Wing",
+      "description": "A wing like a window of light, as light as a breath."
+    },
+    "ferryman-lantern": {
+      "name": "Ferryman's Lantern",
+      "description": "A small lantern holding starlight. It lights the way to the far shore."
+    },
+    "golden-fish-scale": {
+      "name": "Scale of the Queen of Fishes",
+      "description": "A golden scale like a coin. They say whoever carries it has one wish."
+    },
+    "stardust": {
+      "name": "Stardust",
+      "description": "A handful of milky-white dust with stars twinkling in it. Cool as the night."
+    },
+    "twins-spearhead": {
+      "name": "Twins' Spearhead",
+      "description": "A golden spearhead from the divine twins' spears. Another just like it always lies somewhere nearby."
+    },
+    "lada-petal": {
+      "name": "Lada's Rose Petal",
+      "description": "A pink petal from Lada's wreath. It smells so sweet that no one wants to quarrel."
+    },
+    "blossom-scale": {
+      "name": "Blossom Scale",
+      "description": "A scale like a flower petal, warm from dragon fire. It does not wilt even in winter."
+    },
+    "dazhbog-ray": {
+      "name": "Ray of Dazhbog's Crown",
+      "description": "A golden ray from the sun god's crown. It warms your hand like the summer sun."
+    },
+    "ring-of-suns": {
+      "name": "Ring of the Suns",
+      "description": "The ring of light that joined three suns. It gleams even in a closed chest."
+    },
+    "pupil-of-day": {
+      "name": "Pupil of Day",
+      "description": "A golden pupil that reflects the whole sky. It watches you, though it has no eye anymore."
+    },
+    "blossoming-bowstring": {
+      "name": "Blossoming Bowstring",
+      "description": "A bowstring from Devana's bow, twined with a flowering vine. In spring it puts out buds."
+    },
+    "golden-mane-flame": {
+      "name": "Golden Mane Flame",
+      "description": "A lock of mane that burns like a sunbeam. Only the one who defeated the lion does not get burned."
+    },
+    "jarovit-shield-rim": {
+      "name": "Jarovit's Shield Rim",
+      "description": "A golden fitting from Jarovit's shield. It reflects every light."
+    },
+    "stribog-breath": {
+      "name": "Stribog's Breath",
+      "description": "A gust of wind sealed in a waterskin. Open it and it whistles."
+    },
+    "captured-sunbeam": {
+      "name": "Captured Sunbeam",
+      "description": "A ray of sunlight sealed in a glass bead. It lights up the darkest night."
+    },
+    "prism-shard": {
+      "name": "Prism Shard",
+      "description": "A clear shard that casts a rainbow on the wall."
+    },
+    "coloured-glass": {
+      "name": "Coloured Glass Pane",
+      "description": "A piece of coloured glass in a lead frame. It glows from within."
+    },
+    "illusory-shimmer": {
+      "name": "Illusory Shimmer",
+      "description": "A flickering shimmer held in the hand. Open the hand and it vanishes, then comes back."
+    },
+    "sun-wheel-spoke": {
+      "name": "Sun Wheel Spoke",
+      "description": "A golden spoke from a burning wheel. It is still hot."
+    },
+    "dawn-key": {
+      "name": "Golden Key of Dawn",
+      "description": "The key Jutrobog uses to open the gate of dawn every day. It gleams pink in the morning."
+    },
+    "aurora-strand": {
+      "name": "Strand of Aurora",
+      "description": "A strand of green light that ripples in your hand like silk."
+    },
+    "sphere-hoop": {
+      "name": "Celestial Sphere Hoop",
+      "description": "A golden hoop engraved with constellations. It turns by itself."
+    },
+    "sharp-star": {
+      "name": "Sharp Little Star",
+      "description": "A tiny star with sharp points. It pricks when squeezed."
+    },
+    "silver-arrow": {
+      "name": "Jutrzenka's Silver Arrow",
+      "description": "A silver arrow that shines like the morning star."
+    },
+    "golden-roof-tile": {
+      "name": "Golden Roof Tile",
+      "description": "A tile from the bastion's golden roof. Heavy as a brick, bright as the sun."
+    },
+    "radegast-axe-blade": {
+      "name": "Radegast's Axe Blade",
+      "description": "One of the two blades of the double-headed axe. Still red from battle."
+    },
+    "looking-glass-shard": {
+      "name": "Looking Glass Shard",
+      "description": "A shard of glass that shows only the truth."
+    },
+    "rainbow-scale": {
+      "name": "Rainbow Scale",
+      "description": "A scale in seven colours from the rainbow's side. It soaks up water like a sponge."
+    },
+    "omen-horn": {
+      "name": "Svetovit's Horn of Omens",
+      "description": "A horn of mead that priests read the harvest from. The mead in it never runs out."
+    },
+    "mace-spike": {
+      "name": "Spike of Ilya's Mace",
+      "description": "An iron spike from the bogatyr's mace. Heavy, as if it weighed a pood."
+    },
+    "spectre-glory": {
+      "name": "Spectre's Rainbow Glory",
+      "description": "The ring of rainbow light around the spectre's head. It floats above your palm."
+    },
+    "star-map": {
+      "name": "Star Map",
+      "description": "A scroll with a map of the sky. The stars move across it every night."
+    },
+    "retainer-scale": {
+      "name": "Retainer's Armour Scale",
+      "description": "A steel-blue scale from the armour. It sparks when a storm draws near."
+    },
+    "rain-flower": {
+      "name": "Dodola's Rain Flower",
+      "description": "A flower from Dodola's dress that still drips with rain."
+    },
+    "storm-drumhead": {
+      "name": "Storm Drumhead",
+      "description": "The stretched skin of the drum. Tap it and thunder rumbles in the distance."
+    },
+    "giant-armband": {
+      "name": "Giant's Bronze Armband",
+      "description": "A bronze ring from the giant's arm, as wide as a cart wheel."
+    },
+    "sacred-oak-leaf": {
+      "name": "Leaf of the Sacred Oak",
+      "description": "An oak leaf from Prove's wreath. Whoever lies beside it feels a chill."
+    },
+    "burning-wreath": {
+      "name": "Burning Wreath",
+      "description": "A wreath of flowers that burns but is never consumed. Set on water, it floats upstream."
+    },
+    "bronze-rivet": {
+      "name": "Bronze Rivet",
+      "description": "A thick rivet from the sentinel's bronze body, still warm from the embers."
+    },
+    "samosek-crossguard": {
+      "name": "Samosek's Crossguard",
+      "description": "The crossguard with two eyes in it. Sometimes they blink."
+    },
+    "living-gold-nugget": {
+      "name": "Nugget of Living Gold",
+      "description": "A nugget of gold that slowly changes shape when no one is looking."
+    },
+    "banner-scrap": {
+      "name": "Scrap of Perun's Banner",
+      "description": "A scrap of the banner with the thunderbolt. It neither burns nor gets wet."
+    },
+    "seven-sword-belt": {
+      "name": "Belt of Seven Swords",
+      "description": "A leather belt with seven sheaths. Each one is empty, yet heavy."
+    },
+    "vila-hair": {
+      "name": "Vila's Hair",
+      "description": "A long golden hair crackling with lightning."
+    },
+    "svyatogor-link": {
+      "name": "Link of Svyatogor's Armour",
+      "description": "A golden link from the giant's armour, as big as a barrel hoop."
+    },
+    "triglav-blindfold": {
+      "name": "Triglav's Golden Blindfold",
+      "description": "The blindfold that covered the god's eyes so he would not see human sins. Whoever wears it sees no one's faults."
     }
   },
   "parts": {

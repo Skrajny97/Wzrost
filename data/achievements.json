@@ -390,6 +390,26 @@
           ]
         },
         {
+          "id": "prav-explorer",
+          "name": "Odkrywca Prawii",
+          "goal": "Dotrzyj do Prawii (425. poziom klasy).",
+          "count": "landReached",
+          "land": "Prawia",
+          "target": 1,
+          "title": [
+            "Odkrywca Prawii",
+            "Odkrywczyni Prawii"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "svetovit"
+          ]
+        },
+        {
           "id": "observer",
           "name": "Obserwator",
           "goal": "Poznaj w walce 100 różnych stworów (Bestiariusz).",

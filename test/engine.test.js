@@ -481,8 +481,8 @@ describe('items', () => {
     // 246–250, the last place of Jodłowa Puszcza).
     assert.ok(!swords(224).includes('rugievit-sword') && swords(225).includes('rugievit-sword'));
     assert.ok(!swords(249).includes('arkona-sword') && swords(250).includes('arkona-sword'));
-    // The Szabla Wołodyjowskiego from 500, by the class level alone for now:
-    // no place reaches it yet (the last, Najwyższa Gałąź, ends at 425).
+    // The Szabla Wołodyjowskiego from 500 (Perunowy Szczyt, 496–500, the
+    // last place of Wierzchołek Świata, reaches it).
     assert.ok(!swords(499).includes('wolodyjowski-sabre') && swords(500).includes('wolodyjowski-sabre'));
   });
 
@@ -1394,7 +1394,7 @@ describe('inner regions', () => {
     }
     // Wiatrołomy: Błędnica in the first three inner regions, Płanetnik deeper.
     assert.deepEqual(content.regionsById.windfalls.areas.map((area) => area.elite), ['wisp', 'wisp', 'wisp', 'planetnik', 'planetnik']);
-    assert.deepEqual(content.regions.map((region) => region.areas.at(-1).champion), ['tusker', 'basilisk', 'water-spirit', 'mud-lord', 'rokita', 'rarog', 'night-huntsman', 'moon-eater', 'stolem', 'twardowski', 'baba-yaga', 'nyja', 'veles', 'koschei', 'octopus', 'heartwood', 'pride']);
+    assert.deepEqual(content.regions.map((region) => region.areas.at(-1).champion), ['tusker', 'basilisk', 'water-spirit', 'mud-lord', 'rokita', 'rarog', 'night-huntsman', 'moon-eater', 'stolem', 'twardowski', 'baba-yaga', 'nyja', 'veles', 'koschei', 'octopus', 'heartwood', 'pride', 'goldmane', 'svetovit', 'triglav']);
   });
 
   test('Uroczysko Kamieni has its own creatures, none from Wiatrołomy', () => {

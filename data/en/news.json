@@ -1836,6 +1836,10 @@
     "0.6.36": {
       "title": "Version 0.6.36",
       "body": "- World Tree Wanted posters: the Polish texts of the Anglerfish of the Deep, the Endless Processionary and the Seven-Spot Ladybird now use the feminine forms. The English texts stay the same."
+    },
+    "0.6.37": {
+      "title": "Version 0.6.37",
+      "body": "- Prav, the last land, awaits past the World Tree, at levels 426–500: Vyraj, the Heaven of Belobog and the Top of the World, 15 places and 51 new creatures with their own ways of fighting, among them the elites Devana, Rainbow and Svyatogor and the champions Goldmane, Svetovit and Triglav.\n- Land traits: in Vyraj the rest between fights restores 10% more mana, in the Heaven of Belobog critical hits happen 5% more often, and on the Top of the World every blow has a 5% chance to stun its target, creatures and characters alike.\n- The World Boss has three new bands: Jarilo (426–450), Belobog (451–475) and Perun (476–500).\n- The World Boss's HP now matches how hard characters hit today: more than before from level 38, a little less at levels 15–37. The new HP applies to World Bosses that appear after this version.\n- New materials, System Deck cards, Wanted posters and the “Explorer of Prav” achievement.\n- The patterns of Tier XIII open at level 200 of Crafting and Jewelcrafting, or earlier by taking such an item apart. Tier XIII items now also drop on expeditions to Perun's Peak.\n- The System Towers now draw their floors from Prav's creatures too, so every floor has a new line-up."
     }
   }
 }

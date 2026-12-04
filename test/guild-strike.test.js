@@ -36,6 +36,10 @@ const DAY = 24 * HOUR;
 const { classDay, undercut } = content.guilds;
 // A Monday at noon in Poland, a week ahead, so the same any day.
 const monday = questPeriod('weekly', Date.now() + 7 * DAY, content).startsAt + 12 * HOUR;
+// A beast its last blow fells. The week's beast is drawn by the real date,
+// and it may rise once by its own HP (Kościej, Pycha, Złotogrzywy) or heal
+// (Serce Pnia), so the beast felled here is a champion who does neither.
+const plainLair = beastLairs(content).find(({ champion }) => !content.monstersById[champion].rises && !content.monstersById[champion].regen && !content.monstersById[champion].attack.drain);
 
 describe('the classes of the day, the Cios and the Podcięcie', () => {
   test('two classes a day from a weekly schedule: every class has its days, two or three, never two days in a row', () => {
@@ -263,7 +267,7 @@ describe('the classes of the day, the podcięcia and the Kronika through the API
     await strike('magini', 'undercut');
     const week = (await view('magini')).beast.week;
     // The beast falls to Trzecia's Cios, which uses the podcięcie.
-    await run('UPDATE guild_beasts SET hp = 3');
+    await run('UPDATE guild_beasts SET hp = 3, monster_id = ?, area_id = ?', plainLair.champion, plainLair.id);
     const felled = await strike('trzecia');
     assert.equal(felled.data.attack.fell, true);
     assert.deepEqual(felled.data.attack.boosts.bonus, { name: 'Magini' });
@@ -295,7 +299,7 @@ describe('the classes of the day, the podcięcia and the Kronika through the API
     // The two who joined have their lines already.
     assert.deepEqual((await lines()).map((line) => line.text), ['Nowy członek gildii: Magini.', 'Nowy członek gildii: Trzecia.']);
     await view('magini');
-    await run('UPDATE guild_beasts SET hp = 3');
+    await run('UPDATE guild_beasts SET hp = 3, monster_id = ?, area_id = ?', plainLair.champion, plainLair.id);
     const felled = await strike('trzecia');
     assert.equal(felled.data.attack.fell, true);
     const beast = await first('SELECT id, monster_id FROM guild_beasts');

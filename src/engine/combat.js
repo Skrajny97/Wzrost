@@ -72,7 +72,10 @@
 // blow that lands may stun its target (`stunChance`: Grzmot), kept off by
 // Will as a creature's stun, drawing a number only where it is at work; both
 // on both sides. The third, Złote jabłka, is the rest between fights
-// (`manaRestBonus`: hunt.js).
+// (`manaRestBonus`: hunt.js). Their creatures may strike their target and
+// those standing next to it (an attack's `cleave` with `near`: the share
+// only for those in its row or the row right before or behind it), with no
+// number drawn of its own.
 //
 // An evolved character (evolutions.js) brings its trait (`feat`) and the
 // evolution's skills. A stance wakes at the start of the character's move,
@@ -1882,8 +1885,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     }
     const share = actor.weapon.cleave;
     if (!share) return;
+    // Cios w cel i tych obok (`near`, Prawia): the share only for those
+    // standing next to the target, in its row or the row right before or
+    // behind it, so from the front row the back row is not next to it.
+    const depth = DEPTH[target.position] ?? 0;
     for (const other of opponents) {
       if (other === target || other.hp <= 0 || actor.hp <= 0) continue;
+      if (actor.weapon.near && Math.abs((DEPTH[other.position] ?? 0) - depth) > 1) continue;
       strike(actor, other, t, { power: share, sweep: true });
     }
   };

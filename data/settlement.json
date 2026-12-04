@@ -1154,7 +1154,22 @@
       { "area": "cloud-bridges", "monster": "hailstone", "name": "Grad Burzowy" },
       { "area": "sea-of-leaves", "monster": "chameleon", "name": "Kameleon Niewidzialny" },
       { "area": "moon-cradle", "monster": "sleepwalker", "name": "Lunatyk z Dachu" },
-      { "area": "highest-bough", "monster": "ladybird", "name": "Siedmiokropka", "female": true }
+      { "area": "highest-bough", "monster": "ladybird", "name": "Siedmiokropka", "female": true },
+      { "area": "vyraj-gates", "monster": "polkan", "name": "Złoty Polkan" },
+      { "area": "golden-orchards", "monster": "tsar-maiden", "name": "Car-Dziewica Wiecznie Młoda", "female": true },
+      { "area": "milk-river", "monster": "ferryman", "name": "Ostatni Przewoźnik" },
+      { "area": "flower-hills", "monster": "blossom-dragon", "name": "Kwietny Smok Stu Wiosen" },
+      { "area": "sun-grove", "monster": "dazhbog", "name": "Dadźbóg Szczodry" },
+      { "area": "bright-clouds", "monster": "stribog", "name": "Siwy Strzybóg" },
+      { "area": "rainbow-stairs", "monster": "stained-glass", "name": "Witraż Świątynny" },
+      { "area": "eternal-dawn", "monster": "sun-chariot", "name": "Rydwan Pierwszego Świtu" },
+      { "area": "star-hearths", "monster": "celestial-sphere", "name": "Sfera Wszystkich Gwiazd", "female": true },
+      { "area": "white-city", "monster": "bastion", "name": "Baszta Bramna", "female": true },
+      { "area": "above-the-clouds", "monster": "ilya", "name": "Stary Kozak Ilja" },
+      { "area": "hailstorm", "monster": "dodola", "name": "Dodola Deszczodajna", "female": true },
+      { "area": "split-oaks", "monster": "storm-giant", "name": "Olbrzym Dębołom" },
+      { "area": "svarog-smithy", "monster": "bronze-sentinel", "name": "Pierwszy Strażnik Kuźni" },
+      { "area": "perun-peak", "monster": "perun-bannerman", "name": "Niezłomny Chorąży" }
     ],
     "outlaws": ["bandit-chief", "poacher", "horse-thief", "smuggler", "arsonist", "highwaywoman", "grave-robber"],
     "texts": {

@@ -1293,6 +1293,51 @@
       },
       "ladybird": {
         "name": "Seven-Spot Ladybird"
+      },
+      "polkan": {
+        "name": "Golden Polkan"
+      },
+      "tsar-maiden": {
+        "name": "Tsar Maiden Forever Young"
+      },
+      "ferryman": {
+        "name": "The Last Ferryman"
+      },
+      "blossom-dragon": {
+        "name": "Blossom Dragon of a Hundred Springs"
+      },
+      "dazhbog": {
+        "name": "Dazhbog the Generous"
+      },
+      "stribog": {
+        "name": "Grey Stribog"
+      },
+      "stained-glass": {
+        "name": "Temple Stained Glass"
+      },
+      "sun-chariot": {
+        "name": "Chariot of the First Dawn"
+      },
+      "celestial-sphere": {
+        "name": "Sphere of All the Stars"
+      },
+      "bastion": {
+        "name": "Gate Bastion"
+      },
+      "ilya": {
+        "name": "Old Cossack Ilya"
+      },
+      "dodola": {
+        "name": "Dodola the Rain-Giver"
+      },
+      "storm-giant": {
+        "name": "Oakbreaker Giant"
+      },
+      "bronze-sentinel": {
+        "name": "First Sentinel of the Forge"
+      },
+      "perun-bannerman": {
+        "name": "Unbroken Standard-Bearer"
       }
     },
     "texts": {

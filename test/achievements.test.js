@@ -48,13 +48,13 @@ describe('the achievements (1036)', () => {
     await call('POST', '/api/character', { cookie, body: { name: 'Wytrwała', classId: 'mage', appearance: 'female' } });
   });
 
-  test('86 in their groups, none reached at first, with the words of the counts that begin now', async () => {
+  test('87 in their groups, none reached at first, with the words of the counts that begin now', async () => {
     const { achievements, achievementsWaiting } = await look();
     // 24, Andrzejki's (1084 A), Nawia's explorer, the Kram Gildii's
     // Strażnik Sztandaru (1202 A), the 14 smaller ones of the Profesje
-    // (20.11.2026) and 45 of the other fields (0.6.26), without „Wojownik
-    // ligi”, retired on 3.12.2026.
-    assert.equal(all(achievements).length, 86);
+    // (20.11.2026), 45 of the other fields (0.6.26) and Prawia's explorer,
+    // without „Wojownik ligi”, retired on 3.12.2026.
+    assert.equal(all(achievements).length, 87);
     assert.equal(find(achievements, 'league-warrior'), undefined);
     assert.equal(achievements.groups.find((group) => group.id === 'professions').list.length, 17);
     assert.ok(all(achievements).every((one) => !one.done && !one.ready));
@@ -161,7 +161,7 @@ describe('the achievements (1036)', () => {
     assert.equal((await call('POST', '/api/achievements/title', { cookie, body: { id: 'league-warrior' } })).data.error.code, 'invalid_title');
     await set("achievements = ?, title = 'league-warrior'", JSON.stringify({ 'league-warrior': 1763000000000 }));
     const kept = await look();
-    assert.equal(all(kept.achievements).length, 87);
+    assert.equal(all(kept.achievements).length, 88);
     assert.deepEqual([find(kept.achievements, 'league-warrior').done, kept.achievements.worn, kept.achievements.wornId], [true, 'Wojowniczka Ligi', 'league-warrior']);
     assert.equal((await call('GET', '/api/profile/Wytrwała', { cookie })).data.profile.title, 'Wojowniczka Ligi');
     assert.equal((await claim('league-warrior')).data.error.code, 'claimed');

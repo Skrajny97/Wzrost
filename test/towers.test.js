@@ -167,10 +167,11 @@ describe('the endless Wieże: floors, strength and groups', () => {
 
   test('the floors in floors.rerolls are drawn again, their number of times over: their walls are gone (1397 C)', () => {
     const rerolls = rules.floors.rerolls;
-    // The two walls the measurement named, among the others the tool found
-    // (tools/tower-walls.mjs).
-    assert.equal(rerolls['221'], 1);
-    assert.equal(rerolls['233'], 1);
+    // Two of the walls the tool found (tools/tower-walls.mjs), since Prawia
+    // (a new land draws every floor again) 202 and 207; before it the
+    // measurement's 221 and 233.
+    assert.equal(rerolls['202'], 1);
+    assert.equal(rerolls['207'], 1);
     const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
     for (const [floor, draw] of Object.entries(rerolls).map(([floor, draw]) => [Number(floor), draw])) {
       const drawn = towerFloor(floor, content);
@@ -185,22 +186,22 @@ describe('the endless Wieże: floors, strength and groups', () => {
     const more = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: { ...rerolls, 222: 3 } } } };
     assert.equal(towerFloor(222, more).draw, 3);
     assert.notDeepEqual(towerFloor(222, more).encounter.members, towerFloor(222, content).encounter.members);
-    // The measurement's walls: the Chochlik with the Kurhannik (221) and
-    // the Piewik with the Kot Bajun (233), no more.
+    // The walls: Zapomnienie, Kurhannik and Topik (202), Bęben Burzy and
+    // Gromowa Strzała (207), no more.
     const ids = (floor, data) => towerFloor(floor, data).encounter.members.map((member) => member.monsterId);
-    assert.deepEqual(ids(221, plain), ['imp', 'barrow-wight']);
-    assert.deepEqual(ids(233, plain), ['cicada', 'bayun']);
-    for (const floor of [221, 233]) assert.ok(!ids(floor, content).some((id) => ids(floor, plain).includes(id)), `${floor}`);
+    assert.deepEqual(ids(202, plain), ['oblivion', 'barrow-wight', 'water-spider']);
+    assert.deepEqual(ids(207, plain), ['storm-drum', 'thunder-arrow']);
+    for (const floor of [202, 207]) assert.ok(!ids(floor, content).some((id) => ids(floor, plain).includes(id)), `${floor}`);
   });
 
-  test('the walls\' tool finds the walls 221 and 233 by its measure, and their new groups and the floors around them are none (tools/tower-walls.mjs)', () => {
-    // The tool's measure on floors 211–243 (the ordinary floors' window of
+  test('the walls\' tool finds the walls 202 and 207 by its measure, and their new groups and the floors around them are none (tools/tower-walls.mjs)', () => {
+    // The tool's measure on floors 192–217 (the ordinary floors' window of
     // both): the plain draws, then the floors as the data draws them.
     const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
-    const floors = Array.from({ length: 33 }, (_, index) => 211 + index);
+    const floors = Array.from({ length: 26 }, (_, index) => 192 + index);
     const rates = new Map(floors.map((floor) => [floor, floorRate(floor, 0, plain)]));
     const walls = findWalls(rates, plain).map((wall) => wall.floor);
-    assert.ok(walls.includes(221) && walls.includes(233), walls.join());
+    assert.ok(walls.includes(202) && walls.includes(207), walls.join());
     for (const wall of findWalls(rates, plain)) {
       const drawn = floorRate(wall.floor, rules.floors.rerolls[wall.floor] ?? 0, plain);
       assert.ok(!isWall(drawn, wall.around), `${wall.floor}: ${drawn.won}/${drawn.fights} at ${wall.around}`);

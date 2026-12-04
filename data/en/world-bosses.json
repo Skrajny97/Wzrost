@@ -102,6 +102,24 @@
       "description": "Myesyats, the Moon of the old beliefs: a young shepherd of the stars with a silver crescent above his head and the full moon on his arm like a shield. At night he herds the stars like sheep and rests in a cradle of boughs. His crescent cuts until you bleed, and the glow of the full moon spellbinds you so you lose a move.",
       "title": ["Myesyats Slayer", "Myesyats Slayer"],
       "attack": { "name": "Silver Crescent", "stun": { "label": "spellbound" } }
+    },
+    "wb-jarilo": {
+      "name": "Jarilo",
+      "description": "Jarilo, the young god of spring and the sun: a barefoot youth in a white cloak and a wreath of spring flowers, with a sword as bright as the sun and ears of rye. Wherever he goes, spring wakes. His sun sword cuts your whole front row at once, and those it hits burn.",
+      "title": ["Jarilo Slayer", "Jarilo Slayer"],
+      "attack": { "name": "Sun Sword" }
+    },
+    "wb-belobog": {
+      "name": "Belobog",
+      "description": "Belobog, the white god of light and good fortune, the opposite of Chernobog: a tall old man in white, with golden eyes and a staff crowned with the sun. Night never falls in his heaven. His light falls on the one he strikes and on those next to it, and those it hits may be blinded and lose a move.",
+      "title": ["Belobog Slayer", "Belobog Slayer"],
+      "attack": { "name": "White Light", "stun": { "label": "blinded" } }
+    },
+    "wb-perun": {
+      "name": "Perun",
+      "description": "Perun, the god of thunder and lord of the Top of the World: a red-bearded giant in steel-blue armour, with an axe that lightning bursts from. He sits at the very top of the world and hurls thunderbolts from there. His lightning hits the one he strikes and leaps to those next to it, and those it hits may be stunned and lose a move.",
+      "title": ["Perun Slayer", "Perun Slayer"],
+      "attack": { "name": "Perun's Thunderbolt", "stun": { "label": "stunned" } }
     }
   },
   "texts": {

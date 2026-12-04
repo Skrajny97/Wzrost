@@ -593,6 +593,9 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
       // Cios w cały szyk (666): the rest of the party takes this share of
       // each blow (combat.js).
       ...(attack.cleave && { cleave: attack.cleave }),
+      // Cios w cel i tych obok (Prawia): the share only for those next to
+      // the target (combat.js).
+      ...(attack.near && { near: true }),
       // Nawia's blows (combat.js): Ogłuszenie, Cisza, two blows in a move,
       // the whole foremost row trampled, a second effect at once.
       ...(attack.stun && { stun: attack.stun }),

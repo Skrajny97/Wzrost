@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { after, beforeEach, describe, test } from 'node:test';
 
-import { questPeriod, rallyDay, rallySlots, rallyStartAllowed, rallyState } from '../src/engine/index.js';
+import { beastLairs, questPeriod, rallyDay, rallySlots, rallyStartAllowed, rallyState } from '../src/engine/index.js';
 import { toBase64Url } from '../src/server/encoding.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -21,6 +21,10 @@ const DAY = 24 * HOUR;
 const rules = content.guilds.rally;
 // A Monday at 12:00 in Poland, a week ahead, so the same any day.
 const monday = questPeriod('weekly', Date.now() + 7 * DAY, content).startsAt + 12 * HOUR;
+// A beast its last blow fells. The week's beast is drawn by the real date,
+// and it may rise once by its own HP (Kościej, Pycha, Złotogrzywy) or heal
+// (Serce Pnia), so the beast felled here is a champion who does neither.
+const plainLair = beastLairs(content).find(({ champion }) => !content.monstersById[champion].rises && !content.monstersById[champion].regen && !content.monstersById[champion].attack.drain);
 
 describe('when a rally may start', () => {
   test('at once or at a full hour up to a day ahead, not on a day that has its rally', () => {
@@ -222,7 +226,7 @@ describe('the Róg zbiórki through the API', () => {
     received.length = 0;
     clock = at + 5 * 60000;
     await rallyOf('czlonek');
-    await run('UPDATE guild_beasts SET hp = 2');
+    await run('UPDATE guild_beasts SET hp = 2, monster_id = ?, area_id = ?', plainLair.champion, plainLair.id);
     const felled = await as('czlonek', 'POST', '/api/guild/beast/attack');
     assert.equal(felled.data.attack.fell, true);
     assert.equal((await all("SELECT COUNT(*) AS count FROM chat_messages WHERE chronicle_key LIKE 'beast:%'"))[0].count, 1);

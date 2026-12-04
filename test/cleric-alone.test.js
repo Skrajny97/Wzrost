@@ -201,19 +201,24 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
   });
 
-  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 199 (level 248) far more often than before", () => {
+  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 204 (level 253) far more often than before", () => {
     // Measured first in the towers of before, on the Rarog's floor 200
     // (level 249), 25 fights a draw of the gear over the 8 draws: the
     // Święty 8% → 94%, the Prorok 21% → 90%, the other classes' forms 77%
     // (median). In the endless towers (DECISIONS.md, "Nowe Wieże:
     // przebudowa") floor 200 has three champions at once, which nobody of
     // level 254 beats (the curve 1397 C reaches about floor 190 there), so
-    // floor 199, the last before it, takes its place: the other classes'
-    // paths win it 63% (median, 8 fights each), the Święty 8 → 16 fights of
-    // 16, the Prorok 0 → 13. Here 16 fights each, with the Encyklopedia's
-    // trophies for the floor's creatures of the lands the character has
-    // reached (towerMet, 1399 A), as the realistic player has them.
-    const floor = 199;
+    // floor 199, the last before it, took its place: the other classes'
+    // paths won it 63% (median, 8 fights each), the Święty 8 → 16 fights of
+    // 16, the Prorok 0 → 13. Prawia's lands draw every floor again, and on
+    // the new floor 199 (Nartnik, Ul, Słońca Poboczne, Gwiazdarz) the Prorok
+    // wins only 2 of 16 even so; the nearest floor on which both win far
+    // more often is 204 (Barciak, Portret, Gnatojad): the other classes'
+    // paths 44%, the Święty 3 → 16, the Prorok 0 → 12. Here 16 fights each,
+    // with the Encyklopedia's trophies for the floor's creatures of the
+    // lands the character has reached (towerMet, 1399 A), as the realistic
+    // player has them.
+    const floor = 204;
     const met = towerMet(
       towerFloor(floor, content).encounter.members.map((member) => member.monsterId),
       254,

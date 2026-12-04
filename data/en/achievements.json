@@ -167,6 +167,14 @@
             "Wayfarer"
           ]
         },
+        "prav-explorer": {
+          "name": "Explorer of Prav",
+          "goal": "Reach Prav (class level 425).",
+          "title": [
+            "Explorer of Prav",
+            "Explorer of Prav"
+          ]
+        },
         "observer": {
           "name": "Observer",
           "goal": "Meet 100 different creatures in battle (Bestiary).",

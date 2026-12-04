@@ -90,9 +90,11 @@ describe('Ostępy Nowiu', () => {
     // The first blow at the whole line in the game; since the Łysogóry also
     // the Stolem's, the Kostucha's and Baba Jaga's (test/bald-mountains.test.js),
     // since Nawia the Indryk's, Nyja's and Marzanna's (test/nawia.test.js),
-    // and since the World Tree the Galas's, the Ul's, the Piorun Kulisty's
-    // and Pycha's (test/world-tree.test.js).
-    assert.deepEqual(Object.values(content.monstersById).filter((monster) => monster.attack.cleave).map((monster) => monster.id), ['moon-eater', 'stolem', 'kostucha', 'baba-yaga', 'indrik', 'nyja', 'marzanna', 'oak-gall', 'log-hive', 'ball-lightning', 'pride']);
+    // since the World Tree the Galas's, the Ul's, the Piorun Kulisty's and
+    // Pycha's (test/world-tree.test.js), and since Prawia the blows at the
+    // target and those next to it (`near`, test/prawia.test.js).
+    assert.deepEqual(Object.values(content.monstersById).filter((monster) => monster.attack.cleave && !monster.attack.near).map((monster) => monster.id), ['moon-eater', 'stolem', 'kostucha', 'baba-yaga', 'indrik', 'nyja', 'marzanna', 'oak-gall', 'log-hive', 'ball-lightning', 'pride']);
+    assert.deepEqual(Object.values(content.monstersById).filter((monster) => monster.attack.near).map((monster) => monster.id), ['tsar-maiden', 'goldmane', 'prism', 'svetovit', 'stargazer', 'perun-retainer', 'rugievit']);
   });
 
   test('Przymrozek makes a chill last one move longer, for the creatures and the characters', () => {
@@ -166,14 +168,16 @@ describe('Cios w cały szyk (666)', () => {
     assert.ok(blowsByMoment(alone, 'e0').every((blows) => blows.length === 1));
   });
 
-  test('in the Wieże the Księżycożerca waits on a champions\' floor, first the 1175th; the same seed, the same fight', () => {
+  test('in the Wieże the Księżycożerca waits on a champions\' floor, first the 450th; the same seed, the same fight', () => {
     // Since the endless Wieże of 2.12.2026 the champions of every land wait
     // on the champions' floors, the same for everyone (with the Wieże of
-    // the lands on the 125th, Zaćmiona Polana's): the Księżycożerca, as the
-    // only creature of the Bestiariusz, not among the first 1000 floors,
-    // but on the 1175th, open from 1.02.2027 (1396 A).
+    // the lands on the 125th, Zaćmiona Polana's). Before Prawia's lands,
+    // which draw every floor again, the Księżycożerca was the only creature
+    // of the Bestiariusz not among the first 1000 floors (on the 1175th);
+    // now that is the Wodnik, first on the 1100th, open from 1.01.2027
+    // (1396 A).
     const floor = Array.from({ length: 2000 }, (_, index) => index + 1).find((one) => towerFloor(one, content).encounter.members.some((member) => member.monsterId === 'moon-eater'));
-    assert.equal(floor, 1175);
+    assert.equal(floor, 450);
     assert.ok(towerFloor(floor, content).encounter.members.some((member) => member.monsterId === 'moon-eater' && member.champion));
     const climber = newCharacter('warrior', { level: 200, classLevel: 200 });
     const entry = towerFight({ character: { ...climber, points: autoDistribute(climber, content) }, equipped: [], name: 'Wspinacz', floor, seed: 'nów' }, content);

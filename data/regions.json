@@ -2110,13 +2110,13 @@
     "minLevel": 426,
     "maxLevel": 450,
     "safe": false,
-    "soon": true,
     "description": "Kraj wiecznej wiosny w koronie Drzewa Świata, dokąd po śmierci odchodzą dusze dobrych ludzi. Rosną tu złote jabłonie, a rzeki płyną mlekiem jak w bajkach.",
     "trait": {
       "name": "Złote jabłka",
       "description": "Odpoczynek między walkami przywraca o 10% więcej many.",
       "manaRestBonus": 0.1
     },
+    "elite": "devana",
     "resources": { "wood": 5, "stone": 3, "iron-ore": 2 },
     "fightBoard": "board-vyraj",
     "areas": [
@@ -2126,7 +2126,19 @@
         "minLevel": 426,
         "maxLevel": 430,
         "description": "Brama z białego kamienia i złota na skraju obłoków. Przez uchylone wrota bije jasne światło, a u progu złote szale ważą każdą duszę, która tu przychodzi.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["polkan"] },
+          { "weight": 14, "monsters": ["scales-of-truth"] },
+          { "weight": 14, "monsters": ["vyraj-herald", "vyraj-herald"] },
+          { "weight": 12, "monsters": ["polkan", "vyraj-herald"] },
+          { "weight": 12, "monsters": ["scales-of-truth", "scales-of-truth"] },
+          { "weight": 10, "monsters": ["polkan", "scales-of-truth"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["polkan", "scales-of-truth", "vyraj-herald"] },
+          { "weight": 6, "monsters": ["polkan", "polkan"] },
+          { "weight": 6, "monsters": ["scales-of-truth", "vyraj-herald", "vyraj-herald"] }
+        ]
       },
       {
         "id": "golden-orchards",
@@ -2134,7 +2146,19 @@
         "minLevel": 431,
         "maxLevel": 435,
         "description": "Niskie jabłonie o złotych liściach uginają się tu od złotych jabłek. W bajkach jedno takie jabłko przywraca młodość, a wśród korzeni bije źródło żywej wody.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["tsar-maiden"] },
+          { "weight": 14, "monsters": ["water-of-life"] },
+          { "weight": 14, "monsters": ["soulwing", "soulwing"] },
+          { "weight": 12, "monsters": ["tsar-maiden", "soulwing"] },
+          { "weight": 12, "monsters": ["water-of-life", "water-of-life"] },
+          { "weight": 10, "monsters": ["tsar-maiden", "water-of-life"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["tsar-maiden", "water-of-life", "soulwing"] },
+          { "weight": 6, "monsters": ["tsar-maiden", "tsar-maiden"] },
+          { "weight": 6, "monsters": ["water-of-life", "soulwing", "soulwing"] }
+        ]
       },
       {
         "id": "milk-river",
@@ -2142,15 +2166,39 @@
         "minLevel": 436,
         "maxLevel": 440,
         "description": "Rzeka mleka między kisielowymi brzegami, jak w starej bajce. Płynie powoli pod gwiazdami, a przewoźnik wiezie nią dusze na drugi brzeg.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["ferryman"] },
+          { "weight": 14, "monsters": ["golden-fish"] },
+          { "weight": 14, "monsters": ["milky-way", "milky-way"] },
+          { "weight": 12, "monsters": ["ferryman", "milky-way"] },
+          { "weight": 12, "monsters": ["golden-fish", "golden-fish"] },
+          { "weight": 10, "monsters": ["ferryman", "golden-fish"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["ferryman", "golden-fish", "milky-way"] },
+          { "weight": 6, "monsters": ["ferryman", "ferryman"] },
+          { "weight": 6, "monsters": ["golden-fish", "milky-way", "milky-way"] }
+        ]
       },
       {
         "id": "flower-hills",
         "name": "Kwietne Wzgórza",
         "minLevel": 441,
         "maxLevel": 445,
-        "description": "Łagodne wzgórza pełne maków, chabrów i rumianku, z białymi brzozami na szczytach. Wiosna nie kończy się tu nigdy, a w noc Kupały kwitnie kwiat paproci.",
-        "encounters": []
+        "description": "Łagodne wzgórza pełne maków, chabrów i rumianku, z białymi brzozami na szczytach. Wiosna nie kończy się tu nigdy, a nad łąkami krąży smok o łuskach jak płatki kwiatów.",
+        "encounters": [
+          { "weight": 18, "monsters": ["lel-and-polel"] },
+          { "weight": 14, "monsters": ["lada"] },
+          { "weight": 14, "monsters": ["blossom-dragon", "blossom-dragon"] },
+          { "weight": 12, "monsters": ["lel-and-polel", "blossom-dragon"] },
+          { "weight": 12, "monsters": ["lada", "lada"] },
+          { "weight": 10, "monsters": ["lel-and-polel", "lada"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["lel-and-polel", "lada", "blossom-dragon"] },
+          { "weight": 6, "monsters": ["lel-and-polel", "lel-and-polel"] },
+          { "weight": 6, "monsters": ["lada", "blossom-dragon", "blossom-dragon"] }
+        ]
       },
       {
         "id": "sun-grove",
@@ -2158,7 +2206,20 @@
         "minLevel": 446,
         "maxLevel": 450,
         "description": "Święty gaj brzóz i starych dębów, w którym wieczorem odpoczywa słońce. Między pniami stoi krąg starych kamieni, a złote promienie świecą tu nawet nocą.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["dazhbog"] },
+          { "weight": 14, "monsters": ["sun-dogs"] },
+          { "weight": 14, "monsters": ["eye-of-day", "eye-of-day"] },
+          { "weight": 12, "monsters": ["dazhbog", "eye-of-day"] },
+          { "weight": 12, "monsters": ["sun-dogs", "sun-dogs"] },
+          { "weight": 10, "monsters": ["dazhbog", "sun-dogs"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["dazhbog", "sun-dogs", "eye-of-day"] },
+          { "weight": 6, "monsters": ["dazhbog", "dazhbog"] },
+          { "weight": 6, "monsters": ["sun-dogs", "eye-of-day", "eye-of-day"] }
+        ],
+        "champion": "goldmane"
       }
     ]
   },
@@ -2169,13 +2230,13 @@
     "minLevel": 451,
     "maxLevel": 475,
     "safe": false,
-    "soon": true,
     "description": "Niebo nad koroną, przez które przebija się wierzchołek Drzewa Świata. Nigdy nie zapada tu noc, a Białobóg, przeciwieństwo Czarnoboga, liczy wszystkie szczęścia świata.",
     "trait": {
       "name": "Szczęście Białoboga",
       "description": "Trafienia krytyczne zdarzają się o 5% częściej, u stworów i u postaci.",
       "critBonus": 0.05
     },
+    "elite": "rainbow",
     "resources": { "wood": 3, "stone": 3, "iron-ore": 4 },
     "fightBoard": "board-belobog-heaven",
     "areas": [
@@ -2185,7 +2246,19 @@
         "minLevel": 451,
         "maxLevel": 455,
         "description": "Białe obłoki toczą się tu jak śnieżne wzgórza, a ich szczyty złocą się w słońcu. Chodzi się po nich jak po puchu, a w dole widać koronę Drzewa Świata.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["jarovit"] },
+          { "weight": 14, "monsters": ["stribog"] },
+          { "weight": 14, "monsters": ["sunbeam", "sunbeam"] },
+          { "weight": 12, "monsters": ["jarovit", "sunbeam"] },
+          { "weight": 12, "monsters": ["stribog", "stribog"] },
+          { "weight": 10, "monsters": ["jarovit", "stribog"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["jarovit", "stribog", "sunbeam"] },
+          { "weight": 6, "monsters": ["jarovit", "jarovit"] },
+          { "weight": 6, "monsters": ["stribog", "sunbeam", "sunbeam"] }
+        ]
       },
       {
         "id": "rainbow-stairs",
@@ -2193,7 +2266,19 @@
         "minLevel": 456,
         "maxLevel": 460,
         "description": "Tęcza, która wspina się przez chmury jak schody do nieba. Każdy stopień ma inną barwę, a w barwnym świetle łatwo o złudzenie.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["prism"] },
+          { "weight": 14, "monsters": ["stained-glass"] },
+          { "weight": 14, "monsters": ["mirage", "mirage"] },
+          { "weight": 12, "monsters": ["prism", "mirage"] },
+          { "weight": 12, "monsters": ["stained-glass", "stained-glass"] },
+          { "weight": 10, "monsters": ["prism", "stained-glass"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["prism", "stained-glass", "mirage"] },
+          { "weight": 6, "monsters": ["prism", "prism"] },
+          { "weight": 6, "monsters": ["stained-glass", "mirage", "mirage"] }
+        ]
       },
       {
         "id": "eternal-dawn",
@@ -2201,7 +2286,19 @@
         "minLevel": 461,
         "maxLevel": 465,
         "description": "Niebo, na którym świt nigdy się nie kończy. Nad morzem chmur stoi różowozłota zorza, a gwiazda poranna świeci tu przez cały dzień.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["sun-chariot"] },
+          { "weight": 14, "monsters": ["jutrobog"] },
+          { "weight": 14, "monsters": ["aurora", "aurora"] },
+          { "weight": 12, "monsters": ["sun-chariot", "aurora"] },
+          { "weight": 12, "monsters": ["jutrobog", "jutrobog"] },
+          { "weight": 10, "monsters": ["sun-chariot", "jutrobog"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["sun-chariot", "jutrobog", "aurora"] },
+          { "weight": 6, "monsters": ["sun-chariot", "sun-chariot"] },
+          { "weight": 6, "monsters": ["jutrobog", "aurora", "aurora"] }
+        ]
       },
       {
         "id": "star-hearths",
@@ -2209,7 +2306,19 @@
         "minLevel": 466,
         "maxLevel": 470,
         "description": "Kamienne paleniska na unoszących się skałach, w których białym ogniem płoną nowe gwiazdy. Iskry lecą z nich w górę i zostają na niebie.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["celestial-sphere"] },
+          { "weight": 14, "monsters": ["star-swarm"] },
+          { "weight": 14, "monsters": ["jutrzenka", "jutrzenka"] },
+          { "weight": 12, "monsters": ["celestial-sphere", "jutrzenka"] },
+          { "weight": 12, "monsters": ["star-swarm", "star-swarm"] },
+          { "weight": 10, "monsters": ["celestial-sphere", "star-swarm"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["celestial-sphere", "star-swarm", "jutrzenka"] },
+          { "weight": 6, "monsters": ["celestial-sphere", "celestial-sphere"] },
+          { "weight": 6, "monsters": ["star-swarm", "jutrzenka", "jutrzenka"] }
+        ]
       },
       {
         "id": "white-city",
@@ -2217,7 +2326,20 @@
         "minLevel": 471,
         "maxLevel": 475,
         "description": "Gród Białoboga na chmurach: białe częstokoły, wysokie baszty i złote dachy. Jest jak odbicie Grodu Czarnoboga z Nawii, tylko pełne światła.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["bastion"] },
+          { "weight": 14, "monsters": ["radegast"] },
+          { "weight": 14, "monsters": ["looking-glass", "looking-glass"] },
+          { "weight": 12, "monsters": ["bastion", "looking-glass"] },
+          { "weight": 12, "monsters": ["radegast", "radegast"] },
+          { "weight": 10, "monsters": ["bastion", "radegast"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["bastion", "radegast", "looking-glass"] },
+          { "weight": 6, "monsters": ["bastion", "bastion"] },
+          { "weight": 6, "monsters": ["radegast", "looking-glass", "looking-glass"] }
+        ],
+        "champion": "svetovit"
       }
     ]
   },
@@ -2228,7 +2350,6 @@
     "minLevel": 476,
     "maxLevel": 500,
     "safe": false,
-    "soon": true,
     "description": "Sam czubek Drzewa Świata, który wyrasta ponad niebo jak góra. Rodzą się tu burze, a Perun, bóg gromu, ciska stąd pioruny we wszystko, co złe.",
     "trait": {
       "name": "Grzmot",
@@ -2236,6 +2357,7 @@
       "stunChance": 0.05,
       "stunLabel": "ogłuszony"
     },
+    "elite": "svyatogor",
     "resources": { "wood": 2, "stone": 4, "iron-ore": 4 },
     "fightBoard": "board-world-summit",
     "areas": [
@@ -2245,7 +2367,19 @@
         "minLevel": 476,
         "maxLevel": 480,
         "description": "Ostre, ośnieżone grzbiety wyrastają tu ponad morze chmur. Powietrze jest rzadkie i zimne, a na szczytach czasem widać własny cień w tęczowym kręgu.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["ilya"] },
+          { "weight": 14, "monsters": ["brocken-spectre"] },
+          { "weight": 14, "monsters": ["stargazer", "stargazer"] },
+          { "weight": 12, "monsters": ["ilya", "stargazer"] },
+          { "weight": 12, "monsters": ["brocken-spectre", "brocken-spectre"] },
+          { "weight": 10, "monsters": ["ilya", "brocken-spectre"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["ilya", "brocken-spectre", "stargazer"] },
+          { "weight": 6, "monsters": ["ilya", "ilya"] },
+          { "weight": 6, "monsters": ["brocken-spectre", "stargazer", "stargazer"] }
+        ]
       },
       {
         "id": "hailstorm",
@@ -2253,7 +2387,19 @@
         "minLevel": 481,
         "maxLevel": 485,
         "description": "Skalista przełęcz, nad którą nisko wirują czarne chmury. Grad bije tu bez przerwy, a w grzmotach słychać wojenne bębny Peruna.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["perun-retainer"] },
+          { "weight": 14, "monsters": ["dodola"] },
+          { "weight": 14, "monsters": ["storm-drum", "storm-drum"] },
+          { "weight": 12, "monsters": ["perun-retainer", "storm-drum"] },
+          { "weight": 12, "monsters": ["dodola", "dodola"] },
+          { "weight": 10, "monsters": ["perun-retainer", "dodola"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["perun-retainer", "dodola", "storm-drum"] },
+          { "weight": 6, "monsters": ["perun-retainer", "perun-retainer"] },
+          { "weight": 6, "monsters": ["dodola", "storm-drum", "storm-drum"] }
+        ]
       },
       {
         "id": "split-oaks",
@@ -2261,7 +2407,19 @@
         "minLevel": 486,
         "maxLevel": 490,
         "description": "Stare dęby rozłupane piorunami na pół. W ich pniach wciąż tli się żar, a w świętych gajach bogowie odprawiają tu swoje sądy.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["storm-giant"] },
+          { "weight": 14, "monsters": ["prove"] },
+          { "weight": 14, "monsters": ["kupala", "kupala"] },
+          { "weight": 12, "monsters": ["storm-giant", "kupala"] },
+          { "weight": 12, "monsters": ["prove", "prove"] },
+          { "weight": 10, "monsters": ["storm-giant", "prove"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["storm-giant", "prove", "kupala"] },
+          { "weight": 6, "monsters": ["storm-giant", "storm-giant"] },
+          { "weight": 6, "monsters": ["prove", "kupala", "kupala"] }
+        ]
       },
       {
         "id": "svarog-smithy",
@@ -2269,7 +2427,19 @@
         "minLevel": 491,
         "maxLevel": 495,
         "description": "Niebiańska kuźnia Swaroga, kowala bogów. Na kowadle z czarnego kamienia wykuwa się tu pioruny, a z paleniska lecą iskry aż do gwiazd.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["bronze-sentinel"] },
+          { "weight": 14, "monsters": ["samosek"] },
+          { "weight": 14, "monsters": ["living-gold", "living-gold"] },
+          { "weight": 12, "monsters": ["bronze-sentinel", "living-gold"] },
+          { "weight": 12, "monsters": ["samosek", "samosek"] },
+          { "weight": 10, "monsters": ["bronze-sentinel", "samosek"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["bronze-sentinel", "samosek", "living-gold"] },
+          { "weight": 6, "monsters": ["bronze-sentinel", "bronze-sentinel"] },
+          { "weight": 6, "monsters": ["samosek", "living-gold", "living-gold"] }
+        ]
       },
       {
         "id": "perun-peak",
@@ -2277,7 +2447,20 @@
         "minLevel": 496,
         "maxLevel": 500,
         "description": "Najwyższy szczyt świata, a na nim olbrzymi dąb Peruna. Pioruny biją w niego bez przerwy, a sam Perun patrzy stąd na cały świat.",
-        "encounters": []
+        "encounters": [
+          { "weight": 18, "monsters": ["perun-bannerman"] },
+          { "weight": 14, "monsters": ["rugievit"] },
+          { "weight": 14, "monsters": ["vila", "vila"] },
+          { "weight": 12, "monsters": ["perun-bannerman", "vila"] },
+          { "weight": 12, "monsters": ["rugievit", "rugievit"] },
+          { "weight": 10, "monsters": ["perun-bannerman", "rugievit"] }
+        ],
+        "tough": [
+          { "weight": 8, "monsters": ["perun-bannerman", "rugievit", "vila"] },
+          { "weight": 6, "monsters": ["perun-bannerman", "perun-bannerman"] },
+          { "weight": 6, "monsters": ["rugievit", "vila", "vila"] }
+        ],
+        "champion": "triglav"
       }
     ]
   }
