@@ -1832,6 +1832,10 @@
     "0.6.35": {
       "title": "Version 0.6.35",
       "body": "- Arena, Cards: any player from the Arena's level can now be your rival, even one who has never played cards. They defend with their deck, or, without one, with the best cards of their collection and the starter deck. So there will be more rivals to choose from.\n- In the Arena's duels it already worked this way: every player from the Arena's level defends with their current gear."
+    },
+    "0.6.36": {
+      "title": "Version 0.6.36",
+      "body": "- World Tree Wanted posters: the Polish texts of the Anglerfish of the Deep, the Endless Processionary and the Seven-Spot Ladybird now use the feminine forms. The English texts stay the same."
     }
   }
 }
