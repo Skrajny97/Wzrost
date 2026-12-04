@@ -1864,6 +1864,10 @@
     "0.6.43": {
       "title": "Version 0.6.43",
       "body": "- Forge and Marketplace: the window for buying the smith's scrolls and the Merchant's goods (Residents tab) has a “Buy all” button. It buys everything left for today at once or, when the gold runs short, as many as the gold allows. No more typing the number on a phone."
+    },
+    "0.6.44": {
+      "title": "Version 0.6.44",
+      "body": "- Quick Hunts and Lightning Hunts now go with your pact, just like “Set out”: when “With the pact” is ticked in Combat, your allies' echoes fight beside you. A hunt goes without them only by your own choice, or when no echo fits your class level (the game asks you first)."
     }
   }
 }

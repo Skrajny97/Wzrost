@@ -440,6 +440,57 @@ describe('Drużyna through the API', () => {
     assert.deepEqual(JSON.parse((await (await sql("SELECT potions FROM characters WHERE name = 'Druh'")).first()).potions), { healing: 5 });
     assert.deepEqual(JSON.parse((await (await sql("SELECT potions FROM characters WHERE name = 'Lider'")).first()).potions), { healing: 3 });
   });
+
+  test('a Szybkie and a Błyskawiczne polowanie take the echoes when asked (the author, 4.12.2026), over as they start', async () => {
+    // The author: „Powinny byc szybkie/blyskawiczne ze sprzymierzeńcami”.
+    await player('trzeci', 'Trzeci');
+    await party('Druh', 'Trzeci');
+    await (await sql("UPDATE characters SET class_level = 61 WHERE name = 'Trzeci'")).run();
+    // Strong and at full HP, so the fights go on beside the copy.
+    await (await sql(`UPDATE characters SET points = '{"strength":150,"vitality":140}', hp = 9999 WHERE name IN ('Druh', 'Lider')`)).run();
+    // A boon of a trip before waits for the next "Wyrusz": a quick one has
+    // no wait to shorten.
+    const boon = '{"haste":0.1,"xp":0.1,"gold":0.1}';
+    await (await sql('UPDATE characters SET party_boon = ? WHERE name = ?', boon, 'Druh')).run();
+    const before = await (await sql("SELECT xp, gold, hp, version FROM characters WHERE name = 'Lider'")).first();
+    const quick = await as('druh', 'POST', '/api/hunts/quick', { areaId: 'mossy-boulders', along: true });
+    assert.equal(quick.status, 200, JSON.stringify(quick.data).slice(0, 400));
+    assert.deepEqual([quick.data.went, quick.data.left], [['Lider'], ['Trzeci']]);
+    const { report, character } = quick.data;
+    assert.equal(report.quick, true);
+    assert.equal(report.minutes, content.balance.quickHunt.minutes);
+    assert.deepEqual(report.party, ['Druh', 'Lider']);
+    assert.ok(report.fights.some((fight) => fight.allies.some((ally) => ally.name === 'Lider')));
+    assert.equal(character.activity, null);
+    assert.equal(character.quickHunts.left, content.balance.quickHunt.count - 1);
+    assert.equal((await (await sql("SELECT party_boon FROM characters WHERE name = 'Druh'")).first()).party_boon, boon);
+    // The Błyskawiczne too, counted on its own.
+    await (await sql("UPDATE characters SET hp = 9999 WHERE name = 'Druh'")).run();
+    const flash = await as('druh', 'POST', '/api/hunts/quick', { areaId: 'mossy-boulders', along: true, kind: 'flash' });
+    assert.equal(flash.status, 200, JSON.stringify(flash.data).slice(0, 400));
+    assert.equal(flash.data.report.flash, true);
+    assert.equal(flash.data.report.minutes, content.balance.flashHunt.minutes);
+    assert.deepEqual(flash.data.report.party, ['Druh', 'Lider']);
+    assert.equal(flash.data.character.quickHunts.flash.left, content.balance.flashHunt.count - 1);
+    assert.equal(flash.data.character.quickHunts.left, content.balance.quickHunt.count - 1);
+    // Without `along` it goes alone, as before.
+    await (await sql("UPDATE characters SET hp = 9999 WHERE name = 'Druh'")).run();
+    const alone = await as('druh', 'POST', '/api/hunts/quick', { areaId: 'mossy-boulders' });
+    assert.equal(alone.status, 200, JSON.stringify(alone.data).slice(0, 400));
+    assert.equal(alone.data.report.party, undefined);
+    assert.equal(alone.data.went, undefined);
+    // The copy gained nothing: Lider as it was.
+    const after = await (await sql("SELECT xp, gold, hp, version FROM characters WHERE name = 'Lider'")).first();
+    assert.deepEqual(after, before);
+    // Nobody fits: refused, and the count stays.
+    await (await sql("UPDATE characters SET class_level = 61 WHERE name = 'Lider'")).run();
+    const none = await as('druh', 'POST', '/api/hunts/quick', { areaId: 'mossy-boulders', along: true });
+    assert.equal(none.status, 409);
+    assert.equal(none.data.error.code, 'nobody_fits');
+    const left = (await as('druh', 'GET', '/api/character')).data.character.quickHunts.left;
+    assert.equal(left, content.balance.quickHunt.count - 2);
+    assert.equal((await activities()).length, 0);
+  });
 });
 
 describe("a Drużyna's trip and the Stajnia's mounts", () => {

@@ -127,7 +127,7 @@ import { finishFishing } from './fishing.js';
 import { finishFarming } from './farming.js';
 import { cultivationShare, finishCultivation } from './cultivation.js';
 import { applyPartyEvent, checkedChoice, leaderView, resolveAuto, resolvePartyRow, tripEvent, tripLine } from './party-events.js';
-import { threatCrew } from './parties.js';
+import { quickTrip, threatCrew } from './parties.js';
 import { wantedAfterHunt, wantedGoing, wantedOnTrip } from './wanted.js';
 import { keptWeek, weekFor } from './weeks.js';
 import { winterGainSql } from './winter.js';
@@ -392,7 +392,10 @@ export async function huntOptions(context) {
 // region chosen, with the same choices as "Wyrusz", that ends as it starts,
 // so its report comes with the answer (DECISIONS.md, "Szybkie Polowanie").
 // Asked with `kind` "flash", it is a Błyskawiczne polowanie instead: a
-// shorter one, counted the same way (flashHunt).
+// shorter one, counted the same way (flashHunt). Asked with `along`, it
+// takes the echoes of the character's Przymierze as a "Wyrusz" with them
+// does (parties.js: quickTrip; the author, 4.12.2026), and the answer says
+// who went ({ went, left }).
 export async function quickHunt(context) {
   const { session, player } = await requireIdlePlayer(context);
   if (!isUnlocked('quick-hunts', player.row.level, content())) {
@@ -420,9 +423,11 @@ export async function quickHunt(context) {
   // The hunt counted in the start's own batch, so a start never lands
   // uncounted (the code review, 0.2.72: it was a statement after it).
   const counted = db.prepare('UPDATE characters SET quick_hunts = ?, version = version + 1 WHERE id = ?').bind(JSON.stringify(next), player.row.id);
-  await beginHunt(db, player, { ...body, potions, minutes }, now, { quick: true, flash, also: [counted] });
+  const choices = { ...body, potions, minutes };
+  const out = body.along === true ? await quickTrip(db, player, choices, now, { flash, also: [counted] }) : null;
+  if (!out) await beginHunt(db, player, choices, now, { quick: true, flash, also: [counted] });
   const { id, report } = await finishHunt(db, await loadPlayer(db, session.userId), now);
-  return json({ report: { id, createdAt: now, ...report }, character: characterView(await loadPlayer(db, session.userId), now) });
+  return json({ report: { id, createdAt: now, ...report }, character: characterView(await loadPlayer(db, session.userId), now), ...out });
 }
 
 // A member of a Drużyna sets out alone so too, staying in it: since
@@ -690,8 +695,9 @@ export async function beginHunt(
     // a Drużyna's boon taken (parties.js).
     ...also,
   ];
-  // What it set out with, for the roster of a Drużyna's trip (parties.js).
-  const setup = { windows, trophies, taken, healBelow: healBelow ?? content().potionUse.healBelow, tracked, unknown, rumor, rareMore, avoidRare, seekRare, wanted: sought };
+  // What it set out with, for the roster of a Drużyna's trip (parties.js),
+  // and when it began: a Szybkie or a Błyskawiczne polowanie `minutes` ago.
+  const setup = { windows, trophies, taken, healBelow: healBelow ?? content().potionUse.healBelow, tracked, unknown, rumor, rareMore, avoidRare, seekRare, wanted: sought, startsAt };
   if (defer) return { ...setup, statements };
   try {
     await db.batch(statements);
@@ -993,7 +999,11 @@ export async function finishHunt(db, player, now, { choice } = {}) {
   const shared = sharedTrip(activity);
   if (shared) return claimTrip(db, player, now, shared, { choice });
   let decided;
-  const decideEvent = copiesTrip(activity) ? (context) => (decided ??= ownTripEvent(db, context, choice, now)) : null;
+  // A Szybkie or a Błyskawiczne polowanie with the echoes ends in no party
+  // event, as it ends in no event of its own: its report comes at once
+  // (quickHunt).
+  const quick = JSON.parse(activity.options ?? '{}').quick === true;
+  const decideEvent = copiesTrip(activity) && !quick ? (context) => (decided ??= ownTripEvent(db, context, choice, now)) : null;
   const claim = await huntClaim(db, player, now, { choice, decideEvent });
   if (claim.event) return claim;
   const [id] = await commitClaims(db, [claim]);

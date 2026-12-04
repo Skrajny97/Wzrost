@@ -63,6 +63,13 @@ before(async () => {
       return next === 'fail' ? reply(503, { error: { code: 'internal', message: 'Wystąpił błąd serwera. Spróbuj ponownie za chwilę.' } }) : reply(200, { party: next, ownCompanions: next ? mates : [] });
     }
     if (url === '/api/party/hunt') return refusal ? reply(409, { error: refusal }) : reply(201, { went: ['Druhna'], left: [] });
+    // A Szybkie or a Błyskawiczne polowanie, its report at once; with the
+    // echoes (`along`) refused as /api/party/hunt is, or saying who went.
+    if (url === '/api/hunts/quick') {
+      const along = JSON.parse(options.body).along === true;
+      if (along && refusal) return reply(409, { error: refusal });
+      return reply(200, { report: { id: `szybki-${sent.length}` }, ...(along && { went: ['Druhna'], left: [] }) });
+    }
     if (url.startsWith('/api/hunts/options')) return reply(200, { areas: [{ id: area.id, threat, threatAvoiding: threat, threatSeeking: threat }] });
     return reply(method === 'GET' ? 200 : 201, {});
   };
@@ -86,7 +93,7 @@ beforeEach(() => {
 
 // A member of level 254 at home, with `allies` in its Przymierze by its own
 // view (GET /api/character, src/server/characters.js).
-function character({ allies = 1 } = {}) {
+function character({ allies = 1, ...extra } = {}) {
   return {
     id: 7,
     name: 'Próbna',
@@ -115,8 +122,13 @@ function character({ allies = 1 } = {}) {
     hellHunt: null,
     wanted: null,
     camp: { buildings: [] },
+    ...extra,
   };
 }
+
+// Szybkie and Błyskawiczne polowania left, as GET /api/character gives
+// them (characters.js: quickHuntsView).
+const quickHunts = { left: 5, backAt: null, count: 5, minutes: 15, refillHours: 12, flash: { left: 5, backAt: null, count: 5, minutes: 10, refillHours: 6 } };
 
 // The requests that set out, and those that asked for the Przymierze.
 const trips = () => sent.filter((one) => one.method === 'POST' && !one.path.startsWith('/api/character')).map((one) => one.path);
@@ -195,6 +207,8 @@ async function place() {
   return {
     screen,
     start: () => screen.find((node) => node.tagName === 'BUTTON' && node.getAttribute('data-guide') === 'start')[0],
+    // "Szybkie Polowanie" or "Błyskawiczne polowanie".
+    quick: (label) => screen.find((node) => node.tagName === 'BUTTON' && node.textContent === label)[0],
     unmount() {
       view.unmount?.();
       screen.remove();
@@ -391,5 +405,66 @@ describe('"Wyrusz" on a place of a member of a Przymierze', () => {
     assert.equal(question(), null);
     assert.deepEqual(trips(), ['/api/hunts']);
     alone.unmount();
+  });
+});
+
+describe('Szybkie and Błyskawiczne polowanie of a member of a Przymierze', () => {
+  // The author, 4.12.2026: „Powinny byc szybkie/blyskawiczne ze
+  // sprzymierzeńcami” (gracz (poz. 261) asked whether they go with the
+  // Przymierze): as "Wyrusz" does, by default, or after a question.
+  const quick = () => sent.filter((one) => one.method === 'POST' && one.path === '/api/hunts/quick').map((one) => ({ along: one.body.along ?? false, kind: one.body.kind ?? null }));
+
+  test('with an echo that fits both go with the Przymierze, unasked, and the toast names who went', async () => {
+    parties = [fitting];
+    state.character = character({ quickHunts });
+    const shown = await place();
+    await tap(shown.quick('Szybkie Polowanie'));
+    assert.equal(question(), null);
+    assert.match(page.toastBox.textContent, /Wyruszasz z przymierzem: Druhna\./);
+    await tap(shown.quick('Błyskawiczne polowanie'));
+    assert.equal(question(), null);
+    assert.deepEqual(quick(), [
+      { along: true, kind: null },
+      { along: true, kind: 'flash' },
+    ]);
+    shown.unmount();
+  });
+
+  test('with no echo that fits the question comes first, and "Wyrusz bez przymierza" goes alone', async () => {
+    parties = [apart];
+    state.character = character({ quickHunts });
+    const shown = await place();
+    await tap(shown.quick('Szybkie Polowanie'));
+    assert.equal(question()?.text, APART);
+    await answer('Anuluj');
+    assert.deepEqual(quick(), []);
+    await tap(shown.quick('Błyskawiczne polowanie'));
+    await answer('Wyrusz bez przymierza');
+    assert.deepEqual(quick(), [{ along: false, kind: 'flash' }]);
+    shown.unmount();
+  });
+
+  test('"Z przymierzem" unticked goes alone, unasked; refused for the echoes, it asks before it goes without them', async () => {
+    parties = [fitting];
+    state.character = character({ quickHunts });
+    const ticked = await place();
+    const [box] = ticked.screen.find((node) => node.getAttribute('id') === 'party-along');
+    box.checked = false;
+    box.dispatchEvent({ type: 'change' });
+    await tap(ticked.quick('Szybkie Polowanie'));
+    assert.equal(question(), null);
+    assert.deepEqual(quick(), [{ along: false, kind: null }]);
+    ticked.unmount();
+    sent = [];
+    refusal = { code: 'nobody_fits', message: 'Nikt z przymierza nie pasuje teraz do Ciebie poziomem klasy.' };
+    const refused = await place();
+    await tap(refused.quick('Szybkie Polowanie'));
+    assert.equal(question()?.text, APART);
+    await answer('Wyrusz bez przymierza');
+    assert.deepEqual(quick(), [
+      { along: true, kind: null },
+      { along: false, kind: null },
+    ]);
+    refused.unmount();
   });
 });

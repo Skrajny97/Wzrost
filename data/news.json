@@ -2335,6 +2335,11 @@
       "id": "0.6.43",
       "title": "Wersja 0.6.43",
       "body": "- Kuźnia i Targowisko: w okienku zakupu zwojów u kowala i towaru u Kupca (zakładka Mieszkańcy) jest przycisk „Kup wszystkie”. Kupuje od razu wszystko, co zostało na dziś, a gdy złota nie starcza, tyle sztuk, na ile starczy. Nie trzeba już wpisywać liczby na telefonie."
+    },
+    {
+      "id": "0.6.44",
+      "title": "Wersja 0.6.44",
+      "body": "- Szybkie i Błyskawiczne polowanie idą teraz z przymierzem, tak jak „Wyrusz”: gdy w Walce jest zaznaczone „Z przymierzem”, z Tobą walczą echa sprzymierzeńców. Bez nich polowanie idzie tylko z Twojego wyboru albo wtedy, gdy żadne echo nie pasuje poziomem klasy (wtedy gra najpierw zapyta)."
     }
   ]
 }

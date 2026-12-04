@@ -1267,18 +1267,26 @@ export function mountCombat(container, { params, navigate }) {
 
     // Szybkie Polowanie and Błyskawiczne polowanie: the same choices as
     // "Wyrusz", their own lengths and the report at once, a few times a day
-    // and a few times every 12 hours (hunts.js).
+    // and a few times every 12 hours (hunts.js). With the echoes of the
+    // Przymierze as "Wyrusz" takes them (the author, 4.12.2026: „Powinny
+    // byc szybkie/blyskawiczne ze sprzymierzeńcami”): by default, without
+    // them by the player's choice or after a question (partyEchoes).
     const quick =
       character.quickHunts &&
-      quickHuntBox(character.quickHunts, () => ({
-        areaId: area.id,
-        avoidRare: avoiding(),
-        seekRare: seeking(),
-        trackQuests: tracking(),
-        trackUnknown: tracingUnknown(),
-        ...suppliesSent({ potions, meal }),
-        ...(scouted && { scout: scouted }),
-      }));
+      quickHuntBox(
+        character.quickHunts,
+        (along) => ({
+          areaId: area.id,
+          avoidRare: avoiding(),
+          seekRare: seeking(),
+          trackQuests: tracking(),
+          trackUnknown: tracingUnknown(),
+          ...suppliesSent({ potions, meal }),
+          ...(scouted && !along && { scout: scouted }),
+          ...(along && { along: true }),
+        }),
+        () => (party ? party.along() : Promise.resolve([])),
+      );
 
     const levelNote =
       character.level < area.minLevel
@@ -1507,7 +1515,10 @@ export function mountCombat(container, { params, navigate }) {
 
   // "Szybkie Polowanie" and "Błyskawiczne polowanie" under "Wyrusz", each
   // with how many are left and when they come back once all are used.
-  function quickHuntBox(quick, choices) {
+  // `choices(along)`: what it sends, with the echoes or without them;
+  // `echoes()`: the echoes that go, as "Wyrusz" asks for them (null: the
+  // player stayed).
+  function quickHuntBox(quick, choices, echoes) {
     const { flash } = quick;
     const start = (label, kind, none) =>
       h('button', {
@@ -1517,7 +1528,13 @@ export function mountCombat(container, { params, navigate }) {
         disabled: none,
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
-            const { report } = await call('POST', '/api/hunts/quick', { ...choices(), ...(kind && { kind }) });
+            const going = await echoes();
+            if (!going) return;
+            // With the toast of the echoes that went, as the server says
+            // (setOutTrip).
+            const answer = await setOutTrip(going.length > 0, (along) => ({ ...choices(along), ...(kind && { kind }) }), { path: '/api/hunts/quick', partyPath: '/api/hunts/quick' });
+            if (!answer) return;
+            const { report } = answer;
             reportCache.set(String(report.id), report);
             state.freshReport = String(report.id);
             navigate(`#/raport/${report.id}`);
