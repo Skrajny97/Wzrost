@@ -1,0 +1,14 @@
+{
+  "id": "bronze-rivet",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a thick round bronze rivet glowing orange hot at its edges, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

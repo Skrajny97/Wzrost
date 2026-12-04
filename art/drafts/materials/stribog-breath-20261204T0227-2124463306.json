@@ -1,0 +1,14 @@
+{
+  "id": "stribog-breath",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small tied leather waterskin with a swirl of pale blue wind escaping from its neck, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

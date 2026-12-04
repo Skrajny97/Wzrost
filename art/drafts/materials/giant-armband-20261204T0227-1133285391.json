@@ -1,0 +1,14 @@
+{
+  "id": "giant-armband",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a wide heavy bronze armband engraved with storm clouds, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

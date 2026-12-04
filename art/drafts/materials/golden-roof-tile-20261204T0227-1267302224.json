@@ -1,0 +1,14 @@
+{
+  "id": "golden-roof-tile",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a single curved golden roof tile, heavy and shining, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

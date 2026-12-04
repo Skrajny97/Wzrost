@@ -1,0 +1,14 @@
+{
+  "id": "storm-drumhead",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a round taut drum skin on a wooden hoop with a small lightning sign painted on it, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

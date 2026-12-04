@@ -1,0 +1,14 @@
+{
+  "id": "star-map",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an unrolled parchment scroll with a dark blue map of golden stars, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

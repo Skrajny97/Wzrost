@@ -1,0 +1,14 @@
+{
+  "id": "dawn-key",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an ornate golden key with a bow shaped like a rising sun, shimmering pink and gold, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

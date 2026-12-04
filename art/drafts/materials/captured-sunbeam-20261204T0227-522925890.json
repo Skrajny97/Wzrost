@@ -1,0 +1,14 @@
+{
+  "id": "captured-sunbeam",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small clear glass marble with a bright golden sunbeam glowing inside it, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

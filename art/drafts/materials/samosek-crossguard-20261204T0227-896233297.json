@@ -1,0 +1,14 @@
+{
+  "id": "samosek-crossguard",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a sword crossguard of dark steel with two small eyes carved in its middle, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

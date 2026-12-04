@@ -1,0 +1,14 @@
+{
+  "id": "sun-wheel-spoke",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a single golden wheel spoke glowing red hot at one end with small flames, drawn diagonally, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

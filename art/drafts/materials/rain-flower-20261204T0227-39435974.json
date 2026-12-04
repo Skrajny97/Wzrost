@@ -1,0 +1,14 @@
+{
+  "id": "rain-flower",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a blue flower with raindrops dripping from its petals, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

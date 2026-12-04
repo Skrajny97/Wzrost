@@ -1,0 +1,14 @@
+{
+  "id": "coloured-glass",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small piece of stained glass in red, blue and gold set in dark lead lines, glowing from inside, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

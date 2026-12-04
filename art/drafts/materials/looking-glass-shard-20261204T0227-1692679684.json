@@ -1,0 +1,14 @@
+{
+  "id": "looking-glass-shard",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a jagged shard of a silver mirror reflecting a bright spot of sunlight, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

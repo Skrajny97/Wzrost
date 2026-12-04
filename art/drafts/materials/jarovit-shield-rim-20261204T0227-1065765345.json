@@ -1,0 +1,14 @@
+{
+  "id": "jarovit-shield-rim",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a curved piece of a golden shield rim with big rivets, shining brightly, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

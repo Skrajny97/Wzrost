@@ -1,0 +1,14 @@
+{
+  "id": "seven-sword-belt",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a brown leather belt with seven small empty sword scabbards hanging from it, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
