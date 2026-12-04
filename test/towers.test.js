@@ -167,11 +167,13 @@ describe('the endless Wieże: floors, strength and groups', () => {
 
   test('the floors in floors.rerolls are drawn again, their number of times over: their walls are gone (1397 C)', () => {
     const rerolls = rules.floors.rerolls;
-    // Two of the walls the tool found (tools/tower-walls.mjs), since Prawia
-    // (a new land draws every floor again) 202 and 207; before it the
-    // measurement's 221 and 233.
-    assert.equal(rerolls['202'], 1);
-    assert.equal(rerolls['207'], 1);
+    // Two of the walls the tool found (tools/tower-walls.mjs), since the
+    // measure of 1489 B (0.6.46) 256 and 259, each drawn again until its
+    // group keeps a creature of epic material (hasEpic); before it Prawia's
+    // 202 and 207, and before Prawia (a new land draws every floor again)
+    // the measurement's 221 and 233.
+    assert.equal(rerolls['256'], 4);
+    assert.equal(rerolls['259'], 5);
     const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
     for (const [floor, draw] of Object.entries(rerolls).map(([floor, draw]) => [Number(floor), draw])) {
       const drawn = towerFloor(floor, content);
@@ -186,35 +188,28 @@ describe('the endless Wieże: floors, strength and groups', () => {
     const more = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: { ...rerolls, 222: 3 } } } };
     assert.equal(towerFloor(222, more).draw, 3);
     assert.notDeepEqual(towerFloor(222, more).encounter.members, towerFloor(222, content).encounter.members);
-    // The walls: Zapomnienie, Kurhannik and Topik (202), Bęben Burzy and
-    // Gromowa Strzała (207), no more.
+    // The walls: Zjawa, Jenot, Kurhannik and Jutrobóg (256), Bagienna
+    // rosiczka and Iskrzak (259), no more.
     const ids = (floor, data) => towerFloor(floor, data).encounter.members.map((member) => member.monsterId);
-    assert.deepEqual(ids(202, plain), ['oblivion', 'barrow-wight', 'water-spider']);
-    assert.deepEqual(ids(207, plain), ['storm-drum', 'thunder-arrow']);
-    for (const floor of [202, 207]) assert.ok(!ids(floor, content).some((id) => ids(floor, plain).includes(id)), `${floor}`);
+    assert.deepEqual(ids(256, plain), ['wraith', 'raccoon-dog', 'barrow-wight', 'jutrobog']);
+    assert.deepEqual(ids(259, plain), ['sundew', 'spark-swarm']);
+    for (const floor of [256, 259]) assert.ok(!ids(floor, content).some((id) => ids(floor, plain).includes(id)), `${floor}`);
   });
 
-  test('the walls\' tool finds the walls 202 and 207 by its measure, and their new groups and the floors around them are none (tools/tower-walls.mjs)', () => {
-    // The tool's measure on floors 192–217 (the ordinary floors' window of
-    // both): the plain draws, then the floors as the data draws them. On
-    // the balance the walls were measured on (Prawia, 0.6.37): from 1487 B
-    // (0.6.45) a Święty alone wins the old groups of 202 and 207 a little
-    // more often (19 and 16 fights of 60 instead of 17 and 15), just above
-    // the tool's third of the floors around, so its „Leczenie razi”
-    // (`aloneSmite`) and the stronger Samotność of the Święty and the
-    // Serafin are left out here.
-    const was = { saint: 0.75, seraph: 3 };
-    const forms = content.evolutions.map((form) => {
-      if (form.trait?.params?.aloneSmite === undefined) return form;
-      const { aloneSmite, ...params } = form.trait.params;
-      return { ...form, trait: { ...form.trait, params: { ...params, ...(form.id in was && { alone: was[form.id] }) } } };
-    });
-    const before = { ...content, evolutions: forms, evolutionsById: Object.fromEntries(forms.map((form) => [form.id, form])) };
-    const plain = { ...before, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
-    const floors = Array.from({ length: 26 }, (_, index) => 192 + index);
+  test('the walls\' tool finds the walls 256 and 259 by its measure, and their new groups and the floors around them are none (tools/tower-walls.mjs)', () => {
+    // The tool's measure on floors 246–269 (the ordinary floors' window of
+    // both), on the balance of 1489 B (0.6.46): the plain draws, then the
+    // floors as the data draws them. The realistic climbers of levels 354
+    // and 358 win 8 and 6 of their 60 fights there against some 72% on the
+    // floors around. (Prawia's walls 202 and 207 came out no walls after
+    // the stronger Kleryk forms of 1487 B and 1489 B: 19 and 17 of 60, just
+    // above the tool's third of the floors around, so they are the plain
+    // draws again.)
+    const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
+    const floors = Array.from({ length: 24 }, (_, index) => 246 + index);
     const rates = new Map(floors.map((floor) => [floor, floorRate(floor, 0, plain)]));
     const walls = findWalls(rates, plain).map((wall) => wall.floor);
-    assert.ok(walls.includes(202) && walls.includes(207), walls.join());
+    assert.ok(walls.includes(256) && walls.includes(259), walls.join());
     for (const wall of findWalls(rates, plain)) {
       const drawn = floorRate(wall.floor, rules.floors.rerolls[wall.floor] ?? 0, plain);
       assert.ok(!isWall(drawn, wall.around), `${wall.floor}: ${drawn.won}/${drawn.fights} at ${wall.around}`);

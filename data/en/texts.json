@@ -238,6 +238,8 @@
   "rescued": ["{actor}: {trait}! {target} rises again with {amount} HP."],
   "blessedStart": ["{actor}: {trait}. The party starts the fight blessed: armour and resistances +{armor}%, damage +{damage}%."],
   "aloneStart": ["{actor}: {trait}. With no one at their side, they deal {damage}% more damage to creatures."],
+  "aloneStealStart": ["{actor}: {trait}. They heal by {steal}% of the damage dealt to creatures."],
+  "aloneBothStart": ["{actor}: {trait}. With no one at their side, they deal {damage}% more damage to creatures and heal by {steal}% of the damage dealt."],
   "frozenMove": ["{target} freezes and loses the turn."],
   "extraMove": ["{actor}: {trait}! Moves again at once."],
   "lastStand": ["{actor}: {trait}! Death must wait: 1 HP stays, and for {turns} turns nothing fells or stops the character."],

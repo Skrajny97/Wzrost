@@ -1872,6 +1872,10 @@
     "0.6.45": {
       "title": "Version 0.6.45",
       "body": "- Healing Smites: the Miracle Worker, Saint, Archangel and Seraph fighting alone now strike the creature with the least HP with their healing. It loses as much HP to sacred power as the healing restored, half of that for the Miracle Worker and the Archangel. In a fight it shows as “Healing Smites”.\n- Alone, the Saint deals 125% more damage to creatures instead of 75%, and the Seraph 400% instead of 300%.\n- Healing Smites does not work with companions or in a party, in the Arena, in guild wars, against the World Boss, the Guild Beast or the Guild Expedition's guardians. The female forms get it too."
+    },
+    "0.6.46": {
+      "title": "Version 0.6.46",
+      "body": "- The Demon Slayer, the Prophet and Heaven’s Avenger now heal by a share of the damage their blows and skills deal to creatures. Solo the Demon Slayer heals by 20%, the Prophet by 15% and Heaven’s Avenger by 10%. In a fight it shows as “… heals from the wound dealt”.\n- This healing and Healing Smites of the Miracle Worker, the Saint, the Archangel and the Seraph work in full solo, half as strong with companions, and a quarter as strong with your allies' echoes (the Pact, the Pact Tower).\n- Both work in the Towers, on explorations, in Portals, in the Labyrinth and in events. They do not work in the Arena, in guild wars, against the World Boss, the Guild Beast or the Guild Expedition's guardians. The support forms' extra damage still works only with no one at the form's side. The female forms get it too.\n- Towers: some floors have a different group of creatures, chosen again for today's strength of the characters so that no floor is far harder than the floors around it."
     }
   }
 }

@@ -123,9 +123,12 @@ export function skillDemo(skillId, content) {
   // for: its plain items carry none of its class's stat, and it is no
   // fight of the game (balance.combat.statDamage). Nor the Kleryk's
   // Samotność (a trait's `alone`, combat.js): the preview shows the skill,
-  // and a form alone would fell its foes before a miracle's faint.
+  // and a form alone would fell its foes before a miracle's faint; nor its
+  // Leczenie razi (`aloneSmite`) and Ciosy leczą (`aloneSteal`), whose
+  // strikes and heals would fill the preview.
   const full = playerCombatant(/** @type {any} */ ({ character, equipped, name: evolution?.name ?? cls.name, statBase: false }), content);
-  const own = full.feat?.alone ? { ...full, feat: { ...full.feat, alone: undefined } } : full;
+  const solo = full.feat?.alone || full.feat?.aloneSmite || full.feat?.aloneSteal;
+  const own = solo ? { ...full, feat: { ...full.feat, alone: undefined, aloneSmite: undefined, aloneSteal: undefined } } : full;
   const player = { ...own, hp: Math.max(1, Math.round(own.maxHp * Math.min(1, below))) };
   // The first fight that shows the skill whole: what it may cause by chance
   // (a burn, a paralysis), a guard's end and a miracle's won fight too; else
