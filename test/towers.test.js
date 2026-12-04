@@ -53,7 +53,7 @@ import {
 } from '../src/engine/index.js';
 import { encounterCombatants } from '../src/engine/hunt.js';
 import { GEAR_SETS, playerOf } from '../tools/difficulty-sim.mjs';
-import { STRONG_MANY, findWalls, floorRate, isWall, paths, wallsOf } from '../tools/tower-walls.mjs';
+import { STRONG_MANY, findWalls, floorRate, hasEpic, isWall, paths, wallsOf } from '../tools/tower-walls.mjs';
 import { loadData } from '../tools/validate-data.mjs';
 import { makeClimber, strongClimber } from './helpers/climb.js';
 import { content, newCharacter } from './helpers/content.js';
@@ -221,8 +221,11 @@ describe('the endless Wieże: floors, strength and groups', () => {
     assert.ok(!average.some((wall) => wall.floor === 265), JSON.stringify(average));
     const wall = manyForms.find((one) => one.floor === 265);
     assert.ok(wall && wall.forms >= 5, JSON.stringify(manyForms));
-    assert.equal(rules.floors.rerolls['265'], 1);
-    const drawn = floorRate(265, 1, plain, { profile: 'strong' });
+    // Its draw: the first that is no wall and keeps creatures with epic
+    // materials, as its plain group has (hasEpic; the loot pyramid, 0.6.41).
+    assert.equal(rules.floors.rerolls['265'], 8);
+    assert.ok(hasEpic(265, 0, plain) && hasEpic(265, 8, plain) && !hasEpic(265, 1, plain));
+    const drawn = floorRate(265, 8, plain, { profile: 'strong' });
     assert.ok(!judge(265)(drawn), `${drawn.won}/${drawn.fights}: ${drawn.paths.join(' ')}`);
   });
 
