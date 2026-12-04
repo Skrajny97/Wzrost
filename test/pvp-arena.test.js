@@ -216,8 +216,11 @@ describe("the Arena's rules", () => {
     // draws of the gear a level: one draw moves a share by up to 15
     // points, and with the side stats (1218) the Łucznik's one draw at
     // level 50 came to 70.3%, one duel of 64 past the line (63% over three).
+    // Six draws since 1484 B (the Mistrz Łuku's crits ignore 30% of armour):
+    // three put the Łucznik at level 200 at 70.3%, again one duel of 64 past
+    // the line, while six and twelve draws give 67.7% and 66.4%.
     for (const level of [50, 75, 100, 200]) {
-      const { wins } = measure({ level, seeds: 3, model: 'realistic' }, content);
+      const { wins } = measure({ level, seeds: 6, model: 'realistic' }, content);
       for (const [classId, share] of Object.entries(wins)) assert.ok(share >= 0.3 && share <= 0.7, `level ${level}: ${classId} wins ${share}`);
     }
   });
