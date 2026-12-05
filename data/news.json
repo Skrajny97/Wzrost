@@ -2350,6 +2350,11 @@
       "id": "0.6.46",
       "title": "Wersja 0.6.46",
       "body": "- Pogromca Demonów, Prorok i Mściciel Niebios leczą się teraz o część obrażeń, które zadają stworom ciosami i umiejętnościami. W pojedynkę Pogromca leczy się o 20%, Prorok o 15%, a Mściciel o 10%. W walce widać to jako „… leczy się z zadanej rany”.\n- To leczenie i Leczenie razi Cudotwórcy, Świętego, Archanioła i Serafina działają w pojedynkę w pełni, z towarzyszami o połowę słabiej, a z echami sprzymierzeńców (Przymierze, Wieża Przymierzy) czterokrotnie słabiej.\n- Obie zasady działają w Wieżach, na wyprawach, w portalach, w Labiryncie i w zdarzeniach. Nie działają na Arenie, w wojnach gildii, na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Większe obrażenia form wspierających działają jak dotąd tylko wtedy, gdy forma walczy bez nikogo u boku. Dotyczy też form żeńskich.\n- Wieże: część pięter ma inny skład stworów, dobrany od nowa pod dzisiejszą siłę postaci, tak by żadne piętro nie było dużo trudniejsze od pięter wokół."
+    },
+    {
+      "id": "0.6.47",
+      "title": "Wersja 0.6.47",
+      "body": "- Karty: „Szybka partia”. U Szczęsnego i przy stołach mieszkańców Osady są nowe przyciski „Szybko o … zł” i „Szybki trening”, a na Arenie, w zakładce Karty, przy każdym rywalu jest „Szybka partia”. Gra rozgrywa wtedy od razu całą partię Twoją talią: wykłada karty przeciw kartom rywala, a kartę bohatera i karty efektów zagrywa wtedy, gdy się opłaca.\n- W rozpoczętej partii jest „Dokończ szybko”: gra rozegra za Ciebie resztę partii.\n- Nagrody, stawki i dzienne limity są takie same jak za grę ręczną. Po szybkiej partii widać stół po ostatniej rundzie i przebieg partii runda po rundzie.\n- Na telefonie pasek na dole stołu Areny ma teraz tylko „Walcz”, jak u Szczęsnego. „Dokończ szybko” i „Poddaj partię” są pod nim."
     }
   ]
 }

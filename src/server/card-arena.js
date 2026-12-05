@@ -43,6 +43,7 @@ import {
   cardRerollsLeft,
   cardSeasonFactor,
   classNameOf,
+  courseView,
   deckBlock,
   defenceDeck,
   deckStrength,
@@ -52,6 +53,7 @@ import {
   isCard,
   matchView,
   newMatch,
+  playOut,
   playTurn,
   redrawBlock,
   redrawReserve,
@@ -478,8 +480,9 @@ export async function startCardArenaMatch(context) {
 // Monday's midnight and saved after another look froze its week would miss
 // its table, so it is refused, and ended again it counts in the new week,
 // as a duel. Answers with the end (the ratings before and after it, as
-// saved), the table's last board and the Karty after it.
-async function finish(db, player, match, state, now) {
+// saved), the table's last board and the Karty after it; `extra` goes with
+// the end (a match the game played: its rounds' course, 1490 A).
+async function finish(db, player, match, state, now, extra = {}) {
   const { row } = player;
   const result = cardArenaOutcome(state.result);
   const stakes = JSON.parse(match.stakes);
@@ -522,7 +525,7 @@ async function finish(db, player, match, state, now) {
   const saved = await recordOf(db, row, now);
   const end = JSON.parse(saved.last_match);
   return json({
-    end,
+    end: { ...end, ...extra },
     played: matchView(state, content()),
     arena: await cardArenaView(db, player, saved, await rivalsOf(db, row, saved), now),
   });
@@ -597,6 +600,24 @@ export async function surrenderCardArena(context) {
   const match = await runningMatch(db, row.id);
   if (!match) throw new ApiError(409, 'no_match', texts().noMatch);
   return finish(db, player, match, surrenderMatch(JSON.parse(match.state)), now);
+}
+
+// POST /api/cards/arena/quick: the running match played to its end by the
+// game (1490 A: „Szybka partia” right after its start, „Dokończ szybko” in
+// it), as at the Salon's table (playOut); both ratings move as for a match
+// played by hand (finish), with its rounds' course. Only over the match as
+// read (its version), so two taps play it once.
+export async function quickCardArena(context) {
+  const { player } = await requirePlayer(context);
+  const { row } = player;
+  requireCardArena(row);
+  const db = context.env.DB;
+  const now = context.now;
+  await catchUp(db, now);
+  const match = await runningMatch(db, row.id);
+  if (!match) throw new ApiError(409, 'no_match', texts().noMatch);
+  const { match: next, rounds } = playOut(JSON.parse(match.state), content());
+  return finish(db, player, match, next, now, { course: courseView(next, rounds, content()) });
 }
 
 // POST /api/cards/arena/reroll: other rivals instead of those offered

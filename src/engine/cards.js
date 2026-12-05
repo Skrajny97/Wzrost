@@ -1626,6 +1626,101 @@ export function autoTurn(match, content) {
   return { round: match.round, lines: best, skill: null };
 }
 
+// --- Szybka partia (1490 A) --------------------------------------------------
+
+// A turn for the player's side chosen by the game in full (1490 A, the
+// author's choice, 5.12.2026: „Gra prowadzi Twoją talię tak jak talie
+// obrońców na Arenie: wykłada najmocniejsze karty przeciw kartom rywala, a
+// kartę bohatera i karty efektów zagrywa wtedy, gdy się opłaca”): its
+// reserve's cards on its empty lines as the game's own move lays them
+// against the rival's cards laid (autoTurn: every way tried, which beat the
+// Arena's way of laying, rivalSetup, in every simulation of 5.12.2026),
+// then, on a copy with the sides swapped, its hero's skill where it does
+// something against the rival's cards (rivalSkill) and its effect card
+// where it gains enough (rivalEffect), as the decks that defend on the
+// Arena play them, in the shape turnBlock checks. Its reserve is drawn up
+// at the round's end, as the player's always is, so the Cień's Podmiana
+// swaps in a card of the reserve as the turn has it; where it would swap a
+// card laid only now, that line takes the other card at once and the skill
+// waits.
+/**
+ * @param {Match} match
+ * @param {Content} content
+ * @returns {Turn}
+ */
+export function smartTurn(match, content) {
+  const placed = autoTurn(match, content).lines;
+  const mirror = clone(match);
+  const own = mirror.me;
+  mirror.me = mirror.foe;
+  mirror.foe = own;
+  own.deck = [];
+  own.lines = [...placed];
+  own.hand = own.hand.filter((key) => !placed.includes(key));
+  delete own.plan;
+  own.effectPlan = null;
+  rivalSkill(mirror, content);
+  // Its skill as rivalSkill chose it (the copy's, set by the call).
+  const plan = /** @type {RivalPlan | undefined} */ (own.plan) ?? null;
+  /** @type {SkillUse | null} */
+  let skill = null;
+  if (plan?.kind === 'swap') {
+    if (match.me.lines[placed.indexOf(plan.card)] === plan.card) skill = { card: plan.card, swap: plan.swap };
+    else delete own.plan;
+  } else if (plan?.kind === 'aim') skill = { card: plan.card, target: plan.target };
+  else if (plan?.kind === 'shift') skill = { card: plan.card, type: plan.type };
+  else if (plan) skill = { card: plan.card };
+  return { round: match.round, lines: [...own.lines], skill, effect: rivalEffect(mirror, content) };
+}
+
+// The match played to its end by the game (1490 A: „Szybka partia”, and
+// „Dokończ szybko” in a match begun): each round the player's turn as
+// smartTurn chooses it (autoTurn's, should it ever not pass turnBlock),
+// until the match is over, as the rounds' limit ends it at the latest.
+// With each round's account, for the course of the match (courseView).
+/**
+ * @param {Match} current
+ * @param {Content} content
+ * @returns {{ match: Match, rounds: RoundLog[] }}
+ */
+export function playOut(current, content) {
+  let match = current;
+  /** @type {RoundLog[]} */
+  const rounds = [];
+  for (let turns = 0; !match.result && turns <= cardRules(content).roundCap; turns += 1) {
+    const smart = smartTurn(match, content);
+    match = playTurn(match, turnBlock(match, smart, content) === null ? smart : autoTurn(match, content), content);
+    if (match.last) rounds.push(match.last);
+  }
+  return { match, rounds };
+}
+
+// The course of a match the game played (playOut), for its end on the
+// page (1490 A: „Wynik pokazuje stół po partii i przebieg rund”): each
+// round's cards beaten on both sides by name, and the heroes' skills and
+// the effect cards played in it.
+/**
+ * @param {Match} match
+ * @param {RoundLog[]} rounds
+ * @param {Content} content
+ */
+export function courseView(match, rounds, content) {
+  /** @param {Seat} seat @param {number} key */
+  const name = (seat, key) => content.monstersById[match[seat].cards[key]?.id]?.name ?? '';
+  /** @param {Hero | null} hero */
+  const skillName = (hero) => (hero ? (heroSkill(hero.classId, hero.stage, content)?.name ?? null) : null);
+  /** @param {EffectLog | null | undefined} log */
+  const effectName = (log) => (log ? (effectById(log.id, content)?.name ?? null) : null);
+  return rounds.map((last) => ({
+    round: last.round,
+    beaten: { me: last.beaten.me.map((key) => name('me', key)), foe: last.beaten.foe.map((key) => name('foe', key)) },
+    skill: last.skill ? skillName(match.me.hero) : null,
+    rivalSkill: last.rivalSkill ? skillName(match.foe.hero) : null,
+    effect: effectName(last.effect),
+    rivalEffect: effectName(last.rivalEffect),
+  }));
+}
+
 // The match as the page sees it: the round, each side's lines with their
 // cards, the player's reserve and the number of the rival's, the decks'
 // sizes, the cards beaten, the heroes, whether the player may draw its

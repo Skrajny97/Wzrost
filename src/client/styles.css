@@ -16668,6 +16668,12 @@ button.tcard-slot {
   gap: 8px;
 }
 
+/* „Szybko o … zł” and „Szybki trening” under a table's buttons (1490 A):
+   the game plays the match at once. */
+.cards-tier-quick .button--small {
+  width: 100%;
+}
+
 /* A resident's card table under its bust (904 B, mock-ups 910.1 and
    910.2): "Zagraj w karty" with the dice in the resident's card, then the
    table's title, the day's staked matches and the table itself, as a tier
@@ -16737,6 +16743,37 @@ button.tcard-slot {
   display: grid;
   justify-items: center;
   gap: 8px;
+}
+
+/* The end of a match the game played (1490 A): the table after it, the
+   rival's lines over the player's, and the rounds' course folded. */
+.cards-end-table {
+  display: grid;
+  gap: 6px;
+}
+
+.cards-end-heading {
+  font-weight: 600;
+}
+
+.cards-end-side {
+  font-size: 13px;
+  text-align: center;
+}
+
+.cards-end-lines {
+  grid-template-columns: repeat(3, var(--tw));
+}
+
+.cards-course-list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-left: 22px;
+}
+
+.cards-course-list li {
+  overflow-wrap: anywhere;
 }
 
 .cards-reward .tcard {
@@ -22257,6 +22294,27 @@ a.social-button {
   }
 
   .pvp-arena-fight {
+    grid-column: auto;
+  }
+}
+
+/* "Graj" and „Szybka partia” of the Arena's Karty (1490 A): side by side
+   under the rival on a phone, one over the other beside it on a wider
+   screen. */
+.pvp-arena-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+.pvp-arena-actions .pvp-arena-fight {
+  grid-column: auto;
+}
+
+@media (min-width: 600px) {
+  .pvp-arena-actions {
+    grid-template-columns: minmax(0, 1fr);
     grid-column: auto;
   }
 }

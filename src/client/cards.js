@@ -199,6 +199,57 @@ export function redrawRow(texts, onRedraw) {
   );
 }
 
+// The end of a match the game played (1490 A, „Szybka partia” and
+// „Dokończ szybko”: „Wynik pokazuje stół po partii i przebieg rund”): the
+// table after it, the rival's lines over the player's, and the rounds'
+// course folded, each round's cards beaten on both sides and the skills
+// and effect cards played in it. Null for a match played by hand. `end`:
+// the server's end with its `course`; `played`: its last board
+// (matchView); `types`: the data's types. Szczęsny's, a resident's and the
+// Arena's tables alike.
+export function quickEnd(end, played, types) {
+  if (!end?.course || !played) return null;
+  const row = (lines) =>
+    h(
+      'div',
+      { class: 'tcard-grid cards-end-lines' },
+      lines.map((card) => (card ? cardFace(card, { compact: true, types }) : h('span', { class: 'tcard-slot' }, h('span', { text: t('Puste') })))),
+    );
+  const said = (round) =>
+    [
+      round.beaten.foe.length > 0 && t('Rywal traci: {names}.', { names: round.beaten.foe.join(', ') }),
+      round.beaten.me.length > 0 && t('Tracisz: {names}.', { names: round.beaten.me.join(', ') }),
+      round.beaten.foe.length + round.beaten.me.length === 0 && t('Bez zbitych kart.'),
+      round.skill && t('Twoja umiejętność bohatera: {name}.', { name: round.skill }),
+      round.rivalSkill && t('Umiejętność bohatera rywala: {name}.', { name: round.rivalSkill }),
+      round.effect && t('Twoja karta efektu: {name}.', { name: round.effect }),
+      round.rivalEffect && t('Karta efektu rywala: {name}.', { name: round.rivalEffect }),
+    ]
+      .filter(Boolean)
+      .join(' ');
+  return [
+    h(
+      'div',
+      { class: 'cards-end-table' },
+      h('p', { class: 'cards-end-heading', text: t('Stół po partii') }),
+      h('p', { class: 'muted cards-end-side', text: t('Rywal') }),
+      row(played.foe.lines),
+      h('p', { class: 'muted cards-end-side', text: t('Ty') }),
+      row(played.me.lines),
+    ),
+    h(
+      'details',
+      { class: 'how-more cards-account cards-course' },
+      h('summary', { class: 'how-toggle', text: t('Przebieg partii ({rounds})', { rounds: countOf(end.course.length, 'runda', 'rundy', 'rund') }) }),
+      h(
+        'ol',
+        { class: 'cards-course-list' },
+        end.course.map((round) => h('li', {}, h('strong', { text: t('Runda {round}', { round: round.round }) }), ' ', said(round))),
+      ),
+    ),
+  ];
+}
+
 // Szczęsny's words after a match, or a resident's, one of the data's.
 const oneOf = (lines) => lines[Math.floor(Math.random() * lines.length)];
 
@@ -346,6 +397,28 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
       throw error;
     }
   };
+
+  // „Szybka partia” (1490 A): a match begun at a table and played to its end
+  // by the game at once (/api/cards/quick), its end over the tab with the
+  // table after it and its rounds' course (quickEnd); with `body` none, the
+  // running match finished so („Dokończ szybko”). Should the game's play
+  // fail after the match began, the tab comes anew with the match on its
+  // table, where „Dokończ szybko” waits.
+  async function quickMatch(body = null) {
+    if (body) await call('POST', '/api/cards/match', body);
+    let answer;
+    try {
+      answer = await call('POST', '/api/cards/quick');
+    } catch (error) {
+      if (body && !gone) load();
+      throw error;
+    }
+    ended = { ...answer.end, words: wordsFor(answer.end), played: answer.played };
+    playSound(answer.end.result === 'won' ? 'chest' : 'tick');
+    plan = null;
+    apply(answer);
+    showTab();
+  }
 
   // --- Cards ---------------------------------------------------------------
 
@@ -770,8 +843,28 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
             }),
             h('button', { type: 'button', class: 'button button--system', text: t('Trening'), disabled: noDeck || busy, onClick: start(tier, false) }),
           ),
+          // „Szybka partia” (1490 A): the game plays it at once.
+          h(
+            'div',
+            { class: 'cards-tier-actions cards-tier-quick' },
+            h('button', {
+              type: 'button',
+              class: 'button button--world button--small',
+              text: t('Szybko o {gold} zł', { gold: formatNumber(tier.stake) }),
+              disabled: noDeck || busy || limit || gold < tier.stake,
+              onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch({ tier: tier.number, staked: true }))),
+            }),
+            h('button', {
+              type: 'button',
+              class: 'button button--system button--small',
+              text: t('Szybki trening'),
+              disabled: noDeck || busy,
+              onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch({ tier: tier.number, staked: false }))),
+            }),
+          ),
         ),
       ),
+      h('p', { class: 'muted', text: t('„Szybko” i „Szybki trening”: gra rozegra partię za Ciebie od razu, Twoją talią, kartą bohatera i kartami efektów. Nagrody są takie same jak za grę ręczną.') }),
       limit && h('p', { class: 'muted', text: t('Na dziś to już wszystkie partie o stawkę. Trening jest bez limitu.') }),
     );
   }
@@ -807,6 +900,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
       ended.resident && ended.deck && h('p', { class: 'muted', text: `${who.name}, ${ended.deck}` }),
       words && h('p', { class: 'settlement-greeting', text: words }),
       h('dl', { class: 'status-list' }, rows.map(([label, value]) => h('div', { class: 'status-row' }, h('dt', { text: label }), h('dd', { text: value })))),
+      quickEnd(ended, ended.played, view.types),
       ended.card && h('div', { class: 'cards-reward' }, h('p', { class: 'cards-reward-text', text: reward }), face(ended.card)),
       ended.effectCard && h('div', { class: 'cards-reward' }, h('p', { class: 'cards-reward-text', text: filled(view.effects?.texts.firstWin, { card: ended.effectCard.name }) }), face(ended.effectCard)),
       // The first win's card already at its top level: its gold instead (919 B).
@@ -953,6 +1047,27 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
               h('button', { type: 'button', class: 'button button--system', text: t('Trening'), disabled: busy, onClick: start(false) }),
             )
           : h('a', { class: 'button button--world', href: '#/osada/casino/cards', text: t('Talia Systemu w Salonie Gier') }),
+        // „Szybka partia” (1490 A): the game plays it at once.
+        ready &&
+          h(
+            'div',
+            { class: 'cards-tier-actions cards-tier-quick' },
+            h('button', {
+              type: 'button',
+              class: 'button button--world button--small',
+              text: t('Szybko o {gold} zł', { gold: formatNumber(table.stake) }),
+              disabled: busy || limit || gold < table.stake,
+              onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch({ resident, staked: true }))),
+            }),
+            h('button', {
+              type: 'button',
+              class: 'button button--system button--small',
+              text: t('Szybki trening'),
+              disabled: busy,
+              onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch({ resident, staked: false }))),
+            }),
+          ),
+        ready && h('p', { class: 'muted', text: t('„Szybko” i „Szybki trening”: gra rozegra partię za Ciebie od razu, Twoją talią, kartą bohatera i kartami efektów. Nagrody są takie same jak za grę ręczną.') }),
       ),
     );
   }
@@ -1529,6 +1644,16 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
           );
         },
       });
+    // „Dokończ szybko” (1490 A): the game plays the rest of the match at once.
+    const quickFinish = () =>
+      h('button', {
+        type: 'button',
+        class: 'button button--world button--small',
+        'data-guide': 'cards-quick',
+        text: t('Dokończ szybko'),
+        disabled: Boolean(aiming) || Boolean(effectAim),
+        onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch())),
+      });
     return h(
       'div',
       { class: 'stack cards-match', 'data-guide': 'cards-match' },
@@ -1620,10 +1745,11 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
               }),
             ),
         }),
+        desktopLayout() && quickFinish(),
         desktopLayout() && giveUp(),
       ),
       // On a phone the bar at the bottom holds only "Walcz" (993).
-      !desktopLayout() && h('div', { class: 'cards-actions cards-actions--more' }, giveUp()),
+      !desktopLayout() && h('div', { class: 'cards-actions cards-actions--more' }, quickFinish(), giveUp()),
       roundAccount(match),
     );
   }

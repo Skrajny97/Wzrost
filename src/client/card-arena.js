@@ -36,13 +36,14 @@
 
 import { formShown, placeArt, portraitSprite } from './art.js';
 import { effectBlow, effectHint, effectMarks, effectsSection, rivalEffectLine, roundEffects } from './card-effects.js';
-import { cardFace, redrawRow } from './cards.js';
+import { cardFace, quickEnd, redrawRow } from './cards.js';
 import { createCardsFx } from './cards-fx.js';
 import { deckSlotsRow } from './deck-slots.js';
 import { h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatHours, formatNumber, timeFormat } from './format.js';
 import { chestContents } from './guild-trials.js';
 import { language, t } from './i18n.js';
+import { desktopLayout } from './layout-mode.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
 import { playSound } from './sound.js';
@@ -197,6 +198,28 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
       if (Math.abs(top) > 4) window.scrollBy({ top });
     });
 
+  // „Szybka partia” (1490 A): a match with the rival begun and played to its
+  // end by the game at once (/api/cards/arena/quick), its end with the table
+  // after it and its rounds' course (quickEnd); with `rivalId` none, the
+  // running match finished so („Dokończ szybko”). Should the game's play
+  // fail after the match began, the Karty come anew with the match on its
+  // table, where „Dokończ szybko” waits.
+  async function quickMatch(rivalId = null) {
+    if (rivalId !== null) await call('POST', '/api/cards/arena/match', { rivalId });
+    let answer;
+    try {
+      answer = await call('POST', '/api/cards/arena/quick');
+    } catch (error) {
+      if (rivalId !== null && !gone) load();
+      throw error;
+    }
+    ended = { ...answer.end, played: answer.played };
+    playSound(answer.end.result === 'won' ? 'chest' : 'tick');
+    plan = null;
+    apply(answer);
+    showTop();
+  }
+
   // --- The tab ---------------------------------------------------------------
 
   // The card rating on its plaque with the place this week, and the day's
@@ -331,26 +354,39 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
         h('p', { class: 'muted pvp-arena-stake', text: say(texts.stake, { strength: rival.strength, win: rival.stakes.win, loss: Math.abs(rival.stakes.loss) }) }),
       ),
       h(
-        'button',
-        {
+        'div',
+        { class: 'pvp-arena-actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'button button--world pvp-arena-fight',
+            disabled: shut,
+            'aria-label': `${texts.play}: ${rival.name}`,
+            onClick: (event) =>
+              withButton(event.currentTarget, () =>
+                orAgain(async () => {
+                  const answer = await call('POST', '/api/cards/arena/match', { rivalId: rival.id });
+                  ended = null;
+                  playSound('swing');
+                  apply(answer);
+                  showTop();
+                  if (fx.on()) await fxPlay((run) => fx.enter(run, { previous: null, match: view.match }));
+                }),
+              ),
+          },
+          icon('dice', { size: 18 }),
+          h('span', { text: texts.play }),
+        ),
+        // „Szybka partia” (1490 A): the game plays it at once.
+        h('button', {
           type: 'button',
-          class: 'button button--world pvp-arena-fight',
+          class: 'button button--system pvp-arena-fight',
           disabled: shut,
-          'aria-label': `${texts.play}: ${rival.name}`,
-          onClick: (event) =>
-            withButton(event.currentTarget, () =>
-              orAgain(async () => {
-                const answer = await call('POST', '/api/cards/arena/match', { rivalId: rival.id });
-                ended = null;
-                playSound('swing');
-                apply(answer);
-                showTop();
-                if (fx.on()) await fxPlay((run) => fx.enter(run, { previous: null, match: view.match }));
-              }),
-            ),
-        },
-        icon('dice', { size: 18 }),
-        h('span', { text: texts.play }),
+          'aria-label': `${t('Szybka partia')}: ${rival.name}`,
+          text: t('Szybka partia'),
+          onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch(rival.id))),
+        }),
       ),
     );
   }
@@ -417,6 +453,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
       h('p', { class: 'cards-end-title', text: title }),
       ended.rival && h('p', { class: 'muted', text: say(texts.endWith, { name: ended.rival.name }) }),
       h('dl', { class: 'status-list' }, rows.map(([label, value]) => h('div', { class: 'status-row' }, h('dt', { text: label }), h('dd', { text: value })))),
+      quickEnd(ended, ended.played, view.types),
       h('button', {
         type: 'button',
         class: 'button button--system',
@@ -951,6 +988,35 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
     );
     if (art) table.style.setProperty('--place-art', `url("${art}")`);
     const hint = effectHint(effectAim, view.effects?.texts ?? {}) ?? aimHint() ?? (picked !== null ? t('Wskaż pustą linię dla tej karty.') : !ready ? t('Dołóż karty z rezerwy na puste linie.') : null);
+    const giveUp = () =>
+      h('button', {
+        type: 'button',
+        class: 'button button--system button--small',
+        text: t('Poddaj partię'),
+        onClick: async (event) => {
+          const button = event.currentTarget;
+          const sure = await confirmAction({ title: t('Poddać partię?'), text: say(texts.surrender, { loss: Math.abs(match.stakes.loss) }), confirmLabel: t('Poddaj'), danger: true });
+          if (!sure) return;
+          await withButton(button, () =>
+            orAgain(async () => {
+              const answer = await call('POST', '/api/cards/arena/surrender');
+              ended = answer.end;
+              apply(answer);
+              showTop();
+            }),
+          );
+        },
+      });
+    // „Dokończ szybko” (1490 A): the game plays the rest of the match at once.
+    const quickFinish = () =>
+      h('button', {
+        type: 'button',
+        class: 'button button--world button--small',
+        'data-guide': 'card-arena-quick',
+        text: t('Dokończ szybko'),
+        disabled: Boolean(aiming) || Boolean(effectAim),
+        onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch())),
+      });
     return h(
       'div',
       { class: 'stack cards-match', 'data-guide': 'card-arena-match' },
@@ -1040,25 +1106,12 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
               }),
             ),
         }),
-        h('button', {
-          type: 'button',
-          class: 'button button--system button--small',
-          text: t('Poddaj partię'),
-          onClick: async (event) => {
-            const button = event.currentTarget;
-            const sure = await confirmAction({ title: t('Poddać partię?'), text: say(texts.surrender, { loss: Math.abs(match.stakes.loss) }), confirmLabel: t('Poddaj'), danger: true });
-            if (!sure) return;
-            await withButton(button, () =>
-              orAgain(async () => {
-                const answer = await call('POST', '/api/cards/arena/surrender');
-                ended = answer.end;
-                apply(answer);
-                showTop();
-              }),
-            );
-          },
-        }),
+        desktopLayout() && quickFinish(),
+        desktopLayout() && giveUp(),
       ),
+      // On a phone the bar at the bottom holds only "Walcz", as in the Salon
+      // Gier (993); „Dokończ szybko” and "Poddaj partię" under it.
+      !desktopLayout() && h('div', { class: 'cards-actions cards-actions--more' }, quickFinish(), giveUp()),
       roundAccount(match),
     );
   }
