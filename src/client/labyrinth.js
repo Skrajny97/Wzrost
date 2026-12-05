@@ -20,7 +20,9 @@
 //   razu" is off), then on the board the fight's result, a spring's
 //   healing, the choice of a blessing (after an elite, a guardian, at an
 //   altar) and the merchant's wares in a sheet before the player's eyes,
-//   and a new level after a guardian. The fighters, the
+//   and a new level after a guardian. „Idź dalej sam” (1492 A) walks the
+//   party on its own, the safest way, until a choice, the guardian or a
+//   deadly fight, and sums the rooms passed up in one sheet. The fighters, the
 //   blessings, the rewards and the rules are a tap away at the bottom of a
 //   phone's screen, and beside the board on a computer's.
 //
@@ -33,10 +35,12 @@
 // server again.
 
 import { companionFace, companionWalkerSheet, goldArt, labyrinthArt, monsterSprite, portraitFace, roomPlaceholder, walkerSheet } from './art.js';
+import { bulkSheet } from './bulk.js';
 import { characterLook } from './cosmetics.js';
 import { fill, h, icon } from './dom.js';
 import { formatCompact, formatNumber, formatShort } from './format.js';
 import { t } from './i18n.js';
+import { safestStep, WALK_MOST } from './labyrinth-walk.js';
 import { motionOn } from './motion.js';
 import { call, isUnlocked, reportCache, serverNow, state, unlockInfo } from './state.js';
 import { closeSheet, confirmAction, howItWorks, meter, openSheet, systemLink, systemPanel, withButton } from './ui.js';
@@ -103,6 +107,13 @@ const DANGER = {
   },
 };
 
+// The fight of a room's report as the playback takes it (as the report's
+// screen plays it, screens/report.js), or null.
+function playback(report) {
+  const fight = report?.fights?.[0];
+  return fight?.events ? { allies: fight.allies, enemies: fight.enemies, events: fight.events, won: fight.won } : null;
+}
+
 // The entrance in the Sala prób.
 export function mountLabyrinth(container, { navigate }) {
   return mountView(container, { navigate, board: false });
@@ -123,6 +134,8 @@ function mountView(container, { navigate, board }) {
   // once the blessing is chosen.
   let afterChoice = null;
   let clock = null;
+  // „Idź dalej sam” (1492 A) on its way: the board takes no taps on rooms.
+  let walkingOn = false;
 
   function show(message) {
     if (gone) return;
@@ -329,6 +342,7 @@ function mountView(container, { navigate, board }) {
       t('Od 2. poziomu na planszy bywają silne komnaty: zwykła walka, ale z dużo mocniejszymi stworami, zwykle z czerwoną obwódką. W rzędzie jest najwyżej jedna, więc zawsze da się ją ominąć, a przed wejściem do niej gra zapyta, czy na pewno chcesz wejść.'),
       t('Za pierwsze dziś ukończenie poziomu, czyli pokonanie jego strażnika, zgarniesz dodatkowo Odłamki Rdzenia i złoto: im dalszy poziom, tym więcej, a najwięcej za 3. poziom i Piekielny.'),
       t('Po przegranej walce Labirynt można raz dziennie zacząć od nowa, za darmo. Do miejsca porażki komnaty nie dają nagród, tylko błogosławieństwa.'),
+      t('Przycisk „Idź dalej sam” prowadzi drużynę przez kolejne komnaty najbezpieczniejszą drogą: wybiera komnaty bez walki albo z najłatwiejszymi walkami i omija silne komnaty. Drużyna staje, gdy czeka wybór błogosławieństwa albo kupiec, przed strażnikiem poziomu i przed groźną walką. Na koniec dostajesz podsumowanie przebytych komnat.'),
     ]);
 
   // ---- The board ----------------------------------------------------------
@@ -346,6 +360,7 @@ function mountView(container, { navigate, board }) {
       { class: `lab-board${hell ? ' lab-board--hell' : ''}`, role: 'region', 'aria-label': t('Plansza Labiryntu') },
       boardBar(true),
       h('div', { class: 'lab-body' }, sideParty(), stage(), sideDay()),
+      walkBar(),
       dock(),
     );
     return root;
@@ -445,7 +460,7 @@ function mountView(container, { navigate, board }) {
   // merchant), lit when the party may enter it, faded once behind it.
   function tile(room, row, index, [left, top]) {
     const here = row === view.row && index === view.room;
-    const open = !view.over && !view.pending && row === view.row + 1 && view.reachable.includes(index);
+    const open = !walkingOn && !view.over && !view.pending && row === view.row + 1 && view.reachable.includes(index);
     const done = view.path[row] === index && row <= view.row;
     const past = row <= view.row && !done;
     const rule = roomRule(room.type);
@@ -559,8 +574,37 @@ function mountView(container, { navigate, board }) {
       );
     }
     const hint = h('p', { class: 'lab-hint', text: view.row < 0 ? t('Stuknij świecącą komnatę, żeby do niej wejść.') : t('Wybierz następną komnatę.') });
+    const walk = walkButton();
+    if (walk) return h('div', { class: `lab-prompt lab-prompt--walk${view.behind ? ' lab-prompt--behind' : ''}` }, hint, view.behind && behindLine(), walk);
     // After the Labirynt started again, before the place of the defeat.
     return view.behind ? h('div', { class: 'lab-prompt lab-prompt--behind' }, hint, behindLine()) : hint;
+  }
+
+  // On a phone and a tablet „Idź dalej sam” has a row of its own over the
+  // bottom bar, clear of the board and of the party's figure at its foot;
+  // on a computer, where the bar gives way to the panels, it stands beside
+  // the hint (prompt) and this row is hidden (styles.css).
+  function walkBar() {
+    const walk = walkButton();
+    return walk && h('div', { class: 'lab-walk-row' }, walk);
+  }
+
+  // „Idź dalej sam” (1492 A), while the party has a room to go into on its
+  // own (safestStep) and while it walks.
+  function walkButton() {
+    if (!walkingOn && 'stop' in safestStep(view)) return null;
+    return h(
+      'button',
+      {
+        type: 'button',
+        class: 'button button--system button--small lab-walk',
+        'data-guide': 'labyrinth-walk',
+        disabled: walkingOn,
+        onClick: (event) => withButton(event.currentTarget, walkOn),
+      },
+      icon('play', { size: 16 }),
+      h('span', { text: walkingOn ? t('Drużyna idzie…') : t('Idź dalej sam') }),
+    );
   }
 
   // The phone's bottom bar: the fighters with their HP, the blessings, the
@@ -787,13 +831,7 @@ function mountView(container, { navigate, board }) {
     // the report first also to the guardian beaten, on the level it cleared
     // (a player, 19.11.2026: after the guardian the game went straight to
     // the next level).
-    if (board && (sameLevel || first)) {
-      const rows = before.map;
-      const lanes = rows.length + 1;
-      const lane = (at) => rows.length - 1 - at;
-      const x = (at, count) => 50 + (at - (count - 1) / 2) * (count > 2 ? 28 : 32);
-      walkFrom = before.row < 0 ? [50, laneY(lanes - 1, lanes)] : [x(before.room, rows[before.row].length), laneY(lane(before.row), lanes)];
-    }
+    if (board && (sameLevel || first)) walkFrom = standing(before);
     const walking = board && walkFrom !== null && motionOn();
     view = sameLevel || !first ? result.labyrinth : onGuardian(before, row, index, result.labyrinth);
     if (first) waiting = { key: waitingKey(result.labyrinth), room: result.room, report: result.report };
@@ -807,6 +845,113 @@ function mountView(container, { navigate, board }) {
     };
     if (walking) setTimeout(then, WALK_MS);
     else then();
+  }
+
+  // Where the party's figure stands on the board of `before`, as [x %, y %]:
+  // where its walk to the next room starts.
+  function standing(before) {
+    const rows = before.map;
+    const lanes = rows.length + 1;
+    const lane = (at) => rows.length - 1 - at;
+    const x = (at, count) => 50 + (at - (count - 1) / 2) * (count > 2 ? 28 : 32);
+    return before.row < 0 ? [50, laneY(lanes - 1, lanes)] : [x(before.room, rows[before.row].length), laneY(lane(before.row), lanes)];
+  }
+
+  // „Idź dalej sam” (1492 A, the author's choice on the review page,
+  // 5.12.2026, at a player's proposal to make the daily tasks take less
+  // time): the party goes from room to room on its own, the safest way
+  // (safestStep, labyrinth-walk.js), each room entered as a tap on it would
+  // be, the figure walking on the board from one to the next, until a
+  // blessing's choice or the merchant waits, the level's guardian or a
+  // deadly fight is next, or a fight is lost. One sheet sums up the rooms
+  // passed (walkSheet); no report opens by itself, "Raport walki od razu"
+  // or not.
+  async function walkOn() {
+    const passed = [];
+    let error = null;
+    walkingOn = true;
+    show();
+    try {
+      for (let step = 0; step < WALK_MOST && !gone; step += 1) {
+        const next = safestStep(view);
+        if ('stop' in next) break;
+        const before = view;
+        let result;
+        try {
+          result = await fresh(() => call('POST', '/api/labyrinth/room', { level: before.level, row: before.row + 1, room: next.room }));
+        } catch (caught) {
+          error = caught;
+          break;
+        }
+        if (result.report) reportCache.set(String(result.report.id), result.report);
+        passed.push({ room: result.room, report: result.report ?? null });
+        view = result.labyrinth;
+        walkFrom = standing(before);
+        if (!gone) show();
+        // The figure reaches the room before the next one is entered, or
+        // before the sheet opens.
+        if (board && motionOn()) await new Promise((resolve) => setTimeout(resolve, WALK_MS));
+      }
+    } finally {
+      walkingOn = false;
+      if (!gone) show();
+    }
+    if (gone) return;
+    if (passed.length === 0) {
+      if (error) throw error;
+      return;
+    }
+    walkSheet(passed, error);
+  }
+
+  // The rooms „Idź dalej sam” passed in one sheet (bulk.js): each with its
+  // picture, its name, a fight's result and what it gave, a fight with
+  // „Obejrzyj walkę”; then the XP and gold of them all, the Odłamki
+  // Rdzenia, and why the party stopped. A choice waiting comes before the
+  // player's eyes once the sheet closes, as after a room entered by a tap.
+  function walkSheet(passed, error) {
+    const sum = passed.reduce((all, { room }) => ({ xp: all.xp + room.gains.xp, gold: all.gold + room.gains.gold, shards: all.shards + room.gains.shards }), { xp: 0, gold: 0, shards: 0 });
+    bulkSheet({
+      title: t('Przebyte komnaty'),
+      rows: passed.map(({ room, report }) => passedRow(room, report)),
+      total: t('Razem: +{xp} XP, +{gold} złota.', { xp: formatNumber(sum.xp), gold: formatNumber(sum.gold) }),
+      notes: [sum.shards > 0 && t('Odłamki Rdzenia: +{count}.', { count: formatNumber(sum.shards) }), stopNote()],
+      error,
+      onClose: () => {
+        if (!gone && board && view.pending && !view.over) choiceSheet();
+      },
+    });
+  }
+
+  // A room passed, as a line of the walk's sheet.
+  function passedRow(room, report) {
+    const rule = roomRule(room.type);
+    const name = rule?.name ?? room.type;
+    const fight = room.won !== null;
+    // An ordinary fight's XP and gold (none before the place of the
+    // defeat); the other rooms' gains are in their lines.
+    const gains = room.type === 'fight' && room.won && !room.spent ? [t('+{xp} XP, +{gold} złota.', { xp: formatNumber(room.gains.xp), gold: formatNumber(room.gains.gold) })] : [];
+    const lines = [...gains, ...room.lines];
+    return {
+      art: roomArt(room.type),
+      badge: fight ? (room.won ? { text: t('Wygrana'), kind: 'win' } : { text: t('Przegrana'), kind: 'loss' }) : null,
+      title: name,
+      text: (lines.length > 0 ? lines : [rule?.text ?? '']).join(' '),
+      fight: playback(report),
+      fightTitle: name,
+      fightText: lines.join(' '),
+    };
+  }
+
+  // Why the party stopped (safestStep), under the walk's sheet; nothing
+  // when a refusal stopped it, which the sheet tells.
+  function stopNote() {
+    const next = safestStep(view);
+    if (!('stop' in next)) return null;
+    if (next.stop === 'over') return view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Labirynt na dziś się skończył. Zdobyte nagrody już masz.');
+    if (next.stop === 'choice') return view.pending.kind === 'merchant' ? t('Drużyna staje: czeka kupiec.') : t('Drużyna staje: czeka wybór błogosławieństwa.');
+    if (next.stop === 'guardian') return t('Drużyna staje przed strażnikiem poziomu. Gdy zechcesz z nim walczyć, stuknij jego komnatę.');
+    return t('Najbezpieczniejsza droga prowadzi przez groźną walkę, więc drużyna staje. Następną komnatę wybierz na planszy.');
   }
 
   // The level its guardian was beaten on, the party on the guardian's

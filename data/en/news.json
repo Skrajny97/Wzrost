@@ -1884,6 +1884,10 @@
     "0.6.48": {
       "title": "Version 0.6.48",
       "body": "- Less tapping for the daily chores. The Arena has “Fight 5 times”: the game fights all of today's fights one after another, each time against the rival of the lowest level.\n- The World Boss has “Attack 3 times”, and the Guild Beast and the Expedition's guardian have an “Attack 3 times:” row with Strike and Hamstring. The series ends early when the boss, the Beast or the guardian falls.\n- The Quarters have “Talk to everyone”: one talk with each companion waiting for one today.\n- After each series you get one summary. The fights don't play by themselves: you can watch each with “Watch the fight”.\n- In a siege there is a “Repeat my order” switch. While it's on, your order comes back by itself in each next turn until you change it. When its section falls, give a new one.\n- On the narrowest phones (320 px) the top bar now fits the screen."
+    },
+    "0.6.49": {
+      "title": "Version 0.6.49",
+      "body": "- Labyrinth: the board has a “Go on automatically” button. The party walks through the next chambers on its own by the safest way: it picks chambers without a fight or with the easiest fights and avoids strong chambers.\n- The party stops when a blessing's choice or the merchant is waiting, before the level's guardian, before a dangerous fight and after a lost fight. Then the decision is yours.\n- At the end you get one summary of the chambers passed: what each one gave, and “Watch the fight” for the fights. The fights don't play by themselves."
     }
   }
 }
