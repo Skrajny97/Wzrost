@@ -136,11 +136,11 @@ import {
 } from './testing.js';
 import { buyScrolls, raiseAtForge } from './forge.js';
 import { buyTicket, drawLotteries, getCasino, spinCasinoWheel } from './casino.js';
-import { buyPack, getCards, getDecks, nameDeck, openFoundPack, playCardTurn, redrawCards, saveDeck, startMatch, surrenderCards, takeStarter, useDeck } from './cards.js';
+import { buyPack, getCards, getDecks, nameDeck, openFoundPack, playCardTurn, quickCards, redrawCards, saveDeck, startMatch, surrenderCards, takeStarter, useDeck } from './cards.js';
 import { answerDuel, challengeDuel, duelOffer, duelRedrawReserve, duelTurn, readDuel, surrenderDuelMatch, withdrawDuel, withoutDuel } from './card-duel.js';
 import { enterTrialHall } from './trial-hall.js';
 import { arenaFight, claimArenaReward, getArena, getArenaDefence, rerollArenaRivals } from './pvp-arena.js';
-import { claimCardArenaReward, getCardArena, playCardArenaTurn, redrawCardArena, rerollCardArena, startCardArenaMatch, surrenderCardArena } from './card-arena.js';
+import { claimCardArenaReward, getCardArena, playCardArenaTurn, quickCardArena, redrawCardArena, rerollCardArena, startCardArenaMatch, surrenderCardArena } from './card-arena.js';
 import { ascendAtEnchantress } from './ascension.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithCompanion, deliverSettlementOrder, dismissCompanion, equipCompanion, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
@@ -421,6 +421,7 @@ const routes = [
   // The reserve drawn anew, once a match before the first turn (19.11.2026).
   ['POST', '/api/cards/arena/redraw', redrawCardArena],
   ['POST', '/api/cards/arena/surrender', surrenderCardArena],
+  ['POST', '/api/cards/arena/quick', quickCardArena],
   ['POST', '/api/cards/arena/reroll', rerollCardArena],
   ['POST', '/api/cards/arena/claim', claimCardArenaReward],
   ['POST', '/api/settlement/casino/ticket', buyTicket],
@@ -441,6 +442,7 @@ const routes = [
   // The reserve drawn anew, once a match before the first turn (19.11.2026).
   ['POST', '/api/cards/redraw', redrawCards],
   ['POST', '/api/cards/surrender', surrenderCards],
+  ['POST', '/api/cards/quick', quickCards],
   ['POST', '/api/cards/pack', buyPack],
   ['POST', '/api/cards/pack/open', openFoundPack],
   // Live matches with other players (card-duel.js; 901 B).

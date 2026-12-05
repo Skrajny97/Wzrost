@@ -41,6 +41,7 @@ import {
   cardsUpTo,
   cardView,
   casinoDay,
+  courseView,
   createRng,
   deckBlock,
   deckStrength,
@@ -65,6 +66,7 @@ import {
   packEffect,
   packOdds,
   pickCard,
+  playOut,
   playTurn,
   portalArea,
   redrawBlock,
@@ -1122,6 +1124,34 @@ export async function surrenderCards(context) {
   const ended = await endStatements(db, player, match, next, context.now);
   await atomically(db, [assertion(db, '(SELECT version FROM card_matches WHERE id = ?) = ?', [match.id, match.version]), ...ended.statements], matchChanged);
   return respond(context, session, { end: { result: next.result, ...opponentOf(match), mode: match.mode, stake: match.stake, ...ended.summary } });
+}
+
+// POST /api/cards/quick: the running match, Szczęsny's or a resident's,
+// played to its end by the game (1490 A: „Szybka partia” right after its
+// start, „Dokończ szybko” in it; the author's choice, 5.12.2026): each round
+// the player's turn as the game chooses it (playOut: its cards against the
+// rival's, its hero's skill and effect cards where they pay), and its end
+// paid as a match played by hand (endStatements). Only over the match as
+// read (its version), so two taps play it once. Answers with the end, its
+// rounds' course (courseView) and its last board.
+export async function quickCards(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireCards(row);
+  const db = context.env.DB;
+  const match = await runningMatch(db, row.id);
+  if (!match) throw new ApiError(409, 'no_match', 'Nie masz rozpoczętej partii.');
+  const { match: next, rounds } = playOut(JSON.parse(match.state), content());
+  const ended = await endStatements(db, player, match, next, context.now);
+  await atomically(
+    db,
+    [assertion(db, '(SELECT version FROM card_matches WHERE id = ?) = ?', [match.id, match.version]), ...ended.statements],
+    match.mode === 'staked' ? characterChanged : matchChanged,
+  );
+  return respond(context, session, {
+    end: { result: next.result, ...opponentOf(match), mode: match.mode, stake: match.stake, ...ended.summary, course: courseView(next, rounds, content()) },
+    played: matchView(next, content()),
+  });
 }
 
 // The rows of the cards of the characters `which` (SQL after
