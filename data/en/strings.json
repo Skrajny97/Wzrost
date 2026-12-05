@@ -1422,7 +1422,7 @@
   "Wieże odblokujesz na poziomie postaci {level}. Twój poziom: {own}.": "You will unlock the Towers at character level {level}. Your level: {own}.",
   "Nie udało się wczytać Wież.": "Could not load the Towers.",
   "Trening": "Training",
-  "Klon postaci trenuje {time} za Ciebie, także w czasie wyprawy, i daje {xp} XP klasy.": "Your clone trains for {time} in your place, during an exploration too, and gives {xp} Class XP.",
+  "Klon postaci trenuje {time} za Ciebie, także w czasie wyprawy, i daje {xp} XP klasy, czyli {share} poziomu klasy.": "Your clone trains for {time} in your place, during an exploration too, and gives {xp} Class XP, that is {share} of a class level.",
   "Trenuj": "Train",
   "Dzisiejszy trening już był. Następny po północy.": "Today's training is done. The next one after midnight.",
   "Odbierz trening": "Claim training",

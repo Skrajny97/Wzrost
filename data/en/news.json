@@ -1888,6 +1888,10 @@
     "0.6.49": {
       "title": "Version 0.6.49",
       "body": "- Labyrinth: the board has a “Go on automatically” button. The party walks through the next chambers on its own by the safest way: it picks chambers without a fight or with the easiest fights and avoids strong chambers.\n- The party stops when a blessing's choice or the merchant is waiting, before the level's guardian, before a dangerous fight and after a lost fight. Then the decision is yours.\n- At the end you get one summary of the chambers passed: what each one gave, and “Watch the fight” for the fights. The fights don't play by themselves."
+    },
+    "0.6.50": {
+      "title": "Version 0.6.50",
+      "body": "- The Training Yard in the Stronghold is rebuilt. A training gives at least 1% of a class level for each level of the Yard, so 10% at level 10. Where the old training gave more, you get as much as before.\n- On top of that, every exploration gives 1% more Class XP for each level of the Yard. The exploration's report shows it in a line of its own.\n- The Yard's screen shows how much Class XP the training will give and what part of a class level that is."
     }
   }
 }

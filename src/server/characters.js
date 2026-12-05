@@ -25,6 +25,7 @@ import {
   professionState,
   regearItem,
   trainingPlan,
+  trainingLevelShare,
   trainingXp,
   familyDiscoveries,
   keptFamilies,
@@ -1153,17 +1154,20 @@ export function currentHp(player, now) {
   return { hp: Math.min(hp, combatant.maxHp), maxHp: combatant.maxHp, vitality: totals.vitality, combatant, rest };
 }
 
-// The training as the yard's screen shows it: what one gives now, whether
-// one may start, and the one of the day under way or done.
+// The training as the yard's screen shows it: what one gives now and the
+// share of the class's level that is (1493), whether one may start, and the
+// one of the day under way or done.
 function trainingView(player, levels, now) {
   const plan = trainingPlan(levels, content());
   if (!fortressOn() || !plan) return null;
   const { training } = JSON.parse(player.row.fortress ?? '{}');
   const day = questPeriod('daily', now, content());
   const today = samePeriod(training?.day, day.key);
+  const xp = trainingXp(player.row.level, player.row.class_level, plan, content());
   return {
     hours: plan.hours,
-    xp: trainingXp(player.row.level, plan, content()),
+    xp,
+    levelShare: trainingLevelShare(player.row.class_level, xp, content()),
     canStart: !today && (!training || training.claimed),
     nextDayAt: today ? day.endsAt : null,
     current: training && !training.claimed ? { startedAt: training.startedAt, endsAt: training.endsAt, xp: training.xp, done: training.endsAt <= now } : null,
