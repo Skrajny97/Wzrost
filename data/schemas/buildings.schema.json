@@ -61,10 +61,12 @@
           "unit": { "enum": ["percent", "count", "hours", "fights"], "description": "Jak pokazać wartość: percent mnoży ułamek przez 100 i dodaje %, hours dodaje „h”, a fights podaje liczbę walk z odmianą (4 walki, 8 walk)." },
           "base": { "type": "number", "minimum": 0, "description": "Wartość dodana do premii z poziomów (gearSets: zestaw na 1. poziomie ponad poziom)." },
           "share": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Tylko training: jaką część XP klasy wyprawy tej samej długości daje trening." },
+          "levelShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Tylko training: jaką część XP poziomu klasy daje trening co najmniej, za każdy poziom budynku (1493, uwaga autora do B). Gdy share daje więcej, trening daje tyle co dotąd. W text: {levelShare}." },
+          "huntClassXp": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Tylko training: o jaką część więcej XP klasy daje każda wyprawa, za każdy poziom budynku (1493). W text: {huntClassXp}." },
           "fromLevel": { "type": "integer", "minimum": 2, "description": "Tylko scouting: od tego poziomu działa premia z text; niżej budynek daje tylko startText." },
           "startText": { "type": "string", "minLength": 1, "description": "Tylko scouting: to, co budynek daje od 1. poziomu." },
           "bonus": { "type": "number", "exclusiveMinimum": 0, "description": "Tylko blessing: siła błogosławieństwa (ułamek: +10% XP, złota albo szans na rzadsze przedmioty)." },
-          "text": { "type": "string", "pattern": "\\{value\\}", "description": "Opis premii z miejscem na wartość: {value}, a przy production także {hours}." },
+          "text": { "type": "string", "pattern": "\\{value\\}", "description": "Opis premii z miejscem na wartość: {value}, przy production także {hours}, a przy training także {levelShare} i {huntClassXp}." },
           "rarities": {
             "type": "array",
             "minItems": 1,

@@ -73,6 +73,7 @@ import {
   threatSamples,
   unknownCreatures,
   withBoon,
+  yardClassXp,
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
 import { huntWait, mountStage } from '../engine/stable.js';
@@ -1417,9 +1418,13 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
   // A faint loses everything the exploration brought (faintForfeit, 651 C),
   // and costs XP, less with the Warownia's Kapliczka (427 A).
   hunt = faintForfeit(hunt);
-  // The Kultywacja's share more character XP (cultivation.js), the
-  // class's XP as it is.
-  const applied = applyHunt(character, hunt, content(), { faintShare: faintShare(campLevels(player.buildings, now, content()), content()), cultivation: cultivationShare(row) });
+  // The Kultywacja's share more character XP (cultivation.js), and the
+  // Warownia's Plac treningowy's more class XP (1493): every exploration's,
+  // alone, quick, lightning or a Drużyna's trip, with the yard's level at
+  // the claim, as the Kapliczka's.
+  const levels = campLevels(player.buildings, now, content());
+  const yard = fortressOn() ? yardClassXp(levels, content()) : null;
+  const applied = applyHunt(character, hunt, content(), { faintShare: faintShare(levels, content()), cultivation: cultivationShare(row), yard });
   // The companions who went gain XP, one who fell is wounded, and an
   // event's reputation and rumor are kept (settlementAfterHunt); of an
   // older trip's, only in its leader's report.
@@ -1443,7 +1448,6 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
   // places their stacks take; an event's herbs (the Kwiat paproci) all go
   // in, as herbs take none (the author, 29.11.2026: „zioła muszą przestać
   // zajmować miejsce w plecaku”).
-  const levels = campLevels(player.buildings, now, content());
   const bag = bagItems(player);
   const capacity = bagCapacity(levels, content()) - (bagPlaces(player) - bag.length);
   const sellBonus = campBonus(levels, 'sellPrice', content());

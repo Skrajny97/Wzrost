@@ -1491,19 +1491,24 @@ export function faintForfeit(hunt) {
 // (cultivationBonus in cultivation.js), on an exploration's XP, alone or on
 // a Drużyna's trip; the class gets the XP as it is, with the share more of
 // the Laboratorium Gildii's Szkolenie the exploration set out with
-// (`hunt.seat.classXp`, guild-laboratory.js). `characterXp` tells the
-// character's, `classXpGain` the class's, and `cultivation` the share's
-// XP, for the report's lines.
+// (`hunt.seat.classXp`, guild-laboratory.js) and `yard`'s, the level of the
+// Warownia's Plac treningowy and its share more class XP (yardClassXp in
+// fortress.js, 1493), the two added. `characterXp` tells the character's,
+// `classXpGain` the class's, and `cultivation` and `yard` the shares' XP,
+// for the report's lines.
 /**
  * @param {Character} character
  * @param {Hunt} hunt
  * @param {Content} content
- * @param {{ evolutionGate?: any, faintShare?: any, heal?: boolean, cultivation?: { level: number, share: number } | null }} [options3]
+ * @param {{ evolutionGate?: any, faintShare?: any, heal?: boolean, cultivation?: { level: number, share: number } | null, yard?: { level: number, share: number } | null }} [options3]
  */
-export function applyHunt(character, hunt, content, { evolutionGate = true, faintShare = 1, heal = true, cultivation = null } = {}) {
+export function applyHunt(character, hunt, content, { evolutionGate = true, faintShare = 1, heal = true, cultivation = null, yard = null } = {}) {
   const maxLevel = content.balance.progression.maxLevel;
   const characterXp = cultivation && cultivation.share > 0 ? Math.round(hunt.xp * (1 + cultivation.share)) : hunt.xp;
-  const classXpGain = hunt.seat?.classXp > 0 ? Math.round(hunt.xp * (1 + hunt.seat.classXp)) : hunt.xp;
+  const guildShare = hunt.seat?.classXp > 0 ? hunt.seat.classXp : 0;
+  const yardShare = yard && yard.share > 0 ? yard.share : 0;
+  const classXpGain = guildShare + yardShare > 0 ? Math.round(hunt.xp * (1 + guildShare + yardShare)) : hunt.xp;
+  const yardXp = Math.round(hunt.xp * yardShare);
   const next = gainXp(character.level, character.xp, characterXp, (level) => xpToNext(level, content), maxLevel);
   const { next: nextClass, wait } = classGain(character, classXpGain, content, evolutionGate);
   const penalty = hunt.result === 'fainted' ? faintPenalty(next.level, next.xp, content, faintShare) : 0;
@@ -1529,6 +1534,7 @@ export function applyHunt(character, hunt, content, { evolutionGate = true, fain
     characterXp,
     classXpGain,
     ...(characterXp > hunt.xp && cultivation && { cultivation: { level: cultivation.level, share: cultivation.share, xp: characterXp - hunt.xp } }),
+    ...(yardXp > 0 && yard && { yard: { level: yard.level, share: yardShare, xp: yardXp } }),
   };
 }
 
@@ -1756,6 +1762,8 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
         cardBonusLine(hunt, content),
         // The Kultywacja's share more character XP (cultivation.js).
         applied.cultivation && say(content.texts, 'cultivationBonus', 0, { level: applied.cultivation.level, share: Math.round(applied.cultivation.share * 1000) / 10, xp: applied.cultivation.xp }),
+        // The Plac treningowy's share more class XP (1493).
+        applied.yard && say(content.texts, 'yardClassXp', 0, { level: applied.yard.level, share: Math.round(applied.yard.share * 1000) / 10, xp: applied.yard.xp }),
         mealLine(hunt, content),
         blessingLine(hunt, content),
         huntersLine(hunt, content),

@@ -2365,6 +2365,11 @@
       "id": "0.6.49",
       "title": "Wersja 0.6.49",
       "body": "- Labirynt: na planszy jest przycisk „Idź dalej sam”. Drużyna sama przechodzi przez kolejne komnaty najbezpieczniejszą drogą: wybiera komnaty bez walki albo z najłatwiejszymi walkami i omija silne komnaty.\n- Drużyna staje, gdy czeka wybór błogosławieństwa albo kupiec, przed strażnikiem poziomu, przed groźną walką i po przegranej walce. Wtedy decyzja należy do Ciebie.\n- Na koniec dostajesz jedno podsumowanie przebytych komnat: co dała każda z nich, a przy walkach przycisk „Obejrzyj walkę”. Walki nie odtwarzają się same."
+    },
+    {
+      "id": "0.6.50",
+      "title": "Wersja 0.6.50",
+      "body": "- Plac treningowy w Warowni jest przebudowany. Trening daje co najmniej 1% poziomu klasy za każdy poziom Placu, czyli 10% na 10. poziomie. Gdy dawny trening dawał więcej, dostajesz tyle co dotąd.\n- Do tego każda wyprawa daje o 1% więcej XP klasy za każdy poziom Placu. Raport wyprawy pokazuje to w osobnej linii.\n- Na ekranie Placu widać, ile XP klasy da trening i jaka to część poziomu klasy."
     }
   ]
 }

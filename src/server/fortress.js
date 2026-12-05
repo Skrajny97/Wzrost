@@ -56,7 +56,7 @@ export async function startTraining(context) {
   // 12.11.2026).
   if (samePeriod(state.training?.day, day)) throw new ApiError(409, 'trained_today', 'Dzisiejszy trening już był. Następny po północy.');
   if (state.training && !state.training.claimed) throw new ApiError(409, 'training_unclaimed', 'Najpierw odbierz poprzedni trening.');
-  const training = { day, startedAt: now, endsAt: now + plan.hours * HOUR, hours: plan.hours, xp: trainingXp(row.level, plan, content()), claimed: false };
+  const training = { day, startedAt: now, endsAt: now + plan.hours * HOUR, hours: plan.hours, xp: trainingXp(row.level, row.class_level, plan, content()), claimed: false };
   const result = await context.env.DB.prepare('UPDATE characters SET fortress = ?, version = version + 1 WHERE id = ? AND version = ?')
     .bind(JSON.stringify({ ...state, training }), row.id, row.version)
     .run();

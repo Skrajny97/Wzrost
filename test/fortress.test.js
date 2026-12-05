@@ -9,6 +9,7 @@ import {
   buildingTop,
   campLevels,
   campNeeds,
+  classXpToNext,
   createRng,
   effectText,
   eventChance,
@@ -31,14 +32,18 @@ import {
   scoutedCreature,
   scouting,
   simulateHunt,
+  trainingLevelShare,
   trainingPlan,
   trainingXp,
   trophyHallBonuses,
   upgradeCost,
   upgradeMinutes,
+  xpPerHour,
   xpToNext,
+  yardClassXp,
 } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
+import { say } from '../src/engine/text.js';
 
 // The newest place's stronger creatures (balance.monsters.huntCurve and
 // newestPlace, hunt-strength.test.js and newest-place.test.js) and the
@@ -112,7 +117,8 @@ describe('the Warownia', () => {
   });
 
   test('what each building gives, as the page says it', () => {
-    assert.equal(effectText(building('training-yard'), 3, content), 'Trening raz dziennie przez 3 h, za XP klasy jak z 25% wyprawy tej samej długości');
+    assert.equal(effectText(building('training-yard'), 3, content), 'Trening raz dziennie przez 3 h, za co najmniej 3% poziomu klasy, i o 3% więcej XP klasy z wypraw');
+    assert.equal(effectText(building('training-yard'), 10, content), 'Trening raz dziennie przez 10 h, za co najmniej 10% poziomu klasy, i o 10% więcej XP klasy z wypraw');
     assert.equal(effectText(building('armory'), 1, content), 'Zapisane zestawy ekwipunku: 2');
     assert.equal(effectText(building('armory'), 2, content), 'Zapisane zestawy ekwipunku: 3');
     assert.equal(effectText(building('trophy-hall'), 1, content), 'Obrażenia +0,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu');
@@ -130,19 +136,52 @@ describe('the Warownia', () => {
   test("the effects at the camp's levels, nothing before a building stands", () => {
     const none = campLevels({}, 0, content);
     assert.equal(trainingPlan(none, content), null);
+    assert.equal(yardClassXp(none, content), null);
     assert.equal(gearSetCount(none, content), 0);
     assert.equal(scouting(none, content), null);
     assert.equal(blessingPlan(none, content), null);
     assert.equal(greenhouseHours(none, content), 0);
     assert.equal(faintShare(none, content), 1);
     const levels = { ...none, 'training-yard': 4, armory: 2, watchtower: 1, 'system-altar': 3, greenhouse: 10, shrine: 4 };
-    assert.deepEqual(trainingPlan(levels, content), { hours: 4, share: 0.25 });
+    assert.deepEqual(trainingPlan(levels, content), { hours: 4, share: 0.25, levelShare: 0.04 });
+    assert.deepEqual(yardClassXp(levels, content), { level: 4, share: 0.04 });
+    // 7 levels give 7%, not 7.000000000000001%.
+    assert.deepEqual(yardClassXp({ ...levels, 'training-yard': 7 }, content), { level: 7, share: 0.07 });
     assert.equal(gearSetCount(levels, content), 3);
     assert.deepEqual(scouting(levels, content), { chances: true, track: 0 });
     assert.deepEqual(scouting({ ...levels, watchtower: 3 }, content), { chances: true, track: 0.6 });
     assert.deepEqual(blessingPlan(levels, content), { fights: 12, bonus: 0.1 });
     assert.equal(greenhouseHours(levels, content), 5);
     assert.equal(faintShare(levels, content), 0.8);
+  });
+
+  test('a training of the Plac treningowy gives 1% of a class level a level of the yard, never less than before (1493)', () => {
+    const plan = /** @type {any} */ (trainingPlan({ ...campLevels({}, 0, content), 'training-yard': 10 }, content));
+    assert.deepEqual(plan, { hours: 10, share: 0.25, levelShare: 0.1 });
+    // A class past the checkpoint of 250: a tenth of its level, much more
+    // than a quarter of 10 hours of exploring gave it.
+    const late = trainingXp(268, 290, plan, content);
+    assert.equal(late, Math.round(classXpToNext(290, content) * 0.1));
+    assert.ok(late > 4 * Math.round(xpPerHour(268, content) * 10 * 0.25));
+    assert.equal(trainingLevelShare(290, late, content), late / classXpToNext(290, content));
+    // A young class: a quarter of an exploration as long, as it was, which
+    // is more than a tenth of its level.
+    const young = trainingXp(100, 115, plan, content);
+    assert.equal(young, Math.round(xpPerHour(100, content) * 10 * 0.25));
+    assert.ok(young > Math.round(classXpToNext(115, content) * 0.1));
+  });
+
+  test("the yard's share more class XP adds to the Laboratorium's on an exploration, and the character's XP stays (1493)", () => {
+    const character = { classId: 'warrior', level: 30, xp: 0, classLevel: 30, classXp: 0 };
+    const hunt = { result: 'success', xp: 1000, seat: { classXp: 0.1 } };
+    const applied = applyHunt(character, hunt, content, { yard: { level: 5, share: 0.05 } });
+    assert.deepEqual([applied.characterXp, applied.classXpGain], [1000, 1150]);
+    assert.deepEqual(applied.yard, { level: 5, share: 0.05, xp: 50 });
+    const alone = applyHunt(character, { ...hunt, seat: null }, content, { yard: { level: 5, share: 0.05 } });
+    assert.equal(alone.classXpGain, 1050);
+    // Without the yard, nothing more and no line.
+    const plain = applyHunt(character, { ...hunt, seat: null }, content);
+    assert.deepEqual([plain.classXpGain, plain.yard], [1000, undefined]);
   });
 
   test("the Kapliczka takes 5% of a faint's XP loss off for each level (427 A)", () => {
@@ -394,11 +433,12 @@ describe('the Plac treningowy in the game', () => {
   const yard = async () => (await call('GET', '/api/character', { cookie })).data.character.camp.buildings.find((one) => one.id === 'training-yard');
   const train = () => call('POST', '/api/fortress/training', { cookie });
   const claim = () => call('POST', '/api/fortress/training/claim', { cookie });
-  const xp = trainingXp(80, { hours: 4, share: 0.25 }, content);
+  const xp = trainingXp(80, 60, { hours: 4, share: 0.25, levelShare: 0.04 }, content);
 
-  test("a training a day of an hour a level, for a quarter of an exploration's class XP, claimed when it ends (420 A)", async () => {
+  test("a training a day of an hour a level, for a quarter of an exploration's class XP at least, claimed when it ends (420 A, 1493)", async () => {
     const before = (await yard()).training;
     assert.deepEqual([before.hours, before.xp, before.canStart, before.current], [4, xp, true, null]);
+    assert.equal(before.levelShare, xp / classXpToNext(60, content));
     assert.equal((await claim()).data.error.code, 'no_training');
     const started = await train();
     assert.equal(started.status, 201);
@@ -436,6 +476,18 @@ describe('the Plac treningowy in the game', () => {
     const hunt = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 1 } });
     assert.equal(hunt.status, 201);
     assert.equal((await claim()).data.error.code, 'training_exploring');
+  });
+
+  test('every exploration gives 1% more class XP a level of the yard, as its report says (1493)', async () => {
+    const started = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 240 } });
+    assert.equal(started.status, 201, JSON.stringify(started.data));
+    await call('POST', '/api/test/skip-time', { cookie });
+    const { report } = (await call('POST', '/api/hunts/claim', { cookie })).data;
+    const gained = report.summary.xp;
+    assert.ok(gained >= 50, String(gained));
+    assert.equal(report.summary.classXp, Math.round(gained * 1.04));
+    const line = say(content.texts, 'yardClassXp', 0, { level: 4, share: 4, xp: Math.round(gained * 0.04) });
+    assert.ok(report.system.includes(line), report.system.join('\n'));
   });
 
   test('no training without the yard', async () => {

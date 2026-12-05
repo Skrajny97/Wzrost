@@ -309,7 +309,13 @@ export function effectText(building, level, content) {
   // The Strażnica gives only its first effect below `fromLevel`.
   if (effect.fromLevel && level < effect.fromLevel) return effect.startText;
   const value = (effect.base ?? 0) + effect.perLevel * level;
-  const text = effect.text.replace('{value}', shownValue(value, effect.unit, content)).replace('{hours}', `${effect.storageHours * level}\u00a0h`);
+  const text = effect.text
+    .replace('{value}', shownValue(value, effect.unit, content))
+    .replace('{hours}', `${effect.storageHours * level}\u00a0h`)
+    // The Plac treningowy's least share of a class level a training gives
+    // and its share more class XP from explorations (1493), at the level.
+    .replace('{levelShare}', shownValue((effect.levelShare ?? 0) * level, 'percent', content))
+    .replace('{huntClassXp}', shownValue((effect.huntClassXp ?? 0) * level, 'percent', content));
   if (effect.startText) return `${effect.startText}, ${text}`;
   // A building that exchanges resources (the Stół rozbiórki) adds its rate
   // at the level (the author: "Dopisz na górę info o możliwości wymiany

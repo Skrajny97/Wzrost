@@ -8,7 +8,7 @@
 
 import { herbSprite, resourceArt } from './art.js';
 import { h, icon } from './dom.js';
-import { countOf, dateTimeFormat, formatCountdown, formatHours, formatMinutes, formatNumber } from './format.js';
+import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
 import { call, costShortfall, walletEntries } from './state.js';
@@ -22,14 +22,21 @@ const tapped = (action) => (event) => withButton(event.currentTarget, action);
 // A part of a building's screen: a card with a title.
 const part = (title, ...children) => h('section', { class: 'card fortress-part', 'aria-label': title }, h('h2', { class: 'card-title', text: title }), ...children);
 
-// The Plac treningowy (420 A): "Trenuj" once a day, the training under way
+// The Plac treningowy (420 A, 1493): "Trenuj" once a day, the training under way
 // with its bar, and "Odbierz trening" once it ends. `ticks` gets its update.
 export function trainingSection(training, ticks) {
   const current = training.current;
   if (!current) {
     return part(
       t('Trening'),
-      h('p', { class: 'muted', text: t('Klon postaci trenuje {time} za Ciebie, także w czasie wyprawy, i daje {xp} XP klasy.', { time: formatHours(training.hours), xp: formatNumber(training.xp) }) }),
+      h('p', {
+        class: 'muted',
+        text: t('Klon postaci trenuje {time} za Ciebie, także w czasie wyprawy, i daje {xp} XP klasy, czyli {share} poziomu klasy.', {
+          time: formatHours(training.hours),
+          xp: formatNumber(training.xp),
+          share: `${formatDecimal(training.levelShare * 100)}%`,
+        }),
+      }),
       training.canStart
         ? h('button', { type: 'button', class: 'button button--system', text: t('Trenuj'), onClick: tapped(startTraining) })
         : h('p', { class: 'store-hint', text: t('Dzisiejszy trening już był. Następny po północy.') }),

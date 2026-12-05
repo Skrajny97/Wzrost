@@ -20,8 +20,10 @@
 // day from the second week (a quarter of the character XP of the work,
 // professions.json), and the Warownia stands from the fourth week, with the
 // Plac treningowy built a level at a time after it at the data's building
-// times (a training a day: class XP of a quarter of an exploration as long,
-// at the character's level); `--no-yard` leaves it out. No faints (the
+// times (1493: a training a day of 1% of the class's level a yard level,
+// or a quarter of an exploration as long at the character's level where
+// that is more, and 1% more class XP from the explorations a yard level);
+// `--no-yard` leaves it out. No faints (the
 // realistic player of tools/difficulty-sim.mjs with its companions hardly
 // ever faints in the newest place). The class's waits at its evolution
 // levels are left out: their XP is kept and comes after the wait.
@@ -154,8 +156,12 @@ function yardLevels(fortressDay, days, content) {
     }
     levels.push(day >= fortressDay ? level : 0);
   }
-  return { levels, share: yard.effect.share };
+  return { levels, share: yard.effect.share, levelShare: yard.effect.levelShare ?? 0, huntClassXp: yard.effect.huntClassXp ?? 0 };
 }
+
+// A share of the yard's for each of its levels, as the engine rounds it
+// (trainingPlan and yardClassXp in fortress.js).
+const yardShare = (perLevel, level) => Math.round(perLevel * level * 10000) / 10000;
 
 // Day by day: the character's and the class's levels at the end of each
 // week in `weeks`, with the hours of Kultywacja so far and, catching up, the
@@ -199,6 +205,10 @@ export function project({ variant = VARIANTS.now, cultivate = 'slot', slotHours 
   for (let day = 1; day <= days; day++) {
     // The hours of the day's Kultywacja still to come (`slotHours`).
     let slotLeft = cultivation && cultivate === 'slot' ? slotHours : 0;
+    // The yard's level today, and its share more class XP from the
+    // explorations (1493).
+    const yardLevel = yard ? training.levels[day] : 0;
+    const yardHunt = 1 + yardShare(training.huntClassXp, yardLevel);
     // Explorations of 4 hours, and what is left as a shorter one; the hours
     // of Kultywacja come out of them.
     for (let left = hours; left > 0; left -= 4) {
@@ -218,11 +228,11 @@ export function project({ variant = VARIANTS.now, cultivate = 'slot', slotHours 
       // The Kultywacja's levels: a share more character XP (applyHunt).
       const cultivationShare = 1 + engine.cultivationBonus(progress.level, content);
       char = gain(char, xp * toCharacter * cultivationShare, charToNext, maxLevel);
-      cls = gain(cls, xp * toClass, classToNext, maxLevel);
+      cls = gain(cls, xp * toClass * yardHunt, classToNext, maxLevel);
     }
-    const yardLevel = yard ? training.levels[day] : 0;
     if (yardLevel > 0) {
-      const xp = engine.trainingXp(char.level, { hours: yardLevel, share: training.share }, content);
+      const plan = { hours: yardLevel, share: training.share, levelShare: yardShare(training.levelShare, yardLevel) };
+      const xp = engine.trainingXp(char.level, cls.level, plan, content);
       if (variant.yardTo === 'character') char = gain(char, xp, charToNext, maxLevel);
       else cls = gain(cls, xp * classShare(char.level, cls.level), classToNext, maxLevel);
     }

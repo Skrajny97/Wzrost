@@ -145,8 +145,8 @@
   },
   "training-yard": {
     "name": "Training Yard",
-    "description": "Packed earth, straw dummies and a rack of blunt weapons. The System generates a clone of you that trains in your place. Once a day it gives Class XP for training that runs on its own, even during an exploration.",
-    "effect": { "text": "Training once a day for {value}, for Class XP as from 25% of an exploration of the same length" }
+    "description": "Packed earth, straw dummies and a rack of blunt weapons. The System generates a clone of you that trains in your place. Once a day it gives Class XP for training that runs on its own, even during an exploration. On top of that, every exploration gives more Class XP.",
+    "effect": { "text": "Training once a day for {value}, for at least {levelShare} of a class level, and {huntClassXp} more Class XP from explorations" }
   },
   "armory": {
     "name": "Armoury",

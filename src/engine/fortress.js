@@ -11,7 +11,7 @@ import { buildingLevel, campLevel } from './camp.js';
 import { eventChance } from './events.js';
 import { explorationPace, withRareOdds } from './hunt.js';
 import { herbsPerHour } from './professions.js';
-import { xpPerHour } from './progression.js';
+import { classXpToNext, xpPerHour } from './progression.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Building A building (data/buildings.json, or camp.json's fortress). */
@@ -193,17 +193,47 @@ export function addBonuses(...maps) {
   return sum;
 }
 
-// The Plac treningowy (420 A): a training a day of an hour for each level,
-// for `share` of the class XP an exploration as long gives.
+/** @typedef {{ hours: number, share: number, levelShare: number }} TrainingPlan */
+
+// A share of the Plac treningowy's for each of its levels, rounded so that
+// 7 levels of 1% make 7%, not 7.000000000000001%.
+/**
+ * @param {number} perLevel
+ * @param {number} level
+ */
+const yardShare = (perLevel, level) => Math.round(perLevel * level * 10000) / 10000;
+
+// The Plac treningowy (420 A, 1493): a training a day of an hour for each
+// level, for at least `levelShare` of the XP the class's level needs (the
+// author's note to 1493 B, 5.12.2026: „Niech daje 1% do 10% co lvl Placu
+// i do tego 1%-10% XP klasy więcej z wypraw”), 1% a level, and never less
+// than `share` of the class XP an exploration as long gives, as it gave
+// before (trainingXp).
 /**
  * @param {Levels} levels
  * @param {Content} content
- * @returns {{ hours: number, share: number } | null}
+ * @returns {TrainingPlan | null}
  */
 export function trainingPlan(levels, content) {
-  const { value, building } = fortressEffect(levels, 'training', content);
+  const { value, level, building } = fortressEffect(levels, 'training', content);
+  if (value <= 0) return null;
   // A value only comes with a building.
-  return value > 0 ? { hours: value, share: /** @type {Building} */ (building).effect.share } : null;
+  const { effect } = /** @type {Building} */ (building);
+  return { hours: value, share: effect.share, levelShare: yardShare(effect.levelShare ?? 0, level) };
+}
+
+// The Plac treningowy's second effect (1493): every exploration gives
+// `huntClassXp` more class XP for each of its levels, as the report's line
+// says (applyHunt), or null without the yard.
+/**
+ * @param {Levels} levels
+ * @param {Content} content
+ * @returns {{ level: number, share: number } | null}
+ */
+export function yardClassXp(levels, content) {
+  const { level, building } = fortressEffect(levels, 'training', content);
+  const share = level > 0 ? yardShare(building?.effect.huntClassXp ?? 0, level) : 0;
+  return share > 0 ? { level, share } : null;
 }
 
 // The Zbrojownia (421 A): how many gear sets the character keeps.
@@ -248,15 +278,29 @@ export function blessingPlan(levels, content) {
  */
 export const greenhouseHours = (levels, content) => fortressEffect(levels, 'greenhouse', content).value;
 
-// The class XP of a training of the Plac treningowy: `share` of what an
-// exploration as long gives at the character's level (xpPerHour).
+// The class XP of a training of the Plac treningowy (1493): `levelShare`
+// of the XP the class's level needs (classXpToNext), or `share` of what an
+// exploration as long gives at the character's level (xpPerHour) where that
+// is more, as for a young class: no training gives less than before.
 /**
  * @param {number} level
- * @param {{ hours: number, share: number }} plan
+ * @param {number} classLevel
+ * @param {TrainingPlan} plan
  * @param {Content} content
  * @returns {number}
  */
-export const trainingXp = (level, plan, content) => Math.round(xpPerHour(level, content) * plan.hours * plan.share);
+export const trainingXp = (level, classLevel, plan, content) =>
+  Math.max(Math.round(classXpToNext(classLevel, content) * plan.levelShare), Math.round(xpPerHour(level, content) * plan.hours * plan.share));
+
+// The share of a class level a training of `xp` is, as the yard's page says
+// it: "czyli 10% poziomu klasy" (1493).
+/**
+ * @param {number} classLevel
+ * @param {number} xp
+ * @param {Content} content
+ * @returns {number}
+ */
+export const trainingLevelShare = (classLevel, xp, content) => xp / classXpToNext(classLevel, content);
 
 // The Strażnica's chances for an exploration of `minutes` in `area`, as
 // shares: of at least one elite, of at least one champion (where one lives)
