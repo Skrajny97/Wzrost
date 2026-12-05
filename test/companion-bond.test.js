@@ -211,6 +211,33 @@ describe('talks with a companion through the API', () => {
     assert.deepEqual(hired.bond.next, { name: named(1), points: standings[1].points });
   });
 
+  // „Porozmawiaj ze wszystkimi” (1491 B, 5.12.2026): a talk with each
+  // companion not talked to today, the same as one by one.
+  test('"Porozmawiaj ze wszystkimi": one talk with each companion not talked to today, refused once all have talked', async () => {
+    const candidates = (await settlement()).companions.candidates;
+    assert.ok(candidates.length >= 2);
+    for (const one of candidates.slice(0, 2)) assert.equal((await call('POST', '/api/settlement/hire', { cookie, body: { candidateId: one.id } })).status, 200);
+    const [first, second] = candidates;
+    // The first talked to by itself already.
+    assert.equal((await call('POST', '/api/settlement/talk', { cookie, body: { companionId: first.id } })).status, 200);
+    const all = await call('POST', '/api/settlement/talk-all', { cookie });
+    assert.equal(all.status, 200, JSON.stringify(all.data));
+    assert.deepEqual(
+      all.data.talks.map((one) => one.companionId),
+      [second.id],
+    );
+    assert.equal(typeof all.data.talks[0].talk.text, 'string');
+    const hired = all.data.settlement.companions.hired;
+    assert.deepEqual(
+      hired.map((one) => [one.bond.talked, one.bond.points]),
+      [
+        [true, tuning.relation.talk],
+        [true, tuning.relation.talk],
+      ],
+    );
+    assert.equal((await call('POST', '/api/settlement/talk-all', { cookie })).data.error.code, 'talked');
+  });
+
   // The Walka screen asks for the threat again when its key changes
   // (buildKey in screens/combat.js), and the companions who would go along
   // fight in it: the character view marks them (the code review,

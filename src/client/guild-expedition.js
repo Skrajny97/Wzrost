@@ -22,6 +22,7 @@
 
 import { createArena } from './arena.js';
 import { itemSprite, monsterSprite } from './art.js';
+import { bulkSheet, repeated } from './bulk.js';
 import { checkGuildTodo } from './chat-news.js';
 import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
@@ -99,10 +100,12 @@ export function mountGuildExpedition(container) {
   }
 
   // The words of the last attack: what it took off the bar, its bonuses,
-  // what a podcięcie leaves for the others, and the fall.
-  const attackText = (attack, texts, strike) =>
+  // what a podcięcie leaves for the others, and the fall. In a bulk
+  // action's summary each attack's line opens with `lead` („Twój atak
+  // zabrał…”, texts.bulkAttack) instead.
+  const attackText = (attack, texts, strike, lead = texts.lastAttack) =>
     [
-      filled(texts.lastAttack, { damage: formatNumber(attack.damage) }),
+      filled(lead, { damage: formatNumber(attack.damage) }),
       attack.boostsText,
       attack.kind === 'undercut' && strike?.texts.undercut.undercutDone,
       attack.fell && (attack.last ? texts.fellLast : texts.fell),
@@ -128,6 +131,47 @@ export function mountGuildExpedition(container) {
     // The guardian's fall and a card of Talia Systemu the fight left (903).
     const said = [answer.attack.fell && (answer.attack.last ? texts.fellLast : texts.fell), ...(answer.cards ?? []).map((card) => card.text)].filter(Boolean);
     if (said.length > 0) toast(said.join(' '));
+  }
+
+  // „Atakuj {count} razy” (1491 B): the attacks left today one after
+  // another, each a Cios or each a Podcięcie (`kind`), as so many taps
+  // would, until the guardian falls; their fights never play by
+  // themselves, and one sheet sums them up (bulk.js), with the cards of
+  // Talia Systemu they left.
+  async function attackMany(kind) {
+    let answer = null;
+    const cards = [];
+    const { done, error } = await repeated(
+      view.attacks.left,
+      async () => {
+        answer = await call('POST', '/api/guild/expedition/attack', { kind });
+        cards.push(...(answer.cards ?? []).map((one) => one.text));
+        return answer.attack;
+      },
+      (attack) => !attack.fell,
+    );
+    checkGuildTodo({ now: true });
+    if (answer) {
+      last = answer.attack;
+      opened = null;
+      show(answer);
+    }
+    if (done.length === 0) {
+      if (error) throw error;
+      return;
+    }
+    const { texts, strike } = answer;
+    const damage = done.reduce((sum, attack) => sum + attack.damage, 0);
+    bulkSheet({
+      title: t('Ataki na strażnika'),
+      rows: done.map((attack) => {
+        const words = attackText(attack, texts, strike, texts.bulkAttack);
+        return { text: words, fight: attack.fight, fightTitle: texts.fightTitle, fightText: words };
+      }),
+      total: t('Razem: {damage} HP.', { damage: formatNumber(damage) }),
+      notes: cards,
+      error,
+    });
   }
 
   async function claim(week, stage) {
@@ -255,7 +299,7 @@ export function mountGuildExpedition(container) {
             strike && undercutsPart(strike),
             h('p', { class: 'guild-beast-attacks', text: [filled(texts.attacksLeft, { left: attacks.left, perDay: attacks.perDay }), attacks.left === 0 && texts.newAttacks].filter(Boolean).join('. ') }),
             strike
-              ? attackChoice(strike, { disabled, onAttack: attack })
+              ? attackChoice(strike, { disabled, onAttack: attack, bulk: { left: attacks.left, onAttack: attackMany } })
               : h('button', {
                   type: 'button',
                   class: 'button button--system',

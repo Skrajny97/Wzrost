@@ -49,7 +49,7 @@ import { getGuildChest, putGoodsInGuildChest, putInGuildChest, takeFromGuildChes
 import { getGuildWar, getGuildWarBattle, getGuildWarMatchBattles, settleWars, testGuildWar } from './guild-wars.js';
 import { donateToGuildSeat, getGuildSeat, preferGuildSeat } from './guild-seat.js';
 import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
-import { donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, settleSieges } from './guild-siege.js';
+import { donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, setSiegeRepeat, settleSieges } from './guild-siege.js';
 import { donateToLaboratory, getGuildLaboratory, preferInLaboratory } from './guild-lab.js';
 import { claimFameChest, getGuildFameChest } from './guild-fame-chest.js';
 import { getGuildHelp, helpGuildAll, helpGuildMember } from './guild-help.js';
@@ -142,7 +142,7 @@ import { enterTrialHall } from './trial-hall.js';
 import { arenaFight, claimArenaReward, getArena, getArenaDefence, rerollArenaRivals } from './pvp-arena.js';
 import { claimCardArenaReward, getCardArena, playCardArenaTurn, quickCardArena, redrawCardArena, rerollCardArena, startCardArenaMatch, surrenderCardArena } from './card-arena.js';
 import { ascendAtEnchantress } from './ascension.js';
-import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithCompanion, deliverSettlementOrder, dismissCompanion, equipCompanion, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
+import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, deliverSettlementOrder, dismissCompanion, equipCompanion, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
@@ -398,6 +398,7 @@ const routes = [
   ['POST', '/api/settlement/residents/gift', giveToResident],
   ['POST', '/api/settlement/residents/present', claimResidentPresent],
   ['POST', '/api/settlement/talk', talkWithCompanion],
+  ['POST', '/api/settlement/talk-all', talkWithAll],
   ['POST', '/api/settlement/imbue', imbueAtEnchantress],
   ['POST', '/api/settlement/stars', ascendAtEnchantress],
   ['POST', '/api/settlement/forge/scrolls', buyScrolls],
@@ -523,6 +524,7 @@ const routes = [
   ['POST', '/api/guild/laboratory/prefer', preferInLaboratory],
   ['GET', '/api/guild/siege', getGuildSiege],
   ['POST', '/api/guild/siege/order', giveSiegeOrder],
+  ['POST', '/api/guild/siege/repeat', setSiegeRepeat],
   ['POST', '/api/guild/siege/donate', donateToSiege],
   ['POST', '/api/guild/siege/champions', setSiegeChampions],
   ['GET', '/api/guild/siege/replay', getSiegeReplay],

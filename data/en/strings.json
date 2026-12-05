@@ -3928,5 +3928,17 @@
   "Szybko o {gold} zł": "Quick for {gold} gold",
   "Szybki trening": "Quick training",
   "„Szybko” i „Szybki trening”: gra rozegra partię za Ciebie od razu, Twoją talią, kartą bohatera i kartami efektów. Nagrody są takie same jak za grę ręczną.": "“Quick” and “Quick training”: the game plays the match for you at once, with your deck, hero card and effect cards. The rewards are the same as for a match played by hand.",
-  "runda|rundy|rund": "round|rounds"
+  "runda|rundy|rund": "round|rounds",
+  "Walcz {count} razy": "Fight {count} times",
+  "Za każdym razem gra wybierze rywala o najniższym poziomie.": "Each time the game picks the rival of the lowest level.",
+  "Walki na Arenie": "Arena fights",
+  "Wróć do podsumowania": "Back to the summary",
+  "Ataki na bossa": "Attacks on the boss",
+  "Razem: {damage} HP.": "Total: {damage} HP.",
+  "Atakuj {count} razy": "Attack {count} times",
+  "Atakuj {count} razy:": "Attack {count} times:",
+  "Ataki na Bestię": "Attacks on the Beast",
+  "Ataki na strażnika": "Attacks on the guardian",
+  "Rozmowy w Kwaterach": "Talks in the Quarters",
+  "Porozmawiaj ze wszystkimi ({count})": "Talk to everyone ({count})"
 }

@@ -165,7 +165,7 @@ async function drawSieges(db, now) {
           )
           .bind(week.key, pair.phase, attacker.id, attacker.name, attacker.tag, defender.id, defender.name, defender.tag, `${seed}:${index}`, phase.startsAt, phase.turns, sections, now);
       }),
-      ...['guild_siege_orders', 'guild_siege_machines', 'guild_siege_champions', 'guild_siege_turns', 'guild_siege_fights', 'guild_siege_chests'].map((table) =>
+      ...['guild_siege_orders', 'guild_siege_repeats', 'guild_siege_machines', 'guild_siege_champions', 'guild_siege_turns', 'guild_siege_fights', 'guild_siege_chests'].map((table) =>
         db.prepare(`DELETE FROM ${table} WHERE siege_id IN (${old})`).bind(previous),
       ),
       db.prepare('DELETE FROM guild_siege_results WHERE week < ?').bind(previous),
@@ -238,6 +238,8 @@ async function resolveTurn(db, siege, turn, now) {
   let results;
   let after = { sections, ring: siege.ring };
   let end = null;
+  // The orders given again for the next turn (repeatedOrders).
+  let repeated = [];
   if (siege.ring < hallRing(polish)) {
     const { results: built } = await db.prepare('SELECT machine FROM guild_siege_machines WHERE siege_id = ? AND ready_at IS NOT NULL AND ready_at <= ?').bind(siege.id, siegeTurnEnd({ startsAt: siege.starts_at }, turn, polish)).all();
     const ready = new Set(built.map((row) => row.machine));
@@ -268,6 +270,18 @@ async function resolveTurn(db, siege, turn, now) {
     };
     after = { sections: outcome.sections, ring: outcome.ring };
     if (last) end = { result: 'held', taken: outcome.ring - 1 };
+    // „Powtarzaj mój rozkaz” (1491 B): the orders of those who want them
+    // repeated, given again for the next turn, while its ring has orders.
+    if (!end && after.ring < hallRing(polish)) {
+      const { results: repeats } = await db.prepare('SELECT character_id, at FROM guild_siege_repeats WHERE siege_id = ?').bind(siege.id).all();
+      head.push(
+        assertion(db, "(SELECT COUNT(*) || ':' || COALESCE(SUM(at), 0) FROM guild_siege_repeats WHERE siege_id = ?) = ?", [
+          siege.id,
+          `${repeats.length}:${repeats.reduce((sum, row) => sum + row.at, 0)}`,
+        ]),
+      );
+      repeated = repeatedOrders(orders, new Set(repeats.map((row) => row.character_id)), after, polish);
+    }
   } else {
     const { results: saved } = await db.prepare('SELECT guild_id, champions, set_at FROM guild_siege_champions WHERE siege_id = ?').bind(siege.id).all();
     head.push(
@@ -330,12 +344,46 @@ async function resolveTurn(db, siege, turn, now) {
       .prepare('UPDATE guild_sieges SET turn = ?, ring = ?, sections = ?, result = ?, rings_taken = ?, ended_at = ? WHERE id = ?')
       .bind(turn, after.ring, JSON.stringify(after.sections), end?.result ?? null, end?.taken ?? null, end ? now : null, siege.id),
     ...(end ? await endStatements(db, siege, end.taken, rows, results, now) : []),
+    ...repeated.flatMap((order) => orderStatements(db, siege, turn + 1, order, now)),
   ];
   try {
     await db.batch(statements);
   } catch (error) {
     if (!lost(error)) throw error;
   }
+}
+
+// The orders of a turn given again for the next (1491 B, „Powtarzaj mój
+// rozkaz”): those of the members in `who` whose section still stands in
+// the ring under attack after the turn (`after`), each as given, a
+// scouting seeing then the rival's orders given again with them.
+function repeatedOrders(orders, who, after, polish) {
+  const open = new Set(siegeRules(polish).rings[after.ring - 1]?.sections ?? []);
+  const kept = orders.filter((row) => who.has(row.character_id) && open.has(row.section) && (after.sections[row.section] ?? 100) > 0);
+  return kept.map((row) => ({
+    characterId: row.character_id,
+    guildId: row.guild_id,
+    side: row.side,
+    section: row.section,
+    way: row.way,
+    seen: row.way === SCOUT ? scoutCount(kept.filter((one) => one.side === other(row.side)), other(row.side), row.section, polish) : null,
+  }));
+}
+
+// An order of a member for a turn, in place of one given before in it: the
+// statements that save it, its first of the turn counted for the
+// achievements (achievements.js, from 0.6.26), one changed later in it no
+// more.
+function orderStatements(db, siege, turn, order, now) {
+  return [
+    ...featGains(db, order.characterId, { siegeOrders: 1 }, { sql: 'NOT EXISTS (SELECT 1 FROM guild_siege_orders WHERE siege_id = ? AND turn = ? AND character_id = ?)', binds: [siege.id, turn, order.characterId] }),
+    db
+      .prepare(
+        `INSERT INTO guild_siege_orders (siege_id, turn, character_id, guild_id, side, section, way, seen, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (siege_id, turn, character_id) DO UPDATE SET guild_id = excluded.guild_id, side = excluded.side, section = excluded.section, way = excluded.way, seen = excluded.seen, at = excluded.at`,
+      )
+      .bind(siege.id, turn, order.characterId, order.guildId, order.side, order.section, order.way, order.seen, now),
+  ];
 }
 
 // What a siege's end brings (siegeRewards, 1381 A): for each guild a row
@@ -534,12 +582,13 @@ async function sideView(db, siege, side, guild, members, viewer, now) {
   const state = ended ? 'ended' : clock.number === 0 ? 'waiting' : clock.number > siege.turns ? 'ended' : 'going';
   const current = state === 'going' ? clock.number : null;
   const durability = JSON.parse(siege.sections);
-  const [orders, lastOrders, turnRow, machineRows, championRow] = await db.batch([
+  const [orders, lastOrders, turnRow, machineRows, championRow, repeatRow] = await db.batch([
     db.prepare('SELECT * FROM guild_siege_orders WHERE siege_id = ? AND turn = ? AND guild_id = ?').bind(siege.id, current ?? -1, guild.id),
     db.prepare('SELECT * FROM guild_siege_orders WHERE siege_id = ? AND turn = ? AND character_id = ?').bind(siege.id, siege.turn, viewer.id),
     db.prepare('SELECT turn, ring, results FROM guild_siege_turns WHERE siege_id = ? AND turn = ?').bind(siege.id, siege.turn),
     db.prepare('SELECT machine, collected, ready_at FROM guild_siege_machines WHERE siege_id = ? AND guild_id = ?').bind(siege.id, guild.id),
     db.prepare('SELECT champions FROM guild_siege_champions WHERE siege_id = ? AND guild_id = ?').bind(siege.id, guild.id),
+    db.prepare('SELECT 1 AS one FROM guild_siege_repeats WHERE siege_id = ? AND character_id = ?').bind(siege.id, viewer.id),
   ]);
   const byCharacter = new Map(orders.results.map((row) => [row.character_id, row]));
   const tally = {};
@@ -571,6 +620,9 @@ async function sideView(db, siege, side, guild, members, viewer, now) {
     ),
     strength: orderBase(viewer.level, game),
     order: own && !hallReached ? { section: own.section, way: own.way } : null,
+    // „Powtarzaj mój rozkaz” (1491 B): whether the character's order comes
+    // back by itself in each next turn.
+    repeat: repeatRow.results.length > 0,
     orders: {
       given: members.filter((member) => byCharacter.has(member.id)).length,
       of: members.length,
@@ -759,20 +811,67 @@ export async function giveSiegeOrder(context) {
     [
       stillMember(db, player.row.id, guild.id),
       stillGoing(db, siege, turn),
-      // The turn's first order counts for the achievements (achievements.js,
-      // from 0.6.26); one changed later in the turn, no more.
-      ...featGains(db, player.row.id, { siegeOrders: 1 }, { sql: 'NOT EXISTS (SELECT 1 FROM guild_siege_orders WHERE siege_id = ? AND turn = ? AND character_id = ?)', binds: [siege.id, turn, player.row.id] }),
-      db
-        .prepare(
-          `INSERT INTO guild_siege_orders (siege_id, turn, character_id, guild_id, side, section, way, seen, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT (siege_id, turn, character_id) DO UPDATE SET guild_id = excluded.guild_id, side = excluded.side, section = excluded.section, way = excluded.way, seen = excluded.seen, at = excluded.at`,
-        )
-        .bind(siege.id, turn, player.row.id, guild.id, side, section.id, way.id, seen, now),
+      ...orderStatements(db, siege, turn, { characterId: player.row.id, guildId: guild.id, side, section: section.id, way: way.id, seen }, now),
     ],
     changed,
   );
   const answer = await siegeAnswer(db, guild, player.row, now);
   return json({ ...answer, side, text: filled(rule.texts.sheet.sent, { order: filled(rule.texts.order.given, { way: way.name, section: section.name }) }) });
+}
+
+// POST /api/guild/siege/repeat { side, repeat }: „Powtarzaj mój rozkaz”
+// (1491 B, the author's choice, 5.12.2026) on or off for the character in
+// its guild's siege of `side` going on. While on, its order of each turn is
+// given again for the next at the turn's end (resolveTurn) where its section
+// still stands in the ring under attack, until it is changed or the
+// repeating turned off. Turned on in a turn without its order, its last
+// order of the siege is given at once, where its section still stands.
+// None at the Sala Narad, which takes no orders. Answered with the siege.
+export async function setSiegeRepeat(context) {
+  requireBoard();
+  const { player, guild, db } = await requireMember(context, memberErrors());
+  const body = await readJson(context.request);
+  const rule = rules();
+  const side = body.side === 'defend' ? 'defend' : 'attack';
+  const repeat = body.repeat === true;
+  const now = context.now;
+  await settleFor(db, guild, now);
+  const { siege, turn } = await goingSiege(db, guild, side, now);
+  if (siege.ring >= hallRing(content())) throw new ApiError(409, 'hall', rule.texts.hall.lead);
+  const words = rule.texts.order;
+  const statements = [stillMember(db, player.row.id, guild.id), stillGoing(db, siege, turn)];
+  let text = words.repeatOff;
+  if (repeat) {
+    text = words.repeatOn;
+    statements.push(
+      db
+        .prepare('INSERT INTO guild_siege_repeats (siege_id, character_id, at) VALUES (?, ?, ?) ON CONFLICT (siege_id, character_id) DO UPDATE SET at = excluded.at')
+        .bind(siege.id, player.row.id, now),
+    );
+    const [own, last] = await db.batch([
+      db.prepare('SELECT 1 FROM guild_siege_orders WHERE siege_id = ? AND turn = ? AND character_id = ?').bind(siege.id, turn, player.row.id),
+      db.prepare('SELECT * FROM guild_siege_orders WHERE siege_id = ? AND turn < ? AND character_id = ? AND side = ? ORDER BY turn DESC LIMIT 1').bind(siege.id, turn, player.row.id, side),
+    ]);
+    const before = last.results[0];
+    const standing = before && rule.rings[siege.ring - 1].sections.includes(before.section) && (JSON.parse(siege.sections)[before.section] ?? 100) > 0;
+    if (own.results.length === 0 && standing) {
+      let seen = null;
+      if (before.way === SCOUT) {
+        const { results } = await db.prepare('SELECT section, way FROM guild_siege_orders WHERE siege_id = ? AND turn = ? AND side = ?').bind(siege.id, turn, other(side)).all();
+        seen = scoutCount(results, other(side), before.section, content());
+      }
+      statements.push(
+        // Still none of this turn: a tap in another tab gives no second.
+        assertion(db, 'NOT EXISTS (SELECT 1 FROM guild_siege_orders WHERE siege_id = ? AND turn = ? AND character_id = ?)', [siege.id, turn, player.row.id]),
+        ...orderStatements(db, siege, turn, { characterId: player.row.id, guildId: guild.id, side, section: before.section, way: before.way, seen }, now),
+      );
+      const way = [...rule.ways[side], ...rule.ways.both].find((one) => one.id === before.way);
+      const section = rule.sections.find((one) => one.id === before.section);
+      text = filled(words.repeatGiven, { order: filled(words.given, { way: way?.name ?? before.way, section: section?.name ?? before.section }) });
+    }
+  } else statements.push(db.prepare('DELETE FROM guild_siege_repeats WHERE siege_id = ? AND character_id = ?').bind(siege.id, player.row.id));
+  await atomically(db, statements, changed);
+  return json({ ...(await siegeAnswer(db, guild, player.row, now)), side, text });
 }
 
 // POST /api/guild/siege/champions { side, champions: [id, …] }: the guild's

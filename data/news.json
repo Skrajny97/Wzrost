@@ -2355,6 +2355,11 @@
       "id": "0.6.47",
       "title": "Wersja 0.6.47",
       "body": "- Karty: „Szybka partia”. U Szczęsnego i przy stołach mieszkańców Osady są nowe przyciski „Szybko o … zł” i „Szybki trening”, a na Arenie, w zakładce Karty, przy każdym rywalu jest „Szybka partia”. Gra rozgrywa wtedy od razu całą partię Twoją talią: wykłada karty przeciw kartom rywala, a kartę bohatera i karty efektów zagrywa wtedy, gdy się opłaca.\n- W rozpoczętej partii jest „Dokończ szybko”: gra rozegra za Ciebie resztę partii.\n- Nagrody, stawki i dzienne limity są takie same jak za grę ręczną. Po szybkiej partii widać stół po ostatniej rundzie i przebieg partii runda po rundzie.\n- Na telefonie pasek na dole stołu Areny ma teraz tylko „Walcz”, jak u Szczęsnego. „Dokończ szybko” i „Poddaj partię” są pod nim."
+    },
+    {
+      "id": "0.6.48",
+      "title": "Wersja 0.6.48",
+      "body": "- Mniej stukania przy codziennych sprawach. Na Arenie jest „Walcz 5 razy”: gra stoczy po kolei wszystkie dzisiejsze walki, za każdym razem z rywalem o najniższym poziomie.\n- Przy Postrachu Krainy jest „Atakuj 3 razy”, a przy Bestii Gildii i strażniku Wyprawy rząd „Atakuj 3 razy:” z Ciosem i Podcięciem. Seria kończy się wcześniej, gdy boss, Bestia albo strażnik padnie.\n- W Kwaterach jest „Porozmawiaj ze wszystkimi”: jedna rozmowa z każdym towarzyszem, który dziś czeka na rozmowę.\n- Po każdej serii dostajesz jedno podsumowanie. Walki nie odtwarzają się same: każdą możesz obejrzeć przyciskiem „Obejrzyj walkę”.\n- W oblężeniu jest przełącznik „Powtarzaj mój rozkaz”. Gdy jest włączony, Twój rozkaz wraca sam w każdej kolejnej turze, dopóki go nie zmienisz. Gdy jego odcinek padnie, wydaj nowy.\n- Na najwęższych telefonach (320 px) górny pasek mieści się już w ekranie."
     }
   ]
 }
