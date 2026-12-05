@@ -351,6 +351,37 @@ export function mountGuildSiege(container) {
     );
   }
 
+  // „Powtarzaj mój rozkaz” (1491 B, the author's choice, 5.12.2026): a
+  // switch under the order; while on, the order of each turn comes back by
+  // itself in the next (the server's resolveTurn), until changed or the
+  // switch turned off. Turned on without an order this turn, the last one
+  // comes back at once.
+  function repeatRow() {
+    const siege = now();
+    const words = view.texts.order;
+    if (!words.repeat) return null;
+    return h(
+      'div',
+      { class: 'siege-repeat', 'data-guide': 'siege-repeat' },
+      h('span', { class: 'siege-repeat-text' }, h('strong', { id: 'siege-repeat-label', text: words.repeat }), h('span', { class: 'muted', id: 'siege-repeat-hint', text: words.repeatHint })),
+      h('button', {
+        type: 'button',
+        class: 'toggle siege-repeat-switch',
+        role: 'switch',
+        'aria-checked': String(Boolean(siege.repeat)),
+        'aria-labelledby': 'siege-repeat-label',
+        'aria-describedby': 'siege-repeat-hint',
+        text: siege.repeat ? t('Włączone') : t('Wyłączone'),
+        onClick: (event) =>
+          withButton(event.currentTarget, async () => {
+            const answer = await call('POST', '/api/guild/siege/repeat', { side, repeat: !siege.repeat });
+            show(answer);
+            if (answer.text) toast(answer.text);
+          }),
+      }),
+    );
+  }
+
   function orderCard() {
     const siege = now();
     if (siege.state === 'waiting') return waitingCard();
@@ -364,6 +395,7 @@ export function mountGuildSiege(container) {
         h('h2', { class: 'card-title', id: 'siege-order-title', text: texts.order.title }),
         h('p', { class: 'siege-order-none', text: texts.order.none }),
         h('button', { type: 'button', class: 'button button--system siege-give', 'data-guide': 'siege-give', onClick: () => orderSheet() }, icon(side === 'attack' ? 'swords' : 'shield', { size: 22 }), texts.order.give),
+        repeatRow(),
         h('p', { class: 'muted siege-order-note', text: texts.order.lost }),
         ownClash(),
       );
@@ -387,6 +419,7 @@ export function mountGuildSiege(container) {
         ),
         h('button', { type: 'button', class: 'button button--world button--small siege-change', onClick: () => orderSheet(order.section, order.way) }, texts.order.change),
       ),
+      repeatRow(),
       h('p', { class: 'muted siege-order-note', text: texts.order.hidden }),
       ownClash(),
     );

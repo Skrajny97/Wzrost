@@ -1880,6 +1880,10 @@
     "0.6.47": {
       "title": "Version 0.6.47",
       "body": "- Cards: “Quick match”. Szczęsny's tables and the Settlement residents' tables have new “Quick for … gold” and “Quick training” buttons, and in the Arena's Cards tab every rival has “Quick match”. The game then plays the whole match at once with your deck: it lays your cards against the rival's and plays your hero card and effect cards when they pay off.\n- A match already begun has “Finish quickly”: the game plays the rest of it for you.\n- Rewards, stakes and daily limits are the same as for a match played by hand. After a quick match you see the table after the last round and the match round by round.\n- On a phone, the bar at the bottom of the Arena's table now holds only “Fight”, as at Szczęsny's. “Finish quickly” and “Give up the match” are under it."
+    },
+    "0.6.48": {
+      "title": "Version 0.6.48",
+      "body": "- Less tapping for the daily chores. The Arena has “Fight 5 times”: the game fights all of today's fights one after another, each time against the rival of the lowest level.\n- The World Boss has “Attack 3 times”, and the Guild Beast and the Expedition's guardian have an “Attack 3 times:” row with Strike and Hamstring. The series ends early when the boss, the Beast or the guardian falls.\n- The Quarters have “Talk to everyone”: one talk with each companion waiting for one today.\n- After each series you get one summary. The fights don't play by themselves: you can watch each with “Watch the fight”.\n- In a siege there is a “Repeat my order” switch. While it's on, your order comes back by itself in each next turn until you change it. When its section falls, give a new one.\n- On the narrowest phones (320 px) the top bar now fits the screen."
     }
   }
 }

@@ -1708,6 +1708,40 @@ export async function talkWithCompanion(context) {
   });
 }
 
+// „Porozmawiaj ze wszystkimi” in the Kwatery (1491 B, the author's choice,
+// 5.12.2026, at a player's proposal to make the daily tasks take less
+// time): a talk with each companion not talked to today, each as
+// talkWithCompanion's (its own day's line, the same as a talk one by one),
+// all saved at once over the character as read, so two taps talk once.
+// Answered with each talk, by the companions' order in the Kwatery.
+export async function talkWithAll(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  const stored = settlementOf(row);
+  const hired = stored.companions ?? [];
+  const week = weekFor(row, context.now);
+  const talks = [];
+  const companions = hired.map((companion) => {
+    if (talkedToday(companion, context.now, content())) return companion;
+    const { talk, companion: after } = talkWith(companion, { seed: `${row.id}:settlement`, now: context.now, week }, content());
+    talks.push({ companionId: companion.id, talk });
+    return after;
+  });
+  if (talks.length === 0) throw new ApiError(409, 'talked', 'Na dziś wystarczy. Porozmawiacie jutro.');
+  const next = { ...stored, companions };
+  const result = await context.env.DB.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?')
+    .bind(JSON.stringify(next), row.id, row.version)
+    .run();
+  if (result.meta.changes !== 1) throw changed();
+  const loaded = await loadPlayer(context.env.DB, session.userId);
+  return json({
+    talks,
+    settlement: settlementView(loaded, next, settlementBoard(loaded.row, next, context.now), context.now),
+    character: characterView(loaded, context.now),
+  });
+}
+
 // The rerolls of a board's dice for the page: the day's and those left.
 const rerollsView = ({ daily, left }) => ({ daily, left });
 

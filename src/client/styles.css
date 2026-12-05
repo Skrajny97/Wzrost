@@ -21724,11 +21724,38 @@ button.tcard-slot {
   }
 
   .camp-button {
-    min-width: 30px;
+    min-width: 28px;
   }
 
   .topbar-right .icon-button {
+    width: 28px;
+  }
+
+  /* With the narrator, the Sklep Systemu and a purse in millions the row
+     reached 18 px past its frame at 320 px (5.12.2026, the page 2 px wider
+     than the screen): the round buttons a little smaller. */
+  .topbar-row {
+    gap: 3px;
+  }
+
+  .topbar-middle {
+    gap: 2px;
+  }
+
+  .quest-button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .system-shop {
     width: 30px;
+    height: 30px;
+  }
+
+  .narrator-face {
+    width: 28px;
+    height: 28px;
+    object-position: -32px -8px;
   }
 }
 
@@ -36540,4 +36567,248 @@ button.siege-tag {
   height: 26px;
   image-rendering: pixelated;
   filter: drop-shadow(0 1px 0 rgba(13, 17, 11, 0.9));
+}
+
+/* The bulk buttons (1491 B, bulk.js): „Walcz 5 razy” under the Arena's
+   rivals, „Atakuj 3 razy” under the Postrach Krainy's "Atakuj" and under
+   the Cios and the Podcięcie of the Bestia and the strażnik, „Porozmawiaj
+   ze wszystkimi” over the Kwatery's cards; and the sheet that sums each
+   up, one line a fight or a talk. */
+.pvp-arena-bulk {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  text-align: center;
+}
+
+.pvp-arena-bulk p {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.pvp-arena-bulk-button,
+.quarters-talk-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.pvp-arena-bulk-button span,
+.quarters-talk-all span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.world-boss-bulk {
+  width: 100%;
+  margin-top: 6px;
+}
+
+@media (min-width: 900px) {
+  .world-boss-bulk {
+    width: auto;
+    align-self: flex-start;
+    min-width: 220px;
+  }
+}
+
+.guild-strike-bulk {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  grid-column: 1 / -1;
+  padding-top: 8px;
+  border-top: 1px solid var(--bark-line);
+}
+
+.guild-strike-bulk-label {
+  font-weight: 600;
+}
+
+.guild-strike-bulk-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bulk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bulk-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--bg-deep);
+}
+
+.bulk-row--win {
+  border-color: rgba(167, 196, 127, 0.55);
+}
+
+.bulk-row--loss {
+  border-color: rgba(239, 154, 133, 0.55);
+}
+
+.bulk-number {
+  min-width: 1.6em;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-weight: 600;
+  text-align: right;
+}
+
+.bulk-art {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+}
+
+.bulk-art img,
+.bulk-art svg {
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+}
+
+/* A companion's bust (96 × 128) in the Kwatery's summary: its head and
+   shoulders in the square, as on a fight's card. */
+.bulk-art .companion-bust {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.bulk-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bulk-text p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bulk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.bulk-badge {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  font-family: var(--font-world);
+  font-size: 14px;
+}
+
+.bulk-badge--win {
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+
+.bulk-badge--loss {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.bulk-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bulk-sub {
+  font-size: 13px;
+}
+
+.bulk-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bulk-total {
+  margin: 0;
+  font-weight: 600;
+}
+
+.bulk-note,
+.bulk-error {
+  margin: 0;
+}
+
+.bulk-error {
+  color: var(--danger);
+}
+
+.bulk-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* On a phone the "Obejrzyj walkę" of a line goes under its words. */
+@media (max-width: 479px) {
+  .bulk-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .bulk-watch {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* „Powtarzaj mój rozkaz” under the siege's order (1491 B): its words and
+   its switch side by side, the switch under them on the narrowest phones. */
+.siege-repeat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--bg-deep);
+}
+
+.siege-repeat-text {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.siege-repeat-text span {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.siege-repeat-switch {
+  flex: none;
 }

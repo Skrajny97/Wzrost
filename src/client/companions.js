@@ -11,6 +11,7 @@
 // answer (the Osada after it).
 
 import { companionBust } from './art.js';
+import { bulkSheet } from './bulk.js';
 import { h, icon } from './dom.js';
 import { formatCountdown, formatDecimal, formatNumber } from './format.js';
 import { openView } from './history.js';
@@ -198,13 +199,17 @@ export const dismissButton = (companion, apply, done = () => {}) =>
     },
   });
 
+// What a talk brought, under its line: a new piece of the story and the
+// relation's points.
+const talkGain = (talk) => `${talk.story ? `${t('Nowy kawałek historii.')} ` : ''}${t('Relacja +{points} pkt.', { points: talk.points })}`;
+
 // What a companion said in a talk, with its face, and what it brought.
 function talkSheet(companion, talk) {
   const bust = companionBust(companion.classId, companion.appearance);
   openSheet(
     h('div', { class: 'settlement-resident-head' }, bust && h('span', { class: 'settlement-resident-bust' }, bust), h('h2', { class: 'sheet-title', text: companion.name })),
     h('p', { class: 'sheet-text settlement-talk', text: t('„{line}”', { line: talk.text }) }),
-    h('p', { class: 'muted', text: `${talk.story ? `${t('Nowy kawałek historii.')} ` : ''}${t('Relacja +{points} pkt.', { points: talk.points })}` }),
+    h('p', { class: 'muted', text: talkGain(talk) }),
     h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),
   );
 }
@@ -224,6 +229,42 @@ export const talkButton = (companion, apply) =>
         talkSheet(companion, answer.talk);
       }),
   });
+
+// „Porozmawiaj ze wszystkimi” (1491 B, the author's choice, 5.12.2026):
+// a talk with each companion not talked to today, at once
+// (/api/settlement/talk-all), and one sheet with what each said and what
+// it brought (bulk.js). `apply` takes the answer.
+function talkAllButton(hired, apply) {
+  const waiting = hired.filter((companion) => !companion.bond.talked);
+  if (waiting.length < 2) return null;
+  return h(
+    'button',
+    {
+      type: 'button',
+      class: 'button button--world quarters-talk-all',
+      'data-guide': 'quarters-talk-all',
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          const answer = await call('POST', '/api/settlement/talk-all');
+          apply(answer);
+          bulkSheet({
+            title: t('Rozmowy w Kwaterach'),
+            rows: answer.talks.map(({ companionId, talk }) => {
+              const companion = hired.find((one) => one.id === companionId);
+              return {
+                art: companion && companionBust(companion.classId, companion.appearance),
+                title: companion?.name ?? '',
+                text: t('„{line}”', { line: talk.text }),
+                sub: talkGain(talk),
+              };
+            }),
+          });
+        }),
+    },
+    icon('chat', { size: 18 }),
+    h('span', { text: t('Porozmawiaj ze wszystkimi ({count})', { count: waiting.length }) }),
+  );
+}
 
 // A hired companion on its short card in the Kwatery (1287 B), the whole
 // card the way to its own page: its face, name, class and levels, its blow,
@@ -300,6 +341,10 @@ export function mountQuarters(holder) {
             )
           : [
               h('p', { class: 'muted', text: t('Stuknij towarzysza, żeby zobaczyć jego statystyki, ekwipunek i umiejętności.') }),
+              talkAllButton(hired, (answer) => {
+                companions = answer.settlement.companions;
+                if (!gone) render();
+              }),
               h('div', { class: 'quarters-cards' }, hired.map(quartersCard)),
             ],
       ),

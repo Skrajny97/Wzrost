@@ -22,6 +22,7 @@
 
 import { createArena } from './arena.js';
 import { itemSprite, worldBossSprite } from './art.js';
+import { bulkSheet, repeated } from './bulk.js';
 import { combatModes } from './combat-modes.js';
 import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
@@ -127,6 +128,50 @@ export function worldBossCard({ onView } = {}) {
       afterSheet(blow);
     } else blow();
     if (answer.attack.fell) toast(answer.texts.fell);
+  }
+
+  // „Atakuj {count} razy” (1491 B): the attacks left today one after
+  // another, as so many taps on "Atakuj" would, until the boss falls; their
+  // fights never play by themselves, and one sheet sums them up (bulk.js):
+  // what each took off the bar with „Obejrzyj walkę” (with the boss's cry),
+  // and all of it together. The blow on the card once the sheet is closed.
+  async function attackMany() {
+    let answer = null;
+    const { done, error } = await repeated(
+      view.attacks.left,
+      async () => {
+        answer = await call('POST', '/api/world-boss/attack');
+        return answer.attack;
+      },
+      (attack) => !attack.fell,
+    );
+    if (answer) {
+      last = answer.attack;
+      opened = null;
+      show(answer);
+    }
+    if (done.length === 0) {
+      if (error) throw error;
+      return;
+    }
+    const { texts, boss, attacks } = answer;
+    const damage = done.reduce((sum, attack) => sum + attack.damage, 0);
+    const fell = done.some((attack) => attack.fell);
+    bulkSheet({
+      title: t('Ataki na bossa'),
+      rows: done.map((attack) => ({
+        text: attackText(attack, texts),
+        fight: attack.fight,
+        fightTitle: texts.fightTitle,
+        fightText: attackText(attack, texts),
+        onWatch: () => playVoice(boss.sound, 'cry'),
+      })),
+      total: t('Razem: {damage} HP.', { damage: formatNumber(damage) }),
+      notes: [!fell && attacks.left === 0 && [filled(texts.attacksLeft, { left: attacks.left, perDay: attacks.perDay }), texts.newAttacks].join('. ')],
+      error,
+      onClose: () => fxBossBlow(card, bossBlow(boss, { damage, fell }), BOSS_PARTS.worldBoss),
+    });
+    if (fell) toast(texts.fell);
   }
 
   async function claim(week) {
@@ -244,6 +289,14 @@ export function worldBossCard({ onView } = {}) {
         disabled,
         onClick: (event) => withButton(event.currentTarget, attack),
       }),
+      attacks.left >= 2 &&
+        h('button', {
+          type: 'button',
+          class: 'button button--world world-boss-bulk',
+          'data-guide': 'world-boss-bulk',
+          text: t('Atakuj {count} razy', { count: attacks.left }),
+          onClick: (event) => withButton(event.currentTarget, attackMany),
+        }),
     ];
   }
 

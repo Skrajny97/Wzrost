@@ -169,6 +169,77 @@ describe('the siege through the API', () => {
     const orders = async (login) => JSON.parse((await s.first('SELECT feats FROM characters WHERE id = ?', s.ids[login])).feats).siegeOrders;
     assert.deepEqual(await Promise.all([...mine, ...theirs].map(orders)), [1, 1, 1, 1]);
   });
+
+  test('„Powtarzaj mój rozkaz” (1491 B): the order comes back by itself in each next turn, changed or not, till turned off or its section falls; turned on without an order, the last one comes back at once; a repeated scouting sees the rival’s repeated orders; none at the Sala Narad', async () => {
+    for (const [login, name] of [
+      ['alfa', 'Alfa'],
+      ['beta', 'Beta'],
+      ['ala', 'Ala'],
+    ]) {
+      await s.player(login, name);
+    }
+    await s.guild('alfa', 'Gontyna', 'GT', ['ala']);
+    await s.guild('beta', 'Wilcza Wataha', 'WW');
+    const first = (await s.siegeOf('alfa', MONDAY)).data;
+    // Alfa's guild's siege going on now, its side in it and Beta's.
+    const side = first.sides.attack.state === 'going' ? 'attack' : 'defend';
+    const rival = side === 'attack' ? 'defend' : 'attack';
+    const siege = first.sides[side];
+    assert.equal(siege.repeat, false);
+    const words = content.guilds.siege.texts.order;
+    const repeat = (login, own, on, now) => s.as(login, 'POST', '/api/guild/siege/repeat', { side: own, repeat: on }, now);
+    const orderOf = async (login, own, number) => (await s.siegeOf(login, inTurn(siege, number))).data.sides[own].order;
+    const orders = async (login) => JSON.parse((await s.first('SELECT feats FROM characters WHERE id = ?', s.ids[login])).feats).siegeOrders;
+    // Turn 1 (ways that break nothing): Alfa scouts the East Wall, Ala's
+    // ruse at the Gate, Beta's at the East Wall; Alfa and Beta repeat
+    // theirs, Ala does not.
+    const at = inTurn(siege, 1);
+    assert.equal((await s.order('alfa', side, 'east-wall', 'scout', at)).status, 200);
+    assert.equal((await s.order('ala', side, 'gate', 'feint', at)).status, 200);
+    assert.equal((await s.order('beta', rival, 'east-wall', 'feint', at)).status, 200);
+    const on = await repeat('alfa', side, true, at);
+    assert.equal(on.status, 200, JSON.stringify(on.data));
+    assert.deepEqual([on.data.sides[side].repeat, on.data.sides[side].order, on.data.text], [true, { section: 'east-wall', way: 'scout' }, words.repeatOn]);
+    assert.equal((await repeat('beta', rival, true, at)).status, 200);
+    // The turn ends: Alfa's and Beta's orders are there in turn 2, Ala's is
+    // not; the scouting sees Beta's ruse given again.
+    await s.cron(siege.startsAt + TURN);
+    const second = (await s.siegeOf('alfa', inTurn(siege, 2))).data.sides[side];
+    assert.deepEqual([second.turn.number, second.order, second.repeat], [2, { section: 'east-wall', way: 'scout' }, true]);
+    assert.deepEqual(
+      second.scouting.map((scout) => [scout.section, scout.count]),
+      [['east-wall', content.guilds.siege.feint]],
+    );
+    assert.equal(await orderOf('ala', side, 2), null);
+    assert.deepEqual(await orderOf('beta', rival, 2), { section: 'east-wall', way: 'feint' });
+    // One order a turn for the achievements.
+    assert.deepEqual([await orders('alfa'), await orders('ala'), await orders('beta')], [2, 1, 2]);
+    // Changed in turn 2: the change comes back in turn 3.
+    assert.equal((await s.order('alfa', side, 'west-wall', 'feint', inTurn(siege, 2))).status, 200);
+    await s.cron(siege.startsAt + 2 * TURN);
+    assert.deepEqual(await orderOf('alfa', side, 3), { section: 'west-wall', way: 'feint' });
+    assert.equal(await orders('alfa'), 3);
+    // Turned off: none in turn 4.
+    const off = await repeat('alfa', side, false, inTurn(siege, 3));
+    assert.deepEqual([off.status, off.data.sides[side].repeat, off.data.text], [200, false, words.repeatOff]);
+    await s.cron(siege.startsAt + 3 * TURN);
+    assert.equal(await orderOf('alfa', side, 4), null);
+    // Turned on in a turn without an order: the last one comes back at once.
+    const again = await repeat('alfa', side, true, inTurn(siege, 4));
+    assert.deepEqual(again.data.sides[side].order, { section: 'west-wall', way: 'feint' });
+    assert.equal(again.data.text, words.repeatGiven.replace('{order}', words.given.replace('{way}', 'Podstęp').replace('{section}', 'Mur zachodni')));
+    assert.equal(await orders('alfa'), 4);
+    // Its section fallen by the turn's end: not given again.
+    const row = await s.first('SELECT id, sections FROM guild_sieges WHERE starts_at = ?', siege.startsAt);
+    await s.run('UPDATE guild_sieges SET sections = ? WHERE id = ?', JSON.stringify({ ...JSON.parse(row.sections), 'west-wall': 0 }), row.id);
+    await s.cron(siege.startsAt + 4 * TURN);
+    assert.equal(await orderOf('alfa', side, 5), null);
+    assert.deepEqual(await orderOf('beta', rival, 5), { section: 'east-wall', way: 'feint' });
+    // At the Sala Narad no orders and no repeating.
+    await s.run('UPDATE guild_sieges SET ring = 3 WHERE id = ?', row.id);
+    const hall = await repeat('alfa', side, true, inTurn(siege, 5));
+    assert.equal(hall.status, 409);
+  });
 });
 
 describe('a whole siege', () => {

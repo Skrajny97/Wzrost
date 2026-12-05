@@ -63,12 +63,16 @@ export function undercutsPart(strike) {
 }
 
 // "Cios" and "Podcięcie", each with what it does under it; `onAttack(kind)`
-// attacks, `disabled` while no attack is left.
-export function attackChoice(strike, { disabled, onAttack, guide = null }) {
+// attacks, `disabled` while no attack is left. With `bulk` ({ left,
+// onAttack(kind) }) and two attacks or more left today, „Atakuj {count}
+// razy:” under them with a Cios and a Podcięcie of its own, each making all
+// the attacks left of its kind (1491 B; bulk.js).
+export function attackChoice(strike, { disabled, onAttack, guide = null, bulk = null }) {
   const words = strike.texts.undercut;
-  const button = (kind, art, label, className) =>
-    h('button', { type: 'button', class: `button ${className} guild-strike-button`, disabled, onClick: (event) => withButton(event.currentTarget, () => onAttack(kind)) }, art, h('span', { text: label }));
+  const button = (kind, art, label, className, action = onAttack) =>
+    h('button', { type: 'button', class: `button ${className} guild-strike-button`, disabled, onClick: (event) => withButton(event.currentTarget, () => action(kind)) }, art, h('span', { text: label }));
   const bonus = strike.undercuts.bonus;
+  const many = bulk && !disabled && bulk.left >= 2;
   return h(
     'div',
     { class: 'guild-strike-choice', ...(guide && { 'data-guide': guide }) },
@@ -79,6 +83,18 @@ export function attackChoice(strike, { disabled, onAttack, guide = null }) {
       h('p', { class: `guild-strike-note${bonus ? ' guild-strike-note--bonus' : ''}`, text: bonus ? filled(words.strikeBonus, { name: bonus.name, percent: strike.undercuts.percent }) : words.strikeNote }),
     ),
     h('div', { class: 'guild-strike-option' }, button('undercut', beastUndercutArt(24), words.undercut, 'guild-strike-button--undercut'), h('p', { class: 'guild-strike-note', text: words.undercutNote })),
+    many &&
+      h(
+        'div',
+        { class: 'guild-strike-bulk', 'data-guide': 'guild-strike-bulk' },
+        h('p', { class: 'guild-strike-bulk-label', text: t('Atakuj {count} razy:', { count: bulk.left }) }),
+        h(
+          'div',
+          { class: 'guild-strike-bulk-buttons' },
+          button('strike', beastStrikeArt(20), words.strike, 'button--world button--small', bulk.onAttack),
+          button('undercut', beastUndercutArt(20), words.undercut, 'button--world button--small guild-strike-button--undercut', bulk.onAttack),
+        ),
+      ),
   );
 }
 

@@ -33,6 +33,7 @@
 
 import { createArena } from './arena.js';
 import { placeArt } from './art.js';
+import { bulkSheet, repeated } from './bulk.js';
 import { mountCardArena } from './card-arena.js';
 import { h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatDecimal, formatHours, formatNumber } from './format.js';
@@ -452,7 +453,72 @@ export function mountPvpArena(holder, place = null) {
       'section',
       { class: 'stack pvp-arena-rivals', 'aria-labelledby': 'pvp-arena-rivals-title', 'data-guide': 'arena-rivals' },
       h('h2', { class: 'pvp-arena-heading', id: 'pvp-arena-rivals-title' }, icon('swords', { size: 18, className: 'pvp-arena-ornament' }), h('span', { text: texts.rivals }), icon('swords', { size: 18, className: 'pvp-arena-ornament' })),
-      view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), rerollPart()],
+      view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), bulkPart(), rerollPart()],
+    );
+  }
+
+  // The rival a fight of „Walcz {count} razy” takes: of those offered then,
+  // the one of the lowest level, the easiest to beat; among those, of the
+  // lowest rating, then the first on the list.
+  const easiest = (rivals) => [...rivals].sort((a, b) => a.level - b.level || a.rating - b.rating)[0] ?? null;
+
+  // „Walcz {count} razy” (1491 B): the fights left today one after another,
+  // each against the rival easiest() picks of those offered after the fight
+  // before, as so many taps on "Walcz" would; their playbacks never open by
+  // themselves, and one sheet sums them up (bulk.js): each fight with its
+  // result, the rating's move and „Obejrzyj walkę”, then the rating before
+  // and after them all.
+  async function fightMany() {
+    const { texts } = view;
+    let current = view;
+    let answer = null;
+    const { done, error } = await repeated(view.fights.left, async () => {
+      const rival = current.fights.left > 0 ? easiest(current.rivals) : null;
+      if (!rival) return null;
+      answer = await call('POST', '/api/settlement/arena/fight', { rivalId: rival.id });
+      current = answer.arena;
+      return answer.fight;
+    });
+    if (answer) apply(answer);
+    if (error?.status === 409) load();
+    if (done.length === 0) {
+      if (error) throw error;
+      return;
+    }
+    const badges = { win: t('Wygrana'), loss: t('Przegrana'), draw: t('Remis') };
+    const change = done.reduce((sum, fight) => sum + fight.change, 0);
+    bulkSheet({
+      title: t('Walki na Arenie'),
+      rows: done.map((fight, index) => ({
+        badge: { text: badges[fight.result], kind: fight.result },
+        title: fight.rival.name,
+        sub: say(texts.change, { before: fight.before, after: fight.after, change: signed(fight.change) }),
+        fight: fight.fight,
+        board: place?.fightBoard ?? null,
+        fightTitle: t('Walka {number} z {count}', { number: index + 1, count: done.length }),
+        fightText: say(texts[fight.result], { name: fight.rival.name }),
+      })),
+      total: say(texts.change, { before: done[0].before, after: done.at(-1).after, change: signed(change) }),
+      notes: [current.fights.left === 0 && texts.used],
+      error,
+    });
+  }
+
+  // „Walcz {count} razy” under the rivals while two fights or more are left
+  // today, with a line on how it picks the rivals.
+  function bulkPart() {
+    const { fights } = view;
+    if (fights.left < 2) return null;
+    return h(
+      'div',
+      { class: 'pvp-arena-bulk' },
+      h(
+        'button',
+        { type: 'button', class: 'button button--system pvp-arena-bulk-button', 'data-guide': 'arena-bulk', onClick: (event) => withButton(event.currentTarget, fightMany) },
+        icon('swords', { size: 18 }),
+        h('span', { text: t('Walcz {count} razy', { count: fights.left }) }),
+      ),
+      h('p', { class: 'muted pvp-arena-bulk-note', text: t('Za każdym razem gra wybierze rywala o najniższym poziomie.') }),
     );
   }
 

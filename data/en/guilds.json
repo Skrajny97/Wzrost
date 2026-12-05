@@ -160,6 +160,7 @@
       "attack": "Attack",
       "contributeFirst": "Only those who added exploration minutes this week attack. Claim an exploration report and you will join them.",
       "lastAttack": "The last attack took {damage} HP from the guardian.",
+      "bulkAttack": "Your attack took {damage} HP from the guardian.",
       "fell": "The guardian falls! The route moves on.",
       "fellLast": "The last guardian falls! Route complete.",
       "fallen": "The guardian fell on {at}.",
@@ -214,6 +215,7 @@
       "attackForms": ["attack", "attacks", "attacks"],
       "attack": "Attack",
       "lastAttack": "The last attack took {damage} HP from the beast.",
+      "bulkAttack": "Your attack took {damage} HP from the beast.",
       "fell": "The beast falls!",
       "fallen": "The beast fell on {at}.",
       "lastBlow": "Last blow: {name}.",
@@ -1175,7 +1177,12 @@
         "given": "{way} · {section}",
         "strength": "Order strength: {strength}",
         "lost": "An order not given by the end of the turn is lost.",
-        "hidden": "Only your guild's members see your order. The enemy learns it only when the turn ends."
+        "hidden": "Only your guild's members see your order. The enemy learns it only when the turn ends.",
+        "repeat": "Repeat my order",
+        "repeatHint": "Your order comes back by itself in each next turn until you change it. When its section falls, give a new one.",
+        "repeatOn": "Repeating on: your order comes back by itself in each next turn.",
+        "repeatGiven": "Repeating on. Your last order is back: {order}.",
+        "repeatOff": "Repeating off."
       },
       "sheet": {
         "title": "Order for turn {turn}",

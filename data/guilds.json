@@ -240,6 +240,7 @@
       "attack": "Atakuj",
       "contributeFirst": "Atakuje ten, kto w tym tygodniu dołożył minut wypraw. Odbierz raport z wyprawy, a dołączysz.",
       "lastAttack": "Ostatni atak zabrał strażnikowi {damage} HP.",
+      "bulkAttack": "Twój atak zabrał strażnikowi {damage} HP.",
       "fell": "Strażnik pada! Trasa rusza dalej.",
       "fellLast": "Ostatni strażnik pada! Trasa przebyta.",
       "fallen": "Strażnik padł {at}.",
@@ -307,6 +308,7 @@
       "attackForms": ["atak", "ataki", "ataków"],
       "attack": "Atakuj",
       "lastAttack": "Ostatni atak zabrał bestii {damage} HP.",
+      "bulkAttack": "Twój atak zabrał bestii {damage} HP.",
       "fell": "Bestia pada!",
       "fallen": "Bestia padła {at}.",
       "lastBlow": "Ostatni cios: {name}.",
@@ -1342,7 +1344,12 @@
         "given": "{way} · {section}",
         "strength": "Siła rozkazu: {strength}",
         "lost": "Rozkaz niewydany do końca tury przepada.",
-        "hidden": "Twój rozkaz widzą tylko członkowie Twojej gildii. Wróg pozna go dopiero po końcu tury."
+        "hidden": "Twój rozkaz widzą tylko członkowie Twojej gildii. Wróg pozna go dopiero po końcu tury.",
+        "repeat": "Powtarzaj mój rozkaz",
+        "repeatHint": "Twój rozkaz wróci sam w każdej kolejnej turze, dopóki go nie zmienisz. Gdy jego odcinek padnie, wydaj nowy.",
+        "repeatOn": "Powtarzanie włączone: Twój rozkaz wróci sam w każdej kolejnej turze.",
+        "repeatGiven": "Powtarzanie włączone. Wrócił Twój ostatni rozkaz: {order}.",
+        "repeatOff": "Powtarzanie wyłączone."
       },
       "sheet": {
         "title": "Rozkaz na turę {turn}",
