@@ -611,15 +611,20 @@ export async function beginHunt(
   const stage = quick ? 0 : (mount ?? (crew ? 0 : mountStage(kept, content())));
   const endsAt = startsAt + huntWait(minutes, stage, content(), haste);
 
-  // What an exploration of its own keeps and a Drużyna's trip does not. The
-  // Ołtarz's blessing of the day, for its first fights; a trip's fights are
-  // one for all (fortress.js). The professions' levels as it sets out, whose
-  // stats its fights count: the Awatar's report claimed on the way raises
-  // them (avatar.js), and its fights would count the new levels (the code
-  // review, 0.2.72), as a gem or a training would, which wait for the
-  // report; a trip keeps its roster as it set out anyway.
+  // The Ołtarz's blessing of the day, for its first fights (fortress.js): on
+  // an exploration of its own and on a trip with the copies of the others,
+  // the exploration of the one who set out alone since 1.12.2026 (a
+  // player's report, 5.12.2026: on those it waited, its fights left as
+  // they were). A trip of before, whose fights were one for all, went
+  // without it.
   const blessing = blessingOf(player.row);
-  const own = { ...(blessing && { blessing }), professions: JSON.parse(player.row.professions ?? '{}') };
+  // What an exploration of its own keeps and a Drużyna's trip does not: the
+  // professions' levels as it sets out, whose stats its fights count: the
+  // Awatar's report claimed on the way raises them (avatar.js), and its
+  // fights would count the new levels (the code review, 0.2.72), as a gem or
+  // a training would, which wait for the report; a trip keeps its roster as
+  // it set out anyway.
+  const own = { professions: JSON.parse(player.row.professions ?? '{}') };
   const options = {
     // When it really set out, which a "Przewiń" leaves as it was (started_at
     // moves back with a skip): a trial of the Próby Gildii moves on only
@@ -651,6 +656,7 @@ export async function beginHunt(
     // for a call back, which costs nothing (cancelHunt).
     ...(fed && { meal: fed.bonus, mealBack: fed.back }),
     ...(!crew && own),
+    ...(blessing && (!crew || crew.copies === true) && { blessing }),
     ...(quick && { quick }),
     ...(flash && { flash }),
   };
@@ -1303,7 +1309,9 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
       healBelow: options.healBelow,
       buffs: claimed.windows,
       trophies: options.trophies ?? {},
-      blessing: trip ? null : (options.blessing ?? null),
+      // The Ołtarz's blessing it set out with (beginHunt), on a trip with
+      // copies too.
+      blessing: options.blessing ?? null,
       scouted: trip ? null : (options.scouted ?? null),
       // A trip's wanted target (parties.js), the member's own poster for it
       // or a foe only (wanted.js: wantedOnTrip).

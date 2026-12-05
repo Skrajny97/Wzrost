@@ -1892,6 +1892,10 @@
     "0.6.50": {
       "title": "Version 0.6.50",
       "body": "- The Training Yard in the Stronghold is rebuilt. A training gives at least 1% of a class level for each level of the Yard, so 10% at level 10. Where the old training gave more, you get as much as before.\n- On top of that, every exploration gives 1% more Class XP for each level of the Yard. The exploration's report shows it in a line of its own.\n- The Yard's screen shows how much Class XP the training will give and what part of a class level that is."
+    },
+    "0.6.51": {
+      "title": "Version 0.6.51",
+      "body": "- The System Altar's blessing now works on explorations with the Pact too, Quick and Lightning Hunts included. Before, it didn't work on them, so the number of fights left stayed where it was.\n- Explorations already on their way set out without the blessing. It works from the next departure."
     }
   }
 }

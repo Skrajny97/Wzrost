@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Ołtarz Systemu na wyprawach z Przymierzem (zgłoszenie gracza poz. 264, 5.12.2026, od 0.6.51)
+
+Gracz (poz. 264) zgłosił w grze: „Błogosławieństwo nie wchodzi cały czas mam 4 walki do zrobienia”. Ołtarz na 3. poziomie, a panel błogosławieństwa stał na „jeszcze 4 walki na wyprawach”.
+
+1. **Przyczyna.** Od 1.12.2026 (0.5.62) każda wyprawa z Przymierzem jest własną wyprawą postaci, z echami sojuszników, a od 0.6.2 Przymierze idzie domyślnie przy każdym wyjściu. Kod wciąż traktował ją jak dawną wyprawę Drużyny, na której walki były wspólne dla wszystkich: przy starcie nie zapisywał błogosławieństwa, a przy odbiorze raportu go nie liczył. Błogosławieństwo nie działało więc na takich wyprawach i nie ubywało mu walk.
+2. **Poprawka** (`beginHunt` i `huntClaim` w `src/server/hunts.js`). Wyprawa z Przymierzem bierze błogosławieństwo dnia jak wyprawa bez niego: działa w pierwszych walkach, raport ma linię „Błogosławieństwo Ołtarza Systemu (…) działało w walkach: N z M.”, a walki schodzą z błogosławieństwa. Dotyczy też szybkich i błyskawicznych polowań z echami. Działa tylko na zarobki postaci (XP, złoto, szansa na rzadsze przedmioty), echa niczego nie dostają.
+3. **Wyprawy w drodze** wyruszyły bez błogosławieństwa, więc ich raporty go nie liczą. Pozostałe walki działają od następnego wyjścia.
+4. **Test** w `test/fortress.test.js` („the Ołtarz Systemu on a trip with Przymierze”): bez poprawki nie przechodzi.
+
 ## Plac treningowy: przebudowa (1493, 5.12.2026, od 0.6.50)
 
 Moderator (poz. 268) napisał na czacie gry: „W tej warowni nawet jak ma to być mały boost to wypadałoby coś zmienić, bo aktualnie na 10 lv plac treningowy za 10h treningu nie daje nawet 1% expa klasy, to już lepiej żeby dawał procentowo więcej expa z wypraw albo procent do lv klasy zamiast procenta od expa z wypraw” oraz „Bo to szkoda tracić złoto i zasoby żeby to budować”. Autor: „przebudowa placu treningowego potrzebna”. Na stronie ocen autor odrzucił 1493 A, B i C, a przy B dopisał: „Niech daje 1% do 10% co lvl Placu i do tego 1%-10% XP klasy więcej z wypraw”.
@@ -13272,7 +13281,7 @@ Autor: „574 można, bez ciśnienia”. Opisy i liczby z 419–428 i 430 A. Do 
 7. **Ołtarz Systemu (424 A, 425 A, 580).** Raz dziennie, od północy, jedno z trzech błogosławieństw: +10% XP, +10% złota albo +10% szans na rzadsze przedmioty. Działa przez 4 walki wypraw na poziom ołtarza.
     - Wyprawa zabiera błogosławieństwo ze startu. Działa ono na jej pierwsze walki i na znaleziska w drodze między nimi: XP i złoto z walk, złoto ze znalezisk oraz rzadkość przedmiotów ze skrzyń i znalezisk.
     - Odbiór raportu zużywa tyle walk, w ilu błogosławieństwo działało, jeśli to wciąż to samo błogosławieństwo.
-    - **Brakujące szczegóły:** wybór następnego dnia zastępuje resztę poprzedniego. Na wyprawie Drużyny błogosławieństwo czeka, bo walki są tam wspólne dla wszystkich.
+    - **Brakujące szczegóły:** wybór następnego dnia zastępuje resztę poprzedniego. Na wyprawie Drużyny sprzed 1.12.2026 błogosławieństwo czekało, bo walki były tam wspólne dla wszystkich. Wyprawa z Przymierzem bierze je od 0.6.51 jak wyprawa bez niego (zob. „Ołtarz Systemu na wyprawach z Przymierzem”).
 8. **Strażnica (423 A).** Od 1. poziomu opcje wyprawy pokazują dla każdej długości szanse na co najmniej jedną elitę, co najmniej jednego czempiona (tam, gdzie żyje) i zdarzenie na końcu. Szanse są podane zwykłe i przy szukaniu rzadkich, z doganianiem w zbyt łatwym miejscu.
     - Od 2. poziomu wyprawa może tropić jednego stwora z tego miejsca: spotyka go częściej o 40%, 60%, 80% i 100% na poziomach 2–5, tak jak stwory z zadań.
     - Stwora wybiera się przy wyruszeniu, więc nic nie trzeba zapisywać.
