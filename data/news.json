@@ -2360,6 +2360,11 @@
       "id": "0.6.48",
       "title": "Wersja 0.6.48",
       "body": "- Mniej stukania przy codziennych sprawach. Na Arenie jest „Walcz 5 razy”: gra stoczy po kolei wszystkie dzisiejsze walki, za każdym razem z rywalem o najniższym poziomie.\n- Przy Postrachu Krainy jest „Atakuj 3 razy”, a przy Bestii Gildii i strażniku Wyprawy rząd „Atakuj 3 razy:” z Ciosem i Podcięciem. Seria kończy się wcześniej, gdy boss, Bestia albo strażnik padnie.\n- W Kwaterach jest „Porozmawiaj ze wszystkimi”: jedna rozmowa z każdym towarzyszem, który dziś czeka na rozmowę.\n- Po każdej serii dostajesz jedno podsumowanie. Walki nie odtwarzają się same: każdą możesz obejrzeć przyciskiem „Obejrzyj walkę”.\n- W oblężeniu jest przełącznik „Powtarzaj mój rozkaz”. Gdy jest włączony, Twój rozkaz wraca sam w każdej kolejnej turze, dopóki go nie zmienisz. Gdy jego odcinek padnie, wydaj nowy.\n- Na najwęższych telefonach (320 px) górny pasek mieści się już w ekranie."
+    },
+    {
+      "id": "0.6.49",
+      "title": "Wersja 0.6.49",
+      "body": "- Labirynt: na planszy jest przycisk „Idź dalej sam”. Drużyna sama przechodzi przez kolejne komnaty najbezpieczniejszą drogą: wybiera komnaty bez walki albo z najłatwiejszymi walkami i omija silne komnaty.\n- Drużyna staje, gdy czeka wybór błogosławieństwa albo kupiec, przed strażnikiem poziomu, przed groźną walką i po przegranej walce. Wtedy decyzja należy do Ciebie.\n- Na koniec dostajesz jedno podsumowanie przebytych komnat: co dała każda z nich, a przy walkach przycisk „Obejrzyj walkę”. Walki nie odtwarzają się same."
     }
   ]
 }

@@ -26483,6 +26483,50 @@ button.core-socket:focus-visible {
   animation: none;
 }
 
+/* „Idź dalej sam” (1492 A). On a computer beside the hint, over the board's
+   foot: the column lets the taps through to the board but on its button.
+   On a phone and a tablet in a row of its own over the bottom bar, as one
+   panel with it, clear of the party's figure at the board's foot; the
+   computer's panels take the bar's place (the media query below). */
+.lab-prompt--walk {
+  pointer-events: none;
+}
+
+.lab-prompt--walk .lab-hint {
+  position: static;
+  max-width: 100%;
+  transform: none;
+}
+
+.lab-walk {
+  width: auto;
+  margin: 0;
+  pointer-events: auto;
+}
+
+.lab-walk-row {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 8px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--system-line);
+  background: rgba(6, 12, 15, 0.9);
+}
+
+.lab-walk-row .lab-walk {
+  width: min(100%, 420px);
+}
+
+.lab-walk-row + .lab-dock {
+  border-top: 0;
+}
+
+@media not all and (min-width: 900px) and (min-height: 560px) {
+  .lab-prompt--walk > .lab-walk {
+    display: none;
+  }
+}
+
 /* After the Labirynt started again, while the party is before the place of
    the defeat (24.11.2026): the words under the hint, over the board. */
 .lab-prompt--behind {
@@ -26712,8 +26756,23 @@ button.core-socket:focus-visible {
     --w: 100px;
   }
 
-  .lab-dock {
+  .lab-dock,
+  .lab-walk-row {
     display: none;
+  }
+
+  /* „Idź dalej sam” beside the hint, so the hint stays where it stood
+     without the button, clear of the party at the entrance; the words
+     after a restart below them. */
+  .lab-prompt--walk {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 6px 10px;
+  }
+
+  .lab-prompt--walk > .labyrinth-spent-note {
+    flex-basis: 100%;
+    order: 2;
   }
 }
 
