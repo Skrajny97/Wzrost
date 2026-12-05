@@ -2370,6 +2370,11 @@
       "id": "0.6.50",
       "title": "Wersja 0.6.50",
       "body": "- Plac treningowy w Warowni jest przebudowany. Trening daje co najmniej 1% poziomu klasy za każdy poziom Placu, czyli 10% na 10. poziomie. Gdy dawny trening dawał więcej, dostajesz tyle co dotąd.\n- Do tego każda wyprawa daje o 1% więcej XP klasy za każdy poziom Placu. Raport wyprawy pokazuje to w osobnej linii.\n- Na ekranie Placu widać, ile XP klasy da trening i jaka to część poziomu klasy."
+    },
+    {
+      "id": "0.6.51",
+      "title": "Wersja 0.6.51",
+      "body": "- Błogosławieństwo Ołtarza Systemu działa teraz także na wyprawach z Przymierzem, również na Szybkich i Błyskawicznych polowaniach. Wcześniej na takich wyprawach nie działało, więc liczba pozostałych walk stała w miejscu.\n- Wyprawy, które są już w drodze, wyruszyły bez błogosławieństwa. Zadziała od następnego wyjścia."
     }
   ]
 }

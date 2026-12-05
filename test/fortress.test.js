@@ -539,6 +539,53 @@ describe('the Ołtarz Systemu in the game', () => {
   });
 });
 
+// A trip with the copies of the others is the exploration of the one who
+// set out alone (since 1.12.2026): the Ołtarz's blessing works in its first
+// fights as on one without them (a player's report, 5.12.2026: on those it
+// waited, its fights left as they were).
+describe('the Ołtarz Systemu on a trip with Przymierze', () => {
+  const { call, db, signUp } = useServer({ SETTLEMENT: 'on', FORTRESS: 'on' });
+  const cookies = {};
+  const as = (login, method, path, body) => call(method, path, { cookie: cookies[login], body });
+  beforeEach(async () => {
+    for (const [login, name] of [
+      ['wodz', 'Wodz'],
+      ['kaplan', 'Kaplan'],
+    ]) {
+      ({ cookie: cookies[login] } = await signUp(login));
+      await call('POST', '/api/character', { cookie: cookies[login], body: { name, classId: 'warrior', appearance: 'female' } });
+    }
+    const database = await db();
+    await database.prepare('UPDATE characters SET level = 30, class_level = 30, hp = 99999').run();
+    const { id } = await database.prepare("SELECT id FROM characters WHERE name = 'Kaplan'").first();
+    for (const [buildingId, level] of [...[...campBuildings, content.camp].map((one) => [one.id, one.maxLevel]), ['fortress', 1], ['system-altar', 2]]) {
+      await database.prepare('INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (?, ?, ?, 0, 1)').bind(id, buildingId, level).run();
+    }
+  });
+
+  test('the blessing works in the trip’s first fights, which come off it', async () => {
+    const { data } = await as('wodz', 'POST', '/api/party/invite', { name: 'Kaplan' });
+    await as('kaplan', 'POST', '/api/party/accept', { partyId: data.party.id });
+    assert.equal((await as('kaplan', 'POST', '/api/fortress/blessing', { kind: 'xp' })).status, 201);
+    const went = await as('kaplan', 'POST', '/api/party/hunt', { areaId: 'windfalls-edge', minutes: 60 });
+    assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 300));
+    assert.deepEqual(went.data.went, ['Wodz']);
+    await (await db()).prepare('UPDATE activities SET started_at = started_at - 3600000, ends_at = ends_at - 3600000').run();
+    let claimed = await as('kaplan', 'POST', '/api/hunts/claim');
+    if (claimed.data.event) claimed = await as('kaplan', 'POST', '/api/hunts/claim', { choice: claimed.data.event.options.find((option) => !option.disabled)?.id ?? claimed.data.event.options[0].id });
+    assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 300));
+    const report = JSON.parse((await (await db()).prepare("SELECT data FROM reports WHERE kind = 'hunt'").first()).data);
+    const fought = report.fights.length;
+    assert.ok(fought > 0);
+    assert.ok(
+      claimed.data.report.system.some((line) => line.startsWith('Błogosławieństwo Ołtarza Systemu') && line.endsWith(`: ${Math.min(8, fought)} z ${fought}.`)),
+      JSON.stringify(claimed.data.report.system),
+    );
+    const { fortress: kept } = await (await db()).prepare("SELECT fortress FROM characters WHERE name = 'Kaplan'").first();
+    assert.equal(JSON.parse(kept).blessing.left, Math.max(0, 8 - fought));
+  });
+});
+
 describe('the Szklarnia', () => {
   const herb = content.herbs.find((one) => one.level <= 1);
   test('its herb grows all day as gathering would, up to a day of it, and what is left stays (426 A)', () => {
