@@ -3998,6 +3998,45 @@ summary {
   margin-top: 4px;
 }
 
+/* A Szybkie or Błyskawiczne polowanie (quick-hunts.js) and, from two
+   left, „Poluj {count} razy” beside it, under it on a narrow phone: under
+   "Wyrusz" and at the top of a fresh hunt's report. */
+.quick-hunt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-hunt-one {
+  flex: 1 1 200px;
+  width: auto;
+}
+
+.quick-hunt-many {
+  display: inline-flex;
+  flex: 1 1 150px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  max-width: 100%;
+}
+
+.quick-hunt-many span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.report-hunt-again {
+  display: grid;
+  gap: 4px;
+}
+
+.report-hunt-again .muted {
+  margin: 0;
+  font-size: 14px;
+}
+
 /* "Przewiń" for resting, above the exploration it is not part of. */
 .rest-skip {
   display: flex;

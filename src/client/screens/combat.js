@@ -53,6 +53,7 @@ import { confirmAction, lockLabel, openSheet, systemLink, systemPanel, toast, wi
 import { openEvent } from '../event.js';
 import { copyShort, partyCopies, partyEchoes, setOutTrip, skipLines } from './party.js';
 import { clockAt, doingText } from '../party-doing.js';
+import { huntManyButton, huntOnce, huntsRunning } from '../quick-hunts.js';
 import { combatModes } from '../combat-modes.js';
 import { weekLine } from '../weeks.js';
 import { omenLines } from '../andrzejki.js';
@@ -1514,7 +1515,9 @@ export function mountCombat(container, { params, navigate }) {
   }
 
   // "Szybkie Polowanie" and "Błyskawiczne polowanie" under "Wyrusz", each
-  // with how many are left and when they come back once all are used.
+  // with how many are left and when they come back once all are used, and
+  // beside it, from two left, „Poluj {count} razy” for all of them at one
+  // tap with one summary (quick-hunts.js; a player's idea, 6.12.2026).
   // `choices(along)`: what it sends, with the echoes or without them;
   // `echoes()`: the echoes that go, as "Wyrusz" asks for them (null: the
   // player stayed).
@@ -1523,7 +1526,7 @@ export function mountCombat(container, { params, navigate }) {
     const start = (label, kind, none) =>
       h('button', {
         type: 'button',
-        class: 'button button--world',
+        class: 'button button--world quick-hunt-one',
         text: label,
         disabled: none,
         onClick: (event) =>
@@ -1532,21 +1535,17 @@ export function mountCombat(container, { params, navigate }) {
             if (!going) return;
             // With the toast of the echoes that went, as the server says
             // (setOutTrip).
-            const answer = await setOutTrip(going.length > 0, (along) => ({ ...choices(along), ...(kind && { kind }) }), { path: '/api/hunts/quick', partyPath: '/api/hunts/quick' });
-            if (!answer) return;
-            const { report } = answer;
-            reportCache.set(String(report.id), report);
-            state.freshReport = String(report.id);
-            navigate(`#/raport/${report.id}`);
+            await huntOnce(kind, choices, going.length > 0, navigate);
           }),
       });
+    const row = (label, kind, hunts) => h('div', { class: 'quick-hunt-row' }, start(label, kind, hunts.left === 0 || huntsRunning()), huntManyButton(kind, choices, echoes, navigate));
     return h(
       'div',
       { class: 'quick-hunt', 'data-guide': 'quick-hunt' },
-      start(t('Szybkie Polowanie'), null, quick.left === 0),
+      row(t('Szybkie Polowanie'), 'quick', quick),
       h('p', { class: 'muted', text: leftText(quick, t('Szybkie Polowania się skończyły. Wrócą {when}.', { when: quick.backAt && dateTimeFormat.format(new Date(quick.backAt)) })) }),
       // A second button (the author): shorter ones, back sooner.
-      flash && start(t('Błyskawiczne polowanie'), 'flash', flash.left === 0),
+      flash && row(t('Błyskawiczne polowanie'), 'flash', flash),
       flash && h('p', { class: 'muted', text: leftText(flash, t('Błyskawiczne polowania się skończyły. Wrócą {when}.', { when: flash.backAt && dateTimeFormat.format(new Date(flash.backAt)) })) }),
     );
   }

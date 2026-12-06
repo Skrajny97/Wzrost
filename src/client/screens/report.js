@@ -24,6 +24,7 @@ import { portalFightButtons } from '../portal-board.js';
 import { cropsReport, dishesReport, fishReport, herbsReport, itemsReport, jewelsReport, mineralsReport, potionsReport } from './professions.js';
 import { cultivationReport } from '../cultivation.js';
 import { keptSupplies } from '../hunt-supplies.js';
+import { huntManyButton, huntOnce, huntsLeftText, huntsOfKind, huntsRunning } from '../quick-hunts.js';
 
 // "skóra wilka ×2, rzadkie pióro kruka": what beaten creatures left.
 const materialsText = (materials) => materials.map((material) => (material.count > 1 ? `${material.label} ×${material.count}` : material.label)).join(', ');
@@ -121,6 +122,15 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
   // "Wyrusz ponownie" held above the bottom tabs while the report scrolls,
   // after the introduction (894.4 A, 13.11.2026).
   const againBar = h('div', { class: 'start-bar report-again-bar', hidden: true });
+  // A fresh Szybkie Polowanie's or Błyskawiczne polowanie's report goes on
+  // at once, at its very top like a tower's "Następny poziom" (a player's
+  // idea, 6.12.2026: „Przydałaby się możliwość zrobienia kilku na raz, bądź
+  // wykonania od razu kolejnego - zamiast za każdym razem wracać i
+  // zjeżdżać na spód strony”): „Poluj jeszcze raz” in the same place with
+  // the choices kept, the echoes of the Przymierze as "Wyrusz ponownie"
+  // takes them, and from two left „Poluj {count} razy” beside it
+  // (quick-hunts.js); under them how many are left, or when they come back.
+  const huntAgainBox = h('div', { class: 'report-next-stage report-hunt-again', hidden: true });
   const fightBox = h('div', { class: 'fight-view' });
   // The narrator points at the tabs, or at the title of a single fight.
   const tabList = h('div', { class: 'fight-tabs', role: 'tablist', 'aria-label': t('Walki wyprawy'), 'data-guide': 'report-fights' });
@@ -260,6 +270,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       // same one again; the server picks the first floor not won yet. Not on
       // an exploration, where the Wieże wait for the character (towers.js).
       fresh && report.tower?.id && state.character.activity?.kind !== 'hunt' && towerClimb(report),
+      huntAgainBox,
       report.portal?.companions?.length > 0 && h('p', { class: 'report-party', text: t('Z postacią: {names}.', { names: report.portal.companions.join(', ') }) }),
       report.labyrinth?.companions?.length > 0 && h('p', { class: 'report-party', text: t('Z postacią: {names}.', { names: report.labyrinth.companions.join(', ') }) }),
       report.tower &&
@@ -819,7 +830,52 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     return h('section', { class: 'report-section' }, toggle, list);
   }
 
+  function renderHuntAgain() {
+    const kind = report.flash ? 'flash' : report.quick ? 'quick' : null;
+    const hunts = kind && huntsOfKind(kind);
+    huntAgainBox.hidden = !(fresh && hunts && !state.character.activity);
+    if (huntAgainBox.hidden) {
+      fill(huntAgainBox);
+      return;
+    }
+    const choices = (along) => ({
+      areaId: report.areaId ?? report.regionId,
+      avoidRare: avoidRareOn(),
+      seekRare: seekRareOn(),
+      trackQuests: trackQuestsOn(),
+      trackUnknown: trackUnknownOn(),
+      ...keptSupplies(state.character, report.minutes),
+      ...(along && { along: true }),
+    });
+    // Not before the Przymierze is known, as "Wyrusz ponownie" (null: the
+    // player stayed).
+    const echoes = () => (isUnlocked('party') ? partyEchoes((anew) => (!anew && partyAsked) || askParty()) : Promise.resolve([]));
+    fill(
+      huntAgainBox,
+      h(
+        'div',
+        { class: 'quick-hunt-row' },
+        h('button', {
+          type: 'button',
+          class: 'button button--system quick-hunt-one',
+          'data-guide': 'report-hunt-again',
+          text: t('Poluj jeszcze raz'),
+          disabled: hunts.left === 0 || huntsRunning(),
+          onClick: (event) =>
+            withButton(event.currentTarget, async () => {
+              const going = await echoes();
+              if (!going) return;
+              await huntOnce(kind, choices, going.length > 0, navigate);
+            }),
+        }),
+        huntManyButton(kind, choices, echoes, navigate),
+      ),
+      h('p', { class: 'muted report-hunt-left', text: huntsLeftText(kind) }),
+    );
+  }
+
   function renderActions() {
+    renderHuntAgain();
     const character = state.character;
     const idle = !character.activity;
     // A member of a Drużyna with copies to take sets out again with them,

@@ -3,11 +3,13 @@
 // czasu poświęcać grze”): „Walcz 5 razy” on the Arena (pvp-arena.js),
 // „Atakuj 3 razy” at the Postrach Krainy (world-boss.js), the Bestia Gildii
 // (guild-beast.js) and the strażnik of the Wyprawa (guild-expedition.js),
-// „Porozmawiaj ze wszystkimi” in the Kwatery (companions.js). The action
+// „Porozmawiaj ze wszystkimi” in the Kwatery (companions.js), and since
+// 6.12.2026 „Poluj {count} razy” for the Szybkie and Błyskawiczne polowania
+// (quick-hunts.js, a player's idea). The action
 // goes one after another as so many taps would (repeated), each answered by
 // the server as one tap's, and one sheet sums them up (bulkSheet): the
 // fights' playbacks only at a tap on „Obejrzyj walkę”, never by themselves,
-// each with „Wróć do podsumowania”.
+// each with „Wróć do podsumowania”; a hunt's report at a tap on „Raport”.
 
 import { createArena } from './arena.js';
 import { h, icon } from './dom.js';
@@ -38,7 +40,8 @@ export async function repeated(times, step, more = () => true) {
 
 // One line of the summary: its badge ({ text, kind }: "win", "loss",
 // "draw"), its picture, its title and its words, a muted line under them,
-// and, with a fight, „Obejrzyj walkę”.
+// and, with a fight, „Obejrzyj walkę”; with an `action` ({ text, icon,
+// label, onClick }), its button instead, as a hunt's „Raport”.
 function rowOf(row, index, watch) {
   return h(
     'li',
@@ -63,6 +66,13 @@ function rowOf(row, index, watch) {
         { type: 'button', class: 'button button--world button--small bulk-watch', 'aria-label': `${t('Obejrzyj walkę')} ${index + 1}`, onClick: () => watch(row, index) },
         icon('eye', { size: 16 }),
         h('span', { text: t('Obejrzyj walkę') }),
+      ),
+    row.action &&
+      h(
+        'button',
+        { type: 'button', class: 'button button--world button--small bulk-watch', 'aria-label': row.action.label ?? row.action.text, onClick: row.action.onClick },
+        row.action.icon && icon(row.action.icon, { size: 16 }),
+        h('span', { text: row.action.text }),
       ),
   );
 }
