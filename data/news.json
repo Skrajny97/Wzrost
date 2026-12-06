@@ -2375,6 +2375,11 @@
       "id": "0.6.51",
       "title": "Wersja 0.6.51",
       "body": "- Błogosławieństwo Ołtarza Systemu działa teraz także na wyprawach z Przymierzem, również na Szybkich i Błyskawicznych polowaniach. Wcześniej na takich wyprawach nie działało, więc liczba pozostałych walk stała w miejscu.\n- Wyprawy, które są już w drodze, wyruszyły bez błogosławieństwa. Zadziała od następnego wyjścia."
+    },
+    {
+      "id": "0.6.52",
+      "title": "Wersja 0.6.52",
+      "body": "- Przedmiot z Warsztatu, który dzięki szczęściu wyszedł rzadszy, niż go zamówiono, ma na karcie wyjaśnienie: rozbiórka oddaje połowę części, które na niego zużyto, tej rzadkości, którą zamówiono. Na przykład legendarny przedmiot zamówiony jako epicki daje Okruchy kryształu, a nie Bursztyn."
     }
   ]
 }

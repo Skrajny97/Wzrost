@@ -1808,6 +1808,10 @@ export function characterView(player, now) {
       part: part.name,
       color: content().raritiesById[part.rarity].color,
       parts: count,
+      // A Warsztat's item that luck made rarer gives back parts of the
+      // rarity ordered (salvageYield), which its card says (a player's
+      // report, 6.12.2026: a legendary item gave crystal shards, not amber).
+      ...(part.rarity !== item.rarity && item.crafted && { rarer: true }),
       minutes: takes ? craftMinutes(item.rarity, count, table.pace, content()) : null,
       needs: table.pace > 0 && !takes ? craftLevelFor(item.rarity, content()) : null,
       ...(pattern && { pattern: pattern.name, patternAt: pattern.at }),

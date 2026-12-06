@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Rozbiórka przedmiotu z Warsztatu, który wyszedł rzadszy (zgłoszenie gracza poz. 266, 6.12.2026, od 0.6.52)
+
+Gracz (poz. 266) zgłosił w grze: „Mam legendarna rzecz i z rozbiórki nie ma bursztynów. Jakis blad tej rzeczy”. Karta legendarnego przedmiotu pokazywała „Rozbiórka: Okruchy kryształu ×13”.
+
+1. **To nie błąd.** Przedmiot z Warsztatu oddaje przy rozbiórce połowę części, które na niego zużyto, i po jednej za każde ulepszenie w Kowadle ponad te, z którymi wyszedł. Części są tej rzadkości, którą zamówiono, także gdy szczęście dało rzadszy przedmiot (zasada z przeglądu kodu, zob. „Silnik” wyżej). Inaczej Warsztat zamieniałby tańsze części na rzadsze: legendarny przedmiot zamówiony jako epicki dawałby Bursztyn zamiast Okruchów kryształu. Legendarny przedmiot, który daje Okruchy, to zawsze przedmiot zamówiony w Warsztacie jako epicki.
+2. **Brakujący szczegół:** karta nic o tym nie mówiła. Teraz pod linią rozbiórki takiego przedmiotu stoi: „Ten przedmiot wyszedł z Warsztatu rzadszy, niż go zamówiono. Rozbiórka oddaje połowę części, które na niego zużyto.” (`rarer` w widoku rozbiórki, `src/server/characters.js`). Przedmioty znalezione i zamówione bez szczęścia tej linii nie mają.
+3. **Test** w `test/workshop.test.js`.
+
 ## Ołtarz Systemu na wyprawach z Przymierzem (zgłoszenie gracza poz. 264, 5.12.2026, od 0.6.51)
 
 Gracz (poz. 264) zgłosił w grze: „Błogosławieństwo nie wchodzi cały czas mam 4 walki do zrobienia”. Ołtarz na 3. poziomie, a panel błogosławieństwa stał na „jeszcze 4 walki na wyprawach”.

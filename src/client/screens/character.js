@@ -1834,6 +1834,7 @@ function salvageSection(item, busy) {
       h('span', { class: 'item-name', vars: { '--rarity': salvage.color }, text: `${salvage.part} ×${salvage.parts}` }),
       salvage.minutes !== null ? ` · ${formatMinutes(salvage.minutes)}` : '',
     ),
+    salvage.rarer && h('p', { class: 'muted', text: t('Ten przedmiot wyszedł z Warsztatu rzadszy, niż go zamówiono. Rozbiórka oddaje połowę części, które na niego zużyto.') }),
     salvage.minerals && h('p', { class: 'anvil-step', text: t('Do Jubilerstwa od razu: {minerals}', { minerals: mineralsLine(salvage.minerals) }) }),
     !built && h('p', { class: 'muted', text: t('Zbuduj w obozie Stół rozbiórki, żeby rozbierać przedmioty na części.') }),
     needs && h('p', { class: 'muted', text: t('Ta rzadkość wymaga Stołu rozbiórki na poziomie {level}.', { level: needs }) }),
