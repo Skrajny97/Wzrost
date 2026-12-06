@@ -3384,6 +3384,20 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Szybkie i Błyskawiczne polowania: „Poluj jeszcze raz” i „Poluj N razy” (pomysł gracza, 6.12.2026, od 0.6.54)
+
+Gracz napisał na Discordzie: „Przydałaby się możliwość zrobienia kilku na raz, bądź wykonania od razu kolejnego - zamiast za każdym razem wracać i zjeżdżać na spód strony”. To drobna zmiana w istniejących ekranach (przyciski jak „Następny poziom” Wież i przyciski zbiorcze 1491 B), więc weszła bez makiet, sprawdzona na zrzutach (320, 390, 1366 i 1920 px, po polsku i po angielsku) i `tools/layout-check.cjs`.
+
+1. **„Poluj jeszcze raz” na górze raportu.** Świeży raport Szybkiego albo Błyskawicznego polowania ma na samej górze, jak „Następny poziom” Wież, przycisk „Poluj jeszcze raz”: to samo miejsce i wybory zapamiętane w przeglądarce, jak przy „Wyrusz ponownie” (unikanie albo szukanie rzadkich stworów, zadania, nieznane, mikstury i posiłek), z echami Przymierza tak jak „Wyrusz ponownie”. Tropienia stwora raport nie zna, bo wybiera się je na ekranie miejsca. Pod nim: „Zostało: 4 z 5.” albo to, kiedy polowania wrócą. Raport otwarty z Dziennika tego wiersza nie ma.
+2. **„Poluj N razy”.** Gdy zostały co najmniej dwa polowania danego rodzaju, obok przycisku polowania (w Walce pod „Wyrusz” i na górze raportu) stoi „Poluj N razy”. Robi wszystkie pozostałe polowania tego rodzaju jedno po drugim, jak tyle stuknięć, a potem pokazuje jedno podsumowanie jak przyciski zbiorcze 1491 B: przy każdym polowaniu wynik, miejsce, XP i złoto, najlepsze znalezisko albo karę za porażkę i „Raport”, a na końcu razem XP postaci, XP klasy i złoto oraz to, kiedy polowania wrócą (`src/client/quick-hunts.js`, `action` wiersza w `src/client/bulk.js`).
+3. **Brakujące szczegóły:**
+   - Pierwsze polowanie serii pyta o Przymierze jak zwykle (np. gdy nikt nie pasuje poziomem), a kolejne idą tak jak pierwsze: z echami albo bez.
+   - Każde polowanie wysyła wybory takie, jakie ekran ma w tej chwili, jak przy stuknięciu: posiłek zjada się tylko wtedy, gdy żaden nie działa, a mikstury idą z tego, co zostało w plecaku.
+   - Seria kończy się na pierwszej odmowie serwera, a podsumowanie pokazuje to, co już się odbyło, i powód odmowy.
+   - Dopóki polowania trwają, przyciski polowań stoją wyszarzone (ekran odświeża się po każdym polowaniu), żeby drugie stuknięcie nie zaczęło obok kolejnej serii.
+   - „Wyrusz ponownie” na dole raportu polowania zostaje bez zmian: to zwykła wyprawa tej samej długości.
+4. **Serwer bez zmian:** każde polowanie to osobne `POST /api/hunts/quick`, z tymi samymi limitami (5 Szybkich co 12 godzin, 5 Błyskawicznych co 6 godzin).
+
 ## Rozbiórka przedmiotu z Warsztatu, który wyszedł rzadszy (zgłoszenie gracza poz. 266, 6.12.2026, od 0.6.52)
 
 Gracz (poz. 266) zgłosił w grze: „Mam legendarna rzecz i z rozbiórki nie ma bursztynów. Jakis blad tej rzeczy”. Karta legendarnego przedmiotu pokazywała „Rozbiórka: Okruchy kryształu ×13”.

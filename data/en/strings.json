@@ -3951,5 +3951,15 @@
   "Ataki na strażnika": "Attacks on the guardian",
   "Rozmowy w Kwaterach": "Talks in the Quarters",
   "Porozmawiaj ze wszystkimi ({count})": "Talk to everyone ({count})",
-  "Ten przedmiot wyszedł z Warsztatu rzadszy, niż go zamówiono. Rozbiórka oddaje połowę części, które na niego zużyto.": "This item came out of the Workshop rarer than ordered. Taking it apart gives back half the parts spent on it."
+  "Ten przedmiot wyszedł z Warsztatu rzadszy, niż go zamówiono. Rozbiórka oddaje połowę części, które na niego zużyto.": "This item came out of the Workshop rarer than ordered. Taking it apart gives back half the parts spent on it.",
+  "Poluj jeszcze raz": "Hunt again",
+  "Poluj {count} razy": "Hunt {count} times",
+  "Zostało: {left} z {all}.": "Left: {left} of {all}.",
+  "Udane": "Success",
+  "Błyskawiczne polowania": "Lightning Hunts",
+  "Szybkie Polowania": "Quick Hunts",
+  "+{xp} XP, +{gold} złota": "+{xp} XP, +{gold} gold",
+  "Najlepsze znalezisko: {name}": "Best find: {name}",
+  "Raport z polowania: {place}": "Hunt report: {place}",
+  "Razem: +{xp} XP postaci, +{classXp} XP klasy, +{gold} złota.": "Total: +{xp} character XP, +{classXp} class XP, +{gold} gold."
 }
