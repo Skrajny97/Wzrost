@@ -978,6 +978,21 @@ describe('the Warsztat, step 2, through the API', () => {
     assert.equal((await character()).bag.find((item) => item.id === itemId).salvage.parts, 3);
   });
 
+  // A player's report (6.12.2026): a legendary item from the Warsztat gave
+  // crystal shards, not amber, with nothing on its card to say why.
+  test('a made item luck made rarer gives back parts of the rarity ordered, and its card says why', async () => {
+    await build('craft-table', 1);
+    const sword = { base: 'sword', slot: 'weapon', level: 15, affixes: [], damage: { min: 5, max: 9 } };
+    const rarer = await addItem({ ...sword, rarity: 'rare', crafted: { parts: 7, rarity: 'common', upgrade: 0 } });
+    const ordered = await addItem({ ...sword, rarity: 'common', crafted: { parts: 7, rarity: 'common', upgrade: 0 } });
+    const found = await addItem({ ...sword, rarity: 'rare' });
+    const card = async (id) => (await character()).bag.find((item) => item.id === id).salvage;
+    const lucky = await card(rarer);
+    assert.deepEqual([lucky.part, lucky.parts, lucky.rarer], ['Ścinki', 3, true]);
+    assert.equal((await card(ordered)).rarer, undefined);
+    assert.deepEqual([(await card(found)).part, (await card(found)).rarer], ['Rzemienie', undefined]);
+  });
+
   test('parts go for one of the next rarity at once, also while the character works, with the table\'s parts done by now', async () => {
     const exchange = (partId, count) => call('POST', '/api/professions/exchange', { cookie, body: { partId, count } });
     // Ścinki, Rzemienie and Okruchy kryształu.

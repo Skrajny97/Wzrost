@@ -1896,6 +1896,10 @@
     "0.6.51": {
       "title": "Version 0.6.51",
       "body": "- The System Altar's blessing now works on explorations with the Pact too, Quick and Lightning Hunts included. Before, it didn't work on them, so the number of fights left stayed where it was.\n- Explorations already on their way set out without the blessing. It works from the next departure."
+    },
+    "0.6.52": {
+      "title": "Version 0.6.52",
+      "body": "- An item from the Workshop that luck made rarer than ordered now explains on its card that taking it apart gives back half the parts spent on it, of the rarity ordered. For example, a legendary item ordered as epic gives Crystal Splinters, not Amber."
     }
   }
 }

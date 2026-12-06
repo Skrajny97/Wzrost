@@ -3950,5 +3950,6 @@
   "Ataki na Bestię": "Attacks on the Beast",
   "Ataki na strażnika": "Attacks on the guardian",
   "Rozmowy w Kwaterach": "Talks in the Quarters",
-  "Porozmawiaj ze wszystkimi ({count})": "Talk to everyone ({count})"
+  "Porozmawiaj ze wszystkimi ({count})": "Talk to everyone ({count})",
+  "Ten przedmiot wyszedł z Warsztatu rzadszy, niż go zamówiono. Rozbiórka oddaje połowę części, które na niego zużyto.": "This item came out of the Workshop rarer than ordered. Taking it apart gives back half the parts spent on it."
 }
