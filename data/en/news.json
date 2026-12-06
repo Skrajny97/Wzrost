@@ -1900,6 +1900,10 @@
     "0.6.52": {
       "title": "Version 0.6.52",
       "body": "- An item from the Workshop that luck made rarer than ordered now explains on its card that taking it apart gives back half the parts spent on it, of the rarity ordered. For example, a legendary item ordered as epic gives Crystal Splinters, not Amber."
+    },
+    "0.6.53": {
+      "title": "Version 0.6.53",
+      "body": "- The Guild Mechanics line on a profession's work shows the time to the second, e.g. “it takes 14 min 51 s instead of 15 min”."
     }
   }
 }

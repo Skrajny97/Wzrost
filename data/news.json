@@ -2380,6 +2380,11 @@
       "id": "0.6.52",
       "title": "Wersja 0.6.52",
       "body": "- Przedmiot z Warsztatu, który dzięki szczęściu wyszedł rzadszy, niż go zamówiono, ma na karcie wyjaśnienie: rozbiórka oddaje połowę części, które na niego zużyto, tej rzadkości, którą zamówiono. Na przykład legendarny przedmiot zamówiony jako epicki daje Okruchy kryształu, a nie Bursztyn."
+    },
+    {
+      "id": "0.6.53",
+      "title": "Wersja 0.6.53",
+      "body": "- Linia o Mechanice Gildii przy pracy profesji pokazuje czas co do sekundy, np. „potrwa 14 min 51 s zamiast 15 min”."
     }
   ]
 }
