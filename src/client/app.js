@@ -23,7 +23,7 @@ import { mountStreakTab, offerStreak } from './daily-streak.js';
 import { mountWinterTab, offerWinter } from './winter-calendar.js';
 // The computer's keys 1–6 for the main tabs (477 A, 508 A).
 import './keys.js';
-import { showQuests, watchQuests } from './quests.js';
+import { showQuests, systemPoints, watchQuests } from './quests.js';
 import { offerNameNotice, offerRename, openNameChange } from './rename.js';
 import { offerWeekNotice } from './weeks.js';
 import { screenshotPicker } from './screenshot.js';
@@ -55,6 +55,7 @@ import { mountLabyrinthBoard } from './labyrinth.js';
 import { mountCompanionPage } from './companion-page.js';
 import { mountShop } from './screens/shop.js';
 import { takePaymentReturn } from './screens/shop-points.js';
+import { settlePlayPurchases } from './play-billing.js';
 import { mountProfessions } from './screens/professions.js';
 import { mountReport } from './screens/report.js';
 import { mountSkills } from './screens/skills.js';
@@ -487,6 +488,25 @@ function openGame() {
     watchPlayTime();
   }, 1000);
   checkChat({ now: true });
+  checkPlayPurchases();
+}
+
+// The purchases of Punkty Systemu Google Play has that the server did not
+// credit yet (the app closed in the middle of one, a promo code redeemed in
+// the Sklep Play, a payment Google waited for), given to the server as the
+// game starts and when the player comes back to it, as Google's guide to
+// its billing asks (play-billing.js; the author's question, 7.12.2026).
+// Before, only the Kup Punkty Systemu page did it, as it opened: it still
+// does, and it is left to itself, as is a purchase in its window. Only in
+// the app from the Sklep Play (elsewhere Google's list is empty), at most
+// every 15 seconds; says only the points that came, and a purchase not
+// confirmed yet waits for the next time (the server's cron reads it too).
+let playLookedAt = 0;
+async function checkPlayPurchases() {
+  if (location.hash.startsWith('#/sklep/punkty') || Date.now() - playLookedAt < 15000) return;
+  playLookedAt = Date.now();
+  const { points } = await settlePlayPurchases();
+  if (points > 0) toast(t('Dodano {points}.', { points: systemPoints(points) }));
 }
 
 // When a camp upgrade ends, the character is fetched again (new levels,
@@ -696,6 +716,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.character && !views.game.hidden) {
     call('GET', '/api/character').catch((error) => toast(error.message));
     checkChat({ now: true });
+    checkPlayPurchases();
   }
 });
 

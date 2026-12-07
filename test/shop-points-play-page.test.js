@@ -30,13 +30,15 @@ const sent = [];
 let windows = [];
 // The server's answer to the purchase's token.
 let played = { status: 200, body: { state: 'paid' } };
+// Google's list of the purchases not consumed as the page opens.
+let unfinished = [];
 let kept;
 before(async () => {
   await page.ready;
   kept = { fetch: globalThis.fetch, PaymentRequest: globalThis.PaymentRequest };
   globalThis.window.getDigitalGoodsService = async () => ({
     getDetails: async (ids) => ids.map((itemId) => ({ itemId, price: { currency: 'PLN', value: '4.99' } })),
-    listPurchases: async () => [],
+    listPurchases: async () => unfinished,
   });
   globalThis.PaymentRequest = class {
     async show() {
@@ -142,5 +144,21 @@ test("a purchase the server could not confirm says the server's reason in the to
     ['/api/payments/order', '/api/payments/play'],
   );
   assert.match(words(page.toastBox), /gra jeszcze go nie potwierdziła\. Punkty dojdą, gdy otworzysz tę stronę ponownie\. \(Google Play nie odpowiada\. Spróbuj za chwilę\. \(purchase not read \(403\)\)\)/);
+  played = { status: 200, body: { state: 'paid' } };
+});
+
+test('a purchase left unfinished goes to the server as the page opens, and the toast tells the points that came', async () => {
+  sent.length = 0;
+  page.toastBox.replaceChildren();
+  unfinished = [{ itemId: 'ps_250', purchaseToken: 'token-zalegly' }];
+  played = { status: 200, body: { state: 'paid', credited: true, purchase: { points: 250 } } };
+  await ready();
+  await settled();
+  assert.deepEqual(
+    sent.filter((one) => one.method === 'POST').map((one) => one.body),
+    [{ token: 'token-zalegly', sku: 'ps_250' }],
+  );
+  assert.match(words(page.toastBox), /^Dodano 250 Punktów Systemu\.$/);
+  unfinished = [];
   played = { status: 200, body: { state: 'paid' } };
 });

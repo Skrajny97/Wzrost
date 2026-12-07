@@ -129,12 +129,14 @@ describe('payments through Google Play, on the server', () => {
     const first = await confirm(cookie, { orderId: placed.orderId, token: 'token-kupca-1' });
     assert.equal(first.status, 200);
     assert.equal(first.data.state, 'paid');
+    assert.equal(first.data.credited, true);
     assert.equal(first.data.purchase.status, 'paid');
     assert.equal(first.data.character.systemPoints, before + 250);
     assert.ok(google.consumed.includes('token-kupca-1'));
     // The same token again changes nothing.
     const again = await confirm(cookie, { orderId: placed.orderId, token: 'token-kupca-1' });
     assert.equal(again.data.state, 'paid');
+    assert.equal(again.data.credited, false);
     assert.equal(await points(cookie), before + 250);
     const row = await (await db()).prepare('SELECT provider_ref, provider_token, sandbox, consumed_at, country FROM purchases WHERE public_id = ?').bind(placed.orderId).first();
     assert.equal(row.provider_ref, 'GPA.1111-2222-3333-44444');
@@ -175,6 +177,7 @@ describe('payments through Google Play, on the server', () => {
     google.purchases.set('token-czeka', bought('ps_500', 'GPA.WAIT-1', { purchaseState: 2 }));
     const waiting = await confirm(cookie, { orderId: placed.orderId, token: 'token-czeka' });
     assert.equal(waiting.data.state, 'pending');
+    assert.equal(waiting.data.credited, false);
     assert.equal(await points(cookie), before);
     google.purchases.get('token-czeka').purchaseState = 0;
     await cron();

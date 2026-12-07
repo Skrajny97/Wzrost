@@ -1908,6 +1908,10 @@
     "0.6.54": {
       "title": "Version 0.6.54",
       "body": "- Quick and Lightning Hunts: a fresh hunt report has “Hunt again” at the very top. The next hunt sets out at once, to the same place with the same choices, without going back to Combat and scrolling down.\n- With at least two hunts left, “Hunt N times” stands beside it: all the hunts left, one after another, and one summary. It shows each hunt's result, XP, gold and best find, a “Report” button for each, and the total at the end. This button is also in Combat, beside the Quick and Lightning Hunt.\n- Your Pact goes with you as on a single hunt."
+    },
+    "0.6.55": {
+      "title": "Version 0.6.55",
+      "body": "- A System Points purchase in the app from Google Play that was cut off, for example by a lost connection or the app closing, reaches the game the next time you start the game or come back to it, not only when you open the “Buy System Points” page."
     }
   }
 }

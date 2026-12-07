@@ -485,8 +485,10 @@ async function keepToken(db, userId, body, token) {
 // same product without one; else, as Google has the money already, a new
 // order for the character, outside the limits. A token already in the
 // ledger answers with its own purchase, so it credits once. Answers the
-// state, the purchase and the character; 'pending' while Google waits for
-// the money (the cron credits it then).
+// state, the purchase, whether this ask credited it (`credited`: the game
+// asks again for a purchase still in Google's list, and says only the
+// points that came) and the character; 'pending' while Google waits for the
+// money (the cron credits it then).
 const PLAY_TOKEN = /^[\w.:-]{8,1024}$/;
 export async function confirmPlayPurchase(context) {
   const env = context.env;
@@ -501,7 +503,8 @@ export async function confirmPlayPurchase(context) {
     if (state === 'unknown') throw new ApiError(400, 'invalid_purchase', 'Google Play nie zna tego zakupu.');
     if (state === 'canceled') throw new ApiError(409, 'canceled', 'Ten zakup anulowano w Google Play.');
     const after = await db.prepare('SELECT * FROM purchases WHERE id = ?').bind(row.id).first();
-    return json({ state, purchase: purchaseView(after), character: characterView(await loadPlayer(db, session.userId), now) });
+    const credited = row.status !== 'paid' && after.status === 'paid';
+    return json({ state, credited, purchase: purchaseView(after), character: characterView(await loadPlayer(db, session.userId), now) });
   };
   const ownToken = async () => {
     const known = await db.prepare('SELECT * FROM purchases WHERE provider_token = ?').bind(token).first();
