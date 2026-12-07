@@ -2390,6 +2390,11 @@
       "id": "0.6.54",
       "title": "Wersja 0.6.54",
       "body": "- Szybkie i Błyskawiczne polowania: świeży raport polowania ma na samej górze „Poluj jeszcze raz”. Kolejne polowanie rusza od razu, w to samo miejsce i z tymi samymi wyborami, bez wracania do Walki i przewijania strony.\n- Gdy zostały co najmniej dwa polowania, obok stoi „Poluj N razy”: wszystkie pozostałe polowania jedno po drugim i jedno podsumowanie. Widać w nim wynik, XP, złoto i najlepsze znalezisko każdego polowania, przycisk „Raport” przy każdym i sumę na końcu. Ten przycisk jest też w Walce, obok Szybkiego i Błyskawicznego polowania.\n- Przymierze idzie z Tobą jak przy zwykłym polowaniu."
+    },
+    {
+      "id": "0.6.55",
+      "title": "Wersja 0.6.55",
+      "body": "- Zakup Punktów Systemu w aplikacji ze Sklepu Play, przerwany na przykład utratą internetu albo zamknięciem aplikacji, trafia do gry przy następnym uruchomieniu gry albo powrocie do niej, a nie dopiero po wejściu na stronę „Kup Punkty Systemu”."
     }
   ]
 }

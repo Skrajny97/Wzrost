@@ -14,14 +14,15 @@
 // prices, buys a pack in Google Play's window and gives the server the
 // purchase's token, which credits it; an order left in the window is
 // closed at once, and a purchase not finished before (the app closed in the
-// middle) is given to the server when the page opens. Outside the app, in a
-// browser, it says the points are bought in the app.
+// middle) is given to the server when the page opens (the game does it also
+// as it starts and when the player comes back to it, app.js). Outside the
+// app, in a browser, it says the points are bought in the app.
 
 import { fill, h, icon } from '../dom.js';
 import { dateTimeFormat, formatMoney, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
-import { buyInPlay, playBilling, playPrices, playPurchases } from '../play-billing.js';
+import { buyInPlay, forgetPlayOrder, keepPlayOrder, playBilling, playOrder, playPrices, settlePlayPurchases } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
 import { confirmAction, pageHeading, toast, withButton } from '../ui.js';
@@ -68,26 +69,6 @@ const STATUS = {
 
 const DAY = 24 * 60 * 60 * 1000;
 
-// The order bought in Google Play's window, kept until the server credits it
-// (the app may close in the middle): its id and product.
-const PLAY_KEY = 'insight-play-order';
-const keepPlayOrder = (order) => {
-  try {
-    localStorage.setItem(PLAY_KEY, JSON.stringify(order));
-  } catch {}
-};
-const playOrder = () => {
-  try {
-    return JSON.parse(localStorage.getItem(PLAY_KEY) ?? 'null');
-  } catch {
-    return null;
-  }
-};
-const forgetPlayOrder = () => {
-  try {
-    localStorage.removeItem(PLAY_KEY);
-  } catch {}
-};
 // The day a quarter begins, on the Polish clock its limit counts by (a phone
 // elsewhere would show the evening before).
 const quarterDate = (ms) => new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', day: 'numeric', month: '2-digit', year: 'numeric' }).format(new Date(ms));
@@ -128,28 +109,15 @@ export function mountShopPoints(container) {
   }
 
   // The purchases Google has that the server did not credit yet (the app
-  // closed in the middle of one): given to the server, which credits each
-  // once; the order kept for its product goes with it.
+  // closed in the middle of one), given to the server (play-billing.js).
+  // What it could not confirm, the points that came, or Google still waiting
+  // for its money: told once, after the round.
   async function finishPlay() {
-    const kept = playOrder();
-    let credited = 0;
-    // What the server said of a purchase it could not confirm, or that
-    // Google still waits for its money: told once, after the round.
-    let failed = null;
-    let waiting = false;
-    for (const purchase of await playPurchases()) {
-      try {
-        const { state: done } = await call('POST', '/api/payments/play', { token: purchase.purchaseToken, sku: purchase.itemId, orderId: kept?.sku === purchase.itemId ? kept.orderId : undefined });
-        if (done === 'paid') credited += 1;
-        else if (done === 'pending') waiting = true;
-      } catch (error) {
-        failed = error;
-      }
-    }
+    const { paid, points, waiting, failed } = await settlePlayPurchases();
     if (failed) toast(`${t('Zakup jest w Google Play, ale gra jeszcze go nie potwierdziła. Punkty dojdą, gdy otworzysz tę stronę ponownie.')} (${/** @type {any} */ (failed).message})`);
+    else if (points > 0) toast(t('Dodano {points}.', { points: systemPoints(points) }));
     else if (waiting) toast(t('Płatność czeka na potwierdzenie Google Play. Punkty dojdą same.'));
-    if (credited > 0) {
-      forgetPlayOrder();
+    if (paid > 0) {
       await call('GET', '/api/character').catch(() => {});
       await load();
     }

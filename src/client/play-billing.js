@@ -6,6 +6,8 @@
 // not offered there. The server credits a purchase only after Google's
 // word on its token and then consumes it (screens/shop-points.js).
 
+import { call } from './state.js';
+
 export const PLAY_METHOD = 'https://play.google.com/billing';
 
 // The Digital Goods service, or null outside the app (asked once). Asking
@@ -36,6 +38,65 @@ export async function playPurchases() {
   const goods = await playBilling();
   if (!goods) return [];
   return goods.listPurchases().catch(() => []);
+}
+
+// The order bought in Google Play's window, kept until the server credits it
+// (the app may close in the middle): its id and product.
+const PLAY_KEY = 'insight-play-order';
+export function keepPlayOrder(order) {
+  try {
+    localStorage.setItem(PLAY_KEY, JSON.stringify(order));
+  } catch {}
+}
+export function playOrder() {
+  try {
+    return JSON.parse(localStorage.getItem(PLAY_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+export function forgetPlayOrder() {
+  try {
+    localStorage.removeItem(PLAY_KEY);
+  } catch {}
+}
+
+// The purchases Google has that the server did not credit yet (the app
+// closed in the middle of one, the server did not answer, a promo code
+// redeemed in the Sklep Play, a payment Google waited for), given to the
+// server, which credits each once (src/server/payments.js); the order kept
+// for its product goes with it. One round at a time: a second ask while one
+// runs gets the same round. Answers what came of them: `paid` the purchases
+// the server has as paid, `credited` and `points` those paid by this round,
+// `waiting` whether Google still waits for some money, `failed` the last
+// refusal (the server could not confirm one yet).
+let round = null;
+export function settlePlayPurchases() {
+  round ??= settleRound().finally(() => {
+    round = null;
+  });
+  return round;
+}
+async function settleRound() {
+  const kept = playOrder();
+  const result = { paid: 0, credited: 0, points: 0, waiting: false, failed: null };
+  for (const purchase of await playPurchases()) {
+    const ours = kept?.sku === purchase.itemId;
+    try {
+      const done = await call('POST', '/api/payments/play', { token: purchase.purchaseToken, sku: purchase.itemId, orderId: ours ? kept.orderId : undefined });
+      if (done.state === 'paid') {
+        result.paid += 1;
+        if (ours) forgetPlayOrder();
+        if (done.credited) {
+          result.credited += 1;
+          result.points += done.purchase?.points ?? 0;
+        }
+      } else if (done.state === 'pending') result.waiting = true;
+    } catch (error) {
+      result.failed = error;
+    }
+  }
+  return result;
 }
 
 // Google Play's window for a product: its answer, whose details hold the
