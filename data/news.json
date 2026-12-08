@@ -2410,6 +2410,11 @@
       "id": "0.6.58",
       "title": "Wersja 0.6.58",
       "body": "- Insight jest w Sklepie Play. Na Androidzie i na komputerze przycisk „Pobierz ze Sklepu Play” na ekranie logowania i w Ustawieniach prowadzi prosto do aplikacji. Grasz na tym samym koncie i postęp zostaje.\n- Na iPhonie przycisk „Zainstaluj jako aplikację” zostaje jak dotąd."
+    },
+    {
+      "id": "0.6.60",
+      "title": "Wersja 0.6.60",
+      "body": "- Czat: emotki złożone z kilku, np. 🤷‍♂️ albo 👨‍👩‍👧, wysyłają się w całości. Dotąd czat je rozdzielał i za emotką pojawiał się osobny znak płci ♂ albo ♀."
     }
   ]
 }

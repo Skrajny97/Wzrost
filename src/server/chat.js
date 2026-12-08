@@ -51,8 +51,15 @@ const SEEN_EVERY = 30000;
 export const FOREVER = 8.64e15;
 
 // Signs that change how text looks without showing (zero-width, the
-// direction of writing), and the control ones such as new lines.
-const INVISIBLE = /[​-‏‪-‮⁠-⁤﻿]/g;
+// direction of writing), and the control ones such as new lines. The
+// zero-width joiner stays between two emoji, where it makes them one: 🤷
+// and ♂️ joined are 🤷‍♂️, a man shrugging, and apart a shrug and the sign of
+// a man (the author, 8.12.2026: „Niektóre emotikony w czacie powodują
+// wysyłanie jednocześnie emotikony symbolu męskiej płci”). Before the
+// joiner an emoji may carry its look (U+FE0F) or a skin tone. Elsewhere
+// the joiner goes, as it could hide a word from the filter.
+const INVISIBLE = /(\p{Extended_Pictographic}[\ufe0f\p{Emoji_Modifier}]{0,2}\u200d)(?=\p{Extended_Pictographic})|[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/gu;
+const unseen = (text) => text.replace(INVISIBLE, (whole, joined) => joined ?? '');
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g;
 // An address: http(s), www., a name with a known domain ending, or any
 // name with a two-letter or longer ending and a path ("gra.co/konto").
@@ -234,7 +241,7 @@ export const chatRole = (env, row) =>
 // the words around them and in the labels.
 export function cleanText(raw, { admin = false } = {}) {
   if (typeof raw !== 'string') throw new ApiError(400, 'empty', 'Napisz wiadomość.');
-  const text = raw.normalize('NFC').replace(INVISIBLE, '').replace(CONTROL, ' ').replace(/\s+/g, ' ').trim();
+  const text = unseen(raw.normalize('NFC')).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim();
   if (!text) throw new ApiError(400, 'empty', 'Napisz wiadomość.');
   // The admin writes much longer (the author, 1.12.2026: „admin powinien
   // mieć nieograniczoną albo bardzo dużą liczbę znaków”; 500 for everyone

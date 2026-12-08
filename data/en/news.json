@@ -1924,6 +1924,10 @@
     "0.6.58": {
       "title": "Version 0.6.58",
       "body": "- Insight is on Google Play. On Android and on a computer, the “Get it on Google Play” button on the sign-in screen and in the Settings takes you straight to the app. You play on the same account and keep your progress.\n- On an iPhone the “Install as an app” button stays as before."
+    },
+    "0.6.60": {
+      "title": "Version 0.6.60",
+      "body": "- Chat: emoji made of several, such as 🤷‍♂️ or 👨‍👩‍👧, are sent whole. Until now the chat split them and a separate gender sign ♂ or ♀ came after the emoji."
     }
   }
 }

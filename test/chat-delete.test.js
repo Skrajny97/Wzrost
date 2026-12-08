@@ -233,6 +233,36 @@ describe("the admin's longer messages and the page's counter of signs", () => {
     assert.ok(fits('b'.repeat(adminMaxLength), true) && !fits('b'.repeat(adminMaxLength + 1), true));
   });
 
+  test('an emoji joined of a few stays one: the zero-width joiner stays between two emoji, elsewhere it goes (8.12.2026)', () => {
+    // The author: „Niektóre emotikony w czacie powodują wysyłanie
+    // jednocześnie emotikony symbolu męskiej płci”. A man shrugging, a
+    // running woman of a skin tone, a family, the rainbow flag, two people
+    // of skin tones holding hands, a heart on fire, a woman with red hair.
+    const joined = [
+      '\u{1F937}\u200d\u2642\ufe0f',
+      '\u{1F3C3}\u{1F3FD}\u200d\u2640\ufe0f',
+      '\u{1F468}\u200d\u{1F469}\u200d\u{1F467}\u200d\u{1F466}',
+      '\u{1F3F3}\ufe0f\u200d\u{1F308}',
+      '\u{1F9D1}\u{1F3FD}\u200d\u{1F91D}\u200d\u{1F9D1}\u{1F3FB}',
+      '\u2764\ufe0f\u200d\u{1F525}',
+      '\u{1F469}\u200d\u{1F9B0}',
+    ];
+    for (const emoji of joined) {
+      const message = `Hej ${emoji} i ${emoji}${emoji}!`;
+      assert.equal(cleanText(message), message, emoji);
+      assert.equal(chatLength(message), [...message].length, emoji);
+    }
+    // Between letters, at an emoji's side only, or alone, the joiner goes:
+    // it hides no rude word from the filter.
+    assert.equal(cleanText('Ty ku\u200drwa'), 'Ty *****');
+    assert.equal(cleanText('a\u200d\u{1F600}\u200db \u200d'), 'a\u{1F600}b');
+    assert.equal(chatLength('a\u200d\u{1F600}\u200db \u200d'), 3);
+    // Still at most maxLength signs, the joiners counted.
+    const many = '\u{1F937}\u200d\u2642\ufe0f'.repeat(maxLength / 4);
+    assert.equal(chatLength(many), maxLength);
+    assert.ok(fits(many) && !fits(`${many}y`));
+  });
+
   test('the counter turns gold from 90% of the most and red at it', () => {
     assert.deepEqual([449, 450, 499, 500, 501].map((used) => lengthState(used, 500)), [null, 'near', 'near', 'full', 'full']);
     assert.deepEqual([4499, 4500, 5000].map((used) => lengthState(used, 5000)), [null, 'near', 'full']);

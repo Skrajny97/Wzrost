@@ -10,14 +10,25 @@
 
 import { LINKED } from './links.js';
 
-// The same signs as the server's INVISIBLE and CONTROL.
-const INVISIBLE = /[​-‏‪-‮⁠-⁤﻿]/g;
+// The same signs as the server's INVISIBLE and CONTROL: the zero-width
+// joiner stays between two emoji (🤷‍♂️ is one emoji of four signs), out
+// elsewhere. A browser whose patterns do not know emoji (an old Safari)
+// takes every joiner out, a sign less for such an emoji than the server
+// counts: the counter only shows, the server decides.
+const INVISIBLE = (() => {
+  try {
+    return new RegExp('(\\p{Extended_Pictographic}[\\ufe0f\\p{Emoji_Modifier}]{0,2}\\u200d)(?=\\p{Extended_Pictographic})|[\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u2064\\ufeff]', 'gu');
+  } catch {
+    return /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g;
+  }
+})();
+// Without its capture (the old Safari's pattern) the second argument is the
+// place of the match, a number.
+const unseen = (text) => text.replace(INVISIBLE, (whole, joined) => (typeof joined === 'string' ? joined : ''));
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g;
 
 export function chatLength(raw, admin = false) {
-  const text = String(raw ?? '')
-    .normalize('NFC')
-    .replace(INVISIBLE, '')
+  const text = unseen(String(raw ?? '').normalize('NFC'))
     .replace(CONTROL, ' ')
     .replace(/\s+/g, ' ')
     .trim();

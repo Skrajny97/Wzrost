@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Emotki w czacie (8.12.2026, od 0.6.60)
+
+Zgłoszenie autora: „Niektóre emotikony w czacie powodują wysyłanie jednocześnie emotikony symbolu męskiej płci” (8.12.2026). Brakujący szczegół: jak czat ma traktować emotki złożone z kilku.
+
+1. **Przyczyna.** Część emotek to kilka emotek sklejonych niewidocznym łącznikiem (U+200D): 🤷‍♂️ to 🤷, łącznik i ♂️, a 👨‍👩‍👧 to trzy postacie i dwa łączniki. Czat usuwał wszystkie niewidoczne znaki, także łącznik, więc taka emotka rozpadała się na części, np. wzruszenie ramion i osobny znak ♂.
+2. **Poprawka** (`src/server/chat.js`, `INVISIBLE` i `unseen`). Łącznik zostaje, gdy stoi między dwiema emotkami. Pierwsza z nich może mieć zaraz po sobie znak wyglądu emotki (U+FE0F) albo odcień skóry. Poza tym łącznik dalej znika: między literami mógłby ukryć słowo przed filtrem wulgaryzmów, a słowo rozdzielone łącznikiem filtr nadal zamienia na gwiazdki. Wzorzec obywa się bez patrzenia wstecz (lookbehind), którego starsze Safari nie zna.
+3. **Licznik znaków** (`src/client/chat-length.js`) liczy tak jak serwer, łącznik też: 🤷‍♂️ to 4 z 500 znaków wiadomości (ręce, łącznik, ♂ i znak wyglądu). Starsza przeglądarka, która nie zna wzorca emotek, usuwa w liczniku każdy łącznik, więc przy takiej emotce pokazuje znak mniej niż serwer. Licznik tylko pokazuje, a o długości decyduje serwer.
+4. **Nazwy talii** (`src/server/cards.js`, `deckName`) zostają jak były: niewidoczne znaki, także łącznik, znikają. Nazwa ma najwyżej 16 znaków i jest przycinana, więc łącznik mógłby zostać na jej końcu sam.
+5. **Testy** (`test/chat-delete.test.js`): siedem emotek złożonych (z odcieniami skóry, rodzina, tęczowa flaga, płonące serce) przechodzi przez czat w całości, a licznik liczy je jak serwer; łącznik przy literach i na końcu znika; słowo rozdzielone łącznikiem filtr dalej zamienia na gwiazdki; wiadomość z samych 🤷‍♂️ mieści się co do znaku w 500.
+
 ## Porządki po starych wyprawach drużyn i po Jubilerstwie (8.12.2026, od 0.6.59)
 
 Brakujący szczegół: usunięcie kodu, który według wcześniejszych notatek można było usunąć około 8.12.2026. Gracze nie widzą żadnej zmiany.
