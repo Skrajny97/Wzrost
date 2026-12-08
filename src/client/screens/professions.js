@@ -139,6 +139,30 @@ const luckText = (workshop) =>
     two: formatDecimal(workshop.luck.twoUp * 100),
   });
 
+// The rarities the System still hides, each with the level of the profession
+// it opens at (a player's ask of 7.12.2026, the author: „rzemiosło dotyczy
+// rzadkości”, from which level which rarity): one left as before, more as a
+// list naming the profession once, „Kolejne rzadkości: epicki od 25. poziomu
+// Rzemiosła, legendarny od 40., …”. Null when none is hidden.
+const RARITY_LEVELS = {
+  crafting: {
+    one: (vars) => t('Następna rzadkość: {name}, od {level}. poziomu Rzemiosła.', vars),
+    first: (vars) => t('{name} od {level}. poziomu Rzemiosła', vars),
+  },
+  jewelcrafting: {
+    one: (vars) => t('Następna rzadkość: {name}, od {level}. poziomu Jubilerstwa.', vars),
+    first: (vars) => t('{name} od {level}. poziomu Jubilerstwa', vars),
+  },
+};
+function hiddenRarities(rarities, professionId) {
+  const hidden = rarities.filter((rarity) => rarity.hidden).map(({ name, level }) => ({ name, level }));
+  if (hidden.length === 0) return null;
+  const say = RARITY_LEVELS[professionId];
+  if (hidden.length === 1) return h('p', { class: 'muted', text: say.one(hidden[0]) });
+  const list = hidden.map((vars, index) => (index === 0 ? say.first(vars) : t('{name} od {level}.', vars))).join(', ');
+  return h('p', { class: 'muted', text: t('Kolejne rzadkości: {list}', { list }) });
+}
+
 // A title with a large "Powrót" on the right, as in the report.
 function backHeading(title, subtitle, hash) {
   return h(
@@ -1254,7 +1278,6 @@ export function mountProfessions(container, { params, navigate }) {
     // by the pattern's kind (classFits).
     const firstFor = (slot) => known(slot).find((pattern) => classFits(pattern, character)) ?? known(slot)[0];
     const rarities = workshop.rarities.filter((rarity) => !rarity.hidden);
-    const next = workshop.rarities.find((rarity) => rarity.hidden);
     let slot = workshop.slots.find((candidate) => candidate.id === craftChoice.slot) ?? workshop.slots[0];
     let pattern = known(slot).find((candidate) => candidate.id === craftChoice.pattern) ?? firstFor(slot);
     let rarity = rarities.find((candidate) => candidate.id === craftChoice.rarity) ?? rarities[0];
@@ -1542,7 +1565,7 @@ export function mountProfessions(container, { params, navigate }) {
       list.element,
       h('h3', { class: 'workshop-subtitle', text: t('Rzadkość') }),
       rarityRow,
-      next && h('p', { class: 'muted', text: t('Następna rzadkość: {name}, od {level}. poziomu Rzemiosła.', { name: next.name, level: next.level }) }),
+      hiddenRarities(workshop.rarities, 'crafting'),
       levelBox,
       picker,
     );
@@ -2750,7 +2773,6 @@ export function mountProfessions(container, { params, navigate }) {
     const who = workerPicker(character);
     const known = (slot) => slot.patterns.filter((pattern) => !pattern.hidden);
     const rarities = jewelcrafting.rarities.filter((rarity) => !rarity.hidden);
-    const next = jewelcrafting.rarities.find((rarity) => rarity.hidden);
     let slot = jewelcrafting.slots.find((candidate) => candidate.id === jewelChoice.slot) ?? jewelcrafting.slots[0];
     let pattern = known(slot).find((candidate) => candidate.id === jewelChoice.pattern) ?? known(slot)[0];
     let rarity = rarities.find((candidate) => candidate.id === jewelChoice.rarity) ?? rarities[0];
@@ -2954,7 +2976,7 @@ export function mountProfessions(container, { params, navigate }) {
       list.element,
       h('h3', { class: 'workshop-subtitle', text: t('Kamień') }),
       rarityRow,
-      next && h('p', { class: 'muted', text: t('Następna rzadkość: {name}, od {level}. poziomu Jubilerstwa.', { name: next.name, level: next.level }) }),
+      hiddenRarities(jewelcrafting.rarities, 'jewelcrafting'),
       needs,
       picker,
     );
