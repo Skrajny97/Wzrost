@@ -49,10 +49,10 @@ import {
 import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
 import { formatWait, stableNote } from '../stable.js';
-import { confirmAction, lockLabel, openSheet, systemLink, systemPanel, toast, withButton } from '../ui.js';
+import { confirmAction, lockLabel, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { openEvent } from '../event.js';
-import { copyShort, partyCopies, partyEchoes, setOutTrip, skipLines } from './party.js';
-import { clockAt, doingText } from '../party-doing.js';
+import { copyShort, partyCopies, partyEchoes, setOutTrip } from './party.js';
+import { doingText } from '../party-doing.js';
 import { huntManyButton, huntOnce, huntsRunning } from '../quick-hunts.js';
 import { combatModes } from '../combat-modes.js';
 import { weekLine } from '../weeks.js';
@@ -464,7 +464,6 @@ export function mountCombat(container, { params, navigate }) {
         h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Walka') })),
         modeTabs(),
         testTools(),
-        partyReportNote(character),
         activity ? [activityCard(activity), wantedStrip(character)] : regionList(character),
       );
       return;
@@ -613,7 +612,6 @@ export function mountCombat(container, { params, navigate }) {
       return h(
         'div',
         { class: 'stack' },
-        partySkips(activity),
         systemPanel(t('Eksploracja zakończona: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }), t('Raport czeka na odbiór.'), claim),
       );
     }
@@ -626,33 +624,20 @@ export function mountCombat(container, { params, navigate }) {
       text: t('Przerwij eksplorację'),
       onClick: async (event) => {
         const button = event.currentTarget;
-        // On a Drużyna's trip of before 1.12.2026 only the one who stops
-        // comes back: the others who went go on with it to its end (0.0.75,
-        // trips.js), and it says so, with when they are back (25.11.2026). A
-        // trip with copies (`copies`) is the character's own.
-        const goOn = shared(activity) && (activity.party.names ?? []).some((name) => name !== state.character.name);
         const sure = await confirmAction({
           title: t('Przerwać eksplorację?'),
-          text: [
-            t('Postać wróci od razu, bez doświadczenia, złota i łupów.'),
-            goOn && t('Wraca tylko ona: reszta przymierza idzie dalej i wróci o {time}.', { time: clockAt(activity.endsAt, serverNow()) }),
-          ]
-            .filter(Boolean)
-            .join(' '),
+          text: t('Postać wróci od razu, bez doświadczenia, złota i łupów.'),
           confirmLabel: t('Przerwij'),
           danger: true,
         });
         if (sure) await withButton(button, () => call('POST', '/api/hunts/cancel'));
       },
     });
-    // A Drużyna's trip of before 1.12.2026 shares its timer: a skip shortens
-    // it for everyone; one with copies is the character's own.
-    skipper = skipControl('activity', (now) => activity.endsAt - now, shared(activity) ? t('Wyprawa przymierza, dla wszystkich') : activity.party ? t('Wyprawa z przymierzem') : t('Eksploracja'));
+    skipper = skipControl('activity', (now) => activity.endsAt - now, activity.party ? t('Wyprawa z przymierzem') : t('Eksploracja'));
     const scene = walkScene(activity);
     const card = h(
       'div',
       { class: 'stack' },
-      partySkips(activity),
       // With the Kulki Systemu over it (orbs.js).
       ...(scene ? [orbField(activity, scene.element)] : []),
       systemPanel(
@@ -668,7 +653,6 @@ export function mountCombat(container, { params, navigate }) {
         ...(activity.endsAt - activity.startedAt < activity.minutes * 60000
           ? [h('p', { class: 'system-hint', text: t('Z wierzchowcem: {time}.', { time: formatWait(activity.endsAt - activity.startedAt) }) })]
           : []),
-        ...(shared(activity) ? [h('p', { class: 'system-hint', text: t('Wyprawa przymierza ma wspólny czas: przewinięcie skraca ją wszystkim.') })] : []),
         // A trip with the copies of the others (1.12.2026, parties.js).
         ...(activity.party?.copies && activity.party.names?.length > 1
           ? [h('p', { class: 'system-hint', text: t('Z przymierzem: {names}. Idą z Tobą ich echa.', { names: activity.party.names.filter((name) => name !== state.character.name).join(', ') }) })]
@@ -1338,35 +1322,6 @@ export function mountCombat(container, { params, navigate }) {
       ),
       h('p', { class: 'muted threat-note', text: t('Zagrożenie to szansa porażki podczas wyprawy.') }),
     );
-  }
-
-  // A Drużyna's trip of before 1.12.2026, every member on an exploration of
-  // its own with one shared timer (trips.js); since then the others go as
-  // copies (`copies`), and the trip is the character's own.
-  function shared(activity) {
-    return Boolean(activity.party) && !activity.party.copies;
-  }
-
-  // At the top of a Drużyna's exploration of before 1.12.2026, the time the
-  // others skipped for everyone (trips.js: the trip's shared timer).
-  function partySkips(activity) {
-    const lines = skipLines(activity.party?.skips);
-    return lines.length > 0 ? systemPanel(...lines) : null;
-  }
-
-  // A Drużyna's trip of before 1.12.2026 another claimed for the whole
-  // party (hunts.js: claimTrip; the author, 24.11.2026: „niech lider odbiera
-  // raport za wszystkich”), not opened yet: who claimed it, and the way to
-  // the shared report, which the server marks opened as it opens.
-  function partyReportNote(character) {
-    const waiting = character.partyReport;
-    const texts = state.content.community?.party?.texts;
-    if (!waiting || !texts?.waiting) return null;
-    const open = systemLink(`#/raport/${waiting.id}`, texts.open);
-    open.addEventListener('click', () => {
-      if (state.character?.partyReport?.id === waiting.id) state.character.partyReport = null;
-    });
-    return systemPanel(texts.waiting.replace('{name}', waiting.by), open);
   }
 
   // The box "Z drużyną" over "Wyrusz" for a member of a Drużyna of two or

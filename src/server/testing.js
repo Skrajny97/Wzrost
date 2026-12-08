@@ -12,7 +12,6 @@ import { eventDraftsOn, eventsOn, settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { requireSession } from './sessions.js';
 import { testMode, testModeFor, tutorialTestsFor } from './test-mode.js';
-import { shiftTrip, skipRecord, tripOf } from './trips.js';
 import { caughtOrbs, orbTimes } from './orbs.js';
 import { workOrbTimesOf } from './profession-orbs.js';
 
@@ -39,13 +38,7 @@ export async function skipTime(context) {
   };
   if (player.avatarActivity) await end('avatar_activities', player.avatarActivity);
   if (player.avatar2Activity) await end('avatar2_activities', player.avatar2Activity);
-  // A Drużyna's trip of before 1.12.2026 ends for all its members, as with
-  // "Przewiń" (time.js); a trip with copies is the character's own.
-  const trip = activity && tripOf(activity);
-  if (trip) {
-    const shift = Math.max(0, activity.ends_at - (now - 2000));
-    await shiftTrip(db, trip, activity.started_at, shift, skipRecord(player.row, Math.max(1, Math.round(shift / 60000)))).run();
-  } else if (activity) {
+  if (activity) {
     await end('activities', activity);
   } else {
     const { maxHp } = currentHp(player, now);
@@ -60,9 +53,8 @@ export async function skipTime(context) {
 // A Kulka Systemu soon, for trying the orbs and recording them (orbs.js):
 // the exploration under way moves on, as "Pomiń czas" moves it, till its
 // next orb not caught comes `seconds` from now (3 by default, at most 60). A
-// Drużyna's trip moves for all its members, as with "Przewiń". A work of
-// the character's own under way moves so till its next Kulka Profesji
-// (profession-orbs.js).
+// work of the character's own under way moves so till its next Kulka
+// Profesji (profession-orbs.js).
 export async function orbSoon(context) {
   if (!testMode(context.env)) throw notFound();
   const { session, player } = await requirePlayer(context);
@@ -79,14 +71,10 @@ export async function orbSoon(context) {
   const next = (work ? workOrbTimesOf(activity) : orbTimes(activity)).find((at, index) => at >= soon && !caught.includes(index));
   if (next === undefined) throw new ApiError(409, 'no_orb', work ? 'Ta praca nie ma już przed sobą Kulek Profesji.' : 'Ta wyprawa nie ma już przed sobą Kulek Systemu.');
   const shift = next - soon;
-  const trip = tripOf(activity);
-  if (trip) await shiftTrip(db, trip, activity.started_at, shift, skipRecord(player.row, Math.max(1, Math.round(shift / 60000)))).run();
-  else {
-    await db
-      .prepare('UPDATE activities SET started_at = started_at - ?, ends_at = ends_at - ? WHERE character_id = ? AND started_at = ?')
-      .bind(shift, shift, player.row.id, activity.started_at)
-      .run();
-  }
+  await db
+    .prepare('UPDATE activities SET started_at = started_at - ?, ends_at = ends_at - ? WHERE character_id = ? AND started_at = ?')
+    .bind(shift, shift, player.row.id, activity.started_at)
+    .run();
   return json({ character: characterView(await loadPlayer(db, session.userId), now) });
 }
 

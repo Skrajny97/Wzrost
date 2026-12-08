@@ -49,7 +49,7 @@ import { workFamePoints } from './fame.js';
 import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf, settlementPointsOf } from './professions-view.js';
 import { perkOf } from './perks.js';
 import { trimReports } from './reports.js';
-import { tripOf } from './trips.js';
+import { tripCrew } from './trips.js';
 import { say } from '../engine/text.js';
 import { withMinigame } from './minigame.js';
 
@@ -349,10 +349,9 @@ export async function drinkPotion(context) {
     const key = `drunk${kind[0].toUpperCase()}${kind.slice(1)}`;
     const drunk = taken.count > 1 ? `${taken.count} × ${potion.name}` : potion.counted[0];
     text = say(texts, key, 0, { potion: drunk, bonus: Math.round(buffs[kind].bonus * 100), fights: fightsText(buffLeft(buffs, kind), content()) });
-    // On a Drużyna's trip the fights are the same for all who went, as it
-    // set out, so what is drunk on the way works from the next exploration
-    // (claimWindows in potions.js).
-    if (player.activity && tripOf(player.activity)) text = `${text} ${say(texts, 'drunkTrip', 0)}`;
+    // On a Drużyna's trip the fights keep the potions it set out with, so
+    // what is drunk on the way works from the next exploration (trips.js).
+    if (tripCrew(player.activity)) text = `${text} ${say(texts, 'drunkTrip', 0)}`;
   }
   const result = await takeFromBag(context.env.DB, player, 'potions', taken, 0, also);
   if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Mikstury zmieniły się w międzyczasie. Spróbuj ponownie.');

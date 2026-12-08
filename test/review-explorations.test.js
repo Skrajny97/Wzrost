@@ -1,9 +1,10 @@
 // Fixes from the code review of explorations of 12.11.2026 (DECISIONS.md,
-// "Wersja 0.2.72"): a Drużyna's trip claimed while another member moves it
-// pays once (a trip of before 1.12.2026, every member on an exploration of
-// its own with one timer, as those under way then are still claimed), and
-// a member's own rumor from the Karczma waits for its own exploration. Each
-// test failed on the code as it was reviewed.
+// "Wersja 0.2.72"): an exploration claimed while it moves pays once (the
+// race came from a Drużyna's trip of before 1.12.2026, every member on an
+// exploration of its own with one timer another member could skip; the
+// claim's guard stays for every exploration), and a member's own rumor from
+// the Karczma waits for its own exploration. Each test failed on the code
+// as it was reviewed.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -30,7 +31,7 @@ describe('review: a Drużyna trip claimed while another member skips its end', (
   });
 
   // The race: Druh taps "Przewiń" a moment before the trip ends (1 Time
-  // Point, the trip moves ~2 s back, time.js: skipWork → shiftTrip), and
+  // Point, the trip moves ~2 s back, as a skip moved a trip of then), and
   // Lider taps "Odbierz raport" a moment after it ends. Lider's claim reads
   // its exploration (started_at X), then Druh's skip commits, then Lider's
   // claim batch runs. Druh's skip changes Lider's activity but not Lider's

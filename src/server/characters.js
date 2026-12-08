@@ -233,8 +233,7 @@ async function regearWorn(db, row, items) {
 }
 
 // The gems an Awatar's setting brought into a worn item or the Rdzeń while
-// the character was on an exploration (or, before 1.12.2026, a mercenary's
-// service) wait beside them (`pendingGem`, finishJewels in jewelcraft.js)
+// the character was on an exploration wait beside them (`pendingGem`, finishJewels in jewelcraft.js)
 // and go in at the first look at the character back home (gracz (poz. 43),
 // 20.11.2026): the
 // exploration's row stays until its report is claimed, so that report is
@@ -565,18 +564,6 @@ export function requireNotInSetting(player, ...items) {
 // take none since 29.11.2026 (the author: „zioła muszą przestać zajmować
 // miejsce w plecaku”).
 export const bagPlaces = (player) => bagItems(player).length + bagStacks(potionsOf(player.row), content());
-
-// The shared report of a Drużyna's trip another claimed for the whole party
-// and the character has not opened yet (hunts.js: claimTrip): { id, by },
-// its id in the character's Dziennik and who claimed it, or null.
-export function partyReportOf(row) {
-  try {
-    const kept = JSON.parse(row.party_report ?? 'null');
-    return kept && Number.isSafeInteger(kept.id) && typeof kept.by === 'string' ? { id: kept.id, by: kept.by } : null;
-  } catch {
-    return null;
-  }
-}
 
 // The Skrzynia Konta's padlock (843, the author: „miec kłódkę i być
 // zablokowana do 20 poziomu postaci”): below the character level of
@@ -1639,9 +1626,8 @@ function activityPlace(activity, level) {
 
 // An activity as the page shows it, of the character or of its Awatar.
 function activityView(activity, level, now) {
-  // A Drużyna's exploration (parties.js): who went (since 1.12.2026 the
-  // copies of the others, `copies`), and on a trip of before the time the
-  // others skipped for everyone (time.js), said on the Walka screen.
+  // A Drużyna's exploration (parties.js): who went (the copies of the
+  // others, `copies`), said on the Walka screen.
   const options = activity?.kind === 'hunt' ? JSON.parse(activity.options ?? '{}') : {};
   return (
     activity && {
@@ -1650,14 +1636,10 @@ function activityView(activity, level, now) {
         party: {
           names: options.party.names ?? [],
           ...(options.party.copies && { copies: true }),
-          skips: (options.skips ?? []).filter((skip) => skip.id !== activity.character_id),
           // The others who went, as they look on the way: they walk beside
           // the character in the Walka scene (640 A). A trip that set out
           // before 0.1.69 has none.
           walkers: (options.party.looks ?? []).filter((look) => look.id !== activity.character_id).map(({ id, ...look }) => look),
-          // The report that waited, claimed as the party set out
-          // (parties.js), for the Walka to tell and open: { id, kind }.
-          ...(options.claimed && { claimed: options.claimed }),
         },
       }),
       // The companions from the Kwatery who went along, as the exploration
@@ -2137,10 +2119,6 @@ export function characterView(player, now) {
     // Profesji of a work of the character's own: when they come, never
     // what they give (orbs.js, profession-orbs.js).
     activity: withOrbs(activityView(activity, row.level, now), orbsView(activity, row, now) ?? workOrbsView(activity, row, now)),
-    // The shared report of a Drużyna's trip another claimed for the whole
-    // party, not opened yet, for its line on the Walka screen (hunts.js:
-    // claimTrip): { id, by }, or null.
-    partyReport: partyReportOf(row),
     // How many allies the character has in its Przymierze, 0 outside one
     // and in a party of one waiting for an answer to its invitation: an
     // exploration of a member that would set out without the echoes when

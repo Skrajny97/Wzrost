@@ -278,9 +278,9 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
         h('p', { class: 'report-party', text: t('Z postacią: {names}.', { names: [...report.tower.partners, ...report.tower.companions].join(', ') }) }),
       // An exploration of a Drużyna names those who went (parties.js).
       report.party?.length > 1 && h('p', { class: 'report-party', text: t('W przymierzu: {names}.', { names: report.party.join(', ') }) }),
-      // A Drużyna's trip claimed once for everyone, and by whom (hunts.js:
-      // claimTrip; the author, 24.11.2026: „niech lider odbiera raport za
-      // wszystkich”).
+      // A Drużyna's trip of before 1.12.2026 claimed once for everyone, and
+      // by whom (the author, 24.11.2026: „niech lider odbiera raport za
+      // wszystkich”), as its reports are still kept in the Dziennik.
       report.partyClaim && partyTexts()?.claimedBy && h('p', { class: 'report-party', text: filled(partyTexts().claimedBy, { name: report.partyClaim.by }) }),
       // The time the others skipped for the whole party (the author: "xxx
       // przewinął czas o xxx").
@@ -637,7 +637,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
   // The words of a Drużyna's shared report (data/community.json, party.texts).
   const partyTexts = () => state.content.community?.party?.texts ?? null;
 
-  // A Drużyna's trip claimed once for everyone (hunts.js: claimTrip; the
+  // A Drużyna's trip of before 1.12.2026 claimed once for everyone (the
   // author, 24.11.2026: „niech wszyscy mają wspólny”): what each member
   // got, the same list in every member's report, the character's own
   // marked. A find of its own opens as in the bag; another's, its card.

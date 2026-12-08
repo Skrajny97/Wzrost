@@ -199,8 +199,8 @@ export function mountJournal(container, { params }) {
                           : t(' +{xp} XP · +{gold} złota', { xp: formatNumber(report.xp), gold: formatNumber(report.gold) }),
                   ),
               WORK_CHIPS[report.kind] && h('span', { class: 'report-row-herbs', text: workSummaryText(report) }),
-              // A Drużyna's trip claimed once for everyone, and by whom
-              // (hunts.js: claimTrip).
+              // A Drużyna's trip of before 1.12.2026 claimed once for
+              // everyone, and by whom, still kept in the Dziennik.
               report.partyClaim && partyListed() && h('span', { class: 'report-row-herbs', text: partyListed().replace('{name}', report.partyClaim.by) }),
               report.bestFind && h('span', { class: 'item-name', vars: { '--rarity': report.bestFind.color }, text: report.bestFind.name }),
             ),

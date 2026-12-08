@@ -1601,7 +1601,6 @@ function checkPartyEvents(data, { monsters }) {
   // The texts around the events, each with the values it is filled with.
   const needs = {
     leaderNote: ['names'],
-    waiting: ['title', 'leader'],
     // Since 1.12.2026 the one who chose reads it (parties.js: the others
     // went as copies), so the line names no one.
     chosen: ['title', 'option'],
