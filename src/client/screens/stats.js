@@ -146,7 +146,7 @@ function openExtra(character) {
         row(
           element.name[0].toUpperCase() + element.name.slice(1),
           percent(element.reduction),
-          t('odporność {rating}', { rating: formatNumber(element.rating) }),
+          element.weight > 1 ? t('odporność {rating}, liczy się {weight} razy', { rating: formatNumber(element.rating), weight: formatNumber(element.weight) }) : t('odporność {rating}', { rating: formatNumber(element.rating) }),
           element.shelter > 0 && t('cecha: o {percent}% mniej obrażeń', { percent: formatDecimal(element.shelter * 100) }),
           fromCore(element.core),
         ),

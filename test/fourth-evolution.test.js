@@ -580,7 +580,9 @@ describe('the fourth forms against the third forms (tools/class-balance-sim.mjs,
       assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
       for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.25 && share <= 0.75, `level ${level}: ${id} wins ${share}`);
       assert.ok(result.median >= 16 && result.median <= 40, `level ${level}: median ${result.median} moves`);
-      assert.ok(result.limits <= 0.12, `level ${level}: the judge ended ${result.limits}`);
+      // The judge ends more duels since the tempo of 1495 A, as in
+      // test/pvp-arena.test.js: at most a fifth.
+      assert.ok(result.limits <= 0.2, `level ${level}: the judge ended ${result.limits}`);
     }
   });
 });

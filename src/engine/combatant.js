@@ -45,16 +45,14 @@ export const challengeMode = (hard, level, content) => (hard ? (challengeAt(leve
 // `statBoost`: shares some stats are raised by for a while, by stat (a
 // potion of focus, potions.js). A character in a fight of a week that
 // raises or lowers a stat (`weekStats`, weekFighter in weeks.js) has those
-// shares too. `manaCost`: the skills' cost rule asked for (the players'
-// duels: balance.skills.duelManaCost), else the game's (manaCostRule).
-// `statBase`: whether a share of its blow base comes from its main stat
+// shares too. `statBase`: whether a share of its blow base comes from its main stat
 // (balance.combat.statDamage), as for every character; false for a
 // companion (companionCombatant), whose blow is all its weapon's.
 /**
- * @param {{ character: Character, equipped: Item[], hp?: number | null, name: string, area?: Area | null, id?: string, side?: string, statBoost?: Record<string, number> | null, skillStatWeight?: number | null, manaCost?: { base: number, share: number, manaShareFactor?: number } | null, statBase?: boolean }} fighter
+ * @param {{ character: Character, equipped: Item[], hp?: number | null, name: string, area?: Area | null, id?: string, side?: string, statBoost?: Record<string, number> | null, statBase?: boolean }} fighter
  * @param {Content} content
  */
-export function playerCombatant({ character, equipped: worn, hp, name, area, id = 'a0', side = 'ally', statBoost = null, skillStatWeight = null, manaCost = null, statBase = true }, content) {
+export function playerCombatant({ character, equipped: worn, hp, name, area, id = 'a0', side = 'ally', statBoost = null, statBase = true }, content) {
   const balance = content.balance;
   // No item worn above the level lock counts in a fight (wornNow in
   // items.js), its weapon neither: also a defender's of the Arena or a
@@ -130,12 +128,10 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   const evolution = evolutionOf(character, content);
   const feat = evolution ? { kind: evolution.trait.kind, name: evolution.trait.name, ...evolution.trait.params } : null;
   const manaMax = maxMana(totals.wisdom, character.classLevel, perClassLevel, balance);
-  // Not in the players' duels (the Arena, the guild wars: duelist in
-  // pvp-arena.js), whose balance the author has yet to decide on.
+  // The evolution's stat counts in its skills as everywhere in the players'
+  // duels too since 1495 A (before it, once there: 987 B).
   const skillStat = evolution?.skillStat ?? null;
-  // The weight asked for (the players' duels: duelSkillStatWeight, 987 B),
-  // else the game's.
-  const skillWeight = skillStatWeight ?? balance.skills.skillStatWeight ?? 0;
+  const skillWeight = balance.skills.skillStatWeight ?? 0;
   const skillPower =
     skillStat && skillWeight > 0 ? damageScale(totals[weapon.scaling] + skillWeight * (totals[skillStat] ?? 0), character.level, balance) / damageScale(totals[weapon.scaling], character.level, balance) : 1;
   const resist = { ...bonuses.resist };
@@ -148,6 +144,14 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     armor *= 1 + core.armor;
     if (core.resist) for (const element of Object.keys(resist)) resist[element] = Math.round(resist[element] * (1 + core.resist));
   }
+  // A character's resistances count balance.combat.resistWeight times (1497
+  // A, the author 8.12.2026, after a player's „odporność w grze nie
+  // istnieje”): armour and resistance go by one formula, but the items
+  // give 15–30 times more armour than resistance, so at typical gear the
+  // armour took 50–83% off a weapon's blow and the resistance 0–14% off a
+  // spell. The numbers on the items stay; what they guard changes.
+  const resistTimes = balance.combat.resistWeight ?? 1;
+  if (resistTimes !== 1) for (const element of Object.keys(resist)) resist[element] = Math.round(resist[element] * resistTimes);
   const mana = feat?.kind === 'arcana' ? Math.round(manaMax * (1 + feat.mana)) : manaMax;
   const manaFull = core?.mana ? Math.round(mana * (1 + core.mana)) : mana;
   // The abilities of the Rdzeń's large Artefakty (core.js, combat.js).
@@ -161,7 +165,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // The skills' cost (skillMana): a skill priced in a share of the maximum
   // mana pays manaShareFactor times that share (balance.skills.manaCost,
   // 20.11.2026: twice).
-  const costRule = manaCost ?? manaCostRule(content);
+  const costRule = manaCostRule(content);
   const shareFactor = costRule?.manaShareFactor ?? 1;
   return {
     id,

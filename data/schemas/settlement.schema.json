@@ -757,23 +757,27 @@
         "duel": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["hpCurve", "maxMoves", "drawMargin"],
+          "required": ["tempo", "maxMoves", "drawMargin", "healFade", "reflectCap"],
           "properties": {
-            "hpCurve": {
+            "tempo": {
               "type": "array",
               "minItems": 1,
-              "description": "Punkty [poziom, mnożnik HP] rosnąco po poziomie: HP obu stron razy mnożnik przy średnim poziomie obu postaci, między punktami liniowo, przed pierwszym jak pierwszy, za ostatnim jak ostatni (tools/pvp-arena-sim.mjs).",
+              "description": "Punkty [poziom, ile razy wolniej] rosnąco po poziomie (1495 A): pojedynek idzie tyle razy wolniej niż walka na wyprawie, przy średnim poziomie obu postaci, między punktami liniowo, przed pierwszym jak pierwszy, za ostatnim jak ostatni. Każda strona ma tyle razy więcej HP, a jej leczenie, osłony, powstania i HP przywołańców liczą się od HP z karty (tools/pvp-arena-sim.mjs).",
               "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
             },
-            "armorCurve": {
-              "type": "array",
-              "minItems": 1,
-              "description": "Punkty [poziom, część pancerza] rosnąco po poziomie: pancerz obu stron razy ta część przy średnim poziomie obu postaci, tak jak hpCurve (pytanie 772). Bez niej cały pancerz.",
-              "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }] }
+            "maxMoves": { "type": "integer", "minimum": 2, "description": "Po tylu ruchach obu stron razem walkę kończy sędzia." },
+            "drawMargin": { "type": "number", "minimum": 0, "maximum": 1, "description": "Remis, gdy części własnego HP, które zostały obu stronom, różnią się najwyżej o tyle (1496 A; HP przyjęte przez przywołańce strony liczy się, jakby trafiło w postać)." },
+            "healFade": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "perMove"],
+              "description": "Leczenie słabnie w pojedynkach (1498 A): od ruchu from każdy kolejny ruch odbiera leczeniu część perMove, aż nic z niego nie zostanie. Ruchy liczy się na dwie postacie, także w bitwach wojen gildii.",
+              "properties": {
+                "from": { "type": "number", "minimum": 0 },
+                "perMove": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+              }
             },
-            "thirdFormHp": { "type": "number", "minimum": 1, "description": "Gdy choć jedna strona ma trzecią formę ewolucji (200. poziom klasy), HP obu stron jest jeszcze tyle razy większe, bo trzecie formy biją mocniej względem swojego HP (tools/pvp-arena-sim.mjs). Bez tego: 1." },
-        "maxMoves": { "type": "integer", "minimum": 2, "description": "Po tylu ruchach obu stron razem walkę kończy sędzia." },
-            "drawMargin": { "type": "number", "minimum": 0, "maximum": 1, "description": "Remis, gdy części HP rywala, które zadała każda ze stron, różnią się najwyżej o tyle (od 1271 B; wcześniej: części HP, które zostały obu stronom)." }
+            "reflectCap": { "type": "number", "minimum": 0, "maximum": 1, "description": "W pojedynkach odbicie oddaje najwyżej taką część ciosu (1498 A); odwet tarczy (Serafin, Archanioł) zostaje cały." }
           }
         },
         "rating": {

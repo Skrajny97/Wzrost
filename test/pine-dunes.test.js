@@ -176,10 +176,12 @@ describe('Zasadzka (464)', () => {
     }
     // A floor of the Wieże with a Piaskun: since the endless Wieże of
     // 2.12.2026 every floor mixes creatures of different lands; the first
-    // with one is the 29th, drawn again for its wall (before Prawia's lands,
-    // which draw every floor again, the 6th).
+    // with one is the 31st (before 1497 A, 8.12.2026, whose resistances took
+    // the 29th off the walls of tools/tower-walls.mjs, the 29th drawn again
+    // for its wall; before Prawia's lands, which draw every floor again, the
+    // 6th).
     const floor = Array.from({ length: 1000 }, (_, index) => index + 1).find((one) => towerFloor(one, content).encounter.members.some((member) => member.monsterId === 'sandman'));
-    assert.equal(floor, 29);
+    assert.equal(floor, 31);
     const climber = newCharacter('warrior', { level: 60, classLevel: 50 });
     const entry = towerFight({ character: { ...climber, points: autoDistribute(climber, content) }, equipped: [], name: 'Wspinacz', floor, seed: 'piaskun' }, content);
     assert.equal(entry.fights[0].events[0].kind, 'ambush');

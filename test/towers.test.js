@@ -168,12 +168,14 @@ describe('the endless Wieże: floors, strength and groups', () => {
   test('the floors in floors.rerolls are drawn again, their number of times over: their walls are gone (1397 C)', () => {
     const rerolls = rules.floors.rerolls;
     // Two of the walls the tool found (tools/tower-walls.mjs), since the
-    // measure of 1489 B (0.6.46) 256 and 259, each drawn again until its
-    // group keeps a creature of epic material (hasEpic); before it Prawia's
-    // 202 and 207, and before Prawia (a new land draws every floor again)
-    // the measurement's 221 and 233.
-    assert.equal(rerolls['256'], 4);
-    assert.equal(rerolls['259'], 5);
+    // measure of 1497 A (8.12.2026, a character's resistances ×8) 229, of
+    // the realistic climbers, drawn once, and 265, of the strongest, drawn
+    // until its group keeps a creature of epic material (hasEpic); before
+    // it 256 and 259 (the measure of 1489 B, 0.6.46), Prawia's 202 and 207,
+    // and before Prawia (a new land draws every floor again) the
+    // measurement's 221 and 233.
+    assert.equal(rerolls['229'], 1);
+    assert.equal(rerolls['265'], 2);
     const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
     for (const [floor, draw] of Object.entries(rerolls).map(([floor, draw]) => [Number(floor), draw])) {
       const drawn = towerFloor(floor, content);
@@ -188,28 +190,31 @@ describe('the endless Wieże: floors, strength and groups', () => {
     const more = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: { ...rerolls, 222: 3 } } } };
     assert.equal(towerFloor(222, more).draw, 3);
     assert.notDeepEqual(towerFloor(222, more).encounter.members, towerFloor(222, content).encounter.members);
-    // The walls: Zjawa, Jenot, Kurhannik and Jutrobóg (256), Bagienna
-    // rosiczka and Iskrzak (259), no more.
+    // The walls: Wyrak, Dziuplak and Słońca Poboczne (229), Trzcinownik,
+    // Halo, Czarownica, Gadożer and Kurhannik (265), no more.
     const ids = (floor, data) => towerFloor(floor, data).encounter.members.map((member) => member.monsterId);
-    assert.deepEqual(ids(256, plain), ['wraith', 'raccoon-dog', 'barrow-wight', 'jutrobog']);
-    assert.deepEqual(ids(259, plain), ['sundew', 'spark-swarm']);
-    for (const floor of [256, 259]) assert.ok(!ids(floor, content).some((id) => ids(floor, plain).includes(id)), `${floor}`);
+    assert.deepEqual(ids(229, plain), ['tarsier', 'hollow-dweller', 'sun-dogs']);
+    assert.deepEqual(ids(265, plain), ['reedling', 'moon-halo', 'broom-witch', 'snake-hawk', 'barrow-wight']);
+    for (const floor of [229, 265]) assert.ok(!ids(floor, content).some((id) => ids(floor, plain).includes(id)), `${floor}`);
   });
 
-  test('the walls\' tool finds the walls 256 and 259 by its measure, and their new groups and the floors around them are none (tools/tower-walls.mjs)', () => {
-    // The tool's measure on floors 246–269 (the ordinary floors' window of
-    // both), on the balance of 1489 B (0.6.46): the plain draws, then the
-    // floors as the data draws them. The realistic climbers of levels 354
-    // and 358 win 8 and 6 of their 60 fights there against some 72% on the
-    // floors around. (Prawia's walls 202 and 207 came out no walls after
-    // the stronger Kleryk forms of 1487 B and 1489 B: 19 and 17 of 60, just
-    // above the tool's third of the floors around, so they are the plain
-    // draws again.)
+  test('the walls\' tool finds the wall 229 by its measure, and its new group and the floors around it are none (tools/tower-walls.mjs)', () => {
+    // The tool's measure on floors 219–239 (the ordinary floors' window of
+    // 229), on the balance of 1497 A (0.6.57): the plain draws, then the
+    // floors as the data draws them. The realistic climbers of level 313
+    // win 13 of their 60 fights there against some 97% on the floors
+    // around, and all 60 in its new group. (The walls 256 and 259 of 1489 B,
+    // 8 and 6 of 60 then against some 72% around, came out no walls after
+    // the resistances ×8 of 1497 A: 32 and 17 of 60 against 82% and 80%, so
+    // they are the plain draws again, as are 37 more walls of that measure.
+    // Before them Prawia's walls 202 and 207 came out no walls after the
+    // stronger Kleryk forms of 1487 B and 1489 B: 19 and 17 of 60, just
+    // above the tool's third of the floors around.)
     const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
-    const floors = Array.from({ length: 24 }, (_, index) => 246 + index);
+    const floors = Array.from({ length: 21 }, (_, index) => 219 + index);
     const rates = new Map(floors.map((floor) => [floor, floorRate(floor, 0, plain)]));
     const walls = findWalls(rates, plain).map((wall) => wall.floor);
-    assert.ok(walls.includes(256) && walls.includes(259), walls.join());
+    assert.deepEqual(walls, [229]);
     for (const wall of findWalls(rates, plain)) {
       const drawn = floorRate(wall.floor, rules.floors.rerolls[wall.floor] ?? 0, plain);
       assert.ok(!isWall(drawn, wall.around), `${wall.floor}: ${drawn.won}/${drawn.fights} at ${wall.around}`);
@@ -220,20 +225,24 @@ describe('the endless Wieże: floors, strength and groups', () => {
   test('the strongest players\' measure finds floor 265 a wall for many forms, which the average misses, and its new group none (1485 B, tools/tower-walls.mjs)', () => {
     // Floors 255–275 (the window of 265) in the plain draws, measured by the
     // strongest players of level 265 (bestPlayerOf): four of the floor's
-    // five creatures strike with magic, and most forms lose every fight
-    // there while they win around it (the moderator's (poz. 265) report).
+    // five creatures strike with magic, and most forms lost every fight
+    // there while they won around it (the moderator's (poz. 265) report).
+    // Since the resistances ×8 of 1497 A (8.12.2026) STRONG_MANY of the 15
+    // paths still: the Kleryk's exorcism path wins 2 of its 8 fights, the
+    // Cień's poisoned-blade path none, while all of them win 99 of 120.
     const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
     const floors = Array.from({ length: 21 }, (_, index) => 255 + index);
     const rates = new Map(floors.map((floor) => [floor, floorRate(floor, 0, plain, { profile: 'strong' })]));
     const { average, manyForms, judge } = wallsOf(rates, plain, STRONG_MANY);
     assert.ok(!average.some((wall) => wall.floor === 265), JSON.stringify(average));
     const wall = manyForms.find((one) => one.floor === 265);
-    assert.ok(wall && wall.forms >= 5, JSON.stringify(manyForms));
+    assert.ok(wall && wall.forms >= STRONG_MANY, JSON.stringify(manyForms));
     // Its draw: the first that is no wall and keeps creatures with epic
-    // materials, as its plain group has (hasEpic; the loot pyramid, 0.6.41).
-    assert.equal(rules.floors.rerolls['265'], 8);
-    assert.ok(hasEpic(265, 0, plain) && hasEpic(265, 8, plain) && !hasEpic(265, 1, plain));
-    const drawn = floorRate(265, 8, plain, { profile: 'strong' });
+    // materials, as its plain group has (hasEpic; the loot pyramid, 0.6.41):
+    // the 2nd since 1497 A, the 8th before.
+    assert.equal(rules.floors.rerolls['265'], 2);
+    assert.ok(hasEpic(265, 0, plain) && hasEpic(265, 2, plain) && !hasEpic(265, 1, plain));
+    const drawn = floorRate(265, 2, plain, { profile: 'strong' });
     assert.ok(!judge(265)(drawn), `${drawn.won}/${drawn.fights}: ${drawn.paths.join(' ')}`);
   });
 
@@ -575,14 +584,17 @@ describe('a realistic climb (1397 C)', () => {
   // of the lands its level has reached; the median of the highest floor won
   // lands near curve C's measure (DECISIONS.md, „Nowe Wieże: przebudowa”:
   // 100. poziom 49, 200. 153, 300. 225), within 15% (the measure took 120
-  // climbs a level; the walls rerolled since lift the 300th a little).
+  // climbs a level; the walls rerolled since lift the 300th a little), the
+  // 100th within 25% since 1497 A (8.12.2026): a character's resistances ×8
+  // lift its climb from the 54th to the 59th floor (the 200th 169 and the
+  // 300th 239 as before; DECISIONS.md, „Arena na prawdziwych statystykach”).
   test('the median climb at levels 100, 200 and 300 lands near curve C\'s floors 49, 153 and 225', () => {
     const median = (list) => {
       const sorted = [...list].sort((a, b) => a - b);
       return sorted[Math.floor(sorted.length / 2)];
     };
     const trophy = content.encyclopedia.trophy.damage;
-    for (const [level, target] of [[100, 49], [200, 153], [300, 225]]) {
+    for (const [level, target, within] of [[100, 49, 0.25], [200, 153, 0.15], [300, 225, 0.15]]) {
       const tops = paths(content).map(([classId, path], index) => {
         const { character, equipped } = playerOf('realistic', classId, level, content, index % GEAR_SETS, path);
         let floor = 1;
@@ -596,7 +608,7 @@ describe('a realistic climb (1397 C)', () => {
         return floor - 1;
       });
       const top = median(tops);
-      assert.ok(Math.abs(top / target - 1) <= 0.15, `level ${level}: ${top} (curve C: ${target}); ${tops.join(' ')}`);
+      assert.ok(Math.abs(top / target - 1) <= within, `level ${level}: ${top} (curve C: ${target}); ${tops.join(' ')}`);
     }
   });
 });

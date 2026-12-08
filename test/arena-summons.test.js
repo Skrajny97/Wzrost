@@ -4,24 +4,23 @@
 // The engine was right, by the words of the skill and of the Arena's rules
 // (DECISIONS.md, „Licz na Arenie: szkielet, który nie wstaje”): Armia
 // umarłych calls its knight on the Licz's first move, with a share of the
-// Licz's HP before the duel's factor („Przywołańce mają tyle HP co na
-// wyprawach”, 1271 B), so a rival's blow, made for the duel's HP, fells it
-// at once; the skill is ready again 11 of the Licz's own moves after it was
-// used („najwyżej co 11. ruch”), and the Licz calls the knight again then,
-// every time: mana never runs short. Many duels end before that move, and
-// then the knight never comes back. On an exploration every fight starts
-// with the skill ready, so its pause did not show there. The Cesarz Nawii's
-// knights (Wieczny legion) rise again at its next move with half of their
-// HP, as their words say; the playback showed such a knight's card full
-// (6 332 / 6 332 for a knight of 12 664 HP) and now keeps its full HP
-// (summonMaxHp, src/client/summon-place.js). A foe raised by poison (Żniwo,
-// Nieśmiertelność) rises the moment it falls, so in a duel only as it ends.
-// Since the same day (the author: „Każda forma która ma Przywołańców powinna
-// mieć je silniejsze/częstsze a sama bić słabiej, jej siła ma z nich
-// wynikać”) Armia umarłych is ready again 8 of the Licz's moves after it
-// was used and its knight stands 6, so the knight comes back in almost
-// every duel: in all 24 duels below (with 11 moves at least 4 of them ended
-// before it came back).
+// HP on the Licz's card („Przywołańce mają tyle HP co na wyprawach”, 1271
+// B), and the skill is ready again some of the Licz's own moves after it
+// was used, and the Licz calls the knight again then. Many duels ended
+// before that move, and then the knight never came back. On an exploration
+// every fight starts with the skill ready, so its pause did not show there.
+// The Cesarz Nawii's knights (Wieczny legion) rise again at its next move
+// with half of their HP, as their words say; the playback showed such a
+// knight's card full (6 332 / 6 332 for a knight of 12 664 HP) and now
+// keeps its full HP (summonMaxHp, src/client/summon-place.js). A foe
+// raised by poison (Żniwo, Nieśmiertelność) rises the moment it falls, so
+// in a duel only as it ends. Since the same day (the author: „Każda forma
+// która ma Przywołańców powinna mieć je silniejsze/częstsze a sama bić
+// słabiej, jej siła ma z nich wynikać”) Armia umarłych is ready again 8 of
+// the Licz's moves after it was used and its knight stands 6. Since 1495 A
+// (8.12.2026) a duel lasts about thirty moves, every stat as on the card
+// (the knight stands a few blows, as on an exploration), so the Licz calls
+// its knight again in every duel, until its mana runs short.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -82,49 +81,33 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.equal(army.params.turns, 6);
   });
 
-  test('a longer duel: the knight falls to the first blow it takes, and the Licz calls it again exactly when Armia umarłych is ready, 8 of its moves after the first call', () => {
+  test('a longer duel: the Licz calls its knight on its first move and again each time Armia umarłych is ready, 8 of its moves later, while its mana lasts', () => {
     const duel = arenaDuel({ attacker: licz, defender: rival, seed: 'licz-1' }, content);
     const { events } = duel.fight;
     const times = ownMoves(events, 'a0');
     const calls = callsOf(events, 'a0', 'army-of-dead');
     const falls = fallsOf(events, 'a0', 'army-of-dead');
-    // Called on the Licz's first move and again on its 8th move after it.
+    // Called on the Licz's first move and again on every 8th move after it.
     assert.deepEqual(
       calls.map((call) => times.indexOf(call.t)),
-      [0, army.cooldown],
+      [0, 8, 16, 24],
     );
-    // The knight has the share of the Licz's HP before the duel's factor
-    // (1271 B), far less than the Licz has in the duel.
-    const unit = duelist(licz, 'a0', 'ally', { factor: duel.hpFactor, armor: 1 }, content);
+    // The knight has its share of the HP on the Licz's card (1271 B, 1495
+    // A), far less than the Licz has in the duel.
+    const unit = duelist(licz, 'a0', 'ally', duel.tempo, content);
     const share = skillParams(army, licz.character.skills['army-of-dead'], content).hp;
-    assert.equal(calls[0].summonHp, Math.round(unit.baseMaxHp * share));
+    assert.equal(calls[0].summonHp, Math.round(unit.realHp * share));
     assert.ok(calls[0].summonHp < duel.fight.allies[0].maxHp / 10);
-    // The rival's first blow at it takes more than all of its HP, and it
-    // falls long before its 6 moves run out.
-    const firstHit = events.find((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0');
-    assert.ok(firstHit.damage >= calls[0].summonHp, JSON.stringify(firstHit));
-    assert.equal(firstHit.summonHp, 0);
-    assert.ok(falls[0].t < times[army.params.turns]);
-    assert.equal(events.indexOf(falls[0]), events.indexOf(firstHit) + 1);
-    // Mana does not hold it back: what is left after the second call would
-    // pay for many more.
+    // It stands a few of the rival's blows, as it would on an exploration.
+    const blows = events.filter((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0' && event.t <= falls[0].t);
+    assert.ok(blows.length >= 2, `${blows.length} blows`);
+    // Each call costs mana, and a duel this long spends most of it.
     const start = duel.fight.allies[0].mana;
-    const cost = start - calls[0].mana.a0;
-    assert.ok(cost > 0);
-    assert.ok(calls[1].mana.a0 > 10 * cost, JSON.stringify({ start, cost, left: calls[1].mana.a0 }));
+    assert.ok(start - calls[0].mana.a0 > 0);
+    assert.ok(calls.at(-1).mana.a0 < start / 2, JSON.stringify({ start, left: calls.at(-1).mana.a0 }));
   });
 
-  test('a short duel: the knight falls and the duel ends before the Licz\'s 8th move after the call, so it is called only once (the moderators\' duels, now rare)', () => {
-    const duel = arenaDuel({ attacker: licz, defender: rival, seed: 'licz-28' }, content);
-    const { events } = duel.fight;
-    const times = ownMoves(events, 'a0');
-    assert.equal(callsOf(events, 'a0', 'army-of-dead').length, 1);
-    assert.equal(fallsOf(events, 'a0', 'army-of-dead').length, 1);
-    assert.ok(times.length <= army.cooldown, `${times.length} moves of the Licz`);
-    assert.equal(duel.limit, false);
-  });
-
-  test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 8, 16… as long as the duel lasts, and never while it stands', () => {
+  test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 8, 16… while its mana lasts, and never while it stands', () => {
     let again = 0;
     let once = 0;
     for (let seed = 0; seed < 12; seed++) {
@@ -135,8 +118,10 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
         const { events } = arenaDuel({ attacker, defender, seed: `licz-${seed}` }, content).fight;
         const times = ownMoves(events, id);
         const calls = callsOf(events, id, 'army-of-dead').map((call) => times.indexOf(call.t));
-        const expected = Array.from({ length: Math.floor((times.length - 1) / army.cooldown) + 1 }, (_, index) => index * army.cooldown);
-        assert.deepEqual(calls, expected, `licz-${seed} ${id}: ${times.length} moves`);
+        // Each call on the next of its moves 0, 8, 16…; at the end of a long
+        // duel the mana may run short.
+        assert.deepEqual(calls, calls.map((_, index) => index * army.cooldown), `licz-${seed} ${id}: ${times.length} moves`);
+        assert.ok(calls.length >= 1 && calls.length <= Math.floor((times.length - 1) / army.cooldown) + 1);
         // A knight falls or goes before the next call.
         let standing = 0;
         for (const event of events) {

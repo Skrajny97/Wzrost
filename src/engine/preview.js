@@ -120,9 +120,12 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
     regen: regenPerMinute(unit.maxHp, totals.vitality, content, rest),
     recovery: unit.recovery,
     recoveryCore: core?.recovery ?? 0,
+    // The resistance as the items and stats give it (`rating`), while it
+    // guards resistWeight times as much (1497 A, combatant.js).
     resist: content.elements.map((/** @type {{ id: string, name: string }} */ { id, name }) => {
-      const rating = unit.resist[id] ?? 0;
-      return { id, name, rating, reduction: reduction(rating, level, balance), shelter: unit.shelter?.[id] ?? 0, core: core?.resist ?? 0 };
+      const counted = unit.resist[id] ?? 0;
+      const weight = tuning.resistWeight ?? 1;
+      return { id, name, rating: Math.round(counted / weight), weight, reduction: reduction(counted, level, balance), shelter: unit.shelter?.[id] ?? 0, core: core?.resist ?? 0 };
     }),
     side: { ...sideStats(character, totals, content), rule: balance.sideStats },
     potions: { bonus: unit.potionBonus ?? 0, wisdom: Math.round(totals.wisdom), rule: balance.potionWisdom ?? null },

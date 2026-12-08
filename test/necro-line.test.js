@@ -28,24 +28,27 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     // ma Przywołańców powinna mieć je silniejsze/częstsze a sama bić
     // słabiej, jej siła ma z nich wynikać”: the staff hits at 0.48 of a
     // Mage's (0.8 before) in the whole line, and the summons' numbers are
-    // shares of that weaker blow.
-    assert.deepEqual(skill('raise-dead').params.power, [1.66, 2.99]);
-    assert.deepEqual(skill('curse-of-decay').params.dotPower, [0.375, 0.6]);
-    assert.deepEqual(skill('army-of-dead').params.power, [2.43, 3.51]);
-    assert.deepEqual(skill('raise-dead').params.hp, [0.32, 0.48]);
-    assert.deepEqual(skill('army-of-dead').params.hp, [0.48, 0.53]);
+    // shares of that weaker blow. Since 1495 A (8.12.2026) each form's
+    // skills carry the form's own multiplier (DECISIONS.md, „Arena na
+    // prawdziwych statystykach”): the Nekromanta's ×0.956 of 1.66–2.99,
+    // the Licz's ×0.925 of 2.43–3.51, the Truciciel's ×0.86.
+    assert.deepEqual(skill('raise-dead').params.power, [1.587, 2.858]);
+    assert.deepEqual(skill('curse-of-decay').params.dotPower, [0.3585, 0.5735]);
+    assert.deepEqual(skill('army-of-dead').params.power, [2.248, 3.248]);
+    assert.deepEqual(skill('raise-dead').params.hp, [0.3059, 0.4588]);
+    assert.deepEqual(skill('army-of-dead').params.hp, [0.4441, 0.4904]);
     // The knight comes every 8 of the Licz's moves (11 before) and stands 6
     // (4 before); the skeleton stands 6 (5 before).
     assert.deepEqual([skill('army-of-dead').cooldown, skill('army-of-dead').params.turns], [8, 6]);
     assert.deepEqual([skill('raise-dead').cooldown, skill('raise-dead').params.turns], [8, 6]);
     // The poison is a share of the summon's own blow, so it grew with it.
-    assert.deepEqual(skill('raise-dead').params.dotPower, [0.25, 0.4]);
+    assert.deepEqual(skill('raise-dead').params.dotPower, [0.239, 0.3824]);
     assert.deepEqual(skill('curse-of-decay').params.decay, [0.03, 0.06]);
-    assert.deepEqual(skill('army-of-dead').params.dotPower, [0.4, 0.55]);
+    assert.deepEqual(skill('army-of-dead').params.dotPower, [0.3701, 0.5089]);
     // Dotyk śmierci half as strong again gave the Licz 80% of its duels on
     // average over levels 210–290, the Truciciel's poison hardly helped it.
-    assert.deepEqual(skill('death-touch').params.power, [1.4, 2.0]);
-    assert.deepEqual(skill('black-venom').params.dotPower, [0.2, 0.32]);
+    assert.deepEqual(skill('death-touch').params.power, [1.295, 1.851]);
+    assert.deepEqual(skill('black-venom').params.dotPower, [0.172, 0.2753]);
     // The staff hits at 48% of a Mage's in the whole line, the Truciciel's
     // dagger at 70% of its own.
     for (const id of ['necromancer', 'lich', 'navia-king', 'navia-emperor']) assert.equal(content.evolutionsById[id].weaponDamage, 0.48, id);
@@ -54,9 +57,9 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
 
   test('the skills\' words give the new numbers, in Polish and in English, at the first and the top level', () => {
     const words = {
-      'raise-dead': [['za 166% obrażeń', 'for 166% damage'], ['za 299% obrażeń', 'for 299% damage']],
-      'curse-of-decay': [['traci po 38% obrażeń', 'loses 38% of'], ['traci po 60% obrażeń', 'loses 60% of']],
-      'army-of-dead': [['za 243% obrażeń', 'for 243% damage'], ['za 351% obrażeń', 'for 351% damage']],
+      'raise-dead': [['za 159% obrażeń', 'for 159% damage'], ['za 286% obrażeń', 'for 286% damage']],
+      'curse-of-decay': [['traci po 36% obrażeń', 'loses 36% of'], ['traci po 57% obrażeń', 'loses 57% of']],
+      'army-of-dead': [['za 225% obrażeń', 'for 225% damage'], ['za 325% obrażeń', 'for 325% damage']],
     };
     for (const [lang, index] of [['pl', 0], ['en', 1]]) {
       const data = contentIn(lang);
@@ -69,12 +72,13 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     }
   });
 
-  test('in the Arena the Nekromanta wins at least 35% of its duels at level 100 and the Licz at least 45% at level 200 (before 1277 A: 31% and 39%)', () => {
+  test('in the Arena the Nekromanta wins 30–70% of its duels at level 100 and the Licz at level 200, as every form since 1495 A (before 1277 A, by the old rules: 31% and 39%)', () => {
     // tools/pvp-arena-sim.mjs as the evolution tests take it: every path
-    // against every path, one seed, the realistic gear.
+    // against every path, one seed, the realistic gear. On real stats
+    // (1495 A, 8.12.2026) the Nekromanta wins 46% and the Licz 41%.
     const second = measure({ level: 100, seeds: 1, model: 'realistic', paths: true }, content);
-    assert.ok(second.paths.necromancer >= 0.35, `the Nekromanta wins ${second.paths.necromancer}`);
+    assert.ok(second.paths.necromancer >= 0.3 && second.paths.necromancer <= 0.7, `the Nekromanta wins ${second.paths.necromancer}`);
     const third = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);
-    assert.ok(third.paths.lich >= 0.45, `the Licz wins ${third.paths.lich}`);
+    assert.ok(third.paths.lich >= 0.3 && third.paths.lich <= 0.7, `the Licz wins ${third.paths.lich}`);
   });
 });

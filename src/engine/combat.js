@@ -144,7 +144,7 @@
 // lone foe at any HP (`loneAny`), a cloud's stronger blow at a lone foe
 // (`single`, as a sweep's) and summons whose Wisdom bonus is HP only (a
 // trait's `wisdomPower` false); in a players' duel every summon's HP counts
-// from the HP before the duel's factor (`baseMaxHp`), and what a shield
+// from the HP on the summoner's card (`realHp`, 1495 A), and what a shield
 // took counts as dealt (`dealt`, the duel's judge).
 //
 // Samotność (2.12.2026) adds a Kleryk form's trait `alone`: more damage to
@@ -337,10 +337,25 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 // `soloBonus`: false for an attack on a boss whose damage goes into a bar
 // shared by many (the Postrach Krainy, world-boss.js; the Bestia Gildii,
 // guild-beast.js), where the Kleryk's Samotność does not count (1407 B).
+// `duel`: the players' duels' own rules (settlement.json arena.duel, 1498
+// A; the Arena and the sieges' fights, pvp-arena.js, and the guild wars'
+// battles, guild-wars.js), or null: from move `healFade.from` on, every
+// heal gives back `healFade.perMove` less a move, so none from the move it
+// reaches nothing (the moves of a duel of two: a battle of more counts its
+// moves for every two fighters), and a unit throws back at most
+// `reflectCap` of a blow it takes (its shield's own retort, bound by the
+// shield's points, apart). The author, 8.12.2026, 1498 A: a reflection
+// grew with the rival's blows, so better gear turned against its wearer,
+// and the forms that heal most could heal till the judge's last move.
+// The HP a unit's healing, shields, rises and summons count from: in the
+// players' duels, which go `tempo` times slower (1495 A, duelist in
+// pvp-arena.js), the HP on its card (`realHp`), else its whole HP.
+const realHp = (/** @type {any} */ unit) => unit.realHp ?? unit.maxHp;
+
 /**
- * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean }} fight
+ * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null } | null }} fight
  */
-export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true }) {
+export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
   const balance = content.balance;
   const tuning = balance.combat;
   const actionLimit = maxActions ?? tuning.maxActions;
@@ -349,7 +364,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // both sides (skills, potions, drained life, a spring's water), gives back
   // a share less. Elsewhere the amount stays exactly as it was.
   const sunless = 1 - (trait?.healMalus ?? 0);
-  const heal = (/** @type {Unit} */ unit, /** @type {number} */ amount) => restore(unit, amount * sunless);
+  // A duel's heals fade from healFade.from on (`duel`, 1498 A).
+  const fade = duel?.healFade ?? null;
+  const pace = 2 / Math.max(2, allies.length + enemies.length);
+  const faded = () => (fade ? Math.max(0, 1 - fade.perMove * Math.max(0, actions * pace - fade.from)) : 1);
+  const heal = (/** @type {Unit} */ unit, /** @type {number} */ amount) => restore(unit, amount * sunless * faded());
   // An evolved character's trait and skills get their code and state only in
   // a fight with one.
   const evolving = allies.some((/** @type {Unit} */ unit) => unit.feat) || enemies.some((/** @type {Unit} */ unit) => unit.feat);
@@ -410,7 +429,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   }
   // Osłona Rdzenia and Osłona Systemu: a shield of a share of the unit's HP
   // from the start, as a mana shield's, until its points are spent.
-  for (const unit of units) if (unit.openingShield) unit.shield = { points: Math.max(1, Math.round(unit.maxHp * unit.openingShield)) };
+  for (const unit of units) if (unit.openingShield) unit.shield = { points: Math.max(1, Math.round(realHp(unit) * unit.openingShield)) };
   for (const unit of units) unit.next = unit.interval * (0.5 + 0.5 * rng.next());
   // Pierwszy ruch (the Rdzeń): the unit moves before every other one's first
   // move, with no draw of its own.
@@ -439,6 +458,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const drank = new Set();
   const dealt = Object.fromEntries(units.map((unit) => [unit.id, 0]));
   const taken = Object.fromEntries(units.map((unit) => [unit.id, 0]));
+  // What each unit's summons took of the foes' blows: a players' duel's
+  // judge counts it as if it hit the unit (1496 A, pvp-arena.js).
+  /** @type {Record<string, number>} */
+  const summonTook = {};
   let actions = 0;
   let lastActor = null;
   let streak = 0;
@@ -603,7 +626,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (!skill || !manaFor(saint, skill.mana, t)) continue;
       skill.used = true;
       saint.mana -= skill.mana;
-      unit.hp = Math.max(1, Math.round(skill.params.hp * unit.maxHp));
+      unit.hp = Math.max(1, Math.round(skill.params.hp * realHp(unit)));
       const amount = unit.hp;
       log(() => ({
         t,
@@ -622,7 +645,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (p.heal) {
         for (const member of units) {
           if (member.side !== unit.side || member.hp <= 0 || member === unit) continue;
-          const healed = mend(member, p.heal * member.maxHp);
+          const healed = mend(member, p.heal * realHp(member));
           if (healed > 0) log(() => ({ t, kind: 'heal', actor: saint.id, target: member.id, skill: skill.id, skillName: skill.name, amount: healed, hp: member.hp, text: say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount: healed }) }));
         }
       }
@@ -638,7 +661,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (!unit.feat?.undying || unit.spared) return false;
     unit.spared = true;
     // Wieczna chwała: the Nieśmiertelny rises with a share of its HP at once.
-    const rise = unit.feat.undyingHeal ? Math.max(1, Math.round(unit.feat.undyingHeal * unit.maxHp)) : 1;
+    const rise = unit.feat.undyingHeal ? Math.max(1, Math.round(unit.feat.undyingHeal * realHp(unit))) : 1;
     unit.hp = rise;
     log(() => ({ t, kind: 'drain', actor: unit.id, target: unit.id, amount: rise, hp: unit.hp, text: say(texts, rise > 1 ? 'undyingRise' : 'undying', actions, { actor: unit.name, trait: unit.feat.name, amount: rise }) }));
     return true;
@@ -666,7 +689,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (saint.side !== unit.side || !saint.feat?.revive || (saint.feat.reviveAll ? unit.rescued : saint.raised) || (saint.hp <= 0 && saint !== unit)) continue;
       if (saint.feat.reviveAll) unit.rescued = true;
       else saint.raised = true;
-      unit.hp = Math.max(1, Math.round(saint.feat.revive * unit.maxHp));
+      unit.hp = Math.max(1, Math.round(saint.feat.revive * realHp(unit)));
       const amount = unit.hp;
       log(() => ({
         t,
@@ -708,7 +731,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (unit.side === fallen.side || unit.hp <= 0 || unit.feat?.kind !== 'spectacle' || !unit.feat.heal) continue;
       const party = unit.feat.party ? units.filter((member) => member.side === unit.side && member.hp > 0) : [unit];
       for (const member of party) {
-        const amount = heal(member, unit.feat.heal * member.maxHp);
+        const amount = heal(member, unit.feat.heal * realHp(member));
         if (amount > 0) log(() => ({ t, kind: 'drain', actor: member.id, target: member.id, amount, hp: member.hp, text: say(texts, 'ovation', actions, { actor: member.name, amount }) }));
       }
     }
@@ -768,7 +791,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         log(() => ({ ...base, kind: 'skill', turns, text: say(texts, 'iceHeart', actions, { ...vars, turns, reduction: Math.round(p.reduction * 100) }) }));
       } else if (skill.kind === 'guard') {
         // A little HP back, and armour for the unit's next few moves.
-        const amount = mend(unit, p.heal * unit.maxHp);
+        const amount = mend(unit, p.heal * realHp(unit));
         const turns = Math.round(p.turns);
         // A share of the armour, taken back as the same share when the
         // guard ends: what tore or wore the armour meanwhile (Młyn, Klątwa
@@ -801,7 +824,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             if (member.side !== unit.side || member.hp <= 0) continue;
             // A shield held already keeps what it does (Lustro many throws
             // back, Lodowa zbroja slows): the points only grow.
-            member.shield = { ...member.shield, points: Math.max(member.shield?.points ?? 0, Math.round(member.maxHp * p.guard * anointed)) };
+            member.shield = { ...member.shield, points: Math.max(member.shield?.points ?? 0, Math.round(realHp(member) * p.guard * anointed)) };
             if (member !== unit) guarded.push({ id: member.id, shield: member.shield.points });
           }
           text = say(texts, 'skillShieldParty', actions, { ...vars, percent: Math.round(p.guard * anointed * 100) });
@@ -840,7 +863,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const rally = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
     if (!unit.rally || unit.rallied || unit.hp <= 0 || unit.hp >= (unit.rallyBelow ?? 0.3) * unit.maxHp) return;
     unit.rallied = true;
-    const amount = heal(unit, unit.rally * unit.maxHp);
+    const amount = heal(unit, unit.rally * realHp(unit));
     log(() => ({ t, kind: 'heal', actor: unit.id, target: unit.id, amount, hp: unit.hp, text: say(texts, 'rally', actions, { actor: unit.name, amount }) }));
   };
 
@@ -927,9 +950,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const source = king ?? killer;
     const feat = source?.feat;
     if (!source || feat?.kind !== 'toxins' || !feat.raise || source.hp <= 0 || source.summons.length >= summonLimit(source)) return;
-    // In a players' duel of the HP before the duel's factor, as every
-    // summon's (`baseMaxHp`, 1271 B).
-    const hp = Math.max(1, Math.round((source.baseMaxHp ?? source.maxHp) * feat.raiseHp));
+    // In a players' duel of the HP on the card, as every summon's
+    // (`realHp`, 1495 A).
+    const hp = Math.max(1, Math.round(realHp(source) * feat.raiseHp));
     const name = feat.raiseName;
     // The summon's blows go under the trait's name.
     source.summons.push({
@@ -1133,7 +1156,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const isChilled = (/** @type {Unit} */ unit) => Boolean(unit.chilled) || unit.dots.some((/** @type {Dot} */ dot) => dot.effect === 'chilled');
   // A stance of a living unit of `side` that answers a blow (`counter`)
   // and has `kind` (Jasnowidzenie: evasion; Wieczna noc: eclipse), with its
-  // unit, or null.
+  // unit, or null. Since 1498 A (the author, 8.12.2026) such a stance's
+  // evasion sees the sure blows too (Jasnowidzenie Wieszcza, Księga losu
+  // Wszechwidzącego: nothing else dodges them), while it answers only a
+  // foe's own blows, not its summons' (`move.summoned`): a summoner lost
+  // nearly every duel against it on its summons' blows, which drew a
+  // counter each, and one whose blows are sure won every one.
   const counterStance = (/** @type {string} */ side, /** @type {string} */ kind) => {
     for (const unit of units) {
       if (unit.hp <= 0 || unit.side !== side) continue;
@@ -1150,7 +1178,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // Anielska opieka: healing past full HP becomes a shield, up to a share of
   // the healed one's HP.
   const overheal = (/** @type {Unit} */ healer, /** @type {Unit} */ member, /** @type {number} */ meant, /** @type {number} */ healed) => {
-    const cap = evolving && healer.feat?.overheal ? Math.round(healer.feat.overheal * member.maxHp) : 0;
+    const cap = evolving && healer.feat?.overheal ? Math.round(healer.feat.overheal * realHp(member)) : 0;
     const over = Math.round(meant - healed);
     if (cap <= 0 || over <= 0 || member.hp <= 0) return;
     member.shield = { ...member.shield, points: Math.min(cap, (member.shield?.points ?? 0) + over) };
@@ -1312,12 +1340,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   };
 
   // The share of a blow its target throws back: a guard's, a challenge's,
-  // and a mirror shield's of what it took; in a duel only a part of it, as
-  // of the armour (`reflectShare`, pvp-arena.js).
+  // and a mirror shield's of what it took.
   const throwBack = (/** @type {Unit} */ target, /** @type {Unit} */ actor, /** @type {number} */ amount, /** @type {number} */ absorbed, /** @type {number} */ t) => {
     let share = (target.guard?.reflect ?? 0) + (target.feat?.thorns ?? 0);
     for (const stance of target.stances) if (stance.reflect) share += stance.reflect;
-    const back = bearable(actor, Math.round((amount * share + absorbed * (target.shield?.reflect ?? 0)) * (target.reflectShare ?? 1)));
+    // A players' duel's cap (`duel.reflectCap`, 1498 A); a shield's own
+    // retort (Serafin, Archanioł), bound by the shield's points, stays whole.
+    const back = bearable(actor, Math.round(amount * Math.min(share, duel?.reflectCap ?? Infinity) + absorbed * (target.shield?.reflect ?? 0)));
     if (back <= 0 || target.hp <= 0 || actor.hp <= 0) return;
     damage(actor, back, target.id);
     const vars = { actor: target.name, target: actor.name, damage: back };
@@ -1356,6 +1385,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const amount = Math.max(1, Math.round(raw * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element])));
     decoy.hp = Math.max(0, decoy.hp - amount);
     dealt[actor.id] += amount;
+    summonTook[owner.id] = (summonTook[owner.id] ?? 0) + amount;
     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
     log(() => ({
       t,
@@ -1553,7 +1583,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         log(() => ({ t, kind: 'dodge', actor: actor.id, target: target.id, hp: target.hp, ...marks, text: say(texts, wordsFor('dodge', move), actions, vars) }));
         // Krok cienia: the next blow after a dodge is stronger.
         if (evolving && target.feat?.kind === 'shadowStep') target.nextBlow = target.feat.afterDodge;
-        const foresight = evolving && !evading && !target.riposte && !move.counter ? counterStance(target.side, 'evasion') : null;
+        const foresight = evolving && !evading && !target.riposte && !move.counter && !move.summoned ? counterStance(target.side, 'evasion') : null;
         if (foresight && actor.hp > 0 && target.hp > 0) strike(target, actor, t, { skill: foresight.stance.skill, counter: true, power: foresight.stance.counter, undodgeable: true });
         if (evading && actor.hp > 0) {
           strike(target, actor, t, { counter: true, power: evading.counter, undodgeable: true });
@@ -1567,12 +1597,22 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         }
         return;
       }
-    } else if (evolving && category !== 'physical' && !move.undodgeable && !move.counter) {
-      // Jasnowidzenie: the party sees spells coming too, and answers them.
+    } else if (evolving && category === 'physical' && !move.counter) {
+      // A sure blow (1498 A): a counter stance's own evasion sees it, and
+      // answers it unless a summon struck.
+      const foresight = counterStance(target.side, 'evasion');
+      if (foresight && rng.chance(foresight.stance.evasion)) {
+        log(() => ({ t, kind: 'dodge', actor: actor.id, target: target.id, hp: target.hp, ...marks, text: say(texts, wordsFor('dodge', move), actions, vars) }));
+        if (!move.summoned && actor.hp > 0 && target.hp > 0) strike(target, actor, t, { skill: foresight.stance.skill, counter: true, power: foresight.stance.counter, undodgeable: true });
+        return;
+      }
+    } else if (evolving && category !== 'physical' && !move.counter) {
+      // Jasnowidzenie: the party sees spells coming too, the sure ones as
+      // well (1498 A), and answers them unless a summon cast them.
       const foresight = counterStance(target.side, 'anyBlow');
       if (foresight && rng.chance(foresight.stance.evasion)) {
         log(() => ({ t, kind: 'dodge', actor: actor.id, target: target.id, hp: target.hp, ...marks, text: say(texts, wordsFor('dodge', move), actions, vars) }));
-        if (actor.hp > 0 && target.hp > 0) strike(target, actor, t, { skill: foresight.stance.skill, counter: true, power: foresight.stance.counter, undodgeable: true });
+        if (!move.summoned && actor.hp > 0 && target.hp > 0) strike(target, actor, t, { skill: foresight.stance.skill, counter: true, power: foresight.stance.counter, undodgeable: true });
         return;
       }
     }
@@ -1799,7 +1839,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (feat?.soul) actor.souls = (actor.souls ?? 0) + 1;
       const killHeal = (move.killHeal ?? 0) + (feat?.kind === 'coldBlood' ? (feat.killHeal ?? 0) : 0);
       if (killHeal && actor.hp > 0) {
-        const healed = heal(actor, killHeal * actor.maxHp);
+        const healed = heal(actor, killHeal * realHp(actor));
         if (healed > 0) log(() => ({ t, kind: 'drain', actor: actor.id, target: actor.id, amount: healed, hp: actor.hp, text: say(texts, 'lifesteal', actions, { actor: actor.name, amount: healed }) }));
       }
       // Władca Nawii: a foe struck down rises too, for a Król Nawii of the
@@ -2016,7 +2056,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (summon.partyHeal && actor.summons.find((/** @type {Unit} */ one) => one.skill === summon.skill && one.partyHeal) === summon) {
       for (const member of units) {
         if (member.side !== actor.side || member.hp <= 0) continue;
-        const amount = mend(member, summon.partyHeal * member.maxHp);
+        const amount = mend(member, summon.partyHeal * realHp(member));
         if (amount > 0) log(() => ({ t, kind: 'heal', actor: actor.id, target: member.id, skill: summon.skill.id, skillName: summon.skill.name, amount, hp: member.hp, quiet: true, text: say(texts, 'regen', actions, { skill: summon.name, target: member.name, amount }) }));
       }
     }
@@ -2177,7 +2217,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         const care = evolving && actor.feat?.kind === 'caretaker' ? 1 + actor.feat.heal : 1;
         const party = p.party ? units.filter((unit) => unit.side === actor.side && unit.hp > 0) : [actor];
         for (const member of party) {
-          const meant = (p.heal * member.maxHp + (p.wisdomPerHp ? (actor.wisdom ?? 0) / p.wisdomPerHp : 0)) * care;
+          const meant = (p.heal * realHp(member) + (p.wisdomPerHp ? (actor.wisdom ?? 0) / p.wisdomPerHp : 0)) * care;
           const amount = mend(member, meant);
           overheal(actor, member, meant, amount);
           const own = member === actor;
@@ -2274,11 +2314,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // Wisdom no longer adds to them without a limit.
         const wise = grove?.wisdomPer ? (actor.wisdom ?? 0) / grove.wisdomPer / 100 : 0;
         // In a players' duel (the Arena, the guild wars) every summon's HP is
-        // a share of the HP before the duel's factor (`baseMaxHp`, duelist in
-        // pvp-arena.js; 1271 B), so a summon takes as many blows there as
-        // anywhere, as the Druid's line's did since 24.11.2026: a wolf's or a
-        // knight's share of the grown HP stood several times as long.
-        const hpBase = actor.baseMaxHp ?? actor.maxHp;
+        // a share of the HP on the summoner's card (`realHp`, duelist in
+        // pvp-arena.js; 1271 B, 1495 A), so a summon takes as many blows
+        // there as anywhere: a wolf's or a knight's share of the duel's
+        // grown HP stood several times as long.
+        const hpBase = realHp(actor);
         // The Arkanista's line calls its summons out of mana (934 A, 935 A):
         // their HP is a share of the summoner's maximum mana, not its HP.
         const pool = p.hpFrom === 'mana' ? (actor.maxMana ?? 0) : hpBase;
@@ -2448,7 +2488,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           const care = evolving && actor.feat?.kind === 'caretaker' ? 1 + actor.feat.heal : 1;
           for (const member of units) {
             if (member.side !== actor.side || member.hp <= 0) continue;
-            const amount = mend(member, p.partyHeal * member.maxHp * care);
+            const amount = mend(member, p.partyHeal * realHp(member) * care);
             if (amount > 0) log(() => ({ ...base, kind: 'heal', target: member.id, amount, hp: member.hp, quiet: true, text: say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount }) }));
             smite(actor, amount, t);
           }
@@ -2635,7 +2675,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           if (member.side !== actor.side || member.hp <= 0) continue;
           member.shield = {
             ...member.shield,
-            points: Math.max(member.shield?.points ?? 0, Math.round(member.maxHp * p.partyShield)),
+            points: Math.max(member.shield?.points ?? 0, Math.round(realHp(member) * p.partyShield)),
             reflect: Math.max(member.shield?.reflect ?? 0, p.retort ?? 0),
             // Płaszcz zimy: whoever strikes the shield slows down.
             ...(p.slow && { slow: Math.max(member.shield?.slow ?? 0, p.slow) }),
@@ -2683,7 +2723,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       } else if (stance.regen) {
         for (const member of units) {
           if (member.side !== actor.side || member.hp <= 0) continue;
-          const amount = mend(member, stance.heal * member.maxHp);
+          const amount = mend(member, stance.heal * realHp(member));
           if (amount > 0) {
             log(() => ({ t, kind: 'heal', actor: actor.id, target: member.id, skill: skill.id, skillName: skill.name, amount, hp: member.hp, quiet: true, text: say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount }) }));
           }
@@ -2846,6 +2886,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // and what it lost of its own HP.
         dealt,
         taken,
+        summonTook,
         drunk,
         drinkers,
       };
@@ -2869,7 +2910,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // Wężowa Panna (a creature's `regen`): her spring heals her a little at
     // the start of each of her moves.
     if (actor.regen && actor.hp < actor.maxHp) {
-      const amount = heal(actor, actor.regen * actor.maxHp);
+      const amount = heal(actor, actor.regen * realHp(actor));
       if (amount > 0) log(() => ({ t, kind: 'drain', actor: actor.id, target: actor.id, amount, hp: actor.hp, text: say(texts, 'spring', actions, { actor: actor.name, amount }) }));
     }
     // Weles (a creature's `shapes`): each move in the next of its shapes, in

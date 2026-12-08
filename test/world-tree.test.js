@@ -147,10 +147,14 @@ describe('the World Tree', () => {
   // on the champions' floors (every 25th, three of them every 100th), the
   // same for everyone (with the Wieże of the lands the 75th, 250th and
   // 425th; before Prawia's lands, which draw every floor again, the 150th,
-  // 100th and 350th).
-  test('in the Wieże the World Tree\'s champions wait on the champions\' floors: Ośmiornica first on the 100th, Pycha on the 350th, Serce Pnia on the 500th', () => {
+  // 100th and 350th). Since 1497 A, 8.12.2026, whose resistances took the
+  // 100th off the walls of tools/tower-walls.mjs, it is its plain draw
+  // again, the Wodnik, Twardowski and Pycha: Pycha first on the 100th, not
+  // the 350th, and the Ośmiornica, which waited on the 100th in its draw
+  // again, first on the 1300th.
+  test('in the Wieże the World Tree\'s champions wait on the champions\' floors: Ośmiornica first on the 1300th, Pycha on the 100th, Serce Pnia on the 500th', () => {
     const firstFloor = (monsterId) => Array.from({ length: 2000 }, (_, index) => index + 1).find((floor) => towerFloor(floor, content).encounter.members.some((member) => member.monsterId === monsterId));
-    for (const [champion, floor] of [['octopus', 100], ['heartwood', 500], ['pride', 350]]) {
+    for (const [champion, floor] of [['octopus', 1300], ['heartwood', 500], ['pride', 100]]) {
       assert.equal(firstFloor(champion), floor, champion);
       const { encounter } = towerFloor(floor, content);
       assert.equal(encounter.champion, true);

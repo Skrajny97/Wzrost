@@ -3,7 +3,8 @@
 // zwiększenie użycia to minimum” and „Daj też boost jakiś dla statystyki
 // Mądrość i chyba Zręczność”). A skill costs its whole cost and 6% of the
 // maximum mana, a summon priced in a share of it twice that share; the
-// players' duels pay as before (balance.skills.duelManaCost). Mądrość
+// players' duels pay the same since 1495 A (until then as before:
+// balance.skills.duelManaCost). Mądrość
 // strengthens the healing and mana potions, 1% for every 20 points, at
 // most 50% (balance.potionWisdom), in every fight, in the threat and from
 // the bag, and the stats screen says so. A point of Zręczność gives 3 of
@@ -46,7 +47,7 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
   test('the numbers in the data', () => {
     const { skills, potionWisdom, combat, monsters } = content.balance;
     assert.deepEqual(skills.manaCost, { base: 1, share: 0.06, manaShareFactor: 2 });
-    assert.deepEqual(skills.duelManaCost, { base: 0.5, share: 0.03 });
+    assert.equal(skills.duelManaCost, undefined);
     assert.deepEqual(potionWisdom, { per: 20, step: 0.01, cap: 0.5 });
     assert.equal(combat.dodgePerDexterity, 3);
     assert.equal(combat.dodgeCap, 0.3);
@@ -100,7 +101,7 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
     assert.deepEqual(extra.potions, { bonus: unit.potionBonus, wisdom: Math.round(unit.wisdom), rule: content.balance.potionWisdom });
   });
 
-  test('a skill costs its whole cost and 6%, a summon twice its share; in the players\' duels as before', () => {
+  test('a skill costs its whole cost and 6%, a summon twice its share; in the players\' duels the same (1495 A)', () => {
     const { character, equipped } = typicalCharacter('mage', 60, content);
     const arcanist = { ...character, classLevel: 60, evolution: 'arcanist', skills: { fireball: 1, 'elemental-summon': 1 } };
     const fighter = playerCombatant({ character: arcanist, equipped, name: 'Mira' }, content);
@@ -108,10 +109,10 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
     const fireball = content.skillsById.fireball.mana;
     assert.equal(cost(fighter, 'fireball'), fireball + Math.round(fighter.maxMana * 0.06));
     assert.equal(cost(fighter, 'elemental-summon'), Math.round(fighter.maxMana * 0.5));
-    const inDuel = duelist({ character: arcanist, equipped, name: 'Mira' }, 'a0', 'ally', { factor: 1, armor: 1 }, content);
+    const inDuel = duelist({ character: arcanist, equipped, name: 'Mira' }, 'a0', 'ally', 3, content);
     assert.equal(inDuel.maxMana, fighter.maxMana);
-    assert.equal(cost(inDuel, 'fireball'), Math.max(fireball, Math.round(fireball * 0.5) + Math.round(inDuel.maxMana * 0.03)));
-    assert.equal(cost(inDuel, 'elemental-summon'), Math.round(inDuel.maxMana * 0.25));
+    assert.equal(cost(inDuel, 'fireball'), cost(fighter, 'fireball'));
+    assert.equal(cost(inDuel, 'elemental-summon'), cost(fighter, 'elemental-summon'));
   });
 
   test('Zręczność: 3 of dodge rating a point for the characters, 2 for the creatures as before', () => {

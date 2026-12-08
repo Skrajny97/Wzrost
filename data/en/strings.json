@@ -1699,6 +1699,7 @@
   "tyle brakującego HP wraca po każdej walce na wyprawie": "this share of the missing HP comes back after each fight on an exploration",
   "Odporności na żywioły": "Elemental resistances",
   "odporność {rating}": "resistance {rating}",
+  "odporność {rating}, liczy się {weight} razy": "resistance {rating}, counted {weight} times",
   "cecha: o {percent}% mniej obrażeń": "trait: {percent}% less damage",
   "odporność na żywioły": "elemental resistance",
   "Odporność na żywioły": "Elemental resistance",
