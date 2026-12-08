@@ -2415,6 +2415,11 @@
       "id": "0.6.60",
       "title": "Wersja 0.6.60",
       "body": "- Czat: emotki złożone z kilku, np. 🤷‍♂️ albo 👨‍👩‍👧, wysyłają się w całości. Dotąd czat je rozdzielał i za emotką pojawiał się osobny znak płci ♂ albo ♀."
+    },
+    {
+      "id": "0.6.61",
+      "title": "Wersja 0.6.61",
+      "body": "- Towarzysze z Kwater jadą teraz na wyprawy konno. Odkąd postać ma wierzchowca ze Stajni, każdy towarzysz, który z nią idzie, jedzie za nią na własnym siwym koniu. Zmienia się tylko wygląd sceny na ekranie Walka.\n- Warsztat i Szlifiernia: pod rzadkościami widać wszystkie, które System jeszcze ukrywa, każdą z poziomem profesji, od którego się odsłoni. Dotąd była tam tylko najbliższa."
     }
   ]
 }

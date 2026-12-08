@@ -1928,6 +1928,10 @@
     "0.6.60": {
       "title": "Version 0.6.60",
       "body": "- Chat: emoji made of several, such as 🤷‍♂️ or 👨‍👩‍👧, are sent whole. Until now the chat split them and a separate gender sign ♂ or ♀ came after the emoji."
+    },
+    "0.6.61": {
+      "title": "Version 0.6.61",
+      "body": "- Companions from the Quarters now ride on trips. Once your character has a mount from the Stable, every companion who goes along rides behind it on a grey horse of its own. Only the look of the scene in Combat changes.\n- Workshop and Gem Workshop: below the rarities you now see every rarity the System still hides, each with the profession level it opens at. Until now only the next one was there."
     }
   }
 }
