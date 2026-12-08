@@ -860,6 +860,15 @@ export const SPRITES = {
     height: 128,
     ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
   },
+  // The companions riding their own horse on the Walka scene (1559–1569),
+  // <class>-<look>: on the riders' larger canvas (walk.rider.large), the
+  // seat in its place, drawn by PixelLab from their portraits as the author
+  // picked them. A companion's look is fixed, so there are no skin tones.
+  'companion-riders': {
+    width: 96,
+    height: 104,
+    ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
+  },
   'settlement-board': {
     width: 384,
     height: 768,
@@ -1372,6 +1381,14 @@ export function walkerSheet(classId, appearance, skin, evolution, outfit) {
 export function companionWalkerSheet(classId, appearance) {
   const id = `${classId}-${appearance}`;
   return available['companion-walkers'].has(id) ? `art/companion-walkers/${id}.png` : null;
+}
+
+// The picture of a companion from the Kwatery riding its horse, by its class
+// and look, as a path like companionWalkerSheet's, or null for a look
+// without one.
+export function companionRiderFile(classId, appearance) {
+  const id = `${classId}-${appearance}`;
+  return available['companion-riders'].has(id) ? `art/companion-riders/${id}.png` : null;
 }
 
 // The address of a frame's or a background's picture (the Sklep Systemu),

@@ -8,7 +8,7 @@
 // the way the character's aura lights it, its trail glows behind it and its
 // pet goes with it (the Sklep Systemu).
 
-import { companionWalkerSheet, dishSprite, herbSprite, itemSprite, monsterSprite, placeArt, potionSprite, riderFile, riderLook, walkerSheet } from './art.js';
+import { companionRiderFile, companionWalkerSheet, dishSprite, herbSprite, itemSprite, monsterSprite, placeArt, potionSprite, riderFile, riderLook, walkerSheet } from './art.js';
 import { characterLook, cosmeticOf } from './cosmetics.js';
 import { h } from './dom.js';
 import { motionOn } from './motion.js';
@@ -187,10 +187,14 @@ function wayCharacter(look) {
 }
 
 // A companion from the Kwatery who went along (activity.companions,
-// characters.js): its class and its fixed look, on foot even while the
-// character rides, with no aura, trail or pet.
+// characters.js): its class and its fixed look, with no aura, trail or pet.
+// From the character's first mount from the Stajnia on, each companion rides
+// a horse of its own, all the same one and none of the Stajnia's (1559–1569:
+// the author, „kiedy gracz kupuje wierzchowca to towarzysze idą za nim, a
+// powinni jechać na swoich koniach”); only the look, nothing else changes.
+const COMPANION_MOUNT = 'companion-horse';
 function companionWalker({ classId, appearance }) {
-  return { classId, appearance, companion: true };
+  return { classId, appearance, companion: true, mount: state.character?.mount ? { id: COMPANION_MOUNT } : null };
 }
 
 // The sheet of a character walking in its look (cosmetics.js characterLook:
@@ -338,15 +342,9 @@ const AFOOT = 0.7;
 function ride(walk, character) {
   const id = mountLook(walk, character);
   const trot = id && walk.mounts?.[id];
-  // In the character's look: its form's, or the outfit or the look of
-  // evolution it wears (characterLook).
-  const worn = trot ? characterLook(character) : null;
-  const file = worn && riderFile(worn.classId, worn.appearance, worn.skin, worn.evolution, worn.outfit);
-  if (!file) return null;
-  // A rider whose helmet, bow or cloak needs more room is drawn on the larger
-  // canvas (walk.rider.large), with its own place of the seat.
-  const look = riderLook(worn.classId, worn.appearance, worn.evolution, worn.outfit);
-  const box = walk.rider.large?.ids.includes(look) ? walk.rider.large : walk.rider;
+  const rider = trot ? riderOf(walk, character) : null;
+  if (!rider) return null;
+  const { file, box, look } = rider;
   // A mount drawn small beside the rider stands bigger (`scale`, the pony:
   // the author, „kuc jest za mały albo postacie za duże”), its saddle with
   // it; the rider keeps its own size.
@@ -392,6 +390,24 @@ function ride(walk, character) {
   });
   element.style.setProperty('--ride', `ride-${trot.frames}`);
   return element;
+}
+
+// The rider's picture, its canvas and its look's id: a companion in its fixed
+// look on the larger canvas (companionRiderFile), the character in its look
+// (characterLook: its form's, or the outfit or the look of evolution it
+// wears), on the larger canvas (walk.rider.large, with its own place of the
+// seat) when its helmet, bow or cloak needs more room. Null while the look
+// has no picture.
+function riderOf(walk, character) {
+  if (character.companion) {
+    const file = companionRiderFile(character.classId, character.appearance);
+    return file && walk.rider.large ? { file, box: walk.rider.large, look: `companion-${character.classId}-${character.appearance}` } : null;
+  }
+  const worn = characterLook(character);
+  const file = riderFile(worn.classId, worn.appearance, worn.skin, worn.evolution, worn.outfit);
+  if (!file) return null;
+  const look = riderLook(worn.classId, worn.appearance, worn.evolution, worn.outfit);
+  return { file, box: walk.rider.large?.ids.includes(look) ? walk.rider.large : walk.rider, look };
 }
 
 // The key of the trot the character rides in walk.mounts: its mount's look

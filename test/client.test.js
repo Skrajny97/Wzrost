@@ -200,6 +200,8 @@ test('every sprite on the list has its file at its size, and every class has its
     'companion-portraits': data('classes').flatMap((cls) => looks.map((look) => `${cls.id}-${look}`)),
     // The companions walking beside the character on the Walka scene (648).
     'companion-walkers': data('classes').flatMap((cls) => looks.map((look) => `${cls.id}-${look}`)),
+    // The companions riding their own horse on the Walka scene (1559–1569).
+    'companion-riders': data('classes').flatMap((cls) => looks.map((look) => `${cls.id}-${look}`)),
     // The Osada's board, and the same under snow for Szczodre Gody (1063 v2).
     'settlement-board': ['settlement', 'settlement-winter'],
     // The Osada's places with snow on their roofs (1063 v2).
