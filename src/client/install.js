@@ -1,31 +1,38 @@
-// "Zainstaluj jako aplikację". Chrome, Edge and Samsung Internet on Android
-// offer their own install dialog, which the button opens. Safari on iPhone
-// has none, so there (and wherever the dialog is not ready yet) the button
-// shows how to add the game to the home screen by hand. Once the game runs
-// as an installed app, the button is gone.
+// The game as an app. Insight is in the Sklep Play (the author, 8.12.2026:
+// „zmienić zainstaluj jako aplikację na właśnie "Pobierz ze Sklepu Play"”),
+// so on Android and on a computer the button, "Pobierz ze Sklepu Play",
+// opens the game's page there. An iPhone has no Sklep Play: there the button
+// stays "Zainstaluj jako aplikację" and shows how to add the game to the
+// home screen by hand, as Safari has no install dialog. Once the game runs
+// as an app (the one from the Sklep Play or one added to the home screen),
+// the button is gone.
 
 import { h, icon } from './dom.js';
 import { t } from './i18n.js';
 import { openSheet, toast } from './ui.js';
 
-let prompt = null; // the browser's install dialog, kept until the button asks for it
+// The game's page in the Sklep Play (data/payments.json, play.package).
+export const PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.insightrpg.app';
 
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault();
-  prompt = event;
-});
+// Chrome on Android would offer its own bar to install the browser version;
+// the button points to the Sklep Play instead, so the bar is held back.
+window.addEventListener('beforeinstallprompt', (event) => event.preventDefault());
 
 window.addEventListener('appinstalled', () => {
-  prompt = null;
   for (const element of document.querySelectorAll('.install-block, .install-button')) element.remove();
   toast(t('Zainstalowano. Grę otworzysz ikoną Insight na ekranie głównym.'));
 });
 
+// The app from the Sklep Play opens the game with its package as the
+// referrer, besides running it in a window of its own. Only its own
+// package: Chrome opened from a link in another app (Discord, Messenger)
+// has that app's package there.
 export function runsAsApp() {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
-    navigator.standalone === true
+    navigator.standalone === true ||
+    document.referrer.startsWith('android-app://com.insightrpg.app')
   );
 }
 
@@ -35,53 +42,38 @@ export const inAppBrowser = () => /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|T
 // The button, or null when the game already runs as an app.
 export function installButton() {
   if (runsAsApp()) return null;
+  if (onIphone()) {
+    return h(
+      'button',
+      { type: 'button', class: 'button button--world install-button', onClick: showGuide },
+      icon('install', { size: 22 }),
+      t('Zainstaluj jako aplikację'),
+    );
+  }
   return h(
-    'button',
-    { type: 'button', class: 'button button--world install-button', onClick: install },
-    icon('install', { size: 22 }),
-    t('Zainstaluj jako aplikację'),
+    'a',
+    { class: 'button button--world install-button', href: PLAY_STORE, target: '_blank', rel: 'noopener' },
+    icon('store-play', { size: 22 }),
+    t('Pobierz ze Sklepu Play'),
   );
 }
 
 // The button with a line on what it gives, for the start screen.
 export function installBlock() {
   const button = installButton();
-  return (
-    button &&
-    h('div', { class: 'install-block' }, button, h('p', { class: 'install-hint', text: t('Gra otworzy się z ikony na ekranie głównym, na pełnym ekranie.') }))
-  );
+  const hint = onIphone() ? t('Gra otworzy się z ikony na ekranie głównym, na pełnym ekranie.') : t('Aplikacja na Androida: to samo konto i ten sam postęp co w przeglądarce.');
+  return button && h('div', { class: 'install-block' }, button, h('p', { class: 'install-hint', text: hint }));
 }
 
-async function install() {
-  if (!prompt) {
-    showGuide();
-    return;
-  }
-  const dialog = prompt;
-  prompt = null; // the browser's dialog opens only once
-  try {
-    await dialog.prompt();
-    const { outcome } = await dialog.userChoice;
-    if (outcome === 'accepted') toast(t('Instalacja rozpoczęta. Ikona Insight pojawi się na ekranie głównym.'));
-  } catch {
-    showGuide();
-  }
-}
-
+// How to add the game to an iPhone's home screen. In the newer Safari
+// "Udostępnij" sits in the page menu: the little lines by the address (a
+// tester looked for "…" in vain).
 function showGuide() {
-  const steps = onIphone()
-    ? [
-        // In the newer Safari "Udostępnij" sits in the page menu: the little
-        // lines by the address (a tester looked for "…" in vain).
-        'Otwórz grę w Safari i stuknij „Udostępnij”: kwadrat ze strzałką w górę. Jeśli go nie widać, najpierw stuknij kreseczki obok adresu strony (czasem są to trzy kropki „…”).',
-        'Przewiń listę i wybierz „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”.',
-        'Stuknij „Dodaj”. Na ekranie pojawi się ikona Insight.',
-      ]
-    : [
-        'Otwórz menu przeglądarki: trzy kropki ⋮ w rogu ekranu, a w Samsung Internet trzy kreski ≡ na dole.',
-        'Wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.',
-        'Potwierdź. Na ekranie pojawi się ikona Insight.',
-      ];
+  const steps = [
+    'Otwórz grę w Safari i stuknij „Udostępnij”: kwadrat ze strzałką w górę. Jeśli go nie widać, najpierw stuknij kreseczki obok adresu strony (czasem są to trzy kropki „…”).',
+    'Przewiń listę i wybierz „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”.',
+    'Stuknij „Dodaj”. Na ekranie pojawi się ikona Insight.',
+  ];
   openSheet(
     h('h2', { class: 'sheet-title', text: t('Zainstaluj grę') }),
     h('p', { class: 'sheet-text', text: t('Gra otworzy się z ikony na ekranie głównym, na pełnym ekranie, bez paska przeglądarki.') }),
