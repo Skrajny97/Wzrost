@@ -625,15 +625,22 @@ describe('the heals in the measure of a party with companions (3.12.2026)', () =
     assert.equal(labyrinthFit(state, party, counted(1)), labyrinthFit(state, party, without));
   });
 
-  test("a Kleryk's party with companions measured weaker than with its heals in full: no longer the strongest of all the classes' parties", () => {
+  // Its heals in full put it far above all the others (6.50 against the
+  // Cień's 4.45 at this level). Since 0.6.65 the armour affix counts three
+  // times in a fight (1572) and the Kleryk wears much of it, so its party
+  // is measured a little above the others again (4.70, 3.40 before 1572):
+  // that is its armour, which really keeps its HP, and no longer its heals.
+  test("a Kleryk's party with companions measured weaker than with its heals in full: no longer far above all the classes' parties", () => {
     const fits = Object.fromEntries(content.classes.map((cls) => {
       const { party, state } = partyOf(cls.id);
       return [cls.id, { now: labyrinthFit(state, party, content), before: labyrinthFit(state, party, without) }];
     }));
     const others = Object.entries(fits).filter(([id]) => id !== 'cleric').map(([, fit]) => fit);
+    const strongest = Math.max(...others.map((fit) => fit.now));
     assert.ok(fits.cleric.now < fits.cleric.before, JSON.stringify(fits));
     assert.ok(others.every((fit) => fit.before < fits.cleric.before), JSON.stringify(fits));
-    assert.ok(others.some((fit) => fit.now > fits.cleric.now), JSON.stringify(fits));
+    assert.ok(fits.cleric.before > strongest * 1.3, JSON.stringify(fits));
+    assert.ok(fits.cleric.now < strongest * 1.15, JSON.stringify(fits));
   });
 
   test('the character alone counts all its heals, as before', () => {

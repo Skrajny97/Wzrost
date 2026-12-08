@@ -2435,6 +2435,11 @@
       "id": "0.6.64",
       "title": "Wersja 0.6.64",
       "body": "- Gildia: w Laboratorium jest nowa technologia, Werbunek. Każdy jej poziom daje gildii miejsce dla jeszcze jednego członka: od 30 do 40 na 10. poziomie. Poziomy Werbunku kosztują tyle, co poziomy od 11. do 20. pozostałych technologii."
+    },
+    {
+      "id": "0.6.65",
+      "title": "Wersja 0.6.65",
+      "body": "- Pancerz jest teraz bardziej użyteczny."
     }
   ]
 }

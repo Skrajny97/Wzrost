@@ -72,6 +72,11 @@
           "type": "number",
           "minimum": 0
         },
+        "armorAffixWeight": {
+          "type": "number",
+          "minimum": 1,
+          "description": "Ile razy w walce liczy się pancerz z afiksu „Pancerz” (1572, autor 8.12.2026: „Niech nie liczy się 3 razy mocniej z pozycji przedmiotu tylko zasady walk, żeby to nie było widoczne jako skalowanie w samym przedmiocie”). Karta przedmiotu pokazuje afiks bez tej wagi, a pancerz postaci (computeStats w src/engine/stats.js) liczy go z nią. Bez tego pola 1."
+        },
         "dodgePerDexterity": {
           "type": "number",
           "minimum": 0,

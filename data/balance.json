@@ -4,6 +4,7 @@
     "kPerLevel": 20,
     "scalingMax": 2.5,
     "armorPerEndurance": 3,
+    "armorAffixWeight": 3,
     "dodgePerDexterity": 3,
     "dodgeCap": 0.3,
     "critPerPerception": 2,

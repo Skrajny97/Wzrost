@@ -1944,6 +1944,10 @@
     "0.6.64": {
       "title": "Version 0.6.64",
       "body": "- Guild: the Laboratory has a new technology, Recruitment. Each of its levels gives the guild room for one more member: from 30 up to 40 at level 10. Recruitment levels cost as much as levels 11 to 20 of the other technologies."
+    },
+    "0.6.65": {
+      "title": "Version 0.6.65",
+      "body": "- Armour is now more useful."
     }
   }
 }

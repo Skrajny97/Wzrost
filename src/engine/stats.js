@@ -49,6 +49,12 @@ export function computeStats(character, equipped, content) {
 
   /** @type {Bonuses} */
   const bonuses = { armor: 0, resist: {} };
+  // Of an item's properties only the affix "Pancerz" gives armour, and by
+  // the rules of a fight it counts balance.combat.armorAffixWeight times
+  // (1572; the author, 8.12.2026: „nie z pozycji przedmiotu tylko zasady
+  // walk”): the item keeps its number, its card shows it, and the
+  // character's armour takes it weighed.
+  const affixArmor = content.balance.combat.armorAffixWeight ?? 1;
   // Not an item worn above the level lock (wornNow in items.js).
   for (const worn of wornNow(equipped, character, content)) {
     const item = upgradedItem(worn, content);
@@ -58,7 +64,7 @@ export function computeStats(character, equipped, content) {
     const properties = [...(item.implicit ? [item.implicit] : []), ...item.affixes, ...(item.imbue?.stat ? [item.imbue] : [])];
     for (const { stat, value } of properties) {
       if (stat in sources) sources[stat].equipment += value;
-      else if (stat === 'armor') bonuses.armor += value;
+      else if (stat === 'armor') bonuses.armor += value * affixArmor;
       else if (stat.startsWith('resist.')) {
         const element = stat.slice('resist.'.length);
         bonuses.resist[element] = (bonuses.resist[element] ?? 0) + value;

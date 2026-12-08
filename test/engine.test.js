@@ -1938,6 +1938,29 @@ describe('item comparisons', () => {
     assert.deepEqual(itemLines(mail, content), [{ id: 'armor', label: 'Pancerz', value: 12, text: '+12' }]);
   });
 
+  // 1572 (the author, 8.12.2026: „Niech nie liczy się 3 razy mocniej z
+  // pozycji przedmiotu tylko zasady walk, żeby to nie było widoczne jako
+  // skalowanie w samym przedmiocie”): the affix "Pancerz" counts three
+  // times in the character's armour, while the item and its card keep its
+  // number, as do the item's own armour and the armour from Wytrzymałość.
+  test('the affix "Pancerz" counts three times in a fight, its item and card keep its number', () => {
+    assert.equal(content.balance.combat.armorAffixWeight, 3);
+    const character = newCharacter('warrior');
+    const mail = { base: 'chainmail', slot: 'chest', level: 1, rarity: 'common', armor: 10, affixes: [{ kind: 'prefix', stat: 'armor', value: 7 }] };
+    const plainMail = { ...mail, affixes: [] };
+    assert.equal(computeStats(character, [mail], content).bonuses.armor, 10 + 3 * 7);
+    assert.equal(computeStats(character, [plainMail], content).bonuses.armor, 10);
+    // In a fight: 21 more than without the affix, whatever else gives armour.
+    assert.equal(playerCombatant({ character, equipped: [mail] }, content).armor - playerCombatant({ character, equipped: [plainMail] }, content).armor, 21);
+    // The card: the affix as it is kept, +7, beside the item's own 10.
+    assert.equal(upgradedItem(mail, content).affixes[0].value, 7);
+    assert.deepEqual(itemLines(mail, content), [{ id: 'armor', label: 'Pancerz', value: 17, text: '+17' }]);
+    // An upgraded affix counts three times as upgraded.
+    const upgraded = { ...mail, upgrade: 5 };
+    const kept = upgradedItem(upgraded, content);
+    assert.equal(computeStats(character, [upgraded], content).bonuses.armor, kept.armor + 3 * kept.affixes[0].value);
+  });
+
   // "Bez ulepszeń" on a bag item's card (a player, 24.11.2026: „nie wiem
   // czy statystyki będą lepsze niż to co mam założone”).
   test('without upgrades, the find and the worn item count at +0, their gem and stars kept, the rest of the gear as it is', () => {
