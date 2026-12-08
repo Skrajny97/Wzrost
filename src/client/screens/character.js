@@ -148,6 +148,30 @@ function companionWords(item) {
   return names.length > 0 ? `${t('Może założyć:')} ${names.join(', ')}` : null;
 }
 
+// A bag item the character cannot wear yet for a level (a player, through
+// the author, 8.12.2026: „Dodaj jakieś oznaczenie że dany item już możesz
+// założyć, bo dostaję pierdolca sprawdzając co chwilę ile jeszcze lvli”;
+// the author: „raczej że nie możesz zrobię”, „za dużo by pokazywało tych co
+// możesz”): the level it is worn from, with the words for it, for a lock
+// and that number in its tile's free top right corner, gone once the
+// character gets there. The tile then leaves out its verdict's arrows,
+// which its card still shows: one above the level lock has none anyway
+// (no fight would count it, characters.js), and a trade-off's two arrows
+// and a three-digit level do not fit side by side on a 48 px tile.
+// Its Tier's class level (equipBlock's 'class_level')
+// or its own level above the level lock (levelLocked), the higher where
+// both still stand, as its card counts them. Null for one worn now and for
+// another class's, which no level opens.
+function waitLevel(item) {
+  const character = state.character;
+  const ofClass = item.equipBlock === 'class_level' ? (item.classLevel ?? 0) : 0;
+  const ofLock = (item.equipBlock === 'class_level' || item.equipBlock === 'item_level') && levelLocked(item, character) ? item.wearLevel : 0;
+  if (ofLock > ofClass) return { level: ofLock, words: t('założysz od {level}. poziomu postaci albo klasy', { level: ofLock }) };
+  return ofClass > 0 ? { level: ofClass, words: t('założysz od poziomu klasy {level}', { level: ofClass }) } : null;
+}
+
+const waitBadge = (wait) => wait && h('span', { class: 'slot-wait', 'aria-hidden': 'true' }, icon('lock', { size: 10 }), String(wait.level));
+
 // A report keeps copies of its finds; the same item in the bag has an id.
 const sameItem = (a, b) =>
   a.name === b.name && a.level === b.level && a.rarityName === b.rarityName && a.properties.join('|') === b.properties.join('|');
@@ -1177,8 +1201,9 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       'ul',
       { class: 'bag-grid' },
       stackTiles('potions', potions),
-      bag.map((item) =>
-        h(
+      bag.map((item) => {
+        const wait = waitLevel(item);
+        return h(
           'li',
           {},
           itemTip(
@@ -1193,7 +1218,8 @@ export function mountCharacter(container, { switchCharacter } = {}) {
                   item.rarityName,
                   item.slotName,
                   t('poziom {level}', { level: item.level }),
-                  verdictMark(item.verdict) && t(VERDICTS[item.verdict].text),
+                  wait?.words,
+                  !wait && verdictMark(item.verdict) && t(VERDICTS[item.verdict].text),
                   item.favorite && t('ulubiony'),
                   companionWords(item),
                 ]
@@ -1202,14 +1228,15 @@ export function mountCharacter(container, { switchCharacter } = {}) {
                 onClick: () => itemSheet(item, { equipped: false }),
               },
               itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
-              verdictMark(item.verdict, { tile: true }),
+              !wait && verdictMark(item.verdict, { tile: true }),
               upgradeBadge(item),
               favoriteBadge(item),
+              waitBadge(wait),
             ),
             item,
           ),
-        ),
-      ),
+        );
+      }),
     );
   }
 

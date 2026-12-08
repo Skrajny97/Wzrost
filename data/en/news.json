@@ -1948,6 +1948,10 @@
     "0.6.65": {
       "title": "Version 0.6.65",
       "body": "- Armour is now more useful."
+    },
+    "0.6.66": {
+      "title": "Version 0.6.66",
+      "body": "- Bag: an item your character's level is still too low for now has a padlock in the corner of its tile, with the level you can equip it from. The padlock disappears once your character reaches that level. The comparison arrows for such an item are on its card."
     }
   }
 }

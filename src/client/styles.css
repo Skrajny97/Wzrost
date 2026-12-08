@@ -2494,6 +2494,34 @@ a.segmented-option {
   white-space: nowrap;
 }
 
+/* A bag item the character cannot wear yet for a level (waitLevel in
+   character.js): a lock and the level it is worn from in the tile's top
+   right corner, which no other mark of a bag tile takes, in the look of
+   the upgrade's +N below it. */
+.slot-wait {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 2px;
+  border: 1px solid var(--bark-line);
+  background: var(--bg-deep);
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+/* The lock's drawing fills the middle of its 10 px box: its empty sides
+   off, so the mark keeps clear of the next tile's. */
+.slot-wait svg {
+  margin: 0 -2px;
+}
+
 .eye-toggle {
   position: absolute;
   top: 10px;

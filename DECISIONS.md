@@ -3384,6 +3384,18 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Kłódka na przedmiotach, których postać jeszcze nie założy (8.12.2026, od 0.6.66)
+
+Gracz przez autora (zrzut z Messengera, 8.12.2026): „Dodaj jakieś oznaczenie że dany item już możesz założyć, bo dostaję pierdolca sprawdzając co chwilę ile jeszcze lvli”. Autor: „raczej że nie możesz zrobię” i „za dużo by pokazywało tych co możesz”.
+
+1. **Zasada.** W plecaku, na zakładce Przedmioty, kafelek przedmiotu, którego postać jeszcze nie założy z powodu poziomu, ma w prawym górnym rogu kłódkę i poziom, od którego go założy. Znaczek znika, gdy postać dojdzie do tego poziomu. Przedmioty, które postać może założyć, nie mają żadnego znaczka.
+2. **Który poziom.** Poziom klasy z Tieru (`equipBlock` `class_level`) albo poziom z blokady poziomu przedmiotu (`wearLevel`, `item_level`, zob. „Blokada poziomu przedmiotów”). Gdy stoją oba, kafelek podaje wyższy, tak jak karta przedmiotu.
+3. **Bez kłódki:** przedmiot innej klasy, bo żaden poziom go nie otworzy (mówi o tym jego karta), oraz kafelki przy sprzedaży i na Stole rozbiórki.
+4. **Strzałki porównania.** Kafelek z kłódką nie pokazuje strzałek porównania z noszonym przedmiotem. Widać je na karcie przedmiotu. Przedmiot ponad blokadą poziomu i tak ich nie miał, bo żadna walka by go nie liczyła. Dwie strzałki „coś za coś” i trzycyfrowy poziom nie mieszczą się obok siebie na kafelku 48 px.
+5. **Czytniki ekranu** dostają to samo słowami: „założysz od poziomu klasy 100” albo „założysz od 110. poziomu postaci albo klasy”, po angielsku „wearable from class level 100” i „wearable from character or class level 110”.
+6. **Sprawdzone** na zrzutach plecaka z przedmiotami obu rodzajów: telefon 390 i 320 px, komputer 1366 i 1920 px, bez przewijania na boki. Znaczek nie zachodzi na znaczki sąsiednich kafelków.
+7. **Pliki:** `waitLevel` i `waitBadge` w `src/client/screens/character.js`, `.slot-wait` w `src/client/styles.css`.
+
 ## Pancerz bardziej użyteczny (1572, 8.12.2026, od 0.6.65)
 
 Uwaga autora przy 1497: „Na Discordzie gracz też zaznaczył, że Pancerz nic nie daje praktycznie i nie opłaca się go chyba robić”.

@@ -2440,6 +2440,11 @@
       "id": "0.6.65",
       "title": "Wersja 0.6.65",
       "body": "- Pancerz jest teraz bardziej użyteczny."
+    },
+    {
+      "id": "0.6.66",
+      "title": "Wersja 0.6.66",
+      "body": "- Plecak: przedmiot, którego Twoja postać jeszcze nie założy, bo ma za niski poziom, ma w rogu kafelka kłódkę z poziomem, od którego go założysz. Kłódka znika, gdy postać dojdzie do tego poziomu. Strzałki porównania takiego przedmiotu widać na jego karcie."
     }
   ]
 }
