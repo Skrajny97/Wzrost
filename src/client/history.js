@@ -17,3 +17,12 @@ export function leaveView(hash, levels, key) {
   if (depth(key) >= levels) history.go(-levels);
   else location.replace(hash);
 }
+
+// Shows a view of the same depth in place of the one on the screen, from a
+// tapped link: the safer place the Walka screen points to by a threat too
+// high (1579), so "Powrót" still leads one level up.
+export function swapView(event, hash) {
+  event.preventDefault();
+  history.replaceState(history.state, '', hash);
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}

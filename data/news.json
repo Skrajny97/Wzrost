@@ -2445,6 +2445,11 @@
       "id": "0.6.66",
       "title": "Wersja 0.6.66",
       "body": "- Plecak: przedmiot, którego Twoja postać jeszcze nie założy, bo ma za niski poziom, ma w rogu kafelka kłódkę z poziomem, od którego go założysz. Kłódka znika, gdy postać dojdzie do tego poziomu. Strzałki porównania takiego przedmiotu widać na jego karcie."
+    },
+    {
+      "id": "0.6.67",
+      "title": "Wersja 0.6.67",
+      "body": "- Opcje wyprawy mają trzy rzędy zamiast pól wyboru. „Elity i czempiony”: Unikaj, Zwykle albo Szukaj. „Trop”: przełączniki Stwory z zadań i Nieznane stwory. „Trudność”: Zwykła, Trudna albo Piekielna. Pod każdym rzędem jedno zdanie mówi, co zmienia wybór.\n- Zagrożenie wyprawy pokazuje pasek z czterema stopniami i szansę porażki w procentach. Pod paskiem rada: na jak długo możesz śmiało iść albo przy jakiej długości zagrożenie spada.\n- Gdy zagrożenie jest wysokie, przycisk „Bezpieczniej” prowadzi do miejsca w tej samej krainie z niskim albo umiarkowanym zagrożeniem.\n- Raport z wyprawy ma na górze kafelki: XP postaci i klasy z paskiem do następnego poziomu, złoto i zasoby, nowe stwory w Bestiariuszu z obrazkami oraz materiały."
     }
   ]
 }

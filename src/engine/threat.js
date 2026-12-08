@@ -106,8 +106,9 @@ const MIN_FIGHTS = 3;
 const STEPS = 25;
 const LOST = STEPS + 1;
 export const THREAT_LEVELS = ['low', 'moderate', 'high', 'very-high'];
-// Highest chance of fainting for "low", "moderate" and "high".
-const LIMITS = [0.01, 0.05, 0.15];
+// Highest chance of fainting for "low", "moderate" and "high"; the Walka
+// screen places its gauge's marker by them (1579).
+export const THREAT_LIMITS = [0.01, 0.05, 0.15];
 // Explorations every build goes on (tripFaints): of each length of
 // THREAT_TRIP_MINUTES (those up to the longest), THREAT_TRIPS of them.
 // Each length asked for takes the longest of them it reaches (the shorter
@@ -592,7 +593,7 @@ export function faintChances({ character, equipped, hp, areaId, avoidRare = fals
  * @returns {string}
  */
 export function threatLevel(chance) {
-  const index = LIMITS.findIndex((limit) => chance < limit);
+  const index = THREAT_LIMITS.findIndex((limit) => chance < limit);
   return THREAT_LEVELS[index === -1 ? THREAT_LEVELS.length - 1 : index];
 }
 

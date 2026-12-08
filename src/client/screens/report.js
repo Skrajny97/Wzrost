@@ -5,13 +5,13 @@
 // language (t(), i18n.js); what the server wrote comes in it already.
 
 import { createArena } from '../arena.js';
-import { eventFigure, itemSprite, materialSprite } from '../art.js';
+import { eventFigure, goldArt, itemSprite, materialSprite, monsterSprite, resourceArt } from '../art.js';
 import { fill, h, icon } from '../dom.js';
 import { fightManaLine } from '../fight-mana.js';
 import { countOf, dateTimeFormat, formatMinutes, formatNumber, formatOffset } from '../format.js';
 import { t } from '../i18n.js';
 import { playSound } from '../sound.js';
-import { activityFinished, avoidRareOn, call, hardHuntOn, hellHuntOn, isUnlocked, reportCache, seekRareOn, state, trackQuestsOn, trackUnknownOn, unlockInfo } from '../state.js';
+import { activityFinished, avoidRareOn, call, classTag, hardHuntOn, hellHuntOn, isUnlocked, reportCache, seekRareOn, state, trackQuestsOn, trackUnknownOn, unlockInfo } from '../state.js';
 import { guided, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { materialIcon } from '../craft-table.js';
 import { droppedCardsSection } from '../cards.js';
@@ -572,15 +572,18 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     // A party event's report (party-events.js) shows only what its option
     // gave: no "+0 XP" or "+0" gold rows.
     const shown = (value) => !report.partyEvent || value > 0;
+    // What it brought first, as tiles (1582, 8.12.2026); a party event's
+    // report keeps its rows of what its option gave.
+    const tiles = !lost && !below && !report.partyEvent;
     const rows = [
       below && report.result === 'success' && [t('Łup'), capitalized(report.portal.loot)],
-      !lost && !below && shown(summary.xp) && [t('XP postaci'), `+${formatNumber(summary.xp)} XP`],
+      !tiles && !lost && !below && shown(summary.xp) && [t('XP postaci'), `+${formatNumber(summary.xp)} XP`],
       summary.penalty > 0 && [t('Kara za porażkę'), t('−{xp} XP postaci', { xp: formatNumber(summary.penalty) })],
       // Reports from before the split have no classXp: the class got the same XP.
-      !lost && !below && shown(summary.classXp ?? summary.xp) && [t('XP klasy'), `+${formatNumber(summary.classXp ?? summary.xp)} XP`],
-      !lost && !below && shown(summary.gold) && [t('Złoto'), `+${formatNumber(summary.gold)}`],
-      !lost && !below && resourcesRow(summary.resources),
-      !below && summary.materials?.length > 0 && [t('Materiały'), capitalized(materialsText(summary.materials))],
+      !tiles && !lost && !below && shown(summary.classXp ?? summary.xp) && [t('XP klasy'), `+${formatNumber(summary.classXp ?? summary.xp)} XP`],
+      !tiles && !lost && !below && shown(summary.gold) && [t('Złoto'), `+${formatNumber(summary.gold)}`],
+      !tiles && !lost && !below && resourcesRow(summary.resources),
+      !tiles && !below && summary.materials?.length > 0 && [t('Materiały'), capitalized(materialsText(summary.materials))],
       report.cards?.length > 0 && [t('Karty'), report.cards.map((card) => card.name).join(', ')],
       summary.timePoints > 0 && [t('Punkty Czasu'), `+${formatNumber(summary.timePoints)}`],
       // A Wieża's floor is one fight, and the tower keeps no HP (towers.js).
@@ -594,6 +597,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       'section',
       { class: 'card report-summary', 'aria-label': t('Podsumowanie'), 'data-guide': 'report-summary' },
       h('p', { class: `result ${RESULT_CLASS[report.result] ?? ''}`, text: report.resultText }),
+      tiles && rewardTiles(report),
       lost && h('p', { class: 'report-potions', text: summary.forfeit }),
       // A Trudna wyprawa (629 A), or a Piekielna.
       report.hard && h('p', { class: 'report-potions', text: t('Trudna wyprawa: silniejsze stwory, więcej XP i złota.') }),
@@ -630,6 +634,135 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
                 : t('brak'),
             ),
           ),
+      ),
+    );
+  }
+
+  // The rewards on the report's top (1582, 8.12.2026: the author accepted
+  // the report without „Co dalej”): the XP of the character and of its
+  // class, each with a bar to the next level („do poz. 63: 8% drogi”), the
+  // gold and the resources in one row, the creatures new in the
+  // Bestiariusz with their pictures and how many of the place's are known,
+  // and the materials. Reports from before 0.6.67 have no bars and no new
+  // creatures.
+  function rewardTiles(report) {
+    const summary = report.summary;
+    const resources = state.content.resources.filter((resource) => summary.resources?.[resource.id] > 0);
+    const materials = summary.materials ?? [];
+    return h(
+      'div',
+      { class: 'report-tiles' },
+      levelTile({
+        gain: summary.xp,
+        label: t('XP postaci'),
+        after: summary.xpAfter,
+        next: summary.xpNext,
+        target: t('do poz. {level}', { level: summary.levelAfter + 1 }),
+      }),
+      levelTile({
+        gain: summary.classXp ?? summary.xp,
+        label: t('XP klasy'),
+        after: summary.classXpAfter,
+        next: summary.classXpNext,
+        target: classTag(state.character)
+          ? t('do {tag} {level}', { tag: classTag(state.character), level: summary.classLevelAfter + 1 })
+          : t('do poz. {level}', { level: summary.classLevelAfter + 1 }),
+        className: 'report-bar--class',
+      }),
+      h(
+        'div',
+        { class: 'report-tile report-tile--wide' },
+        h(
+          'span',
+          { class: 'report-haul' },
+          h('span', { class: 'report-haul-gold', 'aria-label': t('Złoto: +{count}', { count: formatNumber(summary.gold) }) }, goldArt(20), `+${formatNumber(summary.gold)}`),
+          resources.map((resource) =>
+            h(
+              'span',
+              { 'aria-label': `${resource.name}: +${formatNumber(summary.resources[resource.id])}` },
+              resourceArt(resource.id, 20),
+              `+${formatNumber(summary.resources[resource.id])}`,
+            ),
+          ),
+        ),
+      ),
+      newCreaturesTile(report),
+      materials.length > 0 &&
+        h(
+          'div',
+          { class: 'report-tile report-tile--wide' },
+          h('b', { class: 'report-tile-title', text: t('Materiały') }),
+          h(
+            'span',
+            { class: 'report-tile-row' },
+            materials.map((material) =>
+              h(
+                'span',
+                { class: 'report-tile-material' },
+                materialIcon(material.materialId, 24),
+                h('span', { class: 'item-name', vars: { '--rarity': material.color }, text: material.count > 1 ? `${capitalized(material.label)} ×${formatNumber(material.count)}` : capitalized(material.label) }),
+              ),
+            ),
+          ),
+        ),
+    );
+  }
+
+  // The XP gained and, where the report knows it, the bar of the level
+  // reached: how far toward the next one the character or its class has
+  // come, full while a class waits for its evolution.
+  function levelTile({ gain, label, after, next, target, className = '' }) {
+    const share = next > 0 && typeof after === 'number' ? Math.min(1, Math.max(0, after / next)) : null;
+    return h(
+      'div',
+      { class: 'report-tile' },
+      h('span', { class: 'report-tile-big', text: `+${formatNumber(gain)}` }),
+      h('span', { class: 'report-tile-label', text: label }),
+      share !== null && h('span', { class: `report-bar ${className}`.trim(), 'aria-hidden': 'true' }, h('i', { style: { width: `${(share * 100).toFixed(1)}%` } })),
+      share !== null &&
+        h('small', {
+          class: 'report-tile-note',
+          text: share >= 1 ? t('czeka na ewolucję') : t('{target}: {share}% drogi', { target, share: Math.floor(share * 100) }),
+        }),
+    );
+  }
+
+  // The creatures met for the first time, with their pictures, and how
+  // many of the place's creatures the Bestiariusz knows now; what is
+  // missing, where only its elite or champion is.
+  function newCreaturesTile(report) {
+    const first = report.summary.firstMet ?? [];
+    if (first.length === 0) return null;
+    const place = state.content.regions.flatMap((region) => region.areas).find((one) => one.id === report.areaId);
+    const dangers = place?.dangers ?? [];
+    const met = new Set([...(state.character.met ?? []), ...first]);
+    const missing = dangers.filter((danger) => !met.has(danger.monsterId));
+    const known = dangers.length - missing.length;
+    const rare = missing.length > 0 && missing.every((danger) => danger.elite || danger.champion);
+    const count =
+      dangers.length === 0
+        ? null
+        : missing.length === 0
+          ? t('{known} z {all}, wszystkie poznane', { known, all: dangers.length })
+          : rare && missing.every((danger) => danger.elite)
+            ? t('{known} z {all}, brakuje elity', { known, all: dangers.length })
+            : rare && missing.every((danger) => danger.champion)
+              ? t('{known} z {all}, brakuje czempiona', { known, all: dangers.length })
+              : rare
+                ? t('{known} z {all}, brakuje elity i czempiona', { known, all: dangers.length })
+                : t('{known} z {all}', { known, all: dangers.length });
+    return h(
+      'div',
+      { class: 'report-tile report-tile--wide' },
+      h('b', { class: 'report-tile-title', text: t('Nowe w Bestiariuszu') }),
+      h(
+        'span',
+        { class: 'report-tile-row' },
+        first.map((monsterId) => {
+          const name = dangers.find((danger) => danger.monsterId === monsterId)?.name ?? '';
+          return h('span', { class: 'report-tile-creature', title: name, 'aria-label': name }, monsterSprite(monsterId) ?? icon('beast', { size: 28 }));
+        }),
+        count && h('span', { class: 'report-tile-note', text: count }),
       ),
     );
   }

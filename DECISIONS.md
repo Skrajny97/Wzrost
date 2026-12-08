@@ -3384,6 +3384,37 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Opcje wyprawy w trzech rzędach, wskaźnik zagrożenia i góra raportu (1579, 1580, 1582; 8.12.2026, od 0.6.67)
+
+Autor ocenił propozycje 1575–1584 na stronie ocen (8.12.2026). Ten etap wprowadza 1580, 1579 i górę raportu z 1582. Reszta przyjętych (1575, 1576, 1578, 1581-A, 1583, 1584) przychodzi w kolejnych etapach. Autor odrzucił 1577 (suwak długości zostaje) i „Co dalej” z 1582: „Raport w porządku ale bez "Co dalej"”.
+
+1. **Opcje wyprawy (1580).** Zamiast pól wyboru trzy rzędy:
+   - „Elity i czempiony”: Unikaj / Zwykle / Szukaj, jedno naraz, jak dotąd.
+   - „Trop”: dwa przełączniki, Stwory z zadań i Nieznane stwory. Przełącznik bez takich stworów w tym miejscu jest wyszarzony i nic nie zmienia, a wybór zostaje zapamiętany na inne miejsca.
+   - „Trudność”: Zwykła / Trudna / Piekielna. Rząd widać od poziomu Trudnej wyprawy, a Piekielną od jej poziomu.
+
+   Pod każdym rzędem jedno zdanie o tym, co wybór zmienia, z liczbami z danych gry (`huntOdds` w treści wysyłanej do gry: ile razy częściej elity przy „Szukaj”, o ile procent częściej stwory z tropu). Zasady wypraw się nie zmieniły. Zwinięty pasek opcji liczy tylko opcje, które w tym miejscu działają.
+2. **Wskaźnik zagrożenia (1579).** Pasek z czterech stopni (niskie, umiarkowane, wysokie, bardzo wysokie) ze znacznikiem. Znacznik stoi w stopniu zagrożenia, a w nim według szansy porażki między granicami stopnia: 1%, 5% i 15% (`THREAT_LIMITS` w `src/engine/threat.js`, w grze `threatLimits`). Pod paskiem szansa porażki („poniżej 1%” przy niskim, wyżej „ok. X%”) i przypomnienie, co zabiera porażka. Serwer podaje przy zagrożeniu także szansę porażki (`faint`, `faintAvoiding`, `faintSeeking`, z dokładnością do 0,01%), z tych samych próbnych wypraw co zagrożenie, więc stopień i procent zawsze się zgadzają.
+3. **Rada pod paskiem.** Przy niskim zagrożeniu: „Możesz śmiało iść nawet na {czas}: zagrożenie zostaje niskie.”, z najdłuższą długością o niskim zagrożeniu, gdy jest dłuższa od wybranej. Przy wysokim („Spore ryzyko.”) i bardzo wysokim („Za trudne na teraz.”): najbliższa krótsza długość z niskim albo umiarkowanym zagrożeniem i jej szansa porażki, a gdy takiej nie ma, „Nawet przy {najkrótszy czas} zagrożenie zostaje …”. Przy umiarkowanym rady nie ma.
+4. **Bezpieczniejsze miejsce.** Przy wysokim i bardzo wysokim zagrożeniu pod radą stoi przycisk „Bezpieczniej: {miejsce}, zagrożenie niskie” (albo umiarkowane): najwyższe inne otwarte miejsce tej krainy z niskim zagrożeniem przy tej samej długości, a bez takiego z umiarkowanym. Gra pyta o nie raz (`GET /api/hunts/options?land=`, wszystkie otwarte miejsca krainy naraz) i tylko przy wysokim zagrożeniu. Zmierzone lokalnie: 0,24–0,49 s CPU na krainę z 5 miejscami. Przycisk otwiera to miejsce z tą samą długością, a „wstecz” wraca do krainy, nie do poprzedniego miejsca.
+5. **Góra raportu (1582, bez „Co dalej”).** Pod wynikiem stoją kafelki:
+   - XP postaci i XP klasy z paskiem do następnego poziomu („do poz. 63: 8% drogi”, „do BAR 73: …”; klasa czekająca na ewolucję: „czeka na ewolucję”);
+   - złoto i zasoby w jednym rzędzie;
+   - „Nowe w Bestiariuszu”: obrazki stworów spotkanych pierwszy raz i licznik stworów miejsca („3 z 5”, „5 z 6, brakuje elity”);
+   - materiały w kolorach rzadkości.
+
+   Raport zapisuje do tego `xpAfter`, `xpNext`, `classXpAfter`, `classXpNext` i `firstMet`. Starsze raporty mają kafelki bez pasków i bez nowych stworów. Wiersze XP, złota, zasobów i materiałów zniknęły z listy pod kafelkami, a lista walk została bez zmian. Raport po porażce, z portalu i ze zdarzenia drużyny wygląda jak dotąd.
+6. **Skrót klasy** przy pasku klasy jest ten sam co na górnej belce (`classTag` w `src/client/state.js`).
+7. **Sprawdzone** na zrzutach z telefonu (390 i 320 px) i komputera (1366 px): bez przewijania na boki i bez błędów w konsoli. Do tego `tools/layout-check.cjs` i `tools/first-steps.cjs`.
+8. **Pliki:**
+   - `src/client/screens/combat.js`: opcje, wskaźnik, `loadLand`;
+   - `src/client/history.js`: `swapView`;
+   - `src/client/screens/report.js`: `rewardTiles`, `levelTile`, `newCreaturesTile`;
+   - `src/server/hunts.js`: `?land=`, szanse porażki, `firstMet`;
+   - `src/engine/hunt.js`: paski w raporcie;
+   - `src/engine/threat.js`: `THREAT_LIMITS`;
+   - `src/client/styles.css`.
+
 ## Kłódka na przedmiotach, których postać jeszcze nie założy (8.12.2026, od 0.6.66)
 
 Gracz przez autora (zrzut z Messengera, 8.12.2026): „Dodaj jakieś oznaczenie że dany item już możesz założyć, bo dostaję pierdolca sprawdzając co chwilę ile jeszcze lvli”. Autor: „raczej że nie możesz zrobię” i „za dużo by pokazywało tych co możesz”.

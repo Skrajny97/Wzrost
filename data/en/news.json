@@ -1952,6 +1952,10 @@
     "0.6.66": {
       "title": "Version 0.6.66",
       "body": "- Bag: an item your character's level is still too low for now has a padlock in the corner of its tile, with the level you can equip it from. The padlock disappears once your character reaches that level. The comparison arrows for such an item are on its card."
+    },
+    "0.6.67": {
+      "title": "Version 0.6.67",
+      "body": "- Exploration options now come in three rows instead of tick boxes. \"Elites and champions\": Avoid, Normal or Seek. \"Tracking\": the Quest creatures and Unknown creatures switches. \"Difficulty\": Normal, Hard or Hellish. Under each row, one sentence says what the choice changes.\n- An exploration's threat now shows a bar with four steps and the chance of defeat in per cent. Under the bar, advice: how long you can safely go, or at which length the threat drops.\n- When the threat is high, the \"Safer\" button takes you to a place in the same land with a low or moderate threat.\n- The exploration report has tiles at the top: character and class XP with a bar to the next level, gold and resources, new creatures in the Bestiary with their pictures, and materials."
     }
   }
 }

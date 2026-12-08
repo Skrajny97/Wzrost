@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { areaDangers, areaUnlockLevel, bestiaryChest, buildContent, evolutionArt, landBestiaryChest, meetingChances, ordinaryMaterial, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
+import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, evolutionArt, landBestiaryChest, meetingChances, ordinaryMaterial, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
 import { arenaOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
@@ -520,6 +520,15 @@ export function publicContent() {
       maxStage: game.portals.maxStage,
     },
     durations: { min: game.balance.hunt.minMinutes, step: game.balance.hunt.stepMinutes, max: game.balance.hunt.maxMinutes },
+    // How much the choices of "Opcje wyprawy" change the encounters, for
+    // the sentence under each (1580): the elite and the champion sought
+    // come so many times as often, the quests' creatures and those not met
+    // yet a share more often.
+    huntOdds: { seekRare: game.balance.hunt.rareSeekFactor, questTrack: game.balance.hunt.questTrackBonus, unknownTrack: game.balance.hunt.unknownTrackBonus },
+    // The highest chance of a faint for the threat "niskie", "umiarkowane"
+    // and "wysokie", where the gauge of the Walka screen puts its marker
+    // (1579).
+    threatLimits: THREAT_LIMITS,
     lengths: game.texts.lengths,
     // The words of the page beyond its screens: the name of "Na górę"
     // (src/client/back-to-top.js).

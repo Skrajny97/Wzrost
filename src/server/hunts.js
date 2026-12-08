@@ -40,10 +40,9 @@ import {
   carryLimit,
   drawRumor,
   durationsUpTo,
-  estimateThreat,
+  faintChances,
   fightKind,
   kindLine,
-  higherThreat,
   hpAfterHunt,
   huntDurations,
   isUnlocked,
@@ -54,7 +53,6 @@ import {
   eventView,
   huntReport,
   longestHunt,
-  lowerThreat,
   nextHuntUnlock,
   optionCost,
   optionLock,
@@ -68,6 +66,7 @@ import {
   simulateHunt,
   spendFights,
   taughtWords,
+  threatLevel,
   threatSamples,
   unknownCreatures,
   withBoon,
@@ -304,9 +303,18 @@ function huntFeats(hunt, kills) {
   };
 }
 
+// The faint chances of each length (faintChances) as their threat levels,
+// rounded to a hundredth of a percent for the page, and the lower or the
+// higher of two for each length: a level of the lower or the higher chance
+// is the lower or the higher level, as threatLevel only rises with it.
+const levelsOf = (chances) => Object.fromEntries(Object.entries(chances).map(([minutes, chance]) => [minutes, threatLevel(chance)]));
+const chancesOf = (chances) => Object.fromEntries(Object.entries(chances).map(([minutes, chance]) => [minutes, Math.round(chance * 10000) / 10000]));
+const eachLength = (chances, other, pick) => Object.fromEntries(Object.entries(chances).map(([minutes, chance]) => [minutes, pick(chance, other[minutes] ?? chance)]));
+
 // ?area=… asks for one inner region, which keeps each request within the CPU
-// limit. Without it the answer covers the inner region of each region that fits
-// the character's level, if it is open. ?party=1: the threat of a Drużyna's
+// limit, ?land=… for each open inner region of one region. Without either
+// the answer covers the inner region of each region that fits the
+// character's level, if it is open. ?party=1: the threat of a Drużyna's
 // trip, the character with the copies of the others that would go now, at
 // full HP and without potions (gracz (poz. 95), 24.11.2026: „żeby system
 // przeliczał ryzyko wyprawy dla drużyny razem z innymi graczami w
@@ -322,14 +330,20 @@ export async function huntOptions(context) {
   const only = params.get('area') ?? params.get('region');
   const area = only !== null && areaFor(only, character.level, content());
   if (only !== null && !area) throw new ApiError(400, 'invalid_area', 'Nie ma takiego miejsca.');
+  // ?land=…: every open place of one land, for the safer place the Walka
+  // screen points to by a threat too high (1579).
+  const landId = params.get('land');
+  const land = landId !== null && content().regionsById[landId];
+  if (landId !== null && !land) throw new ApiError(400, 'invalid_area', 'Nie ma takiego miejsca.');
   // A place opened early in the Sala prób is open too (trial-hall.js).
   const early = earlyAreaOf(player.row);
   if (area && !areaOpenFor(area, character.classLevel, early, content())) throw areaLocked(area);
+  const opened = (candidate) => areaOpenFor(candidate, character.classLevel, early, content());
   const areas = area
     ? [area]
-    : content().regions
-        .map((region) => areaFor(region.id, character.level, content()))
-        .filter((candidate) => areaOpenFor(candidate, character.classLevel, early, content()));
+    : land
+      ? land.areas.filter(opened)
+      : content().regions.map((region) => areaFor(region.id, character.level, content())).filter(opened);
   // threatAvoiding and threatSeeking: the same exploration with the elite and
   // the champion avoided or sought, from the same sample fights; the first is
   // never above the threat without them, the second never below it. In a
@@ -367,16 +381,24 @@ export async function huntOptions(context) {
       const { id } = place;
       const samples = cachedSamples(player, character, equipped, id, context.now, hard, healing, crew);
       const catchUp = rareCatchUp(character.level, place, met, content());
-      const threat = estimateThreat({ character, equipped, hp, areaId: id, catchUp, healing }, content(), samples);
-      const avoiding = estimateThreat({ character, equipped, hp, areaId: id, avoidRare: true, healing }, content(), samples);
-      const seeking = estimateThreat({ character, equipped, hp, areaId: id, seekRare: true, catchUp, healing }, content(), samples);
+      // The chance of a faint for each length: plain, with the elite and
+      // the champion avoided (never above the plain one) and sought (never
+      // below it), each with its level. The Walka screen shows the chance
+      // under the level since 1579 (8.12.2026).
+      const plain = faintChances({ character, equipped, hp, areaId: id, catchUp, healing }, content(), samples);
+      const avoiding = eachLength(plain, faintChances({ character, equipped, hp, areaId: id, avoidRare: true, healing }, content(), samples), Math.min);
+      const seeking = eachLength(plain, faintChances({ character, equipped, hp, areaId: id, seekRare: true, catchUp, healing }, content(), samples), Math.max);
+      const threat = levelsOf(plain);
       return {
         id,
         ...(hard && { [hard === 'hell' ? 'hell' : 'hard']: true }),
         ...(crew && { party: true }),
         threat,
-        threatAvoiding: lowerThreat(avoiding, threat),
-        threatSeeking: higherThreat(seeking, threat),
+        threatAvoiding: levelsOf(avoiding),
+        threatSeeking: levelsOf(seeking),
+        faint: chancesOf(plain),
+        faintAvoiding: chancesOf(avoiding),
+        faintSeeking: chancesOf(seeking),
         ...(watch && scoutView(place, threat, catchUp)),
       };
     }),
@@ -1356,12 +1378,17 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // Bestiariusz shows them by name from now on), also a creature of an
   // event's fight (the Błędnica); the people of an event's fight are not in
   // the Bestiariusz.
+  const metBefore = new Set(JSON.parse(row.met ?? '[]'));
   const met = [
     ...new Set([
-      ...JSON.parse(row.met ?? '[]'),
+      ...metBefore,
       ...hunt.fights.flatMap((fight) => fight.enemies.map((enemy) => enemy.monsterId)).filter((monsterId) => !content().eventFoesById[monsterId]),
     ]),
   ];
+  // Those met for the first time, with their pictures on the report's top
+  // (1582, 8.12.2026: „Nowe w Bestiariuszu”).
+  const firstMet = met.filter((monsterId) => !metBefore.has(monsterId));
+  if (firstMet.length > 0) report.summary.firstMet = firstMet;
   // The narrator's quests count the creatures beaten, the minutes and the
   // inner regions the new class levels open; after a faint nothing
   // (faintForfeit). They are saved only as read, so a reward claimed

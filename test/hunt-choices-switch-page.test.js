@@ -20,7 +20,18 @@ const page = narratorPage();
 const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
 const { challenge, hunt } = data('balance');
 const { potionUse } = data('professions');
-const area = { id: 'windfalls-edge', name: 'Skraj Wiatrołomów', minLevel: 1, maxLevel: 5, unlockClassLevel: 1, description: 'Polana.', dangers: [] };
+// Its one creature is wanted by the character's quest and not met yet, so
+// both switches of "Trop" work here (1580).
+const area = {
+  id: 'windfalls-edge',
+  name: 'Skraj Wiatrołomów',
+  minLevel: 1,
+  maxLevel: 5,
+  unlockClassLevel: 1,
+  description: 'Polana.',
+  dangers: [{ monsterId: 'boar' }],
+  chest: { gold: 10, timePoints: 1, systemPoints: 1 },
+};
 const region = { id: 'windfalls', name: 'Wiatrołomy', minLevel: 1, maxLevel: 10, areas: [area] };
 // A dish of the Spiżarnia as the server shows it (bagPantry): its meals of
 // one to three portions.
@@ -111,6 +122,8 @@ function character(id, name) {
     wanted: null,
     professions: { potionUse: { healBelow: potionUse.healBelow, healBelowChoices: potionUse.healBelowChoices, fightsByMinutes: hunt.fightsByMinutes } },
     potions: [potion('greater-healing', 'Duża mikstura leczenia', 'heal', 0.5, 4), potion('greater-mana', 'Duża mikstura many', 'mana', 0.6, 4)],
+    quests: { daily: { quests: [{ kind: 'kill', done: false, monsterId: 'boar' }] } },
+    met: [],
     pantry: [dish('zurek', 'Żurek', 5), dish('pea-soup', 'Grochówka', 4)],
     meal: null,
   };
@@ -131,12 +144,14 @@ async function place(who) {
   const labelled = (label) => screen.find((node) => node.getAttribute('aria-label') === label)[0];
   const [picker] = screen.find((node) => node.classList.contains('meal-picker'));
   return {
-    // Whether a box of "Opcje wyprawy" comes ticked.
-    ticked: (id) => byId(id).getAttribute('checked') !== null,
+    // Whether a choice of "Opcje wyprawy" comes pressed (1580: buttons in
+    // three rows), and pressing one as a player taps it; a button that
+    // does not work here would not answer the tap.
+    ticked: (id) => byId(id).getAttribute('aria-pressed') === 'true',
     tick(id, on) {
-      const box = byId(id);
-      box.checked = on;
-      box.dispatchEvent({ type: 'change' });
+      const button = byId(id);
+      assert.equal(button.getAttribute('disabled'), null, id);
+      if ((button.getAttribute('aria-pressed') === 'true') !== on) button.click();
     },
     // The meal picked, and picking one by its first words.
     meal: () => picker.find((node) => node.classList.contains('potion-kind-current'))[0].textContent,

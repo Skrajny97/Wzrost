@@ -4015,10 +4015,6 @@ summary {
   color: var(--text-muted);
 }
 
-.threat-note {
-  margin: 0;
-  font-size: 14px;
-}
 /* Szybkie Polowanie under "Wyrusz". */
 .quick-hunt {
   display: grid;
@@ -4249,11 +4245,217 @@ summary {
   font-size: 13px;
 }
 
-.threat {
+/* The threat of the length chosen as a gauge (1579, 8.12.2026): four
+   steps with a marker by the chance of a faint, the chance itself, advice
+   and the safer place of the land. Its words keep the level's colour. */
+.threat-gauge {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: rgba(13, 17, 11, 0.4);
+}
+
+.threat-gauge-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
   margin: 0;
+}
+
+.threat-gauge-title {
+  color: var(--text-muted);
   font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.threat-gauge-head strong {
+  font-size: 18px;
+}
+
+.threat-gauge-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  height: 12px;
+  margin: 4px 0 2px;
+}
+
+.threat-gauge-step {
+  opacity: 0.3;
+}
+
+.threat-gauge-step--on {
+  opacity: 1;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.threat-gauge-step--low {
+  background: var(--leaf);
+  color: var(--leaf);
+}
+
+.threat-gauge-step--moderate {
+  background: var(--gold);
+  color: var(--gold);
+}
+
+.threat-gauge-step--high {
+  background: #e69a5c;
+  color: #e69a5c;
+}
+
+.threat-gauge-step--very-high {
+  background: var(--danger);
+  color: var(--danger);
+}
+
+.threat-gauge-marker {
+  position: absolute;
+  top: -6px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid var(--text);
+  border-right: 7px solid transparent;
+  border-left: 7px solid transparent;
+  transform: translateX(-50%);
+}
+
+.threat-gauge-scale {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.threat-gauge-chance {
+  margin: 0;
+  font-size: 15px;
+}
+
+.threat-gauge-advice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--leaf);
+  background: rgba(167, 196, 127, 0.08);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.threat-gauge-advice--bad {
+  border-left-color: var(--danger);
+  background: rgba(239, 154, 133, 0.08);
+}
+
+.threat-gauge-advice svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.threat-safer {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid rgba(167, 196, 127, 0.6);
+  background: rgba(13, 17, 11, 0.5);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.threat-safer-art {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.threat-safer-art > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* "Opcje wyprawy" in three rows (1580, 8.12.2026): "Elity i czempiony",
+   "Trop" and "Trudność", one sentence under each. */
+.hunt-choices {
+  display: grid;
+  gap: 14px;
+}
+
+.hunt-choice {
+  display: grid;
+  gap: 6px;
+}
+
+.hunt-choice-title {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hunt-choice-options .segmented-option {
+  padding: 9px 4px;
+  font-size: 13px;
+}
+
+.hunt-choice-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.hunt-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hunt-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid var(--bark-line);
+  background: var(--bark);
+  color: var(--text);
   font-size: 14px;
-  letter-spacing: 0.04em;
+}
+
+.hunt-switch[aria-pressed='true'] {
+  border-color: var(--system);
+  background: rgba(143, 227, 239, 0.1);
+  color: var(--system-text);
+}
+
+.hunt-switch:disabled {
+  cursor: default;
+  opacity: 0.45;
 }
 
 .threat--low strong {
@@ -4296,6 +4498,136 @@ summary {
 
 .report-summary {
   gap: 4px;
+}
+
+/* The rewards on the report's top (1582, 8.12.2026): tiles two to a row,
+   the XP with a bar to the next level, the gold and the resources in one
+   row, the new creatures and the materials with their pictures. */
+.report-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+
+.report-tile {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.45);
+}
+
+.report-tile--wide {
+  grid-column: 1 / -1;
+}
+
+.report-tile-big {
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.report-tile-label {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.report-tile-note {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.report-tile-title {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.report-bar {
+  display: block;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.report-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+.report-bar--class > i {
+  background: #8d7bd6;
+}
+
+.report-haul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.report-haul > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.report-haul img,
+.report-haul svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+
+.report-haul-gold {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.report-tile-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.report-tile-creature img,
+.report-tile-creature svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+  image-rendering: pixelated;
+}
+
+.report-tile-material {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.report-tile-material img,
+.report-tile-material svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
 }
 
 .result {

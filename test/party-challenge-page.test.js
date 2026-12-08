@@ -87,10 +87,6 @@ function character() {
 }
 
 const byId = (screen, id) => screen.find((node) => node.getAttribute('id') === id)[0];
-const tick = (box, on) => {
-  box.checked = on;
-  box.dispatchEvent({ type: 'change' });
-};
 
 // The place on the Walka screen, the party's box drawn.
 async function place() {
@@ -114,24 +110,27 @@ describe('the Walka of a Drużyna\'s member', () => {
     ['Trudna', 'hard', 'hell'],
     ['Piekielna', 'hell', 'hard'],
   ]) {
-    test(`with "Z drużyną" the ${name} wyprawa's box stays: the threat counts its creatures and "Wyrusz" sets out with the party in it`, async () => {
+    test(`with "Z drużyną" the ${name} wyprawa can be picked: the threat counts its creatures and "Wyrusz" sets out with the party in it`, async () => {
       const shown = await place();
       const { screen } = shown;
       // "Z drużyną" ticked, as it comes.
       const along = byId(screen, 'party-along');
       assert.ok(along, 'the box "Z drużyną"');
       assert.ok(along.checked ?? along.getAttribute('checked') !== null);
-      const box = byId(screen, `${key}-hunt`);
-      assert.ok(box, `the box of the ${name} wyprawa`);
+      // Its button in the row "Trudność" (1580), not held back by the party.
+      const button = byId(screen, `${key}-hunt`);
+      assert.ok(button, `the button of the ${name} wyprawa`);
+      assert.equal(button.getAttribute('disabled'), null);
+      button.click();
+      await settled();
+      assert.equal(button.getAttribute('aria-pressed'), 'true');
       // Its line names only the Szybkie and the Błyskawiczne polowanie.
-      const lines = screen.find((node) => node.classList.contains('track-quests-note') && node.textContent.startsWith('Stwory:')).map((node) => node.textContent);
-      assert.equal(lines.length, 2, lines.join(' | '));
+      const lines = screen.find((node) => node.classList.contains('hunt-choice-note') && node.textContent.startsWith('Stwory:')).map((node) => node.textContent);
+      assert.equal(lines.length, 1, lines.join(' | '));
       for (const line of lines) {
         assert.ok(line.endsWith('Nie na Szybkim i Błyskawicznym polowaniu.'), line);
         assert.ok(!line.includes('przymierz'), line);
       }
-      tick(box, true);
-      await settled();
       // For the whole party as it would go (hunts.js: huntOptions).
       assert.ok(
         sent.some((one) => one.path === `/api/hunts/options?area=${area.id}&${key}=1&party=1`),

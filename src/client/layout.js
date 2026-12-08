@@ -18,7 +18,7 @@ import { CULTIVATION_HASH } from './cultivation.js';
 import { combatModeList, combatModeNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
 import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js';
-import { activityFinished, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
+import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
 import { meter, toast } from './ui.js';
 import { newsWaiting, openNews } from './news.js';
 import { desktopLayout } from './layout-mode.js';
@@ -394,12 +394,8 @@ export function updateTopbar(now = serverNow()) {
   const character = state.character;
   if (!topbar || !character) return;
   topbar.level.textContent = t('POZ. {level}', { level: character.level });
-  // The class by its short name, so the bar fits a phone (Woj for Wojownik);
-  // an evolution by the first letters of its name (Bar for Barbarzyńca).
-  const short = character.evolution?.current
-    ? character.className.slice(0, 3)
-    : (state.content?.classes.find((cls) => cls.id === character.classId)?.short ?? character.className);
-  topbar.className.textContent = short.toUpperCase();
+  // The class by its short name, so the bar fits a phone (classTag).
+  topbar.className.textContent = classTag(character);
   topbar.classNumber.textContent = String(character.classLevel);
   topbar.classLevel.setAttribute('aria-label', `${character.className} ${character.classLevel}`);
   topbar.gold.textContent = formatShort(character.gold);

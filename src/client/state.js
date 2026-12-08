@@ -328,6 +328,16 @@ function setBox(key, value) {
   keepChoice(key, value ? 'on' : 'off');
 }
 
+// The class by its short name in capitals, as the top bar writes it (WOJ
+// for Wojownik; an evolution by the first letters of its name, BAR for
+// Barbarzyńca), also on the report's bar to the next class level (1582).
+export function classTag(character) {
+  const short = character.evolution?.current
+    ? character.className?.slice(0, 3)
+    : (state.content?.classes?.find((cls) => cls.id === character.classId)?.short ?? character.className);
+  return (short ?? '').toUpperCase();
+}
+
 // Whether explorations avoid the elite and the champion (the box by
 // "Wyrusz", and "Wyrusz ponownie" in a report).
 const AVOID_KEY = 'wzrost.avoid-rare';

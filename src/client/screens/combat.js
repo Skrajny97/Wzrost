@@ -11,7 +11,7 @@ import { areaArt } from '../area-art.js';
 import { landArt, materialSprite, monsterSprite } from '../art.js';
 import { bonusList } from '../bonuses.js';
 import { suppliesSent, supplyPickers } from '../hunt-supplies.js';
-import { leaveView as leaveHistoryView, openView as openHistoryView } from '../history.js';
+import { leaveView as leaveHistoryView, openView as openHistoryView, swapView } from '../history.js';
 import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { language, t } from '../i18n.js';
@@ -63,6 +63,8 @@ import { cultivationBusy } from '../cultivation.js';
 
 // Shown through t(), as the page loads its English after this module.
 const THREAT_NAMES = { low: 'niskie', moderate: 'umiarkowane', high: 'wysokie', 'very-high': 'bardzo wysokie' };
+// The steps of the threat's gauge, from the lowest (1579).
+const THREAT_ORDER = Object.keys(THREAT_NAMES);
 // The length last chosen at each place, kept in this browser for the
 // character alone (keptChoice in state.js).
 const CHOICE_KEY = 'wzrost.hunt-choice';
@@ -79,6 +81,17 @@ function loadChoice() {
 }
 
 const saveChoice = (choice) => keepChoice(CHOICE_KEY, JSON.stringify(choice));
+
+// The threat of the safer place a tap on its link opens (1579), handed to
+// that place's screen, which shows it at once instead of asking again.
+let handedOptions = null;
+
+// A sentence of t() with the value of `key` in bold, as its own element.
+function boldIn(text, vars, key) {
+  const mark = '\u0001';
+  const [before, after = ''] = t(text, { ...vars, [key]: mark }).split(mark);
+  return [before, h('strong', { text: String(vars[key]) }), after];
+}
 
 // What the threat rating depends on, apart from HP.
 // Each item whole (an upgrade, a reforged affix or an element keeps its
@@ -308,7 +321,8 @@ export function mountCombat(container, { params, navigate }) {
   }
   const regionHash = region && `${HOME}/${region.id}`;
 
-  const options = {}; // { [areaId]: { build, hp, threat } } from the server
+  const options = handedOptions ?? {}; // { [areaId]: { build, hp, threat } } from the server
+  handedOptions = null;
   const choice = loadChoice(); // { [areaId]: minutes }
   let shownArea = null; // the inner region whose threat is on the screen
   let showThreat = null;
@@ -359,6 +373,44 @@ export function mountCombat(container, { params, navigate }) {
   // message every second).
   let retryAt = 0;
   let failed = false;
+  // A place's answer, kept with what it was asked for: the threat of each
+  // length, plain and with the elite and the champion avoided or sought,
+  // the chance of a faint under each (1579), the Strażnica's chances.
+  const optionsEntry = (found, asked) => ({
+    ...asked,
+    // Whether the server counted the party: without a member to take the
+    // threat is the character's own.
+    partyCounted: Boolean(found.party),
+    threat: found.threat,
+    threatAvoiding: found.threatAvoiding,
+    threatSeeking: found.threatSeeking,
+    faint: found.faint,
+    faintAvoiding: found.faintAvoiding,
+    faintSeeking: found.faintSeeking,
+    chances: found.chances,
+    chancesSeeking: found.chancesSeeking,
+    scout: found.scout,
+  });
+  // The threat of every open place of the land, asked once for a build
+  // while the place on the screen is too dangerous at the length chosen:
+  // the gauge points to the highest of them that is safer (1579). Without
+  // an answer the gauge goes without it.
+  let landAsked = null;
+  async function loadLand() {
+    const character = state.character;
+    if (!region || !character || character.activity) return;
+    const asked = { build: buildKey(character), hp: hpStep(character, serverNow()), healing: healingQuery(), hard: hardQuery(), party: partyKey() };
+    const key = JSON.stringify([asked.build, asked.healing, asked.hard, asked.party]);
+    if (landAsked === key) return;
+    landAsked = key;
+    try {
+      const { areas } = await call('GET', `/api/hunts/options?land=${encodeURIComponent(region.id)}${asked.healing}${asked.hard}${asked.party ? '&party=1' : ''}`);
+      for (const found of areas) options[found.id] = optionsEntry(found, asked);
+      showThreat?.();
+    } catch {
+      // The gauge shows no safer place this time.
+    }
+  }
   async function loadOptions() {
     if (loading) {
       loadAgain = true;
@@ -381,22 +433,7 @@ export function mountCombat(container, { params, navigate }) {
         if (known && known.build === build && known.hp === hp && known.healing === healing && known.hard === hard && known.party === party) continue;
         const { areas } = await call('GET', `/api/hunts/options?area=${encodeURIComponent(areaId)}${healing}${hard}${party ? '&party=1' : ''}`);
         const [found] = areas;
-        options[areaId] = {
-          build,
-          hp,
-          healing,
-          hard,
-          party,
-          // Whether the server counted the party: without a member to take
-          // the threat is the character's own.
-          partyCounted: Boolean(found.party),
-          threat: found.threat,
-          threatAvoiding: found.threatAvoiding,
-          threatSeeking: found.threatSeeking,
-          chances: found.chances,
-          chancesSeeking: found.chancesSeeking,
-          scout: found.scout,
-        };
+        options[areaId] = optionsEntry(found, { build, hp, healing, hard, party });
         showThreat?.();
       } while (loadAgain);
       failed = false;
@@ -863,8 +900,6 @@ export function mountCombat(container, { params, navigate }) {
     let minutes = allowed[index];
     shownArea = area.id;
 
-    const threatValue = h('strong', {});
-    const threatLine = h('p', { class: 'threat' }, t('Zagrożenie: '), threatValue);
     // With "Z drużyną" ticked, the line under it says whom the threat
     // counts: the whole party as it would go (gracz (poz. 95), 24.11.2026),
     // or the character alone where the server had no copy to take (the
@@ -901,171 +936,178 @@ export function mountCombat(container, { params, navigate }) {
       scoutBox.hidden = false;
     };
     const percent = (share) => `${Math.round(share * 100)}%`;
-    // The box by "Wyrusz" keeps the elite and the champion away and lowers
-    // the threat; the one under it sends the character after them, twice as
-    // often, and raises it. One unticks the other. The first exploration
-    // meets neither, so it has no boxes.
+    // "Opcje wyprawy" in three rows (1580, 8.12.2026): "Elity i czempiony"
+    // (Unikaj, Zwykle, Szukaj), "Trop" (two switches) and "Trudność"
+    // (Zwykła, Trudna, Piekielna), each with one sentence on what the
+    // choice gives; the rules as before. The first exploration meets
+    // neither the elite nor the champion, so it has none of them.
+    const odds = { seekRare: 2, questTrack: 0.5, unknownTrack: 0.1, ...state.content.huntOdds };
     const avoiding = () => !first && avoidRareOn();
     const seeking = () => !first && seekRareOn();
-    const avoidBox = h('input', {
-      type: 'checkbox',
-      id: 'avoid-rare',
-      class: 'avoid-rare-box',
-      checked: avoidRareOn(),
-      onChange: () => {
-        setAvoidRare(avoidBox.checked);
-        seekBox.checked = seekRareOn();
+    // A row: its title over the choice and the sentence under it.
+    const choiceRow = (title, control, note, marks = {}) =>
+      h('div', { class: 'hunt-choice', ...marks }, h('p', { class: 'hunt-choice-title', text: title }), control, note);
+    // Buttons of which one is pressed, as the Walka's parts; a tap picks
+    // one and `pick` does what it means.
+    function pressed(choices, picked, pick) {
+      const buttons = choices.map((one) =>
+        h('button', {
+          type: 'button',
+          class: 'segmented-option',
+          id: one.id,
+          'aria-pressed': one.value === picked(),
+          text: one.label,
+          onClick: () => {
+            pick(one.value);
+            for (const [at, button] of buttons.entries()) button.setAttribute('aria-pressed', String(choices[at].value === picked()));
+          },
+        }),
+      );
+      return h('div', { class: `segmented hunt-choice-options${choices.length === 3 ? ' segmented--three' : ''}`, role: 'group' }, buttons);
+    }
+    // The elite and the champion: kept away, which lowers the threat, met
+    // as usual, or sought rareSeekFactor times as often, which raises it.
+    const rarePicked = () => (avoidRareOn() ? 'avoid' : seekRareOn() ? 'seek' : 'plain');
+    const rareNote = h('p', { class: 'hunt-choice-note' });
+    const showRare = () => {
+      const picked = rarePicked();
+      rareNote.textContent =
+        picked === 'avoid'
+          ? t('Nie spotkasz elit ani czempionów, a wyprawa robi się łatwiejsza.')
+          : picked === 'seek'
+            ? t('Spotkasz je {times} razy częściej, ale wyprawa robi się trudniejsza.', { times: decimal(String(odds.seekRare)) })
+            : t('Elity i czempiony spotkasz tak często jak zwykle.');
+    };
+    const rare = pressed(
+      [
+        { id: 'avoid-rare', value: 'avoid', label: t('Unikaj') },
+        { id: 'plain-rare', value: 'plain', label: t('Zwykle') },
+        { id: 'seek-rare', value: 'seek', label: t('Szukaj') },
+      ],
+      rarePicked,
+      (picked) => {
+        setAvoidRare(picked === 'avoid');
+        setSeekRare(picked === 'seek');
+        showRare();
         showThreat();
       },
-    });
-    const seekBox = h('input', {
-      type: 'checkbox',
-      id: 'seek-rare',
-      class: 'avoid-rare-box',
-      checked: seekRareOn(),
-      onChange: () => {
-        setSeekRare(seekBox.checked);
-        avoidBox.checked = avoidRareOn();
-        showThreat();
-      },
-    });
-    const avoid = !first && h('label', { class: 'avoid-rare', for: 'avoid-rare' }, avoidBox, h('span', { text: t('Unikaj elit i czempionów') }));
-    const seek = !first && h('label', { class: 'avoid-rare', for: 'seek-rare' }, seekBox, h('span', { text: t('Trop elity i czempiony') }));
-    // The box under the dangers sends the character mostly after the
-    // creatures its quests still ask for; a note says when none lives here.
+    );
+    showRare();
+    // "Trop": the creatures its quests still ask for, half as often again
+    // (questTrackBonus), and those not in the Bestiariusz yet, a tenth
+    // (unknownTrackBonus). Each switch stays as the player set it, and goes
+    // grey where nothing here answers it, with the reason under it.
     const tracking = () => !first && trackQuestsOn();
+    const tracingUnknown = () => !first && trackUnknownOn();
     const wanted = new Set(
       Object.values(character.quests ?? {}).flatMap((period) => period.quests.filter((quest) => quest.kind === 'kill' && !quest.done).map((quest) => quest.monsterId)),
     );
-    const trackNone = h('p', { class: 'muted track-quests-note', text: t('Żaden stwór z Twoich zadań nie żyje w tym miejscu.') });
-    const showTrackNote = () => {
-      trackNone.hidden = !trackQuestsOn() || (area.dangers ?? []).some((danger) => wanted.has(danger.monsterId));
-    };
-    const trackBox = h('input', {
-      type: 'checkbox',
-      id: 'track-quests',
-      class: 'avoid-rare-box',
-      checked: trackQuestsOn(),
-      onChange: () => {
-        setTrackQuests(trackBox.checked);
-        showTrackNote();
-        showSummary();
-      },
-    });
-    showTrackNote();
-    // The one under it: the creatures not met yet, a tenth more often, to
-    // fill the Bestiariusz; a note says when all of this place's are known.
-    const tracingUnknown = () => !first && trackUnknownOn();
     const met = new Set(character.met ?? []);
-    const unknownNone = h('p', { class: 'muted track-quests-note', text: t('Wszystkie stwory z tego miejsca są już w Bestiariuszu.') });
-    const showUnknownNote = () => {
-      unknownNone.hidden = !trackUnknownOn() || (area.dangers ?? []).some((danger) => !met.has(danger.monsterId));
+    const questsHere = (area.dangers ?? []).some((danger) => wanted.has(danger.monsterId));
+    const unknownHere = (area.dangers ?? []).some((danger) => !met.has(danger.monsterId));
+    const trackNote = h('p', { class: 'hunt-choice-note' });
+    const switchButton = (id, label, on, set, here) => {
+      const button = h('button', {
+        type: 'button',
+        class: 'hunt-switch',
+        id,
+        disabled: !here,
+        'aria-pressed': here && on(),
+        text: label,
+        onClick: () => {
+          set(!on());
+          button.setAttribute('aria-pressed', String(on()));
+          showTrack();
+          showSummary();
+        },
+      });
+      return button;
     };
-    const unknownBox = h('input', {
-      type: 'checkbox',
-      id: 'track-unknown',
-      class: 'avoid-rare-box',
-      checked: trackUnknownOn(),
-      onChange: () => {
-        setTrackUnknown(unknownBox.checked);
-        showUnknownNote();
-        showSummary();
-      },
-    });
-    showUnknownNote();
-    // The Trudna wyprawa (629 A), from the level the server opens it at:
-    // stronger creatures for more XP and gold, on "Wyrusz" alone or with
-    // the Drużyna (the author, 19.11.2026: „Trudne i Piekielne wyprawy zrób
-    // tak by można je bylo robić z drużyną”), not on a Szybkie or a
-    // Błyskawiczne polowanie.
+    const questsSwitch = switchButton('track-quests', t('Stwory z zadań'), trackQuestsOn, setTrackQuests, questsHere);
+    const unknownSwitch = switchButton('track-unknown', t('Nieznane stwory'), trackUnknownOn, setTrackUnknown, unknownHere);
+    // The switches that work here, for the sentence and the folded bar.
+    const questsTraced = () => tracking() && questsHere;
+    const unknownTraced = () => tracingUnknown() && unknownHere;
+    function showTrack() {
+      const quests = Math.round(odds.questTrack * 100);
+      const unknown = Math.round(odds.unknownTrack * 100);
+      trackNote.textContent = [
+        questsTraced() && unknownTraced()
+          ? t('Stwory z zadań spotkasz o {quests}% częściej, a nieznane o {unknown}% częściej.', { quests, unknown })
+          : questsTraced()
+            ? t('Stwory z Twoich zadań spotkasz o {share}% częściej.', { share: quests })
+            : unknownTraced()
+              ? t('Stwory, których nie ma jeszcze w Bestiariuszu, spotkasz o {share}% częściej.', { share: unknown })
+              : t('Bez tropu spotkasz stwory tego miejsca jak zwykle.'),
+        !questsHere && t('Żaden stwór z Twoich zadań nie żyje w tym miejscu.'),
+        !unknownHere && t('Wszystkie stwory z tego miejsca są już w Bestiariuszu.'),
+      ]
+        .filter(Boolean)
+        .join(' ');
+    }
+    showTrack();
+    // "Trudność": the Trudna wyprawa (629 A), from the level the server
+    // opens it at, stronger creatures for more XP and gold, and the
+    // Piekielna (the author, 19.11.2026: „2 razy trudniejsza niz Trudna
+    // wyprawa 1,5x lepszy drop”), on "Wyrusz" alone or with the Drużyna
+    // (the author, 19.11.2026: „Trudne i Piekielne wyprawy zrób tak by
+    // można je bylo robić z drużyną”), not on a Szybkie or a Błyskawiczne
+    // polowanie.
     const hardRules = !first && character.hardHunt;
-    const hardOn = () => Boolean(hardRules) && hardHuntOn();
-    const times = (value) => `×${decimal(String(value))}`;
-    const hardBox =
-      hardRules &&
-      h('input', {
-        type: 'checkbox',
-        id: 'hard-hunt',
-        class: 'avoid-rare-box',
-        checked: hardHuntOn(),
-        onChange: () => {
-          setHardHunt(hardBox.checked);
-          if (hellBox) hellBox.checked = hellHuntOn();
-          loadOptions();
-          showThreat();
-        },
-      });
-    const hard =
-      hardRules &&
-      h(
-        'div',
-        // The narrator opens "Opcje wyprawy" and points here (narrator.js).
-        { class: 'track-quests hard-hunt', 'data-guide': 'hard-hunt' },
-        h('label', { class: 'avoid-rare', for: 'hard-hunt' }, hardBox, h('span', { text: t('Trudna wyprawa') })),
-        h('p', {
-          class: 'muted track-quests-note',
-          text: t('Stwory: obrażenia {damage}, HP {hp}. Nagroda: +{xp}% XP i +{gold}% złota. Nie na Szybkim i Błyskawicznym polowaniu.', {
-            damage: times(hardRules.damage),
-            hp: times(hardRules.hp),
-            xp: Math.round(hardRules.xp * 100),
-            gold: Math.round(hardRules.gold * 100),
-          }),
-        }),
-      );
-    // The Piekielna wyprawa under it (the author, 19.11.2026: „2 razy
-    // trudniejsza niz Trudna wyprawa 1,5x lepszy drop”), on the same terms;
-    // one box unticks the other.
     const hellRules = !first && character.hellHunt;
+    const hardOn = () => Boolean(hardRules) && hardHuntOn();
     const hellOn = () => Boolean(hellRules) && hellHuntOn();
-    const hellBox =
-      hellRules &&
-      h('input', {
-        type: 'checkbox',
-        id: 'hell-hunt',
-        class: 'avoid-rare-box',
-        checked: hellHuntOn(),
-        onChange: () => {
-          setHellHunt(hellBox.checked);
-          if (hardBox) hardBox.checked = hardHuntOn();
+    const times = (value) => `×${decimal(String(value))}`;
+    const hardPicked = () => (hellOn() ? 'hell' : hardOn() ? 'hard' : 'plain');
+    const hardNote = h('p', { class: 'hunt-choice-note' });
+    const showHard = () => {
+      const picked = hardPicked();
+      hardNote.textContent =
+        picked === 'hell'
+          ? t('Stwory: obrażenia {damage}, HP {hp}. Nagroda: +{xp}% XP, +{gold}% złota i {drop} raza więcej przedmiotów i materiałów. Nie na Szybkim i Błyskawicznym polowaniu.', {
+              damage: times(hellRules.damage),
+              hp: times(hellRules.hp),
+              xp: Math.round(hellRules.xp * 100),
+              gold: Math.round(hellRules.gold * 100),
+              drop: decimal(String(1 + hellRules.drop)),
+            })
+          : picked === 'hard'
+            ? t('Stwory: obrażenia {damage}, HP {hp}. Nagroda: +{xp}% XP i +{gold}% złota. Nie na Szybkim i Błyskawicznym polowaniu.', {
+                damage: times(hardRules.damage),
+                hp: times(hardRules.hp),
+                xp: Math.round(hardRules.xp * 100),
+                gold: Math.round(hardRules.gold * 100),
+              })
+            : t('Stwory i nagrody jak zwykle.');
+    };
+    const challenge =
+      hardRules &&
+      pressed(
+        [
+          { id: 'plain-hunt', value: 'plain', label: t('Zwykła') },
+          { id: 'hard-hunt', value: 'hard', label: t('Trudna') },
+          ...(hellRules ? [{ id: 'hell-hunt', value: 'hell', label: t('Piekielna') }] : []),
+        ],
+        hardPicked,
+        (picked) => {
+          setHardHunt(picked === 'hard');
+          setHellHunt(picked === 'hell');
+          showHard();
           loadOptions();
           showThreat();
         },
-      });
-    const hell =
-      hellRules &&
-      h(
-        'div',
-        { class: 'track-quests hell-hunt' },
-        h('label', { class: 'avoid-rare', for: 'hell-hunt' }, hellBox, h('span', { text: t('Piekielna wyprawa') })),
-        h('p', {
-          class: 'muted track-quests-note',
-          text: t('Stwory: obrażenia {damage}, HP {hp}. Nagroda: +{xp}% XP, +{gold}% złota i {drop} raza więcej przedmiotów i materiałów. Nie na Szybkim i Błyskawicznym polowaniu.', {
-            damage: times(hellRules.damage),
-            hp: times(hellRules.hp),
-            xp: Math.round(hellRules.xp * 100),
-            gold: Math.round(hellRules.gold * 100),
-            drop: decimal(String(1 + hellRules.drop)),
-          }),
-        }),
       );
-    // The boxes of the exploration; they go into "Opcje wyprawy" below.
+    if (hardRules) showHard();
+    // The rows of the exploration; they go into "Opcje wyprawy" below. The
+    // narrator opens it and points at "Trudność" (narrator.js).
     const choices =
       !first &&
       h(
         'div',
-        { class: 'hunt-options-boxes' },
-        avoid,
-        seek,
-        h(
-          'div',
-          { class: 'track-quests' },
-          h('label', { class: 'avoid-rare', for: 'track-quests' }, trackBox, h('span', { text: t('Trop przede wszystkim stwory z zadań') })),
-          trackNone,
-          h('label', { class: 'avoid-rare', for: 'track-unknown' }, unknownBox, h('span', { text: t('Trop nieznane stwory') })),
-          unknownNone,
-        ),
-        hard,
-        hell,
+        { class: 'hunt-options-boxes hunt-choices' },
+        choiceRow(t('Elity i czempiony'), rare, rareNote),
+        choiceRow(t('Trop'), h('div', { class: 'hunt-switches' }, questsSwitch, unknownSwitch), trackNote),
+        challenge && choiceRow(t('Trudność'), challenge, hardNote, { 'data-guide': 'hard-hunt' }),
       );
     // Potions to take along, once the character carries some that work in
     // fights, and a dish of the Spiżarnia to eat as it sets out (cooking.js),
@@ -1078,19 +1120,129 @@ export function mountCombat(container, { params, navigate }) {
           loadOptions();
           showThreat?.();
         }));
+    // The threat of the length chosen as a gauge (1579, 8.12.2026): four
+    // steps with a marker by the chance of a faint, the chance itself with
+    // what a faint costs, and advice: how much longer the exploration may
+    // go while the threat stays low, or at what length a threat too high
+    // comes down, with the highest place of the land that is safer at this
+    // length (loadLand).
+    const fresh = (known) =>
+      Boolean(known) && known.build === buildKey(state.character) && known.healing === healingQuery() && known.hard === hardQuery() && known.party === partyKey();
+    const ratingsOf = (known) => (avoiding() ? known.threatAvoiding : seeking() ? (known.threatSeeking ?? known.threat) : known.threat);
+    const faintsOf = (known) => (avoiding() ? known.faintAvoiding : seeking() ? (known.faintSeeking ?? known.faint) : known.faint);
+    const limits = state.content.threatLimits ?? [0.01, 0.05, 0.15];
+    const percentOf = (chance) => Math.min(99, Math.max(1, Math.round((chance ?? 0) * 100)));
+    const faintText = (level, chance) => (level === 'low' ? t('poniżej 1%') : t('ok. {percent}%', { percent: percentOf(chance) }));
+    // The marker within its level's step, by where the chance lies between
+    // the step's limits.
+    function markerAt(level, chance) {
+      const step = THREAT_ORDER.indexOf(level);
+      const from = step === 0 ? 0 : limits[step - 1];
+      const to = limits[step] ?? 1;
+      const share = chance === undefined ? 0.5 : Math.min(1, Math.max(0, (chance - from) / (to - from)));
+      return (step + 0.12 + 0.76 * share) * 25;
+    }
+    function adviceFor(ratings, faints) {
+      const level = ratings[minutes];
+      if (level === 'low') {
+        let longest = index;
+        while (longest + 1 < allowed.length && ratings[allowed[longest + 1]] === 'low') longest += 1;
+        return longest > index ? { good: true, text: t('Możesz śmiało iść nawet na {time}: zagrożenie zostaje niskie.', { time: formatMinutes(allowed[longest]) }) } : null;
+      }
+      if (level !== 'high' && level !== 'very-high') return null;
+      const lead = level === 'high' ? t('Spore ryzyko.') : t('Za trudne na teraz.');
+      for (let shorter = index - 1; shorter >= 0; shorter -= 1) {
+        const at = allowed[shorter];
+        if (ratings[at] === 'low') return { good: false, text: `${lead} ${t('Przy {time} szansa porażki spada poniżej 1% (niskie).', { time: formatMinutes(at) })}` };
+        if (ratings[at] === 'moderate') {
+          return { good: false, text: `${lead} ${t('Przy {time} szansa porażki spada do ok. {percent}% (umiarkowane).', { time: formatMinutes(at), percent: percentOf(faints?.[at]) })}` };
+        }
+      }
+      const shortest = ratings[allowed[0]] ?? level;
+      return { good: false, text: `${lead} ${t('Nawet przy {time} zagrożenie zostaje {level}.', { time: formatMinutes(allowed[0]), level: t(THREAT_NAMES[shortest]) })}` };
+    }
+    // The highest other open place of the land whose threat at this length
+    // is low, or else moderate, among those the server answered for.
+    function saferPlace() {
+      const others = region.areas.filter((other) => other.id !== area.id && areaOpen(other, state.character)).sort((one, two) => two.minLevel - one.minLevel);
+      for (const level of ['low', 'moderate']) {
+        const found = others.find((other) => fresh(options[other.id]) && ratingsOf(options[other.id])?.[minutes] === level);
+        if (found) return { place: found, level };
+      }
+      return null;
+    }
+    const gaugeTitle = h('span', { class: 'threat-gauge-title' });
+    const gaugeLevel = h('strong', {});
+    const gaugeSteps = THREAT_ORDER.map(() => h('i', {}));
+    const gaugeMarker = h('span', { class: 'threat-gauge-marker', hidden: true });
+    const chanceLine = h('p', { class: 'threat-gauge-chance', hidden: true });
+    const adviceLine = h('p', { class: 'threat-gauge-advice', hidden: true });
+    let safer = null;
+    const saferLink = h('a', {
+      class: 'threat-safer',
+      hidden: true,
+      onClick: (event) => {
+        if (!safer) return;
+        // The safer place opens at the length chosen here, its threat at
+        // once, in place of this one: "Powrót" leads to the land.
+        choice[safer.place.id] = minutes;
+        saveChoice(choice);
+        handedOptions = { [safer.place.id]: options[safer.place.id] };
+        swapView(event, `${HOME}/${region.id}/${safer.place.id}`);
+      },
+    });
+    const gauge = h(
+      'section',
+      { class: 'threat-gauge', 'aria-label': t('Zagrożenie') },
+      h('p', { class: 'threat-gauge-head' }, gaugeTitle, gaugeLevel),
+      h('div', { class: 'threat-gauge-bar', 'aria-hidden': 'true' }, gaugeSteps, gaugeMarker),
+      h(
+        'div',
+        { class: 'threat-gauge-scale', 'aria-hidden': 'true' },
+        THREAT_ORDER.map((level) => h('span', { text: t(THREAT_NAMES[level]) })),
+      ),
+      chanceLine,
+      adviceLine,
+      saferLink,
+    );
     showThreat = () => {
       const known = options[area.id];
-      const ratings =
-        known && known.build === buildKey(state.character) && known.healing === healingQuery() && known.hard === hardQuery() && known.party === partyKey()
-          ? avoiding()
-            ? known.threatAvoiding
-            : seeking()
-              ? (known.threatSeeking ?? known.threat)
-              : known.threat
-          : undefined;
+      const ratings = fresh(known) ? ratingsOf(known) : undefined;
+      const faints = ratings ? faintsOf(known) : undefined;
       const threat = ratings?.[minutes];
-      threatLine.className = `threat threat--${threat ?? 'unknown'}`;
-      threatValue.textContent = threat ? t(THREAT_NAMES[threat]) : '…';
+      gauge.className = `threat-gauge threat--${threat ?? 'unknown'}`;
+      gaugeTitle.textContent = t('Zagrożenie przy {time}', { time: formatMinutes(minutes) });
+      gaugeLevel.textContent = threat ? t(THREAT_NAMES[threat]) : '…';
+      for (const [step, element] of gaugeSteps.entries()) {
+        element.className = `threat-gauge-step threat-gauge-step--${THREAT_ORDER[step]}${THREAT_ORDER[step] === threat ? ' threat-gauge-step--on' : ''}`;
+      }
+      gaugeMarker.hidden = !threat;
+      if (threat) gaugeMarker.style.setProperty('left', `${markerAt(threat, faints?.[minutes]).toFixed(1)}%`);
+      chanceLine.hidden = !threat;
+      if (threat) {
+        fill(
+          chanceLine,
+          ...boldIn('Szansa porażki: {chance}. Po porażce wracasz bez łupów z tej wyprawy i tracisz część doświadczenia.', { chance: faintText(threat, faints?.[minutes]) }, 'chance'),
+        );
+      }
+      const advice = threat ? adviceFor(ratings, faints) : null;
+      adviceLine.hidden = !advice;
+      if (advice) {
+        adviceLine.className = `threat-gauge-advice${advice.good ? '' : ' threat-gauge-advice--bad'}`;
+        fill(adviceLine, icon(advice.good ? 'check' : 'eye', { size: 18 }), h('span', { text: advice.text }));
+      }
+      const tooHigh = !first && (threat === 'high' || threat === 'very-high');
+      safer = tooHigh ? saferPlace() : null;
+      if (tooHigh && !safer) loadLand();
+      saferLink.hidden = !safer;
+      if (safer) {
+        saferLink.setAttribute('href', `${HOME}/${region.id}/${safer.place.id}`);
+        fill(
+          saferLink,
+          h('span', { class: 'threat-safer-art' }, areaArt(safer.place.id)),
+          h('span', { text: t('Bezpieczniej: {place}, zagrożenie {level}', { place: safer.place.name, level: t(THREAT_NAMES[safer.level]) }) }),
+        );
+      }
       threatAlone.hidden = !partyKey() || !ratings;
       threatAlone.textContent = known?.partyCounted ? t('Zagrożenie liczone z echami sprzymierzeńców.') : t('Zagrożenie liczone dla Ciebie samego.');
       const chances = !first && known ? (seeking() ? known.chancesSeeking : known.chances)?.[minutes] : null;
@@ -1110,11 +1262,12 @@ export function mountCombat(container, { params, navigate }) {
       showSummary();
     };
     // The folded "Opcje wyprawy" tells the length, the potions taken and
-    // how many boxes are ticked.
+    // how many choices differ from the usual: the switches only where they
+    // work.
     const summary = h('span', { class: 'hunt-options-summary' });
     function showSummary() {
       const taken = Object.values(potions?.taken() ?? {}).reduce((sum, count) => sum + count, 0);
-      const ticked = [avoiding(), seeking(), tracking(), tracingUnknown(), Boolean(scouted), hardOn(), hellOn()].filter(Boolean).length;
+      const ticked = [avoiding(), seeking(), questsTraced(), unknownTraced(), Boolean(scouted), hardOn(), hellOn()].filter(Boolean).length;
       summary.textContent = [
         formatMinutes(minutes),
         taken > 0 && countOf(taken, 'mikstura', 'mikstury', 'mikstur'),
@@ -1311,7 +1464,7 @@ export function mountCombat(container, { params, navigate }) {
         // threat it changes and "Wyrusz" (the author: not scattered over the
         // card). The narrator's first exploration has only its length.
         first ? durations : huntOptions(summary, [durations, potions?.element, meal?.element, choices, scoutBox]),
-        threatLine,
+        gauge,
         threatAlone,
         watchLine,
         party?.element,
@@ -1320,7 +1473,6 @@ export function mountCombat(container, { params, navigate }) {
         first ? start : h('div', { class: 'start-bar' }, start),
         quick,
       ),
-      h('p', { class: 'muted threat-note', text: t('Zagrożenie to szansa porażki podczas wyprawy.') }),
     );
   }
 

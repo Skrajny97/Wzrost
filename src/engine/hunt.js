@@ -1725,6 +1725,13 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
       levelAfter: applied.level,
       classLevelBefore: character.classLevel,
       classLevelAfter: applied.classLevel,
+      // Where the character and its class stand after it, for the bars on
+      // the report's top (1582): the XP of the level reached and what the
+      // next level needs, null at the highest level.
+      xpAfter: applied.xp,
+      xpNext: applied.level >= content.balance.progression.maxLevel ? null : xpToNext(applied.level, content),
+      classXpAfter: applied.classXp,
+      classXpNext: applied.classLevel >= content.balance.progression.maxLevel ? null : classXpToNext(applied.classLevel, content),
       hpStart: hunt.hpStart,
       hpEnd: hunt.hpEnd,
       maxHp: hunt.maxHp,
