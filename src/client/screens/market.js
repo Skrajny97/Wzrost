@@ -513,9 +513,10 @@ const listingText = (numbers) =>
 // The auction's length, an hour a step from the shortest to the longest
 // (the author: "Czas licytacji powinien moc byc do wyboru od 1h do 24h po
 // godzinie suwak sie przesuwający"). It starts at the usual longest, 24 h,
-// also when the Kompania Kupców lets the character go on longer (592).
-function hoursPicker({ minHours, hours: longest, usualHours }) {
-  let hours = Math.min(longest, usualHours ?? longest);
+// also when the Kompania Kupców lets the character go on longer (592), or
+// at `start` (the hours of the offer put up again).
+function hoursPicker({ minHours, hours: longest, usualHours }, start = null) {
+  let hours = Math.min(longest, Math.max(minHours, start ?? usualHours ?? longest));
   const text = (value) => `${formatNumber(value)} h`;
   const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
   const slider = h('input', {
@@ -560,15 +561,20 @@ function hoursPicker({ minHours, hours: longest, usualHours }) {
 // the fields what that list says (how long and what the Targowisko takes),
 // and a stack starts at the pieces chosen on its card (`pieces`), not all
 // of them. `opened` keeps a card's face unfolded, as the panel does.
-export function priceSheet(goods, numbers, { send, intro = false, pieces = goods.count, opened = new Set() }) {
+// `again`: goods back from an offer put up again from their parcel
+// ("Wystaw ponownie"), whole, with that offer's prices and hours filled in
+// (a player's idea passed on by the author, 7.12.2026: „wystaw ponownie”).
+export function priceSheet(goods, numbers, { send, intro = false, pieces = goods.count, opened = new Set(), again = null }) {
   const { maxPrice } = numbers;
   const count =
-    goods.kind === 'item'
+    goods.kind === 'item' || again
       ? null
       : numberField('market-count', t('Ile sztuk (masz {count})', { count: formatNumber(goods.count) }), Math.min(goods.count, Math.max(1, pieces)), 1, goods.count);
-  const start = numberField('market-start', t('Cena wywoławcza (zł)'), null, 1, maxPrice);
-  const now = numberField('market-buy-now', t('„Kup teraz” (zł, może zostać puste)'), null, 1, maxPrice);
-  const length = hoursPicker(numbers);
+  const start = numberField('market-start', t('Cena wywoławcza (zł)'), again?.startPrice ?? null, 1, maxPrice);
+  const now = numberField('market-buy-now', t('„Kup teraz” (zł, może zostać puste)'), again?.buyNow ?? null, 1, maxPrice);
+  const length = hoursPicker(numbers, again?.hours ?? null);
+  // A stack put up again goes whole: its count in the title.
+  const whole = again && goods.kind !== 'item' && goods.count > 1;
   const scrap = scrapText(goods.scrap, goods.kind !== 'item', goods.kind === 'pantry');
   // A card: its line, its face under a tap (as on the offers), and the
   // decks its last copies put up leave incomplete (as the Skrzynia Konta
@@ -605,11 +611,11 @@ export function priceSheet(goods, numbers, { send, intro = false, pieces = goods
     send(event.currentTarget, body);
   };
   openSheet(
-    h('h2', { class: 'sheet-title', text: goods.name }),
+    h('h2', { class: 'sheet-title', text: whole ? `${goods.name} ×${formatNumber(goods.count)}` : goods.name }),
     card && h('div', { class: 'market-price-card' }, stackEntry(goods, `price:${goods.kind}:${goods.key}`, opened)),
     scrap && h('p', { class: 'muted market-scrap', text: scrap }),
     intro && h('p', { class: 'sheet-text', text: listingText(numbers) }),
-    count && h('p', { class: 'sheet-text', text: t('Cena dotyczy wszystkich wystawionych sztuk razem.') }),
+    (count || whole) && h('p', { class: 'sheet-text', text: t('Cena dotyczy wszystkich wystawionych sztuk razem.') }),
     count?.element,
     warn,
     start.element,
@@ -953,6 +959,20 @@ export function mountMarket(holder) {
           ? t('Odebrane. Reszta poczeka, aż zrobisz miejsce w plecaku: {parcels}.', { parcels: countOf(collected.left, 'paczka', 'paczki', 'paczek') })
           : t('Odebrane.'),
       );
+    // "Wystaw ponownie" (a player's idea passed on by the author, 7.12.2026:
+    // „wystaw ponownie”): goods back without a buyer go up again straight
+    // from their parcel, with the prices of their last offer filled in, to
+    // change if need be; while every place for offers is taken, the button
+    // stands disabled, as "Wystaw" does.
+    const full = market.mine.length >= market.limit;
+    const relist = (parcel) =>
+      priceSheet(parcel.goods, market, {
+        intro: true,
+        opened,
+        again: parcel.relist,
+        send: (button, body) =>
+          act(button, '/api/market/relist', { parcel: parcel.id, startPrice: body.startPrice, buyNow: body.buyNow, hours: body.hours }, t('Wystawione na Targowisku.')),
+      });
     return [
       h(
         'section',
@@ -978,6 +998,12 @@ export function mountMarket(holder) {
                       : parcel.goods.kind === 'gold'
                         ? h('span', { class: 'market-pick-goods' }, stackLine(parcel.goods), reason && h('span', { class: 'muted market-scrap', text: reason }))
                         : stackEntry(parcel.goods, key, opened, { under: reason }),
+                    parcel.relist &&
+                      h(
+                        'div',
+                        { class: 'market-parcel-actions' },
+                        h('button', { type: 'button', class: 'button button--world button--small', text: t('Wystaw ponownie'), disabled: full, onClick: () => relist(parcel) }),
+                      ),
                   );
                 }),
               ),

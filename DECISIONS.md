@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## „Wystaw ponownie” na Targowisku (8.12.2026, od 0.6.62)
+
+Pomysł gracza (poz. 50) z Discorda, który autor przekazał 7.12.2026: „wystaw ponownie” przy rzeczy, która wróciła z Targowiska, z tą samą ceną, którą można zmienić. Brakujące szczegóły rozstrzygnięte najprostszym rozwiązaniem:
+
+1. **Kiedy.** Przycisk „Wystaw ponownie” ma w „Do odebrania” (zakładka „Moje”) każda paczka z towarem, który wrócił do sprzedawcy (`reason = 'returned'`): z oferty, która minęła bez kupca, i z oferty wycofanej. Złoto ze sprzedaży oraz rzeczy kupione i wygrane go nie mają.
+2. **Jak.** Rzecz idzie na Targowisko prosto z paczki, bez odbierania do plecaka: w jednej chwili paczka znika i powstaje oferta (`relistParcel` w `src/server/market.js`, `POST /api/market/relist`). Arkusz ceny ma wpisaną cenę wywoławczą, „Kup teraz” i czas licytacji poprzedniej oferty, a gracz może zmienić każdą z tych liczb. Czas jest przycięty do tego, na jaki postać może wystawić dziś.
+3. **W całości.** Stos wraca na Targowisko cały, razem z kawałkami od innych graczy, z którymi wrócił (923 A), więc arkusz nie ma pola liczby sztuk. Opłata jest dzisiejsza, jak przy każdej nowej ofercie.
+4. **Miejsca.** Gdy wszystkie miejsca na oferty są zajęte, przycisk jest wyłączony, a serwer i tak sprawdza limit. Drugie dotknięcie nie wystawi rzeczy drugi raz („Tej paczki już nie ma.”).
+5. Testy w `test/market.test.js` („goods back go up again straight from their parcel…” i „a stack goes up again whole…”).
+
 ## Rzadkości Warsztatu i Szlifierni od poziomu (8.12.2026, od 0.6.61)
 
 Prośba gracza (poz. 57) z 7.12.2026; autor: „rzemiosło dotyczy rzadkości”. Brakujący szczegół: jak pokazać, od którego poziomu jest która rzadkość.

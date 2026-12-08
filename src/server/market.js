@@ -7,7 +7,9 @@
 // once. An offer that ends is settled once, by whoever comes first: a
 // request to the Targowisko or the minute's cron. What a trade gives waits
 // at the Targowisko as a parcel until its character collects it: goods won
-// or bought, goods back from an offer without a buyer, a sale's gold. The
+// or bought, goods back from an offer without a buyer, a sale's gold. Goods
+// back can go up again straight from their parcel, with the prices of the
+// offer they came back from filled in (relistParcel). The
 // trade's reputation with the Kompania Kupców comes with the collecting,
 // up to the day's limit. Each change runs as one batch whose first
 // statement fails it unless everything is still as read, so two taps or two
@@ -563,6 +565,22 @@ export function bagMarket(row, ends, now) {
   return { ...listingNumbers(settlementOf(row).reputation), open: ends.filter((at) => at > now).length };
 }
 
+// Goods back without a buyer, or taken back, that can go up again straight
+// from their parcel (relistParcel): goods the Targowisko takes and the game
+// still knows.
+const relistable = (parcel) => parcel.reason === 'returned' && tuning().kinds.includes(parcel.kind) && (parcel.kind === 'item' || knownGood(parcel.kind, parcel.good));
+
+// What "Wystaw ponownie" fills in (a player's idea passed on by the author,
+// 7.12.2026: „wystaw ponownie”, with the same price, to change if need be):
+// the starting price, "Kup teraz" and the hours of the offer they came back
+// from, the hours within what the character may choose now.
+function relistView(parcel, reputation) {
+  const { minHours } = tuning();
+  const longest = brotherhoodPerk('auctionHours', reputation, content());
+  const hours = parcel.offer_ends_at && parcel.offer_created_at ? Math.round((parcel.offer_ends_at - parcel.offer_created_at) / 3600000) : longest;
+  return { startPrice: parcel.offer_start_price ?? null, buyNow: parcel.offer_buy_now ?? null, hours: Math.min(longest, Math.max(minHours, hours)) };
+}
+
 async function marketView(db, player, now, asked = {}) {
   const { row } = player;
   const stored = settlementOf(row);
@@ -570,7 +588,15 @@ async function marketView(db, player, now, asked = {}) {
   const [light, mine, parcels] = await db.batch([
     lightOffers(db, row, now),
     db.prepare("SELECT * FROM market_offers WHERE state = 'open' AND seller_id = ? ORDER BY ends_at").bind(row.id),
-    db.prepare('SELECT * FROM market_parcels WHERE character_id = ? ORDER BY id').bind(row.id),
+    // With the offer each came from, for "Wystaw ponownie" (relistView).
+    db
+      .prepare(
+        `SELECT market_parcels.*, market_offers.start_price AS offer_start_price, market_offers.buy_now AS offer_buy_now,
+                market_offers.created_at AS offer_created_at, market_offers.ends_at AS offer_ends_at
+         FROM market_parcels LEFT JOIN market_offers ON market_offers.id = market_parcels.offer_id
+         WHERE market_parcels.character_id = ? ORDER BY market_parcels.id`,
+      )
+      .bind(row.id),
   ]);
   const [found, cards] = await Promise.all([browsed(db, row, team, asked, light.results), marketCards(db, row)]);
   const day = questPeriod('daily', now, content()).key;
@@ -592,7 +618,12 @@ async function marketView(db, player, now, asked = {}) {
     // number), from the class level each asks for.
     tiers: content().encyclopedia.tiers.map((/** @type {{ name: string, classLevel: number }} */ tier, index) => ({ id: String(index + 1), name: tier.name, classLevel: tier.classLevel })),
     mine: mine.results.map((offer) => offerView(offer, row, team)),
-    parcels: parcels.results.map((parcel) => ({ id: parcel.id, reason: parcel.reason, goods: goodsView(parcel.kind, parcel.good, parcel.count, parcel.item) })),
+    parcels: parcels.results.map((parcel) => ({
+      id: parcel.id,
+      reason: parcel.reason,
+      goods: goodsView(parcel.kind, parcel.good, parcel.count, parcel.item),
+      ...(relistable(parcel) && { relist: relistView(parcel, stored.reputation) }),
+    })),
     sellable: sellable(player, now, cards.own),
     ...(cards.view && { cards: cards.view }),
     trade: tradeView(stored.marketTrade, row.level, now, content(), reputation),
@@ -794,6 +825,46 @@ async function listCard(context, session, player, body) {
          VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(row.id, row.user_id, row.name, kind, key, count, body.startPrice, buyNow, now, now + hours * 3600000, brotherhoodPerk('marketFee', reputation, content()), foreign),
+  ]);
+  return respond(db, session, now, {}, askedView(body.view));
+}
+
+// POST /api/market/relist { parcel, startPrice, buyNow, hours }: goods that
+// came back without a buyer, or were taken back, go up again straight from
+// their parcel, without going through the bag (a player's idea passed on by
+// the author, 7.12.2026: „wystaw ponownie”), whole, as they were put up,
+// with the pieces from others that came along (923 A) and the fee of now.
+// The parcel goes in the same batch as the offer opens, so two taps never
+// put it up twice.
+export async function relistParcel(context) {
+  const { session, player, db } = await requireMarket(context);
+  const { row } = player;
+  const body = await readJson(context.request);
+  const parcel = await db.prepare("SELECT * FROM market_parcels WHERE id = ? AND character_id = ? AND reason = 'returned'").bind(Number(body.parcel), row.id).first();
+  if (!parcel) throw new ApiError(409, 'nothing', 'Tej paczki już nie ma.');
+  if (!relistable(parcel)) throw new ApiError(400, 'invalid_kind', 'Tego nie wystawisz na Targowisku.');
+  const open = await db.prepare("SELECT COUNT(*) AS open FROM market_offers WHERE seller_id = ? AND state = 'open'").bind(row.id).first('open');
+  const { reputation } = settlementOf(row);
+  const limit = offerLimit(reputation, content());
+  const buyNow = askedBuyNow(body);
+  const hours = askedHours(body);
+  const block = listBlock({ kind: parcel.kind, count: parcel.count, startPrice: body.startPrice, buyNow, hours }, parcel.count, open, limit, content(), brotherhoodPerk('auctionHours', reputation, content()));
+  if (block) throw new ApiError(block.code === 'too_many' || block.code === 'not_enough' ? 409 : 400, block.code, block.message);
+  const now = context.now;
+  await atomically(db, [
+    assertion(db, "EXISTS (SELECT 1 FROM market_parcels WHERE id = ? AND character_id = ?) AND (SELECT COUNT(*) FROM market_offers WHERE seller_id = ? AND state = 'open') < ?", [
+      parcel.id,
+      row.id,
+      row.id,
+      limit,
+    ]),
+    db.prepare('DELETE FROM market_parcels WHERE id = ? AND character_id = ?').bind(parcel.id, row.id),
+    db
+      .prepare(
+        `INSERT INTO market_offers (seller_id, seller_user_id, seller_name, kind, good, count, item, start_price, buy_now, created_at, ends_at, fee, foreign_count)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(row.id, row.user_id, row.name, parcel.kind, parcel.good, parcel.count, parcel.item, body.startPrice, buyNow, now, now + hours * 3600000, brotherhoodPerk('marketFee', reputation, content()), parcel.foreign_count ?? 0),
   ]);
   return respond(db, session, now, {}, askedView(body.view));
 }

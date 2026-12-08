@@ -3961,5 +3961,7 @@
   "+{xp} XP, +{gold} złota": "+{xp} XP, +{gold} gold",
   "Najlepsze znalezisko: {name}": "Best find: {name}",
   "Raport z polowania: {place}": "Hunt report: {place}",
-  "Razem: +{xp} XP postaci, +{classXp} XP klasy, +{gold} złota.": "Total: +{xp} character XP, +{classXp} class XP, +{gold} gold."
+  "Razem: +{xp} XP postaci, +{classXp} XP klasy, +{gold} złota.": "Total: +{xp} character XP, +{classXp} class XP, +{gold} gold.",
+  "Wystaw ponownie": "List again",
+  "Tej paczki już nie ma.": "This parcel is no longer there."
 }

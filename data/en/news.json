@@ -1932,6 +1932,10 @@
     "0.6.61": {
       "title": "Version 0.6.61",
       "body": "- Companions from the Quarters now ride on trips. Once your character has a mount from the Stable, every companion who goes along rides behind it on a grey horse of its own. Only the look of the scene in Combat changes.\n- Workshop and Gem Workshop: below the rarities you now see every rarity the System still hides, each with the profession level it opens at. Until now only the next one was there."
+    },
+    "0.6.62": {
+      "title": "Version 0.6.62",
+      "body": "- Market: goods that came back from your offer without a buyer, or from an offer you withdrew, have a “List again” button in “To collect”. It lists them at once, without collecting them into your bag, with the starting price, “Buy now” and auction time of the previous offer. You can change each of these numbers."
     }
   }
 }

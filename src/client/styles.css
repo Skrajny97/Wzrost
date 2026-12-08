@@ -17325,9 +17325,17 @@ button.tcard-slot {
   right: 0;
 }
 
-/* A parcel to collect: its card unfolds under a tap across the whole row. */
+/* A parcel to collect: its card unfolds under a tap across the whole row;
+   goods back without a buyer have "Wystaw ponownie" under it. */
 .market-parcel {
-  display: block;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.market-parcel-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 
 /* The goods with what the scrapper pays for them, under their name. */

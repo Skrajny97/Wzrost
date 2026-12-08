@@ -416,6 +416,60 @@ describe('the Targowisko through the API', () => {
     assert.equal(JSON.parse(after.foreign_stacks)[`herb:${herb}`], 3);
   });
 
+  test('goods back go up again straight from their parcel, with the last prices filled in, to change (a player\'s idea, 7.12.2026: „wystaw ponownie”)', async () => {
+    const itemId = await inBag('Kramarka', amulet(20));
+    const listed = await act('Kramarka', 'list', { kind: 'item', itemId, startPrice: 120, buyNow: 400, hours: 6 });
+    assert.equal(listed.status, 200, JSON.stringify(listed.data));
+    assert.equal((await act('Kramarka', 'cancel', { offerId: listed.data.market.mine[0].id })).status, 200);
+    const [parcel] = (await market('Kramarka')).parcels;
+    assert.deepEqual([parcel.reason, parcel.goods.kind, parcel.relist], ['returned', 'item', { startPrice: 120, buyNow: 400, hours: 6 }]);
+    // The prices are checked as at "Wystaw".
+    assert.equal((await act('Kramarka', 'relist', { parcel: parcel.id, startPrice: 0, hours: 6 })).data.error.code, 'invalid_price');
+    assert.equal((await act('Kramarka', 'relist', { parcel: parcel.id, startPrice: 100, buyNow: 50, hours: 6 })).data.error.code, 'invalid_price');
+    const again = await act('Kramarka', 'relist', { parcel: parcel.id, startPrice: 100, buyNow: null, hours: 12 });
+    assert.equal(again.status, 200, JSON.stringify(again.data));
+    // Straight from the parcel: the bag never holds it.
+    assert.deepEqual([again.data.market.parcels.length, again.data.character.bag.length], [0, 0]);
+    const [offer] = again.data.market.mine;
+    assert.deepEqual([offer.startPrice, offer.buyNow, offer.goods.kind, offer.goods.item.level], [100, null, 'item', 20]);
+    const stored = await (await db()).prepare("SELECT created_at, ends_at FROM market_offers WHERE state = 'open'").first();
+    assert.equal(stored.ends_at - stored.created_at, 12 * 3600000);
+    // A second tap finds nothing to put up.
+    assert.equal((await act('Kramarka', 'relist', { parcel: parcel.id, startPrice: 100, hours: 12 })).data.error.code, 'nothing');
+    // Someone buys it: the buyer's goods and the seller's gold are not for "Wystaw ponownie".
+    assert.equal((await act('Kupiec', 'bid', { offerId: offer.id, amount: 100 })).status, 200);
+    await endAll();
+    const sellerParcels = (await market('Kramarka')).parcels;
+    assert.deepEqual(sellerParcels.map((one) => [one.reason, one.relist ?? null]), [['sold', null]]);
+    const won = (await market('Kupiec')).parcels;
+    assert.deepEqual(won.map((one) => [one.reason, one.relist ?? null]), [['won', null]]);
+    assert.equal((await act('Kupiec', 'relist', { parcel: won[0].id, startPrice: 100, hours: 6 })).data.error.code, 'nothing');
+    assert.equal((await act('Kramarka', 'relist', { parcel: won[0].id, startPrice: 100, hours: 6 })).data.error.code, 'nothing');
+  });
+
+  test('a stack goes up again whole, with the pieces from others it came back with (923 A), and only into a free place', async () => {
+    const herb = content.herbs[0].id;
+    await (await db())
+      .prepare('UPDATE characters SET herbs = ?, foreign_stacks = ? WHERE name = ?')
+      .bind(JSON.stringify({ [herb]: 10 }), JSON.stringify({ [`herb:${herb}`]: 3 }), 'Kramarka')
+      .run();
+    const listed = await act('Kramarka', 'list', { kind: 'herb', key: herb, count: 9, startPrice: 30 });
+    assert.equal(listed.status, 200, JSON.stringify(listed.data));
+    assert.equal((await act('Kramarka', 'cancel', { offerId: listed.data.market.mine[0].id })).status, 200);
+    const [parcel] = (await market('Kramarka')).parcels;
+    assert.deepEqual([parcel.goods.count, parcel.relist], [9, { startPrice: 30, buyNow: null, hours: tuning.hours }]);
+    // Every place for offers taken: it waits.
+    await (await db()).prepare('UPDATE characters SET herbs = ? WHERE name = ?').bind(JSON.stringify({ [herb]: 6 }), 'Kramarka').run();
+    for (let index = 0; index < 5; index += 1) assert.equal((await act('Kramarka', 'list', { kind: 'herb', key: herb, count: 1, startPrice: 20 })).status, 200);
+    assert.equal((await act('Kramarka', 'relist', { parcel: parcel.id, startPrice: 30, hours: 24 })).data.error.code, 'too_many');
+    assert.equal((await market('Kramarka')).parcels.length, 1);
+    await (await db()).prepare("UPDATE market_offers SET state = 'cancelled' WHERE state = 'open' AND count = 1").run();
+    const again = await act('Kramarka', 'relist', { parcel: parcel.id, startPrice: 45, hours: 24 });
+    assert.equal(again.status, 200, JSON.stringify(again.data));
+    const offers = (await (await db()).prepare("SELECT count, foreign_count, start_price FROM market_offers WHERE state = 'open'").all()).results;
+    assert.deepEqual(offers.map((offer) => [offer.count, offer.foreign_count, offer.start_price]), [[9, 2, 45]]);
+  });
+
   test('the characters of one account do not buy from one another (241)', async () => {
     const itemId = await inBag('Druga', amulet(20));
     await act('Druga', 'list', { kind: 'item', itemId, startPrice: 10, buyNow: 50 });

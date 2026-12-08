@@ -2420,6 +2420,11 @@
       "id": "0.6.61",
       "title": "Wersja 0.6.61",
       "body": "- Towarzysze z Kwater jadą teraz na wyprawy konno. Odkąd postać ma wierzchowca ze Stajni, każdy towarzysz, który z nią idzie, jedzie za nią na własnym siwym koniu. Zmienia się tylko wygląd sceny na ekranie Walka.\n- Warsztat i Szlifiernia: pod rzadkościami widać wszystkie, które System jeszcze ukrywa, każdą z poziomem profesji, od którego się odsłoni. Dotąd była tam tylko najbliższa."
+    },
+    {
+      "id": "0.6.62",
+      "title": "Wersja 0.6.62",
+      "body": "- Targowisko: rzecz, która wróciła z Twojej oferty bez kupca albo z wycofanej oferty, ma w „Do odebrania” przycisk „Wystaw ponownie”. Wystawia ją od razu, bez odbierania do plecaka, z ceną wywoławczą, „Kup teraz” i czasem licytacji z poprzedniej oferty. Każdą z tych liczb możesz zmienić."
     }
   ]
 }
