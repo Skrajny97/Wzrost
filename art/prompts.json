@@ -2094,7 +2094,8 @@
       "lab-tracking": {"prompt": "a brass spyglass lying across a folded old map with a red cross on it and a trail of animal paw prints, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
       "lab-inventions": {"prompt": "two interlocking bronze cogwheels with a small brass hourglass of golden sand in front of them, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
       "lab-economy": {"prompt": "a small pile of resources: a bundle of cut logs tied with rope, a grey stone block and a lump of rusty iron ore, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
-      "lab-training": {"prompt": "a wooden training dummy made of straw and sacking on a post, with a wooden practice sword stuck in it, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"}
+      "lab-training": {"prompt": "a wooden training dummy made of straw and sacking on a post, with a wooden practice sword stuck in it, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"},
+      "lab-recruitment": {"prompt": "an open thick leather-bound guild register book with columns of handwritten signatures on its pages, a white feather quill standing in a small inkwell beside it, fantasy RPG icon, bold readable shape, isolated on a plain flat background", "tool": "flash"}
     },
     "pixellab": {"style": "src/client/art/professions/herbalism.png"}
   },
