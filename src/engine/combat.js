@@ -2880,7 +2880,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (actor.weapon !== shape.weapon) {
         actor.weapon = shape.weapon;
         actor.damageScale = shape.damageScale;
-        log(() => ({ t, kind: 'skill', actor: actor.id, skillName: shape.name, text: say(texts, 'shapeshift', actions, { actor: actor.name, form: shape.name }) }));
+        // (The shape's blow's look goes with it to the playback, creature-fx.js.)
+        log(() => ({ t, kind: 'skill', actor: actor.id, skillName: shape.name, ...(shape.weapon.fx && { fx: shape.weapon.fx }), text: say(texts, 'shapeshift', actions, { actor: actor.name, form: shape.name }) }));
       }
     }
     if (actor.guard && actor.moves >= actor.guard.until) {

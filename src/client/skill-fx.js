@@ -640,7 +640,7 @@ const ARCANE_CIRCLE = (() => {
 })();
 
 // A leaf (the druids' summons), in one of the greens.
-const LEAF = (fill) =>
+export const LEAF = (fill) =>
   '<svg viewBox="0 0 10 16" aria-hidden="true">' +
   `<path d="M5 0.6C8.8 3.4 9.6 9.2 5.7 15.4H4.3C0.4 9.2 1.2 3.4 5 0.6Z" fill="${fill}" stroke="#24300f" stroke-width="0.8"/>` +
   '<path d="M5 2.6V14.8" stroke="#e4f0b0" stroke-width="0.7" opacity="0.7"/></svg>';
@@ -696,7 +696,7 @@ export const ICE_LANCE =
 // Cracks running out from a point, as in glass or ice (a star of ice
 // breaking on its foe, a tomb of ice cracking): jagged lines, each
 // branching once.
-function cracksArt(seed, rays = 7) {
+export function cracksArt(seed, rays = 7) {
   let value = seed;
   const random = () => {
     value = (value * 9301 + 49297) % 233280;
@@ -740,7 +740,7 @@ const TOMB_FACETS =
 
 // The three elements circling the Tarcza żywiołów: a flame, a shard of
 // ice and a spark of lightning.
-const FLAME =
+export const FLAME =
   '<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 1C13 7 18 10 18 17C18 23 14.5 27 10 27C5.5 27 2 23 2 17C2 12 6 10 7 5C8.5 8 9.5 9 10 1Z" fill="#ff7a2e"/>' +
   '<path d="M10 10C12 14 14.5 15.5 14.5 19.5C14.5 23 12.5 25 10 25C7.5 25 5.5 23 5.5 19.5C5.5 16.5 8 15 10 10Z" fill="#ffd27a"/>' +
   '<path d="M10 17C11 19 12 20 12 21.6C12 23.2 11.1 24 10 24C8.9 24 8 23.2 8 21.6C8 20 9.2 19 10 17Z" fill="#fff6d6"/></svg>';
@@ -864,7 +864,7 @@ const FEATHER =
   '<path d="M6.4 3C6.6 11 6.4 19 6 29" fill="none" stroke="#b8862a" stroke-width="1.2" stroke-linecap="round"/></svg>';
 
 // A four-pointed glint of light.
-const GLINT = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0 -10L1.8 -1.8L10 0L1.8 1.8L0 10L-1.8 1.8L-10 0L-1.8 -1.8Z" fill="currentColor"/><circle r="2.2" fill="#ffffff"/></svg>';
+export const GLINT = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0 -10L1.8 -1.8L10 0L1.8 1.8L0 10L-1.8 1.8L-10 0L-1.8 -1.8Z" fill="currentColor"/><circle r="2.2" fill="#ffffff"/></svg>';
 
 // A violet cut from behind (the Cios w plecy's look), with a thin echo
 // along it: parallel, never a cross (that is the mark of a fallen unit).
@@ -986,7 +986,7 @@ export const FANGS = (() => {
 
 // Talons' rakes across a foe (the Szpon orła's three, the falcon's two),
 // each drawn along its line.
-function rakesArt(count) {
+export function rakesArt(count) {
   const lines = Array.from({ length: count }, (_, k) => {
     const shift = (k - (count - 1) / 2) * 15;
     return `M${-24 + shift} -36Q${-4 + shift} 0 ${8 + shift} 36`;
@@ -1000,7 +1000,7 @@ function rakesArt(count) {
 }
 
 // A feather of a bird of prey: the white feather's shape in browns.
-const BROWN_FEATHER = FEATHER.replace('#fffdf6', '#a8804e').replace('#b8902f', '#3a2814').replace('#d9c38a', '#6b4f2a').replace('#b8862a', '#3a2814');
+export const BROWN_FEATHER = FEATHER.replace('#fffdf6', '#a8804e').replace('#b8902f', '#3a2814').replace('#d9c38a', '#6b4f2a').replace('#b8862a', '#3a2814');
 
 // Arcs of lightning crackling round a ball of it (the Kula piorunów).
 export const ORB_ARCS = (() => {
@@ -1239,7 +1239,7 @@ const ICE_HEART =
   '<path d="M-11 -9L-7 -12" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
 // The Żniwiarz Dusz's spectral scythe: a long curved blade on its pole.
-const SCYTHE =
+export const SCYTHE =
   '<svg viewBox="0 0 60 60" aria-hidden="true">' +
   '<path d="M14 58L42 6" stroke="#3c3226" stroke-width="4.2" stroke-linecap="round"/>' +
   '<path d="M14 58L42 6" stroke="#8a7458" stroke-width="2" stroke-linecap="round"/>' +
@@ -1444,7 +1444,7 @@ const WING = (() => {
 })();
 
 // The Psalm's notes: a single note and two beamed.
-const NOTES = [
+export const NOTES = [
   '<svg viewBox="0 0 20 28" aria-hidden="true"><g fill="currentColor" stroke="#3a2a08" stroke-width="1.2" stroke-linejoin="round">' +
     '<ellipse cx="7" cy="22" rx="5.6" ry="4" transform="rotate(-22 7 22)"/><path d="M11.4 20.6V3.2H13.4V20.6Z"/>' +
     '<path d="M13.4 3.2C14 7.4 19 8.6 17.6 15.2C16.8 11.6 14.6 10.4 13.4 10Z"/></g></svg>',

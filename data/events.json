@@ -3018,7 +3018,7 @@
         "base": { "strength": 6, "dexterity": 3, "vitality": 5, "endurance": 5, "intellect": 1, "wisdom": 1, "perception": 2, "will": 3 },
         "growth": { "strength": 2.5, "dexterity": 0.5, "vitality": 3, "endurance": 2.5, "perception": 0.5, "will": 1 }
       },
-      "attack": { "name": "Cios pałką", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.62, "variance": 0.25 },
+      "attack": { "name": "Cios pałką", "sound": "fist", "fx": "smash", "fxTone": "wood", "category": "physical", "scaling": "strength", "damageFactor": 0.62, "variance": 0.25 },
       "hpFactor": 1,
       "armorFactor": 0.4,
       "reward": { "xp": 1.1, "gold": 1.5 }
@@ -3033,7 +3033,7 @@
         "base": { "strength": 4, "dexterity": 8, "vitality": 3, "endurance": 3, "intellect": 2, "wisdom": 1, "perception": 6, "will": 2 },
         "growth": { "strength": 1.5, "dexterity": 2.5, "vitality": 2, "endurance": 1, "perception": 2, "will": 0.5 }
       },
-      "attack": { "name": "Pchnięcie nożem", "sound": "blade", "category": "physical", "scaling": "dexterity", "damageFactor": 0.62, "variance": 0.25 },
+      "attack": { "name": "Pchnięcie nożem", "sound": "blade", "fx": "ambush", "category": "physical", "scaling": "dexterity", "damageFactor": 0.62, "variance": 0.25 },
       "hpFactor": 0.8,
       "armorFactor": 0.25,
       "reward": { "xp": 1, "gold": 1.5 }
@@ -3048,7 +3048,7 @@
         "base": { "strength": 3, "dexterity": 6, "vitality": 3, "endurance": 2, "intellect": 2, "wisdom": 2, "perception": 7, "will": 2 },
         "growth": { "strength": 1, "dexterity": 2, "vitality": 2, "endurance": 1, "perception": 2.5, "will": 0.5 }
       },
-      "attack": { "name": "Bełt z kuszy", "sound": "arrow", "strike": "arrow", "category": "physical", "scaling": "dexterity", "damageFactor": 0.68, "variance": 0.2 },
+      "attack": { "name": "Bełt z kuszy", "sound": "arrow", "fx": "arrow", "strike": "arrow", "category": "physical", "scaling": "dexterity", "damageFactor": 0.68, "variance": 0.2 },
       "hpFactor": 0.7,
       "armorFactor": 0.15,
       "reward": { "xp": 1, "gold": 1.5 }
@@ -3063,7 +3063,7 @@
         "base": { "strength": 7, "dexterity": 5, "vitality": 6, "endurance": 4, "intellect": 2, "wisdom": 2, "perception": 5, "will": 5 },
         "growth": { "strength": 2.5, "dexterity": 1.5, "vitality": 3, "endurance": 1.5, "perception": 1, "will": 1 }
       },
-      "attack": { "name": "Upiorne szpony", "sound": "claw", "category": "physical", "scaling": "strength", "damageFactor": 0.6, "variance": 0.25 },
+      "attack": { "name": "Upiorne szpony", "sound": "claw", "fx": "claws", "fxTone": "shadow", "category": "physical", "scaling": "strength", "damageFactor": 0.6, "variance": 0.25 },
       "hpFactor": 1.9,
       "armorFactor": 0.3,
       "reward": { "xp": 1.5, "gold": 1.5 }
@@ -3078,7 +3078,7 @@
         "base": { "strength": 8, "dexterity": 5, "vitality": 8, "endurance": 6, "intellect": 5, "wisdom": 6, "perception": 6, "will": 7 },
         "growth": { "strength": 2.5, "dexterity": 1.5, "vitality": 3.5, "endurance": 2, "wisdom": 1, "perception": 1, "will": 1.5 }
       },
-      "attack": { "name": "Uderzenie kosturem", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.6, "variance": 0.2 },
+      "attack": { "name": "Uderzenie kosturem", "sound": "fist", "fx": "lash", "fxTone": "wood", "category": "physical", "scaling": "strength", "damageFactor": 0.6, "variance": 0.2 },
       "hpFactor": 1.8,
       "armorFactor": 0.5,
       "reward": { "xp": 2, "gold": 2 }
@@ -3093,7 +3093,7 @@
         "base": { "strength": 8, "dexterity": 4, "vitality": 7, "endurance": 6, "intellect": 2, "wisdom": 1, "perception": 3, "will": 4 },
         "growth": { "strength": 3, "dexterity": 0.5, "vitality": 3.5, "endurance": 3, "perception": 0.5, "will": 1.5 }
       },
-      "attack": { "name": "Cios toporem", "sound": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.68, "variance": 0.25 },
+      "attack": { "name": "Cios toporem", "sound": "blade", "fx": "smash", "fxTone": "iron", "category": "physical", "scaling": "strength", "damageFactor": 0.68, "variance": 0.25 },
       "hpFactor": 1.2,
       "armorFactor": 0.5,
       "reward": { "xp": 1.3, "gold": 2 }
@@ -3108,7 +3108,7 @@
         "base": { "strength": 3, "dexterity": 7, "vitality": 4, "endurance": 3, "intellect": 2, "wisdom": 2, "perception": 8, "will": 2 },
         "growth": { "strength": 1, "dexterity": 2.5, "vitality": 2.5, "endurance": 1, "perception": 3, "will": 0.5 }
       },
-      "attack": { "name": "Strzała z łuku", "sound": "arrow", "strike": "arrow", "category": "physical", "scaling": "dexterity", "damageFactor": 0.7, "variance": 0.2 },
+      "attack": { "name": "Strzała z łuku", "sound": "arrow", "fx": "arrow", "strike": "arrow", "category": "physical", "scaling": "dexterity", "damageFactor": 0.7, "variance": 0.2 },
       "hpFactor": 0.9,
       "armorFactor": 0.2,
       "reward": { "xp": 1.2, "gold": 2 }
@@ -3123,7 +3123,7 @@
         "base": { "strength": 4, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 2, "wisdom": 1, "perception": 6, "will": 2 },
         "growth": { "strength": 1.5, "dexterity": 3, "vitality": 2.5, "endurance": 1.5, "perception": 2, "will": 0.5 }
       },
-      "attack": { "name": "Cięcie nożem", "sound": "blade", "category": "physical", "scaling": "dexterity", "damageFactor": 0.66, "variance": 0.25 },
+      "attack": { "name": "Cięcie nożem", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "dexterity", "damageFactor": 0.66, "variance": 0.25 },
       "hpFactor": 1,
       "armorFactor": 0.3,
       "reward": { "xp": 1.2, "gold": 2 }
@@ -3138,7 +3138,7 @@
         "base": { "strength": 6, "dexterity": 5, "vitality": 5, "endurance": 5, "intellect": 2, "wisdom": 1, "perception": 4, "will": 3 },
         "growth": { "strength": 2, "dexterity": 1.5, "vitality": 3, "endurance": 2.5, "perception": 1, "will": 1 }
       },
-      "attack": { "name": "Cios kordem", "sound": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.64, "variance": 0.25 },
+      "attack": { "name": "Cios kordem", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.64, "variance": 0.25 },
       "hpFactor": 1.1,
       "armorFactor": 0.4,
       "reward": { "xp": 1.2, "gold": 2 }
@@ -3153,7 +3153,7 @@
         "base": { "strength": 5, "dexterity": 6, "vitality": 5, "endurance": 4, "intellect": 3, "wisdom": 2, "perception": 5, "will": 3 },
         "growth": { "strength": 1.5, "dexterity": 2, "vitality": 2.5, "endurance": 1.5, "perception": 1.5, "will": 1.5 }
       },
-      "attack": { "name": "Garnek ognia", "sound": "magic", "strike": "magic", "category": "physical", "scaling": "dexterity", "damageFactor": 0.6, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.25, "ticks": 3 } },
+      "attack": { "name": "Garnek ognia", "sound": "magic", "fx": "fireball", "strike": "magic", "category": "physical", "scaling": "dexterity", "damageFactor": 0.6, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.25, "ticks": 3 } },
       "hpFactor": 1,
       "armorFactor": 0.3,
       "resistances": { "fire": { "base": 20, "perLevel": 4 } },
@@ -3170,7 +3170,7 @@
         "base": { "strength": 4, "dexterity": 9, "vitality": 4, "endurance": 3, "intellect": 2, "wisdom": 1, "perception": 7, "will": 2 },
         "growth": { "strength": 1.5, "dexterity": 3.5, "vitality": 2.5, "endurance": 1, "perception": 2, "will": 0.5 }
       },
-      "attack": { "name": "Dwa noże", "sound": "blade", "category": "physical", "scaling": "dexterity", "damageFactor": 0.66, "variance": 0.3 },
+      "attack": { "name": "Dwa noże", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "dexterity", "damageFactor": 0.66, "variance": 0.3 },
       "hpFactor": 1,
       "armorFactor": 0.3,
       "reward": { "xp": 1.2, "gold": 2 }
@@ -3185,7 +3185,7 @@
         "base": { "strength": 7, "dexterity": 3, "vitality": 7, "endurance": 6, "intellect": 2, "wisdom": 2, "perception": 3, "will": 5 },
         "growth": { "strength": 2.5, "dexterity": 0.5, "vitality": 3.5, "endurance": 3, "perception": 0.5, "will": 1.5 }
       },
-      "attack": { "name": "Cios łopatą", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.68, "variance": 0.25 },
+      "attack": { "name": "Cios łopatą", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 0.68, "variance": 0.25 },
       "hpFactor": 1.2,
       "armorFactor": 0.5,
       "reward": { "xp": 1.3, "gold": 2 }
@@ -3200,7 +3200,7 @@
         "base": { "strength": 9, "dexterity": 3, "vitality": 9, "endurance": 8, "intellect": 1, "wisdom": 1, "perception": 3, "will": 5 },
         "growth": { "strength": 3.5, "dexterity": 0.5, "vitality": 4, "endurance": 3.5, "perception": 0.5, "will": 1.5 }
       },
-      "attack": { "name": "Ugryzienie wiekiem", "sound": "bite", "category": "physical", "scaling": "strength", "damageFactor": 0.85, "variance": 0.3 },
+      "attack": { "name": "Ugryzienie wiekiem", "sound": "bite", "fx": "maw", "fxTone": "wood", "category": "physical", "scaling": "strength", "damageFactor": 0.85, "variance": 0.3 },
       "hpFactor": 2.6,
       "armorFactor": 0.6,
       "reward": { "xp": 3, "gold": 4 }
@@ -3234,6 +3234,7 @@
       "attack": {
         "name": "Cios mieczem",
         "sound": "blade",
+        "fx": "blade",
         "category": "physical",
         "scaling": "strength",
         "damageFactor": 0.62,
@@ -3275,6 +3276,7 @@
       "attack": {
         "name": "Jadowite ukąszenie",
         "sound": "bite",
+        "fx": "venom-bite",
         "category": "physical",
         "scaling": "strength",
         "damageFactor": 0.55,
@@ -3328,6 +3330,7 @@
       "attack": {
         "name": "Ukąszenia",
         "sound": "bite",
+        "fx": "heads",
         "category": "physical",
         "scaling": "dexterity",
         "damageFactor": 0.45,

@@ -19,7 +19,9 @@
 //     and step aside when the next blow lands on the same card. A dodge is a
 //     side-step that leaves an afterimage, with the blow's swish through it;
 //     a heal rises in green sparks; a skill's light gathers on its user
-//     before its blow.
+//     before its blow. A creature strikes in its own kind of blow, one of
+//     sixty (creature-fx.js, 7.12.2026): bites, claws, horns, wings, a
+//     breath, a missile, something out of the sky or the ground.
 //   The camera: a critical blow, a blow that fells its target, a skill's own
 //     blow and a skill over a whole row draw it in for a moment while the
 //     arena's edges darken; the fight's last blow plays in slow motion, the
@@ -35,6 +37,7 @@ import { itemSprite, monsterSprite } from './art.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { birdFrames, boltArt, BONE_HAND, curve, FANGS, FLICKER, HARPOON, HOLY_SPEAR, ICE_LANCE, ICE_STAR, ORB_ARCS, SENTENCE_SWORD, SUN } from './skill-fx.js';
+import { creatureFx, creatureKind, creatureTone, TONES } from './creature-fx.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // At most so many specks at once in an arena, so a phone keeps up.
@@ -68,6 +71,9 @@ const KINDS = {
   // 961: the violet lightning of the Strzelec Burzy's line (skill-fx.js).
   storm: { glow: '#c9b7ff', specks: ['#ffffff', '#ece6ff', '#b9a8ff'] },
 };
+// A creature's blow lights its target in one of these or in a tone of the
+// creatures' own (creature-fx.js: blood, bone, wood, iron, gold…).
+const PALETTES = { ...KINDS, ...TONES };
 // 961: the shots that go on through their target into the next
 // (Przebijający strzał, Strzał w serce, Mistrzowski strzał; the fifth
 // forms' Kometa).
@@ -884,10 +890,16 @@ export function createFx(kit) {
     old.cancel();
   }
 
-  // What a blow is, for the strike and its impact.
-  function blow(event, actor, target, look, { killing = false, final = false } = {}) {
-    const kind = kindOf(actor, look);
-    const palette = KINDS[kind];
+  // The creatures' blows, each in its own kind (creature-fx.js).
+  const creatures = creatureFx({ fx, stage, animate, track, later, pace, run, motion, playSound, specks, flare, ring, tint, quake, slashArc, pierce, bolts, boxOf, centerOf, pictureOf, reachOf, fireball, swing });
+
+  // What a blow is, for the strike and its impact. A creature's blow plays
+  // in its own kind (`creature`; Weles's in its shape's, `fx`) and lights
+  // its target in its tone.
+  function blow(event, actor, target, look, { killing = false, final = false, fx: shape = null } = {}) {
+    const creature = look ? null : creatureKind(actor, shape);
+    const kind = creature ? creatureTone(actor, creature, PALETTES) : kindOf(actor, look);
+    const palette = PALETTES[kind];
     const glow = look?.color && (kind === 'physical' || kind === 'arcane') ? look.color : palette.glow;
     const strong = event.kind === 'crit';
     const heavy = strong || killing || look?.impact === 'heavy' || Boolean(look?.big) || (event.damage ?? 0) >= 0.5 * (target?.maxHp ?? Infinity);
@@ -896,7 +908,7 @@ export function createFx(kit) {
     // The moment stops for a few frames as the blow lands (none for a miss,
     // a sweep's blows or with the animations off).
     const stop = motion() && !missed && !event.sweep ? (strong || killing ? 85 : heavy ? 65 : 45) : 0;
-    return { event, actor, target, look, kind, palette, glow, strong, heavy, melee, missed, killing, final, stop };
+    return { event, actor, target, look, kind, palette, glow, strong, heavy, melee, missed, killing, final, stop, creature };
   }
 
   // A blow lands: everything that happens on its target.
@@ -912,15 +924,20 @@ export function createFx(kit) {
     tint(card, strong ? '#ffffff' : glow, strong ? 0.9 : 0.62, strong ? 380 : 300);
     rim(card, strong ? '#ffe08a' : glow);
     if (strong) blink(card);
-    if (blow.melee) {
-      if (!motion()) cut(point, glow, strong);
-      else if (blow.swing?.thrust) pierce(point, blow.swing.along, glow, strong, card);
-      else slashArc(point, angle, glow, strong, card, blow.swing?.along ?? null);
+    // A creature's blow leaves what its kind leaves (with the animations
+    // off, the calm look below).
+    if (blow.creature && motion()) creatures.impact(blow, card, point, angle, cards.get(blow.actor?.id)?.card);
+    else {
+      if (blow.melee) {
+        if (!motion()) cut(point, glow, strong);
+        else if (blow.swing?.thrust) pierce(point, blow.swing.along, glow, strong, card);
+        else slashArc(point, angle, glow, strong, card, blow.swing?.along ?? null);
+      }
+      // A skill with its own impact (skill-fx.js) keeps it; any other spell
+      // bursts in its element.
+      // (960: a sweep whose cast has already struck each foe only lights them.)
+      if (!blow.melee && kind !== 'physical' && !look?.impact && !look?.struck) elementBurst(blow, point, card);
     }
-    // A skill with its own impact (skill-fx.js) keeps it; any other spell
-    // bursts in its element.
-    // (960: a sweep whose cast has already struck each foe only lights them.)
-    if (!blow.melee && kind !== 'physical' && !look?.impact && !look?.struck) elementBurst(blow, point, card);
     if (strong) critStamp(card, point);
     // The camera: in and staying for the fight's last blow, a short zoom for
     // a critical blow, a felling one or a skill's own.
@@ -935,13 +952,15 @@ export function createFx(kit) {
     const react = () => {
       if (id !== run()) return;
       if (blow.final && motion()) kit.setDilation(SLOW_FALL);
-      impactSpecks(blow, point, angle);
+      if (!blow.creature) impactSpecks(blow, point, angle);
       if (look?.impact && motion()) {
         specks.burst({ x: point.x, y: point.y, count: 10, colors: [look.color, '#ffffff'], angle, spread: 1.4, speed: [90, 210], life: [300, 560], size: [1.2, 2.4], shape: kind === 'fire' ? 'ember' : 'spark', drag: 3, gravity: kind === 'fire' ? -60 : 120 });
       }
       // 961: a harpoon's hit yanks its target toward the archer instead.
+      // (A creature's blow may throw its target harder or another way: a
+      // charge, a gust, a wave; creature-fx.js `push`.)
       if (blow.yank && motion()) blow.yank(card);
-      else knock(card, angle, strong ? 14 : heavy ? 10 : 6);
+      else knock(card, blow.push?.angle ?? angle, (strong ? 14 : heavy ? 10 : 6) * (blow.push?.power ?? 1));
       if (heavy) quake(strong || blow.killing ? QUAKE : 4);
     };
     if (blow.stop) later(blow.stop).then(react);
@@ -1535,6 +1554,10 @@ export function createFx(kit) {
     const settle = async () => {
       if (stop) await later(stop);
     };
+    // A creature strikes in its own kind (creature-fx.js); with the
+    // animations off it keeps the calm moves below.
+    const creature = style.blow?.creature;
+    if (creature && motion() && !style.orb && !style.teleport) return creatures.strike(creature, { actor, target, from, to, onImpact, settle, id, blow: style.blow });
     // 961: a wolf leaps at its foe and bites; a bird dives at it out of the
     // sky; the ball of lightning over the archer strikes; a shot that went
     // on through its last target flies on into this one.
@@ -2591,6 +2614,7 @@ export function createFx(kit) {
 
   function cancel() {
     shotFrom = null;
+    creatures.reset();
     specks.clear();
     lastNumber.clear();
     showing.clear();

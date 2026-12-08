@@ -2395,6 +2395,11 @@
       "id": "0.6.55",
       "title": "Wersja 0.6.55",
       "body": "- Zakup Punktów Systemu w aplikacji ze Sklepu Play, przerwany na przykład utratą internetu albo zamknięciem aplikacji, trafia do gry przy następnym uruchomieniu gry albo powrocie do niej, a nie dopiero po wejściu na stronę „Kup Punkty Systemu”."
+    },
+    {
+      "id": "0.6.56",
+      "title": "Wersja 0.6.56",
+      "body": "- Stwory atakują w walce na 60 różnych sposobów zamiast kilku powtarzających się: kąsają kłami, gryzą, żądlą, drapią pazurami, dziobią, pikują z góry, szarżują, tratują, oplatają mackami, tną mieczem, strzelają z łuku, zieją ogniem i mrozem, plują, wyją, rzucają klątwy, razią piorunami, wyskakują spod ziemi i wiele więcej.\n- Każdy stwór, boss świata i przeciwnik ze zdarzeń atakuje tak, jak pasuje do tego, czym jest, a cios świeci w kolorze jego żywiołu.\n- Weles przy każdej zmianie postaci atakuje jak nowa postać: wąż kąsa, niedźwiedź drapie, a rogaty starzec oplata pnączami.\n- Animacje ciosów widać z włączonymi „Animacjami” w Ustawieniach."
     }
   ]
 }

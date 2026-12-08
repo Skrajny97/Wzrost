@@ -1912,6 +1912,10 @@
     "0.6.55": {
       "title": "Version 0.6.55",
       "body": "- A System Points purchase in the app from Google Play that was cut off, for example by a lost connection or the app closing, reaches the game the next time you start the game or come back to it, not only when you open the “Buy System Points” page."
+    },
+    "0.6.56": {
+      "title": "Version 0.6.56",
+      "body": "- Creatures attack in a fight in 60 different ways instead of a few repeating ones: they bite with fangs, gnaw, sting, rake with claws, peck, dive from above, charge, trample, wrap with tentacles, slash with swords, shoot arrows, breathe fire and frost, spit, howl, cast curses, strike with lightning, burst out from under the ground and much more.\n- Every creature, world boss and foe of an event attacks as suits what it is, and the blow glows in the colour of its element.\n- At every change of shape Weles attacks as the new shape: the snake bites, the bear claws, and the horned old man binds with vines.\n- You see the blows' animations with “Animations” on in the Settings."
     }
   }
 }

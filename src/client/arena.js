@@ -441,6 +441,10 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
     entry.card.classList.remove('unit--shielded');
   }
 
+  // Weles's shape (a skill's `fx`, combat.js): its blows play in that
+  // shape's kind (creature-fx.js) until it takes the next.
+  const shapes = new Map(); // creature id → its shape's kind of blow
+
   // A guard's armour shows in the status line until it fades; the line is
   // short, so it fits a narrow card (the skill's name was called out over it).
   const guards = new Map(); // unit id → the text it shows
@@ -622,6 +626,7 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
     };
 
     if (event.kind === 'skill') {
+      if (event.fx) shapes.set(event.actor, event.fx);
       // A skill wakes: a sweep's wave over the foes, or an aura on its user.
       if (!event.targets) skills.status(event.actor, event.skillName);
       if (event.shield !== undefined) shieldUp(event);
@@ -748,7 +753,7 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
         // the sweep's look has just crossed (sweepOf); any other blow comes
         // at the summon as a blow of its own.
         const look = event.sweep && event.skill ? lookOf(event) : null;
-        const blow = fxs.blow(event, actor, decoy.unit, look);
+        const blow = fxs.blow(event, actor, decoy.unit, look, { fx: shapes.get(actor?.id) });
         const impact = () => {
           playHit(actor.sound, false);
           summonState(event);
@@ -786,7 +791,7 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
     const style = look ? { color: look.color, big: look.big, glow: look.glow, teleport: look.teleport, orb: look.orb } : {};
     // The blow: its kind, whether it fells its target and whether it ends
     // the fight (that one plays in slow motion).
-    const blow = MOVES.has(event.kind) && target ? fxs.blow(event, actor, target, look, endingOf(event)) : null;
+    const blow = MOVES.has(event.kind) && target ? fxs.blow(event, actor, target, look, { ...endingOf(event), fx: shapes.get(actor?.id) }) : null;
     if (blow) style.blow = blow;
     const land = async (onImpact) => {
       if (event.sweep) {
@@ -959,6 +964,7 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
       setDown(event.target, true);
       fallen(event.target, true);
     }
+    if (event.kind === 'skill' && event.fx) shapes.set(event.actor, event.fx);
     if (event.kind === 'skill' && !event.targets) cards.get(event.actor).status.textContent = event.skillName;
     if (event.kind === 'skill' && !event.targets && lookOf(event).cast === 'shield') cards.get(event.actor).card.classList.add('unit--shielded');
     if (event.kind === 'skill' && !event.targets && lookOf(event).stance) cards.get(event.actor).card.classList.add(lookOf(event).stance);
@@ -988,6 +994,7 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
     held.clear();
     shields.clear();
     guards.clear();
+    shapes.clear();
     for (const owner of new Set([...summoned.values()].map((decoy) => decoy.owner))) summonRemove(owner, true);
     index = 0;
     log.replaceChildren();
