@@ -572,6 +572,9 @@ describe('sound', () => {
 
   test('item cards tell the damage, armour and stats the fight and the stats screen count', () => {
     const wrong = [];
+    // The affix "Pancerz" keeps its own number on the card, and the rules
+    // of a fight count it armorAffixWeight times (1572, 0.6.65).
+    const affixArmor = content.balance.combat.armorAffixWeight ?? 1;
     for (let index = 0; index < 300; index++) {
       const rng = createRng(`item:${index}`);
       const { character, equipped } = someCharacter(rng);
@@ -583,7 +586,7 @@ describe('sound', () => {
         if (worn.damage && !lines[0].includes(`${worn.damage.min}–${worn.damage.max}`)) wrong.push(`${item.base}: ${lines[0]}`);
         armour += worn.armor ?? 0;
         for (const { stat, value } of [...(worn.implicit ? [worn.implicit] : []), ...worn.affixes]) {
-          if (stat === 'armor') armour += value;
+          if (stat === 'armor') armour += value * affixArmor;
           if (!lines.some((line) => line.endsWith(`+${value}`))) wrong.push(`${item.base}: ${stat} +${value} not on the card`);
         }
       }
