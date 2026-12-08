@@ -109,6 +109,8 @@ export const ICONS = {
   ],
   // A phone with an arrow into it: install as an app.
   install: [['rect', { x: 6, y: 2.5, width: 12, height: 19, rx: 2 }], path('M12 6.5v8M8.8 11.5l3.2 3.2 3.2-3.2'), path('M10.5 18.5h3')],
+  // A shopping bag with a play sign: the game in the Sklep Play.
+  'store-play': [path('M4.5 8.5h15l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.2a1.5 1.5 0 0 1-1.5-1.3z'), path('M9 8.5V7a3 3 0 0 1 6 0v1.5'), path('M10.5 12.2v5.6l4.6-2.8z')],
 
   // Camp resources (gold has the coin)
   logs: [circle(7.5, 16, 3.5), circle(16.5, 16, 3.5), circle(12, 8.5, 3.5), circle(12, 8.5, 1), circle(7.5, 16, 1), circle(16.5, 16, 1)],

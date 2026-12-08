@@ -551,7 +551,7 @@ Zmiany poniżej wynikają z kolejnych wiadomości autora. Najważniejsze: grę m
 
 ### Instalacja jako aplikacja
 
-1. **Przycisk „Zainstaluj jako aplikację”.** Autor uznał go za priorytet. Ekran startowy ma go pod nazwą gry, z podpisem „Gra otworzy się z ikony na ekranie głównym, na pełnym ekranie.”, a ten sam przycisk jest w Ustawieniach. Co robi:
+1. **Przycisk „Zainstaluj jako aplikację”.** Autor uznał go za priorytet. Ekran startowy ma go pod nazwą gry, z podpisem „Gra otworzy się z ikony na ekranie głównym, na pełnym ekranie.”, a ten sam przycisk jest w Ustawieniach. *Od 0.6.58 (8.12.2026) na Androidzie i na komputerze jest tu „Pobierz ze Sklepu Play”, a ten przycisk został tylko na iPhonie: zob. „Sklep Play w grze w przeglądarce”.* Co robi:
    - W Chrome, Edge i Samsung Internet na Androidzie otwiera systemowe okno instalacji (`beforeinstallprompt`).
    - Safari na iPhonie nie pozwala stronie zainstalować się samej. Tam przycisk pokazuje trzy kroki: „Udostępnij”, „Do ekranu początkowego”, „Dodaj”.
    - Gdy przeglądarka nie ma jeszcze gotowego okna, przycisk pokazuje kroki z menu przeglądarki. Chrome daje okno po ok. 30 sekundach na stronie i jednym dotknięciu.
@@ -3383,6 +3383,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Warsztat podsuwa najpierw wzór broni formy, np. Nekromancie kostur, a nie sztylet Cienia.
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
+
+## Sklep Play w grze w przeglądarce: „Pobierz ze Sklepu Play” (8.12.2026, od 0.6.58)
+
+Autor: „Gra jest już w sklepie Play, trzeba by było podpiąć ją pod grę w przeglądarce na zasadzie ikonki i zmienić zainstaluj jako aplikację na właśnie "Pobierz ze Sklepu Play"”.
+
+1. **Przycisk.** Na ekranie logowania i w Ustawieniach zamiast „Zainstaluj jako aplikację” jest „Pobierz ze Sklepu Play” z ikonką: torbą z trójkątem „play” (`store-play` w `src/client/icons.js`). To link do strony gry w Sklepie Play (`https://play.google.com/store/apps/details?id=com.insightrpg.app`). Na Androidzie otwiera aplikację Sklep Play, a na komputerze stronę sklepu w nowej karcie. Podpis na ekranie logowania: „Aplikacja na Androida: to samo konto i ten sam postęp co w przeglądarce.” Po angielsku przycisk to „Get it on Google Play”.
+2. **iPhone. Brakujący szczegół, rozstrzygnięty najprościej.** Na iPhonie nie ma Sklepu Play, więc tam zostaje „Zainstaluj jako aplikację” z instrukcją dodania gry do ekranu początkowego, jak dotąd (zob. „Instalacja jako aplikacja”). Powiadomienia na iPhonie i tak działają tylko w grze dodanej do ekranu.
+3. **Ikonka gry, nie znak Google.** Ikonka jest narysowana dla gry, w stylu pozostałych ikon. Logo Google Play nie trafiło do przycisku, bo znaku Google nie wolno przerabiać, a przycisk zostaje w wyglądzie gry.
+4. **W aplikacji przycisku nie ma.** Aplikacja ze Sklepu Play działa w oknie bez paska przeglądarki i otwiera grę z nazwą swojego pakietu jako źródłem (`android-app://com.insightrpg.app`). Chrome otwarty z linku w innej aplikacji, np. w Discordzie, ma tam nazwę tamtej aplikacji, więc przycisk zostaje.
+5. **Wersja z przeglądarki na Androidzie.** Chrome nie proponuje już własnego paska instalacji wersji z przeglądarki (`beforeinstallprompt` zatrzymany), bo przycisk prowadzi do Sklepu Play. Gra wcześniej dodana do ekranu głównego działa dalej jak dotąd.
+6. **Pytanie autora: czy przy każdym wdrożeniu trzeba wrzucać nowy plik do Play Console?** Nie. Aplikacja (paczka z PWABuilder, Trusted Web Activity) otwiera grę z insightrpg.com, więc każde wdrożenie trafia do niej od razu. Nowy plik trzeba wrzucić tylko wtedy, gdy zmienia się sama aplikacja (ikona, nazwa, ekran startowy) albo gdy Google wymaga w pliku nowszej wersji Androida (zwykle raz w roku, a Play Console o tym przypomina).
 
 ## Arena na prawdziwych statystykach (1495–1498 A, 8.12.2026, od 0.6.57)
 

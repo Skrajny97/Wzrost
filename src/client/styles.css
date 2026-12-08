@@ -2068,7 +2068,7 @@ a.segmented-option {
   margin: 0;
 }
 
-/* "Zainstaluj jako aplikację" (install.js) */
+/* "Pobierz ze Sklepu Play", on an iPhone "Zainstaluj jako aplikację" (install.js) */
 
 #install-slot:empty {
   display: none;
