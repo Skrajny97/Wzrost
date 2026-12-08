@@ -1,0 +1,14 @@
+{
+  "id": "companion-horse",
+  "tool": "pixellab generate-image-v2",
+  "description": "a sturdy dapple grey riding horse for travelling companions, a light silver-grey coat with darker grey dapples on the body, a darker grey head and lower legs, a long dark grey mane and tail, a plain brown leather saddle with stirrups over a dark green saddle cloth with a thin brass edge, a rolled grey blanket tied behind the saddle and a small leather saddlebag, a leather bridle with reins, standing calmly, seen exactly from the side in profile facing right, full body from the ears to the hooves, all four legs visible, the creature alone, no ground, no background",
+  "style": "art/references/mounts/horse.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
