@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Towarzysze na koniach (1559–1569, 8.12.2026)
+
+Prośba autora: „Do tego trzeba dorobić towarzyszom sprite'y jazdy na wierzchowcach - na innym koniu niż te dostępne, każdy towarzysz na takim samym i jadą na nim odkąd pierwszego wierzchowca gracz kupuje, chodzi o kwestie efektu wizualnego, nic to nie zmienia. Po prostu kiedy gracz kupuje wierzchowca to towarzysze idą za nim, a powinni jechać na swoich koniach” (8.12.2026).
+
+1. **Kiedy jadą.** Od pierwszego wierzchowca ze Stajni (postać ma `mount`) towarzysze, którzy idą z postacią, jadą za nią na koniu towarzyszy, a nie pieszo. Brakujący szczegół: zawsze na tym samym koniu towarzyszy, bez względu na to, którego wierzchowca albo który jego wygląd ze Sklepu Systemu ma postać. To tylko wygląd: nic w grze się przez to nie zmienia.
+2. **Koń towarzyszy.** Jeden koń dla wszystkich, inny niż konie ze Stajni: siwy w jabłka, z brązowym siodłem na zielonym czapraku, zwiniętym kocem i jukami. PixelLab Pro rysuje go tak jak Renifera (`companion-horse` w grupie `winter` w `art/prompts.json`, koń ze Stajni jako obrazek stylu), na płótnie 128 × 112, jedno wywołanie, cztery wersje. Wszystkie cztery przeszły przegląd i trafiły na stronę ocen (1559), obok konia ze Stajni.
+3. **Jeźdźcy.** Dziesięciu towarzyszy (pięć klas, kobieta i mężczyzna) PixelLab rysuje tak jak jeźdźców piątych form: z samego portretu towarzysza (`src/client/art/companion-portraits/<id>.png`), bez obrazka stylu, na płótnie 72 × 108, jedno wywołanie (cztery wersje) na towarzysza (`rider-companion-<id>` w `art/prompts.json`). Bez broni w dłoniach (łuki i kołczany zostają na plecach), z jednym butem i krótkimi wodzami. W pierwszym wywołaniu u Łucznika, Kleryka (kobieta) i obojga Cieni przeszła przegląd najwyżej jedna wersja: reszta miała drugą nogę albo strzemię pod butem. Ich opisy mówią teraz, że dalsza noga jest dokładnie za bliższą i że nie ma strzemienia, i każde z nich dostało drugie wywołanie. Na stronie ocen są dwie najlepsze wersje każdego towarzysza obok jego portretu (1560–1569); żadna nie ma odstających pikseli. Towarzysze mają stały wygląd, więc ich jeźdźcy nie potrzebują odcieni skóry.
+4. **Dalej, po wyborze autora:** kłus konia towarzyszy (osiem klatek, tak jak konie ze Stajni) i miejsce siodła w każdej klatce, jeźdźcy na dużym płótnie jeźdźca (96 × 104, siodło w (42, 67)) i film z jazdą do oceny. Dopiero potem kod: `companionWalker` w `src/client/scenes.js` dostanie konia towarzyszy, gdy postać ma wierzchowca, a `ride()` weźmie jeźdźca towarzysza.
+
 ## Emotki w czacie (8.12.2026, od 0.6.60)
 
 Zgłoszenie autora: „Niektóre emotikony w czacie powodują wysyłanie jednocześnie emotikony symbolu męskiej płci” (8.12.2026). Brakujący szczegół: jak czat ma traktować emotki złożone z kilku.
@@ -3393,6 +3402,7 @@ Zgłoszenie autora: „Niektóre emotikony w czacie powodują wysyłanie jednocz
 3. **Licznik znaków** (`src/client/chat-length.js`) liczy tak jak serwer, łącznik też: 🤷‍♂️ to 4 z 500 znaków wiadomości (ręce, łącznik, ♂ i znak wyglądu). Starsza przeglądarka, która nie zna wzorca emotek, usuwa w liczniku każdy łącznik, więc przy takiej emotce pokazuje znak mniej niż serwer. Licznik tylko pokazuje, a o długości decyduje serwer.
 4. **Nazwy talii** (`src/server/cards.js`, `deckName`) zostają jak były: niewidoczne znaki, także łącznik, znikają. Nazwa ma najwyżej 16 znaków i jest przycinana, więc łącznik mógłby zostać na jej końcu sam.
 5. **Testy** (`test/chat-delete.test.js`): siedem emotek złożonych (z odcieniami skóry, rodzina, tęczowa flaga, płonące serce) przechodzi przez czat w całości, a licznik liczy je jak serwer; łącznik przy literach i na końcu znika; słowo rozdzielone łącznikiem filtr dalej zamienia na gwiazdki; wiadomość z samych 🤷‍♂️ mieści się co do znaku w 500.
+6. **Wdrożenie.** Za pierwszym razem 0.6.60 nie przeszła na grę testu tłumaczeń (`test/i18n.test.js`): nowa notka w `data/en/news.json` nie miała skrótu polskiego tekstu w `data/en/sources.json`. Skróty dopisał `node tools/i18n-check.mjs --stamp`, a 0.6.60 poszła na grę jeszcze raz z tą samą wersją, bo wcześniej do gry nie trafiła.
 
 ## Porządki po starych wyprawach drużyn i po Jubilerstwie (8.12.2026, od 0.6.59)
 
