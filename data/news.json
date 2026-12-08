@@ -2425,6 +2425,11 @@
       "id": "0.6.62",
       "title": "Wersja 0.6.62",
       "body": "- Targowisko: rzecz, która wróciła z Twojej oferty bez kupca albo z wycofanej oferty, ma w „Do odebrania” przycisk „Wystaw ponownie”. Wystawia ją od razu, bez odbierania do plecaka, z ceną wywoławczą, „Kup teraz” i czasem licytacji z poprzedniej oferty. Każdą z tych liczb możesz zmienić."
+    },
+    {
+      "id": "0.6.63",
+      "title": "Wersja 0.6.63",
+      "body": "- Postać na wierzchowcu jest teraz tej samej wielkości co towarzysze i piesi obok. Dotąd część wyglądów jechała wyraźnie za duża. Rumak, Tygrys szablozębny i Renifer są trochę mniejsze, w proporcji do jeźdźca."
     }
   ]
 }

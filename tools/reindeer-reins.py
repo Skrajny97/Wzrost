@@ -17,11 +17,13 @@
 #   rider's own picture, its box in walk.rider) each get a strap from the
 #   bit, in the colours of that end, drawn on the screen's pixels (the
 #   sheet's size times its scale, the size the scene shows it at) where the
-#   rider stands in each frame, so the straps meet the rider's to the pixel.
+#   rider stands in each frame, at its own scale (walk.rider.scales), so the
+#   straps meet the rider's to the pixel.
 #
 # Writes the pictures under src/client/; with --check, the trot with the
 # reins and each rider over them, frame by frame, into OUT_DIR.
 import json
+import math
 import os
 import sys
 
@@ -47,6 +49,23 @@ def line(x0, y0, x1, y1):
         if e2 <= dx:
             err += dx
             y0 += sy
+
+
+def js_round(value):
+    # Math.round, as scenes.js rounds: halves up.
+    return math.floor(value + 0.5)
+
+
+def placed(walk, look, box):
+    # The rider as scenes.js ride() draws it: its picture's size at its scale
+    # (walk.rider.scales), and the point of it put on the saddle (its seat
+    # less its nudge on the reindeer, both at that scale).
+    factor = walk['rider'].get('scales', {}).get(look, 1)
+    rw, rh = round(box['width'] * factor), round(box['height'] * factor)
+    nudge_x, nudge_y = walk['rider'].get('nudge', {}).get(look, {}).get('reindeer', [0, 0])
+    anchor_x = box['seat'][0] * rw / box['width'] - nudge_x * factor
+    anchor_y = box['seat'][1] * rh / box['height'] - nudge_y * factor
+    return rw, rh, anchor_x, anchor_y
 
 
 def strand_end(rider, x, y):
@@ -92,20 +111,20 @@ def main():
     large = walk['rider'].get('large', {})
     for look, ends in reins['riders'].items():
         box = large if look in large.get('ids', []) else walk['rider']
-        seat_x, seat_y = box['seat']
-        nudge_x, nudge_y = walk['rider'].get('nudge', {}).get(look, {}).get('reindeer', [0, 0])
+        rw, rh, anchor_x, anchor_y = placed(walk, look, box)
         rider = Image.open(os.path.join(CLIENT, 'art', 'riders', look + '.png')).convert('RGBA')
         sheet = Image.new('RGBA', (ws * frames, hs), (0, 0, 0, 0))
         spx = sheet.load()
         for f in range(frames):
             fx, fy = round(trot['seats'][f][0] * scale), round(trot['seats'][f][1] * scale)
-            left, top = fx - seat_x + nudge_x, fy - seat_y + nudge_y
+            left, top = js_round(fx - anchor_x), js_round(fy - anchor_y)
             # The bit: the pixel of the common reins' end as the scene shows it.
             bx, by = reins['bits'][f]
             bit = (int((bx + 0.5) * sx_scale), int((by + 0.5) * sy_scale))
             for end_x, end_y in ends:
                 end_top, colours = strand_end(rider, end_x, end_y)
-                start = (left + end_x, top + end_top)
+                # The end's pixel in the picture as the scene scales it.
+                start = (left + math.floor((end_x + 0.5) * rw / box['width']), top + math.floor((end_top + 0.5) * rh / box['height']))
                 for x, y in line(start[0], start[1], bit[0], bit[1]):
                     if not (0 <= x < ws and 0 <= y < hs - 1):
                         continue
@@ -132,15 +151,15 @@ def check(walk, trot, reins, out_dir):
         box = large if look in large.get('ids', []) else walk['rider']
         own = look in reins['riders']
         layer = Image.open(os.path.join(CLIENT, reins['file'][:-4] + '-' + look + '.png' if own else reins['file'])).convert('RGBA').resize((ws * frames, hs), Image.NEAREST)
-        rider = Image.open(os.path.join(CLIENT, 'art', 'riders', look + '.png')).convert('RGBA')
-        nudge_x, nudge_y = walk['rider'].get('nudge', {}).get(look, {}).get('reindeer', [0, 0])
+        rw, rh, anchor_x, anchor_y = placed(walk, look, box)
+        rider = Image.open(os.path.join(CLIENT, 'art', 'riders', look + '.png')).convert('RGBA').resize((rw, rh), Image.NEAREST)
         row = Image.new('RGBA', (ws * frames, hs + 40), (226, 222, 212, 255))
         for f in range(frames):
             frame = Image.new('RGBA', (ws, hs + 40), (226, 222, 212, 255))
             frame.alpha_composite(sheet.crop((f * ws, 0, (f + 1) * ws, hs)), (0, 40))
             frame.alpha_composite(layer.crop((f * ws, 0, (f + 1) * ws, hs)), (0, 40))
             fx, fy = round(trot['seats'][f][0] * scale), round(trot['seats'][f][1] * scale)
-            frame.alpha_composite(rider, (fx - box['seat'][0] + nudge_x, 40 + fy - box['seat'][1] + nudge_y))
+            frame.alpha_composite(rider, (js_round(fx - anchor_x), 40 + js_round(fy - anchor_y)))
             row.alpha_composite(frame, (f * ws, 0))
         row.resize((row.width * 2, row.height * 2), Image.NEAREST).save(os.path.join(out_dir, look + '.png'))
 

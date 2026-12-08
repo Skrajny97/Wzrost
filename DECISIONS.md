@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wielkość jeźdźców (1571 B, 8.12.2026, od 0.6.63)
+
+Autor przy filmie 1570: „skalowanie postaci gracza jest trochę bezsensowne, trzeba to policzyć tak by się zgadzało perspektywicznie i wyglądało dobrze, przejrzyj sprite'y jazdy konnej”.
+
+1. **Jeździec wielkości człowieka.** Dotąd każdy jeździec miał w scenie taką wielkość, w jakiej go narysowano. Podstawowe wyglądy i część kolejnych form mają duże głowy, więc postać wychodziła większa od towarzyszy. Każdy wygląd z jeźdźcem (180) ma teraz własną skalę (`walk.rider.scales` w `data/animations.json`), zmierzoną po wielkości głowy, wysokości oczu i długości nóg względem jeźdźców towarzyszy, więc postać jest w siodle tego samego wzrostu co towarzysze i piesi obok. `ride` w `src/client/scenes.js` rysuje obrazek jeźdźca w jego skali, a punkt siodła i przesunięcie (`nudge`) razem z nim. Wygląd bez skali zostaje w swojej wielkości, a test w `test/client.test.js` pilnuje, żeby każdy wygląd z jeźdźcem miał skalę.
+2. **Kuc.** Piesi obok jeźdźca na Kucu idą w tej samej skali co przy innych wierzchowcach (0,7), bez osobnego `afoot` 0,85 z 1081 B: powiększenie było potrzebne tylko przy za dużych jeźdźcach.
+3. **Wierzchowce (wybór autora: B).** Rumak ma skalę 1,0, a Tygrys szablozębny i Renifer 0,95 (dotąd wszystkie trzy 1,1). Siodło jest wtedy mniej więcej na wysokości oczu stojącego człowieka (u Konia wierzchowego na wysokości ramion). Kuc i Koń wierzchowy bez zmian. W A te trzy wierzchowce zostałyby w skali 1,1, z siodłem wyżej niż czubek głowy stojącego człowieka.
+4. **Wodze Renifera** sięgają rąk mniejszych jeźdźców: `hands` [22, −8], a `tools/reindeer-reins.py` liczy końce wodzy w skali jeźdźca, tak jak `ride`.
+
 ## „Wystaw ponownie” na Targowisku (8.12.2026, od 0.6.62)
 
 Pomysł gracza (poz. 50) z Discorda, który autor przekazał 7.12.2026: „wystaw ponownie” przy rzeczy, która wróciła z Targowiska, z tą samą ceną, którą można zmienić. Brakujące szczegóły rozstrzygnięte najprostszym rozwiązaniem:

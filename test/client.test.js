@@ -417,6 +417,22 @@ test("every mount's trot has its sheet, a saddle in each frame and the rider's s
   }
 });
 
+// Every rider is drawn at its own scale (walk.rider.scales, scenes.js ride),
+// so that each look sits on its mount as big as a person beside it: a scale
+// for every look that has a rider, and none for a look that has none.
+test('every rider look has its scale to a person beside it', () => {
+  const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
+  const appearances = data('appearances').map((look) => look.id);
+  const outfits = data('cosmetics').items.filter((item) => item.kind === 'outfit').map((item) => ({ id: item.look }));
+  const riders = [...data('classes'), ...data('evolutions').evolutions, ...outfits].flatMap((owner) => appearances.map((look) => `${owner.id}-${look}`));
+  const scales = data('animations').walk.rider.scales;
+  for (const look of riders) {
+    assert.equal(typeof scales[look], 'number', `${look}: no scale in walk.rider.scales`);
+    assert.ok(scales[look] >= 0.75 && scales[look] <= 1.15, `${look}: scale ${scales[look]}`);
+  }
+  assert.deepEqual(Object.keys(scales).filter((look) => !riders.includes(look)), []);
+});
+
 // The Renifer's reins, a layer over its trot (tools/reindeer-reins.py): the
 // common ones on the sheet's own pixels, a rider's own on the screen's (the
 // sheet times its scale), one for every rider that holds reins of its own.

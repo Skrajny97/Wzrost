@@ -1936,6 +1936,10 @@
     "0.6.62": {
       "title": "Version 0.6.62",
       "body": "- Market: goods that came back from your offer without a buyer, or from an offer you withdrew, have a “List again” button in “To collect”. It lists them at once, without collecting them into your bag, with the starting price, “Buy now” and auction time of the previous offer. You can change each of these numbers."
+    },
+    "0.6.63": {
+      "title": "Version 0.6.63",
+      "body": "- Your character on a mount is now the same size as the companions and the people on foot beside it. Until now some looks rode clearly too big. The Steed, the Sabre-Toothed Tiger and the Reindeer are a little smaller, in proportion to the rider."
     }
   }
 }

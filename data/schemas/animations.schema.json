@@ -97,6 +97,12 @@
               "description": "Przesunięcie jeźdźca na jednym wierzchowcu w pikselach [x, y] (x > 0 w prawo, y < 0 w górę), po wyglądzie jeźdźca i id kłusa w walk.mounts, gdy na tym jednym siedzi źle, a na pozostałych dobrze.",
               "propertyNames": { "pattern": "^[a-z]+(-[a-z]+)*$" },
               "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/definitions/point" } }
+            },
+            "scales": {
+              "type": "object",
+              "description": "Wielkość jeźdźca po wyglądzie (1571): mnożnik, z którym każdy jeździec ma w siodle ten sam wzrost człowieka, bez względu na to, ile miejsca zajmuje na swoim obrazku; wierzchowce różnią się między sobą skalą (scale w walk.mounts).",
+              "propertyNames": { "pattern": "^[a-z]+(-[a-z]+)*$" },
+              "additionalProperties": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 }
             }
           }
         },

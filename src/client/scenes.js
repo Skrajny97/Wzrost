@@ -335,8 +335,8 @@ function companion(figure, { walk, foot, ride: riding }, box) {
 // the mount or the look has no pictures. A mount's look from the Sklep
 // Systemu (the Tygrys szablozębny) trots in its place, by its own key in
 // walk.mounts, once that is drawn; till then the mount itself does.
-// Those on foot beside a rider: at this scale (659 B), or at the mount's
-// own `afoot` (1081 B, the pony).
+// Those on foot beside a rider: at this scale (659 B), or at a mount's own
+// `afoot` when it has one.
 const AFOOT = 0.7;
 
 function ride(walk, character) {
@@ -347,17 +347,26 @@ function ride(walk, character) {
   const { file, box, look } = rider;
   // A mount drawn small beside the rider stands bigger (`scale`, the pony:
   // the author, „kuc jest za mały albo postacie za duże”), its saddle with
-  // it; the rider keeps its own size.
+  // it; the rider has a scale of its own (below).
   const scale = trot.scale ?? 1;
   const width = Math.round(trot.width * scale);
   const height = Math.round(trot.height * scale);
   const seats = trot.seats.map(([seatXi, seatYi]) => [Math.round(seatXi * scale), Math.round(seatYi * scale)]);
   const [x, y] = seats[0];
-  const [seatX, seatY] = box.seat;
+  // Every rider is as big as a person beside it (the author: „skalowanie
+  // postaci gracza jest trochę bezsensowne, trzeba to policzyć tak by się
+  // zgadzało perspektywicznie”): its look's picture drawn at its own scale
+  // (walk.rider.scales, measured against the companions' riders and the
+  // walkers), its seat and nudge with it. A look without one keeps its size.
+  const factor = walk.rider.scales?.[look] ?? 1;
+  const riderWidth = Math.round(box.width * factor);
+  const riderHeight = Math.round(box.height * factor);
+  const seatX = (box.seat[0] * riderWidth) / box.width;
+  const seatY = (box.seat[1] * riderHeight) / box.height;
   // A rider sitting wrong on one mount only moves there (walk.rider.nudge:
   // the author, „na Tygrysie szablozębnym za nisko i za bardzo w lewo siedzi”).
-  const [nudgeX, nudgeY] = walk.rider.nudge?.[look]?.[id] ?? [0, 0];
-  const top = Math.max(0, seatY - nudgeY - Math.min(...seats.map((seat) => seat[1])));
+  const [nudgeX, nudgeY] = (walk.rider.nudge?.[look]?.[id] ?? [0, 0]).map((value) => value * factor);
+  const top = Math.max(0, Math.ceil(seatY - nudgeY - Math.min(...seats.map((seat) => seat[1]))));
   // A mount whose reins are a layer of their own (the Renifer: the author,
   // „jeden sznur wodzy na reniferze wisi w powietrzu”; walk.mounts.<id>.reins,
   // tools/reindeer-reins.py) has them over its trot and under the rider: the
@@ -371,7 +380,7 @@ function ride(walk, character) {
     { class: 'scene-ride' },
     h('div', { class: 'scene-ride-mount' }),
     layer,
-    h('img', { src: `/${file}`, alt: '', width: box.width, height: box.height, class: 'scene-ride-rider', draggable: 'false' }),
+    h('img', { src: `/${file}`, alt: '', width: riderWidth, height: riderHeight, class: 'scene-ride-rider', draggable: 'false' }),
   );
   if (trot.afoot) element.dataset.afoot = String(trot.afoot);
   element.style.setProperty('--ride-width', `${width}px`);
@@ -381,8 +390,8 @@ function ride(walk, character) {
   element.style.setProperty('--sheet-width', `${width * trot.frames}px`);
   element.style.setProperty('--frames', String(trot.frames));
   element.style.setProperty('--duration', `${trot.frames / trot.fps}s`);
-  element.style.setProperty('--rider-x', `${x - seatX + nudgeX}px`);
-  element.style.setProperty('--rider-y', `${top + y - seatY + nudgeY}px`);
+  element.style.setProperty('--rider-x', `${Math.round(x - seatX + nudgeX)}px`);
+  element.style.setProperty('--rider-y', `${Math.round(top + y - seatY + nudgeY)}px`);
   // The rider follows the saddle frame by frame (ride-<frames> in styles.css).
   seats.forEach(([seatXi, seatYi], i) => {
     element.style.setProperty(`--rx${i}`, `${seatXi - x}px`);
