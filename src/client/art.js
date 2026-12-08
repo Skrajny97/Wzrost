@@ -751,7 +751,7 @@ export const SPRITES = {
   // where the Siedziba's buildings show their pictures.
   laboratory: {
     size: 48,
-    ids: ['tactics', 'commerce', 'smithing', 'tracking', 'mechanics', 'economy', 'training'],
+    ids: ['tactics', 'commerce', 'smithing', 'tracking', 'mechanics', 'economy', 'training', 'recruitment'],
   },
   // Podbój's map of the Ziemie Niczyje (data/guilds.json, conquest; 1423 A),
   // 320×512 with its nine territories drawn in, from PixelLab, the author's

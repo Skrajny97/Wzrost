@@ -1241,6 +1241,9 @@ function checkGuildConquest(data) {
 // sections, each section in one ring, the machines on known sections and of
 // known resources; the Skrzynia Sławy's tiers of known rarities, each
 // needing more Sława than the one before.
+// The bonuses a technology of the Laboratorium can give (guild-laboratory.js).
+const TECHNOLOGY_BONUSES = new Set(['xp', 'gold', 'anvil', 'rarity', 'work', 'camp', 'class-xp', 'members']);
+
 function checkGuildBoard(data, { resources, rarities }) {
   const errors = [];
   const { board, laboratory, siege, fameChest, tabs, seat, shrine } = data.guilds;
@@ -1262,6 +1265,15 @@ function checkGuildBoard(data, { resources, rarities }) {
     if (buildings.has(technology.id) && technology.resource) errors.push(`${where} przejmuje zasady budynku Siedziby, więc nie ma własnych (resource, bonus, perLevel, effect)`);
     if (!buildings.has(technology.id) && !technology.resource) errors.push(`${where} nie ma budynku Siedziby o tym id ani własnych zasad (resource, bonus, perLevel, effect)`);
     if (technology.resource && !resources.has(technology.resource)) errors.push(`${where} bierze nieznany zasób "${technology.resource}"`);
+    if (technology.bonus && !TECHNOLOGY_BONUSES.has(technology.bonus)) errors.push(`${where} ma nieznaną premię "${technology.bonus}"`);
+    // Its own top level (the Werbunek's), and the levels of the others it
+    // costs as from costFrom: within the Laboratorium's.
+    const top = technology.maxLevel ?? laboratory.maxLevel;
+    if (!Number.isInteger(top) || top < 1 || top > laboratory.maxLevel) errors.push(`${where} ma maxLevel ${top}, a powinna od 1 do ${laboratory.maxLevel}`);
+    const from = technology.costFrom ?? 1;
+    if (!Number.isInteger(from) || from < 1 || from + top - 1 > laboratory.maxLevel) errors.push(`${where} kosztuje od ${from}. poziomu, a jej ${top} poziomów wyszłoby poza ${laboratory.maxLevel}.`);
+    // Places in the guild: whole ones.
+    if (technology.bonus === 'members' && (!Number.isInteger(technology.perLevel) || technology.perLevel < 1)) errors.push(`${where} daje miejsca w gildii, więc perLevel to cała liczba od 1`);
     if (!existsSync(new URL(`art/laboratory/${technology.art}.png`, CLIENT_DIR))) errors.push(`${where} nie ma ikony src/client/art/laboratory/${technology.art}.png`);
   }
   for (const id of buildings) if (!laboratory.technologies.some((technology) => technology.id === id)) errors.push(`guilds.json: budynek Siedziby ${id} nie ma technologii w Laboratorium, więc jego poziomy by przepadły`);

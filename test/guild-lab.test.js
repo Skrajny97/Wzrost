@@ -1,6 +1,6 @@
 // The Laboratorium Gildii (src/engine/guild-laboratory.js, src/server/guild-lab.js;
 // the author's 1349 A, 1354, 1387.2 and 1390), where the Gildia is a board
-// (GUILD_BOARD): seven technologies, four of them the Siedziba's buildings
+// (GUILD_BOARD): eight technologies, four of them the Siedziba's buildings
 // under new names by the same ids, so a guild's buildings show as its
 // technologies at their levels the moment the board is on (the same rows,
 // the same costs to the 10th level: nothing to migrate, nothing lost);
@@ -31,6 +31,7 @@ import {
   laboratoryLevels,
   laboratoryLine,
   laboratoryMaterialsAt,
+  laboratoryMemberCap,
   laboratoryProgress,
   laboratoryTechnologies,
   laboratoryTechnology,
@@ -39,6 +40,9 @@ import {
   seatLevelCost,
   seatProgress,
   simulateHunt,
+  technologyCostTo,
+  technologyLevelCost,
+  technologyMaxLevel,
   workElapsed,
   workSpan,
 } from '../src/engine/index.js';
@@ -54,7 +58,7 @@ const technology = (id) => laboratoryTechnology(id, content);
 const calm = { ...content, balance: { ...content.balance, monsters: { ...content.balance.monsters, huntCurve: [], newestPlace: null } } };
 
 describe('the Laboratorium Gildii in the engine', () => {
-  test("seven technologies: the Siedziba's four by their ids, with their rules, and three new ones", () => {
+  test("eight technologies: the Siedziba's four by their ids, with their rules, and four new ones", () => {
     assert.deepEqual(
       laboratoryTechnologies(content).map((one) => [one.id, one.name, one.resource, one.bonus, one.perLevel, one.art]),
       [
@@ -65,6 +69,7 @@ describe('the Laboratorium Gildii in the engine', () => {
         ['mechanics', 'Mechanika', 'iron-ore', 'work', 0.01, 'mechanics'],
         ['economy', 'Gospodarka', 'wood', 'camp', 0.01, 'economy'],
         ['training', 'Szkolenie', 'stone', 'class-xp', 0.01, 'training'],
+        ['recruitment', 'Werbunek', 'stone', 'members', 1, 'recruitment'],
       ],
     );
     for (const building of content.guilds.seat.buildings) assert.equal(technology(building.id).effect, building.effect, building.id);
@@ -106,6 +111,7 @@ describe('the Laboratorium Gildii in the engine', () => {
       mechanics: 2,
       economy: 0,
       training: 0,
+      recruitment: 0,
     });
   });
 
@@ -116,9 +122,9 @@ describe('the Laboratorium Gildii in the engine', () => {
     assert.equal(laboratoryMaterialsAt(10, content), 0);
     assert.equal(laboratoryMaterialsAt(11, content), 0.01);
     assert.equal(laboratoryMaterialsAt(30, content), 0.2);
-    const levels = { 'guild-banner': 14, 'guild-treasury': 12, 'guild-forge': 5, 'scouts-house': 12, mechanics: 10, economy: 20, training: 3 };
-    assert.deepEqual(laboratoryBonuses(levels, content), { xp: 0.12, gold: 0.11, anvil: 0.1, rarity: 0.22, materials: 0.02, work: 0.1, camp: 0.15, classXp: 0.03 });
-    assert.deepEqual(laboratoryBonuses(undefined, content), { xp: 0, gold: 0, anvil: 0, rarity: 0, materials: 0, work: 0, camp: 0, classXp: 0 });
+    const levels = { 'guild-banner': 14, 'guild-treasury': 12, 'guild-forge': 5, 'scouts-house': 12, mechanics: 10, economy: 20, training: 3, recruitment: 4 };
+    assert.deepEqual(laboratoryBonuses(levels, content), { xp: 0.12, gold: 0.11, anvil: 0.1, rarity: 0.22, materials: 0.02, work: 0.1, camp: 0.15, classXp: 0.03, members: 4 });
+    assert.deepEqual(laboratoryBonuses(undefined, content), { xp: 0, gold: 0, anvil: 0, rarity: 0, materials: 0, work: 0, camp: 0, classXp: 0, members: 0 });
     // An exploration takes the XP, the gold, the rarer items and materials
     // and the class XP, only those it has, marked as the Laboratorium's.
     assert.deepEqual(laboratoryHuntBonus(levels, content), { xp: 0.12, gold: 0.11, rarity: 0.22, materials: 0.02, classXp: 0.03, lab: true });
@@ -137,6 +143,37 @@ describe('the Laboratorium Gildii in the engine', () => {
     assert.equal(laboratoryEffect(technology('training'), 0, content), null);
     assert.equal(laboratoryEffect(laboratoryTechnology('mechanics', english), 11, english), 'profession work 10.5% faster');
     assert.equal(laboratoryEffect(laboratoryTechnology('scouts-house', english), 12, english), '+22% chance of rarer items from explorations, +2% chance of rarer materials from creatures');
+  });
+
+  // The author, 7.12.2026: „budynek w gildii to raczej technologię bym
+  // zrobił taką do max 40 czlonkow”.
+  test('the Werbunek rises to its own top level only, each level room for one more member, 30 to 40', () => {
+    const recruitment = technology('recruitment');
+    assert.equal(technologyMaxLevel(recruitment, content), 10);
+    assert.equal(technologyMaxLevel(technology('training'), content), 30);
+    // Its levels cost as the Laboratorium's from its costFrom on.
+    const from = recruitment.costFrom ?? 1;
+    for (let level = 1; level <= 10; level += 1) assert.deepEqual(technologyLevelCost(recruitment, level, content), laboratoryLevelCost(from - 1 + level, content), `level ${level}`);
+    const top = technologyCostTo(recruitment, 10, content);
+    assert.deepEqual(laboratoryProgress(top, content, recruitment), { level: 10, maxLevel: 10, next: null, room: { gold: 0, resource: 0 } });
+    // More than its top: still the 10th; one level short: the 10th to collect.
+    assert.equal(laboratoryProgress(laboratoryCostTo(30, content), content, recruitment).level, 10);
+    const short = laboratoryProgress(technologyCostTo(recruitment, 9, content), content, recruitment);
+    assert.deepEqual([short.level, short.next.level, short.next.cost], [9, 10, technologyLevelCost(recruitment, 10, content)]);
+    assert.deepEqual(short.room, { gold: top.gold - technologyCostTo(recruitment, 9, content).gold, resource: top.resource - technologyCostTo(recruitment, 9, content).resource });
+    assert.equal(laboratoryLevels({ recruitment: laboratoryCostTo(30, content) }, content).recruitment, 10);
+    // The guild's room: 30, and one more a level.
+    assert.equal(content.guilds.size, 30);
+    assert.equal(laboratoryMemberCap(undefined, content), 30);
+    assert.equal(laboratoryMemberCap({ recruitment: 3, training: 20 }, content), 33);
+    assert.equal(laboratoryMemberCap({ recruitment: 10 }, content), 40);
+    // Its words: the guild's whole room, no percent.
+    const english = contentIn('en');
+    assert.equal(laboratoryEffect(recruitment, 0, content), null);
+    assert.equal(laboratoryEffect(recruitment, 3, content), 'do 33 członków w gildii');
+    assert.equal(laboratoryEffect(laboratoryTechnology('recruitment', english), 10, english), 'up to 40 members in the guild');
+    // An exploration takes nothing of it.
+    assert.equal(laboratoryHuntBonus({ recruitment: 10 }, content), null);
   });
 
   test("the Kowalstwo takes its share off what the Bractwo Kowali leaves, never past the half of the price", () => {
@@ -298,6 +335,9 @@ describe('the Laboratorium Gildii through the API, the board off', () => {
     const options = JSON.parse((await first("SELECT a.options FROM activities a JOIN characters c ON c.id = a.character_id WHERE c.name = 'Druh'")).options);
     assert.deepEqual(options.seat, { xp: 0.1 });
     await run('DELETE FROM activities');
+    // Nor does the Werbunek make room in the guild.
+    await raise('recruitment', laboratoryCostTo(10, content));
+    assert.equal((await as('druh', 'GET', '/api/guild')).data.guild.size, 30);
   });
 });
 
@@ -330,6 +370,7 @@ describe('the Laboratorium Gildii through the API, the board on', () => {
         ['mechanics', 'Mechanika', 0, 30, false],
         ['economy', 'Gospodarka', 0, 30, false],
         ['training', 'Szkolenie', 0, 30, false],
+        ['recruitment', 'Werbunek', 0, 10, false],
       ],
     );
     for (const [id, donated] of Object.entries(rows)) {
@@ -503,5 +544,45 @@ describe('the Laboratorium Gildii through the API, the board on', () => {
     assert.equal((await as('druh', 'POST', '/api/professions/gather', { herbs: ['comfrey'], minutes: 60 })).status, 201);
     const work = await first("SELECT a.started_at, a.ends_at FROM activities a JOIN characters c ON c.id = a.character_id WHERE c.name = 'Druh'");
     assert.equal(work.ends_at - work.started_at, 60 * 60000);
+  });
+
+  // The author, 7.12.2026: „technologię bym zrobił taką do max 40 czlonkow”.
+  test('the Werbunek lets a full guild take one more member a level, up to 40, and the pages say how many', async () => {
+    const guild = (await first("SELECT id FROM guilds WHERE tag = 'LB'")).id;
+    const database = await server.db();
+    // The others, made straight in the database: the guild is full at 30.
+    await database.batch(
+      Array.from({ length: content.guilds.size - 2 }, (_, index) =>
+        database.prepare("INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES (?, ?, 'member', 0)").bind(200000 + index, guild),
+      ),
+    );
+    await player('trzeci', 'Trzeci');
+    const full = await as('mistrz', 'POST', '/api/guild/invite', { name: 'Trzeci' });
+    assert.deepEqual([full.data.error.code, full.data.error.message], ['full', 'Gildia jest pełna: 30 postaci.']);
+    assert.equal((await as('druh', 'GET', '/api/guild')).data.guild.size, 30);
+    // Its 1st level: room for the 31st, told in the invitation too.
+    const recruitment = technology('recruitment');
+    await raise('recruitment', technologyCostTo(recruitment, 1, content));
+    const sent = await as('mistrz', 'POST', '/api/guild/invite', { name: 'Trzeci' });
+    assert.equal(sent.status, 200, JSON.stringify(sent.data));
+    assert.deepEqual(
+      (await as('trzeci', 'GET', '/api/guild')).data.invites.map((one) => [one.members, one.size]),
+      [[30, 31]],
+    );
+    const joined = await as('trzeci', 'POST', '/api/guild/accept', { guildId: guild });
+    assert.equal(joined.status, 200, JSON.stringify(joined.data));
+    assert.equal(joined.data.guild.size, 31);
+    await player('czwarty', 'Czwarty');
+    assert.equal((await as('mistrz', 'POST', '/api/guild/invite', { name: 'Czwarty' })).data.error.message, 'Gildia jest pełna: 31 postaci.');
+    // Its card: the room it gives now and at its next level, to its 10th.
+    const lab = await view('druh');
+    const werbunek = card(lab, 'recruitment');
+    assert.deepEqual([werbunek.level, werbunek.maxLevel, werbunek.effect, werbunek.nextEffect], [1, 10, 'do 31 członków w gildii', 'do 32 członków w gildii']);
+    assert.ok(lab.texts.how.includes('Werbunek na każdym poziomie daje gildii miejsce dla jeszcze jednego członka, aż do 40 członków. Jego poziomy kosztują tyle, co poziomy od 11. do 20. pozostałych technologii.'), lab.texts.how.join('\n'));
+    assert.ok(lab.texts.how.includes('Każda technologia rośnie od zera do 30. poziomu, a Werbunek do 10. Technologia wchodzi na kolejny poziom, gdy wpłaty pokryją cały koszt tego poziomu: złoto i zasób. To, co wpłacisz ponad koszt, przechodzi na następny poziom.'));
+    // At its top: 40, and no donation more.
+    await raise('recruitment', technologyCostTo(recruitment, 10, content));
+    assert.equal((await as('druh', 'GET', '/api/guild')).data.guild.size, 40);
+    assert.equal((await donate('druh', 'recruitment', 100, 0)).data.error.code, 'top');
   });
 });

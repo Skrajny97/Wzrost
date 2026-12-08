@@ -2,15 +2,16 @@
 // engine's guild-laboratory.js has the rules, data/guilds.json `laboratory`
 // the numbers and the words; DECISIONS.md, "Nowa Gildia: Laboratorium,
 // Skrzynia Sławy i Tablica"), where the Gildia is a board (GUILD_BOARD,
-// features.js), in the Siedziba's place (guild-seat.js): seven
+// features.js), in the Siedziba's place (guild-seat.js): eight
 // technologies of a guild, each raised by what the members donate to it, as
 // the Siedziba's buildings were. Four of them are the Siedziba's buildings
 // under their new names, by the same ids, so they keep the very rows of
 // guild_seat (all the gold and the resource ever donated) and their levels
 // with them: those follow from the donations at the same costs up to the
 // 10th level, whenever the board is turned on, and nothing is copied that
-// could miss a donation made in between. The new three have rows of their
-// own in the same table. Every donation is kept with its giver and its week
+// could miss a donation made in between. The new four have rows of their
+// own in the same table; the Werbunek's levels give the guild room for more
+// members (guilds.js, memberCaps). Every donation is kept with its giver and its week
 // (guild_seat_donations, for the members' ranking, 897), in one batch with
 // an assertion at its head, as the Siedziba's: the gold and the pieces leave
 // the character only while it holds them and is in the guild, and a
@@ -27,7 +28,6 @@
 import {
   guildAnvilDiscount,
   laboratoryBonuses,
-  laboratoryCostTo,
   laboratoryEffect,
   laboratoryHuntBonus,
   laboratoryLevelCost,
@@ -36,6 +36,8 @@ import {
   laboratoryTechnologies,
   laboratoryTechnology,
   questPeriod,
+  technologyCostTo,
+  technologyMaxLevel,
   seatBonuses,
   seatHuntBonus,
   seatLevels,
@@ -107,12 +109,16 @@ function amountsText(technology, gold, resource) {
 }
 
 // The card's words, with the rules' numbers filled in (all but the answers'
-// errors).
+// errors): the Werbunek's too, its top level, the most members it brings a
+// guild to and the levels of the others its levels cost as.
 function cardTexts() {
   const { maxLevel, boostFrom, costGrowth } = lab();
   const { errors: _, ...texts } = words();
   const first = laboratoryLevelCost(1, content());
   const last = laboratoryLevelCost(maxLevel, content());
+  const recruitment = laboratoryTechnologies(content()).find((technology) => technology.bonus === 'members');
+  const recruitMax = technologyMaxLevel(recruitment, content());
+  const recruitFrom = recruitment?.costFrom ?? 1;
   const vars = {
     max: maxLevel,
     boost: boostFrom,
@@ -122,6 +128,10 @@ function cardTexts() {
     lastGold: number(last.gold),
     lastResource: number(last.resource),
     level: minLevel(),
+    recruitMax,
+    recruitSize: content().guilds.size + (recruitment ? recruitment.perLevel * recruitMax : 0),
+    recruitFrom,
+    recruitTo: recruitFrom + recruitMax - 1,
   };
   return { ...texts, how: texts.how.map((line) => filled(line, vars)), donateLevel: filled(texts.donateLevel, vars) };
 }
@@ -148,7 +158,7 @@ async function labView(db, player, guild) {
   const wallet = walletOf(player.row);
   const { donated, preferred } = await rowsOf(db, guild.id);
   const technologies = laboratoryTechnologies(content()).map((technology) => {
-    const progress = laboratoryProgress(donated[technology.id], content());
+    const progress = laboratoryProgress(donated[technology.id], content(), technology);
     const resource = content().resourcesById[technology.resource];
     return {
       id: technology.id,
@@ -231,13 +241,13 @@ export async function donateToLaboratory(context) {
   if (gold > wallet.gold) throw new ApiError(409, 'not_enough', filled(errors().notEnough, { have: goldText(wallet.gold) }));
   if (resource > held) throw new ApiError(409, 'not_enough', filled(errors().notEnough, { have: resourceText(technology, held) }));
   const before = (await db.prepare('SELECT gold, resource FROM guild_seat WHERE guild_id = ? AND building_id = ?').bind(guild.id, technology.id).first()) ?? { gold: 0, resource: 0 };
-  const progress = laboratoryProgress(before, content());
+  const progress = laboratoryProgress(before, content(), technology);
   if (!progress.next) throw new ApiError(409, 'top', errors().top);
   if (gold > progress.room.gold) throw tooMuch(progress.room.gold, words().goldGenitive, goldText(progress.room.gold));
   if (resource > progress.room.resource) {
     throw tooMuch(progress.room.resource, content().resourcesById[technology.resource].genitive, resourceText(technology, progress.room.resource));
   }
-  const top = laboratoryCostTo(lab().maxLevel, content());
+  const top = technologyCostTo(technology, technologyMaxLevel(technology, content()), content());
   const onRow = (column) => `COALESCE((SELECT ${column} FROM guild_seat WHERE guild_id = ? AND building_id = ?), 0)`;
   const taken = [gold > 0 && 'gold = gold - ?', resource > 0 && 'resources = json_set(resources, ?, COALESCE(json_extract(resources, ?), 0) - ?)'].filter(Boolean);
   const takenBinds = [...(gold > 0 ? [gold] : []), ...(resource > 0 ? [path(technology.resource), path(technology.resource), resource] : [])];

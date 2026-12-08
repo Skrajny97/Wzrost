@@ -475,7 +475,7 @@ function mountGuild(container) {
           h(
             'li',
             { class: 'friend' },
-            h('p', { class: 'party-invite', text: t('{name} [{tag}]: zaprasza {inviter}. Członków: {members} z {size}.', { name: invite.name, tag: invite.tag, inviter: invite.invitedBy, members: invite.members, size: view.rules.size }) }),
+            h('p', { class: 'party-invite', text: t('{name} [{tag}]: zaprasza {inviter}. Członków: {members} z {size}.', { name: invite.name, tag: invite.tag, inviter: invite.invitedBy, members: invite.members, size: invite.size ?? view.rules.size }) }),
             h(
               'div',
               { class: 'friend-actions' },

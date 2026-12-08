@@ -3,7 +3,10 @@
 // DECISIONS.md, "Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica"; the
 // author's 1349 A, 1354, 1387.2 and 1390): the Siedziba's buildings as
 // technologies, raised as they were, by what the members donate in gold and
-// each technology's camp resource, to level maxLevel, and three new ones.
+// each technology's camp resource, to level maxLevel, and four new ones,
+// the Werbunek only to a top level of its own (maxLevel of the technology,
+// the author, 7.12.2026: „technologię bym zrobił taką do max 40
+// czlonkow”), its levels costing as the Laboratorium's from costFrom on.
 // A technology with a Siedziba building's id takes over the building's
 // resource, bonus and words, and its levels: they follow from the same
 // donations (the guild_seat rows, by the same id), at the same costs up to
@@ -16,17 +19,18 @@
 // gold from explorations (Taktyka, Kupiectwo), a cheaper Kowadło
 // (Kowalstwo), rarer items and materials from explorations (Tropienie),
 // faster work in the professions (Mechanika), more from the camp's resource
-// buildings (Gospodarka) and more class XP from explorations (Szkolenie).
-// Pure.
+// buildings (Gospodarka), more class XP from explorations (Szkolenie)
+// and room for one more member of the guild (Werbunek, guilds.json size
+// and one more a level). Pure.
 
 import { seatBuildings, seatLevelCost, seatLine, withSeatDiscount } from './guild-seat.js';
 import { decimalText } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {'xp' | 'gold' | 'anvil' | 'rarity' | 'work' | 'camp' | 'class-xp'} TechnologyBonus */
-/** @typedef {{ id: string, name: string, accusative: string, art: string, resource: string, bonus: TechnologyBonus, perLevel: number, effect: string }} Technology */
+/** @typedef {'xp' | 'gold' | 'anvil' | 'rarity' | 'work' | 'camp' | 'class-xp' | 'members'} TechnologyBonus */
+/** @typedef {{ id: string, name: string, accusative: string, art: string, resource: string, bonus: TechnologyBonus, perLevel: number, effect: string, maxLevel?: number, costFrom?: number }} Technology */
 /** @typedef {{ gold: number, resource: number }} LabAmounts */
-/** @typedef {{ xp: number, gold: number, anvil: number, rarity: number, materials: number, work: number, camp: number, classXp: number }} LabBonuses */
+/** @typedef {{ xp: number, gold: number, anvil: number, rarity: number, materials: number, work: number, camp: number, classXp: number, members: number }} LabBonuses */
 
 /**
  * @param {Content} content
@@ -91,33 +95,71 @@ export function laboratoryCostTo(level, content) {
   return total;
 }
 
+// A technology's top level: its own (the Werbunek's) or the
+// Laboratorium's maxLevel.
+/**
+ * @param {Partial<Technology> | null | undefined} technology
+ * @param {Content} content
+ */
+export const technologyMaxLevel = (technology, content) => technology?.maxLevel ?? rules(content).maxLevel;
+
+// What level `level` of a technology costs: the Laboratorium's level of the
+// same number, or, for one whose levels cost as the Laboratorium's from
+// costFrom on, that many levels further (the Werbunek's 1st as the 11th).
+/**
+ * @param {Partial<Technology> | null | undefined} technology
+ * @param {number} level
+ * @param {Content} content
+ * @returns {LabAmounts}
+ */
+export const technologyLevelCost = (technology, level, content) => laboratoryLevelCost(level + (technology?.costFrom ?? 1) - 1, content);
+
+// What levels 1 to `level` of a technology cost together.
+/**
+ * @param {Partial<Technology> | null | undefined} technology
+ * @param {number} level
+ * @param {Content} content
+ * @returns {LabAmounts}
+ */
+export function technologyCostTo(technology, level, content) {
+  const total = { gold: 0, resource: 0 };
+  for (let at = 1; at <= level; at += 1) {
+    const cost = technologyLevelCost(technology, at, content);
+    total.gold += cost.gold;
+    total.resource += cost.resource;
+  }
+  return total;
+}
+
 // A technology as the donations to it make it (`donated`: all the gold and
 // the resource ever donated, { gold, resource }, or nothing), as a
 // building of the Siedziba (seatProgress): its level, the highest whose
 // cost and every cost below it are covered; the next level with its cost,
 // what is collected for it and the surplus beyond, which goes on to the
-// levels after it; and the room left below maxLevel.
+// levels after it; and the room left below its top level. Without the
+// technology, at the Laboratorium's costs and to its maxLevel.
 /**
  * @param {Partial<LabAmounts> | null | undefined} donated
  * @param {Content} content
+ * @param {Partial<Technology> | null} [technology]
  */
-export function laboratoryProgress(donated, content) {
-  const { maxLevel } = rules(content);
+export function laboratoryProgress(donated, content, technology = null) {
+  const maxLevel = technologyMaxLevel(technology, content);
   const gold = donated?.gold ?? 0;
   const resource = donated?.resource ?? 0;
   let level = 0;
   const spent = { gold: 0, resource: 0 };
   while (level < maxLevel) {
-    const cost = laboratoryLevelCost(level + 1, content);
+    const cost = technologyLevelCost(technology, level + 1, content);
     if (gold - spent.gold < cost.gold || resource - spent.resource < cost.resource) break;
     spent.gold += cost.gold;
     spent.resource += cost.resource;
     level += 1;
   }
-  const top = laboratoryCostTo(maxLevel, content);
+  const top = technologyCostTo(technology, maxLevel, content);
   const room = { gold: Math.max(0, top.gold - gold), resource: Math.max(0, top.resource - resource) };
   if (level >= maxLevel) return { level, maxLevel, next: null, room };
-  const cost = laboratoryLevelCost(level + 1, content);
+  const cost = technologyLevelCost(technology, level + 1, content);
   const over = { gold: gold - spent.gold, resource: resource - spent.resource };
   return {
     level,
@@ -140,7 +182,7 @@ export function laboratoryProgress(donated, content) {
  * @returns {Record<string, number>}
  */
 export const laboratoryLevels = (donated, content) =>
-  Object.fromEntries(laboratoryTechnologies(content).map((technology) => [technology.id, laboratoryProgress(donated?.[technology.id], content).level]));
+  Object.fromEntries(laboratoryTechnologies(content).map((technology) => [technology.id, laboratoryProgress(donated?.[technology.id], content, technology).level]));
 
 // A technology's bonus at a level, as a share (1354): perLevel a level up
 // to the level before boostFrom, then bonusShare of it a level.
@@ -170,7 +212,8 @@ export function laboratoryMaterialsAt(level, content) {
 
 // What the Laboratorium gives every member at the technologies' levels
 // (`levels`, by id; none: all at 0): each bonus the share of the
-// technologies that give it, the rarer materials the Tropienie's second.
+// technologies that give it, the rarer materials the Tropienie's second,
+// and the Werbunek's members (`members`: how many more the guild may have).
 /**
  * @param {Record<string, number> | null | undefined} levels
  * @param {Content} content
@@ -178,7 +221,7 @@ export function laboratoryMaterialsAt(level, content) {
  */
 export function laboratoryBonuses(levels, content) {
   /** @type {LabBonuses} */
-  const bonuses = { xp: 0, gold: 0, anvil: 0, rarity: 0, materials: 0, work: 0, camp: 0, classXp: 0 };
+  const bonuses = { xp: 0, gold: 0, anvil: 0, rarity: 0, materials: 0, work: 0, camp: 0, classXp: 0, members: 0 };
   for (const technology of laboratoryTechnologies(content)) {
     const level = levels?.[technology.id] ?? 0;
     const kind = technology.bonus === 'class-xp' ? 'classXp' : technology.bonus;
@@ -187,6 +230,14 @@ export function laboratoryBonuses(levels, content) {
   }
   return bonuses;
 }
+
+// How many members a guild may have at its technologies' levels: the
+// guilds' size (30) and one more for each level of the Werbunek (to 40).
+/**
+ * @param {Record<string, number> | null | undefined} levels
+ * @param {Content} content
+ */
+export const laboratoryMemberCap = (levels, content) => content.guilds.size + laboratoryBonuses(levels, content).members;
 
 // The Laboratorium's bonuses an exploration takes along as it sets out
 // (hunts.js, simulateHunt's `seat`, as the Siedziba's seatHuntBonus): the
@@ -214,8 +265,8 @@ const percent = (share, content) => decimalText(Math.round(share * 1000) / 10, c
 
 // What a technology gives every member at a level, in the words of its
 // card: "+12% XP z wypraw", the Tropienie with its second bonus from
-// boostFrom on ("…, +2% szans na rzadsze materiały ze stworów"); null at
-// level 0.
+// boostFrom on ("…, +2% szans na rzadsze materiały ze stworów"), the
+// Werbunek the guild's room ("do 33 członków w gildii"); null at level 0.
 /**
  * @param {Technology} technology
  * @param {number} level
@@ -223,7 +274,9 @@ const percent = (share, content) => decimalText(Math.round(share * 1000) / 10, c
  */
 export function laboratoryEffect(technology, level, content) {
   if (level <= 0) return null;
-  const first = technology.effect.replace('{value}', percent(laboratoryBonusAt(technology, level, content), content));
+  const bonus = laboratoryBonusAt(technology, level, content);
+  if (technology.bonus === 'members') return technology.effect.replace('{value}', String(content.guilds.size + bonus));
+  const first = technology.effect.replace('{value}', percent(bonus, content));
   const materials = technology.bonus === 'rarity' ? laboratoryMaterialsAt(level, content) : 0;
   if (materials <= 0) return first;
   return `${first}, ${rules(content).scoutsMaterials.effect.replace('{value}', percent(materials, content))}`;

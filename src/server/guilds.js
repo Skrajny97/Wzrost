@@ -11,16 +11,30 @@
 // Siedziba (guild-seat.js) and its Skrzynia (guild-chest.js), so its last
 // member leaves only with the Skrzynia empty. A guild holds up to 30
 // characters from the guild wars on (793 A: six teams of five,
-// guild-wars.js). A
+// guild-wars.js), and where the Laboratorium is on, one more for each level
+// of its Werbunek, up to 40 (memberCaps). A
 // character that leaves or is removed gets back the pieces of its open
 // offers in the Wymiana (guild-exchange.js) at once. The best guild of last
 // week says so on its page (guild-fame.js).
 
-import { alphabetOf, alphabetsOf, blockedName, isUnlocked, joinShare, nameLook, questPeriod, trialDay } from '../engine/index.js';
+import {
+  alphabetOf,
+  alphabetsOf,
+  blockedName,
+  isUnlocked,
+  joinShare,
+  laboratoryLevels,
+  laboratoryMemberCap,
+  laboratoryTechnologies,
+  nameLook,
+  questPeriod,
+  trialDay,
+} from '../engine/index.js';
 import { assertion, atomically, raced, sameVersion } from './atomic.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
+import { guildBoardOn } from './features.js';
 import { chestReleased, chestsGone, lastLeavesEmpty, lastLeavesEmptyError } from './guild-chest.js';
 import { offersReturned, settleOffers } from './guild-exchange.js';
 import { championFrom, championOf, championStatement } from './guild-fame.js';
@@ -45,6 +59,33 @@ export const guildChannel = (guildId) => `guild:${guildId}`;
 // czacie ogólnym i wszędzie powinien wyśiwetlać sie tez skrót nazwy Gildii
 // [....] w kwadratowym nawiasie").
 export const guildTagSql = (column) => `(SELECT g.tag FROM guild_members gm JOIN guilds g ON g.id = gm.guild_id WHERE gm.character_id = ${column})`;
+
+// How many members each guild of `guildIds` may have, by id: the guilds'
+// size (30) and, where the Laboratorium is on (GUILD_BOARD), one more for
+// each level of the guild's Werbunek, up to 40 (the author, 7.12.2026:
+// „budynek w gildii to raczej technologię bym zrobił taką do max 40
+// czlonkow”). Its levels follow from the donations, which never go back,
+// so a cap read before a statement runs is never above the one then.
+export async function memberCaps(db, guildIds) {
+  const ids = [...new Set(guildIds)];
+  const caps = new Map(ids.map((id) => [id, rules().size]));
+  const recruiting = laboratoryTechnologies(content())
+    .filter((technology) => technology.bonus === 'members')
+    .map((technology) => technology.id);
+  if (!guildBoardOn() || ids.length === 0 || recruiting.length === 0) return caps;
+  const { results } = await db
+    .prepare(`SELECT guild_id, building_id, gold, resource FROM guild_seat WHERE guild_id IN (${ids.map(() => '?').join(', ')}) AND building_id IN (${recruiting.map(() => '?').join(', ')})`)
+    .bind(...ids, ...recruiting)
+    .all();
+  /** @type {Map<number, Record<string, { gold: number, resource: number }>>} */
+  const donated = new Map();
+  for (const row of results) donated.set(row.guild_id, { ...donated.get(row.guild_id), [row.building_id]: { gold: row.gold, resource: row.resource } });
+  for (const id of ids) caps.set(id, laboratoryMemberCap(laboratoryLevels(donated.get(id), content()), content()));
+  return caps;
+}
+
+// How many members a guild may have (memberCaps).
+const memberCap = async (db, guildId) => (await memberCaps(db, [guildId])).get(guildId);
 
 async function requireGuildPlayer(context) {
   const found = await requirePlayer(context);
@@ -141,6 +182,8 @@ export async function guildView(db, characterId, now) {
   ]);
   const { onlineSeconds } = content().community.trade;
   const online = (row) => row.played === 'player' && (row.seen_at ?? 0) >= now - onlineSeconds * 1000;
+  // How many members the guild and each inviting one may have.
+  const caps = await memberCaps(db, [...(guild ? [guild.id] : []), ...invites.results.map((row) => row.guild_id)]);
   // The badges of the Bohaterowie tygodnia of the week before (1198 A,
   // guild-heroes.js), by member.
   const heroes = guild ? await heroesOf(db, guild.id, now) : new Map();
@@ -154,7 +197,7 @@ export async function guildView(db, characterId, now) {
       id: guild.id,
       name: guild.name,
       tag: guild.tag,
-      size,
+      size: caps.get(guild.id) ?? size,
       role: guild.role,
       // The character's own rank, and the ranks' rule under the members.
       ...rankView(guild),
@@ -190,7 +233,7 @@ export async function guildView(db, characterId, now) {
       invited: sent.results.map((row) => ({ id: row.id, name: row.name })),
       friends: friends.results.map((row) => ({ id: row.id, name: row.name, nameColor: nameColorOf(row.cosmetics), classId: row.class_id, level: row.level, online: online(row) })),
     },
-    invites: invites.results.map((row) => ({ guildId: row.guild_id, name: row.name, tag: row.tag, invitedBy: row.invited_by, members: row.members, at: row.created_at })),
+    invites: invites.results.map((row) => ({ guildId: row.guild_id, name: row.name, tag: row.tag, invitedBy: row.invited_by, members: row.members, size: caps.get(row.guild_id) ?? size, at: row.created_at })),
     rules: { foundLevel: found.level, foundGold: found.gold, size, name, tag },
   };
 }
@@ -366,14 +409,15 @@ async function ownGuild(db, characterId, roles = ['leader', 'deputy', 'member'])
   return guild;
 }
 
-// What stops a guild's next invitation: the guild full, or as many
-// invitations waiting as it may have. Null when one more fits.
-async function inviteRefusal(db, guildId) {
+// What stops a guild's next invitation: the guild full (`cap`, its
+// memberCap), or as many invitations waiting as it may have. Null when one
+// more fits.
+async function inviteRefusal(db, guildId, cap) {
   const [members, waiting] = await db.batch([
     db.prepare('SELECT COUNT(*) AS count FROM guild_members WHERE guild_id = ?').bind(guildId),
     db.prepare('SELECT COUNT(*) AS count FROM guild_invites WHERE guild_id = ?').bind(guildId),
   ]);
-  if (members.results[0].count >= rules().size) return new ApiError(409, 'full', `Gildia jest pełna: ${rules().size} postaci.`);
+  if (members.results[0].count >= cap) return new ApiError(409, 'full', `Gildia jest pełna: ${cap} postaci.`);
   if (waiting.results[0].count >= rules().invites) return new ApiError(409, 'too_many_invites', `Na odpowiedź czeka już ${rules().invites} zaproszeń.`);
   return null;
 }
@@ -401,7 +445,8 @@ export async function inviteToGuild(context) {
     .first();
   if (blocked) throw new ApiError(409, 'blocked', `${target.name} nie przyjmuje teraz zaproszeń od Ciebie.`);
   if (await guildOf(db, target.id)) throw new ApiError(409, 'in_guild', `${target.name} jest już w gildii.`);
-  const refused = await inviteRefusal(db, guild.id);
+  const cap = await memberCap(db, guild.id);
+  const refused = await inviteRefusal(db, guild.id, cap);
   if (refused) throw refused;
   const [, invited] = await atomically(
     db,
@@ -412,14 +457,14 @@ export async function inviteToGuild(context) {
           `INSERT OR IGNORE INTO guild_invites (guild_id, character_id, invited_by, created_at)
            SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM guild_members WHERE guild_id = ?) < ? AND (SELECT COUNT(*) FROM guild_invites WHERE guild_id = ?) < ?`,
         )
-        .bind(guild.id, target.id, player.row.id, context.now, guild.id, rules().size, guild.id, rules().invites),
+        .bind(guild.id, target.id, player.row.id, context.now, guild.id, cap, guild.id, rules().invites),
     ],
     guildChanged,
   );
   // Not written: an invitation of the character waits already (as before,
   // the leader hears it went), or another sent meanwhile filled a cap.
   if (invited.meta.changes !== 1 && !(await db.prepare('SELECT 1 AS waiting FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(guild.id, target.id).first())) {
-    throw (await inviteRefusal(db, guild.id)) ?? guildChanged();
+    throw (await inviteRefusal(db, guild.id, cap)) ?? guildChanged();
   }
   return answer(db, player.row.id, context.now, { text: t('Zaproszenie wysłane. {name} przyjmie je w Społeczności, w Gildii.', { name: target.name }) });
 }
@@ -461,6 +506,7 @@ export async function acceptGuildInvite(context) {
   const invite = await db.prepare('SELECT guild_id FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(guildIdOf(body), player.row.id).first();
   if (!invite) throw new ApiError(404, 'no_invite', 'Tego zaproszenia już nie ma.');
   if (await guildOf(db, player.row.id)) throw new ApiError(409, 'in_guild', 'Najpierw opuść swoją gildię.');
+  const cap = await memberCap(db, invite.guild_id);
   // The Bestia Gildii of the week, made already, grows for the member too.
   const beast = await beastJoin(db, invite.guild_id, player.row.id, context.now);
   let joined;
@@ -471,7 +517,7 @@ export async function acceptGuildInvite(context) {
           `INSERT INTO guild_members (character_id, guild_id, role, joined_at, probation_until)
            SELECT ?, ?, 'member', ?, ? WHERE EXISTS (SELECT 1 FROM guilds WHERE id = ?) AND (SELECT COUNT(*) FROM guild_members WHERE guild_id = ?) < ?`,
         )
-        .bind(player.row.id, invite.guild_id, context.now, context.now + rules().ranks.probationDays * DAY, invite.guild_id, invite.guild_id, rules().size),
+        .bind(player.row.id, invite.guild_id, context.now, context.now + rules().ranks.probationDays * DAY, invite.guild_id, invite.guild_id, cap),
       weekJoin(db, 'guild_trial_boards', invite.guild_id, player.row.id, context.now),
       // The Wyprawa Gildii's route of the week counts it in part too: its
       // next stages take more minutes and its next guardians more HP.

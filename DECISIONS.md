@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Werbunek: technologia Laboratorium do 40 członków (1573–1574, 8.12.2026, od 0.6.64)
+
+Prośba z Discorda o większe gildie; autor 7.12.2026: „budynek w gildii to raczej technologię bym zrobił taką do max 40 czlonkow wtedy”.
+
+1. **Technologia.** Ósma technologia Laboratorium Gildii, Werbunek (`recruitment` w `laboratory.technologies`, `data/guilds.json`), za kamień. Każdy jej poziom daje gildii miejsce dla jeszcze jednego członka (`bonus: members`, `perLevel` 1): od 30 (`guilds.size`) do 40 na 10. poziomie, bo Werbunek ma własny `maxLevel` 10. Karta pokazuje „do N członków w gildii”, bez procentów, a wyprawy, praca i Obóz nic z niego nie biorą.
+2. **Miejsca.** Zaproszenie i jego przyjęcie sprawdzają miejsce w gildii z poziomu jej Werbunku (`memberCaps` w `src/server/guilds.js`, `laboratoryMemberCap` w `src/engine/guild-laboratory.js`), a zaproszenia pokazują tę samą liczbę miejsc. Poziomy technologii nie spadają, więc miejsce raz zdobyte zostaje.
+3. **Koszt (wybór autora: 1574 A).** `costFrom` 11: poziomy Werbunku kosztują tyle, co poziomy od 11. do 20. pozostałych technologii (`technologyLevelCost`). W B kosztowałyby tyle, co ich poziomy od 1. do 10. „Jak to działa” mówi o tym jednym zdaniem.
+4. **Ikona (wybór autora: 1573, wersja 3).** Otwarta księga z czerwoną zakładką, gęsim piórem i czarnym kałamarzem, z PixelLab (48 × 48, jak ikony innych technologii; `src/client/art/laboratory/recruitment.png`, na liście `SPRITES.laboratory` w `src/client/art.js`).
+5. Testy w `test/guild-lab.test.js` (koszty od `costFrom`, miejsca od 30 do 40, zaproszenie do pełnej gildii, słowa karty i „Jak to działa”).
+
 ## Wielkość jeźdźców (1571 B, 8.12.2026, od 0.6.63)
 
 Autor przy filmie 1570: „skalowanie postaci gracza jest trochę bezsensowne, trzeba to policzyć tak by się zgadzało perspektywicznie i wyglądało dobrze, przejrzyj sprite'y jazdy konnej”.
