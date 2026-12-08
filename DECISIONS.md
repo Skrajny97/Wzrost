@@ -3384,6 +3384,44 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Twoja wyprawa, obwódki zagrożenia i ścieżka krainy (1575, 1576, 1584; 8.12.2026, od 0.6.68)
+
+Drugi etap przyjętych propozycji 1575–1584 (zob. niżej „Opcje wyprawy w trzech rzędach…”). Wszystko to widać dopiero po wprowadzeniu narratora (`tutorial` z `ending`), więc pierwsze kroki zostają bez zmian.
+
+1. **Karta „Twoja wyprawa” (1575)** stoi na górze Eksploracji:
+   - **Polecane miejsce** to najwyższe otwarte miejsce, w którym zagrożenie przy 1 h jest niskie albo umiarkowane. Postać, która nie może jeszcze iść na godzinę, dostaje najdłuższą dozwoloną długość poniżej godziny.
+   - **Zagrożenie liczone jak na karcie miejsca przed jakimkolwiek stuknięciem:** z miksturami, które ta przeglądarka pamięta dla postaci, z zapamiętaną Trudną albo Piekielną, z echami Przymierza (`&party=1`), z zapamiętanym „Unikaj” albo „Szukaj” przy elitach i z HP postaci w tej chwili.
+   - **Krainy sprawdzane od najwyższej otwartej w dół, najwyżej trzy.** Gdy w żadnej nie ma takiego miejsca, karta poleca miejsce o najniższym zagrożeniu (przy remisie niższe) i mówi wprost, że nigdzie nie jest niskie ani umiarkowane.
+   - **„Wyrusz · 1 h”** wysyła od razu: z zapamiętanymi opcjami wyprawy, miksturami i posiłkiem (jeśli są w plecaku), z Trudną albo Piekielną jak zapamiętane i z echami Przymierza, tak jak „Wyrusz ponownie” w raporcie.
+   - **„Powtórz ostatnią: {miejsce}, {czas}”** wysyła jeszcze raz ostatnią wyprawę z przycisku „Wyrusz” w miejscu, z raportu albo z tej karty. Pamięta ją ta przeglądarka, osobno dla każdej postaci (`wzrost.last-trip`). Przycisku nie ma, gdy ostatnia wyprawa jest tą samą co polecana, gdy jej miejsce jest zamknięte albo jej długość niedozwolona.
+   - **Stuknięcie w miejsce** otwiera jego ekran. „Wstecz” prowadzi do jego krainy, a potem do Eksploracji.
+   - **Pod kartą** stoją jako karty kraina poziomu postaci i wyższe otwarte. Niższe otwarte krainy są zwinięte w „Wcześniejsze krainy (N)” z przedziałem poziomów, a zamknięte, jak dotąd, w „Kolejne krainy”.
+   - **Serwer:** zagrożenie wszystkich otwartych miejsc krainy w jednym zapytaniu (`GET /api/hunts/options?land=`, z etapu 1). Gra pyta raz na zmianę postaci (sprzęt, krok HP, mikstury, Trudna, Przymierze) i pamięta odpowiedź do końca wizyty na stronie, wspólną dla karty, krainy i obwódek.
+2. **Obwódki i znaczki miejsc (1576).** W krainie, po wprowadzeniu:
+   - obwódka koła każdego otwartego miejsca ma kolor jego zagrożenia przy 1 h, liczonego jak wyżej;
+   - nad kołami jest objaśnienie „Obwódka: zagrożenie przy 1 h” z czterema kolorami;
+   - najwyższe miejsce o niskim albo umiarkowanym zagrożeniu ma wstążkę „Polecane”.
+
+   Pod nazwą miejsca stoją znaczki:
+   - licznik Bestiariusza („5/6”, a przy komplecie zielony z ptaszkiem);
+   - „nowe”, gdy postać nie spotkała jeszcze żadnego stwora tego miejsca;
+   - „zadanie”, gdy żyje tu stwór z niezakończonego zadania na pokonanie.
+
+   Gra nie zapisuje, które miejsca postać zwiedziła: zapisem są spotkane stwory (`met`), więc z nich biorą się „nowe” i złota część ścieżki.
+3. **Ścieżka „Z obozu w głąb krainy” (1584).** Miejsca krainy stoją na zygzaku, na zmianę z lewej i z prawej, a pod nimi biegnie linia przez środki kół:
+   - złota od pierwszego miejsca do dalszego z dwóch: ostatniego miejsca, w którym postać spotkała stwora, i miejsca polecanego;
+   - dalej przerywana;
+   - na końcu następna kraina. Póki zamknięta, jest we mgle, z kłódką i poziomem klasy, od którego się otwiera. Po otwarciu jedno stuknięcie przenosi do niej, a „wstecz” wraca do Eksploracji.
+4. **Sprawdzone:**
+   - zrzuty z telefonu (390 i 320 px) i komputera (1366 i 1920 px), po polsku i po angielsku, bez przewijania na boki i bez błędów w konsoli;
+   - `tools/layout-check.cjs` i `tools/first-steps.cjs`.
+5. **Pliki:**
+   - `src/client/screens/combat.js`: `tripCard`, `tripPick`, `setOutNow`, `landList`, `foldedLands`, `regionView`, `placeMarks`, `nextLand`, `askLand`, `drawPath`;
+   - `src/client/state.js`: `lastTrip`, `rememberTrip`;
+   - `src/client/history.js`: `openViews`;
+   - `src/client/screens/report.js`: zapamiętanie wyprawy z „Wyrusz ponownie”;
+   - `src/client/styles.css`.
+
 ## Opcje wyprawy w trzech rzędach, wskaźnik zagrożenia i góra raportu (1579, 1580, 1582; 8.12.2026, od 0.6.67)
 
 Autor ocenił propozycje 1575–1584 na stronie ocen (8.12.2026). Ten etap wprowadza 1580, 1579 i górę raportu z 1582. Reszta przyjętych (1575, 1576, 1578, 1581-A, 1583, 1584) przychodzi w kolejnych etapach. Autor odrzucił 1577 (suwak długości zostaje) i „Co dalej” z 1582: „Raport w porządku ale bez "Co dalej"”.

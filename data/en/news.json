@@ -1956,6 +1956,10 @@
     "0.6.67": {
       "title": "Version 0.6.67",
       "body": "- Exploration options now come in three rows instead of tick boxes. \"Elites and champions\": Avoid, Normal or Seek. \"Tracking\": the Quest creatures and Unknown creatures switches. \"Difficulty\": Normal, Hard or Hellish. Under each row, one sentence says what the choice changes.\n- An exploration's threat now shows a bar with four steps and the chance of defeat in per cent. Under the bar, advice: how long you can safely go, or at which length the threat drops.\n- When the threat is high, the \"Safer\" button takes you to a place in the same land with a low or moderate threat.\n- The exploration report has tiles at the top: character and class XP with a bar to the next level, gold and resources, new creatures in the Bestiary with their pictures, and materials."
+    },
+    "0.6.68": {
+      "title": "Version 0.6.68",
+      "body": "- At the top of Exploration there is a \"Your trip\" card: the highest place where the threat at 1 h is low or moderate. \"Set out · 1 h\" sends you at once, with your saved options, potions and meal. \"Repeat last trip\" sends your last exploration again. Tap the place to choose other options.\n- Lands below your level are folded into \"Earlier lands\".\n- In a land, the places stand along a path \"From the camp deep into the land\", with the next land waiting at its end. Each circle's ring has the colour of its threat at 1 h, and the \"Recommended\" ribbon marks the place for your level. Under a place's name you can see how many of its creatures are in your Bestiary, whether a quest creature lives there and whether the place is new to you."
     }
   }
 }

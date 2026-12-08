@@ -11,7 +11,22 @@ import { fightManaLine } from '../fight-mana.js';
 import { countOf, dateTimeFormat, formatMinutes, formatNumber, formatOffset } from '../format.js';
 import { t } from '../i18n.js';
 import { playSound } from '../sound.js';
-import { activityFinished, avoidRareOn, call, classTag, hardHuntOn, hellHuntOn, isUnlocked, reportCache, seekRareOn, state, trackQuestsOn, trackUnknownOn, unlockInfo } from '../state.js';
+import {
+  activityFinished,
+  avoidRareOn,
+  call,
+  classTag,
+  hardHuntOn,
+  hellHuntOn,
+  isUnlocked,
+  rememberTrip,
+  reportCache,
+  seekRareOn,
+  state,
+  trackQuestsOn,
+  trackUnknownOn,
+  unlockInfo,
+} from '../state.js';
 import { guided, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { materialIcon } from '../craft-table.js';
 import { droppedCardsSection } from '../cards.js';
@@ -1062,8 +1077,11 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
               ...(character.hardHunt && hardHuntOn() && { hard: true }),
               ...(character.hellHunt && hellHuntOn() && { hell: true }),
             }));
-            // With the toast of the echoes that went (setOutTrip).
-            if (answer) navigate('#/walka');
+            // With the toast of the echoes that went (setOutTrip); kept for
+            // „Powtórz ostatnią” in „Twoja wyprawa” (1575).
+            if (!answer) return;
+            rememberTrip(report.areaId ?? report.regionId, report.minutes);
+            navigate('#/walka');
           }),
       });
     const waiting = character.activity && activityFinished(character.activity);

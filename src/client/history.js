@@ -11,6 +11,15 @@ export function openView(event, hash, key) {
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 
+// Opens views several levels deeper at once, from a tapped link: a place
+// of a land straight from the main Walka view („Twoja wyprawa”, 1575), so
+// "Powrót" leads to its land, as from a place opened there.
+export function openViews(event, hashes, key) {
+  event.preventDefault();
+  for (const hash of hashes) history.pushState({ [key]: depth(key) + 1 }, '', hash);
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
 // Goes back `levels` views, or straight to `hash` when the page was opened
 // at a deeper address.
 export function leaveView(hash, levels, key) {

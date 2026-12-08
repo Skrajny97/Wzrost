@@ -3998,5 +3998,19 @@
   "{known} z {all}, brakuje czempiona": "{known} of {all}, the champion is missing",
   "{known} z {all}, brakuje elity i czempiona": "{known} of {all}, the elite and the champion are missing",
   "{known} z {all}": "{known} of {all}",
-  "Nowe w Bestiariuszu": "New in the Bestiary"
+  "Nowe w Bestiariuszu": "New in the Bestiary",
+  "Twoja wyprawa · polecane miejsce": "Your trip · recommended place",
+  "Szukam miejsca na Twój poziom…": "Looking for a place at your level…",
+  "Nie udało się sprawdzić zagrożenia. Wybierz miejsce w krainie poniżej.": "Couldn't check the threat. Pick a place in a land below.",
+  "zagrożenie: {level}": "threat: {level}",
+  "Powtórz ostatnią: {area}, {time}": "Repeat last trip: {area}, {time}",
+  "Polecane to najwyższe miejsce, w którym zagrożenie jest niskie albo umiarkowane. Stuknij w nie, żeby wybrać inne opcje.": "The recommended place is the highest one where the threat is low or moderate. Tap it to choose other options.",
+  "Nigdzie zagrożenie nie jest niskie ani umiarkowane, a tu jest najniższe. Stuknij w miejsce, żeby wybrać krótszą wyprawę.": "Nowhere is the threat low or moderate, and here it is the lowest. Tap the place to choose a shorter trip.",
+  "Wcześniejsze krainy ({count})": "Earlier lands ({count})",
+  "Obwódka: zagrożenie przy {time}": "Ring: threat at {time}",
+  "Polecane": "Recommended",
+  "zadanie": "quest",
+  "Bestiariusz: {known} z {all}": "Bestiary: {known} of {all}",
+  "Z obozu w głąb krainy": "From the camp deep into the land",
+  "Dalej: {name}": "Next: {name}"
 }

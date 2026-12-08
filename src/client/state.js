@@ -309,6 +309,23 @@ export function keepChoice(key, value, character = state.character) {
   }
 }
 
+// The trip a timed "Wyrusz" last sent the character on from this device
+// ({ areaId, minutes }), for „Powtórz ostatnią” on the Walka (1575): from a
+// place's screen, from "Wyrusz ponownie" on a report and from „Twoja
+// wyprawa”. Null before the first, or what does not read.
+const LAST_TRIP_KEY = 'wzrost.last-trip';
+
+export function lastTrip(character = state.character) {
+  try {
+    const trip = JSON.parse(keptChoice(LAST_TRIP_KEY, character));
+    return trip && typeof trip.areaId === 'string' && Number.isInteger(trip.minutes) ? trip : null;
+  } catch {
+    return null;
+  }
+}
+
+export const rememberTrip = (areaId, minutes, character = state.character) => keepChoice(LAST_TRIP_KEY, JSON.stringify({ areaId, minutes }), character);
+
 // A box of "Opcje wyprawy" of the character played now, off at first: read
 // once from this device, then as the page last set it for the character,
 // so that without storage a change lasts until the page is closed.

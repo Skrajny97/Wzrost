@@ -2450,6 +2450,11 @@
       "id": "0.6.67",
       "title": "Wersja 0.6.67",
       "body": "- Opcje wyprawy mają trzy rzędy zamiast pól wyboru. „Elity i czempiony”: Unikaj, Zwykle albo Szukaj. „Trop”: przełączniki Stwory z zadań i Nieznane stwory. „Trudność”: Zwykła, Trudna albo Piekielna. Pod każdym rzędem jedno zdanie mówi, co zmienia wybór.\n- Zagrożenie wyprawy pokazuje pasek z czterema stopniami i szansę porażki w procentach. Pod paskiem rada: na jak długo możesz śmiało iść albo przy jakiej długości zagrożenie spada.\n- Gdy zagrożenie jest wysokie, przycisk „Bezpieczniej” prowadzi do miejsca w tej samej krainie z niskim albo umiarkowanym zagrożeniem.\n- Raport z wyprawy ma na górze kafelki: XP postaci i klasy z paskiem do następnego poziomu, złoto i zasoby, nowe stwory w Bestiariuszu z obrazkami oraz materiały."
+    },
+    {
+      "id": "0.6.68",
+      "title": "Wersja 0.6.68",
+      "body": "- Na górze Eksploracji stoi karta „Twoja wyprawa”: najwyższe miejsce, w którym zagrożenie przy 1 h jest niskie albo umiarkowane. „Wyrusz · 1 h” wysyła od razu, z zapamiętanymi opcjami, miksturami i posiłkiem. „Powtórz ostatnią” wysyła jeszcze raz Twoją ostatnią wyprawę. Stuknij w miejsce, żeby wybrać inne opcje.\n- Krainy poniżej Twojego poziomu są zwinięte w „Wcześniejsze krainy”.\n- W krainie miejsca stoją na ścieżce „Z obozu w głąb krainy”, a na jej końcu czeka następna kraina. Obwódka koła ma kolor zagrożenia przy 1 h, a wstążka „Polecane” wskazuje miejsce na Twój poziom. Pod nazwą miejsca widać, ile jego stworów masz w Bestiariuszu, czy jest tu stwór z zadania i czy to miejsce jest dla Ciebie nowe."
     }
   ]
 }

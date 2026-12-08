@@ -3736,6 +3736,371 @@ img.area-art {
   width: min(176px, 48vw);
 }
 
+/* „Twoja wyprawa” on top of Eksploracja (1575): the recommended place with
+   its land's scene dim behind it, and the starts at one tap. */
+.trip-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 12px;
+  border-color: rgba(143, 227, 239, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(143, 227, 239, 0.12), 0 0 22px rgba(143, 227, 239, 0.08);
+}
+
+.trip-card--art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--land-art) center / cover no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.trip-card--art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(13, 17, 11, 0.45), rgba(13, 17, 11, 0.88) 70%);
+  pointer-events: none;
+}
+
+.trip-kicker {
+  margin: 0;
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.trip-card-body,
+.trip-buttons {
+  display: grid;
+  gap: 12px;
+}
+
+.trip-buttons {
+  gap: 8px;
+}
+
+.trip-place {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.trip-place > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.trip-place .area-circle {
+  flex: none;
+  width: 88px;
+  box-shadow: 0 0 0 3px rgba(13, 17, 11, 0.7), 0 0 16px rgba(167, 196, 127, 0.25);
+}
+
+.trip-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.trip-name {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.trip-land {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.trip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trip-again {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.trip-again > svg {
+  flex: none;
+}
+
+.trip-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* A threat on a chip, in its colour (1575). */
+.chip--threat-low {
+  border-color: rgba(167, 196, 127, 0.65);
+  color: var(--leaf);
+}
+
+.chip--threat-moderate {
+  border-color: rgba(217, 180, 90, 0.65);
+  color: var(--gold);
+}
+
+.chip--threat-high {
+  border-color: rgba(230, 154, 92, 0.7);
+  color: #e69a5c;
+}
+
+.chip--threat-very-high {
+  border-color: rgba(239, 154, 133, 0.7);
+  color: var(--danger);
+}
+
+/* The open lands below the character's level, folded (1575): their
+   scenes in colour and a chevron in place of the lock. */
+.region-later--earlier .region-later-art {
+  filter: none;
+}
+
+.region-later--earlier .region-later-row > svg {
+  color: var(--accent);
+}
+
+/* The places' threat at the circles' length (1576): a line saying what the
+   colours mean, and each circle in its colour. */
+.area-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+
+.area-legend-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.area-legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.area-legend-dot--low {
+  background: var(--leaf);
+}
+
+.area-legend-dot--moderate {
+  background: var(--gold);
+}
+
+.area-legend-dot--high {
+  background: #e69a5c;
+}
+
+.area-legend-dot--very-high {
+  background: var(--danger);
+}
+
+.area-tile--threat-low .area-circle {
+  border-color: var(--leaf);
+  box-shadow: 0 0 0 4px rgba(13, 17, 11, 0.7), 0 0 0 7px rgba(167, 196, 127, 0.35), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.area-tile--threat-moderate .area-circle {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(13, 17, 11, 0.7), 0 0 0 7px rgba(217, 180, 90, 0.35), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.area-tile--threat-high .area-circle {
+  border-color: #e69a5c;
+  box-shadow: 0 0 0 4px rgba(13, 17, 11, 0.7), 0 0 0 7px rgba(230, 154, 92, 0.35), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.area-tile--threat-very-high .area-circle {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 4px rgba(13, 17, 11, 0.7), 0 0 0 7px rgba(239, 154, 133, 0.35), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* „Polecane” over the circle of the recommended place (1576). */
+.area-ribbon {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border: 1px solid rgba(217, 180, 90, 0.8);
+  background: #2a2414;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The marks under a place's name (1576): the Bestiariusz, a quest, new. */
+.area-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.area-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.6);
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.area-badge > svg {
+  flex: none;
+}
+
+.area-badge--done {
+  border-color: rgba(167, 196, 127, 0.55);
+  color: var(--leaf);
+}
+
+.area-badge--quest {
+  border-color: rgba(143, 227, 239, 0.55);
+  color: var(--system);
+}
+
+.area-badge--new {
+  border-color: rgba(217, 180, 90, 0.6);
+  color: var(--gold);
+}
+
+/* The places of a land along a path from the camp (1584): the circles left
+   and right in turn, a line through their centres under them, gold as far
+   as the character has gone and dashed beyond, and the next land at the
+   end. */
+.area-path-start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.area-path-start > svg {
+  flex: none;
+}
+
+.area-grid.area-path {
+  display: block;
+  position: relative;
+  padding: 8px 0 4px;
+}
+
+.area-path > .area-tile {
+  position: relative;
+  z-index: 1;
+  width: 54%;
+}
+
+.area-path > .area-path-right {
+  margin-left: 46%;
+}
+
+.area-path > .area-tile + .area-tile {
+  margin-top: -58px;
+}
+
+.area-path .area-tile-name,
+.area-path .area-levels {
+  text-shadow: 0 1px 3px #000, 0 0 8px #0d110b;
+}
+
+.area-path-line {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.area-path-shade {
+  stroke: #0d110b;
+  stroke-width: 12;
+  opacity: 0.75;
+}
+
+.area-path-walked {
+  stroke: var(--gold);
+  stroke-width: 4;
+}
+
+.area-path-ahead {
+  stroke: #6f6656;
+  stroke-width: 4;
+  stroke-dasharray: 2 10;
+}
+
+.area-next-land {
+  color: var(--text-muted);
+}
+
+.area-next-land .area-circle {
+  width: min(120px, 34vw);
+  border-color: var(--bark-line);
+}
+
+.area-next-land--shut .area-art {
+  filter: grayscale(0.85) brightness(0.4) blur(1.2px);
+}
+
+.area-fog {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(185, 174, 148, 0.18), rgba(13, 17, 11, 0.55));
+  color: var(--text);
+}
+
 
 /* Hunt length: a slider in 5-minute steps with a button for one step on each side. */
 .duration-picker {
