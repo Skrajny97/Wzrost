@@ -100,7 +100,7 @@ import { discardPantry, sellPantry, startFishing } from './fishing.js';
 import { startFarming } from './farming.js';
 import { startCooking } from './cooking.js';
 import { startMinigame } from './minigame.js';
-import { startJewelcraft, transmuteGemsNow, trimLongJewelOrders } from './jewelcraft.js';
+import { startJewelcraft, transmuteGemsNow } from './jewelcraft.js';
 import { pushKey, sendNotifications, subscribePush, testPush, unsubscribePush } from './push.js';
 import { claimAllQuests, claimQuest, openChest, rerollQuests } from './quests.js';
 import { getReport, listReports } from './reports.js';
@@ -753,9 +753,6 @@ export default {
       // The Google Play purchases not yet settled, and the ones Google voided
       // (payments.js), where the game sells through Google Play.
       () => playMaintenance(env, controller.scheduledTime),
-      // The orders of jewels set for longer than one order's 48 h before it
-      // had them, cut (jewelcraft.js, 1345 A).
-      () => trimLongJewelOrders(env.DB, controller.scheduledTime),
     ];
     for (const job of jobs) {
       try {

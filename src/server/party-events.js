@@ -124,8 +124,8 @@ export function checkedChoice(eventRow, choice, potions) {
   return option.id;
 }
 
-// The line of the System about the event in a trip's report, every
-// member's: waiting for the leader, chosen, or settled by itself.
+// The line of the System about the event in the trip's report: chosen, or
+// settled by itself; null while not settled.
 export function tripLine(eventRow) {
   const event = content().partyEventsById[eventRow.event_id];
   return partyTripLine({ event, leaderName: eventRow.leader_name, chosenBy: eventRow.chosen_by, optionId: eventRow.choice }, content());
@@ -190,14 +190,11 @@ export async function resolvePartyRow(db, eventRow, { optionId, chosenBy, now })
   return db.prepare('SELECT * FROM party_events WHERE id = ?').bind(eventRow.id).first();
 }
 
-// The event settled with its `auto` option: nobody chose in time
-// (`chosenBy` 'auto'), or, on a trip of before 1.12.2026, another claimed
-// the trip for the whole party before its leader chose ('claim'; hunts.js:
-// claimTrip).
-export const resolveAuto = (db, eventRow, now, chosenBy = 'auto') => resolvePartyRow(db, eventRow, { optionId: content().partyEventsById[eventRow.event_id].auto, chosenBy, now });
+// The event settled with its `auto` option: nobody chose in time.
+export const resolveAuto = (db, eventRow, now) => resolvePartyRow(db, eventRow, { optionId: content().partyEventsById[eventRow.event_id].auto, chosenBy: 'auto', now });
 
-// Its result given to each who gets it (receivers: the one who set out, or
-// on a trip of before 1.12.2026 every member who went), each its own report
+// Its result given to each who gets it (receivers: the one who set out, not
+// the copies of the others), each its own report
 // once (giveMember); the row marked `applied` once all of them have it. One
 // whose character keeps changing waits for the cron's next run.
 export async function applyPartyEvent(db, eventRow, now) {

@@ -1,57 +1,18 @@
 // A full bag on a Drużyna's trip. Since 1.12.2026 the trip with the copies
 // of the others is the one's own who set out, and its full bag goes as on
 // an exploration alone: the scrapper buys the weakest (the plan 1286).
-// Before, on a trip of every member (the author, 24.11.2026: „w plecaku
-// zostaja rzeczy do maksymalnego napełnienia a pozniej przepadają dopóki
-// ktos nie posprząta”), each member's finds went into its bag while it had
-// places, the best of them first, and those beyond them were lost
-// (src/engine/parties.js: partyBagLost; src/server/hunts.js: huntClaim's
-// `partyBag`), as the trips under way then are still claimed.
+// Before, on a trip of every member, the finds beyond a member's places
+// were lost (24.11.2026; gone with the trips of then on 8.12.2026).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { canUse, createRng, generateItem, huntReport, itemName, partyBagLost, simulateHunt } from '../src/engine/index.js';
-import { content, newCharacter } from './helpers/content.js';
+import { canUse, createRng, generateItem, simulateHunt } from '../src/engine/index.js';
+import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const rng = createRng('party-bag');
 const made = (baseId, rarityId, level = 20) => generateItem({ baseId, level, rarityId }, rng, content);
-
-describe('the finds a full bag loses on a Drużyna\'s trip (engine)', () => {
-  const finds = [made('sword', 'common'), made('sword', 'epic'), made('broadsword', 'rare'), made('sword', 'common', 25)];
-
-  test('with room for some, the best go in and the weakest are lost; with none, all; with enough, none', () => {
-    // Epic and rare first, then the stronger of the two common ones.
-    assert.deepEqual(partyBagLost(finds, 2, 'warrior', content).sort(), [0, 3]);
-    assert.deepEqual(partyBagLost(finds, 3, 'warrior', content), [0]);
-    assert.deepEqual(partyBagLost(finds, 0, 'warrior', content).sort(), [0, 1, 2, 3]);
-    // A bag already past its places (an item taken off above the level lock).
-    assert.deepEqual(partyBagLost(finds, -2, 'warrior', content).sort(), [0, 1, 2, 3]);
-    assert.deepEqual(partyBagLost(finds, 4, 'warrior', content), []);
-    assert.deepEqual(partyBagLost([], 0, 'warrior', content), []);
-  });
-
-  test('the report marks the lost finds, names them in a line, and never makes one of them the best find', () => {
-    const character = newCharacter('warrior', { level: 20, classLevel: 20 });
-    const hunt = { ...simulateHunt({ character, equipped: [], areaId: 'windfalls-edge', minutes: 5, seed: 'bag' }, content), items: finds };
-    const applied = { level: 20, xp: 0, classLevel: 20, classXp: 0, penalty: 0, levelled: false, timePoints: 0, messages: [] };
-    const report = huntReport({ hunt, applied, character, areaId: 'windfalls-edge', startedAt: 0, endsAt: 1, lost: { capacity: 30, indices: [1, 2] } }, content);
-    assert.deepEqual(
-      report.items.map((item) => item.lost ?? false),
-      [false, true, true, false],
-    );
-    assert.equal(report.summary.bestFind.name, itemName(finds[3], content));
-    assert.ok(
-      report.system.includes(`Plecak jest pełny (30 miejsc), więc te łupy wyprawy z przymierzem przepadły: ${itemName(finds[1], content)}, ${itemName(finds[2], content)}. Zrób w nim miejsce, a kolejne trafią do plecaka.`),
-      JSON.stringify(report.system),
-    );
-    // Without `lost`, as ever.
-    const plain = huntReport({ hunt, applied, character, areaId: 'windfalls-edge', startedAt: 0, endsAt: 1 }, content);
-    assert.ok(plain.items.every((item) => !item.lost));
-    assert.ok(!plain.system.some((line) => line.startsWith('Plecak jest pełny')));
-  });
-});
 
 describe("a Drużyna's trip with full bags (API)", () => {
   const { call, db, signUp } = useServer();

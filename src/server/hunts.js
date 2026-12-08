@@ -44,8 +44,6 @@ import {
   fightKind,
   kindLine,
   higherThreat,
-  partyBagLost,
-  partyPartView,
   hpAfterHunt,
   huntDurations,
   isUnlocked,
@@ -89,7 +87,6 @@ import {
   engineCharacter,
   equippedItems,
   huntsLeft,
-  loadCharacter,
   loadPlayer,
   questsNow,
   blessingAfter,
@@ -97,14 +94,13 @@ import {
   requireIdle,
   requireIdlePlayer,
   requirePlayer,
-  settleCharacter,
   settlementOpen,
   trophiesFor,
 } from './characters.js';
 import { toHex } from './encoding.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
-import { accountLanguage, runInLanguage, t } from './i18n.js';
+import { t } from './i18n.js';
 import { cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
 import { cardUpserts, dropCollection, droppedCards, droppedEffect, effectChance, effectFoundLine, effectUpserts, maxedCards, ownCardCollection, packGains, packViews } from './cards.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
@@ -119,8 +115,8 @@ import { finishGathering } from './professions.js';
 import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
 import { finishCooking } from './cooking.js';
 import { minigameOutcome } from './minigame.js';
-import { openPartyReport, trimReports } from './reports.js';
-import { leaveTrip, tripOf } from './trips.js';
+import { trimReports } from './reports.js';
+import { tripCrew } from './trips.js';
 import { finishCrafting } from './workshop.js';
 import { finishJewels } from './jewelcraft.js';
 import { finishMining } from './mining.js';
@@ -840,10 +836,7 @@ export async function cancelHunt(context) {
   const dishesBack = Number.isInteger(mealBack?.count) && mealBack.count > 0 ? mealBack.count : 1;
   // The potions written back are computed from the row read: the call holds
   // only while the row is as read and the exploration still goes on, so a
-  // claim or a sale meanwhile is not undone (atomic.js). One called back
-  // from a Drużyna's trip of before 1.12.2026 leaves the others' fights
-  // (trips.js); a trip with copies is the character's own.
-  const trip = tripOf(activity);
+  // claim or a sale meanwhile is not undone (atomic.js).
   await atomically(db, [
     assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND started_at = ?)', [
       player.row.id,
@@ -862,7 +855,6 @@ export async function cancelHunt(context) {
             .bind(mealBack.before ? JSON.stringify(mealBack.before) : null, ...(dishBack ? [dishBack, dishBack, dishesBack] : []), player.row.id),
         ]
       : []),
-    ...(trip ? [leaveTrip(db, trip, player.row)] : []),
   ]);
   return json({ character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
@@ -875,28 +867,9 @@ export async function claimHunt(context) {
   const { session, player } = await requirePlayer(context);
   const now = context.now;
   const db = context.env.DB;
-  // A Drużyna's trip of before 1.12.2026 another claimed for the whole
-  // party (claimTrip): its report opens as claimed (a Walka from before that
-  // claim still offered it), with nothing more given.
-  const shared = async (row) => {
-    const report = await openPartyReport(db, row);
-    return report && json({ report, character: characterView(await loadPlayer(db, session.userId), now) });
-  };
-  if (!player.activity) {
-    const opened = await shared(player.row);
-    if (opened) return opened;
-  }
   // The option chosen in the event at the exploration's end, if one came.
   const body = (context.request.headers.get('Content-Type') ?? '').startsWith('application/json') ? await readJson(context.request) : {};
-  let done;
-  try {
-    done = await finishActivity(db, player, now, { choice: body.choice, minigame: body.minigame });
-  } catch (error) {
-    // Claimed for the whole party by another at that very moment.
-    const opened = error instanceof ApiError && ['already_claimed', 'no_activity'].includes(error.code) ? await shared((await loadPlayer(db, session.userId))?.row) : null;
-    if (opened) return opened;
-    throw error;
-  }
+  const done = await finishActivity(db, player, now, { choice: body.choice, minigame: body.minigame });
   // A work whose recipe or pattern the game no longer has gave back what it
   // took and made no report.
   if (!done) return json({ character: characterView(await loadPlayer(context.env.DB, session.userId), now) });
@@ -995,16 +968,13 @@ function huntMates(stored, hunt, setOut = []) {
 // its end (events.js) comes first: without `choice` only the event is
 // returned ({ event }), and nothing is saved; with an option of it, the
 // exploration takes the option's outcome. A Drużyna's trip with the copies
-// of the others (since 1.12.2026, parties.js) is claimed so too, its party
-// event (party-events.js) coming the same way to the one who set out
-// (ownTripEvent), its result given to it alone. A Drużyna's trip of before
-// is claimed for all who went at once (claimTrip).
+// of the others (parties.js) is claimed so too, its party event
+// (party-events.js) coming the same way to the one who set out
+// (ownTripEvent), its result given to it alone.
 export async function finishHunt(db, player, now, { choice } = {}) {
   const activity = player.activity;
   if (!activity) throw new ApiError(409, 'no_activity', 'Postać nie jest na wyprawie.');
   if (activity.ends_at > now) throw new ApiError(409, 'not_finished', 'Wyprawa jeszcze trwa.');
-  const shared = sharedTrip(activity);
-  if (shared) return claimTrip(db, player, now, shared, { choice });
   let decided;
   // A Szybkie or a Błyskawiczne polowanie with the echoes ends in no party
   // event, as it ends in no event of its own: its report comes at once
@@ -1027,26 +997,9 @@ export async function finishHunt(db, player, now, { choice } = {}) {
   return { id, report: claim.report };
 }
 
-// The trip of a Drużyna's exploration, its roster and seed kept with it
-// (parties.js), or null.
-function tripCrew(activity) {
-  if (activity.kind !== 'hunt') return null;
-  const party = JSON.parse(activity.options ?? '{}').party;
-  return party?.seed && party.trip && party.roster?.length > 0 ? party : null;
-}
-
 // A trip with the copies of the others (since 1.12.2026): the exploration
 // of the one who set out alone.
 const copiesTrip = (activity) => tripCrew(activity)?.copies === true;
-
-// A trip of before 1.12.2026, every member on an exploration of its own,
-// claimed for all who went at once (claimTrip), or null. Kept for the
-// trips under way as the new parties came (DECISIONS.md: the code may go
-// a week after).
-function sharedTrip(activity) {
-  const party = tripCrew(activity);
-  return party && party.copies !== true ? party : null;
-}
 
 // The party event of a trip with copies (party-events.js), decided at the
 // claim of the one who set out: kept at its first claim; chosen by its
@@ -1084,155 +1037,13 @@ async function commitClaims(db, claims, extra = []) {
   });
 }
 
-// Wspólny raport drużyny (24.11.2026; the author: „niech lider odbiera raport
-// za wszystkich, niech wszyscy mają wspólny”, and „niech moga isc dalej na
-// wyprawy nawet jak jednego gracza nie ma”), for the trips of before
-// 1.12.2026 still under way as the new parties came (finishHunt). The first
-// claim of a Drużyna's trip by any who went, normally its leader, claims it
-// for every one of them at once, in one batch: each gets all its own claim
-// would give (XP,
-// gold, levels, finds, materials, the potions not drunk back, the quests and
-// all), but for a full bag: its finds go into it up to its places and those
-// beyond them are lost (`partyBag`, huntClaim; the author: „w plecaku
-// zostaja rzeczy do maksymalnego napełnienia a pozniej przepadają dopóki
-// ktos nie posprząta”), and its own report in its Dziennik, in its account's language, each
-// with the same list of what every one got (partyPartView) and who claimed
-// it. What a member would spend, free stat points or Skill Points, waits on
-// the character. Each other member's report is marked for its Walka until
-// it opens it (characters.party_report). The trip's party event is the trip
-// leader's to choose only when it claims (`choice`); claimed by another, it
-// settles itself with its careful option. The members whose character
-// changed at that very moment are read anew, a few times at most. Gives the
-// claimer's report as a solo claim does, and `shared`: the report ids by
-// character.
-const CLAIM_TRIES = 3;
-
-async function claimTrip(db, player, now, trip, { choice }) {
-  const by = { id: player.row.id, name: player.row.name };
-  for (let tries = 1; ; tries += 1) {
-    const members = await tripMembers(db, tries === 1 ? player : null, player.row.id, trip, now);
-    if (!members[0]) throw new ApiError(409, 'no_activity', 'Postać nie jest na wyprawie.');
-    // The party event, decided once for the trip, at the claim of the first
-    // of them (the one claiming): the trip's leader chooses at its own
-    // claim; anyone else's settles it.
-    let decided;
-    const decideEvent = async (context) => {
-      if (decided !== undefined) return decided;
-      let eventRow = eventsOn() ? await tripEvent(db, context) : null;
-      if (eventRow && !eventRow.choice) {
-        const leads = eventRow.leader_id === context.row.id && context.row.id === by.id;
-        const late = now >= eventRow.auto_at;
-        if (leads && !late && choice === undefined) return { event: leaderView(eventRow, context.area, context.bagPotions) };
-        eventRow =
-          leads && !late
-            ? await resolvePartyRow(db, eventRow, { optionId: checkedChoice(eventRow, choice, context.bagPotions), chosenBy: 'leader', now })
-            : await resolveAuto(db, eventRow, now, late ? 'auto' : 'claim');
-      }
-      decided = eventRow;
-      return decided;
-    };
-    const claims = [];
-    for (const member of members) {
-      const own = member.player.row.id === player.row.id;
-      const claim = await inLanguage(member.language, () => huntClaim(db, member.player, now, { choice: own ? choice : undefined, decideEvent, partyBag: true }));
-      if (claim.event) return claim;
-      claims.push({ ...member, claim });
-    }
-    // The list of what each got, in each one's language, and who claimed.
-    const parts = claims.map((one) => one.claim.part);
-    for (const one of claims) {
-      const views = await inLanguage(one.language, () => parts.map((part) => partyPartView(part, content())));
-      one.claim.report.partyClaim = { by: by.name, members: views.map((view) => (view.id === one.player.row.id ? { ...view, own: true } : view)) };
-      one.claim.summary.partyClaim = { by: by.name };
-    }
-    // Each one's report marked for its Walka (characters.party_report),
-    // but the claimer's own, which it opens now.
-    const marks = claims.map(({ player: member }) =>
-      member.row.id === by.id
-        ? db.prepare('UPDATE characters SET party_report = NULL WHERE id = ?').bind(member.row.id)
-        : db
-            .prepare("UPDATE characters SET party_report = json_object('id', (SELECT id FROM reports WHERE character_id = ? AND activity_key = ?), 'by', ?) WHERE id = ?")
-            .bind(member.row.id, `${member.row.id}:${member.activity.started_at}`, by.name, member.row.id),
-    );
-    let ids;
-    try {
-      ids = await commitClaims(
-        db,
-        claims.map((one) => one.claim),
-        marks,
-      );
-    } catch (error) {
-      // One of them changed meanwhile: all are read anew.
-      if (error instanceof ApiError && error.code === 'character_changed' && tries < CLAIM_TRIES) continue;
-      throw error;
-    }
-    // The party event's result for everyone who went, given now. One that
-    // fails waits for the cron: the claim stays made.
-    if (decided?.choice && !decided.applied) {
-      try {
-        await applyPartyEvent(db, decided, now);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-    const shared = new Map(claims.map((one, index) => [one.player.row.id, ids[index]]));
-    const index = claims.findIndex((one) => one.player.row.id === player.row.id);
-    return { id: ids[index], report: claims[index].claim.report, shared };
-  }
-}
-
-// A task in `lang`, or in the request's own language (null).
-const inLanguage = (lang, task) => (lang ? runInLanguage(lang, task) : task());
-
-// Those who went on a trip and have not had it claimed, its exploration
-// ended: the one claiming first (`first`, as its request read and settled
-// it, or read anew by `firstId`), then the others in the trip's order, each
-// settled first as its own request would settle it (settleCharacter), with
-// its account's language. One whose character is gone, or whose
-// exploration is no longer the trip's, is left out.
-async function tripMembers(db, first, firstId, trip, now) {
-  // Of those in the trip's roster (one called back left it, trips.js), by
-  // the activities' key.
-  const order = trip.roster.map((one) => one.id).filter((id) => Number.isSafeInteger(id));
-  const { results } = await db
-    .prepare(
-      `SELECT character_id FROM activities WHERE character_id IN (${order.map(() => '?').join(', ') || 'NULL'}) AND kind = 'hunt' AND ends_at <= ? AND json_extract(options, '$.party.id') = ? AND json_extract(options, '$.party.trip') = ?`,
-    )
-    .bind(...order, now, trip.id, trip.trip)
-    .all();
-  const rank = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
-  const ids = results.map((one) => one.character_id).filter((id) => id !== firstId).sort((a, b) => rank(a) - rank(b));
-  const ofTrip = (member) => {
-    const party = member?.activity ? sharedTrip(member.activity) : null;
-    return Boolean(party) && party.id === trip.id && party.trip === trip.trip && member.activity.ends_at <= now;
-  };
-  const members = [];
-  const claimer = first ?? (await loadCharacter(db, firstId));
-  members.push(ofTrip(claimer) ? { player: claimer, language: null } : null);
-  for (const id of ids) {
-    let member = await loadCharacter(db, id);
-    if (!member) continue;
-    const user = await db.prepare('SELECT language FROM users WHERE id = ?').bind(member.row.user_id).first();
-    const language = accountLanguage(user?.language);
-    await runInLanguage(language, () => settleCharacter(db, member, now));
-    // Settling reads a character changed meanwhile again by its player,
-    // which gives the one played: for a member set aside, not this one.
-    if (member.row.id !== id) member = await loadCharacter(db, id);
-    if (ofTrip(member)) members.push({ player: member, language });
-  }
-  return members[0] ? members : [null];
-}
-
-// One exploration's claim made ready, not written (finishHunt, claimTrip):
-// the report, its summary for the Dziennik, the part of a Drużyna's trip's
-// shared report (`part`, partyPartView in the engine), and `statements()`,
-// those that write it, the report's insert second (commitClaims). Or {
-// event } when it waits for a choice first: the exploration's event, or on
-// a Drużyna's trip the party event its leader chooses (`decideEvent`,
-// claimTrip, which decides the trip's party event: its row, or { event }).
-// `partyBag`: the finds a full bag has no place for are lost, as on a
-// Drużyna's trip (claimTrip), instead of the scrapper buying the weakest.
-async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag = false } = {}) {
+// One exploration's claim made ready, not written (finishHunt): the
+// report, its summary for the Dziennik, and `statements()`, those that
+// write it, the report's insert second (commitClaims). Or { event } when
+// it waits for a choice first: the exploration's event, or on a Drużyna's
+// trip the party event the one who set out chooses (`decideEvent`,
+// ownTripEvent: its row, or { event }).
+async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   const activity = player.activity;
   const row = player.row;
   // The potions taken along and the windows of the potions for a time
@@ -1298,7 +1109,6 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
       // A trip goes without companions; one that set out before 2.11.2026
       // keeps its leader's, so its fights stay the same for everyone.
       companions: (trip ? trip.companions : options.companions) ?? [],
-      partners: trip ? [] : (options.partners ?? []),
       tracked: trip ? (trip.encounter.tracked ?? []) : JSON.parse(activity.tracked ?? '[]'),
       unknown: (trip ? trip.encounter.unknown : options.unknown) ?? [],
       // The creatures met before this exploration: it changes them only
@@ -1366,11 +1176,9 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
   if (event && choice === undefined) return { event: eventView(event, eventArea, who, content(), before.length > 0 ? eventChoices(event, before, walkOptions) : null, mate) };
   // A trip that ended as planned may end in a party event instead (the
   // author, 12.11.2026: „wygenerujmy specjalne drużynowe zdarzenia”;
-  // party-events.js), kept at the first claim of the trip, the same for
-  // everyone who went, and decided once for the whole trip (claimTrip): the
-  // trip's leader claiming it chooses first, and nothing is saved before
-  // (`{ event }`); otherwise it settles itself. Every report has a line
-  // about it. The bag as this claim leaves it, with the potions taken along
+  // party-events.js), kept at the trip's claim (ownTripEvent): the one who
+  // set out chooses first, and nothing is saved before (`{ event }`);
+  // otherwise it settles itself. The report has a line about it. The bag as this claim leaves it, with the potions taken along
   // and not drunk back: an option may give one away.
   const decision = trip && decideEvent ? await decideEvent({ row, activity, trip, hunt, area, now, bagPotions: potionsBack(row, options.reserved ? (options.potions ?? {}) : {}, hunt.potionsUsed) }) : null;
   if (decision?.event) return decision;
@@ -1461,17 +1269,9 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
   const sellBonus = campBonus(levels, 'sellPrice', content());
   const toBag = hunt.items.map((item, index) => index).filter((index) => !autoEquipped.includes(index));
   const candidates = [...bag, ...toBag.map((index) => hunt.items[index])];
-  // On a Drużyna's trip (`partyBag`, claimTrip: every member's, the
-  // leader's too) the finds fill the places the bag has left, the best of
-  // them first, and those beyond them are lost until the player makes room
-  // (the author, 24.11.2026: „w plecaku zostaja rzeczy do maksymalnego
-  // napełnienia a pozniej przepadają dopóki ktos nie posprząta”;
-  // partyBagLost in the engine): the scrapper buys nothing, and nothing in
-  // the bag is touched.
-  const lostFound = partyBag ? partyBagLost(toBag.map((index) => hunt.items[index]), capacity - bag.length, gearKey(row.class_id, row.evolution, content()), content()).map((index) => toBag[index]) : [];
-  // Otherwise the favourites stay (favorites.js): the weakest of the others
-  // go. The claim holds only while the character is as read, its stars too.
-  const sold = partyBag ? [] : bagOverflow(candidates, capacity, gearKey(row.class_id, row.evolution, content()), content(), favoriteIds(row));
+  // The favourites stay (favorites.js): the weakest of the others go. The
+  // claim holds only while the character is as read, its stars too.
+  const sold = bagOverflow(candidates, capacity, gearKey(row.class_id, row.evolution, content()), content(), favoriteIds(row));
   const storedSold = sold.filter((index) => index < bag.length).map((index) => bag[index]);
   const soldStored = storedSold.map((item) => item.id);
   const soldFound = sold.filter((index) => index >= bag.length).map((index) => toBag[index - bag.length]);
@@ -1487,15 +1287,13 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
       : null;
   const report = {
     ...huntReport(
-      { hunt, applied, character, areaId: area.id, startedAt: activity.started_at, endsAt: activity.ends_at, autoEquipped, overflow, lost: lostFound.length > 0 ? { capacity, indices: lostFound } : null },
+      { hunt, applied, character, areaId: area.id, startedAt: activity.started_at, endsAt: activity.ends_at, autoEquipped, overflow },
       content(),
     ),
     ...(options.quick && { quick: true }),
     ...(options.flash && { flash: true }),
-    // The Drużyna that went, by name (parties.js), and the time the others
-    // skipped for everyone (time.js).
+    // The Drużyna that went, by name (parties.js).
     ...(options.party && { party: options.party.names }),
-    ...((options.skips ?? []).some((skip) => skip.id !== row.id) && { skips: options.skips.filter((skip) => skip.id !== row.id) }),
   };
   if (taught) report.system = [...report.system, taught];
   // The cards the creatures left (cards.js), each at its level now; none
@@ -1517,10 +1315,10 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
   // Twoich minerałów”), and the report says so.
   const gemsBack = fallenGems(storedSold);
   if (Object.keys(gemsBack).length > 0) report.system = [...report.system, ...gemLines(gemsBack)];
-  // The trip's party event, in every member's report: waiting for the
-  // leader, or chosen, with its result in a report of its own; and the
-  // party's boon the trip set out with.
-  if (partyEvent) report.system = [...report.system, tripLine(partyEvent)];
+  // The trip's party event, as it was settled, with its result in a report
+  // of its own; and the party's boon the trip set out with.
+  const eventLine = partyEvent && tripLine(partyEvent);
+  if (eventLine) report.system = [...report.system, eventLine];
   if (trip?.boon) report.system = [...report.system, ...boonLines(trip.boon, content())];
   const summary = {
     areaName: report.areaName,
@@ -1596,45 +1394,16 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
   // their price is (the code review, 12.11.2026: one put into the Skrzynia
   // Konta meanwhile kept its gem, which came to the minerals too).
   const setGems = gemsBackSql(row.id, storedSold);
-  // What this member got, for a Drużyna's shared report (claimTrip): the
-  // summary's numbers, its finds and materials in no language yet.
-  const part = {
-    id: row.id,
-    name: row.name,
-    result: hunt.result,
-    ...(hunt.forfeit && { forfeit: true }),
-    xp: report.summary.xp,
-    classXp: report.summary.classXp,
-    penalty: applied.penalty,
-    gold: report.summary.gold,
-    timePoints: applied.timePoints,
-    levelBefore: character.level,
-    levelAfter: applied.level,
-    classLevelBefore: character.classLevel,
-    classLevelAfter: applied.classLevel,
-    items: hunt.items,
-    worn: autoEquipped,
-    sold: soldFound,
-    lost: lostFound,
-    materials: hunt.materials,
-    resources: hunt.resources,
-    potionsUsed: hunt.potionsUsed,
-    cards: cardsWon,
-    packs: packsWon,
-  };
   // The statements that write the claim, made when the caller writes it:
-  // the report and its summary as they are then (a Drużyna's shared report
-  // adds its list to them).
+  // the report and its summary as they are then.
   const statements = () => [
     // The level, the potions, the buffs, the Osada and the rest below are
     // computed from the row read: the claim holds only while it is as
     // read, so a potion sold or an order delivered meanwhile is not undone
-    // (atomic.js); a retry claims anew. So does the exploration: another
-    // member's "Przewiń" moves a Drużyna's whole trip without this
-    // character's version (trips.js: shiftTrip), and "Wróć" ends it, so a
-    // claim of the exploration as read, moved or gone meanwhile, would
-    // pay its report and leave the moved one to be paid again (the code
-    // review, 0.2.72).
+    // (atomic.js); a retry claims anew. So does the exploration: "Wróć"
+    // ends it, so a claim of the exploration as read, moved or gone
+    // meanwhile, would pay its report and leave the moved one to be paid
+    // again (the code review, 0.2.72).
     assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND started_at = ? AND ends_at = ?)', [
       row.id,
       row.version,
@@ -1711,17 +1480,14 @@ async function huntClaim(db, player, now, { choice, decideEvent = null, partyBag
     // the id of an item gone from the bag meanwhile, which the scrapper's
     // price, gems and deletion, counted by the ids read, would then take
     // for the one they sell (the code review, 12.11.2026).
-    // Of a Drużyna's trip, not those lost to a full bag (partyBag).
-    ...hunt.items.flatMap((item, index) =>
-      soldFound.includes(index) || lostFound.includes(index) ? [] : [insertItem.bind(row.id, autoEquipped.includes(index) ? item.slot : null, JSON.stringify(item), now)],
-    ),
+    ...hunt.items.flatMap((item, index) => (soldFound.includes(index) ? [] : [insertItem.bind(row.id, autoEquipped.includes(index) ? item.slot : null, JSON.stringify(item), now)])),
     // The cards the creatures left, a copy each (cards.js).
     ...cardUpserts(db, row.id, cardsWon, now),
     ...packGains(db, row.id, packsWon),
     ...(effectWon ? effectUpserts(db, row.id, [effectWon.id], now) : []),
     db.prepare('DELETE FROM activities WHERE character_id = ? AND started_at = ?').bind(row.id, activity.started_at),
   ];
-  return { row, activity, report, summary, part, partyEvent, statements };
+  return { row, activity, report, summary, partyEvent, statements };
 }
 
 // The report's line of the gems that fell out of items the scrapper bought

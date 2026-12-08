@@ -106,8 +106,6 @@
       "partPotions": "Mikstury",
       "partWorn": "założony",
       "partLost": "przepadł",
-      "waiting": "Raport z wyprawy przymierza odebrany przez: {name}. Twoja część łupów jest już u Ciebie.",
-      "open": "Zobacz raport",
       "listed": "Wspólny raport · odebrany przez: {name}"
     }
   }

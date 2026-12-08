@@ -370,22 +370,20 @@ export function resolvePartyEvent({ event, optionId, seed, areaId, level, leader
   };
 }
 
-// The line of the System in a trip's report (every member's, the leader's
-// too) about its event: waiting for the leader's choice (`chosenBy` null),
-// the leader's choice, the one made when nobody chose in time ('auto'), or
-// the one made as another claimed the trip for the whole party, a member or
-// the party's setting out, before the leader chose ('claim'; 24.11.2026).
+// The line of the System in the report of the trip of the one who set out
+// about its event: its choice, or the one made when nobody chose in time
+// ('auto'); null for an event not settled (it is settled at the claim,
+// before the report).
 /**
  * @param {{ event: PartyEvent, leaderName: string, chosenBy?: string | null, optionId?: string | null }} said
  * @param {Content} content
- * @returns {string}
+ * @returns {string | null}
  */
 export function partyTripLine({ event, leaderName, chosenBy = null, optionId = null }, content) {
   const { texts } = content.partyEvents;
   const option = event.options.find((/** @type {Record<string, any>} */ one) => one.id === optionId);
-  if (!chosenBy || !option) return fill(texts.waiting, { title: event.title, leader: leaderName });
-  const text = chosenBy === 'auto' ? texts.auto : chosenBy === 'claim' ? texts.claimed : texts.chosen;
-  return fill(text, { title: event.title, leader: leaderName, option: option.label });
+  if (!chosenBy || !option) return null;
+  return fill(chosenBy === 'auto' ? texts.auto : texts.chosen, { title: event.title, leader: leaderName, option: option.label });
 }
 
 // A trip's XP and gold with the party's boon it set out with (`boon`: its
@@ -495,7 +493,7 @@ export function partyEventHunt({ event, result, fight = null, memberId, area, ch
   }
   return {
     title: `${texts.reportTitle}: ${event.title}`,
-    line: fill(chosenBy === 'auto' ? texts.reportAuto : chosenBy === 'claim' ? texts.reportClaimed : texts.reportChosen, { option: label }),
+    line: fill(chosenBy === 'auto' ? texts.reportAuto : texts.reportChosen, { option: label }),
     hunt: {
       areaId: area.id,
       minutes: 0,

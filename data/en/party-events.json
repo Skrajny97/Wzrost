@@ -3,13 +3,10 @@
   "texts": {
     "leaderNote": "You decide for the whole pact: {names}.",
     "noPotion": "no healing potion",
-    "waiting": "Pact event: {title}. {leader} chooses. The result comes in a separate report, at the latest 12 hours after the trip ends.",
     "chosen": "Pact event: {title}. The way chosen: {option}. The result is in a separate report in the Journal.",
     "auto": "Pact event: {title}. Nobody chose within 12 hours, so the pact took the safest way: {option}. The result is in a separate report in the Journal.",
     "reportChosen": "The way chosen: {option}.",
     "reportAuto": "Nobody chose within 12 hours, so the pact took the safest way: {option}.",
-    "claimed": "Pact event: {title}. The report was claimed for the whole pact before the choice ({leader}), so the pact took the safest way: {option}. The result is in a separate report in the Journal.",
-    "reportClaimed": "The report was claimed for the whole pact before the choice, so the pact took the safest way: {option}.",
     "reportTitle": "Pact event",
     "hpLost": "You lose {hp} HP.",
     "busyHp": "The wounds will heal on the way, as the character is already busy with something else.",

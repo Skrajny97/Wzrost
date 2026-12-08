@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { boonLines, carriedHealing, eventChance, huntWait, monsterXp, partyEventFor, partyEventHunt, partyEventView, resolvePartyEvent, withBoon } from '../src/engine/index.js';
+import { boonLines, carriedHealing, eventChance, huntWait, monsterXp, partyEventFor, partyEventHunt, partyEventView, partyTripLine, resolvePartyEvent, withBoon } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 
 const area = content.areasById['mossy-boulders'];
@@ -213,6 +213,17 @@ describe('the leader, the reports and the boon', () => {
     // The best healing potion carried is the one given away.
     assert.equal(carriedHealing({ 'lesser-healing': 3, mana: 2, 'greater-healing': 1, healing: 4 }, content), 'greater-healing');
     assert.equal(carriedHealing({ mana: 2, speed: 0 }, content), null);
+  });
+
+  test("the trip's report says the choice, or the careful one made when nobody chose in time; nothing before it is settled", () => {
+    const event = eventOf('wounded-hunter');
+    const said = (chosenBy, optionId = event.auto) => partyTripLine({ event, leaderName: 'Lider', chosenBy, optionId }, content);
+    assert.equal(said('leader', 'escort'), 'Zdarzenie przymierza: Ranny łowca. Wybrana droga: Odprowadzamy go do osady. Wynik jest w osobnym raporcie w Dzienniku.');
+    assert.equal(
+      said('auto'),
+      'Zdarzenie przymierza: Ranny łowca. Nikt nie wybrał w ciągu 12 godzin, więc przymierze wybrało najostrożniej: Odprowadzamy go do osady. Wynik jest w osobnym raporcie w Dzienniku.',
+    );
+    assert.equal(said(null, null), null);
   });
 
   test('each member\'s report: the choice, what came of it for it, its HP and what found no room', () => {

@@ -18,8 +18,7 @@
 // for every player as before. Its report, its time skip and a full bag go
 // as on an exploration of one's own, and the others do not see it. Before,
 // a leader sent the members free at that moment along, each on an
-// exploration of its own with one shared timer and one shared report
-// (claimTrip in hunts.js keeps the trips of then till they end).
+// exploration of its own with one shared timer and one shared report.
 //
 // Two characters fit together when their class levels differ by at most
 // parties.classSpread, or highClassSpread above its level (engine
@@ -664,9 +663,8 @@ async function setOut(db, player, body, now, { quick = false, flash = false, als
     ? [assertion(db, '(SELECT party_boon FROM characters WHERE id = ?) IS ?', [player.row.id, kept]), db.prepare('UPDATE characters SET party_boon = NULL WHERE id = ?').bind(player.row.id)]
     : [];
   const ids = areaDangers(area, content()).map((danger) => danger.monsterId);
-  // `trip` marks the trip, `copies` that the others went as copies (since
-  // 1.12.2026): the exploration is its own, claimed and skipped alone
-  // (hunts.js: sharedTrip, trips.js: tripOf).
+  // `trip` marks the trip, `copies` that the others went as copies: the
+  // exploration is its own, claimed and skipped alone (trips.js).
   const names = [player.row.name, ...copies.map((member) => member.row.name)];
   const crewBase = { id: party.id, leader: player.row.name, names, trip: now, copies: true };
   // The start as a "Wyrusz" alone makes it, with its own mount, not
