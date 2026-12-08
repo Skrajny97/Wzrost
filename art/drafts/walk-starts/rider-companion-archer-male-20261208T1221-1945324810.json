@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-archer-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young man archer of the reference picture riding: the same face with stubble, the same short brown hair, the same brown hooded cloak with the hood down, the same brown leather armour, dark trousers, a brown leather boot, the bow and the quiver of arrows on his back, nothing in the hands but the reins; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the cloak hanging straight down without blowing; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/archer-male.png",
+      "usage": "the character's look: this same young man, his face, hair, brown hooded cloak, leather armour, bow, quiver and colours, drawn the same way; not his standing pose and not the bow in his hand"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
