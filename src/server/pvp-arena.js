@@ -42,9 +42,7 @@ import {
   classNameOf,
   defenderFight,
   drawRivals,
-  duelArmorShare,
-  duelHpFactor,
-  thirdFormHp,
+  duelTempo,
   fightsLeft,
   ratingChanges,
   ratingStakes,
@@ -281,14 +279,17 @@ async function arenaView(db, player, record, rivals, now, defences = null) {
       due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, ...arenaReward(frozen.place, row.level, content()) })),
     },
     season: { endsAt: season.endsAt },
-    // The numbers the rules name: the HP factor and the share of armour (in
-    // percent) for two characters of the character's own level (and of its
-    // evolution's stage: a third form's duel has more HP, thirdFormHp).
+    // The numbers the rules name: how many times slower a duel goes for two
+    // characters of the character's own level (duelTempo, 1495 A), the move
+    // healing starts to fade on and the one it is gone from, and the share
+    // of a blow reflection gives back at most (1498 A).
     numbers: {
       perDay: arena.fightsPerDay,
       rerolls: arena.rivals.rerollsPerDay,
-      hpFactor: Math.round(duelHpFactor(row.level, row.level, content()) * thirdFormHp([{ evolution: row.evolution }], content()) * 10) / 10,
-      armor: Math.round(duelArmorShare(row.level, row.level, content()) * 100),
+      tempo: Math.round(duelTempo(row.level, row.level, content()) * 10) / 10,
+      fadeFrom: arena.duel.healFade.from,
+      fadeEnd: Math.ceil(arena.duel.healFade.from + 1 / arena.duel.healFade.perMove),
+      reflect: Math.round(arena.duel.reflectCap * 100),
       moves: arena.duel.maxMoves,
       start: arena.rating.start,
       share: Math.round(arena.season.share * 100),

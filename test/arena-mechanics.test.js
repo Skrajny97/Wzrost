@@ -3,8 +3,9 @@
 // arenie, to trzeba dogłębnie z pozycji mechanik”; DECISIONS.md, „Arena
 // przez mechanikę (1271 B, 26.11.2026)”). No form has a strength of its own
 // in the players' duels any more (duelPower, duelHp and duelSummonPower are
-// gone; test/pvp-arena.test.js has the duels' new rules: the judge, every
-// summon's HP from the HP before the factor, a shield's share as dealt).
+// gone; test/pvp-arena.test.js has the duels' rules: since 1495 A–1498 A
+// the tempo, the judge by the HP left, the heals fading, the reflection's
+// cap, every summon's HP from the HP on the card).
 // Instead 28 numbers of 18 forms' skills and traits changed, the same in
 // every fight: a verdict strikes a lone foe at any HP, Stos burns a lone foe
 // harder, the Tytan's shockwave passes all armour, the Archanioł heals
@@ -48,23 +49,29 @@ const near = (actual, expected, tolerance, told) => assert.ok(Math.abs(actual - 
 
 describe('the forms evened out by their mechanics (1271 B)', () => {
   test('the data: the 28 numbers of 18 forms, the same in every fight', () => {
+    // Since 1495 A (8.12.2026) every form's skills are evened out once more
+    // for the duels on real stats and the Towers together (DECISIONS.md,
+    // „Arena na prawdziwych statystykach”): each form's blows, heals and
+    // summons ×its own number, so most of these moved with their forms,
+    // and a grown skill at least as strong as its root at the root's top
+    // level (Grom z nieba, Gniew góry and Gniew ziemi grew for it).
     const numbers = [
-      ['thunder-orb', 'power', [0.25, 0.5]],
-      ['sky-thunder', 'single', [2.0, 2.95]],
+      ['thunder-orb', 'power', [0.1941, 0.3882]],
+      ['sky-thunder', 'single', [1.883, 2.778]],
       ['perun-storm', 'stunChance', [0.12, 0.23]],
-      ['ball-lightning', 'power', [0.6, 1.15]],
+      ['ball-lightning', 'power', [0.4835, 0.9267]],
       ['unbending', 'reflect', [1.6, 2.4]],
-      ['pyre', 'single', [1.6, 3.2]],
-      ['pillar-of-light', 'single', [3.5, 6.6]],
-      ['mountain-wrath', 'single', [4.8, 9.2]],
+      ['pyre', 'single', [1.399, 2.798]],
+      ['pillar-of-light', 'single', [3.527, 6.65]],
+      ['mountain-wrath', 'single', [3.216, 6.164]],
       ['mountain-wrath', 'armorIgnore', 1],
-      ['earth-wrath', 'single', [5.0, 11.0]],
+      ['earth-wrath', 'single', [3.157, 6.946]],
       ['earth-wrath', 'armorIgnore', 1],
-      ['glory-hurricane', 'dotPower', [0.1, 0.19]],
-      ['gods-hurricane', 'dotPower', [0.16, 0.35]],
-      ['last-harvest', 'power', [5.3, 11.7]],
+      ['glory-hurricane', 'dotPower', [0.1001, 0.1901]],
+      ['gods-hurricane', 'dotPower', [0.1533, 0.3353]],
+      ['last-harvest', 'power', [6.444, 14.23]],
       ['oak-of-ages', 'root', [0.15, 0.28]],
-      ['blade-storm', 'power', [1.1, 1.45]],
+      ['blade-storm', 'power', [1.199, 1.58]],
     ];
     for (const [id, key, value] of numbers) assert.deepEqual(skill(id).params[key], value, `${id} ${key}`);
     for (const id of ['final-verdict', 'last-judgment', 'day-of-wrath', 'fiery-sword']) assert.equal(skill(id).params.loneAny, true, id);

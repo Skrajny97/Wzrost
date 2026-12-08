@@ -530,10 +530,8 @@ export function mountPvpArena(holder, place = null) {
       defencesCard(),
       rivalsPart(),
       howItWorks(null, [
-        say(texts.rules, { perDay: numbers.perDay, hpFactor: formatDecimal(numbers.hpFactor), moves: numbers.moves }),
+        say(texts.rules, { perDay: numbers.perDay, tempo: formatDecimal(numbers.tempo), fadeFrom: numbers.fadeFrom, fadeEnd: numbers.fadeEnd, reflect: numbers.reflect, moves: numbers.moves }),
         say(texts.rerollRule, { rerolls: numbers.rerolls }),
-        // Where armour counts at less than all of it (772).
-        ...(numbers.armor < 100 ? [say(texts.armorRule, { armor: numbers.armor })] : []),
         say(texts.ratingRules, { start: numbers.start, share: numbers.share }),
       ]),
     ];

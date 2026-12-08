@@ -1467,7 +1467,7 @@
       "name": "Clairvoyance",
       "style": "dodge",
       "description": "The Seer sees every blow before it falls. The party steps aside and answers.",
-      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, spells too, and whoever dodges a blow at once strikes back for {counter%} damage."
+      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, spells and blows that cannot be dodged too, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it."
     },
     "fate-reversal": {
       "name": "Reversal of Fate",
@@ -1709,7 +1709,7 @@
       "name": "Book of Fate",
       "style": "empowerment",
       "description": "The cards of the book of fate circle around the party. Each shows a blow before it falls, and the place where to strike.",
-      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows, spells too, {evasion pp} more often, and whoever dodges a blow counterattacks at once for {counter%} damage."
+      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, spells and blows that cannot be dodged too, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it."
     },
     "last-harvest": {
       "name": "Last Harvest",

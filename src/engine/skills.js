@@ -358,7 +358,7 @@ export const manaCostRule = (content) => content.balance?.skills?.manaCost ?? nu
  */
 const baseMana = (mana, rule) => Math.max(1, Math.round(mana * rule.base));
 // What a skill of `mana` costs a character of `maxMana`, by the game's rule
-// or by `rule` (the players' duels: balance.skills.duelManaCost).
+// or by `rule`.
 /**
  * @param {number} mana
  * @param {number} maxMana

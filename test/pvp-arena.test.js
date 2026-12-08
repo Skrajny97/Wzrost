@@ -1,9 +1,11 @@
 // The Arena in the Osada (src/engine/pvp-arena.js, src/server/pvp-arena.js;
 // the author's 762 A): its rules in the engine (the unlock, the duel's
-// determinism, its move limit and judge (the damage dealt since 1271 B) and
-// draw, the HP factor that keeps a duel a few rounds long at every level,
-// every summon's HP from the HP before it (1271 B), the ratings, the
-// season, the rivals and
+// determinism, both sides with exactly what is on their cards at the
+// tempo of their level (1495 A), its move limit and judge (the share of
+// its own HP each side has left, its summons' blows counted against it,
+// since 1496 A) and draw, the heals fading and the reflection's cap
+// (1498 A), every summon's HP from the HP on the card, the forms evened
+// out and the better gear winning, the ratings, the season, the rivals and
 // their draws anew, a defence's log from the defender's side and the
 // rewards) and through the API (the 25th level, five fights a day, rivals
 // never of the player's own account, "Losuj innych" five times a day and
@@ -26,10 +28,12 @@ import {
   createRng,
   defenderFight,
   drawRivals,
-  duelArmorShare,
-  duelHpFactor,
+  combatantView,
+  duelRules,
+  duelTempo,
   duelist,
   expectedScore,
+  judgeShare,
   monsterCombatant,
   playerCombatant,
   ratingChanges,
@@ -39,13 +43,13 @@ import {
   simulateFight,
   unlockMessages,
 } from '../src/engine/index.js';
-import { measure } from '../tools/pvp-arena-sim.mjs';
+import { measure, measureEdge } from '../tools/pvp-arena-sim.mjs';
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.settlement.arena;
-const fighter = (classId, level, name, set = 0) => ({ ...playerOf('realistic', classId, level, content, set), name });
+const fighter = (classId, level, name, set = 0, path = null) => ({ ...playerOf('realistic', classId, level, content, set, path), name });
 // The content with other numbers of the duel.
 const withDuel = (duel) => ({ ...content, settlement: { ...content.settlement, arena: { ...rules, duel: { ...rules.duel, ...duel } } } });
 
@@ -75,114 +79,145 @@ describe("the Arena's rules", () => {
     assert.equal(first.fight.won, first.result === 'win' ? true : first.result === 'loss' ? false : null);
   });
 
-  test('both sides fight at full HP times the factor of their average level, without potions or companions', () => {
+  test('both sides fight with exactly what is on their cards, at their HP times the tempo of their average level, without potions or companions (1495 A)', () => {
     const attacker = fighter('cleric', 40, 'Ala');
     const defender = fighter('shadow', 60, 'Bolek');
     const duel = arenaDuel({ attacker, defender, seed: 'hp' }, content);
-    const factor = duelHpFactor(40, 60, content);
-    assert.equal(duel.hpFactor, factor);
-    assert.equal(duel.fight.allies[0].maxHp, Math.round(playerCombatant({ ...attacker }, content).maxHp * factor));
-    assert.equal(duel.fight.enemies[0].maxHp, Math.round(playerCombatant({ ...defender }, content).maxHp * factor));
+    const tempo = duelTempo(40, 60, content);
+    assert.equal(duel.tempo, tempo);
+    for (const [view, one] of [
+      [duel.fight.allies[0], attacker],
+      [duel.fight.enemies[0], defender],
+    ]) {
+      const card = playerCombatant({ ...one }, content);
+      assert.equal(view.maxHp, Math.round(card.maxHp * tempo));
+      // Every other stat as on the card: the armour and the blows (until
+      // 1495 A the armour counted at a share, 772).
+      assert.equal(view.armor, card.armor);
+      assert.equal(view.damage, combatantView(card, view.level, content).damage);
+    }
     assert.ok(duel.fight.events.every((event) => event.kind !== 'potion'));
-    // The curve: as its first point below it, as its last past it, straight between.
-    const curve = rules.duel.hpCurve;
-    assert.equal(duelHpFactor(1, 1, content), curve[0][1]);
-    assert.equal(duelHpFactor(1000, 1000, content), curve.at(-1)[1]);
+    // The side's own HP for its healing, shields and summons.
+    const side = duelist(attacker, 'a0', 'ally', tempo, content);
+    assert.equal(side.realHp, playerCombatant({ ...attacker }, content).maxHp);
+    assert.equal(side.hp, side.maxHp);
+    // The curve: as its first point below it, as its last past it, straight
+    // between, and never slower for a lower level.
+    const curve = rules.duel.tempo;
+    assert.equal(duelTempo(1, 1, content), curve[0][1]);
+    assert.equal(duelTempo(1000, 1000, content), curve.at(-1)[1]);
     const [[fromLevel, from], [toLevel, to]] = curve;
-    assert.ok(Math.abs(duelHpFactor(fromLevel, toLevel, content) - (from + to) / 2) < 1e-9);
-    for (let i = 1; i < curve.length; i++) assert.ok(curve[i][0] > curve[i - 1][0], 'the curve goes up by level');
+    assert.ok(Math.abs(duelTempo(fromLevel, toLevel, content) - (from + to) / 2) < 1e-9);
+    for (let i = 1; i < curve.length; i++) assert.ok(curve[i][0] > curve[i - 1][0] && curve[i][1] >= curve[i - 1][1], 'the curve goes up by level');
   });
 
-  test("both sides' armour counts at the armour curve's share for their average level, less the higher they are (772)", () => {
-    const attacker = fighter('warrior', 100, 'Ala');
-    const defender = fighter('cleric', 120, 'Bolek', 1);
-    const share = duelArmorShare(100, 120, content);
-    assert.ok(share > 0 && share < 1);
-    const duel = arenaDuel({ attacker, defender, seed: 'armour' }, content);
-    assert.equal(duel.fight.allies[0].armor, Math.round(playerCombatant({ ...attacker }, content).armor * share));
-    assert.equal(duel.fight.enemies[0].armor, Math.round(playerCombatant({ ...defender }, content).armor * share));
-    // The curve as the HP curve: by level, as its first point below it and
-    // its last past it, straight between; a share of at most all of it,
-    // smaller the higher the level, as the characters' armour outgrows the
-    // creatures' hides. Without a curve, all the armour.
-    const curve = rules.duel.armorCurve;
-    assert.equal(duelArmorShare(1, 1, content), curve[0][1]);
-    assert.equal(duelArmorShare(1000, 1000, content), curve.at(-1)[1]);
-    const [[fromLevel, from], [toLevel, to]] = curve;
-    assert.ok(Math.abs(duelArmorShare(fromLevel, toLevel, content) - (from + to) / 2) < 1e-9);
-    for (let i = 1; i < curve.length; i++) assert.ok(curve[i][0] > curve[i - 1][0] && curve[i][1] <= curve[i - 1][1]);
-    assert.ok(curve.every(([, value]) => value > 0 && value <= 1));
-    assert.equal(duelArmorShare(100, 120, withDuel({ armorCurve: undefined })), 1);
-    assert.equal(arenaDuel({ attacker, defender, seed: 'armour' }, withDuel({ armorCurve: undefined })).fight.allies[0].armor, playerCombatant({ ...attacker }, content).armor);
-  });
-
-  test('after the move limit the judge ends the duel: the bigger share of the rival\'s HP dealt wins, about as much is a draw (1271 B)', () => {
+  test("after the move limit the judge ends the duel: the bigger share of its own HP left wins, about as much is a draw (1496 A)", () => {
     const attacker = fighter('warrior', 100, 'Ala');
     const defender = fighter('cleric', 100, 'Bolek');
-    // No move at all: nothing dealt, a draw, and the judge's words close the log.
+    // No move at all: both whole, a draw, and the judge's words close the log.
     const none = arenaDuel({ attacker, defender, seed: 'limit' }, withDuel({ maxMoves: 0 }));
     assert.equal(none.limit, true);
+    assert.deepEqual(none.shares, { attacker: 1, defender: 1 });
     assert.equal(none.result, 'draw');
     assert.equal(none.fight.draw, true);
     assert.equal(none.fight.won, null);
     assert.equal(none.fight.events.at(-1).kind, 'limit');
-    assert.match(none.fight.events.at(-1).text, /prawie tyle samo obrażeń/);
-    // A few moves: whoever dealt the bigger share of its rival's HP wins,
+    assert.match(none.fight.events.at(-1).text, /prawie tyle samo HP/);
+    // A few moves: whoever has the bigger share of its own HP left wins,
     // and the judge's words give both shares.
+    let judged = 0;
     for (const seed of ['a', 'b', 'c', 'd']) {
       const duel = arenaDuel({ attacker, defender, seed }, withDuel({ maxMoves: 3, drawMargin: 0 }));
       if (!duel.limit) continue;
+      judged += 1;
       assert.equal(duel.moves, 3);
-      const { attacker: mine, defender: theirs } = duel.dealt;
+      const { attacker: mine, defender: theirs } = duel.shares;
       assert.equal(duel.result, mine === theirs ? 'draw' : mine > theirs ? 'win' : 'loss');
       if (duel.result === 'draw') continue;
+      const percent = (share) => Math.max(0, Math.round(share * 100));
       const [ahead, more, less] = duel.result === 'win' ? ['Ala', mine, theirs] : ['Bolek', theirs, mine];
-      assert.equal(duel.fight.events.at(-1).text, `Po 3 ruchach walkę kończy sędzia: postać ${ahead} zadała rywalowi więcej obrażeń (${Math.round(more * 100)}% jego HP wobec ${Math.round(less * 100)}%).`);
+      assert.equal(duel.fight.events.at(-1).text, `Po 3 ruchach walkę kończy sędzia: postaci ${ahead} zostało więcej HP (${percent(more)}% wobec ${percent(less)}%).`);
     }
+    assert.ok(judged > 0);
     // Within drawMargin it is a draw.
     const wide = arenaDuel({ attacker, defender, seed: 'a' }, withDuel({ maxMoves: 3, drawMargin: 1 }));
     assert.equal(wide.result, 'draw');
   });
 
-  test('healing no longer wins by waiting: a Kleryk who heals back to full loses to the rival who dealt it more (1271 B)', () => {
-    // Until 1271 B the one with the bigger share of its HP left won.
-    const archer = fighter('archer', 100, 'Ala');
-    const cleric = fighter('cleric', 100, 'Bolek', 1);
-    let healed = 0;
-    for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
-      const duel = arenaDuel({ attacker: archer, defender: cleric, seed }, withDuel({ maxMoves: 3, drawMargin: 0 }));
-      assert.equal(duel.limit, true);
-      assert.equal(duel.result, duel.dealt.attacker > duel.dealt.defender ? 'win' : 'loss', seed);
-      if (duel.result === 'win' && duel.shares.defender > duel.shares.attacker) healed += 1;
-    }
-    assert.ok(healed >= 3, `${healed} of 6`);
+  test("the judge counts the blows a side's summons took as if they hit the side itself (1496 A)", () => {
+    // Its HP left, less what its summons took, of its whole HP.
+    const fight = { units: [{ id: 'a0', hp: 600 }, { id: 'e0', hp: 600 }], summonTook: { a0: 100 } };
+    assert.equal(judgeShare(fight, [{ id: 'a0', maxHp: 1000 }]), 0.5);
+    assert.equal(judgeShare(fight, [{ id: 'e0', maxHp: 1000 }]), 0.6);
+    // A fallen side has nothing left.
+    assert.equal(judgeShare({ units: [{ id: 'a0', hp: -5 }] }, [{ id: 'a0', maxHp: 1000 }]), 0);
+    // In a fight the summons' share is every blow they took: a Licz
+    // (Armia umarłych) against a boar that cannot fall.
+    const one = fighter('shadow', 246, 'Licz', 0, 'poisoned-blade');
+    const unit = duelist(one, 'a0', 'ally', duelTempo(246, 246, content), content);
+    const boar = { ...monsterCombatant({ monsterId: 'boar', level: 246, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
+    const result = simulateFight({ allies: [unit], enemies: [boar], rng: createRng('summon-took'), content, record: true, maxActions: 40, duel: duelRules(content) });
+    const took = result.events.filter((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0').reduce((sum, event) => sum + event.damage, 0);
+    assert.ok(took > 0);
+    assert.equal(result.summonTook.a0, took);
   });
 
-  test('what a shield takes of a blow counts as dealt by the one who struck it, the HP lost as before (1271 B)', () => {
-    // A shield of 30% of the maximum HP at the start (the Rdzeń's
-    // `openingShield`) against a sturdy boar's blows.
-    const unit = { ...playerCombatant(fighter('warrior', 40, 'Ala'), content), openingShield: 0.3 };
-    const boar = { ...monsterCombatant({ monsterId: 'boar', level: 40, id: 'e0' }, content), hp: 1e6, maxHp: 1e6 };
-    const fight = simulateFight({ allies: [unit], enemies: [boar], rng: createRng('shield-dealt'), content, record: true, maxActions: 30 });
-    const absorbed = fight.events.reduce((sum, event) => sum + (event.absorbed ?? 0), 0);
-    assert.ok(absorbed > 0);
-    assert.equal(fight.dealt.e0, fight.taken.a0 + absorbed);
-    assert.equal(fight.taken.a0, unit.maxHp - fight.units.find((one) => one.id === 'a0').hp);
+  test('in a duel the heals fade from the 20th move on and are gone from the 70th (1498 A)', () => {
+    // A side that heals a share of its card's HP at each of its moves (a
+    // spring's `regen`), far from full, against a boar that cannot fall.
+    const card = playerCombatant(fighter('warrior', 40, 'Ala'), content);
+    const unit = { ...card, skills: [], maxHp: 1e7, hp: 5e6, realHp: 1000, regen: 0.1 };
+    const heals = (duel) => {
+      const boar = { ...monsterCombatant({ monsterId: 'boar', level: 40, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
+      const { events } = simulateFight({ allies: [{ ...unit }], enemies: [boar], rng: createRng('heal-fade'), content, record: true, maxActions: 100, duel });
+      return events.filter((event) => event.kind === 'drain' && event.actor === 'a0' && event.target === 'a0').map((event) => event.amount);
+    };
+    // Outside the duels' rules every heal is whole.
+    const whole = heals(null);
+    assert.ok(whole.length >= 45);
+    assert.ok(whole.every((amount) => amount === 100));
+    const { healFade } = duelRules(content);
+    assert.deepEqual(healFade, { from: 20, perMove: 0.02 });
+    const faded = heals(duelRules(content));
+    // Whole up to the 20th move of the two sides, then less with each move,
+    // and none from the 70th, while the side still moves to the 100th.
+    assert.ok(faded.slice(0, 8).every((amount) => amount === 100), faded.join(' '));
+    for (let i = 1; i < faded.length; i++) assert.ok(faded[i] <= faded[i - 1], faded.join(' '));
+    assert.ok(faded.some((amount) => amount > 0 && amount < 100));
+    assert.ok(faded.length < whole.length - 10, `${faded.length} heals of ${whole.length}`);
+    assert.ok(faded.length >= 30);
   });
 
-  test('in a duel every summon has the HP it has outside duels: its share of the HP before the duel\'s factor (1271 B)', () => {
+  test('in a duel a reflection gives back at most half of the blow (1498 A)', () => {
+    const card = playerCombatant(fighter('warrior', 100, 'Ala'), content);
+    const backs = (unit, duel) => {
+      const boar = { ...monsterCombatant({ monsterId: 'boar', level: 100, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
+      const { events } = simulateFight({ allies: [unit], enemies: [boar], rng: createRng('reflect-cap'), content, record: true, maxActions: 20, duel });
+      return events.flatMap((event, index) => (event.kind === 'reflect' ? [{ back: event.damage, blow: events.slice(0, index).findLast((one) => (one.kind === 'hit' || one.kind === 'crit') && one.actor === 'e0') }] : []));
+    };
+    // Thorns that give back twice the blow. (A shield's own retort, the
+    // Serafin's and the Archanioł's, stays whole: combat.js, throwBack.)
+    const thorny = { ...card, skills: [], maxHp: 1e9, hp: 1e9, feat: { thorns: 2 } };
+    const free = backs({ ...thorny }, null);
+    assert.ok(free.length > 0);
+    for (const { back, blow } of free) assert.equal(back, blow.damage * 2);
+    const capped = backs({ ...thorny }, duelRules(content));
+    assert.ok(capped.length > 0);
+    for (const { back, blow } of capped) assert.equal(back, Math.round(blow.damage * 0.5));
+  });
+
+  test('in a duel every summon has the HP it has outside duels: its share of the HP on its summoner\'s card (1271 B, 1495 A)', () => {
     // Until 1271 B a wolf's, a skeleton's or a knight's share of the duel's
-    // grown HP stood several times as long as anywhere else (the Druid
-    // line's summons had the HP before the factor since 24.11.2026). Each
-    // path's realistic player at levels 100 and 300: its first summon in a
-    // fight with the duel's factor and without.
+    // grown HP stood several times as long as anywhere else. Each path's
+    // realistic player at levels 100 and 300: its first summon in a fight
+    // at the duel's tempo and without.
     const summoners = new Set();
     for (const level of [100, 300]) {
       for (const cls of content.classes) {
         for (const [index, skill] of content.skills.filter((one) => one.classId === cls.id).entries()) {
           const one = playerOf('realistic', cls.id, level, content, 0, index === 0 ? null : skill.id);
-          const summonHp = (factor) => {
-            const unit = duelist({ character: one.character, equipped: one.equipped, name: 'Przywoływacz' }, 'a0', 'ally', { factor, armor: 1 }, content);
+          const summonHp = (tempo) => {
+            const unit = duelist({ character: one.character, equipped: one.equipped, name: 'Przywoływacz' }, 'a0', 'ally', tempo, content);
             const boar = { ...monsterCombatant({ monsterId: 'boar', level, id: 'e0' }, content), hp: 1e7, maxHp: 1e7 };
             const result = simulateFight({ allies: [unit], enemies: [boar], rng: createRng(`summon-hp:${level}:${skill.id}`), content, record: true, maxActions: 30 });
             return result.events.find((event) => event.kind === 'summon' && event.state === 'up')?.summonHp;
@@ -198,44 +233,42 @@ describe("the Arena's rules", () => {
     assert.ok(summoners.size >= 6, [...summoners].join(', '));
   });
 
-  test('over the classes, a duel lasts a few rounds at every level and the judge ends few (tools/pvp-arena-sim.mjs)', () => {
-    // The Tier IX gear (0.3.93) made the duels at level 200 shorter (a median
-    // of 15 moves), so the HP factor grows from level 175 on (duel.hpCurve;
-    // 3.9 at level 200 since 0.3.95).
-    for (const level of [25, 100, 200]) {
-      const result = measure({ level, seeds: 1, model: 'realistic' }, content);
-      assert.ok(result.median >= 16 && result.median <= 40, `level ${level}: median ${result.median} moves`);
-      assert.ok(result.limits <= 0.12, `level ${level}: the judge ended ${result.limits}`);
-      assert.ok(result.short <= 0.15, `level ${level}: ${result.short} ended in a few moves`);
+  test('over the classes, a duel lasts about thirty moves at every level and the judge ends few (1495 A, tools/pvp-arena-sim.mjs)', () => {
+    // Over every form of every class (`paths`): the tempo was set for all
+    // of them together, and some pairs go faster (the main paths' duels at
+    // level 300 and up take 17 moves).
+    for (const level of [25, 100, 200, 300, 500]) {
+      const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
+      assert.ok(result.median >= 22 && result.median <= 40, `level ${level}: median ${result.median} moves`);
+      assert.ok(result.limits <= 0.2, `level ${level}: the judge ended ${result.limits}`);
+      assert.ok(result.short <= 0.05, `level ${level}: ${result.short} ended in a few moves`);
     }
   });
 
-  test('no class loses most of its duels: each wins 30–70% of them against the other classes from the first evolution on (772)', () => {
-    // Before 772 the Cień won 6–24% of them and the Łucznik 26–44%, while
-    // the Mag and the Kleryk won 65–89% (tools/pvp-arena-sim.mjs). Three
-    // draws of the gear a level: one draw moves a share by up to 15
-    // points, and with the side stats (1218) the Łucznik's one draw at
-    // level 50 came to 70.3%, one duel of 64 past the line (63% over three).
-    // Six draws since 1484 B (the Mistrz Łuku's crits ignore 30% of armour):
-    // three put the Łucznik at level 200 at 70.3%, again one duel of 64 past
-    // the line, while six and twelve draws give 67.7% and 66.4%.
-    for (const level of [50, 75, 100, 200]) {
-      const { wins } = measure({ level, seeds: 6, model: 'realistic' }, content);
-      for (const [classId, share] of Object.entries(wins)) assert.ok(share >= 0.3 && share <= 0.7, `level ${level}: ${classId} wins ${share}`);
+  test('with equal gear every form wins 30–70% of its duels against the other classes (1495 A)', () => {
+    // The forms evened out by their skills (1495 A, tools/pvp-arena-sim.mjs
+    // --paths all), which work alike everywhere. The classes before their
+    // first evolution (class level 50) are not evened out yet.
+    for (const level of [50, 100, 200, 300, 400, 500]) {
+      const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
+      for (const [form, share] of Object.entries(paths)) assert.ok(share >= 0.3 && share <= 0.7, `level ${level}: ${form} wins ${share}`);
     }
   });
 
-  test('in the Łysogóry\'s levels (210–290) each class wins on average 30–70% of its duels against the other classes (0.3.95)', () => {
-    // Above level 200 the Wojownik won 71% of them on average and the
-    // Kleryk 36%; one level's draws of the gear move a share by up to 15
-    // points, so the levels count together.
-    const levels = [210, 230, 250, 270, 290];
-    const shares = {};
-    for (const level of levels) {
-      const { wins } = measure({ level, seeds: 1, model: 'realistic' }, content);
-      for (const [classId, share] of Object.entries(wins)) shares[classId] = (shares[classId] ?? 0) + share / levels.length;
+  test('a better gear wins most duels against any class at every level (1495 A)', () => {
+    // The realistic player against one with every item a rarity lower, each
+    // class's main path against each other's, attacking and defending.
+    for (const [level, least] of [
+      [50, 0.9],
+      [100, 0.85],
+      [200, 0.85],
+      [300, 0.75],
+      [400, 0.7],
+      [500, 0.7],
+    ]) {
+      const edge = measureEdge({ level, seeds: 1 }, content);
+      assert.ok(edge.share >= least, `level ${level}: ${edge.share}`);
     }
-    for (const [classId, share] of Object.entries(shares)) assert.ok(share >= 0.3 && share <= 0.7, `${classId} wins ${share}`);
   });
 
   test('a win or a loss moves both ratings as in chess, the defender\'s by less', () => {
@@ -390,12 +423,15 @@ describe('the Arena through the API', () => {
     assert.ok(open.data.arena.texts.fight);
     const settlement = (await call('GET', '/api/settlement', { cookie: ala.cookie })).data.settlement;
     assert.ok(settlement.places.some((place) => place.id === 'arena'));
-    // The rules name the share of armour a duel counts at the character's
-    // level (772): all of it at the 25th, less higher up.
-    assert.equal(open.data.arena.numbers.armor, 100);
-    assert.match(open.data.arena.texts.armorRule, /\{armor\}%/);
+    // The rules name the duel's tempo for two characters of the character's
+    // level (1495 A), the moves the heals fade over and the reflection's
+    // cap (1498 A), and the move limit.
+    const { numbers } = open.data.arena;
+    assert.equal(numbers.tempo, Math.round(duelTempo(25, 25, content) * 10) / 10);
+    assert.deepEqual([numbers.fadeFrom, numbers.fadeEnd, numbers.reflect, numbers.moves], [20, 70, 50, content.settlement.arena.duel.maxMoves]);
+    assert.match(open.data.arena.texts.rules, /\{tempo\}.*\{fadeFrom\}.*\{fadeEnd\}.*\{reflect\}.*\{moves\}/s);
     await run('UPDATE characters SET level = 100 WHERE id = ?', ala.id);
-    assert.equal((await arena(ala)).data.arena.numbers.armor, Math.round(duelArmorShare(100, 100, content) * 100));
+    assert.equal((await arena(ala)).data.arena.numbers.tempo, Math.round(duelTempo(100, 100, content) * 10) / 10);
   });
 
   test("rivals are other accounts' characters at the Arena's level, never the player's own", async () => {

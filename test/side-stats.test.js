@@ -26,6 +26,8 @@ const points = { strength: 300, intellect: 300, vitality: 200 };
 const hero = (classId, overrides = {}) => newCharacter(classId, { level: 60, classLevel: 60, points, ...overrides });
 const unitOf = (character, data = content, equipped = [], extra = {}) => playerCombatant({ character, equipped, name: 'Mira', ...extra }, data);
 const elements = content.elements.map((element) => element.id);
+// A character's resistances count this many times (1497 A, combatant.js).
+const weight = content.balance.combat.resistWeight ?? 1;
 
 describe('Poboczne statystyki (1218)', () => {
   test('the numbers in the data', () => {
@@ -65,7 +67,9 @@ describe('Poboczne statystyki (1218)', () => {
       const unit = unitOf(character);
       const plain = unitOf(character, noFights);
       assert.equal(unit.maxHp - plain.maxHp, side.includes('strength') ? totals.strength : 0, classId);
-      for (const element of elements) assert.equal(unit.resist[element] ?? 0, side.includes('intellect') ? Math.floor(totals.intellect / 2) : 0, `${classId} ${element}`);
+      // Since 1497 A (8.12.2026) a character's resistances count
+      // balance.combat.resistWeight times, the side Intelekt's too.
+      for (const element of elements) assert.equal(unit.resist[element] ?? 0, side.includes('intellect') ? Math.round(Math.floor(totals.intellect / 2) * weight) : 0, `${classId} ${element}`);
       // The weapon's own stat gives as before.
       assert.equal(unit.damageScale, plain.damageScale, classId);
     }
@@ -93,13 +97,13 @@ describe('Poboczne statystyki (1218)', () => {
     const boosted = hero('warrior');
     const { totals } = computeStats(boosted, [], content);
     const unit = unitOf(boosted, content, [], { statBoost: { intellect: 0.5 } });
-    assert.equal(unit.resist.fire, Math.floor(Math.round(totals.intellect * 1.5) / 2));
+    assert.equal(unit.resist.fire, Math.round(Math.floor(Math.round(totals.intellect * 1.5) / 2) * weight));
     // Opoka (the Strażnik's bulwark): +10% of the resistance, the side's too.
     const guardian = hero('warrior', { evolution: 'guardian' });
     const share = content.evolutionsById.guardian.trait.params.resist;
     const guarded = unitOf(guardian);
     const own = computeStats(guardian, [], content).totals.intellect;
-    for (const element of elements) assert.equal(guarded.resist[element], Math.round(Math.floor(own / 2) * (1 + share)), element);
+    for (const element of elements) assert.equal(guarded.resist[element], Math.round(Math.round(Math.floor(own / 2) * (1 + share)) * weight), element);
   });
 
   test('D: 1% for every whole 50 points, at most 10%; nothing from a stat that is no side stat', () => {

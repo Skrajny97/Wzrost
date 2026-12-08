@@ -74,8 +74,13 @@ describe('the threat of the same setup', () => {
   // level 202 with the echoes of two allies (5%, 10%, 17% and 18%; on a
   // Trudna one it is over 50% for every length, where nothing would move).
   // Each level within its place, so one level more keeps the newest place.
+  // The first a Cień's since 1495 A (8.12.2026; 3%, 10%, 14% and 20%): the
+  // Mag's of then, with its form's new multiplier (DECISIONS.md, „Arena na
+  // prawdziwych statystykach”), stands at 5%, 13%, 17% and 34%, where the
+  // estimate's 100 explorations move by 7 points with the weapon +1 while
+  // the real risk moves by 3 (of 1500 explorations: 30.7% → 27.8%).
   const setups = {
-    'two companions, level 253': setup('mage', 253),
+    'two companions, level 253': setup('shadow', 253),
     'two echoes, level 202': setup('cleric', 202, { echoes: [['warrior', 201], ['mage', 204]], hard: false }),
   };
   // And alone, which goes on the estimate's explorations too since 1429 B: a

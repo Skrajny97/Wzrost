@@ -1,34 +1,35 @@
 // The Arena's duels checked (data/settlement.json, arena;
-// src/engine/pvp-arena.js): the realistic players of tools/difficulty-sim.mjs
-// (`low` for the weaker gear), every pair of classes at a few levels, with
-// every draw of their gear and several seeds. For the data's HP curve (or
-// one factor at every level, `--hp`, or another curve, `--curve`) and each
-// move limit: how many moves a duel takes (the median and the 10th and 90th
-// percentile), how many end in a few moves (`krótkie`: at most `--short`
-// moves of both sides together), how often the judge ends one (the move
-// limit) and how often with a draw, and the winner's HP left on average;
-// then each class's share of wins against the other classes. `--gap 10`
-// gives the defender that many levels more. `--paths all` takes each class
-// with each of its three evolution paths (the main one otherwise) and adds
-// each path's share; `--armor 25:0.6,100:0.4` tries another armour curve
-// (duel.armorCurve), `--armor 1` the whole armour.
+// src/engine/pvp-arena.js): the realistic players of tools/difficulty-sim.mjs,
+// every pair of classes (with `--paths all`, of forms) at a few levels, with
+// every draw of their gear and several seeds. For the data's tempo (or one
+// factor at every level, `--tempo 2`, or another curve, `--tempo
+// 25:1.6,100:2.7`) and each move limit: how many moves a duel takes (the
+// median and the 10th and 90th percentile; 1495 A wants about 30), how many
+// end in a few moves (`krótkie`: at most `--short` moves of both sides
+// together), how often the judge ends one (the move limit) and how often
+// with a draw, and the winner's share of its HP left on average; then each
+// class's (or form's) share of wins against the others. `--gap 10` gives the
+// defender that many levels more. Then (1495 A: a character with better
+// gear should win nearly always, whatever the classes) how often the side
+// with the realistic gear beats one with the `low` gear (a rarity lower),
+// either attacking, the pairs of classes (forms) it loses more often than
+// it wins, and the five worst.
 //
 //   node tools/pvp-arena-sim.mjs                              the data's numbers
-//   node tools/pvp-arena-sim.mjs --hp 1,2,3,4 --moves 40,60,80   one factor at every level
-//   node tools/pvp-arena-sim.mjs --curve 25:1.5,75:2,100:2.75,300:3
-//   node tools/pvp-arena-sim.mjs --levels 25,50,100,200 --seeds 6 --models realistic,low --gap 10
-//   node tools/pvp-arena-sim.mjs --paths all --armor 1
+//   node tools/pvp-arena-sim.mjs --tempo 2,3 --moves 60,80    one factor at every level
+//   node tools/pvp-arena-sim.mjs --tempo 25:1.6,100:2.7,300:7.5
+//   node tools/pvp-arena-sim.mjs --levels 50,100,200,300,400,500 --seeds 3 --paths all
 //
-// Since 1271 B no form has a strength of its own in duels (the --power
-// option that tried one is gone): the forms are evened out by their skills
-// and traits, which work alike everywhere.
+// No form has a strength of its own in duels: the forms are evened out by
+// their skills (1495 A tuned them together for duels and the Towers), which
+// work alike everywhere.
 
 import { fileURLToPath } from 'node:url';
 import * as engine from '../src/engine/index.js';
 import { loadData } from './validate-data.mjs';
 import { GEAR_SETS, playerOf } from './difficulty-sim.mjs';
 
-const LEVELS = [25, 50, 100, 200, 300];
+const LEVELS = [50, 100, 200, 300, 400, 500];
 
 // The content with the duel's numbers changed for the run.
 function contentWith(duel) {
@@ -150,43 +151,82 @@ export function measure({ level, gap = 0, seeds, model, paths = false }, content
   };
 }
 
+// How often the side with the better gear wins (1495 A): each class (form)
+// with the realistic gear against each with the `weak` gear, attacking and
+// defending, every draw of the gear and `seeds` seeds each. `share`: of all
+// those duels; `below`: the pairs of classes (forms) the better gear loses
+// more often than it wins, of `pairs`; `worst`: the five worst pairs.
+export function measureEdge({ level, seeds, weak = 'low', paths = false }, content) {
+  const sides = sidesOf('realistic', level, content, paths);
+  let won = 0;
+  let fought = 0;
+  /** @type {{ pair: string, share: number }[]} */
+  const pairs = [];
+  for (const a of sides) {
+    for (const b of sides) {
+      const strong = playersOf('realistic', a.classId, level, content, a.path);
+      const weaker = playersOf(weak, b.classId, level, content, b.path);
+      let pairWon = 0;
+      let pairFought = 0;
+      for (let set = 0; set < GEAR_SETS; set++) {
+        for (let seed = 0; seed < seeds; seed++) {
+          for (const attacks of [true, false]) {
+            const [better, worse] = [strong[set], weaker[(set + 1) % GEAR_SETS]];
+            const duel = engine.arenaDuel(
+              { attacker: attacks ? better : worse, defender: attacks ? worse : better, seed: `edge:${a.id}:${b.id}:${level}:${set}:${seed}:${attacks}` },
+              content,
+              { record: false },
+            );
+            pairFought += 1;
+            if (duel.result === (attacks ? 'win' : 'loss')) pairWon += 1;
+          }
+        }
+      }
+      won += pairWon;
+      fought += pairFought;
+      if (a.id !== b.id) pairs.push({ pair: `${a.id} > ${b.id}`, share: pairWon / pairFought });
+    }
+  }
+  pairs.sort((x, y) => x.share - y.share);
+  return { level, share: won / fought, below: pairs.filter((one) => one.share < 0.5).length, pairs: pairs.length, worst: pairs.slice(0, 5) };
+}
+
 function main() {
   const options = parseArgs(process.argv.slice(2));
   const base = loadData().settlement.arena.duel;
-  // The curves tried: one factor each (--hp), the one given (--curve) or the data's.
-  const curves =
-    typeof options.hp === 'string'
-      ? options.hp.split(',').map((factor) => [[1, Number(factor)]])
-      : typeof options.curve === 'string'
-        ? [options.curve.split(',').map((point) => point.split(':').map(Number))]
-        : [base.hpCurve];
-  // An armour curve to try: points level:share, or one share for every level.
-  const armorCurve =
-    typeof options.armor === 'string' ? options.armor.split(',').map((point) => (point.includes(':') ? point.split(':').map(Number) : [1, Number(point)])) : base.armorCurve;
+  // The tempos tried: one factor each (--tempo 2,3), a curve (--tempo
+  // 25:1.6,100:2.7) or the data's.
+  const tempos =
+    typeof options.tempo === 'string'
+      ? options.tempo.includes(':')
+        ? [options.tempo.split(',').map((point) => point.split(':').map(Number))]
+        : options.tempo.split(',').map((factor) => [[1, Number(factor)]])
+      : [base.tempo];
   const paths = options.paths === 'all';
   const limits = list(options.moves, [String(base.maxMoves)]).map(Number);
   const levels = list(options.levels, LEVELS.map(String)).map(Number);
-  const models = list(options.models, ['realistic']);
-  const seeds = Number(options.seeds ?? 4);
+  const seeds = Number(options.seeds ?? 3);
   const gap = Number(options.gap ?? 0);
   measure.short = Number(options.short ?? 8);
-  for (const hpCurve of curves) {
+  for (const tempo of tempos) {
     for (const maxMoves of limits) {
-      const content = contentWith({ hpCurve, maxMoves, armorCurve });
+      const content = contentWith({ tempo, maxMoves });
       const points = (curve) => curve.map(([level, value]) => (curve.length > 1 ? `${value} (poz. ${level})` : String(value))).join(', ');
-      const armor = armorCurve ? `, pancerz × ${points(armorCurve)}` : '';
-      console.log(`\nHP × ${points(hpCurve)}${armor}, limit ${maxMoves} ruchów, remis do ${base.drawMargin * 100}% różnicy${gap ? `, obrońca +${gap} poz.` : ''}`);
-      for (const model of models) {
-        for (const level of levels) {
-          const r = measure({ level, gap, seeds, model, paths }, content);
-          const classes = Object.entries(r.wins)
-            .map(([id, share]) => `${id} ${pct(share)}`)
-            .join('  ');
-          console.log(
-            `${model.padEnd(9)} poz. ${String(level).padStart(3)}: ruchy ${String(r.median).padStart(3)} (${String(r.p10).padStart(3)}–${String(r.p90).padStart(3)})  krótkie ${pct(r.short)}  sędzia ${pct(r.limits)}  remisy ${pct(r.draws)}  HP zwycięzcy ${pct(r.winnerHp)}  |  wygrane: ${classes}`,
-          );
-          if (r.paths) console.log(`${''.padEnd(15)}ścieżki: ${Object.entries(r.paths).map(([id, share]) => `${id} ${pct(share).trim()}`).join('  ')}`);
-        }
+      console.log(`\nTempo × ${points(tempo)}, limit ${maxMoves} ruchów, remis do ${base.drawMargin * 100}% różnicy${gap ? `, obrońca +${gap} poz.` : ''}`);
+      for (const level of levels) {
+        const r = measure({ level, gap, seeds, model: 'realistic', paths }, content);
+        const shares = Object.entries(r.paths ?? r.wins)
+          .sort(([, x], [, y]) => y - x)
+          .map(([id, share]) => `${id} ${pct(share).trim()}`)
+          .join('  ');
+        console.log(
+          `poz. ${String(level).padStart(3)}: ruchy ${String(r.median).padStart(3)} (${String(r.p10).padStart(3)}–${String(r.p90).padStart(3)})  krótkie ${pct(r.short)}  sędzia ${pct(r.limits)}  remisy ${pct(r.draws)}  HP zwycięzcy ${pct(r.winnerHp)}`,
+        );
+        console.log(`${''.padEnd(10)}wygrane: ${shares}`);
+        const edge = measureEdge({ level, seeds, paths }, content);
+        console.log(
+          `${''.padEnd(10)}lepszy ekwipunek wygrywa: ${pct(edge.share).trim()}, par przegrywanych częściej niż wygrywanych: ${edge.below} z ${edge.pairs}; najgorsze: ${edge.worst.map((one) => `${one.pair} ${pct(one.share).trim()}`).join(', ')}`,
+        );
       }
     }
   }

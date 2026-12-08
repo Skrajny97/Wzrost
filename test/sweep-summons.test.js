@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { sweepMoment } from '../src/client/sweep-landing.js';
-import { arenaDuel, createRng, duelArmorShare, duelHpFactor, duelist, monsterCombatant, playerCombatant, simulateFight } from '../src/engine/index.js';
+import { arenaDuel, createRng, duelist, duelTempo, monsterCombatant, playerCombatant, simulateFight } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
@@ -285,16 +285,16 @@ describe('a sweep at a summoner whose summon stands', () => {
   test('in a guild war\'s battle the meteors land on the summon of each foe that has one and on the others themselves', () => {
     // A battle of three on three as guild-wars.js fights it (duelists, an
     // even fight): the Arcymag against a Nekromanta, a Druid and a Wojownik.
-    const shape = { factor: duelHpFactor(level, level, content), armor: duelArmorShare(level, level, content) };
+    const tempo = duelTempo(level, level, content);
     const fighter = (one, name) => ({ character: one.character, equipped: one.equipped, name });
     const druid = playerOf('realistic', 'mage', level, content, 0, 'mana-shield');
     const wojownik = playerOf('realistic', 'warrior', level, content, 0);
     const lasting = (unit) => ({ ...unit, hp: 1e6, maxHp: 1e6 });
-    const allies = [lasting(duelist(fighter(arcymag, 'Arcymag'), 'a0', 'ally', shape, content))];
+    const allies = [lasting(duelist(fighter(arcymag, 'Arcymag'), 'a0', 'ally', tempo, content))];
     const enemies = [
-      lasting(duelist(fighter(nekromanta, 'Nekromanta'), 'e0', 'enemy', shape, content)),
-      lasting(duelist(fighter(druid, 'Druid'), 'e1', 'enemy', shape, content)),
-      lasting(duelist(fighter(wojownik, 'Wojownik'), 'e2', 'enemy', shape, content)),
+      lasting(duelist(fighter(nekromanta, 'Nekromanta'), 'e0', 'enemy', tempo, content)),
+      lasting(duelist(fighter(druid, 'Druid'), 'e1', 'enemy', tempo, content)),
+      lasting(duelist(fighter(wojownik, 'Wojownik'), 'e2', 'enemy', tempo, content)),
     ];
     const fight = simulateFight({ allies, enemies, rng: createRng('sweep-summons:war'), content, record: true, maxActions: 200, even: true });
     let guarded = 0;

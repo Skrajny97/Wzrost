@@ -185,6 +185,12 @@
           },
           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
         },
+        "resistWeight": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Ile razy liczy się odporność postaci i towarzysza na żywioły (1497 A, autor 8.12.2026, po słowach gracza na Discordzie, że odporność w grze nie istnieje): pancerz i odporność liczą się tym samym wzorem, ale przedmioty dają 15–30 razy więcej pancerza niż odporności, więc przy typowym ekwipunku pancerz zabierał ciosom broni 50–83%, a odporność czarom 0–14%. Liczby na przedmiotach zostają, zmienia się to, ile chronią (src/engine/combatant.js). Działa wszędzie, także na czary stworów na wyprawach i w Wieżach. Bez klucza: 1."
+        },
         "soloShare": {
           "type": "object",
           "additionalProperties": false,
@@ -230,7 +236,7 @@
     "skills": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Umiejętności: od unlockClassLevel postać wybiera jedną z trzech umiejętności klasy, swoją główną ścieżkę. Od secondClassLevel może dobrać drugą za Punkt Umiejętności, a wtedy pozostała ścieżka się zamyka: razem najwyżej paths. Każdy poziom klasy od unlockClassLevel do lastPointClassLevel daje pointsPerClassLevel Punktów Umiejętności, a punkt poznaje umiejętność albo podnosi poznaną o poziom, najwyżej do maxLevel. skillStatWeight (986 B): ile razy statystyka ewolucji (evolutions.json skillStat) dodaje się do statystyki broni w umiejętnościach tej ewolucji; 0 to bez tego. duelSkillStatWeight (987 B): to samo w pojedynkach graczy (Arena, wojny gildii).",
+      "description": "Umiejętności: od unlockClassLevel postać wybiera jedną z trzech umiejętności klasy, swoją główną ścieżkę. Od secondClassLevel może dobrać drugą za Punkt Umiejętności, a wtedy pozostała ścieżka się zamyka: razem najwyżej paths. Każdy poziom klasy od unlockClassLevel do lastPointClassLevel daje pointsPerClassLevel Punktów Umiejętności, a punkt poznaje umiejętność albo podnosi poznaną o poziom, najwyżej do maxLevel. skillStatWeight (986 B): ile razy statystyka ewolucji (evolutions.json skillStat) dodaje się do statystyki broni w umiejętnościach tej ewolucji; 0 to bez tego.",
       "required": [
         "unlockClassLevel",
         "maxLevel",
@@ -266,26 +272,11 @@
           "type": "number",
           "minimum": 0
         },
-        "duelSkillStatWeight": {
-          "type": "number",
-          "minimum": 0
-        },
         "manaCost": {
           "type": "object",
           "additionalProperties": false,
           "required": ["base", "share"],
           "description": "Koszt umiejętności w manie (1045 B, autor 17.11.2026; od 20.11.2026 dwa razy większy, autor: „dwukrotne zwiększenie użycia to minimum, gracze mają tysiące jednostek many”): base razy koszt z data/skills.json i evolutions.json (co najmniej 1) i share maksymalnej many postaci, ale nigdy mniej niż koszt z danych. Umiejętność wyceniona w udziale maksymalnej many (manaShare: przywołania Arkanisty i Druida) kosztuje manaShareFactor razy ten udział (bez niego 1). Tarcza many i umiejętności bez kosztu bez zmian.",
-          "properties": {
-            "base": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
-            "share": { "type": "number", "minimum": 0, "maximum": 0.5 },
-            "manaShareFactor": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 }
-          }
-        },
-        "duelManaCost": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["base", "share"],
-          "description": "Koszt umiejętności w pojedynkach graczy (Arena, wojny gildii; pvp-arena.js: duelist), w tym samym kształcie co manaCost: jak przed 20.11.2026 (1045 B). Pojedynek nie ma mikstur i trwa kilka razy dłużej niż walka na wyprawie, więc podwójny koszt tylko odbierał szybkim klasom umiejętności w drugiej połowie walki (Kleryk wygrywał 76–80% pojedynków od 100. poziomu; 772: 30–70%). Bez niej pojedynki płacą jak wyprawy.",
           "properties": {
             "base": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
             "share": { "type": "number", "minimum": 0, "maximum": 0.5 },

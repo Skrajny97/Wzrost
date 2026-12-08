@@ -2,8 +2,8 @@
 // player asked why the Nekromanta's Intelekt "nic nie daje"): the evolution
 // skills of an evolution whose growth gives a stat its weapon does not use
 // (evolutions.json skillStat) scale with the weapon's stat and twice that
-// stat together (balance.json skills.skillStatWeight), once in the players'
-// duels (987 B); its plain blows and every other evolution stay as they
+// stat together (balance.json skills.skillStatWeight), in the players'
+// duels as much since 1495 A (987 B counted it once there); its plain blows and every other evolution stay as they
 // were, and the stats' preview shows what the stat gives. Since 988 no
 // evolution of the game has one: their weapons hit with that stat
 // (evolution-gear.test.js). The rule stays, checked on a Królobójca given
@@ -54,16 +54,14 @@ describe('Statystyka ewolucji w jej umiejętnościach (986 B)', () => {
     }
   });
 
-  test("once in the players' duels: the Arena and the guild wars build their fighters with duelSkillStatWeight", () => {
+  test("in the players' duels as everywhere (1495 A): the Arena and the guild wars build their fighters as on the card", () => {
     const { character, equipped } = kingslayer();
-    assert.equal(withStat.balance.skills.duelSkillStatWeight, 1);
-    const fighter = duelist({ character, equipped, name: 'Mira' }, 'a0', 'ally', { factor: 1, armor: 1 }, withStat);
-    const { totals } = computeStats(character, equipped, withStat);
-    const once = damageScale(totals.dexterity + totals.perception, character.level, withStat.balance) / damageScale(totals.dexterity, character.level, withStat.balance);
-    assert.ok(Math.abs(fighter.skillPower - once) < 1e-9, `${fighter.skillPower} ${once}`);
-    assert.ok(fighter.skillPower > 1 && fighter.skillPower < playerCombatant({ character, equipped, name: 'Mira' }, withStat).skillPower);
-    const single = playerCombatant({ character, equipped, name: 'Mira' }, withWeight(1));
-    for (const skill of fighter.skills) assert.deepEqual(skill.params, single.skills.find((one) => one.id === skill.id).params, skill.id);
+    assert.equal(withStat.balance.skills.duelSkillStatWeight, undefined);
+    const fighter = duelist({ character, equipped, name: 'Mira' }, 'a0', 'ally', 3, withStat);
+    const card = playerCombatant({ character, equipped, name: 'Mira' }, withStat);
+    assert.ok(fighter.skillPower > 1.01, String(fighter.skillPower));
+    assert.equal(fighter.skillPower, card.skillPower);
+    for (const skill of fighter.skills) assert.deepEqual(skill.params, card.skills.find((one) => one.id === skill.id).params, skill.id);
   });
 
   test("the stats' preview: the stat gives the evolution's skills; a Mag's Intelekt its blows as before", () => {

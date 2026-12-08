@@ -20,9 +20,9 @@ const {
   combatantView,
   computeStats,
   createRng,
-  duelArmorShare,
-  duelHpFactor,
   duelist,
+  duelRules,
+  duelTempo,
   encounterCombatants,
   extraValues,
   fightingPlayer,
@@ -221,9 +221,9 @@ describe('findings', () => {
     const level = 120;
     const attacker = fighter('guardian', { indomitable: 45 }, level, 99, 'Strażnik');
     const defender = fighter('necromancer', { 'curse-of-decay': 95 }, level, 150, 'Nekromanta');
-    const shape = { factor: duelHpFactor(level, level, content), armor: duelArmorShare(level, level, content) };
-    const guard = duelist(attacker, 'a0', 'ally', shape, content);
-    const necromancer = duelist(defender, 'e0', 'enemy', shape, content);
+    const tempo = duelTempo(level, level, content);
+    const guard = duelist(attacker, 'a0', 'ally', tempo, content);
+    const necromancer = duelist(defender, 'e0', 'enemy', tempo, content);
     const wrong = [];
     for (let seed = 0; seed < 30; seed++) {
       const { events } = arenaDuel({ attacker, defender, seed: `guard-decay:${seed}` }, content).fight;
@@ -509,11 +509,11 @@ describe('sound', () => {
       const rng = createRng(`pvp:${index}`);
       const size = rng.chance(0.5) ? 1 : rng.int(2, 5);
       const level = rng.pick([20, 60, 100, 150, 200, 300]);
-      const shape = { factor: duelHpFactor(level, level, content), armor: duelArmorShare(level, level, content) };
-      const team = (side, prefix) => Array.from({ length: size }, (_, at) => duelist(someCharacter(rng, { level }), `${prefix}${at}`, side, shape, content));
+      const tempo = duelTempo(level, level, content);
+      const team = (side, prefix) => Array.from({ length: size }, (_, at) => duelist(someCharacter(rng, { level }), `${prefix}${at}`, side, tempo, content));
       const allies = team('ally', 'a');
       const enemies = team('enemy', 'e');
-      const fight = simulateFight({ allies, enemies, rng: createRng(`pvp-fight:${index}`), content, record: true, maxActions: content.settlement.arena.duel.maxMoves * size, even: size > 1 });
+      const fight = simulateFight({ allies, enemies, rng: createRng(`pvp-fight:${index}`), content, record: true, maxActions: content.settlement.arena.duel.maxMoves * size, even: size > 1, duel: duelRules(content) });
       for (const problem of logProblems(allies, enemies, fight)) problems.push(`pvp:${index} ${problem}`);
     }
     assert.deepEqual(problems.slice(0, 5), []);
