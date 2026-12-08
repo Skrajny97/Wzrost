@@ -3408,7 +3408,7 @@ Brakujący szczegół: usunięcie kodu, który według wcześniejszych notatek m
 2. **Co zostaje.** Raporty dawnych wypraw w Dzienniku dalej pokazują, kto odebrał raport, „Co kto zdobył”, przewinięcia i utracone łupy, bo mają je zapisane w sobie. Gdyby dawna wyprawa jeszcze czekała na odbiór, każdy odbiera ją sam jak zwykłą wyprawę: walki z tego samego składu i ziarna, łupy z własnego ziarna.
 3. **Przycinanie zleceń Jubilerstwa (1345 A).** Jednorazowe zadanie, które przycięło dawne długie zlecenia do 48 godzin, zniknęło z codziennych zadań serwera. Od pierwszego uruchomienia nic już nie robiło.
 4. **Warzenia z katalizatorem zostają.** Ich kod można usunąć dopiero, gdy baza gry nie ma już żadnego takiego warzenia, także skończonego, ale nieodebranego (zob. „Mikstury bez katalizatorów”, punkt 6). Z sesji pracy nie da się zapytać bazy gry, więc ten kod zostaje do czasu, aż da się to sprawdzić.
-5. **Testy.** Usunięte `test/party-legacy.test.js` i `test/party-parts.test.js`. Z `test/party-bag.test.js` zniknęła część o utracie łupów. `test/party-events.test.js` sprawdza linijkę zdarzenia w raporcie wyprawy: wybór, wybór sam po 12 godzinach i brak linijki przed rozstrzygnięciem.
+5. **Testy.** Usunięte `test/party-legacy.test.js` i `test/party-parts.test.js`. Z `test/party-bag.test.js` zniknęła część o utracie łupów, a z `test/mining.test.js` test przycinania zleceń Jubilerstwa (bez niego wdrożenie 0.6.59 na grę nie przeszło testów, więc 0.6.59 trafiła do gry razem z 0.6.60). `test/party-events.test.js` sprawdza linijkę zdarzenia w raporcie wyprawy: wybór, wybór sam po 12 godzinach i brak linijki przed rozstrzygnięciem.
 
 ## Sklep Play w grze w przeglądarce: „Pobierz ze Sklepu Play” (8.12.2026, od 0.6.58)
 
