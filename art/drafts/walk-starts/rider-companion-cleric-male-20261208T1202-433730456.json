@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-cleric-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the old monk of the reference picture riding: the same face, the same white hair and the same long white beard, the same long brown monk robe with a rope belt, a sandal on a bare foot, nothing in the hands but the reins, no staff; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole sandalled foot at the bottom with the toes pointing right; the robe falling over the upper leg but the lower leg and the sandal showing below it; the far leg completely hidden and not drawn at all, no second sandal and no second foot; the whole figure from the top of the head to the sole of the sandal inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/cleric-male.png",
+      "usage": "the character's look: this same old man, his face, white hair, long white beard, brown robe, rope belt and colours, drawn the same way; not his standing pose and not the staff in his hand"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
