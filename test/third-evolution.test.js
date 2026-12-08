@@ -869,11 +869,14 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
       // against 0.83). So clearly quicker is 1.05 times now (1.15 before).
       assert.ok(third.endHp >= second.endHp || third.killSpeed >= 1.05 * second.killSpeed, told);
     }
-    // The third forms as even as the second forms, within 0.02 of HP (before
-    // 1495 A closer: 0.26 against 0.28; now 0.29, the Monarcha Mrozu ending
-    // with 0.71 of its HP instead of 0.74).
+    // The third forms as even as the second forms, within 0.03 of HP (before
+    // 1495 A closer: 0.26 against 0.28; then 0.29, the Monarcha Mrozu ending
+    // with 0.71 of its HP instead of 0.74). Since the armour affix counts
+    // three times in a fight (1572, 0.6.65) the third forms stay at 0.29
+    // and the second forms are a little more even (0.267 against 0.278),
+    // so 0.02 was too close.
     const spread = (list) => Math.max(...list) - Math.min(...list);
-    assert.ok(spread(rows.map(([, third]) => third.endHp)) <= spread(rows.map(([second]) => second.endHp)) + 0.02);
+    assert.ok(spread(rows.map(([, third]) => third.endHp)) <= spread(rows.map(([second]) => second.endHp)) + 0.03);
     assert.ok(Math.max(...rows.map(([, third]) => third.defeats)) <= 0.1);
   });
 
@@ -900,11 +903,14 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // points, so the levels count together (0.3.95; tools/pvp-arena-sim.mjs).
     // The third forms as the game has them without the fourth evolution:
     // past class level 300 the realistic player would take its fourth form.
+    // Since the armour affix counts three times in a fight (1572, 0.6.65)
+    // the duels last a move or two longer (290: 41 moves, 39 before), so up
+    // to 42 here; the judge ends 12–17% of them (10–15% before).
     const levels = [210, 230, 250, 270, 290];
     const shares = {};
     for (const level of levels) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, thirdOnly);
-      assert.ok(result.median >= 16 && result.median <= 40, `level ${level}: median ${result.median} moves`);
+      assert.ok(result.median >= 16 && result.median <= 42, `level ${level}: median ${result.median} moves`);
       assert.ok(result.limits <= 0.2, `level ${level}: the judge ended ${result.limits}`);
       for (const [id, share] of Object.entries(result.paths)) shares[id] = (shares[id] ?? 0) + share / levels.length;
     }
