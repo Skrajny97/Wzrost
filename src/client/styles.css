@@ -36910,3 +36910,269 @@ button.siege-tag {
 .siege-repeat-switch {
   flex: none;
 }
+
+/* The creatures' blows (creature-fx.js; the author, 7.12.2026: „zwiększenie
+   ilości rodzajów animacji ataków stworów, bo są powtarzalne”): what each
+   kind sends at its target and what it leaves on it, drawn in code over the
+   stage. Each piece stands at the stage's top left corner and is moved by
+   its transform, or by its left and top. */
+.fx-c {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.fx-c svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Lines over the whole stage: tentacles, vines, a lash, shadows creeping, a
+   blow swung down. */
+.fx-c-field path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fx-c-glow,
+.fx-c-swoosh-glow {
+  stroke: var(--fx);
+  opacity: 0.6;
+}
+
+.fx-c-core,
+.fx-c-swoosh-core {
+  stroke: #fffaf0;
+}
+
+.fx-c-vine-glow {
+  stroke: #22340e;
+}
+
+.fx-c-vine {
+  stroke: #7fae44;
+}
+
+.fx-c-arm-edge {
+  stroke: #1a1020;
+}
+
+.fx-c-arm {
+  stroke: color-mix(in srgb, var(--fx) 75%, #3a2a3a);
+}
+
+.fx-c-arm-shine {
+  stroke: #ffffff;
+  opacity: 0.4;
+}
+
+.fx-c-lash-edge {
+  stroke: #1a120a;
+}
+
+.fx-c-lash-core {
+  stroke: var(--fx);
+}
+
+.fx-c-tendril-glow {
+  stroke: var(--fx);
+  opacity: 0.35;
+}
+
+.fx-c-tendril {
+  stroke: #120a1e;
+  opacity: 0.9;
+}
+
+.fx-c-tendril-core {
+  stroke: var(--fx);
+}
+
+/* The creature itself off its card (a bird swooping, a beast rolling or
+   burrowing, a shape out of the shadows): its sprite, its pixels sharp. */
+.fx-c-figure {
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.5));
+}
+
+.fx-c-figure .sprite {
+  width: 100%;
+  height: 100%;
+}
+
+.fx-c-shade {
+  filter: brightness(0.45) saturate(0.5) drop-shadow(0 0 4px var(--fx));
+}
+
+/* A maw's edge, and a hand's fingers' pivot. */
+.fx-c-maw {
+  filter: drop-shadow(0 0 1px rgba(40, 10, 8, 0.95)) drop-shadow(0 0 6px rgba(255, 214, 200, 0.6));
+}
+
+.fx-c-fingers {
+  transform-origin: 0px -6px;
+}
+
+/* A striker's card over its blow out of the sky (a bolt, a column of light,
+   a falling star) when it stands over its target: the blow goes behind it,
+   over the layer of the blows (.arena-fx). */
+.unit.unit--over {
+  z-index: 5;
+}
+
+/* Things with an edge of their own: a dark shadow keeps them on any board. */
+.fx-c-pincer,
+.fx-c-fist,
+.fx-c-paw,
+.fx-c-beak,
+.fx-c-hoof,
+.fx-c-hand,
+.fx-c-clod,
+.fx-c-blob,
+.fx-c-mound,
+.fx-c-arrow,
+.fx-c-feather,
+.fx-c-leaf,
+.fx-c-coil,
+.fx-c-wave,
+.fx-c-splat,
+.fx-c-web,
+.fx-c-icicle,
+.fx-c-horns {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+}
+
+/* Things of light: they glow in the blow's tone. */
+.fx-c-shard,
+.fx-c-wisp,
+.fx-c-note,
+.fx-c-spiral,
+.fx-c-gust,
+.fx-c-cry,
+.fx-c-whirl,
+.fx-c-sigil,
+.fx-c-bang,
+.fx-c-frost,
+.fx-c-star,
+.fx-c-stinger {
+  filter: drop-shadow(0 0 3px var(--fx));
+}
+
+.fx-c-dizzy {
+  filter: drop-shadow(0 0 2px rgba(255, 220, 120, 0.9));
+}
+
+/* A web thrown, balled up: a glow keeps it in sight while it flies. */
+.fx-c-web--ball {
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.8));
+}
+
+.fx-c-cracks {
+  opacity: 0.85;
+}
+
+/* A venomous bite's holes, a peck's mark, a swarm's bugs. */
+.fx-c-hole {
+  border-radius: 50%;
+  background: radial-gradient(circle, #1e0608 0, #5a1a1e 40%, color-mix(in srgb, var(--fx) 75%, transparent) 58%, transparent 74%);
+}
+
+.fx-c-peck {
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #ffffff 0, color-mix(in srgb, var(--fx) 80%, #ffffff) 35%, transparent 70%);
+}
+
+.fx-c-bug {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #24180c;
+  box-shadow: 0 0 3px 1px color-mix(in srgb, var(--fx) 65%, transparent);
+}
+
+/* Its wings, beating. */
+.fx-c-bug::before,
+.fx-c-bug::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 4px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(236 240 255 / 0.75);
+  animation: fx-c-wings 60ms linear infinite alternate;
+}
+
+.fx-c-bug::before {
+  left: -3px;
+  transform-origin: 100% 100%;
+}
+
+.fx-c-bug::after {
+  right: -3px;
+  transform-origin: 0 100%;
+}
+
+@keyframes fx-c-wings {
+  to {
+    transform: scaleY(0.25);
+  }
+}
+
+/* A swarm of sparks or of stars: specks of light, without wings. */
+.fx-c-bug--glow {
+  background: #fffbe8;
+  box-shadow: 0 0 3px 1px var(--fx), 0 0 7px var(--fx);
+}
+
+.fx-c-bug--glow::before,
+.fx-c-bug--glow::after {
+  content: none;
+}
+
+/* A run's, a dive's, a dart's streak and a falling star's tail. */
+.fx-c-speed {
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fx) 65%, transparent) 55%, #ffffff);
+}
+
+.fx-c-tail {
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fx) 70%, transparent) 55%, #fff6d6);
+}
+
+/* Clouds: fumes, a breath of fire or frost. */
+.fx-c-puff {
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--fx) 85%, #ffffff) 0, color-mix(in srgb, var(--fx) 65%, transparent) 40%, color-mix(in srgb, var(--fx) 25%, transparent) 58%, transparent 70%);
+}
+
+.fx-c-breath {
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0, color-mix(in srgb, var(--fx) 80%, #ffffff) 22%, color-mix(in srgb, var(--fx) 55%, transparent) 45%, transparent 68%);
+  mix-blend-mode: screen;
+}
+
+/* A beam (a ray, a jet of water) and a column of light from above. */
+.fx-c-ray {
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--fx) 70%, transparent) 18%, var(--fx) 34%, #ffffff 44%, #ffffff 56%, var(--fx) 66%, color-mix(in srgb, var(--fx) 70%, transparent) 82%, transparent);
+  box-shadow: 0 0 10px var(--fx);
+  mix-blend-mode: screen;
+}
+
+.fx-c-ray--water {
+  background: linear-gradient(180deg, transparent, #a8d6ff 18%, #ffffff 42%, var(--fx) 70%, transparent);
+  box-shadow: 0 0 8px rgba(168, 214, 255, 0.8);
+  mix-blend-mode: normal;
+}
+
+.fx-c-column {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fx) 70%, transparent) 25%, #fffbe8 50%, color-mix(in srgb, var(--fx) 70%, transparent) 75%, transparent);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 30%, #000 85%, transparent);
+  mask: linear-gradient(180deg, transparent, #000 30%, #000 85%, transparent);
+  mix-blend-mode: screen;
+}

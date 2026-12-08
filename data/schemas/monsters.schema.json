@@ -63,6 +63,14 @@
           "damageFactor": { "type": "number", "exclusiveMinimum": 0 },
           "variance": { "type": "number", "minimum": 0, "maximum": 0.9 },
           "sound": { "type": "string", "description": "Rodzaj dźwięku trafienia z sounds.json." },
+          "fx": {
+            "description": "Rodzaj animacji ciosu stwora w odtwarzaniu walki (src/client/creature-fx.js), wybrany po tym, czym stwór jest i jak atakuje (7.12.2026).",
+            "enum": ["fangs", "gnaw", "venom-bite", "heads", "maw", "drain", "sting", "swarm", "pincers", "claws", "maul", "pounce", "talons", "peck", "plunge", "dart", "gust", "charge", "gore", "ram", "stomp", "roll", "punch", "smash", "crush", "toss", "grasp", "tentacles", "coil", "lash", "blade", "spear", "scythe", "shards", "arrow", "fireball", "fire-breath", "wisps", "meteor", "splash", "spit", "frost-breath", "icy-touch", "wail", "song", "thunderbolt", "shock", "fumes", "hex", "vines", "lull", "water-jet", "wave", "holy-light", "ray", "shadow", "sand", "burrow", "ambush", "web"]
+          },
+          "fxTone": {
+            "description": "Barwa animacji ciosu, gdy ani żywioł ataku, ani zwykła barwa jego rodzaju nie pasują do stwora (np. złota ryba, żelazne okowy).",
+            "enum": ["blood", "bone", "wood", "iron", "gold", "mud", "tar", "glass", "wind", "dream", "scale", "shell", "silk", "sand", "light", "physical", "fire", "frost", "lightning", "poison", "nature", "earth", "water", "sacred", "shadow", "arcane", "storm"]
+          },
         "strike": { "enum": ["melee", "arrow", "magic"] },
           "dot": {
             "type": "object",

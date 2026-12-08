@@ -95,7 +95,7 @@
         "base": { "strength": 10, "dexterity": 3, "vitality": 10, "endurance": 8, "intellect": 1, "wisdom": 2, "perception": 4, "will": 6 },
         "growth": { "strength": 3.5, "dexterity": 0.5, "vitality": 4, "endurance": 3, "perception": 0.5, "will": 1.5 }
       },
-      "attack": { "name": "Wichura", "sound": "charge", "category": "physical", "scaling": "strength", "damageFactor": 0.7, "variance": 0.3, "stun": { "chance": 0.15, "label": "powalony" } },
+      "attack": { "name": "Wichura", "sound": "charge", "fx": "gust", "category": "physical", "scaling": "strength", "damageFactor": 0.7, "variance": 0.3, "stun": { "chance": 0.15, "label": "powalony" } },
       "armorFactor": 0.7,
       "resistances": { "lightning": { "base": 25, "perLevel": 4 } }
     },
@@ -114,7 +114,7 @@
         "base": { "strength": 7, "dexterity": 9, "vitality": 10, "endurance": 7, "intellect": 2, "wisdom": 3, "perception": 9, "will": 7 },
         "growth": { "strength": 2, "dexterity": 2.2, "vitality": 4.2, "endurance": 2.8, "intellect": 0.5, "wisdom": 0.8, "perception": 2, "will": 2 }
       },
-      "attack": { "name": "Skok z kręgu", "sound": "claw", "category": "physical", "scaling": "dexterity", "damageFactor": 0.55, "variance": 0.25, "target": "back", "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 3 } },
+      "attack": { "name": "Skok z kręgu", "sound": "claw", "fx": "pounce", "category": "physical", "scaling": "dexterity", "damageFactor": 0.55, "variance": 0.25, "target": "back", "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 3 } },
       "armorFactor": 0.6,
       "weaknesses": { "sacred": 0.3 }
     },
@@ -134,7 +134,7 @@
         "base": { "strength": 6, "dexterity": 4, "vitality": 10, "endurance": 8, "intellect": 9, "wisdom": 6, "perception": 5, "will": 8 },
         "growth": { "strength": 2, "dexterity": 1, "vitality": 4.2, "endurance": 3, "intellect": 2.6, "wisdom": 1, "will": 2 }
       },
-      "attack": { "name": "Sploty wodorostów", "sound": "magic", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.55, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.4, "slow": 0.45 } },
+      "attack": { "name": "Sploty wodorostów", "sound": "magic", "fx": "tentacles", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.55, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.4, "slow": 0.45 } },
       "armorFactor": 0.6,
       "resistances": { "water": { "base": 35, "perLevel": 5 }, "frost": { "base": 20, "perLevel": 3 } },
       "weaknesses": { "lightning": 0.4 }
@@ -155,7 +155,7 @@
         "base": { "strength": 6, "dexterity": 4, "vitality": 10, "endurance": 8, "intellect": 9, "wisdom": 6, "perception": 5, "will": 8 },
         "growth": { "strength": 2, "dexterity": 1, "vitality": 4.2, "endurance": 3, "intellect": 2.6, "wisdom": 1, "will": 2 }
       },
-      "attack": { "name": "Duszący ucisk", "sound": "magic", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.25, "silence": { "chance": 0.2, "label": "zmorzony" }, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+      "attack": { "name": "Duszący ucisk", "sound": "magic", "fx": "grasp", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.25, "silence": { "chance": 0.2, "label": "zmorzony" }, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.6,
       "resistances": { "poison": { "base": 30, "perLevel": 4 }, "frost": { "base": 20, "perLevel": 3 } },
       "weaknesses": { "sacred": 0.4 }
@@ -175,7 +175,7 @@
         "base": { "strength": 11, "dexterity": 4, "vitality": 11, "endurance": 9, "intellect": 1, "wisdom": 2, "perception": 4, "will": 7 },
         "growth": { "strength": 3.4, "dexterity": 0.8, "vitality": 4.4, "endurance": 3.1, "perception": 0.6, "will": 1.6 }
       },
-      "attack": { "name": "Kopyta Trzygłowa", "sound": "charge", "category": "physical", "scaling": "strength", "damageFactor": 0.5, "variance": 0.3, "trample": true },
+      "attack": { "name": "Kopyta Trzygłowa", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "strength", "damageFactor": 0.5, "variance": 0.3, "trample": true },
       "armorFactor": 0.75,
       "resistances": { "earth": { "base": 25, "perLevel": 4 } }
     },
@@ -195,7 +195,7 @@
         "base": { "strength": 11, "dexterity": 3, "vitality": 11, "endurance": 9, "intellect": 1, "wisdom": 2, "perception": 4, "will": 8 },
         "growth": { "strength": 3.2, "dexterity": 0.8, "vitality": 4.4, "endurance": 3, "perception": 0.8, "will": 2 }
       },
-      "attack": { "name": "Żarząca pięść", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.65, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+      "attack": { "name": "Żarząca pięść", "sound": "fist", "fx": "punch", "category": "physical", "scaling": "strength", "damageFactor": 0.65, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.85,
       "resistances": { "earth": { "base": 40, "perLevel": 5 }, "fire": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "water": 0.4 }
@@ -215,7 +215,7 @@
         "base": { "strength": 9, "dexterity": 6, "vitality": 11, "endurance": 8, "intellect": 4, "wisdom": 5, "perception": 7, "will": 8 },
         "growth": { "strength": 2.6, "dexterity": 1.4, "vitality": 4.4, "endurance": 3, "intellect": 0.8, "wisdom": 0.8, "perception": 1.2, "will": 2 }
       },
-      "attack": { "name": "Uderzenie poroża", "sound": "charge", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25, "silence": { "chance": 0.2, "label": "uciszony" }, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 3 } },
+      "attack": { "name": "Uderzenie poroża", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25, "silence": { "chance": 0.2, "label": "uciszony" }, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 3 } },
       "armorFactor": 0.75,
       "resistances": { "nature": { "base": 35, "perLevel": 5 }, "frost": { "base": 25, "perLevel": 4 } },
       "weaknesses": { "fire": 0.4 }
@@ -235,7 +235,7 @@
         "base": { "strength": 10, "dexterity": 6, "vitality": 11, "endurance": 7, "intellect": 4, "wisdom": 3, "perception": 7, "will": 8 },
         "growth": { "strength": 2.8, "dexterity": 1.4, "vitality": 4.4, "endurance": 2.8, "intellect": 0.8, "wisdom": 0.6, "perception": 1.2, "will": 2 }
       },
-      "attack": { "name": "Kły wąpierza", "sound": "bite", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.35, "power": 0.25, "ticks": 3 } },
+      "attack": { "name": "Kły wąpierza", "sound": "bite", "fx": "drain", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.35, "power": 0.25, "ticks": 3 } },
       "armorFactor": 0.6,
       "resistances": { "frost": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "sacred": 0.5, "fire": 0.3 }
@@ -255,7 +255,7 @@
         "base": { "strength": 11, "dexterity": 4, "vitality": 11, "endurance": 9, "intellect": 2, "wisdom": 2, "perception": 5, "will": 8 },
         "growth": { "strength": 3.2, "dexterity": 0.9, "vitality": 4.4, "endurance": 3, "intellect": 0.4, "perception": 0.8, "will": 2 }
       },
-      "attack": { "name": "Rzut głazem", "sound": "fist", "category": "physical", "scaling": "strength", "damageFactor": 0.65, "variance": 0.25, "stun": { "chance": 0.2, "label": "przygnieciony" } },
+      "attack": { "name": "Rzut głazem", "sound": "fist", "fx": "toss", "category": "physical", "scaling": "strength", "damageFactor": 0.65, "variance": 0.25, "stun": { "chance": 0.2, "label": "przygnieciony" } },
       "armorFactor": 0.8,
       "resistances": { "earth": { "base": 40, "perLevel": 5 }, "fire": { "base": 25, "perLevel": 4 } },
       "weaknesses": { "sacred": 0.5 }
@@ -276,7 +276,7 @@
         "base": { "strength": 8, "dexterity": 8, "vitality": 11, "endurance": 7, "intellect": 4, "wisdom": 4, "perception": 8, "will": 8 },
         "growth": { "strength": 2.2, "dexterity": 2, "vitality": 4.4, "endurance": 2.8, "intellect": 0.6, "wisdom": 0.6, "perception": 1.6, "will": 2 }
       },
-      "attack": { "name": "Pazury dziwożony", "sound": "claw", "category": "physical", "scaling": "dexterity", "damageFactor": 0.36, "variance": 0.25, "hits": 2, "dot": { "effect": "bleeding", "chance": 0.25, "power": 0.25, "ticks": 3 } },
+      "attack": { "name": "Pazury dziwożony", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "dexterity", "damageFactor": 0.36, "variance": 0.25, "hits": 2, "dot": { "effect": "bleeding", "chance": 0.25, "power": 0.25, "ticks": 3 } },
       "armorFactor": 0.6,
       "resistances": { "nature": { "base": 30, "perLevel": 4 }, "poison": { "base": 25, "perLevel": 4 } },
       "weaknesses": { "fire": 0.4 }
@@ -296,7 +296,7 @@
         "base": { "strength": 6, "dexterity": 6, "vitality": 11, "endurance": 7, "intellect": 10, "wisdom": 6, "perception": 7, "will": 8 },
         "growth": { "strength": 1.8, "dexterity": 1.4, "vitality": 4.4, "endurance": 2.8, "intellect": 2.3, "wisdom": 1, "will": 2 }
       },
-      "attack": { "name": "Piekielny ogień", "sound": "magic", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.6, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+      "attack": { "name": "Piekielny ogień", "sound": "magic", "fx": "fireball", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.6, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.6,
       "resistances": { "fire": { "base": 40, "perLevel": 5 } },
       "weaknesses": { "sacred": 0.5 }
@@ -316,7 +316,7 @@
         "base": { "strength": 8, "dexterity": 5, "vitality": 11, "endurance": 8, "intellect": 10, "wisdom": 6, "perception": 7, "will": 8 },
         "growth": { "strength": 2.2, "dexterity": 1.2, "vitality": 4.4, "endurance": 3, "intellect": 2.3, "wisdom": 1, "will": 2 }
       },
-      "attack": { "name": "Ogień trzech paszczy", "sound": "magic", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.3, "variance": 0.25, "hits": 3, "dot": { "effect": "burning", "chance": 0.25, "power": 0.3, "ticks": 3 } },
+      "attack": { "name": "Ogień trzech paszczy", "sound": "magic", "fx": "fire-breath", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.3, "variance": 0.25, "hits": 3, "dot": { "effect": "burning", "chance": 0.25, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.75,
       "resistances": { "fire": { "base": 40, "perLevel": 5 } },
       "weaknesses": { "frost": 0.4 }
@@ -336,7 +336,7 @@
         "base": { "strength": 11, "dexterity": 5, "vitality": 11, "endurance": 9, "intellect": 3, "wisdom": 3, "perception": 6, "will": 8 },
         "growth": { "strength": 3.1, "dexterity": 1, "vitality": 4.4, "endurance": 3, "intellect": 0.6, "wisdom": 0.6, "perception": 1, "will": 2 }
       },
-      "attack": { "name": "Ogon jaszczura", "sound": "charge", "category": "physical", "scaling": "strength", "damageFactor": 1.1, "variance": 0.25, "stun": { "chance": 0.15, "label": "ogłuszony" } },
+      "attack": { "name": "Ogon jaszczura", "sound": "charge", "fx": "lash", "category": "physical", "scaling": "strength", "damageFactor": 1.1, "variance": 0.25, "stun": { "chance": 0.15, "label": "ogłuszony" } },
       "armorFactor": 0.8,
       "resistances": { "water": { "base": 40, "perLevel": 5 }, "nature": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "lightning": 0.4 }
@@ -356,7 +356,7 @@
         "base": { "strength": 8, "dexterity": 6, "vitality": 11, "endurance": 8, "intellect": 11, "wisdom": 7, "perception": 7, "will": 9 },
         "growth": { "strength": 2.2, "dexterity": 1.4, "vitality": 4.4, "endurance": 2.8, "intellect": 2.5, "wisdom": 1.2, "perception": 1, "will": 2.2 }
       },
-      "attack": { "name": "Wieczna ciemność", "sound": "magic", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "silence": { "chance": 0.15, "label": "w ciemności" }, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+      "attack": { "name": "Wieczna ciemność", "sound": "magic", "fx": "shadow", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "silence": { "chance": 0.15, "label": "w ciemności" }, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.7,
       "resistances": { "frost": { "base": 40, "perLevel": 5 }, "poison": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "sacred": 0.5, "fire": 0.3 }
@@ -377,7 +377,7 @@
         "base": { "strength": 11, "dexterity": 5, "vitality": 11, "endurance": 8, "intellect": 4, "wisdom": 3, "perception": 6, "will": 8 },
         "growth": { "strength": 3.1, "dexterity": 1.2, "vitality": 4.4, "endurance": 2.8, "intellect": 0.8, "wisdom": 0.6, "perception": 1, "will": 2 }
       },
-      "attack": { "name": "Uderzenie ogonem", "sound": "charge", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "stun": { "chance": 0.15, "label": "przewrócony" } },
+      "attack": { "name": "Uderzenie ogonem", "sound": "charge", "fx": "wave", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "stun": { "chance": 0.15, "label": "przewrócony" } },
       "armorFactor": 0.7,
       "resistances": { "water": { "base": 40, "perLevel": 5 }, "frost": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "lightning": 0.5 }
@@ -397,7 +397,7 @@
         "base": { "strength": 11, "dexterity": 5, "vitality": 11, "endurance": 8, "intellect": 4, "wisdom": 3, "perception": 6, "will": 8 },
         "growth": { "strength": 3.1, "dexterity": 1.2, "vitality": 4.4, "endurance": 2.8, "intellect": 0.8, "wisdom": 0.6, "perception": 1, "will": 2 }
       },
-      "attack": { "name": "Płonący topór", "sound": "axe", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 }, "drain": 0.3 },
+      "attack": { "name": "Płonący topór", "sound": "axe", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 }, "drain": 0.3 },
       "armorFactor": 0.7,
       "resistances": { "fire": { "base": 40, "perLevel": 5 }, "nature": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "water": 0.5, "frost": 0.3 }
@@ -417,7 +417,7 @@
         "base": { "strength": 8, "dexterity": 6, "vitality": 11, "endurance": 8, "intellect": 11, "wisdom": 7, "perception": 7, "will": 9 },
         "growth": { "strength": 2.2, "dexterity": 1.4, "vitality": 4.4, "endurance": 2.8, "intellect": 2.5, "wisdom": 1.2, "perception": 1, "will": 2.2 }
       },
-      "attack": { "name": "Srebrny sierp", "sound": "magic", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "stun": { "chance": 0.15, "label": "oczarowany" }, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+      "attack": { "name": "Srebrny sierp", "sound": "magic", "fx": "scythe", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "stun": { "chance": 0.15, "label": "oczarowany" }, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
       "armorFactor": 0.6,
       "resistances": { "sacred": { "base": 40, "perLevel": 5 }, "frost": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "fire": 0.5, "earth": 0.3 }
@@ -437,7 +437,7 @@
         "base": { "strength": 11, "dexterity": 5, "vitality": 11, "endurance": 8, "intellect": 4, "wisdom": 3, "perception": 6, "will": 8 },
         "growth": { "strength": 3.1, "dexterity": 1.2, "vitality": 4.4, "endurance": 2.8, "intellect": 0.8, "wisdom": 0.6, "perception": 1, "will": 2 }
       },
-      "attack": { "name": "Słoneczny miecz", "sound": "blade", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "trample": true, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+      "attack": { "name": "Słoneczny miecz", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "trample": true, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.7,
       "resistances": { "fire": { "base": 40, "perLevel": 5 }, "nature": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "frost": 0.5, "poison": 0.3 }
@@ -457,7 +457,7 @@
         "base": { "strength": 8, "dexterity": 6, "vitality": 11, "endurance": 8, "intellect": 11, "wisdom": 7, "perception": 7, "will": 9 },
         "growth": { "strength": 2.2, "dexterity": 1.4, "vitality": 4.4, "endurance": 2.8, "intellect": 2.5, "wisdom": 1.2, "perception": 1, "will": 2.2 }
       },
-      "attack": { "name": "Białe światło", "sound": "magic", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "near": true, "stun": { "chance": 0.15, "label": "oślepiony" } },
+      "attack": { "name": "Białe światło", "sound": "magic", "fx": "holy-light", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "near": true, "stun": { "chance": 0.15, "label": "oślepiony" } },
       "armorFactor": 0.6,
       "resistances": { "sacred": { "base": 40, "perLevel": 5 }, "fire": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "earth": 0.5, "poison": 0.3 }
@@ -477,7 +477,7 @@
         "base": { "strength": 8, "dexterity": 6, "vitality": 11, "endurance": 8, "intellect": 11, "wisdom": 7, "perception": 7, "will": 9 },
         "growth": { "strength": 2.2, "dexterity": 1.4, "vitality": 4.4, "endurance": 2.8, "intellect": 2.5, "wisdom": 1.2, "perception": 1, "will": 2.2 }
       },
-      "attack": { "name": "Piorun Peruna", "sound": "magic", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "near": true, "stun": { "chance": 0.15, "label": "ogłuszony" } },
+      "attack": { "name": "Piorun Peruna", "sound": "magic", "fx": "thunderbolt", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "near": true, "stun": { "chance": 0.15, "label": "ogłuszony" } },
       "armorFactor": 0.7,
       "resistances": { "lightning": { "base": 40, "perLevel": 5 }, "fire": { "base": 30, "perLevel": 4 } },
       "weaknesses": { "earth": 0.5, "nature": 0.3 }

@@ -603,6 +603,10 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
       ...(attack.hits && { hits: attack.hits }),
       ...(attack.trample && { trample: true }),
       ...(attack.dot2 && { dot2: attack.dot2 }),
+      // The kind of the creature's blow in the playback, and its tone where
+      // the attack names one (creature-fx.js).
+      ...(attack.fx && { fx: attack.fx }),
+      ...(attack.fxTone && { fxTone: attack.fxTone }),
     };
   };
   // Weles changes its shape with each move, and its blow with it; its first
@@ -709,6 +713,9 @@ export function combatantView(unit, opponentLevel, content) {
     ...(unit.weapon.base && { weapon: unit.weapon.base, weaponFamily: unit.weapon.family }),
     // The kind of hit sound (data/sounds.json).
     sound: unit.weapon.sound ?? null,
+    // A creature's blow's look in the playback (creature-fx.js).
+    ...(unit.weapon.fx && { fx: unit.weapon.fx }),
+    ...(unit.weapon.fxTone && { fxTone: unit.weapon.fxTone }),
     element: unit.weapon.element ?? null,
     // With the damage bonus of potions, companions and events, as its blows
     // have it (combat.js; the code review, 12.11.2026).

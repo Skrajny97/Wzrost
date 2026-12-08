@@ -271,6 +271,9 @@ describe('Nawia', () => {
     const result = fight([member('warrior', 'a0', 325)], [veles], 'weles');
     const shifts = result.events.filter((event) => event.actor === 'e0' && event.kind === 'skill').map((event) => event.skillName);
     assert.deepEqual(shifts.slice(0, 4), ['wąż', 'niedźwiedź', 'rogaty starzec', 'wąż']);
+    // Each change tells the playback its shape's kind of blow (creature-fx.js).
+    const looks = result.events.filter((event) => event.actor === 'e0' && event.kind === 'skill').map((event) => event.fx);
+    assert.deepEqual(looks.slice(0, 4), ['venom-bite', 'claws', 'vines', 'venom-bite']);
 
     // Three plain Wojownicy fell him twice just within the 300 moves of a
     // fight (284) while their skills cost half as much; since 20.11.2026

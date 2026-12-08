@@ -4100,6 +4100,16 @@ Moderator (poz. 263) w czacie gry: „Można by portale bardziej dostosować do 
 6. **Wyłączanie.** Każdą zmianę wyłącza się w `data/portals.json`: 1450 przez `"lateRewards": true` albo usunięcie pola, 1451 przez `"parts": [{ "from": 1, "part": "scraps" }]`, 1452 przez usunięcie `"piecesEvery"`. Wyłączona zmiana daje dokładnie dawne liczby. Testy sprawdzają każdą zmianę włączoną i wyłączoną i przechodzą przy każdym ustawieniu trzech przełączników.
 7. **Kod.** `portalExpected` (bez poziomu klasy przy `lateRewards: false`), `portalAmount` (`piecesEvery`) i nowe `portalPart` w `src/engine/portals.js`; `nextPart` i `sweepPart` w widoku Portali (`src/server/portals.js`); `lootText` w `src/client/portal-board.js`; schemat i `tools/validate-data.mjs` (pierwsza część od stopnia 1, każda następna od wyższego; `piecesEvery` tylko w portalu materiałów); testy w `test/portals.test.js`, `test/portal-board-page.test.js`, `test/loot-flow.test.js` i `test/myth-game.test.js`. Teksty gry bez zmian, więc bez nowych tłumaczeń.
 
+## Animacje ataków stworów: 60 rodzajów (1499–1558, przyjęte 8.12.2026, od 0.6.56)
+
+Autor (7.12.2026): „zwiększenie ilości rodzajów animacji ataków stworów, bo są powtarzalne. Pogrupujesz je jakoś sensownie i zrobisz chociaż kilkadziesiąt (minimum 35)”. Po nagraniach (8.12.2026): „akceptuję wszystkie nowe animacje - nie ma sensu bym klikał wszędzie "Akceptuj"” i „Zrób też całą resztę stworów i ich animacje, nawet jeśli podobne/identyczne do tych które stworzyłeś”.
+
+1. **60 rodzajów w 10 grupach** (`src/client/creature-fx.js`, rysowane w kodzie, bez nowych grafik): ukąszenia i żądła, pazury i skrzydła, rogi, kopyta i ciężar, chwyty i sploty, broń, ogień, maź i mróz, głos i czary, woda i światło, spod ziemi i z ukrycia. Grają tylko z włączonymi „Animacjami”; bez nich walka wygląda jak dotąd.
+2. **Każdy stwór ma swój rodzaj** w `attack.fx` (`data/monsters.json`, `data/world-bosses.json`, `data/events.json`), dobrany do tego, czym jest i czym atakuje, a `attack.fxTone` daje barwę, gdy żywioł ataku ani zwykła barwa rodzaju nie pasują (np. złota ryba, drewniany Mimik). Bez żywiołu i bez `fxTone` cios świeci barwą swojego rodzaju. Każdy rodzaj ma co najmniej dwa stwory i żaden nie ma więcej niż dziesiątej części stworów (`test/creature-fx.test.js`).
+3. **Weles** przy każdej zmianie postaci przekazuje odtwarzaniu rodzaj ciosu nowej postaci (`fx` w zdarzeniu zmiany, `src/engine/combat.js`): wąż kąsa jadem, niedźwiedź drapie, rogaty starzec oplata pnączami.
+4. **Reszta stworów (8.12.2026).** 362 stwory wypraw i 20 bossów świata miały rodzaje od początku; brakowało 16 przeciwników ze zdarzeń wypraw (zbóje, kłusownik, Upiór, Leszy, Mimik, Wężowy król, Kłąb żmij i inni), którzy graliby tylko rodzaj zgadnięty z dźwięku ciosu. Dostali własne rodzaje spośród tych 60 (np. Zbir: grzmotnięcie pałką, Mimik: paszcza, Kłąb żmij: wiele głów), już bez osobnej oceny, bo to rodzaje przyjęte przez autora.
+5. **Starsze raporty** bez zapisanych rodzajów grają rodzaj zgadnięty z dźwięku albo żywiołu ciosu (`creatureKind`). Przywołańce i postacie zostają przy swoich animacjach.
+
 ## Efekty w innych modułach (3.12.2026)
 
 Autor przyjął wszystkie nagrania 1468–1475 bez uwag (3.12.2026). Od wersji 0.6.31 przełącznik `GAME_FX` jest „on” w grze i w wersji testowej. Niżej opis z czasu makiety.
