@@ -1,0 +1,14 @@
+{
+  "id": "lab-recruitment",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an open thick leather-bound guild register book with columns of handwritten signatures on its pages, a white feather quill standing in a small inkwell beside it, fantasy RPG icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/herbalism.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
