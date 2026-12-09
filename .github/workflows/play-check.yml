@@ -1,7 +1,8 @@
 # Whether the game's service account may read Google Play's orders yet
 # (tools/play-check.mjs): run on a push of the check to the work branch,
 # and again with "Re-run" (or the API's rerun) while Google's permissions
-# settle. Prints the account's address and Google's answers, never the key.
+# settle. Prints Google's answers and a fingerprint of the account's address,
+# never the key or the address (the repository is public).
 name: Sprawdzenie Google Play
 
 on:
