@@ -495,7 +495,7 @@ export async function paymentNotice(context) {
     await noteNews(db, name, 'refused', `${error?.code ?? 'error'}`, context.now);
     throw error;
   }
-  await noteNews(db, name, 'taken', notice ? notice.status : 'nothing to do', context.now);
+  await noteNews(db, name, 'taken', notice ? notice.status : 'none', context.now);
   if (!notice) return gateway.answer({ orderId: '' }, context.env, true);
   const row = notice.orderId
     ? await db.prepare('SELECT * FROM purchases WHERE public_id = ? AND provider = ?').bind(notice.orderId, name).first()
