@@ -447,8 +447,10 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // Mściciel on floor 250: 2 → 14. Since Wola gives Odporność na magię
     // (1587 A, 9.12.2026) the Prorok wins 11 there even without it, so its
     // floor is 215 (Suchotnik, Rekin, Herold Wyraju, Ropucha; level 264): 4
-    // → 15.
-    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 215], ['exorcism', 300, 250]]) {
+    // → 15. Since the armour items' own Odporność na magię (#203, 9.12.2026)
+    // it wins 10 there even without it, so its floor is 217 (Bęben Burzy,
+    // Łasica; level 266): 4 → 16.
+    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 217], ['exorcism', 300, 250]]) {
       const met = towerMet(towerFloor(floor, content).encounter.members.map((member) => member.monsterId), level, content);
       const trophies = Object.fromEntries(met.map((monsterId) => [monsterId, content.encyclopedia.trophy.damage]));
       const wins = (data) => {

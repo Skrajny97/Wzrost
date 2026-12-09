@@ -206,6 +206,29 @@ describe("the Arena's rules", () => {
     for (const { back, blow } of capped) assert.equal(back, Math.round(blow.damage * 0.5));
   });
 
+  test("in a duel magic strikes duel.magicScale times harder at the fighters' average level, physical blows as anywhere else (#203)", () => {
+    // Every rival wears the armour items' own Odporność na magię (baseResist),
+    // so the duels give magic back what it takes from it: the five classes'
+    // average loss at the level, times 1.05.
+    assert.deepEqual(content.settlement.arena.duel.magicScale, [[25, 1.2], [100, 1.21], [150, 1.21], [200, 1.25], [225, 1.28], [250, 1.32], [260, 1.38], [300, 1.35], [350, 1.34], [400, 1.32], [500, 1.29]]);
+    assert.equal(duelRules(content, 10).magicScale, 1.2);
+    assert.equal(duelRules(content, 260).magicScale, 1.38);
+    assert.ok(Math.abs(duelRules(content, 255).magicScale - 1.35) < 1e-9);
+    assert.equal(duelRules(content, 600).magicScale, 1.29);
+    const blows = (classId, duel) => {
+      const unit = { ...playerCombatant(fighter(classId, 100, 'Ala'), content), skills: [], maxHp: 1e9, hp: 1e9 };
+      const boar = { ...monsterCombatant({ monsterId: 'boar', level: 100, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
+      const { events } = simulateFight({ allies: [unit], enemies: [boar], rng: createRng('magic-scale'), content, record: true, maxActions: 20, duel });
+      return events.filter((event) => (event.kind === 'hit' || event.kind === 'crit') && event.actor === 'a0').map((event) => event.damage);
+    };
+    const twice = { healFade: null, reflectCap: null, magicScale: 2 };
+    const [plain, doubled] = [blows('mage', null), blows('mage', twice)];
+    assert.ok(plain.length >= 5, plain.join(' '));
+    assert.equal(doubled.length, plain.length);
+    plain.forEach((damage, index) => assert.ok(Math.abs(doubled[index] - 2 * damage) <= 1, `${doubled[index]} against ${damage}`));
+    assert.deepEqual(blows('warrior', twice), blows('warrior', null));
+  });
+
   test('in a duel every summon has the HP it has outside duels: its share of the HP on its summoner\'s card (1271 B, 1495 A)', () => {
     // Until 1271 B a wolf's, a skeleton's or a knight's share of the duel's
     // grown HP stood several times as long as anywhere else. Each path's

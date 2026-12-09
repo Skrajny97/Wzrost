@@ -281,7 +281,10 @@ describe('the Druid line\'s summons draw the foes\' blows and stand longer', () 
     // 300 (the bound was 0.9). Since 1271 B the Pradruid's oaks root half as
     // much, so the champion of level 300 strikes its summons more often (39
     // blows over the 16 fights instead of 26, as big as before) and the
-    // biggest of them took 0.95.
+    // biggest of them took 0.95. A summon takes the blows with its
+    // summoner's Odporność na magię, so since the armour items' own (#203,
+    // 9.12.2026) the biggest blow takes 0.18–0.40 of its HP, and without the
+    // share at level 250 up to 1.2 times it (1.8 before).
     for (const [level, kind] of [[170, 'elite'], [250, 'elite'], [250, 'champion'], [300, 'champion']]) {
       const now = against(level, kind, content);
       assert.ok(now.summons >= 30, `${level} ${kind}: ${now.summons} summons`);

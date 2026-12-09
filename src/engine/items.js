@@ -191,9 +191,11 @@ export const baseFamily = (base) => base.family ?? base.id;
 // its family (balance.items.resistShare), so the base's bonus, the Kowadło,
 // the Zaklinaczka's stars and a gem raise it as they raise the Pancerz, and
 // the items made before it have it at once, in the bag, on the Targowisko
-// and in every chest. A szata and a komża give all their Pancerz, the
-// lighter pieces half and a kolczuga, a hełm and a tarcza a quarter. `item`
-// is the item as it works (upgradedItem).
+// and in every chest. A szata and a komża give half their Pancerz, the
+// lighter pieces a quarter and a kolczuga, a hełm and a tarcza an eighth
+// (with all of it, half and a quarter the Archanioł climbed the Wieża Solo
+// a quarter higher than before, the other forms at most a tenth). `item` is
+// the item as it works (upgradedItem).
 /**
  * @param {Item} item
  * @param {Content} content

@@ -79,7 +79,7 @@
     "damageBase": 2,
     "damagePerBudget": 0.35,
     "armorPerBudget": 1.0,
-    "resistShare": { "robe": 1, "surplice": 1, "tunic": 0.5, "hood": 0.5, "cowl": 0.5, "gloves": 0.5, "boots": 0.5, "chainmail": 0.25, "helmet": 0.25, "shield": 0.25 },
+    "resistShare": { "robe": 0.5, "surplice": 0.5, "tunic": 0.25, "hood": 0.25, "cowl": 0.25, "gloves": 0.25, "boots": 0.25, "chainmail": 0.125, "helmet": 0.125, "shield": 0.125 },
     "statPerBudget": 0.5,
     "resistancePerBudget": 1.0,
     "sellGoldPerLevel": 1,

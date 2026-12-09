@@ -1995,7 +1995,7 @@
     },
     "0.6.77": {
       "title": "Version 0.6.77",
-      "body": "- Armour pieces now give Magic resistance of their own: robes and surplices as much as their Armour, tunics, hoods, cowls, gloves and boots half of it, and chainmail, helmets and shields a quarter. You can see it on the item's card, under its Armour.\n- Every item has it at once, including the ones you already own. The Anvil, the Enchantress's stars and gems raise it together with the Armour.\n- Creatures' spells, elemental blows and effects over time hurt you noticeably less because of it: by a quarter on average at level 100, and by up to a third from level 250.\n- In the Arena, sieges and guild wars every rival has resistance from items, so magic strikes harder there and no class loses out. The Arena rules say how much harder at your level."
+      "body": "- Armour pieces now give Magic resistance of their own: robes and surplices half of their Armour, tunics, hoods, cowls, gloves and boots a quarter, and chainmail, helmets and shields an eighth. You can see it on the item's card, under its Armour.\n- Every item has it at once, including the ones you already own. The Anvil, the Enchantress's stars and gems raise it together with the Armour.\n- Creatures' spells, elemental blows and effects over time hurt you less because of it: by 13% on average at level 100, and by about a fifth from level 250.\n- The Guild Beast and the World Bosses that strike with magic have more Health to match, so they fall as fast as before.\n- In the Arena, sieges and guild wars every rival has resistance from items, so magic strikes harder there and no class loses out. The Arena rules say how much harder at your level."
     }
   }
 }
