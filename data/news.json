@@ -2505,6 +2505,11 @@
       "id": "0.6.78",
       "title": "Wersja 0.6.78",
       "body": "- Regulamin zakupu Punktów Systemu i Polityka prywatności mówią teraz, kto obsługuje płatność za Punkty Systemu i co gra mu przekazuje. Obie nowe wersje obowiązują od 9 grudnia 2026 r."
+    },
+    {
+      "id": "0.6.79",
+      "title": "Wersja 0.6.79",
+      "body": "- Na Arenie, w oblężeniach, w wojnach gildii, w Podboju i w pojedynkach towarzyskich magia uderza już tak samo mocno jak wszędzie. Odporność na magię z przedmiotów działa tam w pełni.\n- Formy, które przez to wygrywały za często, są słabsze: Władca Cieni (Zaćmienie), Tytan i Tarcza Świata (mniej Odporności na magię z cechy i słabsze odbicie), Nieśmiertelny (Huragan chwały), Ojciec Puszczy (co ruch wraca 6,5% many, a przywołańce zadają trochę mniej) i Bóg Łowów (Zew tura). Nowe liczby są w opisach ich cech i umiejętności.\n- Od 200. poziomu postacie mają w pojedynkach trochę mniej HP niż dotąd, żeby walki nie ciągnęły się dłużej.\n- Encyklopedia liczy teraz też przedmioty w Przechowalni, a więc także to, co zrobisz w Warsztacie albo Szlifierni i sprzedasz lub rozbierzesz prosto z Przechowalni."
     }
   ]
 }

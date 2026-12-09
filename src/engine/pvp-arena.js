@@ -105,22 +105,15 @@ export function duelist({ character, equipped, name }, id, side, tempo, content)
 
 // The players' duels' own rules for the fight (simulateFight's `duel`,
 // 1498 A): the heals fading from duel.healFade.from on and the cap of a
-// reflection (duel.reflectCap); and how many times harder magic strikes
-// (duel.magicScale's points [level, factor] at `level`, the fighters'
-// average, as duelTempo's): the armour items' own Odporność na magię
-// (baseResist in items.js, the author, 9.12.2026) is every rival's, so
-// magic gets back in the players' duels what it takes from it, the more
-// the higher the level, as the items' Pancerz grows faster than the level
-// (tools/pvp-arena-sim.mjs). The Arena's, its sieges' fights and the guild
-// wars' battles.
+// reflection (duel.reflectCap). The Arena's, its sieges' fights and the
+// guild wars' battles.
 /**
  * @param {Content} content
- * @param {number} [level]
- * @returns {{ healFade: { from: number, perMove: number } | null, reflectCap: number | null, magicScale: number | null }}
+ * @returns {{ healFade: { from: number, perMove: number } | null, reflectCap: number | null }}
  */
-export function duelRules(content, level = 0) {
+export function duelRules(content) {
   const { duel } = arenaRules(content);
-  return { healFade: duel.healFade ?? null, reflectCap: duel.reflectCap ?? null, magicScale: duel.magicScale ? curveAt(duel.magicScale, level) : null };
+  return { healFade: duel.healFade ?? null, reflectCap: duel.reflectCap ?? null };
 }
 
 // The judge's measure of a side (1496 A): the share of its HP it has left,
@@ -165,7 +158,7 @@ export function arenaDuel({ attacker, defender, seed }, content, { record = true
   const ally = duelist(attacker, 'a0', 'ally', tempo, content);
   const enemy = duelist(defender, 'e0', 'enemy', tempo, content);
   // combat.js is not checked yet.
-  const fight = simulateFight(/** @type {any} */ ({ allies: [ally], enemies: [enemy], rng: createRng(`arena:${seed}`), content, record, maxActions: duel.maxMoves, duel: duelRules(content, (levels[0] + levels[1]) / 2) }));
+  const fight = simulateFight(/** @type {any} */ ({ allies: [ally], enemies: [enemy], rng: createRng(`arena:${seed}`), content, record, maxActions: duel.maxMoves, duel: duelRules(content) }));
   const shares = { attacker: judgeShare(fight, [ally]), defender: judgeShare(fight, [enemy]) };
   const dealt = { attacker: (fight.dealt[ally.id] ?? 0) / enemy.maxHp, defender: (fight.dealt[enemy.id] ?? 0) / ally.maxHp };
   const limit = fight.won === null;

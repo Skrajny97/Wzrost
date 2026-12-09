@@ -346,7 +346,7 @@
         },
         "resistShare": {
           "type": "object",
-          "description": "Własna Odporność na magię części zbroi (od 9.12.2026; autor: „Może niech też przedmioty dają bazową odporność na magię - trochę tak jak Pancerz na obrażenia fizyczne?”): taka część jej Pancerza (po ulepszeniach, gwiazdkach i kamieniu), według rodziny podstawy (family, a bez niej id). Rodzina spoza listy nie daje nic. Pojedynki graczy oddają magii to, co jej to zabiera (settlement.json arena.duel.magicScale).",
+          "description": "Własna Odporność na magię części zbroi (od 9.12.2026; autor: „Może niech też przedmioty dają bazową odporność na magię - trochę tak jak Pancerz na obrażenia fizyczne?”): taka część jej Pancerza (po ulepszeniach, gwiazdkach i kamieniu), według rodziny podstawy (family, a bez niej id). Rodzina spoza listy nie daje nic. W pojedynkach graczy działa tak samo jak wszędzie (od 0.6.79 magia nie uderza tam mocniej; autor: „Ale magia miała nie uderzać mocniej na Arenie, bo magowie są za silni teraz”).",
           "additionalProperties": { "type": "number", "minimum": 0 }
         },
         "statPerBudget": {

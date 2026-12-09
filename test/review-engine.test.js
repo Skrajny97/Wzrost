@@ -513,7 +513,7 @@ describe('sound', () => {
       const team = (side, prefix) => Array.from({ length: size }, (_, at) => duelist(someCharacter(rng, { level }), `${prefix}${at}`, side, tempo, content));
       const allies = team('ally', 'a');
       const enemies = team('enemy', 'e');
-      const fight = simulateFight({ allies, enemies, rng: createRng(`pvp-fight:${index}`), content, record: true, maxActions: content.settlement.arena.duel.maxMoves * size, even: size > 1, duel: duelRules(content, level) });
+      const fight = simulateFight({ allies, enemies, rng: createRng(`pvp-fight:${index}`), content, record: true, maxActions: content.settlement.arena.duel.maxMoves * size, even: size > 1, duel: duelRules(content) });
       for (const problem of logProblems(allies, enemies, fight)) problems.push(`pvp:${index} ${problem}`);
     }
     assert.deepEqual(problems.slice(0, 5), []);

@@ -777,13 +777,7 @@
                 "perMove": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
               }
             },
-            "reflectCap": { "type": "number", "minimum": 0, "maximum": 1, "description": "W pojedynkach odbicie oddaje najwyżej taką część ciosu (1498 A); odwet tarczy (Serafin, Archanioł) zostaje cały." },
-            "magicScale": {
-              "type": "array",
-              "minItems": 1,
-              "description": "Punkty [poziom, ile razy mocniej] rosnąco po poziomie, przy średnim poziomie walczących (jak tempo): w pojedynkach każdy cios, efekt i iskra magii uderza tyle razy mocniej, zanim odejmie się Odporność na magię celu. Od 9.12.2026 części zbroi dają własną Odporność na magię (balance.items.resistShare), którą ma każdy rywal, a żaden stwór, więc magia odzyskuje w pojedynkach to, co jej zabiera (tools/pvp-arena-sim.mjs). Bez tego pola magia uderza zwyczajnie.",
-              "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
-            }
+            "reflectCap": { "type": "number", "minimum": 0, "maximum": 1, "description": "W pojedynkach odbicie oddaje najwyżej taką część ciosu (1498 A); odwet tarczy (Serafin, Archanioł) zostaje cały." }
           }
         },
         "rating": {

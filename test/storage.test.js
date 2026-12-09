@@ -160,6 +160,25 @@ describe('the Przechowalnia', () => {
     assert.equal(swords(stored(after)), 1);
   });
 
+  // The author, 9.12.2026: „nie powinno tak byc, powinno sie liczyc do
+  // Encyklopedii”: the Encyklopedia wrote down only the items worn and in
+  // the bag, so what the Warsztat made and the player sold or took apart
+  // straight from the Przechowalnia never filled it (settleDiscoveries).
+  test('what the Warsztat made counts in the Encyklopedia from the Przechowalnia, also sold from there at once', async () => {
+    const discovered = async () => JSON.parse((await (await db()).prepare('SELECT discovered FROM characters').first()).discovered ?? '{}');
+    await run('DELETE FROM items');
+    await run(`UPDATE characters SET discovered = '{}'`);
+    assert.equal((await craft(1)).status, 201);
+    await age(60);
+    const ids = stored((await claim()).character).map((item) => item.id);
+    assert.equal(ids.length, 1);
+    const sold = await act('sell', ids);
+    assert.equal(sold.status, 200, JSON.stringify(sold.data));
+    assert.deepEqual(stored(sold.data.character), []);
+    assert.equal(swords(sold.data.character.bag), 0);
+    assert.ok((await discovered())['item:sword'] >= 1, JSON.stringify(await discovered()));
+  });
+
   test('"Do plecaka" moves every marked item while the bag has room for all of them, and none otherwise', async () => {
     const ids = [await store(helmet('a')), await store(helmet('b')), await store(helmet('c'))];
     await fillBag(2);

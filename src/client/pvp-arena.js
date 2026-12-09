@@ -530,7 +530,7 @@ export function mountPvpArena(holder, place = null) {
       defencesCard(),
       rivalsPart(),
       howItWorks(null, [
-        say(texts.rules, { perDay: numbers.perDay, tempo: formatDecimal(numbers.tempo), fadeFrom: numbers.fadeFrom, fadeEnd: numbers.fadeEnd, reflect: numbers.reflect, magic: formatDecimal(numbers.magic), moves: numbers.moves }),
+        say(texts.rules, { perDay: numbers.perDay, tempo: formatDecimal(numbers.tempo), fadeFrom: numbers.fadeFrom, fadeEnd: numbers.fadeEnd, reflect: numbers.reflect, moves: numbers.moves }),
         say(texts.rerollRule, { rerolls: numbers.rerolls }),
         say(texts.ratingRules, { start: numbers.start, share: numbers.share }),
       ]),

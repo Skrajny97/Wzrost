@@ -58,7 +58,11 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // Zręczność's armour pierce (1588 B, 9.12.2026) the Gromowładny's
     // skills grew ×1.3 and the Mściciel Niebios's Słup światła ×2.12 (his
     // Dzień gniewu as it was), and the Tytan's Gniew góry shrank ×0.85 with
-    // the Kolos's Trzęsienie ziemi, its root.
+    // the Kolos's Trzęsienie ziemi, its root. Without magic striking harder
+    // in the duels (0.6.79; the author, 9.12.2026: „Ale magia miała nie
+    // uderzać mocniej na Arenie, bo magowie są za silni teraz”) the
+    // Nieśmiertelny won 71% of them at level 300, so his Huragan chwały
+    // shrank ×0.85 (still stronger than its root, Huragan stali).
     const numbers = [
       ['thunder-orb', 'power', [0.1941, 0.3882]],
       ['sky-thunder', 'single', [1.883, 2.778]],
@@ -71,7 +75,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['mountain-wrath', 'armorIgnore', 1],
       ['earth-wrath', 'single', [3.157, 6.946]],
       ['earth-wrath', 'armorIgnore', 1],
-      ['glory-hurricane', 'dotPower', [0.1001, 0.1901]],
+      ['glory-hurricane', 'dotPower', [0.08508, 0.1616]],
       ['gods-hurricane', 'dotPower', [0.1533, 0.3353]],
       ['last-harvest', 'power', [6.444, 14.23]],
       ['oak-of-ages', 'root', [0.15, 0.28]],

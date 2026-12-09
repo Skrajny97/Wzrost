@@ -525,7 +525,7 @@
       "nameFemale": "Tytanida",
       "description": "Żywa forteca. Za jego tarczą cała drużyna stoi jak za murem.",
       "growth": { "strength": 7, "endurance": 3, "vitality": 3 },
-      "trait": { "name": "Żywa forteca", "text": "+45% pancerza i odporności na magię, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.45, "intercept": 0.5, "thorns": 0.2 } },
+      "trait": { "name": "Żywa forteca", "text": "+45% pancerza i +30% odporności na magię, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 15% obrażeń w napastnika.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.5, "thorns": 0.15 } },
       "skills": ["mountain-wrath", "titan-shield"]
     },
     {
@@ -696,7 +696,7 @@
       "name": "Tarcza Świata",
       "description": "Żywy gród. Póki Tarcza Świata stoi, cała drużyna jest bezpieczna.",
       "growth": { "strength": 8, "endurance": 3, "vitality": 4 },
-      "trait": { "name": "Mury świata", "text": "+60% pancerza i odporności na magię, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 30% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń.", "kind": "bulwark", "params": { "armor": 0.6, "resist": 0.6, "intercept": 0.7, "thorns": 0.3, "aura": 0.2 } },
+      "trait": { "name": "Mury świata", "text": "+60% pancerza i +30% odporności na magię, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń.", "kind": "bulwark", "params": { "armor": 0.6, "resist": 0.3, "intercept": 0.7, "thorns": 0.2, "aura": 0.2 } },
       "skills": ["earth-wrath", "stronghold"]
     },
     {
@@ -765,7 +765,7 @@
       "perClassLevel": { "hp": 7, "mana": 8 },
       "growth": { "intellect": 6, "wisdom": 3, "vitality": 4 },
       "weaponDamage": 0.6,
-      "trait": { "name": "Dusza puszczy", "text": "+60% many i do pięciu przywołańców naraz: dwa Odwieczne dęby, Żubr, Niedźwiedź i Łoś. Co ruch wraca 7% many, a przywołańce mają o 60% więcej HP i zadają o 50% więcej obrażeń. Każde 15 punktów Mądrości daje przywołańcom jeszcze 1% HP. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Odwiecznych dębów spowalniają wrogów o 63% słabiej.", "kind": "arcana", "params": { "mana": 0.6, "regen": 0.07, "summonHp": 0.6, "summonPower": 0.5, "summons": 5, "wisdomPer": 15, "summonLife": 0.75, "lure": true, "wisdomPower": false } },
+      "trait": { "name": "Dusza puszczy", "text": "+60% many i do pięciu przywołańców naraz: dwa Odwieczne dęby, Żubr, Niedźwiedź i Łoś. Co ruch wraca 6,5% many, a przywołańce mają o 60% więcej HP i zadają o 45% więcej obrażeń. Każde 15 punktów Mądrości daje przywołańcom jeszcze 1% HP. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Odwiecznych dębów spowalniają wrogów o 63% słabiej.", "kind": "arcana", "params": { "mana": 0.6, "regen": 0.065, "summonHp": 0.6, "summonPower": 0.45, "summons": 5, "wisdomPer": 15, "summonLife": 0.75, "lure": true, "wisdomPower": false } },
       "skills": ["eternal-grove", "eternal-herd"]
     },
     {
@@ -1962,7 +1962,7 @@
       "kind": "stance",
       "mana": 16,
       "cooldown": 6,
-      "params": { "turns": 3, "eclipse": [0.2, 0.35], "words": "stanceEclipse" }
+      "params": { "turns": 3, "eclipse": [0.17, 0.2975], "words": "stanceEclipse" }
     },
     {
       "id": "carnage",
@@ -2000,7 +2000,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 3,
-      "params": { "power": [0.9007, 1.721], "single": [2.402, 4.604], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1001, 0.1901], "dotTicks": 3 }
+      "params": { "power": [0.7656, 1.463], "single": [2.042, 3.913], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.08508, 0.1616], "dotTicks": 3 }
     },
     {
       "id": "champion-challenge",
@@ -2510,7 +2510,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 10,
-      "params": { "turns": 6, "hp": [0.4414, 0.9757], "power": [0.5188, 1.138], "charge": [1.239, 2.726], "physical": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
+      "params": { "turns": 6, "hp": [0.3531, 0.7806], "power": [0.415, 0.9104], "charge": [0.9912, 2.181], "physical": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
     },
     {
       "id": "world-genesis",
