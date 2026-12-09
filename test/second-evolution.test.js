@@ -567,7 +567,7 @@ describe('the second forms in fights', () => {
     // typical character, without companions or upgrades, faints on every
     // such exploration with either form, so the comparison keeps them.
     const level = 90;
-    const RUNS = 100;
+    const RUNS = 200;
     const tunedCurve = { ...content, balance: { ...content.balance, progression: { ...content.balance.progression, lateLevels: undefined } } };
     const area = areaForLevel(level + 8, content);
     const { lateGame, endGame } = content.balance.monsters;
@@ -597,10 +597,14 @@ describe('the second forms in fights', () => {
       const maxHp = playerCombatant({ character, equipped, name: 'Próba', area }, local).maxHp;
       let faints = 0;
       let endHp = 0;
-      // 100 explorations, so a small change elsewhere (986 B, 15.11.2026:
-      // the evolution's stat in its skills) does not tip a close pair by
-      // chance: with 40 the Wielki Inkwizytor drew 5 faints against 3,
-      // with 200 it has 43 against the Inkwizytor's 56.
+      // 200 explorations (100 until 1588 B), so a small change elsewhere
+      // (986 B, 15.11.2026: the evolution's stat in its skills) does not
+      // tip a close pair by chance: with 40 the Wielki Inkwizytor drew 5
+      // faints against 3, with 200 it has 43 against the Inkwizytor's 56.
+      // After Zręczność's armour pierce and the forms' new numbers (1588 B,
+      // 9.12.2026) the Druid drew 2 faints of 100 against the Arkanista's
+      // none and kept 0.022 more (`kept` below); of 200 it faints 3 times
+      // and keeps 0.036 more, of 400 5 times and 0.035 more.
       for (let i = 0; i < RUNS; i++) {
         const hunt = simulateHunt({ character, equipped, hp: maxHp, name: 'Próba', areaId: area.id, minutes: 240, seed: `druga:${evolution.id}:${i}` }, local);
         if (hunt.result === 'fainted') faints += 1;
@@ -620,7 +624,10 @@ describe('the second forms in fights', () => {
     // 9.12.2026) the Barbarzyńca faints 4 times in 100 and ends with 0.869,
     // the Berserker never and with 0.847: 0.018 apart by `kept`, every other
     // pair at least 0.08. So a form that faints less is also safer when it
-    // ends with at most 0.03 less HP.
+    // ends with at most 0.03 less HP. Of the 200 explorations of 1588 B the
+    // Barbarzyńca faints 13 times and ends with 0.847, the Berserker never
+    // and with 0.844 (0.062 apart by `kept`); the closest pair is the
+    // Arkanista's and the Druid's, 0.036 apart.
     const kept = ({ faints, endHp }) => endHp - faints / RUNS;
     pairs.forEach(([first, second], index) => {
       const told = `${seconds[index].id}: ${second.faints} faints and HP ${second.endHp.toFixed(2)} vs ${first.faints} and ${first.endHp.toFixed(2)}`;

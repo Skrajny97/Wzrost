@@ -53,7 +53,7 @@ import {
 } from '../src/engine/index.js';
 import { encounterCombatants } from '../src/engine/hunt.js';
 import { GEAR_SETS, playerOf } from '../tools/difficulty-sim.mjs';
-import { STRONG_MANY, findWalls, floorRate, hasEpic, isWall, paths, wallsOf } from '../tools/tower-walls.mjs';
+import { STRONG_MANY, aroundRate, findWalls, floorRate, hasEpic, isWall, paths, wallsOf } from '../tools/tower-walls.mjs';
 import { loadData } from '../tools/validate-data.mjs';
 import { makeClimber, strongClimber } from './helpers/climb.js';
 import { content, newCharacter } from './helpers/content.js';
@@ -198,28 +198,32 @@ describe('the endless Wieże: floors, strength and groups', () => {
     for (const floor of [229, 265]) assert.ok(!ids(floor, content).some((id) => ids(floor, plain).includes(id)), `${floor}`);
   });
 
-  test('the walls\' tool finds the wall 229 by its measure, and its new group and the floors around it are none (tools/tower-walls.mjs)', () => {
+  test('the walls\' tool found the wall 229 by its measure (1497 A); since Zręczność\'s armour pierce (1588 B) it is none, nor its new group and the floors around it (tools/tower-walls.mjs)', () => {
     // The tool's measure on floors 219–239 (the ordinary floors' window of
-    // 229), on the balance of 1497 A (0.6.57): the plain draws, then the
-    // floors as the data draws them. The realistic climbers of level 313
-    // win 13 of their 60 fights there against some 97% on the floors
-    // around, and all 60 in its new group. (The walls 256 and 259 of 1489 B,
-    // 8 and 6 of 60 then against some 72% around, came out no walls after
-    // the resistances ×8 of 1497 A: 32 and 17 of 60 against 82% and 80%, so
-    // they are the plain draws again, as are 37 more walls of that measure.
-    // Before them Prawia's walls 202 and 207 came out no walls after the
-    // stronger Kleryk forms of 1487 B and 1489 B: 19 and 17 of 60, just
-    // above the tool's third of the floors around.)
+    // 229): the plain draws, then the floors as the data draws them. On the
+    // balance of 1497 A (0.6.57) the realistic climbers of level 313 won 13
+    // of their 60 fights there against some 97% on the floors around, and
+    // all 60 in its new group. With Zręczność's armour pierce and the forms'
+    // new numbers (1588 B, 9.12.2026) they win 23 of 60 against 98%, just
+    // above the tool's third: no wall, though still the hardest floor of its
+    // window by far, so its draw stays as 1497 A chose it (as 265's after
+    // #193, below), and they win all 60 in it. (The walls 256 and 259 of
+    // 1489 B, 8 and 6 of 60 then against some 72% around, came out no walls
+    // after the resistances ×8 of 1497 A: 32 and 17 of 60 against 82% and
+    // 80%, so they are the plain draws again, as are 37 more walls of that
+    // measure. Before them Prawia's walls 202 and 207 came out no walls
+    // after the stronger Kleryk forms of 1487 B and 1489 B: 19 and 17 of 60,
+    // just above the tool's third of the floors around.)
     const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
     const floors = Array.from({ length: 21 }, (_, index) => 219 + index);
     const rates = new Map(floors.map((floor) => [floor, floorRate(floor, 0, plain)]));
-    const walls = findWalls(rates, plain).map((wall) => wall.floor);
-    assert.deepEqual(walls, [229]);
-    for (const wall of findWalls(rates, plain)) {
-      const drawn = floorRate(wall.floor, rules.floors.rerolls[wall.floor] ?? 0, plain);
-      assert.ok(!isWall(drawn, wall.around), `${wall.floor}: ${drawn.won}/${drawn.fights} at ${wall.around}`);
-      assert.ok(String(wall.floor) in rules.floors.rerolls, `${wall.floor} is on the list`);
-    }
+    assert.deepEqual(findWalls(rates, plain), []);
+    const share = (floor) => rates.get(floor).won / rates.get(floor).fights;
+    assert.equal(floors.reduce((hardest, floor) => (share(floor) < share(hardest) ? floor : hardest)), 229);
+    const around = aroundRate(229, rates, plain);
+    assert.ok(share(229) <= 0.5 * around, `${rates.get(229).won}/${rates.get(229).fights} at ${around}`);
+    const drawn = floorRate(229, rules.floors.rerolls['229'], plain);
+    assert.ok(!isWall(drawn, around), `${drawn.won}/${drawn.fights} at ${around}`);
   });
 
   test('the strongest players\' measure found floor 265 a wall for many forms, which the average missed (1485 B, tools/tower-walls.mjs); since the Odporność na magię (#193) none, and its new group none either', () => {

@@ -3430,6 +3430,8 @@ Autor, 9.12.2026: „Tylko jeszcze musisz zaproponować te odpowiednią zmianę,
    - `test/counted-stats-page.test.js`: wiersz „Przebicie pancerza” ze statystyką, z której liczy się unik (Zręczność albo Intelekt Nekromanty).
    - `test/pvp-arena.test.js` i `test/fourth-evolution.test.js`: widełki wracają do 30–70% i 25–75%, jak zapowiadał 1587 A (punkt 9).
    - `test/arena-mechanics.test.js`: nowe liczby Słupa światła i Gniewu góry.
+   - `test/towers.test.js`: 229. piętro w zwykłym losowaniu przestało być ścianą według `tools/tower-walls.mjs`. Postacie 313. poziomu z pomiaru ścian (15 ścieżek po 4 walki) wygrywają tam 23 z 60 walk wobec 98% na piętrach obok, czyli tuż ponad progiem jednej trzeciej (wcześniej 13 z 60). To nadal najtrudniejsze piętro w swoim oknie, więc zostaje mu łatwiejszy skład z 1497 A, tak jak 265. piętru po #193. Test sprawdza teraz, że w oknie 219–239 nie ma ścian, że 229. jest w nim najtrudniejsze i że jego nowy skład nie jest ścianą.
+   - `test/second-evolution.test.js`: 200 wypraw na formę zamiast 100. Przy 100 Druid zemdlał 2 razy, a Arkanista ani razu, i po odliczeniu omdleń Druid zachował tylko o 0,022 zdrowia więcej, poniżej progu 0,03. To szum losowania: przy 200 wyprawach Druid mdleje 3 razy i zachowuje o 0,036 więcej, przy 400 mdleje 5 razy i zachowuje o 0,035 więcej. Test trwa przez to około 30 s zamiast 17 s.
 
 ## Sklep Punktów Systemu znów dla wszystkich graczy (9.12.2026, od 0.6.74)
 
