@@ -472,6 +472,9 @@ describe('the weeks of the year through the API', () => {
       .prepare("UPDATE activities SET options = json_set(options, '$.week', json(?)), started_at = started_at - 600000, ends_at = ends_at - 600000")
       .bind(JSON.stringify(set))
       .run();
+    // Simulated at its claim, as one that set out before the news (1581 A:
+    // hunt_runs keeps one simulated as it sets out, in the week it set out).
+    await database.prepare('DELETE FROM hunt_runs').run();
     const claimed = await as('POST', '/api/hunts/claim');
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 300));
     assert.ok(claimed.data.report.fights.length > 0);

@@ -50,6 +50,8 @@ describe("an exploration's fights count the levels it set out with", () => {
   test('one set out before 0.3.24, with no levels kept, counts those of the claim', async () => {
     const { during } = await setOutThenGain();
     await (await db()).prepare("UPDATE activities SET options = json_remove(options, '$.levels')").run();
+    // Nor kept as it set out (1581 A: hunt_runs, from 0.6.70).
+    await (await db()).prepare('DELETE FROM hunt_runs').run();
     const claimed = await call('POST', '/api/hunts/claim', { cookie });
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
     assert.equal(claimed.data.report.fights[0].allies[0].maxHp, during.maxHp);

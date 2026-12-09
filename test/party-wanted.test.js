@@ -111,10 +111,13 @@ describe('Poszukiwani on a Drużyna\'s trip through the API', () => {
   const hold = async (name, target, extra = {}) =>
     (await sql('UPDATE characters SET settlement = ? WHERE name = ?', JSON.stringify({ wanted: { day: today(), basis: { classLevel: 30, early: null }, done: [], taken: { ...poster(today(), target), gold: 1900, beaten: false, ...extra } } }), name)).run();
   // The trip meets its target in its first fight: a seed whose draw does.
+  // The trip simulated as it set out (1581 A: hunt_runs) is let go, so its
+  // claim simulates it with that seed, as one that set out before 0.6.70.
   async function meetAtOnce() {
     let seed = 0;
     while (!createRng(`s${seed}:wanted`).chance(rules.chance)) seed += 1;
     await (await sql("UPDATE activities SET options = json_set(options, '$.party.seed', ?)", `s${seed}`)).run();
+    await (await sql('DELETE FROM hunt_runs')).run();
   }
   async function claim(login) {
     const claimed = await as(login, 'POST', '/api/hunts/claim');
