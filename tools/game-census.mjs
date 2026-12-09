@@ -99,6 +99,32 @@ const short = await sql(
 console.log('  czas gry   ilu  śr. poziom  śr. kart wprowadzenia  bez wprowadzenia');
 table(short, [['span', 9], ['n', 5], ['level', 11], ['cards', 22], ['skipped', 17]]);
 
+console.log('\n== Ostatnia przeczytana karta narratora tych, którzy odeszli przed poziomem 10,, i co zostawili w toku');
+const lastCards = await sql(
+  `SELECT json_extract(c.tutorial, '$[#-1]') AS card, COUNT(*) AS n, ROUND(AVG(c.level), 1) AS level
+   FROM characters c WHERE ${PLAYER} AND c.level < 10 AND c.created_at <= ? AND c.seen_at <= ? AND c.tutorial IS NOT NULL
+   GROUP BY card ORDER BY n DESC LIMIT 20`,
+  [now - 3 * DAY, now - 3 * DAY],
+);
+table(lastCards, [['card', 28], ['n', 5], ['level', 5]]);
+const lastHunts = await sql(
+  `SELECT COUNT(*) AS n, SUM(EXISTS (SELECT 1 FROM reports r WHERE r.character_id = c.id AND r.kind = 'hunt')) AS hunted,
+     SUM(EXISTS (SELECT 1 FROM activities a WHERE a.character_id = c.id)) AS busy,
+     SUM(EXISTS (SELECT 1 FROM activities a WHERE a.character_id = c.id AND a.ends_at <= c.seen_at)) AS ready
+   FROM characters c WHERE ${PLAYER} AND c.level < 10 AND c.created_at <= ? AND c.seen_at <= ?`,
+  [now - 3 * DAY, now - 3 * DAY],
+);
+for (const h of lastHunts) {
+  console.log(`  z ${h.n}: z raportem wyprawy ${h.hunted}, z zajęciem w toku ${h.busy} (z nich ${h.ready} skończonym już przy ostatniej wizycie, nieodebranym)`);
+}
+const waits = await sql(
+  `SELECT a.kind AS kind, a.minutes AS minutes, COUNT(*) AS n FROM activities a JOIN characters c ON c.id = a.character_id
+   WHERE ${PLAYER} AND c.level < 10 AND c.created_at <= ? AND c.seen_at <= ? GROUP BY a.kind, a.minutes ORDER BY n DESC LIMIT 10`,
+  [now - 3 * DAY, now - 3 * DAY],
+);
+console.log('  zajęcie w toku przy odejściu (rodzaj, minuty, ilu):');
+table(waits, [['kind', 14], ['minutes', 7], ['n', 5]]);
+
 console.log('\n== Klasy aktywnych (7 dni)');
 const classes = await sql(
   `SELECT c.class_id AS cls, COUNT(*) AS n, ROUND(AVG(c.level)) AS level FROM characters c WHERE ${PLAYER} AND c.seen_at > ? GROUP BY cls ORDER BY n DESC`,
