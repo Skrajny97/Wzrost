@@ -179,9 +179,10 @@
     // secrets the deploy workflow sets from the GitHub secrets the author
     // adds; without them it stays off ("not found").
     "PAYMENTS_WEB": "stripe",
-    // "authors": that way only for the author's accounts, until the author's
-    // own first purchase through it goes through; then empty, for everyone.
-    "PAYMENTS_WEB_FOR": "authors",
+    // "authors": that way only for the author's accounts. The author's own
+    // first purchase through it went through on 9.12.2026 (0.6.86), so from
+    // 0.6.88 it is empty: for everyone.
+    "PAYMENTS_WEB_FOR": "",
     // Autopay's gateway: the real one in the game.
     "AUTOPAY_HOST": "https://pay.autopay.eu"
   },
