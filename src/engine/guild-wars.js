@@ -323,7 +323,7 @@ export function warBattle({ sideA, sideB, seed }, content) {
   const enemies = sideB.map((one, index) => duelist(one, `e${index}`, 'enemy', tempo, content));
   const moves = battle.movesPerFighter * (allies.length + enemies.length);
   // combat.js is not checked yet.
-  const fight = simulateFight(/** @type {any} */ ({ allies, enemies, rng: createRng(`guild-war:${seed}`), content, record: true, maxActions: moves, even: true, duel: duelRules(content) }));
+  const fight = simulateFight(/** @type {any} */ ({ allies, enemies, rng: createRng(`guild-war:${seed}`), content, record: true, maxActions: moves, even: true, duel: duelRules(content, level) }));
   /** @type {Map<string, number>} */
   const hpOf = new Map(fight.units.map((/** @type {{ id: string, hp: number }} */ unit) => [unit.id, unit.hp]));
   // The share of the other side's HP together a side dealt.

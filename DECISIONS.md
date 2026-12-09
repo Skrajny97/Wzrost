@@ -3384,6 +3384,24 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Odporność na magię z części zbroi (9.12.2026, od 0.6.77)
+
+Autor, 9.12.2026: „Może niech też przedmioty dają bazową odporność na magię - trochę tak jak Pancerz na obrażenia fizyczne? Mógłbyś to policzyć mniej więcej i zrobić sensownie” i „Z tymi przedmiotami musisz ogarnąć by dawały też Odporność na magię bazowo, ale przeliczyć wtedy wszystko i zaktualizować bazy aktualnych przedmiotów chyba... i dużo roboty, ale trzeba to ogarnąć jakoś”. Rozstrzygnięte bez pytania, jak autor zlecił.
+
+1. **Zasada.** Każda część zbroi daje własną Odporność na magię: taką część swojego Pancerza, jaką ma jej rodzaj (`balance.items.resistShare`, po rodzinie podstawy). Szata i Komża dają cały swój Pancerz, Kurtka, Kaptur, Kapuza, Rękawice i Buty połowę, a Kolczuga, Hełm i Tarcza ćwierć, zaokrągloną, co najmniej 1. Lekka zbroja chroni więc przed magią lepiej, a ciężka przed ciosami. Liczy się Pancerz przedmiotu z premią podstawy, Kowadłem, gwiazdkami Zaklinaczki i kamieniem, więc to wszystko podnosi też odporność (`baseResist` w `src/engine/items.js`). Broń, biżuteria i talizmany nie dają jej z siebie.
+2. **Przedmioty, które już są.** Odporność liczy się z Pancerza w chwili użycia, więc mają ją od razu wszystkie przedmioty: na postaci, u towarzyszy, w torbie, w Przechowalni, w skrzyniach i na Targowisku. W bazie danych nic się nie zmienia.
+3. **Ekran.** Karta przedmiotu ma pod „Pancerz: +X” wiersz „Odporność na magię: +Y”. Porównanie przedmiotów dodaje ją do odporności z afiksów, w jednym wierszu. Karta Statystyki liczy ją w odporności z ekwipunku. Po angielsku „Magic resistance: +Y”.
+4. **Ile to daje.** Gracze z symulacji (`tools/pvp-arena-sim.mjs`, model realistic): na 100. poziomie Odporność na magię postaci rośnie z 700–1 700 do 2 000–2 700, czyli zatrzymuje 49–57% obrażeń magii zamiast 26–46%. Na 300. rośnie z 4 200–7 800 do 11 200–13 400 (65–69% zamiast 41–57%). Pancerz zatrzymuje na tych poziomach 51–72% i 68–83% ciosów. Czary, ciosy z żywiołem i efekty okresowe stworów (bije tak 112 z 360 stworów) ranią postacie średnio o 23% słabiej na 100. poziomie, o 38% słabiej na 260. i o 31% na 500. Stwory nie noszą zbroi, więc ich odporność się nie zmienia i czary postaci biją w nie tak jak dotąd.
+5. **Pojedynki graczy.** Na Arenie, w oblężeniach i w bitwach wojen gildii odporność z przedmiotów ma każdy rywal. Bez wyrównania czary straciłyby tam tyle samo, a Wojownik wygrywałby 67% pojedynków z innymi klasami na 100. poziomie i 79% na 300. Wielki Inkwizytor wygrywałby wtedy 32% na 100. poziomie, a Mściciel Niebios 19% i Gromowładny 21% na 300. Dlatego w pojedynkach każdy cios, efekt i iskra magii uderza `settlement.json arena.duel.magicScale` razy mocniej, zanim odejmie się odporność celu (`magicScale` w `simulateFight`, `duelRules` w `src/engine/pvp-arena.js`). To punkty [poziom, ile razy], jak `tempo`, przy średnim poziomie walczących: od 1,35 na 25. poziomie do 1,7 na 260. i 1,53 na 500. Każdy punkt to średnia strata magii u pięciu klas na tym poziomie razy 1,05, bo tak formy wyszły najrówniej. Statystyki z karty zostają nietknięte (1495 A): to zasada pojedynku, jak słabnące leczenie i limit odbicia (1498 A). Zasady Areny podają jednym zdaniem, ile razy mocniej magia uderza na poziomie gracza.
+6. **Arena po zmianie.** Udział wygranych z innymi klasami (przed → po; Wojownik, Łucznik, Mag, Kleryk, Cień):
+   - 50. poziom: 47/62/41/40/59 → 43/60/44/50/53.
+   - 100.: 54/55/51/41/49 → 50/51/54/47/48.
+   - 200.: 42/50/53/47/58 → 39/45/56/53/56.
+   - 300.: 58/55/45/44/49 → 56/50/47/51/46.
+   - 400.: 55/48/50/49/48 → 51/46/55/51/46.
+   - 500.: 57/59/43/37/53 → 57/57/42/41/53.
+   - Formy rozchodzą się mniej: odchylenie od 50% na 100. poziomie 6,6 → 4,4 punktu, na 300. 7,0 → 6,1, na 500. 12,2 → 11,0. Najsłabsze: Cudotwórca na 100. poziomie 37% → 42%, Pradruid na 300. 39% → 39%, Wcielenie Zimy na 500. 32% → 32%. Czwarte formy na 260. poziomie: Król Nawii 31% → 26%, Pradruid 26% → 29%. Wszystkie formy mieszczą się w widełkach testów (30–70%, czwarte i piąte 25–75%).
+
 ## Zręczność przebija pancerz i wyrównane formy (1588 B, 9.12.2026, od 0.6.75)
 
 Autor, 9.12.2026: „Tylko jeszcze musisz zaproponować te odpowiednią zmianę, żeby Łucznik i Cień też mieli jakiekolwiek szanse sensowne”. Wybór autora przy 1588: B (A i C odrzucone).

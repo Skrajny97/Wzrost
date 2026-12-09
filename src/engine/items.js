@@ -184,6 +184,28 @@ export function rarityWeights(content, bonus = 1, unique = 1, points = 0) {
  */
 export const baseFamily = (base) => base.family ?? base.id;
 
+// The Odporność na magię an armour item gives of its own, beside its
+// Pancerz (the author, 9.12.2026: „Może niech też przedmioty dają bazową
+// odporność na magię - trochę tak jak Pancerz na obrażenia fizyczne?” and
+// „zaktualizować bazy aktualnych przedmiotów”): a share of its Pancerz by
+// its family (balance.items.resistShare), so the base's bonus, the Kowadło,
+// the Zaklinaczka's stars and a gem raise it as they raise the Pancerz, and
+// the items made before it have it at once, in the bag, on the Targowisko
+// and in every chest. A szata and a komża give all their Pancerz, the
+// lighter pieces half and a kolczuga, a hełm and a tarcza a quarter. `item`
+// is the item as it works (upgradedItem).
+/**
+ * @param {Item} item
+ * @param {Content} content
+ * @returns {number}
+ */
+export function baseResist(item, content) {
+  const base = content.basesById[item.base];
+  if (base?.kind !== 'armor' || !item.armor) return 0;
+  const share = /** @type {Record<string, number>} */ (content.balance.items.resistShare ?? {})[baseFamily(base)] ?? 0;
+  return share > 0 ? Math.max(1, Math.round(item.armor * share)) : 0;
+}
+
 // Weapons, off-hands and the armour of the head and chest belong to classes
 // (weapons, offhands and armor in classes.json, by family); what no class
 // lists, such as gloves, boots and jewellery, fits anyone. Returns the
@@ -960,7 +982,12 @@ function propertyParts(item, raw, content) {
   // An item's own armor comes first; the armor an upgrade gives an item
   // without any, like a talisman, after its stats.
   const armor = item.armor ? word(content, 'Pancerz: +{armor}', { armor: `${item.armor}${NUMBER_END}` }) : null;
-  if (armor && raw.armor) add(armor, `+${item.armor}`, 'armor');
+  if (armor && raw.armor) {
+    add(armor, `+${item.armor}`, 'armor');
+    // Its own Odporność na magię right under it (baseResist).
+    const resist = baseResist(item, content);
+    if (resist) add(word(content, 'Odporność na magię: +{resist}', { resist: `${resist}${NUMBER_END}` }), `+${resist}`, 'resist.magic');
+  }
   for (const { stat, value } of [...(item.implicit ? [item.implicit] : []), ...item.affixes]) {
     add(`${propertyName(stat, content)}: +${value}`, `+${value}`, stat);
   }
@@ -975,7 +1002,8 @@ function propertyParts(item, raw, content) {
 
 // The item's numbers one by one, for setting it beside another: its damage
 // by the average of its range, then its armor and each stat (an item's own
-// armor, its implicit and its affixes added up by stat).
+// armor and Odporność na magię, its implicit and its affixes added up by
+// stat).
 /**
  * @param {Item} raw
  * @param {Content} content
@@ -990,6 +1018,8 @@ export function itemLines(raw, content) {
   }
   /** @type {Map<string, number>} */
   const stats = new Map(item.armor ? [['armor', item.armor]] : []);
+  const resist = baseResist(item, content);
+  if (resist) stats.set('resist.magic', resist);
   for (const { stat, value } of [...(item.implicit ? [item.implicit] : []), ...item.affixes, ...(item.imbue?.stat ? [item.imbue] : [])]) {
     const key = statKey(stat);
     stats.set(key, (stats.get(key) ?? 0) + value);

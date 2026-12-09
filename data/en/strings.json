@@ -1802,6 +1802,7 @@
   "fizyczne": "physical",
   "magiczne, {element}": "magical, {element}",
   "Pancerz: +{armor}": "Armour: +{armor}",
+  "Odporność na magię: +{resist}": "Magic resistance: +{resist}",
   "Zaklęcie żywiołu: {percent}% obrażeń jako {element}": "Elemental enchantment: {percent}% of damage as {element}",
   "Zaklęcie żywiołu: {stat} +{value}": "Elemental enchantment: {stat} +{value}",
   "{name} (poz. {level})": "{name} (lvl {level})",

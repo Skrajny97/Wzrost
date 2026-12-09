@@ -5,7 +5,7 @@
 import { coreEffects } from './core.js';
 import { classSpans, levelsIn } from './evolutions.js';
 import { autoPointsOf, gearKey, statAsOf } from './gear.js';
-import { upgradedItem, wornNow } from './items.js';
+import { baseResist, upgradedItem, wornNow } from './items.js';
 import { professionStats } from './professions.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -72,6 +72,9 @@ export function computeStats(character, equipped, content) {
   for (const worn of wornNow(equipped, character, content)) {
     const item = upgradedItem(worn, content);
     if (item.armor) bonuses.armor += item.armor;
+    // An armour item's own Odporność na magię, a share of its Pancerz
+    // (baseResist in items.js; the author, 9.12.2026).
+    bonuses.magicResist += baseResist(item, content);
     // A body armour's zaklęcie żywiołu adds its resistance (settlement.js).
     /** @type {{ stat: string, value: number }[]} */
     const properties = [...(item.implicit ? [item.implicit] : []), ...item.affixes, ...(item.imbue?.stat ? [item.imbue] : [])];

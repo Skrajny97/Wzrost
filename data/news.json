@@ -2495,6 +2495,11 @@
       "id": "0.6.76",
       "title": "Wersja 0.6.76",
       "body": "- Na ekranie eksploracji przyciski „Przewiń” i „Przerwij eksplorację” są teraz nad „Wieściami z wyprawy”.\n- Wieści z wyprawy zwiniesz i rozwiniesz, dotykając ich tytułu. Gra pamięta to na tym urządzeniu."
+    },
+    {
+      "id": "0.6.77",
+      "title": "Wersja 0.6.77",
+      "body": "- Części zbroi dają teraz własną Odporność na magię: Szata i Komża tyle, ile mają Pancerza, Kurtka, Kaptur, Kapuza, Rękawice i Buty połowę tego, a Kolczuga, Hełm i Tarcza ćwierć. Widać ją na karcie przedmiotu, pod Pancerzem.\n- Mają ją od razu wszystkie przedmioty, także te, które już masz. Kowadło, gwiazdki u Zaklinaczki i kamień podnoszą ją razem z Pancerzem.\n- Czary, ciosy z żywiołem i efekty okresowe stworów ranią Cię przez to wyraźnie słabiej: na 100. poziomie średnio o jedną czwartą, a od 250. poziomu nawet o jedną trzecią.\n- Na Arenie, w oblężeniach i w wojnach gildii odporność z przedmiotów ma każdy rywal, więc magia uderza tam mocniej i żadna klasa na tym nie traci. Ile mocniej na Twoim poziomie, piszą zasady Areny."
     }
   ]
 }

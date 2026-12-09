@@ -344,6 +344,11 @@
           "type": "number",
           "minimum": 0
         },
+        "resistShare": {
+          "type": "object",
+          "description": "Własna Odporność na magię części zbroi (od 9.12.2026; autor: „Może niech też przedmioty dają bazową odporność na magię - trochę tak jak Pancerz na obrażenia fizyczne?”): taka część jej Pancerza (po ulepszeniach, gwiazdkach i kamieniu), według rodziny podstawy (family, a bez niej id). Rodzina spoza listy nie daje nic. Pojedynki graczy oddają magii to, co jej to zabiera (settlement.json arena.duel.magicScale).",
+          "additionalProperties": { "type": "number", "minimum": 0 }
+        },
         "statPerBudget": {
           "type": "number",
           "minimum": 0
