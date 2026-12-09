@@ -77,6 +77,10 @@
       "name": "Familiar: Will-o'-the-Wisp",
       "description": "A tamed will-o'-the-wisp floats behind the character in the Combat scene, and on the portrait it glows with a blue light by their shoulder."
     },
+    "dormouse": {
+      "name": "Familiar: Dormouse",
+      "description": "A fluffy dormouse scurries beside the character in the Combat scene, and on the portrait it sits on their shoulder with a nut in its paws."
+    },
     "night-raven": {
       "name": "Night Raven Cloak",
       "description": "A black cloak of raven feathers and a raven mask. The Shadow wears it on the portrait, on the march and in the saddle, at every evolution."

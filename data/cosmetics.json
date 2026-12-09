@@ -185,6 +185,19 @@
       }
     },
     {
+      "id": "dormouse",
+      "kind": "pet",
+      "name": "Chowaniec: Popielica",
+      "description": "Puszysta popielica drepcze przy postaci w scenie Walki, a na portrecie siedzi jej na ramieniu z orzeszkiem w łapkach.",
+      "price": 600,
+      "pet": {
+        "walk": { "file": "art/pets/dormouse-trot.png", "size": 64, "frames": 8, "fps": 8 },
+        "foot": { "edge": "front", "x": -36, "bottom": -10 },
+        "ride": { "edge": "front", "x": -14, "bottom": -10 },
+        "portrait": { "file": "art/pets/dormouse-portrait.png", "size": 32, "frames": 8, "fps": 8, "anchor": "shoulder", "x": -19, "y": -28 }
+      }
+    },
+    {
       "id": "night-raven",
       "kind": "outfit",
       "name": "Płaszcz Nocnego Kruka",
