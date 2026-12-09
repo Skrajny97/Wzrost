@@ -1,0 +1,19 @@
+{
+  "id": "rider-skin-dragon-scale-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman warrior of the reference picture riding: the same face with fair skin and green eyes, the same red hair framing the face and a long red braid hanging straight down her back from under the helmet, the same bronze helmet shaped like a dragon's head with horns and spikes, the same bronze breastplate over green dragon-scale armour, the same green scale sleeves and brown leather bracers, the same long dark green cloak hanging down her back, brown trousers with bronze knee guards, a brown leather boot, no spear and nothing in the hands but the reins; sitting astride, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: clearly seated: the upper leg lying forward and level from the hip to the knee, the knee sticking out in front at the height of the hip, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the far leg completely hidden and not drawn at all, no second boot and no second foot; the braid and the cloak hanging straight down without blowing; a small figure in the middle of the picture: from the top of the dragon helmet to the sole of the boot only about three quarters of the picture's height, with empty room above the dragon helmet and below the boot; nothing under the rider: no horse, no saddle, no saddle cloth and no stirrup; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/dragon-scale-female.png",
+      "usage": "the character's look: this same woman, her face, red hair and braid, dragon head helmet, bronze breastplate, green scale armour, green cloak and colours, drawn the same way; not her standing pose and not the spear"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
