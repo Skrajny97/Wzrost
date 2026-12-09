@@ -4005,6 +4005,79 @@ img.area-art {
   color: var(--gold);
 }
 
+/* The Znak dnia (1583; day-signs.js): over a land's places a card with the
+   omen's picture, the place and the bonus till midnight; the place's circle
+   glows cyan around its threat ring, and a chip under its name and in its
+   view says the bonus. */
+.day-sign {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(143, 227, 239, 0.5);
+  background: linear-gradient(90deg, rgba(143, 227, 239, 0.12), rgba(143, 227, 239, 0.03));
+}
+
+.day-sign-art {
+  flex: none;
+  display: inline-flex;
+}
+
+.day-sign-art .sprite {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px rgba(143, 227, 239, 0.6));
+}
+
+.day-sign-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.day-sign-text strong {
+  font-size: 17px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.day-sign-text span {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.area-tile--sign .area-circle {
+  filter: drop-shadow(0 0 10px rgba(143, 227, 239, 0.6));
+  animation: day-sign-glow 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes day-sign-glow {
+  from {
+    filter: drop-shadow(0 0 6px rgba(143, 227, 239, 0.4));
+  }
+
+  to {
+    filter: drop-shadow(0 0 14px rgba(143, 227, 239, 0.75));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area-tile--sign .area-circle {
+    animation: none;
+  }
+}
+
+.area-badge--sign,
+.chip--sign {
+  border-color: rgba(143, 227, 239, 0.8);
+  background: rgba(143, 227, 239, 0.12);
+  color: var(--system);
+}
+
 /* The places of a land along a path from the camp (1584): the circles left
    and right in turn, a line through their centres under them, gold as far
    as the character has gone and dashed beyond, and the next land at the
@@ -4758,6 +4831,123 @@ summary {
   display: block;
   width: 100%;
   height: 100%;
+  image-rendering: pixelated;
+}
+
+/* „Co przyniesie wyprawa” (1578, 8.12.2026; hunt-yield.js): under the
+   threat, what the length chosen brings on average: the XP, the gold, the
+   camp's resources, the materials in their rarities' colours and the
+   creatures the Bestiariusz misses. Dimmed while the server counts. */
+.hunt-yield {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: rgba(13, 17, 11, 0.4);
+  transition: opacity 0.2s;
+}
+
+.hunt-yield--loading {
+  opacity: 0.55;
+}
+
+.hunt-yield-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.hunt-yield-title {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hunt-yield-note {
+  color: var(--time);
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.hunt-yield-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hunt-yield-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.hunt-yield-list b {
+  font-family: var(--font-system);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.hunt-yield-list small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.hunt-yield-haul {
+  column-gap: 14px;
+}
+
+.hunt-yield-gold,
+.hunt-yield-resource {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-system);
+}
+
+.hunt-yield-gold img,
+.hunt-yield-resource img {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+}
+
+.hunt-yield-materials {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.hunt-yield-material {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 2px;
+  border: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.45);
+  color: var(--rarity, var(--text));
+  font-family: var(--font-system);
+  font-size: 11px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.hunt-yield-material > img,
+.hunt-yield-material > svg {
+  width: 34px;
+  height: 34px;
   image-rendering: pixelated;
 }
 

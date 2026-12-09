@@ -1,0 +1,26 @@
+{
+  "$comment": "English texts of data/day-signs.json (src/engine/day-signs.js): the omens of the Sign of the day, one a day in every land, the words over a land's places ({place} is the place's name), the chip by the place's circle and the System's line of the exploration's report ({bonus} is the percent).",
+  "omens": {
+    "ravens": {
+      "text": "Ravens are circling over this place today."
+    },
+    "star": {
+      "text": "A star fell here today."
+    },
+    "wisps": {
+      "text": "Will-o'-the-wisps are burning here today."
+    },
+    "fern": {
+      "text": "A fern flower has bloomed here today."
+    },
+    "dragon": {
+      "text": "A dragon flew over this place today."
+    }
+  },
+  "texts": {
+    "title": "Sign of the day: {place}",
+    "line": "Until midnight, an exploration here gets you {bonus}% more gold and materials. The sign counts as it was when you set out.",
+    "chip": "Sign of the day: +{bonus}%",
+    "report": "Sign of the day: +{bonus}% gold and materials."
+  }
+}

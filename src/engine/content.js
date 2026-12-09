@@ -341,5 +341,8 @@ export function buildContent(raw) {
     // the creatures (monstersById).
     worldBosses: raw['world-bosses'] ?? null,
     worldBossesById: byId(raw['world-bosses']?.bosses ?? []),
+    // The Znak dnia (day-signs.js; 1583): its bonus, its omens and the
+    // report's line.
+    daySigns: raw['day-signs'] ?? null,
   };
 }

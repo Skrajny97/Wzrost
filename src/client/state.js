@@ -27,6 +27,9 @@ export const state = {
   // The banners standing over the lands this week, by land: the guild's
   // id, tag and name (1200 A; GET /api/character, guild-lands.js).
   landBanners: {},
+  // The day's Znak dnia in every land (1583; GET /api/character,
+  // day-signs.js): { day, endsAt, bonus, lands: { [landId]: { areaId, omen } } }.
+  daySigns: null,
   // The Skrzynie Bossa the character may open now (GET /api/character and
   // the World Boss's answers, src/server/world-boss.js), for the dot of the
   // Postrach Krainy's tab in the Walka (combat-modes.js).
@@ -117,6 +120,7 @@ export async function call(method, path, body) {
   if (data && Object.hasOwn(data, 'championTag')) state.championTag = data.championTag;
   if (data && Object.hasOwn(data, 'fame')) state.fame = data.fame;
   if (data && Object.hasOwn(data, 'landBanners')) state.landBanners = data.landBanners ?? {};
+  if (data && Object.hasOwn(data, 'daySigns')) state.daySigns = data.daySigns ?? null;
   if (data && Object.hasOwn(data, 'worldBossChests')) state.worldBossChests = data.worldBossChests ?? 0;
   // The achievements waiting, as the character: a read sent before an
   // action shown since (a claim) tells them as they were, so it is left,

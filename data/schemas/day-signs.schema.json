@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Znak dnia",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "bonus",
+    "omens",
+    "texts"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "bonus": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "description": "O ile więcej złota (z walk i znalezisk) i materiałów ze stworów daje wyprawa w miejscu ze znakiem (0.3 to 30%)."
+    },
+    "omens": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Znaki do losowania: jeden każdego dnia w każdej krainie.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "icon",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "heart",
+              "leaf",
+              "candle",
+              "star",
+              "dragon",
+              "crown",
+              "key",
+              "purse",
+              "raven"
+            ],
+            "description": "Obrazek z src/client/art/omens."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Zdanie o znaku nad miejscami krainy."
+          }
+        }
+      }
+    },
+    "texts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "line",
+        "chip",
+        "report"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Tytuł nad miejscami krainy: {place} to nazwa miejsca ze znakiem."
+        },
+        "line": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Zdanie pod zdaniem znaku nad miejscami krainy: {bonus} to procent."
+        },
+        "chip": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Znaczek przy kółku miejsca ze znakiem: {bonus} to procent."
+        },
+        "report": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Linijka Systemu w raporcie wyprawy: {bonus} to procent."
+        }
+      }
+    }
+  }
+}

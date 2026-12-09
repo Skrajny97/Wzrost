@@ -1,0 +1,37 @@
+{
+  "$comment": "Znak dnia (1583, 8.12.2026; src/engine/day-signs.js): codziennie w każdej krainie jedno jej miejsce, losowane z polskiej daty i krainy, takie samo dla wszystkich, daje do północy (polski czas) o `bonus` więcej złota (z walk i znalezisk) i materiałów ze stworów wyprawom, które wyruszyły tam tego dnia: liczy się znak z chwili wyruszenia. `omens`: znaki, jeden losowany każdego dnia w każdej krainie, z obrazkiem (`icon`, src/client/art/omens) i zdaniem na ekranie krainy (`text`). `texts`: nad miejscami krainy tytuł ({place} to nazwa miejsca) i zdanie pod zdaniem znaku (`line`), znaczek przy kółku miejsca (`chip`) i linijka Systemu w raporcie wyprawy (`report`); {bonus} to procent.",
+  "bonus": 0.3,
+  "omens": [
+    {
+      "id": "ravens",
+      "icon": "raven",
+      "text": "Kruki krążą dziś nad tym miejscem."
+    },
+    {
+      "id": "star",
+      "icon": "star",
+      "text": "Spadła tu dziś gwiazda."
+    },
+    {
+      "id": "wisps",
+      "icon": "candle",
+      "text": "Płoną tu dziś błędne ogniki."
+    },
+    {
+      "id": "fern",
+      "icon": "leaf",
+      "text": "Zakwitł tu dziś kwiat paproci."
+    },
+    {
+      "id": "dragon",
+      "icon": "dragon",
+      "text": "Nad tym miejscem przeleciał dziś smok."
+    }
+  ],
+  "texts": {
+    "title": "Znak dnia: {place}",
+    "line": "Do północy za wyprawę tutaj zgarniesz o {bonus}% więcej złota i materiałów. Liczy się znak z chwili wyruszenia.",
+    "chip": "Znak dnia: +{bonus}%",
+    "report": "Znak dnia: +{bonus}% złota i materiałów."
+  }
+}

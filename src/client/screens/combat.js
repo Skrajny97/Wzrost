@@ -61,6 +61,8 @@ import { weekLine } from '../weeks.js';
 import { omenLines } from '../andrzejki.js';
 import { guildHelpStrip } from '../guild-help.js';
 import { bannerChip, bannerLine } from '../guild-lands.js';
+import { signCard, signChip, signChipText, signedArea } from '../day-signs.js';
+import { yieldBox } from '../hunt-yield.js';
 import { cultivationBusy } from '../cultivation.js';
 
 // Shown through t(), as the page loads its English after this module.
@@ -1236,6 +1238,8 @@ export function mountCombat(container, { params, navigate }) {
       bannerLine(region.id),
       h('p', { class: 'region-trait' }, h('strong', { text: `${region.trait.name}. ` }), region.trait.description),
       region.dangers?.length > 0 && bestiaryRow(region, true),
+      // The place under the day's Znak dnia, its omen and its bonus (1583).
+      signCard(region),
       marked &&
         opened.length > 0 &&
         h(
@@ -1308,11 +1312,14 @@ export function mountCombat(container, { params, navigate }) {
 
   function areaTile(place, character, marks = null) {
     const circle = h('span', { class: 'area-circle' }, areaArt(place.id));
+    // The place under the day's Znak dnia glows (1583), and once open says
+    // its bonus under its name.
+    const signed = signedArea(region.id, place.id);
     if (!areaOpen(place, character)) {
       circle.append(h('span', { class: 'area-lock' }, icon('lock', { size: 28 })));
       return h(
         'div',
-        { class: 'area-tile area-tile--locked', role: 'img', 'aria-label': t('{name}: od poziomu klasy {level}', { name: place.name, level: place.unlockClassLevel }) },
+        { class: `area-tile area-tile--locked${signed ? ' area-tile--sign' : ''}`, role: 'img', 'aria-label': t('{name}: od poziomu klasy {level}', { name: place.name, level: place.unlockClassLevel }) },
         circle,
         h('span', { class: 'area-tile-name', text: place.name }),
         lockLabel(t('poz. klasy {level}', { level: place.unlockClassLevel })),
@@ -1323,11 +1330,12 @@ export function mountCombat(container, { params, navigate }) {
     const sought = character.wanted && !character.wanted.beaten && character.wanted.areaId === place.id;
     return h(
       'a',
-      { class: 'area-tile', href: hash, 'data-guide': `area-${place.id}`, onClick: (event) => openView(event, hash) },
+      { class: `area-tile${signed ? ' area-tile--sign' : ''}`, href: hash, 'data-guide': `area-${place.id}`, onClick: (event) => openView(event, hash) },
       circle,
       h('span', { class: 'area-tile-name', text: place.name }),
       h('span', { class: 'area-levels', text: t('poz. {min}–{max}', { min: place.minLevel, max: place.maxLevel }) }),
       marks,
+      signed && signChip(),
       sought && h('span', { class: 'area-wanted-tag', text: t('List gończy') }),
     );
   }
@@ -1649,6 +1657,15 @@ export function mountCombat(container, { params, navigate }) {
       adviceLine,
       saferLink,
     );
+    // „Co przyniesie wyprawa” (1578, 8.12.2026; ../hunt-yield.js): under
+    // the threat, what the length chosen brings on average with the choices
+    // that change the rewards (the elite and the champion, the Trudna or the
+    // Piekielna, the meal); not on the narrator's first exploration.
+    const haul = first ? null : yieldBox();
+    const yieldQuery = () => {
+      const dish = meal?.chosen();
+      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}`;
+    };
     showThreat = () => {
       const known = options[area.id];
       const ratings = fresh(known) ? ratingsOf(known) : undefined;
@@ -1704,6 +1721,7 @@ export function mountCombat(container, { params, navigate }) {
       }
       showScout(known?.scout);
       showSummary();
+      haul?.show({ place: area, minutes, query: yieldQuery(), build: buildKey(state.character) });
     };
     // The folded "Opcje wyprawy" tells the length, the potions taken and
     // how many choices differ from the usual: the switches only where they
@@ -1896,6 +1914,8 @@ export function mountCombat(container, { params, navigate }) {
             { class: 'region-chips' },
             chip(t('poz. {min}–{max}', { min: area.minLevel, max: area.maxLevel })),
             region.safe && chip(t('bezpieczny'), 'chip--safe'),
+            // The day's Znak dnia over the place (1583).
+            signedArea(region.id, area.id) && chip(signChipText(), 'chip--sign'),
           ),
         ),
         h('p', { class: 'region-description', text: area.description }),
@@ -1914,6 +1934,7 @@ export function mountCombat(container, { params, navigate }) {
         gauge,
         threatAlone,
         watchLine,
+        haul?.element,
         party?.element,
         // Held in sight above the tabs while the card goes on below (the
         // author: 312 A); the narrator's first exploration keeps it plain.

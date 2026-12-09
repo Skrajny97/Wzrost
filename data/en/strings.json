@@ -4012,5 +4012,18 @@
   "zadanie": "quest",
   "Bestiariusz: {known} z {all}": "Bestiary: {known} of {all}",
   "Z obozu w głąb krainy": "From the camp deep into the land",
-  "Dalej: {name}": "Next: {name}"
+  "Dalej: {name}": "Next: {name}",
+  "Co przyniesie wyprawa": "What the exploration brings",
+  "średnio, przy {time}": "on average, at {time}",
+  "ok. {xp} XP": "about {xp} XP",
+  "{share}, tyle samo XP klasy": "{share}, the same class XP",
+  "{share}, {classXp} XP klasy": "{share}, {classXp} class XP",
+  "<1% poziomu": "<1% of a level",
+  "{share}% poziomu": "{share}% of a level",
+  "ok. {count} złota": "about {count} gold",
+  "Bestiariusz: znasz wszystkie stwory stąd": "Bestiary: you know every creature here",
+  "Bestiariusz: brakuje {count} ({rare})": "Bestiary: {count} missing ({rare})",
+  "Bestiariusz: brakuje {count}": "Bestiary: {count} missing",
+  "elita i czempion": "elite and champion",
+  "stwora|stworów|stworów": "creature|creatures"
 }

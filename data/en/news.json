@@ -1960,6 +1960,10 @@
     "0.6.68": {
       "title": "Version 0.6.68",
       "body": "- At the top of Exploration there is a \"Your trip\" card: the highest place where the threat at 1 h is low or moderate. \"Set out · 1 h\" sends you at once, with your saved options, potions and meal. \"Repeat last trip\" sends your last exploration again. Tap the place to choose other options.\n- Lands below your level are folded into \"Earlier lands\".\n- In a land, the places stand along a path \"From the camp deep into the land\", with the next land waiting at its end. Each circle's ring has the colour of its threat at 1 h, and the \"Recommended\" ribbon marks the place for your level. Under a place's name you can see how many of its creatures are in your Bestiary, whether a quest creature lives there and whether the place is new to you."
+    },
+    "0.6.69": {
+      "title": "Version 0.6.69",
+      "body": "- Every day one place in each land has a Sign of the day: ravens circle over it, a star fell there, will-o'-the-wisps burn there, a fern flower bloomed there or a dragon flew over it. Until midnight, an exploration there gets you 30% more gold and materials. The sign counts as it was when you set out, so you can collect the report later. You can see the sign above the land's places, on the place's circle and on its screen.\n- Under the exploration's threat there is a \"What the exploration brings\" box. It tells you what you get on average when the exploration succeeds: XP and what share of a level it is, gold and resources, the materials that may drop and how many creatures from here are still missing from your Bestiary. The numbers change with the length and the options."
     }
   }
 }

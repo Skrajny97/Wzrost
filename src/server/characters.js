@@ -135,6 +135,7 @@ import {
   wantedName,
   wantedOf,
   wearFromOf,
+  daySigns,
 } from '../engine/index.js';
 import { mountView } from '../engine/stable.js';
 import { say } from '../engine/text.js';
@@ -2146,6 +2147,8 @@ export function characterView(player, now) {
 // and on its "Osiągnięcia" (achievements.js, 3.12.2026): asked beside the
 // rest, so the answer comes no later, and only here and in the
 // Osiągnięcia's own answers, not with every action (the page keeps it).
+// And the day's Znak dnia in every land, for the lands' places (1583,
+// day-signs.js), the same for everyone until the Polish midnight.
 export async function getCharacter(context) {
   const { player } = await requirePlayer(context);
   const [champion, fame, worldBossChests, waiting] = await Promise.all([
@@ -2155,7 +2158,7 @@ export async function getCharacter(context) {
     achievementsWaiting(context.env.DB, player.row, context.now),
   ]);
   const landBanners = await bannersNow(context.env.DB, context.now);
-  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, worldBossChests, achievementsWaiting: waiting });
+  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting });
 }
 
 // GET /api/profile/:name: another player's character as everyone may see

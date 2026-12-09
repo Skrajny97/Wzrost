@@ -56,6 +56,7 @@ import winter from '../../data/winter.json' with { type: 'json' };
 import fame from '../../data/fame.json' with { type: 'json' };
 import orbs from '../../data/orbs.json' with { type: 'json' };
 import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
+import daySigns from '../../data/day-signs.json' with { type: 'json' };
 // The English texts (data/en/), by the data file they translate. A file
 // added there is named here too (tools/i18n-check.mjs checks it).
 import enAffixes from '../../data/en/affixes.json' with { type: 'json' };
@@ -103,6 +104,7 @@ import enAchievements from '../../data/en/achievements.json' with { type: 'json'
 import enWinter from '../../data/en/winter.json' with { type: 'json' };
 import enOrbs from '../../data/en/orbs.json' with { type: 'json' };
 import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' };
+import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
 
 // The data files by their names, as data/en/ names its translations.
 const polishData = {
@@ -152,6 +154,7 @@ const polishData = {
   winter,
   orbs,
   'world-bosses': worldBosses,
+  'day-signs': daySigns,
 };
 
 export const OVERLAYS = {
@@ -202,6 +205,7 @@ export const OVERLAYS = {
     winter: enWinter,
     orbs: enOrbs,
     'world-bosses': enWorldBosses,
+    'day-signs': enDaySigns,
   },
 };
 
@@ -447,6 +451,16 @@ export function publicContent() {
       otherBanner: game.guilds.lands.texts.otherBanner,
       bonusPercent: Math.round(game.guilds.lands.bonus * 100),
     },
+    // The Znak dnia's omens and words for the lands' places (1583,
+    // day-signs.js; src/client/day-signs.js), with the bonus in percent; the
+    // day's signs come with the character (characters.js, getCharacter).
+    daySigns: game.daySigns
+      ? {
+          omens: game.daySigns.omens,
+          texts: { title: game.daySigns.texts.title, line: game.daySigns.texts.line, chip: game.daySigns.texts.chip },
+          bonusPercent: Math.round(game.daySigns.bonus * 100),
+        }
+      : null,
     // Podbój, the Ziemie Niczyje (1415–1436; src/client/guild-conquest.js),
     // where CONQUEST is on (features.js): the map, its nine kinds of
     // territories with their guardians and places on it, the rules' numbers

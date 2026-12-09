@@ -3384,6 +3384,30 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Znak dnia i „Co przyniesie wyprawa” (1578, 1583; 8.12.2026, od 0.6.69)
+
+Trzeci etap przyjętych propozycji 1575–1584 (zob. niżej „Twoja wyprawa, obwódki zagrożenia i ścieżka krainy”). Obie rzeczy widać dopiero po wprowadzeniu narratora, więc pierwsze kroki zostają bez zmian.
+
+1. **Znak dnia (1583).**
+   - **Losowanie:** każdego dnia (doba polska, od północy do północy, jak zadania dzienne) w każdej krainie jedno miejsce jest pod znakiem. Losowanie zależy tylko od daty i krainy (`day-sign:{dzień}:{kraina}`), więc znak jest ten sam dla wszystkich i nic nie trzeba zapisywać. Z tego samego ciągu znak dostaje jeden z pięciu omenów (`data/day-signs.json`): kruki, spadła gwiazda, błędne ogniki, kwiat paproci albo smok, z figurką z Andrzejek jako obrazkiem.
+   - **Premia 30%** (`bonus` w `data/day-signs.json`), liczona jak Sztandar gildii (`sign` w `simulateHunt`): o tyle więcej złota z walk i ze znalezisk oraz o tyle większa szansa na materiały ze stworów. Materiały czempionów się nie zmieniają, jak przy Sztandarze.
+   - **Liczy się znak z chwili wyruszenia:** `beginHunt` zapisuje premię w opcjach wyprawy (`options.sign`), a `huntClaim` liczy z niej, nawet gdy raport odbierasz po północy. Szybkie i Błyskawiczne Polowanie idą przez `beginHunt`, więc też dostają premię. Kto danego dnia nie przyjdzie, nic nie traci.
+   - **Raport:** linia Systemu „Znak dnia: +30% złota i materiałów.”, gdy wyprawa przyniosła złoto albo materiały.
+   - **Gdzie widać znak:** karta „Znak dnia: {miejsce}” nad miejscami krainy, z omenem i zdaniem o premii; poświata i znaczek „Znak dnia: +30%” na kole miejsca; znaczek na ekranie miejsca. Znak przychodzi z postacią (`daySigns` w `GET /api/character`) i znika o północy aż do następnego odświeżenia postaci.
+2. **„Co przyniesie wyprawa” (1578)** pod zagrożeniem na ekranie miejsca:
+   - **Co pokazuje:** średnie XP postaci z częścią następnego poziomu i XP klasy, złoto, zasoby obozu, do ośmiu materiałów, które mogą wypaść (najczęstsze pierwsze, w kolorze rzadkości) i ilu stworów tego miejsca brakuje w Bestiariuszu (z „elita” albo „czempion”, gdy brakuje któregoś z nich).
+   - **Jak liczy:** serwer (`GET /api/hunts/yield`) puszcza 16 przykładowych wypraw postaci taką, jaka jest teraz, z tym, z czym by wyruszyła: towarzyszami, premiami gildii i Sztandarem, Znakiem dnia, tygodniem, błogosławieństwem Ołtarza, trofeami i kartami Encyklopedii, plotką i przywilejami Bractwa, a XP z Kultywacją, Siedzibą gildii i Placem treningowym, jak liczy `huntClaim`. Wybory gracza też się liczą: elity i czempiony, Trudna albo Piekielna i posiłek.
+   - **Tylko udane wyprawy:** każda przykładowa wyprawa rusza z pełnym HP i bez mikstur, a średnia liczy się tylko z tych, które się udały. O ryzyku mówi zagrożenie, ta ramka mówi o nagrodzie. Gdy żadna się nie udała, ramki nie ma.
+   - **Bez echa Przymierza i bez Drużyny:** echa nie biorą XP (0.5.72), a wyprawa Drużyny dzieli się łupem inaczej.
+   - **Ziarna** zależą od miejsca i długości, więc ta sama postać dostaje tę samą odpowiedź. Gra pyta o nią chwilę po zatrzymaniu suwaka i pamięta odpowiedzi do końca wizyty na stronie.
+   - **Wprowadzenie:** na pierwszej wyprawie z narratorem ramki nie ma.
+3. **Sprawdzone:** testy `test/day-signs.test.js` (losowanie, premia, raport, API), zrzuty z telefonu i komputera, `tools/layout-check.cjs` i `tools/first-steps.cjs`.
+4. **Pliki:**
+   - `src/engine/day-signs.js`, `src/engine/hunt-yield.js`, `signLine` i `sign` w `src/engine/hunt.js`;
+   - `src/server/hunts.js` (`huntYieldView`, `yieldMeal`), `src/server/characters.js`, `src/server/content.js`;
+   - `src/client/day-signs.js`, `src/client/hunt-yield.js`, `src/client/screens/combat.js`, `src/client/styles.css`;
+   - `data/day-signs.json` (z angielską wersją i schematem).
+
 ## Twoja wyprawa, obwódki zagrożenia i ścieżka krainy (1575, 1576, 1584; 8.12.2026, od 0.6.68)
 
 Drugi etap przyjętych propozycji 1575–1584 (zob. niżej „Opcje wyprawy w trzech rzędach…”). Wszystko to widać dopiero po wprowadzeniu narratora (`tutorial` z `ending`), więc pierwsze kroki zostają bez zmian.

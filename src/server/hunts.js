@@ -63,6 +63,9 @@ import {
   rumorToday,
   sellPrice,
   resolveEvent,
+  signBonus,
+  huntYield,
+  materialView,
   simulateHunt,
   spendFights,
   taughtWords,
@@ -405,6 +408,116 @@ export async function huntOptions(context) {
   });
 }
 
+// The sample explorations of „Co przyniesie wyprawa” (huntYieldView): as
+// many as keep its averages steady and the answer quick, and the most
+// materials it names, the most frequent first.
+const YIELD_SAMPLES = 16;
+const YIELD_MATERIALS = 8;
+
+// The meal's bonus on an exploration of `minutes` for „Co przyniesie
+// wyprawa” (huntYieldView): `portions` of the dish `dishId` eaten as it sets
+// out, on top of the same dish at work, or else the meal at work, as
+// mealAtStart counts them but without its checks; null without either, or
+// where the game has no Gotowanie.
+function yieldMeal(player, dishId, portions, minutes) {
+  const cooking = content().cooking;
+  if (!cooking) return null;
+  const before = mealOf(player.row.meal, content());
+  const dish = dishId ? content().dishesById[dishId] : undefined;
+  const most = cooking.meal.portions;
+  const count = Number.isInteger(portions) ? Math.min(most, Math.max(1, portions)) : 1;
+  const meal = dish ? freshMeal(dish.id, content(), Math.min(most, (before?.dish === dish.id ? before.portions : 0) + count)) : before;
+  return meal ? (mealUse(meal, minutes, content()).bonus ?? null) : null;
+}
+
+// „Co przyniesie wyprawa” (1578, 8.12.2026): what an exploration of
+// ?minutes=… at ?area=… brings on average (huntYield in the engine): the
+// character as it is now, with what it would set out with as beginHunt
+// keeps it and huntClaim counts it (its companions, the guild's bonuses and
+// banner, the Znak dnia, the week, the Ołtarz's blessing, the
+// Encyklopedia's trophies and cards, the rumor and the Bractwo's perks) and
+// the choices asked: ?avoid=1 or ?seek=1 (the elite and the champion),
+// ?hard=1 or ?hell=1, ?meal=… with ?portions=… (a dish eaten as it sets
+// out, else the meal at work). Each sample sets out with full HP and no
+// potions: the threat (huntOptions) tells the risk, this the reward of an
+// exploration that goes as planned. The seeds come from the place and the
+// length, so the same character gets the same answer. Alone with its
+// companions: not a Drużyna's trip, nor the Przymierze's echoes, who take
+// no XP (0.5.72). `yield` is null where no sample ended as planned.
+export async function huntYieldView(context) {
+  const { player } = await requirePlayer(context);
+  const now = context.now;
+  const row = player.row;
+  const params = new URL(context.request.url).searchParams;
+  const character = engineCharacter(row);
+  const area = areaFor(params.get('area') ?? '', character.level, content());
+  if (!area) throw new ApiError(400, 'invalid_area', 'Nie ma takiego miejsca.');
+  if (!areaOpenFor(area, character.classLevel, earlyAreaOf(row), content())) throw areaLocked(area);
+  const minutes = Number(params.get('minutes'));
+  if (!huntDurations(row.level, content()).includes(minutes)) throw new ApiError(400, 'invalid_duration', 'Wybierz czas wyprawy.');
+  const avoidRare = params.get('avoid') === '1';
+  const seekRare = !avoidRare && params.get('seek') === '1';
+  const hard = !challengeAt(character.level, content()) ? false : params.get('hell') === '1' ? 'hell' : params.get('hard') === '1';
+  const stored = JSON.parse(row.settlement ?? '{}');
+  const seat = player.guildHunt ?? null;
+  // The Talia Systemu's bonus of the cards won (884 A), as huntClaim counts
+  // it: the character's own cards only.
+  const ownCards = cardsOn() && content().cards ? (await ownCardCollection(context.env.DB, row.id)).size : null;
+  const yard = fortressOn() ? yardClassXp(campLevels(player.buildings, now, content()), content()) : null;
+  const found = huntYield(
+    {
+      character,
+      equipped: equippedItems(player),
+      hp: currentHp(player, now).maxHp,
+      name: row.name,
+      areaId: area.id,
+      minutes,
+      avoidRare,
+      seekRare,
+      rumor: avoidRare ? 1 : rumorFactor(stored.rumor, area.id, now, content()),
+      rareMore: avoidRare ? 0 : perkOf(row, 'rareOdds'),
+      materialsMore: perkOf(row, 'materialDrops'),
+      seat,
+      banner: await bannerBonus(context.env.DB, row.id, area.id, now),
+      sign: signBonus(area.id, now, content()),
+      companions: settlementOn() ? companionsGoing(player, now) : [],
+      met: JSON.parse(row.met ?? '[]'),
+      trophies: trophiesFor(player, now, areaDangers(area, content()).map((danger) => danger.monsterId)),
+      blessing: blessingOf(row),
+      hard,
+      week: weekFor(row, now),
+      meal: yieldMeal(player, params.get('meal'), Number(params.get('portions') ?? 1), minutes),
+      cards: ownCards !== null && { maxed: [], owned: [], ...cardExplorationBonus(ownCards, content()) },
+    },
+    {
+      seed: `yield:${area.id}:${minutes}`,
+      samples: YIELD_SAMPLES,
+      xpShare: cultivationShare(row)?.share ?? 0,
+      classXpShare: (seat?.classXp > 0 ? seat.classXp : 0) + (yard?.share > 0 ? yard.share : 0),
+    },
+    content(),
+  );
+  return json({
+    area: area.id,
+    minutes,
+    yield: found && {
+      xp: found.xp,
+      classXp: found.classXp,
+      gold: found.gold,
+      resources: found.resources,
+      // The materials met, the most frequent first, of each its share of
+      // the samples.
+      materials: Object.entries(found.materials)
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, YIELD_MATERIALS)
+        .map(([key, share]) => {
+          const { materialId, label, rarityName, color } = materialView(key, 0, content());
+          return { key, materialId, label, rarityName, color, share: Math.round(share * 100) / 100 };
+        }),
+    },
+  });
+}
+
 // Szybkie Polowanie: from the level of its unlock (quick-hunts in
 // data/unlocks.json), `count` of them, back `refillHours` after the last
 // (data/balance.json, quickHunt), an exploration of `minutes` in the inner
@@ -579,6 +692,10 @@ export async function beginHunt(
   // (1200 A, guild-lands.js), as at the start: more gold and materials from
   // its creatures, on a Drużyna's trip each member its own guild's.
   const banner = await bannerBonus(db, player.row.id, area.id, now);
+  // The Znak dnia over the place as it sets out (1583, day-signs.js): more
+  // gold and materials from its creatures, however late its report is
+  // claimed; every member of a Drużyna's trip sets out now, to one place.
+  const sign = signBonus(area.id, now, content());
   // The week of the year it sets out in (weeks.js), as the line on the Walka
   // screen shows it: its effects work for the whole exploration, whenever
   // its report is claimed; every member of a Drużyna's trip sets out now.
@@ -659,6 +776,7 @@ export async function beginHunt(
     ...(materialsMore > 0 && { materialsMore }),
     ...(seat && { seat }),
     ...(banner > 0 && { banner }),
+    ...(sign > 0 && { sign }),
     ...(week && { week }),
     ...(party.length > 0 && { companions: party }),
     ...(crew && { party: crew }),
@@ -1128,6 +1246,8 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
       seat: options.seat ?? null,
       // The banner of its guild over the land as it set out (1200 A).
       banner: options.banner ?? 0,
+      // The Znak dnia over the place as it set out (1583).
+      sign: options.sign ?? 0,
       // A trip goes without companions; one that set out before 2.11.2026
       // keeps its leader's, so its fights stay the same for everyone.
       companions: (trip ? trip.companions : options.companions) ?? [],

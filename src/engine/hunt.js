@@ -858,13 +858,15 @@ function settingOut(one, week, area, id, content) {
 // it covers, on a trip each member's own; null without one. `banner`: the
 // share more gold and materials from the creatures a banner of the
 // character's guild over the place's land gives (1200 A, guild-lands.js),
-// 0 without one; on a trip each member's own.
+// 0 without one; on a trip each member's own. `sign`: the share more gold
+// and materials from the creatures of the Znak dnia over the place as it set
+// out (1583, day-signs.js), 0 without it.
 /**
  * @param {Record<string, any>} options
  * @param {Content} content
  */
 export function simulateHunt(
-  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, hard = false, week = null, cards = null, meal = null },
+  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null },
   content,
 ) {
   // A Drużyna's trip (src/server/trips.js) gives `roster`, its players in
@@ -1012,6 +1014,10 @@ export function simulateHunt(
   // its share more gold and materials from the creatures, on top of the
   // late class levels' part; on a trip each member's own, from its own loot.
   const bannerShare = 1 + Math.max(0, banner ?? 0);
+  // The Znak dnia over the place as it set out (1583, day-signs.js): its
+  // share more gold, of the fights and of the finds, and more materials
+  // from the creatures; on a trip each member's own, from its own loot.
+  const signShare = 1 + Math.max(0, sign ?? 0);
   const loot = {
     filled,
     classId: gearKey(character.classId, character.evolution, content),
@@ -1142,7 +1148,7 @@ export function simulateHunt(
       const findLevel = areaLevel(area, lootRng, content);
       const outcome = lootRng.weighted(outcomes, ([, weight]) => weight)[0];
       if (outcome === 'gold') {
-        const amount = Math.max(1, Math.round(rewards.findGoldPerLevel * findLevel * lootRng.float(0.5, 1.5) * blessedBy('gold', fights.length) * seatGold * cardsGold * mealGold * hardGold * late));
+        const amount = Math.max(1, Math.round(rewards.findGoldPerLevel * findLevel * lootRng.float(0.5, 1.5) * blessedBy('gold', fights.length) * seatGold * cardsGold * mealGold * hardGold * late * signShare));
         gold += amount;
         entries.push({ t: event.t, type: 'find', text: say(texts, 'findGold', step, { gold: amount }) });
       } else if (outcome === 'chest') {
@@ -1277,9 +1283,9 @@ export function simulateHunt(
         fightXp +=
           monsterXp(monster, enemy.level, content) * enemy.groupFactor * lowLevelMultiplier(reached.level, enemy.level, content);
         const rank = monster.champion ? rewards.championGoldMultiplier : monster.elite ? rewards.eliteGoldMultiplier : 1;
-        const goldFactor = rank * enemy.groupFactor * share * (1 + pace.lengthBonus) * blessedBy('gold', fights.length - 1) * seatGold * cardsGold * mealGold * hardGold * weekGold * late * bannerShare;
+        const goldFactor = rank * enemy.groupFactor * share * (1 + pace.lengthBonus) * blessedBy('gold', fights.length - 1) * seatGold * cardsGold * mealGold * hardGold * weekGold * late * bannerShare * signShare;
         fightGold += rewards.goldPerLevel * enemy.level * monster.reward.gold * lootRng.float(0.5, 1.5) * goldFactor;
-        const weight = enemy.groupFactor * share * (encounter.tough ? rewards.toughDropMultiplier : 1) * moreMaterials * late * bannerShare;
+        const weight = enemy.groupFactor * share * (encounter.tough ? rewards.toughDropMultiplier : 1) * moreMaterials * late * bannerShare * signShare;
         summary.materials = addCounts(summary.materials, materialDrops(enemy.monsterId, enemy.level, weight, lootRng, content, null, seat?.materials ?? 0));
         // A card of the creature (874 A), not of the wanted's target nor
         // twice of one creature in an exploration.
@@ -1413,6 +1419,7 @@ export function simulateHunt(
     // Łowców's share more materials.
     ...(['xp', 'gold', 'rarity', 'materials', 'classXp'].some((kind) => seat?.[kind] > 0) && { seat }),
     ...(bannerShare > 1 && { banner }),
+    ...(signShare > 1 && { sign }),
     ...(blessing && { blessingKind: blessing.kind }),
     ...(materialsMore > 0 && { materialsMore }),
     hpStart,
@@ -1645,6 +1652,17 @@ function potionsLines(hunt, content) {
   return lines;
 }
 
+// The System's line of an exploration under the Znak dnia (1583,
+// day-signs.js), where it brought gold or materials; null otherwise.
+/**
+ * @param {Hunt} hunt
+ * @param {Content} content
+ */
+function signLine(hunt, content) {
+  if (!(hunt.sign > 0) || !content.daySigns || !(hunt.gold > 0 || Object.keys(hunt.materials ?? {}).length > 0)) return null;
+  return content.daySigns.texts.report.replace('{bonus}', decimalText(Math.round(hunt.sign * 1000) / 10, content));
+}
+
 // The report's line of the Ołtarz Systemu's blessing the exploration set
 // out with (fortress.js): its name, as the Ołtarz offers it, and the fights
 // it worked in, as the potions' lines ("Błogosławieństwo Ołtarza Systemu
@@ -1758,6 +1776,7 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
         ...omenLines(hunt, content),
         laboratoryLine(hunt, content),
         bannerLine(hunt, content),
+        signLine(hunt, content),
         cardBonusLine(hunt, content),
         // The Kultywacja's share more character XP (cultivation.js).
         applied.cultivation && say(content.texts, 'cultivationBonus', 0, { level: applied.cultivation.level, share: Math.round(applied.cultivation.share * 1000) / 10, xp: applied.cultivation.xp }),
