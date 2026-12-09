@@ -1,5 +1,5 @@
 {
-  "$comment": "Chowańce ze Sklepu Systemu w ruchu (tools/animate-mounts.mjs --config art/pets.json --group pets, PixelLab animate-with-text-v3; DECISIONS.md, „Odpowiedzi autora 415, 532 i 533”). start: wybrany szkic z art/drafts/pets (kind pets-pixellab), 64 × 64, przodem w prawo. fox-trot, raven-fly i wisp idą za postacią w scenie Walki, a fox-sit i raven-perch siedzą przy niej na portrecie. Autor: „musisz chowańce zaanimowac w PixelLab i dać do sprawdzenia”. Pozy na portret w jego skali (32 × 32, rodzaj pets-portrait) mają klucze z końcówką -portrait. Popielica (dormouse-trot, dormouse-perch-portrait) i Mchowiec (mossling-trot, mossling-sit-portrait): dwa drobne stwory z gry na kolejne chowańce (autor, 9.12.2026); klatki startowe ruchu wybrane z czterech szkiców Pro Flash.",
+  "$comment": "Chowańce ze Sklepu Systemu w ruchu (tools/animate-mounts.mjs --config art/pets.json --group pets, PixelLab animate-with-text-v3; DECISIONS.md, „Odpowiedzi autora 415, 532 i 533”). start: wybrany szkic z art/drafts/pets (kind pets-pixellab), 64 × 64, przodem w prawo. fox-trot, raven-fly i wisp idą za postacią w scenie Walki, a fox-sit i raven-perch siedzą przy niej na portrecie. Autor: „musisz chowańce zaanimowac w PixelLab i dać do sprawdzenia”. Pozy na portret w jego skali (32 × 32, rodzaj pets-portrait) mają klucze z końcówką -portrait. Popielica (dormouse-trot, dormouse-perch-portrait) i Mchowiec (mossling-trot, mossling-sit-portrait): dwa drobne stwory z gry na kolejne chowańce (autor, 9.12.2026); klatki startowe ruchu wybrane z czterech szkiców Pro Flash. Ich pozy na portret (art/references/pets/portrait) to szkice Pro Flash (Popielica 203089054, Mchowiec 788129107) w kolorach klatki startowej ruchu (najbliższy kolor w Lab, jak tools/walk-palette.py; orzech Popielicy zostaje brązowy), żeby chowaniec wyglądał na portrecie tak samo jak w scenie Walki. Pierwsze animacje ruchu (po jednej) miały dziurę w brzuchu Popielicy i odstające wąsy, a Mchowiec mrugał co drugą klatkę i przerzucał liść, więc opisy ruchu mówią teraz wprost, że oko, wąsy i liść są takie same w każdej klatce.",
   "action": "moving in place in a smooth seamless loop, seen from the side and facing right",
   "frames": 8,
   "pets": {
@@ -46,12 +46,22 @@
     "dormouse-trot": {
       "start": "art/references/pets/dormouse-trot.png",
       "description": "a friendly tame edible dormouse with soft ash-grey fur, a pale cream belly, dark rings around its big black eyes and a long bushy grey tail",
-      "action": "scurrying at a steady pace in place, seen from the side and facing right, the four little legs moving in a smooth seamless running loop, the bushy tail streaming out behind and swaying gently, the head steady"
+      "action": "scurrying at a steady pace in place, seen from the side and facing right, the four little legs moving in a smooth seamless running loop, the bushy tail streaming out behind and swaying gently, the head steady, the face, the big black eye with its dark ring and the whiskers the same in every frame, the grey body solid in every frame"
     },
     "mossling-trot": {
       "start": "art/references/pets/mossling-trot.png",
       "description": "a friendly tame mossling, a small round clump of soft green moss with a green leaf on top, twig legs and tiny twig fingers",
-      "action": "waddling at a steady pace in place, seen from the side and facing right, the two little twig legs stepping in a smooth seamless walk loop, the round moss body bobbing slightly, the leaf on top swaying"
+      "action": "waddling at a steady pace in place, seen from the side and facing right, the two little twig legs stepping in a smooth seamless walk loop, the round moss body bobbing slightly, the small dark eye open and the same in every frame, the green leaf on top lying in the same place in every frame and only swaying a little, the tiny twig fingers keeping their shape"
+    },
+    "dormouse-perch-portrait": {
+      "start": "art/references/pets/portrait/dormouse-perch.png",
+      "description": "a small friendly edible dormouse with soft ash-grey fur, a pale cream belly, dark rings around its big black eyes and a long bushy grey tail curled up behind it, sitting upright and holding a tiny brown hazelnut",
+      "action": "sitting still in place, seen from the side and facing right, holding the hazelnut in its front paws, breathing slowly, the bushy tail swaying gently and the ears twitching, the eye open and the same in every frame, a calm seamless idle loop"
+    },
+    "mossling-sit-portrait": {
+      "start": "art/references/pets/portrait/mossling-sit.png",
+      "description": "a small friendly mossling, a round clump of soft green moss with a green leaf and a few tiny sprigs on top, two short twig legs and tiny twig fingers",
+      "action": "sitting still in place on its twig legs, seen from the side and facing right, breathing slowly so the round moss body swells a little, the leaf and the sprigs on top swaying gently, the small dark eye open and the same in every frame, a calm seamless idle loop"
     }
   }
 }
