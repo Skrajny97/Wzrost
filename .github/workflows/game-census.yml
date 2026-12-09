@@ -1,0 +1,29 @@
+# How the live game is played, in sums (tools/game-census.mjs): run on a
+# push of the check to the work branch, and again with "Re-run" later.
+# Only reads; prints counts, shares and level bands, no names (the
+# repository is public).
+name: Gra w liczbach
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/game-census.mjs, .github/workflows/game-census.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Gra z bazy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/game-census.mjs
