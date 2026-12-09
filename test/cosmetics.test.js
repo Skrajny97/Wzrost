@@ -39,6 +39,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['fox', 'pet', 'Chowaniec: Lis', 600],
         ['raven', 'pet', 'Chowaniec: Kruk', 600],
         ['wisp', 'pet', 'Chowaniec: Błędny ognik', 600],
+        // The dormouse (1591, 9.12.2026), at the same price.
+        ['dormouse', 'pet', 'Chowaniec: Popielica', 600],
         // The outfits (skórki, 763 A: about 800 PS), the Cień's first.
         ['night-raven', 'outfit', 'Płaszcz Nocnego Kruka', 800],
         ['forest-lord', 'outfit', 'Strój Leśnego Pana', 800],

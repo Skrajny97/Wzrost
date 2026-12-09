@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Chowaniec Popielica (1591, 9.12.2026, od 0.6.80)
+
+Autor przyjął 1591 na stronie ocen 9.12.2026, a 1592 odrzucił: „Za mało się rusza ten mchowiec, mógłby skakać na przykład po ekranie”.
+
+1. **Popielica** (`dormouse`) jest w Sklepie Systemu za 600 PS, jak pozostałe chowańce. W scenie Walki drepcze przy postaci (8 klatek po 64 px, 8 na sekundę), a na portrecie siedzi na ramieniu, tam gdzie Kruk, z orzeszkiem w łapkach (8 klatek po 32 px).
+2. **Mchowiec** (`mossling`) nie wchodzi do gry. Nowa wersja ma się ruszać dużo więcej, np. skakać po scenie, i wróci na stronę ocen.
+3. **Pliki.** `data/cosmetics.json`, `data/en/cosmetics.json`, `src/client/art/pets/dormouse-trot.png` i `src/client/art/pets/dormouse-portrait.png`.
+
 ## Magia w pojedynkach bez wzmocnienia (9.12.2026, od 0.6.79)
 
 Autor, 9.12.2026: „Ale magia miała nie uderzać mocniej na Arenie, bo magowie są za silni teraz”. Rozstrzygnięte bez pytania, zgodnie z zapowiedzią w czacie: wzmocnienie znika, a formy, które bez niego wygrywają za często, słabną same, bez ruszania magii.

@@ -2004,6 +2004,10 @@
     "0.6.79": {
       "title": "Version 0.6.79",
       "body": "- In the Arena, Sieges, guild wars, Conquest and friendly duels magic now strikes as hard as anywhere else. Magic resistance from items works there in full.\n- The forms that won too often because of it are weaker: the Shadow Lord (Eclipse), the Titan and the Shield of the World (less Magic resistance from their trait and a weaker reflection), the Immortal (Hurricane of Glory), the Father of the Wilds (6.5% of mana back every turn and slightly weaker summons) and the God of the Hunt (Call of the Aurochs). Their trait and skill descriptions show the new numbers.\n- From level 200 characters have a little less HP in duels than before, so the fights don't drag on.\n- The Encyclopedia now also counts the items in the Storeroom, so what you make in the Workshop or the Gem Workshop and sell or take apart straight from the Storeroom counts too."
+    },
+    "0.6.80": {
+      "title": "Version 0.6.80",
+      "body": "- There is a new familiar in the System Shop: the Dormouse. In the Combat scene it scurries beside your character, and on the portrait it sits on their shoulder with a nut in its paws."
     }
   }
 }
