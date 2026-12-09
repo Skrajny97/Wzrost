@@ -56,8 +56,9 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // and a grown skill at least as strong as its root at the root's top
     // level (Grom z nieba, Gniew góry and Gniew ziemi grew for it). With
     // Zręczność's armour pierce (1588 B, 9.12.2026) the Gromowładny's
-    // skills grew ×1.3, the Mściciel Niebios's ×1.41 and the Tytan's
-    // shrank ×0.77.
+    // skills grew ×1.3 and the Mściciel Niebios's Słup światła ×2.12 (his
+    // Dzień gniewu as it was), and the Tytan's Gniew góry shrank ×0.85 with
+    // the Kolos's Trzęsienie ziemi, its root.
     const numbers = [
       ['thunder-orb', 'power', [0.1941, 0.3882]],
       ['sky-thunder', 'single', [1.883, 2.778]],
@@ -65,8 +66,8 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['ball-lightning', 'power', [0.6286, 1.205]],
       ['unbending', 'reflect', [1.6, 2.4]],
       ['pyre', 'single', [1.399, 2.798]],
-      ['pillar-of-light', 'single', [4.973, 9.377]],
-      ['mountain-wrath', 'single', [2.476, 4.746]],
+      ['pillar-of-light', 'single', [7.46, 14.07]],
+      ['mountain-wrath', 'single', [2.734, 5.24]],
       ['mountain-wrath', 'armorIgnore', 1],
       ['earth-wrath', 'single', [3.157, 6.946]],
       ['earth-wrath', 'armorIgnore', 1],

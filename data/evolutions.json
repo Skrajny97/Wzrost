@@ -896,7 +896,7 @@
       "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
       "kind": "guard",
       "mana": 14,
-      "params": { "below": 0.5, "heal": [0.04739, 0.1185], "armor": [2.2, 3.0], "turns": [4, 5], "reflect": [0.08, 0.2] }
+      "params": { "below": 0.5, "heal": [0.0729, 0.1823], "armor": [2.2, 3.0], "turns": [4, 5], "reflect": [0.08, 0.2] }
     },
     {
       "id": "challenge",
@@ -908,7 +908,7 @@
       "kind": "stance",
       "mana": 12,
       "cooldown": 6,
-      "params": { "turns": 3, "provoke": true, "reflect": [0.1, 0.3], "damage": [0.75, 1.5] }
+      "params": { "turns": 3, "provoke": true, "reflect": [0.1, 0.3], "damage": [0.525, 1.05] }
     },
     {
       "id": "piercing-shot",
@@ -1416,7 +1416,7 @@
       "mana": 20,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.4381, 0.6573], "power": [1.437, 2.404], "physical": true, "summon": "ent", "summonName": "Ent" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.5216, 0.7825], "power": [1.711, 2.862], "physical": true, "summon": "ent", "summonName": "Ent" }
     },
     {
       "id": "bear-summon",
@@ -1467,7 +1467,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [2.426, 3.842], "category": "magical", "element": "sacred", "below": 0.5, "loneAny": true }
+      "params": { "power": [3.153, 4.993], "category": "magical", "element": "sacred", "below": 0.5, "loneAny": true }
     },
     {
       "id": "pyre",
@@ -1652,7 +1652,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 4,
-      "params": { "power": [2.098, 3.016], "single": [3.824, 5.399], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4] }
+      "params": { "power": [1.783, 2.564], "single": [3.25, 4.589], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4] }
     },
     {
       "id": "master-shot",
@@ -1790,7 +1790,7 @@
       "mana": 22,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.4724, 0.6326], "power": [1.934, 2.838], "physical": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.5624, 0.7531], "power": [2.302, 3.379], "physical": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
     },
     {
       "id": "bison-call",
@@ -1850,7 +1850,7 @@
       "kind": "strike",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [4.093, 5.457], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2274, 0.4548] }
+      "params": { "power": [4.101, 5.468], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2279, 0.4557] }
     },
     {
       "id": "holy-seal",
@@ -1950,7 +1950,7 @@
       "kind": "whirl",
       "mana": 18,
       "cooldown": 4,
-      "params": { "blows": 7, "power": [1.343, 1.652] }
+      "params": { "blows": 7, "power": [1.375, 1.691] }
     },
     {
       "id": "eclipse",
@@ -2025,7 +2025,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 4,
-      "params": { "power": [1.384, 2.651], "single": [2.476, 4.746], "undodgeable": true, "armorIgnore": 1, "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
+      "params": { "power": [1.528, 2.927], "single": [2.734, 5.24], "undodgeable": true, "armorIgnore": 1, "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
     },
     {
       "id": "titan-shield",
@@ -2179,11 +2179,11 @@
       "params": {
         "hpFrom": "mana",
         "turns": 6,
-        "hp": [0.306, 0.514],
-        "power": [1.803, 3.459],
+        "hp": [0.2833, 0.4759],
+        "power": [1.669, 3.203],
         "physical": true,
         "root": [0.15, 0.28],
-        "partyHeal": [0.02829, 0.05342],
+        "partyHeal": [0.02619, 0.04946],
         "pack": [
           { "summon": "oak", "summonName": "Dąb wieków" },
           { "summon": "oak", "summonName": "Dąb wieków" }
@@ -2207,8 +2207,8 @@
         "turns": 6,
         "physical": true,
         "pack": [
-          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.2316, 0.4768], "power": [2.159, 4.143], "charge": [3.048, 5.829], "stunLabel": "ogłuszony" },
-          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1771, 0.3406], "power": [1.347, 2.621] }
+          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.2144, 0.4415], "power": [1.999, 3.836], "charge": [2.822, 5.397], "stunLabel": "ogłuszony" },
+          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.164, 0.3154], "power": [1.247, 2.427] }
         ]
       }
     },
@@ -2248,7 +2248,7 @@
       "kind": "strike",
       "mana": 20,
       "cooldown": 3,
-      "params": { "power": [7.981, 15.3], "category": "magical", "element": "sacred", "below": 0.7, "loneAny": true, "family": "spirit", "familyBonus": [0.7672, 1.464], "onKill": 0.5 }
+      "params": { "power": [5.66, 10.85], "category": "magical", "element": "sacred", "below": 0.7, "loneAny": true, "family": "spirit", "familyBonus": [0.5441, 1.038], "onKill": 0.5 }
     },
     {
       "id": "pillar-of-light",
@@ -2260,7 +2260,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 4,
-      "params": { "power": [2.131, 4.092], "single": [4.973, 9.377], "category": "magical", "element": "sacred", "blind": [0.18, 0.34], "blindTurns": 2 }
+      "params": { "power": [3.196, 6.138], "single": [7.46, 14.07], "category": "magical", "element": "sacred", "blind": [0.18, 0.34], "blindTurns": 2 }
     },
     {
       "id": "clairvoyance",
@@ -2473,7 +2473,7 @@
       "kind": "sweep",
       "mana": 22,
       "cooldown": 3,
-      "params": { "power": [2.065, 4.539], "single": [3.14, 6.911], "category": "magical", "element": "lightning", "stunChance": [0.25, 0.55], "stunLabel": "porażony", "chainChance": 1, "chainPower": [0.5376, 1.186] }
+      "params": { "power": [2.363, 5.195], "single": [3.594, 7.91], "category": "magical", "element": "lightning", "stunChance": [0.25, 0.55], "stunLabel": "porażony", "chainChance": 1, "chainPower": [0.6153, 1.357] }
     },
     {
       "id": "storm-eye",
@@ -2523,7 +2523,7 @@
       "kind": "sweep",
       "mana": 24,
       "cooldown": 3,
-      "params": { "power": [2.602, 5.717], "single": [3.179, 6.991], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2016, 0.4398], "dotTicks": 3, "chill": true, "chillWeaken": [0.13, 0.28], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
+      "params": { "power": [2.711, 5.957], "single": [3.313, 7.285], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2101, 0.4583], "dotTicks": 3, "chill": true, "chillWeaken": [0.13, 0.28], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
     },
     {
       "id": "sunbirth",
@@ -2577,11 +2577,11 @@
       "params": {
         "hpFrom": "mana",
         "turns": 7,
-        "hp": [0.2178, 0.483],
-        "power": [1.476, 3.248],
+        "hp": [0.242, 0.5367],
+        "power": [1.64, 3.609],
         "physical": true,
         "root": [0.32, 0.62],
-        "partyHeal": [0.0177, 0.03909],
+        "partyHeal": [0.01967, 0.04343],
         "pack": [
           { "summon": "oak", "summonName": "Odwieczny dąb" },
           { "summon": "oak", "summonName": "Odwieczny dąb" }
@@ -2605,9 +2605,9 @@
         "turns": 6,
         "physical": true,
         "pack": [
-          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.1445, 0.3062], "power": [1.232, 2.712], "charge": [1.475, 3.245], "stunLabel": "ogłuszony" },
-          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1021, 0.2127], "power": [0.7761, 1.705] },
-          { "summon": "elk", "summonName": "Łoś", "hp": [0.1105, 0.2467], "power": [0.8801, 1.936], "charge": [1.085, 2.382], "stunLabel": "ogłuszony" }
+          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.1606, 0.3402], "power": [1.369, 3.013], "charge": [1.639, 3.606], "stunLabel": "ogłuszony" },
+          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1134, 0.2363], "power": [0.8623, 1.894] },
+          { "summon": "elk", "summonName": "Łoś", "hp": [0.1228, 0.2741], "power": [0.9779, 2.151], "charge": [1.205, 2.647], "stunLabel": "ogłuszony" }
         ]
       }
     },
