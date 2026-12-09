@@ -1,0 +1,14 @@
+{
+  "id": "dormouse-trot",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a friendly tame edible dormouse, a small loyal animal companion, with soft ash-grey fur, a pale cream belly, a long bushy grey tail, big round shiny black eyes with dark rings around them and small round ears, seen from the side in profile facing right, scurrying mid-stride with one front paw raised, its bushy tail streaming out behind it, cute and friendly, the dormouse alone, no stone, no ground, no background, the whole dormouse from the nose to the tip of the tail inside the image, forest fantasy",
+  "style": "src/client/art/monsters/dormouse.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

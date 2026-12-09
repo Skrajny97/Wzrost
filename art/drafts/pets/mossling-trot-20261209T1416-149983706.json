@@ -1,0 +1,14 @@
+{
+  "id": "mossling-trot",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a friendly tame mossling, a small loyal companion creature made of a thick round clump of soft green moss, two short twig legs and tiny twig fingers, two small dark glinting eyes, a few tiny sprigs and a leaf on top, seen from the side in profile facing right, waddling mid-stride with one little twig leg raised, cute and friendly, the mossling alone, no rocks, no ground, no background, the whole mossling inside the image, forest fantasy",
+  "style": "src/client/art/monsters/mossling.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
