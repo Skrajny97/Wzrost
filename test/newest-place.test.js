@@ -212,9 +212,12 @@ describe('on an exploration', () => {
 describe('what follows and what keeps its measure', () => {
   test('the threat estimate fights the same creatures: higher in the newest place, as before a place lower', () => {
     // At the 300th level, as the measurement above (at the 150th both are
-    // none since the weaker creatures of 24.11.2026).
+    // none since the weaker creatures of 24.11.2026), and with its
+    // companions as they come from the Karczma: since the armour's own
+    // Odporność na magię (#203, 9.12.2026) the warrior whose companions wear
+    // the player's former gear faints there neither way within 240 minutes.
     const level = 300;
-    const { character, equipped, plan } = playerOf('realistic', 'warrior', level, content);
+    const { character, equipped, plan } = playerOf('realistic-nocompgear', 'warrior', level, content);
     const companions = companionsOf(plan, level, 0, content);
     for (const [offset, higher] of [
       [0, true],
