@@ -1,0 +1,14 @@
+{
+  "id": "dragon-scale-female-face",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art face of a beautiful young woman in three-quarter view under a bronze dragon head helmet, fair light peach skin with soft shading and a few freckles, two clear green eyes of the same size and shape, a small white highlight in each eye, thin red eyebrows, a small nose with a soft shadow, soft closed lips, a calm confident look, auburn red hair framing the face and falling into a thick red braid at the side, a clean dark outline, the same pixel size and shading as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/dragon-scale-female.png",
+  "mask": "art/inputs/skins/dragon-scale-female-face-mask.png",
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
