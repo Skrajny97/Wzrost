@@ -272,6 +272,24 @@ describe('Drużyna through the API', () => {
     assert.deepEqual((await activities()).map((row) => row.name), ['Druh']);
   });
 
+  // The code review (10.12.2026): the call back lost the boon the trip took.
+  test("a trip called back gives back the party event's boon it took, beside one given meanwhile", async () => {
+    await party('Druh');
+    const boon = async () => (await (await sql("SELECT party_boon FROM characters WHERE name = 'Lider'")).first()).party_boon;
+    await (await sql(`UPDATE characters SET party_boon = '{"haste":0.1,"xp":0.1}' WHERE name = 'Lider'`)).run();
+    assert.equal((await as('lider', 'POST', '/api/party/hunt', { areaId: 'mossy-boulders', minutes: 30 })).status, 201);
+    assert.equal(await boon(), null);
+    assert.deepEqual((await activities()).find((row) => row.name === 'Lider').options.party.boon, { haste: 0.1, xp: 0.1 });
+    // A boon given meanwhile keeps what it names.
+    await (await sql(`UPDATE characters SET party_boon = '{"xp":0.2}' WHERE name = 'Lider'`)).run();
+    assert.equal((await as('lider', 'POST', '/api/hunts/cancel')).status, 200);
+    assert.deepEqual(JSON.parse(await boon()), { haste: 0.1, xp: 0.2 });
+    // A call back of a trip without one leaves the boon waiting as it is.
+    assert.equal((await as('lider', 'POST', '/api/hunts', { areaId: 'mossy-boulders', minutes: 30 })).status, 201);
+    assert.equal((await as('lider', 'POST', '/api/hunts/cancel')).status, 200);
+    assert.deepEqual(JSON.parse(await boon()), { haste: 0.1, xp: 0.2 });
+  });
+
   test('a member leaves when it wants, a founder who leaves passes its role, and a party nobody is in goes', async () => {
     await player('trzeci', 'Trzeci');
     await party('Druh', 'Trzeci');

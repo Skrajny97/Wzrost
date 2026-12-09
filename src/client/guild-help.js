@@ -204,9 +204,11 @@ export function guildHelpCard() {
     );
   }
 
-  // The times left move on between answers.
+  // The times left move on between answers, while the card is on the
+  // screen (a card whose help never loaded stops too: the code review,
+  // 10.12.2026).
   const timer = setInterval(() => {
-    if (!card.isConnected && view) {
+    if (!card.isConnected) {
       clearInterval(timer);
       return;
     }
@@ -242,9 +244,19 @@ export function guildHelpStrip() {
   const strip = h('div', { class: 'guild-help-strip', role: 'status' });
   let answer = null;
   let answerTimer = null;
+  // While the help goes, the strip's fresh button (drawn anew by the chat's
+  // news) stands disabled too (the code review, 10.12.2026).
+  let busy = false;
 
   async function helpAll() {
-    const result = await call('POST', '/api/guild/help/all');
+    if (busy) return;
+    busy = true;
+    let result;
+    try {
+      result = await call('POST', '/api/guild/help/all');
+    } finally {
+      busy = false;
+    }
     answer = result.text;
     render();
     checkGuildTodo({ now: true });
@@ -280,6 +292,7 @@ export function guildHelpStrip() {
         type: 'button',
         class: 'button button--system button--small guild-help-strip-button',
         text: words.all,
+        disabled: busy,
         onClick: (event) => withButton(event.currentTarget, helpAll),
       }),
     );

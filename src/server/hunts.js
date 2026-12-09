@@ -987,9 +987,10 @@ export async function eatDish(context) {
   return json({ character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
 
-// Calling the character back early gives nothing and costs nothing, but an
-// exploration whose faint its news have told (1581 A) no longer comes back
-// so. A brewing keeps the potions done and an order in the Warsztat the
+// Calling the character back early gives nothing and costs nothing (the
+// boon of a party event it set out with waits for the next trip again), but
+// an exploration whose faint its news have told (1581 A) no longer comes
+// back so. A brewing keeps the potions done and an order in the Warsztat the
 // items done, with their report (brewing.js, workshop.js). The
 // strengthening potions lose none of their fights: they go only with a
 // report claimed.
@@ -1052,6 +1053,12 @@ export async function cancelHunt(context) {
             .prepare(`UPDATE characters SET meal = ?${dishBack ? ', pantry = json_set(pantry, ?, COALESCE(json_extract(pantry, ?), 0) + ?)' : ''}, version = version + 1 WHERE id = ?`)
             .bind(mealBack.before ? JSON.stringify(mealBack.before) : null, ...(dishBack ? [dishBack, dishBack, dishesBack] : []), player.row.id),
         ]
+      : []),
+    // The boon of a party event the trip took (parties.js: setOut) waits for
+    // the next trip again; one given meanwhile keeps what it names
+    // (party-events.js). Lost before (the code review, 10.12.2026).
+    ...(options.party?.boon && typeof options.party.boon === 'object'
+      ? [db.prepare("UPDATE characters SET party_boon = json_patch(?, COALESCE(party_boon, '{}')) WHERE id = ?").bind(JSON.stringify(options.party.boon), player.row.id)]
       : []),
   ]);
   return json({ character: characterView(await loadPlayer(db, session.userId), context.now) });

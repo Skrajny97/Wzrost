@@ -78,8 +78,9 @@ export async function moveGiftRewards(env, now, moves = content().giftMoves ?? [
 // return of content.giftReturns not made yet puts its item back into the bag
 // of the character whose name has the key (looseKey), by the author's word
 // (19.11.2026: „Tę kapę identyczną zwróć graczowi”). The return is written
-// to gift_returns_done right after, so it is made once; a return whose
-// character is not found waits. Returns the returns made. The tests pass
+// to gift_returns_done in the same batch, so it is made once even when a run
+// stops halfway (the code review, 10.12.2026); a return whose character is
+// not found waits. Returns the returns made. The tests pass
 // returns of their own.
 export async function returnGiftItems(env, now, returns = content().giftReturns ?? []) {
   if (returns.length === 0 || new Date(now).getUTCMinutes() % 10 !== 0) return 0;
@@ -94,11 +95,11 @@ export async function returnGiftItems(env, now, returns = content().giftReturns 
     const found = keyed.filter((each) => each.key === one.character);
     if (found.length !== 1) continue;
     const [character] = found;
-    const [inserted] = await db.batch([
-      db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?) RETURNING id').bind(character.id, JSON.stringify(one.item), now),
+    await db.batch([
+      db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(character.id, JSON.stringify(one.item), now),
+      db.prepare('INSERT INTO gift_returns_done (id, done_at, character_id, item_id) VALUES (?, ?, ?, last_insert_rowid())').bind(one.id, now, character.id),
       db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(character.id),
     ]);
-    await db.prepare('INSERT INTO gift_returns_done (id, done_at, character_id, item_id) VALUES (?, ?, ?, ?)').bind(one.id, now, character.id, inserted.results[0]?.id ?? null).run();
     returned += 1;
   }
   return returned;

@@ -119,6 +119,18 @@ describe('the World Boss through the API', () => {
     assert.equal((await view('lowczyni')).attacks.left, rules.attacksPerDay - 1);
   });
 
+  // The code review (10.12.2026): a request still of the day gone, once the
+  // next day's attack is written, wrote its day back, and the new day's
+  // count began anew.
+  test("a request of the day gone, after the next day's attack, has no attack left and keeps the new day's count", async () => {
+    assert.equal((await attack('lowczyni')).status, 200);
+    await run("UPDATE world_boss_fighters SET day = '2999-01-01', day_hits = 1");
+    const late = await attack('lowczyni');
+    assert.equal(late.status, 409);
+    assert.equal(late.data.error.code, 'no_attacks');
+    assert.deepEqual({ ...(await first('SELECT day, day_hits, hits FROM world_boss_fighters')) }, { day: '2999-01-01', day_hits: 1, hits: 1 });
+  });
+
   test('the band is written down with the first attack and kept for the period; before it, the band follows the levels', async () => {
     assert.equal((await attack('lowczyni')).status, 200);
     // Both go up to the next band in the period.

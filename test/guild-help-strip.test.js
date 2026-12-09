@@ -128,3 +128,44 @@ test('nothing shows outside a guild or before the Społeczność', async () => {
   assert.equal(early.hidden, true);
   early.stop();
 });
+
+// The code review (10.12.2026): the chat's news drew the strip anew while
+// the help went, and a tap on its fresh button sent it a second time.
+test('while the help goes, the strip drawn anew has its button disabled and sends no second one', async () => {
+  waiting = 4;
+  inGuild = true;
+  play(['community']);
+  const strip = help.guildHelpStrip();
+  await chat.checkChat({ now: true });
+  await settled();
+  assert.equal(strip.hidden, false);
+  const plain = globalThis.fetch;
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  globalThis.fetch = async (path, options) => {
+    if (path === '/api/guild/help/all') await held;
+    return plain(path, options);
+  };
+  sent = [];
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    find(strip, 'guild-help-strip-button').click();
+    await flush();
+    // The news of the chat draws the strip anew meanwhile.
+    await chat.checkGuildTodo({ now: true });
+    await flush();
+    const fresh = find(strip, 'guild-help-strip-button');
+    assert.equal(fresh.getAttribute('disabled'), '');
+    fresh.click();
+    await flush();
+    release();
+    await flush();
+    assert.equal(sent.filter((one) => one.path === '/api/guild/help/all').length, 1);
+    assert.equal(find(strip, 'guild-help-strip-text').textContent, ANSWER);
+    mock.timers.tick(6000);
+  } finally {
+    mock.timers.reset();
+    globalThis.fetch = plain;
+  }
+  strip.stop();
+});

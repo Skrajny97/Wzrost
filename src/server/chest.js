@@ -198,7 +198,10 @@ export async function putInChest(context) {
 }
 
 // POST /api/chest/take { id }: an item from the chest into the bag, while the
-// bag has room; one the character put in itself comes back as it was.
+// bag has room; one the character put in itself comes back as it was. The
+// room counted holds only while the character is as read, as at
+// takeManyFromChest (the code review, 10.12.2026: two takes at once filled
+// the bag past its places).
 export async function takeFromChest(context) {
   const { session, player } = await requirePlayer(context);
   requireOpen(player.row);
@@ -209,17 +212,27 @@ export async function takeFromChest(context) {
   if (bagPlaces(player) >= bagCapacity(campLevels(player.buildings, context.now, content()), content())) {
     throw new ApiError(409, 'bag_full', 'Plecak jest pełny. Zrób w nim miejsce, żeby wyjąć przedmiot.');
   }
-  await db.batch([
-    db
-      .prepare(
-        `INSERT INTO items (character_id, slot, data, created_at)
-         SELECT ?, NULL, CASE WHEN character_id = ? THEN data ELSE json_set(data, '$.chest', 1) END, created_at FROM chest_items WHERE id = ? AND user_id = ?`,
-      )
-      .bind(player.row.id, player.row.id, stored.id, session.userId),
-    db.prepare('DELETE FROM chest_items WHERE id = ? AND user_id = ?').bind(stored.id, session.userId),
-    // The version moves with the bag, as at "Włóż".
-    db.prepare('UPDATE characters SET version = version + 1 WHERE id = ? AND changes() = 1').bind(player.row.id),
-  ]);
+  await atomically(
+    db,
+    [
+      assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND EXISTS (SELECT 1 FROM chest_items WHERE id = ? AND user_id = ?)', [
+        player.row.id,
+        player.row.version,
+        stored.id,
+        session.userId,
+      ]),
+      db
+        .prepare(
+          `INSERT INTO items (character_id, slot, data, created_at)
+           SELECT ?, NULL, CASE WHEN character_id = ? THEN data ELSE json_set(data, '$.chest', 1) END, created_at FROM chest_items WHERE id = ? AND user_id = ?`,
+        )
+        .bind(player.row.id, player.row.id, stored.id, session.userId),
+      db.prepare('DELETE FROM chest_items WHERE id = ? AND user_id = ?').bind(stored.id, session.userId),
+      // The version moves with the bag, as at "Włóż".
+      db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(player.row.id),
+    ],
+    changed,
+  );
   return answer(context, session);
 }
 

@@ -110,6 +110,27 @@ export function worldBossCard({ onView } = {}) {
   // The words of the last attack: what it took off the bar, and the fall.
   const attackText = (attack, texts) => [filled(texts.lastAttack, { damage: formatNumber(attack.damage) }), attack.fell && texts.fell].filter(Boolean).join(' ');
 
+  // One attack or one series at a time: while they go, the card's attack
+  // buttons stand disabled, those still on it put back as they were after
+  // (the code review, 10.12.2026: a tap on "Atakuj" during „Atakuj N razy”
+  // sent one more beside them). A fresh view draws its own.
+  let attacking = false;
+  async function alone(work) {
+    if (attacking) return;
+    attacking = true;
+    const buttons = [...card.querySelectorAll('.world-boss-attack, .world-boss-bulk')];
+    const before = buttons.map((button) => button.disabled);
+    for (const button of buttons) button.disabled = true;
+    try {
+      await work();
+    } finally {
+      attacking = false;
+      buttons.forEach((button, index) => {
+        if (button.isConnected) button.disabled = before[index];
+      });
+    }
+  }
+
   async function attack() {
     const answer = await call('POST', '/api/world-boss/attack');
     last = answer.attack;
@@ -287,7 +308,7 @@ export function worldBossCard({ onView } = {}) {
         class: 'button button--system world-boss-attack',
         text: texts.attack,
         disabled,
-        onClick: (event) => withButton(event.currentTarget, attack),
+        onClick: (event) => withButton(event.currentTarget, () => alone(attack)),
       }),
       attacks.left >= 2 &&
         h('button', {
@@ -295,7 +316,7 @@ export function worldBossCard({ onView } = {}) {
           class: 'button button--world world-boss-bulk',
           'data-guide': 'world-boss-bulk',
           text: t('Atakuj {count} razy', { count: attacks.left }),
-          onClick: (event) => withButton(event.currentTarget, attackMany),
+          onClick: (event) => withButton(event.currentTarget, () => alone(attackMany)),
         }),
     ];
   }

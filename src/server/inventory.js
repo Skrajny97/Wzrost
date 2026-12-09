@@ -171,8 +171,17 @@ export async function equipItem(context) {
   // The character's version moves with what it wears (the code review,
   // 12.11.2026): a batch of another request that counts on the worn items
   // as read (an item of a win put on in a slot seen empty, towers.js and
-  // hunts.js) then asks for a retry instead of breaking.
-  await db.batch([
+  // hunts.js) then asks for a retry instead of breaking. And the swap holds
+  // only while the character is as read and the item still in its bag (the
+  // code review, 10.12.2026: an item put up on the Targowisko meanwhile left
+  // the slot empty and the bag past its places).
+  await atomically(db, [
+    assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND EXISTS (SELECT 1 FROM items WHERE id = ? AND character_id = ? AND slot IS NULL)', [
+      player.row.id,
+      player.row.version,
+      item.id,
+      player.row.id,
+    ]),
     db.prepare('UPDATE items SET slot = NULL WHERE character_id = ? AND slot = ?').bind(player.row.id, item.slot),
     db.prepare('UPDATE items SET slot = ? WHERE id = ? AND character_id = ?').bind(item.slot, item.id, player.row.id),
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(player.row.id),
@@ -191,7 +200,10 @@ export async function unequipItem(context) {
     throw new ApiError(409, 'bag_full', 'Plecak jest pełny.');
   }
   const db = context.env.DB;
-  await db.batch([
+  // Only as the bag was counted (the code review, 10.12.2026: two at once
+  // filled it past its places).
+  await atomically(db, [
+    sameVersion(db, player.row),
     db.prepare('UPDATE items SET slot = NULL WHERE id = ? AND character_id = ?').bind(item.id, player.row.id),
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(player.row.id),
   ]);

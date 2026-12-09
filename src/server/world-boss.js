@@ -32,6 +32,7 @@ import {
   gearKey,
   isUnlocked,
   itemName,
+  laterPeriod,
   materialsText,
   materialView,
   questPeriod,
@@ -327,7 +328,10 @@ export async function attackWorldBoss(context) {
   const { fighter, boss, band } = await standingOf(db, row, now);
   if (boss.hp <= 0) throw new ApiError(409, 'fallen', errors().fallen);
   const perDay = rules().attacksPerDay;
-  if (fighter && fighter.day === day && fighter.day_hits >= perDay) throw new ApiError(409, 'no_attacks', errors().noAttacks);
+  // A request still of the day gone, once the next day's attack is written
+  // (laterPeriod in quests.js), has none left: else it wrote its day back
+  // and the new day's count began anew (the code review, 10.12.2026).
+  if (fighter && (laterPeriod(fighter.day, day) || (fighter.day === day && fighter.day_hits >= perDay))) throw new ApiError(409, 'no_attacks', errors().noAttacks);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const fight = worldBossFight(
     {
@@ -349,7 +353,7 @@ export async function attackWorldBoss(context) {
       // The character's period with this boss, from its first attack.
       db.prepare('INSERT OR IGNORE INTO world_boss_fighters (week, character_id, boss_id, day, created_at) VALUES (?, ?, ?, ?, ?)').bind(current.key, row.id, boss.id, day, now),
       assertion(db, '(SELECT boss_id FROM world_boss_fighters WHERE week = ? AND character_id = ?) = ?', [current.key, row.id, boss.id]),
-      assertion(db, '(SELECT CASE WHEN day = ? THEN day_hits ELSE 0 END FROM world_boss_fighters WHERE week = ? AND character_id = ?) < ?', [day, current.key, row.id, perDay]),
+      assertion(db, '(SELECT CASE WHEN day = ? THEN day_hits WHEN day > ? THEN ? ELSE 0 END FROM world_boss_fighters WHERE week = ? AND character_id = ?) < ?', [day, day, perDay, current.key, row.id, perDay]),
       db.prepare('SELECT hp FROM world_bosses WHERE id = ?').bind(boss.id),
       // The hit reads the HP before the bar goes down below.
       db
