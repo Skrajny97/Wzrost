@@ -1,0 +1,23 @@
+{
+  "id": "dragon-scale-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "young man warrior in dragon scale armour, tall adult hero with realistic proportions and a small head, fierce and confident, short brown hair, standing in the middle of the image, full body figure from the top of the head to the feet, empty space above the head and below the feet, armour of overlapping emerald green dragon scales with polished bronze plates on the chest, shoulders and knees, a bronze helmet shaped like a horned dragon head with glowing amber eyes, worn high so the whole face shows under the dragon jaw, a long deep green cape shaped like a torn dragon wing, holding a long spear whose blade is a huge curved dragon fang, epic and fierce, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-winter-warrior-male.png",
+      "usage": "the same body proportions, height, small head size and pixel art style as this character, not his silver armour, red cape or shield"
+    },
+    {
+      "path": "src/client/art/portraits/warrior-male.png",
+      "usage": "the same face and short brown hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

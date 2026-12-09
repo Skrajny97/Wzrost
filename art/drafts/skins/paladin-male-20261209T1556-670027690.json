@@ -1,0 +1,23 @@
+{
+  "id": "paladin-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "young man paladin in shining holy plate armour, tall adult hero with realistic proportions and a small head, calm and resolute, short dark hair, no helmet, standing in the middle of the image, full body figure from the top of the head to the feet, empty space above the head and below the feet, heavy ornate plate armour enamelled deep sapphire blue with polished gold trim and engraved gold filigree, big rounded gold-rimmed pauldrons, a long white tabard with a golden radiant star emblem hanging down the front, a long white cape lined with sapphire blue falling behind him, holding a big golden warhammer whose head glows with warm holy light in one hand and a tall kite shield with a golden radiant star in the other, a faint golden holy light around him, epic and noble, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-perun-male.png",
+      "usage": "the same body proportions, height, small head size and pixel art style as this character, not his dark armour, horned helmet or round shield"
+    },
+    {
+      "path": "src/client/art/portraits/cleric-male.png",
+      "usage": "the same face and short dark hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
