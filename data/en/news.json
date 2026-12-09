@@ -2012,6 +2012,10 @@
     "0.6.81": {
       "title": "Version 0.6.81",
       "body": "- The Dormouse now sits on the ground at your character's feet on the portrait. In the System Shop it costs 1000 System Points."
+    },
+    "0.6.82": {
+      "title": "Version 0.6.82",
+      "body": "- Four forms are stronger: the Healer, the King of Navia, the Demiurge and the Winter Incarnate. A Miracle gets the fallen back up with more HP, the Mist of Navia and the Beginning of the World deal more damage, and the Cloak of Winter slows foes more. These skills are stronger everywhere: in the Arena, on expeditions and in the Towers."
     }
   }
 }

@@ -580,13 +580,13 @@ describe('the fourth forms against the third forms (tools/class-balance-sim.mjs,
     // quarters again. Since 0.6.79 magic strikes no harder in the duels
     // (the author, 9.12.2026: „Ale magia miała nie uderzać mocniej na
     // Arenie, bo magowie są za silni teraz”): the forms over the top got
-    // weaker, and the Król Nawii stays under a quarter at level 260 (24%,
-    // DECISIONS.md, 0.6.79).
-    const floor = { 'navia-king': 0.2 };
+    // weaker, and the Król Nawii won under a quarter at level 260 (24%).
+    // Since 0.6.82 its Mgła Nawii strikes harder and it wins about a third
+    // (1590 B, 9.12.2026, DECISIONS.md).
     for (const level of [260, 300]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, tuned(content));
       assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-      for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= (floor[id] ?? 0.25) && share <= 0.75, `level ${level}: ${id} wins ${share}`);
+      for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.25 && share <= 0.75, `level ${level}: ${id} wins ${share}`);
       assert.ok(result.median >= 16 && result.median <= 40, `level ${level}: median ${result.median} moves`);
       // The judge ends more duels since the tempo of 1495 A, as in
       // test/pvp-arena.test.js: at most a fifth.

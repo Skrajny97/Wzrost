@@ -3384,6 +3384,29 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Cztery formy mocniejsze własnymi umiejętnościami (1590 B, 9.12.2026, od 0.6.82)
+
+Autor wybrał na stronie ocen 9.12.2026 wariant B pytania 1590: „Podnoszę tylko te cztery formy, ich własnymi umiejętnościami, do około 32–35%. Magii w ogóle nie wzmacniam. Te umiejętności będą wtedy mocniejsze także na wyprawach i w Wieżach.” To rozstrzyga punkt 4 sekcji „Magia w pojedynkach bez wzmocnienia”.
+
+1. **Umiejętności.** Każda z czterech form ma mocniejszą jedną swoją umiejętność, na każdym jej poziomie tym samym mnożnikiem:
+   - Uzdrowiciel, Cud ×1,25: powalony wstaje z 25–62,5% maks. HP zamiast 20–50%.
+   - Król Nawii, Mgła Nawii ×1,35: trucizna za 174–335% obrażeń zamiast 129–248%, zatrucie po 27,9–53,5% zamiast 20,7–39,6% na ruch.
+   - Demiurg, Początek świata ×1,13: wszyscy wrogowie za 306–673% obrażeń zamiast 271–596%, jeden wróg za 374–823% zamiast 331–729%.
+   - Wcielenie Zimy, Płaszcz zimy ×1,35: wróg, który uderzy w tarczę, zwalnia o 33,75–67,5% zamiast 25–50%.
+
+   Mnożniki są dobrane tak, żeby najsłabszy poziom każdej z tych form na Arenie wynosił około 32–35%. Magia, Odporność na magię i tempo pojedynków zostają bez zmian.
+2. **Arena** (udział wygranych pojedynków, `tools/pvp-arena-sim.mjs`, 4 ziarna, przed → po):
+   - Uzdrowiciel na 50. poziomie: 27,6% → 32,0%.
+   - Król Nawii wśród czwartych form na 260. poziomie: 25,0% → 33,5%, na 300.: 34,1% → 45,5%. Z innymi klasami na 300. poziomie: 33,6% → 44,2%.
+   - Demiurg na 400. poziomie: 30,6% → 39,2%, na 500.: 29,3% → 34,2%. Wśród piątych form na 350.: 30,2% → 36,1%, na 380.: 33,6% → 38,0%.
+   - Wcielenie Zimy na 400. poziomie: 33,4% → 46,3%, na 500.: 22,6% → 33,2%. Wśród piątych form na 350.: 27,6% → 37,0%, na 380.: 32,6% → 41,1%.
+   - Najsłabsze z pozostałych form tracą trochę: Syn Peruna na 400. poziomie 30,3% → 28,5% (wśród piątych form na 380.: 31,1% → 29,9%), Miecz Niebios wśród piątych form na 380. poziomie 32,8% → 30,5%, Cesarz Nawii na 400. poziomie 33,0% → 31,8%. Testy liczą jedno ziarno: tam Syn Peruna ma na 400. poziomie 34,4%, a każda forma mieści się w 30–70% (czwarte i piąte formy w 25–75%).
+   - Mediana pojedynku (35–38 ruchów) i udział sędziego (najwyżej 17,5%) prawie bez zmian.
+3. **Wieże** (Wieża Solo, najwyższe piętro realistycznego gracza z `tools/difficulty-sim.mjs`, do 20 prób na piętro, przed → po): Uzdrowiciel na 50. poziomie 9 → 11, Król Nawii na 300. 255 → 255, Demiurg na 400. 281 → 286 i na 500. 286 → 349, Wcielenie Zimy na 400. 399 → 399 i na 500. 435 → 441.
+4. **Poza Areną.** Te same umiejętności działają na wyprawach, w Labiryncie, przeciw Bestii Gildii i Postrachowi Krainy, więc te cztery formy są mocniejsze także tam.
+5. **Testy.** `test/pvp-arena.test.js` i `test/fourth-evolution.test.js` nie mają już niższych progów z 0.6.79: każda forma wygrywa 30–70% pojedynków z innymi klasami, a czwarte formy 25–75%.
+6. **Pliki.** `data/evolutions.json`. Opisy umiejętności biorą liczby z danych, więc pokazują nowe wartości same.
+
 ## Chowaniec Popielica (1591, 9.12.2026, od 0.6.80)
 
 Autor przyjął 1591 na stronie ocen 9.12.2026, a 1592 odrzucił: „Za mało się rusza ten mchowiec, mógłby skakać na przykład po ekranie”.
@@ -3407,7 +3430,7 @@ Autor, 9.12.2026: „Ale magia miała nie uderzać mocniej na Arenie, bo magowie
    - Ojciec Puszczy: odnowa many 7% → 6,5% na ruch, a przywołańce zadają o 45% więcej obrażeń zamiast o 50% (Pradruid: 6% i 40%). Na 400. poziomie 71,3% → 67,4%, Wieża 355 → 359. Z odnową 6% wygrywałby na Arenie 64%, ale na czterogodzinnych wyprawach 345. poziomu kończyłby z 89% HP, a Pradruid z 95%, czego pilnuje test piątej ewolucji. Z 6,5% kończy z 94% i zabija o 7% szybciej. Mniej HP przywołańców nie pomaga: na wyprawach nic nie zmienia, a na Arenie prawie nic.
    - Bóg Łowów, Zew tura ×0,8: Tur ma mniej HP, bije i szarżuje słabiej. Wśród piątych form na 350. poziomie 77,1% → 73,3%, na 500. poziomie 69,1%, Wieża 357 → 352. Zew tura nie wyrasta z innej umiejętności.
 3. **Pojedynki na wysokich poziomach.** Bez wzmocnienia pojedynki od 200. poziomu trwały dłużej: mediana 41 ruchów na 200. poziomie i 43 na 500., a sędzia rozstrzygał 19,9% pojedynków na 300. poziomie i 21,1% na 500. Test dopuszcza medianę 22–40 ruchów i najwyżej 20% pojedynków u sędziego. Tempo (`arena.duel.tempo`, ile razy więcej HP mają w pojedynku obie strony; zasady Areny podają je dla poziomu gracza) jest więc niższe: na 200. poziomie 4,63 → 4,26, na 250. 5,7 → 5,42, na 300. 7,13 → 6,77, na 400. 7,84 → 7,53, a na 500. 8,55 → 7,7. Mediana to teraz 35 ruchów na 50. i 100. poziomie, 38 na 200. i 300., a 39 na 400. i 500. Sędzia rozstrzyga najwyżej 17,7% pojedynków.
-4. **Formy poniżej 30%.** Bez wzmocnienia cztery formy, które walczą magią albo leczą, wygrywają mniej, niż pozwala dolna granica testów: Uzdrowiciel na 50. poziomie 28,1%, Demiurg na 400. i 500. poziomie 29,2%, Wcielenie Zimy na 500. 22,6%, a wśród czwartych form na 260. poziomie Król Nawii 24,5% (granica 25%). Autor uznał magów za zbyt silnych, więc te formy zostają bez zmian. Testy mają dla nich na razie niższe progi: Uzdrowiciel i Demiurg 25%, Wcielenie Zimy i Król Nawii 20%. Pytanie 1590 na stronie ocen: zostawić tak (A) albo podnieść tylko te formy ich własnymi umiejętnościami, bez wzmacniania magii (B).
+4. **Formy poniżej 30%.** Bez wzmocnienia cztery formy, które walczą magią albo leczą, wygrywają mniej, niż pozwala dolna granica testów: Uzdrowiciel na 50. poziomie 28,1%, Demiurg na 400. i 500. poziomie 29,2%, Wcielenie Zimy na 500. 22,6%, a wśród czwartych form na 260. poziomie Król Nawii 24,5% (granica 25%). Autor uznał magów za zbyt silnych, więc te formy zostają bez zmian. Testy mają dla nich na razie niższe progi: Uzdrowiciel i Demiurg 25%, Wcielenie Zimy i Król Nawii 20%. Pytanie 1590 na stronie ocen: zostawić tak (A) albo podnieść tylko te formy ich własnymi umiejętnościami, bez wzmacniania magii (B). Autor wybrał B (od 0.6.82, sekcja „Cztery formy mocniejsze własnymi umiejętnościami”).
 5. **Udział klas.** Udział wygranych z innymi klasami (Wojownik, Łucznik, Mag, Kleryk, Cień) ze wzmocnieniem (0.6.78) → bez niego (0.6.79):
    - 50. poziom: 44/61/44/46/55 → 56/61/35/35/62.
    - 100.: 51/53/53/45/47 → 62/53/45/38/51.

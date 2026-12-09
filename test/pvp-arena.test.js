@@ -274,14 +274,15 @@ describe("the Arena's rules", () => {
     // numbers (DECISIONS.md, 1588 B) and the band is 30–70% again.
     // Since 0.6.79 magic strikes no harder in the duels than anywhere (the
     // author, 9.12.2026: „Ale magia miała nie uderzać mocniej na Arenie, bo
-    // magowie są za silni teraz”): the forms over 70% got weaker, and those
-    // that win less than 30% without it stay so (DECISIONS.md, 0.6.79): the
-    // Uzdrowiciel at level 50 (28%), the Demiurg at 400 and 500 (29%) and
-    // the Wcielenie Zimy at 500 (23%).
-    const floor = { healer: 0.25, demiurge: 0.25, 'winter-incarnate': 0.2 };
+    // magowie są za silni teraz”): the forms over 70% got weaker. Four forms
+    // won less than 30% after it, the Uzdrowiciel at level 50 (28%), the
+    // Demiurg at 400 and 500 (29%) and the Wcielenie Zimy at 500 (23%), and
+    // the Król Nawii at 260 (test/fourth-evolution.test.js); since 0.6.82
+    // their own skills are stronger and they win about a third (1590 B,
+    // 9.12.2026: no magic made stronger, DECISIONS.md).
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      for (const [form, share] of Object.entries(paths)) assert.ok(share >= (floor[form] ?? 0.3) && share <= 0.7, `level ${level}: ${form} wins ${share}`);
+      for (const [form, share] of Object.entries(paths)) assert.ok(share >= 0.3 && share <= 0.7, `level ${level}: ${form} wins ${share}`);
     }
   });
 
