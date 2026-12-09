@@ -32,7 +32,7 @@ const clean = (text) =>
     .replace(/\b(sk|rk|pk|whsec)_[A-Za-z0-9_*]+/g, '[key]')
     .replace(/[^\s@]+@[^\s@]+/g, '[e-mail]')
     .replace(/\d{6,}/g, '[number]')
-    .slice(0, 400);
+    .slice(0, 1200);
 const errorOf = (answer) => {
   const error = answer?.error ?? {};
   return ['type', 'code', 'decline_code', 'param'].map((field) => error[field] && `${field} ${error[field]}`).filter(Boolean).concat(`"${clean(error.message)}"`).join(', ');

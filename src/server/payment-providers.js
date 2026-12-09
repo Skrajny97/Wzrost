@@ -367,7 +367,12 @@ export const stripeGateway = {
   // left Stripe's page without paying). The address for the receipt the
   // player gives on Stripe's page: the game sends Stripe none of its own.
   // Valid as long as Stripe keeps a session open (a day), as an order waits.
-  // The same order asked twice (the key) makes one session.
+  // The same order asked twice (the key) makes one session. Managed Payments
+  // off: Stripe turns it on by default for new accounts, and with it Stripe
+  // itself would sell (its "merchant of record") and refuses a line without
+  // a product tax code, which ended the author's first test purchase on
+  // 9.12.2026 with "Bramka płatności nie przyjęła zamówienia"; the seller is
+  // the author, as the Regulamin zakupu says (/zakupy).
   async create({ env, orderId, amount, currency, title, origin, lang }, fetcher = fetch) {
     const fields = [
       ['mode', 'payment'],
@@ -382,6 +387,7 @@ export const stripeGateway = {
       ['cancel_url', `${origin}/api/payments/return?przerwana=1`],
       ['locale', lang === 'en' ? 'en' : 'pl'],
       ['submit_type', 'pay'],
+      ['managed_payments[enabled]', 'false'],
     ];
     let reply;
     try {

@@ -169,6 +169,8 @@ describe('payments on the game\'s page, through Stripe', () => {
     assert.match(made.form.success_url, /\/api\/payments\/return$/);
     assert.match(made.form.cancel_url, /\/api\/payments\/return\?przerwana=1$/);
     assert.equal(made.form.locale, 'pl');
+    // The author sells, not Stripe (Managed Payments off).
+    assert.equal(made.form['managed_payments[enabled]'], 'false');
     // The address for the receipt the player gives on Stripe's page.
     assert.equal(made.form.customer_email, undefined);
     const row = await purchase(data.orderId);
