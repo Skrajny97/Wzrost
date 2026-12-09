@@ -4065,12 +4065,6 @@ img.area-art {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .area-tile--sign .area-circle {
-    animation: none;
-  }
-}
-
 .area-badge--sign,
 .chip--sign {
   border-color: rgba(143, 227, 239, 0.8);
@@ -9066,7 +9060,8 @@ a.camp-level-button {
 .calm .guide-ring--nudge,
 .calm .guide-note .sprite--narrator,
 .calm .quest-chest--ready .quest-chest-art,
-.calm .reorder-ghost {
+.calm .reorder-ghost,
+.calm .area-tile--sign .area-circle {
   animation: none;
 }
 
