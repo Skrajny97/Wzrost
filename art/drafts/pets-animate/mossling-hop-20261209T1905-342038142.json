@@ -1,0 +1,15 @@
+{
+  "id": "mossling-hop",
+  "payload": {
+    "first_frame": "art/references/pets/mossling-hop.png",
+    "action": "hopping in place in a smooth seamless loop, seen from the side and facing right: crouching low on its two twig legs, springing high up into the air with the twig legs tucked under the round moss body, and landing softly back on the same spot, the moss body stretching a little as it springs up and squashing a little as it lands, the small dark eye open and the same in every frame, the green leaf on top lying in the same place in every frame and only bouncing a little, the tiny twig fingers keeping their shape",
+    "frame_count": 8,
+    "seed": 342038142,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "frames": 9
+}
