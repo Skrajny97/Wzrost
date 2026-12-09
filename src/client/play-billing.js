@@ -10,6 +10,35 @@ import { call } from './state.js';
 
 export const PLAY_METHOD = 'https://play.google.com/billing';
 
+// Whether the page runs in the app from the Sklep Play. Google Play's rules
+// let the app sell only through Google Play and never point to another way
+// of paying, so there the game's page hides its own purchase on Stripe's
+// page (1589 B; screens/shop-points.js). The app opens the game with its
+// package as the referrer, which a reload of the page loses, so the tab
+// keeps it (sessionStorage; the app's tabs are its own); an Android page in
+// a window of its own is taken as the app too, as is one with Google Play
+// Billing (playBilling).
+const PLAY_APP_KEY = 'insight-play-app';
+export function inPlayApp() {
+  const fromApp = String(globalThis.document?.referrer ?? '').startsWith('android-app://com.insightrpg.app');
+  try {
+    if (fromApp) sessionStorage.setItem(PLAY_APP_KEY, '1');
+    else if (sessionStorage.getItem(PLAY_APP_KEY) === '1') return true;
+  } catch {}
+  if (fromApp) return true;
+  const android = /Android/i.test(String(globalThis.navigator?.userAgent ?? ''));
+  const media = (query) => typeof globalThis.window?.matchMedia === 'function' && globalThis.window.matchMedia(query).matches;
+  return android && (media('(display-mode: standalone)') || media('(display-mode: fullscreen)') || media('(display-mode: minimal-ui)'));
+}
+// As the page loads, while the referrer still says it.
+inPlayApp();
+
+// Whether the purchase on Stripe's page may be offered here: not in the app
+// from the Sklep Play (inPlayApp), nor where Google Play Billing is.
+export async function webPurchaseHere() {
+  return !inPlayApp() && (await playBilling()) === null;
+}
+
 // The Digital Goods service, or null outside the app (asked once). Asking
 // for it throws where it is not there, so a throw is a null too.
 let service = null;

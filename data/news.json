@@ -2500,6 +2500,11 @@
       "id": "0.6.77",
       "title": "Wersja 0.6.77",
       "body": "- Części zbroi dają teraz własną Odporność na magię: Szata i Komża połowę swojego Pancerza, Kurtka, Kaptur, Kapuza, Rękawice i Buty ćwierć, a Kolczuga, Hełm i Tarcza jedną ósmą. Widać ją na karcie przedmiotu, pod Pancerzem.\n- Mają ją od razu wszystkie przedmioty, także te, które już masz. Kowadło, gwiazdki u Zaklinaczki i kamień podnoszą ją razem z Pancerzem.\n- Czary, ciosy z żywiołem i efekty okresowe stworów ranią Cię przez to słabiej: na 100. poziomie średnio o 13%, a od 250. poziomu o mniej więcej jedną piątą.\n- Bestia Gildii i ci bossowie Postrachu Krainy, którzy biją magią, mają za to więcej Życia, więc padają w tym samym tempie co dotąd.\n- Na Arenie, w oblężeniach i w wojnach gildii odporność z przedmiotów ma każdy rywal, więc magia uderza tam mocniej i żadna klasa na tym nie traci. Ile mocniej na Twoim poziomie, piszą zasady Areny."
+    },
+    {
+      "id": "0.6.78",
+      "title": "Wersja 0.6.78",
+      "body": "- Regulamin zakupu Punktów Systemu i Polityka prywatności mówią teraz, kto obsługuje płatność za Punkty Systemu i co gra mu przekazuje. Obie nowe wersje obowiązują od 9 grudnia 2026 r."
     }
   ]
 }

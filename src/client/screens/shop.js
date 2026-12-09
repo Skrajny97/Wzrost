@@ -26,7 +26,7 @@ import { fill, h, icon } from '../dom.js';
 import { formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
-import { playBilling } from '../play-billing.js';
+import { playBilling, webPurchaseHere } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
 import { confirmAction, howItWorks, lockLabel, pageHeading, toast, withButton } from '../ui.js';
@@ -75,9 +75,14 @@ export function mountShop(container, { params }) {
   let side = null;
   if (paymentsOpen === null) {
     // Through Google Play only in the app from the Sklep Play (867 A): a
-    // browser has nothing to buy with (play-billing.js).
+    // browser has nothing to buy with there (play-billing.js); on Stripe's
+    // page only in a browser, never in that app (1589 B).
     call('GET', '/api/payments')
-      .then(async (shop) => shop.provider !== 'google-play' || (await playBilling()) !== null, () => false)
+      .then(
+        async (shop) =>
+          (shop.provider === 'google-play' ? (await playBilling()) !== null : Boolean(shop.provider)) || (Boolean(shop.web) && (await webPurchaseHere())),
+        () => false,
+      )
       .then((open) => {
         paymentsOpen = open;
         if (open && container.isConnected) render();

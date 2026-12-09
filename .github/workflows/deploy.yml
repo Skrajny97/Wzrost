@@ -200,6 +200,16 @@ jobs:
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
         run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" GOOGLE_PLAY_SERVICE_ACCOUNT
+      # The keys of Stripe, the way of paying on the game's page in a browser
+      # (1589 B; src/server/payment-providers.js): the secret key from
+      # Stripe's panel and the signing secret of its webhook, both GitHub
+      # secrets the author adds. That way stays off until both are there.
+      - name: Klucze Stripe
+        shell: bash
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+        run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET
       - name: Wdrożenie Workera
         shell: bash
         run: |

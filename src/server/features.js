@@ -18,7 +18,8 @@
 // first on the test version. The Gildia as a board (GUILD_BOARD "on",
 // guild-board.js; 1348 A) only in local work, for the mock-ups. The payments for Punkty Systemu (payments.js)
 // are only where PAYMENTS names the gateway they go through ("test": the
-// tests' own, signed with PAYMENTS_TEST_SECRET); off everywhere else. The
+// tests' own, signed with PAYMENTS_TEST_SECRET), and on the game's page in a
+// browser also where PAYMENTS_WEB names one; off everywhere else. The
 // env is the same for every request of a deployment, so the switches are
 // read once per request
 // (index.js) and kept here for the rest of the code.
@@ -44,6 +45,8 @@ let guildFx = false;
 let gameFx = false;
 let payments = '';
 let paymentsForAuthors = false;
+let paymentsWeb = '';
+let paymentsWebForAuthors = false;
 let labyrinth = false;
 let cards = false;
 let winterTest = false;
@@ -73,6 +76,8 @@ export function readFeatures(env) {
   gameFx = env.GAME_FX === 'on';
   payments = typeof env.PAYMENTS === 'string' ? env.PAYMENTS.trim() : '';
   paymentsForAuthors = env.PAYMENTS_FOR === 'authors';
+  paymentsWeb = typeof env.PAYMENTS_WEB === 'string' ? env.PAYMENTS_WEB.trim() : '';
+  paymentsWebForAuthors = env.PAYMENTS_WEB_FOR === 'authors';
   labyrinth = env.LABYRINTH === 'on';
   cards = env.CARDS === 'on';
   winterTest = env.WINTER === 'test';
@@ -163,6 +168,13 @@ export const paymentsProvider = () => payments;
 // (author.js), as the first, real purchase is tried before the players get
 // them (the author, 11.11.2026: no test environment).
 export const paymentsOnlyForAuthors = () => paymentsForAuthors;
+// The way of paying on the game's page in a browser (1589 B): the gateway
+// PAYMENTS_WEB names ("stripe"), or '' where there is none. The app from the
+// Sklep Play never offers it (Google Play's rules; screens/shop-points.js).
+export const paymentsWebProvider = () => paymentsWeb;
+// "authors" in PAYMENTS_WEB_FOR: that way only for the author's accounts, as
+// the first real purchase through it is tried.
+export const paymentsWebOnlyForAuthors = () => paymentsWebForAuthors;
 // The Labirynt Systemu and the Rdzeń with its Artefakty (labyrinth.js,
 // core.js; 850–866), only where LABYRINTH is "on": locally and on the test
 // version first. Off, nothing of them shows: not the Labirynt's part of the

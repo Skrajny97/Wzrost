@@ -51,15 +51,23 @@
 // points of the purchases Google voided. A licence tester's purchase
 // (sandbox) gives its points but counts neither to the limits nor to the
 // quarter's revenue.
+//
+// On the game's page in a browser the points are bought also through a
+// second gateway, PAYMENTS_WEB (1589 B: Stripe, by card, BLIK, Apple Pay or
+// Google Pay), never offered in the app from the Sklep Play (Google Play's
+// rules). An order says which way it is paid (`via`), and its purchase keeps
+// its gateway (`provider`): its news, its refund and its closing go through
+// that one. The limits and the quarter count the purchases of both ways.
 
 import rules from '../../data/payments.json' with { type: 'json' };
 import { orderBlock, packOf, quarterAt, quarterBlock, quarterFits, spentLately, withdrawalBlock } from '../engine/index.js';
 import { isAuthor } from './author.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { toHex } from './encoding.js';
-import { paymentsOnlyForAuthors, paymentsProvider } from './features.js';
+import { paymentsOnlyForAuthors, paymentsProvider, paymentsWebOnlyForAuthors, paymentsWebProvider } from './features.js';
 import { consumePurchase, packOfProduct, productOf, productPurchase, serviceAccount, voidedPurchases, voidedStatus } from './google-play.js';
 import { ApiError, json, readJson } from './http.js';
+import { language, t } from './i18n.js';
 import { providerFor } from './payment-providers.js';
 import { requireSession } from './sessions.js';
 
@@ -81,21 +89,42 @@ const notFound = () => new ApiError(404, 'not_found', 'Nie znaleziono.');
 const refuse = (block) => new ApiError(STATUS[block.code] ?? 409, block.code, block.message);
 const newToken = () => toHex(crypto.getRandomValues(new Uint8Array(12)));
 
-// The gateway the payments go through here, or "not found" where they are
-// off or the gateway's keys are missing.
-function requireGateway(env) {
-  const gateway = providerFor(paymentsProvider(), env);
-  if (!gateway) throw notFound();
-  return gateway;
+// A way of paying: the gateway `name` names, { name, gateway } where it is
+// on and has its keys, else null. The main one (PAYMENTS: Google Play, in the
+// app) and the one of the game's page in a browser (PAYMENTS_WEB: Stripe).
+function wayOf(name, env) {
+  const gateway = name ? providerFor(name, env) : null;
+  return gateway ? { name, gateway } : null;
+}
+const mainWay = (env) => wayOf(paymentsProvider(), env);
+const webWay = (env) => wayOf(paymentsWebProvider(), env);
+
+// The gateway a purchase was paid through, for its refund or its closing:
+// null where its keys are gone.
+const gatewayOf = (env, provider) => providerFor(provider, env);
+
+// The ways of paying an account has: each but where it is kept for the
+// author's accounts (PAYMENTS_FOR, PAYMENTS_WEB_FOR "authors", while the
+// first real purchase through it is tried), and the web one also while its
+// keys are Stripe's test ones (test cards pay there).
+function waysFor(env, user) {
+  const author = isAuthor(env, user);
+  const main = mainWay(env);
+  const web = webWay(env);
+  return {
+    main: main && (author || !paymentsOnlyForAuthors()) ? main : null,
+    web: web && (author || (!paymentsWebOnlyForAuthors() && !web.gateway.sandbox?.(env))) ? web : null,
+  };
 }
 
-// The player's purchases, or "not found" for an account that may not buy yet
-// (PAYMENTS_FOR "authors": only the author's accounts, while the first real
-// purchase is tried).
+// The player and the account's ways of paying, or "not found" where there are
+// no payments or the account may not buy yet.
 async function requireBuyer(context) {
+  if (!mainWay(context.env) && !webWay(context.env)) throw notFound();
   const found = await requirePlayer(context);
-  if (paymentsOnlyForAuthors() && !isAuthor(context.env, found.session.user)) throw notFound();
-  return found;
+  const ways = waysFor(context.env, found.session.user);
+  if (!ways.main && !ways.web) throw notFound();
+  return { ...found, ways };
 }
 
 const purchaseOf = (row) => ({ status: row.status, price: row.price, points: row.points, createdAt: row.created_at, paidAt: row.paid_at });
@@ -112,6 +141,8 @@ const purchaseView = (row) => ({
   paidAt: row.paid_at,
   closedAt: row.closed_at,
   sandbox: Boolean(row.sandbox),
+  // The gateway it went through: its words on the refund (shop-points.js).
+  provider: row.provider,
 });
 
 async function accountPurchases(db, userId) {
@@ -160,10 +191,11 @@ async function quarterTaken(db, quarter, now) {
 // GET /api/payments: the packs and their prices, what the account may still
 // spend, and its purchases, newest first.
 // A pack the quarter has no room for is not `available`, and `resumesAt` is
-// when the next quarter sells it again.
+// when the next quarter sells it again. `provider` is the main way of paying
+// and `web` the one of the game's page in a browser, each null where the
+// account has none.
 export async function getPayments(context) {
-  requireGateway(context.env);
-  const { session } = await requireBuyer(context);
+  const { session, ways } = await requireBuyer(context);
   const db = context.env.DB;
   await expireOrders(db, session.userId, context.now);
   const quarter = quarterAt(context.now, rules);
@@ -174,7 +206,8 @@ export async function getPayments(context) {
   ]);
   const packs = rules.packs.map(({ id, points, price, playId }) => ({ id, points, price, playId, available: quarterFits(rules, taken, { price }) }));
   return json({
-    provider: paymentsProvider(),
+    provider: ways.main?.name ?? null,
+    web: ways.web?.name ?? null,
     currency: rules.currency,
     packs,
     resumesAt: packs.every((pack) => pack.available) ? null : quarter.endsAt,
@@ -189,14 +222,21 @@ export async function getPayments(context) {
   });
 }
 
-// POST /api/payments/order { packId, terms, adult }: the order of a pack
-// for the player's character, written before the payment, and the
+// POST /api/payments/order { packId, terms, adult, via }: the order of a
+// pack for the player's character, written before the payment, and the
 // gateway's payment for it (`url`: where the player pays, where the
-// gateway has a page). `terms` and `adult` are the player's own ticks.
+// gateway has a page). `terms` and `adult` are the player's own ticks;
+// `via` "web" pays it the way of the game's page in a browser (1589 B),
+// else the main way.
 export async function orderPoints(context) {
-  const gateway = requireGateway(context.env);
-  const { session, player } = await requireBuyer(context);
+  const { session, player, ways } = await requireBuyer(context);
   const body = await readJson(context.request);
+  const way = body.via === 'web' ? ways.web : ways.main;
+  if (!way) throw notFound();
+  const { gateway } = way;
+  // Stripe's test mode pays with test cards: its purchases are a tester's,
+  // as a licence tester's in Google Play (counted by no limit).
+  const sandbox = gateway.sandbox?.(context.env) ? 1 : 0;
   const db = context.env.DB;
   await expireOrders(db, session.userId, context.now);
   const quarter = quarterAt(context.now, rules);
@@ -225,8 +265,8 @@ export async function orderPoints(context) {
   // it, counted in the same statement: two orders at once never both pass.
   const written = await db
     .prepare(
-      `INSERT INTO purchases (public_id, user_id, character_id, pack_id, points, price, currency, country, provider, status, consents, created_at)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?
+      `INSERT INTO purchases (public_id, user_id, character_id, pack_id, points, price, currency, country, provider, status, consents, created_at, sandbox)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?
        WHERE (? IS NULL OR (${TAKEN}) + ? <= ?) AND (${SPENT}) + ? <= ?`,
     )
     .bind(
@@ -238,9 +278,10 @@ export async function orderPoints(context) {
       pack.price,
       rules.currency,
       country,
-      paymentsProvider(),
+      way.name,
       consents,
       context.now,
+      sandbox,
       rules.quarterLimit,
       ...takenValues(quarter, context.now),
       pack.price,
@@ -271,6 +312,11 @@ export async function orderPoints(context) {
       email: user?.email ?? null,
       ip: context.request.headers.get('CF-Connecting-IP'),
       validUntil: context.now + rules.pendingHours * HOUR,
+      // The pack's line on the gateway's page, where the gateway's page sends
+      // the player back, and its language.
+      title: t('Insight – Punkty Systemu: {points}', { points: pack.points }),
+      origin: new URL(context.request.url).origin,
+      lang: language(),
     });
   } catch (error) {
     // Never payable, it is closed as unpaid at once ('expired'), so it
@@ -354,29 +400,41 @@ async function takeBack(db, row, status, now) {
 // paying was chosen (pending) changes nothing. News that a try of paying
 // failed shows the order as failed, but it still counts against the limits
 // until it expires, as the player may still pay it another way from the
-// same page (and it is credited then). News the server cannot read or whose
-// signature is wrong is refused and written in the log.
+// same page (and it is credited then). News that the gateway's page of the
+// order closed unpaid (expired) closes the order, so it holds no limit. News
+// the server cannot read or whose signature is wrong is refused and written
+// in the log; signed news the game has nothing to do with is taken. The
+// gateway is the one the address names, the main way's or the web one's
+// (1589 B), and the news finds its order by the order's number, else by the
+// gateway's number of the payment (Stripe's refunds and disputes).
 export async function paymentNotice(context) {
-  const name = paymentsProvider();
-  const gateway = providerFor(name, context.env);
-  if (!gateway || context.params.provider !== name) throw notFound();
+  const way = [mainWay(context.env), webWay(context.env)].find((each) => each && each.name === context.params.provider);
+  if (!way) throw notFound();
+  const { name, gateway } = way;
   let notice;
   try {
-    notice = await gateway.verify(context.request, context.env);
+    notice = await gateway.verify(context.request, context.env, context.now);
   } catch (error) {
     console.error(`payment news refused: ${error?.code ?? error?.message ?? error}`);
     throw error;
   }
+  if (!notice) return gateway.answer({ orderId: '' }, context.env, true);
   const db = context.env.DB;
-  const row = await db.prepare('SELECT * FROM purchases WHERE public_id = ? AND provider = ?').bind(notice.orderId, name).first();
+  const row = notice.orderId
+    ? await db.prepare('SELECT * FROM purchases WHERE public_id = ? AND provider = ?').bind(notice.orderId, name).first()
+    : notice.ref
+      ? await db.prepare('SELECT * FROM purchases WHERE provider_ref = ? AND provider = ?').bind(notice.ref, name).first()
+      : null;
   if (!row) {
-    console.error('payment news of an unknown order');
+    console.error(`payment news (${notice.status}) of an unknown order`);
     return gateway.answer(notice, context.env, false);
   }
   let confirmed = true;
   if (notice.status === 'paid') confirmed = (await markPaid(db, row, notice, context.now)) !== 'mismatch';
   else if (notice.status === 'failed') {
     await db.prepare("UPDATE purchases SET status = 'failed', closed_at = ? WHERE id = ? AND status = 'pending'").bind(context.now, row.id).run();
+  } else if (notice.status === 'expired') {
+    await db.prepare("UPDATE purchases SET status = 'expired', closed_at = ? WHERE id = ? AND status IN ('pending', 'failed')").bind(context.now, row.id).run();
   } else if (notice.status === 'refunded' || notice.status === 'charged_back') await takeBack(db, row, notice.status, context.now);
   return gateway.answer(notice, context.env, confirmed);
 }
@@ -388,13 +446,17 @@ export async function paymentNotice(context) {
 // moves on by itself, so a check of the address in the gateway's panel finds
 // it working whether or not it follows a redirect. No script and the page's
 // own guards, as the game's pages have (src/client/_headers; review of
-// 12.11.2026): the refresh and the link move it on.
-const RETURN_PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0;url=/#/sklep/punkty"><title>Insight</title></head>
-<body><p><a href="/#/sklep/punkty">Insight</a></p></body></html>`;
+// 12.11.2026): the refresh and the link move it on. `przerwana`, the game's
+// own mark on Stripe's way back without paying (payment-providers.js), sends
+// the player on with "platnosc=przerwana", so the page closes the order the
+// player left (screens/shop-points.js).
+const returnPage = (address) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=${address}"><title>Insight</title></head>
+<body><p><a href="${address}">Insight</a></p></body></html>`;
 
-export function paymentReturn() {
-  return new Response(RETURN_PAGE, {
+export function paymentReturn(context) {
+  const left = new URL(context.request.url).searchParams.get('przerwana') === '1';
+  return new Response(returnPage(left ? '/?platnosc=przerwana#/sklep/punkty' : '/#/sklep/punkty'), {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -416,8 +478,9 @@ export const paymentNoticeAddress = () =>
 
 // The gateway where the game sells through Google Play, or "not found".
 function requirePlay(env) {
-  if (paymentsProvider() !== 'google-play') throw notFound();
-  return requireGateway(env);
+  const way = mainWay(env);
+  if (paymentsProvider() !== 'google-play' || !way) throw notFound();
+  return way.gateway;
 }
 
 // `detail`: Google's own words on what failed, for the author's accounts
@@ -493,7 +556,8 @@ const PLAY_TOKEN = /^[\w.:-]{8,1024}$/;
 export async function confirmPlayPurchase(context) {
   const env = context.env;
   requirePlay(env);
-  const { session, player } = await requireBuyer(context);
+  const { session, player, ways } = await requireBuyer(context);
+  if (!ways.main) throw notFound();
   const body = await readJson(context.request);
   const token = typeof body.token === 'string' ? body.token : '';
   if (!PLAY_TOKEN.test(token)) throw new ApiError(400, 'invalid_token', 'Nie ma takiego zakupu.');
@@ -570,17 +634,21 @@ export async function confirmPlayPurchase(context) {
   }
 }
 
-// POST /api/payments/cancel { orderId }: an order the player left in Google
-// Play's window without paying, closed at once, so it holds no limit. A
-// payment that comes for it after all still credits it (markPaid).
+// POST /api/payments/cancel { orderId }: an order the player left without
+// paying (Google Play's window closed, Stripe's page left, or given up on
+// the page), closed at once, so it holds no limit; where the gateway has a
+// page of it (Stripe's), that page is closed too. A payment that comes for
+// it after all still credits it (markPaid).
 export async function cancelOrder(context) {
-  requireGateway(context.env);
   const { session } = await requireBuyer(context);
   const body = await readJson(context.request);
-  await context.env.DB
-    .prepare("UPDATE purchases SET status = 'expired', closed_at = ? WHERE public_id = ? AND user_id = ? AND status = 'pending' AND provider_token IS NULL")
-    .bind(context.now, String(body.orderId ?? ''), session.userId)
-    .run();
+  const db = context.env.DB;
+  const open = "public_id = ? AND user_id = ? AND status = 'pending' AND provider_token IS NULL";
+  const row = await db.prepare(`SELECT * FROM purchases WHERE ${open}`).bind(String(body.orderId ?? ''), session.userId).first();
+  if (row) {
+    const closed = await db.prepare(`UPDATE purchases SET status = 'expired', closed_at = ? WHERE ${open}`).bind(context.now, row.public_id, session.userId).run();
+    if (closed.meta.changes === 1) await gatewayOf(context.env, row.provider)?.cancel?.({ env: context.env, ref: row.provider_ref });
+  }
   return json({ ok: true });
 }
 
@@ -626,13 +694,14 @@ export async function playMaintenance(env, now) {
 
 // POST /api/payments/withdraw { orderId }: one of the account's purchases
 // given back within the days, its points still unspent: they go at once,
-// the money back through the gateway.
+// the money back through the gateway it was paid through.
 export async function withdrawPurchase(context) {
-  const gateway = requireGateway(context.env);
   const { session } = await requireBuyer(context);
   const body = await readJson(context.request);
   const db = context.env.DB;
   const row = await db.prepare('SELECT * FROM purchases WHERE public_id = ? AND user_id = ?').bind(String(body.orderId ?? ''), session.userId).first();
+  const gateway = row && gatewayOf(context.env, row.provider);
+  if (row && !gateway) throw notFound();
   const character = row && (await db.prepare('SELECT system_points, system_points_paid FROM characters WHERE id = ? AND user_id = ?').bind(row.character_id, session.userId).first());
   const block = withdrawalBlock({
     rules,
@@ -661,10 +730,10 @@ export async function withdrawPurchase(context) {
 
 // The money of a purchase being given back ('refunding') asked of the
 // gateway, and its word kept: done at once closes it as refunded; taken
-// ('asked') or not taken ('refused', also no answer) leaves it refunding,
-// the latter for the author to ask again.
+// ('asked') or not taken ('refused', also no answer, or no gateway with its
+// keys) leaves it refunding, the latter for the author to ask again.
 async function askRefund(db, gateway, env, row, now) {
-  const refund = await gateway.refund({ env, ref: row.provider_ref, orderId: row.public_id, amount: row.price, currency: row.currency });
+  const refund = gateway ? await gateway.refund({ env, ref: row.provider_ref, orderId: row.public_id, amount: row.price, currency: row.currency }) : { ok: false, done: false };
   const state = refundState(refund);
   if (!refund.ok) console.error(`refund of ${row.public_id} not taken by the gateway; it waits for the author`);
   await db
@@ -783,7 +852,7 @@ export async function authorPaymentAction(context) {
   switch (body.action) {
     case 'refund_again': {
       if (row.status !== 'refunding') throw wrong();
-      await askRefund(db, requireGateway(context.env), context.env, row, now);
+      await askRefund(db, gatewayOf(context.env, row.provider), context.env, row, now);
       break;
     }
     case 'refund_done': {
@@ -819,8 +888,12 @@ export async function authorPaymentAction(context) {
         await db.prepare("UPDATE purchase_extras SET status = 'refunded', closed_at = ? WHERE id = ? AND status != 'refunded'").bind(now, extra.id).run();
         break;
       }
-      // Its own message, apart from the purchase's refund.
-      const refund = await requireGateway(context.env).refund({ env: context.env, ref: extra.provider_ref, orderId: `${row.public_id}:${extra.provider_ref}`, amount: extra.amount, currency: extra.currency });
+      // Its own message, apart from the purchase's refund, through the
+      // gateway it came through.
+      const gateway = gatewayOf(context.env, extra.provider);
+      const refund = gateway
+        ? await gateway.refund({ env: context.env, ref: extra.provider_ref, orderId: `${row.public_id}:${extra.provider_ref}`, amount: extra.amount, currency: extra.currency })
+        : { ok: false, done: false };
       const state = refundState(refund);
       if (!refund.ok) console.error(`refund of the second payment ${extra.provider_ref} of ${row.public_id} not taken by the gateway`);
       await db

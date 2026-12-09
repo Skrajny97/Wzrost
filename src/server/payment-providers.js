@@ -18,6 +18,22 @@
 // AUTOPAY_SERVICE_ID and AUTOPAY_SHARED_KEY (secrets) and AUTOPAY_HOST, the
 // gateway's address (testpay on the test version, pay in the game).
 //
+// "stripe" is Stripe (1589 B: the Punkty Systemu bought on the game's page
+// in a browser, by card, BLIK, Apple Pay or Google Pay; never in the app
+// from the Sklep Play, which sells only through Google Play), by its
+// documentation (docs.stripe.com, "Checkout", "Webhooks", "Refunds",
+// 9.12.2026): the payment is a Checkout Session made from the server, whose
+// page, Stripe's own, the player is sent to; its news are events signed
+// with HMAC-SHA256 of "<time>.<body>" under the endpoint's secret (the
+// Stripe-Signature header), believed only within five minutes of their
+// time; a refund is asked of the API by the payment's number (its
+// PaymentIntent), and Stripe does it at once or a little later. Which ways
+// of paying its page offers is set in Stripe's panel. Its settings:
+// STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET (secrets) and STRIPE_API,
+// Stripe's address (the tests' own server in the tests). A key of Stripe's
+// test mode (sk_test_…) pays with test cards only, so its payments are for
+// the author's accounts alone and count as a tester's (payments.js).
+//
 // "test" is the tests' own gateway. It takes no money: its payment has no
 // page, and its news is JSON signed with HMAC-SHA256 under
 // PAYMENTS_TEST_SECRET (the X-Test-Signature header), so a test plays the
@@ -29,8 +45,12 @@ import { googlePlayGateway } from './google-play.js';
 import { ApiError, json, readBody } from './http.js';
 
 async function hmacHex(secret, text) {
+  return hmacOfBytes(secret, new TextEncoder().encode(text));
+}
+
+async function hmacOfBytes(secret, bytes) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return toHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text))));
+  return toHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, bytes)));
 }
 
 const sha256Hex = async (text) => toHex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))));
@@ -265,9 +285,183 @@ export const autopayGateway = {
   },
 };
 
+// --- Stripe (1589 B) ---------------------------------------------------------
+
+const stripeSettings = (env) => ({
+  key: String(env.STRIPE_SECRET_KEY ?? '').trim(),
+  secret: String(env.STRIPE_WEBHOOK_SECRET ?? '').trim(),
+  api: String(env.STRIPE_API ?? 'https://api.stripe.com/v1').replace(/\/+$/, ''),
+});
+
+// How far an event's time may be from the server's: Stripe's own five
+// minutes, so news caught and sent again later is not believed.
+const STRIPE_TOLERANCE_MS = 5 * 60 * 1000;
+
+// A call of Stripe's API: its answer's JSON (null when it has none) and
+// whether it succeeded. Fields go as a form, the way the API takes them; an
+// idempotency key makes the same call twice do one thing.
+async function stripeCall(env, path, fields, idempotency, fetcher) {
+  const { key, api } = stripeSettings(env);
+  const headers = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' };
+  if (idempotency) headers['Idempotency-Key'] = idempotency;
+  const response = await fetcher(`${api}${path}`, {
+    method: 'POST',
+    headers,
+    body: new URLSearchParams(fields).toString(),
+    signal: AbortSignal.timeout(GATEWAY_WAIT_MS),
+  });
+  const answer = await response.json().catch(() => null);
+  return { ok: response.ok, answer };
+}
+
+// The words of Stripe's error, for the log.
+const stripeError = (answer) => String(answer?.error?.message ?? answer?.error?.code ?? 'an answer without its page').slice(0, 200);
+
+// An event as the ledger takes it, or null for one that changes nothing: a
+// Checkout Session paid (also later, as a transfer comes), its later payment
+// failed, or the session expired unpaid, by the order's number (its
+// metadata); a payment refunded whole, or a bank's dispute of it, by the
+// payment's number (the PaymentIntent, the purchase's provider_ref once paid).
+// A part of a payment given back is the author's own doing, in Stripe's
+// panel: the purchase keeps its points.
+function stripeNotice(event) {
+  const object = event?.data?.object;
+  if (typeof event?.type !== 'string' || !object || typeof object !== 'object') throw unreadable();
+  const orderId = String(object.metadata?.order_id ?? object.client_reference_id ?? '');
+  const money = (amount) => ({ amount: Number(amount), currency: String(object.currency ?? '').toUpperCase() });
+  const payment = String(object.payment_intent ?? '');
+  switch (event.type) {
+    case 'checkout.session.completed':
+    case 'checkout.session.async_payment_succeeded':
+      // Unpaid yet: a way of paying whose money comes later.
+      if (object.payment_status !== 'paid') return null;
+      return { orderId, ref: payment, status: 'paid', ...money(object.amount_total) };
+    case 'checkout.session.async_payment_failed':
+      return { orderId, ref: '', status: 'failed', ...money(object.amount_total) };
+    case 'checkout.session.expired':
+      return { orderId, ref: '', status: 'expired', ...money(object.amount_total) };
+    case 'charge.refunded':
+      if (object.refunded !== true) return null;
+      return { orderId, ref: payment, status: 'refunded', ...money(object.amount) };
+    case 'charge.dispute.created':
+      return { orderId, ref: payment, status: 'charged_back', ...money(object.amount) };
+    default:
+      return null;
+  }
+}
+
+export const stripeGateway = {
+  ready(env) {
+    const { key, secret, api } = stripeSettings(env);
+    return /^(sk|rk)_(live|test)_\w+$/.test(key) && /^whsec_\w+$/.test(secret) && /^https?:\/\//.test(api);
+  },
+
+  // Stripe's test mode: test cards only, no money (payments.js keeps it for
+  // the author's accounts and counts its payments as a tester's).
+  sandbox: (env) => /^(sk|rk)_test_/.test(stripeSettings(env).key),
+
+  // The Checkout Session of an order: the pack as its one line (`title`, in
+  // the player's language), in the order's currency and amount; the order's number in its metadata and
+  // its payment's, so every event of it names the order; the way back to
+  // the game's address (`origin`), paid or not (`przerwana`: the player
+  // left Stripe's page without paying). The address for the receipt the
+  // player gives on Stripe's page: the game sends Stripe none of its own.
+  // Valid as long as Stripe keeps a session open (a day), as an order waits.
+  // The same order asked twice (the key) makes one session.
+  async create({ env, orderId, amount, currency, title, origin, lang }, fetcher = fetch) {
+    const fields = [
+      ['mode', 'payment'],
+      ['line_items[0][quantity]', '1'],
+      ['line_items[0][price_data][currency]', String(currency).toLowerCase()],
+      ['line_items[0][price_data][unit_amount]', String(amount)],
+      ['line_items[0][price_data][product_data][name]', String(title)],
+      ['client_reference_id', orderId],
+      ['metadata[order_id]', orderId],
+      ['payment_intent_data[metadata][order_id]', orderId],
+      ['success_url', `${origin}/api/payments/return`],
+      ['cancel_url', `${origin}/api/payments/return?przerwana=1`],
+      ['locale', lang === 'en' ? 'en' : 'pl'],
+      ['submit_type', 'pay'],
+    ];
+    let reply;
+    try {
+      reply = await stripeCall(env, '/checkout/sessions', fields, `checkout-${orderId}`, fetcher);
+    } catch (error) {
+      console.error(`stripe: no answer to the order ${orderId}: ${error?.message ?? error}`);
+      throw gatewayDown();
+    }
+    const { ok, answer } = reply;
+    if (!ok || typeof answer?.id !== 'string' || typeof answer?.url !== 'string' || !/^https:\/\//.test(answer.url)) {
+      console.error(`stripe: the order ${orderId} was not taken: ${stripeError(answer)}`);
+      throw gatewayDown();
+    }
+    return { ref: answer.id, url: answer.url };
+  },
+
+  // An event: its signature (any of the v1 ones, as Stripe signs with the
+  // old secret too while it is changed) over its time and its body as they
+  // came, and its time within the tolerance of the server's (`now`).
+  async verify(request, env, now) {
+    const { secret } = stripeSettings(env);
+    const body = await readBody(request, NOTICE_BYTES);
+    const parts = (request.headers.get('Stripe-Signature') ?? '').split(',').map((part) => {
+      const at = part.indexOf('=');
+      return at > 0 ? [part.slice(0, at).trim(), part.slice(at + 1).trim()] : ['', ''];
+    });
+    const time = parts.find(([name]) => name === 't')?.[1] ?? '';
+    const signatures = parts.filter(([name]) => name === 'v1').map(([, value]) => value);
+    if (!/^\d{1,12}$/.test(time) || signatures.length === 0) throw badSignature();
+    const signed = new Uint8Array([...new TextEncoder().encode(`${time}.`), ...body]);
+    const expected = await hmacOfBytes(secret, signed);
+    if (!signatures.some((signature) => sameText(signature, expected))) throw badSignature();
+    if (!Number.isFinite(now) || Math.abs(now - Number(time) * 1000) > STRIPE_TOLERANCE_MS) throw badSignature();
+    let event;
+    try {
+      event = JSON.parse(new TextDecoder().decode(body));
+    } catch {
+      throw unreadable();
+    }
+    return stripeNotice(event);
+  },
+
+  // A whole payment given back, by its PaymentIntent; the same purchase's
+  // refund asked again is the same one (the key). Done when Stripe says so
+  // at once; else it waits for the event of it (charge.refunded).
+  async refund({ env, ref, orderId }, fetcher = fetch) {
+    if (!/^pi_\w+$/.test(String(ref ?? ''))) return { ok: false, done: false };
+    try {
+      const { ok, answer } = await stripeCall(env, '/refunds', [['payment_intent', ref], ['metadata[order_id]', String(orderId)]], `refund-${orderId}`, fetcher);
+      const taken = ok && ['succeeded', 'pending', 'requires_action'].includes(answer?.status);
+      if (!taken) console.error(`stripe: the refund of ${orderId} was not taken: ${stripeError(answer)}`);
+      return { ok: taken, done: taken && answer.status === 'succeeded' };
+    } catch (error) {
+      console.error(`stripe: no answer to the refund of ${orderId}: ${error?.message ?? error}`);
+      return { ok: false, done: false };
+    }
+  },
+
+  // An order the player gave up: its Checkout Session closed, so it is paid
+  // no more. Whatever Stripe answers (a session already paid or closed), the
+  // order is closed by the game; a payment that comes after all credits it.
+  async cancel({ env, ref }, fetcher = fetch) {
+    if (!/^cs_\w+$/.test(String(ref ?? ''))) return;
+    try {
+      const { ok, answer } = await stripeCall(env, `/checkout/sessions/${encodeURIComponent(ref)}/expire`, [], null, fetcher);
+      if (!ok) console.error(`stripe: the session of a given-up order stays open: ${stripeError(answer)}`);
+    } catch (error) {
+      console.error(`stripe: no answer to closing a session: ${error?.message ?? error}`);
+    }
+  },
+
+  // Every event it signed is taken (200): one the game has nothing to do
+  // with, or of an order it does not know, is written in the log, as Stripe
+  // would only send it again for three days.
+  answer: () => json({ received: true }),
+};
+
 // "google-play": Google Play Billing in the app from the Sklep Play (867 A;
-// google-play.js), the one the game sells through.
-const GATEWAYS = { test: testGateway, autopay: autopayGateway, 'google-play': googlePlayGateway };
+// google-play.js), the one the game sells through in the app.
+const GATEWAYS = { test: testGateway, autopay: autopayGateway, 'google-play': googlePlayGateway, stripe: stripeGateway };
 
 // The gateway of `name` where this deployment has what it needs, or null.
 export const providerFor = (name, env = {}) => {

@@ -172,6 +172,16 @@
     // and the author's own test purchase went through („zakup testowy
     // udany”).
     "PAYMENTS_FOR": "",
+    // The second way of paying, on the game's page in a browser (1589 B,
+    // 9.12.2026; payment-providers.js): "stripe", by card, BLIK, Apple Pay or
+    // Google Pay on Stripe's page, never offered in the app from the Sklep
+    // Play. Its keys, STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET, are Worker
+    // secrets the deploy workflow sets from the GitHub secrets the author
+    // adds; without them it stays off ("not found").
+    "PAYMENTS_WEB": "stripe",
+    // "authors": that way only for the author's accounts, until the author's
+    // own first purchase through it goes through; then empty, for everyone.
+    "PAYMENTS_WEB_FOR": "authors",
     // Autopay's gateway: the real one in the game.
     "AUTOPAY_HOST": "https://pay.autopay.eu"
   },
@@ -272,8 +282,10 @@
         "ANDRZEJKI": "test",
         // The payments for Punkty Systemu: off here. The app from the Sklep
         // Play opens the game's own address, not this one, so Google Play
-        // Billing has nothing to buy on the test version.
+        // Billing has nothing to buy on the test version; Stripe has no keys
+        // here either.
         "PAYMENTS": "",
+        "PAYMENTS_WEB": "",
         "AUTOPAY_HOST": "https://testpay.autopay.eu"
       },
       "triggers": {

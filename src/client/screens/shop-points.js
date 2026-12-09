@@ -16,13 +16,15 @@
 // closed at once, and a purchase not finished before (the app closed in the
 // middle) is given to the server when the page opens (the game does it also
 // as it starts and when the player comes back to it, app.js). Outside the
-// app, in a browser, it says the points are bought in the app.
+// app, in a browser, the page buys on Stripe's page where the server has
+// that way for the account (1589 B; `web`), else it says the points are
+// bought in the app. The app never shows the other way, nor names it.
 
 import { fill, h, icon } from '../dom.js';
 import { dateTimeFormat, formatMoney, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
-import { buyInPlay, forgetPlayOrder, keepPlayOrder, playBilling, playOrder, playPrices, settlePlayPurchases } from '../play-billing.js';
+import { buyInPlay, forgetPlayOrder, keepPlayOrder, playBilling, playOrder, playPrices, settlePlayPurchases, webPurchaseHere } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
 import { confirmAction, pageHeading, toast, withButton } from '../ui.js';
@@ -42,6 +44,13 @@ const forget = () => {
   try {
     sessionStorage.removeItem(WAITING_KEY);
   } catch {}
+};
+const keptOrder = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(WAITING_KEY) ?? 'null')?.orderId ?? null;
+  } catch {
+    return null;
+  }
 };
 // Whether the player comes back from paying in this tab, within the hour:
 // the game then opens this page once (app.js), wherever on the game's
@@ -82,24 +91,37 @@ export function mountShopPoints(container) {
   let poll = null;
   let pollUntil = 0;
   // Google Play (867 A): whether the page is in the app, and Google's
-  // prices by product.
+  // prices by product. Stripe (1589 B): whether its page may be offered
+  // here (a browser, not the app).
   let play = false;
   let prices = new Map();
+  let web = false;
   // An order written whose Google Play window did not open on the first
   // tap ({ orderId, sku, pack }): the window may refuse to open once the
   // wait for the server took the tap's moment, so a second tap opens it at
   // once, with no wait before it (1.12.2026, the author's first test).
   let retry = null;
-  const throughPlay = () => shop?.provider === 'google-play';
+  // How the page buys: 'play' (Google Play's window, in the app), 'web'
+  // (Stripe's page, in a browser), 'page' (the main gateway's own page) or
+  // null: nothing to buy with here.
+  const way = () => {
+    if (!shop) return null;
+    if (shop.provider === 'google-play' && play) return 'play';
+    if (shop.web && web) return 'web';
+    if (shop.provider && shop.provider !== 'google-play') return 'page';
+    return null;
+  };
+  const throughPlay = () => way() === 'play';
 
   async function load() {
     try {
       shop = await call('GET', '/api/payments');
       off = false;
-      if (throughPlay()) {
+      if (shop.provider === 'google-play') {
         play = (await playBilling()) !== null;
         if (play) prices = await playPrices(shop.packs.map((pack) => pack.playId));
       }
+      web = Boolean(shop.web) && (await webPurchaseHere());
     } catch {
       shop = null;
       off = true;
@@ -162,8 +184,8 @@ export function mountShopPoints(container) {
   }
 
   function body() {
-    // Through Google Play, outside the app there is nothing to buy (867 A).
-    if (throughPlay() && !play) return [h('p', { class: 'card points-note', text: t('Punkty Systemu kupisz w aplikacji Insight ze Sklepu Play.') }), history()];
+    // Nothing to buy with here: Google Play's purchase is in the app (867 A).
+    if (!way()) return [h('p', { class: 'card points-note', text: t('Punkty Systemu kupisz w aplikacji Insight ze Sklepu Play.') }), history()];
     const waiting = shop.purchases.find((purchase) => purchase.status === 'pending' && !(throughPlay() && purchase.id === playOrder()?.orderId));
     return [
       waiting && waitingCard(waiting),
@@ -180,6 +202,20 @@ export function mountShopPoints(container) {
       { class: 'card points-waiting', role: 'status' },
       h('p', { class: 'points-waiting-title', text: t('Czekamy na potwierdzenie płatności') }),
       h('p', { class: 'muted', text: t('{points} za {price}. Punkty pojawią się tu same, zwykle w kilka sekund po zapłacie.', { points: systemPoints(purchase.points), price: formatMoney(purchase.price, purchase.currency) }) }),
+      // An order left unpaid on the gateway's page closed by the player, so
+      // it holds no limit (Google Play's are closed as its window closes).
+      purchase.provider !== 'google-play' &&
+        h('button', {
+          type: 'button',
+          class: 'button button--world button--small',
+          text: t('Anuluj zamówienie'),
+          onClick: (event) =>
+            withButton(event.currentTarget, async () => {
+              await call('POST', '/api/payments/cancel', { orderId: purchase.id });
+              forget();
+              await load();
+            }),
+        }),
     );
   }
 
@@ -262,7 +298,7 @@ export function mountShopPoints(container) {
   async function buy(button, pack) {
     if (throughPlay()) return buyThroughPlay(button, pack);
     await withButton(button, async () => {
-      const { orderId, url } = await call('POST', '/api/payments/order', { packId: pack.id, terms: true, adult: true });
+      const { orderId, url } = await call('POST', '/api/payments/order', { packId: pack.id, terms: true, adult: true, ...(way() === 'web' ? { via: 'web' } : {}) });
       remember(orderId);
       if (url) {
         location.assign(url);
@@ -347,7 +383,7 @@ export function mountShopPoints(container) {
     return h(
       'ul',
       { class: 'points-rules muted' },
-      h('li', { text: throughPlay() ? t('Płacisz przez Google Play.') : t('Płacisz BLIK-iem albo przelewem na stronie Autopay.') }),
+      h('li', { text: throughPlay() ? t('Płacisz przez Google Play.') : way() === 'web' ? t('Płacisz na stronie Stripe: kartą, BLIK-iem, Apple Pay albo Google Pay.') : t('Płacisz BLIK-iem albo przelewem na stronie Autopay.') }),
       h('li', { text: t('Punkty trafiają do tej postaci zaraz po potwierdzeniu płatności.') }),
       h('li', { text: t('W Sklepie Systemu najpierw wydajesz punkty zdobyte w grze. Kupione, których nie wydasz, możesz zwrócić przez {days} dni od zapłaty.', { days: shop.withdrawalDays }) }),
       h('li', { text: t('Limit zakupów: {limit} na {days} dni. Zostało: {left}.', { limit: formatMoney(shop.monthlyLimit, shop.currency), days: shop.limitDays, left: formatMoney(left, shop.currency) }) }),
@@ -389,24 +425,48 @@ export function mountShopPoints(container) {
     );
   }
 
+  // The money goes back the way the purchase was paid: through Google Play,
+  // or to the card or the account it came from (Stripe's, in words that name
+  // no other way of paying, as the app shows them too).
   async function withdraw(button, purchase) {
+    const viaPlay = purchase.provider === 'google-play';
+    const values = { points: systemPoints(purchase.points), price: formatMoney(purchase.price, purchase.currency) };
     const sure = await confirmAction({
       title: t('Odstąpić od umowy?'),
-      text: throughPlay()
-        ? t('{points} zniknie od razu, a {price} wróci przez Google Play, zwykle w kilka dni.', { points: systemPoints(purchase.points), price: formatMoney(purchase.price, purchase.currency) })
-        : t('{points} zniknie od razu, a {price} wróci na Twoje konto przez Autopay, zwykle w kilka dni.', { points: systemPoints(purchase.points), price: formatMoney(purchase.price, purchase.currency) }),
+      text: viaPlay
+        ? t('{points} zniknie od razu, a {price} wróci przez Google Play, zwykle w kilka dni.', values)
+        : t('{points} zniknie od razu, a {price} wróci na kartę albo konto, z którego płacisz, zwykle w kilka dni.', values),
       confirmLabel: t('Odstępuję od umowy'),
     });
     if (!sure) return;
     await withButton(button, async () => {
       await call('POST', '/api/payments/withdraw', { orderId: purchase.id });
-      toast(throughPlay() ? t('Zakup zwrócony. Pieniądze wrócą przez Google Play.') : t('Zakup zwrócony. Pieniądze wrócą przez Autopay.'));
+      toast(viaPlay ? t('Zakup zwrócony. Pieniądze wrócą przez Google Play.') : t('Zakup zwrócony. Pieniądze wrócą na kartę albo konto, z którego płacisz.'));
       await load();
     });
   }
 
+  // Back from Stripe's page without paying (the server's way back marks it
+  // "platnosc=przerwana", payments.js): the mark taken off the address, and
+  // the order the player went to pay closed at once, so it holds no limit.
+  // (The browser's history through globalThis: `history` here is the list
+  // of purchases below.)
+  async function takeLeftPayment() {
+    const where = globalThis.location;
+    const params = new URLSearchParams(where?.search ?? '');
+    if (params.get('platnosc') !== 'przerwana') return;
+    params.delete('platnosc');
+    const query = params.toString();
+    globalThis.history?.replaceState(null, '', `${where.pathname}${query ? `?${query}` : ''}${where.hash}`);
+    const orderId = keptOrder();
+    forget();
+    if (!orderId) return;
+    await call('POST', '/api/payments/cancel', { orderId }).catch(() => {});
+    toast(t('Płatność przerwana. Zamówienie anulowane.'));
+  }
+
   render();
-  load().then(() => throughPlay() && play && finishPlay());
+  takeLeftPayment().finally(() => load().then(() => throughPlay() && finishPlay()));
   return {
     update: () => {
       if (container.isConnected) render();
