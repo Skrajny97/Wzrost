@@ -274,7 +274,7 @@ export function mountGuildChest(container) {
                   { class: 'chest-row' },
                   h(
                     'button',
-                    { type: 'button', class: 'chest-item chest-item--bag', onClick: () => itemSheet(item, { equipped: false }) },
+                    { type: 'button', class: 'chest-item chest-item--bag', onClick: () => itemSheet(item, { equipped: false, chest: false }) },
                     itemSummary(item),
                     busy.has(item.id) && h('span', { class: 'chest-note', text: texts.setting }),
                   ),

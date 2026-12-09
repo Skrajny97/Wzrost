@@ -1526,8 +1526,10 @@ function favoriteToggle(item, reopen) {
 // changes (for an item the class can wear), the item beside the one worn in
 // its slot, and the actions.
 // `anvil`: the Kowadło part open, as after an upgrade.
-export function itemSheet(item, { equipped, anvil = false }) {
-  const card = itemCard(item, { equipped, anvil, reopen: () => reopenItem(item.id) });
+// `chest: false` leaves out "Włóż do Skrzyni Konta": the chests' own
+// screens have their own "Włóż" beside the item.
+export function itemSheet(item, { equipped, anvil = false, chest = true }) {
+  const card = itemCard(item, { equipped, anvil, chest, reopen: () => reopenItem(item.id) });
   openSheet(...card.nodes);
   card.shown();
 }
@@ -1537,7 +1539,7 @@ export function itemSheet(item, { equipped, anvil = false }) {
 // screen. `preview: false` leaves out what wearing or taking it off
 // changes, and "Karta przedmiotu" by "Zdejmij" opens the whole card with
 // it; `reopen` shows the sheet again after its star changed.
-function itemCard(item, { equipped, anvil = false, preview: withPreview = true, reopen }) {
+function itemCard(item, { equipped, anvil = false, chest = true, preview: withPreview = true, reopen }) {
   const character = state.character;
   // On an exploration the bag stays at hand: only wearing and taking off
   // wait, and an item worn is changed at home or at a profession's work
@@ -1596,6 +1598,27 @@ function itemCard(item, { equipped, anvil = false, preview: withPreview = true, 
       toast([t('Sprzedano za {gold} złota.', { gold: formatNumber(sold.gold) }), gemsBackText(sold.gem && [sold.gem])].filter(Boolean).join(' '));
     });
   };
+
+  // Into the Skrzynia Konta from the item's card (a player through the
+  // author, 9.12.2026: „przydałby się przycisk włóż do skrzyni jak wejdziesz
+  // w przedmiot”): an item in the bag, once the chest opens to the
+  // character (its level, `chestLevel`), as its own "Włóż" (chest.js).
+  const toChest =
+    chest &&
+    !equipped &&
+    inBag(item) &&
+    character.level >= (state.content.chestLevel ?? Infinity) &&
+    h('button', {
+      type: 'button',
+      class: 'button button--world',
+      text: t('Włóż do Skrzyni Konta'),
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          await call('POST', '/api/chest/put', { itemId: item.id });
+          closeSheet();
+          toast(t('{name}: w Skrzyni Konta.', { name: itemTitle(item) }));
+        }),
+    });
 
   const preview = withPreview && usable && !high && h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
   // The comparison with the item worn in its slot, and over it and the
@@ -1680,6 +1703,7 @@ function itemCard(item, { equipped, anvil = false, preview: withPreview = true, 
       // (bagListing in market.js; a player's proposal, 27.11.2026): only an
       // item in the bag, not one worn or a report's copy.
       !equipped && inBag(item) && bagListing({ kind: 'item', itemId: item.id, name: itemTitle(item), count: 1, scrap: item.price }),
+      toChest,
       h(
         'div',
         { class: 'sheet-actions' },

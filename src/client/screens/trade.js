@@ -14,7 +14,7 @@
 import { goldArt, herbSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { cardThumb } from '../cards.js';
 import { liveTrade, tradeSeen } from '../chat-news.js';
-import { materialIcon } from '../craft-table.js';
+import { materialIcon, rarityFolds } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { foldGroup } from '../fold.js';
 import { formatCountdown, formatNumber } from '../format.js';
@@ -399,7 +399,8 @@ export function mountTrade(container, { backHash }) {
     const herbs = stackFields(character.herbs ?? [], 'herb', (entry) => herbSprite(entry.id) ?? icon('leaf', { size: 20 }));
     const potions = stackFields(character.potions ?? [], 'potion', (entry) => potionSprite(entry.id) ?? icon('flask', { size: 20 }));
     const owned = (character.crafting?.materials ?? []).map((material) => ({ id: material.key, name: materialTitle(material), count: material.count, materialId: material.materialId }));
-    const materials = stackFields(owned, 'material', (entry) => materialIcon(entry.materialId, 20));
+    // Each with its rarity, for its group under the Materiały (rarityFolds).
+    const materials = stackFields(owned, 'material', (entry) => materialIcon(entry.materialId, 20)).map((entry, at) => ({ ...entry, rarity: character.crafting.materials[at].rarity }));
     // The Stół rozbiórki's parts the character has.
     const parts = stackFields((character.crafting?.parts ?? []).filter((part) => part.count > 0), 'part', (entry) => materialIcon(entry.id, 20));
     const minerals = stackFields(character.minerals ?? [], 'mineral', (entry) => mineralSprite(entry.id) ?? icon('ore', { size: 20 }));
@@ -481,7 +482,10 @@ export function mountTrade(container, { backHash }) {
         refresh();
       }
     };
-    // Each kind folds under its heading, as the player left it (fold.js).
+    // Each kind folds under its heading, as the player left it (fold.js),
+    // and the materials by rarity within theirs (a player through the
+    // author, 9.12.2026: „Przydałoby się zrobić podgrupy materiałów w
+    // wymianie i w skrzyni”).
     const section = (kind, title, count, ...children) => foldGroup(`trade-${kind}`, title, count, ...children);
     openSheet(
       h('h2', { class: 'sheet-title', text: t('Twoja oferta') }),
@@ -496,7 +500,13 @@ export function mountTrade(container, { backHash }) {
       ),
       herbs.length > 0 && section('herb', t('Zioła'), herbs.length, herbs.map((entry) => entry.element)),
       potions.length > 0 && section('potion', t('Mikstury'), potions.length, potions.map((entry) => entry.element)),
-      materials.length > 0 && section('material', t('Materiały'), materials.length, materials.map((entry) => entry.element)),
+      materials.length > 0 &&
+        section(
+          'material',
+          t('Materiały'),
+          materials.length,
+          rarityFolds('trade-material', materials, (some) => some.map((entry) => entry.element)),
+        ),
       parts.length > 0 && section('part', t('Części'), parts.length, parts.map((entry) => entry.element)),
       minerals.length > 0 && section('mineral', t('Minerały'), minerals.length, minerals.map((entry) => entry.element)),
       scrolls.length > 0 && section('scroll', t('Zwoje'), scrolls.length, scrolls.map((entry) => entry.element)),

@@ -8,7 +8,7 @@
 
 import { materialSprite } from './art.js';
 import { h, icon } from './dom.js';
-import { foldGroup } from './fold.js';
+import { byRarity, foldGroup } from './fold.js';
 import { countOf, formatCountdown, formatDecimal, formatMinutes, formatNumber, saleGold, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { reorderable } from './reorder.js';
@@ -140,23 +140,25 @@ let tableTab = 'materials';
 const markedMaterials = new Map();
 const markedItems = new Set();
 
-// The materials by rarity, each rarity under a heading that folds
-// (fold.js; a player through the author, 28.11.2026: „zwinięcie materiałów
-// na stole rozbiórki na podgrupy”): the rarity tells the part the table
-// makes. The server lists them by rarity already.
-function byRarity(materials) {
-  const groups = [];
-  for (const material of materials) {
-    if (groups.at(-1)?.rarity === material.rarity) groups.at(-1).materials.push(material);
-    else groups.push({ rarity: material.rarity, materials: [material] });
-  }
-  return groups;
-}
-
 // "Pospolite", "Rzadkie"… in the page's language.
 function rarityHeading(id) {
   const word = state.content.rarities?.find((rarity) => rarity.id === id)?.forms?.pl ?? id;
   return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+// The materials of a list by rarity (byRarity, fold.js), each rarity under
+// a heading that folds (a player through the author, 28.11.2026:
+// „zwinięcie materiałów na stole rozbiórki na podgrupy”; on the Stół
+// rozbiórki the rarity tells the part the table makes): `id` names the
+// folds ("craft" gives "craft-rare"), `rows` draws a group's materials.
+// Also the Materiały of the Wymiana's offer and of the Skrzynia konta, each
+// a group in their Materiały (9.12.2026). Materials without a rarity stay
+// out of the groups, as rows of their own.
+export function rarityFolds(id, materials, rows) {
+  const order = (state.content.rarities ?? []).map((rarity) => rarity.id);
+  return byRarity(materials, order).map((group) =>
+    group.rarity ? foldGroup(`${id}-${group.rarity}`, rarityHeading(group.rarity), group.materials.length, rows(group.materials)) : rows(group.materials),
+  );
 }
 
 // The Materiały tab: a tap on a material opens its card for as many pieces
@@ -276,7 +278,7 @@ function materialsTab(crafting, built, full) {
   return [
     built && h('p', { class: 'craft-note', text: t('Stuknij materiał, żeby przerobić albo sprzedać wybraną liczbę sztuk. Zaznacz kilka, żeby przerobić je naraz: pod zaznaczonym wybierzesz, ile sztuk.') }),
     // Spread: the tab lays out its body one level deep (craftTableSection).
-    ...byRarity(crafting.materials).map(({ rarity, materials }) => foldGroup(`craft-${rarity}`, rarityHeading(rarity), materials.length, h('ul', { class: 'craft-list' }, materials.map(row)))),
+    ...rarityFolds('craft', crafting.materials, (materials) => h('ul', { class: 'craft-list' }, materials.map(row))),
     built &&
       h(
         'div',

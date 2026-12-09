@@ -27,13 +27,24 @@ const ITEMS = [
 const GOODS = [
   { kind: 'resource', id: 'wood', name: 'Drewno', count: 1200, own: 1200 },
   { kind: 'herb', id: 'comfrey', name: 'Żywokost', count: 64, own: 0 },
-  { kind: 'material', id: 'wolf-pelt:rare', name: 'Rzadka skóra wilka', count: 7, own: 7, materialId: 'wolf-pelt' },
+  { kind: 'material', id: 'wolf-pelt:rare', name: 'Rzadka skóra wilka', count: 7, own: 7, materialId: 'wolf-pelt', rarity: 'rare' },
 ];
-const chestWith = (items = ITEMS, goods = GOODS) => ({ slots: 30, items, goods });
+// The goods in the chest as the screen opens.
+let inChest = GOODS;
+const chestWith = (items = ITEMS, goods = inChest) => ({ slots: 30, items, goods });
 
 before(async () => {
   await page.ready;
-  page.state.content = { ...page.state.content, resources: [], materials: [], rarities: [], slots: [] };
+  page.state.content = {
+    ...page.state.content,
+    resources: [],
+    materials: [],
+    rarities: [
+      { id: 'common', forms: { pl: 'pospolite' } },
+      { id: 'rare', forms: { pl: 'rzadkie' } },
+    ],
+    slots: [],
+  };
   globalThis.fetch = async (path, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;
     sent.push({ method: options.method ?? 'GET', path: String(path), body });
@@ -158,4 +169,65 @@ test('„Wyjmij zaznaczone” marks the things in the bag\'s tiles, the bar coun
   await tap(bar().go);
   assert.deepEqual(takes().at(-1), { goods: ['herb:comfrey', 'material:wolf-pelt:rare'] });
   assert.equal(page.toastBox.textContent, 'Wyjęto 2 towary.');
+});
+
+// The materials in groups by rarity within the Materiały, in the chest and
+// among the character's own, the common ones first (a player through the
+// author, 9.12.2026: „Przydałoby się zrobić podgrupy materiałów w wymianie
+// i w skrzyni”). DECISIONS.md, „Podgrupy materiałów i przycisk Włóż do
+// Skrzyni Konta”.
+test('the materials fold by rarity within the Materiały, in the chest and among the character\'s own', async () => {
+  inChest = [
+    GOODS[0],
+    GOODS[2],
+    { kind: 'material', id: 'boar-tusk:common', name: 'Kieł dzika', count: 2, own: 0, materialId: 'boar-tusk', rarity: 'common' },
+    { kind: 'material', id: 'wolf-pelt:common', name: 'Skóra wilka', count: 4, own: 4, materialId: 'wolf-pelt', rarity: 'common' },
+  ];
+  const kept = page.state.character.crafting;
+  page.state.character.crafting = {
+    ...kept,
+    materials: [
+      { key: 'wolf-pelt:rare', materialId: 'wolf-pelt', label: 'rzadka skóra wilka', rarity: 'rare', count: 2 },
+      { key: 'wolf-pelt:common', materialId: 'wolf-pelt', label: 'skóra wilka', rarity: 'common', count: 5 },
+    ],
+  };
+  try {
+    holder.remove();
+    holder = document.createElement('div');
+    document.body.append(holder);
+    mountChest(holder, () => {});
+    await settled();
+    await tap(tab('Towary'));
+    // Each section's groups: the heading, how many rows, and the group it
+    // sits in; then the names of the rows of each rarity.
+    const groups = (section) =>
+      section
+        .find((node) => node.classList.contains('fold'))
+        .map((fold) => [fold.find((node) => node.classList.contains('fold-title'))[0].textContent, fold.find((node) => node.classList.contains('fold-count'))[0].textContent, fold.parentNode.closest('.fold')?.find((node) => node.classList.contains('fold-title'))[0].textContent ?? null]);
+    const names = (section, title) =>
+      section
+        .find((node) => node.classList.contains('fold') && node.find((one) => one.classList.contains('fold-title'))[0].textContent === title)[0]
+        .find((node) => node.classList.contains('chest-good-name'))
+        .map((node) => node.textContent);
+    const [chest, own] = withClass('chest-section');
+    assert.deepEqual(groups(chest), [
+      ['Zasoby obozu', '(1)', null],
+      ['Materiały', '(3)', null],
+      ['Pospolite', '(2)', 'Materiały'],
+      ['Rzadkie', '(1)', 'Materiały'],
+    ]);
+    assert.deepEqual(names(chest, 'Pospolite'), ['Kieł dzika', 'Skóra wilka']);
+    assert.deepEqual(names(chest, 'Rzadkie'), ['Rzadka skóra wilka']);
+    assert.deepEqual(groups(own), [
+      ['Materiały', '(2)', null],
+      ['Pospolite', '(1)', 'Materiały'],
+      ['Rzadkie', '(1)', 'Materiały'],
+    ]);
+    assert.deepEqual(names(own, 'Pospolite'), ['Skóra wilka']);
+    // "Włóż" by each of them.
+    assert.equal(own.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Włóż').length, 2);
+  } finally {
+    inChest = GOODS;
+    page.state.character.crafting = kept;
+  }
 });

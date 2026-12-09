@@ -58,17 +58,18 @@ const listOf = (kind) =>
 
 // A good as the chest shows it, or null for one the data does not know: its
 // name in the request's language, as the character's own lists name it (a
-// material as "Rzadka skóra wilka"), a material's species for its picture,
-// and its place among its kind (the data's order; materials by rarity and
-// name, as the Stół rozbiórki lists them). A card ("Karta: Licho") with its
-// face (chest-cards.js).
+// material as "Rzadka skóra wilka"), a material's species for its picture
+// and its rarity for its group on the screen (9.12.2026), and its place
+// among its kind (the data's order; materials by rarity and name, as the
+// Stół rozbiórki lists them). A card ("Karta: Licho") with its face
+// (chest-cards.js).
 function goodView(kind, id) {
   if (isCardGood(kind)) return cardGoodView(kind, id);
   if (kind === 'material') {
     if (!knownStack(id, content())) return null;
     const material = materialView(id, 0, content());
     const rank = content().rarities.findIndex((rarity) => rarity.id === material.rarity);
-    return { name: material.label.charAt(0).toUpperCase() + material.label.slice(1), materialId: material.materialId, rank, sortName: material.name };
+    return { name: material.label.charAt(0).toUpperCase() + material.label.slice(1), materialId: material.materialId, rarity: material.rarity, rank, sortName: material.name };
   }
   const list = listOf(kind);
   const rank = list.findIndex((one) => one.id === id);
@@ -94,7 +95,7 @@ function goodsOf(rows, have = new Map()) {
       name: view.name,
       count: row.count,
       own: row.own,
-      ...(view.materialId && { materialId: view.materialId }),
+      ...(view.materialId && { materialId: view.materialId, rarity: view.rarity }),
       ...(view.face && { cardName: view.cardName, face: view.face, have: have.get(`${row.kind}:${row.good}`) ?? 0 }),
     }));
 }

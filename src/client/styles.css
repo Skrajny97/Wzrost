@@ -10418,6 +10418,18 @@ a.camp-level-button {
   padding-top: 4px;
 }
 
+/* A group inside another (the Materiały of the Wymiana's offer and of the
+   Skrzynia konta by rarity): its heading set in and smaller, the rows
+   under it as wide as the others. */
+.fold-body .fold-head {
+  margin: 4px 0 2px;
+  font-size: 15px;
+}
+
+.fold-body .fold-toggle {
+  padding-left: 12px;
+}
+
 /* The author's look at a player's numbers (1019): label and value in two
    columns, in the System's colours, as a System panel. */
 .profile-inspect {

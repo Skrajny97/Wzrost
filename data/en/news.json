@@ -1976,6 +1976,10 @@
     "0.6.72": {
       "title": "Version 0.6.72",
       "body": "- In Friends you can challenge a friend to a friendly duel with the “Duel” button beside their name. Duels open at character level 25, like the Arena: yours and your friend's.\n- A challenge waits 24 hours. Your friend accepts or declines it, and you can withdraw it. When someone has challenged you, their name has “Answer” beside it.\n- Once your friend accepts, the fight takes place at once and goes as in the Arena. You fight with your characters as they are right now: their stats, gear and skills.\n- It's a fight for fun: you gain nothing and lose nothing. There are no rewards, and your Arena rating does not change.\n- Challenges and recent duels are in the “Friendly duels” card above your friends list. You can watch any fight from the last 14 days. A new challenge or a new result lights the dot by “Community” and “Friends”."
+    },
+    "0.6.73": {
+      "title": "Version 0.6.73",
+      "body": "- In the Account Chest and in your Trade offer, materials have subgroups by rarity: Common, Rare, Unique and so on. You can fold each subgroup on its own, as on the Disassembly Table.\n- An item's card in your bag has a “Put in the Account Chest” button, so you can put an item away without opening the Chest. The button is there from character level 20, when the Account Chest opens."
     }
   }
 }

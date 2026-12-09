@@ -585,6 +585,9 @@ export function publicContent() {
     easyAbove: game.balance.hunt.lowLevelFreeDiff,
     // Punkty Systemu for a confirmed e-mail (email.js).
     emailReward: game.balance.account.emailSystemPoints,
+    // The character level the Skrzynia Konta opens at (chestLock): from it
+    // an item's card has "Włóż do Skrzyni Konta".
+    chestLevel: game.balance.account.chestLevel,
     classEvolutionLevels: game.balance.progression.classEvolutionLevels,
     // A resistance's percent against an attacker of a level: value / (value
     // + base + perLevel × level), as reduction in formulas.js; the

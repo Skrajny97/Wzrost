@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Podgrupy materiałów i przycisk Włóż do Skrzyni Konta (9.12.2026, od 0.6.73)
+
+Pomysły gracza (poz. 272), przekazane przez autora: „Przydalo by sie zeobic podgrupy materialow w wymianie i w skrzyni” i „I przydalby sie przycisk wloz do skrzyni jak wejdziesz w przedmiot :)”.
+
+1. **Podgrupy materiałów.** W Skrzyni Konta (listy „W skrzyni” i „Twoje towary”) i w okienku „Twoja oferta” Wymiany grupa „Materiały” ma w środku podgrupy według rzadkości, w kolejności rzadkości z danych: Pospolite, Rzadkie, Unikalne, Epickie, Legendarne, Mityczne, Boskie. Każda podgrupa zwija się osobno i zostaje tak, jak gracz ją zostawił na tym urządzeniu, jak grupy Stołu rozbiórki (zob. „Zwijane grupy materiałów i kart (28.11.2026)”); te same podgrupy liczy jedna funkcja (`byRarity` w `src/client/fold.js`, nagłówki `rarityFolds` w `src/client/craft-table.js`). „Sortuj:” „Twoich towarów” (Kolejność, Liczba, Nazwa) działa w każdej podgrupie. Nagłówek podgrupy jest wcięty i trochę mniejszy, a wiersze pod nim mają pełną szerokość, żeby na wąskim telefonie nic się nie ścisnęło. Serwer podaje rzadkość materiału w Skrzyni (`rarity` przy towarze).
+2. **„Włóż do Skrzyni Konta” na karcie przedmiotu.** Karta przedmiotu z plecaka ma ten przycisk pod „Wystaw na Targowisku”, od poziomu postaci, na którym otwiera się Skrzynia Konta (`balance.account.chestLevel`, dziś 20; strona dostaje go jako `chestLevel`). Wkłada przedmiot tak samo jak „Włóż” w Skrzyni (`/api/chest/put`), z tymi samymi odmowami: pełna Skrzynia, przedmiot na stojaku w Zbrojowni albo w trakcie oprawiania. Nazwa mówi „Skrzynia Konta”, bo jest też Skrzynia Gildii. Przycisku nie ma na karcie założonego przedmiotu, na kopii z raportu ani na ekranach samych skrzyń (Skrzynia Konta i Skrzynia Gildii), bo tam „Włóż” jest obok przedmiotu.
+3. **Bez makiet**, bo to drobna zmiana istniejących ekranów (CLAUDE.md). Sprawdzone: `test/bag-chest-page.test.js`, `test/chest-take-many-page.test.js`, `test/chest-goods.test.js`, `test/client.test.js`, zrzuty i `tools/layout-check.cjs`.
+
 ## Pojedynki towarzyskie w grze i Wieże po 1585 A (9.12.2026, od 0.6.72)
 
 1. **Autor przyjął makiety 1586.** Pojedynki towarzyskie (zob. niżej „Pojedynki towarzyskie (makiety 1586)”) są w grze i na wersji testowej od 0.6.72: flaga `FRIEND_DUELS` jest włączona w `wrangler.jsonc`. W testach włącza ją, jak dotąd, tylko `test/friend-duels.test.js`.

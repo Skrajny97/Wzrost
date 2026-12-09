@@ -2475,6 +2475,11 @@
       "id": "0.6.72",
       "title": "Wersja 0.6.72",
       "body": "- W Znajomych możesz wyzwać znajomego na pojedynek towarzyski przyciskiem „Pojedynek” przy jego imieniu. Pojedynki są od 25. poziomu postaci, jak Arena: Twojej i znajomego.\n- Wyzwanie czeka 24 godziny. Znajomy je przyjmuje albo odrzuca, a Ty możesz je wycofać. Gdy ktoś wyzwał Ciebie, przy jego imieniu jest „Odpowiedz”.\n- Gdy znajomy przyjmie wyzwanie, walka odbywa się od razu i idzie jak na Arenie. Walczycie postaciami takimi, jakie są w tej chwili: z ich statystykami, ekwipunkiem i umiejętnościami.\n- To walka dla zabawy: nic nie zyskujesz i nic nie tracisz. Nie ma nagród, a Twoja Ocena na Arenie się nie zmienia.\n- Wyzwania i ostatnie pojedynki są w karcie „Pojedynki towarzyskie” nad listą znajomych. Każdą walkę z ostatnich 14 dni możesz obejrzeć. Nowe wyzwanie albo nowy wynik zapala kropkę przy „Społeczność” i „Znajomi”."
+    },
+    {
+      "id": "0.6.73",
+      "title": "Wersja 0.6.73",
+      "body": "- W Skrzyni Konta i w ofercie Wymiany materiały mają podgrupy według rzadkości: Pospolite, Rzadkie, Unikalne i tak dalej. Każdą podgrupę zwiniesz osobno, jak na Stole rozbiórki.\n- Na karcie przedmiotu z plecaka jest przycisk „Włóż do Skrzyni Konta”, więc przedmiot schowasz bez wchodzenia do Skrzyni. Przycisk jest od 20. poziomu postaci, od kiedy Skrzynia Konta się otwiera."
     }
   ]
 }

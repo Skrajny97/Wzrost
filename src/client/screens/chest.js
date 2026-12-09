@@ -35,7 +35,7 @@
 
 import { goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { cardAtLevel, cardFace, cardThumb } from '../cards.js';
-import { materialIcon } from '../craft-table.js';
+import { materialIcon, rarityFolds } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { foldGroup } from '../fold.js';
 import { countOf, formatNumber } from '../format.js';
@@ -122,7 +122,14 @@ function ownGoods(character) {
     ],
     [t('Mikstury'), of('potion', character.potions ?? [])],
     [t('Zioła'), of('herb', character.herbs ?? [])],
-    [t('Materiały'), of('material', (character.crafting?.materials ?? []).map((material) => ({ id: material.key, name: materialTitle(material), count: material.count, materialId: material.materialId })))],
+    // A material's rarity for its group (rarityFolds).
+    [
+      t('Materiały'),
+      of(
+        'material',
+        (character.crafting?.materials ?? []).map((material) => ({ id: material.key, name: materialTitle(material), count: material.count, materialId: material.materialId, rarity: material.rarity })),
+      ),
+    ],
     [t('Części'), of('part', (character.crafting?.parts ?? []).map((part) => ({ id: part.id, name: part.name, count: part.count })))],
     [t('Minerały'), of('mineral', character.minerals ?? [])],
     [t('Zwoje'), of('scroll', character.scrollGoods ?? [])],
@@ -265,7 +272,7 @@ export function mountChest(container, onBack) {
                     h(
                       'li',
                       { class: 'chest-row' },
-                      h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => itemSheet(item, { equipped: false }) }, itemSummary(item)),
+                      h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => itemSheet(item, { equipped: false, chest: false }) }, itemSummary(item)),
                       h('button', {
                         type: 'button',
                         class: 'button button--world button--small',
@@ -438,8 +445,10 @@ export function mountChest(container, onBack) {
   // The chest's goods kind by kind, each kind under a heading that folds
   // (fold.js; a player through the author, 28.11.2026: „żeby można było
   // zwijać materiały w tradzie i w skrzyni”), the cards of both kinds
-  // together; `row` draws a good's row. The chest lists them kind by kind
-  // already (CHEST_GOODS in the engine).
+  // together, and the materials in groups by rarity within theirs (a
+  // player through the author, 9.12.2026: „Przydałoby się zrobić podgrupy
+  // materiałów w wymianie i w skrzyni”); `row` draws a good's row. The
+  // chest lists them kind by kind already (CHEST_GOODS in the engine).
   function goodGroups(goods, row) {
     const groups = [];
     for (const good of goods) {
@@ -447,8 +456,17 @@ export function mountChest(container, onBack) {
       if (groups.at(-1)?.kind === kind) groups.at(-1).goods.push(good);
       else groups.push({ kind, goods: [good] });
     }
-    return groups.map((group) => foldGroup(`chest-in-${group.kind}`, goodsTitle(group.kind), group.goods.length, h('ul', { class: 'chest-list' }, group.goods.map(row))));
+    return groups.map((group) =>
+      foldGroup(
+        `chest-in-${group.kind}`,
+        goodsTitle(group.kind),
+        group.goods.length,
+        group.kind === 'material' ? rarityFolds('chest-in-material', group.goods, (some) => goodList(some, row)) : goodList(group.goods, row),
+      ),
+    );
   }
+
+  const goodList = (goods, row) => h('ul', { class: 'chest-list' }, goods.map(row));
 
   const goodsTitle = (kind) =>
     ({ resource: t('Zasoby obozu'), potion: t('Mikstury'), herb: t('Zioła'), material: t('Materiały'), part: t('Części'), mineral: t('Minerały'), scroll: t('Zwoje'), pantry: t('Spiżarnia') })[kind] ??
@@ -494,18 +512,17 @@ export function mountChest(container, onBack) {
             own.length > 0 && goodSortRow(),
             own.length === 0 && !chest.cards
               ? h('p', { class: 'muted', text: t('Postać nie ma teraz żadnych towarów.') })
-              : own.map(([title, goods]) =>
-                  foldGroup(
-                    `chest-own-${goods[0].kind}`,
+              : own.map(([title, goods]) => {
+                  const kind = goods[0].kind;
+                  const row = (good) => goodRow(good, null, h('button', { type: 'button', class: 'button button--world button--small', text: t('Włóż'), onClick: () => amountSheet(good, true) }));
+                  // The materials in groups by rarity, as in the chest.
+                  return foldGroup(
+                    `chest-own-${kind}`,
                     title,
                     goods.length,
-                    h(
-                      'ul',
-                      { class: 'chest-list' },
-                      sortGoods(goods).map((good) => goodRow(good, null, h('button', { type: 'button', class: 'button button--world button--small', text: t('Włóż'), onClick: () => amountSheet(good, true) }))),
-                    ),
-                  ),
-                ),
+                    kind === 'material' ? rarityFolds('chest-own-material', sortGoods(goods), (some) => goodList(some, row)) : goodList(sortGoods(goods), row),
+                  );
+                }),
             chest.cards && cardsGroup(),
           ),
     ];

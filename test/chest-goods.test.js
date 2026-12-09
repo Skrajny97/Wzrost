@@ -132,7 +132,8 @@ describe('the goods of the Skrzynia Konta', () => {
     assert.equal(goods.herb.name, content.herbsById[HERB].name);
     assert.equal(goods.potion.name, content.potionsById[POTION].name);
     assert.equal(goods.mineral.name, content.mineralsById[MINERAL].name);
-    assert.deepEqual([goods.material.name, goods.material.materialId], ['Rzadka skóra wilka', 'wolf-pelt']);
+    // A material's rarity too, for its group on the screen (9.12.2026).
+    assert.deepEqual([goods.material.name, goods.material.materialId, goods.material.rarity], ['Rzadka skóra wilka', 'wolf-pelt', 'rare']);
     assert.equal(goods.herb.materialId, undefined);
     // The character's answer as after every action, and its five changes of the version.
     const character = answer.data.character;

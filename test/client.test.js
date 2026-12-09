@@ -696,6 +696,34 @@ test('the offline page, the English link and the installed app speak English too
   assert.match(i18n, /manifest-en\.webmanifest/);
 });
 
+// The materials by rarity (fold.js): the Stół rozbiórki's, and the
+// Materiały of the Wymiana's offer and of the Skrzynia konta (a player
+// through the author, 9.12.2026: „Przydałoby się zrobić podgrupy materiałów
+// w wymianie i w skrzyni”). In the rarities' order, each group in the
+// list's order, a rarity the order does not know last.
+test('materials group by rarity in the rarities\' order, each group in the list\'s order', async () => {
+  const { byRarity } = await import('../src/client/fold.js');
+  const order = ['common', 'rare', 'unique', 'epic'];
+  const list = [
+    { id: 'b', rarity: 'rare' },
+    { id: 'z', rarity: 'odd' },
+    { id: 'a', rarity: 'common' },
+    { id: 'c', rarity: 'rare' },
+    { id: 'd', rarity: 'epic' },
+    { id: 'e', rarity: 'common' },
+  ];
+  assert.deepEqual(
+    byRarity(list, order).map((group) => [group.rarity, group.materials.map((material) => material.id)]),
+    [
+      ['common', ['a', 'e']],
+      ['rare', ['b', 'c']],
+      ['epic', ['d']],
+      ['odd', ['z']],
+    ],
+  );
+  assert.deepEqual(byRarity([], order), []);
+});
+
 // The server's answers as a phone may get them: turned down, lost, or late.
 test('the page asks for the character again when an action finds it out of date', async () => {
   const { call, state } = await import('../src/client/state.js');
