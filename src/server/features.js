@@ -190,11 +190,10 @@ export const andrzejkiTestOn = () => andrzejkiTest;
 // its routes, which answer "not found".
 export const conquestOn = () => conquest;
 // The Pojedynki towarzyskie in the Znajomi (1586; friend-duels.js), where
-// FRIEND_DUELS is "on" and the Arena too, whose rules they fight by: only in
-// local work (npm run dev) while the author rates the mock-ups. Off (the
-// game and the tests, unless one asks for it), nothing of them shows: not
-// the button beside a friend, their cards nor the routes, which answer
-// "not found".
+// FRIEND_DUELS is "on" and the Arena too, whose rules they fight by: in the
+// game from version 0.6.72, once the author accepted the mock-ups. Off (the
+// tests, unless one asks for it), nothing of them shows: not the button
+// beside a friend, their cards nor the routes, which answer "not found".
 export const friendDuelsOn = () => arena && friendDuels;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)

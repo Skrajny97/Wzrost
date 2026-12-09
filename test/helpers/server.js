@@ -35,8 +35,8 @@ export function useServer(vars = {}) {
   // the effects of the Oblężenia and the Podbój (GUILD_FX, guild-fx.test.js)
   // and of the other modules (GAME_FX, game-fx.test.js), in the game from
   // 0.6.23 and 0.6.31: only their own tests turn them on. So are the
-  // Pojedynki towarzyskie (FRIEND_DUELS, friend-duels.test.js), only in local
-  // work for their mock-ups: their part of the Znajomi.
+  // Pojedynki towarzyskie (FRIEND_DUELS, friend-duels.test.js), in the game
+  // from 0.6.72: their part of the Znajomi.
   const server = createTestHarness({
     workers: [
       {

@@ -130,6 +130,12 @@
     // the game from version 0.6.31, once the author accepted all their clips
     // (1468–1475).
     "GAME_FX": "on",
+    // "on": the Pojedynki towarzyskie in the Znajomi (src/server/friend-duels.js;
+    // DECISIONS.md, "Pojedynki towarzyskie"): a friend challenged to a duel just
+    // for fun, fought by the Arena's rules once accepted, with nothing at
+    // stake. In the game from version 0.6.72, once the author accepted the
+    // mock-ups 1586.
+    "FRIEND_DUELS": "on",
     // "on": the Labirynt Systemu and the Rdzeń with its Artefakty
     // (src/server/labyrinth.js, src/server/core.js; 850–866), the Labirynt
     // tab of the Sala prób from character level 30. In the live game from
@@ -249,6 +255,8 @@
         // The effects of actions in the other modules, as in the game
         // (1468–1475).
         "GAME_FX": "on",
+        // The Pojedynki towarzyskie in the Znajomi, as in the game (1586).
+        "FRIEND_DUELS": "on",
         // The Labirynt Systemu and the Rdzeń with its Artefakty, as in the
         // game (850–866).
         "LABYRINTH": "on",
