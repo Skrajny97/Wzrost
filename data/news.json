@@ -2515,6 +2515,11 @@
       "id": "0.6.80",
       "title": "Wersja 0.6.80",
       "body": "- W Sklepie Systemu jest nowy chowaniec: Popielica. W scenie Walki drepcze przy postaci, a na portrecie siedzi jej na ramieniu z orzeszkiem w łapkach."
+    },
+    {
+      "id": "0.6.81",
+      "title": "Wersja 0.6.81",
+      "body": "- Popielica siedzi teraz na portrecie na ziemi, u stóp Twojej postaci. W Sklepie Systemu kosztuje 1000 Punktów Systemu."
     }
   ]
 }

@@ -2008,6 +2008,10 @@
     "0.6.80": {
       "title": "Version 0.6.80",
       "body": "- There is a new familiar in the System Shop: the Dormouse. In the Combat scene it scurries beside your character, and on the portrait it sits on their shoulder with a nut in its paws."
+    },
+    "0.6.81": {
+      "title": "Version 0.6.81",
+      "body": "- The Dormouse now sits on the ground at your character's feet on the portrait. In the System Shop it costs 1000 System Points."
     }
   }
 }
