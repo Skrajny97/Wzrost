@@ -1,6 +1,7 @@
 // The Zaklinaczka's zaklęcie żywiołu (the Osada, part III, question 101 A):
 // a weapon turns a share of its blows into an element, a body armour gets
-// the element's resistance, for gold and the element's material.
+// the Odporność na magię whatever the element (#193; the element's
+// resistance before), for gold and the element's material.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -21,15 +22,21 @@ describe('the zaklęcie żywiołu in the engine', () => {
     }
   });
 
-  test('a weapon takes a share of its damage in the element, a body armour its resistance', () => {
+  test('a weapon takes a share of its damage in the element, a body armour the Odporność na magię', () => {
     assert.deepEqual(imbueEffect(sword, 'fire', content), { element: 'fire', share: tuning.weaponShare });
     const armour = imbueEffect(chainmail, 'fire', content);
-    assert.equal(armour.stat, 'resist.fire');
+    assert.equal(armour.stat, 'resist.magic');
     assert.ok(armour.value > 0);
+    // The same whatever the element.
+    for (const { element } of tuning.elements) assert.deepEqual(imbueEffect(chainmail, element, content), { ...armour, element }, element);
     const character = newCharacter('warrior', { level: 20 });
-    const before = computeStats(character, [chainmail], content).bonuses.resist.fire ?? 0;
-    const after = computeStats(character, [{ ...chainmail, imbue: armour }], content).bonuses.resist.fire ?? 0;
+    const before = computeStats(character, [chainmail], content).bonuses.magicResist;
+    const after = computeStats(character, [{ ...chainmail, imbue: armour }], content).bonuses.magicResist;
     assert.equal(after - before, armour.value);
+    // One kept from before #193 with its element counts the same.
+    const kept = computeStats(character, [{ ...chainmail, imbue: { ...armour, stat: 'resist.fire' } }], content).bonuses.magicResist;
+    assert.equal(kept, after);
+    assert.ok(itemProperties({ ...chainmail, imbue: armour }, content).some((line) => line.includes('Odporność na magię')));
     assert.ok(itemProperties({ ...sword, imbue: imbueEffect(sword, 'fire', content) }, content).some((line) => line.includes('ogień')));
   });
 
@@ -76,6 +83,11 @@ describe('the zaklęcie żywiołu in the engine', () => {
     assert.equal(imbueBlock(sword, 'fire', { ...enough, gold: cost.gold - 1 }, content).code, 'not_enough_gold');
     assert.equal(imbueBlock(sword, 'fire', { ...enough, materials: {} }, content).code, 'not_enough_materials');
     assert.equal(imbueBlock({ ...sword, imbue: { element: 'fire' } }, 'fire', enough, content).code, 'same_element');
+    // A weapon changes its element, a body armour has the same with another.
+    const armourCost = imbueCost(chainmail, 'lightning', content);
+    const armourEnough = { gold: armourCost.gold, materials: { [armourCost.stack]: armourCost.count } };
+    assert.equal(imbueBlock(chainmail, 'lightning', armourEnough, content), null);
+    assert.equal(imbueBlock({ ...chainmail, imbue: imbueEffect(chainmail, 'fire', content) }, 'lightning', armourEnough, content).code, 'same_effect');
     assert.equal(imbueBlock(sword, 'frost', enough, content).code, 'invalid_element');
     const talisman = generateItem({ baseId: content.bases.find((base) => base.slot === 'talisman').id, level: 20 }, createRng('t'), content);
     assert.equal(imbueBlock(talisman, 'fire', enough, content).code, 'wrong_slot');

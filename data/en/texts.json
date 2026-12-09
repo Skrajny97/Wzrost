@@ -61,7 +61,7 @@
     "{actor} uses {skill}.",
     "{actor}: {skill}!"
   ],
-  "skillBuff": ["{actor}: {skill}. Until the end of the fight: armour +{armor}%, resistances +{resist}%, damage +{damage}%."],
+  "skillBuff": ["{actor}: {skill}. Until the end of the fight: armour +{armor}%, magic resistance +{resist}%, damage +{damage}%."],
   "skillBuffShared": ["The bonus is shared across the party: each of the {count} gets a share."],
   "skillCoat": ["{actor}: {skill}. Until the end of the fight each blow has a {chance}% chance of {effect}: {power}% of the blow's damage every turn for {ticks} turns."],
   "skillShield": ["{actor}: {skill}. A shield made of {mana} mana will take {shield} damage."],
@@ -236,7 +236,7 @@
   "vengeance": ["{actor} takes revenge. {target} loses {damage} HP.", "{actor} strikes back. {target} loses {damage} HP."],
   "vengeanceCrit": ["{actor} takes revenge with a critical blow! {target} loses {damage} HP."],
   "rescued": ["{actor}: {trait}! {target} rises again with {amount} HP."],
-  "blessedStart": ["{actor}: {trait}. The party starts the fight blessed: armour and resistances +{armor}%, damage +{damage}%."],
+  "blessedStart": ["{actor}: {trait}. The party starts the fight blessed: armour and magic resistance +{armor}%, damage +{damage}%."],
   "aloneStart": ["{actor}: {trait}. With no one at their side, they deal {damage}% more damage to creatures."],
   "aloneStealStart": ["{actor}: {trait}. They heal by {steal}% of the damage dealt to creatures."],
   "aloneBothStart": ["{actor}: {trait}. With no one at their side, they deal {damage}% more damage to creatures and heal by {steal}% of the damage dealt."],

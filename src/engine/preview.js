@@ -18,7 +18,7 @@ import { computeStats } from './stats.js';
 /** @typedef {Record<string, any>} Item An item, as items.js makes it. */
 /**
  * @typedef {{ damageMin: number, damageMax: number, damage: number, reduction: number, dodge: number, crit: number, effectResist: number,
- *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, skillPower: number, potions: number, resist: Record<string, number> }} CombatValues
+ *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, skillPower: number, potions: number, magicResist: number }} CombatValues
  */
 /** @typedef {'damage' | 'skillPower' | 'reduction' | 'dodge' | 'crit' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
 /** @typedef {ValueKey | 'resist' | 'resources' | 'professionXp'} ShareKey */
@@ -56,8 +56,9 @@ export function combatValues(character, equipped, content) {
     // The share more the healing and mana potions restore, from Mądrość
     // (balance.potionWisdom).
     potions: unit.potionBonus ?? 0,
-    // Each element's resistance as the share of its damage it takes away.
-    resist: Object.fromEntries(content.elements.map((/** @type {{ id: string }} */ { id }) => [id, reduction(unit.resist[id] ?? 0, level, balance)])),
+    // The Odporność na magię (#193) as the share of magic damage it takes
+    // away.
+    magicResist: reduction(unit.magicResist, level, balance),
   };
 }
 
@@ -68,9 +69,9 @@ export function combatValues(character, equipped, content) {
 // with its sources (the items, Wytrzymałość, and the evolution's trait that
 // raises it by a share), the chances with their caps, the crit's multiplier,
 // the speed, the HP at rest (with `rest`, the share the Ognisko adds, as the
-// character rests now) and after each fight, each element's resistance,
-// with the share less of its damage a trait shelters from, what its
-// side stats give (side-stats.js, 1218), with the rule's numbers, and how
+// character rests now) and after each fight, the Odporność na magię with
+// its sources as the armour's, and the share less of an element's damage a
+// trait shelters from, what its side stats give (side-stats.js, 1218), with the rule's numbers, and how
 // much more its healing and mana potions restore with its Mądrość
 // (balance.potionWisdom), with the rule's numbers too.
 /**
@@ -87,7 +88,9 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
   const level = character.level;
   const feat = unit.feat;
   // A feat comes with an evolution (combatant.js).
-  const trait = feat?.kind === 'bulwark' ? { name: /** @type {Record<string, any>} */ (evolutionOf(character, content)).trait.name, share: feat.armor } : null;
+  const bulwark = feat?.kind === 'bulwark' ? /** @type {Record<string, any>} */ (evolutionOf(character, content)).trait.name : null;
+  const trait = bulwark ? { name: bulwark, share: feat.armor } : null;
+  const side = sideStats(character, totals, content);
   // The Rdzeń's shares in them (core.js, as combatant.js takes them), so the
   // window's sources add up to its totals (the author, 16.11.2026:
   // „statystyki z rdzenia nie sumują się w parametrach dodatkowych postaci”).
@@ -120,14 +123,20 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
     regen: regenPerMinute(unit.maxHp, totals.vitality, content, rest),
     recovery: unit.recovery,
     recoveryCore: core?.recovery ?? 0,
-    // The resistance as the items and stats give it (`rating`), while it
-    // guards resistWeight times as much (1497 A, combatant.js).
-    resist: content.elements.map((/** @type {{ id: string, name: string }} */ { id, name }) => {
-      const counted = unit.resist[id] ?? 0;
-      const weight = tuning.resistWeight ?? 1;
-      return { id, name, rating: Math.round(counted / weight), weight, reduction: reduction(counted, level, balance), shelter: unit.shelter?.[id] ?? 0, core: core?.resist ?? 0 };
-    }),
-    side: { ...sideStats(character, totals, content), rule: balance.sideStats },
+    // The Odporność na magię (#193, combatant.js) with its sources: the
+    // items, such Intelekt (side-stats.js), Opoka's line and the Rdzeń by a
+    // share, and the share less of an element's damage the trait shelters
+    // from (Zimowy oddech's frost, Toksyny's poison).
+    magicResist: {
+      total: unit.magicResist,
+      equipment: Math.round(bonuses.magicResist),
+      intellect: side.resist,
+      trait: bulwark ? { name: bulwark, share: feat.resist } : null,
+      core: core?.resist ?? 0,
+      reduction: reduction(unit.magicResist, level, balance),
+      shelter: Object.entries(unit.shelter ?? {}).map(([id, share]) => ({ id, from: content.elementsById[id].from, share })),
+    },
+    side: { ...side, rule: balance.sideStats },
     potions: { bonus: unit.potionBonus ?? 0, wisdom: Math.round(totals.wisdom), rule: balance.potionWisdom ?? null },
   };
 }
@@ -136,7 +145,7 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
 // are against those with the stat at nothing (the author: „lepiej pisz ile
 // daja aktualne staty a nie jeden punkt”). Damage is a relative change (0.92
 // is +92%), everything else an absolute one. A side stat (side-stats.js,
-// 1218) also its resistance to every element (`resist`, Intelekt's) and
+// 1218) also its Odporność na magię (`resist`, Intelekt's) and
 // its shares more of the explorations' resources (`resources`, Siła's) and
 // of the professions' XP (`professionXp`, Intelekt's); its HP is among the
 // combat values. Mądrość also the share more its healing and mana potions
@@ -174,8 +183,7 @@ export function statShares(character, equipped, content) {
   );
 }
 
-// The combat values an item changes, rounded as the game shows them (the
-// resistances keyed as the item's stats, "resist.fire"), and a verdict on the
+// The combat values an item changes, rounded as the game shows them, and a verdict on the
 // whole: "better" when some go up and none goes down, "worse" when some go
 // down and none up, "mixed" when some go up and some down, and "same" when
 // none changes.
@@ -183,6 +191,7 @@ export function statShares(character, equipped, content) {
 const shown = {
   damage: (value) => Math.round(value * 10) / 10,
   reduction: percent,
+  magicResist: percent,
   maxHp: Math.round,
   dodge: percent,
   crit: percent,
@@ -209,10 +218,6 @@ export function valueChanges(now, after) {
     const change = Math.round((round(after[key]) - round(now[key])) * 100) / 100;
     if (change !== 0) changes[key] = change;
   }
-  for (const element of Object.keys(after.resist ?? {})) {
-    const change = Math.round((percent(after.resist[element]) - percent(now.resist[element])) * 100) / 100;
-    if (change !== 0) changes[`resist.${element}`] = change;
-  }
   const up = Object.values(changes).some((change) => change > 0);
   const down = Object.values(changes).some((change) => change < 0);
   return { changes, verdict: up && down ? 'mixed' : up ? 'better' : down ? 'worse' : 'same' };
@@ -224,7 +229,7 @@ export function valueChanges(now, after) {
 // weighted by the path (pathScore), so two items compare by the weighted
 // average of their main attributes and an attribute the class puts no
 // points into (the Mądrość of a Wojownik) counts for nothing. Damage, armor
-// and resistances count by the combat values they change, the attributes
+// and magic resistance count by the combat values they change, the attributes
 // left out of those (bareItem). A stat the class's evolution counts as
 // another (`as`) weighs as that one (statWeightsOf): the Nekromanta's
 // Zręczność as its Intelekt.

@@ -875,7 +875,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (!winter) return;
     const raw = ((winter.weapon.min + winter.weapon.max) / 2) * winter.damageScale * winter.feat.frostbite;
     const shelter = unit.shelter ? 1 - (unit.shelter.frost ?? 0) : 1;
-    const full = Math.max(1, Math.round(raw * (1 - reduction(unit.resist.frost ?? 0, winter.level, balance)) * (1 + (unit.weak?.frost ?? 0)) * shelter));
+    const full = Math.max(1, Math.round(raw * (1 - reduction(unit.magicResist, winter.level, balance)) * (1 + (unit.weak?.frost ?? 0)) * shelter));
     const absorbed = unit.shield ? absorb(unit, full) : 0;
     shieldTook(winter.id, absorbed);
     const amount = bearable(unit, full - absorbed);
@@ -895,7 +895,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const tickEffects = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
     for (const dot of unit.dots) {
       if (unit.hp <= 0) break;
-      const resisted = reduction(unit.resist[dot.element] ?? 0, dot.sourceLevel, balance);
+      // An element's effect against the Odporność na magię (#193), the
+      // bleeding (no element) against nothing.
+      const resisted = dot.element ? reduction(unit.magicResist, dot.sourceLevel, balance) : 0;
       // Zimowy oddech and Toksyny shelter from their element.
       const shelter = evolving && unit.shelter ? 1 - (unit.shelter[dot.element] ?? 0) : 1;
       const raw = Math.max(1, Math.round(dot.perTick * (1 - resisted) * (1 + (unit.weak?.[dot.element] ?? 0)) * shelter));
@@ -992,7 +994,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // one of the opponent's blows costs the actor instead, in any row.
   const blowCost = (/** @type {Unit} */ unit, /** @type {Unit} */ actor) => {
     const weapon = unit.weapon;
-    const defense = weapon.category === 'physical' ? actor.armor : (actor.resist[weapon.element] ?? 0);
+    const defense = weapon.category === 'physical' ? actor.armor : actor.magicResist;
     return Math.max(1e-9, ((weapon.min + weapon.max) / 2) * unit.damageScale * (1 - reduction(defense, unit.level, balance)) * (unit.speed ?? 1));
   };
   const quickestKill = (/** @type {Unit} */ actor, /** @type {Unit[]} */ opponents) => {
@@ -1002,7 +1004,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     let best = null;
     let fewest = Infinity;
     for (const unit of opponents) {
-      const defense = weapon.category === 'physical' ? unit.armor : (unit.resist[weapon.element] ?? 0);
+      const defense = weapon.category === 'physical' ? unit.armor : unit.magicResist;
       const needed = unit.hp / Math.max(1, average * (1 - reduction(defense, actor.level, balance)));
       const hits = focus ? needed / blowCost(unit, actor) : needed / tuning.targetWeights[unit.position];
       if (hits < fewest) {
@@ -1169,12 +1171,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     }
     return null;
   };
-  // Of `elements`, the one `target` is weakest to against `actor`.
-  const weakestOf = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {string[]} */ elements) =>
-    elements.reduce((/** @type {string} */ best, /** @type {string} */ each) => {
-      const bite = (/** @type {string} */ one) => (1 - reduction(target.resist[one] ?? 0, actor.level, balance)) * (1 + (target.weak?.[one] ?? 0));
-      return bite(each) > bite(best) ? each : best;
-    });
+  // Of `elements`, the one `target` is weakest to: its Odporność na magię
+  // guards against them all alike (#193), so the one of its greatest
+  // weakness.
+  const weakestOf = (/** @type {Unit} */ target, /** @type {string[]} */ elements) =>
+    elements.reduce((/** @type {string} */ best, /** @type {string} */ each) => ((target.weak?.[each] ?? 0) > (target.weak?.[best] ?? 0) ? each : best));
   // Anielska opieka: healing past full HP becomes a shield, up to a share of
   // the healed one's HP.
   const overheal = (/** @type {Unit} */ healer, /** @type {Unit} */ member, /** @type {number} */ meant, /** @type {number} */ healed) => {
@@ -1362,7 +1363,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
 
   // A summon (Przywołanie żywiołaka, Trujący Szlam) stands before its
   // summoner and takes the foes' blows meant for it: it cannot dodge, it has
-  // the summoner's armour and resistances, and when its HP runs out it falls
+  // the summoner's armour and magic resistance, and when its HP runs out it falls
   // (the slime bursts and poisons every foe). Of several summons (the
   // Druid's line) the one called first stands in front; when it falls, the
   // next takes its place. The events name the summon's skill (summonSkill)
@@ -1381,7 +1382,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const category = move.category ?? weapon.category;
     const element = move.element ?? weapon.element;
     const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
-    const defense = category === 'physical' ? owner.armor : (owner.resist[element] ?? 0);
+    const defense = category === 'physical' ? owner.armor : owner.magicResist;
     const amount = Math.max(1, Math.round(raw * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element])));
     decoy.hp = Math.max(0, decoy.hp - amount);
     dealt[actor.id] += amount;
@@ -1443,7 +1444,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const foes = inSight(foesOf(actor));
     if (foes.length === 0) return;
     const target = foes.reduce((low, unit) => (unit.hp < low.hp ? unit : low));
-    const bite = (1 - reduction(target.resist.sacred ?? 0, actor.level, balance)) * (1 + (target.weak?.sacred ?? 0));
+    const bite = (1 - reduction(target.magicResist, actor.level, balance)) * (1 + (target.weak?.sacred ?? 0));
     const amount = bearable(target, Math.max(1, Math.round(healed * share * bite)));
     if (amount <= 0) return;
     damage(target, amount, actor.id);
@@ -1551,8 +1552,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const maker = evolving && actor.feat?.weakestAll && category === 'magical' ? actor.feat : null;
     const weakestAll = Boolean(maker) && (move === PLAIN || Boolean(move.elements) || maker.elements.includes(move.element));
     const element = weakestAll
-      ? weakestOf(actor, target, maker.elements)
-      : (move.element ?? (evolving && actor.feat?.weakest && move === PLAIN && category === 'magical' ? weakestOf(actor, target, actor.feat.elements) : weapon.element));
+      ? weakestOf(target, maker.elements)
+      : (move.element ?? (evolving && actor.feat?.weakest && move === PLAIN && category === 'magical' ? weakestOf(target, actor.feat.elements) : weapon.element));
     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
     const vars = { actor: actor.name, target: target.name, attack, skill: move.skill?.name, ...move.vars };
     const marks = marksOf(move);
@@ -1644,7 +1645,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const defense =
       category === 'physical'
         ? target.armor * (1 + wall) * (1 - Math.max(move.armorIgnore ?? 0, starPierce)) * (critical && feat?.critArmorIgnore ? 1 - feat.critArmorIgnore : 1)
-        : (target.resist[element] ?? 0);
+        : target.magicResist;
     const weak = (element && target.weak?.[element]) || 0;
     const ward = category === 'magical' ? (target.ward ?? 0) : 0;
     // A trophy of the Encyklopedia: blows against its creature hit harder.
@@ -1655,7 +1656,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     let imbuedElement = null;
     let imbuedShare = 0;
     if (spread) {
-      const share = spread.reduce((/** @type {number} */ sum, /** @type {string} */ each) => sum + (1 - reduction(target.resist[each] ?? 0, actor.level, balance)) * (1 + (target.weak?.[each] ?? 0)), 0) / spread.length;
+      const resisted = reduction(target.magicResist, actor.level, balance);
+      const share = spread.reduce((/** @type {number} */ sum, /** @type {string} */ each) => sum + (1 - resisted) * (1 + (target.weak?.[each] ?? 0)), 0) / spread.length;
       amount = Math.max(1, Math.round(raw * critFactor * share * (1 - ward) * (1 + trophy) * (evolving ? evolved(actor, target, move, category, spread) : 1)));
     } else {
       const plain = raw * critFactor * (1 - reduction(defense, actor.level, balance)) * (1 + weak) * (1 - ward) * (1 + trophy);
@@ -1663,7 +1665,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // element, against the target's resistance and weakness to it.
       const imbue = weapon.imbue;
       const imbued = imbue
-        ? raw * critFactor * (1 - reduction(target.resist[imbue.element] ?? 0, actor.level, balance)) * (1 + (target.weak?.[imbue.element] ?? 0)) * (1 - ward) * (1 + trophy)
+        ? raw * critFactor * (1 - reduction(target.magicResist, actor.level, balance)) * (1 + (target.weak?.[imbue.element] ?? 0)) * (1 - ward) * (1 + trophy)
         : 0;
       amount = Math.max(1, Math.round(imbue ? plain * (1 - imbue.share) + imbued * imbue.share : plain));
       if (imbue) {
@@ -1682,11 +1684,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // Naelektryzowane groty: a spark of lightning on top of a blow
     // (Gromowe groty: and the one it struck slows down; Grom Peruna: and it
     // jumps on to another foe).
-    const bolt = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(raw * share * (1 - reduction(unit.resist.lightning ?? 0, actor.level, balance)) * (1 + (unit.weak?.lightning ?? 0))));
+    const bolt = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(raw * share * (1 - reduction(unit.magicResist, actor.level, balance)) * (1 + (unit.weak?.lightning ?? 0))));
     let spark = 0;
     let jump = null;
     if (feat?.kind === 'charged' && !move.cloud && !move.counter && rng.chance(feat.chance)) {
-      const resisted = reduction(target.resist[feat.element] ?? 0, actor.level, balance);
+      const resisted = reduction(target.magicResist, actor.level, balance);
       spark = Math.max(1, Math.round(raw * feat.power * (1 - resisted) * (1 + (target.weak?.[feat.element] ?? 0))));
       amount += spark;
       const others = feat.chain ? foesOf(actor).filter((unit) => unit !== target) : NO_SKILLS;
@@ -1759,7 +1761,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       log(() => ({ t, kind: 'slow', actor: actor.id, targets: [unit.id], text: say(texts, rooted ? 'rooted' : 'slowOne', actions, { target: unit.name }) }));
     }
     // Grom Peruna: the spark's lightning jumps on to another foe, against
-    // that one's resistance.
+    // that one's magic resistance.
     // Władca burzy: on to every other foe, one after another, each leap
     // weaker by the trait's share.
     const leaps = Array.isArray(jump) ? jump : jump ? [jump] : NO_SKILLS;
@@ -2087,12 +2089,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       return;
     }
     // Zastęp niebios: the knights strike with their own element (sacrum).
-    const element =
-      summon.element ??
-      ELEMENTAL.reduce((best, each) => {
-        const bite = (/** @type {string} */ one) => (1 - reduction(foe.resist[one] ?? 0, actor.level, balance)) * (1 + (foe.weak?.[one] ?? 0));
-        return bite(each) > bite(best) ? each : best;
-      });
+    const element = summon.element ?? weakestOf(foe, ELEMENTAL);
     strike(actor, foe, t, {
       skill: summon.skill,
       power: summon.power,
@@ -2751,7 +2748,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     for (const member of units) {
       if (member.side !== unit.side) continue;
       member.armor = Math.round(member.armor * (1 + (start.armor ?? 0) * grown));
-      member.resist = Object.fromEntries(Object.entries(member.resist).map(([element, value]) => [element, Math.round(value * (1 + (start.resist ?? 0) * grown))]));
+      member.magicResist = Math.round(member.magicResist * (1 + (start.resist ?? 0) * grown));
       member.damageBonus += (start.damage ?? 0) * grown;
     }
     const percent = (/** @type {number | undefined} */ value) => Math.round((value ?? 0) * grown * 100);
@@ -2838,7 +2835,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         const share = anointing ? sharedBonus(party.length, p.crowd * (1 - anointing.crowd)) * (1 + anointing.bonus) : sharedBonus(party.length, p.crowd);
         for (const member of party) {
           member.armor = Math.round(member.armor * (1 + p.armor * share));
-          member.resist = Object.fromEntries(Object.entries(member.resist).map(([element, value]) => [element, Math.round(value * (1 + p.resist * share))]));
+          member.magicResist = Math.round(member.magicResist * (1 + p.resist * share));
           member.damageBonus += p.damage * share;
           // Wielkie błogosławieństwo: quicker moves too.
           if (p.speed) member.interval /= 1 + p.speed * share;

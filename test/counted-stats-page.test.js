@@ -130,7 +130,7 @@ describe('Statystyki liczone jako inna on the page', () => {
       regen: 12,
       recovery: 0.3,
       recoveryCore: 0,
-      resist: [],
+      magicResist: { total: 120, equipment: 100, intellect: 20, trait: null, core: 0, reduction: 0.1, shelter: [] },
       side: null,
       potions: { bonus: 0, wisdom: 0, rule: null },
     };

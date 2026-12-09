@@ -3384,6 +3384,36 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Jedna Odporność na magię (#193; 9.12.2026, od 0.6.71)
+
+Gracz (poz. 272) zapytał na czacie: „A jest jakiś pancerz od magicznych ataków?”. Autor 8.12.2026: „Zbyt często jestem o to pytany - albo zbijamy odporności na żywioły w jedną odporność na magię albo ją dodajemy. Tak, wiem - to duża rzecz w kodzie i liczbowo i w calym systemie, zajmie to trochę (stwory też powinny to mieć) / wydaje się że łatwiej będzie te cechy zbić w jedną”. Osiem odporności na żywioły to teraz jedna „Odporność na magię”, u postaci, towarzyszy i stworów.
+
+1. **Co robi.** Odporność na magię zmniejsza obrażenia od każdego żywiołu: czary, ciosy z żywiołem, część ciosu zaklętej broni, efekty okresowe z żywiołem (oparzenie, wychłodzenie, zatrucie i inne) i mróz Zimy. Wzór się nie zmienia: malejący zwrot z K = 40 + 20 × poziom atakującego, jak przy pancerzu. Krwawienie nie ma żywiołu, więc Odporność na magię go nie zmniejsza.
+2. **Brakujący szczegół, rozstrzygnięty najprościej: ta sama średnia ochrona co dotąd.**
+   - Postać: suma odporności ze wszystkich przedmiotów, bez względu na ich żywioł, plus poboczny Intelekt, +4 za punkt (`sideStats.intellectResist`; było +1 do każdego żywiołu za każde 2 punkty). Waga ×8 z 1497 A (`resistWeight`) znika: przedmiot z odpornością 30 na ogień liczył się jak 240, ale tylko przeciw ogniowi, a teraz daje 30 przeciw każdemu żywiołowi. Średnio z ośmiu żywiołów wychodzi tyle samo, a ochrona jest równa przeciw każdemu stworowi.
+   - Premie mnożą ją tak, jak mnożyły odporności: Opoka i jej następcy, Rdzeń, Błogosławieństwo i Proroctwo.
+   - Stwory: `magicResist: { base, perLevel }` zamiast `resistances` przy każdym żywiole, jako średnia z ośmiu żywiołów (suma przez 8), w `monsters.json`, `events.json` i `world-bosses.json`. Na 50. poziomie stwory miały średnio od 6,1 (sakrum) do 32,9 (trucizna) odporności na żywioł, a teraz mają średnio 19,5 Odporności na magię. Przy K = 1040 to najwyżej 1,2 punktu procentowego różnicy w obrażeniach. Stwory ognia słabiej znoszą ogień, a trochę lepiej resztę żywiołów.
+   - Liczby leżą w danych, więc da się je później stroić.
+3. **Słabe punkty zostają przy żywiołach** (`weak`), np. sakrum dalej rani nieumarłych mocniej. Zdolności, które biorą żywioł najsłabszy u celu (Pierwotna moc, Moc stworzenia, przyzwany żywiołak), patrzą teraz tylko na słabe punkty, bo Odporność na magię chroni przed każdym żywiołem tak samo.
+4. **Osłona z cech ewolucji Zimy i Toksyn zostaje:** o 15–50% mniej obrażeń od mrozu albo od trucizny. Zmieniły się tylko teksty: „od mrozu dostaje o 15% mniej obrażeń” zamiast „odporność na mróz”.
+5. **Przedmioty.** Osiem przyrostków odporności zostaje z nazwami, wagami i wartościami, a ich właściwość to teraz „Odporność na magię”. Przedmioty z wcześniejszych wersji mają w danych żywioł (`resist.fire`), a gra czyta go jako Odporność na magię (`statKey` w `src/engine/items.js`). Baza nie potrzebuje więc migracji, a przedmioty w plecaku, na Targowisku, w Skrzyni konta, w Przechowalni i w skrzyni Gildii działają od razu. Przedmiot z dwoma przyrostkami odporności liczy oba, jak dotąd. Zaklinaczka przy zaklęciu afiksu daje wybór afiksów o różnych właściwościach, więc stara odporność na żywioł liczy się tam jak Odporność na magię.
+6. **Zaklęcie żywiołu na pancerz (101 A):** pancerz dostaje Odporność na magię równą rzadkiemu afiksowi odporności na swoim poziomie, bez względu na wybrany żywioł. Zaklęty już pancerz nie bierze innego żywiołu („Ten pancerz ma już odporność na magię z zaklęcia.”), bo nic by to nie zmieniło. Broń bez zmian: zamienia 15% obrażeń na wybrany żywioł.
+7. **Co widać:**
+   - Statystyki: obok redukcji obrażeń fizycznych nowa karta „Odporność na magię” z procentem, o ile mniej obrażeń od magii. Karta obrażeń zajmuje cały rząd, a reszta idzie parami. Tak samo na stronie towarzysza, gdzie karta zastępuje osiem żywiołów.
+   - Statystyki › „Parametry dodatkowe” › Obrona: wiersz „Odporność na magię” z liczbą, źródłami (ekwipunek, Intelekt, cecha, Rdzeń), redukcją obrażeń od magii i osłoną z cechy. Grupa „Odporności na żywioły” znika.
+   - Karty przedmiotów, porównanie i „Po założeniu” / „Po zdjęciu”: jeden wiersz „Odporność na magię”.
+   - Bestiariusz (1074 A): „Słaby punkt: sakrum +50%” zostaje, a druga linijka to „Odporność na magię: −X%” na poziomie postaci.
+   - Teksty po polsku i po angielsku: cecha Rdzenia w Labiryncie, opisy ewolucji, Błogosławieństwo i Proroctwo, opis Intelektu, okno zaklęcia żywiołu, uwaga pod Bestiariuszem.
+   - Kwestia narratora u Zaklinaczki zostaje bez nagrania na nowo, bo nadal jest prawdziwa.
+8. **Wieże.** Piętra, na których stwory miały bardzo wysoką odporność na jeden żywioł, przestały zatrzymywać postacie walczące tym żywiołem. Typowa postać z testu wspinaczki w `test/towers.test.js` (mediana z 15 dróg rozwoju) wchodzi wyżej: na 100. poziomie do 63. piętra zamiast 59., na 200. do 187. zamiast 169., na 300. do 248. zamiast 239. (krzywa z 1397 C: 49, 153 i 225). Najbardziej zyskują Mag, Kleryk i Cień, na 300. poziomie także Łucznik, a Wojownik zostaje prawie bez zmian. Ściana z 1485 B na 265. piętrze znika: najsilniejszy Kleryk z Egzorcyzmem i najsilniejszy Cień z Zatrutym ostrzem wygrywają tam 5 z 8 walk zamiast 2 i 1. Ponowne losowanie stworów na 229. i 265. piętrze (`floors.rerolls`) zostaje, bo niczemu nie szkodzi. Tolerancje testu wspinaczki są szersze, z opisem. Czy piętra mają się wzmocnić, żeby mediana wróciła, rozstrzyga autor w 1585 (strona ocen); do tego czasu Wieże zostają takie, jak są po zmianie.
+9. **Nieaktualne:** waga ×8 z 1497 A, liczby pobocznego Intelektu z 1218 B (punkty 4 i 6 sekcji „Poboczne statystyki z Profesji”), odporność na wybrany żywioł pancerza z 101 A i linijka „Odporność: ogień −32%” z 1074 A.
+10. **Przy okazji:** okno „Wystaw na Targowisku” otwiera się przewinięte do góry. Przejmowało przewinięcie karty przedmiotu i na telefonie 320 px chowało przycisk zamknięcia (`tools/layout-check.cjs` przy 0.6.70).
+11. **Pliki:**
+    - `src/engine/combat.js`, `combatant.js`, `stats.js`, `preview.js`, `companions.js`, `side-stats.js`, `items.js` (`statKey`), `settlement.js`;
+    - `src/server/characters.js`, `content.js`, `settlement.js`;
+    - `src/client/screens/stats.js`, `character.js`, `combat.js`, `settlement.js`, `market.js`, `src/client/companion-page.js`, `src/client/styles.css`;
+    - dane: `affixes.json`, `balance.json`, `elements.json`, `monsters.json`, `events.json`, `world-bosses.json`, `evolutions.json`, `skills.json`, `texts.json`, `labyrinth.json`, `stats.json`, `settlement.json`, schematy i angielskie wersje.
+
 ## Wieści z wyprawy (1581 A; 8.12.2026, od 0.6.70)
 
 Czwarty etap przyjętych propozycji 1575–1584 (zob. niżej „Znak dnia i «Co przyniesie wyprawa»”). Autor wybrał wariant A, „z wynikami”: wieści mówią, jak poszła każda walka.

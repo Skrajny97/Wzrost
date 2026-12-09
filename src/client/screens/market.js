@@ -610,7 +610,11 @@ export function priceSheet(goods, numbers, { send, intro = false, pieces = goods
     }
     send(event.currentTarget, body);
   };
-  openSheet(
+  // From its top, the close button in sight: the sheet before it (an
+  // item's card) is often scrolled to its "Wystaw na Targowisku", and the
+  // dialog kept that scroll, which hid the close button on a 320 px phone
+  // (tools/layout-check.cjs, 9.12.2026).
+  const dialog = openSheet(
     h('h2', { class: 'sheet-title', text: whole ? `${goods.name} ×${formatNumber(goods.count)}` : goods.name }),
     card && h('div', { class: 'market-price-card' }, stackEntry(goods, `price:${goods.kind}:${goods.key}`, opened)),
     scrap && h('p', { class: 'muted market-scrap', text: scrap }),
@@ -628,6 +632,7 @@ export function priceSheet(goods, numbers, { send, intro = false, pieces = goods
       h('button', { type: 'button', class: 'button button--system', text: t('Wystaw'), onClick: list }),
     ),
   );
+  dialog.scrollTop = 0;
 }
 
 // "Wystaw na Targowisku" on a card of the bag (a player's proposal passed

@@ -32,7 +32,7 @@
       "path": "unyielding",
       "name": "Strażnik",
       "growth": { "endurance": 3, "vitality": 3, "strength": 1 },
-      "trait": { "name": "Opoka", "text": "+10% pancerza i odporności, a wrogowie częściej biją w Strażnika niż w resztę drużyny.", "kind": "bulwark", "params": { "armor": 0.1, "resist": 0.1, "aggro": 2 } },
+      "trait": { "name": "Opoka", "text": "+10% pancerza i odporności na magię, a wrogowie częściej biją w Strażnika niż w resztę drużyny.", "kind": "bulwark", "params": { "armor": 0.1, "resist": 0.1, "aggro": 2 } },
       "skills": ["indomitable", "challenge"]
     },
     {
@@ -85,7 +85,7 @@
       "path": "frost-gust",
       "name": "Władca Lodu",
       "growth": { "intellect": 2, "wisdom": 2, "vitality": 1 },
-      "trait": { "name": "Zimowy oddech", "text": "Wychłodzeni wrogowie zadają o 10% mniej obrażeń, a odporność na mróz rośnie o 15%.", "kind": "winter", "params": { "weaken": 0.1, "resist": 0.15 } },
+      "trait": { "name": "Zimowy oddech", "text": "Wychłodzeni wrogowie zadają o 10% mniej obrażeń, a od mrozu dostaje o 15% mniej obrażeń.", "kind": "winter", "params": { "weaken": 0.1, "resist": 0.15 } },
       "skills": ["blizzard", "ice-lance"]
     },
     {
@@ -142,7 +142,7 @@
       "name": "Truciciel",
       "growth": { "dexterity": 3, "perception": 1, "will": 1 },
       "weaponDamage": 0.7,
-      "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a odporność na truciznę rośnie o 20%.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
+      "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a od trucizny dostaje o 20% mniej obrażeń.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
       "skills": ["black-venom", "toxic-slime"]
     },
     {
@@ -183,7 +183,7 @@
       "name": "Bastion",
       "description": "Żywa twierdza. Za jego tarczą cała drużyna może odetchnąć.",
       "growth": { "strength": 5, "endurance": 2, "vitality": 2 },
-      "trait": { "name": "Twierdza", "text": "+15% pancerza i odporności, wrogowie jeszcze częściej biją w Bastion niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "kind": "bulwark", "params": { "armor": 0.15, "resist": 0.15, "aggro": 3, "block": 0.05 } },
+      "trait": { "name": "Twierdza", "text": "+15% pancerza i odporności na magię, wrogowie jeszcze częściej biją w Bastion niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "kind": "bulwark", "params": { "armor": 0.15, "resist": 0.15, "aggro": 3, "block": 0.05 } },
       "skills": ["unbending", "shield-wall"]
     },
     {
@@ -239,7 +239,7 @@
       "nameFemale": "Pani Zimy",
       "description": "Gdzie stąpa, zamarza ziemia. Wrogowie zwalniają, zanim zdążą uderzyć.",
       "growth": { "intellect": 3, "wisdom": 3, "vitality": 1 },
-      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 20% mniej obrażeń, odporność na mróz rośnie o 30%, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "kind": "winter", "params": { "weaken": 0.2, "resist": 0.3, "frostChills": true } },
+      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 20% mniej obrażeń, od mrozu dostaje o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "kind": "winter", "params": { "weaken": 0.2, "resist": 0.3, "frostChills": true } },
       "skills": ["ice-star", "ice-armor"]
     },
     {
@@ -357,7 +357,7 @@
       "name": "Kolos",
       "description": "Góra żelaza, o którą rozbija się każdy atak. Kto stoi za nim, jest bezpieczny.",
       "growth": { "strength": 6, "endurance": 3, "vitality": 2 },
-      "trait": { "name": "Niezdobyty", "text": "+30% pancerza i odporności, a część ciosów wymierzonych w drużynę przyjmuje na siebie: 35% ciosów w kogoś innego z drużyny.", "kind": "bulwark", "params": { "armor": 0.3, "resist": 0.3, "intercept": 0.35 } },
+      "trait": { "name": "Niezdobyty", "text": "+30% pancerza i odporności na magię, a część ciosów wymierzonych w drużynę przyjmuje na siebie: 35% ciosów w kogoś innego z drużyny.", "kind": "bulwark", "params": { "armor": 0.3, "resist": 0.3, "intercept": 0.35 } },
       "skills": ["unbroken", "earthquake"]
     },
     {
@@ -412,7 +412,7 @@
       "nameFemale": "Lodowa Królowa",
       "description": "Jego królestwo to wieczna zima. Wrogowie zamarzają, zanim zdążą unieść broń.",
       "growth": { "intellect": 4, "wisdom": 3, "vitality": 2 },
-      "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 30% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 30%. Odporność na mróz rośnie o 30%, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "kind": "winter", "params": { "weaken": 0.3, "resist": 0.3, "frostChills": true, "freeze": 0.3, "freezeLabel": "zamarznięty" } },
+      "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 30% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 30%. Od mrozu dostaje o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "kind": "winter", "params": { "weaken": 0.3, "resist": 0.3, "frostChills": true, "freeze": 0.3, "freezeLabel": "zamarznięty" } },
       "skills": ["ice-storm", "ice-tomb"]
     },
     {
@@ -459,7 +459,7 @@
       "nameFemale": "Prorokini",
       "description": "Widzi bitwę, zanim się zacznie. Drużyna wchodzi do walki już pobłogosławiona.",
       "growth": { "wisdom": 4, "intellect": 3, "vitality": 2 },
-      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +24%, obrażenia +13%. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25, "aloneSteal": 0.15 } },
+      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25, "aloneSteal": 0.15 } },
       "skills": ["hymn", "vision"]
     },
     {
@@ -525,7 +525,7 @@
       "nameFemale": "Tytanida",
       "description": "Żywa forteca. Za jego tarczą cała drużyna stoi jak za murem.",
       "growth": { "strength": 7, "endurance": 3, "vitality": 3 },
-      "trait": { "name": "Żywa forteca", "text": "+45% pancerza i odporności, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.45, "intercept": 0.5, "thorns": 0.2 } },
+      "trait": { "name": "Żywa forteca", "text": "+45% pancerza i odporności na magię, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.45, "intercept": 0.5, "thorns": 0.2 } },
       "skills": ["mountain-wrath", "titan-shield"]
     },
     {
@@ -582,7 +582,7 @@
       "nameFemale": "Lodowa Bogini",
       "description": "Wieczna zima idzie za nim krok w krok. Gdzie stanie, tam zamarza oddech wrogów.",
       "growth": { "intellect": 5, "wisdom": 3, "vitality": 3 },
-      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 40% mniej obrażeń, a każdy ich ruch przepada z szansą 35%. Odporność na mróz rośnie o 40%, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "kind": "winter", "params": { "weaken": 0.4, "resist": 0.4, "frostChills": true, "freeze": 0.35, "freezeLabel": "zamarznięty", "chillAll": true, "willPierce": 0.9 } },
+      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 40% mniej obrażeń, a każdy ich ruch przepada z szansą 35%. Od mrozu dostaje o 40% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "kind": "winter", "params": { "weaken": 0.4, "resist": 0.4, "frostChills": true, "freeze": 0.35, "freezeLabel": "zamarznięty", "chillAll": true, "willPierce": 0.9 } },
       "skills": ["ice-eternity", "ice-heart"]
     },
     {
@@ -630,7 +630,7 @@
       "nameFemale": "Wieszczka",
       "description": "Widzi, co nadejdzie, zanim się stanie. Wróg uderza tam, gdzie drużyny już nie ma.",
       "growth": { "wisdom": 5, "intellect": 3, "vitality": 3 },
-      "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.25, "resist": 0.25, "damage": 0.12 }, "firstMiss": true, "alone": 1.5 } },
+      "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.25, "resist": 0.25, "damage": 0.12 }, "firstMiss": true, "alone": 1.5 } },
       "skills": ["clairvoyance", "fate-reversal"]
     },
     {
@@ -696,7 +696,7 @@
       "name": "Tarcza Świata",
       "description": "Żywy gród. Póki Tarcza Świata stoi, cała drużyna jest bezpieczna.",
       "growth": { "strength": 8, "endurance": 3, "vitality": 4 },
-      "trait": { "name": "Mury świata", "text": "+60% pancerza i odporności, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 30% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń.", "kind": "bulwark", "params": { "armor": 0.6, "resist": 0.6, "intercept": 0.7, "thorns": 0.3, "aura": 0.2 } },
+      "trait": { "name": "Mury świata", "text": "+60% pancerza i odporności na magię, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 30% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń.", "kind": "bulwark", "params": { "armor": 0.6, "resist": 0.6, "intercept": 0.7, "thorns": 0.3, "aura": 0.2 } },
       "skills": ["earth-wrath", "stronghold"]
     },
     {
@@ -751,7 +751,7 @@
       "name": "Wcielenie Zimy",
       "description": "Sama zima w ludzkiej postaci. Gdzie przejdzie, tam zamarza wszystko, co żyje.",
       "growth": { "intellect": 6, "wisdom": 3, "vitality": 4 },
-      "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, a każdy ich ruch przepada z szansą 40%. Odporność na mróz rośnie o 50%, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.5, "frostChills": true, "freeze": 0.4, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3 } },
+      "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, a każdy ich ruch przepada z szansą 40%. Od mrozu dostaje o 50% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.5, "frostChills": true, "freeze": 0.4, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3 } },
       "skills": ["great-frost", "winter-cloak"]
     },
     {
@@ -798,7 +798,7 @@
       "nameFemale": "Wszechwidząca",
       "description": "Widzi wszystko, co było, jest i będzie. Ciosy wrogów spadają tam, gdzie drużyny już dawno nie ma.",
       "growth": { "wisdom": 6, "intellect": 3, "vitality": 4 },
-      "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +60%, obrażenia +30%. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 1.0, "crowd": 1, "start": { "armor": 0.3, "resist": 0.3, "damage": 0.15 }, "firstMiss": true, "foresee": 0.25, "alone": 1.5 } },
+      "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +60%, obrażenia +30%. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "kind": "anointing", "params": { "bonus": 1.0, "crowd": 1, "start": { "armor": 0.3, "resist": 0.3, "damage": 0.15 }, "firstMiss": true, "foresee": 0.25, "alone": 1.5 } },
       "skills": ["destiny", "book-of-fate"]
     },
     {
@@ -1117,7 +1117,7 @@
       "name": "Wielkie błogosławieństwo",
       "style": "wzmocnienie",
       "description": "Błogosławieństwo Kapłana dodaje sił i lekkości w nogach.",
-      "effect": "Na początku walki, do jej końca: pancerz i odporności +{armor%}, obrażenia +{damage%}, szybkość +{speed%}. Premia rozdziela się w walce drużynowej.",
+      "effect": "Na początku walki, do jej końca: pancerz i odporność na magię +{armor%}, obrażenia +{damage%}, szybkość +{speed%}. Premia rozdziela się w walce drużynowej.",
       "kind": "buff",
       "mana": 16,
       "params": { "armor": [0.33, 0.5], "resist": [0.33, 0.5], "damage": [0.17, 0.25], "speed": [0.04, 0.1], "crowd": 0.5 }

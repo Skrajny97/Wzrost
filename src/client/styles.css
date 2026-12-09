@@ -766,9 +766,9 @@ button {
   font-weight: 600;
 }
 
-/* A known creature's weak points and resistances under its levels (1074 A):
-   the label in green for a weak point, each element's name in its colour
-   (--element) and its percent in the text's colour. */
+/* A known creature's weak points and its magic resistance under its levels
+   (1074 A, #193): the label in green for a weak point, each element's name
+   in its colour (--element) and its percent in the text's colour. */
 .danger-elements {
   margin-top: 2px;
   color: var(--text-muted);
@@ -3248,6 +3248,12 @@ a.segmented-option {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+/* A card that spans the row (the blow on Statystyki and on a companion's
+   page), so the rest go in pairs. */
+.value-card--wide {
+  grid-column: 1 / -1;
 }
 
 .value-card {

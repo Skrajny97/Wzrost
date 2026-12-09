@@ -15,7 +15,7 @@
 import { knownPotions, potionPrice, recipeTaught, teachingPoints } from './brewing.js';
 import { heldOfRarity, knownStack, materialPrice, parseStack, piecesOfRarity, stackKey } from './crafting.js';
 import { fireBuilding, fireTrade } from './fire.js';
-import { affixShare, affixValue, sellPrice } from './items.js';
+import { affixShare, affixValue, sellPrice, statKey } from './items.js';
 import { easyPlace } from './hunt.js';
 import { knownHerbs, professionOpen, professionState } from './professions.js';
 import { laterPeriod, questPeriod, samePeriod } from './quests.js';
@@ -861,6 +861,8 @@ export function reforgeChoices(points, content) {
 // of „Siła i Siła” or Siła for Siła changed nothing (1.12.2026, a player's
 // idea: „zaklinania bez powtórzeń”). The creature that names it stays, so
 // the new affix comes from the place the item was found (question 98 A).
+// A resistance an item kept from before #193 ("resist.fire") is the
+// Odporność na magię too (statKey).
 /**
  * @param {Item} item
  * @param {number} affixIndex
@@ -871,7 +873,7 @@ export function reforgeChoices(points, content) {
 export function reforgeOptions(item, affixIndex, count, rng, content) {
   const old = item.affixes[affixIndex];
   let pool = (old.kind === 'prefix' ? content.prefixes : content.suffixes).filter(
-    (/** @type {Record<string, any>} */ affix) => affix.stat !== old.stat && !item.affixes.some((/** @type {Record<string, any>} */ other) => other.id === affix.id),
+    (/** @type {Record<string, any>} */ affix) => statKey(affix.stat) !== statKey(old.stat) && !item.affixes.some((/** @type {Record<string, any>} */ other) => other.id === affix.id),
   );
   const share = affixShare(item.level, item.rarity, content);
   const options = [];
@@ -1220,8 +1222,9 @@ export function tradeView(stored, level, now, content, tuning = content.settleme
 
 // The Zaklinaczka's zaklęcie żywiołu (part III, question 101 A): a weapon
 // turns weaponShare of every blow's damage into the element (combat.js), a
-// body armour gets the element's resistance of a resistRarity affix at its
-// level (stats.js). Stored on the item as `imbue`.
+// body armour gets the Odporność na magię of a resistRarity affix at its
+// level (stats.js), whatever the element since #193 (9.12.2026; before it,
+// that element's resistance). Stored on the item as `imbue`.
 /**
  * @param {Item} item
  * @param {string} element
@@ -1230,7 +1233,7 @@ export function tradeView(stored, level, now, content, tuning = content.settleme
 export function imbueEffect(item, element, content) {
   const { weaponShare, resistRarity } = content.settlement.imbue;
   if (item.slot === 'weapon') return { element, share: weaponShare };
-  const stat = `resist.${element}`;
+  const stat = 'resist.magic';
   return { element, stat, value: affixValue(stat, affixShare(item.level, resistRarity, content), content.balance.items) };
 }
 
@@ -1276,6 +1279,8 @@ export function imbueBlock(item, element, { gold, materials, parts = {} }, conte
   if (!elements.some((/** @type {Record<string, any>} */ one) => one.element === element)) return { code: 'invalid_element', message: 'Wybierz żywioł.' };
   if (pay !== 'material' && !payable.some((/** @type {Record<string, any>} */ one) => one.part === pay)) return { code: 'invalid_payment', message: 'Wybierz, czym płacisz.' };
   if (item.imbue?.element === element) return { code: 'same_element', message: 'Ten przedmiot ma już ten żywioł.' };
+  // A body armour's zaklęcie gives the same whatever the element (#193).
+  if (item.imbue && item.slot !== 'weapon') return { code: 'same_effect', message: 'Ten pancerz ma już odporność na magię z zaklęcia.' };
   const cost = imbueCost(item, element, content, pay);
   if (gold < cost.gold) return { code: 'not_enough_gold', message: 'Brakuje złota na zaklęcie.' };
   if (cost.part) {

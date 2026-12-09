@@ -833,7 +833,7 @@ describe('items', () => {
     const staff = generateItem({ baseId: 'staff', level: 3, rarityId: 'rare', element: 'frost', affixIds: ['embers'] }, rng, content);
     const lines = itemProperties(staff, content);
     assert.match(lines[0], /^Obrażenia: \d+–\d+ \(magiczne, mróz\)$/);
-    assert.match(lines[1], /^Odporność na ogień: \+\d+$/);
+    assert.match(lines[1], /^Odporność na magię: \+\d+$/);
   });
 
   test('weapons, off-hands and the armour of the head and chest belong to classes, the rest fits anyone', () => {
@@ -1810,7 +1810,7 @@ describe('stat previews', () => {
 });
 
 describe('Parametry dodatkowe', () => {
-  test('show the total armour with its sources, the chances under their caps and every resistance', () => {
+  test('show the total armour with its sources, the chances under their caps and the Odporność na magię', () => {
     const character = newCharacter('warrior');
     const worn = kit('warrior');
     const extra = extraValues(character, worn, content);
@@ -1831,7 +1831,11 @@ describe('Parametry dodatkowe', () => {
     assert.equal(extra.speed, values.speed);
     assert.equal(extra.regen, values.regen);
     assert.equal(extra.recovery, values.recovery);
-    assert.deepEqual(extra.resist.map((element) => element.id), content.elements.map((element) => element.id));
+    // The Odporność na magię (#193): the equipment's and the side Intelekt's.
+    assert.ok(extra.magicResist.total > 0);
+    assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect);
+    assert.equal(extra.magicResist.reduction, values.magicResist);
+    assert.deepEqual([extra.magicResist.trait, extra.magicResist.core, extra.magicResist.shelter], [null, 0, []]);
     // The Ognisko's share speeds up the HP at rest.
     assert.ok(extraValues(character, worn, content, { rest: 0.5 }).regen > extra.regen);
   });
@@ -1859,7 +1863,7 @@ describe('Parametry dodatkowe', () => {
     const core = coreEffects(character.core, character.classId, content);
     const extra = extraValues(character, worn, content);
     assert.deepEqual(
-      [extra.armor.core, extra.dodge.core, extra.crit.core, extra.effectResist.core, extra.speedCore, extra.recoveryCore, extra.resist[0].core],
+      [extra.armor.core, extra.dodge.core, extra.crit.core, extra.effectResist.core, extra.speedCore, extra.recoveryCore, extra.magicResist.core],
       [core.armor, core.dodge, core.crit, core.will, core.speed, core.recovery, core.resist],
     );
     assert.ok(core.armor > 0);
@@ -1918,14 +1922,16 @@ describe('item comparisons', () => {
     assert.equal(seen.upgrade, 0);
   });
 
-  test('a resistance counts as a change in combat, by its element', () => {
+  test('a resistance counts as a change in combat: the Odporność na magię (#193)', () => {
     const character = newCharacter('warrior');
     const worn = kit('warrior');
     const mail = worn.find((item) => item.slot === 'chest');
-    const warded = equipChange(character, worn, { ...mail, affixes: [...mail.affixes, { kind: 'suffix', stat: 'resist.fire', value: 10 }] }, content);
+    const warded = equipChange(character, worn, { ...mail, affixes: [...mail.affixes, { kind: 'suffix', stat: 'resist.magic', value: 10 }] }, content);
     assert.equal(warded.verdict, 'better');
-    assert.deepEqual(Object.keys(warded.changes), ['resist.fire']);
-    assert.ok(warded.changes['resist.fire'] > 0);
+    assert.deepEqual(Object.keys(warded.changes), ['magicResist']);
+    assert.ok(warded.changes.magicResist > 0);
+    // One an item kept from before with its element counts the same.
+    assert.deepEqual(equipChange(character, worn, { ...mail, affixes: [...mail.affixes, { kind: 'suffix', stat: 'resist.fire', value: 10 }] }, content), warded);
   });
 
   test("an item's lines add its armour and stats up by kind", () => {

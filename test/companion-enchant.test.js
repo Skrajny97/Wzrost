@@ -297,9 +297,11 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.deepEqual(JSON.parse(character.materials), { 'wisp-spark:rare': 1 });
     assert.equal(JSON.parse(character.settlement).relations.enchantress, content.settlement.imbue.relationGain);
     const now = await hired();
-    assert.ok(now.stats.resist.fire > before.stats.resist.fire, `${before.stats.resist.fire} → ${now.stats.resist.fire}`);
+    assert.ok(now.stats.magicRating > before.stats.magicRating, `${before.stats.magicRating} → ${now.stats.magicRating}`);
     assert.deepEqual(now.stats, await counted());
     assert.equal((await post('imbue', on('chest', { element: 'fire' }))).data.error.code, 'same_element');
+    // Another element gives a body armour the same Odporność na magię (#193).
+    assert.equal((await post('imbue', on('chest', { element: 'lightning' }))).data.error.code, 'same_effect');
 
     // Parts pay in the material's place, as for the character's own items.
     const paid = await post('imbue', on('weapon', { element: 'lightning', pay: epic.part }));

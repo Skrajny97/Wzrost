@@ -190,12 +190,6 @@
           },
           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
         },
-        "resistWeight": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 20,
-          "description": "Ile razy liczy się odporność postaci i towarzysza na żywioły (1497 A, autor 8.12.2026, po słowach gracza na Discordzie, że odporność w grze nie istnieje): pancerz i odporność liczą się tym samym wzorem, ale przedmioty dają 15–30 razy więcej pancerza niż odporności, więc przy typowym ekwipunku pancerz zabierał ciosom broni 50–83%, a odporność czarom 0–14%. Liczby na przedmiotach zostają, zmienia się to, ile chronią (src/engine/combatant.js). Działa wszędzie, także na czary stworów na wyprawach i w Wieżach. Bez klucza: 1."
-        },
         "soloShare": {
           "type": "object",
           "additionalProperties": false,
@@ -1655,12 +1649,12 @@
     },
     "sideStats": {
       "type": "object",
-      "description": "Poboczne statystyki (src/engine/side-stats.js; 1218 B i D, autor zaznaczył na stronie ocen oba warianty naraz, 20.11.2026): Siła albo Intelekt, którymi broń klasy lub formy nie bije. Poboczna Siła daje strengthHp maks. HP za punkt we wszystkich walkach i więcej zasobów z wypraw, poboczny Intelekt 1 odporności na każdy żywioł za każde intellectResistPer punktów i więcej doświadczenia profesji. Obie premie poza walką: step za każde pełne per punktów, najwyżej cap.",
+      "description": "Poboczne statystyki (src/engine/side-stats.js; 1218 B i D, autor zaznaczył na stronie ocen oba warianty naraz, 20.11.2026): Siła albo Intelekt, którymi broń klasy lub formy nie bije. Poboczna Siła daje strengthHp maks. HP za punkt we wszystkich walkach i więcej zasobów z wypraw, poboczny Intelekt intellectResist odporności na magię za punkt (#193, 9.12.2026: tyle, ile średnio dawała odporność na każdy żywioł liczona 8 razy) i więcej doświadczenia profesji. Obie premie poza walką: step za każde pełne per punktów, najwyżej cap.",
       "additionalProperties": false,
-      "required": ["strengthHp", "intellectResistPer", "per", "step", "cap"],
+      "required": ["strengthHp", "intellectResist", "per", "step", "cap"],
       "properties": {
         "strengthHp": { "type": "number", "minimum": 0 },
-        "intellectResistPer": { "type": "integer", "minimum": 1 },
+        "intellectResist": { "type": "number", "minimum": 0 },
         "per": { "type": "integer", "minimum": 1 },
         "step": { "type": "number", "minimum": 0 },
         "cap": { "type": "number", "minimum": 0, "maximum": 1 }

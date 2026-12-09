@@ -117,7 +117,7 @@
       { "id": "hp", "kind": "hp", "name": "HP", "text": "+{value}% maks. HP", "value": 0.006 },
       { "id": "vitality", "kind": "stat", "stat": "vitality", "name": "Witalność", "text": "+{value}% Witalności", "value": 0.008 },
       { "id": "recovery", "kind": "recovery", "name": "Leczenie po walce", "text": "+{value}% brakującego HP wraca po wygranej walce wyprawy", "value": 0.005 },
-      { "id": "resist", "kind": "resist", "name": "Odporności", "text": "+{value}% odporności na żywioły", "value": 0.015 },
+      { "id": "resist", "kind": "resist", "name": "Odporność na magię", "text": "+{value}% odporności na magię", "value": 0.015 },
       { "id": "dodge", "kind": "dodge", "name": "Unik", "text": "+{value}% uniku", "value": 0.01 },
       { "id": "will", "kind": "will", "name": "Wola", "text": "+{value}% odporności na efekty", "value": 0.015 },
       { "id": "speed", "kind": "speed", "name": "Szybkość", "text": "+{value}% szybkości", "value": 0.003 },

@@ -20,14 +20,14 @@
     { "id": "leshy", "monster": "owl", "stat": "wisdom", "weight": 10 },
     { "id": "raven", "monster": "crow", "stat": "perception", "weight": 10 },
     { "id": "silence", "monster": "boar", "stat": "will", "weight": 10 },
-    { "id": "embers", "monster": "wisp", "stat": "resist.fire", "weight": 5 },
-    { "id": "hoarfrost", "monster": "likho", "stat": "resist.frost", "weight": 5 },
-    { "id": "mire", "text": "Topieli", "stat": "resist.water", "weight": 5 },
-    { "id": "storm", "text": "Burzy", "stat": "resist.lightning", "weight": 5 },
-    { "id": "rocks", "text": "Skał", "stat": "resist.earth", "weight": 5 },
-    { "id": "moss", "text": "Mchu", "stat": "resist.nature", "weight": 5 },
-    { "id": "venom", "monster": "viper", "stat": "resist.poison", "weight": 5 },
-    { "id": "shrine", "text": "Kapliczki", "stat": "resist.sacred", "weight": 5 }
+    { "id": "embers", "monster": "wisp", "stat": "resist.magic", "weight": 5 },
+    { "id": "hoarfrost", "monster": "likho", "stat": "resist.magic", "weight": 5 },
+    { "id": "mire", "text": "Topieli", "stat": "resist.magic", "weight": 5 },
+    { "id": "storm", "text": "Burzy", "stat": "resist.magic", "weight": 5 },
+    { "id": "rocks", "text": "Skał", "stat": "resist.magic", "weight": 5 },
+    { "id": "moss", "text": "Mchu", "stat": "resist.magic", "weight": 5 },
+    { "id": "venom", "monster": "viper", "stat": "resist.magic", "weight": 5 },
+    { "id": "shrine", "text": "Kapliczki", "stat": "resist.magic", "weight": 5 }
   ],
   "names": [
     { "monster": "wolf", "prefix": { "m": "Wilczy", "f": "Wilcza", "n": "Wilcze", "pl": "Wilcze" }, "suffix": "Wilka" },

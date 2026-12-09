@@ -560,7 +560,8 @@ export function bagOverflow(items, capacity, classId, content, favorites = new S
 
 // An affix's word in a name: from the creature that named it, and on an item
 // found before creatures of the place named affixes, from the affix's own
-// creature, or its text (the five resistances named after no creature).
+// creature, or its text (the five resistance suffixes named after no
+// creature).
 /**
  * @param {Affix} affix
  * @param {string} gender
@@ -588,6 +589,12 @@ export function itemName(item, content) {
     .join(' ');
 }
 
+// The stat a property counts as: every resistance is the Odporność na
+// magię since #193, also one an item kept from before with its element
+// ("resist.fire"), so the stored items need no migration.
+/** @param {string} stat */
+export const statKey = (stat) => (stat.startsWith('resist.') ? 'resist.magic' : stat);
+
 /**
  * @param {string} stat
  * @param {Content} content
@@ -595,7 +602,7 @@ export function itemName(item, content) {
  */
 export function propertyName(stat, content) {
   if (stat === 'armor') return word(content, 'Pancerz');
-  if (stat.startsWith('resist.')) return content.elementsById[stat.slice('resist.'.length)].resistance;
+  if (statKey(stat) === 'resist.magic') return word(content, 'Odporność na magię');
   return content.statsById[stat].name;
 }
 
@@ -923,7 +930,7 @@ const NUMBER_END = '\u0000';
 // own armor from the armor an upgrade gives), each cut where its number ends:
 // `text` up to there and `rest` after it, with `number`, the number as the
 // line writes it, or null in a line no gem raises, and `stat`, what the
-// line gives ("intellect", "armor", "resist.fire"), or null for its damage
+// line gives ("intellect", "armor", "resist.magic"), or null for its damage
 // and its zaklęcie żywiołu's share.
 /**
  * @param {Item} item
@@ -984,7 +991,8 @@ export function itemLines(raw, content) {
   /** @type {Map<string, number>} */
   const stats = new Map(item.armor ? [['armor', item.armor]] : []);
   for (const { stat, value } of [...(item.implicit ? [item.implicit] : []), ...item.affixes, ...(item.imbue?.stat ? [item.imbue] : [])]) {
-    stats.set(stat, (stats.get(stat) ?? 0) + value);
+    const key = statKey(stat);
+    stats.set(key, (stats.get(key) ?? 0) + value);
   }
   for (const [stat, value] of stats) lines.push({ id: stat, label: propertyName(stat, content), value, text: `+${value}` });
   return lines;

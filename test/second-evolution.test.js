@@ -286,7 +286,7 @@ describe('the second forms in the Arena (992 A, 1271 B)', () => {
       const plain = playerCombatant(fighter, content);
       const duel = duelist(fighter, 'a0', 'ally', tempo, content);
       assert.equal(duel.damageScale, plain.damageScale, fighter.name);
-      assert.deepEqual([duel.armor, duel.resist], [plain.armor, plain.resist], fighter.name);
+      assert.deepEqual([duel.armor, duel.magicResist], [plain.armor, plain.magicResist], fighter.name);
       assert.equal(duel.maxHp, Math.round(plain.maxHp * tempo), fighter.name);
     }
   });

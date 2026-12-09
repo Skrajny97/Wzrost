@@ -3156,7 +3156,7 @@
       "attack": { "name": "Garnek ognia", "sound": "magic", "fx": "fireball", "strike": "magic", "category": "physical", "scaling": "dexterity", "damageFactor": 0.6, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.25, "ticks": 3 } },
       "hpFactor": 1,
       "armorFactor": 0.3,
-      "resistances": { "fire": { "base": 20, "perLevel": 4 } },
+      "magicResist": { "base": 2.5, "perLevel": 0.5 },
       "reward": { "xp": 1.3, "gold": 2 }
     },
     {
@@ -3290,12 +3290,7 @@
       },
       "hpFactor": 1.4,
       "armorFactor": 0.5,
-      "resistances": {
-        "poison": {
-          "base": 30,
-          "perLevel": 4
-        }
-      },
+      "magicResist": { "base": 3.75, "perLevel": 0.5 },
       "reward": {
         "xp": 2,
         "gold": 2
@@ -3344,12 +3339,7 @@
       },
       "hpFactor": 0.6,
       "armorFactor": 0.2,
-      "resistances": {
-        "poison": {
-          "base": 10,
-          "perLevel": 3
-        }
-      },
+      "magicResist": { "base": 1.25, "perLevel": 0.375 },
       "reward": {
         "xp": 1,
         "gold": 0.6

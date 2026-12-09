@@ -222,21 +222,24 @@ describe('the endless Wieże: floors, strength and groups', () => {
     }
   });
 
-  test('the strongest players\' measure finds floor 265 a wall for many forms, which the average misses, and its new group none (1485 B, tools/tower-walls.mjs)', () => {
+  test('the strongest players\' measure found floor 265 a wall for many forms, which the average missed (1485 B, tools/tower-walls.mjs); since the Odporność na magię (#193) none, and its new group none either', () => {
     // Floors 255–275 (the window of 265) in the plain draws, measured by the
     // strongest players of level 265 (bestPlayerOf): four of the floor's
     // five creatures strike with magic, and most forms lost every fight
     // there while they won around it (the moderator's (poz. 265) report).
-    // Since the resistances ×8 of 1497 A (8.12.2026) STRONG_MANY of the 15
-    // paths still: the Kleryk's exorcism path wins 2 of its 8 fights, the
-    // Cień's poisoned-blade path none, while all of them win 99 of 120.
+    // After the resistances ×8 of 1497 A STRONG_MANY of the 15 paths still
+    // (the Kleryk's exorcism path won 2 of its 8 fights, the Cień's
+    // poisoned-blade path 1). With one Odporność na magię against every
+    // element (#193, 9.12.2026) it stops nobody: those two win 5 of 8, all
+    // of them 113 of 120. The draw stays as 1485 B chose it.
     const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
     const floors = Array.from({ length: 21 }, (_, index) => 255 + index);
     const rates = new Map(floors.map((floor) => [floor, floorRate(floor, 0, plain, { profile: 'strong' })]));
     const { average, manyForms, judge } = wallsOf(rates, plain, STRONG_MANY);
     assert.ok(!average.some((wall) => wall.floor === 265), JSON.stringify(average));
-    const wall = manyForms.find((one) => one.floor === 265);
-    assert.ok(wall && wall.forms >= STRONG_MANY, JSON.stringify(manyForms));
+    assert.ok(!manyForms.some((wall) => wall.floor === 265), JSON.stringify(manyForms));
+    const own = rates.get(265);
+    assert.ok(own.paths.every((won) => won >= 4), own.paths.join(' '));
     // Its draw: the first that is no wall and keeps creatures with epic
     // materials, as its plain group has (hasEpic; the loot pyramid, 0.6.41):
     // the 2nd since 1497 A, the 8th before.
@@ -588,13 +591,19 @@ describe('a realistic climb (1397 C)', () => {
   // 100th within 25% since 1497 A (8.12.2026): a character's resistances ×8
   // lift its climb from the 54th to the 59th floor (the 200th 169 and the
   // 300th 239 as before; DECISIONS.md, „Arena na prawdziwych statystykach”).
+  // Since the one Odporność na magię (#193, 9.12.2026) the 100th within 30%
+  // and the 200th within 25%: the creatures' resistance to one element is
+  // gone, and with it the floors that stopped the Mag, the Kleryk and the
+  // Cień by their element, so the climbs at 100 rise from 59 to 63, at 200
+  // from 169 to 187 and at 300 from 239 to 248 (DECISIONS.md, „Jedna
+  // Odporność na magię”; the author's call on the towers' strength: 1585).
   test('the median climb at levels 100, 200 and 300 lands near curve C\'s floors 49, 153 and 225', () => {
     const median = (list) => {
       const sorted = [...list].sort((a, b) => a - b);
       return sorted[Math.floor(sorted.length / 2)];
     };
     const trophy = content.encyclopedia.trophy.damage;
-    for (const [level, target, within] of [[100, 49, 0.25], [200, 153, 0.15], [300, 225, 0.15]]) {
+    for (const [level, target, within] of [[100, 49, 0.3], [200, 153, 0.25], [300, 225, 0.15]]) {
       const tops = paths(content).map(([classId, path], index) => {
         const { character, equipped } = playerOf('realistic', classId, level, content, index % GEAR_SETS, path);
         let floor = 1;

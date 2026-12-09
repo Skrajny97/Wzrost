@@ -179,7 +179,7 @@
     "style": "wzmocnienie",
     "rarity": "common",
     "description": "Kleryk kreśli święty znak nad sobą i towarzyszami. Otrzymywane obrażenia maleją, a zadawane – wzrastają.",
-    "effect": "Na początku walki, do jej końca: pancerz i odporności +{armor%}, obrażenia +{damage%}. Premia zwiększa się i rozdziela w przypadku walki drużynowej.",
+    "effect": "Na początku walki, do jej końca: pancerz i odporność na magię +{armor%}, obrażenia +{damage%}. Premia zwiększa się i rozdziela w przypadku walki drużynowej.",
     "kind": "buff",
     "mana": 15,
     "params": { "armor": [0.2, 0.4], "resist": [0.2, 0.4], "damage": [0.08, 0.2], "crowd": 0.5 }

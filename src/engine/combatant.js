@@ -115,14 +115,14 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // companion's (a companion's character has no core).
   const core = character.core ? coreEffects(character.core, key, content) : null;
   // Poboczne statystyki (side-stats.js, 1218 B): Siła its weapons do not
-  // hit with gives HP, and such Intelekt resistance to every element, from
+  // hit with gives HP, and such Intelekt the Odporność na magię, from
   // the totals with the week's and the potions' shares, before the
   // Rdzeń's, Opoka's and the like raise them by a share.
   const spare = sideStats(character, totals, content);
   const hpBase = maxHp(totals.vitality, character.classLevel, perClassLevel, balance) + spare.hp;
   const hpMax = core?.hp ? Math.round(hpBase * (1 + core.hp)) : hpBase;
   // The evolution's trait (evolutions.js) works in fights (combat.js); some
-  // shape the character itself: Opoka's armour and resistances, Arkana's
+  // shape the character itself: Opoka's armour and magic resistance, Arkana's
   // mana, Krok cienia's speed, and the shelter of Zimowy oddech and Toksyny
   // (a share less of the damage of their element, blows and effects).
   const evolution = evolutionOf(character, content);
@@ -134,24 +134,21 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   const skillWeight = balance.skills.skillStatWeight ?? 0;
   const skillPower =
     skillStat && skillWeight > 0 ? damageScale(totals[weapon.scaling] + skillWeight * (totals[skillStat] ?? 0), character.level, balance) / damageScale(totals[weapon.scaling], character.level, balance) : 1;
-  const resist = { ...bonuses.resist };
-  if (spare.resist > 0) for (const { id: element } of content.elements) resist[element] = (resist[element] ?? 0) + spare.resist;
+  // Odporność na magię (#193, the author 8.12.2026: „zbijamy odporności na
+  // żywioły w jedną odporność na magię”): one number against the damage of
+  // every element, from the items and such Intelekt, raised by a share by
+  // Opoka's line and the Rdzeń. It took the place of a resistance to each
+  // element counted 8 times (1497 A): all the items' resistances together
+  // guard as much as those did on average over the elements.
+  let magicResist = bonuses.magicResist + spare.resist;
   if (feat?.kind === 'bulwark') {
     armor *= 1 + feat.armor;
-    for (const element of Object.keys(resist)) resist[element] = Math.round(resist[element] * (1 + feat.resist));
+    magicResist = Math.round(magicResist * (1 + feat.resist));
   }
   if (core) {
     armor *= 1 + core.armor;
-    if (core.resist) for (const element of Object.keys(resist)) resist[element] = Math.round(resist[element] * (1 + core.resist));
+    if (core.resist) magicResist = Math.round(magicResist * (1 + core.resist));
   }
-  // A character's resistances count balance.combat.resistWeight times (1497
-  // A, the author 8.12.2026, after a player's „odporność w grze nie
-  // istnieje”): armour and resistance go by one formula, but the items
-  // give 15–30 times more armour than resistance, so at typical gear the
-  // armour took 50–83% off a weapon's blow and the resistance 0–14% off a
-  // spell. The numbers on the items stay; what they guard changes.
-  const resistTimes = balance.combat.resistWeight ?? 1;
-  if (resistTimes !== 1) for (const element of Object.keys(resist)) resist[element] = Math.round(resist[element] * resistTimes);
   const mana = feat?.kind === 'arcana' ? Math.round(manaMax * (1 + feat.mana)) : manaMax;
   const manaFull = core?.mana ? Math.round(mana * (1 + core.mana)) : mana;
   // The abilities of the Rdzeń's large Artefakty (core.js, combat.js).
@@ -191,7 +188,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     scalingValue: totals[weapon.scaling],
     damageScale: damageScale(totals[weapon.scaling], character.level, balance),
     armor: Math.round(armor),
-    resist,
+    magicResist,
     ...(shelter && { shelter: { [shelter]: feat.resist } }),
     // 3 a point of Zręczność since 20.11.2026 (2 before; the creatures keep
     // theirs, balance.monsters.dodgePerDexterity).
@@ -619,11 +616,9 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
     const attack = shape.attack ?? monster.attack;
     return { name: shape.name, weapon: weaponOf(attack), damageScale: damageScale(stat(attack.scaling), level, balance) };
   });
-  /** @type {Record<string, number>} */
-  const resist = {};
-  for (const [element, value] of Object.entries(monster.resistances ?? {})) {
-    resist[element] = Math.round(value.base + value.perLevel * (level - 1));
-  }
+  // Its Odporność na magię (#193): base and perLevel a level more than the
+  // first (monsters.json magicResist).
+  const magicResist = monster.magicResist ? Math.round(monster.magicResist.base + monster.magicResist.perLevel * (level - 1)) : 0;
   const rawHp = balance.monsters.hpBase + balance.character.hpPerVitality * stat('vitality') + balance.monsters.hpPerLevel * level;
   const hpMax = Math.max(
     1,
@@ -660,7 +655,7 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
     scalingValue: stat(monster.attack.scaling),
     damageScale: shapes ? shapes[0].damageScale : damageScale(stat(monster.attack.scaling), level, balance),
     armor: Math.round(hide * balance.items.armorPerBudget * monster.armorFactor + stat('endurance') * balance.combat.armorPerEndurance),
-    resist,
+    magicResist,
     // More damage from these elements, e.g. { fire: 0.5 }: half as much again.
     weak: monster.weaknesses,
     // The creatures' own number (2), not the characters' (3 since

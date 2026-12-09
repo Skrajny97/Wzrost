@@ -217,10 +217,11 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
   test('Leczenie razi (1487 B): alone, each heal of an Uzdrowiciel\'s form strikes the foe with the least HP by its share of the HP given back', () => {
     for (const [id, share] of Object.entries(SMITES)) {
       // Wounded at the start, so the healing has HP to give back; the second
-      // foe has the least HP, and neither resists sacred.
+      // foe has the least HP, and neither resists magic (#193) nor is weak
+      // to sacred.
       const healer = form(id);
       const enemies = [sturdy('wolf', 60, 'e0'), { ...sturdy('wolf', 60, 'e1'), hp: 300000 }];
-      for (const foe of enemies) assert.ok(!foe.resist.sacred && !foe.weak?.sacred, foe.id);
+      for (const foe of enemies) assert.ok(!foe.magicResist && !foe.weak?.sacred, foe.id);
       const result = fight(`smite:${id}`, [{ ...healer, hp: Math.round(healer.maxHp * 0.3) }], enemies);
       const smites = result.events.filter((event) => event.kind === 'smite');
       assert.ok(smites.length > 0, id);

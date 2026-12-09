@@ -60,7 +60,7 @@
     "{actor} używa umiejętności {skill}.",
     "{actor}: {skill}!"
   ],
-  "skillBuff": ["{actor}: {skill}. Do końca walki pancerz +{armor}%, odporności +{resist}%, obrażenia +{damage}%."],
+  "skillBuff": ["{actor}: {skill}. Do końca walki pancerz +{armor}%, odporność na magię +{resist}%, obrażenia +{damage}%."],
   "skillBuffShared": ["Premia dzieli się na drużynę: każdy z {count} dostaje swoją część."],
   "skillCoat": ["{actor}: {skill}. Do końca walki każdy cios ma {chance}% szans na {effect}: {power}% obrażeń ciosu co ruch przez {ticks|ruch|ruchy|ruchów}."],
   "skillShield": ["{actor}: {skill}. Osłona za {mana} many przyjmie {shield} obrażeń."],
@@ -235,7 +235,7 @@
   "vengeance": ["{actor} mści się. {target} traci {damage} HP.", "{actor} oddaje cios. {target} traci {damage} HP."],
   "vengeanceCrit": ["{actor} mści się krytycznie! {target} traci {damage} HP."],
   "rescued": ["{actor}: {trait}! {target} wstaje z {amount} HP."],
-  "blessedStart": ["{actor}: {trait}. Drużyna zaczyna walkę pobłogosławiona: pancerz i odporności +{armor}%, obrażenia +{damage}%."],
+  "blessedStart": ["{actor}: {trait}. Drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +{armor}%, obrażenia +{damage}%."],
   "aloneStart": ["{actor}: {trait}. Bez nikogo u boku zadaje stworom o {damage}% więcej obrażeń."],
   "aloneStealStart": ["{actor}: {trait}. Leczy się o {steal}% obrażeń zadanych stworom."],
   "aloneBothStart": ["{actor}: {trait}. Bez nikogo u boku zadaje stworom o {damage}% więcej obrażeń i leczy się o {steal}% zadanych obrażeń."],

@@ -315,10 +315,11 @@ export const replayChapters = new Set(Object.entries(tutorial.chapters).filter((
 export const firstSteps = tutorial.firstSteps;
 
 // A creature on a Bestiariusz list, with its name and family for the page,
-// and its weak points and resistances (1074 A; the author: „I skąd wiedzieć
-// na co jest podatny stwór?”): `weak` the share of more damage from an
-// element, `resist` its resistance at the middle of its levels, which the
-// page turns into a percent at the character's level (resistK).
+// and its weak points and its Odporność na magię (1074 A; the author: „I
+// skąd wiedzieć na co jest podatny stwór?”; #193): `weak` the share of more
+// damage from an element, `magicResist` its magic resistance at the middle
+// of its levels, which the page turns into a percent at the character's
+// level (resistK).
 const dangerView = (game) => (danger) => {
   const monster = game.monstersById[danger.monsterId];
   const level = Math.round((danger.minLevel + danger.maxLevel) / 2);
@@ -327,9 +328,7 @@ const dangerView = (game) => (danger) => {
     name: monster.name,
     family: monster.family,
     ...(monster.weaknesses && { weak: monster.weaknesses }),
-    ...(monster.resistances && {
-      resist: Object.fromEntries(Object.entries(monster.resistances).map(([element, value]) => [element, Math.round(value.base + value.perLevel * (level - 1))])),
-    }),
+    ...(monster.magicResist && { magicResist: Math.round(monster.magicResist.base + monster.magicResist.perLevel * (level - 1)) }),
   };
 };
 
@@ -484,7 +483,7 @@ export function publicContent() {
       andrzejki: { texts: game.winter.andrzejki.texts, omens: game.winter.andrzejki.omens.map(({ id, name, kind }) => ({ id, name, kind })) },
     },
     giftTexts: game.giftTexts,
-    elements: game.elements.map(({ id, name, resistance, from, color }) => ({ id, name, resistance, from, color })),
+    elements: game.elements.map(({ id, name, from, color }) => ({ id, name, from, color })),
     effects: game.effects.map(({ id, name, color }) => ({ id, name, color })),
     slots: game.slots,
     rarities: game.rarities.map(({ id, name, forms, color }) => ({ id, name, forms, color })),

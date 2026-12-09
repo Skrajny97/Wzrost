@@ -1998,13 +1998,16 @@ export function characterView(player, now) {
       damage: `${values.damageMin}–${values.damageMax}`,
       damageKind: weapon.category === 'physical' ? t('fizyczne') : t('magiczne, {element}', { element: content().elementsById[weapon.element].name }),
       reduction: Math.round(values.reduction * 100),
+      // The Odporność na magię's share off magic damage (#193), in per cent
+      // to a tenth.
+      magicResist: Math.round(values.magicResist * 1000) / 10,
       maxHp,
       maxMana: values.mana,
       // What the next class level adds to both, without any points: the
       // current form's (classLevelRate in the engine).
       perClassLevel: classLevelRate(character, content()),
       // The Parametry dodatkowe window: the total armour, the chances with
-      // their ratings, the resistances (preview.js); the HP at rest at the
+      // their ratings, the magic resistance (preview.js); the HP at rest at the
       // Ognisko's pace of now.
       extra: extraValues(character, equipped, content(), { rest: rest.change?.bonus ?? rest.bonus }),
     },

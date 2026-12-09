@@ -919,8 +919,9 @@ export function takeOffCompanion(companion, slot) {
 // (the least and the most, with its traits', relation's and
 // companionBoost's shares in them), armour and the share of physical damage
 // it takes away, HP, mana, the chances of a dodge, a critical hit and of
-// keeping off an effect (Wola), its speed, each element's resistance as
-// the share of its damage it takes away, and its stats' totals (`points`).
+// keeping off an effect (Wola), its speed, its Odporność na magię
+// (`magicRating`) and the share of magic damage it takes away
+// (`magicResist`), and its stats' totals (`points`).
 // The chances and reductions against a creature of its character's level,
 // as the character's own Statystyki count them (preview.js). `gear`: other
 // items than those it wears, for what putting one on would change
@@ -952,8 +953,8 @@ export function companionValues(companion, owner, content, gear = null) {
     crit: cappedChance(unit.critRating, level, tuning.critCap, balance),
     effectResist: cappedChance(unit.willRating, level, tuning.willCap, balance),
     speed: unit.speed,
-    /** @type {Record<string, number>} */
-    resist: Object.fromEntries(content.elements.map((/** @type {{ id: string }} */ { id }) => [id, reduction(unit.resist[id] ?? 0, level, balance)])),
+    magicRating: Math.round(unit.magicResist),
+    magicResist: reduction(unit.magicResist, level, balance),
     /** @type {Record<string, number>} */
     points: Object.fromEntries(content.statIds.map((/** @type {string} */ stat) => [stat, Math.round(totals[stat] ?? 0)])),
     boost: companionBoost(companionClassLevel(at), content),
@@ -972,6 +973,8 @@ const SHOWN = [
   ['mana', Math.round],
   ['dodge', (value) => Math.round(value * 1000) / 10],
   ['crit', (value) => Math.round(value * 1000) / 10],
+  ['magicRating', Math.round],
+  ['magicResist', (value) => Math.round(value * 1000) / 10],
   ['effectResist', (value) => Math.round(value * 1000) / 10],
   ['speed', (value) => Math.round(value * 100) / 100],
 ];
@@ -981,7 +984,7 @@ const SHOWN = [
 // the character (inventory.js previewItem): the numbers now and after it
 // takes the place of what it wears in its slot, and each that changes, as
 // the card shows them (the shares in per cent), keyed as the card's rows
-// („resist.fire”, „points.strength”), with a verdict on the whole (better,
+// („magicResist”, „points.strength”), with a verdict on the whole (better,
 // worse, mixed or the same) along the class's path, as the bag's item and
 // the mark by it in its slot's list have it (companionVerdicts; a player,
 // 2.12.2026: the list's mark changed once the item was unfolded), and the
@@ -1000,15 +1003,9 @@ export function companionPreview(companion, owner, { item = null, slot = item?.s
   const after = companionValues(companion, owner, content, gear);
   /** @type {Record<string, number>} */
   const changes = {};
-  /** @param {number} value */
-  const tenth = (value) => Math.round(value * 1000) / 10;
   for (const [key, shown] of SHOWN) {
     const change = Math.round((shown(/** @type {any} */ (after)[key]) - shown(/** @type {any} */ (now)[key])) * 100) / 100;
     if (change !== 0) changes[key] = change;
-  }
-  for (const element of Object.keys(after.resist)) {
-    const change = Math.round((tenth(after.resist[element]) - tenth(now.resist[element])) * 100) / 100;
-    if (change !== 0) changes[`resist.${element}`] = change;
   }
   for (const stat of Object.keys(after.points)) {
     const change = after.points[stat] - now.points[stat];

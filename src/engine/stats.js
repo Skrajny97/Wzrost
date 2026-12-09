@@ -11,7 +11,7 @@ import { professionStats } from './professions.js';
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character as the engine gets it (classId, level, classLevel, points…). */
 /** @typedef {{ class: number, character: number, professions: number, equipment: number, core: number }} Source Where a stat's points come from. */
-/** @typedef {{ armor: number, resist: Record<string, number> }} Bonuses */
+/** @typedef {{ armor: number, magicResist: number }} Bonuses */
 /**
  * The points of a stat the character's form counts as another (`as`, 988):
  * `to`, that other stat, and the points by where they come from, all of
@@ -48,7 +48,7 @@ export function computeStats(character, equipped, content) {
   }
 
   /** @type {Bonuses} */
-  const bonuses = { armor: 0, resist: {} };
+  const bonuses = { armor: 0, magicResist: 0 };
   // Of an item's properties only the affix "Pancerz" gives armour, and by
   // the rules of a fight it counts balance.combat.armorAffixWeight times
   // (1572; the author, 8.12.2026: „nie z pozycji przedmiotu tylko zasady
@@ -65,10 +65,10 @@ export function computeStats(character, equipped, content) {
     for (const { stat, value } of properties) {
       if (stat in sources) sources[stat].equipment += value;
       else if (stat === 'armor') bonuses.armor += value * affixArmor;
-      else if (stat.startsWith('resist.')) {
-        const element = stat.slice('resist.'.length);
-        bonuses.resist[element] = (bonuses.resist[element] ?? 0) + value;
-      }
+      // Every resistance an item gives is the Odporność na magię since #193
+      // (9.12.2026), and one kept from before, written with its element
+      // ("resist.fire"), counts as it.
+      else if (stat.startsWith('resist.')) bonuses.magicResist += value;
     }
   }
 

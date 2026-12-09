@@ -272,9 +272,9 @@ function chanceText(chance) {
   return `${percent >= 10 ? Math.round(percent) : decimal(percent.toFixed(1))}%`;
 }
 
-// A known creature's weak points or resistances under its levels (1074 A):
-// "Słaby punkt: sakrum +50%", "Odporność: ogień −13%", each element's name
-// in its colour. `entries` are [element, percent text] pairs; none, no line.
+// A known creature's weak points under its levels (1074 A): "Słaby punkt:
+// sakrum +50%", each element's name in its colour. `entries` are [element,
+// percent text] pairs; none, no line.
 function elementLine(label, kind, entries) {
   if (!entries.length) return null;
   return h(
@@ -293,10 +293,10 @@ function elementLine(label, kind, entries) {
 // come at and the chance of meeting each in a fight, or of a whole land
 // (`land`), all of its inner regions' creatures. One the character has not
 // met in a fight yet is only a shadow with "???"; its levels and chance
-// show from the start, its weak points and resistances (1074 A) once met:
-// the share of more damage from an element, and a resistance as the share
-// less against the character's level (reduction in formulas.js); one that
-// comes to 0% is left out.
+// show from the start, its weak points and its Odporność na magię (1074 A,
+// #193) once met: the share of more damage from an element, and the magic
+// resistance as the share less against the character's level (reduction in
+// formulas.js), whole; one that comes to 0% is left out.
 function dangersSheet(place, land = false) {
   const met = new Set(state.character.met ?? []);
   const elements = new Map((state.content.elements ?? []).map((element) => [element.id, element]));
@@ -306,11 +306,10 @@ function dangersSheet(place, land = false) {
     Object.entries(danger.weak ?? {})
       .filter(([id, share]) => share > 0 && elements.has(id))
       .map(([id, share]) => [elements.get(id), `+${Math.round(share * 100)}%`]);
-  const resistOf = (danger) =>
-    Object.entries(danger.resist ?? {})
-      .map(([id, value]) => [id, value > 0 ? Math.round((100 * value) / (value + k)) : 0])
-      .filter(([id, percent]) => percent > 0 && elements.has(id))
-      .map(([id, percent]) => [elements.get(id), `−${percent}%`]);
+  const magicOf = (danger) => {
+    const value = danger.magicResist ?? 0;
+    return value > 0 ? Math.round((100 * value) / (value + k)) : 0;
+  };
   const said = (label, entries) => (entries.length ? `, ${label}: ${entries.map(([element, percent]) => `${element.name} ${percent}`).join(', ')}` : '');
   let explained = false;
   openSheet(
@@ -326,13 +325,13 @@ function dangersSheet(place, land = false) {
         const rank = danger.champion ? t('czempion') : danger.elite ? t('elita') : null;
         const chance = danger.chance === undefined ? null : chanceText(danger.chance);
         const weak = known ? weakOf(danger) : [];
-        const resist = known ? resistOf(danger) : [];
-        if (weak.length || resist.length) explained = true;
+        const magic = known ? magicOf(danger) : 0;
+        if (weak.length || magic > 0) explained = true;
         return h(
           'li',
           {
             class: `danger-row${known ? '' : ' danger-row--unknown'}`,
-            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${said(t('Odporność'), resist)}${chance ? `, ${chance}` : ''}`,
+            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${magic > 0 ? `, ${t('Odporność na magię')}: −${magic}%` : ''}${chance ? `, ${chance}` : ''}`,
           },
           h('span', { class: 'danger-art' }, monsterSprite(danger.monsterId) ?? icon(danger.family, { size: 28 })),
           h(
@@ -341,14 +340,20 @@ function dangersSheet(place, land = false) {
             h('span', { class: 'danger-name', text: known ? danger.name : '???' }),
             h('span', { class: `danger-meta${danger.champion ? ' danger-meta--champion' : ''}`, text: rank ? `${levels} · ${rank}` : levels }),
             elementLine(t('Słaby punkt'), 'weak', weak),
-            elementLine(t('Odporność'), 'resist', resist),
+            magic > 0 &&
+              h(
+                'span',
+                { class: 'danger-elements danger-elements--resist' },
+                h('span', { class: 'danger-elements-label', text: `${t('Odporność na magię')}: ` }),
+                h('span', { class: 'danger-element-value', text: `−${magic}%` }),
+              ),
           ),
           chance && h('span', { class: 'danger-chance', text: chance }),
         );
       }),
     ),
     // What the two lines mean, under a list that has any.
-    explained && h('p', { class: 'muted danger-note', text: t('Słaby punkt: tym żywiołem zadasz stworowi więcej. Odporność: tym żywiołem zadasz mniej (procent na Twoim poziomie).') }),
+    explained && h('p', { class: 'muted danger-note', text: t('Słaby punkt: tym żywiołem zadasz stworowi więcej. Odporność na magię: o tyle mniej zadasz mu magią (procent na Twoim poziomie).') }),
     // The author's sentence, in the feminine for a woman, like the narrator's
     // lines (English has one for both).
     h('p', {

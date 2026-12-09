@@ -26,7 +26,6 @@
       "fromLevel": 25,
       "fullLevel": 50
     },
-    "resistWeight": 8,
     "soloShare": {
       "$comment": "Leczenie razi (1487 B) i Ciosy leczą (1489 B) Kleryka obok innych walczących (DECISIONS.md, „Leczenie razi i Ciosy leczą z towarzyszami i z echami”, 4.12.2026). W pojedynkę działają w pełni, obok samych towarzyszy z Kwater w tej części, a obok echa innego gracza (przymierze, Wieża Przymierzy) w tej. Autor: „Albo niech razi w mniejszym stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.",
       "companions": 0.5,
@@ -260,6 +259,6 @@
     "hard": { "damage": 1.5, "hp": 1.5, "xp": 0.5, "gold": 0.5 },
     "hell": { "damage": 3, "hp": 3, "xp": 0.5, "gold": 1.25, "drop": 0.5 }
   },
-  "sideStats": { "strengthHp": 1, "intellectResistPer": 2, "per": 50, "step": 0.01, "cap": 0.1 },
+  "sideStats": { "strengthHp": 1, "intellectResist": 4, "per": 50, "step": 0.01, "cap": 0.1 },
   "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 }
 }

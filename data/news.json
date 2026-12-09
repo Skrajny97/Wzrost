@@ -2465,6 +2465,11 @@
       "id": "0.6.70",
       "title": "Wersja 0.6.70",
       "body": "- Na ekranie Walka, gdy postać jest na wyprawie, jest nowa karta „Wieści z wyprawy”. Na bieżąco widać w niej każdą walkę: z kim, czy wygrana i ile zostało HP, a także znaleziska. Na górze jest godzina następnej wieści. Raport po powrocie mówi to samo co wieści.\n- Walki liczą się teraz w chwili wyruszenia. Dlatego mikstura wzmacniająca wypita w drodze albo tuż przed odebraniem raportu zadziała od następnej wyprawy. Gra mówi o tym, gdy ją pijesz.\n- Gdy wieści pokażą, że postać omdlała, wyprawy nie da się już przerwać. Odbierz raport, gdy postać wróci."
+    },
+    {
+      "id": "0.6.71",
+      "title": "Wersja 0.6.71",
+      "body": "- Osiem odporności na żywioły to teraz jedna Odporność na magię. Chroni przed każdym żywiołem: czarami, ciosami z żywiołem i efektami okresowymi, jak oparzenie czy zatrucie. Krwawienie dalej działa bez niej.\n- Odporność na magię to suma odporności ze wszystkich Twoich przedmiotów, bez względu na żywioł, i +4 za każdy punkt pobocznego Intelektu. Średnio chroni tak samo jak dotąd odporności, ale teraz równo przed każdym stworem. Przedmioty z odpornością na żywioł liczą się jako Odporność na magię same.\n- Stwory też mają jedną Odporność na magię, a słabe punkty zostają przy żywiołach.\n- W Wieżach nie ma już pięter, na których stwory były bardzo odporne na jeden żywioł, więc Mag, Kleryk i Cień wejdą tam wyżej niż dotąd.\n- Odporność na magię i to, o ile mniej obrażeń od magii dostajesz, widać w Statystykach, w „Parametrach dodatkowych” i na stronie towarzysza. Bestiariusz pokazuje ją przy poznanych stworach.\n- Zaklęcie żywiołu daje pancerzowi Odporność na magię, tyle samo przy każdym żywiole, więc drugie zaklęcie pancerza nic by nie zmieniło.\n- Okno „Wystaw na Targowisku” otwiera się od góry, więc na małym telefonie widać przycisk zamknięcia."
     }
   ]
 }

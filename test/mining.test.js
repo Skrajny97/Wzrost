@@ -535,11 +535,12 @@ describe('Jubilerstwo in the engine', () => {
       gem: 'agate',
     };
     // The damage's range with its kind after it, a stat whose 10% rounds to
-    // nothing and so grows by 1, and a resistance.
+    // nothing and so grows by 1, and a resistance (one kept from before #193
+    // with its element, read as the Odporność na magię).
     assert.deepEqual(gemProperties(sword, content), [
       { text: 'Obrażenia: 20–31', gem: '22–34', rest: ' (fizyczne)' },
       { text: 'Siła: +4', gem: '+5', rest: '' },
-      { text: 'Odporność na ogień: +30', gem: '+33', rest: '' },
+      { text: 'Odporność na magię: +30', gem: '+33', rest: '' },
     ]);
     // Read without the gem, the lines are the card's without it; the numbers
     // with it are those itemProperties gives, which short lists keep.
@@ -548,13 +549,13 @@ describe('Jubilerstwo in the engine', () => {
       pairs.map(({ text, rest }) => text + rest),
       itemProperties({ ...sword, gem: undefined }, content),
     );
-    assert.deepEqual(itemProperties(sword, content), ['Obrażenia: 22–34 (fizyczne)', 'Siła: +5', 'Odporność na ogień: +33']);
+    assert.deepEqual(itemProperties(sword, content), ['Obrażenia: 22–34 (fizyczne)', 'Siła: +5', 'Odporność na magię: +33']);
     // On top of an upgrade from the Kowadło: the gem raises the upgraded
     // numbers, as the fights count them (upgradedItem).
     assert.deepEqual(gemProperties({ ...sword, upgrade: 5 }, content), [
       { text: 'Obrażenia: 26–40', gem: '29–44', rest: ' (fizyczne)' },
       { text: 'Siła: +5', gem: '+6', rest: '' },
-      { text: 'Odporność na ogień: +39', gem: '+43', rest: '' },
+      { text: 'Odporność na magię: +39', gem: '+43', rest: '' },
     ]);
     // A magical weapon's damage, with its element after the range.
     const staff = { base: 'staff', slot: 'weapon', level: 3, rarity: 'common', element: 'frost', damage: { min: 9, max: 14 }, affixes: [], gem: 'quartz' };

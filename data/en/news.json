@@ -1968,6 +1968,10 @@
     "0.6.70": {
       "title": "Version 0.6.70",
       "body": "- On the Combat screen, while your character is on an exploration, there is a new “News from the exploration” card. It shows each fight as it happens: who with, whether it was won and how much HP is left, and the finds too. The time of the next news is at the top. The report after the return tells the same as the news.\n- Fights are now worked out when the exploration sets out. So a strengthening potion drunk on the way, or just before you claim the report, works from the next exploration. The game tells you so when you drink it.\n- Once the news show that your character fainted, the exploration can no longer be stopped. Claim the report when your character returns."
+    },
+    "0.6.71": {
+      "title": "Version 0.6.71",
+      "body": "- The eight elemental resistances are now one Magic resistance. It guards against every element: spells, elemental blows and effects over time such as burning or poisoning. Bleeding still ignores it.\n- Your Magic resistance is the sum of the resistances on all your items, whatever their element, plus 4 for every point of side Intellect. On average it protects as much as the resistances did, but now evenly against every creature. Items with an elemental resistance count as Magic resistance on their own.\n- Creatures also have one Magic resistance, and their weak points stay with the elements.\n- The Towers no longer have floors where the creatures shrug off one element, so Mages, Clerics and Shadows will climb higher there than before.\n- You can see your Magic resistance, and how much less damage you take from magic, in Stats, in “Advanced stats” and on a companion's page. The Bestiary shows it for the creatures you have met.\n- Enchanting an element gives armour Magic resistance, the same for every element, so a second enchantment of the armour would change nothing.\n- The “List at the Marketplace” window opens at its top, so the close button shows on a small phone."
     }
   }
 }

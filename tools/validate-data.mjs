@@ -108,7 +108,7 @@ function checkSoonLands(data) {
 // src/engine/world-boss.js): their own blow and stats, champions, the HP
 // from the bar; `counted` their name, as no quest counts them.
 function worldBossCreatures(data) {
-  return (data['world-bosses']?.bosses ?? []).map(({ id, name, female, family, position, stats, attack, armorFactor, resistances, weaknesses }) => ({
+  return (data['world-bosses']?.bosses ?? []).map(({ id, name, female, family, position, stats, attack, armorFactor, magicResist, weaknesses }) => ({
     id,
     name,
     counted: [name, name, name],
@@ -120,7 +120,7 @@ function worldBossCreatures(data) {
     attack,
     hpFactor: 1,
     armorFactor,
-    ...(resistances && { resistances }),
+    ...(magicResist && { magicResist }),
     ...(weaknesses && { weaknesses }),
     reward: { xp: 0, gold: 0 },
   }));
@@ -374,7 +374,7 @@ function checkReferences(data) {
     }
   }
 
-  const affixStat = (stat) => stats.has(stat) || stat === 'armor' || (stat.startsWith('resist.') && elements.has(stat.slice(7)));
+  const affixStat = (stat) => stats.has(stat) || stat === 'armor' || stat === 'resist.magic';
   for (const affix of [...data.affixes.prefixes, ...data.affixes.suffixes]) {
     if (!affixStat(affix.stat)) errors.push(`affixes.json: ${affix.id} ma nieznaną właściwość "${affix.stat}"`);
   }
@@ -546,9 +546,6 @@ function checkReferences(data) {
     }
     if (monster.shapes && new Set(monster.shapes.map((shape) => shape.id)).size !== monster.shapes.length) {
       errors.push(`monsters.json: ${monster.id} ma dwie postacie o tym samym id`);
-    }
-    for (const element of Object.keys(monster.resistances ?? {})) {
-      if (!elements.has(element)) errors.push(`monsters.json: ${monster.id} ma odporność na nieznany żywioł "${element}"`);
     }
     for (const element of Object.keys(monster.weaknesses ?? {})) {
       if (!elements.has(element)) errors.push(`monsters.json: ${monster.id} ma słabość na nieznany żywioł "${element}"`);

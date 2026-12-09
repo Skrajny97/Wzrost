@@ -463,9 +463,7 @@ function imbueView(player, stored) {
     elements: imbue.elements.map(({ element, material }) => {
       const { stack, count } = imbueCost({ level: 1, rarity: 'common' }, element, content());
       // `key`: the material's stack, for "Poproś gildię" (guild-requests.js).
-      // `resistance`: „Odporność na naturę”, the element's own words, for the
-      // body armour's line (not „odporność na natura”).
-      return { element, name: content().elementsById[element].name, resistance: content().elementsById[element].resistance, material: content().materialsById[material].name, key: stack, count, have: materials[stack] ?? 0 };
+      return { element, name: content().elementsById[element].name, material: content().materialsById[material].name, key: stack, count, have: materials[stack] ?? 0 };
     }),
     // The parts that pay in place of the element's material (17.11.2026).
     parts: (imbue.parts ?? []).map(({ part, count }) => ({ id: part, name: content().partsById[part].name, count, have: parts[part] ?? 0 })),
@@ -1079,7 +1077,7 @@ function reforgeView(entry, materials, key) {
 // the Nekromanta's Zręczność as its Intelekt): a stat it puts much
 // into is important; of the stats, the one it puts least into, the smallest
 // of them on a tie, is worth reforging unless it is important too. Armor and
-// resistances help every class and are neither. The author, 17.11.2026, of a
+// magic resistance help every class and are neither. The author, 17.11.2026, of a
 // Nekromanta told to reforge Intelekt: „nie zmieniłeś u zaklinaczki warto
 // zakląć, to sie pokazuje nekromancie, a nie powinno i tym wielu innym
 // klasom które miały rework statystyk” and „Zręczność liczy jako Intelekt

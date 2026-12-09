@@ -376,7 +376,7 @@ describe('skills', () => {
     assert.equal(blessed.events[0].skill, 'blessing');
     assert.equal(blessed.events[0].t, 0);
     // Alone, the cleric has the whole bonus of level 1.
-    assert.equal(blessed.events[0].text, 'Mira: Błogosławieństwo. Do końca walki pancerz +20%, odporności +20%, obrażenia +8%.');
+    assert.equal(blessed.events[0].text, 'Mira: Błogosławieństwo. Do końca walki pancerz +20%, odporność na magię +20%, obrażenia +8%.');
     const coated = fight('jad', [withSkill('shadow', 'poisoned-blade')], [sturdy('boar', 12, 'e0')]);
     assert.equal(coated.events[0].skill, 'poisoned-blade');
     assert.equal(coated.events[0].text, 'Mira: Zatrute ostrze. Do końca walki każdy cios ma 45% szans na Zatrucie: 15% obrażeń ciosu co ruch przez 3 ruchy.');

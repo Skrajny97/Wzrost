@@ -138,7 +138,7 @@
           "stats": { "type": "object" },
           "attack": { "type": "object" },
           "armorFactor": { "type": "number", "exclusiveMinimum": 0 },
-          "resistances": { "type": "object" },
+          "magicResist": { "type": "object" },
           "weaknesses": { "type": "object" }
         }
       }

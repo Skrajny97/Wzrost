@@ -32,8 +32,8 @@ const EFFECTS = [
   { key: 'dodge', label: 'unik', format: percentPoints },
   { key: 'crit', label: 'trafienie krytyczne', format: percentPoints },
   { key: 'effectResist', label: 'odporność na efekty', format: percentPoints },
-  // Intelekt the weapon does not use (poboczne statystyki, 1218), to every element.
-  { key: 'resist', label: 'odporność na żywioły', format: (v) => `+${formatNumber(v)}` },
+  // Intelekt the weapon does not use (poboczne statystyki, 1218).
+  { key: 'resist', label: 'odporność na magię', format: (v) => `+${formatNumber(v)}` },
   { key: 'speed', label: 'szybkość', format: (v) => `+${formatPrecise(v)}` },
   { key: 'recovery', label: 'odzysk HP po walce', format: percentPoints },
   { key: 'mana', label: 'maks. mana', format: (v) => `+${formatNumber(v)}` },
@@ -57,7 +57,7 @@ const percent = (value) => `${formatDecimal(value * 100)}%`;
 // on where it comes from or what it does.
 function openExtra(character) {
   const extra = character.combat.extra;
-  const { armor, dodge, crit, effectResist, potions } = extra;
+  const { armor, magicResist: magic, dodge, crit, effectResist, potions } = extra;
   const row = (label, value, ...notes) =>
     h(
       'div',
@@ -79,6 +79,17 @@ function openExtra(character) {
     armor.trait && t('cecha {name} +{share}%', { name: armor.trait.name, share: formatDecimal(armor.trait.share * 100) }),
     fromCore(armor.core),
   ].filter(Boolean);
+  // Odporność na magię (#193): one against every element's damage, with
+  // its sources as the armour's, and the share less of an element's damage
+  // the evolution's trait shelters from (preview.js).
+  const magicFrom = magic
+    ? [
+        t('ekwipunek {armor}', { armor: formatNumber(magic.equipment) }),
+        magic.intellect > 0 && t('Intelekt {resist}', { resist: formatNumber(magic.intellect) }),
+        magic.trait && t('cecha {name} +{share}%', { name: magic.trait.name, share: formatDecimal(magic.trait.share * 100) }),
+        fromCore(magic.core),
+      ].filter(Boolean)
+    : [];
   // Poboczne statystyki (1218): Siła and Intelekt the weapon does not use,
   // only those the character has, with the rule's numbers (preview.js).
   const side = extra.side;
@@ -97,9 +108,9 @@ function openExtra(character) {
           row(
             t('Intelekt (poboczny)'),
             formatNumber(side.intellect),
-            t('+{resist} do odporności na każdy żywioł · +{share}% doświadczenia profesji', { resist: formatNumber(side.resist), share: formatDecimal(side.professionXp * 100) }),
-            t('Twoja broń go nie używa: +1 do odporności za każde {resistPer} pkt i +{step}% doświadczenia profesji za każde {per} pkt, najwyżej +{cap}%.', {
-              resistPer: formatNumber(rule.intellectResistPer),
+            t('+{resist} do odporności na magię · +{share}% doświadczenia profesji', { resist: formatNumber(side.resist), share: formatDecimal(side.professionXp * 100) }),
+            t('Twoja broń go nie używa: +{resist} do odporności na magię za punkt i +{step}% doświadczenia profesji za każde {per} pkt, najwyżej +{cap}%.', {
+              resist: formatNumber(rule.intellectResist),
               ...steps,
             }),
           ),
@@ -114,6 +125,14 @@ function openExtra(character) {
     group(
       t('Obrona'),
       row(t('Pancerz'), formatNumber(armor.total), armorFrom.join(' · '), t('redukcja obrażeń fizycznych {percent}', { percent: percent(armor.reduction) })),
+      magic &&
+        row(
+          t('Odporność na magię'),
+          formatNumber(magic.total),
+          magicFrom.join(' · '),
+          t('redukcja obrażeń od magii {percent}', { percent: percent(magic.reduction) }),
+          ...magic.shelter.map((one) => t('cecha: o {percent}% mniej obrażeń {from}', { percent: formatDecimal(one.share * 100), from: one.from })),
+        ),
       row(t('Unik'), percent(dodge.chance), rating(dodge.rating, agile, dodge.cap), fromCore(dodge.core)),
       row(t('Odporność na efekty'), percent(effectResist.chance), rating(effectResist.rating, t('Wola'), effectResist.cap), fromCore(effectResist.core)),
     ),
@@ -139,18 +158,6 @@ function openExtra(character) {
             cap: formatDecimal(potions.rule.cap * 100),
           }),
         ),
-    ),
-    group(
-      t('Odporności na żywioły'),
-      extra.resist.map((element) =>
-        row(
-          element.name[0].toUpperCase() + element.name.slice(1),
-          percent(element.reduction),
-          element.weight > 1 ? t('odporność {rating}, liczy się {weight} razy', { rating: formatNumber(element.rating), weight: formatNumber(element.weight) }) : t('odporność {rating}', { rating: formatNumber(element.rating) }),
-          element.shelter > 0 && t('cecha: o {percent}% mniej obrażeń', { percent: formatDecimal(element.shelter * 100) }),
-          fromCore(element.core),
-        ),
-      ),
     ),
     sideRows.length > 0 && group(t('Poboczne statystyki'), ...sideRows),
   );
@@ -521,6 +528,8 @@ export function mountStats(container) {
     const values = [
       [t('Obrażenia'), character.combat.damage, character.combat.damageKind],
       [t('Redukcja obrażeń'), `${character.combat.reduction}%`, t('fizycznych')],
+      // Odporność na magię (#193), what it takes off magic damage.
+      character.combat.magicResist !== undefined && [t('Odporność na magię'), `${formatDecimal(character.combat.magicResist)}%`, t('mniej obrażeń od magii')],
       // Both grow with every character level, also without points (the
       // author: "Niech poziom Many i Zdrowia rośnie u każdej postaci
       // również bez zwiększania statystyk").
@@ -534,10 +543,10 @@ export function mountStats(container) {
       h(
         'div',
         { class: 'value-grid' },
-        values.map(([label, value, note]) =>
+        values.filter(Boolean).map(([label, value, note], index) =>
           h(
             'div',
-            { class: 'value-card' },
+            { class: `value-card${index === 0 ? ' value-card--wide' : ''}` },
             h('span', { class: 'value-label', text: label }),
             h('span', { class: 'value-number', text: value }),
             note && h('span', { class: 'value-note', text: note }),

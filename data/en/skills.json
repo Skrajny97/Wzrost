@@ -88,7 +88,7 @@
     "name": "Blessing",
     "style": "empowerment",
     "description": "The cleric traces a holy sign over themselves and their companions. Damage taken falls, and damage dealt – rises.",
-    "effect": "At the start of a fight, until its end: armour and resistances +{armor%}, damage +{damage%}. In a party fight the bonus grows and is shared out."
+    "effect": "At the start of a fight, until its end: armour and magic resistance +{armor%}, damage +{damage%}. In a party fight the bonus grows and is shared out."
   },
   "backstab": {
     "path": "Assassin",

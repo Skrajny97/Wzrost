@@ -37,16 +37,17 @@ const VALUE_NAMES = {
   mana: ['Maks. mana', ''],
   dodge: ['Unik', '%'],
   crit: ['Trafienie krytyczne', '%'],
+  magicRating: ['Odporność na magię', ''],
+  magicResist: ['Redukcja obrażeń od magii', '%'],
   effectResist: ['Odporność na efekty', '%'],
   speed: ['Szybkość', ''],
 };
 
-// A change's name and unit: a number of VALUE_NAMES, an element's
-// resistance ("resist.fire") or a stat ("points.strength").
+// A change's name and unit: a number of VALUE_NAMES or a stat
+// ("points.strength").
 function changeName(key) {
   if (VALUE_NAMES[key]) return [t(VALUE_NAMES[key][0]), VALUE_NAMES[key][1]];
-  const [kind, id] = key.split('.');
-  if (kind === 'resist') return [state.content.elements.find((element) => element.id === id)?.resistance ?? id, '%'];
+  const [, id] = key.split('.');
   return [state.content.stats.find((stat) => stat.id === id)?.name ?? id, ''];
 }
 
@@ -74,15 +75,17 @@ function laterText(item, block) {
   return t('Klasa towarzysza nie może go używać.');
 }
 
-// The numbers in a fight (1288): its blow, armour, HP and mana, the chances
-// of a dodge, a critical hit and keeping off an effect (Wola), its speed,
-// each element's resistance and its stats' totals, all as they count in a
-// fight for its character, against a creature of the character's level.
+// The numbers in a fight (1288): its blow, armour and Odporność na magię
+// (#193), HP and mana, the chances of a dodge, a critical hit and keeping
+// off an effect (Wola), its speed and its stats' totals, all as they count
+// in a fight for its character, against a creature of the character's
+// level. The blow's card spans the row, so the rest go in pairs.
 function statsCard(companion) {
   const { stats } = companion;
   const values = [
     [t('Obrażenia'), `${formatNumber(stats.damageMin)}–${formatNumber(stats.damageMax)}`, t('jeden cios')],
     [t('Pancerz'), formatNumber(stats.armor), t('redukcja obrażeń {percent}', { percent: percent(stats.reduction) })],
+    [t('Odporność na magię'), formatNumber(stats.magicRating ?? 0), t('redukcja obrażeń od magii {percent}', { percent: percent(stats.magicResist ?? 0) })],
     [t('Maks. HP'), formatNumber(stats.maxHp), null],
     [t('Maks. mana'), formatNumber(stats.mana), null],
     [t('Unik'), percent(stats.dodge), null],
@@ -103,15 +106,15 @@ function statsCard(companion) {
     h(
       'div',
       { class: 'value-grid companion-values' },
-      values.map(([label, value, sub]) =>
-        h('div', { class: 'value-card' }, h('span', { class: 'value-label', text: label }), h('span', { class: 'value-number', text: value }), sub && h('span', { class: 'value-note', text: sub })),
+      values.map(([label, value, sub], index) =>
+        h(
+          'div',
+          { class: `value-card${index === 0 ? ' value-card--wide' : ''}` },
+          h('span', { class: 'value-label', text: label }),
+          h('span', { class: 'value-number', text: value }),
+          sub && h('span', { class: 'value-note', text: sub }),
+        ),
       ),
-    ),
-    h('h3', { class: 'companion-subtitle', text: t('Odporności na żywioły') }),
-    h(
-      'ul',
-      { class: 'companion-chips' },
-      state.content.elements.map((element) => h('li', { class: 'companion-chip' }, h('span', { text: element.name }), h('span', { class: 'num', text: percent(stats.resist[element.id] ?? 0) }))),
     ),
     h('h3', { class: 'companion-subtitle', text: t('Atrybuty') }),
     h(

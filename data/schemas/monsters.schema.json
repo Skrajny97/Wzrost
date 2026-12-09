@@ -140,14 +140,12 @@
       },
       "hpFactor": { "type": "number", "exclusiveMinimum": 0 },
       "armorFactor": { "type": "number", "minimum": 0 },
-      "resistances": {
+      "magicResist": {
         "type": "object",
-        "additionalProperties": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["base", "perLevel"],
-          "properties": { "base": { "type": "number", "minimum": 0 }, "perLevel": { "type": "number", "minimum": 0 } }
-        }
+        "description": "Odporność na magię: jedna na obrażenia od każdego żywiołu, base + perLevel za każdy poziom ponad pierwszy (#193, 9.12.2026: zamiast odporności na każdy żywioł osobno, średnia z nich).",
+        "additionalProperties": false,
+        "required": ["base", "perLevel"],
+        "properties": { "base": { "type": "number", "minimum": 0 }, "perLevel": { "type": "number", "minimum": 0 } }
       },
       "weaknesses": {
         "type": "object",

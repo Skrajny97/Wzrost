@@ -4,7 +4,7 @@
 // Intelekt went to waste in a character whose weapons do not hit with
 // them. Such a side stat gives something of its own now (balance.sideStats):
 // Siła HP in every fight (B, combatant.js) and more of the resources from
-// the explorations (D, hunt.js), Intelekt resistance to every element (B)
+// the explorations (D, hunt.js), Intelekt the Odporność na magię (B)
 // and more of the professions' XP (D, src/server/professions.js). Every
 // other stat helps everyone already (Zręczność the dodge and the speed,
 // and so on).
@@ -17,7 +17,7 @@ import { gearKey, gearLists, statAsOf, weaponScalingOf } from './gear.js';
 /**
  * What the side stats give: `ids`, the side stats; `strength` and
  * `intellect`, their points (0 for one that is no side stat); `hp`, the
- * maximum HP more; `resist`, the resistance more to every element;
+ * maximum HP more; `resist`, the Odporność na magię more;
  * `resources` and `professionXp`, the shares more of the explorations'
  * resources and the professions' XP.
  * @typedef {{ ids: string[], strength: number, intellect: number, hp: number, resist: number, resources: number, professionXp: number }} SideStats
@@ -74,9 +74,10 @@ export function sideStatIds(character, content) {
 // totals; in a fight with the week's and the potions' shares, as
 // playerCombatant has them): Siła strengthHp maximum HP a point and step
 // more of the explorations' resources for every whole `per` points, at most
-// `cap`; Intelekt a point of resistance to every element for every
-// intellectResistPer points and the same share more of the professions'
-// XP. Nothing for a character without side stats.
+// `cap`; Intelekt intellectResist of the Odporność na magię a point (#193:
+// as much as its point of resistance to every element for every 2 points,
+// counted 8 times, gave before) and the same share more of the
+// professions' XP. Nothing for a character without side stats.
 /**
  * @param {Character} character
  * @param {Record<string, number>} totals
@@ -97,7 +98,7 @@ export function sideStats(character, totals, content) {
     strength,
     intellect,
     hp: Math.floor(strength * tuning.strengthHp),
-    resist: Math.floor(intellect / tuning.intellectResistPer),
+    resist: Math.round(intellect * tuning.intellectResist),
     resources: share(strength),
     professionXp: share(intellect),
   };

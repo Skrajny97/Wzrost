@@ -19,7 +19,7 @@
       "name": "Guardian",
       "trait": {
         "name": "Bulwark",
-        "text": "+10% armour and resistances, and enemies strike the Guardian more often than the rest of the party."
+        "text": "+10% armour and magic resistance, and enemies strike the Guardian more often than the rest of the party."
       }
     },
     "sniper": {
@@ -54,7 +54,7 @@
       "name": "Ice Lord",
       "trait": {
         "name": "Winter's Breath",
-        "text": "Chilled enemies deal 10% less damage, and frost resistance rises by 15%."
+        "text": "Chilled enemies deal 10% less damage, and it takes 15% less damage from frost."
       }
     },
     "arcanist": {
@@ -96,7 +96,7 @@
       "name": "Poisoner",
       "trait": {
         "name": "Toxins",
-        "text": "Poison deals 25% more and lasts a turn longer, and poison resistance rises by 20%."
+        "text": "Poison deals 25% more and lasts a turn longer, and it takes 20% less damage from poison."
       }
     },
     "night-dancer": {
@@ -129,7 +129,7 @@
       "description": "A living fortress. Behind the Bastion's shield the whole party can catch its breath.",
       "trait": {
         "name": "Fortress",
-        "text": "+15% armour and resistances, enemies strike the Bastion even more often than the rest of the party, and the shield stops 5% of blows."
+        "text": "+15% armour and magic resistance, enemies strike the Bastion even more often than the rest of the party, and the shield stops 5% of blows."
       }
     },
     "marksman": {
@@ -174,7 +174,7 @@
       "description": "Where they tread, the ground freezes. Enemies slow down before they can strike.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 20% less damage, frost resistance rises by 30%, and every frost spell chills those it hits until the end of the fight."
+        "text": "Chilled enemies deal 20% less damage, it takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight."
       }
     },
     "druid": {
@@ -264,7 +264,7 @@
       "description": "A mountain of iron that every attack breaks against. Whoever stands behind the Colossus is safe.",
       "trait": {
         "name": "Unconquered",
-        "text": "+30% armour and resistances, and takes part of the blows aimed at the party: 35% of the blows at anyone else in the party."
+        "text": "+30% armour and magic resistance, and takes part of the blows aimed at the party: 35% of the blows at anyone else in the party."
       }
     },
     "bow-master": {
@@ -308,7 +308,7 @@
       "description": "Their kingdom is eternal winter. Enemies freeze before they can raise a weapon.",
       "trait": {
         "name": "Eternal Ice",
-        "text": "Chilled enemies deal 30% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. Frost resistance rises by 30%, and every frost spell chills those hit until the end of the fight.",
+        "text": "Chilled enemies deal 30% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. It takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
         "params": {
           "freezeLabel": "frozen"
         }
@@ -347,7 +347,7 @@
       "description": "The Prophet sees the battle before it begins. The party enters the fight already blessed.",
       "trait": {
         "name": "Prophecy",
-        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and resistances +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
+        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "godslayer": {
@@ -403,7 +403,7 @@
       "description": "A living fortress. Behind their shield the whole party stands as if behind a wall.",
       "trait": {
         "name": "Living Fortress",
-        "text": "+45% armour and resistances, and takes 50% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker."
+        "text": "+45% armour and magic resistance, and takes 50% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker."
       }
     },
     "celestial-archer": {
@@ -448,7 +448,7 @@
       "description": "Eternal winter follows them step by step. Wherever they stand, the enemies’ breath freezes.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 40% less damage, and each of their turns is lost with a 35% chance. Frost resistance grows by 40%, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
+        "text": "Chilled enemies deal 40% less damage, and each of their turns is lost with a 35% chance. It takes 40% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
         "params": {
           "freezeLabel": "frozen"
         }
@@ -487,7 +487,7 @@
       "description": "They see what is coming before it happens. The enemy strikes where the party no longer is.",
       "trait": {
         "name": "Gift of Sight",
-        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and resistances +45%, damage +22%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
+        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +45%, damage +22%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "soul-reaper": {
@@ -543,7 +543,7 @@
       "description": "A living stronghold. While the Shield of the World stands, the whole party is safe.",
       "trait": {
         "name": "Walls of the World",
-        "text": "+60% armour and resistances, and takes 70% of the blows aimed at someone else in the party. Reflects 30% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage."
+        "text": "+60% armour and magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 30% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage."
       }
     },
     "star-lord": {
@@ -586,7 +586,7 @@
       "description": "Winter itself in human shape. Wherever it passes, everything alive freezes.",
       "trait": {
         "name": "Everlasting Winter",
-        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 40% chance. Frost resistance rises by 50%, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow.",
+        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 40% chance. It takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow.",
         "params": {
           "freezeLabel": "frozen"
         }
@@ -624,7 +624,7 @@
       "description": "They see all that was, is and will be. The enemies’ blows fall where the party left long ago.",
       "trait": {
         "name": "Omniscience",
-        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and resistances +60%, damage +30%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
+        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "soul-lord": {
@@ -813,7 +813,7 @@
       "name": "Great Blessing",
       "style": "empowerment",
       "description": "The Priest's blessing gives strength and a light step.",
-      "effect": "At the start of a fight, until its end: armour and resistances +{armor%}, damage +{damage%}, speed +{speed%}. In a party fight the bonus is shared out."
+      "effect": "At the start of a fight, until its end: armour and magic resistance +{armor%}, damage +{damage%}, speed +{speed%}. In a party fight the bonus is shared out."
     },
     "psalm": {
       "name": "Psalm",

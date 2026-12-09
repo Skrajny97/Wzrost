@@ -2339,10 +2339,11 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
 
 
 // The combat values an item changes, named as on the stats screen, with
-// their units; a resistance ("resist.fire") is named by its element.
+// their units.
 const CHANGES = {
   damage: ['Średnie obrażenia', ''],
   reduction: ['Redukcja obrażeń', '%'],
+  magicResist: ['Odporność na magię', '%'],
   maxHp: ['Maks. HP', ''],
   dodge: ['Unik', '%'],
   crit: ['Trafienie krytyczne', '%'],
@@ -2352,31 +2353,14 @@ const CHANGES = {
   regen: ['Regeneracja', ' HP/min'],
   recovery: ['Odzysk HP po walce', '%'],
 };
-const changeName = (key) =>
-  CHANGES[key]
-    ? [t(CHANGES[key][0]), CHANGES[key][1]]
-    : key === 'resist.all'
-      ? [t('Odporność na żywioły'), '%']
-      : [state.content.elements.find((element) => `resist.${element.id}` === key)?.resistance ?? key, '%'];
-
-// Side Intelekt (1218) changes every element's resistance at once: then one
-// row for all of them, from the smallest change to the largest ("+1,2–1,4%"),
-// instead of a row for each element. Rows are [key, change, largest change].
-function mergedResist(rows) {
-  const elements = state.content.elements.map((element) => `resist.${element.id}`);
-  const each = rows.filter(([key]) => elements.includes(key));
-  const sign = Math.sign(each[0]?.[1] ?? 0);
-  if (elements.length < 2 || each.length < elements.length || each.some(([, change]) => Math.sign(change) !== sign)) return rows;
-  const sizes = each.map(([, change]) => Math.abs(change));
-  return [...rows.filter(([key]) => !elements.includes(key)), ['resist.all', sign * Math.min(...sizes), sign * Math.max(...sizes)]];
-}
+const changeName = (key) => (CHANGES[key] ? [t(CHANGES[key][0]), CHANGES[key][1]] : [key, '']);
 
 // What wearing (or taking off) the item changes, counted by the server
 // (`changes` and `verdict` of its preview; `bare`, without the upgrades):
 // the verdict on the whole, then each change, as the author asked: "+2,5",
 // "−4", "+1%".
 function fillPreview(box, { changes, verdict }, equipped, bare = false) {
-  const rows = mergedResist(Object.entries(changes));
+  const rows = Object.entries(changes);
   fill(
     box,
     h('p', { class: 'compare-title' }, equipped ? t('Po zdjęciu') : bare ? bareTitle(t('Po założeniu')) : t('Po założeniu')),
@@ -2386,15 +2370,13 @@ function fillPreview(box, { changes, verdict }, equipped, bare = false) {
       h(
         'ul',
         { class: 'preview-list' },
-        rows.map(([key, change, largest]) => {
+        rows.map(([key, change]) => {
           const [label, unit] = changeName(key);
-          const low = formatPrecise(Math.abs(change));
-          const high = largest === undefined ? low : formatPrecise(Math.abs(largest));
           return h(
             'li',
             { class: change > 0 ? 'preview-up' : 'preview-down' },
             h('span', { text: label }),
-            h('span', { class: 'num', text: `${change > 0 ? '+' : '−'}${low}${high === low ? '' : `–${high}`}${unit}` }),
+            h('span', { class: 'num', text: `${change > 0 ? '+' : '−'}${formatPrecise(Math.abs(change))}${unit}` }),
           );
         }),
       ),

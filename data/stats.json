@@ -31,7 +31,7 @@
     "id": "intellect",
     "name": "Intelekt",
     "accusative": "Intelekt",
-    "combat": "Obrażenia kosturem i kropidłem, a u niektórych ewolucji także łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Intelekt, a połowę broń. Gdy Twoja broń go nie używa: +1 do odporności na każdy żywioł za każde 2 pkt i +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
+    "combat": "Obrażenia kosturem i kropidłem, a u niektórych ewolucji także łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Intelekt, a połowę broń. Gdy Twoja broń go nie używa: +4 do odporności na magię za każdy punkt i +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
     "events": "Odczytywanie run, rozpoznawanie nieznanych materiałów."
   },
   {

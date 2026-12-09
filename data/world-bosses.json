@@ -1,5 +1,5 @@
 {
-  "$comment": "Postrach Krainy (1222–1226, wszystkie w wariancie A, przyjęte przez autora na stronie ocen; src/engine/world-boss.js, src/server/world-boss.js, src/client/world-boss.js; DECISIONS.md, „Postrach Krainy (1222–1226)”). W każdym okresie w każdym przedziale poziomów stoi jeden boss z jednym wspólnym HP dla wszystkich graczy przedziału. cycle: od dnia from (piątek 27.11.2026) okres to days dni po kolei, od północy czasu polskiego, liczone od tego dnia, te same dla wszystkich przedziałów; wcześniej był to tydzień, od poniedziałku do niedzieli, a tydzień trwający w dniu from kończy się o jego północy, z tym samym kluczem (DECISIONS.md, „Postrach Krainy co 3 dni (24.11.2026)”). Przedziały to krainy z data/regions.json, po kolei (1–25, 26–50, …, 401–425), każda ze swoim bossem z bosses (region: id krainy); postać wyżej niż ostatni przedział bije ostatniego bossa. Przedział postaci liczy się z wyższego z jej poziomów, postaci i klasy (jak blokada poziomu przedmiotów), i zostaje na cały okres od pierwszego ataku. attacksPerDay: ataki postaci na dobę. Atak to jedna walka postaci z towarzyszami, którzy poszliby z nią na wyprawę, z pełnym HP i bez mikstur, z bossem na poziomie postaci (wyższym z dwóch poziomów) w granicach przedziału; boss zaczyna walkę z HP, które mu zostało, a atak zbija tyle, ile stracił. Atak nie daje XP, złota ani łupów. hp: boss pojawia się z pierwszym spojrzeniem albo atakiem w okresie, a jego HP to attacksPerPlayer średnich ataków (damage) na każdą aktywną postać przedziału z tej chwili (grana postać konta, które było w grze w ostatnich activeDays dniach, z odblokowanym Postrachem Krainy), każda na swoim poziomie w granicach przedziału; bez nikogo jak jedna postać ze środka przedziału. damage: [poziom, średnie obrażenia jednego ataku], zmierzone realistycznymi postaciami z towarzyszami (tools/world-boss-sim.mjs); między punktami po prostej, poniżej pierwszego jak w pierwszym, powyżej ostatniego proporcjonalnie do poziomu. chests: Skrzynia Bossa dla każdej postaci, która biła bossa, po upadku bossa albo po końcu okresu; liczy się ostatnia skrzynia, której share osiągnęły obrażenia postaci, a share to część jej udziału, czyli HP bossa podzielonego przez aktywne postacie z chwili, gdy się pojawił. W skrzyni: złoto z goldMinutes minut wyprawy na poziomie postaci w przedziale (zaokrąglone do goldRound), elite sztuk materiału elity krainy przedziału, champion sztuk materiału jej czempiona (każda sztuka z szansą na wyższą rzadkość, jak ze stwora na tym poziomie; obie tylko od poziomu postaci w przedziale balance.json rewards.trophiesFrom, poniżej tyle samo sztuk ordinary), ordinary sztuk materiałów zwykłych stworów krainy, każda jak zostawiają je walki jednego z jej miejsc (od 1.12.2026; wtedy też duża skrzynia straciła sztukę materiału czempiona: DECISIONS.md, „Wersja 0.5.89”) i z szansą itemChance przedmiot klasy postaci z tej krainy, na jej poziomie w przedziale, w rzadkości jak w skrzyni czempiona. unbeaten: boss, który przetrwał do końca okresu, odchodzi, a skrzynie są o połowę mniejsze: złoto i szansa na przedmiot razy share, materiały elity razy share zaokrąglone w górę, materiały czempiona w dół. lastBlow: ostatni cios daje do skrzyni przedmiot i złoto z goldMinutes minut. title: najlepsze places postaci według obrażeń bossa, który padł, nosi tytuł bossa do końca następnego okresu, czyli przez cały czas następnego bossa. Bez Punktów Systemu w nagrodach (1224). bosses: id, region (kraina przedziału), name, female (dla tekstów), description, title (tytuł dla mężczyzny i kobiety), art (obrazek 48 × 48 w src/client/art/monsters/<art>.png, z PixelLab, w wersji wybranej przez autora, gdy jest na liście SPRITES.monsters w src/client/art.js), sprite (stwór z data/monsters.json, którego obrazek stoi w zastępstwie, dopóki boss nie ma własnego), sound (okrzyk: głos voices.<sound>.cry w data/sounds.json, grany na początku walki z bossem; bez niego boss milczy) i walka jak u stwora z monsters.json (family, position, stats, attack, armorFactor, resistances, weaknesses); HP bierze z paska. texts: słowa karty i odpowiedzi gry; {…} wypełnia gra.",
+  "$comment": "Postrach Krainy (1222–1226, wszystkie w wariancie A, przyjęte przez autora na stronie ocen; src/engine/world-boss.js, src/server/world-boss.js, src/client/world-boss.js; DECISIONS.md, „Postrach Krainy (1222–1226)”). W każdym okresie w każdym przedziale poziomów stoi jeden boss z jednym wspólnym HP dla wszystkich graczy przedziału. cycle: od dnia from (piątek 27.11.2026) okres to days dni po kolei, od północy czasu polskiego, liczone od tego dnia, te same dla wszystkich przedziałów; wcześniej był to tydzień, od poniedziałku do niedzieli, a tydzień trwający w dniu from kończy się o jego północy, z tym samym kluczem (DECISIONS.md, „Postrach Krainy co 3 dni (24.11.2026)”). Przedziały to krainy z data/regions.json, po kolei (1–25, 26–50, …, 401–425), każda ze swoim bossem z bosses (region: id krainy); postać wyżej niż ostatni przedział bije ostatniego bossa. Przedział postaci liczy się z wyższego z jej poziomów, postaci i klasy (jak blokada poziomu przedmiotów), i zostaje na cały okres od pierwszego ataku. attacksPerDay: ataki postaci na dobę. Atak to jedna walka postaci z towarzyszami, którzy poszliby z nią na wyprawę, z pełnym HP i bez mikstur, z bossem na poziomie postaci (wyższym z dwóch poziomów) w granicach przedziału; boss zaczyna walkę z HP, które mu zostało, a atak zbija tyle, ile stracił. Atak nie daje XP, złota ani łupów. hp: boss pojawia się z pierwszym spojrzeniem albo atakiem w okresie, a jego HP to attacksPerPlayer średnich ataków (damage) na każdą aktywną postać przedziału z tej chwili (grana postać konta, które było w grze w ostatnich activeDays dniach, z odblokowanym Postrachem Krainy), każda na swoim poziomie w granicach przedziału; bez nikogo jak jedna postać ze środka przedziału. damage: [poziom, średnie obrażenia jednego ataku], zmierzone realistycznymi postaciami z towarzyszami (tools/world-boss-sim.mjs); między punktami po prostej, poniżej pierwszego jak w pierwszym, powyżej ostatniego proporcjonalnie do poziomu. chests: Skrzynia Bossa dla każdej postaci, która biła bossa, po upadku bossa albo po końcu okresu; liczy się ostatnia skrzynia, której share osiągnęły obrażenia postaci, a share to część jej udziału, czyli HP bossa podzielonego przez aktywne postacie z chwili, gdy się pojawił. W skrzyni: złoto z goldMinutes minut wyprawy na poziomie postaci w przedziale (zaokrąglone do goldRound), elite sztuk materiału elity krainy przedziału, champion sztuk materiału jej czempiona (każda sztuka z szansą na wyższą rzadkość, jak ze stwora na tym poziomie; obie tylko od poziomu postaci w przedziale balance.json rewards.trophiesFrom, poniżej tyle samo sztuk ordinary), ordinary sztuk materiałów zwykłych stworów krainy, każda jak zostawiają je walki jednego z jej miejsc (od 1.12.2026; wtedy też duża skrzynia straciła sztukę materiału czempiona: DECISIONS.md, „Wersja 0.5.89”) i z szansą itemChance przedmiot klasy postaci z tej krainy, na jej poziomie w przedziale, w rzadkości jak w skrzyni czempiona. unbeaten: boss, który przetrwał do końca okresu, odchodzi, a skrzynie są o połowę mniejsze: złoto i szansa na przedmiot razy share, materiały elity razy share zaokrąglone w górę, materiały czempiona w dół. lastBlow: ostatni cios daje do skrzyni przedmiot i złoto z goldMinutes minut. title: najlepsze places postaci według obrażeń bossa, który padł, nosi tytuł bossa do końca następnego okresu, czyli przez cały czas następnego bossa. Bez Punktów Systemu w nagrodach (1224). bosses: id, region (kraina przedziału), name, female (dla tekstów), description, title (tytuł dla mężczyzny i kobiety), art (obrazek 48 × 48 w src/client/art/monsters/<art>.png, z PixelLab, w wersji wybranej przez autora, gdy jest na liście SPRITES.monsters w src/client/art.js), sprite (stwór z data/monsters.json, którego obrazek stoi w zastępstwie, dopóki boss nie ma własnego), sound (okrzyk: głos voices.<sound>.cry w data/sounds.json, grany na początku walki z bossem; bez niego boss milczy) i walka jak u stwora z monsters.json (family, position, stats, attack, armorFactor, magicResist, weaknesses); HP bierze z paska. texts: słowa karty i odpowiedzi gry; {…} wypełnia gra.",
   "attacksPerDay": 3,
   "activeDays": 7,
   "cycle": { "days": 3, "from": "2026-11-27" },
@@ -97,7 +97,7 @@
       },
       "attack": { "name": "Wichura", "sound": "charge", "fx": "gust", "category": "physical", "scaling": "strength", "damageFactor": 0.7, "variance": 0.3, "stun": { "chance": 0.15, "label": "powalony" } },
       "armorFactor": 0.7,
-      "resistances": { "lightning": { "base": 25, "perLevel": 4 } }
+      "magicResist": { "base": 3.125, "perLevel": 0.5 }
     },
     {
       "id": "wb-kotolak",
@@ -136,7 +136,7 @@
       },
       "attack": { "name": "Sploty wodorostów", "sound": "magic", "fx": "tentacles", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.55, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.4, "slow": 0.45 } },
       "armorFactor": 0.6,
-      "resistances": { "water": { "base": 35, "perLevel": 5 }, "frost": { "base": 20, "perLevel": 3 } },
+      "magicResist": { "base": 6.875, "perLevel": 1 },
       "weaknesses": { "lightning": 0.4 }
     },
     {
@@ -157,7 +157,7 @@
       },
       "attack": { "name": "Duszący ucisk", "sound": "magic", "fx": "grasp", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.25, "silence": { "chance": 0.2, "label": "zmorzony" }, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.6,
-      "resistances": { "poison": { "base": 30, "perLevel": 4 }, "frost": { "base": 20, "perLevel": 3 } },
+      "magicResist": { "base": 6.25, "perLevel": 0.875 },
       "weaknesses": { "sacred": 0.4 }
     },
     {
@@ -177,7 +177,7 @@
       },
       "attack": { "name": "Kopyta Trzygłowa", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "strength", "damageFactor": 0.5, "variance": 0.3, "trample": true },
       "armorFactor": 0.75,
-      "resistances": { "earth": { "base": 25, "perLevel": 4 } }
+      "magicResist": { "base": 3.125, "perLevel": 0.5 }
     },
     {
       "id": "wb-stone-baba",
@@ -197,7 +197,7 @@
       },
       "attack": { "name": "Żarząca pięść", "sound": "fist", "fx": "punch", "category": "physical", "scaling": "strength", "damageFactor": 0.65, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.85,
-      "resistances": { "earth": { "base": 40, "perLevel": 5 }, "fire": { "base": 30, "perLevel": 4 } },
+      "magicResist": { "base": 8.75, "perLevel": 1.125 },
       "weaknesses": { "water": 0.4 }
     },
     {
@@ -217,7 +217,7 @@
       },
       "attack": { "name": "Uderzenie poroża", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25, "silence": { "chance": 0.2, "label": "uciszony" }, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 3 } },
       "armorFactor": 0.75,
-      "resistances": { "nature": { "base": 35, "perLevel": 5 }, "frost": { "base": 25, "perLevel": 4 } },
+      "magicResist": { "base": 7.5, "perLevel": 1.125 },
       "weaknesses": { "fire": 0.4 }
     },
     {
@@ -237,7 +237,7 @@
       },
       "attack": { "name": "Kły wąpierza", "sound": "bite", "fx": "drain", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.35, "power": 0.25, "ticks": 3 } },
       "armorFactor": 0.6,
-      "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+      "magicResist": { "base": 3.75, "perLevel": 0.5 },
       "weaknesses": { "sacred": 0.5, "fire": 0.3 }
     },
     {
@@ -257,7 +257,7 @@
       },
       "attack": { "name": "Rzut głazem", "sound": "fist", "fx": "toss", "category": "physical", "scaling": "strength", "damageFactor": 0.65, "variance": 0.25, "stun": { "chance": 0.2, "label": "przygnieciony" } },
       "armorFactor": 0.8,
-      "resistances": { "earth": { "base": 40, "perLevel": 5 }, "fire": { "base": 25, "perLevel": 4 } },
+      "magicResist": { "base": 8.125, "perLevel": 1.125 },
       "weaknesses": { "sacred": 0.5 }
     },
     {
@@ -278,7 +278,7 @@
       },
       "attack": { "name": "Pazury dziwożony", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "dexterity", "damageFactor": 0.36, "variance": 0.25, "hits": 2, "dot": { "effect": "bleeding", "chance": 0.25, "power": 0.25, "ticks": 3 } },
       "armorFactor": 0.6,
-      "resistances": { "nature": { "base": 30, "perLevel": 4 }, "poison": { "base": 25, "perLevel": 4 } },
+      "magicResist": { "base": 6.875, "perLevel": 1 },
       "weaknesses": { "fire": 0.4 }
     },
     {
@@ -298,7 +298,7 @@
       },
       "attack": { "name": "Piekielny ogień", "sound": "magic", "fx": "fireball", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.6, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.6,
-      "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+      "magicResist": { "base": 5, "perLevel": 0.625 },
       "weaknesses": { "sacred": 0.5 }
     },
     {
@@ -318,7 +318,7 @@
       },
       "attack": { "name": "Ogień trzech paszczy", "sound": "magic", "fx": "fire-breath", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.3, "variance": 0.25, "hits": 3, "dot": { "effect": "burning", "chance": 0.25, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.75,
-      "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+      "magicResist": { "base": 5, "perLevel": 0.625 },
       "weaknesses": { "frost": 0.4 }
     },
     {
@@ -338,7 +338,7 @@
       },
       "attack": { "name": "Ogon jaszczura", "sound": "charge", "fx": "lash", "category": "physical", "scaling": "strength", "damageFactor": 1.1, "variance": 0.25, "stun": { "chance": 0.15, "label": "ogłuszony" } },
       "armorFactor": 0.8,
-      "resistances": { "water": { "base": 40, "perLevel": 5 }, "nature": { "base": 30, "perLevel": 4 } },
+      "magicResist": { "base": 8.75, "perLevel": 1.125 },
       "weaknesses": { "lightning": 0.4 }
     },
     {
@@ -358,7 +358,7 @@
       },
       "attack": { "name": "Wieczna ciemność", "sound": "magic", "fx": "shadow", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "silence": { "chance": 0.15, "label": "w ciemności" }, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.7,
-      "resistances": { "frost": { "base": 40, "perLevel": 5 }, "poison": { "base": 30, "perLevel": 4 } },
+      "magicResist": { "base": 8.75, "perLevel": 1.125 },
       "weaknesses": { "sacred": 0.5, "fire": 0.3 }
     },
     {
@@ -379,7 +379,7 @@
       },
       "attack": { "name": "Uderzenie ogonem", "sound": "charge", "fx": "wave", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "stun": { "chance": 0.15, "label": "przewrócony" } },
       "armorFactor": 0.7,
-      "resistances": { "water": { "base": 40, "perLevel": 5 }, "frost": { "base": 30, "perLevel": 4 } },
+      "magicResist": { "base": 8.75, "perLevel": 1.125 },
       "weaknesses": { "lightning": 0.5 }
     },
     {
@@ -399,7 +399,7 @@
       },
       "attack": { "name": "Płonący topór", "sound": "axe", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 }, "drain": 0.3 },
       "armorFactor": 0.7,
-      "resistances": { "fire": { "base": 40, "perLevel": 5 }, "nature": { "base": 30, "perLevel": 4 } },
+      "magicResist": { "base": 8.75, "perLevel": 1.125 },
       "weaknesses": { "water": 0.5, "frost": 0.3 }
     },
     {
@@ -419,7 +419,7 @@
       },
       "attack": { "name": "Srebrny sierp", "sound": "magic", "fx": "scythe", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "stun": { "chance": 0.15, "label": "oczarowany" }, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
       "armorFactor": 0.6,
-      "resistances": { "sacred": { "base": 40, "perLevel": 5 }, "frost": { "base": 30, "perLevel": 4 } },
+      "magicResist": { "base": 8.75, "perLevel": 1.125 },
       "weaknesses": { "fire": 0.5, "earth": 0.3 }
     },
     {
@@ -439,7 +439,7 @@
       },
       "attack": { "name": "Słoneczny miecz", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "trample": true, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
       "armorFactor": 0.7,
-      "resistances": { "fire": { "base": 40, "perLevel": 5 }, "nature": { "base": 30, "perLevel": 4 } },
+      "magicResist": { "base": 8.75, "perLevel": 1.125 },
       "weaknesses": { "frost": 0.5, "poison": 0.3 }
     },
     {
@@ -459,7 +459,7 @@
       },
       "attack": { "name": "Białe światło", "sound": "magic", "fx": "holy-light", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "near": true, "stun": { "chance": 0.15, "label": "oślepiony" } },
       "armorFactor": 0.6,
-      "resistances": { "sacred": { "base": 40, "perLevel": 5 }, "fire": { "base": 30, "perLevel": 4 } },
+      "magicResist": { "base": 8.75, "perLevel": 1.125 },
       "weaknesses": { "earth": 0.5, "poison": 0.3 }
     },
     {
@@ -479,7 +479,7 @@
       },
       "attack": { "name": "Piorun Peruna", "sound": "magic", "fx": "thunderbolt", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 1.6, "variance": 0.25, "cleave": 0.5, "near": true, "stun": { "chance": 0.15, "label": "ogłuszony" } },
       "armorFactor": 0.7,
-      "resistances": { "lightning": { "base": 40, "perLevel": 5 }, "fire": { "base": 30, "perLevel": 4 } },
+      "magicResist": { "base": 8.75, "perLevel": 1.125 },
       "weaknesses": { "earth": 0.5, "nature": 0.3 }
     }
   ],

@@ -709,7 +709,7 @@ describe('the third forms in fights', () => {
     const blessed = fight('proroctwo', [prophet, friend], [sturdy('boar', 'e0')]);
     const start = blessed.events.find((event) => event.skillName === 'Proroctwo');
     assert.equal(start.t, 0);
-    assert.match(start.text, /Drużyna zaczyna walkę pobłogosławiona: pancerz i odporności \+24%, obrażenia \+13%/);
+    assert.match(start.text, /Drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię \+24%, obrażenia \+13%/);
     const plain = fight('proroctwo', [withFeat(prophet, 'start', null), friend], [sturdy('boar', 'e0')]);
     near(blowsOf(blessed, 'a1')[0].damage / blowsOf(plain, 'a1')[0].damage, 1 + 0.08 * 1.6, 0.02, 'Proroctwo');
     const singer = form('prophet', { only: ['hymn'], hpShare: 0.6 });
@@ -821,7 +821,7 @@ const untuned = (data) => ({
   balance: {
     ...data.balance,
     monsters: { ...data.balance.monsters, classLevelCurve: [], newestPlace: null },
-    sideStats: { ...data.balance.sideStats, strengthHp: 0, intellectResistPer: Infinity, step: 0 },
+    sideStats: { ...data.balance.sideStats, strengthHp: 0, intellectResist: 0, step: 0 },
     hunt: { ...data.balance.hunt, manaRecoveryAfterFight: 1 },
   },
 });

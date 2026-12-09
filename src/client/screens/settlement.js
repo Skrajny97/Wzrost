@@ -546,7 +546,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         items.length === 0
           ? h('p', { class: 'muted', text: t('Nie masz broni ani pancerza do zaklęcia.') })
           : [
-              h('p', { class: 'sheet-text', text: t('Wybierz broń albo pancerz. Broń zamieni część obrażeń na żywioł, a pancerz dostanie odporność na niego.') }),
+              h('p', { class: 'sheet-text', text: t('Wybierz broń albo pancerz. Broń zamieni część obrażeń na żywioł, a pancerz dostanie odporność na magię.') }),
               h(
                 'ul',
                 { class: 'item-list' },
@@ -566,11 +566,18 @@ export function mountSettlement(container, { params = {} } = {}) {
       const item = data.imbue.items.find((one) => one.id === itemId);
       if (!item) return pickItem();
       const now = item.element && data.imbue.elements.find((one) => one.element === item.element);
+      const armour = item.slot !== 'weapon';
       fill(
         body,
         h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
         h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
-        now && h('p', { class: 'muted', text: t('Ma już żywioł: {element}. Nowy zastąpi stary.', { element: now.name }) }),
+        // A body armour's zaklęcie gives the Odporność na magię whatever the
+        // element (#193), so one already there stays.
+        now &&
+          h('p', {
+            class: 'muted',
+            text: armour ? t('Ma już zaklęty żywioł: {element}, a z nim odporność na magię. Inny żywioł nic nie zmieni.', { element: now.name }) : t('Ma już żywioł: {element}. Nowy zastąpi stary.', { element: now.name }),
+          }),
         payable.length > 0 &&
           h(
             'div',
@@ -598,13 +605,11 @@ export function mountSettlement(container, { params = {} } = {}) {
           const effect = item.effects[element.element];
           const gives = effect.share
             ? t('{percent}% obrażeń jako {element}', { percent: Math.round(effect.share * 100), element: element.name })
-            : element.resistance
-              ? `${element.resistance.charAt(0).toLowerCase()}${element.resistance.slice(1)} +${effect.value}`
-              : t('odporność na {element} +{value}', { element: element.name, value: effect.value });
+            : t('odporność na magię +{value}', { value: effect.value });
           // The cost in the payment chosen: the element's material, or parts.
           const part = payable.find((one) => one.id === pay);
           const cost = part ? { count: part.count, name: part.name, have: part.have } : { count: element.count, name: element.material, have: element.have };
-          const ready = cost.have >= cost.count && state.character.gold >= item.gold && item.element !== element.element;
+          const ready = cost.have >= cost.count && state.character.gold >= item.gold && item.element !== element.element && !(armour && item.element);
           return h(
             'div',
             { class: 'settlement-choice' },

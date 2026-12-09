@@ -64,7 +64,7 @@
     },
     "hpFactor": 0.45,
     "armorFactor": 0.2,
-    "resistances": { "poison": { "base": 10, "perLevel": 3 } },
+    "magicResist": { "base": 1.25, "perLevel": 0.375 },
     "reward": { "xp": 0.9, "gold": 0.5 }
   },
   {
@@ -117,7 +117,7 @@
     },
     "hpFactor": 0.5,
     "armorFactor": 0.3,
-    "resistances": { "poison": { "base": 15, "perLevel": 3 } },
+    "magicResist": { "base": 1.875, "perLevel": 0.375 },
     "reward": { "xp": 1.0, "gold": 0.6 }
   },
   {
@@ -160,12 +160,7 @@
     },
     "hpFactor": 0.7,
     "armorFactor": 0.35,
-    "resistances": {
-      "poison": {
-        "base": 10,
-        "perLevel": 2
-      }
-    },
+    "magicResist": { "base": 1.25, "perLevel": 0.25 },
     "reward": {
       "xp": 1.1,
       "gold": 0.7
@@ -184,7 +179,7 @@
     "attack": { "name": "Rój ukąszeń", "sound": "bite", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 0.45, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.6,
     "armorFactor": 0.2,
-    "resistances": { "poison": { "base": 10, "perLevel": 2 } },
+    "magicResist": { "base": 1.25, "perLevel": 0.25 },
     "reward": { "xp": 1.05, "gold": 0.5 }
   },
   {
@@ -234,12 +229,7 @@
     },
     "hpFactor": 1.1,
     "armorFactor": 0.4,
-    "resistances": {
-      "poison": {
-        "base": 25,
-        "perLevel": 4
-      }
-    },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": {
       "xp": 1.0,
       "gold": 1.0
@@ -327,7 +317,7 @@
     },
     "hpFactor": 1.0,
     "armorFactor": 0.2,
-    "resistances": { "fire": { "base": 20, "perLevel": 4 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.5 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -352,7 +342,7 @@
     },
     "hpFactor": 1.1,
     "armorFactor": 0.4,
-    "resistances": { "frost": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -398,7 +388,7 @@
     "attack": { "name": "Żądła", "sound": "peck", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 0.35, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.35, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.4,
     "armorFactor": 0.05,
-    "resistances": { "poison": { "base": 10, "perLevel": 3 } },
+    "magicResist": { "base": 1.25, "perLevel": 0.375 },
     "reward": { "xp": 0.8, "gold": 0.3 }
   },
   {
@@ -415,7 +405,7 @@
     "attack": { "name": "Piorun", "sound": "magic", "fx": "thunderbolt", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.6, "variance": 0.3 },
     "hpFactor": 1.0,
     "armorFactor": 0.25,
-    "resistances": { "lightning": { "base": 20, "perLevel": 4 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.5 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -508,7 +498,7 @@
     "attack": { "name": "Kamieniejące spojrzenie", "sound": "magic", "fx": "ray", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 0.55, "variance": 0.25 },
     "hpFactor": 1.7,
     "armorFactor": 0.7,
-    "resistances": { "earth": { "base": 25, "perLevel": 4 }, "poison": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 5.625, "perLevel": 0.875 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -569,7 +559,7 @@
     "attack": {"name": "Oplatające trzciny", "sound": "magic", "fx": "vines", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.45, "variance": 0.2, "slow": {"effect": "mired", "chance": 0.3, "slow": 0.4}},
     "hpFactor": 0.6,
     "armorFactor": 0.3,
-    "resistances": {"nature": {"base": 15, "perLevel": 3}},
+    "magicResist": { "base": 1.875, "perLevel": 0.375 },
     "reward": {"xp": 1.07, "gold": 0.75}
   },
   {
@@ -600,7 +590,7 @@
     "attack": {"name": "Ukąszenia", "sound": "peck", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 0.33, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.35, "power": 0.3, "ticks": 3}},
     "hpFactor": 0.38,
     "armorFactor": 0.05,
-    "resistances": {"poison": {"base": 10, "perLevel": 3}},
+    "magicResist": { "base": 1.25, "perLevel": 0.375 },
     "reward": {"xp": 0.75, "gold": 0.3}
   },
   {
@@ -616,7 +606,7 @@
     "attack": {"name": "Wyładowanie", "sound": "magic", "fx": "shock", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.25},
     "hpFactor": 0.5,
     "armorFactor": 0.2,
-    "resistances": {"lightning": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": {"xp": 0.95, "gold": 0.65}
   },
   {
@@ -662,7 +652,7 @@
     "attack": {"name": "Paszcza suma", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25, "slow": {"effect": "mired", "chance": 0.3, "slow": 0.4}},
     "hpFactor": 1.0,
     "armorFactor": 0.4,
-    "resistances": {"water": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": {"xp": 1.16, "gold": 0.8}
   },
   {
@@ -678,7 +668,7 @@
     "attack": {"name": "Jad ropuchy", "sound": "magic", "fx": "spit", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.45, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.45, "power": 0.4, "ticks": 3}},
     "hpFactor": 0.6,
     "armorFactor": 0.25,
-    "resistances": {"poison": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": {"xp": 0.89, "gold": 0.62}
   },
   {
@@ -709,7 +699,7 @@
     "attack": {"name": "Smagnięcie witkami", "sound": "fist", "fx": "lash", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25},
     "hpFactor": 0.85,
     "armorFactor": 0.75,
-    "resistances": {"nature": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": {"xp": 1.22, "gold": 0.85}
   },
   {
@@ -725,7 +715,7 @@
     "attack": {"name": "Lodowaty dotyk", "sound": "magic", "fx": "icy-touch", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.2, "drain": 0.4},
     "hpFactor": 0.6,
     "armorFactor": 0.15,
-    "resistances": {"frost": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": {"xp": 0.9, "gold": 0.63}
   },
   {
@@ -741,7 +731,7 @@
     "attack": {"name": "Duszące opary", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.4, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}},
     "hpFactor": 0.42,
     "armorFactor": 0.05,
-    "resistances": {"poison": {"base": 15, "perLevel": 3}, "water": {"base": 15, "perLevel": 3}},
+    "magicResist": { "base": 3.75, "perLevel": 0.75 },
     "reward": {"xp": 0.77, "gold": 0.5}
   },
   {
@@ -758,7 +748,7 @@
     "attack": {"name": "Zimny pocałunek", "sound": "magic", "fx": "water-jet", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.55, "variance": 0.2, "dot": {"effect": "chilled", "chance": 0.35, "power": 0.3, "ticks": 3}},
     "hpFactor": 1.1,
     "armorFactor": 0.35,
-    "resistances": {"water": {"base": 25, "perLevel": 4}, "frost": {"base": 15, "perLevel": 3}},
+    "magicResist": { "base": 5, "perLevel": 0.875 },
     "reward": {"xp": 1.0, "gold": 1.0}
   },
   {
@@ -774,7 +764,7 @@
     "attack": {"name": "Zardzewiały miecz", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.6, "variance": 0.25},
     "hpFactor": 0.65,
     "armorFactor": 0.55,
-    "resistances": {"poison": {"base": 40, "perLevel": 5}},
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "reward": {"xp": 0.99, "gold": 0.77}
   },
   {
@@ -790,7 +780,7 @@
     "attack": {"name": "Wciągnięcie pod wodę", "sound": "charge", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25, "slow": {"effect": "mired", "chance": 0.35, "slow": 0.4}},
     "hpFactor": 0.8,
     "armorFactor": 0.35,
-    "resistances": {"water": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": {"xp": 1.03, "gold": 0.77}
   },
   {
@@ -806,7 +796,7 @@
     "attack": {"name": "Kwaśny szlam", "sound": "fist", "fx": "splash", "category": "physical", "scaling": "strength", "damageFactor": 0.5, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}},
     "hpFactor": 1.05,
     "armorFactor": 0.2,
-    "resistances": {"poison": {"base": 30, "perLevel": 4}},
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": {"xp": 1.12, "gold": 0.81}
   },
   {
@@ -838,7 +828,7 @@
     "attack": {"name": "Topiel", "sound": "magic", "fx": "wave", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.55, "variance": 0.25, "slow": {"effect": "mired", "chance": 0.4, "slow": 0.45}},
     "hpFactor": 1.75,
     "armorFactor": 0.7,
-    "resistances": {"water": {"base": 35, "perLevel": 5}, "frost": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 6.875, "perLevel": 1 },
     "reward": {"xp": 1.0, "gold": 1.0}
   },
   {
@@ -914,7 +904,7 @@
     "attack": {"name": "Szczypce", "sound": "claw", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.2},
     "hpFactor": 0.7,
     "armorFactor": 0.85,
-    "resistances": {"water": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": {"xp": 1.21, "gold": 0.82}
   },
   {
@@ -930,7 +920,7 @@
     "attack": {"name": "Lepkie czułki", "sound": "magic", "fx": "tentacles", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.45, "variance": 0.2, "slow": {"effect": "mired", "chance": 0.35, "slow": 0.4}},
     "hpFactor": 0.8,
     "armorFactor": 0.75,
-    "resistances": {"nature": {"base": 25, "perLevel": 4}, "poison": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 5.625, "perLevel": 0.875 },
     "reward": {"xp": 0.89, "gold": 0.59}
   },
   {
@@ -962,7 +952,7 @@
     "attack": {"name": "Płomyczek", "sound": "magic", "fx": "wisps", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.45, "variance": 0.25, "dot": {"effect": "burning", "chance": 0.35, "power": 0.3, "ticks": 3}},
     "hpFactor": 0.4,
     "armorFactor": 0.05,
-    "resistances": {"fire": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": {"xp": 0.88, "gold": 0.57}
   },
   {
@@ -978,7 +968,7 @@
     "attack": {"name": "Trujący śluz", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 0.45, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.5, "power": 0.4, "ticks": 3}},
     "hpFactor": 0.6,
     "armorFactor": 0.25,
-    "resistances": {"fire": {"base": 25, "perLevel": 4}, "poison": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 5.625, "perLevel": 0.875 },
     "reward": {"xp": 1.04, "gold": 0.73}
   },
   {
@@ -994,7 +984,7 @@
     "attack": {"name": "Cios szpadlem", "sound": "charge", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 0.6, "variance": 0.3},
     "hpFactor": 0.8,
     "armorFactor": 0.5,
-    "resistances": {"poison": {"base": 30, "perLevel": 4}},
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": {"xp": 1.02, "gold": 0.78}
   },
   {
@@ -1010,7 +1000,7 @@
     "attack": {"name": "Kwaśna ślina", "sound": "bite", "fx": "spit", "category": "physical", "scaling": "dexterity", "damageFactor": 0.45, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.45, "power": 0.4, "ticks": 3}},
     "hpFactor": 0.85,
     "armorFactor": 0.3,
-    "resistances": {"poison": {"base": 25, "perLevel": 4}},
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": {"xp": 0.94, "gold": 0.66}
   },
   {
@@ -1027,7 +1017,7 @@
     "attack": {"name": "Bagienne zaklęcie", "sound": "magic", "fx": "hex", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}, "slow": {"effect": "mired", "chance": 0.3, "slow": 0.4}},
     "hpFactor": 1.1,
     "armorFactor": 0.35,
-    "resistances": {"poison": {"base": 30, "perLevel": 4}, "nature": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 6.25, "perLevel": 0.875 },
     "reward": {"xp": 1.0, "gold": 1.0}
   },
   {
@@ -1044,7 +1034,7 @@
     "attack": {"name": "Bagienny uścisk", "sound": "charge", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 0.65, "variance": 0.3, "slow": {"effect": "mired", "chance": 0.4, "slow": 0.45}},
     "hpFactor": 1.8,
     "armorFactor": 0.75,
-    "resistances": {"earth": {"base": 25, "perLevel": 4}, "poison": {"base": 25, "perLevel": 4}},
+    "magicResist": { "base": 6.25, "perLevel": 1 },
     "reward": {"xp": 1.0, "gold": 1.0}
   },
   {
@@ -1165,7 +1155,7 @@
     "attack": {"name": "Atak z lotu", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 0.5, "variance": 0.25},
     "hpFactor": 0.45,
     "armorFactor": 0.1,
-    "resistances": {"poison": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": {"xp": 0.9, "gold": 0.55}
   },
   {
@@ -1211,7 +1201,7 @@
     "attack": {"name": "Przyrastający mech", "sound": "fist", "fx": "vines", "category": "physical", "scaling": "strength", "damageFactor": 0.5, "variance": 0.2, "drain": 0.3},
     "hpFactor": 0.8,
     "armorFactor": 0.45,
-    "resistances": {"nature": {"base": 15, "perLevel": 3}},
+    "magicResist": { "base": 1.875, "perLevel": 0.375 },
     "weaknesses": {"fire": 0.5},
     "reward": {"xp": 1.2, "gold": 0.8}
   },
@@ -1243,7 +1233,7 @@
     "attack": {"name": "Lepka sieć", "sound": "bite", "fx": "web", "category": "physical", "strike": "arrow", "scaling": "dexterity", "damageFactor": 0.4, "variance": 0.2, "slow": {"effect": "mired", "chance": 0.35, "slow": 0.35}},
     "hpFactor": 0.5,
     "armorFactor": 0.25,
-    "resistances": {"poison": {"base": 15, "perLevel": 3}},
+    "magicResist": { "base": 1.875, "perLevel": 0.375 },
     "reward": {"xp": 1.0, "gold": 0.6}
   },
   {
@@ -1304,7 +1294,7 @@
     "attack": {"name": "Mroźne wycie", "sound": "magic", "fx": "wail", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.25, "dot": {"effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3}},
     "hpFactor": 0.6,
     "armorFactor": 0.2,
-    "resistances": {"frost": {"base": 20, "perLevel": 4}},
+    "magicResist": { "base": 2.5, "perLevel": 0.5 },
     "reward": {"xp": 1.0, "gold": 0.85}
   },
   {
@@ -1365,7 +1355,7 @@
     "attack": {"name": "Omamiający blask", "sound": "magic", "fx": "lull", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.35},
     "hpFactor": 0.45,
     "armorFactor": 0.05,
-    "resistances": {"lightning": {"base": 15, "perLevel": 3}, "water": {"base": 15, "perLevel": 3}},
+    "magicResist": { "base": 3.75, "perLevel": 0.75 },
     "reward": {"xp": 0.82, "gold": 0.55}
   },
   {
@@ -1396,7 +1386,7 @@
     "attack": {"name": "Chwyt żuwaczek", "sound": "bite", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 0.5, "variance": 0.2},
     "hpFactor": 0.65,
     "armorFactor": 0.75,
-    "resistances": {"water": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": {"xp": 1.05, "gold": 0.72}
   },
   {
@@ -1427,7 +1417,7 @@
     "attack": {"name": "Ognisty kęs", "sound": "bite", "fx": "fire-breath", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25, "dot": {"effect": "burning", "chance": 0.35, "power": 0.35, "ticks": 3}},
     "hpFactor": 0.9,
     "armorFactor": 0.6,
-    "resistances": {"fire": {"base": 30, "perLevel": 4}},
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": {"frost": 0.4},
     "reward": {"xp": 1.15, "gold": 0.8}
   },
@@ -1444,7 +1434,7 @@
     "attack": {"name": "Gryzący dym", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.45, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}},
     "hpFactor": 0.6,
     "armorFactor": 0.1,
-    "resistances": {"fire": {"base": 20, "perLevel": 3}, "poison": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 5, "perLevel": 0.75 },
     "reward": {"xp": 0.95, "gold": 0.64}
   },
   {
@@ -1460,7 +1450,7 @@
     "attack": {"name": "Blask latarni", "sound": "magic", "fx": "ray", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.2, "dot": {"effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 2}},
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": {"poison": {"base": 20, "perLevel": 3}, "earth": {"base": 20, "perLevel": 3}},
+    "magicResist": { "base": 5, "perLevel": 0.75 },
     "reward": {"xp": 0.9, "gold": 0.65}
   },
   {
@@ -1476,7 +1466,7 @@
     "attack": {"name": "Zajadłe ugryzienie", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 0.45, "variance": 0.25, "dot": {"effect": "poisoned", "chance": 0.35, "power": 0.3, "ticks": 3}},
     "hpFactor": 0.6,
     "armorFactor": 0.2,
-    "resistances": {"poison": {"base": 15, "perLevel": 3}},
+    "magicResist": { "base": 1.875, "perLevel": 0.375 },
     "reward": {"xp": 0.9, "gold": 0.6}
   },
   {
@@ -1492,7 +1482,7 @@
     "attack": { "name": "Zgryz żółwia", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 0.5, "variance": 0.2 },
     "hpFactor": 0.8,
     "armorFactor": 0.95,
-    "resistances": { "water": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": { "xp": 1.09, "gold": 0.8 }
   },
   {
@@ -1538,7 +1528,7 @@
     "attack": { "name": "Szczupaczy zgryz", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 0.65, "variance": 0.3 },
     "hpFactor": 0.75,
     "armorFactor": 0.4,
-    "resistances": { "water": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": { "xp": 1.05, "gold": 0.78 }
   },
   {
@@ -1554,7 +1544,7 @@
     "attack": { "name": "Jad spod wody", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 0.45, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
     "hpFactor": 0.6,
     "armorFactor": 0.3,
-    "resistances": { "water": { "base": 20, "perLevel": 3 }, "poison": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 5, "perLevel": 0.75 },
     "reward": { "xp": 0.92, "gold": 0.68 }
   },
   {
@@ -1585,7 +1575,7 @@
     "attack": { "name": "Cios bożka", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.25 },
     "hpFactor": 0.95,
     "armorFactor": 0.85,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 }, "water": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 6.25, "perLevel": 0.875 },
     "weaknesses": { "fire": 0.5 },
     "reward": { "xp": 1.02, "gold": 0.8 }
   },
@@ -1602,7 +1592,7 @@
     "attack": { "name": "Wody Nawii", "sound": "magic", "fx": "wave", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 0.8,
     "armorFactor": 0.45,
-    "resistances": { "water": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.98, "gold": 0.74 }
   },
   {
@@ -1618,7 +1608,7 @@
     "attack": { "name": "Gniew Peruna", "sound": "magic", "fx": "thunderbolt", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.55, "variance": 0.25 },
     "hpFactor": 0.5,
     "armorFactor": 0.12,
-    "resistances": { "lightning": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.88, "gold": 0.68 }
   },
   {
@@ -1634,7 +1624,7 @@
     "attack": { "name": "Bagienny chwyt", "sound": "charge", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 0.58, "variance": 0.3, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.4 } },
     "hpFactor": 0.9,
     "armorFactor": 0.5,
-    "resistances": { "poison": { "base": 25, "perLevel": 4 }, "earth": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 5.625, "perLevel": 0.875 },
     "reward": { "xp": 1.08, "gold": 0.8 }
   },
   {
@@ -1650,7 +1640,7 @@
     "attack": { "name": "Wkłucie", "sound": "bite", "fx": "drain", "category": "physical", "scaling": "dexterity", "damageFactor": 0.45, "variance": 0.2, "drain": 0.4, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.6,
     "armorFactor": 0.6,
-    "resistances": { "poison": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": { "xp": 0.95, "gold": 0.68 }
   },
   {
@@ -1681,7 +1671,7 @@
     "attack": { "name": "Rogi biesa", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 0.58, "variance": 0.3 },
     "hpFactor": 0.9,
     "armorFactor": 0.55,
-    "resistances": { "fire": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "weaknesses": { "sacred": 0.5 },
     "reward": { "xp": 1.07, "gold": 0.8 }
   },
@@ -1714,7 +1704,7 @@
     "attack": { "name": "Ognisty ogon", "sound": "magic", "fx": "lash", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.45,
     "armorFactor": 0.1,
-    "resistances": { "fire": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "weaknesses": { "water": 0.4 },
     "reward": { "xp": 0.82, "gold": 0.61 }
   },
@@ -1732,7 +1722,7 @@
     "attack": { "name": "Zimne objęcia", "sound": "magic", "fx": "wave", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.52, "variance": 0.2, "drain": 0.35, "slow": { "effect": "mired", "chance": 0.25, "slow": 0.35 } },
     "hpFactor": 1.1,
     "armorFactor": 0.35,
-    "resistances": { "water": { "base": 30, "perLevel": 4 }, "poison": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 6.25, "perLevel": 0.875 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -1749,7 +1739,7 @@
     "attack": { "name": "Piekielny ogień", "sound": "magic", "fx": "fireball", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.42, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 1.65,
     "armorFactor": 0.65,
-    "resistances": { "fire": { "base": 35, "perLevel": 5 }, "poison": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 7.5, "perLevel": 1.125 },
     "weaknesses": { "sacred": 0.5 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -1767,7 +1757,7 @@
     "attack": { "name": "Zasypanie", "sound": "fist", "fx": "sand", "category": "physical", "scaling": "strength", "damageFactor": 0.48, "variance": 0.3, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.4 } },
     "hpFactor": 0.9,
     "armorFactor": 0.45,
-    "resistances": { "earth": { "base": 25, "perLevel": 4 }, "poison": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 5.625, "perLevel": 0.875 },
     "reward": { "xp": 1.05, "gold": 0.81 }
   },
   {
@@ -1783,7 +1773,7 @@
     "attack": { "name": "Duszący sen", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.4, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "nature": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.94, "gold": 0.73 }
   },
   {
@@ -1814,7 +1804,7 @@
     "attack": { "name": "Lepki uścisk", "sound": "fist", "fx": "splash", "fxTone": "gold", "category": "physical", "scaling": "strength", "damageFactor": 0.54, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
     "hpFactor": 0.9,
     "armorFactor": 0.95,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 }, "earth": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 6.25, "perLevel": 0.875 },
     "reward": { "xp": 1.07, "gold": 0.8 }
   },
   {
@@ -1830,7 +1820,7 @@
     "attack": { "name": "Toczenie", "sound": "bite", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 0.5, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
     "hpFactor": 0.6,
     "armorFactor": 0.35,
-    "resistances": { "poison": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": { "xp": 0.9, "gold": 0.68 }
   },
   {
@@ -1846,7 +1836,7 @@
     "attack": { "name": "Trujący pył", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.53, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
     "hpFactor": 0.45,
     "armorFactor": 0.08,
-    "resistances": { "poison": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.82, "gold": 0.6 }
   },
   {
@@ -1862,7 +1852,7 @@
     "attack": { "name": "Wysuszenie", "sound": "claw", "fx": "drain", "category": "physical", "scaling": "strength", "damageFactor": 0.57, "variance": 0.25, "drain": 0.4 },
     "hpFactor": 0.85,
     "armorFactor": 0.5,
-    "resistances": { "fire": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": { "xp": 1.07, "gold": 0.8 }
   },
   {
@@ -1878,7 +1868,7 @@
     "attack": { "name": "Kamienne zęby", "sound": "bite", "fx": "sand", "category": "physical", "scaling": "strength", "damageFactor": 0.5, "variance": 0.6 },
     "hpFactor": 0.7,
     "armorFactor": 0.4,
-    "resistances": { "earth": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.95, "gold": 0.7 }
   },
   {
@@ -1894,7 +1884,7 @@
     "attack": { "name": "Zew kurhanu", "sound": "magic", "fx": "grasp", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.54, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "frost": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.88, "gold": 0.68 }
   },
   {
@@ -1910,7 +1900,7 @@
     "attack": { "name": "Wrzący dziegieć", "sound": "magic", "fx": "splash", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.32, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.85,
     "armorFactor": 0.5,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.09, "gold": 0.82 }
   },
   {
@@ -1926,7 +1916,7 @@
     "attack": { "name": "Żarzący skok", "sound": "claw", "fx": "pounce", "fxTone": "fire", "category": "physical", "scaling": "dexterity", "damageFactor": 0.48, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.35, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.6,
     "armorFactor": 0.35,
-    "resistances": { "fire": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.94, "gold": 0.69 }
   },
   {
@@ -1942,7 +1932,7 @@
     "attack": { "name": "Szpony wichru", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 0.52, "variance": 0.25, "target": "back" },
     "hpFactor": 0.48,
     "armorFactor": 0.12,
-    "resistances": { "lightning": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": { "xp": 0.87, "gold": 0.61 }
   },
   {
@@ -1958,7 +1948,7 @@
     "attack": { "name": "Zgniatający konar", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 0.55, "variance": 0.3 },
     "hpFactor": 0.95,
     "armorFactor": 0.7,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "water": 0.5 },
     "reward": { "xp": 1.06, "gold": 0.79 }
   },
@@ -1975,7 +1965,7 @@
     "attack": { "name": "Popiół w oczy", "sound": "claw", "fx": "sand", "category": "physical", "scaling": "dexterity", "damageFactor": 0.5, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "fire": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.94, "gold": 0.7 }
   },
   {
@@ -1991,7 +1981,7 @@
     "attack": { "name": "Rój iskier", "sound": "magic", "fx": "swarm", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.48, "variance": 0.25, "target": "back", "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.42,
     "armorFactor": 0.08,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.84, "gold": 0.61 }
   },
   {
@@ -2008,7 +1998,7 @@
     "attack": { "name": "Udar południa", "sound": "magic", "fx": "scythe", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.5, "variance": 0.2, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 }, "slow": { "effect": "mired", "chance": 0.25, "slow": 0.35 } },
     "hpFactor": 1.1,
     "armorFactor": 0.35,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 }, "nature": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 6.25, "perLevel": 0.875 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -2025,7 +2015,7 @@
     "attack": { "name": "Ognista nawałnica", "sound": "magic", "fx": "meteor", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.3, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3, "all": true } },
     "hpFactor": 1.65,
     "armorFactor": 0.6,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "frost": 0.4, "water": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -2043,7 +2033,7 @@
     "attack": { "name": "Igłowy skok", "sound": "claw", "fx": "pounce", "category": "physical", "scaling": "strength", "damageFactor": 0.38, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.2, "ticks": 2 } },
     "hpFactor": 0.85,
     "armorFactor": 0.45,
-    "resistances": { "nature": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": { "xp": 1.05, "gold": 0.8 }
   },
   {
@@ -2059,7 +2049,7 @@
     "attack": { "name": "Gniewne kąsanie", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 0.4, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.35, "power": 0.2, "ticks": 2 } },
     "hpFactor": 0.6,
     "armorFactor": 0.3,
-    "resistances": { "poison": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.92, "gold": 0.68 }
   },
   {
@@ -2076,7 +2066,7 @@
     "attack": { "name": "Szept zza pleców", "sound": "magic", "fx": "wail", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.37, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.45,
     "armorFactor": 0.1,
-    "resistances": { "frost": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.85, "gold": 0.62 }
   },
   {
@@ -2092,7 +2082,7 @@
     "attack": { "name": "Żrąca wydzielina", "sound": "bite", "fx": "spit", "category": "physical", "scaling": "strength", "damageFactor": 0.46, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.35, "power": 0.35, "ticks": 3 } },
     "hpFactor": 0.85,
     "armorFactor": 1,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.04, "gold": 0.8 }
   },
   {
@@ -2109,7 +2099,7 @@
     "attack": { "name": "Smagnięcie paproci", "sound": "claw", "fx": "lash", "category": "physical", "scaling": "dexterity", "damageFactor": 0.42, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 0.65,
     "armorFactor": 0.25,
-    "resistances": { "nature": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.3 },
     "reward": { "xp": 0.92, "gold": 0.7 }
   },
@@ -2126,7 +2116,7 @@
     "attack": { "name": "Ciernisty chwyt", "sound": "claw", "fx": "pincers", "category": "physical", "scaling": "dexterity", "damageFactor": 0.46, "variance": 0.25, "target": "back" },
     "hpFactor": 0.48,
     "armorFactor": 0.15,
-    "resistances": { "nature": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": { "xp": 0.84, "gold": 0.62 }
   },
   {
@@ -2157,7 +2147,7 @@
     "attack": { "name": "Smagnięcie bata", "sound": "claw", "fx": "lash", "category": "physical", "scaling": "strength", "damageFactor": 0.48, "variance": 0.6 },
     "hpFactor": 0.7,
     "armorFactor": 0.35,
-    "resistances": { "frost": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": { "xp": 0.96, "gold": 0.71 }
   },
   {
@@ -2189,7 +2179,7 @@
     "attack": { "name": "Miażdżące korzenie", "sound": "fist", "fx": "vines", "category": "physical", "scaling": "strength", "damageFactor": 0.6, "variance": 0.25 },
     "hpFactor": 0.9,
     "armorFactor": 1,
-    "resistances": { "earth": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.5 },
     "reward": { "xp": 1.08, "gold": 0.82 }
   },
@@ -2207,7 +2197,7 @@
     "attack": { "name": "Pochłonięcie", "sound": "bite", "fx": "shadow", "category": "physical", "scaling": "strength", "damageFactor": 0.56, "variance": 0.25, "drain": 0.4 },
     "hpFactor": 0.65,
     "armorFactor": 0.2,
-    "resistances": { "frost": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 0.94, "gold": 0.71 }
   },
@@ -2224,7 +2214,7 @@
     "attack": { "name": "Zaciskająca pętla", "sound": "claw", "fx": "coil", "fxTone": "tar", "category": "physical", "scaling": "dexterity", "damageFactor": 0.6, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.35 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "frost": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "reward": { "xp": 0.86, "gold": 0.64 }
   },
   {
@@ -2255,7 +2245,7 @@
     "attack": { "name": "Trupi jad", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
     "hpFactor": 0.75,
     "armorFactor": 0.3,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.3 },
     "reward": { "xp": 0.94, "gold": 0.7 }
   },
@@ -2288,7 +2278,7 @@
     "attack": { "name": "Rozbójniczy świst", "sound": "magic", "fx": "gust", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.44, "variance": 0.2, "target": "back", "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 1.1,
     "armorFactor": 0.3,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -2305,7 +2295,7 @@
     "attack": { "name": "Strzała z mroku", "sound": "arrow", "fx": "arrow", "strike": "arrow", "category": "physical", "scaling": "dexterity", "damageFactor": 0.4, "variance": 0.25, "target": "back", "dot": { "effect": "bleeding", "chance": 0.35, "power": 0.25, "ticks": 3 } },
     "hpFactor": 1.6,
     "armorFactor": 0.55,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -2322,7 +2312,7 @@
     "attack": { "name": "Mroźny uścisk", "sound": "fist", "fx": "icy-touch", "category": "physical", "scaling": "strength", "damageFactor": 0.44, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.95,
     "armorFactor": 0.6,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.05, "gold": 0.8 }
   },
@@ -2355,7 +2345,7 @@
     "attack": { "name": "Szum boru", "sound": "magic", "fx": "gust", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.42, "variance": 0.25, "target": "back" },
     "hpFactor": 0.42,
     "armorFactor": 0.08,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.83, "gold": 0.61 }
   },
   {
@@ -2371,7 +2361,7 @@
     "attack": { "name": "Gnijący cios", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 0.47, "variance": 0.25 },
     "hpFactor": 0.95,
     "armorFactor": 1,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.5 },
     "reward": { "xp": 1.06, "gold": 0.8 }
   },
@@ -2388,7 +2378,7 @@
     "attack": { "name": "Chmura zarodników", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.38, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
     "hpFactor": 0.74,
     "armorFactor": 0.25,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.3 },
     "reward": { "xp": 0.94, "gold": 0.7 }
   },
@@ -2420,7 +2410,7 @@
     "attack": { "name": "Cios na oślep", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.5, "variance": 0.6 },
     "hpFactor": 0.9,
     "armorFactor": 0.55,
-    "resistances": { "frost": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 2.5, "perLevel": 0.375 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 1.07, "gold": 0.78 }
   },
@@ -2437,7 +2427,7 @@
     "attack": { "name": "Chocholi taniec", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.42, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "nature": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.5 },
     "reward": { "xp": 0.94, "gold": 0.7 }
   },
@@ -2454,7 +2444,7 @@
     "attack": { "name": "Smętna pieśń", "sound": "magic", "fx": "song", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.49, "variance": 0.25, "drain": 0.4 },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "water": { "base": 25, "perLevel": 4 } },
+    "magicResist": { "base": 3.125, "perLevel": 0.5 },
     "reward": { "xp": 0.88, "gold": 0.66 }
   },
   {
@@ -2470,7 +2460,7 @@
     "attack": { "name": "Grobowy chłód", "sound": "fist", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 0.41, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.95,
     "armorFactor": 0.55,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 1.07, "gold": 0.8 }
   },
@@ -2488,7 +2478,7 @@
     "attack": { "name": "Podkop", "sound": "bite", "fx": "burrow", "category": "physical", "scaling": "strength", "damageFactor": 0.37, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.35, "power": 0.35, "ticks": 3 } },
     "hpFactor": 0.65,
     "armorFactor": 0.45,
-    "resistances": { "poison": { "base": 25, "perLevel": 4 }, "earth": { "base": 20, "perLevel": 3 } },
+    "magicResist": { "base": 5.625, "perLevel": 0.875 },
     "reward": { "xp": 0.95, "gold": 0.7 }
   },
   {
@@ -2504,7 +2494,7 @@
     "attack": { "name": "Żałobny dzwon", "sound": "magic", "fx": "wail", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.37, "variance": 0.25, "target": "back", "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.45,
     "armorFactor": 0.1,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.86, "gold": 0.63 }
   },
   {
@@ -2568,7 +2558,7 @@
     "attack": { "name": "Morowe tchnienie", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.47, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3, "all": true } },
     "hpFactor": 1.1,
     "armorFactor": 0.3,
-    "resistances": { "poison": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -2586,7 +2576,7 @@
     "attack": { "name": "Zaćmienie", "sound": "magic", "fx": "shadow", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.25, "variance": 0.25, "cleave": 0.6, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 1.65,
     "armorFactor": 0.6,
-    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "fire": 0.4, "sacred": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -2633,7 +2623,7 @@
     "attack": { "name": "Grzmiący krzyk", "sound": "magic", "fx": "wail", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 0.45, "variance": 0.25, "target": "back", "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.858, "gold": 0.65 }
   },
   {
@@ -2695,7 +2685,7 @@
     "attack": { "name": "Kamienny dziób", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "strength", "damageFactor": 0.47, "variance": 0.25 },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.068, "gold": 0.804 }
   },
   {
@@ -2787,7 +2777,7 @@
     "attack": { "name": "Kamienny miecz", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.47, "variance": 0.25 },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.06, "gold": 0.8 }
   },
   {
@@ -2850,7 +2840,7 @@
     "attack": { "name": "Rzut skałą", "sound": "fist", "fx": "toss", "category": "physical", "scaling": "strength", "damageFactor": 1.2, "variance": 0.25, "cleave": 0.6 },
     "hpFactor": 1.45,
     "armorFactor": 0.8,
-    "resistances": { "earth": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -2912,7 +2902,7 @@
     "attack": { "name": "Żrący kwas", "sound": "bite", "fx": "spit", "category": "physical", "scaling": "strength", "damageFactor": 0.393, "variance": 0.3, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.95,
     "armorFactor": 0.65,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.023, "gold": 0.778 }
   },
   {
@@ -2943,7 +2933,7 @@
     "attack": { "name": "Trujące jagody", "sound": "magic", "fx": "toss", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.393, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.849, "gold": 0.65 }
   },
@@ -3007,7 +2997,7 @@
     "attack": { "name": "Trujący wywar", "sound": "magic", "fx": "splash", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.31, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.85,
     "armorFactor": 0.5,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.085, "gold": 0.816 }
   },
   {
@@ -3070,7 +3060,7 @@
     "attack": { "name": "Mroźne spojrzenie", "sound": "magic", "fx": "ray", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.338, "variance": 0.2, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.931, "gold": 0.69 }
   },
   {
@@ -3086,7 +3076,7 @@
     "attack": { "name": "Ogniste zaklęcie", "sound": "magic", "fx": "fireball", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.362, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.871, "gold": 0.65 }
   },
   {
@@ -3119,7 +3109,7 @@
     "attack": { "name": "Czarna magia", "sound": "magic", "fx": "hex", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.649, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 }, "drain": 0.4 },
     "hpFactor": 1.729,
     "armorFactor": 0.6,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -3136,7 +3126,7 @@
     "attack": { "name": "Ogniste toczenie", "sound": "charge", "fx": "roll", "fxTone": "fire", "category": "physical", "scaling": "strength", "damageFactor": 0.348, "variance": 0.3, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.95,
     "armorFactor": 0.65,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "water": 0.4 },
     "reward": { "xp": 1.018, "gold": 0.77 }
   },
@@ -3274,7 +3264,7 @@
     "attack": { "name": "Żar z paszczy", "sound": "magic", "fx": "fire-breath", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.31, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.85,
     "armorFactor": 0.5,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "water": 0.4 },
     "reward": { "xp": 1.085, "gold": 0.816 }
   },
@@ -3353,7 +3343,7 @@
     "attack": { "name": "Płonące spojrzenie", "sound": "magic", "fx": "ray", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "water": 0.4 },
     "reward": { "xp": 0.871, "gold": 0.653 }
   },
@@ -3388,7 +3378,7 @@
     "attack": { "name": "Klątwa Baby Jagi", "sound": "magic", "fx": "hex", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.469, "variance": 0.25, "cleave": 0.6, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 1.634,
     "armorFactor": 0.6,
-    "resistances": { "poison": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -3422,7 +3412,7 @@
     "attack": { "name": "Kłujący ryjek", "sound": "bite", "fx": "sting", "category": "physical", "scaling": "dexterity", "damageFactor": 0.314, "variance": 0.25 },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.918, "gold": 0.682 }
   },
   {
@@ -3438,7 +3428,7 @@
     "attack": { "name": "Zimny dotyk", "sound": "magic", "fx": "icy-touch", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 0.868, "gold": 0.652 }
   },
@@ -3486,7 +3476,7 @@
     "attack": { "name": "Płomień gromnicy", "sound": "magic", "fx": "wisps", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "water": 0.4 },
     "reward": { "xp": 0.865, "gold": 0.649 }
   },
@@ -3503,7 +3493,7 @@
     "attack": { "name": "Łapy jak łopaty", "sound": "claw", "fx": "burrow", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
     "hpFactor": 0.95,
     "armorFactor": 0.65,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.042, "gold": 0.789 }
   },
   {
@@ -3534,7 +3524,7 @@
     "attack": { "name": "Atak spod ziemi", "sound": "claw", "fx": "burrow", "category": "physical", "scaling": "dexterity", "damageFactor": 0.36, "variance": 0.25, "target": "back" },
     "hpFactor": 0.48,
     "armorFactor": 0.2,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.863, "gold": 0.657 }
   },
   {
@@ -3566,7 +3556,7 @@
     "attack": { "name": "Podwójne ukąszenie", "sound": "bite", "fx": "heads", "category": "physical", "scaling": "dexterity", "damageFactor": 0.182, "variance": 0.25, "hits": 2, "dot": { "effect": "poisoned", "chance": 0.2, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.914, "gold": 0.685 }
   },
   {
@@ -3582,7 +3572,7 @@
     "attack": { "name": "Zgaszenie", "sound": "magic", "fx": "frost-breath", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 0.864, "gold": 0.655 }
   },
@@ -3615,7 +3605,7 @@
     "attack": { "name": "Piasek czasu", "sound": "magic", "fx": "sand", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 0.894, "gold": 0.667 }
   },
@@ -3649,7 +3639,7 @@
     "attack": { "name": "Tupnięcie Indryka", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "strength", "damageFactor": 1.055, "variance": 0.25, "cleave": 0.5, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 1.234,
     "armorFactor": 0.35,
-    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -3666,7 +3656,7 @@
     "attack": { "name": "Oddech Nawii", "sound": "magic", "fx": "frost-breath", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.62, "variance": 0.25, "cleave": 0.6, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 1.546,
     "armorFactor": 0.6,
-    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -3683,7 +3673,7 @@
     "attack": { "name": "Szarża z rogiem", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
     "hpFactor": 0.95,
     "armorFactor": 0.65,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.043, "gold": 0.778 }
   },
   {
@@ -3731,7 +3721,7 @@
     "attack": { "name": "Żuwaczki", "sound": "bite", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25 },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.041, "gold": 0.778 }
   },
   {
@@ -3747,7 +3737,7 @@
     "attack": { "name": "Duszące ukąszenie", "sound": "bite", "fx": "coil", "category": "physical", "scaling": "dexterity", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.912, "gold": 0.68 }
   },
   {
@@ -3779,7 +3769,7 @@
     "attack": { "name": "Pancerna kula", "sound": "charge", "fx": "roll", "category": "physical", "scaling": "strength", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.038, "gold": 0.777 }
   },
   {
@@ -3795,7 +3785,7 @@
     "attack": { "name": "Jadowe ukąszenie", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 }, "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 7.5, "perLevel": 1 },
     "regen": 0.04,
     "reward": { "xp": 0.91, "gold": 0.677 }
   },
@@ -3812,7 +3802,7 @@
     "attack": { "name": "Martwy chłód", "sound": "magic", "fx": "wave", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "nature": 0.4 },
     "reward": { "xp": 0.86, "gold": 0.647 }
   },
@@ -3846,7 +3836,7 @@
     "attack": { "name": "Ukąszenie z góry", "sound": "bite", "fx": "fangs", "category": "physical", "scaling": "dexterity", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.911, "gold": 0.677 }
   },
   {
@@ -3879,7 +3869,7 @@
     "attack": { "name": "Cios młotem", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 1.026, "gold": 0.765 }
   },
@@ -3912,7 +3902,7 @@
     "attack": { "name": "Zatruty kielich", "sound": "magic", "fx": "splash", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 0.851, "gold": 0.637 }
   },
@@ -3930,7 +3920,7 @@
     "attack": { "name": "Taran rogami", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 1.7, "variance": 0.25, "trample": true },
     "hpFactor": 1.2,
     "armorFactor": 0.35,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -3952,7 +3942,7 @@
     ],
     "hpFactor": 2.016,
     "armorFactor": 0.6,
-    "resistances": { "nature": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -3969,7 +3959,7 @@
     "attack": { "name": "Stratowanie", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "strength", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
     "hpFactor": 0.95,
     "armorFactor": 0.65,
-    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.044, "gold": 0.787 }
   },
@@ -3986,7 +3976,7 @@
     "attack": { "name": "Jadowe szczypce", "sound": "claw", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.915, "gold": 0.686 }
   },
   {
@@ -4035,7 +4025,7 @@
     "attack": { "name": "Nagły skok", "sound": "bite", "fx": "pounce", "category": "physical", "scaling": "dexterity", "damageFactor": 0.314, "variance": 0.25 },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.914, "gold": 0.693 }
   },
   {
@@ -4051,7 +4041,7 @@
     "attack": { "name": "Mgła niepamięci", "sound": "magic", "fx": "fumes", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "otumaniony" } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 0.864, "gold": 0.661 }
   },
@@ -4068,7 +4058,7 @@
     "attack": { "name": "Miażdżący lód", "sound": "fist", "fx": "crush", "fxTone": "frost", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.048, "gold": 0.787 }
   },
@@ -4101,7 +4091,7 @@
     "attack": { "name": "Szept imion", "sound": "magic", "fx": "wail", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 0.869, "gold": 0.656 }
   },
@@ -4118,7 +4108,7 @@
     "attack": { "name": "Zimny strach", "sound": "magic", "fx": "shadow", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "przerażony" } },
     "hpFactor": 0.85,
     "armorFactor": 0.5,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 1.047, "gold": 0.798 }
   },
@@ -4135,7 +4125,7 @@
     "attack": { "name": "Wiele pysków", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 0.182, "variance": 0.25, "hits": 2 },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.917, "gold": 0.696 }
   },
   {
@@ -4151,7 +4141,7 @@
     "attack": { "name": "Zimny żar", "sound": "magic", "fx": "wisps", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.324, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.25, "power": 0.3, "ticks": 3 }, "dot2": { "effect": "chilled", "chance": 0.25, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 }, "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 8.75, "perLevel": 1.125 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 0.868, "gold": 0.665 }
   },
@@ -4168,7 +4158,7 @@
     "attack": { "name": "Lodowe toczenie", "sound": "charge", "fx": "roll", "fxTone": "frost", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.021, "gold": 0.765 }
   },
@@ -4185,7 +4175,7 @@
     "attack": { "name": "Usypiające mruczenie", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.297, "variance": 0.25, "stun": { "chance": 0.25, "label": "uśpiony" } },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.895, "gold": 0.666 }
   },
   {
@@ -4201,7 +4191,7 @@
     "attack": { "name": "Lodowy dotyk", "sound": "magic", "fx": "icy-touch", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.846, "gold": 0.637 }
   },
@@ -4219,7 +4209,7 @@
     "attack": { "name": "Mroźny oddech", "sound": "magic", "fx": "frost-breath", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 1.0, "variance": 0.25, "cleave": 0.5, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 1.1,
     "armorFactor": 0.3,
-    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -4237,7 +4227,7 @@
     "attack": { "name": "Miecz Kościeja", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 1.2, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
     "hpFactor": 2.03,
     "armorFactor": 0.7,
-    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "sacred": 0.4 },
     "rises": 0.5,
     "reward": { "xp": 1.0, "gold": 1.0 }
@@ -4255,7 +4245,7 @@
     "attack": { "name": "Ogon jak sztylet", "sound": "blade", "fx": "sting", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25 },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 1.016, "gold": 0.763 }
   },
@@ -4272,7 +4262,7 @@
     "attack": { "name": "Kolczaste ramię", "sound": "claw", "fx": "tentacles", "category": "physical", "scaling": "dexterity", "damageFactor": 0.33, "variance": 0.25 },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "regen": 0.04,
     "reward": { "xp": 0.891, "gold": 0.664 }
   },
@@ -4289,7 +4279,7 @@
     "attack": { "name": "Porażenie", "sound": "magic", "fx": "shock", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "porażony" } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "lightning": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.842, "gold": 0.635 }
   },
@@ -4307,7 +4297,7 @@
     "attack": { "name": "Szczęki rekina", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 0.342, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
     "hpFactor": 0.95,
     "armorFactor": 0.65,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.017, "gold": 0.766 }
   },
   {
@@ -4323,7 +4313,7 @@
     "attack": { "name": "Jadowite kolce", "sound": "claw", "fx": "shards", "category": "physical", "scaling": "dexterity", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.892, "gold": 0.667 }
   },
   {
@@ -4339,7 +4329,7 @@
     "attack": { "name": "Miecz z pyska", "sound": "blade", "fx": "dart", "category": "physical", "scaling": "dexterity", "damageFactor": 0.36, "variance": 0.25, "target": "back" },
     "hpFactor": 0.48,
     "armorFactor": 0.2,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.843, "gold": 0.638 }
   },
   {
@@ -4355,7 +4345,7 @@
     "attack": { "name": "Lepkie nici", "sound": "fist", "fx": "web", "category": "physical", "scaling": "strength", "damageFactor": 0.288, "variance": 0.25 },
     "hpFactor": 0.95,
     "armorFactor": 0.5,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "vengeance": 0.3,
     "reward": { "xp": 1.019, "gold": 0.762 }
@@ -4374,7 +4364,7 @@
     "attack": { "name": "Paszcza pełna igieł", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "dexterity", "damageFactor": 0.314, "variance": 0.25 },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.894, "gold": 0.664 }
   },
   {
@@ -4390,7 +4380,7 @@
     "attack": { "name": "Parzące nici", "sound": "magic", "fx": "tentacles", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 0.845, "gold": 0.635 }
   },
@@ -4407,7 +4397,7 @@
     "attack": { "name": "Kły morsa", "sound": "bite", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
     "hpFactor": 1.15,
     "armorFactor": 0.65,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.009, "gold": 0.749 }
   },
   {
@@ -4439,7 +4429,7 @@
     "attack": { "name": "Szept zamowy", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25, "silence": { "chance": 0.3, "label": "zamówiony" } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.836, "gold": 0.624 }
   },
@@ -4456,7 +4446,7 @@
     "attack": { "name": "Przygniecenie", "sound": "fist", "fx": "crush", "fxTone": "wood", "category": "physical", "scaling": "strength", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "przygnieciony" } },
     "hpFactor": 0.95,
     "armorFactor": 0.8,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.01, "gold": 0.756 }
   },
@@ -4488,7 +4478,7 @@
     "attack": { "name": "Rój os", "sound": "peck", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 0.252, "variance": 0.25, "cleave": 0.5 },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.837, "gold": 0.629 }
   },
@@ -4506,7 +4496,7 @@
     "attack": { "name": "Dziewiąta fala", "sound": "charge", "fx": "wave", "category": "physical", "scaling": "strength", "damageFactor": 2.4, "variance": 0.25, "trample": true, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 1.5,
     "armorFactor": 0.35,
-    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -4524,7 +4514,7 @@
     "attack": { "name": "Uścisk ramion", "sound": "fist", "fx": "tentacles", "category": "physical", "scaling": "strength", "damageFactor": 0.85, "variance": 0.25, "hits": 2, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 2.7,
     "armorFactor": 0.6,
-    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -4541,7 +4531,7 @@
     "attack": { "name": "Parzące włoski", "sound": "bite", "fx": "shards", "category": "physical", "scaling": "strength", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 1.15,
     "armorFactor": 0.5,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.012, "gold": 0.754 }
   },
@@ -4558,7 +4548,7 @@
     "attack": { "name": "Spojrzenie wyraka", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.297, "variance": 0.25, "stun": { "chance": 0.2, "label": "oszołomiony" } },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.887, "gold": 0.657 }
   },
   {
@@ -4589,7 +4579,7 @@
     "attack": { "name": "Czerwony sok", "sound": "bite", "fx": "splash", "category": "physical", "scaling": "strength", "damageFactor": 0.324, "variance": 0.25, "drain": 0.4 },
     "hpFactor": 0.95,
     "armorFactor": 0.5,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.017, "gold": 0.763 }
   },
@@ -4607,7 +4597,7 @@
     "attack": { "name": "Jadowita ślina", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 0.314, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.892, "gold": 0.664 }
   },
   {
@@ -4638,7 +4628,7 @@
     "attack": { "name": "Rój pszczół", "sound": "peck", "fx": "swarm", "category": "physical", "scaling": "strength", "damageFactor": 0.252, "variance": 0.25, "cleave": 0.5 },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.014, "gold": 0.76 }
   },
@@ -4671,7 +4661,7 @@
     "attack": { "name": "Haust miodu", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25, "silence": { "chance": 0.3, "label": "upojony" } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 0.84, "gold": 0.633 }
   },
@@ -4718,7 +4708,7 @@
     "attack": { "name": "Promień przez bursztyn", "sound": "magic", "fx": "ray", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "frost": 0.4 },
     "reward": { "xp": 0.846, "gold": 0.634 }
   },
@@ -4750,7 +4740,7 @@
     "attack": { "name": "Ślepe ukąszenie", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 0.33, "variance": 0.25 },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "regen": 0.04,
     "reward": { "xp": 0.899, "gold": 0.669 }
   },
@@ -4767,7 +4757,7 @@
     "attack": { "name": "Sznury grzybni", "sound": "magic", "fx": "lash", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.849, "gold": 0.64 }
   },
@@ -4785,7 +4775,7 @@
     "attack": { "name": "Pazury łuskowca", "sound": "claw", "fx": "maul", "category": "physical", "scaling": "strength", "damageFactor": 2.2, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
     "hpFactor": 1.6,
     "armorFactor": 1.0,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
   {
@@ -4802,7 +4792,7 @@
     "attack": { "name": "Uderzenie serca", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "strength", "damageFactor": 1.35, "variance": 0.25, "trample": true },
     "hpFactor": 2.55,
     "armorFactor": 0.7,
-    "resistances": { "nature": { "base": 40, "perLevel": 5 }, "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 8.75, "perLevel": 1.125 },
     "weaknesses": { "fire": 0.4 },
     "regen": 0.03,
     "reward": { "xp": 1.0, "gold": 1.0 }
@@ -4820,7 +4810,7 @@
     "attack": { "name": "Potężne pazury", "sound": "claw", "fx": "maul", "category": "physical", "scaling": "strength", "damageFactor": 0.5, "variance": 0.25 },
     "hpFactor": 0.95,
     "armorFactor": 0.65,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.022, "gold": 0.767 }
   },
   {
@@ -4851,7 +4841,7 @@
     "attack": { "name": "Rozterka", "sound": "magic", "fx": "lull", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
     "hpFactor": 0.5,
     "armorFactor": 0.2,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.847, "gold": 0.638 }
   },
@@ -4868,7 +4858,7 @@
     "attack": { "name": "Lodowe kolce", "sound": "fist", "fx": "shards", "fxTone": "frost", "category": "physical", "scaling": "strength", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
     "hpFactor": 0.95,
     "armorFactor": 0.9,
-    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.023, "gold": 0.755 }
   },
@@ -4901,7 +4891,7 @@
     "attack": { "name": "Uderzenie pioruna", "sound": "magic", "fx": "thunderbolt", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "target": "back" },
     "hpFactor": 0.5,
     "armorFactor": 0.3,
-    "resistances": { "lightning": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.848, "gold": 0.629 }
   },
@@ -4935,7 +4925,7 @@
     "attack": { "name": "Język jak bicz", "sound": "bite", "fx": "lash", "category": "physical", "scaling": "dexterity", "damageFactor": 0.314, "variance": 0.25 },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.89, "gold": 0.661 }
   },
   {
@@ -4951,7 +4941,7 @@
     "attack": { "name": "Ostra krawędź", "sound": "blade", "fx": "dart", "category": "physical", "scaling": "dexterity", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
     "hpFactor": 0.48,
     "armorFactor": 0.2,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.841, "gold": 0.632 }
   },
@@ -4985,7 +4975,7 @@
     "attack": { "name": "Zimne światło", "sound": "magic", "fx": "ray", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.897, "gold": 0.662 }
   },
@@ -5002,7 +4992,7 @@
     "attack": { "name": "Świetlisty krąg", "sound": "magic", "fx": "holy-light", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25, "silence": { "chance": 0.3, "label": "zapatrzony" } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.848, "gold": 0.633 }
   },
@@ -5019,7 +5009,7 @@
     "attack": { "name": "Duszący smród", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.85,
     "armorFactor": 0.9,
-    "resistances": { "poison": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.025, "gold": 0.761 }
   },
   {
@@ -5052,7 +5042,7 @@
     "attack": { "name": "Spadająca gwiazda", "sound": "magic", "fx": "meteor", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "frost": 0.4 },
     "reward": { "xp": 0.85, "gold": 0.634 }
   },
@@ -5070,7 +5060,7 @@
     "attack": { "name": "Wyładowanie burzy", "sound": "magic", "fx": "shock", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 1.0, "variance": 0.25, "cleave": 0.5, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 1.05,
     "armorFactor": 0.3,
-    "resistances": { "lightning": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -5088,7 +5078,7 @@
     "attack": { "name": "Spojrzenie z góry", "sound": "magic", "fx": "ray", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 0.48, "variance": 0.25, "cleave": 0.6 },
     "hpFactor": 1.95,
     "armorFactor": 0.6,
-    "resistances": { "earth": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "sacred": 0.4 },
     "rises": 0.5,
     "reward": { "xp": 1.0, "gold": 1.0 }
@@ -5121,7 +5111,7 @@
     "attack": { "name": "Ważenie duszy", "sound": "magic", "fx": "holy-light", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.289, "variance": 0.25, "drain": 0.5 },
     "hpFactor": 0.65,
     "armorFactor": 0.45,
-    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 0.92, "gold": 0.678 }
   },
@@ -5138,7 +5128,7 @@
     "attack": { "name": "Złoty róg", "sound": "magic", "fx": "wail", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.87, "gold": 0.648 }
   },
@@ -5170,7 +5160,7 @@
     "attack": { "name": "Strumień ze źródła", "sound": "magic", "fx": "water-jet", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25 },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "lightning": 0.4 },
     "regen": 0.04,
     "reward": { "xp": 0.919, "gold": 0.683 }
@@ -5188,7 +5178,7 @@
     "attack": { "name": "Blask skrzydeł", "sound": "magic", "fx": "holy-light", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "target": "back" },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.869, "gold": 0.653 }
   },
@@ -5205,7 +5195,7 @@
     "attack": { "name": "Uderzenie wiosłem", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
     "hpFactor": 0.95,
     "armorFactor": 0.5,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 1.05, "gold": 0.795 }
   },
@@ -5223,7 +5213,7 @@
     "attack": { "name": "Smagnięcie płetwą", "sound": "fist", "fx": "lash", "fxTone": "gold", "category": "physical", "scaling": "dexterity", "damageFactor": 0.314, "variance": 0.25 },
     "hpFactor": 0.7,
     "armorFactor": 0.35,
-    "resistances": { "water": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.921, "gold": 0.692 }
   },
   {
@@ -5239,7 +5229,7 @@
     "attack": { "name": "Gwiezdny chłód", "sound": "magic", "fx": "ray", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.871, "gold": 0.662 }
   },
@@ -5256,7 +5246,7 @@
     "attack": { "name": "Bliźniacze włócznie", "sound": "blade", "fx": "spear", "category": "physical", "scaling": "strength", "damageFactor": 0.198, "variance": 0.25, "hits": 2 },
     "hpFactor": 0.95,
     "armorFactor": 0.5,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.05, "gold": 0.781 }
   },
   {
@@ -5272,7 +5262,7 @@
     "attack": { "name": "Urok miłości", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 0.314, "variance": 0.25, "silence": { "chance": 0.3, "label": "uciszony" } },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.921, "gold": 0.681 }
   },
@@ -5290,7 +5280,7 @@
     "attack": { "name": "Kwietny płomień", "sound": "magic", "fx": "fire-breath", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25 },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "frost": 0.4 },
     "reward": { "xp": 0.87, "gold": 0.651 }
   },
@@ -5307,7 +5297,7 @@
     "attack": { "name": "Słoneczna buława", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.95,
     "armorFactor": 0.65,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "frost": 0.4 },
     "reward": { "xp": 1.028, "gold": 0.762 }
   },
@@ -5324,7 +5314,7 @@
     "attack": { "name": "Trzy słońca", "sound": "magic", "fx": "meteor", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.121, "variance": 0.25, "hits": 3 },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "frost": 0.4 },
     "reward": { "xp": 0.902, "gold": 0.664 }
   },
@@ -5341,7 +5331,7 @@
     "attack": { "name": "Spojrzenie słońca", "sound": "magic", "fx": "ray", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "oślepiony" } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.852, "gold": 0.635 }
   },
@@ -5359,7 +5349,7 @@
     "attack": { "name": "Strzała z kwitnącej gałęzi", "sound": "arrow", "fx": "arrow", "strike": "arrow", "category": "physical", "scaling": "dexterity", "damageFactor": 2.7, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
     "hpFactor": 2.1,
     "armorFactor": 0.3,
-    "resistances": { "nature": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -5377,7 +5367,7 @@
     "attack": { "name": "Słoneczne pazury", "sound": "claw", "fx": "maul", "category": "physical", "scaling": "strength", "damageFactor": 1, "variance": 0.25, "cleave": 1, "near": true },
     "hpFactor": 2.1,
     "armorFactor": 0.6,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "frost": 0.4 },
     "rises": 0.5,
     "reward": { "xp": 1.0, "gold": 1.0 }
@@ -5411,7 +5401,7 @@
     "attack": { "name": "Podmuch wichru", "sound": "charge", "fx": "gust", "category": "physical", "scaling": "dexterity", "damageFactor": 0.33, "variance": 0.25, "target": "back" },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.919, "gold": 0.676 }
   },
@@ -5428,7 +5418,7 @@
     "attack": { "name": "Skupione światło", "sound": "magic", "fx": "ray", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "frost": 0.4 },
     "reward": { "xp": 0.869, "gold": 0.646 }
   },
@@ -5445,7 +5435,7 @@
     "attack": { "name": "Rozszczepione światło", "sound": "magic", "fx": "ray", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.27, "variance": 0.25, "cleave": 0.5, "near": true },
     "hpFactor": 0.85,
     "armorFactor": 0.9,
-    "resistances": { "sacred": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 1.051, "gold": 0.788 }
   },
@@ -5462,7 +5452,7 @@
     "attack": { "name": "Odłamki szkła", "sound": "blade", "fx": "shards", "category": "physical", "scaling": "dexterity", "damageFactor": 0.182, "variance": 0.25, "hits": 2 },
     "hpFactor": 0.7,
     "armorFactor": 0.35,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.922, "gold": 0.687 }
   },
@@ -5480,7 +5470,7 @@
     "attack": { "name": "Złudny miecz", "sound": "magic", "fx": "blade", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25 },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "frost": 0.4 },
     "reward": { "xp": 0.872, "gold": 0.657 }
   },
@@ -5497,7 +5487,7 @@
     "attack": { "name": "Płonące koła", "sound": "charge", "fx": "roll", "fxTone": "light", "category": "physical", "scaling": "strength", "damageFactor": 0.288, "variance": 0.25, "trample": true },
     "hpFactor": 0.95,
     "armorFactor": 0.8,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "water": 0.4 },
     "reward": { "xp": 1.049, "gold": 0.775 }
   },
@@ -5514,7 +5504,7 @@
     "attack": { "name": "Blask poranka", "sound": "magic", "fx": "holy-light", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25 },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "sacred": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "frost": 0.4 },
     "regen": 0.04,
     "reward": { "xp": 0.92, "gold": 0.676 }
@@ -5532,7 +5522,7 @@
     "attack": { "name": "Hipnotyczny blask", "sound": "magic", "fx": "lull", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25, "silence": { "chance": 0.3, "label": "uciszony" } },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "frost": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 0.87, "gold": 0.646 }
   },
@@ -5549,7 +5539,7 @@
     "attack": { "name": "Krążące obręcze", "sound": "fist", "fx": "coil", "fxTone": "gold", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
     "hpFactor": 0.95,
     "armorFactor": 0.9,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 1.048, "gold": 0.778 }
   },
@@ -5566,7 +5556,7 @@
     "attack": { "name": "Kłujące gwiazdki", "sound": "peck", "fx": "swarm", "fxTone": "light", "category": "physical", "scaling": "dexterity", "damageFactor": 0.121, "variance": 0.25, "hits": 3 },
     "hpFactor": 0.7,
     "armorFactor": 0.25,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "water": 0.4 },
     "reward": { "xp": 0.919, "gold": 0.678 }
   },
@@ -5583,7 +5573,7 @@
     "attack": { "name": "Srebrna strzała", "sound": "arrow", "fx": "arrow", "strike": "arrow", "category": "physical", "scaling": "dexterity", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
     "hpFactor": 0.48,
     "armorFactor": 0.2,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 0.869, "gold": 0.648 }
   },
   {
@@ -5599,7 +5589,7 @@
     "attack": { "name": "Ciężar muru", "sound": "charge", "fx": "crush", "category": "physical", "scaling": "strength", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 1.026, "gold": 0.759 }
   },
@@ -5631,7 +5621,7 @@
     "attack": { "name": "Odbite słońce", "sound": "magic", "fx": "ray", "category": "magical", "element": "sacred", "scaling": "intellect", "damageFactor": 0.324, "variance": 0.25, "target": "back", "stun": { "chance": 0.2, "label": "oślepiony" } },
     "hpFactor": 0.5,
     "armorFactor": 0.3,
-    "resistances": { "sacred": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.851, "gold": 0.632 }
   },
@@ -5649,7 +5639,7 @@
     "attack": { "name": "Ukąszenia dwóch głów", "sound": "bite", "fx": "heads", "fxTone": "light", "category": "physical", "scaling": "strength", "damageFactor": 0.95, "variance": 0.25, "hits": 2, "drain": 0.3 },
     "hpFactor": 3,
     "armorFactor": 0.35,
-    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -5667,7 +5657,7 @@
     "attack": { "name": "Miecz czterech stron", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.8, "variance": 0.25, "cleave": 1, "near": true },
     "hpFactor": 3.4,
     "armorFactor": 0.7,
-    "resistances": { "sacred": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "poison": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -5684,7 +5674,7 @@
     "attack": { "name": "Żelazna buława", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 0.324, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
     "hpFactor": 0.95,
     "armorFactor": 0.8,
-    "resistances": { "earth": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "reward": { "xp": 1.051, "gold": 0.777 }
   },
   {
@@ -5700,7 +5690,7 @@
     "attack": { "name": "Lodowy cień", "sound": "magic", "fx": "shadow", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "sacred": 0.4 },
     "reward": { "xp": 0.922, "gold": 0.677 }
   },
@@ -5717,7 +5707,7 @@
     "attack": { "name": "Wybuchająca gwiazda", "sound": "magic", "fx": "meteor", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.27, "variance": 0.25, "cleave": 0.5, "near": true },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.872, "gold": 0.647 }
   },
@@ -5734,7 +5724,7 @@
     "attack": { "name": "Gromowy młot", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 0.27, "variance": 0.25, "cleave": 0.5, "near": true },
     "hpFactor": 0.95,
     "armorFactor": 0.8,
-    "resistances": { "lightning": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 1.05, "gold": 0.784 }
   },
@@ -5751,7 +5741,7 @@
     "attack": { "name": "Ulewa", "sound": "magic", "fx": "water-jet", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 0.33, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
     "hpFactor": 0.65,
     "armorFactor": 0.3,
-    "resistances": { "water": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 0.921, "gold": 0.683 }
   },
@@ -5768,7 +5758,7 @@
     "attack": { "name": "Grzmot bębna", "sound": "magic", "fx": "thunderbolt", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.342, "variance": 0.25, "silence": { "chance": 0.3, "label": "uciszony" } },
     "hpFactor": 0.5,
     "armorFactor": 0.3,
-    "resistances": { "lightning": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.871, "gold": 0.653 }
   },
@@ -5785,7 +5775,7 @@
     "attack": { "name": "Pięści burzy", "sound": "fist", "fx": "punch", "category": "physical", "scaling": "strength", "damageFactor": 0.288, "variance": 0.25, "trample": true },
     "hpFactor": 0.95,
     "armorFactor": 0.5,
-    "resistances": { "frost": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "reward": { "xp": 1.047, "gold": 0.782 }
   },
@@ -5802,7 +5792,7 @@
     "attack": { "name": "Miecz sądu", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 0.247, "variance": 0.25 },
     "hpFactor": 0.7,
     "armorFactor": 0.35,
-    "resistances": { "nature": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "fire": 0.4 },
     "vengeance": 0.5,
     "reward": { "xp": 0.918, "gold": 0.681 }
@@ -5820,7 +5810,7 @@
     "attack": { "name": "Płonąca głownia", "sound": "magic", "fx": "arrow", "strike": "arrow", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "target": "back" },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "water": 0.4 },
     "reward": { "xp": 0.868, "gold": 0.651 }
   },
@@ -5837,7 +5827,7 @@
     "attack": { "name": "Spiżowe pięści", "sound": "fist", "fx": "punch", "category": "physical", "scaling": "strength", "damageFactor": 0.198, "variance": 0.25, "hits": 2 },
     "hpFactor": 0.95,
     "armorFactor": 1.0,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 1.045, "gold": 0.773 }
   },
@@ -5855,7 +5845,7 @@
     "attack": { "name": "Samosiekące ostrze", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "dexterity", "damageFactor": 0.314, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
     "hpFactor": 0.7,
     "armorFactor": 0.35,
-    "resistances": { "fire": { "base": 30, "perLevel": 4 } },
+    "magicResist": { "base": 3.75, "perLevel": 0.5 },
     "weaknesses": { "water": 0.4 },
     "reward": { "xp": 0.916, "gold": 0.674 }
   },
@@ -5872,7 +5862,7 @@
     "attack": { "name": "Roztopione złoto", "sound": "magic", "fx": "splash", "fxTone": "gold", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
     "hpFactor": 0.5,
     "armorFactor": 0.3,
-    "resistances": { "fire": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "frost": 0.4 },
     "reward": { "xp": 0.866, "gold": 0.644 }
   },
@@ -5889,7 +5879,7 @@
     "attack": { "name": "Drzewce chorągwi", "sound": "charge", "fx": "spear", "category": "physical", "scaling": "strength", "damageFactor": 0.36, "variance": 0.25 },
     "hpFactor": 0.65,
     "armorFactor": 0.8,
-    "resistances": { "lightning": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "earth": 0.4 },
     "rises": 0.5,
     "reward": { "xp": 1.025, "gold": 0.763 }
@@ -5922,7 +5912,7 @@
     "attack": { "name": "Piorunowy oszczep", "sound": "magic", "fx": "spear", "strike": "arrow", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.36, "variance": 0.25, "target": "back" },
     "hpFactor": 0.5,
     "armorFactor": 0.15,
-    "resistances": { "lightning": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "earth": 0.4 },
     "reward": { "xp": 0.85, "gold": 0.636 }
   },
@@ -5940,7 +5930,7 @@
     "attack": { "name": "Buława olbrzyma", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "strength", "damageFactor": 1.4, "variance": 0.25, "trample": true },
     "hpFactor": 3.8,
     "armorFactor": 0.7,
-    "resistances": { "earth": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   },
@@ -5958,7 +5948,7 @@
     "attack": { "name": "Trzy głowy", "sound": "magic", "fx": "heads", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 0.13, "variance": 0.25, "hits": 3 },
     "hpFactor": 4.5,
     "armorFactor": 0.6,
-    "resistances": { "earth": { "base": 40, "perLevel": 5 } },
+    "magicResist": { "base": 5, "perLevel": 0.625 },
     "weaknesses": { "lightning": 0.4 },
     "reward": { "xp": 1.0, "gold": 1.0 }
   }

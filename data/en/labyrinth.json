@@ -64,7 +64,7 @@
       "hp": { "name": "HP", "text": "+{value}% max HP" },
       "vitality": { "name": "Vitality", "text": "+{value}% Vitality" },
       "recovery": { "name": "Healing after a fight", "text": "+{value}% of the missing HP back after a won exploration fight" },
-      "resist": { "name": "Resistances", "text": "+{value}% elemental resistances" },
+      "resist": { "name": "Magic resistance", "text": "+{value}% magic resistance" },
       "dodge": { "name": "Dodge", "text": "+{value}% dodge" },
       "will": { "name": "Will", "text": "+{value}% effect resistance" },
       "speed": { "name": "Speed", "text": "+{value}% speed" },
