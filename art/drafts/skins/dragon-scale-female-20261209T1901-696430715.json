@@ -1,0 +1,23 @@
+{
+  "id": "dragon-scale-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman warrior in dragon scale armour, tall adult heroine with realistic proportions and a small head, fierce and confident, red hair tied back, standing in the middle of the image, full body figure from the top of the head to the feet, empty space above the head and below the feet, armour of overlapping emerald green dragon scales with polished bronze plates on the chest, shoulders and knees, a bronze helmet shaped like a horned dragon head with glowing amber eyes, worn high so the whole face shows under the dragon jaw, a long deep green cape shaped like a torn dragon wing, holding a long spear whose blade is a huge curved dragon fang, epic and fierce, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/dragon-scale-male.png",
+      "usage": "the same emerald green dragon scale armour, bronze plates, horned dragon head helmet worn high, green cape like a torn dragon wing, dragon fang spear, colours, body proportions and pixel art style as this character; she is a woman"
+    },
+    {
+      "path": "src/client/art/portraits/warrior-female.png",
+      "usage": "the same face and red hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

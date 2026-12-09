@@ -1,0 +1,23 @@
+{
+  "id": "paladin-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman paladin in shining holy plate armour, tall adult heroine with realistic proportions and a small head, calm and resolute, a long dark brown braid, no helmet, standing in the middle of the image, full body figure from the top of the head to the feet, empty space above the head and below the feet, heavy ornate plate armour enamelled deep sapphire blue with polished gold trim and engraved gold filigree, big rounded gold-rimmed pauldrons, a long white tabard with a golden radiant star emblem hanging down the front, a long white cape lined with sapphire blue falling behind her, holding a big golden warhammer whose head glows with warm holy light in one hand and a tall kite shield with a golden radiant star in the other, a faint golden holy light around her, epic and noble, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/paladin-male.png",
+      "usage": "the same sapphire blue and gold plate armour, white tabard with the golden star, white cape lined with blue, glowing golden warhammer, kite shield with the golden star, colours, body proportions and pixel art style as this character; she is a woman"
+    },
+    {
+      "path": "src/client/art/portraits/cleric-female.png",
+      "usage": "the same face and dark brown braid as this character"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

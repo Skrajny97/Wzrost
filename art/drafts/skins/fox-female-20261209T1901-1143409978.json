@@ -1,0 +1,23 @@
+{
+  "id": "fox-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman rogue in a red fox cloak, tall adult heroine with realistic proportions and a small head, sly and agile, brown hair, standing in the middle of the image, full body figure from the top of the head to the feet, empty space above the head and below the feet, a hooded mantle of rust orange fox fur with two pointed fox ears on the hood, the whole face showing under the hood, a white-tipped bushy fox tail draped around the shoulders like a scarf, fitted black leather armour with brass buckles and dark red straps, black boots, holding two curved daggers wreathed in flickering golden fox fire, epic and mysterious, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/fox-male.png",
+      "usage": "the same rust orange fox fur hooded mantle with fox ears, white-tipped fox tail around the shoulders, black leather armour with brass buckles and red straps, black boots, daggers in golden fox fire, colours, body proportions and pixel art style as this character; she is a woman"
+    },
+    {
+      "path": "src/client/art/portraits/shadow-female.png",
+      "usage": "the same eyes, skin and brown hair as this character, the whole face showing, no scarf over the mouth"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

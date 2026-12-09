@@ -1,0 +1,23 @@
+{
+  "id": "deep-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman mage of the deep waters, tall adult heroine with realistic proportions and a small head, calm, long straight light brown hair, standing in the middle of the image, full body figure from the top of the head to the feet, empty space above the head and below the feet, long flowing robes in deep teal and sea green with pearl white and gold trim, a high collar shaped like a fan of seashells, small coral and pearl ornaments on the belt, holding a tall staff of pale driftwood topped with a spiral seashell cradling a glowing orb of water, ribbons of clear blue water swirling around her free hand and her robes, epic and mysterious, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/deep-male.png",
+      "usage": "the same deep teal and sea green robes with pearl and gold trim, seashell fan collar, coral and pearl belt, driftwood staff with the seashell and the water orb, swirling ribbons of water, colours, body proportions and pixel art style as this character; she is a woman"
+    },
+    {
+      "path": "src/client/art/portraits/mage-female.png",
+      "usage": "the same face and long light brown hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

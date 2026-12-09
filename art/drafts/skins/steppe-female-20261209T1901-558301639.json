@@ -1,0 +1,23 @@
+{
+  "id": "steppe-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman archer, a noble rider of the eastern steppes, tall adult heroine with realistic proportions and a small head, proud and calm, a long brown braid falling from under a tall pointed cap trimmed with dark sable fur and topped with a small golden ornament, standing in the middle of the image, full body figure from the top of the head to the feet, empty space above the head and below the feet, a long crimson kaftan with rich gold embroidery, split at the sides over dark trousers, a gilded lamellar scale vest over the chest, a wide turquoise silk sash at the waist, tall soft red leather boots, a richly decorated gold-trimmed quiver full of arrows at the hip, holding a big deeply curved composite recurve bow with golden tips, epic and noble, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/steppe-male.png",
+      "usage": "the same tall fur-trimmed pointed cap, crimson kaftan with gold embroidery, gilded scale vest, turquoise sash, red boots, golden quiver, big recurve bow, colours, body proportions and pixel art style as this character; she is a woman"
+    },
+    {
+      "path": "src/client/art/portraits/archer-female.png",
+      "usage": "the same face and brown hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
