@@ -26,11 +26,12 @@ if (!token || !account) {
 const clean = (text) => String(text ?? '').replace(/[^\s@]+@[^\s@]+/g, '[e-mail]').replace(/\d{6,}/g, '[number]').slice(0, 600);
 
 // The moments the Arena's rules changed (deploys of the game, UTC).
+// A form is listed from `least` duels in the period.
 const PERIODS = [
-  ['0.6.57 (Arena on real stats) → now', '2026-12-08T11:14:05Z'],
-  ['0.6.77 (magic stronger in duels) → 0.6.79', '2026-12-09T14:12:35Z', '2026-12-09T15:31:11Z'],
-  ['0.6.79 (magic as everywhere) → now', '2026-12-09T15:31:11Z'],
-  ['0.6.82 (1590 B) → now', '2026-12-09T19:21:25Z'],
+  ['0.6.57 (Arena on real stats) → now', '2026-12-08T11:14:05Z', null, 10],
+  ['0.6.57 → 0.6.74 (Wola gives Odporność na magię)', '2026-12-08T11:14:05Z', '2026-12-09T10:34:37Z', 10],
+  ['0.6.74 → now', '2026-12-09T10:34:37Z', null, 6],
+  ['0.6.79 (magic as everywhere) → now', '2026-12-09T15:31:11Z', null, 6],
 ];
 
 const evolutions = JSON.parse(readFileSync(new URL('../data/evolutions.json', import.meta.url), 'utf8'));
@@ -82,7 +83,7 @@ const duels = (from, to) =>
     [Date.parse(from), to ? Date.parse(to) : Date.now() + 86400000],
   );
 
-for (const [label, from, to] of PERIODS) {
+for (const [label, from, to, least] of PERIODS) {
   const rows = await duels(from, to);
   const total = rows.reduce((sum, row) => sum + row.n, 0);
   console.log(`\n=== ${label}: ${total} pojedynków ===`);
@@ -132,13 +133,13 @@ for (const [label, from, to] of PERIODS) {
       console.log(`  ${className[mine]}: ${cells.join(', ')}`);
     }
   }
-  console.log('Formy z co najmniej 10 pojedynkami (wygrane, liczba, średni poziom):');
+  console.log(`Formy z co najmniej ${least} pojedynkami (wygrane, liczba, średni poziom):`);
   [...forms.values()]
-    .filter((one) => one.fights >= 10)
+    .filter((one) => one.fights >= least)
     .sort((a, b) => (b.wins + b.draws / 2) / b.fights - (a.wins + a.draws / 2) / a.fights)
     .forEach((one) => console.log(`  ${nameOf(one.classId, one.form)}: ${pct(one.wins + one.draws / 2, one.fights)} z ${one.fights}, poziom ${Math.round(one.levels / one.fights)}`));
-  const few = [...forms.values()].filter((one) => one.fights < 10).reduce((sum, one) => sum + one.fights, 0);
-  if (few) console.log(`  (formy z mniej niż 10 pojedynkami: razem ${few} udziałów)`);
+  const few = [...forms.values()].filter((one) => one.fights < least).reduce((sum, one) => sum + one.fights, 0);
+  if (few) console.log(`  (formy z mniej niż ${least} pojedynkami: razem ${few} udziałów)`);
 }
 
 // The Arena now: its characters by class, and the best by Arena Points.
