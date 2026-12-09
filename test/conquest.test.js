@@ -388,4 +388,20 @@ describe('Podbój on', () => {
     assert.ok(druh.parts.includes('conquest'));
     assert.equal((await chest('mira')).last.state, 'unearned');
   });
+
+  // The copies are counted anew every hour on the hour too, not only when a
+  // hold ends, so that more guilds playing, or a new guildsPerCopy (5 since
+  // 0.6.83, the author: "kopie były częstsze niż jedna na każde rozpoczęte 9
+  // gildii"), show on the map within the hour.
+  test('the copies counted anew at the top of every hour', async () => {
+    clock.now = TUESDAY;
+    await gontyna();
+    await view('wodz');
+    const mines = async () => (await first("SELECT COUNT(*) AS count FROM conquest_territories WHERE kind = 'mine'")).count;
+    await run("DELETE FROM conquest_territories WHERE kind = 'mine'");
+    await cron(TUESDAY + 30 * 60000);
+    assert.equal(await mines(), 0);
+    await cron(TUESDAY + HOUR);
+    assert.equal(await mines(), 1);
+  });
 });

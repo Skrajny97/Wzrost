@@ -1543,7 +1543,7 @@
       },
       "noGuild": "Conquest is for guilds. Join a guild or found your own.",
       "how": [
-        "No Man's Land has nine kinds of territories, each with its own loot. The more guilds play, the more copies of each kind: one for each started group of 9 guilds with at least 3 members active in the last 7 days.",
+        "No Man's Land has nine kinds of territories, each with its own loot. The more guilds play, the more copies of each kind: one for each started group of 5 guilds with at least 3 members active in the last 7 days.",
         "A System guardian keeps a free territory. Every guild strikes its own bar of the guardian's HP, and the territory goes to the guild that empties its bar first.",
         "Every character has 3 conquest attacks a day, new ones at midnight. The classes of the day and hamstrings work as at the Guild Beast.",
         "Another guild's territory is defended by the echoes of 3 of its members. A duel won against an echo (a fight as on the Arena) breaks that echo. Once your guild breaks all three, the territory passes to it.",

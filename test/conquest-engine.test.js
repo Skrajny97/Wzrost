@@ -36,10 +36,14 @@ const HOUR = 3600000;
 const rank = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
 
 describe('Podbój: the map, the guardians and the defenders', () => {
-  test('one copy of each kind for every started 9 guilds that qualify, at least one', () => {
+  // Every started 9 guilds (1427 C) till 0.6.83, every started 5 since (the
+  // author, 9.12.2026: "kopie były częstsze niż jedna na każde rozpoczęte 9
+  // gildii (może 5-6?)").
+  test('one copy of each kind for every started 5 guilds that qualify, at least one', () => {
+    assert.equal(rules.guildsPerCopy, 5);
     assert.deepEqual(
-      [0, 1, 9, 10, 18, 19, 40].map((guilds) => conquestCopies(guilds, content)),
-      [1, 1, 1, 2, 2, 3, 5],
+      [0, 1, 5, 6, 10, 11, 40].map((guilds) => conquestCopies(guilds, content)),
+      [1, 1, 1, 2, 2, 3, 8],
     );
     assert.equal(conquestTerritoryName('mine', 2, content), 'Kopalnia II');
     assert.equal(conquestTerritoryName('obelisk', 1, content), 'Obelisk Systemu I');

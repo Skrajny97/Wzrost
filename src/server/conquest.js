@@ -6,8 +6,11 @@
 //
 // The map holds one copy of each of the nine kinds for every started
 // guildsPerCopy guilds with minActive members active in the last activeDays
-// days (1427 C), made at its first look or run and counted anew whenever a
-// territory comes back to the System. A free territory is kept by its
+// days (1427 C; 5 since 0.6.83, the author: "kopie były częstsze niż jedna
+// na każde rozpoczęte 9 gildii"), made at its first look or run and counted
+// anew whenever a territory comes back to the System, and by the cron every
+// hour on the hour, so that more guilds playing (or a new guildsPerCopy)
+// show on the map within the hour. A free territory is kept by its
 // guardian: each guild that strikes it has a bar of its own, sized from its
 // active members and their level as it first strikes (1425 A); the first
 // guild to empty its bar takes the territory, and the other guilds' bars of
@@ -61,7 +64,8 @@ import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
 import { scrollAdds } from './scroll-goods.js';
 
-const HOUR = 3600000;
+const MINUTE = 60000;
+const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const rules = () => content().guilds.conquest;
 const words = () => rules().texts;
@@ -167,12 +171,13 @@ async function holdEnds(db, territory, to, now) {
 }
 
 // The holds whose clocks ran out (1428 B) paid and their territories back
-// with the System, a fresh guardian each, the copies counted anew; and the
-// map made at its first run. A guild disbanded gives its territories back
-// at once (its members have gone, so nobody's chest comes). Each end holds
-// only while the territory is as read (its tenure), so two runs at once end
-// it once. The cron's every minute, and every look.
-export async function settleConquest(db, now) {
+// with the System, a fresh guardian each, the copies counted anew (and so
+// by the cron's run on every hour, `cron`); and the map made at its first
+// run. A guild disbanded gives its territories back at once (its members
+// have gone, so nobody's chest comes). Each end holds only while the
+// territory is as read (its tenure), so two runs at once end it once. The
+// cron's every minute, and every look.
+export async function settleConquest(db, now, { cron = false } = {}) {
   if (!conquestOn()) return;
   const made = await db.prepare('SELECT COUNT(*) AS count FROM conquest_territories').first();
   if (!made?.count) {
@@ -199,7 +204,7 @@ export async function settleConquest(db, now) {
       if (!(error instanceof ApiError)) throw error;
     }
   }
-  if (ended.length > 0) await recountCopies(db, now);
+  if (ended.length > 0 || (cron && now % HOUR < MINUTE)) await recountCopies(db, now);
 }
 
 // --- The page's view ------------------------------------------------------

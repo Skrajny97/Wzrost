@@ -1618,7 +1618,7 @@
     }
   },
   "conquest": {
-    "$comment": "Podbój (1415–1418, 1423–1428, 2.12.2026; src/server/conquest.js, src/client/guild-conquest.js; DECISIONS.md, „Nowa Gildia: Podbój”). Na razie makiety za przełącznikiem CONQUEST (features.js), włączonym tylko w npm run dev: strona Ziem Niczyich z mapą, karta terytorium i Podbój gildii, a odpowiedź serwera zmyślona (src/server/conquest.js). art: przyjęta mapa z PixelLab (1423 A, src/client/art/conquest). kinds: dziewięć rodzajów terytoriów w kolejności na mapie, trzy rzędy po trzy: name, loot (co daje, krótko), description, monster (stały strażnik, stwór z data/monsters.json, 1425 A), attacks (HP strażnika w typowych atakach na aktywnego członka, jak strażnik Wyprawy Gildii: 2 zwykłe terytoria, 3 Skarbiec i Obelisk, 4 Ołtarz, Kuźnia i Kopalnia, czyli ok. 0,7, 1 i 1,3 prawdziwego ataku), rare (premią po bonusHours godzinach jest jedna rzadka sztuka: materiał, część albo kamień; reszta daje więcej swojego łupu, 1424 A), area (prostokąt miejsca na mapie 320 × 512: lewo, góra, prawo, dół; tabliczka stoi pod nim). Liczby: attacksPerDay ataków Podboju dziennie, nowe o północy czasu polskiego (1425 A); maxHeld terytoriów naraz, najwyżej jedno każdego rodzaju (1418 A, 1427 C); holdHours godzin władania, po których terytorium daje łup i wraca do Systemu ze świeżym strażnikiem (1428 B); bonusHours godzin władania z rzędu do premii (1424 A); protectionHours godzin ochrony po zmianie właściciela, defenders ech obrońców (1426 A); kopia każdego rodzaju na każde rozpoczęte guildsPerCopy gildii, które mają co najmniej minActive członków aktywnych w ostatnich activeDays dniach (1427 C). texts: słowa strony; {…} wypełnia gra.",
+    "$comment": "Podbój (1415–1418, 1423–1428, 2.12.2026; src/server/conquest.js, src/client/guild-conquest.js; DECISIONS.md, „Nowa Gildia: Podbój”). Na razie makiety za przełącznikiem CONQUEST (features.js), włączonym tylko w npm run dev: strona Ziem Niczyich z mapą, karta terytorium i Podbój gildii, a odpowiedź serwera zmyślona (src/server/conquest.js). art: przyjęta mapa z PixelLab (1423 A, src/client/art/conquest). kinds: dziewięć rodzajów terytoriów w kolejności na mapie, trzy rzędy po trzy: name, loot (co daje, krótko), description, monster (stały strażnik, stwór z data/monsters.json, 1425 A), attacks (HP strażnika w typowych atakach na aktywnego członka, jak strażnik Wyprawy Gildii: 2 zwykłe terytoria, 3 Skarbiec i Obelisk, 4 Ołtarz, Kuźnia i Kopalnia, czyli ok. 0,7, 1 i 1,3 prawdziwego ataku), rare (premią po bonusHours godzinach jest jedna rzadka sztuka: materiał, część albo kamień; reszta daje więcej swojego łupu, 1424 A), area (prostokąt miejsca na mapie 320 × 512: lewo, góra, prawo, dół; tabliczka stoi pod nim). Liczby: attacksPerDay ataków Podboju dziennie, nowe o północy czasu polskiego (1425 A); maxHeld terytoriów naraz, najwyżej jedno każdego rodzaju (1418 A, 1427 C); holdHours godzin władania, po których terytorium daje łup i wraca do Systemu ze świeżym strażnikiem (1428 B); bonusHours godzin władania z rzędu do premii (1424 A); protectionHours godzin ochrony po zmianie właściciela, defenders ech obrońców (1426 A); kopia każdego rodzaju na każde rozpoczęte guildsPerCopy gildii, które mają co najmniej minActive członków aktywnych w ostatnich activeDays dniach (1427 C: 9; od 0.6.83 5, autor 9.12.2026), liczone od nowa co godzinę i gdy terytorium wraca do Systemu. texts: słowa strony; {…} wypełnia gra.",
     "art": "no-mans-land",
     "attacksPerDay": 3,
     "maxHeld": 3,
@@ -1626,7 +1626,7 @@
     "bonusHours": 12,
     "protectionHours": 1,
     "defenders": 3,
-    "guildsPerCopy": 9,
+    "guildsPerCopy": 5,
     "minActive": 3,
     "activeDays": 7,
     "package": {
@@ -1753,7 +1753,7 @@
       },
       "noGuild": "Podbój jest dla gildii. Dołącz do gildii albo załóż własną.",
       "how": [
-        "Ziemie Niczyje mają dziewięć rodzajów terytoriów, każdy z innym łupem. Im więcej gildii gra, tym więcej kopii każdego rodzaju: jedna na każde rozpoczęte 9 gildii z co najmniej 3 członkami aktywnymi w ostatnich 7 dniach.",
+        "Ziemie Niczyje mają dziewięć rodzajów terytoriów, każdy z innym łupem. Im więcej gildii gra, tym więcej kopii każdego rodzaju: jedna na każde rozpoczęte 5 gildii z co najmniej 3 członkami aktywnymi w ostatnich 7 dniach.",
         "Wolnego terytorium pilnuje strażnik Systemu. Każda gildia bije własny pasek jego HP, a terytorium bierze ta, która pierwsza go opróżni.",
         "Każda postać ma 3 ataki Podboju dziennie, nowe o północy. Klasa dnia i podcięcia działają jak przy Bestii Gildii.",
         "Cudzego terytorium bronią echa 3 członków gildii, która nim włada. Wygrany pojedynek z echem (walka jak na Arenie) łamie to echo. Gdy Twoja gildia złamie wszystkie trzy, terytorium przechodzi na nią.",
