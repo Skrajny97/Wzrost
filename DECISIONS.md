@@ -3388,9 +3388,11 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
 
 Autor przyjął 1591 na stronie ocen 9.12.2026, a 1592 odrzucił: „Za mało się rusza ten mchowiec, mógłby skakać na przykład po ekranie”.
 
-1. **Popielica** (`dormouse`) jest w Sklepie Systemu za 600 PS, jak pozostałe chowańce. W scenie Walki drepcze przy postaci (8 klatek po 64 px, 8 na sekundę), a na portrecie siedzi na ramieniu, tam gdzie Kruk, z orzeszkiem w łapkach (8 klatek po 32 px).
+1. **Popielica** (`dormouse`) jest w Sklepie Systemu za 600 PS, jak pozostałe chowańce (od 0.6.81 za 1000 PS, punkt 4). W scenie Walki drepcze przy postaci (8 klatek po 64 px, 8 na sekundę), a na portrecie siedzi na ramieniu, tam gdzie Kruk, z orzeszkiem w łapkach (8 klatek po 32 px; od 0.6.81 na ziemi, punkt 5).
 2. **Mchowiec** (`mossling`) nie wchodzi do gry. Nowa wersja ma się ruszać dużo więcej, np. skakać po scenie, i wróci na stronę ocen.
 3. **Pliki.** `data/cosmetics.json`, `data/en/cosmetics.json`, `src/client/art/pets/dormouse-trot.png` i `src/client/art/pets/dormouse-portrait.png`.
+4. **Nowe chowańce za 1000 PS** (od 0.6.81). Autor 9.12.2026: „Nowe chowańce niech będą droższe od tych aktualnych i niech kosztują 1000 Punktów Systemu”. Popielica kosztuje więc 1000 PS, Mchowiec też będzie za 1000 PS, a Lis, Kruk i Błędny ognik zostają po 600 PS. Kto kupił Popielicę za 600 PS w 0.6.80, zachowuje ją bez dopłaty.
+5. **Popielica na ziemi** (od 0.6.81). Autor 9.12.2026: „A Popielica powinna siedzieć na ziemi, bo wygląda tragicznie w niektórych portretach, niesiedząc na ramieniu wcale” i „Zmień wtedy też opis Popielicy”. Na portrecie siedzi więc w prawym dolnym rogu, u stóp postaci, tam gdzie Lis (x 66, y 99 w pikselach portretu 96 × 128, stopy w tym samym wierszu co łapy Lisa), na każdym portrecie w tym samym miejscu. Przejrzane na wszystkich 180 portretach (klasy, formy, skórki, kobiety i mężczyźni): siedzi na ziemi i nie zasłania twarzy ani tego, co postać trzyma. Opis: „Puszysta popielica drepcze przy postaci w scenie Walki, a na portrecie siedzi u jej stóp z orzeszkiem w łapkach.”
 
 ## Magia w pojedynkach bez wzmocnienia (9.12.2026, od 0.6.79)
 
