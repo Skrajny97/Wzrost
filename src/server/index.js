@@ -29,6 +29,7 @@ import {
 } from './fortress.js';
 import { acceptChatRules, blockInChat, chatPeople, chatReports, closeChat, deleteChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
+import { acceptDuel, challengeFriend, declineDuel, getDuel } from './friend-duels.js';
 import { claimReferral, inviterView, referralView } from './referrals.js';
 import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
 import { settlePartyEvents } from './party-events.js';
@@ -486,6 +487,10 @@ const routes = [
   ['POST', '/api/friends/gift', sendGift],
   ['POST', '/api/friends/gift-all', sendAllGifts],
   ['POST', '/api/friends/claim', claimGifts],
+  ['POST', '/api/friends/duel', challengeFriend],
+  ['POST', '/api/friends/duel/accept', acceptDuel],
+  ['POST', '/api/friends/duel/decline', declineDuel],
+  ['GET', '/api/friends/duels/:id', getDuel],
   ['GET', '/api/party', getParty],
   ['POST', '/api/party/invite', inviteToParty],
   ['POST', '/api/party/accept', acceptPartyInvite],

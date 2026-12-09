@@ -15,6 +15,7 @@ import { nameColorOf } from './cosmetics.js';
 import { guildTagSql } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { duelNews, duelsOf, duelsOn } from './friend-duels.js';
 import { askedPage, lastOffset } from './ranking-pages.js';
 import { worldBossTitleSql, worldBossTitleText } from './world-boss.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -210,13 +211,16 @@ async function friendsOf(db, id, now) {
       claimsPerDay,
     },
     max,
+    // The Pojedynki towarzyskie (friend-duels.js), where they are on.
+    ...(duelsOn() && { duels: await duelsOf(db, id, now) }),
   };
 }
 
 // The invitations and the Upominki that wait for a character, for the light
 // on the Społeczność tab (chat.js): only as many Upominki as it may still
 // collect today, and the friends it has not sent one to today (the author:
-// "że są upominki do wysłania/odebrania").
+// "że są upominki do wysłania/odebrania"); and the Pojedynki towarzyskie
+// waiting for its eye (friend-duels.js).
 export async function friendNews(db, id, now) {
   const day = today(now);
   const row = await db
@@ -234,6 +238,9 @@ export async function friendNews(db, id, now) {
     invites: row.invites,
     gifts: Math.min(row.waiting, Math.max(0, content().community.gift.claimsPerDay - row.claimed)),
     unsent: row.unsent,
+    // The challenges to a duel to answer and the duels' results not seen
+    // (`friendDuels`: the chat's check also tells the card matches, `duel`).
+    friendDuels: await duelNews(db, id, now),
   };
 }
 

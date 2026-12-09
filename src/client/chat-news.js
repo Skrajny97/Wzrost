@@ -93,6 +93,9 @@ let invites = 0;
 let gifts = 0;
 // Friends without an Upominek from this character today.
 let unsent = 0;
+// The Pojedynki towarzyskie waiting for the character's eye: the
+// challenges to answer and the results of its own not seen yet.
+let friendDuels = 0;
 // Invitations to a Drużyna waiting (parties.js).
 let partyInvites = 0;
 // The character's live Wymiana: { id, state, proposer, other }, or null.
@@ -168,7 +171,7 @@ export function mentionChannel() {
   const waiting = Object.keys(tagged).filter((id) => id !== 'private' && mentionNews(id));
   return waiting.sort((a, b) => (tagged[b] ?? 0) - (tagged[a] ?? 0))[0] ?? null;
 }
-export const friendNews = () => open() && invites + gifts + unsent > 0;
+export const friendNews = () => open() && invites + gifts + unsent + friendDuels > 0;
 export const partyNews = () => open() && isUnlocked('party') && partyInvites > 0;
 export const guildNews = () => open() && guildInvites > 0;
 // Something to do in the guild: in its part `part` (trials, beast,
@@ -204,6 +207,8 @@ export const communityNewsText = () =>
             ? t('nagroda Sławy czeka')
           : invites > 0
         ? t('zaproszenie do znajomych czeka')
+        : friendDuels > 0
+          ? t('wyzwanie na pojedynek czeka')
         : gifts > 0
           ? t('upominek czeka')
           : t('upominek do wysłania');
@@ -268,6 +273,7 @@ onCharacterChange((character) => {
     invites = 0;
     gifts = 0;
     unsent = 0;
+    friendDuels = 0;
     partyInvites = 0;
     trade = null;
   });
@@ -400,13 +406,16 @@ export function tradeSeen(view) {
 }
 
 // The Znajomi as the server last described them (/api/friends): the
-// invitations waiting, the Upominki the character may still collect today
-// and the friends it has not sent one to yet.
+// invitations waiting, the Upominki the character may still collect today,
+// the friends it has not sent one to yet and the challenges to a duel
+// waiting for its answer.
 export function friendsSeen(view) {
   update(() => {
     invites = view.incoming.length;
     gifts = Math.min(view.gifts.waiting, Math.max(0, view.gifts.claimsPerDay - view.gifts.claimedToday));
     unsent = view.friends.filter((friend) => !friend.sentToday).length;
+    // The results the Znajomi now show are seen (friend-duels.js).
+    friendDuels = view.duels?.incoming.length ?? 0;
   });
 }
 
@@ -442,6 +451,7 @@ export async function checkChat({ now = false } = {}) {
     invites = answer.invites ?? 0;
     gifts = answer.gifts ?? 0;
     unsent = answer.unsent ?? 0;
+    friendDuels = answer.friendDuels ?? 0;
     partyInvites = answer.partyInvites ?? 0;
     guild = answer.guild ?? null;
     guildInvites = answer.guildInvites ?? 0;

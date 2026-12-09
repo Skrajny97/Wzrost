@@ -26,6 +26,41 @@
         "more": "Other suggestions",
         "none": "The System found no one right now. Check back later."
       }
+    },
+    "duels": {
+      "texts": {
+        "title": "Friendly duels",
+        "how": [
+          "Challenge a friend with the “Duel” button by their name. The challenge waits {hours} h for an answer.",
+          "Once your friend accepts, the fight takes place at once and goes as at the Arena. You both fight with your characters as they are right now: with their stats, gear and skills.",
+          "It is a fight for fun: you gain nothing and lose nothing. There are no rewards, and your Arena rating does not change.",
+          "You can watch the duels you fought for {days} more days."
+        ],
+        "challenge": "Duel",
+        "challengeLabel": "Challenge to a duel: {name}",
+        "challengedTag": "Challenged",
+        "answer": "Answer",
+        "answerLabel": "Answer the challenge: {name}",
+        "incoming": "challenges you to a duel. The challenge waits until {time}.",
+        "outgoing": "Your challenge waits for an answer until {time}.",
+        "withdraw": "Withdraw",
+        "recent": "Recent duels",
+        "fresh": "New",
+        "watchTitle": "Duel with {name}",
+        "challenged": "You challenged {name} to a duel. The fight takes place once they accept (they have {hours} h to do it).",
+        "declined": "Challenge from {name} declined.",
+        "withdrawn": "Challenge to {name} withdrawn.",
+        "waiting": "A challenge between you and {name} is already waiting for an answer.",
+        "theyChallenged": "{name} has already challenged you to a duel. Accept the challenge in the “Friendly duels” card.",
+        "notFriend": "This character is not among your friends.",
+        "locked": "You unlock friendly duels at character level {level}.",
+        "friendLocked": "{name} can fight duels from character level {level}.",
+        "gone": "This challenge is no longer waiting.",
+        "noFight": "This fight is no longer kept.",
+        "win": "Result: won.",
+        "loss": "Result: lost.",
+        "draw": "Result: draw."
+      }
     }
   },
   "gift": {

@@ -1,23 +1,25 @@
 // The Znajomi in the Społeczność (src/server/community.js): the Upominki
-// waiting to be collected, the invitations to accept, the friends with a
-// Wymiana to propose (trade.js) and today's Upominek to send to each, a
-// name to invite, the characters the System suggests to invite and the
-// invitations sent. The friends stand by their
+// waiting to be collected, the invitations to accept, the Pojedynki
+// towarzyskie where they are on (1586, src/server/friend-duels.js), the
+// friends with a Wymiana to propose (trade.js), today's Upominek to send
+// and a duel to challenge to, a name to invite, the characters the System
+// suggests to invite and the invitations sent. The friends stand by their
 // level, the highest first, each with when it was last online (the author,
 // 10.11.2026: „Sortowanie listy znajomych po poziomach oraz wskazywanie u
 // każdego kiedy ostatnio był online.”). A tap on a name shows that
 // character (profile.js), where a friendship also ends.
 
+import { createArena } from '../arena.js';
 import { friendsSeen } from '../chat-news.js';
 import { fill, h, icon } from '../dom.js';
-import { countOf, formatNumber } from '../format.js';
+import { countOf, dateTimeFormat, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { lastSeen } from '../last-seen.js';
 import { openProfile } from '../profile.js';
 import { playSound } from '../sound.js';
 import { call, serverNow, state, walletEntries } from '../state.js';
-import { framedName, guildTag, howItWorks, toast, withButton } from '../ui.js';
+import { afterSheet, foldPart, framedName, guildTag, howItWorks, openSheet, toast, withButton } from '../ui.js';
 import { proposeTrade } from './trade.js';
 
 const resourceName = (id) => walletEntries().find((entry) => entry.id === id)?.name ?? id;
@@ -26,6 +28,9 @@ const resourceName = (id) => walletEntries().find((entry) => entry.id === id)?.n
 const STATUS = { online: 'online', busy: 'zajęty, teraz bez wymiany', offline: 'offline' };
 // When a friend was last online (last-seen.js), in the page's language.
 const SEEN = { now: 'teraz', minutes: '{count} min temu', hours: '{count} godz. temu', yesterday: 'wczoraj', days: '{count} dni temu' };
+
+// A text of the data with its {…} filled.
+const say = (text, values = {}) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
 
 // A character's last time online, beside its level: "teraz" while online,
 // else how long ago; nothing for one never seen. Also beside the Gildia's
@@ -60,6 +65,9 @@ export function mountFriends(container) {
   let suggestedAsked = false;
   let suggestedError = null;
   let gone = false;
+  // A duel played back now (arena.js), stopped once its sheet closes or
+  // the Znajomi go.
+  let watching = null;
   const body = h('div', { class: 'friends' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
 
   // The line to invite a character by its name stays as typed between the
@@ -106,7 +114,7 @@ export function mountFriends(container) {
         show(view);
       });
     }
-    fill(body, giftsCard(), incomingCard(), friendsCard(), inviteCard(), suggestionsCard(), referralCard(), outgoingCard());
+    fill(body, giftsCard(), incomingCard(), duelsCard(), friendsCard(), inviteCard(), suggestionsCard(), referralCard(), outgoingCard());
   }
 
   // Whether the friends and the invitations sent fill the list: then the
@@ -204,6 +212,161 @@ export function mountFriends(container) {
     toast(t('Odebrano {gifts}: {reward}.', { gifts: countOf(answer.reward.count, 'upominek', 'upominki', 'upominków'), reward: giftText(answer.reward) }));
   }
 
+  // The Pojedynki towarzyskie (1586): open where the server gives the
+  // Znajomi their duels (friend-duels.js), from the Arena's level.
+  const duelsOpen = () => Boolean(view.duels) && state.character.level >= view.duels.unlockLevel;
+  const duelWords = () => state.content.community.duels.texts;
+
+  // A duel's action answered with the duels anew, its words in a toast.
+  const duelAct = (path, data) => async () => {
+    const answer = await call('POST', path, data);
+    show({ ...view, duels: answer.duels });
+    if (answer.text) toast(answer.text);
+  };
+
+  // A friend's „Pojedynek”, a challenge to a duel, while the friend is of
+  // the Arena's level too and no challenge waits between the two:
+  // „Wyzwano” while the character's own waits, and „Odpowiedz” while the
+  // friend's waits, which leads to it in the card Pojedynki towarzyskie
+  // above, on its „Przyjmij”.
+  function duelButton(person) {
+    if (!duelsOpen() || person.level < view.duels.unlockLevel) return null;
+    const words = duelWords();
+    const same = (one) => one.characterId === person.characterId;
+    const waiting = view.duels.incoming.find(same);
+    if (waiting)
+      return h(
+        'button',
+        {
+          type: 'button',
+          class: 'button button--world button--small friend-gift',
+          'aria-label': say(words.answerLabel, { name: person.name }),
+          onClick: () => {
+            const row = container.querySelector(`.friend-duel[data-duel="${waiting.id}"]`);
+            if (!row) return;
+            row.scrollIntoView({ block: 'center' });
+            row.querySelector('.friend-actions button')?.focus({ preventScroll: true });
+          },
+        },
+        icon('swords', { size: 16 }),
+        words.answer,
+      );
+    if (view.duels.outgoing.some(same)) return h('span', { class: 'friend-sent' }, icon('swords', { size: 16 }), words.challengedTag);
+    return h(
+      'button',
+      {
+        type: 'button',
+        class: 'button button--world button--small friend-gift',
+        'aria-label': say(words.challengeLabel, { name: person.name }),
+        onClick: (event) => withButton(event.currentTarget, duelAct('/api/friends/duel', { id: person.characterId })),
+      },
+      icon('swords', { size: 16 }),
+      words.challenge,
+    );
+  }
+
+  // A duel played back in a sheet under its title and result, on the
+  // Arena's sand (as pvp-arena.js plays a fight), from the side of the one
+  // who watches: its character among the allies at the bottom.
+  function playDuel(duel) {
+    const words = duelWords();
+    const playback = createArena(duel.fight, { autoplay: 'now', board: state.content.community.duels.fightBoard });
+    watching = playback;
+    openSheet(h('h2', { class: 'sheet-title', text: say(words.watchTitle, { name: duel.name }) }), h('p', { class: 'pvp-arena-result', text: say(words[duel.result], { name: duel.name }) }), playback.element);
+    afterSheet(() => {
+      playback.stop();
+      if (watching === playback) watching = null;
+    });
+  }
+
+  // A challenge accepted: the duel is fought at once on the server and
+  // played back here.
+  async function acceptDuel(one) {
+    const answer = await call('POST', '/api/friends/duel/accept', { id: one.id });
+    show({ ...view, duels: answer.duels });
+    if (!gone) playDuel(answer.duel);
+  }
+
+  // A duel fought, its log fetched at the tap.
+  async function watchDuel(one) {
+    const answer = await call('GET', `/api/friends/duels/${one.id}`);
+    if (!gone) playDuel(answer.duel);
+  }
+
+  // The card Pojedynki towarzyskie, only while something is in it: the
+  // challenges waiting for the character's answer, each with „Przyjmij”
+  // and „Odrzuć”; its own waiting for a friend's, with „Wycofaj”; and its
+  // last duels, folded under their title, each with its result, when it
+  // was fought, „Nowy” while not seen and „Obejrzyj walkę”. A friend's
+  // „Pojedynek” in the list under it starts one.
+  function duelsCard() {
+    if (!duelsOpen()) return null;
+    const { incoming, outgoing, recent, hours, keepDays } = view.duels;
+    if (incoming.length + outgoing.length + recent.length === 0) return null;
+    const words = duelWords();
+    const time = (at) => dateTimeFormat.format(new Date(at));
+    const badges = { win: t('Wygrana'), loss: t('Przegrana'), draw: t('Remis') };
+    const fresh = recent.filter((one) => one.fresh).length;
+    const waiting = (list, line, actions) =>
+      list.length > 0 &&
+      h(
+        'ul',
+        { class: 'friends-list' },
+        list.map((one) =>
+          h(
+            'li',
+            { class: 'friend friend-duel', 'data-duel': one.id },
+            h('div', { class: 'friend-duel-text' }, who(one), h('p', { class: 'friend-duel-line', text: say(line, { time: time(one.until) }) })),
+            h('div', { class: 'friend-actions' }, actions(one)),
+          ),
+        ),
+      );
+    const result = (one) =>
+      h(
+        'li',
+        { class: 'friend friend-duel' },
+        h(
+          'div',
+          { class: 'friend-duel-text' },
+          who(one),
+          h(
+            'p',
+            { class: 'friend-duel-line' },
+            h('span', { class: `pvp-arena-badge pvp-arena-badge--${one.result} friend-duel-badge`, text: badges[one.result] }),
+            one.fresh && h('span', { class: 'pvp-arena-new', text: words.fresh }),
+            time(one.at),
+          ),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'button button--world button--small pvp-arena-watch',
+            'aria-label': `${t('Obejrzyj walkę')}: ${one.name}`,
+            onClick: (event) => withButton(event.currentTarget, () => watchDuel(one)),
+          },
+          icon('eye', { size: 16 }),
+          h('span', { text: t('Obejrzyj walkę') }),
+        ),
+      );
+    return h(
+      'section',
+      { class: 'card friends-duels', 'aria-labelledby': 'friends-duels-title' },
+      h('h2', { class: 'card-title', id: 'friends-duels-title' }, icon('swords', { size: 22 }), words.title),
+      howItWorks(
+        null,
+        words.how.map((line) => say(line, { hours, days: keepDays })),
+      ),
+      waiting(incoming, words.incoming, (one) => [button(t('Przyjmij'), () => acceptDuel(one), 'system'), button(t('Odrzuć'), duelAct('/api/friends/duel/decline', { id: one.id }))]),
+      waiting(outgoing, words.outgoing, (one) => button(words.withdraw, duelAct('/api/friends/duel/decline', { id: one.id }))),
+      recent.length > 0 &&
+        foldPart(
+          { key: 'friend-duels', title: `${words.recent} (${recent.length})`, open: true, force: fresh > 0, dot: fresh > 0, className: 'friends-duels-recent' },
+          h('ul', { class: 'friends-list' }, recent.map(result)),
+        ),
+    );
+  }
+
   function incomingCard() {
     if (view.incoming.length === 0) return null;
     return h(
@@ -242,7 +405,7 @@ export function mountFriends(container) {
           })
         : h(
             'ul',
-            { class: 'friends-list' },
+            { class: duelsOpen() ? 'friends-list friends-list--duels' : 'friends-list' },
             view.friends.map((person) =>
               h(
                 'li',
@@ -275,6 +438,7 @@ export function mountFriends(container) {
                         icon('gift', { size: 16 }),
                         t('Wyślij'),
                       ),
+                  duelButton(person),
                 ),
               ),
             ),
@@ -457,6 +621,7 @@ export function mountFriends(container) {
     unmount() {
       gone = true;
       clearInterval(refresh);
+      watching?.stop();
     },
   };
 }

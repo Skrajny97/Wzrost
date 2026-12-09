@@ -14372,6 +14372,94 @@ button.farm-plot {
   background: #d9534f;
 }
 
+/* Pojedynki towarzyskie (1586, screens/friends.js): the card's title with
+   its swords, the challenges waiting with the line under the name and
+   their buttons, and the last duels folded, each with its result's badge
+   (the Arena's, pvp-arena.js), when it was and „Obejrzyj walkę”. */
+.friends-duels .card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.friends-duels .card-title svg {
+  color: var(--danger, #f08a7a);
+}
+
+.friend-duel-text {
+  flex: 1 1 240px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.friend-duel-line {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* A duel's result at the start of the line under the name, before when it
+   was fought, so the name keeps the row's width. */
+.friend-duel-line .friend-duel-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.friend-duel .pvp-arena-watch {
+  flex: none;
+  align-self: center;
+}
+
+.friends-duels-recent .friends-list {
+  margin-top: 6px;
+}
+
+/* With the Pojedynki towarzyskie open a friend has three buttons
+   („Wymiana”, „Wyślij”, „Pojedynek”): on a phone they share one row in
+   three equal columns, each its icon over its word, instead of the third
+   going down to a row of its own. */
+@media (max-width: 479px) {
+  .friends-list--duels .friend-actions {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .friends-list--duels .friend-actions > .friend-gift,
+  .friends-list--duels .friend-actions > .friend-sent {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+}
+
+/* On wider screens the three keep their columns from friend to friend,
+   each as wide as the others, whatever stands third („Pojedynek”,
+   „Odpowiedz”, „Wyzwano”, or nothing beside a friend below the Arena's
+   level). */
+@media (min-width: 480px) {
+  .friends-list--duels .friend-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 26em);
+  }
+
+  .friends-list--duels .friend-actions > .friend-gift,
+  .friends-list--duels .friend-actions > .friend-sent {
+    justify-content: center;
+    min-width: 0;
+  }
+}
+
 /* The tabs on the right edge of the game (online.js; at the main column's
    edge on a computer, beside the chat), one under another: the players
    online and, while the round chat button is hidden, the way back to it

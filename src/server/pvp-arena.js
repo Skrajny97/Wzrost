@@ -315,8 +315,9 @@ export async function getArena(context) {
 }
 
 // The fighter of a character as it is saved: its stats, gear, skills and
-// evolution (arenaDuel takes nothing else).
-const fighterOf = (player) => ({ character: engineCharacter(player.row), equipped: equippedItems(player), name: player.row.name });
+// evolution (arenaDuel takes nothing else); also the Pojedynki towarzyskie's
+// (friend-duels.js).
+export const fighterOf = (player) => ({ character: engineCharacter(player.row), equipped: equippedItems(player), name: player.row.name });
 
 // POST /api/settlement/arena/fight { rivalId }: one of today's fights with
 // one of the rivals offered. The duel and both ratings' moves (the

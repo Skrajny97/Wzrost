@@ -1,5 +1,5 @@
 {
-  "$comment": "Społeczność (src/server/community.js, screens/community.js). sections: the parts of its drop-down list, in their order (the Czat is not one of them since 0.2.40, the author: „tylko z zakładki”; it opens from the round chat button over the game, src/client/chat-bubble.js, and on a computer stands in the side column); soon marks one that is not open yet („Wkrótce”). ranking.page: how many characters a page of the Ranking postaci shows, and guilds a page of the guilds' Ranking (the author, 10.11.2026: „Ranking max 50 postaci + przewijanie listy na dalsze pozycje strona po stronie”); also the most a request may ask for. friends.max: the most Znajomi a character may have, and the most invitations it may have waiting. friends.suggestions: the card „Propozycje Systemu” in the Znajomi (1455, the author 3.12.2026: „Dodaj funkcje proponowania losowych osób z gry przez System w liście znajomych”; src/server/community.js friendSuggestions): count characters drawn at random, each time the Znajomi open and at „Inne propozycje”, among those a player plays now whose account had the game open within activeDays days, with the Społeczność open, of another account, neither friends nor invited either way, neither hidden by the other in the chat and with a free place on their list; none while the character's own friends and invitations fill its list. texts: the card's words (title; intro, the System's line over the characters; invited, the button of one invited; more, the button for a new set; none, when the System finds nobody). gift: the daily Upominek to a friend (one a day to each, by the Warsaw day). The receiver collects at most claimsPerDay a day, so as many Time Points too; one not collected waits keepDays days. Each gives timePoints Time Points and, at random, gold (goldChance) or one resource, more with the receiver's level, but no higher than the sender's own while the sender is below trade.minLevel (giftLevel in src/engine/gifts.js; the author's 834 A, 12.11.2026): base + perLevel × level, rounded. trade: the Wymiana (src/server/trades.js). A player is online when the game asked the server within onlineSeconds; a proposal waits proposalSeconds for its answer and a trade idleMinutes for its next change; after rejectionsInRow proposals to one player turned down in a row the next waits pauseMinutes; an offer holds at most maxItems items from the bag. Both characters trade from character level minLevel (the author, 11.11.2026: „Wymiana od 20 levelu postaci”, so the gold and finds of new accounts' gift codes do not go at once to another account).",
+  "$comment": "Społeczność (src/server/community.js, screens/community.js). sections: the parts of its drop-down list, in their order (the Czat is not one of them since 0.2.40, the author: „tylko z zakładki”; it opens from the round chat button over the game, src/client/chat-bubble.js, and on a computer stands in the side column); soon marks one that is not open yet („Wkrótce”). ranking.page: how many characters a page of the Ranking postaci shows, and guilds a page of the guilds' Ranking (the author, 10.11.2026: „Ranking max 50 postaci + przewijanie listy na dalsze pozycje strona po stronie”); also the most a request may ask for. friends.max: the most Znajomi a character may have, and the most invitations it may have waiting. friends.suggestions: the card „Propozycje Systemu” in the Znajomi (1455, the author 3.12.2026: „Dodaj funkcje proponowania losowych osób z gry przez System w liście znajomych”; src/server/community.js friendSuggestions): count characters drawn at random, each time the Znajomi open and at „Inne propozycje”, among those a player plays now whose account had the game open within activeDays days, with the Społeczność open, of another account, neither friends nor invited either way, neither hidden by the other in the chat and with a free place on their list; none while the character's own friends and invitations fill its list. texts: the card's words (title; intro, the System's line over the characters; invited, the button of one invited; more, the button for a new set; none, when the System finds nobody). friends.duels: the Pojedynki towarzyskie (1586; src/server/friend-duels.js), a duel with a friend just for fun by the Arena's rules, which both sides accept: a challenge waits hours hours for its answer, a duel fought is kept keepDays days to watch, and the card shows the last shown of them; fightBoard: the board under a duel's playback (src/client/art/boards, the Arena's sand); texts: the card's words (title; how, its lines under „Jak to działa?”; challenge, challengeLabel, challengedTag: a friend's button, its words for a screen reader and the mark of one challenged; answer, answerLabel: the button of a friend whose challenge waits, which leads to it in the card, and its words for a screen reader; incoming, after the challenger's name; outgoing, under the name of a friend challenged; withdraw, the button taking a challenge back; recent, the duels fought; fresh, the mark of a result not seen yet; watchTitle, over a playback; challenged, declined, withdrawn: the words after a challenge sent, declined and taken back; waiting, theyChallenged, notFriend, locked, friendLocked, gone, noFight: why a challenge or a playback is refused; win, loss, draw: a duel's result, from the side of the one who reads it). gift: the daily Upominek to a friend (one a day to each, by the Warsaw day). The receiver collects at most claimsPerDay a day, so as many Time Points too; one not collected waits keepDays days. Each gives timePoints Time Points and, at random, gold (goldChance) or one resource, more with the receiver's level, but no higher than the sender's own while the sender is below trade.minLevel (giftLevel in src/engine/gifts.js; the author's 834 A, 12.11.2026): base + perLevel × level, rounded. trade: the Wymiana (src/server/trades.js). A player is online when the game asked the server within onlineSeconds; a proposal waits proposalSeconds for its answer and a trade idleMinutes for its next change; after rejectionsInRow proposals to one player turned down in a row the next waits pauseMinutes; an offer holds at most maxItems items from the bag. Both characters trade from character level minLevel (the author, 11.11.2026: „Wymiana od 20 levelu postaci”, so the gold and finds of new accounts' gift codes do not go at once to another account).",
   "sections": [
     { "id": "friends", "name": "Znajomi" },
     { "id": "ranking", "name": "Ranking" },
@@ -19,6 +19,45 @@
         "invited": "Zaproszono",
         "more": "Inne propozycje",
         "none": "System nikogo teraz nie znalazł. Zajrzyj tu później."
+      }
+    },
+    "duels": {
+      "hours": 24,
+      "keepDays": 14,
+      "shown": 10,
+      "fightBoard": "arena-board",
+      "texts": {
+        "title": "Pojedynki towarzyskie",
+        "how": [
+          "Wyzwij znajomego przyciskiem „Pojedynek” przy jego imieniu. Wyzwanie czeka na odpowiedź {hours} godz.",
+          "Gdy znajomy przyjmie wyzwanie, walka odbywa się od razu i idzie jak na Arenie. Walczycie postaciami takimi, jakie są w tej chwili: z ich statystykami, ekwipunkiem i umiejętnościami.",
+          "To walka dla zabawy: nic nie zyskujesz i nic nie tracisz. Nie ma nagród, a Twoja Ocena na Arenie się nie zmienia.",
+          "Stoczone pojedynki możesz obejrzeć jeszcze przez {days} dni."
+        ],
+        "challenge": "Pojedynek",
+        "challengeLabel": "Wyzwij na pojedynek: {name}",
+        "challengedTag": "Wyzwano",
+        "answer": "Odpowiedz",
+        "answerLabel": "Odpowiedz na wyzwanie: {name}",
+        "incoming": "wyzywa Cię na pojedynek. Wyzwanie czeka do {time}.",
+        "outgoing": "Twoje wyzwanie czeka na odpowiedź do {time}.",
+        "withdraw": "Wycofaj",
+        "recent": "Ostatnie pojedynki",
+        "fresh": "Nowy",
+        "watchTitle": "Pojedynek z postacią {name}",
+        "challenged": "Wyzwano postać {name} na pojedynek. Walka odbędzie się, gdy ta postać przyjmie wyzwanie (ma na to {hours} godz.).",
+        "declined": "Wyzwanie od postaci {name} odrzucone.",
+        "withdrawn": "Wyzwanie do postaci {name} wycofane.",
+        "waiting": "Wyzwanie między Tobą a postacią {name} już czeka na odpowiedź.",
+        "theyChallenged": "Postać {name} już wyzwała Cię na pojedynek. Przyjmij wyzwanie w karcie „Pojedynki towarzyskie”.",
+        "notFriend": "Tej postaci nie ma wśród Twoich znajomych.",
+        "locked": "Pojedynki towarzyskie odblokujesz na poziomie postaci {level}.",
+        "friendLocked": "Postać {name} może walczyć w pojedynkach od poziomu postaci {level}.",
+        "gone": "To wyzwanie już nie czeka.",
+        "noFight": "Tej walki już nie ma.",
+        "win": "Wynik: wygrana.",
+        "loss": "Wynik: przegrana.",
+        "draw": "Wynik: remis."
       }
     }
   },

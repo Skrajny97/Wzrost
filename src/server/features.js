@@ -49,6 +49,7 @@ let cards = false;
 let winterTest = false;
 let andrzejkiTest = false;
 let conquest = false;
+let friendDuels = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -77,6 +78,7 @@ export function readFeatures(env) {
   winterTest = env.WINTER === 'test';
   andrzejkiTest = env.ANDRZEJKI === 'test';
   conquest = env.CONQUEST === 'on';
+  friendDuels = env.FRIEND_DUELS === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -187,6 +189,13 @@ export const andrzejkiTestOn = () => andrzejkiTest;
 // asks for it), nothing of it shows: not its part of the Namiot Wojenny nor
 // its routes, which answer "not found".
 export const conquestOn = () => conquest;
+// The Pojedynki towarzyskie in the Znajomi (1586; friend-duels.js), where
+// FRIEND_DUELS is "on" and the Arena too, whose rules they fight by: only in
+// local work (npm run dev) while the author rates the mock-ups. Off (the
+// game and the tests, unless one asks for it), nothing of them shows: not
+// the button beside a friend, their cards nor the routes, which answer
+// "not found".
+export const friendDuelsOn = () => arena && friendDuels;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.

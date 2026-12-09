@@ -54,6 +54,51 @@
               }
             }
           }
+        },
+        "duels": {
+          "description": "Pojedynki towarzyskie w Znajomych (1586): ile godzin czeka wyzwanie, ile dni trzyma się stoczony pojedynek, ile ostatnich pojedynków pokazuje karta, plansza powtórki i słowa karty.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hours", "keepDays", "shown", "fightBoard", "texts"],
+          "properties": {
+            "hours": { "type": "integer", "minimum": 1 },
+            "keepDays": { "type": "integer", "minimum": 1 },
+            "shown": { "type": "integer", "minimum": 1, "maximum": 50 },
+            "fightBoard": { "type": "string", "minLength": 1 },
+            "texts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["title", "how", "challenge", "challengeLabel", "challengedTag", "answer", "answerLabel", "incoming", "outgoing", "withdraw", "recent", "fresh", "watchTitle", "challenged", "declined", "withdrawn", "waiting", "theyChallenged", "notFriend", "locked", "friendLocked", "gone", "noFight", "win", "loss", "draw"],
+              "properties": {
+                "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+                "title": { "type": "string", "minLength": 1 },
+                "challenge": { "type": "string", "minLength": 1 },
+                "challengeLabel": { "type": "string", "minLength": 1 },
+                "challengedTag": { "type": "string", "minLength": 1 },
+                "answer": { "type": "string", "minLength": 1 },
+                "answerLabel": { "type": "string", "minLength": 1 },
+                "incoming": { "type": "string", "minLength": 1 },
+                "outgoing": { "type": "string", "minLength": 1 },
+                "withdraw": { "type": "string", "minLength": 1 },
+                "recent": { "type": "string", "minLength": 1 },
+                "fresh": { "type": "string", "minLength": 1 },
+                "watchTitle": { "type": "string", "minLength": 1 },
+                "challenged": { "type": "string", "minLength": 1 },
+                "declined": { "type": "string", "minLength": 1 },
+                "withdrawn": { "type": "string", "minLength": 1 },
+                "waiting": { "type": "string", "minLength": 1 },
+                "theyChallenged": { "type": "string", "minLength": 1 },
+                "notFriend": { "type": "string", "minLength": 1 },
+                "locked": { "type": "string", "minLength": 1 },
+                "friendLocked": { "type": "string", "minLength": 1 },
+                "gone": { "type": "string", "minLength": 1 },
+                "noFight": { "type": "string", "minLength": 1 },
+                "win": { "type": "string", "minLength": 1 },
+                "loss": { "type": "string", "minLength": 1 },
+                "draw": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
         }
       }
     },

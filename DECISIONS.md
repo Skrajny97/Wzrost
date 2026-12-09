@@ -3384,6 +3384,24 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Pojedynki towarzyskie (makiety 1586, 9.12.2026)
+
+Pomysł gracza, który autor przekazał 8.12.2026: wyzwać znajomego na pojedynek dla zabawy, bez nagród i rankingu, a walka odbywa się dopiero, gdy obie strony się zgodzą. Autor: „o w sumie”. Makiety czekają na ocenę jako 1586 i do gry wejdą dopiero po akceptacji. Do tego czasu wszystko jest za flagą `FRIEND_DUELS` (`src/server/features.js`), włączoną tylko w `npm run dev` i w testach, które jej potrzebują. Brakujące szczegóły rozstrzygnięte najprościej:
+
+1. **Wyzwanie.** W liście znajomych każdy znajomy od poziomu Areny (dziś 25.) ma przycisk „Pojedynek”, jeśli wyzywający też ma ten poziom. Między dwiema postaciami czeka najwyżej jedno wyzwanie, w jedną albo w drugą stronę. Po wysłaniu przycisk zmienia się w napis „Wyzwano”. Przy znajomym, który wyzwał Ciebie, jest „Odpowiedz”: przewija do jego wyzwania w karcie, na „Przyjmij”.
+2. **Odpowiedź.** Wyzwanie czeka 24 godziny (`hours`). Wyzwany je przyjmuje („Przyjmij”) albo odrzuca („Odrzuć”), a wyzywający może je wycofać („Wycofaj”). Po 24 godzinach wyzwanie znika samo.
+3. **Walka.** Gdy znajomy przyjmie wyzwanie, walka odbywa się od razu według zasad Areny (`arenaDuel`: to samo tempo i ten sam sędzia), postaciami takimi, jakie są w tej chwili: z ich statystykami, ekwipunkiem i umiejętnościami. Wyzywający atakuje, a przyjmujący się broni, jak na Arenie.
+4. **Dla zabawy.** Nic nie zyskujesz i nic nie tracisz: nie ma nagród ani osiągnięć, Ocena na Arenie się nie zmienia, a postacie nie tracą HP, mikstur ani dziennych walk Areny.
+5. **Karta „Pojedynki towarzyskie”** stoi w Znajomych nad listą znajomych, tylko gdy ma co pokazać: wyzwania do przyjęcia, własne wyzwania czekające na odpowiedź i ostatnie pojedynki. Ostatnie pojedynki (najwyżej 10, z ostatnich 14 dni) są pod tytułem, który się zwija. Każdy ma wynik, datę i „Obejrzyj walkę”: walka odtwarza się na piasku Areny, z perspektywy tego, kto ogląda. Pod „Jak to działa?” są cztery zdania zasad.
+6. **Kropki.** Kropka przy „Społeczność” i „Znajomi” świeci, gdy czeka wyzwanie do przyjęcia albo wynik, którego wyzywający jeszcze nie widział (czytnik ekranu mówi przy niej „wyzwanie na pojedynek czeka”). Taki wynik ma w karcie znaczek „Nowy”, jeden raz.
+7. **Pojedynek jest trzymany 14 dni** (`keepDays`), potem nie da się go obejrzeć. Tabela `friend_duels` (migracja 0196).
+8. **Telefon i komputer.** Na telefonie trzy przyciski znajomego („Wymiana”, „Wyślij”, „Pojedynek”) stoją w jednym wierszu, ikona nad słowem, żeby „Pojedynek” nie spadał do osobnego wiersza. Na szerszym ekranie stoją w trzech równych kolumnach, takich samych u każdego znajomego, więc „Odpowiedz”, „Wyzwano” albo brak trzeciego przycisku nie przesuwa wiersza. Wynik pojedynku stoi na początku linijki z datą, więc długie imię ma całą szerokość.
+9. **Pliki:**
+   - `src/server/friend-duels.js`, `migrations/0196_friend_duels.sql`, flaga w `src/server/features.js`, trasy w `src/server/index.js`;
+   - `src/client/screens/friends.js`, `src/client/chat-news.js`, `src/client/styles.css`;
+   - `data/community.json` (`friends.duels`, z angielską wersją i schematem);
+   - test `test/friend-duels.test.js`, zrzuty `tools/friend-duels-shots.cjs`.
+
 ## Jedna Odporność na magię (#193; 9.12.2026, od 0.6.71)
 
 Gracz (poz. 272) zapytał na czacie: „A jest jakiś pancerz od magicznych ataków?”. Autor 8.12.2026: „Zbyt często jestem o to pytany - albo zbijamy odporności na żywioły w jedną odporność na magię albo ją dodajemy. Tak, wiem - to duża rzecz w kodzie i liczbowo i w calym systemie, zajmie to trochę (stwory też powinny to mieć) / wydaje się że łatwiej będzie te cechy zbić w jedną”. Osiem odporności na żywioły to teraz jedna „Odporność na magię”, u postaci, towarzyszy i stworów.
