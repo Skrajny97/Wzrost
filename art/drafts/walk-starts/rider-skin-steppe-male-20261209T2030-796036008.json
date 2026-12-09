@@ -1,0 +1,19 @@
+{
+  "id": "rider-skin-steppe-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young archer of the reference picture riding: the same face, the same short dark hair under the same tall pointed red cap with a thick brown fur brim, the same long crimson kaftan with gold embroidered trims, the same gold lamellar armour over the chest, the same turquoise sash at the waist, a red leather boot, the same tall wooden bow strapped upright on the back behind the shoulder next to the gold quiver of arrows, the whole bow above the waist and behind the body, never in front of the legs, nothing in the hands but the reins; sitting astride, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right, the kaftan falling over the upper leg but the lower leg and the boot showing below it; the far leg completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the cap to the sole of the boot inside the picture with room around it; nothing under the rider: no horse, no saddle, no saddle cloth and no stirrup; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/steppe-male.png",
+      "usage": "the character's look: this same man, his face, red fur-brimmed cap, crimson kaftan with gold trims, gold lamellar armour, turquoise sash, bow, quiver and colours, drawn the same way; not his standing pose and not the bow in his hand"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
