@@ -1,0 +1,15 @@
+{
+  "id": "mossling-trot",
+  "payload": {
+    "first_frame": "art/references/pets/mossling-trot.png",
+    "action": "waddling at a steady pace in place, seen from the side and facing right, the two little twig legs stepping in a smooth seamless walk loop, the round moss body bobbing slightly, the small dark eye open and the same in every frame, the green leaf on top lying in the same place in every frame and only swaying a little, the tiny twig fingers keeping their shape",
+    "frame_count": 8,
+    "seed": 2079222733,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "frames": 9
+}

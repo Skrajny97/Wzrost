@@ -1,0 +1,15 @@
+{
+  "id": "dormouse-trot",
+  "payload": {
+    "first_frame": "art/references/pets/dormouse-trot.png",
+    "action": "scurrying at a steady pace in place, seen from the side and facing right, the four little legs moving in a smooth seamless running loop, the bushy tail streaming out behind and swaying gently, the head steady, the face, the big black eye with its dark ring and the whiskers the same in every frame, the grey body solid in every frame",
+    "frame_count": 8,
+    "seed": 211406747,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "frames": 9
+}
