@@ -70,7 +70,21 @@ for (const version of [null, '2025-03-31.preview', '2024-09-30.acacia']) {
     console.log(`  - type ${place.type}, status ${place.status}${place.status_details ? ` (${clean(JSON.stringify(place.status_details))})` : ''}, payload ${place.event_payload}, livemode ${place.livemode}`);
     console.log(`    events from: ${list(place.events_from)}, snapshot version ${place.snapshot_api_version ?? '-'}`);
     console.log(`    events: ${list(place.enabled_events)}`);
-    if (place.webhook_endpoint) console.log(`    address: ${where(place.webhook_endpoint.url)}`);
+    // The address and the signing secret are shown only when asked for: the
+    // secret is compared with the game's (STRIPE_WEBHOOK_SECRET), never printed.
+    for (const query of ['include=webhook_endpoint.url&include=webhook_endpoint.signing_secret', 'include[]=webhook_endpoint.url&include[]=webhook_endpoint.signing_secret']) {
+      const one = await ask(`/v2/core/event_destinations/${encodeURIComponent(place.id)}?${query}`, { 'Stripe-Version': version });
+      const point = one.answer?.webhook_endpoint ?? {};
+      if (one.status !== 200 || (!point.url && !point.signing_secret)) {
+        console.log(`    (${query.startsWith('include[]') ? 'include[]' : 'include'}: ${one.status}${one.status !== 200 ? ` ${errorOf(one.answer)}` : ', nothing more'})`);
+        continue;
+      }
+      const game = String(process.env.STRIPE_WEBHOOK_SECRET ?? '').trim();
+      const secret = String(point.signing_secret ?? '');
+      console.log(`    address: ${where(point.url)}`);
+      console.log(`    signing secret: ${!secret ? 'not shown' : !game ? 'the game has none here' : secret === game ? 'the same as the game\'s' : `DIFFERENT from the game's (${secret.length} and ${game.length} characters)`}`);
+      break;
+    }
   }
   if (!(destinations.answer?.data ?? []).length) console.log('  none');
   break;
@@ -93,6 +107,17 @@ for (const event of events.answer?.data ?? []) {
 }
 
 const sessions = await ask('/v1/checkout/sessions?limit=6');
+const paidSession = (sessions.answer?.data ?? []).find((session) => session.payment_status === 'paid');
+if (paidSession) {
+  const mask = (text) => clean(String(text ?? '').replace(/\b(cs|pi|ch|evt|dp)_[A-Za-z0-9_]+/g, '$1_…'));
+  const thin = await ask(`/v2/core/events?object_id=${encodeURIComponent(paidSession.id)}`, { 'Stripe-Version': '2025-03-31.preview' });
+  console.log(`\nGET /v2/core/events of the latest paid session: ${thin.status}`);
+  if (thin.status !== 200) console.log(`  error: ${errorOf(thin.answer)}`);
+  for (const one of thin.answer?.data ?? []) {
+    console.log(`  ${one.created} ${one.type}: object ${one.object}, fields ${Object.keys(one).join(', ')}`);
+    if (one.related_object) console.log(`    related: type ${one.related_object.type}, url ${mask(one.related_object.url)}`);
+  }
+}
 console.log(`\nGET /v1/checkout/sessions: ${sessions.status}`);
 if (sessions.status !== 200) console.log(`  error: ${errorOf(sessions.answer)}`);
 for (const session of sessions.answer?.data ?? []) {

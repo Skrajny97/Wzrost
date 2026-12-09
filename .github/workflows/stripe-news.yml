@@ -1,8 +1,8 @@
 # Why a payment made through Stripe is not credited (tools/stripe-news.mjs):
 # run on a push of the check to the work branch, and again with "Re-run" (or
 # the API's rerun) after the author changes something in Stripe's panel.
-# Only reads; prints Stripe's answers without the key or anyone's data (the
-# repository is public).
+# Only reads; prints Stripe's answers without the keys or anyone's data (the
+# repository is public): the signing secret is only compared with the game's.
 name: Powiadomienia Stripe
 
 on:
@@ -26,4 +26,5 @@ jobs:
       - name: Pytanie do Stripe
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
         run: node tools/stripe-news.mjs
