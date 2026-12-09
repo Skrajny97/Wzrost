@@ -314,6 +314,25 @@ async function stripeCall(env, path, fields, idempotency, fetcher) {
   return { ok: response.ok, answer };
 }
 
+// An object read from Stripe's API (a Checkout Session, a charge, a
+// dispute), or "the gateway does not answer" when Stripe gives none.
+async function stripeRead(env, path, fetcher) {
+  const { key, api } = stripeSettings(env);
+  let response;
+  try {
+    response = await fetcher(`${api}${path}`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(GATEWAY_WAIT_MS) });
+  } catch (error) {
+    console.error(`stripe: no answer reading ${path.split('/').slice(0, 3).join('/')}: ${error?.message ?? error}`);
+    throw gatewayDown();
+  }
+  const answer = await response.json().catch(() => null);
+  if (!response.ok || !answer || typeof answer !== 'object') {
+    console.error(`stripe: ${path.split('/').slice(0, 3).join('/')} not read (${response.status}): ${stripeError(answer)}`);
+    throw gatewayDown();
+  }
+  return answer;
+}
+
 // The words of Stripe's error, for the log.
 const stripeError = (answer) => String(answer?.error?.message ?? answer?.error?.code ?? 'an answer without its page').slice(0, 200);
 
@@ -324,6 +343,15 @@ const stripeError = (answer) => String(answer?.error?.message ?? answer?.error?.
 // payment's number (the PaymentIntent, the purchase's provider_ref once paid).
 // A part of a payment given back is the author's own doing, in Stripe's
 // panel: the purchase keeps its points.
+const STRIPE_EVENTS = new Set([
+  'checkout.session.completed',
+  'checkout.session.async_payment_succeeded',
+  'checkout.session.async_payment_failed',
+  'checkout.session.expired',
+  'charge.refunded',
+  'charge.dispute.created',
+]);
+
 function stripeNotice(event) {
   const object = event?.data?.object;
   if (typeof event?.type !== 'string' || !object || typeof object !== 'object') throw unreadable();
@@ -348,6 +376,26 @@ function stripeNotice(event) {
     default:
       return null;
   }
+}
+
+// A thin event: what an event destination sends when its payload is "thin"
+// (the author's sends them so since 9.12.2026; Stripe's "Event
+// destinations"): the event's type, the v1 one with "v1." before it, and
+// the number of the object it is about, without the object. Signed as any
+// other. The object is read from Stripe at once, and the event taken as the
+// same one with the whole object, as it is now. Any other (Stripe's ping of
+// the address, v2's own events) changes nothing.
+const THIN_OBJECTS = { 'checkout.session': '/checkout/sessions', charge: '/charges', dispute: '/disputes' };
+
+async function thinNotice(env, event, fetcher) {
+  const type = typeof event.type === 'string' && event.type.startsWith('v1.') ? event.type.slice(3) : '';
+  if (!STRIPE_EVENTS.has(type)) return null;
+  const related = event.related_object;
+  const path = THIN_OBJECTS[related?.type];
+  const id = String(related?.id ?? '');
+  if (!path || !/^[A-Za-z0-9_]{1,255}$/.test(id)) throw unreadable();
+  const object = await stripeRead(env, `${path}/${id}`, fetcher);
+  return stripeNotice({ type, data: { object } });
 }
 
 export const stripeGateway = {
@@ -406,8 +454,10 @@ export const stripeGateway = {
 
   // An event: its signature (any of the v1 ones, as Stripe signs with the
   // old secret too while it is changed) over its time and its body as they
-  // came, and its time within the tolerance of the server's (`now`).
-  async verify(request, env, now) {
+  // came, and its time within the tolerance of the server's (`now`); a
+  // snapshot event (the whole object in it) or a thin one (its object read
+  // from Stripe, thinNotice), whichever the address in Stripe's panel gets.
+  async verify(request, env, now, fetcher = fetch) {
     const { secret } = stripeSettings(env);
     const body = await readBody(request, NOTICE_BYTES);
     const parts = (request.headers.get('Stripe-Signature') ?? '').split(',').map((part) => {
@@ -427,7 +477,26 @@ export const stripeGateway = {
     } catch {
       throw unreadable();
     }
+    if (event?.object === 'v2.core.event') return thinNotice(env, event, fetcher);
     return stripeNotice(event);
+  },
+
+  // An order's Checkout Session read from Stripe by the game itself, while
+  // the shop shows the order waiting (payments.js settleWaiting): its payment
+  // is credited even when Stripe's news of it is late or lost. Paid, or
+  // closed unpaid (expired), as the news would say; null while it is still
+  // open, or when Stripe does not answer.
+  async check({ env, ref }, fetcher = fetch) {
+    if (!/^cs_\w+$/.test(String(ref ?? ''))) return null;
+    let session;
+    try {
+      session = await stripeRead(env, `/checkout/sessions/${ref}`, fetcher);
+    } catch {
+      return null;
+    }
+    if (session.status === 'complete' && session.payment_status === 'paid') return stripeNotice({ type: 'checkout.session.completed', data: { object: session } });
+    if (session.status === 'expired') return stripeNotice({ type: 'checkout.session.expired', data: { object: session } });
+    return null;
   },
 
   // A whole payment given back, by its PaymentIntent; the same purchase's

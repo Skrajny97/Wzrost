@@ -7,7 +7,9 @@
 // back, a part of one does not, and a dispute stops the account; an order
 // given up closes its Stripe page too; the way back from Stripe's page; and
 // Stripe's test keys or PAYMENTS_WEB_FOR "authors" keep it for the author's
-// accounts. Stripe is a local server here, at the address the tests give
+// accounts. A thin event (only its object's number) is read as a whole one,
+// its object asked from Stripe; the shop asks Stripe itself about an order
+// still waiting, so a payment whose news is lost is credited too. Stripe is a local server here, at the address the tests give
 // the Worker. The keys are put together at run time, so no text in the code
 // looks like a real one.
 
@@ -26,8 +28,9 @@ const WEBHOOK = ['whsec', 'insight'].join('_');
 // Stripe, played by a local server: the sessions it made, the refunds and
 // the sessions closed, kept for the tests to look at. A session asked again
 // with the same idempotency key is the same one. `refundStatus`: what its
-// refunds answer.
-const stripe = { sessions: [], refunds: [], expired: [], refundStatus: 'succeeded', port: 0 };
+// refunds answer. `objects`: what it answers when an object is read (a
+// thin event's, or an order's session the game asks about), by number.
+const stripe = { sessions: [], refunds: [], expired: [], refundStatus: 'succeeded', objects: new Map(), port: 0 };
 const byKey = new Map();
 const mock = createServer((request, response) => {
   let body = '';
@@ -56,6 +59,11 @@ const mock = createServer((request, response) => {
     if (request.method === 'POST' && expire) {
       stripe.expired.push(expire[1]);
       return send(200, { id: expire[1], status: 'expired' });
+    }
+    const read = /^\/v1\/(checkout\/sessions|charges|disputes)\/([^/]+)$/.exec(path);
+    if (request.method === 'GET' && read) {
+      const found = stripe.objects.get(read[2]);
+      return found ? send(200, found) : send(404, { error: { type: 'invalid_request_error', message: `No such object: '${read[2]}'` } });
     }
     if (request.method === 'POST' && path === '/v1/refunds') {
       stripe.refunds.push(asked);
@@ -86,6 +94,28 @@ const completed = (orderId, more = {}) =>
 const refunded = (payment, more = {}) => event('charge.refunded', { id: 'ch_1', object: 'charge', payment_intent: payment, amount: 609, amount_refunded: 609, refunded: true, currency: 'pln', metadata: {}, ...more });
 const disputed = (payment) => event('charge.dispute.created', { id: 'dp_1', object: 'dispute', payment_intent: payment, charge: 'ch_1', amount: 609, currency: 'pln', metadata: {} });
 const expiredSession = (orderId) => event('checkout.session.expired', { id: `cs_${orderId}`, object: 'checkout.session', metadata: { order_id: orderId }, payment_status: 'unpaid', amount_total: 609, currency: 'pln', payment_intent: null });
+// A thin event, as an event destination whose payload is "thin" sends it:
+// the v1 type with "v1." before it and the number of its object only.
+const thin = (type, objectType, id) => ({
+  id: `evt_${(events += 1)}`,
+  object: 'v2.core.event',
+  type,
+  livemode: true,
+  created: new Date().toISOString(),
+  related_object: { id, type: objectType, url: `/v1/${objectType === 'checkout.session' ? 'checkout/sessions' : `${objectType}s`}/${id}` },
+});
+// A Checkout Session as Stripe answers when it is read: paid, open or closed.
+const sessionNow = (id, orderId, state = 'paid') => ({
+  id,
+  object: 'checkout.session',
+  client_reference_id: orderId,
+  metadata: { order_id: orderId },
+  status: { paid: 'complete', open: 'open', expired: 'expired' }[state],
+  payment_status: state === 'paid' ? 'paid' : 'unpaid',
+  amount_total: 609,
+  currency: 'pln',
+  payment_intent: state === 'paid' ? `pi_${orderId}` : null,
+});
 const signature = (body, secret = WEBHOOK, time = Math.floor(Date.now() / 1000)) => `t=${time},v1=${createHmac('sha256', secret).update(`${time}.${body}`).digest('hex')}`;
 
 describe("Stripe's gateway", () => {
@@ -113,6 +143,20 @@ describe("Stripe's gateway", () => {
     // Another kind of event, or a session not paid yet, changes nothing.
     assert.equal(await stripeGateway.verify(news(event('customer.created', { id: 'cus_1' })), env, Date.now()), null);
     assert.equal(await stripeGateway.verify(news(completed('o-1', { payment_status: 'unpaid' })), env, Date.now()), null);
+  });
+
+  test('reads a thin event: its object read from Stripe as it is now; a ping changes nothing', async () => {
+    const reading = { ...env, STRIPE_API: `http://127.0.0.1:${stripe.port}/v1` };
+    stripe.objects.set('cs_thin_1', sessionNow('cs_thin_1', 'o-9'));
+    assert.deepEqual(await stripeGateway.verify(news(thin('v1.checkout.session.completed', 'checkout.session', 'cs_thin_1')), reading, Date.now()), { orderId: 'o-9', ref: 'pi_o-9', status: 'paid', amount: 609, currency: 'PLN' });
+    stripe.objects.set('ch_thin_1', { id: 'ch_thin_1', object: 'charge', payment_intent: 'pi_o-9', amount: 609, amount_refunded: 609, refunded: true, currency: 'pln', metadata: {} });
+    assert.deepEqual(await stripeGateway.verify(news(thin('v1.charge.refunded', 'charge', 'ch_thin_1')), reading, Date.now()), { orderId: '', ref: 'pi_o-9', status: 'refunded', amount: 609, currency: 'PLN' });
+    const ping = { ...thin('v2.core.event_destination.ping', 'v2.core.event_destination', 'ed_1'), related_object: { id: 'ed_1', type: 'v2.core.event_destination', url: '/v2/core/event_destinations/ed_1' } };
+    assert.equal(await stripeGateway.verify(news(ping), reading, Date.now()), null);
+    // Stripe does not give the object: refused for now, so Stripe sends it again.
+    await assert.rejects(stripeGateway.verify(news(thin('v1.checkout.session.completed', 'checkout.session', 'cs_nieznana')), reading, Date.now()), { status: 502 });
+    // An object of another kind than the event's: unreadable.
+    await assert.rejects(stripeGateway.verify(news(thin('v1.checkout.session.completed', 'customer', 'cus_1')), reading, Date.now()), { status: 400 });
   });
 
   test('refuses an event with another signature or out of its five minutes', async () => {
@@ -200,6 +244,69 @@ describe('payments on the game\'s page, through Stripe', () => {
     assert.equal(await notify(completed('nieznane')), 200);
     assert.equal((await purchase(data.orderId)).status, 'pending');
     assert.deepEqual(await points(), { system_points: 100, system_points_paid: 0 });
+  });
+
+  test("a thin event credits as a whole one; the shop asks Stripe itself about an order waiting", async () => {
+    const first = (await order()).data;
+    const firstSession = stripe.sessions.at(-1).id;
+    stripe.objects.set(firstSession, sessionNow(firstSession, first.orderId));
+    assert.equal(await notify(thin('v1.checkout.session.completed', 'checkout.session', firstSession)), 200);
+    assert.equal((await purchase(first.orderId)).status, 'paid');
+    assert.deepEqual(await points(), { system_points: 350, system_points_paid: 250 });
+    // Its news lost: still open, the order waits; paid, the shop's read
+    // credits it, and the news that comes after changes nothing more.
+    const second = (await order()).data;
+    const secondSession = stripe.sessions.at(-1).id;
+    stripe.objects.set(secondSession, sessionNow(secondSession, second.orderId, 'open'));
+    assert.equal((await call('GET', '/api/payments', { cookie })).data.purchases[0].status, 'pending');
+    stripe.objects.set(secondSession, sessionNow(secondSession, second.orderId));
+    assert.equal((await call('GET', '/api/payments', { cookie })).data.purchases[0].status, 'paid');
+    assert.deepEqual(await points(), { system_points: 600, system_points_paid: 500 });
+    assert.equal(await notify(completed(second.orderId)), 200);
+    assert.equal(await notify(thin('v1.checkout.session.completed', 'checkout.session', secondSession)), 200);
+    assert.deepEqual(await points(), { system_points: 600, system_points_paid: 500 });
+    // Closed unpaid on Stripe's side: the order closes; Stripe not giving
+    // the session: the order keeps waiting.
+    const third = (await order()).data;
+    const thirdSession = stripe.sessions.at(-1).id;
+    stripe.objects.set(thirdSession, sessionNow(thirdSession, third.orderId, 'expired'));
+    const fourth = (await order()).data;
+    const shop = (await call('GET', '/api/payments', { cookie })).data;
+    assert.equal(shop.purchases.find((one) => one.id === third.orderId).status, 'expired');
+    assert.equal(shop.purchases.find((one) => one.id === fourth.orderId).status, 'pending');
+  });
+
+  test('the cron asks Stripe about the orders whose news has not come, and the news taken or refused is noted', async () => {
+    const cron = (at) => server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(at) });
+    const tick = Math.floor(Date.now() / 600000) * 600000 + 5 * 60000;
+    const first = (await order()).data;
+    const firstSession = stripe.sessions.at(-1).id;
+    stripe.objects.set(firstSession, sessionNow(firstSession, first.orderId, 'open'));
+    await cron(tick);
+    assert.equal((await purchase(first.orderId)).status, 'pending');
+    // Paid, its news never coming and the player not back in the shop: the
+    // cron credits it, only at its minute of the ten.
+    stripe.objects.set(firstSession, sessionNow(firstSession, first.orderId));
+    await cron(tick + 60000);
+    assert.equal((await purchase(first.orderId)).status, 'pending');
+    await cron(tick + 600000);
+    assert.equal((await purchase(first.orderId)).status, 'paid');
+    assert.deepEqual(await points(), { system_points: 350, system_points_paid: 250 });
+    // Given up on the page, though Stripe took the money: credited too.
+    const second = (await order()).data;
+    const secondSession = stripe.sessions.at(-1).id;
+    assert.equal((await call('POST', '/api/payments/cancel', { cookie, body: { orderId: second.orderId } })).status, 200);
+    assert.equal((await purchase(second.orderId)).status, 'expired');
+    stripe.objects.set(secondSession, sessionNow(secondSession, second.orderId));
+    await cron(tick + 1200000);
+    assert.equal((await purchase(second.orderId)).status, 'paid');
+    assert.deepEqual(await points(), { system_points: 600, system_points_paid: 500 });
+    const noted = async () =>
+      Object.fromEntries(((await (await db()).prepare("SELECT key, value FROM server_settings WHERE key LIKE 'payment_news_%'").all()).results).map((row) => [row.key, row.value.replace(/^\d+ /, '')]));
+    assert.equal(await notify(completed(first.orderId), { secret: 'another secret' }), 401);
+    assert.equal(await notify(thin('v1.checkout.session.completed', 'checkout.session', firstSession)), 200);
+    assert.deepEqual(await noted(), { payment_news_stripe_refused: 'bad_signature', payment_news_stripe_taken: 'paid' });
+    assert.deepEqual(await points(), { system_points: 600, system_points_paid: 500 });
   });
 
   test('a purchase given back: the points go at once, the money through a refund done now or by its event', async () => {

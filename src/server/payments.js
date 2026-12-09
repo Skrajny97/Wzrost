@@ -4,7 +4,8 @@
 // every route here answers "not found".
 //
 // The server keeps the ledger (purchases): an order is written before any
-// payment, and only the gateway's signed news turns it paid, which adds the
+// payment, and only the gateway's word turns it paid (its signed news, or
+// the server's own question to the gateway, settleWaiting), which adds the
 // pack's points to the character, as bought ones (system_points_paid). The
 // player's phone never says it paid, and the price is the data's, never
 // the request's. Each change of a purchase and of the points goes in one
@@ -198,6 +199,7 @@ export async function getPayments(context) {
   const { session, ways } = await requireBuyer(context);
   const db = context.env.DB;
   await expireOrders(db, session.userId, context.now);
+  await settleWaiting(context.env, db, session.userId, context.now);
   const quarter = quarterAt(context.now, rules);
   const [rows, user, taken] = await Promise.all([
     accountPurchases(db, session.userId),
@@ -393,6 +395,78 @@ async function takeBack(db, row, status, now) {
   return moved.meta.changes === 1;
 }
 
+// An order waiting for its payment asked about at its gateway by the game
+// itself, where the gateway can be asked (Stripe's check): paid there, it is
+// credited (markPaid, once, whatever news of it comes later); its gateway
+// page closed unpaid, it closes too. Not answered, it stays as it is.
+async function settleOrder(env, db, row, now) {
+  const gateway = gatewayOf(env, row.provider);
+  if (!gateway?.check) return;
+  const notice = await gateway.check({ env, ref: row.provider_ref });
+  if (!notice || (notice.orderId && notice.orderId !== row.public_id)) return;
+  if (notice.status === 'paid') await markPaid(db, row, notice, now);
+  else if (notice.status === 'expired') {
+    await db.prepare("UPDATE purchases SET status = 'expired', closed_at = ? WHERE id = ? AND status IN ('pending', 'failed')").bind(now, row.id).run();
+  }
+}
+
+// The account's orders waiting for their payment settled (settleOrder) each
+// time the shop is read, as the shop asks while an order waits: a payment is
+// credited the moment the player is back, even when the gateway's news of it
+// is late or lost (the author's first purchase through Stripe, 9.12.2026,
+// waited, as its news came in a form the game did not read yet). The three
+// newest, made within the hours an order waits.
+async function settleWaiting(env, db, userId, now) {
+  const { results } = await db
+    .prepare("SELECT * FROM purchases WHERE user_id = ? AND status IN ('pending', 'failed') AND provider_ref IS NOT NULL AND created_at > ? ORDER BY created_at DESC LIMIT 3")
+    .bind(userId, now - rules.pendingHours * HOUR)
+    .all();
+  for (const row of results) await settleOrder(env, db, row, now);
+}
+
+// The cron (index.js) every ten minutes: the orders of the game's page made
+// in the last day and not settled (waiting, a try failed, or closed in the
+// last twenty minutes, by the player or by the hours an order waits) asked
+// about at their gateway (settleOrder), so a payment is credited even when
+// its news never comes and the player is not back in the shop. A gateway
+// page is open at most a day, so an older order is not asked about again.
+export async function webMaintenance(env, now) {
+  if (!webWay(env)?.gateway.check) return;
+  if (Math.floor(now / 60000) % 10 !== 5) return;
+  const db = env.DB;
+  const { results } = await db
+    .prepare(
+      `SELECT * FROM purchases WHERE provider_ref IS NOT NULL AND provider_token IS NULL AND created_at > ?
+         AND (status IN ('pending', 'failed') OR (status = 'expired' AND closed_at > ?))
+       ORDER BY created_at DESC LIMIT 30`,
+    )
+    .bind(now - (rules.pendingHours + 2) * HOUR, now - 20 * 60000)
+    .all();
+  for (const row of results) {
+    try {
+      await settleOrder(env, db, row, now);
+    } catch (error) {
+      console.error(`payment ${row.public_id} not settled: ${error?.message ?? error}`);
+    }
+  }
+}
+
+// The gateway's last news taken and the last refused, each with its moment
+// and what it was (its status, or why it was refused), kept in
+// server_settings: whether the gateway's news reaches the game is read
+// there (tools/stripe-news.mjs), as Workers Logs are not open to the
+// deploy's token. Never in the way of the news itself.
+async function noteNews(db, name, how, what, now) {
+  try {
+    await db
+      .prepare('INSERT INTO server_settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value')
+      .bind(`payment_news_${name}_${how}`, `${now} ${what}`)
+      .run();
+  } catch (error) {
+    console.error(`payment news not noted: ${error?.message ?? error}`);
+  }
+}
+
 // POST /api/payments/notify/:provider: the gateway's signed news of a
 // payment, answered as the gateway expects: confirmed, or, for news of an
 // order the ledger does not know or of another amount, not confirmed (the
@@ -404,6 +478,7 @@ async function takeBack(db, row, status, now) {
 // order closed unpaid (expired) closes the order, so it holds no limit. News
 // the server cannot read or whose signature is wrong is refused and written
 // in the log; signed news the game has nothing to do with is taken. The
+// last news taken and the last refused are noted (noteNews). The
 // gateway is the one the address names, the main way's or the web one's
 // (1589 B), and the news finds its order by the order's number, else by the
 // gateway's number of the payment (Stripe's refunds and disputes).
@@ -411,15 +486,17 @@ export async function paymentNotice(context) {
   const way = [mainWay(context.env), webWay(context.env)].find((each) => each && each.name === context.params.provider);
   if (!way) throw notFound();
   const { name, gateway } = way;
+  const db = context.env.DB;
   let notice;
   try {
     notice = await gateway.verify(context.request, context.env, context.now);
   } catch (error) {
     console.error(`payment news refused: ${error?.code ?? error?.message ?? error}`);
+    await noteNews(db, name, 'refused', `${error?.code ?? 'error'}`, context.now);
     throw error;
   }
+  await noteNews(db, name, 'taken', notice ? notice.status : 'nothing to do', context.now);
   if (!notice) return gateway.answer({ orderId: '' }, context.env, true);
-  const db = context.env.DB;
   const row = notice.orderId
     ? await db.prepare('SELECT * FROM purchases WHERE public_id = ? AND provider = ?').bind(notice.orderId, name).first()
     : notice.ref

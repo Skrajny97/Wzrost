@@ -1,18 +1,27 @@
-// Why a payment made through Stripe is not credited (the author's purchase
-// of 9.12.2026: paid, the game still showing it waiting). Only reading, with
-// the key the game has (the GitHub secret STRIPE_SECRET_KEY), it asks Stripe:
+// Whether Stripe's news of payments reaches the game (the author's purchase
+// of 9.12.2026: paid, the game still showing it waiting, as Stripe sent its
+// news "thin", which the game did not read yet). Only reading, with the key
+// the game has (the GitHub secret STRIPE_SECRET_KEY), it asks Stripe:
 //   - where Stripe sends its events (GET /v1/webhook_endpoints and the newer
 //     event destinations, GET /v2/core/event_destinations): the address
-//     (host and path), whether it is on, which events, which payload;
+//     (host and path), whether it is on, which events, which payload (the
+//     signing secret is not given through the API, so it is not compared);
 //   - the latest events (GET /v1/events): their type, time and how many
-//     addresses have not yet taken them (pending_webhooks);
-//   - the latest Checkout Sessions (GET /v1/checkout/sessions): open,
-//     complete or expired, paid or not, and whether they carry the game's
-//     order number.
-// The repository is public, so it prints neither the key nor anything of
-// the account's owner or of a buyer (no e-mail, name, address or card):
-// only types, states, times, amounts and the address the events go to.
-// Run by .github/workflows/stripe-news.yml, or by hand with the variable set.
+//     addresses of the older kind have not yet taken them (pending_webhooks;
+//     an event destination is not counted there);
+//   - the thin events of the latest paid Checkout Session (GET
+//     /v2/core/events) and the latest sessions (GET /v1/checkout/sessions):
+//     open, complete or expired, paid or not, whether they carry the game's
+//     order number;
+// and, with the deploy's Cloudflare token, the live game's database: the
+// last news of Stripe's the game took and the last it refused, with their
+// moment and what they were (payments.js, noteNews), and the newest orders
+// through Stripe: when made and paid, and their state (no account,
+// character or amount).
+// The repository is public, so it prints neither a key nor anything of the
+// account's owner or of a buyer (no e-mail, name, address or card): only
+// types, states, times, amounts and the address the events go to.
+// Run by .github/workflows/stripe-news.yml, or by hand with the variables set.
 //
 //   node tools/stripe-news.mjs
 
@@ -70,21 +79,10 @@ for (const version of [null, '2025-03-31.preview', '2024-09-30.acacia']) {
     console.log(`  - type ${place.type}, status ${place.status}${place.status_details ? ` (${clean(JSON.stringify(place.status_details))})` : ''}, payload ${place.event_payload}, livemode ${place.livemode}`);
     console.log(`    events from: ${list(place.events_from)}, snapshot version ${place.snapshot_api_version ?? '-'}`);
     console.log(`    events: ${list(place.enabled_events)}`);
-    // The address and the signing secret are shown only when asked for: the
-    // secret is compared with the game's (STRIPE_WEBHOOK_SECRET), never printed.
-    for (const query of ['include=webhook_endpoint.url&include=webhook_endpoint.signing_secret', 'include[]=webhook_endpoint.url&include[]=webhook_endpoint.signing_secret']) {
-      const one = await ask(`/v2/core/event_destinations/${encodeURIComponent(place.id)}?${query}`, { 'Stripe-Version': version });
-      const point = one.answer?.webhook_endpoint ?? {};
-      if (one.status !== 200 || (!point.url && !point.signing_secret)) {
-        console.log(`    (${query.startsWith('include[]') ? 'include[]' : 'include'}: ${one.status}${one.status !== 200 ? ` ${errorOf(one.answer)}` : ', nothing more'})`);
-        continue;
-      }
-      const game = String(process.env.STRIPE_WEBHOOK_SECRET ?? '').trim();
-      const secret = String(point.signing_secret ?? '');
-      console.log(`    address: ${where(point.url)}`);
-      console.log(`    signing secret: ${!secret ? 'not shown' : !game ? 'the game has none here' : secret === game ? 'the same as the game\'s' : `DIFFERENT from the game's (${secret.length} and ${game.length} characters)`}`);
-      break;
-    }
+    // The address is shown only when asked for (the signing secret is not).
+    const one = await ask(`/v2/core/event_destinations/${encodeURIComponent(place.id)}?include=webhook_endpoint.url`, { 'Stripe-Version': version });
+    if (one.status === 200) console.log(`    address: ${where(one.answer?.webhook_endpoint?.url)}`);
+    else console.log(`    (address: ${one.status} ${errorOf(one.answer)})`);
   }
   if (!(destinations.answer?.data ?? []).length) console.log('  none');
   break;
@@ -122,4 +120,37 @@ console.log(`\nGET /v1/checkout/sessions: ${sessions.status}`);
 if (sessions.status !== 200) console.log(`  error: ${errorOf(sessions.answer)}`);
 for (const session of sessions.answer?.data ?? []) {
   console.log(`  ${when(session.created)} ${session.status}/${session.payment_status}, ${session.amount_total} ${session.currency}, order number ${session.metadata?.order_id ? 'yes' : 'no'}, payment ${session.payment_intent ? 'yes' : 'no'}, livemode ${session.livemode}`);
+}
+
+// What the game took of Stripe's news, read in the live game's database.
+const cfToken = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
+const cfAccount = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+if (cfToken && cfAccount) {
+  const cf = async (path, init = {}) => {
+    const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${cfAccount}${path}`, {
+      ...init,
+      headers: { Authorization: `Bearer ${cfToken}`, 'Content-Type': 'application/json' },
+    });
+    return { status: response.status, answer: await response.json().catch(() => null) };
+  };
+  const sql = async (base, text, params = []) => {
+    const read = await cf(`/d1/database/${base.uuid}/query`, { method: 'POST', body: JSON.stringify({ sql: text, params }) });
+    if (read.status !== 200) console.log(`  error ${read.status}: ${clean(JSON.stringify(read.answer?.errors ?? []))}`);
+    return read.answer?.result?.[0]?.results ?? [];
+  };
+  const moment = (ms) => (Number(ms) > 0 ? new Date(Number(ms)).toISOString().replace(/\.\d{3}Z$/, 'Z') : '-');
+  const found = await cf('/d1/database?name=wzrost');
+  const base = (found.answer?.result ?? []).find((one) => one.name === 'wzrost');
+  console.log(`\nThe game's database: ${found.status}${base ? '' : `, not found ${clean(JSON.stringify(found.answer?.errors ?? []))}`}`);
+  if (base) {
+    const news = await sql(base, "SELECT key, value FROM server_settings WHERE key LIKE 'payment_news_%' ORDER BY key");
+    console.log(`  Stripe's news noted by the game: ${news.length ? '' : 'none yet'}`);
+    for (const row of news) {
+      const [at, ...what] = String(row.value).split(' ');
+      console.log(`    ${clean(row.key)}: ${moment(at)} ${clean(what.join(' '))}`);
+    }
+    const orders = await sql(base, "SELECT created_at, status, paid_at, closed_at FROM purchases WHERE provider = 'stripe' ORDER BY created_at DESC LIMIT 3");
+    console.log('  the newest orders through Stripe:');
+    for (const row of orders) console.log(`    made ${moment(row.created_at)}: ${clean(row.status)}, paid ${moment(row.paid_at)}, closed ${moment(row.closed_at)}`);
+  }
 }

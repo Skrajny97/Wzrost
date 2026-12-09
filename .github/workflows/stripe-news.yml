@@ -1,8 +1,8 @@
-# Why a payment made through Stripe is not credited (tools/stripe-news.mjs):
+# Whether Stripe's news of payments reaches the game (tools/stripe-news.mjs):
 # run on a push of the check to the work branch, and again with "Re-run" (or
 # the API's rerun) after the author changes something in Stripe's panel.
-# Only reads; prints Stripe's answers without the keys or anyone's data (the
-# repository is public): the signing secret is only compared with the game's.
+# Only reads; prints Stripe's answers and what the live game noted of its
+# news without the keys or anyone's data (the repository is public).
 name: Powiadomienia Stripe
 
 on:
@@ -26,5 +26,6 @@ jobs:
       - name: Pytanie do Stripe
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/stripe-news.mjs

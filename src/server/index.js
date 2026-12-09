@@ -64,7 +64,7 @@ import { getGuildRanking } from './guild-members.js';
 import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
 import { buyCosmetic, setNameColor, wearCosmetic } from './cosmetics.js';
-import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, withdrawPurchase } from './payments.js';
+import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
 import {
   autoPoints,
@@ -762,6 +762,9 @@ export default {
       // The Google Play purchases not yet settled, and the ones Google voided
       // (payments.js), where the game sells through Google Play.
       () => playMaintenance(env, controller.scheduledTime),
+      // The orders of the game's page whose gateway's news has not come,
+      // asked about at the gateway (payments.js), where the game sells there.
+      () => webMaintenance(env, controller.scheduledTime),
     ];
     for (const job of jobs) {
       try {
