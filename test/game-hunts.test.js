@@ -431,7 +431,8 @@ describe('upgrades on the Kowadło', () => {
     if (data.upgrade.result === 'success') {
       assert.equal(item.upgrade, 1);
       assert.equal(item.name, 'Kolczuga');
-      assert.deepEqual(item.properties, ['Pancerz: +16']);
+      // Its own Odporność na magię too, an eighth of its Pancerz (#203).
+      assert.deepEqual(item.properties, ['Pancerz: +16', 'Odporność na magię: +2']);
     } else {
       assert.equal(data.upgrade.result, 'failure');
       assert.equal(item.upgrade, 0);
