@@ -2016,6 +2016,10 @@
     "0.6.82": {
       "title": "Version 0.6.82",
       "body": "- Four forms are stronger: the Healer, the King of Navia, the Demiurge and the Winter Incarnate. A Miracle gets the fallen back up with more HP, the Mist of Navia and the Beginning of the World deal more damage, and the Cloak of Winter slows foes more. These skills are stronger everywhere: in the Arena, on expeditions and in the Towers."
+    },
+    "0.6.83": {
+      "title": "Version 0.6.83",
+      "body": "- Conquest: there are more territories on the map. Each kind now has one copy for every started group of 5 guilds (9 before), so a territory is easier to take. The new copies will show on the map within the hour."
     }
   }
 }

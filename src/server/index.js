@@ -748,9 +748,9 @@ export default {
       // at most 20 s of a run; the rest the next minute.
       () => guildBoardOn() && settleSieges(env.DB, controller.scheduledTime, { until: Date.now() + 20000 }),
       // Podbój's territories held 24 hours back with the System, their
-      // guilds' members' chests made, and the map's copies counted anew
-      // (conquest.js), where CONQUEST is on.
-      () => conquestOn() && settleConquest(env.DB, controller.scheduledTime),
+      // guilds' members' chests made, and the map's copies counted anew,
+      // then and every hour on the hour (conquest.js), where CONQUEST is on.
+      () => conquestOn() && settleConquest(env.DB, controller.scheduledTime, { cron: true }),
       // The week gone frozen for every guild, its lands' banners raised and
       // its heroes named (guild-fame.js, 1198 A, 1200 A), once, so they come
       // at midnight, whoever looks first.
