@@ -11,6 +11,7 @@ import { areaArt } from '../area-art.js';
 import { landArt, materialSprite, monsterSprite } from '../art.js';
 import { bonusList } from '../bonuses.js';
 import { keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
+import { newsCard } from '../hunt-news.js';
 import { leaveView as leaveHistoryView, openView as openHistoryView, openViews as openHistoryViews, swapView } from '../history.js';
 import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
@@ -457,6 +458,9 @@ export function mountCombat(container, { params, navigate }) {
   let shownSkip = null;
   // "Przewiń" for the exploration or the rest on the screen, kept right every second.
   let skipper = null;
+  // The Wieści z wyprawy of the exploration on the screen (hunt-news.js),
+  // asked again every second once due.
+  let news = null;
   // The Drużyna for "Z drużyną", asked once a visit, and the box's tick,
   // kept over the screen's renders (the code review: each render asked the
   // server again and ticked the box anew, also after the player unticked it).
@@ -623,6 +627,7 @@ export function mountCombat(container, { params, navigate }) {
     countdown = null;
     progress = null;
     skipper = null;
+    news = null;
     shownArea = null;
     showThreat = null;
     potions = null;
@@ -813,6 +818,13 @@ export function mountCombat(container, { params, navigate }) {
       },
     });
     skipper = skipControl('activity', (now) => activity.endsAt - now, activity.party ? t('Wyprawa z przymierzem') : t('Eksploracja'));
+    // Once the news tell a faint, the exploration can no longer be called
+    // back (1581 A).
+    news = newsCard(activity, {
+      onFaint: () => {
+        cancel.hidden = true;
+      },
+    });
     const scene = walkScene(activity);
     const card = h(
       'div',
@@ -841,6 +853,7 @@ export function mountCombat(container, { params, navigate }) {
           text: t('Raport będzie gotowy o {time}. Do tego czasu rozbuduj obóz albo sprawdź zadania.', { time: timeFormat.format(new Date(activity.endsAt)) }),
         }),
       ),
+      news.element,
       skipper.element,
       cancel,
     );
@@ -2205,6 +2218,7 @@ export function mountCombat(container, { params, navigate }) {
       const done = (now - activity.startedAt) / (activity.endsAt - activity.startedAt);
       progress.style.width = `${Math.min(100, Math.max(0, done * 100))}%`;
     }
+    news?.tick(now);
   }
 
   render();

@@ -4025,5 +4025,18 @@
   "Bestiariusz: brakuje {count} ({rare})": "Bestiary: {count} missing ({rare})",
   "Bestiariusz: brakuje {count}": "Bestiary: {count} missing",
   "elita i czempion": "elite and champion",
-  "stwora|stworów|stworów": "creature|creatures"
+  "stwora|stworów|stworów": "creature|creatures",
+  "Wieści z wyprawy": "News from the exploration",
+  "Wygrana.": "Won.",
+  "Przegrana.": "Lost.",
+  "Odwrót.": "Retreat.",
+  "Postać mdleje, a łupy z tej wyprawy przepadają.": "The character faints, and the loot of this exploration is lost.",
+  "Postać wycofuje się i wraca do obozu.": "The character pulls back and returns to camp.",
+  "Zostało {hp}% HP.": "{hp}% HP left.",
+  "Walka {number} z {count}: {foes}.": "Fight {number} of {count}: {foes}.",
+  "Następna wieść: walka {number} z {count}.": "Next news: fight {number} of {count}.",
+  "Następna wieść: znalezisko.": "Next news: a find.",
+  "Wyruszasz z obozu.": "You set out from camp.",
+  "Cel: {area}, {time}.": "Destination: {area}, {time}.",
+  "Postać omdlała w walce i wraca już do obozu, więc tej wyprawy nie da się przerwać. Odbierz raport, gdy wróci.": "The character fainted in a fight and is already on its way back to camp, so this exploration can't be stopped. Claim the report when it returns."
 }

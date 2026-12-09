@@ -349,14 +349,22 @@ export async function drinkPotion(context) {
     const key = `drunk${kind[0].toUpperCase()}${kind.slice(1)}`;
     const drunk = taken.count > 1 ? `${taken.count} × ${potion.name}` : potion.counted[0];
     text = say(texts, key, 0, { potion: drunk, bonus: Math.round(buffs[kind].bonus * 100), fights: fightsText(buffLeft(buffs, kind), content()) });
-    // On a Drużyna's trip the fights keep the potions it set out with, so
-    // what is drunk on the way works from the next exploration (trips.js).
+    // On a Drużyna's trip, and on an exploration simulated as it set out
+    // (1581 A: hunts.js, runAtStart), the fights keep the potions it set out
+    // with, so what is drunk on the way works from the next exploration
+    // (trips.js); one that set out before the news counts it at its claim.
     if (tripCrew(player.activity)) text = `${text} ${say(texts, 'drunkTrip', 0)}`;
+    else if (player.activity?.kind === 'hunt' && (await keptOnWay(context.env.DB, player))) text = `${text} ${say(texts, 'drunkWay', 0)}`;
   }
   const result = await takeFromBag(context.env.DB, player, 'potions', taken, 0, also);
   if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Mikstury zmieniły się w międzyczasie. Spróbuj ponownie.');
   return json({ text, character: characterView(await loadPlayer(context.env.DB, session.userId), now) });
 }
+
+// Whether the character's exploration on its way was simulated as it set
+// out (1581 A: hunt_runs), so its fights keep the potions it set out with.
+const keptOnWay = async (db, player) =>
+  Boolean(await db.prepare('SELECT 1 AS found FROM hunt_runs WHERE character_id = ? AND seed = ?').bind(player.row.id, player.activity.seed).first());
 
 export async function discardPotions(context) {
   const { session, player } = await requirePlayer(context);

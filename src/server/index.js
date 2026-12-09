@@ -88,7 +88,7 @@ import { ApiError, errorResponse, json } from './http.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketLog, listOffer, relistParcel, settleMarket } from './market.js';
-import { cancelHunt, claimHunt, eatDish, huntOptions, huntYieldView, quickHunt, startHunt } from './hunts.js';
+import { cancelHunt, claimHunt, eatDish, huntNewsView, huntOptions, huntYieldView, quickHunt, startHunt } from './hunts.js';
 import { startCultivation } from './cultivation.js';
 import { claimOrb } from './orbs.js';
 import { claimWorkOrb } from './profession-orbs.js';
@@ -299,6 +299,7 @@ const routes = [
   ['GET', '/api/hunts/options', huntOptions],
   // „Co przyniesie wyprawa” (1578): the average yield of a length.
   ['GET', '/api/hunts/yield', huntYieldView],
+  ['GET', '/api/hunts/news', huntNewsView],
   ['POST', '/api/hunts', startHunt],
   ['POST', '/api/hunts/cancel', cancelHunt],
   ['POST', '/api/hunts/claim', claimHunt],

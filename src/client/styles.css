@@ -4945,6 +4945,98 @@ summary {
   image-rendering: pixelated;
 }
 
+/* Wieści z wyprawy (1581 A, 8.12.2026; hunt-news.js): on the Walka screen
+   while the character is on its way, what it has met so far, newest first:
+   the time, a picture and a line or two, a fight with the HP it left. */
+.hunt-news {
+  gap: 8px;
+}
+
+.hunt-news-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hunt-news-item {
+  display: grid;
+  grid-template-columns: 44px 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.hunt-news-item:first-child {
+  border-top: 0;
+}
+
+.hunt-news-item time {
+  color: var(--time);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.hunt-news-art {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text-muted);
+}
+
+.hunt-news-art img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.hunt-news-item p {
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.hunt-news-item p small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.hunt-news-result--true {
+  color: var(--leaf);
+}
+
+.hunt-news-result--false {
+  color: var(--danger);
+}
+
+.hunt-news-result--null {
+  color: var(--text-muted);
+}
+
+.hunt-news-hp {
+  display: block;
+  height: 5px;
+  margin-top: 5px;
+  background: rgba(239, 154, 133, 0.28);
+}
+
+.hunt-news-hp > i {
+  display: block;
+  height: 100%;
+  background: var(--leaf);
+}
+
+.hunt-news-item--next p {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 /* "Opcje wyprawy" in three rows (1580, 8.12.2026): "Elity i czempiony",
    "Trop" and "Trudność", one sentence under each. */
 .hunt-choices {

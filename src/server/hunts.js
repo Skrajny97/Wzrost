@@ -65,6 +65,10 @@ import {
   resolveEvent,
   signBonus,
   huntYield,
+  huntNews,
+  faintMoment,
+  newsMoment,
+  optionWindows,
   materialView,
   simulateHunt,
   spendFights,
@@ -430,6 +434,24 @@ function yieldMeal(player, dishId, portions, minutes) {
   return meal ? (mealUse(meal, minutes, content()).bonus ?? null) : null;
 }
 
+// GET /api/hunts/news: the Wieści z wyprawy (1581 A; the author's choice,
+// 8.12.2026) of the exploration on its way, as it was simulated when it set
+// out (runAtStart): its fights and finds that have come by now, each at its
+// moment, and the moment and kind of the next (huntNews in the engine),
+// never more, so nothing tells a fight before its time. { news: null } for
+// none on its way, or one that set out before the news (simulated at its
+// claim).
+export async function huntNewsView(context) {
+  const { player } = await requirePlayer(context);
+  const activity = player.activity;
+  if (activity?.kind !== 'hunt') return json({ news: null });
+  const hunt = await keptRun(context.env.DB, player.row.id, activity.seed);
+  if (!hunt) return json({ news: null });
+  const when = { startedAt: activity.started_at, endsAt: activity.ends_at, minutes: activity.minutes, now: context.now };
+  const { news, next } = huntNews(hunt, when);
+  return json({ news: { startedAt: activity.started_at, items: news, next } });
+}
+
 // „Co przyniesie wyprawa” (1578, 8.12.2026): what an exploration of
 // ?minutes=… at ?area=… brings on average (huntYield in the engine): the
 // character as it is now, with what it would set out with as beginHunt
@@ -651,10 +673,12 @@ export async function beginHunt(
   // fights, as many as theirs; they are used up only when its report is
   // claimed (the author: "bonusy wszelkie za picie mikstur itp. nie zużywają
   // się na bieżąco, a po samej wyprawie / Odbierz raport zużywa czas
-  // mikstury"), so the start leaves them as they are. The claim covers the
-  // exploration with those at work then, drunk on the way too (claimWindows
-  // in potions.js); the windows kept here are a Drużyna's trip's, whose
-  // fights are the same for all who went.
+  // mikstury"), so the start leaves them as they are. Its fights are
+  // simulated now (1581 A: runAtStart) with those at work as it sets out,
+  // kept here; those drunk on the way work from the next exploration, as on
+  // a Drużyna's trip (claimWindows in potions.js). One that set out before
+  // the news covers its fights with those at work as its report is claimed,
+  // drunk on the way too.
   const buffs = buffsOf(player.row, now);
   const windows = buffWindows(buffs);
   const timed = Object.keys(windows).length > 0;
@@ -799,6 +823,25 @@ export async function beginHunt(
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const tracked = trackQuests ? questCreatures(questsNow(player, now), area) : [];
+  // The activity's row as the start writes it.
+  const draft = {
+    region_id: area.id,
+    minutes,
+    started_at: startsAt,
+    ends_at: endsAt,
+    seed,
+    hp_at_start: hp,
+    avoid_rare: avoidRare ? 1 : 0,
+    seek_rare: seekRare ? 1 : 0,
+    tracked: tracked.length > 0 ? JSON.stringify(tracked) : null,
+    options: JSON.stringify(options),
+  };
+  // Wieści z wyprawy (1581 A): the exploration is simulated as it sets out
+  // and kept (hunt_runs), so its news on the way and its report tell the
+  // same; a Drużyna's trip once its crew is made (parties.js: setOut). A
+  // Szybkie or a Błyskawiczne polowanie, over as it starts, has no news: its
+  // claim simulates it as before.
+  const run = !quick && !crew ? await runAtStart(db, player, draft) : null;
   const statements = [
     // The HP, potions, buffs and the Osada below are computed from the row
     // read: the whole start holds only while it is as read (atomic.js).
@@ -810,17 +853,18 @@ export async function beginHunt(
       .bind(
         player.row.id,
         'hunt',
-        area.id,
-        minutes,
-        startsAt,
-        endsAt,
-        seed,
-        hp,
-        avoidRare ? 1 : 0,
-        seekRare ? 1 : 0,
-        tracked.length > 0 ? JSON.stringify(tracked) : null,
-        JSON.stringify(options),
+        draft.region_id,
+        draft.minutes,
+        draft.started_at,
+        draft.ends_at,
+        draft.seed,
+        draft.hp_at_start,
+        draft.avoid_rare,
+        draft.seek_rare,
+        draft.tracked,
+        draft.options,
       ),
+    ...(run ? [runStatement(db, player.row.id, seed, run)] : []),
     // The HP rested so far is saved now, so it is not counted again later.
     db
       .prepare(
@@ -841,7 +885,7 @@ export async function beginHunt(
   // What it set out with, for the roster of a Drużyna's trip (parties.js),
   // and when it began: a Szybkie or a Błyskawiczne polowanie `minutes` ago.
   const setup = { windows, trophies, taken, healBelow: healBelow ?? content().potionUse.healBelow, tracked, unknown, rumor, rareMore, avoidRare, seekRare, wanted: sought, startsAt };
-  if (defer) return { ...setup, statements };
+  if (defer) return { ...setup, statements, draft };
   try {
     await db.batch(statements);
   } catch (error) {
@@ -943,10 +987,12 @@ export async function eatDish(context) {
   return json({ character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
 
-// Calling the character back early gives nothing and costs nothing. A
-// brewing keeps the potions done and an order in the Warsztat the items
-// done, with their report (brewing.js, workshop.js). The strengthening
-// potions lose none of their fights: they go only with a report claimed.
+// Calling the character back early gives nothing and costs nothing, but an
+// exploration whose faint its news have told (1581 A) no longer comes back
+// so. A brewing keeps the potions done and an order in the Warsztat the
+// items done, with their report (brewing.js, workshop.js). The
+// strengthening potions lose none of their fights: they go only with a
+// report claimed.
 export async function cancelHunt(context) {
   const { session, player } = await requirePlayer(context);
   const activity = player.activity;
@@ -964,6 +1010,17 @@ export async function cancelHunt(context) {
       report: stopped && { id: stopped.id, createdAt: context.now, ...stopped.report },
       character: characterView(await loadPlayer(db, session.userId), context.now),
     });
+  }
+  // Once the Wieści z wyprawy (1581 A) have told the exploration's faint, it
+  // can no longer be called back: the call back would undo the faint and
+  // its cost (faintForfeit, applyHunt), told already. Before, it goes back
+  // as ever, with nothing of its fights.
+  if (activity.kind === 'hunt') {
+    const run = await db.prepare('SELECT faint_at FROM hunt_runs WHERE character_id = ? AND seed = ?').bind(player.row.id, activity.seed).first();
+    const faint = run?.faint_at ?? null;
+    if (faint !== null && newsMoment(faint, { startedAt: activity.started_at, endsAt: activity.ends_at, minutes: activity.minutes }) <= context.now) {
+      throw new ApiError(409, 'fainted_on_way', 'Postać omdlała w walce i wraca już do obozu, więc tej wyprawy nie da się przerwać. Odbierz raport, gdy wróci.');
+    }
   }
   // The potions set aside for the road come back to the bag.
   const options = JSON.parse(activity.options ?? '{}');
@@ -985,6 +1042,7 @@ export async function cancelHunt(context) {
       activity.started_at,
     ]),
     db.prepare('DELETE FROM activities WHERE character_id = ? AND started_at = ?').bind(player.row.id, activity.started_at),
+    db.prepare('DELETE FROM hunt_runs WHERE character_id = ?').bind(player.row.id),
     ...(returning
       ? [db.prepare('UPDATE characters SET potions = ?, version = version + 1 WHERE id = ?').bind(JSON.stringify(potionsBack(player.row, back, {})), player.row.id)]
       : []),
@@ -1177,15 +1235,11 @@ async function commitClaims(db, claims, extra = []) {
   });
 }
 
-// One exploration's claim made ready, not written (finishHunt): the
-// report, its summary for the Dziennik, and `statements()`, those that
-// write it, the report's insert second (commitClaims). Or { event } when
-// it waits for a choice first: the exploration's event, or on a Drużyna's
-// trip the party event the one who set out chooses (`decideEvent`,
-// ownTripEvent: its row, or { event }).
-async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
-  const activity = player.activity;
-  const row = player.row;
+// What an exploration's fights count, from its activity's row (or the row
+// its start is about to write: beginHunt): its options, the character as it
+// set out (`character`: with the professions' levels it set out with;
+// `fighter`: and its levels too), its place and a Drużyna's trip.
+function huntBasics(row, activity) {
   // The potions taken along and the windows of the potions for a time
   // (beginHunt).
   const options = JSON.parse(activity.options ?? '{}');
@@ -1200,87 +1254,156 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   const fighter = options.levels ? { ...character, level: options.levels.level, classLevel: options.levels.classLevel } : character;
   // region_id holds the inner region (or a whole region, from before them).
   const area = areaFor(activity.region_id, fighter.level, content());
-  // The very first exploration, before any report, goes one way (simulateHunt).
-  const first = !(await db.prepare('SELECT 1 AS found FROM reports WHERE character_id = ? LIMIT 1').bind(row.id).first());
   // A Drużyna's trip: its fights from the trip's roster and seed, the same
   // for every member, as its leader leads them; what this member finds and
   // earns from its own seed (trips.js, simulateHunt).
   const trip = options.party?.seed && options.party.roster?.length > 0 ? options.party : null;
-  // The strengthening potions at work now cover the exploration's first
-  // fights and use up those they worked in as the report is claimed,
-  // whenever they were drunk (potions.js); a trip's fights keep those it set
-  // out with.
-  const claimed = claimWindows(options, buffsOf(row, now), Boolean(trip));
+  return { options, character, fighter, area, trip };
+}
+
+// The very first exploration, before any report, goes one way (simulateHunt).
+const firstExploration = async (db, characterId) => !(await db.prepare('SELECT 1 AS found FROM reports WHERE character_id = ? LIMIT 1').bind(characterId).first());
+
+// simulateHunt's input for an exploration, from huntBasics: `windows`, the
+// strengthening potions' windows its fights count; `collection` and
+// `ownCards`, Talia Systemu's collection as its sources weigh it and the
+// count of the character's own cards, or null and 0 without the cards.
+function huntInput(player, activity, { options, fighter, area, trip }, { first, windows, collection, ownCards }) {
+  const row = player.row;
+  return {
+    character: fighter,
+    equipped: equippedItems(player),
+    hp: activity.hp_at_start,
+    name: row.name,
+    areaId: area.id,
+    minutes: activity.minutes,
+    seed: trip ? trip.seed : activity.seed,
+    ...(trip && { lootSeed: activity.seed, roster: trip.roster, self: row.id }),
+    first,
+    avoidRare: trip ? trip.encounter.avoidRare === true : activity.avoid_rare === 1,
+    seekRare: trip ? trip.encounter.seekRare === true : activity.seek_rare === 1,
+    rumor: (trip ? trip.encounter.rumor : options.rumor) ?? 1,
+    rareMore: (trip ? trip.encounter.rareMore : options.rareMore) ?? 0,
+    materialsMore: options.materialsMore ?? 0,
+    // The Siedziba Gildii's bonuses the exploration set out with: its own
+    // XP, gold and items, so on a trip too.
+    seat: options.seat ?? null,
+    // The banner of its guild over the land as it set out (1200 A).
+    banner: options.banner ?? 0,
+    // The Znak dnia over the place as it set out (1583).
+    sign: options.sign ?? 0,
+    // A trip goes without companions; one that set out before 2.11.2026
+    // keeps its leader's, so its fights stay the same for everyone.
+    companions: (trip ? trip.companions : options.companions) ?? [],
+    tracked: trip ? (trip.encounter.tracked ?? []) : JSON.parse(activity.tracked ?? '[]'),
+    unknown: (trip ? trip.encounter.unknown : options.unknown) ?? [],
+    // The creatures met before this exploration: it changes them only
+    // when claimed, so the report comes out the same every time (on a
+    // trip, those its leader had met as it set out).
+    met: trip ? (trip.encounter.met ?? []) : JSON.parse(row.met ?? '[]'),
+    potions: options.potions ?? {},
+    healBelow: options.healBelow,
+    buffs: windows,
+    trophies: options.trophies ?? {},
+    // The Ołtarz's blessing it set out with (beginHunt), on a trip with
+    // copies too.
+    blessing: options.blessing ?? null,
+    scouted: trip ? null : (options.scouted ?? null),
+    // A trip's wanted target (parties.js), the member's own poster for it
+    // or a foe only (wanted.js: wantedOnTrip).
+    wanted: trip ? wantedOnTrip(trip, options) : (options.wanted ?? null),
+    // A Trudna wyprawa (true) or a Piekielna ('hell'); on a trip the
+    // trip's, kept with its crew (parties.js), so its creatures are the
+    // same in every member's report, and each member's own loot and XP
+    // get its bonuses. A trip that set out before 19.11.2026 has none.
+    hard: challengeOf(trip ?? options),
+    // The week it set out in (weeks.js), none before the weeks.
+    week: keptWeek(options),
+    // The meal eaten as it set out (cooking.js): its own, so on a trip too.
+    meal: options.meal ?? null,
+    cards: collection && { maxed: maxedCards(collection), owned: [...collection.keys()], ...cardExplorationBonus(ownCards, content()) },
+  };
+}
+
+// An exploration simulated as it sets out (Wieści z wyprawy, 1581 A; the
+// author's choice, 8.12.2026: „Walki gra policzy przy wyruszeniu, a nie przy
+// odbiorze raportu”), from the activity's row its start writes
+// (`activity`): its fights count what it sets out with, the strengthening
+// potions at work then too (those drunk on the way work from the next
+// exploration, as on a Drużyna's trip), and the character as it is now,
+// whose items and points wait for the report anyway. Its report, claimed
+// later, comes from it (huntClaim), so the news on the way and the report
+// tell the same, whatever a deploy changes meanwhile.
+export async function runAtStart(db, player, activity) {
+  const basics = huntBasics(player.row, activity);
+  const collection = cardsOn() && content().cards ? await dropCollection(db, player.row.id) : null;
+  const input = huntInput(player, activity, basics, {
+    first: await firstExploration(db, player.row.id),
+    windows: optionWindows(basics.options),
+    collection,
+    ownCards: collection ? (await ownCardCollection(db, player.row.id)).size : 0,
+  });
+  return simulateHunt(input, content());
+}
+
+// The statement that keeps an exploration simulated as it set out, the one
+// of the character's (hunt_runs), with the moment of its faint, if any.
+export const runStatement = (db, characterId, seed, hunt) =>
+  db.prepare('INSERT OR REPLACE INTO hunt_runs (character_id, seed, faint_at, hunt) VALUES (?, ?, ?, ?)').bind(characterId, seed, faintMoment(hunt), JSON.stringify(hunt));
+
+// The exploration (of its seed) as it was simulated when it set out, or null.
+export async function keptRun(db, characterId, seed) {
+  const kept = await db.prepare('SELECT hunt FROM hunt_runs WHERE character_id = ? AND seed = ?').bind(characterId, seed).first();
+  return kept ? JSON.parse(kept.hunt) : null;
+}
+
+// One exploration's claim made ready, not written (finishHunt): the
+// report, its summary for the Dziennik, and `statements()`, those that
+// write it, the report's insert second (commitClaims). Or { event } when
+// it waits for a choice first: the exploration's event, or on a Drużyna's
+// trip the party event the one who set out chooses (`decideEvent`,
+// ownTripEvent: its row, or { event }).
+async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
+  const activity = player.activity;
+  const row = player.row;
+  const { options, character, fighter, area, trip } = huntBasics(row, activity);
+  // The very first exploration, before any report, goes one way (simulateHunt).
+  const first = await firstExploration(db, row.id);
+  // The exploration as it was simulated when it set out (1581 A: runAtStart),
+  // or null for one that set out before, or a Szybkie polowanie: simulated
+  // now, as before.
+  const stored = await keptRun(db, row.id, activity.seed);
+  // The strengthening potions cover the exploration's first fights and use
+  // up those they worked in as the report is claimed (potions.js): those at
+  // work as it set out, kept with it (one simulated as it set out, and a
+  // trip), or for one that set out before the news those at work now,
+  // whenever they were drunk.
+  const claimed = claimWindows(options, buffsOf(row, now), Boolean(trip) || stored !== null);
   // Talia Systemu (cards.js), where the game has it on: the creatures beaten
   // may leave their cards (874 A), each fight won a card of a lower land's
   // creature, one the character has not got first (902 B), none of a card
   // at its top level, and the collection's bonus gives more XP and gold
-  // (884 A, card-collection.js), from the cards won before this report. The
-  // collection as read; the claim holds only while the character is, and
-  // every change of the collection changes it too. As the sources weigh it
-  // (dropCollection): a card at its top level held only with copies from
-  // others still comes, till a copy of the character's own does (1193 B).
+  // (884 A, card-collection.js), from the cards won before this report (one
+  // simulated as it set out: before it set out). The collection as read; the
+  // claim holds only while the character is, and every change of the
+  // collection changes it too. As the sources weigh it (dropCollection): a
+  // card at its top level held only with copies from others still comes,
+  // till a copy of the character's own does (1193 B).
   const collection = cardsOn() && content().cards ? await dropCollection(db, row.id) : null;
-  // The bonus counts its own cards only, as the Encyklopedia does: those from
-  // others (the Wymiana, the Targowisko, the Skrzynia Konta) add nothing to
-  // it (ownCardCollection in cards.js).
-  const ownCards = collection ? (await ownCardCollection(db, row.id)).size : 0;
-  let hunt = simulateHunt(
-    {
-      character: fighter,
-      equipped: equippedItems(player),
-      hp: activity.hp_at_start,
-      name: row.name,
-      areaId: area.id,
-      minutes: activity.minutes,
-      seed: trip ? trip.seed : activity.seed,
-      ...(trip && { lootSeed: activity.seed, roster: trip.roster, self: row.id }),
-      first,
-      avoidRare: trip ? trip.encounter.avoidRare === true : activity.avoid_rare === 1,
-      seekRare: trip ? trip.encounter.seekRare === true : activity.seek_rare === 1,
-      rumor: (trip ? trip.encounter.rumor : options.rumor) ?? 1,
-      rareMore: (trip ? trip.encounter.rareMore : options.rareMore) ?? 0,
-      materialsMore: options.materialsMore ?? 0,
-      // The Siedziba Gildii's bonuses the exploration set out with: its own
-      // XP, gold and items, so on a trip too.
-      seat: options.seat ?? null,
-      // The banner of its guild over the land as it set out (1200 A).
-      banner: options.banner ?? 0,
-      // The Znak dnia over the place as it set out (1583).
-      sign: options.sign ?? 0,
-      // A trip goes without companions; one that set out before 2.11.2026
-      // keeps its leader's, so its fights stay the same for everyone.
-      companions: (trip ? trip.companions : options.companions) ?? [],
-      tracked: trip ? (trip.encounter.tracked ?? []) : JSON.parse(activity.tracked ?? '[]'),
-      unknown: (trip ? trip.encounter.unknown : options.unknown) ?? [],
-      // The creatures met before this exploration: it changes them only
-      // when claimed, so the report comes out the same every time (on a
-      // trip, those its leader had met as it set out).
-      met: trip ? (trip.encounter.met ?? []) : JSON.parse(row.met ?? '[]'),
-      potions: options.potions ?? {},
-      healBelow: options.healBelow,
-      buffs: claimed.windows,
-      trophies: options.trophies ?? {},
-      // The Ołtarz's blessing it set out with (beginHunt), on a trip with
-      // copies too.
-      blessing: options.blessing ?? null,
-      scouted: trip ? null : (options.scouted ?? null),
-      // A trip's wanted target (parties.js), the member's own poster for it
-      // or a foe only (wanted.js: wantedOnTrip).
-      wanted: trip ? wantedOnTrip(trip, options) : (options.wanted ?? null),
-      // A Trudna wyprawa (true) or a Piekielna ('hell'); on a trip the
-      // trip's, kept with its crew (parties.js), so its creatures are the
-      // same in every member's report, and each member's own loot and XP
-      // get its bonuses. A trip that set out before 19.11.2026 has none.
-      hard: challengeOf(trip ?? options),
-      // The week it set out in (weeks.js), none before the weeks.
-      week: keptWeek(options),
-      // The meal eaten as it set out (cooking.js): its own, so on a trip too.
-      meal: options.meal ?? null,
-      cards: collection && { maxed: maxedCards(collection), owned: [...collection.keys()], ...cardExplorationBonus(ownCards, content()) },
-    },
-    content(),
-  );
+  let hunt =
+    stored ??
+    simulateHunt(
+      huntInput(player, activity, { options, fighter, area, trip }, {
+        first,
+        windows: claimed.windows,
+        collection,
+        // The bonus counts its own cards only, as the Encyklopedia does:
+        // those from others (the Wymiana, the Targowisko, the Skrzynia Konta)
+        // add nothing to it (ownCardCollection in cards.js).
+        ownCards: collection ? (await ownCardCollection(db, row.id)).size : 0,
+      }),
+      content(),
+    );
   // The party's boon the trip set out with (parties.js; a party event's,
   // party-events.js): its share more of the trip's XP and gold, for each
   // who went, before a faint takes them.
@@ -1633,6 +1756,8 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     ...packGains(db, row.id, packsWon),
     ...(effectWon ? effectUpserts(db, row.id, [effectWon.id], now) : []),
     db.prepare('DELETE FROM activities WHERE character_id = ? AND started_at = ?').bind(row.id, activity.started_at),
+    // And the exploration as it set out (1581 A), its report made.
+    db.prepare('DELETE FROM hunt_runs WHERE character_id = ?').bind(row.id),
   ];
   return { row, activity, report, summary, partyEvent, statements };
 }

@@ -1150,27 +1150,27 @@ export function simulateHunt(
       if (outcome === 'gold') {
         const amount = Math.max(1, Math.round(rewards.findGoldPerLevel * findLevel * lootRng.float(0.5, 1.5) * blessedBy('gold', fights.length) * seatGold * cardsGold * mealGold * hardGold * late * signShare));
         gold += amount;
-        entries.push({ t: event.t, type: 'find', text: say(texts, 'findGold', step, { gold: amount }) });
+        entries.push({ t: event.t, type: 'find', find: 'gold', text: say(texts, 'findGold', step, { gold: amount }) });
       } else if (outcome === 'chest') {
         const item = randomItem(findLevel, lootRng, content, blessedLoot(loot, fights.length));
-        entries.push({ t: event.t, type: 'find', item: take(item), text: say(texts, 'findChest', step, { item: itemName(item, content) }) });
+        entries.push({ t: event.t, type: 'find', find: 'chest', item: take(item), text: say(texts, 'findChest', step, { item: itemName(item, content) }) });
       } else if (outcome === 'resource') {
         const found = resourceBundle(area, rewards.findResourcePerLevel * findLevel * lootRng.float(0.5, 1.5) * (1 + fed.resources) * spareResources * weekResources * late);
         for (const [id, amount] of found) resources[id] = (resources[id] ?? 0) + amount;
         const list = found.map(([id, amount]) => `${nameInText(content.resourcesById[id].name, content)} +${amount}`).join(', ');
-        entries.push({ t: event.t, type: 'find', text: say(texts, 'findResource', step, { resources: list }) });
+        entries.push({ t: event.t, type: 'find', find: 'resource', ...(found.length > 0 && { resource: found[0][0] }), text: say(texts, 'findResource', step, { resources: list }) });
       } else if (outcome === 'time') {
         const amount = content.balance.timePoints.find;
         timePoints += amount;
-        entries.push({ t: event.t, type: 'find', text: say(texts, 'findTime', step, { time: amount }) });
+        entries.push({ t: event.t, type: 'find', find: 'time', text: say(texts, 'findTime', step, { time: amount }) });
       } else {
-        entries.push({ t: event.t, type: 'find', text: say(texts, 'findNothing', step) });
+        entries.push({ t: event.t, type: 'find', find: 'nothing', text: say(texts, 'findNothing', step) });
       }
       if (youngRng) {
         const more = countEvents(youngChests, youngRng);
         for (let extra = 1; extra <= more; extra++) {
           const item = randomItem(areaLevel(area, youngRng, content), youngRng, content, blessedLoot(loot, fights.length));
-          entries.push({ t: event.t, type: 'find', item: take(item), text: say(texts, 'findChest', step + extra, { item: itemName(item, content) }) });
+          entries.push({ t: event.t, type: 'find', find: 'chest', item: take(item), text: say(texts, 'findChest', step + extra, { item: itemName(item, content) }) });
         }
       }
       continue;
@@ -1425,6 +1425,10 @@ export function simulateHunt(
     hpStart,
     hpEnd: me.hp,
     maxHp: me.unit.maxHp,
+    // The fights it was to have, a faint or a retreat ending it sooner, for
+    // the Wieści z wyprawy (hunt-news.js): „walka 3 z 6” tells nothing of
+    // how it ends.
+    plannedFights: fightCount,
     // The mana the exploration ends with, for an event's fight at its end
     // (events.js, party-events.js); none while nothing spent any (full).
     ...(me.mana !== null && { manaEnd: me.mana }),

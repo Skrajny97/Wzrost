@@ -486,35 +486,35 @@ describe('potions through the API', () => {
     assert.deepEqual(report.summary.potions, [`Mikstura szybkości działała w walkach: ${Math.min(4, all)} z ${all}.`]);
     assert.equal(speedBuff(after)?.fights ?? 0, Math.max(0, 4 - all));
 
-    // A potion drunk on the way, or after the exploration came back and
-    // before its report, works in its fights all the same, and the claim
-    // takes off the fights it worked in (the author: "Ten czas powinien
-    // schodzić dopiero po kliknięciu Odbierz raport i to w wysokości zadanej
-    // przed wyprawą, nawet jeśli mikstury zostały zażyte w czasie wyprawy lub
-    // na chwilę przed Odebraniem raportu"). Several are drunk at once, as
-    // many as chosen, each adding its 2 fights, with no top (the author:
-    // "Niech nie bedzie maksymalnego limitu na trwanie bonusów typu z
-    // mikstur"); a healing potion goes one at a time.
+    // The fights are met as the exploration sets out (1581 A: the news on
+    // the way), so a potion drunk on the way, or after it came back and
+    // before its report, works from the next exploration, and the claim
+    // takes off only the fights the potions it set out with worked in (the
+    // author: "Ten czas powinien schodzić dopiero po kliknięciu Odbierz
+    // raport i to w wysokości zadanej przed wyprawą"). Several are drunk at
+    // once, as many as chosen, each adding its 2 fights, with no top (the
+    // author: "Niech nie bedzie maksymalnego limitu na trwanie bonusów typu
+    // z mikstur"); a healing potion goes one at a time.
+    const onWay = 'Postać walczy w tej wyprawie tak, jak wyruszyła, więc ten bonus zadziała od następnej wyprawy.';
     await set(`buffs = '{}', potions = json_set(potions, '$."lesser-speed"', 5)`);
     await hunt({});
     const four = await call('POST', '/api/potions/drink', { cookie, body: { potionId: 'lesser-speed', count: 4 } });
-    assert.equal(four.data.text, 'Postać wypija 4 × Mniejsza mikstura szybkości. Ruchy szybsze o 15% przez 8 walk.');
+    assert.equal(four.data.text, `Postać wypija 4 × Mniejsza mikstura szybkości. Ruchy szybsze o 15% przez 8 walk. ${onWay}`);
     assert.equal(speedBuff(four.data.character).fights, 8);
     assert.equal(four.data.character.potions.find((potion) => potion.id === 'lesser-speed').count, 1);
     assert.equal((await call('POST', '/api/potions/drink', { cookie, body: { potionId: 'lesser-speed', count: 2 } })).data.error.code, 'invalid_count');
     await finish();
     const onTheWay = (await call('POST', '/api/hunts/claim', { cookie })).data;
-    const fought = onTheWay.report.fights.length;
-    assert.deepEqual(onTheWay.report.summary.potions, [`Mikstura szybkości działała w walkach: ${fought} z ${fought}.`]);
-    assert.equal(speedBuff(onTheWay.character).fights, 8 - fought);
+    assert.ok(!(onTheWay.report.summary.potions ?? []).some((line) => line.startsWith('Mikstura szybkości')), JSON.stringify(onTheWay.report.summary.potions));
+    assert.equal(speedBuff(onTheWay.character).fights, 8);
     await set(`buffs = '{}'`);
     await hunt({});
     await finish();
-    assert.equal((await drink('lesser-speed')).status, 200);
+    const late = await drink('lesser-speed');
+    assert.equal(late.data.text, `Postać wypija Mniejszą miksturę szybkości. Ruchy szybsze o 15% przez 2 walki. ${onWay}`);
     const before = (await call('POST', '/api/hunts/claim', { cookie })).data;
-    const met = before.report.fights.length;
-    assert.deepEqual(before.report.summary.potions, [`Mikstura szybkości działała w walkach: ${Math.min(2, met)} z ${met}.`]);
-    assert.equal(speedBuff(before.character)?.fights ?? 0, Math.max(0, 2 - met));
+    assert.ok(!(before.report.summary.potions ?? []).some((line) => line.startsWith('Mikstura szybkości')), JSON.stringify(before.report.summary.potions));
+    assert.equal(speedBuff(before.character).fights, 2);
 
     // Kept in time before 0.1.26: half an hour makes 2 fights.
     await set(`buffs = '{"speed":{"ms":1800000,"bonus":0.15}}'`);

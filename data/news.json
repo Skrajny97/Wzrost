@@ -2460,6 +2460,11 @@
       "id": "0.6.69",
       "title": "Wersja 0.6.69",
       "body": "- Codziennie w każdej krainie jedno miejsce ma Znak dnia: krążą nad nim kruki, spadła tam gwiazda, płoną błędne ogniki, zakwitł kwiat paproci albo przeleciał smok. Do północy za wyprawę tam zgarniesz o 30% więcej złota i materiałów. Liczy się znak z chwili wyruszenia, więc raport możesz odebrać później. Znak widać nad miejscami krainy, na kole miejsca i na jego ekranie.\n- Pod zagrożeniem wyprawy jest ramka „Co przyniesie wyprawa”. Mówi, ile średnio zdobędziesz, gdy wyprawa się uda: XP i jaka to część poziomu, złoto i zasoby, materiały, które mogą wypaść, oraz ilu stworów stąd brakuje Ci w Bestiariuszu. Liczby zmieniają się z długością wyprawy i opcjami."
+    },
+    {
+      "id": "0.6.70",
+      "title": "Wersja 0.6.70",
+      "body": "- Na ekranie Walka, gdy postać jest na wyprawie, jest nowa karta „Wieści z wyprawy”. Na bieżąco widać w niej każdą walkę: z kim, czy wygrana i ile zostało HP, a także znaleziska. Na górze jest godzina następnej wieści. Raport po powrocie mówi to samo co wieści.\n- Walki liczą się teraz w chwili wyruszenia. Dlatego mikstura wzmacniająca wypita w drodze albo tuż przed odebraniem raportu zadziała od następnej wyprawy. Gra mówi o tym, gdy ją pijesz.\n- Gdy wieści pokażą, że postać omdlała, wyprawy nie da się już przerwać. Odbierz raport, gdy postać wróci."
     }
   ]
 }

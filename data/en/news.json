@@ -1964,6 +1964,10 @@
     "0.6.69": {
       "title": "Version 0.6.69",
       "body": "- Every day one place in each land has a Sign of the day: ravens circle over it, a star fell there, will-o'-the-wisps burn there, a fern flower bloomed there or a dragon flew over it. Until midnight, an exploration there gets you 30% more gold and materials. The sign counts as it was when you set out, so you can collect the report later. You can see the sign above the land's places, on the place's circle and on its screen.\n- Under the exploration's threat there is a \"What the exploration brings\" box. It tells you what you get on average when the exploration succeeds: XP and what share of a level it is, gold and resources, the materials that may drop and how many creatures from here are still missing from your Bestiary. The numbers change with the length and the options."
+    },
+    "0.6.70": {
+      "title": "Version 0.6.70",
+      "body": "- On the Combat screen, while your character is on an exploration, there is a new “News from the exploration” card. It shows each fight as it happens: who with, whether it was won and how much HP is left, and the finds too. The time of the next news is at the top. The report after the return tells the same as the news.\n- Fights are now worked out when the exploration sets out. So a strengthening potion drunk on the way, or just before you claim the report, works from the next exploration. The game tells you so when you drink it.\n- Once the news show that your character fainted, the exploration can no longer be stopped. Claim the report when your character returns."
     }
   }
 }

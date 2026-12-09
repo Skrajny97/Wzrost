@@ -56,7 +56,7 @@ import { content } from './content.js';
 import { nameColorOf, wayLook } from './cosmetics.js';
 import { settlementOn } from './features.js';
 import { guildTagSql } from './guilds.js';
-import { beginHunt } from './hunts.js';
+import { beginHunt, runAtStart, runStatement } from './hunts.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -705,6 +705,13 @@ async function setOut(db, player, body, now, { quick = false, flash = false, als
   };
   const other = Boolean(setup.wanted) && !wantedTarget(setup.wanted, target);
   const set = "json_set(options, '$.party', json(?))";
+  // Wieści z wyprawy (1581 A): the trip simulated as it sets out, its crew
+  // with it, as the activity's row holds it once written (hunts.js:
+  // runAtStart); a Szybkie or a Błyskawiczne polowanie, over as it starts,
+  // at its claim as before.
+  const started = JSON.parse(setup.draft.options);
+  if (other) delete started.wanted;
+  const run = quick ? null : await runAtStart(db, player, { ...setup.draft, options: JSON.stringify({ ...started, party: crew }) });
   try {
     await db.batch([
       ...setup.statements,
@@ -713,6 +720,7 @@ async function setOut(db, player, body, now, { quick = false, flash = false, als
         // `minutes` ago (beginHunt).
         .prepare(`UPDATE activities SET options = ${other ? `json_remove(${set}, '$.wanted')` : set} WHERE character_id = ? AND kind = 'hunt' AND started_at = ?`)
         .bind(JSON.stringify(crew), player.row.id, setup.startsAt),
+      ...(run ? [runStatement(db, player.row.id, setup.draft.seed, run)] : []),
     ]);
   } catch (error) {
     // The character or its boon changed since read, or an exploration began

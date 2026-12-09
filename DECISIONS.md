@@ -3384,6 +3384,32 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wieści z wyprawy (1581 A; 8.12.2026, od 0.6.70)
+
+Czwarty etap przyjętych propozycji 1575–1584 (zob. niżej „Znak dnia i «Co przyniesie wyprawa»”). Autor wybrał wariant A, „z wynikami”: wieści mówią, jak poszła każda walka.
+
+1. **Karta „Wieści z wyprawy”** na ekranie Walka, gdy postać jest w drodze, pod oknem Systemu. Od najnowszej:
+   - na górze godzina następnej wieści i czego dotyczy („Następna wieść: walka 4 z 6.” albo „znalezisko”);
+   - każda walka: numer z zaplanowanych, stwory (te same razem, „2 × Chmara komarów”), wynik (wygrana, przegrana, odwrót) i ile procent HP zostało, z paskiem; walka, która skończyła wyprawę, mówi, że postać mdleje albo wycofuje się do obozu;
+   - każde znalezisko: złoto, skrzynia z przedmiotem, zasoby, okruchy czasu; znaleziska „niczego” się nie pokazują;
+   - na dole wyruszenie z obozu, z miejscem i długością.
+   - Wyprawa, która wyruszyła przed 0.6.70, nie ma wieści: karty nie ma.
+2. **Walki liczą się przy wyruszeniu.** `beginHunt` liczy całą wyprawę od razu (`runAtStart` w `src/server/hunts.js`) i zapisuje ją w osobnej tabeli `hunt_runs` (migracja 0195), a nie w `activities`. Dzięki temu wczytanie postaci nie ciągnie 17–47 KB wyprawy, a strona nigdy nie dostaje tego, co dopiero się zdarzy: serwer (`GET /api/hunts/news`) daje tylko to, co już minęło, i chwilę następnej wieści. „Walka 3 z 6” liczy walki zaplanowane, więc wcześniejszy koniec wyprawy nie wychodzi przed czasem.
+3. **Czas prawdziwy.** Chwila każdej wieści to jej część prawdziwego czekania (`newsMoment`): wierzchowiec, dar Drużyny i „Przewiń” skracają je, więc wieści przychodzą o tyle wcześniej.
+4. **Raport mówi to samo co wieści:** odbiór bierze zapisaną wyprawę. Wyprawy sprzed 0.6.70 oraz Szybkie i Błyskawiczne Polowanie, które kończą się od razu, liczą się przy odbiorze jak dotąd. Wyprawa Przymierza liczy się przy wyruszeniu z całą drużyną echa.
+5. **Mikstury wzmacniające (rozstrzygnięte bez pytania, zgodnie z 1581 A i z wyprawami Przymierza):** liczą się te, z którymi postać wyruszyła. Wypita w drodze albo po powrocie, przed odebraniem raportu, działa od następnej wyprawy, a gra mówi to przy piciu: „Postać walczy w tej wyprawie tak, jak wyruszyła, więc ten bonus zadziała od następnej wyprawy.” Odbiór raportu nadal zdejmuje tylko walki, w których mikstury zadziałały, „w wysokości zadanej przed wyprawą”. Mikstury leczenia działają jak dotąd.
+6. **Przerwanie wyprawy:** dopóki wieści nie pokazały omdlenia, jak dotąd (nic nie zyskujesz i nic nie tracisz). Gdy już pokazały, wyprawy nie da się przerwać, bo przerwanie cofnęłoby omdlenie i jego koszt: „Postać omdlała w walce i wraca już do obozu, więc tej wyprawy nie da się przerwać. Odbierz raport, gdy wróci.” Przycisk „Przerwij eksplorację” znika wtedy z ekranu.
+7. **Co jeszcze bierze się przy wyruszeniu:** czy to pierwsza wyprawa postaci, poznane stwory Bestiariusza i kolekcja kart Talii Systemu. Teksty znalezisk i imiona stworów są w języku z chwili wyruszenia. „Uczciwy wynik” zostaje: ekwipunek i punkty są zablokowane do odbioru raportu.
+8. **Wprowadzenie:** wieści widać też na pierwszej wyprawie z narratorem.
+9. **Strona pyta serwer** przy pokazaniu wyprawy i chwilę po terminie następnej wieści (1,5 s), a po nieudanym pytaniu znowu za 30 s.
+10. **Sprawdzone:** testy `test/hunt-news.test.js` (chwile, kolejność, filtr „do teraz”, omdlenie, API: zapis, wieści, raport, przerwanie, Szybkie Polowanie, Przymierze) i poprawiony test mikstur, zrzuty z telefonu i komputera po polsku i po angielsku, `tools/layout-check.cjs` i `tools/first-steps.cjs`.
+11. **Pliki:**
+    - `src/engine/hunt-news.js`, `find` i `plannedFights` w `src/engine/hunt.js`;
+    - `migrations/0195_hunt_runs.sql`;
+    - `src/server/hunts.js` (`runAtStart`, `runStatement`, `keptRun`, `huntNewsView`, odbiór i przerwanie), `src/server/parties.js`, `src/server/brewing.js`, `src/server/characters.js`;
+    - `src/client/hunt-news.js`, `src/client/screens/combat.js`, `src/client/styles.css`;
+    - `data/professions.json` (`drunkWay`, z angielską wersją i schematem).
+
 ## Znak dnia i „Co przyniesie wyprawa” (1578, 1583; 8.12.2026, od 0.6.69)
 
 Trzeci etap przyjętych propozycji 1575–1584 (zob. niżej „Twoja wyprawa, obwódki zagrożenia i ścieżka krainy”). Obie rzeczy widać dopiero po wprowadzeniu narratora, więc pierwsze kroki zostają bez zmian.

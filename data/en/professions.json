@@ -1039,6 +1039,9 @@
       "drunkTrip": [
         "The pact fights this exploration as it set out, so this bonus will work from the next exploration."
       ],
+      "drunkWay": [
+        "The character fights this exploration as it set out, so this bonus will work from the next exploration."
+      ],
       "armorFights": [
         "Tough Skin was active in {fights} of {all} fights."
       ],

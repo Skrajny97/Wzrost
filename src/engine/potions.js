@@ -257,10 +257,11 @@ export const optionWindows = (options) => options?.buffs ?? (options?.speed ? { 
 // jeśli mikstury zostały zażyte w czasie wyprawy lub na chwilę przed
 // Odebraniem raportu"): those at work now (`buffs`), drunk before it set out,
 // on the way or after it came back, from its first fight as far as their
-// fights go. A Drużyna's trip (`fixed`) keeps the windows it set out with,
-// as its fights are the same for all who went; one started before 0.0.74
-// had its time taken at its start, so it keeps its windows and uses up
-// nothing more.
+// fights go. A Drużyna's trip, and an exploration simulated as it set out
+// (`fixed`; 1581 A, hunts.js: runAtStart), keep the windows they set out
+// with, as their fights were met then; one started before 0.0.74 had its
+// time taken at its start, so it keeps its windows and uses up nothing
+// more.
 /**
  * @param {Record<string, any> | null | undefined} options
  * @param {Buffs | null | undefined} buffs

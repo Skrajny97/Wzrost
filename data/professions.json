@@ -716,6 +716,7 @@
       "drunkPoison": ["Postać nakłada {potion} na broń. Przez {fights} każdy cios ma {bonus}% szans na Zatrucie."],
       "drunkWard": ["Postać wypija {potion}. Obrażenia od magii mniejsze o {bonus}% przez {fights}."],
       "drunkTrip": ["Przymierze walczy w tej wyprawie tak, jak wyruszyło, więc ten bonus zadziała od następnej wyprawy."],
+      "drunkWay": ["Postać walczy w tej wyprawie tak, jak wyruszyła, więc ten bonus zadziała od następnej wyprawy."],
       "armorFights": ["Twarda skóra działała w walkach: {fights} z {all}."],
       "damageFights": ["Siła działała w walkach: {fights} z {all}."],
       "focusFights": ["Skupienie działało w walkach: {fights} z {all}."],
