@@ -34,7 +34,7 @@
   "limitDays": 30,
   "withdrawalDays": 14,
   "adultOnly": true,
-  "termsVersion": "2026-12-09",
+  "termsVersion": "2026-12-09.2",
   "pendingHours": 24,
   "timeZone": "Europe/Warsaw",
   "quarterLimit": 1081350

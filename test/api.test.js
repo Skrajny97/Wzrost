@@ -506,6 +506,9 @@ describe('static files', () => {
     // The Terms of Purchase, apart from the Terms (1.12.2026): bind only a buyer.
     assert.match(await (await server.fetch('/zakupy')).text(), /Na zakupy możesz wydać najwyżej 400 zł w ciągu 30 dni\./);
     assert.match(await (await server.fetch('/purchases')).text(), /at most PLN 400 on purchases within 30 days/);
+    // Final prices, with VAT only in Google Play's (1616, 9.12.2026).
+    assert.match(await (await server.fetch('/zakupy')).text(), /To ceny końcowe, nic do nich nie dochodzi\. W Google Play cena zawiera podatek VAT, który rozlicza Google\. W przeglądarce Twórca nie dolicza VAT/);
+    assert.match(await (await server.fetch('/purchases')).text(), /These are final prices; nothing is added to them\. In Google Play the price includes VAT, which Google accounts for\. In the browser the Creator charges no VAT/);
   });
 
   test('does not expose the headers file', async () => {
