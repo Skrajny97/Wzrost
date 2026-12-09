@@ -568,21 +568,20 @@ describe('the fourth forms against the third forms (tools/class-balance-sim.mjs,
     assert.ok(Math.max(...rows.map(([, fourth]) => fourth.defeats)) <= 0.05);
   });
 
-  test('in the Arena at levels 260 and 300 each fourth form wins 25–76% of its duels against the other paths, and the duels last a few rounds', () => {
+  test('in the Arena at levels 260 and 300 each fourth form wins 25–75% of its duels against the other paths, and the duels last a few rounds', () => {
     // Until 1271 B fourteen fourth forms had their own strength in the
     // players' duels (evolutions.json duelPower, duelHp): the Tytan, a
     // shield for its party, struck little in a duel of one against one. Now
     // no form has, and its shockwave passes all armour and strikes a lone
     // foe harder, everywhere.
-    // Class levels about 320 and 365 (the tuned curve). Since Wola gives
-    // Odporność na magię (1587 A, 9.12.2026) the Tytan wins 75.3% at level
-    // 300 (143 duels of 190), one duel past three quarters: the top is 76%
-    // until the forms are tuned again after the change for the Łucznik and
-    // the Cień (1588).
+    // Class levels about 320 and 365 (the tuned curve). The forms were
+    // evened out again after Wola's Odporność na magię (1587 A) and
+    // Zręczność's armour pierce (1588 B, 9.12.2026), so the top is three
+    // quarters again.
     for (const level of [260, 300]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, tuned(content));
       assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-      for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.25 && share <= 0.76, `level ${level}: ${id} wins ${share}`);
+      for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.25 && share <= 0.75, `level ${level}: ${id} wins ${share}`);
       assert.ok(result.median >= 16 && result.median <= 40, `level ${level}: median ${result.median} moves`);
       // The judge ends more duels since the tempo of 1495 A, as in
       // test/pvp-arena.test.js: at most a fifth.

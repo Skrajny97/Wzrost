@@ -1984,6 +1984,10 @@
     "0.6.74": {
       "title": "Version 0.6.74",
       "body": "- You can now buy System Points in the System Shop, with the “Buy System Points” button. Purchases work in the Insight app from Google Play.\n- Will now guards against magic: each point of it gives 1 Magic resistance, beside Effect resistance. It works wherever you fight: in the Arena, on explorations, in the Towers and in the Labyrinth.\n- Armour from the “Armour” affix counts twice in a fight instead of three times. Items and their cards stay as they are.\n- In the Arena, Mages and Clerics no longer have such an edge over Warriors, Archers and Shadows.\n- See how much Magic resistance your Will gives in Stats: in Advanced stats and beside Will itself.\n- When you pick a class for a new character, no class is marked as a “gentler start” or a “harder start” any more."
+    },
+    "0.6.75": {
+      "title": "Version 0.6.75",
+      "body": "- Dexterity now pierces armour: your blows skip a share of the target's armour equal to ¾ of your dodge chance from Dexterity, at most 22.5%. It works wherever you fight, for companions and Pact echoes too. Creatures and summoned beings don't pierce armour.\n- In the Arena, Archers and Shadows have better chances against Warriors and Clerics.\n- Forms that won too often or too rarely in the Arena have adjusted evolution skills. Stronger: Arcanist, Inquisitor, Priest, Demon Slayer, Lich, Chosen of Perun, Heaven’s Avenger, Thunderer, Creator of Elements and Elder Druid. Weaker: Assassin, Guardian (its healing), Shadow Lord, Godslayer, Bowmaster, Titan and Father of the Wilds.\n- See how much armour you pierce in Stats, in Advanced stats: the “Armour pierce” row. A companion shows it on its card, under its dodge."
     }
   }
 }

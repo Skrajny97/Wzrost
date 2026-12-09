@@ -92,6 +92,12 @@
           "type": "number",
           "minimum": 0
         },
+        "dexPierce": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Przebicie pancerza ze Zręczności (1588 B, 9.12.2026): ciosy postaci, towarzyszy i ech z Przymierza omijają taką część szansy na unik, jaką daje ta sama ocena uniku przeciw poziomowi celu, w pancerzu celu (0,75: ¾ szansy, najwyżej ¾ z dodgeCap, czyli 22,5%). Stwory, przywołańce i zwierzęta postaci (Sokół, Kula piorunów) nie przebijają."
+        },
         "critPerPerception": {
           "type": "number",
           "minimum": 0

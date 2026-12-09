@@ -3384,6 +3384,45 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Zręczność przebija pancerz i wyrównane formy (1588 B, 9.12.2026, od 0.6.75)
+
+Autor, 9.12.2026: „Tylko jeszcze musisz zaproponować te odpowiednią zmianę, żeby Łucznik i Cień też mieli jakiekolwiek szanse sensowne”. Wybór autora przy 1588: B (A i C odrzucone).
+
+1. **Skąd słabość Łucznika i Cienia.** Walczą ciosami, a ciosy hamuje Pancerz. Na 200. poziomie Wojownik ma go średnio 15 000, Kleryk 10 400, a Łucznik, Mag i Cień około 6 700. Pancerz Wojownika zatrzymuje 72–84% obrażeń każdego ciosu, a Kleryka 65–78%, a czary Maga i Kleryka go omijają. W 0.6.74 Łucznik wygrywał z Wojownikiem 33% pojedynków, a Cień z Wojownikiem 35% i z Klerykiem 34%.
+2. **Zasada.** Ciosy postaci omijają część pancerza celu równą ¾ jej szansy na unik ze Zręczności, liczonej wobec poziomu celu, czyli najwyżej 22,5% (`balance.combat.dexPierce` 0,75 razy `dodgeCap` 0,3, `armorPierce` w `src/engine/formulas.js`). Unik ponad próg z Widmowego kroku nie dodaje przebicia. Nekromanta i jego formy liczą tu Intelekt jako Zręczność, tak jak przy uniku. Łucznik i Cień przebijają zwykle 17–18% pancerza, inne klasy 3–7%. Przebicie mnoży się z omijaniem pancerza przez umiejętności i przez cios krytyczny.
+3. **Kto przebija.** Postacie graczy, ich towarzysze i echa z Przymierza, wszędzie tak samo: na Arenie, na wyprawach, w Wieżach i w Labiryncie. Stwory nie przebijają pancerza. Przywołane istoty (np. żywiołak, Armia umarłych) i zwierzęta postaci (Sokół, Kula piorunów) też nie, bo uderzają własnym ciosem (`dexPierce` w `src/engine/combat.js`).
+4. **Ekran.** Karta Statystyki ma w Parametrach dodatkowych, w grupie Atak, wiersz „Przebicie pancerza” z opisem „tyle pancerza celu omijają Twoje ciosy: 75% szansy na unik (Zręczność), najwyżej 22,5%”. Na liście tego, co daje Zręczność, jest teraz też przebicie pancerza. Karta towarzysza pokazuje przebicie pod jego unikiem. Opis Zręczności (`data/stats.json`, `data/en/stats.json`) kończy się zdaniem o przebiciu.
+5. **Wyrównane formy (jak w 1495 A).** Z przebiciem 17 form wygrywało na Arenie poza 30–70% pojedynków z innymi klasami albo, gdy zmieniały się inne formy, spadało tuż nad dolną granicę. Ich umiejętności ewolucji dostały mnożniki, wpisane od razu w liczby `data/evolutions.json` (moc, leczenie, przywołańce i stada). Odbicie Strażnika zostaje stałe, jak w 1495 A. Udział wygranych przy równym ekwipunku przed i po zmianie oraz piętro Wieży Solo:
+   - Arkanista ×1,19: na 50. poziomie 26,6% → 44,8%, Wieża 17 → 19.
+   - Inkwizytor ×1,3: 29,2% → 45,8%.
+   - Kapłan ×1,1: 36,5% → 37,0% (bez tego, po zmianach innych form, spadał do 33%).
+   - Skrytobójca ×0,86: 72,9% → 57,8%.
+   - Strażnik ×0,65, tylko leczenie: 74,0% → 67,2%.
+   - Pogromca Demonów ×1,22: na 200. poziomie 30,2% → 42,7%, Wieża 188 → 189.
+   - Władca Cieni ×0,81: 75,4% → 58,4%, Wieża 197 → 188.
+   - Bogobójca ×0,93: 76,0% → 65,1%, Wieża bez zmian (189). Przy ×0,9 tracił 20 pięter.
+   - Licz ×1,1: 35,9% → 47,1%.
+   - Mistrz Łuku ×0,95: 64,4% → 57,9%, Wieża 195 → 192, tyle co przed przebiciem.
+   - Wybraniec Peruna ×1,1: 36,1% → 47,4%, Wieża 198 → 199.
+   - Mściciel Niebios ×1,41: na 300. poziomie 22,9% → 47,9%, Wieża 248 → 263.
+   - Gromowładny ×1,3: 30,4% → 50,5%, Wieża 248 → 258.
+   - Stwórca Żywiołów ×1,18: 30,7% → 49,0%, Wieża 239 → 248.
+   - Tytan ×0,77: 75,4% → 52,6%, Wieża bez zmian (219).
+   - Pradruid ×1,08: wśród czwartych form na 260. poziomie 30,2% → 33,3% (bez tego, po zmianach innych form, spadał do 26%), Wieża 262 → 272.
+   - Ojciec Puszczy ×0,9: na 400. poziomie 69,1% → 63,9%.
+6. **Czego nie zmieniam.**
+   - Pradruid ×1,2 zamiast ×1,08: o 19 pięter wyżej w Wieży, gdzie i tak jest mocny.
+   - Słabsi Nieśmiertelny, Burzyciel i Pan Zwierząt: mieszczą się w granicach bez tego.
+   - Mocniejsi Serafin, Wcielenie Zimy i Demiurg: dużo pięter w Wieży, mało na Arenie.
+   - Słabsze Tarcza Świata (67,6% na 400. poziomie) i Bóg Łowów (67,5% na 500.): pojedynki na 500. poziomie wydłużały się do mediany 40 ruchów, górnej granicy testu.
+   - Uzdrowiciel ×1,05: bez wpływu, zostaje przy 33,5% na 50. poziomie.
+7. **Arena po zmianie.** Przy równym ekwipunku każda forma wygrywa 33,5–67,6% pojedynków z innymi klasami (poziomy 50–500), a czwarte formy na 260. i 300. poziomie 31,2–65,6%. Mediana pojedynku to 33–39 ruchów, a sędzia rozstrzyga najwyżej 17,3% pojedynków. Udział klas (wszystkie formy, 8 zestawów ekwipunku, poziomy 100–400, średnio z rywalami bez odporności z afiksów i z losowymi afiksami), przed → po: Wojownik 52% → 48%, Łucznik 43% → 49%, Mag 55% → 53%, Kleryk 54% → 52%, Cień 46% → 49%. Łucznik z Wojownikiem 33% → 41%, z Klerykiem 44% → 51%, z Magiem 50% → 56%. Cień z Wojownikiem 35% → 41%, z Klerykiem 34% → 37%, z Magiem 60% → 64%. Sam wariant B bez wyrównania form dawał Cieniowi 52% i 42% z Klerykiem, ale trzy formy Cienia były za mocne, a cztery formy Kleryka za słabe.
+8. **Wyprawy i Wieże.** W ilu Trudnych wyprawach (4 godziny) postać mdleje, przed → po: Łucznik 3,1% → 2,9% na 100. poziomie, 1,4% → 1,1% na 200. i 8,6% → 6,6% na 300.; Cień 0,8% → 0,5%, 2,5% → 2,5% i 7,5% → 5,6%. W Wieży Solo zmieniają się tylko piętra form z punktu 5, reszta ścieżek wchodzi tak wysoko jak w 0.6.74 (±1 piętro). Piętra Wież zostają takie, jakie są, jak w 1585 A.
+9. **Testy.**
+   - `test/armor-pierce.test.js` (nowy): ¾ i najwyżej 22,5% z danych; przebicie postaci i towarzysza, mniejsze wobec celu o wyższym poziomie i zerowe u stwora; ciosy Łucznika i Cienia zadają więcej, a czary Nekromanty i Druida tyle samo; wiersz Parametrów dodatkowych i to, co daje Zręczność.
+   - `test/counted-stats-page.test.js`: wiersz „Przebicie pancerza” ze statystyką, z której liczy się unik (Zręczność albo Intelekt Nekromanty).
+   - `test/pvp-arena.test.js` i `test/fourth-evolution.test.js`: widełki wracają do 30–70% i 25–75%, jak zapowiadał 1587 A (punkt 9).
+
 ## Sklep Punktów Systemu znów dla wszystkich graczy (9.12.2026, od 0.6.74)
 
 Autor, 9.12.2026, po zmianie uprawnień w Play Console: „zakup testowy udany”.
@@ -3412,7 +3451,7 @@ Autor, 9.12.2026: „Teraz trzeba wyrównać, bo postaci używające magii radz�
 6. **Ekran.** Parametry dodatkowe pokazują Wolę wśród źródeł Odporności na magię (np. „ekwipunek 40 · Wola 120”), a wiersz Woli na ekranie statystyk mówi, ile odporności daje teraz. Opis Woli w `data/stats.json` i `data/en/stats.json` zaczyna się od „Odporność na magię: 1 za każdy punkt”.
 7. **Łucznik i Cień** nie zyskują w żadnym wariancie, także gdy wkładają punkt na poziom w Wolę zamiast w Witalność, bo tracą HP. Ich kłopot z magią leży w formach i umiejętnościach, więc zmiany dla nich to osobna propozycja.
 8. **Testy** (`test/engine.test.js`): afiks „Pancerz” liczy się 2 razy w pancerzu postaci, a jego przedmiot i karta zachowują swoją liczbę. Wola daje odporność w walce, w źródłach Parametrów dodatkowych i w tym, co daje statystyka.
-9. **Zmienione testy.** Widełki Areny (`test/pvp-arena.test.js` i `test/fourth-evolution.test.js`) wrócą do 30–70% i 25–75%, gdy formy zostaną wyrównane swoimi mnożnikami razem ze zmianą dla Łucznika i Cienia (1588).
+9. **Zmienione testy.** Widełki Areny (`test/pvp-arena.test.js` i `test/fourth-evolution.test.js`) wrócą do 30–70% i 25–75%, gdy formy zostaną wyrównane swoimi mnożnikami razem ze zmianą dla Łucznika i Cienia (1588). Wróciły w 0.6.75 (1588 B).
    - `test/cleric-alone.test.js`: z odpornością z Woli Prorok wygrywa dwa piętra Wieży Solo z testów Kleryka także bez swojej cechy, więc testy przechodzą na piętro 215 dla Kleryka na 265. poziomie i piętro 206 dla Kleryka na 254. poziomie, gdzie cecha dalej rozstrzyga.
    - `test/fourth-evolution.test.js`: Tytan wygrywa na Arenie na 300. poziomie 75,3% pojedynków, o jeden ponad trzy czwarte, więc widełki czwartych form to 25–76%.
    - `test/pvp-arena.test.js`: przy równym ekwipunku Strażnik wygrywa na 50. poziomie 74,5% pojedynków, a Arkanista 29,2%, a na 300. Tytan 76,8%, a Mściciel Niebios 26,6%. Widełki to 25–78% zamiast 30–70%.

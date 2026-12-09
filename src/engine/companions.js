@@ -33,7 +33,7 @@
 
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
-import { cappedChance, reduction } from './formulas.js';
+import { armorPierce, cappedChance, reduction } from './formulas.js';
 import { gearKey, statWeightsOf } from './gear.js';
 import { combatValues, equipVerdict, gearVerdict, pathGear } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
@@ -950,6 +950,8 @@ export function companionValues(companion, owner, content, gear = null) {
     maxHp: unit.maxHp,
     mana: unit.maxMana,
     dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
+    // Zręczność's armour pierce (1588 B), shown under the dodge.
+    armorPierce: armorPierce(unit, level, balance),
     crit: cappedChance(unit.critRating, level, tuning.critCap, balance),
     effectResist: cappedChance(unit.willRating, level, tuning.willCap, balance),
     speed: unit.speed,

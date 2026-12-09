@@ -2485,6 +2485,11 @@
       "id": "0.6.74",
       "title": "Wersja 0.6.74",
       "body": "- Punkty Systemu kupisz teraz w Sklepie Systemu, przyciskiem „Kup Punkty Systemu”. Zakup działa w aplikacji Insight ze Sklepu Play.\n- Wola chroni teraz przed magią: każdy jej punkt daje 1 Odporności na magię, obok Odporności na efekty. Działa wszędzie, gdzie walczysz: na Arenie, na wyprawach, w Wieżach i w Labiryncie.\n- Pancerz z afiksu „Pancerz” liczy się w walce dwa razy, a nie trzy. Przedmioty i ich karty się nie zmieniają.\n- Na Arenie Mag i Kleryk nie mają już takiej przewagi nad Wojownikiem, Łucznikiem i Cieniem.\n- Ile Odporności na magię daje Ci Wola, zobaczysz w Statystykach: w Parametrach dodatkowych i przy samej Woli.\n- Przy wyborze klasy nowej postaci nie ma już oznaczeń „łagodniejszy start” i „trudniejszy start”."
+    },
+    {
+      "id": "0.6.75",
+      "title": "Wersja 0.6.75",
+      "body": "- Zręczność przebija teraz pancerz: Twoje ciosy omijają część pancerza celu równą ¾ Twojej szansy na unik ze Zręczności, najwyżej 22,5%. Działa wszędzie, gdzie walczysz, także u towarzyszy i w echach z Przymierza. Stwory i przywołane istoty nie przebijają pancerza.\n- Na Arenie Łucznik i Cień mają lepsze szanse z Wojownikiem i Klerykiem.\n- Formy, które na Arenie wygrywały za często albo za rzadko, mają poprawione umiejętności ewolucji. Mocniejsze są: Arkanista, Inkwizytor, Kapłan, Pogromca Demonów, Licz, Wybraniec Peruna, Mściciel Niebios, Gromowładny, Stwórca Żywiołów i Pradruid. Słabsze są: Skrytobójca, Strażnik (leczenie), Władca Cieni, Bogobójca, Mistrz Łuku, Tytan i Ojciec Puszczy.\n- Ile pancerza przebijasz, zobaczysz w Statystykach, w Parametrach dodatkowych: wiersz „Przebicie pancerza”. Towarzysz ma je na swojej karcie, pod unikiem."
     }
   ]
 }

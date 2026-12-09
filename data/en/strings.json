@@ -4041,5 +4041,9 @@
   "Następna wieść: znalezisko.": "Next news: a find.",
   "Wyruszasz z obozu.": "You set out from camp.",
   "Cel: {area}, {time}.": "Destination: {area}, {time}.",
-  "Postać omdlała w walce i wraca już do obozu, więc tej wyprawy nie da się przerwać. Odbierz raport, gdy wróci.": "The character fainted in a fight and is already on its way back to camp, so this exploration can't be stopped. Claim the report when it returns."
+  "Postać omdlała w walce i wraca już do obozu, więc tej wyprawy nie da się przerwać. Odbierz raport, gdy wróci.": "The character fainted in a fight and is already on its way back to camp, so this exploration can't be stopped. Claim the report when it returns.",
+  "przebicie pancerza": "armour pierce",
+  "Przebicie pancerza": "Armour pierce",
+  "tyle pancerza celu omijają Twoje ciosy: {share}% szansy na unik ({stat}), najwyżej {cap}": "this much of the target's armour your blows skip: {share}% of the dodge chance ({stat}), at most {cap}",
+  "przebicie pancerza {percent}": "armour pierce {percent}"
 }

@@ -34,6 +34,22 @@ export function cappedChance(rating, opponentLevel, cap, balance) {
   return cap * reduction(rating, opponentLevel, balance);
 }
 
+// Zręczność pierces the armour (1588 B, the author's choice, 9.12.2026): the
+// blows of a character, a companion or a pact's echo skip this share of the
+// target's armour, the share of the dodge chance their dodge rating gives
+// against the target's level (balance.combat.dexPierce, ¾), so at most ¾ of
+// the dodge cap (22.5%). Creatures and the summons pierce nothing.
+/**
+ * @param {{ isPlayer?: boolean, companion?: boolean, dodgeRating?: number }} unit
+ * @param {number} opponentLevel
+ * @param {Balance} balance
+ */
+export function armorPierce(unit, opponentLevel, balance) {
+  const share = /** @type {{ dexPierce?: number }} */ (balance.combat).dexPierce ?? 0;
+  if (share <= 0 || !(unit.isPlayer || unit.companion)) return 0;
+  return share * cappedChance(unit.dodgeRating ?? 0, opponentLevel, balance.combat.dodgeCap, balance);
+}
+
 // Damage multiplier from the stat a weapon or attack uses. The bonus has the
 // same diminishing return against the attacker's own level, so damage grows
 // like HP with the level and fights last about as long at level 5 as at 500.

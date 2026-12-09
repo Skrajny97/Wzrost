@@ -179,7 +179,7 @@
 // (`critChance`) and of a dodge (`dodgeChance`). None of them draws a
 // random number, so a fight without them goes as before.
 
-import { cappedChance, reduction } from './formulas.js';
+import { armorPierce, cappedChance, reduction } from './formulas.js';
 import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
 import { say, word } from './text.js';
 
@@ -1361,6 +1361,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (actor.rally) rally(actor, t);
   };
 
+  // Zręczność's armour pierce (1588 B, formulas.js): the share of the
+  // target's armour the blows of a character, a companion or a pact's echo
+  // skip. A summon's blow and a pet's (a falcon, a bolt) are the creature's
+  // own, so they pierce nothing.
+  const dexPierce = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {Move} */ move) => (move.summoned || move.pet ? 0 : armorPierce(actor, target.level, balance));
+
   // A summon (Przywołanie żywiołaka, Trujący Szlam) stands before its
   // summoner and takes the foes' blows meant for it: it cannot dodge, it has
   // the summoner's armour and magic resistance, and when its HP runs out it falls
@@ -1382,7 +1388,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const category = move.category ?? weapon.category;
     const element = move.element ?? weapon.element;
     const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
-    const defense = category === 'physical' ? owner.armor : owner.magicResist;
+    const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) : owner.magicResist;
     const amount = Math.max(1, Math.round(raw * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element])));
     decoy.hp = Math.max(0, decoy.hp - amount);
     dealt[actor.id] += amount;
@@ -1644,7 +1650,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const wall = evolving && category === 'physical' ? stanceShare('wall', (/** @type {Unit} */ unit) => unit.side === target.side) : 0;
     const defense =
       category === 'physical'
-        ? target.armor * (1 + wall) * (1 - Math.max(move.armorIgnore ?? 0, starPierce)) * (critical && feat?.critArmorIgnore ? 1 - feat.critArmorIgnore : 1)
+        ? target.armor *
+          (1 + wall) *
+          (1 - Math.max(move.armorIgnore ?? 0, starPierce)) *
+          (critical && feat?.critArmorIgnore ? 1 - feat.critArmorIgnore : 1) *
+          // Zręczność's pierce (1588 B), beside the skills'.
+          (1 - dexPierce(actor, target, move))
         : target.magicResist;
     const weak = (element && target.weak?.[element]) || 0;
     const ward = category === 'magical' ? (target.ward ?? 0) : 0;

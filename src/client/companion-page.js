@@ -76,8 +76,9 @@ function laterText(item, block) {
 }
 
 // The numbers in a fight (1288): its blow, armour and Odporność na magię
-// (#193), HP and mana, the chances of a dodge, a critical hit and keeping
-// off an effect (Wola), its speed and its stats' totals, all as they count
+// (#193), HP and mana, the chances of a dodge (with Zręczność's armour
+// pierce under it, 1588 B), a critical hit and keeping off an effect
+// (Wola), its speed and its stats' totals, all as they count
 // in a fight for its character, against a creature of the character's
 // level. The blow's card spans the row, so the rest go in pairs.
 function statsCard(companion) {
@@ -88,7 +89,7 @@ function statsCard(companion) {
     [t('Odporność na magię'), formatNumber(stats.magicRating ?? 0), t('redukcja obrażeń od magii {percent}', { percent: percent(stats.magicResist ?? 0) })],
     [t('Maks. HP'), formatNumber(stats.maxHp), null],
     [t('Maks. mana'), formatNumber(stats.mana), null],
-    [t('Unik'), percent(stats.dodge), null],
+    [t('Unik'), percent(stats.dodge), t('przebicie pancerza {percent}', { percent: percent(stats.armorPierce ?? 0) })],
     [t('Trafienie krytyczne'), percent(stats.crit), null],
     [t('Szybkość'), formatPrecise(stats.speed), null],
     [t('Odporność na efekty'), percent(stats.effectResist), t('Wola {will}', { will: formatNumber(stats.points.will ?? 0) })],

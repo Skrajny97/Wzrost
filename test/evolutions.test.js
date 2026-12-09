@@ -156,7 +156,7 @@ describe('class evolutions in fights', () => {
     assert.ok(meanwhile.some((event) => event.kind === 'hit' && event.actor === 'a0' && event.skill === 'elemental-summon'));
   });
 
-  test('934 A: the elemental is called out of mana, half of the maximum (a quarter twice since 20.11.2026), and has 54% of the maximum mana as its HP (40% until 2.12.2026, 45% until the forms\' own multipliers of 8.12.2026)', () => {
+  test('934 A: the elemental is called out of mana, half of the maximum (a quarter twice since 20.11.2026), and has 64% of the maximum mana as its HP (40% until 2.12.2026, 45% until the forms\' own multipliers of 8.12.2026, 54% until Zręczność\'s armour pierce of 9.12.2026)', () => {
     const arcanist = evolved('arcanist', { only: ['elemental-summon'] });
     const skill = arcanist.skills.find((one) => one.id === 'elemental-summon');
     // Its data's quarter, times manaCost.manaShareFactor (2).
@@ -164,16 +164,16 @@ describe('class evolutions in fights', () => {
     assert.equal(skill.mana, Math.round(arcanist.maxMana * 0.5));
     const result = fight('przywołanie z many', [arcanist], [sturdy('wolf', 58, 'e0')]);
     const up = result.events.find((event) => event.kind === 'summon' && event.state === 'up');
-    assert.equal(up.summonHp, Math.round(arcanist.maxMana * 0.54));
+    assert.equal(up.summonHp, Math.round(arcanist.maxMana * 0.6426));
     // More Wisdom, more mana: a sturdier elemental, the HP of the summoner
     // aside.
     const wiser = { ...arcanist, maxMana: arcanist.maxMana * 2, mana: arcanist.maxMana * 2 };
     const upWiser = fight('przywołanie z many', [wiser], [sturdy('wolf', 58, 'e0')]).events.find((event) => event.kind === 'summon' && event.state === 'up');
-    assert.equal(upWiser.summonHp, Math.round(arcanist.maxMana * 2 * 0.54));
+    assert.equal(upWiser.summonHp, Math.round(arcanist.maxMana * 2 * 0.6426));
     // The card: its cost as a share of the maximum mana.
     const card = skillView(content.skillsById['elemental-summon'], 30, content);
     assert.equal(card.cost, 'Koszt: 50% maks. many, najwyżej co 8. ruch.');
-    assert.match(card.effect, /z HP równym 54% jej maks\. many/);
+    assert.match(card.effect, /z HP równym 64% jej maks\. many/);
   });
 
   test('a challenge draws every foe\'s blow to the challenger, who throws a share of each back', () => {

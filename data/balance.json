@@ -8,6 +8,7 @@
     "magicResistPerStat": { "will": 1 },
     "dodgePerDexterity": 3,
     "dodgeCap": 0.3,
+    "dexPierce": 0.75,
     "critPerPerception": 2,
     "critCap": 0.5,
     "critMultiplier": 1.5,

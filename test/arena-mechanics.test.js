@@ -54,16 +54,19 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // „Arena na prawdziwych statystykach”): each form's blows, heals and
     // summons ×its own number, so most of these moved with their forms,
     // and a grown skill at least as strong as its root at the root's top
-    // level (Grom z nieba, Gniew góry and Gniew ziemi grew for it).
+    // level (Grom z nieba, Gniew góry and Gniew ziemi grew for it). With
+    // Zręczność's armour pierce (1588 B, 9.12.2026) the Gromowładny's
+    // skills grew ×1.3, the Mściciel Niebios's ×1.41 and the Tytan's
+    // shrank ×0.77.
     const numbers = [
       ['thunder-orb', 'power', [0.1941, 0.3882]],
       ['sky-thunder', 'single', [1.883, 2.778]],
       ['perun-storm', 'stunChance', [0.12, 0.23]],
-      ['ball-lightning', 'power', [0.4835, 0.9267]],
+      ['ball-lightning', 'power', [0.6286, 1.205]],
       ['unbending', 'reflect', [1.6, 2.4]],
       ['pyre', 'single', [1.399, 2.798]],
-      ['pillar-of-light', 'single', [3.527, 6.65]],
-      ['mountain-wrath', 'single', [3.216, 6.164]],
+      ['pillar-of-light', 'single', [4.973, 9.377]],
+      ['mountain-wrath', 'single', [2.476, 4.746]],
       ['mountain-wrath', 'armorIgnore', 1],
       ['earth-wrath', 'single', [3.157, 6.946]],
       ['earth-wrath', 'armorIgnore', 1],

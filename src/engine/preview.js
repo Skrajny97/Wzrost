@@ -7,7 +7,7 @@ import { playerCombatant } from './combatant.js';
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey, statWeightsOf } from './gear.js';
-import { cappedChance, reduction } from './formulas.js';
+import { armorPierce, cappedChance, reduction } from './formulas.js';
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
@@ -18,9 +18,9 @@ import { computeStats, statMagicResist } from './stats.js';
 /** @typedef {Record<string, any>} Item An item, as items.js makes it. */
 /**
  * @typedef {{ damageMin: number, damageMax: number, damage: number, reduction: number, dodge: number, crit: number, effectResist: number,
- *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, skillPower: number, potions: number, magicResist: number }} CombatValues
+ *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, skillPower: number, potions: number, magicResist: number, armorPierce: number }} CombatValues
  */
-/** @typedef {'damage' | 'skillPower' | 'reduction' | 'dodge' | 'crit' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
+/** @typedef {'damage' | 'skillPower' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
 /** @typedef {ValueKey | 'resist' | 'resources' | 'professionXp'} ShareKey */
 
 /**
@@ -44,6 +44,8 @@ export function combatValues(character, equipped, content) {
     damage: ((unit.weapon.min + unit.weapon.max) / 2) * scale * bonus,
     reduction: reduction(unit.armor, level, balance),
     dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
+    // Przebicie pancerza from the same rating (1588 B, formulas.js).
+    armorPierce: armorPierce(unit, level, balance),
     crit: cappedChance(unit.critRating, level, tuning.critCap, balance),
     effectResist: cappedChance(unit.willRating, level, tuning.willCap, balance),
     speed: unit.speed,
@@ -116,6 +118,9 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
       reduction: reduction(unit.armor, level, balance),
     },
     dodge: { ...dodgeOf(chance(unit.dodgeRating, tuning.dodgeCap)), core: core?.dodge ?? 0 },
+    // Przebicie pancerza (1588 B, formulas.js): the share of the dodge
+    // chance without Widmowy krok, as the blows count it.
+    armorPierce: { chance: armorPierce(unit, level, balance), share: tuning.dexPierce ?? 0, cap: (tuning.dexPierce ?? 0) * tuning.dodgeCap },
     crit: { ...chance(unit.critRating, tuning.critCap), multiplier: tuning.critMultiplier * (1 + (feat?.critDamage ?? 0)), core: core?.crit ?? 0 },
     effectResist: { ...chance(unit.willRating, tuning.willCap), core: core?.will ?? 0 },
     speed: unit.speed,
@@ -173,7 +178,7 @@ export function statShares(character, equipped, content) {
     if (part.value > 0) spare[part.id] = { ...spare[part.id], resist: (spare[part.id]?.resist ?? 0) + part.value };
   }
   /** @type {ValueKey[]} */
-  const keys = ['damage', 'skillPower', 'reduction', 'dodge', 'crit', 'effectResist', 'speed', 'maxHp', 'mana', 'regen', 'recovery', 'potions'];
+  const keys = ['damage', 'skillPower', 'reduction', 'dodge', 'armorPierce', 'crit', 'effectResist', 'speed', 'maxHp', 'mana', 'regen', 'recovery', 'potions'];
   return Object.fromEntries(
     content.statIds.map((/** @type {string} */ stat) => {
       // The Rdzeń's share of a stat goes with the stat's other points.

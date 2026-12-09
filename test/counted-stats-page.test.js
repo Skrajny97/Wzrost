@@ -114,7 +114,7 @@ describe('Statystyki liczone jako inna on the page', () => {
     assert.deepEqual(rows.Siła.detail.slice(1), ['klasa 158 · postać 427 · profesje 65 · ekwipunek 309']);
   });
 
-  test('the Parametry dodatkowe name the stat the dodge and the speed come from: Intelekt for a form that counts Zręczność as Intelekt, Zręczność for the others', () => {
+  test('the Parametry dodatkowe name the stat the dodge, the armour pierce (1588 B) and the speed come from: Intelekt for a form that counts Zręczność as Intelekt, Zręczność for the others', () => {
     // The game's one sheet (index.html's #sheet), found as the page finds it.
     const dialog = globalThis.document.createElement('dialog');
     page.places.set('#sheet', [dialog]);
@@ -123,6 +123,7 @@ describe('Statystyki liczone jako inna on the page', () => {
       level: 110,
       armor: { total: 500, equipment: 400, endurance: 100, trait: null, core: 0, reduction: 0.2 },
       dodge: { chance: 0.12, rating: 456, cap: 0.5, core: 0 },
+      armorPierce: { chance: 0.09, share: 0.75, cap: 0.375 },
       crit: { chance: 0.1, rating: 300, cap: 0.5, multiplier: 1.5, core: 0 },
       effectResist: { chance: 0.1, rating: 200, cap: 0.5, core: 0 },
       speed: 1.5,
@@ -146,9 +147,11 @@ describe('Statystyki liczone jako inna on the page', () => {
     const necromancer = notes({ ...character(false), stats: [...character(false).stats, dexterity] });
     assert.ok(necromancer.includes('ocena 456 (Intelekt), najwyżej 50%'), necromancer.join(' | '));
     assert.ok(necromancer.includes('im wyższa, tym częściej postać rusza się w walce (Intelekt)'));
+    assert.ok(necromancer.includes('tyle pancerza celu omijają Twoje ciosy: 75% szansy na unik (Intelekt), najwyżej 37,5%'), necromancer.join(' | '));
     const inquisitor = notes(character(true));
     assert.ok(inquisitor.includes('ocena 456 (Zręczność), najwyżej 50%'), inquisitor.join(' | '));
     assert.ok(inquisitor.includes('im wyższa, tym częściej postać rusza się w walce (Zręczność)'));
+    assert.ok(inquisitor.includes('tyle pancerza celu omijają Twoje ciosy: 75% szansy na unik (Zręczność), najwyżej 37,5%'), inquisitor.join(' | '));
     page.places.delete('#sheet');
   });
 

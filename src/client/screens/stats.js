@@ -30,6 +30,8 @@ const EFFECTS = [
   { key: 'regen', label: 'regeneracja', format: (v) => `+${formatPrecise(v)} HP/min` },
   { key: 'reduction', label: 'redukcja obrażeń', format: percentPoints },
   { key: 'dodge', label: 'unik', format: percentPoints },
+  // Zręczność's armour pierce (1588 B).
+  { key: 'armorPierce', label: 'przebicie pancerza', format: percentPoints },
   { key: 'crit', label: 'trafienie krytyczne', format: percentPoints },
   { key: 'effectResist', label: 'odporność na efekty', format: percentPoints },
   // Intelekt the weapon does not use (poboczne statystyki, 1218).
@@ -142,6 +144,18 @@ function openExtra(character) {
       t('Atak'),
       row(t('Trafienie krytyczne'), percent(crit.chance), rating(crit.rating, t('Percepcja'), crit.cap), fromCore(crit.core)),
       row(t('Mnożnik krytyka'), `×${formatPrecise(crit.multiplier)}`, t('tyle razy mocniej uderza cios krytyczny')),
+      // Zręczność's armour pierce (1588 B, preview.js): a share of the dodge
+      // chance, without Widmowy krok.
+      extra.armorPierce &&
+        row(
+          t('Przebicie pancerza'),
+          percent(extra.armorPierce.chance),
+          t('tyle pancerza celu omijają Twoje ciosy: {share}% szansy na unik ({stat}), najwyżej {cap}', {
+            share: formatDecimal(extra.armorPierce.share * 100),
+            stat: agile,
+            cap: percent(extra.armorPierce.cap),
+          }),
+        ),
       row(t('Szybkość'), formatPrecise(extra.speed), t('im wyższa, tym częściej postać rusza się w walce ({stat})', { stat: agile }), fromCore(extra.speedCore)),
     ),
     group(
