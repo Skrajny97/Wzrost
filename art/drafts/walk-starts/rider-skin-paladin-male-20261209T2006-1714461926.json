@@ -1,0 +1,19 @@
+{
+  "id": "rider-skin-paladin-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young paladin of the reference picture on horseback: the same face, the same short dark blue-black hair, bare-headed, the same sapphire blue plate armour with gold trims and a small gold star on the breastplate, the same big round blue pauldrons edged with gold, the same white tabard with a gold star hanging down the front, the same white cloak hanging down his back, blue gauntlets, a blue armoured boot with gold trims, no hammer, no shield and nothing in the hands but the reins; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right, the white tabard falling over the upper leg but the lower leg and the boot showing below it; the far leg completely hidden and not drawn at all, no second boot and no second foot; the cloak hanging straight down without blowing; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/paladin-male.png",
+      "usage": "the character's look: this same man, his face, dark hair, blue and gold armour, white tabard with the gold star, white cloak and colours, drawn the same way; not his standing pose, not the hammer and not the shield"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rider-skin-deep-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman mage of the reference picture on horseback: the same face, the same long light blond hair hanging straight down her back, bare-headed, the same tall cream scallop shell collar rising behind the head, the same long sea-green robe with gold trims and wide sleeves, the same teal sash, dark trousers, a brown boot, no staff, no water orb, no water ribbons and nothing in the hands but the reins; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right, the robe falling over the upper leg but the lower leg and the boot showing below it; the far leg completely hidden and not drawn at all, no second boot and no second foot; the hair lying straight and smooth, without bends; the whole figure from the top of the shell collar to the sole of the boot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/deep-female.png",
+      "usage": "the character's look: this same woman, her face, long blond hair, shell collar, sea-green robe with gold trims, sash and colours, drawn the same way; not her standing pose, not the staff and not the water"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
