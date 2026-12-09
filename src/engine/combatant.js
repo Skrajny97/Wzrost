@@ -10,7 +10,7 @@ import { upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
 import { learnedSkills, manaCostRule, skillMana } from './skills.js';
 import { sideStats } from './side-stats.js';
-import { computeStats } from './stats.js';
+import { computeStats, statMagicResist } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character, as its row keeps it. */
@@ -139,8 +139,11 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // every element, from the items and such Intelekt, raised by a share by
   // Opoka's line and the Rdzeń. It took the place of a resistance to each
   // element counted 8 times (1497 A): all the items' resistances together
-  // guard as much as those did on average over the elements.
-  let magicResist = bonuses.magicResist + spare.resist;
+  // guard as much as those did on average over the elements. Since 1587
+  // a stat gives it too, as Wytrzymałość the armour
+  // (balance.combat.magicResistPerStat, statMagicResist in stats.js), from
+  // the totals with the week's and the potions' shares.
+  let magicResist = bonuses.magicResist + spare.resist + statMagicResist(totals, balance).reduce((sum, part) => sum + part.value, 0);
   if (feat?.kind === 'bulwark') {
     armor *= 1 + feat.armor;
     magicResist = Math.round(magicResist * (1 + feat.resist));

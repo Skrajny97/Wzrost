@@ -45,10 +45,10 @@ describe('content', () => {
     const { status, data } = await call('GET', '/api/content');
     assert.equal(status, 200);
     assert.deepEqual(data.classes.map((cls) => cls.id), ['warrior', 'archer', 'mage', 'cleric', 'shadow']);
-    assert.deepEqual(data.classes.filter((cls) => cls.start === 'gentle').map((cls) => cls.name), ['Wojownik', 'Kleryk']);
     // The top bar shows the class by a short name.
     assert.deepEqual(data.classes.map((cls) => cls.short), ['Woj', 'Łuc', 'Mag', 'Kle', 'Cień']);
-    assert.deepEqual(data.classes.filter((cls) => cls.start === 'hard').map((cls) => cls.name), ['Mag']);
+    // No class tells an easier or a harder start (the author, 9.12.2026).
+    assert.ok(data.classes.every((cls) => cls.start === undefined));
     assert.deepEqual(data.durations, { min: 1, step: 5, max: 240 });
     assert.equal(data.regions[0].name, 'Wiatrołomy');
     assert.deepEqual(data.regions[0].areas.map((area) => [area.minLevel, area.maxLevel]), [[1, 5], [6, 10], [11, 15], [16, 20], [21, 25]]);

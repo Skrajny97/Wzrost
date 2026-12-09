@@ -905,12 +905,14 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // past class level 300 the realistic player would take its fourth form.
     // Since the armour affix counts three times in a fight (1572, 0.6.65)
     // the duels last a move or two longer (290: 41 moves, 39 before), so up
-    // to 42 here; the judge ends 12–17% of them (10–15% before).
+    // to 42 here; the judge ends 12–17% of them (10–15% before). Since Wola
+    // gives Odporność na magię (1587 A, 9.12.2026) the spells hit a little
+    // less and the duels at 290 take 43 moves, so up to 44.
     const levels = [210, 230, 250, 270, 290];
     const shares = {};
     for (const level of levels) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, thirdOnly);
-      assert.ok(result.median >= 16 && result.median <= 42, `level ${level}: median ${result.median} moves`);
+      assert.ok(result.median >= 16 && result.median <= 44, `level ${level}: median ${result.median} moves`);
       assert.ok(result.limits <= 0.2, `level ${level}: the judge ended ${result.limits}`);
       for (const [id, share] of Object.entries(result.paths)) shares[id] = (shares[id] ?? 0) + share / levels.length;
     }

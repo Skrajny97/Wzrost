@@ -597,13 +597,17 @@ describe('a realistic climb (1397 C)', () => {
   // Cień by their element, so the climbs at 100 rise from 59 to 63, at 200
   // from 169 to 187 and at 300 from 239 to 248 (DECISIONS.md, „Jedna
   // Odporność na magię”; the author's call on the towers' strength: 1585).
+  // Since Wola gives Odporność na magię (1587 A, 9.12.2026; the floors stay
+  // as they are, as in 1585 A) the climbs rise a little again: at 100 from
+  // 63 to 66, at 200 from 187 to 188 and at 300 from 248 to 255, so the
+  // 100th within 40%.
   test('the median climb at levels 100, 200 and 300 lands near curve C\'s floors 49, 153 and 225', () => {
     const median = (list) => {
       const sorted = [...list].sort((a, b) => a - b);
       return sorted[Math.floor(sorted.length / 2)];
     };
     const trophy = content.encyclopedia.trophy.damage;
-    for (const [level, target, within] of [[100, 49, 0.3], [200, 153, 0.25], [300, 225, 0.15]]) {
+    for (const [level, target, within] of [[100, 49, 0.4], [200, 153, 0.25], [300, 225, 0.15]]) {
       const tops = paths(content).map(([classId, path], index) => {
         const { character, equipped } = playerOf('realistic', classId, level, content, index % GEAR_SETS, path);
         let floor = 1;

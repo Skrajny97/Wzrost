@@ -19,6 +19,19 @@ import { professionStats } from './professions.js';
  * @typedef {{ to: string, class: number, character: number, professions: number, equipment: number }} Moved
  */
 
+// The Odporność na magię the stats give (1587, the author 9.12.2026: „Niech
+// któraś statystyka (może Wola albo Mądrość bardziej) daje też odporność na
+// magię tak jak daje Wytrzymałość Pancerz”): for each stat in
+// balance.combat.magicResistPerStat its total times the number for a point.
+/**
+ * @param {Record<string, number>} totals
+ * @param {Record<string, any>} balance
+ * @returns {{ id: string, value: number }[]}
+ */
+export function statMagicResist(totals, balance) {
+  return Object.entries(/** @type {Record<string, number>} */ (balance.combat.magicResistPerStat ?? {})).map(([id, per]) => ({ id, value: Math.round((totals[id] ?? 0) * per) }));
+}
+
 // Totals and their sources (the segments of the source bar on the stats
 // screen). After the class's evolution its levels grow by the evolution's
 // growth, from the level after the evolution on, and after the second form

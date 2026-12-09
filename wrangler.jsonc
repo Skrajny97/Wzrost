@@ -167,9 +167,11 @@
     // service account with 401 („insufficient permissions”), so a purchase
     // would be charged by Google and not confirmed by the game (the author:
     // „czy zaraz każdy nie będzie miał dostępu do niedziałającego sklepu z
-    // Punktami?”). Empty again once tools/play-check.mjs says ACCESS OK and
-    // the author's own test purchase goes through.
-    "PAYMENTS_FOR": "authors",
+    // Punktami?”). Empty again from 9.12.2026 (version 0.6.74): with the
+    // permissions fixed in Play Console tools/play-check.mjs says ACCESS OK,
+    // and the author's own test purchase went through („zakup testowy
+    // udany”).
+    "PAYMENTS_FOR": "",
     // Autopay's gateway: the real one in the game.
     "AUTOPAY_HOST": "https://pay.autopay.eu"
   },

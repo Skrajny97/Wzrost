@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { computeStats, createRng, extraValues, generateItem, playerCombatant, sideStatIds, sideStats, simulateHunt, statShares } from '../src/engine/index.js';
+import { computeStats, createRng, extraValues, generateItem, playerCombatant, sideStatIds, sideStats, simulateHunt, statMagicResist, statShares } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -28,6 +28,9 @@ const hero = (classId, overrides = {}) => newCharacter(classId, { level: 60, cla
 const unitOf = (character, data = content, equipped = [], extra = {}) => playerCombatant({ character, equipped, name: 'Mira', ...extra }, data);
 // The Odporność na magię of a side Intelekt's point (#193).
 const per = content.balance.sideStats.intellectResist;
+// The Odporność na magię Wola gives every class since 1587 A (9.12.2026,
+// balance.combat.magicResistPerStat), beside the side Intelekt's.
+const fromStats = (totals) => statMagicResist(totals, content.balance).reduce((sum, part) => sum + part.value, 0);
 
 describe('Poboczne statystyki (1218)', () => {
   test('the numbers in the data', () => {
@@ -67,7 +70,8 @@ describe('Poboczne statystyki (1218)', () => {
       const unit = unitOf(character);
       const plain = unitOf(character, noFights);
       assert.equal(unit.maxHp - plain.maxHp, side.includes('strength') ? totals.strength : 0, classId);
-      assert.equal(unit.magicResist, side.includes('intellect') ? Math.round(Math.round(totals.intellect) * per) : 0, classId);
+      assert.equal(unit.magicResist, (side.includes('intellect') ? Math.round(Math.round(totals.intellect) * per) : 0) + fromStats(totals), classId);
+      assert.equal(plain.magicResist, fromStats(totals), classId);
       // The weapon's own stat gives as before.
       assert.equal(unit.damageScale, plain.damageScale, classId);
     }
@@ -95,13 +99,17 @@ describe('Poboczne statystyki (1218)', () => {
     const boosted = hero('warrior');
     const { totals } = computeStats(boosted, [], content);
     const unit = unitOf(boosted, content, [], { statBoost: { intellect: 0.5 } });
-    assert.equal(unit.magicResist, Math.round(Math.round(totals.intellect * 1.5) * per));
-    // Opoka (the Strażnik's bulwark): +10% of the resistance, the side's too.
+    assert.equal(unit.magicResist, Math.round(Math.round(totals.intellect * 1.5) * per) + fromStats(totals));
+    // A potion's Wola raises the resistance Wola gives the same way.
+    const willed = unitOf(boosted, content, [], { statBoost: { will: 0.5 } });
+    assert.equal(willed.magicResist, Math.round(Math.round(totals.intellect) * per) + fromStats({ will: totals.will * 1.5 }));
+    // Opoka (the Strażnik's bulwark): +10% of the resistance, the side's and
+    // Wola's too.
     const guardian = hero('warrior', { evolution: 'guardian' });
     const share = content.evolutionsById.guardian.trait.params.resist;
     const guarded = unitOf(guardian);
-    const own = computeStats(guardian, [], content).totals.intellect;
-    assert.equal(guarded.magicResist, Math.round(Math.round(Math.round(own) * per) * (1 + share)));
+    const own = computeStats(guardian, [], content).totals;
+    assert.equal(guarded.magicResist, Math.round((Math.round(Math.round(own.intellect) * per) + fromStats(own)) * (1 + share)));
   });
 
   test('D: 1% for every whole 50 points, at most 10%; nothing from a stat that is no side stat', () => {

@@ -1980,6 +1980,10 @@
     "0.6.73": {
       "title": "Version 0.6.73",
       "body": "- In the Account Chest and in your Trade offer, materials have subgroups by rarity: Common, Rare, Unique and so on. You can fold each subgroup on its own, as on the Disassembly Table.\n- An item's card in your bag has a “Put in the Account Chest” button, so you can put an item away without opening the Chest. The button is there from character level 20, when the Account Chest opens."
+    },
+    "0.6.74": {
+      "title": "Version 0.6.74",
+      "body": "- You can now buy System Points in the System Shop, with the “Buy System Points” button. Purchases work in the Insight app from Google Play.\n- Will now guards against magic: each point of it gives 1 Magic resistance, beside Effect resistance. It works wherever you fight: in the Arena, on explorations, in the Towers and in the Labyrinth.\n- Armour from the “Armour” affix counts twice in a fight instead of three times. Items and their cards stay as they are.\n- In the Arena, Mages and Clerics no longer have such an edge over Warriors, Archers and Shadows.\n- See how much Magic resistance your Will gives in Stats: in Advanced stats and beside Will itself.\n- When you pick a class for a new character, no class is marked as a “gentler start” or a “harder start” any more."
     }
   }
 }

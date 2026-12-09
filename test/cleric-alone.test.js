@@ -444,8 +444,11 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // main paths 9, 16, 12 and 0) and the Prorok 10 even without it, so
     // floor 212 (Nosorożec włochaty, Blask, Wykrotnik, Dwugłowiec; level
     // 261) took its place there: the Pogromca 0 → 16, the Prorok 4 → 15. The
-    // Mściciel on floor 250: 2 → 14.
-    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 212], ['exorcism', 300, 250]]) {
+    // Mściciel on floor 250: 2 → 14. Since Wola gives Odporność na magię
+    // (1587 A, 9.12.2026) the Prorok wins 11 there even without it, so its
+    // floor is 215 (Suchotnik, Rekin, Herold Wyraju, Ropucha; level 264): 4
+    // → 15.
+    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 215], ['exorcism', 300, 250]]) {
       const met = towerMet(towerFloor(floor, content).encounter.members.map((member) => member.monsterId), level, content);
       const trophies = Object.fromEntries(met.map((monsterId) => [monsterId, content.encyclopedia.trophy.damage]));
       const wins = (data) => {
@@ -461,7 +464,7 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
   });
 
-  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 215 (level 264) far more often than before", () => {
+  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 206 (level 255) far more often than before", () => {
     // Measured first in the towers of before, on the Rarog's floor 200
     // (level 249), 25 fights a draw of the gear over the 8 draws: the
     // Święty 8% → 94%, the Prorok 21% → 90%, the other classes' forms 77%
@@ -481,8 +484,11 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // both are stronger, and on floor 204 the Święty wins 10 of 16 even
     // without it, so floor 215 (Suchotnik, Rekin, Herold Wyraju, Ropucha;
     // level 264, below the class level 270 of the realistic Kleryk of level
-    // 254) took its place: the Święty 3 → 16, the Prorok 1 → 14.
-    const floor = 215;
+    // 254) took its place: the Święty 3 → 16, the Prorok 1 → 14. Since Wola
+    // gives Odporność na magię (1587 A, 9.12.2026) the Prorok wins 11 there
+    // even without it, so floor 206 (Wężowa Panna, Słońca Poboczne; level
+    // 255) took its place: the Święty 0 → 16, the Prorok 0 → 15.
+    const floor = 206;
     const met = towerMet(
       towerFloor(floor, content).encounter.members.map((member) => member.monsterId),
       254,

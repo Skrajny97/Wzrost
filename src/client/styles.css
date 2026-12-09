@@ -1873,18 +1873,6 @@ a.button {
   box-shadow: 0 0 10px rgba(217, 180, 90, 0.35);
 }
 
-.badge--gentle {
-  border-color: rgba(167, 196, 127, 0.6);
-  color: var(--leaf);
-  font-size: 11px;
-}
-
-.badge--hard {
-  border-color: rgba(239, 154, 133, 0.6);
-  color: var(--danger);
-  font-size: 11px;
-}
-
 .chip {
   display: inline-flex;
   align-items: center;

@@ -16,7 +16,7 @@
     "name": "Mage",
     "short": "Mag",
     "role": "magic",
-    "description": "Casts elemental spells from the back line. Magic cannot be dodged or stopped by armour, but the mage is frail. The first steps are hard, and magic repays it in time."
+    "description": "Casts elemental spells from the back line. Magic cannot be dodged or stopped by armour, but the mage is frail."
   },
   "cleric": {
     "name": "Cleric",

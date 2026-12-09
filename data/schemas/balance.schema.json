@@ -77,6 +77,12 @@
           "minimum": 1,
           "description": "Ile razy w walce liczy się pancerz z afiksu „Pancerz” (1572, autor 8.12.2026: „Niech nie liczy się 3 razy mocniej z pozycji przedmiotu tylko zasady walk, żeby to nie było widoczne jako skalowanie w samym przedmiocie”). Karta przedmiotu pokazuje afiks bez tej wagi, a pancerz postaci (computeStats w src/engine/stats.js) liczy go z nią. Bez tego pola 1."
         },
+        "magicResistPerStat": {
+          "type": "object",
+          "description": "Odporność na magię za każdy punkt statystyki (1587, autor 9.12.2026: „Niech któraś statystyka (może Wola albo Mądrość bardziej) daje też odporność na magię tak jak daje Wytrzymałość Pancerz”): klucz to id statystyki z data/stats.json, wartość to odporność za punkt. Liczy się w walce postaci (playerCombatant w src/engine/combatant.js), zanim cecha Opoka i Rdzeń podniosą odporność o swoją część, a Parametry dodatkowe pokazują ją jako osobne źródło. Stwory jej nie mają. Bez tego pola nic.",
+          "propertyNames": { "enum": ["strength", "dexterity", "vitality", "endurance", "intellect", "wisdom", "perception", "will"] },
+          "additionalProperties": { "type": "number", "minimum": 0 }
+        },
         "dodgePerDexterity": {
           "type": "number",
           "minimum": 0,

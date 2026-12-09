@@ -134,6 +134,7 @@ import {
   simulateHunt,
   youngChestFactor,
   statShares,
+  statMagicResist,
   extraValues,
   combatValues,
   compareWithoutUpgrades,
@@ -1831,9 +1832,11 @@ describe('Parametry dodatkowe', () => {
     assert.equal(extra.speed, values.speed);
     assert.equal(extra.regen, values.regen);
     assert.equal(extra.recovery, values.recovery);
-    // The Odporność na magię (#193): the equipment's and the side Intelekt's.
+    // The Odporność na magię (#193): the equipment's, the side Intelekt's
+    // and since 1587 the stat's that gives it.
     assert.ok(extra.magicResist.total > 0);
-    assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect);
+    const fromStats = extra.magicResist.stats.reduce((sum, part) => sum + part.value, 0);
+    assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect + fromStats);
     assert.equal(extra.magicResist.reduction, values.magicResist);
     assert.deepEqual([extra.magicResist.trait, extra.magicResist.core, extra.magicResist.shelter], [null, 0, []]);
     // The Ognisko's share speeds up the HP at rest.
@@ -1946,25 +1949,50 @@ describe('item comparisons', () => {
 
   // 1572 (the author, 8.12.2026: „Niech nie liczy się 3 razy mocniej z
   // pozycji przedmiotu tylko zasady walk, żeby to nie było widoczne jako
-  // skalowanie w samym przedmiocie”): the affix "Pancerz" counts three
-  // times in the character's armour, while the item and its card keep its
-  // number, as do the item's own armour and the armour from Wytrzymałość.
-  test('the affix "Pancerz" counts three times in a fight, its item and card keep its number', () => {
-    assert.equal(content.balance.combat.armorAffixWeight, 3);
+  // skalowanie w samym przedmiocie”): the affix "Pancerz" counts more in the
+  // character's armour, while the item and its card keep its number, as do
+  // the item's own armour and the armour from Wytrzymałość. Three times
+  // first, twice since 1587 (the author, 9.12.2026: „Za mocny buff pancerza
+  // wleciał ogólnie”).
+  test('the affix "Pancerz" counts twice in a fight, its item and card keep its number', () => {
+    assert.equal(content.balance.combat.armorAffixWeight, 2);
     const character = newCharacter('warrior');
     const mail = { base: 'chainmail', slot: 'chest', level: 1, rarity: 'common', armor: 10, affixes: [{ kind: 'prefix', stat: 'armor', value: 7 }] };
     const plainMail = { ...mail, affixes: [] };
-    assert.equal(computeStats(character, [mail], content).bonuses.armor, 10 + 3 * 7);
+    assert.equal(computeStats(character, [mail], content).bonuses.armor, 10 + 2 * 7);
     assert.equal(computeStats(character, [plainMail], content).bonuses.armor, 10);
-    // In a fight: 21 more than without the affix, whatever else gives armour.
-    assert.equal(playerCombatant({ character, equipped: [mail] }, content).armor - playerCombatant({ character, equipped: [plainMail] }, content).armor, 21);
+    // In a fight: 14 more than without the affix, whatever else gives armour.
+    assert.equal(playerCombatant({ character, equipped: [mail] }, content).armor - playerCombatant({ character, equipped: [plainMail] }, content).armor, 14);
     // The card: the affix as it is kept, +7, beside the item's own 10.
     assert.equal(upgradedItem(mail, content).affixes[0].value, 7);
     assert.deepEqual(itemLines(mail, content), [{ id: 'armor', label: 'Pancerz', value: 17, text: '+17' }]);
-    // An upgraded affix counts three times as upgraded.
+    // An upgraded affix counts twice as upgraded.
     const upgraded = { ...mail, upgrade: 5 };
     const kept = upgradedItem(upgraded, content);
-    assert.equal(computeStats(character, [upgraded], content).bonuses.armor, kept.armor + 3 * kept.affixes[0].value);
+    assert.equal(computeStats(character, [upgraded], content).bonuses.armor, kept.armor + 2 * kept.affixes[0].value);
+  });
+
+  // 1587 (the author, 9.12.2026: „Niech któraś statystyka (może Wola albo
+  // Mądrość bardziej) daje też odporność na magię tak jak daje Wytrzymałość
+  // Pancerz”): the stat in balance.combat.magicResistPerStat gives its
+  // points times the number for a point, in the fight, in the Parametry
+  // dodatkowe's sources and in what the stat gives on the stats screen.
+  test('a stat gives Odporność na magię as Wytrzymałość the armour (1587)', () => {
+    const per = content.balance.combat.magicResistPerStat;
+    assert.deepEqual(per, { will: 1 });
+    const character = newCharacter('warrior');
+    const more = { ...character, points: { ...character.points, will: (character.points.will ?? 0) + 40 } };
+    const unit = playerCombatant({ character, equipped: [] }, content);
+    const stronger = playerCombatant({ character: more, equipped: [] }, content);
+    assert.equal(stronger.magicResist - unit.magicResist, 40);
+    const { totals } = computeStats(more, [], content);
+    assert.deepEqual(statMagicResist(totals, content.balance), [{ id: 'will', value: totals.will }]);
+    const extra = extraValues(more, [], content);
+    assert.deepEqual(extra.magicResist.stats, [{ id: 'will', value: totals.will }]);
+    assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect + totals.will);
+    assert.equal(statShares(more, [], content).will.resist, totals.will);
+    // Creatures have none from their Wola.
+    assert.equal(statMagicResist({ will: 0 }, content.balance)[0].value, 0);
   });
 
   // "Bez ulepszeń" on a bag item's card (a player, 24.11.2026: „nie wiem

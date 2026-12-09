@@ -2480,6 +2480,11 @@
       "id": "0.6.73",
       "title": "Wersja 0.6.73",
       "body": "- W Skrzyni Konta i w ofercie Wymiany materiały mają podgrupy według rzadkości: Pospolite, Rzadkie, Unikalne i tak dalej. Każdą podgrupę zwiniesz osobno, jak na Stole rozbiórki.\n- Na karcie przedmiotu z plecaka jest przycisk „Włóż do Skrzyni Konta”, więc przedmiot schowasz bez wchodzenia do Skrzyni. Przycisk jest od 20. poziomu postaci, od kiedy Skrzynia Konta się otwiera."
+    },
+    {
+      "id": "0.6.74",
+      "title": "Wersja 0.6.74",
+      "body": "- Punkty Systemu kupisz teraz w Sklepie Systemu, przyciskiem „Kup Punkty Systemu”. Zakup działa w aplikacji Insight ze Sklepu Play.\n- Wola chroni teraz przed magią: każdy jej punkt daje 1 Odporności na magię, obok Odporności na efekty. Działa wszędzie, gdzie walczysz: na Arenie, na wyprawach, w Wieżach i w Labiryncie.\n- Pancerz z afiksu „Pancerz” liczy się w walce dwa razy, a nie trzy. Przedmioty i ich karty się nie zmieniają.\n- Na Arenie Mag i Kleryk nie mają już takiej przewagi nad Wojownikiem, Łucznikiem i Cieniem.\n- Ile Odporności na magię daje Ci Wola, zobaczysz w Statystykach: w Parametrach dodatkowych i przy samej Woli.\n- Przy wyborze klasy nowej postaci nie ma już oznaczeń „łagodniejszy start” i „trudniejszy start”."
     }
   ]
 }

@@ -11,7 +11,7 @@ import { cappedChance, reduction } from './formulas.js';
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
-import { computeStats } from './stats.js';
+import { computeStats, statMagicResist } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character, as its row keeps it. */
@@ -131,6 +131,8 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
       total: unit.magicResist,
       equipment: Math.round(bonuses.magicResist),
       intellect: side.resist,
+      // The stat that gives it since 1587, as Wytrzymałość the armour.
+      stats: statMagicResist(totals, balance).filter((part) => part.value > 0),
       trait: bulwark ? { name: bulwark, share: feat.resist } : null,
       core: core?.resist ?? 0,
       reduction: reduction(unit.magicResist, level, balance),
@@ -165,6 +167,11 @@ export function statShares(character, equipped, content) {
     strength: { ...(side.resources > 0 && { resources: side.resources }) },
     intellect: { ...(side.resist > 0 && { resist: side.resist }), ...(side.professionXp > 0 && { professionXp: side.professionXp }) },
   };
+  // The Odporność na magię a stat gives since 1587 (statMagicResist), with
+  // such Intelekt's where both give it.
+  for (const part of statMagicResist(totals, content.balance)) {
+    if (part.value > 0) spare[part.id] = { ...spare[part.id], resist: (spare[part.id]?.resist ?? 0) + part.value };
+  }
   /** @type {ValueKey[]} */
   const keys = ['damage', 'skillPower', 'reduction', 'dodge', 'crit', 'effectResist', 'speed', 'maxHp', 'mana', 'regen', 'recovery', 'potions'];
   return Object.fromEntries(

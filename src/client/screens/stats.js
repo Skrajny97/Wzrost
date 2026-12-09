@@ -86,6 +86,8 @@ function openExtra(character) {
     ? [
         t('ekwipunek {armor}', { armor: formatNumber(magic.equipment) }),
         magic.intellect > 0 && t('Intelekt {resist}', { resist: formatNumber(magic.intellect) }),
+        // The stat that gives it since 1587, as Wytrzymałość the armour.
+        ...(magic.stats ?? []).map((part) => `${state.content.stats.find((stat) => stat.id === part.id)?.name ?? part.id} ${formatNumber(part.value)}`),
         magic.trait && t('cecha {name} +{share}%', { name: magic.trait.name, share: formatDecimal(magic.trait.share * 100) }),
         fromCore(magic.core),
       ].filter(Boolean)

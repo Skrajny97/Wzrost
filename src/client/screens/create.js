@@ -12,7 +12,6 @@ import { call, state } from '../state.js';
 import { skinSwatches, systemPanel, toast, voiceSwitch } from '../ui.js';
 
 const POSITION_NAMES = { front: 'przód', middle: 'środek', back: 'tył' };
-const START_BADGES = { gentle: 'łagodniejszy start', hard: 'trudniejszy start' };
 
 // What is still missing in the form, beside "Rozpocznij" (894.7 A,
 // 13.11.2026): "Brakuje: wyglądu, klasy i imienia."
@@ -75,7 +74,6 @@ export function renderCreate(container, onCreated, counts = null) {
         { class: 'class-card-head' },
         h('span', { class: 'class-icons' }, classIcons(cls.id)),
         h('span', { class: 'class-name', text: cls.name }),
-        START_BADGES[cls.start] && h('span', { class: `badge badge--${cls.start}`, text: t(START_BADGES[cls.start]) }),
       ),
       h('span', { class: 'class-meta', text: t('{role} · pozycja: {position}', { role: cls.role, position: t(POSITION_NAMES[cls.position]) }) }),
       h('span', { class: 'class-description', text: cls.description }),
