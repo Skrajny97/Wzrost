@@ -2020,6 +2020,10 @@
     "0.6.83": {
       "title": "Version 0.6.83",
       "body": "- Conquest: there are more territories on the map. Each kind now has one copy for every started group of 5 guilds (9 before), so a territory is easier to take. The new copies will show on the map within the hour."
+    },
+    "0.6.84": {
+      "title": "Version 0.6.84",
+      "body": "- A new familiar in the System Shop: the Mossling. In the Combat scene it hops about your character, and on the portrait it sits at their feet. It costs 1000 System Points."
     }
   }
 }

@@ -312,14 +312,19 @@ function figureBox(walk, figure, own) {
 // data/cosmetics.json) puts them against the figure's box: across from the
 // box's front or back edge, and up from its bottom or down from its top; in
 // front of the figure, or behind it and the mount. With the animations off
-// it stands on its first frame, as the figure does.
+// it stands on its first frame, as the figure does. A pet that roams
+// (walk.roam: the Mchowiec; the author: "mógłby skakać na przykład po
+// ekranie") hops about the figure instead, by its keyframes from the
+// figure's middle (styles.css, scene-pet-roam); with the animations off it
+// stands at its place.
 function companion(figure, { walk, foot, ride: riding }, box) {
   const place = figure.classList.contains('scene-ride') ? riding : foot;
-  const element = frames({ ...walk, scale: 1 }, 'scene-pet');
+  const element = frames({ ...walk, scale: 1 }, `scene-pet${walk.roam ? ' scene-pet--roam' : ''}`);
   const left = (place.edge === 'front' ? box.width / 2 : -box.width / 2) + place.x;
   const rise = place.bottom ?? box.height - place.top - walk.size;
   element.style.left = `calc(50% + ${left}px)`;
   element.style.bottom = `calc(${box.bottom} + ${rise}px)`;
+  if (walk.roam) element.style.setProperty('--roam-from', `${-left}px`);
   if (place.behind) figure.before(element);
   else figure.after(element);
 }

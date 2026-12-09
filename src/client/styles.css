@@ -12735,6 +12735,42 @@ button.farm-plot {
   position: absolute;
   z-index: 2;
 }
+/* A pet that roams (scenes.js companion, walk.roam: the Mchowiec; the
+   author: "mógłby skakać na przykład po ekranie"): eight hops to a loop, in
+   step with its nine frames, a hop each (a tenth of a second a frame: up
+   at the second, down at the seventh). Six hops forward, in front of the
+   figure, and two back, turned round and behind it. On the ground it stays
+   where it landed, so it moves back with the land (94 px a second, as
+   the path); in the air it hops on. Its place (--roam-from) is taken back
+   first, so the hops go from the figure's middle. */
+.scene-walk .scene-pet--roam {
+  animation:
+    scene-frames var(--duration) steps(var(--frames)) infinite,
+    scene-pet-roam calc(var(--duration) * 8) linear infinite;
+  animation-delay: var(--scene-phase, 0s);
+}
+@keyframes scene-pet-roam {
+  0% { z-index: 3; transform: translateX(calc(var(--roam-from) - 121px)) scaleX(1); }
+  2.7778% { transform: translateX(calc(var(--roam-from) - 140px)) scaleX(1); }
+  9.7222% { transform: translateX(calc(var(--roam-from) - 72px)) scaleX(1); }
+  15.2778% { transform: translateX(calc(var(--roam-from) - 110px)) scaleX(1); }
+  22.2222% { transform: translateX(calc(var(--roam-from) - 42px)) scaleX(1); }
+  27.7778% { transform: translateX(calc(var(--roam-from) - 80px)) scaleX(1); }
+  34.7222% { transform: translateX(calc(var(--roam-from) - 12px)) scaleX(1); }
+  40.2778% { transform: translateX(calc(var(--roam-from) - 50px)) scaleX(1); }
+  47.2222% { transform: translateX(calc(var(--roam-from) + 18px)) scaleX(1); }
+  52.7778% { transform: translateX(calc(var(--roam-from) - 20px)) scaleX(1); }
+  59.7222% { transform: translateX(calc(var(--roam-from) + 48px)) scaleX(1); }
+  65.2778% { transform: translateX(calc(var(--roam-from) + 10px)) scaleX(1); }
+  72.2222% { transform: translateX(calc(var(--roam-from) + 78px)) scaleX(1); }
+  75% { z-index: 3; transform: translateX(calc(var(--roam-from) + 59px)) scaleX(1); }
+  75.001% { z-index: 1; transform: translateX(calc(var(--roam-from) + 59px)) scaleX(-1); }
+  77.7778% { transform: translateX(calc(var(--roam-from) + 40px)) scaleX(-1); }
+  84.7222% { transform: translateX(calc(var(--roam-from) - 12px)) scaleX(-1); }
+  90.2778% { transform: translateX(calc(var(--roam-from) - 50px)) scaleX(-1); }
+  97.2222% { transform: translateX(calc(var(--roam-from) - 102px)) scaleX(-1); }
+  100% { z-index: 1; transform: translateX(calc(var(--roam-from) - 121px)) scaleX(-1); }
+}
 /* The aura on the way (scenes.js lightWalker): the walking figure, or the
    rider with the mount, in its light, and its motes about it. */
 .scene-aura {
