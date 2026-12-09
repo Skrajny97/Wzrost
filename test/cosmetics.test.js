@@ -44,6 +44,9 @@ describe('the Sklep Systemu in the engine', () => {
         // będą droższe od tych aktualnych i niech kosztują 1000 Punktów
         // Systemu”).
         ['dormouse', 'pet', 'Chowaniec: Popielica', 1000],
+        // The mossling (1592, hopping about the figure after the author's
+        // „mógłby skakać na przykład po ekranie”), as dear.
+        ['mossling', 'pet', 'Chowaniec: Mchowiec', 1000],
         // The outfits (skórki, 763 A: about 800 PS), the Cień's first.
         ['night-raven', 'outfit', 'Płaszcz Nocnego Kruka', 800],
         ['forest-lord', 'outfit', 'Strój Leśnego Pana', 800],
@@ -171,6 +174,9 @@ describe('the Sklep Systemu in the engine', () => {
       assert.deepEqual([walk.size, walk.frames, portrait.size, portrait.frames], [64, 8, 32, 8], id);
       assert.ok(foot.edge && ride.edge, id);
     }
+    // The mossling hops about the figure (styles.css, scene-pet-roam): a hop
+    // a sheet, nine frames at ten a second, eight hops to the keyframes' loop.
+    assert.deepEqual(item('mossling').pet.walk, { file: 'art/pets/mossling-hop.png', size: 64, frames: 9, fps: 10, roam: true });
     // The wisp behind the character, the fox and the raven ahead of it.
     assert.deepEqual(['fox', 'raven', 'wisp'].map((id) => [item(id).pet.foot.behind ?? false, item(id).pet.ride.behind ?? false]), [[false, false], [false, false], [true, true]]);
   });

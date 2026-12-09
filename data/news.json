@@ -2530,6 +2530,11 @@
       "id": "0.6.83",
       "title": "Wersja 0.6.83",
       "body": "- Podbój: na mapie jest więcej terytoriów. Każdego rodzaju jest teraz jedna kopia na każde rozpoczęte 5 gildii (wcześniej 9), więc łatwiej zdobyć terytorium. Nowe kopie pojawią się na mapie w ciągu godziny."
+    },
+    {
+      "id": "0.6.84",
+      "title": "Wersja 0.6.84",
+      "body": "- Nowy chowaniec w Sklepie Systemu: Mchowiec. W scenie Walki skacze wokół Twojej postaci, a na portrecie siedzi u jej stóp. Kosztuje 1000 Punktów Systemu."
     }
   ]
 }

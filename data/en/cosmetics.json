@@ -81,6 +81,10 @@
       "name": "Familiar: Dormouse",
       "description": "A fluffy dormouse scurries beside the character in the Combat scene, and on the portrait it sits at their feet with a nut in its paws."
     },
+    "mossling": {
+      "name": "Familiar: Mossling",
+      "description": "A round mossling hops about the character in the Combat scene, and on the portrait it sits at their feet."
+    },
     "night-raven": {
       "name": "Night Raven Cloak",
       "description": "A black cloak of raven feathers and a raven mask. The Shadow wears it on the portrait, on the march and in the saddle, at every evolution."
