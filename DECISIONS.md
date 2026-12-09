@@ -3393,35 +3393,43 @@ Autor, 9.12.2026: „Tylko jeszcze musisz zaproponować te odpowiednią zmianę,
 3. **Kto przebija.** Postacie graczy, ich towarzysze i echa z Przymierza, wszędzie tak samo: na Arenie, na wyprawach, w Wieżach i w Labiryncie. Stwory nie przebijają pancerza. Przywołane istoty (np. żywiołak, Armia umarłych) i zwierzęta postaci (Sokół, Kula piorunów) też nie, bo uderzają własnym ciosem (`dexPierce` w `src/engine/combat.js`).
 4. **Ekran.** Karta Statystyki ma w Parametrach dodatkowych, w grupie Atak, wiersz „Przebicie pancerza” z opisem „tyle pancerza celu omijają Twoje ciosy: 75% szansy na unik (Zręczność), najwyżej 22,5%”. Na liście tego, co daje Zręczność, jest teraz też przebicie pancerza. Karta towarzysza pokazuje przebicie pod jego unikiem. Opis Zręczności (`data/stats.json`, `data/en/stats.json`) kończy się zdaniem o przebiciu.
 5. **Wyrównane formy (jak w 1495 A).** Z przebiciem 17 form wygrywało na Arenie poza 30–70% pojedynków z innymi klasami albo, gdy zmieniały się inne formy, spadało tuż nad dolną granicę. Ich umiejętności ewolucji dostały mnożniki, wpisane od razu w liczby `data/evolutions.json` (moc, leczenie, przywołańce i stada). Odbicie Strażnika zostaje stałe, jak w 1495 A. Udział wygranych przy równym ekwipunku przed i po zmianie oraz piętro Wieży Solo:
-   - Arkanista ×1,19: na 50. poziomie 26,6% → 44,8%, Wieża 17 → 19.
-   - Inkwizytor ×1,3: 29,2% → 45,8%.
-   - Kapłan ×1,1: 36,5% → 37,0% (bez tego, po zmianach innych form, spadał do 33%).
-   - Skrytobójca ×0,86: 72,9% → 57,8%.
-   - Strażnik ×0,65, tylko leczenie: 74,0% → 67,2%.
+   - Arkanista ×1,19: na 50. poziomie 26,6% → 47,4%, Wieża 17 → 19.
+   - Inkwizytor ×1,3: 29,2% → 47,4%.
+   - Kapłan, Psalm ×1,1: 36,5% → 37,5% (bez tego, po zmianach innych form, spadał do 33%).
+   - Skrytobójca, Egzekucja ×0,86: 72,9% → 57,8%.
+   - Strażnik, Wyzwanie ×0,7 (zadaje o 52,5–105% więcej zamiast o 75–150%): 74,0% → 52,1%.
    - Pogromca Demonów ×1,22: na 200. poziomie 30,2% → 42,7%, Wieża 188 → 189.
-   - Władca Cieni ×0,81: 75,4% → 58,4%, Wieża 197 → 188.
-   - Bogobójca ×0,93: 76,0% → 65,1%, Wieża bez zmian (189). Przy ×0,9 tracił 20 pięter.
-   - Licz ×1,1: 35,9% → 47,1%.
-   - Mistrz Łuku ×0,95: 64,4% → 57,9%, Wieża 195 → 192, tyle co przed przebiciem.
-   - Wybraniec Peruna ×1,1: 36,1% → 47,4%, Wieża 198 → 199.
-   - Mściciel Niebios ×1,41: na 300. poziomie 22,9% → 47,9%, Wieża 248 → 263.
-   - Gromowładny ×1,3: 30,4% → 50,5%, Wieża 248 → 258.
+   - Władca Cieni, Nawałnica cieni ×0,83: 75,4% → 62,4%, Wieża 197 → 188.
+   - Bogobójca ×0,93: 76,0% → 63,5%, Wieża bez zmian (189). Przy ×0,9 tracił 20 pięter.
+   - Licz ×1,1: 35,9% → 47,9%.
+   - Mistrz Łuku, Mistrzowski strzał ×0,95: 64,4% → 57,4%, Wieża 195 → 192, tyle co przed przebiciem.
+   - Wybraniec Peruna ×1,1: 36,1% → 47,9%, Wieża 198 → 199.
+   - Mściciel Niebios, Słup światła ×2,12: na 300. poziomie 22,9% → 39,1%, Wieża 248 → 258.
+   - Gromowładny ×1,3: 30,4% → 51,6%, Wieża 248 → 258.
    - Stwórca Żywiołów ×1,18: 30,7% → 49,0%, Wieża 239 → 248.
-   - Tytan ×0,77: 75,4% → 52,6%, Wieża bez zmian (219).
-   - Pradruid ×1,08: wśród czwartych form na 260. poziomie 30,2% → 33,3% (bez tego, po zmianach innych form, spadał do 26%), Wieża 262 → 272.
-   - Ojciec Puszczy ×0,9: na 400. poziomie 69,1% → 63,9%.
-6. **Czego nie zmieniam.**
-   - Pradruid ×1,2 zamiast ×1,08: o 19 pięter wyżej w Wieży, gdzie i tak jest mocny.
+   - Tytan, Gniew góry ×0,85: 75,4% → 60,5%, Wieża bez zmian (219).
+6. **Ewolucja nigdy nie osłabia umiejętności (punkt 8 z „Arena na prawdziwych statystykach”).** Pierwsze mnożniki, dobrane całym formom, osłabiły 16 rozwiniętych umiejętności poniżej tych, z których wyrastają, na najwyższym poziomie umiejętności-korzenia, np. Strzały Peruna wyszły słabsze od Burzy Peruna i test piątej ewolucji nie przeszedł. Poprawki idą więc po umiejętnościach, a umiejętności klas zostają, jakie są:
+   - Druid, Przywołanie enta ×1,19, i Arcydruid, Przebudzenie dębu ×1,19, w ślad za żywiołakiem Arkanisty: na 100. poziomie Druid 50,5% → 57,8%, na 200. Arcydruid 52,1% → 59,4%. Wieża bez zmian (74 i 169).
+   - Wielki Inkwizytor, Ostateczny wyrok ×1,3, w ślad za Wyrokiem Inkwizytora: 34,9% → 45,8%. Sąd ostateczny Pogromcy Demonów rośnie przez to jeszcze o 0,2%. W Wieży Solo Wielki Inkwizytor staje na 43. piętrze zamiast na 54.: 44. piętro (Zwierciadło i Ogar) wygrywał wcześniej raz na 20 prób, teraz ani razu.
+   - Syn Peruna, Strzały Peruna ×1,14, w ślad za Burzą Peruna: na 400. poziomie 36,5% → 41,7%, Wieża 324 → 349.
+   - Demiurg, Początek świata ×1,04, w ślad za Pierwotnym chaosem: 38,0% → 39,6%, Wieża bez zmian (281).
+   - Kolos, Trzęsienie ziemi ×0,85, bo Gniew góry Tytana z niego wyrasta: na 200. poziomie 44,0% → 36,1%, Wieża bez zmian (169). Tytan traci więc tylko na Gniewie góry (×0,85, a nie ×0,77 na obu umiejętnościach).
+   - Mściciel Niebios: Dzień gniewu zostaje, a rośnie tylko Słup światła (×2,12 zamiast ×1,41 na obu). Z Dnia gniewu wyrasta Ognisty miecz Miecza Niebios, który przy ×1,41 wyszedłby o 29% słabszy.
+   - Strażnik: Wyzwanie ×0,7 zamiast leczenia Niezłomnego ×0,65, bo Niezłomny leczyłby wtedy 65% tego, co Nieugięty Wojownika.
+   - Pradruid i Ojciec Puszczy zostają bez zmian (zamiast ×1,08 i ×0,9). Odwieczny gaj i Odwieczne stado Ojca Puszczy są tylko o 0,1% mocniejsze od Gaju wieków i Pradawnego stada Pradruida, z których wyrastają, więc Pradruid nie urośnie bez Ojca Puszczy, a Ojciec Puszczy nie osłabnie bez Pradruida. Ojciec Puszczy wygrywa na 400. poziomie 69,1% pojedynków, tuż pod górną granicą, a Pradruid wśród czwartych form na 260. poziomie 25,5%, tuż nad dolną. W Wieży Pradruid staje na 262. piętrze, a Ojciec Puszczy na 351., jak przed wyrównaniem.
+   - Sprawdza to `test/fifth-evolution.test.js` i `test/fourth-evolution.test.js` (umiejętność ewolucji na najwyższym poziomie korzenia), a po zmianach żadna z 102 par nie jest słabsza od swojego korzenia.
+7. **Czego nie zmieniam.**
    - Słabsi Nieśmiertelny, Burzyciel i Pan Zwierząt: mieszczą się w granicach bez tego.
-   - Mocniejsi Serafin, Wcielenie Zimy i Demiurg: dużo pięter w Wieży, mało na Arenie.
-   - Słabsze Tarcza Świata (67,6% na 400. poziomie) i Bóg Łowów (67,5% na 500.): pojedynki na 500. poziomie wydłużały się do mediany 40 ruchów, górnej granicy testu.
-   - Uzdrowiciel ×1,05: bez wpływu, zostaje przy 33,5% na 50. poziomie.
-7. **Arena po zmianie.** Przy równym ekwipunku każda forma wygrywa 33,5–67,6% pojedynków z innymi klasami (poziomy 50–500), a czwarte formy na 260. i 300. poziomie 31,2–65,6%. Mediana pojedynku to 33–39 ruchów, a sędzia rozstrzyga najwyżej 17,3% pojedynków. Udział klas (wszystkie formy, 8 zestawów ekwipunku, poziomy 100–400, średnio z rywalami bez odporności z afiksów i z losowymi afiksami), przed → po: Wojownik 52% → 48%, Łucznik 43% → 49%, Mag 55% → 53%, Kleryk 54% → 52%, Cień 46% → 49%. Łucznik z Wojownikiem 33% → 41%, z Klerykiem 44% → 51%, z Magiem 50% → 56%. Cień z Wojownikiem 35% → 41%, z Klerykiem 34% → 37%, z Magiem 60% → 64%. Sam wariant B bez wyrównania form dawał Cieniowi 52% i 42% z Klerykiem, ale trzy formy Cienia były za mocne, a cztery formy Kleryka za słabe.
-8. **Wyprawy i Wieże.** W ilu Trudnych wyprawach (4 godziny) postać mdleje, przed → po: Łucznik 3,1% → 2,9% na 100. poziomie, 1,4% → 1,1% na 200. i 8,6% → 6,6% na 300.; Cień 0,8% → 0,5%, 2,5% → 2,5% i 7,5% → 5,6%. W Wieży Solo zmieniają się tylko piętra form z punktu 5, reszta ścieżek wchodzi tak wysoko jak w 0.6.74 (±1 piętro). Piętra Wież zostają takie, jakie są, jak w 1585 A.
-9. **Testy.**
+   - Mocniejsi Serafin, Wcielenie Zimy i Demiurg (poza punktem 6): dużo pięter w Wieży, mało na Arenie.
+   - Słabsze Tarcza Świata (64,7% na 400. poziomie) i Bóg Łowów (66,5% na 500.): pojedynki na 500. poziomie wydłużały się do mediany 40 ruchów, górnej granicy testu.
+   - Uzdrowiciel ×1,05: bez wpływu, zostaje przy 35,1% na 50. poziomie.
+8. **Arena po zmianie.** Przy równym ekwipunku każda forma wygrywa 32,1–69,1% pojedynków z innymi klasami (poziomy 50–500), a czwarte formy na 260. i 300. poziomie 25,5–66,1%. Mediana pojedynku to 33–39 ruchów, a sędzia rozstrzyga najwyżej 16,6% pojedynków. Udział klas (wszystkie formy, 8 zestawów ekwipunku, poziomy 100–400, średnio z rywalami bez odporności z afiksów i z losowymi afiksami), przed → po: Wojownik 52% → 47%, Łucznik 43% → 49%, Mag 55% → 54%, Kleryk 54% → 52%, Cień 46% → 48%. Łucznik z Wojownikiem 33% → 42%, z Klerykiem 44% → 51%, z Magiem 50% → 56%. Cień z Wojownikiem 35% → 42%, z Klerykiem 34% → 36%, z Magiem 60% → 63%. Sam wariant B bez wyrównania form dawał Cieniowi 52% i 42% z Klerykiem, ale trzy formy Cienia były za mocne, a cztery formy Kleryka za słabe.
+9. **Wyprawy i Wieże.** W ilu Trudnych wyprawach (4 godziny) postać mdleje, przed → po: Łucznik 3,1% → 2,8% na 100. poziomie, 1,4% → 1,3% na 200. i 8,6% → 7,0% na 300.; Cień 0,8% → 0,6%, 2,5% → 2,4% i 7,5% → 6,1%. W Wieży Solo zmieniają się tylko piętra form z punktów 5 i 6, reszta ścieżek wchodzi tak wysoko jak w 0.6.74 (±1 piętro). Typowa postać (mediana ścieżek) wchodzi na 100. poziomie na 65. piętro, na 200. na 188., na 300. na 258. zamiast 255., a na 400. na 349. Piętra Wież zostają takie, jakie są, jak w 1585 A.
+10. **Testy.**
    - `test/armor-pierce.test.js` (nowy): ¾ i najwyżej 22,5% z danych; przebicie postaci i towarzysza, mniejsze wobec celu o wyższym poziomie i zerowe u stwora; ciosy Łucznika i Cienia zadają więcej, a czary Nekromanty i Druida tyle samo; wiersz Parametrów dodatkowych i to, co daje Zręczność.
    - `test/counted-stats-page.test.js`: wiersz „Przebicie pancerza” ze statystyką, z której liczy się unik (Zręczność albo Intelekt Nekromanty).
    - `test/pvp-arena.test.js` i `test/fourth-evolution.test.js`: widełki wracają do 30–70% i 25–75%, jak zapowiadał 1587 A (punkt 9).
+   - `test/arena-mechanics.test.js`: nowe liczby Słupa światła i Gniewu góry.
 
 ## Sklep Punktów Systemu znów dla wszystkich graczy (9.12.2026, od 0.6.74)
 

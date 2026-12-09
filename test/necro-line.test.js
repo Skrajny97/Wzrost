@@ -78,7 +78,8 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     // tools/pvp-arena-sim.mjs as the evolution tests take it: every path
     // against every path, one seed, the realistic gear. On real stats
     // (1495 A, 8.12.2026) the Nekromanta wins 46% and the Licz 41%; with
-    // Zręczność's armour pierce (1588 B) 45% and 47%.
+    // Zręczność's armour pierce and the forms' new numbers (1588 B) 42%
+    // and 48%.
     const second = measure({ level: 100, seeds: 1, model: 'realistic', paths: true }, content);
     assert.ok(second.paths.necromancer >= 0.3 && second.paths.necromancer <= 0.7, `the Nekromanta wins ${second.paths.necromancer}`);
     const third = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);

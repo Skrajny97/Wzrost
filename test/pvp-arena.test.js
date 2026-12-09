@@ -250,8 +250,8 @@ describe("the Arena's rules", () => {
     // --paths all), which work alike everywhere. The classes before their
     // first evolution (class level 50) are not evened out yet.
     // Wola's Odporność na magię (1587 A) and Zręczność's armour pierce
-    // (1588 B, 9.12.2026) moved the forms; seventeen of them got new
-    // multipliers (DECISIONS.md, 1588 B) and the band is 30–70% again.
+    // (1588 B, 9.12.2026) moved the forms; twenty-one of them got new
+    // numbers (DECISIONS.md, 1588 B) and the band is 30–70% again.
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
       for (const [form, share] of Object.entries(paths)) assert.ok(share >= 0.3 && share <= 0.7, `level ${level}: ${form} wins ${share}`);

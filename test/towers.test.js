@@ -600,7 +600,9 @@ describe('a realistic climb (1397 C)', () => {
   // Since Wola gives Odporność na magię (1587 A, 9.12.2026; the floors stay
   // as they are, as in 1585 A) the climbs rise a little again: at 100 from
   // 63 to 66, at 200 from 187 to 188 and at 300 from 248 to 255, so the
-  // 100th within 40%.
+  // 100th within 40%. With Zręczność's armour pierce and the forms' new
+  // numbers (1588 B, 9.12.2026) the 100th climbs to 65 and the 300th to
+  // 258, a hair within its 15%.
   test('the median climb at levels 100, 200 and 300 lands near curve C\'s floors 49, 153 and 225', () => {
     const median = (list) => {
       const sorted = [...list].sort((a, b) => a - b);
