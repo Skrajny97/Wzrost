@@ -3536,7 +3536,7 @@ Gracz (poz. 272) zapytał na czacie: „A jest jakiś pancerz od magicznych atak
 
 Czwarty etap przyjętych propozycji 1575–1584 (zob. niżej „Znak dnia i «Co przyniesie wyprawa»”). Autor wybrał wariant A, „z wynikami”: wieści mówią, jak poszła każda walka.
 
-1. **Karta „Wieści z wyprawy”** na ekranie Walka, gdy postać jest w drodze, pod oknem Systemu. Od najnowszej:
+1. **Karta „Wieści z wyprawy”** na ekranie Walka, gdy postać jest w drodze, pod oknem Systemu (od 0.6.76 także pod „Przewiń” i „Przerwij eksplorację”, zob. punkt 12). Od najnowszej:
    - na górze godzina następnej wieści i czego dotyczy („Następna wieść: walka 4 z 6.” albo „znalezisko”);
    - każda walka: numer z zaplanowanych, stwory (te same razem, „2 × Chmara komarów”), wynik (wygrana, przegrana, odwrót) i ile procent HP zostało, z paskiem; walka, która skończyła wyprawę, mówi, że postać mdleje albo wycofuje się do obozu;
    - każde znalezisko: złoto, skrzynia z przedmiotem, zasoby, okruchy czasu; znaleziska „niczego” się nie pokazują;
@@ -3557,6 +3557,11 @@ Czwarty etap przyjętych propozycji 1575–1584 (zob. niżej „Znak dnia i «Co
     - `src/server/hunts.js` (`runAtStart`, `runStatement`, `keptRun`, `huntNewsView`, odbiór i przerwanie), `src/server/parties.js`, `src/server/brewing.js`, `src/server/characters.js`;
     - `src/client/hunt-news.js`, `src/client/screens/combat.js`, `src/client/styles.css`;
     - `data/professions.json` (`drunkWay`, z angielską wersją i schematem).
+12. **Przyciski nad wieściami, wieści zwijane (9.12.2026, od 0.6.76).** Autor: „Przycisk Przewiń i Przerwij eksplorację powinien być nad Wieściami z wyprawy, które też powinno móc się zwinąć”.
+    - Kolejność pod oknem Systemu: „Przewiń”, „Przerwij eksplorację”, potem karta wieści, która rośnie z każdą walką.
+    - Tytuł karty zwija ją i rozwija (`foldPart` z kluczem `hunt-news`, jak inne zwijane części gry). Na początku karta jest rozwinięta, a gra pamięta wybór na tym urządzeniu, także po wczytaniu strony od nowa.
+    - Drobna zmiana w istniejącym ekranie, więc bez makiet. Sprawdzone na zrzutach z telefonu (375 px) i komputera (1366 px): kolejność, zwijanie, stan po wczytaniu strony od nowa, bez przewijania na boki.
+    - Pliki: `src/client/hunt-news.js`, `src/client/screens/combat.js`.
 
 ## Znak dnia i „Co przyniesie wyprawa” (1578, 1583; 8.12.2026, od 0.6.69)
 

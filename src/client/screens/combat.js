@@ -858,9 +858,11 @@ export function mountCombat(container, { params, navigate }) {
           text: t('Raport będzie gotowy o {time}. Do tego czasu rozbuduj obóz albo sprawdź zadania.', { time: timeFormat.format(new Date(activity.endsAt)) }),
         }),
       ),
-      news.element,
+      // "Przewiń" and "Przerwij eksplorację" over the news, which grow long
+      // (the author, 9.12.2026).
       skipper.element,
       cancel,
+      news.element,
     );
     tick(serverNow());
     return card;

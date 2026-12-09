@@ -5,13 +5,17 @@
 // and when the next news comes. Asked of the server as the screen shows the
 // exploration and again once the next news is due; kept between the
 // screen's renders. An exploration that set out before the news has none:
-// the card stays hidden.
+// the card stays hidden. It folds under its title (foldPart, as left on
+// this device), and stands under "Przewiń" and "Przerwij eksplorację" (the
+// author, 9.12.2026: „Przycisk Przewiń i Przerwij eksplorację powinien być
+// nad Wieściami z wyprawy, które też powinno móc się zwinąć”).
 
 import { goldArt, itemSprite, materialSprite, monsterSprite, resourceArt, timePointsArt } from './art.js';
 import { fill, h, icon } from './dom.js';
 import { formatMinutes, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { call, state } from './state.js';
+import { foldPart } from './ui.js';
 
 // The last answer, of one exploration (`key`): { key, news, asking, failedAt }.
 let kept = null;
@@ -85,7 +89,11 @@ const startRow = (activity, startedAt) =>
 export function newsCard(activity, { onFaint } = {}) {
   const key = keyOf(activity);
   const list = h('ol', { class: 'hunt-news-list' });
-  const element = h('section', { class: 'card hunt-news', 'aria-label': t('Wieści z wyprawy'), hidden: true }, h('h2', { class: 'card-title', text: t('Wieści z wyprawy') }), list);
+  const element = h(
+    'section',
+    { class: 'card hunt-news', 'aria-labelledby': 'hunt-news-title', hidden: true },
+    foldPart({ key: 'hunt-news', title: t('Wieści z wyprawy'), card: true, id: 'hunt-news-title' }, list),
+  );
   const mine = () => (kept?.key === key ? kept : null);
 
   function show(news) {
