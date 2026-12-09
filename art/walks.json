@@ -980,6 +980,11 @@
       "pose": 2,
       "description": "a young archer man with short dark hair under a tall pointed red cap with a thick brown fur brim, a long crimson kaftan with gold embroidered trims down to the knees, gold lamellar armour over the chest, a turquoise sash at the waist, dark trousers, red leather boots, a tall wooden bow and a gold quiver of arrows strapped together upright on the back and staying there, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
+    "skin-steppe-female": {
+      "start": "art/references/walks/start/skin-steppe-female.png",
+      "pose": 2,
+      "description": "a young archer woman with a long light brown braid hanging straight down her back at rest, not flying, under a tall pointed red cap with a thick brown fur brim, a long crimson kaftan with gold embroidered trims down to the knees, gold lamellar armour over the chest, a turquoise sash at the waist, dark trousers, red leather boots, a tall wooden bow and a gold quiver of arrows strapped together upright on the back and staying there, a young woman's face in clean profile with one eye, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
     "skin-deep-male": {
       "start": "art/references/walks/start/skin-deep-male.png",
       "pose": 2,
