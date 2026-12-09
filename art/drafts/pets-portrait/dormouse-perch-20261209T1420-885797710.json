@@ -1,0 +1,14 @@
+{
+  "id": "dormouse-perch",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small friendly tame edible dormouse, a loyal animal companion, with soft ash-grey fur, a pale cream belly, a long bushy grey tail curled up behind it, big round shiny black eyes with dark rings around them and small round pink ears, sitting upright on its hind legs, seen from the side in profile facing right, holding a tiny brown hazelnut in its front paws, cute and friendly, the dormouse alone, no ground, no background, the whole dormouse inside the image, forest fantasy",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

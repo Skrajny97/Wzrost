@@ -1,0 +1,14 @@
+{
+  "id": "mossling-sit",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small friendly tame mossling, a loyal companion creature made of a round clump of soft green moss, a green leaf and a few tiny sprigs on top, two short twig legs and tiny twig fingers, a small dark glinting eye, sitting still on its twig legs, seen from the side in profile facing right, cute and friendly, the mossling alone, no rocks, no ground, no background, the whole mossling inside the image, forest fantasy",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
