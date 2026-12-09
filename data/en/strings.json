@@ -2801,6 +2801,7 @@
   "wczoraj, {time}": "yesterday, {time}",
   "Arena zmieniła się w międzyczasie. Spróbuj jeszcze raz.": "The Arena changed in the meantime. Try once more.",
   "Areny jeszcze nie ma.": "There is no Arena yet.",
+  "Pojedynków towarzyskich jeszcze nie ma.": "There are no friendly duels yet.",
   "Mapa Portali": "Portal map",
   "Stuknij portal, żeby go otworzyć.": "Tap a portal to open it.",
   "{portal}: stopień {stage}": "{portal}: stage {stage}",
