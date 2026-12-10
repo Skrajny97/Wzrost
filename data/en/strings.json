@@ -4073,5 +4073,14 @@
   "{name} za {price}. Rozszerzenie zostanie przy tej postaci na stałe.": "{name} for {price}. The expansion stays with this character for good.",
   "Nie ma takiego rozszerzenia.": "There is no such expansion.",
   "Masz już to rozszerzenie.": "You already have this expansion.",
-  "Skrzynia Konta jeszcze się nie otworzyła.": "The Account Chest hasn't opened yet."
+  "Skrzynia Konta jeszcze się nie otworzyła.": "The Account Chest hasn't opened yet.",
+  "Połączyć z Discordem?": "Link Discord?",
+  "Połączysz konto Discord {name} ze swoim kontem w grze. Nagrody z losowań na Discordzie trafią do postaci, którą grasz.": "You'll link the Discord account {name} to your game account. Prizes from the draws on Discord will go to the character you play.",
+  "Połączysz konto Discord {name} ze swoim kontem w grze w miejsce konta {before}. Nagrody z losowań na Discordzie trafią do postaci, którą grasz.": "You'll link the Discord account {name} to your game account in place of {before}. Prizes from the draws on Discord will go to the character you play.",
+  "Połączono z Discordem. Bierzesz udział w najbliższym losowaniu.": "Linked with Discord. You're in the next draw.",
+  "Połączono z Discordem. Żeby wziąć udział w losowaniu, kliknij „Biorę udział” na Discordzie.": "Linked with Discord. To take part in the draw, click “Join” on Discord.",
+  "Konto Discord": "Discord account",
+  "Odłącz": "Unlink",
+  "Odłączono konto Discord.": "Discord account unlinked.",
+  "Ten link już nie działa. Kliknij „Biorę udział” na Discordzie jeszcze raz, a bot da Ci nowy.": "This link no longer works. Click “Join” on Discord again and the bot will give you a new one."
 }

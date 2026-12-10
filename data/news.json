@@ -2585,6 +2585,11 @@
       "id": "0.6.96",
       "title": "Wersja 0.6.96",
       "body": "- Różowe rogi wokół przedmiotu w plecaku pokazują się teraz tylko wtedy, gdy ten przedmiot jest lepszy od tego, co Twój towarzysz ma na sobie. Gdy towarzysz ma coś lepszego, rogów nie ma.\n- Kto z towarzyszy może założyć przedmiot, nadal mówi jego karta: „Może założyć:” z imionami, które prowadzą na stronę towarzysza."
+    },
+    {
+      "id": "0.6.97",
+      "title": "Wersja 0.6.97",
+      "body": "- Na Discordzie gry jest codzienne losowanie. Kliknij „Biorę udział” pod wiadomością bota na kanale losowania. Codziennie o 20:00 bot losuje zwycięzcę, który zgarnia 60 Punktów Czasu, a w niedzielę także zwycięzcę tygodnia, który zgarnia 300 Punktów Czasu. W losowaniu tygodnia każdy dzień udziału to jeden los.\n- Za pierwszym razem bot da Ci link do gry, który połączy Twoje konto Discord z kontem w grze. Nagroda trafia do postaci, którą grasz. Połączenie odłączysz w Ustawieniach, gdzie jest też link do Discorda.\n- Polityka prywatności od 10.12.2026 mówi, jakie dane zapisujemy przy losowaniach na Discordzie.\n- Narrator czyta karty Szybkiego Polowania, Portali i Społeczności."
     }
   ]
 }

@@ -23366,6 +23366,22 @@ a.social-button {
   min-width: 0;
 }
 
+/* The Discord account linked for the draws (discord.js): its name over
+   „Odłącz”, as the Postać row; a long name wraps. */
+.status-row--discord-link {
+  align-items: center;
+}
+
+.status-row--discord-link dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
 /* The Arena in the Osada (src/client/pvp-arena.js, 762 A): on its picture
    (788 C), the rating in the System's letters on a plaque and the fights
    left as crossed swords (789); the last fight folded to a badge of its

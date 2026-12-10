@@ -2,14 +2,20 @@
 // gry.”): the Discord mark by the Społeczność's title and the "Discord" row
 // in the Ustawienia open the game's Discord server by its invite link
 // (data/community.json, discord.invite) in a new card, or in the Discord
-// app where the phone has it. Only the link: linking the game account
-// through a Discord application is not built (the author: „Widzę że to
-// trzeba być deweloperem i mieć firme zeby tego Discorda podpiac a jak chce
-// tylko przycisk linku z zaproszeniem zrobić?”). While the link is empty,
-// neither shows.
+// app where the phone has it. While the link is empty, neither shows.
+//
+// The draw on the server (the author, 10.12.2026: „chodzi by on to klikał
+// na discordzie to biorę udział poprzez jakiegoś bota”): the game's bot
+// gives a player whose Discord account is not linked yet a link to the
+// game (?discord=…, src/server/discord.js). The game keeps it over the
+// sign-in, asks once the game is on the screen and links the accounts; the
+// Ustawienia then name the Discord account, with „Odłącz”.
 
+import { ApiError } from './api.js';
 import { h } from './dom.js';
-import { state } from './state.js';
+import { t } from './i18n.js';
+import { call, state } from './state.js';
+import { confirmAction, toast, withButton } from './ui.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // Discord's mark, "Clyde", as its brand kit draws it (127.14 × 96.36), white
@@ -59,4 +65,110 @@ export function discordRow() {
     h('dt', { text: 'Discord' }),
     h('dd', {}, inviteLink(link, { class: 'button button--world button--small discord-button' }, discordMark(22), h('span', { text: link.label }))),
   );
+}
+
+// The bot's link, kept for this card of the browser until the account
+// answers it: a sign-in with Google leaves the page and comes back.
+const LINK_KEY = 'insight-discord-link';
+let waiting = null;
+let asking = false;
+
+function forgetLink() {
+  waiting = null;
+  try {
+    sessionStorage.removeItem(LINK_KEY);
+  } catch {
+    // Nothing kept.
+  }
+}
+
+// ?discord=… taken off the address as the page starts (as the reset link,
+// password.js) and kept.
+export function takeDiscordLink() {
+  const params = new URLSearchParams(location.search);
+  const token = params.get('discord');
+  if (token === null) return;
+  params.delete('discord');
+  const query = params.toString();
+  history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+  waiting = token;
+  try {
+    sessionStorage.setItem(LINK_KEY, token);
+  } catch {
+    // Without storage it waits only in this page.
+  }
+}
+
+function waitingLink() {
+  if (waiting) return waiting;
+  try {
+    return sessionStorage.getItem(LINK_KEY);
+  } catch {
+    return null;
+  }
+}
+
+// The question about the bot's link, asked every second while the game is
+// on the screen (app.js) once no window is open: which Discord account, and
+// the one it replaces. Asked once; a link the server no longer takes says
+// how to get a new one.
+export async function offerDiscordLink() {
+  if (asking || !state.user || !state.character || document.querySelector('dialog[open]')) return;
+  const token = waitingLink();
+  if (!token) return;
+  asking = true;
+  try {
+    const { name, linked } = await call('POST', '/api/discord/link/check', { token });
+    const yes = await confirmAction({
+      title: t('Połączyć z Discordem?'),
+      text: linked
+        ? t('Połączysz konto Discord {name} ze swoim kontem w grze w miejsce konta {before}. Nagrody z losowań na Discordzie trafią do postaci, którą grasz.', { name, before: linked.name })
+        : t('Połączysz konto Discord {name} ze swoim kontem w grze. Nagrody z losowań na Discordzie trafią do postaci, którą grasz.', { name }),
+      confirmLabel: t('Połącz'),
+    });
+    forgetLink();
+    if (!yes) return;
+    const answer = await call('POST', '/api/discord/link', { token });
+    state.user = { ...state.user, discord: answer.discord };
+    toast(
+      answer.entered
+        ? t('Połączono z Discordem. Bierzesz udział w najbliższym losowaniu.')
+        : t('Połączono z Discordem. Żeby wziąć udział w losowaniu, kliknij „Biorę udział” na Discordzie.'),
+    );
+  } catch (error) {
+    forgetLink();
+    if (error instanceof ApiError) toast(error.message);
+  } finally {
+    asking = false;
+  }
+}
+
+// "Konto Discord" in the Ustawienia while one is linked: its name and
+// „Odłącz”, which takes it out of the draws until it is linked again.
+export function discordLinkRow() {
+  const linked = state.user?.discord;
+  if (!linked) return null;
+  const row = h(
+    'div',
+    { class: 'status-row status-row--discord-link' },
+    h('dt', { text: t('Konto Discord') }),
+    h(
+      'dd',
+      {},
+      h('span', { class: 'status-name', text: linked.name }),
+      h('button', {
+        type: 'button',
+        class: 'button button--world button--small',
+        text: t('Odłącz'),
+        onClick: (event) =>
+          withButton(event.currentTarget, async () => {
+            await call('DELETE', '/api/discord/link');
+            state.user = { ...state.user, discord: null };
+            row.remove();
+            toast(t('Odłączono konto Discord.'));
+          }),
+      }),
+    ),
+  );
+  return row;
 }

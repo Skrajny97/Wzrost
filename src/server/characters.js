@@ -2675,7 +2675,7 @@ export async function deleteCharacter(context) {
 // each good (character 0, chest.js), as one character's goods are a row to
 // a good.
 export const detachedRows = (db, which, binds) => [
-  ...['chest_items', 'lottery_draws', 'gift_codes_used'].map((table) =>
+  ...['chest_items', 'lottery_draws', 'gift_codes_used', 'discord_wins'].map((table) =>
     db.prepare(`UPDATE ${table} SET character_id = -character_id WHERE character_id ${which}`).bind(...binds),
   ),
   db

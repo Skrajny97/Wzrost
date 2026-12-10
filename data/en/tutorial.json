@@ -577,7 +577,8 @@
     "quick-hunts-welcome": {
       "text": [
         "Your character's second level… The System has opened the Quick Hunt to you."
-      ]
+      ],
+      "voice": "audio/narration/en/quick-hunts-welcome.mp3"
     },
     "skills-welcome": {
       "classes": {
@@ -781,7 +782,8 @@
     "community-welcome": {
       "text": [
         "Your character's fifth level… The System has opened the Community to you."
-      ]
+      ],
+      "voice": "audio/narration/en/community-welcome.mp3"
     },
     "community-lead": {
       "text": [
@@ -1068,7 +1070,8 @@
     "portals-welcome": {
       "text": [
         "Your character's third level… The System has opened the Portals to you."
-      ]
+      ],
+      "voice": "audio/narration/en/portals-welcome.mp3"
     },
     "portals-lead": {
       "text": [

@@ -552,7 +552,8 @@
       "chapter": "quick-hunts",
       "text": [
         "Drugi poziom postaci… System otworzył przed Tobą Szybkie Polowanie."
-      ]
+      ],
+      "voice": "audio/narration/quick-hunts-welcome.mp3"
     },
     {
       "id": "community-ending",
@@ -773,7 +774,8 @@
       "chapter": "community",
       "text": [
         "Piąty poziom postaci… System otworzył przed Tobą Społeczność."
-      ]
+      ],
+      "voice": "audio/narration/community-welcome.mp3"
     },
     {
       "id": "community-lead",
@@ -1286,7 +1288,8 @@
       "id": "portals-welcome",
       "kind": "card",
       "chapter": "portals",
-      "text": ["Trzeci poziom postaci… System otworzył przed Tobą Portale."]
+      "text": ["Trzeci poziom postaci… System otworzył przed Tobą Portale."],
+      "voice": "audio/narration/portals-welcome.mp3"
     },
     {
       "id": "portals-lead",

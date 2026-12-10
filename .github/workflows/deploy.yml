@@ -210,6 +210,14 @@ jobs:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
         run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET
+      # The token of the game's Discord bot (src/server/discord.js), the
+      # GitHub secret the author adds; only the game's Worker has it. The
+      # draws stay off until it and DISCORD_PUBLIC_KEY are there.
+      - name: Bot Discorda
+        shell: bash
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" DISCORD_BOT_TOKEN
       - name: Wdrożenie Workera
         shell: bash
         run: |

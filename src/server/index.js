@@ -64,6 +64,7 @@ import { getGuildRanking } from './guild-members.js';
 import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
 import { buyCosmetic, buySpace, setNameColor, wearCosmetic } from './cosmetics.js';
+import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
 import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
 import {
@@ -277,6 +278,13 @@ const routes = [
   // Where the gateway sends the player back after paying: the shop's page of
   // the points, which waits for the gateway's news.
   ['GET', '/api/payments/return', paymentReturn],
+  // The draw on the game's Discord server (discord.js): the clicks of its
+  // button, sent and signed by Discord, and the link of a Discord account
+  // to the account signed in, by the bot's link, and its undoing.
+  ['POST', '/api/discord/interactions', discordInteraction],
+  ['POST', '/api/discord/link/check', checkDiscordLink],
+  ['POST', '/api/discord/link', linkDiscord],
+  ['DELETE', '/api/discord/link', unlinkDiscord],
   ['POST', '/api/items/:id/equip', equipItem],
   ['POST', '/api/items/:id/unequip', unequipItem],
   ['POST', '/api/items/:id/discard', discardItem],
@@ -768,6 +776,10 @@ export default {
       // The orders of the game's page whose gateway's news has not come,
       // asked about at the gateway (payments.js), where the game sells there.
       () => webMaintenance(env, controller.scheduledTime),
+      // The draw on the game's Discord server: drawn at its hour, its
+      // winners and the next draw posted by the bot (discord.js), where the
+      // bot is set up.
+      () => runDiscordDraws(env, controller.scheduledTime),
     ];
     for (const job of jobs) {
       try {
@@ -793,8 +805,9 @@ async function answer(request, env, url) {
       });
     }
     // The gateway's news comes from its own server and carries its own
-    // signature (payments.js), not a page's origin.
-    if (request.method !== 'GET' && !url.pathname.startsWith('/api/payments/notify/')) checkOrigin(request, url);
+    // signature (payments.js), not a page's origin; so do Discord's clicks
+    // (discord.js).
+    if (request.method !== 'GET' && !url.pathname.startsWith('/api/payments/notify/') && url.pathname !== '/api/discord/interactions') checkOrigin(request, url);
     // The server clock is the only source of truth about time: the moment
     // the whole request has come (bodyCome).
     await bodyCome(request);
