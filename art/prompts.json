@@ -3370,7 +3370,7 @@
     }
   },
   "ui": {
-    "$comment": "Trzy propozycje całościowej przebudowy wyglądu (autor 16.11.2026: „3 propozycje jak zrobić całościowy rework UI i GUI by był odległy od stylu stosowanego przez AI … Chodzi o ikonki, panele, kwadraty”): A „Kronika” (rękopis, atrament i pergamin), B „Warownia” (rzeźbione drewno i kute żelazo, ikony jak przedmioty), C „System” (świecące glify Systemu). Te same ikony menu w trzech stylach i ramki paneli. Ikony 32 × 32 rysuje Pro Flash, po jednym obrazku z wywołania; ramki paneli 128 × 128 Pro (cztery wersje). Ikony nowych zajęć gildii (19.11.2026, do src/client/art/icons): róg zwołania, Cios, Podcięcie, Znak Gildii, odznaki Filar Gildii, Pogromca i Dobroczyńca, sztandar krainy i pomoc gildii, 32 × 32 w stylu materiałów (styles: rat-tail), Pro Flash po jednym obrazku z wywołania, najwyżej cztery wersje. Ramka portretu ze sztandarem gildii (frame-guild-banner, do src/client/art/cosmetics): 120 × 160 jak inne ramki, w stylu Leśnej ramki, Pro (cztery wersje z wywołania); PixelLab rysował okno 66 × 99, więc w obu wybranych szkicach boki ramki są odsunięte o 3 px, a góra i dół o 3 i 4 px, żeby okno miało 72 × 104–106 jak inne ramki. Ikona Większego Plecaka w Sklepie Systemu (space-backpack, 10.12.2026, do src/client/art/icons): 32 × 32 w stylu materiałów (styles: rat-tail), Pro Flash po jednym obrazku z wywołania, najwyżej cztery wersje. Ikona Dłuższej kolejki budowy w Sklepie Systemu (build-queue, 10.12.2026, do src/client/art/icons) tak samo.",
+    "$comment": "Trzy propozycje całościowej przebudowy wyglądu (autor 16.11.2026: „3 propozycje jak zrobić całościowy rework UI i GUI by był odległy od stylu stosowanego przez AI … Chodzi o ikonki, panele, kwadraty”): A „Kronika” (rękopis, atrament i pergamin), B „Warownia” (rzeźbione drewno i kute żelazo, ikony jak przedmioty), C „System” (świecące glify Systemu). Te same ikony menu w trzech stylach i ramki paneli. Ikony 32 × 32 rysuje Pro Flash, po jednym obrazku z wywołania; ramki paneli 128 × 128 Pro (cztery wersje). Ikony nowych zajęć gildii (19.11.2026, do src/client/art/icons): róg zwołania, Cios, Podcięcie, Znak Gildii, odznaki Filar Gildii, Pogromca i Dobroczyńca, sztandar krainy i pomoc gildii, 32 × 32 w stylu materiałów (styles: rat-tail), Pro Flash po jednym obrazku z wywołania, najwyżej cztery wersje. Ramka portretu ze sztandarem gildii (frame-guild-banner, do src/client/art/cosmetics): 120 × 160 jak inne ramki, w stylu Leśnej ramki, Pro (cztery wersje z wywołania); PixelLab rysował okno 66 × 99, więc w obu wybranych szkicach boki ramki są odsunięte o 3 px, a góra i dół o 3 i 4 px, żeby okno miało 72 × 104–106 jak inne ramki. Ikona Większego Plecaka w Sklepie Systemu (space-backpack, 10.12.2026, do src/client/art/icons): 32 × 32 w stylu materiałów (styles: rat-tail), Pro Flash po jednym obrazku z wywołania, najwyżej cztery wersje. Ikona Dłuższej kolejki budowy w Sklepie Systemu (build-queue, 10.12.2026, do src/client/art/icons) tak samo. Ikona Rdzenia w polu ekwipunku postaci (core-slot, autor 10.12.2026: „Wygeneruj też nową ikonę Rdzenia w ekwipunek”, do src/client/art/icons) tak samo: ten sam kryształowy Rdzeń co na ekranie Rdzenia (labyrinth/core.png), mały jak przedmiot w ekwipunku.",
     "width": 32,
     "height": 32,
     "pixellab": {
@@ -3405,7 +3405,8 @@
         "guild-help": "src/client/art/materials/rat-tail.png",
         "frame-guild-banner": "src/client/art/cosmetics/frame-forest.png",
         "space-backpack": "src/client/art/materials/rat-tail.png",
-        "build-queue": "src/client/art/materials/rat-tail.png"
+        "build-queue": "src/client/art/materials/rat-tail.png",
+        "core-slot": "src/client/art/materials/rat-tail.png"
       }
     },
     "prompts": {
@@ -3514,7 +3515,8 @@
       "guild-help": "two hands clasped firmly in a handshake, one in a brown leather bracer and one in a deep blue sleeve, the symbol alone, no background, single inventory item icon, bold clean outline",
       "frame-guild-banner": {"prompt": "an ornate portrait frame of dark carved oak with forged iron corner brackets, the frame fills the whole image edge to edge with a thin border, a short wide deep blue cloth guild banner with gold trim and a small golden stag head emblem draped across the top border of the frame, not hanging down into the window, a spear tip at each end of its pole, no other banners, a large empty window in the middle for a portrait, seen flat from the front, pixel art user interface, symmetrical", "width": 120, "height": 160, "tool": "pro"},
       "space-backpack": "a traveller's brown leather backpack with a rolled grey wool blanket strapped on top, two buckled straps and a front pocket, the object alone, no background, single inventory item icon, bold clean outline",
-      "build-queue": "a carpenter's hammer with a wooden handle and an iron head lying diagonally across an unrolled parchment building plan with a simple hut drawn in brown ink, the object alone, no background, single inventory item icon, bold clean outline"
+      "build-queue": "a carpenter's hammer with a wooden handle and an iron head lying diagonally across an unrolled parchment building plan with a simple hut drawn in brown ink, the object alone, no background, single inventory item icon, bold clean outline",
+      "core-slot": "the core of the system: a faceted crystal heart glowing bright ice-blue from within, thin white lines of light over its facets, set in a round ring of dark iron with short spikes, front view, the object alone, no background, single inventory item icon, bold clean outline"
     }
   },
   "winter": {
