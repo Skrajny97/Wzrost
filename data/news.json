@@ -2620,6 +2620,11 @@
       "id": "0.7.5",
       "title": "Wersja 0.7.5",
       "body": "- Nowe zadania dzienne, tygodniowe i miesięczne. Swoje zadania mają teraz wszystkie profesje: także Rybołówstwo, Rolnictwo i Gotowanie (złów ryby, zbierz plony, ugotuj potrawy).\n- Zadania mogą też prosić o Szybkie albo Błyskawiczne polowania, pokonanie poszukiwanego z listu gończego, pojedynki na Arenie i partie kart o stawkę albo na Arenie.\n- Każde z tych zadań pojawia się dopiero, gdy masz już dostęp do danej czynności, i nigdy nie prosi o więcej, niż zdążysz zrobić przy dziennych limitach.\n- Liczy się każdy pojedynek, na który kogoś wyzwiesz, i każda partia, także przegrana. Partie treningowe i partie bez stawki się nie liczą."
+    },
+    {
+      "id": "0.7.6",
+      "title": "Wersja 0.7.6",
+      "body": "- W Sklepie Systemu, w zakładce Rozszerzenia, kupisz Dłuższą kolejkę budowy za 500 Punktów Systemu. Kolejka budowy w Obozie Twojej postaci zmieści wtedy 5 budów zamiast 3.\n- Gdy kolejka budowy jest pełna, w Obozie zobaczysz odnośnik do tego rozszerzenia."
     }
   ]
 }

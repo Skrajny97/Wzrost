@@ -185,8 +185,12 @@ export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season
 // Punktów Systemu): the Większy Plecak, more places in the bag of the
 // character that bought it, and the Większa Skrzynia Konta, more places in
 // the Skrzynia Konta of every character of its account; each bought once
-// and for good (data/cosmetics.json, space).
-export const SPACE_KINDS = ['bag', 'chest'];
+// and for good (data/cosmetics.json, space). The Dłuższa kolejka budowy
+// (the author, 10.12.2026: „Dodaj też opcję rozszerzenia kolejki budowy do
+// 5 w Obozie za 500 Punktów Systemu”) adds places to the build queue in the
+// Obóz of the character that bought it, as the Większy Plecak does to its
+// bag.
+export const SPACE_KINDS = ['bag', 'chest', 'queue'];
 
 // The places the expansion of `kind` adds where it was bought, else none.
 /**
@@ -199,20 +203,21 @@ export const spacePlaces = (kind, bought, content) => (bought ? (content.cosmeti
 
 // Why the character cannot buy the expansion of `kind` now, as { code,
 // message }, or null when it can: with its Punkty Systemu, its level and
-// whether it has the Większy Plecak (`bag`) and its account the Większa
-// Skrzynia Konta (`chest`). The chest's is sold from the level the
-// Skrzynia Konta opens at (balance.account.chestLevel), as before it the
-// character can neither put anything in nor take anything out.
+// whether it has the Większy Plecak (`bag`), the Dłuższa kolejka budowy
+// (`queue`) and its account the Większa Skrzynia Konta (`chest`). The
+// chest's is sold from the level the Skrzynia Konta opens at
+// (balance.account.chestLevel), as before it the character can neither
+// put anything in nor take anything out.
 /**
  * @param {unknown} kind
- * @param {{ systemPoints: number, level: number, bag: boolean, chest: boolean }} character
+ * @param {{ systemPoints: number, level: number, bag: boolean, chest: boolean, queue?: boolean }} character
  * @param {Content} content
  * @returns {Block | null}
  */
-export function spaceBlock(kind, { systemPoints, level, bag, chest }, content) {
+export function spaceBlock(kind, { systemPoints, level, bag, chest, queue = false }, content) {
   const offer = typeof kind === 'string' && SPACE_KINDS.includes(kind) ? content.cosmeticSpace?.[kind] : null;
   if (!offer) return { code: 'invalid_space', message: 'Nie ma takiego rozszerzenia.' };
-  if (kind === 'bag' ? bag : chest) return { code: 'owned', message: 'Masz już to rozszerzenie.' };
+  if ((kind === 'bag' && bag) || (kind === 'chest' && chest) || (kind === 'queue' && queue)) return { code: 'owned', message: 'Masz już to rozszerzenie.' };
   if (kind === 'chest' && level < content.balance.account.chestLevel) return { code: 'chest_locked', message: 'Skrzynia Konta jeszcze się nie otworzyła.' };
   if (systemPoints < offer.price) return { code: 'not_enough_points', message: 'Brakuje Punktów Systemu.' };
   return null;

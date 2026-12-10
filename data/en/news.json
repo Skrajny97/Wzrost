@@ -2092,6 +2092,10 @@
     "0.7.5": {
       "title": "Version 0.7.5",
       "body": "- New daily, weekly and monthly quests. Every profession now has its own quests, Fishing, Farming and Cooking included (catch fish, harvest crops, cook dishes).\n- Quests can also ask for Quick or Lightning Hunts, defeating a target from a wanted poster, duels in the Arena, and card matches for a stake or in the Arena.\n- Each of these quests appears only once you can do that activity, and never asks for more than the daily limits let you do in time.\n- Every duel you start counts, and so does every match, lost ones included. Training matches and matches without a stake don't count."
+    },
+    "0.7.6": {
+      "title": "Version 0.7.6",
+      "body": "- In the System Shop's Expansions tab you can buy the Longer Build Queue for 500 System Points. The build queue in your character's Camp then holds 5 builds instead of 3.\n- When the build queue is full, the Camp shows a link to this expansion."
     }
   }
 }

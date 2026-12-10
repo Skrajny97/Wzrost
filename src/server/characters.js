@@ -329,9 +329,10 @@ async function playerOf(db, row) {
     // (guild-shrine.js, 1201 A), whose effects weekFor gives it while its
     // week lasts. When its open offers at the Targowisko end, for the
     // places left there (bagMarket in market.js). Whether it has the
-    // Większy Plecak (bagCapacityOf) and its account the Większa Skrzynia
-    // Konta (chestSlots). The day of its last duel on the Arena and of its
-    // last match of cards there, with how many fell on it, for the quests'
+    // Większy Plecak (bagCapacityOf), the Dłuższa kolejka budowy
+    // (queueSizeOf) and its account the Większa Skrzynia Konta
+    // (chestSlots). The day of its last duel on the Arena and of its last
+    // match of cards there, with how many fell on it, for the quests'
     // limits (activitiesLeft).
     db
       .prepare(
@@ -340,11 +341,12 @@ async function playerOf(db, row) {
            ${guildPatronSql('?')} AS guild_patron,
            (SELECT json_group_array(ends_at) FROM market_offers WHERE seller_id = ? AND state = 'open') AS market_ends,
            EXISTS (SELECT 1 FROM bag_space WHERE character_id = ?) AS bag_space,
+           EXISTS (SELECT 1 FROM queue_space WHERE character_id = ?) AS queue_space,
            (SELECT chest_space FROM users WHERE id = ?) AS chest_space,
            (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = ?) AS arena_day,
            (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = ?) AS card_arena_day`,
       )
-      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id),
+      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id),
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
     db.prepare('SELECT id, data FROM storage_items WHERE character_id = ? ORDER BY id').bind(row.id),
@@ -382,9 +384,10 @@ async function playerOf(db, row) {
     marketEnds: JSON.parse(parcels.results[0]?.market_ends ?? '[]'),
     guildTag: parcels.results[0]?.guild_tag ?? null,
     // Whether it bought the Większy Plecak in the Sklep Systemu (1634 A;
-    // bagCapacityOf), and its account the Większa Skrzynia Konta (1633 A;
-    // chestSlots).
+    // bagCapacityOf) and the Dłuższa kolejka budowy (queueSizeOf), and its
+    // account the Większa Skrzynia Konta (1633 A; chestSlots).
     bagSpace: Boolean(parcels.results[0]?.bag_space),
+    queueSpace: Boolean(parcels.results[0]?.queue_space),
     chestSpace: Boolean(parcels.results[0]?.chest_space),
     // The day of its last duel on the Arena ({ day, fights }) and of its
     // last match of cards there ({ day, matches }), or null (activitiesLeft).
@@ -609,6 +612,11 @@ export const bagCapacityOf = (player, now) =>
 // Większa Skrzynia Konta's where its account bought it (1633 A).
 export const chestSlots = (player, now) =>
   bagCapacity(campLevels(player.buildings, now, content()), content(), spacePlaces('chest', Boolean(player.chestSpace), content()));
+
+// How many builds the character's Obóz has at most, the one under way too
+// (camp.js): the data's, and the Dłuższa kolejka budowy's once it bought it
+// in the Sklep Systemu (cosmetics.js).
+export const queueSizeOf = (player) => content().camp.queue + spacePlaces('queue', Boolean(player.queueSpace), content());
 
 // The Skrzynia Konta's padlock (843, the author: „miec kłódkę i być
 // zablokowana do 20 poziomu postaci”): below the character level of
@@ -1418,9 +1426,10 @@ function campView(player, levels, now) {
       cost: running.cost ?? upgradeCost(content().buildingsById[running.buildingId], running.level),
     },
     // The builds waiting after it, each with the time it starts, and how
-    // many builds the camp has at most, the one under way too.
+    // many builds the camp has at most, the one under way too
+    // (queueSizeOf).
     queue: queue.map((entry) => ({ ...entry, name: content().buildingsById[entry.buildingId]?.name ?? entry.buildingId })),
-    queueSize: camp.queue,
+    queueSize: queueSizeOf(player),
     underWay: buildsUnderWay(player.buildings, queue, now),
     buildings: content().buildings.filter((building) => buildingOpen(building, player.row, player.buildings, now)).map((building) => {
       const level = levels[building.id];
@@ -2199,9 +2208,10 @@ export function characterView(player, now) {
     bagUsed: bagPlaces(player),
     bagCapacity: bagCapacity(levels, content(), spacePlaces('bag', Boolean(player.bagSpace), content())),
     // The Sklep Systemu's Rozszerzenia (1633 A, 1634 A; shop.js): whether
-    // the character has the Większy Plecak and its account the Większa
-    // Skrzynia Konta, and the Skrzynia Konta's places for it (chestSlots).
-    space: { bag: Boolean(player.bagSpace), chest: Boolean(player.chestSpace), chestSlots: chestSlots(player, now) },
+    // the character has the Większy Plecak and the Dłuższa kolejka budowy
+    // and its account the Większa Skrzynia Konta, and the Skrzynia Konta's
+    // places for it (chestSlots).
+    space: { bag: Boolean(player.bagSpace), queue: Boolean(player.queueSpace), chest: Boolean(player.chestSpace), chestSlots: chestSlots(player, now) },
     // The Profesje tab, or null while it is hidden or locked (professions-view.js),
     // with the Awatar Systemu and, once the Warsztat or the Szlifiernia is
     // open, the Przechowalnia of what they made, the newest first, each as
@@ -2846,8 +2856,10 @@ export function characterRemoval(db, id, now) {
     // Its cards, deck and matches of the Talia Systemu (cards.js).
     ...cardRemoval(db, '= ?', [id]),
     db.prepare('DELETE FROM buildings WHERE character_id = ?').bind(id),
-    // Its Większy Plecak (cosmetics.js): not for a new character given its id.
+    // Its Większy Plecak and Dłuższa kolejka budowy (cosmetics.js): not for
+    // a new character given its id.
     db.prepare('DELETE FROM bag_space WHERE character_id = ?').bind(id),
+    db.prepare('DELETE FROM queue_space WHERE character_id = ?').bind(id),
     // Its tickets of the Loteria not drawn yet (casino.js).
     db.prepare('DELETE FROM lottery_tickets WHERE character_id = ?').bind(id),
     ...marketRemoval(db, '?', [id]),

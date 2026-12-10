@@ -52,6 +52,7 @@ import {
   currentHp,
   loadPlayer,
   loadSettled,
+  queueSizeOf,
   requirePlayer,
   restsDuring,
   settleCollector,
@@ -197,10 +198,11 @@ export async function beginBuilding(db, player, buildingId, now) {
 // A build while another is under way: the level after those under way and
 // waiting, paid now, from the end of the last one, in the camp they leave
 // behind. It is saved only if the character and the build under way are as
-// seen here, so two taps at once queue and pay once.
+// seen here, so two taps at once queue and pay once. The queue holds more
+// with the Dłuższa kolejka budowy (queueSizeOf).
 async function queueBuilding(db, player, building, queue, now) {
   const { camp } = content();
-  if (buildsUnderWay(player.buildings, queue, now) >= camp.queue) {
+  if (buildsUnderWay(player.buildings, queue, now) >= queueSizeOf(player)) {
     throw new ApiError(409, 'queue_full', 'Kolejka budowy jest pełna.');
   }
   const level = plannedLevel(building, player.buildings, queue);

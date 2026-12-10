@@ -3384,6 +3384,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Dłuższa kolejka budowy w Sklepie Systemu (1641; 10.12.2026, od 0.7.6)
+
+Autor: „Dodaj też opcję rozszerzenia kolejki budowy do 5 w Obozie za 500 Punktów Systemu” (10.12.2026).
+
+1. **Dłuższa kolejka budowy.** Kolejka budowy w Obozie postaci mieści 5 budów zamiast 3, licząc trwającą i czekające (`data/cosmetics.json`, `space.queue`: cena 500, `plus` 2). Kupuje się ją raz, na stałe, za 500 Punktów Systemu, od 1. poziomu, bo Obóz jest od początku gry. Należy do postaci, która ją kupiła, jak Większy Plecak: inne postacie na koncie jej nie mają i mogą kupić własną. Usunięta postać zabiera ją ze sobą.
+2. **W sklepie.** To trzecia karta zakładki „Rozszerzenia”, po Skrzyni i Plecaku, w tym samym układzie: liczba budów w kolejce teraz i po zakupie, cena i przycisk, a po zakupie „Kupione dla tej postaci.”. Wstęp sklepu i zasada w „Jak to działa?” mówią też o niej.
+3. **W Obozie.** Gdy kolejka jest pełna, pod podpowiedzią „Naraz można mieć…” Obóz pokazuje link do zakładki „Rozszerzenia”: „Dłuższą kolejkę, do 5 budów, kupisz w Sklepie Systemu.”, dopóki postać jej nie kupi.
+4. **Ikona.** Ikona 32 × 32 (`src/client/art/icons/build-queue.png`) jest z PixelLab, w stylu ikon materiałów, jak ikona Większego Plecaka. Autor wybrał na stronie ocen wersję 2 (1641).
+5. **Zapis w bazie (migracja 0199).** Wiersz nowej tabeli `queue_space`, tak jak Większy Plecak w `bag_space`, a nie kolumna tabeli `characters` (zasada o 100 kolumnach z punktu 7 wyżej). Wiersz znika razem z postacią.
+6. **Za Punkty Systemu.** Dłuższa kolejka budowy, jak miejsce w plecaku i w Skrzyni, nie daje przewagi w walce: budowy trwają tyle samo i kosztują tyle samo, a gracz rzadziej musi wracać do Obozu. Akapit dla Sklepu Play dostaje „i dłuższą kolejkę budowy w Obozie”, a autor wkleja go w Play Console (strona instrukcji Sklepu Play).
+
 ## Przegląd misji dziennych, tygodniowych i miesięcznych (10.12.2026, od 0.7.5)
 
 Autor: „W misjach dziennych/tygodniowych/miesięcznych też zdaje się są nie wszystkie profesje do wykonania i w ogóle warto by było zrobić przegląd i zaktualizować listę możliwych zadań. Na pewno wszystkie profesje powinny wchodzić w grę, można dodać na przykład pokonanie Poszukiwanego z Listu gończego, jest pewnie trochę tych opcji, zagranie partii w karty, walka na Arenie w jakichś tam ilościach itp.”

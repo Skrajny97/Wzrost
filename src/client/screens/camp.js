@@ -1238,6 +1238,18 @@ function mountBuilding(container, id) {
     );
   }
 
+  // The way to the Dłuższa kolejka budowy in the Sklep Systemu's
+  // Rozszerzenia, or nothing once the character has it.
+  function longerQueue() {
+    const offer = state.content.cosmetics?.space?.queue;
+    if (!offer || state.character.space?.queue) return null;
+    return h(
+      'p',
+      { class: 'system-hint' },
+      h('a', { href: '#/sklep/rozszerzenia', text: t('Dłuższą kolejkę, do {count} budów, kupisz w Sklepie Systemu.', { count: state.character.camp.queueSize + offer.plus }) }),
+    );
+  }
+
   // The level after those under way and waiting. With a build under way it
   // joins the queue, as long as there is room in it.
   function nextLevel(building) {
@@ -1304,6 +1316,9 @@ function mountBuilding(container, id) {
             builds: countOf(state.character.camp.queueSize, 'budowę', 'budowy', 'budów'),
           }),
         }),
+      // The Dłuższa kolejka budowy of the Sklep Systemu, while the character
+      // has not bought it (cosmetics.js, buySpace).
+      full && longerQueue(),
       !full &&
         missing &&
         h('p', {

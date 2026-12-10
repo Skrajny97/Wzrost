@@ -4,7 +4,8 @@
 // Punkty Systemu, in six tabs, and a seventh, Skórki, for a class with an
 // outfit (763 A) or a character after its first evolution, under them, and
 // the last, Rozszerzenia (1633 A, 1634 A, 1635): more places in the bag and
-// in the Skrzynia Konta, each bought once. Each cosmetic shows itself on the
+// in the Skrzynia Konta and a longer build queue in the Obóz, each bought
+// once. Each cosmetic shows itself on the
 // character's own
 // portrait, with what else it wears (a trail behind the character walking on
 // the path, the mount's look its picture, once it has one), its words and
@@ -174,13 +175,15 @@ export function mountShop(container, { params }) {
 
   // The Rozszerzenia (the server's buySpace): the Większa Skrzynia Konta of
   // the whole account, once the Skrzynia Konta opens for the character (no
-  // chestLock), and the Większy Plecak of this character, beside the
-  // Magazyn's places; each with the places now and after it, or as bought.
+  // chestLock), the Większy Plecak of this character, beside the Magazyn's
+  // places, and its Dłuższa kolejka budowy in the Obóz; each with the
+  // places (the builds of the queue) now and after it, or as bought.
   function spaceOffers(character) {
     const { space } = state.content.cosmetics;
     const own = character.space;
     const bag = character.bagCapacity - (own.bag ? space.bag.plus : 0);
     const chest = own.chestSlots - (own.chest ? space.chest.plus : 0);
+    const queue = character.camp.queueSize - (own.queue ? space.queue.plus : 0);
     return [
       !character.chestLock && {
         kind: 'chest',
@@ -192,12 +195,21 @@ export function mountShop(container, { params }) {
         owner: t('Kupione dla całego konta.'),
       },
       { kind: 'bag', ...space.bag, label: t('Plecak'), from: bag, to: bag + space.bag.plus, has: own.bag, owner: t('Kupione dla tej postaci.') },
+      space.queue && {
+        kind: 'queue',
+        ...space.queue,
+        label: t('Kolejka budowy'),
+        from: queue,
+        to: queue + space.queue.plus,
+        has: own.queue,
+        owner: t('Kupione dla tej postaci.'),
+      },
     ].filter(Boolean);
   }
 
   function spaceCard(offer, character) {
     const short = offer.price - character.systemPoints;
-    const places = (count) => countOf(count, 'miejsce', 'miejsca', 'miejsc');
+    const places = (count) => (offer.kind === 'queue' ? countOf(count, 'budowa', 'budowy', 'budów') : countOf(count, 'miejsce', 'miejsca', 'miejsc'));
     return h(
       'li',
       { class: ['card', 'shop-item', 'shop-item--space', offer.has && 'shop-item--worn'].filter(Boolean).join(' '), 'data-space': offer.kind },
@@ -224,7 +236,7 @@ export function mountShop(container, { params }) {
   }
 
   // "Kup" asks first, as for a cosmetic: the chest's stays with the
-  // account, the bag's with the character.
+  // account, the bag's and the queue's with the character.
   async function buySpace(button, offer) {
     const words = { name: offer.name, price: systemPoints(offer.price) };
     const sure = await confirmAction({

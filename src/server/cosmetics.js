@@ -92,23 +92,26 @@ export async function buyCosmetic(context) {
 // POST /api/cosmetics/space { kind }: a Rozszerzenie for its Punkty
 // Systemu, once and for good (1633 A, 1634 A; data/cosmetics.json, space):
 // "bag" the Większy Plecak of this character (a row of bag_space),
-// "chest" the Większa Skrzynia Konta of its whole account
-// (users.chest_space), from the level the Skrzynia Konta opens at. The
-// points go only from the row as it was read, the points won in the game
-// first (save), and only while the character has no bag of its own, the
-// account no chest: a second tap, or another character of the account
-// buying the chest meanwhile, changes nothing.
+// "queue" its Dłuższa kolejka budowy (a row of queue_space), "chest" the
+// Większa Skrzynia Konta of its whole account (users.chest_space), from
+// the level the Skrzynia Konta opens at. The points go only from the row
+// as it was read, the points won in the game first (save), and only while
+// the character has no bag or queue of its own, the account no chest: a
+// second tap, or another character of the account buying the chest
+// meanwhile, changes nothing.
 export async function buySpace(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   const body = await readJson(context.request);
-  const block = spaceBlock(body.kind, { systemPoints: row.system_points, level: row.level, bag: player.bagSpace, chest: player.chestSpace }, content());
+  const block = spaceBlock(body.kind, { systemPoints: row.system_points, level: row.level, bag: player.bagSpace, chest: player.chestSpace, queue: player.queueSpace }, content());
   if (block) throw refuse(block);
   const offer = content().cosmeticSpace[body.kind];
   const db = context.env.DB;
   const pay = 'system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), version = version + 1';
-  const unbought =
-    body.kind === 'bag' ? ['NOT EXISTS (SELECT 1 FROM bag_space WHERE character_id = ?)', row.id] : ['(SELECT chest_space FROM users WHERE id = ?) = 0', session.userId];
+  // The bag and the queue are the character's, a row of its own; the chest
+  // is its account's.
+  const own = { bag: 'bag_space', queue: 'queue_space' }[body.kind];
+  const unbought = own ? [`NOT EXISTS (SELECT 1 FROM ${own} WHERE character_id = ?)`, row.id] : ['(SELECT chest_space FROM users WHERE id = ?) = 0', session.userId];
   await atomically(db, [
     assertion(db, `(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT system_points FROM characters WHERE id = ?) >= ? AND ${unbought[0]}`, [
       row.id,
@@ -118,8 +121,8 @@ export async function buySpace(context) {
       unbought[1],
     ]),
     db.prepare(`UPDATE characters SET ${pay} WHERE id = ?`).bind(offer.price, offer.price, row.id),
-    body.kind === 'bag'
-      ? db.prepare('INSERT INTO bag_space (character_id, bought_at) VALUES (?, ?)').bind(row.id, context.now)
+    own
+      ? db.prepare(`INSERT INTO ${own} (character_id, bought_at) VALUES (?, ?)`).bind(row.id, context.now)
       : db.prepare('UPDATE users SET chest_space = 1 WHERE id = ?').bind(session.userId),
   ]);
   const after = await loadPlayer(db, session.userId);

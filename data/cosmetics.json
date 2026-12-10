@@ -365,10 +365,17 @@
       "price": 1000,
       "plus": 100,
       "art": "art/materials/chest.png"
+    },
+    "queue": {
+      "name": "Dłuższa kolejka budowy",
+      "description": "Kolejka budowy w Obozie tej postaci mieści o 2 budowy więcej: 5 zamiast 3. Zaplanujesz więcej budów naraz.",
+      "price": 500,
+      "plus": 2,
+      "art": "art/icons/build-queue.png"
     }
   },
   "texts": {
-    "lead": "Za Punkty Systemu kupisz tu przedmioty, które zmieniają wygląd, a w zakładce Rozszerzenia więcej miejsca w plecaku i w Skrzyni Konta.",
+    "lead": "Za Punkty Systemu kupisz tu przedmioty, które zmieniają wygląd, a w zakładce Rozszerzenia więcej miejsca w plecaku i w Skrzyni Konta oraz dłuższą kolejkę budowy.",
     "rules": [
       "Przedmiot należy do postaci, która go kupiła, tak jak jej Punkty Systemu.",
       "Ramka i tło zdobią portret w zakładce Postać i na karcie postaci, którą widzą inni gracze.",
@@ -379,7 +386,7 @@
       "Skórka zmienia wygląd postaci swojej klasy przy każdej ewolucji: na portrecie, na karcie postaci, w scenie Walki i w siodle, w odcieniu skóry postaci.",
       "Po pierwszej ewolucji w zakładce Skórki pod przyciskiem „Darmowe” możesz założyć wygląd klasy sprzed ewolucji albo każdej formy, przez którą przeszła Twoja postać. Kupione skórki są pod przyciskiem „Płatne”. Zmienia się tylko wygląd: nazwa klasy, statystyki i umiejętności zostają bez zmian.",
       "Postać nosi jeden wygląd naraz: skórkę albo wygląd z ewolucji. „Zdejmij” przywraca wygląd obecnej formy.",
-      "Rozszerzenia kupuje się raz, na stałe. Większy Plecak należy do postaci, która go kupiła, tak jak jej Punkty Systemu. Większa Skrzynia Konta służy wszystkim postaciom na koncie, a kupić ją można od 20. poziomu postaci, gdy otwiera się Skrzynia."
+      "Rozszerzenia kupuje się raz, na stałe. Większy Plecak i Dłuższa kolejka budowy należą do postaci, która je kupiła, tak jak jej Punkty Systemu. Większa Skrzynia Konta służy wszystkim postaciom na koncie, a kupić ją można od 20. poziomu postaci, gdy otwiera się Skrzynia."
     ]
   }
 }

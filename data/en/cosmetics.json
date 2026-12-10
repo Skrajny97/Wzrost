@@ -154,10 +154,14 @@
     "chest": {
       "name": "Bigger Account Chest",
       "description": "The Account Chest holds 100 more items, for every character on this account. It still holds goods and gold without limit."
+    },
+    "queue": {
+      "name": "Longer Build Queue",
+      "description": "The build queue in this character's Camp holds 2 more builds: 5 instead of 3. You can plan more builds at once."
     }
   },
   "texts": {
-    "lead": "Here you can spend System Points on items that change how you look, and in the Expansions tab on more room in your bag and in the Account Chest.",
+    "lead": "Here you can spend System Points on items that change how you look, and in the Expansions tab on more room in your bag and the Account Chest, and on a longer build queue.",
     "rules": [
       "An item belongs to the character who bought it, just like their System Points.",
       "A frame and a background adorn the portrait in the Character tab and on the character card that other players see.",
@@ -168,7 +172,7 @@
       "An outfit changes the look of a character of its class at every evolution: on the portrait, on the character card, in the Combat scene and in the saddle, in the character's skin tone.",
       "After your first evolution, under the “Free” button in the Outfits tab, you can put on the look of your class from before the evolution or of any form your character has gone through. Bought outfits are under the “Paid” button. Only the look changes: the class name, stats and skills stay as they are.",
       "A character wears one look at a time: an outfit or a look from evolution. “Unequip” brings back the look of the current form.",
-      "An expansion is bought once, for good. The Bigger Bag belongs to the character who bought it, just like their System Points. The Bigger Account Chest serves every character on the account, and you can buy it from character level 20, when the Chest opens."
+      "An expansion is bought once, for good. The Bigger Bag and the Longer Build Queue belong to the character who bought them, just like their System Points. The Bigger Account Chest serves every character on the account, and you can buy it from character level 20, when the Chest opens."
     ]
   }
 }
