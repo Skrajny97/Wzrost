@@ -46,11 +46,15 @@ describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
         const shown = `${level} ${kind}: ${ratios.map((ratio) => ratio.toFixed(2))}`;
         // Since 1451 A (3.12.2026) the Portal Części pays rzemienie from
         // stage 150 and okucia from 300, so at 250 and 400 the common, rare
-        // and unique parts come about alike (rare 189 to common 186 at 250,
-        // unique 202 to rare 179 at 400), as the materials below epic do;
-        // none of them far rarer than the next.
+        // and unique parts come about alike (rare 195 to common 186 at 250),
+        // as the materials below epic do; none of them far rarer than the
+        // next. Since 0.6.93 (10.12.2026) the sure items of the Wieże's
+        // elites' and champions' floors, at least unique and at least epic,
+        // go to the Stół rozbiórki with the rest of the day's items, so at
+        // 400 the unique parts come a little more often than the rare ones
+        // (251 to 197; 202 to 179 before).
         const lower = kind === 'parts' ? 2 : 0;
-        assert.ok(ratios.slice(0, lower).every((ratio) => ratio >= 0.8), shown);
+        assert.ok(ratios.slice(0, lower).every((ratio) => ratio >= 0.7), shown);
         assert.ok(ratios.slice(lower).every((ratio) => ratio >= 1), shown);
         assert.ok(ratios.slice(3).every((ratio) => ratio >= 3), shown);
       }
