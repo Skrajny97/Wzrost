@@ -142,6 +142,84 @@ for (const [label, from, to, least] of PERIODS) {
   if (few) console.log(`  (formy z mniej niż ${least} pojedynkami: razem ${few} udziałów)`);
 }
 
+// The judge's verdicts (the author, 10.12.2026, of a duel lost „4% wobec
+// 0%” with 43% of the HP bar left: „takie błędy są często”): of the duels
+// the judge ended, those whose verdict goes against the HP bars at the end
+// (the side with clearly more of its bar left did not win), and whether
+// the blows the summons took (1496 A: counted as if they hit the summoner)
+// made it so. The bars as the playback shows them: each side's last HP in
+// the fight's events. Only counts, shares, classes and forms.
+const JUDGED = [
+  ['0.6.57 (Arena on real stats) → now', '2026-12-08T11:14:05Z'],
+  ['0.6.79 → now', '2026-12-09T15:31:11Z'],
+];
+const judged = (from) =>
+  sql(
+    `WITH lim AS MATERIALIZED (
+       SELECT id, result, fight, json_extract(fight, '$.allies[0].id') AS aid, json_extract(fight, '$.enemies[0].id') AS eid
+       FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL AND json_extract(fight, '$.events[#-1].kind') = 'limit'
+     ),
+     ev AS MATERIALIZED (
+       SELECT lim.id AS fid, lim.aid, lim.eid, CAST(e.key AS INTEGER) AS k,
+         json_extract(e.value, '$.target') AS target, json_extract(e.value, '$.hp') AS hp,
+         json_extract(e.value, '$.kind') AS kind, json_extract(e.value, '$.state') AS state, json_extract(e.value, '$.damage') AS damage
+       FROM lim, json_each(lim.fight, '$.events') AS e
+     ),
+     ahp AS (SELECT fid, MAX(k) AS mk, hp FROM ev WHERE target = aid AND hp IS NOT NULL GROUP BY fid),
+     ehp AS (SELECT fid, MAX(k) AS mk, hp FROM ev WHERE target = eid AND hp IS NOT NULL GROUP BY fid),
+     soak AS (
+       SELECT fid, SUM(CASE WHEN target = aid THEN damage ELSE 0 END) AS atook, SUM(CASE WHEN target = eid THEN damage ELSE 0 END) AS etook
+       FROM ev WHERE kind = 'summon' AND state = 'hit' GROUP BY fid
+     )
+     SELECT lim.result AS r,
+       json_extract(lim.fight, '$.allies[0].classId') AS ac, COALESCE(json_extract(lim.fight, '$.allies[0].evolution'), '') AS ae,
+       json_extract(lim.fight, '$.enemies[0].classId') AS dc, COALESCE(json_extract(lim.fight, '$.enemies[0].evolution'), '') AS de,
+       json_extract(lim.fight, '$.allies[0].maxHp') AS amax, json_extract(lim.fight, '$.enemies[0].maxHp') AS emax,
+       ahp.hp AS ahp, ehp.hp AS ehp, COALESCE(soak.atook, 0) AS atook, COALESCE(soak.etook, 0) AS etook
+     FROM lim LEFT JOIN ahp ON ahp.fid = lim.id LEFT JOIN ehp ON ehp.fid = lim.id LEFT JOIN soak ON soak.fid = lim.id`,
+    [Date.parse(from)],
+  );
+for (const [label, from] of JUDGED) {
+  const all = (await sql('SELECT COUNT(*) AS n FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL', [Date.parse(from)]))[0]?.n ?? 0;
+  const rows = await judged(from);
+  console.log(`\n=== Sędzia, ${label}: ${all} pojedynków, ${rows.length} zakończył sędzia (${pct(rows.length, all)}) ===`);
+  if (!rows.length) continue;
+  let against = 0;
+  let evenBars = 0;
+  let bySummons = 0;
+  let withSummons = 0;
+  let barLeft = 0;
+  let tookShare = 0;
+  const losers = new Map();
+  for (const row of rows) {
+    const bars = { a: (row.ahp ?? row.amax) / row.amax, d: (row.ehp ?? row.emax) / row.emax };
+    const took = { a: row.atook / row.amax, d: row.etook / row.emax };
+    if (row.atook > 0 || row.etook > 0) withSummons += 1;
+    const ahead = bars.a - bars.d > 0.02 ? 'a' : bars.d - bars.a > 0.02 ? 'd' : null;
+    const won = row.r === 'win' ? 'a' : row.r === 'loss' ? 'd' : null;
+    if (!ahead) {
+      if (won) evenBars += 1;
+      continue;
+    }
+    if (won === ahead) continue;
+    against += 1;
+    if (took[ahead] > 0) {
+      bySummons += 1;
+      barLeft += bars[ahead];
+      tookShare += took[ahead];
+    }
+    const key = ahead === 'a' ? `${row.ac}|${row.ae}` : `${row.dc}|${row.de}`;
+    losers.set(key, (losers.get(key) ?? 0) + 1);
+  }
+  console.log(`  z przywołańcami, które przyjęły ciosy: ${withSummons} (${pct(withSummons, rows.length)})`);
+  console.log(`  werdykt wbrew paskom HP (wyraźnie dłuższy pasek nie wygrał): ${against} (${pct(against, rows.length)} walk sędziego, ${pct(against, all)} wszystkich)`);
+  console.log(`    w tym przez ciosy przyjęte przez przywołańce: ${bySummons}; bez przywołańców: ${against - bySummons}`);
+  if (bySummons) console.log(`    średnio u przegranego przez przywołańce: pasek HP ${pct(barLeft, bySummons)}, ciosy przyjęte przez przywołańce ${pct(tookShare, bySummons)} jego HP`);
+  console.log(`  prawie równe paski, a sędzia dał wygraną: ${evenBars}`);
+  const list = [...losers].sort((a, b) => b[1] - a[1]).map(([key, n]) => `${nameOf(...key.split('|'))} ${n}`);
+  if (list.length) console.log(`  kto przegrał wbrew paskom: ${list.join(', ')}`);
+}
+
 // The Arena now: its characters by class, and the best by Arena Points.
 const all = await sql('SELECT c.class_id AS c, COUNT(*) AS n, AVG(c.level) AS lv, AVG(r.rating) AS rt FROM arena_ratings r JOIN characters c ON c.id = r.character_id GROUP BY c.class_id');
 console.log('\n=== Postacie na Arenie teraz ===');
