@@ -18,7 +18,7 @@
 // its own card. Locked, or hidden in this deployment, the tab says so as
 // before.
 
-import { companionBust, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, professionSprite, scrollArt } from '../art.js';
+import { companionBust, coreSlotArt, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, professionSprite, scrollArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { materialIcon } from '../craft-table.js';
 import { patternCost } from '../craft-cost.js';
@@ -3023,7 +3023,7 @@ export function mountProfessions(container, { params, navigate }) {
     if (worn.length === 0 && bag.length === 0 && companions.length === 0) return card(h('p', { class: 'muted', text: idle ? lines.hint : t('Załóż przedmiot, żeby oprawić w nim kamień.') }));
     const gems = allGems.filter((gem) => !gem.hidden);
     const who = idle ? null : workerPicker(character);
-    const itemArt = (each) => (each.core ? icon('core', { size: 24 }) : (itemSprite(each) ?? icon('ring', { size: 24 })));
+    const itemArt = (each) => (each.core ? coreSlotArt() : (itemSprite(each) ?? icon('ring', { size: 24 })));
     const titleOf = (each) => (each.core ? each.name : itemTitle(each));
     const gemNow = (each) => (each.gem ? `${each.gem.name} +${percentText(each.gem.bonus)}` : t('bez kamienia'));
     const gemMeta = (each) => `+${percentText(each.bonus)} · ${t('w plecaku: {count}', { count: formatNumber(each.have) })} · ${formatMinutes(each.minutes)}`;
@@ -3041,7 +3041,7 @@ export function mountProfessions(container, { params, navigate }) {
     // slots in two columns, and over each worn item its gem's mark.
     const slotButton = (slot) => {
       if (slot.locked) {
-        if (!core) return h('span', { class: 'slot slot--core slot--locked', 'aria-hidden': 'true' }, icon('core', { size: 24 }));
+        if (!core) return h('span', { class: 'slot slot--core slot--locked', 'aria-hidden': 'true' }, coreSlotArt());
         return h(
           'button',
           {
@@ -3052,7 +3052,7 @@ export function mountProfessions(container, { params, navigate }) {
             'aria-label': t('{slot}: {gem}', { slot: core.name, gem: gemNow(core) }),
             onClick: () => openSetting(core),
           },
-          icon('core', { size: 24 }),
+          coreSlotArt(),
           gemMark(core.gem),
         );
       }

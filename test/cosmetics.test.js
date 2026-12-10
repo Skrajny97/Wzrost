@@ -54,6 +54,13 @@ describe('the Sklep Systemu in the engine', () => {
         ['perun', 'outfit', 'Pancerz Peruna', 800],
         ['dawn', 'outfit', 'Szaty Świtu', 800],
         ['eclipse', 'outfit', 'Szata Zaćmienia', 800],
+        // Five more, one for each class (1593–1627); the fox's id is not
+        // "fox", which the familiar has.
+        ['paladin', 'outfit', 'Zbroja Paladyna', 800],
+        ['dragon-scale', 'outfit', 'Zbroja Smoczej Łuski', 800],
+        ['steppe', 'outfit', 'Strój Jeźdźca Stepów', 800],
+        ['deep', 'outfit', 'Szata Głębin', 800],
+        ['red-fox', 'outfit', 'Płaszcz Rudego Lisa', 800],
         // The winter outfits of Szczodre Gody (1044), sold only in December.
         ['winter-warrior', 'outfit', 'Zbroja Szczodrych Godów', 800],
         ['winter-archer', 'outfit', 'Strój Zimowego Strzelca', 800],
