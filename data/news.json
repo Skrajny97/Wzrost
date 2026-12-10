@@ -2625,6 +2625,11 @@
       "id": "0.7.6",
       "title": "Wersja 0.7.6",
       "body": "- W Sklepie Systemu, w zakładce Rozszerzenia, kupisz Dłuższą kolejkę budowy za 500 Punktów Systemu. Kolejka budowy w Obozie Twojej postaci zmieści wtedy 5 budów zamiast 3.\n- Gdy kolejka budowy jest pełna, w Obozie zobaczysz odnośnik do tego rozszerzenia."
+    },
+    {
+      "id": "0.7.7",
+      "title": "Wersja 0.7.7",
+      "body": "- Za połączenie konta Discord z kontem w grze dostaniesz jednorazowo 50 Punktów Systemu. Jeśli konta są już połączone, Punkty Systemu dostaniesz przy najbliższym wejściu do gry."
     }
   ]
 }

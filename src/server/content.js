@@ -585,6 +585,9 @@ export function publicContent() {
     easyAbove: game.balance.hunt.lowLevelFreeDiff,
     // Punkty Systemu for a confirmed e-mail (email.js).
     emailReward: game.balance.account.emailSystemPoints,
+    // Punkty Systemu for linking a Discord account, once an account
+    // (discord.js), for the Ustawienia's line on them.
+    discordReward: game.balance.account.discordSystemPoints,
     // The character level the Skrzynia Konta opens at (chestLock): from it
     // an item's card has "Włóż do Skrzyni Konta".
     chestLevel: game.balance.account.chestLevel,

@@ -23397,6 +23397,22 @@ a.social-button {
   min-width: 0;
 }
 
+/* The line on the Punkty Systemu for linking a Discord account
+   (discord.js, 10.12.2026), across the row under the label and the
+   button. The label keeps its width and the button the rest, as without
+   the line, so the button never drops under the label on a narrow phone. */
+.status-row--discord.status-row--hinted dt {
+  flex: none;
+}
+
+.status-row--discord.status-row--hinted dd:not(.status-hint) {
+  flex: 1 1 0;
+}
+
+.status-row--discord .status-hint {
+  display: block;
+}
+
 /* The Discord account linked for the draws (discord.js): its name over
    „Odłącz”, as the Postać row; a long name wraps. */
 .status-row--discord-link {

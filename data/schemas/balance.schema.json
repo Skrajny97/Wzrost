@@ -1507,6 +1507,7 @@
       "additionalProperties": false,
       "required": [
         "emailSystemPoints",
+        "discordSystemPoints",
         "characters",
         "chestLevel"
       ],
@@ -1525,6 +1526,11 @@
           "type": "integer",
           "minimum": 0,
           "description": "Punkty Systemu za potwierdzenie adresu e-mail linkiem z maila, raz na konto. Trafiają do postaci, a konto bez postaci dostaje je z pierwszą postacią."
+        },
+        "discordSystemPoints": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Punkty Systemu za połączenie konta Discord z kontem w grze (src/server/discord.js), raz na konto: kolejne połączenie, także innego konta Discord, nie daje ich znowu. Konto połączone przed tą nagrodą dostaje je przy najbliższym wejściu do gry. Trafiają do postaci, którą konto gra, a konto, które żadnej nie gra, dostaje je z postacią, którą zrobi albo wybierze. 0 wyłącza nagrodę."
         }
       }
     },

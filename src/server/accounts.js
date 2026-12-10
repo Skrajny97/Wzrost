@@ -9,7 +9,7 @@ import { englishOn } from './features.js';
 import { cardRemoval } from './cards.js';
 import { duelRemoval } from './card-duel.js';
 import { detachedRows } from './characters.js';
-import { linkedDiscord } from './discord.js';
+import { accountDiscord } from './discord.js';
 import { marketRemoval } from './market.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
@@ -143,7 +143,7 @@ export async function register({ request, env, now }) {
     emailSent = false;
   }
   const user = userView({ login, email, created_at: now, google_sub: null, email_confirmed_at: null, email_required: 1, skip_tutorials: 0, language: chosenLanguage, has_password: 1 });
-  return json({ user: { ...user, testMode: testModeFor(env, login), tutorialTests: tutorialTestsFor(env, login), author: false, discord: null }, emailSent }, 201, {
+  return json({ user: { ...user, testMode: testModeFor(env, login), tutorialTests: tutorialTestsFor(env, login), author: false, discord: null, discordRewarded: false }, emailSent }, 201, {
     'Set-Cookie': sessionCookie(session.token, session.expiresAt, now),
   });
 }
@@ -214,7 +214,8 @@ export async function login({ request, env, now }) {
         testMode: testModeFor(env, user.login),
         tutorialTests: tutorialTestsFor(env, user.login),
         author: isAuthor(env, { login: user.login, google: user.google_sub !== null }),
-        discord: await linkedDiscord(db, user.id),
+        // Its Discord account and its Punkty Systemu for linking one (discord.js).
+        ...(await accountDiscord(db, user.id, now)),
       },
     },
     200,
@@ -336,8 +337,9 @@ export async function me(context) {
     tutorialTests: tutorialTestsFor(context.env, session.user.login),
     author: isAuthor(context.env, session.user),
     // The Discord account linked for the draws on the game's server, for
-    // the Ustawienia (discord.js).
-    discord: await linkedDiscord(context.env.DB, session.userId),
+    // the Ustawienia, and the Punkty Systemu for linking one, given here to
+    // an account linked without them (discord.js).
+    ...(await accountDiscord(context.env.DB, session.userId, context.now)),
   };
   // The author sees on the settings that players' bug reports wait.
   if (user.author) user.bugReports = await openBugReports(context.env.DB);

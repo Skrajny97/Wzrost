@@ -186,7 +186,9 @@ describe('the draw on the game\'s Discord server', () => {
     const cookie = await player('Gracz1');
     const { check, linked } = await link(cookie, token, MONDAY + 10 * MINUTE);
     assert.deepEqual(check.data, { name: 'Ala', linked: null });
-    assert.deepEqual(linked.data, { discord: { name: 'Ala' }, entered: true });
+    // The account's first link brings its Punkty Systemu
+    // (test/discord-reward.test.js).
+    assert.deepEqual(linked.data, { discord: { name: 'Ala', reward: content.balance.account.discordSystemPoints }, entered: true });
     // The link works once.
     const again = await call('POST', '/api/discord/link', { cookie, body: { token }, now: MONDAY + 11 * MINUTE });
     assert.equal(again.status, 410);

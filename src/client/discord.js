@@ -10,6 +10,13 @@
 // game (?discord=…, src/server/discord.js). The game keeps it over the
 // sign-in, asks once the game is on the screen and links the accounts; the
 // Ustawienia then name the Discord account, with „Odłącz”.
+//
+// The account's first link brings it Punkty Systemu, once (the author,
+// 10.12.2026: „Przygotuj też jednorazową nagrodę za połączenie Discorda z
+// grą 50 Punktów Systemu. Niech wejdzie każdemu kto już połączył konta i
+// każdemu kto to zrobi.”): the Ustawienia name them while the account has
+// not had them, and the game says so when they come, at the link or, for
+// an account linked before, at its next visit.
 
 import { ApiError } from './api.js';
 import { h } from './dom.js';
@@ -54,16 +61,31 @@ export function discordButton() {
   return inviteLink(link, { class: 'community-discord', title: link.label }, discordMark(30), h('span', { class: 'visually-hidden', text: link.label }));
 }
 
+// The Punkty Systemu for linking a Discord account (src/server/discord.js),
+// as "50 Punktów Systemu", while the account has not had them; else null.
+function rewardDue() {
+  const points = state.content?.discordReward ?? 0;
+  if (!state.user || state.user.discord || state.user.discordRewarded || points <= 0) return null;
+  return t('{count} Punktów Systemu', { count: points });
+}
+
 // "Discord" in the Ustawienia: the invite link as a game button with the
-// mark, or null without an invite link.
+// mark, or null without an invite link. Under them, while the account may
+// still get its Punkty Systemu for linking, a line on them and the way.
 export function discordRow() {
   const link = invite();
   if (!link) return null;
+  const points = rewardDue();
   return h(
     'div',
-    { class: 'status-row status-row--discord' },
+    { class: `status-row status-row--discord${points ? ' status-row--hinted' : ''}` },
     h('dt', { text: 'Discord' }),
     h('dd', {}, inviteLink(link, { class: 'button button--world button--small discord-button' }, discordMark(22), h('span', { text: link.label }))),
+    points &&
+      h('dd', {
+        class: 'status-hint',
+        text: `${t('Za połączenie konta z Discordem dostaniesz jednorazowo {points}.', { points })} ${t('Kliknij „Biorę udział” w losowaniu na Discordzie, a bot da Ci link do połączenia.')}`,
+      }),
   );
 }
 
@@ -119,28 +141,44 @@ export async function offerDiscordLink() {
   asking = true;
   try {
     const { name, linked } = await call('POST', '/api/discord/link/check', { token });
+    const points = rewardDue();
+    const text = linked
+      ? t('Połączysz konto Discord {name} ze swoim kontem w grze w miejsce konta {before}. Nagrody z losowań na Discordzie trafią do postaci, którą grasz.', { name, before: linked.name })
+      : t('Połączysz konto Discord {name} ze swoim kontem w grze. Nagrody z losowań na Discordzie trafią do postaci, którą grasz.', { name });
     const yes = await confirmAction({
       title: t('Połączyć z Discordem?'),
-      text: linked
-        ? t('Połączysz konto Discord {name} ze swoim kontem w grze w miejsce konta {before}. Nagrody z losowań na Discordzie trafią do postaci, którą grasz.', { name, before: linked.name })
-        : t('Połączysz konto Discord {name} ze swoim kontem w grze. Nagrody z losowań na Discordzie trafią do postaci, którą grasz.', { name }),
+      text: points ? `${text} ${t('Za połączenie konta z Discordem dostaniesz jednorazowo {points}.', { points })}` : text,
       confirmLabel: t('Połącz'),
     });
     forgetLink();
     if (!yes) return;
     const answer = await call('POST', '/api/discord/link', { token });
-    state.user = { ...state.user, discord: answer.discord };
-    toast(
-      answer.entered
-        ? t('Połączono z Discordem. Bierzesz udział w najbliższym losowaniu.')
-        : t('Połączono z Discordem. Żeby wziąć udział w losowaniu, kliknij „Biorę udział” na Discordzie.'),
-    );
+    const reward = answer.discord.reward ?? 0;
+    state.user = { ...state.user, discord: { name: answer.discord.name }, discordRewarded: Boolean(state.user.discordRewarded || reward > 0) };
+    const note = answer.entered
+      ? t('Połączono z Discordem. Bierzesz udział w najbliższym losowaniu.')
+      : t('Połączono z Discordem. Żeby wziąć udział w losowaniu, kliknij „Biorę udział” na Discordzie.');
+    toast(reward > 0 ? t('{note} Za połączenie: {points}.', { note, points: t('{count} Punktów Systemu', { count: reward }) }) : note);
+    // The character with its new Punkty Systemu.
+    if (reward > 0) call('GET', '/api/character').catch(() => {});
   } catch (error) {
     forgetLink();
     if (error instanceof ApiError) toast(error.message);
   } finally {
     asking = false;
   }
+}
+
+// The Punkty Systemu an account linked before they came into the game got
+// at this visit (/api/me or the sign-in, src/server/discord.js
+// accountDiscord), said once the game is on the screen with no window
+// open, as the bot's link (app.js). The page read the character after
+// them, so its Punkty Systemu are already shown with them.
+export function offerDiscordReward() {
+  const reward = state.user?.discord?.reward ?? 0;
+  if (reward <= 0 || !state.character || document.querySelector('dialog[open]')) return;
+  state.user = { ...state.user, discord: { name: state.user.discord.name } };
+  toast(t('Za połączenie konta z Discordem dostajesz {points}.', { points: t('{count} Punktów Systemu', { count: reward }) }));
 }
 
 // "Konto Discord" in the Ustawienia while one is linked: its name and

@@ -238,6 +238,7 @@
   },
   "account": {
     "emailSystemPoints": 10,
+    "discordSystemPoints": 50,
     "characters": 5,
     "chestLevel": 20
   },

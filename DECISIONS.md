@@ -3384,6 +3384,23 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nagroda za połączenie Discorda (10.12.2026, od 0.7.7)
+
+Autor: „Przygotuj też jednorazową nagrodę za połączenie Discorda z grą 50 Punktów Systemu. Niech wejdzie każdemu kto już połączył konta i każdemu kto to zrobi.”
+
+1. **Nagroda.** Konto w grze, które połączy się z kontem Discord (przycisk „Biorę udział” u bota, potem „Połącz” w grze, zob. „Losowanie na Discordzie”, punkt 2), dostaje jednorazowo 50 Punktów Systemu. Trafiają do postaci, którą konto gra. Konto, które żadnej postaci nie gra, dostaje je z postacią, którą zrobi albo wybierze, tak jak Punkty Systemu za potwierdzony e-mail. Liczba jest w `data/balance.json` (`account.discordSystemPoints`), a 0 wyłącza nagrodę.
+2. **Raz na konto w grze.** Ponowne połączenie, odłączenie i połączenie jeszcze raz ani połączenie innego konta Discord nie dają nagrody drugi raz (`users.discord_rewarded_at`). Liczy się konto w grze, nie konto Discord, jak przy nagrodzie za e-mail i za Google. To samo konto Discord połączone potem z innym kontem w grze daje temu kontu jego własne 50 Punktów Systemu, też raz. Punktów Systemu nie da się przekazać między kontami.
+3. **Kto połączył wcześniej.** Konta połączone przed tą wersją dostają nagrodę przy najbliższym wejściu do gry (otwarcie gry albo logowanie), bez ponownego łączenia. Gdy gra jest już na ekranie, mówi: „Za połączenie konta z Discordem dostajesz 50 Punktów Systemu.”
+4. **Bez podwójnych wypłat.** Przy połączeniu nagroda idzie w tej samej paczce zapytań co samo połączenie, a przy wejściu do gry w osobnej. Za każdym razem płaci tylko wtedy, gdy konto ma połączone konto Discord i jeszcze jej nie dostało, więc dwa żądania naraz płacą raz.
+5. **Migracja niczego nie wypłaca.** `migrations/0200_discord_reward.sql` dodaje tylko kolumnę `users.discord_rewarded_at`. Wdrożenie najpierw uruchamia migrację, a dopiero potem wgrywa nową wersję gry. Gdyby migracja wypłacała, pominęłaby konta połączone przez poprzednią wersję w tej chwili między migracją a wgraniem nowej. Tak wszystkie wcześniejsze połączenia dostają nagrodę przy wejściu do gry, tą samą drogą.
+6. **Co widzi gracz.**
+   - W Ustawieniach pod wierszem „Discord”, dopóki konto nie dostało nagrody: „Za połączenie konta z Discordem dostaniesz jednorazowo 50 Punktów Systemu. Kliknij „Biorę udział” w losowaniu na Discordzie, a bot da Ci link do połączenia.”
+   - Pytanie „Połączyć z Discordem?” kończy się tym samym pierwszym zdaniem.
+   - Po połączeniu: „Połączono z Discordem. Bierzesz udział w najbliższym losowaniu. Za połączenie: 50 Punktów Systemu.” (albo z „Żeby wziąć udział w losowaniu, kliknij „Biorę udział” na Discordzie.”), jak przy połączeniu z Google.
+   - Po angielsku: „You'll get a one-time bonus of 50 System Points for linking your Discord account.”, „Click “Join” in the draw on Discord and the bot will give you the link.”, „Linked with Discord. You're in the next draw. For linking: 50 System Points.” i „You get 50 System Points for linking your Discord account.”
+7. **Wiadomości bota bez zmian.** Bot na Discordzie nie wspomina o nagrodzie. Mówi o niej gra i wpis „Co nowego?”.
+8. **Testy:** `test/discord-reward.test.js` (pierwsze połączenie, kolejne połączenia i inne konto Discord, wcześniejsze połączenia przy wejściu i przy logowaniu, konto bez postaci, migracja, żądania naraz), `test/discord.test.js` (linijka w Ustawieniach), `test/discord-draw.test.js` i `test/api.test.js`.
+
 ## Dłuższa kolejka budowy w Sklepie Systemu (1641; 10.12.2026, od 0.7.6)
 
 Autor: „Dodaj też opcję rozszerzenia kolejki budowy do 5 w Obozie za 500 Punktów Systemu” (10.12.2026).

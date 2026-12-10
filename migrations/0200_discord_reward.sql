@@ -1,0 +1,13 @@
+-- Punkty Systemu for linking a Discord account to the game (the author,
+-- 10.12.2026: „Przygotuj też jednorazową nagrodę za połączenie Discorda z
+-- grą 50 Punktów Systemu. Niech wejdzie każdemu kto już połączył konta i
+-- każdemu kto to zrobi.”), once an account, as for a confirmed e-mail
+-- (email_rewarded_at): when the account got them, NULL until then.
+--
+-- Nothing is paid here. The server pays an account with a Discord account
+-- linked and no reward yet (src/server/discord.js), in the batch of the
+-- link and at the account's next visit (/api/me, the sign-in): so the
+-- accounts linked before this migration get them too, and so does one the
+-- previous Worker links between this migration and the new Worker's
+-- deploy, which a payment here would miss.
+ALTER TABLE users ADD COLUMN discord_rewarded_at INTEGER;

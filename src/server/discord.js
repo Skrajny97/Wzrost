@@ -18,10 +18,12 @@
 // A Discord account takes part once a day; only those linked when the draw
 // comes are drawn, and the prize goes to the character the account plays
 // then. Clicks come only while the draw is open, so the ones drawn are all
-// there are. The draw runs where the Worker has the application's public
-// key (DISCORD_PUBLIC_KEY in wrangler.jsonc) and its bot's token (the
-// secret DISCORD_BOT_TOKEN, which the deploy takes from GitHub's secrets);
-// the tests give DISCORD_API and DISCORD_GATEWAY, a local Discord.
+// there are. An account's first link also brings it Punkty Systemu, once
+// (rewardStatements). The draw runs where the Worker has the application's
+// public key (DISCORD_PUBLIC_KEY in wrangler.jsonc) and its bot's token
+// (the secret DISCORD_BOT_TOKEN, which the deploy takes from GitHub's
+// secrets); the tests give DISCORD_API and DISCORD_GATEWAY, a local
+// Discord.
 
 import { countedForm, discordDayWinner, discordDrawAt, discordWeekStart, discordWeekWinner, gendered } from '../engine/index.js';
 import { assertion, raced } from './atomic.js';
@@ -168,11 +170,75 @@ async function answerClick(env, interaction, now, origin) {
   return reply(fill(texts.unlinked, values), [{ type: 1, components: [{ type: 2, style: 5, label: texts.connect, url: `${origin}/?discord=${token}` }] }]);
 }
 
-// The Discord account linked to the account `userId`, for the Ustawienia
-// (/api/me), or null.
-export async function linkedDiscord(db, userId) {
+// The Discord account linked to the account `userId`, or null.
+async function linkedDiscord(db, userId) {
   const row = await db.prepare('SELECT name FROM discord_links WHERE user_id = ?').bind(userId).first();
   return row ? { name: row.name } : null;
+}
+
+// The Punkty Systemu for linking a Discord account (rewardStatements).
+const linkReward = () => content().balance.account.discordSystemPoints;
+
+// Punkty Systemu for linking a Discord account to the game (the author,
+// 10.12.2026: „Przygotuj też jednorazową nagrodę za połączenie Discorda z
+// grą 50 Punktów Systemu. Niech wejdzie każdemu kto już połączył konta i
+// każdemu kto to zrobi.”), once an account (users.discord_rewarded_at),
+// whichever Discord account and however many times it links: to the
+// character the account plays, or to the first one it makes or chooses
+// when it plays none, as a confirmed e-mail's (email.js). Statements for
+// the end of a batch that pay only while the account has a Discord account
+// linked and has not had them, so two batches at once pay once; the last
+// one changes the account's row only when it paid. None while the reward
+// is 0.
+function rewardStatements(db, userId, now) {
+  if (linkReward() <= 0) return [];
+  const linked = 'EXISTS (SELECT 1 FROM discord_links WHERE user_id = ?1)';
+  return [
+    db
+      .prepare(
+        `UPDATE characters SET system_points = system_points + ?2, version = version + 1
+         WHERE user_id = ?1 AND role = 'player' AND ${linked} AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND discord_rewarded_at IS NULL)`,
+      )
+      .bind(userId, linkReward()),
+    db
+      .prepare(
+        `UPDATE users SET discord_rewarded_at = ?3,
+           system_points_waiting = system_points_waiting + CASE WHEN EXISTS (SELECT 1 FROM characters WHERE user_id = ?1 AND role = 'player') THEN 0 ELSE ?2 END
+         WHERE id = ?1 AND discord_rewarded_at IS NULL AND ${linked}`,
+      )
+      .bind(userId, linkReward(), now),
+  ];
+}
+
+// Whether the batch whose last statements were `reward` paid.
+const paidBy = (reward, results) => reward.length > 0 && results.at(-1).meta.changes === 1;
+
+// The Discord account linked as the page shows it: its name, and the
+// Punkty Systemu the link has just brought (`reward`), only in the answer
+// of the request that paid them.
+const linkView = (name, paid) => ({ name, ...(paid && { reward: linkReward() }) });
+
+// The account's Discord for the page (/api/me and the sign-in): the
+// Discord account linked (`discord`, or null), and whether the account has
+// had its Punkty Systemu for linking one (`discordRewarded`; the Ustawienia
+// name them while it has not). An account linked without them, before the
+// reward came into the game or by the game's previous Worker while this
+// one was being deployed (migrations/0200_discord_reward.sql), gets them
+// now, once, and `discord.reward` says so.
+export async function accountDiscord(db, userId, now) {
+  const read = () => db.prepare('SELECT u.discord_rewarded_at, l.name FROM users u LEFT JOIN discord_links l ON l.user_id = u.id WHERE u.id = ?').bind(userId);
+  let row = await read().first();
+  let paid = false;
+  if (row && row.name !== null && row.discord_rewarded_at === null) {
+    const reward = rewardStatements(db, userId, now);
+    if (reward.length > 0) {
+      const results = await db.batch([...reward, read()]);
+      paid = paidBy(reward, results.slice(0, -1));
+      row = results.at(-1).results[0] ?? null;
+    }
+  }
+  const linked = row && row.name !== null;
+  return { discord: linked ? linkView(row.name, paid) : null, discordRewarded: Boolean(row && row.discord_rewarded_at !== null) };
 }
 
 const linkGone = () => new ApiError(410, 'discord_link_gone', 'Ten link już nie działa. Kliknij „Biorę udział” na Discordzie jeszcze raz, a bot da Ci nowy.');
@@ -194,20 +260,24 @@ export async function checkDiscordLink(context) {
 }
 
 // POST /api/discord/link: the bot's link confirmed by the account signed
-// in. Either side's link before gives way; `entered`: whether the account
-// already takes part in the draw open now.
+// in. Either side's link before gives way; the account's first link
+// brings its Punkty Systemu (`discord.reward`), in the same batch;
+// `entered`: whether the account already takes part in the draw open now.
 export async function linkDiscord(context) {
   const session = await requireSession(context);
   const { env, now } = context;
   const db = env.DB;
   const { token } = await readJson(context.request);
   const row = await linkToken(db, token, now);
+  const reward = rewardStatements(db, session.userId, now);
+  let results;
   try {
-    await db.batch([
+    results = await db.batch([
       assertion(db, 'EXISTS (SELECT 1 FROM discord_link_tokens WHERE token_hash = ? AND expires_at > ?)', [row.token_hash, now]),
       db.prepare('DELETE FROM discord_links WHERE discord_id = ? OR user_id = ?').bind(row.discord_id, session.userId),
       db.prepare('INSERT INTO discord_links (discord_id, user_id, name, linked_at) VALUES (?, ?, ?, ?)').bind(row.discord_id, session.userId, row.name, now),
       db.prepare('DELETE FROM discord_link_tokens WHERE token_hash = ?').bind(row.token_hash),
+      ...reward,
     ]);
   } catch (error) {
     if (raced(error)) throw linkGone();
@@ -217,7 +287,7 @@ export async function linkDiscord(context) {
     .prepare('SELECT 1 FROM discord_entries e JOIN discord_draws d ON d.id = e.draw_id WHERE e.discord_id = ? AND d.drawn_at IS NULL AND d.ends_at > ?')
     .bind(row.discord_id, now)
     .first();
-  return json({ discord: { name: row.name }, entered: Boolean(entered) });
+  return json({ discord: linkView(row.name, paidBy(reward, results)), entered: Boolean(entered) });
 }
 
 // DELETE /api/discord/link: the account's Discord account unlinked.

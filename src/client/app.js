@@ -77,7 +77,7 @@ import { call, filledForCollector, handleSessionLost, isUnlocked, loadContent, o
 import { offerPointsReset, openEvolutionTests } from './evolution.js';
 import { accountNameRow } from './account-name.js';
 import { giftCodeRow } from './gift-code.js';
-import { discordLinkRow, discordRow, offerDiscordLink, takeDiscordLink } from './discord.js';
+import { discordLinkRow, discordRow, offerDiscordLink, offerDiscordReward, takeDiscordLink } from './discord.js';
 import { socialRows } from './social.js';
 import { closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
@@ -487,7 +487,10 @@ function openGame() {
     offerStreak();
     // Szczodre Gody's calendar after it, in its days (1044).
     offerWinter();
-    // The link from the game's bot on Discord, once (discord.js).
+    // The Punkty Systemu for a Discord account linked before they came
+    // into the game, given at this visit, said once; then the link from the
+    // game's bot on Discord, once (discord.js).
+    offerDiscordReward();
     offerDiscordLink();
     // A minute with the game on the screen (993 A, play-time.js).
     watchPlayTime();

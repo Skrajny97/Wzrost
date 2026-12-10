@@ -104,3 +104,33 @@ test('the mark and the row show only with an invite link, and open it in a new c
   assert.deepEqual([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')], [invite, '_blank', 'noopener noreferrer']);
   assert.equal(link.textContent, 'Dołącz do serwera Discord');
 });
+
+// The Punkty Systemu for linking a Discord account (src/server/discord.js;
+// test/discord-reward.test.js): the Ustawienia name them under the
+// "Discord" row while the account may still get them.
+test('the "Discord" row names the Punkty Systemu for linking only while the account may still get them', async () => {
+  const { discordRow } = await import('../src/client/discord.js');
+  const { state } = await import('../src/client/state.js');
+  const hintOf = (row) => row.find((node) => node.className === 'status-hint')[0]?.textContent ?? null;
+  const discord = { invite: INVITE, texts: { join: 'Dołącz do serwera Discord' } };
+  const reward = runInLanguage('pl', () => publicContent()).discordReward;
+  assert.equal(reward, 50);
+  state.content = { discordReward: reward, community: { discord } };
+
+  state.user = { discord: null, discordRewarded: false };
+  const row = discordRow();
+  assert.equal(row.className, 'status-row status-row--discord status-row--hinted');
+  assert.equal(hintOf(row), 'Za połączenie konta z Discordem dostaniesz jednorazowo 50 Punktów Systemu. Kliknij „Biorę udział” w losowaniu na Discordzie, a bot da Ci link do połączenia.');
+  // Linked, or linked once and unlinked: they came already.
+  for (const user of [{ discord: { name: 'Ala' }, discordRewarded: true }, { discord: null, discordRewarded: true }]) {
+    state.user = user;
+    assert.equal(discordRow().className, 'status-row status-row--discord');
+    assert.equal(hintOf(discordRow()), null);
+  }
+  // No reward set (0), no line either.
+  state.user = { discord: null, discordRewarded: false };
+  state.content = { discordReward: 0, community: { discord } };
+  assert.equal(hintOf(discordRow()), null);
+  state.user = null;
+  state.content = null;
+});

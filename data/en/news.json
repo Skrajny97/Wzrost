@@ -2096,6 +2096,10 @@
     "0.7.6": {
       "title": "Version 0.7.6",
       "body": "- In the System Shop's Expansions tab you can buy the Longer Build Queue for 500 System Points. The build queue in your character's Camp then holds 5 builds instead of 3.\n- When the build queue is full, the Camp shows a link to this expansion."
+    },
+    "0.7.7": {
+      "title": "Version 0.7.7",
+      "body": "- Link your Discord account with your game account and you'll get a one-time bonus of 50 System Points. If your accounts are already linked, you'll get them the next time you open the game."
     }
   }
 }

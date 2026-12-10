@@ -4088,5 +4088,8 @@
   "Konto Discord": "Discord account",
   "Odłącz": "Unlink",
   "Odłączono konto Discord.": "Discord account unlinked.",
-  "Ten link już nie działa. Kliknij „Biorę udział” na Discordzie jeszcze raz, a bot da Ci nowy.": "This link no longer works. Click “Join” on Discord again and the bot will give you a new one."
+  "Ten link już nie działa. Kliknij „Biorę udział” na Discordzie jeszcze raz, a bot da Ci nowy.": "This link no longer works. Click “Join” on Discord again and the bot will give you a new one.",
+  "Za połączenie konta z Discordem dostaniesz jednorazowo {points}.": "You'll get a one-time bonus of {points} for linking your Discord account.",
+  "Kliknij „Biorę udział” w losowaniu na Discordzie, a bot da Ci link do połączenia.": "Click “Join” in the draw on Discord and the bot will give you the link.",
+  "Za połączenie konta z Discordem dostajesz {points}.": "You get {points} for linking your Discord account."
 }
