@@ -1,0 +1,14 @@
+{
+  "id": "core-slot",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the core of the system: a faceted crystal heart glowing bright ice-blue from within, thin white lines of light over its facets, set in a round ring of dark iron with short spikes, front view, the object alone, no background, single inventory item icon, bold clean outline",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023301665984683567
+  },
+  "images": 1
+}
