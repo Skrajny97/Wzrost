@@ -983,7 +983,7 @@
     "skin-steppe-female": {
       "start": "art/references/walks/start/skin-steppe-female.png",
       "pose": 2,
-      "description": "a young archer woman with light brown hair tucked behind the ear in one thick braid hanging straight down the middle of the back to the shoulder blades, the same length in every frame, lying on the back and moving only with it, no loose strands, under a tall pointed red cap with a thick brown fur brim, a long crimson kaftan with gold embroidered trims down to the knees, gold lamellar armour over the chest, a turquoise sash at the waist, dark trousers, red leather boots, a tall wooden bow and a gold quiver of arrows strapped together upright on the back and staying there, a young woman's face in clean profile with one eye, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young archer woman with light brown hair falling from under the cap over the ear into one thick braid that hangs over the near shoulder down the front of the chest to the sash, the same length in every frame, lying on the chest and moving only with it, no loose strands, under a tall pointed red cap with a thick brown fur brim, a long crimson kaftan with gold embroidered trims down to the knees, gold lamellar armour over the chest, a turquoise sash at the waist, dark trousers, red leather boots, a tall wooden bow and a gold quiver of arrows strapped together upright on the back and staying there, a young woman's face in clean profile with one eye, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "skin-deep-male": {
       "start": "art/references/walks/start/skin-deep-male.png",
@@ -993,7 +993,7 @@
     "skin-deep-female": {
       "start": "art/references/walks/start/skin-deep-female.png",
       "pose": 2,
-      "description": "a young mage woman with a soft young face, long light blond hair tucked behind the ear and tied low at the nape into one ponytail hanging down the back to the shoulder blades, the same length in every frame, swaying a little with the steps, no loose strands, bare-headed, a tall cream scallop shell collar rising behind the head, a long sea-green robe down to the feet with gold trims and wide sleeves, a teal sash at the waist, brown boots, a young woman's face in clean profile with one eye, no staff, no water orb and no water ribbons, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young mage woman with a soft young face, long light blond hair over the ear, tied low at the nape with a teal ribbon into one ponytail hanging down the back to the middle of the back, the same length in every frame, swaying a little with the steps, no loose strands, bare-headed, a tall cream scallop shell collar rising behind the head, a long sea-green robe down to the feet with gold trims and wide sleeves, a teal sash at the waist, brown boots, a young woman's face in clean profile with one eye, no staff, no water orb and no water ribbons, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "skin-fox-male": {
       "start": "art/references/walks/start/skin-fox-male.png",
