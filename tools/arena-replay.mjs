@@ -13,7 +13,7 @@
 // blow is made of, live and in the model of tools/difficulty-sim.mjs of the
 // same class, path and level: the weapon's part, the main stat's part and
 // the stat's multiplier, and its HP and defences.
-// Since 0.6.91 (#236, the author, 10.12.2026, of an Archer lost to a Licz:
+// Since 0.6.91 (the author, 10.12.2026, of an Archer lost to a Licz:
 // „Dlaczego Łucznika nie wzmacniasz tylko te klasy które sobie lepiej radzą
 // do cholery”): the Archer by its level, what its lost duels are made of
 // (how much of the rival's HP it takes, how much of its own it loses, how
@@ -26,8 +26,9 @@
 // a plain blow and of a spell lands on the rival, and variants of the rules
 // that set the two against each other (the Odporność na magię of armour,
 // the weight of the „Pancerz” affix, the armour of Wytrzymałość, the
-// Odporność na magię of a stat's point) beside the Archer's own. Now the
-// game beside the change of 0.6.95 (#236), exactly as its data has it.
+// Odporność na magię of a stat's point) beside the Archer's own. From
+// 0.6.95, with the Archer's and the Licz's change in the game's data, the
+// game beside those rules alone, for the author's question 1640.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -75,48 +76,33 @@ const classOrder = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
 const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${className[classId] ?? classId})` : `${className[classId] ?? classId}, bez ewolucji`);
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
-// The variants: each a change of a copy of the game's data.
-const archerOf = (data) => data.classes.find((one) => one.id === 'archer');
-const skillOf = (data, id) => data.evolutions.skills.find((one) => one.id === id);
+// The variants: each a change of a copy of the game's data, here the rules
+// of every fight that set physical blows against spells (the author,
+// 10.12.2026: „W ogóle obrażenia fizyczne mają mniejsze szanse niż
+// magiczne i to jest ten główny problem do załatania tak naprawdę”): the
+// Odporność na magię a point of Wytrzymałość or Wola gives
+// (balance.combat.magicResistPerStat), the one the armour's parts give
+// (balance.items.resistShare) and the weight of the „Pancerz” affix.
 const round4 = (value) => Math.round(value * 10000) / 10000;
-const scaleParams = (skill, keys, times) => {
-  for (const key of keys) {
-    const value = skill.params?.[key];
-    if (Array.isArray(value)) skill.params[key] = value.map((one) => round4(one * times));
-    else if (typeof value === 'number') skill.params[key] = round4(value * times);
-  }
-};
-// What a skill's blows deal: its own, a single target's, a wound's, a
-// chain's and a charge's.
-const HITS = ['power', 'single', 'dotPower', 'chainPower', 'charge'];
-const lichWeaker = (data, times = 0.9) => {
-  scaleParams(skillOf(data, 'army-of-dead'), ['power', 'hp', 'dotPower'], times);
-  scaleParams(skillOf(data, 'death-touch'), ['power', 'dotPower', 'drain'], times);
-};
-// 0.6.95 (#236): the Łucznik's main stat ×1.075 at the 200th level and
-// ×1.15 from the 250th (statDamage), the own blows of its third, fourth and
-// fifth forms ×1.2 (not their summons', as the summoners got weaker with
-// 1632 C), the Licz's two skills ×0.9.
-const LATE_BLOWS = ['master-shot', 'perun-wrath', 'thunder-sign', 'eagle-talon', 'heaven-arrow', 'star-rain', 'perun-storm', 'ball-lightning', 'comet', 'constellation', 'perun-arrows', 'storm-eye'];
-const version0695 = (data) => {
-  archerOf(data).statDamage = [
-    [25, 0.137],
-    [50, 0.1406],
-    [100, 0.1549],
-    [150, 0.175],
-    [200, 0.2096],
-    [250, 0.2714],
-    [275, 0.288],
-    [300, 0.2685],
-    [400, 0.2377],
-    [500, 0.2173],
-  ];
-  for (const id of LATE_BLOWS) scaleParams(skillOf(data, id), HITS, 1.2);
-  lichWeaker(data, 0.9);
+const resistFromArmour = (data, times) => {
+  const shares = data.balance.items.resistShare;
+  for (const key of Object.keys(shares)) shares[key] = round4(shares[key] * times);
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['0.6.95: Łucznik od 200. poziomu, ciosy jego późnych form ×1,2, Licz ×0,9', version0695],
+  ['Wytrzymałość daje też 0,5 Odporności na magię za punkt', (data) => (data.balance.combat.magicResistPerStat.endurance = 0.5)],
+  ['Wytrzymałość daje też 1 Odporności na magię za punkt', (data) => (data.balance.combat.magicResistPerStat.endurance = 1)],
+  ['Wola daje 2 Odporności na magię za punkt zamiast 1', (data) => (data.balance.combat.magicResistPerStat.will = 2)],
+  ['Odporność na magię z części zbroi ×1,5', (data) => resistFromArmour(data, 1.5)],
+  ['Odporność na magię z części zbroi ×2', (data) => resistFromArmour(data, 2)],
+  ['afiks Pancerz liczy się ×1,5 zamiast ×2', (data) => (data.balance.combat.armorAffixWeight = 1.5)],
+  [
+    'Wytrzymałość daje też 0,5 Odporności na magię i afiks Pancerz ×1,5',
+    (data) => {
+      data.balance.combat.magicResistPerStat.endurance = 0.5;
+      data.balance.combat.armorAffixWeight = 1.5;
+    },
+  ],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
@@ -228,15 +214,19 @@ const magicLine = (formId) => {
 const kindOf = (character) => (['mage', 'cleric'].includes(character.classId) || magicLine(character.evolution) ? 'magia' : 'ciosy');
 // What share of a plain blow lands on the rival, by its defences (dodge and
 // armour, with Zręczność's pierce, for a blow; Odporność na magię for a
-// spell), each side as its variant makes it: the mean over the pairs.
+// spell), each side as its variant makes it: the mean over the pairs. Beside
+// it the dodge's chance and what the armour or the Odporność takes of what
+// gets past the dodge.
 const landing = (hitter, target, variantContent) => {
   const balance = variantContent.balance;
   if (hitter.weapon.category === 'physical') {
     const dodge = engine.cappedChance(target.dodgeRating, hitter.level, balance.combat.dodgeCap, balance);
     const armour = target.armor * (1 - engine.armorPierce(hitter, target.level, balance));
-    return (1 - dodge) * (1 - engine.reduction(armour, hitter.level, balance));
+    const cut = engine.reduction(armour, hitter.level, balance);
+    return { land: (1 - dodge) * (1 - cut), dodge, cut };
   }
-  return 1 - engine.reduction(target.magicResist, hitter.level, balance);
+  const cut = engine.reduction(target.magicResist, hitter.level, balance);
+  return { land: 1 - cut, dodge: 0, cut };
 };
 for (const variant of VARIANTS) {
   console.log(`\n--- ${variant.name} ---`);
@@ -260,11 +250,14 @@ for (const variant of VARIANTS) {
         const one = engine.playerCombatant({ ...attacker, name: 'a' }, variant.content);
         const two = engine.playerCombatant({ ...defender, name: 'd' }, variant.content);
         for (const [hitter, target] of [[one, two], [two, one]]) {
-          const key = `land:${hitter.weapon.category}`;
-          const sum = tally.get(key) ?? { n: 0, score: 0 };
-          sum.n += 1;
-          sum.score += landing(hitter, target, variant.content);
-          tally.set(key, sum);
+          const landed = landing(hitter, target, variant.content);
+          for (const part of ['land', 'dodge', 'cut']) {
+            const key = `${part}:${hitter.weapon.category}`;
+            const sum = tally.get(key) ?? { n: 0, score: 0 };
+            sum.n += 1;
+            sum.score += landed[part];
+            tally.set(key, sum);
+          }
         }
       }
       for (let seed = 0; seed < seeds; seed++) {
@@ -305,8 +298,9 @@ for (const variant of VARIANTS) {
       .filter(([, one]) => one?.n)
       .map(([band, one]) => `${bandName(band)} ${pct(one.score, one.n)} (${one.n})`)
       .join(', ');
-    const landed = (category) => (tally.get(`land:${category}`)?.n ? pct(tally.get(`land:${category}`).score, tally.get(`land:${category}`).n) : '-');
-    console.log(`  ciosy przeciw magii: ${share('kind:ciosy')}; według poziomu: ${kindBands || '-'}; dochodzi średnio: cios ${landed('physical')}, czar ${landed('magical')}`);
+    const mean = (key) => (tally.get(key)?.n ? pct(tally.get(key).score, tally.get(key).n) : '-');
+    console.log(`  ciosy przeciw magii: ${share('kind:ciosy')}; według poziomu: ${kindBands || '-'}; dochodzi średnio: cios ${mean('land:physical')}, czar ${mean('land:magical')}`);
+    console.log(`  cios: unik ${mean('dodge:physical')}, pancerz zabiera ${mean('cut:physical')} reszty; czar: Odporność na magię zabiera ${mean('cut:magical')}`);
     console.log(`  Łucznik przeciw: ${classOrder.map((id) => `${className[id]} ${share(`archer>${id}`)}`).join(', ')}`);
     const forms = [...tally].filter(([key, one]) => key.startsWith('archer|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
     console.log(`  formy Łucznika: ${forms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);

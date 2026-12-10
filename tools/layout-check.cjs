@@ -252,6 +252,8 @@ const FOLDS = {
   '#/oboz': '.camp-decor details:not([open]) > summary',
   // The Kultywacja's "Jak to działa?" (cultivation.js, 1230 A).
   '#/kultywacja': '.how-more:not([open]) > summary',
+  // The Encyklopedia's "Jak to działa?" (encyclopedia.js, 10.12.2026).
+  '#/encyklopedia': '.how-more:not([open]) > summary',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
   '#/gildia/war': '.war details:not([open]) > summary',
   // Who of the guild gave an order this turn and the siege's rules.

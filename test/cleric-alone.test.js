@@ -376,7 +376,10 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
   test('on an exploration with companions the Święty\'s heals strike and the Pogromca Demonów\'s blows heal, half as much, with no Samotność (4.12.2026)', () => {
     // The realistic player of level 254 with its two companions, an hour on
     // the newest place, with and without the traits, setting out with a
-    // third of its HP, so its heals and blows have HP to give back.
+    // third of its HP, so its heals and blows have HP to give back. Four
+    // trips each: one trip shows a heal or a blow that heals only a few
+    // times, or not at all when its companions kill first (the Łucznik's
+    // stronger since 0.6.95).
     for (const [path, kind] of [[null, 'smite'], ['exorcism', 'drain']]) {
       const area = newestArea(254, content);
       const trip = (data) => {
@@ -385,7 +388,9 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
         const companions = companionsOf(one.plan, 254, 0, local);
         assert.equal(companions.length, 2, String(path));
         const hp = Math.round(playerCombatant({ character: one.character, equipped: one.equipped, name: 'Kleryk', area }, local).maxHp / 3);
-        return simulateHunt({ character: one.character, equipped: one.equipped, hp, name: 'Kleryk', areaId: area.id, minutes: 60, seed: `solo-mates:${path}`, companions }, local).fights.flatMap((one) => one.events);
+        return ['', ':2', ':3', ':4'].flatMap((tail) =>
+          simulateHunt({ character: one.character, equipped: one.equipped, hp, name: 'Kleryk', areaId: area.id, minutes: 60, seed: `solo-mates:${path}${tail}`, companions }, local).fights.flatMap((one) => one.events),
+        );
       };
       const [now, then] = [trip(content), trip(without)];
       assert.ok(now.some((event) => event.kind === kind && event.actor === 'a0'), String(path));

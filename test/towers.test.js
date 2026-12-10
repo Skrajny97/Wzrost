@@ -211,7 +211,9 @@ describe('the endless Wieże: floors, strength and groups', () => {
     // #193, below), and they win all 60 in it. With the armour's own
     // Odporność na magię (#203, 9.12.2026) they win 30 of 60 there against
     // 98%, a hair over half the floors around: still the hardest floor of
-    // its window, and still no wall. (The walls 256 and 259 of
+    // its window, and still no wall. With the Łucznik's late forms stronger
+    // (0.6.95) they win 35 of 60 there against 98%, 0.6 of the floors
+    // around. (The walls 256 and 259 of
     // 1489 B, 8 and 6 of 60 then against some 72% around, came out no walls
     // after the resistances ×8 of 1497 A: 32 and 17 of 60 against 82% and
     // 80%, so they are the plain draws again, as are 37 more walls of that
@@ -225,7 +227,7 @@ describe('the endless Wieże: floors, strength and groups', () => {
     const share = (floor) => rates.get(floor).won / rates.get(floor).fights;
     assert.equal(floors.reduce((hardest, floor) => (share(floor) < share(hardest) ? floor : hardest)), 229);
     const around = aroundRate(229, rates, plain);
-    assert.ok(share(229) <= 0.55 * around, `${rates.get(229).won}/${rates.get(229).fights} at ${around}`);
+    assert.ok(share(229) <= 0.62 * around, `${rates.get(229).won}/${rates.get(229).fights} at ${around}`);
     const drawn = floorRate(229, rules.floors.rerolls['229'], plain);
     assert.ok(!isWall(drawn, around), `${drawn.won}/${drawn.fights} at ${around}`);
   });

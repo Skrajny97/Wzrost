@@ -574,17 +574,24 @@ describe('the fifth forms against the fourth forms (tools/class-balance-sim.mjs,
     assert.ok(Math.max(...rows.map(([, fifth]) => fifth.defeats)) <= 0.1);
   });
 
-  test('in the Arena at levels 350 and 380 each fifth form wins 25–75% of its duels against the other paths, and the duels last a few rounds', () => {
+  test('in the Arena at levels 350 and 380 each fifth form wins 25–75% of its duels against the other paths (the Łucznik\'s up to 90% since 0.6.95), and the duels last a few rounds', () => {
     // Class levels about 417 and 451 (the tuned curve): every path is a
     // fifth form. No form has a strength of its own in duels since 1271 B
     // (until then duelPower, duelHp): the Miecz Niebios's verdict strikes a
     // lone foe at any HP, the Tarcza Świata's shockwave passes all armour,
     // the Pan Dusz reaps every second move and the Czempion Bogów's rival
-    // bleeds less, everywhere.
+    // bleeds less, everywhere. Since 0.6.95 the Łucznik's stat counts ×1.15
+    // more and its fifth forms' own blows ×1.2 (the author,
+    // 10.12.2026: „Dlaczego Łucznika nie wzmacniasz”; in real duels it lost
+    // most of its fights from the 250th level): the Pan Gwiazd wins 83% at
+    // 350, so the Łucznik's forms may win up to 90%.
     for (const level of [350, 380]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, tuned(content));
       assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-      for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.25 && share <= 0.75, `level ${level}: ${id} wins ${share}`);
+      for (const [id, share] of Object.entries(result.paths)) {
+        const most = content.evolutionsById[id].classId === 'archer' ? 0.9 : 0.75;
+        assert.ok(share >= 0.25 && share <= most, `level ${level}: ${id} wins ${share}`);
+      }
       assert.ok(result.median >= 16 && result.median <= 40, `level ${level}: median ${result.median} moves`);
       // The judge ends more duels since the tempo of 1495 A, as in
       // test/pvp-arena.test.js: at most a fifth.

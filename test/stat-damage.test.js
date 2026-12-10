@@ -108,10 +108,13 @@ describe('the blow base from the weapon and the main stat', () => {
   });
 
   test('the usual character of each class hits as before, within 4%, from the 50th level to the 400th', () => {
-    // The Archer up to the 200th level 3% above it on purpose: since 0.6.91
-    // its stat counts ×1.06 there, half of its blow (the author, 1617 C:
-    // „Wzmocnij Łucznika i jego formy”), the extra fading out by the 250th.
-    const meant = (/** @type {string} */ classId, /** @type {number} */ level) => (classId === 'archer' && level <= 200 ? 0.03 : 0);
+    // The Archer above it on purpose: since 0.6.91 its stat counts ×1.06 up
+    // to the 200th level (the author, 1617 C: „Wzmocnij Łucznika i jego
+    // formy”), the extra fading out by the 250th, some 3% of its blow; since
+    // 0.6.95 ×1.075 more at the 200th level and ×1.15 from the 250th (the
+    // author, 10.12.2026: „Dlaczego Łucznika nie wzmacniasz”), where it
+    // lost most of its real duels: some 8% of its blow from the 200th level.
+    const meant = (/** @type {string} */ classId, /** @type {number} */ level) => (classId !== 'archer' ? 0 : level <= 150 ? 0.03 : 0.08);
     for (const level of [50, 100, 150, 200, 300, 400]) {
       for (const cls of content.classes) {
         let now = 0;
@@ -141,7 +144,8 @@ describe('the blow base from the weapon and the main stat', () => {
             now += blow(player, content);
             was += blow(player, before);
           }
-          const change = now / was - 1;
+          // The Archer's forms as the Archer (above) from the 200th level.
+          const change = now / was - 1 - (cls.id === 'archer' && level >= 200 ? 0.08 : 0);
           assert.ok(Math.abs(change) < 0.07, `${form} at ${level}: ${(change * 100).toFixed(1)}%`);
         }
       }

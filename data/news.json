@@ -2575,6 +2575,11 @@
       "id": "0.6.94",
       "title": "Wersja 0.6.94",
       "body": "- Szybkie Polowanie otwiera się już na 2. poziomie postaci, a Portale na 3. Masz co robić, zanim wróci pierwsza wyprawa.\n- Na 2. poziomie narrator pokazuje Szybkie Polowanie w osobnym objaśnieniu, zaraz po wprowadzeniu."
+    },
+    {
+      "id": "0.6.95",
+      "title": "Wersja 0.6.95",
+      "body": "- Łucznik od 200. poziomu jest mocniejszy, bo na Arenie przegrywał większość pojedynków. Jego główna statystyka daje do ciosu o 7,5% więcej na 200. poziomie i o 15% więcej od 250.\n- Własne ciosy trzecich, czwartych i piątych form Łucznika są o 20% mocniejsze, np. Mistrzowski strzał, Gniew Peruna, Szpon orła, Kometa i Strzały Peruna. Przywołańce, jak wataha, niedźwiedź i tur, zostają, jakie były.\n- Licz jest słabszy: rycerz z Armii umarłych ma o 10% mniej HP i bije o 10% słabiej, a Dotyk śmierci zadaje i leczy o 10% mniej.\n- W Encyklopedii jest rozwijane „Jak to działa?”. Wyjaśnia, co się w niej zapisuje: tylko to, co Twoja postać zdobyła sama, a nie to, co kupiła albo dostała od innych."
     }
   ]
 }

@@ -2056,6 +2056,10 @@
     "0.6.94": {
       "title": "Version 0.6.94",
       "body": "- The Quick Hunt now opens at your character's level 2, and the Portals at level 3. You have something to do before your first exploration returns.\n- At level 2 the narrator shows you the Quick Hunt in an explanation of its own, right after the introduction."
+    },
+    "0.6.95": {
+      "title": "Version 0.6.95",
+      "body": "- The Archer is stronger from level 200, because it lost most of its duels in the Arena. Its main stat adds 7.5% more to a blow at level 200 and 15% more from level 250.\n- The own blows of the Archer's third, fourth and fifth forms are 20% stronger, e.g. Master Shot, Perun's Wrath, Eagle's Talon, Comet and Arrows of Perun. Summons, such as the pack, the bear and the aurochs, stay as they were.\n- The Lich is weaker: the knight of Army of the Dead has 10% less HP and its blows are 10% weaker, and Touch of Death deals and heals 10% less.\n- The Encyclopedia has a foldable “How does it work?”. It explains what gets recorded there: only what your character got by itself, not what it bought or got from others."
     }
   }
 }

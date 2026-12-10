@@ -880,7 +880,7 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     assert.ok(Math.max(...rows.map(([, third]) => third.defeats)) <= 0.1);
   });
 
-  test('in the Arena at level 200 each third form wins 25–75% of its duels against the other paths, and the duels last a few rounds', () => {
+  test('in the Arena at level 200 each third form wins 25–75% of its duels against the other paths (the Łucznik\'s up to 90% since 0.6.95), and the duels last a few rounds', () => {
     // The Inkwizytor's line was the weaker one in duels (779 A). Until
     // 1271 B seven third forms had their own strength in the players' duels
     // (evolutions.json duelPower, 992 A; 0.3.93 and 0.3.95): the Tier IX gear
@@ -888,17 +888,24 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // Arcydruid, the Pogromca Demonów and the main paths of the Łucznik,
     // Kleryk and Cień weak, and the Władca Puszczy too strong. Now no form
     // has, and the Pogromca Demonów's Sąd ostateczny strikes a lone foe at
-    // any HP, everywhere.
+    // any HP, everywhere. Since 0.6.95 the own blows of the Łucznik's third
+    // forms are ×1.2 and its stat counts more (the author, 10.12.2026:
+    // „Dlaczego Łucznika nie wzmacniasz”; in real duels it lost most of its
+    // fights from the 250th level): the Mistrz Łuku wins 86.5% here, so the
+    // Łucznik's forms may win up to 90%.
     const result = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);
     assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-    for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.25 && share <= 0.75, `${id} wins ${share}`);
+    for (const [id, share] of Object.entries(result.paths)) {
+      const most = content.evolutionsById[id].classId === 'archer' ? 0.9 : 0.75;
+      assert.ok(share >= 0.25 && share <= most, `${id} wins ${share}`);
+    }
     assert.ok(result.median >= 16 && result.median <= 40, `median ${result.median} moves`);
     // The judge ends more duels since the tempo of 1495 A, as in
     // test/pvp-arena.test.js: at most a fifth.
     assert.ok(result.limits <= 0.2, `the judge ended ${result.limits}`);
   });
 
-  test('in the Łysogóry\'s levels (210–290) each third form wins on average 25–75% of its duels against the other paths, and the duels last a few rounds', () => {
+  test('in the Łysogóry\'s levels (210–290) each third form wins on average 25–75% of its duels against the other paths (the Łucznik\'s up to 90% since 0.6.95), and the duels last a few rounds', () => {
     // One level's eight draws of the gear move a form's share by up to 15
     // points, so the levels count together (0.3.95; tools/pvp-arena-sim.mjs).
     // The third forms as the game has them without the fourth evolution:
@@ -907,7 +914,9 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // the duels last a move or two longer (290: 41 moves, 39 before), so up
     // to 42 here; the judge ends 12–17% of them (10–15% before). Since Wola
     // gives Odporność na magię (1587 A, 9.12.2026) the spells hit a little
-    // less and the duels at 290 take 43 moves, so up to 44.
+    // less and the duels at 290 take 43 moves, so up to 44. Since 0.6.95
+    // the Łucznik's third forms win 71–86% here (above) and the
+    // Święty 25.9%, the Prorok 26.6%.
     const levels = [210, 230, 250, 270, 290];
     const shares = {};
     for (const level of levels) {
@@ -917,7 +926,10 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
       for (const [id, share] of Object.entries(result.paths)) shares[id] = (shares[id] ?? 0) + share / levels.length;
     }
     assert.deepEqual(Object.keys(shares).sort(), [...FORMS].sort());
-    for (const [id, share] of Object.entries(shares)) assert.ok(share >= 0.25 && share <= 0.75, `${id} wins ${share}`);
+    for (const [id, share] of Object.entries(shares)) {
+      const most = content.evolutionsById[id].classId === 'archer' ? 0.9 : 0.75;
+      assert.ok(share >= 0.25 && share <= most, `${id} wins ${share}`);
+    }
   });
 });
 

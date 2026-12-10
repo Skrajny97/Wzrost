@@ -23,7 +23,7 @@ import { systemPoints } from '../quests.js';
 import { playSound } from '../sound.js';
 import { call, state } from '../state.js';
 import { timePoints } from '../time.js';
-import { closeSheet, openSheet, pageHeading, toast, withButton } from '../ui.js';
+import { closeSheet, howItWorks, openSheet, pageHeading, toast, withButton } from '../ui.js';
 import { bestiaryRow } from './combat.js';
 
 const HOME = '#/encyklopedia';
@@ -85,7 +85,16 @@ export function mountEncyclopedia(container, { params }) {
   let tab = params.tab ?? DEFAULT_TAB;
   const tabs = h('div', { class: 'segmented encyclopedia-tabs', role: 'group', 'aria-label': t('Zakładki Encyklopedii') });
   const body = h('div', { class: 'encyclopedia' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
-  fill(container, pageHeading(t('Encyklopedia')), tabs, body);
+  // What counts as the character's own (ownDiscoveries in the engine),
+  // folded under "Jak to działa?": players asked why goods given between
+  // their own accounts did not count (the author, 10.12.2026: „Jak to
+  // działa?”).
+  const how = howItWorks(null, [
+    t('Encyklopedia zapisuje to, co Twoja postać zdobyła sama: na wyprawach, w walkach i w profesjach. Przedmiot zapisuje się, gdy postać ma go w plecaku, na sobie albo w Przechowalni, i zostaje zapisany na stałe. Tak samo zioła, mikstury, materiały, części i minerały.'),
+    t('Nie liczy się nic, co postać kupiła albo dostała od innych: z Wymiany, z Targowiska, od kupców ani ze Skrzyni Konta. Dotyczy to także rzeczy przekazanych między Twoimi postaciami albo kontami.'),
+    t('Gdy rozbierzesz na Stole rozbiórki przedmiot z wymiany, on sam się nie zapisze, ale części z gotowego zlecenia stołu liczą się już jako Twoje.'),
+  ]);
+  fill(container, pageHeading(t('Encyklopedia')), how, tabs, body);
 
   // The chests ready to open by the character's view, to fetch the book
   // again when one more waits.

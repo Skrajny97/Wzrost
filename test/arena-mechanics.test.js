@@ -69,12 +69,15 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // Piorunów's Kula piorunów and Grom z nieba and the Gromowładny's Kula
     // piorunów with them; with the summoners weaker the Pan Dusz won 71% at
     // level 500, so his Ostatnie żniwo shrank ×0.92 (still stronger than
-    // its root, Ścięcie dusz).
+    // its root, Ścięcie dusz). Since 0.6.95 the own blows of the Łucznik's
+    // third, fourth and fifth forms are ×1.2 (the author, 10.12.2026:
+    // „Dlaczego Łucznika nie wzmacniasz”), the Gromowładny's Kula piorunów
+    // with them; their summons' are not.
     const numbers = [
       ['thunder-orb', 'power', [0.2096, 0.4193]],
       ['sky-thunder', 'single', [2.034, 3]],
       ['perun-storm', 'stunChance', [0.12, 0.23]],
-      ['ball-lightning', 'power', [0.6789, 1.301]],
+      ['ball-lightning', 'power', [0.8147, 1.5612]],
       ['unbending', 'reflect', [1.6, 2.4]],
       ['pyre', 'single', [1.399, 2.798]],
       ['pillar-of-light', 'single', [7.46, 14.07]],

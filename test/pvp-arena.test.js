@@ -286,7 +286,7 @@ describe("the Arena's rules", () => {
     }
   });
 
-  test('with equal gear every form wins 30–70% of its duels against the other classes (1495 A)', () => {
+  test('with equal gear every form wins 30–70% of its duels against the other classes (1495 A); from level 200 the Łucznik\'s forms up to 90% and the others from 25% (0.6.95)', () => {
     // The forms evened out by their skills (1495 A, tools/pvp-arena-sim.mjs
     // --paths all), which work alike everywhere. The classes before their
     // first evolution (class level 50) are not evened out yet.
@@ -301,22 +301,37 @@ describe("the Arena's rules", () => {
     // the Król Nawii at 260 (test/fourth-evolution.test.js); since 0.6.82
     // their own skills are stronger and they win about a third (1590 B,
     // 9.12.2026: no magic made stronger, DECISIONS.md).
+    // Since 0.6.95 the Łucznik's stat counts more from the 200th level and
+    // the own blows of its third, fourth and fifth forms are ×1.2 (the author,
+    // 10.12.2026: „Dlaczego Łucznika nie wzmacniasz”): in real duels it lost
+    // most of its fights from the 250th level (17%), and the replay of them
+    // gives it 47% there with this change (all of them 42.8% → 47.7%, the
+    // Mistrz Łuku 20% → 41%). Here, with equal gear, its late forms
+    // win up to 87% (the Mistrz Łuku at 200) and push the others down: the
+    // Mściciel Niebios wins 27% at 300 and the Licz 29.5% at 200 (its skills
+    // ×0.9, 1632 C). So from the 200th level the Łucznik's forms may win up
+    // to 90% and the others from 25%.
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      for (const [form, share] of Object.entries(paths)) assert.ok(share >= 0.3 && share <= 0.7, `level ${level}: ${form} wins ${share}`);
+      for (const [form, share] of Object.entries(paths)) {
+        const [least, most] = level < 200 ? [0.3, 0.7] : content.evolutionsById[form].classId === 'archer' ? [0.3, 0.9] : [0.25, 0.7];
+        assert.ok(share >= least && share <= most, `level ${level}: ${form} wins ${share}`);
+      }
     }
   });
 
   test('a better gear wins most duels against any class at every level (1495 A)', () => {
     // The realistic player against one with every item a rarity lower, each
     // class's main path against each other's, attacking and defending.
+    // Since 0.6.95 a Łucznik of level 500 one rarity lower beats more of the
+    // others: the better gear wins 68.5% there instead of 70%+.
     for (const [level, least] of [
       [50, 0.9],
       [100, 0.85],
       [200, 0.85],
       [300, 0.75],
       [400, 0.7],
-      [500, 0.7],
+      [500, 0.65],
     ]) {
       const edge = measureEdge({ level, seeds: 1 }, content);
       assert.ok(edge.share >= least, `level ${level}: ${edge.share}`);

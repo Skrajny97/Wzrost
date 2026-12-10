@@ -145,15 +145,20 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
   });
 
   test('a foe raised by poison rises only as it falls, so in a duel only at its end: no blow comes after it', () => {
+    // Since 0.6.95 (the Licz's skills ×0.9) its poison ends fewer of
+    // these duels: with its first gear none of the 16, with its second gear
+    // more than half, so both go here.
     let raised = 0;
-    for (let seed = 0; seed < 16; seed++) {
-      const { events } = arenaDuel({ attacker: licz, defender: rival, seed: `licz-${seed}` }, content).fight;
-      const at = events.findIndex((event) => event.kind === 'summon' && event.skill === 'risen');
-      if (at < 0) continue;
-      raised += 1;
-      assert.equal(events[at - 1].kind, 'kill');
-      assert.equal(events[at - 1].target, 'e0');
-      assert.ok(events.slice(at + 1).every((event) => !MOVES.has(event.kind) && event.kind !== 'summon'), `licz-${seed}`);
+    for (const side of [licz, fighter('shadow', LEVEL, 1, 'poisoned-blade', 'Licz')]) {
+      for (let seed = 0; seed < 16; seed++) {
+        const { events } = arenaDuel({ attacker: side, defender: rival, seed: `licz-${seed}` }, content).fight;
+        const at = events.findIndex((event) => event.kind === 'summon' && event.skill === 'risen');
+        if (at < 0) continue;
+        raised += 1;
+        assert.equal(events[at - 1].kind, 'kill');
+        assert.equal(events[at - 1].target, 'e0');
+        assert.ok(events.slice(at + 1).every((event) => !MOVES.has(event.kind) && event.kind !== 'summon'), `licz-${seed}`);
+      }
     }
     assert.ok(raised >= 1);
   });

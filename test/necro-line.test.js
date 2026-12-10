@@ -33,12 +33,15 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     // prawdziwych statystykach”): the Nekromanta's ×0.956 of 1.66–2.99,
     // the Licz's ×0.925 of 2.43–3.51, the Truciciel's ×0.86. With
     // Zręczność's armour pierce (1588 B, 9.12.2026) the Licz's skills grew
-    // ×1.1 more.
+    // ×1.1 more. Since 0.6.95 the Licz's two skills ×0.9: in real duels it
+    // won 89% of its fights (the author on summoners, 1632: „trzeba
+    // osłabić trochę przywoływaczy”); the replay of those fights gives it
+    // 59% with this change.
     assert.deepEqual(skill('raise-dead').params.power, [1.587, 2.858]);
     assert.deepEqual(skill('curse-of-decay').params.dotPower, [0.3585, 0.5735]);
-    assert.deepEqual(skill('army-of-dead').params.power, [2.473, 3.573]);
+    assert.deepEqual(skill('army-of-dead').params.power, [2.2257, 3.2157]);
     assert.deepEqual(skill('raise-dead').params.hp, [0.3059, 0.4588]);
-    assert.deepEqual(skill('army-of-dead').params.hp, [0.4885, 0.5394]);
+    assert.deepEqual(skill('army-of-dead').params.hp, [0.4397, 0.4855]);
     // The knight comes every 8 of the Licz's moves (11 before) and stands 6
     // (4 before); the skeleton stands 6 (5 before).
     assert.deepEqual([skill('army-of-dead').cooldown, skill('army-of-dead').params.turns], [8, 6]);
@@ -46,10 +49,10 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     // The poison is a share of the summon's own blow, so it grew with it.
     assert.deepEqual(skill('raise-dead').params.dotPower, [0.239, 0.3824]);
     assert.deepEqual(skill('curse-of-decay').params.decay, [0.03, 0.06]);
-    assert.deepEqual(skill('army-of-dead').params.dotPower, [0.4071, 0.5598]);
+    assert.deepEqual(skill('army-of-dead').params.dotPower, [0.3664, 0.5038]);
     // Dotyk śmierci half as strong again gave the Licz 80% of its duels on
     // average over levels 210–290, the Truciciel's poison hardly helped it.
-    assert.deepEqual(skill('death-touch').params.power, [1.425, 2.036]);
+    assert.deepEqual(skill('death-touch').params.power, [1.2825, 1.8324]);
     assert.deepEqual(skill('black-venom').params.dotPower, [0.172, 0.2753]);
     // The staff hits at 48% of a Mage's in the whole line, the Truciciel's
     // dagger at 70% of its own.
@@ -61,7 +64,7 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     const words = {
       'raise-dead': [['za 159% obrażeń', 'for 159% damage'], ['za 286% obrażeń', 'for 286% damage']],
       'curse-of-decay': [['traci po 36% obrażeń', 'loses 36% of'], ['traci po 57% obrażeń', 'loses 57% of']],
-      'army-of-dead': [['za 247% obrażeń', 'for 247% damage'], ['za 357% obrażeń', 'for 357% damage']],
+      'army-of-dead': [['za 223% obrażeń', 'for 223% damage'], ['za 322% obrażeń', 'for 322% damage']],
     };
     for (const [lang, index] of [['pl', 0], ['en', 1]]) {
       const data = contentIn(lang);
@@ -74,15 +77,19 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     }
   });
 
-  test('in the Arena the Nekromanta wins 30–70% of its duels at level 100 and the Licz at level 200, as every form since 1495 A (before 1277 A, by the old rules: 31% and 39%)', () => {
+  test('in the Arena the Nekromanta wins 30–70% of its duels at level 100 and the Licz 25–70% at level 200 since 0.6.95 (before 1277 A, by the old rules: 31% and 39%)', () => {
     // tools/pvp-arena-sim.mjs as the evolution tests take it: every path
     // against every path, one seed, the realistic gear. On real stats
     // (1495 A, 8.12.2026) the Nekromanta wins 46% and the Licz 41%; with
     // Zręczność's armour pierce and the forms' new numbers (1588 B) 42%
-    // and 48%.
+    // and 48%. Since 0.6.95 the Licz wins 29% here: its skills ×0.9
+    // and the Łucznik's late forms stronger. In real duels it won 89% of its
+    // fights and the replay of those fights gives it 59% with this change,
+    // so the floor here is 25% (the author, 1632: „trzeba osłabić trochę
+    // przywoływaczy”).
     const second = measure({ level: 100, seeds: 1, model: 'realistic', paths: true }, content);
     assert.ok(second.paths.necromancer >= 0.3 && second.paths.necromancer <= 0.7, `the Nekromanta wins ${second.paths.necromancer}`);
     const third = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);
-    assert.ok(third.paths.lich >= 0.3 && third.paths.lich <= 0.7, `the Licz wins ${third.paths.lich}`);
+    assert.ok(third.paths.lich >= 0.25 && third.paths.lich <= 0.7, `the Licz wins ${third.paths.lich}`);
   });
 });
