@@ -233,6 +233,10 @@ if (marked) {
     .filter((one) => one.guild_id === marked.guild_id && one.level === 275)
     .sort((a, b) => (a.role === 'leader' ? 0 : 1) - (b.role === 'leader' ? 0 : 1))[0];
   const own = await sql('SELECT id, level FROM characters WHERE user_id = ? ORDER BY level DESC, id', [reporter.user_id]);
+  // Whether the pick is sure: how many of the guild's members are at
+  // level 275, and on how many accounts.
+  const at275 = [...members.values()].filter((one) => one.guild_id === marked.guild_id && one.level === 275);
+  console.log(`  członków gildii na poz. 275: ${at275.length} (kont: ${new Set(at275.map((one) => one.user_id)).size})`);
   console.log(`  konto gracza (poz. 275, ${reporter.role === 'leader' ? 'mistrz gildii' : reporter.role}): postaci ${own.length}`);
   own.forEach((character, number) => {
     const member = members.get(character.id);
