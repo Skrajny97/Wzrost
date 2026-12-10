@@ -19,6 +19,7 @@
 
 import { creaturesPerFight, countedForm, questArea, questPeriod, weekShare } from './quests.js';
 import { createRng } from './rng.js';
+import { rewardGoods } from './reward-goods.js';
 import { stackKey } from './crafting.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -384,15 +385,17 @@ function chestMaterial(character, rng, content) {
 }
 
 // A threshold's chest for a character: gold by its level, Punkty Czasu,
-// pieces of one material of the creatures where its class goes now, and
-// Punkty Systemu on those that have them (the last). Drawn from `seed`, so
-// the chest holds the same whenever it is opened.
+// pieces of one material of the creatures where its class goes now,
+// bundles of supplies at its level (since 0.6.93: herbs, fish, crops,
+// dishes, potions; reward-goods.js) and Punkty Systemu on those that have
+// them (the last). Drawn from `seed`, so the chest holds the same whenever
+// it is opened.
 /**
  * @param {number} index
  * @param {Record<string, any>} character
  * @param {string | number} seed
  * @param {Content} content
- * @returns {{ gold: number, timePoints: number, systemPoints: number, materials: Record<string, number> }}
+ * @returns {{ gold: number, timePoints: number, systemPoints: number, materials: Record<string, number>, goods: import('./reward-goods.js').RewardGoods }}
  */
 export function trialChest(index, character, seed, content) {
   const chest = rules(content).chests[index];
@@ -402,5 +405,6 @@ export function trialChest(index, character, seed, content) {
     timePoints: chest.timePoints,
     systemPoints: chest.systemPoints ?? 0,
     materials: material ? { [material]: chest.materials } : {},
+    goods: rewardGoods({ level: character.level, pieces: chest.goods ?? 0, seed }, content),
   };
 }

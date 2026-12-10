@@ -2565,6 +2565,11 @@
       "id": "0.6.92",
       "title": "Wersja 0.6.92",
       "body": "- W Sklepie Systemu jest nowa zakładka „Rozszerzenia”. Kupisz w niej więcej miejsca, każde rozszerzenie raz i na stałe, za 1000 Punktów Systemu.\n- Większa Skrzynia Konta: Skrzynia Konta mieści o 100 przedmiotów więcej i służy wszystkim postaciom na Twoim koncie. Kupisz ją od 20. poziomu postaci.\n- Większy Plecak: plecak postaci, która go kupi, mieści o 50 przedmiotów więcej.\n- Jedno nie powiększa drugiego: Większy Plecak nie powiększa Skrzyni Konta, a Większa Skrzynia Konta nie powiększa plecaka."
+    },
+    {
+      "id": "0.6.93",
+      "title": "Wersja 0.6.93",
+      "body": "- Nagrody są bardziej różnorodne. Obok materiałów stworów Wieże, Próby Gildii, Bestia Gildii, Wyprawa gildii, Skrzynia Sławy i Postrach Krainy dają teraz zapasy: zioła, ryby, plony, potrawy albo mikstury na miarę Twojego poziomu.\n- Zioła trafiają do ziół, a ryby, plony i potrawy do Spiżarni, więc nie zajmują miejsca w plecaku. Mikstury trafiają do plecaka, a te, które się w nim nie zmieszczą, przepadają.\n- Zioła i mikstury z nagród liczą się w Encyklopedii.\n- W Wieżach z wysokością piętra rośnie szansa na przedmiot: od 15% na dole do 30% od 1001. piętra.\n- Piętro elity daje teraz na pewno przedmiot co najmniej unikalny, piętro czempiona co najmniej epicki, a piętro kilku czempionów dwa co najmniej epickie. Od 500. piętra każde takie piętro daje o jeden przedmiot więcej, od 1000. o dwa i tak dalej.\n- Tablica Wieży pisze przy piętrze, co na nim czeka na pewno, a raport pokazuje zapasy w osobnym kafelku."
     }
   ]
 }

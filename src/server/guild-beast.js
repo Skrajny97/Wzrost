@@ -41,6 +41,7 @@ import {
   materialsText,
   materialView,
   questPeriod,
+  rewardGoodsText,
   trialDay,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
@@ -53,6 +54,7 @@ import { toHex } from './encoding.js';
 import { guildOf } from './guilds.js';
 import { sourceFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
+import { goodsWrite } from './reward-goods.js';
 
 const rules = () => content().guilds.beast;
 const errors = () => rules().texts.errors;
@@ -354,7 +356,7 @@ export async function claimGuildBeastChest(context) {
   if (chest.item && bagPlaces(player) >= bagCapacityOf(player, now)) {
     throw new ApiError(409, 'bag_full', errors().bagFull);
   }
-  const { item, materials } = beastChest(
+  const { item, materials, goods: supplies } = beastChest(
     {
       level: row.level,
       classId: gearKey(row.class_id, row.evolution, content()),
@@ -368,14 +370,16 @@ export async function claimGuildBeastChest(context) {
   );
   const found = Object.entries(materials);
   const setMaterials = found.length > 0 ? `materials = json_set(materials, ${found.map(() => '?, COALESCE(json_extract(materials, ?), 0) + ?').join(', ')}), ` : '';
+  // The supplies (0.6.93): the potions after the item, as the bag has room.
+  const goods = goodsWrite(player, supplies, now, item ? 1 : 0);
   await atomically(db, [
     sameVersion(db, row),
     // OR REPLACE: a chest written down for a removed character whose id
     // came back (chestsOf leaves it out).
     db.prepare('INSERT OR REPLACE INTO guild_beast_chests (character_id, week, beast_id, created_at) VALUES (?, ?, ?, ?)').bind(row.id, week, chest.beast.id, now),
     db
-      .prepare(`UPDATE characters SET ${setMaterials}version = version + 1 WHERE id = ? AND version = ?`)
-      .bind(...found.flatMap(([key, count]) => [path(key), path(key), count]), row.id, row.version),
+      .prepare(`UPDATE characters SET ${setMaterials}version = version + 1${goods.sql} WHERE id = ? AND version = ?`)
+      .bind(...found.flatMap(([key, count]) => [path(key), path(key), count]), ...goods.binds, row.id, row.version),
     ...(item
       ? [
           db
@@ -384,7 +388,7 @@ export async function claimGuildBeastChest(context) {
         ]
       : []),
   ]);
-  const contents = [item && itemName(item, content()), found.length > 0 && materialsText(materials, content())].filter(Boolean).join(', ');
+  const contents = [item && itemName(item, content()), found.length > 0 && materialsText(materials, content()), goods.kept && rewardGoodsText(goods.kept, content())].filter(Boolean).join(', ');
   const after = await loadPlayer(db, session.userId);
   // The item came last, so its id is the highest of the character's: the
   // page finds it in the bag by it, for its card.
@@ -397,7 +401,8 @@ export async function claimGuildBeastChest(context) {
         const view = materialView(key, count, content());
         return { key, materialId: view.materialId, name: view.name, label: view.label, color: view.color, rarityName: view.rarityName, count };
       }),
-      text: filled(rules().texts.opened, { contents }),
+      goods: goods.list,
+      text: [filled(rules().texts.opened, { contents }), goods.lost].filter(Boolean).join(' '),
     },
     character: characterView(after, now),
     ...(await beastPage(db, after.row, now)),

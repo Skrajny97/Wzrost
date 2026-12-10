@@ -40,6 +40,7 @@ import {
   materialsText,
   materialView,
   questPeriod,
+  rewardGoodsText,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
@@ -50,6 +51,7 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { guildOf } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
+import { goodsWrite } from './reward-goods.js';
 import { numberText } from './i18n.js';
 
 const rules = () => content().guilds.expedition;
@@ -471,7 +473,7 @@ export async function claimGuildExpeditionChest(context) {
   if (chest.item && bagPlaces(player) >= bagCapacityOf(player, now)) {
     throw new ApiError(409, 'bag_full', errors().bagFull);
   }
-  const { gold, materials, item } = expeditionChest(
+  const { gold, materials, item, goods: supplies } = expeditionChest(
     {
       stage,
       level: row.level,
@@ -485,14 +487,16 @@ export async function claimGuildExpeditionChest(context) {
   );
   const found = Object.entries(materials);
   const setMaterials = found.length > 0 ? `, materials = json_set(materials, ${found.map(() => '?, COALESCE(json_extract(materials, ?), 0) + ?').join(', ')})` : '';
+  // The supplies (0.6.93): the potions after the item, as the bag has room.
+  const goods = goodsWrite(player, supplies, now, item ? 1 : 0);
   await atomically(db, [
     sameVersion(db, row),
     // OR REPLACE: a chest written down for a removed character whose id
     // came back (chestsOf leaves it out).
     db.prepare('INSERT OR REPLACE INTO guild_expedition_chests (character_id, week, stage, guardian_id, claimed_at) VALUES (?, ?, ?, ?, ?)').bind(row.id, week, stage, chest.id, now),
     db
-      .prepare(`UPDATE characters SET gold = gold + ?${setMaterials}, version = version + 1 WHERE id = ? AND version = ?`)
-      .bind(gold, ...found.flatMap(([key, count]) => [path(key), path(key), count]), row.id, row.version),
+      .prepare(`UPDATE characters SET gold = gold + ?${setMaterials}${goods.sql}, version = version + 1 WHERE id = ? AND version = ?`)
+      .bind(gold, ...found.flatMap(([key, count]) => [path(key), path(key), count]), ...goods.binds, row.id, row.version),
     ...(item
       ? [
           db
@@ -501,7 +505,14 @@ export async function claimGuildExpeditionChest(context) {
         ]
       : []),
   ]);
-  const contents = [filled(words().gold, { gold: numberText(gold) }), item && itemName(item, content()), found.length > 0 && materialsText(materials, content())].filter(Boolean).join(', ');
+  const contents = [
+    filled(words().gold, { gold: numberText(gold) }),
+    item && itemName(item, content()),
+    found.length > 0 && materialsText(materials, content()),
+    goods.kept && rewardGoodsText(goods.kept, content()),
+  ]
+    .filter(Boolean)
+    .join(', ');
   const after = await loadPlayer(db, session.userId);
   // The item came last, so its id is the highest of the character's: the
   // page finds it in the bag by it, for its card.
@@ -516,7 +527,8 @@ export async function claimGuildExpeditionChest(context) {
         const view = materialView(key, count, content());
         return { key, materialId: view.materialId, name: view.name, label: view.label, color: view.color, rarityName: view.rarityName, count };
       }),
-      text: filled(words().opened, { contents }),
+      goods: goods.list,
+      text: [filled(words().opened, { contents }), goods.lost].filter(Boolean).join(' '),
     },
     character: characterView(after, now),
     ...(await expeditionPage(db, after.row, await guildOf(db, after.row.id), now)),

@@ -77,6 +77,7 @@ import { favoriteIds } from './favorites.js';
 import { fallenGems, gemsBackSql, soldGold } from './inventory.js';
 import { gemLines } from './hunts.js';
 import { partyOf } from './parties.js';
+import { goodsWrite } from './reward-goods.js';
 import { trimReports } from './reports.js';
 import { weekFor } from './weeks.js';
 import { artifactData } from './core.js';
@@ -186,7 +187,9 @@ const openView = (now) => ({ floors: towerOpenFloors(now, content()), next: towe
 
 // The towers for the page: what a win pays (the gold of each floor up to
 // the highest the character climbs at, the materials' pieces and the
-// rarities of a piece and of an item by the floor, the chance of an item),
+// rarities of a piece and of an item by the floor, the chance of an item by
+// the floor, the sure items of an elite's and a champion's floor and the
+// bundles of supplies by the floor's kind),
 // how the floors go (an elite every eliteEvery floor, a champion every
 // championEvery, several every bossEvery, a chest every chestEvery, the
 // floors' level from which a champion leaves its trophy), the floors open,
@@ -205,8 +208,9 @@ async function towersView(db, player, now) {
       gold: Array.from({ length: top }, (_, index) => towerGold(index + 1, content(), row.class_level)),
       pieces: loot.materials.pieces,
       rarities: loot.materials.rarities,
-      itemChance: loot.itemChance,
       items: loot.items,
+      floorItems: loot.floorItems,
+      goods: loot.goods,
     },
     chestEvery,
     firstFloorLevel: rules().firstFloorLevel,
@@ -331,6 +335,9 @@ export async function enterTower(context) {
   const soldFound = sold.filter((index) => index >= bag.length).map((index) => toBag[index - bag.length]);
   const soldFoundGold = soldFound.reduce((sum, index) => sum + sellPrice(hunt.items[index], content(), sellBonus), 0);
   const overflow = sold.length > 0 ? { capacity, count: sold.length, gold: sold.reduce((sum, index) => sum + sellPrice(candidates[index], content(), sellBonus), 0), sold: soldFound } : null;
+  // The win's supplies (loot.goods): the herbs and the Spiżarnia's all, the
+  // potions into the places the items leave (reward-goods.js).
+  const goods = goodsWrite(player, hunt.goods, now, toBag.length - soldFound.length - storedSold.length);
 
   const report = {
     ...huntReport({ hunt, applied, character, areaId: hunt.areaId, startedAt: now, endsAt: now, autoEquipped, overflow }, content()),
@@ -345,12 +352,15 @@ export async function enterTower(context) {
       won,
       chest: hunt.tower.chest,
       lootItem: hunt.tower.lootItem,
+      sureItems: hunt.tower.sureItems,
       partners: climbers.partners.map((partner) => partner.name),
       companions: climbers.companions.map((companion) => companion.name),
       ...(artifact && { artifact: artifactView(artifact, content()) }),
     },
   };
   if (artifact) report.system = [...report.system, say(labyrinth.texts, 'towerArtifact', 0, { artifact: artifactView(artifact, content()).name })];
+  if (goods.list.length > 0) report.summary.goods = goods.list;
+  if (goods.lost) report.system = [...report.system, goods.lost];
   // The gems of the bag's items the scrapper bought fall out and go back to
   // the minerals (757 B), as after an exploration (hunts.js).
   // Each counted from the items still in the bag as the batch runs, as their
@@ -406,7 +416,7 @@ export async function enterTower(context) {
     trimReports(db, row.id, 'tower'),
     db
       .prepare(
-        `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ? + ${storedPrice.sql})${setMaterials}${setGems.sql},
+        `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ? + ${storedPrice.sql})${setMaterials}${setGems.sql}${goods.sql},
            time_points = time_points + ?, met = ?, quests = CASE WHEN quests = ? THEN ? ELSE quests END, towers = ?${healed !== null ? ', hp = ?, hp_at = ?' : ''},
            version = version + 1
          WHERE id = ?`,
@@ -420,6 +430,7 @@ export async function enterTower(context) {
         ...storedPrice.binds,
         ...found.flatMap(([key, count]) => [path(key), path(key), count]),
         ...setGems.binds,
+        ...goods.binds,
         applied.timePoints,
         JSON.stringify(met),
         row.quests,

@@ -71,10 +71,10 @@
   ],
   "goldRound": 5,
   "chests": [
-    { "id": "small", "share": 0, "goldMinutes": 30, "elite": 1, "champion": 0, "ordinary": 4, "itemChance": 0.1 },
-    { "id": "medium", "share": 0.5, "goldMinutes": 60, "elite": 2, "champion": 0, "ordinary": 8, "itemChance": 0.25 },
-    { "id": "large", "share": 1, "goldMinutes": 90, "elite": 2, "champion": 0, "ordinary": 12, "itemChance": 0.5 },
-    { "id": "huge", "share": 1.5, "goldMinutes": 120, "elite": 3, "champion": 1, "ordinary": 16, "itemChance": 1 }
+    { "id": "small", "share": 0, "goldMinutes": 30, "elite": 1, "champion": 0, "ordinary": 4, "goods": 1, "itemChance": 0.1 },
+    { "id": "medium", "share": 0.5, "goldMinutes": 60, "elite": 2, "champion": 0, "ordinary": 8, "goods": 2, "itemChance": 0.25 },
+    { "id": "large", "share": 1, "goldMinutes": 90, "elite": 2, "champion": 0, "ordinary": 12, "goods": 3, "itemChance": 0.5 },
+    { "id": "huge", "share": 1.5, "goldMinutes": 120, "elite": 3, "champion": 1, "ordinary": 16, "goods": 4, "itemChance": 1 }
   ],
   "unbeaten": 0.5,
   "lastBlow": { "goldMinutes": 60, "item": true },
@@ -492,7 +492,7 @@
       "Masz {attacks} ataki dziennie. Odnawiają się o północy.",
       "Atak to jedna walka Twojej postaci z towarzyszami, z pełnym HP i bez mikstur, z wynikiem od razu. Boss walczy na Twoim poziomie. Atak nie daje XP, złota ani łupów i działa także w trakcie wyprawy.",
       "HP bossa zależy od liczby graczy z przedziału, którzy byli w grze w ostatnim tygodniu.",
-      "Gdy boss padnie, każdy, kto go bił, dostaje Skrzynię Bossa ze złotem, materiałami stworów krainy bossa i szansą na przedmiot. Im więcej obrażeń zadasz, tym większa skrzynia: liczy się, ile zadasz w porównaniu z Twoją częścią HP bossa, a nie miejsce w rankingu.",
+      "Gdy boss padnie, każdy, kto go bił, dostaje Skrzynię Bossa ze złotem, materiałami stworów krainy bossa, zapasami (zioła, ryby, plony, potrawy albo mikstury) i szansą na przedmiot. Im więcej obrażeń zadasz, tym większa skrzynia: liczy się, ile zadasz w porównaniu z Twoją częścią HP bossa, a nie miejsce w rankingu.",
       "Najlepsza dziesiątka nosi tytuł bossa, aż minie czas następnego bossa, a za ostatni cios w skrzyni czeka przedmiot i dodatkowe złoto.",
       "Każdy boss stoi {days} dni, do północy ostatniego dnia. Gdy przetrwa, odchodzi, a skrzynie są o połowę mniejsze. Zaraz po nim pojawia się nowy.",
       "Skrzynię otworzysz od upadku bossa albo od jego odejścia, najpóźniej do końca czasu następnego bossa."
@@ -538,7 +538,7 @@
     "chestTitle": "Skrzynia Bossa",
     "chestFallen": "{dates}: boss padł. Twoja skrzynia: {size}.",
     "chestUnbeaten": "{dates}: boss przetrwał. Twoja skrzynia: {size}, ale o połowę mniejsza.",
-    "chestContents": "W środku: {gold} złota, materiały stworów krainy bossa ({pieces} szt.) i {chance}% szansy na przedmiot.",
+    "chestContents": "W środku: {gold} złota, materiały stworów krainy bossa ({pieces} szt.), {goods} i {chance}% szansy na przedmiot.",
     "chestLastBlow": "Za ostatni cios: przedmiot i {gold} złota więcej.",
     "chestTitleEarned": "{place}. miejsce: tytuł „{title}” do {until}.",
     "chestUntil": "Otworzysz ją do {until}.",

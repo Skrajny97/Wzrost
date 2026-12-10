@@ -21,6 +21,7 @@ import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
+import { rewardGoodSlots } from './goods.js';
 import { BOSS_PARTS, fxBossBlow, fxBossChest } from './game-fx.js';
 import { bossBlow } from './game-fx-plan.js';
 import { language, t } from './i18n.js';
@@ -172,7 +173,7 @@ export function mountGuildBeast(container) {
 
   // What the chest held, as the bag shows it, with the chest's counts.
   function lootPart() {
-    const { item, materials } = opened;
+    const { item, materials, goods } = opened;
     return h(
       'ul',
       { class: 'bag-grid guild-beast-loot' },
@@ -204,6 +205,7 @@ export function mountGuildBeast(container) {
           ),
         ),
       ),
+      rewardGoodSlots(goods),
     );
   }
 

@@ -81,6 +81,7 @@
           "elite": { "type": "integer", "minimum": 0 },
           "champion": { "type": "integer", "minimum": 0 },
           "ordinary": { "type": "integer", "minimum": 0 },
+          "goods": { "description": "Paczki zapasów w skrzyni pokonanego bossa (professions.json rewardGoods, od 0.6.93); w skrzyni bossa, który przetrwał, unbeaten tyle, w górę.", "type": "integer", "minimum": 0 },
           "itemChance": { "type": "number", "minimum": 0, "maximum": 1 }
         }
       }

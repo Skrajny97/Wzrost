@@ -19,7 +19,7 @@
 // its item needs a place in the bag, as the Skrzynia Bestii's. A character
 // removed and its id given again takes nothing of the one before.
 
-import { fameChest, fameChestNext, fameChestTier, gearKey, itemName, materialsText, materialView, questPeriod } from '../engine/index.js';
+import { fameChest, fameChestNext, fameChestTier, gearKey, itemName, materialsText, materialView, questPeriod, rewardGoodsText } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer } from './characters.js';
 import { content } from './content.js';
@@ -27,6 +27,7 @@ import { conquestOn, guildBoardOn } from './features.js';
 import { championOf, guildWeekFame } from './guild-fame.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
+import { goodsWrite } from './reward-goods.js';
 import { numberText } from './i18n.js';
 
 const rules = () => content().guilds.fameChest;
@@ -179,14 +180,16 @@ export async function claimFameChest(context) {
   );
   const found = Object.entries(chest.materials);
   const setMaterials = found.length > 0 ? `, materials = json_set(materials, ${found.map(() => '?, COALESCE(json_extract(materials, ?), 0) + ?').join(', ')})` : '';
+  // The supplies (0.6.93): the potions after the item, as the bag has room.
+  const goods = goodsWrite(player, chest.goods, now, chest.item ? 1 : 0);
   await atomically(db, [
     sameVersion(db, row),
     // OR REPLACE: a chest written down for a removed character whose id
     // came back (lastChest leaves it out).
     db.prepare('INSERT OR REPLACE INTO guild_fame_chests (character_id, week, guild_id, tier, created_at) VALUES (?, ?, ?, ?, ?)').bind(row.id, last.week, guild.id, tier.id, now),
     db
-      .prepare(`UPDATE characters SET gold = gold + ?, system_points = system_points + ?${setMaterials}, version = version + 1 WHERE id = ? AND version = ?`)
-      .bind(chest.gold, chest.points, ...found.flatMap(([key, count]) => [path(key), path(key), count]), row.id, row.version),
+      .prepare(`UPDATE characters SET gold = gold + ?, system_points = system_points + ?${setMaterials}${goods.sql}, version = version + 1 WHERE id = ? AND version = ?`)
+      .bind(chest.gold, chest.points, ...found.flatMap(([key, count]) => [path(key), path(key), count]), ...goods.binds, row.id, row.version),
     ...(chest.item
       ? [
           db
@@ -210,6 +213,7 @@ export async function claimFameChest(context) {
     filled(texts.goldAmount, { count: numberText(chest.gold) }),
     filled(texts.points, { count: numberText(chest.points) }),
     found.length > 0 && materialsText(chest.materials, content()),
+    goods.kept && rewardGoodsText(goods.kept, content()),
     chest.item && itemName(chest.item, content()),
   ].filter(Boolean);
   return json({
@@ -220,7 +224,8 @@ export async function claimFameChest(context) {
       points: chest.points,
       materials,
       item: chest.item && { id: itemId, name: itemName(chest.item, content()), rarity: chest.item.rarity, color: content().raritiesById[chest.item.rarity].color },
-      text: filled(texts.opened, { contents: contents.join(', ') }),
+      goods: goods.list,
+      text: [filled(texts.opened, { contents: contents.join(', ') }), goods.lost].filter(Boolean).join(' '),
     },
     character: characterView(after, now),
     ...(await chestView(db, after, guild, now)),

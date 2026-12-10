@@ -5,9 +5,10 @@
 // materiałów, żeby się nimi wymieniać"), the same goods a trade carries
 // (screens/trade.js).
 
-import { herbSprite, mineralSprite, potionSprite, resourceArt } from './art.js';
+import { herbSprite, mineralSprite, pantrySprite, potionSprite, resourceArt } from './art.js';
 import { materialIcon, materialTitle } from './craft-table.js';
-import { icon } from './dom.js';
+import { h, icon } from './dom.js';
+import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { walletEntries } from './state.js';
 
@@ -59,3 +60,35 @@ export function ownedGoods(character) {
 
 // How many of a good the character has, 0 for none.
 export const ownedCount = (character, kind, id) => ownedGoods(character).find((good) => good.kind === kind && good.id === id)?.count ?? 0;
+
+// The supplies of a reward (src/engine/reward-goods.js: herbs, the
+// Spiżarnia's fish, crops and dishes, potions; {kind, id, name, count}) as
+// a report and a chest show them: each with its picture and how many.
+export function rewardGoodArt(good, size = 24) {
+  if (good.kind === 'herb') return herbSprite(good.id) ?? icon('leaf', { size });
+  if (good.kind === 'potion') return potionSprite(good.id) ?? icon('flask', { size });
+  return pantrySprite(good.id) ?? icon('fish', { size });
+}
+
+export const rewardGoodLabel = (good) => (good.count > 1 ? `${good.name} ×${formatNumber(good.count)}` : good.name);
+
+// The supplies in a row of small pictures with their names (`className`:
+// each one's own class, as its place styles it).
+export const rewardGoodsRow = (goods, className) =>
+  goods.map((good) => h('span', { class: className, title: good.name }, rewardGoodArt(good), h('span', { text: rewardGoodLabel(good) })));
+
+// The supplies of an opened chest as the bag's slots (a bag-grid's
+// items): each its picture and its count, its name in its title.
+export const rewardGoodSlots = (goods = []) =>
+  goods.map((good) =>
+    h(
+      'li',
+      {},
+      h(
+        'span',
+        { class: 'slot slot--bag', role: 'img', title: good.name, 'aria-label': `${good.name}, ${formatNumber(good.count)}` },
+        rewardGoodArt(good),
+        h('span', { class: 'slot-level', text: formatNumber(good.count) }),
+      ),
+    ),
+  );

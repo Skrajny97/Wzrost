@@ -107,6 +107,7 @@ export * from './guild-expedition.js';
 export * from './guild-wars.js';
 export * from './guild-siege.js';
 export * from './conquest.js';
+export * from './reward-goods.js';
 export * from './guild-heroes.js';
 export * from './guild-lands.js';
 export * from './guild-stall.js';

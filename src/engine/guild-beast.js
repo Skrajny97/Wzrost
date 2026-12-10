@@ -24,12 +24,13 @@ import { addCounts, materialDrops, stackKey, trophiesAt } from './crafting.js';
 import { strikeHpGrowth } from './guild-strike.js';
 import { championItemRarity, encounterCombatants, landMaterial } from './hunt.js';
 import { randomItem } from './items.js';
+import { rewardGoods } from './reward-goods.js';
 import { createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, champion?: string }} Lair */
 /** @typedef {{ monsterId: string, areaId: string, level: number, hp: number, maxHp: number }} Beast */
-/** @typedef {{ share: number, item?: boolean, materials: number, ordinary?: number }} ChestTier A chest of data/guilds.json `beast.chests`. */
+/** @typedef {{ share: number, item?: boolean, materials: number, ordinary?: number, goods?: number }} ChestTier A chest of data/guilds.json `beast.chests`. */
 
 /**
  * @param {Content} content
@@ -186,12 +187,13 @@ export function beastChestTier({ hp, maxHp }, content) {
 // `tier.ordinary` pieces of the materials of its land's ordinary
 // creatures, as their fights leave them (landMaterial in hunt.js; since
 // 1.12.2026, when the beast's own draws went down: the author, „Za dużo też
-// zewsząd leci mitycznych, boskich a nawet legendarnych materiałów”). The
-// same seed, the same chest.
+// zewsząd leci mitycznych, boskich a nawet legendarnych materiałów”); and
+// `tier.goods` bundles of supplies at the character's level (since 0.6.93,
+// reward-goods.js). The same seed, the same chest.
 /**
  * @param {{ level: number, classId: string, classLevel: number, wornSlots?: string[], beast: Beast, tier: ChestTier, seed: unknown }} chest
  * @param {Content} content
- * @returns {{ item: Record<string, any> | null, materials: Record<string, number> }}
+ * @returns {{ item: Record<string, any> | null, materials: Record<string, number>, goods: import('./reward-goods.js').RewardGoods }}
  */
 export function beastChest({ level, classId, classLevel, wornSlots = [], beast, tier, seed }, content) {
   const rng = createRng(`${seed}:chest`);
@@ -211,5 +213,5 @@ export function beastChest({ level, classId, classLevel, wornSlots = [], beast, 
     const key = landMaterial(area.regionId, beast.level, rng, content);
     if (key) materials = addCounts(materials, { [key]: 1 });
   }
-  return { item, materials };
+  return { item, materials, goods: rewardGoods({ level, pieces: tier.goods ?? 0, seed: `${seed}:chest` }, content) };
 }

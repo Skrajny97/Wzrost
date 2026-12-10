@@ -32,6 +32,7 @@ import { championItemRarity, landMaterial } from './hunt.js';
 import { randomItem } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, zoneClock, zoneMidnight } from './quests.js';
+import { rewardGoods } from './reward-goods.js';
 import { createRng } from './rng.js';
 
 const DAY = 86400000;
@@ -39,7 +40,7 @@ const DAY = 86400000;
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Boss A boss of data/world-bosses.json `bosses`. */
 /** @typedef {{ region: string, minLevel: number, maxLevel: number, last: boolean, boss: Boss }} Band A band of levels: a land with its boss; `last` the band of every level above it too. */
-/** @typedef {{ id: string, share: number, goldMinutes: number, elite: number, champion: number, ordinary?: number, itemChance: number }} BossChestTier A chest of data/world-bosses.json `chests`. */
+/** @typedef {{ id: string, share: number, goldMinutes: number, elite: number, champion: number, ordinary?: number, goods?: number, itemChance: number }} BossChestTier A chest of data/world-bosses.json `chests`. */
 
 /**
  * @param {Content} content
@@ -346,6 +347,9 @@ export function worldBossChestPlan({ level, damage, part, fallen, lastBlow = fal
     elite: trophies ? elite : 0,
     champion: trophies ? champion : 0,
     ordinary: (fallen ? (tier.ordinary ?? 0) : Math.ceil((tier.ordinary ?? 0) * factor)) + (trophies ? 0 : elite + champion),
+    // The bundles of supplies (since 0.6.93, reward-goods.js), rounded up
+    // as the ordinary pieces.
+    bundles: fallen ? (tier.goods ?? 0) : Math.ceil((tier.goods ?? 0) * factor),
     itemChance: Math.min(1, tier.itemChance * factor),
     lastBlowItem: last && blow.item,
   };
@@ -362,7 +366,8 @@ export function worldBossChestPlan({ level, damage, part, fallen, lastBlow = fal
  * of the chest's chance and the last blow's: of the character's class
  * (`classId`, its gear key) and class level, of a champion's rarity, at
  * `level`, from the land (its creatures name the affixes), favouring the
- * slots it has empty. The same seed, the same chest.
+ * slots it has empty; and the plan's bundles of supplies at `level`
+ * (since 0.6.93, reward-goods.js). The same seed, the same chest.
  * @param {{ region: string, level: number, classId: string, classLevel: number, wornSlots?: string[], damage: number, part: number, fallen: boolean, lastBlow?: boolean, seed: unknown }} chest
  * @param {Content} content
  */
@@ -396,7 +401,8 @@ export function worldBossChest({ region, level, classId, classLevel, wornSlots =
     const key = landMaterial(region, level, rng, content);
     if (key) materials[key] = (materials[key] ?? 0) + 1;
   }
-  return { ...plan, materials, items };
+  // The supplies from a seed of their own, so the rest stays as before them.
+  return { ...plan, materials, items, goods: rewardGoods({ level, pieces: plan.bundles, seed: `${seed}:world-boss-chest` }, content) };
 }
 
 /**

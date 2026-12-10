@@ -26,7 +26,8 @@ import { bulkSheet, repeated } from './bulk.js';
 import { combatModes } from './combat-modes.js';
 import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
-import { dateTimeFormat, formatNumber } from './format.js';
+import { countOf, dateTimeFormat, formatNumber } from './format.js';
+import { rewardGoodSlots } from './goods.js';
 import { BOSS_PARTS, fxBossBlow, fxBossChest } from './game-fx.js';
 import { bossBlow } from './game-fx-plan.js';
 import { language, t } from './i18n.js';
@@ -223,7 +224,7 @@ export function worldBossCard({ onView } = {}) {
 
   // What the chest held, as the bag shows it, with the chest's counts.
   function lootPart() {
-    const { items, materials } = opened;
+    const { items, materials, goods } = opened;
     return h(
       'ul',
       { class: 'bag-grid guild-beast-loot' },
@@ -256,6 +257,7 @@ export function worldBossCard({ onView } = {}) {
           ),
         ),
       ),
+      rewardGoodSlots(goods),
     );
   }
 
@@ -377,7 +379,14 @@ export function worldBossCard({ onView } = {}) {
           'div',
           { class: `guild-beast-chest world-boss-chest world-boss-chest--${chest.size}` },
           h('p', { class: 'world-boss-chest-head', text: filled(chest.fallen ? texts.chestFallen : texts.chestUnbeaten, { dates: periodDates(chest.startsAt, chest.endsAt), size: texts.sizes[chest.size] }) }),
-          h('p', { text: filled(texts.chestContents, { gold: formatNumber(chest.gold), pieces: formatNumber(chest.pieces), chance: Math.round(chest.itemChance * 100) }) }),
+          h('p', {
+            text: filled(texts.chestContents, {
+              gold: formatNumber(chest.gold),
+              pieces: formatNumber(chest.pieces),
+              goods: countOf(chest.bundles ?? 0, 'paczka zapasów', 'paczki zapasów', 'paczek zapasów'),
+              chance: Math.round(chest.itemChance * 100),
+            }),
+          }),
           chest.lastBlow && h('p', { class: 'world-boss-chest-extra', text: filled(texts.chestLastBlow, { gold: formatNumber(chest.lastBlow.gold) }) }),
           chest.title && h('p', { class: 'world-boss-chest-extra' }, icon('trophy', { size: 16 }), h('span', { text: filled(texts.chestTitleEarned, { place: chest.title.place, title: chest.title.text, until: lastDay(chest.title.until) }) })),
           h('p', { class: 'muted', text: filled(texts.chestUntil, { until: lastDay(chest.until) }) }),

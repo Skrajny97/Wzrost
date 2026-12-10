@@ -88,7 +88,7 @@
     "loot": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["goldMultiplier", "materials", "itemChance", "items"],
+      "required": ["goldMultiplier", "materials", "items", "floorItems", "goods"],
       "properties": {
         "goldMultiplier": { "type": "number", "exclusiveMinimum": 0, "description": "Wygrana płaci złotem tyle, ile średnio cała wyprawa rewardMinutes minut na poziomie piętra, razy tyle." },
         "materials": {
@@ -113,19 +113,43 @@
             }
           }
         },
-        "itemChance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Szansa, że wygrana da też przedmiot klasy postaci na jej poziomie, o rzadkości z items." },
         "items": {
           "type": "array",
           "minItems": 1,
-          "description": "Wagi rzadkości przedmiotu Wieży (z itemChance i ze skrzyni co chestEvery pięter) od piętra fromFloor (ostatni osiągnięty próg).",
+          "description": "Od piętra fromFloor (ostatni osiągnięty próg): szansa, że wygrana da też przedmiot klasy postaci na jej poziomie (chance; od 10.12.2026 rośnie z piętrem), i wagi rzadkości przedmiotu Wieży (z chance, ze skrzyni co chestEvery pięter i z pewnych łupów floorItems).",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["fromFloor", "rarities"],
+            "required": ["fromFloor", "chance", "rarities"],
             "properties": {
               "fromFloor": { "type": "integer", "minimum": 1 },
+              "chance": { "type": "number", "minimum": 0, "maximum": 1 },
               "rarities": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } }
             }
+          }
+        },
+        "floorItems": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["elite", "champion", "boss", "moreEvery"],
+          "description": "Pewne łupy pięter elity, czempiona i kilku czempionów (boss): count przedmiotów klasy postaci, każdy co najmniej rarity (rzadkości poniżej niej z wag piętra przechodzą na nią), a co pełne moreEvery pięter o jeden więcej.",
+          "properties": {
+            "elite": { "$ref": "#/definitions/sureItems" },
+            "champion": { "$ref": "#/definitions/sureItems" },
+            "boss": { "$ref": "#/definitions/sureItems" },
+            "moreEvery": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "goods": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["regular", "elite", "champion", "boss"],
+          "description": "Ile sztuk zapasów (professions.json rewardGoods) daje wygrana na piętrze danego rodzaju.",
+          "properties": {
+            "regular": { "type": "integer", "minimum": 0 },
+            "elite": { "type": "integer", "minimum": 0 },
+            "champion": { "type": "integer", "minimum": 0 },
+            "boss": { "type": "integer", "minimum": 0 }
           }
         }
       }
@@ -133,7 +157,7 @@
     "texts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["won", "lost", "defeat", "fightStart", "eliteStart", "championStart", "bossStart", "chest", "loot"],
+      "required": ["won", "lost", "defeat", "fightStart", "eliteStart", "championStart", "bossStart", "chest", "loot", "eliteItem", "championItem", "bossItem", "goods"],
       "properties": {
         "won": { "$ref": "#/definitions/variants" },
         "lost": { "$ref": "#/definitions/variants" },
@@ -143,11 +167,24 @@
         "championStart": { "$ref": "#/definitions/variants" },
         "bossStart": { "$ref": "#/definitions/variants", "description": "Początek walki na piętrze kilku czempionów." },
         "chest": { "$ref": "#/definitions/variants" },
-        "loot": { "$ref": "#/definitions/variants", "description": "Przedmiot z łupów Wieży (itemChance); {item}: jego nazwa." }
+        "loot": { "$ref": "#/definitions/variants", "description": "Przedmiot z łupów Wieży (chance z items); {item}: jego nazwa." },
+        "eliteItem": { "$ref": "#/definitions/variants", "description": "Pewny łup elity (floorItems); {item}: jego nazwa." },
+        "championItem": { "$ref": "#/definitions/variants", "description": "Pewny łup czempiona (floorItems); {item}: jego nazwa." },
+        "bossItem": { "$ref": "#/definitions/variants", "description": "Pewny łup kilku czempionów (floorItems); {item}: jego nazwa." },
+        "goods": { "$ref": "#/definitions/variants", "description": "Zapasy z wygranej (loot.goods); {goods}: ich lista." }
       }
     }
   },
   "definitions": {
-    "variants": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+    "variants": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "sureItems": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "rarity"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 1 },
+        "rarity": { "type": "string", "minLength": 1 }
+      }
+    }
   }
 }

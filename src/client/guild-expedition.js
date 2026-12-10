@@ -27,6 +27,7 @@ import { checkGuildTodo } from './chat-news.js';
 import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber } from './format.js';
+import { rewardGoodSlots } from './goods.js';
 import { language, t } from './i18n.js';
 import { call, state } from './state.js';
 import { foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
@@ -346,7 +347,7 @@ export function mountGuildExpedition(container) {
 
   // What the chest held, as the bag shows it, with the chest's counts.
   function lootPart() {
-    const { item, materials } = opened;
+    const { item, materials, goods } = opened;
     return h(
       'ul',
       { class: 'bag-grid guild-beast-loot' },
@@ -378,6 +379,7 @@ export function mountGuildExpedition(container) {
           ),
         ),
       ),
+      rewardGoodSlots(goods),
     );
   }
 

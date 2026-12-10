@@ -203,13 +203,13 @@
     "activeDays": 7,
     "stageMinutes": { "perMember": 150, "step": 10, "min": 150 },
     "guardians": [
-      { "attacks": 1, "materials": 1, "ordinary": 2, "gold": { "base": 10, "perLevel": 4 } },
-      { "attacks": 1, "materials": 1, "ordinary": 3, "gold": { "base": 20, "perLevel": 8 } },
-      { "attacks": 1.25, "materials": 1, "ordinary": 4, "gold": { "base": 30, "perLevel": 12 } },
-      { "attacks": 1.25, "materials": 1, "ordinary": 5, "gold": { "base": 40, "perLevel": 16 } },
-      { "attacks": 1.5, "materials": 1, "ordinary": 6, "gold": { "base": 50, "perLevel": 20 } },
-      { "attacks": 1.75, "materials": 1, "ordinary": 8, "gold": { "base": 60, "perLevel": 24 } },
-      { "attacks": 2, "materials": 0, "ordinary": 10, "gold": { "base": 70, "perLevel": 28 }, "item": true }
+      { "attacks": 1, "materials": 1, "ordinary": 2, "goods": 1, "gold": { "base": 10, "perLevel": 4 } },
+      { "attacks": 1, "materials": 1, "ordinary": 3, "goods": 1, "gold": { "base": 20, "perLevel": 8 } },
+      { "attacks": 1.25, "materials": 1, "ordinary": 4, "goods": 2, "gold": { "base": 30, "perLevel": 12 } },
+      { "attacks": 1.25, "materials": 1, "ordinary": 5, "goods": 2, "gold": { "base": 40, "perLevel": 16 } },
+      { "attacks": 1.5, "materials": 1, "ordinary": 6, "goods": 3, "gold": { "base": 50, "perLevel": 20 } },
+      { "attacks": 1.75, "materials": 1, "ordinary": 8, "goods": 3, "gold": { "base": 60, "perLevel": 24 } },
+      { "attacks": 2, "materials": 0, "ordinary": 10, "goods": 4, "gold": { "base": 70, "perLevel": 28 }, "item": true }
     ],
     "texts": {
       "title": "Wyprawa Gildii",
@@ -221,7 +221,7 @@
         "Etap to {perMember} minut wypraw na każdego aktywnego członka gildii.",
         "Na końcu etapu czeka strażnik. Trasa stoi, aż gildia go pokona. Minuty zebrane w tym czasie czekają i przesuwają trasę zaraz po jego upadku.",
         "Strażnika atakuje każdy, kto w tym tygodniu dołożył minut: {attacks} razy dziennie, osobno od ataków na Bestię. Atak to jedna walka z pełnym HP i bez mikstur.",
-        "Każdy następny strażnik jest silniejszy. Pokonany daje skrzynię każdemu, kto w tym tygodniu dołożył minut. Ostatni daje też rzadki łup: przedmiot Twojej klasy.",
+        "Każdy następny strażnik jest silniejszy. Pokonany daje skrzynię każdemu, kto w tym tygodniu dołożył minut: ze złotem, materiałami stworów i zapasami. Ostatni daje też rzadki łup: przedmiot Twojej klasy.",
         "Pokonany strażnik daje też gildii Sławę w Rankingu: {fame} za każdego, a {fameLast} za ostatniego.",
         "Skrzynię odbierzesz do końca następnego tygodnia."
       ],
@@ -285,10 +285,10 @@
       [60, 4530], [70, 5410], [80, 6290], [90, 7110], [100, 7740], [125, 10200], [150, 12300], [200, 16510]
     ],
     "chests": [
-      { "share": 1, "item": true, "materials": 0, "ordinary": 12 },
-      { "share": 0.75, "item": false, "materials": 0, "ordinary": 9 },
-      { "share": 0.5, "item": false, "materials": 0, "ordinary": 6 },
-      { "share": 0.25, "item": false, "materials": 0, "ordinary": 3 }
+      { "share": 1, "item": true, "materials": 0, "ordinary": 12, "goods": 4 },
+      { "share": 0.75, "item": false, "materials": 0, "ordinary": 9, "goods": 3 },
+      { "share": 0.5, "item": false, "materials": 0, "ordinary": 6, "goods": 2 },
+      { "share": 0.25, "item": false, "materials": 0, "ordinary": 3, "goods": 1 }
     ],
     "texts": {
       "title": "Bestia Gildii",
@@ -298,8 +298,8 @@
         "Każda postać atakuje {attacks} razy dziennie. Nowe ataki przychodzą o północy.",
         "Atak to jedna walka z pełnym HP i bez mikstur, z wynikiem od razu. Nie daje XP, złota ani łupów. Atakujesz także w trakcie wyprawy.",
         "Bestia zostaje do niedzieli, do północy. W poniedziałek przychodzi nowa.",
-        "Skrzynię Bestii dostaje każdy członek gildii, nawet jeśli nie atakował. Liczy się każdy, kto był w gildii, gdy przyszła bestia, albo dołączył, zanim padła. Gdy bestia padnie, w skrzyni czeka przedmiot klasy postaci na jej poziomie i materiały stworów z krainy bestii.",
-        "Gdy bestia przetrwa tydzień, w skrzyni są same materiały: tym więcej, im więcej paska zbiła gildia (od 25, 50 i 75%). Poniżej 25% skrzyni nie ma.",
+        "Skrzynię Bestii dostaje każdy członek gildii, nawet jeśli nie atakował. Liczy się każdy, kto był w gildii, gdy przyszła bestia, albo dołączył, zanim padła. Gdy bestia padnie, w skrzyni czeka przedmiot klasy postaci na jej poziomie, materiały stworów z krainy bestii i zapasy: zioła, ryby, plony, potrawy albo mikstury.",
+        "Gdy bestia przetrwa tydzień, w skrzyni są materiały i zapasy bez przedmiotu: tym więcej, im więcej paska zbiła gildia (od 25, 50 i 75%). Poniżej 25% skrzyni nie ma.",
         "Skrzynię otworzysz od upadku bestii albo od końca tygodnia, najpóźniej do końca następnego tygodnia."
       ],
       "level": "poz. {level}",
@@ -320,8 +320,8 @@
       "noHits": "Bestia czeka na pierwszy atak.",
       "own": "Twój wkład: {damage} HP.",
       "chestTitle": "Skrzynia Bestii",
-      "chestFallen": "Tydzień {week}: bestia padła. W środku przedmiot Twojej klasy i materiały stworów z jej krainy.",
-      "chestShare": "Tydzień {week}: gildia zbiła {share}% paska. W środku materiały stworów z krainy bestii.",
+      "chestFallen": "Tydzień {week}: bestia padła. W środku przedmiot Twojej klasy, materiały stworów z jej krainy i zapasy.",
+      "chestShare": "Tydzień {week}: gildia zbiła {share}% paska. W środku materiały stworów z krainy bestii i zapasy.",
       "chestUntil": "Otworzysz ją do {until}.",
       "open": "Otwórz skrzynię",
       "opened": "Skrzynia Bestii otwarta. W środku: {contents}.",
@@ -461,7 +461,7 @@
     }
   },
   "trials": {
-    "$comment": "Próby Gildii (src/engine/guild-trials.js, src/server/guild-trials.js, src/client/guild-trials.js; DECISIONS.md, „Próby i Prośby Gildii”). Autor: „345 A”: cotygodniowa tablica wspólnych prób. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Tablica gildii ma board prób, losowanych z ziarna gildii i tygodnia przy pierwszym spojrzeniu na nią w tygodniu: każda próba to rodzaj (kinds) i rozmiar (sizes: factor razy liczba; waga losowania to weight rodzaju razy weight rozmiaru), bez powtórzeń par. Autor: „615 A”: w poniedziałek widać pierwsze opens.first prób tablicy, a każdego następnego dnia tygodnia opens.perDay więcej. Prób nie trzeba brać (autor: „617 prób nie trzeba będzie brać, one będą wszystkie na raz odpalone u gracza”): każda otwarta próba tablicy biegnie u każdego członka naraz, od chwili otwarcia (albo od dołączenia do gildii, gdy było później), jako jego własny wiersz z liczbą dla poziomu postaci w tej chwili; wiersze robi cron na początku dnia, dołączenie do gildii i spojrzenie na tablicę. Każdą próbę członek wykona raz w tygodniu. Liczy się to, co liczą zadania od narratora (killAny: stwory z wypraw i Wież, explore: minuty wypraw, gatherAny: zebrane zioła, brewAny: uwarzone mikstury, makeAny: wyroby Warsztatu, process i salvage: Stół rozbiórki, orders: zlecenia Osady), a do tego towers: walki wygrane w Wieżach, każda wygrana (od nowych Wież z 2.12.2026, w których postać zawsze walczy na pierwszym niezdobytym piętrze, a piętra rosną w siłę szybciej niż poziom; wcześniej tylko na piętrach najwyżej levelsBelow poziomów poniżej poziomu postaci, 488 A, z dopiskiem note o najniższym takim piętrze), upgrade: udane ulepszenia na Kowadle i gifts: sztuki dane w Prośbach Gildii. Ile trzeba: count (od, do) co step (od 0.2.24 dwa razy więcej niż wcześniej we wszystkich rodzajach poza towers, orders i gifts; autor 8.11.2026: „Za szybko się robi próby Gildii, trzeba zwiększyć progi gdzieś ze dwa razy”; Wieże są od 0.2.11 dużo trudniejsze, a zlecenia Osady i Prośby mają własne tempo, którego gracz nie przyspieszy), a w killAny tyle stworów, ile średnio przynosi fights walk w najnowszym miejscu klasy; miejsce w zakresie losuje się z tablicą, a liczba mnoży się przez factor i udział z krzywej zadań tygodniowych (quests.json, weekly.curve) dla poziomu postaci w chwili wzięcia. note: dopisek pod próbą. requires: czego rodzaj potrzebuje; locks: dlaczego próba jest zamknięta ({level}: poziom odblokowania; off: tej części gry nie ma we wdrożeniu). Każda wykonana próba to punkt gildii, ale jedna postać dokłada najwyżej cap punktów w tygodniu, żeby nikt nie robił wszystkiego za innych, a na pasek tego tygodnia wchodzi najwyżej perDay jego prób za każdy dzień tygodnia do dziś (w poniedziałek perDay, do wtorku łącznie dwa razy tyle i tak dalej); wykonane ponad to wchodzą w kolejnych dniach (615 A). Progi paska (ostatni równy cap, czyli wszyscy członkowie wykonali wszystko, co mogli zaliczyć; autor: „jak wszyscy wykonają wszystkie to wtedy maksa się zdobywa”): aktywni członkowie (konto było w grze w ostatnich activeDays dniach; liczeni przy losowaniu tablicy, co najmniej 1) razy steps. Kto dołącza po losowaniu, dodaje część członka: (7 − dzień tygodnia) / 7, w poniedziałek całego, w niedzielę 1/7 (zapisane przy tablicy, joined), a próg to iloczyn zaokrąglony w górę (615 A). Osiągnięty próg zostaje. Każdy próg daje skrzynię (chests, po kolei) każdemu, kto w tym tygodniu wykonał choć jedną próbę w tej gildii, raz na postać, tydzień i próg, do końca następnego tygodnia, także po wyjściu z gildii, usunięciu z niej albo jej rozpadzie (0.2.72; texts.elsewhere): złoto gold.base + gold.perLevel × poziom postaci, timePoints Punktów Czasu, materials sztuk jednego materiału zwykłego stwora z najnowszego miejsca klasy (w rzadkości gatunku; od 1.12.2026 stwór losowany tak często, jak często zostawia swój materiał: materialChance jego rzadkości) i systemPoints Punktów Systemu. Tablice, próby i skrzynie sprzed poprzedniego tygodnia znikają, gdy przychodzi nowa tablica. texts: słowa karty Prób i odpowiedzi gry; {…} wypełnia gra.",
+    "$comment": "Próby Gildii (src/engine/guild-trials.js, src/server/guild-trials.js, src/client/guild-trials.js; DECISIONS.md, „Próby i Prośby Gildii”). Autor: „345 A”: cotygodniowa tablica wspólnych prób. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Tablica gildii ma board prób, losowanych z ziarna gildii i tygodnia przy pierwszym spojrzeniu na nią w tygodniu: każda próba to rodzaj (kinds) i rozmiar (sizes: factor razy liczba; waga losowania to weight rodzaju razy weight rozmiaru), bez powtórzeń par. Autor: „615 A”: w poniedziałek widać pierwsze opens.first prób tablicy, a każdego następnego dnia tygodnia opens.perDay więcej. Prób nie trzeba brać (autor: „617 prób nie trzeba będzie brać, one będą wszystkie na raz odpalone u gracza”): każda otwarta próba tablicy biegnie u każdego członka naraz, od chwili otwarcia (albo od dołączenia do gildii, gdy było później), jako jego własny wiersz z liczbą dla poziomu postaci w tej chwili; wiersze robi cron na początku dnia, dołączenie do gildii i spojrzenie na tablicę. Każdą próbę członek wykona raz w tygodniu. Liczy się to, co liczą zadania od narratora (killAny: stwory z wypraw i Wież, explore: minuty wypraw, gatherAny: zebrane zioła, brewAny: uwarzone mikstury, makeAny: wyroby Warsztatu, process i salvage: Stół rozbiórki, orders: zlecenia Osady), a do tego towers: walki wygrane w Wieżach, każda wygrana (od nowych Wież z 2.12.2026, w których postać zawsze walczy na pierwszym niezdobytym piętrze, a piętra rosną w siłę szybciej niż poziom; wcześniej tylko na piętrach najwyżej levelsBelow poziomów poniżej poziomu postaci, 488 A, z dopiskiem note o najniższym takim piętrze), upgrade: udane ulepszenia na Kowadle i gifts: sztuki dane w Prośbach Gildii. Ile trzeba: count (od, do) co step (od 0.2.24 dwa razy więcej niż wcześniej we wszystkich rodzajach poza towers, orders i gifts; autor 8.11.2026: „Za szybko się robi próby Gildii, trzeba zwiększyć progi gdzieś ze dwa razy”; Wieże są od 0.2.11 dużo trudniejsze, a zlecenia Osady i Prośby mają własne tempo, którego gracz nie przyspieszy), a w killAny tyle stworów, ile średnio przynosi fights walk w najnowszym miejscu klasy; miejsce w zakresie losuje się z tablicą, a liczba mnoży się przez factor i udział z krzywej zadań tygodniowych (quests.json, weekly.curve) dla poziomu postaci w chwili wzięcia. note: dopisek pod próbą. requires: czego rodzaj potrzebuje; locks: dlaczego próba jest zamknięta ({level}: poziom odblokowania; off: tej części gry nie ma we wdrożeniu). Każda wykonana próba to punkt gildii, ale jedna postać dokłada najwyżej cap punktów w tygodniu, żeby nikt nie robił wszystkiego za innych, a na pasek tego tygodnia wchodzi najwyżej perDay jego prób za każdy dzień tygodnia do dziś (w poniedziałek perDay, do wtorku łącznie dwa razy tyle i tak dalej); wykonane ponad to wchodzą w kolejnych dniach (615 A). Progi paska (ostatni równy cap, czyli wszyscy członkowie wykonali wszystko, co mogli zaliczyć; autor: „jak wszyscy wykonają wszystkie to wtedy maksa się zdobywa”): aktywni członkowie (konto było w grze w ostatnich activeDays dniach; liczeni przy losowaniu tablicy, co najmniej 1) razy steps. Kto dołącza po losowaniu, dodaje część członka: (7 − dzień tygodnia) / 7, w poniedziałek całego, w niedzielę 1/7 (zapisane przy tablicy, joined), a próg to iloczyn zaokrąglony w górę (615 A). Osiągnięty próg zostaje. Każdy próg daje skrzynię (chests, po kolei) każdemu, kto w tym tygodniu wykonał choć jedną próbę w tej gildii, raz na postać, tydzień i próg, do końca następnego tygodnia, także po wyjściu z gildii, usunięciu z niej albo jej rozpadzie (0.2.72; texts.elsewhere): złoto gold.base + gold.perLevel × poziom postaci, timePoints Punktów Czasu, materials sztuk jednego materiału zwykłego stwora z najnowszego miejsca klasy (w rzadkości gatunku; od 1.12.2026 stwór losowany tak często, jak często zostawia swój materiał: materialChance jego rzadkości), goods paczek zapasów na poziomie postaci (od 0.6.93, autor 10.12.2026: nagrody nie tylko z materiałów stworów; rodzaje i liczby w professions.json rewardGoods, mikstury, które nie zmieszczą się w plecaku, przepadają) i systemPoints Punktów Systemu. Tablice, próby i skrzynie sprzed poprzedniego tygodnia znikają, gdy przychodzi nowa tablica. texts: słowa karty Prób i odpowiedzi gry; {…} wypełnia gra.",
     "board": 16,
     "cap": 14,
     "activeDays": 7,
@@ -495,13 +495,13 @@
       "off": "Tej części gry jeszcze tu nie ma."
     },
     "chests": [
-      { "gold": { "base": 10, "perLevel": 4 }, "timePoints": 10, "materials": 2 },
-      { "gold": { "base": 15, "perLevel": 6 }, "timePoints": 15, "materials": 3 },
-      { "gold": { "base": 20, "perLevel": 8 }, "timePoints": 20, "materials": 4 },
-      { "gold": { "base": 30, "perLevel": 12 }, "timePoints": 30, "materials": 5, "systemPoints": 5 },
-      { "gold": { "base": 40, "perLevel": 16 }, "timePoints": 40, "materials": 6, "systemPoints": 5 },
-      { "gold": { "base": 50, "perLevel": 20 }, "timePoints": 50, "materials": 8, "systemPoints": 10 },
-      { "gold": { "base": 60, "perLevel": 24 }, "timePoints": 60, "materials": 10, "systemPoints": 10 }
+      { "gold": { "base": 10, "perLevel": 4 }, "timePoints": 10, "materials": 2, "goods": 1 },
+      { "gold": { "base": 15, "perLevel": 6 }, "timePoints": 15, "materials": 3, "goods": 2 },
+      { "gold": { "base": 20, "perLevel": 8 }, "timePoints": 20, "materials": 4, "goods": 2 },
+      { "gold": { "base": 30, "perLevel": 12 }, "timePoints": 30, "materials": 5, "goods": 3, "systemPoints": 5 },
+      { "gold": { "base": 40, "perLevel": 16 }, "timePoints": 40, "materials": 6, "goods": 3, "systemPoints": 5 },
+      { "gold": { "base": 50, "perLevel": 20 }, "timePoints": 50, "materials": 8, "goods": 4, "systemPoints": 10 },
+      { "gold": { "base": 60, "perLevel": 24 }, "timePoints": 60, "materials": 10, "goods": 5, "systemPoints": 10 }
     ],
     "texts": {
       "title": "Próby Gildii",
@@ -511,7 +511,7 @@
         "W poniedziałek na tablicy są {first} próby, a co dzień dochodzą {daily} nowe. Na pasek gildii wchodzą najwyżej {perDay} Twoje próby za każdy dzień tygodnia: do wtorku razem {twoDays}, do środy {threeDays} i tak dalej. Wykonane ponad to wejdą na pasek w kolejnych dniach.",
         "Wykonane próby członków napełniają wspólny pasek z {thresholds} progami. Każdy osiągnięty próg daje skrzynię każdemu, kto w tym tygodniu wykona choć jedną próbę.",
         "Progi rosną z liczbą aktywnych członków, czyli tych, których konto było w grze w ostatnich {days} dniach, liczonych przy losowaniu tablicy. Kto dołączy później, podnosi progi w części: tym mniej, im mniej dni zostało do niedzieli.",
-        "W skrzyni jest złoto, Punkty Czasu i materiał stworów z miejsca, do którego chodzi Twoja klasa. Cztery ostatnie progi dają też Punkty Systemu.",
+        "W skrzyni jest złoto, Punkty Czasu, materiał stworów z miejsca, do którego chodzi Twoja klasa, i zapasy: zioła, ryby, plony, potrawy albo mikstury. Mikstury trafiają do plecaka, a te, które się w nim nie zmieszczą, przepadają. Cztery ostatnie progi dają też Punkty Systemu.",
         "Skrzynię odbierzesz do końca następnego tygodnia. Nowa tablica przychodzi w poniedziałek o północy."
       ],
       "bar": "Pasek gildii",
@@ -1563,11 +1563,11 @@
   "fameChest": {
     "$comment": "Skrzynia Sławy (1385 A, 1387.7; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js; DECISIONS.md, „Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica”), tylko tam, gdzie GUILD_BOARD jest włączone. Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie albo rozkaz w Oblężeniu), otwiera raz Skrzynię Sławy za ten tydzień, do niedzieli. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia, zapisana w poniedziałek (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, points Punktów Systemu, gold złoto: base + perLevel × poziom postaci, materials materiały danej rzadkości, każda sztuka materiałem zwykłego stwora z krain, które otworzył poziom klasy postaci, item przedmiot klasy postaci na jej poziomie: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny z tych wag; contents to samo słowami). Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot z V progu lowLevel.item. Przedmiot potrzebuje miejsca w plecaku. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
     "tiers": [
-      { "id": "1", "fame": 100, "points": 10, "gold": { "base": 50, "perLevel": 20 }, "materials": [{ "rarity": "epic", "count": 3 }], "contents": "3 materiały epickie" },
-      { "id": "2", "fame": 250, "points": 20, "gold": { "base": 100, "perLevel": 40 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 1 }], "contents": "4 materiały epickie i 1 legendarny" },
-      { "id": "3", "fame": 500, "points": 35, "gold": { "base": 150, "perLevel": 60 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 2 }], "contents": "4 materiały epickie i 2 legendarne" },
-      { "id": "4", "fame": 1000, "points": 50, "gold": { "base": 250, "perLevel": 100 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 1 }], "item": "champion", "contents": "3 materiały legendarne i 1 mityczny oraz przedmiot czempiona" },
-      { "id": "5", "fame": 2000, "points": 75, "gold": { "base": 400, "perLevel": 160 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "item": "legendary", "contents": "3 materiały legendarne, 2 mityczne i 1 boski oraz przedmiot co najmniej legendarny" }
+      { "id": "1", "fame": 100, "points": 10, "gold": { "base": 50, "perLevel": 20 }, "materials": [{ "rarity": "epic", "count": 3 }], "goods": 2, "contents": "3 materiały epickie i 2 paczki zapasów" },
+      { "id": "2", "fame": 250, "points": 20, "gold": { "base": 100, "perLevel": 40 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 1 }], "goods": 3, "contents": "4 materiały epickie, 1 legendarny i 3 paczki zapasów" },
+      { "id": "3", "fame": 500, "points": 35, "gold": { "base": 150, "perLevel": 60 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 2 }], "goods": 4, "contents": "4 materiały epickie, 2 legendarne i 4 paczki zapasów" },
+      { "id": "4", "fame": 1000, "points": 50, "gold": { "base": 250, "perLevel": 100 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 1 }], "goods": 5, "item": "champion", "contents": "3 materiały legendarne, 1 mityczny, 5 paczek zapasów i przedmiot czempiona" },
+      { "id": "5", "fame": 2000, "points": 75, "gold": { "base": 400, "perLevel": 160 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 6, "item": "legendary", "contents": "3 materiały legendarne, 2 mityczne, 1 boski, 6 paczek zapasów i przedmiot co najmniej legendarny" }
     ],
     "lowLevel": { "below": 150, "rarity": "legendary", "item": "epic" },
     "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "conquest"],
@@ -1582,7 +1582,7 @@
       "chest": "Skrzynia Sławy",
       "lead": "Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla gildii, dostaje Skrzynię Sławy, gdy gildia zbierze co najmniej 100 Sławy. Im więcej Sławy zbierze cała gildia, tym wyższy próg skrzyni.",
       "now": "W tym tygodniu Twoja gildia ma {fame} Sławy.",
-      "columns": { "tier": "Próg", "fame": "Sława", "points": "Punkty Systemu", "contents": "Materiały i przedmiot" },
+      "columns": { "tier": "Próg", "fame": "Sława", "points": "Punkty Systemu", "contents": "Materiały, zapasy i przedmiot" },
       "reached": "osiągnięty",
       "gold": "Każda skrzynia ma też złoto: im wyższy poziom postaci, tym więcej.",
       "low": "Poniżej {level}. poziomu postaci skrzynia daje materiały legendarne zamiast mitycznych i boskich, a przedmiot z V progu jest epicki.",

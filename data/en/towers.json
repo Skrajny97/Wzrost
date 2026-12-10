@@ -38,6 +38,18 @@
     "loot": [
       "Among the Tower's spoils: {item}.",
       "Tower spoils lie on the floor: {item}."
+    ],
+    "eliteItem": [
+      "The Tower's elite leaves loot: {item}."
+    ],
+    "championItem": [
+      "The Tower's champion leaves loot: {item}."
+    ],
+    "bossItem": [
+      "The Tower's champions leave loot: {item}."
+    ],
+    "goods": [
+      "Among the spoils there are supplies too: {goods}."
     ]
   }
 }

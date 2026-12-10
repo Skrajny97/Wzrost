@@ -3384,6 +3384,26 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Zapasy w nagrodach i pewne przedmioty z pięter elit i czempionów (10.12.2026, od 0.6.93)
+
+Autor: „Nagrody w Wieżach trzeba zdywersyfikować. I nie tylko tam - w próbach gildii itp. również. Wszędzie nagrodami są materiały ze stworów a mogłyby przecież być wszelkie inne przedmioty - zioła, mikstury, potrawy, ryby, plony, wszystko co dostępne. Po prostu nie odblokowywałoby to Encyklopedii wtedy. A zresztą - niech i odblokowuje, nie każdy musi robić namiętnie Profesje. Do tego więcej powinno lecieć przedmiotów lepszych, bo jednak trochę za mało leci, szczególnie na wyższych poziomach Wież. Chodzi szczególnie o poziomy elit i czempionów.”
+
+1. **Zapasy obok materiałów.** Materiały stworów zostają, a zapasy dochodzą do nich. Każda paczka zapasów to jedno dobro Profesji: zioło (waga 3, od 2 do 4 sztuk), ryba (waga 2, od 2 do 4), plon (waga 2, od 2 do 4), potrawa (waga 2, 1 albo 2) albo mikstura (waga 1, 1 albo 2). Rodzaj losuje się według wagi, a dobro spośród trzech najnowszych dóbr tego rodzaju, które postać zna na swoim poziomie (`professions.json` `rewardGoods`, `src/engine/reward-goods.js`). Wysokie poziomy dostają więc dobra ze swoich poziomów, a nie najsłabsze.
+2. **Gdzie trafiają.** Zioła trafiają do ziół, a ryby, plony i potrawy do Spiżarni. Nie zajmują miejsca w plecaku. Mikstury trafiają do plecaka i zajmują w nim miejsce jak po pracy w Profesji: te, które się nie zmieszczą, przepadają, a raport albo okno skrzyni mówi o tym zdaniem „Plecak jest pełny, nie zmieściło się: …”. Przedmioty z tej samej nagrody wchodzą do plecaka pierwsze.
+3. **Encyklopedia.** Zioła i mikstury z nagród liczą się w Encyklopedii jak każde inne (autor: „niech i odblokowuje”).
+4. **Ile paczek.**
+    - Wieże: zwykłe piętro 1, piętro elity 2, piętro czempiona 3, piętro kilku czempionów 4 (`towers.json` `loot.goods`). Dobra są z poziomu postaci, ale nie wyższego niż poziom piętra. Przegrana nie daje nic.
+    - Próby Gildii: skrzynie kolejnych progów 1, 2, 2, 3, 3, 4 i 5.
+    - Bestia Gildii: 4, gdy padła, a gdy przetrwała, 3, 2 albo 1 (od 75, 50 i 25% zbitego paska).
+    - Wyprawa gildii: skrzynie strażników kolejnych etapów 1, 1, 2, 2, 3, 3 i 4.
+    - Skrzynia Sławy: progi od 1. do 5. dają 2, 3, 4, 5 i 6 paczek. Kolumna „Zawartość” mówi o nich, np. „3 materiały epickie i 2 paczki zapasów”.
+    - Postrach Krainy: skrzynia mała 1, średnia 2, duża 3 i ogromna 4. Gdy boss przetrwa, skrzynia ma tę samą część paczek co materiałów zwykłych stworów, zaokrągloną w górę.
+    - W skrzyniach gildii i Postrachu dobra są z poziomu postaci.
+5. **Gdzie bez zmian.** Skrzynie Podboju już dają zioła i dobra Spiżarni, skrzynie wojny same przedmioty, Labirynt odłamki i złoto, a skrzynie Bestiariusza złoto, Punkty Czasu i Punkty Systemu. Skrzynie Encyklopedii i Portal Materiałów zostają źródłami materiałów, bo do tego służą.
+6. **Większa szansa na przedmiot w Wieżach.** Szansa na przedmiot z wygranej rośnie z piętrem: 15% od 1. piętra, 16% od 51., 17% od 101., 18% od 151., 20% od 251., 22% od 351., 25% od 501., 28% od 701. i 30% od 1001. Wcześniej było 15% na każdym piętrze. Wagi rzadkości przedmiotu się nie zmieniają.
+7. **Pewne przedmioty z pięter elit i czempionów.** Wygrana piętra elity daje na pewno przedmiot klasy postaci, na jej poziomie, co najmniej unikalny. Wygrana piętra czempiona daje co najmniej epicki, a piętra kilku czempionów dwa co najmniej epickie. Co pełne 500 pięter każde takie piętro daje jeszcze jeden (`loot.floorItems`). Rzadkość losuje się z wag piętra, a niższe rzadkości oddają swoją wagę najniższej dozwolonej. Legendarne, mityczne i boskie mają więc te same szanse co zwykły przedmiot z tego piętra. Te przedmioty dochodzą do szansy z punktu 6 i do skrzyni Wieży. Raport mówi o nich osobnym zdaniem, a tablica Wieży pisze przy piętrze, co na nim czeka na pewno.
+8. **Losowanie.** Pewne przedmioty i zapasy losują się z osobnych ziaren (`:floor-items`, `:goods`), więc reszta łupu z tego samego wejścia się nie zmienia. W danych klucz najniższej rzadkości to `rarity`, bo narzędzie tłumaczeń traktuje wartości `rarity` jako identyfikatory, a nie teksty.
+
 ## Rozszerzenia w Sklepie Systemu: Większy Plecak i Większa Skrzynia Konta (1633 A, 1634 A, 1635, 1636; 10.12.2026, od 0.6.92)
 
 Autor wybrał 1633 A i 1634 A, zakładkę z makiety 1635 i ikonę plecaka w wersji 1 (1636).

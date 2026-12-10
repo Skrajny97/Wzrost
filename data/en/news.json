@@ -2048,6 +2048,10 @@
     "0.6.92": {
       "title": "Version 0.6.92",
       "body": "- The System Shop has a new tab, “Expansions”. There you can buy more room, each expansion once and for good, for 1000 System Points.\n- Bigger Account Chest: the Account Chest holds 100 more items and serves every character on your account. You can buy it from character level 20.\n- Bigger Bag: the bag of the character who buys it holds 50 more items.\n- Neither enlarges the other: the Bigger Bag doesn't enlarge the Account Chest, and the Bigger Account Chest doesn't enlarge the bag."
+    },
+    "0.6.93": {
+      "title": "Version 0.6.93",
+      "body": "- Rewards are more varied. Besides creature materials, the Towers, the Guild Trials, the Guild Beast, the Guild Expedition, the Fame Chest and the World Boss now give supplies: herbs, fish, crops, dishes or potions to match your level.\n- Herbs go to your herbs, and fish, crops and dishes to the Pantry, so they take no room in the bag. Potions go to the bag, and those that don't fit are lost.\n- Herbs and potions from rewards count in the Encyclopedia.\n- In the Towers, the chance of an item grows with the floor: from 15% at the bottom to 30% from floor 1001.\n- An elite's floor now surely gives an item of at least unique rarity, a champion's floor at least epic, and a floor of several champions two at least epic. From floor 500 each such floor gives one more item, from floor 1000 two more, and so on.\n- The Tower board says by each floor what surely awaits there, and the report shows the supplies in a tile of their own."
     }
   }
 }

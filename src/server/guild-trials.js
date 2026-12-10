@@ -28,6 +28,8 @@ import {
   materialsText,
   materialView,
   questPeriod,
+  rewardGoodsList,
+  rewardGoodsText,
   trialChest,
   trialCount,
   trialDay,
@@ -52,6 +54,7 @@ import { boardPatron, patronOf } from './guild-shrine.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted } from './market.js';
 import { trialFame } from './fame.js';
+import { goodsWrite } from './reward-goods.js';
 import { say } from '../engine/text.js';
 
 const rules = () => content().guilds.trials;
@@ -373,7 +376,8 @@ const barLimit = (trials, day) => (trials.length >= rules().board ? trialDayLimi
 
 const chestSeed = (characterId, week, index) => `${characterId}:${week}:trials:${index}`;
 
-// A chest as the page shows it, its materials with their names.
+// A chest as the page shows it, its materials and supplies with their
+// names.
 const chestView = (chest) => ({
   gold: chest.gold,
   timePoints: chest.timePoints,
@@ -382,15 +386,19 @@ const chestView = (chest) => ({
     const material = materialView(key, count, content());
     return { key, count, name: material.label.charAt(0).toUpperCase() + material.label.slice(1), rarity: material.rarity, materialId: material.materialId };
   }),
+  goods: rewardGoodsList(chest.goods, content()),
 });
 
-// A chest in words: "330 złota, 10 Punktów Czasu, skóra wilka ×2".
-function chestText(chest) {
+// A chest in words: "330 złota, 10 Punktów Czasu, skóra wilka ×2, żywokost
+// ×3". `goods`: the supplies it gives, when not all it holds (the potions
+// a full bag lost).
+function chestText(chest, goods = chest.goods) {
   const texts = words();
   return [
     chest.gold > 0 && filled(texts.gold, { gold: chest.gold }),
     chest.timePoints > 0 && `${chest.timePoints} ${countedForm(chest.timePoints, texts.timePointForms)}`,
     Object.keys(chest.materials).length > 0 && materialsText(chest.materials, content()),
+    rewardGoodsText(goods, content()),
     chest.systemPoints > 0 && `${chest.systemPoints} ${countedForm(chest.systemPoints, texts.systemPointForms)}`,
   ]
     .filter(Boolean)
@@ -638,12 +646,17 @@ export async function claimGuildTrialChest(context) {
   if (!bar.contributed) throw new ApiError(409, 'no_trial', words().contribute);
   const chest = trialChest(index, engineCharacter(row), chestSeed(row.id, body.week, index), content());
   const materials = counted('materials', chest.materials);
+  // The supplies (0.6.93): the herbs and the Spiżarnia's all, the potions
+  // as the bag has room for them; the rest is lost, and the words say so.
+  const goods = goodsWrite(player, chest.goods, now);
   try {
     await db.batch([
       db.prepare('INSERT INTO guild_trial_chests (character_id, week, threshold, guild_id, claimed_at) VALUES (?, ?, ?, ?, ?)').bind(row.id, body.week, index, from, now),
       db
-        .prepare(`UPDATE characters SET gold = gold + ?, time_points = time_points + ?, system_points = system_points + ?, materials = ${materials.sql}, version = version + 1 WHERE id = ?`)
-        .bind(chest.gold, chest.timePoints, chest.systemPoints, ...materials.binds, row.id),
+        .prepare(
+          `UPDATE characters SET gold = gold + ?, time_points = time_points + ?, system_points = system_points + ?, materials = ${materials.sql}${goods.sql}, version = version + 1 WHERE id = ?`,
+        )
+        .bind(chest.gold, chest.timePoints, chest.systemPoints, ...materials.binds, ...goods.binds, row.id),
     ]);
   } catch (error) {
     if (/UNIQUE|PRIMARY/.test(String(error?.message ?? error))) throw new ApiError(409, 'claimed', errors().claimed);
@@ -652,7 +665,12 @@ export async function claimGuildTrialChest(context) {
   const after = await loadPlayer(db, session.userId);
   return json({
     ...(guild ? await trialsView(db, after, guild, now) : await outsideView(db, after, now)),
-    chest: { ...chestView(chest), text: filled(words().opened, { contents: chestText(chest) }) },
+    chest: {
+      ...chestView(chest),
+      // The supplies kept, the potions without those lost.
+      goods: goods.list,
+      text: [filled(words().opened, { contents: chestText(chest, goods.kept ?? chest.goods) }), goods.lost].filter(Boolean).join(' '),
+    },
     character: characterView(after, now),
   });
 }

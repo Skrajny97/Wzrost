@@ -37,7 +37,7 @@
 
 import { monsterSprite, portraitFace, walkerSheet } from './art.js';
 import { fill, h, icon } from './dom.js';
-import { dateFormat, formatDecimal, formatNumber } from './format.js';
+import { countOf, dateFormat, formatDecimal, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { motionOn } from './motion.js';
@@ -372,9 +372,13 @@ export function mountTowerBoard(container, { navigate, heading }) {
   // an item (towerGold, towerMaterials in the engine). A piece is never
   // below its creature's rarity, so the step's lowest rarity is the
   // creature's own and the others, each rarer than any ordinary creature's
-  // material (tools/validate-data.mjs), the chances of a rarer piece.
+  // material (tools/validate-data.mjs), the chances of a rarer piece. Since
+  // 0.6.93 the chance of an item grows with the floor, an elite's and a
+  // champion's floor leave sure items (towerFloorItems) and every win
+  // bundles of supplies (loot.goods).
   function lootText(lineup) {
-    const { pieces, rarities, itemChance } = view.loot;
+    const { pieces, rarities, items, floorItems, goods } = view.loot;
+    const itemChance = (items.filter((one) => one.fromFloor <= lineup.floor).at(-1) ?? items[0]).chance;
     const step = rarities.filter((one) => one.fromFloor <= lineup.floor).at(-1) ?? rarities[0];
     const total = Object.values(step.rarities).reduce((sum, weight) => sum + weight, 0);
     const order = state.content.rarities.map((rarity) => rarity.id);
@@ -384,9 +388,20 @@ export function mountTowerBoard(container, { navigate, heading }) {
       .map(([id, weight]) => `${state.content.rarities.find((rarity) => rarity.id === id)?.forms.pl ?? id} ${formatDecimal((weight / total) * 100)}%`)
       .join(', ');
     const values = { gold: formatNumber(lineup.gold), pieces, odds, chance: Math.round(itemChance * 100) };
-    return odds
-      ? t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra (czasem rzadsze: {odds}), a z szansą {chance}% przedmiot.', values)
-      : t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra, a z szansą {chance}% przedmiot.', values);
+    const sure = lineup.kind === 'regular' ? null : floorItems[lineup.kind];
+    const sureCount = sure ? sure.count + Math.floor(lineup.floor / floorItems.moreEvery) : 0;
+    const least = sure && state.content.rarities.find((rarity) => rarity.id === sure.rarity)?.forms.m;
+    const bundles = goods[lineup.kind] ?? 0;
+    return [
+      odds
+        ? t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra (czasem rzadsze: {odds}), a z szansą {chance}% przedmiot.', values)
+        : t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra, a z szansą {chance}% przedmiot.', values),
+      sureCount === 1 && t('Na tym piętrze zgarniesz też na pewno przedmiot co najmniej {rarity}.', { rarity: least }),
+      sureCount > 1 && t('Na tym piętrze zgarniesz też na pewno {count}, każdy co najmniej {rarity}.', { count: countOf(sureCount, 'przedmiot', 'przedmioty', 'przedmiotów'), rarity: least }),
+      bundles > 0 && t('Do tego {count}: zioła, ryby, plony, potrawy albo mikstury.', { count: countOf(bundles, 'paczka zapasów', 'paczki zapasów', 'paczek zapasów') }),
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 
   // What waits on a floor besides its creatures: its champions (several

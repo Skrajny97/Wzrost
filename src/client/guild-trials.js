@@ -17,6 +17,7 @@ import { checkGuildTodo } from './chat-news.js';
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber, plural } from './format.js';
+import { rewardGoodArt, rewardGoodLabel } from './goods.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { call } from './state.js';
@@ -40,7 +41,7 @@ const KIND_ICONS = {
 };
 
 // A chest's contents in a row of small pictures: gold, Punkty Czasu, the
-// material and Punkty Systemu, each with its count.
+// material, the supplies (0.6.93) and Punkty Systemu, each with its count.
 export function chestContents(chest, label) {
   return h(
     'ul',
@@ -48,6 +49,7 @@ export function chestContents(chest, label) {
     chest.gold > 0 && h('li', { title: t('Złoto') }, goldArt(16), h('span', { text: formatNumber(chest.gold) })),
     chest.timePoints > 0 && h('li', { title: t('Punkty Czasu') }, timePointsArt(16), h('span', { text: formatNumber(chest.timePoints) })),
     chest.materials.map((material) => h('li', { title: material.name }, materialIcon(material.materialId, 16), h('span', { text: `${material.name} ×${formatNumber(material.count)}` }))),
+    (chest.goods ?? []).map((good) => h('li', { title: good.name }, rewardGoodArt(good, 16), h('span', { text: rewardGoodLabel(good) }))),
     chest.systemPoints > 0 &&
       h('li', { title: t('Punkty Systemu') }, icon(SYSTEM_POINTS_ICON, { size: 16, className: 'guild-chest-system' }), h('span', { text: formatNumber(chest.systemPoints) })),
   );

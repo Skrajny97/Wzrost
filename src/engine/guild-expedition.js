@@ -18,11 +18,12 @@ import { strikeHpGrowth } from './guild-strike.js';
 import { championItemRarity, landMaterial } from './hunt.js';
 import { randomItem } from './items.js';
 import { lateRewards } from './progression.js';
+import { rewardGoods } from './reward-goods.js';
 import { createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ monsterId: string, areaId: string }} Guardian */
-/** @typedef {{ attacks: number, materials: number, ordinary?: number, item?: boolean, gold: { base: number, perLevel: number } }} GuardianTuning A guardian of data/guilds.json `expedition.guardians`. */
+/** @typedef {{ attacks: number, materials: number, ordinary?: number, goods?: number, item?: boolean, gold: { base: number, perLevel: number } }} GuardianTuning A guardian of data/guilds.json `expedition.guardians`. */
 /** @typedef {{ id: string, minLevel: number, maxLevel: number }} Land */
 
 /**
@@ -183,11 +184,13 @@ export function expeditionProgress({ minutes, walked = 0, beaten = 0, need, stan
 // champion's draws went down); and on the stage with `item` (the last one,
 // the "rzadki łup"), an item of the character's class it can wear, at its
 // level, of a champion's rarity, favouring its empty slots, as in the
-// Skrzynia Bestii. The same seed, the same chest.
+// Skrzynia Bestii; and the stage's `goods` bundles of supplies at the
+// character's level (since 0.6.93, reward-goods.js). The same seed, the
+// same chest.
 /**
  * @param {{ stage: number, level: number, classId: string, classLevel: number, wornSlots?: string[], guardian: Guardian & { level: number }, seed: unknown }} chest
  * @param {Content} content
- * @returns {{ gold: number, materials: Record<string, number>, item: Record<string, any> | null }}
+ * @returns {{ gold: number, materials: Record<string, number>, item: Record<string, any> | null, goods: import('./reward-goods.js').RewardGoods }}
  */
 export function expeditionChest({ stage, level, classId, classLevel, wornSlots = [], guardian, seed }, content) {
   const tuning = rules(content).guardians[stage - 1];
@@ -210,5 +213,10 @@ export function expeditionChest({ stage, level, classId, classLevel, wornSlots =
     const key = area ? landMaterial(area.regionId, guardian.level, rng, content) : null;
     if (key) materials = addCounts(materials, { [key]: 1 });
   }
-  return { gold: Math.round((tuning.gold.base + tuning.gold.perLevel * level) * lateRewards(classLevel, content)), materials, item };
+  return {
+    gold: Math.round((tuning.gold.base + tuning.gold.perLevel * level) * lateRewards(classLevel, content)),
+    materials,
+    item,
+    goods: rewardGoods({ level, pieces: tuning.goods ?? 0, seed: `${seed}:chest` }, content),
+  };
 }

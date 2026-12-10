@@ -519,7 +519,7 @@ describe('the Próby Gildii through the API', () => {
     await run('UPDATE users SET seen_at = 0');
     await as('mistrz', 'GET', '/api/guild/trials');
     await finished('Mistrz', rules.steps[0]);
-    const before = await first("SELECT gold, time_points, system_points, materials FROM characters WHERE name = 'Mistrz'");
+    const before = await first("SELECT gold, time_points, system_points, materials, herbs, pantry, potions FROM characters WHERE name = 'Mistrz'");
     const view = (await as('mistrz', 'GET', '/api/guild/trials')).data;
     assert.equal(view.bar.active, 1);
     assert.deepEqual(
@@ -535,8 +535,16 @@ describe('the Próby Gildii through the API', () => {
     assert.equal(claimed.data.chest.gold, chest.gold.base + chest.gold.perLevel * 30);
     assert.equal(claimed.data.chest.timePoints, chest.timePoints);
     assert.equal(claimed.data.bar.thresholds[0].claimed, true);
-    const after = await first("SELECT gold, time_points, system_points, materials FROM characters WHERE name = 'Mistrz'");
+    const after = await first("SELECT gold, time_points, system_points, materials, herbs, pantry, potions FROM characters WHERE name = 'Mistrz'");
     assert.equal(after.gold, before.gold + claimed.data.chest.gold);
+    // Its supplies (0.6.93): herbs, the Spiżarnia's goods and potions, each
+    // where its kind is kept.
+    assert.ok(claimed.data.chest.goods.length > 0);
+    for (const good of claimed.data.chest.goods) {
+      const store = { herb: 'herbs', pantry: 'pantry', potion: 'potions' }[good.kind];
+      assert.equal(JSON.parse(after[store])[good.id], (JSON.parse(before[store] ?? '{}')[good.id] ?? 0) + good.count, good.id);
+    }
+    assert.ok(claimed.data.chest.text.includes(claimed.data.chest.goods[0].name.slice(1)), claimed.data.chest.text);
     assert.equal(after.time_points, before.time_points + chest.timePoints);
     assert.equal(after.system_points, before.system_points);
     const [material] = claimed.data.chest.materials;

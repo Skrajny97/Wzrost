@@ -17,10 +17,11 @@ import { knownLandMaterials } from './casino.js';
 import { stackKey } from './crafting.js';
 import { championItemRarity } from './hunt.js';
 import { randomItem } from './items.js';
+import { rewardGoods } from './reward-goods.js';
 import { createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, fame: number, points: number, gold: { base: number, perLevel: number }, materials: { rarity: string, count: number }[], item?: 'champion' | 'legendary', contents: string }} FameTier */
+/** @typedef {{ id: string, fame: number, points: number, gold: { base: number, perLevel: number }, materials: { rarity: string, count: number }[], goods?: number, item?: 'champion' | 'legendary', contents: string }} FameTier */
 
 /**
  * @param {Content} content
@@ -102,7 +103,8 @@ export function fameChestItemRarity(tier, level, rng, content) {
 // ordinary creatures of the lands its class level opened, of a species no
 // rarer than the piece (casino.js, knownLandMaterials), and its item, one
 // of its class it can wear, at its level, favouring its empty slots, or
-// null.
+// null; and the tier's `goods` bundles of supplies at its level (since
+// 0.6.93, reward-goods.js).
 /**
  * @param {{ level: number, classId: string, classLevel: number, wornSlots?: string[], tier: FameTier, seed: unknown }} chest
  * @param {Content} content
@@ -123,5 +125,5 @@ export function fameChest({ level, classId, classLevel, wornSlots = [], tier, se
   }
   const rarityId = fameChestItemRarity(tier, level, rng, content);
   const item = rarityId ? randomItem(level, rng, content, /** @type {any} */ ({ classId, maxClassLevel: classLevel, rarityId, filled: new Set(wornSlots) })) : null;
-  return { gold: fameChestGold(tier, level), points: tier.points, materials, item };
+  return { gold: fameChestGold(tier, level), points: tier.points, materials, item, goods: rewardGoods({ level, pieces: tier.goods ?? 0, seed: `${seed}:fame-chest` }, content) };
 }

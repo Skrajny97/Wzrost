@@ -25,6 +25,7 @@ import { addCounts, materialDrops, materialsText, stackKey, trophiesAt } from '.
 import { areaDangers, encounterCombatants, expectedExploration, explorationPace, placeMaterialWeights } from './hunt.js';
 import { itemName, randomItem } from './items.js';
 import { portalArea } from './portals.js';
+import { rewardGoods, rewardGoodsEmpty, rewardGoodsText } from './reward-goods.js';
 import { lowLevelMultiplier, monsterXp } from './progression.js';
 import { zoneClock, zoneMidnight } from './quests.js';
 import { createRng } from './rng.js';
@@ -446,6 +447,60 @@ export const towerItemRarities = (floor, content) => stepAt(content.towers.loot.
  */
 export const towerItemRarity = (floor, rng, content) => rng.weighted(Object.entries(towerItemRarities(floor, content)), ([, weight]) => weight)[0];
 
+// The chance that a win on floor `floor` brings an item too (loot.items'
+// step of the floor; since 10.12.2026 it grows with the floor, the author:
+// „więcej powinno lecieć przedmiotów lepszych, bo jednak trochę za mało
+// leci, szczególnie na wyższych poziomach Wież”).
+/**
+ * @param {number} floor
+ * @param {Content} content
+ * @returns {number}
+ */
+export function towerItemChance(floor, content) {
+  /** @type {{ fromFloor: number, chance: number }[]} */
+  const steps = content.towers.loot.items;
+  return (steps.filter((step) => step.fromFloor <= floor).at(-1) ?? steps[0]).chance;
+}
+
+// The sure loot of an elite's, a champion's and several champions' floor
+// (loot.floorItems; the author, 10.12.2026: „Chodzi szczególnie o poziomy
+// elit i czempionów”): so many items of the character's class, each at
+// least of the data's `rarity` (`atLeast`), one more every full moreEvery
+// floors; null on a regular floor.
+/**
+ * @param {number} floor
+ * @param {Content} content
+ * @returns {{ count: number, atLeast: string } | null}
+ */
+export function towerFloorItems(floor, content) {
+  const { floorItems } = content.towers.loot;
+  const kind = towerKind(floor, content);
+  const sure = kind === 'regular' ? null : floorItems[kind];
+  return sure ? { count: sure.count + Math.floor(floor / floorItems.moreEvery), atLeast: sure.rarity } : null;
+}
+
+// The rarity weights of a sure item on floor `floor`: the floor's
+// (towerItemRarities), the rarities below `atLeast` giving their weight to
+// it, so the rarer ones keep their odds (1370–1375).
+/**
+ * @param {number} floor
+ * @param {string} atLeast
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function towerItemRaritiesFrom(floor, atLeast, content) {
+  const order = content.rarities.map((/** @type {{ id: string }} */ rarity) => rarity.id);
+  const least = order.indexOf(atLeast);
+  /** @type {Record<string, number>} */
+  const weights = { [atLeast]: 0 };
+  for (const [id, weight] of Object.entries(towerItemRarities(floor, content))) {
+    const key = order.indexOf(id) < least ? atLeast : id;
+    weights[key] = (weights[key] ?? 0) + weight;
+  }
+  if (weights[atLeast] <= 0) delete weights[atLeast];
+  return weights;
+}
+
 // The materials a win on floor `floor` brings for certain (the author:
 // "rzadkie łupy i materiały szczególnie legendarne i mityczne na
 // odpowiednich poziomach", and on 1.12.2026: „Za dużo też zewsząd leci
@@ -526,10 +581,13 @@ export function towerMaterialOdds(floor, enemies, content, rarities = towerMater
 // więcej"): the XP of one fight of an exploration of rewardMinutes, the
 // elite and the champions as regular creatures (the companions and the
 // other players take their shares of it as on an exploration), the gold of
-// towerGold, the materials of towerMaterials and, by loot.itemChance, an
+// towerGold, the materials of towerMaterials and, by towerItemChance, an
 // item of the character's class it can wear, of the character's level
 // (1395 A: "przedmioty z Wież mają poziom postaci, a nie piętra") and of a
-// rarity of towerItemRarities. A champion leaves its trophy (its
+// rarity of towerItemRarities. An elite's, a champion's and several
+// champions' floor leaves its sure items too (towerFloorItems), and every
+// win supplies of the professions (loot.goods pieces of rewardGoods, at the
+// character's level, at most the floor's; `goods`). A champion leaves its trophy (its
 // material) only at the first win of its floor in this tower
 // (`championTrophy`, the server knows; the author: 483 A), and then for
 // certain, else none, and only from the floor's level of trophiesFrom on
@@ -630,6 +688,9 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
   /** @type {Record<string, any>[]} */
   const items = [];
   let lootItem = null;
+  /** @type {Record<string, any>[]} */
+  const sureItems = [];
+  let goods = null;
   if (won) {
     let fightXp = 0;
     const trophyFrom = towerTrophyChampion(plan.encounter);
@@ -650,12 +711,26 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     const classItem = () =>
       randomItem(character.level, rng, content, /** @type {any} */ ({ classId: gearKey(character.classId, character.evolution, content), maxClassLevel: character.classLevel, rarityId: towerItemRarity(floor, rng, content), area: place }));
     // The loot's item drawn first, so the chest changes nothing else.
-    const lucky = rng.chance(weekChance(content.towers.loot.itemChance, week, 'items'));
+    const lucky = rng.chance(weekChance(towerItemChance(floor, content), week, 'items'));
     if (chest) items.push(classItem());
     if (lucky) {
       lootItem = classItem();
       items.push(lootItem);
     }
+    // The floor's sure loot and the supplies, each from its own seed, so
+    // they change nothing else.
+    const sure = towerFloorItems(floor, content);
+    if (sure) {
+      const sureRng = createRng(`${seed}:floor-items`);
+      const weights = Object.entries(towerItemRaritiesFrom(floor, sure.atLeast, content));
+      for (let index = 0; index < sure.count; index++) {
+        const rarityId = sureRng.weighted(weights, ([, weight]) => weight)[0];
+        const item = randomItem(character.level, sureRng, content, /** @type {any} */ ({ classId: gearKey(character.classId, character.evolution, content), maxClassLevel: character.classLevel, rarityId, area: place }));
+        sureItems.push(item);
+        items.push(item);
+      }
+    }
+    goods = rewardGoods({ level: Math.min(character.level, plan.level), pieces: content.towers.loot.goods[plan.kind] ?? 0, seed }, content);
   }
 
   const enemyList = enemies.map((/** @type {{ name: string, level: number }} */ enemy) => word(content, '{name} (poz. {level})', { name: enemy.name, level: enemy.level })).join(', ');
@@ -665,7 +740,8 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
   if (won) {
     lines.push(say(content.texts, 'victory', floor), word(content, '+{xp} XP, +{gold} złota.', { xp, gold }));
     if (Object.keys(materials).length > 0) lines.push(say(content.texts, 'materials', floor, { materials: materialsText(materials, content) }));
-    for (const item of items) lines.push(say(texts, item === lootItem ? 'loot' : 'chest', floor, { item: itemName(item, content) }));
+    for (const item of items) lines.push(say(texts, item === lootItem ? 'loot' : sureItems.includes(item) ? `${plan.kind}Item` : 'chest', floor, { item: itemName(item, content) }));
+    if (goods && !rewardGoodsEmpty(goods)) lines.push(say(texts, 'goods', floor, { goods: rewardGoodsText(goods, content) }));
   } else {
     lines.push(say(texts, 'defeat', floor, { target: player.name }));
   }
@@ -707,6 +783,8 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     keyFight: { index: 0 },
     potionsUsed: {},
     buffFights: {},
+    // The supplies of the win (rewardGoods), for the server to store.
+    ...(goods && !rewardGoodsEmpty(goods) && { goods }),
     // The week of the entry, for the report's line (weeks.js).
     ...(week && { week }),
     tower: {
@@ -718,6 +796,7 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
       champion: plan.encounter.champion ?? false,
       chest: won && chest,
       lootItem: lootItem !== null,
+      sureItems: sureItems.length,
       text: say(texts, won ? 'won' : 'lost', floor, { floor }),
     },
   };

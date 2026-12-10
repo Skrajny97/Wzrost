@@ -254,7 +254,9 @@ function portals(player, assumptions, content) {
 // (towerMaterials, rarer by the floor) from the fights of the hundred
 // floors from it (every kind of floor in turn, a boss's among them), the
 // champions' trophies of those floors, one a floor (towerTrophyChampion),
-// the chance of an item and the tower's chest on one floor in chestEvery.
+// the chance of an item (towerItemChance), the sure items of the elites'
+// and the champions' floors (towerFloorItems, 10.12.2026) and the tower's
+// chest on one floor in chestEvery.
 function towers(player, assumptions, content) {
   const source = empty();
   const rules = content.towers;
@@ -265,15 +267,19 @@ function towers(player, assumptions, content) {
   const cycle = rules.floors.bossEvery;
   const pieces = {};
   const trophies = {};
+  const sure = {};
   for (let floor = at; floor < at + cycle; floor++) {
     const plan = engine.towerFloor(floor, content);
+    const floorItems = engine.towerFloorItems(floor, content);
+    if (floorItems) addOdds(sure, shares(engine.towerItemRaritiesFrom(floor, floorItems.atLeast, content)), floorItems.count / cycle);
     addOdds(pieces, engine.towerMaterialOdds(floor, plan.encounter.members, content, table), 1 / cycle);
     const champion = engine.towerTrophyChampion(plan.encounter);
     if (champion && engine.trophiesAt(player.level, content)) addOdds(trophies, raisedOdds(content.materialsByMonster[champion].rarity, player.level, content), 1 / cycle);
   }
   addOdds(source.materials, pieces, wins * rules.loot.materials.pieces);
   addOdds(source.materials, trophies, wins);
-  addOdds(source.items, shares(engine.towerItemRarities(at, content)), wins * (rules.loot.itemChance + 1 / rules.chestEvery));
+  addOdds(source.items, shares(engine.towerItemRarities(at, content)), wins * (engine.towerItemChance(at, content) + 1 / rules.chestEvery));
+  addOdds(source.items, sure, wins);
   return { towers: source };
 }
 

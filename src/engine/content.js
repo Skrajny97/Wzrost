@@ -293,6 +293,9 @@ export function buildContent(raw) {
     dishesById: byId(raw.professions?.dishes ?? []),
     pantry: pantryOf(raw),
     pantryById: byId(pantryOf(raw)),
+    // The professions' goods in rewards: the Wieże's floors and the guild's
+    // chests (reward-goods.js).
+    rewardGoods: raw.professions?.rewardGoods,
     jewelcrafting: raw.professions?.jewelcrafting,
     minerals: raw.professions?.minerals ?? [],
     mineralsById: byId(raw.professions?.minerals ?? []),

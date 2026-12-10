@@ -285,6 +285,7 @@
   "faintForfeit": ["Po porażce nic z tej wyprawy nie zostaje: XP, złoto, zasoby, materiały i przedmioty przepadają."],
   "bagOverflow": ["Plecak był pełny ({capacity} miejsc). Złomiarz kupił najsłabsze przedmioty: {count} za {gold} złota."],
   "autoEquip": ["Założono od razu: {item} ({slot}), bo ten slot był pusty."],
+  "rewardGoodsLost": ["Plecak jest pełny, nie zmieściło się: {lost}."],
   "blessingFights": ["Błogosławieństwo Ołtarza Systemu ({blessing}) działało w walkach: {fights} z {all}."],
   "brotherhoodMaterials": ["{brotherhood}: +{value}% materiałów ze stworów."],
   "pushHuntTitle": ["Koniec wyprawy"],

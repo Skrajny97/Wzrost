@@ -3416,6 +3416,35 @@
         }
       }
     },
+    "rewardGoods": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["newest", "kinds"],
+      "description": "Zapasy w nagrodach Wież i skrzyń gildii (src/engine/reward-goods.js): rodzaje losowane wagą, z każdego jedno z newest najnowszych dóbr znanych na poziomie postaci, w liczbie count.",
+      "properties": {
+        "$comment": { "type": "string" },
+        "newest": { "type": "integer", "minimum": 1 },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "weight", "count"],
+            "properties": {
+              "kind": { "enum": ["herb", "fish", "crop", "dish", "potion"] },
+              "weight": { "type": "number", "exclusiveMinimum": 0 },
+              "count": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
     "texts": {
       "type": "object",
       "additionalProperties": false,

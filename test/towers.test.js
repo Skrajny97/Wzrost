@@ -35,6 +35,7 @@ import {
   towerFloor,
   towerGold,
   towerGroupFactor,
+  towerItemChance,
   towerItemRarities,
   towerKind,
   towerLand,
@@ -451,12 +452,14 @@ describe('an entry\'s fight', () => {
     assert.deepEqual([10, 20, 25, 30, 100].map((floor) => towerChestFloor(floor, content)), [true, true, false, true, true]);
     const none = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 10, seed: 'c' }, content);
     assert.equal(none.tower.won, true);
-    assert.equal(none.items.length, Number(none.tower.lootItem));
+    // An elite's floor: its sure item comes on top (10.12.2026).
+    assert.equal(none.tower.sureItems, 1);
+    assert.equal(none.items.length, Number(none.tower.lootItem) + none.tower.sureItems);
     assert.equal(none.tower.chest, false);
     const chest = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 10, seed: 'c', chest: true }, content);
     assert.equal(chest.tower.chest, true);
     assert.equal(chest.tower.lootItem, none.tower.lootItem);
-    assert.equal(chest.items.length, 1 + Number(chest.tower.lootItem));
+    assert.equal(chest.items.length, 1 + Number(chest.tower.lootItem) + chest.tower.sureItems);
     const [item] = chest.items;
     // The floor's creatures are of level 59, the item of the character's 200.
     assert.equal(towerLevel(10, content), 59);
@@ -563,7 +566,7 @@ describe('an entry\'s fight', () => {
       const won = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 20, seed: `łup${n}` }, content);
       if (!won.tower.won) continue;
       wins += 1;
-      assert.equal(won.items.length, Number(won.tower.lootItem));
+      assert.equal(won.items.length, Number(won.tower.lootItem) + won.tower.sureItems);
       if (won.tower.lootItem) {
         lucky += 1;
         const [item] = won.items;
@@ -573,7 +576,7 @@ describe('an entry\'s fight', () => {
       }
     }
     assert.ok(wins > 150, `${wins}`);
-    assert.ok(Math.abs(lucky / wins - rules.loot.itemChance) < 0.08, `${lucky / wins}`);
+    assert.ok(Math.abs(lucky / wins - towerItemChance(20, content)) < 0.08, `${lucky / wins}`);
   });
 
   test('a lost floor pays nothing and costs no XP', () => {
@@ -811,7 +814,7 @@ describe('the Wieże through the API', () => {
     for (let i = 0; i < 5 && !first?.tower.won; i++) first = (await enter('wspinacz', { tower: 'solo', floor: 10 })).data.report;
     assert.equal(first.tower.won, true, 'the floor is won');
     assert.equal(first.tower.chest, true);
-    assert.equal(first.items.length, 1 + Number(first.tower.lootItem));
+    assert.equal(first.items.length, 1 + Number(first.tower.lootItem) + first.tower.sureItems);
     const again = await enter('wspinacz', { tower: 'solo', floor: 10 });
     assert.equal(again.data.error.code, 'invalid_floor');
     assert.equal(again.data.error.message, 'Wejść można tylko na piętro 11.');

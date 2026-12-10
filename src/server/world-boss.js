@@ -34,6 +34,7 @@ import {
   materialsText,
   materialView,
   questPeriod,
+  rewardGoodsText,
   worldBossBand,
   worldBossBandOf,
   worldBossChest,
@@ -53,6 +54,7 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { companionsGoing } from './hunts.js';
 import { ApiError, json, readJson } from './http.js';
+import { goodsWrite } from './reward-goods.js';
 
 const DAY = 86400000;
 const rules = () => content().worldBosses;
@@ -285,6 +287,7 @@ export async function worldBossView(db, row, now) {
       size: chest.plan.tier.id,
       gold: chest.plan.gold,
       pieces: chest.plan.elite + chest.plan.champion + chest.plan.ordinary,
+      bundles: chest.plan.bundles,
       itemChance: chest.plan.itemChance,
       lastBlow: chest.plan.lastBlowItem ? { gold: chest.plan.lastBlowGold } : null,
       title: chest.place && chest.title_until > now ? { text: worldBossTitle(content().worldBossesById[chest.boss], row.appearance), place: chest.place, until: chest.title_until } : null,
@@ -437,6 +440,8 @@ export async function claimWorldBossChest(context) {
   }
   const found = Object.entries(contents.materials);
   const setMaterials = found.length > 0 ? `materials = json_set(materials, ${found.map(() => '?, COALESCE(json_extract(materials, ?), 0) + ?').join(', ')}), ` : '';
+  // The supplies (0.6.93): the potions after the items, as the bag has room.
+  const goods = goodsWrite(player, contents.goods, now, contents.items.length);
   await atomically(
     db,
     [
@@ -444,8 +449,8 @@ export async function claimWorldBossChest(context) {
       assertion(db, '(SELECT claimed_at IS NULL FROM world_boss_fighters WHERE week = ? AND character_id = ?)', [week, row.id]),
       db.prepare('UPDATE world_boss_fighters SET claimed_at = ? WHERE week = ? AND character_id = ?').bind(now, week, row.id),
       db
-        .prepare(`UPDATE characters SET gold = gold + ?, ${setMaterials}version = version + 1 WHERE id = ? AND version = ?`)
-        .bind(contents.gold, ...found.flatMap(([key, count]) => [path(key), path(key), count]), row.id, row.version),
+        .prepare(`UPDATE characters SET gold = gold + ?, ${setMaterials}version = version + 1${goods.sql} WHERE id = ? AND version = ?`)
+        .bind(contents.gold, ...found.flatMap(([key, count]) => [path(key), path(key), count]), ...goods.binds, row.id, row.version),
       ...contents.items.map((item) =>
         db
           .prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT ?, NULL, ?, ? WHERE EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)')
@@ -462,6 +467,7 @@ export async function claimWorldBossChest(context) {
     filled(rules().texts.gold, { gold: contents.gold }),
     ...contents.items.map((item) => itemName(item, content())),
     found.length > 0 && materialsText(contents.materials, content()),
+    goods.kept && rewardGoodsText(goods.kept, content()),
   ].filter(Boolean);
   return json({
     chest: {
@@ -472,7 +478,8 @@ export async function claimWorldBossChest(context) {
         const view = materialView(key, count, content());
         return { key, materialId: view.materialId, name: view.name, label: view.label, color: view.color, rarityName: view.rarityName, count };
       }),
-      text: filled(rules().texts.opened, { contents: words.join(', ') }),
+      goods: goods.list,
+      text: [filled(rules().texts.opened, { contents: words.join(', ') }), goods.lost].filter(Boolean).join(' '),
     },
     character: characterView(after, now),
     ...(await worldBossView(db, after.row, now)),

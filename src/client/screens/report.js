@@ -39,6 +39,7 @@ import { portalFightButtons } from '../portal-board.js';
 import { cropsReport, dishesReport, fishReport, herbsReport, itemsReport, jewelsReport, mineralsReport, potionsReport } from './professions.js';
 import { cultivationReport } from '../cultivation.js';
 import { keptSupplies } from '../hunt-supplies.js';
+import { rewardGoodsRow } from '../goods.js';
 import { huntManyButton, huntOnce, huntsLeftText, huntsOfKind, huntsRunning } from '../quick-hunts.js';
 
 // "skóra wilka ×2, rzadkie pióro kruka": what beaten creatures left.
@@ -664,6 +665,9 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     const summary = report.summary;
     const resources = state.content.resources.filter((resource) => summary.resources?.[resource.id] > 0);
     const materials = summary.materials ?? [];
+    // The supplies of a Wieża's floor (since 0.6.93: herbs, fish, crops,
+    // dishes, potions; reward-goods.js in the engine).
+    const goods = summary.goods ?? [];
     return h(
       'div',
       { class: 'report-tiles' },
@@ -719,6 +723,13 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
               ),
             ),
           ),
+        ),
+      goods.length > 0 &&
+        h(
+          'div',
+          { class: 'report-tile report-tile--wide' },
+          h('b', { class: 'report-tile-title', text: t('Zapasy') }),
+          h('span', { class: 'report-tile-row' }, rewardGoodsRow(goods, 'report-tile-material')),
         ),
     );
   }

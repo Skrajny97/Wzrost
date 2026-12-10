@@ -1219,6 +1219,17 @@
       "description": "Lśniąca, przejrzysta woda z Kwiatu paproci i Złotego korzenia. Działa sama: raz na wyprawę chroni przed porażką i postać wstaje z 50% HP."
     }
   ],
+  "rewardGoods": {
+    "$comment": "Zapasy w nagrodach (src/engine/reward-goods.js; autor 10.12.2026: „Wszędzie nagrodami są materiały ze stworów a mogłyby przecież być wszelkie inne przedmioty - zioła, mikstury, potrawy, ryby, plony”). Obok materiałów stworów piętra Wież i skrzynie gildii dają sztuki zapasów: każda sztuka to rodzaj (kinds) losowany wagą (weight), a z niego jedno z newest najnowszych dóbr, które postać zna na swoim poziomie (poziom dobra, jak w Profesjach), w liczbie z count (od, do). Zioła trafiają do ziół, ryby, plony i potrawy do Spiżarni, a mikstury do plecaka, gdzie zajmują miejsce: co się nie zmieści, przepada, i raport o tym mówi. Ile sztuk daje jaka nagroda, podają jej dane (towers.json loot.goods, guilds.json).",
+    "newest": 3,
+    "kinds": [
+      { "kind": "herb", "weight": 3, "count": [2, 4] },
+      { "kind": "fish", "weight": 2, "count": [2, 4] },
+      { "kind": "crop", "weight": 2, "count": [2, 4] },
+      { "kind": "dish", "weight": 2, "count": [1, 2] },
+      { "kind": "potion", "weight": 1, "count": [1, 2] }
+    ]
+  },
   "texts": {
     "report": [
       "Zagajnik szumi cicho, a w koszu przybywa ziół.",

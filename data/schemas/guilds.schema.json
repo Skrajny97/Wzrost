@@ -230,6 +230,11 @@
                 "description": "Sztuki materiałów zwykłych stworów krainy bestii, każda jak zostawiają je walki jednego z jej miejsc (landMaterial w src/engine/hunt.js).",
                 "type": "integer",
                 "minimum": 0
+              },
+              "goods": {
+                "description": "Paczki zapasów w skrzyni: zioła, ryby, plony, potrawy albo mikstury na poziomie postaci (professions.json rewardGoods, od 0.6.93).",
+                "type": "integer",
+                "minimum": 0
               }
             }
           }
@@ -2252,6 +2257,11 @@
                 "type": "integer",
                 "minimum": 0
               },
+              "goods": {
+                "description": "Paczki zapasów w skrzyni: zioła, ryby, plony, potrawy albo mikstury na poziomie postaci (professions.json rewardGoods, od 0.6.93).",
+                "type": "integer",
+                "minimum": 0
+              },
               "gold": {
                 "type": "object",
                 "additionalProperties": false,
@@ -2760,6 +2770,11 @@
         "materials": {
           "type": "integer",
           "minimum": 0
+        },
+        "goods": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Paczki zapasów w skrzyni (data/professions.json rewardGoods, od 0.6.93)."
         },
         "systemPoints": {
           "type": "integer",
@@ -4839,6 +4854,7 @@
                   "properties": { "rarity": { "type": "string", "minLength": 1 }, "count": { "type": "integer", "minimum": 1 } }
                 }
               },
+              "goods": { "description": "Paczki zapasów w skrzyni: zioła, ryby, plony, potrawy albo mikstury na poziomie postaci (professions.json rewardGoods, od 0.6.93).", "type": "integer", "minimum": 0 },
               "item": { "description": "champion: przedmiot na wagach przedmiotu czempiona; legendary: co najmniej legendarny.", "enum": ["champion", "legendary"] },
               "contents": { "$ref": "#/definitions/text" }
             }
