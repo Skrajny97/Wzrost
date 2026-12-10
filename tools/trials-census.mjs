@@ -64,7 +64,9 @@ const boards = new Map(
 );
 const done = await sql("SELECT id, guild_id, week, character_id, done_at FROM guild_trials WHERE state = 'done'");
 const chests = await sql('SELECT character_id, week, threshold, guild_id, claimed_at FROM guild_trial_chests ORDER BY week, claimed_at');
-const members = new Map((await sql('SELECT m.character_id, m.guild_id, c.level FROM guild_members m JOIN characters c ON c.id = m.character_id')).map((one) => [one.character_id, one]));
+const members = new Map(
+  (await sql('SELECT m.character_id, m.guild_id, m.role, m.joined_at, c.level, c.user_id FROM guild_members m JOIN characters c ON c.id = m.character_id')).map((one) => [one.character_id, one]),
+);
 
 // Each guild's finished trials of a week, by member.
 const finished = new Map();
@@ -159,3 +161,93 @@ for (const board of guilds) {
   console.log(`    co widzą członkowie: ${views.join(' | ')}`);
 }
 console.log(`\n  gildii z tablicą w tym tygodniu: ${guilds.length}, z progiem cofniętym przez dochodzących: ${lowered}`);
+
+// The week of the report's guild in time (a player's report, 10.12.2026:
+// threshold 2 "had just come" and showed "Odebrana" on every character of
+// theirs, though they say they never opened it; they stayed in the guild
+// all along): when each of the first thresholds was reached, and lost
+// again as members joined and raised it, the chests opened by the hour and
+// whether the bar had the threshold then, and the player's own characters'
+// trials and chests. Times on the quests' clock (Warsaw); no names or ids.
+const marked = guilds.find((board) => [...members.values()].some((one) => one.guild_id === board.guild_id && one.level === 275));
+if (marked) {
+  const key = `${marked.guild_id}|${thisWeek}`;
+  const [row] = await sql('SELECT counted, created_at FROM guild_trial_boards WHERE guild_id = ? AND week = ?', [marked.guild_id, thisWeek]);
+  const at = (time) => {
+    const one = parts(time);
+    return `${one.weekday} ${one.hour}:${String(new Date(time).getUTCMinutes()).padStart(2, '0')}`;
+  };
+  const share = (time) => (7 - Math.min(6, Math.max(0, weekday(time)))) / 7;
+  const counted = JSON.parse(row?.counted ?? '[]');
+  const joiners = counted.length >= marked.active ? counted.slice(marked.active) : [];
+  const joins = joiners.map((id) => {
+    const member = members.get(id);
+    return member?.guild_id === marked.guild_id && weekOf(member.joined_at) === thisWeek ? member.joined_at : null;
+  });
+  const known = joins.filter((time) => time !== null);
+  const knownShare = known.reduce((sum, time) => sum + share(time), 0);
+  console.log(`\n== Gildia z członkiem na poz. 275 w czasie (czas polski)`);
+  console.log(
+    `  tablica od ${row ? at(row.created_at) : '?'}, liczonych przy losowaniu ${marked.active}, dochodzących ${joiners.length}: udział ${Number(marked.joined ?? 0).toFixed(2)}, ze znanym czasem ${known.length} (${knownShare.toFixed(2)}), bez ${joiners.length - known.length}`,
+  );
+  const membersAt = (time) => marked.active + known.filter((one) => one <= time).reduce((sum, one) => sum + share(one), 0);
+  const times = [...(finished.get(key)?.values() ?? [])].flat().filter((time) => weekOf(time) === thisWeek);
+  const midnights = [];
+  for (let day = 1; day <= weekday(now); day++) {
+    let time = now - (weekday(now) - day) * 24 * 3600 * 1000;
+    while (weekday(time - 60_000) === day) time -= 60_000;
+    midnights.push(time);
+  }
+  const events = [...new Set([...times, ...known, ...midnights, now])].sort((a, b) => a - b);
+  const watch = [0, 1, 2];
+  const state = watch.map(() => false);
+  const changes = [];
+  const reachedAt = (index, time) => pointsAt(key, thisWeek, time) >= need(index, membersAt(time));
+  for (const time of events) {
+    for (const index of watch) {
+      const reached = reachedAt(index, time);
+      if (reached !== state[index]) {
+        state[index] = reached;
+        const cause = known.includes(time) ? ', dołączył członek' : midnights.includes(time) ? ', nowy dzień' : '';
+        changes.push(`    ${at(time)}  próg ${index + 1} ${reached ? 'osiągnięty' : 'COFNIĘTY'} (${pointsAt(key, thisWeek, time)}/${need(index, membersAt(time))}${cause})`);
+      }
+    }
+  }
+  console.log('  progi w czasie (punkty paska / potrzeba):');
+  for (const line of changes) console.log(line);
+  const opened = chests.filter((chest) => chest.guild_id === marked.guild_id && chest.week === thisWeek);
+  for (const index of watch) {
+    const mine = opened.filter((chest) => chest.threshold === index);
+    const hours = new Map();
+    for (const chest of mine) {
+      const one = parts(chest.claimed_at);
+      const hour = `${one.weekday} ${one.hour}`;
+      hours.set(hour, (hours.get(hour) ?? 0) + 1);
+    }
+    const unreached = mine.filter((chest) => !reachedAt(index, chest.claimed_at)).length;
+    console.log(`  próg ${index + 1}: otwarte ${mine.length}, w tym gdy według przeliczenia próg był nieosiągnięty ${unreached}; po godzinach: ${[...hours].map(([hour, count]) => `${hour} ×${count}`).join(', ')}`);
+  }
+  // The player of the report: the guild's member at level 275 (its leader
+  // first) and the other characters of the account.
+  const reporter = [...members.values()]
+    .filter((one) => one.guild_id === marked.guild_id && one.level === 275)
+    .sort((a, b) => (a.role === 'leader' ? 0 : 1) - (b.role === 'leader' ? 0 : 1))[0];
+  const own = await sql('SELECT id, level FROM characters WHERE user_id = ? ORDER BY level DESC, id', [reporter.user_id]);
+  console.log(`  konto gracza (poz. 275, ${reporter.role === 'leader' ? 'mistrz gildii' : reporter.role}): postaci ${own.length}`);
+  own.forEach((character, number) => {
+    const member = members.get(character.id);
+    const where = member?.guild_id === marked.guild_id ? `w tej gildii, dołączyła ${weekOf(member.joined_at) === thisWeek ? at(member.joined_at) : 'przed tym tygodniem'}` : member ? 'w innej gildii' : 'bez gildii';
+    const trials = done.filter((one) => one.character_id === character.id && one.week === thisWeek);
+    const here = trials.filter((one) => one.guild_id === marked.guild_id).map((one) => one.done_at).sort((a, b) => a - b);
+    const there = trials.length - here.length;
+    const own_ = chests
+      .filter((chest) => chest.character_id === character.id && chest.week === thisWeek)
+      .map((chest) => `próg ${chest.threshold + 1} ${at(chest.claimed_at)}${chest.guild_id === marked.guild_id ? '' : ' (inna gildia)'}${chest.guild_id === marked.guild_id && !reachedAt(chest.threshold, chest.claimed_at) ? ' [nieosiągnięty według przeliczenia]' : ''}`);
+    console.log(
+      `    postać ${number + 1}${character.level === 275 ? ' (poz. 275)' : ''}: ${where}; próby w tym tygodniu ${here.length}${here.length ? ` (pierwsza ${at(here[0])})` : ''}${there ? ` + ${there} w innej gildii` : ''}; skrzynie: ${own_.length ? own_.join(', ') : 'brak'}`,
+    );
+  });
+  const previousWeek = weekOf(new Date(`${thisWeek}T12:00:00Z`).getTime() - 3 * 24 * 3600 * 1000);
+  const last = chests.filter((chest) => own.some((character) => character.id === chest.character_id) && chest.week === previousWeek);
+  console.log(`  skrzynie konta z zeszłego tygodnia (${previousWeek}): ${last.map((chest) => `próg ${chest.threshold + 1} ${at(chest.claimed_at)}`).join(', ') || 'brak'}`);
+}
