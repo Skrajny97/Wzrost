@@ -1,5 +1,7 @@
 # How the live game's Arena goes, class by class and form by form
-# (tools/arena-census.mjs): run on a push of the check to the work branch,
+# (tools/arena-census.mjs), and its duels fought again by its characters as
+# they are now under variants of the rules (tools/arena-replay.mjs): run on
+# a push of either check to the work branch,
 # and again with "Re-run" (or the API's rerun) later. Only reads; prints
 # classes, forms, counts and shares, no names (the repository is public).
 name: Arena w liczbach
@@ -7,7 +9,7 @@ name: Arena w liczbach
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/arena-census.mjs, .github/workflows/arena-census.yml]
+    paths: [tools/arena-census.mjs, tools/arena-replay.mjs, .github/workflows/arena-census.yml]
   workflow_dispatch:
 
 permissions:
@@ -31,3 +33,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/arena-census.mjs
+      - name: Pojedynki od nowa, z wariantami
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/arena-replay.mjs

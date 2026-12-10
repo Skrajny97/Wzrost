@@ -1,0 +1,320 @@
+// The Arena's duels fought again by the characters of the Arena as they are
+// now, under the game's rules and under variants that strengthen the
+// Łucznik and its forms (1617, the author, 10.12.2026: „Wzmocnij Łucznika i
+// jego formy skoro tak przegrywa”; tools/arena-census.mjs found the live
+// Łucznik winning a third of its duels where the simulation's model wins two
+// thirds in the same pairs). Each character as the server reads it for a
+// duel (src/server/characters.js: engineCharacter, and the items it wears
+// remade for its gear as regearWorn does; wornNow in the engine leaves out
+// what is above its level), in the pairs of the duels fought since 0.6.74
+// (the characters as they are now, so not those fights themselves) and
+// against the 12 nearest by Arena Points (arena.rivals.pool, the pool its
+// rivals are drawn from), each pair from fixed seeds. Then what each class's
+// blow is made of, live and in the model of tools/difficulty-sim.mjs of the
+// same class, path and level: the weapon's part, the main stat's part and
+// the stat's multiplier, and its HP and defences.
+// The repository is public: it prints only classes, forms, counts, shares
+// and averages of groups of at least 3 characters, nothing of a player.
+// Run by .github/workflows/arena-census.yml, or by hand with the variables.
+//
+//   node tools/arena-replay.mjs
+
+import { loadData } from './validate-data.mjs';
+import { GEAR_SETS, playerOf } from './difficulty-sim.mjs';
+import * as engine from '../src/engine/index.js';
+
+const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
+const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+if (!token || !account) {
+  console.log('no Cloudflare token or account');
+  process.exit(1);
+}
+const clean = (text) => String(text ?? '').replace(/[^\s@]+@[^\s@]+/g, '[e-mail]').replace(/\d{6,}/g, '[number]').slice(0, 600);
+const cf = async (path, init = {}) => {
+  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+  });
+  return { status: response.status, answer: await response.json().catch(() => null) };
+};
+const found = await cf('/d1/database?name=wzrost');
+const base = (found.answer?.result ?? []).find((one) => one.name === 'wzrost');
+if (!base) {
+  console.log(`database not found: ${found.status} ${clean(JSON.stringify(found.answer?.errors ?? []))}`);
+  process.exit(1);
+}
+const sql = async (text, params = []) => {
+  const read = await cf(`/d1/database/${base.uuid}/query`, { method: 'POST', body: JSON.stringify({ sql: text, params }) });
+  if (read.status !== 200) {
+    console.log(`  error ${read.status}: ${clean(JSON.stringify(read.answer?.errors ?? []))}`);
+    process.exit(1);
+  }
+  return read.answer?.result?.[0]?.results ?? [];
+};
+
+const raw = loadData();
+const content = engine.buildContent(raw);
+const className = Object.fromEntries(content.classes.map((one) => [one.id, one.name]));
+const formName = Object.fromEntries(content.evolutions.map((one) => [one.id, one.name]));
+const classOrder = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
+const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${className[classId] ?? classId})` : `${className[classId] ?? classId}, bez ewolucji`);
+const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
+
+// The variants: each a change of a copy of the game's data.
+const archerOf = (data) => data.classes.find((one) => one.id === 'archer');
+const formOf = (data, id) => data.evolutions.evolutions.find((one) => one.id === id);
+const scaleCurve = (cls, times) => {
+  cls.statDamage = cls.statDamage.map(([level, value]) => [level, Math.round(value * times * 10000) / 10000]);
+};
+const VARIANTS = [
+  ['gra teraz', () => {}],
+  ['statDamage Łucznika ×1,2', (data) => scaleCurve(archerOf(data), 1.2)],
+  ['statDamage Łucznika ×1,4', (data) => scaleCurve(archerOf(data), 1.4)],
+  ['statDamage Łucznika ×1,6', (data) => scaleCurve(archerOf(data), 1.6)],
+  [
+    'HP Łucznika za poziom klasy 4 → 6',
+    (data) => {
+      archerOf(data).perClassLevel.hp = 6;
+    },
+  ],
+  [
+    'statDamage ×1,3 i HP 4 → 5',
+    (data) => {
+      scaleCurve(archerOf(data), 1.3);
+      archerOf(data).perClassLevel.hp = 5;
+    },
+  ],
+  [
+    'linia Strzelca Burzy: statDamage 0,86 → 1,1',
+    (data) => {
+      formOf(data, 'storm-archer').statDamage = 1.1;
+    },
+  ],
+].map(([name, change]) => {
+  const data = structuredClone(raw);
+  change(data);
+  return { name, content: engine.buildContent(data) };
+});
+
+// The characters of the Arena, as engineCharacter makes them (their
+// Rdzeń's Artefakty and gem as where the Labirynt is on, as in the game),
+// and the items they wear, as regearWorn remakes them.
+const statPoints = (stored) => Object.fromEntries(Object.entries(stored ?? {}).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
+const parse = (text, fallback) => {
+  try {
+    return JSON.parse(text ?? '') ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+const coreOf = (text) => {
+  const stored = parse(text, {});
+  const absorbed = (Array.isArray(stored.absorbed) ? stored.absorbed : []).filter((artifact) => engine.knownArtifact(artifact, content));
+  return absorbed.length > 0 ? { absorbed, gem: typeof stored.gem === 'string' ? stored.gem : null } : null;
+};
+const rows = await sql(
+  `SELECT c.id, c.user_id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.appearance, c.skin,
+     c.skills, c.evolution, c.professions, c.core, r.rating
+   FROM arena_ratings r JOIN characters c ON c.id = r.character_id`,
+);
+const fighters = new Map();
+for (const row of rows) {
+  const core = coreOf(row.core);
+  fighters.set(row.id, {
+    user: row.user_id,
+    rating: row.rating,
+    character: {
+      classId: row.class_id,
+      level: row.level,
+      xp: row.xp,
+      classLevel: row.class_level,
+      classXp: row.class_xp,
+      points: statPoints(parse(row.points, {})),
+      bonusPoints: row.bonus_points ?? 0,
+      position: row.position,
+      appearance: row.appearance,
+      skin: row.skin ?? content.defaultSkin,
+      skills: parse(row.skills, {}),
+      evolution: row.evolution ?? null,
+      professions: parse(row.professions, {}),
+      ...(core && { core }),
+    },
+    equipped: [],
+  });
+}
+const ids = [...fighters.keys()];
+for (let start = 0; start < ids.length; start += 50) {
+  const batch = ids.slice(start, start + 50);
+  const worn = await sql(`SELECT character_id AS c, id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${batch.map(() => '?').join(', ')})`, batch);
+  for (const item of worn) {
+    const fighter = fighters.get(item.c);
+    const data = parse(item.data, null);
+    if (!fighter || !data) continue;
+    const key = engine.gearKey(fighter.character.classId, fighter.character.evolution, content);
+    fighter.equipped.push({ id: item.id, equippedSlot: item.slot, ...(engine.regearItem(data, key, content) ?? data) });
+  }
+}
+const wearing = [...fighters.values()].filter((fighter) => fighter.equipped.length > 0).length;
+console.log(`\n=== Pojedynki od nowa: ${fighters.size} postaci Areny (${wearing} w czymś), takich jak teraz ===`);
+if (fighters.size === 0) process.exit(0);
+
+// The pairs: those of the duels since 0.6.74, and each character against
+// the 12 nearest by Arena Points of other accounts.
+const SINCE = '2026-12-09T10:34:37Z';
+const fought = (await sql('SELECT attacker_id AS a, defender_id AS d FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL', [Date.parse(SINCE)])).filter(
+  (pair) => fighters.has(pair.a) && fighters.has(pair.d),
+);
+const POOL = content.settlement.arena.rivals.pool;
+const nearest = [];
+for (const [id, fighter] of fighters) {
+  const rivals = [...fighters]
+    .filter(([other, one]) => other !== id && one.user !== fighter.user)
+    .sort(([a, one], [b, two]) => Math.abs(one.rating - fighter.rating) - Math.abs(two.rating - fighter.rating) || a - b)
+    .slice(0, POOL);
+  for (const [other] of rivals) nearest.push({ a: id, d: other });
+}
+const SETS = [
+  ['pary z pojedynków od 0.6.74', fought, 6],
+  [`każdy z ${POOL} najbliższymi w Punktach Areny`, nearest, 2],
+];
+console.log(`${fought.length} par z pojedynków od 0.6.74 (po 6 walk) i ${nearest.length} par z najbliższymi w Punktach Areny (po 2 walki)`);
+
+const formKey = (character) => `${character.classId}|${character.evolution ?? ''}`;
+const bucketOf = (share) => (share < 0.3 ? 'poniżej 30%' : share < 0.5 ? '30–50%' : share < 0.7 ? '50–70%' : '70% i więcej');
+for (const variant of VARIANTS) {
+  console.log(`\n--- ${variant.name} ---`);
+  const perCharacter = new Map();
+  for (const [label, pairs, seeds] of SETS) {
+    const tally = new Map();
+    const add = (key, score) => {
+      const one = tally.get(key) ?? { n: 0, score: 0 };
+      one.n += 1;
+      one.score += score;
+      tally.set(key, one);
+    };
+    for (const [index, pair] of pairs.entries()) {
+      const attacker = fighters.get(pair.a);
+      const defender = fighters.get(pair.d);
+      for (let seed = 0; seed < seeds; seed++) {
+        const duel = engine.arenaDuel({ attacker: { ...attacker, name: 'a' }, defender: { ...defender, name: 'd' }, seed: `replay:${index}:${seed}` }, variant.content, { record: false });
+        const score = duel.result === 'win' ? 1 : duel.result === 'draw' ? 0.5 : 0;
+        for (const [fighter, rival, mine] of [
+          [attacker, defender, score],
+          [defender, attacker, 1 - score],
+        ]) {
+          add(fighter.character.classId, mine);
+          add(formKey(fighter.character), mine);
+          add(`${fighter.character.classId}>${rival.character.classId}`, mine);
+          const own = perCharacter.get(fighter) ?? { n: 0, score: 0 };
+          own.n += 1;
+          own.score += mine;
+          perCharacter.set(fighter, own);
+        }
+      }
+    }
+    const share = (key) => (tally.has(key) ? `${pct(tally.get(key).score, tally.get(key).n)} (${tally.get(key).n})` : '-');
+    console.log(`${label}: ${classOrder.map((id) => `${className[id]} ${share(id)}`).join(', ')}`);
+    console.log(`  Łucznik przeciw: ${classOrder.map((id) => `${className[id]} ${share(`archer>${id}`)}`).join(', ')}`);
+    const forms = [...tally].filter(([key, one]) => key.startsWith('archer|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
+    console.log(`  formy Łucznika: ${forms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
+    if (variant === VARIANTS[0]) {
+      const others = [...tally].filter(([key, one]) => key.includes('|') && !key.startsWith('archer|') && one.n >= 40).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
+      console.log(`  inne formy (od 40 walk): ${others.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)}`).join(', ')}`);
+    }
+  }
+  // How many characters of each class win how often, both sets together.
+  for (const id of classOrder) {
+    const buckets = new Map();
+    for (const [fighter, one] of perCharacter) {
+      if (fighter.character.classId !== id) continue;
+      const bucket = bucketOf(one.score / one.n);
+      buckets.set(bucket, (buckets.get(bucket) ?? 0) + 1);
+    }
+    const listed = ['poniżej 30%', '30–50%', '50–70%', '70% i więcej'].map((bucket) => `${bucket}: ${buckets.get(bucket) ?? 0}`).join(', ');
+    console.log(`  postacie klasy ${className[id]} według wygranych: ${listed}`);
+  }
+}
+
+// What each class's blow is made of, live and in the model of the same
+// class, path and level (tools/difficulty-sim.mjs's realistic players,
+// GEAR_SETS of them): the weapon's part of the blow base and the main stat's
+// (balance.combat.statDamage), the stat's multiplier (damageScale), the
+// average blow before skills, crits and traits, and HP and defences.
+const pathOf = new Map();
+for (const cls of content.classes) {
+  content.skills
+    .filter((skill) => skill.classId === cls.id)
+    .forEach((skill, index) => {
+      for (let form = content.evolutions.find((one) => one.classId === cls.id && !one.from && one.path === skill.id); form; form = engine.nextFormOf(form, content)) {
+        pathOf.set(`${cls.id}|${form.id}`, index === 0 ? null : skill.id);
+      }
+    });
+}
+const models = new Map();
+const modelOf = (character) => {
+  const path = pathOf.get(formKey(character)) ?? null;
+  const key = `${character.classId}:${character.level}:${path}`;
+  if (!models.has(key)) models.set(key, Array.from({ length: GEAR_SETS }, (_, set) => playerOf('realistic', character.classId, character.level, content, set, path)));
+  return models.get(key);
+};
+const PARTS = [
+  ['hp', 'HP'],
+  ['weapon', 'część broni'],
+  ['stat', 'część statystyki'],
+  ['mainStat', 'statystyka główna'],
+  ['scale', 'mnożnik statystyki'],
+  ['blow', 'cios'],
+  ['armor', 'pancerz'],
+  ['resist', 'odp. na magię'],
+  ['dodge', 'unik'],
+  ['crit', 'kryt.'],
+  ['speed', 'szybkość'],
+];
+const partsOf = ({ character, equipped }) => {
+  const one = engine.playerCombatant({ character, equipped, name: 'x' }, content);
+  const key = engine.gearKey(character.classId, character.evolution, content);
+  const weaponItem = engine.wornNow(equipped, character, content).find((item) => item.slot === 'weapon');
+  const held = weaponItem ? engine.upgradedItem(weaponItem, content).damage : null;
+  const share = engine.statDamageShare(character.level, content.balance);
+  const perPoint = engine.statDamagePerPoint(character.level, content.classesById[character.classId]?.statDamage) * engine.statDamageOf(key, content);
+  return {
+    hp: one.maxHp,
+    weapon: held ? (1 - share) * ((held.min + held.max) / 2) : 0,
+    stat: share * (one.scalingValue ?? 0) * perPoint,
+    mainStat: one.scalingValue ?? 0,
+    scale: one.damageScale,
+    blow: ((one.weapon.min + one.weapon.max) / 2) * one.damageScale,
+    armor: one.armor,
+    resist: one.magicResist,
+    dodge: one.dodgeRating,
+    crit: one.critRating,
+    speed: one.speed,
+  };
+};
+const groups = new Map();
+for (const fighter of fighters.values()) {
+  const live = partsOf(fighter);
+  const model = modelOf(fighter.character).map(partsOf);
+  for (const key of [fighter.character.classId, formKey(fighter.character)]) {
+    const group = groups.get(key) ?? { n: 0, level: 0, live: {}, model: {} };
+    group.n += 1;
+    group.level += fighter.character.level;
+    for (const [part] of PARTS) {
+      group.live[part] = (group.live[part] ?? 0) + live[part];
+      group.model[part] = (group.model[part] ?? 0) + model.reduce((sum, one) => sum + one[part], 0) / model.length;
+    }
+    groups.set(key, group);
+  }
+}
+const round = (value) => (Math.abs(value) >= 100 ? Math.round(value) : Math.abs(value) >= 10 ? value.toFixed(1) : value.toFixed(2));
+const describe = (group) =>
+  PARTS.map(([part, name]) => `${name} ${round(group.live[part] / group.n)} (model ${round(group.model[part] / group.n)}, ×${group.model[part] > 0 ? (group.live[part] / group.model[part]).toFixed(2) : '-'})`).join('; ');
+console.log('\n=== Z czego jest cios: postacie Areny teraz a model tej samej klasy, ścieżki i poziomu (średnie) ===');
+for (const id of classOrder) {
+  const group = groups.get(id);
+  if (group && group.n >= 3) console.log(`  ${className[id]} (${group.n} postaci, średni poziom ${Math.round(group.level / group.n)}): ${describe(group)}`);
+}
+console.log('Formy Łucznika (od 3 postaci):');
+for (const [key, group] of groups) {
+  if (key.startsWith('archer|') && group.n >= 3) console.log(`  ${nameOf(...key.split('|'))} (${group.n}): ${describe(group)}`);
+}
