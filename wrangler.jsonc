@@ -184,7 +184,15 @@
     // 0.6.88 it is empty: for everyone.
     "PAYMENTS_WEB_FOR": "",
     // Autopay's gateway: the real one in the game.
-    "AUTOPAY_HOST": "https://pay.autopay.eu"
+    "AUTOPAY_HOST": "https://pay.autopay.eu",
+    // The draw on the game's Discord server (src/server/discord.js): the
+    // public key of the game's Discord application, which signs the clicks
+    // of its button (public, from the Developer Portal). Its bot's token,
+    // DISCORD_BOT_TOKEN, is a Worker secret the deploy workflow sets from the
+    // GitHub secret the author adds. Only the game's Worker: the test
+    // version would post the same draws again in the same channel. While
+    // either is empty, the bot does nothing.
+    "DISCORD_PUBLIC_KEY": ""
   },
   // Cloudflare Email Service: the mail with the link that confirms an
   // account's e-mail (src/server/email.js), from the insightrpg.com domain

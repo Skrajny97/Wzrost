@@ -173,6 +173,44 @@
           "properties": {
             "join": { "type": "string", "minLength": 1 }
           }
+        },
+        "draw": {
+          "description": "Losowanie na Discordzie (src/server/discord.js): nagrody dnia i tygodnia w Punktach Czasu, godzina losowania czasu polskiego, ważność linku do połączenia kont w minutach, nazwa kanału, odmiana Punktów Czasu i słowa bota.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["daily", "weekly", "hour", "linkMinutes", "channel", "timePointForms", "texts"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "daily": { "type": "integer", "minimum": 1 },
+            "weekly": { "type": "integer", "minimum": 1 },
+            "hour": { "type": "integer", "minimum": 0, "maximum": 23 },
+            "linkMinutes": { "type": "integer", "minimum": 1, "maximum": 1440 },
+            "channel": { "type": "string", "pattern": "^[a-z0-9ąćęłńóśźż_-]+$" },
+            "timePointForms": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 3, "maxItems": 3 },
+            "texts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["post", "weekly", "weeklyToday", "button", "ended", "nobody", "result", "resultWeekly", "joined", "already", "unlinked", "connect", "closed", "broken", "announce", "announceWeekly"],
+              "properties": {
+                "post": { "type": "string", "minLength": 1, "maxLength": 900 },
+                "weekly": { "type": "string", "minLength": 1, "maxLength": 300 },
+                "weeklyToday": { "type": "string", "minLength": 1, "maxLength": 300 },
+                "button": { "type": "string", "minLength": 1, "maxLength": 80 },
+                "ended": { "type": "string", "minLength": 1, "maxLength": 600 },
+                "nobody": { "type": "string", "minLength": 1, "maxLength": 300 },
+                "result": { "type": "string", "minLength": 1, "maxLength": 600 },
+                "resultWeekly": { "type": "string", "minLength": 1, "maxLength": 300 },
+                "joined": { "type": "string", "minLength": 1, "maxLength": 1000 },
+                "already": { "type": "string", "minLength": 1, "maxLength": 1000 },
+                "unlinked": { "type": "string", "minLength": 1, "maxLength": 1000 },
+                "connect": { "type": "string", "minLength": 1, "maxLength": 80 },
+                "closed": { "type": "string", "minLength": 1, "maxLength": 1000 },
+                "broken": { "type": "string", "minLength": 1, "maxLength": 1000 },
+                "announce": { "type": "string", "minLength": 1 },
+                "announceWeekly": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
         }
       }
     },

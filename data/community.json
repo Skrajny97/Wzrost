@@ -115,6 +115,33 @@
     "invite": "https://discord.gg/K5tueUDhd2",
     "texts": {
       "join": "Dołącz do serwera Discord"
+    },
+    "draw": {
+      "$comment": "Losowanie na serwerze Discord (autor, 10.12.2026: „codzienne losowanie, które będzie powodowało, że wygrany gracz w grze dostanie raz dziennie 60 Punktów Czasu, a raz tygodniowo to losowanie dawałoby 300 Punktów Czasu”, „chodzi by on to klikał na discordzie to biorę udział poprzez jakiegoś bota”; src/server/discord.js, src/engine/discord-draw.js). Bot gry codziennie wystawia na kanale channel (pierwszym kanale tekstowym serwera, którego nazwa to zawiera) wiadomość z przyciskiem; każdy, kto go kliknie, bierze udział raz dziennie. Losowanie dnia kończy się o godzinie hour czasu polskiego (quests.timeZone): kto wygra, dostaje daily Punktów Czasu dla postaci, którą gra na koncie połączonym z kontem Discord. W niedzielę po nim idzie losowanie tygodnia o weekly Punktów Czasu: każdy dzień udziału od poniedziałku to jeden los. Kto kliknie bez połączonego konta, dostaje od bota link do gry ważny linkMinutes minut; jego udział liczy się, jeśli połączy konto przed losowaniem. texts: słowa bota na Discordzie, w zwykłej wiadomości po polsku i po angielsku (post: wiadomość z przyciskiem, weekly albo weeklyToday w niedzielę, button: przycisk; ended albo nobody: ta sama wiadomość po losowaniu, już bez przycisku; result i w niedzielę resultWeekly: nowa wiadomość ze zwycięzcą, który dostaje od Discorda powiadomienie), w odpowiedziach widocznych tylko dla klikającego, w jego języku Discorda (joined, already, unlinked z przyciskiem connect, closed, broken), i linijki [ SYSTEM ] na czacie gry o zwycięzcy (announce, announceWeekly). {points}: nagroda z odmianą (timePointForms), {time} i {relative}: godzina i czas do losowania, {date}: dzień losowania (Discord pokazuje je w czasie i języku czytającego), {winner}: zwycięzca (oznaczenie na Discordzie), {name}: imię postaci, {count}: ilu wzięło udział, {minutes}: ważność linku.",
+      "daily": 60,
+      "weekly": 300,
+      "hour": 20,
+      "linkMinutes": 30,
+      "channel": "losowanie",
+      "timePointForms": ["Punkt Czasu", "Punkty Czasu", "Punktów Czasu"],
+      "texts": {
+        "post": "🎲 **Codzienne losowanie**\nZa wygraną zgarniesz **{points}** w Insight. Kliknij „Biorę udział”, a System wylosuje zwycięzcę o {time} ({relative}).\nNagroda trafi do postaci, którą grasz na swoim koncie. Za pierwszym razem połączysz jeszcze konto Discord z kontem w grze.",
+        "weekly": "🏆 W niedzielę losujemy też **{points}**: każdy dzień udziału w tygodniu to jeden los.",
+        "weeklyToday": "🏆 Dziś losujemy też **{points}** wśród wszystkich z tego tygodnia: każdy dzień udziału to jeden los.",
+        "button": "Biorę udział · Join",
+        "ended": "🎲 **Codzienne losowanie z {date}**\nLosowanie zakończone. Wzięło udział: {count}. Zwycięzcę znajdziesz w wiadomości niżej.",
+        "nobody": "🎲 **Codzienne losowanie z {date}**\nTym razem nikt nie wziął udziału.",
+        "result": "🎉 Wygrywa {winner} i zgarnia **{points}**! Gratulacje, nagroda jest już w grze.",
+        "resultWeekly": "🏆 Losowanie tygodnia: wygrywa {winner} i zgarnia **{points}**!",
+        "joined": "Bierzesz udział! System wylosuje zwycięzcę o {time} ({relative}). Nagroda trafi do postaci, którą grasz na swoim koncie.",
+        "already": "Już bierzesz udział w tym losowaniu. System wylosuje zwycięzcę o {time} ({relative}).",
+        "unlinked": "Zapisano Cię! Zostało jedno: połącz konto Discord z kontem w Insight, żeby nagroda mogła trafić do Twojej postaci. Kliknij „Połącz z Insight”, zaloguj się w grze i potwierdź. Zrób to przed losowaniem o {time}, a link działa przez {minutes} minut.",
+        "connect": "Połącz z Insight",
+        "closed": "To losowanie już się zakończyło. Kliknij „Biorę udział” w najnowszej wiadomości.",
+        "broken": "Coś poszło nie tak. Spróbuj za chwilę jeszcze raz.",
+        "announce": "Losowanie na Discordzie [wygrała|wygrał] {name}: {points}.",
+        "announceWeekly": "Losowanie tygodnia na Discordzie [wygrała|wygrał] {name}: {points}."
+      }
     }
   },
   "social": {

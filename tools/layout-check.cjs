@@ -568,6 +568,10 @@ async function main() {
   sql(`UPDATE characters SET winter = '${JSON.stringify({ decorations: ['podlaznniczka', 'snopek'], off: ['snopek'], lookEarned: true })}' WHERE name = '${name}'`);
   // Gold in billions in the account's Skrzynia Konta (19.11.2026).
   sql(`UPDATE users SET chest_gold = 9876543210 WHERE login = '${login}'`);
+  // A Discord account linked for the draws, of the longest name Discord
+  // allows, 32 characters without a space, for its row in the Ustawienia
+  // (10.12.2026). The same Discord account as on the run before, moved over.
+  sql(`INSERT OR REPLACE INTO discord_links (discord_id, user_id, name, linked_at) SELECT '400000000000000099', id, 'Bardzo_dlugie_imie_na_Discordzie', ${Date.now()} FROM users WHERE login = '${login}'`);
   // A "Co nowego?" entry with a long address, the newest (the author,
   // 14.11.2026: the testers' link went out of the frame).
   const longLink = 'https://play.google.com/apps/testing/com.insightrpg.app?sprawdzenie-ukladu-bardzo-dlugi-adres-bez-spacji=1';

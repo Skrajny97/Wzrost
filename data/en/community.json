@@ -92,6 +92,28 @@
   "discord": {
     "texts": {
       "join": "Join the Discord server"
+    },
+    "draw": {
+      "channel": "losowanie",
+      "timePointForms": ["Time Point", "Time Points", "Time Points"],
+      "texts": {
+        "post": "🎲 **Daily draw**\nThe winner gets **{points}** in Insight. Click “Join” and the System draws the winner at {time} ({relative}).\nThe prize goes to the character you play on your account. The first time, you'll also link your Discord account to your game account.",
+        "weekly": "🏆 On Sundays we also draw **{points}**: each day you join during the week is one ticket.",
+        "weeklyToday": "🏆 Today we also draw **{points}** among everyone who joined this week: each day you joined is one ticket.",
+        "button": "Biorę udział · Join",
+        "ended": "🎲 **Daily draw of {date}**\nThe draw is over. Players taking part: {count}. The winner is in the message below.",
+        "nobody": "🎲 **Daily draw of {date}**\nNobody took part this time.",
+        "result": "🎉 {winner} wins **{points}**! Congratulations, the prize is already in the game.",
+        "resultWeekly": "🏆 Weekly draw: {winner} wins **{points}**!",
+        "joined": "You're in! The System draws the winner at {time} ({relative}). The prize goes to the character you play on your account.",
+        "already": "You're already in this draw. The System draws the winner at {time} ({relative}).",
+        "unlinked": "You're signed up! One more step: link your Discord account to your Insight account so the prize can reach your character. Click “Link to Insight”, log in to the game and confirm. Do it before the draw at {time}; the link works for {minutes} minutes.",
+        "connect": "Link to Insight",
+        "closed": "This draw is over. Click “Join” in the newest message.",
+        "broken": "Something went wrong. Please try again in a moment.",
+        "announce": "{name} won the Discord draw: {points}.",
+        "announceWeekly": "{name} won the weekly Discord draw: {points}."
+      }
     }
   },
   "social": {

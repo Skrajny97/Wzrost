@@ -2064,6 +2064,10 @@
     "0.6.96": {
       "title": "Version 0.6.96",
       "body": "- The pink corners around an item in your bag now show only when the item is better than what your companion wears. When your companion wears something better, there are no corners.\n- The item's card still says which companions can wear it: “Can wear it:” with their names, which lead to the companion's page."
+    },
+    "0.6.97": {
+      "title": "Version 0.6.97",
+      "body": "- The game's Discord has a daily draw. Click “Join” under the bot's message in the draw channel. Every day at 20:00 Polish time the bot draws a winner, who gets 60 Time Points, and on Sunday also the week's winner, who gets 300 Time Points. In the week's draw each day you take part is one ticket.\n- The first time, the bot gives you a link to the game that links your Discord account with your game account. The prize goes to the character you play. You can unlink it in the Settings, where you'll also find the link to the Discord.\n- The Privacy Policy from 10 December 2026 says what data we keep for the draws on Discord.\n- The narrator reads the cards of the Quick Hunt, the Portals and the Community."
     }
   }
 }

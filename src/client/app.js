@@ -77,7 +77,7 @@ import { call, filledForCollector, handleSessionLost, isUnlocked, loadContent, o
 import { offerPointsReset, openEvolutionTests } from './evolution.js';
 import { accountNameRow } from './account-name.js';
 import { giftCodeRow } from './gift-code.js';
-import { discordRow } from './discord.js';
+import { discordLinkRow, discordRow, offerDiscordLink, takeDiscordLink } from './discord.js';
 import { socialRows } from './social.js';
 import { closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
@@ -246,6 +246,9 @@ async function start() {
   const googleResult = takeGoogleResult();
   // A player's link (Poleć grę): its code kept for the sign-up.
   takeReferral();
+  // The link the game's bot gives on Discord: kept until the account signed
+  // in answers it (discord.js).
+  takeDiscordLink();
   // An account made with Google from such a link has it.
   if (googleResult === 'created') forgetReferral();
   // The version this page runs, to notice a newer one later, and the page's
@@ -484,6 +487,8 @@ function openGame() {
     offerStreak();
     // Szczodre Gody's calendar after it, in its days (1044).
     offerWinter();
+    // The link from the game's bot on Discord, once (discord.js).
+    offerDiscordLink();
     // A minute with the game on the screen (993 A, play-time.js).
     watchPlayTime();
   }, 1000);
@@ -1134,8 +1139,10 @@ function openSettings() {
       // „Zimowy wygląd”, once earned by all the windows of Szczodre Gody.
       winterLookRow(),
       googleRow(),
-      // The game's Discord server, by its invite link (discord.js).
+      // The game's Discord server, by its invite link, and the Discord
+      // account linked for its draws (discord.js).
       discordRow(),
+      discordLinkRow(),
       // The game's Facebook, TikTok and Wattpad, right below (social.js).
       socialRows(),
       musicRows(),

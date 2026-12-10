@@ -9,6 +9,7 @@ import { englishOn } from './features.js';
 import { cardRemoval } from './cards.js';
 import { duelRemoval } from './card-duel.js';
 import { detachedRows } from './characters.js';
+import { linkedDiscord } from './discord.js';
 import { marketRemoval } from './market.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
@@ -142,7 +143,7 @@ export async function register({ request, env, now }) {
     emailSent = false;
   }
   const user = userView({ login, email, created_at: now, google_sub: null, email_confirmed_at: null, email_required: 1, skip_tutorials: 0, language: chosenLanguage, has_password: 1 });
-  return json({ user: { ...user, testMode: testModeFor(env, login), tutorialTests: tutorialTestsFor(env, login), author: false }, emailSent }, 201, {
+  return json({ user: { ...user, testMode: testModeFor(env, login), tutorialTests: tutorialTestsFor(env, login), author: false, discord: null }, emailSent }, 201, {
     'Set-Cookie': sessionCookie(session.token, session.expiresAt, now),
   });
 }
@@ -213,6 +214,7 @@ export async function login({ request, env, now }) {
         testMode: testModeFor(env, user.login),
         tutorialTests: tutorialTestsFor(env, user.login),
         author: isAuthor(env, { login: user.login, google: user.google_sub !== null }),
+        discord: await linkedDiscord(db, user.id),
       },
     },
     200,
@@ -296,13 +298,18 @@ async function removeAccount(db, session, now) {
     db
       .prepare('UPDATE purchases SET user_id = -user_id, character_id = CASE WHEN character_id > 0 THEN -character_id ELSE character_id END WHERE user_id = ?')
       .bind(id),
-    // The Loteria draws its characters won, detached the same way.
+    // The Loteria's draws and the Discord draws its characters won, detached
+    // the same way.
     ...detachedRows(db, `IN (${characters})`, [id]),
     // Its referrals both ways (referrals.js).
     ...referralRemoval(db, id),
     db.prepare('DELETE FROM characters WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM email_links WHERE user_id = ?').bind(id),
+    // Its link to a Discord account (discord.js) and that account's clicks
+    // in the draws; the draws it won stay, detached with its characters.
+    db.prepare('DELETE FROM discord_entries WHERE discord_id IN (SELECT discord_id FROM discord_links WHERE user_id = ?)').bind(id),
+    db.prepare('DELETE FROM discord_links WHERE user_id = ?').bind(id),
     // Its gift codes taken stay, detached as its purchases (the account's id
     // made negative): a code for one character is taken for every account
     // once taken (gift-codes.js usedCodes), and deleting the record made it
@@ -328,6 +335,9 @@ export async function me(context) {
     testMode: testModeFor(context.env, session.user.login),
     tutorialTests: tutorialTestsFor(context.env, session.user.login),
     author: isAuthor(context.env, session.user),
+    // The Discord account linked for the draws on the game's server, for
+    // the Ustawienia (discord.js).
+    discord: await linkedDiscord(context.env.DB, session.userId),
   };
   // The author sees on the settings that players' bug reports wait.
   if (user.author) user.bugReports = await openBugReports(context.env.DB);
