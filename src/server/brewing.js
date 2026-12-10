@@ -12,7 +12,6 @@
 
 import {
   addQuestProgress,
-  bagCapacity,
   brewMinutes,
   brewPotions,
   brewingReport,
@@ -37,7 +36,7 @@ import {
   workElapsed,
 } from '../engine/index.js';
 import { content } from './content.js';
-import { avatarMark, bagPlaces, buffsOf, characterView, craftingState, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, bagCapacityOf, bagPlaces, buffsOf, characterView, craftingState, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { atomically, raced, sameVersion } from './atomic.js';
@@ -167,7 +166,7 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   // The herbs for the rest go back whatever the bag holds: they take none
   // of its places (the author, 29.11.2026: „zioła muszą przestać zajmować
   // miejsce w plecaku”).
-  const capacity = bagCapacity(campLevels(player.buildings, now, content()), content());
+  const capacity = bagCapacityOf(player, now);
   const herbsBack = addTo('herbs', back);
   // The ingredients for the potions not brewed, of those the data still
   // has, back where they were kept (1.12.2026): a fish or a crop in the

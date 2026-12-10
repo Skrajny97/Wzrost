@@ -26,8 +26,6 @@
 // guild-chronicle.js).
 
 import {
-  bagCapacity,
-  campLevels,
   countedForm,
   expeditionChest,
   expeditionGuardian,
@@ -47,7 +45,7 @@ import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
 import { chronicle } from './guild-chronicle.js';
 import { boostsText, strikeKind, strikePlan, strikeView } from './guild-strike.js';
-import { bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { guildOf } from './guilds.js';
@@ -470,7 +468,7 @@ export async function claimGuildExpeditionChest(context) {
       : null;
     throw opened ? new ApiError(409, 'claimed', errors().claimed) : new ApiError(404, 'no_chest', errors().noChest);
   }
-  if (chest.item && bagPlaces(player) >= bagCapacity(campLevels(player.buildings, now, content()), content())) {
+  if (chest.item && bagPlaces(player) >= bagCapacityOf(player, now)) {
     throw new ApiError(409, 'bag_full', errors().bagFull);
   }
   const { gold, materials, item } = expeditionChest(

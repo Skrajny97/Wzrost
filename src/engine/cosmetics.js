@@ -180,6 +180,44 @@ export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season
   return null;
 }
 
+// The Sklep Systemu's Rozszerzenia (1633 A, 1634 A; the author, 10.12.2026:
+// rozszerzenie Skrzyni Konta od 20. poziomu i Plecaka, każde za 1000
+// Punktów Systemu): the Większy Plecak, more places in the bag of the
+// character that bought it, and the Większa Skrzynia Konta, more places in
+// the Skrzynia Konta of every character of its account; each bought once
+// and for good (data/cosmetics.json, space).
+export const SPACE_KINDS = ['bag', 'chest'];
+
+// The places the expansion of `kind` adds where it was bought, else none.
+/**
+ * @param {string} kind
+ * @param {boolean} bought
+ * @param {Content} content
+ * @returns {number}
+ */
+export const spacePlaces = (kind, bought, content) => (bought ? (content.cosmeticSpace?.[kind]?.plus ?? 0) : 0);
+
+// Why the character cannot buy the expansion of `kind` now, as { code,
+// message }, or null when it can: with its Punkty Systemu, its level and
+// whether it has the Większy Plecak (`bag`) and its account the Większa
+// Skrzynia Konta (`chest`). The chest's is sold from the level the
+// Skrzynia Konta opens at (balance.account.chestLevel), as before it the
+// character can neither put anything in nor take anything out.
+/**
+ * @param {unknown} kind
+ * @param {{ systemPoints: number, level: number, bag: boolean, chest: boolean }} character
+ * @param {Content} content
+ * @returns {Block | null}
+ */
+export function spaceBlock(kind, { systemPoints, level, bag, chest }, content) {
+  const offer = typeof kind === 'string' && SPACE_KINDS.includes(kind) ? content.cosmeticSpace?.[kind] : null;
+  if (!offer) return { code: 'invalid_space', message: 'Nie ma takiego rozszerzenia.' };
+  if (kind === 'bag' ? bag : chest) return { code: 'owned', message: 'Masz już to rozszerzenie.' };
+  if (kind === 'chest' && level < content.balance.account.chestLevel) return { code: 'chest_locked', message: 'Skrzynia Konta jeszcze się nie otworzyła.' };
+  if (systemPoints < offer.price) return { code: 'not_enough_points', message: 'Brakuje Punktów Systemu.' };
+  return null;
+}
+
 // Why the character cannot wear the cosmetic `id` as its `kind` now (null
 // takes off what is worn there), as { code, message }, or null. The kind
 // "form" is a look of evolution (formLooks), one of the character's own.

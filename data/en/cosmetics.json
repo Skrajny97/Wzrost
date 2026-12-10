@@ -126,8 +126,18 @@
       "description": "A black cloak with white fur, a red scarf over the face and ice daggers. The Shadow wears it on the portrait, on the march and in the saddle, in every evolution. On sale only in December."
     }
   },
+  "space": {
+    "bag": {
+      "name": "Bigger Bag",
+      "description": "This character's Bag holds 50 more items, on top of the slots from the Storehouse. You'll fit more loot on an exploration."
+    },
+    "chest": {
+      "name": "Bigger Account Chest",
+      "description": "The Account Chest holds 100 more items, for every character on this account. It still holds goods and gold without limit."
+    }
+  },
   "texts": {
-    "lead": "Here you can spend System Points on items that change only how you look.",
+    "lead": "Here you can spend System Points on items that change how you look, and in the Expansions tab on more room in your bag and in the Account Chest.",
     "rules": [
       "An item belongs to the character who bought it, just like their System Points.",
       "A frame and a background adorn the portrait in the Character tab and on the character card that other players see.",
@@ -137,7 +147,8 @@
       "A familiar keeps the character company on the portrait, on the character card and in the Combat scene, beside their mount too. A character has one familiar with them at a time.",
       "An outfit changes the look of a character of its class at every evolution: on the portrait, on the character card, in the Combat scene and in the saddle, in the character's skin tone.",
       "After your first evolution, under the “Free” button in the Outfits tab, you can put on the look of your class from before the evolution or of any form your character has gone through. Bought outfits are under the “Paid” button. Only the look changes: the class name, stats and skills stay as they are.",
-      "A character wears one look at a time: an outfit or a look from evolution. “Unequip” brings back the look of the current form."
+      "A character wears one look at a time: an outfit or a look from evolution. “Unequip” brings back the look of the current form.",
+      "An expansion is bought once, for good. The Bigger Bag belongs to the character who bought it, just like their System Points. The Bigger Account Chest serves every character on the account, and you can buy it from character level 20, when the Chest opens."
     ]
   }
 }

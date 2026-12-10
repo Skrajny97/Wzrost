@@ -14,7 +14,6 @@
 // win twice.
 
 import {
-  bagCapacity,
   brotherhoodPerk,
   campBonus,
   campLevels,
@@ -42,7 +41,7 @@ import {
   wheelWon,
 } from '../engine/index.js';
 import { assertion, atomically, raced } from './atomic.js';
-import { bagPlaces, characterView, engineCharacter, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, engineCharacter, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { cardsOn } from './features.js';
@@ -106,7 +105,7 @@ function stakeOf(wheel, asked) {
 }
 
 // The bag's free places, for an item of the pool.
-const bagFree = (player, now) => Math.max(0, bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player));
+const bagFree = (player, now) => Math.max(0, bagCapacityOf(player, now) - bagPlaces(player));
 
 // A prize as the Salon shows it, with its tier: an item with its card (its
 // price at the character's scrapper), materials as the Targowisko shows a

@@ -10,7 +10,6 @@ import {
   addCounts,
   addQuestProgress,
   affixesMark,
-  bagCapacity,
   bagStacks,
   brotherhoodPerk,
   brotherhoodPerks,
@@ -113,6 +112,7 @@ import {
 import { trialHallView } from './trial-hall.js';
 import { content, contentIn } from './content.js';
 import {
+  bagCapacityOf,
   bagItems,
   bagPlaces,
   requireNotInSetting,
@@ -1402,7 +1402,7 @@ export async function dismissCompanion(context) {
   const companion = hired.find((one) => one.id === body.companionId);
   if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
   const given = companion.gear.filter((item) => item.given);
-  if (bagPlaces(player) + given.length > bagCapacity(campLevels(player.buildings, context.now, content()), content())) {
+  if (bagPlaces(player) + given.length > bagCapacityOf(player, context.now)) {
     throw new ApiError(
       409,
       'bag_full',
@@ -1514,7 +1514,7 @@ export async function unequipCompanion(context) {
   const { companion: bare, off } = slot ? takeOffCompanion(companion, slot) : { companion, off: [] };
   if (off.length === 0) throw new ApiError(404, 'item_not_found', companionText('noItem', companion, content()));
   requireCompanionHome(player, companion, context.now);
-  if (bagPlaces(player) + off.length > bagCapacity(campLevels(player.buildings, context.now, content()), content())) {
+  if (bagPlaces(player) + off.length > bagCapacityOf(player, context.now)) {
     throw new ApiError(409, 'bag_full', 'Plecak jest pełny. Zrób w nim miejsce, żeby zdjąć przedmiot.');
   }
   const next = { ...stored, companions: hired.map((one) => (one === companion ? bare : one)) };
@@ -1658,7 +1658,7 @@ export async function takeCompanionGift(context) {
   // the weakest items). Herbs take none since 29.11.2026.
   if (gift.kind === 'potion') {
     const held = JSON.parse(row[column] ?? '{}');
-    const free = bagCapacity(campLevels(player.buildings, context.now, content()), content()) - bagPlaces(player);
+    const free = bagCapacityOf(player, context.now) - bagPlaces(player);
     if (bagStacks({ ...held, [gift.key]: (held[gift.key] ?? 0) + gift.count }, content()) - bagStacks(held, content()) > free) {
       throw new ApiError(409, 'bag_full', `${companion.name} ma dla Ciebie prezent, ale nie zmieści się w plecaku. Zrób w nim miejsce.`);
     }

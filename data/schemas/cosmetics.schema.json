@@ -408,6 +408,23 @@
         ]
       }
     },
+    "space": {
+      "description": "Rozszerzenia (1633 A, 1634 A): Większy Plecak postaci (bag) i Większa Skrzynia Konta całego konta (chest), każde kupowane raz, na stałe.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bag",
+        "chest"
+      ],
+      "properties": {
+        "bag": {
+          "$ref": "#/definitions/spaceOffer"
+        },
+        "chest": {
+          "$ref": "#/definitions/spaceOffer"
+        }
+      }
+    },
     "texts": {
       "type": "object",
       "additionalProperties": false,
@@ -432,6 +449,42 @@
     }
   },
   "definitions": {
+    "spaceOffer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description",
+        "price",
+        "plus",
+        "art"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price": {
+          "description": "Cena w Punktach Systemu.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "plus": {
+          "description": "Ile miejsc na przedmioty dodaje.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "art": {
+          "description": "Ikona 32 × 32 w src/client.",
+          "type": "string",
+          "pattern": "^art/[a-z0-9/-]+\\.png$"
+        }
+      }
+    },
     "petFile": {
       "description": "Arkusz chowańca w src/client/art/pets.",
       "type": "string",

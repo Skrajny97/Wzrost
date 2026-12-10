@@ -12,7 +12,6 @@
 
 import {
   addCounts,
-  bagCapacity,
   campBonus,
   campLevels,
   craftLevelFor,
@@ -43,7 +42,7 @@ import {
 } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { content } from './content.js';
-import { bagPlaces, characterView, craftingState, loadPlayer, questsNow, requireOffRack, requirePlayer, settleTable, taughtPattern } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, craftingState, loadPlayer, questsNow, requireOffRack, requirePlayer, settleTable, taughtPattern } from './characters.js';
 import { toHex } from './encoding.js';
 import { requireUnmarked } from './favorites.js';
 import { tableTrials, trialTakenBack } from './guild-trials.js';
@@ -395,7 +394,7 @@ export async function cancelOrders(context) {
   // room for all of them.
   const stored = back.items.filter((item) => item.fromStorage === true).map(({ fromStorage: _from, ...item }) => item);
   const carried = back.items.filter((item) => item.fromStorage !== true);
-  const free = bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player);
+  const free = bagCapacityOf(player, now) - bagPlaces(player);
   if (carried.length > free) throw new ApiError(409, 'bag_full', filled(errors.bagFull, { need: carried.length, free: Math.max(0, free) }));
   const held = JSON.parse(row.minerals ?? '{}');
   const short = Object.entries(back.minerals)

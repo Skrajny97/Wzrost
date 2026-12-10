@@ -2,8 +2,9 @@
 // ramki, tła i tygrys szablozębny"), from the stall in the top bar: frames,
 // backgrounds, auras, trails, the mount's look and pets (chowańce) for
 // Punkty Systemu, in six tabs, and a seventh, Skórki, for a class with an
-// outfit (763 A) or a character after its first evolution, across the row
-// under them. Each shows itself on the
+// outfit (763 A) or a character after its first evolution, under them, and
+// the last, Rozszerzenia (1633 A, 1634 A, 1635): more places in the bag and
+// in the Skrzynia Konta, each bought once. Each cosmetic shows itself on the
 // character's own
 // portrait, with what else it wears (a trail behind the character walking on
 // the path, the mount's look its picture, once it has one), its words and
@@ -23,7 +24,7 @@
 import { formShown, mountArt, walkerSheet } from '../art.js';
 import { characterLook, portraitBox } from '../cosmetics.js';
 import { fill, h, icon } from '../dom.js';
-import { formatNumber } from '../format.js';
+import { countOf, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { playBilling, webPurchaseHere } from '../play-billing.js';
@@ -42,6 +43,7 @@ const TABS = [
   { id: 'wierzchowiec', kind: 'mountSkin', name: 'Wierzchowiec' },
   { id: 'chowance', kind: 'pet', name: 'Chowańce' },
   { id: 'skorki', kind: 'outfit', name: 'Skórki' },
+  { id: 'rozszerzenia', kind: 'space', name: 'Rozszerzenia' },
 ];
 // The Skórki's two sides, their names and, for a side with nothing for the
 // character, why, in the page's language (t()): no look of evolution
@@ -96,8 +98,8 @@ export function mountShop(container, { params }) {
     // first evolution.
     const looks = character.formLooks ?? [];
     // The tabs with something for the character: Skórki for a class with an
-    // outfit, or with looks of evolution.
-    const tabs = TABS.filter((each) => (each.kind === 'outfit' && looks.length > 0) || items.some((item) => item.kind === each.kind && forCharacter(item, character)));
+    // outfit, or with looks of evolution; Rozszerzenia for every one.
+    const tabs = TABS.filter((each) => each.kind === 'space' || (each.kind === 'outfit' && looks.length > 0) || items.some((item) => item.kind === each.kind && forCharacter(item, character)));
     if (!tabs.includes(tab)) tab = TABS[0];
     const sold = items.filter((item) => item.kind === tab.kind && forCharacter(item, character));
     // In the Skórki, „Darmowe” (the looks of evolution) and „Płatne” (the
@@ -124,7 +126,11 @@ export function mountShop(container, { params }) {
         h(
           'ul',
           { class: 'shop-items' },
-          side === 'free' ? looks.map((look) => formCard(look, character)) : sold.map((item) => card(item, character)),
+          tab.kind === 'space'
+            ? spaceOffers(character).map((offer) => spaceCard(offer, character))
+            : side === 'free'
+              ? looks.map((look) => formCard(look, character))
+              : sold.map((item) => card(item, character)),
         ),
     );
   }
@@ -165,6 +171,76 @@ export function mountShop(container, { params }) {
       t(each.name),
       !open && [' ', each.lock ? lockLabel(t(each.none)) : h('span', { class: 'lock-label', text: t(each.none) })],
     );
+
+  // The Rozszerzenia (the server's buySpace): the Większa Skrzynia Konta of
+  // the whole account, once the Skrzynia Konta opens for the character (no
+  // chestLock), and the Większy Plecak of this character, beside the
+  // Magazyn's places; each with the places now and after it, or as bought.
+  function spaceOffers(character) {
+    const { space } = state.content.cosmetics;
+    const own = character.space;
+    const bag = character.bagCapacity - (own.bag ? space.bag.plus : 0);
+    const chest = own.chestSlots - (own.chest ? space.chest.plus : 0);
+    return [
+      !character.chestLock && {
+        kind: 'chest',
+        ...space.chest,
+        label: t('Skrzynia'),
+        from: chest,
+        to: chest + space.chest.plus,
+        has: own.chest,
+        owner: t('Kupione dla całego konta.'),
+      },
+      { kind: 'bag', ...space.bag, label: t('Plecak'), from: bag, to: bag + space.bag.plus, has: own.bag, owner: t('Kupione dla tej postaci.') },
+    ].filter(Boolean);
+  }
+
+  function spaceCard(offer, character) {
+    const short = offer.price - character.systemPoints;
+    const places = (count) => countOf(count, 'miejsce', 'miejsca', 'miejsc');
+    return h(
+      'li',
+      { class: ['card', 'shop-item', 'shop-item--space', offer.has && 'shop-item--worn'].filter(Boolean).join(' '), 'data-space': offer.kind },
+      h('div', { class: 'shop-space-art', 'aria-hidden': 'true' }, h('img', { src: `/${offer.art}`, alt: '', width: 32, height: 32, class: 'sprite' })),
+      h(
+        'div',
+        { class: 'shop-item-text' },
+        h('h2', { class: 'shop-item-name' }, offer.name, offer.has && [' ', h('span', { class: 'chip chip--success', text: t('Kupione') })]),
+        h('p', { class: 'muted', text: offer.description }),
+        offer.has
+          ? h('p', { class: 'shop-space-count' }, h('span', { text: `${offer.label}: ` }), h('strong', { text: places(offer.to) }), ' ', h('span', { class: 'muted', text: offer.owner }))
+          : h('p', { class: 'shop-space-count' }, h('span', { text: `${offer.label}: ` }), h('span', { class: 'shop-space-change' }, `${formatNumber(offer.from)} → `, h('strong', { text: places(offer.to) }))),
+        !offer.has && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(offer.price)),
+        !offer.has &&
+          h('button', {
+            type: 'button',
+            class: 'button button--system button--small',
+            text: short > 0 ? t('Brakuje {count} PS', { count: formatNumber(short) }) : t('Kup ({price} PS)', { price: formatNumber(offer.price) }),
+            disabled: short > 0,
+            onClick: (event) => buySpace(event.currentTarget, offer),
+          }),
+      ),
+    );
+  }
+
+  // "Kup" asks first, as for a cosmetic: the chest's stays with the
+  // account, the bag's with the character.
+  async function buySpace(button, offer) {
+    const words = { name: offer.name, price: systemPoints(offer.price) };
+    const sure = await confirmAction({
+      title: t('Kupić rozszerzenie?'),
+      text:
+        offer.kind === 'chest'
+          ? t('{name} za {price}. Rozszerzenie zostanie na tym koncie na stałe, dla wszystkich jego postaci.', words)
+          : t('{name} za {price}. Rozszerzenie zostanie przy tej postaci na stałe.', words),
+      confirmLabel: t('Kup'),
+    });
+    if (!sure) return;
+    await withButton(button, async () => {
+      await call('POST', '/api/cosmetics/space', { kind: offer.kind });
+      toast(t('Kupiono: {name}.', { name: offer.name }));
+    });
+  }
 
   function card(item, character) {
     const { cosmetics } = character;

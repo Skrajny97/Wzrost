@@ -8,17 +8,19 @@
 // (nameColorOf beside guildTagSql). In the Skórki, besides the outfits,
 // the looks of evolution: after its first evolution the character may wear
 // for free its class's look from before it or an earlier form's, one look
-// at a time with an outfit (formLooks in the engine).
+// at a time with an outfit (formLooks in the engine). And its Rozszerzenia
+// (1633 A, 1634 A): the Większy Plecak and the Większa Skrzynia Konta,
+// bought once and for good (buySpace).
 
-import { afterWearing, cosmeticBlock, cosmeticsOf, mountView, nameColor, wearBlock } from '../engine/index.js';
-import { characterChanged } from './atomic.js';
+import { afterWearing, cosmeticBlock, cosmeticsOf, mountView, nameColor, spaceBlock, wearBlock } from '../engine/index.js';
+import { assertion, atomically, characterChanged } from './atomic.js';
 import { characterView, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { winterQuestsKey } from './winter.js';
 
-const STATUS = { invalid_cosmetic: 400, invalid_kind: 400, invalid_form: 400, not_owned: 403 };
+const STATUS = { invalid_cosmetic: 400, invalid_kind: 400, invalid_form: 400, invalid_space: 400, not_owned: 403, chest_locked: 403 };
 
 // What the character of a row owns and wears.
 export const cosmeticsOfRow = (row) => cosmeticsOf(JSON.parse(row.cosmetics ?? '{}'), content());
@@ -85,6 +87,43 @@ export async function buyCosmetic(context) {
   const item = content().cosmeticsById[body.id];
   const after = await save(context, session, row, { ...stored, owned: [...stored.owned, item.id] }, item.price);
   return json({ bought: { id: item.id, name: item.name, price: item.price }, character: characterView(after, context.now) });
+}
+
+// POST /api/cosmetics/space { kind }: a Rozszerzenie for its Punkty
+// Systemu, once and for good (1633 A, 1634 A; data/cosmetics.json, space):
+// "bag" the Większy Plecak of this character (a row of bag_space),
+// "chest" the Większa Skrzynia Konta of its whole account
+// (users.chest_space), from the level the Skrzynia Konta opens at. The
+// points go only from the row as it was read, the points won in the game
+// first (save), and only while the character has no bag of its own, the
+// account no chest: a second tap, or another character of the account
+// buying the chest meanwhile, changes nothing.
+export async function buySpace(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  const body = await readJson(context.request);
+  const block = spaceBlock(body.kind, { systemPoints: row.system_points, level: row.level, bag: player.bagSpace, chest: player.chestSpace }, content());
+  if (block) throw refuse(block);
+  const offer = content().cosmeticSpace[body.kind];
+  const db = context.env.DB;
+  const pay = 'system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), version = version + 1';
+  const unbought =
+    body.kind === 'bag' ? ['NOT EXISTS (SELECT 1 FROM bag_space WHERE character_id = ?)', row.id] : ['(SELECT chest_space FROM users WHERE id = ?) = 0', session.userId];
+  await atomically(db, [
+    assertion(db, `(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT system_points FROM characters WHERE id = ?) >= ? AND ${unbought[0]}`, [
+      row.id,
+      row.version,
+      row.id,
+      offer.price,
+      unbought[1],
+    ]),
+    db.prepare(`UPDATE characters SET ${pay} WHERE id = ?`).bind(offer.price, offer.price, row.id),
+    body.kind === 'bag'
+      ? db.prepare('INSERT INTO bag_space (character_id, bought_at) VALUES (?, ?)').bind(row.id, context.now)
+      : db.prepare('UPDATE users SET chest_space = 1 WHERE id = ?').bind(session.userId),
+  ]);
+  const after = await loadPlayer(db, session.userId);
+  return json({ bought: { kind: body.kind, name: offer.name, price: offer.price }, character: characterView(after, context.now) });
 }
 
 // POST /api/cosmetics/wear { kind, id }: an owned cosmetic worn in its

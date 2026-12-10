@@ -63,7 +63,7 @@ import { attackConquest, challengeConquest, claimConquestChest, getConquest, set
 import { getGuildRanking } from './guild-members.js';
 import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
-import { buyCosmetic, setNameColor, wearCosmetic } from './cosmetics.js';
+import { buyCosmetic, buySpace, setNameColor, wearCosmetic } from './cosmetics.js';
 import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
 import {
@@ -259,6 +259,7 @@ const routes = [
   ['POST', '/api/achievements/title', wearTitle],
   // The Sklep Systemu (cosmetics.js).
   ['POST', '/api/cosmetics/buy', buyCosmetic],
+  ['POST', '/api/cosmetics/space', buySpace],
   ['POST', '/api/cosmetics/wear', wearCosmetic],
   ['POST', '/api/cosmetics/name-color', setNameColor],
   // Punkty Systemu bought for money (payments.js), only where PAYMENTS names

@@ -7,6 +7,7 @@ import {
   areaFor,
   autoDistribute,
   bagCapacity,
+  spacePlaces,
   builderSpirit,
   buildsUnderWay,
   campBonus,
@@ -319,15 +320,19 @@ async function playerOf(db, row) {
     // The patron of its guild from the Kącina, the latest counted
     // (guild-shrine.js, 1201 A), whose effects weekFor gives it while its
     // week lasts. When its open offers at the Targowisko end, for the
-    // places left there (bagMarket in market.js).
+    // places left there (bagMarket in market.js). Whether it has the
+    // Większy Plecak (bagCapacityOf) and its account the Większa Skrzynia
+    // Konta (chestSlots).
     db
       .prepare(
         `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = ?) AS waiting, ${guildTagSql('?')} AS guild_tag,
            EXISTS (SELECT 1 FROM party_members WHERE character_id = ?) AS in_party, ${guildSeatSql('?')} AS guild_seat,
            ${guildPatronSql('?')} AS guild_patron,
-           (SELECT json_group_array(ends_at) FROM market_offers WHERE seller_id = ? AND state = 'open') AS market_ends`,
+           (SELECT json_group_array(ends_at) FROM market_offers WHERE seller_id = ? AND state = 'open') AS market_ends,
+           EXISTS (SELECT 1 FROM bag_space WHERE character_id = ?) AS bag_space,
+           (SELECT chest_space FROM users WHERE id = ?) AS chest_space`,
       )
-      .bind(row.id, row.id, row.id, row.id, row.id, row.id),
+      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id),
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
     db.prepare('SELECT id, data FROM storage_items WHERE character_id = ? ORDER BY id').bind(row.id),
@@ -364,6 +369,11 @@ async function playerOf(db, row) {
     marketWaiting: parcels.results[0]?.waiting ?? 0,
     marketEnds: JSON.parse(parcels.results[0]?.market_ends ?? '[]'),
     guildTag: parcels.results[0]?.guild_tag ?? null,
+    // Whether it bought the Większy Plecak in the Sklep Systemu (1634 A;
+    // bagCapacityOf), and its account the Większa Skrzynia Konta (1633 A;
+    // chestSlots).
+    bagSpace: Boolean(parcels.results[0]?.bag_space),
+    chestSpace: Boolean(parcels.results[0]?.chest_space),
     // The characters of its Przymierze, itself counted, 0 outside one. A
     // party of one, with no invitation waiting, ends here too (partyOf), as
     // soon as the character is loaded. Since 18.11.2026 a Drużyna no longer
@@ -569,6 +579,20 @@ export function requireNotInSetting(player, ...items) {
 // take none since 29.11.2026 (the author: „zioła muszą przestać zajmować
 // miejsce w plecaku”).
 export const bagPlaces = (player) => bagItems(player).length + bagStacks(potionsOf(player.row), content());
+
+// The places of the character's bag (bagCapacity in the engine): the
+// data's, its Magazyn's and, once it bought it in the Sklep Systemu, the
+// Większy Plecak's (1634 A, cosmetics.js). Each change of the bag counts
+// them so, the bag's places taken against them (bagPlaces).
+export const bagCapacityOf = (player, now) =>
+  bagCapacity(campLevels(player.buildings, now, content()), content(), spacePlaces('bag', Boolean(player.bagSpace), content()));
+
+// The places of the Skrzynia Konta for the character (chest.js): as many as
+// its bag without the Większy Plecak (the author, 16.11.2026: „Zwiększ
+// pojemność skrzyni konta na taką jaka aktualnie ma plecak”), and the
+// Większa Skrzynia Konta's where its account bought it (1633 A).
+export const chestSlots = (player, now) =>
+  bagCapacity(campLevels(player.buildings, now, content()), content(), spacePlaces('chest', Boolean(player.chestSpace), content()));
 
 // The Skrzynia Konta's padlock (843, the author: „miec kłódkę i być
 // zablokowana do 20 poziomu postaci”): below the character level of
@@ -2066,7 +2090,11 @@ export function characterView(player, now) {
     // places too).
     herbStack: content().professionRules.stack,
     bagUsed: bagPlaces(player),
-    bagCapacity: bagCapacity(levels, content()),
+    bagCapacity: bagCapacity(levels, content(), spacePlaces('bag', Boolean(player.bagSpace), content())),
+    // The Sklep Systemu's Rozszerzenia (1633 A, 1634 A; shop.js): whether
+    // the character has the Większy Plecak and its account the Większa
+    // Skrzynia Konta, and the Skrzynia Konta's places for it (chestSlots).
+    space: { bag: Boolean(player.bagSpace), chest: Boolean(player.chestSpace), chestSlots: chestSlots(player, now) },
     // The Profesje tab, or null while it is hidden or locked (professions-view.js),
     // with the Awatar Systemu and, once the Warsztat or the Szlifiernia is
     // open, the Przechowalnia of what they made, the newest first, each as
@@ -2703,6 +2731,8 @@ export function characterRemoval(db, id, now) {
     // Its cards, deck and matches of the Talia Systemu (cards.js).
     ...cardRemoval(db, '= ?', [id]),
     db.prepare('DELETE FROM buildings WHERE character_id = ?').bind(id),
+    // Its Większy Plecak (cosmetics.js): not for a new character given its id.
+    db.prepare('DELETE FROM bag_space WHERE character_id = ?').bind(id),
     // Its tickets of the Loteria not drawn yet (casino.js).
     db.prepare('DELETE FROM lottery_tickets WHERE character_id = ?').bind(id),
     ...marketRemoval(db, '?', [id]),

@@ -29,11 +29,9 @@
 // in the guild's chat (1195 A, guild-chronicle.js).
 
 import {
-  bagCapacity,
   beastChest,
   beastChestTier,
   beastJoinHp,
-  campLevels,
   gearKey,
   guildBeast,
   guildBeastFight,
@@ -49,7 +47,7 @@ import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
 import { chronicle } from './guild-chronicle.js';
 import { boostsText, strikeKind, strikePlan, strikeView } from './guild-strike.js';
-import { bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { guildOf } from './guilds.js';
@@ -353,7 +351,7 @@ export async function claimGuildBeastChest(context) {
     const opened = await db.prepare('SELECT 1 FROM guild_beast_chests WHERE character_id = ? AND week = ? AND created_at >= ?').bind(row.id, week, row.created_at).first();
     throw opened ? new ApiError(409, 'claimed', errors().claimed) : new ApiError(404, 'no_chest', errors().noChest);
   }
-  if (chest.item && bagPlaces(player) >= bagCapacity(campLevels(player.buildings, now, content()), content())) {
+  if (chest.item && bagPlaces(player) >= bagCapacityOf(player, now)) {
     throw new ApiError(409, 'bag_full', errors().bagFull);
   }
   const { item, materials } = beastChest(

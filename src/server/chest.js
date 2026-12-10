@@ -23,9 +23,9 @@
 // (chest-cards.js; the mock-ups of 19.11.2026). Many things come out at
 // once with "Wyjmij wszystko" and "Wyjmij zaznaczone" (takeManyFromChest).
 
-import { CHEST_GOODS, bagCapacity, campLevels, canUse, chestTakes, gearKey, itemView, knownStack, materialView, tradedLeaving } from '../engine/index.js';
+import { CHEST_GOODS, canUse, chestTakes, gearKey, itemView, knownStack, materialView, tradedLeaving } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
-import { bagPlaces, characterView, chestLock, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, chestLock, chestSlots, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
 import { cardGoodView, cardsTaken, chestCards, isCardGood, putCardInChest, takeCardFromChest } from './chest-cards.js';
 import { content } from './content.js';
 import { withoutFavorites } from './favorites.js';
@@ -38,7 +38,7 @@ import { addedStacks } from './trades.js';
 // The chest holds as many items as the bag of the character played, with
 // its camp's upgrades of the bag (the author, 16.11.2026: „Zwiększ
 // pojemność skrzyni konta na taką jaka aktualnie ma plecak”).
-const slots = (player, now) => bagCapacity(campLevels(player.buildings, now, content()), content());
+const slots = chestSlots;
 
 // The column of the characters row each kind of goods is kept in, and the
 // kinds that take the bag's places, a place to a stack (bagPlaces): the
@@ -209,7 +209,7 @@ export async function takeFromChest(context) {
   const db = context.env.DB;
   const stored = Number.isInteger(body.id) ? await db.prepare('SELECT id FROM chest_items WHERE id = ? AND user_id = ?').bind(body.id, session.userId).first() : null;
   if (!stored) throw new ApiError(404, 'not_in_chest', 'Tego przedmiotu nie ma już w Skrzyni Konta.');
-  if (bagPlaces(player) >= bagCapacity(campLevels(player.buildings, context.now, content()), content())) {
+  if (bagPlaces(player) >= bagCapacityOf(player, context.now)) {
     throw new ApiError(409, 'bag_full', 'Plecak jest pełny. Zrób w nim miejsce, żeby wyjąć przedmiot.');
   }
   await atomically(
@@ -305,7 +305,7 @@ export async function putGoodsInChest(context) {
 // guild-requests.js).
 function bagRoom(player, column, id, now) {
   const { stack } = content().professionRules;
-  const free = Math.max(0, bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player));
+  const free = Math.max(0, bagCapacityOf(player, now) - bagPlaces(player));
   const have = heldOf(player.row, column, id);
   return Math.ceil(have / stack) * stack - have + free * stack;
 }
@@ -504,7 +504,7 @@ export async function takeManyFromChest(context) {
   // An item takes a place of the bag, and a potion as many places as the
   // new stacks it makes (bagRoom); the rest, herbs too, takes none.
   const { stack } = content().professionRules;
-  let free = bagCapacity(campLevels(player.buildings, context.now, content()), content()) - bagPlaces(player);
+  let free = bagCapacityOf(player, context.now) - bagPlaces(player);
   const takenItems = [];
   for (const id of items) {
     if (free < 1) break;

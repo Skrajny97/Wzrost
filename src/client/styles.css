@@ -21081,6 +21081,53 @@ button.tcard-slot {
   grid-column: 1 / -1;
 }
 
+/* With the Rozszerzenia (1635), eight tabs in three rows: Skórki and
+   Rozszerzenia the halves of the third; without Skórki, Rozszerzenia across
+   it, as the seventh above. */
+.shop-tabs {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.shop-tabs > * {
+  grid-column: span 2;
+}
+
+.shop-tabs > :nth-child(7):not(:last-child),
+.shop-tabs > :nth-child(8) {
+  grid-column: span 3;
+}
+
+/* An expansion's picture: its icon three times its size on the trail's
+   dark ground. */
+.shop-space-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 120px;
+  aspect-ratio: 1;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: radial-gradient(circle at 50% 55%, rgba(143, 227, 239, 0.12), transparent 68%), #1a2316;
+}
+
+.shop-space-art .sprite {
+  width: 96px;
+  height: 96px;
+}
+
+.shop-space-count {
+  margin: 0;
+  font-size: 15px;
+}
+
+.shop-space-count strong {
+  color: var(--system-text);
+}
+
+.shop-space-change {
+  white-space: nowrap;
+}
+
 .shop-items {
   display: grid;
   gap: 12px;

@@ -12,10 +12,10 @@
 // chooses here where what is made goes (made_to_bag, madeItems): here, or
 // into the bag while it has room.
 
-import { bagCapacity, campBonus, campLevels, sellPrice } from '../engine/index.js';
+import { campBonus, campLevels, sellPrice } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { content } from './content.js';
-import { bagPlaces, characterView, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, loadPlayer, requirePlayer } from './characters.js';
 import { markedIds, salvageOrders } from './crafting.js';
 import { ApiError, json, readJson } from './http.js';
 
@@ -46,7 +46,7 @@ const answer = async (context, session, result) => json({ ...result, character: 
 export async function takeStored(context) {
   const { session, player, ids, list, items } = await marked(context);
   const { row } = player;
-  const free = bagCapacity(campLevels(player.buildings, context.now, content()), content()) - bagPlaces(player);
+  const free = bagCapacityOf(player, context.now) - bagPlaces(player);
   if (items.length > free) {
     throw new ApiError(409, 'bag_full', `Na zaznaczone przedmioty (${items.length}) brakuje miejsca w plecaku: wolnych miejsc jest ${Math.max(0, free)}.`);
   }
@@ -134,7 +134,7 @@ export async function setDestination(context) {
 // so no claim or take at the same moment fills it past its places.
 export function madeItems(db, player, items, now) {
   const { row } = player;
-  const free = () => bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player);
+  const free = () => bagCapacityOf(player, now) - bagPlaces(player);
   const bag = row.made_to_bag ? Math.min(items.length, Math.max(0, free())) : null;
   const intoBag = db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)');
   const intoStorage = db.prepare('INSERT INTO storage_items (character_id, data, created_at) VALUES (?, ?, ?)');

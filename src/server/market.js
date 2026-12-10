@@ -16,7 +16,6 @@
 // buyers never both get through.
 
 import {
-  bagCapacity,
   bidBlock,
   bagStacks,
   brotherhoodPerk,
@@ -55,7 +54,7 @@ import {
   wearersOf,
   wearFromOf,
 } from '../engine/index.js';
-import { bagItems, bagPlaces, characterView, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagItems, bagPlaces, characterView, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { assertion, atomically as atomicBatch, raced } from './atomic.js';
 import { featGains } from './achievements.js';
@@ -1043,7 +1042,7 @@ export async function collectParcels(context) {
   const body = (context.request.headers.get('Content-Type') ?? '').toLowerCase().startsWith('application/json') ? await readJson(context.request) : {};
   const parcels = (await db.prepare('SELECT * FROM market_parcels WHERE character_id = ? ORDER BY id').bind(row.id).all()).results;
   if (parcels.length === 0) throw new ApiError(409, 'nothing', 'Nic tu na Ciebie nie czeka.');
-  const free = bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player);
+  const free = bagCapacityOf(player, now) - bagPlaces(player);
   const held = potionsOf(row);
   const adds = { herb: {}, potion: {}, material: {}, part: {}, mineral: {}, pantry: {}, scroll: {} };
   // Of those, the pieces got from other players: all of a purchase or a
@@ -1140,7 +1139,7 @@ export async function buyFromResident(context) {
   const now = context.now;
   const body = await readJson(context.request);
   const stored = settlementOf(row);
-  const free = bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player);
+  const free = bagCapacityOf(player, now) - bagPlaces(player);
   if (body.from === 'wanderer') {
     const wanderer = wandererFor(row, stored, now);
     const good = wanderer.goods?.find((one) => one.id === body.id);

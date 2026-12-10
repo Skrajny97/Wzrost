@@ -155,6 +155,8 @@ const SCREENS = [
   // in npm run dev).
   '#/gildia/conquest',
   '#/sklep',
+  // The Sklep Systemu's last tab, its Rozszerzenia (1635, 10.12.2026).
+  '#/sklep/rozszerzenia',
   '#/encyklopedia',
   '#/encyklopedia/cards',
   '#/dziennik',
@@ -222,6 +224,8 @@ const TRANSLATED = new Set([
   // in npm run dev).
   '#/gildia/conquest',
   '#/sklep',
+  // The Sklep Systemu's last tab, its Rozszerzenia (1635, 10.12.2026).
+  '#/sklep/rozszerzenia',
   '#/encyklopedia',
   '#/encyklopedia/cards',
   '#/dziennik',

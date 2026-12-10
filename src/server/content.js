@@ -470,8 +470,8 @@ export function publicContent() {
     fame: { champion: game.fame.texts.champion },
     // The Sklep Systemu (cosmetics.js): its cosmetics with their prices and
     // looks, for the shop and for every portrait and name that wears one,
-    // and the words of its page.
-    cosmetics: { items: game.cosmetics, texts: game.cosmeticTexts },
+    // its Rozszerzenia (1633 A, 1634 A) and the words of its page.
+    cosmetics: { items: game.cosmetics, space: game.cosmeticSpace, texts: game.cosmeticTexts },
     // Szczodre Gody (winter.js, 1044): the words of the calendar's window and
     // tab, the winter camp's decorations and the falling snow's density
     // (snowfall.js, 1065 A). Andrzejki's fortune evening (andrzejki.js, 1082

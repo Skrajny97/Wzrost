@@ -325,6 +325,9 @@ export function buildContent(raw) {
     cosmetics: raw.cosmetics?.items ?? [],
     cosmeticsById: byId(raw.cosmetics?.items ?? []),
     cosmeticTexts: raw.cosmetics?.texts ?? null,
+    // Its Rozszerzenia (1633 A, 1634 A): the Większy Plecak and the Większa
+    // Skrzynia Konta, their prices, places and words (spaceBlock).
+    cosmeticSpace: raw.cosmetics?.space ?? null,
     residentsById: byId(raw.settlement?.residents ?? []),
     // The weeks of the year with their effects (weeks.js), by their number.
     weeks: raw.weeks ?? null,

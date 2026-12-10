@@ -1,7 +1,6 @@
 // Wearing, taking off, throwing away, selling and upgrading items.
 
 import {
-  bagCapacity,
   baseClassLevel,
   campBonus,
   campLevels,
@@ -24,6 +23,7 @@ import {
 } from '../engine/index.js';
 import { content } from './content.js';
 import {
+  bagCapacityOf,
   bagItems,
   bagPlaces,
   characterView,
@@ -165,7 +165,7 @@ export async function equipItem(context) {
   const racked = rackedIds(player.row);
   const replaced = player.items.find((candidate) => candidate.equippedSlot === item.slot);
   if (racked.has(item.id) && replaced && !racked.has(replaced.id)) {
-    if (bagPlaces(player) >= bagCapacity(campLevels(player.buildings, context.now, content()), content())) throw new ApiError(409, 'bag_full', 'Plecak jest pełny.');
+    if (bagPlaces(player) >= bagCapacityOf(player, context.now)) throw new ApiError(409, 'bag_full', 'Plecak jest pełny.');
   }
   const db = context.env.DB;
   // The character's version moves with what it wears (the code review,
@@ -194,7 +194,7 @@ export async function unequipItem(context) {
   requireNotExploring(player, context.now);
   const item = findItem(player, context.params.id);
   if (!item.equippedSlot) throw new ApiError(409, 'not_equipped', 'Ten przedmiot nie jest założony.');
-  const capacity = bagCapacity(campLevels(player.buildings, context.now, content()), content());
+  const capacity = bagCapacityOf(player, context.now);
   // An item of a saved set goes back onto the Zbrojownia's rack.
   if (!gearSetIds(gearSetsOf(player.row)).has(item.id) && bagPlaces(player) >= capacity) {
     throw new ApiError(409, 'bag_full', 'Plecak jest pełny.');

@@ -18,7 +18,6 @@ import {
   areaOpenFor,
   areaUnlockLevel,
   autoEquip,
-  bagCapacity,
   bagOverflow,
   bondBonus,
   buffWindows,
@@ -84,6 +83,7 @@ import { huntWait, mountStage } from '../engine/stable.js';
 import { finishBrewing } from './brewing.js';
 import { content } from './content.js';
 import {
+  bagCapacityOf,
   bagItems,
   bagPlaces,
   buffsOf,
@@ -1537,7 +1537,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // in, as herbs take none (the author, 29.11.2026: „zioła muszą przestać
   // zajmować miejsce w plecaku”).
   const bag = bagItems(player);
-  const capacity = bagCapacity(levels, content()) - (bagPlaces(player) - bag.length);
+  const capacity = bagCapacityOf(player, now) - (bagPlaces(player) - bag.length);
   const sellBonus = campBonus(levels, 'sellPrice', content());
   const toBag = hunt.items.map((item, index) => index).filter((index) => !autoEquipped.includes(index));
   const candidates = [...bag, ...toBag.map((index) => hunt.items[index])];

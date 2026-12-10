@@ -5,12 +5,13 @@
 // nothing more; the tiger only with a mount from the Stajnia. What is owned
 // is worn and taken off, one of a kind at a time, and with a frame the name
 // may take its colour in the chat, the Ranking, the Znajomi, the Drużyna,
-// the Gildia and on the card another player sees.
+// the Gildia and on the card another player sees. And the Rozszerzenia: a
+// bigger bag for one character, a bigger chest for the whole account.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { cosmeticBlock, cosmeticsOf, nameColor, wearBlock } from '../src/engine/index.js';
+import { bagCapacity, cosmeticBlock, cosmeticsOf, nameColor, spaceBlock, spacePlaces, wearBlock } from '../src/engine/index.js';
 import { combatantView, playerCombatant } from '../src/engine/combatant.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -452,5 +453,197 @@ describe('the Sklep Systemu through the API', () => {
     const party = await as('kupiec', 'POST', '/api/party/accept', { partyId: partyInvite.partyId });
     assert.equal(party.status, 200, JSON.stringify(party.data));
     assert.deepEqual(party.data.party.members.map((member) => [member.name, member.nameColor]), [['Sasiad', null], ['Kupiec', color]]);
+  });
+});
+
+// The Rozszerzenia of the Sklep Systemu (1633 A, 1634 A, 1635): the Większy
+// Plecak, 50 more places in the bag of the character who buys it, and the
+// Większa Skrzynia Konta, 100 more in the account's chest for every
+// character on the account, from the level the chest opens at; each bought
+// once, for good, for its Punkty Systemu. Neither makes the other bigger.
+describe('the Rozszerzenia of the Sklep Systemu', () => {
+  const OPEN = content.balance.account.chestLevel;
+
+  test('in the engine: the places each adds, and why one cannot be bought', () => {
+    const base = content.balance.items.bagSlots;
+    assert.deepEqual([content.cosmeticSpace.bag.price, content.cosmeticSpace.chest.price], [1000, 1000]);
+    assert.equal(bagCapacity({}, content), base);
+    assert.equal(bagCapacity({}, content, spacePlaces('bag', true, content)), base + 50);
+    assert.equal(bagCapacity({}, content, spacePlaces('chest', true, content)), base + 100);
+    assert.equal(spacePlaces('bag', false, content), 0);
+
+    const block = (kind, own = {}) => spaceBlock(kind, { systemPoints: 1000, level: OPEN, bag: false, chest: false, ...own }, content)?.code ?? null;
+    for (const kind of ['nope', 'constructor', 'toString', undefined, 7]) assert.equal(block(kind), 'invalid_space');
+    assert.equal(block('bag'), null);
+    assert.equal(block('bag', { level: 1 }), null);
+    assert.equal(block('bag', { bag: true }), 'owned');
+    assert.equal(block('bag', { chest: true }), null);
+    assert.equal(block('bag', { systemPoints: 999 }), 'not_enough_points');
+    assert.equal(block('chest'), null);
+    assert.equal(block('chest', { level: OPEN - 1 }), 'chest_locked');
+    assert.equal(block('chest', { chest: true }), 'owned');
+    assert.equal(block('chest', { bag: true }), null);
+    assert.equal(block('chest', { systemPoints: 999 }), 'not_enough_points');
+  });
+
+  const { call, db, signUp } = useServer();
+  let cookie;
+
+  const run = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).run();
+  const first = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).first();
+  // A character of the account, played from now on, at the chest's level
+  // unless `level` says otherwise, with `points` Punkty Systemu.
+  async function create(name, { level = OPEN, points = 0, who = cookie } = {}) {
+    const made = await call('POST', '/api/character', { cookie: who, body: { name, classId: 'warrior', appearance: 'female' } });
+    assert.equal(made.status, 201, JSON.stringify(made.data));
+    await run('UPDATE characters SET level = ?, class_level = ?, system_points = ? WHERE name = ?', level, level, points, name);
+    return (await first('SELECT id FROM characters WHERE name = ?', name)).id;
+  }
+  const character = async (who = cookie) => (await call('GET', '/api/character', { cookie: who })).data.character;
+  const buy = (kind, who = cookie) => call('POST', '/api/cosmetics/space', { cookie: who, body: { kind } });
+  const refusal = (answer) => [answer.status, answer.data.error?.code];
+  const points = async (name) => (await first('SELECT system_points FROM characters WHERE name = ?', name)).system_points;
+  const amulet = { base: 'amulet', slot: 'amulet', level: 1, rarity: 'common', affixes: [], implicit: { stat: 'will', value: 2 } };
+  // `count` items in the character's bag, or in the account's chest.
+  const inBag = (id, count) =>
+    run(
+      'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?) INSERT INTO items (character_id, slot, data, created_at) SELECT ?, NULL, ?, 0 FROM n',
+      count,
+      id,
+      JSON.stringify(amulet),
+    );
+  const inChest = (id, count) =>
+    run(
+      'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?) INSERT INTO chest_items (user_id, character_id, item_id, data, created_at, put_at) SELECT (SELECT user_id FROM characters WHERE id = ?), ?, 900000 + i, ?, 0, 0 FROM n',
+      count,
+      id,
+      id,
+      JSON.stringify(amulet),
+    );
+
+  beforeEach(async () => {
+    ({ cookie } = await signUp('poszerzacz'));
+  });
+
+  test('the page has both offers', async () => {
+    const { space } = (await call('GET', '/api/content')).data.cosmetics;
+    assert.deepEqual(
+      Object.entries(space).map(([kind, offer]) => [kind, offer.name, offer.price, offer.plus]),
+      [
+        ['bag', 'Większy Plecak', 1000, 50],
+        ['chest', 'Większa Skrzynia Konta', 1000, 100],
+      ],
+    );
+  });
+
+  test('the Większy Plecak: 50 more places for this character, from the first level, once', async () => {
+    await create('Juki', { level: 1, points: 999 });
+    const before = await character();
+    assert.deepEqual(before.space, { bag: false, chest: false, chestSlots: before.bagCapacity });
+    assert.deepEqual(refusal(await buy('bag')), [409, 'not_enough_points']);
+    assert.equal(await points('Juki'), 999);
+    for (const kind of ['nope', 'constructor', undefined, 7]) assert.deepEqual(refusal(await buy(kind)), [400, 'invalid_space']);
+
+    await run("UPDATE characters SET system_points = 1200 WHERE name = 'Juki'");
+    const bought = await buy('bag');
+    assert.equal(bought.status, 200, JSON.stringify(bought.data));
+    assert.deepEqual(bought.data.bought, { kind: 'bag', name: 'Większy Plecak', price: 1000 });
+    const after = bought.data.character;
+    assert.equal(after.systemPoints, 200);
+    assert.equal(after.bagCapacity, before.bagCapacity + 50);
+    // The bag only: the chest stays as it was.
+    assert.deepEqual(after.space, { bag: true, chest: false, chestSlots: before.space.chestSlots });
+    const again = await character();
+    assert.deepEqual([again.bagCapacity, again.space], [after.bagCapacity, after.space]);
+
+    // Once.
+    await run("UPDATE characters SET system_points = 1000 WHERE name = 'Juki'");
+    assert.deepEqual(refusal(await buy('bag')), [409, 'owned']);
+    assert.equal(await points('Juki'), 1000);
+
+    // Another character of the account has the bag it had, and buys its own.
+    const second = await create('Druga', { points: 1000 });
+    const other = await character();
+    assert.equal(other.name, 'Druga');
+    assert.equal(other.bagCapacity, before.bagCapacity);
+    assert.equal(other.space.bag, false);
+    assert.equal((await buy('bag')).data.character.bagCapacity, before.bagCapacity + 50);
+
+    // A removed character's bag goes with it: a new character the
+    // database gives its id again starts with the bag it had.
+    assert.equal((await call('DELETE', '/api/character', { cookie })).status, 200);
+    assert.equal(await create('Nowa'), second);
+    const fresh = await character();
+    assert.deepEqual([fresh.bagCapacity, fresh.space.bag], [before.bagCapacity, false]);
+  });
+
+  test('the bigger bag holds more: a full bag takes from the chest again', async () => {
+    const id = await create('Mira', { points: 1000 });
+    await inChest(id, 1);
+    const { bagCapacity } = await character();
+    await inBag(id, bagCapacity);
+    const [stored] = (await call('GET', '/api/chest', { cookie })).data.chest.items;
+    const take = () => call('POST', '/api/chest/take', { cookie, body: { id: stored.id } });
+    assert.deepEqual(refusal(await take()), [409, 'bag_full']);
+    assert.equal((await buy('bag')).status, 200);
+    const taken = await take();
+    assert.equal(taken.status, 200, JSON.stringify(taken.data));
+  });
+
+  test('the Większa Skrzynia Konta: from the level the chest opens at, 100 more places for every character on the account', async () => {
+    await create('Mira', { level: OPEN - 1, points: 1000 });
+    assert.deepEqual(refusal(await buy('chest')), [403, 'chest_locked']);
+    assert.equal(await points('Mira'), 1000);
+
+    await run('UPDATE characters SET level = ? WHERE name = ?', OPEN, 'Mira');
+    const before = await character();
+    const bought = await buy('chest');
+    assert.equal(bought.status, 200, JSON.stringify(bought.data));
+    assert.deepEqual(bought.data.bought, { kind: 'chest', name: 'Większa Skrzynia Konta', price: 1000 });
+    const after = bought.data.character;
+    assert.equal(after.systemPoints, 0);
+    assert.deepEqual(after.space, { bag: false, chest: true, chestSlots: before.space.chestSlots + 100 });
+    // The chest only: the bag stays as it was.
+    assert.equal(after.bagCapacity, before.bagCapacity);
+    assert.equal((await call('GET', '/api/chest', { cookie })).data.chest.slots, before.space.chestSlots + 100);
+
+    // Every character of the account has it, and none buys it again.
+    await create('Druga', { points: 1000 });
+    const other = await character();
+    assert.equal(other.name, 'Druga');
+    assert.deepEqual(other.space, { bag: false, chest: true, chestSlots: other.bagCapacity + 100 });
+    assert.deepEqual(refusal(await buy('chest')), [409, 'owned']);
+    assert.equal(await points('Druga'), 1000);
+
+    // Another account's chest stays as it was.
+    const { cookie: stranger } = await signUp('sasiadka');
+    await create('Obca', { who: stranger });
+    const theirs = await character(stranger);
+    assert.deepEqual(theirs.space, { bag: false, chest: false, chestSlots: theirs.bagCapacity });
+  });
+
+  test('the bigger chest holds 100 more items', async () => {
+    const id = await create('Mira', { points: 1000 });
+    const { slots } = (await call('GET', '/api/chest', { cookie })).data.chest;
+    await inChest(id, slots);
+    await inBag(id, 1);
+    const [item] = (await character()).bag.filter((one) => one.base === 'amulet');
+    const put = () => call('POST', '/api/chest/put', { cookie, body: { itemId: item.id } });
+    assert.deepEqual(refusal(await put()), [409, 'chest_full']);
+    assert.equal((await buy('chest')).status, 200);
+    const done = await put();
+    assert.equal(done.status, 200, JSON.stringify(done.data));
+    assert.equal((await call('GET', '/api/chest', { cookie })).data.chest.items.length, slots + 1);
+  });
+
+  test('two quick taps buy once', async () => {
+    await create('Mira', { points: 2500 });
+    for (const kind of ['bag', 'chest']) {
+      const taps = await Promise.all([buy(kind), buy(kind)]);
+      assert.deepEqual(taps.map((tap) => tap.status).sort(), [200, 409], kind);
+    }
+    assert.equal(await points('Mira'), 500);
+    const { space } = await character();
+    assert.deepEqual([space.bag, space.chest], [true, true]);
   });
 });

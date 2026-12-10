@@ -4050,5 +4050,15 @@
   "przebicie pancerza": "armour pierce",
   "Przebicie pancerza": "Armour pierce",
   "tyle pancerza celu omijają Twoje ciosy: {share}% szansy na unik ({stat}), najwyżej {cap}": "this much of the target's armour your blows skip: {share}% of the dodge chance ({stat}), at most {cap}",
-  "przebicie pancerza {percent}": "armour pierce {percent}"
+  "przebicie pancerza {percent}": "armour pierce {percent}",
+  "Rozszerzenia": "Expansions",
+  "Skrzynia": "Chest",
+  "Kupione dla całego konta.": "Bought for the whole account.",
+  "Kupione dla tej postaci.": "Bought for this character.",
+  "Kupić rozszerzenie?": "Buy the expansion?",
+  "{name} za {price}. Rozszerzenie zostanie na tym koncie na stałe, dla wszystkich jego postaci.": "{name} for {price}. The expansion stays on this account for good, for all its characters.",
+  "{name} za {price}. Rozszerzenie zostanie przy tej postaci na stałe.": "{name} for {price}. The expansion stays with this character for good.",
+  "Nie ma takiego rozszerzenia.": "There is no such expansion.",
+  "Masz już to rozszerzenie.": "You already have this expansion.",
+  "Skrzynia Konta jeszcze się nie otworzyła.": "The Account Chest hasn't opened yet."
 }

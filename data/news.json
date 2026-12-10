@@ -2560,6 +2560,11 @@
       "id": "0.6.91",
       "title": "Wersja 0.6.91",
       "body": "- Gdy walkę kończy sędzia (na Arenie, w pojedynkach towarzyskich, w oblężeniach, w wojnach gildii i w Podboju), wygrywa strona, której zostało więcej HP na paskach. Ciosy przyjęte przez przywołańce już się nie liczą.\n- Przywoływacze są trochę słabsi: Truciciel (Trujący Szlam), Mistrz Łowów (Wilk), Druid (Przywołanie enta i Przywołanie niedźwiedzia), Władca Puszczy (Przewodnik watahy), Pan Zwierząt (Wódz watahy i Zew niedźwiedzia), Bóg Łowów (Biała wataha i Zew tura) oraz Ojciec Puszczy (Odwieczny gaj). Trochę słabsze jest też Ostatnie żniwo Pana Dusz.\n- Łucznik jest mocniejszy: jego główna statystyka daje więcej obrażeń (najwięcej do 200. poziomu), a umiejętności linii Strzelca Burzy, od Strzelca Burzy po Syna Peruna, biją o 8% mocniej.\n- Mocniejsze są też: Cud Uzdrowiciela, Aura życia Cudotwórcy, Święte światło Świętego, Przeznaczenie i Księga losu Wszechwidzącego, Płaszcz zimy Wcielenia Zimy, Promień Żywiołów Elementalisty i Zamieć Władcy Lodu.\n- Nowe liczby znajdziesz w opisach umiejętności."
+    },
+    {
+      "id": "0.6.92",
+      "title": "Wersja 0.6.92",
+      "body": "- W Sklepie Systemu jest nowa zakładka „Rozszerzenia”. Kupisz w niej więcej miejsca, każde rozszerzenie raz i na stałe, za 1000 Punktów Systemu.\n- Większa Skrzynia Konta: Skrzynia Konta mieści o 100 przedmiotów więcej i służy wszystkim postaciom na Twoim koncie. Kupisz ją od 20. poziomu postaci.\n- Większy Plecak: plecak postaci, która go kupi, mieści o 50 przedmiotów więcej.\n- Jedno nie powiększa drugiego: Większy Plecak nie powiększa Skrzyni Konta, a Większa Skrzynia Konta nie powiększa plecaka."
     }
   ]
 }

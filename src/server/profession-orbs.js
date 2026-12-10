@@ -13,8 +13,6 @@
 // elsewhere (avatar.js).
 
 import {
-  bagCapacity,
-  campLevels,
   helpableWork,
   helpProfession,
   orbBlock,
@@ -28,7 +26,7 @@ import {
 } from '../engine/index.js';
 import { countedForm } from '../engine/text.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
-import { bagPlaces, characterView, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -89,7 +87,7 @@ function rewardWrite(reward, player, profession, now) {
     const name = productName(reward.store, reward.product);
     const found = { [reward.product]: reward.amount };
     const bag = reward.store === 'potions';
-    const free = bag ? bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player) : 0;
+    const free = bag ? bagCapacityOf(player, now) - bagPlaces(player) : 0;
     const { stored, lost } = bag ? storeStacks(potionsOf(row), found, free, content()) : { stored: found, lost: {} };
     const left = lost[reward.product] ?? 0;
     const words = { amount: numberText(reward.amount), product: name, lost: `${numberText(left)} × ${name}` };

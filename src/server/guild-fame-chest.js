@@ -19,9 +19,9 @@
 // its item needs a place in the bag, as the Skrzynia Bestii's. A character
 // removed and its id given again takes nothing of the one before.
 
-import { bagCapacity, campLevels, fameChest, fameChestNext, fameChestTier, gearKey, itemName, materialsText, materialView, questPeriod } from '../engine/index.js';
+import { fameChest, fameChestNext, fameChestTier, gearKey, itemName, materialsText, materialView, questPeriod } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
-import { bagPlaces, characterView, equippedItems, loadPlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer } from './characters.js';
 import { content } from './content.js';
 import { conquestOn, guildBoardOn } from './features.js';
 import { championOf, guildWeekFame } from './guild-fame.js';
@@ -163,7 +163,7 @@ export async function claimFameChest(context) {
     throw last.state === 'opened' && body.week === last.week ? new ApiError(409, 'claimed', errors().claimed) : new ApiError(404, 'no_chest', errors().noChest);
   }
   const { tier } = last;
-  if (tier.item && bagPlaces(player) >= bagCapacity(campLevels(player.buildings, now, content()), content())) {
+  if (tier.item && bagPlaces(player) >= bagCapacityOf(player, now)) {
     throw new ApiError(409, 'bag_full', errors().bagFull);
   }
   const chest = fameChest(

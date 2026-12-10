@@ -29,9 +29,9 @@
 // stack goes down, the asker's up, the request's count, the gift's row and
 // the giver's trial land together or not at all.
 
-import { bagCapacity, campLevels, knownStack, materialView, questPeriod } from '../engine/index.js';
+import { knownStack, materialView, questPeriod } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
-import { bagPlaces, characterView, loadCharacter, loadPlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, loadCharacter, loadPlayer } from './characters.js';
 import { content } from './content.js';
 import { guildPlayer, requireMember, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
@@ -90,7 +90,7 @@ const roomless = (kind) => kind !== 'potion';
 function bagRoom(player, kind, key, now) {
   if (roomless(kind)) return Infinity;
   const { stack } = content().professionRules;
-  const free = Math.max(0, bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player));
+  const free = Math.max(0, bagCapacityOf(player, now) - bagPlaces(player));
   const have = stockOf(player.row, kind, key);
   return Math.ceil(have / stack) * stack - have + free * stack;
 }

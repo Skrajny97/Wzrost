@@ -17,11 +17,11 @@
 // exploration took along left the bag for the road (hunts.js), and nothing
 // worn is traded.
 
-import { bagCapacity, bagStacks, campLevels, cardAfter, isUnlocked, itemView, knownStack, materialView } from '../engine/index.js';
+import { bagStacks, cardAfter, isUnlocked, itemView, knownStack, materialView } from '../engine/index.js';
 import { assertion, characterChanged } from './atomic.js';
 import { busyCards, cardNames, faceOf, freeManyCondition, goodsWords, heldCards, heldManyCondition, knownCard, ownedCards, setManyCopies } from './card-goods.js';
 import { cardCollection, cardsHere, effectCollection } from './cards.js';
-import { bagItems, characterView, loadPlayer, requireNotInSetting, requireOffRack } from './characters.js';
+import { bagCapacityOf, bagItems, characterView, loadPlayer, requireNotInSetting, requireOffRack } from './characters.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
 import { withoutFavorites } from './favorites.js';
@@ -622,7 +622,7 @@ export async function confirmTrade(context) {
     [fromPlayer, from, to],
     [toPlayer, to, from],
   ]) {
-    if (placesAfter(player, give, get) > bagCapacity(campLevels(player.buildings, now, content()), content())) {
+    if (placesAfter(player, give, get) > bagCapacityOf(player, now)) {
       throw new ApiError(409, 'bag_full', `W plecaku postaci ${player.row.name} zabraknie miejsca. Zwolnijcie miejsce albo odrzućcie wymianę.`);
     }
   }

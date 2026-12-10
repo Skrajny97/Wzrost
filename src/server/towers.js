@@ -26,7 +26,6 @@ import {
   applyHunt,
   areasOpened,
   autoEquip,
-  bagCapacity,
   bagOverflow,
   campBonus,
   campLevels,
@@ -56,6 +55,7 @@ import {
 } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import {
+  bagCapacityOf,
   bagItems,
   bagPlaces,
   characterView,
@@ -321,7 +321,7 @@ export async function enterTower(context) {
   const autoEquipped = autoEquip(equipped, hunt.items, content(), gearKey(row.class_id, row.evolution, content()), row.class_level, row.level);
   const levels = campLevels(player.buildings, now, content());
   const bag = bagItems(player);
-  const capacity = bagCapacity(levels, content()) - (bagPlaces(player) - bag.length);
+  const capacity = bagCapacityOf(player, now) - (bagPlaces(player) - bag.length);
   const sellBonus = campBonus(levels, 'sellPrice', content());
   const toBag = hunt.items.map((_, index) => index).filter((index) => !autoEquipped.includes(index));
   const candidates = [...bag, ...toBag.map((index) => hunt.items[index])];

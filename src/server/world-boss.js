@@ -26,9 +26,7 @@
 // still holds (atomic.js). A character removed takes its rows along.
 
 import {
-  bagCapacity,
   bandLevel,
-  campLevels,
   gearKey,
   isUnlocked,
   itemName,
@@ -50,7 +48,7 @@ import {
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
-import { bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { companionsGoing } from './hunts.js';
@@ -434,7 +432,7 @@ export async function claimWorldBossChest(context) {
     },
     content(),
   );
-  if (contents.items.length > 0 && bagPlaces(player) + contents.items.length > bagCapacity(campLevels(player.buildings, now, content()), content())) {
+  if (contents.items.length > 0 && bagPlaces(player) + contents.items.length > bagCapacityOf(player, now)) {
     throw new ApiError(409, 'bag_full', errors().bagFull);
   }
   const found = Object.entries(contents.materials);

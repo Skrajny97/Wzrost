@@ -7,10 +7,8 @@
 // day plays as a day of the calendar, so it can be tried before December.
 
 import {
-  bagCapacity,
   campDecorationSwitched,
   campDecorations,
-  campLevels,
   professionOpen,
   professionState,
   questPeriod,
@@ -33,7 +31,7 @@ import {
   winterToday,
 } from '../engine/index.js';
 import { atomically, characterChanged, sameVersion } from './atomic.js';
-import { bagPlaces, characterView, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { winterTestOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
@@ -96,7 +94,7 @@ export async function getWinter(context) {
 // its last stack and the free places, a stack each (as the chest's).
 function potionRoom(player, id, now) {
   const { stack } = content().professionRules;
-  const free = Math.max(0, bagCapacity(campLevels(player.buildings, now, content()), content()) - bagPlaces(player));
+  const free = Math.max(0, bagCapacityOf(player, now) - bagPlaces(player));
   const have = potionsOf(player.row)[id] ?? 0;
   return Math.ceil(have / stack) * stack - have + free * stack;
 }

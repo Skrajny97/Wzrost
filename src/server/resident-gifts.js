@@ -10,9 +10,7 @@
 
 import {
   GIFT_COLUMNS,
-  bagCapacity,
   bagStacks,
-  campLevels,
   friendPresent,
   giftGoods,
   giftLiked,
@@ -24,7 +22,7 @@ import {
   withGiven,
   withTaken,
 } from '../engine/index.js';
-import { bagPlaces, characterView, knowingCharacter, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, knowingCharacter, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
@@ -187,7 +185,7 @@ export async function claimResidentPresent(context) {
   if (!present) throw new ApiError(409, 'no_present', texts.noPresent);
   if (present.kind === 'potion') {
     const held = JSON.parse(row[GIFT_COLUMNS[present.kind]] ?? '{}');
-    const free = bagCapacity(campLevels(player.buildings, context.now, content()), content()) - bagPlaces(player);
+    const free = bagCapacityOf(player, context.now) - bagPlaces(player);
     if (bagStacks({ ...held, [present.key]: (held[present.key] ?? 0) + present.count }, content()) - bagStacks(held, content()) > free) {
       throw new ApiError(409, 'bag_full', texts.bagFull);
     }

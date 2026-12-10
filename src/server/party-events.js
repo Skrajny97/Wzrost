@@ -17,9 +17,7 @@
 import {
   addCounts,
   applyHunt,
-  bagCapacity,
   bagStacks,
-  campLevels,
   carriedHealing,
   huntReport,
   partyEventFor,
@@ -32,7 +30,7 @@ import {
   storeStacks,
 } from '../engine/index.js';
 import { raced, sameVersion } from './atomic.js';
-import { bagItems, currentHp, engineCharacter, equippedItems, loadCharacter } from './characters.js';
+import { bagCapacityOf, bagItems, currentHp, engineCharacter, equippedItems, loadCharacter } from './characters.js';
 import { content, contentIn } from './content.js';
 import { englishOn, eventDraftsOn } from './features.js';
 import { ApiError } from './http.js';
@@ -273,7 +271,7 @@ async function giveMember(db, eventRow, result, member, now) {
   const paid = option.leaderPotion && eventRow.leader_id === row.id && eventRow.chosen_by === 'leader' ? carriedHealing(potionsBefore, content()) : null;
   const potionsPaid = paid ? Object.fromEntries(Object.entries({ ...potionsBefore, [paid]: potionsBefore[paid] - 1 }).filter(([, count]) => count > 0)) : potionsBefore;
   const herbsAfter = addCounts(herbsOf(row), share.herbs ?? {});
-  const capacity = bagCapacity(campLevels(member.buildings, now, content()), content()) - bagItems(member).length;
+  const capacity = bagCapacityOf(member, now) - bagItems(member).length;
   const potions = storeStacks(potionsPaid, share.potions ?? {}, capacity - bagStacks(potionsPaid, content()), content());
   const herbsChanged = Object.values(share.herbs ?? {}).some((count) => count > 0);
   const potionsChanged = Boolean(paid) || Object.keys(potions.stored).length > 0;

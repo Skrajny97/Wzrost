@@ -306,8 +306,24 @@
       "season": "winter"
     }
   ],
+  "space": {
+    "bag": {
+      "name": "Większy Plecak",
+      "description": "Plecak tej postaci mieści o 50 przedmiotów więcej, obok miejsc z Magazynu. Na wyprawie zmieścisz więcej łupów.",
+      "price": 1000,
+      "plus": 50,
+      "art": "art/icons/space-backpack.png"
+    },
+    "chest": {
+      "name": "Większa Skrzynia Konta",
+      "description": "Skrzynia Konta mieści o 100 przedmiotów więcej, u każdej postaci na tym koncie. Towary i złoto mieści dalej bez limitu.",
+      "price": 1000,
+      "plus": 100,
+      "art": "art/materials/chest.png"
+    }
+  },
   "texts": {
-    "lead": "Za Punkty Systemu kupisz tu przedmioty, które zmieniają tylko wygląd.",
+    "lead": "Za Punkty Systemu kupisz tu przedmioty, które zmieniają wygląd, a w zakładce Rozszerzenia więcej miejsca w plecaku i w Skrzyni Konta.",
     "rules": [
       "Przedmiot należy do postaci, która go kupiła, tak jak jej Punkty Systemu.",
       "Ramka i tło zdobią portret w zakładce Postać i na karcie postaci, którą widzą inni gracze.",
@@ -317,7 +333,8 @@
       "Chowaniec towarzyszy postaci na portrecie, na karcie postaci i w scenie Walki, także przy jej wierzchowcu. Postać ma przy sobie jednego chowańca naraz.",
       "Skórka zmienia wygląd postaci swojej klasy przy każdej ewolucji: na portrecie, na karcie postaci, w scenie Walki i w siodle, w odcieniu skóry postaci.",
       "Po pierwszej ewolucji w zakładce Skórki pod przyciskiem „Darmowe” możesz założyć wygląd klasy sprzed ewolucji albo każdej formy, przez którą przeszła Twoja postać. Kupione skórki są pod przyciskiem „Płatne”. Zmienia się tylko wygląd: nazwa klasy, statystyki i umiejętności zostają bez zmian.",
-      "Postać nosi jeden wygląd naraz: skórkę albo wygląd z ewolucji. „Zdejmij” przywraca wygląd obecnej formy."
+      "Postać nosi jeden wygląd naraz: skórkę albo wygląd z ewolucji. „Zdejmij” przywraca wygląd obecnej formy.",
+      "Rozszerzenia kupuje się raz, na stałe. Większy Plecak należy do postaci, która go kupiła, tak jak jej Punkty Systemu. Większa Skrzynia Konta służy wszystkim postaciom na koncie, a kupić ją można od 20. poziomu postaci, gdy otwiera się Skrzynia."
     ]
   }
 }

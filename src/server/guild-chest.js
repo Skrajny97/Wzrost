@@ -42,9 +42,9 @@
 // still in the chest, so two taps at once move an item once, and none is
 // lost or doubled; a batch that fails on them changes nothing.
 
-import { bagCapacity, campLevels, canUse, countedForm, gearKey, itemName, itemView, wearFromOf, wearersOf } from '../engine/index.js';
+import { canUse, countedForm, gearKey, itemName, itemView, wearFromOf, wearersOf } from '../engine/index.js';
 import { assertion, raced, sameVersion } from './atomic.js';
-import { bagPlaces, characterView, itemsInSetting, loadPlayer, requireOffRack } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, itemsInSetting, loadPlayer, requireOffRack } from './characters.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
@@ -343,7 +343,7 @@ export async function takeFromGuildChest(context) {
   const item = JSON.parse(stored.data);
   const goods = goodsOf(item);
   if (goods) return takeGoods(db, session, player, guild, stored, goods, now);
-  if (bagPlaces(player) >= bagCapacity(campLevels(player.buildings, now, content()), content())) throw new ApiError(409, 'bag_full', errors().bagFull);
+  if (bagPlaces(player) >= bagCapacityOf(player, now)) throw new ApiError(409, 'bag_full', errors().bagFull);
   await guarded(
     db,
     [

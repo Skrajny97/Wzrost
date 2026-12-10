@@ -14,10 +14,10 @@
 // A purchase holds only while the character, its Znaki and its purchases
 // of the week are as read (atomic.js), so a double tap buys once.
 
-import { bagCapacity, campLevels, gearKey, itemName, marksLeft, questPeriod, stallBlock, stallGood, stallGoods, stallItem, stallSlots, titleOf } from '../engine/index.js';
+import { gearKey, itemName, marksLeft, questPeriod, stallBlock, stallGood, stallGoods, stallItem, stallSlots, titleOf } from '../engine/index.js';
 import { assertion, atomically, characterChanged, sameVersion } from './atomic.js';
 import { featGains } from './achievements.js';
-import { bagPlaces, characterView, equippedItems, loadPlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { chronicle } from './guild-chronicle.js';
@@ -110,7 +110,7 @@ async function stallView(db, player, guild, now) {
   const key = gearKey(row.class_id, row.evolution, content());
   const texts = words();
   const worn = new Map(equippedItems(player).map((item) => [item.equippedSlot, item]));
-  const bagFull = bagPlaces(player) >= bagCapacity(campLevels(player.buildings, now, content()), content());
+  const bagFull = bagPlaces(player) >= bagCapacityOf(player, now);
   const goods = stallGoods(content()).map((good) => {
     const owned = ownedGood(row, good);
     // The item's slot is chosen later: any one of them for now.
@@ -198,7 +198,7 @@ export async function buyFromGuildStall(context) {
   const owned = ownedGood(row, good);
   const block = stallBlock({ id: good.id, slot: body.slot, marks: marks.left, bought: bought[good.id], owned, key }, content());
   if (block) throw refusal(block, good, marks.left);
-  if (good.id === 'item' && bagPlaces(player) >= bagCapacity(campLevels(player.buildings, now, content()), content())) throw refusal('bag_full', good);
+  if (good.id === 'item' && bagPlaces(player) >= bagCapacityOf(player, now)) throw refusal('bag_full', good);
   const { current } = weeksAround(now);
   const item = good.id === 'item' ? stallItem({ level: row.level, key, classLevel: row.class_level, slot: body.slot, seed: toHex(crypto.getRandomValues(new Uint8Array(16))) }, content()) : null;
   if (good.id === 'item' && !item) throw refusal('invalid_slot', good);

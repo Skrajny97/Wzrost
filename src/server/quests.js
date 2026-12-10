@@ -4,9 +4,9 @@
 // its quests are. Each saves only if the character is as read (its version),
 // so two taps give one reward.
 
-import { QUEST_PERIODS, bagCapacity, campLevels, chestGold, chestItem, chestReady, createRng, gearKey, itemName, questDone, rerolledQuest, rerolledQuests, withChest, withClaimed } from '../engine/index.js';
+import { QUEST_PERIODS, chestGold, chestItem, chestReady, createRng, gearKey, itemName, questDone, rerolledQuest, rerolledQuests, withChest, withClaimed } from '../engine/index.js';
 import { content } from './content.js';
-import { bagPlaces, characterView, equippedItems, loadPlayer, questContext, questsNow, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer, questContext, questsNow, requirePlayer } from './characters.js';
 import { atomically, sameVersion } from './atomic.js';
 import { questFamePoints } from './fame.js';
 import { claimAllWinterQuests, claimWinterQuest, openWinterChest } from './winter.js';
@@ -112,7 +112,7 @@ export async function openChest(context) {
   const row = player.row;
   let item = null;
   if (chest.item) {
-    const capacity = bagCapacity(campLevels(player.buildings, now, content()), content());
+    const capacity = bagCapacityOf(player, now);
     if (bagPlaces(player) >= capacity) {
       throw new ApiError(409, 'bag_full', 'Plecak jest pełny. Zrób w nim miejsce, żeby otworzyć skrzynię.');
     }

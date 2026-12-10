@@ -12,7 +12,6 @@
 import {
   addCounts,
   applyClassXp,
-  bagCapacity,
   blessingPlan,
   campLevels,
   equipBlock,
@@ -32,7 +31,7 @@ import {
 } from '../engine/index.js';
 import { content } from './content.js';
 import { fortressOn } from './features.js';
-import { bagPlaces, characterView, engineCharacter, equippedItems, gearSetsOf, loadPlayer, requireNotExploring, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, gearSetsOf, loadPlayer, requireNotExploring, requirePlayer } from './characters.js';
 import { herbsOf } from './professions-view.js';
 import { atomically, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
@@ -180,7 +179,7 @@ function armoryRequest(player, now, body) {
   if (count <= 0) throw new ApiError(409, 'no_armory', 'Zestawy ekwipunku zapisuje Zbrojownia w Warowni.');
   const index = body.index;
   if (!Number.isInteger(index) || index < 0 || index >= count) throw new ApiError(400, 'invalid_set', 'Nie ma takiego zestawu.');
-  return { index, sets: gearSetsOf(player.row), room: bagCapacity(levels, content()) - bagPlaces(player) };
+  return { index, sets: gearSetsOf(player.row), room: bagCapacityOf(player, now) - bagPlaces(player) };
 }
 
 // The set's name: the player's, without control characters or extra

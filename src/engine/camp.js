@@ -266,12 +266,17 @@ export function campBonus(levels, kind, content) {
   return total;
 }
 
+// The bag's places: the data's, the Magazyn's and, where bought, the
+// Większy Plecak's from the Sklep Systemu (`plus`, spacePlaces in
+// cosmetics.js; 1634 A). The Skrzynia Konta holds as many as the bag
+// without the Większy Plecak, with the Większa Skrzynia Konta's (1633 A).
 /**
  * @param {Record<string, number>} levels
  * @param {Content} content
+ * @param {number} [plus]
  * @returns {number}
  */
-export const bagCapacity = (levels, content) => content.balance.items.bagSlots + campBonus(levels, 'bagSlots', content);
+export const bagCapacity = (levels, content, plus = 0) => content.balance.items.bagSlots + campBonus(levels, 'bagSlots', content) + plus;
 
 // The bonus to resting from `since` and, when an upgrade of a building that
 // speeds up resting ends before `now`, the bonus from then on. Only the last
