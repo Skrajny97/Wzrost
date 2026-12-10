@@ -14,6 +14,11 @@
   },
   "introTitle": "Introduction",
   "chapters": {
+    "quick-hunts": {
+      "title": "Quick Hunt",
+      "skipLabel": "Skip the explanation",
+      "skippedText": "Explanation skipped. The Quick Hunt waits in Combat, below “Set out”."
+    },
     "towers": {
       "title": "Towers",
       "skipLabel": "Skip the explanation",
@@ -569,6 +574,11 @@
       ],
       "voice": "audio/narration/en/faint-first.mp3"
     },
+    "quick-hunts-welcome": {
+      "text": [
+        "Your character's second level… The System has opened the Quick Hunt to you."
+      ]
+    },
     "skills-welcome": {
       "classes": {
         "warrior": {
@@ -770,9 +780,8 @@
     },
     "community-welcome": {
       "text": [
-        "Your character's fifth level… The System has opened two new paths before you: the Community and the Quick Hunt."
-      ],
-      "voice": "audio/narration/en/community-welcome.mp3"
+        "Your character's fifth level… The System has opened the Community to you."
+      ]
     },
     "community-lead": {
       "text": [
@@ -1058,9 +1067,8 @@
     },
     "portals-welcome": {
       "text": [
-        "Your character's fifth level… The System has opened the Portals to you."
-      ],
-      "voice": "audio/narration/en/portals-welcome.mp3"
+        "Your character's third level… The System has opened the Portals to you."
+      ]
     },
     "portals-lead": {
       "text": [

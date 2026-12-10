@@ -193,6 +193,7 @@
               "encyclopedia",
               "shop-system",
               "ending",
+              "quick-hunts-welcome",
               "skills-welcome",
               "skills-lead-character",
               "skills-lead",
@@ -409,6 +410,7 @@
           },
           "chapter": {
             "enum": [
+              "quick-hunts",
               "skills",
               "professions",
               "community",

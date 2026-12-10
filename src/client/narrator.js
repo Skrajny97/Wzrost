@@ -15,12 +15,13 @@
 // wprowadzenie" ends the whole introduction. Meanwhile the screen is the
 // narrator's: it neither scrolls nor takes a tap, also between the lines.
 // After the introduction come its chapters (a line's `chapter`), each at its
-// moment of the game: the Umiejętności at class level 10, the Profesje at
-// character level 10, never before the Umiejętności, the Społeczność at
-// character level 5, after both when they wait, the Rzemiosło at
+// moment of the game: the Szybkie Polowanie at character level 2, right
+// after the introduction (1630 A), the Umiejętności at class level 10, the
+// Profesje at character level 10, never before the Umiejętności, the
+// Społeczność at character level 5, after both when they wait, the Rzemiosło at
 // character level 15, the Osada at character level 20, the Ewolucja at
 // class level 50, the Wieże at character level 50, the Górnictwo with
-// the Jubilerstwo at character level 25, the Portale at character level 5
+// the Jubilerstwo at character level 25, the Portale at character level 3
 // and the Labirynt Systemu at character level 30, each after all the
 // earlier ones. A chapter's own "Pomiń"
 // passes only that chapter, and a line can be told for each class
@@ -92,13 +93,20 @@ const professionsHere = (hash, read) => onProfessions(hash) && professionsTour(h
 // part of it (the author, 10.11.2026: „tylko z zakładki”), so the narrator
 // then opens the Czat itself and points at the chat's rules there; on a
 // computer the chat stands in the side column, in sight already, and he
-// points there from the Społeczność. Its Szybkie Polowanie, under "Wyrusz",
-// is then told as a place's line, as the Osada's are, so that a character
-// always away does not hold up the chapters after it (664): right after the
-// rules the narrator itself opens the inner region the player hunts in and
-// points there, with nothing to tap but "Dalej". While the character is away
-// the line waits, and goes there from the Walka tab once the character is
-// back and no chapter waits.
+// points there from the Społeczność. Till 1630 A (10.12.2026) its last line
+// was the Szybkie Polowanie's (community-ending), which has a chapter of its
+// own now, at character level 2; a character that began the Społeczność
+// before hears that line still right after the rules.
+// The Szybkie Polowanie chapter (1630 A): once it opens, at character level
+// 2, its card, not over a report nor on the character's screens. Its line,
+// under "Wyrusz", is then told as a place's line, as the Osada's are, so
+// that a character always away does not hold up the chapters after it
+// (664): right after the card (or the Społeczność's rules, as above) the
+// narrator itself opens the inner region the player hunts in and points
+// there, with nothing to tap but "Dalej". While the character is away the
+// line waits, and goes there from the Walka tab once the character is back
+// and no chapter waits. A character that heard the line before has the
+// chapter behind it.
 const onCommunity = (hash) => hash === '#/spolecznosc';
 // The Czat on a screen of its own (screens/chat.js).
 const onChat = (hash) => hash === '#/czat';
@@ -122,10 +130,16 @@ function onHomeArea(hash) {
   return Boolean(area) && !state.character.activity && state.character.classLevel >= area.unlockClassLevel;
 }
 const onOpenArea = (hash) => onHomeArea(hash) && Boolean(state.character.quickHunts);
+const quickHuntsDue = (hash, read) =>
+  isUnlocked('quick-hunts') && !onReport(hash) && !onCharacter(hash) && !read.has('quick-hunts-welcome') && !read.has('community-ending');
 // Szybkie Polowanie's line, with the character at home and nothing else to
 // tell.
 const quickHuntDue = (read) =>
-  read.has('community-rules') && !read.has('community-ending') && Boolean(state.character.quickHunts) && !state.character.activity && noChapterWaits(read);
+  (read.has('quick-hunts-welcome') || read.has('community-rules')) &&
+  !read.has('community-ending') &&
+  Boolean(state.character.quickHunts) &&
+  !state.character.activity &&
+  chaptersDone(read);
 const quickHuntHere = (hash, read) => onOpenArea(hash) && quickHuntDue(read);
 
 // The Rzemiosło chapter: once the Warsztat opens (character level 15,
@@ -256,11 +270,12 @@ const towersWaiting = (read) => isUnlocked('towers') && !read.has('towers-ending
 // As the Rzemiosło's: not begun yet, it holds nothing up while the
 // worker is busy (664).
 const miningWaiting = (read) => isUnlocked('mining') && !read.has('mining-ending') && (read.has('mining-welcome') || workerFree());
-// The Portale chapter (738): once the portals open (character level 5),
-// after the report that brought it there and only when no other chapter
-// waits. Not on the character's screens either. It leads to the Walka tab,
-// from where the narrator itself opens the Portale, points at the first
-// portal and at its next stage, and ends there with its sweeps.
+// The Portale chapter (738): once the portals open (character level 3 since
+// 1630 A, 10.12.2026), after the report that brought it there and only when
+// no other chapter waits. Not on the character's screens either. It leads
+// to the Walka tab, from where the narrator itself opens the Portale,
+// points at the first portal and at its next stage, and ends there with
+// its sweeps.
 const onPortals = (hash) => hash === '#/portale';
 const portalsWaiting = (read) => isUnlocked('portals') && !read.has('portals-sweep');
 const portalsDue = (hash, read) =>
@@ -311,7 +326,7 @@ const labyrinthTrip = (hash, read) =>
   hash.startsWith('#/osada') && !onLabyrinth(hash) && labyrinthTour(hash, read) && !read.has('labyrinth-map') ? '#/osada/trial-hall' : null;
 // No chapter waits: only then a line of a single place comes (the Osada's,
 // Szybkie Polowanie's, the Gildia's, the Warownia's and the other places').
-const noChapterWaits = (read) =>
+const chaptersDone = (read) =>
   !skillsWaiting(read) &&
   !professionsWaiting(read) &&
   !communityWaiting(read) &&
@@ -322,6 +337,11 @@ const noChapterWaits = (read) =>
   !miningWaiting(read) &&
   !portalsWaiting(read) &&
   !labyrinthWaiting(read);
+// Szybkie Polowanie's chapter (1630 A), from its card till its line: it
+// holds the other lines of a single place back (Szczodre Gody's among them),
+// so that its line comes right after its card.
+const quickHuntsWaiting = (read) => read.has('quick-hunts-welcome') && !read.has('community-ending') && Boolean(state.character.quickHunts);
+const noChapterWaits = (read) => chaptersDone(read) && !quickHuntsWaiting(read);
 // After the introduction, with no chapter waiting: a line of its own place
 // told on the place's first visit, as the Osada's are (641-647): the
 // Gildia's, the Warownia's, and those of 6.11.2026 below.
@@ -378,9 +398,12 @@ const atLapidary = (hash, read) => onLapidary(hash) && miningTour(hash, read) &&
 // there, after its digging, on to the Szlifiernia.
 const mineTrip = (hash, read) => (hash === '#/profesje' && miningTour(hash, read) && !read.has('mining-dig') ? '#/profesje/gornictwo' : null);
 const lapidaryTrip = (hash, read) => ((hash === '#/profesje' || onMine(hash)) && miningTour(hash, read) && read.has('mining-dig') ? '#/profesje/jubilerstwo' : null);
-// From the chat only right after its rules, so a later visit stays there.
+// Right after the chapter's card, from anywhere, and from the chat only
+// right after its rules, so a later visit stays there.
 const quickHuntTrip = (hash, read, passed) =>
-  (((onChat(hash) || onCommunity(hash)) && passed === 'community-rules') || hash.startsWith('#/walka')) && quickHuntDue(read) ? huntingGround() : null;
+  (passed === 'quick-hunts-welcome' || ((onChat(hash) || onCommunity(hash)) && passed === 'community-rules') || hash.startsWith('#/walka')) && quickHuntDue(read)
+    ? huntingGround()
+    : null;
 
 // The inner region the player hunts in now: of the open ones the character
 // has reached, the one with the highest level.
@@ -512,6 +535,9 @@ const BEATS = {
   // never over a report they have not seen.
   'shop-system': { place: '.topbar .system-shop', late: true, when: (hash, read) => campDone(hash, read) && !onReport(hash) },
   ending: { when: campDone },
+  // The Szybkie Polowanie chapter, right after the introduction (1630 A).
+  'quick-hunts-welcome': { when: quickHuntsDue },
+  'community-ending': { place: mark('quick-hunt'), go: quickHuntTrip, when: quickHuntHere },
   // The Umiejętności chapter, after the introduction.
   'skills-welcome': { when: skillsDue },
   'skills-lead-character': { place: '.nav-item[href="#/postac"]', when: (hash, read) => skillsTour(hash, read) && !hash.startsWith('#/postac') },
@@ -541,7 +567,6 @@ const BEATS = {
   // tryb zakładek"), then the chat's rules on the Czat.
   'community-tabs': { place: mark('community-tabs'), when: communityHere },
   'community-rules': { place: mark('community-rules'), go: rulesTrip, when: rulesHere },
-  'community-ending': { place: mark('quick-hunt'), go: quickHuntTrip, when: quickHuntHere },
   // The Rzemiosło chapter, after all the others.
   'crafting-welcome': { when: craftingDue },
   'crafting-lead': { place: '.nav-item[href="#/profesje"]', when: (hash, read) => craftingTour(hash, read) && !hash.startsWith('#/profesje') },
@@ -935,15 +960,16 @@ let justPassed = null;
 const readNow = () => new Set([...state.character.tutorial, ...passedHere]);
 
 // The introduction is over, the Społeczność chapter is not halfway (up to
-// its rules, or with the character at home its Szybkie Polowanie, where the
-// narrator takes the player, unless "Pomijaj objaśnienia narratora" will
-// pass that; with the character away that line holds nothing up, 664), and
+// its rules), the Szybkie Polowanie's line is not due with the character at
+// home (where the narrator takes the player, unless "Pomijaj objaśnienia
+// narratora" will pass that; with the character away that line holds
+// nothing up, 664), and
 // nothing of the narrator's is on the screen or due here, so another
 // parchment may open (email.js).
 export function narratorIdle() {
   if (!state.character?.tutorial || !state.content?.tutorial) return false;
   const read = readNow();
-  const halfway = !skipsAll() && read.has('community-welcome') && (!read.has('community-rules') || quickHuntDue(read));
+  const halfway = !skipsAll() && ((read.has('community-welcome') && !read.has('community-rules')) || quickHuntDue(read));
   return !scroll && !light && !pause && !surveying && read.has('ending') && !halfway && !nextLine();
 }
 

@@ -403,7 +403,7 @@ describe('Time Points and the narrator', () => {
     const chapter = tutorial.lines.filter((line) => kept(line) && line.chapter === 'crafting').map((line) => line.id);
     assert.deepEqual(chapter, ['crafting-welcome', 'crafting-patterns', 'crafting-ending']);
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
-    assert.ok(at('crafting-welcome') > at('community-ending'));
+    assert.ok(at('crafting-welcome') > at('community-rules'));
     assert.deepEqual(skipWords(tutorial.chapters.crafting), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Rzemiosło czeka w zakładce Profesje.' });
     const see = (body) => call('POST', '/api/tutorial', { cookie, body });
     await see({ skip: true });
@@ -507,12 +507,15 @@ describe('Time Points and the narrator', () => {
         ['portals-sweep', 'card'],
       ],
     );
-    // 738.1 and 738.2 as proposed, 738.3-738.5 as the author wrote them.
-    assert.equal(lines[0].text[0], 'Piąty poziom postaci… System otworzył przed Tobą Portale.');
+    // 738.1 and 738.2 as proposed, 738.3-738.5 as the author wrote them; the
+    // portals open at the third level since 1630 A (10.12.2026).
+    assert.equal(lines[0].text[0], 'Trzeci poziom postaci… System otworzył przed Tobą Portale.');
     assert.equal(lines[2].text[0], 'W każdym Portalu przeniesiesz się do innej krainy, która da Ci odpowiednie surowce.');
     assert.equal(lines.at(-1).text[0], 'Możesz czyścić również pokonany wcześniej stopień bez walki – pięć razy dziennie, zgarniając niezbędne zasoby.');
-    // The takes the author accepted on the listening page (740).
-    assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));
+    // The takes the author accepted on the listening page (740); the card's
+    // new words wait for a take of their own (1630 A).
+    assert.equal(lines[0].voice, undefined);
+    assert.ok(lines.slice(1).every((line) => line.voice === `audio/narration/${line.id}.mp3`));
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
     assert.ok(at('portals-welcome') > at('mining-ending'));
     assert.deepEqual(skipWords(tutorial.chapters.portals), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Portale czekają w zakładce Walka.' });
@@ -566,8 +569,45 @@ describe('Time Points and the narrator', () => {
     await see({ skip: true });
     const before = (await see({ skip: true, chapter: 'skills' })).data.character.tutorial;
     const read = (await see({ skip: true, chapter: 'community' })).data.character.tutorial;
-    assert.ok(read.includes('community-ending'));
+    // Its rules end it: the Szybkie Polowanie has a chapter of its own (1630 A).
+    assert.ok(read.includes('community-rules'));
+    assert.ok(!read.includes('community-ending'));
     const again = await call('POST', '/api/test/community-tour', { cookie });
+    assert.equal(again.status, 200);
+    assert.deepEqual(again.data.character.tutorial, before);
+  });
+
+  test('the Szybkie Polowanie chapter (1630 A) comes right after the introduction, and test mode starts it again', async () => {
+    const { tutorial } = (await call('GET', '/api/content')).data;
+    const kept = (line) => line.kind === 'card' || line.kind === 'point' || line.once;
+    const lines = tutorial.lines.filter((line) => line.chapter === 'quick-hunts');
+    assert.deepEqual(
+      lines.map((line) => [line.id, line.kind]),
+      [
+        ['quick-hunts-welcome', 'card'],
+        ['community-ending', 'point'],
+      ],
+    );
+    assert.equal(lines[0].text[0], 'Drugi poziom postaci… System otworzył przed Tobą Szybkie Polowanie.');
+    // The Społeczność's last line till now, with its take; the card waits
+    // for a take of its own.
+    assert.equal(lines[0].voice, undefined);
+    assert.equal(lines[1].voice, 'audio/narration/community-ending.mp3');
+    const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
+    assert.ok(tutorial.lines.slice(0, at('quick-hunts-welcome')).every((line) => !line.chapter));
+    assert.ok(at('quick-hunts-welcome') < at('skills-welcome'));
+    assert.deepEqual(skipWords(tutorial.chapters['quick-hunts']), {
+      skipLabel: 'Pomiń objaśnienie',
+      skippedText: 'Objaśnienie pominięte. Szybkie Polowanie czeka w Walce, pod „Wyrusz”.',
+    });
+    const chapter = lines.filter(kept).map((line) => line.id);
+    const see = (body) => call('POST', '/api/tutorial', { cookie, body });
+    const intro = (await see({ skip: true })).data.character.tutorial;
+    const before = (await see({ skip: true, chapter: 'skills' })).data.character.tutorial;
+    const read = (await see({ skip: true, chapter: 'quick-hunts' })).data.character.tutorial;
+    // The lines read keep the order of the data: this chapter before the Umiejętności.
+    assert.deepEqual(read, [...intro, ...chapter, ...before.slice(intro.length)]);
+    const again = await call('POST', '/api/test/quick-hunts-tour', { cookie });
     assert.equal(again.status, 200);
     assert.deepEqual(again.data.character.tutorial, before);
   });

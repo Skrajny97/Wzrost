@@ -5,7 +5,7 @@
 // stage alone, double at its first win, in gold, a camp resource,
 // creatures' materials or crafting parts; an entry's fight, which brings
 // nothing else; the sweep of a stage won; and the portals through the API,
-// from character level 5: fights for the next stage as often as the
+// from character level 3 (1630 A): fights for the next stage as often as the
 // player likes, up to the character's level, sweeps a few times a day in
 // each portal, also during an exploration, and their reports kept in the
 // Dziennik apart from the others; and a few stages at one tap (×5, ×10, "Do
@@ -28,8 +28,8 @@ const portal = (id) => portalById(id, content);
 const rarityIndex = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
 
 describe('the Portale Systemu', () => {
-  test('the answers 731–735 and the six portals: from level 5, 5 sweeps a day, a win and a sweep worth about 45 minutes of an exploration', () => {
-    assert.equal(content.unlocksById.portals.level, 5);
+  test('the answers 731–735 and the six portals: from level 3 (1630 A), 5 sweeps a day, a win and a sweep worth about 45 minutes of an exploration', () => {
+    assert.equal(content.unlocksById.portals.level, 3);
     assert.equal(rules.sweeps.perDay, 5);
     assert.equal(rules.lootMinutes, 45);
     assert.equal(rules.firstWinMultiplier, 1);
@@ -456,8 +456,8 @@ describe('the Portale through the API', () => {
     await set('level = 5');
   });
 
-  test('the portals open at character level 5', async () => {
-    await set('level = 4');
+  test('the portals open at character level 3', async () => {
+    await set('level = 2');
     const locked = await as('GET', '/api/portals');
     assert.equal(locked.status, 403);
     assert.equal(locked.data.error.code, 'locked');

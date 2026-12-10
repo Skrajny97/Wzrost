@@ -212,6 +212,10 @@ export const repeatSkillsTour = (context) => repeatChapter(context, 'skills', "s
 // the character's, after the Umiejętności chapter if that one waits too.
 export const repeatProfessionsTour = (context) => repeatChapter(context, 'professions');
 
+// The Szybkie Polowanie chapter from the start (1630 A): only its lines are
+// unread again.
+export const repeatQuickHuntsTour = (context) => repeatChapter(context, 'quick-hunts');
+
 // The Społeczność chapter from the start: only its lines are unread again.
 export const repeatCommunityTour = (context) => repeatChapter(context, 'community');
 

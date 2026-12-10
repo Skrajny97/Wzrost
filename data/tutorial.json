@@ -18,6 +18,12 @@
   },
   "introTitle": "Wprowadzenie",
   "chapters": {
+    "quick-hunts": {
+      "title": "Szybkie Polowanie",
+      "replay": true,
+      "skipLabel": "Pomiń objaśnienie",
+      "skippedText": "Objaśnienie pominięte. Szybkie Polowanie czeka w Walce, pod „Wyrusz”."
+    },
     "skills": {
       "title": "Umiejętności",
       "skipLabel": "Pomiń objaśnienie",
@@ -541,6 +547,23 @@
       }
     },
     {
+      "id": "quick-hunts-welcome",
+      "kind": "card",
+      "chapter": "quick-hunts",
+      "text": [
+        "Drugi poziom postaci… System otworzył przed Tobą Szybkie Polowanie."
+      ]
+    },
+    {
+      "id": "community-ending",
+      "kind": "point",
+      "chapter": "quick-hunts",
+      "text": [
+        "A gdy zabraknie Ci czasu na długą wyprawę, sięgnij po Szybkie Polowanie. Czeka w Walce, pod „Wyrusz”."
+      ],
+      "voice": "audio/narration/community-ending.mp3"
+    },
+    {
       "id": "skills-welcome",
       "kind": "card",
       "chapter": "skills",
@@ -749,9 +772,8 @@
       "kind": "card",
       "chapter": "community",
       "text": [
-        "Piąty poziom postaci… System otworzył przed Tobą dwie nowe drogi: Społeczność i Szybkie Polowanie."
-      ],
-      "voice": "audio/narration/community-welcome.mp3"
+        "Piąty poziom postaci… System otworzył przed Tobą Społeczność."
+      ]
     },
     {
       "id": "community-lead",
@@ -779,15 +801,6 @@
         "Tu porozmawiasz z innymi wędrowcami. Zanim napiszesz pierwsze słowo, przeczytaj zasady czatu."
       ],
       "voice": "audio/narration/community-rules.mp3"
-    },
-    {
-      "id": "community-ending",
-      "kind": "point",
-      "chapter": "community",
-      "text": [
-        "A gdy zabraknie Ci czasu na długą wyprawę, sięgnij po Szybkie Polowanie. Czeka w Walce, pod „Wyrusz”."
-      ],
-      "voice": "audio/narration/community-ending.mp3"
     },
     {
       "id": "crafting-welcome",
@@ -1273,8 +1286,7 @@
       "id": "portals-welcome",
       "kind": "card",
       "chapter": "portals",
-      "text": ["Piąty poziom postaci… System otworzył przed Tobą Portale."],
-      "voice": "audio/narration/portals-welcome.mp3"
+      "text": ["Trzeci poziom postaci… System otworzył przed Tobą Portale."]
     },
     {
       "id": "portals-lead",

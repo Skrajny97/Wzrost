@@ -144,12 +144,13 @@ test('on: a late line, after the ending, goes without a word', async () => {
 });
 
 test('on: a part begun before the switch goes at once, without a word, and takes nobody anywhere', async () => {
-  // The Społeczność chapter told up to the chat's rules, before the switch:
-  // its Szybkie Polowanie waits for an inner region, where the narrator
-  // takes the player.
-  const halfway = [...intro, 'community-welcome', 'community-tabs', 'community-rules'];
+  // The Szybkie Polowanie chapter (1630 A) told up to its card, before the
+  // switch: its line waits for an inner region, where the narrator takes
+  // the player.
+  const halfway = [...intro, 'quick-hunts-welcome'];
+  const young = () => ({ ...character({ tutorial: halfway, level: 2, features: ['quick-hunts'] }), quickHunts: { left: 3 } });
   state.user = { skipTutorials: false };
-  state.character = { ...character({ tutorial: halfway }), quickHunts: { left: 3 } };
+  state.character = young();
   globalThis.location.hash = '#/walka';
   narrator.narrate('#/walka');
   assert.equal(globalThis.location.hash, '#/walka/windfalls/windfalls-edge');
@@ -161,13 +162,13 @@ test('on: a part begun before the switch goes at once, without a word, and takes
   state.character = null;
   narrator.narrate();
   state.user = { skipTutorials: true };
-  state.character = { ...character({ tutorial: halfway }), quickHunts: { left: 3 } };
+  state.character = young();
   globalThis.location.hash = '#/walka';
   narrator.narrate('#/walka');
   assert.equal(globalThis.location.hash, '#/walka');
   assert.equal(cards().length, 0);
-  assert.deepEqual(sent, [{ method: 'POST', path: '/api/tutorial', body: { skip: true, chapter: 'community' } }]);
-  assert.deepEqual(state.character.tutorial, [...intro, ...part('community')]);
+  assert.deepEqual(sent, [{ method: 'POST', path: '/api/tutorial', body: { skip: true, chapter: 'quick-hunts' } }]);
+  assert.deepEqual(state.character.tutorial, [...intro, ...part('quick-hunts')]);
   await settled();
   assert.equal(toastBox.textContent, '');
   assert.equal(narrator.narratorIdle(), true);

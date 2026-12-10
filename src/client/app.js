@@ -1317,8 +1317,9 @@ async function openTutorialTests() {
         testIntroduction,
         !parked,
       ),
-      row(t('Objaśnienie Społeczności i Szybkiego Polowania'), t('Od 5. poziomu postaci.'), repeatCommunityTour, told && isUnlocked('community')),
-      row(t('Objaśnienie Portali'), t('Od 5. poziomu postaci. Pokonane stopnie zostają.'), repeatPortalsTour, told && isUnlocked('portals')),
+      row(t('Objaśnienie Szybkiego Polowania'), t('Od 2. poziomu postaci.'), repeatQuickHuntsTour, told && isUnlocked('quick-hunts')),
+      row(t('Objaśnienie Portali'), t('Od 3. poziomu postaci. Pokonane stopnie zostają.'), repeatPortalsTour, told && isUnlocked('portals')),
+      row(t('Objaśnienie Społeczności'), t('Od 5. poziomu postaci.'), repeatCommunityTour, told && isUnlocked('community')),
       row(t('Objaśnienie Umiejętności'), t('Od 10. poziomu klasy. Postać zapomni wybrane umiejętności.'), repeatSkillsTour, told && isUnlocked('skills')),
       row(t('Objaśnienie Profesji'), t('Od 10. poziomu postaci. Poziomy profesji zostają.'), repeatProfessionsTour, told && Boolean(state.character.professions)),
       row(t('Objaśnienie Rzemiosła'), t('Od 15. poziomu postaci. Poziomy profesji zostają.'), repeatCraftingTour, told && Boolean(state.character.professions?.workshop)),
@@ -1539,11 +1540,29 @@ async function repeatProfessionsTour() {
   }
 }
 
+// Test mode: the narrator's Szybkie Polowanie chapter from the start
+// (testing.js).
+async function repeatQuickHuntsTour() {
+  const sure = await confirmAction({
+    title: t('Objaśnienie Szybkiego Polowania od nowa?'),
+    text: t('Narrator objaśni Szybkie Polowanie od początku.'),
+    confirmLabel: t('Od nowa'),
+  });
+  if (!sure) return;
+  closeSheet();
+  try {
+    await call('POST', '/api/test/quick-hunts-tour');
+    forgetPart('quick-hunts');
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
 // Test mode: the narrator's Społeczność chapter from the start (testing.js).
 async function repeatCommunityTour() {
   const sure = await confirmAction({
     title: t('Objaśnienie Społeczności od nowa?'),
-    text: t('Narrator objaśni Społeczność i Szybkie Polowanie od początku.'),
+    text: t('Narrator objaśni Społeczność od początku.'),
     confirmLabel: t('Od nowa'),
   });
   if (!sure) return;

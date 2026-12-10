@@ -2570,6 +2570,11 @@
       "id": "0.6.93",
       "title": "Wersja 0.6.93",
       "body": "- Nagrody są bardziej różnorodne. Obok materiałów stworów Wieże, Próby Gildii, Bestia Gildii, Wyprawa gildii, Skrzynia Sławy i Postrach Krainy dają teraz zapasy: zioła, ryby, plony, potrawy albo mikstury na miarę Twojego poziomu.\n- Zioła trafiają do ziół, a ryby, plony i potrawy do Spiżarni, więc nie zajmują miejsca w plecaku. Mikstury trafiają do plecaka, a te, które się w nim nie zmieszczą, przepadają.\n- Zioła i mikstury z nagród liczą się w Encyklopedii.\n- W Wieżach z wysokością piętra rośnie szansa na przedmiot: od 15% na dole do 30% od 1001. piętra.\n- Piętro elity daje teraz na pewno przedmiot co najmniej unikalny, piętro czempiona co najmniej epicki, a piętro kilku czempionów dwa co najmniej epickie. Od 500. piętra każde takie piętro daje o jeden przedmiot więcej, od 1000. o dwa i tak dalej.\n- Tablica Wieży pisze przy piętrze, co na nim czeka na pewno, a raport pokazuje zapasy w osobnym kafelku."
+    },
+    {
+      "id": "0.6.94",
+      "title": "Wersja 0.6.94",
+      "body": "- Szybkie Polowanie otwiera się już na 2. poziomie postaci, a Portale na 3. Masz co robić, zanim wróci pierwsza wyprawa.\n- Na 2. poziomie narrator pokazuje Szybkie Polowanie w osobnym objaśnieniu, zaraz po wprowadzeniu."
     }
   ]
 }

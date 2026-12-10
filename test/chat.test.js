@@ -64,7 +64,7 @@ describe('Czat', () => {
     assert.deepEqual((await read(players.ola)).messages.filter(({ name }) => name === 'Ala').map(({ level }) => level), [12]);
   });
 
-  test('opens at character level 5, which the report announces with Szybkie Polowanie', async () => {
+  test('opens at character level 5, which the report announces; Szybkie Polowanie (2) and the Portale (3) come before it (1630 A)', async () => {
     const young = await player('Ewa', { rules: false, level: 4 });
     for (const [method, path] of [['GET', '/api/chat?channel=global'], ['POST', '/api/chat'], ['POST', '/api/chat/rules'], ['POST', '/api/chat/report']]) {
       const answer = await call(method, path, { cookie: young, body: method === 'POST' ? { text: 'Hej', messageId: 1 } : undefined });
@@ -72,8 +72,9 @@ describe('Czat', () => {
     }
     const level = content.unlocksById.community.level;
     assert.equal(level, 5);
-    assert.equal(content.unlocksById['quick-hunts'].level, level);
-    assert.deepEqual(unlockMessages(level, content), [content.unlocksById['quick-hunts'].message, content.unlocksById.community.message, content.unlocksById.portals.message]);
+    assert.deepEqual(unlockMessages(level, content), [content.unlocksById.community.message]);
+    assert.deepEqual(unlockMessages(2, content), [content.unlocksById.stats.message, content.unlocksById['quick-hunts'].message]);
+    assert.deepEqual(unlockMessages(3, content), [content.unlocksById.portals.message]);
   });
 
   test('writes after the rules are accepted, not too fast, without links, with rude words masked', async () => {

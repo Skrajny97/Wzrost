@@ -462,3 +462,27 @@ test('while the narrator has the screen, the rows of tabs scroll with the page',
   clean();
   assert.ok(!root.classList.contains('narrator-held'));
 });
+
+test("Szybkie Polowanie's line comes right after its card (1630 A), and Szczodre Gody's card after it", async () => {
+  place(mark('quick-hunt'));
+  const fresh = () => character({ level: 2, features: ['stats', 'quick-hunts'], read: intro, quests: { winter: { quests: [] } } });
+  state.character = fresh();
+  globalThis.location.hash = '#/walka';
+  narrator.narrate('#/walka');
+  assert.equal(cards().length, 1);
+  assert.match(cards()[0].textContent, new RegExp(words('quick-hunts-welcome')));
+  button('narrator-next').click();
+  await settled();
+  // Not Szczodre Gody's card: the narrator takes the player to the region
+  // with Szybkie Polowanie and points at it there.
+  assert.equal(cards().length, 0);
+  assert.equal(globalThis.location.hash, '#/walka/windfalls/windfalls-edge');
+  narrator.narrate('#/walka/windfalls/windfalls-edge');
+  assert.match(told(), new RegExp(words('community-ending')));
+  await next();
+  assert.ok(state.character.tutorial.includes('community-ending'));
+  narrator.narrate('#/walka/windfalls/windfalls-edge');
+  assert.equal(cards().length, 1);
+  assert.match(cards()[0].textContent, new RegExp(words('winter-welcome')));
+  globalThis.location.hash = '#/walka';
+});

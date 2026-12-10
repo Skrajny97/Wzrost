@@ -8,20 +8,20 @@
   {
     "id": "quick-hunts",
     "name": "Szybkie Polowanie",
-    "level": 5,
+    "level": 2,
     "message": "Odblokowano Szybkie Polowanie: trzy szybkie wyprawy dziennie, z raportem od razu. Znajdziesz je w Walce, pod „Wyrusz”."
+  },
+  {
+    "id": "portals",
+    "name": "Portale",
+    "level": 3,
+    "message": "Odblokowano Portale Systemu: walki o kolejne stopnie, ile chcesz, i czyszczenia pokonanych stopni, z łupem od razu, także w czasie wyprawy. W każdym portalu zgarniesz co innego: złoto, zasoby obozu, materiały albo części. Znajdziesz je w Walce, w części Portale."
   },
   {
     "id": "community",
     "name": "Społeczność",
     "level": 5,
     "message": "Odblokowano Społeczność i czat. W zakładce Społeczność znajdziesz znajomych, ranking i gildie, a na czacie porozmawiasz z innymi graczami."
-  },
-  {
-    "id": "portals",
-    "name": "Portale",
-    "level": 5,
-    "message": "Odblokowano Portale Systemu: walki o kolejne stopnie, ile chcesz, i czyszczenia pokonanych stopni, z łupem od razu, także w czasie wyprawy. W każdym portalu zgarniesz co innego: złoto, zasoby obozu, materiały albo części. Znajdziesz je w Walce, w części Portale."
   },
   {
     "id": "skills",

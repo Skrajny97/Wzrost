@@ -3384,6 +3384,18 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Szybkie Polowanie od 2. poziomu, Portale od 3. (1630 A; 10.12.2026, od 0.6.94)
+
+Autor wybrał na stronie ocen 10.12.2026 wariant A pytania 1630: „Szybkie Polowanie od 2., Portale od 3. poziomu”. Do tej pory na poziomach 1–4 jedynym zajęciem była wyprawa i budowa w Obozie.
+
+1. **Poziomy.** Szybkie Polowanie otwiera się na 2. poziomie postaci, Portale na 3., a Społeczność dalej na 5. (`data/unlocks.json`). Raport z awansu mówi o każdym na jego poziomie.
+2. **Rozdział narratora „Szybkie Polowanie”** przychodzi zaraz po wprowadzeniu, gdy postać ma 2. poziom. Najpierw karta „Drugi poziom postaci… System otworzył przed Tobą Szybkie Polowanie.”, potem dotychczasowa kwestia z jej nagraniem: „A gdy zabraknie Ci czasu na długą wyprawę, sięgnij po Szybkie Polowanie. Czeka w Walce, pod „Wyrusz”.”. Narrator sam otwiera region wewnętrzny i wskazuje Szybkie Polowanie. Gdy postać jest na wyprawie, kwestia czeka na jej powrót i niczego nie wstrzymuje, jak dotąd.
+3. **Społeczność** kończy się teraz na zasadach czatu, a jej karta mówi „Piąty poziom postaci… System otworzył przed Tobą Społeczność.”. Kwestia o Szybkim Polowaniu, która dotąd kończyła ten rozdział, należy do nowego rozdziału i zachowuje swój identyfikator (`community-ending`). Postać, która ją już słyszała, ma nowy rozdział za sobą. Postać, która słyszała zasady czatu, a tej kwestii jeszcze nie, dostaje kartę i tę kwestię.
+4. **Portale:** karta mówi „Trzeci poziom postaci… System otworzył przed Tobą Portale.”, a reszta rozdziału się nie zmienia.
+5. **Nagrania.** Trzy karty mają nowe słowa, więc do czasu nowych nagrań są ciche, po polsku i po angielsku. Stare nagrania mówiły o 5. poziomie. Nowe słowa czekają na stronie ocen (1637–1639), a po akceptacji nagram je po polsku i po angielsku.
+6. **Testuj samouczki:** nowy wiersz „Objaśnienie Szybkiego Polowania” (od 2. poziomu postaci), Portale od 3., Społeczność od 5.
+7. **Kolejność.** Od karty do kwestii o Szybkim Polowaniu czekają inne kwestie jednego miejsca, także Szczodrych Godów, żeby nie wchodziły między kartę a wskazanie (`quickHuntsWaiting` w `src/client/narrator.js`). Sama kwestia o Szybkim Polowaniu czeka jak dotąd tylko na inne rozdziały (`chaptersDone`).
+
 ## Zapasy w nagrodach i pewne przedmioty z pięter elit i czempionów (10.12.2026, od 0.6.93)
 
 Autor: „Nagrody w Wieżach trzeba zdywersyfikować. I nie tylko tam - w próbach gildii itp. również. Wszędzie nagrodami są materiały ze stworów a mogłyby przecież być wszelkie inne przedmioty - zioła, mikstury, potrawy, ryby, plony, wszystko co dostępne. Po prostu nie odblokowywałoby to Encyklopedii wtedy. A zresztą - niech i odblokowuje, nie każdy musi robić namiętnie Profesje. Do tego więcej powinno lecieć przedmiotów lepszych, bo jednak trochę za mało leci, szczególnie na wyższych poziomach Wież. Chodzi szczególnie o poziomy elit i czempionów.”
