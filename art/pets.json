@@ -1,5 +1,5 @@
 {
-  "$comment": "Chowańce ze Sklepu Systemu w ruchu (tools/animate-mounts.mjs --config art/pets.json --group pets, PixelLab animate-with-text-v3; DECISIONS.md, „Odpowiedzi autora 415, 532 i 533”). start: wybrany szkic z art/drafts/pets (kind pets-pixellab), 64 × 64, przodem w prawo. fox-trot, raven-fly i wisp idą za postacią w scenie Walki, a fox-sit i raven-perch siedzą przy niej na portrecie. Autor: „musisz chowańce zaanimowac w PixelLab i dać do sprawdzenia”. Pozy na portret w jego skali (32 × 32, rodzaj pets-portrait) mają klucze z końcówką -portrait. Popielica (dormouse-trot, dormouse-perch-portrait) i Mchowiec (mossling-trot, mossling-sit-portrait): dwa drobne stwory z gry na kolejne chowańce (autor, 9.12.2026); klatki startowe ruchu wybrane z czterech szkiców Pro Flash. Ich pozy na portret (art/references/pets/portrait) to szkice Pro Flash (Popielica 203089054, Mchowiec 788129107) w kolorach klatki startowej ruchu (najbliższy kolor w Lab, jak tools/walk-palette.py; orzech Popielicy zostaje brązowy), żeby chowaniec wyglądał na portrecie tak samo jak w scenie Walki. Pierwsze animacje ruchu (po jednej) miały dziurę w brzuchu Popielicy i odstające wąsy, a Mchowiec mrugał co drugą klatkę i przerzucał liść, więc opisy ruchu mówią teraz wprost, że oko, wąsy i liść są takie same w każdej klatce. Mchowiec 1592 odrzucony (autor, 9.12.2026: „Za mało się rusza ten mchowiec, mógłby skakać na przykład po ekranie”), więc mossling-hop: skok w miejscu z klatki startowej ruchu przesuniętej na dół płótna (miejsce na skok), a po scenie Walki przesuwa go gra.",
+  "$comment": "Chowańce ze Sklepu Systemu w ruchu (tools/animate-mounts.mjs --config art/pets.json --group pets, PixelLab animate-with-text-v3; DECISIONS.md, „Odpowiedzi autora 415, 532 i 533”). start: wybrany szkic z art/drafts/pets (kind pets-pixellab), 64 × 64, przodem w prawo. fox-trot, raven-fly i wisp idą za postacią w scenie Walki, a fox-sit i raven-perch siedzą przy niej na portrecie. Autor: „musisz chowańce zaanimowac w PixelLab i dać do sprawdzenia”. Pozy na portret w jego skali (32 × 32, rodzaj pets-portrait) mają klucze z końcówką -portrait. Popielica (dormouse-trot, dormouse-perch-portrait) i Mchowiec (mossling-trot, mossling-sit-portrait): dwa drobne stwory z gry na kolejne chowańce (autor, 9.12.2026); klatki startowe ruchu wybrane z czterech szkiców Pro Flash. Ich pozy na portret (art/references/pets/portrait) to szkice Pro Flash (Popielica 203089054, Mchowiec 788129107) w kolorach klatki startowej ruchu (najbliższy kolor w Lab, jak tools/walk-palette.py; orzech Popielicy zostaje brązowy), żeby chowaniec wyglądał na portrecie tak samo jak w scenie Walki. Pierwsze animacje ruchu (po jednej) miały dziurę w brzuchu Popielicy i odstające wąsy, a Mchowiec mrugał co drugą klatkę i przerzucał liść, więc opisy ruchu mówią teraz wprost, że oko, wąsy i liść są takie same w każdej klatce. Mchowiec 1592 odrzucony (autor, 9.12.2026: „Za mało się rusza ten mchowiec, mógłby skakać na przykład po ekranie”), więc mossling-hop: skok w miejscu z klatki startowej ruchu przesuniętej na dół płótna (miejsce na skok), a po scenie Walki przesuwa go gra. Ognisty ognik (ember-wisp, do Aury Żaru; autor, 10.12.2026: „Można dodać i takiego chowańca w sumie i niech lata po ekranie wtedy całym”): klatki startowe to szkice Pro Flash w stylu Błędnego ognika (ember-wisp 1477198652, ember-wisp-sparks 1304186648 z iskrami; dwie wersje do wyboru autora), a poza na portret to szkic 1662294750 w kolorach klatki startowej ruchu (tools/walk-palette.py).",
   "action": "moving in place in a smooth seamless loop, seen from the side and facing right",
   "frames": 8,
   "pets": {
@@ -67,6 +67,21 @@
       "start": "art/references/pets/portrait/mossling-sit.png",
       "description": "a small friendly mossling, a round clump of soft green moss with a green leaf and a few tiny sprigs on top, two short twig legs and tiny twig fingers",
       "action": "sitting still in place on its twig legs, seen from the side and facing right, breathing slowly so the round moss body swells a little, the leaf and the sprigs on top swaying gently, the small dark eye open and the same in every frame, a calm seamless idle loop"
+    },
+    "ember-wisp": {
+      "start": "art/references/pets/ember-wisp.png",
+      "description": "a small tame fire wisp, a floating ball of warm ember-orange fire with a bright white-hot core and a dark red-brown outline",
+      "action": "floating in place, bobbing gently up and down, the orange flame flickering and its flame tail swirling, the white-hot core glowing steadily, the dark red-brown outline the same in every frame, a smooth seamless loop"
+    },
+    "ember-wisp-sparks": {
+      "start": "art/references/pets/ember-wisp-sparks.png",
+      "description": "a small tame fire wisp, a floating ball of warm ember-orange fire with a bright white-hot core, a dark red-brown outline and two or three tiny golden sparks above it",
+      "action": "floating in place, bobbing gently up and down, the orange flame flickering and its flame tail swirling, the tiny golden sparks rising slowly above the flame and fading, a smooth seamless loop"
+    },
+    "ember-wisp-portrait": {
+      "start": "art/references/pets/portrait/ember-wisp.png",
+      "description": "a small tame fire wisp, a ball of warm ember-orange fire with a bright golden core",
+      "action": "floating in place, bobbing gently up and down, the orange flame flickering and its flame tail swirling, a smooth seamless loop"
     }
   }
 }
