@@ -1,0 +1,14 @@
+{
+  "id": "space-backpack",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a traveller's brown leather backpack with a rolled grey wool blanket strapped on top, two buckled straps and a front pocket, the object alone, no background, single inventory item icon, bold clean outline",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
