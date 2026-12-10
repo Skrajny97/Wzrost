@@ -1748,7 +1748,8 @@ describe('tutorial unlocks', () => {
     assert.deepEqual(nextHuntUnlock(35, content), { level: 50, minutes: 240 });
     assert.equal(nextHuntUnlock(50, content), null);
     assert.deepEqual(unlockedFeatures(1, content), []);
-    assert.deepEqual(unlockedFeatures(2, content), ['stats']);
+    // Szybkie Polowanie opens at level 2 too, since 0.6.94 (1630 A).
+    assert.deepEqual(unlockedFeatures(2, content), ['stats', 'quick-hunts']);
     // Each step has its System message, and the towers open with the longest hunts.
     assert.deepEqual(unlockMessages(25, content), [
       'Odblokowano Górnictwo. Systemowa Kopalnia czeka w zakładce Profesje.',
