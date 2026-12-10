@@ -1,0 +1,15 @@
+{
+  "id": "ember-wisp-sparks",
+  "payload": {
+    "first_frame": "art/references/pets/ember-wisp-sparks.png",
+    "action": "floating in place, bobbing gently up and down, the orange flame flickering and its flame tail swirling, the tiny golden sparks rising slowly above the flame and fading, a smooth seamless loop",
+    "frame_count": 8,
+    "seed": 1555988958,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.02593516403436661
+  },
+  "frames": 9
+}

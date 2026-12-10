@@ -1,0 +1,15 @@
+{
+  "id": "ember-wisp",
+  "payload": {
+    "first_frame": "art/references/pets/ember-wisp.png",
+    "action": "floating in place, bobbing gently up and down, the orange flame flickering and its flame tail swirling, the white-hot core glowing steadily, the dark red-brown outline the same in every frame, a smooth seamless loop",
+    "frame_count": 8,
+    "seed": 27960110,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.019902613162994385
+  },
+  "frames": 9
+}
