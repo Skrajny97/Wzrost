@@ -127,25 +127,27 @@ export function verdictMark(verdict, { tile = false } = {}) {
     : h('span', { class: `verdict verdict--${verdict}`, text: t(VERDICTS[verdict].text) });
 }
 
-// The character's companions who can put a bag item on now (the server's
-// `wearers`, without the character's own 'me' the Targowisko's carry), as
+// The character's companions a bag item is better for than what they wear
+// in its slot, of those who can put it on now (the server's `betterFor`), as
 // the bag's team names them: the tile of such an item has corners in the
 // companions' colour (the author, 2.12.2026: „Zrób ramkę w plecaku wokół
 // dostępnych przedmiotów dla towarzyszy”, then „krótkie rogi zamiast
-// obwódki”).
-const companionWearers = (item) =>
-  (item.wearers ?? []).map((id) => (state.character.team ?? []).find((companion) => companion.id === id)).filter(Boolean);
+// obwódki”, and 10.12.2026: „Niech różowe rogi pokazujące, że towarzysz
+// może założyć przedmiot pokazuje się tylko wtedy, gdy ten przedmiot jest
+// lepszy od założonego”). Who can put it on says the frame on its card.
+const companionsBetter = (item) =>
+  (item.betterFor ?? []).map((id) => (state.character.team ?? []).find((companion) => companion.id === id)).filter(Boolean);
 
-// A bag tile's classes: the companions' corners on one they can wear now, in
-// the bag, in "Zaznacz do sprzedaży" and in "Rozbierz kilka" (so none is
-// sold or taken apart unseen).
-const bagTileClass = (item, more = '') => `slot slot--bag${more}${companionWearers(item).length > 0 ? ' slot--companion' : ''}`;
+// A bag tile's classes: the companions' corners on one better for one of
+// them, in the bag, in "Zaznacz do sprzedaży" and in "Rozbierz kilka" (so
+// none is sold or taken apart unseen).
+const bagTileClass = (item, more = '') => `slot slot--bag${more}${companionsBetter(item).length > 0 ? ' slot--companion' : ''}`;
 
 // The words a screen reader says after a bag tile's own, for its corners:
-// „Może założyć: Radosław, Milena” (the start of the card's frame's line).
+// „Lepszy dla towarzyszy: Radosław, Milena”.
 function companionWords(item) {
-  const names = companionWearers(item).map((companion) => companion.name);
-  return names.length > 0 ? `${t('Może założyć:')} ${names.join(', ')}` : null;
+  const names = companionsBetter(item).map((companion) => companion.name);
+  return names.length > 0 ? `${plural(names.length, 'Lepszy dla towarzysza:', 'Lepszy dla towarzyszy:', 'Lepszy dla towarzyszy:')} ${names.join(', ')}` : null;
 }
 
 // A bag item the character cannot wear yet for a level (a player, through

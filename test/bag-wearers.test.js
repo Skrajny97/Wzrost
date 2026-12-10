@@ -5,9 +5,13 @@
 // companion): the bag's items through the API with `wearers`, the ids of
 // the companions who can put each on now, and `wearFrom`, from when the
 // others can, as the Targowisko's offers have it (wearFromOf in the
-// engine), and the character's `team` with the names of their classes; and
-// the kept forms of companionForm, which the bag asks for every item. The
-// frame on the page: bag-wearers-page.test.js.
+// engine), and `betterFor`, those of the first it is better for than what
+// they wear in its slot, for the corners around its tile (the author,
+// 10.12.2026: „Niech różowe rogi pokazujące, że towarzysz może założyć
+// przedmiot pokazuje się tylko wtedy, gdy ten przedmiot jest lepszy od
+// założonego”), and the character's `team` with the names of their classes;
+// and the kept forms of companionForm, which the bag asks for every item.
+// The frame on the page: bag-wearers-page.test.js.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -74,11 +78,25 @@ describe("who of the companions can wear the bag's items, through the API", () =
     );
   });
 
+  test('the corners only for the companions an item is better for than what they wear in its slot', async () => {
+    // Radosław wears a divine shield of the same make: the bag's legendary
+    // one is worse for him. Milena wears none, so it is better for her.
+    const divine = { ...item('jousting-shield', 190, 'divine'), id: 9001, given: true };
+    const character = await bagOf(await player('Zbrojmistrzyni', [{ ...radoslaw, gear: [divine] }, milena, bogdan]));
+    const shield = find(character.bag, 'jousting-shield', 190);
+    assert.deepEqual([shield.wearers, shield.betterFor], [['r', 'm'], ['m']]);
+    // Nobody can put the one of level 271 on yet; a ring and a bow are
+    // better than nothing for each who can wear them.
+    assert.deepEqual(find(character.bag, 'jousting-shield', 271).betterFor, []);
+    assert.deepEqual(find(character.bag, 'ring', 190).betterFor, ['r', 'm', 'b']);
+    assert.deepEqual(find(character.bag, 'bow', 190).betterFor, ['b']);
+  });
+
   test('without companions: no team, and the items say nothing of them', async () => {
     const character = await bagOf(await player('Samotniczka', []));
     assert.deepEqual(character.team, []);
     assert.equal(character.bag.length, 4);
-    assert.ok(character.bag.every((one) => !('wearers' in one) && !('wearFrom' in one)));
+    assert.ok(character.bag.every((one) => !('wearers' in one) && !('wearFrom' in one) && !('betterFor' in one)));
   });
 });
 

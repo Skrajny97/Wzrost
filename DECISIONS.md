@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Różowe rogi tylko przy lepszym przedmiocie (10.12.2026, od 0.6.96)
+
+Autor: „Niech różowe rogi pokazujące, że towarzysz może założyć przedmiot pokazuje się tylko wtedy, gdy ten przedmiot jest lepszy od założonego.”
+
+1. **Zasada.** Rogi w kolorze towarzyszy wokół przedmiotu w plecaku (także w „Zaznacz do sprzedaży” i „Rozbierz kilka”) pokazują się tylko wtedy, gdy przedmiot jest lepszy od tego, co ma na sobie w tym miejscu któryś z towarzyszy, który może go teraz założyć. Przedmiot, który towarzysze mogą założyć, ale mają coś lepszego, rogów nie ma.
+2. **Co znaczy „lepszy”.** Tak samo jak ocena „Lepiej” na stronie towarzysza (`companionVerdicts`): po ścieżce jego klasy, przy poziomach postaci, coś rośnie i nic nie spada. Gdy towarzysz nic nie nosi w tym miejscu, lepszy jest każdy przedmiot, który coś mu daje. Ocena „mieszana” (coś w górę, coś w dół) i „bez zmian” rogów nie daje.
+3. **Karta przedmiotu bez zmian.** Ramka „Może założyć:” na karcie nadal mówi, kto z towarzyszy może założyć przedmiot, także gdy dla nikogo nie jest lepszy. Czytnik ekranu mówi przy kafelku z rogami „Lepszy dla towarzysza: …” (po angielsku “Better for companion: …”).
+4. **Serwer.** Przy plecaku postać dostaje `betterFor`: identyfikatory tych z `wearers`, dla których przedmiot jest lepszy (`src/server/characters.js`). Każdy towarzysz ocenia cały plecak jednym przebiegiem (najwyżej 3 towarzyszy z Kwater): przy 300 przedmiotach to około 20–30 ms więcej przy wczytaniu postaci, i tylko u graczy z towarzyszami. Strona towarzysza już wcześniej podświetlała miejsce tylko wtedy, gdy w plecaku jest coś lepszego (0.6.6).
+
 ## Mocniejszy Łucznik od 200. poziomu i słabszy Licz (10.12.2026, od 0.6.95)
 
 Autor 10.12.2026, ze zrzutem pojedynku, w którym Łucznik na 273. poziomie przegrał z Liczem na 264.: „Dlaczego Łucznika nie wzmacniasz tylko te klasy które sobie lepiej radzą do cholery”. Wcześniej przy 1617 C: „Wzmocnij Łucznika i jego formy skoro tak przegrywa”, a przy 1632 C: „trzeba osłabić trochę przywoływaczy, skoro taka jest sytuacja, że tak wygrywają w ten sposób”. Tym razem miarą są prawdziwe pojedynki Areny. `tools/arena-replay.mjs` rozgrywa od nowa 246 par postaci z pojedynków od 0.6.74 (po 6 walk) i 2400 par z najbliższymi w Punktach Areny (po 2 walki), z postaciami takimi, jakie są dziś (workflow „Arena w liczbach”). Narzędzie drukuje tylko klasy, formy i liczby, bez postaci.

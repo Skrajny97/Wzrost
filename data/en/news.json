@@ -2060,6 +2060,10 @@
     "0.6.95": {
       "title": "Version 0.6.95",
       "body": "- The Archer is stronger from level 200, because it lost most of its duels in the Arena. Its main stat adds 7.5% more to a blow at level 200 and 15% more from level 250.\n- The own blows of the Archer's third, fourth and fifth forms are 20% stronger, e.g. Master Shot, Perun's Wrath, Eagle's Talon, Comet and Arrows of Perun. Summons, such as the pack, the bear and the aurochs, stay as they were.\n- The Lich is weaker: the knight of Army of the Dead has 10% less HP and its blows are 10% weaker, and Touch of Death deals and heals 10% less.\n- The Encyclopedia has a foldable “How does it work?”. It explains what gets recorded there: only what your character got by itself, not what it bought or got from others."
+    },
+    "0.6.96": {
+      "title": "Version 0.6.96",
+      "body": "- The pink corners around an item in your bag now show only when the item is better than what your companion wears. When your companion wears something better, there are no corners.\n- The item's card still says which companions can wear it: “Can wear it:” with their names, which lead to the companion's page."
     }
   }
 }

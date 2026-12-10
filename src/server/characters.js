@@ -136,6 +136,7 @@ import {
   wantedName,
   wantedOf,
   wearFromOf,
+  companionVerdicts,
   daySigns,
 } from '../engine/index.js';
 import { mountView } from '../engine/stable.js';
@@ -1870,6 +1871,30 @@ export function characterView(player, now) {
   // Targowisko asks it).
   const team = settlementOn() ? teamOf(row) : null;
   const companions = team?.companions ?? [];
+  // The bag, the newest first. With companions hired, who of them can put
+  // each item on now (`wearers`, their ids) and from when the others can
+  // (`wearFrom`, wearFromOf, as on the Targowisko's cards): wearFromOf names
+  // every companion who cannot put it on now, so the others can; one pass
+  // of the engine for each item, as the bag holds many. Then each
+  // companion's verdict on the items it can put on now, as its page has them
+  // (companionVerdicts: along its class's path at the character's levels),
+  // for those it is better for than what it wears in their slot (the
+  // author, 10.12.2026: „Niech różowe rogi pokazujące, że towarzysz może
+  // założyć przedmiot pokazuje się tylko wtedy, gdy ten przedmiot jest
+  // lepszy od założonego”).
+  const bag = bagItems(player).reverse();
+  const wearing = new Map(
+    companions.length > 0
+      ? bag.map((item) => {
+          const wearFrom = wearFromOf(item, team, content());
+          return [item, { wearers: companions.filter((companion) => !wearFrom.some((from) => from.id === companion.id)).map((companion) => companion.id), wearFrom }];
+        })
+      : [],
+  );
+  const owner = { level: row.level, classLevel: row.class_level };
+  const companionVerdict = new Map(
+    companions.map((companion) => [companion.id, companionVerdicts(companion, bag.filter((item) => wearing.get(item)?.wearers.includes(companion.id)), owner, content())]),
+  );
   const { gold, ...resources } = walletOf(row);
   const weapon = combatant.weapon;
   const cosmetics = JSON.parse(row.cosmetics ?? '{}');
@@ -2052,25 +2077,21 @@ export function characterView(player, now) {
     // With why the character cannot wear one now, if it cannot, as "Załóż"
     // refuses it (equipBlock in the engine): for the list of a slot's items.
     // One above the level lock has no verdict: no fight would count it.
-    // With companions hired, who of them can put it on now (`wearers`, their
-    // ids) and from when the others can (`wearFrom`, wearFromOf, as on the
-    // Targowisko's cards), for the corners around its tile and the frame on
-    // its card (the author, 2.12.2026: „Zrób ramkę w plecaku wokół dostępnych
-    // przedmiotów dla towarzyszy”). wearFromOf names every companion who
-    // cannot put it on now, so the others can: one pass of the engine for
-    // each item, as the bag holds many.
-    bag: bagItems(player)
-      .reverse()
-      .map((item) => {
-        const block = equipBlock(item, gearKey(row.class_id, row.evolution, content()), row.class_level, content(), row.level);
-        const wearFrom = companions.length > 0 ? wearFromOf(item, team, content()) : null;
-        return {
-          ...toItem(item),
-          verdict: block === 'item_level' ? null : verdict(item),
-          ...(block && { equipBlock: block }),
-          ...(wearFrom && { wearers: companions.filter((companion) => !wearFrom.some((from) => from.id === companion.id)).map((companion) => companion.id), wearFrom }),
-        };
-      }),
+    // With companions hired, who of them can put it on now (`wearers`) and
+    // from when the others can (`wearFrom`), for the frame on its card (the
+    // author, 2.12.2026: „Zrób ramkę w plecaku wokół dostępnych przedmiotów
+    // dla towarzyszy”), and who of those it is better for (`betterFor`), for
+    // the corners around its tile.
+    bag: bag.map((item) => {
+      const block = equipBlock(item, gearKey(row.class_id, row.evolution, content()), row.class_level, content(), row.level);
+      const wear = wearing.get(item);
+      return {
+        ...toItem(item),
+        verdict: block === 'item_level' ? null : verdict(item),
+        ...(block && { equipBlock: block }),
+        ...(wear && { ...wear, betterFor: wear.wearers.filter((id) => companionVerdict.get(id)?.[item.id] === 'better') }),
+      };
+    }),
     // The companions those ids name, with the names of their classes or
     // forms, for the frame on the bag item's card (wearersFrame in
     // market.js); none without companions.

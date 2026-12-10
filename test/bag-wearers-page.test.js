@@ -2,9 +2,12 @@
 // author, 2.12.2026: „Zrób ramkę w plecaku wokół dostępnych przedmiotów dla
 // towarzyszy, może być nawet obwódka jakaś sensowna […] i niech tego samego
 // koloru będzie info wszędzie że Towarzysz może założyć”), on just enough of
-// a page (helpers/narrator-page.js): the tile of an item a companion can
-// wear now has the companions' corners (`slot--companion`) and says who in its
-// label, in the bag and in "Rozbierz kilka"; the item's card has the
+// a page (helpers/narrator-page.js): the tile of an item better for a
+// companion who can wear it now than what it wears (the server's
+// `betterFor`; the author, 10.12.2026: „Niech różowe rogi […] pokazują się
+// tylko wtedy, gdy ten przedmiot jest lepszy od założonego”) has the
+// companions' corners (`slot--companion`) and says for whom in its label, in
+// the bag and in "Rozbierz kilka"; the item's card has the
 // Targowisko's frame of who of the companions can wear it, „Może założyć:”
 // in the companions' colour (`market-wearers-label--now`); nothing of it on
 // a worn item's card nor without companions. The server's side:
@@ -46,9 +49,10 @@ const item = (id, name, slot, more = {}) => ({
   classLevel: 100,
   ...more,
 });
-// Radosław and Milena can wear the shield now, Bogdan never; nobody the
-// one of level 271 yet; the ring the character has no companion for.
-const SHIELD = item(1, 'Tarcza turniejowa', 'offhand', { wearers: ['r', 'm'], wearFrom: [{ id: 'b', never: true }] });
+// Radosław and Milena can wear the shield now, and it is better for both
+// than what they wear, Bogdan never; nobody the one of level 271 yet; the
+// ring the character has no companion for.
+const SHIELD = item(1, 'Tarcza turniejowa', 'offhand', { wearers: ['r', 'm'], betterFor: ['r', 'm'], wearFrom: [{ id: 'b', never: true }] });
 const HIGH = item(2, 'Wysoka Tarcza', 'offhand', {
   level: 271,
   wearLevel: 229,
@@ -141,7 +145,7 @@ describe("the bag's corners around the items for the companions", () => {
     assert.equal(frameIn(dialog), null);
   });
 
-  test("the bag's tiles: the companions' corners on an item one of them can wear now, with who in its label", async () => {
+  test("the bag's tiles: the companions' corners on an item better for one of them, with for whom in its label", async () => {
     state.character = character();
     const screen = globalThis.document.createElement('main');
     mountCharacter(screen);
@@ -150,7 +154,23 @@ describe("the bag's corners around the items for the companions", () => {
     assert.equal(tiles.length, 3);
     const marked = tiles.filter((tile) => tile.classList.contains('slot--companion')).map((tile) => tile.getAttribute('aria-label'));
     assert.equal(marked.length, 1);
-    assert.match(marked[0], /^Tarcza turniejowa, epicki, Druga ręka, poziom 190, .*Może założyć: Radosław, Milena$/);
+    assert.match(marked[0], /^Tarcza turniejowa, epicki, Druga ręka, poziom 190, .*Lepszy dla towarzyszy: Radosław, Milena$/);
+  });
+
+  test('no corners on an item the companions can wear but have something better than, and one name for one companion', async () => {
+    const worse = item(4, 'Stara Tarcza', 'offhand', { wearers: ['r', 'm'], betterFor: [], wearFrom: [{ id: 'b', never: true }] });
+    state.character = character({ bag: [{ ...SHIELD, betterFor: ['m'] }, worse] });
+    const screen = globalThis.document.createElement('main');
+    mountCharacter(screen);
+    await settled();
+    const tiles = screen.find((node) => node.classList.contains('slot--bag'));
+    assert.deepEqual(tiles.map((tile) => tile.classList.contains('slot--companion')), [true, false]);
+    assert.match(tiles[0].getAttribute('aria-label'), /, Lepszy dla towarzysza: Milena$/);
+    assert.doesNotMatch(tiles[1].getAttribute('aria-label'), /Lepszy dla|Może założyć/);
+    // Its card still says who can wear it.
+    itemSheet(worse, { equipped: false });
+    await settled();
+    assert.deepEqual(nowLabels(dialog), ['Może założyć:']);
   });
 
   test("„Rozbierz kilka” marks them too, so none is taken apart unseen", () => {
@@ -159,7 +179,7 @@ describe("the bag's corners around the items for the companions", () => {
     const [grid] = salvagePicker(new Set()).nodes;
     const tiles = grid.find((node) => node.classList.contains('slot--bag'));
     assert.deepEqual(tiles.map((tile) => tile.classList.contains('slot--companion')), [true, false]);
-    assert.match(tiles[0].getAttribute('aria-label'), /, Może założyć: Radosław, Milena$/);
+    assert.match(tiles[0].getAttribute('aria-label'), /, Lepszy dla towarzyszy: Radosław, Milena$/);
   });
 
   // A player, 2.12.2026: „fajnie by było jakby z mojego plecaka jak klikam
