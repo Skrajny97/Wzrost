@@ -269,8 +269,8 @@ test('every sprite on the list has its file at its size, and every class has its
     // The Kulka Systemu over the Walka scene (data/orbs.json), the Róg
     // zbiórki and the Bestia's "Cios" and "Podcięcie" (1199 A, 1203), the
     // Znak Gildii (1202 A), the badges of the Bohaterowie tygodnia (1198 A),
-    // the banner over a land (1200 A) and the help of Pomoc przy budowach i
-    // pracy (1196).
+    // the banner over a land (1200 A), the help of Pomoc przy budowach i
+    // pracy (1196) and the Rdzeń in its slot of the equipment (1646).
     icons: [
       'gold',
       'time-points',
@@ -287,6 +287,7 @@ test('every sprite on the list has its file at its size, and every class has its
       ...data('guilds').heroes.kinds.map((kind) => `hero-${kind.id}`),
       'land-banner',
       'guild-help',
+      'core-slot',
     ],
     // The Stajnia's mounts and the looks a mount can wear (each with its
     // trot, and the Sklep Systemu's mount looks), and the character riding

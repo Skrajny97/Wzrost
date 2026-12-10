@@ -3,7 +3,7 @@
 // The item card also upgrades the item on the camp's Kowadło, takes a bag
 // item apart on the Stół rozbiórki and puts it up at the Targowisko.
 
-import { herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
+import { coreSlotArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { bonusList } from '../bonuses.js';
 import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
@@ -501,7 +501,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       return h(
         'a',
         { class: 'slot slot--core slot--open', href: '#/postac/rdzen', 'data-guide': `slot-${slot.id}`, 'aria-label': t('{slot}: otwórz', { slot: slot.name }) },
-        icon('core', { size: 24 }),
+        coreSlotArt(),
       );
     }
     if (slot.locked) {
@@ -522,7 +522,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
               systemPanel(core.locked ?? t('{name} odblokuje się {condition}.', { name: core.name, condition: core.condition })),
             ),
         },
-        icon('core', { size: 24 }),
+        coreSlotArt(),
       );
     }
     if (!item) {
@@ -2536,10 +2536,11 @@ export function itemDetails(item, { small = false } = {}) {
       // The Zaklinaczka's stars, which its numbers above include (1180 B).
       item.stars > 0 && starsLine(item),
       classLines(item),
-      item.classLevel && h('li', { class: 'item-classes', text: t('Od poziomu klasy {level}', { level: item.classLevel }) }),
-      // The level lock: from which level of the character or the class,
-      // whichever is higher, it is worn (wearLevelFor in items.js).
-      item.wearLevel && h('li', { class: 'item-classes', text: t('Od {level}. poziomu postaci albo klasy', { level: item.wearLevel }) }),
+      // The two requirements say what sets them (the author, 10.12.2026):
+      // the Tier asks for a class level, the item's level for a level of the
+      // class or the character, whichever is higher (wearLevelFor in items.js).
+      item.classLevel && h('li', { class: 'item-classes', text: t('Ze względu na Tier wymaga: {level}. poziom klasy', { level: item.classLevel }) }),
+      item.wearLevel && h('li', { class: 'item-classes', text: t('Ze względu na poziom przedmiotu wymaga: {level}. poziom klasy lub postaci', { level: item.wearLevel }) }),
       // Raised by the Kowal, once per item (the author, 12.11.2026).
       item.raised && h('li', { class: 'item-classes', text: t('Kowal już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
       item.price !== undefined && h('li', { class: 'item-price', text: t('U złomiarza: {gold} złota', { gold: formatNumber(item.price) }) }),

@@ -105,6 +105,26 @@
       "name": "Robe of the Eclipse",
       "description": "A navy robe with a high collar, a silver crescent and stars, and a staff with a black crystal. The Mage wears it on the portrait, on the march and in the saddle, at every evolution."
     },
+    "paladin": {
+      "name": "Paladin's Armour",
+      "description": "Sapphire plate armour with gold trim, a white tabard and cape, a golden war hammer and a tall shield with a golden star. The Cleric wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "dragon-scale": {
+      "name": "Dragon Scale Armour",
+      "description": "Armour of green dragon scales with bronze plates, a helmet shaped like a horned dragon's head, a dark green cape and a long spear with a dragon-fang blade. The Warrior wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "steppe": {
+      "name": "Steppe Rider's Garb",
+      "description": "A crimson coat with gold embroidery, a gilded scale vest, a turquoise sash, a pointed fur-trimmed cap, red boots and a great recurve bow. The Archer wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "deep": {
+      "name": "Robe of the Deep",
+      "description": "A sea-green robe with a high shell collar and a staff crowned with a spiral shell and an orb of water. The Mage wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "red-fox": {
+      "name": "Red Fox Cloak",
+      "description": "A cloak of red fox fur with a fox-eared hood, a white-tipped fox tail, black leather with brass buckles and two daggers in golden flame. The Shadow wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
     "winter-warrior": {
       "name": "Generous Feast Armour",
       "description": "Silver armour with white fur, a red cape and a helmet with a sprig of holly. The Warrior wears it on the portrait, on the march and in the saddle, in every evolution. On sale only in December."

@@ -256,6 +256,51 @@
       "look": "skin-eclipse"
     },
     {
+      "id": "paladin",
+      "kind": "outfit",
+      "name": "Zbroja Paladyna",
+      "description": "Szafirowa zbroja płytowa ze złotymi zdobieniami, biały tabard i peleryna, złoty młot bojowy i wysoka tarcza ze złotą gwiazdą. Kleryk nosi ją na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 800,
+      "classId": "cleric",
+      "look": "skin-paladin"
+    },
+    {
+      "id": "dragon-scale",
+      "kind": "outfit",
+      "name": "Zbroja Smoczej Łuski",
+      "description": "Zbroja z zielonych smoczych łusek z brązowymi płytami, hełm w kształcie rogatego smoczego łba, ciemnozielona peleryna i długa włócznia z ostrzem ze smoczego kła. Wojownik nosi ją na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 800,
+      "classId": "warrior",
+      "look": "skin-dragon-scale"
+    },
+    {
+      "id": "steppe",
+      "kind": "outfit",
+      "name": "Strój Jeźdźca Stepów",
+      "description": "Karmazynowy kaftan ze złotym haftem, złocona kamizelka z łusek, turkusowa szarfa, szpiczasta czapka obszyta futrem, czerwone buty i wielki wygięty łuk. Łucznik nosi go na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 800,
+      "classId": "archer",
+      "look": "skin-steppe"
+    },
+    {
+      "id": "deep",
+      "kind": "outfit",
+      "name": "Szata Głębin",
+      "description": "Szata w kolorze morskiej zieleni z wysokim kołnierzem z muszli i kostur zwieńczony spiralną muszlą z kulą wody. Mag nosi ją na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 800,
+      "classId": "mage",
+      "look": "skin-deep"
+    },
+    {
+      "id": "red-fox",
+      "kind": "outfit",
+      "name": "Płaszcz Rudego Lisa",
+      "description": "Płaszcz z rudego lisiego futra z kapturem z lisimi uszami, lisi ogon z białą końcówką, czarna skóra z mosiężnymi klamrami i dwa sztylety w złotym ogniu. Cień nosi go na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 800,
+      "classId": "shadow",
+      "look": "skin-fox"
+    },
+    {
       "id": "winter-warrior",
       "kind": "outfit",
       "name": "Zbroja Szczodrych Godów",

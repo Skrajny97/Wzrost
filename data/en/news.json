@@ -2068,6 +2068,10 @@
     "0.6.97": {
       "title": "Version 0.6.97",
       "body": "- The game's Discord has a daily draw. Click “Join” under the bot's message in the draw channel. Every day at 20:00 Polish time the bot draws a winner, who gets 60 Time Points, and on Sunday also the week's winner, who gets 300 Time Points. In the week's draw each day you take part is one ticket.\n- The first time, the bot gives you a link to the game that links your Discord account with your game account. The prize goes to the character you play. You can unlink it in the Settings, where you'll also find the link to the Discord.\n- The Privacy Policy from 10 December 2026 says what data we keep for the draws on Discord.\n- The narrator reads the cards of the Quick Hunt, the Portals and the Community."
+    },
+    "0.7.0": {
+      "title": "Version 0.7.0",
+      "body": "- The System Shop has five new outfits, one for each class, each for 800 System Points: Paladin's Armour (Cleric), Dragon Scale Armour (Warrior), Steppe Rider's Garb (Archer), Robe of the Deep (Mage) and Red Fox Cloak (Shadow). Your character wears the outfit on the portrait, on the march and in the saddle, at every evolution and in every skin tone.\n- The Core's slot in your gear has a new icon: a crystal Core.\n- An item's card says where a requirement comes from: “Due to its Tier, requires class level 120” and “Due to its item level, requires class or character level 229”."
     }
   }
 }

@@ -143,6 +143,10 @@ export const SPRITES = {
       'skin-winter-warrior-female', 'skin-winter-warrior-male', 'skin-winter-archer-female', 'skin-winter-archer-male',
       'skin-winter-mage-female', 'skin-winter-mage-male', 'skin-winter-cleric-female', 'skin-winter-cleric-male',
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
+      // Five more outfits of the Sklep Systemu, one for each class.
+      'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
+      'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
+      'skin-fox-female', 'skin-fox-male',
     ],
     faces: {
       'archer-female': 49, 'archer-male': 52, 'cleric-male': 49, 'shadow-male': 51, 'warrior-male': 50,
@@ -165,6 +169,8 @@ export const SPRITES = {
       'skin-dawn-female': 48, 'skin-dawn-male': 52, 'skin-eclipse-female': 50, 'skin-eclipse-male': 50,
       'skin-winter-warrior-male': 49, 'skin-winter-warrior-female': 50, 'skin-winter-archer-male': 49, 'skin-winter-archer-female': 49, 'skin-winter-mage-male': 51,
       'skin-winter-mage-female': 51, 'skin-winter-cleric-male': 49, 'skin-winter-cleric-female': 48, 'skin-winter-shadow-male': 49, 'skin-winter-shadow-female': 48,
+      'skin-paladin-male': 52, 'skin-paladin-female': 52, 'skin-dragon-scale-male': 50, 'skin-dragon-scale-female': 49, 'skin-steppe-male': 51,
+      'skin-steppe-female': 49, 'skin-deep-male': 50, 'skin-deep-female': 50, 'skin-fox-male': 48, 'skin-fox-female': 61,
       // The fourth forms (the face's middle, measured on the skin of the head).
       'ravager-female': 49, 'ravager-male': 50, 'immortal-female': 49, 'immortal-male': 50, 'titan-female': 52,
       'titan-male': 51, 'celestial-archer-female': 48, 'celestial-archer-male': 51, 'thunderer-female': 50, 'thunderer-male': 49,
@@ -231,6 +237,9 @@ export const SPRITES = {
       'skin-winter-archer-female': [50, 22], 'skin-winter-archer-male': [50, 22], 'skin-winter-mage-female': [52, 27],
       'skin-winter-mage-male': [52, 27], 'skin-winter-cleric-female': [50, 29], 'skin-winter-cleric-male': [50, 26],
       'skin-winter-shadow-female': [50, 20], 'skin-winter-shadow-male': [50, 21],
+      'skin-paladin-female': [51, 22], 'skin-paladin-male': [52, 22], 'skin-dragon-scale-female': [49, 30], 'skin-dragon-scale-male': [50, 30],
+      'skin-steppe-female': [49, 28], 'skin-steppe-male': [52, 29], 'skin-deep-female': [50, 29], 'skin-deep-male': [51, 26],
+      'skin-fox-female': [61, 45], 'skin-fox-male': [49, 26],
     },
     perches: {
       'warrior-female': [32, 38], 'warrior-male': [34, 40], 'archer-female': [34, 41], 'archer-male': [35, 36], 'mage-female': [34, 41],
@@ -261,6 +270,9 @@ export const SPRITES = {
       'skin-winter-warrior-male': [34, 31], 'skin-winter-warrior-female': [35, 31], 'skin-winter-archer-male': [35, 34], 'skin-winter-archer-female': [35, 34],
       'skin-winter-mage-male': [37, 39], 'skin-winter-mage-female': [37, 40], 'skin-winter-cleric-male': [37, 37], 'skin-winter-cleric-female': [36, 38],
       'skin-winter-shadow-male': [35, 29], 'skin-winter-shadow-female': [34, 29],
+      'skin-paladin-male': [36, 34], 'skin-paladin-female': [36, 35], 'skin-dragon-scale-male': [34, 42], 'skin-dragon-scale-female': [34, 42],
+      'skin-steppe-male': [35, 40], 'skin-steppe-female': [36, 41], 'skin-deep-male': [37, 38], 'skin-deep-female': [36, 40],
+      'skin-fox-male': [34, 36], 'skin-fox-female': [44, 54],
       // The fourth forms (the shoulder left of the face, as on the others).
       'ravager-female': [34, 26], 'ravager-male': [35, 26], 'immortal-female': [34, 33], 'immortal-male': [35, 39], 'titan-female': [37, 26],
       'titan-male': [36, 26], 'celestial-archer-female': [33, 48], 'celestial-archer-male': [36, 26], 'thunderer-female': [35, 33], 'thunderer-male': [34, 26],
@@ -343,6 +355,10 @@ export const SPRITES = {
       'skin-winter-warrior-female', 'skin-winter-warrior-male', 'skin-winter-archer-female', 'skin-winter-archer-male',
       'skin-winter-mage-female', 'skin-winter-mage-male', 'skin-winter-cleric-female', 'skin-winter-cleric-male',
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
+      // Five more outfits of the Sklep Systemu, one for each class.
+      'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
+      'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
+      'skin-fox-female', 'skin-fox-male',
     ],
   },
   items: {
@@ -521,6 +537,11 @@ export const SPRITES = {
       'skin-winter-warrior-female', 'skin-winter-warrior-male', 'skin-winter-archer-female', 'skin-winter-archer-male',
       'skin-winter-mage-female', 'skin-winter-mage-male', 'skin-winter-cleric-female', 'skin-winter-cleric-male',
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
+      // Five more outfits of the Sklep Systemu, one for each class, walking
+      // as the author accepted them (1618–1627, 1643, 1645).
+      'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
+      'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
+      'skin-fox-female', 'skin-fox-male',
     ],
   },
   // The ethereal narrator of the introduction, reading its scroll (narrator.js).
@@ -666,8 +687,9 @@ export const SPRITES = {
     size: 32,
     // The Róg zbiórki and the Bestia's "Cios" and "Podcięcie" (1199 A,
     // 1203), drawn in PixelLab, the author's choice. The help of Pomoc przy
-    // budowach i pracy (1196 A and B).
-    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help'],
+    // budowach i pracy (1196 A and B). The Rdzeń's slot in the equipment
+    // (1646, version 2, the author's pick).
+    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot'],
   },
   // The professions' squares on the Profesje tab, 48×48.
   professions: {
@@ -973,6 +995,10 @@ export const SPRITES = {
       'skin-winter-warrior-female', 'skin-winter-warrior-male', 'skin-winter-archer-female', 'skin-winter-archer-male',
       'skin-winter-mage-female', 'skin-winter-mage-male', 'skin-winter-cleric-female', 'skin-winter-cleric-male',
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
+      // Five more outfits of the Sklep Systemu, one for each class.
+      'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
+      'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
+      'skin-fox-female', 'skin-fox-male',
     ],
   },
 };
@@ -1112,6 +1138,9 @@ export const encyclopediaArt = (size) => iconArt('encyclopedia', size, 'book');
 export const scrollArt = (id, size) => iconArt(id, size, 'scroll');
 // The fir branch of Szczodre Gody's winter quest (1044.7 D).
 export const firBranchArt = (size) => iconArt('fir-branch', size, 'leaf');
+// The Rdzeń in its slot of the equipment (1646): drawn as an item is, so
+// it takes an item's size in a slot, or its line icon while it has none.
+export const coreSlotArt = () => sprite('icons', 'core-slot', 'sprite--item') ?? icon('core', { size: 24 });
 // The Kulka Systemu (data/orbs.json `art`) at `scale` times its 32 px, a
 // whole number, so its pixels stay sharp; null while it has no picture.
 export function orbArt(id, scale) {

@@ -2590,6 +2590,11 @@
       "id": "0.6.97",
       "title": "Wersja 0.6.97",
       "body": "- Na Discordzie gry jest codzienne losowanie. Kliknij „Biorę udział” pod wiadomością bota na kanale losowania. Codziennie o 20:00 bot losuje zwycięzcę, który zgarnia 60 Punktów Czasu, a w niedzielę także zwycięzcę tygodnia, który zgarnia 300 Punktów Czasu. W losowaniu tygodnia każdy dzień udziału to jeden los.\n- Za pierwszym razem bot da Ci link do gry, który połączy Twoje konto Discord z kontem w grze. Nagroda trafia do postaci, którą grasz. Połączenie odłączysz w Ustawieniach, gdzie jest też link do Discorda.\n- Polityka prywatności od 10.12.2026 mówi, jakie dane zapisujemy przy losowaniach na Discordzie.\n- Narrator czyta karty Szybkiego Polowania, Portali i Społeczności."
+    },
+    {
+      "id": "0.7.0",
+      "title": "Wersja 0.7.0",
+      "body": "- W Sklepie Systemu jest pięć nowych skórek, po jednej dla każdej klasy, każda za 800 Punktów Systemu: Zbroja Paladyna (Kleryk), Zbroja Smoczej Łuski (Wojownik), Strój Jeźdźca Stepów (Łucznik), Szata Głębin (Mag) i Płaszcz Rudego Lisa (Cień). Twoja postać nosi skórkę na portrecie, w marszu i w siodle, przy każdej ewolucji i w każdym odcieniu skóry.\n- Pole Rdzenia w ekwipunku ma nową ikonę: kryształowy Rdzeń.\n- Karta przedmiotu mówi, skąd bierze się wymaganie: „Ze względu na Tier wymaga: 120. poziom klasy” i „Ze względu na poziom przedmiotu wymaga: 229. poziom klasy lub postaci”."
     }
   ]
 }
