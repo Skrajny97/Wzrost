@@ -1,0 +1,17 @@
+{
+  "id": "quick-hunts-welcome",
+  "payload": {
+    "text": "Your character's second level… The System has opened the Quick Hunt to you. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/quick-hunts-welcome-20261210T1443-0.mp3",
+    "audio/drafts/narrationEn/quick-hunts-welcome-20261210T1443-1.mp3"
+  ],
+  "credits": 220
+}
