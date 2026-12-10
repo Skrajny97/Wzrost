@@ -1,0 +1,14 @@
+{
+  "id": "build-queue",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a carpenter's hammer with a wooden handle and an iron head lying diagonally across an unrolled parchment building plan with a simple hut drawn in brown ink, the object alone, no background, single inventory item icon, bold clean outline",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
