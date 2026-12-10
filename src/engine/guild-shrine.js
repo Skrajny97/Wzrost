@@ -28,9 +28,6 @@ const DAY = 86400000;
  */
 const rules = (content) => content.guilds.shrine;
 
-/** @param {Content} content */
-export const shrineGods = (content) => rules(content).gods;
-
 // The god of an id, or null.
 /**
  * @param {string | null | undefined} id

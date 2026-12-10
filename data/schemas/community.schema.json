@@ -177,7 +177,7 @@
       }
     },
     "party": {
-      "description": "Drużyna: słowa przekazania przywództwa (przycisk, pytanie, odpowiedź i odmowy), rubryki mikstur członka na wyprawę drużyny (nagłówek, wskazówka, brak mikstur) wspólnego raportu wyprawy drużyny (kto odebrał, co kto zdobył, linijka w Walce i w Dzienniku) i posiłku członka z autouzupełnianiem.",
+      "description": "Drużyna: słowa przekazania roli założyciela (przycisk, pytanie, odpowiedź i odmowy) i wspólnego raportu wyprawy drużyny (kto odebrał, co kto zdobył, linijka w Walce i w Dzienniku).",
       "type": "object",
       "additionalProperties": false,
       "required": ["texts"],

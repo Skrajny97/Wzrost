@@ -157,8 +157,3 @@ export const googlePlayGateway = {
     }
   },
 };
-
-// For the tests: the token cache forgotten.
-export const forgetAccessToken = () => {
-  cached = null;
-};
