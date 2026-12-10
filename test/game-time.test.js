@@ -512,10 +512,9 @@ describe('Time Points and the narrator', () => {
     assert.equal(lines[0].text[0], 'Trzeci poziom postaci… System otworzył przed Tobą Portale.');
     assert.equal(lines[2].text[0], 'W każdym Portalu przeniesiesz się do innej krainy, która da Ci odpowiednie surowce.');
     assert.equal(lines.at(-1).text[0], 'Możesz czyścić również pokonany wcześniej stopień bez walki – pięć razy dziennie, zgarniając niezbędne zasoby.');
-    // The takes the author accepted on the listening page (740); the card's
-    // new words wait for a take of their own (1630 A).
-    assert.equal(lines[0].voice, undefined);
-    assert.ok(lines.slice(1).every((line) => line.voice === `audio/narration/${line.id}.mp3`));
+    // The takes the author accepted on the listening page (740), and the
+    // card's new words (1630 A) with the take accepted for them (1638).
+    assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
     assert.ok(at('portals-welcome') > at('mining-ending'));
     assert.deepEqual(skipWords(tutorial.chapters.portals), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Portale czekają w zakładce Walka.' });
@@ -589,9 +588,9 @@ describe('Time Points and the narrator', () => {
       ],
     );
     assert.equal(lines[0].text[0], 'Drugi poziom postaci… System otworzył przed Tobą Szybkie Polowanie.');
-    // The Społeczność's last line till now, with its take; the card waits
-    // for a take of its own.
-    assert.equal(lines[0].voice, undefined);
+    // The card with the take the author accepted for it (1637), and the
+    // Społeczność's last line till now, with its take.
+    assert.equal(lines[0].voice, 'audio/narration/quick-hunts-welcome.mp3');
     assert.equal(lines[1].voice, 'audio/narration/community-ending.mp3');
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
     assert.ok(tutorial.lines.slice(0, at('quick-hunts-welcome')).every((line) => !line.chapter));

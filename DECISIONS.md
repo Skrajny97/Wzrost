@@ -3384,7 +3384,7 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
-## Losowanie na Discordzie (10.12.2026, od 0.6.97)
+## Losowanie na Discordzie (10.12.2026, od 0.6.98)
 
 Autor: „Trzeba też do oficjalnego Discorda dołączyć opcję codziennego losowania, które będzie powodowało, że wygrany gracz w grze dostanie raz dziennie 60 Punktów Czasu, a raz tygodniowo to losowanie dawałoby 300 Punktów Czasu. Ma to zapewnić, że ludzie dojdą na Discorda. Nie wiem czy da się i jak to rozwiązać, ale nie chciałbym tego ręcznie musieć robić.” Potem: „warto by na Discordzie gracz poza łączeniem konta - klikał branie udziału w losowaniu” i „chodzi by on to klikał na discordzie to biorę udział poprzez jakiegoś bota”.
 
@@ -3399,6 +3399,7 @@ Autor: „Trzeba też do oficjalnego Discorda dołączyć opcję codziennego los
 9. **Uruchomienie.** Bot działa tylko w grze, a nie w wersji testowej, bo inaczej wystawiałby każde losowanie dwa razy. Potrzebuje dwóch rzeczy z Discord Developer Portal: klucza publicznego aplikacji (`DISCORD_PUBLIC_KEY` w `wrangler.jsonc`, jawny) i tokenu bota (sekret GitHub `DISCORD_BOT_TOKEN`, który autor wpisuje sam). Dopóki któregoś brakuje, bot nic nie robi. Adres, pod który Discord wysyła kliknięcia: `https://insightrpg.com/api/discord/interactions`. Discord sprawdza podpis każdego kliknięcia (Ed25519), a serwer odrzuca kliknięcia bez ważnego podpisu albo podpisane ponad 10 minut wcześniej lub później.
 10. **Pierwsze połączenie z bramą Discorda.** Bot musi raz połączyć się z bramą Discorda (WebSocket), zanim może wysyłać wiadomości. Serwer robi to raz, zapamiętuje to i próbuje ponownie co 10 minut, dopóki się nie uda. W testach środowisko uruchomieniowe nie otwiera połączeń WebSocket na zewnątrz, więc test zakłada, że bot już się połączył, i sprawdza tylko ponawianie. Samo połączenie sprawdza się na żywo, po uruchomieniu bota.
 11. **Dane.** Słowa bota, nagrody, godzina, ważność linku i nazwa kanału są w `data/community.json` (`discord.draw`) i w `data/en/community.json`. Losowanie liczy silnik (`src/engine/discord-draw.js`) z ziarna zapisanego przy losowaniu. Tabele są w `migrations/0198_discord_draws.sql`. Test: `test/discord-draw.test.js`.
+12. **Klucz i wdrożenie (0.6.98).** Wdrożenie 0.6.97 nie przeszło: dwa testy narratora (`test/game-time.test.js`) czekały jeszcze na ciche karty Szybkiego Polowania i Portali, a te dostały w tej samej wersji przyjęte nagrania (1637, 1638). Wersja 0.6.98 poprawia te testy i wpisuje klucz publiczny aplikacji Discord gry (Application ID 1580634761838329958, od autora 10.12.2026) do `DISCORD_PUBLIC_KEY` w `wrangler.jsonc`. Losowanie, nagrania trzech kart i polityka prywatności z 0.6.97 wchodzą więc do gry z 0.6.98. Link zaproszenia bota: `https://discord.com/oauth2/authorize?client_id=1580634761838329958&scope=bot&permissions=84992`.
 
 ## Różowe rogi tylko przy lepszym przedmiocie (10.12.2026, od 0.6.96)
 
