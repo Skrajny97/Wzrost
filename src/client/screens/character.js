@@ -496,12 +496,22 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   }
 
   function slotButton(slot, item) {
-    // The Rdzeń once open (screens/core.js): its slot leads to its tab.
+    // The Rdzeń once open (screens/core.js): its slot leads to its tab, with
+    // the gem set in it in the corner, as a worn item has its own (the
+    // author, 10.12.2026: „Na karcie postaci nie pokazuje się teraz kamień
+    // oprawiony w Rdzeń a powinien”).
     if (slot.locked && isUnlocked('core')) {
+      const gem = state.character.core?.gem ?? null;
       return h(
         'a',
-        { class: 'slot slot--core slot--open', href: '#/postac/rdzen', 'data-guide': `slot-${slot.id}`, 'aria-label': t('{slot}: otwórz', { slot: slot.name }) },
+        {
+          class: 'slot slot--core slot--open',
+          href: '#/postac/rdzen',
+          'data-guide': `slot-${slot.id}`,
+          'aria-label': [t('{slot}: otwórz', { slot: slot.name }), gem?.name].filter(Boolean).join(', '),
+        },
         coreSlotArt(),
+        slotGem(gem),
       );
     }
     if (slot.locked) {

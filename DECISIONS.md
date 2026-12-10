@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Kamień w Rdzeniu na karcie postaci (10.12.2026, od 0.7.3)
+
+Autor: „Na karcie postaci nie pokazuje się teraz kamień oprawiony w Rdzeń a powinien”. Karta postaci to, jak 13.11.2026, to, co widzi gracz, gdy podgląda innego gracza („Kamień w cudzej karcie postaci”).
+
+1. **Karta postaci.** Dotąd pokazywała przy Rdzeniu „Rdzeń: pusto”, bo czytała go jak zwykły przedmiot. Gdy Rdzeń jest otwarty, `/api/profile/:name` podaje przy jego polu kamień (`core.gem`, tak samo jak zakładka Rdzeń), a karta pokazuje obrazek Rdzenia, jego nazwę i wiersz „Klejnot: Kwarc, +5% wartości Artefaktów” w kolorze kamienia albo „Bez klejnotu”. Zamknięty Rdzeń zostaje zwykłym pustym polem.
+2. **Zakładka Postać.** Pole Rdzenia ma w rogu znak oprawionego kamienia, ten sam co pola przedmiotów, a jego opis dla czytnika ekranu wymienia kamień.
+3. Sprawdzone: test API (karta innego gracza: zamknięty Rdzeń, otwarty bez kamienia, z Kwarcem); zrzuty na 320, 375, 430, 1366 i 1920 px po polsku i angielsku, bez przewijania na boki i bez uciętego tekstu.
+
 ## Próby Gildii: „Odebrana w innej gildii” (10.12.2026, od 0.7.2)
 
 Gracz (poz. 275) zgłosił na czacie gildii, że skrzynia progu 2/7 jest u niego „Odebrana” na każdej postaci, choć nie ma jak jej odebrać.

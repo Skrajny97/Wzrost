@@ -2309,7 +2309,15 @@ export async function characterProfile(context) {
       // „Zagraj w karty” (908.1): a live card match, while its player is in
       // the game now (card-duel.js); never with one's own characters.
       cardDuel: !mine && duelOpen(found, context.now),
-      equipment: content().slots.map((slot) => ({ slot: slot.id, slotName: slot.name, item: worn(view.equipment[slot.id]) })),
+      // The Rdzeń once open, with the gem set in it (the author, 10.12.2026:
+      // „Na karcie postaci nie pokazuje się teraz kamień oprawiony w Rdzeń a
+      // powinien”), in its slot's place.
+      equipment: content().slots.map((slot) => ({
+        slot: slot.id,
+        slotName: slot.name,
+        item: worn(view.equipment[slot.id]),
+        ...(slot.id === 'core' && view.core ? { core: { gem: view.core.gem ?? null } } : {}),
+      })),
       // Each with what its card on the Umiejętności tab tells, in this
       // character's numbers, for a tap on it (a player, 29.11.2026:
       // „gdyby dałoby sie kliknac w skill wyswietlalo by jego opis”).

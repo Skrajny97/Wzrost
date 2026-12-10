@@ -3113,6 +3113,7 @@
   "Odłamki Rdzenia: {count}": "Core Shards: {count}",
   "Klejnot: {gem}, +{bonus}% wartości Artefaktów": "Gem: {gem}, +{bonus}% to the Artifacts' values",
   "Bez klejnotu. Oprawisz go w Szlifierni.": "No gem. You set one at the Gem Workshop.",
+  "Bez klejnotu": "No gem",
   "Rezonans": "Resonance",
   "rezonans od {count}": "resonance from {count}",
   "przy {count}: {bonus}": "at {count}: {bonus}",

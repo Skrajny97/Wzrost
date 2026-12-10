@@ -2080,6 +2080,10 @@
     "0.7.2": {
       "title": "Version 0.7.2",
       "body": "- Each point of Will now gives 2 Magic resistance instead of 1. Spells, elemental blows and effects over time deal you less damage.\n- In the Arena, characters who fight with blows now have a more even chance against those who fight with spells.\n- The Archangel gains the most: in the Towers creatures hurt them less with magic, so their healing keeps up more easily and they climb higher.\n- The Mage and Cleric forms that won too rarely in the Arena after this change have stronger skills, in every fight: Miracle, Great Blessing, Elemental Ray, Blizzard, Holy Light, Hymn, Clairvoyance, Elemental, Pillar of Light, Beginning of the World and Book of Fate. The Creator of Elements' Primal Power makes the four elements' spells 55% stronger instead of 50%.\n- From level 200, Arena duels are a little shorter, so the judge decides them less often.\n- In the Guild Trials, a threshold whose chest was opened this week in another guild says “Claimed in another guild”. You get each threshold's chest once a week, even after changing guilds.\n- The Guild Beast, the Guild Expedition's guardians and some World Bosses have a little more health: characters now deal them more damage, so they fall at the same pace as before."
+    },
+    "0.7.3": {
+      "title": "Version 0.7.3",
+      "body": "- A character's card now shows the gem set in the Core, also when you look at another player's character.\n- On the Character tab, the gem set in the Core shows in the corner of its slot, as on items."
     }
   }
 }

@@ -10481,6 +10481,11 @@ a.camp-level-button {
   margin: 6px 0 4px 34px;
 }
 
+/* The Rdzeń with the gem set in it, as a row of the equipment (profile.js). */
+.profile-core {
+  margin: 0;
+}
+
 .profile-empty {
   display: flex;
   align-items: center;

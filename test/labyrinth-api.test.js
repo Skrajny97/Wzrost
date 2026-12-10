@@ -565,6 +565,20 @@ describe('the Rdzeń through the API', () => {
     assert.equal(weaker.data.error.message, 'W Rdzeniu tkwi Agat. Oprawisz w nim tylko mocniejszy kamień.');
   });
 
+  test('the character card shows another player the gem set in the Rdzeń, once it is open (the author, 10.12.2026)', async () => {
+    const { cookie: other } = await signUp('sasiad');
+    await call('POST', '/api/character', { cookie: other, body: { name: 'Sasiad', classId: 'archer', appearance: 'male' } });
+    const coreSlot = async () => (await call('GET', '/api/profile/Rdzenny', { cookie: other })).data.profile.equipment.find((one) => one.slot === 'core');
+    // Closed: the slot as any other, with nothing in it.
+    assert.deepEqual(await coreSlot(), { slot: 'core', slotName: 'Rdzeń', item: null });
+    await set(`core = '{"open":true}'`);
+    assert.deepEqual((await coreSlot()).core, { gem: null });
+    await set(`core = '{"open":true,"gem":"quartz"}'`);
+    const { gem } = (await coreSlot()).core;
+    assert.deepEqual([gem.id, gem.name], ['quartz', 'Kwarc']);
+    assert.ok(gem.bonus > 0);
+  });
+
   // On an exploration only the bag's items take a gem (the author,
   // 20.11.2026): the Rdzeń counts in its fights, as a worn item does.
   // Started at home and claimed on an exploration (gracz (poz. 43),

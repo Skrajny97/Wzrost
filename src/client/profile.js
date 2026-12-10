@@ -14,7 +14,7 @@
 // in the line of the chat it was opened from (`mention`,
 // screens/community.js), else in the Globalny's in the Społeczność.
 
-import { formShown } from './art.js';
+import { coreSlotArt, formShown } from './art.js';
 import { friendsSeen, wantConversation, wantMention } from './chat-news.js';
 import { portraitBox } from './cosmetics.js';
 import { h, icon } from './dom.js';
@@ -66,11 +66,31 @@ export async function openProfile(name, { onChange, mention } = {}) {
     h(
       'ul',
       { class: 'profile-items' },
-      profile.equipment.map(({ slot, slotName, item }) =>
+      profile.equipment.map(({ slot, slotName, item, core }) =>
         h(
           'li',
           {},
-          item
+          // The Rdzeń once open: its gem and what it gives, as its own tab
+          // says (screens/core.js), or that it has none.
+          core
+            ? h(
+                'p',
+                { class: 'profile-core' },
+                h(
+                  'span',
+                  { class: 'item-summary-art' },
+                  coreSlotArt(),
+                  h(
+                    'span',
+                    { class: 'item-summary' },
+                    h('span', { class: 'item-name', text: slotName }),
+                    core.gem
+                      ? h('span', { class: 'item-name profile-core-gem', vars: { '--rarity': core.gem.color }, text: t('Klejnot: {gem}, +{bonus}% wartości Artefaktów', { gem: core.gem.name, bonus: Math.round(core.gem.bonus * 100) }) })
+                      : h('span', { class: 'item-meta', text: t('Bez klejnotu') }),
+                  ),
+                ),
+              )
+            : item
             ? h(
                 'details',
                 { class: 'profile-item' },
