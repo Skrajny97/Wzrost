@@ -33,7 +33,7 @@ import { duelCatchUp, duelMove, duelPayout, duelPot, duelRedraw, duelRedrawBlock
 import { featGains } from './achievements.js';
 import { assertion, atomically } from './atomic.js';
 import { cardCollection, cardsHere, deckOf, heroOf } from './cards.js';
-import { characterView, loadPlayer, lookOfRow } from './characters.js';
+import { characterView, loadCharacter, loadPlayer, lookOfRow, questStatements } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
@@ -81,8 +81,10 @@ async function requireDuelist(context) {
 
 // The statements that save a match as it is now over the row as read (its
 // version), and at its end what it pays: the winner the pot, a draw each
-// its stake back (duelPayout), each character's version moved with its gold.
-function saveStatements(db, row, game, now) {
+// its stake back (duelPayout), each character's version moved with its gold;
+// a match for gold, whatever its result, moves both players' narrator's
+// quests of cards (cards).
+async function saveStatements(db, row, game, now) {
   const statements = [assertion(db, '(SELECT version FROM card_duels WHERE id = ?) = ?', [row.id, row.version])];
   if (!game.result) {
     statements.push(db.prepare('UPDATE card_duels SET game = ?, updated_at = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(game), now, row.id, row.version));
@@ -101,6 +103,12 @@ function saveStatements(db, row, game, now) {
   // The winner's win counts for the achievements (achievements.js, from
   // 0.6.26).
   statements.push(...featGains(db, winner, { cardWins: 1 }));
+  if (row.stake > 0) {
+    for (const id of [row.from_id, row.to_id]) {
+      const player = await loadCharacter(db, id);
+      if (player) statements.push(...questStatements(db, player, now, { cardGames: 1 }));
+    }
+  }
   return statements;
 }
 
@@ -124,7 +132,7 @@ async function settled(db, row, now) {
     const next = duelCatchUp(game, now, content());
     if (next === game) return current;
     try {
-      await atomically(db, saveStatements(db, current, next, now), duelChanged);
+      await atomically(db, await saveStatements(db, current, next, now), duelChanged);
     } catch (error) {
       if (error?.code !== 'duel_changed') throw error;
     }
@@ -509,7 +517,7 @@ export async function duelTurn(context) {
   const block = duelTurnBlock(game, seat, turn, content());
   if (block) throw new ApiError(block.status ?? 400, block.code, block.message);
   const next = duelMove(game, seat, turn, now, content());
-  await atomically(db, saveStatements(db, found, next, now), duelChanged);
+  await atomically(db, await saveStatements(db, found, next, now), duelChanged);
   return respond(db, await rowById(db, found.id), row.id, now, next.result && found.stake > 0 ? await characterNow(db, session, now) : {});
 }
 
@@ -526,7 +534,7 @@ export async function duelRedrawReserve(context) {
   const game = JSON.parse(found.game);
   const block = duelRedrawBlock(game, seat, content());
   if (block) throw new ApiError(block.status ?? 400, block.code, block.message);
-  await atomically(db, saveStatements(db, found, duelRedraw(game, seat, content()), now), duelChanged);
+  await atomically(db, await saveStatements(db, found, duelRedraw(game, seat, content()), now), duelChanged);
   return respond(db, await rowById(db, found.id), row.id, now);
 }
 
@@ -538,7 +546,7 @@ export async function surrenderDuelMatch(context) {
   const now = context.now;
   const found = await ownMatch(db, row, body?.id, now);
   const next = surrenderDuel(JSON.parse(found.game), found.from_id === row.id ? 'me' : 'foe');
-  await atomically(db, saveStatements(db, found, next, now), duelChanged);
+  await atomically(db, await saveStatements(db, found, next, now), duelChanged);
   return respond(db, await rowById(db, found.id), row.id, now, found.stake > 0 ? await characterNow(db, session, now) : {});
 }
 

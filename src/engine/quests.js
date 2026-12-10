@@ -7,10 +7,14 @@
 // period, so a period always gets the same ones: creatures of the newest
 // inner region open to the character's class (and of the one before it for
 // the day's), never of a place too easy for the character, and, once the Stół rozbiórki stands, its work, and
-// once the professions are there, the herbs gathered and the potions
-// brewed, each with a reward of gold, a resource or parts. Claimed
-// explorations, gatherings and brewings and the table's orders move them
-// on; a quest
+// once the professions are there, the work of each of them, and the
+// activities the character has: the Szybkie and Błyskawiczne polowania,
+// the wanted posters, the Arena's duels and the matches of cards (since
+// 10.12.2026, the author: „Na pewno wszystkie profesje powinny wchodzić w
+// grę, można dodać na przykład pokonanie Poszukiwanego z Listu gończego
+// […], zagranie partii w karty, walka na Arenie”), each with a reward of
+// gold, a resource or parts. Claimed explorations, the professions' work,
+// the table's orders and the activities move them on; a quest
 // done gives its reward when claimed, and all of a period's quests done open
 // its chest. A week's quests ask for a share of the usual numbers by the
 // character's level, much less up to level 50 and more as it grows
@@ -27,7 +31,7 @@ import { knownHerbs, professionState, professionUnlockLevel } from './profession
 import { lateRewards } from './progression.js';
 import { createRng } from './rng.js';
 import { countedForm } from './text.js';
-import { areasOpened, areaUnlocked } from './unlocks.js';
+import { areasOpened, areaUnlocked, isUnlocked } from './unlocks.js';
 
 export const QUEST_PERIODS = ['daily', 'weekly', 'monthly'];
 
@@ -39,7 +43,7 @@ export const QUEST_PERIODS = ['daily', 'weekly', 'monthly'];
 /** @typedef {Record<string, Kept>} Quests The quests of each period, by its id. */
 /** @typedef {{ key: string, startsAt: number, endsAt: number }} Period A period: the date it starts on, its start and its end. */
 /** @typedef {{ kind: Record<string, any>, weight: number, target?: string, perFight?: number, most?: number }} Option What can be drawn. */
-/** @typedef {{ character: Character, hasTable?: boolean, hasProfessions?: boolean, hasCrafting?: boolean, hasSettlement?: boolean, openProfessions?: string[], ordersLeft?: Record<string, number>, ordersReady?: number, seed?: string }} Draw What the drawing of quests knows of the character; `ordersLeft`: how many orders the Osada's board can still give before each period ends (ordersBefore in settlement.js); `ordersReady`: how many wait on it now (ordersReady). */
+/** @typedef {{ character: Character, hasTable?: boolean, hasProfessions?: boolean, hasCrafting?: boolean, hasSettlement?: boolean, openProfessions?: string[], ordersLeft?: Record<string, number>, ordersReady?: number, activities?: string[], left?: Record<string, Record<string, number>>, seed?: string }} Draw What the drawing of quests knows of the character; `ordersLeft`: how many orders the Osada's board can still give before each period ends (ordersBefore in settlement.js); `ordersReady`: how many wait on it now (ordersReady); `activities`: the activities of the kinds' `activity` the character has now (the server's questContext); `left`: how many times it can still do each of them before each period ends, by the activity and the period. */
 /** @typedef {import('./rng.js').Rng} Rng */
 
 // The zone's wall clock. Intl knows the zone's rules (summer time), so the
@@ -356,7 +360,7 @@ function ingredientOpen(id, character, content) {
  * @param {Content} content
  * @returns {Option[]}
  */
-function questOptions(periodId, { character, hasTable, hasProfessions = false, hasCrafting = false, hasSettlement = false, openProfessions = [], ordersLeft, ordersReady }, content, share = 1) {
+function questOptions(periodId, { character, hasTable, hasProfessions = false, hasCrafting = false, hasSettlement = false, openProfessions = [], ordersLeft, ordersReady, activities = [], left }, content, share = 1) {
   const areas = questAreas(periodId, character, content);
   // Each creature of those places, as often as a fight of its place brings it.
   /** @type {Map<string, number>} */
@@ -364,9 +368,22 @@ function questOptions(periodId, { character, hasTable, hasProfessions = false, h
   for (const area of areas) for (const [target, share] of creaturesPerFight(area, character.level)) perFight.set(target, Math.max(perFight.get(target) ?? 0, share));
   return content.quests.kinds.flatMap((/** @type {Record<string, any>} */ kind) => {
     if (!kind[periodId] || (kind.table && !hasTable) || (kind.professions && !hasProfessions) || (kind.crafting && !hasCrafting) || (kind.settlement && !hasSettlement)) return [];
-    // A kind of one profession only once it is open (Górnictwo and
-    // Jubilerstwo from character level 25).
+    // A kind of one profession only once it is open (Górnictwo,
+    // Jubilerstwo, Rybołówstwo, Rolnictwo and Gotowanie from character level
+    // 25).
     if (kind.profession && !openProfessions.includes(kind.profession)) return [];
+    // A kind of an activity (the Szybkie and Błyskawiczne polowania, the
+    // wanted posters, the Arena, the cards) only while the character has it
+    // (`activities`), never below the level of the unlock of its name
+    // (unlocks.json: the Szybkie Polowanie from level 2, the Arena from 25),
+    // and, as the Osada's orders below, only as much as the day's limits
+    // still let it do before the period ends (`left`), drawn or drawn anew.
+    if (kind.activity) {
+      if (!activities.includes(kind.activity)) return [];
+      if (content.unlocksById[kind.activity] && !isUnlocked(kind.activity, character.level ?? 1, content, character.classLevel ?? 0)) return [];
+      const most = left?.[kind.activity]?.[periodId];
+      if (most !== undefined && most < leastCount(kind, periodId, share, content)) return [];
+    }
     if ((kind.id === 'kill' || kind.id === 'killAny') && areas.length === 0) return [];
     // Orders in the Osada only as many as its board can still give before
     // the period ends: it holds a few, and a new one comes hours after one
@@ -401,6 +418,18 @@ function questOptions(periodId, { character, hasTable, hasProfessions = false, h
     return variants.map((variant) => ({ kind, weight: kind.weight / variants.length, ...variant }));
   });
 }
+
+// The kinds a period's quests can be drawn from for the character as it is
+// (questOptions), each once, in the order of the data: whether every
+// profession and activity can come, and none too soon (the tests).
+/**
+ * @param {string} periodId
+ * @param {Draw} draw
+ * @param {Content} content
+ * @param {number} [share]
+ * @returns {string[]}
+ */
+export const questKinds = (periodId, draw, content, share = 1) => [...new Set(questOptions(periodId, draw, content, share).map((option) => option.kind.id))];
 
 // The most inner regions a period asks to open at a class level: the count
 // of the last `most` band the class has reached (quests.json), else no limit.
@@ -566,10 +595,10 @@ const newQuest = (option, periodId, character, rng, content, share = 1) => {
  * @param {Content} content
  * @returns {Quest[]}
  */
-export function drawQuests(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, seed, days = 7, share: given }, content) {
+export function drawQuests(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left, seed, days = 7, share: given }, content) {
   const rng = createRng(seed);
   const share = given ?? (periodId === 'weekly' ? weekShare(character.level, days, content) : 1);
-  let options = questOptions(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady }, content, share);
+  let options = questOptions(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left }, content, share);
   /** @type {Option[]} */
   const drawn = [];
   while (drawn.length < content.quests.periods[periodId].count && options.length > 0) {
@@ -630,13 +659,13 @@ const lostQuest = (quest, periodId, character, content, ordersLeft = undefined) 
  * @param {Content} content
  * @returns {Kept}
  */
-function healedPeriod(period, periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, seed }, now, content) {
+function healedPeriod(period, periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left, seed }, now, content) {
   const lost = (/** @type {Quest} */ quest) => lostQuest(quest, periodId, character, content, ordersLeft);
   if (!period.quests.some(lost)) return period;
   const gone = (/** @type {Quest} */ quest) => !content.quests.kinds.some((/** @type {Record<string, any>} */ kind) => kind.id === quest.kind && kind[periodId]);
   const asked = (/** @type {Option} */ option) => period.quests.some((/** @type {Quest} */ quest) => !lost(quest) && quest.kind === option.kind.id && quest.target === option.target);
   const share = periodShare(periodId, character.level, now, content);
-  let options = questOptions(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady }, content, share).filter((option) => !asked(option));
+  let options = questOptions(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left }, content, share).filter((option) => !asked(option));
   return {
     ...period,
     quests: period.quests.flatMap((/** @type {Quest} */ quest, /** @type {number} */ index) => {
@@ -661,8 +690,8 @@ function healedPeriod(period, periodId, { character, hasTable, hasProfessions, h
  * @param {Content} content
  * @returns {Quests}
  */
-export function currentQuests(stored, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, seed, createdAt }, now, content) {
-  const context = { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, seed };
+export function currentQuests(stored, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left, seed, createdAt }, now, content) {
+  const context = { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left, seed };
   return Object.fromEntries(
     QUEST_PERIODS.map((periodId) => {
       const { key, startsAt } = questPeriod(periodId, now, content);
@@ -765,7 +794,7 @@ export function drawnShare(period, periodId, level, content) {
  * @param {Content} content
  * @returns {Quests | null}
  */
-export function rerolledQuests(quests, periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, seed }, now, content) {
+export function rerolledQuests(quests, periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left, seed }, now, content) {
   const period = quests[periodId];
   if (period.rerolled || period.chest) return null;
   // A page from before 0.3.91 asks for the whole period: a quest drawn anew
@@ -775,7 +804,7 @@ export function rerolledQuests(quests, periodId, { character, hasTable, hasProfe
   if (count === 0) return null;
   const same = (/** @type {Option} */ option, /** @type {Quest} */ quest) => quest.kind === option.kind.id && quest.target === option.target;
   const share = drawnShare(period, periodId, character.level, content);
-  const options = questOptions(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady }, content, share).filter(
+  const options = questOptions(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left }, content, share).filter(
     (option) => !period.quests.some((/** @type {Quest} */ quest) => !replaced(quest) && same(option, quest)),
   );
   const fresh = options.filter((option) => !period.quests.some((/** @type {Quest} */ quest) => replaced(quest) && same(option, quest)));
@@ -814,14 +843,14 @@ export function rerolledQuests(quests, periodId, { character, hasTable, hasProfe
  * @param {Content} content
  * @returns {Quests | null}
  */
-export function rerolledQuest(quests, periodId, index, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, seed }, now, content) {
+export function rerolledQuest(quests, periodId, index, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left, seed }, now, content) {
   const period = quests[periodId];
   const quest = period?.quests[index];
   if (!quest || period.rerolled || period.chest || quest.rerolled || quest.claimed || questDone(quest)) return null;
   const same = (/** @type {Option} */ option, /** @type {Quest} */ other) => other.kind === option.kind.id && other.target === option.target;
   const share = drawnShare(period, periodId, character.level, content);
   const others = period.quests.filter((/** @type {Quest} */ _, /** @type {number} */ at) => at !== index);
-  const options = questOptions(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady }, content, share).filter(
+  const options = questOptions(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left }, content, share).filter(
     (option) => !others.some((/** @type {Quest} */ other) => same(option, other)),
   );
   // Another kind while there is one; for a new character with only as many
@@ -867,23 +896,31 @@ export function huntKills(hunt, content) {
 // crafting.js names its work by them).
 const TABLE_WORK = new Set(['process', 'salvage']);
 
-// What claimed explorations, gatherings, brewings and orders of items and
-// the table's orders add: creatures beaten (`kills` by id), `minutes`
+// What claimed explorations, the professions' work, the table's orders and
+// the activities add: creatures beaten (`kills` by id), `minutes`
 // explored, materials `processed`, items `salvaged`, herbs gathered (`herbs`
 // by id, all of those found, also those the bag lost), potions brewed
 // (`potions` by id, the same way), items `made` in the Warsztat (only
 // those that came out), `minerals` dug in the Kopalnia (all of them),
 // `jewels` made in the Szlifiernia (only those that came out), inner
-// regions `opened` by new class levels and `orders` delivered in the
-// Osada. A quest stops at its count; one of the Stół rozbiórki's work keeps
-// what came over it (`over`), so an order taken off the table's queue takes
-// back exactly its own (takeQuestProgress).
+// regions `opened` by new class levels, `orders` delivered in the Osada,
+// `fish` caught in the Staw, `crops` harvested on the Pole and `dishes`
+// cooked in the Kuchnia (all of them, the Awatar's too), Szybkie and
+// Błyskawiczne polowania gone on (`quickHunts`), wanted posters' targets
+// beaten (`wanted`), the Arena's duels fought (`duels`, whatever their
+// result) and matches of cards played for a stake or on the Arena
+// (`cardGames`, the same). A quest stops at its count; one of the Stół
+// rozbiórki's work keeps what came over it (`over`), so an order taken off
+// the table's queue takes back exactly its own (takeQuestProgress).
 /**
  * @param {Quests} quests
- * @param {{ kills?: Record<string, number>, minutes?: number, processed?: number, salvaged?: number, herbs?: Record<string, number>, potions?: Record<string, number>, made?: number, minerals?: number, jewels?: number, opened?: number, orders?: number }} work
+ * @param {{ kills?: Record<string, number>, minutes?: number, processed?: number, salvaged?: number, herbs?: Record<string, number>, potions?: Record<string, number>, made?: number, minerals?: number, jewels?: number, opened?: number, orders?: number, fish?: number, crops?: number, dishes?: number, quickHunts?: number, wanted?: number, duels?: number, cardGames?: number }} work
  * @returns {Quests}
  */
-export function addQuestProgress(quests, { kills = {}, minutes = 0, processed = 0, salvaged = 0, herbs = {}, potions = {}, made = 0, minerals = 0, jewels = 0, opened = 0, orders = 0 }) {
+export function addQuestProgress(
+  quests,
+  { kills = {}, minutes = 0, processed = 0, salvaged = 0, herbs = {}, potions = {}, made = 0, minerals = 0, jewels = 0, opened = 0, orders = 0, fish = 0, crops = 0, dishes = 0, quickHunts = 0, wanted = 0, duels = 0, cardGames = 0 },
+) {
   const total = (/** @type {Record<string, number>} */ counts) => Object.values(counts).reduce((sum, count) => sum + count, 0);
   const gathered = total(herbs);
   /** @type {Record<string, (quest: Quest) => number>} */
@@ -903,6 +940,13 @@ export function addQuestProgress(quests, { kills = {}, minutes = 0, processed = 
     mineAny: () => minerals,
     jewelAny: () => jewels,
     orders: () => orders,
+    fishAny: () => fish,
+    farmAny: () => crops,
+    cookAny: () => dishes,
+    quickHunts: () => quickHunts,
+    wanted: () => wanted,
+    arena: () => duels,
+    cards: () => cardGames,
   };
   return Object.fromEntries(
     Object.entries(quests).map(([periodId, period]) => [

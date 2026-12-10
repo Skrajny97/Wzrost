@@ -69,7 +69,14 @@
               "makeAny",
               "mineAny",
               "jewelAny",
-              "orders"
+              "orders",
+              "fishAny",
+              "farmAny",
+              "cookAny",
+              "quickHunts",
+              "wanted",
+              "arena",
+              "cards"
             ]
           },
           "text": {
@@ -118,6 +125,15 @@
           "settlement": {
             "type": "boolean",
             "description": "Tylko z otwartą Osadą (przełącznik SETTLEMENT i jej poziom)."
+          },
+          "activity": {
+            "enum": [
+              "quick-hunts",
+              "wanted",
+              "arena",
+              "cards"
+            ],
+            "description": "Tylko z tą czynnością, gdy postać już ją ma (listę daje serwer), nie poniżej poziomu odblokowania o tym samym id w unlocks.json i nie więcej, niż da się jeszcze zrobić do końca okresu przy dziennych limitach."
           },
           "rewardFactor": {
             "type": "number",

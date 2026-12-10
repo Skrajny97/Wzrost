@@ -34,6 +34,7 @@
 
 import {
   aboveTiers,
+  addQuestProgress,
   bestDeck,
   cardHomes,
   cardLevel,
@@ -88,7 +89,7 @@ import {
 import { say } from '../engine/text.js';
 import { featGains } from './achievements.js';
 import { assertion, atomically, characterChanged } from './atomic.js';
-import { characterView, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
+import { characterView, loadPlayer, lookOfRow, questsNow, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { cardsOn } from './features.js';
@@ -1041,8 +1042,15 @@ async function endStatements(db, player, match, state, now) {
       residents: firstResident ? [...game.residents, table.id] : game.residents,
       effectTiers: effectTier ? [...game.effectTiers, number] : game.effectTiers,
     };
+    // A staked match, whatever its result, moves the narrator's quests of
+    // cards (cards).
+    const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { cardGames: 1 }));
     statements.unshift(assertion(db, '(SELECT version FROM characters WHERE id = ?) = ?', [row.id, row.version]));
-    statements.push(db.prepare('UPDATE characters SET gold = gold + ?, card_game = ?, version = version + 1 WHERE id = ?').bind(payout.gold + payout.daily + cardGold, JSON.stringify(next), row.id));
+    statements.push(
+      db
+        .prepare('UPDATE characters SET gold = gold + ?, card_game = ?, quests = CASE WHEN quests = ? THEN ? ELSE quests END, version = version + 1 WHERE id = ?')
+        .bind(payout.gold + payout.daily + cardGold, JSON.stringify(next), row.quests, quests, row.id),
+    );
     // A staked win counts for the achievements (achievements.js, from 0.6.26).
     statements.push(...featGains(db, row.id, { cardWins: won ? 1 : 0 }));
     if (card) statements.push(...cardUpserts(db, row.id, [card], now));

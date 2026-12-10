@@ -36,9 +36,17 @@
       "text": "Defeat {count} {noun} in total.",
       "counted": ["creature", "creatures", "creatures"]
     },
+    "wanted": {
+      "text": "Defeat {count} {noun} from wanted posters.",
+      "counted": ["target", "targets", "targets"]
+    },
     "explore": {
       "text": "Explore for {count} {noun} in total.",
       "counted": ["minute", "minutes", "minutes"]
+    },
+    "quickHunts": {
+      "text": "Go on {count} {noun}.",
+      "counted": ["Quick or Lightning Hunt", "Quick or Lightning Hunts", "Quick or Lightning Hunts"]
     },
     "unlock": {
       "text": "Unlock access to {count} {noun}.",
@@ -83,9 +91,29 @@
       "text": "Make {count} {noun} of jewellery in total.",
       "counted": ["piece", "pieces", "pieces"]
     },
+    "fishAny": {
+      "text": "Catch {count} {noun} in total.",
+      "counted": ["fish", "fish", "fish"]
+    },
+    "farmAny": {
+      "text": "Harvest {count} {noun} in total.",
+      "counted": ["crop", "crops", "crops"]
+    },
+    "cookAny": {
+      "text": "Cook {count} {noun} in total.",
+      "counted": ["dish", "dishes", "dishes"]
+    },
     "orders": {
       "text": "Complete {count} {noun} in the Settlement.",
       "counted": ["order", "orders", "orders"]
+    },
+    "arena": {
+      "text": "Fight {count} {noun} in the Arena.",
+      "counted": ["duel", "duels", "duels"]
+    },
+    "cards": {
+      "text": "Play {count} {noun} for a stake or in the Arena.",
+      "counted": ["card match", "card matches", "card matches"]
     }
   }
 }

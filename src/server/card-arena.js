@@ -63,7 +63,7 @@ import {
 import { featGains } from './achievements.js';
 import { assertion, atomically } from './atomic.js';
 import { cardCollection, cardGameOf, deckSlots, effectDecksOf, heroOf, heroView } from './cards.js';
-import { characterView, engineCharacter, loadPlayer, requirePlayer } from './characters.js';
+import { characterView, engineCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { arenaOn, cardsOn } from './features.js';
@@ -519,6 +519,9 @@ async function finish(db, player, match, state, now, extra = {}) {
       db.prepare('DELETE FROM card_arena_matches WHERE character_id = ?').bind(row.id),
       // A win counts for the achievements (achievements.js, from 0.6.26).
       ...featGains(db, row.id, { cardWins: state.result === 'won' ? 1 : 0 }),
+      // And every match played for the narrator's quests (cards), whatever
+      // its result.
+      ...questStatements(db, player, now, { cardGames: 1 }),
     ],
     changed,
   );

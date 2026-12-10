@@ -2088,6 +2088,10 @@
     "0.7.4": {
       "title": "Version 0.7.4",
       "body": "- The screen that waits for your e-mail confirmation gives more help: which folders to look in for the mail (Spam, Promotions, Updates) and what to do if it still isn't there after a few minutes."
+    },
+    "0.7.5": {
+      "title": "Version 0.7.5",
+      "body": "- New daily, weekly and monthly quests. Every profession now has its own quests, Fishing, Farming and Cooking included (catch fish, harvest crops, cook dishes).\n- Quests can also ask for Quick or Lightning Hunts, defeating a target from a wanted poster, duels in the Arena, and card matches for a stake or in the Arena.\n- Each of these quests appears only once you can do that activity, and never asks for more than the daily limits let you do in time.\n- Every duel you start counts, and so does every match, lost ones included. Training matches and matches without a stake don't count."
     }
   }
 }

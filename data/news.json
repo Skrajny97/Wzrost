@@ -2615,6 +2615,11 @@
       "id": "0.7.4",
       "title": "Wersja 0.7.4",
       "body": "- Ekran, który czeka na potwierdzenie adresu e-mail, podpowiada więcej: w których folderach szukać maila (Spam, Oferty, Powiadomienia) i co zrobić, gdy po kilku minutach nadal go nie ma."
+    },
+    {
+      "id": "0.7.5",
+      "title": "Wersja 0.7.5",
+      "body": "- Nowe zadania dzienne, tygodniowe i miesięczne. Swoje zadania mają teraz wszystkie profesje: także Rybołówstwo, Rolnictwo i Gotowanie (złów ryby, zbierz plony, ugotuj potrawy).\n- Zadania mogą też prosić o Szybkie albo Błyskawiczne polowania, pokonanie poszukiwanego z listu gończego, pojedynki na Arenie i partie kart o stawkę albo na Arenie.\n- Każde z tych zadań pojawia się dopiero, gdy masz już dostęp do danej czynności, i nigdy nie prosi o więcej, niż zdążysz zrobić przy dziennych limitach.\n- Liczy się każdy pojedynek, na który kogoś wyzwiesz, i każda partia, także przegrana. Partie treningowe i partie bez stawki się nie liczą."
     }
   ]
 }

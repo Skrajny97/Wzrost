@@ -1643,12 +1643,15 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   const firstMet = met.filter((monsterId) => !metBefore.has(monsterId));
   if (firstMet.length > 0) report.summary.firstMet = firstMet;
   // The narrator's quests count the creatures beaten, the minutes and the
-  // inner regions the new class levels open; after a faint nothing
-  // (faintForfeit). They are saved only as read, so a reward claimed
-  // meanwhile is not undone.
+  // inner regions the new class levels open, and, theirs alone, a Szybkie
+  // or Błyskawiczne polowanie gone on and a wanted poster's target beaten;
+  // after a faint nothing (faintForfeit). They are saved only as read, so a
+  // reward claimed meanwhile is not undone.
   const opened = areasOpened(character.classLevel, applied.classLevel, content());
   const progress = { kills: hunt.forfeit ? {} : huntKills(hunt, content()), minutes: credited, opened };
-  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), progress));
+  const quests = JSON.stringify(
+    addQuestProgress(questsNow(player, now), { ...progress, quickHunts: options.quick === true && !hunt.forfeit ? 1 : 0, wanted: hunt.wanted?.beaten ? 1 : 0 }),
+  );
   // Szczodre Gody's fir branches (winter.js, 1044.4): the minutes explored,
   // none after a faint.
   const winterGain = winterGainSql(row, now, { minutes: hunt.forfeit ? 0 : credited });

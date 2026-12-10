@@ -72,6 +72,18 @@ export function wantedToKeep(row, stored, now) {
   return recordOf(row, stored, day);
 }
 
+// How many of the day's posters still have their target standing (neither
+// done nor beaten), and how many posters a day hangs, for the narrator's
+// quests of wanted targets (activitiesLeft in characters.js); null where
+// the game has no posters.
+export function wantedLeft(row, now) {
+  if (!wantedOf(content())) return null;
+  const record = recordOf(row, settlementOf(row), today(now));
+  const posters = postersOf(row, record);
+  const standing = posters.filter((poster) => !record.done.includes(poster.id) && !(record.taken?.beaten && record.taken.id === poster.id));
+  return { left: standing.length, perDay: posters.length };
+}
+
 // A poster's name in the request's language (wantedName in the engine).
 const posterName = (poster) => wantedName(poster, content());
 

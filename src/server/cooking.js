@@ -7,9 +7,9 @@
 // with their report, and the ingredients for the rest go back. The meal a
 // dish makes is eaten as an exploration sets out (hunts.js, mealAtStart).
 
-import { cookDishes, cookingReport, cookMinutes, dishesDone, dishIngredients, minigameExtra, mostDishes, professionState, workElapsed } from '../engine/index.js';
+import { addQuestProgress, cookDishes, cookingReport, cookMinutes, dishesDone, dishIngredients, minigameExtra, mostDishes, professionState, workElapsed } from '../engine/index.js';
 import { content } from './content.js';
-import { avatarMark, characterView, currentHp, loadPlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, characterView, currentHp, loadPlayer, questsNow, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { atomically, raced, sameVersion } from './atomic.js';
@@ -174,6 +174,9 @@ export async function finishCooking(db, player, now, { stop = false, avatar = fa
   const pantry = addTo('pantry', { ...back.pantry, [dish.id]: made.count });
   // Szczodre Gody's dish (winter.js, 1044.4).
   const winterGain = winterGainSql(row, now, { dishes: made.count });
+  // Every dish made moves the quests of cooking (cookAny), the Awatar's
+  // too, also those of a cooking stopped early.
+  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { dishes: made.count }));
   let results;
   try {
     results = await db.batch([
@@ -184,8 +187,8 @@ export async function finishCooking(db, player, now, { stop = false, avatar = fa
         .bind(row.id, key, 'dishes', now, JSON.stringify(summary), JSON.stringify(report)),
       trimReports(db, row.id, 'dishes'),
       db
-        .prepare(`UPDATE characters SET version = version + 1${sets.sql}${herbsBack.sql}${pantry.sql}${winterGain.sql} WHERE id = ? AND ${ongoing}`)
-        .bind(...sets.binds, ...herbsBack.binds, ...pantry.binds, ...winterGain.binds, row.id, row.id, activity.started_at),
+        .prepare(`UPDATE characters SET version = version + 1, quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${herbsBack.sql}${pantry.sql}${winterGain.sql} WHERE id = ? AND ${ongoing}`)
+        .bind(row.quests, quests, ...sets.binds, ...herbsBack.binds, ...pantry.binds, ...winterGain.binds, row.id, row.id, activity.started_at),
       // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
       ...workFamePoints(db, row.id, worked, avatar, now),
       // The card the work left, a copy (cards.js).

@@ -5,9 +5,9 @@
 // fish take no room in the bag; the innkeeper Zbylut buys them, or they go
 // away.
 
-import { fishCatch, fishingMinutes, fishingReport, fishSlots, minigameExtra, professionState, saleGold, weekFactor, workSpan } from '../engine/index.js';
+import { addQuestProgress, fishCatch, fishingMinutes, fishingReport, fishSlots, minigameExtra, professionState, saleGold, weekFactor, workSpan } from '../engine/index.js';
 import { content } from './content.js';
-import { avatarMark, avatarTexts, characterView, currentHp, loadPlayer, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, avatarTexts, characterView, currentHp, loadPlayer, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { characterChanged, raced, sameVersion } from './atomic.js';
@@ -130,6 +130,9 @@ export async function finishFishing(db, player, now, { avatar = false, minigame 
   const pantry = addTo('pantry', found);
   // Szczodre Gody's carp (winter.js, 1044.4).
   const winterGain = winterGainSql(row, now, { fish: found });
+  // Every fish caught moves the quests of fishing (fishAny), the Awatar's
+  // too, as its minerals move the digging's.
+  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { fish: Object.values(found).reduce((sum, count) => sum + count, 0) }));
   let results;
   try {
     results = await db.batch([
@@ -141,7 +144,9 @@ export async function finishFishing(db, player, now, { avatar = false, minigame 
         .prepare('INSERT INTO reports (character_id, activity_key, kind, created_at, summary, data) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(row.id, key, 'fish', now, JSON.stringify(summary), JSON.stringify(report)),
       trimReports(db, row.id, 'fish'),
-      db.prepare(`UPDATE characters SET version = version + 1${sets.sql}${pantry.sql}${winterGain.sql} WHERE id = ?`).bind(...sets.binds, ...pantry.binds, ...winterGain.binds, row.id),
+      db
+        .prepare(`UPDATE characters SET version = version + 1, quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${pantry.sql}${winterGain.sql} WHERE id = ?`)
+        .bind(row.quests, quests, ...sets.binds, ...pantry.binds, ...winterGain.binds, row.id),
       // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
       ...workFamePoints(db, row.id, activity.minutes, avatar, now),
       // The card the work left, a copy (cards.js).

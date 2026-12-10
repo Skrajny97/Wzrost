@@ -138,10 +138,16 @@ import {
   wearFromOf,
   companionVerdicts,
   daySigns,
+  arenaRules,
+  cardArenaRules,
+  cardMatchesLeft,
+  casinoDay,
+  fightsLeft,
 } from '../engine/index.js';
 import { mountView } from '../engine/stable.js';
 import { say } from '../engine/text.js';
-import { cardRemoval } from './cards.js';
+import { cardGameOf, cardRemoval, cardsHere } from './cards.js';
+import { cardArenaHere } from './card-arena.js';
 import { storedPlay } from './play-time.js';
 import { duelOpen, duelRemoval } from './card-duel.js';
 import { chatRole } from './chat.js';
@@ -150,7 +156,7 @@ import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
 import { achievementsWaiting, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
-import { buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, weeksOn } from './features.js';
+import { arenaOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, weeksOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
@@ -178,6 +184,7 @@ import { tradeBlockOf, tradesEnded } from './trades.js';
 import { skipIntroduction } from './tutorial.js';
 import { restOmens, weekFactorFor, weekOfCharacter } from './weeks.js';
 import { campLooksView, winterQuestsPeriod } from './winter.js';
+import { wantedLeft } from './wanted.js';
 import { andrzejkiView } from './andrzejki.js';
 import { orbsView } from './orbs.js';
 import { workOrbsView } from './profession-orbs.js';
@@ -323,7 +330,9 @@ async function playerOf(db, row) {
     // week lasts. When its open offers at the Targowisko end, for the
     // places left there (bagMarket in market.js). Whether it has the
     // Większy Plecak (bagCapacityOf) and its account the Większa Skrzynia
-    // Konta (chestSlots).
+    // Konta (chestSlots). The day of its last duel on the Arena and of its
+    // last match of cards there, with how many fell on it, for the quests'
+    // limits (activitiesLeft).
     db
       .prepare(
         `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = ?) AS waiting, ${guildTagSql('?')} AS guild_tag,
@@ -331,9 +340,11 @@ async function playerOf(db, row) {
            ${guildPatronSql('?')} AS guild_patron,
            (SELECT json_group_array(ends_at) FROM market_offers WHERE seller_id = ? AND state = 'open') AS market_ends,
            EXISTS (SELECT 1 FROM bag_space WHERE character_id = ?) AS bag_space,
-           (SELECT chest_space FROM users WHERE id = ?) AS chest_space`,
+           (SELECT chest_space FROM users WHERE id = ?) AS chest_space,
+           (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = ?) AS arena_day,
+           (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = ?) AS card_arena_day`,
       )
-      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id),
+      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id),
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
     db.prepare('SELECT id, data FROM storage_items WHERE character_id = ? ORDER BY id').bind(row.id),
@@ -375,6 +386,10 @@ async function playerOf(db, row) {
     // chestSlots).
     bagSpace: Boolean(parcels.results[0]?.bag_space),
     chestSpace: Boolean(parcels.results[0]?.chest_space),
+    // The day of its last duel on the Arena ({ day, fights }) and of its
+    // last match of cards there ({ day, matches }), or null (activitiesLeft).
+    arenaDay: JSON.parse(parcels.results[0]?.arena_day ?? 'null'),
+    cardArenaDay: JSON.parse(parcels.results[0]?.card_arena_day ?? 'null'),
     // The characters of its Przymierze, itself counted, 0 outside one. A
     // party of one, with no invitation waiting, ends here too (partyOf), as
     // soon as the character is loaded. Since 18.11.2026 a Drużyna no longer
@@ -939,8 +954,10 @@ function settlementWaiting(row, items, now, parcels = 0) {
 // What a period's quests are drawn from: the character as it is, whether its
 // Stół rozbiórki stands, which professions it has (Rzemiosło where it
 // works and from its own level, and each profession open at its level, as
-// Górnictwo and Jubilerstwo from 25), whether its Osada is open, its id for
-// the seed and the moment it came, for its first week (quests.js).
+// Górnictwo and Jubilerstwo from 25), whether its Osada is open, the
+// activities it has and how many times it can still do each
+// (activitiesLeft), its id for the seed and the moment it came, for its
+// first week (quests.js).
 export function questContext(player, now) {
   const hasProfessions = professionsOn() && isUnlocked('professions', player.row.level, content());
   const crafting = content().professionsById[content().workshop.profession];
@@ -957,6 +974,7 @@ export function questContext(player, now) {
     // ends: no quest asks for more (quests.js, questOptions); and how many
     // wait on it now: a day's quest is drawn only for those.
     ...(settlementOpen(player.row) && { ordersLeft: ordersLeft(player.row, now), ordersReady: ordersReady(JSON.parse(player.row.settlement ?? '{}').board, now, content()) }),
+    ...activitiesLeft(player, now),
     seed: player.row.id,
     createdAt: player.row.created_at,
   };
@@ -966,6 +984,74 @@ export function questContext(player, now) {
 function ordersLeft(row, now) {
   const { board } = JSON.parse(row.settlement ?? '{}');
   return Object.fromEntries(QUEST_PERIODS.map((periodId) => [periodId, ordersBefore(board, questPeriod(periodId, now, content()).endsAt, now, content())]));
+}
+
+// The activities of the quests' activity kinds (`activity` in quests.json)
+// the character has now, and how many times it can still do each before
+// each period ends (`left`, by activity and period; questOptions in
+// quests.js draws no quest asking for more, as with the Osada's orders): the
+// Szybkie and Błyskawiczne polowania, those left and those that come back
+// meanwhile (their level is for the drawing to check); with the Osada the
+// day's wanted posters whose target still stands, the Arena's duels where
+// it is on (from its level, which the drawing checks too) and the matches
+// of cards for a stake, at the tables of Szczęsny and the residents, and
+// on the Arena from its level, where Talia Systemu is on. Each day after
+// today brings a whole day's worth. The matches with other players for a
+// stake count too, but have no limit to give here: they need a player at
+// the other side.
+function activitiesLeft(player, now) {
+  const { row } = player;
+  const today = questPeriod('daily', now, content());
+  const ends = Object.fromEntries(QUEST_PERIODS.map((periodId) => [periodId, questPeriod(periodId, now, content()).endsAt]));
+  // Whole days after today, the change of the clocks rounded off.
+  const later = (periodId) => Math.max(0, Math.round((ends[periodId] - today.endsAt) / (24 * 3600000)));
+  const byPeriod = (left, perDay) => Object.fromEntries(QUEST_PERIODS.map((periodId) => [periodId, left + perDay * later(periodId)]));
+  const activities = ['quick-hunts'];
+  const left = {
+    'quick-hunts': Object.fromEntries(QUEST_PERIODS.map((periodId) => [periodId, huntsBefore(row, 'quick', now, ends[periodId]) + huntsBefore(row, 'flash', now, ends[periodId])])),
+  };
+  if (!settlementOpen(row)) return { activities, left };
+  const wanted = wantedLeft(row, now);
+  if (wanted) {
+    activities.push('wanted');
+    left.wanted = byPeriod(wanted.left, wanted.perDay);
+  }
+  const arena = arenaOn() ? arenaRules(content()) : null;
+  if (arena) {
+    activities.push('arena');
+    left.arena = byPeriod(fightsLeft(player.arenaDay, now, content()), arena.fightsPerDay);
+  }
+  if (cardsHere()) {
+    activities.push('cards');
+    const { perDay } = content().cards.stakes;
+    const staked = Math.max(0, perDay - cardGameOf(row, casinoDay(now, content()).key).staked);
+    const onArena = cardArenaHere() && row.level >= content().unlocksById.arena.level;
+    const arenaPerDay = onArena ? cardArenaRules(content()).matchesPerDay : 0;
+    left.cards = byPeriod(staked + (onArena ? cardMatchesLeft(player.cardArenaDay, now, content()) : 0), perDay + arenaPerDay);
+  }
+  return { activities, left };
+}
+
+// How many Szybkie (`kind` "quick") or Błyskawiczne ("flash") polowania the
+// character can still go on before `endsAt`: those left now and, once all
+// are used, all of them again every refillHours (huntsLeft).
+function huntsBefore(row, kind, now, endsAt) {
+  const { count, refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
+  const { left, backAt } = huntsLeft(row, kind, now);
+  const from = backAt ?? now;
+  const refills = from < endsAt ? Math.floor((endsAt - from) / (refillHours * 3600000)) + (backAt === null ? 0 : 1) : 0;
+  return left + count * refills;
+}
+
+// The statement that moves the character's quests by `work`
+// (addQuestProgress) for an activity whose batch writes nothing else of
+// the character (the Arena's duels, the matches of cards), only over the
+// quests as read, with the version moved as other work's claims do; none
+// when no quest moves.
+export function questStatements(db, player, now, work) {
+  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), work));
+  if (quests === player.row.quests) return [];
+  return [db.prepare('UPDATE characters SET quests = CASE WHEN quests = ? THEN ? ELSE quests END, version = version + 1 WHERE id = ?').bind(player.row.quests, quests, player.row.id)];
 }
 
 // The quests of both periods at `now`.

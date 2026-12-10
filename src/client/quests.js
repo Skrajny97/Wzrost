@@ -72,8 +72,21 @@ function rewardChip(reward) {
 }
 
 // The picture of a quest: the creature to beat (a shadow until met), or what
-// the work is done with.
-const QUEST_ICONS = { explore: 'swords', unlock: 'unlocked', mineAny: 'ore', jewelAny: 'ring' };
+// the work is done with (the professions' catch, crop and dish, the hunts'
+// hourglass, the wanted poster, the Arena's trophy and the cards' dice).
+const QUEST_ICONS = {
+  explore: 'swords',
+  unlock: 'unlocked',
+  mineAny: 'ore',
+  jewelAny: 'ring',
+  fishAny: 'fish',
+  farmAny: 'sprout',
+  cookAny: 'pot',
+  quickHunts: 'hourglass',
+  wanted: 'scroll',
+  arena: 'trophy',
+  cards: 'dice',
+};
 
 // The winter quests' pictures: the fir branch, the carp, the kutia.
 const WINTER_ART = { 'winter-explore': () => firBranchArt(24), 'winter-fish': () => fishSprite('carp'), 'winter-cook': () => dishSprite('kutia') };
@@ -105,7 +118,14 @@ const WAYS = {
   makeAny: '#/profesje/rzemieslnictwo',
   mineAny: '#/profesje/gornictwo',
   jewelAny: '#/profesje/jubilerstwo',
+  fishAny: '#/profesje/rybolowstwo',
+  farmAny: '#/profesje/rolnictwo',
+  cookAny: '#/profesje/gotowanie',
+  quickHunts: '#/walka',
+  wanted: '#/osada/board/wanted',
   orders: '#/osada/board',
+  arena: '#/osada/arena',
+  cards: '#/osada/casino/cards',
   'winter-explore': '#/walka',
   'winter-fish': '#/profesje/rybolowstwo',
   'winter-cook': '#/profesje/gotowanie',

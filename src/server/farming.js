@@ -5,9 +5,9 @@
 // nothing, as from the Zagajnik. The crops take no room in the bag; the
 // innkeeper Zbylut buys them, as the fish (fishing.js).
 
-import { farmingMinutes, farmingReport, harvest, knownCrops, minigameExtra, plotCount, professionState, weekFactor, workSpan } from '../engine/index.js';
+import { addQuestProgress, farmingMinutes, farmingReport, harvest, knownCrops, minigameExtra, plotCount, professionState, weekFactor, workSpan } from '../engine/index.js';
 import { content } from './content.js';
-import { avatarMark, avatarTexts, characterView, currentHp, loadPlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, avatarTexts, characterView, currentHp, loadPlayer, questsNow, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { characterChanged, raced, sameVersion } from './atomic.js';
@@ -135,6 +135,9 @@ export async function finishFarming(db, player, now, { avatar = false, minigame 
     ...(card && { cards: cardSummary(card.cards) }),
   };
   const pantry = addTo('pantry', found);
+  // Every crop harvested moves the quests of farming (farmAny), the
+  // Awatar's too, as its minerals move the digging's.
+  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { crops: Object.values(found).reduce((sum, count) => sum + count, 0) }));
   let results;
   try {
     results = await db.batch([
@@ -146,7 +149,9 @@ export async function finishFarming(db, player, now, { avatar = false, minigame 
         .prepare('INSERT INTO reports (character_id, activity_key, kind, created_at, summary, data) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(row.id, key, 'crops', now, JSON.stringify(summary), JSON.stringify(report)),
       trimReports(db, row.id, 'crops'),
-      db.prepare(`UPDATE characters SET version = version + 1${sets.sql}${pantry.sql} WHERE id = ?`).bind(...sets.binds, ...pantry.binds, row.id),
+      db
+        .prepare(`UPDATE characters SET version = version + 1, quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${pantry.sql} WHERE id = ?`)
+        .bind(row.quests, quests, ...sets.binds, ...pantry.binds, row.id),
       // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
       ...workFamePoints(db, row.id, activity.minutes, avatar, now),
       // The card the work left, a copy (cards.js).

@@ -52,7 +52,7 @@ import {
 import { assertion, atomically } from './atomic.js';
 import { featGains } from './achievements.js';
 import { cardArenaBrief } from './card-arena.js';
-import { characterView, engineCharacter, equippedItems, loadCharacter, loadPlayer, requirePlayer } from './characters.js';
+import { characterView, engineCharacter, equippedItems, loadCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { arenaOn } from './features.js';
@@ -393,6 +393,9 @@ export async function arenaFight(context) {
         .bind(row.id, rivalId, now, duel.result, changes.attacker, changes.defender, row.id, rivalId, seed, JSON.stringify(duel.fight)),
       // A duel won counts for the achievements (achievements.js).
       ...featGains(db, row.id, { arenaWins: duel.result === 'win' ? 1 : 0 }),
+      // And every duel fought for the narrator's quests (arena), whatever
+      // its result.
+      ...questStatements(db, player, now, { duels: 1 }),
     ],
     changed,
   );

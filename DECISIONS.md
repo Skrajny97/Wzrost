@@ -3384,6 +3384,66 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Przegląd misji dziennych, tygodniowych i miesięcznych (10.12.2026, od 0.7.5)
+
+Autor: „W misjach dziennych/tygodniowych/miesięcznych też zdaje się są nie wszystkie profesje do wykonania i w ogóle warto by było zrobić przegląd i zaktualizować listę możliwych zadań. Na pewno wszystkie profesje powinny wchodzić w grę, można dodać na przykład pokonanie Poszukiwanego z Listu gończego, jest pewnie trochę tych opcji, zagranie partii w karty, walka na Arenie w jakichś tam ilościach itp.”
+
+1. **Przegląd.** Do 0.7.0 zadania narratora miały 15 rodzajów: stwór z miejsca (`kill`), dowolne stwory (`killAny`), minuty wypraw (`explore`), nowe regiony wewnętrzne (`unlock`), praca Stołu rozbiórki (`process`, `salvage`), zioła (`gather`, `gatherAny`), mikstury (`brew`, `brewAny`), przedmioty z Warsztatu (`make`, `makeAny`), minerały (`mineAny`), biżuteria (`jewelAny`) i zlecenia w Osadzie (`orders`). Brakowało trzech profesji: Rybołówstwa, Rolnictwa i Gotowania. Żadne zadanie nie dotyczyło też Szybkich i Błyskawicznych polowań, listów gończych, Areny ani kart. Teraz rodzajów jest 22, a każda z ośmiu profesji ma swoje zadanie w każdym okresie. W okresie nadal jest 5 zadań.
+
+2. **Rybołówstwo, Rolnictwo i Gotowanie** (`fishAny`, `farmAny`, `cookAny`): „Złów łącznie 12 ryb.”, „Zbierz z pola łącznie 12 plonów.” i „Ugotuj łącznie 3 potrawy.”. Zadania pojawiają się, gdy profesja jest otwarta, czyli od 25. poziomu postaci. Liczby są takie jak przy ziołach i miksturach, bo ryby i plony przybywają w tym samym tempie co zioła, a potrawa, tak jak mikstura, wymaga składników. Liczy się wszystko, co trafia do Spiżarni, także z pracy Awatara Systemu. Przy Gotowaniu przerwanym przed końcem liczą się potrawy już ugotowane.
+
+3. **Szybkie i Błyskawiczne polowania** (`quickHunts`): „Wyrusz 3 razy na Szybkie albo Błyskawiczne polowanie.”. Zadanie pojawia się od 2. poziomu postaci, czyli od odblokowania Szybkiego Polowania (1630 A). Każde polowanie liczy się raz, poza polowaniem zakończonym omdleniem, tak jak przy innych zadaniach wypraw. Minuty i stwory z tych polowań liczą się do pozostałych zadań jak dotąd.
+
+4. **Poszukiwani z listów gończych** (`wanted`): „Pokonaj 1 poszukiwanego z listów gończych.”. Zadanie wymaga otwartej Osady. Liczy się cel listu wziętego z Tablicy zleceń (zakładka Poszukiwani), pokonany na wyprawie, także w Drużynie. Nie liczy się po omdleniu ani gdy list ma ktoś inny z Drużyny.
+
+5. **Arena** (`arena`): „Stocz 2 pojedynki na Arenie.”. Zadanie pojawia się od 25. poziomu, gdy Arena jest w grze. Liczy się każdy pojedynek, na który gracz kogoś wyzywa: wygrany, przegrany i remis. Obrona przed cudzym wyzwaniem się nie liczy.
+
+6. **Karty** (`cards`): „Zagraj 2 partie kart o stawkę albo na Arenie.”. Zadanie wymaga otwartej Osady i Talii Systemu w grze. Liczą się z każdym wynikiem, także po poddaniu:
+   - partie o stawkę u Szczęsnego i u mieszkańców Osady,
+   - partie Kart na Arenie (od 25. poziomu),
+   - partie na żywo z innym graczem o złoto, każdemu z dwóch graczy.
+   Nie liczą się partie treningowe ani partie na żywo bez stawki. Nie mają dziennego limitu, więc dałoby się je nabijać.
+
+7. **Tylko to, co postać może zrobić.** Rodzaj zadania z polem `activity` w `data/quests.json` pojawia się tylko wtedy, gdy serwer podaje, że postać ma tę czynność. Nigdy nie pojawia się poniżej poziomu odblokowania o tym samym identyfikatorze w `data/unlocks.json` (Szybkie Polowanie 2, Arena 25). Nie prosi też o więcej, niż postać zdąży zrobić do końca okresu przy dziennych limitach, tak jak zlecenia w Osadzie (0.3.90, 0.4.13). Limit to:
+   - polowania: te, które zostały, i te, które wrócą do końca okresu (5 Szybkich co 12 godzin, 5 Błyskawicznych co 6 godzin);
+   - listy gończe: dzisiejsze listy z celem jeszcze niepokonanym, plus 4 na każdy następny dzień;
+   - Arena: dzisiejsze pojedynki, które zostały, plus 5 na każdy następny dzień;
+   - karty: dzisiejsze partie o stawkę, które zostały (10 dziennie), i partie Kart na Arenie (5 dziennie od 25. poziomu).
+   Ta zasada działa przy losowaniu okresu, przy losowaniu w miejsce zadania, którego nie da się wykonać, i przy przelosowaniu. Partie na żywo z innym graczem liczą się do zadania, ale nie do limitu, bo wymagają drugiego gracza.
+
+8. **Liczby i nagrody.** Mnożniki okresów są bez zmian (761 C): cele tygodniowe ×2, miesięczne ×4. Cele tygodniowe zależą też od poziomu postaci: 0,3 celu na 1. poziomie, a pełny cel od 200. Liczby w danych (dzienne / tygodniowe / miesięczne) to: ryby i plony 12 / 150 / 600, potrawy 3 / 40 / 160, polowania 3 / 12 / 48, poszukiwani 1 / 3 / 12, pojedynki 2 / 5 / 20, partie kart 2 / 10 / 40. Cele w grze:
+
+   | Zadanie | Dzienne | Tygodniowe (25. / 50. / 100. / 200. poziom) | Miesięczne |
+   | --- | --- | --- | --- |
+   | ryby, plony | 12 | 106 / 150 / 226 / 300 | 2400 |
+   | potrawy | 3 | 28 / 40 / 60 / 80 | 640 |
+   | Szybkie i Błyskawiczne polowania | 3 | 8 / 12 / 18 / 24 | 192 |
+   | poszukiwani | 1 | 2 / 4 / 4 / 6 | 48 |
+   | pojedynki na Arenie | 2 | 4 / 6 / 8 / 10 | 80 |
+   | partie kart | 2 | 8 / 10 / 16 / 20 | 160 |
+
+   Ryby, plony i potrawy mają cele takie jak zioła i mikstury, a polowania takie jak zlecenia w Osadzie. Cele list gończych, pojedynków i kart są mniejsze niż przy zleceniach, żeby mieściły się w dziennych limitach (4 listy, 5 pojedynków, 10 partii o stawkę i 5 partii Kart na Arenie dziennie). Nagrody są takie jak przy innych zadaniach: złoto, zasób albo części według poziomu postaci, tygodniowe ×1,5, miesięczne ×2. Każdy nowy rodzaj ma w losowaniu wagę 1, jak większość dotychczasowych.
+
+9. **Zapisane zadania.** Zadania już zapisane u graczy działają jak dotąd. Nowe rodzaje pojawiają się tylko w nowo losowanych okresach, w zadaniach losowanych w miejsce niewykonalnych i przy przelosowaniu. Nie trzeba migracji.
+
+10. **Pergamin zadań.** Nowe zadania mają ikony: rybę, kiełek, garnek, klepsydrę, zwój, puchar i kości. Przycisk „Idź” prowadzi do Rybołówstwa, Rolnictwa i Gotowania, do Walki (polowania), do zakładki Poszukiwani na Tablicy zleceń, na Arenę i do Kart w Salonie Gier.
+
+11. **Czego nadal nie ma w zadaniach.** Te czynności zostały poza zadaniami. Gdyby autor chciał któreś dodać, jest to pytanie do niego:
+    - Portale: bez postępu zadań (732 A, zob. „Wersja 0.2.6: Portale Systemu”, punkt 8).
+    - Kultywacja: nie posuwa zadań narratora (zob. „Kultywacja”, punkt 18).
+    - Postrach Krainy: boss może paść przed końcem dnia i zadanie stałoby się niewykonalne.
+    - Wieże i Labirynt Systemu: mają własne limity i powtórki pięter, więc zadanie wymagałoby osobnych zasad.
+    - Gildia (Próby, Wyprawa, Bestia, wojny): ma własne zadania, a nie każdy gracz jest w gildii.
+    - Pojedynki towarzyskie, partie treningowe i partie bez stawki: nie mają limitu, więc łatwo je nabić.
+    - Loteria i Koło Fortuny w Salonie Gier: to losowanie, nie czynność.
+
+12. **Kod i testy:**
+    - Treść: `data/quests.json` (nowe rodzaje, pole `activity`) i `data/en/quests.json`, z `data/schemas/quests.schema.json`, `data/en/scope.json` i `data/en/sources.json`.
+    - Silnik: `src/engine/quests.js` (`activity` i `left` w losowaniu, `questKinds`, nowe pola `addQuestProgress`).
+    - Serwer: `activitiesLeft` i `questStatements` w `src/server/characters.js` oraz `wantedLeft` w `src/server/wanted.js`. Postęp liczą `src/server/hunts.js`, `fishing.js`, `farming.js`, `cooking.js`, `pvp-arena.js`, `card-arena.js`, `cards.js` i `card-duel.js`.
+    - Klient: ikony i przycisk „Idź” w `src/client/quests.js`.
+    - Test: `test/quest-kinds.test.js`. Sprawdza, że każda profesja ma swoje zadania, że żadne zadanie nie pojawia się przed odblokowaniem i ponad limit, że każda czynność liczy postęp i że losowanie jest takie samo dla tego samego ziarna.
+
 ## Mail z linkiem: pełniejsza podpowiedź (10.12.2026, od 0.7.4)
 
 Gracz zapytał na Discordzie, co zrobić, gdy mail do potwierdzenia nie przychodzi (autor: „chodzi o konto gracza”). Zestawienie potwierdzeń według poczty (`tools/mail-census.mjs`, same liczby) pokazało, że maile dochodzą: od 27.10.2026 potwierdzono 189 z 203 kont (93%), Gmail 126 ze 128 (98%), WP i o2 32 z 37 (86%), Onet 15 z 16, Interia 11 z 12. SPF, DKIM i DMARC są w porządku. Słabiej wypada WP i o2, gdzie mail trafia czasem do Spamu albo do Ofert.
