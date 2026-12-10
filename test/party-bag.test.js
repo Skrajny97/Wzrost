@@ -64,6 +64,7 @@ describe("a Drużyna's trip with full bags (API)", () => {
         tracked: encounter.tracked,
         unknown: encounter.unknown,
         met: encounter.met,
+        sign: options.sign ?? 0,
       },
       content,
     ).items;

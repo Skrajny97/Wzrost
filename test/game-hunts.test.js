@@ -232,6 +232,7 @@ describe('hunts and reports', () => {
           healBelow: options.healBelow,
           unknown: options.unknown ?? [],
           met: JSON.parse(row.met ?? '[]'),
+          sign: options.sign ?? 0,
         },
         content,
       );
