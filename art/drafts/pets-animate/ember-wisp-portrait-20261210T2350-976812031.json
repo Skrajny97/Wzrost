@@ -1,0 +1,15 @@
+{
+  "id": "ember-wisp-portrait",
+  "payload": {
+    "first_frame": "art/references/pets/portrait/ember-wisp.png",
+    "action": "floating in place, bobbing gently up and down by one pixel, the round fire ball keeping its size, shape and place in every frame, the wavy flame tail keeping its wavy shape and only swaying a little, the flame tip on top flickering a little, the colours the same in every frame, a smooth seamless loop",
+    "frame_count": 8,
+    "seed": 976812031,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.01909933445851008
+  },
+  "frames": 9
+}
