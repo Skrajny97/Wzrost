@@ -89,62 +89,45 @@ const archerSkills = (data) => {
   const forms = new Set(data.evolutions.evolutions.filter((one) => one.classId === 'archer').map((one) => one.id));
   return data.evolutions.skills.filter((skill) => forms.has(skill.evolution));
 };
-// The Kleryk's and the mages' skills as they were before 0.6.91.
-const BEFORE_091 = {
-  'elemental-ray': { power: [0.3932, 0.9829] },
-  blizzard: { power: [0.4496, 0.7993] },
-  miracle: { hp: [0.25, 0.625] },
-  'life-aura': { heal: [0.1098, 0.1757] },
-  'holy-light': { power: [1.718, 2.454], single: [2.699, 3.927] },
-  'winter-cloak': { partyShield: [0.16, 0.35] },
-  destiny: { heal: [0.8558, 1.889] },
-  'book-of-fate': { counter: [1.292, 2.842] },
-};
-// The Łowca line's summons as they were before 0.6.91 (1632 C made every
-// summoner weaker).
-const HUNTER_BEFORE_091 = {
-  'wolf-call': { hp: [0.2869, 0.398] },
-  'pack-leader': { turns: 7, hp: [0.4674, 0.6677] },
-  'pack-chief': { hp: [0.4016, 0.7609] },
-  'bear-call': { hp: [0.4539, 0.8561] },
-  'white-pack': { turns: 7, hp: [0.1306, 0.2857] },
-  'aurochs-call': { hp: [0.3531, 0.7806], power: [0.415, 0.9104] },
-};
-const setParams = (data, table) => {
-  for (const [id, params] of Object.entries(table)) Object.assign(skillOf(data, id).params, params);
-};
 const lichWeaker = (data) => {
   scaleParams(skillOf(data, 'army-of-dead'), ['power', 'hp', 'dotPower'], 0.85);
   scaleParams(skillOf(data, 'death-touch'), ['power', 'dotPower', 'drain'], 0.85);
 };
+// The Łucznik stronger by its class (`statDamage`) and its forms' skills,
+// the Licz weaker by its two skills.
+const archerUp = (data, damage, hits) => {
+  scaleCurve(archerOf(data), damage);
+  archerSkills(data).forEach((skill) => scaleParams(skill, HITS, hits));
+};
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['Kleryk i magowie jak przed 0.6.91', (data) => setParams(data, BEFORE_091)],
-  ['Licz: Armia umarłych i Dotyk śmierci ×0,85', lichWeaker],
-  ['Łucznik: +6% statDamage także od 250. poziomu', (data) => scaleCurve(archerOf(data), 1.06, 250)],
-  ['Łucznik: statDamage ×1,15', (data) => scaleCurve(archerOf(data), 1.15)],
-  ['Łucznik: ciosy umiejętności form ×1,2', (data) => archerSkills(data).forEach((skill) => scaleParams(skill, HITS, 1.2))],
-  ['Łucznik: ciosy umiejętności form ×1,4', (data) => archerSkills(data).forEach((skill) => scaleParams(skill, HITS, 1.4))],
-  ['Łowca: przywołańce jak przed 0.6.91', (data) => setParams(data, HUNTER_BEFORE_091)],
+  ['Łucznik ×1,1 i ciosy form ×1,1', (data) => archerUp(data, 1.1, 1.1)],
   [
-    'Łucznik: HP za poziom klasy 4 → 5',
+    'Łucznik ×1,1 i ciosy form ×1,1, Licz ×0,85',
     (data) => {
-      archerOf(data).perClassLevel.hp = 5;
+      archerUp(data, 1.1, 1.1);
+      lichWeaker(data);
     },
   ],
   [
-    'Łucznik: statDamage ×1,15 i ciosy form ×1,2',
+    'Łucznik ×1,15 i ciosy form ×1,2, Licz ×0,9',
     (data) => {
-      scaleCurve(archerOf(data), 1.15);
-      archerSkills(data).forEach((skill) => scaleParams(skill, HITS, 1.2));
+      archerUp(data, 1.15, 1.2);
+      scaleParams(skillOf(data, 'army-of-dead'), ['power', 'hp', 'dotPower'], 0.9);
+      scaleParams(skillOf(data, 'death-touch'), ['power', 'dotPower', 'drain'], 0.9);
     },
   ],
   [
-    'razem: Łucznik statDamage ×1,15 i ciosy ×1,2, Kleryk i magowie jak przed 0.6.91, Licz ×0,85',
+    'Łucznik ×1,2 i ciosy form ×1,3, Licz ×0,85',
     (data) => {
-      scaleCurve(archerOf(data), 1.15);
-      archerSkills(data).forEach((skill) => scaleParams(skill, HITS, 1.2));
-      setParams(data, BEFORE_091);
+      archerUp(data, 1.2, 1.3);
+      lichWeaker(data);
+    },
+  ],
+  [
+    'Łucznik ×1,15 i ciosy form ×1,2, Licz ×0,85',
+    (data) => {
+      archerUp(data, 1.15, 1.2);
       lichWeaker(data);
     },
   ],
