@@ -3384,6 +3384,12 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Mail z linkiem: pełniejsza podpowiedź (10.12.2026, od 0.7.4)
+
+Gracz zapytał na Discordzie, co zrobić, gdy mail do potwierdzenia nie przychodzi (autor: „chodzi o konto gracza”). Zestawienie potwierdzeń według poczty (`tools/mail-census.mjs`, same liczby) pokazało, że maile dochodzą: od 27.10.2026 potwierdzono 189 z 203 kont (93%), Gmail 126 ze 128 (98%), WP i o2 32 z 37 (86%), Onet 15 z 16, Interia 11 z 12. SPF, DKIM i DMARC są w porządku. Słabiej wypada WP i o2, gdzie mail trafia czasem do Spamu albo do Ofert.
+
+1. **Podpowiedź na ekranie oczekiwania.** Było: „Nie widzisz maila? Zajrzyj do folderu spam albo oferty. Link działa przez dobę.” Jest: „Nie widzisz maila? Zajrzyj do folderów Spam, Oferty i Powiadomienia. Link działa przez dobę. Gdy po kilku minutach nadal go nie ma, wyślij link ponownie albo podaj inny adres, np. na Gmailu.” Po angielsku foldery Gmaila: Spam, Promotions i Updates. Przyciski „Wyślij link ponownie” i „Zmień adres e-mail” są tuż pod nią.
+
 ## Kamień w Rdzeniu na karcie postaci (10.12.2026, od 0.7.3)
 
 Autor: „Na karcie postaci nie pokazuje się teraz kamień oprawiony w Rdzeń a powinien”. Karta postaci to, jak 13.11.2026, to, co widzi gracz, gdy podgląda innego gracza („Kamień w cudzej karcie postaci”).

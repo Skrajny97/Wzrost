@@ -2610,6 +2610,11 @@
       "id": "0.7.3",
       "title": "Wersja 0.7.3",
       "body": "- Karta postaci pokazuje teraz kamień oprawiony w Rdzeń, także gdy oglądasz postać innego gracza.\n- W zakładce Postać kamień oprawiony w Rdzeń widać w rogu jego pola, tak jak przy przedmiotach."
+    },
+    {
+      "id": "0.7.4",
+      "title": "Wersja 0.7.4",
+      "body": "- Ekran, który czeka na potwierdzenie adresu e-mail, podpowiada więcej: w których folderach szukać maila (Spam, Oferty, Powiadomienia) i co zrobić, gdy po kilku minutach nadal go nie ma."
     }
   ]
 }

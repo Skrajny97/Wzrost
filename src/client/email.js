@@ -156,7 +156,7 @@ export function renderConfirm(panel, { onConfirmed, onLogout, unsent = false }) 
   clear(panel);
   panel.append(
     h('div', { class: 'system-message' }, h('p', { class: 'system-label', text: '[ SYSTEM ]' }), text),
-    h('p', { class: 'field-hint email-confirm-hint', text: t('Nie widzisz maila? Zajrzyj do folderu spam albo oferty. Link działa przez dobę.') }),
+    h('p', { class: 'field-hint email-confirm-hint', text: t('Nie widzisz maila? Zajrzyj do folderów Spam, Oferty i Powiadomienia. Link działa przez dobę. Gdy po kilku minutach nadal go nie ma, wyślij link ponownie albo podaj inny adres, np. na Gmailu.') }),
     error,
     h('button', { type: 'button', class: 'button button--system', text: t('Mam już potwierdzone'), onClick: (event) => withButton(event.currentTarget, () => check(false)) }),
     h('button', {

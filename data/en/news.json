@@ -2084,6 +2084,10 @@
     "0.7.3": {
       "title": "Version 0.7.3",
       "body": "- A character's card now shows the gem set in the Core, also when you look at another player's character.\n- On the Character tab, the gem set in the Core shows in the corner of its slot, as on items."
+    },
+    "0.7.4": {
+      "title": "Version 0.7.4",
+      "body": "- The screen that waits for your e-mail confirmation gives more help: which folders to look in for the mail (Spam, Promotions, Updates) and what to do if it still isn't there after a few minutes."
     }
   }
 }

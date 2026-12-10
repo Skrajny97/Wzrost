@@ -72,7 +72,7 @@
   "Link został wysłany na adres {email}.": "The link has been sent to {email}.",
   "Nowy adres e-mail": "New e-mail address",
   "Zapisz i wyślij link": "Save and send the link",
-  "Nie widzisz maila? Zajrzyj do folderu spam albo oferty. Link działa przez dobę.": "Cannot see the mail? Look in the spam or promotions folder. The link works for a day.",
+  "Nie widzisz maila? Zajrzyj do folderów Spam, Oferty i Powiadomienia. Link działa przez dobę. Gdy po kilku minutach nadal go nie ma, wyślij link ponownie albo podaj inny adres, np. na Gmailu.": "Can't see the mail? Look in the Spam, Promotions and Updates folders. The link works for a day. If it still isn't there after a few minutes, send the link again or use another address, for example on Gmail.",
   "Mam już potwierdzone": "I have confirmed it",
   "Wyślij link ponownie": "Send the link again",
   "Zmień adres e-mail": "Change the e-mail address",
