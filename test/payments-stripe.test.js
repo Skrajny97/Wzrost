@@ -278,7 +278,11 @@ describe('payments on the game\'s page, through Stripe', () => {
 
   test('the cron asks Stripe about the orders whose news has not come, and the news taken or refused is noted', async () => {
     const cron = (at) => server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(at) });
-    const tick = Math.floor(Date.now() / 600000) * 600000 + 5 * 60000;
+    // The cron's last minute 5 of the ten up to now: an order given up now
+    // closes after it, so the cron twenty minutes on still asks about it,
+    // whatever the clock (minute 5 of the ten ahead of it left that order
+    // out when the test ran in the ten's first five minutes).
+    const tick = Math.floor((Date.now() - 5 * 60000) / 600000) * 600000 + 5 * 60000;
     const first = (await order()).data;
     const firstSession = stripe.sessions.at(-1).id;
     stripe.objects.set(firstSession, sessionNow(firstSession, first.orderId, 'open'));
