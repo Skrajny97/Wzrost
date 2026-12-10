@@ -947,6 +947,10 @@
       ],
       "limitWin": ["Po {moves} ruchach bitwę kończy sędzia: wygrywa drużyna, której zostało więcej HP ({mine}% wobec {theirs}%)."],
       "limitDraw": ["Po {moves} ruchach bitwę kończy sędzia: obu drużynom zostało prawie tyle samo HP, więc jest remis."],
+      "limitWinSummons": ["Po {moves} ruchach bitwę kończy sędzia: wygrywa drużyna, której według niego zostało więcej HP ({mine}% wobec {theirs}%)."],
+      "limitDrawSummons": ["Po {moves} ruchach bitwę kończy sędzia: według niego obu drużynom zostało prawie tyle samo HP, więc jest remis."],
+      "limitSummons": ["Postaci {name} zostało {left}% HP, ale jej przywołańce przyjęły za nią ciosy, które zabrałyby jej {took}% HP."],
+      "limitSummonsRule": ["Sędzia liczy ciosy przyjęte przez przywołańce tak, jakby trafiły w postać, która je przywołała."],
       "errors": {
         "locked": "Gildie odblokujesz na poziomie postaci {level}.",
         "noGuild": "Nie należysz do gildii.",

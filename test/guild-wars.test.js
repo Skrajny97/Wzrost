@@ -309,7 +309,7 @@ describe("the guild wars' rules", () => {
     const lead = short.shares.a - short.shares.b;
     assert.equal(short.result, Math.abs(lead) <= 0.02 ? 'draw' : lead > 0 ? 'a' : 'b');
     assert.ok(short.dealt.a > 0 && short.dealt.b > 0);
-    if (short.result !== 'draw') assert.match(short.fight.events.at(-1).text, /wygrywa drużyna, której zostało więcej HP \(\d+% wobec \d+%\)/);
+    if (short.result !== 'draw') assert.match(short.fight.events.at(-1).text, /wygrywa drużyna, której (według niego )?zostało więcej HP \(\d+% wobec \d+%\)/);
     // Watched from side B: its team at the bottom, its result its own.
     const turned = warFightFor(battle.fight, 'b');
     assert.deepEqual(turned.allies.map((unit) => unit.name), theirs.map((one) => one.name));

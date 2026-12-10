@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Słowa sędziego o przywołańcach i szkice „Co nowego?” (10.12.2026, od 0.6.90)
+
+Autor ze zrzutem pojedynku, który jego postać przegrała u sędziego po 80 ruchach, mając na pasku 43% HP, a rywal 4%: „takie błędy są często”. Opis walki mówił, że rywalowi „zostało więcej HP (4% wobec 0%)”, bo sędzia (1496 A) liczy ciosy przyjęte przez przywołańce tak, jakby trafiły w przywoływacza, a pasek pokazuje samo HP postaci.
+
+1. **Pomiar z gry** (`tools/arena-census.mjs`, część „JUDGED”, pojedynki od 0.6.57): z 386 pojedynków 36 skończył sędzia, w 12 z nich przywołańce przyjmowały ciosy, a w 8 wygrała strona z krótszym paskiem HP. Wszystkie 8 przez przywołańce, żaden bez nich. Przegrani mieli na pasku średnio 41% HP, a ich przywołańce przyjęły ciosy za 66% ich HP. Przegrywali Nekromanta (3), Druid (2), Arkanista (2) i Licz (1). Od 0.6.79: 4 takie pojedynki z 21 skończonych przez sędziego.
+2. **Słowa sędziego.** Zasada 1496 A zostaje, a jej zmiana idzie do autora jako pytanie 1632. Gdy czyjeś przywołańce przyjęły ciosy, wynik sędziego ma w opisie walki „według niego”, a po nim każda taka postać ma zdanie, ile HP jej zostało i ile zabrałyby jej ciosy przyjęte przez przywołańce, i jest zdanie o zasadzie sędziego (`judgeWords` w `src/engine/pvp-arena.js`; teksty `limitWinSummons`, `limitDrawSummons`, `limitSummons` i `limitSummonsRule` w `data/settlement.json` i `data/guilds.json`, po polsku i po angielsku). Bez przywołańców opis jest jak dotąd. Tak samo na Arenie, w pojedynkach towarzyskich, w oblężeniach, w wojnach gildii i w Podboju.
+3. **Szkice „Co nowego?”.** Autor: „Nie dales mi szkiców Co nowego w panelu autora nie mam ich do zatwierdzenia”. Szkice kończyły się na 0.6.84. Doszły szkice 0.6.87–0.6.90, po polsku i po angielsku. Wersje 0.6.85 i 0.6.86 szkiców nie mają, bo zmieniały tylko płatności przez Stripe, dostępne wtedy wyłącznie dla kont autorów (`PAYMENTS_WEB_FOR`). Każda kolejna wersja ze zmianą widoczną dla graczy dostaje szkic w tym samym etapie.
+
 ## Cztery formy mocniejsze własnymi umiejętnościami (1590 B, 9.12.2026, od 0.6.82)
 
 Autor wybrał na stronie ocen 9.12.2026 wariant B pytania 1590: „Podnoszę tylko te cztery formy, ich własnymi umiejętnościami, do około 32–35%. Magii w ogóle nie wzmacniam. Te umiejętności będą wtedy mocniejsze także na wyprawach i w Wieżach.” To rozstrzyga punkt 4 sekcji „Magia w pojedynkach bez wzmocnienia”.

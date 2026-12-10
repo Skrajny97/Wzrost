@@ -782,6 +782,10 @@
       ],
       "limitWin": ["After {moves} moves the judge ends the battle: the team with more HP left wins ({mine}% against {theirs}%)."],
       "limitDraw": ["After {moves} moves the judge ends the battle: both teams have almost the same HP left, so it is a draw."],
+      "limitWinSummons": ["After {moves} moves the judge ends the battle: the team with more HP left by the judge's count wins ({mine}% against {theirs}%)."],
+      "limitDrawSummons": ["After {moves} moves the judge ends the battle: by the judge's count, both teams have almost the same HP left, so it is a draw."],
+      "limitSummons": ["{name} has {left}% HP left, but its summons took blows for it that would have cost it {took}% of its HP."],
+      "limitSummonsRule": ["The judge counts the blows the summons took as if they had hit the character who summoned them."],
       "errors": {
         "locked": "You will unlock guilds at character level {level}.",
         "noGuild": "You are not in a guild.",

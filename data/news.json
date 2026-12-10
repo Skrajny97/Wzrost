@@ -2535,6 +2535,26 @@
       "id": "0.6.84",
       "title": "Wersja 0.6.84",
       "body": "- Nowy chowaniec w Sklepie Systemu: Mchowiec. W scenie Walki skacze wokół Twojej postaci, a na portrecie siedzi u jej stóp. Kosztuje 1000 Punktów Systemu."
+    },
+    {
+      "id": "0.6.87",
+      "title": "Wersja 0.6.87",
+      "body": "- Regulamin zakupu Punktów Systemu mówi teraz wprost, że ceny są końcowe i nic do nich nie dochodzi. W Google Play cena zawiera VAT, który rozlicza Google, a przy zakupie w przeglądarce Twórca nie dolicza VAT, bo jest z niego zwolniony. Ceny się nie zmieniają."
+    },
+    {
+      "id": "0.6.88",
+      "title": "Wersja 0.6.88",
+      "body": "- Punkty Systemu kupisz teraz także w przeglądarce, na stronie gry. W Sklepie Systemu stuknij „Kup Punkty Systemu”, a zapłacisz na stronie Stripe: kartą, BLIK-iem, Apple Pay albo Google Pay. Punkty trafią na Twoje konto zaraz po zapłacie.\n- W aplikacji Insight ze Sklepu Play kupujesz jak dotąd, przez Google Play."
+    },
+    {
+      "id": "0.6.89",
+      "title": "Wersja 0.6.89",
+      "body": "- Podwójne stuknięcie działa teraz jak jedno: na karcie Postrachu Krainy (jeden atak albo jedna seria), przy wyjmowaniu ze Skrzyni Konta (plecak się nie przepełni), przy zakładaniu i zdejmowaniu przedmiotów oraz przy „Pomóż wszystkim” w Gildii.\n- Postrach Krainy: atak wysłany tuż przed północą nie psuje już licznika ataków nowego dnia.\n- Premia ze zdarzenia po wyprawie drużyny (na przykład o 10% krótsza następna wyprawa z Przymierzem) nie przepada już, gdy odwołasz wyprawę: czeka na kolejną."
+    },
+    {
+      "id": "0.6.90",
+      "title": "Wersja 0.6.90",
+      "body": "- Gdy walkę kończy sędzia (na Arenie, w pojedynkach towarzyskich, w oblężeniach, w wojnach gildii i w Podboju), a czyjeś przywołańce przyjmowały ciosy, opis walki mówi teraz, ile HP zostało tej postaci i ile zabrałyby jej ciosy przyjęte przez przywołańce. Sędzia liczy te ciosy tak, jakby trafiły w samą postać, więc czasem przegrywa postać z dłuższym paskiem HP."
     }
   ]
 }

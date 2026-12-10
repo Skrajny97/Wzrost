@@ -131,6 +131,37 @@ export function judgeShare(fight, side) {
   return left / side.reduce((sum, unit) => sum + unit.maxHp, 0);
 }
 
+// The judge's words at the end of a players' fight (`draw`, or `values.name`
+// ahead): limitWin or limitDraw, and, where summons took blows, the words
+// of the judge's count (limitWinSummons, limitDrawSummons), each such
+// character's HP left and the share of its HP those blows would have cost
+// it (limitSummons), and the rule (limitSummonsRule). A summoner with 43% of
+// its HP bar left counts 0% when its summons took blows of 52% of its HP,
+// and the words alone said it had less HP left (the author, 10.12.2026, of
+// such a duel lost „4% wobec 0%”: „takie błędy są często”).
+/**
+ * @param {Record<string, any>} texts the Arena's or the guild wars' texts
+ * @param {Record<string, any>} fight simulateFight's result
+ * @param {Record<string, any>[]} units both sides' units as they went in
+ * @param {Record<string, string | number>} values the words' values (moves, name, mine, theirs)
+ * @param {boolean} draw
+ * @returns {string}
+ */
+export function judgeWords(texts, fight, units, values, draw) {
+  const key = draw ? 'limitDraw' : 'limitWin';
+  const soaked = units.filter((unit) => (fight.summonTook?.[unit.id] ?? 0) > 0);
+  if (soaked.length === 0) return say(texts, key, 0, values);
+  /** @param {number} share */
+  const percent = (share) => Math.max(0, Math.round(share * 100));
+  /** @param {Record<string, any>} unit */
+  const hpOf = (unit) => Math.max(0, fight.units.find((/** @type {{ id: string }} */ one) => one.id === unit.id)?.hp ?? 0);
+  return [
+    say(texts, `${key}Summons`, 0, values),
+    ...soaked.map((unit) => say(texts, 'limitSummons', 0, { name: unit.name, left: percent(hpOf(unit) / unit.maxHp), took: percent(fight.summonTook[unit.id] / unit.maxHp) })),
+    say(texts, 'limitSummonsRule', 0),
+  ].join(' ');
+}
+
 // A duel of the attacker's character (`attacker`: { character, equipped,
 // name }) with the rival's (`defender`), from the server's `seed`: the same
 // characters and seed give the same fight, by the duels' own rules
@@ -140,7 +171,8 @@ export function judgeShare(fight, side) {
 // rival's blows counted as if it took them (judgeShare, 1496 A; 1271 B
 // counted what each dealt instead, so that a healer who held out lost
 // nearly every such duel), or it is a draw when the shares differ by
-// duel.drawMargin at most; the log then ends with the judge's words.
+// duel.drawMargin at most; the log then ends with the judge's words
+// (judgeWords, which tell the summons' blows it counted).
 // `result` is the attacker's: 'win', 'loss' or 'draw'; `shares`, each
 // side's judge's share, and `dealt`, the share of the other's HP each
 // dealt; `fight` is for the playback (src/client/arena.js), as a report's
@@ -176,7 +208,7 @@ export function arenaDuel({ attacker, defender, seed }, content, { record = true
     events.push({
       t: (events.at(-1)?.t ?? 0) + 1,
       kind: 'limit',
-      text: say(texts, result === 'draw' ? 'limitDraw' : 'limitWin', 0, { moves: duel.maxMoves, name: ahead.name, mine: percent(mine), theirs: percent(theirs) }),
+      text: judgeWords(texts, fight, [ally, enemy], { moves: duel.maxMoves, name: ahead.name, mine: percent(mine), theirs: percent(theirs) }, result === 'draw'),
     });
   }
   return {

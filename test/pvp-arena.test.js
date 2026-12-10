@@ -34,6 +34,7 @@ import {
   duelist,
   expectedScore,
   judgeShare,
+  judgeWords,
   monsterCombatant,
   playerCombatant,
   ratingChanges,
@@ -160,6 +161,44 @@ describe("the Arena's rules", () => {
     const took = result.events.filter((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0').reduce((sum, event) => sum + event.damage, 0);
     assert.ok(took > 0);
     assert.equal(result.summonTook.a0, took);
+  });
+
+  test("the judge's words tell the blows the summons took beside the HP left, where it counted them (the author, 10.12.2026)", () => {
+    const { texts } = content.settlement.arena;
+    const units = [{ id: 'a0', name: 'Ala', maxHp: 1000 }, { id: 'e0', name: 'Bolek', maxHp: 2000 }];
+    // A summoner with 43% of its HP bar left whose summons took blows of
+    // 52% of its HP: 0% by the judge's count, against the rival's 4%. The
+    // words alone said the rival had more HP left.
+    const fight = { units: [{ id: 'a0', hp: 430 }, { id: 'e0', hp: 80 }], summonTook: { a0: 520 } };
+    assert.equal(
+      judgeWords(texts, fight, units, { moves: 80, name: 'Bolek', mine: 4, theirs: 0 }, false),
+      'Po 80 ruchach walkę kończy sędzia: według niego postaci Bolek zostało więcej HP (4% wobec 0%). Postaci Ala zostało 43% HP, ale jej przywołańce przyjęły za nią ciosy, które zabrałyby jej 52% HP. Sędzia liczy ciosy przyjęte przez przywołańce tak, jakby trafiły w postać, która je przywołała.',
+    );
+    assert.match(
+      judgeWords(texts, fight, units, { moves: 80 }, true),
+      /^Po 80 ruchach walkę kończy sędzia: według niego obu postaciom zostało prawie tyle samo HP, więc jest remis\. Postaci Ala zostało 43% HP, /,
+    );
+    // Without the summons' blows, the words as before.
+    const plain = { units: fight.units, summonTook: {} };
+    assert.equal(judgeWords(texts, plain, units, { moves: 80, name: 'Ala', mine: 43, theirs: 4 }, false), 'Po 80 ruchach walkę kończy sędzia: postaci Ala zostało więcej HP (43% wobec 4%).');
+    // The guild wars' battles so too.
+    assert.match(
+      judgeWords(content.guilds.war.texts, fight, units, { moves: 80, mine: 4, theirs: 0 }, false),
+      /^Po 80 ruchach bitwę kończy sędzia: wygrywa drużyna, której według niego zostało więcej HP \(4% wobec 0%\)\. Postaci Ala zostało 43% HP, /,
+    );
+    // In a duel: a Licz (Armia umarłych) the judge stops, its summons hit.
+    const licz = fighter('shadow', 246, 'Licz', 0, 'poisoned-blade');
+    let told = 0;
+    for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      const duel = arenaDuel({ attacker: licz, defender: fighter('warrior', 246, 'Bolek'), seed }, withDuel({ maxMoves: 30 }));
+      if (!duel.limit) continue;
+      const words = duel.fight.events.at(-1).text;
+      if (!words.includes('przywołańce przyjęły')) continue;
+      told += 1;
+      assert.match(words, /^Po 30 ruchach walkę kończy sędzia: według niego /);
+      assert.match(words, /Postaci Licz zostało \d+% HP, ale jej przywołańce przyjęły za nią ciosy, które zabrałyby jej \d+% HP\. Sędzia liczy ciosy przyjęte przez przywołańce tak, jakby trafiły w postać, która je przywołała\.$/);
+    }
+    assert.ok(told > 0);
   });
 
   test('in a duel the heals fade from the 20th move on and are gone from the 70th (1498 A)', () => {

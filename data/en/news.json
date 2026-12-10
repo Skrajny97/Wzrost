@@ -2024,6 +2024,22 @@
     "0.6.84": {
       "title": "Version 0.6.84",
       "body": "- A new familiar in the System Shop: the Mossling. In the Combat scene it hops about your character, and on the portrait it sits at their feet. It costs 1000 System Points."
+    },
+    "0.6.87": {
+      "title": "Version 0.6.87",
+      "body": "- The Terms of Purchase of System Points now say plainly that the prices are final and nothing is added to them. In Google Play the price includes VAT, which Google settles, and when you buy in a browser the Creator adds no VAT, being exempt from it. The prices stay the same."
+    },
+    "0.6.88": {
+      "title": "Version 0.6.88",
+      "body": "- You can now buy System Points in a browser too, on the game's page. In the System Shop tap “Buy System Points” and pay on Stripe's page: by card, BLIK, Apple Pay or Google Pay. The points reach your account right after you pay.\n- In the Insight app from Google Play you buy as before, through Google Play."
+    },
+    "0.6.89": {
+      "title": "Version 0.6.89",
+      "body": "- A double tap now works as one: on the World Boss card (one attack or one series), when taking things out of the Account Chest (your bag won't overfill), when putting on or taking off items, and on “Help everyone” in the Guild.\n- World Boss: an attack sent just before midnight no longer spoils the new day's attack count.\n- A boon from an event after a party trip (say, a 10% shorter next exploration with the Pact) is no longer lost when you call the exploration back: it waits for the next one."
+    },
+    "0.6.90": {
+      "title": "Version 0.6.90",
+      "body": "- When the judge ends a fight (in the Arena, friendly duels, Sieges, guild wars and Conquest) and someone's summons took blows, the fight's log now says how much HP that character has left and how much the blows its summons took would have cost it. The judge counts those blows as if they had hit the character itself, so the one with the longer HP bar sometimes loses."
     }
   }
 }
