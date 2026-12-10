@@ -7,7 +7,7 @@ name: Gra w liczbach
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/game-census.mjs, .github/workflows/game-census.yml]
+    paths: [tools/game-census.mjs, tools/trials-census.mjs, .github/workflows/game-census.yml]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,13 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      # The Próby Gildii's chests (tools/trials-census.mjs; a player's
+      # report, 10.12.2026), first, as they are short.
+      - name: Skrzynie Prób Gildii
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/trials-census.mjs
       - name: Gra z bazy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
