@@ -16,12 +16,16 @@ permissions:
 jobs:
   census:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+          cache: npm
+      # The comparison with the simulation's model reads the game's data
+      # through tools/validate-data.mjs (Ajv).
+      - run: npm ci
       - name: Pojedynki z bazy gry
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

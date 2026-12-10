@@ -220,6 +220,153 @@ for (const [label, from] of JUDGED) {
   if (list.length) console.log(`  kto przegrał wbrew paskom: ${list.join(', ')}`);
 }
 
+// The live characters beside the model of tools/pvp-arena-sim.mjs (1617,
+// the author, 10.12.2026: „Wzmocnij Łucznika i jego formy skoro tak
+// przegrywa”, while the simulation, with equal gear, has the Archer win
+// about half its duels): each side of each duel since 0.6.74 as its fight
+// keeps it (HP, damage, armour, dodge, crit, speed), beside the
+// simulation's realistic players (tools/difficulty-sim.mjs) of the same
+// class, path and level in the same pairing, and the duel's score beside
+// the score those players make; then the Arena's characters now, their
+// class levels and stat points beside the model's. Only sums and shares by
+// class and form, and weapon families by count.
+{
+  const { loadData } = await import('./validate-data.mjs');
+  const { GEAR_SETS, playerOf } = await import('./difficulty-sim.mjs');
+  const engine = await import('../src/engine/index.js');
+  const content = engine.buildContent(loadData());
+  // Each form's path (the skill leading its line, null for the class's
+  // first), as tools/pvp-arena-sim.mjs builds its players.
+  const pathOf = new Map();
+  for (const cls of content.classes) {
+    content.skills
+      .filter((skill) => skill.classId === cls.id)
+      .forEach((skill, index) => {
+        for (let form = content.evolutions.find((one) => one.classId === cls.id && !one.from && one.path === skill.id); form; form = engine.nextFormOf(form, content)) {
+          pathOf.set(`${cls.id}|${form.id}`, index === 0 ? null : skill.id);
+        }
+      });
+  }
+  const players = new Map();
+  const modelOf = (classId, level, form) => {
+    const path = pathOf.get(`${classId}|${form}`) ?? null;
+    const key = `${classId}:${level}:${path}`;
+    if (!players.has(key)) {
+      players.set(
+        key,
+        Array.from({ length: GEAR_SETS }, (_, set) => {
+          const { character, equipped } = playerOf('realistic', classId, level, content, set, path);
+          return { character, equipped, name: `${classId}${set}` };
+        }),
+      );
+    }
+    return players.get(key);
+  };
+  const METRICS = [['hp', 'HP'], ['damage', 'obrażenia'], ['armor', 'pancerz'], ['dodge', 'unik'], ['crit', 'kryt.'], ['speed', 'szybkość']];
+  const numbers = (view) => {
+    const [low, high] = String(view.damage ?? '0–0').split('–').map(Number);
+    return { hp: Number(view.maxHp) || 0, damage: ((low || 0) + (high || 0)) / 2, armor: Number(view.armor) || 0, dodge: Number(view.dodge) || 0, crit: Number(view.crit) || 0, speed: Number(view.speed) || 0 };
+  };
+  const side = (prefix) =>
+    ['classId', 'level', 'maxHp', 'damage', 'armor', 'dodge', 'crit', 'speed'].map((field) => `json_extract(fight, '$.${prefix}[0].${field}') AS ${prefix[0]}_${field}`).join(', ') +
+    `, COALESCE(json_extract(fight, '$.${prefix}[0].evolution'), '') AS ${prefix[0]}_evolution, COALESCE(json_extract(fight, '$.${prefix}[0].weaponFamily'), '') AS ${prefix[0]}_family`;
+  const [label, from] = ['0.6.74 → now', '2026-12-09T10:34:37Z'];
+  const rows = await sql(`SELECT result, ${side('allies')}, ${side('enemies')} FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL`, [Date.parse(from)]);
+  const tallies = new Map();
+  const tally = (key) => {
+    if (!tallies.has(key)) tallies.set(key, { sides: 0, score: 0, model: 0, ratio: Object.fromEntries(METRICS.map(([metric]) => [metric, { sum: 0, n: 0 }])) });
+    return tallies.get(key);
+  };
+  const families = new Map();
+  const countFamily = (classId, kind, family) => {
+    const map = families.get(classId) ?? { live: new Map(), model: new Map() };
+    map[kind].set(family || '-', (map[kind].get(family || '-') ?? 0) + 1);
+    families.set(classId, map);
+  };
+  for (const [index, row] of rows.entries()) {
+    const sides = { a: { classId: row.a_classId, form: row.a_evolution, level: row.a_level }, e: { classId: row.e_classId, form: row.e_evolution, level: row.e_level } };
+    const attackers = modelOf(sides.a.classId, sides.a.level, sides.a.form);
+    const defenders = modelOf(sides.e.classId, sides.e.level, sides.e.form);
+    const model = { a: Object.fromEntries(METRICS.map(([metric]) => [metric, 0])), e: Object.fromEntries(METRICS.map(([metric]) => [metric, 0])) };
+    let modelScore = 0;
+    for (let set = 0; set < GEAR_SETS; set++) {
+      const duel = engine.arenaDuel({ attacker: attackers[set], defender: defenders[(set + 1) % GEAR_SETS], seed: `census:${index}:${set}` }, content, { record: false });
+      modelScore += duel.result === 'win' ? 1 : duel.result === 'draw' ? 0.5 : 0;
+      for (const [key, view] of [['a', duel.fight.allies[0]], ['e', duel.fight.enemies[0]]]) {
+        const values = numbers(view);
+        for (const [metric] of METRICS) model[key][metric] += values[metric] / GEAR_SETS;
+        countFamily(sides[key].classId, 'model', view.weaponFamily);
+      }
+    }
+    const score = row.result === 'win' ? 1 : row.result === 'draw' ? 0.5 : 0;
+    const expected = modelScore / GEAR_SETS;
+    for (const [key, mine, theirs] of [['a', score, expected], ['e', 1 - score, 1 - expected]]) {
+      const live = numbers({ maxHp: row[`${key}_maxHp`], damage: row[`${key}_damage`], armor: row[`${key}_armor`], dodge: row[`${key}_dodge`], crit: row[`${key}_crit`], speed: row[`${key}_speed`] });
+      for (const name of [sides[key].classId, `${sides[key].classId}|${sides[key].form}`]) {
+        const one = tally(name);
+        one.sides += 1;
+        one.score += mine;
+        one.model += theirs;
+        for (const [metric] of METRICS) {
+          if (model[key][metric] <= 0) continue;
+          one.ratio[metric].sum += live[metric] / model[key][metric];
+          one.ratio[metric].n += 1;
+        }
+      }
+      countFamily(sides[key].classId, 'live', row[`${key}_family`]);
+    }
+  }
+  const ratioText = (one) => METRICS.map(([metric, name]) => `${name} ×${one.ratio[metric].n ? (one.ratio[metric].sum / one.ratio[metric].n).toFixed(2) : '-'}`).join(', ');
+  const line = (one) => `${one.sides} udziałów, wygrane ${pct(one.score, one.sides)} (model ${pct(one.model, one.sides)}); ${ratioText(one)}`;
+  console.log(`\n=== Prawdziwe postacie a model symulacji, ${label}: ${rows.length} pojedynków ===`);
+  console.log('(model: gracze symulacji tej samej klasy, ścieżki i poziomu w tych samych parach; liczby prawdziwe jako wielokrotność modelu)');
+  for (const id of classOrder) if (tallies.has(id)) console.log(`  ${className[id]}: ${line(tallies.get(id))}`);
+  console.log('Formy z co najmniej 6 udziałami:');
+  [...tallies]
+    .filter(([key, one]) => key.includes('|') && one.sides >= 6)
+    .sort(([, a], [, b]) => b.score / b.sides - a.score / a.sides)
+    .forEach(([key, one]) => console.log(`  ${nameOf(...key.split('|'))}: ${line(one)}`));
+  console.log('Broń (rodzina: udziały prawdziwe; model):');
+  const listed = (map) => [...map].sort((a, b) => b[1] - a[1]).map(([family, n]) => `${family} ${n}`).join(', ');
+  for (const id of classOrder) if (families.has(id)) console.log(`  ${className[id]}: ${listed(families.get(id).live)}; model: ${listed(families.get(id).model)}`);
+
+  // The characters of the Arena now: class level and stat points beside the
+  // model's of the same class, level and path.
+  const characters = await sql("SELECT c.class_id AS c, c.level AS lv, c.class_level AS cl, COALESCE(c.evolution, '') AS e, c.points AS p FROM arena_ratings r JOIN characters c ON c.id = r.character_id");
+  const byClass = new Map();
+  for (const row of characters) {
+    const [model] = modelOf(row.c, row.lv, row.e);
+    let points = {};
+    try {
+      points = JSON.parse(row.p ?? '{}') ?? {};
+    } catch {
+      points = {};
+    }
+    const share = (stored) => {
+      const known = Object.entries(stored ?? {}).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isFinite(value) && value > 0);
+      const total = known.reduce((sum, [, value]) => sum + value, 0);
+      return Object.fromEntries(known.map(([stat, value]) => [stat, total ? value / total : 0]));
+    };
+    const one = byClass.get(row.c) ?? { n: 0, classLevel: 0, modelLevel: 0, live: {}, model: {} };
+    one.n += 1;
+    one.classLevel += row.cl ?? 0;
+    one.modelLevel += model.character.classLevel ?? 0;
+    for (const [kind, stored] of [['live', points], ['model', model.character.points]]) {
+      for (const [stat, value] of Object.entries(share(stored))) one[kind][stat] = (one[kind][stat] ?? 0) + value;
+    }
+    byClass.set(row.c, one);
+  }
+  console.log('\n=== Postacie na Arenie teraz a model symulacji: poziom klasy i punkty statystyk ===');
+  for (const id of classOrder) {
+    const one = byClass.get(id);
+    if (!one) continue;
+    const stats = [...new Set([...Object.keys(one.live), ...Object.keys(one.model)])]
+      .sort((a, b) => (one.model[b] ?? 0) + (one.live[b] ?? 0) - (one.model[a] ?? 0) - (one.live[a] ?? 0))
+      .map((stat) => `${content.statsById[stat]?.name ?? stat} ${pct(one.live[stat] ?? 0, one.n)} (model ${pct(one.model[stat] ?? 0, one.n)})`);
+    console.log(`  ${className[id]}: ${one.n} postaci, poziom klasy średnio ${Math.round(one.classLevel / one.n)} (model ${Math.round(one.modelLevel / one.n)}); punkty: ${stats.join(', ')}`);
+  }
+}
+
 // The Arena now: its characters by class, and the best by Arena Points.
 const all = await sql('SELECT c.class_id AS c, COUNT(*) AS n, AVG(c.level) AS lv, AVG(r.rating) AS rt FROM arena_ratings r JOIN characters c ON c.id = r.character_id GROUP BY c.class_id');
 console.log('\n=== Postacie na Arenie teraz ===');
