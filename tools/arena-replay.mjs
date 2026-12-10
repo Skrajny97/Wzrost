@@ -26,7 +26,8 @@
 // a plain blow and of a spell lands on the rival, and variants of the rules
 // that set the two against each other (the Odporność na magię of armour,
 // the weight of the „Pancerz” affix, the armour of Wytrzymałość, the
-// Odporność na magię of a stat's point) beside the Archer's own.
+// Odporność na magię of a stat's point) beside the Archer's own. Now the
+// game beside the change of 0.6.95 (#236), exactly as its data has it.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -78,10 +79,6 @@ const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : 
 const archerOf = (data) => data.classes.find((one) => one.id === 'archer');
 const skillOf = (data, id) => data.evolutions.skills.find((one) => one.id === id);
 const round4 = (value) => Math.round(value * 10000) / 10000;
-// The class's statDamage curve times `times` from level `from` up.
-const scaleCurve = (cls, times, from = 0) => {
-  cls.statDamage = cls.statDamage.map(([level, value]) => [level, level >= from ? round4(value * times) : value]);
-};
 const scaleParams = (skill, keys, times) => {
   for (const key of keys) {
     const value = skill.params?.[key];
@@ -92,71 +89,34 @@ const scaleParams = (skill, keys, times) => {
 // What a skill's blows deal: its own, a single target's, a wound's, a
 // chain's and a charge's.
 const HITS = ['power', 'single', 'dotPower', 'chainPower', 'charge'];
-const archerSkills = (data) => {
-  const forms = new Set(data.evolutions.evolutions.filter((one) => one.classId === 'archer').map((one) => one.id));
-  return data.evolutions.skills.filter((skill) => forms.has(skill.evolution));
-};
 const lichWeaker = (data, times = 0.9) => {
   scaleParams(skillOf(data, 'army-of-dead'), ['power', 'hp', 'dotPower'], times);
   scaleParams(skillOf(data, 'death-touch'), ['power', 'dotPower', 'drain'], times);
 };
-// The Łucznik stronger by its class (`statDamage`) and its forms' skills,
-// the Licz weaker by its two skills.
-const archerUp = (data, damage, hits) => {
-  scaleCurve(archerOf(data), damage);
-  archerSkills(data).forEach((skill) => scaleParams(skill, HITS, hits));
-};
-// The rules of every fight that set physical blows against spells (the
-// author, 10.12.2026: „W ogóle obrażenia fizyczne mają mniejsze szanse niż
-// magiczne i to jest ten główny problem do załatania tak naprawdę”): the
-// Odporność na magię the armour's parts give (balance.items.resistShare),
-// the weight of the „Pancerz” affix, the armour of a point of Wytrzymałość
-// and the Odporność na magię of a point of a stat.
-const resistFromArmour = (data, times) => {
-  const shares = data.balance.items.resistShare;
-  for (const key of Object.keys(shares)) shares[key] = round4(shares[key] * times);
+// 0.6.95 (#236): the Łucznik's main stat ×1.075 at the 200th level and
+// ×1.15 from the 250th (statDamage), the own blows of its third, fourth and
+// fifth forms ×1.2 (not their summons', as the summoners got weaker with
+// 1632 C), the Licz's two skills ×0.9.
+const LATE_BLOWS = ['master-shot', 'perun-wrath', 'thunder-sign', 'eagle-talon', 'heaven-arrow', 'star-rain', 'perun-storm', 'ball-lightning', 'comet', 'constellation', 'perun-arrows', 'storm-eye'];
+const version0695 = (data) => {
+  archerOf(data).statDamage = [
+    [25, 0.137],
+    [50, 0.1406],
+    [100, 0.1549],
+    [150, 0.175],
+    [200, 0.2096],
+    [250, 0.2714],
+    [275, 0.288],
+    [300, 0.2685],
+    [400, 0.2377],
+    [500, 0.2173],
+  ];
+  for (const id of LATE_BLOWS) scaleParams(skillOf(data, id), HITS, 1.2);
+  lichWeaker(data, 0.9);
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['Odporność na magię z części zbroi ×1,5', (data) => resistFromArmour(data, 1.5)],
-  ['Odporność na magię z części zbroi ×2', (data) => resistFromArmour(data, 2)],
-  ['afiks Pancerz liczy się ×1,5 zamiast ×2', (data) => (data.balance.combat.armorAffixWeight = 1.5)],
-  ['afiks Pancerz liczy się ×1 zamiast ×2', (data) => (data.balance.combat.armorAffixWeight = 1)],
-  ['Wytrzymałość daje 2 Pancerza za punkt zamiast 3', (data) => (data.balance.combat.armorPerEndurance = 2)],
-  ['Wytrzymałość daje też 0,5 Odporności na magię za punkt', (data) => (data.balance.combat.magicResistPerStat.endurance = 0.5)],
-  ['Wytrzymałość daje też 1 Odporności na magię za punkt', (data) => (data.balance.combat.magicResistPerStat.endurance = 1)],
-  ['Wola daje 2 Odporności na magię za punkt zamiast 1', (data) => (data.balance.combat.magicResistPerStat.will = 2)],
-  [
-    'Odporność z zbroi ×2 i afiks Pancerz ×1,5',
-    (data) => {
-      resistFromArmour(data, 2);
-      data.balance.combat.armorAffixWeight = 1.5;
-    },
-  ],
-  ['Łucznik ×1,1 i ciosy form ×1,1', (data) => archerUp(data, 1.1, 1.1)],
-  [
-    'Łucznik ×1,15 i ciosy form ×1,2, Licz ×0,9',
-    (data) => {
-      archerUp(data, 1.15, 1.2);
-      lichWeaker(data, 0.9);
-    },
-  ],
-  [
-    'Odporność z zbroi ×1,5, Łucznik ×1,1 i ciosy form ×1,1, Licz ×0,9',
-    (data) => {
-      resistFromArmour(data, 1.5);
-      archerUp(data, 1.1, 1.1);
-      lichWeaker(data, 0.9);
-    },
-  ],
-  [
-    'afiks Pancerz ×1,5, Łucznik ×1,1 i ciosy form ×1,1, Licz ×0,9',
-    (data) => {
-      data.balance.combat.armorAffixWeight = 1.5;
-      archerUp(data, 1.1, 1.1);
-      lichWeaker(data, 0.9);
-    },
-  ],
+  ['0.6.95: Łucznik od 200. poziomu, ciosy jego późnych form ×1,2, Licz ×0,9', version0695],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
