@@ -7,6 +7,11 @@
 //     sides' class, form and level as they were then): how often each form
 //     wins as the attacker and as the defender, and each class against each
 //     class, all of them and those of near levels (15 or fewer apart);
+//   - the same duels by the level of each side, in bands of 50 levels
+//     (the author, 10.12.2026, of an Archer lost to a Licz: „Dlaczego
+//     Łucznika nie wzmacniasz tylko te klasy które sobie lepiej radzą do
+//     cholery”): each class at its level, and the Archer against each
+//     class at its level;
 //   - the characters of the Arena now: how many of each class, and the
 //     classes and forms of the best 10, 20 and 50 by Arena Points.
 // The repository is public, so it prints no name, no id and nothing of a
@@ -32,6 +37,7 @@ const PERIODS = [
   ['0.6.57 → 0.6.74 (Wola gives Odporność na magię)', '2026-12-08T11:14:05Z', '2026-12-09T10:34:37Z', 10],
   ['0.6.74 → now', '2026-12-09T10:34:37Z', null, 6],
   ['0.6.79 (magic as everywhere) → now', '2026-12-09T15:31:11Z', null, 6],
+  ['0.6.91 (judge by HP bars, Kleryk and mages up) → now', '2026-12-10T10:11:19Z', null, 4],
 ];
 
 const evolutions = JSON.parse(readFileSync(new URL('../data/evolutions.json', import.meta.url), 'utf8'));
@@ -80,6 +86,26 @@ const duels = (from, to) =>
        SUM(ABS(al - dl) <= 15) AS nn, SUM(ABS(al - dl) <= 15 AND result = 'win') AS nw, SUM(ABS(al - dl) <= 15 AND result = 'draw') AS nd,
        SUM(al) AS als, SUM(dl) AS dls
      FROM f GROUP BY ac, ae, dc, de`,
+    [Date.parse(from), to ? Date.parse(to) : Date.now() + 86400000],
+  );
+
+// The same duels by each side's level band (BANDS: the lowest level of
+// each band).
+const BANDS = [0, 150, 200, 250, 300];
+const bandName = (index) => (index === 0 ? `do ${BANDS[1] - 1}` : index === BANDS.length - 1 ? `${BANDS[index]}+` : `${BANDS[index]}–${BANDS[index + 1] - 1}`);
+const bandOf = (column) => `CASE ${BANDS.slice(1)
+  .map((level, index) => `WHEN ${column} < ${level} THEN ${index}`)
+  .join(' ')} ELSE ${BANDS.length - 1} END`;
+const banded = (from, to) =>
+  sql(
+    `WITH f AS (
+       SELECT result,
+         json_extract(fight, '$.allies[0].classId') AS ac, json_extract(fight, '$.allies[0].level') AS al,
+         json_extract(fight, '$.enemies[0].classId') AS dc, json_extract(fight, '$.enemies[0].level') AS dl
+       FROM arena_fights WHERE created_at >= ? AND created_at < ? AND fight IS NOT NULL
+     )
+     SELECT ac, dc, ${bandOf('al')} AS ab, ${bandOf('dl')} AS db, COUNT(*) AS n, SUM(result = 'win') AS w, SUM(result = 'draw') AS d
+     FROM f GROUP BY ac, dc, ab, db`,
     [Date.parse(from), to ? Date.parse(to) : Date.now() + 86400000],
   );
 
@@ -140,6 +166,35 @@ for (const [label, from, to, least] of PERIODS) {
     .forEach((one) => console.log(`  ${nameOf(one.classId, one.form)}: ${pct(one.wins + one.draws / 2, one.fights)} z ${one.fights}, poziom ${Math.round(one.levels / one.fights)}`));
   const few = [...forms.values()].filter((one) => one.fights < least).reduce((sum, one) => sum + one.fights, 0);
   if (few) console.log(`  (formy z mniej niż ${least} pojedynkami: razem ${few} udziałów)`);
+  // Each class by its level band, and the Archer by its level band against
+  // each class (a side's score: wins, a draw as half).
+  const levels = {};
+  const archer = {};
+  const tally = (table, key, band, n, score) => {
+    table[key] ??= {};
+    table[key][band] ??= { n: 0, score: 0 };
+    table[key][band].n += n;
+    table[key][band].score += score;
+  };
+  for (const row of await banded(from, to)) {
+    const lost = row.n - row.w - row.d;
+    for (const [mine, theirs, band, score] of [
+      [row.ac, row.dc, row.ab, row.w + row.d / 2],
+      [row.dc, row.ac, row.db, lost + row.d / 2],
+    ]) {
+      tally(levels, mine, band, row.n, score);
+      if (mine === 'archer') tally(archer, theirs, band, row.n, score);
+    }
+  }
+  const line = (table) =>
+    BANDS.map((_, band) => table?.[band])
+      .map((cell, band) => (cell?.n ? `${bandName(band)} ${pct(cell.score, cell.n)}/${cell.n}` : null))
+      .filter(Boolean)
+      .join(', ') || '-';
+  console.log('Klasy według swojego poziomu (wygrane/liczba pojedynków):');
+  for (const id of classOrder) if (levels[id]) console.log(`  ${className[id]}: ${line(levels[id])}`);
+  console.log('Łucznik według swojego poziomu przeciw klasom (wygrane Łucznika/liczba):');
+  for (const id of classOrder) if (archer[id]) console.log(`  przeciw: ${className[id]}: ${line(archer[id])}`);
 }
 
 // The judge's verdicts (the author, 10.12.2026, of a duel lost „4% wobec

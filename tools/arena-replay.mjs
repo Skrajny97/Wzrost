@@ -13,6 +13,13 @@
 // blow is made of, live and in the model of tools/difficulty-sim.mjs of the
 // same class, path and level: the weapon's part, the main stat's part and
 // the stat's multiplier, and its HP and defences.
+// Since 0.6.91 (#236, the author, 10.12.2026, of an Archer lost to a Licz:
+// „Dlaczego Łucznika nie wzmacniasz tylko te klasy które sobie lepiej radzą
+// do cholery”): the Archer by its level, what its lost duels are made of
+// (how much of the rival's HP it takes, how much of its own it loses, how
+// many the judge ends), and variants that strengthen the Archer at every
+// level beside variants that take back 0.6.91's strengthening of the
+// Kleryk and the mages and weaken the Licz.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -62,32 +69,83 @@ const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : 
 
 // The variants: each a change of a copy of the game's data.
 const archerOf = (data) => data.classes.find((one) => one.id === 'archer');
-const formOf = (data, id) => data.evolutions.evolutions.find((one) => one.id === id);
-const scaleCurve = (cls, times) => {
-  cls.statDamage = cls.statDamage.map(([level, value]) => [level, Math.round(value * times * 10000) / 10000]);
+const skillOf = (data, id) => data.evolutions.skills.find((one) => one.id === id);
+const round4 = (value) => Math.round(value * 10000) / 10000;
+// The class's statDamage curve times `times` from level `from` up.
+const scaleCurve = (cls, times, from = 0) => {
+  cls.statDamage = cls.statDamage.map(([level, value]) => [level, level >= from ? round4(value * times) : value]);
+};
+const scaleParams = (skill, keys, times) => {
+  for (const key of keys) {
+    const value = skill.params?.[key];
+    if (Array.isArray(value)) skill.params[key] = value.map((one) => round4(one * times));
+    else if (typeof value === 'number') skill.params[key] = round4(value * times);
+  }
+};
+// What a skill's blows deal: its own, a single target's, a wound's, a
+// chain's and a charge's.
+const HITS = ['power', 'single', 'dotPower', 'chainPower', 'charge'];
+const archerSkills = (data) => {
+  const forms = new Set(data.evolutions.evolutions.filter((one) => one.classId === 'archer').map((one) => one.id));
+  return data.evolutions.skills.filter((skill) => forms.has(skill.evolution));
+};
+// The Kleryk's and the mages' skills as they were before 0.6.91.
+const BEFORE_091 = {
+  'elemental-ray': { power: [0.3932, 0.9829] },
+  blizzard: { power: [0.4496, 0.7993] },
+  miracle: { hp: [0.25, 0.625] },
+  'life-aura': { heal: [0.1098, 0.1757] },
+  'holy-light': { power: [1.718, 2.454], single: [2.699, 3.927] },
+  'winter-cloak': { partyShield: [0.16, 0.35] },
+  destiny: { heal: [0.8558, 1.889] },
+  'book-of-fate': { counter: [1.292, 2.842] },
+};
+// The Łowca line's summons as they were before 0.6.91 (1632 C made every
+// summoner weaker).
+const HUNTER_BEFORE_091 = {
+  'wolf-call': { hp: [0.2869, 0.398] },
+  'pack-leader': { turns: 7, hp: [0.4674, 0.6677] },
+  'pack-chief': { hp: [0.4016, 0.7609] },
+  'bear-call': { hp: [0.4539, 0.8561] },
+  'white-pack': { turns: 7, hp: [0.1306, 0.2857] },
+  'aurochs-call': { hp: [0.3531, 0.7806], power: [0.415, 0.9104] },
+};
+const setParams = (data, table) => {
+  for (const [id, params] of Object.entries(table)) Object.assign(skillOf(data, id).params, params);
+};
+const lichWeaker = (data) => {
+  scaleParams(skillOf(data, 'army-of-dead'), ['power', 'hp', 'dotPower'], 0.85);
+  scaleParams(skillOf(data, 'death-touch'), ['power', 'dotPower', 'drain'], 0.85);
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['statDamage Łucznika ×1,2', (data) => scaleCurve(archerOf(data), 1.2)],
-  ['statDamage Łucznika ×1,4', (data) => scaleCurve(archerOf(data), 1.4)],
-  ['statDamage Łucznika ×1,6', (data) => scaleCurve(archerOf(data), 1.6)],
+  ['Kleryk i magowie jak przed 0.6.91', (data) => setParams(data, BEFORE_091)],
+  ['Licz: Armia umarłych i Dotyk śmierci ×0,85', lichWeaker],
+  ['Łucznik: +6% statDamage także od 250. poziomu', (data) => scaleCurve(archerOf(data), 1.06, 250)],
+  ['Łucznik: statDamage ×1,15', (data) => scaleCurve(archerOf(data), 1.15)],
+  ['Łucznik: ciosy umiejętności form ×1,2', (data) => archerSkills(data).forEach((skill) => scaleParams(skill, HITS, 1.2))],
+  ['Łucznik: ciosy umiejętności form ×1,4', (data) => archerSkills(data).forEach((skill) => scaleParams(skill, HITS, 1.4))],
+  ['Łowca: przywołańce jak przed 0.6.91', (data) => setParams(data, HUNTER_BEFORE_091)],
   [
-    'HP Łucznika za poziom klasy 4 → 6',
+    'Łucznik: HP za poziom klasy 4 → 5',
     (data) => {
-      archerOf(data).perClassLevel.hp = 6;
-    },
-  ],
-  [
-    'statDamage ×1,3 i HP 4 → 5',
-    (data) => {
-      scaleCurve(archerOf(data), 1.3);
       archerOf(data).perClassLevel.hp = 5;
     },
   ],
   [
-    'linia Strzelca Burzy: statDamage 0,86 → 1,1',
+    'Łucznik: statDamage ×1,15 i ciosy form ×1,2',
     (data) => {
-      formOf(data, 'storm-archer').statDamage = 1.1;
+      scaleCurve(archerOf(data), 1.15);
+      archerSkills(data).forEach((skill) => scaleParams(skill, HITS, 1.2));
+    },
+  ],
+  [
+    'razem: Łucznik statDamage ×1,15 i ciosy ×1,2, Kleryk i magowie jak przed 0.6.91, Licz ×0,85',
+    (data) => {
+      scaleCurve(archerOf(data), 1.15);
+      archerSkills(data).forEach((skill) => scaleParams(skill, HITS, 1.2));
+      setParams(data, BEFORE_091);
+      lichWeaker(data);
     },
   ],
 ].map(([name, change]) => {
@@ -181,11 +239,21 @@ console.log(`${fought.length} par z pojedynków od 0.6.74 (po 6 walk) i ${neares
 
 const formKey = (character) => `${character.classId}|${character.evolution ?? ''}`;
 const bucketOf = (share) => (share < 0.3 ? 'poniżej 30%' : share < 0.5 ? '30–50%' : share < 0.7 ? '50–70%' : '70% i więcej');
+// Level bands (the lowest level of each).
+const BANDS = [0, 200, 250, 300];
+const bandOf = (level) => BANDS.findLastIndex((least) => level >= least);
+const bandName = (index) => (index === 0 ? `do ${BANDS[1] - 1}` : index === BANDS.length - 1 ? `${BANDS[index]}+` : `${BANDS[index]}–${BANDS[index + 1] - 1}`);
+// Forms besides the Archer's watched in every variant.
+const WATCHED = ['lich', 'navia-king', 'saint', 'archangel', 'prophet', 'seer', 'frost-monarch', 'archmage'];
 for (const variant of VARIANTS) {
   console.log(`\n--- ${variant.name} ---`);
   const perCharacter = new Map();
   for (const [label, pairs, seeds] of SETS) {
     const tally = new Map();
+    // The Archer's duels against each class: its score, how much of the
+    // rival's HP it took and how much of its own it lost (dealt), the
+    // judge's ends and the moves.
+    const archer = new Map();
     const add = (key, score) => {
       const one = tally.get(key) ?? { n: 0, score: 0 };
       one.n += 1;
@@ -198,13 +266,24 @@ for (const variant of VARIANTS) {
       for (let seed = 0; seed < seeds; seed++) {
         const duel = engine.arenaDuel({ attacker: { ...attacker, name: 'a' }, defender: { ...defender, name: 'd' }, seed: `replay:${index}:${seed}` }, variant.content, { record: false });
         const score = duel.result === 'win' ? 1 : duel.result === 'draw' ? 0.5 : 0;
-        for (const [fighter, rival, mine] of [
-          [attacker, defender, score],
-          [defender, attacker, 1 - score],
+        for (const [fighter, rival, mine, took, lost] of [
+          [attacker, defender, score, duel.dealt.attacker, duel.dealt.defender],
+          [defender, attacker, 1 - score, duel.dealt.defender, duel.dealt.attacker],
         ]) {
           add(fighter.character.classId, mine);
           add(formKey(fighter.character), mine);
           add(`${fighter.character.classId}>${rival.character.classId}`, mine);
+          add(`${fighter.character.classId}@${bandOf(fighter.character.level)}`, mine);
+          if (fighter.character.classId === 'archer') {
+            const one = archer.get(rival.character.classId) ?? { n: 0, score: 0, took: 0, lost: 0, limit: 0, moves: 0 };
+            one.n += 1;
+            one.score += mine;
+            one.took += took;
+            one.lost += lost;
+            one.limit += duel.limit ? 1 : 0;
+            one.moves += duel.moves;
+            archer.set(rival.character.classId, one);
+          }
           const own = perCharacter.get(fighter) ?? { n: 0, score: 0 };
           own.n += 1;
           own.score += mine;
@@ -217,6 +296,24 @@ for (const variant of VARIANTS) {
     console.log(`  Łucznik przeciw: ${classOrder.map((id) => `${className[id]} ${share(`archer>${id}`)}`).join(', ')}`);
     const forms = [...tally].filter(([key, one]) => key.startsWith('archer|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
     console.log(`  formy Łucznika: ${forms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
+    const bands = (id) =>
+      BANDS.map((_, band) => [band, tally.get(`${id}@${band}`)])
+        .filter(([, one]) => one?.n)
+        .map(([band, one]) => `${bandName(band)} ${pct(one.score, one.n)} (${one.n})`)
+        .join(', ') || '-';
+    for (const id of variant === VARIANTS[0] ? classOrder : ['archer']) console.log(`  ${className[id]} według poziomu: ${bands(id)}`);
+    const watched = WATCHED.map((form) => [form, [...tally].find(([key]) => key.endsWith(`|${form}`))?.[1]])
+      .filter(([, one]) => one?.n >= 12)
+      .map(([form, one]) => `${formName[form] ?? form} ${pct(one.score, one.n)} (${one.n})`);
+    if (watched.length) console.log(`  inne formy: ${watched.join(', ')}`);
+    if (variant === VARIANTS[0] || variant === VARIANTS.at(-1)) {
+      const per = (one, value) => (one.n ? (value / one.n).toFixed(2) : '-');
+      const rows = classOrder.filter((id) => archer.has(id)).map((id) => {
+        const one = archer.get(id);
+        return `${className[id]}: zabiera ${per(one, one.took)} HP rywala, traci ${per(one, one.lost)} swojego, sędzia ${pct(one.limit, one.n)}, ruchów ${per(one, one.moves)}`;
+      });
+      console.log(`  pojedynki Łucznika (średnio na walkę, HP jako część paska): ${rows.join('; ') || '-'}`);
+    }
     if (variant === VARIANTS[0]) {
       const others = [...tally].filter(([key, one]) => key.includes('|') && !key.startsWith('archer|') && one.n >= 40).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
       console.log(`  inne formy (od 40 walk): ${others.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)}`).join(', ')}`);
