@@ -1,6 +1,7 @@
-// Szybkie Polowanie: from level 5, five of them, back 12 hours after the
-// last (0.2.20), an exploration of 15 minutes in the inner region chosen
-// that comes back with its report at once.
+// Szybkie Polowanie: from level 2 (1630 A; from level 5 before 0.6.94),
+// five of them, back 12 hours after the last (0.2.20), an exploration of 15
+// minutes in the inner region chosen that comes back with its report at
+// once.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -22,11 +23,11 @@ describe('Szybkie Polowanie', () => {
   const character = async () => (await call('GET', '/api/character', { cookie })).data.character;
   const quick = (body = { areaId: 'windfalls-edge' }) => call('POST', '/api/hunts/quick', { cookie, body });
 
-  test('opens at level 5 and brings a 15-minute exploration back at once', async () => {
-    await set('level = 4');
+  test('opens at level 2 (1630 A) and brings a 15-minute exploration back at once', async () => {
+    await set('level = 1');
     assert.equal((await character()).quickHunts, null);
     assert.equal((await quick()).data.error.code, 'locked');
-    await set('level = 5, xp = 0');
+    await set('level = 2, xp = 0');
     const flash = content.balance.flashHunt;
     assert.deepEqual([rules.count, rules.refillHours, flash.count, flash.refillHours], [5, 12, 5, 6]);
     assert.deepEqual((await character()).quickHunts, {
