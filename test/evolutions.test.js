@@ -123,7 +123,10 @@ describe('class evolutions in fights', () => {
       const used = new Set();
       for (let seed = 0; seed < 10; seed++) {
         const enemies = seed % 2 ? [foe('wolf', 56, 'e0'), foe('wolf', 56, 'e1'), foe('crow', 56, 'e2')] : [foe('boar', 58, 'e0')];
-        const result = fight(`ewolucja:${evolution.id}:${seed}`, [evolved(evolution.id, { hpShare: seed % 3 === 2 ? 0.45 : 1 })], enemies);
+        // Every third fight begins wounded, so the heals that wait for a
+        // wound go too: at 35% of HP, as since 0.6.91 the Cudotwórca's Aura
+        // życia (1632 C) lifts one at 45% over Wielka odnowa's 60% in one move.
+        const result = fight(`ewolucja:${evolution.id}:${seed}`, [evolved(evolution.id, { hpShare: seed % 3 === 2 ? 0.35 : 1 })], enemies);
         for (const event of result.events) {
           if (event.skill) used.add(event.skill);
           assert.doesNotMatch(event.text, /undefined|NaN|\{\w+\}/, `${evolution.id}: ${event.text}`);

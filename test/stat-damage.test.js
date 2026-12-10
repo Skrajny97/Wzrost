@@ -108,6 +108,10 @@ describe('the blow base from the weapon and the main stat', () => {
   });
 
   test('the usual character of each class hits as before, within 4%, from the 50th level to the 400th', () => {
+    // The Archer up to the 200th level 3% above it on purpose: since 0.6.91
+    // its stat counts ×1.06 there, half of its blow (the author, 1617 C:
+    // „Wzmocnij Łucznika i jego formy”), the extra fading out by the 250th.
+    const meant = (/** @type {string} */ classId, /** @type {number} */ level) => (classId === 'archer' && level <= 200 ? 0.03 : 0);
     for (const level of [50, 100, 150, 200, 300, 400]) {
       for (const cls of content.classes) {
         let now = 0;
@@ -117,7 +121,7 @@ describe('the blow base from the weapon and the main stat', () => {
           now += blow(player, content);
           was += blow(player, before);
         }
-        const change = now / was - 1;
+        const change = now / was - 1 - meant(cls.id, level);
         assert.ok(Math.abs(change) < 0.04, `${cls.id} at ${level}: ${(change * 100).toFixed(1)}%`);
       }
     }

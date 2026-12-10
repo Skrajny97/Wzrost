@@ -25,7 +25,7 @@ import { simulateFight } from './combat.js';
 import { combatantView } from './combatant.js';
 import { championItemRarity } from './hunt.js';
 import { randomItem } from './items.js';
-import { duelRules, duelTempo, duelist, judgeShare, judgeWords } from './pvp-arena.js';
+import { duelRules, duelTempo, duelist, judgeShare } from './pvp-arena.js';
 import { questPeriod, zoneTime } from './quests.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
@@ -300,10 +300,9 @@ export function matchFights({ duelsA, duelsB, triosA, triosB }, _content) {
 // of them (duelTempo, 1495 A), by the duels' own rules (duelRules, 1498 A).
 // The side with someone still standing wins; one that goes on and on is
 // ended by the judge after battle.movesPerFighter moves for each fighter,
-// the side with the bigger share of its fighters' HP left together
-// winning, what their summons took of the rivals' blows counted as if
-// they took it (judgeShare, as the Arena's judge since 1496 A; 1271 B
-// counted what each side dealt), or a draw when the shares differ by
+// the side with the bigger share of its fighters' HP bars left together
+// winning (judgeShare, as the Arena's judge, 1632 C; 1271 B counted what
+// each side dealt), or a draw when the shares differ by
 // battle.drawMargin at most, the judge's words closing the log. `result`:
 // 'a', 'b' or 'draw'; `standing`, the indexes of the fighters of each side
 // still on their feet; `shares`, each side's judge's share; `dealt`, the
@@ -347,7 +346,7 @@ export function warBattle({ sideA, sideB, seed }, content) {
     const [mine, theirs] = result === 'b' ? [shares.b, shares.a] : [shares.a, shares.b];
     /** @param {number} share */
     const percent = (share) => Math.max(0, Math.round(share * 100));
-    events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: judgeWords(texts, fight, [...allies, ...enemies], { moves, mine: percent(mine), theirs: percent(theirs) }, result === 'draw') });
+    events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: say(texts, result === 'draw' ? 'limitDraw' : 'limitWin', 0, { moves, mine: percent(mine), theirs: percent(theirs) }) });
   }
   /** @param {Record<string, any>[]} units */
   const standing = (units) => units.flatMap((unit, index) => ((hpOf.get(unit.id) ?? 0) > 0 ? [index] : []));

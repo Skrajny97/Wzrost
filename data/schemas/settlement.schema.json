@@ -835,7 +835,7 @@
           "type": "object",
           "required": [
             "intro", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "stake", "fight",
-            "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "limitWinSummons", "limitDrawSummons", "limitSummons", "limitSummonsRule", "defences", "defencesNew", "noDefences", "defenceNew",
+            "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew",
             "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tabFights", "tabTable",
             "tableEnds", "tableEmpty", "ownPlace", "rewards", "tierOne", "tierMany", "tierRest", "due", "claim", "claimed", "season", "locked", "gone", "noReward"
           ],

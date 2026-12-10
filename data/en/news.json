@@ -2040,6 +2040,10 @@
     "0.6.90": {
       "title": "Version 0.6.90",
       "body": "- When the judge ends a fight (in the Arena, friendly duels, Sieges, guild wars and Conquest) and someone's summons took blows, the fight's log now says how much HP that character has left and how much the blows its summons took would have cost it. The judge counts those blows as if they had hit the character itself, so the one with the longer HP bar sometimes loses."
+    },
+    "0.6.91": {
+      "title": "Version 0.6.91",
+      "body": "- When the judge ends a fight (in the Arena, friendly duels, Sieges, guild wars and Conquest), the side with more HP left on its bars wins. Blows taken by summons no longer count.\n- Summoners are a little weaker: the Poisoner (Toxic Slime), the Huntmaster (Wolf), the Druid (Summon Ent and Summon Bear), the Ruler of the Wilds (Pack Leader), the Lord of Beasts (Pack Chief and Call of the Bear), the God of the Hunt (White Pack and Call of the Aurochs) and the Father of the Wilds (Eternal Grove). The Lord of Souls' Last Harvest is a little weaker too.\n- The Archer is stronger: its main stat adds more damage (the most up to level 200), and the skills of the Storm Archer line, from the Storm Archer to the Son of Perun, hit 8% harder.\n- Also stronger: the Healer's Miracle, the Miracle Worker's Aura of Life, the Saint's Holy Light, the All-Seeing's Destiny and Book of Fate, the Winter Incarnate's Cloak of Winter, the Elementalist's Elemental Ray and the Ice Lord's Blizzard.\n- You'll find the new numbers in the skill descriptions."
     }
   }
 }

@@ -62,12 +62,19 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // in the duels (0.6.79; the author, 9.12.2026: „Ale magia miała nie
     // uderzać mocniej na Arenie, bo magowie są za silni teraz”) the
     // Nieśmiertelny won 71% of them at level 300, so his Huragan chwały
-    // shrank ×0.85 (still stronger than its root, Huragan stali).
+    // shrank ×0.85 (still stronger than its root, Huragan stali). With the
+    // judge looking only at the HP bars (1632 C, 0.6.91) the Archer was made
+    // stronger (the author, 1617 C: „Wzmocnij Łucznika i jego formy”), the
+    // line of the Strzelec Burzy by its own blows ×1.08: the Władca
+    // Piorunów's Kula piorunów and Grom z nieba and the Gromowładny's Kula
+    // piorunów with them; with the summoners weaker the Pan Dusz won 71% at
+    // level 500, so his Ostatnie żniwo shrank ×0.92 (still stronger than
+    // its root, Ścięcie dusz).
     const numbers = [
-      ['thunder-orb', 'power', [0.1941, 0.3882]],
-      ['sky-thunder', 'single', [1.883, 2.778]],
+      ['thunder-orb', 'power', [0.2096, 0.4193]],
+      ['sky-thunder', 'single', [2.034, 3]],
       ['perun-storm', 'stunChance', [0.12, 0.23]],
-      ['ball-lightning', 'power', [0.6286, 1.205]],
+      ['ball-lightning', 'power', [0.6789, 1.301]],
       ['unbending', 'reflect', [1.6, 2.4]],
       ['pyre', 'single', [1.399, 2.798]],
       ['pillar-of-light', 'single', [7.46, 14.07]],
@@ -77,7 +84,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['earth-wrath', 'armorIgnore', 1],
       ['glory-hurricane', 'dotPower', [0.08508, 0.1616]],
       ['gods-hurricane', 'dotPower', [0.1533, 0.3353]],
-      ['last-harvest', 'power', [6.444, 14.23]],
+      ['last-harvest', 'power', [5.928, 13.09]],
       ['oak-of-ages', 'root', [0.15, 0.28]],
       ['blade-storm', 'power', [1.199, 1.58]],
     ];

@@ -34,7 +34,6 @@ import {
   duelist,
   expectedScore,
   judgeShare,
-  judgeWords,
   monsterCombatant,
   playerCombatant,
   ratingChanges,
@@ -112,7 +111,7 @@ describe("the Arena's rules", () => {
     for (let i = 1; i < curve.length; i++) assert.ok(curve[i][0] > curve[i - 1][0] && curve[i][1] >= curve[i - 1][1], 'the curve goes up by level');
   });
 
-  test("after the move limit the judge ends the duel: the bigger share of its own HP left wins, about as much is a draw (1496 A)", () => {
+  test("after the move limit the judge ends the duel: the bigger share of its own HP left wins, about as much is a draw (1496 A, 1632 C)", () => {
     const attacker = fighter('warrior', 100, 'Ala');
     const defender = fighter('cleric', 100, 'Bolek');
     // No move at all: both whole, a draw, and the judge's words close the log.
@@ -145,60 +144,43 @@ describe("the Arena's rules", () => {
     assert.equal(wide.result, 'draw');
   });
 
-  test("the judge counts the blows a side's summons took as if they hit the side itself (1496 A)", () => {
-    // Its HP left, less what its summons took, of its whole HP.
-    const fight = { units: [{ id: 'a0', hp: 600 }, { id: 'e0', hp: 600 }], summonTook: { a0: 100 } };
-    assert.equal(judgeShare(fight, [{ id: 'a0', maxHp: 1000 }]), 0.5);
-    assert.equal(judgeShare(fight, [{ id: 'e0', maxHp: 1000 }]), 0.6);
+  test("the judge looks only at the HP bars: what a side's summons took does not count (1632 C)", () => {
+    // Its HP left of its whole HP.
+    const fight = { units: [{ id: 'a0', hp: 600 }, { id: 'e0', hp: 300 }] };
+    assert.equal(judgeShare(fight, [{ id: 'a0', maxHp: 1000 }]), 0.6);
+    assert.equal(judgeShare(fight, [{ id: 'e0', maxHp: 1000 }]), 0.3);
+    // A side of several: their HP left together of their HP together.
+    assert.equal(judgeShare({ units: [{ id: 'a0', hp: 100 }, { id: 'a1', hp: 500 }] }, [{ id: 'a0', maxHp: 1000 }, { id: 'a1', maxHp: 1000 }]), 0.3);
     // A fallen side has nothing left.
     assert.equal(judgeShare({ units: [{ id: 'a0', hp: -5 }] }, [{ id: 'a0', maxHp: 1000 }]), 0);
-    // In a fight the summons' share is every blow they took: a Licz
-    // (Armia umarłych) against a boar that cannot fall.
+    // A Licz (Armia umarłych) against a boar that cannot fall: its summons
+    // take blows, and the judge still counts only its own HP bar.
     const one = fighter('shadow', 246, 'Licz', 0, 'poisoned-blade');
     const unit = duelist(one, 'a0', 'ally', duelTempo(246, 246, content), content);
     const boar = { ...monsterCombatant({ monsterId: 'boar', level: 246, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
     const result = simulateFight({ allies: [unit], enemies: [boar], rng: createRng('summon-took'), content, record: true, maxActions: 40, duel: duelRules(content) });
-    const took = result.events.filter((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0').reduce((sum, event) => sum + event.damage, 0);
-    assert.ok(took > 0);
-    assert.equal(result.summonTook.a0, took);
-  });
-
-  test("the judge's words tell the blows the summons took beside the HP left, where it counted them (the author, 10.12.2026)", () => {
-    const { texts } = content.settlement.arena;
-    const units = [{ id: 'a0', name: 'Ala', maxHp: 1000 }, { id: 'e0', name: 'Bolek', maxHp: 2000 }];
-    // A summoner with 43% of its HP bar left whose summons took blows of
-    // 52% of its HP: 0% by the judge's count, against the rival's 4%. The
-    // words alone said the rival had more HP left.
-    const fight = { units: [{ id: 'a0', hp: 430 }, { id: 'e0', hp: 80 }], summonTook: { a0: 520 } };
-    assert.equal(
-      judgeWords(texts, fight, units, { moves: 80, name: 'Bolek', mine: 4, theirs: 0 }, false),
-      'Po 80 ruchach walkę kończy sędzia: według niego postaci Bolek zostało więcej HP (4% wobec 0%). Postaci Ala zostało 43% HP, ale jej przywołańce przyjęły za nią ciosy, które zabrałyby jej 52% HP. Sędzia liczy ciosy przyjęte przez przywołańce tak, jakby trafiły w postać, która je przywołała.',
-    );
-    assert.match(
-      judgeWords(texts, fight, units, { moves: 80 }, true),
-      /^Po 80 ruchach walkę kończy sędzia: według niego obu postaciom zostało prawie tyle samo HP, więc jest remis\. Postaci Ala zostało 43% HP, /,
-    );
-    // Without the summons' blows, the words as before.
-    const plain = { units: fight.units, summonTook: {} };
-    assert.equal(judgeWords(texts, plain, units, { moves: 80, name: 'Ala', mine: 43, theirs: 4 }, false), 'Po 80 ruchach walkę kończy sędzia: postaci Ala zostało więcej HP (43% wobec 4%).');
-    // The guild wars' battles so too.
-    assert.match(
-      judgeWords(content.guilds.war.texts, fight, units, { moves: 80, mine: 4, theirs: 0 }, false),
-      /^Po 80 ruchach bitwę kończy sędzia: wygrywa drużyna, której według niego zostało więcej HP \(4% wobec 0%\)\. Postaci Ala zostało 43% HP, /,
-    );
-    // In a duel: a Licz (Armia umarłych) the judge stops, its summons hit.
+    assert.ok(result.events.some((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0'));
+    const left = result.units.find((/** @type {{ id: string }} */ each) => each.id === 'a0').hp;
+    assert.equal(judgeShare(result, [unit]), Math.max(0, left) / unit.maxHp);
+    // In a duel the judge's words give the shares of the bars and name no summons.
     const licz = fighter('shadow', 246, 'Licz', 0, 'poisoned-blade');
-    let told = 0;
+    const percent = (/** @type {number} */ share) => Math.max(0, Math.round(share * 100));
+    let judged = 0;
     for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
       const duel = arenaDuel({ attacker: licz, defender: fighter('warrior', 246, 'Bolek'), seed }, withDuel({ maxMoves: 30 }));
       if (!duel.limit) continue;
+      judged += 1;
       const words = duel.fight.events.at(-1).text;
-      if (!words.includes('przywołańce przyjęły')) continue;
-      told += 1;
-      assert.match(words, /^Po 30 ruchach walkę kończy sędzia: według niego /);
-      assert.match(words, /Postaci Licz zostało \d+% HP, ale jej przywołańce przyjęły za nią ciosy, które zabrałyby jej \d+% HP\. Sędzia liczy ciosy przyjęte przez przywołańce tak, jakby trafiły w postać, która je przywołała\.$/);
+      assert.doesNotMatch(words, /przywoła/);
+      if (duel.result === 'draw') {
+        assert.equal(words, 'Po 30 ruchach walkę kończy sędzia: obu postaciom zostało prawie tyle samo HP, więc jest remis.');
+        continue;
+      }
+      const { attacker: mine, defender: theirs } = duel.shares;
+      const [ahead, more, less] = duel.result === 'win' ? ['Licz', mine, theirs] : ['Bolek', theirs, mine];
+      assert.equal(words, `Po 30 ruchach walkę kończy sędzia: postaci ${ahead} zostało więcej HP (${percent(more)}% wobec ${percent(less)}%).`);
     }
-    assert.ok(told > 0);
+    assert.ok(judged > 0);
   });
 
   test('in a duel the heals fade from the 20th move on and are gone from the 70th (1498 A)', () => {

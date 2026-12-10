@@ -458,10 +458,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const drank = new Set();
   const dealt = Object.fromEntries(units.map((unit) => [unit.id, 0]));
   const taken = Object.fromEntries(units.map((unit) => [unit.id, 0]));
-  // What each unit's summons took of the foes' blows: a players' duel's
-  // judge counts it as if it hit the unit (1496 A, pvp-arena.js).
-  /** @type {Record<string, number>} */
-  const summonTook = {};
   let actions = 0;
   let lastActor = null;
   let streak = 0;
@@ -1392,7 +1388,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const amount = Math.max(1, Math.round(raw * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element])));
     decoy.hp = Math.max(0, decoy.hp - amount);
     dealt[actor.id] += amount;
-    summonTook[owner.id] = (summonTook[owner.id] ?? 0) + amount;
     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
     log(() => ({
       t,
@@ -2894,7 +2889,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // and what it lost of its own HP.
         dealt,
         taken,
-        summonTook,
         drunk,
         drinkers,
       };
