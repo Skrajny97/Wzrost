@@ -2072,6 +2072,10 @@
     "0.7.0": {
       "title": "Version 0.7.0",
       "body": "- The System Shop has five new outfits, one for each class, each for 800 System Points: Paladin's Armour (Cleric), Dragon Scale Armour (Warrior), Steppe Rider's Garb (Archer), Robe of the Deep (Mage) and Red Fox Cloak (Shadow). Your character wears the outfit on the portrait, on the march and in the saddle, at every evolution and in every skin tone.\n- The Core's slot in your gear has a new icon: a crystal Core.\n- An item's card says where a requirement comes from: “Due to its Tier, requires class level 120” and “Due to its item level, requires class or character level 229”."
+    },
+    "0.7.1": {
+      "title": "Version 0.7.1",
+      "body": "- The Midas Pond gives more gold from level 4 and much more from level 10. At level 20 it makes 2,100 gold an hour, over 50,000 a day.\n- In the Gold Portal, from stage 50 you get more gold for a win and for a clear: 4.5 times as much at stage 300 and 5.5 times as much at stage 500.\n- From character level 100 you get more gold from the fights and finds of your explorations: 1.25 times as much at level 200 and 1.5 times as much from level 300.\n- For a win on the higher floors of the Towers you get more gold, still much more than in the Gold Portal.\n- What the exploration brings now counts 48 sample explorations instead of 16 and shows how much XP an exploration usually gives, e.g. \"usually 10,300–13,800\". A single exploration can give a little more or a little less than the average."
     }
   }
 }

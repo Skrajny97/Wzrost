@@ -818,6 +818,11 @@
             "factor": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
           }
         },
+        "huntGold": {
+          "type": "array",
+          "description": "Więcej złota z wypraw na wyższych poziomach (autor 10.12.2026: „Ogólnie ekonomię na wyższych poziomach ogarnąć, żeby była trochę lżejsza, czyli i z wypraw dać trochę więcej złota”): mnożnik złota z walk i znalezisk wyprawy według poziomu postaci (na wyprawie drużyny każdego członka jego własny), na dokładkę do lateRewards. Punkty [poziom postaci, mnożnik] rosnąco po poziomie, między punktami liniowo, przed pierwszym ×1, za ostatnim jak w ostatnim; pusta lista albo brak pola to ×1. Tylko wyprawy (także szybkie i drużyny); Portale, Wieże, Labirynt i inne zajęcia liczą złoto wyprawy bez niego (expectedExploration).",
+          "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
+        },
         "xpBase": {
           "type": "number",
           "minimum": 0

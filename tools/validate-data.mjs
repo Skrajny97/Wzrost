@@ -648,8 +648,14 @@ function checkReferences(data) {
     if (effect.kind === 'production') {
       if (effect.resource !== 'gold' && !resources.has(effect.resource)) errors.push(`buildings.json: ${building.id} wytwarza nieznany zasób "${effect.resource}"`);
       if (!effect.storageHours) errors.push(`buildings.json: ${building.id} wytwarza zasób, ale nie ma storageHours`);
-    } else if (effect.resource || effect.storageHours) {
-      errors.push(`buildings.json: ${building.id} ma resource albo storageHours, choć niczego nie wytwarza`);
+      // Its own list (effectAt in camp.js): one amount for each level, up
+      // to the top in the Warownia, each more than the last.
+      const top = building.beyond?.maxLevel ?? building.maxLevel;
+      if (effect.levels && (effect.levels.length !== top || effect.levels.some((amount, i) => i > 0 && amount <= effect.levels[i - 1]))) {
+        errors.push(`buildings.json: effect.levels w ${building.id} muszą mieć po jednej ilości na poziom (${top}) i rosnąć`);
+      }
+    } else if (effect.resource || effect.storageHours || effect.levels) {
+      errors.push(`buildings.json: ${building.id} ma resource, storageHours albo levels, choć niczego nie wytwarza`);
     }
     for (const cost of building.costs) {
       if (cost.resource !== 'gold' && !resources.has(cost.resource)) {
@@ -748,6 +754,11 @@ function checkReferences(data) {
     if (curve.some(([level], i) => i > 0 && level <= curve[i - 1][0])) errors.push(`balance.json: ${name} musi rosnąć po poziomie klasy`);
     if (curve.some(([, factor]) => !(factor > 0))) errors.push(`balance.json: ${name} ma mnożnik, który nie jest większy od zera`);
   }
+  // The explorations' gold by the character's level (rewards.huntGold, the
+  // same kind of curve): by rising level, never less gold than without it.
+  const huntGold = data.balance.rewards.huntGold ?? [];
+  if (huntGold.some(([level], i) => i > 0 && level <= huntGold[i - 1][0])) errors.push('balance.json: rewards.huntGold musi rosnąć po poziomie postaci');
+  if (huntGold.some(([, factor]) => factor < 1)) errors.push('balance.json: rewards.huntGold nie może zmniejszać złota (mnożnik poniżej 1)');
   // The newest place by class level (newestStrength in combatant.js): its
   // points by rising class level, never easier than without it, and the
   // Drużyna's shares never below nothing.
@@ -2242,6 +2253,11 @@ function checkTowers(data) {
     if (power < was) errors.push(`towers.json: strength.points: siła nie może maleć (piętro ${floor})`);
   });
   if (data.towers.levelCap < data.towers.firstFloorLevel) errors.push(`towers.json: levelCap ${data.towers.levelCap} niższy niż firstFloorLevel ${data.towers.firstFloorLevel}`);
+  // More gold by the floor's level (loot.goldCurve, classLevelFactor): by
+  // rising level, never less than without it.
+  const goldCurve = data.towers.loot.goldCurve ?? [];
+  if (goldCurve.some(([level], index) => index > 0 && level <= goldCurve[index - 1][0])) errors.push('towers.json: loot.goldCurve musi rosnąć po poziomie piętra');
+  if (goldCurve.some(([, factor]) => factor < 1)) errors.push('towers.json: loot.goldCurve nie może zmniejszać złota (mnożnik poniżej 1)');
   // Floor 1 is the level the towers open at, so the first floor is open
   // to every character that may enter (0.2.11).
   const unlock = data.unlocks.find((one) => one.id === 'towers');
@@ -2292,7 +2308,8 @@ function checkTowers(data) {
 // its own and pays what it says: gold alone, or a camp resource that
 // exists, or parts that exist, by stage (parts: the first from stage 1,
 // each next from a higher one, 1451 A), or materials, from where (from) and
-// how many at least (piecesEvery, 1452 A) only of a portal of materials.
+// how many at least (piecesEvery, 1452 A) only of a portal of materials;
+// and more loot by stage (lootCurve), never less.
 function checkPortals(data) {
   const errors = [];
   const resources = new Set(data.resources.map((resource) => resource.id));
@@ -2307,6 +2324,11 @@ function checkPortals(data) {
     if (steps.length > 0 && (steps[0].from !== 1 || steps.some((step, index) => index > 0 && step.from <= steps[index - 1].from))) errors.push(`portals.json: portal ${portal.id}: pierwsza część od stopnia 1, każda następna od wyższego`);
     if (portal.from !== undefined && portal.loot !== 'material') errors.push(`portals.json: portal ${portal.id}: from tylko w portalu materiałów`);
     if (portal.piecesEvery !== undefined && portal.loot !== 'material') errors.push(`portals.json: portal ${portal.id}: piecesEvery tylko w portalu materiałów`);
+    // A curve of more loot by stage (lootCurve, classLevelFactor): by
+    // rising stage, never less than a stage's worth.
+    const curve = portal.lootCurve ?? [];
+    if (curve.some(([stage], index) => index > 0 && stage <= curve[index - 1][0])) errors.push(`portals.json: portal ${portal.id}: lootCurve musi rosnąć po stopniu`);
+    if (curve.some(([, factor]) => factor < 1)) errors.push(`portals.json: portal ${portal.id}: lootCurve nie może zmniejszać łupu (mnożnik poniżej 1)`);
   }
   return errors;
 }

@@ -20,7 +20,7 @@
   },
   "midas-lake": {
     "name": "Midas Pond",
-    "description": "A quiet pond with gold lying on its bed. A prospector's pan sifts it from the silt by itself: not much, but without pause.",
+    "description": "A quiet pond with gold lying on its bed. A prospector's pan sifts it from the silt by itself, without pause, and the higher the level, the more.",
     "beyond": { "hint": "In the Stronghold you can upgrade it to level 20." },
     "effect": { "text": "Pans {value} gold per hour, store holds {hours} of output" }
   },

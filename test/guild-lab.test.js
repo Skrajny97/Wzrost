@@ -529,7 +529,9 @@ describe('the Laboratorium Gildii through the API, the board on', () => {
     // A full store of the Tartak at its 10th: 60 an hour for 20 hours.
     assert.deepEqual(wood.data.collected, { resource: 'wood', amount: 1320 });
     const gold = await as('druh', 'POST', '/api/camp/collect', { buildingId: 'midas-lake' });
-    assert.deepEqual(gold.data.collected, { resource: 'gold', amount: 1600 });
+    // And of the Staw Midasa at its 10th, without the Gospodarka: 130 an
+    // hour for 20 hours (since 10.12.2026).
+    assert.deepEqual(gold.data.collected, { resource: 'gold', amount: 2600 });
   });
 
   test('a member who leaves sets out and works without the technologies', async () => {

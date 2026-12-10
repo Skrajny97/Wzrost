@@ -3384,6 +3384,32 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Więcej złota na wyższych poziomach (10.12.2026, od 0.7.1)
+
+Autor: „Trzeba zwiększyć ilość złota ze Stawu Midasa generowane na poziom rozbudowy, ze szczególnym wzrostem od 10 lvla w górę. Niech generuje chociaż 50 tysięcy dziennie na maksymalnym poziomie” oraz „Trzeba też zwiększyć mocno wzrosty z Portali, bo jak gwiazdka u Zaklinaczki kosztuje na próbę kilka milionów złota to musi być szansa zdobycia tego złota gdziekolwiek Ogólnie ekonomię na wyższych poziomach ogarnąć, żeby była trochę lżejsza, czyli i z wypraw dać trochę więcej złota.”
+
+1. **Staw Midasa.** Złoto na godzinę idzie z listy, osobno dla każdego poziomu (`effect.levels` w `data/buildings.json`, `effectAt` w `src/engine/camp.js`). Poziomy 1–3 dają jak dotąd 8, 16 i 24, a poziomy 4–9 od 34 do 100. Od 10. poziomu każdy następny daje około 1,32 raza tyle co poprzedni: 130 na 10., 525 na 15. i 2100 na 20. poziomie, czyli 50 400 złota dziennie. Magazyn jak dotąd mieści 2 godziny produkcji na każdy poziom, więc na 20. poziomie 40 godzin. Koszty i czas rozbudowy się nie zmieniają. Opis Stawu nie mówi już „niewiele”. Kwestia narratora we wprowadzeniu („niewiele, ale bez przerwy”) zostaje, bo na początku gry nadal jest prawdziwa.
+2. **Wyprawy.** Od 100. poziomu postaci wyprawa daje więcej złota z walk i ze znalezisk (`rewards.huntGold` w `data/balance.json`). Do 100. poziomu daje tyle co dotąd, potem coraz więcej, aż do 1,5 raza tyle na 300. poziomie i wyżej. W drużynie każdy liczy swój poziom. Tak samo liczy oszacowanie „Co przyniesie wyprawa”. XP, przedmioty i materiały się nie zmieniają. Złoto liczone z przeciętnej wyprawy (Labirynt, Podbój, karty) zostaje bez tej premii.
+3. **Portal Złota.** Od 50. stopnia płaci więcej złota (`lootCurve` w `data/portals.json`). Do 50. stopnia płaci tyle co dotąd, na 300. stopniu 4,5 raza tyle, a na 500. stopniu 5,5 raza tyle, a pomiędzy rośnie równo. Tak samo za wygraną i za czyszczenie. Pozostałe portale się nie zmieniają. „Jak to działa?” Portali mówi o tym w jednym zdaniu.
+4. **Wieże.** Zasada z 0.2.7, że Wieże płacą o wiele więcej niż Portale, zostaje. Wygrana w Wieży dostaje tę samą krzywą według poziomu piętra (`loot.goldCurve` w `data/towers.json`), więc nadal daje ponad dwa razy więcej złota niż czyszczenie stopnia Portalu Złota tego samego poziomu.
+5. **Ile to daje.** Złoto dziennie aktywnego gracza, przed i po zmianie. Model: wyprawy 16 godzin na dobę, 5 czyszczeń Portalu Złota na stopniu jego poziomu, Staw na 10. poziomie przy 50. poziomie postaci i na 20. od 100. poziomu.
+   - 50. poziom: 18 919 → 20 119.
+   - 100. poziom: 34 906 → 84 891.
+   - 200. poziom: 66 002 → 146 840.
+   - 300. poziom: 60 378 → 181 562.
+   - 500. poziom: 96 025 → 291 508.
+
+   Przeciętna próba gwiazdki u Zaklinaczki na boskim przedmiocie swojego poziomu kosztowała na poziomach 300–500 około 13–14 dni takiego złota, a teraz około 4,5 dnia. Najdroższa, piąta gwiazdka kosztuje około 7 dni zamiast 21.
+6. **Sprawdzenie.** Testy: `test/fortress.test.js` (Staw), `test/engine.test.js` (wyprawy), `test/portals.test.js`, `test/towers.test.js` i `test/guild-lab.test.js`. `tools/validate-data.mjs` sprawdza, że lista Stawu i krzywe rosną i nigdy nie zmniejszają złota.
+
+## Zakres XP w „Co przyniesie wyprawa” (10.12.2026, od 0.7.1)
+
+Autor zgłosił, że wyprawa po „Przewiń” dała mniej XP, niż obiecywało „Co przyniesie wyprawa”. To nie jest błąd. Przewiń daje ten sam raport co wyprawa, która skończyła się sama: na 20 sprawdzonych wyprawach walki i XP były te same. Pojedyncza wyprawa różni się od średniej o kilkanaście procent w górę albo w dół, bo losuje walki i znaleziska. Do tego średnia z 16 próbnych wypraw sama potrafiła wyjść do 9% za wysoko.
+
+1. **Więcej próbnych wypraw.** Oszacowanie liczy 48 próbnych wypraw zamiast 16 (`YIELD_SAMPLES` w `src/server/hunts.js`), więc średnia jest pewniejsza. Serwer liczy je w najwyżej około 0,15 s.
+2. **Zakres.** Obok średniego XP stoi zakres, np. „zwykle 10 300–13 800”: od dziesiątej do dziewięćdziesiątej części próbnych wypraw (`xpRange` w `src/engine/hunt-yield.js`), z premią Kultywacji jak średnia.
+3. **Pełne HP.** Nagłówek mówi „średnio, przy 4 h i pełnym HP”, bo próbne wyprawy wyruszają z pełnym HP.
+
 ## Pięć nowych skórek (1593–1627, 10.12.2026, od 0.7.0)
 
 Autor przyjął portrety (1593–1604), jeźdźców (1606–1615) i chody (1618–1627) pięciu nowych skórek, po jednej dla każdej klasy. Dwa chody poszły do poprawki: 1623 (kobieta w Stroju Jeźdźca Stepów, włosy) i 1625 (kobieta w Szacie Głębin, twarz i sztywne włosy). W ich miejsce autor przyjął 1643 w wersji 2 i, po odrzuceniu 1644, 1645 w wersji 2. Skórki wchodzą do gry z 0.7.0, z pełną grafiką: portretami, jeźdźcami, chodami i odcieniami skóry.

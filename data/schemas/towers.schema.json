@@ -91,6 +91,11 @@
       "required": ["goldMultiplier", "materials", "items", "floorItems", "goods"],
       "properties": {
         "goldMultiplier": { "type": "number", "exclusiveMinimum": 0, "description": "Wygrana płaci złotem tyle, ile średnio cała wyprawa rewardMinutes minut na poziomie piętra, razy tyle." },
+        "goldCurve": {
+          "type": "array",
+          "description": "Ile razy więcej złota płaci wygrana według poziomu piętra: punkty [poziom, mnożnik] rosnąco po poziomie, między punktami po prostej, przed pierwszym razy 1, za ostatnim jak w nim. Od 10.12.2026 ta sama krzywa co lootCurve Portalu Złota (portals.json), bo Portal Złota płaci na wyższych stopniach kilka razy więcej, a wygrana w Wieży ma dalej płacić o wiele więcej niż jego czyszczenie (0.2.7, autor: „zmodyfikować Wieże by dawały więcej niż Portale, o wiele więcej”). Bez tego pola razy 1.",
+          "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
+        },
         "materials": {
           "type": "object",
           "additionalProperties": false,

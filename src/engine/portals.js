@@ -23,7 +23,7 @@
 // Nothing else comes out of a portal (no XP, items or quests), so an entry
 // may come during an exploration. Pure: the seed is the server's.
 
-import { combatantView, playerCombatant } from './combatant.js';
+import { classLevelFactor, combatantView, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionCombatant } from './companions.js';
 import { materialsText, raisedOdds, raisedRarity, rarityUpChances } from './crafting.js';
@@ -34,7 +34,7 @@ import { weekFactor, weekFighter } from './weeks.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, minLevel: number, maxLevel: number, encounters: { monsters: string[], weight?: number }[] } & Record<string, any>} Area An inner region (data/areas.json). */
-/** @typedef {{ id: string, name: string, loot: 'gold' | 'resource' | 'material' | 'part', resource?: string, parts?: { from: number, part: string }[], from?: 'place' | 'land', piecesEvery?: number } & Record<string, any>} Portal A portal of data/portals.json. */
+/** @typedef {{ id: string, name: string, loot: 'gold' | 'resource' | 'material' | 'part', resource?: string, parts?: { from: number, part: string }[], from?: 'place' | 'land', piecesEvery?: number, lootCurve?: number[][] } & Record<string, any>} Portal A portal of data/portals.json. */
 /** @typedef {{ gold: number, resources: Record<string, number>, materials: Record<string, number>, parts: Record<string, number> }} Loot */
 /** @typedef {import('./rng.js').Rng} Rng */
 
@@ -98,7 +98,12 @@ export const portalExpected = (stage, content, classLevel = 0) =>
 // an exploration leave fewer than one and a half pieces of materials on
 // every stage, so it paid one on each of them, from 1 to 500, and with 100
 // it pays two from stage 100, three from 200, up to six on stage 500.
-// `classLevel` as in portalExpected.
+// With lootCurve (the Portal Złota since 10.12.2026; the author: „Trzeba
+// też zwiększyć mocno wzrosty z Portali, bo jak gwiazdka u Zaklinaczki
+// kosztuje na próbę kilka milionów złota to musi być szansa zdobycia tego
+// złota gdziekolwiek”) so many times its part as the curve gives on the
+// stage (classLevelFactor: ×1 before its first point), the win and the
+// sweep alike. `classLevel` as in portalExpected.
 /**
  * @param {Portal} portal
  * @param {number} stage
@@ -111,7 +116,7 @@ export function portalAmount(portal, stage, first, content, classLevel = 0) {
   const expected = portalExpected(stage, content, classLevel);
   const value = { gold: expected.gold, resource: expected.resources, material: expected.materials, part: expected.parts }[portal.loot];
   const least = 1 + (portal.piecesEvery ? Math.floor(stage / portal.piecesEvery) : 0);
-  return Math.max(least, Math.round(value * (first ? content.portals.firstWinMultiplier : 1)));
+  return Math.max(least, Math.round(value * classLevelFactor(stage, portal.lootCurve) * (first ? content.portals.firstWinMultiplier : 1)));
 }
 
 // The part a Portal Części pays on `stage`, as the rarity its pieces start

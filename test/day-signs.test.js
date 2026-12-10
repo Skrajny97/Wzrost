@@ -99,6 +99,9 @@ describe('Co przyniesie wyprawa (engine)', () => {
     assert.ok(found.trips > 0 && found.trips <= 8);
     assert.ok(found.xp > 0 && found.gold > 0, JSON.stringify(found));
     assert.equal(found.classXp, found.xp);
+    // The usual span of one exploration's XP, around the average (#244).
+    const [low, high] = found.xpRange;
+    assert.ok(low > 0 && low <= found.xp && found.xp <= high, JSON.stringify(found.xpRange));
     assert.deepEqual(huntYield(input, { seed: 'plon', samples: 8 }, content), found);
     const materials = Object.values(found.materials);
     assert.ok(materials.length > 0 && materials.every((share) => share > 0), JSON.stringify(found.materials));
@@ -107,6 +110,7 @@ describe('Co przyniesie wyprawa (engine)', () => {
     const more = huntYield(input, { seed: 'plon', samples: 8, xpShare: 0.1, classXpShare: 0.5 }, content);
     assert.equal(more.gold, found.gold);
     assert.ok(Math.abs(more.xp - found.xp * 1.1) <= 1, `${found.xp} → ${more.xp}`);
+    assert.ok(more.xpRange.every((one, index) => Math.abs(one - found.xpRange[index] * 1.1) <= 1), `${found.xpRange} → ${more.xpRange}`);
     assert.ok(Math.abs(more.classXp - found.xp * 1.5) <= 1, `${found.xp} → ${more.classXp}`);
     // Under the Znak dnia, more gold.
     assert.ok(huntYield({ ...input, sign: 0.3 }, { seed: 'plon', samples: 8 }, content).gold > found.gold);
@@ -172,6 +176,7 @@ describe('Znak dnia and „Co przyniesie wyprawa” through the API', () => {
     assert.equal(answer.data.minutes, 15);
     const found = answer.data.yield;
     assert.ok(found.xp > 0 && found.gold > 0 && found.classXp === found.xp, JSON.stringify(found));
+    assert.ok(found.xpRange[0] <= found.xp && found.xp <= found.xpRange[1], JSON.stringify(found.xpRange));
     assert.ok(found.materials.length > 0 && found.materials.length <= 8);
     for (const material of found.materials) {
       assert.ok(content.materials.some((one) => one.id === material.materialId), material.materialId);

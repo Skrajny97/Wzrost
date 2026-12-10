@@ -23,7 +23,7 @@
 // easy for it, the elite and the champion it has not met yet come far more
 // often, until it meets them (rareCatchUp).
 
-import { challengeAt, challengeMode, combatantView, exploreStrength, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
+import { challengeAt, challengeMode, classLevelFactor, combatantView, exploreStrength, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { areaLand, cardBonusLine, cardDrop, cardDropText, cardFrom, lowerLandCards, PACK, packDropText } from './cards.js';
 import { mealEffects, mealLine } from './cooking.js';
@@ -154,7 +154,8 @@ function lateChests(outcomes, late) {
 // apart (salvageYield). The Portale pay a part of it (portals.js) and the
 // Wieże their gold (towers.js). `classLevel`: the class level of the
 // character it pays, from the late class levels on a part of it
-// (lateRewards); 0 pays it whole.
+// (lateRewards); 0 pays it whole. Without the explorations' own more gold
+// of the higher levels (rewards.huntGold), which only they pay.
 /**
  * @param {Area} area
  * @param {number} level
@@ -1121,6 +1122,12 @@ export function simulateHunt(
   // its chests among the finds: the rest of their chance finds nothing. On
   // a trip each member's own class level, as its own loot.
   const late = lateRewards(character.classLevel ?? 0, content);
+  // On the higher levels more gold from the fights and the finds
+  // (rewards.huntGold, by the character's level: the author, 10.12.2026,
+  // „Ogólnie ekonomię na wyższych poziomach ogarnąć, żeby była trochę
+  // lżejsza, czyli i z wypraw dać trochę więcej złota”); on a trip each
+  // member's own, as its own loot.
+  const huntGold = classLevelFactor(character.level, rewards.huntGold);
   const outcomes = lateChests(
     raisedOutcome(
       Object.entries(rewards.findOutcomes).filter(([kind]) => !(first && kind === 'chest')),
@@ -1148,7 +1155,7 @@ export function simulateHunt(
       const findLevel = areaLevel(area, lootRng, content);
       const outcome = lootRng.weighted(outcomes, ([, weight]) => weight)[0];
       if (outcome === 'gold') {
-        const amount = Math.max(1, Math.round(rewards.findGoldPerLevel * findLevel * lootRng.float(0.5, 1.5) * blessedBy('gold', fights.length) * seatGold * cardsGold * mealGold * hardGold * late * signShare));
+        const amount = Math.max(1, Math.round(rewards.findGoldPerLevel * findLevel * lootRng.float(0.5, 1.5) * blessedBy('gold', fights.length) * seatGold * cardsGold * mealGold * hardGold * late * huntGold * signShare));
         gold += amount;
         entries.push({ t: event.t, type: 'find', find: 'gold', text: say(texts, 'findGold', step, { gold: amount }) });
       } else if (outcome === 'chest') {
@@ -1283,7 +1290,7 @@ export function simulateHunt(
         fightXp +=
           monsterXp(monster, enemy.level, content) * enemy.groupFactor * lowLevelMultiplier(reached.level, enemy.level, content);
         const rank = monster.champion ? rewards.championGoldMultiplier : monster.elite ? rewards.eliteGoldMultiplier : 1;
-        const goldFactor = rank * enemy.groupFactor * share * (1 + pace.lengthBonus) * blessedBy('gold', fights.length - 1) * seatGold * cardsGold * mealGold * hardGold * weekGold * late * bannerShare * signShare;
+        const goldFactor = rank * enemy.groupFactor * share * (1 + pace.lengthBonus) * blessedBy('gold', fights.length - 1) * seatGold * cardsGold * mealGold * hardGold * weekGold * late * huntGold * bannerShare * signShare;
         fightGold += rewards.goldPerLevel * enemy.level * monster.reward.gold * lootRng.float(0.5, 1.5) * goldFactor;
         const weight = enemy.groupFactor * share * (encounter.tough ? rewards.toughDropMultiplier : 1) * moreMaterials * late * bannerShare * signShare;
         summary.materials = addCounts(summary.materials, materialDrops(enemy.monsterId, enemy.level, weight, lootRng, content, null, seat?.materials ?? 0));

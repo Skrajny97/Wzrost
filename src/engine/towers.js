@@ -18,7 +18,7 @@
 // open.perMonth more with each month (towerOpenFloors, 1396 A).
 // Pure: the seed of a fight and the moment of an entry are the server's.
 
-import { combatantView, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
+import { classLevelFactor, combatantView, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionAt, companionCombatant, companionForm, trackerMaterials } from './companions.js';
 import { addCounts, materialDrops, materialsText, stackKey, trophiesAt } from './crafting.js';
@@ -357,9 +357,12 @@ export const towerPlace = (level, content) => portalArea(level, content);
 // The gold a win on floor `floor` pays: what a whole exploration of
 // rewardMinutes brings on average at the floor's level, in the place of
 // that level, loot.goldMultiplier times (the author: "zmodyfikować Wieże by
-// dawały więcej niż Portale, o wiele więcej"); for a character of class
-// level `classLevel`, a part of it from the late class levels on
-// (lateRewards in expectedExploration), 0 for all of it.
+// dawały więcej niż Portale, o wiele więcej"), and since 10.12.2026 as
+// many times more as loot.goldCurve gives at the floor's level (the same
+// curve as the Portal Złota's lootCurve, so a win stays far above its
+// sweep); for a character of class level `classLevel`, a part of it from
+// the late class levels on (lateRewards in expectedExploration), 0 for all
+// of it.
 /**
  * @param {number} floor
  * @param {Content} content
@@ -369,7 +372,7 @@ export const towerPlace = (level, content) => portalArea(level, content);
 export function towerGold(floor, content, classLevel = 0) {
   const { rewardMinutes, loot } = content.towers;
   const level = towerLevel(floor, content);
-  return Math.round(expectedExploration(towerPlace(level, content), level, rewardMinutes, content, classLevel).gold * loot.goldMultiplier);
+  return Math.round(expectedExploration(towerPlace(level, content), level, rewardMinutes, content, classLevel).gold * loot.goldMultiplier * classLevelFactor(level, loot.goldCurve));
 }
 
 // The step of a table by the floor (loot.materials.rarities, loot.items):
