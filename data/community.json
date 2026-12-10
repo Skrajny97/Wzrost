@@ -122,7 +122,7 @@
       "weekly": 300,
       "hour": 20,
       "linkMinutes": 30,
-      "channel": "losowanie",
+      "channel": "losowani",
       "timePointForms": ["Punkt Czasu", "Punkty Czasu", "Punktów Czasu"],
       "texts": {
         "post": "🎲 **Codzienne losowanie**\nZa wygraną zgarniesz **{points}** w Insight. Kliknij „Biorę udział”, a System wylosuje zwycięzcę o {time} ({relative}).\nNagroda trafi do postaci, którą grasz na swoim koncie. Za pierwszym razem połączysz jeszcze konto Discord z kontem w grze.",

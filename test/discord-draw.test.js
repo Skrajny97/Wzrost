@@ -56,7 +56,7 @@ const mock = createServer((request, response) => {
       return send(200, [
         { id: '200000000000000001', type: 0, name: 'ogólny', position: 0 },
         { id: '200000000000000003', type: 2, name: 'losowanie-głos', position: 1 },
-        { id: CHANNEL, type: 0, name: '🎲-losowanie', position: 2 },
+        { id: CHANNEL, type: 0, name: '🎁 | losowania', position: 2 },
       ]);
     }
     const posted = /^\/api\/v10\/channels\/(\d+)\/messages$/.exec(path);
@@ -156,7 +156,8 @@ describe('the draw on the game\'s Discord server', () => {
 
   test('the bot posts the day\'s draw once, a click links the account and takes part, and at 20:00 the winner gets 60 Punktów Czasu', async () => {
     await cron(MONDAY);
-    // The bot found the channel whose name has "losowanie" in it.
+    // The bot found the text channel whose name has "losowani" in it (the
+    // server's "🎁 | losowania"), not the voice channel before it.
     assert.equal(discord.messages.length, 1);
     const [post] = discord.messages;
     assert.equal(post.channel, CHANNEL);

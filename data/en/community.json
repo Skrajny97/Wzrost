@@ -94,7 +94,7 @@
       "join": "Join the Discord server"
     },
     "draw": {
-      "channel": "losowanie",
+      "channel": "losowani",
       "timePointForms": ["Time Point", "Time Points", "Time Points"],
       "texts": {
         "post": "🎲 **Daily draw**\nThe winner gets **{points}** in Insight. Click “Join” and the System draws the winner at {time} ({relative}).\nThe prize goes to the character you play on your account. The first time, you'll also link your Discord account to your game account.",
