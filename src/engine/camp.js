@@ -301,6 +301,23 @@ export function restBonus(stored, since, now, content) {
   return { bonus: bonus(since), change: { at: Math.max(...ended), bonus: bonus(now) } };
 }
 
+// A building's effect at `level` (1 and up): its own list, level by level
+// (`levels`, the last one past it), or its base and `perLevel` for each
+// level; for a production building, what it makes in an hour. The Staw
+// Midasa has a list (the author, 10.12.2026: „Trzeba zwiększyć ilość złota
+// ze Stawu Midasa generowane na poziom rozbudowy, ze szczególnym wzrostem
+// od 10 lvla w górę. Niech generuje chociaż 50 tysięcy dziennie na
+// maksymalnym poziomie”).
+/**
+ * @param {Record<string, any>} effect
+ * @param {number} level
+ * @returns {number}
+ */
+export function effectAt(effect, level) {
+  if (!effect.levels) return (effect.base ?? 0) + effect.perLevel * level;
+  return level < 1 ? 0 : effect.levels[Math.min(level, effect.levels.length) - 1];
+}
+
 // The effect of a building at a level, as the page shows it: "o 20%", or
 // for a production building "6 drewna na godzinę… na 1 h".
 /**
@@ -313,7 +330,7 @@ export function effectText(building, level, content) {
   const { effect } = building;
   // The Strażnica gives only its first effect below `fromLevel`.
   if (effect.fromLevel && level < effect.fromLevel) return effect.startText;
-  const value = (effect.base ?? 0) + effect.perLevel * level;
+  const value = effectAt(effect, level);
   const text = effect.text
     .replace('{value}', shownValue(value, effect.unit, content))
     .replace('{hours}', `${effect.storageHours * level}\u00a0h`)
@@ -357,9 +374,9 @@ const HOUR = 3600000;
 
 // A production building's store at `now`. It fills from `since` (the end of
 // the last upgrade, or what the last collection left), `perLevel` an hour for
-// each level, up to `storageHours` hours of it for each level; a full store
-// stops production. An upgrade in progress keeps `since` at its end, so the
-// building does not produce until then.
+// each level (or its own list's, effectAt), up to `storageHours` hours of it
+// for each level; a full store stops production. An upgrade in progress
+// keeps `since` at its end, so the building does not produce until then.
 /**
  * @param {Building} building
  * @param {Stored | null | undefined} stored
@@ -368,7 +385,7 @@ const HOUR = 3600000;
  */
 export function production(building, stored, now) {
   if (building.effect.kind !== 'production' || !stored) return null;
-  const perHour = building.effect.perLevel * stored.level;
+  const perHour = effectAt(building.effect, stored.level);
   const capacity = perHour * building.effect.storageHours * stored.level;
   const since = stored.collectedAt ?? stored.endsAt;
   const amount = Math.floor(Math.min(capacity, (Math.max(0, now - since) / HOUR) * perHour));

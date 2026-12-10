@@ -138,6 +138,29 @@ describe('the Portale Systemu', () => {
     assert.ok(portalAmount(portal('gold'), 60, false, content) > portalAmount(portal('gold'), 20, false, content));
   });
 
+  // The author, 10.12.2026: „Trzeba też zwiększyć mocno wzrosty z Portali,
+  // bo jak gwiazdka u Zaklinaczki kosztuje na próbę kilka milionów złota to
+  // musi być szansa zdobycia tego złota gdziekolwiek”.
+  test('the Portal Złota pays more on the higher stages: as before up to stage 50, 4.5 times as much on 300 and 5.5 times on 500, straight between; the other portals as they were', () => {
+    const gold = portal('gold');
+    assert.deepEqual(gold.lootCurve, [[50, 1], [300, 4.5], [500, 5.5]]);
+    const plain = { ...gold, lootCurve: undefined };
+    for (const [stage, times] of [[1, 1], [30, 1], [50, 1], [175, 2.75], [300, 4.5], [400, 5], [500, 5.5]]) {
+      // The win and the sweep alike, and what a sweep pays is what the page shows.
+      for (const first of [false, true]) {
+        assert.equal(portalAmount(gold, stage, first, content), Math.round(portalExpected(stage, content).gold * times * (first ? rules.firstWinMultiplier : 1)), `stage ${stage}`);
+      }
+      assert.equal(portalSweep('gold', stage, 'curve', content).gold, portalAmount(gold, stage, false, content), `stage ${stage}`);
+    }
+    // Up to stage 50 just as before, from there on more, never less.
+    for (let stage = 1; stage <= rules.maxStage; stage++) {
+      const [now, before] = [portalAmount(gold, stage, false, content), portalAmount(plain, stage, false, content)];
+      if (stage <= 50) assert.equal(now, before, `stage ${stage}`);
+      else assert.ok(now > before, `stage ${stage}`);
+    }
+    assert.ok(rules.portals.filter((one) => one.id !== 'gold').every((one) => one.lootCurve === undefined));
+  });
+
   test('the Portal Materiałów pays materials of the ordinary creatures of the places of the stage\'s land, the Portal Części its parts, now and then rarer', () => {
     const stage = 60;
     const places = portalPlaces(portal('materials'), stage, content);

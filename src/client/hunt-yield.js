@@ -79,6 +79,9 @@ export function yieldBox() {
         'li',
         {},
         h('b', { text: t('ok. {xp} XP', { xp: formatNumber(found.xp) }) }),
+        // How far one exploration usually goes from the average (#244).
+        found.xpRange?.[1] > found.xpRange?.[0] &&
+          h('small', { class: 'hunt-yield-range', text: t('zwykle {low}–{high}', { low: formatNumber(found.xpRange[0]), high: formatNumber(found.xpRange[1]) }) }),
         h(
           'small',
           {
@@ -126,7 +129,7 @@ export function yieldBox() {
   function show({ place, minutes, query, build }) {
     const key = `${build}|${place.id}|${minutes}|${query}`;
     wanted = key;
-    note.textContent = t('średnio, przy {time}', { time: formatMinutes(minutes) });
+    note.textContent = t('średnio, przy {time} i pełnym HP', { time: formatMinutes(minutes) });
     const known = answers.get(key);
     clearTimeout(timer);
     if (known && !(known instanceof Promise)) {

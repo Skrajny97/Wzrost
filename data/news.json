@@ -2595,6 +2595,11 @@
       "id": "0.7.0",
       "title": "Wersja 0.7.0",
       "body": "- W Sklepie Systemu jest pięć nowych skórek, po jednej dla każdej klasy, każda za 800 Punktów Systemu: Zbroja Paladyna (Kleryk), Zbroja Smoczej Łuski (Wojownik), Strój Jeźdźca Stepów (Łucznik), Szata Głębin (Mag) i Płaszcz Rudego Lisa (Cień). Twoja postać nosi skórkę na portrecie, w marszu i w siodle, przy każdej ewolucji i w każdym odcieniu skóry.\n- Pole Rdzenia w ekwipunku ma nową ikonę: kryształowy Rdzeń.\n- Karta przedmiotu mówi, skąd bierze się wymaganie: „Ze względu na Tier wymaga: 120. poziom klasy” i „Ze względu na poziom przedmiotu wymaga: 229. poziom klasy lub postaci”."
+    },
+    {
+      "id": "0.7.1",
+      "title": "Wersja 0.7.1",
+      "body": "- Staw Midasa daje więcej złota od 4. poziomu, a od 10. poziomu dużo więcej. Na 20. poziomie to 2100 złota na godzinę, czyli ponad 50 tysięcy dziennie.\n- W Portalu Złota od 50. stopnia zgarniesz więcej złota za wygraną i za czyszczenie: na 300. stopniu 4,5 raza tyle co dotąd, a na 500. stopniu 5,5 raza tyle.\n- Od 100. poziomu postaci zgarniesz z wypraw więcej złota z walk i znalezisk: na 200. poziomie 1,25 raza tyle, a od 300. poziomu 1,5 raza tyle.\n- Za wygraną na wyższych piętrach Wież zgarniesz więcej złota, nadal o wiele więcej niż w Portalu Złota.\n- „Co przyniesie wyprawa” liczy teraz 48 próbnych wypraw zamiast 16 i pokazuje, ile XP wyprawa daje zwykle, np. „zwykle 10 300–13 800”. Pojedyncza wyprawa może dać trochę więcej albo trochę mniej niż średnia."
     }
   ]
 }

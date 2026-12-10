@@ -413,9 +413,11 @@ export async function huntOptions(context) {
 }
 
 // The sample explorations of „Co przyniesie wyprawa” (huntYieldView): as
-// many as keep its averages steady and the answer quick, and the most
+// many as keep its averages steady and the answer quick (48 since
+// 10.12.2026: with 16 the average of one place and length came out up to a
+// tenth too high or too low, by the luck of its few samples), and the most
 // materials it names, the most frequent first.
-const YIELD_SAMPLES = 16;
+const YIELD_SAMPLES = 48;
 const YIELD_MATERIALS = 8;
 
 // The meal's bonus on an exploration of `minutes` for „Co przyniesie
@@ -524,6 +526,7 @@ export async function huntYieldView(context) {
     minutes,
     yield: found && {
       xp: found.xp,
+      xpRange: found.xpRange,
       classXp: found.classXp,
       gold: found.gold,
       resources: found.resources,

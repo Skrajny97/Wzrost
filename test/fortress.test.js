@@ -26,6 +26,7 @@ import {
   greenhouseStore,
   herbsPerHour,
   leavingRack,
+  production,
   questPeriod,
   rollUpgrade,
   scoutChances,
@@ -947,11 +948,38 @@ describe('the resource buildings past level 10 in the Warownia (618)', () => {
         for (const resource of ['wood', 'stone', 'iron-ore']) assert.equal(cost[resource], top[resource], `${id} ${level} ${resource}`);
         assert.equal(upgradeMinutes(building, level), Math.round(upgradeMinutes(building, 10) * 1.1 ** (level - 10)), `${id} ${level} minutes`);
       }
-      // Twice as much at 20 as at 10.
-      assert.equal(building.effect.perLevel * 20, 2 * building.effect.perLevel * 10);
+    }
+    // The same more a level, twice as much at 20 as at 10, but for the Staw
+    // Midasa, steeper from level 10 (the next test).
+    const perHour = (building, level) => production(building, { level, startedAt: 0, endsAt: 0, collectedAt: 0 }, 0).perHour;
+    for (const id of ['sawmill', 'quarry', 'mine']) {
+      const building = content.buildingsById[id];
+      assert.equal(perHour(building, 20), 2 * perHour(building, 10), id);
+      assert.equal(perHour(building, 15) - perHour(building, 14), building.effect.perLevel, id);
     }
     // Every other building keeps its own top.
     assert.ok(content.buildings.filter((one) => one.beyond).every((one) => RESOURCE.includes(one.id)));
+  });
+
+  // The author, 10.12.2026: „Trzeba zwiększyć ilość złota ze Stawu Midasa
+  // generowane na poziom rozbudowy, ze szczególnym wzrostem od 10 lvla w
+  // górę. Niech generuje chociaż 50 tysięcy dziennie na maksymalnym
+  // poziomie”.
+  test('the Staw Midasa: no level less than 8 gold an hour a level as before, the first three as they were, much more from level 10, at least 50 000 a day at 20', () => {
+    const lake = content.buildingsById['midas-lake'];
+    const store = (level) => production(lake, { level, startedAt: 0, endsAt: 0, collectedAt: 0 }, 0);
+    const perHour = (level) => store(level).perHour;
+    assert.deepEqual([1, 2, 3].map(perHour), [8, 16, 24]);
+    for (let level = 1; level <= lake.beyond.maxLevel; level++) {
+      assert.ok(perHour(level) >= 8 * level, `level ${level}`);
+      // The store holds 2 hours of it for each level, as ever.
+      assert.equal(store(level).capacity, perHour(level) * 2 * level, `level ${level}`);
+      if (level > 1) assert.ok(perHour(level) - perHour(level - 1) >= perHour(level - 1) - (perHour(level - 2) || 0), `level ${level} grows no slower`);
+    }
+    assert.ok(perHour(10) / 80 > 1.5 && perHour(20) / 160 > 10);
+    assert.ok(perHour(lake.beyond.maxLevel) * 24 >= 50000);
+    // The page says it as it is.
+    assert.equal(effectText(lake, 20, content), 'Odsącza 2100 złota na godzinę, magazyn na 40 h produkcji');
   });
 
   test('the top is 20 only once the Warownia stands', () => {

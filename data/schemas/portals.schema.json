@@ -46,6 +46,11 @@
           },
           "from": { "enum": ["place", "land"], "description": "Portal materiałów: skąd sztuki, land – z miejsc całej krainy stopnia (każde tak samo często), place – z samego miejsca stopnia (bez from)." },
           "piecesEvery": { "type": "integer", "minimum": 1, "description": "Portal materiałów: co najmniej 1 sztuka i jedna więcej na każde pełne piecesEvery stopni (1452 A, 3.12.2026: 100). Bez tego pola co najmniej 1 sztuka." },
+          "lootCurve": {
+            "type": "array",
+            "description": "Ile razy więcej łupu niż lootMinutes minut wyprawy płaci stopień, według stopnia (Portal Złota; autor 10.12.2026: „Trzeba też zwiększyć mocno wzrosty z Portali, bo jak gwiazdka u Zaklinaczki kosztuje na próbę kilka milionów złota to musi być szansa zdobycia tego złota gdziekolwiek”). Punkty [stopień, mnożnik] rosnąco po stopniu, między punktami liniowo, przed pierwszym ×1, za ostatnim jak w ostatnim; bez pola ×1. Tak samo za wygraną i za czyszczenie.",
+            "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
+          },
           "art": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Tło portalu w src/client/art." }
         }
       }

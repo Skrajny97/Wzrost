@@ -1563,6 +1563,26 @@ describe('progression', () => {
     assert.deepEqual(below, belowWithout);
   });
 
+  test('from level 100 on an exploration pays more gold, half as much again from level 300 (the author, 10.12.2026: „z wypraw dać trochę więcej złota”)', () => {
+    assert.deepEqual(content.balance.rewards.huntGold, [[100, 1], [300, 1.5]]);
+    // Harmless creatures, so every exploration goes as planned; the same
+    // one with and without the curve: the same fights, finds, XP and
+    // loot, its gold (of the fights and of the finds) so many times as much.
+    const harmless = { ...content, balance: { ...content.balance, monsters: { ...content.balance.monsters, damageMultiplier: 1e-9, weaker: { curve: [[1, 1e12]] } } } };
+    const plain = { ...harmless, balance: { ...harmless.balance, rewards: { ...harmless.balance.rewards, huntGold: undefined } } };
+    const trip = (level, from) => {
+      const area = content.areas.find((one) => one.minLevel <= level && level <= one.maxLevel);
+      const { character, equipped } = typicalCharacter('warrior', level, from);
+      return simulateHunt({ character, equipped, hp: 1e9, name: 'Próba', areaId: area.id, minutes: 240, seed: `hunt-gold:${level}` }, from);
+    };
+    for (const [level, factor] of [[30, 1], [100, 1], [200, 1.25], [300, 1.5], [500, 1.5]]) {
+      const [more, before] = [trip(level, harmless), trip(level, plain)];
+      assert.equal(more.result, 'success', `level ${level}`);
+      assert.deepEqual([more.xp, more.items.length, more.resources, more.materials], [before.xp, before.items.length, before.resources, before.materials], `level ${level}`);
+      assert.ok(before.gold > 0 && Math.abs(more.gold / before.gold - factor) < 0.01, `level ${level}: ${more.gold} of ${before.gold}`);
+    }
+  });
+
   test('the mid-game levels take longer, twice as long at its end, and none takes less than the one before', () => {
     const { firstLevelMinutes, flatLevels, levelTimeExponent, midGame } = content.balance.progression;
     const plain = (level) => (firstLevelMinutes / 60) * Math.max(1, level / flatLevels) ** levelTimeExponent;
