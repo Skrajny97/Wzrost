@@ -192,7 +192,7 @@
     // GitHub secret the author adds. Only the game's Worker: the test
     // version would post the same draws again in the same channel. While
     // either is empty, the bot does nothing.
-    "DISCORD_PUBLIC_KEY": ""
+    "DISCORD_PUBLIC_KEY": "26760bf0566d010a149d28750fd668b280a3bc5ce5f1f0aee639198596cdbc7c"
   },
   // Cloudflare Email Service: the mail with the link that confirms an
   // account's e-mail (src/server/email.js), from the insightrpg.com domain
