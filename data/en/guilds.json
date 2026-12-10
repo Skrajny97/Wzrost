@@ -395,6 +395,8 @@
       "chest": "Chest",
       "open": "Open",
       "claimed": "Claimed",
+      "claimedElsewhere": "Claimed in another guild",
+      "claimedElsewhereNote": "Each threshold gives you its chest once a week, even after you change guilds. At the thresholds marked “Claimed in another guild”, the chest was already opened this week in another guild.",
       "contribute": "Everyone who completes at least one trial this week gets the chests.",
       "progress": "Progress",
       "progressValue": "{progress} of {count}",

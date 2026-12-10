@@ -152,6 +152,13 @@ describe('review: the guilds', () => {
     assert.equal((await as('tropiciel', 'POST', '/api/guild/found', { name: 'Wataha', tag: 'WA' })).status, 200);
     const claimed = await as('tropiciel', 'POST', '/api/guild/trials/claim', { week: week(), threshold: 0 });
     assert.equal(claimed.status, 200, `the chest earned is lost: ${JSON.stringify(claimed.data).slice(0, 200)}`);
+    // The new guild's bar shows that threshold's chest as opened in another
+    // guild, not as one opened there (a player's report, 10.12.2026), and
+    // the words say why.
+    const [first, second] = claimed.data.bar.thresholds;
+    assert.deepEqual([first.claimed, first.claimedElsewhere, first.ready], [true, true, false]);
+    assert.deepEqual([second.claimed, second.claimedElsewhere], [false, false]);
+    assert.ok(claimed.data.texts.claimedElsewhere && claimed.data.texts.claimedElsewhereNote);
   });
 
   // The Bestia's HP is set for the members of the moment it comes and never

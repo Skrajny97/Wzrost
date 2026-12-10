@@ -2600,6 +2600,11 @@
       "id": "0.7.1",
       "title": "Wersja 0.7.1",
       "body": "- Staw Midasa daje więcej złota od 4. poziomu, a od 10. poziomu dużo więcej. Na 20. poziomie to 2100 złota na godzinę, czyli ponad 50 tysięcy dziennie.\n- W Portalu Złota od 50. stopnia zgarniesz więcej złota za wygraną i za czyszczenie: na 300. stopniu 4,5 raza tyle co dotąd, a na 500. stopniu 5,5 raza tyle.\n- Od 100. poziomu postaci zgarniesz z wypraw więcej złota z walk i znalezisk: na 200. poziomie 1,25 raza tyle, a od 300. poziomu 1,5 raza tyle.\n- Za wygraną na wyższych piętrach Wież zgarniesz więcej złota, nadal o wiele więcej niż w Portalu Złota.\n- „Co przyniesie wyprawa” liczy teraz 48 próbnych wypraw zamiast 16 i pokazuje, ile XP wyprawa daje zwykle, np. „zwykle 10 300–13 800”. Pojedyncza wyprawa może dać trochę więcej albo trochę mniej niż średnia."
+    },
+    {
+      "id": "0.7.2",
+      "title": "Wersja 0.7.2",
+      "body": "- Każdy punkt Woli daje teraz 2 Odporności na magię zamiast 1. Czary, ciosy z żywiołem i efekty okresowe zadają Ci mniej obrażeń.\n- Na Arenie postacie, które biją ciosami, mają teraz równiejsze szanse z tymi, które biją czarami.\n- Najwięcej zyskują Archanioł i Archanielica: w Wieżach stwory słabiej ranią ich magią, więc ich leczenie łatwiej nadąża i wejdą wyżej.\n- Formy Maga i Kleryka, które po tej zmianie za rzadko wygrywały na Arenie, mają mocniejsze umiejętności, w każdej walce: Cud, Wielkie błogosławieństwo, Promień Żywiołów, Zamieć, Święte światło, Hymn, Jasnowidzenie, Żywiołak, Słup światła, Początek świata i Księga losu. Pierwotna moc Stwórcy Żywiołów wzmacnia zaklęcia czterech żywiołów o 55% zamiast 50%.\n- Od 200. poziomu pojedynki na Arenie są trochę krótsze, więc rzadziej rozstrzyga je sędzia.\n- W Próbach Gildii przy progu, którego skrzynia została w tym tygodniu otwarta w innej gildii, jest napis „Odebrana w innej gildii”. Skrzynię każdego progu dostajesz raz w tygodniu, także po zmianie gildii."
     }
   ]
 }

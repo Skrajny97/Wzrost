@@ -571,7 +571,7 @@
       "description": "Cztery żywioły słuchają go jak dzieci. Każde jego zaklęcie bije tym, czego wróg boi się najbardziej.",
       "growth": { "intellect": 6, "vitality": 3, "wisdom": 2 },
       "weaponDamage": 0.85,
-      "trait": { "name": "Pierwotna moc", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 50% silniejsze, a ich efekty trwają o 4 ruchy dłużej. Zwykły atak bierze zawsze ten z czterech żywiołów, na który cel jest najsłabszy.", "kind": "elements", "params": { "damage": 0.5, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 4, "weakest": true } },
+      "trait": { "name": "Pierwotna moc", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 55% silniejsze, a ich efekty trwają o 4 ruchy dłużej. Zwykły atak bierze zawsze ten z czterech żywiołów, na który cel jest najsłabszy.", "kind": "elements", "params": { "damage": 0.55, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 4, "weakest": true } },
       "skills": ["primal-chaos", "elemental"]
     },
     {
@@ -1009,7 +1009,7 @@
       "kind": "sweep",
       "mana": 16,
       "cooldown": 4,
-      "params": { "power": [0.4522, 1.13], "category": "magical", "elements": "fire frost lightning", "slow": [0.5, 0.69] }
+      "params": { "power": [0.5653, 1.582], "category": "magical", "elements": "fire frost lightning", "slow": [0.5, 0.69] }
     },
     {
       "id": "blizzard",
@@ -1022,7 +1022,7 @@
       "kind": "sweep",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [0.517, 0.9192], "category": "magical", "element": "frost", "slow": [0.65, 0.75], "stunChance": [0.05, 0.2], "stunLabel": "zamarznięty", "chill": true }
+      "params": { "power": [0.6721, 1.241], "category": "magical", "element": "frost", "slow": [0.65, 0.75], "stunChance": [0.05, 0.2], "stunLabel": "zamarznięty", "chill": true }
     },
     {
       "id": "ice-lance",
@@ -1083,7 +1083,7 @@
       "effect": "Raz na walkę, gdy ktoś z drużyny padnie, wstaje z {hp%} maks. HP.",
       "kind": "miracle",
       "mana": 20,
-      "params": { "hp": [0.35, 0.875] }
+      "params": { "hp": [0.56, 1] }
     },
     {
       "id": "judgement",
@@ -1120,7 +1120,7 @@
       "effect": "Na początku walki, do jej końca: pancerz i odporność na magię +{armor%}, obrażenia +{damage%}, szybkość +{speed%}. Premia rozdziela się w walce drużynowej.",
       "kind": "buff",
       "mana": 16,
-      "params": { "armor": [0.33, 0.5], "resist": [0.33, 0.5], "damage": [0.17, 0.25], "speed": [0.04, 0.1], "crowd": 0.5 }
+      "params": { "armor": [0.396, 0.6], "resist": [0.396, 0.6], "damage": [0.204, 0.3], "speed": [0.04, 0.1], "crowd": 0.5 }
     },
     {
       "id": "psalm",
@@ -1837,7 +1837,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [2.062, 2.945], "single": [3.239, 4.712], "category": "magical", "element": "sacred", "partyHeal": [0.09816, 0.1472] }
+      "params": { "power": [2.578, 3.681], "single": [4.049, 5.89], "category": "magical", "element": "sacred", "partyHeal": [0.09816, 0.1472] }
     },
     {
       "id": "last-judgment",
@@ -1875,7 +1875,7 @@
       "kind": "stance",
       "mana": 20,
       "cooldown": 6,
-      "params": { "turns": 5, "regen": true, "heal": [0.2147, 0.2862], "chorus": [0.4, 0.55], "words": "stanceChoir" }
+      "params": { "turns": 5, "regen": true, "heal": [0.2147, 0.2862], "chorus": [0.48, 0.66], "words": "stanceChoir" }
     },
     {
       "id": "vision",
@@ -2138,7 +2138,7 @@
       "mana": 22,
       "manaShare": 0.25,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.3063, 0.582], "power": [3.318, 6.351], "category": "magical", "weakestElement": true, "summon": "elemental", "summonName": "Żywiołak" }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.3063, 0.582], "power": [4.148, 7.939], "category": "magical", "weakestElement": true, "summon": "elemental", "summonName": "Żywiołak" }
     },
     {
       "id": "ice-eternity",
@@ -2260,7 +2260,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 4,
-      "params": { "power": [3.196, 6.138], "single": [7.46, 14.07], "category": "magical", "element": "sacred", "blind": [0.18, 0.34], "blindTurns": 2 }
+      "params": { "power": [3.995, 7.673], "single": [9.325, 17.59], "category": "magical", "element": "sacred", "blind": [0.18, 0.34], "blindTurns": 2 }
     },
     {
       "id": "clairvoyance",
@@ -2273,7 +2273,7 @@
       "kind": "stance",
       "mana": 18,
       "cooldown": 6,
-      "params": { "turns": 6, "evasion": [0.24, 0.46], "counter": [1.153, 2.216], "words": "stanceClairvoyance", "anyBlow": true }
+      "params": { "turns": 6, "evasion": [0.24, 0.46], "counter": [1.268, 2.438], "words": "stanceClairvoyance", "anyBlow": true }
     },
     {
       "id": "fate-reversal",
@@ -2523,7 +2523,7 @@
       "kind": "sweep",
       "mana": 24,
       "cooldown": 3,
-      "params": { "power": [3.063, 6.731], "single": [3.744, 8.232], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2101, 0.4583], "dotTicks": 3, "chill": true, "chillWeaken": [0.13, 0.28], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
+      "params": { "power": [3.431, 7.539], "single": [4.193, 9.22], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2101, 0.4583], "dotTicks": 3, "chill": true, "chillWeaken": [0.13, 0.28], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
     },
     {
       "id": "sunbirth",
@@ -2683,7 +2683,7 @@
       "kind": "stance",
       "mana": 20,
       "cooldown": 7,
-      "params": { "turns": 5, "chorus": [0.12, 0.26], "evasion": [0.2, 0.44], "counter": [1.55, 3.41], "anyBlow": true, "words": "stanceBookOfFate" }
+      "params": { "turns": 5, "chorus": [0.12, 0.26], "evasion": [0.2, 0.44], "counter": [1.783, 3.922], "anyBlow": true, "words": "stanceBookOfFate" }
     },
     {
       "id": "last-harvest",

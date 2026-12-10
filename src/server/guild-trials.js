@@ -97,11 +97,11 @@ async function barOf(db, guildId, week, player, now) {
   const [board, trials, claims] = await db.batch([
     boardRow(db, guildId, week),
     weekTrials(db, guildId, [week]),
-    db.prepare('SELECT week, threshold FROM guild_trial_chests WHERE character_id = ? AND week = ?').bind(player.row.id, week),
+    db.prepare('SELECT week, threshold, guild_id FROM guild_trial_chests WHERE character_id = ? AND week = ?').bind(player.row.id, week),
   ]);
   if (!board.results[0]) return null;
   const limit = week === current.key ? barLimit(JSON.parse(board.results[0].trials), trialDay(now, content())) : Infinity;
-  return barView(week, trials.results, board.results[0].active, board.results[0].joined ?? 0, claims.results, player, limit);
+  return barView(week, trials.results, board.results[0].active, board.results[0].joined ?? 0, claims.results, player, guildId, limit);
 }
 
 // The chests the character may still open from the guilds it finished a
@@ -407,11 +407,14 @@ function chestText(chest, goods = chest.goods) {
 
 // A week's bar for the character: the guild's points (each member's
 // finished trials up to the cap and, this week, to the day's limit) against
-// the thresholds (the members
-// active at the draw and the shares of those who joined since), and each
-// threshold's chest for this character, whether it is reached, claimed and
-// ready to claim (for one who finished a trial in the guild that week).
-function barView(week, rows, active, joined, claims, player, limit = Infinity) {
+// the thresholds (the members active at the draw and the shares of those
+// who joined since), and each threshold's chest for this character, whether
+// it is reached, claimed and ready to claim (for one who finished a trial in
+// the guild that week). A chest opens once a week and threshold whatever
+// the guild, so one opened in another guild than `guildId` shows here as
+// claimed there (claimedElsewhere; a player's report, 10.12.2026: "Odebrana"
+// alone on thresholds never opened in this guild).
+function barView(week, rows, active, joined, claims, player, guildId, limit = Infinity) {
   const { row } = player;
   const counts = finishedBy(rows);
   const points = trialPoints([...counts.values()], content(), limit);
@@ -424,10 +427,12 @@ function barView(week, rows, active, joined, claims, player, limit = Infinity) {
     joined,
     contributed,
     thresholds: trialThresholds(active + joined, points, content()).map((threshold) => {
-      const claimed = claims.some((claim) => claim.week === week && claim.threshold === threshold.index);
+      const claim = claims.find((one) => one.week === week && one.threshold === threshold.index);
+      const claimed = Boolean(claim);
       return {
         ...threshold,
         claimed,
+        claimedElsewhere: claimed && claim.guild_id !== guildId,
         ready: threshold.reached && contributed && !claimed,
         chest: chestView(trialChest(threshold.index, character, chestSeed(row.id, week, threshold.index), content())),
       };
@@ -462,7 +467,7 @@ export async function trialsView(db, player, guild, now) {
   const [trials, before, claims, own] = await db.batch([
     weekTrials(db, guild.id, [current.key, previous.key]),
     boardRow(db, guild.id, previous.key),
-    db.prepare('SELECT week, threshold FROM guild_trial_chests WHERE character_id = ? AND week IN (?, ?)').bind(row.id, current.key, previous.key),
+    db.prepare('SELECT week, threshold, guild_id FROM guild_trial_chests WHERE character_id = ? AND week IN (?, ?)').bind(row.id, current.key, previous.key),
     db.prepare("SELECT COUNT(*) AS count FROM guild_trials WHERE character_id = ? AND week = ? AND state = 'done'").bind(row.id, current.key),
   ]);
   const day = trialDay(now, content());
@@ -477,7 +482,7 @@ export async function trialsView(db, player, guild, now) {
   const counts = finishedBy(rows);
   const counted = (count) => Math.min(count, cap, limit);
   const last = before.results[0]
-    ? barView(previous.key, trials.results.filter((one) => one.week === previous.key), before.results[0].active, before.results[0].joined ?? 0, claims.results, player)
+    ? barView(previous.key, trials.results.filter((one) => one.week === previous.key), before.results[0].active, before.results[0].joined ?? 0, claims.results, player, guild.id)
     : null;
   return {
     guild: { name: guild.name, tag: guild.tag },
@@ -516,7 +521,7 @@ export async function trialsView(db, player, guild, now) {
       counted: counted(finished),
       later: Number.isFinite(limit) ? Math.max(0, Math.min(finished, cap) - limit) : 0,
     },
-    bar: barView(current.key, rows, board.active, board.joined, claims.results, player, limit),
+    bar: barView(current.key, rows, board.active, board.joined, claims.results, player, guild.id, limit),
     // Last week's chests, while one of them waits for this character.
     previous: last?.thresholds.some((threshold) => threshold.ready) ? { ...last, until: current.endsAt } : null,
     // Those it earned in another guild, still to open (chestsElsewhere).

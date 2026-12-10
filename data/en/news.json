@@ -2076,6 +2076,10 @@
     "0.7.1": {
       "title": "Version 0.7.1",
       "body": "- The Midas Pond gives more gold from level 4 and much more from level 10. At level 20 it makes 2,100 gold an hour, over 50,000 a day.\n- In the Gold Portal, from stage 50 you get more gold for a win and for a clear: 4.5 times as much at stage 300 and 5.5 times as much at stage 500.\n- From character level 100 you get more gold from the fights and finds of your explorations: 1.25 times as much at level 200 and 1.5 times as much from level 300.\n- For a win on the higher floors of the Towers you get more gold, still much more than in the Gold Portal.\n- What the exploration brings now counts 48 sample explorations instead of 16 and shows how much XP an exploration usually gives, e.g. \"usually 10,300–13,800\". A single exploration can give a little more or a little less than the average."
+    },
+    "0.7.2": {
+      "title": "Version 0.7.2",
+      "body": "- Each point of Will now gives 2 Magic resistance instead of 1. Spells, elemental blows and effects over time deal you less damage.\n- In the Arena, characters who fight with blows now have a more even chance against those who fight with spells.\n- The Archangel gains the most: in the Towers creatures hurt them less with magic, so their healing keeps up more easily and they climb higher.\n- The Mage and Cleric forms that won too rarely in the Arena after this change have stronger skills, in every fight: Miracle, Great Blessing, Elemental Ray, Blizzard, Holy Light, Hymn, Clairvoyance, Elemental, Pillar of Light, Beginning of the World and Book of Fate. The Creator of Elements' Primal Power makes the four elements' spells 55% stronger instead of 50%.\n- From level 200, Arena duels are a little shorter, so the judge decides them less often.\n- In the Guild Trials, a threshold whose chest was opened this week in another guild says “Claimed in another guild”. You get each threshold's chest once a week, even after changing guilds."
     }
   }
 }

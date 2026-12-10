@@ -96,11 +96,14 @@ export function mountGuildTrials(container) {
     );
   }
 
-  // A threshold with its chest: "Otwórz" once this character may open it.
+  // A threshold with its chest: "Otwórz" once this character may open it;
+  // one opened this week in another guild says so (claimedElsewhere).
   function thresholdRow(bar, threshold) {
     const { texts } = view;
     const status = threshold.claimed
-      ? h('span', { class: 'chip guild-chip', text: texts.claimed })
+      ? threshold.claimedElsewhere && texts.claimedElsewhere
+        ? h('span', { class: 'chip guild-chip guild-chip--elsewhere', text: texts.claimedElsewhere })
+        : h('span', { class: 'chip guild-chip', text: texts.claimed })
       : threshold.ready
         ? h('button', {
             type: 'button',
@@ -150,6 +153,7 @@ export function mountGuildTrials(container) {
           { class: 'guild-thresholds' },
           bar.thresholds.map((threshold) => thresholdRow(bar, threshold)),
         ),
+        bar.thresholds.some((threshold) => threshold.claimedElsewhere) && texts.claimedElsewhereNote && h('p', { class: 'muted', text: texts.claimedElsewhereNote }),
       ),
       !bar.contributed && h('p', { class: 'muted', text: texts.contribute }),
     );

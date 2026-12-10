@@ -19756,6 +19756,16 @@ button.tcard-slot {
   color: var(--gold);
 }
 
+/* A threshold's chest opened this week in another guild (guild-trials.js):
+   its words in two short lines beside the threshold's name. */
+.guild-chip--elsewhere {
+  justify-content: center;
+  max-width: 112px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+
 /* The Próby Gildii (guild-trials.js): the bar with a mark at each threshold
    but the last, the thresholds with their chests, the character's trial and
    the board, a trial to a row with its picture, words and "Weź". */

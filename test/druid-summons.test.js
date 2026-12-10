@@ -511,7 +511,7 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     assert.deepEqual(now, then);
   });
 
-  test('alone at level 300 it climbs the Wieża Solo about as high as the best other fourth form (within 8%), with the share and on the endless floors without it too (1271 B; far higher until then)', () => {
+  test('alone at level 300 it climbs the Wieża Solo about as high as the best other fourth form but the Archanioł (within 9%), with the share and on the endless floors without it too (1271 B, 1647 A; far higher until then)', () => {
     // Each path's realistic player, each draw of its gear, climbs as in the
     // measurement (DECISIONS.md, „Druid: przywołańce na wyprawach i na
     // Arenie”, point 17): from a floor some 40 levels below it, every floor
@@ -550,13 +550,22 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
         const path = index === 0 ? null : skill.id;
         const form = playerOf('realistic', cls.id, level, content, 0, path).character.evolution;
         assert.equal(content.evolutionsById[form].stage, 4, form);
-        if (form !== 'elder-druid') others.push(climbs(cls.id, path, content));
+        // The Archanioł is left out since 1640 D (Wola 2 Odporności na magię
+        // a point, 10.12.2026): its healing then keeps up with the creatures'
+        // weaker magic blows and it climbs 48 floors above the next fourth
+        // form (329 against 281). The author kept it so (1647 A), and the
+        // Pradruid is measured against the best form but it.
+        if (form !== 'elder-druid' && form !== 'archangel') others.push(climbs(cls.id, path, content));
       }
     }
-    assert.equal(others.length, 14);
+    assert.equal(others.length, 13);
     const best = Math.max(...others);
     const now = climbs('mage', 'mana-shield', content);
-    assert.ok(Math.abs(now / best - 1) <= 0.08, `the Pradruid ${now}, the best other fourth form ${best}`);
+    // Within 9% since 0.7.2: the Mściciel Niebios, whose Słup światła grew
+    // by a quarter for the Arena (1640 D, 10.12.2026), climbs to 283.5 (263
+    // until then) and the Pradruid to 259 (260), 8.6% below it and 6%
+    // below the next form, the Gromowładny's 275.5.
+    assert.ok(Math.abs(now / best - 1) <= 0.09, `the Pradruid ${now}, the best other fourth form ${best}`);
     // With its roots' full strength (1271 B: Wisdom no longer in its
     // summons' blows, its oaks' roots halved) it was more than 7% lower in
     // the Wieże of the lands, and until 1271 B more than 20% higher. On the

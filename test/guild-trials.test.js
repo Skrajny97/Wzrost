@@ -535,6 +535,8 @@ describe('the Próby Gildii through the API', () => {
     assert.equal(claimed.data.chest.gold, chest.gold.base + chest.gold.perLevel * 30);
     assert.equal(claimed.data.chest.timePoints, chest.timePoints);
     assert.equal(claimed.data.bar.thresholds[0].claimed, true);
+    // Opened in this guild: no word of another one.
+    assert.equal(claimed.data.bar.thresholds[0].claimedElsewhere, false);
     const after = await first("SELECT gold, time_points, system_points, materials, herbs, pantry, potions FROM characters WHERE name = 'Mistrz'");
     assert.equal(after.gold, before.gold + claimed.data.chest.gold);
     // Its supplies (0.6.93): herbs, the Spiżarnia's goods and potions, each

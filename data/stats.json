@@ -52,7 +52,7 @@
     "id": "will",
     "name": "Wola",
     "accusative": "Wolę",
-    "combat": "Odporność na magię: 1 za każdy punkt. Chroni przed czarami, ciosami z żywiołem i efektami okresowymi, jak oparzenie czy zatrucie. Odporność na efekty: szansa, że ominie Cię efekt okresowy (Zatrucie, Oparzenie, Krwawienie) albo efekt kontroli (ogłuszenie, zamrożenie, oślepienie, spowolnienie, wychłodzenie, uciszenie), z ciosów, umiejętności i cech przeciwników. Najwyżej 60%.",
+    "combat": "Odporność na magię: 2 za każdy punkt. Chroni przed czarami, ciosami z żywiołem i efektami okresowymi, jak oparzenie czy zatrucie. Odporność na efekty: szansa, że ominie Cię efekt okresowy (Zatrucie, Oparzenie, Krwawienie) albo efekt kontroli (ogłuszenie, zamrożenie, oślepienie, spowolnienie, wychłodzenie, uciszenie), z ciosów, umiejętności i cech przeciwników. Najwyżej 60%.",
     "events": "Omamy, szepty."
   }
 ]

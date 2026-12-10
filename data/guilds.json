@@ -522,6 +522,8 @@
       "chest": "Skrzynia",
       "open": "Otwórz",
       "claimed": "Odebrana",
+      "claimedElsewhere": "Odebrana w innej gildii",
+      "claimedElsewhereNote": "Skrzynię każdego progu dostajesz raz w tygodniu, także po zmianie gildii. Przy progach z napisem „Odebrana w innej gildii” skrzynia została już otwarta w tym tygodniu w innej gildii.",
       "contribute": "Skrzynie dostaje każdy, kto w tym tygodniu wykona choć jedną próbę.",
       "progress": "Postęp",
       "progressValue": "{progress} z {count}",

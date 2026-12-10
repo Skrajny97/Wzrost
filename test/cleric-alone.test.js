@@ -429,8 +429,11 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
       const onBoss = (data) => worldBossFight({ ...one(data), boss, seed: `steal-boss:${id}` }, data);
       assert.deepEqual(onBoss(content), onBoss(without), `the Postrach Krainy: ${id}`);
       assert.ok(!said(onBoss(content).log), id);
-      // The Wieża Solo: it says so at the start, and its blows heal it.
-      const climb = (data) => towerFight({ ...one(data), floor: 150, seed: `steal-floor:${id}` }, data).fights[0].events;
+      // The Wieża Solo: it says so at the start, and its blows heal it. On
+      // floor 200: on floor 150 the Mściciel of level 300 kills its
+      // creatures before they wound it since 0.7.2 (1640 D), so its blows
+      // have nothing to heal.
+      const climb = (data) => towerFight({ ...one(data), floor: 200, seed: `steal-floor:${id}` }, data).fights[0].events;
       const [now, then] = [climb(content), climb(without)];
       assert.ok(said(now.map((event) => event.text)) && !said(then.map((event) => event.text)), `the Wieża Solo: ${id}`);
       assert.ok(now.some((event) => event.kind === 'drain' && event.actor === 'a0'), id);
@@ -454,8 +457,13 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // floor is 215 (Suchotnik, Rekin, Herold Wyraju, Ropucha; level 264): 4
     // → 15. Since the armour items' own Odporność na magię (#203, 9.12.2026)
     // it wins 10 there even without it, so its floor is 217 (Bęben Burzy,
-    // Łasica; level 266): 4 → 16.
-    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 217], ['exorcism', 300, 250]]) {
+    // Łasica; level 266): 4 → 16. Since Wola gives 2 Odporności na magię a
+    // point and the Prorok's Wielkie błogosławieństwo grew (1640 D,
+    // 10.12.2026) it wins 9 there even without it, so its floor is 220
+    // (Kikimora, Wiedźma; level 269): 5 → 15. So does the Mściciel on floor
+    // 250, its Słup światła grown by a quarter, so its floor is 268
+    // (Pokrzyk, Jeleń; level 317): 5 → 16.
+    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 220], ['exorcism', 300, 268]]) {
       const met = towerMet(towerFloor(floor, content).encounter.members.map((member) => member.monsterId), level, content);
       const trophies = Object.fromEntries(met.map((monsterId) => [monsterId, content.encyclopedia.trophy.damage]));
       const wins = (data) => {

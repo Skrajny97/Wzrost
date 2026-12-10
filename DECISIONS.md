@@ -3384,6 +3384,44 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Próby Gildii: „Odebrana w innej gildii” (10.12.2026, od 0.7.2)
+
+Gracz (poz. 275) zgłosił na czacie gildii, że skrzynia progu 2/7 jest u niego „Odebrana” na każdej postaci, choć nie ma jak jej odebrać.
+
+1. **Co się działo.** Gra nie odbiera skrzyń sama. Sprawdzenie bazy gry (`tools/trials-census.mjs` w przebiegu „Gra w liczbach”, same liczby zbiorcze) pokazało, że każda skrzynia oznaczona „Odebrana” ma kliknięcie „Otwórz”, a postać miała wtedy wykonaną próbę, a gildia osiągnięty próg. W gildii gracza trzy postacie mają „Odebrana” przy progach 1, 2 i 3, choć nie otwierały tych skrzyń w tej gildii: otworzyły je w tym tygodniu w poprzedniej gildii. Potwierdza to próg 3: mają przy nim „Odebrana”, choć ich obecna gildia jeszcze go nie osiągnęła.
+2. **Zasada zostaje.** Skrzynię każdego progu dostaje się raz w tygodniu, także po zmianie gildii (skrzynia jest zapisana dla postaci, tygodnia i progu), żeby nikt nie zbierał skrzyń, przechodząc z gildii do gildii.
+3. **Ekran.** Przy progu, którego skrzynię postać otworzyła w tym tygodniu w innej gildii, Próby pokazują „Odebrana w innej gildii” zamiast „Odebrana” (napis mieści się w dwóch wierszach, `.guild-chip--elsewhere`), a pod progami stoi zdanie: „Skrzynię każdego progu dostajesz raz w tygodniu, także po zmianie gildii. Przy progach z napisem „Odebrana w innej gildii” skrzynia została już otwarta w tym tygodniu w innej gildii.” Po angielsku: „Claimed in another guild” i to samo zdanie. Serwer podaje to przy progu jako `claimedElsewhere`, porównując gildię zapisaną przy skrzyni z gildią postaci (`barView` w `src/server/guild-trials.js`, teksty `claimedElsewhere` i `claimedElsewhereNote` w `data/guilds.json`).
+4. **Testy:** `test/guild-trials.test.js` (skrzynia otwarta w tej gildii nie mówi o innej) i `test/review-guilds.test.js` (po przejściu do nowej gildii próg ze skrzynią otwartą w poprzedniej mówi „Odebrana w innej gildii”).
+
+## Wola: 2 Odporności na magię za punkt (1640 D, 1647 A; 10.12.2026, od 0.7.2)
+
+Autor: „W ogóle obrażenia fizyczne mają mniejsze szanse niż magiczne i to jest ten główny problem do załatania tak naprawdę”. Z czterech wariantów pytania 1640 wybrał D.
+
+1. **Wola.** Każdy punkt Woli daje 2 Odporności na magię zamiast 1 (`combat.magicResistPerStat` w `data/balance.json`). Działa w całej grze: na wyprawach, w Wieżach, na Arenie, w Parametrach dodatkowych i w opisie Woli, po polsku i po angielsku. Stwory, jak dotąd, nie mają Odporności na magię z Woli.
+2. **Arena** (pomiar z pytania 1640, prawdziwe pojedynki od 0.6.74 rozegrane od nowa na 0.6.95). Postacie bijące ciosami wygrywają z bijącymi czarami 49% stoczonych par zamiast 46%, do 199. poziomu 45% zamiast 43%, a z 12 najbliższymi w Punktach Areny 63% zamiast 61%. Klasy w stoczonych parach: Wojownik 44% → 47%, Łucznik 46% → 47%, Mag 53% → 52%, Kleryk 49%, Cień 53% → 52%.
+3. **Wieża Solo na 300. poziomie** (1647, mediana z 8 losowań wyposażenia). Archanioł i Archanielica wchodzą o 50 pięter wyżej (279 → 329): stwory biją ich słabiej magią, więc ich leczenie nadąża. Pozostałe czwarte formy zmieniają się najwyżej o 18 pięter (Mściciel Niebios 263 → 281), a piąte formy na 400. poziomie najwyżej o 5 (Serafin 370 → 365,5).
+4. **1647 A.** Archanioł zostaje taki, jak po 1640 D, i w Wieży Solo wchodzi najwyżej z czwartych form. Test Pradruida w Wieżach (`test/druid-summons.test.js`, zasada z 1249 B: najwyżej 8% od najlepszej formy, od 0.7.2 9%, zob. punkt 8) porównuje go odtąd z najlepszą czwartą formą poza Archaniołem.
+5. **Formy pod progami Areny.** Testy Areny pilnują, żeby każda forma wygrywała w swoim progu pojedynków z innymi ścieżkami: zwykle 25–75%, do 199. poziomu 30–70%, czwarte formy od 20%, a Łucznik do 90%. Sędzia może rozstrzygać najwyżej co piątą walkę. Po samej zmianie Woli pod progiem były m.in. Wszechwidzący na 350. poziomie (24,7%) i Elementalista na 50. poziomie (29,7%), a sędzia rozstrzygał 20,7% pojedynków na 500. poziomie i 20,5% wśród trzecich form na 270. Dlatego rosną własne umiejętności tych form, które nie mają po sobie wyrośniętej umiejętności (zasada „Ewolucja nigdy nie osłabia umiejętności”), w `data/evolutions.json`:
+   - Cud (Uzdrowiciel): leczenie (`hp`) z [0,35; 0,875] na [0,56; 1].
+   - Wielkie błogosławieństwo (Kapłan): pancerz, odporność i obrażenia ×1,2.
+   - Promień Żywiołów (Elementalista): moc ×1,25 na najniższym poziomie umiejętności i ×1,4 na najwyższym.
+   - Zamieć (Władca Lodu): moc ×1,3 i ×1,35.
+   - Święte światło (Święty): moc i cios w jednego ×1,25.
+   - Hymn (Prorok): chór ×1,2.
+   - Jasnowidzenie (Wieszcz): kontra ×1,1.
+   - Żywiołak (Stwórca Żywiołów): moc ×1,25. Cecha Pierwotna moc: zaklęcia czterech żywiołów są silniejsze o 55% zamiast 50%, po polsku i po angielsku.
+   - Słup światła (Mściciel Niebios): moc i cios w jednego ×1,25.
+   - Początek świata (Demiurg): moc i cios w jednego ×1,12.
+   - Księga losu (Wszechwidzący): kontra ×1,15.
+6. **Tempo Areny.** Od 200. poziomu tempo pojedynków (`arena.duel.tempo` w `data/settlement.json`, ile razy więcej HP mają w pojedynku obie strony) jest o 4% niższe: na 200. poziomie 4,26 → 4,09, na 250. 5,42 → 5,2, na 300. 6,77 → 6,5, na 400. 7,53 → 7,23, a na 500. 7,7 → 7,39. Pojedynki są trochę krótsze, więc rzadziej rozstrzyga je sędzia.
+7. **Wynik na Arenie.** Każda forma jest w swoim progu. Najsłabsze wygrywają: na 50. poziomie Elementalista i Władca Lodu 31,3%, na 200. Licz 26,3%, na 500. Wcielenie Zimy 26,3%, trzecie formy średnio od 26,1% (Awatar Żywiołów), czwarte od 23,7% (Lodowy Bóg na 260. poziomie), a piąte od 28,1% (Miecz Niebios na 380.). Sędzia rozstrzyga najwyżej 18,5% pojedynków (500. poziom).
+8. **Poza Areną.** Te umiejętności działają w każdej walce, więc te formy są trochę silniejsze także na wyprawach i w Wieżach. W Wieży Solo na 300. poziomie Mściciel Niebios wchodzi na 283,5 piętra (263 w 0.7.1, 281 po samej Woli), najwyżej z czwartych form poza Archaniołem. Pradruid zostaje na 259 piętrach (260 w 0.7.1), 8,6% niżej, więc jego test dopuszcza odtąd 9% różnicy zamiast 8%. Pozostałe testy:
+   - `test/cleric-alone.test.js`: Prorok na 265. poziomie wygrywa piętro 217 9 razy na 16 nawet bez leczenia ciosami (1489 B), więc test mierzy piętro 220 (Kikimora, Wiedźma; 269. poziom): bez leczenia ciosami 5 wygranych, z nim 15. Tak samo Mściciel Niebios na 300. poziomie wygrywa piętro 250 9 razy na 16 bez leczenia ciosami, więc test mierzy piętro 268 (Pokrzyk, Jeleń; 317. poziom): 5 → 16. Leczenie ciosami sprawdza piętro 200 zamiast 150, bo na 150. Mściciel 300. poziomu zabija stwory, zanim go zranią.
+   - `test/fifth-evolution.test.js`: Ojciec Puszczy kończy czterogodzinne wyprawy na 345. poziomie z 1,1% HP mniej niż Pradruid, bez omdleń i zabijając 1,09 raza szybciej, tak samo jak w 0.7.1. Z mocniejszą Wolą obie formy kończą wyprawy z większym i równiejszym HP, więc dwa błędy standardowe ze 120 wypraw (1,4% HP) już tej różnicy nie pokrywają. Test dopuszcza odtąd co najmniej 2% HP różnicy.
+   - `test/towers.test.js`: na piętrze 229 wspinacze 313. poziomu wygrywają 40 z 60 walk, 0,68 tego co na piętrach wokół (wcześniej 0,6), więc granica to 0,72 zamiast 0,62. To nadal najtrudniejsze piętro w swoim oknie i nadal nie ściana.
+   - `test/arena-mechanics.test.js`: nowe liczby Słupa światła.
+9. **Testy:** `test/engine.test.js` (2 Odporności za punkt Woli w walce, w Parametrach dodatkowych i na ekranie statystyk), `test/druid-summons.test.js` i testy z punktu 8.
+
 ## Więcej złota na wyższych poziomach (10.12.2026, od 0.7.1)
 
 Autor: „Trzeba zwiększyć ilość złota ze Stawu Midasa generowane na poziom rozbudowy, ze szczególnym wzrostem od 10 lvla w górę. Niech generuje chociaż 50 tysięcy dziennie na maksymalnym poziomie” oraz „Trzeba też zwiększyć mocno wzrosty z Portali, bo jak gwiazdka u Zaklinaczki kosztuje na próbę kilka milionów złota to musi być szansa zdobycia tego złota gdziekolwiek Ogólnie ekonomię na wyższych poziomach ogarnąć, żeby była trochę lżejsza, czyli i z wypraw dać trochę więcej złota.”

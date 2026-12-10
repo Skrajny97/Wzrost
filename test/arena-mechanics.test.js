@@ -72,7 +72,11 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // its root, Ścięcie dusz). Since 0.6.95 the own blows of the Łucznik's
     // third, fourth and fifth forms are ×1.2 (the author, 10.12.2026:
     // „Dlaczego Łucznika nie wzmacniasz”), the Gromowładny's Kula piorunów
-    // with them; their summons' are not.
+    // with them; their summons' are not. Since 0.7.2 Wola gives 2
+    // Odporność na magię a point (1640 D), and the forms of the mages and
+    // the Kleryk that fell below their bands grew by their own skills
+    // without a grown one after them (the Mściciel Niebios's Słup światła
+    // ×1.25 among them; DECISIONS.md, "Wola: 2 Odporności na magię").
     const numbers = [
       ['thunder-orb', 'power', [0.2096, 0.4193]],
       ['sky-thunder', 'single', [2.034, 3]],
@@ -80,7 +84,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['ball-lightning', 'power', [0.8147, 1.5612]],
       ['unbending', 'reflect', [1.6, 2.4]],
       ['pyre', 'single', [1.399, 2.798]],
-      ['pillar-of-light', 'single', [7.46, 14.07]],
+      ['pillar-of-light', 'single', [9.325, 17.59]],
       ['mountain-wrath', 'single', [2.734, 5.24]],
       ['mountain-wrath', 'armorIgnore', 1],
       ['earth-wrath', 'single', [3.157, 6.946]],

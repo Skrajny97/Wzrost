@@ -2007,20 +2007,21 @@ describe('item comparisons', () => {
   // Pancerz”): the stat in balance.combat.magicResistPerStat gives its
   // points times the number for a point, in the fight, in the Parametry
   // dodatkowe's sources and in what the stat gives on the stats screen.
-  test('a stat gives Odporność na magię as Wytrzymałość the armour (1587)', () => {
+  // Since 1640 D (the author, 10.12.2026) 2 for a point of Wola, not 1.
+  test('a stat gives Odporność na magię as Wytrzymałość the armour (1587, 1640 D)', () => {
     const per = content.balance.combat.magicResistPerStat;
-    assert.deepEqual(per, { will: 1 });
+    assert.deepEqual(per, { will: 2 });
     const character = newCharacter('warrior');
     const more = { ...character, points: { ...character.points, will: (character.points.will ?? 0) + 40 } };
     const unit = playerCombatant({ character, equipped: [] }, content);
     const stronger = playerCombatant({ character: more, equipped: [] }, content);
-    assert.equal(stronger.magicResist - unit.magicResist, 40);
+    assert.equal(stronger.magicResist - unit.magicResist, 80);
     const { totals } = computeStats(more, [], content);
-    assert.deepEqual(statMagicResist(totals, content.balance), [{ id: 'will', value: totals.will }]);
+    assert.deepEqual(statMagicResist(totals, content.balance), [{ id: 'will', value: 2 * totals.will }]);
     const extra = extraValues(more, [], content);
-    assert.deepEqual(extra.magicResist.stats, [{ id: 'will', value: totals.will }]);
-    assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect + totals.will);
-    assert.equal(statShares(more, [], content).will.resist, totals.will);
+    assert.deepEqual(extra.magicResist.stats, [{ id: 'will', value: 2 * totals.will }]);
+    assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect + 2 * totals.will);
+    assert.equal(statShares(more, [], content).will.resist, 2 * totals.will);
     // Creatures have none from their Wola.
     assert.equal(statMagicResist({ will: 0 }, content.balance)[0].value, 0);
   });

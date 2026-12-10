@@ -439,7 +439,7 @@
       "description": "The four elements obey them like children. Every spell strikes with what the enemy fears most.",
       "trait": {
         "name": "Primal Power",
-        "text": "Fire, frost, lightning and earth spells are 50% stronger, and their effects last 4 turns longer. A plain attack always takes the one of the four elements the target is weakest to."
+        "text": "Fire, frost, lightning and earth spells are 55% stronger, and their effects last 4 turns longer. A plain attack always takes the one of the four elements the target is weakest to."
       }
     },
     "frost-god": {
