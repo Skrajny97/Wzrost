@@ -409,18 +409,22 @@
       }
     },
     "space": {
-      "description": "Rozszerzenia (1633 A, 1634 A): Większy Plecak postaci (bag) i Większa Skrzynia Konta całego konta (chest), każde kupowane raz, na stałe.",
+      "description": "Rozszerzenia (1633 A, 1634 A, 1641): Większy Plecak postaci (bag), Większa Skrzynia Konta całego konta (chest) i Dłuższa kolejka budowy postaci (queue), każde kupowane raz, na stałe.",
       "type": "object",
       "additionalProperties": false,
       "required": [
         "bag",
-        "chest"
+        "chest",
+        "queue"
       ],
       "properties": {
         "bag": {
           "$ref": "#/definitions/spaceOffer"
         },
         "chest": {
+          "$ref": "#/definitions/spaceOffer"
+        },
+        "queue": {
           "$ref": "#/definitions/spaceOffer"
         }
       }
@@ -474,7 +478,7 @@
           "minimum": 1
         },
         "plus": {
-          "description": "Ile miejsc na przedmioty dodaje.",
+          "description": "Ile miejsc dodaje: na przedmioty w plecaku albo skrzyni, na budowy w kolejce budowy.",
           "type": "integer",
           "minimum": 1
         },
