@@ -1,0 +1,14 @@
+{
+  "id": "ember-wisp",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small tame fire wisp, a floating ball of warm ember-orange fire with a bright golden-yellow core and a short flickering flame tail trailing to the left, a dark red-brown outline, no face, no body, no ground, glowing warmly, the flame alone, no background, the whole flame inside the image, forest fantasy",
+  "style": "art/references/pets/portrait/wisp.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023443383510801528
+  },
+  "images": 1
+}
