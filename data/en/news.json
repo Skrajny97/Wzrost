@@ -2120,6 +2120,10 @@
     "0.7.12": {
       "title": "Version 0.7.12",
       "body": "- The Tannery has a new “Re-stitch” tab: like the smith, Wszebor raises an item's rarity by one step, but he will re-stitch the same item as many times as you like, up to divine. The affixes grow to the new rarity's values and one new affix is added.\n- You pay in gold alone, with no materials. The price depends on the item's level and the new rarity, and each further re-stitch of the same item costs four times as much as the one before.\n- You can re-stitch an item from your bag, one you wear, or one a companion wears. The smith can still reforge an item Wszebor has re-stitched, once.\n- The gold for a re-stitch counts as trade with Wszebor: your relationship with him and your reputation with the Brotherhood of Hunters grow, within the daily trade limit."
+    },
+    "0.7.13": {
+      "title": "Version 0.7.13",
+      "body": "- The tabs have new gold icons: on the bottom bar, in the Character tabs and in the computer menu.\n- The Core tab has the Core icon from the Character card."
     }
   }
 }

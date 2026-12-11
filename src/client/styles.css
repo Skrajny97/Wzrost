@@ -1712,6 +1712,13 @@ button {
   color: var(--text);
 }
 
+/* A tab's picture in place of its line icon (1648 D), 32 px as in the
+   author's pick. */
+.nav-icon .nav-art {
+  width: 32px;
+  height: 32px;
+}
+
 .nav-label {
   max-width: 100%;
   overflow: hidden;

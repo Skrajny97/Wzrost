@@ -2655,6 +2655,11 @@
       "id": "0.7.12",
       "title": "Wersja 0.7.12",
       "body": "- W Garbarni jest nowa zakładka „Przeszyj”: Wszebor podnosi rzadkość przedmiotu o stopień, jak kowal, ale ten sam przedmiot przeszyje, ile razy chcesz, aż do rzadkości boskiej. Afiksy rosną do wartości nowej rzadkości i dochodzi jeden nowy.\n- Płacisz samym złotem, bez materiałów. Cena zależy od poziomu przedmiotu i nowej rzadkości, a każde kolejne przeszycie tego samego przedmiotu kosztuje cztery razy tyle co poprzednie.\n- Przeszyjesz przedmiot z plecaka, założony albo noszony przez towarzysza. Przedmiot przeszyty u Wszebora kowal nadal może raz przekuć.\n- Złoto za przeszycie liczy się do handlu ze Wszeborem: rośnie relacja z nim i reputacja Bractwa Łowców, w dziennym limicie handlu."
+    },
+    {
+      "id": "0.7.13",
+      "title": "Wersja 0.7.13",
+      "body": "- Zakładki mają nowe, złote ikony: na dolnym pasku, w zakładkach Postaci i w menu na komputerze.\n- Zakładka Rdzeń ma ikonę Rdzenia z karty Postaci."
     }
   ]
 }

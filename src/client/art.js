@@ -697,6 +697,14 @@ export const SPRITES = {
     // (1646, version 2, the author's pick).
     ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot'],
   },
+  // The menu's tabs: the bottom bar, the Postać's own tabs and the
+  // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
+  // art/prompts.json, ui, zloto-*). The Rdzeń's tab has the Rdzeń of the
+  // equipment instead (icons, core-slot), as the author asked.
+  nav: {
+    size: 32,
+    ids: ['character', 'combat', 'professions', 'settlement', 'community', 'camp', 'back', 'stats', 'skills', 'evolution'],
+  },
   // The professions' squares on the Profesje tab, 48×48.
   professions: {
     size: 48,
@@ -1147,6 +1155,10 @@ export const firBranchArt = (size) => iconArt('fir-branch', size, 'leaf');
 // The Rdzeń in its slot of the equipment (1646): drawn as an item is, so
 // it takes an item's size in a slot, or its line icon while it has none.
 export const coreSlotArt = () => sprite('icons', 'core-slot', 'sprite--item') ?? icon('core', { size: 24 });
+
+// The picture of a menu tab (layout.js), by the tab's id, or null.
+const NAV_ART = { postac: 'character', walka: 'combat', profesje: 'professions', osada: 'settlement', spolecznosc: 'community', oboz: 'camp', back: 'back', stats: 'stats', skills: 'skills', evolution: 'evolution' };
+export const navArt = (tabId) => (tabId === 'core' ? sprite('icons', 'core-slot', 'nav-art') : NAV_ART[tabId] ? sprite('nav', NAV_ART[tabId], 'nav-art') : null);
 // The Kulka Systemu (data/orbs.json `art`) at `scale` times its 32 px, a
 // whole number, so its pixels stay sharp; null while it has no picture.
 export function orbArt(id, scale) {

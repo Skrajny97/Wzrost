@@ -7,7 +7,7 @@
 // shortcuts under its tab, and the top bar shows the camp's resources and
 // the Punkty Czasu beside the gold (505–508 A).
 
-import { encyclopediaArt, goldArt, narratorFace, resourceArt, timePointsArt } from './art.js';
+import { encyclopediaArt, goldArt, narratorFace, navArt, resourceArt, timePointsArt } from './art.js';
 import { bestiaryReady } from './bestiary.js';
 import { activeBuffs, bonusList, fightsLeft } from './bonuses.js';
 import { communityNews, communityNewsText } from './chat-news.js';
@@ -614,7 +614,7 @@ function navButton(tab, active, onBack) {
   const ready = WAITING[tab.id]?.() ?? false;
   const label = t(tab.label);
   const children = [
-    h('span', { class: 'nav-icon' }, icon(tab.icon), !unlocked && icon('lock', { size: 12, className: 'nav-lock' })),
+    h('span', { class: 'nav-icon' }, navArt(tab.id) ?? icon(tab.icon), !unlocked && icon('lock', { size: 12, className: 'nav-lock' })),
     h('span', { class: 'nav-label', text: label }),
     lockText && h('span', { class: 'nav-hint', text: lockText }),
   ];

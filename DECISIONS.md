@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Złote ikony zakładek (1648 D; 11.12.2026, od 0.7.13)
+
+Autor 10.12.2026: „te wszystkie ikony które są na dole też możemy w PixelLab wygenerować może i zrobić jakieś fajne stylowe? albo najlepiej nawet Ty wektorowo lepsze byś zrobił? nie wiem co by lepiej wyszło”, „jest więcej niż 5 ikon jak się wejdzie w każdą”, „a właściwie to w Postać tylko”. Z pięciu zestawów na makietach (1648 A–E) autor wybrał D: „Niech będzie D złoto, tylko z Rdzeniem takim jak jest w ekwipunku na karcie Postaci a nie takim złotym” (11.12.2026).
+
+1. **Gdzie.** Złote ikony z PixelLab (32 px, Pro Flash, opisy w `art/prompts.json`, `ui`, `zloto-*`, pliki w `src/client/art/nav/`) stoją w zakładkach dolnego paska (Postać, Walka, Profesje, Osada, Społeczność), w zakładkach Postaci (Powrót, Statystyki, Umiejętności, Ewolucja) i w menu na komputerze, także przy Obozie (`navArt` w `src/client/art.js`).
+2. **Rdzeń** ma ikonę Rdzenia z ekwipunku na karcie Postaci (1646 v2, `src/client/art/icons/core-slot.png`), a nie złotą.
+3. **Bez zmian, jak na makietach:** złota kropka przy zakładce, gdy coś czeka; czas wyprawy i pracy w podpisie zakładki; kłódka i przygaszona ikona zakładki zablokowanej. Dawne ikony mają skróty pod otwartą zakładką w menu na komputerze i przyciski górnego paska na telefonie (namiot Obozu, Encyklopedia, Sklep Systemu).
+4. Ikona to obrazek, więc nie zmienia koloru. Zakładkę, na której jesteś, nadal wyróżniają tło i pasek, a pracę w toku błękitny podpis z czasem.
+
 ## Przeszywanie materiału u Wszebora (#258, 11.12.2026, od 0.7.12)
 
 Autor 11.12.2026: „Niech Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem złota, szczególnie kolejne przeszycia. Przelicz to mocno pod względem nowego balansu złota żeby było okey, oraz też pamiętaj by to Przeszywanie liczyło się do relacji ze Wszeborem.”

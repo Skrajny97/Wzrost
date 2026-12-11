@@ -289,6 +289,8 @@ test('every sprite on the list has its file at its size, and every class has its
       'guild-help',
       'core-slot',
     ],
+    // The menu's tabs (1648 D).
+    nav: ['character', 'combat', 'professions', 'settlement', 'community', 'camp', 'back', 'stats', 'skills', 'evolution'],
     // The Stajnia's mounts and the looks a mount can wear (each with its
     // trot, and the Sklep Systemu's mount looks), and the character riding
     // them, one for each walk.
