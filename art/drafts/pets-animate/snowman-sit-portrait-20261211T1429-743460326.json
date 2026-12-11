@@ -1,0 +1,15 @@
+{
+  "id": "snowman-sit-portrait",
+  "payload": {
+    "first_frame": "art/references/pets/portrait/snowman-sit.png",
+    "action": "standing still in place, seen from the side and facing right, breathing slowly so the snowballs swell a little, the scarf end swaying gently, the pompom bobbing a little, the twig arms waving a tiny bit, the coal eye, the smile and the carrot nose the same in every frame, a calm seamless idle loop",
+    "frame_count": 8,
+    "seed": 743460326,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.019175929910606807
+  },
+  "frames": 9
+}
