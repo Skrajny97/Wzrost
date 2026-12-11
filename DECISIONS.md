@@ -3384,6 +3384,35 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Przeszywanie materiałów zamiast przedmiotów (#259, 11.12.2026, od 0.7.15)
+
+Autor 11.12.2026, po 0.7.12: „Kurwa Wszebor miał przeszywac tylko materiały”, „Szybko zmieniaj” i „Wrzuć mi też wtedy od nowa wpis "Co nowego?" o tym”. Zlecenie #258 (cytat niżej) mówiło o „opcji Przeszywania materiału”, a 0.7.12 przeszywało przedmioty. Od 0.7.15 Wszebor przeszywa tylko materiały.
+
+1. **Co robi.** Wszebor podnosi o stopień rzadkość materiałów ze stworów, tych samych, którymi handluje w zakładkach „Kup” i „Sprzedaj” (`tannerTakes`, bez trofeów elit i czempionów). Przeszywa naraz dowolną liczbę sztuk z jednego stosu i ile razy chcesz, aż do rzadkości boskiej. Nie ma limitu relacji, a płaci się samym złotem. Przeszyte sztuki przechodzą do stosu tego samego materiału o stopień wyższej rzadkości, np. ze skóry wilka pospolitej do rzadkiej.
+2. **Cena sztuki** (`stitchOffer`): `minutesPerSell` (10) minut wypraw × `sell` nowej rzadkości × 2^(stopnie ponad rzadkość gatunku) × godzina wypraw na poziomie postaci (`exploringHourGold`), ale nie mniej, niż ktokolwiek w grze płaci za nową sztukę (`buyCeiling`).
+   - Liczy się poziom postaci, bo materiał nie ma poziomu (brakujący szczegół). Cena idzie więc za balansem złota z 0.7.1 na każdym poziomie, jak przy #258.
+   - `sell` rzadkości: pospolita 1, rzadka 2, unikalna 4, epicka 8, legendarna 16, mityczna 32, boska 64.
+   - Stopnie ponad rzadkość gatunku (`gradeSteps`): skóra wilka jest z natury pospolita, więc rzadka skóra wilka jest o stopień ponad gatunek. Każde kolejne przeszycie tej samej sztuki kosztuje więc 4 razy tyle co poprzednie: 2 razy za wyższą rzadkość i 2 razy za kolejny stopień ponad gatunek („szczególnie kolejne przeszycia”). Materiał, który ma swoją rzadkość z natury (epicka skóra niedźwiedzia), przeszywa się na ten sam stopień taniej niż przeszyty wcześniej z pospolitego.
+   - Dolna granica (`buyCeiling`: 80 zł za rzadką sztukę, 160 za unikalną, 320 za epicką, 640 za legendarną, 1280 za mityczną, 2560 za boską) wyznacza cenę na niskich poziomach. Dzięki niej przeszycie i sprzedaż Wszeborowi albo oddanie na zlecenie nie dają złota.
+3. **Ile to jest.** Ceny sztuki na poziomie postaci: skóra wilka (gatunek pospolity) i skóra niedźwiedzia (gatunek epicki). Dalej części na przedmiot w Warsztacie (`craftParts`; przedmiot danej rzadkości potrzebuje części tej rzadkości, a sztuka materiału daje na Stole rozbiórki jedną część) i koszt przeszycia epickich skór niedźwiedzia na przedmiot legendarny, mityczny i boski, bez innych kosztów Warsztatu. W nawiasach dni złota aktywnego gracza z pomiaru do 0.7.1, jak przy #258.
+
+   | Poziom postaci | Godzina wypraw | Wilk na rzadką | na unikalną | na epicką | Niedźwiedź na legendarną | na mityczną | na boską | Części | Przedmiot legendarny | mityczny | boski |
+   |---|---|---|---|---|---|---|---|---|---|---|---|
+   | 10 | 136 zł | 80 | 181 | 725 | 640 | 1451 | 5803 | 2 | 1280 | 4182 | 15 788 |
+   | 50 | 760 zł | 253 | 1013 | 4053 | 2027 | 8107 | 32 427 | 8 | 16 216 (0,8) | 81 072 (4,0) | 340 488 (16,9) |
+   | 100 | 1390 zł | 463 | 1853 | 7413 | 3707 | 14 827 | 59 307 | 16 | 59 312 (0,7) | 296 544 (3,5) | 1 245 456 (14,7) |
+   | 200 | 3567 zł | 1189 | 4756 | 19 022 | 9511 | 38 044 | 152 178 | 26 | 247 286 (1,7) | 1 236 430 (8,4) | 5 193 058 (35,4) |
+   | 300 | 6420 zł | 2140 | 8560 | 34 240 | 17 120 | 68 480 | 273 920 | 36 | 616 320 (3,4) | 3 081 600 (17,0) | 12 942 720 (71,3) |
+   | 500 | 10 700 zł | 3567 | 14 267 | 57 067 | 28 533 | 114 133 | 456 533 | 56 | 1 597 848 (5,5) | 7 989 296 (27,4) | 33 555 144 (115,1) |
+
+   - Boski przedmiot z przeszytych skór kosztuje na 100. poziomie 1,25 mln zł, mniej więcej tyle, co w 0.7.12 łańcuch przeszyć przedmiotu z epickiego do boskiego (1,4 mln zł).
+4. **Przeszyte sztuki są obce** (`foreign_stacks`), jak kupione u Wszebora i na Targowisku: Encyklopedia nie dopisuje ich do odkryć (brakujący szczegół).
+5. **Relacja.** Złoto za przeszycie liczy się jak handel z Wszeborem: rośnie relacja z nim i reputacja Bractwa Łowców, w dziennym limicie handlu, jak przy #258 (pkt 7).
+6. **Przedmioty przeszyte w 0.7.12–0.7.14 zostają takie, jakie są**: z rzadkością po przeszyciu i licznikiem `stitches` (brakujący szczegół: autor nie kazał ich cofać, a cofnięcie zabrałoby graczom zapłacone złoto). Serwer nie przeszywa już przedmiotów ani ekwipunku towarzyszy.
+7. **Na ekranie.** Zakładka „Przeszyj” w Garbarni zostaje. Pokazuje materiały ze stworów z plecaka, jak lista w „Sprzedaj”, a przy każdym stosie rzadkość przed i po i cenę sztuki; przy boskich „Wyżej tej rzadkości już nie ma.”. „Przeszyj” otwiera okno z liczbą sztuk (−, +, „wszystkie”, najwyżej tyle, na ile starczy złota), kosztem i przyciskiem „Przeszyj”. Po przeszyciu „Przeszyj dalej” bierze te same sztuki o kolejny stopień. To drobna zmiana w istniejącym ekranie, sprawdzona na zrzutach i `tools/layout-check.cjs`.
+8. **„Co nowego?”** Szkic „Wersja 0.7.15” (`data/news.json`, po angielsku `data/en/news.json`) czeka w Panelu autora na „Opublikuj”. Szkic 0.7.12 jest bez zmian: opublikowany wpis trzyma swój tekst w bazie, a angielski bierze ze szkicu tylko wtedy, gdy szkic się nie zmienił.
+9. **Gdzie co jest.** Liczby w `data/settlement.json` (`tannery.stitch`: `minutesPerSell` 10 i `growth` 2). Kod: `stitchOffer` w `src/engine/tannery.js`, serwer `stitchAtTanner` w `src/server/tannery.js` (`POST /api/settlement/tannery/stitch` z `{ key, count }`), ekran: `stitching` w `src/client/tannery.js` i `stitchSheet` w `src/client/screens/settlement.js`. Testy: `test/tannery.test.js`.
+
 ## Przegląd tekstów gry (#232; 11.12.2026, od 0.7.14)
 
 Autor 10.12.2026: „Ostatnim zadaniem po tych co masz zlecone, jak już przestanę też dodawać kolejne - przegląd wszystkich tekstów i opisów w grze, w tym "Jak to działa?" i innych tego typu w celu poprawienia tych napisanych nienaturalnie lub niezrozumiale albo niepoprawnych już po aktualizacjach.”
@@ -3411,7 +3440,9 @@ Autor 10.12.2026: „Ostatnim zadaniem po tych co masz zlecone, jak już przesta
    - Szybkie i Błyskawiczne polowanie: oba mają swoje limity, bez dawnego „trzy dziennie”;
    - karty: zasady paczek i kart efektów; Osada: wyjaśnienia Bractw, Sali Prób i Kuźni; Bestia gildii: „Atak to jedna walka z pełnym HP i bez mikstur, a wynik widzisz od razu.”.
 6. **Po angielsku** formy Nawii mają „of Nav”, jak słownik gry (`data/en/glossary.json`), a cudzysłowy są drukarskie. Angielskie teksty, które polska poprawka zostawiła aktualne, mają nowe pieczątki w `data/en/sources.json`; `tools/i18n-check.mjs` nie zgłasza braków.
-7. **Do decyzji autora** (raport 0.7.14, pytania 1654 i 1655): tekst w Karczmie „Towarzysze idą z tobą na każdą wyprawę.” („Odpowiedzi autora 710 i 711”, pkt 3: skrócony tekst autora) nie jest już prawdą przy wyprawie z Przymierzem, na którą idą echa sprzymierzeńców, a nie towarzysze. Zostaje, dopóki autor nie poda nowego brzmienia. Nagrana kwestia narratora o zakładkach Społeczności (`data/tutorial.json`, `community-tabs`: „U góry przełączasz zakładki: Znajomi, Ranking i Gildia. Przymierze założysz od 10. poziomu.”) nie wymienia zakładki Sława, która doszła później; zmiana wymaga nowego tekstu i nagrania.
+7. **Decyzje autora** (raport 0.7.14, pytania 1654 i 1655):
+   - 1654: tekst w Karczmie „Towarzysze idą z tobą na każdą wyprawę.” („Odpowiedzi autora 710 i 711”, pkt 3: skrócony tekst autora) nie jest prawdą przy wyprawie z Przymierzem, na którą idą echa sprzymierzeńców, a nie towarzysze. Autor: „1654 bez zmian” (11.12.2026), więc tekst zostaje.
+   - 1655: nagrana kwestia narratora o zakładkach Społeczności (`data/tutorial.json`, `community-tabs`: „U góry przełączasz zakładki: Znajomi, Ranking i Gildia. Przymierze założysz od 10. poziomu.”) nie wymienia zakładki Sława, która doszła później. Autor: „1655 napisz od nowa i daj propozycje nowego brzmienia” (11.12.2026). Propozycje są na stronie ocen jako 1656; wybrane brzmienie dostanie nowe nagranie.
 8. Szlachcic w 4. historii towarzysza nazywał się Żelisław, jak kowal z Kuźni. Teraz to „Pan Racibor” (`companions.talks.stories`).
 
 ## Złote ikony zakładek (1648 D; 11.12.2026, od 0.7.13)
@@ -3423,7 +3454,9 @@ Autor 10.12.2026: „te wszystkie ikony które są na dole też możemy w PixelL
 3. **Bez zmian, jak na makietach:** złota kropka przy zakładce, gdy coś czeka; czas wyprawy i pracy w podpisie zakładki; kłódka i przygaszona ikona zakładki zablokowanej. Dawne ikony mają skróty pod otwartą zakładką w menu na komputerze i przyciski górnego paska na telefonie (namiot Obozu, Encyklopedia, Sklep Systemu).
 4. Ikona to obrazek, więc nie zmienia koloru. Zakładkę, na której jesteś, nadal wyróżniają tło i pasek, a pracę w toku błękitny podpis z czasem.
 
-## Przeszywanie materiału u Wszebora (#258, 11.12.2026, od 0.7.12)
+## Przeszywanie przedmiotów u Wszebora (#258, 11.12.2026, w grze 0.7.12–0.7.14)
+
+**Od 0.7.15 nieaktualne:** Wszebor przeszywa materiały, a nie przedmioty (#259 wyżej). Niżej jest zapis tego, co było w grze od 0.7.12 do 0.7.14.
 
 Autor 11.12.2026: „Niech Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem złota, szczególnie kolejne przeszycia. Przelicz to mocno pod względem nowego balansu złota żeby było okey, oraz też pamiętaj by to Przeszywanie liczyło się do relacji ze Wszeborem.”
 

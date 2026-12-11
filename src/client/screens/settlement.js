@@ -29,7 +29,7 @@ import { mountLabyrinth } from '../labyrinth.js';
 import { trialHallCards } from '../trial-hall.js';
 import { mountPvpArena } from '../pvp-arena.js';
 import { stableCard } from '../stable.js';
-import { tanneryCard } from '../tannery.js';
+import { stackName, stitchChange, tanneryCard } from '../tannery.js';
 import { wantedCard } from '../wanted.js';
 import { timePointsButton } from '../hermit-time.js';
 import { residentGifts } from '../resident-gifts.js';
@@ -1373,82 +1373,66 @@ export function mountSettlement(container, { params = {} } = {}) {
     }
   }
 
-  // Wszebor's Przeszywanie materiału (#258) in a sheet, as the Kuźnia's
-  // raise: the item, then the gold it takes, then what the item became,
-  // with the next re-stitch of it a tap away.
-  function stitchSheet() {
+  // Wszebor's Przeszywanie materiału (#258; of materials since #259) in a
+  // sheet: how many pieces of the stack, one at first, and the gold they
+  // take, then what they became, with the next stitch of them a tap away.
+  function stitchSheet(good) {
     const body = h('div', { class: 'settlement-reforge' });
     openSheet(h('h2', { class: 'sheet-title', text: t('Przeszywanie materiału') }), body);
-    pickItem();
+    pickCount(good);
 
-    function pickItem() {
-      const items = data.tannery.stitch.items.filter((item) => item.gold !== undefined);
-      fill(
-        body,
-        h('p', { class: 'sheet-text', text: t('Wszebor przeszyje przedmiot o stopień rzadkości wyżej, ile razy chcesz, aż do rzadkości boskiej.') }),
-        items.length === 0
-          ? h('p', { class: 'muted', text: t('Nie masz przedmiotu, który Wszebor może przeszyć.') })
-          : h(
-              'ul',
-              { class: 'item-list' },
-              items.map((item) => h('li', {}, h('button', { type: 'button', class: 'item-row', onClick: () => stitchItem(item.id) }, itemHead(item), wornChip(item)))),
-            ),
-      );
-    }
-
-    function stitchItem(itemId) {
-      const item = data.tannery.stitch.items.find((one) => one.id === itemId && one.gold !== undefined);
-      if (!item) return pickItem();
-      const cost = costPart({ gold: item.gold, need: null, title: t('Koszt przeszycia') });
-      fill(
-        body,
-        h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
-        h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
-        h(
-          'p',
-          { class: 'settlement-change' },
-          h('span', { class: 'settlement-change-old settlement-change-rarity', vars: { '--rarity': rarityColor(item.rarity) }, text: item.rarityName }),
-          icon('chevron', { size: 18 }),
-          h('span', { class: 'settlement-change-new settlement-change-rarity', vars: { '--rarity': rarityColor(item.next) }, text: item.nextName }),
-        ),
-        h('p', { class: 'muted', text: t('Afiksy urosną do wartości nowej rzadkości, a przedmiot dostanie jeden nowy afiks.') }),
-        item.stitches > 0 &&
-          h('p', { class: 'muted', text: t('Wszebor przeszył już ten przedmiot {times}, dlatego to przeszycie kosztuje więcej.', { times: countOf(item.stitches, 'raz', 'razy', 'razy') }) }),
-        cost.element,
-        h('button', {
-          type: 'button',
-          class: 'button button--world',
-          text: cost.goldShort > 0 ? t('Brakuje złota') : t('Przeszyj'),
-          disabled: cost.goldShort > 0,
-          onClick: (event) =>
-            withButton(event.currentTarget, async () => {
-              const answer = await call('POST', '/api/settlement/tannery/stitch', itemTarget(item));
-              apply(answer);
-              showResult(answer.stitched);
-            }),
+    function pickCount(stack) {
+      // As many pieces as the stack has and the gold pays for, one at least.
+      const most = Math.max(1, Math.min(stack.count, Math.floor(state.character.gold / stack.gold)));
+      let count = 1;
+      const value = h('output', { class: 'herb-count-value' });
+      const cost = h('div', { class: 'stack' });
+      const go = h('button', { type: 'button', class: 'button button--world' });
+      const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
+      const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
+      const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(most) });
+      function set(next) {
+        count = Math.min(most, Math.max(1, next));
+        value.textContent = t('{count} szt.', { count: formatNumber(count) });
+        const part = costPart({ gold: stack.gold * count, need: null, title: t('Koszt przeszycia') });
+        fill(cost, part.element);
+        go.textContent = part.goldShort > 0 ? t('Brakuje złota') : t('Przeszyj');
+        go.disabled = part.goldShort > 0;
+        less.disabled = count === 1;
+        more.disabled = count === most;
+      }
+      go.addEventListener('click', (event) =>
+        withButton(event.currentTarget, async () => {
+          const answer = await call('POST', '/api/settlement/tannery/stitch', { key: stack.key, count });
+          apply(answer);
+          showResult(answer.stitched);
         }),
       );
+      fill(
+        body,
+        stackName(stack),
+        stitchChange(stack.rarity, stack.rarityName, stack.next, stack.nextName),
+        h('p', { class: 'muted', text: t('Przeszycie jednej sztuki kosztuje {gold} zł.', { gold: formatNumber(stack.gold) }) }),
+        h('div', { class: 'herb-count' }, less, value, more, all),
+        cost,
+        go,
+      );
+      set(count);
     }
 
     function showResult(stitched) {
-      // The same item again, one rarity up, while there is a rarity above.
-      const again = data.tannery.stitch.items.find((one) => one.id === stitched.itemId && one.gold !== undefined);
+      // The same pieces again, one rarity up, while there is a rarity above.
+      const again = data.tannery.stitch.goods.find((one) => one.key === stitched.key && one.gold !== undefined);
       fill(
         body,
-        h('p', { class: 'settlement-result-title', text: t('Wszebor przeszył przedmiot') }),
-        h('div', { class: 'settlement-reforge-item' }, itemHead({ id: stitched.itemId, name: stitched.name })),
-        h(
-          'p',
-          { class: 'settlement-change' },
-          h('span', { class: 'settlement-change-old settlement-change-rarity', vars: { '--rarity': rarityColor(stitched.before) }, text: stitched.beforeName }),
-          icon('chevron', { size: 18 }),
-          h('span', { class: 'settlement-change-new settlement-change-rarity', vars: { '--rarity': rarityColor(stitched.after) }, text: stitched.afterName }),
-        ),
+        h('p', { class: 'settlement-result-title', text: t('Wszebor przeszył materiał') }),
+        h('p', { class: 'sheet-text', text: t('{name} × {count} za {gold} zł.', { name: stitched.name, count: formatNumber(stitched.count), gold: formatNumber(stitched.gold) }) }),
+        stitchChange(stitched.before, stitched.beforeName, stitched.after, stitched.afterName),
         stitched.points > 0 && h('p', { class: 'muted', text: t('Relacja ze Wszeborem i reputacja Bractwa Łowców +{points}.', { points: stitched.points }) }),
         h(
           'div',
           { class: 'sheet-actions' },
-          again && h('button', { type: 'button', class: 'button button--world', text: t('Przeszyj dalej'), onClick: () => stitchItem(again.id) }),
+          again && h('button', { type: 'button', class: 'button button--world', text: t('Przeszyj dalej'), onClick: () => pickCount(again) }),
           h('button', { type: 'button', class: 'button button--system', text: t('Gotowe'), onClick: closeSheet }),
         ),
       );

@@ -5,46 +5,32 @@
 // as Jagna does herbs in the Chata zielarki. Both raise the relation with
 // him and the reputation with his brotherhood, up to the day's limit.
 // Materials take no place in the bag, so the trade works also during an
-// exploration, as the scrapper's does. He also re-stitches an item one
-// rarity up for gold, as often as it pays (the Przeszywanie materiału,
-// #258), which counts as trade with him too.
+// exploration, as the scrapper's does. He also re-stitches pieces of those
+// materials one rarity up for gold, as often as it pays (the Przeszywanie
+// materiału, #258, of materials since #259), which counts as trade with him
+// too.
 
 import {
   brotherhoodPerk,
   campBonus,
   campLevels,
-  createRng,
-  itemName,
   materialPrice,
   materialView,
   parseStack,
   relationDiscount,
   saleGold,
   stitchOffer,
-  stitchRarity,
   tanneryPremium,
   tanneryStock,
   tannerTakes,
   tradePoints,
   tradeView,
 } from '../engine/index.js';
-import { characterView, loadPlayer, requirePlayer, requireUnworn, settlementBoard } from './characters.js';
+import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
-import { toHex } from './encoding.js';
-import { requireNoChoice } from './forge.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
-import {
-  companionChanged,
-  companionItemOf,
-  requireCompanionHome,
-  requireOpen,
-  serviceItems,
-  settingFollows,
-  settlementOf,
-  settlementView,
-  wearView,
-} from './settlement.js';
+import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { weekFor } from './weeks.js';
 
 // A JSON path for a key with a hyphen and a colon ("wolf-pelt:rare").
@@ -80,21 +66,17 @@ function tanneryPrices(player, stored, now) {
   return { premium, bonus, price: (key) => materialPrice(parseStack(key).rarityId, content()) * (1 + bonus) * (1 + premium) };
 }
 
-// The Przeszywanie materiału for the page: each item the Kuźnia serves too
-// (serviceItems: worn, worn by a hired companion, or in the bag), with the
-// rarity a re-stitch gives it, the gold and the re-stitches it already had
+// The Przeszywanie materiału for the page (#259): each stack he trades in
+// the character holds, as the Sprzedaj tab lists them, with the rarity a
+// stitch gives its pieces, the stack they go to and the gold for a piece
 // (stitchOffer), or `reason` "top" with no rarity above.
-function stitchView(player, stored) {
+function stitchView(player, goods) {
   return {
-    items: serviceItems(player, stored).map((entry) => {
-      const { item } = entry;
-      const offer = stitchOffer(item, content());
+    goods: goods.map((good) => {
+      const offer = stitchOffer(good.key, player.row.level, content());
       return {
-        id: item.id,
-        name: itemName(item, content()),
-        rarity: item.rarity,
-        rarityName: content().raritiesById[item.rarity].name,
-        ...wearView(entry),
+        ...good,
+        rarityName: content().raritiesById[good.rarity].name,
         ...offer,
         ...('next' in offer && { nextName: content().raritiesById[offer.next].name }),
       };
@@ -107,28 +89,29 @@ function stitchView(player, stored) {
 // beside it, his premium, the trade's reputation today out of the day's
 // limit, `shop`: the materials he sells at the relation with him, each
 // with its price, and the standing that brings more (how many), and
-// `stitch`: the items he re-stitches (stitchView).
+// `stitch`: the character's stacks he re-stitches (stitchView).
 export function tanneryView(player, stored, now) {
   const { resident, reputation } = tuning();
   const points = stored.relations[resident] ?? 0;
   const { premium, bonus, price } = tanneryPrices(player, stored, now);
   const materials = JSON.parse(player.row.materials ?? '{}');
   const { goods: offered, next } = tanneryStock(points, content());
+  const goods = Object.entries(materials)
+    .filter(([key, count]) => count > 0 && tannerTakes(key, content()))
+    .map(([key, count]) => goodView(key, count, bonus))
+    .sort((a, b) => rarityIndex(a.rarity) - rarityIndex(b.rarity) || a.name.localeCompare(b.name, 'pl'));
   return {
     premium,
     // At his best price already: no "more with a better relation".
     best: premium >= Math.max(...tuning().premium),
-    goods: Object.entries(materials)
-      .filter(([key, count]) => count > 0 && tannerTakes(key, content()))
-      .map(([key, count]) => ({ ...goodView(key, count, bonus), price: price(key) }))
-      .sort((a, b) => rarityIndex(a.rarity) - rarityIndex(b.rarity) || a.name.localeCompare(b.name, 'pl')),
+    goods: goods.map((good) => ({ ...good, price: price(good.key) })),
     trade: tradeView(stored.tanneryTrade, player.row.level, now, content(), reputation),
     shop: {
       goods: offered.map(({ key, price: cost }) => ({ ...goodView(key, 1), price: cost })),
       next: next && { standing: next.standing, count: next.goods.length },
       discount: relationDiscount(points, content()),
     },
-    stitch: stitchView(player, stored),
+    stitch: stitchView(player, goods),
   };
 }
 
@@ -206,106 +189,55 @@ export async function buyFromTanner(context) {
   return answer(context, session, next.stored, { bought: { name: goodView(good.key, body.count).name, count: body.count, gold, points: next.points } });
 }
 
-// The Osada after a re-stitch, as the Kuźnia answers.
-function osada(after, now) {
-  const stored = settlementOf(after.row);
-  return settlementView(after, stored, settlementBoard(after.row, stored, now), now);
-}
-
-// What re-stitching `item` takes (stitchOffer), or why it cannot be done.
-function stitchTerms(row, item) {
-  const offer = stitchOffer(item, content());
-  if (!('gold' in offer)) throw new ApiError(409, 'top', 'Wyżej tej rzadkości już nie ma.');
-  if (row.gold < offer.gold) throw new ApiError(409, 'no_gold', 'Brakuje złota.');
-  return offer;
-}
-
-// The re-stitch as the page shows it: the item (by its id in the lists), its
-// rarity before and after, the gold, the points of the relation and the
-// reputation it gave, and the re-stitches the item has had now.
-const stitchedView = (id, before, after, gold, points) => ({
-  itemId: id,
-  name: itemName(after, content()),
-  before: before.rarity,
-  beforeName: content().raritiesById[before.rarity].name,
-  after: after.rarity,
-  afterName: content().raritiesById[after.rarity].name,
-  gold,
-  points,
-  stitches: after.stitches,
-});
-
-// POST /api/settlement/tannery/stitch { itemId }: the Przeszywanie
-// materiału (#258), one rarity up as at the Kuźnia, as many times as the
-// gold pays for, the dearer for each re-stitch the item had (stitchOffer in
-// the engine); the gold grows the relation with Wszebor and the Bractwo
-// Łowców's reputation as his other trade (traded). A worn item waits for the
-// return from an exploration, and none is re-stitched while the
-// Zaklinaczka's affixes wait for a choice on it, as at the Kuźnia. With
-// { companionId, slot } in place of the item, the one a hired companion
-// wears (stitchOnCompanion).
+// POST /api/settlement/tannery/stitch { key, count }: the Przeszywanie
+// materiału (#258; of materials, not items, since #259: the author,
+// 11.12.2026: „Wszebor miał przeszywac tylko materiały”): `count` pieces of
+// a stack he trades in go one rarity up, as many times as the gold pays
+// for, the dearer the further above its species' rarity (stitchOffer in the
+// engine). They come as bought goods the Encyklopedia leaves out, as his
+// own goods do, and the gold grows the relation with Wszebor and the
+// Bractwo Łowców's reputation as his other trade (traded). Materials take
+// no place in the bag, so it works also during an exploration.
 export async function stitchAtTanner(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireOpen(row);
   const body = await readJson(context.request);
-  if (body.companionId !== undefined) return stitchOnCompanion(context, session, player, body);
-  const item = player.items.find((candidate) => String(candidate.id) === String(body.itemId));
-  if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
-  requireUnworn(player, item, context.now);
+  if (!tannerTakes(body.key, content())) throw new ApiError(400, 'invalid_goods', 'Wszebor przeszywa materiały ze stworów, ale nie trofea elit i czempionów.');
+  const held = JSON.parse(row.materials ?? '{}')[body.key] ?? 0;
+  if (!Number.isInteger(body.count) || body.count < 1 || body.count > held) throw new ApiError(409, 'not_enough', 'Nie masz tylu.');
+  const offer = stitchOffer(body.key, row.level, content());
+  if (!('gold' in offer)) throw new ApiError(409, 'top', 'Wyżej tej rzadkości już nie ma.');
+  const gold = offer.gold * body.count;
+  if (row.gold < gold) throw new ApiError(409, 'no_gold', 'Brakuje złota.');
   const stored = settlementOf(row);
-  requireNoChoice(stored, player, item.id);
-  const offer = stitchTerms(row, item);
-  const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const stitched = stitchRarity(item, createRng(roll), content());
-  const next = traded(row, stored, offer.gold, context.now);
-  const db = context.env.DB;
-  // As at the Kuźnia: the item changes only if it and the character are as
-  // seen here, and the gold goes only if this re-stitch was saved.
-  await db.batch([
-    db
-      .prepare(
-        `UPDATE items SET data = json_set(data, '$.rarity', ?, '$.affixes', json(?), '$.stitches', ?, '$.lastRoll', ?)
-         WHERE id = ? AND character_id = ? AND COALESCE(json_extract(data, '$.stitches'), 0) = ? AND (SELECT version FROM characters WHERE id = ?) = ?`,
-      )
-      .bind(stitched.rarity, JSON.stringify(stitched.affixes), stitched.stitches, roll, item.id, row.id, offer.stitches, row.id, row.version),
-    db
-      .prepare(
-        `UPDATE characters SET gold = gold - ?, settlement = ?, version = version + 1
-         WHERE id = ? AND version = ? AND gold >= ? AND EXISTS (SELECT 1 FROM items WHERE id = ? AND json_extract(data, '$.lastRoll') = ?)`,
-      )
-      .bind(offer.gold, JSON.stringify(next.stored), row.id, row.version, offer.gold, item.id, roll),
-  ]);
-  const after = await loadPlayer(db, session.userId);
-  const saved = after.items.find((candidate) => candidate.id === item.id);
-  if (saved?.lastRoll !== roll || saved.rarity !== stitched.rarity) throw changed();
-  return json({ stitched: stitchedView(saved.id, item, saved, offer.gold, next.points), settlement: osada(after, context.now), character: characterView(after, context.now) });
-}
-
-// The re-stitch of the item a hired companion wears, by the rules of the
-// character's own items, as the Kuźnia raises it (raiseOnCompanion): while
-// the companion is away on an exploration it waits; the item, kept in the
-// Osada's record, and the gold are saved in one statement, only while the
-// character is as read, so two taps at once make and pay one re-stitch.
-async function stitchOnCompanion(context, session, player, body) {
-  const { row } = player;
-  const stored = settlementOf(row);
-  const { companion, slot, item, id } = companionItemOf(stored, body);
-  requireCompanionHome(player, companion, context.now);
-  requireNoChoice(stored, player, id);
-  const offer = stitchTerms(row, item);
-  const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const stitched = { ...stitchRarity(item, createRng(roll), content()), lastRoll: roll };
-  const next = traded(row, stored, offer.gold, context.now);
-  const saved = JSON.stringify(companionChanged(next.stored, companion, slot, stitched));
-  const db = context.env.DB;
-  const [result] = await db.batch([
-    db
-      .prepare(`UPDATE characters SET gold = gold - ?, settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND gold >= ?`)
-      .bind(offer.gold, saved, row.id, row.version, offer.gold),
-    ...settingFollows(db, row, companion.id, slot, item, stitched, saved),
-  ]);
+  const next = traded(row, stored, gold, context.now);
+  // The pieces leave their stack and join the one a rarity up, a stack
+  // left at 0 gone, only while the character is as read and still holds
+  // them, so two taps at once make and pay one stitch.
+  const moved = counted('characters.materials', { [body.key]: -body.count, [offer.target]: body.count });
+  const others = foreign({ material: { [offer.target]: body.count } });
+  const result = await context.env.DB.prepare(
+    `UPDATE characters SET gold = gold - ?,
+       materials = (SELECT COALESCE(json_group_object(key, value), '{}') FROM json_each(${moved.sql}) WHERE value > 0),
+       foreign_stacks = ${others.sql}, settlement = ?, version = version + 1
+     WHERE id = ? AND version = ? AND gold >= ? AND COALESCE(json_extract(materials, ?), 0) >= ?`,
+  )
+    .bind(gold, ...moved.binds, ...others.binds, JSON.stringify(next.stored), row.id, row.version, gold, jsonPath(body.key), body.count)
+    .run();
   if (result.meta.changes !== 1) throw changed();
-  const after = await loadPlayer(db, session.userId);
-  return json({ stitched: stitchedView(id, item, stitched, offer.gold, next.points), settlement: osada(after, context.now), character: characterView(after, context.now) });
+  const before = parseStack(body.key).rarityId;
+  return answer(context, session, next.stored, {
+    stitched: {
+      key: offer.target,
+      name: goodView(offer.target, body.count).name,
+      before,
+      beforeName: content().raritiesById[before].name,
+      after: offer.next,
+      afterName: content().raritiesById[offer.next].name,
+      count: body.count,
+      gold,
+      points: next.points,
+    },
+  });
 }

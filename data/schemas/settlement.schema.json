@@ -1182,12 +1182,12 @@
         "stitch": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["hoursPerSell", "growth"],
-          "description": "Przeszywanie materiału (#258): przedmiot o stopień rzadkości wyżej, ile razy się chce, za samo złoto.",
+          "required": ["minutesPerSell", "growth"],
+          "description": "Przeszywanie materiału (#258, od 0.7.15 materiałów: #259): sztuki materiału zwykłego stwora o stopień rzadkości wyżej, ile razy się chce, za samo złoto.",
           "properties": {
             "$comment": { "type": "string" },
-            "hoursPerSell": { "type": "number", "exclusiveMinimum": 0, "description": "Ile godzin wypraw na poziomie przedmiotu kosztuje przeszycie za każdy stopień sell nowej rzadkości." },
-            "growth": { "type": "number", "minimum": 1, "description": "Ile razy drożej każde kolejne przeszycie tego samego przedmiotu." }
+            "minutesPerSell": { "type": "number", "exclusiveMinimum": 0, "description": "Ile minut wypraw na poziomie postaci kosztuje przeszycie sztuki za każdy stopień sell nowej rzadkości." },
+            "growth": { "type": "number", "minimum": 1, "description": "Ile razy drożej za każdy stopień, o który materiał już jest rzadszy od zwykłej rzadkości swojego stwora." }
           }
         }
       }

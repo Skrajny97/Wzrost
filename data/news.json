@@ -2665,6 +2665,11 @@
       "id": "0.7.14",
       "title": "Wersja 0.7.14",
       "body": "- Teksty i opisy w całej grze, także w „Jak to działa?”, są poprawione: zdania nienaturalne, niejasne i te, które po aktualizacjach mówiły nieprawdę. Poprawki są po polsku i po angielsku.\n- Wyłom Burzyciela uderza we wroga z przodu, tak jak mówi jego opis.\n- Róg zbiórki liczy wśród tych, którzy przyszli, także ataki w Podboju.\n- Żyły w Górnictwie od 100. poziomu dają tyle złota, ile obiecuje ich opis: połowę złota z godziny wyprawy."
+    },
+    {
+      "id": "0.7.15",
+      "title": "Wersja 0.7.15",
+      "body": "- Wszebor w Garbarni przeszywa teraz materiały, a nie przedmioty. W zakładce „Przeszyj” wybierasz materiał ze stworów, np. skórę albo łuskę, i liczbę sztuk, a Wszebor podnosi ich rzadkość o stopień. Przeszywać możesz, ile razy chcesz, aż do rzadkości boskiej.\n- Płacisz samym złotem. Cena sztuki zależy od Twojego poziomu i nowej rzadkości, a każde kolejne przeszycie tej samej sztuki kosztuje dużo więcej niż poprzednie, zwykle cztery razy tyle.\n- Przeszyte materiały przerobisz na Stole rozbiórki na części tej samej rzadkości albo oddasz na zlecenia z Tablicy zleceń. Encyklopedia liczy je jak kupione, więc nie dopisuje ich do odkryć.\n- Złoto za przeszycie liczy się do handlu ze Wszeborem: rośnie relacja z nim i reputacja Bractwa Łowców, w dziennym limicie handlu.\n- Przedmioty, które Wszebor przeszył wcześniej, zostają takie, jakie są."
     }
   ]
 }

@@ -371,10 +371,10 @@ const SHEETS = {
   // The Kuźnia's list of the raise of rarity, with the companion's items
   // (1.12.2026).
   '#/osada/forge': [{ name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true }],
-  // Wszebor's list of the Przeszywanie materiału (#258, 11.12.2026), the
-  // Kuźnia's own with the companion's items: the Przeszyj tab, which TABS
-  // opens last, is the one open.
-  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .button', ready: '.item-list:has(.chip)', words: true }],
+  // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
+  // first stack of the Przeszyj tab, which TABS opens last, with its count
+  // to pick (the stack left on the Materiały tab above, 987 epic pieces).
+  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good .button', ready: '.herb-count', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so.
