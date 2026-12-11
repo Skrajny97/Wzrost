@@ -187,7 +187,7 @@ describe('hunts and reports', () => {
     const locked = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 35 } });
     assert.equal(locked.status, 403);
     assert.equal(locked.data.error.code, 'duration_locked');
-    assert.match(locked.data.error.message, /30 minut.*poziomie 25/);
+    assert.match(locked.data.error.message, /30 minut.*poziomie postaci 25/);
 
     await (await db()).prepare('UPDATE characters SET level = 25').run();
     const after = (await call('GET', '/api/character', { cookie })).data.character;
