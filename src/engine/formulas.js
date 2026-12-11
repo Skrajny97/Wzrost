@@ -66,6 +66,19 @@ export function spellPierce(unit, balance) {
   return share;
 }
 
+// The spells' power (#278): the magic blows of a character, a companion or
+// a pact's echo, their summons' and pets' among them, strike this many
+// times harder (balance.combat.spellPower, 1 when it is absent). Creatures
+// strike as they are.
+/**
+ * @param {{ isPlayer?: boolean, companion?: boolean }} unit
+ * @param {Balance} balance
+ */
+export function spellPower(unit, balance) {
+  const power = /** @type {{ spellPower?: number }} */ (balance.combat).spellPower ?? 1;
+  return unit.isPlayer || unit.companion ? power : 1;
+}
+
 // Damage multiplier from the stat a weapon or attack uses. The bonus has the
 // same diminishing return against the attacker's own level, so damage grows
 // like HP with the level and fights last about as long at level 5 as at 500.

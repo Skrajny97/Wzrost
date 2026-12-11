@@ -38,6 +38,8 @@ const PERIODS = [
   ['0.6.74 → now', '2026-12-09T10:34:37Z', null, 6],
   ['0.6.79 (magic as everywhere) → now', '2026-12-09T15:31:11Z', null, 6],
   ['0.6.91 (judge by HP bars, Kleryk and mages up) → now', '2026-12-10T10:11:19Z', null, 4],
+  ['0.7.2 (Wola ×2) → 0.7.23', '2026-12-10T21:47:53Z', '2026-12-11T21:38:24Z', 4],
+  ['0.7.23 (armour gives Odporność na magię as Pancerz, spells pierce 70%) → now', '2026-12-11T21:38:24Z', null, 2],
 ];
 
 const evolutions = JSON.parse(readFileSync(new URL('../data/evolutions.json', import.meta.url), 'utf8'));
