@@ -98,6 +98,12 @@
           "maximum": 1,
           "description": "Przebicie pancerza ze Zręczności (1588 B, 9.12.2026): ciosy postaci, towarzyszy i ech z Przymierza omijają taką część szansy na unik, jaką daje ta sama ocena uniku przeciw poziomowi celu, w pancerzu celu (0,75: ¾ szansy, najwyżej ¾ z dodgeCap, czyli 22,5%). Stwory, przywołańce i zwierzęta postaci (Sokół, Kula piorunów) nie przebijają."
         },
+        "spellPierce": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Przebicie Odporności na magię (1686 A, 11.12.2026): czary postaci, towarzyszy i ech z Przymierza, także ich przywołańców, omijają taką część Odporności na magię celu (0,7: 70%), tak jak Zręczność przebija Pancerz. Dotyczy każdego ciosu magią, efektów trwałych (podpalenie, trucizna, odmrożenie) i Leczenie razi. Stwory i zwierzęta postaci (Sokół, Kula piorunów) nie przebijają. Wybór autora razem z resistShare (części zbroi dają tyle Odporności na magię co Pancerza): „Czary postaci, towarzyszy i przywołańców przebijają 70% Odporności na magię celu, tak jak Zręczność przebija Pancerz”."
+        },
         "critPerPerception": {
           "type": "number",
           "minimum": 0
@@ -346,7 +352,7 @@
         },
         "resistShare": {
           "type": "object",
-          "description": "Własna Odporność na magię części zbroi (od 9.12.2026; autor: „Może niech też przedmioty dają bazową odporność na magię - trochę tak jak Pancerz na obrażenia fizyczne?”): taka część jej Pancerza (po ulepszeniach, gwiazdkach i kamieniu), według rodziny podstawy (family, a bez niej id). Rodzina spoza listy nie daje nic. W pojedynkach graczy działa tak samo jak wszędzie (od 0.6.79 magia nie uderza tam mocniej; autor: „Ale magia miała nie uderzać mocniej na Arenie, bo magowie są za silni teraz”).",
+          "description": "Własna Odporność na magię części zbroi (od 9.12.2026; autor: „Może niech też przedmioty dają bazową odporność na magię - trochę tak jak Pancerz na obrażenia fizyczne?”): taka część jej Pancerza (po ulepszeniach, gwiazdkach i kamieniu), według rodziny podstawy (family, a bez niej id). Rodzina spoza listy nie daje nic. Od 0.7.23 (1686 A, autor: „przedmioty powinny dawać tyle samo mniej więcej oczywiscie w zakresie jakichś widełek pancerza i odporności na magię”) szata i komża 120% Pancerza, lżejsze części 100%, a kolczuga, hełm i tarcza 80%; czary postaci przebijają za to 70% Odporności na magię celu (combat.spellPierce). W pojedynkach graczy działa tak samo jak wszędzie (od 0.6.79 magia nie uderza tam mocniej; autor: „Ale magia miała nie uderzać mocniej na Arenie, bo magowie są za silni teraz”).",
           "additionalProperties": { "type": "number", "minimum": 0 }
         },
         "statPerBudget": {

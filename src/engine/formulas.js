@@ -50,6 +50,22 @@ export function armorPierce(unit, opponentLevel, balance) {
   return share * cappedChance(unit.dodgeRating ?? 0, opponentLevel, balance.combat.dodgeCap, balance);
 }
 
+// The spells pierce the Odporność na magię (1686 A, the author's choice,
+// 11.12.2026): the armour's parts give as much Odporność na magię as Pancerz
+// (balance.items.resistShare), and the spells of a character, a companion or
+// a pact's echo, their summons' among them, skip this share of the target's
+// Odporność na magię (balance.combat.spellPierce, 70%), as Zręczność pierces
+// the armour. Creatures and the pets (Sokół, Kula piorunów) pierce nothing.
+/**
+ * @param {{ isPlayer?: boolean, companion?: boolean }} unit
+ * @param {Balance} balance
+ */
+export function spellPierce(unit, balance) {
+  const share = /** @type {{ spellPierce?: number }} */ (balance.combat).spellPierce ?? 0;
+  if (share <= 0 || !(unit.isPlayer || unit.companion)) return 0;
+  return share;
+}
+
 // Damage multiplier from the stat a weapon or attack uses. The bonus has the
 // same diminishing return against the attacker's own level, so damage grows
 // like HP with the level and fights last about as long at level 5 as at 500.

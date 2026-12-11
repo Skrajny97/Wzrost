@@ -2705,6 +2705,11 @@
       "id": "0.7.22",
       "title": "Wersja 0.7.22",
       "body": "- W Wigilię czeka na Ciebie prezent od Mikołaja. Wejdź do gry między 24 grudnia 16:00 a 25 grudnia 3:00: najpierw zobaczysz krótki film z Mikołajem, a potem odbierzesz prezent.\n- W prezencie dostaniesz 100 Punktów Systemu, 100 Punktów Czasu, złoto jak za 8 godzin wypraw na Twoim poziomie, Sanie Mikołaja do Obozu, tło portretu „Izba z kominkiem” i chowańca Bałwanka. Każda postać odbiera swój prezent osobno.\n- Jeśli zamkniesz okno bez odbierania, prezent poczeka na Ciebie pod przyciskiem z prezentem przy lewej krawędzi ekranu, aż do 25 grudnia 3:00.\n- Chowaniec Ognisty ognik też ma przy portrecie ciemny kontur, tak jak Błędny ognik."
+    },
+    {
+      "id": "0.7.23",
+      "title": "Wersja 0.7.23",
+      "body": "- Części zbroi dają teraz mniej więcej tyle Odporności na magię, ile Pancerza: Szata i Komża 120% swojego Pancerza, Kurtka, Kaptur, Kapuza, Rękawice i Buty tyle samo, a Kolczuga, Hełm i Tarcza 80%. Nowe wartości mają od razu wszystkie przedmioty, także te, które już masz.\n- Czary Twojej postaci, towarzyszy i przywołańców omijają 70% Odporności na magię celu, tak jak Zręczność omija część pancerza. Stwory mają mało Odporności, więc na wyprawach Twoja magia bije prawie tak samo jak dotąd. Przebicie widać w Statystykach, w „Parametrach dodatkowych”.\n- Magia stworów rani Cię przez to o 21–48% słabiej. Najwięcej zyskują wojownicy, bo mają najwięcej Pancerza. W Wieżach zajdziesz dzięki temu trochę wyżej.\n- Na Arenie magowie i klerycy wygrywają częściej, a wojownicy rzadziej, więc klasy są bliżej siebie. Pojedynki są trochę krótsze, a sędzia rozstrzyga rzadziej.\n- Gniew Peruna, czar Wybrańca Peruna, wraca do siły sprzed wersji 0.6.95: wszystkim wrogom 234–330% obrażeń zamiast 281–396%, a jednemu 362–511% zamiast 435–613%. Jego pioruny omijają teraz 70% Odporności na magię, więc z dotychczasową siłą Wybraniec wygrywałby ponad 90% pojedynków z innymi trzecimi formami. Znak gromu i umiejętności Gromowładnego i Syna Peruna się nie zmieniają.\n- Postrachy Krainy, które biją magią, Bestia Gildii oraz strażnicy Wyprawy Gildii i Podboju mają więcej Życia, więc padają w tym samym tempie co dotąd."
     }
   ]
 }

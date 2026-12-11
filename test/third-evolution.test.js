@@ -892,7 +892,10 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // forms are ×1.2 and its stat counts more (the author, 10.12.2026:
     // „Dlaczego Łucznika nie wzmacniasz”; in real duels it lost most of its
     // fights from the 250th level): the Mistrz Łuku wins 86.5% here, so the
-    // Łucznik's forms may win up to 90%.
+    // Łucznik's forms may win up to 90%. Since 0.7.23 (1686 A) the spells
+    // pierce 70% of the Odporność na magię and the Gniew Peruna is back at
+    // its numbers from before 0.6.95: the Mistrz Łuku wins 77.6% here, the
+    // Wybraniec Peruna 75.0% (85.4% with the pierce alone).
     const result = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);
     assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
     for (const [id, share] of Object.entries(result.paths)) {
@@ -916,7 +919,12 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // gives Odporność na magię (1587 A, 9.12.2026) the spells hit a little
     // less and the duels at 290 take 43 moves, so up to 44. Since 0.6.95
     // the Łucznik's third forms win 71–86% here (above) and the
-    // Święty 25.9%, the Prorok 26.6%.
+    // Święty 25.9%, the Prorok 26.6%. Since 0.7.23 (1686 A) the spells
+    // pierce 70% of the Odporność na magię: with the Gniew Peruna of 0.6.95
+    // the Wybraniec Peruna won 92.5%, so the Gniew Peruna is back at its
+    // numbers from before 0.6.95. Now the Wybraniec Peruna wins 83.1%, the
+    // Mistrz Łuku 80.6%, the Władca Puszczy 57.5%, the Kolos the least with
+    // 25.9%, and the duels at 290 take 37 moves.
     const levels = [210, 230, 250, 270, 290];
     const shares = {};
     for (const level of levels) {

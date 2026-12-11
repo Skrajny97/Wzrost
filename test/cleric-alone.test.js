@@ -462,8 +462,15 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // 10.12.2026) it wins 9 there even without it, so its floor is 220
     // (Kikimora, Wiedźma; level 269): 5 → 15. So does the Mściciel on floor
     // 250, its Słup światła grown by a quarter, so its floor is 268
-    // (Pokrzyk, Jeleń; level 317): 5 → 16.
-    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 220], ['exorcism', 300, 268]]) {
+    // (Pokrzyk, Jeleń; level 317): 5 → 16. Since the armour items give about
+    // as much Odporność na magię as Pancerz and the spells pierce 70% of it
+    // (1686 A, 11.12.2026) the creatures' magic wounds the Kleryk less, and
+    // the Prorok wins 9 to 16 fights of 16 on every floor up to 247 even
+    // without it, so its floor is 256 (Zjawa, Jenot, Kurhannik, Jutrobóg;
+    // level 305): 3 → 16. The
+    // Pogromca on floor 212 (0 → 16) and the Mściciel on floor 268 (5 → 16)
+    // stay.
+    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 256], ['exorcism', 300, 268]]) {
       const met = towerMet(towerFloor(floor, content).encounter.members.map((member) => member.monsterId), level, content);
       const trophies = Object.fromEntries(met.map((monsterId) => [monsterId, content.encyclopedia.trophy.damage]));
       const wins = (data) => {
@@ -479,7 +486,7 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
   });
 
-  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 206 (level 255) far more often than before", () => {
+  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 254 (level 303) far more often than before", () => {
     // Measured first in the towers of before, on the Rarog's floor 200
     // (level 249), 25 fights a draw of the gear over the 8 draws: the
     // Święty 8% → 94%, the Prorok 21% → 90%, the other classes' forms 77%
@@ -502,8 +509,14 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // 254) took its place: the Święty 3 → 16, the Prorok 1 → 14. Since Wola
     // gives Odporność na magię (1587 A, 9.12.2026) the Prorok wins 11 there
     // even without it, so floor 206 (Wężowa Panna, Słońca Poboczne; level
-    // 255) took its place: the Święty 0 → 16, the Prorok 0 → 15.
-    const floor = 206;
+    // 255) took its place: the Święty 0 → 16, the Prorok 0 → 15. Since the
+    // armour items give about as much Odporność na magię as Pancerz and the
+    // spells pierce 70% of it (1686 A, 11.12.2026) the creatures' magic
+    // wounds the Kleryk less: there the Święty wins 13 and the Prorok 14 even
+    // without it, and the nearest floors on which both win far more often
+    // with it are 250 (the Prorok only 4 → 14) and 254 (Orzeł, Łasica; level
+    // 303), which took its place: the Święty 0 → 16, the Prorok 1 → 16.
+    const floor = 254;
     const met = towerMet(
       towerFloor(floor, content).encounter.members.map((member) => member.monsterId),
       254,

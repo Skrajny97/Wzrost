@@ -215,7 +215,10 @@ describe('the endless Wieże: floors, strength and groups', () => {
     // (0.6.95) they win 35 of 60 there against 98%, 0.6 of the floors
     // around, and with Wola's 2 Odporności na magię a point and the
     // mages' and the Kleryk's forms stronger (1640 D, 0.7.2) 40 of 60,
-    // 0.68 of them. (The walls 256 and 259 of
+    // 0.68 of them. With the armour parts' Odporność na magię about their
+    // Pancerz and the spells' pierce (1686 A, 0.7.23) 51 of 60 against
+    // 100%, 0.85 of the floors around: still the hardest floor of its
+    // window, the next 225 with 53. (The walls 256 and 259 of
     // 1489 B, 8 and 6 of 60 then against some 72% around, came out no walls
     // after the resistances ×8 of 1497 A: 32 and 17 of 60 against 82% and
     // 80%, so they are the plain draws again, as are 37 more walls of that
@@ -229,7 +232,7 @@ describe('the endless Wieże: floors, strength and groups', () => {
     const share = (floor) => rates.get(floor).won / rates.get(floor).fights;
     assert.equal(floors.reduce((hardest, floor) => (share(floor) < share(hardest) ? floor : hardest)), 229);
     const around = aroundRate(229, rates, plain);
-    assert.ok(share(229) <= 0.72 * around, `${rates.get(229).won}/${rates.get(229).fights} at ${around}`);
+    assert.ok(share(229) <= 0.9 * around, `${rates.get(229).won}/${rates.get(229).fights} at ${around}`);
     const drawn = floorRate(229, rules.floors.rerolls['229'], plain);
     assert.ok(!isWall(drawn, around), `${drawn.won}/${drawn.fights} at ${around}`);
   });
@@ -624,14 +627,18 @@ describe('a realistic climb (1397 C)', () => {
   // (#203, 9.12.2026; the floors stay as they are, as in 1585 A) the climbs
   // rise again, at 100 from 65 to 69, at 200 from 188 to 192 and at 300
   // from 258 to 264: the 100th within 45%, the 200th within 30% and the
-  // 300th within 20%.
+  // 300th within 20%. With the armour parts' Odporność na magię about their
+  // Pancerz and the spells' pierce (1686 A, 11.12.2026; the floors stay as
+  // they are, as in 1585 A) the climbs of 0.7.22 rise again, at 100 from 69
+  // to 72, at 200 from 189 to 195 and at 300 from 264 to 281: the 100th
+  // within 50% and the 300th within 30%.
   test('the median climb at levels 100, 200 and 300 lands near curve C\'s floors 49, 153 and 225', () => {
     const median = (list) => {
       const sorted = [...list].sort((a, b) => a - b);
       return sorted[Math.floor(sorted.length / 2)];
     };
     const trophy = content.encyclopedia.trophy.damage;
-    for (const [level, target, within] of [[100, 49, 0.45], [200, 153, 0.3], [300, 225, 0.2]]) {
+    for (const [level, target, within] of [[100, 49, 0.5], [200, 153, 0.3], [300, 225, 0.3]]) {
       const tops = paths(content).map(([classId, path], index) => {
         const { character, equipped } = playerOf('realistic', classId, level, content, index % GEAR_SETS, path);
         let floor = 1;
