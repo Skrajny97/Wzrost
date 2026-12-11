@@ -146,7 +146,7 @@ describe('events of 817 in the engine', () => {
     assert.deepEqual(won.event.reward.companion, { id: candidate.id, relation: 'next', errand: 'together' });
     const item = won.items[fight.chests.at(-1)];
     assert.ok(['rare', 'unique', 'epic'].includes(item.rarity), item.rarity);
-    assert.match(won.entries.at(-1).text, /jeden z nich zostawia .+\. Bogna drze weksle/);
+    assert.match(won.entries.at(-1).text, /po jednym z nich zostaje .+\. Bogna drze weksle/);
     // Not won (the character comes to it with 1 HP): the errand is settled
     // all the same, with its sentence, and the relation stays as it was.
     const lost = resolveEvent({ hunt: { ...base, hpEnd: 1 }, event: errand, optionId: 'together', character, equipped, name: 'Mira', seed, mate: debts.mate }, content);
