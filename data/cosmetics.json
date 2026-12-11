@@ -215,7 +215,7 @@
       "kind": "pet",
       "name": "Chowaniec: Ognisty ognik",
       "description": "Ognisty ognik lata po całej scenie Walki, a na portrecie płonie przy ramieniu postaci. Pasuje do Aury Żaru.",
-      "price": 1000,
+      "price": 800,
       "pet": {
         "walk": { "file": "art/pets/ember-wisp.png", "size": 64, "frames": 8, "fps": 8, "fly": true },
         "foot": { "edge": "back", "x": -26, "top": 2, "behind": true },

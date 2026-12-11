@@ -2104,6 +2104,10 @@
     "0.7.8": {
       "title": "Version 0.7.8",
       "body": "- The System Shop has a new familiar: the Ember Wisp, for 1000 System Points. It flies all over the Combat scene, and on the portrait it burns by your character's shoulder. It goes well with the Ember Aura.\n- The Will-o'-the-Wisp now also flies all over the Combat scene, not just behind your character."
+    },
+    "0.7.9": {
+      "title": "Version 0.7.9",
+      "body": "- The Ember Wisp now costs 800 System Points in the System Shop instead of 1000. If your character already bought it, it got 200 System Points back."
     }
   }
 }

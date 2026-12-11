@@ -9,6 +9,7 @@
 // bigger bag for one character, a bigger chest for the whole account.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import { bagCapacity, cosmeticBlock, cosmeticsOf, nameColor, spaceBlock, spacePlaces, wearBlock } from '../src/engine/index.js';
@@ -49,8 +50,10 @@ describe('the Sklep Systemu in the engine', () => {
         // „mógłby skakać na przykład po ekranie”), as dear.
         ['mossling', 'pet', 'Chowaniec: Mchowiec', 1000],
         // The ember wisp to go with the Aura Żaru (the author, 10.12.2026:
-        // „Można dodać i takiego chowańca w sumie”), as dear.
-        ['ember-wisp', 'pet', 'Chowaniec: Ognisty ognik', 1000],
+        // „Można dodać i takiego chowańca w sumie”), for 800 from 0.7.9 (the
+        // author, 11.12.2026: „Ognisty ognik powinien być za 800 Punktów
+        // Systemu”).
+        ['ember-wisp', 'pet', 'Chowaniec: Ognisty ognik', 800],
         // The outfits (skórki, 763 A: about 800 PS), the Cień's first.
         ['night-raven', 'outfit', 'Płaszcz Nocnego Kruka', 800],
         ['forest-lord', 'outfit', 'Strój Leśnego Pana', 800],
@@ -365,6 +368,25 @@ describe('the Sklep Systemu through the API', () => {
     assert.equal((await wear('kupiec', 'pet', null)).data.character.cosmetics.pet, null);
     assert.equal((await as('sasiad', 'GET', '/api/profile/Kupiec')).data.profile.pet, null);
     assert.equal((await stored('Kupiec')).system_points, 200);
+  });
+
+  test('migration 0201 gives the 200 back to each character that bought the Ognisty ognik for 1000 (0.7.8)', async () => {
+    await player('sasiad', 'Sasiad');
+    const database = await db();
+    await points('Kupiec', 0);
+    await points('Sasiad', 50);
+    await database.prepare(`UPDATE characters SET cosmetics = '{"owned":["fox","ember-wisp"],"pet":"ember-wisp"}' WHERE name = 'Kupiec'`).run();
+    await database.prepare(`UPDATE characters SET cosmetics = '{"owned":["wisp"],"pet":"wisp"}' WHERE name = 'Sasiad'`).run();
+    const migration = readFileSync(new URL('../migrations/0201_ember_wisp_price.sql', import.meta.url), 'utf8')
+      .replace(/^\s*--.*$/gm, '')
+      .split(';')
+      .map((statement) => statement.trim())
+      .filter(Boolean);
+    await database.batch(migration.map((statement) => database.prepare(statement)));
+    assert.equal((await stored('Kupiec')).system_points, 200);
+    assert.equal((await stored('Sasiad')).system_points, 50);
+    // It keeps the familiar, worn.
+    assert.equal((await as('kupiec', 'GET', '/api/character')).data.character.cosmetics.pet, 'ember-wisp');
   });
 
   test('an outfit is bought only by a character of its class, worn, and seen on its card and in the list of characters', async () => {

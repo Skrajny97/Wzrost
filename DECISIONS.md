@@ -3384,11 +3384,19 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Ognisty ognik za 800 PS (11.12.2026, od 0.7.9)
+
+Autor 11.12.2026: „Ognisty ognik powinien być za 800 Punktów Systemu”.
+
+1. **Cena.** Chowaniec: Ognisty ognik (`ember-wisp`) kosztuje w Sklepie Systemu 800 PS zamiast 1000 PS (`data/cosmetics.json`).
+2. **Zwrot 200 PS.** Każda postać, która kupiła go w 0.7.8 za 1000 PS, dostaje 200 PS z powrotem, jak przy obniżce Błędnego ognika (migracja 0153). Robi to migracja 0201. Ognika nie da się dostać inaczej niż kupując go w Sklepie Systemu, więc każda postać, która go ma, zapłaciła 1000 PS. Migracja podnosi też wersję postaci, więc zapis z żądania, które czytało postać przed zwrotem, nie nadpisze jej Punktów Systemu.
+3. **Testy:** `test/cosmetics.test.js` (cena i zwrot z migracji 0201).
+
 ## Chowaniec Ognisty ognik i ogniki latające po całej scenie (1649–1651; 11.12.2026, od 0.7.8)
 
 Autor 10.12.2026: „Można dodać i takiego chowańca w sumie i niech lata po ekranie wtedy całym tak samo tego niebieskiego ruch można zrobić żeby wyglądał”. Cena według zasady z 9.12.2026: „Nowe chowańce niech będą droższe od tych aktualnych i niech kosztują 1000 Punktów Systemu”. Autor przyjął ognika w scenie Walki, na portrecie i lot Błędnego ognika po całej scenie (1649–1651, 11.12.2026).
 
-1. **Ognisty ognik** (`ember-wisp`) jest w Sklepie Systemu za 1000 PS jako „Chowaniec: Ognisty ognik”, do pary z Aurą Żaru. Opis: „Ognisty ognik lata po całej scenie Walki, a na portrecie płonie przy ramieniu postaci. Pasuje do Aury Żaru.” Po angielsku „Familiar: Ember Wisp”: „An ember wisp flies all over the Combat scene, and on the portrait it burns by the character's shoulder. It goes well with the Ember Aura.”
+1. **Ognisty ognik** (`ember-wisp`) jest w Sklepie Systemu za 1000 PS (od 0.7.9 za 800 PS) jako „Chowaniec: Ognisty ognik”, do pary z Aurą Żaru. Opis: „Ognisty ognik lata po całej scenie Walki, a na portrecie płonie przy ramieniu postaci. Pasuje do Aury Żaru.” Po angielsku „Familiar: Ember Wisp”: „An ember wisp flies all over the Combat scene, and on the portrait it burns by the character's shoulder. It goes well with the Ember Aura.”
 2. **Rysunek z PixelLab.** Klatki startowe to szkice Pro Flash w stylu klatek Błędnego ognika (`art/prompts.json`, `art/references/pets/ember-wisp.png` i `art/references/pets/portrait/ember-wisp.png`). Ruch w miejscu (płomień migocze, ogon faluje) narysował PixelLab z opisów w `art/pets.json` (`tools/animate-mounts.mjs --config art/pets.json --group pets`). W scenie to 8 klatek po 64 px, 8 na sekundę (`src/client/art/pets/ember-wisp.png`), a na portrecie 8 klatek po 32 px (`src/client/art/pets/ember-wisp-portrait.png`).
 3. **Lot po całej scenie** (`walk.fly` w `data/cosmetics.json`, oba ogniki). Ognik lata od krawędzi do krawędzi sceny Walki i od ścieżki aż pod niebo, w trzech własnych pętlach (`src/client/styles.css`):
    - w poprzek (`scene-pet-fly-x`, 16 s): dwa razy w prawo przed postacią i dwa razy w lewo za nią, a na zawrotach zwalnia;

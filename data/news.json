@@ -2635,6 +2635,11 @@
       "id": "0.7.8",
       "title": "Wersja 0.7.8",
       "body": "- W Sklepie Systemu jest nowy chowaniec: Ognisty ognik, za 1000 Punktów Systemu. Lata po całej scenie Walki, a na portrecie płonie przy ramieniu Twojej postaci. Pasuje do Aury Żaru.\n- Błędny ognik też lata teraz po całej scenie Walki, a nie tylko za Twoją postacią."
+    },
+    {
+      "id": "0.7.9",
+      "title": "Wersja 0.7.9",
+      "body": "- Ognisty ognik kosztuje teraz w Sklepie Systemu 800 Punktów Systemu zamiast 1000. Jeśli Twoja postać już go kupiła, dostała zwrot 200 Punktów Systemu."
     }
   ]
 }
