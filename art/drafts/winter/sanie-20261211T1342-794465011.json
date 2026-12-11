@@ -1,0 +1,14 @@
+{
+  "id": "sanie",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small Santa's sleigh: a red wooden sleigh with gold trim and curled golden runners, a big brown sack full of wrapped presents on its seat, two small wrapped gift boxes with red and green ribbons on its back, a little snow on its edges, seen from the side at a slight three-quarter angle, game sprite, the object alone, no reindeer, no ground, no background",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024003733023961388
+  },
+  "images": 1
+}
