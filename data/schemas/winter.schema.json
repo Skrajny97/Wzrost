@@ -168,7 +168,7 @@
       }
     },
     "decorations": {
-      "description": "Ozdoby Obozu z kalendarza: nazwa, obrazek w src/client/art/winter (bez .png) i rodzaj nazwy (f albo m) dla słów przełącznika w „Ozdobach Obozu”. Postać ma je na zawsze od dnia ich okienka.",
+      "description": "Ozdoby Obozu z kalendarza i z prezentu od Mikołaja: nazwa, obrazek w src/client/art/winter (bez .png) i rodzaj nazwy (f, m albo pl dla liczby mnogiej) dla słów przełącznika w „Ozdobach Obozu”, a dla ozdoby spoza kalendarza from: skąd jest. Postać ma je na zawsze od dnia ich okienka albo od prezentu.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
@@ -191,8 +191,13 @@
             "type": "string",
             "enum": [
               "f",
-              "m"
+              "m",
+              "pl"
             ]
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -503,6 +508,58 @@
               "minimum": 1
             }
           }
+        }
+      }
+    },
+    "wigilia": {
+      "type": "object",
+      "description": "Wigilia: prezent od Mikołaja (pomysł autora 11.12.2026; src/engine/wigilia.js).",
+      "additionalProperties": false,
+      "required": ["from", "until", "film", "poster", "curtain", "rewards", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "from": {
+          "type": "object",
+          "description": "Od kiedy prezent czeka (czas polski).",
+          "additionalProperties": false,
+          "required": ["month", "day", "hour"],
+          "properties": {
+            "month": { "type": "integer", "minimum": 1, "maximum": 12 },
+            "day": { "type": "integer", "minimum": 1, "maximum": 31 },
+            "hour": { "type": "integer", "minimum": 0, "maximum": 23 }
+          }
+        },
+        "until": {
+          "type": "object",
+          "description": "Do kiedy prezent czeka (czas polski), bez tej godziny.",
+          "additionalProperties": false,
+          "required": ["month", "day", "hour"],
+          "properties": {
+            "month": { "type": "integer", "minimum": 1, "maximum": 12 },
+            "day": { "type": "integer", "minimum": 1, "maximum": 31 },
+            "hour": { "type": "integer", "minimum": 0, "maximum": 23 }
+          }
+        },
+        "film": { "type": "string", "pattern": "^/video/[a-z0-9/-]+\\.mp4$", "description": "Film z Mikołajem, w src/client." },
+        "poster": { "type": "string", "pattern": "^/video/[a-z0-9/-]+\\.jpg$", "description": "Pierwszy obraz filmu, zanim ruszy." },
+        "curtain": { "type": "string", "pattern": "^/video/[a-z0-9/-]+\\.jpg$", "description": "Ostatni obraz filmu, zamknięta kurtyna: pod prezentem, gdy film się skończy albo zostanie pominięty." },
+        "rewards": {
+          "type": "object",
+          "description": "Prezent zapisany jak dzień kalendarza: Punkty Systemu, Punkty Czasu, złoto jak za goldMinutes minut wypraw, ozdoba Obozu z decorations i kosmetyki z cosmetics.json (event: wigilia).",
+          "additionalProperties": false,
+          "required": ["systemPoints", "timePoints", "goldMinutes", "decoration", "cosmetics"],
+          "properties": {
+            "systemPoints": { "type": "integer", "minimum": 0 },
+            "timePoints": { "type": "integer", "minimum": 0 },
+            "goldMinutes": { "type": "integer", "minimum": 0 },
+            "decoration": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+            "cosmetics": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } }
+          }
+        },
+        "texts": {
+          "type": "object",
+          "description": "Słowa okna z prezentem.",
+          "additionalProperties": { "type": "string", "minLength": 1 }
         }
       }
     },

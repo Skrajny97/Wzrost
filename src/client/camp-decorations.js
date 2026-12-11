@@ -37,10 +37,13 @@ export function campDecorationsPart() {
 
 // A decoration's row: its picture, its name, where it came from and its
 // switch, whose words agree with the name (`gender`: „Włączona” for the
-// podłaźniczka, „Włączony” for the snopek).
+// podłaźniczka, „Włączony” for the snopek, „Włączone” for the sanie of
+// Mikołaj's gift). A decoration from no day of the calendar says where it
+// came from in its own words (`from`).
 function decorationRow(decoration, words) {
   const nameId = `camp-decor-${decoration.id}`;
-  const [onText, offText] = decoration.gender === 'f' ? [t('Włączona'), t('Wyłączona')] : [t('Włączony'), t('Wyłączony')];
+  const [onText, offText] =
+    decoration.gender === 'f' ? [t('Włączona'), t('Wyłączona')] : decoration.gender === 'pl' ? [t('Włączone'), t('Wyłączone')] : [t('Włączony'), t('Wyłączony')];
   return h(
     'li',
     { class: `camp-decor-item${decoration.on ? '' : ' camp-decor-item--off'}` },
@@ -49,7 +52,9 @@ function decorationRow(decoration, words) {
       'span',
       { class: 'camp-decor-text' },
       h('strong', { class: 'camp-decor-name', id: nameId, text: decoration.name }),
-      decoration.day && h('span', { class: 'camp-decor-from', text: t(words.decorFrom, { day: decoration.day }) }),
+      decoration.day
+        ? h('span', { class: 'camp-decor-from', text: t(words.decorFrom, { day: decoration.day }) })
+        : decoration.from && h('span', { class: 'camp-decor-from', text: decoration.from }),
     ),
     h('button', {
       type: 'button',

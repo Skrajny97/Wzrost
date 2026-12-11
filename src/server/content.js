@@ -475,12 +475,14 @@ export function publicContent() {
     // Szczodre Gody (winter.js, 1044): the words of the calendar's window and
     // tab, the winter camp's decorations and the falling snow's density
     // (snowfall.js, 1065 A). Andrzejki's fortune evening (andrzejki.js, 1082
-    // C): its words and its omens' names.
+    // C): its words and its omens' names. Wigilia (wigilia.js): the words of
+    // Mikołaj's gift and its film.
     winter: {
       texts: game.winter.texts,
       decorations: game.winter.decorations,
       snow: game.winter.snow ?? null,
       andrzejki: { texts: game.winter.andrzejki.texts, omens: game.winter.andrzejki.omens.map(({ id, name, kind }) => ({ id, name, kind })) },
+      wigilia: { texts: game.winter.wigilia.texts, film: game.winter.wigilia.film, poster: game.winter.wigilia.poster, curtain: game.winter.wigilia.curtain },
     },
     giftTexts: game.giftTexts,
     elements: game.elements.map(({ id, name, from, color }) => ({ id, name, from, color })),

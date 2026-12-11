@@ -6,6 +6,10 @@
     },
     "snopek": {
       "name": "Wheat sheaf"
+    },
+    "sanie": {
+      "name": "Santa's sleigh",
+      "from": "Santa's gift on Christmas Eve."
     }
   },
   "texts": {
@@ -149,6 +153,31 @@
       "locked": "The Fortune Evening waits at the Enchantress's in the Settlement, and the Settlement unlocks at character level {level}.",
       "taken": "This evening's fortune is already told.",
       "changed": "Something changed in the meantime. Try again."
+    }
+  },
+  "wigilia": {
+    "texts": {
+      "label": "Christmas Eve",
+      "title": "A gift from Santa",
+      "sound": "Sound on",
+      "soundOff": "Mute",
+      "skip": "Skip",
+      "again": "Watch again",
+      "lead": "Santa left you under the tree:",
+      "take": "Take the gift",
+      "taken": "The gift is yours. Merry Christmas!",
+      "close": "Close",
+      "decoration": "camp decoration",
+      "background": "portrait background",
+      "pet": "familiar",
+      "systemPoints": "System Points",
+      "timePoints": "Time Points",
+      "gold": "gold",
+      "tab": "Santa's gift is waiting",
+      "closed": "Santa's gift waits on Christmas Eve, from 24 December 16:00 to 25 December 3:00.",
+      "alreadyTaken": "This character already has Santa's gift.",
+      "changed": "Something changed in the meantime. Try again.",
+      "film": "Film: Santa comes down the chimney with a gift"
     }
   }
 }

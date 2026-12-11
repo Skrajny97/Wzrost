@@ -3384,12 +3384,33 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wigilia: prezent od Mikołaja (1670–1687, 11.12.2026, od 0.7.22)
+
+Autor, 11.12.2026: „animację superową, taką naprawdę efektowną z Mikołajem który wchodzi przez komin do domu w takim stylu jak jest w grze i po prostu prezent wrzucał i każdy gracz dostaje wtedy 100 Punktów Systemu, 100 Punktów Czasu i złoto jak za 8h wypraw, a do tego jeszcze coś w grze”, a przy 1670 D: „Ale żeby dostać te prezenty trzeba się zalogować między 24 grudnia 16:00 a 25 grudnia 03:00”.
+
+1. **Kiedy.** Od 24 grudnia 16:00 do 25 grudnia 3:00 czasu polskiego (`from` i `until` w `wigilia` w `data/winter.json`). Dzień liczy się po polsku, jak w zadaniach dziennych, więc po północy to nadal ta sama Wigilia. Poza tym czasem prezentu nie ma i nie da się go odebrać. Co roku w Wigilię prezent przychodzi znowu, tak jak co roku wraca kalendarz Szczodrych Godów.
+2. **Raz na postać.** Każda postać odbiera swój prezent osobno, przyciskiem „Odbierz prezent”. Serwer zapisuje rok Wigilii przy zimowym stanie postaci (`wigilia` w `characters.winter`) i dodaje nagrody jednym zapytaniem, które przechodzi tylko wtedy, gdy postać się w międzyczasie nie zmieniła, więc dwie karty naraz odbiorą prezent raz.
+3. **Co w prezencie** (`rewards`, liczone jak dzień kalendarza, `winterReward`):
+   - 100 Punktów Systemu i 100 Punktów Czasu,
+   - złoto jak za 8 godzin wypraw na poziomie postaci (`goldMinutes` 480), zaokrąglone jak w kalendarzu do 5 zł,
+   - Sanie Mikołaja (1673, wersja 1): ozdoba Obozu na zawsze, w „Ozdobach Obozu” z dopiskiem „Prezent od Mikołaja w Wigilię.” (`from`), bo nie ma swojego dnia kalendarza,
+   - tło portretu „Izba z kominkiem” (1674, wersja 1, `bg-izba`) i chowaniec Bałwanek (1679, `snowman`). Oba mają w `data/cosmetics.json` wydarzenie `wigilia`, więc Sklep Systemu ich nie sprzedaje.
+4. **Okno.** W tym czasie okno otwiera się samo przy wejściu do gry, po oknach serii dni i kalendarza Szczodrych Godów:
+   - najpierw film z Mikołajem (1680, `src/client/video/wigilia/`), z dźwiękiem, gdy przeglądarka na to pozwala, a inaczej bez dźwięku i z przyciskiem „Włącz dźwięk”; na czas dźwięku filmu muzyka gry się ścisza, jak przy narratorze,
+   - „Pomiń” albo koniec filmu odsłania prezent na obrazie zamkniętej kurtyny (`kurtyna.jpg`), ostatniej klatce filmu. Gra nie przewija filmu na koniec, bo serwer lokalny nie obsługuje zapytań o fragment pliku,
+   - przyciski pod filmem chowają się przy prezencie, ale zostawiają swoje miejsce, więc okno nie skacze. Na najwęższych telefonach (poniżej 360 px) obrazki i odstępy są mniejsze, żeby nazwy mieściły się całymi słowami,
+   - przy odebraniu linijki prezentu rozbłyskują (`fxWigiliaGift`, z efektami gry),
+   - zamknięte okno wraca przyciskiem ze świecącym prezentem przy lewej krawędzi ekranu, pod przyciskiem kalendarza, dopóki prezent czeka.
+   Okno przyjęte jako 1687 bez uwag (nagranie z telefonu, zrzuty z telefonu, 1366 i 1920 px).
+5. **Wersja testowa.** Gdzie `WIGILIA` to `test` (`wrangler.jsonc`, tylko wersja testowa), prezent czeka o każdej porze, raz dziennie, żeby dało się go wypróbować przed Wigilią. W grze i w testach tego nie ma.
+6. **Gdzie co jest.** `src/engine/wigilia.js` (okno czasu, nagroda, zapisany stan), `src/server/wigilia.js` (`GET` i `POST /api/wigilia`), `src/client/wigilia.js` (okno i przycisk przy krawędzi), dane w `wigilia` w `data/winter.json` i `data/en/winter.json`, testy w `test/wigilia.test.js`.
+
 ## Kontury chowańców przy portrecie (1678–1684, 11.12.2026, od 0.7.21)
 
 Autor, 11.12.2026: „obrysuj konturami też resztę chowańców i w ten sposób odśwież ich jeśli chodzi o ich wyświetlanie na portretach”. Wzorem jest bałwanek z prezentu wigilijnego (1678, poprawiony jako 1679 z uwagą „obrysuj konturem jeszcze czapkę”).
 
 1. **Kontur.** Każdy pusty piksel tuż obok chowańca dostaje bardzo ciemny odcień koloru, który do niego przylega: prawie czarny przy bieli i szarości, a przy kolorze ciemny ślad tego koloru (jasność 0,09). Tam, gdzie brzeg chowańca już jest ciemny, nic nie dochodzi, więc kontur ma zawsze jeden piksel. Klatki zostają tej samej wielkości (8 klatek po 32 × 32).
-2. **Kto dostał kontur.** Lis, Błędny ognik, Popielica i Mchowiec (`src/client/art/pets/*-portrait.png`), przyjęte na stronie ocen jako 1681–1684, bez uwag. Kruk ma już czarne brzegi, więc zostaje taki, jaki był. Ognisty ognik ma jasne brzegi jak Błędny ognik i dostaje taki sam kontur po ocenie 1685.
+2. **Kto dostał kontur.** Lis, Błędny ognik, Popielica i Mchowiec (`src/client/art/pets/*-portrait.png`), przyjęte na stronie ocen jako 1681–1684, bez uwag. Kruk ma już czarne brzegi, więc zostaje taki, jaki był. Ognisty ognik ma jasne brzegi jak Błędny ognik i dostał taki sam kontur: przyjęty jako 1685 bez uwag, w grze od 0.7.22.
 3. **Bez zmian.** Chowańce w scenie walki (`walk`, `trot`, `hop`, `fly`) zostają bez konturu: prośba dotyczyła portretów.
 
 ## Przeszycie bez dopłaty za stopnie (1659 A, 11.12.2026, od 0.7.20)

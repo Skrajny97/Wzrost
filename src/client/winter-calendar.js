@@ -160,6 +160,10 @@ async function buy(item) {
   }
 }
 
+// Whether the calendar has had its turn this visit: asked for, and its
+// window offered, or none waiting (Mikołaj's gift waits for it, wigilia.js).
+export const winterSettled = () => answered && (!calendar || calendar.taken || offered);
+
 // Whether today is the calendar's last day (Christmas Eve): the narrator's
 // line of the last window (narrator.js).
 export const winterLastDay = () => Boolean(calendar && calendar.today === calendar.days[calendar.days.length - 1].day);
@@ -221,6 +225,7 @@ async function openFromTab() {
 // with nothing else on the screen, once the series of days has had its
 // turn (streakSettled). Called every second (app.js).
 let asked = false;
+let answered = false;
 let offered = false;
 let calendar = null;
 let retryAt = 0;
@@ -231,6 +236,7 @@ export function offerWinter() {
   if (state.character.name !== owner) {
     owner = state.character.name;
     asked = false;
+    answered = false;
     offered = false;
     calendar = null;
     retryAt = 0;
@@ -243,10 +249,14 @@ export function offerWinter() {
     call('GET', '/api/winter')
       .then((data) => {
         calendar = data.winter;
+        answered = true;
         showTab();
       })
       .catch(() => {
         asked = false;
+        // Not asked again for a minute: what waits after the calendar's
+        // window (Mikołaj's gift, wigilia.js) does not wait for it.
+        answered = true;
         retryAt = Date.now() + 60000;
       });
     return;

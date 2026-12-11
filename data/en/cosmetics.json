@@ -41,6 +41,10 @@
       "name": "St Andrew's Eve",
       "description": "A forest cottage on St Andrew's Eve: a candle, a bowl of wax and an old key. Only for fortunes on both evenings of St Andrew's Eve."
     },
+    "bg-izba": {
+      "name": "Room by the Hearth",
+      "description": "A warm room on Christmas Eve: a fire in the hearth, stockings for gifts and a Christmas tree. Only from Santa's gift."
+    },
     "sabertooth": {
       "name": "Sabre-Toothed Tiger",
       "description": "The character rides a sabre-toothed tiger instead of the mount from the Stable."
@@ -88,6 +92,10 @@
     "ember-wisp": {
       "name": "Familiar: Ember Wisp",
       "description": "An ember wisp flies all over the Combat scene, and on the portrait it burns by the character's shoulder. It goes well with the Ember Aura."
+    },
+    "snowman": {
+      "name": "Familiar: Snowman",
+      "description": "A little snowman in a cap hops about the character in the Combat scene, and on the portrait it stands at their feet. Only from Santa's gift on Christmas Eve."
     },
     "night-raven": {
       "name": "Night Raven Cloak",

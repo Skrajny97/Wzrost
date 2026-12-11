@@ -45,7 +45,8 @@
   },
   "decorations": {
     "podlaznniczka": { "name": "Podłaźniczka", "art": "podlaznniczka", "gender": "f" },
-    "snopek": { "name": "Snopek", "art": "snopek", "gender": "m" }
+    "snopek": { "name": "Snopek", "art": "snopek", "gender": "m" },
+    "sanie": { "name": "Sanie Mikołaja", "art": "sanie", "gender": "pl", "from": "Prezent od Mikołaja w Wigilię." }
   },
   "texts": {
     "title": "Szczodre Gody",
@@ -248,6 +249,38 @@
       "locked": "Wieczór wróżb czeka u Zaklinaczki w Osadzie, a Osadę odblokujesz na poziomie postaci {level}.",
       "taken": "Ten wieczór już wywróżony.",
       "changed": "Coś się zmieniło w międzyczasie. Spróbuj jeszcze raz."
+    }
+  },
+  "wigilia": {
+    "$comment": "Wigilia (pomysł autora 11.12.2026; DECISIONS.md, „Wigilia: prezent od Mikołaja”; src/engine/wigilia.js, src/server/wigilia.js, src/client/wigilia.js). Raz na postać, przy wejściu do gry od from do until (czas polski, miesiąc i dzień, godzina), gra pokazuje film z Mikołajem (film, poster) i jego prezent: rewards, zapisane jak dzień kalendarza: goldMinutes to złoto jak za tyle minut wypraw na poziomie postaci, decoration to ozdoba Obozu z decorations, a cosmetics to tło portretu i chowaniec z cosmetics.json. Gdzie WIGILIA to test (wersja testowa), prezent czeka o każdej porze, raz dziennie.",
+    "from": { "month": 12, "day": 24, "hour": 16 },
+    "until": { "month": 12, "day": 25, "hour": 3 },
+    "film": "/video/wigilia/mikolaj.mp4",
+    "poster": "/video/wigilia/mikolaj.jpg",
+    "curtain": "/video/wigilia/kurtyna.jpg",
+    "rewards": { "systemPoints": 100, "timePoints": 100, "goldMinutes": 480, "decoration": "sanie", "cosmetics": ["bg-izba", "snowman"] },
+    "texts": {
+      "label": "Wigilia",
+      "title": "Prezent od Mikołaja",
+      "sound": "Włącz dźwięk",
+      "soundOff": "Wycisz",
+      "skip": "Pomiń",
+      "again": "Obejrzyj jeszcze raz",
+      "lead": "Mikołaj zostawił Ci pod choinką:",
+      "take": "Odbierz prezent",
+      "taken": "Prezent jest Twój. Wesołych Świąt!",
+      "close": "Zamknij",
+      "decoration": "ozdoba Obozu",
+      "background": "tło portretu",
+      "pet": "chowaniec",
+      "systemPoints": "Punkty Systemu",
+      "timePoints": "Punkty Czasu",
+      "gold": "złoto",
+      "tab": "Prezent od Mikołaja czeka",
+      "closed": "Prezent od Mikołaja czeka w Wigilię, od 24 grudnia 16:00 do 25 grudnia 3:00.",
+      "alreadyTaken": "Ta postać ma już prezent od Mikołaja.",
+      "changed": "Coś się zmieniło w międzyczasie. Spróbuj jeszcze raz.",
+      "film": "Film: Mikołaj przychodzi przez komin z prezentem"
     }
   }
 }

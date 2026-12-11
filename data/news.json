@@ -2700,6 +2700,11 @@
       "id": "0.7.21",
       "title": "Wersja 0.7.21",
       "body": "- Chowańce Lis, Błędny ognik, Popielica i Mchowiec mają przy portrecie ciemny kontur, więc lepiej je widać na każdym tle."
+    },
+    {
+      "id": "0.7.22",
+      "title": "Wersja 0.7.22",
+      "body": "- W Wigilię czeka na Ciebie prezent od Mikołaja. Wejdź do gry między 24 grudnia 16:00 a 25 grudnia 3:00: najpierw zobaczysz krótki film z Mikołajem, a potem odbierzesz prezent.\n- W prezencie dostaniesz 100 Punktów Systemu, 100 Punktów Czasu, złoto jak za 8 godzin wypraw na Twoim poziomie, Sanie Mikołaja do Obozu, tło portretu „Izba z kominkiem” i chowańca Bałwanka. Każda postać odbiera swój prezent osobno.\n- Jeśli zamkniesz okno bez odbierania, prezent poczeka na Ciebie pod przyciskiem z prezentem przy lewej krawędzi ekranu, aż do 25 grudnia 3:00.\n- Chowaniec Ognisty ognik też ma przy portrecie ciemny kontur, tak jak Błędny ognik."
     }
   ]
 }

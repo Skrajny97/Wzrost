@@ -97,6 +97,14 @@
       "art": "bg-andrzejki"
     },
     {
+      "id": "bg-izba",
+      "kind": "background",
+      "name": "Izba z kominkiem",
+      "description": "Ciepła izba w Wigilię: ogień w kominku, skarpety na prezenty i choinka. Tylko z prezentu od Mikołaja.",
+      "event": "wigilia",
+      "art": "bg-izba"
+    },
+    {
       "id": "sabertooth",
       "kind": "mountSkin",
       "name": "Tygrys szablozębny",
@@ -221,6 +229,19 @@
         "foot": { "edge": "back", "x": -26, "top": 2, "behind": true },
         "ride": { "edge": "back", "x": -40, "top": 6, "behind": true },
         "portrait": { "file": "art/pets/ember-wisp-portrait.png", "size": 32, "frames": 8, "fps": 8, "anchor": "shoulder", "x": 25, "y": -24 }
+      }
+    },
+    {
+      "id": "snowman",
+      "kind": "pet",
+      "name": "Chowaniec: Bałwanek",
+      "description": "Bałwanek w czapce skacze wokół postaci w scenie Walki, a na portrecie stoi u jej stóp. Tylko z prezentu od Mikołaja w Wigilię.",
+      "event": "wigilia",
+      "pet": {
+        "walk": { "file": "art/pets/snowman-hop.png", "size": 64, "frames": 9, "fps": 10, "roam": true },
+        "foot": { "edge": "front", "x": -36, "bottom": -10 },
+        "ride": { "edge": "front", "x": -14, "bottom": -10 },
+        "portrait": { "file": "art/pets/snowman-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 65, "y": 99 }
       }
     },
     {
