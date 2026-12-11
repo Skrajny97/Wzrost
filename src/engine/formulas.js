@@ -40,12 +40,16 @@ export function cappedChance(rating, opponentLevel, cap, balance) {
 // against the target's level (balance.combat.dexPierce, ¾), so at most ¾ of
 // the dodge cap (22.5%). Creatures and the summons pierce nothing.
 /**
- * @param {{ isPlayer?: boolean, companion?: boolean, dodgeRating?: number }} unit
+ * @param {{ isPlayer?: boolean, companion?: boolean, dodgeRating?: number, classId?: string }} unit
  * @param {number} opponentLevel
  * @param {Balance} balance
  */
 export function armorPierce(unit, opponentLevel, balance) {
-  const share = /** @type {{ dexPierce?: number }} */ (balance.combat).dexPierce ?? 0;
+  // A class's own share where balance.combat.dexPierceByClass names one
+  // (#278, measured on the Arena's characters).
+  const tuning = /** @type {{ dexPierce?: number, dexPierceByClass?: Record<string, number> }} */ (balance.combat);
+  const own = unit.classId ? tuning.dexPierceByClass?.[unit.classId] : undefined;
+  const share = own ?? tuning.dexPierce ?? 0;
   if (share <= 0 || !(unit.isPlayer || unit.companion)) return 0;
   return share * cappedChance(unit.dodgeRating ?? 0, opponentLevel, balance.combat.dodgeCap, balance);
 }
