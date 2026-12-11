@@ -1,0 +1,17 @@
+{
+  "id": "community-tabs",
+  "payload": {
+    "text": "At the top you switch between the tabs: Friends, Ranking, Guild, Pact and Fame. You can form a Pact from level 10. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/community-tabs-20261211T0645-0.mp3",
+    "audio/drafts/narrationEn/community-tabs-20261211T0645-1.mp3"
+  ],
+  "credits": 298
+}
