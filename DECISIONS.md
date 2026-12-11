@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Kontury chowańców przy portrecie (1678–1684, 11.12.2026, od 0.7.21)
+
+Autor, 11.12.2026: „obrysuj konturami też resztę chowańców i w ten sposób odśwież ich jeśli chodzi o ich wyświetlanie na portretach”. Wzorem jest bałwanek z prezentu wigilijnego (1678, poprawiony jako 1679 z uwagą „obrysuj konturem jeszcze czapkę”).
+
+1. **Kontur.** Każdy pusty piksel tuż obok chowańca dostaje bardzo ciemny odcień koloru, który do niego przylega: prawie czarny przy bieli i szarości, a przy kolorze ciemny ślad tego koloru (jasność 0,09). Tam, gdzie brzeg chowańca już jest ciemny, nic nie dochodzi, więc kontur ma zawsze jeden piksel. Klatki zostają tej samej wielkości (8 klatek po 32 × 32).
+2. **Kto dostał kontur.** Lis, Błędny ognik, Popielica i Mchowiec (`src/client/art/pets/*-portrait.png`), przyjęte na stronie ocen jako 1681–1684, bez uwag. Kruk ma już czarne brzegi, więc zostaje taki, jaki był. Ognisty ognik ma jasne brzegi jak Błędny ognik i dostaje taki sam kontur po ocenie 1685.
+3. **Bez zmian.** Chowańce w scenie walki (`walk`, `trot`, `hop`, `fly`) zostają bez konturu: prośba dotyczyła portretów.
+
 ## Przeszycie bez dopłaty za stopnie (1659 A, 11.12.2026, od 0.7.20)
 
 Gracz napisał 11.12.2026 w czacie gry, że przeszycie mitycznego materiału na boski za około 6 mln zł to przesada, a do broni potrzebuje 34 boskich sztuk. Autor zapytał: „nie jest przeginka troche?”. Na stronie ocen (1659) autor przyjął A i odrzucił B, bez uwag. B dawało 25% dopłaty za każdy stopień ponad gatunkiem zamiast podwojenia (mityczna skóra wilka na boską na 300. poziomie: 627 tys. zł).
