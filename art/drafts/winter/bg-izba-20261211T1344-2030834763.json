@@ -1,0 +1,14 @@
+{
+  "id": "bg-izba",
+  "tool": "pixellab generate-image-v2",
+  "description": "the inside of a cosy Slavic log cabin on Christmas Eve night: a stone fireplace with a warm crackling fire on the left, a decorated Christmas tree with small coloured lights, red and gold baubles and a golden star on the right, a wrapped present with a red ribbon under the tree, a pine garland and two lit candles on the mantel, a small frosted window with the dark blue night sky and falling snow at the top, a woven red striped rug on the wooden floor, warm firelight and deep blue shadows, cozy, pixel art scene background",
+  "style": "src/client/art/cosmetics/bg-andrzejki.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
