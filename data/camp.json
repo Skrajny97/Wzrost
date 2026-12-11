@@ -46,9 +46,10 @@
     "price": 10000,
     "everySeconds": 60,
     "texts": {
-      "offer": "Zbiera za Ciebie na bieżąco zasoby z magazynów Obozu, dzięki czemu nic nie przepada nawet przy długiej nieobecności.",
-      "bought": "Zbieracz Systemu zajmie się teraz magazynami Obozu.",
+      "offer": "Zbiera za Ciebie na bieżąco zasoby z magazynów Obozu i zioła ze Szklarni, dzięki czemu nic nie przepada nawet przy długiej nieobecności.",
+      "bought": "Zbieracz Systemu zajmie się teraz magazynami Obozu i Szklarnią.",
       "hint": "Zbieracz Systemu zbiera zasoby z magazynu na bieżąco.",
+      "herbHint": "Zbieracz Systemu zbiera zioła z grządek na bieżąco.",
       "owned": "Masz już Zbieracza Systemu.",
       "noGold": "Brakuje złota na Zbieracza Systemu."
     }

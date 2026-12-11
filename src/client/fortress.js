@@ -11,7 +11,7 @@ import { h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
-import { call, costShortfall, walletEntries } from './state.js';
+import { call, costShortfall, state, walletEntries } from './state.js';
 import { confirmAction, toast, withButton } from './ui.js';
 import { itemSummary } from './screens/character.js';
 
@@ -94,10 +94,13 @@ async function chooseBlessing(choice, count) {
 }
 
 // The Szklarnia (426 A): the herb it grows, one known from Zielarstwo, its
-// store filling all day (a day's growth at most) and "Zbierz". `ticks` gets
-// its update.
+// store filling all day (a day's growth at most) and "Zbierz"; with the
+// Zbieracz Systemu, that he collects the herbs as they grow (11.12.2026),
+// with no "Zbierz", as at a production store (camp.js: storeView). `ticks`
+// gets its update.
 export function greenhouseSection(greenhouse, ticks) {
   const current = greenhouse.current;
+  const collector = state.character?.camp.collector?.owned ? state.character.camp.collector : null;
   const herbs = h(
     'div',
     { class: 'fortress-choices' },
@@ -144,6 +147,7 @@ export function greenhouseSection(greenhouse, ticks) {
     fill.style.width = `${(grown(now) / current.capacity) * 100}%`;
     const fullAt = current.since + (current.limit / current.perDay) * DAY;
     hint.textContent = held >= current.capacity ? t('Grządki pełne: zioła rosną dalej po zebraniu.') : t('Pełne za {time}.', { time: formatCountdown(fullAt - now) });
+    hint.hidden = Boolean(collector);
     collect.disabled = collecting || held < 1;
   });
   return part(
@@ -155,7 +159,8 @@ export function greenhouseSection(greenhouse, ticks) {
       h('p', { class: 'store-head' }, herbSprite(current.herb) ?? icon('leaf', { size: 24 }), h('span', { text: t('{name}: {count} na dobę', { name: current.name, count: formatNumber(Math.floor(current.perDay)) }) }), amount),
       h('div', { class: 'bar' }, fill),
       hint,
-      collect,
+      collector && h('p', { class: 'store-hint', text: collector.texts.herbHint }),
+      !collector && collect,
     ),
     h('p', { class: 'store-hint', text: t('Zmień zioło:') }),
     herbs,

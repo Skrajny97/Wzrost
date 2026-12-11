@@ -196,16 +196,23 @@ export const fullStores = (character = state.character, now = serverNow()) =>
 
 // A store the Zbieracz Systemu collects by now, as he collects as it goes
 // (collectorTakes in the engine, 753 A): a whole unit made, and his
-// everySeconds passed since it started filling. The next answer of the
+// everySeconds passed since it started filling; so too the Szklarnia's
+// herbs (greenhouseCollectorTakes, 11.12.2026). The next answer of the
 // server brings it collected (app.js: watchStores).
 export const filledForCollector = (character = state.character, now = serverNow()) => {
   const collector = character?.camp.collector;
   if (!collector?.owned) return false;
   const every = collector.everySeconds * 1000;
   return character.camp.buildings.some(
-    (building) => building.production && !building.production.paused && storeAmount(building.production, now) >= 1 && now >= building.production.since + every + 1000,
+    (building) =>
+      (building.production && !building.production.paused && storeAmount(building.production, now) >= 1 && now >= building.production.since + every + 1000) ||
+      (building.greenhouse?.current && herbsGrown(building.greenhouse.current, now) >= 1 && now >= building.greenhouse.current.since + every + 1000),
   );
 };
+
+// The whole herbs in the Szklarnia's store at `now`, as the server counts
+// them (greenhouseStore): a day's growth and the herb still growing at most.
+export const herbsGrown = (current, now = serverNow()) => Math.floor(Math.min(current.limit, ((now - current.since) / 86400000) * current.perDay) + 1e-9);
 
 // A second of slack, so the page never asks for a report before the server has it.
 export const activityFinished = (activity, now = serverNow()) => Boolean(activity) && now >= activity.endsAt + 1000;

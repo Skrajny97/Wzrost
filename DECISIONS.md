@@ -3384,6 +3384,22 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Zbieracz Systemu zbiera zioła ze Szklarni (11.12.2026, od 0.7.24)
+
+Autor, 11.12.2026: „Niech Zbieracz Systemu zbiera też zioła ze szklarni i ogolnie to co Obóz produkuje”.
+
+1. **Co zbiera.** Zbieracz zbierał już magazyny Tartaku, Kamieniołomu, Kopalni i Stawu Midasa (753 A). Teraz zbiera też zioła z grządek Szklarni w Warowni. W 753 A Szklarnia została ręczna, bo zioła zajmowały miejsce w plecaku. Od 0.5.51 zioła nie zajmują miejsca, więc ten powód zniknął.
+2. **Jak.** Tak jak przy magazynach. Przy każdym wczytaniu postaci przez jej gracza zabiera wszystkie całe zioła, a część zioła, które jeszcze rośnie, zostaje na grządkach (`greenhouseCollectorTakes` w `src/engine/fortress.js`, `settleGreenhouseCollector` w `src/server/characters.js`). Ze Szklarni zbiera najwyżej mniej więcej raz na minutę (`collector.everySeconds`). Otwarta gra pyta serwer o postać, gdy na grządkach jest całe zioło (`filledForCollector` w `src/client/state.js`).
+3. **Nic nie przepada.** Bez Zbieracza grządki mieszczą dobę wzrostu i zioło, które jeszcze rośnie, a potem przestają rosnąć. Przy Zbieraczu grządki nigdy nie stoją pełne, więc po długiej nieobecności przychodzi wszystko, co urosło od jego zakupu, jak przy magazynach. To, co urosło przed zakupem, liczy się najwyżej do pełnych grządek.
+4. **Ekran.** Przy Zbieraczu Szklarnia nie ma przycisku „Zbierz” ani zdania o czasie zapełnienia. Pod paskiem grządek stoi zdanie „Zbieracz Systemu zbiera zioła z grządek na bieżąco.” (`collector.texts.herbHint` w `data/camp.json`, po angielsku w `data/en/camp.json`). Wybór i zmiana zioła działają jak dotąd.
+5. **Teksty zakupu.** W okienku: „Zbiera za Ciebie na bieżąco zasoby z magazynów Obozu i zioła ze Szklarni, dzięki czemu nic nie przepada nawet przy długiej nieobecności.” Po zakupie: „Zbieracz Systemu zajmie się teraz magazynami Obozu i Szklarnią.”
+6. **Kto już ma Zbieracza,** dostaje to bez dopłaty. Cena zostaje: 10 000 złota.
+7. **Co zostaje bez zmian.** Inne budynki Obozu nie mają zapasów do zbierania:
+    - Stół rozbiórki sam odkłada części z ukończonych zleceń przy każdym wczytaniu postaci (`settleTable`).
+    - Plac treningowy daje PD klasy z treningu, który gracz sam zaczyna raz na dzień, a „Odbierz trening” pokazuje awanse. To nagroda za trening, a nie zapas, więc zostaje ręczna.
+    - Pozostałe budynki dają premie, np. miejsca w plecaku, szybszy odpoczynek albo błogosławieństwo.
+    - Tygodniowe prezenty towarzyszy pochodzą z Osady, a nie z Obozu, więc też zostają ręczne.
+
 ## Postrachy Krain poza Talią Systemu (1688 B, 11.12.2026)
 
 Autor, 11.12.2026: „Dodatkowe pytanie - czy w kartach, grze w karty, można trafić Postrachy krain?”. W Talii Systemu są tylko stwory, które żyją w krainach (360 kart), a 20 Postrachów Krain to osobne stwory spoza Bestiariusza, więc kart nie mają. Z dwóch wariantów pytania 1688 (A: 20 kart Postrachów boskiej rzadkości, po jednej sztuce dla każdej postaci, która zadała choć jeden cios padającemu Postrachowi; B: bez zmian) autor wybrał B, więc Talia zostaje taka jak jest.

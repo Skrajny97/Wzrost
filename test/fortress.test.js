@@ -21,6 +21,7 @@ import {
   gearSetCount,
   gearSetIds,
   gearSetPlan,
+  greenhouseCollectorTakes,
   greenhouseHours,
   greenhouseSince,
   greenhouseStore,
@@ -627,6 +628,45 @@ describe('the Szklarnia, collected once a day', () => {
   });
 });
 
+// The Zbieracz Systemu at the Szklarnia (the author, 11.12.2026: „Niech
+// Zbieracz Systemu zbiera też zioła ze szklarni i ogolnie to co Obóz
+// produkuje”).
+describe('the Szklarnia with the Zbieracz Systemu', () => {
+  test('he takes the whole herbs as they grow, so nothing is lost to a full store even in a long absence', () => {
+    const herb = content.herbs.find((one) => one.level <= 1);
+    const levels = { ...campLevels({}, 0, content), greenhouse: 10 };
+    const day = 24 * 3600000;
+    const every = content.camp.collector.everySeconds * 1000;
+    const state = { herb: herb.id, since: 0 };
+    const { perDay, limit } = greenhouseStore(levels, state, 1, day, content);
+    // No whole herb yet, or no herb: nothing.
+    assert.equal(greenhouseCollectorTakes(levels, state, 1, day / perDay / 2, 0, every, content), null);
+    assert.equal(greenhouseCollectorTakes(levels, null, 1, day, 0, every, content), null);
+    // There from the start: three days away bring three days of herbs,
+    // where the store alone holds one day's.
+    const away = greenhouseCollectorTakes(levels, state, 1, 3 * day, 0, every, content);
+    assert.deepEqual([away.herb, away.count], [herb.id, Math.floor(3 * perDay + 1e-9)]);
+    assert.ok(away.count > greenhouseStore(levels, state, 1, 3 * day, content).amount);
+    // Bought on the third day: the store full by then, and all grown since.
+    assert.equal(greenhouseCollectorTakes(levels, state, 1, 4 * day, 3 * day, every, content).count, Math.floor(limit + perDay + 1e-9));
+    // Collected now and then, all that grows comes, and the part of the
+    // herb still growing stays in the store.
+    let at = 0;
+    let current = state;
+    let total = 0;
+    for (const step of [every / 2, 3600000, 7 * 3600000, 2 * day, 20 * 60000, 5 * day]) {
+      at += step;
+      const taken = greenhouseCollectorTakes(levels, current, 1, at, 0, every, content);
+      if (!taken) continue;
+      total += taken.count;
+      current = { ...current, since: taken.since };
+    }
+    const left = greenhouseStore(levels, current, 1, at, content).grown;
+    assert.ok(left < 1);
+    assert.ok(Math.abs(total + left - (at / day) * perDay) < 1e-4, `${total} + ${left} vs ${(at / day) * perDay}`);
+  });
+});
+
 describe('the Szklarnia in the game', () => {
   const { call, db, signUp } = useServer({ SETTLEMENT: 'on', FORTRESS: 'on' });
   let cookie;
@@ -707,6 +747,28 @@ describe('the Szklarnia in the game', () => {
     const after = changed.data.character.camp.buildings.find((one) => one.id === 'greenhouse').greenhouse.current;
     assert.deepEqual([after.herb, after.amount], [other.id, 0]);
     assert.equal(JSON.parse((await database.prepare('SELECT herbs FROM characters').first()).herbs)[herb.id], grown + again);
+  });
+
+  test('the Zbieracz Systemu collects its herbs whenever the character is read, beyond what the store holds (11.12.2026)', async () => {
+    assert.equal((await choose(herb.id)).status, 201);
+    const database = await db();
+    // The herb chosen three days ago and the Zbieracz bought one day ago:
+    // the store full by then (a day's growth and the herb still growing),
+    // and the day since. Level 4 grows 2 hours of gathering a day.
+    const perDay = herbsPerHour(herb, 1, content) * 2;
+    const state = JSON.parse((await database.prepare('SELECT fortress FROM characters').first()).fortress);
+    const chosen = state.greenhouse.since;
+    state.greenhouse.since = chosen - 3 * 24 * 3600000;
+    await database.prepare('UPDATE characters SET fortress = ?, collector_at = ?').bind(JSON.stringify(state), chosen - 24 * 3600000).run();
+    const view = (await call('GET', '/api/character', { cookie })).data.character;
+    const herbsHeld = async () => JSON.parse((await database.prepare('SELECT herbs FROM characters').first()).herbs)[herb.id];
+    assert.equal(await herbsHeld(), Math.floor(perDay + 1 + perDay + 1e-9));
+    assert.equal(view.camp.buildings.find((one) => one.id === 'greenhouse').greenhouse.current.amount, 0);
+    assert.equal(view.camp.collector.texts.herbHint, content.camp.collector.texts.herbHint);
+    // Read again at once, nothing more has grown.
+    await call('GET', '/api/character', { cookie });
+    assert.equal(await herbsHeld(), Math.floor(2 * perDay + 1 + 1e-9));
+    assert.equal((await collect()).data.error.code, 'nothing_grown');
   });
 });
 

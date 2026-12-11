@@ -2164,6 +2164,10 @@
     "0.7.23": {
       "title": "Version 0.7.23",
       "body": "- Armour pieces now give about as much Magic resistance as Armour: robes and surplices 120% of their Armour, tunics, hoods, cowls, gloves and boots the same, and chainmail, helmets and shields 80%. Every item has the new values at once, including the ones you already own.\n- The spells of your character, companions and summons skip 70% of the target's Magic resistance, just as Dexterity skips part of the armour. Creatures have little Magic resistance, so on explorations your magic strikes almost as hard as before. See the pierce in Stats, in Advanced stats.\n- Because of this creatures' magic hurts you 21–48% less. Warriors gain the most, as they have the most Armour. In the Towers you'll get a little higher thanks to it.\n- In the Arena Mages and Clerics win more often and Warriors less often, so the classes are closer to each other. Duels are a little shorter and the judge decides less often.\n- Perun's Wrath, the spell of the Chosen of Perun, goes back to its strength from before version 0.6.95: 234–330% damage to all enemies instead of 281–396%, and 362–511% to one instead of 435–613%. Its lightning now skips 70% of Magic resistance, so at its former strength the Chosen would win over 90% of duels against the other third forms. Thunder Sign and the skills of the Thunderer and the Son of Perun stay as they are.\n- The World Bosses that strike with magic, the Guild Beast and the guardians of the Guild Expedition and of Conquest have more Health, so they fall as fast as before."
+    },
+    "0.7.24": {
+      "title": "Version 0.7.24",
+      "body": "- The System Collector now also collects the herbs from the Greenhouse in the Stronghold as they grow, about once a minute. The herb beds never stand full any more, so here too nothing is lost even during a long absence. Whoever already has one gets this at no extra cost."
     }
   }
 }
