@@ -69,6 +69,10 @@ export const ICONS = {
   calendar: [path('M4 6.5h16V20H4z'), path('M4 10.5h16'), path('M8.5 4v4M15.5 4v4'), solid('M7.5 13.5h3v3h-3z')],
   chevron: [path('M9 5l7 7-7 7')],
   play: [path('M8 5.5v13l10.5-6.5z')],
+  // The film of Mikołaj (wigilia.js): its sound on and off, and „Pomiń”.
+  sound: [path('M4 9.5h3.5L12 5.5v13l-4.5-4H4z'), path('M15.5 9.5a3.5 3.5 0 0 1 0 5'), path('M18 7a7 7 0 0 1 0 10')],
+  'sound-off': [path('M4 9.5h3.5L12 5.5v13l-4.5-4H4z'), path('M15.5 9.5l5 5M20.5 9.5l-5 5')],
+  skip: [path('M6 5.5v13l9-6.5z'), path('M18 5.5v13')],
   // The Społeczność's list: the chat, the Ranking, the Gildie, the Upominek
   // and the chat's light muted.
   chat: [path('M4 5h16v11H10l-6 4.5z'), path('M8 9h8M8 12.5h5')],

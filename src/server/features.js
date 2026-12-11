@@ -51,6 +51,7 @@ let labyrinth = false;
 let cards = false;
 let winterTest = false;
 let andrzejkiTest = false;
+let wigiliaTest = false;
 let conquest = false;
 let friendDuels = false;
 let teamArena = false;
@@ -83,6 +84,7 @@ export function readFeatures(env) {
   cards = env.CARDS === 'on';
   winterTest = env.WINTER === 'test';
   andrzejkiTest = env.ANDRZEJKI === 'test';
+  wigiliaTest = env.WIGILIA === 'test';
   conquest = env.CONQUEST === 'on';
   friendDuels = env.FRIEND_DUELS === 'on';
   teamArena = env.TEAM_ARENA === 'on';
@@ -197,6 +199,10 @@ export const winterTestOn = () => winterTest;
 // November everywhere; where ANDRZEJKI is "test" (the test version) every
 // day, an odd one as the wax and an even one as the cups.
 export const andrzejkiTestOn = () => andrzejkiTest;
+// Wigilia (wigilia.js): Mikołaj's gift comes from 24 December 16:00 to 25
+// December 3:00 everywhere; where WIGILIA is "test" (the test version) all
+// day, every day, once a day, so it can be tried before Christmas Eve.
+export const wigiliaTestOn = () => wigiliaTest;
 // Podbój, the Ziemie Niczyje of the new Gildia (1415–1442; conquest.js),
 // where CONQUEST is "on": the game and the test version from 0.6.16 (the
 // author's 1442) and local work (npm run dev). Off (the tests, unless one

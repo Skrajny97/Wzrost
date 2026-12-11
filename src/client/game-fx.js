@@ -20,6 +20,9 @@
 // - an achievement's reward claimed (achievements.js), as a quest's: its
 //   card lit in gold, its reward line swelling in gold specks and its tick
 //   stamped on;
+// - Santa's gift taken in the Wigilia (wigilia.js): the gift lit in gold,
+//   its words stamped on, each thing in it swelling in gold specks in turn
+//   and gold thrown up over it all;
 // - a blow on the Postrach Krainy (world-boss.js) or the Bestia Gildii
 //   (guild-beast.js), once its fight's playback is closed: a gold cut (a
 //   Podcięcie's two blue ones), the picture shaken, the damage rising and
@@ -298,6 +301,36 @@ export function fxStreak() {
     if (done) run.animate(done, [{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 420, delay: 520, easing: EASE_OUT, fill: 'backwards' });
     await run.wait(160);
     sparks.burst({ x: at.x, y: at.y, count: 26, colors: SPECKS.gold, angle: -Math.PI / 2, spread: Math.PI / 1.3, speed: [70, 190], life: [400, 720], sizes: [2, 3.5], gravity: 280 });
+    await run.wait(1050);
+  });
+}
+
+// --- The Wigilia ------------------------------------------------------------
+
+// Santa's gift taken, on its window filled anew (wigilia.js): the gift lit
+// in gold, "Prezent jest Twój" stamped on, each thing in it swelling in gold
+// specks one after another, all of them within half a second, and gold
+// thrown up over the gift once the last has.
+export function fxWigiliaGift() {
+  if (!moving()) return;
+  const gift = document.querySelector('#sheet[open] .wigilia-gift');
+  if (!gift || gift.hidden) return;
+  const lines = [...gift.querySelectorAll('.wigilia-gift-line')];
+  const step = Math.min(110, 440 / Math.max(1, lines.length));
+  play(gift, { clip: true }, async ({ run, layer, sparks }) => {
+    glow(run, gift, 'gold', 1200);
+    sweep(run, layer, spot(gift, layer), 'gold');
+    const lead = gift.querySelector('.wigilia-lead');
+    if (lead) stamp(run, lead, { delay: 80, from: 1.4 });
+    lines.forEach((line, place) => {
+      const delay = 180 + place * step;
+      swell(run, line, 1.06, 520, { delay, origin: 'left center' });
+      after(run, delay + 60, () => goldUp(sparks, spot(line.querySelector('.wigilia-gift-art') ?? line, layer), 10));
+    });
+    await run.wait(180 + lines.length * step);
+    const at = spot(gift, layer);
+    ring(run, layer, at, 'gold', Math.min(at.width, at.height), { grow: 1.8 });
+    sparks.burst({ x: at.x, y: at.y, count: 34, colors: SPECKS.gold, angle: -Math.PI / 2, spread: Math.PI / 1.2, speed: [80, 220], life: [420, 780], sizes: [2, 3.5], gravity: 300 });
     await run.wait(1050);
   });
 }

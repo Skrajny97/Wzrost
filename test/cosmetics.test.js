@@ -83,6 +83,7 @@ describe('the Sklep Systemu in the engine', () => {
     // The winter set of Szczodre Gody (1044.2 B): only from the calendar's
     // 24th day (winter.js), and Andrzejki's background, only for fortunes on
     // both evenings (andrzejki.js, 1084 B), with no price, and not for sale.
+    // The Wigilia's room and snowman come only in Santa's gift (wigilia.js).
     assert.deepEqual(
       content.cosmetics.filter((one) => one.event).map(({ id, kind, name, price, event }) => [id, kind, name, price, event]),
       [
@@ -91,11 +92,14 @@ describe('the Sklep Systemu in the engine', () => {
         ['frame-guild-banner', 'frame', 'Ramka Sztandaru', undefined, 'guild'],
         ['bg-szczodre', 'background', 'Szczodre Gody', undefined, 'winter'],
         ['bg-andrzejki', 'background', 'Wieczór andrzejkowy', undefined, 'andrzejki'],
+        ['bg-izba', 'background', 'Izba z kominkiem', undefined, 'wigilia'],
         ['aura-sniezyca', 'aura', 'Śnieżyca', undefined, 'winter'],
+        ['snowman', 'pet', 'Chowaniec: Bałwanek', undefined, 'wigilia'],
       ],
     );
     assert.equal(cosmeticBlock('bg-andrzejki', {}, { systemPoints: 5000, mount: null }, content).code, 'event_only');
     assert.equal(cosmeticBlock('frame-szron', {}, { systemPoints: 5000, mount: null }, content).code, 'event_only');
+    assert.equal(cosmeticBlock('snowman', {}, { systemPoints: 5000, mount: null }, content).code, 'event_only');
   });
 
   test('a season\u2019s cosmetic is sold only in its season, the winter one in December (1049 A)', () => {

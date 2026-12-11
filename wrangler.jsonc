@@ -296,6 +296,9 @@
         // Andrzejki (src/server/andrzejki.js, 1082 C): the fortune evening
         // every day from midnight, an odd day the wax, an even one the cups.
         "ANDRZEJKI": "test",
+        // Wigilia (src/server/wigilia.js): Mikołaj's gift all day, every
+        // day, once a day, so it can be tried before Christmas Eve.
+        "WIGILIA": "test",
         // The payments for Punkty Systemu: off here. The app from the Sklep
         // Play opens the game's own address, not this one, so Google Play
         // Billing has nothing to buy on the test version; Stripe has no keys

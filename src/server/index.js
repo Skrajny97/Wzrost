@@ -14,6 +14,7 @@ import { authorGiftCodes, createGiftCode, endGiftCode, moveGiftRewards, redeemGi
 import { getStreak, takeStreak } from './streak.js';
 import { buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
 import { tellFortune } from './andrzejki.js';
+import { getWigilia, takeWigilia } from './wigilia.js';
 import { claimAchievement, claimAllAchievements, getAchievements, getAchievementsWaiting, wearTitle } from './achievements.js';
 import { discardPotions, drinkPotion, sellPotions, startBrewing } from './brewing.js';
 import { buyCollector, buyParts, cancelBuilding, collectProduction, exchangeResources, sellToSpirit, startBuilding, tradeAtFire } from './camp.js';
@@ -253,6 +254,10 @@ const routes = [
   // „Zimowy wygląd” in the Ustawienia, earned by all the calendar's windows.
   ['POST', '/api/winter/look', switchWinterLook],
   ['POST', '/api/andrzejki', tellFortune],
+  // Wigilia, Mikołaj's gift from 24 December 16:00 to 25 December 3:00
+  // (wigilia.js).
+  ['GET', '/api/wigilia', getWigilia],
+  ['POST', '/api/wigilia', takeWigilia],
   // The achievements and their titles (achievements.js, 1036); their
   // rewards claimed by hand and how many wait, for the dot (3.12.2026).
   ['GET', '/api/achievements', getAchievements],

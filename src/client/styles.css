@@ -38610,3 +38610,421 @@ button.siege-tag {
   mask: linear-gradient(180deg, transparent, #000 30%, #000 85%, transparent);
   mix-blend-mode: screen;
 }
+
+/* Wigilia: Santa's gift (wigilia.js; the author's idea of 11.12.2026, the
+   film accepted as 1680). The window is the film's own theatre: a sheet of
+   deep red going into the night's blue, edged in gold; over the title the
+   line "Wigilia" with a snowflake; the film of 9 : 16 in a gold frame
+   capped with snow, as big as the screen's height leaves room for, its
+   sound and "Pomiń" under it. At the film's end, or at "Pomiń", the gift:
+   on a phone over the film's closed curtain, on a computer beside it, where
+   a big snowflake waits in its place while the film plays. */
+.sheet.sheet--wigilia {
+  --wigilia-film-h: calc(96dvh - 160px - env(safe-area-inset-bottom, 0px));
+  max-height: 96vh;
+  max-height: 96dvh;
+  border-top-color: var(--gold);
+  background:
+    radial-gradient(120% 45% at 50% 0%, rgba(217, 180, 90, 0.16), transparent 70%),
+    linear-gradient(180deg, #2b0b10 0%, #180a0e 42%, #0d1321 100%);
+}
+
+.wigilia {
+  --wigilia-film: min(100%, calc(var(--wigilia-film-h) * 9 / 16));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'head'
+    'stage'
+    'controls';
+  justify-items: center;
+  gap: 10px;
+}
+
+.wigilia-head {
+  grid-area: head;
+  justify-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 44px;
+}
+
+.wigilia-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wigilia-label svg {
+  flex: none;
+}
+
+.wigilia-title {
+  padding-right: 0;
+  color: #f6e7c4;
+  font-family: var(--font-world);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 0 18px rgba(217, 180, 90, 0.35);
+}
+
+.wigilia-stage {
+  grid-area: stage;
+  align-self: start;
+  position: relative;
+  width: var(--wigilia-film);
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  background: #1c0609 var(--curtain) center / cover no-repeat;
+  box-shadow:
+    0 0 0 1px rgba(5, 8, 4, 0.85),
+    0 0 0 5px rgba(217, 180, 90, 0.16),
+    0 10px 28px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(217, 180, 90, 0.16);
+}
+
+.wigilia-film {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #1c0609;
+}
+
+/* Under the gift the film's last picture, the closed curtain, is the
+   stage's own background (wigilia.js): the film itself steps aside. */
+.wigilia--gift .wigilia-film {
+  visibility: hidden;
+}
+
+/* Snow lying on the frame's top edge, a little over its sides: lumps of two
+   sizes over a band of snow, and short icicles hanging under it. */
+.wigilia-snow {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  left: -8px;
+  height: 20px;
+  border-radius: 10px 10px 4px 4px;
+  background:
+    radial-gradient(15px 11px at 50% 100%, #f8fbff 96%, transparent) 0 100% / 30px 20px repeat-x,
+    radial-gradient(10px 8px at 50% 100%, #eef4fd 96%, transparent) 15px 100% / 30px 16px repeat-x,
+    linear-gradient(#f8fbff, #d9e5f5) 0 100% / 100% 9px no-repeat;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
+
+.wigilia-snow::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 10px;
+  left: 10px;
+  height: 7px;
+  background: conic-gradient(from 150deg at 50% 0%, #d9e5f5 0 60deg, transparent 0) 0 0 / 17px 7px repeat-x;
+  opacity: 0.9;
+}
+
+/* The gift over the film's last picture, the closed curtain, down to where
+   the buttons were, as wide as the film (on the narrowest phones a little
+   wider, so that its lines keep two to a row). */
+.wigilia-gift {
+  grid-row: stage-start / controls-end;
+  grid-column: stage;
+  align-self: end;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: max(calc(var(--wigilia-film) - 4px), min(100%, 300px));
+  padding: 14px 12px 12px;
+  border: 1px solid rgba(217, 180, 90, 0.75);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(30, 9, 12, 0.96), rgba(13, 10, 16, 0.98));
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(217, 180, 90, 0.2);
+}
+
+.wigilia-lead {
+  margin: 0;
+  color: #f6e7c4;
+  font-family: var(--font-world);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.wigilia-gifts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wigilia-gift-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(217, 180, 90, 0.35);
+  border-radius: 6px;
+  background: rgba(217, 180, 90, 0.07);
+}
+
+.wigilia-gift-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 40px;
+  color: var(--system);
+}
+
+.wigilia-decor {
+  width: 38px;
+  height: 38px;
+}
+
+.wigilia-bg {
+  width: 30px;
+  height: 40px;
+  border: 1px solid var(--bark-line);
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+/* The snowman, its frames playing as on the portrait. */
+.wigilia-pet {
+  display: block;
+  width: 32px;
+  height: 32px;
+  background: var(--sheet) 0 0 / 256px 32px no-repeat;
+  image-rendering: pixelated;
+  animation: wigilia-pet 1s steps(8) infinite;
+}
+
+@keyframes wigilia-pet {
+  to {
+    background-position: -256px 0;
+  }
+}
+
+.calm .wigilia-pet {
+  animation: none;
+}
+
+.wigilia-gift-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.wigilia-gift-text strong {
+  color: var(--text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.wigilia-gift-kind {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.wigilia-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.wigilia-controls {
+  grid-area: controls;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: var(--wigilia-film);
+  max-width: 100%;
+}
+
+/* The buttons under the film give way to the gift but keep their room, so
+   the window does not jump at „Pomiń”. */
+.wigilia--gift .wigilia-controls {
+  visibility: hidden;
+}
+
+.wigilia-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(217, 180, 90, 0.55);
+  border-radius: 999px;
+  background: rgba(13, 17, 11, 0.6);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.wigilia-control:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.wigilia-control svg {
+  flex: none;
+}
+
+/* The snowflake in the gift's place, only on a computer while the film
+   plays: it turns slowly, glowing. */
+.wigilia-ornament {
+  display: none;
+}
+
+/* On a computer the window in the middle of the screen, the film on the
+   left as tall as the window, the title, the gift and the film's buttons
+   on the right. */
+:root[data-layout='desktop'] .sheet.sheet--wigilia {
+  --wigilia-film-h: min(calc(92vh - 46px), 860px);
+  width: min(calc(var(--wigilia-film-h) * 9 / 16 + 480px), calc(100vw - 64px));
+  max-width: none;
+  max-height: 92vh;
+  border-color: var(--gold);
+}
+
+:root[data-layout='desktop'] .wigilia {
+  --wigilia-film: calc(var(--wigilia-film-h) * 9 / 16);
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'stage head'
+    'stage gift'
+    'stage controls';
+  justify-items: stretch;
+  column-gap: 28px;
+  row-gap: 14px;
+}
+
+:root[data-layout='desktop'] .wigilia-head {
+  padding-top: 6px;
+}
+
+:root[data-layout='desktop'] .wigilia-title {
+  font-size: 28px;
+}
+
+:root[data-layout='desktop'] .wigilia-gift {
+  grid-area: gift;
+  align-self: center;
+  width: auto;
+  margin: 0;
+  padding: 18px 16px 16px;
+  box-shadow: 0 0 24px rgba(217, 180, 90, 0.16);
+}
+
+:root[data-layout='desktop'] .wigilia-lead {
+  font-size: 20px;
+}
+
+:root[data-layout='desktop'] .wigilia-gifts {
+  gap: 10px;
+}
+
+:root[data-layout='desktop'] .wigilia-controls {
+  justify-content: flex-start;
+  width: auto;
+}
+
+:root[data-layout='desktop'] .wigilia:not(.wigilia--gift) .wigilia-ornament {
+  grid-area: gift;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  justify-self: center;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(217, 180, 90, 0.16), transparent 70%);
+  color: rgba(217, 180, 90, 0.55);
+}
+
+:root[data-layout='desktop'] .wigilia-ornament svg {
+  animation: wigilia-ornament 24s linear infinite;
+}
+
+@keyframes wigilia-ornament {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.calm .wigilia-ornament svg {
+  animation: none;
+}
+
+/* The narrowest phones (up to 359 px): smaller pictures and padding in the
+   gift list, so every name fits with whole words. */
+@media (max-width: 359px) {
+  .wigilia-gift {
+    gap: 8px;
+    padding: 12px 8px 10px;
+  }
+
+  .wigilia-gifts {
+    gap: 6px;
+  }
+
+  .wigilia-gift-line {
+    gap: 6px;
+    padding: 5px 6px;
+  }
+
+  .wigilia-gift-art {
+    width: 28px;
+    height: 32px;
+  }
+
+  .wigilia-decor {
+    width: 28px;
+    height: 28px;
+  }
+
+  .wigilia-bg {
+    width: 24px;
+    height: 32px;
+  }
+
+  .wigilia-pet {
+    transform: scale(0.875);
+  }
+
+  .wigilia-gift-text strong {
+    font-size: 13px;
+  }
+
+  .wigilia-gift-kind {
+    font-size: 10px;
+  }
+}

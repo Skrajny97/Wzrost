@@ -207,7 +207,8 @@ export function campLooksView(row, now) {
     winterLookSwitch: earned ? { on: stored?.lookOn === true } : null,
     campDecorations: campDecorations(stored, content()).map((one) => {
       const decoration = winter().decorations[one.id];
-      return { ...one, name: decoration.name, art: decoration.art, gender: decoration.gender };
+      // A decoration from outside the calendar (the Wigilia's sleigh) says where it came from.
+      return { ...one, name: decoration.name, art: decoration.art, gender: decoration.gender, ...(decoration.from ? { from: decoration.from } : {}) };
     }),
   };
 }

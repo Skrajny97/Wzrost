@@ -21,6 +21,7 @@ import { chatBubbleOn, setChatBubbleOn, updateChatBubble } from './chat-bubble.j
 import { forgetCharacter } from './character-order.js';
 import { mountStreakTab, offerStreak } from './daily-streak.js';
 import { mountWinterTab, offerWinter } from './winter-calendar.js';
+import { mountWigiliaTab, offerWigilia } from './wigilia.js';
 // The computer's keys 1–6 for the main tabs (477 A, 508 A).
 import './keys.js';
 import { showQuests, systemPoints, watchQuests } from './quests.js';
@@ -449,6 +450,8 @@ function openGame() {
   mountStreakTab($('#view-game'));
   // Szczodre Gody's calendar under it, while the calendar runs (1044).
   mountWinterTab($('#view-game'));
+  // Mikołaj's gift under it, while it waits on Christmas Eve (wigilia.js).
+  mountWigiliaTab($('#view-game'));
   // "Na górę" over a long screen scrolled down (19.11.2026).
   mountBackToTop();
   show('game');
@@ -487,6 +490,8 @@ function openGame() {
     offerStreak();
     // Szczodre Gody's calendar after it, in its days (1044).
     offerWinter();
+    // Mikołaj's gift after it, on Christmas Eve (wigilia.js).
+    offerWigilia();
     // The Punkty Systemu for a Discord account linked before they came
     // into the game, given at this visit, said once; then the link from the
     // game's bot on Discord, once (discord.js).

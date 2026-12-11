@@ -2156,6 +2156,10 @@
     "0.7.21": {
       "title": "Version 0.7.21",
       "body": "- The Fox, Will-o'-the-Wisp, Dormouse and Mossling familiars have a dark outline on the portrait, so they stand out on any background."
+    },
+    "0.7.22": {
+      "title": "Version 0.7.22",
+      "body": "- On Christmas Eve a gift from Santa waits for you. Come into the game between 24 December 16:00 and 25 December 3:00: first you'll see a short film with Santa, then you'll take your gift.\n- The gift brings 100 System Points, 100 Time Points, gold worth 8 hours of exploring at your level, Santa's sleigh for your Camp, the “Room by the Hearth” portrait background and the Snowman familiar. Each character takes its own gift.\n- If you close the window without taking it, the gift waits for you behind the gift button at the left edge of the screen, until 25 December 3:00.\n- The Ember Wisp familiar now has a dark outline on the portrait too, just like the Will-o'-the-Wisp."
     }
   }
 }
