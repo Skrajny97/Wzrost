@@ -101,7 +101,7 @@
         "perks": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["packDiscount", "choices", "ascension", "forge", "recipes", "herbs", "materials", "discount", "slower", "premium", "hire", "present"],
+          "required": ["packDiscount", "choices", "ascension", "forge", "recipes", "herbs", "materials", "discount", "slower", "slowerMaterials", "premium", "hire", "present"],
           "description": "Korzyść stopnia, w kolejności linijki. {percent} i {count} wypełnia gra z danych usług mieszkańców, {rarity} nazwą rzadkości.",
           "properties": {
             "packDiscount": { "type": "string", "pattern": "\\{percent\\}" },
@@ -113,6 +113,7 @@
             "materials": { "type": "string", "pattern": "\\{rarity\\}" },
             "discount": { "type": "string", "pattern": "\\{percent\\}" },
             "slower": { "type": "string", "pattern": "\\{percent\\}", "description": "O ile wolniej ceny towaru rosną z poziomem postaci (Wszebor, #261)." },
+            "slowerMaterials": { "type": "string", "pattern": "\\{percent\\}", "description": "O ile wolniej ceny materiałów rosną z poziomem postaci (Gościwit, 1658)." },
             "premium": { "type": "string", "pattern": "\\{percent\\}" },
             "hire": { "type": "string", "pattern": "\\{percent\\}" },
             "present": { "type": "string", "minLength": 1 }
@@ -1133,14 +1134,17 @@
         "merchant": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["goods", "materialRarities", "partRarities", "margin", "swing", "stock"],
+          "required": ["goods", "materialRarities", "partRarities", "margin", "swing", "stock", "minutesPerSell", "levelGrowth"],
           "properties": {
+            "$comment": { "type": "string" },
             "goods": { "type": "object", "additionalProperties": false, "required": ["herb", "material", "part"], "properties": { "herb": { "type": "integer", "minimum": 0 }, "material": { "type": "integer", "minimum": 0 }, "part": { "type": "integer", "minimum": 0 } } },
             "materialRarities": { "type": "array", "minItems": 1, "items": { "type": "string" } },
             "partRarities": { "type": "array", "minItems": 1, "items": { "type": "string" } },
             "margin": { "type": "number", "exclusiveMinimum": 1 },
             "swing": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } },
-            "stock": { "type": "integer", "minimum": 1 }
+            "stock": { "type": "integer", "minimum": 1 },
+            "minutesPerSell": { "type": "number", "exclusiveMinimum": 0, "description": "Cena materiału z poziomu postaci (1658, jak u Wszebora): tyle minut wypraw na poziomie postaci za każdy stopień sell rzadkości sztuki, razy wahanie dnia. Gdy to więcej niż cena dnia po zniżce relacji, cena rośnie o część levelGrowth różnicy. Zioła i części bez zmian." },
+            "levelGrowth": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0, "maximum": 1 }, "description": "Jaką część wzrostu ceny materiału z poziomem postaci płaci się przy każdym stopniu relacji z Gościwitem (1: cały, 0,5: połowę). Nie może rosnąć z wyższym stopniem." }
           }
         },
         "wanderer": {

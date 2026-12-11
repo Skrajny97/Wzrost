@@ -20,6 +20,7 @@ import { companionWearBlock, companionWearFrom } from './companions.js';
 import { materialPrice, ordinaryMaterial, parseStack, stackKey } from './crafting.js';
 import { cardRarity, effectById, isCard } from './cards.js';
 import { baseClassLevel, canUse, equipBlock, randomItem, sellPrice } from './items.js';
+import { exploringHourGold } from './pvp-arena.js';
 import { questPeriod } from './quests.js';
 import { createRng } from './rng.js';
 import { relationDiscount, standingOf } from './settlement.js';
@@ -186,8 +187,9 @@ export function tradedHerbs(content) {
 // The merchant's goods of the day (242 A), the same for everyone: a few
 // herbs (tradedHerbs), rarer materials and parts, each with the day's
 // price, `margin` above the most anyone pays for it, a part never cheaper
-// than the camp's counter at its first level, and swinging by the day;
-// `stock` pieces of each a character may buy that day.
+// than the camp's counter at its first level, and swinging by the day (the
+// day's `swing` comes along: a material's rise with the level swings with
+// it, merchantPrice); `stock` pieces of each a character may buy that day.
 /**
  * @param {number} now
  * @param {Content} content
@@ -223,23 +225,52 @@ export function merchantStock(now, content) {
     day: day.key,
     endsAt: day.endsAt,
     goods: goods.map((good, index) => {
-      const price = Math.ceil(buyCeiling(good, content) * merchant.margin * rng.float(.../** @type {[number, number]} */ (merchant.swing)));
-      return { id: `${day.key}:${index}`, ...good, price: good.kind === 'part' ? Math.max(price, partPrice(good.key, 1, content)) : price, stock: merchant.stock };
+      const swing = rng.float(.../** @type {[number, number]} */ (merchant.swing));
+      const price = Math.ceil(buyCeiling(good, content) * merchant.margin * swing);
+      return { id: `${day.key}:${index}`, ...good, price: good.kind === 'part' ? Math.max(price, partPrice(good.key, 1, content)) : price, swing, stock: merchant.stock };
     }),
   };
 }
 
-// The merchant's price of a good for a character at `points` of the
-// relation with him (287 A): the day's price less the standing's discount,
-// a part still never below the camp's counter at its first level.
+// The share of the rise with the character's level that the merchant's
+// material prices take at `points` of the relation with him
+// (merchant.levelGrowth), as Wszebor's (tanneryLevelGrowth): all of it for
+// a stranger, less the better he knows the character.
 /**
- * @param {{ kind: string, key: string, price: number }} good
  * @param {number} points
  * @param {Content} content
  * @returns {number}
  */
-export function merchantPrice(good, points, content) {
-  const price = Math.ceil(good.price * (1 - relationDiscount(points, content)));
+export function merchantLevelGrowth(points, content) {
+  const { levelGrowth } = tuning(content).merchant;
+  return levelGrowth[Math.min(standingOf(points, content).index, levelGrowth.length - 1)];
+}
+
+// The merchant's price of a good for a character of `level` at `points` of
+// the relation with him (287 A): the day's price less the standing's
+// discount, a part still never below the camp's counter at its first
+// level. A material's, as Wszebor's (tanneryPrice; 1658, which the author
+// accepted on 11.12.2026): where `minutesPerSell` minutes of exploring at
+// the character's level for each step of its rarity's `sell`, swung as the
+// day's price, come to more, the price rises by the standing's share of the
+// difference (merchantLevelGrowth). So it never falls below the price
+// before 1658, and a better standing never pays more: its discount and its
+// share are both smaller.
+/**
+ * @param {{ kind: string, key: string, price: number, swing: number }} good
+ * @param {number} points
+ * @param {number} level the character's level
+ * @param {Content} content
+ * @returns {number}
+ */
+export function merchantPrice(good, points, level, content) {
+  const base = good.price * (1 - relationDiscount(points, content));
+  if (good.kind === 'material') {
+    const { minutesPerSell } = tuning(content).merchant;
+    const byLevel = (minutesPerSell / 60) * content.raritiesById[parseStack(good.key).rarityId].sell * exploringHourGold(level, content) * good.swing;
+    return Math.ceil(base + Math.max(0, byLevel - base) * merchantLevelGrowth(points, content));
+  }
+  const price = Math.ceil(base);
   return good.kind === 'part' ? Math.max(price, partPrice(good.key, 1, content)) : price;
 }
 

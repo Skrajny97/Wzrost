@@ -2685,6 +2685,11 @@
       "id": "0.7.18",
       "title": "Wersja 0.7.18",
       "body": "- W Garbarni Wszebor sprzedaje każdego dnia po 3 rodzaje materiałów z każdej rzadkości, a o północy zmienia towar. Materiały są w grupach według rzadkości, które możesz zwinąć, więc lista jest dużo krótsza.\n- Lepsza relacja z Wszeborem otwiera rzadsze materiały: Obcy kupi tylko pospolite, Znajomy także rzadkie, Stały klient i Zaufany także unikalne, a Przyjaciel także epickie.\n- Materiały u Wszebora są dużo droższe i drożeją z Twoim poziomem już od 5. poziomu. Bez relacji z nim pospolita sztuka kosztuje mniej więcej tyle złota, ile przynosi godzina wypraw na Twoim poziomie. Lepsza relacja dalej hamuje ten wzrost.\n- Przeszywanie kosztuje mniej więcej trzy razy tyle co dotąd, żeby kupno tańszego materiału i przeszycie go nie wychodziło taniej niż kupno rzadszego.\n- Zakładki „Sprzedaj” i „Przeszyj” też mają grupy według rzadkości."
+    },
+    {
+      "id": "0.7.19",
+      "title": "Wersja 0.7.19",
+      "body": "- U Gościwita na Targowisku materiały drożeją z Twoim poziomem, tak jak u Wszebora w Garbarni. Na pierwszych poziomach ceny są takie jak dotąd.\n- Lepsza relacja z Gościwitem hamuje ten wzrost: u Przyjaciela ceny materiałów rosną o połowę wolniej. Zioła i części kosztują tyle co dotąd."
     }
   ]
 }

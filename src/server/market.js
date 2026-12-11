@@ -36,6 +36,7 @@ import {
   materialPrice,
   materialView,
   mealBonusText,
+  merchantLevelGrowth,
   merchantPrice,
   merchantStock,
   minimumBid,
@@ -466,7 +467,10 @@ function residentsView(player, stored, now) {
     merchant: {
       endsAt: stock.endsAt,
       discount: relationDiscount(points, content()),
-      goods: stock.goods.map((good) => ({ ...goodsView(good.kind, good.key, 1), id: good.id, price: merchantPrice(good, points, content()), left: Math.max(0, good.stock - (bought[good.id] ?? 0)) })),
+      // How much slower than a stranger's his material prices rise with
+      // the character's level (1658).
+      slower: 1 - merchantLevelGrowth(points, content()),
+      goods: stock.goods.map((good) => ({ ...goodsView(good.kind, good.key, 1), id: good.id, price: merchantPrice(good, points, row.level, content()), left: Math.max(0, good.stock - (bought[good.id] ?? 0)) })),
     },
     wanderer: {
       startsAt: wanderer.comes.startsAt,
@@ -1168,7 +1172,7 @@ export async function buyFromResident(context) {
   const bought = stored.market?.day === stock.day ? (stored.market.bought ?? {}) : {};
   const count = body.count;
   if (!Number.isInteger(count) || count < 1 || count > good.stock - (bought[good.id] ?? 0)) throw new ApiError(409, 'sold_out', 'Kupiec nie ma już tyle.');
-  const price = merchantPrice(good, merchantPoints(stored), content()) * count;
+  const price = merchantPrice(good, merchantPoints(stored), row.level, content()) * count;
   if (row.gold < price) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
   const market = { ...stored.market, day: stock.day, bought: { ...bought, [good.id]: (bought[good.id] ?? 0) + count } };
   const next = marketReputation(row, { ...stored, market }, price, now, { relation: true });

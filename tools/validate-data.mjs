@@ -2195,6 +2195,10 @@ function checkTannery(data) {
   const { levelGrowth } = tannery.sell;
   if (levelGrowth.length > standings.length) errors.push('settlement.json: tannery.sell.levelGrowth ma więcej liczb niż stopni');
   if (levelGrowth.some((share, index) => index > 0 && share > levelGrowth[index - 1])) errors.push('settlement.json: tannery.sell.levelGrowth nie może rosnąć ze stopniem');
+  // The same of Gościwit's material prices (1658).
+  const merchantGrowth = data.settlement.market?.merchant?.levelGrowth ?? [];
+  if (merchantGrowth.length > standings.length) errors.push('settlement.json: market.merchant.levelGrowth ma więcej liczb niż stopni');
+  if (merchantGrowth.some((share, index) => index > 0 && share > merchantGrowth[index - 1])) errors.push('settlement.json: market.merchant.levelGrowth nie może rosnąć ze stopniem');
   return errors;
 }
 

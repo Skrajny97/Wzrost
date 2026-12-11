@@ -2144,6 +2144,10 @@
     "0.7.18": {
       "title": "Version 0.7.18",
       "body": "- In the Tannery, Wszebor now sells 3 kinds of material of each rarity a day, and his goods change at midnight. They come in groups by rarity that you can fold, so the list is much shorter.\n- A better relationship with Wszebor opens rarer materials: a Stranger can buy only common ones, an Acquaintance rare ones too, a Regular and a Trusted customer unique ones too, and a Friend epic ones too.\n- Wszebor's materials cost much more and get dearer with your level from level 5. Without a relationship, a common piece costs about as much gold as an hour of exploring brings at your level. A better relationship still slows the rise.\n- Re-stitching costs about three times as much as before, so that buying a cheaper material and re-stitching it never comes out cheaper than buying a rarer one.\n- The “Sell” and “Re-stitch” tabs are grouped by rarity too."
+    },
+    "0.7.19": {
+      "title": "Version 0.7.19",
+      "body": "- At Gościwit's stall in the Marketplace, materials get dearer with your level, just like Wszebor's in the Tannery. At the first levels prices stay as they were.\n- A better relationship with Gościwit slows the rise: for a Friend, material prices rise half as fast. Herbs and parts cost the same as before."
     }
   }
 }

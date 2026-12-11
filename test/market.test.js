@@ -11,6 +11,7 @@ import {
   createRng,
   itemBuyCeiling,
   listBlock,
+  merchantLevelGrowth,
   merchantPrice,
   merchantStock,
   minimumBid,
@@ -19,6 +20,7 @@ import {
   randomItem,
   sellerShare,
   sellPrice,
+  stackKey,
   wandererDay,
   wandererGoods,
 } from '../src/engine/index.js';
@@ -105,6 +107,39 @@ describe('the Targowisko in the engine', () => {
     assert.ok(stock.goods.every((good) => good.stock === tuning.merchant.stock));
   });
 
+  test("Gościwit's materials cost more at a higher level, as Wszebor's, and the relation slows the rise (1658)", () => {
+    const material = content.materials.find((one) => one.rarity === 'epic');
+    assert.ok(tuning.merchant.materialRarities.includes('epic'));
+    const key = stackKey(material.id, 'epic');
+    const price = Math.ceil(buyCeiling({ kind: 'material', key }, content) * tuning.merchant.margin);
+    assert.equal(price, 480);
+    const good = { kind: 'material', key, price, swing: 1 };
+    const friend = content.settlement.standings.at(-1).points;
+    // The table of 1658 on the review page: a stranger's and a friend's
+    // price of an epic material, without the day's swing.
+    const table = [
+      [1, 480, 432],
+      [10, 1088, 760],
+      [30, 3120, 1776],
+      [100, 11120, 5776],
+      [300, 51360, 25896],
+    ];
+    for (const [level, stranger, best] of table) {
+      assert.deepEqual([merchantPrice(good, 0, level, content), merchantPrice(good, friend, level, content)], [stranger, best], `level ${level}`);
+    }
+    // The day's swing swings the rise as well (1.125: exact in binary).
+    assert.equal(merchantPrice({ ...good, price: Math.ceil(price * 1.125), swing: 1.125 }, 0, 300, content), 51360 * 1.125);
+    // A better standing takes a smaller share of the rise.
+    assert.deepEqual(
+      content.settlement.standings.map((standing) => merchantLevelGrowth(standing.points, content)),
+      tuning.merchant.levelGrowth,
+    );
+    // Herbs and parts as before, at any level.
+    for (const one of merchantStock(NOW, content).goods.filter((each) => each.kind !== 'material')) {
+      assert.equal(merchantPrice(one, friend, 300, content), merchantPrice(one, friend, 1, content));
+    }
+  });
+
   test('no resident sells below what any NPC pays for the same goods (the design: buying price below selling price)', () => {
     for (let day = 0; day < 60; day += 1) {
       for (const good of merchantStock(NOW + day * DAY, content).goods) {
@@ -112,17 +147,23 @@ describe('the Targowisko in the engine', () => {
       }
     }
     // Nor with the relation's discount (287 A): his prices fall with each
-    // standing, and stay above every buy price.
+    // standing, and stay above every buy price, at any level of the
+    // character (a material's rise with the level, 1658).
     const { standings } = content.settlement;
     for (let day = 0; day < 20; day += 1) {
       for (const good of merchantStock(NOW + day * DAY, content).goods) {
-        const prices = standings.map((standing) => merchantPrice(good, standing.points, content));
-        assert.equal(prices[0], good.price);
-        prices.forEach((price, index) => {
-          if (index > 0) assert.ok(price <= prices[index - 1]);
-          assert.ok(price > buyCeiling(good, content), `${good.kind} ${good.key} at ${standings[index].id}: ${price}`);
-        });
-        if (good.kind !== 'part') assert.equal(prices.at(-1), Math.ceil(good.price * (1 - content.settlement.relationDiscount.at(-1))));
+        for (const level of [1, 100, 300]) {
+          const prices = standings.map((standing) => merchantPrice(good, standing.points, level, content));
+          // At the first level, and for herbs and parts at any, the day's
+          // price less the discount.
+          const asBefore = level === 1 || good.kind !== 'material';
+          if (asBefore) assert.equal(prices[0], good.price);
+          prices.forEach((price, index) => {
+            if (index > 0) assert.ok(price <= prices[index - 1]);
+            assert.ok(price > buyCeiling(good, content), `${good.kind} ${good.key} at ${standings[index].id}, level ${level}: ${price}`);
+          });
+          if (asBefore && good.kind !== 'part') assert.equal(prices.at(-1), Math.ceil(good.price * (1 - content.settlement.relationDiscount.at(-1))));
+        }
       }
     }
     // The ceiling is at least the scrapper's price with the top Skup złomu,
@@ -537,11 +578,14 @@ describe('the Targowisko through the API', () => {
     // The day's dearest good, but a part (whose price has a floor): the
     // discount, rounded up, shows on any day's (on a cheap herb, 10% of
     // 8 gold rounds away, as on 3 November 2026).
+    // A material's rises with the character's level (25) as well (1658).
     const base = stock.goods.filter((one) => one.kind !== 'part').reduce((dearest, one) => (one.price > dearest.price ? one : dearest));
     const good = view.merchant.goods.find((one) => one.id === base.id);
-    assert.equal(good.price, merchantPrice(base, friend, content));
-    assert.ok(good.price < base.price);
-    assert.equal((await market('Druga')).merchant.goods.find((one) => one.id === good.id).price, base.price);
+    assert.equal(good.price, merchantPrice(base, friend, 25, content));
+    const stranger = (await market('Druga')).merchant.goods.find((one) => one.id === good.id).price;
+    assert.equal(stranger, merchantPrice(base, 0, 25, content));
+    assert.ok(good.price < stranger);
+    assert.equal(view.merchant.slower, 1 - tuning.merchant.levelGrowth.at(-1));
     const bought = await act('Kupiec', 'resident', { from: 'merchant', id: good.id, count: 2 });
     assert.equal(bought.status, 200, JSON.stringify(bought.data));
     assert.equal(bought.data.character.gold, 100000 - good.price * 2);

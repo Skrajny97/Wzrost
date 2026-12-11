@@ -100,7 +100,7 @@
     { "id": "friend", "name": "Przyjaciel", "points": 1400 }
   ],
   "residentRelation": {
-    "$comment": "Relacja z mieszkańcem na jego karcie (gracz pytał, gdzie widać, kiedy pakiety kart u Szczęsnego tanieją; autor 19.11.2026: „Stopień relacji jest widoczny, a konkretna punktacja nie... w sumie racja może dodam i ją albo jakiś pasek progressu”, 20.11.2026: „Chodzi o relacje z NPC w Osadzie”). Pod imieniem: stopień i punkty wobec progu następnego stopnia (points; na najwyższym stopniu pointsTop), cienki pasek (punkty przez próg następnego stopnia, na najwyższym pełny) i jedna linijka: co daje najbliższy wyższy stopień, który u tego mieszkańca cokolwiek zmienia (next: {standing} to ten stopień, {perks} to jego korzyści, połączone przecinkami i słowem and przed ostatnią), a na najwyższym stopniu top. Gdy żaden wyższy stopień nic nie zmienia, linijki nie ma. Liczby w perks gra bierze z danych usług mieszkańców przez te same funkcje, które je stosują (src/engine/resident-relation.js): packDiscount z cards.json pack.relationDiscount (Szczęsny), choices z reforge.choices i ascension z ascension.from (Zaklinaczka), forge z forge.topRarity (kowal), recipes z rzadkich przepisów Jagny (professions.json taught; bez tych, których już nauczyła za reputację Bractwa Zielarzy), herbs i materials z herbalist.sell i tannery.sell, discount z relationDiscount (Gościwit, Jagna, Wszebor), premium z herbalist.premium i tannery.premium (u Wszebora z punktami Bractwa Łowców), hire z companions.priceByStanding (Zbylut; o ile taniej niż u Obcego), present z gifts.from (podarek przyjaciela raz w tygodniu). Kolejność perks to kolejność w linijce. {count|a|b|c} odmienia rzeczownik po liczbie.",
+    "$comment": "Relacja z mieszkańcem na jego karcie (gracz pytał, gdzie widać, kiedy pakiety kart u Szczęsnego tanieją; autor 19.11.2026: „Stopień relacji jest widoczny, a konkretna punktacja nie... w sumie racja może dodam i ją albo jakiś pasek progressu”, 20.11.2026: „Chodzi o relacje z NPC w Osadzie”). Pod imieniem: stopień i punkty wobec progu następnego stopnia (points; na najwyższym stopniu pointsTop), cienki pasek (punkty przez próg następnego stopnia, na najwyższym pełny) i jedna linijka: co daje najbliższy wyższy stopień, który u tego mieszkańca cokolwiek zmienia (next: {standing} to ten stopień, {perks} to jego korzyści, połączone przecinkami i słowem and przed ostatnią), a na najwyższym stopniu top. Gdy żaden wyższy stopień nic nie zmienia, linijki nie ma. Liczby w perks gra bierze z danych usług mieszkańców przez te same funkcje, które je stosują (src/engine/resident-relation.js): packDiscount z cards.json pack.relationDiscount (Szczęsny), choices z reforge.choices i ascension z ascension.from (Zaklinaczka), forge z forge.topRarity (kowal), recipes z rzadkich przepisów Jagny (professions.json taught; bez tych, których już nauczyła za reputację Bractwa Zielarzy), herbs i materials z herbalist.sell i tannery.sell, discount z relationDiscount (Gościwit, Jagna, Wszebor), slower z tannery.sell.levelGrowth (Wszebor) i slowerMaterials z market.merchant.levelGrowth (Gościwit): o ile wolniej niż u Obcego ceny rosną z poziomem postaci, premium z herbalist.premium i tannery.premium (u Wszebora z punktami Bractwa Łowców), hire z companions.priceByStanding (Zbylut; o ile taniej niż u Obcego), present z gifts.from (podarek przyjaciela raz w tygodniu). Kolejność perks to kolejność w linijce. {count|a|b|c} odmienia rzeczownik po liczbie.",
     "points": "{points} / {next}",
     "pointsTop": "{points} pkt",
     "next": "{standing}: {perks}",
@@ -116,6 +116,7 @@
       "materials": "materiały na sprzedaż do rzadkości „{rarity}”",
       "discount": "towar o {percent}% tańszy",
       "slower": "ceny rosną z poziomem o {percent}% wolniej",
+      "slowerMaterials": "ceny materiałów rosną z poziomem o {percent}% wolniej",
       "premium": "płaci o {percent}% więcej niż złomiarz",
       "hire": "werbunek {percent}% taniej",
       "present": "podarek raz w tygodniu"
@@ -767,12 +768,15 @@
     "kinds": ["item", "herb", "potion", "material", "part", "mineral", "scroll", "pantry", "card", "effect-card"],
     "reputation": { "goldPerPointPerLevel": 5, "daily": 30 },
     "merchant": {
+      "$comment": "Kupiec Gościwit na Targowisku (242 A). Od 0.7.19 ceny materiałów rosną z poziomem postaci jak u Wszebora (1658, autor przyjął 11.12.2026; src/engine/market.js, merchantPrice): cena dnia (margin nad buyCeiling, razy wahanie dnia swing) po zniżce relacji, a gdy minutesPerSell minut wypraw na poziomie postaci za każdy stopień sell rzadkości (razy to samo wahanie dnia) daje więcej, cena rośnie o levelGrowth tej różnicy według stopnia relacji z Gościwitem (Obcy całą, Przyjaciel połowę). Zioła i części bez zmian.",
       "goods": { "herb": 2, "material": 2, "part": 2 },
       "materialRarities": ["rare", "unique", "epic"],
       "partRarities": ["common", "rare", "unique", "epic"],
       "margin": 1.5,
       "swing": [0.9, 1.15],
-      "stock": 10
+      "stock": 10,
+      "minutesPerSell": 60,
+      "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5]
     },
     "wanderer": { "items": 3, "rarities": { "rare": 3, "epic": 1 }, "priceFactor": 6 },
     "testSeller": "Handlarz próbny",

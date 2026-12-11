@@ -13,7 +13,7 @@
 
 import { starStanding } from './ascension.js';
 import { forgeTopRarity } from './forge.js';
-import { herbalistStock } from './market.js';
+import { herbalistStock, merchantLevelGrowth } from './market.js';
 import { brotherhoodPerk, herbalistPremium, reforgeChoices, relationDiscount, standingOf } from './settlement.js';
 import { tanneryLevelGrowth, tanneryPremium, tanneryTopRarity } from './tannery.js';
 import { counted, decimalText } from './text.js';
@@ -74,6 +74,11 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
       // the relation (#261).
       perks.slower = (points) => 1 - tanneryLevelGrowth(points, content);
     }
+  }
+  // Gościwit's material prices rise with the character's level the slower,
+  // the better the relation (1658), as Wszebor's.
+  if (settlement.market?.resident === residentId && settlement.market.merchant?.levelGrowth) {
+    perks.slowerMaterials = (points) => 1 - merchantLevelGrowth(points, content);
   }
   // Those who sell take the relation's discount off (287 A): Gościwit on
   // the Targowisko, Jagna and Wszebor.

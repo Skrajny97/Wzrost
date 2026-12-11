@@ -213,6 +213,7 @@
       "materials": "materials for sale up to the “{rarity}” rarity",
       "discount": "goods {percent}% cheaper",
       "slower": "prices rise with level {percent}% more slowly",
+      "slowerMaterials": "material prices rise with level {percent}% more slowly",
       "premium": "pays {percent}% more than the scrap dealer",
       "hire": "hiring {percent}% cheaper",
       "present": "a gift every week"

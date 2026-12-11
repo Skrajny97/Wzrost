@@ -3384,6 +3384,35 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Ceny materiałów u Gościwita rosną z poziomem (1658, 11.12.2026, od 0.7.19)
+
+Propozycja 1658 ze strony ocen, zapowiedziana w #262 (pkt 9). Autor przyjął ją 11.12.2026 bez uwag.
+
+1. **Cena materiału** (`merchantPrice` w `src/engine/market.js`) liczy się jak u Wszebora (`tanneryPrice`, #261).
+   - Podstawą jest cena dnia jak dotąd (`margin` 1,5 nad `buyCeiling`, razy wahanie dnia `swing` od 0,9 do 1,15) po zniżce relacji (287 A).
+   - Cena z poziomu to `minutesPerSell` (60) minut wypraw na poziomie postaci (`exploringHourGold`) za każdy stopień `sell` rzadkości, razy to samo wahanie dnia.
+   - Gdy cena z poziomu jest wyższa, cena rośnie o część różnicy według stopnia relacji z Gościwitem (`levelGrowth`: Obcy 1, Znajomy 0,85, Stały klient 0,7, Zaufany 0,6, Przyjaciel 0,5, jak u Wszebora). Lepszy stopień nigdy nie płaci więcej.
+   - Wahanie dnia obejmuje też wzrost z poziomu (brakujący szczegół): propozycja mówiła, że cena dnia dalej się waha, a bez tego na wyższych poziomach cena byłaby co dzień taka sama. Wahanie każdego towaru przychodzi z towarem dnia (`merchantStock`, pole `swing`), więc w ciągu dnia cena się nie zmienia.
+2. **Ile to jest.** Cena sztuki w złocie, bez wahania dnia, dla Obcego i Przyjaciela:
+
+   | Poziom postaci | Godzina wypraw | Rzadki | Unikalny | Epicki |
+   |---|---|---|---|---|
+   | 1 | 14 zł | 120 / 108 | 240 / 216 | 480 / 432 |
+   | 10 | 136 zł | 272 / 190 | 544 / 380 | 1088 / 760 |
+   | 30 | 390 zł | 780 / 444 | 1560 / 888 | 3120 / 1776 |
+   | 50 | 760 zł | 1520 / 814 | 3040 / 1628 | 6080 / 3256 |
+   | 100 | 1390 zł | 2780 / 1444 | 5560 / 2888 | 11 120 / 5776 |
+   | 200 | 3567 zł | 7134 / 3621 | 14 267 / 7242 | 28 534 / 14 483 |
+   | 300 | 6420 zł | 12 840 / 6474 | 25 680 / 12 948 | 51 360 / 25 896 |
+   | 500 | 10 700 zł | 21 400 / 10 754 | 42 800 / 21 508 | 85 600 / 43 016 |
+
+   Do 0.7.18 Gościwit brał na każdym poziomie około 120, 240 i 480 zł, a Przyjaciel płacił o 10% mniej. Teraz ceny są prawie takie same jak u Wszebora.
+3. **Bez zmian.** Zioła i części u Gościwita kosztują jak dotąd (cena dnia po zniżce relacji). Dalej sprzedaje co dzień 2 materiały po 10 sztuk, także epickie każdemu, bez względu na relację.
+4. **Na ekranie** (`src/client/screens/market.js`, Kupiec). Po „Towar i ceny zmieniają się codziennie. Nowe za …” stoi „Na wyższych poziomach postaci ceny materiałów rosną.”. Zdanie o relacji to teraz „Dzięki relacji z Gościwitem ceny są niższe o {discount}%, a ceny materiałów rosną z poziomem o {slower}% wolniej.” albo „Z lepszą relacją z Gościwitem ceny będą niższe, a ceny materiałów będą wolniej rosnąć z poziomem.” (brakujące szczegóły: teksty). Serwer oddaje `merchant.slower`. To drobna zmiana w istniejącym ekranie.
+5. **Pasek relacji** (`residentRelation.perks.slowerMaterials`), np. „Znajomy: towar o 2,5% tańszy i ceny materiałów rosną z poziomem o 15% wolniej”.
+6. **Gdzie co jest.** Liczby w `data/settlement.json` (`market.merchant.minutesPerSell` i `levelGrowth`) i schemat `data/schemas/settlement.schema.json`. `tools/validate-data.mjs` pilnuje, żeby `levelGrowth` nie rosło ze stopniem. Kod: `merchantPrice`, `merchantLevelGrowth` i `merchantStock` (`swing`) w `src/engine/market.js`, serwer `src/server/market.js` (widok Kupca i zakup liczą cenę z poziomem postaci), pasek relacji w `src/engine/resident-relation.js`. Testy: `test/market.test.js` (tabela z 1658 i wahanie dnia) i `test/resident-relation.test.js`.
+7. **„Co nowego?”** Szkic „Wersja 0.7.19” (`data/news.json`, po angielsku `data/en/news.json`) czeka w Panelu autora na „Opublikuj”.
+
 ## Sklep Wszebora: towar dnia według rzadkości (#262, 11.12.2026, od 0.7.18)
 
 Autor 11.12.2026: „Widze że te materiały u Wszebora nadal są tanie, do tego trzeba zrobić kategorie u niego wedle rzadkości materiałów i żeby sprzedawał dziennie tylko 3 rodzaje, bo to bez sensu, żeby tyle się ich wyświetlało jak mają tę sama funkcję, tylko mnóstwo scrollowania wtedy jest” i „To przeszywanie też powinno być grupowane rzadkościami”.
@@ -3412,6 +3441,7 @@ Autor 11.12.2026: „Widze że te materiały u Wszebora nadal są tanie, do tego
    - Przy 30 minutach, połowie `sell.minutesPerSell`, przeszycie o stopień kosztuje tyle, ile różnica cen Obcego między tymi rzadkościami, więc kupno tańszej sztuki i przeszycie nigdy nie wychodzi taniej niż kupno rzadszej.
    - Przeszywanie materiałów z własnych wypraw też drożeje: pospolita na rzadką kosztuje na 30. poziomie 390 zł zamiast 130, na 100. poziomie 1390 zł zamiast 463, na 500. poziomie 10 700 zł zamiast 3567. Dolna granica (`buyCeiling`) zostaje, więc na pierwszych poziomach ceny są jak dotąd (pospolita na rzadką do 5. poziomu).
    - Jeśli autor woli dawne ceny przeszycia, wystarczy przywrócić 10 w danych.
+   - *11.12.2026 gracz napisał, że przeszycie mitycznego materiału na boski za około 6 mln zł to przesada, a autor zapytał, czy to nie przegięcie. Warianty poprawki dopłaty za stopnie ponad gatunkiem (`stitch.growth`) czekają na stronie ocen jako 1659.*
 5. **Na ekranie** (`src/client/tannery.js`). Zakładki „Kup”, „Sprzedaj” i „Przeszyj” mają zwijane grupy według rzadkości, jak Stół rozbiórki (`rarityFolds` z `src/client/craft-table.js`). Grupy w „Sprzedaj” to mój dodatek: ta zakładka pokazuje tę samą listę materiałów z plecaka co „Przeszyj”.
    - „Kup” zaczyna się od „Każdego dnia Wszebor sprzedaje po 3 rodzaje materiałów z każdej rzadkości, a o północy zmienia towar. Sprzedaje drożej, niż skupuje, a na wyższych poziomach postaci jego ceny rosną.”, a pod listą stoi np. „Od stopnia relacji Znajomy Wszebor sprzeda Ci też rzadkie materiały.” (brakujące szczegóły: teksty).
    - Materiał spoza dzisiejszego towaru: „Tego materiału Wszebor dziś nie sprzedaje.”
@@ -3419,7 +3449,7 @@ Autor 11.12.2026: „Widze że te materiały u Wszebora nadal są tanie, do tego
 6. **Pasek relacji** (`residentRelation`). Korzyść stopnia to „materiały na sprzedaż do rzadkości „rzadki”” zamiast liczby materiałów, tak jak przekucie u Kowala („przekucie do rzadkości „…””).
 7. **Upominek Bractwa Łowców** (`tanneryRarest`): trzy ostatnie rodzaje (w kolejności danych) najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu, bez względu na dzień. Liczby sztuk bez zmian. Stały klient i Zaufany dostają te same trzy unikalne rodzaje (po 2 i po 4 sztuki), bo Zaufany nie dokłada rzadkości.
 8. **Bez zmian.** Nagrana kwestia narratora o Garbarni („…a z każdym stopniem relacji Wszebor ma więcej towaru.”, `data/tutorial.json`) zostaje, bo lepsza relacja dalej dokłada towaru.
-9. **Do decyzji autora.** Kupiec na Targowisku sprzedaje co dzień dwa rzadsze materiały (rzadkie, unikalne albo epickie, po 10 sztuk) po stałych cenach (ok. 120, 240 i 480 zł za sztukę), bez wzrostu z poziomem. Na 10. poziomie to mniej niż połowa ceny Wszebora, a na 100. poziomie ok. jedna dwudziesta. Ten etap tego nie zmienia, bo autor mówił o Wszeborze. Propozycja jest na stronie ocen (1658).
+9. **Do decyzji autora.** Kupiec na Targowisku sprzedaje co dzień dwa rzadsze materiały (rzadkie, unikalne albo epickie, po 10 sztuk) po stałych cenach (ok. 120, 240 i 480 zł za sztukę), bez wzrostu z poziomem. Na 10. poziomie to mniej niż połowa ceny Wszebora, a na 100. poziomie ok. jedna dwudziesta. Ten etap tego nie zmienia, bo autor mówił o Wszeborze. Propozycja jest na stronie ocen (1658). *Autor przyjął 1658 11.12.2026: od 0.7.19 ceny materiałów u Gościwita rosną z poziomem, zob. „Ceny materiałów u Gościwita rosną z poziomem”.*
 10. **„Co nowego?”** Szkic „Wersja 0.7.18” (`data/news.json`, po angielsku `data/en/news.json`) czeka w Panelu autora na „Opublikuj”.
 11. **Gdzie co jest.** Liczby w `data/settlement.json` (`tannery.sell`: `topRarity`, `daily`, `minutesPerSell`; `tannery.stitch.minutesPerSell`; `residentRelation.perks.materials`). Kod: `tanneryGoods`, `tanneryTopRarity`, `tanneryRarest` i `tanneryStock` w `src/engine/tannery.js`, upominek w `src/engine/brotherhood-rewards.js`, pasek relacji w `src/engine/resident-relation.js`, serwer `src/server/tannery.js` (`shop.next` ze stopniem i rzadkością, `shop.daily`), ekran `src/client/tannery.js`. `tools/validate-data.mjs` pilnuje, żeby każda rzadkość z `topRarity` miała materiały i żeby rzadkości nie malały z relacją. Testy: `test/tannery.test.js`, `test/brotherhood-rewards.test.js`, `test/resident-relation.test.js`, `test/settlement.test.js`.
 

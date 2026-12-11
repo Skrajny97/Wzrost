@@ -87,8 +87,10 @@ describe('the relation with a resident in the engine', () => {
     assert.equal(line('innkeeper', 0), 'Znajomy: werbunek 20% taniej');
     assert.equal(line('innkeeper', 50), 'Stały klient: werbunek 35% taniej');
     assert.equal(line('innkeeper', 700), 'Przyjaciel: werbunek 50% taniej i podarek raz w tygodniu');
-    assert.equal(line('merchant', 0), 'Znajomy: towar o 2,5% tańszy');
-    assert.equal(line('merchant', 260), 'Zaufany: towar o 7,5% tańszy');
+    // His material prices rise with the level the slower, the better the
+    // relation (1658).
+    assert.equal(line('merchant', 0), 'Znajomy: towar o 2,5% tańszy i ceny materiałów rosną z poziomem o 15% wolniej');
+    assert.equal(line('merchant', 260), 'Zaufany: towar o 7,5% tańszy i ceny materiałów rosną z poziomem o 40% wolniej');
     const rarity = (id) => content.raritiesById[id].name;
     assert.equal(line('smith', 0), `Znajomy: przekucie do rzadkości „${rarity(content.settlement.forge.topRarity[1])}”`);
     assert.equal(line('smith', 700), `Przyjaciel: przekucie do rzadkości „${rarity('divine')}” i podarek raz w tygodniu`);
@@ -112,7 +114,7 @@ describe('the relation with a resident in the engine', () => {
   test('in English: the standings, the words and the numbers as English writes them', () => {
     const en = contentIn('en');
     assert.equal(residentRelation('gamehost', 180, en).line, 'Regular: card packs 20% cheaper');
-    assert.equal(residentRelation('merchant', 0, en).line, 'Acquaintance: goods 2.5% cheaper');
+    assert.equal(residentRelation('merchant', 0, en).line, 'Acquaintance: goods 2.5% cheaper and material prices rise with level 15% more slowly');
     assert.equal(residentRelation('enchantress', 50, en).line, 'Trusted: 3 new affixes to choose from and Stars');
     assert.equal(residentRelation('headman', 0, en).line, 'Friend: a gift every week');
     assert.equal(residentRelation('herbalist', 1400, en).line, 'Friend: the highest standing');

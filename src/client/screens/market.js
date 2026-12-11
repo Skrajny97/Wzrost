@@ -1077,14 +1077,18 @@ export function mountMarket(holder) {
         'section',
         { class: 'stack' },
         h('h2', { class: 'section-title', text: t('Kupiec') }),
-        h('p', { class: 'muted' }, t('Towar i ceny zmieniają się codziennie. Nowe za '), clock(merchant.endsAt), '.'),
-        // The relation with him lowers his prices (287 A).
+        h('p', { class: 'muted' }, t('Towar i ceny zmieniają się codziennie. Nowe za '), clock(merchant.endsAt), '. ', t('Na wyższych poziomach postaci ceny materiałów rosną.')),
+        // The relation with him lowers his prices (287 A) and slows the
+        // rise of his material prices with the level (1658).
         h('p', {
           class: 'muted',
           text:
             merchant.discount > 0
-              ? t('Dzięki relacji z Gościwitem ceny są niższe o {discount}%.', { discount: formatDecimal(merchant.discount * 100) })
-              : t('Z lepszą relacją z Gościwitem ceny będą niższe.'),
+              ? t('Dzięki relacji z Gościwitem ceny są niższe o {discount}%, a ceny materiałów rosną z poziomem o {slower}% wolniej.', {
+                  discount: formatDecimal(merchant.discount * 100),
+                  slower: formatDecimal(merchant.slower * 100),
+                })
+              : t('Z lepszą relacją z Gościwitem ceny będą niższe, a ceny materiałów będą wolniej rosnąć z poziomem.'),
         }),
         h(
           'ul',
