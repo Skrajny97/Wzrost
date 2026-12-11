@@ -1789,7 +1789,7 @@
       "guild-lab": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Każda technologia w Laboratorium daje premię wszystkim członkom gildii, a z każdym poziomem większą. Wpłacasz złoto i zasoby na tę, którą sam wybierzesz. Wpłaty nie wracają."},
       "guild-siege": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Co tydzień Twoja gildia raz oblega cudzy gród i raz broni swojego. Tura trwa cztery godziny, a w każdej możesz wydać jeden rozkaz. Za każdy zdobyty albo utrzymany pierścień zgarniecie Sławę i skrzynie."},
       "fortress-welcome": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Twój obóz stał się Warownią. Każda z jej siedmiu budowli coś daje: trening, błogosławieństwo, zioła albo lepsze tropienie. Zaglądaj tu codziennie."},
-      "community-tabs": {"text": "U góry przełączasz zakładki: Znajomi, Ranking i Gildia. Przymierze założysz od 10. poziomu.", "ending": " [pauses] Tak."},
+      "community-tabs": {"text": "U góry przełączasz zakładki: Znajomi, Ranking, Gildia, Przymierze i Sława. Przymierze założysz od 10. poziomu.", "ending": " [pauses] Tak."},
       "professions-list": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Zielarstwo pozwala Ci zbierać zioła w Systemowym Zagajniku, a w Alchemii uwarzysz z nich mikstury w Systemowej Pracowni. Na pozostałe profesje przyjdzie jeszcze czas."},
       "skills-choice": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Pierwsza umiejętność, na którą przeznaczysz pierwszy Punkt Umiejętności, otworzy ścieżkę główną. Od jedenastego poziomu klasy możesz dobrać ścieżkę poboczną – za jeden Punkt Umiejętności. Trzecia ścieżka się wtedy zamknie."},
       "faint-first": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Po porażce nic z wyprawy nie zostaje, a System odbiera jeszcze część doświadczenia. Zanim znów wyruszysz, sprawdź zagrożenie i odpocznij."},
@@ -1864,6 +1864,7 @@
       "ending": " The fire crackles softly. [pauses]"
     },
     "prompts": {
+      "community-tabs": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "At the top you switch between the tabs: Friends, Ranking, Guild, Pact and Fame. You can form a Pact from level 10."},
       "portals-welcome": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "Your character's third level… The System has opened the Portals to you."},
       "portals-lead": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "The Portals wait in the Combat tab. Let us look in there."},
       "portals-lands": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "Each Portal takes you to a different land, one that will give you the resources you need."},
