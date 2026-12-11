@@ -1,0 +1,14 @@
+{
+  "id": "wigilia-supper",
+  "tool": "pixellab generate-image-v2",
+  "description": "Christmas Eve supper in a Slavic forest cottage at night: a rough wooden table covered with a white linen tablecloth with a little hay peeking out from under it, a bowl of red beetroot soup, a plate of dumplings, a fried fish on a platter, bread and red apples, a tall lit candle and a small fir branch, one empty plate set before an empty chair for an unexpected guest, the first bright star shining in the dark blue sky outside a small frosted window, warm candle light, cozy, pixel art scene",
+  "style": "src/client/art/andrzejki/wax.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

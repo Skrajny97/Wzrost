@@ -1,0 +1,14 @@
+{
+  "id": "bg-wigilia",
+  "tool": "pixellab generate-image-v2",
+  "description": "inside a small Slavic forest cottage on Christmas Eve night: a table with a white tablecloth, a lit candle, a thin white wafer on a small plate and a fir branch, a small window showing the first bright star above snowy fir trees, warm candlelight and deep blue shadows, cozy, pixel art scene background",
+  "style": "src/client/art/cosmetics/bg-andrzejki.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
