@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Szklarnia hoduje pięć razy więcej (11.12.2026, od 0.7.25)
+
+Autor, 11.12.2026: „Do tego trzeba coś zmienić w Szklarni bo za mało produkuje, tylko 3 na dobę to malutko, trzeba mocno zwiększyć produkcję, myślę nawet kilkanaście na dobę na pierwszym poziomie”.
+
+1. **Ile.** Każdy poziom Szklarni daje na dobę tyle zioła, ile 2,5 godziny zbierania w Systemowym Zagajniku, a nie pół godziny jak od 426 A (`perLevel` 2,5 w `data/buildings.json`). Na 1. poziomie Szklarni i 1. poziomie Zielarstwa to 15 Żywokostów na dobę zamiast 3, a na 10. poziomie Szklarni 150 zamiast 30. Wyższe Zielarstwo i wolniej rosnące zioła liczą się jak dotąd (`herbsPerHour`), więc każde zioło rośnie pięć razy szybciej, a proporcje między poziomami i ziołami zostają.
+2. **Dlaczego pięć razy (brakujący szczegół).** Autor chciał kilkunastu ziół na dobę na 1. poziomie. Jedna liczba w danych zmienia wszystkie poziomy naraz, bez nowych reguł. 10. poziom Szklarni daje teraz trochę więcej niż doba zbierania, ale tylko jedno zioło i bez XP Zielarstwa, więc zbieranie w Zagajniku dalej jest jedyną drogą do poziomów Zielarstwa i do kilku ziół naraz.
+3. **Magazyn grządek** mieści jak dotąd dobę wzrostu i zioło, które właśnie rośnie, czyli pięć razy więcej niż przedtem. Zbieracz Systemu (od 0.7.24) zbiera zioła bez limitu.
+4. **Ekran** pokazuje nowe liczby sam: na 1. poziomie „Hoduje wybrane zioło: tyle, ile 2,5 h zbierania w Systemowym Zagajniku na dobę”, a na 10. poziomie 25 h.
+5. **Testy** (`test/fortress.test.js`): godziny, tekst efektu i ilości ziół liczą się z nowego `perLevel`.
+
 ## Zbieracz Systemu zbiera zioła ze Szklarni (11.12.2026, od 0.7.24)
 
 Autor, 11.12.2026: „Niech Zbieracz Systemu zbiera też zioła ze szklarni i ogolnie to co Obóz produkuje”.
@@ -14577,7 +14587,7 @@ Autor: „574 można, bez ciśnienia”. Opisy i liczby z 419–428 i 430 A. Do 
     - Od 2. poziomu wyprawa może tropić jednego stwora z tego miejsca: spotyka go częściej o 40%, 60%, 80% i 100% na poziomach 2–5, tak jak stwory z zadań.
     - Stwora wybiera się przy wyruszeniu, więc nic nie trzeba zapisywać.
     - **Brakujący szczegół:** na wyprawie Drużyny tropienia nie ma, bo walki są tam wspólne.
-9. **Szklarnia (426 A).** Wybrane zioło znane z Zielarstwa rośnie bez przerwy: doba daje tyle, ile pół godziny zbierania w Systemowym Zagajniku na poziom Szklarni, przy obecnym poziomie Zielarstwa postaci. Zioło można zmienić w każdej chwili. Szklarnia nie daje XP Zielarstwa.
+9. **Szklarnia (426 A).** Wybrane zioło znane z Zielarstwa rośnie bez przerwy: doba daje tyle, ile pół godziny zbierania w Systemowym Zagajniku na poziom Szklarni (od 0.7.25 2,5 godziny, zob. „Szklarnia hoduje pięć razy więcej”), przy obecnym poziomie Zielarstwa postaci. Zioło można zmienić w każdej chwili. Szklarnia nie daje XP Zielarstwa.
     - **Magazyn (brakujący szczegół):** mieści dobę wzrostu i zioło, które właśnie rośnie, więc zbieranie raz dziennie niczego nie traci. Pełny przestaje rosnąć, jak magazyn Tartaku. „Zbierz” przenosi zioła do plecaka, tyle, ile się zmieści, a reszta zostaje w Szklarni.
     - **Zmiana zioła (brakujący szczegół):** najpierw do plecaka idzie to, co urosło. Gdy plecak tego nie zmieści, zmiana czeka: „Plecak nie zmieści ziół ze Szklarni. Zrób miejsce, zanim zmienisz zioło.”
 10. **Zbrojownia (421 A).** 2 zestawy, na 2. poziomie 3. „Zapisz zestaw” zapamiętuje to, co postać ma na sobie, pod nazwą od gracza (do 24 znaków, bez nazwy: „Zestaw 1”, „Zestaw 2”…). „Załóż zestaw” zakłada go jednym stuknięciem tam, gdzie wolno ręcznie zmieniać ekwipunek, czyli poza wyprawą.

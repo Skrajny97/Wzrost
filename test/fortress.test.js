@@ -130,8 +130,8 @@ describe('the Warownia', () => {
     assert.equal(effectText(building('watchtower'), 5, content), 'Szanse na elitę, czempiona i zdarzenie przed wyprawą, tropiony stwór częściej o 100%');
     assert.equal(effectText(building('system-altar'), 1, content), 'Błogosławieństwo raz dziennie na 4 walki: +10% XP, złota albo szans na rzadsze przedmioty');
     assert.equal(effectText(building('system-altar'), 10, content), 'Błogosławieństwo raz dziennie na 40 walk: +10% XP, złota albo szans na rzadsze przedmioty');
-    assert.equal(effectText(building('greenhouse'), 1, content), 'Hoduje wybrane zioło: tyle, ile 0,5 h zbierania w Systemowym Zagajniku na dobę');
-    assert.equal(effectText(building('greenhouse'), 10, content), 'Hoduje wybrane zioło: tyle, ile 5 h zbierania w Systemowym Zagajniku na dobę');
+    assert.equal(effectText(building('greenhouse'), 1, content), 'Hoduje wybrane zioło: tyle, ile 2,5 h zbierania w Systemowym Zagajniku na dobę');
+    assert.equal(effectText(building('greenhouse'), 10, content), 'Hoduje wybrane zioło: tyle, ile 25 h zbierania w Systemowym Zagajniku na dobę');
     assert.equal(effectText(building('shrine'), 10, content), 'Po porażce postać traci o 50% mniej doświadczenia');
   });
 
@@ -153,7 +153,7 @@ describe('the Warownia', () => {
     assert.deepEqual(scouting(levels, content), { chances: true, track: 0 });
     assert.deepEqual(scouting({ ...levels, watchtower: 3 }, content), { chances: true, track: 0.6 });
     assert.deepEqual(blessingPlan(levels, content), { fights: 12, bonus: 0.1 });
-    assert.equal(greenhouseHours(levels, content), 5);
+    assert.equal(greenhouseHours(levels, content), 25);
     assert.equal(faintShare(levels, content), 0.8);
   });
 
@@ -595,7 +595,7 @@ describe('the Szklarnia', () => {
     const day = 24 * 3600000;
     const state = { herb: herb.id, since: 0 };
     const half = greenhouseStore(levels, state, 1, day / 2, content);
-    assert.equal(half.perDay, herbsPerHour(herb, 1, content) * 5);
+    assert.equal(half.perDay, herbsPerHour(herb, 1, content) * 25);
     assert.equal(half.amount, Math.floor(half.perDay / 2));
     // A day brings a day's growth; the store holds the herb still growing too, and no more.
     assert.equal(greenhouseStore(levels, state, 1, day, content).amount, Math.floor(half.perDay));
@@ -624,7 +624,7 @@ describe('the Szklarnia, collected once a day', () => {
       total += store.amount;
       state = { ...state, since: greenhouseSince(store, store.amount, at * day) };
     }
-    assert.equal(total, Math.floor(herbsPerHour(slowest, 50, content) * 0.5 * 10 + 1e-9));
+    assert.equal(total, Math.floor(herbsPerHour(slowest, 50, content) * 2.5 * 10 + 1e-9));
   });
 });
 
@@ -687,7 +687,7 @@ describe('the Szklarnia in the game', () => {
 
   test('a herb known from Zielarstwo grows, and is collected into the bag', async () => {
     const view = (await house()).greenhouse;
-    assert.equal(view.hours, 2);
+    assert.equal(view.hours, 10);
     assert.ok(view.herbs.some((one) => one.id === herb.id));
     assert.equal(view.current, null);
     if (unknownHerb) assert.equal((await choose(unknownHerb.id)).data.error.code, 'unknown_herb');
@@ -699,7 +699,7 @@ describe('the Szklarnia in the game', () => {
     state.greenhouse.since -= 12 * 3600000;
     await database.prepare('UPDATE characters SET fortress = ?').bind(JSON.stringify(state)).run();
     const grown = (await house()).greenhouse.current;
-    const expected = Math.floor((herbsPerHour(herb, 1, content) * 2) / 2);
+    const expected = Math.floor((herbsPerHour(herb, 1, content) * 10) / 2);
     assert.equal(grown.amount, expected);
     const collected = await collect();
     assert.equal(collected.status, 200);
@@ -754,8 +754,8 @@ describe('the Szklarnia in the game', () => {
     const database = await db();
     // The herb chosen three days ago and the Zbieracz bought one day ago:
     // the store full by then (a day's growth and the herb still growing),
-    // and the day since. Level 4 grows 2 hours of gathering a day.
-    const perDay = herbsPerHour(herb, 1, content) * 2;
+    // and the day since. Level 4 grows 10 hours of gathering a day.
+    const perDay = herbsPerHour(herb, 1, content) * 10;
     const state = JSON.parse((await database.prepare('SELECT fortress FROM characters').first()).fortress);
     const chosen = state.greenhouse.since;
     state.greenhouse.since = chosen - 3 * 24 * 3600000;

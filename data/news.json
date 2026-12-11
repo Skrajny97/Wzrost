@@ -2715,6 +2715,11 @@
       "id": "0.7.24",
       "title": "Wersja 0.7.24",
       "body": "- Zbieracz Systemu zbiera teraz także zioła ze Szklarni w Warowni, na bieżąco, mniej więcej co minutę. Grządki nie stają już pełne, więc i tu nic nie przepada nawet przy długiej nieobecności. Kto go już ma, dostaje to bez dopłaty."
+    },
+    {
+      "id": "0.7.25",
+      "title": "Wersja 0.7.25",
+      "body": "- Szklarnia w Warowni hoduje teraz pięć razy więcej ziół: każdy jej poziom daje na dobę tyle, ile 2,5 godziny zbierania w Systemowym Zagajniku, a nie pół godziny jak dotąd. Na 1. poziomie Szklarni to na przykład 15 Żywokostów na dobę zamiast 3."
     }
   ]
 }
