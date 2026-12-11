@@ -240,7 +240,7 @@ function stitching(view, open) {
     h('h2', { class: 'section-title', text: t('Przeszywanie materiału') }),
     h('p', {
       class: 'muted',
-      text: `${t('Wszebor przeszywa materiały ze stworów na wyższą rzadkość, o stopień naraz, ile razy chcesz, aż do boskiej. Płacisz samym złotem, a każdy kolejny stopień kosztuje dużo więcej niż poprzedni.')} ${tradeLine(view.trade)}`,
+      text: `${t('Wszebor przeszywa materiały ze stworów na wyższą rzadkość, o stopień naraz, ile razy chcesz, aż do boskiej. Płacisz samym złotem, a każdy kolejny stopień kosztuje dwa razy tyle co poprzedni.')} ${tradeLine(view.trade)}`,
     }),
     goods.length === 0
       ? h('p', { class: 'muted', text: t('Nie masz materiałów ze stworów, które Wszebor przeszywa.') })

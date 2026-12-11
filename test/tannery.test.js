@@ -192,7 +192,7 @@ describe("Wszebor's Przeszywanie materiału in the engine (#258, of materials si
   const { minutesPerSell, growth } = tuning.stitch;
   const floor = (key) => Math.ceil(buyCeiling({ kind: 'material', key }, content));
 
-  test("a stack he trades in goes one rarity up at a time, up to divine, a piece for gold by the character's level, each stitch of the same piece four times the one before", () => {
+  test("a stack he trades in goes one rarity up at a time, up to divine, a piece for gold by the character's level, each stitch of the same piece twice the one before (1659 A)", () => {
     const level = 120;
     const hour = exploringHourGold(level, content);
     let key = stackKey('wolf-pelt', 'common');
@@ -201,9 +201,9 @@ describe("Wszebor's Przeszywanie materiału in the engine (#258, of materials si
       const target = stackKey('wolf-pelt', rarity.id);
       const offer = stitchOffer(key, level, content);
       assert.deepEqual(offer, { next: rarity.id, target, steps: index, gold: Math.max(floor(target), Math.round((minutesPerSell / 60) * rarity.sell * growth ** index * hour)) });
-      // The rarity's price doubles and each grade above the species
-      // multiplies it again (the author: „drogo pod względem złota,
-      // szczególnie kolejne przeszycia”).
+      // The rarity's price doubles (the author: „drogo pod względem
+      // złota, szczególnie kolejne przeszycia”); since 1659 A (0.7.20) the
+      // grades above the species add nothing more (growth 1).
       assert.ok(offer.gold > previous * 2 * growth * 0.99, rarity.id);
       previous = offer.gold;
       key = target;
@@ -211,18 +211,20 @@ describe("Wszebor's Przeszywanie materiału in the engine (#258, of materials si
     assert.deepEqual(stitchOffer(key, level, content), { reason: 'top' });
   });
 
-  test('the price grows with the level and with the grades above the species, and never falls below what anyone pays for a piece of the new stack', () => {
+  test('the price grows with the level but not with the grades above the species (1659 A), and never falls below what anyone pays for a piece of the new stack', () => {
     // A higher level pays for more of the same stitch.
     assert.ok(stitchOffer('wolf-pelt:rare', 300, content).gold > stitchOffer('wolf-pelt:rare', 30, content).gold * 5);
-    // The same step costs more for a piece already above its species: an
-    // epic creature's own material against a common's stitched to epic.
+    // Since 1659 A (0.7.20) the same step costs the same for a piece
+    // already above its species (it was `growth` 2 times as much for each
+    // grade): an epic creature's own material against a common's stitched
+    // to epic.
     const epic = ordinary.find((material) => material.rarity === 'epic');
     assert.ok(epic);
     const own = stitchOffer(stackKey(epic.id, 'epic'), 200, content);
     const stitched = stitchOffer('wolf-pelt:epic', 200, content);
     assert.deepEqual([own.next, own.steps, stitched.next, stitched.steps], ['legendary', 0, 'legendary', 3]);
-    // Each rounded to the gold.
-    assert.ok(Math.abs(stitched.gold - own.gold * growth ** 3) <= growth ** 3, `${stitched.gold} ${own.gold}`);
+    assert.equal(growth, 1);
+    assert.equal(stitched.gold, own.gold);
     // No stitch pays back in gold, at any level: the most anyone pays for a
     // piece of the new stack is the least it costs.
     for (const level of [1, 10, 60]) {

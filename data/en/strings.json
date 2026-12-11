@@ -4101,7 +4101,7 @@
   "Za połączenie konta z Discordem dostajesz {points}.": "You get {points} for linking your Discord account.",
   "Przeszywanie materiału": "Re-stitching",
   "Przeszyj": "Re-stitch",
-  "Wszebor przeszywa materiały ze stworów na wyższą rzadkość, o stopień naraz, ile razy chcesz, aż do boskiej. Płacisz samym złotem, a każdy kolejny stopień kosztuje dużo więcej niż poprzedni.": "Wszebor re-stitches creatures' materials to a higher rarity, one step at a time, as many times as you like, up to divine. You pay in gold alone, and each further step costs much more than the one before.",
+  "Wszebor przeszywa materiały ze stworów na wyższą rzadkość, o stopień naraz, ile razy chcesz, aż do boskiej. Płacisz samym złotem, a każdy kolejny stopień kosztuje dwa razy tyle co poprzedni.": "Wszebor re-stitches creatures' materials to a higher rarity, one step at a time, as many times as you like, up to divine. You pay in gold alone, and each further step costs twice as much as the one before.",
   "Nie masz materiałów ze stworów, które Wszebor przeszywa.": "You have no creatures' materials that Wszebor re-stitches.",
   "Wszebor przeszywa materiały ze stworów, ale nie trofea elit i czempionów.": "Wszebor re-stitches creatures' materials, but not the trophies of elites and champions.",
   "Koszt przeszycia": "Re-stitching cost",

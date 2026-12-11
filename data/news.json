@@ -2690,6 +2690,11 @@
       "id": "0.7.19",
       "title": "Wersja 0.7.19",
       "body": "- U Gościwita na Targowisku materiały drożeją z Twoim poziomem, tak jak u Wszebora w Garbarni. Na pierwszych poziomach ceny są takie jak dotąd.\n- Lepsza relacja z Gościwitem hamuje ten wzrost: u Przyjaciela ceny materiałów rosną o połowę wolniej. Zioła i części kosztują tyle co dotąd."
+    },
+    {
+      "id": "0.7.20",
+      "title": "Wersja 0.7.20",
+      "body": "- U Wszebora w Garbarni przeszycie materiału kosztuje dużo mniej. Cena zależy już tylko od Twojego poziomu i nowej rzadkości, a nie od tego, o ile materiał jest już rzadszy od swojego stwora.\n- Każde kolejne przeszycie tej samej sztuki kosztuje dwa razy tyle co poprzednie, a nie cztery razy. Na 300. poziomie mityczna skóra wilka na boską kosztuje teraz 205 440 zł zamiast 6 574 080 zł."
     }
   ]
 }

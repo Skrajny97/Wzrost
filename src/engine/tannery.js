@@ -195,11 +195,13 @@ export function tanneryStock(points, level, now, content) {
 // `minutesPerSell` minutes of exploring at the character's level for each
 // step of the new rarity's `sell` (so twice as much for each rarity up), and
 // `growth` times as much again for each grade the stack already stands
-// above its species' own rarity (gradeSteps): a re-stitched piece's next
-// stitch is the dearer. Never less than the most anyone in the game pays
-// for a piece of the new stack (buyCeiling), so no stitch pays back in
-// gold. `target` is the stack the pieces go to; `reason` "top": no rarity
-// above.
+// above its species' own rarity (gradeSteps). Since 1659 A (0.7.20) `growth`
+// is 1, no surcharge for the grades: the author chose it after a player's
+// complaint about the price, so a piece's next stitch costs twice the one
+// before, by its rarity alone (it was 2, four times). Never less than the
+// most anyone in the game pays for a piece of the new stack (buyCeiling),
+// so no stitch pays back in gold. `target` is the stack the pieces go to;
+// `reason` "top": no rarity above.
 /**
  * @param {string} key a stack he trades in, such as "viper-scales:rare"
  * @param {number} level the character's level

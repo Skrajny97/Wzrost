@@ -3384,6 +3384,30 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Przeszycie bez dopłaty za stopnie (1659 A, 11.12.2026, od 0.7.20)
+
+Gracz napisał 11.12.2026 w czacie gry, że przeszycie mitycznego materiału na boski za około 6 mln zł to przesada, a do broni potrzebuje 34 boskich sztuk. Autor zapytał: „nie jest przeginka troche?”. Na stronie ocen (1659) autor przyjął A i odrzucił B, bez uwag. B dawało 25% dopłaty za każdy stopień ponad gatunkiem zamiast podwojenia (mityczna skóra wilka na boską na 300. poziomie: 627 tys. zł).
+
+1. **Cena sztuki** (`stitchOffer` w `src/engine/tannery.js`) nie ma już dopłaty za stopnie ponad rzadkością gatunku: `tannery.stitch.growth` w `data/settlement.json` to 1 (było 2). Cena to `minutesPerSell` (30) minut wypraw na poziomie postaci × `sell` nowej rzadkości, ale nie mniej, niż ktokolwiek w grze płaci za sztukę nowej rzadkości (`buyCeiling`).
+   - Każde kolejne przeszycie tej samej sztuki kosztuje 2 razy tyle co poprzednie, bo każda wyższa rzadkość podwaja `sell` (było 4 razy). Dolna granica też rośnie 2 razy na stopień, więc tak jest na każdym poziomie.
+   - Ten sam stopień kosztuje tyle samo bez względu na gatunek: mityczna skóra wilka (stwór pospolity) i mityczna skóra niedźwiedzia (stwór epicki) na boską kosztują tyle samo.
+   - Zostaje to, co weszło w 0.7.18: kupno tańszej sztuki u Wszebora i przeszycie jej nigdy nie wychodzi taniej niż kupno od razu rzadszej, a przeszycie i sprzedaż nie dają złota.
+2. **Ile to jest.** Ceny w złocie przed zmianą / po zmianie:
+
+   | Poziom postaci | Skóra wilka: mityczna na boską | Skóra wilka: od pospolitej do boskiej (6 przeszyć) | Skóra niedźwiedzia: mityczna na boską | Skóra niedźwiedzia: od epickiej do boskiej (3 przeszycia) |
+   |---|---|---|---|---|
+   | 10 | 139 264 / 4352 | 185 640 / 8568 | 17 408 / 4352 | 22 848 / 7616 |
+   | 50 | 778 240 / 24 320 | 1 037 400 / 47 880 | 97 280 / 24 320 | 127 680 / 42 560 |
+   | 100 | 1 423 360 / 44 480 | 1 897 350 / 87 570 | 177 920 / 44 480 | 233 520 / 77 840 |
+   | 200 | 3 652 267 / 114 133 | 4 868 502 / 224 700 | 456 533 / 114 133 | 599 199 / 199 733 |
+   | 300 | 6 574 080 / 205 440 | 8 763 300 / 404 460 | 821 760 / 205 440 | 1 078 560 / 359 520 |
+   | 500 | 10 956 800 / 342 400 | 14 605 500 / 674 100 | 1 369 600 / 342 400 | 1 797 600 / 599 200 |
+
+   Na 300. poziomie mityczna sztuka na boską kosztuje teraz mniej więcej dzień złota aktywnego gracza (pomiar z 0.7.1), a 34 sztuki około 38 dni.
+3. **Na ekranie.** Wyjaśnienie w zakładce „Przeszyj” (`src/client/tannery.js`) kończy się teraz „…Płacisz samym złotem, a każdy kolejny stopień kosztuje dwa razy tyle co poprzedni.” (było „…dużo więcej niż poprzedni.”), po angielsku „…each further step costs twice as much as the one before.”. To drobna zmiana tekstu w istniejącym ekranie.
+4. **Gdzie co jest.** Liczba w `data/settlement.json` (`tannery.stitch.growth`), kod `stitchOffer` w `src/engine/tannery.js`, testy w `test/tannery.test.js` (każde przeszycie 2 razy droższe od poprzedniego, ten sam stopień w tej samej cenie dla sztuki ponad gatunkiem).
+5. **„Co nowego?”** Szkic „Wersja 0.7.20” (`data/news.json`, po angielsku `data/en/news.json`) czeka w Panelu autora na „Opublikuj”.
+
 ## Ceny materiałów u Gościwita rosną z poziomem (1658, 11.12.2026, od 0.7.19)
 
 Propozycja 1658 ze strony ocen, zapowiedziana w #262 (pkt 9). Autor przyjął ją 11.12.2026 bez uwag.
@@ -3441,7 +3465,7 @@ Autor 11.12.2026: „Widze że te materiały u Wszebora nadal są tanie, do tego
    - Przy 30 minutach, połowie `sell.minutesPerSell`, przeszycie o stopień kosztuje tyle, ile różnica cen Obcego między tymi rzadkościami, więc kupno tańszej sztuki i przeszycie nigdy nie wychodzi taniej niż kupno rzadszej.
    - Przeszywanie materiałów z własnych wypraw też drożeje: pospolita na rzadką kosztuje na 30. poziomie 390 zł zamiast 130, na 100. poziomie 1390 zł zamiast 463, na 500. poziomie 10 700 zł zamiast 3567. Dolna granica (`buyCeiling`) zostaje, więc na pierwszych poziomach ceny są jak dotąd (pospolita na rzadką do 5. poziomu).
    - Jeśli autor woli dawne ceny przeszycia, wystarczy przywrócić 10 w danych.
-   - *11.12.2026 gracz napisał, że przeszycie mitycznego materiału na boski za około 6 mln zł to przesada, a autor zapytał, czy to nie przegięcie. Warianty poprawki dopłaty za stopnie ponad gatunkiem (`stitch.growth`) czekają na stronie ocen jako 1659.*
+   - *11.12.2026 gracz napisał, że przeszycie mitycznego materiału na boski za około 6 mln zł to przesada, a autor zapytał, czy to nie przegięcie. Na stronie ocen (1659) autor przyjął A: od 0.7.20 przeszycie nie ma dopłaty za stopnie ponad gatunkiem, zob. „Przeszycie bez dopłaty za stopnie”.*
 5. **Na ekranie** (`src/client/tannery.js`). Zakładki „Kup”, „Sprzedaj” i „Przeszyj” mają zwijane grupy według rzadkości, jak Stół rozbiórki (`rarityFolds` z `src/client/craft-table.js`). Grupy w „Sprzedaj” to mój dodatek: ta zakładka pokazuje tę samą listę materiałów z plecaka co „Przeszyj”.
    - „Kup” zaczyna się od „Każdego dnia Wszebor sprzedaje po 3 rodzaje materiałów z każdej rzadkości, a o północy zmienia towar. Sprzedaje drożej, niż skupuje, a na wyższych poziomach postaci jego ceny rosną.”, a pod listą stoi np. „Od stopnia relacji Znajomy Wszebor sprzeda Ci też rzadkie materiały.” (brakujące szczegóły: teksty).
    - Materiał spoza dzisiejszego towaru: „Tego materiału Wszebor dziś nie sprzedaje.”
@@ -3501,7 +3525,7 @@ Autor 11.12.2026, po 0.7.12: „Kurwa Wszebor miał przeszywac tylko materiały�
 2. **Cena sztuki** (`stitchOffer`): `minutesPerSell` (10) minut wypraw × `sell` nowej rzadkości × 2^(stopnie ponad rzadkość gatunku) × godzina wypraw na poziomie postaci (`exploringHourGold`), ale nie mniej, niż ktokolwiek w grze płaci za nową sztukę (`buyCeiling`). *Od 0.7.18 to 30 minut: zob. „Sklep Wszebora: towar dnia według rzadkości”, pkt 4.*
    - Liczy się poziom postaci, bo materiał nie ma poziomu (brakujący szczegół). Cena idzie więc za balansem złota z 0.7.1 na każdym poziomie, jak przy #258.
    - `sell` rzadkości: pospolita 1, rzadka 2, unikalna 4, epicka 8, legendarna 16, mityczna 32, boska 64.
-   - Stopnie ponad rzadkość gatunku (`gradeSteps`): skóra wilka jest z natury pospolita, więc rzadka skóra wilka jest o stopień ponad gatunek. Każde kolejne przeszycie tej samej sztuki kosztuje więc 4 razy tyle co poprzednie: 2 razy za wyższą rzadkość i 2 razy za kolejny stopień ponad gatunek („szczególnie kolejne przeszycia”). Materiał, który ma swoją rzadkość z natury (epicka skóra niedźwiedzia), przeszywa się na ten sam stopień taniej niż przeszyty wcześniej z pospolitego.
+   - Stopnie ponad rzadkość gatunku (`gradeSteps`): skóra wilka jest z natury pospolita, więc rzadka skóra wilka jest o stopień ponad gatunek. Każde kolejne przeszycie tej samej sztuki kosztuje więc 4 razy tyle co poprzednie: 2 razy za wyższą rzadkość i 2 razy za kolejny stopień ponad gatunek („szczególnie kolejne przeszycia”). Materiał, który ma swoją rzadkość z natury (epicka skóra niedźwiedzia), przeszywa się na ten sam stopień taniej niż przeszyty wcześniej z pospolitego. *Od 0.7.20 bez dopłaty za stopnie (1659 A, `growth` 1): każde kolejne przeszycie kosztuje 2 razy tyle co poprzednie, a ten sam stopień kosztuje tyle samo bez względu na gatunek; zob. „Przeszycie bez dopłaty za stopnie”.*
    - Dolna granica (`buyCeiling`: 80 zł za rzadką sztukę, 160 za unikalną, 320 za epicką, 640 za legendarną, 1280 za mityczną, 2560 za boską) wyznacza cenę na niskich poziomach. Dzięki niej przeszycie i sprzedaż Wszeborowi albo oddanie na zlecenie nie dają złota.
 3. **Ile to jest.** Ceny sztuki na poziomie postaci: skóra wilka (gatunek pospolity) i skóra niedźwiedzia (gatunek epicki). Dalej części na przedmiot w Warsztacie (`craftParts`; przedmiot danej rzadkości potrzebuje części tej rzadkości, a sztuka materiału daje na Stole rozbiórki jedną część) i koszt przeszycia epickich skór niedźwiedzia na przedmiot legendarny, mityczny i boski, bez innych kosztów Warsztatu. W nawiasach dni złota aktywnego gracza z pomiaru do 0.7.1, jak przy #258.
 
@@ -5542,6 +5566,7 @@ Gracz (poz. 254) w czacie gry: Kleryk w pojedynkę nie dorównuje innym zadając
 2. **1406 A: „Samotność”.** Forma linii wspierającej, która walczy ze stworami bez nikogo u boku, zadaje im więcej obrażeń: Cudotwórca i Arcykapłan o 25%, Święty o 75%, Prorok o 125%, Archanioł o 200%, Wieszcz o 150%, Serafin o 300% i Wszechwidzący o 150% (parametr cechy `alone` w `data/evolutions.json`). Nie działa z towarzyszami, w drużynie, na Arenie ani w wojnach gildii. Przy A Raróg na 254. poziomie: Święty 94% wygranych, Prorok 90%; Wieża Solo dziś na 254. poziomie: Święty i Prorok dochodzą do limitu poziomu klasy jak inne formy. (B, „Leczenie rani”, i C, broń ×1,5 wszędzie, odrzucone; C psuło Arenę.)
 3. **1407 B: bez Bestii Gildii.** „Samotność” działa na wyprawach i w Wieżach, czyli tam, skąd przyszła skarga, a nie na Bestię Gildii. Z tego samego powodu nie działa też na Postrach Krainy ani na strażników Wyprawy Gildii: to bossy, z którymi walczy się o wspólny pasek HP i sumę obrażeń. Opis cechy mówi to wprost: „…, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.” W silniku to opcja `soloBonus` walki (`simulateFight`), wyłączona w walkach z Postrachem Krainy i w `guildBeastFight` (Bestia i strażnicy).
 4. **Na później:** Serafin zostaje w nowych Wieżach (krzywa C) i na 450. poziomie poniżej mediany i może potrzebować prawdziwej umiejętności zadającej obrażenia; Pogromca Demonów jest w nowych Wieżach najniżej na 200. i 254. poziomie, bo bije jednego wroga, a piętra mają 2–5 stworów.
+   - *11.12.2026 nowy pomiar w Wieżach na balansie z 0.7.19, bez limitu poziomu klasy, jak w grze od 1398 A (15 form z danego poziomu, 8 zestawów ekwipunku, zwykły i najlepszy ekwipunek, wspinaczka do 20 prób na piętro; te same ziarna co 4.12; skrypty w `scratchpad/b264/` sesji z 11.12.2026). Obie formy są już powyżej środka stawki na każdym zmierzonym poziomie. Pogromca Demonów na 200., 230., 254. i 265. poziomie jest 4.–5. z 15 form przy zwykłym ekwipunku i 2.–3. przy najlepszym (na 200. poziomie mediana 193,5 piętra przy środku stawki 188). Serafin na 360., 400., 450. i 500. poziomie jest 2.–6. przy zwykłym ekwipunku i 2.–5. przy najlepszym (na 450. poziomie 399 przy środku 388,5). Nic do zmiany: pomogły zmiany balansu od 2.12, m.in. 1487 B i 1489 B. Najniżej są teraz inne formy, np. Legenda Areny, Kolos i Bogobójca na 200. poziomie.*
 5. **W grze od 0.6.0** (po 0.5.99, tak jak po 0.0.99 przyszło 0.1.0).
 
 ## Wersje 0.5.98 i 0.5.99 (2.12.2026): każdy przedmiot Rzemiosła i każda sztuka Jubilerstwa się udaje

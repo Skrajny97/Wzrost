@@ -2148,6 +2148,10 @@
     "0.7.19": {
       "title": "Version 0.7.19",
       "body": "- At Gościwit's stall in the Marketplace, materials get dearer with your level, just like Wszebor's in the Tannery. At the first levels prices stay as they were.\n- A better relationship with Gościwit slows the rise: for a Friend, material prices rise half as fast. Herbs and parts cost the same as before."
+    },
+    "0.7.20": {
+      "title": "Version 0.7.20",
+      "body": "- Re-stitching a material at Wszebor's in the Tannery costs much less. The price now depends only on your level and the new rarity, not on how much rarer the material already is than its creature.\n- Each further re-stitch of the same piece costs twice as much as the one before, not four times. At level 300, a mythic Wolf Pelt to divine now costs 205,440 gold instead of 6,574,080."
     }
   }
 }
