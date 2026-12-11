@@ -48,6 +48,9 @@ describe('the Sklep Systemu in the engine', () => {
         // The mossling (1592, hopping about the figure after the author's
         // „mógłby skakać na przykład po ekranie”), as dear.
         ['mossling', 'pet', 'Chowaniec: Mchowiec', 1000],
+        // The ember wisp to go with the Aura Żaru (the author, 10.12.2026:
+        // „Można dodać i takiego chowańca w sumie”), as dear.
+        ['ember-wisp', 'pet', 'Chowaniec: Ognisty ognik', 1000],
         // The outfits (skórki, 763 A: about 800 PS), the Cień's first.
         ['night-raven', 'outfit', 'Płaszcz Nocnego Kruka', 800],
         ['forest-lord', 'outfit', 'Strój Leśnego Pana', 800],
@@ -187,6 +190,11 @@ describe('the Sklep Systemu in the engine', () => {
     assert.deepEqual(item('mossling').pet.walk, { file: 'art/pets/mossling-hop.png', size: 64, frames: 9, fps: 10, roam: true });
     // The wisp behind the character, the fox and the raven ahead of it.
     assert.deepEqual(['fox', 'raven', 'wisp'].map((id) => [item(id).pet.foot.behind ?? false, item(id).pet.ride.behind ?? false]), [[false, false], [false, false], [true, true]]);
+    // Both wisps fly about the whole scene (styles.css, scene-pet-fly-x; the
+    // author: „niech lata po ekranie wtedy całym tak samo tego
+    // niebieskiego”), from the blue one's place when the animations are off.
+    assert.deepEqual(['wisp', 'ember-wisp'].map((id) => item(id).pet.walk.fly), [true, true]);
+    assert.deepEqual(['foot', 'ride', 'portrait'].map((place) => item('ember-wisp').pet[place]), ['foot', 'ride', 'portrait'].map((place) => ({ ...item('wisp').pet[place], ...(place === 'portrait' && { file: 'art/pets/ember-wisp-portrait.png' }) })));
   });
 
   test('an outfit is for the characters of its class, and worn in its own place (763 A)', () => {

@@ -75,7 +75,7 @@
     },
     "wisp": {
       "name": "Familiar: Will-o'-the-Wisp",
-      "description": "A tamed will-o'-the-wisp floats behind the character in the Combat scene, and on the portrait it glows with a blue light by their shoulder."
+      "description": "A tamed will-o'-the-wisp flies all over the Combat scene, and on the portrait it glows with a blue light by the character's shoulder."
     },
     "dormouse": {
       "name": "Familiar: Dormouse",
@@ -84,6 +84,10 @@
     "mossling": {
       "name": "Familiar: Mossling",
       "description": "A round mossling hops about the character in the Combat scene, and on the portrait it sits at their feet."
+    },
+    "ember-wisp": {
+      "name": "Familiar: Ember Wisp",
+      "description": "An ember wisp flies all over the Combat scene, and on the portrait it burns by the character's shoulder. It goes well with the Ember Aura."
     },
     "night-raven": {
       "name": "Night Raven Cloak",

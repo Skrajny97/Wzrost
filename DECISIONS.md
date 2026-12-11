@@ -3384,6 +3384,23 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Chowaniec Ognisty ognik i ogniki latające po całej scenie (1649–1651; 11.12.2026, od 0.7.8)
+
+Autor 10.12.2026: „Można dodać i takiego chowańca w sumie i niech lata po ekranie wtedy całym tak samo tego niebieskiego ruch można zrobić żeby wyglądał”. Cena według zasady z 9.12.2026: „Nowe chowańce niech będą droższe od tych aktualnych i niech kosztują 1000 Punktów Systemu”. Autor przyjął ognika w scenie Walki, na portrecie i lot Błędnego ognika po całej scenie (1649–1651, 11.12.2026).
+
+1. **Ognisty ognik** (`ember-wisp`) jest w Sklepie Systemu za 1000 PS jako „Chowaniec: Ognisty ognik”, do pary z Aurą Żaru. Opis: „Ognisty ognik lata po całej scenie Walki, a na portrecie płonie przy ramieniu postaci. Pasuje do Aury Żaru.” Po angielsku „Familiar: Ember Wisp”: „An ember wisp flies all over the Combat scene, and on the portrait it burns by the character's shoulder. It goes well with the Ember Aura.”
+2. **Rysunek z PixelLab.** Klatki startowe to szkice Pro Flash w stylu klatek Błędnego ognika (`art/prompts.json`, `art/references/pets/ember-wisp.png` i `art/references/pets/portrait/ember-wisp.png`). Ruch w miejscu (płomień migocze, ogon faluje) narysował PixelLab z opisów w `art/pets.json` (`tools/animate-mounts.mjs --config art/pets.json --group pets`). W scenie to 8 klatek po 64 px, 8 na sekundę (`src/client/art/pets/ember-wisp.png`), a na portrecie 8 klatek po 32 px (`src/client/art/pets/ember-wisp-portrait.png`).
+3. **Lot po całej scenie** (`walk.fly` w `data/cosmetics.json`, oba ogniki). Ognik lata od krawędzi do krawędzi sceny Walki i od ścieżki aż pod niebo, w trzech własnych pętlach (`src/client/styles.css`):
+   - w poprzek (`scene-pet-fly-x`, 16 s): dwa razy w prawo przed postacią i dwa razy w lewo za nią, a na zawrotach zwalnia;
+   - zwrot (`scene-pet-fly-turn`): na każdym zawrocie odwraca się, więc ogon zawsze ciągnie się za nim, i przechodzi przed postać albo za nią;
+   - w górę i w dół (`scene-pet-fly-y`, 5,3 s): ta pętla ma inną długość niż lot w poprzek, więc tor za każdym razem jest trochę inny.
+4. **W drużynie, wierzchem i w nocy.** W Drużynie ognik każdego członka lata po całej scenie, a nie tylko przy swojej postaci (`--fly-shift`), i każdy jest w innym miejscu pętli (`--fly-lag`). Wierzchem lata tak samo, wokół konia i jeźdźca, i ma tę samą wielkość. W nocy ściemnia się razem ze sceną. Gdy gra mierzy, czy szereg postaci mieści się w scenie (`fitLine` w `src/client/scenes.js`), nie liczy latającego chowańca.
+5. **Bez animacji** (Ustawienia, „Animacje” wyłączone) ognik stoi tam, gdzie dotąd unosił się Błędny ognik: za plecami postaci (pieszo x −26, wierzchem x −40).
+6. **Na portrecie** Ognisty ognik płonie przy ramieniu, tam gdzie Błędny ognik (x 25, y −24 od ramienia). Przy 24 portretach, na których postać trzyma coś przy ramieniu (kostur, sokół, łuk), oba ogniki mają to samo przesunięte miejsce (`WISP_SPOTS` w `src/client/art.js`).
+7. **Błędny ognik** lata teraz tak samo i nadal kosztuje 600 PS. Nowy opis: „Oswojony błędny ognik lata po całej scenie Walki, a na portrecie świeci błękitnym światłem przy ramieniu postaci.” Po angielsku: „A tamed will-o'-the-wisp flies all over the Combat scene, and on the portrait it glows with a blue light by the character's shoulder.”
+8. **Sprawdzone** na nagraniach z telefonu (w dzień, w nocy, z dwójką towarzyszy, wierzchem, na portrecie, Błędny ognik) i na zrzutach z komputera (1366 i 1920 px): ognik nie wychodzi poza scenę, a strona nie przewija się na boki.
+9. **Testy:** `test/cosmetics.test.js` (cena, lot obu ogników, miejsca jak u Błędnego ognika) i `test/client.test.js` (miejsca na portretach).
+
 ## Nagroda za połączenie Discorda (10.12.2026, od 0.7.7)
 
 Autor: „Przygotuj też jednorazową nagrodę za połączenie Discorda z grą 50 Punktów Systemu. Niech wejdzie każdemu kto już połączył konta i każdemu kto to zrobi.”

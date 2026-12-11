@@ -2630,6 +2630,11 @@
       "id": "0.7.7",
       "title": "Wersja 0.7.7",
       "body": "- Za połączenie konta Discord z kontem w grze dostaniesz jednorazowo 50 Punktów Systemu. Jeśli konta są już połączone, Punkty Systemu dostaniesz przy najbliższym wejściu do gry."
+    },
+    {
+      "id": "0.7.8",
+      "title": "Wersja 0.7.8",
+      "body": "- W Sklepie Systemu jest nowy chowaniec: Ognisty ognik, za 1000 Punktów Systemu. Lata po całej scenie Walki, a na portrecie płonie przy ramieniu Twojej postaci. Pasuje do Aury Żaru.\n- Błędny ognik też lata teraz po całej scenie Walki, a nie tylko za Twoją postacią."
     }
   ]
 }

@@ -178,6 +178,10 @@
                   "roam": {
                     "description": "Skacze wokół postaci (Mchowiec): osiem skoków na pętlę, po jednym na każde przejście klatek, według scene-pet-roam w styles.css, a nie stoi w swoim miejscu (foot, ride). Arkusz to wtedy jeden skok: w powietrzu od trzeciej do siódmej klatki.",
                     "type": "boolean"
+                  },
+                  "fly": {
+                    "description": "Lata po całej scenie Walki (ogniki): od krawędzi do krawędzi i od drogi pod niebo, raz przed postacią, raz za nią, według scene-pet-fly-x w styles.css, a nie stoi w swoim miejscu (foot, ride). Arkusz to ruch w miejscu, ogonem w lewo.",
+                    "type": "boolean"
                   }
                 }
               },

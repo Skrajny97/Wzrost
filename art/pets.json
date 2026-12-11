@@ -73,11 +73,6 @@
       "description": "a small tame fire wisp, a floating ball of warm ember-orange fire with a bright white-hot core and a dark red-brown outline",
       "action": "floating in place, bobbing gently up and down, the orange flame flickering and its flame tail swirling, the white-hot core glowing steadily, the dark red-brown outline the same in every frame, a smooth seamless loop"
     },
-    "ember-wisp-sparks": {
-      "start": "art/references/pets/ember-wisp-sparks.png",
-      "description": "a small tame fire wisp, a floating ball of warm ember-orange fire with a bright white-hot core, a dark red-brown outline and two or three tiny golden sparks above it",
-      "action": "floating in place, bobbing gently up and down, the orange flame flickering and its flame tail swirling, the tiny golden sparks rising slowly above the flame and fading, a smooth seamless loop"
-    },
     "ember-wisp-portrait": {
       "start": "art/references/pets/portrait/ember-wisp.png",
       "description": "a small tame fire wisp, a ball of warm ember-orange fire with a bright golden core, a wavy flame tail trailing to the left and a dark red-brown outline",

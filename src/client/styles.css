@@ -12794,6 +12794,50 @@ button.farm-plot {
   97.2222% { transform: translateX(calc(var(--roam-from) - 102px)) scaleX(-1); }
   100% { z-index: 1; transform: translateX(calc(var(--roam-from) - 121px)) scaleX(-1); }
 }
+/* A pet that flies (scenes.js companion, walk.fly: the wisps; the author:
+   "niech lata po ekranie wtedy całym tak samo tego niebieskiego"): about
+   the whole scene, from edge to edge and from over the path up under the
+   sky, by three loops of its own. Across (scene-pet-fly-x, 16 s): twice to
+   the right in front of the figure and twice back behind it, slowing at
+   each turn; the way it faces and whether it is in front (scene-pet-fly-turn)
+   change at the turns, its tail always trailing. Up and down
+   (scene-pet-fly-y, 5.3 s), so its path is never quite the same. The
+   places are the middle of its 64 px frame in the scene's width; in a
+   Drużyna they leave out the member's place in the line (--fly-shift), so
+   each pet flies the whole scene, at its own point of the loop
+   (--fly-lag). Left out of the line's measure (scenes.js fitLine). */
+.scene-walk .scene-pet--fly {
+  animation:
+    scene-frames var(--duration) steps(var(--frames)) infinite,
+    scene-pet-fly-x 16s ease-in-out infinite,
+    scene-pet-fly-turn 16s step-end infinite,
+    scene-pet-fly-y 5.3s ease-in-out infinite;
+  animation-delay: calc(var(--scene-phase, 0s) - var(--fly-lag, 0s));
+}
+.scene-member--party .scene-pet--fly {
+  --fly-shift: calc(var(--slot) * var(--party-step) + var(--party-shift, 0px));
+  --fly-lag: calc((var(--slot) + 4) * 3.7s);
+}
+@keyframes scene-pet-fly-x {
+  0%,
+  100% { left: calc(10% - 32px - var(--fly-shift, 0px)); }
+  30% { left: calc(90% - 32px - var(--fly-shift, 0px)); }
+  52% { left: calc(22% - 32px - var(--fly-shift, 0px)); }
+  75% { left: calc(78% - 32px - var(--fly-shift, 0px)); }
+}
+@keyframes scene-pet-fly-turn {
+  0% { z-index: 3; transform: scaleX(1); }
+  30% { z-index: 1; transform: scaleX(-1); }
+  52% { z-index: 3; transform: scaleX(1); }
+  75%,
+  100% { z-index: 1; transform: scaleX(-1); }
+}
+@keyframes scene-pet-fly-y {
+  0%,
+  100% { bottom: 72px; }
+  30% { bottom: 128px; }
+  62% { bottom: 40px; }
+}
 /* The aura on the way (scenes.js lightWalker): the walking figure, or the
    rider with the mount, in its light, and its motes about it. */
 .scene-aura {

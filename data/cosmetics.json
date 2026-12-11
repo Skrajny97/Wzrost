@@ -175,10 +175,10 @@
       "id": "wisp",
       "kind": "pet",
       "name": "Chowaniec: Błędny ognik",
-      "description": "Oswojony błędny ognik unosi się za postacią w scenie Walki, a na portrecie świeci błękitnym światłem przy jej ramieniu.",
+      "description": "Oswojony błędny ognik lata po całej scenie Walki, a na portrecie świeci błękitnym światłem przy ramieniu postaci.",
       "price": 600,
       "pet": {
-        "walk": { "file": "art/pets/wisp.png", "size": 64, "frames": 8, "fps": 8 },
+        "walk": { "file": "art/pets/wisp.png", "size": 64, "frames": 8, "fps": 8, "fly": true },
         "foot": { "edge": "back", "x": -26, "top": 2, "behind": true },
         "ride": { "edge": "back", "x": -40, "top": 6, "behind": true },
         "portrait": { "file": "art/pets/wisp-portrait.png", "size": 32, "frames": 8, "fps": 8, "anchor": "shoulder", "x": 25, "y": -24 }
@@ -208,6 +208,19 @@
         "foot": { "edge": "front", "x": -36, "bottom": -10 },
         "ride": { "edge": "front", "x": -14, "bottom": -10 },
         "portrait": { "file": "art/pets/mossling-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 65, "y": 99 }
+      }
+    },
+    {
+      "id": "ember-wisp",
+      "kind": "pet",
+      "name": "Chowaniec: Ognisty ognik",
+      "description": "Ognisty ognik lata po całej scenie Walki, a na portrecie płonie przy ramieniu postaci. Pasuje do Aury Żaru.",
+      "price": 1000,
+      "pet": {
+        "walk": { "file": "art/pets/ember-wisp.png", "size": 64, "frames": 8, "fps": 8, "fly": true },
+        "foot": { "edge": "back", "x": -26, "top": 2, "behind": true },
+        "ride": { "edge": "back", "x": -40, "top": 6, "behind": true },
+        "portrait": { "file": "art/pets/ember-wisp-portrait.png", "size": 32, "frames": 8, "fps": 8, "anchor": "shoulder", "x": 25, "y": -24 }
       }
     },
     {

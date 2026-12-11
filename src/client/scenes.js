@@ -137,12 +137,13 @@ export function walkScene(activity) {
 // The line of a Drużyna or the companions kept whole in the
 // scene (the author, 16.11.2026: „źle ustawione są postaci w wyprawie -
 // chowańca ucina”): once the scene has its width, and again when it
-// changes, the line is measured with its mounts and pets; while it is wider
+// changes, the line is measured with its mounts and pets (all but a pet
+// that flies about the whole scene, as the wisps do); while it is wider
 // than the scene the step between the walkers shrinks, and then the whole
 // line moves so its middle is the scene's.
 const LINE_MARGIN = 6;
 function fitLine(stage, members) {
-  const parts = () => members.flatMap((holder) => [...holder.querySelectorAll('.scene-walker, .scene-ride, .scene-pet')]);
+  const parts = () => members.flatMap((holder) => [...holder.querySelectorAll('.scene-walker, .scene-ride, .scene-pet:not(.scene-pet--fly)')]);
   const extent = () => {
     const rects = parts()
       .map((part) => part.getBoundingClientRect())
@@ -316,10 +317,15 @@ function figureBox(walk, figure, own) {
 // (walk.roam: the Mchowiec; the author: "mógłby skakać na przykład po
 // ekranie") hops about the figure instead, by its keyframes from the
 // figure's middle (styles.css, scene-pet-roam); with the animations off it
-// stands at its place.
+// stands at its place. A pet that flies (walk.fly: the wisps; the author:
+// "niech lata po ekranie wtedy całym tak samo tego niebieskiego") flies
+// about the whole scene, now in front of the figure and now behind it
+// (styles.css, scene-pet-fly-x); with the animations off it too stands at
+// its place.
 function companion(figure, { walk, foot, ride: riding }, box) {
   const place = figure.classList.contains('scene-ride') ? riding : foot;
-  const element = frames({ ...walk, scale: 1 }, `scene-pet${walk.roam ? ' scene-pet--roam' : ''}`);
+  const motion = walk.fly ? ' scene-pet--fly' : walk.roam ? ' scene-pet--roam' : '';
+  const element = frames({ ...walk, scale: 1 }, `scene-pet${motion}`);
   const left = (place.edge === 'front' ? box.width / 2 : -box.width / 2) + place.x;
   const rise = place.bottom ?? box.height - place.top - walk.size;
   element.style.left = `calc(50% + ${left}px)`;

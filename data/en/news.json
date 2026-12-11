@@ -2100,6 +2100,10 @@
     "0.7.7": {
       "title": "Version 0.7.7",
       "body": "- Link your Discord account with your game account and you'll get a one-time bonus of 50 System Points. If your accounts are already linked, you'll get them the next time you open the game."
+    },
+    "0.7.8": {
+      "title": "Version 0.7.8",
+      "body": "- The System Shop has a new familiar: the Ember Wisp, for 1000 System Points. It flies all over the Combat scene, and on the portrait it burns by your character's shoulder. It goes well with the Ember Aura.\n- The Will-o'-the-Wisp now also flies all over the Combat scene, not just behind your character."
     }
   }
 }

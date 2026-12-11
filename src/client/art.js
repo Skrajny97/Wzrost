@@ -7,6 +7,18 @@ import { append, h, icon } from './dom.js';
 import { RESOURCE_ICONS } from './icons.js';
 import { state } from './state.js';
 
+// The wisps' own places on the portraits (SPRITES.portraits.petSpots): the
+// ember wisp is the blue wisp's sprite in fire, so it floats where the
+// blue one does.
+const WISP_SPOTS = {
+  'arcanist-female': [-3, 52], 'arcanist-male': [-3, 52], 'archmage-female': [-1, 11], 'archmage-male': [-1, 11],
+  'druid-female': [64, 4], 'druid-male': [2, 8], 'elementalist-female': [1, 14], 'healer-female': [-2, 16], 'healer-male': [-3, 14],
+  'high-priest-female': [0, 15], 'hunter-female': [0, 16], 'hunter-male': [2, 14], 'ice-lord-female': [-1, 13], 'ice-lord-male': [-1, 9],
+  'inquisitor-female': [-2, 11], 'marksman-female': [-3, 40], 'marksman-male': [-3, -4], 'master-hunter-male': [0, 9],
+  'miracle-worker-female': [-1, 15], 'miracle-worker-male': [-3, 14], 'necromancer-female': [-3, 18], 'night-dancer-female': [1, 17],
+  'phantom-male': [2, 8], 'sniper-male': [-3, 52],
+};
+
 // The ids with a sprite file, and the size it was drawn at.
 export const SPRITES = {
   monsters: {
@@ -311,14 +323,8 @@ export const SPRITES = {
         // by the halo.
         'seraph-female': [53, 15], 'seraph-male': [53, 13],
       },
-      wisp: {
-        'arcanist-female': [-3, 52], 'arcanist-male': [-3, 52], 'archmage-female': [-1, 11], 'archmage-male': [-1, 11],
-        'druid-female': [64, 4], 'druid-male': [2, 8], 'elementalist-female': [1, 14], 'healer-female': [-2, 16], 'healer-male': [-3, 14],
-        'high-priest-female': [0, 15], 'hunter-female': [0, 16], 'hunter-male': [2, 14], 'ice-lord-female': [-1, 13], 'ice-lord-male': [-1, 9],
-        'inquisitor-female': [-2, 11], 'marksman-female': [-3, 40], 'marksman-male': [-3, -4], 'master-hunter-male': [0, 9],
-        'miracle-worker-female': [-1, 15], 'miracle-worker-male': [-3, 14], 'necromancer-female': [-3, 18], 'night-dancer-female': [1, 17],
-        'phantom-male': [2, 8], 'sniper-male': [-3, 52],
-      },
+      wisp: WISP_SPOTS,
+      'ember-wisp': WISP_SPOTS,
     },
     toned: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
     tonedEvolutions: [
