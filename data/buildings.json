@@ -348,7 +348,7 @@
     "description": "Szklany dach na drewnianych żebrach, a pod nim grządki. Szklarnia sama hoduje i zbiera zioła, które postać zna z Zielarstwa.",
     "maxLevel": 10,
     "fortress": true,
-    "effect": { "kind": "greenhouse", "perLevel": 0.5, "unit": "hours", "text": "Hoduje wybrane zioło: tyle, ile {value} zbierania w Systemowym Zagajniku na dobę" },
+    "effect": { "kind": "greenhouse", "perLevel": 2.5, "unit": "hours", "text": "Hoduje wybrane zioło: tyle, ile {value} zbierania w Systemowym Zagajniku na dobę" },
     "costs": [
       { "resource": "gold", "base": 8000, "growth": 1.15 },
       { "resource": "wood", "base": 3000, "growth": 1.15 },
