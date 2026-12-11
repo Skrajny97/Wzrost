@@ -1,0 +1,14 @@
+{
+  "id": "snowman-sit",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small friendly tame little snowman, a loyal companion made of two round balls of white snow, the smaller one on top, a long orange carrot nose, two small black coal eyes and a little coal smile, a red knitted scarf around its neck, two thin brown twig arms, a small dark green knitted bobble hat, standing still, seen from the side in profile facing right, cute and friendly, the snowman alone, no ground, no snow on the ground, no background, the whole snowman inside the image, forest fantasy",
+  "style": "art/references/pets/portrait/mossling-sit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02358984671635098
+  },
+  "images": 1
+}
