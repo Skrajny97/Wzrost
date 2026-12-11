@@ -1966,11 +1966,11 @@ describe('item comparisons', () => {
       { id: 'strength', label: content.statsById.strength.name, value: 3, text: '+3' },
     ]);
     const mail = { base: 'chainmail', slot: 'chest', level: 1, rarity: 'common', armor: 10, affixes: [{ kind: 'suffix', stat: 'armor', value: 2 }] };
-    // The mail's own armour gives magic resistance too, an eighth of it
-    // for a chainmail (#203), not counting the affix.
+    // The mail's own armour gives magic resistance too, 80% of it for a
+    // chainmail (#203; an eighth until 0.7.23, 1686 A), not counting the affix.
     assert.deepEqual(itemLines(mail, content), [
       { id: 'armor', label: 'Pancerz', value: 12, text: '+12' },
-      { id: 'resist.magic', label: 'Odporność na magię', value: 1, text: '+1' },
+      { id: 'resist.magic', label: 'Odporność na magię', value: 8, text: '+8' },
     ]);
   });
 
@@ -1994,7 +1994,7 @@ describe('item comparisons', () => {
     assert.equal(upgradedItem(mail, content).affixes[0].value, 7);
     assert.deepEqual(itemLines(mail, content), [
       { id: 'armor', label: 'Pancerz', value: 17, text: '+17' },
-      { id: 'resist.magic', label: 'Odporność na magię', value: 1, text: '+1' },
+      { id: 'resist.magic', label: 'Odporność na magię', value: 8, text: '+8' },
     ]);
     // An upgraded affix counts twice as upgraded.
     const upgraded = { ...mail, upgrade: 5 };
@@ -2562,19 +2562,20 @@ describe('resources', () => {
 describe("an armour item's own Odporność na magię (#203)", () => {
   // The author, 9.12.2026: „Może niech też przedmioty dają bazową odporność
   // na magię - trochę tak jak Pancerz na obrażenia fizyczne?”. A share of
-  // the item's Pancerz by the family of its base.
+  // the item's Pancerz by the family of its base; since 0.7.23 about as much
+  // as the Pancerz (1686 A, 11.12.2026).
   const piece = (base, slot, armor) => ({ base, slot, level: 10, rarity: 'common', affixes: [], armor });
 
-  test('a szata and a komża give half their Pancerz, the lighter pieces a quarter, a kolczuga, a hełm and a tarcza an eighth, rounded, at least 1', () => {
-    assert.deepEqual(content.balance.items.resistShare, { robe: 0.5, surplice: 0.5, tunic: 0.25, hood: 0.25, cowl: 0.25, gloves: 0.25, boots: 0.25, chainmail: 0.125, helmet: 0.125, shield: 0.125 });
-    assert.equal(baseResist(piece('robe', 'chest', 100), content), 50);
-    assert.equal(baseResist(piece('surplice', 'chest', 100), content), 50);
-    assert.equal(baseResist(piece('tunic', 'chest', 100), content), 25);
-    assert.equal(baseResist(piece('hood', 'head', 100), content), 25);
-    assert.equal(baseResist(piece('gloves', 'hands', 100), content), 25);
-    assert.equal(baseResist(piece('chainmail', 'chest', 100), content), 13);
-    assert.equal(baseResist(piece('shield', 'offhand', 100), content), 13);
-    assert.equal(baseResist(piece('helmet', 'head', 3), content), 1);
+  test('a szata and a komża give 120% of their Pancerz, the lighter pieces as much as it, a kolczuga, a hełm and a tarcza 80%, rounded (1686 A)', () => {
+    assert.deepEqual(content.balance.items.resistShare, { robe: 1.2, surplice: 1.2, tunic: 1, hood: 1, cowl: 1, gloves: 1, boots: 1, chainmail: 0.8, helmet: 0.8, shield: 0.8 });
+    assert.equal(baseResist(piece('robe', 'chest', 100), content), 120);
+    assert.equal(baseResist(piece('surplice', 'chest', 100), content), 120);
+    assert.equal(baseResist(piece('tunic', 'chest', 100), content), 100);
+    assert.equal(baseResist(piece('hood', 'head', 100), content), 100);
+    assert.equal(baseResist(piece('gloves', 'hands', 100), content), 100);
+    assert.equal(baseResist(piece('chainmail', 'chest', 100), content), 80);
+    assert.equal(baseResist(piece('shield', 'offhand', 100), content), 80);
+    assert.equal(baseResist(piece('helmet', 'head', 3), content), 2);
     // A weapon or a piece without Pancerz gives none.
     assert.equal(baseResist({ base: 'sword', slot: 'weapon', level: 10, rarity: 'common', affixes: [], damage: { min: 5, max: 8 } }, content), 0);
     assert.equal(baseResist(piece('robe', 'chest', 0), content), 0);
@@ -2585,11 +2586,11 @@ describe("an armour item's own Odporność na magię (#203)", () => {
     const robe = piece('robe', 'chest', 40);
     const warded = { ...robe, affixes: [{ kind: 'suffix', stat: 'resist.magic', value: 7 }] };
     const bare = computeStats(character, [], content).bonuses.magicResist;
-    assert.equal(computeStats(character, [robe], content).bonuses.magicResist - bare, 20);
-    assert.equal(computeStats(character, [warded], content).bonuses.magicResist - bare, 27);
+    assert.equal(computeStats(character, [robe], content).bonuses.magicResist - bare, 48);
+    assert.equal(computeStats(character, [warded], content).bonuses.magicResist - bare, 55);
     const upgraded = upgradedItem({ ...robe, upgrade: 5 }, content);
     assert.ok(upgraded.armor > robe.armor);
-    assert.equal(computeStats(character, [{ ...robe, upgrade: 5 }], content).bonuses.magicResist - bare, Math.round(upgraded.armor / 2));
+    assert.equal(computeStats(character, [{ ...robe, upgrade: 5 }], content).bonuses.magicResist - bare, Math.round(upgraded.armor * 1.2));
   });
 });
 
@@ -2607,8 +2608,9 @@ describe('upgrades', () => {
     // 6% of 15 is less than 1 a level, so +10 gives 10.
     assert.equal(upgradedItem({ ...mail, upgrade: 10 }, content).armor, 25);
     // The card shows the upgraded numbers; the stored item keeps its own.
-    // Its magic resistance (#203) grows with the upgraded armour.
-    assert.deepEqual(itemProperties({ ...mail, upgrade: 10 }, content), ['Pancerz: +25', 'Odporność na magię: +3']);
+    // Its magic resistance (#203) grows with the upgraded armour: 80% of it
+    // for a chainmail since 0.7.23 (1686 A).
+    assert.deepEqual(itemProperties({ ...mail, upgrade: 10 }, content), ['Pancerz: +25', 'Odporność na magię: +20']);
     assert.equal(mail.armor, 15);
     // Small numbers grow too: a first-level sword gains on each level.
     const knife = { ...sword, level: 1, affixes: [], damage: { min: 2, max: 4 } };
@@ -2677,7 +2679,7 @@ describe('upgrades', () => {
     assert.equal(upgradeView(mail, 0, content).next, null);
     const view = upgradeView({ ...mail, upgrade: 2 }, 3, content);
     assert.deepEqual([view.level, view.cap, view.max, view.next.level], [2, 3, 10, 3]);
-    assert.deepEqual(view.next.properties, ['Pancerz: +18', 'Odporność na magię: +2']);
+    assert.deepEqual(view.next.properties, ['Pancerz: +18', 'Odporność na magię: +14']);
     assert.equal(upgradeView({ ...mail, upgrade: 3 }, 3, content).next, null);
     assert.equal(upgradeView({ ...mail, upgrade: 10 }, 10, content).next, null);
     assert.equal(campBonus({ anvil: 4 }, 'upgradeCap', content), 4);

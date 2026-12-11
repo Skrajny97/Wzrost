@@ -284,15 +284,22 @@ describe('the Druid line\'s summons draw the foes\' blows and stand longer', () 
     // biggest of them took 0.95. A summon takes the blows with its
     // summoner's Odporność na magię, so since the armour items' own (#203,
     // 9.12.2026) the biggest blow takes 0.18–0.40 of its HP, and without the
-    // share at level 250 up to 1.2 times it (1.8 before).
+    // share at level 250 up to 1.2 times it (1.8 before). Since the armour
+    // items give about as much Odporność na magię as Pancerz (1686 A,
+    // 11.12.2026) the biggest blow takes 0.11–0.24 of a summon's HP, and even
+    // without the share no summon falls to the first blow it takes (at level
+    // 250 the biggest blow takes 0.75 of its HP), so the share shows in the
+    // biggest blow: without it about three times as big.
+    let strong = null;
     for (const [level, kind] of [[170, 'elite'], [250, 'elite'], [250, 'champion'], [300, 'champion']]) {
       const now = against(level, kind, content);
       assert.ok(now.summons >= 30, `${level} ${kind}: ${now.summons} summons`);
       assert.equal(now.firstBlow, 0, `${level} ${kind}`);
       assert.ok(now.worst < 0.97, `${level} ${kind}: a blow took ${now.worst.toFixed(2)} of a summon's HP`);
+      if (level === 250 && kind === 'elite') strong = now;
     }
     const weak = against(250, 'elite', frail);
-    assert.ok(weak.firstBlow > 0 && weak.worst > 1, JSON.stringify(weak));
+    assert.ok(weak.worst > 2 * strong.worst, JSON.stringify({ strong, weak }));
   });
 });
 

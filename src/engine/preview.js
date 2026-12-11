@@ -7,7 +7,7 @@ import { playerCombatant } from './combatant.js';
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey, statWeightsOf } from './gear.js';
-import { armorPierce, cappedChance, reduction } from './formulas.js';
+import { armorPierce, cappedChance, reduction, spellPierce } from './formulas.js';
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
@@ -121,6 +121,9 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
     // Przebicie pancerza (1588 B, formulas.js): the share of the dodge
     // chance without Widmowy krok, as the blows count it.
     armorPierce: { chance: armorPierce(unit, level, balance), share: tuning.dexPierce ?? 0, cap: (tuning.dexPierce ?? 0) * tuning.dodgeCap },
+    // Przebicie odporności na magię (1686 A, formulas.js): the share of the
+    // target's Odporność na magię the character's spells skip.
+    spellPierce: spellPierce(unit, balance),
     crit: { ...chance(unit.critRating, tuning.critCap), multiplier: tuning.critMultiplier * (1 + (feat?.critDamage ?? 0)), core: core?.crit ?? 0 },
     effectResist: { ...chance(unit.willRating, tuning.willCap), core: core?.will ?? 0 },
     speed: unit.speed,

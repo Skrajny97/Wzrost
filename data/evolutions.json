@@ -1690,7 +1690,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [2.8116, 3.9624], "single": [4.3452, 6.1332], "category": "magical", "element": "lightning", "stunChance": [0.3, 0.45], "stunLabel": "porażony", "chainChance": [0.35, 0.55], "chainPower": [0.9466, 1.4208] }
+      "params": { "power": [2.343, 3.302], "single": [3.621, 5.111], "category": "magical", "element": "lightning", "stunChance": [0.3, 0.45], "stunLabel": "porażony", "chainChance": [0.35, 0.55], "chainPower": [0.7888, 1.184] }
     },
     {
       "id": "thunder-sign",

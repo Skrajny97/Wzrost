@@ -4073,6 +4073,8 @@
   "przebicie pancerza": "armour pierce",
   "Przebicie pancerza": "Armour pierce",
   "tyle pancerza celu omijają Twoje ciosy: {share}% szansy na unik ({stat}), najwyżej {cap}": "this much of the target's armour your blows skip: {share}% of the dodge chance ({stat}), at most {cap}",
+  "Przebicie odporności na magię": "Magic resistance pierce",
+  "tyle Odporności na magię celu omijają Twoje czary": "this much of the target's magic resistance your spells skip",
   "przebicie pancerza {percent}": "armour pierce {percent}",
   "Rozszerzenia": "Expansions",
   "Skrzynia": "Chest",

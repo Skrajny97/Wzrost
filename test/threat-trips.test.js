@@ -171,12 +171,23 @@ describe('the estimate against explorations as the game runs them', () => {
         const chances = faintChances(input, local, samples);
         const before = faintChances(input, local, { ...samples, trips: null });
         for (const minutes of [60, 240]) {
-          let faints = 0;
-          for (let i = 0; i < 150; i++) {
-            const hunt = simulateHunt({ ...input, name: 'Próba', minutes, seed: `w pojedynkę:${cls.id}:${characterLevel}:${offset}:${minutes}:${i}` }, local);
-            if (hunt.result === 'fainted') faints += 1;
-          }
-          const real = faints / 150;
+          // 150 explorations measure the real share within a few points, and
+          // the estimate's 100 sample trips too, so near the edges of a level
+          // the two may land two levels apart by chance: a Kleryk of level 16
+          // on 4 hours since 0.7.23 (1686 A) has the estimate 15%, its 150
+          // explorations 4.7% and 1500 of them 9.8%. A share two levels off
+          // is measured again on 1500 explorations, the first 150 among them,
+          // before it counts.
+          const explore = (count) => {
+            let faints = 0;
+            for (let i = 0; i < count; i++) {
+              const hunt = simulateHunt({ ...input, name: 'Próba', minutes, seed: `w pojedynkę:${cls.id}:${characterLevel}:${offset}:${minutes}:${i}` }, local);
+              if (hunt.result === 'fainted') faints += 1;
+            }
+            return faints / count;
+          };
+          let real = explore(150);
+          if (Math.abs(level(chances[minutes]) - level(real)) > 1) real = explore(1500);
           assert.ok(Math.abs(level(chances[minutes]) - level(real)) <= 1, `${cls.id}, level ${characterLevel} in ${area.id}, ${minutes} min: ${chances[minutes]} against ${real}`);
           rows[minutes].estimate += chances[minutes];
           rows[minutes].real += real;

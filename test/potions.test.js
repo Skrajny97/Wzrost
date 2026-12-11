@@ -376,11 +376,13 @@ describe('potions in fights', () => {
     assert.deepEqual(same, weak);
     // Between the explorations' lengths, where the strong potions' and the
     // mixed ones' explorations end alike, the sample fights' recursion that
-    // moves them to the length asked may come out a thousandth of a point
-    // the other way.
+    // moves them to the length asked may come out a little the other way:
+    // a few thousandths of a percentage point until 0.7.23, since then
+    // (1686 A) up to 0.016 of a point at 235 minutes, where both come out
+    // near 1.1%.
     for (const minutes of Object.keys(weak)) {
-      assert.ok(mixed[minutes] <= weak[minutes] + 1e-4, `${minutes} min: ${mixed[minutes]} vs ${weak[minutes]}`);
-      assert.ok(strong[minutes] <= mixed[minutes] + 1e-4, `${minutes} min: ${strong[minutes]} vs ${mixed[minutes]}`);
+      assert.ok(mixed[minutes] <= weak[minutes] + 3e-4, `${minutes} min: ${mixed[minutes]} vs ${weak[minutes]}`);
+      assert.ok(strong[minutes] <= mixed[minutes] + 3e-4, `${minutes} min: ${strong[minutes]} vs ${mixed[minutes]}`);
     }
     assert.ok(strong[240] < weak[240] * 0.75, `${strong[240]} vs ${weak[240]}`);
   });
