@@ -87,26 +87,22 @@ const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : 
 // of every fight that set spells against the Odporność na magię (#278):
 // without the spells' pierce of 1686 A (balance.combat.spellPierce), with
 // the spells of a character's side stronger (balance.combat.spellPower),
-// and as before 0.7.23, with the armour's Odporność na magię of 0.6.77
-// (balance.items.resistShare) and no pierce.
-const OLD_SHARES = { robe: 0.5, surplice: 0.5, tunic: 0.25, hood: 0.25, cowl: 0.25, gloves: 0.25, boots: 0.25, chainmail: 0.125, helmet: 0.125, shield: 0.125 };
-const spells = (power) => (data) => {
+// and with the Łucznik's arrows piercing more of the armour
+// (balance.combat.dexPierceByClass: the whole dodge chance instead of ¾,
+// so at most 30% instead of 22.5%).
+const spells = (power, arrows = null) => (data) => {
   data.balance.combat.spellPierce = 0;
   data.balance.combat.spellPower = power;
+  if (arrows) data.balance.combat.dexPierceByClass = { archer: arrows };
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['bez przebicia czarów', spells(1)],
+  ['bez przebicia, czary ×1,25', spells(1.25)],
+  ['bez przebicia, czary ×1,4', spells(1.4)],
   ['bez przebicia, czary ×1,5', spells(1.5)],
-  ['bez przebicia, czary ×1,75', spells(1.75)],
-  ['bez przebicia, czary ×2', spells(2)],
-  [
-    'jak przed 0.7.23 (Odporność na magię z części zbroi jak w 0.6.77, bez przebicia)',
-    (data) => {
-      data.balance.combat.spellPierce = 0;
-      Object.assign(data.balance.items.resistShare, OLD_SHARES);
-    },
-  ],
+  ['bez przebicia, czary ×1,6', spells(1.6)],
+  ['bez przebicia, czary ×1,4, strzały Łucznika przebijają pancerz jak cała szansa na unik (do 30%)', spells(1.4, 1)],
+  ['bez przebicia, czary ×1,5, strzały Łucznika przebijają pancerz jak cała szansa na unik (do 30%)', spells(1.5, 1)],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
@@ -314,7 +310,7 @@ for (const variant of VARIANTS) {
         .filter(([, one]) => one?.n)
         .map(([band, one]) => `${bandName(band)} ${pct(one.score, one.n)} (${one.n})`)
         .join(', ') || '-';
-    for (const id of variant === VARIANTS[0] ? classOrder : ['archer']) console.log(`  ${className[id]} według poziomu: ${bands(id)}`);
+    for (const id of classOrder) console.log(`  ${className[id]} według poziomu: ${bands(id)}`);
     const watched = WATCHED.map((form) => [form, [...tally].find(([key]) => key.endsWith(`|${form}`))?.[1]])
       .filter(([, one]) => one?.n >= 10)
       .map(([form, one]) => `${formName[form] ?? form} ${pct(one.score, one.n)} (${one.n})`);
