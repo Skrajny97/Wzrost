@@ -7,13 +7,18 @@
 // ordinary creatures, at any rarity, for more than the scrapper, and sells
 // them, more of them and cheaper with a better relation, as Jagna does
 // herbs; each at its species' own rarity. Elites' and champions' trophies
-// are not his.
+// are not his. He also re-stitches an item one rarity up, as often as the
+// gold pays for it (stitchOffer, stitchRarity).
 
 import { knownStack, ordinaryMaterial, parseStack, stackKey } from './crafting.js';
+import { nextRarity, raiseRarity } from './forge.js';
 import { buyCeiling } from './market.js';
+import { exploringHourGold } from './pvp-arena.js';
 import { relationDiscount, standingOf } from './settlement.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
+/** @typedef {Record<string, any>} Item An item as the character keeps it. */
+/** @typedef {import('./rng.js').Rng} Rng */
 
 /** @param {Content} content */
 const tuning = (content) => content.settlement.tannery;
@@ -81,4 +86,42 @@ export function tanneryStock(points, content) {
     goods: all.slice(0, count).map((key) => ({ key, price: Math.ceil(buyCeiling({ kind: 'material', key }, content) * margin * (1 - discount)) })),
     next: more.length > 0 ? { standing: standing.next.name, goods: more } : null,
   };
+}
+
+// Wszebor's Przeszywanie materiału (#258; the author, 11.12.2026: „Niech
+// Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak
+// Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez
+// ograniczeń, nie jednorazowo, ale za to drogo pod względem złota,
+// szczególnie kolejne przeszycia”): one rarity up, as the smith's raise,
+// but any number of times, up to the top rarity, with no limit of the
+// relation, for gold alone. The gold is `hoursPerSell` hours of exploring at
+// the item's level for each step of the new rarity's `sell` (so twice as
+// much for each rarity up), and `growth` times as much again for each
+// re-stitch the item already had. `reason` "top": no rarity above.
+/**
+ * @param {Item} item
+ * @param {Content} content
+ * @returns {{ reason: 'top' } | { next: string, stitches: number, gold: number }}
+ */
+export function stitchOffer(item, content) {
+  const next = nextRarity(item, content);
+  if (!next) return { reason: 'top' };
+  const { hoursPerSell, growth } = tuning(content).stitch;
+  const stitches = item.stitches ?? 0;
+  return { next: next.id, stitches, gold: Math.round(hoursPerSell * next.sell * exploringHourGold(item.level, content) * growth ** stitches) };
+}
+
+// The item re-stitched: one rarity up as the smith raises it (raiseRarity:
+// its affixes grow to the new rarity's, and one more comes), counted in
+// `stitches`. The smith's own raise, once per item, stays as it was: a
+// re-stitched item he has not raised he still may.
+/**
+ * @param {Item} item
+ * @param {Rng} rng
+ * @param {Content} content
+ * @returns {Item}
+ */
+export function stitchRarity(item, rng, content) {
+  const { raised, ...up } = raiseRarity(item, rng, content);
+  return { ...up, ...(item.raised && { raised: true }), stitches: (item.stitches ?? 0) + 1 };
 }

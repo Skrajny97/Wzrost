@@ -1373,6 +1373,88 @@ export function mountSettlement(container, { params = {} } = {}) {
     }
   }
 
+  // Wszebor's Przeszywanie materiału (#258) in a sheet, as the Kuźnia's
+  // raise: the item, then the gold it takes, then what the item became,
+  // with the next re-stitch of it a tap away.
+  function stitchSheet() {
+    const body = h('div', { class: 'settlement-reforge' });
+    openSheet(h('h2', { class: 'sheet-title', text: t('Przeszywanie materiału') }), body);
+    pickItem();
+
+    function pickItem() {
+      const items = data.tannery.stitch.items.filter((item) => item.gold !== undefined);
+      fill(
+        body,
+        h('p', { class: 'sheet-text', text: t('Wszebor przeszyje przedmiot o stopień rzadkości wyżej, ile razy chcesz, aż do rzadkości boskiej.') }),
+        items.length === 0
+          ? h('p', { class: 'muted', text: t('Nie masz przedmiotu, który Wszebor może przeszyć.') })
+          : h(
+              'ul',
+              { class: 'item-list' },
+              items.map((item) => h('li', {}, h('button', { type: 'button', class: 'item-row', onClick: () => stitchItem(item.id) }, itemHead(item), wornChip(item)))),
+            ),
+      );
+    }
+
+    function stitchItem(itemId) {
+      const item = data.tannery.stitch.items.find((one) => one.id === itemId && one.gold !== undefined);
+      if (!item) return pickItem();
+      const cost = costPart({ gold: item.gold, need: null, title: t('Koszt przeszycia') });
+      fill(
+        body,
+        h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
+        h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
+        h(
+          'p',
+          { class: 'settlement-change' },
+          h('span', { class: 'settlement-change-old settlement-change-rarity', vars: { '--rarity': rarityColor(item.rarity) }, text: item.rarityName }),
+          icon('chevron', { size: 18 }),
+          h('span', { class: 'settlement-change-new settlement-change-rarity', vars: { '--rarity': rarityColor(item.next) }, text: item.nextName }),
+        ),
+        h('p', { class: 'muted', text: t('Afiksy urosną do wartości nowej rzadkości, a przedmiot dostanie jeden nowy afiks.') }),
+        item.stitches > 0 &&
+          h('p', { class: 'muted', text: t('Wszebor przeszył już ten przedmiot {times}, dlatego to przeszycie kosztuje więcej.', { times: countOf(item.stitches, 'raz', 'razy', 'razy') }) }),
+        cost.element,
+        h('button', {
+          type: 'button',
+          class: 'button button--world',
+          text: cost.goldShort > 0 ? t('Brakuje złota') : t('Przeszyj'),
+          disabled: cost.goldShort > 0,
+          onClick: (event) =>
+            withButton(event.currentTarget, async () => {
+              const answer = await call('POST', '/api/settlement/tannery/stitch', itemTarget(item));
+              apply(answer);
+              showResult(answer.stitched);
+            }),
+        }),
+      );
+    }
+
+    function showResult(stitched) {
+      // The same item again, one rarity up, while there is a rarity above.
+      const again = data.tannery.stitch.items.find((one) => one.id === stitched.itemId && one.gold !== undefined);
+      fill(
+        body,
+        h('p', { class: 'settlement-result-title', text: t('Wszebor przeszył przedmiot') }),
+        h('div', { class: 'settlement-reforge-item' }, itemHead({ id: stitched.itemId, name: stitched.name })),
+        h(
+          'p',
+          { class: 'settlement-change' },
+          h('span', { class: 'settlement-change-old settlement-change-rarity', vars: { '--rarity': rarityColor(stitched.before) }, text: stitched.beforeName }),
+          icon('chevron', { size: 18 }),
+          h('span', { class: 'settlement-change-new settlement-change-rarity', vars: { '--rarity': rarityColor(stitched.after) }, text: stitched.afterName }),
+        ),
+        stitched.points > 0 && h('p', { class: 'muted', text: t('Relacja ze Wszeborem i reputacja Bractwa Łowców +{points}.', { points: stitched.points }) }),
+        h(
+          'div',
+          { class: 'sheet-actions' },
+          again && h('button', { type: 'button', class: 'button button--world', text: t('Przeszyj dalej'), onClick: () => stitchItem(again.id) }),
+          h('button', { type: 'button', class: 'button button--system', text: t('Gotowe'), onClick: closeSheet }),
+        ),
+      );
+    }
+  }
+
   // The Kuźnia (question 326 A): Żelisław's Zwoje ochronne, a few a day,
   // and the raise of an item's rarity by one step, once per item; the
   // Bractwo Kowali's reputation lowers his gold prices (the author: "Kowal i
@@ -1622,7 +1704,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         tanneryTab = id;
         render();
       };
-      return tanneryCard(data.tannery, { tab: tanneryTab, pick, apply });
+      return tanneryCard(data.tannery, { tab: tanneryTab, pick, apply, stitch: stitchSheet });
     }
     if (resident.service !== 'hermit') return null;
     return h(

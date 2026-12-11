@@ -3384,6 +3384,40 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Przeszywanie materiału u Wszebora (#258, 11.12.2026, od 0.7.12)
+
+Autor 11.12.2026: „Niech Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem złota, szczególnie kolejne przeszycia. Przelicz to mocno pod względem nowego balansu złota żeby było okey, oraz też pamiętaj by to Przeszywanie liczyło się do relacji ze Wszeborem.”
+
+1. **Co robi.** Wszebor podnosi rzadkość przedmiotu o stopień, tak jak kowal przy przekuciu: afiksy rosną do wartości nowej rzadkości i dochodzi jeden nowy (`raiseRarity`). Różnice wobec kowala:
+   - ten sam przedmiot można przeszywać dowolnie wiele razy, aż do rzadkości boskiej;
+   - nie ma limitu relacji (kowal przekuwa najwyżej do rzadkości, na którą pozwala relacja z nim);
+   - płaci się samym złotem, bez materiałów (brakujący szczegół: autor mówi o cenie w złocie).
+2. **Kowal i Wszebor to dwie osobne usługi** (brakujący szczegół). Przedmiot przeszyty u Wszebora kowal nadal może raz przekuć, a przekuty u kowala Wszebor przeszywa dalej. Przedmiot pamięta liczbę przeszyć (`stitches`), a znak kowala (`raised`) zostaje taki, jaki był.
+3. **Cena.** `3 × sell nowej rzadkości × godzina wypraw na poziomie przedmiotu × 2^(liczba wcześniejszych przeszyć tego przedmiotu)`.
+   - Godzina wypraw to `exploringHourGold`, jak w nagrodach Tabeli tygodnia i zleceniach towarzyszy, więc cena idzie za balansem złota z 0.7.1 na każdym poziomie.
+   - `sell` rzadkości: pospolita 1, rzadka 2, unikalna 4, epicka 8, legendarna 16, mityczna 32, boska 64. Każdy stopień wyżej kosztuje więc dwa razy więcej.
+   - Każde wcześniejsze przeszycie tego samego przedmiotu podwaja cenę jeszcze raz, więc kolejne przeszycie tego samego przedmiotu kosztuje cztery razy tyle co poprzednie („szczególnie kolejne przeszycia”).
+   - Liczy się poziom przedmiotu, nie postaci, tak jak u kowala.
+4. **Ile to jest.** W nawiasach dni złota aktywnego gracza z pomiaru do 0.7.1: 50. poziom 20 119 zł dziennie, 100.: 84 891 zł, 200.: 146 840 zł, 300.: 181 562 zł, 500.: 291 508 zł. Kolumny: pierwsze przeszycie na legendarny (z epickiego), na mityczny i na boski, potem drugie przeszycie tego samego przedmiotu na mityczny i na boski, i trzecie na boski.
+
+   | Poziom przedmiotu | Godzina wypraw | 1. na legendarny | 1. na mityczny | 1. na boski | 2. na mityczny | 2. na boski | 3. na boski |
+   |---|---|---|---|---|---|---|---|
+   | 30 | 390 zł | 18 720 | 37 440 | 74 880 | 74 880 | 149 760 | 299 520 |
+   | 50 | 760 zł | 36 480 (1,8) | 72 960 (3,6) | 145 920 (7,3) | 145 920 (7,3) | 291 840 (14,5) | 583 680 (29) |
+   | 100 | 1 390 zł | 66 720 (0,8) | 133 440 (1,6) | 266 880 (3,1) | 266 880 (3,1) | 533 760 (6,3) | 1 067 520 (12,6) |
+   | 200 | 3 567 zł | 171 200 (1,2) | 342 400 (2,3) | 684 800 (4,7) | 684 800 (4,7) | 1 369 600 (9,3) | 2 739 200 (18,7) |
+   | 300 | 6 420 zł | 308 160 (1,7) | 616 320 (3,4) | 1 232 640 (6,8) | 1 232 640 (6,8) | 2 465 280 (13,6) | 4 930 560 (27,2) |
+   | 500 | 10 700 zł | 513 600 (1,8) | 1 027 200 (3,5) | 2 054 400 (7,0) | 2 054 400 (7,0) | 4 108 800 (14,1) | 8 217 600 (28,2) |
+
+   - Dla porównania kowal: na 30. poziomie 12 000 zł na legendarny, 24 000 na mityczny, 48 000 na boski, a na 300.: 120 000, 240 000 i 480 000 zł, do tego 5 materiałów rzadkości przedmiotu, raz na przedmiot i z limitem relacji. Pierwsze przeszycie jest więc droższe od przekucia, a kolejne dużo droższe.
+   - Cały łańcuch od pospolitego do boskiego to 8 190 godzin wypraw: na 300. poziomie 52,6 mln zł, około 290 dni złota.
+5. **Dlaczego tyle (brakujący szczegół).** Pierwsze przeszycie na mityczny albo boski kosztuje od 1,6 do 7 dni złota aktywnego gracza, a kolejne przeszycia tego samego przedmiotu tygodnie. To tyle, co średnia próba gwiazdki u Zaklinaczki (około 4,5 dnia) i piąta gwiazdka (około 7 dni), które autor przyjął przy balansie złota w 0.7.1. Przedmioty z łupów dla porównania (aktywny gracz, `tools/loot-flow.mjs`): na 300. poziomie dziennie około 0,4 legendarnego, 0,09 mitycznego i 0,024 boskiego, czyli boski średnio co 41 dni, na losowym miejscu ekwipunku. Przeszycie pozwala dojść do boskiego w wybranym przedmiocie, ale za tygodnie złota.
+6. **Bez zarobku na złomiarzu.** Przeszycie kosztuje co najmniej 36 razy więcej, niż przedmiot zyskuje w cenie u złomiarza, nawet ze Skupem złomu na najwyższym poziomie, na każdym poziomie od 1 do 500. Przeszywanie i sprzedawanie nie daje więc złota.
+7. **Relacja.** Złoto za przeszycie liczy się jak handel z Wszeborem: rośnie relacja z nim i reputacja Bractwa Łowców, w tym samym dziennym limicie co kupno i sprzedaż materiałów (`reputation`: punkt za 5 zł na poziom postaci, 10 punktów dziennie). Przeszycie jest drogie, więc zwykle od razu daje wszystkie punkty dnia.
+8. **Które przedmioty.** Te same co u kowala: w plecaku, założone (te czekają, aż postać wróci z wyprawy) i noszone przez towarzyszy z Kwater (czekają, gdy towarzysz jest na wyprawie). Przedmiotu nie przeszyje się, gdy u Zaklinaczki czeka na nim wybór afiksu.
+9. **Na ekranie.** W Garbarni jest trzecia zakładka „Przeszyj”, obok „Kup” i „Sprzedaj”: opis, dzisiejsze punkty handlu i przycisk „Wybierz przedmiot”. Okno przeszycia jest jak okno przekucia w Kuźni: lista przedmiotów, potem rzadkość przed i po, liczba wcześniejszych przeszyć, koszt w złocie z tym, czego brakuje, i przycisk „Przeszyj”. Po przeszyciu „Przeszyj dalej” od razu bierze ten sam przedmiot o kolejny stopień. To drobna zmiana w istniejącym ekranie, zrobiona z gotowych elementów Kuźni, więc bez makiet, sprawdzona na zrzutach i `tools/layout-check.cjs`.
+10. **Gdzie co jest.** Liczby w `data/settlement.json` (`tannery.stitch`: `hoursPerSell` 3 i `growth` 2). Kod: `stitchOffer` i `stitchRarity` w `src/engine/tannery.js`, serwer `stitchAtTanner` w `src/server/tannery.js` (`POST /api/settlement/tannery/stitch`), ekran w `src/client/tannery.js` i `stitchSheet` w `src/client/screens/settlement.js`. Testy: `test/tannery.test.js` i `test/companion-enchant.test.js`.
+
 ## Nagrody Tabeli tygodnia (#257, 11.12.2026, od 0.7.11)
 
 Autor 11.12.2026: „Można też dać większe nagrody w złocie za Tabelę tygodnia w Arenie a za najwyższe miejsca może nawet jakiś losowy przedmiot co najmniej epicki a za pierwsze co najmniej legendarny”.

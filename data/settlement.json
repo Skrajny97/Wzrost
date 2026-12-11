@@ -741,7 +741,12 @@
     "brotherhood": "hunters",
     "premium": [0.1, 0.15, 0.2, 0.25, 0.3],
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 },
-    "sell": { "margin": 1.67, "stock": [0.2, 0.4, 0.6, 0.8, 1] }
+    "sell": { "margin": 1.67, "stock": [0.2, 0.4, 0.6, 0.8, 1] },
+    "stitch": {
+      "$comment": "Przeszywanie materiału (#258, autor 11.12.2026: „Niech Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem złota, szczególnie kolejne przeszycia”; src/engine/tannery.js, stitchOffer): przedmiot o stopień rzadkości wyżej, jak u kowala, ale ile razy się chce, aż do boskiej, bez limitu relacji i bez materiałów, za samo złoto: hoursPerSell godzin wypraw na poziomie przedmiotu (exploringHourGold, jak nagrody Tabeli tygodnia) razy sell nowej rzadkości, razy growth za każde wcześniejsze przeszycie tego przedmiotu. Złoto liczy się do handlu z Wszeborem: relacja z nim i reputacja Bractwa Łowców rosną jak za kupno i sprzedaż, w tym samym dziennym limicie (reputation).",
+      "hoursPerSell": 3,
+      "growth": 2
+    }
   },
   "market": {
     "hours": 24,

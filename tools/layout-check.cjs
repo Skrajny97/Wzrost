@@ -120,6 +120,7 @@ const SCREENS = [
   '#/osada/board',
   '#/osada/enchanter',
   '#/osada/forge',
+  '#/osada/tannery',
   '#/osada/tavern',
   '#/osada/tavern/companions',
   '#/osada/trial-hall',
@@ -189,6 +190,7 @@ const TRANSLATED = new Set([
   '#/osada/board',
   '#/osada/enchanter',
   '#/osada/forge',
+  '#/osada/tannery',
   '#/osada/tavern',
   '#/osada/tavern/companions',
   '#/osada/trial-hall',
@@ -279,6 +281,12 @@ const TABS = {
   '#/osada/board': [said('Poszukiwani')],
   // The Skrzynia Konta's goods, under its gold.
   '#/oboz/skrzynia-konta': [said('Towary')],
+  // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
+  // (#258).
+  '#/osada/tannery': [
+    { name: said('Sprzedaj'), tap: '[data-guide="tannery-tab-sell"]', wait: 800 },
+    { name: said('Przeszyj'), tap: '[data-guide="tannery-tab-stitch"]', wait: 800 },
+  ],
   '#/osada/arena': [
     TEAM_TABS[0],
     { name: ARENA.cards.texts.tab, tap: '[data-guide="arena-tab-cards"]', wait: 2000 },
@@ -363,6 +371,10 @@ const SHEETS = {
   // The Kuźnia's list of the raise of rarity, with the companion's items
   // (1.12.2026).
   '#/osada/forge': [{ name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true }],
+  // Wszebor's list of the Przeszywanie materiału (#258, 11.12.2026), the
+  // Kuźnia's own with the companion's items: the Przeszyj tab, which TABS
+  // opens last, is the one open.
+  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .button', ready: '.item-list:has(.chip)', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so.

@@ -6,12 +6,31 @@
 // tanner buys ordinary creatures' materials for more than the scrapper,
 // more with a better relation, and sells them, more of them and cheaper
 // with a better relation; the trade raises the relation with him and the
-// hunters' reputation up to a limit a day.
+// hunters' reputation up to a limit a day. He also re-stitches an item one
+// rarity up for gold, as often as it pays, dearer each time, and that
+// counts as trade with him (#258).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { buyCeiling, materialPrice, ordinaryMaterial, parseStack, saleGold, stackKey, tanneryPremium, tanneryStock, tannerTakes } from '../src/engine/index.js';
+import {
+  buyCeiling,
+  createRng,
+  exploringHourGold,
+  generateItem,
+  materialPrice,
+  ordinaryMaterial,
+  parseStack,
+  raiseOffer,
+  raiseRarity,
+  saleGold,
+  stackKey,
+  stitchOffer,
+  stitchRarity,
+  tanneryPremium,
+  tanneryStock,
+  tannerTakes,
+} from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -78,6 +97,48 @@ describe('the Garbarnia in the engine', () => {
       // top, a hide only loses gold.
       assert.ok(prices.at(-1) > materialPrice(parseStack(key).rarityId, content) * topSkup * (1 + Math.max(...tuning.premium)), key);
     }
+  });
+});
+
+describe("Wszebor's Przeszywanie materiału in the engine (#258)", () => {
+  test('an item goes one rarity up at a time, as often as it pays, up to divine, for gold by its level, dearer for each re-stitch it had', () => {
+    const level = 40;
+    const hour = exploringHourGold(level, content);
+    let item = generateItem({ baseId: 'sword', level, rarityId: 'common' }, createRng('szew'), content);
+    let previous = 0;
+    for (const [index, rarity] of content.rarities.slice(1).entries()) {
+      const offer = stitchOffer(item, content);
+      assert.deepEqual(offer, { next: rarity.id, stitches: index, gold: Math.round(tuning.stitch.hoursPerSell * rarity.sell * hour * tuning.stitch.growth ** index) });
+      // The rarity's price doubles and each earlier re-stitch multiplies it
+      // again (the author: „drogo pod względem złota, szczególnie kolejne
+      // przeszycia”).
+      assert.ok(offer.gold > previous * 2 * tuning.stitch.growth * 0.99, rarity.id);
+      previous = offer.gold;
+      const next = stitchRarity(item, createRng(`szew-${index}`), content);
+      assert.deepEqual([next.rarity, next.stitches, next.affixes.length], [rarity.id, index + 1, item.affixes.length + 1]);
+      item.affixes.forEach((affix, place) => {
+        assert.equal(next.affixes[place].id, affix.id);
+        assert.ok(next.affixes[place].value >= affix.value, affix.id);
+      });
+      assert.equal(new Set(next.affixes.map((affix) => affix.id)).size, next.affixes.length);
+      // Not the smith's raise: he still may raise it once.
+      assert.equal('raised' in next, false);
+      assert.notEqual(raiseOffer(next, standings.at(-1).points, 0, content).reason, 'raised');
+      assert.deepEqual(stitchRarity(item, createRng(`szew-${index}`), content), next);
+      item = next;
+    }
+    // A divine one has as many affixes as one found divine, and nothing above.
+    assert.equal(item.affixes.length, content.raritiesById.divine.affixes);
+    assert.deepEqual(stitchOffer(item, content), { reason: 'top' });
+  });
+
+  test("an item the smith raised keeps his mark, and the re-stitch's price goes by the item's own level", () => {
+    const sword = generateItem({ baseId: 'sword', level: 30, rarityId: 'rare' }, createRng('kowal-szew'), content);
+    const raised = raiseRarity(sword, createRng('kowal'), content);
+    const stitched = stitchRarity(raised, createRng('szew'), content);
+    assert.deepEqual([stitched.rarity, stitched.raised, stitched.stitches], ['epic', true, 1]);
+    assert.equal(raiseOffer(stitched, standings.at(-1).points, 0, content).reason, 'raised');
+    assert.ok(stitchOffer({ ...sword, level: 300 }, content).gold > stitchOffer(sword, content).gold * 5);
   });
 });
 
@@ -214,5 +275,53 @@ describe('the Garbarnia through the API', () => {
     assert.equal(bought.status, 200);
     assert.equal(bought.data.bought.gold, top.price * 2);
     assert.equal((await materials())[top.key], 2);
+  });
+
+  test('Wszebor re-stitches an item for gold alone, again and dearer, up to divine, and the gold counts for the relation within the day\'s limit (#258)', async () => {
+    const database = await db();
+    const sword = generateItem({ baseId: 'sword', level: 25, rarityId: 'legendary' }, createRng('przeszycie'), content);
+    const { meta } = await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify(sword)).run();
+    const id = meta.last_row_id;
+    const stitch = () => call('POST', '/api/settlement/tannery/stitch', { cookie, body: { itemId: id } });
+    const shown = async () => (await call('GET', '/api/settlement', { cookie })).data.settlement.tannery.stitch.items.find((one) => one.id === id);
+    const saved = async () => JSON.parse((await database.prepare('SELECT data FROM items WHERE id = ?').bind(id).first()).data);
+    const first = stitchOffer(sword, content);
+    const listed = await shown();
+    assert.deepEqual(
+      [listed.rarity, listed.next, listed.nextName, listed.stitches, listed.gold, listed.equipped],
+      ['legendary', 'mythic', content.raritiesById.mythic.name, 0, first.gold, false],
+    );
+    // Not without the gold, and nothing taken.
+    await database.prepare('UPDATE characters SET gold = ?').bind(first.gold - 1).run();
+    assert.equal((await stitch()).data.error.code, 'no_gold');
+    assert.equal((await saved()).rarity, 'legendary');
+    await database.prepare('UPDATE characters SET gold = ?').bind(first.gold * 10).run();
+    const done = await stitch();
+    assert.equal(done.status, 200, JSON.stringify(done.data));
+    const { stitched } = done.data;
+    assert.deepEqual([stitched.itemId, stitched.before, stitched.after, stitched.afterName, stitched.gold, stitched.stitches], [id, 'legendary', 'mythic', content.raritiesById.mythic.name, first.gold, 1]);
+    assert.equal(done.data.character.gold, first.gold * 9);
+    // So much gold fills the day's points of his trade at once.
+    assert.equal(stitched.points, tuning.reputation.daily);
+    const after = await stored();
+    assert.equal(after.relations[tuning.resident], stitched.points);
+    assert.equal(after.reputation[tuning.brotherhood], stitched.points);
+    assert.equal(after.tanneryTrade.points, tuning.reputation.daily);
+    const item = await saved();
+    assert.deepEqual([item.rarity, item.stitches, item.affixes.length, item.raised], ['mythic', 1, sword.affixes.length + 1, undefined]);
+    // The next one dearer, and no more points today.
+    const second = stitchOffer(item, content);
+    assert.ok(second.gold > first.gold * 2 * tuning.stitch.growth * 0.99);
+    assert.deepEqual([(await shown()).stitches, (await shown()).gold], [1, second.gold]);
+    await database.prepare('UPDATE characters SET gold = ?').bind(second.gold).run();
+    const again = await stitch();
+    assert.equal(again.status, 200, JSON.stringify(again.data));
+    assert.deepEqual([again.data.stitched.after, again.data.stitched.stitches, again.data.stitched.points, again.data.character.gold], ['divine', 2, 0, 0]);
+    assert.equal(again.data.settlement.tannery.trade.today, tuning.reputation.daily);
+    // Nothing above divine.
+    assert.equal((await shown()).reason, 'top');
+    await database.prepare('UPDATE characters SET gold = 100000000').run();
+    assert.equal((await stitch()).data.error.code, 'top');
+    assert.equal((await call('POST', '/api/settlement/tannery/stitch', { cookie, body: { itemId: 999999 } })).data.error.code, 'item_not_found');
   });
 });

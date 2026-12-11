@@ -4094,5 +4094,17 @@
   "Ten link już nie działa. Kliknij „Biorę udział” na Discordzie jeszcze raz, a bot da Ci nowy.": "This link no longer works. Click “Join” on Discord again and the bot will give you a new one.",
   "Za połączenie konta z Discordem dostaniesz jednorazowo {points}.": "You'll get a one-time bonus of {points} for linking your Discord account.",
   "Kliknij „Biorę udział” w losowaniu na Discordzie, a bot da Ci link do połączenia.": "Click “Join” in the draw on Discord and the bot will give you the link.",
-  "Za połączenie konta z Discordem dostajesz {points}.": "You get {points} for linking your Discord account."
+  "Za połączenie konta z Discordem dostajesz {points}.": "You get {points} for linking your Discord account.",
+  "Przeszywanie materiału": "Re-stitching",
+  "Przeszyj": "Re-stitch",
+  "Wszebor podnosi rzadkość przedmiotu o stopień, jak kowal, ale ile razy chcesz, aż do boskiej: afiksy rosną do wartości nowej rzadkości i dochodzi jeden nowy. Płacisz samym złotem, a każde kolejne przeszycie tego samego przedmiotu jest dużo droższe.": "Like the smith, Wszebor raises an item's rarity by one step, but as many times as you like, up to divine: the affixes grow to the new rarity's values and one new affix is added. You pay in gold alone, and each further re-stitch of the same item costs much more.",
+  "Brak przedmiotów do przeszycia": "No items to re-stitch",
+  "Wszebor przeszyje przedmiot o stopień rzadkości wyżej, ile razy chcesz, aż do rzadkości boskiej.": "Wszebor will re-stitch an item one rarity higher, as many times as you like, up to divine.",
+  "Nie masz przedmiotu, który Wszebor może przeszyć.": "You have no item Wszebor can re-stitch.",
+  "Koszt przeszycia": "Re-stitching cost",
+  "Afiksy urosną do wartości nowej rzadkości, a przedmiot dostanie jeden nowy afiks.": "The affixes will grow to the new rarity's values, and the item gets one new affix.",
+  "Wszebor przeszył już ten przedmiot {times}, dlatego to przeszycie kosztuje więcej.": "Wszebor has already re-stitched this item {times}, so this re-stitch costs more.",
+  "raz|razy|razy": "time|times",
+  "Wszebor przeszył przedmiot": "Wszebor has re-stitched the item",
+  "Przeszyj dalej": "Re-stitch again"
 }

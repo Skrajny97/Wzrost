@@ -2116,6 +2116,10 @@
     "0.7.11": {
       "title": "Version 0.7.11",
       "body": "- Your place in the Arena's week's table now brings much more gold: as much as explorations bring at your level. 1st place brings the gold of a whole day of explorations, 2nd place of 18 hours, 3rd place of 15 hours, places 4–10 of 10 hours, 11–25 of 6 hours, 26–50 of 4 hours, and lower places of 2 hours.\n- A place on the podium also brings a random item of your class: at least legendary for 1st place, at least epic for 2nd and 3rd place. The item goes to your bag, so you need a free spot in it to claim the reward.\n- The team and card tables still give half the gold and System Points of the duels, and the same item for the podium.\n- Unclaimed rewards from past weeks follow the new rules too."
+    },
+    "0.7.12": {
+      "title": "Version 0.7.12",
+      "body": "- The Tannery has a new “Re-stitch” tab: like the smith, Wszebor raises an item's rarity by one step, but he will re-stitch the same item as many times as you like, up to divine. The affixes grow to the new rarity's values and one new affix is added.\n- You pay in gold alone, with no materials. The price depends on the item's level and the new rarity, and each further re-stitch of the same item costs four times as much as the one before.\n- You can re-stitch an item from your bag, one you wear, or one a companion wears. The smith can still reforge an item Wszebor has re-stitched, once.\n- The gold for a re-stitch counts as trade with Wszebor: your relationship with him and your reputation with the Brotherhood of Hunters grow, within the daily trade limit."
     }
   }
 }

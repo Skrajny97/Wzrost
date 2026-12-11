@@ -148,7 +148,7 @@ import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamAren
 import { ascendAtEnchantress } from './ascension.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, deliverSettlementOrder, dismissCompanion, equipCompanion, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
-import { buyFromTanner, sellToTanner } from './tannery.js';
+import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
 import { skipWithTimePoints } from './time.js';
 import { buyMount } from './stable.js';
@@ -411,6 +411,7 @@ const routes = [
   ['POST', '/api/settlement/herbalist/buy', buyFromHerbalist],
   ['POST', '/api/settlement/tannery', sellToTanner],
   ['POST', '/api/settlement/tannery/buy', buyFromTanner],
+  ['POST', '/api/settlement/tannery/stitch', stitchAtTanner],
   ['POST', '/api/settlement/residents/gift', giveToResident],
   ['POST', '/api/settlement/residents/present', claimResidentPresent],
   ['POST', '/api/settlement/talk', talkWithCompanion],

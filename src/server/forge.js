@@ -170,7 +170,7 @@ function raiseTerms(stored, row, item) {
 // in her lists): they were drawn for its rarity, so one chosen after the
 // raise would come weaker than the raise makes its affixes (the code
 // review, 12.11.2026).
-function requireNoChoice(stored, player, id) {
+export function requireNoChoice(stored, player, id) {
   if (pendingOf(stored, player.items)?.item.id === id) throw new ApiError(409, 'choose_first', 'Najpierw wybierz afiks z poprzedniego zaklęcia.');
 }
 

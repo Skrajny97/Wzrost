@@ -3,8 +3,9 @@
 // prosto z ekwipunku towarzyszy? Niewygodnie jest zdejmowanie, zmiana
 // statystyk i nakładanie.”): the Zaklinaczka's zaklęcie afiksu (with the
 // choice of two or three affixes waiting on the item), zaklęcie żywiołu and
-// stars, and the Kuźnia's raise of rarity, by the rules of the character's
-// own items, paid from the character's gold and materials. Through the API:
+// stars, the Kuźnia's raise of rarity and the Garbarnia's re-stitch (#258),
+// by the rules of the character's own items, paid from the character's gold
+// and materials. Through the API:
 // each service changes the item in the Osada's record, takes the payment and
 // moves the companion's numbers; each waits while the companion is away on
 // an exploration and serves one who stayed in the Kwatery; two taps at once
@@ -172,6 +173,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
       ['imbue', { element: 'fire' }],
       ['stars', {}],
       ['forge/raise', {}],
+      ['tannery/stitch', {}],
     ];
     const refused = async (path, body, status, code) => {
       const answer = await post(path, body);
@@ -207,6 +209,17 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     const raised = await post('forge/raise', on('weapon'));
     assert.equal(raised.status, 200, JSON.stringify(raised.data));
     assert.equal((await worn('weapon')).rarity, 'unique');
+    // Wszebor re-stitches it one more step, the smith's mark kept, for gold
+    // alone, and the gold grows the relation with him.
+    const gold = (await row()).gold;
+    const stitched = await post('tannery/stitch', on('weapon'));
+    assert.equal(stitched.status, 200, JSON.stringify(stitched.data));
+    assert.deepEqual([stitched.data.stitched.itemId, stitched.data.stitched.after, stitched.data.stitched.stitches], [ID('weapon'), 'epic', 1]);
+    const weapon = await worn('weapon');
+    assert.deepEqual([weapon.rarity, weapon.raised, weapon.stitches, weapon.lastRoll.length], ['epic', true, 1, 32]);
+    assert.equal((await row()).gold, gold - stitched.data.stitched.gold);
+    assert.ok((await stored()).relations[content.settlement.tannery.resident] > 0);
+    assert.equal((await settlement()).tannery.stitch.items.find((item) => item.id === ID('weapon')).stitches, 1);
   });
 
   test("closer to the Zaklinaczka, a choice of three waits on the companion's item, nothing else is reforged meanwhile, and the choice writes the affix into it", async () => {
@@ -231,6 +244,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal((await post('reforge', { itemId: own, affix: 0 })).data.error.code, 'choose_first');
     await stock({ materials: { 'wolf-pelt:common': 10, 'wolf-pelt:rare': 10, 'wisp-spark:rare': 3 }, relations: { enchantress: points('trusted') + 5 } });
     assert.equal((await post('forge/raise', on('weapon'))).data.error.code, 'choose_first');
+    assert.equal((await post('tannery/stitch', on('weapon'))).data.error.code, 'choose_first');
     // An element meanwhile leaves the choice waiting, as on the character's
     // own items.
     assert.equal((await post('imbue', on('weapon', { element: 'fire' }))).status, 200);

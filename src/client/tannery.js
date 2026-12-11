@@ -4,7 +4,9 @@
 // tabs Kup and Sprzedaj, as Jagna's in the Chata zielarki. Kup lists the
 // creatures' materials he sells at the relation with him, each opening its
 // card under a tap; Sprzedaj the character's, which he buys for more than
-// the scrapper. The Osada's place screen keeps the open tab as it redraws.
+// the scrapper; Przeszyj his Przeszywanie materiału (#258), an item one
+// rarity up for gold, as often as it pays. The Osada's place screen keeps
+// the open tab as it redraws.
 
 import { h } from './dom.js';
 import { countOf, formatDecimal, formatNumber, saleGold, tradePace } from './format.js';
@@ -17,6 +19,7 @@ import { numberField, stackArt, stackButton } from './screens/market.js';
 const TABS = [
   ['buy', 'Kup'],
   ['sell', 'Sprzedaj'],
+  ['stitch', 'Przeszyj'],
 ];
 
 // The trade's reputation today out of the day's limit, under both tabs.
@@ -182,10 +185,30 @@ function sale(view, apply) {
   );
 }
 
-// Wszebor's services on the Garbarnia's screen: the tabs Kup and Sprzedaj,
-// as Jagna's. `tab` is the one open, `pick` opens another and `apply` takes
-// what a trade answers with.
-export function tanneryCard(view, { tab, pick, apply }) {
+// The Przeszyj tab: the Przeszywanie materiału (#258; the author,
+// 11.12.2026: „coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że
+// Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem
+// złota, szczególnie kolejne przeszycia”), and the day's trade it counts
+// for. `open` opens its sheet (stitchSheet on the Osada's screen, which
+// shows the items as the bag does).
+function stitching(view, open) {
+  const stitchable = view.stitch.items.some((item) => item.gold !== undefined);
+  return h(
+    'section',
+    { class: 'stack', 'data-guide': 'tannery-stitch' },
+    h('h2', { class: 'section-title', text: t('Przeszywanie materiału') }),
+    h('p', {
+      class: 'muted',
+      text: `${t('Wszebor podnosi rzadkość przedmiotu o stopień, jak kowal, ale ile razy chcesz, aż do boskiej: afiksy rosną do wartości nowej rzadkości i dochodzi jeden nowy. Płacisz samym złotem, a każde kolejne przeszycie tego samego przedmiotu jest dużo droższe.')} ${tradeLine(view.trade)}`,
+    }),
+    h('button', { type: 'button', class: 'button button--world', text: stitchable ? t('Wybierz przedmiot') : t('Brak przedmiotów do przeszycia'), disabled: !stitchable, onClick: open }),
+  );
+}
+
+// Wszebor's services on the Garbarnia's screen: the tabs Kup, Sprzedaj and
+// Przeszyj. `tab` is the one open, `pick` opens another, `apply` takes what
+// a trade answers with and `stitch` opens the Przeszywanie's sheet.
+export function tanneryCard(view, { tab, pick, apply, stitch }) {
   const tabs = h(
     'div',
     { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': t('Garbarnia') },
@@ -204,5 +227,6 @@ export function tanneryCard(view, { tab, pick, apply }) {
       ),
     ),
   );
-  return h('div', { class: 'stack' }, tabs, tab === 'buy' ? shop(view, apply) : sale(view, apply));
+  const open = { buy: () => shop(view, apply), sell: () => sale(view, apply), stitch: () => stitching(view, stitch) };
+  return h('div', { class: 'stack' }, tabs, (open[tab] ?? open.buy)());
 }
