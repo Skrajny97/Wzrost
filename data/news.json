@@ -2695,6 +2695,11 @@
       "id": "0.7.20",
       "title": "Wersja 0.7.20",
       "body": "- U Wszebora w Garbarni przeszycie materiału kosztuje dużo mniej. Cena zależy już tylko od Twojego poziomu i nowej rzadkości, a nie od tego, o ile materiał jest już rzadszy od swojego stwora.\n- Każde kolejne przeszycie tej samej sztuki kosztuje dwa razy tyle co poprzednie, a nie cztery razy. Na 300. poziomie mityczna skóra wilka na boską kosztuje teraz 205 440 zł zamiast 6 574 080 zł."
+    },
+    {
+      "id": "0.7.21",
+      "title": "Wersja 0.7.21",
+      "body": "- Chowańce Lis, Błędny ognik, Popielica i Mchowiec mają przy portrecie ciemny kontur, więc lepiej je widać na każdym tle."
     }
   ]
 }
