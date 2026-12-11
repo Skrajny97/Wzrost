@@ -113,7 +113,7 @@
       "forge": "przekucie do rzadkości „{rarity}”",
       "recipes": "{count|rzadki przepis|rzadkie przepisy|rzadkich przepisów} Alchemii",
       "herbs": "{count|zioło|zioła|ziół} na sprzedaż",
-      "materials": "{count|materiał|materiały|materiałów} na sprzedaż",
+      "materials": "materiały na sprzedaż do rzadkości „{rarity}”",
       "discount": "towar o {percent}% tańszy",
       "slower": "ceny rosną z poziomem o {percent}% wolniej",
       "premium": "płaci o {percent}% więcej niż złomiarz",
@@ -172,7 +172,7 @@
     "tanneryPremium": { "brotherhood": "hunters", "byStanding": [0, 0.02, 0.04, 0.06, 0.08] }
   },
   "standingRewards": {
-    "$comment": "Nagroda za wejście na nowy stopień Bractwa (odpowiedź autora 593 A i B, 4.11.2026): raz za każdy stopień, w każdym Bractwie osobno, odbierana przyciskiem „Odbierz” w panelu „Akceptacja Bractw”. Liczby według stopni Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel. systemPoints: Punkty Systemu (593 A). gifts: upominek Bractwa (593 B), wart ok. 400 / 1000 / 2000 / 5000 złota: herbs to tyle sztuk każdego zioła, które stopień dokłada na półkę Jagny; materials to tyle sztuk każdego z rarest najrzadszych materiałów, które stopień dokłada na półkę Wszebora; parts to części Warsztatu; gold to złoto.",
+    "$comment": "Nagroda za wejście na nowy stopień Bractwa (odpowiedź autora 593 A i B, 4.11.2026): raz za każdy stopień, w każdym Bractwie osobno, odbierana przyciskiem „Odbierz” w panelu „Akceptacja Bractw”. Liczby według stopni Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel. systemPoints: Punkty Systemu (593 A). gifts: upominek Bractwa (593 B), wart ok. 400 / 1000 / 2000 / 5000 złota: herbs to tyle sztuk każdego zioła, które stopień dokłada na półkę Jagny; materials to tyle sztuk każdego z rarest ostatnich (w kolejności danych) materiałów najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu (tannery.sell.topRarity, od #262: src/engine/tannery.js, tanneryRarest); parts to części Warsztatu; gold to złoto.",
     "systemPoints": [0, 1, 2, 3, 5],
     "gifts": {
       "herbalists": { "herbs": [0, 15, 25, 20, 20] },
@@ -743,15 +743,16 @@
     "premium": [0.1, 0.15, 0.2, 0.25, 0.3],
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 },
     "sell": {
-      "$comment": "Ceny towaru rosną z poziomem postaci, a relacja z Wszeborem hamuje ten wzrost (#261, od 0.7.16; autor 11.12.2026: „Niech materiały do kupienia u Wszebora beda tez coraz drozsze wraz z levelem a relacja z nim niech wyhamowuje ten wzrost”; src/engine/tannery.js, tanneryPrice): sztuka kosztuje co najmniej tyle co dotąd (margin razy najwięcej, ile ktokolwiek za nią płaci, mniej upust relacji), a gdy minutesPerSell minut wypraw na poziomie postaci za każdy stopień sell jej rzadkości to więcej, cena rośnie o levelGrowth tej różnicy według stopnia relacji (Obcy cała, Przyjaciel połowa). Mniej więcej od 30. poziomu.",
+      "$comment": "Towar dnia według rzadkości (#262, od 0.7.18; autor 11.12.2026: „Widze że te materiały u Wszebora nadal są tanie, do tego trzeba zrobić kategorie u niego wedle rzadkości materiałów i żeby sprzedawał dziennie tylko 3 rodzaje, bo to bez sensu, żeby tyle się ich wyświetlało jak mają tę sama funkcję, tylko mnóstwo scrollowania wtedy jest”; src/engine/tannery.js, tanneryGoods): każdego dnia daily rodzajów materiałów z każdej rzadkości, wylosowanych na dzień (od północy czasu polskiego) i takich samych dla wszystkich, z rzadkości do topRarity według stopnia relacji (Obcy tylko pospolite, Znajomy do rzadkich, Stały klient i Zaufany do unikalnych, Przyjaciel do epickich). Ceny rosną z poziomem postaci, a relacja z Wszeborem hamuje ten wzrost (#261, od 0.7.16; autor 11.12.2026: „Niech materiały do kupienia u Wszebora beda tez coraz drozsze wraz z levelem a relacja z nim niech wyhamowuje ten wzrost”; tanneryPrice): sztuka kosztuje co najmniej margin razy najwięcej, ile ktokolwiek za nią płaci, mniej upust relacji, a gdy minutesPerSell minut wypraw na poziomie postaci za każdy stopień sell jej rzadkości to więcej, cena rośnie o levelGrowth tej różnicy według stopnia relacji (Obcy cała, Przyjaciel połowa). Od #262 minutesPerSell to 60 (było 10): Obcy płaci za pospolitą sztukę tyle, ile daje godzina wypraw na jego poziomie, za rzadką dwie, unikalną cztery, epicką osiem, a materiały z godziny wypraw kosztowałyby u Wszebora od 2 (niskie poziomy) do 4–6 godzin wypraw (od 30. poziomu), więc kupno jest wyraźnie droższe niż zdobycie ich samemu.",
       "margin": 1.67,
-      "stock": [0.2, 0.4, 0.6, 0.8, 1],
-      "minutesPerSell": 10,
+      "topRarity": ["common", "rare", "unique", "unique", "epic"],
+      "daily": 3,
+      "minutesPerSell": 60,
       "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5]
     },
     "stitch": {
-      "$comment": "Przeszywanie materiału (#258, od 0.7.15 materiałów, nie przedmiotów: #259; autor 11.12.2026: „Niech Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem złota, szczególnie kolejne przeszycia”, a potem: „Wszebor miał przeszywac tylko materiały”; src/engine/tannery.js, stitchOffer): sztuki materiału ze zwykłego stwora (te, które Wszebor skupuje) o stopień rzadkości wyżej, ile razy się chce, aż do boskiej, bez limitu relacji, za samo złoto. Sztuka kosztuje minutesPerSell minut wypraw na poziomie postaci (exploringHourGold, jak nagrody Tabeli tygodnia) razy sell nowej rzadkości, razy growth za każdy stopień, o który materiał już jest rzadszy od zwykłej rzadkości swojego stwora (gradeSteps), więc każde kolejne przeszycie tej samej sztuki kosztuje 4 razy tyle co poprzednie. Nigdy mniej, niż ktokolwiek w grze płaci za sztukę nowej rzadkości (buyCeiling), więc przeszycie nigdy się nie zwraca w złocie. Przeszyte sztuki liczą się jak kupione: Encyklopedia ich nie liczy. Złoto liczy się do handlu z Wszeborem: relacja z nim i reputacja Bractwa Łowców rosną jak za kupno i sprzedaż, w tym samym dziennym limicie (reputation).",
-      "minutesPerSell": 10,
+      "$comment": "Przeszywanie materiału (#258, od 0.7.15 materiałów, nie przedmiotów: #259; autor 11.12.2026: „Niech Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem złota, szczególnie kolejne przeszycia”, a potem: „Wszebor miał przeszywac tylko materiały”; src/engine/tannery.js, stitchOffer): sztuki materiału ze zwykłego stwora (te, które Wszebor skupuje) o stopień rzadkości wyżej, ile razy się chce, aż do boskiej, bez limitu relacji, za samo złoto. Sztuka kosztuje minutesPerSell minut wypraw na poziomie postaci (exploringHourGold, jak nagrody Tabeli tygodnia) razy sell nowej rzadkości, razy growth za każdy stopień, o który materiał już jest rzadszy od zwykłej rzadkości swojego stwora (gradeSteps), więc każde kolejne przeszycie tej samej sztuki kosztuje 4 razy tyle co poprzednie. Nigdy mniej, niż ktokolwiek w grze płaci za sztukę nowej rzadkości (buyCeiling), więc przeszycie nigdy się nie zwraca w złocie. Przeszyte sztuki liczą się jak kupione: Encyklopedia ich nie liczy. Złoto liczy się do handlu z Wszeborem: relacja z nim i reputacja Bractwa Łowców rosną jak za kupno i sprzedaż, w tym samym dziennym limicie (reputation). Od #262 minutesPerSell to 30 (było 10), połowa minutesPerSell sklepu (sell.minutesPerSell): przeszycie sztuki o stopień kosztuje tyle, co różnica cen sztuk tych dwóch rzadkości u Wszebora dla Obcego, więc kupno tańszej sztuki i przeszycie jej nie wychodzi taniej niż kupno od razu rzadszej.",
+      "minutesPerSell": 30,
       "growth": 2
     }
   },

@@ -5,15 +5,18 @@
 // "Niech Garbarnia zajmuje się nie tylko skórami ale wszystkimi materiałami
 // włącznie z łuskami żmii i podobnymi"): the tanner buys the materials of
 // ordinary creatures, at any rarity, for more than the scrapper, and sells
-// them, more of them and cheaper with a better relation, as Jagna does
-// herbs; each at its species' own rarity, dearer with the character's
-// level and less so with the relation (tanneryPrice, #261). Elites' and
-// champions' trophies are not his. He also re-stitches pieces of those
-// materials one rarity up, as often as the gold pays for it (stitchOffer).
+// them, a few kinds of each rarity a day, rarer ones and cheaper with a
+// better relation (tanneryGoods, #262); each at its species' own rarity,
+// dearer with the character's level and less so with the relation
+// (tanneryPrice, #261). Elites' and champions' trophies are not his. He
+// also re-stitches pieces of those materials one rarity up, as often as
+// the gold pays for it (stitchOffer).
 
 import { gradeSteps, knownStack, ordinaryMaterial, parseStack, stackKey } from './crafting.js';
 import { buyCeiling } from './market.js';
 import { exploringHourGold } from './pvp-arena.js';
+import { questPeriod } from './quests.js';
+import { createRng } from './rng.js';
 import { relationDiscount, standingOf } from './settlement.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -44,41 +47,89 @@ export function tanneryPremium(points, content) {
   return premium[Math.min(standingOf(points, content).index, premium.length - 1)];
 }
 
-// His materials in the order he offers them, as stacks of their species'
-// rarity: the commonest first, and within a rarity as the data has them.
+// The materials he trades in by their species' rarity: each rarity that
+// has any, the commonest first, with its materials as the data has them.
 /**
  * @param {Content} content
- * @returns {string[]}
+ * @returns {[string, string[]][]}
  */
-function offered(content) {
-  /** @param {string} id */
-  const rank = (id) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === content.materialsById[id].rarity);
-  /** @type {readonly { id: string }[]} */
-  const materials = content.materials;
-  return materials
-    .filter((material) => ordinaryMaterial(material.id, content))
-    .map((material, index) => ({ id: material.id, index }))
-    .sort((a, b) => rank(a.id) - rank(b.id) || a.index - b.index)
-    .map(({ id }) => stackKey(id, content.materialsById[id].rarity));
+function kinds(content) {
+  /** @type {Map<string, string[]>} */
+  const byRarity = new Map(content.rarities.map((/** @type {{ id: string }} */ rarity) => [rarity.id, []]));
+  for (const material of content.materials) if (ordinaryMaterial(material.id, content)) byRarity.get(material.rarity)?.push(material.id);
+  return [...byRarity].filter(([, ids]) => ids.length > 0);
 }
 
-// The materials the tanner sells at `points` of the relation with him: the
-// first `stock` share of them (the last standing all), as Jagna's herbs.
-// `next` names the standing that adds more, with them.
+/**
+ * @param {string} id
+ * @param {Content} content
+ */
+const rarityRank = (id, content) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === id);
+
+// The rarest of his materials he sells at `points` of the relation with
+// him (sell.topRarity, #262), as the smith raises items the rarer, the
+// better the relation (forge.topRarity).
 /**
  * @param {number} points
  * @param {Content} content
- * @returns {{ goods: string[], next: { standing: string, goods: string[] } | null }}
+ * @returns {string}
  */
-export function tanneryGoods(points, content) {
-  const { stock } = tuning(content).sell;
-  const standing = standingOf(points, content);
-  const all = offered(content);
-  /** @param {number} index */
-  const countAt = (index) => Math.ceil(stock[Math.min(index, stock.length - 1)] * all.length);
-  const count = countAt(standing.index);
-  const more = standing.next ? all.slice(count, countAt(standing.index + 1)) : [];
-  return { goods: all.slice(0, count), next: more.length > 0 ? { standing: standing.next.name, goods: more } : null };
+export function tanneryTopRarity(points, content) {
+  const { topRarity } = tuning(content).sell;
+  return topRarity[Math.min(standingOf(points, content).index, topRarity.length - 1)];
+}
+
+// The materials the tanner sells on the day of `now` at `points` of the
+// relation with him (#262, the author, 11.12.2026: „trzeba zrobić
+// kategorie u niego wedle rzadkości materiałów i żeby sprzedawał dziennie
+// tylko 3 rodzaje, bo to bez sensu, żeby tyle się ich wyświetlało jak mają
+// tę sama funkcję”): `daily` kinds of each rarity, drawn for the day and
+// the same for everyone, as the merchant's goods of the day
+// (merchantStock), of the rarities up to the standing's top
+// (tanneryTopRarity); the commonest first, each rarity's as the data has
+// them. A day draws every rarity, sold or not, so a better relation adds
+// rarer kinds and changes none. `next` names the nearest standing that
+// sells a rarer rarity, with it.
+/**
+ * @param {number} points
+ * @param {number} now
+ * @param {Content} content
+ * @returns {{ goods: string[], next: { standing: string, rarity: string } | null }}
+ */
+export function tanneryGoods(points, now, content) {
+  const { daily } = tuning(content).sell;
+  const day = /** @type {{ key: string }} */ (questPeriod('daily', now, content));
+  const rng = createRng(`tannery:${day.key}`);
+  const top = rarityRank(tanneryTopRarity(points, content), content);
+  /** @type {string[]} */
+  const goods = [];
+  for (const [rarityId, ids] of kinds(content)) {
+    const pool = [...ids];
+    /** @type {Set<string>} */
+    const picked = new Set();
+    while (picked.size < daily && pool.length > 0) picked.add(pool.splice(rng.int(0, pool.length - 1), 1)[0]);
+    if (rarityRank(rarityId, content) <= top) goods.push(...ids.filter((id) => picked.has(id)).map((id) => stackKey(id, rarityId)));
+  }
+  const { standings } = content.settlement;
+  const later = standings.slice(standingOf(points, content).index + 1);
+  const rarer = later.find((/** @type {{ points: number }} */ standing) => rarityRank(tanneryTopRarity(standing.points, content), content) > top);
+  return { goods, next: rarer ? { standing: rarer.name, rarity: tanneryTopRarity(rarer.points, content) } : null };
+}
+
+// The rarest kinds he sells at `points` of the relation with him, whatever
+// the day: the last `count` materials of the standing's top rarity
+// (tanneryTopRarity), as the data has them, as stacks of that rarity. The
+// Bractwo Łowców's gift for the standing (brotherhood-rewards.js).
+/**
+ * @param {number} points
+ * @param {number} count
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function tanneryRarest(points, count, content) {
+  const top = tanneryTopRarity(points, content);
+  const ids = kinds(content).find(([rarityId]) => rarityId === top)?.[1] ?? [];
+  return ids.slice(-count).map((id) => stackKey(id, top));
 }
 
 // The share of the rise with the character's level that his prices take at
@@ -118,16 +169,18 @@ export function tanneryPrice(key, points, level, content) {
   return Math.ceil(base + Math.max(0, byLevel - base) * tanneryLevelGrowth(points, content));
 }
 
-// His goods (tanneryGoods) with the price of a piece for a character of
-// `level` (tanneryPrice), and the standing that adds more.
+// His goods of the day (tanneryGoods) with the price of a piece for a
+// character of `level` (tanneryPrice), and the standing that sells a
+// rarer rarity.
 /**
  * @param {number} points
  * @param {number} level the character's level
+ * @param {number} now
  * @param {Content} content
- * @returns {{ goods: { key: string, price: number }[], next: { standing: string, goods: string[] } | null }}
+ * @returns {{ goods: { key: string, price: number }[], next: { standing: string, rarity: string } | null }}
  */
-export function tanneryStock(points, level, content) {
-  const { goods, next } = tanneryGoods(points, content);
+export function tanneryStock(points, level, now, content) {
+  const { goods, next } = tanneryGoods(points, now, content);
   return { goods: goods.map((key) => ({ key, price: tanneryPrice(key, points, level, content) })), next };
 }
 

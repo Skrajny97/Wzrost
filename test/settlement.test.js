@@ -40,6 +40,7 @@ import {
   materialsTaken,
   orderGoods,
   orderStories,
+  ordinaryMaterial,
   craftBuyCost,
   craftSellPrice,
   craftedFor,
@@ -55,8 +56,9 @@ import {
   settleBoard,
   shopBuilding,
   standingOf,
+  stackKey,
   statResetCost,
-  tanneryStock,
+  tanneryPrice,
 } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -308,9 +310,10 @@ describe('the Osada in the engine', () => {
     // uważać". The cheapest a piece of a rarity is sold for: by the tanner at
     // his last standing, and by Gościwit on his cheapest day at his.
     const sold = {};
-    for (const good of tanneryStock(standings.at(-1).points, 1, content).goods) {
-      const rarityId = good.key.split(':')[1];
-      sold[rarityId] = Math.min(sold[rarityId] ?? Infinity, good.price);
+    // Every kind he sells on some day (#262), at a friend's price at level 1.
+    for (const material of content.materials.filter((one) => ordinaryMaterial(one.id, content))) {
+      const price = tanneryPrice(stackKey(material.id, material.rarity), standings.at(-1).points, 1, content);
+      sold[material.rarity] = Math.min(sold[material.rarity] ?? Infinity, price);
     }
     for (const rarityId of market.merchant.materialRarities) {
       const key = `${content.materials.find((material) => material.rarity === rarityId).id}:${rarityId}`;

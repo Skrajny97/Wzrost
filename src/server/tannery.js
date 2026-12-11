@@ -2,8 +2,9 @@
 // has the rules): Wszebor the tanner buys the character's materials of
 // ordinary creatures (skins, scales, feathers, fangs...) for more than the
 // scrapper and sells them, more of them and cheaper with a better relation,
-// as Jagna does herbs in the Chata zielarki. Both raise the relation with
-// him and the reputation with his brotherhood, up to the day's limit.
+// as Jagna does herbs in the Chata zielarki: a few kinds of each rarity a
+// day, rarer ones with a better relation (#262). Both raise the relation
+// with him and the reputation with his brotherhood, up to the day's limit.
 // Materials take no place in the bag, so the trade works also during an
 // exploration, as the scrapper's does. He also re-stitches pieces of those
 // materials one rarity up for gold, as often as it pays (the Przeszywanie
@@ -88,17 +89,17 @@ function stitchView(player, goods) {
 // The Garbarnia for the page: each stack of materials he takes the
 // character holds, with Wszebor's price of a piece and the scrapper's
 // beside it, his premium, the trade's reputation today out of the day's
-// limit, `shop`: the materials he sells at the relation with him, each
-// with its price at the character's level, the relation's discount and how
-// much slower his prices rise with the level (#261), and the standing that
-// brings more (how many), and
-// `stitch`: the character's stacks he re-stitches (stitchView).
+// limit, `shop`: the materials he sells today at the relation with him
+// (#262), each with its price at the character's level, the relation's
+// discount and how much slower his prices rise with the level (#261), and
+// the standing that sells a rarer rarity (with it), and `stitch`: the
+// character's stacks he re-stitches (stitchView).
 export function tanneryView(player, stored, now) {
   const { resident, reputation } = tuning();
   const points = stored.relations[resident] ?? 0;
   const { premium, bonus, price } = tanneryPrices(player, stored, now);
   const materials = JSON.parse(player.row.materials ?? '{}');
-  const { goods: offered, next } = tanneryStock(points, player.row.level, content());
+  const { goods: offered, next } = tanneryStock(points, player.row.level, now, content());
   const goods = Object.entries(materials)
     .filter(([key, count]) => count > 0 && tannerTakes(key, content()))
     .map(([key, count]) => goodView(key, count, bonus))
@@ -111,7 +112,9 @@ export function tanneryView(player, stored, now) {
     trade: tradeView(stored.tanneryTrade, player.row.level, now, content(), reputation),
     shop: {
       goods: offered.map(({ key, price: cost }) => ({ ...goodView(key, 1), price: cost })),
-      next: next && { standing: next.standing, count: next.goods.length },
+      next: next && { standing: next.standing, rarity: next.rarity },
+      // How many kinds of each rarity a day (#262).
+      daily: tuning().sell.daily,
       discount: relationDiscount(points, content()),
       // How much slower than a stranger's his prices rise with the level (#261).
       slower: 1 - tanneryLevelGrowth(points, content()),
@@ -168,16 +171,18 @@ export async function sellToTanner(context) {
 }
 
 // POST /api/settlement/tannery/buy { key, count }: Wszebor sells a material
-// he has at the relation with him, as many pieces as the gold pays for, straight
-// to the character's materials, as bought goods the Encyklopedia leaves out.
+// of his goods today at the relation with him (#262), as many pieces as the
+// gold pays for, straight to the character's materials, as bought goods the
+// Encyklopedia leaves out.
 export async function buyFromTanner(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireOpen(row);
   const body = await readJson(context.request);
   const stored = settlementOf(row);
-  const good = tanneryStock(stored.relations[tuning().resident] ?? 0, row.level, content()).goods.find((one) => one.key === body.key);
-  if (!good) throw new ApiError(404, 'no_goods', 'Wszebor nie sprzedaje Ci jeszcze tego materiału.');
+  const good = tanneryStock(stored.relations[tuning().resident] ?? 0, row.level, context.now, content()).goods.find((one) => one.key === body.key);
+  // Not his today: past midnight he has other goods.
+  if (!good) throw new ApiError(404, 'no_goods', 'Tego materiału Wszebor dziś nie sprzedaje.');
   if (!Number.isInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Podaj, ile sztuk kupić.');
   const gold = good.price * body.count;
   if (row.gold < gold) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');

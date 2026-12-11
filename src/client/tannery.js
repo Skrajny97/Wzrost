@@ -2,12 +2,17 @@
 // "Niech sprzedaje i skupuje skóry (drożej) na podobieństwo Jagny", then
 // "wszystkimi materiałami włącznie z łuskami żmii i podobnymi"): Wszebor's
 // tabs Kup and Sprzedaj, as Jagna's in the Chata zielarki. Kup lists the
-// creatures' materials he sells at the relation with him, each opening its
-// card under a tap; Sprzedaj the character's, which he buys for more than
-// the scrapper; Przeszyj his Przeszywanie materiału (#258, of materials
-// since #259), pieces of those materials one rarity up for gold, as often
-// as it pays. The Osada's place screen keeps the open tab as it redraws.
+// creatures' materials he sells today at the relation with him, each
+// opening its card under a tap; Sprzedaj the character's, which he buys for
+// more than the scrapper; Przeszyj his Przeszywanie materiału (#258, of
+// materials since #259), pieces of those materials one rarity up for gold,
+// as often as it pays. Each tab's materials fold by rarity (#262, the
+// author, 11.12.2026: „trzeba zrobić kategorie u niego wedle rzadkości
+// materiałów”, and „To przeszywanie też powinno być grupowane
+// rzadkościami”). The Osada's place screen keeps the open tab as it
+// redraws.
 
+import { rarityFolds } from './craft-table.js';
 import { h, icon } from './dom.js';
 import { countOf, formatDecimal, formatNumber, saleGold, tradePace } from './format.js';
 import { t } from './i18n.js';
@@ -58,52 +63,50 @@ function buySheet(good, apply) {
   );
 }
 
-// The Kup tab: the materials he sells at the relation with him, dearer than he
-// buys them and dearer with the character's level (#261), less so with the
-// relation, each opening its card under a tap, and the standing that
-// brings more. They count for the Tablica's orders for materials (the
-// author: "ułatwi dodatkowo sprawę tym, którym braknie pare materiałów do
-// Zleceń w Osadzie").
+// A rarity's adjective for many things ("rzadkie"), in the page's language.
+const rarityPlural = (id) => state.content.rarities?.find((rarity) => rarity.id === id)?.forms?.pl ?? id;
+
+// The Kup tab: the materials he sells today at the relation with him, a few
+// kinds of each rarity (#262), dearer than he buys them and dearer with
+// the character's level (#261), less so with the relation, by rarity, each
+// opening its card under a tap, and the standing that brings a rarer
+// rarity. They count for the Tablica's orders for materials (the author:
+// "ułatwi dodatkowo sprawę tym, którym braknie pare materiałów do Zleceń w
+// Osadzie").
 function shop(view, apply) {
   const { shop: offer, trade } = view;
   const gold = state.character.gold;
+  const row = (good) => {
+    const button = (small) =>
+      h('button', {
+        type: 'button',
+        class: `button button--world${small ? ' button--small' : ''}`,
+        text: t('Kup'),
+        disabled: gold < good.price,
+        onClick: () => buySheet(good, apply),
+      });
+    const price = t('{gold} zł. za sztukę', { gold: formatNumber(good.price) });
+    return h(
+      'li',
+      { class: 'card tannery-good' },
+      stackButton(good, { count: false, meta: price }, () => [h('p', { class: 'market-price', text: `Wszebor: ${price}.` }), button(false)]),
+      button(true),
+    );
+  };
   return h(
     'section',
     { class: 'stack' },
     h('h2', { class: 'section-title', text: t('Towar Wszebora') }),
     h('p', {
       class: 'muted',
-      text: `${t('Wszebor sprzedaje materiały ze stworów drożej, niż je skupuje, a na wyższych poziomach postaci jego ceny rosną.')} ${offer.discount > 0 ? t('Dzięki relacji z nim ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(offer.discount * 100), slower: formatDecimal(offer.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${tradeLine(trade)}`,
+      text: `${t('Każdego dnia Wszebor sprzedaje po {kinds} materiałów z każdej rzadkości, a o północy zmienia towar. Sprzedaje drożej, niż skupuje, a na wyższych poziomach postaci jego ceny rosną.', { kinds: countOf(offer.daily, 'rodzaj', 'rodzaje', 'rodzajów') })} ${offer.discount > 0 ? t('Dzięki relacji z nim ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(offer.discount * 100), slower: formatDecimal(offer.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${tradeLine(trade)}`,
     }),
     h('p', { class: 'muted', text: t('Kupione materiały pasują do zleceń z Tablicy zleceń.') }),
-    h(
-      'ul',
-      { class: 'stack market-list' },
-      offer.goods.map((good) => {
-        const button = (small) =>
-          h('button', {
-            type: 'button',
-            class: `button button--world${small ? ' button--small' : ''}`,
-            text: t('Kup'),
-            disabled: gold < good.price,
-            onClick: () => buySheet(good, apply),
-          });
-        const price = t('{gold} zł. za sztukę', { gold: formatNumber(good.price) });
-        return h(
-          'li',
-          { class: 'card tannery-good' },
-          stackButton(good, { count: false, meta: price }, () => [h('p', { class: 'market-price', text: `Wszebor: ${price}.` }), button(false)]),
-          button(true),
-        );
-      }),
-    ),
+    rarityFolds('tannery-buy', offer.goods, (goods) => h('ul', { class: 'stack market-list' }, goods.map(row))),
     offer.next &&
       h('p', {
         class: 'muted',
-        text: t('Od stopnia relacji {standing} dojdą kolejne: {materials}.', {
-          standing: offer.next.standing,
-          materials: countOf(offer.next.count, 'materiał', 'materiały', 'materiałów'),
-        }),
+        text: t('Od stopnia relacji {standing} Wszebor sprzeda Ci też {rarity} materiały.', { standing: offer.next.standing, rarity: rarityPlural(offer.next.rarity) }),
       }),
   );
 }
@@ -149,9 +152,26 @@ function sellSheet(good, apply) {
 }
 
 // The Sprzedaj tab: the character's materials, which he buys for more than the
-// scrapper, and for more again with a better relation.
+// scrapper, and for more again with a better relation, by rarity, as the
+// Przeszyj tab lists them (#262).
 function sale(view, apply) {
   const { premium, best, goods, trade } = view;
+  // The material's icon by its name, as at Jagna's, and the name in its
+  // rarity's colour, as in the bag, so what to sell shows at a glance (a
+  // player via the author, 12.11.2026).
+  const row = (good) =>
+    h(
+      'li',
+      { class: 'settlement-good' },
+      h(
+        'p',
+        { class: 'settlement-good-name' },
+        h('span', { class: 'potion-pick-art' }, stackArt(good)),
+        h('strong', { class: 'item-name', vars: { '--rarity': good.material.color }, text: `${good.name} × ${formatNumber(good.count)}` }),
+      ),
+      h('p', { class: 'muted', text: t('{price} zł. za sztukę, u złomiarza {scrap} zł.', { price: formatDecimal(good.price), scrap: formatDecimal(good.scrap) }) }),
+      h('button', { type: 'button', class: 'button button--world button--small', text: t('Sprzedaj'), onClick: () => sellSheet(good, apply) }),
+    );
   return h(
     'section',
     { class: 'stack', 'data-guide': 'tannery-sell' },
@@ -162,27 +182,7 @@ function sale(view, apply) {
     }),
     goods.length === 0
       ? h('p', { class: 'muted', text: t('Nie masz materiałów ze stworów, które Wszebor kupuje.') })
-      : h(
-          'ul',
-          { class: 'settlement-goods' },
-          goods.map((good) =>
-            h(
-              'li',
-              { class: 'settlement-good' },
-              // The material's icon by its name, as at Jagna's, and the name in
-              // its rarity's colour, as in the bag, so what to sell
-              // shows at a glance (a player via the author, 12.11.2026).
-              h(
-                'p',
-                { class: 'settlement-good-name' },
-                h('span', { class: 'potion-pick-art' }, stackArt(good)),
-                h('strong', { class: 'item-name', vars: { '--rarity': good.material.color }, text: `${good.name} × ${formatNumber(good.count)}` }),
-              ),
-              h('p', { class: 'muted', text: t('{price} zł. za sztukę, u złomiarza {scrap} zł.', { price: formatDecimal(good.price), scrap: formatDecimal(good.scrap) }) }),
-              h('button', { type: 'button', class: 'button button--world button--small', text: t('Sprzedaj'), onClick: () => sellSheet(good, apply) }),
-            ),
-          ),
-        ),
+      : rarityFolds('tannery-sell', goods, (some) => h('ul', { class: 'settlement-goods' }, some.map(row))),
   );
 }
 
@@ -215,11 +215,25 @@ export function stackName(good) {
 // Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem
 // złota, szczególnie kolejne przeszycia”, and then: „Wszebor miał
 // przeszywac tylko materiały”, #259): the character's materials he trades
-// in, as the Sprzedaj tab lists them, each with the rarity a stitch gives
-// and the gold for a piece, and the day's trade it counts for. `open`
-// opens a stack's sheet (stitchSheet on the Osada's screen).
+// in, as the Sprzedaj tab lists them, by rarity (#262), each with the
+// rarity a stitch gives and the gold for a piece, and the day's trade it
+// counts for. `open` opens a stack's sheet (stitchSheet on the Osada's
+// screen).
 function stitching(view, open) {
   const { goods } = view.stitch;
+  const row = (good) =>
+    h(
+      'li',
+      { class: 'settlement-good' },
+      stackName(good),
+      good.gold === undefined
+        ? h('p', { class: 'muted', text: t('Wyżej tej rzadkości już nie ma.') })
+        : [
+            stitchChange(good.rarity, good.rarityName, good.next, good.nextName),
+            h('p', { class: 'muted', text: t('{gold} zł. za sztukę', { gold: formatNumber(good.gold) }) }),
+            h('button', { type: 'button', class: 'button button--world button--small', text: t('Przeszyj'), onClick: () => open(good) }),
+          ],
+    );
   return h(
     'section',
     { class: 'stack', 'data-guide': 'tannery-stitch' },
@@ -230,24 +244,7 @@ function stitching(view, open) {
     }),
     goods.length === 0
       ? h('p', { class: 'muted', text: t('Nie masz materiałów ze stworów, które Wszebor przeszywa.') })
-      : h(
-          'ul',
-          { class: 'settlement-goods' },
-          goods.map((good) =>
-            h(
-              'li',
-              { class: 'settlement-good' },
-              stackName(good),
-              good.gold === undefined
-                ? h('p', { class: 'muted', text: t('Wyżej tej rzadkości już nie ma.') })
-                : [
-                    stitchChange(good.rarity, good.rarityName, good.next, good.nextName),
-                    h('p', { class: 'muted', text: t('{gold} zł. za sztukę', { gold: formatNumber(good.gold) }) }),
-                    h('button', { type: 'button', class: 'button button--world button--small', text: t('Przeszyj'), onClick: () => open(good) }),
-                  ],
-            ),
-          ),
-        ),
+      : rarityFolds('tannery-stitch', goods, (some) => h('ul', { class: 'settlement-goods' }, some.map(row))),
   );
 }
 

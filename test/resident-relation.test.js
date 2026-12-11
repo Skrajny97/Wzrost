@@ -7,8 +7,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { herbalistStock, relationPerks, residentRelation, tanneryGoods } from '../src/engine/index.js';
-import { countedForm } from '../src/engine/text.js';
+import { herbalistStock, relationPerks, residentRelation } from '../src/engine/index.js';
 import { contentIn } from '../src/server/content.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -100,10 +99,11 @@ describe('the relation with a resident in the engine', () => {
     assert.equal(line('herbalist', 260), `Zaufany: 3 rzadkie przepisy Alchemii, ${herbs} ziół na sprzedaż, towar o 7,5% tańszy i płaci o 25% więcej niż złomiarz`);
     // The Bractwo Zielarzy's reputation at Zaufany taught them already.
     assert.equal(line('herbalist', 260, { reputation: { herbalists: 700 } }), `Zaufany: ${herbs} ziół na sprzedaż, towar o 7,5% tańszy i płaci o 25% więcej niż złomiarz`);
-    const materials = tanneryGoods(50, content).goods.length;
-    const pieces = countedForm(materials, ['materiał', 'materiały', 'materiałów']);
-    // His prices rise with the level the slower, the better the relation (#261).
-    assert.equal(line('tanner', 0), `Znajomy: ${materials} ${pieces} na sprzedaż, towar o 2,5% tańszy, ceny rosną z poziomem o 15% wolniej i płaci o 15% więcej niż złomiarz`);
+    // From Znajomy he sells the rare materials too (#262); his prices rise
+    // with the level the slower, the better the relation (#261).
+    assert.equal(line('tanner', 0), `Znajomy: materiały na sprzedaż do rzadkości „${content.raritiesById.rare.name}”, towar o 2,5% tańszy, ceny rosną z poziomem o 15% wolniej i płaci o 15% więcej niż złomiarz`);
+    // Zaufany sells no rarer ones than Stały klient: no word of them.
+    assert.doesNotMatch(line('tanner', 260), /na sprzedaż/);
     // What Wszebor pays has the Bractwo Łowców's points in it, as his trade does.
     const hunters = content.settlement.brotherhoodPerks.tanneryPremium.byStanding[1];
     assert.match(line('tanner', 0, { reputation: { hunters: 50 } }), new RegExp(`płaci o ${Math.round((0.15 + hunters) * 100)}% więcej niż złomiarz$`));

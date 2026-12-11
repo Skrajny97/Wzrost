@@ -2140,6 +2140,10 @@
     "0.7.17": {
       "title": "Version 0.7.17",
       "body": "- An item's card in the bag has a new “What it gives your companions” part. It lists each companion who can wear the item now, with a verdict: better, worse or a trade-off. No more looking through each companion's gear.\n- Unfold a companion to see what they wear in that slot now and how their numbers would change. The “Equip on the companion” button puts the item on at once, and what the companion wore there goes back to your bag."
+    },
+    "0.7.18": {
+      "title": "Version 0.7.18",
+      "body": "- In the Tannery, Wszebor now sells 3 kinds of material of each rarity a day, and his goods change at midnight. They come in groups by rarity that you can fold, so the list is much shorter.\n- A better relationship with Wszebor opens rarer materials: a Stranger can buy only common ones, an Acquaintance rare ones too, a Regular and a Trusted customer unique ones too, and a Friend epic ones too.\n- Wszebor's materials cost much more and get dearer with your level from level 5. Without a relationship, a common piece costs about as much gold as an hour of exploring brings at your level. A better relationship still slows the rise.\n- Re-stitching costs about three times as much as before, so that buying a cheaper material and re-stitching it never comes out cheaper than buying a rarer one.\n- The “Sell” and “Re-stitch” tabs are grouped by rarity too."
     }
   }
 }

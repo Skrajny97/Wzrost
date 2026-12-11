@@ -210,7 +210,7 @@
       "forge": "reforging up to the “{rarity}” rarity",
       "recipes": "{count|rare Alchemy recipe|rare Alchemy recipes|rare Alchemy recipes}",
       "herbs": "{count|herb|herbs|herbs} for sale",
-      "materials": "{count|material|materials|materials} for sale",
+      "materials": "materials for sale up to the “{rarity}” rarity",
       "discount": "goods {percent}% cheaper",
       "slower": "prices rise with level {percent}% more slowly",
       "premium": "pays {percent}% more than the scrap dealer",

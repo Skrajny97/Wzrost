@@ -3,14 +3,14 @@
 // and B): once for each standing, in each brotherhood apart, Punkty
 // Systemu and a gift of the brotherhood's goods (data/settlement.json
 // standingRewards). The Bractwo Zielarzy gives the herbs that the standing
-// puts on Jagna's shelf, the Bractwo Łowców the rarest of the materials it
-// puts on Wszebor's, the Bractwo Kowali parts of the Warsztat and the
-// Kompania Kupców gold. A standing passed before the rewards came is
-// rewarded too, at the first "Odbierz".
+// puts on Jagna's shelf, the Bractwo Łowców the rarest kinds of the rarest
+// materials Wszebor sells at it (tanneryRarest), the Bractwo Kowali parts
+// of the Warsztat and the Kompania Kupców gold. A standing passed before
+// the rewards came is rewarded too, at the first "Odbierz".
 
 import { herbalistStock } from './market.js';
 import { standingOf } from './settlement.js';
-import { tanneryGoods } from './tannery.js';
+import { tanneryRarest } from './tannery.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, number>} Counts */
@@ -48,11 +48,7 @@ export function standingReward(brotherhoodId, index, content) {
     for (const herb of herbalistStock(standings[index].points, content).herbs) if (!before.has(herb.id)) reward.herbs[herb.id] = herbs;
   }
   const materials = at(gift.materials, index) ?? 0;
-  if (materials > 0) {
-    const before = tanneryGoods(standings[index - 1].points, content).goods.length;
-    const added = tanneryGoods(standings[index].points, content).goods.slice(before);
-    for (const key of added.slice(-(gift.rarest ?? 1))) reward.materials[key] = materials;
-  }
+  if (materials > 0) for (const key of tanneryRarest(standings[index].points, gift.rarest ?? 1, content)) reward.materials[key] = materials;
   return reward;
 }
 

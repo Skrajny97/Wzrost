@@ -110,7 +110,7 @@
             "forge": { "type": "string", "pattern": "\\{rarity\\}" },
             "recipes": { "type": "string", "pattern": "\\{count[|}]" },
             "herbs": { "type": "string", "pattern": "\\{count[|}]" },
-            "materials": { "type": "string", "pattern": "\\{count[|}]" },
+            "materials": { "type": "string", "pattern": "\\{rarity\\}" },
             "discount": { "type": "string", "pattern": "\\{percent\\}" },
             "slower": { "type": "string", "pattern": "\\{percent\\}", "description": "O ile wolniej ceny towaru rosną z poziomem postaci (Wszebor, #261)." },
             "premium": { "type": "string", "pattern": "\\{percent\\}" },
@@ -1164,7 +1164,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["resident", "brotherhood", "premium", "reputation", "sell", "stitch"],
-      "description": "Garbarnia (pytanie 325 A, src/engine/tannery.js): garbarz skupuje i sprzedaje materiały zwykłych stworów, jak zielarka zioła (autor: „Niech Garbarnia zajmuje się nie tylko skórami ale wszystkimi materiałami włącznie z łuskami żmii i podobnymi”), w każdej rzadkości; trofea elit i czempionów nie są jego. Płaci za nie cenę złomiarza (z premią Skupu złomu w obozie) i o premium więcej, według stopnia relacji z nim. Przy każdym stopniu relacji sprzedaje udział stock wszystkich tych materiałów: najpierw pospolite, potem rzadkie, unikalne i epickie, a w jednej rzadkości w kolejności z data/materials.json. Każdy sprzedaje w rzadkości jego gatunku, margin razy drożej niż najwięcej, ile płaci za niego ktokolwiek w grze (buyCeiling w src/engine/market.js), mniej upust relacji (relationDiscount). Za handel rośnie relacja z nim i reputacja bractwa brotherhood: punkt za każde goldPerPointPerLevel złota razy poziom postaci, najwyżej daily punktów dziennie, osobno od limitu u zielarki.",
+      "description": "Garbarnia (pytanie 325 A, src/engine/tannery.js): garbarz skupuje i sprzedaje materiały zwykłych stworów, jak zielarka zioła (autor: „Niech Garbarnia zajmuje się nie tylko skórami ale wszystkimi materiałami włącznie z łuskami żmii i podobnymi”), w każdej rzadkości; trofea elit i czempionów nie są jego. Płaci za nie cenę złomiarza (z premią Skupu złomu w obozie) i o premium więcej, według stopnia relacji z nim. Każdego dnia sprzedaje po daily rodzajów tych materiałów z każdej rzadkości do topRarity stopnia relacji z nim, wylosowanych na dzień i takich samych dla wszystkich (#262). Każdy sprzedaje w rzadkości jego gatunku, margin razy drożej niż najwięcej, ile płaci za niego ktokolwiek w grze (buyCeiling w src/engine/market.js), mniej upust relacji (relationDiscount). Za handel rośnie relacja z nim i reputacja bractwa brotherhood: punkt za każde goldPerPointPerLevel złota razy poziom postaci, najwyżej daily punktów dziennie, osobno od limitu u zielarki.",
       "properties": {
         "resident": { "type": "string", "description": "Garbarz: id mieszkańca, przy którym rośnie relacja za handel." },
         "brotherhood": { "type": "string", "description": "Bractwo, u którego rośnie reputacja za handel." },
@@ -1173,13 +1173,14 @@
         "sell": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["margin", "stock", "minutesPerSell", "levelGrowth"],
+          "required": ["margin", "topRarity", "daily", "minutesPerSell", "levelGrowth"],
           "description": "Materiały, które garbarz sprzedaje.",
           "properties": {
             "$comment": { "type": "string" },
             "margin": { "type": "number", "exclusiveMinimum": 1, "description": "Ile razy drożej niż najwięcej, ile za materiał płaci ktokolwiek w grze." },
-            "stock": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "description": "Jaką część materiałów zwykłych stworów sprzedaje przy każdym stopniu relacji z nim; ostatni stopień 1, czyli wszystkie." },
-            "minutesPerSell": { "type": "number", "exclusiveMinimum": 0, "description": "Cena z poziomu postaci (#261): tyle minut wypraw na poziomie postaci za każdy stopień sell rzadkości sztuki. Gdy to więcej niż cena z margin, cena rośnie o część levelGrowth różnicy." },
+            "topRarity": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Najrzadsza rzadkość materiałów, które sprzedaje, według stopnia relacji z nim (#262). Nie może maleć z wyższym stopniem." },
+            "daily": { "type": "integer", "minimum": 1, "description": "Ile rodzajów materiałów każdej rzadkości sprzedaje danego dnia (#262): wylosowanych na dzień, takich samych dla wszystkich." },
+            "minutesPerSell": { "type": "number", "exclusiveMinimum": 0, "description": "Cena z poziomu postaci (#261, od #262 godzina): tyle minut wypraw na poziomie postaci za każdy stopień sell rzadkości sztuki. Gdy to więcej niż cena z margin, cena rośnie o część levelGrowth różnicy." },
             "levelGrowth": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0, "maximum": 1 }, "description": "Jaką część wzrostu ceny z poziomem postaci płaci się przy każdym stopniu relacji z nim (1: cały, 0,5: połowę). Nie może rosnąć z wyższym stopniem." }
           }
         },

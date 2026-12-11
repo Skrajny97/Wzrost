@@ -2173,9 +2173,9 @@ function checkAscension(data) {
 }
 
 // The Garbarnia (325 A): its tanner and brotherhood exist, he pays more
-// with each standing, and he sells a share of the ordinary creatures'
-// materials at first and more with each standing, all of them at the last,
-// as Jagna her herbs.
+// with each standing, and he sells the ordinary creatures' materials of a
+// rarer rarity, or the same, with each standing, of rarities he has
+// materials of (#262).
 function checkTannery(data) {
   const errors = [];
   const { tannery, residents, brotherhoods, standings } = data.settlement;
@@ -2183,10 +2183,13 @@ function checkTannery(data) {
   if (!residents.some((resident) => resident.id === tannery.resident)) errors.push(`settlement.json: tannery.resident to nieznany mieszkaniec ${tannery.resident}`);
   if (!brotherhoods.some((brotherhood) => brotherhood.id === tannery.brotherhood)) errors.push(`settlement.json: tannery.brotherhood to nieznane bractwo ${tannery.brotherhood}`);
   if (tannery.premium.some((premium, index) => index > 0 && premium < tannery.premium[index - 1])) errors.push('settlement.json: tannery.premium nie może maleć ze stopniem');
-  const { stock } = tannery.sell;
-  if (stock.length > standings.length) errors.push('settlement.json: tannery.sell.stock ma więcej liczb niż stopni');
-  if (stock.some((share, index) => index > 0 && share < stock[index - 1])) errors.push('settlement.json: tannery.sell.stock nie może maleć ze stopniem');
-  if (stock.at(-1) !== 1) errors.push('settlement.json: tannery.sell.stock na ostatnim stopniu musi być 1 (wszystkie materiały)');
+  const { topRarity } = tannery.sell;
+  const order = data.rarities.map((rarity) => rarity.id);
+  const ordinary = new Set(data.monsters.filter((monster) => !monster.elite && !monster.champion).map((monster) => monster.id));
+  const his = new Set(data.materials.materials.filter((material) => ordinary.has(material.monster)).map((material) => material.rarity));
+  if (topRarity.length > standings.length) errors.push('settlement.json: tannery.sell.topRarity ma więcej rzadkości niż stopni');
+  for (const id of topRarity) if (!his.has(id)) errors.push(`settlement.json: tannery.sell.topRarity: garbarz nie ma materiałów rzadkości ${id}`);
+  if (topRarity.some((id, index) => index > 0 && order.indexOf(id) < order.indexOf(topRarity[index - 1]))) errors.push('settlement.json: tannery.sell.topRarity nie może maleć ze stopniem');
   // The rise of his prices with the level (#261): a better relation never
   // takes a bigger share of it, so it never pays more.
   const { levelGrowth } = tannery.sell;

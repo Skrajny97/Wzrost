@@ -2680,6 +2680,11 @@
       "id": "0.7.17",
       "title": "Wersja 0.7.17",
       "body": "- Na karcie przedmiotu w plecaku jest nowa część „Co da towarzyszom”. Widać w niej każdego towarzysza, który może ten przedmiot założyć już teraz, z oceną: lepiej, gorzej albo coś za coś. Nie trzeba już zaglądać do ekwipunku każdego z nich.\n- Po rozwinięciu towarzysza widać, co nosi teraz w tym miejscu i jak zmienią się jego wartości. Przycisk „Załóż towarzyszowi” (przy towarzyszce „Załóż towarzyszce”) od razu zakłada przedmiot, a to, co towarzysz nosił w tym miejscu, wraca do plecaka."
+    },
+    {
+      "id": "0.7.18",
+      "title": "Wersja 0.7.18",
+      "body": "- W Garbarni Wszebor sprzedaje każdego dnia po 3 rodzaje materiałów z każdej rzadkości, a o północy zmienia towar. Materiały są w grupach według rzadkości, które możesz zwinąć, więc lista jest dużo krótsza.\n- Lepsza relacja z Wszeborem otwiera rzadsze materiały: Obcy kupi tylko pospolite, Znajomy także rzadkie, Stały klient i Zaufany także unikalne, a Przyjaciel także epickie.\n- Materiały u Wszebora są dużo droższe i drożeją z Twoim poziomem już od 5. poziomu. Bez relacji z nim pospolita sztuka kosztuje mniej więcej tyle złota, ile przynosi godzina wypraw na Twoim poziomie. Lepsza relacja dalej hamuje ten wzrost.\n- Przeszywanie kosztuje mniej więcej trzy razy tyle co dotąd, żeby kupno tańszego materiału i przeszycie go nie wychodziło taniej niż kupno rzadszego.\n- Zakładki „Sprzedaj” i „Przeszyj” też mają grupy według rzadkości."
     }
   ]
 }

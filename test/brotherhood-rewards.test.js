@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { buyCeiling, herbalistStock, standingReward, standingRewardsDue, tanneryGoods } from '../src/engine/index.js';
+import { buyCeiling, herbalistStock, standingReward, standingRewardsDue, tanneryRarest } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -35,8 +35,8 @@ describe('the rewards for a new standing, in the engine', () => {
       const added = herbalistStock(standings[index].points, content).herbs.filter((herb) => !before.has(herb.id)).map((herb) => herb.id);
       assert.deepEqual(Object.keys(herbs.herbs), added, 'the herbs the standing puts on Jagna’s shelf');
       const hunters = standingReward('hunters', index, content);
-      const shelf = tanneryGoods(standings[index].points, content).goods.slice(tanneryGoods(standings[index - 1].points, content).goods.length);
-      assert.deepEqual(Object.keys(hunters.materials), shelf.slice(-3), 'the three rarest it puts on Wszebor’s');
+      // Whatever the day: he sells a few kinds a day of each rarity (#262).
+      assert.deepEqual(Object.keys(hunters.materials), tanneryRarest(standings[index].points, 3, content), 'the three rarest kinds of the rarest rarity Wszebor sells at it');
       const smiths = standingReward('smiths', index, content);
       for (const id of Object.keys(smiths.parts)) assert.ok(content.partsById[id], id);
       assert.ok(standingReward('merchants', index, content).gold > 0);

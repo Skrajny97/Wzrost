@@ -15,7 +15,7 @@ import { starStanding } from './ascension.js';
 import { forgeTopRarity } from './forge.js';
 import { herbalistStock } from './market.js';
 import { brotherhoodPerk, herbalistPremium, reforgeChoices, relationDiscount, standingOf } from './settlement.js';
-import { tanneryGoods, tanneryLevelGrowth, tanneryPremium } from './tannery.js';
+import { tanneryLevelGrowth, tanneryPremium, tanneryTopRarity } from './tannery.js';
 import { counted, decimalText } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -55,9 +55,10 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
   if (settlement.forge?.resident === residentId) perks.forge = (points) => forgeTopRarity(points, content);
   // Jagna and Wszebor pay more than the scrapper (premium; Wszebor also
   // the Bractwo Łowców's points, as his trade adds them), sell more goods
-  // (sell.stock) and teach (Jagna's rare recipes, which the Bractwo
-  // Zielarzy's reputation may have taught already: a recipe counts once
-  // its standing is above that reputation).
+  // (Jagna's sell.stock; Wszebor's rarer ones, sell.topRarity, #262) and
+  // teach (Jagna's rare recipes, which the Bractwo Zielarzy's reputation
+  // may have taught already: a recipe counts once its standing is above
+  // that reputation).
   if (settlement.herbalist?.resident === residentId) {
     perks.premium = (points) => herbalistPremium(points, content);
     if (settlement.herbalist.sell) perks.herbs = (points) => herbalistStock(points, content).herbs.length;
@@ -68,7 +69,7 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
   if (settlement.tannery?.resident === residentId) {
     perks.premium = (points) => tanneryPremium(points, content) + brotherhoodPerk('tanneryPremium', reputation, content);
     if (settlement.tannery.sell) {
-      perks.materials = (points) => tanneryGoods(points, content).goods.length;
+      perks.materials = (points) => tanneryTopRarity(points, content);
       // His prices rise with the character's level the slower, the better
       // the relation (#261).
       perks.slower = (points) => 1 - tanneryLevelGrowth(points, content);
@@ -92,7 +93,7 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
 }
 
 // The perks counted in pieces, not shares.
-const COUNTS = new Set(['choices', 'herbs', 'materials']);
+const COUNTS = new Set(['choices', 'herbs']);
 
 // A perk as its line says it (residentRelation.perks): shares in percents
 // (to a tenth, "2,5" in Polish, "2.5" in English), counts with their nouns,
@@ -108,7 +109,7 @@ function perkWords(kind, value, before, content) {
   const words = content.settlement.residentRelation.perks;
   const fill = (/** @type {Record<string, unknown>} */ vars) => counted(words[kind], vars).replace(/\{(\w+)\}/g, (/** @type {string} */ whole, /** @type {string} */ name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
   if (typeof value === 'boolean') return words[kind];
-  if (kind === 'forge') return fill({ rarity: content.raritiesById[String(value)]?.name ?? value });
+  if (kind === 'forge' || kind === 'materials') return fill({ rarity: content.raritiesById[String(value)]?.name ?? value });
   if (kind === 'recipes') return fill({ count: Number(value) - Number(before) });
   if (COUNTS.has(kind)) return fill({ count: Number(value) });
   return fill({ percent: decimalText(Math.round(Number(value) * 1000) / 10, content) });

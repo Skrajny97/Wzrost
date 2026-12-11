@@ -3384,6 +3384,45 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Sklep Wszebora: towar dnia według rzadkości (#262, 11.12.2026, od 0.7.18)
+
+Autor 11.12.2026: „Widze że te materiały u Wszebora nadal są tanie, do tego trzeba zrobić kategorie u niego wedle rzadkości materiałów i żeby sprzedawał dziennie tylko 3 rodzaje, bo to bez sensu, żeby tyle się ich wyświetlało jak mają tę sama funkcję, tylko mnóstwo scrollowania wtedy jest” i „To przeszywanie też powinno być grupowane rzadkościami”.
+
+1. **Towar dnia** (`tanneryGoods` w `src/engine/tannery.js`). Każdego dnia Wszebor sprzedaje po 3 rodzaje materiałów (`sell.daily`) z każdej rzadkości, którą sprzedaje na stopniu relacji postaci. „3 rodzaje” to 3 z każdej rzadkości, a nie 3 w ogóle, bo autor chce kategorii według rzadkości (brakujący szczegół).
+   - Rodzaje są wylosowane na dzień, takie same dla wszystkich graczy, i zmieniają się o północy czasu polskiego, jak zadania dnia (`questPeriod('daily')`, ziarno `tannery:<dzień>`).
+   - W ciągu dwóch miesięcy przez sklep przechodzi prawie każdy rodzaj (test: co najmniej 40 rodzajów z każdej rzadkości albo wszystkie, gdy jest ich mniej).
+   - Każdy materiał dalej tylko w rzadkości swojego gatunku, jak dotąd.
+2. **Rzadkości według relacji** (`sell.topRarity`; do 0.7.17 udziały wszystkich materiałów `sell.stock`: 20, 40, 60, 80 i 100%, od najpospolitszych). Obcy kupi tylko pospolite, Znajomy do rzadkich, Stały klient i Zaufany do unikalnych, Przyjaciel do epickich (brakujący szczegół: progi, podobne do dawnych udziałów). Zaufany nie dokłada rzadkości, ale dalej daje większy upust, wolniejszy wzrost cen i wyższe ceny skupu.
+3. **Ceny** (`sell.minutesPerSell` 60, do 0.7.17 10). Obcy płaci za pospolitą sztukę tyle, ile daje godzina wypraw na jego poziomie, za rzadką dwie godziny, za unikalną cztery, za epicką osiem. Relacja dalej hamuje wzrost (#261), a dolna granica z #261 zostaje, więc na 1. poziomie ceny są jak dotąd. Ceny rosną już od 5. poziomu (do 0.7.17 od ok. 30.), a na 100. poziomie są sześć razy wyższe niż w 0.7.17.
+
+   | Poziom postaci | Godzina wypraw | Pospolita, Obcy | Pospolita, Przyjaciel | Epicka, Obcy | Epicka, Przyjaciel |
+   |---|---|---|---|---|---|
+   | 1 | 14 zł | 67 | 61 | 535 | 481 |
+   | 10 | 136 zł | 136 | 99 | 1088 | 785 |
+   | 30 | 390 zł | 390 | 226 | 3120 | 1801 |
+   | 50 | 760 zł | 760 | 411 | 6080 | 3281 |
+   | 100 | 1390 zł | 1390 | 726 | 11 120 | 5801 |
+   | 200 | 3567 zł | 3567 | 1814 | 28 534 | 14 508 |
+   | 300 | 6420 zł | 6420 | 3241 | 51 360 | 25 921 |
+   | 500 | 10 700 zł | 10 700 | 5381 | 85 600 | 43 041 |
+
+   Materiały, które daje godzina wypraw, kosztowałyby u Wszebora od 2 godzin wypraw (niskie poziomy) do 4–6 godzin (od 30. poziomu), więc kupno jest wyraźnie droższe niż zdobycie ich samemu.
+4. **Przeszywanie trzy razy droższe** (`stitch.minutesPerSell` 30, do 0.7.17 10; mój brakujący szczegół). Kowadło, Kuźnia i Zaklinaczka biorą dowolne materiały danej rzadkości (481 B), więc tania sztuka przeszyta wyżej zastępuje droższą.
+   - Przy 10 minutach kupno pospolitej sztuki i przeszycie jej na rzadką kosztowałoby 80 minut wypraw zamiast 120 za rzadką, a na unikalną 160 zamiast 240.
+   - Przy 30 minutach, połowie `sell.minutesPerSell`, przeszycie o stopień kosztuje tyle, ile różnica cen Obcego między tymi rzadkościami, więc kupno tańszej sztuki i przeszycie nigdy nie wychodzi taniej niż kupno rzadszej.
+   - Przeszywanie materiałów z własnych wypraw też drożeje: pospolita na rzadką kosztuje na 30. poziomie 390 zł zamiast 130, na 100. poziomie 1390 zł zamiast 463, na 500. poziomie 10 700 zł zamiast 3567. Dolna granica (`buyCeiling`) zostaje, więc na pierwszych poziomach ceny są jak dotąd (pospolita na rzadką do 5. poziomu).
+   - Jeśli autor woli dawne ceny przeszycia, wystarczy przywrócić 10 w danych.
+5. **Na ekranie** (`src/client/tannery.js`). Zakładki „Kup”, „Sprzedaj” i „Przeszyj” mają zwijane grupy według rzadkości, jak Stół rozbiórki (`rarityFolds` z `src/client/craft-table.js`). Grupy w „Sprzedaj” to mój dodatek: ta zakładka pokazuje tę samą listę materiałów z plecaka co „Przeszyj”.
+   - „Kup” zaczyna się od „Każdego dnia Wszebor sprzedaje po 3 rodzaje materiałów z każdej rzadkości, a o północy zmienia towar. Sprzedaje drożej, niż skupuje, a na wyższych poziomach postaci jego ceny rosną.”, a pod listą stoi np. „Od stopnia relacji Znajomy Wszebor sprzeda Ci też rzadkie materiały.” (brakujące szczegóły: teksty).
+   - Materiał spoza dzisiejszego towaru: „Tego materiału Wszebor dziś nie sprzedaje.”
+   - To drobna zmiana w istniejącym ekranie, sprawdzona na zrzutach (320, 430, 1366 i 1920 px, po polsku i po angielsku) i w `tools/layout-check.cjs`.
+6. **Pasek relacji** (`residentRelation`). Korzyść stopnia to „materiały na sprzedaż do rzadkości „rzadki”” zamiast liczby materiałów, tak jak przekucie u Kowala („przekucie do rzadkości „…””).
+7. **Upominek Bractwa Łowców** (`tanneryRarest`): trzy ostatnie rodzaje (w kolejności danych) najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu, bez względu na dzień. Liczby sztuk bez zmian. Stały klient i Zaufany dostają te same trzy unikalne rodzaje (po 2 i po 4 sztuki), bo Zaufany nie dokłada rzadkości.
+8. **Bez zmian.** Nagrana kwestia narratora o Garbarni („…a z każdym stopniem relacji Wszebor ma więcej towaru.”, `data/tutorial.json`) zostaje, bo lepsza relacja dalej dokłada towaru.
+9. **Do decyzji autora.** Kupiec na Targowisku sprzedaje co dzień dwa rzadsze materiały (rzadkie, unikalne albo epickie, po 10 sztuk) po stałych cenach (ok. 120, 240 i 480 zł za sztukę), bez wzrostu z poziomem. Na 10. poziomie to mniej niż połowa ceny Wszebora, a na 100. poziomie ok. jedna dwudziesta. Ten etap tego nie zmienia, bo autor mówił o Wszeborze. Propozycja jest na stronie ocen (1658).
+10. **„Co nowego?”** Szkic „Wersja 0.7.18” (`data/news.json`, po angielsku `data/en/news.json`) czeka w Panelu autora na „Opublikuj”.
+11. **Gdzie co jest.** Liczby w `data/settlement.json` (`tannery.sell`: `topRarity`, `daily`, `minutesPerSell`; `tannery.stitch.minutesPerSell`; `residentRelation.perks.materials`). Kod: `tanneryGoods`, `tanneryTopRarity`, `tanneryRarest` i `tanneryStock` w `src/engine/tannery.js`, upominek w `src/engine/brotherhood-rewards.js`, pasek relacji w `src/engine/resident-relation.js`, serwer `src/server/tannery.js` (`shop.next` ze stopniem i rzadkością, `shop.daily`), ekran `src/client/tannery.js`. `tools/validate-data.mjs` pilnuje, żeby każda rzadkość z `topRarity` miała materiały i żeby rzadkości nie malały z relacją. Testy: `test/tannery.test.js`, `test/brotherhood-rewards.test.js`, `test/resident-relation.test.js`, `test/settlement.test.js`.
+
 ## Co da towarzyszom na karcie przedmiotu (#255, 1653 A, 11.12.2026, od 0.7.17)
 
 Pomysł gracza z Discorda, który autor przekazał 11.12.2026: „w menu postaci klikając w ekwipunku na przedmiot była możliwość rozwinięcia pod spodem jakie staty daje to towarzyszom żeby nie musieć wchodzić w ekwipunek każdego z towarzyszy”. Makiety 1653 na stronie ocen: autor przyjął A (osobne pole dla każdego towarzysza) bez uwag. Przycisk „Załóż towarzyszowi” był na makiecie moim dodatkiem do odrzucenia w uwagach, więc zostaje.
@@ -3401,7 +3440,7 @@ Pomysł gracza z Discorda, który autor przekazał 11.12.2026: „w menu postaci
 Autor 11.12.2026: „Niech materiały do kupienia u Wszebora beda tez coraz drozsze wraz z levelem a relacja z nim niech wyhamowuje ten wzrost”.
 
 1. **Wzór** (`tanneryPrice` w `src/engine/tannery.js`). Sztuka kosztuje co najmniej tyle co do 0.7.15: `margin` (1,67) × najwięcej, ile ktokolwiek w grze płaci za sztukę tej rzadkości (`buyCeiling`), mniej upust relacji. Do tego dochodzi `levelGrowth` × nadwyżka ceny z poziomu nad tą ceną, gdy cena z poziomu jest wyższa.
-   - Cena z poziomu: `minutesPerSell` (10) minut wypraw na poziomie postaci (`exploringHourGold`) × `sell` rzadkości (pospolita 1, rzadka 2, unikalna 4, epicka 8, legendarna 16, mityczna 32, boska 64). To ta sama miara co cena przeszycia z #259, bez mnożnika za stopnie ponad gatunek.
+   - Cena z poziomu: `minutesPerSell` (10) minut wypraw na poziomie postaci (`exploringHourGold`) × `sell` rzadkości (pospolita 1, rzadka 2, unikalna 4, epicka 8, legendarna 16, mityczna 32, boska 64). To ta sama miara co cena przeszycia z #259, bez mnożnika za stopnie ponad gatunek. *Od 0.7.18 to 60 minut, więc tabela w pkt 3 jest nieaktualna: zob. „Sklep Wszebora: towar dnia według rzadkości”.*
    - Liczy się poziom postaci, bo materiał nie ma poziomu, jak przy przeszywaniu (brakujący szczegół).
 2. **Relacja hamuje wzrost** (`levelGrowth`, według stopnia relacji): Obcy 1, Znajomy 0,85, Stały klient 0,7, Zaufany 0,6, Przyjaciel 0,5. Przyjaciel płaci więc połowę wzrostu, który płaci Obcy. Pasek relacji pokazuje to wśród korzyści stopnia („ceny rosną z poziomem o 15% wolniej”), a zakładka „Kup” pisze: „Dzięki relacji z nim ceny są niższe o 2,5% i rosną z poziomem o 15% wolniej.” (brakujące szczegóły: liczby stopni i tekst).
 3. **Od kiedy.** Na niskich poziomach nic się nie zmienia: cena z poziomu jest niższa od dotychczasowej mniej więcej do 30. poziomu. U Obcego ceny rosną od 33. poziomu, a przy lepszej relacji nieco wcześniej (od 28. do 32. poziomu), bo jej dotychczasowa cena jest niższa. Na każdym poziomie lepsza relacja płaci mniej niż gorsza.
@@ -3429,7 +3468,7 @@ Autor 11.12.2026: „Niech materiały do kupienia u Wszebora beda tez coraz droz
 Autor 11.12.2026, po 0.7.12: „Kurwa Wszebor miał przeszywac tylko materiały”, „Szybko zmieniaj” i „Wrzuć mi też wtedy od nowa wpis "Co nowego?" o tym”. Zlecenie #258 (cytat niżej) mówiło o „opcji Przeszywania materiału”, a 0.7.12 przeszywało przedmioty. Od 0.7.15 Wszebor przeszywa tylko materiały.
 
 1. **Co robi.** Wszebor podnosi o stopień rzadkość materiałów ze stworów, tych samych, którymi handluje w zakładkach „Kup” i „Sprzedaj” (`tannerTakes`, bez trofeów elit i czempionów). Przeszywa naraz dowolną liczbę sztuk z jednego stosu i ile razy chcesz, aż do rzadkości boskiej. Nie ma limitu relacji, a płaci się samym złotem. Przeszyte sztuki przechodzą do stosu tego samego materiału o stopień wyższej rzadkości, np. ze skóry wilka pospolitej do rzadkiej.
-2. **Cena sztuki** (`stitchOffer`): `minutesPerSell` (10) minut wypraw × `sell` nowej rzadkości × 2^(stopnie ponad rzadkość gatunku) × godzina wypraw na poziomie postaci (`exploringHourGold`), ale nie mniej, niż ktokolwiek w grze płaci za nową sztukę (`buyCeiling`).
+2. **Cena sztuki** (`stitchOffer`): `minutesPerSell` (10) minut wypraw × `sell` nowej rzadkości × 2^(stopnie ponad rzadkość gatunku) × godzina wypraw na poziomie postaci (`exploringHourGold`), ale nie mniej, niż ktokolwiek w grze płaci za nową sztukę (`buyCeiling`). *Od 0.7.18 to 30 minut: zob. „Sklep Wszebora: towar dnia według rzadkości”, pkt 4.*
    - Liczy się poziom postaci, bo materiał nie ma poziomu (brakujący szczegół). Cena idzie więc za balansem złota z 0.7.1 na każdym poziomie, jak przy #258.
    - `sell` rzadkości: pospolita 1, rzadka 2, unikalna 4, epicka 8, legendarna 16, mityczna 32, boska 64.
    - Stopnie ponad rzadkość gatunku (`gradeSteps`): skóra wilka jest z natury pospolita, więc rzadka skóra wilka jest o stopień ponad gatunek. Każde kolejne przeszycie tej samej sztuki kosztuje więc 4 razy tyle co poprzednie: 2 razy za wyższą rzadkość i 2 razy za kolejny stopień ponad gatunek („szczególnie kolejne przeszycia”). Materiał, który ma swoją rzadkość z natury (epicka skóra niedźwiedzia), przeszywa się na ten sam stopień taniej niż przeszyty wcześniej z pospolitego.
