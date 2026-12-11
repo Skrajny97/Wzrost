@@ -58,6 +58,11 @@
       "description": "a friendly tame mossling, a small round clump of soft green moss with a green leaf on top, twig legs and tiny twig fingers",
       "action": "hopping in place in a smooth seamless loop, seen from the side and facing right: crouching low on its two twig legs, springing high up into the air with the twig legs tucked under the round moss body, and landing softly back on the same spot, the moss body stretching a little as it springs up and squashing a little as it lands, the small dark eye open and the same in every frame, the green leaf on top lying in the same place in every frame and only bouncing a little, the tiny twig fingers keeping their shape"
     },
+    "snowman-hop": {
+      "start": "art/references/pets/snowman-hop.png",
+      "description": "a small friendly snowman made of two round snowballs, a knitted dark green beanie with a pompom, a red knitted scarf, a carrot nose, coal eyes and smile, thin brown twig arms and two short brown twig legs",
+      "action": "hopping in place in a smooth seamless loop, seen from the side and facing right: crouching low on its two twig legs, springing up into the air with the twig legs tucked under the round snowball body, and landing softly back on the same spot, the snowballs squashing a little as it lands, the carrot nose, the coal eyes and the smile the same in every frame, the beanie staying on the head with the pompom only bouncing a little, the red scarf ends fluttering a little, the twig arms keeping their shape"
+    },
     "dormouse-perch-portrait": {
       "start": "art/references/pets/portrait/dormouse-perch.png",
       "description": "a small friendly edible dormouse with soft ash-grey fur, a pale cream belly, dark rings around its big black eyes and a long bushy grey tail curled up behind it, sitting upright and holding a tiny brown hazelnut",
