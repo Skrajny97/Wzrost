@@ -136,6 +136,11 @@
     // stake. In the game from version 0.6.72, once the author accepted the
     // mock-ups 1586.
     "FRIEND_DUELS": "on",
+    // "on": the Arena drużynowa (src/server/team-arena.js; DECISIONS.md,
+    // "Arena drużynowa"): the character with the companions who go on its
+    // explorations against another player's team. In the game from 0.7.10,
+    // its mock-ups accepted by the author (1652).
+    "TEAM_ARENA": "on",
     // "on": the Labirynt Systemu and the Rdzeń with its Artefakty
     // (src/server/labyrinth.js, src/server/core.js; 850–866), the Labirynt
     // tab of the Sala prób from character level 30. In the live game from
@@ -278,6 +283,8 @@
         "GAME_FX": "on",
         // The Pojedynki towarzyskie in the Znajomi, as in the game (1586).
         "FRIEND_DUELS": "on",
+        // The Arena drużynowa, as in the game (1652).
+        "TEAM_ARENA": "on",
         // The Labirynt Systemu and the Rdzeń with its Artefakty, as in the
         // game (850–866).
         "LABYRINTH": "on",

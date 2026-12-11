@@ -144,6 +144,7 @@ import { answerDuel, challengeDuel, duelOffer, duelRedrawReserve, duelTurn, read
 import { enterTrialHall } from './trial-hall.js';
 import { arenaFight, claimArenaReward, getArena, getArenaDefence, rerollArenaRivals } from './pvp-arena.js';
 import { claimCardArenaReward, getCardArena, playCardArenaTurn, quickCardArena, redrawCardArena, rerollCardArena, startCardArenaMatch, surrenderCardArena } from './card-arena.js';
+import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamArena, teamArenaFight } from './team-arena.js';
 import { ascendAtEnchantress } from './ascension.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, deliverSettlementOrder, dismissCompanion, equipCompanion, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
@@ -428,6 +429,13 @@ const routes = [
   ['POST', '/api/settlement/arena/reroll', rerollArenaRivals],
   ['GET', '/api/settlement/arena/defences/:id', getArenaDefence],
   ['POST', '/api/settlement/arena/claim', claimArenaReward],
+  // The Arena drużynowa: the character with its companions against another
+  // player's team (team-arena.js, #233), where TEAM_ARENA is on.
+  ['GET', '/api/settlement/arena/teams', getTeamArena],
+  ['POST', '/api/settlement/arena/teams/fight', teamArenaFight],
+  ['POST', '/api/settlement/arena/teams/reroll', rerollTeamArena],
+  ['GET', '/api/settlement/arena/teams/defences/:id', getTeamArenaDefence],
+  ['POST', '/api/settlement/arena/teams/claim', claimTeamArenaReward],
   // The Arena's Karty: matches of Talia Systemu with other players' decks
   // (card-arena.js, 900 A), where both the Arena and the cards are on.
   ['GET', '/api/cards/arena', getCardArena],

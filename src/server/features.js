@@ -53,6 +53,7 @@ let winterTest = false;
 let andrzejkiTest = false;
 let conquest = false;
 let friendDuels = false;
+let teamArena = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -84,6 +85,7 @@ export function readFeatures(env) {
   andrzejkiTest = env.ANDRZEJKI === 'test';
   conquest = env.CONQUEST === 'on';
   friendDuels = env.FRIEND_DUELS === 'on';
+  teamArena = env.TEAM_ARENA === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -207,6 +209,12 @@ export const conquestOn = () => conquest;
 // tests, unless one asks for it), nothing of them shows: not the button
 // beside a friend, their cards nor the routes, which answer "not found".
 export const friendDuelsOn = () => arena && friendDuels;
+// The Arena drużynowa (#233; team-arena.js), where TEAM_ARENA is "on" and
+// the Arena too, whose rules it fights by: on in the dev server and the
+// tests that ask for it, off in the game until the author accepts its
+// mock-ups. Off, nothing of it shows: not its tab in the Arena nor its
+// routes, which answer "not found".
+export const teamArenaOn = () => arena && teamArena;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.

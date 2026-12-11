@@ -23660,6 +23660,92 @@ a.social-button {
   }
 }
 
+/* The Arena drużynowa (team-arena.js, #233): the team, the character and
+   its companions side by side, each with its face in a round icon (art.js
+   faceImage), its name and its class under it, wrapping on a narrow phone;
+   a rival team's companions as small faces beside their names. */
+.team-arena-members {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-arena-member {
+  display: flex;
+  flex: 1 1 84px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  max-width: 160px;
+  text-align: center;
+}
+
+.team-arena-member-name {
+  max-width: 100%;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.team-arena-member-line {
+  max-width: 100%;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.team-arena-face {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid var(--bark-line);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #2c3a26, #121810);
+  color: var(--text-muted);
+}
+
+.team-arena-member:first-child .team-arena-face {
+  border-color: var(--gold);
+}
+
+.team-arena-face--small {
+  width: 30px;
+  height: 30px;
+  border-width: 1px;
+}
+
+.team-arena-alone {
+  margin: 0;
+  color: var(--gold);
+}
+
+.team-arena-mates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.team-arena-mates-faces {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.team-arena-mates-names {
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
 /* "Graj" and „Szybka partia” of the Arena's Karty (1490 A): side by side
    under the rival on a phone, one over the other beside it on a wider
    screen. */
@@ -24505,11 +24591,16 @@ a.social-button {
    the Stół rozbiórki's marks and the favourite items (the author,
    10.11.2026; screens/market.js, screens/character.js). */
 
-/* The Targowisko's four tabs, all in sight: two by two on a phone, in one
-   row from a tablet on. */
+/* The Targowisko's four tabs, and the Arena's with its Arena drużynowa and
+   its Karty (pvp-arena.js), all in sight: two by two, and in one row only
+   where the row itself is wide enough for its longest names („Tabela
+   tygodnia”, „Oferty graczy”). The width of the screen cannot tell: on a
+   tablet and a small computer the page is as narrow as on a phone (.screen,
+   440 px), and there one row cut those names. */
 .market-tabs--four {
   flex-wrap: wrap;
   overflow-x: visible;
+  container: four-tabs / inline-size;
 }
 
 .market-tabs--four .chat-tab {
@@ -24519,7 +24610,7 @@ a.social-button {
   max-width: none;
 }
 
-@media (min-width: 640px) {
+@container four-tabs (min-width: 600px) {
   .market-tabs--four .chat-tab {
     flex-basis: 0;
   }

@@ -30,6 +30,10 @@
 // table has a switch "Pojedynki | Karty" (907.3); the Karty's panel is
 // mounted at the first look at either and kept while this one lives, so a
 // match being laid survives the tabs.
+//
+// Where the Arena has its Arena drużynowa (team-arena.js, #233; the
+// server's `teams`), a tab "Drużyny" stands after "Walki", and the week's
+// table's switch has its table too, mounted and kept as the Karty's.
 
 import { createArena } from './arena.js';
 import { placeArt } from './art.js';
@@ -44,36 +48,38 @@ import { openProfile } from './profile.js';
 import { call, serverNow } from './state.js';
 import { afterSheet, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bust } from './screens/select.js';
+import { mountTeamArena } from './team-arena.js';
 
-// The Arena's tabs: its Karty in the middle where it has them (907.1).
-const tabsOf = (view) => (view.cards ? ['fights', 'cards', 'table'] : ['fights', 'table']);
+// The Arena's tabs: its Arena drużynowa and its Karty in the middle where
+// it has them (907.1).
+const tabsOf = (view) => ['fights', view.teams && 'teams', view.cards && 'cards', 'table'].filter(Boolean);
 
 // One of the Arena's texts with its {…} filled in: numbers as the game
 // writes them, words as they are.
-const say = (text, values = {}) =>
+export const say = (text, values = {}) =>
   text.replace(/\{(\w+)\}/g, (whole, key) => (Object.hasOwn(values, key) ? (typeof values[key] === 'number' ? formatNumber(values[key]) : values[key]) : whole));
 
 // A rating's move with its sign: "+16", "−9", "0".
-const signed = (change) => (change > 0 ? `+${formatNumber(change)}` : change < 0 ? `−${formatNumber(-change)}` : '0');
+export const signed = (change) => (change > 0 ? `+${formatNumber(change)}` : change < 0 ? `−${formatNumber(-change)}` : '0');
 
 // The words of a defence by its result, from the defender's side.
 const DEFENCE_TEXTS = { win: 'defenceWin', loss: 'defenceLoss', draw: 'defenceDraw' };
 
 // What is left of a week or a month: days, then hours.
-function timeLeft(ms) {
+export function timeLeft(ms) {
   const hours = Math.max(0, ms) / 3600000;
   const days = Math.floor(hours / 24);
   return days > 0 ? countOf(days, 'dzień', 'dni', 'dni') : formatHours(Math.max(hours, 1 / 60));
 }
 
 // A week by its Monday ("2026-11-09") as "9.11", in English "9/11".
-const weekLabel = (key) => {
+export const weekLabel = (key) => {
   const [, month, day] = key.split('-').map(Number);
   return language() === 'en' ? `${day}/${month}` : `${day}.${month}`;
 };
 
 // A character's name that opens its card, as in the Ranking.
-const nameButton = (name) =>
+export const nameButton = (name) =>
   h('button', {
     type: 'button',
     class: 'chat-name',
@@ -81,6 +87,105 @@ const nameButton = (name) =>
     'aria-label': t('{name}: zobacz postać', { name }),
     onClick: (event) => withButton(event.currentTarget, () => openProfile(name)),
   });
+
+// The character's rating (or its team's, team-arena.js), its place this
+// week and the fights left today, or why it cannot fight now, on the Arena's picture (its place's backdrop
+// in data/settlement.json): the rating on a plaque, the fights as marks.
+export function statusCard(view, place = null) {
+  const { texts, fights } = view;
+  const art = place?.backdrop ? placeArt(place.backdrop) : null;
+  const left = say(texts.fightsLeft, { left: fights.left, perDay: fights.perDay });
+  const card = h(
+    'section',
+    { class: `card stack pvp-arena-status${art ? ' place-card place-card--art' : ''}`, 'data-guide': 'arena-status' },
+    h('p', { class: 'pvp-arena-intro', text: texts.intro }),
+    h(
+      'div',
+      { class: 'pvp-arena-plaque' },
+      icon('trophy', { size: 30, className: 'pvp-arena-plaque-icon' }),
+      h(
+        'div',
+        { class: 'pvp-arena-plaque-text' },
+        h('p', { class: 'pvp-arena-rating', text: say(texts.rating, { rating: view.rating }) }),
+        h('p', { class: 'pvp-arena-place', text: view.place ? say(texts.place, { place: view.place }) : texts.noPlace }),
+      ),
+    ),
+    h(
+      'div',
+      { class: 'pvp-arena-pips' },
+      h('span', { class: 'pvp-arena-pips-label', text: left }),
+      h(
+        'span',
+        { class: 'pvp-arena-pips-row', 'aria-hidden': 'true' },
+        Array.from({ length: fights.perDay }, (_, index) => h('span', { class: `pvp-arena-pip${index < fights.left ? ' pvp-arena-pip--on' : ''}` }, icon('swords', { size: 14 }))),
+      ),
+    ),
+    fights.left === 0 && h('p', { class: 'muted', text: texts.used }),
+  );
+  if (art) card.style.setProperty('--place-art', `url("${art}")`);
+  return card;
+}
+
+// This week's table, as a page of the Ranking: all of its places (at
+// most 50), the character's own row lit.
+export function tableCard(view) {
+  const { texts, table } = view;
+  const rows = table.rows;
+  return h(
+    'section',
+    { class: 'card ranking pvp-arena-table', 'data-guide': 'arena-table' },
+    h('p', { class: 'muted', text: say(texts.tableEnds, { time: timeLeft(table.endsAt - serverNow()) }) }),
+    table.own ? h('p', { class: 'ranking-place', text: say(texts.ownPlace, { place: table.own.place, rating: table.own.rating }) }) : h('p', { class: 'muted', text: texts.noPlace }),
+    rows.length === 0
+      ? h('p', { class: 'muted', text: texts.tableEmpty })
+      : h(
+          'table',
+          { class: 'ranking-table' },
+          h(
+            'thead',
+            {},
+            h(
+              'tr',
+              {},
+              h('th', { scope: 'col', 'aria-label': t('Miejsce'), text: '#' }),
+              h('th', { scope: 'col', text: t('Postać') }),
+              h('th', { scope: 'col', text: t('Poziom') }),
+              h('th', { scope: 'col', class: 'ranking-sorted', 'aria-sort': 'descending', text: t('Ocena') }),
+            ),
+          ),
+          h(
+            'tbody',
+            {},
+            rows.map((row) =>
+              h(
+                'tr',
+                { class: row.own ? 'ranking-own' : undefined },
+                h('td', { class: 'ranking-number', text: formatNumber(row.place) }),
+                h('td', { class: 'ranking-name' }, h('span', { class: 'ranking-who' }, icon(CLASS_ICONS[row.classId] ?? 'person', { size: 14, className: 'chat-class' }), nameButton(row.name))),
+                h('td', { text: formatNumber(row.level) }),
+                h('td', { class: 'ranking-sorted', text: formatNumber(row.rating) }),
+              ),
+            ),
+          ),
+        ),
+  );
+}
+
+// The rewards of the places, at the character's level.
+export function rewardsCard(view) {
+  const { texts, rewards } = view;
+  const places = ({ from, to }) => (to === null ? say(texts.tierRest, { from }) : to === from ? say(texts.tierOne, { from }) : say(texts.tierMany, { from, to }));
+  return h(
+    'section',
+    { class: 'card stack pvp-arena-rewards', 'aria-labelledby': 'pvp-arena-rewards-title' },
+    h('h2', { class: 'card-title', id: 'pvp-arena-rewards-title', text: texts.rewards }),
+    h(
+      'ul',
+      { class: 'pvp-arena-list pvp-arena-tiers' },
+      rewards.tiers.map((tier) => h('li', { class: 'pvp-arena-tier' }, h('span', { class: 'pvp-arena-tier-places', text: places(tier) }), chestContents({ ...tier, timePoints: 0, materials: [] }, places(tier)))),
+    ),
+  );
+}
 
 // `place`: the Arena's place of the Osada, whose backdrop (788 C) is the
 // status card's picture.
@@ -103,17 +208,21 @@ export function mountPvpArena(holder, place = null) {
   let watching = null;
   // The newest answer's number, so an older one never draws over it.
   let asked = 0;
-  // The Karty (card-arena.js), once looked at; the week's table shown
-  // ("duels" or "cards"); the weeks whose card rewards wait.
+  // The Karty (card-arena.js) and the Arena drużynowa (team-arena.js), once
+  // looked at; the week's table shown ("duels", "teams" or "cards"); the
+  // weeks whose card and team rewards wait.
   let cardArena = null;
+  let teamArena = null;
   let board = 'duels';
   let cardsDue = 0;
+  let teamsDue = 0;
 
   // A look's answer brings the defences; an action's answer has none, and
   // those of the look stay.
   function take(answer) {
     view = answer.arena;
     cardsDue = answer.arena.cards?.due ?? 0;
+    teamsDue = answer.arena.teams?.due ?? 0;
     if (answer.arena.defences) {
       defences = answer.arena.defences;
       for (const one of defences) if (one.unseen) unseen.add(one.id);
@@ -163,12 +272,15 @@ export function mountPvpArena(holder, place = null) {
     if (!gone) render();
   };
 
+  // Four tabs, with the Arena drużynowa and the Karty, all in sight as the
+  // Targowisko's: two by two, in one row where the row is wide enough.
   function tabs() {
-    const names = { fights: view.texts.tabFights, cards: view.cards?.texts.tab, table: view.texts.tabTable };
+    const names = { fights: view.texts.tabFights, teams: view.teams?.texts.tab, cards: view.cards?.texts.tab, table: view.texts.tabTable };
+    const ids = tabsOf(view);
     return h(
       'div',
-      { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': t('Arena') },
-      tabsOf(view).map((id) =>
+      { class: `chat-tabs market-tabs${ids.length === 4 ? ' market-tabs--four' : ''}`, role: 'tablist', 'aria-label': t('Arena') },
+      ids.map((id) =>
         h(
           'button',
           {
@@ -183,7 +295,7 @@ export function mountPvpArena(holder, place = null) {
             },
           },
           h('span', { class: 'chat-tab-name', text: names[id] }),
-          id === 'table' && (view.rewards.due.length > 0 || cardsDue > 0) && h('span', { class: 'community-dot', role: 'img', 'aria-label': t('czeka do odebrania') }),
+          id === 'table' && (view.rewards.due.length > 0 || cardsDue > 0 || teamsDue > 0) && h('span', { class: 'community-dot', role: 'img', 'aria-label': t('czeka do odebrania') }),
         ),
       ),
     );
@@ -208,10 +320,36 @@ export function mountPvpArena(holder, place = null) {
     return cardArena.holder;
   }
 
-  // The week's table's switch (907.3): the duels' table or the cards', each
-  // with a dot while its reward waits.
+  // The Arena drużynowa's panel (team-arena.js), mounted and kept as the
+  // Karty's: "play" for its tab, "table" for the week's team table.
+  function teamsPart(part) {
+    if (!teamArena) {
+      teamArena = mountTeamArena(h('div', { class: 'team-arena-holder' }), {
+        place,
+        onDue: (count) => {
+          const changed = (count > 0) !== (teamsDue > 0);
+          teamsDue = count;
+          if (changed) queueMicrotask(() => !gone && render());
+        },
+      });
+    }
+    teamArena.show(part);
+    return teamArena.holder;
+  }
+
+  // The week's tables the switch offers: the duels', then the teams' and the
+  // cards' where the Arena has them.
+  const boardsOf = () => ['duels', view.teams && 'teams', view.cards && 'cards'].filter(Boolean);
+
+  // The week's table's switch (907.3): the duels' table, the teams' or the
+  // cards', each with a dot while its reward waits.
   function boardSwitch() {
-    const words = view.cards.texts;
+    const labels = {
+      duels: view.cards?.texts.duels ?? view.teams?.texts.duels,
+      teams: view.teams?.texts.board,
+      cards: view.cards?.texts.cards,
+    };
+    const dots = { duels: view.rewards.due.length > 0, teams: teamsDue > 0, cards: cardsDue > 0 };
     const option = (id, label, dot) =>
       h(
         'button',
@@ -232,47 +370,8 @@ export function mountPvpArena(holder, place = null) {
     return h(
       'div',
       { class: 'chat-tabs market-tabs pvp-arena-board', role: 'tablist', 'aria-label': view.texts.tabTable },
-      option('duels', words.duels, view.rewards.due.length > 0),
-      option('cards', words.cards, cardsDue > 0),
+      boardsOf().map((id) => option(id, labels[id], dots[id])),
     );
-  }
-
-  // The character's rating, its place this week and the fights left today,
-  // or why it cannot fight now, on the Arena's picture (its place's backdrop
-  // in data/settlement.json): the rating on a plaque, the fights as marks.
-  function statusCard() {
-    const { texts, fights } = view;
-    const art = place?.backdrop ? placeArt(place.backdrop) : null;
-    const left = say(texts.fightsLeft, { left: fights.left, perDay: fights.perDay });
-    const card = h(
-      'section',
-      { class: `card stack pvp-arena-status${art ? ' place-card place-card--art' : ''}`, 'data-guide': 'arena-status' },
-      h('p', { class: 'pvp-arena-intro', text: texts.intro }),
-      h(
-        'div',
-        { class: 'pvp-arena-plaque' },
-        icon('trophy', { size: 30, className: 'pvp-arena-plaque-icon' }),
-        h(
-          'div',
-          { class: 'pvp-arena-plaque-text' },
-          h('p', { class: 'pvp-arena-rating', text: say(texts.rating, { rating: view.rating }) }),
-          h('p', { class: 'pvp-arena-place', text: view.place ? say(texts.place, { place: view.place }) : texts.noPlace }),
-        ),
-      ),
-      h(
-        'div',
-        { class: 'pvp-arena-pips' },
-        h('span', { class: 'pvp-arena-pips-label', text: left }),
-        h(
-          'span',
-          { class: 'pvp-arena-pips-row', 'aria-hidden': 'true' },
-          Array.from({ length: fights.perDay }, (_, index) => h('span', { class: `pvp-arena-pip${index < fights.left ? ' pvp-arena-pip--on' : ''}` }, icon('swords', { size: 14 }))),
-        ),
-      ),
-      fights.left === 0 && h('p', { class: 'muted', text: texts.used }),
-    );
-    if (art) card.style.setProperty('--place-art', `url("${art}")`);
-    return card;
   }
 
   // A fight played back in a sheet (787 B) under its title and result, on
@@ -525,7 +624,7 @@ export function mountPvpArena(holder, place = null) {
   function fightsTab() {
     const { texts, numbers } = view;
     return [
-      statusCard(),
+      statusCard(view, place),
       lastCard(),
       defencesCard(),
       rivalsPart(),
@@ -561,77 +660,19 @@ export function mountPvpArena(holder, place = null) {
     );
   }
 
-  // This week's table, as a page of the Ranking: all of its places (at
-  // most 50), the character's own row lit.
-  function tableCard() {
-    const { texts, table } = view;
-    const rows = table.rows;
-    return h(
-      'section',
-      { class: 'card ranking pvp-arena-table', 'data-guide': 'arena-table' },
-      h('p', { class: 'muted', text: say(texts.tableEnds, { time: timeLeft(table.endsAt - serverNow()) }) }),
-      table.own ? h('p', { class: 'ranking-place', text: say(texts.ownPlace, { place: table.own.place, rating: table.own.rating }) }) : h('p', { class: 'muted', text: texts.noPlace }),
-      rows.length === 0
-        ? h('p', { class: 'muted', text: texts.tableEmpty })
-        : h(
-            'table',
-            { class: 'ranking-table' },
-            h(
-              'thead',
-              {},
-              h(
-                'tr',
-                {},
-                h('th', { scope: 'col', 'aria-label': t('Miejsce'), text: '#' }),
-                h('th', { scope: 'col', text: t('Postać') }),
-                h('th', { scope: 'col', text: t('Poziom') }),
-                h('th', { scope: 'col', class: 'ranking-sorted', 'aria-sort': 'descending', text: t('Ocena') }),
-              ),
-            ),
-            h(
-              'tbody',
-              {},
-              rows.map((row) =>
-                h(
-                  'tr',
-                  { class: row.own ? 'ranking-own' : undefined },
-                  h('td', { class: 'ranking-number', text: formatNumber(row.place) }),
-                  h('td', { class: 'ranking-name' }, h('span', { class: 'ranking-who' }, icon(CLASS_ICONS[row.classId] ?? 'person', { size: 14, className: 'chat-class' }), nameButton(row.name))),
-                  h('td', { text: formatNumber(row.level) }),
-                  h('td', { class: 'ranking-sorted', text: formatNumber(row.rating) }),
-                ),
-              ),
-            ),
-          ),
-    );
-  }
-
-  // The rewards of the places, at the character's level.
-  function rewardsCard() {
-    const { texts, rewards } = view;
-    const places = ({ from, to }) => (to === null ? say(texts.tierRest, { from }) : to === from ? say(texts.tierOne, { from }) : say(texts.tierMany, { from, to }));
-    return h(
-      'section',
-      { class: 'card stack pvp-arena-rewards', 'aria-labelledby': 'pvp-arena-rewards-title' },
-      h('h2', { class: 'card-title', id: 'pvp-arena-rewards-title', text: texts.rewards }),
-      h(
-        'ul',
-        { class: 'pvp-arena-list pvp-arena-tiers' },
-        rewards.tiers.map((tier) => h('li', { class: 'pvp-arena-tier' }, h('span', { class: 'pvp-arena-tier-places', text: places(tier) }), chestContents({ ...tier, timePoints: 0, materials: [] }, places(tier)))),
-      ),
-    );
-  }
-
   function tableTab() {
     const { texts, numbers } = view;
-    // With the Karty, the switch over the table, and the cards' table under
-    // it (card-arena.js) when it is chosen.
-    if (view.cards && board === 'cards') return [boardSwitch(), cardsPart('table')];
+    // With the Karty or the Arena drużynowa, the switch over the table, and
+    // the cards' table (card-arena.js) or the teams' (team-arena.js) under it
+    // when it is chosen.
+    const switched = boardsOf().length > 1;
+    if (board === 'cards') return [boardSwitch(), cardsPart('table')];
+    if (board === 'teams') return [boardSwitch(), teamsPart('table')];
     return [
-      view.cards && boardSwitch(),
+      switched && boardSwitch(),
       ...view.rewards.due.map(dueCard),
-      tableCard(),
-      rewardsCard(),
+      tableCard(view),
+      rewardsCard(view),
       h('p', { class: 'muted pvp-arena-season', text: say(texts.season, { time: timeLeft(view.season.endsAt - serverNow()), share: numbers.share, start: numbers.start }) }),
       howItWorks(null, texts.tableRules),
     ];
@@ -647,9 +688,11 @@ export function mountPvpArena(holder, place = null) {
       holder.replaceChildren(h('p', { class: 'muted', text: t('Wczytywanie Areny…') }));
       return;
     }
-    // A tab the Arena no longer has (its Karty switched off) leads back.
+    // A tab or a table the Arena no longer has (its Karty or its Arena
+    // drużynowa switched off) leads back.
     if (!tabsOf(view).includes(tab)) tab = 'fights';
-    const body = tab === 'fights' ? fightsTab() : tab === 'cards' ? cardsPart('play') : tableTab();
+    if (!boardsOf().includes(board)) board = 'duels';
+    const body = tab === 'fights' ? fightsTab() : tab === 'teams' ? teamsPart('play') : tab === 'cards' ? cardsPart('play') : tableTab();
     holder.replaceChildren(h('div', { class: 'stack pvp-arena' }, tabs(), body));
     // At midnight the fights come back, on Monday the table closes: the
     // Arena is asked again then.
@@ -668,6 +711,7 @@ export function mountPvpArena(holder, place = null) {
       clearTimeout(timer);
       watching?.stop();
       cardArena?.unmount();
+      teamArena?.unmount();
     },
   };
 }

@@ -95,6 +95,7 @@ export * from './card-residents.js';
 export * from './trial-hall.js';
 export * from './pvp-arena.js';
 export * from './card-arena.js';
+export * from './team-arena.js';
 export * from './guild-beast.js';
 export * from './guild-strike.js';
 export * from './guild-trials.js';

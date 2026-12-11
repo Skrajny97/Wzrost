@@ -37,12 +37,14 @@ export function useServer(vars = {}) {
   // and of the other modules (GAME_FX, game-fx.test.js), in the game from
   // 0.6.23 and 0.6.31: only their own tests turn them on. So are the
   // Pojedynki towarzyskie (FRIEND_DUELS, friend-duels.test.js), in the game
-  // from 0.6.72: their part of the Znajomi.
+  // from 0.6.72: their part of the Znajomi. So is the Arena drużynowa
+  // (TEAM_ARENA, team-arena.test.js), in the game from 0.7.10: its tab of
+  // the Arena.
   const server = createTestHarness({
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', CONQUEST: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', CONQUEST: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', ...vars },
       },
     ],
   });

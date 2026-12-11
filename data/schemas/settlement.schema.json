@@ -919,6 +919,184 @@
               }
             }
           }
+        },
+        "teams": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Arena drużynowa (#233; src/engine/team-arena.js, src/server/team-arena.js): postać z towarzyszami, którzy chodzą z nią na wyprawy, przeciw drużynom innych graczy; osobna ocena drużyn, walki dziennie, tabela tygodnia z nagrodami o rewards.share nagród pojedynków. Opis zasad w $comment bloku w data/settlement.json.",
+          "required": [
+            "fightsPerDay",
+            "rivals",
+            "battle",
+            "rating",
+            "season",
+            "table",
+            "keepDays",
+            "defences",
+            "rewards",
+            "texts"
+          ],
+          "properties": {
+            "$comment": {
+              "type": "string"
+            },
+            "fightsPerDay": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Walki drużyną dziennie (od północy czasu polskiego)."
+            },
+            "rivals": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count",
+                "pool",
+                "rerollsPerDay"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Ile drużyn rywali do wyboru."
+                },
+                "pool": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Spośród ilu postaci z drużyną o najbliższej ocenie drużyny się je losuje."
+                },
+                "rerollsPerDay": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Ile razy dziennie gracz może wylosować inne drużyny („Losuj innych”)."
+                }
+              }
+            },
+            "battle": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "movesPerFighter",
+                "drawMargin"
+              ],
+              "properties": {
+                "movesPerFighter": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Po ilu ruchach na każdego walczącego walkę kończy sędzia."
+                },
+                "drawMargin": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Remis, gdy udziały HP obu drużyn na paskach różnią się najwyżej o tyle."
+                }
+              }
+            },
+            "rating": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start",
+                "floor",
+                "scale",
+                "attackK",
+                "defenceK"
+              ],
+              "properties": {
+                "start": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "floor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "scale": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "attackK": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "defenceK": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "season": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "share"
+              ],
+              "properties": {
+                "share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "O jaką część drogi do oceny startowej przesuwa się każda ocena drużyny na początku miesiąca."
+                }
+              }
+            },
+            "table": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "size"
+              ],
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "keepDays": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Ile dni zostają walki drużyn (obrony z powtórkami)."
+            },
+            "defences": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "shown"
+              ],
+              "properties": {
+                "shown": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Ile ostatnich obron drużyny postać widzi na Arenie."
+                }
+              }
+            },
+            "rewards": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "share"
+              ],
+              "properties": {
+                "share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Jaką część nagród tygodnia za pojedynki (arena.rewards) za to samo miejsce dają nagrody tygodnia za drużyny; złoto i Punkty Systemu zaokrąglone."
+                }
+              }
+            },
+            "texts": {
+              "type": "object",
+              "required": ["tab", "board", "boardDuels", "intro", "team", "teamNote", "noTeam", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "rivalTeam", "rivalTeamFemale", "rivalMate", "rivalMateFemale", "rivalAlone", "stake", "fight", "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew", "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tableEnds", "tableEmpty", "ownPlace", "rewards", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "claim", "claimed", "season", "locked", "gone", "noReward"],
+              "additionalProperties": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1 },
+                  { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+                ]
+              }
+            }
+          }
         }
       }
     },

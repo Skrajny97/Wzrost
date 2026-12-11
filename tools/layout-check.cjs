@@ -266,16 +266,24 @@ const FOLDS = {
 // week's table, and on it the switch to the cards' table, named in
 // data/settlement.json; the tab and the switch found by their marks (the
 // switch's "Karty" is the tab's name too), each given the time the Karty
-// take to come from the server the first time.
+// take to come from the server the first time. The Arena drużynowa
+// (team-arena.js, #233, where TEAM_ARENA is on: npm run dev) the same way,
+// its tab first and its table on the switch („Drużyny” both).
 const ARENA = JSON.parse(fs.readFileSync(path.join(__dirname, `../data/${LANG === 'en' ? 'en/' : ''}settlement.json`), 'utf8')).arena;
+const TEAM_TABS = [
+  { name: ARENA.teams.texts.tab, tap: '[data-guide="arena-tab-teams"]', wait: 2000 },
+  { name: `${ARENA.texts.tabTable} › ${ARENA.teams.texts.board}`, tap: '[data-guide="arena-board-teams"]', wait: 1000 },
+];
 const TABS = {
   '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
   '#/osada/board': [said('Poszukiwani')],
   // The Skrzynia Konta's goods, under its gold.
   '#/oboz/skrzynia-konta': [said('Towary')],
   '#/osada/arena': [
+    TEAM_TABS[0],
     { name: ARENA.cards.texts.tab, tap: '[data-guide="arena-tab-cards"]', wait: 2000 },
     ARENA.texts.tabTable,
+    TEAM_TABS[1],
     { name: `${ARENA.texts.tabTable} › ${ARENA.cards.texts.boardCards}`, tap: '[data-guide="arena-board-cards"]', wait: 1000 },
   ],
   // "Poziom Profesji" with its list of professions (975 B), then the guilds.
@@ -718,7 +726,8 @@ async function main() {
   // character's card rating in five digits, on this week's card table (its
   // Monday and month in Polish time, as src/engine/quests.js counts them).
   if (!SHEETS['#/encyklopedia/cards']) delete TABS['#/osada/arena'];
-  else {
+  else if ((await api('GET', '/api/settlement/arena/teams')) >= 400) TABS['#/osada/arena'] = TABS['#/osada/arena'].filter((one) => !TEAM_TABS.includes(one));
+  if (TABS['#/osada/arena']) {
     const starter = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/cards.json'), 'utf8')).starter.monsters;
     const rival = `(SELECT id FROM characters WHERE name = 'Rezerwowy${stamp}0')`;
     const own = `(SELECT id FROM characters WHERE name = '${name}')`;
@@ -735,6 +744,18 @@ async function main() {
           VALUES (${rival}, ${own}, ${Date.now()}, 'loss', 12, -16, 8, 9984, 12345)`,
       ].join('; '),
     );
+    // The Arena drużynowa (where TEAM_ARENA is on): the team rating in five
+    // digits on this week's team table, and a defence the team won against
+    // the first reserve's, with no fight kept to play back.
+    if (TABS['#/osada/arena'].includes(TEAM_TABS[0])) {
+      sql(
+        [
+          `INSERT OR REPLACE INTO team_arena_ratings (character_id, rating, season, week) VALUES (${own}, 12345, ${year * 12 + month - 1}, '${monday.toISOString().slice(0, 10)}')`,
+          `INSERT INTO team_arena_fights (attacker_id, defender_id, created_at, result, attacker_change, defender_change, attacker_rating, defender_rating, seed)
+            VALUES (${rival}, ${own}, ${Date.now()}, 'loss', -16, 8, 9984, 12345, 'layout')`,
+        ].join('; '),
+      );
+    }
   }
   // The Stół rozbiórki built, with long names and big numbers: three orders
   // in its queue, one at work, and a stack left on the Materiały tab.

@@ -2640,6 +2640,11 @@
       "id": "0.7.9",
       "title": "Wersja 0.7.9",
       "body": "- Ognisty ognik kosztuje teraz w Sklepie Systemu 800 Punktów Systemu zamiast 1000. Jeśli Twoja postać już go kupiła, dostała zwrot 200 Punktów Systemu."
+    },
+    {
+      "id": "0.7.10",
+      "title": "Wersja 0.7.10",
+      "body": "- W Arenie jest nowa zakładka „Drużyny”: Arena drużynowa. Twoja postać walczy w niej razem z towarzyszami, którzy chodzą z nią na wyprawy, przeciw drużynom innych graczy. Gdy Ciebie nie ma, Twoja drużyna broni się sama.\n- Dziennie masz 5 walk i 5 losowań rywali. Wszyscy zaczynają z pełnym HP, bez mikstur, a rany towarzyszy się nie liczą.\n- Drużyny mają osobną ocenę, od 1000, i osobną tabelę: w „Tabeli tygodnia” wybierz „Drużyny”. Za miejsce w tej tabeli zgarniesz Punkty Systemu i złoto, o połowę mniej niż za pojedynki.\n- Do Areny drużynowej potrzebujesz co najmniej jednego towarzysza, który chodzi z Tobą na wyprawy. Kto chodzi na wyprawy, ustawisz na stronie towarzysza w Karczmie."
     }
   ]
 }

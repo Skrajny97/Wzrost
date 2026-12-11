@@ -59,6 +59,7 @@ import { arenaOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { OWN_CHARACTERS } from './roles.js';
 import { requireOpen } from './settlement.js';
+import { teamArenaBrief } from './team-arena.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const rules = () => arenaRules(content());
@@ -240,12 +241,14 @@ async function recentDefences(db, row, record) {
 // places and those waiting for "Odbierz", the season's end, the numbers of
 // the rules and the words of the screen; and its third tab, the Karty
 // (card-arena.js, 900 A), where the Arena has them: its words and the card
-// rewards waiting.
+// rewards waiting; and the Arena drużynowa (team-arena.js, #233) as much,
+// where it is on.
 async function arenaView(db, player, record, rivals, now, defences = null) {
   const { row } = player;
   const arena = rules();
   const week = arenaWeek(now, content());
   const cards = await cardArenaBrief(db, row, now);
+  const teams = await teamArenaBrief(db, row, now);
   const [table, own, due] = await db.batch([
     db
       .prepare(
@@ -296,6 +299,7 @@ async function arenaView(db, player, record, rivals, now, defences = null) {
     },
     texts: arena.texts,
     cards,
+    teams,
     now,
   };
 }
