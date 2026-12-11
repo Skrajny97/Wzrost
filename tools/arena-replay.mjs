@@ -36,6 +36,10 @@
 // powodowały, że nagle sobie nie radzą postacie zadające obrażenia
 // magiczne”): the game without the spells' pierce of 1686 A, with spells
 // stronger by a factor (balance.combat.spellPower), and as before 0.7.23.
+// For 1689: its A (spells ×1.5 without the pierce, the Łucznik's arrows
+// piercing armour by the whole dodge chance) beside the same with the forms
+// that fell in the duels of the model's tests evened out by their own
+// skills, as 1590 B did.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -95,14 +99,36 @@ const spells = (power, arrows = null) => (data) => {
   data.balance.combat.spellPower = power;
   if (arrows) data.balance.combat.dexPierceByClass = { archer: arrows };
 };
+// Each named skill's numbers times a factor, both ends of a range, kept to
+// 4 significant digits as the game's data writes them.
+const grow = (factors) => (data) => {
+  for (const [id, params] of Object.entries(factors)) {
+    const skill = data.evolutions.skills.find((one) => one.id === id);
+    for (const [key, factor] of Object.entries(params)) {
+      const value = skill.params[key];
+      skill.params[key] = Array.isArray(value) ? value.map((end) => +(end * factor).toPrecision(4)) : +(value * factor).toPrecision(4);
+    }
+  }
+};
+// 1689: the forms that fell in the model's duels without the pierce, evened
+// out by their own skills (the Awatar Żywiołów, the Stwórca Żywiołów, the
+// Demiurg, the Lodowy Król, the Lodowy Bóg, the Wcielenie Zimy, the Licz,
+// the Cesarz Nawii and the Arcymag Żywiołów).
+const EVENED = {
+  'cataclysm': { power: 1.18, single: 1.18 },
+  'elemental': { power: 1.55 },
+  'ice-eternity': { power: 1.2 },
+  'world-genesis': { power: 1.15, single: 1.15 },
+  'great-frost': { power: 1.2 },
+  'death-touch': { power: 1.1, dotPower: 1.1 },
+  'pestilence': { power: 1.1, dotPower: 1.1 },
+  'ice-storm': { power: 1.1, single: 1.1 },
+  'meteor-shower': { power: 1.1, single: 1.1 },
+};
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['bez przebicia, czary ×1,25', spells(1.25)],
-  ['bez przebicia, czary ×1,4', spells(1.4)],
-  ['bez przebicia, czary ×1,5', spells(1.5)],
-  ['bez przebicia, czary ×1,6', spells(1.6)],
-  ['bez przebicia, czary ×1,4, strzały Łucznika przebijają pancerz jak cała szansa na unik (do 30%)', spells(1.4, 1)],
   ['bez przebicia, czary ×1,5, strzały Łucznika przebijają pancerz jak cała szansa na unik (do 30%)', spells(1.5, 1)],
+  ['to samo i formy wyrównane własnymi umiejętnościami (1689)', (data) => [spells(1.5, 1), grow(EVENED)].forEach((change) => change(data))],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
@@ -199,7 +225,7 @@ const BANDS = [0, 200, 250, 300];
 const bandOf = (level) => BANDS.findLastIndex((least) => level >= least);
 const bandName = (index) => (index === 0 ? `do ${BANDS[1] - 1}` : index === BANDS.length - 1 ? `${BANDS[index]}+` : `${BANDS[index]}–${BANDS[index + 1] - 1}`);
 // Forms besides the Archer's watched in every variant.
-const WATCHED = ['lich', 'navia-king', 'necromancer', 'kingslayer', 'godslayer', 'frost-monarch', 'grand-inquisitor', 'saint', 'prophet', 'druid'];
+const WATCHED = ['lich', 'navia-king', 'necromancer', 'kingslayer', 'godslayer', 'frost-monarch', 'grand-inquisitor', 'saint', 'prophet', 'druid', 'archmage', 'winter-lord', 'elemental-avatar', 'primordial', 'frost-god', 'demiurge', 'winter-incarnate', 'navia-emperor'];
 // Which blows a character's form deals mostly: spells for the Mag and the
 // Kleryk (their weapons strike with magic) and for the lines whose stat
 // counts as Intelekt (the Nekromanta's and the Strzelec Burzy's, `as`), blows
@@ -323,7 +349,7 @@ for (const variant of VARIANTS) {
       });
       console.log(`  pojedynki Łucznika (średnio na walkę, HP jako część paska): ${rows.join('; ') || '-'}`);
     }
-    if (variant === VARIANTS[0]) {
+    if (variant === VARIANTS[0] || variant === VARIANTS.at(-1)) {
       const others = [...tally].filter(([key, one]) => key.includes('|') && !key.startsWith('archer|') && one.n >= 40).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
       console.log(`  inne formy (od 40 walk): ${others.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)}`).join(', ')}`);
     }
