@@ -85,10 +85,15 @@ describe("who of the companions can wear the bag's items, through the API", () =
     const character = await bagOf(await player('Zbrojmistrzyni', [{ ...radoslaw, gear: [divine] }, milena, bogdan]));
     const shield = find(character.bag, 'jousting-shield', 190);
     assert.deepEqual([shield.wearers, shield.betterFor], [['r', 'm'], ['m']]);
+    // The mark of each who can put it on now, beside their name on the
+    // item's card (a player's idea, 11.12.2026), as on the companion's page.
+    assert.deepEqual(shield.companionVerdicts, { r: 'worse', m: 'better' });
     // Nobody can put the one of level 271 on yet; a ring and a bow are
     // better than nothing for each who can wear them.
     assert.deepEqual(find(character.bag, 'jousting-shield', 271).betterFor, []);
+    assert.deepEqual(find(character.bag, 'jousting-shield', 271).companionVerdicts, {});
     assert.deepEqual(find(character.bag, 'ring', 190).betterFor, ['r', 'm', 'b']);
+    assert.deepEqual(find(character.bag, 'ring', 190).companionVerdicts, { r: 'better', m: 'better', b: 'better' });
     assert.deepEqual(find(character.bag, 'bow', 190).betterFor, ['b']);
   });
 
@@ -96,7 +101,7 @@ describe("who of the companions can wear the bag's items, through the API", () =
     const character = await bagOf(await player('Samotniczka', []));
     assert.deepEqual(character.team, []);
     assert.equal(character.bag.length, 4);
-    assert.ok(character.bag.every((one) => !('wearers' in one) && !('wearFrom' in one) && !('betterFor' in one)));
+    assert.ok(character.bag.every((one) => !('wearers' in one) && !('wearFrom' in one) && !('betterFor' in one) && !('companionVerdicts' in one)));
   });
 });
 

@@ -1476,8 +1476,10 @@ export async function equipCompanion(context) {
 // would change (1288: „przy wyborze przedmiotu, jak zmienią się te
 // liczby”), as an item's card in the bag shows it for the character
 // (inventory.js, previewItem): the companion's numbers now and after, each
-// change and a verdict on the whole (companionPreview in the engine). With
-// `slot` in place of the item, what taking off what it wears there would.
+// change and a verdict on the whole (companionPreview in the engine), and
+// what it wears in that slot now (`worn`, for the bag item's card, which
+// has no companion's gear). With `slot` in place of the item, what taking
+// off what it wears there would.
 export async function previewCompanionItem(context) {
   const { player } = await requirePlayer(context);
   const { row } = player;
@@ -1491,7 +1493,14 @@ export async function previewCompanionItem(context) {
   const slot = item ? item.slot : params.get('slot');
   if (!companionSlots(content()).includes(slot)) throw new ApiError(400, 'wrong_slot', 'Towarzysz nie nosi przedmiotów w tym miejscu.');
   const { id: _id, equippedSlot: _slot, ...data } = item ?? {};
-  return json({ companionId: companion.id, ...(item && { itemId: item.id }), slot, ...companionPreview(companion, ownerLevels(row), { item: item ? data : null, slot }, content()) });
+  const worn = companionAt(companion, ownerLevels(row), content()).gear.find((one) => one.slot === slot) ?? null;
+  return json({
+    companionId: companion.id,
+    ...(item && { itemId: item.id }),
+    slot,
+    worn: worn ? itemView(worn, content()) : null,
+    ...companionPreview(companion, ownerLevels(row), { item: item ? data : null, slot }, content()),
+  });
 }
 
 // { companionId, slot }: the companion takes off what it wears in `slot`

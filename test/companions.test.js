@@ -567,6 +567,12 @@ describe('companions through the API', () => {
     assert.equal(preview.status, 200, JSON.stringify(preview.data));
     assert.deepEqual(preview.data.now, hired.stats);
     assert.ok(Object.keys(preview.data.changes).length > 0 && ['better', 'mixed'].includes(preview.data.verdict), JSON.stringify(preview.data.changes));
+    // What it wears in that slot now, for a bag item's card (a player's
+    // idea, 11.12.2026): nothing on its feet yet, its own weapon where the
+    // bag's would go.
+    assert.equal(preview.data.worn, null);
+    const instead = await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(candidate.id)}&itemId=${weapon}`, { cookie });
+    assert.equal(instead.data.worn.name, hired.wear.find((place) => place.slot === 'weapon').item.name);
     // The list's mark of each item it can put on now, from the start, and
     // the same as its preview's (a player, 2.12.2026).
     assert.deepEqual(Object.keys(hired.verdicts).map(Number).sort(), [...hired.wearable].sort());

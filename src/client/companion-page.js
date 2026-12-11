@@ -13,6 +13,7 @@
 // character); and its skills and traits.
 
 import { companionBust, itemSprite } from './art.js';
+import { previewNodes } from './companion-preview.js';
 import { bondLine, CAMP_HISTORY, classLine, companionItemId, dismissButton, giftButton, giftText, stayButton, takeCompanionFocus, talkButton, talksFold, woundedText } from './companions.js';
 import { fill, h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatPrecise } from './format.js';
@@ -27,41 +28,7 @@ import { anvilSection, compareTable, enchanterLink, itemDetails, itemSummary, it
 
 const QUARTERS = '#/oboz/quarters';
 
-// The rows of the numbers, as the card and what an item changes name them;
-// the words in Polish, shown in the page's language (t()).
-const VALUE_NAMES = {
-  damage: ['Obrażenia', ''],
-  armor: ['Pancerz', ''],
-  reduction: ['Redukcja obrażeń', '%'],
-  maxHp: ['Maks. HP', ''],
-  mana: ['Maks. mana', ''],
-  dodge: ['Unik', '%'],
-  crit: ['Trafienie krytyczne', '%'],
-  magicRating: ['Odporność na magię', ''],
-  magicResist: ['Redukcja obrażeń od magii', '%'],
-  effectResist: ['Odporność na efekty', '%'],
-  speed: ['Szybkość', ''],
-};
-
-// A change's name and unit: a number of VALUE_NAMES or a stat
-// ("points.strength").
-function changeName(key) {
-  if (VALUE_NAMES[key]) return [t(VALUE_NAMES[key][0]), VALUE_NAMES[key][1]];
-  const [, id] = key.split('.');
-  return [state.content.stats.find((stat) => stat.id === id)?.name ?? id, ''];
-}
-
 const percent = (share) => `${formatDecimal(Math.round(share * 1000) / 10)}%`;
-
-// The verdict of a change on the whole, in the companion's words: along
-// its class's path, as the character's card has it (companionPreview), so
-// "the same" is for its class, as the attributes under it say.
-const VERDICT_LINES = {
-  better: 'Lepiej: towarzysz będzie silniejszy.',
-  worse: 'Gorzej: towarzysz będzie słabszy.',
-  mixed: 'Coś za coś: jedne wartości wzrosną, inne spadną.',
-  same: 'Bez zmian dla klasy towarzysza.',
-};
 
 // An item of the character's bag by its id (the bag's own view, with its
 // lines for the comparison).
@@ -472,34 +439,10 @@ export function mountCompanionPage(container, { params }) {
   }
 
   // What putting the item on changes in the companion's numbers (the
-  // server's companionPreview): the verdict on the whole, then each number
-  // that changes.
-  function fillPreview(box, { changes, verdict, path = [] }) {
-    const rows = Object.entries(changes);
-    const names = path.map((id) => state.content.stats.find((stat) => stat.id === id)?.name).filter(Boolean);
-    fill(
-      box,
-      h('p', { class: 'compare-title', text: t('Po założeniu') }),
-      h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICT_LINES[verdict]) }),
-      // Which attributes the verdict counts, as the character's own card
-      // says it (screens/character.js), for a verdict against a number
-      // that goes up.
-      names.length > 0 && h('p', { class: 'muted small', text: t('Ocena liczy atrybuty klasy towarzysza: {stats}.', { stats: names.join(', ') }) }),
-      rows.length > 0 &&
-        h(
-          'ul',
-          { class: 'preview-list' },
-          rows.map(([key, change]) => {
-            const [label, unit] = changeName(key);
-            return h(
-              'li',
-              { class: change > 0 ? 'preview-up' : 'preview-down' },
-              h('span', { text: label }),
-              h('span', { class: 'num', text: `${change > 0 ? '+' : '−'}${formatPrecise(Math.abs(change))}${unit}` }),
-            );
-          }),
-        ),
-    );
+  // server's companionPreview, previewNodes): the verdict on the whole, then
+  // each number that changes.
+  function fillPreview(box, answer) {
+    fill(box, previewNodes(answer));
   }
 
   render();

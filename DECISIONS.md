@@ -3384,6 +3384,18 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Co da towarzyszom na karcie przedmiotu (#255, 1653 A, 11.12.2026, od 0.7.17)
+
+Pomysł gracza z Discorda, który autor przekazał 11.12.2026: „w menu postaci klikając w ekwipunku na przedmiot była możliwość rozwinięcia pod spodem jakie staty daje to towarzyszom żeby nie musieć wchodzić w ekwipunek każdego z towarzyszy”. Makiety 1653 na stronie ocen: autor przyjął A (osobne pole dla każdego towarzysza) bez uwag. Przycisk „Załóż towarzyszowi” był na makiecie moim dodatkiem do odrzucenia w uwagach, więc zostaje.
+
+1. **Co widać.** Na karcie przedmiotu w plecaku, pod porównaniem z tym, co nosi postać, jest część „Co da towarzyszom”. Są w niej tylko towarzysze, którzy mogą ten przedmiot założyć już teraz (`wearers` przedmiotu), każdy w osobnym polu do rozwinięcia: imię, klasa i poziom, a obok ocena przedmiotu dla niego (lepiej, gorzej albo coś za coś), jak na stronie towarzysza. Oceny liczy serwer razem z plecakiem (`companionVerdicts` przy każdym przedmiocie), więc widać je od razu, bez rozwijania.
+2. **Po rozwinięciu** widać, co towarzysz nosi teraz w tym miejscu („Nosi: …” albo „W tym miejscu {imię} nic teraz nie nosi.”), a pod tym ocenę i każdą wartość, która się zmieni, w tym samym wyglądzie co na stronie towarzysza. Zmiany przychodzą z tego samego zapytania co na stronie towarzysza (`/api/settlement/companion-preview`, które oddaje teraz też `worn`, czyli przedmiot noszony w tym miejscu), raz na pole, przy pierwszym rozwinięciu.
+3. **„Załóż towarzyszowi”** (przy towarzyszce „Załóż towarzyszce”, według wyglądu towarzysza; brakujący szczegół) zakłada przedmiot od razu, tym samym zapytaniem co strona towarzysza (`POST /api/settlement/equip`). To, co towarzysz nosił w tym miejscu, wraca do plecaka, karta się zamyka, a powiadomienie mówi „{imię} nosi teraz: {przedmiot}.”.
+4. **Kiedy jej nie ma.** Części „Co da towarzyszom” nie ma na karcie przedmiotu, który postać nosi, na kopii przedmiotu z raportu ani wtedy, gdy żaden towarzysz nie może go teraz założyć.
+5. **Wąski telefon.** Poziom towarzysza nie łamie się w połowie („poz. 168” zostaje w jednej linii; brakujący szczegół). Wygląd sprawdzony na zrzutach (320, 390, 430, 1366 i 1920 px, po polsku i po angielsku, także po kliknięciu „Załóż towarzyszowi”) i w `tools/layout-check.cjs`: bez przewijania na boki i bez tekstu poza ramkami.
+6. **Gdzie co jest.** Karta: `companionGains` w `src/client/screens/character.js`, wygląd `.companion-gains` w `src/client/styles.css`. Zmiany wartości rysuje `previewNodes` z nowego `src/client/companion-preview.js`, wspólne ze stroną towarzysza (`src/client/companion-page.js`). Serwer: `companionVerdicts` w `src/server/characters.js`, `worn` w `previewCompanionItem` (`src/server/settlement.js`). Testy: `test/bag-wearers.test.js`, `test/companions.test.js`.
+7. **„Co nowego?”** Szkic „Wersja 0.7.17” (`data/news.json`, po angielsku `data/en/news.json`) czeka w Panelu autora na „Opublikuj”.
+
 ## Ceny towaru Wszebora rosną z poziomem (#261, 11.12.2026, od 0.7.16)
 
 Autor 11.12.2026: „Niech materiały do kupienia u Wszebora beda tez coraz drozsze wraz z levelem a relacja z nim niech wyhamowuje ten wzrost”.

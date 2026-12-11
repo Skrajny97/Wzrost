@@ -9,6 +9,7 @@ import { achievementsDot, checkAchievements, showAchievements } from '../achieve
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
 import { openCompanionFor } from '../companions.js';
+import { previewNodes } from '../companion-preview.js';
 import { characterLook, portraitLayers } from '../cosmetics.js';
 import { MATERIALS_HINT, materialIcon, materialSheet, materialTitle } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
@@ -148,6 +149,95 @@ const bagTileClass = (item, more = '') => `slot slot--bag${more}${companionsBett
 function companionWords(item) {
   const names = companionsBetter(item).map((companion) => companion.name);
   return names.length > 0 ? `${plural(names.length, 'Lepszy dla towarzysza:', 'Lepszy dla towarzyszy:', 'Lepszy dla towarzyszy:')} ${names.join(', ')}` : null;
+}
+
+// What a bag item would give each companion who can put it on now (a
+// player's idea through the author, 11.12.2026: „w menu postaci klikając w
+// ekwipunku na przedmiot była możliwość rozwinięcia pod spodem jakie staty
+// daje to towarzyszom żeby nie musieć wchodzić w ekwipunek każdego z
+// towarzyszy”): for each of them its verdict on the item (the server's
+// `companionVerdicts`, as its own page has them) and, unfolded, what it
+// wears in the item's slot and what putting the item on would change in its
+// numbers (companionPreview, asked once, as its page asks it), with "Załóż"
+// for it, a fold for each of them (mock-up 1653 A, accepted by the author
+// on 11.12.2026 with the "Załóż towarzyszowi" button).
+// None on a worn item, a report's copy or with no such companion.
+function companionGains(item, { busy }) {
+  if (item.id === undefined) return null;
+  const team = (state.character.team ?? []).filter((companion) => item.wearers?.includes(companion.id));
+  if (team.length === 0) return null;
+  const who = (companion) =>
+    h(
+      'span',
+      { class: 'companion-gain-who' },
+      h('span', { class: 'companion-gain-name', text: companion.name }),
+      // The level stays whole on a narrow phone („poz. 168”, not „poz.” over „168”).
+      h('span', { class: 'companion-gain-class' }, `${companion.className} · `, h('span', { class: 'companion-gain-level', text: t('poz. {level}', { level: companion.level }) })),
+    );
+  const mark = (companion) => h('span', { class: 'companion-verdict' }, verdictMark(item.companionVerdicts?.[companion.id]));
+  // The box of a companion's answer, and its asking, once.
+  const gain = (companion) => {
+    const box = h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
+    let asked = false;
+    const ask = async () => {
+      if (asked) return;
+      asked = true;
+      try {
+        const answer = await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(companion.id)}&itemId=${encodeURIComponent(item.id)}`);
+        const worn = answer.worn;
+        fill(
+          box,
+          worn
+            ? h(
+                'p',
+                { class: 'compare-worn' },
+                `${t('Nosi')}: `,
+                h('span', { class: 'item-name', vars: { '--rarity': worn.color }, text: itemTitle(worn) }),
+                ` · ${worn.rarityName} · ${t('poz. {level}', { level: worn.level })}`,
+              )
+            : h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) }),
+          previewNodes(answer),
+        );
+      } catch {
+        asked = false;
+        fill(box);
+      }
+    };
+    const put = (event) =>
+      withButton(event.currentTarget, async () => {
+        await call('POST', '/api/settlement/equip', { companionId: companion.id, itemId: item.id });
+        closeSheet();
+        toast(t('{name} nosi teraz: {item}.', { name: companion.name, item: item.name }));
+      });
+    const actions = h(
+      'div',
+      { class: 'sheet-actions' },
+      h('button', { type: 'button', class: 'button button--system', text: companion.appearance === 'female' ? t('Załóż towarzyszce') : t('Załóż towarzyszowi'), disabled: busy, onClick: put }),
+    );
+    return { box, ask, actions };
+  };
+  return h(
+    'section',
+    { class: 'companion-gains', 'aria-label': t('Co da towarzyszom') },
+    h('p', { class: 'compare-title', text: t('Co da towarzyszom') }),
+    h(
+      'ul',
+      { class: 'item-list' },
+      team.map((companion) => {
+        const { box, ask, actions } = gain(companion);
+        return h(
+          'li',
+          {},
+          h(
+            'details',
+            { class: 'wear-choice companion-gain-fold', onToggle: (event) => event.currentTarget.open && ask() },
+            h('summary', {}, h('span', { class: 'item-row wear-choice-row' }, who(companion), mark(companion), h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' }))),
+            h('div', { class: 'wear-choice-body' }, box, actions),
+          ),
+        );
+      }),
+    ),
+  );
 }
 
 // A bag item the character cannot wear yet for a level (a player, through
@@ -1701,6 +1791,9 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń') })),
       preview,
       table,
+      // Under the character's own changes, what it would give each companion
+      // who can put it on now (companionGains).
+      !equipped && companionGains(item, { busy }),
       anvilSection(item, busy && equipped, anvil),
       enchanterLink(item),
       !equipped && salvageSection(item, false),

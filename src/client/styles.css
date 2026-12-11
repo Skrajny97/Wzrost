@@ -34492,6 +34492,37 @@ button.core-socket:focus-visible {
   display: inline-flex;
 }
 
+/* What a bag item would give each companion who can put it on now
+   (companionGains in screens/character.js): its name over its class and
+   level, its verdict beside them, and unfolded what it wears there and what
+   putting the item on would change. */
+.companion-gains {
+  display: grid;
+  gap: 8px;
+}
+
+.companion-gain-who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.companion-gain-name {
+  color: var(--text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.companion-gain-class {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.companion-gain-level {
+  white-space: nowrap;
+}
+
 /* The companion's page, its short head: a small bust beside the relation,
    the stay, the profession with the gift and the story; the actions in one
    row under them. */

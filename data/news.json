@@ -2675,6 +2675,11 @@
       "id": "0.7.16",
       "title": "Wersja 0.7.16",
       "body": "- Materiały ze stworów, które kupujesz u Wszebora w Garbarni, drożeją z Twoim poziomem, mniej więcej od 30. poziomu postaci. Na niższych poziomach ceny są takie jak dotąd.\n- Relacja z Wszeborem hamuje ten wzrost: im lepsza, tym wolniej rosną ceny. Przyjaciel płaci połowę wzrostu, który płaci Obcy. Zakładka „Kup” i pasek relacji pokazują, o ile wolniej.\n- Narrator w Społeczności wymienia wszystkie zakładki: Znajomi, Ranking, Gildia, Przymierze i Sława."
+    },
+    {
+      "id": "0.7.17",
+      "title": "Wersja 0.7.17",
+      "body": "- Na karcie przedmiotu w plecaku jest nowa część „Co da towarzyszom”. Widać w niej każdego towarzysza, który może ten przedmiot założyć już teraz, z oceną: lepiej, gorzej albo coś za coś. Nie trzeba już zaglądać do ekwipunku każdego z nich.\n- Po rozwinięciu towarzysza widać, co nosi teraz w tym miejscu i jak zmienią się jego wartości. Przycisk „Załóż towarzyszowi” (przy towarzyszce „Załóż towarzyszce”) od razu zakłada przedmiot, a to, co towarzysz nosił w tym miejscu, wraca do plecaka."
     }
   ]
 }

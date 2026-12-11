@@ -2136,6 +2136,10 @@
     "0.7.16": {
       "title": "Version 0.7.16",
       "body": "- Creature materials you buy from Wszebor in the Tannery get dearer with your level, from roughly character level 30. At lower levels prices stay as they were.\n- Your relationship with Wszebor slows this rise: the better it is, the more slowly prices rise. A Friend pays half the rise a Stranger pays. The “Buy” tab and the relationship bar show how much more slowly.\n- In Community, the narrator names all the tabs: Friends, Ranking, Guild, Pact and Fame."
+    },
+    "0.7.17": {
+      "title": "Version 0.7.17",
+      "body": "- An item's card in the bag has a new “What it gives your companions” part. It lists each companion who can wear the item now, with a verdict: better, worse or a trade-off. No more looking through each companion's gear.\n- Unfold a companion to see what they wear in that slot now and how their numbers would change. The “Equip on the companion” button puts the item on at once, and what the companion wore there goes back to your bag."
     }
   }
 }

@@ -2176,7 +2176,11 @@ export function characterView(player, now) {
     // from when the others can (`wearFrom`), for the frame on its card (the
     // author, 2.12.2026: „Zrób ramkę w plecaku wokół dostępnych przedmiotów
     // dla towarzyszy”), and who of those it is better for (`betterFor`), for
-    // the corners around its tile.
+    // the corners around its tile; and each of those's verdict on it
+    // (`companionVerdicts`), for the folds of what it would give each of them
+    // on its card (a player's idea through the author, 11.12.2026: „jakie
+    // staty daje to towarzyszom żeby nie musieć wchodzić w ekwipunek każdego
+    // z towarzyszy”).
     bag: bag.map((item) => {
       const block = equipBlock(item, gearKey(row.class_id, row.evolution, content()), row.class_level, content(), row.level);
       const wear = wearing.get(item);
@@ -2184,7 +2188,11 @@ export function characterView(player, now) {
         ...toItem(item),
         verdict: block === 'item_level' ? null : verdict(item),
         ...(block && { equipBlock: block }),
-        ...(wear && { ...wear, betterFor: wear.wearers.filter((id) => companionVerdict.get(id)?.[item.id] === 'better') }),
+        ...(wear && {
+          ...wear,
+          betterFor: wear.wearers.filter((id) => companionVerdict.get(id)?.[item.id] === 'better'),
+          companionVerdicts: Object.fromEntries(wear.wearers.map((id) => [id, companionVerdict.get(id)?.[item.id] ?? null])),
+        }),
       };
     }),
     // The companions those ids name, with the names of their classes or
