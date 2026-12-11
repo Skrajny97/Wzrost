@@ -19929,6 +19929,15 @@ button.tcard-slot {
   color: var(--system);
 }
 
+/* The item an Arena's podium brings (0.7.11), in its rarity's colour. */
+.guild-chest-item {
+  color: var(--rarity, var(--text));
+}
+
+.guild-chest-item svg {
+  flex: none;
+}
+
 .guild-trial-text {
   display: flex;
   align-items: center;

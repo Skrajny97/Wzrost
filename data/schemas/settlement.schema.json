@@ -818,16 +818,12 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["systemPoints", "gold"],
+            "required": ["systemPoints", "goldHours"],
             "properties": {
               "upTo": { "type": "integer", "minimum": 1 },
               "systemPoints": { "type": "integer", "minimum": 0 },
-              "gold": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["base", "perLevel"],
-                "properties": { "base": { "type": "integer", "minimum": 0 }, "perLevel": { "type": "integer", "minimum": 0 } }
-              }
+              "goldHours": { "type": "number", "minimum": 0, "description": "Ile godzin wypraw na poziomie postaci daje złoto nagrody (od 0.7.11)." },
+              "item": { "type": "string", "enum": ["common", "rare", "unique", "epic", "legendary", "mythic", "divine"], "description": "Na podium: najmniejsza rzadkość przedmiotu klasy postaci w nagrodzie (od 0.7.11)." }
             }
           }
         },
@@ -837,7 +833,7 @@
             "intro", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "stake", "fight",
             "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew",
             "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tabFights", "tabTable",
-            "tableEnds", "tableEmpty", "ownPlace", "rewards", "tierOne", "tierMany", "tierRest", "due", "claim", "claimed", "season", "locked", "gone", "noReward"
+            "tableEnds", "tableEmpty", "ownPlace", "rewards", "tierOne", "tierMany", "tierRest", "due", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
           ],
           "additionalProperties": {
             "anyOf": [

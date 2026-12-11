@@ -479,7 +479,7 @@
       "rules": "Fights a day: {perDay}, from midnight. You pick one of three rivals with a similar rating, and the fight takes place at once: your character against the rival's character as it is saved now, with its stats, gear, skills and evolution, but without companions and potions. Both characters fight with exactly what is on their cards. So that the fight lasts a few rounds, it goes slower than on explorations, for both sides alike: {tempo} times for two characters of your level. That is why the HP bar shows that many times the HP on the card, while healing, shields and summons count from the HP on the card. From move {fadeFrom} healing grows weaker with every move, and from move {fadeEnd} it no longer heals. Reflection gives the rival back at most {reflect}% of a blow. After {moves} moves the judge ends the fight: the character with more HP left on its bar wins. When both characters have almost the same HP left, it is a draw.",
       "rerollRule": "If the rivals don't suit you, you can reroll them for others with a similar rating. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
       "ratingRules": "The rating starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings: a win against a higher-rated rival brings you more. When someone challenges your character, its rating moves less. On the first day of each month a new season begins: every rating then moves {share}% of the way back to {start}.",
-      "tableRules": "The week's table lists the characters that fought in the Arena at least once this week, by rating. On Monday at midnight the table closes, and your place in it brings you System Points and gold. You claim the reward here.",
+      "tableRules": "The week's table lists the characters that fought in the Arena at least once this week, by rating. On Monday at midnight the table closes. Your place in it brings you System Points and gold, and a place on the podium also a random item of your class. You claim the reward here, and the item goes to your bag.",
       "rating": "Rating: {rating}",
       "place": "Place {place} on the week's table",
       "noPlace": "Fight once, and you join the week's table.",
@@ -521,6 +521,9 @@
       "due": "For place {place} in the week from {date} you get:",
       "claim": "Claim",
       "claimed": "Arena reward claimed.",
+      "rewardItem": "Item of at least {rarity} rarity",
+      "itemToBag": "{item} goes to your bag.",
+      "bagFull": "Your bag is full. Make room in it to claim a reward with an item.",
       "season": "The season lasts {time} more. Then every rating moves {share}% of the way back to {start}.",
       "locked": "You unlock the Arena at character level {level}.",
       "gone": "This rival is no longer on the list. Choose another.",
@@ -593,7 +596,7 @@
           "If the rivals don't suit you, you can reroll them for others with a similar rating. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a match.",
           "The card rating is separate from the duel rating and starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings. How much you gain or drop is fixed when the match starts and shows on the table, and the rating moves when the match ends. A match you give up is a loss. When someone plays against your deck, your rating moves less. On the first day of each month a new season begins: every rating then moves {share}% of the way back to {start}."
         ],
-        "tableRules": "The card table lists the characters that finished at least one card match in the Arena this week, by card rating. On Monday at midnight the table closes, and your place in it brings you System Points and gold, half of what the duels give. You claim the reward here."
+        "tableRules": "The card table lists the characters that finished at least one card match in the Arena this week, by card rating. On Monday at midnight the table closes. Your place in it brings you System Points and gold, half of what the duels give, and a place on the podium also a random item of your class, the same as for duels. You claim the reward here, and the item goes to your bag."
       }
     },
     "teams": {
@@ -608,7 +611,7 @@
         "rules": "Fights a day: {perDay}, from midnight. You pick one of three teams with a similar rating, and the fight takes place at once: your character with the companions who go on explorations with it (at most {most}) against the rival's character with its companions, as they are saved now. Characters fight with what is on their cards, and companions at their character's level, in their own gear. Everyone starts at full HP, without potions, and the companions' wounds don't count. The fight goes as slowly as a duel: for characters of your level, {tempo} times slower than on explorations. When it drags on, the judge ends it after {moves} moves for each fighter: the team with more HP left on its bars together wins. When both teams have almost the same HP left, it is a draw.",
         "rerollRule": "If the rivals don't suit you, you can reroll them for other teams with a similar rating. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
         "ratingRules": "The team rating is separate from the duel rating and starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings: a win against a higher-rated team brings you more. When someone challenges your team, its rating moves less. On the first day of the month a new season begins: every rating then moves {share}% of the way back to {start}.",
-        "tableRules": "The team table lists the characters that fought at least one team fight in the Arena this week, by team rating. Until the week ends, any of these characters can be challenged, even with no companions left: it then defends alone. On Monday at midnight the table closes, and for your place in it you get System Points and gold, half as much as for duels. You claim the reward here.",
+        "tableRules": "The team table lists the characters that fought at least one team fight in the Arena this week, by team rating. Until the week ends, any of these characters can be challenged, even with no companions left: it then defends alone. On Monday at midnight the table closes. For your place in it you get System Points and gold, half as much as for duels, and for a place on the podium also a random item of your class, the same as for duels. You claim the reward here, and the item goes to your bag.",
         "rating": "Team rating: {rating}",
         "place": "Place {place} on the team table",
         "noPlace": "Fight once with your team, and you join the team table.",

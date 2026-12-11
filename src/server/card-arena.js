@@ -61,6 +61,7 @@ import {
   turnBlock,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
+import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
 import { assertion, atomically } from './atomic.js';
 import { cardCollection, cardGameOf, deckSlots, effectDecksOf, heroOf, heroView } from './cards.js';
 import { characterView, engineCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
@@ -352,8 +353,8 @@ async function cardArenaView(db, player, record, rivals, now, defences = null) {
       own: place === null ? null : { place, rating: record.rating },
     },
     rewards: {
-      tiers: cardArenaRewardTiers(row.level, content()),
-      due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, ...cardArenaReward(frozen.place, row.level, content()) })),
+      tiers: cardArenaRewardTiers(row.level, content()).map(rewardView),
+      due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, ...rewardView(cardArenaReward(frozen.place, row.level, content())) })),
     },
     season: { endsAt: arenaSeason(now, content()).endsAt },
     match: running ? runningView(running) : null,
@@ -660,7 +661,8 @@ export async function rerollCardArena(context) {
 
 // POST /api/cards/arena/claim { week }: the reward of the character's place
 // on a frozen week's card table, once: its Punkty Systemu and the gold for
-// its level now, half of the duels' (cardArenaReward).
+// its level now, half of the duels' (cardArenaReward), and the podium's item
+// into the bag (arena-rewards.js).
 export async function claimCardArenaReward(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -674,19 +676,21 @@ export async function claimCardArenaReward(context) {
   const gone = () => new ApiError(409, 'no_reward', texts().noReward);
   if (!frozen) throw gone();
   const reward = cardArenaReward(frozen.place, row.level, content());
+  const item = claimedItem(player, reward, `${row.id}:card-arena:${week}`, now);
   await atomically(
     db,
     [
       assertion(db, '(SELECT claimed_at FROM card_arena_weeks WHERE character_id = ? AND week = ?) IS NULL', [row.id, week]),
       db.prepare('UPDATE card_arena_weeks SET claimed_at = ? WHERE character_id = ? AND week = ?').bind(now, row.id, week),
       db.prepare('UPDATE characters SET gold = gold + ?, system_points = system_points + ?, version = version + 1 WHERE id = ?').bind(reward.gold, reward.systemPoints, row.id),
+      ...itemInserts(db, row, item, now),
     ],
     gone,
   );
   const after = await loadPlayer(db, session.userId);
   const record = await recordOf(db, after.row, now);
   return json({
-    reward: { week, place: frozen.place, ...reward },
+    reward: { week, place: frozen.place, ...claimedReward(after, reward, item, texts().claimed) },
     arena: await cardArenaView(db, after, record, await rivalsOf(db, after.row, record), now),
     character: characterView(after, now),
   });

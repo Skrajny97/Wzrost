@@ -475,7 +475,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
       'section',
       { class: 'card stack pvp-arena-due', 'data-guide': 'card-arena-reward' },
       h('p', { text: say(texts.due, { place: reward.place, date: weekLabel(reward.week) }) }),
-      chestContents({ gold: reward.gold, timePoints: 0, materials: [], systemPoints: reward.systemPoints }, texts.rewards),
+      chestContents({ gold: reward.gold, timePoints: 0, materials: [], systemPoints: reward.systemPoints, item: reward.item }, texts.rewards),
       h('button', {
         type: 'button',
         class: 'button button--system',
@@ -485,7 +485,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
             orAgain(async () => {
               const answer = await call('POST', '/api/cards/arena/claim', { week: reward.week });
               apply(answer);
-              toast(texts.claimed);
+              toast(answer.reward.text ?? texts.claimed);
             }),
           ),
       }),

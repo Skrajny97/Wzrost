@@ -11,7 +11,10 @@
 // server's.
 
 import { simulateFight } from './combat.js';
-import { combatantView, playerCombatant } from './combatant.js';
+import { classLevelFactor, combatantView, playerCombatant } from './combatant.js';
+import { championItemRarityFrom } from './hunt.js';
+import { randomItem } from './items.js';
+import { explorationGold } from './mining.js';
 import { laterPeriod, questPeriod } from './quests.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
@@ -377,20 +380,50 @@ export function seasonRating(rating, months, content) {
   return start + rounded((rating - start) * seasonFactor(months, content));
 }
 
+// The gold of an hour of exploring for a character of `level`: the measured
+// hour (veins.explorationGold) at the higher levels' trip gold
+// (rewards.huntGold), as an exploration pays it.
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export const exploringHourGold = (level, content) => explorationGold(level, content) * classLevelFactor(level, content.balance.rewards.huntGold);
+
 // The reward of a place on a week's table for a character of `level`: the
 // first tier the place is within (upTo; the last, without it, for the rest
-// of the table), its Punkty Systemu and gold.base + gold.perLevel × level.
-/** @typedef {{ upTo?: number, systemPoints: number, gold: { base: number, perLevel: number } }} Tier A tier of the week's rewards. */
+// of the table), its Punkty Systemu, the gold of its goldHours hours of
+// exploring at that level, and for the podium the least rarity of its item
+// (`item`; null without one). Since 0.7.11; before, gold.base +
+// gold.perLevel × level, from about 11 hours of exploring for the first
+// place at level 30 down to about 6 at level 300. The author, 11.12.2026:
+// „Można też dać większe nagrody w złocie za Tabelę tygodnia w Arenie a za
+// najwyższe miejsca może nawet jakiś losowy przedmiot co najmniej epicki a
+// za pierwsze co najmniej legendarny”.
+/** @typedef {{ upTo?: number, systemPoints: number, goldHours: number, item?: string }} Tier A tier of the week's rewards. */
+/** @typedef {{ systemPoints: number, gold: number, itemRarity: string | null }} PlaceReward A place's reward for a character. */
+/**
+ * @param {Tier} tier
+ * @param {number} level
+ * @param {Content} content
+ * @returns {PlaceReward}
+ */
+const tierReward = (tier, level, content) => ({
+  systemPoints: tier.systemPoints,
+  gold: Math.round(tier.goldHours * exploringHourGold(level, content)),
+  itemRarity: tier.item ?? null,
+});
+
 /**
  * @param {number} place
  * @param {number} level
  * @param {Content} content
- * @returns {{ systemPoints: number, gold: number } | null}
+ * @returns {PlaceReward | null}
  */
 export function arenaReward(place, level, content) {
   /** @type {Tier | undefined} */
   const tier = arenaRules(content).rewards.find((/** @type {Tier} */ one) => one.upTo === undefined || place <= one.upTo);
-  return tier ? { systemPoints: tier.systemPoints, gold: tier.gold.base + tier.gold.perLevel * level } : null;
+  return tier ? tierReward(tier, level, content) : null;
 }
 
 // The tiers of the rewards with the places each covers ({ from, to }; `to`
@@ -398,13 +431,29 @@ export function arenaReward(place, level, content) {
 /**
  * @param {number} level
  * @param {Content} content
- * @returns {{ from: number, to: number | null, systemPoints: number, gold: number }[]}
+ * @returns {({ from: number, to: number | null } & PlaceReward)[]}
  */
 export function arenaRewardTiers(level, content) {
   let from = 1;
   return arenaRules(content).rewards.map((/** @type {Tier} */ tier) => {
     const places = { from, to: tier.upTo ?? null };
     from = (tier.upTo ?? from) + 1;
-    return { ...places, systemPoints: tier.systemPoints, gold: tier.gold.base + tier.gold.perLevel * level };
+    return { ...places, ...tierReward(tier, level, content) };
   });
+}
+
+// The item of a podium place's reward: one of the character's class (its
+// gear's, `classId`) it can wear at its class level, at its level, of the
+// slots it wears favouring the empty ones, as the Skrzynia Sławy's, and at
+// least as rare as `itemRarity`, on the weights of a champion's item
+// (championItemRarityFrom). The same seed, the same item.
+/**
+ * @param {{ level: number, classId: string, classLevel: number, wornSlots?: string[], itemRarity: string, seed: unknown }} reward
+ * @param {Content} content
+ * @returns {Record<string, any>}
+ */
+export function arenaRewardItem({ level, classId, classLevel, wornSlots = [], itemRarity, seed }, content) {
+  const rng = createRng(`${seed}:arena-item`);
+  const rarityId = championItemRarityFrom(itemRarity, level, rng, content);
+  return randomItem(level, rng, content, /** @type {any} */ ({ classId, maxClassLevel: classLevel, rarityId, filled: new Set(wornSlots) }));
 }

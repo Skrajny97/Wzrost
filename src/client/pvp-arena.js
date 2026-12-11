@@ -643,7 +643,7 @@ export function mountPvpArena(holder, place = null) {
       'section',
       { class: 'card stack pvp-arena-due', 'data-guide': 'arena-reward' },
       h('p', { text: say(texts.due, { place: due.place, date: weekLabel(due.week) }) }),
-      chestContents({ gold: due.gold, timePoints: 0, materials: [], systemPoints: due.systemPoints }, texts.rewards),
+      chestContents({ gold: due.gold, timePoints: 0, materials: [], systemPoints: due.systemPoints, item: due.item }, texts.rewards),
       h('button', {
         type: 'button',
         class: 'button button--system',
@@ -653,7 +653,7 @@ export function mountPvpArena(holder, place = null) {
             orAgain(async () => {
               const answer = await call('POST', '/api/settlement/arena/claim', { week: due.week });
               apply(answer);
-              toast(texts.claimed);
+              toast(answer.reward.text ?? texts.claimed);
             }),
           ),
       }),

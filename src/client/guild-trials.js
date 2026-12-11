@@ -41,7 +41,9 @@ const KIND_ICONS = {
 };
 
 // A chest's contents in a row of small pictures: gold, Punkty Czasu, the
-// material, the supplies (0.6.93) and Punkty Systemu, each with its count.
+// material, the supplies (0.6.93) and Punkty Systemu, each with its count,
+// and the item an Arena's podium brings (0.7.11), as its words in the
+// rarity's colour.
 export function chestContents(chest, label) {
   return h(
     'ul',
@@ -52,6 +54,7 @@ export function chestContents(chest, label) {
     (chest.goods ?? []).map((good) => h('li', { title: good.name }, rewardGoodArt(good, 16), h('span', { text: rewardGoodLabel(good) }))),
     chest.systemPoints > 0 &&
       h('li', { title: t('Punkty Systemu') }, icon(SYSTEM_POINTS_ICON, { size: 16, className: 'guild-chest-system' }), h('span', { text: formatNumber(chest.systemPoints) })),
+    chest.item && h('li', { class: 'guild-chest-item', title: chest.item.text, vars: { '--rarity': chest.item.color } }, icon('gift', { size: 16 }), h('span', { text: chest.item.text })),
   );
 }
 

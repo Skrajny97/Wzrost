@@ -678,6 +678,28 @@ export function championItemRarity(level, rng, content) {
   return rng.weighted(Object.entries(step.rarities), ([, weight]) => weight)[0];
 }
 
+// The rarity of an item at least as rare as `least` for a character of
+// `level`: of the weights of the highest championItems step its level has
+// reached, those of `least` and the rarer ones, or `least` itself where
+// that step has none so rare (the Skrzynia Sławy's last tier, the podium
+// of the Arena's tables of the week).
+/**
+ * @param {string} least
+ * @param {number} level
+ * @param {Rng} rng
+ * @param {Content} content
+ * @returns {string}
+ */
+export function championItemRarityFrom(least, level, rng, content) {
+  const steps = content.balance.rewards.championItems;
+  const step = steps.filter((/** @type {Record<string, any>} */ candidate) => candidate.fromLevel <= level).at(-1) ?? steps[0];
+  const rank = (/** @type {string} */ id) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === id);
+  const from = rank(least);
+  /** @type {[string, number][]} */
+  const weights = Object.entries(step.rarities).filter(([id, weight]) => weight > 0 && rank(id) >= from);
+  return weights.length > 0 ? rng.weighted(weights, ([, weight]) => weight)[0] : least;
+}
+
 // Repeated monsters get numbers: "Wilk 1", "Wilk 2". `growth`: the share of
 // the late, end and myth game's growth (monsterCombatant), less in a fight
 // where the character stands alone. `strength`: the [damage, HP]

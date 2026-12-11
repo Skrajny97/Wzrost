@@ -27,7 +27,7 @@ import { createRng } from './rng.js';
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {'win' | 'loss' | 'draw'} CardOutcome A match's result for its attacker, as the Arena counts it. */
 /** @typedef {{ id: string, level: number }} DeckCard A card of a deck: its creature and its level. */
-/** @typedef {{ systemPoints: number, gold: number }} CardReward */
+/** @typedef {{ systemPoints: number, gold: number, itemRarity: string | null }} CardReward */
 
 /**
  * @param {Content} content
@@ -218,9 +218,9 @@ export function cardSeasonRating(rating, months, content) {
  * @param {Content} content
  * @returns {CardReward}
  */
-function shareOf({ systemPoints, gold }, content) {
+function shareOf({ systemPoints, gold, itemRarity }, content) {
   const { share } = cardArenaRules(content)?.rewards;
-  return { systemPoints: Math.round(systemPoints * share), gold: Math.round(gold * share) };
+  return { systemPoints: Math.round(systemPoints * share), gold: Math.round(gold * share), itemRarity };
 }
 
 // The reward of a place on a week's card table for a character of `level`:
@@ -241,6 +241,6 @@ export function cardArenaReward(place, level, content) {
 /**
  * @param {number} level
  * @param {Content} content
- * @returns {{ from: number, to: number | null, systemPoints: number, gold: number }[]}
+ * @returns {({ from: number, to: number | null } & CardReward)[]}
  */
 export const cardArenaRewardTiers = (level, content) => arenaRewardTiers(level, content).map((tier) => ({ ...tier, ...shareOf(tier, content) }));

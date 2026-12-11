@@ -130,16 +130,20 @@ describe('the Karty of the Arena: the rules', () => {
     );
   });
 
-  test("the week's card rewards are half of the duels', Punkty Systemu rounded half up", () => {
-    // The author's example (900 A): at level 64, 4 140 zł and 15 PS for the first place.
-    assert.deepEqual(cardArenaReward(1, 64, content), { systemPoints: 15, gold: 4140 });
+  test("the week's card rewards are half of the duels', Punkty Systemu rounded half up, and the duels' podium item (0.7.11)", () => {
+    // The author's rule (900 A): half of the duels' gold and Punkty Systemu;
+    // the podium's item (11.12.2026) does not halve.
     assert.deepEqual(
-      cardArenaRewardTiers(64, content).map((tier) => [tier.from, tier.to, tier.gold, tier.systemPoints]),
-      [[1, 1, 4140, 15], [2, 2, 3450, 13], [3, 3, 2760, 10], [4, 10, 2070, 8], [11, 25, 1380, 5], [26, 50, 828, 3], [51, null, 414, 2]],
+      cardArenaRewardTiers(64, content).map((tier) => [tier.from, tier.to, tier.systemPoints, tier.itemRarity]),
+      [[1, 1, 15, 'legendary'], [2, 2, 13, 'epic'], [3, 3, 10, 'epic'], [4, 10, 8, null], [11, 25, 5, null], [26, 50, 3, null], [51, null, 2, null]],
+    );
+    assert.deepEqual(
+      cardArenaRewardTiers(64, content).map((tier) => tier.gold),
+      arenaRewardTiers(64, content).map((tier) => Math.round(tier.gold / 2)),
     );
     for (const place of [1, 2, 3, 7, 20, 40, 90]) {
       const duel = arenaReward(place, 77, content);
-      assert.deepEqual(cardArenaReward(place, 77, content), { systemPoints: Math.round(duel.systemPoints / 2), gold: Math.round(duel.gold / 2) });
+      assert.deepEqual(cardArenaReward(place, 77, content), { systemPoints: Math.round(duel.systemPoints / 2), gold: Math.round(duel.gold / 2), itemRarity: duel.itemRarity });
     }
     assert.equal(cardArenaRewardTiers(30, content).length, arenaRewardTiers(30, content).length);
   });
@@ -373,7 +377,8 @@ describe('the Karty of the Arena through the API', () => {
     assert.equal(view.hero.skill.name, heroSkill('warrior', 0, content).name);
     assert.equal(view.match, null);
     assert.ok(view.texts.intro && view.texts.rules.length >= 4);
-    assert.deepEqual(view.rewards.tiers, cardArenaRewardTiers(25, content));
+    assert.deepEqual(view.rewards.tiers.map(({ item, ...tier }) => tier), cardArenaRewardTiers(25, content));
+    assert.deepEqual(view.rewards.tiers.map((tier) => tier.item?.color ?? null).slice(0, 4), [content.raritiesById.legendary.color, content.raritiesById.epic.color, content.raritiesById.epic.color, null]);
     // The duels' look names the tab, and the card rating is not the duels'.
     const duels = (await call('GET', '/api/settlement/arena', { cookie: ala.cookie })).data.arena;
     assert.deepEqual(duels.cards, { due: 0, texts: { tab: rules.texts.tab, duels: rules.texts.boardDuels, cards: rules.texts.boardCards } });
@@ -592,8 +597,10 @@ describe('the Karty of the Arena through the API', () => {
     const duels = (await call('GET', '/api/settlement/arena', { cookie: ala.cookie })).data.arena;
     assert.equal(duels.cards.due, 1);
     const view = await look(ala);
-    assert.deepEqual(view.rewards.due, [{ week: last, place: 2, ...cardArenaReward(2, 30, content) }]);
-    assert.deepEqual(cardArenaReward(2, 30, content), { systemPoints: Math.round(arenaReward(2, 30, content).systemPoints / 2), gold: arenaReward(2, 30, content).gold / 2 });
+    const epic = content.raritiesById.epic;
+    const duelTexts = content.settlement.arena.texts;
+    assert.deepEqual(view.rewards.due, [{ week: last, place: 2, ...cardArenaReward(2, 30, content), item: { text: duelTexts.rewardItem.replace('{rarity}', epic.name), color: epic.color } }]);
+    assert.deepEqual(cardArenaReward(2, 30, content), { systemPoints: Math.round(arenaReward(2, 30, content).systemPoints / 2), gold: Math.round(arenaReward(2, 30, content).gold / 2), itemRarity: 'epic' });
     // Frozen once: a later change moves nothing of it.
     await run('UPDATE card_arena_ratings SET rating = 1500 WHERE character_id = ?', ala.id);
     await look(bolek);
@@ -606,6 +613,11 @@ describe('the Karty of the Arena through the API', () => {
     assert.deepEqual([after.gold - before.gold, after.system_points - before.system_points], [reward.gold, reward.systemPoints]);
     assert.deepEqual(claimed.data.arena.rewards.due, []);
     assert.equal(claimed.data.character.gold, after.gold);
+    // The second place's item, the duels' (at least epic), into the bag.
+    const { item } = claimed.data.reward;
+    assert.equal(item.rarity, 'epic');
+    assert.equal((await first('SELECT slot FROM items WHERE id = ? AND character_id = ?', item.id, ala.id)).slot, null);
+    assert.equal(claimed.data.reward.text, `${rules.texts.claimed} ${duelTexts.itemToBag.replace('{item}', item.name)}`);
     const again = await call('POST', '/api/cards/arena/claim', { cookie: ala.cookie, body: { week: last } });
     assert.deepEqual([again.status, again.data.error.code], [409, 'no_reward']);
   });

@@ -22,9 +22,12 @@ import {
   arenaDay,
   arenaDuel,
   arenaReward,
+  arenaRewardItem,
   arenaRewardTiers,
   arenaSeason,
   arenaWeek,
+  canUse,
+  championItemRarityFrom,
   createRng,
   defenderFight,
   drawRivals,
@@ -33,6 +36,7 @@ import {
   duelTempo,
   duelist,
   expectedScore,
+  exploringHourGold,
   judgeShare,
   monsterCombatant,
   playerCombatant,
@@ -435,7 +439,7 @@ describe("the Arena's rules", () => {
     assert.equal(draw.draw, true);
   });
 
-  test('a place on the week\'s table brings its tier\'s Punkty Systemu and gold for the level', () => {
+  test("a place on the week's table brings its tier's Punkty Systemu, the gold of its hours of exploring at the level and the podium's item (0.7.11)", () => {
     const tiers = arenaRewardTiers(40, content);
     assert.equal(tiers[0].from, 1);
     for (let i = 1; i < tiers.length; i++) assert.equal(tiers[i].from, tiers[i - 1].to + 1);
@@ -443,10 +447,54 @@ describe("the Arena's rules", () => {
     assert.ok(rules.rewards.slice(0, -1).every((tier) => Number.isInteger(tier.upTo)));
     assert.equal(rules.rewards.at(-1).upTo, undefined);
     const [best] = rules.rewards;
-    assert.deepEqual(arenaReward(1, 40, content), { systemPoints: best.systemPoints, gold: best.gold.base + best.gold.perLevel * 40 });
-    // Down the table, never more.
-    for (let place = 2; place < 80; place++) assert.ok(arenaReward(place, 40, content).systemPoints <= arenaReward(place - 1, 40, content).systemPoints);
-    assert.deepEqual(arenaReward(500, 40, content), { systemPoints: rules.rewards.at(-1).systemPoints, gold: rules.rewards.at(-1).gold.base + rules.rewards.at(-1).gold.perLevel * 40 });
+    // The first place: a day of exploring (24 hours) at the level.
+    assert.equal(best.goldHours, 24);
+    assert.deepEqual(arenaReward(1, 40, content), { systemPoints: best.systemPoints, gold: Math.round(24 * exploringHourGold(40, content)), itemRarity: 'legendary' });
+    // Down the table, never more; the podium alone brings an item, at least
+    // legendary for the first place and at least epic for the next two
+    // (the author, 11.12.2026).
+    for (let place = 2; place < 80; place++) {
+      assert.ok(arenaReward(place, 40, content).systemPoints <= arenaReward(place - 1, 40, content).systemPoints);
+      assert.ok(arenaReward(place, 40, content).gold <= arenaReward(place - 1, 40, content).gold);
+    }
+    assert.deepEqual([1, 2, 3, 4, 50].map((place) => arenaReward(place, 40, content).itemRarity), ['legendary', 'epic', 'epic', null, null]);
+    const rest = rules.rewards.at(-1);
+    assert.deepEqual(arenaReward(500, 40, content), { systemPoints: rest.systemPoints, gold: Math.round(rest.goldHours * exploringHourGold(40, content)), itemRarity: null });
+    assert.deepEqual(tiers[0], { from: 1, to: 1, ...arenaReward(1, 40, content) });
+    // More gold than before 0.7.11 for every place at every level: then a
+    // base and so much a level (DECISIONS.md, „Nagrody Tabeli tygodnia”).
+    const before = [[1, 600, 120], [2, 500, 100], [3, 400, 80], [10, 300, 60], [25, 200, 40], [50, 120, 24], [51, 60, 12]];
+    for (const level of [25, 30, 60, 100, 200, 300, 400, 500]) {
+      for (const [place, base, perLevel] of before) assert.ok(arenaReward(place, level, content).gold > base + perLevel * level, `place ${place} at level ${level}`);
+    }
+  });
+
+  test("the podium's item: of the character's class, at its level, at least the tier's rarity, the same for the same place (0.7.11)", () => {
+    const rank = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
+    const item = (level, itemRarity, seed, classLevel = level) => arenaRewardItem({ level, classId: 'warrior', classLevel, wornSlots: ['weapon'], itemRarity, seed }, content);
+    const first = item(30, 'legendary', '7:arena:2000-01-03');
+    assert.deepEqual(item(30, 'legendary', '7:arena:2000-01-03'), first);
+    assert.equal(first.level, 30);
+    assert.ok(canUse(first.base, 'warrior', content, 30), first.base);
+    // Below level 50 a champion's item is never above epic, so the place's
+    // own rarity stays: legendary for the first, epic for the next two.
+    for (let n = 0; n < 40; n++) {
+      assert.equal(item(30, 'legendary', `first:${n}`).rarity, 'legendary');
+      assert.equal(item(30, 'epic', `second:${n}`).rarity, 'epic');
+    }
+    // Higher, sometimes rarer, never below the place's rarity.
+    const high = Array.from({ length: 300 }, (_, n) => item(400, 'legendary', `high:${n}`).rarity);
+    assert.ok(high.every((id) => rank(id) >= rank('legendary')));
+    assert.ok(high.some((id) => rank(id) > rank('legendary')));
+    assert.ok(high.filter((id) => id === 'legendary').length > high.length / 2);
+    // The weights of a champion's item from the rarity up: at level 400 the
+    // legendary 23, the mythic 7, the divine 2 (data/balance.json).
+    const rng = createRng('od');
+    const drawn = Array.from({ length: 3000 }, () => championItemRarityFrom('legendary', 400, rng, content));
+    const share = (id) => drawn.filter((one) => one === id).length / drawn.length;
+    assert.ok(Math.abs(share('legendary') - 23 / 32) < 0.04, String(share('legendary')));
+    assert.ok(Math.abs(share('divine') - 2 / 32) < 0.02, String(share('divine')));
+    assert.equal(championItemRarityFrom('epic', 30, createRng('x'), content), 'epic');
   });
 });
 
@@ -771,22 +819,53 @@ describe('the Arena through the API', () => {
     // Not on this week's table until a fight this week.
     assert.equal(view.place, null);
     const reward = arenaReward(1, 30, content);
-    assert.deepEqual(view.rewards.due, [{ week, place: 1, ...reward }]);
+    // The podium's item shown before it is drawn (0.7.11).
+    const atLeast = (id) => ({ text: rules.texts.rewardItem.replace('{rarity}', content.raritiesById[id].name), color: content.raritiesById[id].color });
+    assert.deepEqual(view.rewards.due, [{ week, place: 1, ...reward, item: atLeast('legendary') }]);
+    assert.deepEqual(view.rewards.tiers[0], { from: 1, to: 1, ...reward, item: atLeast('legendary') });
+    assert.equal(view.rewards.tiers.at(-1).item, null);
     // Frozen once: a change after it moves nothing.
     await run('UPDATE arena_ratings SET rating = 900 WHERE character_id = ?', ala.id);
     await arena(bolek);
     assert.equal((await first('SELECT rating FROM arena_weeks WHERE week = ? AND character_id = ?', week, ala.id)).rating, 1100);
     const before = await first('SELECT gold, system_points FROM characters WHERE id = ?', ala.id);
+    const items = async (who) => (await first('SELECT COUNT(*) AS count FROM items WHERE character_id = ?', who.id)).count;
+    const itemsBefore = await items(ala);
     const claimed = await call('POST', '/api/settlement/arena/claim', { cookie: ala.cookie, body: { week } });
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 300));
     const after = await first('SELECT gold, system_points FROM characters WHERE id = ?', ala.id);
     assert.equal(after.gold - before.gold, reward.gold);
     assert.equal(after.system_points - before.system_points, reward.systemPoints);
     assert.deepEqual(claimed.data.arena.rewards.due, []);
+    // The first place's item: legendary below level 50, of the warrior's
+    // gear, at the character's level, into the bag, named in the toast.
+    const { item } = claimed.data.reward;
+    assert.equal(item.rarity, 'legendary');
+    assert.equal(await items(ala), itemsBefore + 1);
+    const kept = await first('SELECT slot, data FROM items WHERE id = ? AND character_id = ?', item.id, ala.id);
+    assert.equal(kept.slot, null);
+    const data = JSON.parse(kept.data);
+    assert.equal(data.level, 30);
+    assert.ok(canUse(data.base, 'warrior', content, 30), data.base);
+    assert.equal(claimed.data.reward.text, `${rules.texts.claimed} ${rules.texts.itemToBag.replace('{item}', item.name)}`);
     const again = await call('POST', '/api/settlement/arena/claim', { cookie: ala.cookie, body: { week } });
     assert.equal(again.status, 409);
     assert.equal(again.data.error.code, 'no_reward');
     assert.equal((await first('SELECT gold FROM characters WHERE id = ?', ala.id)).gold, after.gold);
+    assert.equal(await items(ala), itemsBefore + 1);
+    // The second place's item waits for a place in the bag.
+    for (let n = 0; n < content.balance.items.bagSlots; n++) {
+      await run('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)', bolek.id, JSON.stringify({ base: 'chainmail', slot: 'chest', level: 10, rarity: 'common', affixes: [], armor: 5 }));
+    }
+    const full = await call('POST', '/api/settlement/arena/claim', { cookie: bolek.cookie, body: { week } });
+    assert.equal(full.status, 409);
+    assert.equal(full.data.error.code, 'bag_full');
+    assert.equal(full.data.error.message, rules.texts.bagFull);
+    assert.equal((await arena(bolek)).data.arena.rewards.due[0].place, 2);
+    await run('DELETE FROM items WHERE id = (SELECT MAX(id) FROM items WHERE character_id = ?)', bolek.id);
+    const second = await call('POST', '/api/settlement/arena/claim', { cookie: bolek.cookie, body: { week } });
+    assert.equal(second.status, 200, JSON.stringify(second.data).slice(0, 300));
+    assert.equal(second.data.reward.item.rarity, 'epic');
   });
 
   test('a new month moves every rating halfway back to the start', async () => {

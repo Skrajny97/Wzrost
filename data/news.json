@@ -2645,6 +2645,11 @@
       "id": "0.7.10",
       "title": "Wersja 0.7.10",
       "body": "- W Arenie jest nowa zakładka „Drużyny”: Arena drużynowa. Twoja postać walczy w niej razem z towarzyszami, którzy chodzą z nią na wyprawy, przeciw drużynom innych graczy. Gdy Ciebie nie ma, Twoja drużyna broni się sama.\n- Dziennie masz 5 walk i 5 losowań rywali. Wszyscy zaczynają z pełnym HP, bez mikstur, a rany towarzyszy się nie liczą.\n- Drużyny mają osobną ocenę, od 1000, i osobną tabelę: w „Tabeli tygodnia” wybierz „Drużyny”. Za miejsce w tej tabeli zgarniesz Punkty Systemu i złoto, o połowę mniej niż za pojedynki.\n- Do Areny drużynowej potrzebujesz co najmniej jednego towarzysza, który chodzi z Tobą na wyprawy. Kto chodzi na wyprawy, ustawisz na stronie towarzysza w Karczmie."
+    },
+    {
+      "id": "0.7.11",
+      "title": "Wersja 0.7.11",
+      "body": "- Za miejsce w Tabeli tygodnia Areny zgarniesz teraz dużo więcej złota: tyle, ile przynoszą wyprawy na Twoim poziomie. Za 1. miejsce dostaniesz złoto z całej doby wypraw, za 2. miejsce z 18 godzin, za 3. miejsce z 15 godzin, za miejsca 4.–10. z 10 godzin, za 11.–25. z 6 godzin, za 26.–50. z 4 godzin, a za dalsze miejsca z 2 godzin.\n- Za podium zgarniesz też losowy przedmiot swojej klasy: za 1. miejsce co najmniej legendarny, a za 2. i 3. miejsce co najmniej epicki. Przedmiot trafia do plecaka, więc przy odbiorze nagrody potrzebujesz w nim wolnego miejsca.\n- W tabelach drużyn i kart złota i Punktów Systemu jest nadal o połowę mniej niż w pojedynkach, a przedmiot za podium jest taki sam.\n- Nieodebrane nagrody z poprzednich tygodni też dostaniesz według nowych zasad."
     }
   ]
 }

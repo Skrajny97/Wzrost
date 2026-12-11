@@ -434,7 +434,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
       'section',
       { class: 'card stack pvp-arena-due' },
       h('p', { text: say(texts.due, { place: reward.place, date: weekLabel(reward.week) }) }),
-      chestContents({ gold: reward.gold, timePoints: 0, materials: [], systemPoints: reward.systemPoints }, texts.rewards),
+      chestContents({ gold: reward.gold, timePoints: 0, materials: [], systemPoints: reward.systemPoints, item: reward.item }, texts.rewards),
       h('button', {
         type: 'button',
         class: 'button button--system',
@@ -442,8 +442,9 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
         onClick: (event) =>
           withButton(event.currentTarget, () =>
             orAgain(async () => {
-              apply(await call('POST', `${BASE}/claim`, { week: reward.week }));
-              toast(texts.claimed);
+              const answer = await call('POST', `${BASE}/claim`, { week: reward.week });
+              apply(answer);
+              toast(answer.reward.text ?? texts.claimed);
             }),
           ),
       }),

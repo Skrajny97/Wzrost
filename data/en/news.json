@@ -2112,6 +2112,10 @@
     "0.7.10": {
       "title": "Version 0.7.10",
       "body": "- The Arena has a new tab, “Teams”: the Team Arena. Your character fights there together with the companions who go on explorations with it, against other players' teams. While you are away, your team defends itself.\n- You get 5 fights and 5 rival rerolls a day. Everyone starts at full HP, without potions, and the companions' wounds don't count.\n- Teams have their own rating, starting at 1000, and their own table: in the “Week's table” pick “Teams”. For your place in this table you get System Points and gold, half as much as for duels.\n- The Team Arena needs at least one companion who goes on explorations with you. You choose who goes on explorations on a companion's page in the Tavern."
+    },
+    "0.7.11": {
+      "title": "Version 0.7.11",
+      "body": "- Your place in the Arena's week's table now brings much more gold: as much as explorations bring at your level. 1st place brings the gold of a whole day of explorations, 2nd place of 18 hours, 3rd place of 15 hours, places 4–10 of 10 hours, 11–25 of 6 hours, 26–50 of 4 hours, and lower places of 2 hours.\n- A place on the podium also brings a random item of your class: at least legendary for 1st place, at least epic for 2nd and 3rd place. The item goes to your bag, so you need a free spot in it to claim the reward.\n- The team and card tables still give half the gold and System Points of the duels, and the same item for the podium.\n- Unclaimed rewards from past weeks follow the new rules too."
     }
   }
 }

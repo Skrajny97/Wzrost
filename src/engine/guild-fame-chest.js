@@ -15,7 +15,7 @@
 
 import { knownLandMaterials } from './casino.js';
 import { stackKey } from './crafting.js';
-import { championItemRarity } from './hunt.js';
+import { championItemRarity, championItemRarityFrom } from './hunt.js';
 import { randomItem } from './items.js';
 import { rewardGoods } from './reward-goods.js';
 import { createRng } from './rng.js';
@@ -89,12 +89,7 @@ export function fameChestItemRarity(tier, level, rng, content) {
   if (tier.item === 'champion') return championItemRarity(level, rng, content);
   const { lowLevel } = rules(content);
   if (level < lowLevel.below) return lowLevel.item;
-  /** @type {{ fromLevel: number, rarities: Record<string, number> }[]} */
-  const steps = content.balance.rewards.championItems;
-  const step = steps.filter((candidate) => candidate.fromLevel <= level).at(-1) ?? steps[0];
-  const from = rarityIndex(tier.item, content);
-  const weights = Object.entries(step.rarities).filter(([id, weight]) => weight > 0 && rarityIndex(id, content) >= from);
-  return weights.length > 0 ? rng.weighted(weights, ([, weight]) => weight)[0] : tier.item;
+  return championItemRarityFrom(tier.item, level, rng, content);
 }
 
 // What a tier's chest holds for a character (its level, class, class level

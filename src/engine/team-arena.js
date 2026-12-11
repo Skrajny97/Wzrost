@@ -19,7 +19,7 @@ import { say } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {import('./pvp-arena.js').Fighter & { companions: Record<string, any>[] }} TeamFighter A side's character as it is saved, with the companions who fight beside it. */
-/** @typedef {{ systemPoints: number, gold: number }} TeamReward */
+/** @typedef {{ systemPoints: number, gold: number, itemRarity: string | null }} TeamReward */
 
 /**
  * @param {Content} content
@@ -150,15 +150,16 @@ export function teamBattle({ attacker, defender, seed }, content, { record = tru
 }
 
 // A reward of the duels' table as the Arena drużynowa's table gives it:
-// rewards.share of its Punkty Systemu and gold, each rounded (half up).
+// rewards.share of its Punkty Systemu and gold, each rounded (half up), and
+// the podium's item as the duels' (an item does not halve).
 /**
  * @param {TeamReward} reward
  * @param {Content} content
  * @returns {TeamReward}
  */
-function shareOf({ systemPoints, gold }, content) {
+function shareOf({ systemPoints, gold, itemRarity }, content) {
   const { share } = /** @type {Record<string, any>} */ (teamArenaRules(content)).rewards;
-  return { systemPoints: Math.round(systemPoints * share), gold: Math.round(gold * share) };
+  return { systemPoints: Math.round(systemPoints * share), gold: Math.round(gold * share), itemRarity };
 }
 
 // The reward of a place on a week's table of the Arena drużynowa for a
@@ -180,6 +181,6 @@ export function teamArenaReward(place, level, content) {
 /**
  * @param {number} level
  * @param {Content} content
- * @returns {{ from: number, to: number | null, systemPoints: number, gold: number }[]}
+ * @returns {({ from: number, to: number | null } & TeamReward)[]}
  */
 export const teamArenaRewardTiers = (level, content) => arenaRewardTiers(level, content).map((tier) => ({ ...tier, ...shareOf(tier, content) }));

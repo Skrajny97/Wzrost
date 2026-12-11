@@ -158,12 +158,13 @@ describe("the Arena drużynowa's rules", () => {
     assert.deepEqual(ratingChanges(1000, 1000, 'win', other), { attacker: 32, defender: -4 });
   });
 
-  test("a place on its week's table brings the duels' reward at its share", () => {
+  test("a place on its week's table brings the duels' reward at its share, and the duels' podium item (0.7.11)", () => {
     const { share } = rules.rewards;
     for (const place of [1, 2, 3, 10, 50, 500]) {
       const duel = arenaReward(place, 30, content);
-      assert.deepEqual(teamArenaReward(place, 30, content), { systemPoints: Math.round(duel.systemPoints * share), gold: Math.round(duel.gold * share) });
+      assert.deepEqual(teamArenaReward(place, 30, content), { systemPoints: Math.round(duel.systemPoints * share), gold: Math.round(duel.gold * share), itemRarity: duel.itemRarity });
     }
+    assert.deepEqual([1, 2, 3, 4].map((place) => teamArenaReward(place, 30, content).itemRarity), ['legendary', 'epic', 'epic', null]);
     const tiers = teamArenaRewardTiers(30, content);
     const duels = arenaRewardTiers(30, content);
     assert.deepEqual(
@@ -395,7 +396,9 @@ describe('the Arena drużynowa through the API', () => {
       { character_id: bolek.id, place: 2, rating: 1050 },
     ]);
     const reward = teamArenaReward(1, 30, content);
-    assert.deepEqual(view.rewards.due, [{ week, place: 1, ...reward }]);
+    const legendary = content.raritiesById.legendary;
+    const duelTexts = content.settlement.arena.texts;
+    assert.deepEqual(view.rewards.due, [{ week, place: 1, ...reward, item: { text: duelTexts.rewardItem.replace('{rarity}', legendary.name), color: legendary.color } }]);
     // The duels' look tells of it too.
     assert.equal((await call('GET', '/api/settlement/arena', { cookie: ala.cookie })).data.arena.teams.due, 1);
     const before = await first('SELECT gold, system_points FROM characters WHERE id = ?', ala.id);
@@ -405,6 +408,12 @@ describe('the Arena drużynowa through the API', () => {
     assert.equal(after.gold - before.gold, reward.gold);
     assert.equal(after.system_points - before.system_points, reward.systemPoints);
     assert.deepEqual(claimed.data.arena.rewards.due, []);
+    // The first place's item, the duels' (legendary below level 50), into
+    // the bag.
+    const { item } = claimed.data.reward;
+    assert.equal(item.rarity, 'legendary');
+    assert.equal((await first('SELECT slot FROM items WHERE id = ? AND character_id = ?', item.id, ala.id)).slot, null);
+    assert.equal(claimed.data.reward.text, `${rules.texts.claimed} ${duelTexts.itemToBag.replace('{item}', item.name)}`);
     const again = await call('POST', '/api/settlement/arena/teams/claim', { cookie: ala.cookie, body: { week } });
     assert.equal(again.status, 409);
     assert.equal(again.data.error.code, 'no_reward');
