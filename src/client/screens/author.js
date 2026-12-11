@@ -319,7 +319,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       'section',
       { class: 'card author-skills', 'aria-label': 'Podgląd umiejętności' },
       h('h2', { class: 'card-title', text: 'Podgląd umiejętności' }),
-      h('p', { class: 'muted', text: 'Wybierz umiejętność: krótka walka pokazowa postaci na poziomie 20, z umiejętnością na poziomie 10. Umiejętności ewolucji: postać na poziomie 60, umiejętność na poziomie 20.' }),
+      h('p', { class: 'muted', text: 'Wybierz umiejętność: krótka walka pokazowa postaci na poziomie 20, z umiejętnością na poziomie 10. Umiejętności ewolucji: postać na poziomie 60, umiejętność na poziomie 20, w drugiej formie 110 i 40, a od trzeciej 210 i 60.' }),
       classes.map((className) =>
         h(
           'div',
@@ -403,7 +403,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       form,
       searchError && h('p', { class: 'muted', text: searchError }),
       found && (found.accounts.length === 0 ? h('p', { class: 'muted', text: `Nikogo nie znaleziono: „${words}”.` }) : h('ol', { class: 'author-accounts author-found', 'aria-label': 'Znalezieni gracze' }, found.accounts.map(foundCard))),
-      found?.more && h('p', { class: 'muted small', text: 'Pokazano 20 kont, które były w grze najpóźniej. Wpisz więcej liter, żeby zawęzić.' }),
+      found?.more && h('p', { class: 'muted small', text: 'Pokazano 20 kont, które ostatnio były w grze. Wpisz więcej liter, żeby zawęzić.' }),
     );
   }
 

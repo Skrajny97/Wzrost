@@ -2017,10 +2017,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // 1271 B, so that one against one they do not wait out half the fight).
   const verdictOpen = (/** @type {Unit[]} */ seen, /** @type {Params} */ p) => (p.loneAny && seen.length === 1) || seen.some((unit) => unit.hp < p.below * unit.maxHp);
 
-  // Who a skill's blow goes to: the back (Cios w plecy, Egzekucja), the foe
-  // with the most HP (Strzał z ukrycia), the weakest of those below the
-  // mark (Wyrok; a lone foe at any HP with `loneAny`), else the usual
-  // target; each of those in sight (Ukryty w mroku).
+  // Who a skill's blow goes to: the back (Cios w plecy, Egzekucja), the
+  // front (Wyłom), the foe with the most HP (Strzał z ukrycia), the weakest
+  // of those below the mark (Wyrok; a lone foe at any HP with `loneAny`),
+  // else the usual target; each of those in sight (Ukryty w mroku).
   const skillTarget = (/** @type {Unit} */ actor, /** @type {Unit[]} */ opponents, /** @type {Params} */ p) => {
     const seen = inSight(opponents);
     // Cios ostateczny looks first for a foe it kills at once, the lowest on
@@ -2037,6 +2037,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (fresh.length > 0) return pickTarget(actor, fresh);
     }
     if (p.target === 'back') return furthestBack(actor, seen);
+    if (p.target === 'front') return pickTarget(actor, foremost(seen));
     if (p.target === 'strongest') return seen.reduce((/** @type {Unit} */ best, /** @type {Unit} */ unit) => (unit.hp > best.hp ? unit : best));
     if (p.below !== undefined && !(p.loneAny && seen.length === 1)) {
       return seen.filter((/** @type {Unit} */ unit) => unit.hp < p.below * unit.maxHp).reduce((/** @type {Unit | null} */ best, /** @type {Unit} */ unit) => (!best || unit.hp / unit.maxHp < best.hp / best.maxHp ? unit : best), /** @type {Unit | null} */ (null));

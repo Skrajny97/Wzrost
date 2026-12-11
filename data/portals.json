@@ -79,7 +79,7 @@
     ],
     "page": {
       "group": "Kilka stopni naraz",
-      "about": "Przyciskami ×5 i ×10 walczysz o tyle kolejnych stopni naraz, a przyciskiem Do oporu – aż do pierwszej porażki albo do stopnia równego poziomowi postaci. Każda walka liczy się jak pojedyncza, a z całej serii dostajesz jeden raport.",
+      "about": "Przyciskami ×5 i ×10 walczysz o tyle kolejnych stopni naraz, a przyciskiem Do oporu o wszystkie kolejne, aż do stopnia równego poziomowi postaci. Seria staje na pierwszej porażce. Każda walka liczy się jak pojedyncza, a z całej serii dostajesz jeden raport.",
       "lastFight": "Ostatnia walka: stopień {stage}"
     },
     "texts": {

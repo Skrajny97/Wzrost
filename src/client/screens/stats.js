@@ -522,7 +522,7 @@ export function mountStats(container) {
           ? t('{name} {total} liczy się u Ciebie jako {stat}:', { name: stat.name, total: formatNumber(as.total), stat: as.name })
           : effects.length > 0
             ? t('{name} {total} daje teraz:', { name: stat.name, total: formatNumber(stat.total) })
-            : t('{name} nie zmienia dziś Twoich wartości bojowych.', { name: stat.name }),
+            : t('{name} nie zmienia teraz Twoich wartości bojowych.', { name: stat.name }),
       ),
       !as &&
         effects.length > 0 &&

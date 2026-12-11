@@ -2660,6 +2660,11 @@
       "id": "0.7.13",
       "title": "Wersja 0.7.13",
       "body": "- Zakładki mają nowe, złote ikony: na dolnym pasku, w zakładkach Postaci i w menu na komputerze.\n- Zakładka Rdzeń ma ikonę Rdzenia z karty Postaci."
+    },
+    {
+      "id": "0.7.14",
+      "title": "Wersja 0.7.14",
+      "body": "- Teksty i opisy w całej grze, także w „Jak to działa?”, są poprawione: zdania nienaturalne, niejasne i te, które po aktualizacjach mówiły nieprawdę. Poprawki są po polsku i po angielsku.\n- Wyłom Burzyciela uderza we wroga z przodu, tak jak mówi jego opis.\n- Róg zbiórki liczy wśród tych, którzy przyszli, także ataki w Podboju.\n- Żyły w Górnictwie od 100. poziomu dają tyle złota, ile obiecuje ich opis: połowę złota z godziny wyprawy."
     }
   ]
 }

@@ -56,7 +56,7 @@
         "name": "Krucze Wykroty",
         "minLevel": 11,
         "maxLevel": 15,
-        "description": "Wywrócone drzewa z korzeniami do nieba. Gnieżdżą się na nich kruki, o zmierzchu poluje puszczyk, między korzeniami przemykają łasice, a na polanie toczy głuszec.",
+        "description": "Wywrócone drzewa z korzeniami do nieba. Gnieżdżą się na nich kruki, o zmierzchu poluje puszczyk, między korzeniami przemykają łasice, a na polanie tokuje głuszec.",
         "encounters": [
           { "weight": 22, "monsters": ["crow", "crow"] },
           { "weight": 18, "monsters": ["owl", "crow"] },
@@ -399,7 +399,7 @@
     "minLevel": 76,
     "maxLevel": 100,
     "safe": false,
-    "description": "Woda zarosła tu mchem, a nad torfem stoją opary. Żurawie, łosie, pijawki i rosiczki, a między kępami ogniki, kikimora i błotnik.",
+    "description": "Woda zarosła tu mchem, a nad torfem stoją opary. Żurawie, łosie, pijawki i rosiczki, a między kępami ogniki, kikimora i Król Błót.",
     "trait": {
       "name": "Opary torfu",
       "description": "Zatrucie trwa o jeden ruch dłużej, u stworów i u postaci.",
@@ -2233,7 +2233,7 @@
     "description": "Niebo nad koroną, przez które przebija się wierzchołek Drzewa Świata. Nigdy nie zapada tu noc, a Białobóg, przeciwieństwo Czarnoboga, liczy wszystkie szczęścia świata.",
     "trait": {
       "name": "Szczęście Białoboga",
-      "description": "Trafienia krytyczne zdarzają się o 5% częściej, u stworów i u postaci.",
+      "description": "Szansa na trafienie krytyczne jest o 5 pkt proc. większa, u stworów i u postaci.",
       "critBonus": 0.05
     },
     "elite": "rainbow",

@@ -232,14 +232,14 @@ describe("Jagna's rare recipes through the API", () => {
     const usable = async () => (await character()).potions.map((potion) => [potion.id, potion.usable]);
     assert.deepEqual(await usable(), [['bearskin-brew', false], ['burn-brew', false]]);
     const refused = await drink('bearskin-brew');
-    assert.deepEqual([refused.data.error.code, refused.data.error.message], ['potion_level', 'Tej mikstury użyjesz od 44. poziomu postaci albo z Alchemią na 44. poziomie.']);
+    assert.deepEqual([refused.data.error.code, refused.data.error.message], ['potion_level', 'Tej mikstury użyjesz od 44. poziomu postaci albo gdy poznasz jej przepis w Alchemii.']);
 
     // The relation alone teaches the first three, so the recipe is known.
     await osada(points('trusted'));
     assert.deepEqual(await usable(), [['bearskin-brew', true], ['burn-brew', false]]);
     assert.equal((await drink('bearskin-brew')).data.text, 'Postać wypija Wywar niedźwiedziej skóry. Pancerz większy o 30% przez 2 walki.');
     const early = await hunt({ 'burn-brew': 1 });
-    assert.deepEqual([early.data.error.code, early.data.error.message], ['potion_level', 'Wywar od oparzeń zabierzesz na wyprawę od 60. poziomu postaci albo z Alchemią na 60. poziomie.']);
+    assert.deepEqual([early.data.error.code, early.data.error.message], ['potion_level', 'Wywar od oparzeń zabierzesz na wyprawę od 60. poziomu postaci albo gdy poznasz przepis w Alchemii.']);
 
     // At its level of the character it goes along untaught, with no Alchemia.
     await set(`level = 60, professions = '{}'`);

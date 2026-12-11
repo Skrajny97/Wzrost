@@ -26,7 +26,7 @@
       "line": "I will buy your surplus wood, stone and ore for gold.",
       "texts": {
         "price": "{gold} gold for {lot} pcs",
-        "need": "The Camp's builds still need {count} more.",
+        "need": "Upgrading the Camp still needs {count} more.",
         "least": "For fewer than {count} the spirit pays nothing.",
         "sold": "The Builder Spirit pays {gold} gold.",
         "unknown": "The Builder Spirit buys only wood, stone and iron ore.",

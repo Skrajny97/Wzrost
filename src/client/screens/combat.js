@@ -363,7 +363,7 @@ function dangersSheet(place, land = false) {
           ? t('Zobaczysz tutaj pełne informacje jedynie o stworach, z którymi stoczyłaś potyczkę.')
           : t('Zobaczysz tutaj pełne informacje jedynie o stworach, z którymi stoczyłeś potyczkę.'),
     }),
-    h('p', { class: 'muted', text: t('Skrzynia Bestiariusza dostarcza {chest}, gdy poznasz wszystkie stwory {whose}.', { chest: chestText(place.chest), whose: whose(land) }) }),
+    h('p', { class: 'muted', text: t('Gdy poznasz wszystkie stwory {whose}, w Skrzyni Bestiariusza znajdziesz {chest}.', { chest: chestText(place.chest), whose: whose(land) }) }),
   );
 }
 
@@ -2025,7 +2025,7 @@ export function mountCombat(container, { params, navigate }) {
       );
       if (copies.length === 0) {
         goers();
-        fill(element, h('p', { class: 'muted', text: t('Z przymierza nie pójdzie teraz żadne echo: wasze poziomy klasy za bardzo się różnią. Wyprawa będzie tylko Twoja.') }), list);
+        fill(element, h('p', { class: 'muted', text: t('Z przymierza nie pójdzie teraz żadne echo: Wasze poziomy klasy za bardzo się różnią. Wyprawa będzie tylko Twoja.') }), list);
         element.hidden = false;
         return;
       }

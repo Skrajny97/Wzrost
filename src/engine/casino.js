@@ -417,10 +417,9 @@ export const prizesLeft = (pool) => pool.prizes.map((_, index) => index).filter(
  * @returns {{ code: string, message: string } | null}
  */
 export function spinBlock(stake, { gold, left, itemLeft, bagFree, stakes, free = false, used = false }, content) {
-  const { step } = tuning(content).wheel;
   if (free && used) return { code: 'free_used', message: 'Darmowe zakręcenie na dziś już wykorzystane. Następne po północy.' };
   if (free && stake !== stakes[0]) return { code: 'invalid_stake', message: 'Darmowe zakręcenie jest przy najniższej stawce.' };
-  if (!Number.isInteger(stake) || !stakes.includes(/** @type {number} */ (stake))) return { code: 'invalid_stake', message: `Postaw od ${step} do ${stakes.at(-1)} zł, setkami.` };
+  if (!Number.isInteger(stake) || !stakes.includes(/** @type {number} */ (stake))) return { code: 'invalid_stake', message: `Postaw od ${stakes[0]} do ${stakes.at(-1)} zł, setkami.` };
   if (left === 0) return { code: 'empty', message: 'Koło rozdało już całą dzisiejszą pulę. Nowa przyjdzie po północy.' };
   if (!free && gold < /** @type {number} */ (stake)) return { code: 'not_enough_gold', message: 'Brakuje złota na taką stawkę.' };
   if (itemLeft && bagFree < 1) return { code: 'bag_full', message: 'Plecak jest pełny, a w puli czeka przedmiot. Zrób w plecaku miejsce.' };

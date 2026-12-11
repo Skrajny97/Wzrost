@@ -546,7 +546,7 @@
         {
           "id": "awakening",
           "name": "Przebudzenie",
-          "goal": "Zdobądź trzecią formę klasy.",
+          "goal": "Zdobądź trzecią formę klasy (200. poziom klasy).",
           "count": "thirdForm",
           "target": 1,
           "title": [

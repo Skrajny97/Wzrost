@@ -74,7 +74,7 @@ export async function claimTraining(context) {
   if (!fortressOn() || !training || training.claimed) throw new ApiError(409, 'no_training', 'Nie ma treningu do odebrania.');
   if (training.endsAt > now) throw new ApiError(409, 'not_finished', 'Trening jeszcze trwa.');
   if (player.activity?.kind === 'hunt') {
-    throw new ApiError(409, 'training_exploring', 'Trening odbierzesz, gdy postać wróci z wyprawy i odbierze jej raport.');
+    throw new ApiError(409, 'training_exploring', 'Trening odbierzesz po odebraniu raportu z wyprawy.');
   }
   const applied = applyClassXp(engineCharacter(row), training.xp, content());
   const result = await context.env.DB.prepare(

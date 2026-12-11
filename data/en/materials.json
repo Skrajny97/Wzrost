@@ -815,7 +815,7 @@
     },
     "black-down": {
       "name": "Black Down",
-      "description": "Soft black down. You sleep well on it, but you dream nightmares."
+      "description": "Soft black down. You sleep well on it, but you have nightmares."
     },
     "skull-flame": {
       "name": "Skull Flame",
@@ -963,7 +963,7 @@
     },
     "veles-staff": {
       "name": "Staff of Veles",
-      "description": "The staff of the lord of Nav, wood entwined by a serpent, warm as if alive."
+      "description": "The staff of the lord of Nav, its wood entwined by a serpent, warm as if alive."
     },
     "mammoth-tusk": {
       "name": "Mammoth Tusk",
@@ -1175,7 +1175,7 @@
     },
     "aphid-honeydew": {
       "name": "Aphid Honeydew",
-      "description": "A sweet, sticky drop the aphid leaves on the leaves."
+      "description": "A sweet, sticky drop the aphid leaves behind on foliage."
     },
     "signpost-board": {
       "name": "Signpost Board",
@@ -1259,7 +1259,7 @@
     },
     "soulwing-wing": {
       "name": "Soulwing Wing",
-      "description": "A wing like a window of light, as light as a breath."
+      "description": "A wing like stained glass made of light, as weightless as a breath."
     },
     "ferryman-lantern": {
       "name": "Ferryman's Lantern",
@@ -1303,7 +1303,7 @@
     },
     "golden-mane-flame": {
       "name": "Golden Mane Flame",
-      "description": "A lock of mane that burns like a sunbeam. Only the one who defeated the lion does not get burned."
+      "description": "A lock of mane that burns like a sunbeam. It scorches everyone but the one who defeated the lion."
     },
     "jarovit-shield-rim": {
       "name": "Jarovit's Shield Rim",
@@ -1403,7 +1403,7 @@
     },
     "sacred-oak-leaf": {
       "name": "Leaf of the Sacred Oak",
-      "description": "An oak leaf from Prove's wreath. Whoever lies beside it feels a chill."
+      "description": "An oak leaf from Prove's wreath. Whoever tells a lie near it feels a chill."
     },
     "burning-wreath": {
       "name": "Burning Wreath",

@@ -110,7 +110,7 @@ export async function beginBuilding(db, player, buildingId, now) {
     // the transformation began).
     const camp = content().buildings.filter((one) => !one.fortress && buildingOn(one));
     if (!stored && !fortressReady(player.buildings, now, camp, content())) {
-      throw new ApiError(409, 'fortress_not_ready', 'Przemiana w Warownię zacznie się, gdy Obóz i wszystkie jego budynki dojdą do najwyższego poziomu.');
+      throw new ApiError(409, 'fortress_not_ready', 'Przemianę w Warownię zaczniesz, gdy Obóz i wszystkie jego budynki dojdą do najwyższego poziomu.');
     }
   }
   const queue = buildQueue(player.row);

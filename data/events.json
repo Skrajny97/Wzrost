@@ -143,7 +143,7 @@
                 "name": "Zerwanie: zostaje przedmiot",
                 "weight": 75,
                 "kind": "reward",
-                "text": "Zrywasz kwiat. Rozkwita w twojej dłoni, rozsypuje się czerwonym pyłem i zostawia po sobie {item}.",
+                "text": "Zrywasz kwiat. Rozkwita w twojej dłoni i rozsypuje się czerwonym pyłem. Zostaje po nim {item}.",
                 "itemRarities": { "rare": 30, "unique": 50, "epic": 20 }
               },
               {
@@ -183,7 +183,7 @@
               "name": "Zerwanie: zostaje przedmiot",
               "weight": 90,
               "kind": "reward",
-              "text": "Zrywasz kwiat. Rozkwita w twojej dłoni, rozsypuje się czerwonym pyłem i zostawia po sobie {item}.",
+              "text": "Zrywasz kwiat. Rozkwita w twojej dłoni i rozsypuje się czerwonym pyłem. Zostaje po nim {item}.",
               "itemRarities": { "rare": 30, "unique": 50, "epic": 20 }
             },
             {
@@ -644,7 +644,7 @@
           "label": "Zapytaj, skąd się tu wzięła",
           "outcome": {
             "kind": "choice",
-            "text": "„Z Wierzbowej Wsi, za trzecim strumieniem” — szepcze dziewczynka i ociera łzy rękawem. Rękaw jest suchy, choć całą noc padało.",
+            "text": "„Z Wierzbowej Wsi, za trzecim strumieniem”, szepcze dziewczynka i ociera łzy rękawem. Rękaw jest suchy, choć całą noc padało.",
             "options": [
               {
                 "id": "camp",
@@ -764,7 +764,7 @@
                 "bonus": 0.1,
                 "fights": 2
               },
-              "text": "Dziewczynka bierze jedzenie, ale go nie je. Uśmiecha się smutno: „Nikt mi dawno nic nie dał”. Rozwiewa się jak mgła, a ty zostajesz z dziwnym spokojem w sercu (skupienie +10% przez 2 walki)."
+              "text": "Dziewczynka bierze jedzenie, ale go nie je. Uśmiecha się smutno: „Nikt mi dawno nic nie dał”. Rozwiewa się jak mgła, a ty zostajesz z dziwnym spokojem w sercu (skupienie: Intelekt i Mądrość +10% przez 2 walki)."
             },
             "ask/go": {
               "kind": "none",
@@ -870,7 +870,7 @@
                 "bonus": 0.1,
                 "fights": 2
               },
-              "text": "Wychodzisz z krzaków przy wtórze śmiechów. Dostajesz kawał kołacza, miejsce przy ogniu i błogosławieństwo starej swatki (skupienie +10% przez 2 walki)."
+              "text": "Wychodzisz z krzaków przy wtórze śmiechów. Dostajesz kawał kołacza, miejsce przy ogniu i błogosławieństwo starej swatki (skupienie: Intelekt i Mądrość +10% przez 2 walki)."
             },
             "watch/cross": {
               "kind": "none",
@@ -904,7 +904,7 @@
                 "unique": 60,
                 "epic": 40
               },
-              "text": "Panna młoda bierze podarunek (−{cost} złota) lodowatą dłonią: „Nikt nie przyszedł na moje wesele od stu lat”. Zdejmuje z głowy zeschły wianek i podaje ci go. Wianek zmienia się w twoich palcach w {item}, a polana jest pusta."
+              "text": "Panna młoda bierze podarunek (−{cost} złota) lodowatą dłonią: „Nikt nie przyszedł na moje wesele od stu lat”. Zdejmuje z głowy zeschły wianek i podaje ci go. W twoich palcach wianek zmienia się w coś innego: {item}. Polana jest pusta."
             },
             "watch": {
               "kind": "choice",
@@ -1394,7 +1394,7 @@
             "pay": {
               "kind": "reward",
               "rumor": true,
-              "text": "Przewoźnik odpycha łódź od brzegu i po drodze opowiada, co słyszał od podróżnych: „{area}. Podobno widzieli tam {creature}, a przy nim niejeden skarb”.",
+              "text": "Przewoźnik odpycha łódź od brzegu i po drodze opowiada, co słyszał od podróżnych: „{area}. Podobno widzieli tam {creature}, a obok niejeden skarb”.",
               "noRumorText": "Przewoźnik w milczeniu przewozi cię na drugi brzeg. Woda jest spokojniejsza, niż się zdawało."
             },
             "swim": {
@@ -1712,7 +1712,7 @@
                 "bonus": 0.1,
                 "fights": 2
               },
-              "text": "Wojak kładzie cię na ziemi trzy razy, zanim zdążysz mrugnąć. Pomaga ci wstać i tłumaczy, co robisz źle. Guz zostanie na długo, a rada jeszcze dłużej (skupienie +10% przez 2 walki)."
+              "text": "Wojak kładzie cię na ziemi trzy razy, zanim zdążysz mrugnąć. Pomaga ci wstać i tłumaczy, co robisz źle. Guz zostanie na długo, a rada jeszcze dłużej (skupienie: Intelekt i Mądrość +10% przez 2 walki)."
             }
           ]
         },
@@ -1815,7 +1815,7 @@
                   "relation": "next",
                   "errand": "together"
                 },
-                "text": "Ludzie lichwiarza uciekają i gubią po drodze weksle, a jeden z nich zostawia {item}. {name} drze weksle na strzępy i pierwszy raz od dawna się śmieje (relacja wchodzi na kolejny stopień)."
+                "text": "Ludzie lichwiarza uciekają i gubią po drodze weksle, a po jednym z nich zostaje {item}. {name} drze weksle na strzępy i pierwszy raz od dawna się śmieje (relacja wchodzi na kolejny stopień)."
               },
               "lose": {
                 "companion": {
@@ -1892,7 +1892,7 @@
                   "relation": "next",
                   "errand": "together"
                 },
-                "text": "Basior pada. W jego legowisku leży {item}, zgubione przez kogoś, kogo wataha dopadła wcześniej. {name} długo stoi nad basiorem w milczeniu, a potem kiwa ci głową: „Dziękuję” (relacja wchodzi na kolejny stopień)."
+                "text": "Basior pada. W jego legowisku leży {item}. Zgubił to ktoś, kogo wataha dopadła wcześniej. {name} długo stoi nad basiorem w milczeniu, a potem kiwa ci głową: „Dziękuję” (relacja wchodzi na kolejny stopień)."
               },
               "lose": {
                 "companion": {
@@ -2014,7 +2014,7 @@
                   "relation": "next",
                   "errand": "together"
                 },
-                "text": "Kłusownicy uciekają i zostawiają w obozie {item}. {name} przecina więzy brata i długo się z nim ściska. Brat rusza do Osady, a ty masz teraz dwoje przyjaciół (relacja wchodzi na kolejny stopień)."
+                "text": "Kłusownicy uciekają, a w ich obozie zostaje {item}. {name} przecina więzy brata i długo się z nim ściska. Brat rusza do Osady, a ty masz teraz [dwoje|dwóch] przyjaciół (relacja wchodzi na kolejny stopień)."
               },
               "lose": {
                 "companion": {
@@ -2252,7 +2252,7 @@
                 },
                 "text": "Koniokradzi odjeżdżają galopem razem z końmi. {name} otrzepuje się z kurzu: „Szkoda siwka. Ale przynajmniej żaden koń mnie dziś nie ugryzł”. Więcej o tym nie wspomina."
               },
-              "start": "Koniokrady atakują: {enemies}."
+              "start": "Koniokradzi atakują: {enemies}."
             },
             "alone": {
               "kind": "reward",
@@ -2568,7 +2568,7 @@
         "bottom": 2,
         "height": 60
       },
-      "text": "W starym wyrobisku, przy kagańcu, siedzi siwy górnik nad kupką srebrnych bryłek. Patrzy na ciebie spod krzaczastych brwi: „Pomożesz wynieść urobek na górę? Dostaniesz uczciwą działkę”. Dziwne, bo nikt tu nie kopie od lat.",
+      "text": "W starym wyrobisku, przy kaganku, siedzi siwy górnik nad kupką srebrnych bryłek. Patrzy na ciebie spod krzaczastych brwi: „Pomożesz wynieść urobek na górę? Dostaniesz uczciwą działkę”. Dziwne, bo nikt tu nie kopie od lat.",
       "options": [
         {
           "id": "help",
@@ -2580,7 +2580,7 @@
               "unique": 45,
               "epic": 15
             },
-            "text": "Dźwigasz kosze z urobkiem, aż bolą cię plecy, i nie bierzesz ani grudki. Na górze górnik się uśmiecha, a kaganek rozbłyska mu w dłoni jak gwiazda. To Skarbnik, duch kopalń! „Uczciwych ludzi coraz mniej” — mówi i daje ci prezent: {item}."
+            "text": "Dźwigasz kosze z urobkiem, aż bolą cię plecy, i nie bierzesz ani grudki. Na górze górnik się uśmiecha, a kaganek rozbłyska mu w dłoni jak gwiazda. To Skarbnik, duch kopalń! „Uczciwych ludzi coraz mniej”, mówi i daje ci prezent: {item}."
           }
         },
         {
@@ -2611,7 +2611,7 @@
               "kind": "loss",
               "goldShare": 0.5,
               "goldCapPerLevel": 100,
-              "text": "Sięgasz po bryłki, gdy górnik się odwraca, ale on ma oczy dookoła głowy. Kaganek rozbłyska mu w dłoni: to Skarbnik, duch kopalń! „Chciwym zabieram” — mówi i znika w skale.",
+              "text": "Sięgasz po bryłki, gdy górnik się odwraca, ale on ma oczy dookoła głowy. Kaganek rozbłyska mu w dłoni: to Skarbnik, duch kopalń! „Chciwym zabieram”, mówi i znika w skale.",
               "lossText": "Twoja sakiewka chudnie w oczach (−{gold} złota)."
             }
           ]
@@ -2764,7 +2764,7 @@
                 "epic": 35,
                 "legendary": 5
               },
-              "text": "Płacisz kupcowi (−{cost} złota), a on wyjmuje spod płachty zawiniątko oprószone piaskiem: {item}. „Niech służy lepiej niż poprzedniemu właścicielowi” — mówi, a karawana rozpływa się we mgle."
+              "text": "Płacisz kupcowi (−{cost} złota), a on wyjmuje spod płachty zawiniątko oprószone piaskiem: {item}. „Niech służy lepiej niż poprzedniemu właścicielowi”, mówi, a karawana rozpływa się we mgle."
             }
           }
         },

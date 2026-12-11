@@ -159,7 +159,7 @@ function mineralCount(player, body) {
   if (!mineral) throw new ApiError(400, 'unknown_mineral', 'Nie ma takiego minerału.');
   const have = mineralsOf(player.row)[mineral.id] ?? 0;
   if (have === 0) throw new ApiError(404, 'no_mineral', 'Nie masz tego minerału.');
-  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} sztuk.`);
+  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} szt.`);
   return { id: mineral.id, price: mineral.price, have, count: body.count };
 }
 

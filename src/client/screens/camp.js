@@ -170,7 +170,7 @@ const costBack = (cost) => (cost ? ` (${Object.entries(cost).map(([id, amount]) 
 // The higher levels of the same building that leave the queue with a build.
 const laterOnes = (later) =>
   later.length > 0 &&
-  t('Z kolejki wypadnie też {levels}, bo go potrzebuje, i jego koszt również wróci.', {
+  t('Z kolejki wypadnie też to, co wymaga tego poziomu, z pełnym zwrotem kosztu: {levels}.', {
     levels: later.map((other) => t('poziom {level}', { level: other.level })).join(t(' i ')),
   });
 

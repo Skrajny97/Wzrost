@@ -133,7 +133,7 @@ describe('Drużyna through the API', () => {
     const seen = await as('druh', 'GET', '/api/party');
     const joined = await as('druh', 'POST', '/api/party/accept', { partyId: seen.data.invites[0].partyId });
     assert.equal(joined.status, 200, JSON.stringify(joined.data));
-    assert.equal(joined.data.text, 'Jesteś w przymierzu. Gdy zaznaczysz w Walce „Z przymierzem”, pójdą z Tobą echa sprzymierzeńców.');
+    assert.equal(joined.data.text, 'Jesteś w przymierzu. Gdy wyruszysz na wyprawę, pójdą z Tobą echa sprzymierzeńców.');
     assert.deepEqual(
       joined.data.party.members.map((one) => [one.name, one.leader, one.copy ?? null]),
       [

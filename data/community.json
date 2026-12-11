@@ -30,7 +30,7 @@
         "title": "Pojedynki towarzyskie",
         "how": [
           "Wyzwij znajomego przyciskiem „Pojedynek” przy jego imieniu. Wyzwanie czeka na odpowiedź {hours} godz.",
-          "Gdy znajomy przyjmie wyzwanie, walka odbywa się od razu i idzie jak na Arenie. Walczycie postaciami takimi, jakie są w tej chwili: z ich statystykami, ekwipunkiem i umiejętnościami.",
+          "Gdy znajomy przyjmie wyzwanie, walka odbywa się od razu i idzie jak na Arenie. Walczycie swoimi postaciami z ich obecnymi statystykami, ekwipunkiem i umiejętnościami.",
           "To walka dla zabawy: nic nie zyskujesz i nic nie tracisz. Nie ma nagród, a Twoja Ocena na Arenie się nie zmienia.",
           "Stoczone pojedynki możesz obejrzeć jeszcze przez {days} dni."
         ],

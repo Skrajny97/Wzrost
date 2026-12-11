@@ -437,7 +437,7 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
       max: stakes.length - 1,
       step: 1,
       value: at,
-      'aria-label': t('Stawka'),
+      'aria-label': t('Stawka w Kole Fortuny'),
       'aria-valuetext': t('{gold} zł', { gold: formatNumber(stake) }),
       vars: { '--fill': fill(at) },
       onInput: () => {

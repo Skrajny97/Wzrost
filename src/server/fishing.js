@@ -169,7 +169,7 @@ function pantryCount(player, body) {
   if (!good) throw new ApiError(400, 'unknown_good', 'Nie ma takiej rzeczy w Spiżarni.');
   const have = pantryOf(player.row)[good.id] ?? 0;
   if (have === 0) throw new ApiError(404, 'no_good', 'Nie masz tego w Spiżarni.');
-  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} sztuk.`);
+  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} szt.`);
   return { id: good.id, price: good.price, have, count: body.count };
 }
 

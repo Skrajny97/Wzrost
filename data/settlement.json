@@ -62,7 +62,7 @@
         "Znowu tutaj. Coś cię uwiera w tym, kim się stajesz?",
         "Siadaj. Zmiana wymaga spokoju.",
         "Rzadko ktoś tu wraca tyle razy. Rozumiesz już, czego szukasz.",
-        "Jesteś jednym z niewielu, z którymi rozmawiam bez pośpiechu."
+        "Z mało kim rozmawiam tak bez pośpiechu jak z tobą."
       ]
     },
     {
@@ -362,8 +362,8 @@
       "rules": "Trzy walki ze stworami tego miejsca, jedna po drugiej: dwa zwykłe spotkania i elita miejsca. HP nie wraca między walkami, mikstury lecznicze z plecaka działają, a towarzysze walczą obok. Raz dziennie, za darmo.",
       "target": "{area}, poz. {levels}",
       "usual": "Zwykle to miejsce otwiera się na {level}. poziomie klasy.",
-      "after": "Po przejściu {area} otworzy się dla Ciebie na stałe.",
-      "passed": "{area} jest już dla Ciebie otwarte. Następna próba będzie, gdy poziom klasy otworzy to miejsce.",
+      "after": "Po zdanej próbie to miejsce otworzy się dla Ciebie na stałe: {area}.",
+      "passed": "To miejsce jest już dla Ciebie otwarte: {area}. Następna próba będzie, gdy otworzy je też Twój poziom klasy.",
       "allOpen": "Wszystkie miejsca są już dla Ciebie otwarte. Sala prób nie ma teraz próby.",
       "used": "Dzisiejsza próba za Tobą. Następna od północy.",
       "exploring": "Postać jest na wyprawie. Do Sali prób wejdziesz po jej powrocie.",
@@ -381,7 +381,7 @@
         "Walka przegrana. {target} opuszcza Salę prób."
       ],
       "won": [
-        "Próba zdana. {area} otwiera się dla Ciebie na stałe."
+        "Próba zdana. To miejsce otwiera się dla Ciebie na stałe: {area}."
       ],
       "lost": [
         "Próba nie powiodła się. Następna jutro."
@@ -851,12 +851,12 @@
           "Wilki. Tylko tyle powiem. Na razie.",
           "[Pasłam|Pasłem] owce od dziecka. Czterdzieści sztuk, każdą [znałam|znałem] po beczeniu.",
           "Tamtej zimy przyszła wataha z basiorem o siwym pysku. Przez jedną noc wybiła wszystko. Psy też.",
-          "[Widziałam|Widziałem] go potem jeszcze raz, na Wiatrołomach. Siwy pysk, blizna nad okiem. Wiem, że to on.",
+          "[Widziałam|Widziałem] go potem jeszcze raz, na Wiatrołomach. Siwy pysk, rozdarte ucho. Wiem, że to on.",
           "Zemsta grzeje tylko na początku. Teraz chcę po prostu, żeby nikt inny nie stracił stada. Dobrze, że chodzimy razem."
         ],
         [
           "Na dworze uczyli mnie kłaniać się i milczeć. Kłaniać się już nie umiem. Milczeć też nie.",
-          "Pan Żelisław trzymał na dworze trzech grajków i ani jednego miecza, który widział prawdziwą walkę.",
+          "Pan Racibor trzymał na dworze trzech grajków i ani jednego miecza, który widział prawdziwą walkę.",
           "[Uciekłam|Uciekłem] przez okno spiżarni, z bochenkiem chleba i mieczem pana pod pachą. Miecz potem [oddałam|oddałem]. Chleb nie.",
           "Czasem tęsknię za ciepłą komnatą. Ale w komnacie nikt nie pytał mnie o zdanie. Ty pytasz.",
           "Najlepsza karczma to ta, do której wraca się razem. Dziś ja stawiam."
@@ -1254,8 +1254,8 @@
     "outlaws": ["bandit-chief", "poacher", "horse-thief", "smuggler", "arsonist", "highwaywoman", "grave-robber"],
     "texts": {
       "title": "Poszukiwani",
-      "intro": "Sołtys Bogumił wywiesza co dzień trzy listy gończe za stworami z miejsc kilka poziomów niżej niż najwyższe, które masz otwarte: o jedno miejsce niżej, a gdy najwyższe sięga ponad 50. poziom, o dwa, a ponad 100. poziom, o trzy. Wywiesza też jeden list za wyjętym spod prawa. Za list zgarniesz jednak tyle złota, ile w Twoich najwyższych miejscach. Weź list, a na zwykłej wyprawie w tym miejscu częściej spotkasz poszukiwanego. Poszukiwanych nie spotkasz na Szybkim Polowaniu ani na Błyskawicznym polowaniu. Na wyprawie z przymierzem liczą się tylko Twoje listy: echa sprzymierzeńców nie przynoszą swoich.",
-      "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto, Punkty Czasu i przychylność Bractwa Łowców. Stwór zostawia trofeum: swój materiał w rzadkości, której brakuje Ci w Encyklopedii do premii +5% obrażeń przeciw niemu. Wyjęty spod prawa zostawia rzadki łup. Jeden list naraz, nowe listy co dzień.",
+      "intro": "Sołtys Bogumił wywiesza co dzień trzy listy gończe za stworami z miejsc kilka poziomów niżej niż najwyższe, które masz otwarte: o jedno miejsce niżej, a gdy najwyższe sięga ponad 50. poziom, o dwa, a ponad 100. poziom, o trzy. Wywiesza też jeden list za wyjętym spod prawa. Za list zgarniesz jednak tyle złota, ile w Twoich najwyższych miejscach. Weź list, a na zwykłej wyprawie w tym miejscu możesz spotkać poszukiwanego. Poszukiwanych nie spotkasz na Szybkim Polowaniu ani na Błyskawicznym polowaniu. Na wyprawie z przymierzem liczą się tylko Twoje listy: echa sprzymierzeńców nie przynoszą swoich.",
+      "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto, Punkty Czasu i reputacja Bractwa Łowców. Stwór zostawia trofeum: swój materiał w rzadkości, której brakuje Ci w Encyklopedii do premii +5% obrażeń przeciw niemu. Wyjęty spod prawa zostawia rzadki łup. Jeden list naraz, nowe listy co dzień.",
       "wanted": "[Poszukiwana|Poszukiwany]",
       "outlaw": "[Wyjęta|Wyjęty] spod prawa",
       "place": "{area}, {levels}",
@@ -1273,7 +1273,7 @@
       "notBeaten": "Nagroda czeka na pokonanie poszukiwanego.",
       "claimFirst": "Najpierw odbierz nagrodę u sołtysa.",
       "carried": "Postać wyruszyła na wyprawę z tym listem. Porzucisz go albo weźmiesz inny po odebraniu raportu.",
-      "claimed": "Sołtys płaci {gold} złota i {time} Punktów Czasu. Bractwo Łowców: +{reputation} przychylności.",
+      "claimed": "Sołtys płaci {gold} złota i {time} Punktów Czasu. Reputacja Bractwa Łowców +{reputation}.",
       "rerollHeld": "Listu, który masz w ręku, nie przelosujesz.",
       "rerollDone": "Wypełnionego listu nie przelosujesz.",
       "rerollLimit": "Dziś nie masz już przelosowań listów. Nowe o północy.",

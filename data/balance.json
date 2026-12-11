@@ -136,7 +136,7 @@
     "manaRecoveryAfterFight": 0.3,
     "soloXpBonus": 0.1,
     "lowLevelFreeDiff": 3,
-    "companionsAdvice": { "fromLevel": 66, "text": "Od tej krainy stwory są bardzo silne. Idź tu z dwoma towarzyszami z Karczmy." },
+    "companionsAdvice": { "fromLevel": 66, "text": "Od tego miejsca stwory są bardzo silne. Idź tu z dwoma towarzyszami z Karczmy." },
     "lowLevelStepPenalty": 0.1,
     "lowLevelMinMultiplier": 0.5,
     "faintXpPenalty": 0.5,

@@ -105,7 +105,7 @@ describe('the classes of the day, the Cios and the Podcięcie', () => {
     assert.equal(runInLanguage('pl', () => chronicleText('warWon', { tag: 'LB', guild: 'Leśni Bracia', won: 12, lost: 3 })), 'Wieczór ligi: wygrana z [LB] Leśni Bracia, walki 12:3.');
     // An hour of Polish time.
     const at = Date.UTC(2026, 10, 23, 19, 0);
-    assert.equal(runInLanguage('pl', () => chronicleText('rally', { until: at, percent: 30 })), 'Róg zbiórki! Do 20:00 ataki na Bestię i strażnika biją o 30% mocniej.');
+    assert.equal(runInLanguage('pl', () => chronicleText('rally', { until: at, percent: 30 })), 'Róg zbiórki! Do 20:00 ataki na Bestię i strażników biją o 30% mocniej.');
     assert.equal(chronicleText('gone', {}), null);
     // The week's lines (1198 A, 1200 A, 1201 A, 1202 A): a woman's title for
     // a woman, the lands' and the gods' names in the reader's language.

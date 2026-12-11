@@ -6,7 +6,7 @@
   },
   "quick-hunts": {
     "name": "Quick Hunt",
-    "message": "Quick Hunt unlocked: three quick explorations a day, with the report at once. Find it in Combat, below “Set out”."
+    "message": "Quick Hunt and Lightning Hunt unlocked: short explorations with the report at once. Find them in Combat, below “Set out”."
   },
   "community": {
     "name": "Community",
@@ -34,7 +34,7 @@
   },
   "world-boss": {
     "name": "World Boss",
-    "message": "World Boss unlocked. Every 3 days a new boss appears in your band of levels, and all its players fight it together, 3 attacks a day each. Find it in the Combat tab."
+    "message": "World Boss unlocked. Every 3 days a new boss appears in your band of levels, and all players in that band fight it together, 3 attacks a day each. Find it in the Combat tab."
   },
   "mining": {
     "name": "Mining",

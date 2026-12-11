@@ -320,7 +320,7 @@ function herbCount(player, body) {
   if (!herb) throw new ApiError(400, 'unknown_herb', 'Nie ma takiego zioła.');
   const have = herbsOf(player.row)[herb.id] ?? 0;
   if (have === 0) throw new ApiError(404, 'no_herb', 'Nie masz tego zioła.');
-  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} sztuk.`);
+  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} szt.`);
   return { id: herb.id, price: herb.price, have, count: body.count };
 }
 

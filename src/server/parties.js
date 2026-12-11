@@ -428,7 +428,7 @@ export async function acceptPartyInvite(context) {
     const gap = levels.length > 0 && levels.length < size() && levelGap(null, player.row.class_level, levels);
     throw gap || new ApiError(409, 'full', 'To przymierze jest już pełne albo go nie ma.');
   }
-  return answer(db, player.row.id, context.now, { text: t('Jesteś w przymierzu. Gdy zaznaczysz w Walce „Z przymierzem”, pójdą z Tobą echa sprzymierzeńców.') });
+  return answer(db, player.row.id, context.now, { text: t('Jesteś w przymierzu. Gdy wyruszysz na wyprawę, pójdą z Tobą echa sprzymierzeńców.') });
 }
 
 // POST /api/party/decline { partyId }

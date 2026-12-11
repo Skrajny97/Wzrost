@@ -448,7 +448,7 @@ export async function sendGift(context) {
     .prepare('INSERT OR IGNORE INTO gifts (sender_id, receiver_id, day, created_at, reward) VALUES (?, ?, ?, ?, ?)')
     .bind(character.id, row.id, today(context.now), context.now, JSON.stringify(reward))
     .run();
-  if (result.meta.changes !== 1) throw new ApiError(409, 'sent', `Dziś ${row.name} dostaje już od Ciebie ${content().community.gift.name}. Kolejny jutro.`);
+  if (result.meta.changes !== 1) throw new ApiError(409, 'sent', `Dziś ${row.name} ma już od Ciebie ${content().community.gift.name}. Kolejny jutro.`);
   return json({ ...(await friendsOf(db, character.id, context.now)), text: t('{gift} wysłany: {name} odbierze go w Znajomych.', { gift: content().community.gift.name, name: row.name }) });
 }
 

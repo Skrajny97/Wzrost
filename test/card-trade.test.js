@@ -307,7 +307,7 @@ describe('cards of Talia Systemu in the Wymiana', () => {
   test('refusals: more copies than held, an unknown card, a card a running match plays; a card gone before the accept moves nothing', async () => {
     await give(ids.Ala, FIND, 2);
     const id = await opened();
-    assert.deepEqual(refusal(await trade('Ala', 'offer', { id, offer: { cards: { [FIND]: 3 } } })), [409, 'not_enough', `Masz mniej sztuk: ${content.monstersById[FIND].name}.`]);
+    assert.deepEqual(refusal(await trade('Ala', 'offer', { id, offer: { cards: { [FIND]: 3 } } })), [409, 'not_enough', `Nie masz tylu sztuk: ${content.monstersById[FIND].name}.`]);
     assert.equal((await trade('Ala', 'offer', { id, offer: { cards: { 'no-such-creature': 1 } } })).data.error.code, 'invalid_offer');
     assert.equal((await trade('Ala', 'offer', { id, offer: { effectCards: { [FIND]: 1 } } })).data.error.code, 'invalid_offer');
     assert.equal((await trade('Ala', 'offer', { id, offer: { cards: { [FIND]: 1.5 } } })).data.error.code, 'invalid_offer');

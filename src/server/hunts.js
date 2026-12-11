@@ -267,11 +267,11 @@ function takenPotions(player, asked, minutes) {
     const potion = content().potionsById[id];
     if (!potion || !fightKind(potion)) throw new ApiError(400, 'invalid_potions', 'Tej mikstury nie zabiera się na wyprawę.');
     const limit = Math.min(have[id] ?? 0, carryLimit(potion, most));
-    if (!Number.isInteger(count) || count < 0 || count > limit) throw new ApiError(400, 'invalid_potions', `Zabierz od 0 do ${limit} sztuk.`);
+    if (!Number.isInteger(count) || count < 0 || count > limit) throw new ApiError(400, 'invalid_potions', `Zabierz od 0 do ${limit} szt.`);
     // One above the character's level whose recipe it does not know waits
     // for either (1272).
     if (count > 0 && !potionUsableBy(player.row, potion)) {
-      throw new ApiError(400, 'potion_level', `${potion.counted[0]} zabierzesz na wyprawę od ${potion.level}. poziomu postaci albo z Alchemią na ${potion.level}. poziomie.`);
+      throw new ApiError(400, 'potion_level', `${potion.counted[0]} zabierzesz na wyprawę od ${potion.level}. poziomu postaci albo gdy poznasz przepis w Alchemii.`);
     }
     if (count > 0) taken[id] = count;
   }
@@ -556,7 +556,7 @@ export async function huntYieldView(context) {
 export async function quickHunt(context) {
   const { session, player } = await requireIdlePlayer(context);
   if (!isUnlocked('quick-hunts', player.row.level, content())) {
-    throw new ApiError(403, 'locked', `Szybkie Polowanie odblokujesz na poziomie postaci ${content().unlocksById['quick-hunts'].level}.`);
+    throw new ApiError(403, 'locked', `Szybkie Polowanie i Błyskawiczne polowanie odblokujesz na poziomie postaci ${content().unlocksById['quick-hunts'].level}.`);
   }
   const now = context.now;
   const body = await readJson(context.request);
@@ -567,8 +567,8 @@ export async function quickHunt(context) {
   const rules = content().balance[flash ? 'flashHunt' : 'quickHunt'];
   const { left } = huntsLeft(player.row, kind, now);
   if (left === 0) {
-    if (flash) throw new ApiError(409, 'no_flash_hunts', `Błyskawiczne polowania się skończyły. Wrócą ${rules.refillHours} godzin po ostatnim.`);
-    throw new ApiError(409, 'no_quick_hunts', `Szybkie Polowania się skończyły. Wrócą ${rules.refillHours} godzin po ostatnim.`);
+    if (flash) throw new ApiError(409, 'no_flash_hunts', `Błyskawiczne polowania się skończyły. Wrócą po ${rules.refillHours} godzinach od ostatniego.`);
+    throw new ApiError(409, 'no_quick_hunts', `Szybkie Polowania się skończyły. Wrócą po ${rules.refillHours} godzinach od ostatniego.`);
   }
   const minutes = rules.minutes;
   const next = { ...stored, [kind]: { used: rules.count - left + 1, at: now } };
@@ -657,7 +657,7 @@ export async function beginHunt(
     throw new ApiError(
       403,
       'duration_locked',
-      `Na razie eksploracja trwa najwyżej ${longest} minut. Dłuższe odblokują się na poziomie ${next?.level ?? player.row.level}.`,
+      `Na razie eksploracja trwa najwyżej ${longest} minut. Dłuższe odblokujesz na poziomie postaci ${next?.level ?? player.row.level}.`,
     );
   }
 

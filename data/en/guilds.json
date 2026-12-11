@@ -137,7 +137,7 @@
       "lead": "The members' exploration minutes lead the guild through {stages} stages. At the end of each stage a guardian bars the way.",
       "how": [
         "Every week, from Monday at midnight, the guild sets out on a new route through the land at the average level of its active members, that is, those whose account was in the game in the last {days} days.",
-        "Every minute of a guild member's exploration moves the route on once they claim the report. Quick Hunts and explorations with the pact count too.",
+        "Every minute of a guild member's exploration moves the route on once they claim the report. Quick Hunts, Lightning Hunts and explorations with the pact count too.",
         "A stage is {perMember} minutes of exploration for each active guild member.",
         "A guardian waits at the end of a stage. The route stands still until the guild defeats it. Minutes gathered in the meantime wait and move the route on right after it falls.",
         "Everyone who added minutes this week attacks the guardian: {attacks} times a day, separately from the attacks on the Beast. An attack is one fight with full HP and no potions.",
@@ -203,7 +203,7 @@
       "rules": [
         "The beast is the champion of one of the lands, at the guild members' average level. The more members, the more HP it has.",
         "Each character attacks {attacks} times a day. New attacks come at midnight.",
-        "An attack is one fight with full HP and no potions, with the result at once. It gives no XP, gold or loot. You can attack during an exploration, too.",
+        "An attack is one fight with full HP and no potions, and you see the result at once. It gives no XP, gold or loot. You can attack during an exploration, too.",
         "The beast stays until Sunday midnight. On Monday a new one comes.",
         "Every guild member gets a Beast Chest, even without attacking. It counts everyone who was in the guild when the beast came or joined before it fell. If the beast falls, the chest holds an item of the character's class at their level, materials of the creatures of the beast's land and supplies: herbs, fish, crops, dishes or potions.",
         "If the beast survives the week, the chest holds materials and supplies but no item: the more of the bar the guild took off, the more of them (from 25, 50 and 75%). Below 25% there is no chest.",
@@ -258,7 +258,7 @@
       "warLost": "League evening: a loss to [{tag}] {guild}, fights {won}:{lost}.",
       "warDraw": "League evening: a draw with [{tag}] {guild}, fights {won}:{lost}.",
       "joined": "New guild member: {name}.",
-      "rally": "Rally horn! Until {until}, attacks on the Beast and the guardian hit {percent}% harder.",
+      "rally": "Rally horn! Until {until}, attacks on the Beast and the guardians hit {percent}% harder.",
       "heroes": "Heroes of the week: {heroes}. Each honour brings {timePoints} and a card pack.",
       "hero": "{title} – {name}",
       "banner": "Your guild raises its banner in: {lands}. Until Sunday members get +{percent}% gold and materials from creatures there.",
@@ -286,11 +286,11 @@
   "rally": {
     "texts": {
       "title": "Rally horn",
-      "lead": "The leader or a deputy sets the hour of the rally. For an hour, attacks on the Beast and the guardian hit {percent}% harder.",
+      "lead": "The leader or a deputy sets the hour of the rally. For an hour, attacks on the Beast and the guardians hit {percent}% harder.",
       "how": [
         "The leader or a deputy sets the hour of the rally: right away or on the hour, at most a day ahead. The guild has at most one rally a day.",
         "When the rally starts, every member gets a phone notification, and a System line appears in the guild chat.",
-        "For {minutes} minutes, all members' attacks on the Beast and the Expedition's guardian hit {percent}% harder. The card shows who came, that is, who attacked in that time.",
+        "For {minutes} minutes, all members' attacks on the Beast, the Expedition's guardian and the guardians in Conquest hit {percent}% harder. The card shows who came, that is, who attacked in that time, in Conquest too.",
         "Whoever misses it loses nothing: their attacks stay for the rest of the day."
       ],
       "none": "No rally today.",
@@ -299,7 +299,7 @@
       "plannedBy": "Called by: {name}",
       "startsIn": "Starts in {time}.",
       "on": "The rally is on until {hour}!",
-      "onBonus": "Attacks on the Beast and the guardian hit {percent}% harder.",
+      "onBonus": "Attacks on the Beast and the guardians hit {percent}% harder.",
       "came": "Came: {count}",
       "cameNone": "Nobody has come yet. Attack the Beast or the guardian to get on the list.",
       "ended": "Today's rally: {from}–{to}",
@@ -315,7 +315,7 @@
       "cancelAsk": "Call off the rally?",
       "canceled": "Rally called off.",
       "pushTitle": "Rally horn: {guild}",
-      "pushBody": "The rally is on until {hour}! Attacks on the Beast and the guardian hit {percent}% harder.",
+      "pushBody": "The rally is on until {hour}! Attacks on the Beast and the guardians hit {percent}% harder.",
       "errors": {
         "locked": "You unlock guilds at character level {level}.",
         "noGuild": "You are not in a guild.",
@@ -438,9 +438,9 @@
   "requests": {
     "texts": {
       "title": "Guild Requests",
-      "intro": "Short of a material, herb, potion, mineral or scroll? Ask the guild, and others will give from their stores.",
+      "intro": "Short of a material, herb, potion, mineral, scroll or Pantry good? Ask the guild, and others will give from their stores.",
       "how": [
-        "You can have one request up at a time, for up to {most} of one material, herb, potion, mineral or scroll. You can add the next one {wait} hours after the previous. You can withdraw a request no one has given anything to yet and add a new one at once.",
+        "You can have one request up at a time, for up to {most} of one material, herb, potion, mineral, scroll or Pantry good. You can add the next one {wait} hours after the previous. You can withdraw a request no one has given anything to yet and add a new one at once.",
         "A request stays up until someone fills it, until you withdraw it, or for {open} hours. The pieces given come to you at once, with the giver's name, and you thank each gift with a single tap.",
         "Potions go to the bag, so they need room in it. You cannot ask for items or gold. The Encyclopedia will not count the pieces given: only what the character obtains or makes on their own counts.",
         "Giving brings no gold or System rewards. It counts towards the Benefactors of the week ranking and the Guild Trials. Characters of one account do not give each other anything."
@@ -493,7 +493,7 @@
       "errors": {
         "locked": "You will unlock guilds at character level {level}.",
         "noGuild": "You are not in a guild.",
-        "invalidKind": "You can only ask for a material, herb or potion.",
+        "invalidKind": "You can only ask for a material, herb, potion, mineral, scroll or Pantry good.",
         "invalidGoods": "There are no such goods.",
         "invalidCount": "Ask for 1 to {most} pieces.",
         "open": "Your request is still up. Withdraw it to ask for something else.",
@@ -777,7 +777,7 @@
       "how": [
         "Every week the guilds play a league, each against each. From Monday, every evening at {hour} your guild plays a match against the next guild until it has played them all. With an odd number of guilds, one has each round off, each guild once a week. With more than 8 guilds, some evenings have two matches.",
         "A match is 1v1 and 3v3 fights: every member of your guild fights every member of the rival guild, and every trio fights every rival trio. The game draws the trios at midnight, for the whole day: one who joins during the day fights only the 1v1 that evening, and one who leaves leaves an empty place in the trio. A trio short of members fights with fewer. There are as many 3v3 fights as if both guilds had the trios of the bigger one: each trio the smaller guild lacks loses by walkover to every rival trio. For example, 6 trios against 10 make 100 fights: 60 are fought and the smaller guild gives 40 by walkover.",
-        "Characters fight as they are saved, as in the Arena, without companions.",
+        "Characters fight as in the Arena, without companions.",
         "The table counts the fights won and lost over the whole week, walkovers included.",
         "On Sunday at {hour} the league ends. 1st place collects {first} and {firstItems} of champion rarity for the Guild Chest, 2nd place {second} and {secondItems}, and 3rd place {third}. A place brings its prize only when someone is below it in the table.",
         "For every fight you win you collect {gold} gold, and for a won match you fought in, {systemPoints}."
@@ -856,7 +856,7 @@
     "parts": { "beast": "Beast", "expedition": "Expedition", "trials": "Trials", "requests": "Requests", "exchange": "Exchange", "war": "War", "lands": "Lands", "help": "Help" },
     "own": "Your place: {place} of {count}.",
     "tap": "Tap a member to see where their Fame comes from.",
-    "lead": "Here you can see how much Fame each member brought the guild and how much they donated to the Hall. Every point of Fame also gives a Guild Mark, and the best of the week become Heroes of the week.",
+    "lead": "Here you can see how much Fame each member brought the guild and how much they donated to the Laboratory. Every point of Fame also gives a Guild Mark, and the best of the week become Heroes of the week.",
     "how": [
       "Guild Beast: {beastPercent} for each full 1% of the bar the member knocked off, and {beastFell} for the final blow.",
       "Guild Expedition: {perGuardian} for each guardian defeated, and {lastGuardian} for the seventh. The points are shared by the damage dealt to the guardian.",
@@ -865,7 +865,7 @@
       "Exchange: {perExchange} for each offer taken, at most {exchangeCap} exchanges a week.",
       "Help with builds and work: {perHelp} for each help, at most {helpCap} helps a week.",
       "A member gets whole points only, so all the members' Fame together may be a little lower than the guild's.",
-      "Donations are the gold and resources given to the Hall's buildings.",
+      "Donations are the gold and resources given to the Laboratory's technologies, and before that to the Guild Hall's buildings.",
       "“This week” starts on Monday at midnight. “All time” counts from {since}."
     ],
     "howWar": "Guild war league: Fame for the guild's place in the week's league, shared equally by everyone who fought in its matches.",
@@ -952,7 +952,7 @@
       "report": "Your guild's banner in this land: +{bonus}% gold and materials from creatures.",
       "how": [
         "Every exploration minute counts for the land of the exploration once the member claims the report. On an exploration with the pact, the minutes count for whoever set out.",
-        "On Monday at midnight the land goes to the guild with the most minutes. In a tie the older guild wins, and where nobody explored there is no banner.",
+        "On Monday at midnight the land goes to the guild with the most minutes there. In a tie the older guild wins, and where nobody explored there is no banner.",
         "The banner stands for the whole week, and every player sees the guild's tag on the land's card.",
         "For each land the guild gets {fame} of Fame, and its members share it by their minutes in that land.",
         "Members of the guild with the banner get +{bonus}% gold and materials from creatures in that land. From class level 250 the bonus counts from the halved rewards."
@@ -1547,7 +1547,7 @@
       "how": [
         "No Man's Land has nine kinds of territories, each with its own loot. The more guilds play, the more copies of each kind: one for each started group of 5 guilds with at least 3 members active in the last 7 days.",
         "A System guardian keeps a free territory. Every guild strikes its own bar of the guardian's HP, and the territory goes to the guild that empties its bar first.",
-        "Every character has 3 conquest attacks a day, new ones at midnight. The classes of the day and hamstrings work as at the Guild Beast.",
+        "Every character has 3 conquest attacks a day, new ones at midnight. The classes of the day, the Rally horn and hamstrings work as at the Guild Beast.",
         "Another guild's territory is defended by the echoes of 3 of its members. A duel won against an echo (a fight as on the Arena) breaks that echo. Once your guild breaks all three, the territory passes to it.",
         "After it changes hands, a territory has an hour of the System's shield.",
         "A guild holds at most 3 territories, at most one of each kind.",

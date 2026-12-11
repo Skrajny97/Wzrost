@@ -663,7 +663,7 @@ export async function sellToHerbalist(context) {
   const known = byId?.[body.id];
   if (!column || !known) throw new ApiError(400, 'invalid_goods', 'Zielarka kupuje tylko zioła i mikstury.');
   const held = JSON.parse(row[column] ?? '{}')[body.id] ?? 0;
-  if (!Number.isInteger(body.count) || body.count < 1 || body.count > held) throw new ApiError(409, 'not_enough', 'Nie masz tylu w torbie.');
+  if (!Number.isInteger(body.count) || body.count < 1 || body.count > held) throw new ApiError(409, 'not_enough', 'Nie masz tylu w plecaku.');
   const stored = settlementOf(row);
   const gold = saleGold(herbalistPrices(player, stored, context.now).price(body.kind, body.id), body.count);
   const { herbalist } = content().settlement;
@@ -1407,8 +1407,8 @@ export async function dismissCompanion(context) {
       409,
       'bag_full',
       given.length === 1
-        ? `${companion.name} odda przedmiot z twojego plecaka, a brakuje w nim miejsca.`
-        : `${companion.name} odda przedmioty z twojego plecaka, a brakuje w nim miejsca.`,
+        ? `${companion.name} odda przedmiot z Twojego plecaka, a brakuje w nim miejsca.`
+        : `${companion.name} odda przedmioty z Twojego plecaka, a brakuje w nim miejsca.`,
     );
   }
   const next = { ...stored, companions: hired.filter((one) => one !== companion), dismissed: [...(stored.dismissed ?? []), body.companionId] };
@@ -2020,7 +2020,7 @@ export async function hermitService(context) {
     binds = [JSON.stringify(skills)];
   } else if (body.service === 'scroll') {
     const offer = scrollView(row);
-    if (!offer) throw new ApiError(409, 'free_reset', 'Do tego poziomu punkty wyzerujesz za darmo w Statystykach.');
+    if (!offer) throw new ApiError(409, 'free_reset', 'Na Twoim poziomie punkty wyzerujesz za darmo w Statystykach.');
     if (offer.owned > 0) throw new ApiError(409, 'scroll_owned', 'Masz już Zwój Niepamięci. Pustelnik sprzeda Ci kolejny, gdy go zużyjesz.');
     gold = offer.gold;
     change = 'oblivion_scrolls = oblivion_scrolls + 1';

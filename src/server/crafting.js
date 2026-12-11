@@ -149,7 +149,7 @@ export async function sellMaterials(context) {
   const settled = settleCrafting(craftingState(player.row), now);
   const have = knownStack(body.key, content()) ? (settled.materials[body.key] ?? 0) : 0;
   if (have === 0) throw new ApiError(404, 'no_materials', 'Nie masz tego materiału.');
-  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} sztuk.`);
+  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} szt.`);
   const bonus = campBonus(campLevels(player.buildings, now, content()), 'sellPrice', content());
   const gold = saleGold(materialPrice(parseStack(body.key).rarityId, content()) * (1 + bonus), body.count);
   const state = { ...settled, materials: addCounts(settled.materials, { [body.key]: -body.count }) };
@@ -176,7 +176,7 @@ export async function craftMaterials(context) {
   if (one) {
     const have = knownStack(body.key, content()) ? (settled.materials[body.key] ?? 0) : 0;
     if (have === 0) throw new ApiError(404, 'no_materials', 'Nie masz tego materiału.');
-    if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} sztuk.`);
+    if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} szt.`);
   }
   // Only stacks the game knows and the character holds: a key such as
   // "constructor" found Object's own members in the stored materials (the

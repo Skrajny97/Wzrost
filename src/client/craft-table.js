@@ -512,7 +512,7 @@ function partsCard(crafting) {
         ),
       ),
     ),
-    h('p', { class: 'system-hint', text: t('Z części powstaną przedmioty w profesjach, które dojdą później.') }),
+    h('p', { class: 'system-hint', text: t('Z części zrobisz przedmioty w Rzemiośle, w Systemowym Warsztacie.') }),
   );
 }
 

@@ -60,7 +60,7 @@
     { "id": "spring", "name": "Źródło", "weight": 12, "text": "Źródło leczy każdego walczącego o {heal}% maks. HP." },
     { "id": "altar", "name": "Ołtarz", "weight": 10, "text": "Wybór jednego z trzech błogosławieństw." },
     { "id": "merchant", "name": "Kupiec", "weight": 8, "text": "Kupiec Systemu sprzedaje leczenie i wybór błogosławieństwa za złoto." },
-    { "id": "guardian", "name": "Strażnik", "text": "Strażnik poziomu. Za wygraną zgarniesz Artefakt i wybór błogosławieństwa." }
+    { "id": "guardian", "name": "Strażnik", "text": "Strażnik poziomu. Za wygraną zgarniesz Artefakt, a przed kolejnym poziomem także wybór błogosławieństwa." }
   ],
   "spring": { "heal": 0.35 },
   "merchant": { "heal": 0.5, "healMinutes": 30, "blessingMinutes": 60 },
@@ -72,7 +72,7 @@
     { "id": "stone-skin", "name": "Kamienna skóra", "target": "character", "effect": { "armor": 0.15 }, "text": "Pancerz postaci rośnie o 15%." },
     { "id": "keen-eye", "name": "Bystre oko", "target": "character", "effect": { "crit": 0.08 }, "text": "Szansa postaci na cios krytyczny rośnie o 8 punktów procentowych." },
     { "id": "breath", "name": "Oddech Labiryntu", "target": "party", "effect": { "mend": 0.1 }, "text": "Po każdej wygranej walce każdy walczący, który stoi, odzyskuje 10% maks. HP." },
-    { "id": "first-blood", "name": "Pierwsza krew", "target": "character", "effect": { "openingCrit": 1 }, "text": "Pierwszy cios postaci, który trafi, w każdej walce jest krytyczny." },
+    { "id": "first-blood", "name": "Pierwsza krew", "target": "character", "effect": { "openingCrit": 1 }, "text": "W każdej walce pierwszy cios postaci, który trafi, jest krytyczny." },
     { "id": "vigour", "name": "Żywotność", "target": "character", "effect": { "hp": 0.2 }, "text": "Maks. HP postaci rośnie o 20%." },
     { "id": "shoulder", "name": "Ramię w ramię", "target": "companions", "effect": { "damage": 0.2 }, "text": "Towarzysze zadają o 20% więcej obrażeń." },
     { "id": "ward", "name": "Osłona Systemu", "target": "character", "effect": { "shield": 0.12 }, "text": "Na początku każdej walki postać ma osłonę 12% maks. HP." },
@@ -87,7 +87,7 @@
     "eliteStart": ["Komnata cichnie. Elita Labiryntu: {enemies}.", "Posadzka drży. Elita Labiryntu: {enemies}."],
     "guardianStart": ["Strażnik poziomu wychodzi z mroku: {enemies}.", "Cały poziom cichnie. Wychodzi strażnik: {enemies}."],
     "won": ["Komnata zdobyta."],
-    "lost": ["Komnata nie została zdobyta. Labirynt na dziś się kończy."],
+    "lost": ["Komnata nie została zdobyta."],
     "defeat": ["System wyprowadza z Labiryntu: {target}.", "Walka przegrana. System wyprowadza z Labiryntu: {target}."],
     "shards": ["Odłamki Rdzenia: +{shards}."],
     "gold": ["+{gold} złota."],

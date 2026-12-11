@@ -1,7 +1,7 @@
 {
   "$comment": "English texts of data/achievements.json (src/engine/achievements.js): each group's name, and each achievement's name, goal and title (a man's and a woman's).",
   "texts": {
-    "since": "Creatures, champions and wanted beaten, the explorations' gold, duels, Labyrinth clears and deals count from 16.11.2026; World Boss fights, card wins, the Labyrinth's Hellish level, Siege orders and Conquest attacks from 3.12.2026.",
+    "since": "Defeated creatures and champions, wanted posters, gold from explorations, duels, Labyrinth clears and deals count from 16.11.2026; World Boss fights, card wins, the Labyrinth's Hellish level, Siege orders and Conquest attacks from 3.12.2026.",
     "claimedAll": "Achievement rewards: {reward}.",
     "notReached": "This goal is still ahead of you.",
     "unknown": "There is no such achievement."
@@ -105,7 +105,7 @@
       "list": {
         "wanderer": {
           "name": "Wanderer",
-          "goal": "Open every place of the Edge of the Wilds.",
+          "goal": "Open every place in the Edge of the Wilds.",
           "title": [
             "Wanderer",
             "Wanderer"
@@ -137,7 +137,7 @@
         },
         "highlander": {
           "name": "Highlander",
-          "goal": "Open every place of the Bald Mountains.",
+          "goal": "Open every place in the Bald Mountains.",
           "title": [
             "Highlander",
             "Highlander"
@@ -161,7 +161,7 @@
         },
         "everywhere": {
           "name": "Everywhere at Once",
-          "goal": "Open every place of the World Tree.",
+          "goal": "Open every place in the World Tree.",
           "title": [
             "Wayfarer",
             "Wayfarer"
@@ -238,7 +238,7 @@
         },
         "awakening": {
           "name": "Awakening",
-          "goal": "Reach the third form of your class.",
+          "goal": "Reach the third form of your class (class level 200).",
           "title": [
             "Awakened",
             "Awakened"

@@ -118,8 +118,8 @@ describe('the Warownia', () => {
   });
 
   test('what each building gives, as the page says it', () => {
-    assert.equal(effectText(building('training-yard'), 3, content), 'Trening raz dziennie przez 3 h, za co najmniej 3% poziomu klasy, i o 3% więcej XP klasy z wypraw');
-    assert.equal(effectText(building('training-yard'), 10, content), 'Trening raz dziennie przez 10 h, za co najmniej 10% poziomu klasy, i o 10% więcej XP klasy z wypraw');
+    assert.equal(effectText(building('training-yard'), 3, content), 'Trening raz dziennie przez 3 h, wart co najmniej 3% poziomu klasy, i o 3% więcej XP klasy z wypraw');
+    assert.equal(effectText(building('training-yard'), 10, content), 'Trening raz dziennie przez 10 h, wart co najmniej 10% poziomu klasy, i o 10% więcej XP klasy z wypraw');
     assert.equal(effectText(building('armory'), 1, content), 'Zapisane zestawy ekwipunku: 2');
     assert.equal(effectText(building('armory'), 2, content), 'Zapisane zestawy ekwipunku: 3');
     assert.equal(effectText(building('trophy-hall'), 1, content), 'Obrażenia +0,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu');

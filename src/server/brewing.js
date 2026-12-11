@@ -283,7 +283,7 @@ function potionCount(player, body) {
   if (!potion) throw new ApiError(400, 'unknown_potion', 'Nie ma takiej mikstury.');
   const have = potionsOf(player.row)[potion.id] ?? 0;
   if (have === 0) throw new ApiError(404, 'no_potion', 'Nie masz tej mikstury.');
-  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} sztuk.`);
+  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} szt.`);
   return { id: potion.id, price: potionPrice(potion, content()), have, count: body.count };
 }
 
@@ -321,7 +321,7 @@ export async function drinkPotion(context) {
   // One above the character's level whose recipe it does not know waits
   // for either (1272).
   if (!potionUsableBy(player.row, potion)) {
-    throw new ApiError(409, 'potion_level', `Tej mikstury użyjesz od ${potion.level}. poziomu postaci albo z Alchemią na ${potion.level}. poziomie.`);
+    throw new ApiError(409, 'potion_level', `Tej mikstury użyjesz od ${potion.level}. poziomu postaci albo gdy poznasz jej przepis w Alchemii.`);
   }
   const texts = content().potionUse.texts;
   const now = context.now;

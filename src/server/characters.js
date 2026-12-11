@@ -2934,7 +2934,7 @@ export async function resetPoints(context) {
     throw new ApiError(
       403,
       'reset_locked',
-      `Darmowe zerowanie punktów jest dostępne do poziomu ${content().balance.progression.freeResetMaxLevel}.`,
+      `Darmowe zerowanie punktów jest dostępne do poziomu ${content().balance.progression.freeResetMaxLevel}. Na wyższych poziomach do zerowania potrzebny jest Zwój Niepamięci.`,
     );
   }
   return savePoints(context, player, {}, { scroll: !free });

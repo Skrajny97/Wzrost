@@ -85,7 +85,7 @@
       "path": "frost-gust",
       "name": "Władca Lodu",
       "growth": { "intellect": 2, "wisdom": 2, "vitality": 1 },
-      "trait": { "name": "Zimowy oddech", "text": "Wychłodzeni wrogowie zadają o 10% mniej obrażeń, a od mrozu dostaje o 15% mniej obrażeń.", "kind": "winter", "params": { "weaken": 0.1, "resist": 0.15 } },
+      "trait": { "name": "Zimowy oddech", "text": "Wychłodzeni wrogowie zadają o 10% mniej obrażeń, a postać dostaje od mrozu o 15% mniej obrażeń.", "kind": "winter", "params": { "weaken": 0.1, "resist": 0.15 } },
       "skills": ["blizzard", "ice-lance"]
     },
     {
@@ -105,7 +105,7 @@
       "path": "prayer-of-health",
       "name": "Uzdrowiciel",
       "growth": { "wisdom": 3, "vitality": 1, "endurance": 1 },
-      "trait": { "name": "Opiekun", "text": "Leczenie jest o 20% silniejsze i zdejmuje jeden zły efekt, np. Zatrucie. Efekt zdejmuje uleczenie w chwili użycia umiejętności leczącej.", "kind": "caretaker", "params": { "heal": 0.2 } },
+      "trait": { "name": "Opiekun", "text": "Leczenie jest o 20% silniejsze i zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej.", "kind": "caretaker", "params": { "heal": 0.2 } },
       "skills": ["renewal", "miracle"]
     },
     {
@@ -142,7 +142,7 @@
       "name": "Truciciel",
       "growth": { "dexterity": 3, "perception": 1, "will": 1 },
       "weaponDamage": 0.7,
-      "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a od trucizny dostaje o 20% mniej obrażeń.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
+      "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a postać dostaje od trucizny o 20% mniej obrażeń.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
       "skills": ["black-venom", "toxic-slime"]
     },
     {
@@ -239,7 +239,7 @@
       "nameFemale": "Pani Zimy",
       "description": "Gdzie stąpa, zamarza ziemia. Wrogowie zwalniają, zanim zdążą uderzyć.",
       "growth": { "intellect": 3, "wisdom": 3, "vitality": 1 },
-      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 20% mniej obrażeń, od mrozu dostaje o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "kind": "winter", "params": { "weaken": 0.2, "resist": 0.3, "frostChills": true } },
+      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 20% mniej obrażeń, postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "kind": "winter", "params": { "weaken": 0.2, "resist": 0.3, "frostChills": true } },
       "skills": ["ice-star", "ice-armor"]
     },
     {
@@ -263,7 +263,7 @@
       "nameFemale": "Cudotwórczyni",
       "description": "Jego dotyk zamyka rany szybciej, niż wróg zdąży je zadać.",
       "growth": { "intellect": 3, "wisdom": 2, "vitality": 2 },
-      "trait": { "name": "Łaska", "text": "Leczenie jest o 35% silniejsze i zdejmuje wszystkie złe efekty. Efekty zdejmuje uleczenie w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum połowę tego, co przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.35, "cleanseAll": true, "alone": 0.25, "aloneSmite": 0.5 } },
+      "trait": { "name": "Łaska", "text": "Leczenie jest o 35% silniejsze i zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum połowę tego, co przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.", "kind": "caretaker", "params": { "heal": 0.35, "cleanseAll": true, "alone": 0.25, "aloneSmite": 0.5 } },
       "skills": ["great-renewal", "life-aura"]
     },
     {
@@ -412,7 +412,7 @@
       "nameFemale": "Lodowa Królowa",
       "description": "Jego królestwo to wieczna zima. Wrogowie zamarzają, zanim zdążą unieść broń.",
       "growth": { "intellect": 4, "wisdom": 3, "vitality": 2 },
-      "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 30% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 30%. Od mrozu dostaje o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "kind": "winter", "params": { "weaken": 0.3, "resist": 0.3, "frostChills": true, "freeze": 0.3, "freezeLabel": "zamarznięty" } },
+      "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 30% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 30%. Postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "kind": "winter", "params": { "weaken": 0.3, "resist": 0.3, "frostChills": true, "freeze": 0.3, "freezeLabel": "zamarznięty" } },
       "skills": ["ice-storm", "ice-tomb"]
     },
     {
@@ -582,7 +582,7 @@
       "nameFemale": "Lodowa Bogini",
       "description": "Wieczna zima idzie za nim krok w krok. Gdzie stanie, tam zamarza oddech wrogów.",
       "growth": { "intellect": 5, "wisdom": 3, "vitality": 3 },
-      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 40% mniej obrażeń, a każdy ich ruch przepada z szansą 35%. Od mrozu dostaje o 40% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "kind": "winter", "params": { "weaken": 0.4, "resist": 0.4, "frostChills": true, "freeze": 0.35, "freezeLabel": "zamarznięty", "chillAll": true, "willPierce": 0.9 } },
+      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 40% mniej obrażeń, a każdy ich ruch przepada z szansą 35%. Postać dostaje od mrozu o 40% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "kind": "winter", "params": { "weaken": 0.4, "resist": 0.4, "frostChills": true, "freeze": 0.35, "freezeLabel": "zamarznięty", "chillAll": true, "willPierce": 0.9 } },
       "skills": ["ice-eternity", "ice-heart"]
     },
     {
@@ -741,7 +741,7 @@
       "description": "Stwórca, który ulepił świat. Ogień, lód, burza i kamień krążą wokół jak małe światy.",
       "growth": { "intellect": 7, "vitality": 4, "wisdom": 2 },
       "weaponDamage": 1,
-      "trait": { "name": "Moc stworzenia", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 60% silniejsze, a ich efekty trwają o 5 ruchów dłużej. Każde zaklęcie, zwykły atak i umiejętność, bije tym z czterech żywiołów, na który cel jest najsłabszy.", "kind": "elements", "params": { "damage": 0.6, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 5, "weakest": true, "weakestAll": true } },
+      "trait": { "name": "Moc stworzenia", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 60% silniejsze, a ich efekty trwają o 5 ruchów dłużej. Każde zaklęcie, zarówno zwykły atak, jak i umiejętność, bije tym z czterech żywiołów, na który cel jest najsłabszy.", "kind": "elements", "params": { "damage": 0.6, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 5, "weakest": true, "weakestAll": true } },
       "skills": ["world-genesis", "sunbirth"]
     },
     {
@@ -751,7 +751,7 @@
       "name": "Wcielenie Zimy",
       "description": "Sama zima w ludzkiej postaci. Gdzie przejdzie, tam zamarza wszystko, co żyje.",
       "growth": { "intellect": 6, "wisdom": 3, "vitality": 4 },
-      "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, a każdy ich ruch przepada z szansą 40%. Od mrozu dostaje o 50% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.5, "frostChills": true, "freeze": 0.4, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3 } },
+      "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, a każdy ich ruch przepada z szansą 40%. Postać dostaje od mrozu o 50% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.5, "frostChills": true, "freeze": 0.4, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3 } },
       "skills": ["great-frost", "winter-cloak"]
     },
     {
@@ -869,7 +869,7 @@
       "name": "Młyn",
       "style": "grupa",
       "description": "Gladiator obraca się z bronią jak kamień młyński. Kto stoi w zasięgu, ten obrywa.",
-      "effect": "Atakuje każdego wroga za {power%} obrażeń, bez chybień. Gdy celem jest jeden wróg – zadaje {single%}. Trafieni tracą {armorShred%} pancerza do końca walki.",
+      "effect": "Atakuje każdego wroga za {power%} obrażeń, bez chybień. Gdy celem jest jeden wróg, zadaje {single%}. Trafieni tracą {armorShred%} pancerza do końca walki.",
       "kind": "sweep",
       "mana": 14,
       "cooldown": 3,
@@ -943,7 +943,7 @@
       "name": "Burza strzał",
       "style": "grupa",
       "description": "Strzały spadają z trzaskiem, a w powietrzu czuć zapach burzy.",
-      "effect": "Deszcz naelektryzowanych strzał zadaje wszystkim wrogom {power%} obrażeń od elektryczności. Gdy celem jest jeden wróg – {single%}. Każdy trafiony ma {stunChance%} szans stracić najbliższy ruch.",
+      "effect": "Deszcz naelektryzowanych strzał zadaje wszystkim wrogom {power%} obrażeń od elektryczności. Gdy celem jest jeden wróg, zadaje {single%}. Każdy trafiony ma {stunChance%} szans stracić najbliższy ruch.",
       "kind": "sweep",
       "mana": 14,
       "cooldown": 3,
@@ -1068,7 +1068,7 @@
       "name": "Odnowa",
       "style": "leczenie",
       "description": "Modlitwa nie kończy się na jednym słowie. Siły wracają jeszcze długo po niej.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
+      "effect": "Raz na walkę, gdy ktoś z drużyny spadnie poniżej {below%} HP, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
       "kind": "heal",
       "once": true,
       "mana": 16,
@@ -1313,7 +1313,7 @@
       "name": "Grom z nieba",
       "style": "grupa",
       "description": "Strzały spadają razem z piorunami. Kto przeżyje ten deszcz, długo nie odzyska władzy w nogach.",
-      "effect": "Deszcz strzał i piorunów zadaje wszystkim wrogom {power%} obrażeń od elektryczności. Gdy celem jest jeden wróg, {single%}. Każdy trafiony ma {stunChance%} szans stracić najbliższy ruch.",
+      "effect": "Deszcz strzał i piorunów zadaje wszystkim wrogom {power%} obrażeń od elektryczności. Gdy celem jest jeden wróg, zadaje {single%}. Każdy trafiony ma {stunChance%} szans stracić najbliższy ruch.",
       "kind": "sweep",
       "mana": 16,
       "cooldown": 3,
@@ -1438,7 +1438,7 @@
       "name": "Wielka odnowa",
       "style": "leczenie",
       "description": "Modlitwa Cudotwórcy podnosi z kolan całą drużynę. Rany goją się jeszcze długo po niej.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
+      "effect": "Raz na walkę, gdy ktoś z drużyny spadnie poniżej {below%} HP, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
       "kind": "heal",
       "once": true,
       "mana": 20,
@@ -1821,7 +1821,7 @@
       "name": "Cudowne uzdrowienie",
       "style": "leczenie",
       "description": "Święty unosi dłonie, a drużyna wstaje z kolan silniejsza niż przed walką.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości oraz zdejmuje z niej złe efekty. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
+      "effect": "Raz na walkę, gdy ktoś z drużyny spadnie poniżej {below%} HP, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości oraz zdejmuje z niej złe efekty. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
       "kind": "heal",
       "once": true,
       "mana": 22,
@@ -1971,7 +1971,7 @@
       "name": "Pogrom",
       "style": "grupa",
       "description": "Burzyciel wpada w środek szyku i tnie, aż pękają tarcze. Im głębsze ma rany, tym straszniej bije.",
-      "effect": "Cios w każdego wroga za {power%} obrażeń, a w jednego wroga za {single%}, który pomija {armorIgnore%} pancerza trafionych. Im mniej HP ma postać, tym mocniej bije: do {rage%} więcej przy {rageAt%} HP.",
+      "effect": "Cios w każdego wroga za {power%} obrażeń, a w jednego wroga za {single%}. Pomija przy tym {armorIgnore%} pancerza trafionych. Im mniej HP ma postać, tym mocniej bije: do {rage%} więcej przy {rageAt%} HP.",
       "kind": "sweep",
       "mana": 20,
       "cooldown": 4,
@@ -2219,7 +2219,7 @@
       "name": "Boskie uzdrowienie",
       "style": "leczenie",
       "description": "Archanioł rozkłada ręce, a światło spływa na drużynę jak deszcz.",
-      "effect": "Gdy HP spadnie poniżej {below%}, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości oraz zdejmuje z niej złe efekty. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
+      "effect": "Gdy ktoś z drużyny spadnie poniżej {below%} HP, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości oraz zdejmuje z niej złe efekty. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
       "kind": "heal",
       "mana": 24,
       "cooldown": 6,
@@ -2369,7 +2369,7 @@
       "name": "Spustoszenie",
       "style": "grupa",
       "description": "Niepowstrzymany idzie przez szyk wrogów jak lawa przez las. Co dotknie, to płonie, a im głębsze ma rany, tym straszniej bije.",
-      "effect": "Cios w każdego wroga za {power%} obrażeń, a w jednego wroga za {single%}, który pomija {armorIgnore%} pancerza trafionych. Trafieni płoną przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń ciosu. Im mniej HP ma postać, tym mocniej bije: do {rage%} więcej przy {rageAt%} HP.",
+      "effect": "Cios w każdego wroga za {power%} obrażeń, a w jednego wroga za {single%}. Pomija przy tym {armorIgnore%} pancerza trafionych. Trafieni płoną przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń ciosu. Im mniej HP ma postać, tym mocniej bije: do {rage%} więcej przy {rageAt%} HP.",
       "kind": "sweep",
       "mana": 22,
       "cooldown": 4,
@@ -2794,7 +2794,7 @@
     "undo": "Cofnij ewolucję",
     "undone": "Ewolucja cofnięta. Klasa, umiejętności i statystyki są jak przed nią.",
     "testLevel": "Ustaw {level}. poziom klasy",
-    "testLevelDone": "Postać ma {level}. poziom klasy. Ewolucja czeka w zakładce Postać.",
+    "testLevelDone": "Postać ma {level}. poziom klasy. Ewolucja czeka w Postaci, w zakładce Ewolucja.",
     "nextIntro": "Na {level}. poziomie klasy Twoja postać staje u progu kolejnej ewolucji. Ta ścieżka prowadzi dalej tylko w jedną stronę. Obie umiejętności ustąpią nowym, a zainwestowane w nie punkty będziesz mógł rozdać od nowa.",
     "nextIntroFemale": "Na {level}. poziomie klasy Twoja postać staje u progu kolejnej ewolucji. Ta ścieżka prowadzi dalej tylko w jedną stronę. Obie umiejętności ustąpią nowym, a zainwestowane w nie punkty będziesz mogła rozdać od nowa.",
     "nextWaiting": "Kolejna ewolucja czeka na {level}. poziomie klasy.",

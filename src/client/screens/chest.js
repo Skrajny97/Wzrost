@@ -482,7 +482,7 @@ export function mountChest(container, onBack) {
         { class: 'card chest-section', 'aria-label': t('Towary w skrzyni') },
         h('div', { class: 'chest-head' }, h('span', { class: 'chest-art' }, materialSprite('chest')), h('h2', { class: 'section-title', text: t('W skrzyni') })),
         chest.goods.length === 0
-          ? h('p', { class: 'muted', text: t('W skrzyni nie ma towarów. Włóż je niżej: mikstury, zioła, materiały, minerały albo zasoby obozu.') })
+          ? h('p', { class: 'muted', text: t('W skrzyni nie ma towarów. Włóż je niżej.') })
           : [
               picking
                 ? h('p', { class: 'bag-note', text: t('Wybierz towary do wyjęcia. Wyjdą w całości, ze wszystkimi sztukami. Ponowny wybór odznacza towar.') })

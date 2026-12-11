@@ -434,7 +434,7 @@ export function upgradePlan(player, item, body, now) {
   }
   // `ward`: a Zwój ochronny on the Kowadło, only where the item may break.
   const warded = body.ward === true && view.next.breakChance > 0;
-  if (warded && player.row.scrolls < 1) throw new ApiError(409, 'no_scroll', 'Nie masz Zwoju ochronnego. Zrobisz go w Systemowym Warsztacie.');
+  if (warded && player.row.scrolls < 1) throw new ApiError(409, 'no_scroll', 'Nie masz Zwoju ochronnego. Zrobisz go w Systemowym Warsztacie albo kupisz u kowala w Kuźni.');
   // `steady`: a Zwój utrwalenia, only where a failure would take a level.
   const steady = body.steady === true && view.level > 0;
   if (steady && (player.row.steady_scrolls ?? 0) < 1) throw new ApiError(409, 'no_steady_scroll', 'Nie masz Zwoju utrwalenia. Zrobisz go w Systemowym Warsztacie albo kupisz u kowala w Kuźni.');

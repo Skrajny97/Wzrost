@@ -3616,7 +3616,7 @@ export function dishesReport(report, heading) {
       ),
       h('p', { class: 'herb-estimate', text: t('Posiłek: {bonus}.', { bonus: dish.meal }) }),
       report.lucky && h('p', { class: 'herb-room herb-room--lucky', text: report.lucky }),
-      h('p', { class: 'muted', text: t('Potrawy trafiły do Spiżarni. Wybierzesz je przy wyruszaniu na wyprawę.') }),
+      h('p', { class: 'muted', text: t('Potrawy trafiły do Spiżarni w plecaku. Zjesz je tam albo przy wyruszaniu na wyprawę.') }),
       workSummary(report),
     ),
     report.system.length > 0 && systemPanel(...report.system),

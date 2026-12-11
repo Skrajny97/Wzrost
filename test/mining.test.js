@@ -124,6 +124,14 @@ describe('Górnictwo in the engine', () => {
     assert.deepEqual(mineMinerals({ minutes: 240, level: 30, characterLevel: 40, seed: 'x' }, content), mineMinerals({ minutes: 240, level: 30, characterLevel: 40, seed: 'x' }, content));
   });
 
+  test('from level 100 on the veins grow with an exploration\'s gold (rewards.huntGold, #232): ×1.25 at 200, ×1.5 at 300', () => {
+    const share = (level) => veinGoldPerHour(level, content) / (content.mining.veins.share * explorationGold(level, content));
+    assert.equal(share(100), 1);
+    near(share(200), 1.25, 1e-9);
+    near(share(300), 1.5, 1e-9);
+    near(share(450), 1.5, 1e-9);
+  });
+
   test('the veins give half the gold an hour of exploring gives at the character level (532 A): about 170 at 25', () => {
     assert.equal(veinGoldPerHour(25, content), 170);
     assert.equal(explorationGold(30, content), 390);

@@ -158,7 +158,7 @@ const tap = async (button) => {
 
 const ASKED_TITLE = 'Wyruszyć bez przymierza?';
 const NOT_LOADED = 'Wyprawa pójdzie bez ech przymierza: nie udało się wczytać przymierza. Wyruszyć mimo to?';
-const APART = 'Wyprawa pójdzie bez ech przymierza: wasze poziomy klasy za bardzo się różnią. Wyruszyć mimo to?';
+const APART = 'Wyprawa pójdzie bez ech przymierza: Wasze poziomy klasy za bardzo się różnią. Wyruszyć mimo to?';
 
 // The report of an exploration of 15 minutes there, just claimed.
 async function report() {

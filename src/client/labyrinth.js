@@ -103,7 +103,7 @@ const DANGER = {
     return { name: t('wyrównana walka'), text: t('Wyrównana walka: Twoja drużyna raczej wygra, ale może stracić sporo HP.') };
   },
   get deadly() {
-    return { name: t('groźna walka'), text: t('Groźna walka: Twoja drużyna może przegrać, a porażka kończy dzisiejszy Labirynt.') };
+    return { name: t('groźna walka'), text: t('Groźna walka: Twoja drużyna może przegrać, a po porażce System wyprowadzi ją z Labiryntu.') };
   },
 };
 
@@ -227,7 +227,7 @@ function mountView(container, { navigate, board }) {
 
   function overLine() {
     if (!view.over) return null;
-    return [h('p', { class: 'labyrinth-over', text: view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Labirynt na dziś się skończył. Zdobyte nagrody już masz. Nowy o północy.') }), resetPart()];
+    return [h('p', { class: 'labyrinth-over', text: view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Zdobyte nagrody już masz.') }), resetPart()];
   }
 
   // After a fight lost: the Labirynt from its first level again, once a day
@@ -336,7 +336,7 @@ function mountView(container, { navigate, board }) {
   const about = () =>
     howItWorks(t('Codziennie nowy Labirynt: trzy poziomy, a po trzecim tego samego dnia Piekielny. Mapa jest ta sama dla wszystkich.'), [
       t(
-        'Wchodzi postać i do dwóch towarzyszy z Kwater, jak na wyprawę, o każdej porze, także w czasie wyprawy i pracy w profesji. Poziom to sześć rzędów komnat i strażnik na końcu; z komnaty prowadzą drogi do dwóch albo trzech komnat następnego rzędu. HP przechodzi z walki do walki, bez mikstur. Walka nie wygrana kończy Labirynt na dziś. Nagrody przychodzą od razu, po każdej zdobytej komnacie, więc nic nie przepada. Za zwykłą walkę zgarniesz PD i złoto, za elitę i skarb Odłamki Rdzenia i złoto, a za strażnika Artefakt do Rdzenia. Po elicie, strażniku i na ołtarzu wybierasz jedno z trzech błogosławieństw, które działa do końca dnia. Postęp przepada o północy.',
+        'Wchodzi postać i do dwóch towarzyszy z Kwater, jak na wyprawę, o każdej porze, także w czasie wyprawy i pracy w profesji. Poziom to sześć rzędów komnat i strażnik na końcu; z komnaty prowadzą drogi do dwóch albo trzech komnat następnego rzędu. HP przechodzi z walki do walki, bez mikstur. Gdy walka nie zostanie wygrana, System wyprowadza drużynę z Labiryntu. Nagrody przychodzą od razu, po każdej zdobytej komnacie, więc nic nie przepada. Za zwykłą walkę zgarniesz PD i złoto, za elitę i skarb Odłamki Rdzenia i złoto, a za strażnika Artefakt do Rdzenia. Po elicie, strażniku i na ołtarzu wybierasz jedno z trzech błogosławieństw, które działa do końca dnia. Postęp przepada o północy.',
       ),
       t('Labirynt mierzy siłę Twojej drużyny (ekwipunek, Rdzeń i towarzysze) i do niej dobiera siłę stworów, więc każda drużyna spotyka w nim walki łatwe i trudne. Twoją przewagą są błogosławieństwa, HP zachowane po drodze i dobrze wybrana droga.'),
       t('Od 2. poziomu na planszy bywają silne komnaty: zwykła walka, ale z dużo mocniejszymi stworami, zwykle z czerwoną obwódką. W rzędzie jest najwyżej jedna, więc zawsze da się ją ominąć, a przed wejściem do niej gra zapyta, czy na pewno chcesz wejść.'),
@@ -556,7 +556,7 @@ function mountView(container, { navigate, board }) {
       return h(
         'div',
         { class: 'lab-prompt lab-prompt--over' },
-        h('p', { text: view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Labirynt na dziś się skończył. Zdobyte nagrody już masz.') }),
+        h('p', { text: view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Zdobyte nagrody już masz.') }),
         resetPart(),
         h(
           'div',
@@ -669,7 +669,7 @@ function mountView(container, { navigate, board }) {
         'li',
         { class: 'lab-legend-danger' },
         h('span', { class: 'lab-danger-swatches', 'aria-hidden': 'true' }, Object.keys(DANGER).map((level) => h('span', { class: `lab-danger-swatch lab-danger-swatch--${level}` }))),
-        h('span', null, h('strong', { text: t('Kolor obwódki') }), ' ', h('span', { class: 'muted', text: t('Pokazuje, jak trudna będzie walka dla Twojej drużyny: zielona – łatwa, żółta – wyrównana, czerwona – groźna.') })),
+        h('span', null, h('strong', { text: t('Kolor obwódki') }), ' ', h('span', { class: 'muted', text: t('Pokazuje, jak trudna będzie walka dla Twojej drużyny: zielona to łatwa, żółta wyrównana, a czerwona groźna.') })),
       ),
       // After the Labirynt started again today: the coin struck through.
       view.lost && h('li', null, spentMark(), h('span', null, h('strong', { text: t('Przekreślona moneta') }), ' ', h('span', { class: 'muted', text: spentWords() }))),
@@ -811,7 +811,7 @@ function mountView(container, { navigate, board }) {
   async function enterStrong(row, index) {
     const sure = await confirmAction({
       title: t('Wejść do silnej komnaty?'),
-      text: t('To silna komnata: stwory są tu kilka razy mocniejsze niż zwykle, a porażka kończy dzisiejszy Labirynt.'),
+      text: t('To silna komnata: stwory są tu kilka razy mocniejsze niż zwykle, a po porażce System wyprowadzi Twoją drużynę z Labiryntu.'),
       confirmLabel: t('Wejdź'),
       cancelLabel: t('Wybierz inną'),
     });
@@ -948,7 +948,7 @@ function mountView(container, { navigate, board }) {
   function stopNote() {
     const next = safestStep(view);
     if (!('stop' in next)) return null;
-    if (next.stop === 'over') return view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Labirynt na dziś się skończył. Zdobyte nagrody już masz.');
+    if (next.stop === 'over') return view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Zdobyte nagrody już masz.');
     if (next.stop === 'choice') return view.pending.kind === 'merchant' ? t('Drużyna staje: czeka kupiec.') : t('Drużyna staje: czeka wybór błogosławieństwa.');
     if (next.stop === 'guardian') return t('Drużyna staje przed strażnikiem poziomu. Gdy zechcesz z nim walczyć, stuknij jego komnatę.');
     return t('Najbezpieczniejsza droga prowadzi przez groźną walkę, więc drużyna staje. Następną komnatę wybierz na planszy.');

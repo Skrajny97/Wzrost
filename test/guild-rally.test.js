@@ -159,7 +159,7 @@ describe('the Róg zbiórki through the API', () => {
     assert.equal(started.data.error.code, 'started');
   });
 
-  test('during its hour the attacks hit harder and the card shows who came; after it, today\'s rally with who came', async () => {
+  test('during its hour the attacks hit harder and the card shows who came, from the Podbój too; after it, today\'s rally with who came', async () => {
     const at = monday + HOUR;
     await set('liderka', at);
     // Before it: no bonus.
@@ -172,20 +172,25 @@ describe('the Róg zbiórki through the API', () => {
     assert.match(during.data.attack.boostsText, /zbiórka \+30%/);
     clock = at + 20 * 60000;
     await as('zastepca', 'POST', '/api/guild/beast/attack', { kind: 'undercut' });
+    // An attack in the Podbój within its hour counts too, as its blows on
+    // the guardians there hit harder as well (here a row written by hand).
+    const guild = (await as('liderka', 'GET', '/api/guild')).data.guild;
+    const leader = guild.members.find((member) => member.name === 'Liderka');
+    await run("INSERT INTO conquest_attacks (character_id, guild_id, territory_id, tenure, kind, damage, day, at) VALUES (?, ?, 1, 1, 'strike', 1, 'test', ?)", leader.id, guild.id, at + 15 * 60000);
     const on = await rallyOf('liderka');
     assert.equal(on.current.state, 'on');
-    assert.deepEqual(on.current.came, ['Członek', 'Zastępca']);
+    assert.deepEqual(on.current.came, ['Członek', 'Liderka', 'Zastępca']);
     // The Kronika told its start, once, at the first look after it.
     const told = await all("SELECT text FROM chat_messages WHERE chronicle_key LIKE 'rally:%'");
     assert.equal(told.length, 1);
-    assert.match(told[0].text, /^Róg zbiórki! Do \d\d:00 ataki na Bestię i strażnika biją o 30% mocniej\.$/);
+    assert.match(told[0].text, /^Róg zbiórki! Do \d\d:00 ataki na Bestię i strażników biją o 30% mocniej\.$/);
     // After its hour: no bonus, and the card shows today's rally ended.
     clock = at + rules.minutes * 60000 + 1;
     const late = await as('liderka', 'POST', '/api/guild/beast/attack');
     assert.equal(late.data.attack.boosts.rally, false);
     const ended = await rallyOf('liderka');
     assert.equal(ended.current, null);
-    assert.deepEqual(ended.ended.came, ['Członek', 'Zastępca']);
+    assert.deepEqual(ended.ended.came, ['Członek', 'Liderka', 'Zastępca']);
     assert.ok(ended.slots.every((slot) => slot.at !== 'now'));
     // The next day: a new rally may be set, and yesterday's is gone from the card.
     clock = monday + DAY;

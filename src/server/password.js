@@ -154,7 +154,7 @@ export async function forgotPassword(context) {
   const blockedFor = client === null ? null : await takeForgot(db, client, context.now);
   if (blockedFor !== null) {
     const hours = Math.ceil(blockedFor / 3600000);
-    throw new ApiError(429, 'too_many_resets', `Z tej sieci poproszono dziś już o wiele linków. Spróbuj ponownie za ${hours} h.`, {
+    throw new ApiError(429, 'too_many_resets', `Z tej sieci poproszono dziś o zbyt wiele linków. Spróbuj ponownie za ${hours} h.`, {
       'Retry-After': String(Math.ceil(blockedFor / 1000)),
     });
   }

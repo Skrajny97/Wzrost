@@ -66,7 +66,7 @@ function jewelOrder(player, level, body) {
   const learned = JSON.parse(player.row.patterns ?? '[]');
   if (!base || !jewelcrafting.ores[base.slot] || !knowsJewelPattern(base, level, learned, content())) throw new ApiError(400, 'unknown_pattern', 'Tego wzoru jeszcze nie znasz.');
   const gem = typeof body.rarity === 'string' ? gemOf(body.rarity, content()) : undefined;
-  if (!gem || gem.level > level) throw new ApiError(400, 'unknown_rarity', 'Tego kamienia jeszcze nie szlifujesz.');
+  if (!gem || gem.level > level) throw new ApiError(400, 'unknown_rarity', 'Tego kamienia jeszcze nie umiesz szlifować.');
   // As many as the gems and the ore allow (checked by the caller), and as
   // fit in one order's time (jewelMaxCount: 48 h, the author, 1.12.2026).
   if (!Number.isSafeInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');

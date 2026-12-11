@@ -845,7 +845,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         { class: 'settlement-choice' },
         h('p', {
           class: 'muted',
-          text: t('Teraz: {current}. Zmiana: {price}. Umiejętności nowej ewolucji zaczniesz od zera, a punkty z nich wrócą do rozdania.', { current: offer.current, price }),
+          text: t('Teraz: {current}. Zmiana: {price}. Umiejętności nowej ewolucji zaczniesz od zera, a punkty z obecnych wrócą do rozdania.', { current: offer.current, price }),
         }),
         h(
           'div',
@@ -1204,7 +1204,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         text: `${best ? t('Jagna płaci o {percent}% więcej niż złomiarz.', { percent: Math.round(premium * 100) }) : t('Jagna płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent: Math.round(premium * 100) })} ${t('Handel daje relację z nią i reputację Bractwa Zielarzy: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
       }),
       goods.length === 0
-        ? h('p', { class: 'muted', text: t('W torbie nie ma ziół ani mikstur.') })
+        ? h('p', { class: 'muted', text: t('W plecaku nie ma ziół ani mikstur.') })
         : h(
             'ul',
             { class: 'settlement-goods' },

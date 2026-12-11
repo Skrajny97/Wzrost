@@ -74,7 +74,7 @@
         "Here again. Is something chafing in who you're becoming?",
         "Sit down. Change takes calm.",
         "Few come back here so often. You understand now what you're looking for.",
-        "You are one of the few I talk with unhurried."
+        "Few people get to talk with me as unhurriedly as you do."
       ]
     },
     "groom": {
@@ -236,7 +236,7 @@
       "potionFights": "Timed potions last {value} {fights} longer",
       "anvilDiscount": "Anvil {value}% cheaper",
       "workshopFaster": "Workshop takes {value}% less time",
-      "workshopLuck": "Workshop: chance of an item one rarity higher +{value} percentage points",
+      "workshopLuck": "Workshop: +{value} pp chance of an item one rarity higher",
       "materialDrops": "{value}% more materials from creatures",
       "rareOdds": "Elites and champions {value}% more often",
       "tanneryPremium": "Tannery pays {value} percentage points more",
@@ -421,7 +421,7 @@
       "wheelGone": "The Wheel stopped on a prize that is no longer in the pool. The stake is lost.",
       "wheelGoneFree": "The Wheel stopped on a prize that is no longer in the pool. Another free spin tomorrow.",
       "wheelWon": "Won",
-      "wheelBag": "A prize item goes into your bag, so the Wheel will turn once your bag has a free place.",
+      "wheelBag": "A prize item goes into your bag, so the Wheel will turn once there is room in your bag.",
       "won": "You win: {prize}.",
       "lost": "Nothing this time. The stake is lost.",
       "lostFree": "Nothing this time. Another free spin tomorrow.",
@@ -847,12 +847,12 @@
           "Wolves. That's all I'll say. For now.",
           "I tended sheep from childhood. Forty head, and I knew each one by its bleat.",
           "That winter a pack came, led by an old wolf with a grey muzzle. In one night they killed everything. The dogs too.",
-          "I saw him once more after that, in the Windfalls. Grey muzzle, a scar over the eye. I know it was him.",
+          "I saw him once more after that, in the Windfalls. Grey muzzle, a torn ear. I know it was him.",
           "Revenge only keeps you warm at first. Now I just want no one else to lose their flock. It's good we go together."
         ],
         [
           "At the manor they taught me to bow and keep quiet. I've forgotten how to bow. And how to keep quiet.",
-          "Lord Żelisław kept three minstrels at his manor and not one sword that had seen a real fight.",
+          "Lord Racibor kept three minstrels at his manor and not one sword that had seen a real fight.",
           "I escaped through the pantry window with a loaf of bread and my lord's sword under my arm. I gave the sword back later. Not the bread.",
           "Sometimes I miss a warm chamber. But in that chamber nobody asked my opinion. You do.",
           "The best tavern is the one you come back to together. Today the drinks are on me."
@@ -1407,7 +1407,7 @@
     },
     "texts": {
       "title": "Wanted",
-      "intro": "Every day Headman Bogumił posts three wanted posters for creatures from places a few levels below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. He also posts one for an outlaw. Still, a poster earns you as much gold as in your highest places. Take a poster, and on a regular exploration of that place you will meet the wanted one more often. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On an exploration with the pact only your own posters count: your allies' echoes bring none of theirs.",
+      "intro": "Every day Headman Bogumił posts three wanted posters for creatures from places a few levels below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. He also posts one for an outlaw. Still, a poster earns you as much gold as in your highest places. Take a poster, and you may meet the wanted one on a regular exploration of that place. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On an exploration with the pact only your own posters count: your allies' echoes bring none of theirs.",
       "footer": "For defeating the wanted one, the headman pays a reward: gold, Time Points and reputation with the Brotherhood of Hunters. A creature leaves a trophy: its material in the rarity you still lack in the Encyclopedia for the +5% damage bonus against it. An outlaw leaves rare loot. One poster at a time, new posters every day.",
       "wanted": "Wanted",
       "outlaw": "Outlaw",

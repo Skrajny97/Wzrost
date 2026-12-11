@@ -478,9 +478,9 @@ describe('Wymiana', () => {
     assert.deepEqual(character.potions.map((potion) => [potion.id, potion.usable]), [['lesser-healing', true], ['healing', false]]);
     const drink = (potionId) => call('POST', '/api/potions/drink', { cookie: players.ala, body: { potionId } });
     const drunk = await drink('healing');
-    assert.deepEqual([drunk.data.error.code, drunk.data.error.message], ['potion_level', 'Tej mikstury użyjesz od 10. poziomu postaci albo z Alchemią na 10. poziomie.']);
+    assert.deepEqual([drunk.data.error.code, drunk.data.error.message], ['potion_level', 'Tej mikstury użyjesz od 10. poziomu postaci albo gdy poznasz jej przepis w Alchemii.']);
     const hunt = await call('POST', '/api/hunts', { cookie: players.ala, body: { areaId: 'windfalls-edge', minutes: 5, potions: { healing: 1 }, healBelow: 0.4 } });
-    assert.deepEqual([hunt.data.error.code, hunt.data.error.message], ['potion_level', 'Zwykłą miksturę leczenia zabierzesz na wyprawę od 10. poziomu postaci albo z Alchemią na 10. poziomie.']);
+    assert.deepEqual([hunt.data.error.code, hunt.data.error.message], ['potion_level', 'Zwykłą miksturę leczenia zabierzesz na wyprawę od 10. poziomu postaci albo gdy poznasz przepis w Alchemii.']);
     assert.equal((await drink('lesser-healing')).status, 200);
     // An item got in a trade is worn by its Tier, as an own find (the
     // author: "Niech przedmioty z Wymian i Targowiska działają w oparciu o

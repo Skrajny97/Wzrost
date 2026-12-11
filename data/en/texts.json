@@ -3,19 +3,19 @@
   "fightStart": [
     "Foes: {enemies}.",
     "On the path: {enemies}.",
-    "Out of the thicket: {enemies}.",
-    "Lurking among the trees: {enemies}."
+    "Stepping out of hiding: {enemies}.",
+    "Lurking nearby: {enemies}."
   ],
   "eliteStart": [
     "The air thickens. The local elite: {enemies}.",
-    "The forest falls silent. The local elite: {enemies}."
+    "Everything around falls silent. The local elite: {enemies}."
   ],
   "championStart": [
     "The ground trembles under heavy steps. The champion of these parts: {enemies}.",
-    "The whole forest goes quiet and waits. The champion steps out: {enemies}."
+    "The whole area goes quiet and waits. The champion steps out: {enemies}."
   ],
   "toughStart": [
-    "Deeper in the wilds a demanding encounter awaits: {enemies}.",
+    "Further along the trail a demanding encounter awaits: {enemies}.",
     "The tracks lead to a stronger group: {enemies}."
   ],
   "hit": [
@@ -43,7 +43,7 @@
   "kill": [
     "{target} falls.",
     "{target} does not get up.",
-    "{target} slumps onto the moss."
+    "{target} collapses."
   ],
   "skillHit": [
     "{actor} uses {skill}. {target} loses {damage} HP.",
@@ -228,8 +228,8 @@
   "skillShieldRetort": ["Whoever strikes it burns, slows down or loses a turn."],
   "undying": ["{actor}: {trait}. Death leaves empty-handed: 1 HP remains."],
   "fogMiss": ["{actor} misses in the fog.", "The fog hides the target: {actor} misses."],
-  "thunderStun": ["Thunder stuns {target}: the next turn is lost.", "Lightning strikes close by: {target} loses the next turn."],
-  "silenced": ["{target} falls silent: no skills on the next move."],
+  "thunderStun": ["Thunder stuns: {target} loses the next turn.", "Lightning strikes close by: {target} loses the next turn."],
+  "silenced": ["{target} falls silent: no skills on the next turn."],
   "deathless": ["{actor} rises again with {amount} HP."],
   "shapeshift": ["{actor} changes shape: {form}."],
   "spring": ["{actor}'s wounds close: {amount} HP back."],
@@ -266,11 +266,11 @@
   "recover": ["Rest: +{hp} HP.", "A short breather: +{hp} HP."],
   "companionDown": ["{name} collapses, spent, and stays back for the rest of the exploration.", "{name} does not get up after the last blow. You go on without support."],
   "findGold": ["A pouch lies in the grass: {gold} gold.", "Found {gold} gold.", "Coins glint under a stone: {gold} gold."],
-  "findChest": ["A treasure chest stands under the roots. Inside: {item}.", "Someone has hidden an iron-bound box among the boulders. Inside: {item}.", "A small chest sits in the hollow of an old oak. Inside: {item}."],
+  "findChest": ["A treasure chest stands off to the side. Inside: {item}.", "Someone has hidden an iron-bound box among the boulders. Inside: {item}.", "A small chest sits in an old hiding place. Inside: {item}."],
   "findResource": ["Gathered: {resources}.", "Picked up along the way: {resources}.", "A useful supply: {resources}."],
   "gathered": ["Gathered along the way: {resources}.", "Gathered over the whole journey: {resources}."],
-  "findNothing": ["The area holds nothing of interest.", "The tracks lead nowhere.", "Under the roots, only moss and earth.", "Nothing of value among the fallen trunks."],
-  "findTime": ["A shard of time gleams among the roots. Time Points: +{time}.", "A tiny shard of time lies in the moss. Time Points: +{time}."],
+  "findNothing": ["The area holds nothing of interest.", "The tracks lead nowhere.", "Nothing here. Time to move on.", "The search turns up nothing."],
+  "findTime": ["A shard of time gleams on the path. Time Points: +{time}.", "A tiny shard of time is stuck in a crevice. Time Points: +{time}."],
   "materials": ["Loot: {materials}."],
   "eliteChest": ["Where the elite fell, a chest stands. Inside: {item}."],
   "championChest": ["By the defeated champion lies a chest. Inside: {item}."],

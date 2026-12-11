@@ -96,7 +96,7 @@
   "peat-bogs": {
     "land": "Peatlands",
     "name": "Peat Bogs",
-    "description": "Here the water has grown over with moss, and mists hang above the peat. Cranes, elk, leeches and sundews, and between the tussocks, will-o’-the-wisps, the kikimora and the bogman.",
+    "description": "Here the water has grown over with moss, and mists hang above the peat. Cranes, elk, leeches and sundews, and between the tussocks, will-o’-the-wisps, the Bog Hag and the Mud King.",
     "trait": {
       "name": "Peat Fumes",
       "description": "Poison lasts one turn longer, for creatures and characters alike."
@@ -564,7 +564,7 @@
     "description": "The heaven above the crown, pierced by the top of the World Tree. Night never falls here, and Belobog, the opposite of Chernobog, counts every stroke of luck in the world.",
     "trait": {
       "name": "Belobog's Luck",
-      "description": "Critical hits happen 5% more often, for creatures and characters alike."
+      "description": "The chance of a critical hit is 5 percentage points higher, for creatures and characters alike."
     },
     "areas": {
       "bright-clouds": {

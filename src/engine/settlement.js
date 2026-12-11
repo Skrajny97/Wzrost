@@ -827,10 +827,10 @@ export function reforgeCost(item, times, content) {
  * @param {Content} content
  */
 export function reforgeBlock(item, affixIndex, { gold, materials, times }, content) {
-  if (!item || !(item.affixes?.length > 0)) return { code: 'no_affixes', message: 'Ten przedmiot nie ma afiksów do przekucia.' };
-  if (!Number.isInteger(affixIndex) || !item.affixes[affixIndex]) return { code: 'invalid_affix', message: 'Wybierz afiks do przekucia.' };
+  if (!item || !(item.affixes?.length > 0)) return { code: 'no_affixes', message: 'Ten przedmiot nie ma afiksów do zaklęcia.' };
+  if (!Number.isInteger(affixIndex) || !item.affixes[affixIndex]) return { code: 'invalid_affix', message: 'Wybierz afiks do zaklęcia.' };
   const cost = reforgeCost(item, times, content);
-  if (gold < cost.gold) return { code: 'not_enough_gold', message: 'Brakuje złota na przekucie.' };
+  if (gold < cost.gold) return { code: 'not_enough_gold', message: 'Brakuje złota na zaklęcie.' };
   if (cost.materials && !piecesOfRarity(materials, cost.materials, content)) {
     const short = cost.materials.count - heldOfRarity(materials, cost.materials.rarity, content);
     return { code: 'not_enough_materials', message: `Brakuje ${short} szt. materiałów o rzadkości „${content.raritiesById[cost.materials.rarity].name}”.` };

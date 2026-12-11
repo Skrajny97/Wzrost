@@ -84,7 +84,7 @@ export function offerTrade() {
   };
   openSheet(
     h('h2', { class: 'sheet-title trade-sheet-title' }, icon('swap', { size: 22 }), t('Propozycja wymiany')),
-    h('p', { class: 'sheet-text', text: t('{name} proponuje Ci wymianę przedmiotów, ziół, mikstur, materiałów albo złota.', { name: trade.other }) }),
+    h('p', { class: 'sheet-text', text: t('{name} proponuje Ci wymianę.', { name: trade.other }) }),
     h('p', { class: 'muted', text: t('Bez odpowiedzi propozycja przepadnie po {minutes} min.', { minutes: Math.round(state.content.community.trade.proposalSeconds / 60) }) }),
     h('div', { class: 'sheet-actions' }, button(t('Odrzuć'), 'world', reply(false)), button(t('Przyjmij'), 'system', reply(true))),
   );
@@ -350,7 +350,7 @@ export function mountTrade(container, { backHash }) {
       h('span', { class: 'potion-pick-art' }, art),
       h('span', { class: 'trade-stack-name', text: stack.name }),
       h('span', { class: 'trade-stack-count', text: `×${formatNumber(stack.count)}` }),
-      !mine && stack.potion && stack.usable === false && h('p', { class: 'region-warning trade-note', text: t('Tej mikstury użyjesz od {level}. poziomu postaci albo z Alchemią na {level}. poziomie.', { level: stack.level }) }),
+      !mine && stack.potion && stack.usable === false && h('p', { class: 'region-warning trade-note', text: t('Tej mikstury użyjesz od {level}. poziomu postaci albo gdy poznasz jej przepis w Alchemii.', { level: stack.level }) }),
     );
   }
 

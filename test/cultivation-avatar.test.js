@@ -178,8 +178,8 @@ describe('Kultywacja by an Awatar Systemu', () => {
     await buy(true);
     // The character meditates: neither Awatar may, but both may work.
     assert.equal((await meditate(60)).status, 201);
-    refused(await meditate(60, true), 'busy', 'Kultywację robi już postać. Naraz medytuje tylko jeden.');
-    refused(await meditate(60, 2), 'busy', 'Kultywację robi już postać. Naraz medytuje tylko jeden.');
+    refused(await meditate(60, true), 'busy', 'Twoja postać już medytuje. Naraz może trwać tylko jedna Kultywacja.');
+    refused(await meditate(60, 2), 'busy', 'Twoja postać już medytuje. Naraz może trwać tylko jedna Kultywacja.');
     assert.equal((await as('POST', '/api/professions/gather', { herbs: ['comfrey'], minutes: 60, avatar: true })).status, 201);
     // Ended, its report waits first.
     await end('activities');
@@ -189,7 +189,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     // The second Awatar meditates: the character may not, nor the first.
     assert.equal((await meditate(60, 2)).status, 201);
     refused(await meditate(60), 'busy', second.cultivationTaken[0]);
-    assert.equal(second.cultivationTaken[0], 'Kultywację robi już Drugi Awatar Systemu. Naraz medytuje tylko jeden.');
+    assert.equal(second.cultivationTaken[0], 'Drugi Awatar Systemu już medytuje. Naraz może trwać tylko jedna Kultywacja.');
     assert.equal((await as('POST', '/api/avatar/cancel')).status, 200);
     refused(await meditate(60, true), 'busy', second.cultivationTaken[0]);
     await end('avatar2_activities');
@@ -199,7 +199,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     // The first Awatar meditates: the character may not, nor the second.
     assert.equal((await meditate(60, true)).status, 201);
     refused(await meditate(60), 'busy', texts.cultivationTaken[0]);
-    assert.equal(texts.cultivationTaken[0], 'Kultywację robi już Awatar Systemu. Naraz medytuje tylko jeden.');
+    assert.equal(texts.cultivationTaken[0], 'Awatar Systemu już medytuje. Naraz może trwać tylko jedna Kultywacja.');
     refused(await meditate(60, 2), 'busy', texts.cultivationTaken[0]);
     // The character is free for everything else meanwhile.
     assert.equal((await as('POST', '/api/hunts', { areaId: 'windfalls-edge', minutes: 30 })).status, 201);

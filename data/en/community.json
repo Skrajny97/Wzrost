@@ -32,7 +32,7 @@
         "title": "Friendly duels",
         "how": [
           "Challenge a friend with the “Duel” button by their name. The challenge waits {hours} h for an answer.",
-          "Once your friend accepts, the fight takes place at once and goes as at the Arena. You both fight with your characters as they are right now: with their stats, gear and skills.",
+          "Once your friend accepts, the fight takes place at once and goes as at the Arena. You both fight with your characters' current stats, gear and skills.",
           "It is a fight for fun: you gain nothing and lose nothing. There are no rewards, and your Arena rating does not change.",
           "You can watch the duels you fought for {days} more days."
         ],

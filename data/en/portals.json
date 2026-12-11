@@ -43,7 +43,7 @@
     },
     "page": {
       "group": "A few stages at once",
-      "about": "With ×5 and ×10 you fight for that many next stages at once, and with Max until the first defeat or up to the stage equal to your character's level. Each fight counts as a single one, and you get one report for the whole series.",
+      "about": "With ×5 and ×10 you fight for that many next stages at once, and with Max for all the next ones, up to the stage equal to your character's level. A series stops at the first defeat. Each fight counts as a single one, and you get one report for the whole series.",
       "lastFight": "Last fight: stage {stage}"
     },
     "texts": {

@@ -72,7 +72,7 @@ export function openChangePassword() {
   const next = passwordField('password-new', t('Nowe hasło'), 'new-password', passwordHint());
   openSheet(
     h('h2', { class: 'sheet-title', text: t('Zmień hasło') }),
-    h('p', { class: 'sheet-text', text: t('Po zmianie hasła inne telefony i komputery zostaną wylogowane. To urządzenie zostanie zalogowane.') }),
+    h('p', { class: 'sheet-text', text: t('Po zmianie hasła inne telefony i komputery zostaną wylogowane. To urządzenie pozostanie zalogowane.') }),
     sheetForm([current.element, next.element], {
       label: t('Zmień hasło'),
       busy: t('Zmieniam…'),

@@ -13,14 +13,14 @@
     "spring": { "name": "Spring", "text": "The spring heals every fighter by {heal}% of max HP." },
     "altar": { "name": "Altar", "text": "A choice of one of three blessings." },
     "merchant": { "name": "Merchant", "text": "The System merchant sells healing and a choice of blessings for gold." },
-    "guardian": { "name": "Guardian", "text": "The level's guardian. Win to gain an Artifact and a choice of blessings." }
+    "guardian": { "name": "Guardian", "text": "The level's guardian. Win to gain an Artifact, and a choice of blessings before the next level." }
   },
   "blessings": {
     "might": { "name": "System's Might", "text": "The character deals 15% more damage." },
     "stone-skin": { "name": "Stone Skin", "text": "The character's armour grows by 15%." },
     "keen-eye": { "name": "Keen Eye", "text": "The character's chance of a critical hit grows by 8 percentage points." },
     "breath": { "name": "Breath of the Labyrinth", "text": "After every won fight, every fighter still standing regains 10% of max HP." },
-    "first-blood": { "name": "First Blood", "text": "The character's first blow that lands in each fight is critical." },
+    "first-blood": { "name": "First Blood", "text": "In every fight, the character's first blow that lands is critical." },
     "vigour": { "name": "Vigour", "text": "The character's max HP grows by 20%." },
     "shoulder": { "name": "Shoulder to Shoulder", "text": "Companions deal 20% more damage." },
     "ward": { "name": "System Ward", "text": "At the start of every fight the character has a ward of 12% of max HP." },
@@ -35,7 +35,7 @@
     "eliteStart": ["The chamber falls silent. Labyrinth elite: {enemies}.", "The flagstones tremble. Labyrinth elite: {enemies}."],
     "guardianStart": ["The level's guardian steps out of the dark: {enemies}.", "The whole level goes quiet. The guardian comes: {enemies}."],
     "won": ["Chamber conquered."],
-    "lost": ["The chamber was not conquered. The Labyrinth ends for today."],
+    "lost": ["The chamber was not conquered."],
     "defeat": ["The System leads {target} out of the Labyrinth.", "Fight lost. The System leads {target} out of the Labyrinth."],
     "shards": ["Core Shards: +{shards}."],
     "gold": ["+{gold} gold."],

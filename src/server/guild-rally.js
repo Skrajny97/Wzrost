@@ -6,13 +6,15 @@
 // member's phone gets a notification (rallyNotices, from the minute's cron
 // in push.js) and the Kronika writes its line in the guild's chat
 // (announceRallies, the cron, or the first look after the start, whichever
-// comes first). For its hour the members' attacks on the Bestia and on the
-// Wyprawa's strażnik hit harder (guild-strike.js), and the card shows who
-// came: who attacked in that hour. Who misses it loses nothing, as the
-// attacks stay for the rest of the day. A rally not started yet can be
-// called off by the leader or a deputy. Each save holds only while the one
-// who asks still leads the guild (atomic.js); the day's one rally is kept
-// by the table's unique key, so of two taps at once one sets it.
+// comes first). For its hour the members' attacks on the Bestia, on the
+// Wyprawa's strażnik and on the Podbój's guardians hit harder
+// (guild-strike.js, conquest.js), and the card shows who came: who attacked
+// in that hour, a Podbój duel with an echo too. Who misses it loses
+// nothing, as the attacks stay for the rest of the day. A rally not started
+// yet can be called off by the leader or a deputy. Each save holds only
+// while the one who asks still leads the guild (atomic.js); the day's one
+// rally is kept by the table's unique key, so of two taps at once one sets
+// it.
 
 import { isUnlocked, rallyDay, rallySlots, rallyStartAllowed, rallyState } from '../engine/index.js';
 import { assertion, atomically, raced } from './atomic.js';
@@ -46,8 +48,8 @@ export async function rallyOn(db, guildId, now) {
   return Boolean(row);
 }
 
-// Who came to a rally: who of the guild attacked its Bestia or the
-// Wyprawa's strażnik during it, in the order they first did.
+// Who came to a rally: who of the guild attacked its Bestia, the Wyprawa's
+// strażnik or in the Podbój during it, in the order they first did.
 async function cameTo(db, rally) {
   const { results } = await db
     .prepare(
@@ -58,10 +60,12 @@ async function cameTo(db, rally) {
          SELECT h.character_id, h.created_at FROM guild_expedition_hits h
          JOIN guild_expedition_guardians g ON g.id = h.guardian_id JOIN guild_expeditions e ON e.id = g.expedition_id
          WHERE e.guild_id = ? AND h.created_at >= ? AND h.created_at < ?
+         UNION ALL
+         SELECT a.character_id, a.at FROM conquest_attacks a WHERE a.guild_id = ? AND a.at >= ? AND a.at < ?
        ) x JOIN characters c ON c.id = x.character_id AND c.created_at <= x.created_at
        GROUP BY x.character_id ORDER BY first, c.name`,
     )
-    .bind(rally.guild_id, rally.starts_at, rally.ends_at, rally.guild_id, rally.starts_at, rally.ends_at)
+    .bind(rally.guild_id, rally.starts_at, rally.ends_at, rally.guild_id, rally.starts_at, rally.ends_at, rally.guild_id, rally.starts_at, rally.ends_at)
     .all();
   return results.map((one) => one.name);
 }

@@ -165,7 +165,7 @@ describe('a strong room asks before the party goes in (26.11.2026)', () => {
     const screen = await board();
     await tapEnter(screen, 1);
     const asked = sheetText();
-    for (const words of [ASK, 'To silna komnata: stwory są tu kilka razy mocniejsze niż zwykle, a porażka kończy dzisiejszy Labirynt.', 'Wejdź', 'Wybierz inną']) assert.ok(asked.includes(words), `${words}: ${asked}`);
+    for (const words of [ASK, 'To silna komnata: stwory są tu kilka razy mocniejsze niż zwykle, a po porażce System wyprowadzi Twoją drużynę z Labiryntu.', 'Wejdź', 'Wybierz inną']) assert.ok(asked.includes(words), `${words}: ${asked}`);
     assert.equal(entered().length, 0, 'not in yet');
     buttons(dialog, 'Wybierz inną')[0].click();
     await settled();

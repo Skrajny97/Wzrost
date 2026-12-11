@@ -3384,6 +3384,36 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Przegląd tekstów gry (#232; 11.12.2026, od 0.7.14)
+
+Autor 10.12.2026: „Ostatnim zadaniem po tych co masz zlecone, jak już przestanę też dodawać kolejne - przegląd wszystkich tekstów i opisów w grze, w tym "Jak to działa?" i innych tego typu w celu poprawienia tych napisanych nienaturalnie lub niezrozumiale albo niepoprawnych już po aktualizacjach.”
+
+1. **Zakres.** Przejrzane są wszystkie teksty gry po polsku i po angielsku: dane w `data/` (stwory, zdarzenia, regiony, Osada, profesje, przedmioty, materiały, karty, osiągnięcia, zadania, budynki, Obóz, gildie, Labirynt, Portale, Wieże), komunikaty serwera (`src/server/`), ekrany klienta (`src/client/`) i każde „Jak to działa?”. Poprawione są zdania nienaturalne, niejasne i takie, które po aktualizacjach mówiły nieprawdę. Każda polska poprawka ma od razu angielską, a błędy angielskie są poprawione także tam, gdzie polski tekst był dobry.
+2. **Czego przegląd nie zmienia.**
+   - Tekstów autora (zapisanych w tym pliku jako jego słowa) i jego wyborów słów, np. „nieparzysta ilość” w wojnie gildii albo „regionów” w zadaniach. Nieaktualny tekst autora idzie do niego jako pytanie (pkt 7).
+   - Nagranych kwestii narratora: nowy tekst wymaga zatwierdzenia autora i nowego nagrania.
+   - Nazw przedmiotów, stworów i ciosów, także gdy nazwa ciosu obiecuje coś, czego cios nie robi (np. „Kamieniejące spojrzenie” bazyliszka nie ogłusza).
+   - Napisów, po których narzędzia znajdują przyciski, np. „Wyzeruj ścieżkę”.
+3. **Poprawki gry.** Tam, gdzie opis mówił prawdę, a gra robiła co innego, poprawiona jest gra:
+   - Wyłom Burzyciela (`"target": "front"`) uderza we wroga z przodu, jak mówi opis. Silnik nie znał celu `front` i bił wroga, który padnie najszybciej, więc ogłuszenie „wroga za nim” często nie miało kogo trafić (`skillTarget` w `src/engine/combat.js`, test w `test/fifth-evolution.test.js`).
+   - Róg zbiórki liczy wśród tych, którzy przyszli, także ataki w Podboju, które Róg wzmacnia (`cameTo` w `src/server/guild-rally.js`). Jego teksty mówią o „strażnikach” Wyprawy i Podboju.
+   - Żyły w Górnictwie dają połowę złota z godziny wyprawy, jak mówi ich opis, także od 100. poziomu, gdzie wyprawa daje więcej złota (`rewards.huntGold` od 0.7.1, `veinGoldPerHour` w `src/engine/mining.js`): ×1,25 na 200. poziomie, ×1,5 od 300.
+   - Koło w Kasynie przy zbyt małej stawce podaje najmniejszą stawkę z listy stawek.
+4. **Te same sytuacje, te same słowa** w całej grze:
+   - brak sztuk: „Nie masz tylu sztuk: {name}.”; brak złota w Wymianie: „Nie masz tyle złota.”; cena: „Brakuje złota: potrzeba {price} zł.”;
+   - mikstury: „…od {level}. poziomu postaci albo gdy poznasz jej przepis w Alchemii.”, bo od 0.5.26 wystarcza przepis;
+   - liczba sztuk: „Wybierz od 1 do {count} szt.”;
+   - zajęta Kultywacja: „Twoja postać już medytuje. Naraz może trwać tylko jedna Kultywacja.”, tak samo przy obu Awatarach;
+   - zwroty do gracza wielką literą: „Twój”, „Wasze”.
+5. **Teksty nieaktualne po zmianach w grze**, m.in.:
+   - leśne kwestie raportu (początek walki, zwycięstwo, skrzynia, czas) są neutralne, bo pokazują się w każdej krainie, w Portalach, w Labiryncie i w Wieżach;
+   - Labirynt: przegrana kończy dzień dopiero po darmowym „Zacznij od nowa za darmo”, i teksty to mówią;
+   - Szybkie i Błyskawiczne polowanie: oba mają swoje limity, bez dawnego „trzy dziennie”;
+   - karty: zasady paczek i kart efektów; Osada: wyjaśnienia Bractw, Sali Prób i Kuźni; Bestia gildii: „Atak to jedna walka z pełnym HP i bez mikstur, a wynik widzisz od razu.”.
+6. **Po angielsku** formy Nawii mają „of Nav”, jak słownik gry (`data/en/glossary.json`), a cudzysłowy są drukarskie. Angielskie teksty, które polska poprawka zostawiła aktualne, mają nowe pieczątki w `data/en/sources.json`; `tools/i18n-check.mjs` nie zgłasza braków.
+7. **Do decyzji autora** (raport 0.7.14): tekst w Karczmie „Towarzysze idą z tobą na każdą wyprawę.” („Odpowiedzi autora 710 i 711”, pkt 3: skrócony tekst autora) nie jest już prawdą przy wyprawie z Przymierzem, na którą idą echa sprzymierzeńców, a nie towarzysze. Zostaje, dopóki autor nie poda nowego brzmienia. Nagrana kwestia narratora o zakładkach Społeczności (`data/tutorial.json`, `community-tabs`) pomija Sławę i mówi o zakładkach, a dziś to zwinięta lista; zmiana wymaga nowego tekstu i nagrania.
+8. Szlachcic w 4. historii towarzysza nazywał się Żelisław, jak kowal z Kuźni. Teraz to „Pan Racibor” (`companions.talks.stories`).
+
 ## Złote ikony zakładek (1648 D; 11.12.2026, od 0.7.13)
 
 Autor 10.12.2026: „te wszystkie ikony które są na dole też możemy w PixelLab wygenerować może i zrobić jakieś fajne stylowe? albo najlepiej nawet Ty wektorowo lepsze byś zrobił? nie wiem co by lepiej wyszło”, „jest więcej niż 5 ikon jak się wejdzie w każdą”, „a właściwie to w Postać tylko”. Z pięciu zestawów na makietach (1648 A–E) autor wybrał D: „Niech będzie D złoto, tylko z Rdzeniem takim jak jest w ekwipunku na karcie Postaci a nie takim złotym” (11.12.2026).

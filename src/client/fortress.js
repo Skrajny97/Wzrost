@@ -293,6 +293,6 @@ export function fortressPart(fortress, back) {
         back();
       }),
     }),
-    !fortress.ready && h('p', { class: 'system-hint', text: t('Przemiana ruszy, gdy Obóz i wszystkie jego budynki dojdą do najwyższego poziomu.') }),
+    !fortress.ready && h('p', { class: 'system-hint', text: t('Przemianę zaczniesz, gdy Obóz i wszystkie jego budynki dojdą do najwyższego poziomu.') }),
   );
 }

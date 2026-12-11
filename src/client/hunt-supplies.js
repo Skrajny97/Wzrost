@@ -399,7 +399,7 @@ function potionPicker(character, carried, use, onChange) {
     h('p', {
       class: 'muted',
       text: t(
-        'Każdego rodzaju najwyżej jedna na walkę, a Napar z kwiatu paproci jeden na wyprawę. Postać pije sama: leczenia poniżej progu, many, gdy zabraknie jej na umiejętność, Odtrutkę, gdy ją zatrują, {burn}a Napar, gdy padnie. Niewypite wrócą do plecaka.',
+        'Każdego rodzaju najwyżej jedna na walkę, a Napar z kwiatu paproci jeden na wyprawę. Postać pije sama: mikstury leczenia poniżej progu, many, gdy zabraknie jej na umiejętność, Odtrutkę, gdy ją zatrują, {burn}a Napar, gdy padnie. Niewypite wrócą do plecaka.',
         { burn: burnCure ? t('Wywar od oparzeń, gdy ją poparzy, ') : '' },
       ),
     }),

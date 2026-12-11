@@ -585,11 +585,11 @@ describe('potions through the API', () => {
       ['greater-healing', 45, false],
     ]);
     const early = await drink('speed');
-    assert.deepEqual([early.status, early.data.error.code, early.data.error.message], [409, 'potion_level', 'Tej mikstury użyjesz od 24. poziomu postaci albo z Alchemią na 24. poziomie.']);
+    assert.deepEqual([early.status, early.data.error.code, early.data.error.message], [409, 'potion_level', 'Tej mikstury użyjesz od 24. poziomu postaci albo gdy poznasz jej przepis w Alchemii.']);
     const away = await hunt({ potions: { 'greater-healing': 1 } });
     assert.deepEqual(
       [away.status, away.data.error.code, away.data.error.message],
-      [400, 'potion_level', 'Dużą miksturę leczenia zabierzesz na wyprawę od 45. poziomu postaci albo z Alchemią na 45. poziomie.'],
+      [400, 'potion_level', 'Dużą miksturę leczenia zabierzesz na wyprawę od 45. poziomu postaci albo gdy poznasz przepis w Alchemii.'],
     );
     // The one of the character's level is drunk with no Alchemia at all,
     // and brewing it still needs Alchemia at the potion's level.

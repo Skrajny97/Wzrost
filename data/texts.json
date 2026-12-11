@@ -2,19 +2,19 @@
   "fightStart": [
     "Przeciwnicy: {enemies}.",
     "Na drodze: {enemies}.",
-    "Z zarośli wychodzą: {enemies}.",
-    "Między drzewami czają się: {enemies}."
+    "Z ukrycia wychodzą: {enemies}.",
+    "W pobliżu czają się: {enemies}."
   ],
   "eliteStart": [
     "Powietrze gęstnieje. Lokalna elita: {enemies}.",
-    "Las milknie. Lokalna elita: {enemies}."
+    "Wszystko wokół milknie. Lokalna elita: {enemies}."
   ],
   "championStart": [
     "Ziemia drży pod ciężkimi krokami. Czempion tych stron: {enemies}.",
-    "Cały las cichnie i czeka. Wychodzi czempion: {enemies}."
+    "Cała okolica cichnie i czeka. Wychodzi czempion: {enemies}."
   ],
   "toughStart": [
-    "Głębiej w puszczy czeka wymagające spotkanie: {enemies}.",
+    "Dalej na szlaku czeka wymagające spotkanie: {enemies}.",
     "Ślady prowadzą do silniejszej grupy: {enemies}."
   ],
   "hit": [
@@ -42,7 +42,7 @@
   "kill": [
     "{target} pada.",
     "{target} nie wstaje.",
-    "{target} osuwa się na mech."
+    "{target} osuwa się bez sił."
   ],
   "skillHit": [
     "{actor} używa umiejętności {skill}. {target} traci {damage} HP.",
@@ -227,7 +227,7 @@
   "skillShieldRetort": ["Kto w nią uderzy, ten płonie, zwalnia albo traci ruch."],
   "undying": ["{actor}: {trait}. Śmierć odchodzi z niczym: zostaje 1 HP."],
   "fogMiss": ["{actor} chybia we mgle.", "Mgła zasłania cel: {actor} chybia."],
-  "thunderStun": ["Grzmot ogłusza {target}: traci najbliższy ruch.", "Piorun bije tuż obok: {target} traci najbliższy ruch."],
+  "thunderStun": ["Grzmot ogłusza: {target} traci najbliższy ruch.", "Piorun bije tuż obok: {target} traci najbliższy ruch."],
   "silenced": ["{target} milknie: w najbliższym ruchu nie użyje umiejętności."],
   "deathless": ["{actor} wstaje znowu z {amount} HP."],
   "shapeshift": ["{actor} zmienia postać: {form}."],
@@ -265,11 +265,11 @@
   "recover": ["Odpoczynek: +{hp} HP.", "Krótki oddech: +{hp} HP."],
   "companionDown": ["{name} pada bez sił i do końca wyprawy trzyma się z tyłu.", "{name} nie wstaje po ostatnim ciosie. Dalej idziesz bez wsparcia."],
   "findGold": ["W trawie leży sakiewka: {gold} złota.", "Znaleziono {gold} złota.", "Pod kamieniem błyszczą monety: {gold} złota."],
-  "findChest": ["Pod korzeniami stoi skrzynia skarbów. W środku: {item}.", "Między głazami ktoś ukrył okutą skrzynkę. W środku: {item}.", "W dziupli starego dębu tkwi kuferek. W środku: {item}."],
+  "findChest": ["Na uboczu stoi skrzynia skarbów. W środku: {item}.", "Między głazami ktoś ukrył okutą skrzynkę. W środku: {item}.", "W starej kryjówce tkwi kuferek. W środku: {item}."],
   "findResource": ["Zebrano: {resources}.", "Po drodze udało się zebrać: {resources}.", "Przydatny zapas: {resources}."],
   "gathered": ["Po drodze zebrano: {resources}.", "Przez całą drogę udało się nazbierać: {resources}."],
-  "findNothing": ["Okolica nie skrywa nic ciekawego.", "Ślady prowadzą donikąd.", "Pod korzeniami tylko mech i ziemia.", "Wśród powalonych pni nie ma nic cennego."],
-  "findTime": ["Wśród korzeni lśni odłamek czasu. Punkty Czasu: +{time}.", "W mchu tkwi drobny odłamek czasu. Punkty Czasu: +{time}."],
+  "findNothing": ["Okolica nie skrywa nic ciekawego.", "Ślady prowadzą donikąd.", "Tu nic nie ma, trzeba iść dalej.", "Poszukiwania nic nie dają."],
+  "findTime": ["Na ścieżce lśni odłamek czasu. Punkty Czasu: +{time}.", "W szczelinie tkwi drobny odłamek czasu. Punkty Czasu: +{time}."],
   "materials": ["Łup: {materials}."],
   "eliteChest": ["Tam, gdzie padła elita, stoi skrzynia. W środku: {item}."],
   "championChest": ["Przy pokonanym czempionie leży skrzynia. W środku: {item}."],

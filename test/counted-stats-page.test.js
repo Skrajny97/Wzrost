@@ -110,7 +110,7 @@ describe('Statystyki liczone jako inna on the page', () => {
   test('a form that counts nothing as another sees the stats as before', () => {
     const rows = statsScreen(character(false), ['intellect', 'strength']);
     assert.equal(rows.Intelekt.effect, 'Moc zaklęć i broni magicznej.');
-    assert.deepEqual(rows.Intelekt.detail, ['Intelekt nie zmienia dziś Twoich wartości bojowych.', 'klasa 0 · postać 0 · profesje 0 · ekwipunek 0']);
+    assert.deepEqual(rows.Intelekt.detail, ['Intelekt nie zmienia teraz Twoich wartości bojowych.', 'klasa 0 · postać 0 · profesje 0 · ekwipunek 0']);
     assert.deepEqual(rows.Siła.detail.slice(1), ['klasa 158 · postać 427 · profesje 65 · ekwipunek 309']);
   });
 

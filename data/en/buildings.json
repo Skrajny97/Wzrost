@@ -146,7 +146,7 @@
   "training-yard": {
     "name": "Training Yard",
     "description": "Packed earth, straw dummies and a rack of blunt weapons. The System generates a clone of you that trains in your place. Once a day it gives Class XP for training that runs on its own, even during an exploration. On top of that, every exploration gives more Class XP.",
-    "effect": { "text": "Training once a day for {value}, for at least {levelShare} of a class level, and {huntClassXp} more Class XP from explorations" }
+    "effect": { "text": "Training once a day for {value}, worth at least {levelShare} of a class level, and {huntClassXp} more Class XP from explorations" }
   },
   "armory": {
     "name": "Armoury",
@@ -156,7 +156,7 @@
   },
   "trophy-hall": {
     "name": "Trophy Hall",
-    "description": "Heads, hides and fangs on the walls of a long hall. Creature families known in the Bestiary give a damage bonus against them.",
+    "description": "Heads, hides and fangs on the walls of a long hall. Creature families fully known in the Bestiary give a damage bonus against them.",
     "effect": { "text": "Damage +{value} against creature families fully known in the Bestiary" }
   },
   "watchtower": {

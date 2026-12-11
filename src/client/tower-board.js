@@ -561,7 +561,7 @@ export function mountTowerBoard(container, { navigate, heading }) {
       h('p', { class: 'muted', text: topNote() }),
       h('p', { class: 'muted', text: t('Do Wież wchodzisz bez limitu.') }),
       howItWorks(
-        t('Wejście to jedna walka na pierwszym niezdobytym piętrze, z wynikiem od razu.'),
+        t('Wejście to jedna walka na pierwszym niezdobytym piętrze, a wynik widzisz od razu.'),
         t(
           'Postać walczy z pełnym HP, bez mikstur i bez ich bonusów. W czasie pracy w profesji wejść można, a w czasie wyprawy Wieże czekają na powrót postaci. Wygrana prowadzi piętro wyżej, a po przegranej czeka to samo piętro z tymi samymi stworami. Każde piętro ma stały skład, ten sam dla wszystkich: od 2 do 5 stworów z różnych krain. Piętro 1 ma poziom {first}, każde następne o jeden więcej, aż do {cap}, a z każdym piętrem System coraz mocniej wzmacnia stwory. Co {eliteEvery}. piętro czeka elita, co {championEvery}. czempion z obstawą, a co {bossEvery}. kilku czempionów naraz. Co {chestEvery}. piętro daje skrzynię Wieży, a czempion zostawia trofeum tylko za pierwszym zwycięstwem na swoim piętrze. Im wyżej, tym większa szansa na rzadsze przedmioty i materiały, a przedmioty mają Twój poziom. Wieża Przymierzy ma te same piętra, ale własny postęp, a stwory są w niej silniejsze z każdym walczącym po Twojej stronie. Otwartych pięter jest {open}, a z początkiem każdego miesiąca dochodzi {more} nowych.',
           {

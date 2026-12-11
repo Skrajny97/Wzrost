@@ -217,7 +217,7 @@
       "lead": "Minuty wypraw członków prowadzą gildię przez {stages} etapów. Na końcu każdego etapu drogę zagradza strażnik.",
       "how": [
         "Co tydzień, od poniedziałku od północy, gildia rusza na nową trasę przez krainę na średnim poziomie aktywnych członków, czyli tych, których konto było w grze w ostatnich {days} dniach.",
-        "Każda minuta wyprawy członka gildii przesuwa trasę, gdy odbierze on raport. Liczą się też Szybkie polowania i wyprawy z przymierzem.",
+        "Każda minuta wyprawy członka gildii przesuwa trasę, gdy odbierze on raport. Liczą się też Szybkie i Błyskawiczne polowania oraz wyprawy z przymierzem.",
         "Etap to {perMember} minut wypraw na każdego aktywnego członka gildii.",
         "Na końcu etapu czeka strażnik. Trasa stoi, aż gildia go pokona. Minuty zebrane w tym czasie czekają i przesuwają trasę zaraz po jego upadku.",
         "Strażnika atakuje każdy, kto w tym tygodniu dołożył minut: {attacks} razy dziennie, osobno od ataków na Bestię. Atak to jedna walka z pełnym HP i bez mikstur.",
@@ -296,7 +296,7 @@
       "rules": [
         "Bestia to czempion jednej z krain, na średnim poziomie członków gildii. Im więcej członków, tym więcej ma HP.",
         "Każda postać atakuje {attacks} razy dziennie. Nowe ataki przychodzą o północy.",
-        "Atak to jedna walka z pełnym HP i bez mikstur, z wynikiem od razu. Nie daje XP, złota ani łupów. Atakujesz także w trakcie wyprawy.",
+        "Atak to jedna walka z pełnym HP i bez mikstur, a wynik widzisz od razu. Nie daje XP, złota ani łupów. Atakujesz także w trakcie wyprawy.",
         "Bestia zostaje do niedzieli, do północy. W poniedziałek przychodzi nowa.",
         "Skrzynię Bestii dostaje każdy członek gildii, nawet jeśli nie atakował. Liczy się każdy, kto był w gildii, gdy przyszła bestia, albo dołączył, zanim padła. Gdy bestia padnie, w skrzyni czeka przedmiot klasy postaci na jej poziomie, materiały stworów z krainy bestii i zapasy: zioła, ryby, plony, potrawy albo mikstury.",
         "Gdy bestia przetrwa tydzień, w skrzyni są materiały i zapasy bez przedmiotu: tym więcej, im więcej paska zbiła gildia (od 25, 50 i 75%). Poniżej 25% skrzyni nie ma.",
@@ -352,7 +352,7 @@
       "warLost": "Wieczór ligi: przegrana z [{tag}] {guild}, walki {won}:{lost}.",
       "warDraw": "Wieczór ligi: remis z [{tag}] {guild}, walki {won}:{lost}.",
       "joined": "Nowy członek gildii: {name}.",
-      "rally": "Róg zbiórki! Do {until} ataki na Bestię i strażnika biją o {percent}% mocniej.",
+      "rally": "Róg zbiórki! Do {until} ataki na Bestię i strażników biją o {percent}% mocniej.",
       "heroes": "Bohaterowie tygodnia: {heroes}. Każde wyróżnienie to {timePoints} i pakiet kart.",
       "hero": "{title} – {name}",
       "banner": "Twoja gildia stawia sztandar w krainie: {lands}. Do niedzieli członkowie mają tam +{percent}% złota i materiałów ze stworów.",
@@ -388,11 +388,11 @@
     "aheadHours": 24,
     "texts": {
       "title": "Róg zbiórki",
-      "lead": "Lider albo zastępca wyznacza godzinę zbiórki. Przez godzinę ataki na Bestię i strażnika biją o {percent}% mocniej.",
+      "lead": "Lider albo zastępca wyznacza godzinę zbiórki. Przez godzinę ataki na Bestię i strażników biją o {percent}% mocniej.",
       "how": [
         "Lider albo zastępca wyznacza godzinę zbiórki: od razu albo o pełnej godzinie, najwyżej dobę naprzód. Gildia ma najwyżej jedną zbiórkę dziennie.",
         "Gdy zbiórka się zaczyna, każdy członek dostaje powiadomienie na telefon, a na czacie gildii pojawia się linijka Systemu.",
-        "Przez {minutes} minut ataki wszystkich członków na Bestię i strażnika Wyprawy biją o {percent}% mocniej. Karta pokazuje, kto przyszedł, czyli kto w tym czasie zaatakował.",
+        "Przez {minutes} minut ataki wszystkich członków na Bestię, strażnika Wyprawy i strażników w Podboju biją o {percent}% mocniej. Karta pokazuje, kto przyszedł, czyli kto w tym czasie zaatakował, także w Podboju.",
         "Kto nie zdąży, nic nie traci: ataki zostają mu na resztę dnia."
       ],
       "none": "Dziś nie ma zbiórki.",
@@ -401,7 +401,7 @@
       "plannedBy": "Zwołuje: {name}",
       "startsIn": "Zacznie się za {time}.",
       "on": "Zbiórka trwa do {hour}!",
-      "onBonus": "Ataki na Bestię i strażnika biją o {percent}% mocniej.",
+      "onBonus": "Ataki na Bestię i strażników biją o {percent}% mocniej.",
       "came": "Przyszli: {count}",
       "cameNone": "Nikt jeszcze nie przyszedł. Zaatakuj Bestię albo strażnika, a staniesz na liście.",
       "ended": "Dzisiejsza zbiórka: {from}–{to}",
@@ -417,7 +417,7 @@
       "cancelAsk": "Odwołać zbiórkę?",
       "canceled": "Zbiórka odwołana.",
       "pushTitle": "Róg zbiórki: {guild}",
-      "pushBody": "Zbiórka trwa do {hour}! Ataki na Bestię i strażnika biją o {percent}% mocniej.",
+      "pushBody": "Zbiórka trwa do {hour}! Ataki na Bestię i strażników biją o {percent}% mocniej.",
       "errors": {
         "locked": "Gildie odblokujesz na poziomie postaci {level}.",
         "noGuild": "Nie należysz do gildii.",
@@ -570,9 +570,9 @@
     "openHours": 48,
     "texts": {
       "title": "Prośby Gildii",
-      "intro": "Brakuje materiału, zioła, mikstury, minerału albo zwoju? Poproś gildię, a inni dadzą ze swoich zapasów.",
+      "intro": "Brakuje materiału, zioła, mikstury, minerału, zwoju albo towaru ze Spiżarni? Poproś gildię, a inni dadzą ze swoich zapasów.",
       "how": [
-        "Naraz wisi jedna Twoja prośba, do {most} sztuk jednego materiału, zioła, mikstury, minerału albo zwoju. Kolejną dodasz {wait} godzin po poprzedniej. Prośbę, na którą nikt nic jeszcze nie dał, wycofasz i od razu dodasz nową.",
+        "Naraz wisi jedna Twoja prośba, do {most} sztuk jednego materiału, zioła, mikstury, minerału, zwoju albo towaru ze Spiżarni. Kolejną dodasz {wait} godzin po poprzedniej. Prośbę, na którą nikt nic jeszcze nie dał, wycofasz i od razu dodasz nową.",
         "Prośba wisi, aż ktoś ją spełni, aż ją wycofasz albo przez {open} godzin. Dane sztuki trafiają od razu do Ciebie, z imieniem dającego, a za każdy dar podziękujesz jednym stuknięciem.",
         "Mikstury trafiają do plecaka, więc potrzebują w nim miejsca. O przedmioty i złoto prosić nie można. Encyklopedia nie zaliczy danych sztuk: liczy się tylko to, co postać sama zdobędzie albo wytworzy.",
         "Dawanie nie przynosi złota ani nagród Systemu. Liczy się do rankingu Dobroczyńcy tygodnia i do Prób Gildii. Postacie jednego konta nic sobie nie dają."
@@ -625,7 +625,7 @@
       "errors": {
         "locked": "Gildie odblokujesz na poziomie postaci {level}.",
         "noGuild": "Nie należysz do gildii.",
-        "invalidKind": "Poprosisz tylko o materiał, zioło albo miksturę.",
+        "invalidKind": "Poprosisz tylko o materiał, zioło, miksturę, minerał, zwój albo towar ze Spiżarni.",
         "invalidGoods": "Nie ma takiego towaru.",
         "invalidCount": "Poproś o 1 do {most} sztuk.",
         "open": "Twoja prośba wciąż wisi. Wycofaj ją, żeby poprosić o coś innego.",
@@ -942,7 +942,7 @@
       "how": [
         "Co tydzień gildie grają ligę, każda z każdą. Od poniedziałku co wieczór o {hour} Twoja gildia gra mecz z kolejną gildią, aż zagra z każdą. Gdy gildii jest nieparzysta ilość, w każdej rundzie jedna ma wolne, każda raz w tygodniu. Przy więcej niż 8 gildiach niektóre wieczory mają po dwa mecze.",
         "Mecz to walki 1v1 i 3v3: każdy członek Twojej gildii walczy z każdym członkiem gildii rywala, a każda trójka z każdą trójką rywala. Trójki losuje gra o północy, na cały dzień: kto dołączy w ciągu dnia, walczy tego wieczoru tylko w 1v1, a kto odejdzie, zostawia w trójce puste miejsce. Niepełna trójka walczy w mniejszym składzie. Walk 3v3 jest tyle, jakby obie gildie miały tyle trójek co większa: każda trójka, której brakuje mniejszej gildii, przegrywa walkowerem z każdą trójką rywala. Przykład: 6 trójek na 10 to 100 walk, z czego 60 się rozegra, a 40 mniejsza gildia odda walkowerem.",
-        "Walczą postacie takie, jakie są zapisane, jak na Arenie, bez towarzyszy.",
+        "Postacie walczą jak na Arenie, bez towarzyszy.",
         "Tabela liczy wygrane i przegrane walki z całego tygodnia, razem z walkowerami.",
         "W niedzielę o {hour} liga się kończy. 1. miejsce zgarnia {first} i {firstItems} w rzadkości czempiona do Skrzyni gildii, 2. miejsce {second} i {secondItems}, a 3. miejsce {third}. Nagroda za miejsce jest tylko wtedy, gdy w tabeli ktoś jest niżej.",
         "Za każdą wygraną walkę zgarniesz {gold} złota, a za wygrany mecz, w którym walczysz, {systemPoints}."
@@ -1030,7 +1030,7 @@
     "parts": { "beast": "Bestia", "expedition": "Wyprawa", "trials": "Próby", "requests": "Prośby", "exchange": "Wymiana", "war": "Wojna", "lands": "Krainy", "help": "Pomoc" },
     "own": "Twoje miejsce: {place}. z {count}.",
     "tap": "Stuknij w członka, by zobaczyć, skąd ma Sławę.",
-    "lead": "Tu widać, ile Sławy każdy członek wniósł do gildii i ile wpłacił do Siedziby. Każdy punkt Sławy daje też Znak Gildii, a najlepsi tygodnia zostają Bohaterami tygodnia.",
+    "lead": "Tu widać, ile Sławy każdy członek wniósł do gildii i ile wpłacił na Laboratorium. Każdy punkt Sławy daje też Znak Gildii, a najlepsi tygodnia zostają Bohaterami tygodnia.",
     "how": [
       "Bestia Gildii: {beastPercent} za każdy pełny 1% paska, który członek zbił, i {beastFell} za ostatni cios.",
       "Wyprawa Gildii: {perGuardian} za każdego pokonanego strażnika, a za siódmego {lastGuardian}. Punkty dzielą się według obrażeń zadanych strażnikowi.",
@@ -1039,7 +1039,7 @@
       "Wymiana: {perExchange} za każdą wziętą ofertę, najwyżej {exchangeCap} wymian w tygodniu.",
       "Pomoc przy budowach i pracy: {perHelp} za każdą pomoc, najwyżej {helpCap} pomocy w tygodniu.",
       "Członek dostaje tylko pełne punkty, więc Sława wszystkich członków razem bywa trochę mniejsza niż Sława gildii.",
-      "Wpłaty to złoto i surowce wpłacone do budynków Siedziby.",
+      "Wpłaty to złoto i zasoby wpłacone na technologie Laboratorium, a wcześniej na budynki Siedziby.",
       "„Ten tydzień” zaczyna się w poniedziałek o północy. „Od początku” liczy się od {since}."
     ],
     "howWar": "Liga wojen gildii: Sława za miejsce gildii w lidze tygodnia, po równo dla wszystkich, którzy walczyli w jej meczach.",
@@ -1097,7 +1097,7 @@
       "report": "Sztandar Twojej gildii w tej krainie: +{bonus}% złota i materiałów ze stworów.",
       "how": [
         "Każda minuta wyprawy liczy się dla krainy, w której była wyprawa, gdy członek odbierze raport. Na wyprawie z przymierzem liczą się minuty tego, kto wyruszył.",
-        "W poniedziałek o północy krainę dostaje gildia z najwięcej minut. Przy remisie wygrywa starsza gildia, a gdzie nikt nie był, sztandaru nie ma.",
+        "W poniedziałek o północy krainę dostaje gildia, która ma w niej najwięcej minut. Przy remisie wygrywa starsza gildia, a gdzie nikt nie był, sztandaru nie ma.",
         "Sztandar stoi cały tydzień, a skrót gildii widzą na karcie krainy wszyscy gracze.",
         "Za każdą krainę gildia zgarnia {fame} Sławy, a członkowie dzielą ją według swoich minut w tej krainie.",
         "Członkowie gildii ze sztandarem mają w tej krainie +{bonus}% złota i materiałów ze stworów. Od 250. poziomu klasy premia liczy się od połowy nagród."
@@ -1757,7 +1757,7 @@
       "how": [
         "Ziemie Niczyje mają dziewięć rodzajów terytoriów, każdy z innym łupem. Im więcej gildii gra, tym więcej kopii każdego rodzaju: jedna na każde rozpoczęte 5 gildii z co najmniej 3 członkami aktywnymi w ostatnich 7 dniach.",
         "Wolnego terytorium pilnuje strażnik Systemu. Każda gildia bije własny pasek jego HP, a terytorium bierze ta, która pierwsza go opróżni.",
-        "Każda postać ma 3 ataki Podboju dziennie, nowe o północy. Klasa dnia i podcięcia działają jak przy Bestii Gildii.",
+        "Każda postać ma 3 ataki Podboju dziennie, nowe o północy. Klasa dnia, Róg zbiórki i podcięcia działają jak przy Bestii Gildii.",
         "Cudzego terytorium bronią echa 3 członków gildii, która nim włada. Wygrany pojedynek z echem (walka jak na Arenie) łamie to echo. Gdy Twoja gildia złamie wszystkie trzy, terytorium przechodzi na nią.",
         "Po zmianie właściciela terytorium ma godzinę ochrony Systemu.",
         "Gildia ma najwyżej 3 terytoria, najwyżej jedno każdego rodzaju.",

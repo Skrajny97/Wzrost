@@ -312,7 +312,7 @@ function cleanOffer(raw, player) {
   const offer = emptyOffer();
   const gold = raw.gold ?? 0;
   if (!Number.isInteger(gold) || gold < 0) throw new ApiError(400, 'invalid_offer', 'Podaj złoto jako liczbę całkowitą.');
-  if (gold > player.row.gold) throw new ApiError(409, 'no_gold', 'Masz mniej złota.');
+  if (gold > player.row.gold) throw new ApiError(409, 'no_gold', 'Nie masz tyle złota.');
   offer.gold = gold;
   const ids = raw.items ?? [];
   if (!Array.isArray(ids) || ids.some((id) => !Number.isInteger(id)) || new Set(ids).size !== ids.length) throw new ApiError(400, 'invalid_offer', 'Nieprawidłowe przedmioty.');
@@ -341,7 +341,7 @@ function cleanOffer(raw, player) {
     for (const [id, count] of Object.entries(asked)) {
       const name = nameOf(id);
       if (!name || !Number.isInteger(count) || count < 0) throw new ApiError(400, 'invalid_offer', 'Nieprawidłowa oferta.');
-      if (count > (Object.hasOwn(have, id) ? have[id] : 0)) throw new ApiError(409, 'not_enough', `Masz mniej sztuk: ${name}.`);
+      if (count > (Object.hasOwn(have, id) ? have[id] : 0)) throw new ApiError(409, 'not_enough', `Nie masz tylu sztuk: ${name}.`);
       if (count > 0) offer[kind][id] = count;
     }
   }
@@ -362,7 +362,7 @@ async function cleanCards(raw, db, characterId) {
     if (given.length === 0) continue;
     const [held, busy] = await Promise.all([heldCards(db, characterId, kind, given.map(([id]) => id)), busyCards(db, characterId)]);
     for (const [id, count] of given) {
-      if (count > held.get(id).copies) throw new ApiError(409, 'not_enough', `Masz mniej sztuk: ${cardNames(kind, id).cardName}.`);
+      if (count > held.get(id).copies) throw new ApiError(409, 'not_enough', `Nie masz tylu sztuk: ${cardNames(kind, id).cardName}.`);
       if (busy[kind].has(id)) throw new ApiError(409, 'card_in_match', goodsWords().inMatch);
       cards[field][id] = count;
     }

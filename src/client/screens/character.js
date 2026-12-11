@@ -1345,7 +1345,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
         // on the blade, one at a time (potions.js); one above the
         // character's level whose recipe it does not know waits for either
         // (1272).
-        entry.usable === false && h('p', { class: 'region-warning', text: t('Tej mikstury użyjesz od {level}. poziomu postaci albo z Alchemią na {level}. poziomie.', { level: entry.level }) }),
+        entry.usable === false && h('p', { class: 'region-warning', text: t('Tej mikstury użyjesz od {level}. poziomu postaci albo gdy poznasz jej przepis w Alchemii.', { level: entry.level }) }),
         exploring && entry.usable !== false && h('p', { class: 'muted', text: t('Leczyć się można po powrocie z wyprawy.') }),
         drink,
         h('div', { class: 'herb-count' }, less, value, more, all),

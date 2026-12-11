@@ -518,7 +518,7 @@
               "start": "The Revenant falls upon you in your sleep: {enemies}."
             },
             "ask/food": {
-              "text": "The girl takes the food but does not eat it. She smiles sadly: “No one has given me anything in a long time.” She melts away like mist, leaving you with a strange peace in your heart (focus +10% for 2 fights)."
+              "text": "The girl takes the food but does not eat it. She smiles sadly: “No one has given me anything in a long time.” She melts away like mist, leaving you with a strange peace in your heart (focus: Intellect and Wisdom +10% for 2 fights)."
             },
             "ask/go": {
               "text": "You walk away briskly. The crying behind you turns into a giggle, then suddenly stops."
@@ -586,7 +586,7 @@
               "text": "The bride thanks you for the gift (−{cost} gold), and the groom, a blacksmith's son, gives you something from his forge in return: {item}."
             },
             "watch/greet": {
-              "text": "You step out of the bushes to a burst of laughter. You get a slice of wedding cake, a place by the fire and the blessing of the old matchmaker (focus +10% for 2 fights)."
+              "text": "You step out of the bushes to a burst of laughter. You get a slice of wedding cake, a place by the fire and the blessing of the old matchmaker (focus: Intellect and Wisdom +10% for 2 fights)."
             },
             "watch/cross": {
               "text": "You cross yourself with a flourish. The wedding guests look at you as if you were mad, and someone throws a gnawed bone your way."
@@ -865,7 +865,7 @@
           "name": "Ferryman",
           "outcomes": {
             "pay": {
-              "text": "The ferryman pushes off from the bank and on the way tells you what he has heard from travellers: “{area}. They say {creature} was seen there, and many a treasure with it.”",
+              "text": "The ferryman pushes off from the bank and on the way tells you what he has heard from travellers: “{area}. They say the {creature} was seen there, and many a treasure with it.”",
               "noRumorText": "The ferryman takes you across in silence. The water is calmer than it looked."
             },
             "swim": {
@@ -1029,7 +1029,7 @@
             },
             "lost": {
               "name": "Sparring lost",
-              "text": "The soldier puts you on the ground three times before you can blink. He helps you up and explains what you are doing wrong. The bump will last a long time, and the advice even longer (focus +10% for 2 fights)."
+              "text": "The soldier puts you on the ground three times before you can blink. He helps you up and explains what you are doing wrong. The bump will last a long time, and the advice even longer (focus: Intellect and Wisdom +10% for 2 fights)."
             }
           }
         },
@@ -1328,7 +1328,7 @@
           "name": "Bounty hunters",
           "outcomes": {
             "explain": {
-              "text": "The eldest compares the portrait with your face once more and curses under his breath: “Wrong nose. Forgive me.” To make amends he tells you what they are after themselves: “{area}. They say {creature} was seen there today. A catch like that pays better than you do.”",
+              "text": "The eldest compares the portrait with your face once more and curses under his breath: “Wrong nose. Forgive me.” To make amends he tells you what they are after themselves: “{area}. They say the {creature} was seen there today. They pay better for a catch like that than for you.”",
               "noRumorText": "The eldest compares the portrait with your face once more and finally waves his hand: “Wrong nose. Go your way.”"
             },
             "pay": {
@@ -1507,7 +1507,7 @@
         "ask": {
           "label": "Ask the way",
           "outcome": {
-            "text": "The merchant points a bony finger deep into the dunes: “{area}. Our drivers saw {creature} there. We steer clear of the place.” Before you can thank him, the caravan melts into the mist.",
+            "text": "The merchant points a bony finger deep into the dunes: “{area}. Our drivers saw the {creature} there. We steer clear of the place.” Before you can thank him, the caravan melts into the mist.",
             "noRumorText": "Without a word the merchant points the way with a bony finger. Before you can thank him, the caravan melts into the mist."
           }
         },

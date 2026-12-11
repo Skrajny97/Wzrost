@@ -41,12 +41,12 @@ export const copyShort = (copy) => (copy.goes ? t('echo pójdzie') : t('echo nie
 // partyFits), from the server's `range`.
 const spreadText = (range) =>
   range.high
-    ? t('Echo sprzymierzeńca idzie z Tobą, gdy wasze poziomy klasy różnią się najwyżej o {spread}, a gdy niższy z nich jest wyższy niż {above}, najwyżej o {high}. Kto odstanie bardziej, zostaje w przymierzu, ale jego echo nie idzie.', {
+    ? t('Echo sprzymierzeńca idzie z Tobą, gdy Wasze poziomy klasy różnią się najwyżej o {spread}, a gdy niższy z nich jest wyższy niż {above}, najwyżej o {high}. Kto odstanie bardziej, zostaje w przymierzu, ale jego echo nie idzie.', {
         spread: range.spread,
         above: range.high.above,
         high: range.high.spread,
       })
-    : t('Echo sprzymierzeńca idzie z Tobą, gdy wasze poziomy klasy różnią się najwyżej o {spread}. Kto odstanie bardziej, zostaje w przymierzu, ale jego echo nie idzie.', { spread: range.spread });
+    : t('Echo sprzymierzeńca idzie z Tobą, gdy Wasze poziomy klasy różnią się najwyżej o {spread}. Kto odstanie bardziej, zostaje w przymierzu, ale jego echo nie idzie.', { spread: range.spread });
 
 // The XP the copies take (1284 A), from the server's `copiesXp`; none since
 // 1.12.2026 (the author: „usuń z gry karę doświadczenia za grę w
@@ -101,8 +101,8 @@ export function partyCopies(party) {
 export function partyWent(answer) {
   return [
     answer.went?.length > 0 ? t('Wyruszasz z przymierzem: {names}.', { names: answer.went.join(', ') }) : t('Wyruszasz bez przymierza.'),
-    answer.left?.length === 1 && t('Echo postaci {name} nie poszło: wasze poziomy klasy za bardzo się różnią.', { name: answer.left[0] }),
-    answer.left?.length > 1 && t('Echa postaci {names} nie poszły: wasze poziomy klasy za bardzo się różnią.', { names: answer.left.join(', ') }),
+    answer.left?.length === 1 && t('Echo postaci {name} nie poszło: Wasze poziomy klasy za bardzo się różnią.', { name: answer.left[0] }),
+    answer.left?.length > 1 && t('Echa postaci {names} nie poszły: Wasze poziomy klasy za bardzo się różnią.', { names: answer.left.join(', ') }),
   ]
     .filter(Boolean)
     .join(' ');
@@ -165,7 +165,7 @@ export async function partyEchoes(load, { alone = false } = {}) {
       if (!party || party.members.length < 2) return [];
       const copies = partyCopies(party);
       if (copies.length > 0) return copies;
-      const sure = await askAlone(t('Wyprawa pójdzie bez ech przymierza: wasze poziomy klasy za bardzo się różnią. Wyruszyć mimo to?'), { details: stayingList(party) });
+      const sure = await askAlone(t('Wyprawa pójdzie bez ech przymierza: Wasze poziomy klasy za bardzo się różnią. Wyruszyć mimo to?'), { details: stayingList(party) });
       return sure === true ? [] : null;
     }
     if (!(state.character?.allies > 0)) return [];
@@ -179,7 +179,7 @@ export async function partyEchoes(load, { alone = false } = {}) {
 // character is in no Przymierze any more (src/server/parties.js, setOut);
 // null for any other refusal, which a trip alone would meet too.
 function refusedText(code) {
-  if (code === 'nobody_fits') return t('Wyprawa pójdzie bez ech przymierza: wasze poziomy klasy za bardzo się różnią. Wyruszyć mimo to?');
+  if (code === 'nobody_fits') return t('Wyprawa pójdzie bez ech przymierza: Wasze poziomy klasy za bardzo się różnią. Wyruszyć mimo to?');
   if (code === 'no_party') return t('Wyprawa pójdzie bez ech przymierza: nie jesteś już w przymierzu. Wyruszyć mimo to?');
   return null;
 }
@@ -403,7 +403,7 @@ export function mountParty(container) {
       // How it works (1286), folded under "Jak to działa?" (the author: "ten
       // taki długi tekst o Drużynie schowaj pod "Jak to działa?"") with the
       // first sentence in sight.
-      howItWorks(t('Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce, zaznacz „Z przymierzem” i naciśnij „Wyrusz”.'), howLines(view)),
+      howItWorks(t('Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a pole „Z przymierzem” zostaw zaznaczone.'), howLines(view)),
     );
   }
 

@@ -404,7 +404,7 @@ async function offeredStacks(db, channel, characterId, asked) {
     const view = stackView(stack);
     if (!view) throw new ApiError(400, 'bad_stacks', 'Nie ma takich materiałów.');
     const have = JSON.parse(row?.[STACK_COLUMNS[stack.kind]] ?? '{}');
-    if (!Object.hasOwn(have, stack.id) || have[stack.id] < stack.count) throw new ApiError(409, 'not_enough', `Masz mniej sztuk: ${view.name}.`);
+    if (!Object.hasOwn(have, stack.id) || have[stack.id] < stack.count) throw new ApiError(409, 'not_enough', `Nie masz tylu sztuk: ${view.name}.`);
   }
   return stacks;
 }

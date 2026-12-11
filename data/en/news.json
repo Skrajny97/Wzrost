@@ -2124,6 +2124,10 @@
     "0.7.13": {
       "title": "Version 0.7.13",
       "body": "- The tabs have new gold icons: on the bottom bar, in the Character tabs and in the computer menu.\n- The Core tab has the Core icon from the Character card."
+    },
+    "0.7.14": {
+      "title": "Version 0.7.14",
+      "body": "- Texts and descriptions across the game, including “How does it work?”, are fixed: unnatural or unclear sentences and those that were no longer true after updates. The fixes are in Polish and in English.\n- The Ravager's Breach strikes the foe in front, as its description says.\n- The Rally horn counts Conquest attacks among those who came.\n- From level 100, Mining veins give as much gold as their description promises: half the gold of an hour of exploring."
     }
   }
 }

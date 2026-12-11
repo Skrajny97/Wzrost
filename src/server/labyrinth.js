@@ -108,7 +108,7 @@ function todayOf(player, now) {
   } catch {
     stored = {};
   }
-  if (laterPeriod(stored?.day, day)) throw new ApiError(409, 'new_day', 'Labirynt właśnie zmienił się na nowy dzień. Spróbuj jeszcze raz.');
+  if (laterPeriod(stored?.day, day)) throw new ApiError(409, 'new_day', 'Labirynt właśnie zmienił się na nowy. Spróbuj jeszcze raz.');
   return storedState(player.row, day) ?? newLabyrinth({ day, charLevel: labyrinthCharLevel({ level: player.row.level, classLevel: player.row.class_level }), companions: companionsOf(player), seed: toHex(crypto.getRandomValues(new Uint8Array(16))) });
 }
 
@@ -288,8 +288,8 @@ export async function enterLabyrinth(context) {
   const target = targetOf(body, state);
   const map = labyrinthMap(state.day, state.level, content());
   const refusal = roomRefusal(state, map, target);
-  if (refusal === 'over') throw new ApiError(409, 'labyrinth_over', state.over === 'done' ? 'Labirynt na dziś zdobyty do końca. Nowy o północy.' : 'Labirynt na dziś się skończył. Nowy o północy.');
-  if (refusal === 'pending') throw new ApiError(409, 'choice_waiting', 'Najpierw wybierz, co dalej: błogosławieństwo albo kupiec czekają.');
+  if (refusal === 'over') throw new ApiError(409, 'labyrinth_over', state.over === 'done' ? 'Labirynt na dziś zdobyty do końca. Nowy o północy.' : 'Walka przegrana. Raz dziennie możesz zacząć Labirynt od nowa przyciskiem „Zacznij od nowa za darmo”. Nowy Labirynt o północy.');
+  if (refusal === 'pending') throw new ApiError(409, 'choice_waiting', 'Najpierw wybierz, co dalej: czeka błogosławieństwo albo kupiec.');
   if (refusal) throw new ApiError(409, 'unreachable_room', 'Do tej komnaty nie prowadzi droga z miejsca, w którym stoi drużyna.');
 
   const character = engineCharacter(row);
@@ -454,7 +454,9 @@ export async function enterLabyrinth(context) {
       spent,
       completion,
       artifact: artifact ? artifactView(artifact, content()) : null,
-      // A fight not won says first that the day's Labirynt is over.
+      // A fight not won says so first: the Labirynt stops there, to start
+      // again from its first level by the day's free restart
+      // (resetLabyrinthDay) or anew at midnight.
       lines: hunt && !hunt.labyrinth.won ? [hunt.labyrinth.text, ...lines] : lines,
       reportId: saved,
       over: next.over,
@@ -512,7 +514,7 @@ export async function labyrinthMerchant(context) {
   const next = buyAtMerchant(state, body.buy, content());
   if (!next) throw new ApiError(409, 'not_for_sale', 'Tego kupiec już nie sprzedaje.');
   const price = merchantPrices(state.charLevel, content(), row.class_level)[body.buy];
-  if (row.gold < price) throw new ApiError(409, 'no_gold', t('Brakuje złota: potrzeba {price}.', { price }));
+  if (row.gold < price) throw new ApiError(409, 'no_gold', t('Brakuje złota: potrzeba {price} zł.', { price }));
   await atomically(db, [
     sameVersion(db, row),
     db.prepare('UPDATE characters SET gold = gold - ?, labyrinth = ?, version = version + 1 WHERE id = ? AND gold >= ?').bind(price, JSON.stringify(next), row.id, price),

@@ -16,7 +16,7 @@ const page = narratorPage();
 const { party: partyData } = JSON.parse(readFileSync(new URL('../data/community.json', import.meta.url), 'utf8'));
 const member = (id, name, own, leader, copy) => ({ id, name, own, leader, status: 'free', classId: 'warrior', level: 30, classLevel: 30, ...(copy && { copy }) });
 const XP = 'XP, złoto i łupy z wyprawy dostajesz tylko Ty. Echa nic nie zdobywają i nic nie tracą, a każde zabiera część XP: w duecie 4,5%, w trio 9%.';
-const RANGE = 'Echo sprzymierzeńca idzie z Tobą, gdy wasze poziomy klasy różnią się najwyżej o 30, a gdy niższy z nich jest wyższy niż 100, najwyżej o 50. Kto odstanie bardziej, zostaje w przymierzu, ale jego echo nie idzie.';
+const RANGE = 'Echo sprzymierzeńca idzie z Tobą, gdy Wasze poziomy klasy różnią się najwyżej o 30, a gdy niższy z nich jest wyższy niż 100, najwyżej o 50. Kto odstanie bardziej, zostaje w przymierzu, ale jego echo nie idzie.';
 
 let state;
 let kept;
@@ -76,7 +76,7 @@ describe("the Drużyna's card of the new Drużyny", () => {
   test('a member reads how the copies go, what they cost and the range; the founder is marked; each copy says whether it goes', async () => {
     founding = false;
     const { lines, lead, marks, copies, buttons } = await card();
-    assert.equal(lead, 'Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce, zaznacz „Z przymierzem” i naciśnij „Wyrusz”.');
+    assert.equal(lead, 'Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a pole „Z przymierzem” zostaw zaznaczone.');
     assert.ok(lines.includes(XP), lines.join('\n'));
     assert.ok(lines.includes(RANGE), lines.join('\n'));
     assert.ok(!lines.some((line) => /lider/i.test(line)), lines.join('\n'));
@@ -90,7 +90,7 @@ describe("the Drużyna's card of the new Drużyny", () => {
   test('the founder reads the same, and has its buttons by each other member', async () => {
     founding = true;
     const { lines, lead, buttons } = await card();
-    assert.equal(lead, 'Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce, zaznacz „Z przymierzem” i naciśnij „Wyrusz”.');
+    assert.equal(lead, 'Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a pole „Z przymierzem” zostaw zaznaczone.');
     assert.ok(lines.includes(XP) && lines.includes(RANGE), lines.join('\n'));
     assert.equal(buttons.filter((one) => one === 'Usuń z przymierza').length, 2);
     assert.equal(buttons.filter((one) => one === 'Przekaż rolę założyciela').length, 2);

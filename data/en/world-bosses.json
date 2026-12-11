@@ -81,7 +81,7 @@
     },
     "wb-czarnobog": {
       "name": "Chernobog",
-      "description": "The god of darkness who rules the Sunless Land. Wherever he stands, every light goes out and the frost freezes the blood in your veins. He is the oldest and the most dangerous of the bosses.",
+      "description": "The god of darkness who rules the Sunless Land. Wherever he stands, every light goes out and the frost freezes the blood in your veins. He is the oldest and the most dangerous of the bosses of Nav.",
       "title": ["Chernobog Slayer", "Chernobog Slayer"],
       "attack": { "name": "Eternal Darkness", "silence": { "label": "in darkness" } }
     },
@@ -126,15 +126,15 @@
     "title": "World Boss",
     "lead": "Every {days} days a new boss appears in each band of levels. All the band's players fight the same creature.",
     "rules": [
-      "A band is 25 levels, counted by the higher of your levels: character or class. Each band has its own boss from the land of those levels.",
+      "A band is 25 levels, and yours is decided by the higher of your two levels: character or class. Each band has its own boss from the land of those levels.",
       "Your band is set at your first attack on the boss and stays for the boss's whole time, even if you level up.",
       "You have {attacks} attacks a day. They renew at midnight.",
-      "An attack is one fight of your character with your companions, at full HP and without potions, with the result at once. The boss fights at your level. An attack gives no XP, gold or loot, and works during an exploration too.",
+      "An attack is one fight of your character with your companions, at full HP and without potions, and you see the result at once. The boss fights at your level. An attack gives no XP, gold or loot, and works during an exploration too.",
       "The boss's HP depends on how many players of the band were in the game in the last week.",
       "When the boss falls, everyone who hit it gets a Boss Chest with gold, materials of the creatures of the boss's land, supplies (herbs, fish, crops, dishes or potions) and a chance at an item. The more damage you deal, the bigger the chest: what counts is your damage against your share of the boss's HP, not your place in the ranking.",
       "The top ten wear the boss's title until the next boss's time is up, and the last blow puts an item and extra gold in the chest.",
       "Each boss stays {days} days, until midnight of the last one. If it survives, it leaves, and the chests are half as big. A new one appears right after it.",
-      "You can open the chest from the boss's fall or from when it leaves, until the end of the next boss's time at the latest."
+      "You can open the chest once the boss falls or leaves, until the end of the next boss's time at the latest."
     ],
     "band": "Levels {min}–{max}",
     "bandOpen": "Levels from {min}",

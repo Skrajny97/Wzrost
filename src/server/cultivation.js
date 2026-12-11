@@ -82,7 +82,7 @@ function cultivationTaken({ activity, avatar }, now) {
   if (!avatar) {
     return ended
       ? new ApiError(409, 'claim_first', 'Postać skończyła Kultywację. Najpierw odbierz jej raport.')
-      : new ApiError(409, 'busy', 'Kultywację robi już postać. Naraz medytuje tylko jeden.');
+      : new ApiError(409, 'busy', 'Twoja postać już medytuje. Naraz może trwać tylko jedna Kultywacja.');
   }
   const texts = avatarTexts(avatar);
   return ended ? new ApiError(409, 'claim_first', texts.meditated[0]) : new ApiError(409, 'busy', texts.cultivationTaken[0]);

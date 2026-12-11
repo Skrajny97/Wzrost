@@ -24,7 +24,7 @@
         "The System Avatar has finished its Cultivation. Claim its report first."
       ],
       "cultivationTaken": [
-        "The System Avatar is already in Cultivation. Only one can meditate at a time."
+        "The System Avatar is already meditating. Only one Cultivation can run at a time."
       ],
       "pushCultivationTitle": [
         "System Avatar's Cultivation over"
@@ -53,7 +53,7 @@
           "The Second System Avatar has finished its Cultivation. Claim its report first."
         ],
         "cultivationTaken": [
-          "The Second System Avatar is already in Cultivation. Only one can meditate at a time."
+          "The Second System Avatar is already meditating. Only one Cultivation can run at a time."
         ],
         "pushCultivationTitle": [
           "Second System Avatar's Cultivation over"
@@ -289,7 +289,7 @@
     },
     "about": [
       "You choose the fish and the time of the fishing, from 10 minutes to 8 hours. With each Fishing level the System reveals new fish and lets you catch several kinds at once.",
-      "Fish take no room in the bag: you keep them in the Pantry. Zbylut the innkeeper will buy them, and soon they will be useful in Cooking too."
+      "Fish take no room in the bag: you keep them in the Pantry. Zbylut the innkeeper will buy them, and they are also used in Cooking and Alchemy."
     ],
     "texts": {
       "report": [
@@ -333,7 +333,7 @@
     },
     "about": [
       "You tap a plot and choose what will grow on it: each plot can have a different crop. Then you choose how long to farm, from 10 minutes to 8 hours. The time is shared evenly among the sown plots.",
-      "With each Farming level the System reveals new crops and gives more plots. The harvest goes to the Pantry: Zbylut the innkeeper buys it, and soon it will be useful in Cooking."
+      "With each Farming level the System reveals new crops and gives more plots. The harvest goes to the Pantry: Zbylut the innkeeper buys it, and it is also used in Cooking and Alchemy."
     ],
     "texts": {
       "report": [
@@ -345,7 +345,7 @@
         "Harvested: {crops}."
       ],
       "lucky": [
-        "A bumper crop, besides: {crops}."
+        "Bumper crop, extra: {crops}."
       ],
       "mastery": [
         "Each crop harvested has a {chance}% chance of one more."
@@ -821,7 +821,7 @@
       },
       "items": {
         "title": "Forging",
-        "kicker": "Crafting · at the end of the order",
+        "kicker": "Crafting · at the end of the crafting",
         "text": "Tap “Strike!” while the hammer is in the green field. Each hit: +1 pp chance of a higher rarity, three hits: +4.",
         "button": "Strike!",
         "bonus": "+{value} pp chance of a higher rarity"

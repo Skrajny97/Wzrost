@@ -265,7 +265,7 @@
     "description": "Ubita ziemia, słomiane kukły i stojak z tępą bronią. System generuje Twojego klona, który trenuje za Ciebie. Raz dziennie daje XP klasy za trening, który odbywa się niezależnie, także w czasie wyprawy. Do tego każda wyprawa daje więcej XP klasy.",
     "maxLevel": 10,
     "fortress": true,
-    "effect": { "kind": "training", "perLevel": 1, "unit": "hours", "share": 0.25, "levelShare": 0.01, "huntClassXp": 0.01, "text": "Trening raz dziennie przez {value}, za co najmniej {levelShare} poziomu klasy, i o {huntClassXp} więcej XP klasy z wypraw" },
+    "effect": { "kind": "training", "perLevel": 1, "unit": "hours", "share": 0.25, "levelShare": 0.01, "huntClassXp": 0.01, "text": "Trening raz dziennie przez {value}, wart co najmniej {levelShare} poziomu klasy, i o {huntClassXp} więcej XP klasy z wypraw" },
     "costs": [
       { "resource": "gold", "base": 8000, "growth": 1.15 },
       { "resource": "wood", "base": 3000, "growth": 1.15 },
@@ -294,7 +294,7 @@
   {
     "id": "trophy-hall",
     "name": "Sala trofeów",
-    "description": "Łby, skóry i kły na ścianach długiej sali. Rodziny stworów poznane w Bestiariuszu dają premię do obrażeń przeciw nim.",
+    "description": "Łby, skóry i kły na ścianach długiej sali. Rodziny stworów poznane w całości w Bestiariuszu dają premię do obrażeń przeciw nim.",
     "maxLevel": 10,
     "fortress": true,
     "effect": { "kind": "trophyHall", "perLevel": 0.005, "unit": "percent", "text": "Obrażenia +{value} przeciw rodzinom stworów poznanym w całości w Bestiariuszu" },

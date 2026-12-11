@@ -102,7 +102,7 @@ export async function absorbArtifact(context) {
   const core = coreOf(row);
   const sockets = content().labyrinth.core.sizes.find((size) => size.id === artifact.size)?.sockets ?? 1;
   if (freeSockets(core, row.level, content()) < sockets) {
-    throw new ApiError(409, 'no_sockets', `Ten Artefakt potrzebuje wolnych gniazd: ${sockets}. Rozpuść inny albo zdobądź kolejne gniazda poziomami postaci.`);
+    throw new ApiError(409, 'no_sockets', `Ten Artefakt potrzebuje wolnych gniazd: ${sockets}. Rozpuść inny albo zdobądź kolejne gniazda na wyższych poziomach postaci.`);
   }
   const next = { ...core, absorbed: [...core.absorbed, artifact] };
   return saved(context, session, player, [

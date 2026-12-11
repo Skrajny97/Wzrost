@@ -9,7 +9,7 @@
         "timePoints": 30,
         "systemPoints": 5,
         "item": false,
-        "text": "Skrzynia dziennych zadań dostarcza +30 Punktów Czasu i +5 Punktów Systemu."
+        "text": "Skrzynia dziennych zadań daje +30 Punktów Czasu i +5 Punktów Systemu."
       },
       "rerolled": "Dzisiejsze zadania są już przelosowane.",
       "rerollWhen": "raz na dzień"
@@ -21,7 +21,7 @@
         "timePoints": 180,
         "systemPoints": 30,
         "item": true,
-        "text": "Skrzynia tygodniowych zadań dostarcza losowy przedmiot, +180 Punktów Czasu i +30 Punktów Systemu."
+        "text": "Skrzynia tygodniowych zadań daje losowy przedmiot, +180 Punktów Czasu i +30 Punktów Systemu."
       },
       "targetFactor": 2,
       "rewardFactor": 1.5,
@@ -38,7 +38,7 @@
         "systemPoints": 100,
         "item": false,
         "gold": { "base": 2000, "perLevel": 400 },
-        "text": "Skrzynia miesięcznych zadań dostarcza złoto zależne od poziomu, +480 Punktów Czasu i +100 Punktów Systemu."
+        "text": "Skrzynia miesięcznych zadań daje złoto zależne od poziomu, +480 Punktów Czasu i +100 Punktów Systemu."
       },
       "targetFactor": 4,
       "rewardFactor": 2,

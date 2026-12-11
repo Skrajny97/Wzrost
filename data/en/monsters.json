@@ -3045,7 +3045,7 @@
       "Acorn Weevils"
     ],
     "attack": {
-      "name": "Boring Snout"
+      "name": "Drilling Snout"
     }
   },
   "oak-gall": {
@@ -3078,7 +3078,7 @@
       "Giant Octopuses"
     ],
     "attack": {
-      "name": "Tentacles' Grip"
+      "name": "Tentacle Grip"
     }
   },
   "processionary": {
@@ -3511,7 +3511,7 @@
       "Tsar Maidens"
     ],
     "attack": {
-      "name": "Broad Sword"
+      "name": "Broadsword"
     }
   },
   "water-of-life": {
@@ -3845,7 +3845,7 @@
       "Rainbows"
     ],
     "attack": {
-      "name": "Bites of Two Heads"
+      "name": "Two-Headed Bite"
     }
   },
   "svetovit": {

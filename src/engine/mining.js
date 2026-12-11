@@ -10,6 +10,7 @@
 // character's level (532 A: half). Minerals take no room in the bag, as
 // materials do, and the scrapper buys them (533 A).
 
+import { classLevelFactor } from './combatant.js';
 import { countList, luckyPieces, masteryChance, professionLevelLines, professionProgress } from './professions.js';
 import { countEvents, createRng } from './rng.js';
 import { say } from './text.js';
@@ -70,13 +71,16 @@ export function explorationGold(level, content) {
   return (lastGold * level) / lastLevel;
 }
 
-// The gold of the veins in an hour of digging at a character level.
+// The gold of the veins in an hour of digging at a character level: their
+// share of what an hour of exploring gives, with the more gold an
+// exploration gives from level 100 on (rewards.huntGold, 0.7.1), so they
+// give the share their description promises at every level (#232).
 /**
  * @param {number} level
  * @param {Content} content
  * @returns {number}
  */
-export const veinGoldPerHour = (level, content) => content.mining.veins.share * explorationGold(level, content);
+export const veinGoldPerHour = (level, content) => content.mining.veins.share * explorationGold(level, content) * classLevelFactor(level, content.balance.rewards.huntGold);
 
 // What a digging finds, from the seed: of each mineral known its expected
 // count ± the spread, made whole, and at least one piece of the commonest,

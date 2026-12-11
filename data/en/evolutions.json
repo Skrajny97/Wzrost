@@ -54,7 +54,7 @@
       "name": "Ice Lord",
       "trait": {
         "name": "Winter's Breath",
-        "text": "Chilled enemies deal 10% less damage, and it takes 15% less damage from frost."
+        "text": "Chilled enemies deal 10% less damage, and the character takes 15% less damage from frost."
       }
     },
     "arcanist": {
@@ -68,7 +68,7 @@
       "name": "Healer",
       "trait": {
         "name": "Caretaker",
-        "text": "Healing is 20% stronger and removes one harmful effect, such as Poison. The effect is removed by the heal at the moment a healing skill is used."
+        "text": "Healing is 20% stronger and removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used."
       }
     },
     "inquisitor": {
@@ -96,7 +96,7 @@
       "name": "Poisoner",
       "trait": {
         "name": "Toxins",
-        "text": "Poison deals 25% more and lasts a turn longer, and it takes 20% less damage from poison."
+        "text": "Poison deals 25% more and lasts a turn longer, and the character takes 20% less damage from poison."
       }
     },
     "night-dancer": {
@@ -174,7 +174,7 @@
       "description": "Where they tread, the ground freezes. Enemies slow down before they can strike.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 20% less damage, it takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight."
+        "text": "Chilled enemies deal 20% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight."
       }
     },
     "druid": {
@@ -192,7 +192,7 @@
       "description": "Their touch closes wounds faster than the enemy can deal them.",
       "trait": {
         "name": "Grace",
-        "text": "Healing is 35% stronger and removes all harmful effects. The effects are removed by the heal at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
+        "text": "Healing is 35% stronger and removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "grand-inquisitor": {
@@ -308,7 +308,7 @@
       "description": "Their kingdom is eternal winter. Enemies freeze before they can raise a weapon.",
       "trait": {
         "name": "Eternal Ice",
-        "text": "Chilled enemies deal 30% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. It takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
+        "text": "Chilled enemies deal 30% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. The character takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
         "params": {
           "freezeLabel": "frozen"
         }
@@ -421,7 +421,7 @@
       "description": "The lord of thunderbolts. When they draw the bow, the sky darkens and lightning leaps from enemy to enemy.",
       "trait": {
         "name": "Lord of the Storm",
-        "text": "Every arrow has a 35% chance to add 60% lightning damage, and the target then loses 20% speed. The bolt from the struck arrowhead leaps on to every next enemy in turn, each time 25% weaker."
+        "text": "Every arrow has a 35% chance to add 60% lightning damage, and the target then loses 20% speed. The bolt from an arrowhead that hits leaps on to each other enemy in turn, 25% weaker each time."
       }
     },
     "beast-lord": {
@@ -439,7 +439,7 @@
       "description": "The four elements obey them like children. Every spell strikes with what the enemy fears most.",
       "trait": {
         "name": "Primal Power",
-        "text": "Fire, frost, lightning and earth spells are 55% stronger, and their effects last 4 turns longer. A plain attack always takes the one of the four elements the target is weakest to."
+        "text": "Fire, frost, lightning and earth spells are 55% stronger, and their effects last 4 turns longer. A plain attack always strikes with whichever of the four elements the target is weakest to."
       }
     },
     "frost-god": {
@@ -448,7 +448,7 @@
       "description": "Eternal winter follows them step by step. Wherever they stand, the enemies’ breath freezes.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 40% less damage, and each of their turns is lost with a 35% chance. It takes 40% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
+        "text": "Chilled enemies deal 40% less damage, and each of their turns is lost with a 35% chance. The character takes 40% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
         "params": {
           "freezeLabel": "frozen"
         }
@@ -469,7 +469,7 @@
       "description": "The winged guardian of the party. Their light heals wounds before they can hurt.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield, of up to 30% of the healed one’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
+        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "heaven-avenger": {
@@ -478,7 +478,7 @@
       "description": "A light that burns evil. Spirits and demons flee from them before they raise their weapon.",
       "trait": {
         "name": "Fire of Heaven",
-        "text": "Sacred is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
+        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
       }
     },
     "seer": {
@@ -496,18 +496,18 @@
       "description": "They gather the souls of the fallen like ears of grain. With every soul their scythe cuts deeper.",
       "trait": {
         "name": "Harvest",
-        "text": "Critical hits deal 80% more, and after killing an enemy the character moves once more at once. A poisoned target takes 20% more. Every enemy killed is a soul gathered: each makes the character’s blows 15% stronger until the end of the fight, up to 75%."
+        "text": "Critical hits deal 80% more, and after killing an enemy the character moves again at once. A poisoned target takes 20% more. Every enemy killed is a soul gathered: each makes the character’s blows 15% stronger until the end of the fight, up to 75%."
       }
     },
     "navia-king": {
-      "name": "King of Navia",
-      "nameFemale": "Queen of Navia",
+      "name": "King of Nav",
+      "nameFemale": "Queen of Nav",
       "description": "The lord of the Slavic underworld. With every fight their undead army grows.",
       "trait": {
-        "name": "Lord of Navia",
-        "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 80% more and lasts 3 turns longer. Every enemy killed rises as a wraith of Navia and fights on the character’s side until the end of the fight, up to three at once.",
+        "name": "Lord of Nav",
+        "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 80% more and lasts 3 turns longer. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to three at once.",
         "params": {
-          "raiseName": "Wraith of Navia"
+          "raiseName": "Wraith of Nav"
         }
       }
     },
@@ -517,7 +517,7 @@
       "description": "Night itself. They vanish into the shadow and strike from it before anyone can turn around.",
       "trait": {
         "name": "Child of the Night",
-        "text": "+35% speed, and after a dodge the next blow is 160% stronger. Dodge grows by 10 pp. For the first two turns of the fight the character hides in the shadow and no one can hit it."
+        "text": "+35% speed, and after a dodge the next blow is 160% stronger. Dodge rises by 10 percentage points. For the first two turns of the fight the character hides in the shadow and no one can hit them."
       }
     },
     "unstoppable": {
@@ -561,7 +561,7 @@
       "description": "Blood of Perun’s blood. When they draw the bow, a storm begins over the battlefield.",
       "trait": {
         "name": "Blood of Perun",
-        "text": "Every arrow has a 45% chance to add 75% lightning damage, and the one struck then loses 50% of its speed. The lightning from the arrowhead leaps on to every next enemy in turn, 20% weaker each time, and takes 50% of each one’s speed."
+        "text": "Every arrow has a 45% chance to add 75% lightning damage, and the one struck then loses 50% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 50% of each one’s speed."
       }
     },
     "hunt-god": {
@@ -586,7 +586,7 @@
       "description": "Winter itself in human shape. Wherever it passes, everything alive freezes.",
       "trait": {
         "name": "Everlasting Winter",
-        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 40% chance. It takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow.",
+        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 40% chance. The character takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow.",
         "params": {
           "freezeLabel": "frozen"
         }
@@ -607,7 +607,7 @@
       "description": "The highest choir of angels comes down to earth. The white fire of six wings heals friends and burns enemies to the bone.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield, up to 40% of the healed one’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
+        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians."
       }
     },
     "heaven-sword": {
@@ -615,7 +615,7 @@
       "description": "The sword with which heaven deals out justice. When the sentence falls, shining knights come down from the sky.",
       "trait": {
         "name": "Holy Flame",
-        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of the blow’s damage each, and other enemies 15%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once."
+        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of the blow’s damage each turn, and other enemies 15%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once."
       }
     },
     "all-seeing": {
@@ -678,7 +678,7 @@
       "name": "Millstone",
       "style": "area",
       "description": "The Gladiator spins with their weapon like a millstone. Whoever stands within reach gets hit.",
-      "effect": "Attacks every enemy for {power%} damage, without a miss. When the target is a single enemy – it deals {single%}. Those hit lose {armorShred%} of their armour until the end of the fight."
+      "effect": "Attacks every enemy for {power%} damage, without a miss. When the target is a single enemy, it deals {single%}. Those hit lose {armorShred%} of their armour until the end of the fight."
     },
     "riposte": {
       "name": "Riposte",
@@ -714,7 +714,7 @@
       "name": "Arrow Storm",
       "style": "area",
       "description": "Arrows fall with a crackle, and the air smells of a storm.",
-      "effect": "A rain of charged arrows deals {power%} lightning damage to all enemies. When the target is a single enemy – {single%}. Every enemy hit may lose its next turn ({stunChance%} chance).",
+      "effect": "A rain of charged arrows deals {power%} lightning damage to all enemies. When the target is a single enemy, it deals {single%}. Every enemy hit may lose its next turn ({stunChance%} chance).",
       "params": {
         "stunLabel": "shocked"
       }
@@ -786,7 +786,7 @@
       "name": "Renewal",
       "style": "healing",
       "description": "The prayer does not end with a single word. Strength keeps returning long after it.",
-      "effect": "Once per fight, when HP falls below {below%}, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn."
+      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn."
     },
     "miracle": {
       "name": "Miracle",
@@ -915,7 +915,7 @@
       "name": "Thunder from the Sky",
       "style": "area",
       "description": "Arrows fall together with lightning. Whoever survives this rain will not have the use of their legs for a long while.",
-      "effect": "A rain of arrows and lightning deals {power%} lightning damage to all enemies. When the target is a single enemy, {single%}. Every enemy hit may lose its next turn ({stunChance%} chance).",
+      "effect": "A rain of arrows and lightning deals {power%} lightning damage to all enemies. When the target is a single enemy, it deals {single%}. Every enemy hit may lose its next turn ({stunChance%} chance).",
       "params": {
         "stunLabel": "shocked"
       }
@@ -990,7 +990,7 @@
       "name": "Great Renewal",
       "style": "healing",
       "description": "The Miracle Worker's prayer raises the whole party from its knees. Wounds keep healing long after it.",
-      "effect": "Once per fight, when HP falls below {below%}, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn."
+      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn."
     },
     "life-aura": {
       "name": "Aura of Life",
@@ -1208,7 +1208,7 @@
       "name": "Miraculous Healing",
       "style": "healing",
       "description": "The Saint raises their hands, and the party rises from its knees stronger than before the fight.",
-      "effect": "Once per fight, when HP falls below {below%}, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom, and removes harmful effects from it. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn."
+      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom, and removes harmful effects from it. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn."
     },
     "holy-light": {
       "name": "Holy Light",
@@ -1346,7 +1346,7 @@
       "name": "Ball Lightning",
       "style": "attack",
       "description": "A ball of lightning hangs over the battlefield. It crackles and keeps striking the strongest enemy.",
-      "effect": "For {turns|turn|turns|turns} a ball of lightning hangs over the battlefield. Every turn of the character it strikes the enemy with the most HP for {power%} lightning damage, and the one struck may lose its next turn ({stunChance%} chance).",
+      "effect": "For {turns|turn|turns|turns} a ball of lightning hangs over the battlefield. On each of the character’s turns it strikes the enemy with the most HP for {power%} lightning damage, and the one struck may lose its next turn ({stunChance%} chance).",
       "params": {
         "stunLabel": "shocked"
       }
@@ -1355,7 +1355,7 @@
       "name": "Pack Chief",
       "style": "attack",
       "description": "The white wolf comes running at the first whistle. Where it bites, blood flows for a long time.",
-      "effect": "Summons the white wolf for {turns|turn|turns|turns}. The wolf stands in front of the character with {hp%} of its max HP and takes the enemies’ blows. Every turn it bites a random enemy for {power%} damage, and the one bitten bleeds for {dotTicks|turn|turns|turns}, losing {dotPower%} of the bite’s damage each. While the wolf stands, its howl gives the whole party {howl%} more damage.",
+      "effect": "Summons the white wolf for {turns|turn|turns|turns}. The wolf stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn it bites a random enemy for {power%} damage, and the one bitten bleeds for {dotTicks|turn|turns|turns}, losing {dotPower%} of the bite’s damage each. While the wolf stands, its howl gives the whole party {howl%} more damage.",
       "params": {
         "summonName": "White wolf"
       }
@@ -1364,7 +1364,7 @@
       "name": "Call of the Bear",
       "style": "defence",
       "description": "A brown bear steps out of the thicket. It rises on its hind legs, and no one gets past.",
-      "effect": "Summons a brown bear for {turns|turn|turns|turns}. The bear stands in front of the character with {hp%} of its max HP and takes the enemies’ blows. Every turn it swipes the enemy in front for {power%} damage, and the one struck may lose its next turn ({stunChance%} chance).",
+      "effect": "Summons a brown bear for {turns|turn|turns|turns}. The bear stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn it swipes the enemy in front for {power%} damage, and the one struck may lose its next turn ({stunChance%} chance).",
       "params": {
         "summonName": "Brown bear",
         "stunLabel": "stunned"
@@ -1383,7 +1383,7 @@
       "name": "Elemental",
       "style": "attack",
       "description": "An elemental rises from fire, ice, lightning and stone. It always strikes with what the enemy cannot bear.",
-      "effect": "Summons an elemental for {turns|turn|turns|turns}. It stands in front of the character with HP equal to {hp%} of its max mana and takes the enemies’ blows. Every turn it strikes a random enemy for {power%} damage with the element that enemy is weakest to.",
+      "effect": "Summons an elemental for {turns|turn|turns|turns}. It stands in front of the character with HP equal to {hp%} of the character’s max mana and takes the enemies’ blows. Every turn it strikes a random enemy for {power%} damage with the element that enemy is weakest to.",
       "params": {
         "summonName": "Elemental"
       }
@@ -1410,7 +1410,7 @@
       "name": "Grove of Ages",
       "style": "defence",
       "description": "Two oaks older than human memory rise from the ground. In their shade wounds close by themselves.",
-      "effect": "Summons two Oaks of Ages at once for {turns|turn|turns|turns}. Each stands in front of the character with HP equal to {hp%} of its max mana and draws the enemies’ blows onto itself. Every turn each lashes a random enemy with its branches for {power%} damage and binds it with roots: the one struck slows by {root%}. While at least one stands, every turn the party heals by {partyHeal%.1} of max HP.",
+      "effect": "Summons two Oaks of Ages at once for {turns|turn|turns|turns}. Each stands in front of the character with HP equal to {hp%} of the character’s max mana and draws the enemies’ blows onto itself. Every turn each lashes a random enemy with its branches for {power%} damage and binds it with roots: the one struck slows by {root%}. While at least one stands, every turn the party heals by {partyHeal%.1} of max HP.",
       "params": {
         "pack": [
           {
@@ -1443,13 +1443,13 @@
       "name": "Divine Healing",
       "style": "healing",
       "description": "The Archangel spreads their arms, and light falls on the party like rain.",
-      "effect": "When HP falls below {below%}, heals the whole party by {heal%.1} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals each by {hot%} of max HP."
+      "effect": "When someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals each by {hot%} of max HP."
     },
     "wings-of-light": {
       "name": "Wings of Light",
       "style": "defence",
       "description": "Wings of pure light cover the party. Whoever strikes them gets burned.",
-      "effect": "For {turns|turn|turns|turns} the wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it burns with sacred for {retort%} of its blow’s damage."
+      "effect": "For {turns|turn|turns|turns} the wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it burns with sacred fire for {retort%} of its blow’s damage."
     },
     "day-of-wrath": {
       "name": "Day of Wrath",
@@ -1460,14 +1460,14 @@
     "pillar-of-light": {
       "name": "Pillar of Light",
       "style": "area",
-      "description": "A pillar of light so bright strikes from the sky that the enemies long see nothing but it.",
+      "description": "A pillar of light strikes from the sky, so bright that for a long time the enemies see nothing else.",
       "effect": "A pillar of light wounds all enemies for {power%} sacred damage, and a single enemy for {single%}. Those struck are blinded for {blindTurns|turn|turns|turns} and miss {blind%} of their blows."
     },
     "clairvoyance": {
       "name": "Clairvoyance",
       "style": "dodge",
       "description": "The Seer sees every blow before it falls. The party steps aside and answers.",
-      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, spells and blows that cannot be dodged too, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it."
+      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it."
     },
     "fate-reversal": {
       "name": "Reversal of Fate",
@@ -1482,7 +1482,7 @@
       "name": "Soul Harvest",
       "style": "attack",
       "description": "The scythe whistles once and gathers what has ripened. Whoever stood beside feels its chill.",
-      "effect": "A scythe blow dealing {power%} damage, always critical. It kills an enemy with less than {killBelow%} HP at once (except champions) and seeks such one first. The scythe also hits the enemy beside the target, for {cleave%} damage."
+      "effect": "A scythe blow dealing {power%} damage, always critical. It kills an enemy with less than {killBelow%} HP at once (except champions) and seeks such an enemy out first. The scythe also hits the enemy beside the target, for {cleave%} damage."
     },
     "scythe-dance": {
       "name": "Scythe Dance",
@@ -1491,18 +1491,18 @@
       "effect": "The scythe turns two circles: each hits every enemy for {power%} damage. Every enemy killed by this blow at once gives a soul and {killHeal%} of max HP."
     },
     "navia-legion": {
-      "name": "Legion of Navia",
+      "name": "Legion of Nav",
       "style": "poison",
       "description": "The ground cracks open, and out come knights who long ago forgot how to die.",
-      "effect": "For {turns|turn|turns|turns} two skeleton knights rise. Each stands in front of the character with {hp%} of its max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each.",
+      "effect": "For {turns|turn|turns|turns} two skeleton knights rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each.",
       "params": {
         "summonName": "Skeleton knight"
       }
     },
     "navia-mist": {
-      "name": "Mist of Navia",
+      "name": "Mist of Nav",
       "style": "area",
-      "description": "The green mist of the underworld creeps out of the ground. Whoever breathes it gives their life to the lord of Navia.",
+      "description": "The green mist of the underworld creeps out of the ground. Whoever breathes it gives their life to the lord of Nav.",
       "effect": "The green mist of the underworld: all enemies take {power%} poison damage and are poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each. The character heals by {drain%} of the damage dealt."
     },
     "eternal-night": {
@@ -1515,7 +1515,7 @@
       "name": "Shadow Strike",
       "style": "attack",
       "description": "The character melts into the shadow and emerges behind the victim. Before it turns, it is all over.",
-      "effect": "The character vanishes into the shadow and emerges behind the enemy with the least HP: a blow dealing {power%} damage, always critical. Until its next turn no one can hit it."
+      "effect": "The character vanishes into the shadow and emerges behind the enemy with the least HP: a blow dealing {power%} damage, always critical. Until their next turn no one can hit them."
     },
     "devastation": {
       "name": "Devastation",
@@ -1566,7 +1566,7 @@
       "name": "Constellation",
       "style": "area",
       "description": "A constellation lights up in the sky. Each of its stars looses an arrow along with the archer.",
-      "effect": "For {turns|turn|turns|turns} a constellation shines over the battlefield: every turn of the character its stars shoot every enemy for {power%} damage, without a miss."
+      "effect": "For {turns|turn|turns|turns} a constellation shines over the battlefield: on each of the character’s turns its stars shoot every enemy for {power%} damage, without a miss."
     },
     "perun-arrows": {
       "name": "Arrows of Perun",
@@ -1587,7 +1587,7 @@
       "name": "White Pack",
       "style": "attack",
       "description": "At the call of the God of the Hunt a whole pack of white wolves runs out of the forest. They run together, bite together and howl so that the party’s hearts swell.",
-      "effect": "Summons three white wolves for {turns|turn|turns|turns}. Each stands in front of the character with {hp%} of its max HP and takes the enemies’ blows. Every turn each bites a random enemy for {power%} damage, and the one bitten bleeds for {dotTicks|turn|turns|turns}, losing {dotPower%} of the bite’s damage each. While at least one wolf stands, the howl of the pack gives the whole party {howl%} more damage.",
+      "effect": "Summons three white wolves for {turns|turn|turns|turns}. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each bites a random enemy for {power%} damage, and the one bitten bleeds for {dotTicks|turn|turns|turns}, losing {dotPower%} of the bite’s damage each. While at least one wolf stands, the howl of the pack gives the whole party {howl%} more damage.",
       "params": {
         "summonName": "White wolf"
       }
@@ -1596,7 +1596,7 @@
       "name": "Call of the Aurochs",
       "style": "defence",
       "description": "An aurochs older than the oldest oaks steps out of the mist over the marsh. It lowers its horns, and no one gets past any more.",
-      "effect": "Summons an aurochs for {turns|turn|turns|turns}. The aurochs stands in front of the character with {hp%} of its max HP and takes the enemies’ blows. It charges the enemy in front at once for {charge%} damage and stuns it for its next turn, then every turn it gores the enemy in front for {power%} damage, and the one struck has a {stunChance%} chance to lose its next turn.",
+      "effect": "Summons an aurochs for {turns|turn|turns|turns}. The aurochs stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. It charges the enemy in front at once for {charge%} damage and stuns it for its next turn, then every turn it gores the enemy in front for {power%} damage, and the one struck has a {stunChance%} chance to lose its next turn.",
       "params": {
         "summonName": "Aurochs",
         "stunLabel": "stunned"
@@ -1615,7 +1615,7 @@
       "name": "Birth of the Sun",
       "style": "attack",
       "description": "The Demiurge raises a hand, and a new sun lights up over the battlefield. Its heat falls on the strongest enemy.",
-      "effect": "For {turns|turn|turns|turns} a sun blazes over the battlefield. Every turn of the character it strikes the enemy with the most HP for {power%} damage with the element that enemy is weakest to, and the one struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each."
+      "effect": "For {turns|turn|turns|turns} a sun blazes over the battlefield. On each of the character’s turns it strikes the enemy with the most HP for {power%} damage with the element that enemy is weakest to, and the one struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each."
     },
     "great-frost": {
       "name": "Great Frost",
@@ -1636,7 +1636,7 @@
       "name": "Eternal Grove",
       "style": "defence",
       "description": "Two oaks that remember the beginning of the world rise from the ground. In their shade wounds close by themselves, and the roots let no enemy go.",
-      "effect": "Summons two Eternal Oaks at once for {turns|turn|turns|turns}. Each stands in front of the character with HP equal to {hp%} of its max mana and draws the enemies’ blows onto itself. Every turn each lashes a random enemy with its branches for {power%} damage and binds it with roots: the one struck slows by {root%}. While at least one stands, every turn the party heals by {partyHeal%.1} of max HP.",
+      "effect": "Summons two Eternal Oaks at once for {turns|turn|turns|turns}. Each stands in front of the character with HP equal to {hp%} of the character’s max mana and draws the enemies’ blows onto itself. Every turn each lashes a random enemy with its branches for {power%} damage and binds it with roots: the one struck slows by {root%}. While at least one stands, every turn the party heals by {partyHeal%.1} of max HP.",
       "params": {
         "pack": [
           {
@@ -1691,7 +1691,7 @@
       "name": "Heavenly Host",
       "style": "attack",
       "description": "The sky opens, and shining knights come down out of the light. They stand before the Sword of Heaven and cut the enemies with holy fire.",
-      "effect": "Summons two shining knights for {turns|turn|turns|turns}. Each stands in front of the character with {hp%} of its max HP and takes the enemies’ blows. Every turn each cuts a random enemy for {power%} sacred damage.",
+      "effect": "Summons two shining knights for {turns|turn|turns|turns}. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each cuts a random enemy for {power%} sacred damage.",
       "params": {
         "summonName": "Shining knight"
       }
@@ -1709,7 +1709,7 @@
       "name": "Book of Fate",
       "style": "empowerment",
       "description": "The cards of the book of fate circle around the party. Each shows a blow before it falls, and the place where to strike.",
-      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, spells and blows that cannot be dodged too, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it."
+      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it."
     },
     "last-harvest": {
       "name": "Last Harvest",
@@ -1727,7 +1727,7 @@
       "name": "Eternal Legion",
       "style": "poison",
       "description": "The knights of Nav do not remember how to die. Cut down, they rise again as long as the Emperor needs them.",
-      "effect": "For {turns|turn|turns|turns} two dead knights rise. Each stands in front of the character with {hp%} of its max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each. Whenever a knight falls, it rises again on the character’s next turn with {returns%} of its HP.",
+      "effect": "For {turns|turn|turns|turns} two dead knights rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each. Whenever a knight falls, it rises again on the character’s next turn with {returns%} of its HP.",
       "params": {
         "summonName": "Dead knight"
       }
@@ -1753,8 +1753,8 @@
   },
   "texts": {
     "title": "Class evolution",
-    "intro": "At class level {level}, your character stands on the threshold of evolution. Choose one of the two paths. The other path will vanish for good. But do not worry – you will be able to redistribute the points invested in it once, on the evolved Skills.",
-    "introFemale": "At class level {level}, your character stands on the threshold of evolution. Choose one of the two paths. The other path will vanish for good. But do not worry – you will be able to redistribute the points invested in it once, on the evolved Skills.",
+    "intro": "At class level {level}, your character stands on the threshold of evolution. Choose one of the two paths. The other path will vanish for good. But do not worry: you will be able to redistribute the points invested in it once, onto the evolved Skills.",
+    "introFemale": "At class level {level}, your character stands on the threshold of evolution. Choose one of the two paths. The other path will vanish for good. But do not worry: you will be able to redistribute the points invested in it once, onto the evolved Skills.",
     "waiting": "Evolution awaits at class level {level}.",
     "notReady": "Before the evolution, choose a side path and spend your Skill Points.",
     "growth": "Growth per class level",
@@ -1783,7 +1783,7 @@
     "undo": "Undo evolution",
     "undone": "Evolution undone. The class, skills and stats are as they were before it.",
     "testLevel": "Set class level {level}",
-    "testLevelDone": "The character is at class level {level}. Evolution waits in the Character tab.",
+    "testLevelDone": "The character is at class level {level}. Evolution waits under Character, in the Evolution tab.",
     "nextIntro": "At class level {level}, your character stands on the threshold of the next evolution. From here this path leads only one way. Both skills will give way to new ones, and you will be able to spend the points invested in them anew.",
     "nextIntroFemale": "At class level {level}, your character stands on the threshold of the next evolution. From here this path leads only one way. Both skills will give way to new ones, and you will be able to spend the points invested in them anew.",
     "nextWaiting": "The next evolution awaits at class level {level}.",

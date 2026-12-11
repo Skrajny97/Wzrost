@@ -320,6 +320,18 @@ describe('the fifth forms in fights', () => {
     assert.match(wounded.events.find((event) => event.skill === 'last-frenzy').text, /leczy się o \d+% zadanych obrażeń/);
   });
 
+  test('Wyłom strikes the foe in front, not the one it fells soonest, and stuns the one behind it', () => {
+    // The foe in front has the most HP, so the usual aim would pick another.
+    const enemies = () => [sturdy('boar', 'e0', { position: 'front' }), sturdy('crow', 'e1', { position: 'middle', hp: 60000, maxHp: 60000 }), sturdy('wolf', 'e2', { position: 'back', hp: 30000, maxHp: 30000 })];
+    const results = many(4, 'wylom', (seed) => fight(seed, [form('ravager', { only: ['breach'] })], enemies()));
+    for (const result of results) {
+      const blows = result.events.filter((event) => event.actor === 'a0' && event.skill === 'breach' && BLOWS.concat('dodge').includes(event.kind));
+      assert.ok(blows.length > 0, texts(result).join('\n'));
+      assert.deepEqual([...new Set(blows.map((event) => event.target))], ['e0']);
+    }
+    assert.ok(results.some((result) => result.events.some((event) => event.kind === 'stun' && event.skill === 'breach' && event.target === 'e1')));
+  });
+
   test('Boska chwała: every foe that falls heals the whole party; Huragan bogów turns three times; Triumf strengthens the party for every fallen foe', () => {
     const result = fight('chwala', [form('gods-champion', { only: [] }), form('ravager', { only: [], id: 'a1', hpShare: 0.5 })], [foe('wolf', 'e0', { hp: 1 }), sturdy('boar', 'e1')]);
     assert.ok(result.events.some((event) => event.kind === 'drain' && event.target === 'a1' && /Tłum wiwatuje/.test(event.text)), texts(result).join('\n'));

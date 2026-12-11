@@ -401,7 +401,7 @@ export function mountFriends(container) {
       view.friends.length === 0
         ? h('p', {
             class: 'muted',
-            text: t('Nie masz jeszcze znajomych. Wybierz imię postaci na czacie albo w Rankingu i zaproś ją w jej karcie albo wpisz imię poniżej.'),
+            text: t('Nie masz jeszcze znajomych. Wybierz imię postaci na czacie albo w Rankingu i zaproś ją w jej karcie. Możesz też wpisać imię poniżej.'),
           })
         : h(
             'ul',

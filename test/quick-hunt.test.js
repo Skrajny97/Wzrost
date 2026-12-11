@@ -62,7 +62,7 @@ describe('Szybkie Polowanie', () => {
     }
     const none = await quick();
     assert.equal(none.data.error.code, 'no_quick_hunts');
-    assert.equal(none.data.error.message, 'Szybkie Polowania się skończyły. Wrócą 12 godzin po ostatnim.');
+    assert.equal(none.data.error.message, 'Szybkie Polowania się skończyły. Wrócą po 12 godzinach od ostatniego.');
     const view = (await character()).quickHunts;
     assert.equal(view.left, 0);
     assert.ok(Math.abs(view.backAt - (Date.now() + rules.refillHours * 3600000)) < 60000, `${view.backAt}`);

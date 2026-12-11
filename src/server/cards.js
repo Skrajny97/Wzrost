@@ -867,7 +867,7 @@ export async function buyPack(context) {
   if (!draw) throw new ApiError(409, 'pack_empty', 'Masz już wszystkie karty na najwyższym poziomie.');
   const stored = settlementOf(row);
   const price = packPrice(row, stored).price * (second ? rules().pack.second : 1);
-  if (row.gold < price) throw new ApiError(409, 'no_gold', t('Brakuje złota: potrzeba {price}.', { price }));
+  if (row.gold < price) throw new ApiError(409, 'no_gold', t('Brakuje złota: potrzeba {price} zł.', { price }));
   const resident = rules().host.resident;
   const relations = { ...stored.relations, [resident]: (stored.relations[resident] ?? 0) + content().settlement.casino.relationGain };
   await atomically(
