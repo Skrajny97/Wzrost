@@ -6,9 +6,10 @@
 // włącznie z łuskami żmii i podobnymi"): the tanner buys the materials of
 // ordinary creatures, at any rarity, for more than the scrapper, and sells
 // them, more of them and cheaper with a better relation, as Jagna does
-// herbs; each at its species' own rarity. Elites' and champions' trophies
-// are not his. He also re-stitches pieces of those materials one rarity
-// up, as often as the gold pays for it (stitchOffer).
+// herbs; each at its species' own rarity, dearer with the character's
+// level and less so with the relation (tanneryPrice, #261). Elites' and
+// champions' trophies are not his. He also re-stitches pieces of those
+// materials one rarity up, as often as the gold pays for it (stitchOffer).
 
 import { gradeSteps, knownStack, ordinaryMaterial, parseStack, stackKey } from './crafting.js';
 import { buyCeiling } from './market.js';
@@ -62,27 +63,72 @@ function offered(content) {
 }
 
 // The materials the tanner sells at `points` of the relation with him: the
-// first `stock` share of them (the last standing all), each `margin` above
-// the most anyone pays for it, less the standing's discount (287 A), as
-// Jagna's herbs. `next` names the standing that adds more, with them.
+// first `stock` share of them (the last standing all), as Jagna's herbs.
+// `next` names the standing that adds more, with them.
 /**
  * @param {number} points
  * @param {Content} content
- * @returns {{ goods: { key: string, price: number }[], next: { standing: string, goods: string[] } | null }}
+ * @returns {{ goods: string[], next: { standing: string, goods: string[] } | null }}
  */
-export function tanneryStock(points, content) {
-  const { stock, margin } = tuning(content).sell;
+export function tanneryGoods(points, content) {
+  const { stock } = tuning(content).sell;
   const standing = standingOf(points, content);
   const all = offered(content);
   /** @param {number} index */
   const countAt = (index) => Math.ceil(stock[Math.min(index, stock.length - 1)] * all.length);
   const count = countAt(standing.index);
   const more = standing.next ? all.slice(count, countAt(standing.index + 1)) : [];
-  const discount = relationDiscount(points, content);
-  return {
-    goods: all.slice(0, count).map((key) => ({ key, price: Math.ceil(buyCeiling({ kind: 'material', key }, content) * margin * (1 - discount)) })),
-    next: more.length > 0 ? { standing: standing.next.name, goods: more } : null,
-  };
+  return { goods: all.slice(0, count), next: more.length > 0 ? { standing: standing.next.name, goods: more } : null };
+}
+
+// The share of the rise with the character's level that his prices take at
+// `points` of the relation with him (sell.levelGrowth): all of it for a
+// stranger, less the better he knows the character.
+/**
+ * @param {number} points
+ * @param {Content} content
+ * @returns {number}
+ */
+export function tanneryLevelGrowth(points, content) {
+  const { levelGrowth } = tuning(content).sell;
+  return levelGrowth[Math.min(standingOf(points, content).index, levelGrowth.length - 1)];
+}
+
+// What a piece of `key` costs at the tanner's for a character of `level`
+// (#261, the author, 11.12.2026: „Niech materiały do kupienia u Wszebora
+// beda tez coraz drozsze wraz z levelem a relacja z nim niech wyhamowuje ten
+// wzrost”): `margin` above the most anyone pays for it, less the standing's
+// discount (287 A), as Jagna's herbs; and where `minutesPerSell` minutes of
+// exploring at the character's level for each step of its rarity's `sell`
+// come to more, the price rises by the standing's share of the difference
+// (tanneryLevelGrowth). So it never falls below the price before #261, it
+// rises with the level from about the 30th, and a better standing never
+// pays more: its discount and its share are both smaller.
+/**
+ * @param {string} key a stack he sells, such as "viper-scales:rare"
+ * @param {number} points
+ * @param {number} level the character's level
+ * @param {Content} content
+ * @returns {number}
+ */
+export function tanneryPrice(key, points, level, content) {
+  const { margin, minutesPerSell } = tuning(content).sell;
+  const base = buyCeiling({ kind: 'material', key }, content) * margin * (1 - relationDiscount(points, content));
+  const byLevel = (minutesPerSell / 60) * content.raritiesById[parseStack(key).rarityId].sell * exploringHourGold(level, content);
+  return Math.ceil(base + Math.max(0, byLevel - base) * tanneryLevelGrowth(points, content));
+}
+
+// His goods (tanneryGoods) with the price of a piece for a character of
+// `level` (tanneryPrice), and the standing that adds more.
+/**
+ * @param {number} points
+ * @param {number} level the character's level
+ * @param {Content} content
+ * @returns {{ goods: { key: string, price: number }[], next: { standing: string, goods: string[] } | null }}
+ */
+export function tanneryStock(points, level, content) {
+  const { goods, next } = tanneryGoods(points, content);
+  return { goods: goods.map((key) => ({ key, price: tanneryPrice(key, points, level, content) })), next };
 }
 
 // Wszebor's Przeszywanie materiału (#258, as materials since #259; the

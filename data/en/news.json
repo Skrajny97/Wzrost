@@ -2132,6 +2132,10 @@
     "0.7.15": {
       "title": "Version 0.7.15",
       "body": "- Wszebor in the Tannery now re-stitches materials, not items. In the “Re-stitch” tab you choose a creature material, such as a pelt or scales, and how many pieces, and Wszebor raises their rarity by one step. You can re-stitch as many times as you like, up to divine.\n- You pay in gold alone. A piece's price depends on your level and the new rarity, and each further re-stitch of the same piece costs much more than the one before, usually four times as much.\n- Re-stitched materials can be processed at the Disassembly Table into parts of the same rarity or handed in for orders from the Order Board. The Encyclopedia counts them as bought, so they add no discoveries.\n- The gold for a re-stitch counts as trade with Wszebor: your relationship with him and your reputation with the Brotherhood of Hunters grow, within the daily trade limit.\n- Items Wszebor re-stitched earlier stay as they are."
+    },
+    "0.7.16": {
+      "title": "Version 0.7.16",
+      "body": "- Creature materials you buy from Wszebor in the Tannery get dearer with your level, from roughly character level 30. At lower levels prices stay as they were.\n- Your relationship with Wszebor slows this rise: the better it is, the more slowly prices rise. A Friend pays half the rise a Stranger pays. The “Buy” tab and the relationship bar show how much more slowly.\n- In Community, the narrator names all the tabs: Friends, Ranking, Guild, Pact and Fame."
     }
   }
 }

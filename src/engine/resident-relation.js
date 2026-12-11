@@ -15,7 +15,7 @@ import { starStanding } from './ascension.js';
 import { forgeTopRarity } from './forge.js';
 import { herbalistStock } from './market.js';
 import { brotherhoodPerk, herbalistPremium, reforgeChoices, relationDiscount, standingOf } from './settlement.js';
-import { tanneryPremium, tanneryStock } from './tannery.js';
+import { tanneryGoods, tanneryLevelGrowth, tanneryPremium } from './tannery.js';
 import { counted, decimalText } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -67,7 +67,12 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
   }
   if (settlement.tannery?.resident === residentId) {
     perks.premium = (points) => tanneryPremium(points, content) + brotherhoodPerk('tanneryPremium', reputation, content);
-    if (settlement.tannery.sell) perks.materials = (points) => tanneryStock(points, content).goods.length;
+    if (settlement.tannery.sell) {
+      perks.materials = (points) => tanneryGoods(points, content).goods.length;
+      // His prices rise with the character's level the slower, the better
+      // the relation (#261).
+      perks.slower = (points) => 1 - tanneryLevelGrowth(points, content);
+    }
   }
   // Those who sell take the relation's discount off (287 A): Gościwit on
   // the Targowisko, Jagna and Wszebor.

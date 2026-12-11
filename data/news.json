@@ -2670,6 +2670,11 @@
       "id": "0.7.15",
       "title": "Wersja 0.7.15",
       "body": "- Wszebor w Garbarni przeszywa teraz materiały, a nie przedmioty. W zakładce „Przeszyj” wybierasz materiał ze stworów, np. skórę albo łuskę, i liczbę sztuk, a Wszebor podnosi ich rzadkość o stopień. Przeszywać możesz, ile razy chcesz, aż do rzadkości boskiej.\n- Płacisz samym złotem. Cena sztuki zależy od Twojego poziomu i nowej rzadkości, a każde kolejne przeszycie tej samej sztuki kosztuje dużo więcej niż poprzednie, zwykle cztery razy tyle.\n- Przeszyte materiały przerobisz na Stole rozbiórki na części tej samej rzadkości albo oddasz na zlecenia z Tablicy zleceń. Encyklopedia liczy je jak kupione, więc nie dopisuje ich do odkryć.\n- Złoto za przeszycie liczy się do handlu ze Wszeborem: rośnie relacja z nim i reputacja Bractwa Łowców, w dziennym limicie handlu.\n- Przedmioty, które Wszebor przeszył wcześniej, zostają takie, jakie są."
+    },
+    {
+      "id": "0.7.16",
+      "title": "Wersja 0.7.16",
+      "body": "- Materiały ze stworów, które kupujesz u Wszebora w Garbarni, drożeją z Twoim poziomem, mniej więcej od 30. poziomu postaci. Na niższych poziomach ceny są takie jak dotąd.\n- Relacja z Wszeborem hamuje ten wzrost: im lepsza, tym wolniej rosną ceny. Przyjaciel płaci połowę wzrostu, który płaci Obcy. Zakładka „Kup” i pasek relacji pokazują, o ile wolniej.\n- Narrator w Społeczności wymienia wszystkie zakładki: Znajomi, Ranking, Gildia, Przymierze i Sława."
     }
   ]
 }

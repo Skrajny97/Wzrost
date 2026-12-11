@@ -20,10 +20,14 @@ import {
   materialPrice,
   ordinaryMaterial,
   parseStack,
+  relationDiscount,
   saleGold,
   stackKey,
   stitchOffer,
+  tanneryGoods,
+  tanneryLevelGrowth,
   tanneryPremium,
+  tanneryPrice,
   tanneryStock,
   tannerTakes,
 } from '../src/engine/index.js';
@@ -60,7 +64,7 @@ describe('the Garbarnia in the engine', () => {
   });
 
   test('he sells a share of them at first, the commonest, and more with each standing, all of them to a friend', () => {
-    const stocks = standings.map((standing) => tanneryStock(standing.points, content));
+    const stocks = standings.map((standing) => tanneryStock(standing.points, 1, content));
     const first = Math.ceil(tuning.sell.stock[0] * ordinary.length);
     assert.equal(stocks[0].goods.length, first);
     assert.ok(stocks[0].goods.slice(0, first - 1).every(({ key }) => parseStack(key).rarityId === 'common'));
@@ -82,9 +86,9 @@ describe('the Garbarnia in the engine', () => {
   });
 
   test('his price is always above the most anyone in the game pays for the material, and falls with the relation (287 A)', () => {
-    for (const { key } of tanneryStock(standings.at(-1).points, content).goods) {
+    for (const { key } of tanneryStock(standings.at(-1).points, 1, content).goods) {
       assert.ok(buyCeiling({ kind: 'material', key }, content) >= materialPrice(parseStack(key).rarityId, content) * topSkup * (1 + Math.max(...tuning.premium)), key);
-      const prices = standings.map((standing) => tanneryStock(standing.points, content).goods.find((good) => good.key === key)?.price).filter(Boolean);
+      const prices = standings.map((standing) => tanneryStock(standing.points, 1, content).goods.find((good) => good.key === key)?.price).filter(Boolean);
       for (const price of prices) assert.ok(price > buyCeiling({ kind: 'material', key }, content), key);
       prices.forEach((one, index) => index > 0 && assert.ok(one <= prices[index - 1], key));
       // A hide he has from a lower standing on costs less with a better one.
@@ -93,6 +97,37 @@ describe('the Garbarnia in the engine', () => {
       // top, a hide only loses gold.
       assert.ok(prices.at(-1) > materialPrice(parseStack(key).rarityId, content) * topSkup * (1 + Math.max(...tuning.premium)), key);
     }
+  });
+
+  test('his prices rise with the character level from about the 30th, and the relation slows the rise (#261)', () => {
+    const levels = [1, 10, 20, 30, 40, 50, 100, 200, 300, 500];
+    const { levelGrowth } = tuning.sell;
+    assert.equal(levelGrowth[0], 1);
+    levelGrowth.forEach((share, index) => index > 0 && assert.ok(share <= levelGrowth[index - 1]));
+    assert.deepEqual(standings.map((standing) => tanneryLevelGrowth(standing.points, content)), levelGrowth);
+    for (const key of tanneryGoods(standings.at(-1).points, content).goods) {
+      const table = standings.map((standing) => levels.map((level) => tanneryPrice(key, standing.points, level, content)));
+      table.forEach((prices, index) => {
+        // Up to the 20th level as before #261: margin above the most anyone
+        // pays, less the relation's discount.
+        const before = Math.ceil(buyCeiling({ kind: 'material', key }, content) * tuning.sell.margin * (1 - relationDiscount(standings[index].points, content)));
+        assert.deepEqual(prices.slice(0, 3), [before, before, before], key);
+        // Never cheaper with the level, and dearer by the 40th.
+        prices.forEach((price, i) => i > 0 && assert.ok(price >= prices[i - 1], key));
+        assert.ok(prices[4] > before, `${key} at level 40`);
+        // A better standing never pays more at any level.
+        if (index > 0) prices.forEach((price, i) => assert.ok(price <= table[index - 1][i], `${key} ${standings[index].id} level ${levels[i]}`));
+      });
+      // A friend's rise up to the 500th level is about half a stranger's.
+      const rise = (prices) => prices.at(-1) - prices[0];
+      const ratio = rise(table.at(-1)) / rise(table[0]);
+      assert.ok(ratio > levelGrowth.at(-1) - 0.05 && ratio < levelGrowth.at(-1) + 0.05, `${key}: ${ratio}`);
+      // The stock carries the same prices.
+      assert.equal(tanneryStock(standings.at(-1).points, 300, content).goods.find((good) => good.key === key).price, table.at(-1)[levels.indexOf(300)], key);
+    }
+    // A common piece from a stranger: 67 zł up to the 30th level, 232 at the 100th, 1784 at the 500th.
+    const common = tanneryGoods(0, content).goods[0];
+    assert.deepEqual([1, 30, 100, 500].map((level) => tanneryPrice(common, 0, level, content)), [67, 67, 232, 1784]);
   });
 });
 
@@ -234,11 +269,13 @@ describe('the Garbarnia through the API', () => {
     const { shop } = (await call('GET', '/api/settlement', { cookie })).data.settlement.tannery;
     assert.deepEqual(
       shop.goods.map((good) => good.key),
-      tanneryStock(0, content).goods.map((one) => one.key),
+      tanneryGoods(0, content).goods,
     );
     assert.equal(shop.next.standing, standings[1].name);
-    assert.equal(shop.next.count, tanneryStock(0, content).next.goods.length);
+    assert.equal(shop.next.count, tanneryGoods(0, content).next.goods.length);
     assert.equal(shop.discount, 0);
+    // A stranger's prices take all the rise with the level (#261).
+    assert.equal(shop.slower, 0);
     const good = shop.goods.find((one) => one.key === hide);
     assert.deepEqual([good.name, good.kind, good.rarity, good.material.materialId], ['Skóra wilka', 'material', 'common', 'wolf-pelt']);
     assert.ok(good.price > good.scrap);
@@ -263,7 +300,7 @@ describe('the Garbarnia through the API', () => {
   test('he sells only what he has at the relation, for gold the character has; a friend gets every material, cheaper', async () => {
     await (await db()).prepare('UPDATE characters SET gold = 50').run();
     const buy = (body) => call('POST', '/api/settlement/tannery/buy', { cookie, body });
-    const top = tanneryStock(standings.at(-1).points, content).goods.at(-1);
+    const top = tanneryStock(standings.at(-1).points, 1, content).goods.at(-1);
     assert.equal((await buy({ key: top.key, count: 1 })).data.error.code, 'no_goods');
     assert.equal((await buy({ key: 'bird-eater-fang:legendary', count: 1 })).data.error.code, 'no_goods');
     assert.equal((await buy({ key: hide, count: 0 })).data.error.code, 'invalid_count');
@@ -278,6 +315,13 @@ describe('the Garbarnia through the API', () => {
     assert.equal(bought.status, 200);
     assert.equal(bought.data.bought.gold, top.price * 2);
     assert.equal((await materials())[top.key], 2);
+    // At a higher character level dearer, by a friend's share of the rise (#261).
+    assert.equal(shop.slower, 1 - tuning.sell.levelGrowth.at(-1));
+    await (await db()).prepare('UPDATE characters SET level = 300').run();
+    const high = (await call('GET', '/api/settlement', { cookie })).data.settlement.tannery.shop.goods.find((one) => one.key === top.key);
+    assert.equal(high.price, tanneryPrice(top.key, friend, 300, content));
+    assert.ok(high.price > top.price);
+    assert.equal((await buy({ key: top.key, count: 1 })).data.bought.gold, high.price);
   });
 
   test("Wszebor re-stitches pieces of a material for gold alone, again and dearer, up to divine; they come as bought goods, and the gold counts for the relation within the day's limit (#259)", async () => {

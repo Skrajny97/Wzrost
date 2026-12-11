@@ -3384,6 +3384,34 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Ceny towaru Wszebora rosną z poziomem (#261, 11.12.2026, od 0.7.16)
+
+Autor 11.12.2026: „Niech materiały do kupienia u Wszebora beda tez coraz drozsze wraz z levelem a relacja z nim niech wyhamowuje ten wzrost”.
+
+1. **Wzór** (`tanneryPrice` w `src/engine/tannery.js`). Sztuka kosztuje co najmniej tyle co do 0.7.15: `margin` (1,67) × najwięcej, ile ktokolwiek w grze płaci za sztukę tej rzadkości (`buyCeiling`), mniej upust relacji. Do tego dochodzi `levelGrowth` × nadwyżka ceny z poziomu nad tą ceną, gdy cena z poziomu jest wyższa.
+   - Cena z poziomu: `minutesPerSell` (10) minut wypraw na poziomie postaci (`exploringHourGold`) × `sell` rzadkości (pospolita 1, rzadka 2, unikalna 4, epicka 8, legendarna 16, mityczna 32, boska 64). To ta sama miara co cena przeszycia z #259, bez mnożnika za stopnie ponad gatunek.
+   - Liczy się poziom postaci, bo materiał nie ma poziomu, jak przy przeszywaniu (brakujący szczegół).
+2. **Relacja hamuje wzrost** (`levelGrowth`, według stopnia relacji): Obcy 1, Znajomy 0,85, Stały klient 0,7, Zaufany 0,6, Przyjaciel 0,5. Przyjaciel płaci więc połowę wzrostu, który płaci Obcy. Pasek relacji pokazuje to wśród korzyści stopnia („ceny rosną z poziomem o 15% wolniej”), a zakładka „Kup” pisze: „Dzięki relacji z nim ceny są niższe o 2,5% i rosną z poziomem o 15% wolniej.” (brakujące szczegóły: liczby stopni i tekst).
+3. **Od kiedy.** Na niskich poziomach nic się nie zmienia: cena z poziomu jest niższa od dotychczasowej mniej więcej do 30. poziomu. U Obcego ceny rosną od 33. poziomu, a przy lepszej relacji nieco wcześniej (od 28. do 32. poziomu), bo jej dotychczasowa cena jest niższa. Na każdym poziomie lepsza relacja płaci mniej niż gorsza.
+4. **Ile to jest.** Ceny sztuki w złocie, skóra wilka (pospolita) i skóra niedźwiedzia (epicka):
+
+   | Poziom postaci | Godzina wypraw | Pospolita, Obcy | Pospolita, Przyjaciel | Epicka, Obcy | Epicka, Przyjaciel |
+   |---|---|---|---|---|---|
+   | 1–28 | 14–370 zł | 67 | 61 | 535 | 481 |
+   | 30 | 390 zł | 67 | 63 | 535 | 501 |
+   | 40 | 540 zł | 90 | 76 | 720 | 601 |
+   | 50 | 760 zł | 127 | 94 | 1014 | 748 |
+   | 100 | 1390 zł | 232 | 146 | 1854 | 1168 |
+   | 200 | 3567 zł | 595 | 328 | 4756 | 2619 |
+   | 300 | 6420 zł | 1070 | 566 | 8560 | 4521 |
+   | 500 | 10 700 zł | 1784 | 922 | 14 267 | 7374 |
+
+   Rzadka, unikalna i dalsze rzadkości kosztują dwa razy tyle co poprzednia, jak dotąd.
+5. **Bez zarobku na różnicy.** Cena nie spada poniżej dotychczasowej, więc kupno u Wszebora i sprzedaż komukolwiek albo oddanie na zlecenie dalej nie daje złota.
+6. **Na ekranie.** Zakładka „Kup” zaczyna się od „Wszebor sprzedaje materiały ze stworów drożej, niż je skupuje, a na wyższych poziomach postaci jego ceny rosną.” Bez relacji dalej jest „Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.” To drobna zmiana w istniejącym ekranie, sprawdzona na zrzutach (320, 360, 430, 1366 i 1920 px, po polsku i po angielsku): bez przewijania na boki i bez tekstu poza ramkami.
+7. **Gdzie co jest.** Liczby w `data/settlement.json` (`tannery.sell`: `minutesPerSell` 10 i `levelGrowth`; `residentRelation.perks.slower`). Kod: `tanneryGoods`, `tanneryLevelGrowth`, `tanneryPrice` i `tanneryStock` w `src/engine/tannery.js`, serwer `src/server/tannery.js` (`shop.slower`), ekran `src/client/tannery.js`. `tools/validate-data.mjs` pilnuje, żeby `levelGrowth` nie rosło z relacją. Testy: `test/tannery.test.js`.
+8. **„Co nowego?”** Szkic „Wersja 0.7.16” (`data/news.json`, po angielsku `data/en/news.json`) czeka w Panelu autora na „Opublikuj”. Ta sama wersja ma nową kwestię narratora o zakładkach Społeczności (1656 A, nagrania 1657; zob. „Przegląd tekstów gry”, pkt 7).
+
 ## Przeszywanie materiałów zamiast przedmiotów (#259, 11.12.2026, od 0.7.15)
 
 Autor 11.12.2026, po 0.7.12: „Kurwa Wszebor miał przeszywac tylko materiały”, „Szybko zmieniaj” i „Wrzuć mi też wtedy od nowa wpis "Co nowego?" o tym”. Zlecenie #258 (cytat niżej) mówiło o „opcji Przeszywania materiału”, a 0.7.12 przeszywało przedmioty. Od 0.7.15 Wszebor przeszywa tylko materiały.
@@ -3442,7 +3470,7 @@ Autor 10.12.2026: „Ostatnim zadaniem po tych co masz zlecone, jak już przesta
 6. **Po angielsku** formy Nawii mają „of Nav”, jak słownik gry (`data/en/glossary.json`), a cudzysłowy są drukarskie. Angielskie teksty, które polska poprawka zostawiła aktualne, mają nowe pieczątki w `data/en/sources.json`; `tools/i18n-check.mjs` nie zgłasza braków.
 7. **Decyzje autora** (raport 0.7.14, pytania 1654 i 1655):
    - 1654: tekst w Karczmie „Towarzysze idą z tobą na każdą wyprawę.” („Odpowiedzi autora 710 i 711”, pkt 3: skrócony tekst autora) nie jest prawdą przy wyprawie z Przymierzem, na którą idą echa sprzymierzeńców, a nie towarzysze. Autor: „1654 bez zmian” (11.12.2026), więc tekst zostaje.
-   - 1655: nagrana kwestia narratora o zakładkach Społeczności (`data/tutorial.json`, `community-tabs`: „U góry przełączasz zakładki: Znajomi, Ranking i Gildia. Przymierze założysz od 10. poziomu.”) nie wymienia zakładki Sława, która doszła później. Autor: „1655 napisz od nowa i daj propozycje nowego brzmienia” (11.12.2026). Propozycje są na stronie ocen jako 1656; wybrane brzmienie dostanie nowe nagranie.
+   - 1655: nagrana kwestia narratora o zakładkach Społeczności (`data/tutorial.json`, `community-tabs`: „U góry przełączasz zakładki: Znajomi, Ranking i Gildia. Przymierze założysz od 10. poziomu.”) nie wymienia zakładki Sława, która doszła później. Autor: „1655 napisz od nowa i daj propozycje nowego brzmienia” (11.12.2026). Propozycje były na stronie ocen jako 1656. Autor wybrał 1656 A: „U góry przełączasz zakładki: Znajomi, Ranking, Gildia, Przymierze i Sława. Przymierze założysz od 10. poziomu.” (po angielsku: “At the top you switch between the tabs: Friends, Ranking, Guild, Pact and Fame. You can form a Pact from level 10.”). Z nagrań 1657 autor przyjął polskie 1 i angielskie 2 (11.12.2026). Nowy tekst i nagrania są w grze od 0.7.16.
 8. Szlachcic w 4. historii towarzysza nazywał się Żelisław, jak kowal z Kuźni. Teraz to „Pan Racibor” (`companions.talks.stories`).
 
 ## Złote ikony zakładek (1648 D; 11.12.2026, od 0.7.13)

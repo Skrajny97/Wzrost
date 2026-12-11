@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { herbalistStock, relationPerks, residentRelation, tanneryStock } from '../src/engine/index.js';
+import { herbalistStock, relationPerks, residentRelation, tanneryGoods } from '../src/engine/index.js';
 import { countedForm } from '../src/engine/text.js';
 import { contentIn } from '../src/server/content.js';
 import { content } from './helpers/content.js';
@@ -100,9 +100,10 @@ describe('the relation with a resident in the engine', () => {
     assert.equal(line('herbalist', 260), `Zaufany: 3 rzadkie przepisy Alchemii, ${herbs} ziół na sprzedaż, towar o 7,5% tańszy i płaci o 25% więcej niż złomiarz`);
     // The Bractwo Zielarzy's reputation at Zaufany taught them already.
     assert.equal(line('herbalist', 260, { reputation: { herbalists: 700 } }), `Zaufany: ${herbs} ziół na sprzedaż, towar o 7,5% tańszy i płaci o 25% więcej niż złomiarz`);
-    const materials = tanneryStock(50, content).goods.length;
+    const materials = tanneryGoods(50, content).goods.length;
     const pieces = countedForm(materials, ['materiał', 'materiały', 'materiałów']);
-    assert.equal(line('tanner', 0), `Znajomy: ${materials} ${pieces} na sprzedaż, towar o 2,5% tańszy i płaci o 15% więcej niż złomiarz`);
+    // His prices rise with the level the slower, the better the relation (#261).
+    assert.equal(line('tanner', 0), `Znajomy: ${materials} ${pieces} na sprzedaż, towar o 2,5% tańszy, ceny rosną z poziomem o 15% wolniej i płaci o 15% więcej niż złomiarz`);
     // What Wszebor pays has the Bractwo Łowców's points in it, as his trade does.
     const hunters = content.settlement.brotherhoodPerks.tanneryPremium.byStanding[1];
     assert.match(line('tanner', 0, { reputation: { hunters: 50 } }), new RegExp(`płaci o ${Math.round((0.15 + hunters) * 100)}% więcej niż złomiarz$`));

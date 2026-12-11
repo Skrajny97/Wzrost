@@ -793,7 +793,7 @@
     },
     "community-tabs": {
       "text": [
-        "At the top you switch between the tabs: Friends, Ranking and Guild. You can form a Pact from level 10."
+        "At the top you switch between the tabs: Friends, Ranking, Guild, Pact and Fame. You can form a Pact from level 10."
       ],
       "voice": "audio/narration/en/community-tabs.mp3"
     },

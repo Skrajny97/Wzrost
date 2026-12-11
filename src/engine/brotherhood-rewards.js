@@ -10,7 +10,7 @@
 
 import { herbalistStock } from './market.js';
 import { standingOf } from './settlement.js';
-import { tanneryStock } from './tannery.js';
+import { tanneryGoods } from './tannery.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, number>} Counts */
@@ -49,9 +49,9 @@ export function standingReward(brotherhoodId, index, content) {
   }
   const materials = at(gift.materials, index) ?? 0;
   if (materials > 0) {
-    const before = tanneryStock(standings[index - 1].points, content).goods.length;
-    const added = tanneryStock(standings[index].points, content).goods.slice(before);
-    for (const good of added.slice(-(gift.rarest ?? 1))) reward.materials[good.key] = materials;
+    const before = tanneryGoods(standings[index - 1].points, content).goods.length;
+    const added = tanneryGoods(standings[index].points, content).goods.slice(before);
+    for (const key of added.slice(-(gift.rarest ?? 1))) reward.materials[key] = materials;
   }
   return reward;
 }

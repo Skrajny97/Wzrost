@@ -2187,6 +2187,11 @@ function checkTannery(data) {
   if (stock.length > standings.length) errors.push('settlement.json: tannery.sell.stock ma więcej liczb niż stopni');
   if (stock.some((share, index) => index > 0 && share < stock[index - 1])) errors.push('settlement.json: tannery.sell.stock nie może maleć ze stopniem');
   if (stock.at(-1) !== 1) errors.push('settlement.json: tannery.sell.stock na ostatnim stopniu musi być 1 (wszystkie materiały)');
+  // The rise of his prices with the level (#261): a better relation never
+  // takes a bigger share of it, so it never pays more.
+  const { levelGrowth } = tannery.sell;
+  if (levelGrowth.length > standings.length) errors.push('settlement.json: tannery.sell.levelGrowth ma więcej liczb niż stopni');
+  if (levelGrowth.some((share, index) => index > 0 && share > levelGrowth[index - 1])) errors.push('settlement.json: tannery.sell.levelGrowth nie może rosnąć ze stopniem');
   return errors;
 }
 

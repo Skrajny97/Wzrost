@@ -212,6 +212,7 @@
       "herbs": "{count|herb|herbs|herbs} for sale",
       "materials": "{count|material|materials|materials} for sale",
       "discount": "goods {percent}% cheaper",
+      "slower": "prices rise with level {percent}% more slowly",
       "premium": "pays {percent}% more than the scrap dealer",
       "hire": "hiring {percent}% cheaper",
       "present": "a gift every week"

@@ -308,7 +308,7 @@ describe('the Osada in the engine', () => {
     // uważać". The cheapest a piece of a rarity is sold for: by the tanner at
     // his last standing, and by Gościwit on his cheapest day at his.
     const sold = {};
-    for (const good of tanneryStock(standings.at(-1).points, content).goods) {
+    for (const good of tanneryStock(standings.at(-1).points, 1, content).goods) {
       const rarityId = good.key.split(':')[1];
       sold[rarityId] = Math.min(sold[rarityId] ?? Infinity, good.price);
     }

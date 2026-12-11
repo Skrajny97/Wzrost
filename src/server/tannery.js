@@ -20,6 +20,7 @@ import {
   relationDiscount,
   saleGold,
   stitchOffer,
+  tanneryLevelGrowth,
   tanneryPremium,
   tanneryStock,
   tannerTakes,
@@ -88,14 +89,16 @@ function stitchView(player, goods) {
 // character holds, with Wszebor's price of a piece and the scrapper's
 // beside it, his premium, the trade's reputation today out of the day's
 // limit, `shop`: the materials he sells at the relation with him, each
-// with its price, and the standing that brings more (how many), and
+// with its price at the character's level, the relation's discount and how
+// much slower his prices rise with the level (#261), and the standing that
+// brings more (how many), and
 // `stitch`: the character's stacks he re-stitches (stitchView).
 export function tanneryView(player, stored, now) {
   const { resident, reputation } = tuning();
   const points = stored.relations[resident] ?? 0;
   const { premium, bonus, price } = tanneryPrices(player, stored, now);
   const materials = JSON.parse(player.row.materials ?? '{}');
-  const { goods: offered, next } = tanneryStock(points, content());
+  const { goods: offered, next } = tanneryStock(points, player.row.level, content());
   const goods = Object.entries(materials)
     .filter(([key, count]) => count > 0 && tannerTakes(key, content()))
     .map(([key, count]) => goodView(key, count, bonus))
@@ -110,6 +113,8 @@ export function tanneryView(player, stored, now) {
       goods: offered.map(({ key, price: cost }) => ({ ...goodView(key, 1), price: cost })),
       next: next && { standing: next.standing, count: next.goods.length },
       discount: relationDiscount(points, content()),
+      // How much slower than a stranger's his prices rise with the level (#261).
+      slower: 1 - tanneryLevelGrowth(points, content()),
     },
     stitch: stitchView(player, goods),
   };
@@ -171,7 +176,7 @@ export async function buyFromTanner(context) {
   requireOpen(row);
   const body = await readJson(context.request);
   const stored = settlementOf(row);
-  const good = tanneryStock(stored.relations[tuning().resident] ?? 0, content()).goods.find((one) => one.key === body.key);
+  const good = tanneryStock(stored.relations[tuning().resident] ?? 0, row.level, content()).goods.find((one) => one.key === body.key);
   if (!good) throw new ApiError(404, 'no_goods', 'Wszebor nie sprzedaje Ci jeszcze tego materiału.');
   if (!Number.isInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Podaj, ile sztuk kupić.');
   const gold = good.price * body.count;

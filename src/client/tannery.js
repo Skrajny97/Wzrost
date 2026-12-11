@@ -59,7 +59,8 @@ function buySheet(good, apply) {
 }
 
 // The Kup tab: the materials he sells at the relation with him, dearer than he
-// buys them, each opening its card under a tap, and the standing that
+// buys them and dearer with the character's level (#261), less so with the
+// relation, each opening its card under a tap, and the standing that
 // brings more. They count for the Tablica's orders for materials (the
 // author: "ułatwi dodatkowo sprawę tym, którym braknie pare materiałów do
 // Zleceń w Osadzie").
@@ -72,7 +73,7 @@ function shop(view, apply) {
     h('h2', { class: 'section-title', text: t('Towar Wszebora') }),
     h('p', {
       class: 'muted',
-      text: `${t('Wszebor sprzedaje materiały ze stworów drożej, niż je skupuje.')} ${offer.discount > 0 ? t('Dzięki relacji z nim ceny są niższe o {discount}%.', { discount: formatDecimal(offer.discount * 100) }) : t('Z lepszą relacją ceny będą niższe.')} ${tradeLine(trade)}`,
+      text: `${t('Wszebor sprzedaje materiały ze stworów drożej, niż je skupuje, a na wyższych poziomach postaci jego ceny rosną.')} ${offer.discount > 0 ? t('Dzięki relacji z nim ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(offer.discount * 100), slower: formatDecimal(offer.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${tradeLine(trade)}`,
     }),
     h('p', { class: 'muted', text: t('Kupione materiały pasują do zleceń z Tablicy zleceń.') }),
     h(
