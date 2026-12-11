@@ -1,0 +1,17 @@
+{
+  "id": "community-tabs",
+  "payload": {
+    "text": "U góry przełączasz zakładki: Znajomi, Ranking, Gildia, Przymierze i Sława. Przymierze założysz od 10. poziomu. [pauses] Tak.",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses] Tak.",
+  "files": [
+    "audio/drafts/narration/community-tabs-20261211T0644-0.mp3",
+    "audio/drafts/narration/community-tabs-20261211T0644-1.mp3"
+  ],
+  "credits": 248
+}
