@@ -1,0 +1,15 @@
+{
+  "id": "snowman-hop",
+  "payload": {
+    "first_frame": "art/references/pets/snowman-hop.png",
+    "action": "hopping in place in a smooth seamless loop, seen from the side and facing right: crouching low on its two twig legs, springing up into the air with the twig legs tucked under the round snowball body, and landing softly back on the same spot, the snowballs squashing a little as it lands, the carrot nose, the coal eyes and the smile the same in every frame, the beanie staying on the head with the pompom only bouncing a little, the red scarf ends fluttering a little, the twig arms keeping their shape",
+    "frame_count": 8,
+    "seed": 1446989163,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.021096600492795308
+  },
+  "frames": 9
+}
