@@ -106,7 +106,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["art", "name", "price", "everySeconds", "texts"],
-      "description": "Zbieracz Systemu: duch tuż obok Skrzyni Konta na planszy, bez podpisu (art, ikona 32 × 32 w src/client/art/camp), kupowany raz na zawsze za price złota. Potem znika z planszy, a gra sama zbiera na bieżąco magazyny budynków produkcyjnych.",
+      "description": "Zbieracz Systemu: duch tuż obok Skrzyni Konta na planszy, bez podpisu (art, ikona 32 × 32 w src/client/art/camp), kupowany raz na zawsze za price złota. Potem znika z planszy, a gra sama zbiera na bieżąco magazyny budynków produkcyjnych i zioła ze Szklarni Warowni.",
       "properties": {
         "art": { "type": "string", "pattern": "^[a-z0-9-]+$" },
         "name": { "type": "string", "minLength": 1 },
@@ -115,11 +115,12 @@
         "texts": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["offer", "bought", "hint", "owned", "noGold"],
+          "required": ["offer", "bought", "hint", "herbHint", "owned", "noGold"],
           "properties": {
             "offer": { "type": "string", "minLength": 1, "description": "Jedno zdanie w okienku zakupu: co robi Zbieracz." },
             "bought": { "type": "string", "minLength": 1, "description": "Komunikat po zakupie." },
             "hint": { "type": "string", "minLength": 1, "description": "Zdanie na ekranie budynku produkcyjnego, gdy postać ma Zbieracza." },
+            "herbHint": { "type": "string", "minLength": 1, "description": "Zdanie pod grządkami Szklarni, gdy postać ma Zbieracza." },
             "owned": { "type": "string", "minLength": 1, "description": "Odmowa serwera: Zbieracz jest już kupiony." },
             "noGold": { "type": "string", "minLength": 1, "description": "Odmowa serwera: za mało złota." }
           }

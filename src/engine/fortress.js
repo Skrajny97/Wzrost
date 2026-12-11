@@ -375,6 +375,36 @@ export function greenhouseStore(levels, state, herbalism, now, content) {
  */
 export const greenhouseSince = (store, taken, now) => now - Math.round(((store.grown - taken) / store.perDay) * DAY);
 
+// The Zbieracz Systemu at the Szklarnia (the author, 11.12.2026: „Niech
+// Zbieracz Systemu zbiera też zioła ze szklarni i ogolnie to co Obóz
+// produkuje”), there since `from`: as at a production store (collectorTakes
+// in camp.js), all the whole herbs grown, once one has grown and `every` ms
+// have passed since the store started growing. As he collects as they grow,
+// the store is never full while he is there, so nothing is lost to it even
+// in a long absence: what grew before he came counts up to the store's
+// `limit`, and from then on all of it. With the herb, the count and the
+// store's new start, or null while nothing is due.
+/**
+ * @param {Levels} levels
+ * @param {{ herb?: string | null, since: number } | null | undefined} state
+ * @param {number} herbalism
+ * @param {number} now
+ * @param {number} from
+ * @param {number} every
+ * @param {Content} content
+ * @returns {{ herb: string, count: number, since: number } | null}
+ */
+export function greenhouseCollectorTakes(levels, state, herbalism, now, from, every, content) {
+  const store = greenhouseStore(levels, state, herbalism, now, content);
+  if (!store || now - store.since < every) return null;
+  const start = Math.min(now, Math.max(store.since, from));
+  const before = Math.min(store.limit, ((start - store.since) / DAY) * store.perDay);
+  const grown = before + ((now - start) / DAY) * store.perDay;
+  const count = Math.floor(grown + 1e-9);
+  if (count < 1) return null;
+  return { herb: store.herb, count, since: greenhouseSince({ grown, perDay: store.perDay }, count, now) };
+}
+
 // The Zbrojownia (421 A): its sets ([{ name, items }], null for one not
 // saved) keep the items the character wore, by id. The items of the sets
 // not worn hang on its racks, out of the bag.

@@ -19,6 +19,7 @@ import {
   gearLists,
   gearSetCount,
   gearSetIds,
+  greenhouseCollectorTakes,
   greenhouseHours,
   greenhouseStore,
   knownHerbs,
@@ -123,6 +124,7 @@ import {
   nameColor,
   wornLook,
   collectorTakes,
+  addCounts,
   weekAt,
   weekRest,
   equipBlock,
@@ -451,6 +453,7 @@ export async function settleCharacter(db, player, now) {
   // their stores wait for their own requests. After the builds, as a build
   // that began meanwhile took its store along at its start.
   await settleCollector(db, player, now);
+  await settleGreenhouseCollector(db, player, now);
   await settleTimePoints(db, player.row, now);
   await settleTable(db, player, now);
   await settleQuests(db, player, now);
@@ -710,6 +713,37 @@ export async function settleCollector(db, player, now) {
       player.buildings[building.id] = { ...stored, collectedAt: gathered.collectedAt };
     }
     if (!missed) return;
+    Object.assign(player, await loadPlayer(db, row.user_id));
+  }
+}
+
+// The Zbieracz Systemu at the Szklarnia of the Warownia (the author,
+// 11.12.2026: „Niech Zbieracz Systemu zbiera też zioła ze szklarni”): its
+// herbs as they grow, as the stores above (greenhouseCollectorTakes in the
+// engine), into the herbs, which take no places in the bag (0.5.51). Saved
+// only if the character is as read; otherwise it is read again and what is
+// left is collected from there.
+async function settleGreenhouseCollector(db, player, now) {
+  for (let tries = 0; tries < 3; tries++) {
+    const { row } = player;
+    if (!row.collector_at || !fortressOn()) return;
+    const state = JSON.parse(row.fortress ?? '{}');
+    const herbalism = professionState(JSON.parse(row.professions ?? '{}'), content().gathering.profession).level;
+    const levels = campLevels(player.buildings, now, content());
+    const taken = greenhouseCollectorTakes(levels, state.greenhouse, herbalism, now, row.collector_at, content().camp.collector.everySeconds * 1000, content());
+    if (!taken) return;
+    const fortress = JSON.stringify({ ...state, greenhouse: { ...state.greenhouse, since: taken.since } });
+    const herbs = JSON.stringify(addCounts(JSON.parse(row.herbs ?? '{}'), { [taken.herb]: taken.count }));
+    const result = await db
+      .prepare('UPDATE characters SET fortress = ?, herbs = ?, version = version + 1 WHERE id = ? AND version = ?')
+      .bind(fortress, herbs, row.id, row.version)
+      .run();
+    if (result.meta.changes === 1) {
+      row.fortress = fortress;
+      row.herbs = herbs;
+      row.version += 1;
+      return;
+    }
     Object.assign(player, await loadPlayer(db, row.user_id));
   }
 }
@@ -1493,7 +1527,7 @@ function campView(player, levels, now) {
 // Skrzynia Konta until he is bought.
 function collectorView(row) {
   const { art, name, price, everySeconds, texts } = content().camp.collector;
-  return { art, name, price, everySeconds, owned: Boolean(row.collector_at), texts: { offer: texts.offer, bought: texts.bought, hint: texts.hint } };
+  return { art, name, price, everySeconds, owned: Boolean(row.collector_at), texts: { offer: texts.offer, bought: texts.bought, hint: texts.hint, herbHint: texts.herbHint } };
 }
 
 // The Duch budowniczego at the Kamień węgielny Warowni (builder-spirit.js):

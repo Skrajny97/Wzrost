@@ -62,7 +62,12 @@ describe('Zbieracz Systemu', () => {
       price: 10000,
       everySeconds: content.camp.collector.everySeconds,
       owned: false,
-      texts: { offer: content.camp.collector.texts.offer, bought: content.camp.collector.texts.bought, hint: content.camp.collector.texts.hint },
+      texts: {
+        offer: content.camp.collector.texts.offer,
+        bought: content.camp.collector.texts.bought,
+        hint: content.camp.collector.texts.hint,
+        herbHint: content.camp.collector.texts.herbHint,
+      },
     });
     await run('UPDATE characters SET gold = ?', price - 1);
     const short = await buy();
