@@ -1,0 +1,14 @@
+{
+  "id": "snowman-hop",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a friendly tame little snowman, a small loyal companion made of two round balls of white snow, the smaller one on top, a long orange carrot nose, two small black coal eyes and a little coal smile, a red knitted scarf around its neck with one end hanging behind, two thin brown twig arms, two short brown twig legs, a small dark green knitted bobble hat, seen from the side in profile facing right, standing on its twig legs and about to hop, cute and friendly, the snowman alone, no ground, no snow on the ground, no background, the whole snowman inside the image, forest fantasy",
+  "style": "art/references/pets/mossling-hop-48.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023673959790759615
+  },
+  "images": 1
+}
