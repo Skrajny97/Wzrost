@@ -116,8 +116,8 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       assert.match(skill(id).effect, /bez chybień i przez cały pancerz/, id);
       assert.match(english.skills[id].effect, /without a miss and through all armour/, id);
     }
-    assert.match(skill('divine-healing').effect, /^Gdy HP spadnie poniżej/);
-    assert.match(english.skills['divine-healing'].effect, /^When HP falls below/);
+    assert.match(skill('divine-healing').effect, /^Gdy ktoś z drużyny spadnie poniżej/);
+    assert.match(english.skills['divine-healing'].effect, /^When someone in the party falls below/);
     assert.match(content.evolutionsById.thunderer.trait.text, /traci wtedy 20% szybkości/);
     assert.match(english.evolutions.thunderer.trait.text, /loses 20% speed/);
     for (const [id, points] of [['elder-druid', 20], ['wilds-father', 15]]) {
