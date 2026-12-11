@@ -179,7 +179,7 @@
 // (`critChance`) and of a dodge (`dodgeChance`). None of them draws a
 // random number, so a fight without them goes as before.
 
-import { armorPierce, cappedChance, reduction, spellPierce } from './formulas.js';
+import { armorPierce, cappedChance, reduction, spellPierce, spellPower } from './formulas.js';
 import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
 import { say, word } from './text.js';
 
@@ -871,7 +871,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (!winter) return;
     const raw = ((winter.weapon.min + winter.weapon.max) / 2) * winter.damageScale * winter.feat.frostbite;
     const shelter = unit.shelter ? 1 - (unit.shelter.frost ?? 0) : 1;
-    const full = Math.max(1, Math.round(raw * (1 - reduction(unit.magicResist * (1 - spellPierce(winter, balance)), winter.level, balance)) * (1 + (unit.weak?.frost ?? 0)) * shelter));
+    const full = Math.max(1, Math.round(raw * spellPower(winter, balance) * (1 - reduction(unit.magicResist * (1 - spellPierce(winter, balance)), winter.level, balance)) * (1 + (unit.weak?.frost ?? 0)) * shelter));
     const absorbed = unit.shield ? absorb(unit, full) : 0;
     shieldTook(winter.id, absorbed);
     const amount = bearable(unit, full - absorbed);
@@ -897,7 +897,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       const resisted = dot.element ? reduction(unit.magicResist * (1 - (dot.pierce ?? 0)), dot.sourceLevel, balance) : 0;
       // Zimowy oddech and Toksyny shelter from their element.
       const shelter = evolving && unit.shelter ? 1 - (unit.shelter[dot.element] ?? 0) : 1;
-      const raw = Math.max(1, Math.round(dot.perTick * (1 - resisted) * (1 + (unit.weak?.[dot.element] ?? 0)) * shelter));
+      const raw = Math.max(1, Math.round(dot.perTick * (dot.element ? (dot.spellPower ?? 1) : 1) * (1 - resisted) * (1 + (unit.weak?.[dot.element] ?? 0)) * shelter));
       const absorbed = unit.shield ? absorb(unit, raw) : 0;
       shieldTook(dot.source, absorbed);
       const amount = bearable(unit, raw - absorbed);
@@ -1115,6 +1115,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         source: actor.id,
         // The spells' pierce of the Odporność na magię (1686 A) for the effect's ticks.
         pierce: spellPierce(actor, balance),
+        // And the spells' power (#278), for an effect with an element.
+        spellPower: spellPower(actor, balance),
         ...(dot.weaken && { weaken: dot.weaken }),
         // Klątwa rozkładu's wearing of armour (tickEffects).
         ...(dot.decay && { decay: dot.decay }),
@@ -1394,7 +1396,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const element = move.element ?? weapon.element;
     const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
     const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) : owner.magicResist * (1 - magPierce(actor, move));
-    const amount = Math.max(1, Math.round(raw * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element])));
+    const amount = Math.max(1, Math.round(raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element])));
     decoy.hp = Math.max(0, decoy.hp - amount);
     dealt[actor.id] += amount;
     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
@@ -1454,7 +1456,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const foes = inSight(foesOf(actor));
     if (foes.length === 0) return;
     const target = foes.reduce((low, unit) => (unit.hp < low.hp ? unit : low));
-    const bite = (1 - reduction(target.magicResist * (1 - spellPierce(actor, balance)), actor.level, balance)) * (1 + (target.weak?.sacred ?? 0));
+    const bite = spellPower(actor, balance) * (1 - reduction(target.magicResist * (1 - spellPierce(actor, balance)), actor.level, balance)) * (1 + (target.weak?.sacred ?? 0));
     const amount = bearable(target, Math.max(1, Math.round(healed * share * bite)));
     if (amount <= 0) return;
     damage(target, amount, actor.id);
@@ -1663,6 +1665,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         : target.magicResist * (1 - magPierce(actor, move));
     const weak = (element && target.weak?.[element]) || 0;
     const ward = category === 'magical' ? (target.ward ?? 0) : 0;
+    // The spells' power (#278): the magic of a character's side, a weapon's
+    // element and a spark among it.
+    const power = spellPower(actor, balance);
     // A trophy of the Encyklopedia: blows against its creature hit harder.
     const trophy = actor.trophies?.[target.monsterId] ?? 0;
     let amount;
@@ -1673,14 +1678,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (spread) {
       const resisted = reduction(target.magicResist * (1 - magPierce(actor, move)), actor.level, balance);
       const share = spread.reduce((/** @type {number} */ sum, /** @type {string} */ each) => sum + (1 - resisted) * (1 + (target.weak?.[each] ?? 0)), 0) / spread.length;
-      amount = Math.max(1, Math.round(raw * critFactor * share * (1 - ward) * (1 + trophy) * (evolving ? evolved(actor, target, move, category, spread) : 1)));
+      amount = Math.max(1, Math.round(raw * power * critFactor * share * (1 - ward) * (1 + trophy) * (evolving ? evolved(actor, target, move, category, spread) : 1)));
     } else {
-      const plain = raw * critFactor * (1 - reduction(defense, actor.level, balance)) * (1 + weak) * (1 - ward) * (1 + trophy);
+      const plain = raw * (category === 'physical' ? 1 : power) * critFactor * (1 - reduction(defense, actor.level, balance)) * (1 + weak) * (1 - ward) * (1 + trophy);
       // A weapon's zaklęcie żywiołu turns a share of the blow into its
       // element, against the target's resistance and weakness to it.
       const imbue = weapon.imbue;
       const imbued = imbue
-        ? raw * critFactor * (1 - reduction(target.magicResist * (1 - magPierce(actor, move)), actor.level, balance)) * (1 + (target.weak?.[imbue.element] ?? 0)) * (1 - ward) * (1 + trophy)
+        ? raw * power * critFactor * (1 - reduction(target.magicResist * (1 - magPierce(actor, move)), actor.level, balance)) * (1 + (target.weak?.[imbue.element] ?? 0)) * (1 - ward) * (1 + trophy)
         : 0;
       amount = Math.max(1, Math.round(imbue ? plain * (1 - imbue.share) + imbued * imbue.share : plain));
       if (imbue) {
@@ -1699,12 +1704,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // Naelektryzowane groty: a spark of lightning on top of a blow
     // (Gromowe groty: and the one it struck slows down; Grom Peruna: and it
     // jumps on to another foe).
-    const bolt = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(raw * share * (1 - reduction(unit.magicResist * (1 - magPierce(actor, move)), actor.level, balance)) * (1 + (unit.weak?.lightning ?? 0))));
+    const bolt = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(raw * power * share * (1 - reduction(unit.magicResist * (1 - magPierce(actor, move)), actor.level, balance)) * (1 + (unit.weak?.lightning ?? 0))));
     let spark = 0;
     let jump = null;
     if (feat?.kind === 'charged' && !move.cloud && !move.counter && rng.chance(feat.chance)) {
       const resisted = reduction(target.magicResist * (1 - magPierce(actor, move)), actor.level, balance);
-      spark = Math.max(1, Math.round(raw * feat.power * (1 - resisted) * (1 + (target.weak?.[feat.element] ?? 0))));
+      spark = Math.max(1, Math.round(raw * power * feat.power * (1 - resisted) * (1 + (target.weak?.[feat.element] ?? 0))));
       amount += spark;
       const others = feat.chain ? foesOf(actor).filter((unit) => unit !== target) : NO_SKILLS;
       if (others.length > 0) jump = feat.chainAll ? others : rng.pick(others);

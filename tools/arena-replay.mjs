@@ -28,7 +28,14 @@
 // the weight of the „Pancerz” affix, the armour of Wytrzymałość, the
 // Odporność na magię of a stat's point) beside the Archer's own. From
 // 0.6.95, with the Archer's and the Licz's change in the game's data, the
-// game beside those rules alone, for the author's question 1640.
+// game beside those rules alone, for the author's question 1640. Since
+// 0.7.25 (#278, the author, 11.12.2026: „to przebicie odporności na magię
+// jednak artificial za bardzo a chodzi o to, że Łucznik sobie nie radzi na
+// arenie, szczególnie jako Mistrz Łuku, powinno się przebudować to tak,
+// żeby przedmioty o takim samym pancerzu i odporności na magie nie
+// powodowały, że nagle sobie nie radzą postacie zadające obrażenia
+// magiczne”): the game without the spells' pierce of 1686 A, with spells
+// stronger by a factor (balance.combat.spellPower), and as before 0.7.23.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -77,30 +84,27 @@ const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${classNam
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
 // The variants: each a change of a copy of the game's data, here the rules
-// of every fight that set physical blows against spells (the author,
-// 10.12.2026: „W ogóle obrażenia fizyczne mają mniejsze szanse niż
-// magiczne i to jest ten główny problem do załatania tak naprawdę”): the
-// Odporność na magię a point of Wytrzymałość or Wola gives
-// (balance.combat.magicResistPerStat), the one the armour's parts give
-// (balance.items.resistShare) and the weight of the „Pancerz” affix.
-const round4 = (value) => Math.round(value * 10000) / 10000;
-const resistFromArmour = (data, times) => {
-  const shares = data.balance.items.resistShare;
-  for (const key of Object.keys(shares)) shares[key] = round4(shares[key] * times);
+// of every fight that set spells against the Odporność na magię (#278):
+// without the spells' pierce of 1686 A (balance.combat.spellPierce), with
+// the spells of a character's side stronger (balance.combat.spellPower),
+// and as before 0.7.23, with the armour's Odporność na magię of 0.6.77
+// (balance.items.resistShare) and no pierce.
+const OLD_SHARES = { robe: 0.5, surplice: 0.5, tunic: 0.25, hood: 0.25, cowl: 0.25, gloves: 0.25, boots: 0.25, chainmail: 0.125, helmet: 0.125, shield: 0.125 };
+const spells = (power) => (data) => {
+  data.balance.combat.spellPierce = 0;
+  data.balance.combat.spellPower = power;
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['Wytrzymałość daje też 0,5 Odporności na magię za punkt', (data) => (data.balance.combat.magicResistPerStat.endurance = 0.5)],
-  ['Wytrzymałość daje też 1 Odporności na magię za punkt', (data) => (data.balance.combat.magicResistPerStat.endurance = 1)],
-  ['Wola daje 2 Odporności na magię za punkt zamiast 1', (data) => (data.balance.combat.magicResistPerStat.will = 2)],
-  ['Odporność na magię z części zbroi ×1,5', (data) => resistFromArmour(data, 1.5)],
-  ['Odporność na magię z części zbroi ×2', (data) => resistFromArmour(data, 2)],
-  ['afiks Pancerz liczy się ×1,5 zamiast ×2', (data) => (data.balance.combat.armorAffixWeight = 1.5)],
+  ['bez przebicia czarów', spells(1)],
+  ['bez przebicia, czary ×1,5', spells(1.5)],
+  ['bez przebicia, czary ×1,75', spells(1.75)],
+  ['bez przebicia, czary ×2', spells(2)],
   [
-    'Wytrzymałość daje też 0,5 Odporności na magię i afiks Pancerz ×1,5',
+    'jak przed 0.7.23 (Odporność na magię z części zbroi jak w 0.6.77, bez przebicia)',
     (data) => {
-      data.balance.combat.magicResistPerStat.endurance = 0.5;
-      data.balance.combat.armorAffixWeight = 1.5;
+      data.balance.combat.spellPierce = 0;
+      Object.assign(data.balance.items.resistShare, OLD_SHARES);
     },
   ],
 ].map(([name, change]) => {
@@ -214,7 +218,8 @@ const magicLine = (formId) => {
 const kindOf = (character) => (['mage', 'cleric'].includes(character.classId) || magicLine(character.evolution) ? 'magia' : 'ciosy');
 // What share of a plain blow lands on the rival, by its defences (dodge and
 // armour, with Zręczność's pierce, for a blow; Odporność na magię for a
-// spell), each side as its variant makes it: the mean over the pairs. Beside
+// spell, less its pierce and times its power), each side as its variant
+// makes it: the mean over the pairs. Beside
 // it the dodge's chance and what the armour or the Odporność takes of what
 // gets past the dodge.
 const landing = (hitter, target, variantContent) => {
@@ -225,8 +230,8 @@ const landing = (hitter, target, variantContent) => {
     const cut = engine.reduction(armour, hitter.level, balance);
     return { land: (1 - dodge) * (1 - cut), dodge, cut };
   }
-  const cut = engine.reduction(target.magicResist, hitter.level, balance);
-  return { land: 1 - cut, dodge: 0, cut };
+  const cut = engine.reduction(target.magicResist * (1 - engine.spellPierce(hitter, balance)), hitter.level, balance);
+  return { land: engine.spellPower(hitter, balance) * (1 - cut), dodge: 0, cut };
 };
 for (const variant of VARIANTS) {
   console.log(`\n--- ${variant.name} ---`);
