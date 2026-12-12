@@ -2765,6 +2765,11 @@
       "id": "0.7.34",
       "title": "Wersja 0.7.34",
       "body": "- Skrzynia Konta: nad przedmiotami z plecaka i nad towarami postaci są przyciski „Włóż wszystko” i „Włóż zaznaczone”. Zaznaczasz rzeczy stuknięciem, tak jak przy wyjmowaniu, i wkładasz je naraz. Towary wchodzą w całości, a karty Talii wkłada się jak dotąd. Gdy w Skrzyni zabraknie miejsca, wchodzą najnowsze przedmioty, a reszta zostaje w plecaku."
+    },
+    {
+      "id": "0.7.35",
+      "title": "Wersja 0.7.35",
+      "body": "- Tryb uproszczony: karta przedmiotu, którego Twoja postać nie może założyć, bo jest dla innej klasy albo ma za wysoki poziom, jest teraz tak samo krótka jak pozostałe. Od razu mówi, dlaczego, a wszystkie liczby są pod „Szczegóły: wszystkie liczby”."
     }
   ]
 }

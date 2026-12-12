@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Tryb uproszczony: krótka karta przedmiotu, którego postać nie założy (#299, 12.12.2026, od 0.7.35)
+
+Autor, 12.12.2026: „tryb uproszczony miałem włączony a jeden z przedmiotów dalej normalnie się pokazywał a nie w uproszczeniu”. Karta przedmiotu skracała się w trybie uproszczonym tylko wtedy, gdy postać mogła go założyć (1690 A), bo tylko wtedy przedmiot ma Moc postaci. Przedmiot innej klasy albo o zbyt wysokim poziomie pokazywał pełną kartę.
+
+1. **Każda karta w trybie uproszczonym jest krótka** (`itemCard` w `src/client/screens/character.js`). Przedmiot bez Mocy dla postaci ma u góry obrazek, nazwę, rodzaj i poziom, a wszystkie liczby, klasy, wymagania i cenę u złomiarza pod „Szczegóły: wszystkie liczby”, jak przedmiot z Mocą.
+2. **Od razu dlaczego.** Zdanie, dlaczego postać nie założy przedmiotu („Twoja klasa nie może używać tego przedmiotu…”, „Ten przedmiot założysz od…”), stoi w trybie uproszczonym zaraz pod nagłówkiem i Mocą, a w trybie zwykłym na dole karty, jak dotąd.
+3. Ramka „Może założyć” i „Co da towarzyszom” zostają bez zmian. Krótsze opisy umiejętności i innych długich tekstów (druga część prośby autora) najpierw jako makiety na stronie ocen.
+
 ## Skrzynia konta: włóż wszystko i zaznaczone (12.12.2026, od 0.7.34)
 
 Autor, 12.12.2026: „Do skrzyni konta powinna być opcja włóż wszystko i włóż zaznaczone.” To odwrotność „Wyjmij wszystko” i „Wyjmij zaznaczone” (27.11.2026) i działa w ten sam sposób.
