@@ -1,0 +1,19 @@
+{
+  "id": "future-mine-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a sci-fi base builder game, bright vivid colours, crisp dark outlines, a single isolated object on a plain background, part of a high-tech camp of the future inside a steel-walled compound, made of grey and white steel plates, dark machinery, glass screens and glowing cyan neon lights, with yellow and black hazard stripes, standing directly on the floor with no floor tile, base or platform under it, the mine: a square mine shaft with a steel lift cage, a short dark steel lattice lift tower with a winch house over it, an orange safety railing around the shaft, cables, no people and no figures",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp-future/mine.png",
+      "usage": "this very mine shaft lift, cut from the picture of the whole camp of the future chosen by the author: keep its parts, colours, outlines and pixel style, but make it lower and wider, so that the whole of it fits a wide plot, without the floor, walls and paths around it"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08094116565916273
+  },
+  "images": 4
+}
