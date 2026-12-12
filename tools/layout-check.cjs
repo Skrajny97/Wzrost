@@ -279,8 +279,14 @@ const TEAM_TABS = [
 const TABS = {
   '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
   '#/osada/board': [said('Poszukiwani')],
-  // The Skrzynia Konta's goods, under its gold.
-  '#/oboz/skrzynia-konta': [said('Towary')],
+  // The Skrzynia Konta's goods, under its gold; before them and on them
+  // "Włóż zaznaczone" (#294, 12.12.2026): the bag's items, then the
+  // character's goods, to mark, with the bar at the bottom.
+  '#/oboz/skrzynia-konta': [
+    { name: `${said('Plecak')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
+    said('Towary'),
+    { name: `${said('Towary')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
+  ],
   // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
   // (#258).
   '#/osada/tannery': [

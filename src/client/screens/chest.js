@@ -31,7 +31,10 @@
 //
 // And many things at once (a player's idea the author passed on, 27.11.2026:
 // taking things out one by one is tedious): "Wyjmij wszystko" and "Wyjmij
-// zaznaczone" over each tab's list (see takeButtons).
+// zaznaczone" over each tab's list (see takeButtons), and the other way
+// (the author, 12.12.2026: „Do skrzyni konta powinna być opcja włóż
+// wszystko i włóż zaznaczone.”) "Włóż wszystko" and "Włóż zaznaczone" over
+// the character's own (see putButtons).
 
 import { goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { cardAtLevel, cardFace, cardThumb } from '../cards.js';
@@ -140,9 +143,10 @@ function ownGoods(character) {
 // `onBack` leads back to the camp's board.
 export function mountChest(container, onBack) {
   let chest = null;
-  // "Wyjmij zaznaczone" (takeButtons): the tab whose list is being marked
-  // and the marks (an item's id, a good's "kind:id"), null outside it; and
-  // the bar's sum, redrawn on each mark.
+  // "Wyjmij zaznaczone" (takeButtons) and "Włóż zaznaczone" (putButtons,
+  // `put`): the tab whose list is being marked and the marks (an item's id,
+  // a good's "kind:id"), null outside it; and the bar's sum, redrawn on each
+  // mark.
   let marking = null;
   let updateBar = () => {};
 
@@ -219,14 +223,21 @@ export function mountChest(container, onBack) {
 
   function itemsTab(character) {
     const room = chest.slots - chest.items.length;
-    const picking = marking?.tab === 'items';
+    const picking = marking?.tab === 'items' && !marking.put;
+    const putting = marking?.tab === 'items' && marking.put;
+    // A gem is being set in these: they stay in the bag (chestView).
+    const busy = new Set(chest.setting ?? []);
     return [
       h(
         'section',
         // The narrator points here on the first look (narrator.js).
         { class: 'card chest-section', 'aria-label': t('W skrzyni'), 'data-guide': 'account-chest' },
         h('div', { class: 'chest-head' }, h('span', { class: 'chest-art' }, materialSprite('chest')), h('h2', { class: 'section-title', text: t('W skrzyni · {count} / {slots}', { count: chest.items.length, slots: chest.slots }) })),
-        chest.items.length === 0
+        // While the bag's items are marked to go in, the chest shows only
+        // its count of places.
+        putting
+          ? null
+          : chest.items.length === 0
           ? h('p', { class: 'muted', text: t('Skrzynia jest pusta. Włóż do niej przedmiot z plecaka.') })
           : [
               picking ? h('p', { class: 'bag-note', text: t('Wybierz przedmioty do wyjęcia. Ponowny wybór odznacza przedmiot.') }) : takeButtons('items'),
@@ -265,25 +276,42 @@ export function mountChest(container, onBack) {
             character.bag.length > 1 && bagSortRow('items', render),
             character.bag.length === 0
               ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów.') })
-              : h(
-                  'ul',
-                  { class: 'chest-list' },
-                  sortBag('items', character.bag).map((item) =>
-                    h(
-                      'li',
-                      { class: 'chest-row' },
-                      h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => itemSheet(item, { equipped: false, chest: false }) }, itemSummary(item)),
-                      h('button', {
-                        type: 'button',
-                        class: 'button button--world button--small',
-                        disabled: room <= 0,
-                        text: t('Włóż'),
-                        onClick: act('/api/chest/put', { itemId: item.id }, t('{name}: w Skrzyni Konta.', { name: item.name })),
-                      }),
+              : [
+                  putting ? h('p', { class: 'bag-note', text: t('Wybierz przedmioty do włożenia. Ponowny wybór odznacza przedmiot.') }) : putButtons('items', room <= 0),
+                  h(
+                    'ul',
+                    { class: 'chest-list' },
+                    sortBag('items', putting ? character.bag.filter((item) => !busy.has(item.id)) : character.bag).map((item) =>
+                      putting
+                        ? pickRow(item.id, {
+                            art: itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
+                            color: item.color,
+                            label: [itemTitle(item), item.rarityName, item.slotName, t('poziom {level}', { level: item.level })].join(', '),
+                            words: h('span', { class: 'chest-item' }, itemSummary(item, { art: false })),
+                          })
+                        : h(
+                            'li',
+                            { class: 'chest-row' },
+                            h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => itemSheet(item, { equipped: false, chest: false }) }, itemSummary(item)),
+                            h('button', {
+                              type: 'button',
+                              class: 'button button--world button--small',
+                              disabled: room <= 0,
+                              text: t('Włóż'),
+                              onClick: act('/api/chest/put', { itemId: item.id }, t('{name}: w Skrzyni Konta.', { name: item.name })),
+                            }),
+                          ),
                     ),
                   ),
-                ),
+                ],
           ),
+      putting &&
+        markBar(
+          character.bag.filter((item) => !busy.has(item.id)),
+          (item) => item.id,
+          (ids) => ({ items: ids }),
+          true,
+        ),
     ];
   }
 
@@ -320,6 +348,14 @@ export function mountChest(container, onBack) {
   // marked, "Anuluj" and the take-out. One request either way
   // (takeManyFromChest on the server): what fits in the bag comes out, in
   // the chest's order, and the message says how many of how many.
+  //
+  // And the other way (the author, 12.12.2026: „Do skrzyni konta powinna
+  // być opcja włóż wszystko i włóż zaznaczone.”): "Włóż wszystko" and
+  // "Włóż zaznaczone" over the character's own list of a tab, the bag's
+  // items or its goods (but the cards, which keep "Włóż kartę"), marked in
+  // the same way. One request (putManyInChest on the server): the goods
+  // whole, the items in the bag's order while the chest has places, and
+  // the message says how many of how many.
 
   const goodKey = (good) => `${good.kind}:${good.id}`;
 
@@ -335,6 +371,33 @@ export function mountChest(container, onBack) {
         text: t('Wyjmij zaznaczone'),
         onClick: () => {
           marking = { tab, marked: new Set() };
+          render();
+        },
+      }),
+    );
+
+  // "Włóż wszystko" and "Włóż zaznaczone" over the character's own list of
+  // `tab`; both off while the chest has no place for an item (`full`).
+  const putButtons = (tab, full) =>
+    h(
+      'div',
+      { class: 'bag-actions' },
+      h('button', {
+        type: 'button',
+        class: 'button button--world button--small',
+        'data-chest-put': 'all',
+        disabled: full,
+        text: t('Włóż wszystko'),
+        onClick: (event) => putMany(event.currentTarget, { all: tab }),
+      }),
+      h('button', {
+        type: 'button',
+        class: 'button button--world button--small',
+        'data-chest-put': 'pick',
+        disabled: full,
+        text: t('Włóż zaznaczone'),
+        onClick: () => {
+          marking = { tab, marked: new Set(), put: true };
           render();
         },
       }),
@@ -367,15 +430,27 @@ export function mountChest(container, onBack) {
 
   // The bar at the bottom of the screen while marking, as the bag's sale
   // bar: how many of `things` are marked, "Anuluj" and "Wyjmij zaznaczone"
-  // with their number, which sends `request` of their keys.
-  function markBar(things, keyOf, request) {
+  // (or, `put`, "Włóż zaznaczone") with their number, which sends `request`
+  // of their keys.
+  function markBar(things, keyOf, request, put = false) {
     const marked = () => things.map(keyOf).filter((key) => marking.marked.has(key));
     const sum = h('p', { class: 'sale-bar-sum', role: 'status' });
-    const go = h('button', { type: 'button', class: 'button button--system', 'data-chest-take': 'marked', onClick: (event) => takeMany(event.currentTarget, request(marked())) });
+    const go = h('button', {
+      type: 'button',
+      class: 'button button--system',
+      [put ? 'data-chest-put' : 'data-chest-take']: 'marked',
+      onClick: (event) => (put ? putMany : takeMany)(event.currentTarget, request(marked())),
+    });
     updateBar = () => {
       const count = marked().length;
       sum.textContent = count > 0 ? t('Zaznaczone: {count}', { count: formatNumber(count) }) : t('Nic jeszcze nie zaznaczono.');
-      go.textContent = count > 0 ? t('Wyjmij zaznaczone ({count})', { count: formatNumber(count) }) : t('Wyjmij zaznaczone');
+      go.textContent = put
+        ? count > 0
+          ? t('Włóż zaznaczone ({count})', { count: formatNumber(count) })
+          : t('Włóż zaznaczone')
+        : count > 0
+          ? t('Wyjmij zaznaczone ({count})', { count: formatNumber(count) })
+          : t('Wyjmij zaznaczone');
       go.disabled = count === 0;
     };
     updateBar();
@@ -405,6 +480,29 @@ export function mountChest(container, onBack) {
         taken.count < taken.of
           ? t('Wyjęto {count} z {all}. Reszta została w Skrzyni, bo w plecaku zabrakło miejsca.', { count: formatNumber(taken.count), all: formatNumber(taken.of) })
           : t('Wyjęto {what}.', { what: items ? countOf(taken.count, 'przedmiot', 'przedmioty', 'przedmiotów') : countOf(taken.count, 'towar', 'towary', 'towarów') }),
+      );
+      render();
+    });
+  }
+
+  // Many things in in one request (`body`: { all } of a tab, or { items } or
+  // { goods } marked), as takeMany the other way; the message says how many
+  // went in, and of how many when the chest had no place for some items.
+  function putMany(button, body) {
+    const items = (body.all ?? (body.items ? 'items' : 'goods')) === 'items';
+    return withButton(button, async () => {
+      let put;
+      try {
+        ({ chest, put } = await call('POST', '/api/chest/put-many', body));
+      } catch (error) {
+        if (error.status === 409) await load();
+        throw error;
+      }
+      marking = null;
+      toast(
+        put.count < put.of
+          ? t('Włożono {count} z {all}. Reszta została w plecaku, bo w Skrzyni zabrakło miejsca.', { count: formatNumber(put.count), all: formatNumber(put.of) })
+          : t('Włożono {what}.', { what: items ? countOf(put.count, 'przedmiot', 'przedmioty', 'przedmiotów') : countOf(put.count, 'towar', 'towary', 'towarów') }),
       );
       render();
     });
@@ -475,13 +573,16 @@ export function mountChest(container, onBack) {
 
   function goodsTab(character) {
     const own = ownGoods(character);
-    const picking = marking?.tab === 'goods';
+    const picking = marking?.tab === 'goods' && !marking.put;
+    const putting = marking?.tab === 'goods' && marking.put;
     return [
       h(
         'section',
         { class: 'card chest-section', 'aria-label': t('Towary w skrzyni') },
         h('div', { class: 'chest-head' }, h('span', { class: 'chest-art' }, materialSprite('chest')), h('h2', { class: 'section-title', text: t('W skrzyni') })),
-        chest.goods.length === 0
+        putting
+          ? null
+          : chest.goods.length === 0
           ? h('p', { class: 'muted', text: t('W skrzyni nie ma towarów. Włóż je niżej.') })
           : [
               picking
@@ -510,11 +611,22 @@ export function mountChest(container, onBack) {
             { class: 'card chest-section', 'aria-label': t('Twoje towary') },
             h('h2', { class: 'section-title', text: t('Twoje towary') }),
             own.length > 0 && goodSortRow(),
+            own.length > 0 &&
+              (putting
+                ? h('p', { class: 'bag-note', text: t('Wybierz towary do włożenia. Wejdą w całości, ze wszystkimi sztukami. Ponowny wybór odznacza towar.') })
+                : putButtons('goods', false)),
             own.length === 0 && !chest.cards
               ? h('p', { class: 'muted', text: t('Postać nie ma teraz żadnych towarów.') })
               : own.map(([title, goods]) => {
                   const kind = goods[0].kind;
-                  const row = (good) => goodRow(good, null, h('button', { type: 'button', class: 'button button--world button--small', text: t('Włóż'), onClick: () => amountSheet(good, true) }));
+                  const row = (good) =>
+                    putting
+                      ? pickRow(goodKey(good), {
+                          art: goodArt(good, 32),
+                          label: t('{name}, {count} szt.', { name: good.name, count: formatNumber(good.count) }),
+                          words: [h('span', { class: 'chest-item' }, h('span', { class: 'chest-good-name', text: good.name })), h('span', { class: 'chest-good-count', text: `×${formatNumber(good.count)}` })],
+                        })
+                      : goodRow(good, null, h('button', { type: 'button', class: 'button button--world button--small', text: t('Włóż'), onClick: () => amountSheet(good, true) }));
                   // The materials in groups by rarity, as in the chest.
                   return foldGroup(
                     `chest-own-${kind}`,
@@ -523,8 +635,10 @@ export function mountChest(container, onBack) {
                     kind === 'material' ? rarityFolds('chest-own-material', sortGoods(goods), (some) => goodList(some, row)) : goodList(sortGoods(goods), row),
                   );
                 }),
-            chest.cards && cardsGroup(),
+            // The cards keep "Włóż kartę" (putManyInChest on the server).
+            chest.cards && !putting && cardsGroup(),
           ),
+      putting && markBar(own.flatMap(([, goods]) => goods), goodKey, (keys) => ({ goods: keys }), true),
     ];
   }
 
@@ -802,7 +916,21 @@ export function mountChest(container, onBack) {
     const tabs = chest && Array.isArray(chest.goods);
     const tab = tabs ? openTab : 'items';
     if (marking) {
-      const there = new Set(chest?.locked ? [] : marking.tab === 'items' ? (chest?.items ?? []).map((item) => item.id) : (chest?.goods ?? []).map(goodKey));
+      // What can still be marked: the chest's things to take out, the
+      // character's own to put in.
+      const there = new Set(
+        chest?.locked
+          ? []
+          : marking.put
+            ? !character
+              ? []
+              : marking.tab === 'items'
+                ? (character.bag ?? []).map((item) => item.id)
+                : ownGoods(character).flatMap(([, goods]) => goods.map(goodKey))
+            : marking.tab === 'items'
+              ? (chest?.items ?? []).map((item) => item.id)
+              : (chest?.goods ?? []).map(goodKey),
+      );
       for (const key of marking.marked) if (!there.has(key)) marking.marked.delete(key);
       if (there.size === 0 || marking.tab !== tab) marking = null;
     }

@@ -2204,6 +2204,10 @@
     "0.7.33": {
       "title": "Version 0.7.33",
       "body": "- System Deck cards and card packs drop from explorations, the Labyrinth, profession work and the Guild only from character level 20, when the Settlement opens."
+    },
+    "0.7.34": {
+      "title": "Version 0.7.34",
+      "body": "- Account Chest: above the bag's items and the character's goods there are \"Put in all\" and \"Put in selected\" buttons. Tap things to mark them, as when taking them out, and put them in at once. Goods go in whole, and System Deck cards go in as before. When the Chest runs out of room, the newest items go in and the rest stays in the bag."
     }
   }
 }

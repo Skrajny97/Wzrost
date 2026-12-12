@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Skrzynia konta: włóż wszystko i zaznaczone (12.12.2026, od 0.7.34)
+
+Autor, 12.12.2026: „Do skrzyni konta powinna być opcja włóż wszystko i włóż zaznaczone.” To odwrotność „Wyjmij wszystko” i „Wyjmij zaznaczone” (27.11.2026) i działa w ten sam sposób.
+
+1. **Przyciski.** Nad plecakiem w zakładce „Przedmioty” i nad „Twoimi towarami” w zakładce „Towary” stoją „Włóż wszystko” i „Włóż zaznaczone”. „Włóż zaznaczone” zamienia listę w kafelki do zaznaczania, jak przy wyjmowaniu, a na dole ekranu pojawia się pasek z liczbą zaznaczonych rzeczy, „Anuluj” i „Włóż zaznaczone (N)”. Wszystko idzie jednym żądaniem (`POST /api/chest/put-many`, `putManyInChest` w `src/server/chest.js`).
+2. **Przedmioty** wchodzą w kolejności plecaka, od najnowszych, dopóki w Skrzyni jest miejsce. Reszta zostaje w plecaku, a komunikat mówi, ile weszło z ilu. Przy pełnej Skrzyni oba przyciski są wyłączone, tak jak „Włóż”. Ulubiony przedmiot przestaje być ulubionym, jak przy „Włóż”. Brakujący szczegół: przedmiot, w którym trwa oprawianie kamienia, zostaje w plecaku. „Włóż wszystko” go pomija, a „Włóż zaznaczone” nie pokazuje go do zaznaczenia (`setting` w widoku Skrzyni, jak w skrzyni Gildii). Gdyby trafił do żądania ze starej strony, wkładanie zatrzymuje się z tym samym komunikatem co przy „Włóż”.
+3. **Towary** wchodzą w całości, ze wszystkimi sztukami, i nie zajmują miejsca w Skrzyni. Sztuki od innych postaci wchodzą oznaczone tak samo jak przy „Włóż”.
+4. **Karty zostają przy „Włóż kartę”.** Brakujący szczegół: „Włóż wszystko” i „Włóż zaznaczone” nie obejmują kart Talii Systemu, bo cała kolekcja włożona do Skrzyni zostawiłaby postać z pustymi taliami.
+5. **Teksty** są po polsku i po angielsku (`data/en/strings.json`), a wpis „Co nowego?” 0.7.34 też w obu językach.
+
 ## Karty dopiero od poziomu Osady (12.12.2026, od 0.7.33)
 
 Autor, 12.12.2026: „A i niech karty z wypraw i w ogóle wypadają dopiero od 20 lvla jak się Osada odblokowuje”.

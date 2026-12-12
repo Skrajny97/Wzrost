@@ -21,11 +21,12 @@
 // Wymiana's (account-chest.js in the engine). And Talia Systemu's cards,
 // from the character's collection into the collection of another
 // (chest-cards.js; the mock-ups of 19.11.2026). Many things come out at
-// once with "Wyjmij wszystko" and "Wyjmij zaznaczone" (takeManyFromChest).
+// once with "Wyjmij wszystko" and "Wyjmij zaznaczone" (takeManyFromChest),
+// and go in with "Włóż wszystko" and "Włóż zaznaczone" (putManyInChest).
 
 import { CHEST_GOODS, canUse, chestTakes, gearKey, itemView, knownStack, materialView, tradedLeaving } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
-import { bagCapacityOf, bagPlaces, characterView, chestLock, chestSlots, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagItems, bagPlaces, characterView, chestLock, chestSlots, itemsInSetting, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
 import { cardGoodView, cardsTaken, chestCards, isCardGood, putCardInChest, takeCardFromChest } from './chest-cards.js';
 import { content } from './content.js';
 import { withoutFavorites } from './favorites.js';
@@ -138,6 +139,9 @@ async function chestView(db, player, now) {
     }),
     goods: goodsOf(goods.results, cards?.have),
     gold: { amount: gold.results[0]?.chest_gold ?? 0, quick, texts },
+    // The bag's items a gem is being set in: they stay in the bag, so
+    // "Włóż zaznaczone" offers none of them (putManyInChest).
+    setting: [...itemsInSetting(player)].filter((id) => player.items.some((item) => item.id === id && !item.equippedSlot)),
     ...(cards && { cards: cards.view }),
   };
 }
@@ -581,6 +585,157 @@ export async function takeManyFromChest(context) {
     changed,
   );
   return answer(context, session, { taken: { count: taken, of: all } });
+}
+
+// "Włóż wszystko" and "Włóż zaznaczone" (the author, 12.12.2026: „Do
+// skrzyni konta powinna być opcja włóż wszystko i włóż zaznaczone.”; DECISIONS.md,
+// "Skrzynia konta: włóż wszystko i zaznaczone (12.12.2026)"), the other way
+// of takeManyFromChest: everything of one tab of the character's own (`all`:
+// "items", the bag's items, or "goods", its goods), or the things marked
+// (`items`: the bag's ids of items, `goods`: goods as "kind:id"), in one
+// request. Each thing goes in as a single "Włóż" puts it, a good whole, with
+// all its pieces. The items go in in the bag's order (the newest first, as
+// the bag lists them) while the chest has room; what does not fit stays in
+// the bag, and the answer says how many went in of how many (`put`). The
+// goods take no room. Talia Systemu's cards are none of these goods: they
+// keep "Włóż kartę", as the whole collection put away would leave the
+// character's decks empty. An item a gem is being set in stays out of
+// "all", and one marked refuses the request as a single "Włóż" does
+// (requireNotInSetting); a thing marked that the character no longer has
+// puts nothing in ("changed meanwhile": the page reads the chest again).
+// One batch, valid only while the character is as read and the chest holds
+// the items it held, so two taps at once put each thing in once and the
+// chest never holds more than its places. The goods' stacks leave each
+// column as one JSON list, and come into the chest as one JSON list too, so
+// any number of them stays within D1's 100 bound values.
+
+const PUT_ALL = ['items', 'goods'];
+const invalidPut = () => new ApiError(400, 'invalid_put', 'Wybierz, co włożyć do Skrzyni Konta.');
+
+// What a put asks for: `all` of a tab, or the lists of the things marked,
+// at least one, each named once, and no card among the goods.
+function askedPut(body) {
+  if (body.all !== undefined) {
+    if (!PUT_ALL.includes(body.all)) throw invalidPut();
+    return { all: body.all, items: [], goods: [] };
+  }
+  const { items = [], goods = [] } = body;
+  if (!Array.isArray(items) || !Array.isArray(goods) || items.length + goods.length === 0) throw invalidPut();
+  if (!items.every((id) => Number.isSafeInteger(id) && id > 0) || new Set(items).size !== items.length) throw invalidPut();
+  if (!goods.every((key) => goodOfKey(key) && !isCardGood(goodOfKey(key).kind)) || new Set(goods).size !== goods.length) throw invalidPut();
+  return { all: null, items, goods };
+}
+
+// The goods the character holds that the chest takes, but the cards, each
+// with all its pieces and the column it leaves, in the chest's order.
+function heldGoods(row) {
+  const goods = [];
+  for (const kind of CHEST_GOODS) {
+    if (isCardGood(kind)) continue;
+    const ids = kind === 'scroll' ? Object.keys(SCROLL_COLUMNS) : Object.keys(JSON.parse(row[COLUMNS[kind]] ?? '{}'));
+    for (const id of ids) {
+      const count = heldOf(row, COLUMNS[kind], id);
+      const view = Number.isSafeInteger(count) && count > 0 ? goodView(kind, id) : null;
+      if (view) goods.push({ kind, id, count, view });
+    }
+  }
+  return goods.sort(chestOrder);
+}
+
+// The SQL for a column of stacks without the stacks of `?` (a JSON list of
+// their ids): one bound value however many stacks leave.
+const withoutStacks = (column) => `(SELECT COALESCE(json_group_object(key, value), '{}') FROM json_each(characters.${column}) WHERE key NOT IN (SELECT value FROM json_each(?)))`;
+
+// POST /api/chest/put-many { all } | { items, goods }: many things into the
+// chest at once, as above.
+export async function putManyInChest(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  const asked = askedPut(await readJson(context.request));
+  const db = context.env.DB;
+  const user = session.userId;
+  const now = context.now;
+  // The bag's items as the bag lists them, the newest first.
+  const bag = bagItems(player).reverse();
+  const setting = itemsInSetting(player);
+  let items = [];
+  if (asked.all === 'items') items = bag.filter((item) => !setting.has(item.id));
+  else if (asked.items.length > 0) {
+    const marked = new Set(asked.items);
+    items = bag.filter((item) => marked.has(item.id));
+    if (items.length !== marked.size) throw changed();
+    requireNotInSetting(player, ...items);
+  }
+  const held = asked.all === 'items' ? [] : heldGoods(row);
+  let goods = held;
+  if (!asked.all) {
+    const marked = new Set(asked.goods);
+    goods = held.filter((good) => marked.has(`${good.kind}:${good.id}`));
+    if (goods.length !== marked.size) throw changed();
+  }
+  const all = items.length + goods.length;
+  // Nothing there: the page missed a change.
+  if (all === 0) throw changed();
+  // The items while the chest has room, counted from the chest as read.
+  const inChest = (await db.prepare('SELECT COUNT(*) AS count FROM chest_items WHERE user_id = ?').bind(user).first())?.count ?? 0;
+  const putItems = items.slice(0, Math.max(0, slots(player, now) - inChest)).map((item) => item.id);
+  const put = putItems.length + goods.length;
+  if (put === 0) throw new ApiError(409, 'chest_full', `Skrzynia Konta mieści ${slots(player, now)} przedmiotów. Wyjmij coś, żeby włożyć nowy.`);
+  // The goods leave their columns whole, a scroll its own column (1061);
+  // the pieces got from others go in marked so (tradedLeaving: all of
+  // them, as the whole stack leaves), the camp's resources and the
+  // scrolls with none, as at "Włóż".
+  const foreignOf = JSON.parse(row.foreign_stacks ?? '{}');
+  const leaving = {};
+  const scrolls = [];
+  const rows = [];
+  for (const good of goods) {
+    if (good.kind === 'scroll') scrolls.push(SCROLL_COLUMNS[good.id]);
+    else leaving[COLUMNS[good.kind]] = [...(leaving[COLUMNS[good.kind]] ?? []), good.id];
+    const traded = good.kind === 'resource' || good.kind === 'scroll' ? 0 : tradedLeaving(foreignOf[`${good.kind}:${good.id}`] ?? 0, good.count, good.count);
+    rows.push([good.kind, good.id, good.count, traded]);
+  }
+  const columns = Object.entries(leaving);
+  await atomically(
+    db,
+    [
+      assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT COUNT(*) FROM chest_items WHERE user_id = ?) = ?', [row.id, row.version, user, inChest]),
+      ...(putItems.length > 0
+        ? [
+            // In the order put in: the chest lists its items so.
+            db
+              .prepare(
+                `INSERT INTO chest_items (user_id, character_id, item_id, data, created_at, put_at)
+                 SELECT ?, i.character_id, i.id, i.data, i.created_at, ? FROM json_each(?) AS j JOIN items i ON i.id = j.value
+                 WHERE i.character_id = ? AND i.slot IS NULL ORDER BY j.key`,
+              )
+              .bind(user, now, JSON.stringify(putItems), row.id),
+            db.prepare('DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))').bind(row.id, JSON.stringify(putItems)),
+          ]
+        : []),
+      ...(rows.length > 0
+        ? [
+            db
+              .prepare(
+                `INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded)
+                 SELECT ?, ?, json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]') FROM json_each(?) WHERE 1
+                 ON CONFLICT (user_id, character_id, kind, good) DO UPDATE SET count = count + excluded.count, traded = traded + excluded.traded`,
+              )
+              .bind(user, row.id, JSON.stringify(rows)),
+          ]
+        : []),
+      // A favourite no longer, once in the chest (putInChest), and the
+      // version moves with the bag.
+      db
+        .prepare(
+          `UPDATE characters SET ${columns.map(([column]) => `${column} = ${withoutStacks(column)}, `).join('')}${scrolls.map((column) => `${column} = 0, `).join('')}favorites = ${withoutFavorites}, version = version + 1 WHERE id = ?`,
+        )
+        .bind(...columns.map(([, ids]) => JSON.stringify(ids)), JSON.stringify(putItems), row.id),
+    ],
+    changed,
+  );
+  return answer(context, session, { put: { count: put, of: all } });
 }
 
 async function answer(context, session, extra = {}) {
