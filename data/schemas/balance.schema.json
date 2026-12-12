@@ -98,11 +98,15 @@
           "maximum": 1,
           "description": "Przebicie pancerza ze Zręczności (1588 B, 9.12.2026): ciosy postaci, towarzyszy i ech z Przymierza omijają taką część szansy na unik, jaką daje ta sama ocena uniku przeciw poziomowi celu, w pancerzu celu (0,75: ¾ szansy, najwyżej ¾ z dodgeCap, czyli 22,5%). Stwory, przywołańce i zwierzęta postaci (Sokół, Kula piorunów) nie przebijają."
         },
-        "spellPierce": {
+        "dexPierceByClass": {
+          "type": "object",
+          "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 },
+          "description": "Własny udział klasy w przebiciu pancerza zamiast dexPierce (1689 A, 12.12.2026): Łucznik 1, czyli cała szansa na unik, najwyżej cały dodgeCap (30%). Autor: „Łucznik sobie nie radzi na arenie, szczególnie jako Mistrz Łuku”."
+        },
+        "spellPower": {
           "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "description": "Przebicie Odporności na magię (1686 A, 11.12.2026): czary postaci, towarzyszy i ech z Przymierza, także ich przywołańców, omijają taką część Odporności na magię celu (0,7: 70%), tak jak Zręczność przebija Pancerz. Dotyczy każdego ciosu magią, efektów trwałych (podpalenie, trucizna, odmrożenie) i Leczenie razi. Stwory i zwierzęta postaci (Sokół, Kula piorunów) nie przebijają. Wybór autora razem z resistShare (części zbroi dają tyle Odporności na magię co Pancerza): „Czary postaci, towarzyszy i przywołańców przebijają 70% Odporności na magię celu, tak jak Zręczność przebija Pancerz”."
+          "minimum": 1,
+          "description": "Moc czarów (1689 A, 12.12.2026): obrażenia magiczne postaci, towarzyszy i ech z Przymierza, także ich przywołańców i zwierząt (czary, ciosy żywiołem, efekty trwające z żywiołem, Odwieczna zima, Leczenie razi), są tyle razy większe (1,5: o 50%). Zastępuje przebicie Odporności na magię z 1686 A. Autor: „to przebicie odporności na magię jednak artificial za bardzo”, a przedmioty dają tyle samo Pancerza co Odporności. Stwory biją jak dotąd, a w zamian mają więcej Odporności na magię (creatureMagicResist w src/engine/formulas.js, 1689 A): tyle, żeby czar postaci z ich poziomu bił je tak samo jak przed 0.7.23, bez przebicia; stwory mają mało własnej Odporności na magię, więc to prawie tyle samo co z przebiciem."
         },
         "critPerPerception": {
           "type": "number",
@@ -352,7 +356,7 @@
         },
         "resistShare": {
           "type": "object",
-          "description": "Własna Odporność na magię części zbroi (od 9.12.2026; autor: „Może niech też przedmioty dają bazową odporność na magię - trochę tak jak Pancerz na obrażenia fizyczne?”): taka część jej Pancerza (po ulepszeniach, gwiazdkach i kamieniu), według rodziny podstawy (family, a bez niej id). Rodzina spoza listy nie daje nic. Od 0.7.23 (1686 A, autor: „przedmioty powinny dawać tyle samo mniej więcej oczywiscie w zakresie jakichś widełek pancerza i odporności na magię”) szata i komża 120% Pancerza, lżejsze części 100%, a kolczuga, hełm i tarcza 80%; czary postaci przebijają za to 70% Odporności na magię celu (combat.spellPierce). W pojedynkach graczy działa tak samo jak wszędzie (od 0.6.79 magia nie uderza tam mocniej; autor: „Ale magia miała nie uderzać mocniej na Arenie, bo magowie są za silni teraz”).",
+          "description": "Własna Odporność na magię części zbroi (od 9.12.2026; autor: „Może niech też przedmioty dają bazową odporność na magię - trochę tak jak Pancerz na obrażenia fizyczne?”): taka część jej Pancerza (po ulepszeniach, gwiazdkach i kamieniu), według rodziny podstawy (family, a bez niej id). Rodzina spoza listy nie daje nic. Od 0.7.23 (1686 A, autor: „przedmioty powinny dawać tyle samo mniej więcej oczywiscie w zakresie jakichś widełek pancerza i odporności na magię”) szata i komża 120% Pancerza, lżejsze części 100%, a kolczuga, hełm i tarcza 80%; czary postaci przebijały za to 70% Odporności na magię celu (combat.spellPierce), a od 0.7.26 (1689 A) zamiast przebicia biją o 50% mocniej (combat.spellPower). W pojedynkach graczy działa tak samo jak wszędzie (od 0.6.79 magia nie uderza tam mocniej; autor: „Ale magia miała nie uderzać mocniej na Arenie, bo magowie są za silni teraz”).",
           "additionalProperties": { "type": "number", "minimum": 0 }
         },
         "statPerBudget": {

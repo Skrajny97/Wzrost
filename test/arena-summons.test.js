@@ -146,10 +146,12 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
 
   test('a foe raised by poison rises only as it falls, so in a duel only at its end: no blow comes after it', () => {
     // Since 0.6.95 (the Licz's skills ×0.9) its poison ends fewer of
-    // these duels: with its first gear none of the 16, with its second gear
-    // more than half, so both go here.
+    // these duels, and since 0.7.26 (1689 A) the poison meets the rival's
+    // whole Odporność na magię, striking half as hard again: of 32 duels
+    // none with the Licz's first four gears, 7 with its sixth gear and 12
+    // with its seventh, so these two go here.
     let raised = 0;
-    for (const side of [licz, fighter('shadow', LEVEL, 1, 'poisoned-blade', 'Licz')]) {
+    for (const side of [fighter('shadow', LEVEL, 5, 'poisoned-blade', 'Licz'), fighter('shadow', LEVEL, 6, 'poisoned-blade', 'Licz')]) {
       for (let seed = 0; seed < 16; seed++) {
         const { events } = arenaDuel({ attacker: side, defender: rival, seed: `licz-${seed}` }, content).fight;
         const at = events.findIndex((event) => event.kind === 'summon' && event.skill === 'risen');

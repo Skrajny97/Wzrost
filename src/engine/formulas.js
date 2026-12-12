@@ -38,42 +38,39 @@ export function cappedChance(rating, opponentLevel, cap, balance) {
 // blows of a character, a companion or a pact's echo skip this share of the
 // target's armour, the share of the dodge chance their dodge rating gives
 // against the target's level (balance.combat.dexPierce, ¾), so at most ¾ of
-// the dodge cap (22.5%). Creatures and the summons pierce nothing.
+// the dodge cap (22.5%). The Łucznik's whole dodge chance, so at most the
+// whole cap (30%: balance.combat.dexPierceByClass, 1689 A, 12.12.2026; the
+// author: „Łucznik sobie nie radzi na arenie, szczególnie jako Mistrz
+// Łuku”). Creatures and the summons pierce nothing.
+/**
+ * @param {{ classId?: string }} unit
+ * @param {Balance} balance
+ */
+export function armorPierceShare(unit, balance) {
+  const tuning = /** @type {{ dexPierce?: number, dexPierceByClass?: Record<string, number> }} */ (balance.combat);
+  const own = unit.classId ? tuning.dexPierceByClass?.[unit.classId] : undefined;
+  return own ?? tuning.dexPierce ?? 0;
+}
+
 /**
  * @param {{ isPlayer?: boolean, companion?: boolean, dodgeRating?: number, classId?: string }} unit
  * @param {number} opponentLevel
  * @param {Balance} balance
  */
 export function armorPierce(unit, opponentLevel, balance) {
-  // A class's own share where balance.combat.dexPierceByClass names one
-  // (#278, measured on the Arena's characters).
-  const tuning = /** @type {{ dexPierce?: number, dexPierceByClass?: Record<string, number> }} */ (balance.combat);
-  const own = unit.classId ? tuning.dexPierceByClass?.[unit.classId] : undefined;
-  const share = own ?? tuning.dexPierce ?? 0;
+  const share = armorPierceShare(unit, balance);
   if (share <= 0 || !(unit.isPlayer || unit.companion)) return 0;
   return share * cappedChance(unit.dodgeRating ?? 0, opponentLevel, balance.combat.dodgeCap, balance);
 }
 
-// The spells pierce the Odporność na magię (1686 A, the author's choice,
-// 11.12.2026): the armour's parts give as much Odporność na magię as Pancerz
-// (balance.items.resistShare), and the spells of a character, a companion or
-// a pact's echo, their summons' among them, skip this share of the target's
-// Odporność na magię (balance.combat.spellPierce, 70%), as Zręczność pierces
-// the armour. Creatures and the pets (Sokół, Kula piorunów) pierce nothing.
-/**
- * @param {{ isPlayer?: boolean, companion?: boolean }} unit
- * @param {Balance} balance
- */
-export function spellPierce(unit, balance) {
-  const share = /** @type {{ spellPierce?: number }} */ (balance.combat).spellPierce ?? 0;
-  if (share <= 0 || !(unit.isPlayer || unit.companion)) return 0;
-  return share;
-}
-
-// The spells' power (#278): the magic blows of a character, a companion or
-// a pact's echo, their summons' and pets' among them, strike this many
-// times harder (balance.combat.spellPower, 1 when it is absent). Creatures
-// strike as they are.
+// The spells' power (1689 A, 12.12.2026): the armour's parts give about as
+// much Odporność na magię as Pancerz (1686 A, balance.items.resistShare), so
+// the magic strikes harder instead of skipping a share of the Odporność (the
+// author: „to przebicie odporności na magię jednak artificial za bardzo”).
+// The magic blows of a character, a companion or a pact's echo, their
+// summons' and pets' among them, strike this many times harder
+// (balance.combat.spellPower, 1 when it is absent). Creatures strike as
+// they are.
 /**
  * @param {{ isPlayer?: boolean, companion?: boolean }} unit
  * @param {Balance} balance
@@ -81,6 +78,24 @@ export function spellPierce(unit, balance) {
 export function spellPower(unit, balance) {
   const power = /** @type {{ spellPower?: number }} */ (balance.combat).spellPower ?? 1;
   return unit.isPlayer || unit.companion ? power : 1;
+}
+
+// A creature's Odporność na magię at a level (#193): its own, base and
+// perLevel a level more than the first (monsters.json magicResist), and as
+// much more as takes the characters' stronger spells (spellPower) back from
+// a foe of its level (1689 A): power × (R + K) − K, K = kValue of its level.
+// A spell of a character of the creature's level hurts it as before; one of
+// a character above it hits it harder and one below it softer, as the blows
+// against its armour.
+/**
+ * @param {{ magicResist?: { base: number, perLevel: number } }} monster
+ * @param {number} level
+ * @param {Balance} balance
+ */
+export function creatureMagicResist(monster, level, balance) {
+  const own = monster.magicResist ? monster.magicResist.base + monster.magicResist.perLevel * (level - 1) : 0;
+  const power = /** @type {{ spellPower?: number }} */ (balance.combat).spellPower ?? 1;
+  return Math.round(power * own + (power - 1) * kValue(level, balance));
 }
 
 // Damage multiplier from the stat a weapon or attack uses. The bonus has the

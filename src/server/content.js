@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, evolutionArt, landBestiaryChest, meetingChances, ordinaryMaterial, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
+import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, evolutionArt, landBestiaryChest, meetingChances, ordinaryMaterial, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
 import { arenaOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
@@ -318,17 +318,18 @@ export const firstSteps = tutorial.firstSteps;
 // and its weak points and its Odporność na magię (1074 A; the author: „I
 // skąd wiedzieć na co jest podatny stwór?”; #193): `weak` the share of more
 // damage from an element, `magicResist` its magic resistance at the middle
-// of its levels, which the page turns into a percent at the character's
-// level (resistK).
+// of its levels as in a fight (creatureMagicResist, 1689 A), which the page
+// turns into a percent at the character's level (resistK).
 const dangerView = (game) => (danger) => {
   const monster = game.monstersById[danger.monsterId];
   const level = Math.round((danger.minLevel + danger.maxLevel) / 2);
+  const magicResist = creatureMagicResist(monster, level, game.balance);
   return {
     ...danger,
     name: monster.name,
     family: monster.family,
     ...(monster.weaknesses && { weak: monster.weaknesses }),
-    ...(monster.magicResist && { magicResist: Math.round(monster.magicResist.base + monster.magicResist.perLevel * (level - 1)) }),
+    ...(magicResist > 0 && { magicResist }),
   };
 };
 
@@ -598,6 +599,9 @@ export function publicContent() {
     // + base + perLevel × level), as reduction in formulas.js; the
     // Bestiariusz shows it at the character's level (1074 A).
     resistK: { base: game.balance.combat.kBase, perLevel: game.balance.combat.kPerLevel },
+    // How many times harder the characters' spells hit (1689 A); the
+    // Bestiariusz counts it in (spellPower in formulas.js).
+    spellPower: game.balance.combat.spellPower ?? 1,
     // Background music: the client plays it on every screen (music.js).
     music: data.music,
     // Recorded combat sounds and voices (sound.js).

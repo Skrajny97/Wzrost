@@ -36,10 +36,11 @@
 // powodowały, że nagle sobie nie radzą postacie zadające obrażenia
 // magiczne”): the game without the spells' pierce of 1686 A, with spells
 // stronger by a factor (balance.combat.spellPower), and as before 0.7.23.
-// For 1689: its A (spells ×1.5 without the pierce, the Łucznik's arrows
-// piercing armour by the whole dodge chance) beside the same with the forms
-// that fell in the duels of the model's tests evened out by their own
-// skills, as 1590 B did.
+// Since 0.7.26 its A is the game (1689 A: spells ×1.5 without the pierce,
+// the Łucznik's arrows piercing armour by the whole dodge chance, and nine
+// forms evened out by their own skills, as 1590 B did): the game beside
+// spells ×1.4 and ×1.6 and the Łucznik's arrows piercing as the other
+// classes' blows.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -88,47 +89,20 @@ const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${classNam
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
 // The variants: each a change of a copy of the game's data, here the rules
-// of every fight that set spells against the Odporność na magię (#278):
-// without the spells' pierce of 1686 A (balance.combat.spellPierce), with
-// the spells of a character's side stronger (balance.combat.spellPower),
-// and with the Łucznik's arrows piercing more of the armour
-// (balance.combat.dexPierceByClass: the whole dodge chance instead of ¾,
-// so at most 30% instead of 22.5%).
-const spells = (power, arrows = null) => (data) => {
-  data.balance.combat.spellPierce = 0;
+// of every fight that set spells against the Odporność na magię (1689): the
+// spells of a character's side stronger or weaker than in the game
+// (balance.combat.spellPower), and the Łucznik's arrows piercing as much of
+// the armour as the other classes' blows (balance.combat.dexPierceByClass:
+// ¾ of the dodge chance, so at most 22.5%, instead of the whole, at most
+// 30%).
+const spells = (power) => (data) => {
   data.balance.combat.spellPower = power;
-  if (arrows) data.balance.combat.dexPierceByClass = { archer: arrows };
-};
-// Each named skill's numbers times a factor, both ends of a range, kept to
-// 4 significant digits as the game's data writes them.
-const grow = (factors) => (data) => {
-  for (const [id, params] of Object.entries(factors)) {
-    const skill = data.evolutions.skills.find((one) => one.id === id);
-    for (const [key, factor] of Object.entries(params)) {
-      const value = skill.params[key];
-      skill.params[key] = Array.isArray(value) ? value.map((end) => +(end * factor).toPrecision(4)) : +(value * factor).toPrecision(4);
-    }
-  }
-};
-// 1689: the forms that fell in the model's duels without the pierce, evened
-// out by their own skills (the Awatar Żywiołów, the Stwórca Żywiołów, the
-// Demiurg, the Lodowy Król, the Lodowy Bóg, the Wcielenie Zimy, the Licz,
-// the Cesarz Nawii and the Arcymag Żywiołów).
-const EVENED = {
-  'cataclysm': { power: 1.18, single: 1.18 },
-  'elemental': { power: 1.55 },
-  'ice-eternity': { power: 1.2 },
-  'world-genesis': { power: 1.15, single: 1.15 },
-  'great-frost': { power: 1.2 },
-  'death-touch': { power: 1.1, dotPower: 1.1 },
-  'pestilence': { power: 1.1, dotPower: 1.1 },
-  'ice-storm': { power: 1.1, single: 1.1 },
-  'meteor-shower': { power: 1.1, single: 1.1 },
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['bez przebicia, czary ×1,5, strzały Łucznika przebijają pancerz jak cała szansa na unik (do 30%)', spells(1.5, 1)],
-  ['to samo i formy wyrównane własnymi umiejętnościami (1689)', (data) => [spells(1.5, 1), grow(EVENED)].forEach((change) => change(data))],
+  ['czary ×1,4', spells(1.4)],
+  ['czary ×1,6', spells(1.6)],
+  ['strzały Łucznika przebijają pancerz jak inne klasy (¾ szansy na unik, do 22,5%)', (data) => (data.balance.combat.dexPierceByClass = {})],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
@@ -240,7 +214,7 @@ const magicLine = (formId) => {
 const kindOf = (character) => (['mage', 'cleric'].includes(character.classId) || magicLine(character.evolution) ? 'magia' : 'ciosy');
 // What share of a plain blow lands on the rival, by its defences (dodge and
 // armour, with Zręczność's pierce, for a blow; Odporność na magię for a
-// spell, less its pierce and times its power), each side as its variant
+// spell, times its power), each side as its variant
 // makes it: the mean over the pairs. Beside
 // it the dodge's chance and what the armour or the Odporność takes of what
 // gets past the dodge.
@@ -252,7 +226,7 @@ const landing = (hitter, target, variantContent) => {
     const cut = engine.reduction(armour, hitter.level, balance);
     return { land: (1 - dodge) * (1 - cut), dodge, cut };
   }
-  const cut = engine.reduction(target.magicResist * (1 - engine.spellPierce(hitter, balance)), hitter.level, balance);
+  const cut = engine.reduction(target.magicResist, hitter.level, balance);
   return { land: engine.spellPower(hitter, balance) * (1 - cut), dodge: 0, cut };
 };
 for (const variant of VARIANTS) {

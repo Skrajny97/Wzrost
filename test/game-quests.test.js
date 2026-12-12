@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
-import { classXpToNext, createRng, generateItem, itemName, meetingChances, notificationsDue, questPeriod, simulateHunt, unknownCreatures, upgradeCost, xpToNext } from '../src/engine/index.js';
+import { classXpToNext, createRng, generateItem, itemName, meetingChances, monsterCombatant, notificationsDue, questPeriod, simulateHunt, unknownCreatures, upgradeCost, xpToNext } from '../src/engine/index.js';
 import { engineCharacter } from '../src/server/characters.js';
 import { skipTime } from '../src/server/testing.js';
 import { content } from './helpers/content.js';
@@ -408,19 +408,20 @@ describe('Bestiariusz', () => {
     assert.equal(data.regions[0].dangers.length, 23);
     assert.ok(data.regions[0].dangers.every((danger) => danger.chance === undefined && danger.name));
     // Its weak points and its Odporność na magię (1074 A, #193): the share
-    // of more damage and the resistance at the middle of its levels; the page
-    // turns it into a percent against the character's level with resistK.
+    // of more damage and the resistance at the middle of its levels, as in a
+    // fight (1689 A); the page turns it into a percent against the
+    // character's level with resistK.
     const places = data.regions.flatMap((region) => region.areas);
     const all = places.flatMap((area) => area.dangers);
     for (const danger of all) {
       const monster = content.monstersById[danger.monsterId];
       const middle = Math.round((danger.minLevel + danger.maxLevel) / 2);
       assert.deepEqual(danger.weak, monster.weaknesses);
-      const magic = monster.magicResist && Math.round(monster.magicResist.base + monster.magicResist.perLevel * (middle - 1));
-      assert.equal(danger.magicResist, magic);
+      assert.equal(danger.magicResist, monsterCombatant({ monsterId: danger.monsterId, level: middle, id: 'e1' }, content).magicResist || undefined);
     }
     assert.ok(all.some((danger) => danger.weak) && all.some((danger) => danger.magicResist > 0));
     assert.deepEqual(data.resistK, { base: content.balance.combat.kBase, perLevel: content.balance.combat.kPerLevel });
+    assert.equal(data.spellPower, content.balance.combat.spellPower);
     assert.deepEqual((await call('GET', '/api/character', { cookie })).data.character.met, []);
     const { report, character } = await hunt();
     assert.ok(fought(report).length > 0);

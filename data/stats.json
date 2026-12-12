@@ -10,7 +10,7 @@
     "id": "dexterity",
     "name": "Zręczność",
     "accusative": "Zręczność",
-    "combat": "Obrażenia sztyletem i łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Zręczność, a połowę broń. Szybkość: ruszasz się wcześniej i do 3 razy częściej. Unik ciosów fizycznych: najwyżej 30%. Przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, najwyżej 22,5%.",
+    "combat": "Obrażenia sztyletem i łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Zręczność, a połowę broń. Szybkość: ruszasz się wcześniej i do 3 razy częściej. Unik ciosów fizycznych: najwyżej 30%. Przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, najwyżej 22,5%, a u Łucznika całej szansie na unik, najwyżej 30%.",
     "events": "Wspinaczka, rozbrajanie pułapek."
   },
   {

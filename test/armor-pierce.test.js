@@ -5,7 +5,9 @@
 // nothing, and neither do the blows of the summons and the pets, which are
 // the creatures' own. Everywhere alike: the Arena, the explorations, the
 // Towers and the Labirynt. The Statystyki show it among the Parametry
-// dodatkowe, the companion's card under its dodge.
+// dodatkowe, the companion's card under its dodge. Since 0.7.26 (1689 A) a
+// Łucznik's blows skip the share of its whole dodge chance
+// (balance.combat.dexPierceByClass), so at most 30%.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -17,7 +19,7 @@ import { content } from './helpers/content.js';
 const balance = content.balance;
 const tuning = balance.combat;
 // The same game without the pierce, to set the blows side by side.
-const without = { ...content, balance: { ...balance, combat: { ...tuning, dexPierce: 0 } } };
+const without = { ...content, balance: { ...balance, combat: { ...tuning, dexPierce: 0, dexPierceByClass: {} } } };
 
 // Equal but for the last bits of a float (0,75 × 0,3 is 0,22499…).
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} ≠ ${expected}`);
@@ -37,17 +39,23 @@ function dealtBy({ character, equipped }, game) {
 }
 
 describe('Zręczność przebija pancerz (1588 B)', () => {
-  test('the numbers in the data: ¾ of the dodge chance, at most 22,5%', () => {
+  test('the numbers in the data: ¾ of the dodge chance, at most 22,5%; a Łucznik\'s whole, at most 30%', () => {
     assert.equal(tuning.dexPierce, 0.75);
     near(tuning.dexPierce * tuning.dodgeCap, 0.225);
+    assert.deepEqual(tuning.dexPierceByClass, { archer: 1 });
+    near(tuning.dexPierceByClass.archer * tuning.dodgeCap, 0.3);
   });
 
-  test('a character pierces ¾ of its dodge chance against the target\'s level; a creature nothing', () => {
+  test('a character pierces ¾ of its dodge chance against the target\'s level, a Łucznik the whole; a creature nothing', () => {
     const archer = playerAt('archer', 200);
     const unit = playerCombatant({ ...archer, name: 'Mira' }, content);
     const pierce = armorPierce(unit, 200, balance);
-    assert.equal(pierce, 0.75 * cappedChance(unit.dodgeRating, 200, tuning.dodgeCap, balance));
-    assert.ok(pierce > 0.1 && pierce <= 0.225, String(pierce));
+    assert.equal(pierce, cappedChance(unit.dodgeRating, 200, tuning.dodgeCap, balance));
+    assert.ok(pierce > 0.1 && pierce <= 0.3, String(pierce));
+    const shadow = playerCombatant({ ...playerAt('shadow', 200), name: 'Mira' }, content);
+    const shade = armorPierce(shadow, 200, balance);
+    assert.equal(shade, 0.75 * cappedChance(shadow.dodgeRating, 200, tuning.dodgeCap, balance));
+    assert.ok(shade > 0.1 && shade <= 0.225, String(shade));
     // Against a foe of a higher level, less.
     assert.ok(armorPierce(unit, 260, balance) < pierce);
     const monsterId = Object.values(content.monstersById).find((monster) => !monster.boss).id;
@@ -65,7 +73,12 @@ describe('Zręczność przebija pancerz (1588 B)', () => {
     assert.ok(pierce > 0);
     const values = companionValues(companion, { level: 100, classLevel: 100 }, content);
     assert.equal(values.armorPierce, pierce);
-    near(values.armorPierce, 0.75 * values.dodge);
+    // A Łucznik, its whole dodge chance; a Cień, ¾ of it.
+    near(values.armorPierce, values.dodge);
+    const shadow = { ...companion, id: 'shadow-1', classId: 'shadow' };
+    const shade = companionValues(shadow, { level: 100, classLevel: 100 }, content);
+    assert.ok(shade.armorPierce > 0);
+    near(shade.armorPierce, 0.75 * shade.dodge);
   });
 
   test('the blows of a Łucznik and a Cień take more from an armoured foe; a summoner\'s summons take as much as before', () => {
@@ -90,8 +103,12 @@ describe('Zręczność przebija pancerz (1588 B)', () => {
     const extra = extraValues(character, equipped, content);
     const unit = playerCombatant({ character, equipped, name: 'Mira' }, content);
     assert.equal(extra.armorPierce.chance, armorPierce(unit, character.level, balance));
-    assert.equal(extra.armorPierce.share, 0.75);
-    near(extra.armorPierce.cap, 0.225);
+    assert.equal(extra.armorPierce.share, 1);
+    near(extra.armorPierce.cap, 0.3);
     assert.ok(statShares(character, equipped, content).dexterity.armorPierce > 0);
+    const shadow = playerAt('shadow', 200);
+    const shade = extraValues(shadow.character, shadow.equipped, content).armorPierce;
+    assert.equal(shade.share, 0.75);
+    near(shade.cap, 0.225);
   });
 });
