@@ -60,8 +60,11 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     // strike half as hard again (1689), and the mages' forms that fell grew
     // by their own skills: the Licz then won 24% of its duels at level 200,
     // so Dotyk śmierci and its poison grew ×1.1. Since 0.7.27 they are ×0.9
-    // again, with the Licz's other skills (above).
-    assert.deepEqual(skill('death-touch').params.power, [1.27, 1.814]);
+    // again, with the Licz's other skills (above). Since 0.7.28 the ×1.1 of
+    // 0.7.26 is taken back, as for the other eight forms that grew only to
+    // fit the simulation's bounds (test/pvp-arena.test.js): Dotyk śmierci
+    // and its poison are at 90% of their numbers of 0.7.25.
+    assert.deepEqual(skill('death-touch').params.power, [1.154, 1.649]);
     assert.deepEqual(skill('black-venom').params.dotPower, [0.172, 0.2753]);
     // The staff hits at 48% of a Mage's in the whole line, the Truciciel's
     // dagger at 70% of its own.
@@ -86,7 +89,7 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     }
   });
 
-  test('in the Arena the Nekromanta wins 30–70% of its duels at level 100 and the Licz 15–70% at level 200 since 0.7.27 (before 1277 A, by the old rules: 31% and 39%)', () => {
+  test('in the Arena the Nekromanta at level 100 and the Licz at level 200 each win 5–95% of their duels: only a broken form fails (0.7.28; before 1277 A, by the old rules: 31% and 39%)', () => {
     // tools/pvp-arena-sim.mjs as the evolution tests take it: every path
     // against every path, one seed, the realistic gear. On real stats
     // (1495 A, 8.12.2026) the Nekromanta wins 46% and the Licz 41%; with
@@ -99,10 +102,14 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     // strike with blows ×1.1) the Licz wins 17% here and the Nekromanta 38%.
     // In real duels since 0.6.74 the Licz won 68% of 68 against 41% for the
     // simulation's players in the same pairs (with 3 times their HP), so
-    // the floor here is 15%.
+    // the floor here is 15%. Since 0.7.28 the bounds only catch a broken
+    // form, from 5% to 95%, as everywhere (test/pvp-arena.test.js): in real
+    // duels the Licz is among the strongest forms (66.7% of 69 duels since
+    // 0.6.74, 33.6% for the simulation's players in the same pairs). Now
+    // the Nekromanta wins 37.5% here and the Licz 17.8%.
     const second = measure({ level: 100, seeds: 1, model: 'realistic', paths: true }, content);
-    assert.ok(second.paths.necromancer >= 0.3 && second.paths.necromancer <= 0.7, `the Nekromanta wins ${second.paths.necromancer}`);
+    assert.ok(second.paths.necromancer >= 0.05 && second.paths.necromancer <= 0.95, `the Nekromanta wins ${second.paths.necromancer}`);
     const third = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);
-    assert.ok(third.paths.lich >= 0.15 && third.paths.lich <= 0.7, `the Licz wins ${third.paths.lich}`);
+    assert.ok(third.paths.lich >= 0.05 && third.paths.lich <= 0.95, `the Licz wins ${third.paths.lich}`);
   });
 });

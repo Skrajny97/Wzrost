@@ -2180,6 +2180,10 @@
     "0.7.27": {
       "title": "Version 0.7.27",
       "body": "- The forms of the Warrior, the Archer and the Shadow that fight with weapons rather than spells have 10% stronger skills from their second form up: blows, arrows, bleeding and the attacks of summoned animals. The exception is the Berserker, who wins most of its Arena duels anyway.\n- The skills of the six magic forms that win most often in the Arena are 10% weaker: the Lich, the Necromancer, the Prophet, the Saint, the Miracle Worker and the Frost King. Both their damage and their healing are weaker. Touch of Death of the Lich and Ice Storm of the Frost King therefore lose the strengthening of version 0.7.26.\n- Skills work everywhere, so these forms also fight stronger or weaker on explorations, in the Towers and in the Labyrinth."
+    },
+    "0.7.28": {
+      "title": "Version 0.7.28",
+      "body": "- The strengthening of nine magic forms from version 0.7.26 is taken back. Weaker again are: Meteor Shower of the Elemental Archmage, Cataclysm of the Avatar of the Elements, Elemental of the Creator of Elements, Ice Eternity of the Frost God, Beginning of the World of the Demiurge, Great Frost of the Winter Incarnate and Pestilence of the Emperor of Nav. Touch of Death of the Lich and Ice Storm of the Frost King have 90% of their strength from before version 0.7.26, since version 0.7.27 had already weakened their forms.\n- That strengthening evened the forms out only in the duel simulation. In real Arena fights magic forms such as the Lich and the Frost King win more often than the simulation showed, so the balance of the forms now rests on real fights.\n- The World Bosses have from 2% less to 3% more Health, so they fall as fast as before.\n- Skills work everywhere, so these forms are also weaker on explorations, in the Towers and in the Labyrinth."
     }
   }
 }

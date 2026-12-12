@@ -45,6 +45,10 @@
 // of the forms that strike with blows are ×1.1 and those of the six magic
 // forms that won the most of the live duels ×0.9 (tools/arena-census.mjs),
 // beside the game as it was in 0.7.26.
+// Since 0.7.28 (the author, 12.12.2026: „…Licz i Wcielenie Zimy i ogólnie
+// magowie to jedne z silniejszych form”): the game, where the skills of the
+// nine magic forms that 0.7.26 made stronger only to fit the model of the
+// duel tests are taken back, beside the game as it was in 0.7.27.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -92,39 +96,29 @@ const classOrder = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
 const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${className[classId] ?? classId})` : `${className[classId] ?? classId}, bez ewolucji`);
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
-// The variants: each a change of a copy of the game's data, here the own
-// skills of the two groups of forms that 0.7.27 changed (DECISIONS.md,
-// „Formy fizyczne mocniej, sześć form magicznych słabiej”). PHYSICAL: the
-// forms of the Wojownik, the Łucznik and the Cień that strike with blows,
-// from their second forms on, but the Berserker, who won 88% of the live
-// duels since 0.6.91; their blows (DAMAGE) grew ×1.1. MAGIC: the magic
-// forms that won at least 55% of at least 15 live duels since 0.6.91
-// (tools/arena-census.mjs: the Licz, the Prorok, the Święty, the
-// Cudotwórca, the Nekromanta and the Lodowy Król); their blows and their
-// healing (HEALING, the hymn's and the choir's bonus to the damage among
-// it) shrank ×0.9. „jak w 0.7.26” takes both back.
-const PHYSICAL = ['arena-champion', 'bastion', 'horde-slayer', 'arena-legend', 'colossus', 'ravager', 'immortal', 'titan', 'unstoppable', 'gods-champion', 'world-shield', 'marksman', 'bow-master', 'celestial-archer', 'star-lord', 'master-hunter', 'wild-lord', 'beast-lord', 'hunt-god', 'kingslayer', 'godslayer', 'soul-reaper', 'soul-lord', 'phantom', 'shadow-lord', 'dark-prince', 'dark-king'];
-const MAGIC = ['necromancer', 'lich', 'miracle-worker', 'saint', 'prophet', 'frost-monarch'];
-const DAMAGE = ['power', 'single', 'dotPower', 'chainPower', 'charge'];
-const HEALING = ['heal', 'hot', 'partyHeal', 'chorus'];
-const scaled = (params, keys, factor) => {
-  const out = { ...params };
-  for (const key of keys) {
-    if (typeof out[key] === 'number') out[key] *= factor;
-    else if (Array.isArray(out[key])) out[key] = out[key].map((value) => value * factor);
-  }
-  if (Array.isArray(out.pack)) out.pack = out.pack.map((one) => scaled(one, keys, factor));
-  return out;
+// The variants: each a change of a copy of the game's data. „jak w 0.7.27”
+// gives back the own skills of the nine magic forms that 0.7.26 made
+// stronger only to fit the model of the duel tests and 0.7.28 took back
+// (DECISIONS.md, „Cofnięte wzmocnienia form magicznych z 0.7.26”): their
+// numbers of 0.7.27, Dotyk śmierci's and Lodowa nawałnica's with the ×0.9
+// that 0.7.27 gave their forms.
+const AS_IN_0727 = {
+  'meteor-shower': { power: [1.905, 2.963], single: [2.75, 4.124] },
+  cataclysm: { power: [2.544, 3.522], single: [3.374, 4.639] },
+  elemental: { power: [6.429, 12.31] },
+  'ice-storm': { power: [1.508, 2.127], single: [2.745, 3.715] },
+  'ice-eternity': { power: [6.352, 12.17] },
+  'world-genesis': { power: [3.946, 8.67], single: [4.822, 10.6] },
+  'great-frost': { power: [7.549, 16.62] },
+  'death-touch': { power: [1.27, 1.814], dotPower: [0.2267, 0.3174] },
+  pestilence: { power: [1.121, 2.467], dotPower: [0.2803, 0.6167] },
 };
-const forms = (up, down) => (data) => {
-  for (const skill of data.evolutions.skills) {
-    if (PHYSICAL.includes(skill.evolution)) skill.params = scaled(skill.params, DAMAGE, up);
-    if (MAGIC.includes(skill.evolution)) skill.params = scaled(skill.params, [...DAMAGE, ...HEALING], down);
-  }
+const asIn0727 = (data) => {
+  for (const skill of data.evolutions.skills) if (AS_IN_0727[skill.id]) skill.params = { ...skill.params, ...AS_IN_0727[skill.id] };
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['jak w 0.7.26', forms(1 / 1.1, 1 / 0.9)],
+  ['jak w 0.7.27', asIn0727],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);

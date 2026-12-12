@@ -2730,6 +2730,11 @@
       "id": "0.7.27",
       "title": "Wersja 0.7.27",
       "body": "- Formy Wojownika, Łucznika i Cienia, które walczą bronią, a nie czarami, mają od drugiej formy w górę o 10% mocniejsze umiejętności: ciosy, strzały, krwawienie i ataki przywołanych zwierząt. Wyjątkiem jest Berserker, który i tak wygrywa większość pojedynków na Arenie.\n- O 10% słabsze są umiejętności sześciu form magicznych, które na Arenie wygrywają najczęściej: Licza, Nekromanty, Proroka, Świętego, Cudotwórcy i Lodowego Króla. Słabsze są ich obrażenia i leczenie. Dotyk śmierci Licza i Lodowa nawałnica Lodowego Króla tracą przez to wzmocnienie z wersji 0.7.26.\n- Umiejętności działają wszędzie, więc te formy walczą mocniej albo słabiej także na wyprawach, w Wieżach i w Labiryncie."
+    },
+    {
+      "id": "0.7.28",
+      "title": "Wersja 0.7.28",
+      "body": "- Wzmocnienia dziewięciu form magicznych z wersji 0.7.26 są cofnięte. Słabsze są znowu: Deszcz meteorów Arcymaga Żywiołów, Kataklizm Awatara Żywiołów, Żywiołak Stwórcy Żywiołów, Lodowa wieczność Lodowego Boga, Początek świata Demiurga, Wielki mróz Wcielenia Zimy i Pomór Cesarza Nawii. Dotyk śmierci Licza i Lodowa nawałnica Lodowego Króla mają 90% siły sprzed wersji 0.7.26, bo ich formy osłabiła już wersja 0.7.27.\n- Te wzmocnienia wyrównywały formy tylko w symulacji pojedynków. W prawdziwych walkach na Arenie formy magiczne, takie jak Licz i Lodowy Król, wygrywają częściej, niż pokazywała symulacja, więc balans form opiera się teraz na prawdziwych walkach.\n- Postrachy Krainy mają od 2% mniej do 3% więcej Życia, więc padają w tym samym tempie co dotąd.\n- Umiejętności działają wszędzie, więc te formy są słabsze także na wyprawach, w Wieżach i w Labiryncie."
     }
   ]
 }

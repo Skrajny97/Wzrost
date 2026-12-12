@@ -46,10 +46,6 @@ const FORMS = [
   'ravager', 'immortal', 'titan', 'celestial-archer', 'thunderer', 'beast-lord', 'primordial', 'frost-god',
   'elder-druid', 'archangel', 'heaven-avenger', 'seer', 'soul-reaper', 'navia-king', 'dark-prince',
 ];
-// The forms above that strike with blows (not with spells): since 0.7.27
-// they may win up to 90% in the Arena below, as the Łucznik's did since
-// 0.6.95.
-const BLOWS = new Set(['ravager', 'immortal', 'titan', 'celestial-archer', 'beast-lord', 'soul-reaper', 'dark-prince']);
 const thirds = content.evolutions.filter((evolution) => evolution.stage === 3);
 const fourths = content.evolutions.filter((evolution) => evolution.stage === 4);
 
@@ -572,7 +568,7 @@ describe('the fourth forms against the third forms (tools/class-balance-sim.mjs,
     assert.ok(Math.max(...rows.map(([, fourth]) => fourth.defeats)) <= 0.05);
   });
 
-  test('in the Arena at levels 260 and 300 each fourth form wins 15–75% of its duels against the other paths (those that strike with blows up to 90% since 0.7.27), and the duels last a few rounds', () => {
+  test('in the Arena at levels 260 and 300 each fourth form wins 5–95% of its duels against the other paths (only a broken form fails, 0.7.28), and the duels last a few rounds', () => {
     // Until 1271 B fourteen fourth forms had their own strength in the
     // players' duels (evolutions.json duelPower, duelHp): the Tytan, a
     // shield for its party, struck little in a duel of one against one. Now
@@ -597,15 +593,13 @@ describe('the fourth forms against the third forms (tools/class-balance-sim.mjs,
     // przesunąć balans na rzecz obrażeń fizycznych”): the Niebiański Łucznik
     // wins 89.1% at 260, the Tytan 74.7% at 300, the Lodowy Bóg the least
     // with 18.5% at 260. The bounds are as for the third forms
-    // (test/third-evolution.test.js, where the real duels are): from 15%,
-    // and up to 90% for the forms that strike with blows.
+    // (test/third-evolution.test.js, where the real duels are): since
+    // 0.7.28 they only catch a broken form, from 5% to 95%: the Niebiański
+    // Łucznik wins 89.1% at 260, the Stwórca Żywiołów the least with 14.6%.
     for (const level of [260, 300]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, tuned(content));
       assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-      for (const [id, share] of Object.entries(result.paths)) {
-        const most = content.evolutionsById[id].classId === 'archer' || BLOWS.has(id) ? 0.9 : 0.75;
-        assert.ok(share >= 0.15 && share <= most, `level ${level}: ${id} wins ${share}`);
-      }
+      for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.05 && share <= 0.95, `level ${level}: ${id} wins ${share}`);
       assert.ok(result.median >= 16 && result.median <= 40, `level ${level}: median ${result.median} moves`);
       // The judge ends more duels since the tempo of 1495 A, as in
       // test/pvp-arena.test.js: at most a fifth.

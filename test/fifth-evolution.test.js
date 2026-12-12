@@ -45,10 +45,6 @@ const FORMS = [
   'unstoppable', 'gods-champion', 'world-shield', 'star-lord', 'perun-son', 'hunt-god', 'demiurge', 'winter-incarnate',
   'wilds-father', 'seraph', 'heaven-sword', 'all-seeing', 'soul-lord', 'navia-emperor', 'dark-king',
 ];
-// The forms above that strike with blows (not with spells): since 0.7.27
-// they may win up to 90% in the Arena below, as the Łucznik's did since
-// 0.6.95.
-const BLOWS = new Set(['unstoppable', 'gods-champion', 'world-shield', 'star-lord', 'hunt-god', 'soul-lord', 'dark-king']);
 const fourths = content.evolutions.filter((evolution) => evolution.stage === 4);
 const fifths = content.evolutions.filter((evolution) => evolution.stage === 5);
 
@@ -596,7 +592,7 @@ describe('the fifth forms against the fourth forms (tools/class-balance-sim.mjs,
     assert.ok(Math.max(...rows.map(([, fifth]) => fifth.defeats)) <= 0.1);
   });
 
-  test('in the Arena at levels 350 and 380 each fifth form wins 15–75% of its duels against the other paths (those that strike with blows up to 90% since 0.7.27), and the duels last a few rounds', () => {
+  test('in the Arena at levels 350 and 380 each fifth form wins 5–95% of its duels against the other paths (only a broken form fails, 0.7.28), and the duels last a few rounds', () => {
     // Class levels about 417 and 451 (the tuned curve): every path is a
     // fifth form. No form has a strength of its own in duels since 1271 B
     // (until then duelPower, duelHp): the Miecz Niebios's verdict strikes a
@@ -612,15 +608,13 @@ describe('the fifth forms against the fourth forms (tools/class-balance-sim.mjs,
     // balans na rzecz obrażeń fizycznych”): the Pan Gwiazd wins 83.3% at
     // 350, the Czempion Bogów 80.7%, the Wcielenie Zimy 23.7% and the
     // Cesarz Nawii 23.8%. The bounds are as for the third forms
-    // (test/third-evolution.test.js, where the real duels are): from 15%,
-    // and up to 90% for the forms that strike with blows.
+    // (test/third-evolution.test.js, where the real duels are): since
+    // 0.7.28 they only catch a broken form, from 5% to 95%: the Pan Gwiazd
+    // wins 83.3% at 350, the Wcielenie Zimy the least with 19.7%.
     for (const level of [350, 380]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, tuned(content));
       assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-      for (const [id, share] of Object.entries(result.paths)) {
-        const most = content.evolutionsById[id].classId === 'archer' || BLOWS.has(id) ? 0.9 : 0.75;
-        assert.ok(share >= 0.15 && share <= most, `level ${level}: ${id} wins ${share}`);
-      }
+      for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.05 && share <= 0.95, `level ${level}: ${id} wins ${share}`);
       assert.ok(result.median >= 16 && result.median <= 40, `level ${level}: median ${result.median} moves`);
       // The judge ends more duels since the tempo of 1495 A, as in
       // test/pvp-arena.test.js: at most a fifth.

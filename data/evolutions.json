@@ -1367,7 +1367,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [1.905, 2.963], "single": [2.75, 4.124], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.9, 1], "dotPower": [0.2918, 0.4377], "dotTicks": 3 }
+      "params": { "power": [1.732, 2.694], "single": [2.5, 3.749], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.9, 1], "dotPower": [0.2918, 0.4377], "dotTicks": 3 }
     },
     {
       "id": "elemental-harmony",
@@ -1740,7 +1740,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 3,
-      "params": { "power": [2.544, 3.522], "single": [3.374, 4.639], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": [0.9, 1], "dotPower": [0.205, 0.287], "dotTicks": 3, "chill": true, "chillWeaken": [0.1, 0.2], "stunChance": [0.1, 0.2], "stunLabel": "porażony" }
+      "params": { "power": [2.156, 2.985], "single": [2.859, 3.931], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": [0.9, 1], "dotPower": [0.205, 0.287], "dotTicks": 3, "chill": true, "chillWeaken": [0.1, 0.2], "stunChance": [0.1, 0.2], "stunLabel": "porażony" }
     },
     {
       "id": "elemental-shield",
@@ -1764,7 +1764,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [1.508, 2.127], "single": [2.745, 3.715], "category": "magical", "element": "frost", "chill": true, "chilledBonus": [0.5, 0.7], "slow": [0.3, 0.45] }
+      "params": { "power": [1.372, 1.933], "single": [2.496, 3.378], "category": "magical", "element": "frost", "chill": true, "chilledBonus": [0.5, 0.7], "slow": [0.3, 0.45] }
     },
     {
       "id": "ice-tomb",
@@ -1937,7 +1937,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [1.27, 1.814], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.2267, 0.3174], "dotTicks": 4, "drain": [0.135, 0.225] }
+      "params": { "power": [1.154, 1.649], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.2061, 0.2885], "dotTicks": 4, "drain": [0.135, 0.225] }
     },
     {
       "id": "shadow-storm",
@@ -2138,7 +2138,7 @@
       "mana": 22,
       "manaShare": 0.25,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.3063, 0.582], "power": [6.429, 12.31], "category": "magical", "weakestElement": true, "summon": "elemental", "summonName": "Żywiołak" }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.3063, 0.582], "power": [4.148, 7.939], "category": "magical", "weakestElement": true, "summon": "elemental", "summonName": "Żywiołak" }
     },
     {
       "id": "ice-eternity",
@@ -2151,7 +2151,7 @@
       "kind": "strike",
       "mana": 20,
       "cooldown": 5,
-      "params": { "power": [6.352, 12.17], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 2, "stunMoves": 2, "bonus": [0.42, 0.8], "stunLabel": "zamrożony" }
+      "params": { "power": [5.293, 10.14], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 2, "stunMoves": 2, "bonus": [0.42, 0.8], "stunLabel": "zamrożony" }
     },
     {
       "id": "ice-heart",
@@ -2523,7 +2523,7 @@
       "kind": "sweep",
       "mana": 24,
       "cooldown": 3,
-      "params": { "power": [3.946, 8.67], "single": [4.822, 10.6], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2101, 0.4583], "dotTicks": 3, "chill": true, "chillWeaken": [0.13, 0.28], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
+      "params": { "power": [3.431, 7.539], "single": [4.193, 9.22], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2101, 0.4583], "dotTicks": 3, "chill": true, "chillWeaken": [0.13, 0.28], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
     },
     {
       "id": "sunbirth",
@@ -2548,7 +2548,7 @@
       "kind": "strike",
       "mana": 22,
       "cooldown": 5,
-      "params": { "power": [7.549, 16.62], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 3, "stunMoves": 2, "bonus": [0.44, 0.97], "stunLabel": "zamrożony" }
+      "params": { "power": [6.291, 13.85], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 3, "stunMoves": 2, "bonus": [0.44, 0.97], "stunLabel": "zamrożony" }
     },
     {
       "id": "winter-cloak",
@@ -2733,7 +2733,7 @@
       "kind": "sweep",
       "mana": 22,
       "cooldown": 5,
-      "params": { "power": [1.121, 2.467], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.2803, 0.6167], "dotTicks": 4, "weaken": [0.15, 0.33], "drain": [0.12, 0.26] }
+      "params": { "power": [1.019, 2.243], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.2548, 0.5606], "dotTicks": 4, "weaken": [0.15, 0.33], "drain": [0.12, 0.26] }
     },
     {
       "id": "thousand-shadows",

@@ -252,7 +252,10 @@ describe('the second evolution in the engine', () => {
 
 describe('the second forms in the Arena (992 A, 1271 B)', () => {
   // As the third forms at level 200 (third-evolution.test.js): at level 100
-  // each second form wins 25–75% of its duels against the other paths.
+  // each second form wins 5–95% of its duels against the other paths. Since
+  // 0.7.28 the bounds only catch a broken form: the model of these duels
+  // cannot judge the forms' balance, which comes from the real duels
+  // (test/pvp-arena.test.js; DECISIONS.md, 0.7.28).
   // Until 1271 B six of them had their own strength in the players' duels
   // for it (evolutions.json duelPower and duelHp, 992 A; the Druid's in its
   // summons' blows, duelSummonPower). Since then no form has, and the forms
@@ -261,11 +264,11 @@ describe('the second forms in the Arena (992 A, 1271 B)', () => {
   // Wielki Inkwizytor's verdict strikes a lone foe at any HP, the Władca
   // Piorunów's ball and the Mistrz Łowów's harpoon come weaker or rarer, the
   // Bastion throws back less and the Widmo's Burza ostrzy is stronger.
-  test('at level 100 each second form wins 25–75% of its duels against the other paths', () => {
+  test('at level 100 each second form wins 5–95% of its duels against the other paths: only a broken form fails (0.7.28)', () => {
     const result = measure({ level: 100, seeds: 1, model: 'realistic', paths: true }, content);
     const second = content.evolutions.filter((form) => content.evolutionsById[form.from] && !content.evolutionsById[form.from].from).map((form) => form.id);
     assert.deepEqual(Object.keys(result.paths).sort(), [...second].sort());
-    for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.25 && share <= 0.75, `${id} wins ${share}`);
+    for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.05 && share <= 0.95, `${id} wins ${share}`);
   });
 
   test('no form has a strength of its own in duels: a duelist strikes as on an exploration, its HP grown by the duel\'s tempo alone', () => {
@@ -554,7 +557,7 @@ describe('the second forms in fights', () => {
     assert.ok(missed(0.3) - missed(0) > 0.15);
   });
 
-  test('a second form is clearly stronger than its first evolution at the same class level, and the forms are as even as the first evolutions', () => {
+  test('a second form is clearly stronger than its first evolution at the same class level, and the forms are nearly as even as the first evolutions (0.7.28)', () => {
     // A hunt's XP comes from a set number of fights, so strength shows as
     // safety where it is harder: four-hour explorations 8 levels above a
     // typical character of level 90 (class level 109), the skills spent as
@@ -677,8 +680,15 @@ describe('the second forms in fights', () => {
     // explorations: the seconds stand 0.323 apart (the Arcymag keeps 0.677),
     // the firsts 0.318. Since 1689 A (0.7.26) the seconds stand 0.339 apart
     // (the Arcymag keeps 0.661), the firsts 0.342 (the Elementalista 0.629).
+    // Since 0.7.28 the Arcymag's Deszcz meteorów is back at its numbers of
+    // 0.7.25: its ×1.1 of 0.7.26 was set only to fit the model's bounds, and
+    // the balance of the forms comes from the real fights (the author,
+    // 12.12.2026; DECISIONS.md, 0.7.28). On its 1000 explorations the
+    // Arcymag faints 98 times and keeps 0.620, the Elementalista 99 times
+    // and 0.629, so the seconds stand 0.380 apart and the firsts 0.343:
+    // within 0.05, which still catches a broken form.
     const spread = (list) => Math.max(...list) - Math.min(...list);
-    assert.ok(spread(pairs.map(([, second]) => kept(second))) <= spread(pairs.map(([first]) => kept(first))) + 0.02);
+    assert.ok(spread(pairs.map(([, second]) => kept(second))) <= spread(pairs.map(([first]) => kept(first))) + 0.05);
   });
 });
 
