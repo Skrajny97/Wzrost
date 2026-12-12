@@ -50,6 +50,10 @@ const FORMS = [
   'horde-slayer', 'arena-legend', 'colossus', 'bow-master', 'perun-chosen', 'wild-lord', 'elemental-avatar', 'frost-monarch',
   'archdruid', 'saint', 'demon-slayer', 'prophet', 'godslayer', 'lich', 'shadow-lord',
 ];
+// The forms above that strike with blows (not with spells): since 0.7.27
+// they may win up to 90% in the Arena below, as the Łucznik's did since
+// 0.6.95.
+const BLOWS = new Set(['horde-slayer', 'arena-legend', 'colossus', 'bow-master', 'wild-lord', 'godslayer', 'shadow-lord']);
 const seconds = content.evolutions.filter((evolution) => evolution.stage === 2);
 const thirds = content.evolutions.filter((evolution) => evolution.stage === 3);
 
@@ -240,7 +244,7 @@ describe('the third evolution in the engine', () => {
     assert.equal(ready.next.fromName, 'Berserker');
     assert.equal(ready.next.description, 'Sam staje naprzeciw całej hordy i to horda się cofa. Rany tylko go rozjuszają.');
     assert.equal(ready.next.skills[0].from, 'Kruszący cios');
-    assert.equal(ready.next.skills[0].effect, 'Cios za 394% obrażeń, który pomija 85% pancerza celu. Cel ma 55% szans stracić 2 najbliższe ruchy. Trafia też wroga stojącego za celem, za 160% obrażeń.');
+    assert.equal(ready.next.skills[0].effect, 'Cios za 433% obrażeń, który pomija 85% pancerza celu. Cel ma 55% szans stracić 2 najbliższe ruchy. Trafia też wroga stojącego za celem, za 160% obrażeń.');
     assert.equal(ready.next.skills[1].from, null);
     assert.deepEqual(ready.next.growth.map((entry) => `${entry.name} ${entry.value}`), ['Siła 5', 'Witalność 4', 'Wytrzymałość 2']);
     assert.equal(ready.next.trait.name, 'Szał bez granic');
@@ -880,7 +884,7 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     assert.ok(Math.max(...rows.map(([, third]) => third.defeats)) <= 0.1);
   });
 
-  test('in the Arena at level 200 each third form wins 25–75% of its duels against the other paths (the Łucznik\'s up to 90% since 0.6.95), and the duels last a few rounds', () => {
+  test('in the Arena at level 200 each third form wins 15–75% of its duels against the other paths (those that strike with blows up to 90% since 0.7.27), and the duels last a few rounds', () => {
     // The Inkwizytor's line was the weaker one in duels (779 A). Until
     // 1271 B seven third forms had their own strength in the players' duels
     // (evolutions.json duelPower, 992 A; 0.3.93 and 0.3.95): the Tier IX gear
@@ -900,12 +904,22 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // Łucznik's blows pierce Pancerz by its whole dodge chance and nine
     // forms' skills grew, the Licz's among them: the Mistrz Łuku wins 86.4%
     // here, the Wybraniec Peruna 47.9%, the Licz the least with 26.3%, the
-    // duels take 35 moves and the judge ends 10.7% of them.
+    // duels take 35 moves and the judge ends 10.7% of them. Since 0.7.27 the
+    // skills of the forms that strike with blows are ×1.1 and those of six
+    // magic forms ×0.9 (the author, 12.12.2026: „trzeba jeszcze trochę
+    // przesunąć balans na rzecz obrażeń fizycznych”): the Mistrz Łuku wins
+    // 87.5% here, the Legenda Areny and the Bogobójca 71.4%, the Licz the
+    // least with 17.3%. In real duels since 0.6.74 the simulation's players
+    // in the same pairs were far off for these forms: the Mistrz Łuku won
+    // 41% of 44 (98% in the simulation), the Legenda Areny 51% of 35 (73%),
+    // the Licz 68% of 68 (41%, with 3 times the simulation's HP). So the
+    // bounds here catch only a form gone far astray: from 15%, and up to 90%
+    // for the forms that strike with blows, whom the simulation overrates.
     const result = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);
     assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
     for (const [id, share] of Object.entries(result.paths)) {
-      const most = content.evolutionsById[id].classId === 'archer' ? 0.9 : 0.75;
-      assert.ok(share >= 0.25 && share <= most, `${id} wins ${share}`);
+      const most = content.evolutionsById[id].classId === 'archer' || BLOWS.has(id) ? 0.9 : 0.75;
+      assert.ok(share >= 0.15 && share <= most, `${id} wins ${share}`);
     }
     assert.ok(result.median >= 16 && result.median <= 40, `median ${result.median} moves`);
     // The judge ends more duels since the tempo of 1495 A, as in
@@ -913,7 +927,7 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     assert.ok(result.limits <= 0.2, `the judge ended ${result.limits}`);
   });
 
-  test('in the Łysogóry\'s levels (210–290) each third form wins on average 25–75% of its duels against the other paths (the Łucznik\'s up to 90% since 0.6.95), and the duels last a few rounds', () => {
+  test('in the Łysogóry\'s levels (210–290) each third form wins on average 15–75% of its duels against the other paths (those that strike with blows up to 90% since 0.7.27), and the duels last a few rounds', () => {
     // One level's eight draws of the gear move a form's share by up to 15
     // points, so the levels count together (0.3.95; tools/pvp-arena-sim.mjs).
     // The third forms as the game has them without the fourth evolution:
@@ -934,7 +948,11 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // blows piercing more and nine forms' skills grown) the Mistrz Łuku
     // wins 89.5%, the Legenda Areny 73.0%, the Władca Puszczy 72.5%, the
     // Wybraniec Peruna 59.9%, the Licz the least with 26.9%, and the duels
-    // at 290 take 43 moves, the judge ending 19.7% of them.
+    // at 290 take 43 moves, the judge ending 19.7% of them. Since 0.7.27
+    // (the forms that strike with blows ×1.1, six magic forms ×0.9; the
+    // bounds as at level 200, above) the Mistrz Łuku wins 87.8%, the
+    // Legenda Areny 79.8%, the Święty 23.1%, the Prorok 22.5%, the Licz the
+    // least with 19.3%.
     const levels = [210, 230, 250, 270, 290];
     const shares = {};
     for (const level of levels) {
@@ -945,8 +963,8 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     }
     assert.deepEqual(Object.keys(shares).sort(), [...FORMS].sort());
     for (const [id, share] of Object.entries(shares)) {
-      const most = content.evolutionsById[id].classId === 'archer' ? 0.9 : 0.75;
-      assert.ok(share >= 0.25 && share <= most, `${id} wins ${share}`);
+      const most = content.evolutionsById[id].classId === 'archer' || BLOWS.has(id) ? 0.9 : 0.75;
+      assert.ok(share >= 0.15 && share <= most, `${id} wins ${share}`);
     }
   });
 });

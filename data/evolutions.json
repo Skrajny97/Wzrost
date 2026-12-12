@@ -1243,7 +1243,7 @@
       "kind": "sweep",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [0.9965, 1.515], "single": [1.601, 2.4], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1051, 0.2101], "dotTicks": 3 }
+      "params": { "power": [1.096, 1.667], "single": [1.761, 2.64], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1156, 0.2311], "dotTicks": 3 }
     },
     {
       "id": "duel",
@@ -1292,7 +1292,7 @@
       "kind": "strike",
       "mana": 14,
       "cooldown": 3,
-      "params": { "power": [2.119, 3.267], "undodgeable": true, "critBonus": [0.4, 0.55], "pierce": [0.5, 0.8], "pierces": 2 }
+      "params": { "power": [2.331, 3.594], "undodgeable": true, "critBonus": [0.4, 0.55], "pierce": [0.5, 0.8], "pierces": 2 }
     },
     {
       "id": "target-lock",
@@ -1342,7 +1342,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 5,
-      "params": { "power": [1.666, 2.406], "stun": true, "stunLabel": "przyszpilony", "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2314, 0.3702], "dotTicks": 5 }
+      "params": { "power": [1.833, 2.647], "stun": true, "stunLabel": "przyszpilony", "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2545, 0.4072], "dotTicks": 5 }
     },
     {
       "id": "wolf-call",
@@ -1354,7 +1354,7 @@
       "kind": "summon",
       "mana": 18,
       "cooldown": 7,
-      "params": { "turns": 6, "hp": [0.2439, 0.3383], "power": [1.212, 2.416], "physical": true, "summon": "wolf", "summonName": "Wilk" }
+      "params": { "turns": 6, "hp": [0.2439, 0.3383], "power": [1.333, 2.658], "physical": true, "summon": "wolf", "summonName": "Wilk" }
     },
     {
       "id": "meteor-shower",
@@ -1442,7 +1442,7 @@
       "kind": "heal",
       "once": true,
       "mana": 20,
-      "params": { "below": 0.6, "heal": [0.875, 1.225], "wisdomPerHp": 10, "party": true, "hot": [0.1098, 0.1757], "hotTurns": 5 }
+      "params": { "below": 0.6, "heal": [0.7875, 1.103], "wisdomPerHp": 10, "party": true, "hot": [0.09882, 0.1581], "hotTurns": 5 }
     },
     {
       "id": "life-aura",
@@ -1454,7 +1454,7 @@
       "kind": "stance",
       "mana": 16,
       "cooldown": 6,
-      "params": { "turns": 4, "regen": true, "heal": [0.1647, 0.2636], "below": 0.9, "words": "stanceAura" }
+      "params": { "turns": 4, "regen": true, "heal": [0.1482, 0.2372], "below": 0.9, "words": "stanceAura" }
     },
     {
       "id": "final-verdict",
@@ -1516,7 +1516,7 @@
       "kind": "strike",
       "mana": 14,
       "cooldown": 3,
-      "params": { "power": [2.367, 3.228], "alwaysCrit": true, "target": "back", "executeBelow": 0.35, "executeBonus": [1.052, 1.683] }
+      "params": { "power": [2.604, 3.551], "alwaysCrit": true, "target": "back", "executeBelow": 0.35, "executeBonus": [1.052, 1.683] }
     },
     {
       "id": "vanish",
@@ -1528,7 +1528,7 @@
       "kind": "stance",
       "mana": 14,
       "cooldown": 6,
-      "params": { "turns": 1, "vanish": true, "power": [0.1052, 0.4207], "words": "stanceVanish" }
+      "params": { "turns": 1, "vanish": true, "power": [0.1157, 0.4628], "words": "stanceVanish" }
     },
     {
       "id": "raise-dead",
@@ -1541,7 +1541,7 @@
       "kind": "summon",
       "mana": 20,
       "cooldown": 8,
-      "params": { "turns": 6, "hp": [0.3059, 0.4588], "power": [1.587, 2.858], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.239, 0.3824], "dotTicks": 3 }
+      "params": { "turns": 6, "hp": [0.3059, 0.4588], "power": [1.428, 2.572], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.2151, 0.3442], "dotTicks": 3 }
     },
     {
       "id": "curse-of-decay",
@@ -1553,7 +1553,7 @@
       "kind": "sweep",
       "mana": 16,
       "cooldown": 5,
-      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.3585, 0.5735], "dotTicks": 4, "decay": [0.03, 0.06] }
+      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.3226, 0.5161], "dotTicks": 4, "decay": [0.03, 0.06] }
     },
     {
       "id": "blade-storm",
@@ -1566,7 +1566,7 @@
       "kind": "whirl",
       "mana": 16,
       "cooldown": 4,
-      "params": { "blows": 5, "power": [1.199, 1.58] }
+      "params": { "blows": 5, "power": [1.319, 1.738] }
     },
     {
       "id": "shadow-double",
@@ -1578,7 +1578,7 @@
       "kind": "stance",
       "mana": 16,
       "cooldown": 6,
-      "params": { "turns": 3, "mirror": true, "power": [0.3269, 0.5448], "words": "stanceDouble" }
+      "params": { "turns": 3, "mirror": true, "power": [0.3596, 0.5993], "words": "stanceDouble" }
     },
     {
       "id": "smashing-blow",
@@ -1591,7 +1591,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [2.813, 3.938], "armorIgnore": [0.7, 0.85], "stunChance": [0.4, 0.55], "stunMoves": 2, "stunLabel": "ogłuszony", "pierce": [1.0, 1.6], "pierces": 1 }
+      "params": { "power": [3.094, 4.332], "armorIgnore": [0.7, 0.85], "stunChance": [0.4, 0.55], "stunMoves": 2, "stunLabel": "ogłuszony", "pierce": [1.0, 1.6], "pierces": 1 }
     },
     {
       "id": "slaughter",
@@ -1603,7 +1603,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 4,
-      "params": { "power": [1.125, 1.617], "single": [1.828, 2.602], "rage": [0.4, 0.8], "rageAt": 0.1 }
+      "params": { "power": [1.238, 1.779], "single": [2.011, 2.862], "rage": [0.4, 0.8], "rageAt": 0.1 }
     },
     {
       "id": "steel-hurricane",
@@ -1616,7 +1616,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [0.7659, 1.072], "single": [1.762, 2.374], "undodgeable": true, "spins": 2, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2298, 0.3447], "dotTicks": 3 }
+      "params": { "power": [0.8425, 1.179], "single": [1.938, 2.611], "undodgeable": true, "spins": 2, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2528, 0.3792], "dotTicks": 3 }
     },
     {
       "id": "cheers",
@@ -1652,7 +1652,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 4,
-      "params": { "power": [1.783, 2.564], "single": [3.25, 4.589], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4] }
+      "params": { "power": [1.961, 2.82], "single": [3.575, 5.048], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4] }
     },
     {
       "id": "master-shot",
@@ -1665,7 +1665,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [3.858, 5.4], "undodgeable": true, "critBonus": [0.55, 0.7], "pierce": [0.8, 1.2], "pierceAll": true }
+      "params": { "power": [4.244, 5.94], "undodgeable": true, "critBonus": [0.55, 0.7], "pierce": [0.8, 1.2], "pierceAll": true }
     },
     {
       "id": "steady-hand",
@@ -1715,7 +1715,7 @@
       "kind": "summon",
       "mana": 20,
       "cooldown": 8,
-      "params": { "turns": 6, "hp": [0.3973, 0.5675], "power": [1.95, 3.176], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
+      "params": { "turns": 6, "hp": [0.3973, 0.5675], "power": [2.145, 3.494], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
     },
     {
       "id": "eagle-talon",
@@ -1727,7 +1727,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 4,
-      "params": { "power": [4.1544, 5.8848], "undodgeable": true, "target": "weakest", "blind": [0.25, 0.4], "blindTurns": 3 }
+      "params": { "power": [4.57, 6.473], "undodgeable": true, "target": "weakest", "blind": [0.25, 0.4], "blindTurns": 3 }
     },
     {
       "id": "cataclysm",
@@ -1764,7 +1764,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [1.676, 2.363], "single": [3.05, 4.128], "category": "magical", "element": "frost", "chill": true, "chilledBonus": [0.5, 0.7], "slow": [0.3, 0.45] }
+      "params": { "power": [1.508, 2.127], "single": [2.745, 3.715], "category": "magical", "element": "frost", "chill": true, "chilledBonus": [0.5, 0.7], "slow": [0.3, 0.45] }
     },
     {
       "id": "ice-tomb",
@@ -1776,7 +1776,7 @@
       "kind": "strike",
       "mana": 18,
       "cooldown": 5,
-      "params": { "power": [1.108, 1.663], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "stunMoves": 2, "bonus": [0.25, 0.5], "stunLabel": "zamrożony" }
+      "params": { "power": [0.9972, 1.497], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "stunMoves": 2, "bonus": [0.25, 0.5], "stunLabel": "zamrożony" }
     },
     {
       "id": "oak-awakening",
@@ -1825,7 +1825,7 @@
       "kind": "heal",
       "once": true,
       "mana": 22,
-      "params": { "below": 0.6, "heal": [1.034, 1.329], "wisdomPerHp": 10, "party": true, "cleanse": true, "hot": [0.1963, 0.2699], "hotTurns": 5 }
+      "params": { "below": 0.6, "heal": [0.9306, 1.196], "wisdomPerHp": 10, "party": true, "cleanse": true, "hot": [0.1767, 0.2429], "hotTurns": 5 }
     },
     {
       "id": "holy-light",
@@ -1837,7 +1837,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [2.578, 3.681], "single": [4.049, 5.89], "category": "magical", "element": "sacred", "partyHeal": [0.09816, 0.1472] }
+      "params": { "power": [2.32, 3.313], "single": [3.644, 5.301], "category": "magical", "element": "sacred", "partyHeal": [0.08834, 0.1325] }
     },
     {
       "id": "last-judgment",
@@ -1875,7 +1875,7 @@
       "kind": "stance",
       "mana": 20,
       "cooldown": 6,
-      "params": { "turns": 5, "regen": true, "heal": [0.2147, 0.2862], "chorus": [0.48, 0.66], "words": "stanceChoir" }
+      "params": { "turns": 5, "regen": true, "heal": [0.1932, 0.2576], "chorus": [0.432, 0.594], "words": "stanceChoir" }
     },
     {
       "id": "vision",
@@ -1900,7 +1900,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [2.728, 3.82], "alwaysCrit": true, "target": "back", "executeBelow": 0.35, "executeBonus": [1.455, 2], "killBelow": 0.25 }
+      "params": { "power": [3.001, 4.202], "alwaysCrit": true, "target": "back", "executeBelow": 0.35, "executeBonus": [1.455, 2], "killBelow": 0.25 }
     },
     {
       "id": "blood-mark",
@@ -1912,7 +1912,7 @@
       "kind": "strike",
       "mana": 14,
       "cooldown": 4,
-      "params": { "power": [1.455, 2.183], "bloodMark": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.3182, 0.4547], "dotTicks": 4, "critMark": [0.15, 0.3] }
+      "params": { "power": [1.601, 2.401], "bloodMark": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.35, 0.5002], "dotTicks": 4, "critMark": [0.15, 0.3] }
     },
     {
       "id": "army-of-dead",
@@ -1925,7 +1925,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 8,
-      "params": { "turns": 6, "hp": [0.4397, 0.4855], "power": [2.2257, 3.2157], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.3664, 0.5038], "dotTicks": 3 }
+      "params": { "turns": 6, "hp": [0.4397, 0.4855], "power": [2.003, 2.894], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.3298, 0.4534], "dotTicks": 3 }
     },
     {
       "id": "death-touch",
@@ -1937,7 +1937,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [1.411, 2.016], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.2519, 0.3527], "dotTicks": 4, "drain": [0.135, 0.225] }
+      "params": { "power": [1.27, 1.814], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.2267, 0.3174], "dotTicks": 4, "drain": [0.135, 0.225] }
     },
     {
       "id": "shadow-storm",
@@ -1950,7 +1950,7 @@
       "kind": "whirl",
       "mana": 18,
       "cooldown": 4,
-      "params": { "blows": 7, "power": [1.375, 1.691] }
+      "params": { "blows": 7, "power": [1.513, 1.86] }
     },
     {
       "id": "eclipse",
@@ -1975,7 +1975,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 4,
-      "params": { "power": [1.238, 2.373], "single": [1.99, 3.81], "armorIgnore": [0.24, 0.46], "rage": [0.6, 1.15], "rageAt": 0.1 }
+      "params": { "power": [1.362, 2.61], "single": [2.189, 4.191], "armorIgnore": [0.24, 0.46], "rage": [0.6, 1.15], "rageAt": 0.1 }
     },
     {
       "id": "breach",
@@ -1987,7 +1987,7 @@
       "kind": "strike",
       "mana": 18,
       "cooldown": 4,
-      "params": { "power": [2.874, 5.505], "armorIgnore": 1, "target": "front", "stun": true, "stunBehind": true, "stunLabel": "ogłuszony", "sunder": [0.15, 0.29] }
+      "params": { "power": [3.161, 6.056], "armorIgnore": 1, "target": "front", "stun": true, "stunBehind": true, "stunLabel": "ogłuszony", "sunder": [0.15, 0.29] }
     },
     {
       "id": "glory-hurricane",
@@ -2000,7 +2000,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 3,
-      "params": { "power": [0.7656, 1.463], "single": [2.042, 3.913], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.08508, 0.1616], "dotTicks": 3 }
+      "params": { "power": [0.8422, 1.609], "single": [2.246, 4.304], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.09359, 0.1778], "dotTicks": 3 }
     },
     {
       "id": "champion-challenge",
@@ -2012,7 +2012,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 5,
-      "params": { "power": [2.702, 5.174], "target": "strongest", "taunt": 3, "tauntWeaken": [0.18, 0.34] }
+      "params": { "power": [2.972, 5.691], "target": "strongest", "taunt": 3, "tauntWeaken": [0.18, 0.34] }
     },
     {
       "id": "mountain-wrath",
@@ -2025,7 +2025,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 4,
-      "params": { "power": [1.528, 2.927], "single": [2.734, 5.24], "undodgeable": true, "armorIgnore": 1, "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
+      "params": { "power": [1.681, 3.22], "single": [3.007, 5.764], "undodgeable": true, "armorIgnore": 1, "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
     },
     {
       "id": "titan-shield",
@@ -2050,7 +2050,7 @@
       "kind": "strike",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [3.876, 7.428], "undodgeable": true, "alwaysCrit": true, "pierce": [1.0, 1.92], "pierceAll": true }
+      "params": { "power": [4.264, 8.171], "undodgeable": true, "alwaysCrit": true, "pierce": [1.0, 1.92], "pierceAll": true }
     },
     {
       "id": "star-rain",
@@ -2062,7 +2062,7 @@
       "kind": "whirl",
       "mana": 18,
       "cooldown": 4,
-      "params": { "blows": 8, "power": [0.6187, 1.1905], "critBonus": [0.18, 0.34] }
+      "params": { "blows": 8, "power": [0.6806, 1.31], "critBonus": [0.18, 0.34] }
     },
     {
       "id": "perun-storm",
@@ -2100,7 +2100,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 9,
-      "params": { "turns": 6, "hp": [0.3614, 0.6848], "power": [1.889, 3.627], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.1857, 0.3507], "dotTicks": 3 }
+      "params": { "turns": 6, "hp": [0.3614, 0.6848], "power": [2.078, 3.99], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.2043, 0.3858], "dotTicks": 3 }
     },
     {
       "id": "bear-call",
@@ -2112,7 +2112,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 10,
-      "params": { "turns": 5, "hp": [0.4085, 0.7705], "power": [1.857, 3.569], "physical": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
+      "params": { "turns": 5, "hp": [0.4085, 0.7705], "power": [2.043, 3.926], "physical": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
     },
     {
       "id": "primal-chaos",
@@ -2298,7 +2298,7 @@
       "kind": "strike",
       "mana": 18,
       "cooldown": 2,
-      "params": { "power": [5.269, 10.09], "alwaysCrit": true, "killBelow": 0.3, "cleave": [0.3, 0.57] }
+      "params": { "power": [5.796, 11.1], "alwaysCrit": true, "killBelow": 0.3, "cleave": [0.3, 0.57] }
     },
     {
       "id": "scythe-dance",
@@ -2310,7 +2310,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 4,
-      "params": { "power": [1.297, 2.486], "spins": 2, "killHeal": 0.1 }
+      "params": { "power": [1.427, 2.735], "spins": 2, "killHeal": 0.1 }
     },
     {
       "id": "navia-legion",
@@ -2360,7 +2360,7 @@
       "kind": "strike",
       "mana": 18,
       "cooldown": 4,
-      "params": { "power": [6.208, 11.86], "alwaysCrit": true, "target": "weakest", "vanish": true }
+      "params": { "power": [6.829, 13.05], "alwaysCrit": true, "target": "weakest", "vanish": true }
     },
     {
       "id": "devastation",
@@ -2373,7 +2373,7 @@
       "kind": "sweep",
       "mana": 22,
       "cooldown": 4,
-      "params": { "power": [1.724, 3.792], "single": [2.783, 6.124], "armorIgnore": [0.25, 0.55], "rage": [0.6, 1.2], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.196, 0.4311], "dotTicks": 3 }
+      "params": { "power": [1.896, 4.171], "single": [3.061, 6.736], "armorIgnore": [0.25, 0.55], "rage": [0.6, 1.2], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2156, 0.4742], "dotTicks": 3 }
     },
     {
       "id": "last-frenzy",
@@ -2398,7 +2398,7 @@
       "kind": "sweep",
       "mana": 22,
       "cooldown": 3,
-      "params": { "power": [0.91, 2.002], "single": [2.414, 5.307], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1533, 0.3353], "dotTicks": 3 }
+      "params": { "power": [1.001, 2.202], "single": [2.655, 5.838], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1686, 0.3688], "dotTicks": 3 }
     },
     {
       "id": "triumph",
@@ -2423,7 +2423,7 @@
       "kind": "sweep",
       "mana": 22,
       "cooldown": 4,
-      "params": { "power": [1.763, 3.881], "single": [3.157, 6.946], "undodgeable": true, "armorIgnore": 1, "stunChance": [0.25, 0.55], "stunLabel": "ogłuszony" }
+      "params": { "power": [1.939, 4.269], "single": [3.473, 7.641], "undodgeable": true, "armorIgnore": 1, "stunChance": [0.25, 0.55], "stunLabel": "ogłuszony" }
     },
     {
       "id": "stronghold",
@@ -2448,7 +2448,7 @@
       "kind": "strike",
       "mana": 20,
       "cooldown": 3,
-      "params": { "power": [3.8064, 8.3712], "undodgeable": true, "alwaysCrit": true, "pierce": [1.05, 2.31], "pierceAll": true, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.1699, 0.3738], "dotTicks": 3 }
+      "params": { "power": [4.187, 9.208], "undodgeable": true, "alwaysCrit": true, "pierce": [1.05, 2.31], "pierceAll": true, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.1869, 0.4112], "dotTicks": 3 }
     },
     {
       "id": "constellation",
@@ -2460,7 +2460,7 @@
       "kind": "stance",
       "mana": 20,
       "cooldown": 6,
-      "params": { "turns": 5, "cloud": true, "undodgeable": true, "power": [0.5947, 1.308], "words": "stanceConstellation", "tickWords": "constellationStrike" }
+      "params": { "turns": 5, "cloud": true, "undodgeable": true, "power": [0.6542, 1.439], "words": "stanceConstellation", "tickWords": "constellationStrike" }
     },
     {
       "id": "perun-arrows",
@@ -2498,7 +2498,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 9,
-      "params": { "turns": 6, "count": 3, "hp": [0.1175, 0.2571], "power": [0.6178, 1.363], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.1471, 0.3252], "dotTicks": 3 }
+      "params": { "turns": 6, "count": 3, "hp": [0.1175, 0.2571], "power": [0.6796, 1.499], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.1618, 0.3577], "dotTicks": 3 }
     },
     {
       "id": "aurochs-call",
@@ -2510,7 +2510,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 10,
-      "params": { "turns": 6, "hp": [0.1766, 0.3903], "power": [0.2905, 0.6373], "charge": [0.9912, 2.181], "physical": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
+      "params": { "turns": 6, "hp": [0.1766, 0.3903], "power": [0.3196, 0.701], "charge": [1.09, 2.399], "physical": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
     },
     {
       "id": "world-genesis",
@@ -2696,7 +2696,7 @@
       "kind": "strike",
       "mana": 20,
       "cooldown": 2,
-      "params": { "power": [5.928, 13.09], "alwaysCrit": true, "killBelow": 0.35, "cleave": [0.32, 0.7] }
+      "params": { "power": [6.521, 14.4], "alwaysCrit": true, "killBelow": 0.35, "cleave": [0.32, 0.7] }
     },
     {
       "id": "soul-lament",
@@ -2708,7 +2708,7 @@
       "kind": "sweep",
       "mana": 22,
       "cooldown": 4,
-      "params": { "power": [1.945, 4.28], "perSoul": [0.4, 0.88], "drain": [0.1, 0.22] }
+      "params": { "power": [2.14, 4.708], "perSoul": [0.4, 0.88], "drain": [0.1, 0.22] }
     },
     {
       "id": "eternal-legion",
@@ -2746,7 +2746,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 4,
-      "params": { "power": [2.313, 5.088], "single": [6.823, 15.01], "alwaysCrit": true, "vanish": true }
+      "params": { "power": [2.544, 5.597], "single": [7.505, 16.51], "alwaysCrit": true, "vanish": true }
     },
     {
       "id": "starless-night",

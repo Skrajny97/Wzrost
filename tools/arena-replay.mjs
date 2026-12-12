@@ -41,9 +41,10 @@
 // forms evened out by their own skills, as 1590 B did). Since 0.7.27 (the
 // author, 12.12.2026: „trzeba jeszcze trochę przesunąć balans na rzecz
 // obrażeń fizycznych (odpowiednie formy Łucznika, Wojownika i Cienia) w
-// stosunku do niektórych form magicznych”): the game beside the own skills
-// of the forms that strike with blows stronger and of the magic forms that
-// win the most of the live duels weaker (tools/arena-census.mjs).
+// stosunku do niektórych form magicznych”): the game, where the own skills
+// of the forms that strike with blows are ×1.1 and those of the six magic
+// forms that won the most of the live duels ×0.9 (tools/arena-census.mjs),
+// beside the game as it was in 0.7.26.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -92,14 +93,16 @@ const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${classNam
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
 // The variants: each a change of a copy of the game's data, here the own
-// skills of two groups of forms (0.7.27). PHYSICAL: the forms of the
-// Wojownik, the Łucznik and the Cień that strike with blows, from the third
-// form on, but the Berserker, who won 88% of the live duels since 0.6.91;
-// their blows (DAMAGE) grow. MAGIC: the magic forms that won at least 55%
-// of at least 15 live duels since 0.6.91 (tools/arena-census.mjs: the Licz,
-// the Prorok, the Święty, the Cudotwórca, the Nekromanta and the Lodowy
-// Król); their blows and their healing (HEALING, the hymn's and the choir's
-// bonus to the damage among it) shrink.
+// skills of the two groups of forms that 0.7.27 changed (DECISIONS.md,
+// „Formy fizyczne mocniej, sześć form magicznych słabiej”). PHYSICAL: the
+// forms of the Wojownik, the Łucznik and the Cień that strike with blows,
+// from their second forms on, but the Berserker, who won 88% of the live
+// duels since 0.6.91; their blows (DAMAGE) grew ×1.1. MAGIC: the magic
+// forms that won at least 55% of at least 15 live duels since 0.6.91
+// (tools/arena-census.mjs: the Licz, the Prorok, the Święty, the
+// Cudotwórca, the Nekromanta and the Lodowy Król); their blows and their
+// healing (HEALING, the hymn's and the choir's bonus to the damage among
+// it) shrank ×0.9. „jak w 0.7.26” takes both back.
 const PHYSICAL = ['arena-champion', 'bastion', 'horde-slayer', 'arena-legend', 'colossus', 'ravager', 'immortal', 'titan', 'unstoppable', 'gods-champion', 'world-shield', 'marksman', 'bow-master', 'celestial-archer', 'star-lord', 'master-hunter', 'wild-lord', 'beast-lord', 'hunt-god', 'kingslayer', 'godslayer', 'soul-reaper', 'soul-lord', 'phantom', 'shadow-lord', 'dark-prince', 'dark-king'];
 const MAGIC = ['necromancer', 'lich', 'miracle-worker', 'saint', 'prophet', 'frost-monarch'];
 const DAMAGE = ['power', 'single', 'dotPower', 'chainPower', 'charge'];
@@ -121,10 +124,7 @@ const forms = (up, down) => (data) => {
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['formy fizyczne +15%, sześć magicznych −15%', forms(1.15, 0.85)],
-  ['tylko formy fizyczne +10%', forms(1.1, 1)],
-  ['tylko sześć magicznych −10%', forms(1, 0.9)],
-  ['formy fizyczne +10%, sześć magicznych −10%', forms(1.1, 0.9)],
+  ['jak w 0.7.26', forms(1 / 1.1, 1 / 0.9)],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);

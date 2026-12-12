@@ -77,6 +77,12 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // the Kleryk that fell below their bands grew by their own skills
     // without a grown one after them (the Mściciel Niebios's Słup światła
     // ×1.25 among them; DECISIONS.md, "Wola: 2 Odporności na magię").
+    // Since 0.7.27 the skills of the forms that strike with blows (the
+    // Wojownik's, the Łucznik's and the Cień's from their second forms, the
+    // Berserker's aside) are ×1.1, and those of the six magic forms that
+    // won the most of the real duels ×0.9 (the author, 12.12.2026: „trzeba
+    // jeszcze trochę przesunąć balans na rzecz obrażeń fizycznych”;
+    // DECISIONS.md, „Formy fizyczne mocniej, sześć form magicznych słabiej”).
     const numbers = [
       ['thunder-orb', 'power', [0.2096, 0.4193]],
       ['sky-thunder', 'single', [2.034, 3]],
@@ -85,15 +91,15 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['unbending', 'reflect', [1.6, 2.4]],
       ['pyre', 'single', [1.399, 2.798]],
       ['pillar-of-light', 'single', [9.325, 17.59]],
-      ['mountain-wrath', 'single', [2.734, 5.24]],
+      ['mountain-wrath', 'single', [3.007, 5.764]],
       ['mountain-wrath', 'armorIgnore', 1],
-      ['earth-wrath', 'single', [3.157, 6.946]],
+      ['earth-wrath', 'single', [3.473, 7.641]],
       ['earth-wrath', 'armorIgnore', 1],
-      ['glory-hurricane', 'dotPower', [0.08508, 0.1616]],
-      ['gods-hurricane', 'dotPower', [0.1533, 0.3353]],
-      ['last-harvest', 'power', [5.928, 13.09]],
+      ['glory-hurricane', 'dotPower', [0.09359, 0.1778]],
+      ['gods-hurricane', 'dotPower', [0.1686, 0.3688]],
+      ['last-harvest', 'power', [6.521, 14.4]],
       ['oak-of-ages', 'root', [0.15, 0.28]],
-      ['blade-storm', 'power', [1.199, 1.58]],
+      ['blade-storm', 'power', [1.319, 1.738]],
     ];
     for (const [id, key, value] of numbers) assert.deepEqual(skill(id).params[key], value, `${id} ${key}`);
     for (const id of ['final-verdict', 'last-judgment', 'day-of-wrath', 'fiery-sword']) assert.equal(skill(id).params.loneAny, true, id);

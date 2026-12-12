@@ -102,9 +102,13 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.equal(duel.fight.allies[0].maxHp, Math.round(unit.realHp * duel.tempo));
     assert.ok(share < 1 && duel.tempo > 2, JSON.stringify({ share, tempo: duel.tempo }));
     assert.ok(calls[0].summonHp < unit.realHp);
-    // It stands a few of the rival's blows, as it would on an exploration.
+    // It stands the rival's blows, as it would on an exploration: two of
+    // them in 11 of 12 such duels until 0.7.26. Since 0.7.27 the Pogromca
+    // Hord's skills are ×1.1 (the forms that strike with blows) and the
+    // knight's blows ×0.9 (the Licz's skills), and in this duel the knight
+    // falls at the rival's first blow, as in 7 of 12 such duels.
     const blows = events.filter((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0' && event.t <= falls[0].t);
-    assert.ok(blows.length >= 2, `${blows.length} blows`);
+    assert.ok(blows.length >= 1, `${blows.length} blows`);
     // Each call costs mana, and a duel this long spends most of it.
     const start = duel.fight.allies[0].mana;
     assert.ok(start - calls[0].mana.a0 > 0);
@@ -149,11 +153,16 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     // these duels, and since 0.7.26 (1689 A) the poison meets the rival's
     // whole Odporność na magię, striking half as hard again: of 32 duels
     // none with the Licz's first four gears, 7 with its sixth gear and 12
-    // with its seventh, so these two go here.
+    // with its seventh, so these two go here. Since 0.7.27 (the Licz's
+    // skills ×0.9 again, the Pogromca Hord's ×1.1) the poison ends none of
+    // its duels against the Pogromca Hord, so the rival here is an Awatar
+    // Żywiołów, whom it ends in 10 of 32 duels.
+    const mage = fighter('mage', LEVEL, 1, null, 'Rywal');
+    assert.equal(mage.character.evolution, 'elemental-avatar');
     let raised = 0;
     for (const side of [fighter('shadow', LEVEL, 5, 'poisoned-blade', 'Licz'), fighter('shadow', LEVEL, 6, 'poisoned-blade', 'Licz')]) {
       for (let seed = 0; seed < 16; seed++) {
-        const { events } = arenaDuel({ attacker: side, defender: rival, seed: `licz-${seed}` }, content).fight;
+        const { events } = arenaDuel({ attacker: side, defender: mage, seed: `licz-${seed}` }, content).fight;
         const at = events.findIndex((event) => event.kind === 'summon' && event.skill === 'risen');
         if (at < 0) continue;
         raised += 1;
