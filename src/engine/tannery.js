@@ -8,7 +8,9 @@
 // them, a few kinds of each rarity a day, rarer ones and cheaper with a
 // better relation (tanneryGoods, #262); each at its species' own rarity,
 // dearer with the character's level and less so with the relation
-// (tanneryPrice, #261). Elites' and champions' trophies are not his. He
+// (tanneryPrice, #261); from Zaufany also a few kinds a day at the
+// legendary rarity, a few pieces of them a day (tanneryLegendary, #289).
+// Elites' and champions' trophies are not his. He
 // also re-stitches pieces of those materials one rarity up, as often as
 // the gold pays for it (stitchOffer).
 
@@ -116,6 +118,77 @@ export function tanneryGoods(points, now, content) {
   return { goods, next: rarer ? { standing: rarer.name, rarity: tanneryTopRarity(rarer.points, content) } : null };
 }
 
+// How many pieces of legendary materials he sells a character a day at
+// `points` of the relation with him (#289, sell.legendary.pieces by
+// standing): none below Zaufany.
+/**
+ * @param {number} points
+ * @param {Content} content
+ * @returns {number}
+ */
+export function tanneryLegendaryPieces(points, content) {
+  const pieces = tuning(content).sell.legendary?.pieces ?? [0];
+  return pieces[Math.min(standingOf(points, content).index, pieces.length - 1)];
+}
+
+// The legendary materials he sells on the day of `now` at `points` of the
+// relation with him (#289, the author, 12.12.2026: „Niech zaufany Wszebor
+// sprzedaje legendarne materiały, ale z ograniczeniem 5 sztuk dziennie”):
+// from the standing that sells any (tanneryLegendaryPieces above 0),
+// `daily` kinds of all his materials as stacks of sell.legendary.rarity,
+// drawn for the day and the same for everyone, as his other goods
+// (tanneryGoods), in a draw of their own, so they change none of those;
+// the data's order. Any kind serves the Kowadło, the Kuźnia and the
+// Zaklinaczka alike (481 B). `pieces`: how many of them all a character
+// buys a day (tanneryLegendaryOffer). Below that standing no goods, and
+// `from` names the nearest standing that sells them, with its pieces.
+/**
+ * @param {number} points
+ * @param {number} now
+ * @param {Content} content
+ * @returns {{ goods: string[], pieces: number, from: { standing: string, pieces: number } | null }}
+ */
+export function tanneryLegendary(points, now, content) {
+  const { sell } = tuning(content);
+  const pieces = tanneryLegendaryPieces(points, content);
+  if (pieces <= 0) {
+    const later = content.settlement.standings
+      .slice(standingOf(points, content).index + 1)
+      .find((/** @type {{ points: number }} */ standing) => tanneryLegendaryPieces(standing.points, content) > 0);
+    return { goods: [], pieces: 0, from: later ? { standing: later.name, pieces: tanneryLegendaryPieces(later.points, content) } : null };
+  }
+  const day = /** @type {{ key: string }} */ (questPeriod('daily', now, content));
+  const rng = createRng(`tannery-legendary:${day.key}`);
+  const ids = kinds(content).flatMap(([, ofRarity]) => ofRarity);
+  const pool = [...ids];
+  /** @type {Set<string>} */
+  const picked = new Set();
+  while (picked.size < sell.daily && pool.length > 0) picked.add(pool.splice(rng.int(0, pool.length - 1), 1)[0]);
+  return { goods: ids.filter((id) => picked.has(id)).map((id) => stackKey(id, sell.legendary.rarity)), pieces, from: null };
+}
+
+// How many pieces of his legendary materials a character buys on the day of
+// `now` at `points` of the relation with him, as the Pustelnik's Punkty
+// Czasu (timePointsOffer): `bought` is what the Osada keeps of the buys
+// ({ day, count }: the day of the last one and how many fell on it); the
+// answer has the day's pieces, what is left of them today and the record
+// after `count` more. A record of a day later than `now`'s leaves nothing
+// to buy, so the record never goes back a day.
+/**
+ * @param {{ day?: string, count?: number } | null | undefined} bought
+ * @param {number} points
+ * @param {number} now
+ * @param {Content} content
+ * @returns {{ pieces: number, left: number, after: (count: number) => { day: string, count: number } }}
+ */
+export function tanneryLegendaryOffer(bought, points, now, content) {
+  const pieces = tanneryLegendaryPieces(points, content);
+  const day = /** @type {{ key: string }} */ (questPeriod('daily', now, content)).key;
+  const ahead = typeof bought?.day === 'string' && bought.day > day;
+  const today = ahead ? pieces : bought?.day === day ? (bought.count ?? 0) : 0;
+  return { pieces, left: Math.max(0, pieces - today), after: (count) => ({ day, count: today + count }) };
+}
+
 // The rarest kinds he sells at `points` of the relation with him, whatever
 // the day: the last `count` materials of the standing's top rarity
 // (tanneryTopRarity), as the data has them, as stacks of that rarity. The
@@ -170,18 +243,21 @@ export function tanneryPrice(key, points, level, content) {
 }
 
 // His goods of the day (tanneryGoods) with the price of a piece for a
-// character of `level` (tanneryPrice), and the standing that sells a
-// rarer rarity.
+// character of `level` (tanneryPrice), the standing that sells a rarer
+// rarity, and his legendary materials of the day (tanneryLegendary, #289),
+// priced alike.
 /**
  * @param {number} points
  * @param {number} level the character's level
  * @param {number} now
  * @param {Content} content
- * @returns {{ goods: { key: string, price: number }[], next: { standing: string, rarity: string } | null }}
+ * @returns {{ goods: { key: string, price: number }[], next: { standing: string, rarity: string } | null, legendary: { goods: { key: string, price: number }[], pieces: number, from: { standing: string, pieces: number } | null } }}
  */
 export function tanneryStock(points, level, now, content) {
   const { goods, next } = tanneryGoods(points, now, content);
-  return { goods: goods.map((key) => ({ key, price: tanneryPrice(key, points, level, content) })), next };
+  const legendary = tanneryLegendary(points, now, content);
+  const priced = (/** @type {string} */ key) => ({ key, price: tanneryPrice(key, points, level, content) });
+  return { goods: goods.map(priced), next, legendary: { ...legendary, goods: legendary.goods.map(priced) } };
 }
 
 // Wszebor's Przeszywanie materiału (#258, as materials since #259; the

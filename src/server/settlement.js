@@ -212,6 +212,9 @@ export function settlementOf(row) {
     ...(stored.trade && { trade: stored.trade }),
     // The reputation the Garbarnia's trade gave today (tannery.js).
     ...(stored.tanneryTrade && { tanneryTrade: stored.tanneryTrade }),
+    // The legendary materials bought from Wszebor on the day of the last
+    // buy (#289, tanneryLegendaryOffer).
+    ...(stored.tanneryLegendary && { tanneryLegendary: stored.tanneryLegendary }),
     // The Targowisko: the residents' goods bought today and this week, and
     // the reputation its trade gave today (market.js).
     ...(stored.market && { market: stored.market }),

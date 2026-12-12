@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Legendarne materiały u Wszebora (#289, 12.12.2026, od 0.7.30)
+
+Autor, 12.12.2026: „Niech zaufany Wszebor sprzedaje legendarne materiały, ale z ograniczeniem 5 sztuk dziennie”.
+
+1. **Od stopnia Zaufany.** Przy stopniu relacji Zaufany i Przyjaciel Wszebor sprzedaje też legendarne materiały. Niżej ich nie ma: sklep pod towarem i karta Wszebora („Zaufany: legendarne materiały na sprzedaż (do 5 sztuk dziennie), …”) mówią, od kiedy będą.
+2. **Jakie materiały.** Codziennie 3 rodzaje (tyle, ile w każdej innej rzadkości, `sell.daily`), wylosowane na dzień spośród wszystkich materiałów zwykłych stworów, które Wszebor skupuje, i takie same dla wszystkich. Losowanie jest osobne, więc reszta towaru dnia się nie zmienia. Wśród zwykłych stworów nie ma gatunków legendarnych, więc to ich materiały w rzadkości legendarnej, jak po Przeszyciu. Kowadło, Kuźnia i Zaklinaczka biorą materiały danej rzadkości dowolnego rodzaju (481 B), więc rodzaj nie ma znaczenia. W sklepie legendarne materiały są osobną grupą na końcu listy.
+3. **Limit.** Najwyżej 5 sztuk dziennie na postać, wszystkich rodzajów razem (`sell.legendary.pieces`: 0, 0, 0, 5, 5 według stopnia relacji). Dzień liczy się od północy czasu polskiego, jak Punkty Czasu u Pustelnika (`tanneryLegendaryOffer` w `src/engine/tannery.js`). Sklep pokazuje, ile sztuk zostało na dziś, a okno zakupu nie pozwala kupić więcej.
+4. **Cena.** Ta sama zasada co reszta jego towaru (`tanneryPrice`), więc legendarna sztuka kosztuje dwa razy tyle co epicka. U Zaufanego to około 10 godzin wypraw na poziomie postaci (100. poziom: 13 740 zł, 300. poziom: 62 028 zł), u Przyjaciela około 8 godzin (100. poziom: 11 601 zł, 300. poziom: 51 841 zł). Zawsze drożej, niż ktokolwiek płaci za legendarną sztukę, więc odsprzedaż się nie opłaca. Kupno od razu legendarnej sztuki wychodzi taniej niż kupno epickiej i Przeszycie jej, jak przy innych rzadkościach (#262).
+5. **Reszta jak w jego sklepie.** Kupione sztuki to towar kupiony (Encyklopedia ich nie liczy), a złoto liczy się do relacji z Wszeborem i reputacji Bractwa Łowców, w tym samym dziennym limicie.
+
 ## Tryb uproszczony: Moc zamiast liczb (1690–1698, 12.12.2026, od 0.7.29)
 
 Autor, 12.12.2026: „Mam pomysł żeby można było jako casual wygodniej grać -> w Ustawieniach opcja włączenia trybu uproszczonego”, a potem: „Ale trzeba jeszcze Towarzyszy tak samo uprościć. I pewnie wiele innych spraw, poszukaj ich”.

@@ -2188,6 +2188,10 @@
     "0.7.29": {
       "title": "Version 0.7.29",
       "body": "- In Settings, under the language choice, there is a new switch: Simplified mode. It is for those who prefer to play comfortably, without counting stats. It is off by default.\n- In simplified mode the game shows Power instead of lists of numbers: one number that tells how strong your character is and how much each item gives it. An item shows ▲ when it raises your character's Power and ▼ when it lowers it. All the numbers are still under \"Details\".\n- Free stat points then go out by themselves according to your class, right after a level up. When you switch the mode off, they stay where they went.\n- Companions, the Marketplace, the Travelling merchant, the Guild Chest and the Storeroom show Power too, and an item's card in your bag tells you whether it would help your companions."
+    },
+    "0.7.30": {
+      "title": "Version 0.7.30",
+      "body": "- Wszebor in the Tannery now also sells legendary materials: from the Trusted standing, 3 kinds a day. You can buy at most 5 pieces a day, all kinds together.\n- His shop shows how many legendary pieces you have left today, and at a lower standing it says they come at the Trusted standing."
     }
   }
 }

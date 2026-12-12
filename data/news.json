@@ -2740,6 +2740,11 @@
       "id": "0.7.29",
       "title": "Wersja 0.7.29",
       "body": "- W Ustawieniach, pod wyborem języka, jest nowy przełącznik: Tryb uproszczony. Jest dla tych, którzy wolą grać wygodnie, bez liczenia statystyk. Domyślnie jest wyłączony.\n- W trybie uproszczonym zamiast list liczb gra pokazuje Moc: jedną liczbę, która mówi, jak silna jest postać i ile daje jej każdy przedmiot. Przy przedmiocie jest ▲, gdy podniesie Moc postaci, albo ▼, gdy ją obniży. Wszystkie liczby nadal są pod „Szczegóły”.\n- Wolne punkty statystyk rozdają się wtedy same według klasy, zaraz po zdobyciu poziomu. Po wyłączeniu trybu zostają tam, gdzie poszły.\n- Moc pokazują też towarzysze, Targowisko, Wędrowny handlarz, Skrzynia Gildii i Przechowalnia, a karta przedmiotu z plecaka mówi, czy przyda się Twoim towarzyszom."
+    },
+    {
+      "id": "0.7.30",
+      "title": "Wersja 0.7.30",
+      "body": "- Wszebor w Garbarni sprzedaje teraz także legendarne materiały: od stopnia relacji Zaufany, 3 rodzaje dziennie. Kupisz ich najwyżej 5 sztuk dziennie, wszystkich rodzajów razem.\n- Jego sklep pokazuje, ile legendarnych sztuk zostało Ci na dziś, a przy niższej relacji podpowiada, że będą od stopnia Zaufany."
     }
   ]
 }

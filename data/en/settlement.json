@@ -211,6 +211,7 @@
       "recipes": "{count|rare Alchemy recipe|rare Alchemy recipes|rare Alchemy recipes}",
       "herbs": "{count|herb|herbs|herbs} for sale",
       "materials": "materials for sale up to the “{rarity}” rarity",
+      "legendary": "legendary materials for sale (up to {count|piece|pieces|pieces} a day)",
       "discount": "goods {percent}% cheaper",
       "slower": "prices rise with level {percent}% more slowly",
       "slowerMaterials": "material prices rise with level {percent}% more slowly",

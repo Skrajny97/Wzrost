@@ -31,14 +31,23 @@ const TABS = [
 const tradeLine = (trade) =>
   `${t('Handel daje relację z nim i reputację Bractwa Łowców: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`;
 
-// A material he sells: as many pieces as the gold allows, typed in.
-// Materials take no place in the bag.
-function buySheet(good, apply) {
-  const most = Math.floor(state.character.gold / good.price);
+// A material he sells: as many pieces as the gold allows, typed in, and of
+// his legendary materials no more than are left of the day's (`left`,
+// #289). Materials take no place in the bag.
+function buySheet(good, apply, left = Infinity) {
+  const afford = Math.floor(state.character.gold / good.price);
+  const most = Math.min(afford, left);
   const field = numberField('tannery-buy-count', t('Ile sztuk'), 1, 1, Math.max(1, most));
+  const vars = { price: formatNumber(good.price), most: formatNumber(most) };
   openSheet(
     h('h2', { class: 'sheet-title', text: good.name }),
-    h('p', { class: 'sheet-text', text: t('{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: na tyle starczy złota.', { price: formatNumber(good.price), most: formatNumber(most) }) }),
+    h('p', {
+      class: 'sheet-text',
+      text:
+        left < afford
+          ? t('{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: tyle legendarnych materiałów Wszebor sprzeda Ci jeszcze dziś.', vars)
+          : t('{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: na tyle starczy złota.', vars),
+    }),
     field.element,
     h(
       'div',
@@ -72,18 +81,23 @@ const rarityPlural = (id) => state.content.rarities?.find((rarity) => rarity.id 
 // opening its card under a tap, and the standing that brings a rarer
 // rarity. They count for the Tablica's orders for materials (the author:
 // "ułatwi dodatkowo sprawę tym, którym braknie pare materiałów do Zleceń w
-// Osadzie").
+// Osadzie"). From Zaufany his legendary materials fold with them, with
+// the pieces left of the day's (#289), and below it a line names the
+// standing that sells them.
 function shop(view, apply) {
   const { shop: offer, trade } = view;
   const gold = state.character.gold;
+  const legendary = offer.legendary ?? { goods: [], pieces: 0, left: 0, from: null };
+  const limited = new Set(legendary.goods.map((good) => good.key));
   const row = (good) => {
+    const left = limited.has(good.key) ? legendary.left : Infinity;
     const button = (small) =>
       h('button', {
         type: 'button',
         class: `button button--world${small ? ' button--small' : ''}`,
         text: t('Kup'),
-        disabled: gold < good.price,
-        onClick: () => buySheet(good, apply),
+        disabled: gold < good.price || left < 1,
+        onClick: () => buySheet(good, apply, left),
       });
     const price = t('{gold} zł. za sztukę', { gold: formatNumber(good.price) });
     return h(
@@ -102,11 +116,21 @@ function shop(view, apply) {
       text: `${t('Każdego dnia Wszebor sprzedaje po {kinds} materiałów z każdej rzadkości, a o północy zmienia towar. Sprzedaje drożej, niż skupuje, a na wyższych poziomach postaci jego ceny rosną.', { kinds: countOf(offer.daily, 'rodzaj', 'rodzaje', 'rodzajów') })} ${offer.discount > 0 ? t('Dzięki relacji z nim ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(offer.discount * 100), slower: formatDecimal(offer.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${tradeLine(trade)}`,
     }),
     h('p', { class: 'muted', text: t('Kupione materiały pasują do zleceń z Tablicy zleceń.') }),
-    rarityFolds('tannery-buy', offer.goods, (goods) => h('ul', { class: 'stack market-list' }, goods.map(row))),
+    legendary.goods.length > 0 &&
+      h('p', {
+        class: 'muted',
+        text: t('Legendarnych materiałów kupisz u Wszebora razem najwyżej {pieces} szt. dziennie. Dziś zostało {left} szt.', { pieces: formatNumber(legendary.pieces), left: formatNumber(legendary.left) }),
+      }),
+    rarityFolds('tannery-buy', [...offer.goods, ...legendary.goods], (goods) => h('ul', { class: 'stack market-list' }, goods.map(row))),
     offer.next &&
       h('p', {
         class: 'muted',
         text: t('Od stopnia relacji {standing} Wszebor sprzeda Ci też {rarity} materiały.', { standing: offer.next.standing, rarity: rarityPlural(offer.next.rarity) }),
+      }),
+    legendary.from &&
+      h('p', {
+        class: 'muted',
+        text: t('Od stopnia relacji {standing} Wszebor sprzeda Ci też legendarne materiały, najwyżej {pieces} szt. dziennie.', { standing: legendary.from.standing, pieces: formatNumber(legendary.from.pieces) }),
       }),
   );
 }

@@ -15,7 +15,7 @@ import { starStanding } from './ascension.js';
 import { forgeTopRarity } from './forge.js';
 import { herbalistStock, merchantLevelGrowth } from './market.js';
 import { brotherhoodPerk, herbalistPremium, reforgeChoices, relationDiscount, standingOf } from './settlement.js';
-import { tanneryLevelGrowth, tanneryPremium, tanneryTopRarity } from './tannery.js';
+import { tanneryLegendaryPieces, tanneryLevelGrowth, tanneryPremium, tanneryTopRarity } from './tannery.js';
 import { counted, decimalText } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -70,6 +70,8 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
     perks.premium = (points) => tanneryPremium(points, content) + brotherhoodPerk('tanneryPremium', reputation, content);
     if (settlement.tannery.sell) {
       perks.materials = (points) => tanneryTopRarity(points, content);
+      // His legendary materials from Zaufany, so many pieces a day (#289).
+      if (settlement.tannery.sell.legendary) perks.legendary = (points) => tanneryLegendaryPieces(points, content);
       // His prices rise with the character's level the slower, the better
       // the relation (#261).
       perks.slower = (points) => 1 - tanneryLevelGrowth(points, content);
@@ -98,7 +100,7 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
 }
 
 // The perks counted in pieces, not shares.
-const COUNTS = new Set(['choices', 'herbs']);
+const COUNTS = new Set(['choices', 'herbs', 'legendary']);
 
 // A perk as its line says it (residentRelation.perks): shares in percents
 // (to a tenth, "2,5" in Polish, "2.5" in English), counts with their nouns,

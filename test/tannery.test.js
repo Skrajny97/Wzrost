@@ -26,6 +26,9 @@ import {
   stackKey,
   stitchOffer,
   tanneryGoods,
+  tanneryLegendary,
+  tanneryLegendaryOffer,
+  tanneryLegendaryPieces,
   tanneryLevelGrowth,
   tanneryPremium,
   tanneryPrice,
@@ -127,6 +130,65 @@ describe('the Garbarnia in the engine', () => {
       const shown = all.filter((key) => seen.has(key));
       assert.ok(shown.length >= Math.min(all.length, 40), `${id}: ${shown.length} of ${all.length}`);
     }
+  });
+
+  test('from Zaufany he also sells three kinds of his materials at the legendary rarity a day, five pieces of them all a day to a character (#289)', () => {
+    assert.equal(tuning.sell.legendary.rarity, 'legendary');
+    assert.deepEqual(
+      standings.map((standing) => tanneryLegendaryPieces(standing.points, content)),
+      [0, 0, 0, 5, 5],
+    );
+    const trusted = standings.find((standing) => standing.id === 'trusted');
+    const offers = standings.map((standing) => tanneryLegendary(standing.points, NOON, content));
+    // Below Zaufany none, and the shop names the standing that sells them.
+    for (const offer of offers.slice(0, 3)) assert.deepEqual(offer, { goods: [], pieces: 0, from: { standing: trusted.name, pieces: 5 } });
+    // From Zaufany three kinds of his materials, at the legendary rarity;
+    // a friend gets the same.
+    const { goods } = offers[3];
+    assert.equal(goods.length, tuning.sell.daily);
+    for (const key of goods) {
+      assert.equal(parseStack(key).rarityId, 'legendary', key);
+      assert.ok(tannerTakes(key, content), key);
+      assert.ok(ordinary.some((material) => material.id === parseStack(key).materialId), key);
+    }
+    assert.equal(new Set(goods).size, goods.length);
+    assert.deepEqual(offers[3], { goods, pieces: 5, from: null });
+    assert.deepEqual(offers[4], offers[3]);
+    // The same all day for everyone, others the next day; over two months
+    // most of his materials come up.
+    const start = Date.UTC(2026, 11, 10, 23);
+    for (const moment of [start, NOON + 5 * 60 * 60 * 1000, start + DAY - 1]) assert.deepEqual(tanneryLegendary(trusted.points, moment, content).goods, goods);
+    assert.notDeepEqual(tanneryLegendary(trusted.points, start + DAY, content).goods, goods);
+    const seen = new Set();
+    for (let day = 0; day < 60; day++) for (const key of tanneryLegendary(trusted.points, NOON + day * DAY, content).goods) seen.add(parseStack(key).materialId);
+    assert.ok(seen.size > 100, String(seen.size));
+    // A draw of their own: the day's other goods are as tanneryGoods gives
+    // them, and the stock prices them as the rest.
+    const stock = tanneryStock(trusted.points, 300, NOON, content);
+    assert.deepEqual(stock.goods.map((good) => good.key), tanneryGoods(trusted.points, NOON, content).goods);
+    assert.deepEqual(stock.legendary.goods.map((good) => good.key), goods);
+    for (const { key, price } of stock.legendary.goods) {
+      assert.equal(price, tanneryPrice(key, trusted.points, 300, content), key);
+      // Above the most anyone pays for a legendary piece.
+      assert.ok(tanneryPrice(key, standings.at(-1).points, 1, content) > buyCeiling({ kind: 'material', key }, content), key);
+    }
+  });
+
+  test("the day's legendary pieces count from the record of the buys, anew each day; a record of a later day leaves none (#289)", () => {
+    const trusted = standings.find((standing) => standing.id === 'trusted').points;
+    const today = tanneryLegendaryOffer(null, trusted, NOON, content);
+    assert.deepEqual([today.pieces, today.left], [5, 5]);
+    const record = today.after(3);
+    assert.equal(record.count, 3);
+    assert.equal(typeof record.day, 'string');
+    assert.equal(tanneryLegendaryOffer(record, trusted, NOON, content).left, 2);
+    assert.deepEqual(tanneryLegendaryOffer(record, trusted, NOON, content).after(2), { day: record.day, count: 5 });
+    assert.equal(tanneryLegendaryOffer({ day: record.day, count: 5 }, trusted, NOON, content).left, 0);
+    // The next day five again; a record of a day after `now` leaves none.
+    assert.equal(tanneryLegendaryOffer({ day: record.day, count: 5 }, trusted, NOON + DAY, content).left, 5);
+    assert.equal(tanneryLegendaryOffer(tanneryLegendaryOffer(null, trusted, NOON + DAY, content).after(1), trusted, NOON, content).left, 0);
+    // Below Zaufany none.
+    assert.equal(tanneryLegendaryOffer(null, standings[2].points, NOON, content).left, 0);
   });
 
   test('the Bractwo Łowców gives the rarest kinds of the rarest rarity a standing sells, whatever the day', () => {
@@ -409,6 +471,58 @@ describe('the Garbarnia through the API', () => {
     assert.equal(high.price, tanneryPrice(top.key, friend, 300, content));
     assert.ok(high.price > top.price);
     assert.equal((await buy({ key: top.key, count: 1 })).data.bought.gold, high.price);
+  });
+
+  test('from Zaufany he sells three kinds of legendary materials, five pieces a day of them all, as bought goods; the next day five again (#289)', async () => {
+    const trusted = standings.find((standing) => standing.id === 'trusted');
+    await (await db())
+      .prepare('UPDATE characters SET gold = 100000000, materials = ?, settlement = ?')
+      .bind('{}', JSON.stringify({ relations: { [tuning.resident]: trusted.points } }))
+      .run();
+    const { shop } = (await call('GET', '/api/settlement', { cookie, now: NOON })).data.settlement.tannery;
+    const keys = tanneryLegendary(trusted.points, NOON, content).goods;
+    assert.deepEqual(
+      shop.legendary.goods.map((good) => [good.key, good.rarity, good.price]),
+      keys.map((key) => [key, 'legendary', tanneryPrice(key, trusted.points, 25, content)]),
+    );
+    assert.deepEqual([shop.legendary.pieces, shop.legendary.left, shop.legendary.from], [5, 5, null]);
+    // His other goods as at the standing (#262).
+    assert.deepEqual(
+      shop.goods.map((good) => good.key),
+      tanneryGoods(trusted.points, NOON, content).goods,
+    );
+    const buy = (body, now = NOON) => call('POST', '/api/settlement/tannery/buy', { cookie, now, body });
+    // Six at once is more than the day's five.
+    assert.equal((await buy({ key: keys[0], count: 6 })).data.error.code, 'daily_limit');
+    // Three of one kind and two of another make the day's five.
+    const first = await buy({ key: keys[0], count: 3 });
+    assert.equal(first.status, 200);
+    assert.ok(first.data.bought.points > 0);
+    assert.equal(first.data.settlement.tannery.shop.legendary.left, 2);
+    const over = await buy({ key: keys[1], count: 3 });
+    assert.deepEqual([over.data.error.code, over.data.error.message], ['daily_limit', 'Tyle legendarnych materiałów Wszebor dziś już nie sprzeda.']);
+    assert.equal((await buy({ key: keys[1], count: 2 })).status, 200);
+    const done = await buy({ key: keys[2], count: 1 });
+    assert.deepEqual([done.data.error.code, done.data.error.message], ['daily_limit', 'Na dziś to już wszystkie legendarne materiały od Wszebora. Wróć jutro.']);
+    const row = await (await db()).prepare('SELECT gold, materials, foreign_stacks FROM characters').first();
+    assert.deepEqual(JSON.parse(row.materials), { [keys[0]]: 3, [keys[1]]: 2 });
+    assert.equal(row.gold, 100000000 - 3 * shop.legendary.goods[0].price - 2 * shop.legendary.goods[1].price);
+    // Bought, not found: the Encyklopedia leaves them out.
+    assert.equal(JSON.parse(row.foreign_stacks)[`material:${keys[0]}`], 3);
+    // Another save in the Osada keeps the day's count.
+    assert.equal((await call('POST', '/api/settlement/tavern', { cookie, now: NOON })).status, 200);
+    assert.equal((await stored()).tanneryLegendary.count, 5);
+    const later = (await call('GET', '/api/settlement', { cookie, now: NOON })).data.settlement.tannery.shop.legendary;
+    assert.equal(later.left, 0);
+    // The next day five again, of the next day's kinds.
+    const tomorrow = NOON + DAY;
+    const next = tanneryLegendary(trusted.points, tomorrow, content).goods;
+    assert.equal((await buy({ key: next[0], count: 5 }, tomorrow)).status, 200);
+    // Below Zaufany none, and the shop names Zaufany.
+    await (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify({ relations: { [tuning.resident]: standings[2].points } })).run();
+    const below = (await call('GET', '/api/settlement', { cookie, now: NOON })).data.settlement.tannery.shop.legendary;
+    assert.deepEqual(below, { goods: [], pieces: 0, left: 0, from: { standing: trusted.name, pieces: 5 } });
+    assert.equal((await buy({ key: keys[0], count: 1 })).data.error.code, 'no_goods');
   });
 
   test("Wszebor re-stitches pieces of a material for gold alone, again and dearer, up to divine; they come as bought goods, and the gold counts for the relation within the day's limit (#259)", async () => {

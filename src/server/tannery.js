@@ -9,7 +9,8 @@
 // exploration, as the scrapper's does. He also re-stitches pieces of those
 // materials one rarity up for gold, as often as it pays (the Przeszywanie
 // materiału, #258, of materials since #259), which counts as trade with him
-// too.
+// too. From Zaufany he sells legendary materials as well, a few kinds a day
+// and a few pieces of them all a day to a character (#289).
 
 import {
   brotherhoodPerk,
@@ -21,6 +22,7 @@ import {
   relationDiscount,
   saleGold,
   stitchOffer,
+  tanneryLegendaryOffer,
   tanneryLevelGrowth,
   tanneryPremium,
   tanneryStock,
@@ -92,14 +94,16 @@ function stitchView(player, goods) {
 // limit, `shop`: the materials he sells today at the relation with him
 // (#262), each with its price at the character's level, the relation's
 // discount and how much slower his prices rise with the level (#261), and
-// the standing that sells a rarer rarity (with it), and `stitch`: the
-// character's stacks he re-stitches (stitchView).
+// the standing that sells a rarer rarity (with it), his legendary
+// materials (#289: the day's kinds, the pieces a day and those the
+// character still buys today, or the standing that sells them), and
+// `stitch`: the character's stacks he re-stitches (stitchView).
 export function tanneryView(player, stored, now) {
   const { resident, reputation } = tuning();
   const points = stored.relations[resident] ?? 0;
   const { premium, bonus, price } = tanneryPrices(player, stored, now);
   const materials = JSON.parse(player.row.materials ?? '{}');
-  const { goods: offered, next } = tanneryStock(points, player.row.level, now, content());
+  const { goods: offered, next, legendary } = tanneryStock(points, player.row.level, now, content());
   const goods = Object.entries(materials)
     .filter(([key, count]) => count > 0 && tannerTakes(key, content()))
     .map(([key, count]) => goodView(key, count, bonus))
@@ -113,6 +117,12 @@ export function tanneryView(player, stored, now) {
     shop: {
       goods: offered.map(({ key, price: cost }) => ({ ...goodView(key, 1), price: cost })),
       next: next && { standing: next.standing, rarity: next.rarity },
+      legendary: {
+        goods: legendary.goods.map(({ key, price: cost }) => ({ ...goodView(key, 1), price: cost })),
+        pieces: legendary.pieces,
+        left: tanneryLegendaryOffer(stored.tanneryLegendary, points, now, content()).left,
+        from: legendary.from,
+      },
       // How many kinds of each rarity a day (#262).
       daily: tuning().sell.daily,
       discount: relationDiscount(points, content()),
@@ -173,20 +183,29 @@ export async function sellToTanner(context) {
 // POST /api/settlement/tannery/buy { key, count }: Wszebor sells a material
 // of his goods today at the relation with him (#262), as many pieces as the
 // gold pays for, straight to the character's materials, as bought goods the
-// Encyklopedia leaves out.
+// Encyklopedia leaves out; of his legendary materials (#289) no more pieces
+// than are left of the day's (tanneryLegendaryOffer), counted in the Osada.
 export async function buyFromTanner(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireOpen(row);
   const body = await readJson(context.request);
   const stored = settlementOf(row);
-  const good = tanneryStock(stored.relations[tuning().resident] ?? 0, row.level, context.now, content()).goods.find((one) => one.key === body.key);
+  const points = stored.relations[tuning().resident] ?? 0;
+  const stock = tanneryStock(points, row.level, context.now, content());
+  const legendary = stock.legendary.goods.find((one) => one.key === body.key);
+  const good = stock.goods.find((one) => one.key === body.key) ?? legendary;
   // Not his today: past midnight he has other goods.
   if (!good) throw new ApiError(404, 'no_goods', 'Tego materiału Wszebor dziś nie sprzedaje.');
   if (!Number.isInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Podaj, ile sztuk kupić.');
+  const offer = legendary && tanneryLegendaryOffer(stored.tanneryLegendary, points, context.now, content());
+  if (offer && offer.left < 1) throw new ApiError(409, 'daily_limit', 'Na dziś to już wszystkie legendarne materiały od Wszebora. Wróć jutro.');
+  if (offer && body.count > offer.left) throw new ApiError(409, 'daily_limit', 'Tyle legendarnych materiałów Wszebor dziś już nie sprzeda.');
   const gold = good.price * body.count;
   if (row.gold < gold) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
-  const next = traded(row, stored, gold, context.now);
+  const done = traded(row, stored, gold, context.now);
+  // The day's legendary pieces bought, kept in the Osada (settlementOf).
+  const next = offer ? { ...done, stored: { ...done.stored, tanneryLegendary: offer.after(body.count) } } : done;
   const materials = counted('materials', { [good.key]: body.count });
   const others = foreign({ material: { [good.key]: body.count } });
   const result = await context.env.DB.prepare(
