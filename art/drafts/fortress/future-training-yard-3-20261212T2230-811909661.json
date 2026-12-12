@@ -1,0 +1,23 @@
+{
+  "id": "future-training-yard-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a sci-fi base builder game, bright vivid colours, crisp dark outlines, a single isolated object on a plain background, part of a high-tech camp of the future inside a steel-walled compound, made of grey and white steel plates, dark machinery, glass screens and glowing cyan neon lights, with yellow and black hazard stripes, a big combat training arena: a large square steel floor enclosed by steel walls with a corner guard turret, white training robot dummies, glowing cyan holographic targets and racks of training weapons, built of steel, glass and neon only, no wood, no stone, no cloth, no people and no figures",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/camp/training-yard-3.png",
+      "usage": "this building in the old wooden camp: keep only its idea, shape and layout, and rebuild it as a high-tech building of grey and white steel, glass and glowing cyan neon, with no wood, no stone, no thatch and no cloth"
+    },
+    {
+      "path": "art/references/camp-future/t3/loot-shed.png",
+      "usage": "a building of the camp of the future: the same materials, colours, outlines and pixel style"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08066244430012173
+  },
+  "images": 4
+}
