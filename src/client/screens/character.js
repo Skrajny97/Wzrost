@@ -1805,7 +1805,13 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   // bag's numbers; every other number under "Szczegóły", asked for only
   // once it is unfolded.
   const simple = simpleMode() && usable && !high && item.power ? simpleCard(item, equipped) : null;
-  let unfolded = !simple;
+  // In the simplified mode an item with no Moc for the character (another
+  // class's, one of a level above its own) is as short: its head, why the
+  // character cannot wear it, and its numbers under "Szczegóły" too (the
+  // author, 12.12.2026: „tryb uproszczony miałem włączony a jeden z
+  // przedmiotów dalej normalnie się pokazywał a nie w uproszczeniu”).
+  const short = simpleMode();
+  let unfolded = !short;
   // The comparison with the item worn in its slot, and over it and the
   // preview "Bez ulepszeń" (compareBare) where one of the two has an upgrade.
   const fitted = usable && worn ? compareTable(item, worn) : null;
@@ -1856,10 +1862,19 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       }
     }
   };
+  // Why the character cannot wear the item (yet): at once under its head and
+  // Moc in the simplified mode, at the bottom of its card otherwise.
+  const why = [
+    !usable && h('p', { class: 'region-warning', text: t('Twoja klasa nie może używać tego przedmiotu. Sprzedasz go złomiarzowi.') }),
+    early && h('p', { class: 'region-warning', text: t('Ten przedmiot założysz od poziomu klasy {level}.', { level: item.classLevel }) }),
+    high && h('p', { class: 'region-warning', text: t('Ten przedmiot założysz od {level}. poziomu postaci albo klasy.', { level: item.wearLevel }) }),
+  ];
+  const all = [bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń') })), preview, table];
   return {
     nodes: [
-      simple ? simpleHead(item) : itemDetails(item),
+      short ? simpleHead(item) : itemDetails(item),
       simple,
+      short && why,
       // A report's copy of an item has no id: no star for it.
       item.id !== undefined && favoriteToggle(item, reopen),
       // A bag item's frame of who of the companions can wear it, as on the
@@ -1873,18 +1888,14 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
         wearersFrame(state.character.team ?? [], item.wearers, item.wearFrom, {
           open: item.id === undefined ? null : (event, companion) => openCompanionFor(event, companion.id, item),
         }),
-      simple
-        ? detailsFold(
-            t('Szczegóły: wszystkie liczby'),
-            [itemProperties(item), bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń') })), preview, table],
-            {
-              onOpen: () => {
-                unfolded = true;
-                show();
-              },
+      short
+        ? detailsFold(t('Szczegóły: wszystkie liczby'), [itemProperties(item), all], {
+            onOpen: () => {
+              unfolded = true;
+              show();
             },
-          )
-        : [bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń') })), preview, table],
+          })
+        : all,
       // Under the character's own changes, what it would give each companion
       // who can put it on now (companionGains).
       !equipped && companionGains(item, { busy }),
@@ -1892,9 +1903,7 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       enchanterLink(item),
       !equipped && salvageSection(item, false),
       busy && h('p', { class: 'muted', text: busyText(state.character) }),
-      !usable && h('p', { class: 'region-warning', text: t('Twoja klasa nie może używać tego przedmiotu. Sprzedasz go złomiarzowi.') }),
-      early && h('p', { class: 'region-warning', text: t('Ten przedmiot założysz od poziomu klasy {level}.', { level: item.classLevel }) }),
-      high && h('p', { class: 'region-warning', text: t('Ten przedmiot założysz od {level}. poziomu postaci albo klasy.', { level: item.wearLevel }) }),
+      !short && why,
       !equipped &&
         item.price !== undefined &&
         h('button', { type: 'button', class: 'button button--world', onClick: sell, text: t('Sprzedaj za {gold} złota', { gold: formatNumber(item.price) }) }),

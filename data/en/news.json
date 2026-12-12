@@ -2208,6 +2208,10 @@
     "0.7.34": {
       "title": "Version 0.7.34",
       "body": "- Account Chest: above the bag's items and the character's goods there are \"Put in all\" and \"Put in selected\" buttons. Tap things to mark them, as when taking them out, and put them in at once. Goods go in whole, and System Deck cards go in as before. When the Chest runs out of room, the newest items go in and the rest stays in the bag."
+    },
+    "0.7.35": {
+      "title": "Version 0.7.35",
+      "body": "- Simplified mode: the card of an item your character cannot equip, because it is for another class or its level is too high, is now as short as the others. It says at once why, and all the numbers are under \"Details: all the numbers\"."
     }
   }
 }
