@@ -1,0 +1,19 @@
+{
+  "id": "future-craft-table-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a sci-fi base builder game, bright vivid colours, crisp dark outlines, a single isolated object on a plain background, part of a high-tech camp of the future inside a steel-walled compound, made of grey and white steel plates, dark machinery, glass screens and glowing cyan neon lights, with yellow and black hazard stripes, standing directly on the floor with no floor tile, base or platform under it, the first, small and simple version of the crafting station: one small workbench with a few tools and a small screen, no canopy, no people and no figures",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp-future/t2/craft-table.png",
+      "usage": "the second look of this same building in the camp of the future: draw its first, smaller, simpler and plainer look with fewer parts, in the same colours, outlines and pixel style"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08239494975407918
+  },
+  "images": 4
+}
