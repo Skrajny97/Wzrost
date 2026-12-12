@@ -353,7 +353,7 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 const realHp = (/** @type {any} */ unit) => unit.realHp ?? unit.maxHp;
 
 /**
- * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null } | null }} fight
+ * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null, solo?: number } | null }} fight
  */
 export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
   const balance = content.balance;
@@ -2795,17 +2795,20 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // 4.12.2026: „Leczenie razi musi działać z towarzyszami, bo solo oznacza
   // też z towarzyszami”, then „Albo niech razi w mniejszym stopniu z
   // towarzyszami a z echami graczy w jeszcze mniejszym po prostu”. Never
-  // against players (the Arena, the guild wars). Draws no random numbers.
+  // against players (the Arena, the guild wars), unless the duels' rules
+  // give them a share of it (`duel.solo`, pvp-arena.js duelRules; none in
+  // the game's data). Draws no random numbers.
   for (const unit of evolving && soloBonus ? units : NO_SKILLS) {
     const alone = unit.feat?.alone ?? 0;
     const smites = unit.feat?.aloneSmite ?? 0;
     const steals = unit.feat?.aloneSteal ?? 0;
     if (!alone && !smites && !steals) continue;
-    if (units.some((other) => other.side !== unit.side && other.isPlayer)) continue;
+    const share = units.some((other) => other.side !== unit.side && other.isPlayer) ? (duel?.solo ?? 0) : 1;
+    if (!share) continue;
     const mates = units.filter((other) => other !== unit && other.side === unit.side);
     const lone = mates.length === 0;
-    const part = lone ? 1 : (balance.combat.soloShare?.[mates.some((other) => other.isPlayer) ? 'players' : 'companions'] ?? 0);
-    if (lone) unit.aloneBonus = alone;
+    const part = (lone ? 1 : (balance.combat.soloShare?.[mates.some((other) => other.isPlayer) ? 'players' : 'companions'] ?? 0)) * share;
+    if (lone) unit.aloneBonus = alone * share;
     unit.soloSmite = smites * part;
     unit.aloneSteal = steals * part;
     const bonus = lone ? alone : 0;

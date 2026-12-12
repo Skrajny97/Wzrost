@@ -303,27 +303,17 @@ const coreOf = (text) => {
   const absorbed = (Array.isArray(stored.absorbed) ? stored.absorbed : []).filter((artifact) => engine.knownArtifact(artifact, content));
   return absorbed.length > 0 ? { absorbed, gem: typeof stored.gem === 'string' ? stored.gem : null } : null;
 };
-const fighters = [];
-if (FAKE) {
-  // Every path of every class at a few levels, the ratings spread.
-  let user = 0;
-  for (const classId of classOrder) {
-    const paths = content.evolutions.filter((one) => one.classId === classId && !one.from).map((one) => one.path);
-    for (const path of paths) {
-      for (const level of [40, 100, 180, 280]) {
-        const { character, equipped } = playerOf('realistic', classId, level, content, 0, path);
-        user += 1;
-        fighters.push({ user, rating: 900 + ((user * 37) % 300), character, equipped });
-      }
-    }
-  }
-} else {
+// The characters the query's FROM and WHERE (`from`, its `params`) give,
+// each as the server makes it for a duel, its rating by `rating`.
+async function loadFighters(from, params, rating) {
   const rows = await sql(
     `SELECT c.id, c.user_id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.appearance, c.skin,
-       c.skills, c.evolution, c.professions, c.core, c.prefs, r.rating
-     FROM arena_ratings r JOIN characters c ON c.id = r.character_id`,
+       c.skills, c.evolution, c.professions, c.core, c.prefs, ${rating} AS rating
+     ${from}`,
+    params,
   );
   const byId = new Map();
+  const loaded = [];
   for (const row of rows) {
     const core = coreOf(row.core);
     const character = {
@@ -348,9 +338,10 @@ if (FAKE) {
       character.simple = true;
       if (engine.freePoints(character, content) > 0) character.points = engine.autoDistribute(character, content);
     }
-    const fighter = { user: row.user_id, rating: row.rating, character, equipped: [] };
+    // The id only joins the character to its fights (part 9); never printed.
+    const fighter = { id: row.id, user: row.user_id, rating: row.rating, character, equipped: [] };
     byId.set(row.id, fighter);
-    fighters.push(fighter);
+    loaded.push(fighter);
   }
   const ids = [...byId.keys()];
   for (let start = 0; start < ids.length; start += 50) {
@@ -364,6 +355,24 @@ if (FAKE) {
       fighter.equipped.push({ id: item.id, equippedSlot: item.slot, ...(engine.regearItem(data, key, content) ?? data) });
     }
   }
+  return loaded;
+}
+const fighters = [];
+if (FAKE) {
+  // Every path of every class at a few levels, the ratings spread.
+  let user = 0;
+  for (const classId of classOrder) {
+    const paths = content.evolutions.filter((one) => one.classId === classId && !one.from).map((one) => one.path);
+    for (const path of paths) {
+      for (const level of [40, 100, 180, 280]) {
+        const { character, equipped } = playerOf('realistic', classId, level, content, 0, path);
+        user += 1;
+        fighters.push({ user, rating: 900 + ((user * 37) % 300), character, equipped });
+      }
+    }
+  }
+} else {
+  fighters.push(...(await loadFighters('FROM arena_ratings r JOIN characters c ON c.id = r.character_id', [], 'r.rating')));
 }
 const named = fighters.map((fighter, index) => ({ ...fighter, name: `p${index}` }));
 // Each character's Moc as the game counts it now (gearPower, the
@@ -709,45 +718,94 @@ const scoreAgainst = (fighter, index, rivals, variantContent = content) => {
   }
   return n ? score / n : null;
 };
-console.log(`\n=== 5. Te same postacie w każdej formie swojej klasy (punkty rozdane według formy, przedmioty przerobione na formę; ${seconds()} od startu) ===`);
-// class|stage → { n, asIs, own, byPath: Map(path → sum) }
-const swaps = new Map();
-for (const [index, fighter] of named.entries()) {
-  const formId = fighter.character.evolution;
-  if (!formId || !content.evolutionsById[formId]) continue;
-  const rivals = rivalsOf.get(index);
-  if (rivals.length === 0) continue;
-  const classId = fighter.character.classId;
-  const stage = stageOf(formId);
-  const key = `${classId}|${stage}`;
-  const one = swaps.get(key) ?? { n: 0, asIs: 0, byPath: new Map(), ownPath: new Map() };
-  one.n += 1;
-  one.asIs += scoreAgainst(fighter, index, rivals);
-  const ownPath = (() => {
-    let form = content.evolutionsById[formId];
-    while (form.from) form = content.evolutionsById[form.from];
-    return form.path;
-  })();
-  one.ownPath.set(ownPath, (one.ownPath.get(ownPath) ?? 0) + 1);
-  for (const first of content.evolutions.filter((form) => form.classId === classId && !form.from)) {
-    const form = formAt(first, stage);
-    if (!form) continue;
-    const score = scoreAgainst(inForm(fighter, form), index, rivals);
-    const sums = one.byPath.get(first.path) ?? { form: form.id, score: 0, n: 0 };
-    sums.score += score;
-    sums.n += 1;
-    one.byPath.set(first.path, sums);
+// The swaps of the characters of `classIds` under a variant's content
+// (`variantContent`): class|stage → the characters, their score as they are,
+// the paths they chose and each path's form's score.
+function swapTable(classIds, variantContent = content) {
+  const swaps = new Map();
+  for (const [index, fighter] of named.entries()) {
+    const formId = fighter.character.evolution;
+    if (!formId || !content.evolutionsById[formId]) continue;
+    const classId = fighter.character.classId;
+    if (!classIds.includes(classId)) continue;
+    const rivals = rivalsOf.get(index);
+    if (rivals.length === 0) continue;
+    const stage = stageOf(formId);
+    const key = `${classId}|${stage}`;
+    const one = swaps.get(key) ?? { n: 0, asIs: 0, byPath: new Map(), ownPath: new Map() };
+    one.n += 1;
+    one.asIs += scoreAgainst(fighter, index, rivals, variantContent);
+    let first = content.evolutionsById[formId];
+    while (first.from) first = content.evolutionsById[first.from];
+    one.ownPath.set(first.path, (one.ownPath.get(first.path) ?? 0) + 1);
+    for (const start of content.evolutions.filter((form) => form.classId === classId && !form.from)) {
+      const form = formAt(start, stage);
+      if (!form) continue;
+      const score = scoreAgainst(inForm(fighter, form), index, rivals, variantContent);
+      const sums = one.byPath.get(start.path) ?? { form: form.id, score: 0, n: 0 };
+      sums.score += score;
+      sums.n += 1;
+      one.byPath.set(start.path, sums);
+    }
+    swaps.set(key, one);
   }
-  swaps.set(key, one);
+  return swaps;
 }
-for (const classId of classOrder) {
-  for (const stage of [1, 2, 3, 4, 5]) {
-    const one = swaps.get(`${classId}|${stage}`);
-    if (!one) continue;
-    const paths = [...one.byPath.values()].map((sums) => `${formName[sums.form] ?? sums.form} ${pct(sums.score, sums.n)}`);
-    const chosen = [...one.ownPath].map(([path, count]) => `${formName[formAt(content.evolutions.find((form) => form.classId === classId && !form.from && form.path === path), stage)?.id] ?? path} ${count}`);
-    console.log(`  ${className[classId]}, ${stage}. forma (postaci ${one.n}; jak są ${pct(one.asIs, one.n)}; wybrały: ${chosen.join(', ')}): ${paths.join('; ')}`);
+function printSwaps(swaps, classIds) {
+  for (const classId of classIds) {
+    for (const stage of [1, 2, 3, 4, 5]) {
+      const one = swaps.get(`${classId}|${stage}`);
+      if (!one) continue;
+      const paths = [...one.byPath.values()].map((sums) => `${formName[sums.form] ?? sums.form} ${pct(sums.score, sums.n)}`);
+      const chosen = [...one.ownPath].map(([path, count]) => `${formName[formAt(content.evolutions.find((form) => form.classId === classId && !form.from && form.path === path), stage)?.id] ?? path} ${count}`);
+      console.log(`  ${className[classId]}, ${stage}. forma (postaci ${one.n}; jak są ${pct(one.asIs, one.n)}; wybrały: ${chosen.join(', ')}): ${paths.join('; ')}`);
+    }
   }
+}
+console.log(`\n=== 5. Te same postacie w każdej formie swojej klasy (punkty rozdane według formy, przedmioty przerobione na formę; ${seconds()} od startu) ===`);
+printSwaps(swapTable(classOrder), classOrder);
+
+// --- Part 5b: the Kleryk's Samotność in the duels ---
+
+// A Kleryk form's Samotność (`alone`: more damage), Leczenie razi
+// (`aloneSmite`) and Ciosy leczą (`aloneSteal`) work when it fights alone
+// against creatures, never against players (combat.js): the healing and
+// blessing forms built on them have too little damage of their own in a
+// duel. Each share of them in the duels (duel.solo, pvp-arena.js
+// duelRules): the forms it moves on the pairs of part 2, the classes, and
+// the Kleryk's forms swapped on the same characters (part 5).
+const SOLO_SHARES = [0.15, 0.25, 0.35, 0.5];
+const classShares = (perClassBand) =>
+  classOrder
+    .map((classId) => {
+      let score = 0;
+      let n = 0;
+      for (const [key, one] of perClassBand) {
+        if (!key.startsWith(`${classId}@`)) continue;
+        score += one.score;
+        n += one.n;
+      }
+      return `${className[classId]} ${pct(score, n)}`;
+    })
+    .join(', ');
+console.log(`\n=== 5b. Samotność, Leczenie razi i Ciosy leczą Kleryka także w pojedynkach, w części (${seconds()} od startu) ===`);
+console.log(`  dziś: ${spread(now.perForm)}; klasy: ${classShares(now.perClassBand)}`);
+for (const share of SOLO_SHARES) {
+  if (performance.now() - STARTED > BUDGET_MS) {
+    console.log(`\n--- ${share * 100}%: pominięte (czas) ---`);
+    continue;
+  }
+  const data = structuredClone(raw);
+  data.settlement.arena.duel.solo = share;
+  const variant = engine.buildContent(data);
+  const result = round(variant);
+  console.log(`\n--- ${share * 100}%: ${spread(result.perForm)}; klasy: ${classShares(result.perClassBand)} (${seconds()} od startu) ---`);
+  for (const [key, one] of formLine(result.perForm, 16)) {
+    const before = now.perForm.get(key);
+    if (Math.abs(one.score / one.n - before.score / before.n) < 0.01) continue;
+    console.log(`  ${nameOfKey(key)}: ${pct(one.score, one.n)} (teraz ${pct(before.score, before.n)})`);
+  }
+  printSwaps(swapTable(['cleric'], variant), ['cleric']);
 }
 
 // --- Part 6: ways of drawing the rivals ---
@@ -759,10 +817,24 @@ for (const classId of classOrder) {
 // filled with the nearest by level or by that Moc when there are too few.
 // How many of the fights offered were decided before they began (the same
 // side won all SEEDS), how the characters fared and each class.
+// The server draws the rivals from every character of the players' accounts
+// from the Arena's level on (rivalCandidates in src/server/pvp-arena.js),
+// those who never looked at the Arena at the start rating: they are rivals
+// too, though they never attack.
+const UNLOCK = content.unlocksById.arena.level;
+const START = content.settlement.arena.rating.start;
+const outsiders = FAKE
+  ? []
+  : (await loadFighters(`FROM characters c LEFT JOIN arena_ratings r ON r.character_id = c.id WHERE r.character_id IS NULL AND c.role IN ('player', 'aside') AND c.level >= ?`, [UNLOCK], `${START}`)).map(
+      (fighter, index) => ({ ...fighter, name: `q${index}` }),
+    );
+const outsideBands = LEVEL_BANDS.map((_, band) => `${bandName(band)}: ${outsiders.filter((one) => bandOf(one.character.level) === band).length}`);
+console.log(`\nPostacie, które nigdy nie zajrzały na Arenę, a mogą być wylosowane na rywala (${START} Punktów Areny): ${outsiders.length} (według poziomu: ${outsideBands.join(', ')})`);
 const LEVEL_WINDOW = 0.1;
 const MOC_WINDOW = 0.2;
 const spellPowerOf = content.balance.combat.spellPower ?? 1;
-for (const fighter of named) {
+const everyone = [...named, ...outsiders];
+for (const fighter of everyone) {
   const gear = engine.powerGear(fighter.equipped, content);
   const values = engine.combatValues(fighter.character, gear, content);
   const unit = engine.playerCombatant({ character: fighter.character, equipped: gear, name: '' }, content);
@@ -786,7 +858,7 @@ for (const [name, near, distance] of POOLS) {
   const shares = [];
   let filled = 0;
   for (const [i, one] of named.entries()) {
-    const others = named.map((two, j) => [two, j]).filter(([two, j]) => j !== i && two.user !== one.user);
+    const others = everyone.map((two, j) => [two, j]).filter(([two, j]) => j !== i && two.user !== one.user);
     const byRating = ([two, j], [three, k]) => Math.abs(two.rating - one.rating) - Math.abs(three.rating - one.rating) || j - k;
     let pool = others.filter(([two]) => near(one, two)).sort(byRating).slice(0, POOL_SIZE);
     if (pool.length < POOL_SIZE && distance) {
@@ -801,7 +873,7 @@ for (const [name, near, distance] of POOLS) {
       let wins = 0;
       let losses = 0;
       for (let seed = 0; seed < SEEDS; seed++) {
-        const duel = engine.arenaDuel({ attacker: one, defender: rival, seed: `pool:${i}:${j}:${seed}` }, content, { record: false });
+        const duel = engine.arenaDuel({ attacker: one, defender: rival, seed: `pool:${i}:${rival.name}:${seed}` }, content, { record: false });
         mine += SCORE[duel.result];
         n += 1;
         if (duel.result === 'win') wins += 1;
@@ -865,4 +937,315 @@ console.log(`\n=== 7. Moc a czary (${seconds()} od startu) ===`);
   console.log(`Klasy przy równej Mocy liczonej z czarami: ${classes.map((classId) => `${className[classId]} ${pct(sigmoid(byFair.form.get(classId).value), 1)}`).join(', ')}`);
   const magicShare = named.filter((fighter) => fighter.magical).length;
   console.log(`Postacie z bronią magiczną: ${magicShare} z ${named.length}`);
+}
+
+// --- Part 8: what tells the weak characters from the strong at a level ---
+
+// Each character's score against rivals of nearly its level (part 2) beside
+// what it is made of: its free points and how much of the spread the game
+// advises („Rozdaj według klasy”) its points hold, its items (rarity, level
+// beside its own, upgrades, affixes, how many), its skill points left and
+// its skills' levels, its class level beside its level. By groups of the
+// score, and how each goes with the score (Spearman's rank correlation).
+console.log(`\n=== 8. Co odróżnia słabe postacie od mocnych przy tym samym poziomie (${seconds()} od startu) ===`);
+{
+  const rarityRank = Object.fromEntries(content.rarities.map((one, k) => [one.id, k]));
+  const mean = (list) => (list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : 0);
+  const rows = [];
+  for (const [index, fighter] of named.entries()) {
+    const tally = now.perCharacter.get(fighter.name);
+    if (!tally || tally.n < 8) continue;
+    const { character, equipped } = fighter;
+    const free = engine.freePoints(character, content);
+    const spent = Object.values(character.points ?? {}).reduce((sum, value) => sum + value, 0);
+    const advised = engine.autoDistribute({ ...character, points: {} }, content);
+    const advisedSum = Object.values(advised).reduce((sum, value) => sum + value, 0);
+    const overlap = advisedSum ? Object.entries(advised).reduce((sum, [stat, value]) => sum + Math.min(value, character.points?.[stat] ?? 0), 0) / advisedSum : 1;
+    const items = equipped.filter((item) => item.slot !== 'core');
+    const skills = engine.skillPoints(character, content);
+    const levels = Object.values(character.skills ?? {}).filter((level) => level > 0);
+    const rivals = rivalsOf.get(index);
+    rows.push({
+      share: tally.score / tally.n,
+      level: character.level,
+      free: free / Math.max(1, free + spent),
+      overlap,
+      worn: items.length,
+      rarity: mean(items.map((item) => rarityRank[item.rarity] ?? 0)),
+      itemLevel: mean(items.map((item) => (item.level ?? 0) / character.level)),
+      upgrade: mean(items.map((item) => item.upgrade ?? 0)),
+      affixes: mean(items.map((item) => (item.affixes ?? []).length)),
+      skillFree: skills.free / Math.max(1, skills.earned),
+      skillLevel: mean(levels),
+      classLevel: (character.classLevel ?? 0) / character.level,
+      moc: rivals.length ? mean(rivals.map((j) => Math.log(Math.max(1, fighter.moc) / Math.max(1, named[j].moc)))) : 0,
+    });
+  }
+  const FEATURES = [
+    ['level', 'poziom', (value) => value.toFixed(0)],
+    ['free', 'wolne punkty statystyk (część)', (value) => `${(value * 100).toFixed(1)}%`],
+    ['overlap', 'punkty zgodne z „Rozdaj według klasy”', (value) => `${(value * 100).toFixed(0)}%`],
+    ['worn', 'założone przedmioty', (value) => value.toFixed(1)],
+    ['rarity', 'rzadkość przedmiotów (0 zwykły … 6 boski)', (value) => value.toFixed(2)],
+    ['itemLevel', 'poziom przedmiotów przez poziom postaci', (value) => value.toFixed(2)],
+    ['upgrade', 'ulepszenie przedmiotów (+)', (value) => value.toFixed(1)],
+    ['affixes', 'cechy na przedmiocie', (value) => value.toFixed(1)],
+    ['skillFree', 'wolne punkty umiejętności (część)', (value) => `${(value * 100).toFixed(1)}%`],
+    ['skillLevel', 'średni poziom umiejętności', (value) => value.toFixed(1)],
+    ['classLevel', 'poziom klasy przez poziom postaci', (value) => value.toFixed(2)],
+    ['moc', 'Moc przez Moc rywali (średnio, ×)', (value) => Math.exp(value).toFixed(2)],
+  ];
+  const GROUPS = [
+    ['poniżej 30%', 0, 0.3],
+    ['30–50%', 0.3, 0.5],
+    ['50–70%', 0.5, 0.7],
+    ['70% i więcej', 0.7, 1.01],
+  ];
+  const ranks = (values) => {
+    const order = values.map((value, k) => [value, k]).sort(([a], [b]) => a - b);
+    const result = new Array(values.length);
+    for (let start = 0; start < order.length; ) {
+      let stop = start;
+      while (stop + 1 < order.length && order[stop + 1][0] === order[start][0]) stop += 1;
+      for (let k = start; k <= stop; k++) result[order[k][1]] = (start + stop) / 2;
+      start = stop + 1;
+    }
+    return result;
+  };
+  const spearman = (xs, ys) => {
+    const rx = ranks(xs);
+    const ry = ranks(ys);
+    const mx = mean(rx);
+    const my = mean(ry);
+    let top = 0;
+    let vx = 0;
+    let vy = 0;
+    for (let k = 0; k < rx.length; k++) {
+      top += (rx[k] - mx) * (ry[k] - my);
+      vx += (rx[k] - mx) ** 2;
+      vy += (ry[k] - my) ** 2;
+    }
+    return vx && vy ? top / Math.sqrt(vx * vy) : 0;
+  };
+  console.log(`Postacie: ${rows.length}; grupy według wyniku: ${GROUPS.map(([name, low, high]) => `${name} ${rows.filter((row) => row.share >= low && row.share < high).length}`).join(', ')}`);
+  for (const [key, label, show] of FEATURES) {
+    const groups = GROUPS.map(([name, low, high]) => `${name} ${show(mean(rows.filter((row) => row.share >= low && row.share < high).map((row) => row[key])))}`);
+    console.log(`  ${label}: ${groups.join(' | ')}; zgodność z wynikiem ${spearman(rows.map((row) => row[key]), rows.map((row) => row.share)).toFixed(2)}`);
+  }
+}
+
+// --- Part 9: the ladder over two weeks ---
+
+// The Arena's ladder played for LADDER_DAYS days on the characters as they
+// are now, by the game's rules (drawRivals' count of a pool, the rating's
+// changes, the day's fights and draws), each character of the Arena
+// attacking as often a day as it did in the last ACTIVITY_DAYS days (its
+// fights in arena_fights), at most the day's fights; the characters that
+// never looked at the Arena only defend. Half the players take the rival of
+// the lowest level of the three offered (and draw others while each is over
+// a tenth above their own level), the other half any. Each way of drawing
+// the pool from LADDER_RUNS runs: the attackers' wins, the level gaps of the
+// duels fought, the draws where all three rivals were far above or far
+// below, each class's wins, and the second week's table: how high in level
+// its first places are and which classes hold them.
+const LADDER_DAYS = 14;
+const ACTIVITY_DAYS = 7;
+const LADDER_RUNS = 3;
+{
+  const arena = content.settlement.arena;
+  const PER_DAY = arena.fightsPerDay;
+  const COUNT = arena.rivals.count;
+  const REROLLS = arena.rivals.rerollsPerDay;
+  const rates = new Map();
+  if (FAKE) for (const [i] of named.entries()) rates.set(i, i % (PER_DAY + 1));
+  else {
+    const since = Date.now() - ACTIVITY_DAYS * 24 * 60 * 60 * 1000;
+    const counts = await sql('SELECT attacker_id AS id, COUNT(*) AS n FROM arena_fights WHERE created_at >= ? GROUP BY attacker_id', [since]);
+    const indexById = new Map(named.map((fighter, i) => [fighter.id, i]));
+    for (const { id, n } of counts) {
+      const i = indexById.get(id);
+      if (i !== undefined) rates.set(i, Math.min(PER_DAY, n / ACTIVITY_DAYS));
+    }
+  }
+  const perDay = [...rates.values()].reduce((sum, rate) => sum + rate, 0);
+  console.log(`\n=== 9. Drabinka Punktów Areny przez ${LADDER_DAYS} dni, ${LADDER_RUNS} przebiegi na sposób (${seconds()} od startu) ===`);
+  console.log(`Atakujących: ${rates.size} postaci, razem ${perDay.toFixed(0)} walk dziennie (jak w ostatnich ${ACTIVITY_DAYS} dniach); obrońców spoza Areny: ${outsiders.length}`);
+  const levelOf = (k) => everyone[k].character.level;
+  const near = (i, k, share) => Math.abs(levelOf(i) - levelOf(k)) <= Math.max(5, share * Math.max(levelOf(i), levelOf(k)));
+  // The start rating of a character that never fought: the middle rating of
+  // the Arena's characters of nearly its level (the third way below).
+  const typical = (k) => {
+    for (const share of [0.1, 0.2, 0.4, Infinity]) {
+      const ratings = named.filter((_, j) => near(k, j, share)).map((fighter) => fighter.rating).sort((a, b) => a - b);
+      if (ratings.length >= 5 || share === Infinity) return ratings.length ? ratings[Math.floor(ratings.length / 2)] : START;
+    }
+    return START;
+  };
+  const nearest = (i, ratings, candidates, rng) =>
+    candidates
+      .map((k) => [k, Math.abs(ratings[k] - ratings[i]), rng()])
+      .sort((a, b) => a[1] - b[1] || a[2] - b[2])
+      .slice(0, POOL_SIZE)
+      .map(([k]) => k);
+  const fair = (i) => everyone.map((_, k) => k).filter((k) => k !== i && everyone[k].user !== everyone[i].user);
+  const windowed = (share) => (i, ratings, rng) => {
+    const all = fair(i);
+    for (const step of [share, share * 1.5, share * 2, share * 3, share * 5, Infinity]) {
+      const inside = all.filter((k) => near(i, k, step));
+      if (inside.length >= POOL_SIZE || step === Infinity) return nearest(i, ratings, inside, rng);
+    }
+    return [];
+  };
+  const WAYS = [
+    ['jak teraz: najbliżsi w Punktach Areny', (i, ratings, rng) => nearest(i, ratings, fair(i), rng), false],
+    ['jak teraz, ale kto nie walczył, zaczyna od Punktów typowych dla swojego poziomu', (i, ratings, rng) => nearest(i, ratings, fair(i), rng), true],
+    ['najbliżsi w Punktach spośród postaci o poziomie różnym najwyżej o 10% (co najmniej 5)', windowed(0.1), false],
+    ['najbliżsi w Punktach spośród postaci o poziomie różnym najwyżej o 20% (co najmniej 5)', windowed(0.2), false],
+  ];
+  const GAPS = [
+    ['do 10%', 1.1],
+    ['10–25%', 1.25],
+    ['ponad 25%', Infinity],
+  ];
+  for (const [wayIndex, [name, poolOf, typicalStart]] of WAYS.entries()) {
+    const sums = { fights: 0, wins: 0, offers: 0, above: 0, below: 0, outsiders: 0, gaps: GAPS.map(() => ({ n: 0, higher: 0 })), classes: new Map(), top3: [], top10: [], podium: new Map(), corr: 0 };
+    for (let run = 0; run < LADDER_RUNS; run++) {
+      const rng = engine.createRng(`ladder:${wayIndex}:${run}`).next;
+      const ratings = everyone.map((fighter, k) => (k >= named.length ? (typicalStart ? typical(k) : START) : fighter.rating));
+      const cautious = new Map([...rates.keys()].map((i) => [i, rng() < 0.5]));
+      const lastRival = new Map();
+      const secondWeek = new Set();
+      let fightNo = 0;
+      for (let day = 0; day < LADDER_DAYS; day++) {
+        const attacks = [];
+        for (const [i, rate] of rates) {
+          const times = Math.min(PER_DAY, Math.floor(rate) + (rng() < rate - Math.floor(rate) ? 1 : 0));
+          for (let t = 0; t < times; t++) attacks.push(i);
+        }
+        for (let k = attacks.length - 1; k > 0; k--) {
+          const j = Math.floor(rng() * (k + 1));
+          [attacks[k], attacks[j]] = [attacks[j], attacks[k]];
+        }
+        const rerolls = new Map();
+        for (const i of attacks) {
+          const draw = () => {
+            const pool = poolOf(i, ratings, rng).filter((k) => k !== lastRival.get(i));
+            const picked = [];
+            while (picked.length < COUNT && pool.length > 0) picked.push(...pool.splice(Math.floor(rng() * pool.length), 1));
+            return picked;
+          };
+          let offered = draw();
+          if (offered.length === 0) continue;
+          const lowest = () => offered.reduce((best, k) => (levelOf(k) < levelOf(best) || (levelOf(k) === levelOf(best) && ratings[k] > ratings[best]) ? k : best));
+          while (cautious.get(i) && levelOf(lowest()) > 1.1 * levelOf(i) && (rerolls.get(i) ?? 0) < REROLLS) {
+            rerolls.set(i, (rerolls.get(i) ?? 0) + 1);
+            offered = draw();
+          }
+          sums.offers += 1;
+          if (offered.every((k) => levelOf(k) >= 1.25 * levelOf(i))) sums.above += 1;
+          if (offered.every((k) => levelOf(i) >= 1.25 * levelOf(k))) sums.below += 1;
+          const k = cautious.get(i) ? lowest() : offered[Math.floor(rng() * offered.length)];
+          fightNo += 1;
+          const duel = engine.arenaDuel({ attacker: everyone[i], defender: everyone[k], seed: `ladder:${wayIndex}:${run}:${fightNo}` }, content, { record: false });
+          const changes = engine.ratingChanges(ratings[i], ratings[k], duel.result, content);
+          ratings[i] += changes.attacker;
+          ratings[k] += changes.defender;
+          lastRival.set(i, k);
+          if (day >= 7) secondWeek.add(i);
+          const score = SCORE[duel.result];
+          sums.fights += 1;
+          sums.wins += score;
+          if (k >= named.length) sums.outsiders += 1;
+          const gap = Math.max(levelOf(i), levelOf(k)) / Math.min(levelOf(i), levelOf(k));
+          const g = GAPS.findIndex(([, most]) => gap <= most);
+          sums.gaps[g].n += 1;
+          if (levelOf(i) !== levelOf(k)) sums.gaps[g].higher += levelOf(i) > levelOf(k) ? score : 1 - score;
+          else sums.gaps[g].higher += 0.5;
+          for (const [fighter, mine] of [
+            [everyone[i], score],
+            [everyone[k], 1 - score],
+          ]) {
+            const tally = sums.classes.get(fighter.character.classId) ?? { n: 0, score: 0 };
+            tally.n += 1;
+            tally.score += mine;
+            sums.classes.set(fighter.character.classId, tally);
+          }
+        }
+      }
+      // The second week's table: those who attacked in it, by rating.
+      const table = [...secondWeek].sort((a, b) => ratings[b] - ratings[a]);
+      const byLevel = [...secondWeek].sort((a, b) => levelOf(b) - levelOf(a));
+      const levelRank = new Map(byLevel.map((k, place) => [k, place]));
+      const percentile = (k) => levelRank.get(k) / Math.max(1, table.length - 1);
+      sums.top3.push(...table.slice(0, 3).map(percentile));
+      sums.top10.push(...table.slice(0, 10).map(percentile));
+      for (const k of table.slice(0, 10)) sums.podium.set(everyone[k].character.classId, (sums.podium.get(everyone[k].character.classId) ?? 0) + 1);
+      // How the ratings follow the levels at the end (Spearman's rank
+      // correlation over the Arena's characters).
+      const rank = (values) => {
+        const order = values.map((value, k) => [value, k]).sort(([a], [b]) => a - b);
+        const result = new Array(values.length);
+        order.forEach(([, k], place) => (result[k] = place));
+        return result;
+      };
+      const rl = rank(named.map((fighter) => fighter.character.level));
+      const rr = rank(named.map((_, k) => ratings[k]));
+      const m = (named.length - 1) / 2;
+      let top = 0;
+      let vl = 0;
+      let vr = 0;
+      for (let k = 0; k < named.length; k++) {
+        top += (rl[k] - m) * (rr[k] - m);
+        vl += (rl[k] - m) ** 2;
+        vr += (rr[k] - m) ** 2;
+      }
+      sums.corr += vl && vr ? top / Math.sqrt(vl * vr) : 0;
+    }
+    const avg = (list) => (list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : 0);
+    console.log(`\n  ${name} (${seconds()} od startu):`);
+    console.log(`    walk ${sums.fights}; atakujący wygrał ${pct(sums.wins, sums.fights)}; z obrońcą spoza Areny ${pct(sums.outsiders, sums.fights)}; wylosowani wszyscy trzej o ponad 25% wyżej: ${pct(sums.above, sums.offers)}, wszyscy trzej o ponad 25% niżej: ${pct(sums.below, sums.offers)}`);
+    console.log(`    różnica poziomów w walkach: ${GAPS.map(([label], g) => `${label} ${pct(sums.gaps[g].n, sums.fights)} (wyższy wygrał ${pct(sums.gaps[g].higher, sums.gaps[g].n)})`).join('; ')}`);
+    console.log(`    klasy (ataki i obrony): ${classOrder.map((classId) => `${className[classId]} ${pct(sums.classes.get(classId)?.score ?? 0, sums.classes.get(classId)?.n ?? 0)}`).join(', ')}`);
+    console.log(
+      `    tabela drugiego tygodnia: miejsca 1–3 średnio w ${(100 * avg(sums.top3)).toFixed(0)}% od góry po poziomie, 1–10 w ${(100 * avg(sums.top10)).toFixed(0)}% (0% to najwyższy poziom); klasy w pierwszej dziesiątce: ${classOrder.map((classId) => `${className[classId]} ${sums.podium.get(classId) ?? 0}`).join(', ')}; Punkty a poziom na koniec: zgodność ${(sums.corr / LADDER_RUNS).toFixed(2)}`,
+    );
+  }
+}
+
+// --- Part 10: the first places of the weeks gone by ---
+
+// The weeks' tables frozen so far (arena_weeks): how high in level among
+// that week's table its first places were (by the characters' levels now)
+// and which classes held them. Counts only, no names.
+console.log(`\n=== 10. Pierwsze miejsca minionych tygodni (${seconds()} od startu) ===`);
+if (FAKE) console.log('(bez bazy)');
+else {
+  const rows = await sql('SELECT w.week, w.place, c.level, c.class_id FROM arena_weeks w JOIN characters c ON c.id = w.character_id');
+  const weeks = new Map();
+  for (const row of rows) {
+    const list = weeks.get(row.week) ?? [];
+    list.push(row);
+    weeks.set(row.week, list);
+  }
+  const places = [3, 10];
+  const sums = places.map(() => ({ n: 0, percentile: 0, highest: 0, classes: new Map() }));
+  for (const list of weeks.values()) {
+    const byLevel = [...list].sort((a, b) => b.level - a.level);
+    const levelRank = new Map(byLevel.map((row, place) => [row, place]));
+    for (const [k, most] of places.entries()) {
+      for (const row of list.filter((one) => one.place <= most)) {
+        sums[k].n += 1;
+        sums[k].percentile += levelRank.get(row) / Math.max(1, list.length - 1);
+        if (levelRank.get(row) < most) sums[k].highest += 1;
+        sums[k].classes.set(row.class_id, (sums[k].classes.get(row.class_id) ?? 0) + 1);
+      }
+    }
+  }
+  console.log(`Tygodni: ${weeks.size}, postaci w tabelach średnio ${weeks.size ? (rows.length / weeks.size).toFixed(0) : 0}`);
+  for (const [k, most] of places.entries()) {
+    const one = sums[k];
+    console.log(
+      `  miejsca 1–${most}: średnio w ${one.n ? ((100 * one.percentile) / one.n).toFixed(0) : '-'}% od góry po poziomie; wśród ${most} najwyższych poziomów tabeli ${pct(one.highest, one.n)}; klasy: ${classOrder.map((classId) => `${className[classId]} ${one.classes.get(classId) ?? 0}`).join(', ')}`,
+    );
+  }
 }
