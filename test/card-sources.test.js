@@ -18,6 +18,7 @@ import {
   cardHomes,
   cardKind,
   cardRarity,
+  cardsDrop,
   cardsUpTo,
   createRng,
   dropKind,
@@ -316,5 +317,46 @@ describe('Talia Systemu: the creatures beaten in the Labirynt leave their cards 
     const lost = fight({ party: weak });
     assert.equal(lost.labyrinth.won, false);
     assert.deepEqual(lost.cards, []);
+  });
+});
+
+// The author, 12.12.2026: „niech karty z wypraw i w ogóle wypadają dopiero
+// od 20 lvla jak się Osada odblokowuje” (cards.js, cardsDrop).
+describe('Talia Systemu: the cards drop only from the level the Osada opens at', () => {
+  const osada = content.unlocksById.settlement.level;
+
+  test('the data names the Osada, at level 20: below it no card drops, from it they do; without the entry at every level', () => {
+    assert.equal(rules.drops.requires, 'settlement');
+    assert.equal(osada, 20);
+    assert.equal(cardsDrop(1, content), false);
+    assert.equal(cardsDrop(osada - 1, content), false);
+    assert.equal(cardsDrop(osada, content), true);
+    assert.equal(cardsDrop(300, content), true);
+    const { requires, ...open } = rules.drops;
+    assert.equal(requires, 'settlement');
+    assert.equal(cardsDrop(1, { ...content, cards: { ...rules, drops: open } }), true);
+  });
+
+  test('an exploration below that level brings no card and no pack, whatever their chances, and its creatures fight as they would; the collection still adds its XP and gold', () => {
+    const { character, equipped } = playerOf('realistic', 'warrior', 60, content);
+    const always = withDrops({ ordinary: 1, elite: 1, champion: 1, guardian: 1, lower: 1 });
+    const packs = withDrops({ ordinary: 1, elite: 1, champion: 1, guardian: 1, packShare: 1 });
+    const go = (level, data, cards = { maxed: [], owned: [] }) =>
+      simulateHunt({ character: { ...character, level }, equipped, hp: 99999, name: 'Mira', areaId: 'boar-thicket', minutes: 240, seed: 'od-osady', cards }, data);
+    const early = go(osada - 1, always);
+    assert.equal(early.cards, undefined);
+    assert.equal(early.packs ?? 0, 0);
+    assert.equal(go(osada - 1, packs).packs ?? 0, 0);
+    const later = go(osada, always);
+    assert.ok(later.cards.length > 0);
+    assert.ok(go(osada, packs).packs > 0);
+    assert.deepEqual(
+      early.fights.map((fight) => fight.events.length),
+      go(osada - 1, always, null).fights.map((fight) => fight.events.length),
+    );
+    const bonus = go(osada - 1, always, { maxed: [], owned: [], xp: 0.5, gold: 0.5 });
+    const none = go(osada - 1, always, { maxed: [], owned: [], xp: 0, gold: 0 });
+    assert.ok(bonus.xp > none.xp);
+    assert.ok(bonus.gold > none.gold);
   });
 });

@@ -46,6 +46,7 @@
 import { monsterCombatant } from './combatant.js';
 import { createRng, shuffled } from './rng.js';
 import { say } from './text.js';
+import { isUnlocked } from './unlocks.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {import('./rng.js').Rng} Rng */
@@ -75,6 +76,25 @@ import { say } from './text.js';
  * @returns {Record<string, any>}
  */
 export const cardRules = (content) => content.cards;
+
+// Whether cards drop at all for a character of `level` (the author,
+// 12.12.2026: „niech karty z wypraw i w ogóle wypadają dopiero od 20 lvla
+// jak się Osada odblokowuje”): from the level that opens the entry of
+// data/unlocks.json drops.requires names (the Osada's), at every level where
+// the data names none. Every card or pack that drops asks it: the
+// explorations' (hunt.js), the Labyrinth's, the professions' work and the
+// Gildia's (server/cards.js, sourceCards) and the cards of effects; the
+// rewards known beforehand (the login series, the calendar, the events,
+// the purchases) do not.
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {boolean}
+ */
+export function cardsDrop(level, content) {
+  const unlock = cardRules(content)?.drops?.requires;
+  return !unlock || isUnlocked(unlock, level, content);
+}
 
 const LINES = [0, 1, 2];
 

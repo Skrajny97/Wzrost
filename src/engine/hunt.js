@@ -25,7 +25,7 @@
 
 import { challengeAt, challengeMode, classLevelFactor, combatantView, exploreStrength, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
-import { areaLand, cardBonusLine, cardDrop, cardDropText, cardFrom, lowerLandCards, PACK, packDropText } from './cards.js';
+import { areaLand, cardBonusLine, cardDrop, cardDropText, cardFrom, cardsDrop, lowerLandCards, PACK, packDropText } from './cards.js';
 import { mealEffects, mealLine } from './cooking.js';
 import { addCounts, materialDrops, materialPiece, materialView, materialsText, raisedOdds, rarityUpChances } from './crafting.js';
 import { canUse, itemName, itemRank, itemView, levelFits, randomItem, wearerLevel } from './items.js';
@@ -1127,8 +1127,10 @@ export function simulateHunt(
   const wantedRng = /** @type {Rng} */ (sought ? createRng(`${seed}:wanted`) : null);
   const sighting = { met: false, beaten: false };
   // The cards the creatures left (cards.js): the member's own on a trip, as
-  // its loot, from its own seed.
-  const cardRng = cards && content.cards ? createRng(`${lootSeed ?? seed}:cards`) : null;
+  // its loot, from its own seed; none for a character below the level the
+  // cards drop from (cardsDrop: the Osada's, 12.12.2026), whose collection
+  // still adds its XP and gold.
+  const cardRng = cards && content.cards && cardsDrop(character.level ?? 1, content) ? createRng(`${lootSeed ?? seed}:cards`) : null;
   /** @type {string[]} */
   const cardsFound = [];
   // And the packs of cards found instead of a card (drops.packShare).

@@ -109,7 +109,8 @@
         "professionPerHour": { "$ref": "#/definitions/chance" },
         "professionMax": { "$ref": "#/definitions/chance" },
         "guild": { "$ref": "#/definitions/chance" },
-        "packShare": { "$ref": "#/definitions/chance" }
+        "packShare": { "$ref": "#/definitions/chance" },
+        "requires": { "type": "string", "minLength": 1, "description": "Wpis z data/unlocks.json: od poziomu postaci, na którym się otwiera, karty w ogóle wypadają, czyli karty i pakiety z wypraw, z Labiryntu, z prac profesji i z Gildii oraz karty efektów (autor 12.12.2026: „niech karty z wypraw i w ogóle wypadają dopiero od 20 lvla jak się Osada odblokowuje”, więc settlement). Bez niego wypadają od początku gry. Nagrody znane z góry (seria logowań, kalendarz, wydarzenia, zakupy) zostają." }
       }
     },
     "starter": {

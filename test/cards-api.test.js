@@ -758,6 +758,26 @@ describe('Talia Systemu: the cards of the professions, the Gildia and the Labiry
     assert.deepEqual(JSON.parse(journal.summary).cards.map((one) => one.name), [content.cards.texts.packName]);
   });
 
+  // The author, 12.12.2026: „niech karty z wypraw i w ogóle wypadają
+  // dopiero od 20 lvla jak się Osada odblokowuje”.
+  test('below the level the Osada opens at, a profession\'s work leaves no card and no pack, whatever its seed; from that level it does', async () => {
+    const chance = workCardChance(60, content);
+    const ofWork = (seed) => `${seed}:cards`;
+    const osada = content.unlocksById.settlement.level;
+    await run('UPDATE characters SET level = ? WHERE id = ?', osada - 1, id);
+    const card = seedWhere('wczesnie', chance, 'card', ofWork);
+    const early = await gathered(card);
+    assert.equal(early.cards, undefined);
+    const pack = await gathered(seedWhere('wczesniej', chance, 'pack', ofWork));
+    assert.equal(pack.cards, undefined);
+    assert.equal(await copies(), 0);
+    assert.equal((await first('SELECT card_packs FROM characters WHERE id = ?', id)).card_packs, 0);
+    await run('UPDATE characters SET level = ? WHERE id = ?', osada, id);
+    const later = await gathered(card);
+    assert.equal(later.cards.length, 1);
+    assert.equal(await copies(), 1);
+  });
+
   test('a Próba finished leaves a card once, at the next look at the Próby or at what waits in the Gildia; an attack on the Bestia may leave one', async () => {
     const founded = await call('POST', '/api/guild/found', { cookie, body: { name: 'Karciane Bractwo', tag: 'KB' } });
     assert.equal(founded.status, 200, JSON.stringify(founded.data));

@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Karty dopiero od poziomu Osady (12.12.2026, od 0.7.33)
+
+Autor, 12.12.2026: „A i niech karty z wypraw i w ogóle wypadają dopiero od 20 lvla jak się Osada odblokowuje”.
+
+1. **Od poziomu Osady.** Karty Talii Systemu i pakiety kart wypadają dopiero od poziomu postaci, na którym otwiera się Osada, dziś od 20. (`drops.requires` „settlement” w `data/cards.json`, `cardsDrop` w `src/engine/cards.js`). Dotyczy to wszystkiego, co wypada losowo: kart i pakietów z wypraw, z Labiryntu, z prac profesji i z Gildii (Bestia, Wyprawa Gildii i Próby) oraz kart efektów z wypraw i od strażników Labiryntu (`cardsDropFor` w `src/server/cards.js`). Brakujący szczegół: na wyprawie liczy się poziom z chwili wyruszenia, a przy pozostałych źródłach poziom z chwili odbioru.
+2. **Nagrody znane z góry zostają.** Seria logowań, kalendarz zimowy, wydarzenia (np. Andrzejki), bohaterowie Gildii, Kram i zakupy dają pakiety jak dotąd. To nie są losowe znaleziska, a gracz widzi te nagrody przed odebraniem.
+3. **Kolekcja działa jak dotąd.** Premia kolekcji do doświadczenia i złota z wypraw liczy się także poniżej 20. poziomu.
+4. **Teksty.** Wpis „Co nowego?” 0.7.33 jest po polsku i po angielsku (`data/news.json`, `data/en/news.json`).
+
 ## Arena: rywale z podobnego poziomu, ligi, sezon od 1000 i zasady pojedynków (1706–1713, 12.12.2026, od 0.7.32)
 
 Autor, 12.12.2026: „Pamiętaj że musimy jeszcze popracować nad systemem Areny i tym jak radzą sobie wszystkie postacie w ramach balansu. Zrób przegląd i daj propozycje co tak naprawdę byś poprawił, żeby było jak najbardziej sprawiedliwie”. Przegląd był na stronie ocen (1706–1713): 220 prawdziwych postaci z Areny walczyło w silniku gry (14 352 walki z rywalami podobnego poziomu i sezon 28 dni), a wyniki porównano z 749 prawdziwymi pojedynkami od 0.6.74. Autor przyjął 12.12.2026 warianty 1706 A, 1707 B, 1708 A, 1709 A, 1710 A, 1711 A, 1712 A i 1713 A.

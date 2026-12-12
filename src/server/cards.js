@@ -38,6 +38,7 @@ import {
   bestDeck,
   cardHomes,
   cardLevel,
+  cardsDrop,
   cardsLeft,
   cardsUpTo,
   cardView,
@@ -262,6 +263,12 @@ export const cardSummary = (cards) => cards.map(({ name, color, level }) => ({ n
 // Whether Talia Systemu is in this game: anything of the cards needs it.
 export const cardsHere = () => cardsOn() && Boolean(rules());
 
+// Whether cards and packs drop for the character of `row` (cardsDrop: from
+// the level the Osada opens at, the author 12.12.2026), where the game has
+// them: what every source that drops one asks (sourceCards, the
+// explorations' cards of effects in hunts.js, the Labyrinth's).
+export const cardsDropFor = (row) => cardsHere() && cardsDrop(row.level, content());
+
 // The level whose lands the professions' and the Gildia's cards come from
 // (903): the higher of the character's level and its class level.
 const sourceLevel = (row) => Math.max(row.level, row.class_level ?? 0);
@@ -274,10 +281,10 @@ const sourceLevel = (row) => Math.max(row.level, row.class_level ?? 0);
 // collection is read only when a card comes. A seed of the source's own
 // gives the same draw however often it is tried. Returns { ids, packs,
 // cards, seeds } (the ids to add, the packs, the cards and the packs as a
-// report shows them and the seeds that came), or null for none or where
-// the game has no cards.
+// report shows them and the seeds that came), or null for none, where
+// the game has no cards or below the level they drop from (cardsDropFor).
 export async function sourceCards(db, row, seeds, chance) {
-  if (!cardsHere()) return null;
+  if (!cardsDropFor(row)) return null;
   const rolls = seeds
     .map((seed) => {
       const rng = createRng(seed);

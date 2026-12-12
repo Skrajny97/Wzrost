@@ -108,7 +108,7 @@ import { assertion, atomically, characterChanged, raced, sameVersion } from './a
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
-import { cardUpserts, dropCollection, droppedCards, droppedEffect, effectChance, effectFoundLine, effectUpserts, maxedCards, ownCardCollection, packGains, packViews } from './cards.js';
+import { cardsDropFor, cardUpserts, dropCollection, droppedCards, droppedEffect, effectChance, effectFoundLine, effectUpserts, maxedCards, ownCardCollection, packGains, packViews } from './cards.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { expeditionMinutes } from './guild-expedition.js';
 import { bannerBonus, landMinutes } from './guild-lands.js';
@@ -1579,8 +1579,10 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   const packsWon = collection ? (hunt.packs ?? 0) : 0;
   if (cardsWon.length > 0 || packsWon > 0) report.cards = [...droppedCards(cardsWon, collection), ...packViews(packsWon)];
   // A rare effect card (977.3 B): its chance by the exploration's minutes,
-  // none after a faint; beside the cards in the report, with its line.
-  const effectWon = collection && !hunt.forfeit ? await droppedEffect(db, row.id, `${activity.seed}:${activity.started_at}`, effectChance('exploration', activity.minutes)) : null;
+  // none after a faint nor below the level the cards drop from
+  // (cardsDropFor, the Osada's); beside the cards in the report, with its
+  // line.
+  const effectWon = collection && !hunt.forfeit && cardsDropFor(row) ? await droppedEffect(db, row.id, `${activity.seed}:${activity.started_at}`, effectChance('exploration', activity.minutes)) : null;
   if (effectWon) {
     report.cards = [...(report.cards ?? []), effectWon.view];
     report.system = [...report.system, effectFoundLine(effectWon.view)];

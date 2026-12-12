@@ -28,7 +28,7 @@
     "maxLevel": 5,
     "rarity": { "common": 1, "rare": 1.05, "unique": 1.1, "epic": 1.15, "legendary": 1.2, "mythic": 1.25, "divine": 1.3 }
   },
-  "drops": { "ordinary": 0.02, "elite": 0.1, "champion": 0.25, "guardian": 0.25, "lower": 0.01, "professionPerHour": 0.01, "professionMax": 0.1, "guild": 0.02, "packShare": 0.1 },
+  "drops": { "ordinary": 0.02, "elite": 0.1, "champion": 0.25, "guardian": 0.25, "lower": 0.01, "professionPerHour": 0.01, "professionMax": 0.1, "guild": 0.02, "packShare": 0.1, "requires": "settlement" },
   "starter": {
     "monsters": ["wolf", "badger", "raccoon-dog", "capercaillie", "squirrel", "grass-snake", "fox", "viper", "phantasm", "fume-spirit", "reedling", "mistling"]
   },

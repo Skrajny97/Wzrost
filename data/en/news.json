@@ -2200,6 +2200,10 @@
     "0.7.32": {
       "title": "Version 0.7.32",
       "body": "- The Arena now picks rivals of a similar level: from characters whose level differs from yours by at most 10% (5 levels at low levels), with the rating closest to yours. When there are too few of them, the characters closest in level fill in.\n- The duels' week's table splits into 4 leagues by character level. Each league has its own places 1–3 and its own rewards, and you see your league's table and your place in it. Gold and podium items stay as before, and of the System Points League II gives three quarters, League III half and League IV a quarter. A smaller table has fewer leagues, as each has at least 10 characters.\n- A new season begins on the first Monday of the month, together with a new week's table, and every rating then goes back to 1000. The next one begins on Monday 4 January. Contender and Arena Master are now earned within one season, and those already earned stay.\n- Cleric: the extra damage when alone, Healing Smites and healing from the wounds dealt now also work in duels, at a quarter of their strength against creatures.\n- In duels, reflection returns at most three quarters of a blow instead of half.\n- In duels, the summons of the Arcanist, Poisoner, Druid, Necromancer, Huntmaster, Archdruid, Lich and Ruler of the Wilds strike and poison at 70% of their strength. Their Life does not change, and on explorations, in the Towers and in the Labyrinth everything stays as it was.\n- These duel rules apply in the Arena, the Team Arena, Sieges and guild wars.\n- The Power of a character with a magic weapon counts its spells as a fight does, so the Power of Mages and Clerics goes up and that of the other classes goes down a little.\n- In normal mode the ▲ or ▼ arrow next to an item now counts all attributes by what they give in a fight, as Power does. ▲▼ means something goes up and something goes down."
+    },
+    "0.7.33": {
+      "title": "Version 0.7.33",
+      "body": "- System Deck cards and card packs drop from explorations, the Labyrinth, profession work and the Guild only from character level 20, when the Settlement opens."
     }
   }
 }
