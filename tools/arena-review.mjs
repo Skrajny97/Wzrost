@@ -858,6 +858,27 @@ const RULES = [
     },
     classOrder,
   ],
+  // The variants the review's page recommends, all at once, and the stronger
+  // ones beside them (#284): whether they pull against each other.
+  [
+    'polecane razem: Kleryk w 25%, przywołańce z 70% siły, odbicie najwyżej 75%',
+    (duel) => {
+      duel.solo = 0.25;
+      duel.summonPower = 0.7;
+      duel.reflectCap = 0.75;
+    },
+    classOrder,
+  ],
+  [
+    'mocniejsze razem: Kleryk w 50%, przywołańce z połową HP i 80% siły, odbicie najwyżej cały cios',
+    (duel) => {
+      duel.solo = 0.5;
+      duel.summonHp = 0.5;
+      duel.summonPower = 0.8;
+      duel.reflectCap = 1;
+    },
+    classOrder,
+  ],
 ];
 console.log(`\n=== 5b. Zasady pojedynków dla całych rodzajów form (${seconds()} od startu) ===`);
 console.log(`  dziś: ${spread(now.perForm)}; klasy: ${classShares(now.perClassBand)}; ${judgeLine(now)}`);
@@ -1019,6 +1040,14 @@ console.log(`\n=== 7. Moc a czary (${seconds()} od startu) ===`);
   console.log(`Wyższy w Mocy wygrał ${higherWins('moc')} walk, wyższy w Mocy liczonej z czarami ${higherWins('fair')}`);
   const magicShare = named.filter((fighter) => fighter.magical).length;
   console.log(`Postacie z bronią magiczną: ${magicShare} z ${named.length}`);
+  // How far the Moc counted with spells would move each class's number on
+  // the screen: the mean of the two Mocs' ratio over its characters.
+  const moved = classes.map((classId) => {
+    const own = named.filter((fighter) => fighter.character.classId === classId && fighter.moc > 0);
+    const sum = own.reduce((total, fighter) => total + fighter.fairMoc / fighter.moc, 0);
+    return `${className[classId]} ×${fixed(own.length ? sum / own.length : NaN, 2)}`;
+  });
+  console.log(`Moc liczona z czarami przez dzisiejszą Moc (średnio): ${moved.join(', ')}`);
 }
 
 // --- Part 8: what tells the weak characters from the strong at a level ---
