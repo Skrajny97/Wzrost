@@ -38,9 +38,12 @@
 // stronger by a factor (balance.combat.spellPower), and as before 0.7.23.
 // Since 0.7.26 its A is the game (1689 A: spells ×1.5 without the pierce,
 // the Łucznik's arrows piercing armour by the whole dodge chance, and nine
-// forms evened out by their own skills, as 1590 B did): the game beside
-// spells ×1.4 and ×1.6 and the Łucznik's arrows piercing as the other
-// classes' blows.
+// forms evened out by their own skills, as 1590 B did). Since 0.7.27 (the
+// author, 12.12.2026: „trzeba jeszcze trochę przesunąć balans na rzecz
+// obrażeń fizycznych (odpowiednie formy Łucznika, Wojownika i Cienia) w
+// stosunku do niektórych form magicznych”): the game beside the own skills
+// of the forms that strike with blows stronger and of the magic forms that
+// win the most of the live duels weaker (tools/arena-census.mjs).
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -88,21 +91,40 @@ const classOrder = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
 const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${className[classId] ?? classId})` : `${className[classId] ?? classId}, bez ewolucji`);
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
-// The variants: each a change of a copy of the game's data, here the rules
-// of every fight that set spells against the Odporność na magię (1689): the
-// spells of a character's side stronger or weaker than in the game
-// (balance.combat.spellPower), and the Łucznik's arrows piercing as much of
-// the armour as the other classes' blows (balance.combat.dexPierceByClass:
-// ¾ of the dodge chance, so at most 22.5%, instead of the whole, at most
-// 30%).
-const spells = (power) => (data) => {
-  data.balance.combat.spellPower = power;
+// The variants: each a change of a copy of the game's data, here the own
+// skills of two groups of forms (0.7.27). PHYSICAL: the forms of the
+// Wojownik, the Łucznik and the Cień that strike with blows, from the third
+// form on, but the Berserker, who won 88% of the live duels since 0.6.91;
+// their blows (DAMAGE) grow. MAGIC: the magic forms that won at least 55%
+// of at least 15 live duels since 0.6.91 (tools/arena-census.mjs: the Licz,
+// the Prorok, the Święty, the Cudotwórca, the Nekromanta and the Lodowy
+// Król); their blows and their healing (HEALING, the hymn's and the choir's
+// bonus to the damage among it) shrink.
+const PHYSICAL = ['arena-champion', 'bastion', 'horde-slayer', 'arena-legend', 'colossus', 'ravager', 'immortal', 'titan', 'unstoppable', 'gods-champion', 'world-shield', 'marksman', 'bow-master', 'celestial-archer', 'star-lord', 'master-hunter', 'wild-lord', 'beast-lord', 'hunt-god', 'kingslayer', 'godslayer', 'soul-reaper', 'soul-lord', 'phantom', 'shadow-lord', 'dark-prince', 'dark-king'];
+const MAGIC = ['necromancer', 'lich', 'miracle-worker', 'saint', 'prophet', 'frost-monarch'];
+const DAMAGE = ['power', 'single', 'dotPower', 'chainPower', 'charge'];
+const HEALING = ['heal', 'hot', 'partyHeal', 'chorus'];
+const scaled = (params, keys, factor) => {
+  const out = { ...params };
+  for (const key of keys) {
+    if (typeof out[key] === 'number') out[key] *= factor;
+    else if (Array.isArray(out[key])) out[key] = out[key].map((value) => value * factor);
+  }
+  if (Array.isArray(out.pack)) out.pack = out.pack.map((one) => scaled(one, keys, factor));
+  return out;
+};
+const forms = (up, down) => (data) => {
+  for (const skill of data.evolutions.skills) {
+    if (PHYSICAL.includes(skill.evolution)) skill.params = scaled(skill.params, DAMAGE, up);
+    if (MAGIC.includes(skill.evolution)) skill.params = scaled(skill.params, [...DAMAGE, ...HEALING], down);
+  }
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['czary ×1,4', spells(1.4)],
-  ['czary ×1,6', spells(1.6)],
-  ['strzały Łucznika przebijają pancerz jak inne klasy (¾ szansy na unik, do 22,5%)', (data) => (data.balance.combat.dexPierceByClass = {})],
+  ['formy fizyczne +15%, sześć magicznych −15%', forms(1.15, 0.85)],
+  ['tylko formy fizyczne +10%', forms(1.1, 1)],
+  ['tylko sześć magicznych −10%', forms(1, 0.9)],
+  ['formy fizyczne +10%, sześć magicznych −10%', forms(1.1, 0.9)],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
@@ -199,7 +221,7 @@ const BANDS = [0, 200, 250, 300];
 const bandOf = (level) => BANDS.findLastIndex((least) => level >= least);
 const bandName = (index) => (index === 0 ? `do ${BANDS[1] - 1}` : index === BANDS.length - 1 ? `${BANDS[index]}+` : `${BANDS[index]}–${BANDS[index + 1] - 1}`);
 // Forms besides the Archer's watched in every variant.
-const WATCHED = ['lich', 'navia-king', 'necromancer', 'kingslayer', 'godslayer', 'frost-monarch', 'grand-inquisitor', 'saint', 'prophet', 'druid', 'archmage', 'winter-lord', 'elemental-avatar', 'primordial', 'frost-god', 'demiurge', 'winter-incarnate', 'navia-emperor'];
+const WATCHED = ['lich', 'necromancer', 'prophet', 'saint', 'miracle-worker', 'frost-monarch', 'elemental-avatar', 'druid', 'archmage', 'horde-slayer', 'arena-legend', 'arena-champion', 'bastion', 'colossus', 'berserker', 'kingslayer', 'godslayer', 'phantom', 'shadow-lord'];
 // Which blows a character's form deals mostly: spells for the Mag and the
 // Kleryk (their weapons strike with magic) and for the lines whose stat
 // counts as Intelekt (the Nekromanta's and the Strzelec Burzy's, `as`), blows
