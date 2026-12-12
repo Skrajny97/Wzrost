@@ -743,18 +743,20 @@
       "type": "object",
       "additionalProperties": false,
       "description": "Arena (762 A; src/engine/pvp-arena.js, src/server/pvp-arena.js): walki z postaciami innych graczy, pięć dziennie, ocena jak w szachach, tabela tygodnia z nagrodami i sezon miesięczny. Opis zasad w $comment bloku w data/settlement.json.",
-      "required": ["fightsPerDay", "rivals", "duel", "rating", "season", "table", "keepDays", "defences", "rewards", "texts"],
+      "required": ["fightsPerDay", "rivals", "duel", "rating", "season", "table", "leagues", "keepDays", "defences", "rewards", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "fightsPerDay": { "type": "integer", "minimum": 1 },
         "rivals": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["count", "pool", "rerollsPerDay"],
+          "required": ["count", "pool", "rerollsPerDay", "levelShare", "levelMin"],
           "properties": {
             "count": { "type": "integer", "minimum": 1, "description": "Ilu rywali do wyboru." },
             "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci o najbliższej ocenie się ich losuje." },
-            "rerollsPerDay": { "type": "integer", "minimum": 1, "description": "Ile razy dziennie (od północy czasu polskiego) gracz może wylosować innych rywali przyciskiem „Losuj innych” (874)." }
+            "rerollsPerDay": { "type": "integer", "minimum": 1, "description": "Ile razy dziennie (od północy czasu polskiego) gracz może wylosować innych rywali przyciskiem „Losuj innych” (874)." },
+            "levelShare": { "type": "number", "exclusiveMinimum": 0, "description": "Pula rywali tylko spośród postaci, których poziom różni się najwyżej o taką część wyższego z dwóch poziomów (1706 A, 12.12.2026: 10%); gdy takich jest za mało, pulę dopełniają najbliżsi poziomem." },
+            "levelMin": { "type": "integer", "minimum": 0, "description": "Przy niskich poziomach różnica poziomów w puli rywali może być i tak co najmniej taka (1706 A: 5 poziomów)." }
           }
         },
         "duel": {
@@ -780,10 +782,11 @@
                 "perMove": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
               }
             },
-            "reflectCap": { "type": "number", "minimum": 0, "maximum": 1, "description": "W pojedynkach odbicie oddaje najwyżej taką część ciosu (1498 A); odwet tarczy (Serafin, Archanioł) zostaje cały." },
-            "solo": { "type": "number", "minimum": 0, "maximum": 1, "description": "Jaka część Samotności, Leczenie razi i Ciosów leczą form Kleryka działa w pojedynkach z graczami (src/engine/combat.js). Bez tego pola nic z nich (tak jest w grze); przegląd Areny (#284, tools/arena-review.mjs) próbuje części na prawdziwych postaciach." },
-            "summonHp": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część swojego HP ma przywołaniec w pojedynkach z graczami (src/engine/combat.js). Bez tego pola całe (tak jest w grze); przegląd Areny (#284) próbuje części na prawdziwych postaciach." },
-            "summonPower": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część siły ciosów i trucizny ma przywołaniec w pojedynkach z graczami (src/engine/combat.js). Bez tego pola całą (tak jest w grze); przegląd Areny (#284) próbuje części na prawdziwych postaciach." }
+            "reflectCap": { "type": "number", "minimum": 0, "maximum": 1, "description": "W pojedynkach odbicie oddaje najwyżej taką część ciosu (1498 A: połowę, 1710 A: 75%); odwet tarczy (Serafin, Archanioł) zostaje cały." },
+            "solo": { "type": "number", "minimum": 0, "maximum": 1, "description": "Jaka część Samotności, Leczenie razi i Ciosów leczą form Kleryka działa w pojedynkach z graczami (src/engine/combat.js). Bez tego pola nic z nich. W grze ćwierć (1709 A, 12.12.2026; przegląd Areny #284, tools/arena-review.mjs)." },
+            "summonHp": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część swojego HP ma przywołaniec w pojedynkach z graczami (src/engine/combat.js). Bez tego pola całe (tak jest w grze; przegląd Areny #284 odradził połowę HP)." },
+            "summonPower": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część siły ciosów i trucizny ma przywołaniec w pojedynkach z graczami (src/engine/combat.js). Bez tego pola całą. W grze 70% (1711 A, 12.12.2026), tylko u form do etapu summonStages." },
+            "summonStages": { "type": "integer", "minimum": 1, "description": "Do którego etapu formy przywoływacza działają summonHp i summonPower (1711 A: do 3., czyli Arkanista, Truciciel, Druid, Nekromanta, Mistrz Łowów, Arcydruid, Licz i Władca Puszczy). Bez tego pola u wszystkich form." }
           }
         },
         "rating": {
@@ -802,13 +805,23 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["share"],
-          "properties": { "share": { "type": "number", "minimum": 0, "maximum": 1, "description": "O jaką część drogi do oceny startowej przesuwa się każda ocena na początku miesiąca." } }
+          "properties": { "share": { "type": "number", "minimum": 0, "maximum": 1, "description": "O jaką część drogi do oceny startowej przesuwa się każda ocena na początku sezonu pojedynków, w pierwszy poniedziałek miesiąca (duelSeason). W grze 1 (1708 A, 12.12.2026: każdy sezon od oceny startowej; wcześniej połowa, pierwszego dnia miesiąca)." } }
         },
         "table": {
           "type": "object",
           "additionalProperties": false,
           "required": ["size"],
           "properties": { "size": { "type": "integer", "minimum": 1 } }
+        },
+        "leagues": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minSize", "systemPointShares"],
+          "description": "Ligi tabeli tygodnia pojedynków (1707 B, 12.12.2026; weekLeagues w src/engine/pvp-arena.js): tabela dzieli się po równo według poziomu postaci na tyle lig, ile udziałów ma systemPointShares, Liga I to najwyższe poziomy; przy małej tabeli lig jest mniej, tak żeby w każdej było co najmniej minSize postaci (zawsze co najmniej jedna). W lidze miejsca idą według oceny, a nagrody z rewards, z Punktami Systemu w udziale ligi (zaokrąglonymi); złoto i przedmioty jak w Lidze I. Nazwy lig: texts.leagues.",
+          "properties": {
+            "minSize": { "type": "integer", "minimum": 1, "description": "Najmniej postaci w lidze przy małej tabeli (w grze 10)." },
+            "systemPointShares": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "description": "Udział Punktów Systemu z rewards w każdej lidze, od Ligi I (1707 B: 1, trzy czwarte, połowa, ćwierć)." }
+          }
         },
         "keepDays": { "type": "integer", "minimum": 1 },
         "defences": {
@@ -839,7 +852,7 @@
             "intro", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "stake", "fight",
             "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew",
             "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tabFights", "tabTable",
-            "tableEnds", "tableEmpty", "ownPlace", "rewards", "tierOne", "tierMany", "tierRest", "due", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
+            "tableEnds", "tableEmpty", "ownPlace", "leagues", "league", "rewards", "rewardsLeague", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
           ],
           "additionalProperties": {
             "anyOf": [

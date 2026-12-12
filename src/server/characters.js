@@ -58,7 +58,6 @@ import {
   equipVerdict,
   powerJudge,
   powerVerdict,
-  pathGear,
   challengeAt,
   evolutionPanel,
   fireTrade,
@@ -83,7 +82,6 @@ import {
   professionOpen,
   ordersBefore,
   ordersReady,
-  statWeightsOf,
   QUEST_PERIODS,
   questPeriod,
   samePeriod,
@@ -2011,19 +2009,18 @@ export function characterView(player, now) {
   });
   const toItem = (item) => ({ ...itemOf(item), ...(favorites.has(item.id) && { favorite: true }) });
   // Whether a bag item would make the character stronger in place of what
-  // its slot holds, along the class's proposed path of points (equipVerdict
-  // in preview.js), for the marks on the bag and on finds; null for an item
-  // the class cannot wear.
+  // its slot holds, every attribute by what it gives in a fight (equipVerdict
+  // in preview.js, 1713 A), for the marks on the bag and on finds; null for
+  // an item the class cannot wear.
   // In the simplified mode (Ustawienia), by the Moc alone, better or worse,
   // never "coś za coś", with what each bag item gives (`power`: its own Moc
   // and the change of the character's) and the own Moc of what it wears
   // (powerJudge, 1690 A).
   const simple = simpleOn(row);
   const judge = simple ? powerJudge(character, equipped, content()) : null;
-  const pathWorn = simple ? null : pathGear(character, equipped, content());
-  const pathNow = simple ? null : combatValues(character, pathWorn, content());
+  const valuesNow = simple ? null : combatValues(character, equipped, content());
   const wearable = (item) => canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()) && !content().slotsById[item.slot].locked;
-  const verdict = (item) => (wearable(item) ? equipVerdict(character, item, content(), pathWorn, pathNow) : null);
+  const verdict = (item) => (wearable(item) ? equipVerdict(character, item, content(), equipped, valuesNow) : null);
   // In the simplified mode, what the Kowadło's next upgrade gives an item
   // the character can wear: its own Moc after it (`item`) and the change
   // against now (`change`), for the line on the Kowadło's part of its card
@@ -2083,13 +2080,6 @@ export function characterView(player, now) {
     // on the character card.
     className: classNameOf(character, content()),
     baseClassName: content().classesById[row.class_id].name,
-    // The stats the verdict on items counts, the main one first: the spread
-    // of „Rozdaj według klasy” of its evolution, a stat it counts as another
-    // with it (statWeightsOf: the Nekromanta's Zręczność as Intelekt).
-    statPath: Object.entries(statWeightsOf(gearKey(row.class_id, row.evolution, content()), content()))
-      .filter(([, weight]) => weight > 0)
-      .sort((a, b) => b[1] - a[1])
-      .map(([stat]) => stat),
     // The look: the portrait and the voice in fights, and the portrait's
     // skin tone.
     appearance: row.appearance,

@@ -34,8 +34,8 @@
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { armorPierce, cappedChance, reduction } from './formulas.js';
-import { gearKey, statWeightsOf } from './gear.js';
-import { combatValues, equipVerdict, gearVerdict, pathGear, powerGear, powerOf, powerVerdict } from './preview.js';
+import { gearKey } from './gear.js';
+import { combatValues, equipVerdict, gearVerdict, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod } from './quests.js';
@@ -812,8 +812,9 @@ export function companionWearFrom(companion, item, content, owner = {}) {
 // The companion as the verdicts on its gear count it: its character at the
 // levels of the character's (`owner`, companionAt), what it wears now, the
 // slots taken, and the verdict on putting an item on in place of what its
-// slot holds, along the class's path as a character's bag item has it
-// (equipVerdict): its worn gear and values counted once for all items. In
+// slot holds, every attribute by what it gives in a fight, as a character's
+// bag item has it (equipVerdict, 1713 A): its worn gear and values counted
+// once for all items. In
 // the character's simplified mode (`simple`, Ustawienia), by the change of
 // its Moc alone (companionPower), as the character's own bag items then
 // have it (powerJudge, 1690 A).
@@ -827,8 +828,8 @@ function companionJudge(companion, owner, content, simple = false) {
   const at = companionAt(companion, owner, content);
   const character = companionCharacter(at, content);
   const worn = wornNow(at.gear ?? [], character, content);
-  /** @type {{ worn: Item[], values: any } | null} */
-  let path = null;
+  /** @type {any} */
+  let values = null;
   /** @type {ReturnType<typeof companionPowers> | null} */
   let powers = null;
   return {
@@ -841,11 +842,8 @@ function companionJudge(companion, owner, content, simple = false) {
         powers ??= companionPowers(companion, owner, content);
         return powerVerdict(powers.of(item).change);
       }
-      if (!path) {
-        const pathWorn = pathGear(character, worn, content);
-        path = { worn: pathWorn, values: combatValues(character, pathWorn, content) };
-      }
-      return equipVerdict(character, item, content, path.worn, path.values);
+      values ??= combatValues(character, worn, content);
+      return equipVerdict(character, item, content, worn, values);
     },
   };
 }
@@ -875,8 +873,8 @@ export function companionVerdicts(companion, items, owner, content, { simple = f
 // its page (the author, 2.12.2026: „Niech na karcie towarzysza na
 // magentowy kolor podświetla się ikonka slotu nawet gdy ten ma coś założone
 // w nim, ale tylko wtedy gdy do założenia jest coś lepszego”). Better as a
-// character's bag item is (equipVerdict): along the class's path at the
-// levels of its character (`owner`, companionAt), something goes up and
+// character's bag item is (equipVerdict, 1713 A): at the levels of its
+// character (`owner`, companionAt), something it fights with goes up and
 // nothing down; an empty slot has its own mark, so it is left out.
 // `verdicts`: those of companionVerdicts, when counted already; `simple`:
 // the character's simplified mode, by the Moc alone (companionJudge).
@@ -1001,11 +999,10 @@ const SHOWN = [
 // takes the place of what it wears in its slot, and each that changes, as
 // the card shows them (the shares in per cent), keyed as the card's rows
 // („magicResist”, „points.strength”), with a verdict on the whole (better,
-// worse, mixed or the same) along the class's path, as the bag's item and
-// the mark by it in its slot's list have it (companionVerdicts; a player,
-// 2.12.2026: the list's mark changed once the item was unfolded), and the
-// attributes that verdict counts (`path`: the main one first, as the
-// character's `statPath`). With `item` null, taking off what it wears in
+// worse, mixed or the same), every attribute by what it gives in a fight
+// (1713 A), as the bag's item and the mark by it in its slot's list have it
+// (companionVerdicts; a player, 2.12.2026: the list's mark changed once the
+// item was unfolded). With `item` null, taking off what it wears in
 // `slot`. In the character's simplified mode (`simple`), the verdict by the
 // Moc alone, as the marks by the items then have it (companionJudge).
 /**
@@ -1050,11 +1047,7 @@ export function companionPreview(companion, owner, { item = null, slot = item?.s
           judge.worn.filter((/** @type {Item} */ worn) => worn.slot !== slot),
           content,
         );
-  const path = Object.entries(statWeightsOf(gearKey(judge.character.classId, judge.character.evolution, content), content))
-    .filter(([, weight]) => weight > 0)
-    .sort((a, b) => b[1] - a[1])
-    .map(([stat]) => stat);
-  return { now, after, changes, verdict, path, ...(power && { power }) };
+  return { now, after, changes, verdict, ...(power && { power }) };
 }
 
 // The companion's Moc as its fights count it (companionCombatant: its
@@ -1086,6 +1079,8 @@ export function companionPower(companion, owner, content, gear = null) {
       magicResist: reduction(unit.magicResist, level, balance),
       dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
       maxHp: unit.maxHp,
+      // A magic weapon's spells as much harder as they strike (1712 A).
+      spell: weaponSpell(unit, balance),
     },
     content,
   );

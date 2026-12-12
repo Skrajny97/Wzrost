@@ -88,25 +88,15 @@ export const slotGem = (gem) => {
 const favoriteBadge = (item) => item.favorite && h('span', { class: 'slot-favorite', 'aria-hidden': 'true' }, icon('star', { size: 12 }));
 
 // Whether an item would make the character stronger in place of what its
-// slot holds, as the server counts it along the class's path of points
-// (equipVerdict in preview.js): a word for the lists of items and a line
-// for the item's card.
+// slot holds, as the server counts it, every attribute by what it gives in
+// a fight (equipVerdict in preview.js, 1713 A): a word for the lists of
+// items and a line for the item's card.
 const VERDICTS = {
   better: { text: 'lepiej', line: 'Lepiej: postać będzie silniejsza.' },
   worse: { text: 'gorzej', line: 'Gorzej: postać będzie słabsza.' },
   mixed: { text: 'coś za coś', line: 'Coś za coś: jedne wartości wzrosną, inne spadną.' },
-  same: { text: 'bez zmian', line: 'Bez zmian dla klasy postaci.' },
+  same: { text: 'bez zmian', line: 'Bez zmian: postać będzie tak samo silna.' },
 };
-
-// The attributes the verdict counts, as "Rozdaj według klasy" spreads the
-// points (the class's path, the main one first; a player's note, the author
-// 12.11.2026: "celna uwaga"), for the note under the card's verdict: its
-// evolution's (statPath), else its class's.
-function pathNames() {
-  const cls = state.content.classes.find((one) => one.id === state.character.classId);
-  const names = (state.character.statPath ?? cls?.path ?? []).map((id) => state.content.stats.find((stat) => stat.id === id)?.name).filter(Boolean);
-  return names.length > 0 ? names.join(', ') : null;
-}
 
 // The stats the character's form counts as others (988, `countsAs` of its
 // stats), each with the name of the one it counts as: { intellect: 'Siła' }
@@ -2628,6 +2618,7 @@ const CHANGES = {
   crit: ['Trafienie krytyczne', '%'],
   effectResist: ['Odporność na efekty', '%'],
   speed: ['Szybkość', ''],
+  skillPower: ['Umiejętności ewolucji', '%'],
   mana: ['Maks. mana', ''],
   regen: ['Regeneracja', ' HP/min'],
   recovery: ['Odzysk HP po walce', '%'],
@@ -2664,7 +2655,6 @@ function fillPreview(box, { changes, verdict }, equipped, bare = false) {
     h('p', { class: 'compare-title' }, equipped ? t('Po zdjęciu') : bare ? bareTitle(t('Po założeniu')) : t('Po założeniu')),
     // In the simplified mode the card's Moc says it over "Szczegóły" (simpleCard).
     !simpleMode() && h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICTS[verdict].line) }),
-    !simpleMode() && pathNames() && h('p', { class: 'muted small', text: t('Ocena liczy atrybuty tak jak „Rozdaj według klasy”: {stats}.', { stats: pathNames() }) }),
     rows.length > 0 &&
       h(
         'ul',

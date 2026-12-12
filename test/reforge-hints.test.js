@@ -1,9 +1,10 @@
 // The class's stats as the game weighs them for its evolution: the
 // Zaklinaczka's hints on an item's affixes (affixHints in
 // src/server/settlement.js: ★ for a stat it needs, „Warto zakląć” for the
-// one it needs least) and the verdict on items (bareItem in preview.js)
-// follow the evolution's own spread of points, a stat it counts as another
-// (`as`) weighed as that one (statWeightsOf in gear.js). The author,
+// one it needs least) follow the evolution's own spread of points, a stat
+// it counts as another (`as`) weighed as that one (statWeightsOf in
+// gear.js). The verdict on items counts every attribute by what it gives in
+// a fight since 1713 A (fightVerdict in preview.js). The author,
 // 17.11.2026, of a Nekromanta told to reforge Intelekt: „nie zmieniłeś u
 // zaklinaczki warto zakląć, to sie pokazuje nekromancie, a nie powinno i tym
 // wielu innym klasom które miały rework statystyk”, „Zręczność liczy jako
@@ -12,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { autoPointsOf, bareItem, gearKey, statAsOf, statWeightsOf } from '../src/engine/index.js';
+import { autoPointsOf, gearKey, statAsOf, statWeightsOf } from '../src/engine/index.js';
 import { content } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
 import { affixHints } from '../src/server/settlement.js';
@@ -34,7 +35,7 @@ test('a Nekromanta, whose Zręczność is its Intelekt, is told to reforge neith
   assert.deepEqual(marks(affixHints(amulet, gearKey('shadow', null, content()))), ['worth', '★', '★', '★']);
 });
 
-test('every form weighs a stat it counts as another as that one, in the hints and in the verdict on items', () => {
+test('every form weighs a stat it counts as another as that one in the hints', () => {
   const reworked = forms().filter(({ key }) => Object.keys(statAsOf(key, content())).length > 0);
   // The Strzelec Burzy, the Łowca, the Wielki Inkwizytor, the Nekromanta and
   // the forms grown from them.
@@ -46,8 +47,6 @@ test('every form weighs a stat it counts as another as that one, in the hints an
     const weights = statWeightsOf(key, content());
     for (const [from, to] of Object.entries(statAsOf(key, content()))) {
       assert.equal(weights[from], weights[to], `${id}: ${from} as ${to}`);
-      const one = (stat) => bareItem({ base: 'x', slot: 'amulet', level: 1, rarity: 'common', affixes: [{ stat, value: 10 }], upgrade: 0 }, key, content()).pathScore;
-      assert.equal(one(from), one(to), `${id}: the verdict counts ${from} as ${to}`);
       const hints = affixHints([{ stat: from, value: 10 }, { stat: to, value: 10 }], key);
       assert.ok(!hints[0].worth && hints[0].important, `${id}: ${from} is not to be reforged`);
     }

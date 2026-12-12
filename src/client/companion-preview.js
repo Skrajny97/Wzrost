@@ -34,28 +34,25 @@ export function changeName(key) {
   return [state.content.stats.find((stat) => stat.id === id)?.name ?? id, ''];
 }
 
-// The verdict of a change on the whole, in the companion's words: along
-// its class's path, as the character's card has it (companionPreview), so
-// "the same" is for its class, as the attributes under it say.
+// The verdict of a change on the whole, in the companion's words: every
+// attribute by what it gives in a fight, as the character's card has it
+// (companionPreview, 1713 A).
 export const VERDICT_LINES = {
   better: 'Lepiej: towarzysz będzie silniejszy.',
   worse: 'Gorzej: towarzysz będzie słabszy.',
   mixed: 'Coś za coś: jedne wartości wzrosną, inne spadną.',
-  same: 'Bez zmian dla klasy towarzysza.',
+  same: 'Bez zmian: towarzysz będzie tak samo silny.',
 };
 
-// The nodes of the server's answer: „Po założeniu”, the verdict, which
-// attributes the verdict counts (as the character's own card says it, for
-// a verdict against a number that goes up), then each number that changes.
-// In the simplified mode (`judged` false) the numbers alone, under the
-// card of the Moc that gives the verdict (powerCard, power.js).
-export function previewNodes({ changes, verdict, path = [] }, { judged = true } = {}) {
+// The nodes of the server's answer: „Po założeniu”, the verdict, then each
+// number that changes. In the simplified mode (`judged` false) the numbers
+// alone, under the card of the Moc that gives the verdict (powerCard,
+// power.js).
+export function previewNodes({ changes, verdict }, { judged = true } = {}) {
   const rows = Object.entries(changes);
-  const names = path.map((id) => state.content.stats.find((stat) => stat.id === id)?.name).filter(Boolean);
   return [
     h('p', { class: 'compare-title', text: t('Po założeniu') }),
     judged && h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICT_LINES[verdict]) }),
-    judged && names.length > 0 && h('p', { class: 'muted small', text: t('Ocena liczy atrybuty klasy towarzysza: {stats}.', { stats: names.join(', ') }) }),
     rows.length > 0 &&
       h(
         'ul',

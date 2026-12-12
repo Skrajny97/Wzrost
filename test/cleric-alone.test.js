@@ -10,10 +10,11 @@
 // the Wieża Solo at Weles (floor 150) while the others reach the class
 // level's top floor. A form of these lines now deals creatures more damage
 // when nobody stands on its side (the trait's `alone`), and nowhere else:
-// not beside companions or a Drużyna, not in the Arena or the guild wars,
-// and not on the Postrach Krainy and the Bestia Gildii (1407 B: „bez Bestii
-// Gildii. Samotność działa na wyprawach i w Wieżach, czyli tam, skąd
-// przyszła skarga”).
+// not beside companions or a Drużyna, and not on the Postrach Krainy and
+// the Bestia Gildii (1407 B: „bez Bestii Gildii. Samotność działa na
+// wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”). In the players'
+// duels (the Arena, the guild wars) it did nothing until 1709 A
+// (12.12.2026): since then all three traits work there at a quarter.
 //
 // Leczenie razi (1487 B, 4.12.2026): a player of level 261 wrote that the
 // Uzdrowiciel alone is still weaker in the Wieże than a mage, „bo kogo jak
@@ -83,6 +84,11 @@ const SMITES = { 'miracle-worker': 0.5, saint: 1, archangel: 0.5, seraph: 1 };
 const STEALS = { 'demon-slayer': 0.2, prophet: 0.15, 'heaven-avenger': 0.1 };
 // The part of both beside companions and beside other players' echoes.
 const PARTS = { companions: 0.5, players: 0.25 };
+// 1709 A (12.12.2026): against players, in the duels, all three traits work
+// at a quarter (data/settlement.json, arena.duel.solo).
+const SOLO = 0.25;
+const DUEL_PL = ' Przeciw graczom działa to czterokrotnie słabiej.';
+const DUEL_EN = ' Against players this works at a quarter of its strength.';
 // Since 0.7.26 (1689 A) a character's spells strike this many times harder,
 // its smites among them (balance.combat.spellPower).
 const POWER = content.balance.combat.spellPower ?? 1;
@@ -147,16 +153,16 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
             `, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum ${smite === 1 ? 'tyle HP, ile przywróciło' : 'połowę tego, co przywróciło'}. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.`,
             `, and its healing also strikes the creature with the least HP for sacred damage equal to ${smite === 1 ? 'the HP restored' : 'half the HP restored'}. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians.`,
           ];
-      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń${pl}`), id);
-      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures${en}`), id);
+      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń${pl}${DUEL_PL}`), id);
+      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures${en}${DUEL_EN}`), id);
     }
     // The Inkwizytor's line fights well alone already, and the first forms
     // too; the Pogromca Demonów and the Mściciel Niebios only heal (1489 B).
     for (const id of ['healer', 'inquisitor', 'priest', 'grand-inquisitor', 'demon-slayer', 'heaven-avenger', 'heaven-sword']) assert.equal(content.evolutionsById[id].trait.params.alone, undefined, id);
     for (const id of ['demon-slayer', 'heaven-avenger']) {
       const steal = Math.round(STEALS[id] * 100);
-      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku leczy się o ${steal}% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.`), id);
-      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it heals by ${steal}% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians.`), id);
+      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku leczy się o ${steal}% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.${DUEL_PL}`), id);
+      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it heals by ${steal}% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians.${DUEL_EN}`), id);
     }
     // The parts beside others, as the traits say them.
     {
@@ -173,6 +179,10 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     assert.deepEqual([content.texts.aloneStealStart, content.texts.aloneBothStart], [['{actor}: {trait}. Leczy się o {steal}% obrażeń zadanych stworom.'], ['{actor}: {trait}. Bez nikogo u boku zadaje stworom o {damage}% więcej obrażeń i leczy się o {steal}% zadanych obrażeń.']]);
     assert.match(englishTexts.aloneStealStart[0], /They heal by \{steal\}% of the damage dealt to creatures\./);
     assert.match(englishTexts.aloneBothStart[0], /they deal \{damage\}% more damage to creatures and heal by \{steal\}% of the damage dealt\./);
+    // In a duel the opening line names the foes, not creatures (1709 A).
+    assert.deepEqual([content.texts.aloneDuelStart, content.texts.aloneDuelStealStart, content.texts.aloneDuelBothStart], [['{actor}: {trait}. Bez nikogo u boku zadaje przeciwnikom o {damage}% więcej obrażeń.'], ['{actor}: {trait}. Leczy się o {steal}% zadanych obrażeń.'], ['{actor}: {trait}. Bez nikogo u boku zadaje przeciwnikom o {damage}% więcej obrażeń i leczy się o {steal}% zadanych obrażeń.']]);
+    assert.deepEqual([englishTexts.aloneDuelStart, englishTexts.aloneDuelStealStart, englishTexts.aloneDuelBothStart], [['{actor}: {trait}. With no one at their side, they deal {damage}% more damage to their foes.'], ['{actor}: {trait}. They heal by {steal}% of the damage dealt.'], ['{actor}: {trait}. With no one at their side, they deal {damage}% more damage to their foes and heal by {steal}% of the damage dealt.']]);
+    assert.equal(content.settlement.arena.duel.solo, SOLO);
   });
 
   test('Ciosy leczą (1489 B): every blow and skill of the Pogromca Demonów, the Prorok and the Mściciel Niebios heals it by its share of what it dealt, alone in full, beside a companion half, beside an echo a quarter', () => {
@@ -310,17 +320,28 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
   });
 
-  test('in a duel of the Arena nothing changes: the rival is a player, no creature', () => {
+  test('in a duel of the Arena Samotność works at a quarter (1709 A): from the first blow a quarter of the share stronger, and the opening line names the foes', () => {
+    // Before 12.12.2026 a duel went exactly as without the trait. The first
+    // blow: on the rival, or on a summon of the rival's that takes it.
+    const firstBlow = (events) => events.find((event) => event.actor === 'a0' && event.target === 'e0' && (event.kind === 'hit' || event.kind === 'crit' || (event.kind === 'summon' && event.state === 'hit')));
     for (const [classId, path, level] of [['cleric', null, 254], ['cleric', 'blessing', 254], ['cleric', null, 300], ['cleric', 'blessing', 400]]) {
       for (const rival of ['warrior', 'mage']) {
         const duel = (data) => {
           const attacker = playerOf('realistic', classId, level, data, 0, path);
           const defender = playerOf('realistic', rival, level, data, 1);
-          return arenaDuel({ attacker: { ...attacker, name: 'Kleryk' }, defender: { ...defender, name: 'Rywal' }, seed: `alone-duel:${path}:${level}:${rival}` }, data);
+          return arenaDuel({ attacker: { ...attacker, name: 'Kleryk' }, defender: { ...defender, name: 'Rywal' }, seed: `alone-duel:${path}:${level}:${rival}` }, data).fight.events;
         };
-        const now = duel(content);
-        assert.ok(SHARES[playerOf('realistic', classId, level, content, 0, path).character.evolution], `${path} ${level}`);
-        assert.deepEqual(now, duel(without), `${path} ${level} ${rival}`);
+        const id = playerOf('realistic', classId, level, content, 0, path).character.evolution;
+        assert.ok(SHARES[id], `${path} ${level}`);
+        const share = SHARES[id] * SOLO;
+        const [now, then] = [duel(content), duel(without)];
+        const start = now.find((event) => event.t === 0 && event.actor === 'a0' && /Bez nikogo u boku/.test(event.text ?? ''));
+        assert.match(start?.text ?? '', new RegExp(`\\. Bez nikogo u boku zadaje przeciwnikom o ${Math.round(share * 100)}% więcej obrażeń`), `${id} ${rival}`);
+        assert.ok(!now.some((event) => /stworom/.test(event.text ?? '')), `${id} ${rival}`);
+        assert.ok(!then.some((event) => /Bez nikogo u boku/.test(event.text ?? '')), `${id} ${rival}`);
+        // The same draws up to it: the first blow a quarter of the share stronger.
+        assert.equal(firstBlow(now).t, firstBlow(then).t, `${id} ${rival}`);
+        assert.ok(Math.abs(firstBlow(now).damage - firstBlow(then).damage * (1 + share)) <= 1 + share, `${id} ${rival}: ${firstBlow(now).damage} vs ${firstBlow(then).damage}`);
       }
     }
   });
@@ -407,7 +428,7 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
   });
 
-  test('Ciosy leczą (1489 B): in a duel of the Arena, on the Postrach Krainy and on the Bestia Gildii nothing changes; in the Wieża Solo the Pogromca Demonów and the Mściciel Niebios heal by their blows', () => {
+  test('Ciosy leczą (1489 B): in a duel of the Arena at a quarter (1709 A), on the Postrach Krainy and on the Bestia Gildii not at all; in the Wieża Solo the Pogromca Demonów and the Mściciel Niebios heal by their blows', () => {
     const said = (lines) => lines.some((line) => /Leczy się o \d+% obrażeń zadanych stworom/.test(line ?? ''));
     for (const level of [254, 300]) {
       const one = (data) => {
@@ -420,9 +441,23 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
         const duel = (data) => {
           const attacker = playerOf('realistic', 'cleric', level, data, 0, 'exorcism');
           const defender = playerOf('realistic', rival, level, data, 1);
-          return arenaDuel({ attacker: { ...attacker, name: 'Kleryk' }, defender: { ...defender, name: 'Rywal' }, seed: `steal-duel:${level}:${rival}` }, data);
+          return arenaDuel({ attacker: { ...attacker, name: 'Kleryk' }, defender: { ...defender, name: 'Rywal' }, seed: `steal-duel:${level}:${rival}` }, data).fight.events;
         };
-        assert.deepEqual(duel(content), duel(without), `${id} ${rival}`);
+        // Its blows heal it by a quarter of its share, never more (the
+        // duels' fading heals may give less), and the start says so; before
+        // 12.12.2026 a duel went exactly as without the trait.
+        const part = STEALS[id] * SOLO;
+        const [now, then] = [duel(content), duel(without)];
+        const drains = now.filter((event) => event.kind === 'drain' && event.actor === 'a0');
+        assert.ok(drains.length > 0, `${id} ${rival}`);
+        for (const drain of drains) {
+          const blow = now.slice(0, now.indexOf(drain)).findLast((event) => event.actor === 'a0' && (event.kind === 'hit' || event.kind === 'crit'));
+          assert.ok(blow && blow.t === drain.t, `${id} ${rival}`);
+          assert.ok(drain.amount > 0 && drain.amount <= Math.max(1, Math.round(blow.damage * part)), `${id} ${rival}: ${drain.amount} of ${blow.damage}`);
+        }
+        assert.ok(!then.some((event) => event.kind === 'drain' && event.actor === 'a0'), `${id} ${rival}`);
+        assert.ok(now.some((event) => event.t === 0 && event.actor === 'a0' && new RegExp(`\\. Leczy się o ${Math.round(part * 100)}% zadanych obrażeń\\.$`).test(event.text ?? '')), `${id} ${rival}`);
+        assert.ok(!said(now.map((event) => event.text)), `${id} ${rival}`);
       }
       const lair = beastLairs(content)[3];
       const beast = { monsterId: lair.champion, areaId: lair.id, level, hp: 1e9, maxHp: 1e9 };

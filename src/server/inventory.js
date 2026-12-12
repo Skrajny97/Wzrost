@@ -438,8 +438,9 @@ export async function sellItem(context) {
 
 // What wearing the item (or taking it off) would change: the combat values the
 // stats screen shows, now and after, each change as the game shows it, and
-// the verdict along the class's proposed path of points (gearVerdict in
-// preview.js), with the path's attributes for the card's note. With
+// the verdict by every attribute's worth in a fight, as the Moc counts it
+// (gearVerdict in preview.js, 1713 A; before, along the class's proposed
+// path of points). With
 // `?upgrades=off`, "Bez ulepszeń" on a bag item's card: the changes and the
 // verdict as if neither it nor the item worn in its slot had its upgrade,
 // and those two items' lines so, for the card's comparison

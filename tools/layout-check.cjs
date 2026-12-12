@@ -756,6 +756,10 @@ async function main() {
           VALUES (${rival}, ${own}, ${Date.now()}, 'loss', 12, -16, 8, 9984, 12345)`,
       ].join('; '),
     );
+    // The duels' table of the week (1707 B, 12.12.2026): the character on it
+    // with a rating in five digits, under its league's line. The season by
+    // the month of the week's Monday (duelSeason, 1708 A).
+    sql(`INSERT OR REPLACE INTO arena_ratings (character_id, rating, season, week) VALUES (${own}, 12345, ${monday.getUTCFullYear() * 12 + monday.getUTCMonth()}, '${monday.toISOString().slice(0, 10)}')`);
     // The Arena drużynowa (where TEAM_ARENA is on): the team rating in five
     // digits on this week's team table, and a defence the team won against
     // the first reserve's, with no fight kept to play back.

@@ -15,9 +15,10 @@
 // a loss with it would bring and "Walcz", a tap on its name opening the
 // character's card (profile.js), and under them "Losuj innych" with the
 // draws left today (874). "Tabela tygodnia": the rewards waiting
-// for "Odbierz", this week's table (all of its places, at most 50, the
-// character's own row lit, as a page of the Ranking), the rewards of the
-// places and the season. The rules wait under "Jak to
+// for "Odbierz", this week's table of the character's league (1707 B: its
+// name and levels over it; all of its places, at most 50, the character's
+// own row lit, as a page of the Ranking), the rewards of the places in
+// that league and the season. The rules wait under "Jak to
 // działa?". The words are the data's (data/settlement.json, arena.texts),
 // in the page's language; the panel's own few go through t().
 //
@@ -88,8 +89,13 @@ export const nameButton = (name) =>
     onClick: (event) => withButton(event.currentTarget, () => openProfile(name)),
   });
 
+// A league's name (1707 B), by its number; none for the Arena drużynowa,
+// whose table has no leagues.
+const leagueName = (texts, number) => texts.leagues?.[number - 1] ?? '';
+
 // The character's rating (or its team's, team-arena.js), its place this
-// week and the fights left today, or why it cannot fight now, on the Arena's picture (its place's backdrop
+// week (and the league it is in, 1707 B) and the fights left today, or why
+// it cannot fight now, on the Arena's picture (its place's backdrop
 // in data/settlement.json): the rating on a plaque, the fights as marks.
 export function statusCard(view, place = null) {
   const { texts, fights } = view;
@@ -107,7 +113,7 @@ export function statusCard(view, place = null) {
         'div',
         { class: 'pvp-arena-plaque-text' },
         h('p', { class: 'pvp-arena-rating', text: say(texts.rating, { rating: view.rating }) }),
-        h('p', { class: 'pvp-arena-place', text: view.place ? say(texts.place, { place: view.place }) : texts.noPlace }),
+        h('p', { class: 'pvp-arena-place', text: view.place ? say(texts.place, { place: view.place, league: leagueName(texts, view.league) }) : texts.noPlace }),
       ),
     ),
     h(
@@ -127,13 +133,17 @@ export function statusCard(view, place = null) {
 }
 
 // This week's table, as a page of the Ranking: all of its places (at
-// most 50), the character's own row lit.
+// most 50), the character's own row lit; of the duels, the character's
+// league (1707 B), named with its levels over it.
 export function tableCard(view) {
   const { texts, table } = view;
   const rows = table.rows;
+  const league = table.league;
+  const levels = league && (league.from === league.to ? formatNumber(league.from) : `${formatNumber(league.from)}–${formatNumber(league.to)}`);
   return h(
     'section',
     { class: 'card ranking pvp-arena-table', 'data-guide': 'arena-table' },
+    league && h('h2', { class: 'card-title pvp-arena-league', text: say(texts.league, { league: leagueName(texts, league.number), levels }) }),
     h('p', { class: 'muted', text: say(texts.tableEnds, { time: timeLeft(table.endsAt - serverNow()) }) }),
     table.own ? h('p', { class: 'ranking-place', text: say(texts.ownPlace, { place: table.own.place, rating: table.own.rating }) }) : h('p', { class: 'muted', text: texts.noPlace }),
     rows.length === 0
@@ -171,14 +181,15 @@ export function tableCard(view) {
   );
 }
 
-// The rewards of the places, at the character's level.
+// The rewards of the places, at the character's level (of the duels, in
+// its league, 1707 B).
 export function rewardsCard(view) {
   const { texts, rewards } = view;
   const places = ({ from, to }) => (to === null ? say(texts.tierRest, { from }) : to === from ? say(texts.tierOne, { from }) : say(texts.tierMany, { from, to }));
   return h(
     'section',
     { class: 'card stack pvp-arena-rewards', 'aria-labelledby': 'pvp-arena-rewards-title' },
-    h('h2', { class: 'card-title', id: 'pvp-arena-rewards-title', text: texts.rewards }),
+    h('h2', { class: 'card-title', id: 'pvp-arena-rewards-title', text: rewards.league ? say(texts.rewardsLeague, { league: leagueName(texts, rewards.league) }) : texts.rewards }),
     h(
       'ul',
       { class: 'pvp-arena-list pvp-arena-tiers' },
@@ -642,7 +653,7 @@ export function mountPvpArena(holder, place = null) {
     return h(
       'section',
       { class: 'card stack pvp-arena-due', 'data-guide': 'arena-reward' },
-      h('p', { text: say(texts.due, { place: due.place, date: weekLabel(due.week) }) }),
+      h('p', { text: due.league ? say(texts.dueLeague, { place: due.place, league: leagueName(texts, due.league), date: weekLabel(due.week) }) : say(texts.due, { place: due.place, date: weekLabel(due.week) }) }),
       chestContents({ gold: due.gold, timePoints: 0, materials: [], systemPoints: due.systemPoints, item: due.item }, texts.rewards),
       h('button', {
         type: 'button',

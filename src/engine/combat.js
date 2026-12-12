@@ -347,19 +347,30 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 // shield's points, apart). The author, 8.12.2026, 1498 A: a reflection
 // grew with the rival's blows, so better gear turned against its wearer,
 // and the forms that heal most could heal till the judge's last move.
-// With `summonHp` or `summonPower` set (none in the game's data: the
-// Arena's review, #284, tries them on the players' characters), a summon
-// has that share of its HP, or of its blows and poison, in a players' duel.
+// With `summonHp` or `summonPower` set, a summon has that share of its HP,
+// or of its blows and poison, in a players' duel; `summonStages`: only the
+// summons of the forms up to that stage (1711 A, 12.12.2026: the blows and
+// poison of the summons of the forms of stages 1–3 at 70%, their HP whole;
+// the forms of stages 4 and 5 untouched until they fight on the Arena).
 // The HP a unit's healing, shields, rises and summons count from: in the
 // players' duels, which go `tempo` times slower (1495 A, duelist in
 // pvp-arena.js), the HP on its card (`realHp`), else its whole HP.
 const realHp = (/** @type {any} */ unit) => unit.realHp ?? unit.maxHp;
 
 /**
- * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null, solo?: number, summonHp?: number, summonPower?: number } | null }} fight
+ * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null, solo?: number, summonHp?: number, summonPower?: number, summonStages?: number } | null }} fight
  */
 export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
   const balance = content.balance;
+  // The share of a summoner's summons' blows and poison in a players' duel
+  // (`duel.summonPower`, 1711 A): its form's stage up to
+  // `duel.summonStages` (all stages where the rules name none), 1 outside
+  // the duels.
+  const summonShare = (/** @type {any} */ summoner) => {
+    if (!duel?.summonPower) return 1;
+    const stage = summoner.evolution ? (content.evolutionsById[summoner.evolution]?.stage ?? 1) : 1;
+    return stage <= (duel.summonStages ?? Infinity) ? duel.summonPower : 1;
+  };
   const tuning = balance.combat;
   const actionLimit = maxActions ?? tuning.maxActions;
   const texts = content.texts;
@@ -962,7 +973,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       hp,
       maxHp: hp,
       until: Infinity,
-      power: feat.raisePower === undefined ? undefined : feat.raisePower * (duel?.summonPower ?? 1),
+      power: feat.raisePower === undefined ? undefined : feat.raisePower * summonShare(source),
       raw: ((source.weapon.min + source.weapon.max) / 2) * source.damageScale,
       physical: true,
       dot: null,
@@ -1826,8 +1837,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       }
       // Ciosy leczą (a Kleryk form's trait `aloneSteal`, 1489 B): against
       // creatures (set at the fight's start with Samotność: in full alone, at
-      // a part beside companions or other players' echoes) the form heals by
-      // a share of what its blow or skill dealt.
+      // a part beside companions or other players' echoes; against players
+      // at the duels' share, 1709 A) the form heals by a share of what its
+      // blow or skill dealt.
       steal += actor.aloneSteal ?? 0;
       const healed = steal && actor.hp > 0 ? heal(actor, amount * steal) : 0;
       if (healed > 0) log(() => ({ t, kind: 'drain', actor: actor.id, target: actor.id, amount: healed, hp: actor.hp, text: say(texts, 'lifesteal', actions, { actor: actor.name, amount: healed }) }));
@@ -2359,9 +2371,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             // Its full HP.
             maxHp: hp,
             until: actor.moves + Math.round(m.turns),
-            power: m.power === undefined ? undefined : m.power * stronger * (duel?.summonPower ?? 1),
+            power: m.power === undefined ? undefined : m.power * stronger * summonShare(actor),
             raw,
-            dot: m.dotEffect ? { effect: m.dotEffect, chance: 1, power: m.dotPower * (duel?.summonPower ?? 1), ticks: Math.round(m.dotTicks) } : null,
+            dot: m.dotEffect ? { effect: m.dotEffect, chance: 1, power: m.dotPower * summonShare(actor), ticks: Math.round(m.dotTicks) } : null,
             // A slime bursts when it falls; a wolf, an ent, a bear or a
             // skeleton strikes with its body; the white wolf howls (howl), the
             // oak roots the foes it strikes (root).
@@ -2797,16 +2809,18 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // (a Przymierze's, a Wieża Przymierzy's) `players`. The author,
   // 4.12.2026: „Leczenie razi musi działać z towarzyszami, bo solo oznacza
   // też z towarzyszami”, then „Albo niech razi w mniejszym stopniu z
-  // towarzyszami a z echami graczy w jeszcze mniejszym po prostu”. Never
-  // against players (the Arena, the guild wars), unless the duels' rules
-  // give them a share of it (`duel.solo`, pvp-arena.js duelRules; none in
-  // the game's data). Draws no random numbers.
+  // towarzyszami a z echami graczy w jeszcze mniejszym po prostu”. Against
+  // players (the Arena, the guild wars) only at the share the duels' rules
+  // give them (`duel.solo`, pvp-arena.js duelRules: a quarter since 1709 A,
+  // 12.12.2026; never before), the fight's opening line naming that share
+  // and its foes, not creatures (aloneDuel…). Draws no random numbers.
   for (const unit of evolving && soloBonus ? units : NO_SKILLS) {
     const alone = unit.feat?.alone ?? 0;
     const smites = unit.feat?.aloneSmite ?? 0;
     const steals = unit.feat?.aloneSteal ?? 0;
     if (!alone && !smites && !steals) continue;
-    const share = units.some((other) => other.side !== unit.side && other.isPlayer) ? (duel?.solo ?? 0) : 1;
+    const players = units.some((other) => other.side !== unit.side && other.isPlayer);
+    const share = players ? (duel?.solo ?? 0) : 1;
     if (!share) continue;
     const mates = units.filter((other) => other !== unit && other.side === unit.side);
     const lone = mates.length === 0;
@@ -2814,9 +2828,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (lone) unit.aloneBonus = alone * share;
     unit.soloSmite = smites * part;
     unit.aloneSteal = steals * part;
-    const bonus = lone ? alone : 0;
+    const bonus = lone ? alone * share : 0;
     if (!bonus && !unit.aloneSteal) continue;
-    const key = !unit.aloneSteal ? 'aloneStart' : bonus ? 'aloneBothStart' : 'aloneStealStart';
+    const key = `alone${players ? 'Duel' : ''}${!unit.aloneSteal ? 'Start' : bonus ? 'BothStart' : 'StealStart'}`;
     const vars = { actor: unit.name, trait: unit.feat.name, damage: Math.round(bonus * 100), steal: Math.round(unit.aloneSteal * 100) };
     log(() => ({ t: 0, kind: 'skill', actor: unit.id, skillName: unit.feat.name, targets: [], text: say(texts, key, 0, vars) }));
   }

@@ -509,7 +509,7 @@
         },
         "contender": {
           "name": "Contender",
-          "goal": "Reach a rating of 1200 in the Arena.",
+          "goal": "Reach a rating of 1200 in the Arena within one season.",
           "title": [
             "Contender",
             "Contender"
@@ -517,7 +517,7 @@
         },
         "arena-master": {
           "name": "Arena Master",
-          "goal": "Reach a rating of 1500 in the Arena.",
+          "goal": "Reach a rating of 1500 in the Arena within one season.",
           "title": [
             "Arena Master",
             "Arena Master"
@@ -525,7 +525,7 @@
         },
         "podium": {
           "name": "On the Podium",
-          "goal": "Finish a week of the Arena in the top three.",
+          "goal": "Finish a week of the Arena in the top three of your league.",
           "title": [
             "Medalist",
             "Medalist"

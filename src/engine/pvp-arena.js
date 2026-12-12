@@ -109,15 +109,15 @@ export function duelist({ character, equipped, name }, id, side, tempo, content)
 // The players' duels' own rules for the fight (simulateFight's `duel`,
 // 1498 A): the heals fading from duel.healFade.from on and the cap of a
 // reflection (duel.reflectCap). The Arena's, its sieges' fights and the
-// guild wars' battles. With duel.solo set (none in the game's data: the
-// Arena's review, #284, tries it on the players' characters), the share of
-// a Kleryk form's Samotność, Leczenie razi and Ciosy leczą that works
-// against players too, and with duel.summonHp or duel.summonPower (none in
-// the game's data either) the share of a summon's HP or blows in a duel
-// (combat.js).
+// guild wars' battles. duel.solo: the share of a Kleryk form's Samotność,
+// Leczenie razi and Ciosy leczą that works against players too (a quarter,
+// 1709 A); duel.summonHp and duel.summonPower: the share of a summon's HP
+// or blows and poison in a duel, duel.summonStages: for the summoners of
+// the forms up to that stage (blows and poison at 70% for stages 1–3,
+// 1711 A; combat.js).
 /**
  * @param {Content} content
- * @returns {{ healFade: { from: number, perMove: number } | null, reflectCap: number | null, solo?: number, summonHp?: number, summonPower?: number }}
+ * @returns {{ healFade: { from: number, perMove: number } | null, reflectCap: number | null, solo?: number, summonHp?: number, summonPower?: number, summonStages?: number }}
  */
 export function duelRules(content) {
   const { duel } = arenaRules(content);
@@ -127,6 +127,7 @@ export function duelRules(content) {
     ...(duel.solo ? { solo: duel.solo } : {}),
     ...(duel.summonHp ? { summonHp: duel.summonHp } : {}),
     ...(duel.summonPower ? { summonPower: duel.summonPower } : {}),
+    ...(duel.summonStages ? { summonStages: duel.summonStages } : {}),
   };
 }
 
@@ -370,8 +371,29 @@ export function arenaSeason(now, content) {
   return { index: year * 12 + month - 1, endsAt };
 }
 
+// The duels' season around `now` (1708 A, 12.12.2026): from a month's first
+// Monday to the next month's (Polish time), numbered as arenaSeason, by the
+// month of its first Monday. So a season is whole weeks, and a new one
+// starts together with a new week's table: since every rating goes back to
+// the start at once (season.share 1), a season begun in the middle of a
+// week would leave that week's table ranked by the few fights after it.
+// The Karty and the Arena drużynowa keep arenaSeason.
+/**
+ * @param {number} now
+ * @param {Content} content
+ * @returns {{ index: number, endsAt: number }}
+ */
+export function duelSeason(now, content) {
+  const [year, month] = arenaWeek(now, content).key.split('-').map(Number);
+  let endsAt = arenaWeek(now, content).endsAt;
+  while (Number(arenaWeek(endsAt, content).key.split('-')[1]) === month) endsAt = arenaWeek(endsAt, content).endsAt;
+  return { index: year * 12 + month - 1, endsAt };
+}
+
 // The share of the way back to rating.start a rating keeps after `months`
-// new seasons: each moves it season.share of the way (762 A: halfway).
+// new seasons: each moves it season.share of the way (762 A: halfway; the
+// duels since 1708 A, 12.12.2026, the whole way, so each of their seasons
+// starts from rating.start; the Arena drużynowa keeps its own share).
 /**
  * @param {number} months
  * @param {Content} content
@@ -413,14 +435,19 @@ export const exploringHourGold = (level, content) => explorationGold(level, cont
 // za pierwsze co najmniej legendarny”.
 /** @typedef {{ upTo?: number, systemPoints: number, goldHours: number, item?: string }} Tier A tier of the week's rewards. */
 /** @typedef {{ systemPoints: number, gold: number, itemRarity: string | null }} PlaceReward A place's reward for a character. */
+// A place in a league (`league`, 1 for League I; 1707 B, 12.12.2026) brings
+// that league's share of the Punkty Systemu (leagues.systemPointShares),
+// rounded; the gold and the item as in League I. Without a league (the
+// weeks before the leagues, the Karty, the Arena drużynowa) the whole.
 /**
  * @param {Tier} tier
  * @param {number} level
  * @param {Content} content
+ * @param {number | null} [league]
  * @returns {PlaceReward}
  */
-const tierReward = (tier, level, content) => ({
-  systemPoints: tier.systemPoints,
+const tierReward = (tier, level, content, league = null) => ({
+  systemPoints: league ? Math.round(tier.systemPoints * (arenaRules(content).leagues.systemPointShares[league - 1] ?? 1)) : tier.systemPoints,
   gold: Math.round(tier.goldHours * exploringHourGold(level, content)),
   itemRarity: tier.item ?? null,
 });
@@ -429,28 +456,78 @@ const tierReward = (tier, level, content) => ({
  * @param {number} place
  * @param {number} level
  * @param {Content} content
+ * @param {number | null} [league]
  * @returns {PlaceReward | null}
  */
-export function arenaReward(place, level, content) {
+export function arenaReward(place, level, content, league = null) {
   /** @type {Tier | undefined} */
   const tier = arenaRules(content).rewards.find((/** @type {Tier} */ one) => one.upTo === undefined || place <= one.upTo);
-  return tier ? tierReward(tier, level, content) : null;
+  return tier ? tierReward(tier, level, content, league) : null;
 }
 
 // The tiers of the rewards with the places each covers ({ from, to }; `to`
-// null for the rest of the table), for a character of `level`.
+// null for the rest of the table), for a character of `level`, in
+// `league` (1707 B) or without one.
 /**
  * @param {number} level
  * @param {Content} content
+ * @param {number | null} [league]
  * @returns {({ from: number, to: number | null } & PlaceReward)[]}
  */
-export function arenaRewardTiers(level, content) {
+export function arenaRewardTiers(level, content, league = null) {
   let from = 1;
   return arenaRules(content).rewards.map((/** @type {Tier} */ tier) => {
     const places = { from, to: tier.upTo ?? null };
     from = (tier.upTo ?? from) + 1;
-    return { ...places, ...tierReward(tier, level, content) };
+    return { ...places, ...tierReward(tier, level, content, league) };
   });
+}
+
+// The leagues of a week's table (1707 B, 12.12.2026; the author's choice of
+// the Arena review): its characters by level, the highest first (at equal
+// level the older character, of the lower id), split into parts as even as
+// can be, the first ones a character larger, League I the highest levels.
+// As many leagues as leagues.systemPointShares names, fewer on a small
+// table, so that each holds leagues.minSize characters at least (one
+// league however small). In a league the places go by rating, at equal
+// rating the older character first, as the one table's did. Gives each
+// character's league (1 for League I) and place in it, by its id.
+/**
+ * @param {{ id: number, level: number, rating: number }[]} rows
+ * @param {Content} content
+ * @returns {Map<number, { league: number, place: number }>}
+ */
+export function weekLeagues(rows, content) {
+  const { minSize, systemPointShares } = arenaRules(content).leagues;
+  const count = Math.max(1, Math.min(systemPointShares.length, Math.floor(rows.length / minSize)));
+  const byLevel = [...rows].sort((a, b) => b.level - a.level || a.id - b.id);
+  /** @type {Map<number, { league: number, place: number }>} */
+  const leagues = new Map();
+  let from = 0;
+  for (let league = 1; league <= count; league += 1) {
+    const size = Math.floor(rows.length / count) + (league <= rows.length % count ? 1 : 0);
+    byLevel
+      .slice(from, from + size)
+      .sort((a, b) => b.rating - a.rating || a.id - b.id)
+      .forEach((one, index) => leagues.set(one.id, { league, place: index + 1 }));
+    from += size;
+  }
+  return leagues;
+}
+
+// The league a character of `level` not yet on the week's table (`rows`,
+// its `leagues` by weekLeagues) would play in: that of the first character
+// there, by level from the highest, whose level is not above its own, or
+// the last league when every level there is above it.
+/**
+ * @param {{ id: number, level: number }[]} rows
+ * @param {Map<number, { league: number, place: number }>} leagues
+ * @param {number} level
+ * @returns {number}
+ */
+export function leagueOfLevel(rows, leagues, level) {
+  const below = [...rows].sort((a, b) => b.level - a.level || a.id - b.id).find((one) => one.level <= level);
+  return below ? (leagues.get(below.id)?.league ?? 1) : Math.max(1, ...[...leagues.values()].map((one) => one.league));
 }
 
 // The item of a podium place's reward: one of the character's class (its

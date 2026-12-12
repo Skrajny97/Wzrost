@@ -6,7 +6,7 @@
 import { playerCombatant } from './combatant.js';
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
-import { gearKey, statWeightsOf } from './gear.js';
+import { gearKey } from './gear.js';
 import { armorPierce, armorPierceShare, cappedChance, reduction, spellPower } from './formulas.js';
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
@@ -18,7 +18,8 @@ import { computeStats, statMagicResist } from './stats.js';
 /** @typedef {Record<string, any>} Item An item, as items.js makes it. */
 /**
  * @typedef {{ damageMin: number, damageMax: number, damage: number, reduction: number, dodge: number, crit: number, effectResist: number,
- *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, skillPower: number, potions: number, magicResist: number, armorPierce: number }} CombatValues
+ *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, skillPower: number, potions: number, magicResist: number, armorPierce: number,
+ *   spell: number }} CombatValues
  */
 /** @typedef {'damage' | 'skillPower' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
 /** @typedef {ValueKey | 'resist' | 'resources' | 'professionXp'} ShareKey */
@@ -61,27 +62,41 @@ export function combatValues(character, equipped, content) {
     // The Odporność na magię (#193) as the share of magic damage it takes
     // away.
     magicResist: reduction(unit.magicResist, level, balance),
+    // How many times harder its weapon's blows strike in a fight: the
+    // spells' power of a magic weapon (spellPower, 1689 A), 1 for another,
+    // for the Moc (1712 A).
+    spell: weaponSpell(unit, balance),
   };
 }
+
+// How many times harder a unit's weapon blows strike: a magic weapon's are
+// spells (spellPower in formulas.js), the others strike as they are.
+/**
+ * @param {{ weapon?: { category?: string }, isPlayer?: boolean, companion?: boolean }} unit
+ * @param {Content['balance']} balance
+ */
+export const weaponSpell = (unit, balance) => (unit.weapon?.category === 'magical' ? spellPower(unit, balance) : 1);
 
 // Moc, the simplified mode's one number (1690 A, 1691, 1692 B, 1698 A; the
 // author, 12.12.2026: „Moze zastąpić wtedy widok statystyk widokiem "Mocy
 // przedmiotu" albo czegoś takiego co będzie jakoś tam obliczane”): how
 // strong the character is in a fight, from its combat values. The attack:
 // the average blow with its crits, how often it moves and the strength of
-// its form's skills. The toughness: its HP against the share of damage it
-// takes past the armour, the magic resistance (half the blows each) and the
-// dodge. Moc is their geometric mean, so twice the attack adds as much as
-// twice the toughness. The same for a companion (companionPower in
-// companions.js), from its own numbers.
+// its form's skills, a magic weapon's spells as much harder as they strike
+// in a fight (`spell`, 1712 A). The toughness: its HP against the share of
+// damage it takes, half the blows past the armour and the dodge, half past
+// the magic resistance, which no dodge escapes (1712 A: „unik zmniejsza w
+// Mocy tylko ciosy bronią”). Moc is their geometric mean, so twice the
+// attack adds as much as twice the toughness. The same for a companion
+// (companionPower in companions.js), from its own numbers.
 /**
- * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'>} values
+ * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { spell?: number }} values
  * @param {Content} content
  * @returns {number}
  */
 export function powerOf(values, content) {
-  const attack = values.damage * (1 + values.crit * (content.balance.combat.critMultiplier - 1)) * values.speed * values.skillPower;
-  const taken = Math.max(0.05, ((1 - values.reduction + (1 - values.magicResist)) / 2) * (1 - values.dodge));
+  const attack = values.damage * (1 + values.crit * (content.balance.combat.critMultiplier - 1)) * values.speed * values.skillPower * (values.spell ?? 1);
+  const taken = Math.max(0.05, 0.5 * (1 - values.reduction) * (1 - values.dodge) + 0.5 * (1 - values.magicResist));
   return Math.round(Math.sqrt((attack * values.maxHp) / taken));
 }
 
@@ -92,8 +107,8 @@ export function powerOf(values, content) {
 // elite in 100; from the attributes the class develops alone (1691 A), of
 // 82 and 88: every attribute does something in a fight for every class
 // (the Zręczność of a Wojownik gives it speed and dodge, its Intelekt
-// resistance to magic). The verdict of the normal mode still counts the
-// class's attributes alone (bareItem).
+// resistance to magic). The normal mode's verdict counts them so too
+// (fightVerdict, 1713 A).
 /**
  * @param {Item[]} equipped
  * @param {Content} content
@@ -370,6 +385,9 @@ const shown = {
   crit: percent,
   effectResist: percent,
   speed: (value) => Math.round(value * 100) / 100,
+  // The strength of the form's skills (its evolution's stat, 986 B), in
+  // per cent as the stats screen shows it.
+  skillPower: percent,
   mana: Math.round,
   regen: (value) => Math.round(value * 100) / 100,
   recovery: percent,
@@ -396,110 +414,62 @@ export function valueChanges(now, after) {
   return { changes, verdict: up && down ? 'mixed' : up ? 'better' : down ? 'worse' : 'same' };
 }
 
-// The verdict follows the class's proposed spread of points (autoPoints,
-// the path of "Rozdaj według klasy"; a player's note, the author
-// 12.11.2026: "celna uwaga"). An item's attributes count by their sum
-// weighted by the path (pathScore), so two items compare by the weighted
-// average of their main attributes and an attribute the class puts no
-// points into (the Mądrość of a Wojownik) counts for nothing. Damage, armor
-// and magic resistance count by the combat values they change, the attributes
-// left out of those (bareItem). A stat the class's evolution counts as
-// another (`as`) weighs as that one (statWeightsOf): the Nekromanta's
-// Zręczność as its Intelekt.
+// The normal mode's verdict on an item (1713 A; the author accepted
+// „strzałka liczy wszystkie atrybuty”, 12.12.2026): every attribute counts
+// by what it gives in a fight, as the Moc counts it (1698 A), so the
+// Zręczność of a Wojownik by its speed and dodge and the Intelekt of a
+// Wojownik by its resistance to magic. The values it weighs are the Moc's
+// (powerOf), rounded as the game shows them: "better" when some go up and
+// none down, "worse" when some go down and none up, "mixed" (▲▼) for both,
+// "same" for none. So the two modes never disagree: an item the normal mode
+// calls better never lowers the Moc, and one it calls worse never raises it.
+// On the trial fights of 1698 the attributes the class develops alone told
+// the winner of 82 duels in 100, all the attributes of 92.
+/** @type {(keyof CombatValues)[]} */
+const FIGHT = ['damage', 'crit', 'speed', 'skillPower', 'spell', 'reduction', 'magicResist', 'dodge', 'maxHp'];
 
 /**
- * @param {string} classId
- * @param {Content} content
- * @returns {Record<string, number>}
+ * @param {CombatValues} now The combat values before (combatValues).
+ * @param {CombatValues} after The combat values after.
  */
-const pathWeights = (classId, content) => statWeightsOf(classId, content);
-
-// An item for the verdict: its numbers final (its upgrade, stars and gem in them),
-// without its attributes, and with `pathScore`, their sum weighted by the
-// class's path.
-/**
- * @param {Item} item
- * @param {string} classId
- * @param {Content} content
- * @returns {Item}
- */
-export function bareItem(item, classId, content) {
-  const weights = pathWeights(classId, content);
-  const final = upgradedItem(item, content);
-  let pathScore = 0;
-  // Whether a property stays: anything but an attribute, which goes to the score.
-  /** @param {{ stat?: string, value?: number }} property */
-  const stays = (property) => {
-    if (!property.stat || !content.statIds.includes(property.stat)) return true;
-    pathScore += (weights[property.stat] ?? 0) * (property.value ?? 0);
-    return false;
-  };
-  const implicit = final.implicit && stays(final.implicit) ? final.implicit : null;
-  const imbue = final.imbue && stays(final.imbue) ? final.imbue : null;
-  const affixes = final.affixes.filter(stays);
-  return { ...final, upgrade: 0, stars: 0, gem: null, implicit, imbue, affixes, pathScore };
-}
-
-// The gear for the verdict (bareItem), for the character's class.
-/**
- * @param {Character} character
- * @param {Item[]} equipped
- * @param {Content} content
- * @returns {Item[]}
- */
-export const pathGear = (character, equipped, content) => equipped.map((item) => bareItem(item, gearKey(character.classId, character.evolution, content), content));
-
-/** @param {Item[]} items */
-const scoreOf = (items) => items.reduce((sum, item) => sum + item.pathScore, 0);
-
-// The verdict from the change in the path's score and the changes in the
-// combat values without the attributes: "better" when something goes up and
-// nothing down, "worse" the other way, "mixed" for both, "same" for none.
-/**
- * @param {number} score
- * @param {Record<string, number>} changes
- */
-function verdictOf(score, changes) {
-  const values = Object.values(changes);
-  const up = score > 0 || values.some((change) => change > 0);
-  const down = score < 0 || values.some((change) => change < 0);
+export function fightVerdict(now, after) {
+  let up = false;
+  let down = false;
+  for (const key of FIGHT) {
+    const round = shown[key] ?? ((/** @type {number} */ value) => value);
+    const change = Math.round((round(after[key]) - round(now[key])) * 100) / 100;
+    if (change > 0) up = true;
+    if (change < 0) down = true;
+  }
   return up && down ? 'mixed' : up ? 'better' : down ? 'worse' : 'same';
 }
 
-// The verdict on the gear `after` in place of `before`, along the class's
-// path.
+// The verdict on the gear `after` in place of `before`.
 /**
  * @param {Character} character
  * @param {Item[]} before
  * @param {Item[]} after
  * @param {Content} content
  */
-export function gearVerdict(character, before, after, content) {
-  const was = pathGear(character, before, content);
-  const will = pathGear(character, after, content);
-  return verdictOf(scoreOf(will) - scoreOf(was), valueChanges(combatValues(character, was, content), combatValues(character, will, content)).changes);
-}
+export const gearVerdict = (character, before, after, content) => fightVerdict(combatValues(character, before, content), combatValues(character, after, content));
 
-// The verdict on putting `item` on in place of what its slot holds, along
-// the class's path. `pathWorn` and `pathNow`: the worn gear for the verdict
-// (pathGear) and its values, counted once for a whole bag.
+// The verdict on putting `item` on in place of what its slot holds. `worn`
+// and `now`: the worn gear and its values, counted once for a whole bag.
 /**
  * @param {Character} character
  * @param {Item} item
  * @param {Content} content
- * @param {Item[]} pathWorn
- * @param {CombatValues} [pathNow]
+ * @param {Item[]} worn
+ * @param {CombatValues} [now]
  */
-export function equipVerdict(character, item, content, pathWorn, pathNow = combatValues(character, pathWorn, content)) {
-  const others = pathWorn.filter((candidate) => candidate.slot !== item.slot);
-  const leaving = scoreOf(pathWorn.filter((candidate) => candidate.slot === item.slot));
-  const coming = bareItem(item, gearKey(character.classId, character.evolution, content), content);
-  return verdictOf(coming.pathScore - leaving, valueChanges(pathNow, combatValues(character, [...others, coming], content)).changes);
+export function equipVerdict(character, item, content, worn, now = combatValues(character, worn, content)) {
+  const others = worn.filter((candidate) => candidate.slot !== item.slot);
+  return fightVerdict(now, combatValues(character, [...others, item], content));
 }
 
 // What putting an item on changes, in place of what its slot holds: every
-// combat value as the game shows it, and the verdict for the class's path
-// (equipVerdict). `now`: the values as worn, when they are counted already.
+// combat value as the game shows it, and the verdict on the whole
+// (fightVerdict). `now`: the values as worn, when they are counted already.
 /**
  * @param {Character} character
  * @param {Item[]} equipped
@@ -509,8 +479,8 @@ export function equipVerdict(character, item, content, pathWorn, pathNow = comba
  */
 export function equipChange(character, equipped, item, content, now = combatValues(character, equipped, content)) {
   const worn = equipped.filter((candidate) => candidate.slot !== item.slot);
-  const { changes } = valueChanges(now, combatValues(character, [...worn, item], content));
-  return { changes, verdict: equipVerdict(character, item, content, pathGear(character, equipped, content)) };
+  const after = combatValues(character, [...worn, item], content);
+  return { changes: valueChanges(now, after).changes, verdict: fightVerdict(now, after) };
 }
 
 // "Bez ulepszeń" on a bag item's card (a player, 24.11.2026: „fajne też

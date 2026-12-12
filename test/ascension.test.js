@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import {
-  bareItem,
+  powerGear,
   createRng,
   generateItem,
   itemLines,
@@ -182,9 +182,9 @@ describe('the stars in the engine', () => {
     assert.equal(itemView(sword({ upgrade: 9 }), content).enchant.stars, false);
   });
 
-  test('the verdict on wearing it counts its stars once', () => {
+  test('the Moc counts its stars once', () => {
     const item = sword({ stars: 3 });
-    const bare = bareItem(item, 'warrior', content);
+    const [bare] = powerGear([item], content);
     assert.deepEqual([bare.upgrade, bare.stars], [0, 0]);
     assert.deepEqual(bare.damage, upgradedItem(item, content).damage);
     assert.deepEqual(upgradedItem(bare, content).damage, bare.damage);

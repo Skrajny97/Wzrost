@@ -204,9 +204,9 @@ describe('companions in the engine', () => {
       [verdicts[11], verdicts[12]],
     );
     assert.deepEqual(companionVerdicts(wearing, [], owner, content), {});
-    // With the attributes it counts, for the line under it.
-    const { path } = companionPreview(wearing, owner, { item: strong }, content);
-    assert.ok(path.length > 0 && path.every((id) => content.statIds.includes(id)), JSON.stringify(path));
+    // Every attribute counts by what it gives in a fight (1713 A), so no
+    // list of the class's attributes goes with the verdict any more.
+    assert.equal('path' in companionPreview(wearing, owner, { item: strong }, content), false);
   });
 
   test('one told to stay in the Kwatery goes on no exploration, nor does any while the character is in a Drużyna', () => {

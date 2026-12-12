@@ -140,10 +140,9 @@ import {
   combatValues,
   compareWithoutUpgrades,
   equipChange,
-  bareItem,
   equipVerdict,
   gearVerdict,
-  pathGear,
+  gearPower,
   itemLines,
   THREAT_LEVELS,
   unlockedFeatures,
@@ -1916,35 +1915,52 @@ describe('item comparisons', () => {
     assert.equal(equipChange(character, worn.filter((item) => item !== mail), mail, content).verdict, 'better');
   });
 
-  test("the verdict follows the class's path of points: other attributes count for nothing, the path's by their weighted average (a player's note, 12.11.2026)", () => {
+  test('the verdict counts every attribute by what it gives in a fight, as the Moc does (1713 A)', () => {
     const warrior = newCharacter('warrior');
     const worn = kit('warrior');
     const ring = { base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] };
     const bare = worn.filter((item) => item.slot !== 'ring');
-    // Mądrość is off a Wojownik's path: more mana, but no better.
+    const verdictOf = (character, stat, gear) => equipVerdict(character, { ...ring, affixes: [{ kind: 'prefix', stat, value: 30 }] }, content, gear);
+    // A Wojownik's Zręczność gives it speed and dodge, its Intelekt and Wola
+    // resistance to magic, its Percepcja crits: all better now.
+    for (const stat of ['strength', 'dexterity', 'vitality', 'endurance', 'intellect', 'perception', 'will']) assert.equal(verdictOf(warrior, stat, bare), 'better', stat);
+    // Mądrość gives it mana alone, which the Moc does not count.
     const wise = equipChange(warrior, bare, { ...ring, affixes: [{ kind: 'prefix', stat: 'wisdom', value: 30 }] }, content);
     assert.ok(wise.changes.mana > 0);
     assert.equal(wise.verdict, 'same');
     // For a Mag, Intelekt is the main attribute.
     const mage = newCharacter('mage');
-    const clever = { ...ring, affixes: [{ kind: 'prefix', stat: 'intellect', value: 30 }] };
-    assert.equal(equipVerdict(mage, clever, content, pathGear(mage, kit('mage').filter((item) => item.slot !== 'ring'), content)), 'better');
-    assert.equal(equipVerdict(warrior, clever, content, pathGear(warrior, bare, content)), 'same');
-    // Siła (weight 3) against Witalność (weight 2): +10 Siły beats +12
-    // Witalności by the weighted average, so no trade-off any more.
+    assert.equal(verdictOf(mage, 'intellect', kit('mage').filter((item) => item.slot !== 'ring')), 'better');
+    // Siła against Witalność: more damage, less HP, a trade-off both ways.
     const strong = { ...ring, affixes: [{ kind: 'prefix', stat: 'strength', value: 10 }] };
     const hardy = { ...ring, affixes: [{ kind: 'prefix', stat: 'vitality', value: 12 }] };
-    assert.equal(gearVerdict(warrior, [...bare, hardy], [...bare, strong], content), 'better');
-    assert.equal(gearVerdict(warrior, [...bare, strong], [...bare, hardy], content), 'worse');
+    assert.equal(gearVerdict(warrior, [...bare, hardy], [...bare, strong], content), 'mixed');
+    assert.equal(gearVerdict(warrior, [...bare, strong], [...bare, hardy], content), 'mixed');
     // Damage, armour and resistances count by the combat values they change.
     const sword = worn.find((item) => item.slot === 'weapon');
     assert.equal(equipChange(warrior, worn, { ...sword, damage: { min: sword.damage.min + 5, max: sword.damage.max + 5 } }, content).verdict, 'better');
-    // An item for the verdict: no attributes, their weighted sum apart, the
-    // rest as it was, upgrades already counted.
-    const seen = bareItem({ ...strong, affixes: [...strong.affixes, { kind: 'suffix', stat: 'wisdom', value: 9 }, { kind: 'suffix', stat: 'resist.fire', value: 5 }] }, 'warrior', content);
-    assert.equal(seen.pathScore, content.classesById.warrior.autoPoints.strength * 10);
-    assert.deepEqual(seen.affixes, [{ kind: 'suffix', stat: 'resist.fire', value: 5 }]);
-    assert.equal(seen.upgrade, 0);
+  });
+
+  test('the normal mode never calls better an item that lowers the Moc, nor worse one that raises it (1713 A)', () => {
+    const bases = { warrior: ['sword', 'chainmail', 'helmet', 'ring', 'amulet'], mage: ['staff', 'robe', 'hood', 'ring'], shadow: ['dagger', 'tunic', 'ring', 'boots'] };
+    const rarities = ['common', 'rare', 'unique', 'epic', 'legendary'];
+    const seen = new Set();
+    for (const [classId, ids] of Object.entries(bases)) {
+      for (const level of [5, 60]) {
+        const character = newCharacter(classId, { level, classLevel: level });
+        const rng = createRng(`agree-${classId}-${level}`);
+        const worn = ids.map((baseId, i) => generateItem({ baseId, level: level - 3, rarityId: rarities[i % 3] }, rng, content));
+        for (let k = 0; k < 40; k++) {
+          const item = generateItem({ baseId: ids[k % ids.length], level: level - 6 + (k % 7), rarityId: rarities[k % 5] }, rng, content);
+          const { verdict } = equipChange(character, worn, item, content);
+          const change = gearPower(character, [...worn.filter((one) => one.slot !== item.slot), item], content) - gearPower(character, worn, content);
+          seen.add(verdict);
+          if (verdict === 'better') assert.ok(change >= 0, `${classId} ${level}: better, Moc ${change}`);
+          if (verdict === 'worse') assert.ok(change <= 0, `${classId} ${level}: worse, Moc ${change}`);
+        }
+      }
+    }
+    assert.deepEqual([...seen].sort(), ['better', 'mixed', 'same', 'worse']);
   });
 
   test('a resistance counts as a change in combat: the Odporność na magię (#193)', () => {
