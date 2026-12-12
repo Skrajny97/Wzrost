@@ -2735,6 +2735,11 @@
       "id": "0.7.28",
       "title": "Wersja 0.7.28",
       "body": "- Wzmocnienia dziewięciu form magicznych z wersji 0.7.26 są cofnięte. Słabsze są znowu: Deszcz meteorów Arcymaga Żywiołów, Kataklizm Awatara Żywiołów, Żywiołak Stwórcy Żywiołów, Lodowa wieczność Lodowego Boga, Początek świata Demiurga, Wielki mróz Wcielenia Zimy i Pomór Cesarza Nawii. Dotyk śmierci Licza i Lodowa nawałnica Lodowego Króla mają 90% siły sprzed wersji 0.7.26, bo ich formy osłabiła już wersja 0.7.27.\n- Te wzmocnienia wyrównywały formy tylko w symulacji pojedynków. W prawdziwych walkach na Arenie formy magiczne, takie jak Licz i Lodowy Król, wygrywają częściej, niż pokazywała symulacja, więc balans form opiera się teraz na prawdziwych walkach.\n- Postrachy Krainy mają od 2% mniej do 3% więcej Życia, więc padają w tym samym tempie co dotąd.\n- Umiejętności działają wszędzie, więc te formy są słabsze także na wyprawach, w Wieżach i w Labiryncie."
+    },
+    {
+      "id": "0.7.29",
+      "title": "Wersja 0.7.29",
+      "body": "- W Ustawieniach, pod wyborem języka, jest nowy przełącznik: Tryb uproszczony. Jest dla tych, którzy wolą grać wygodnie, bez liczenia statystyk. Domyślnie jest wyłączony.\n- W trybie uproszczonym zamiast list liczb gra pokazuje Moc: jedną liczbę, która mówi, jak silna jest postać i ile daje jej każdy przedmiot. Przy przedmiocie jest ▲, gdy podniesie Moc postaci, albo ▼, gdy ją obniży. Wszystkie liczby nadal są pod „Szczegóły”.\n- Wolne punkty statystyk rozdają się wtedy same według klasy, zaraz po zdobyciu poziomu. Po wyłączeniu trybu zostają tam, gdzie poszły.\n- Moc pokazują też towarzysze, Targowisko, Wędrowny handlarz, Skrzynia Gildii i Przechowalnia, a karta przedmiotu z plecaka mówi, czy przyda się Twoim towarzyszom."
     }
   ]
 }
