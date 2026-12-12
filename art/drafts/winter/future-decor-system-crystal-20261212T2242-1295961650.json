@@ -1,0 +1,14 @@
+{
+  "id": "future-decor-system-crystal",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "in the look of a high-tech camp of the future, made of grey and white steel, glass and glowing cyan neon, a floating crystal of the System: a tall cyan-blue hexagonal crystal hovering above a small round dark steel pedestal with glowing cyan circuit lines and a thin holographic ring, a soft cyan glow around the crystal, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background",
+  "style": "art/references/camp-future/style-76.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0238817000319163
+  },
+  "images": 1
+}

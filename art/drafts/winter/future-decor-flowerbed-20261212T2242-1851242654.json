@@ -1,0 +1,14 @@
+{
+  "id": "future-decor-flowerbed",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "in the look of a high-tech camp of the future, made of grey and white steel, glass and glowing cyan neon, a small round flower bed in a low steel planter ring with a thin glowing cyan rim, full of red poppies, blue cornflowers, white daisies and yellow buttercups, seen from above at a three-quarter angle, game sprite, the object alone, no grass around it, no background",
+  "style": "art/references/camp-future/style-76.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024067869680616593
+  },
+  "images": 1
+}

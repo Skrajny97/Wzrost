@@ -1,0 +1,14 @@
+{
+  "id": "future-decor-scarecrow",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "in the look of a high-tech camp of the future, made of grey and white steel, glass and glowing cyan neon, a robot scarecrow: a small white robot fixed on a steel pole with its arms stretched out, wearing a worn wide straw hat and an old patched coat, with one glowing cyan eye, seen from the front, game sprite, the object alone, no ground, no background",
+  "style": "art/references/camp-future/style-76.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023970187662336565
+  },
+  "images": 1
+}

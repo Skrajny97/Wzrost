@@ -1,0 +1,14 @@
+{
+  "id": "future-decor-idol",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "in the look of a high-tech camp of the future, made of grey and white steel, glass and glowing cyan neon, a Swiatowid pillar of the future: a tall square dark steel pillar with four glowing cyan holographic faces looking in four directions at its top, under one round steel cap, glowing circuit lines on the pillar below them, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background",
+  "style": "art/references/camp-future/style-76.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02488467424329122
+  },
+  "images": 1
+}
