@@ -290,7 +290,7 @@ describe("the Arena's rules", () => {
     }
   });
 
-  test('with equal gear every form wins 30–70% of its duels against the other classes (1495 A); from level 200 the Łucznik\'s forms up to 90% and the others from 25% (0.6.95)', () => {
+  test('with equal gear every form wins 25–75% of its duels against the other classes (1495 A, 0.7.27); from level 200 every form from 15%, the Łucznik\'s forms and those that fight with weapons up to 90% and the others up to 70% (0.6.95, 0.7.27)', () => {
     // The forms evened out by their skills (1495 A, tools/pvp-arena-sim.mjs
     // --paths all), which work alike everywhere. The classes before their
     // first evolution (class level 50) are not evened out yet.
@@ -315,10 +315,22 @@ describe("the Arena's rules", () => {
     // Mściciel Niebios wins 27% at 300 and the Licz 29.5% at 200 (its skills
     // ×0.9, 1632 C). So from the 200th level the Łucznik's forms may win up
     // to 90% and the others from 25%.
+    // Since 0.7.27 the forms that fight with weapons (WEAPON) strike ×1.1
+    // and six magic forms ×0.9 (the author, 12.12.2026: „trzeba jeszcze
+    // trochę przesunąć balans na rzecz obrażeń fizycznych”). The real duels
+    // since 0.6.74 show the model overrating the weapon forms and
+    // underrating the magic ones (tools/arena-census.mjs: the Mistrz Łuku
+    // won 41% of 44 duels where the model gives it 98%, the Licz 68% of 68
+    // where it gives it 41%). Here the Czempion Areny wins 72.6% at 100,
+    // the Czempion Bogów 81.3% at 500, the Licz 17.3% at 200 and the
+    // Wcielenie Zimy 21.2% at 500. So below the 200th level the band is
+    // 25–75%, and from it every form wins at least 15% and the weapon forms
+    // up to 90%, as the Łucznik's.
+    const WEAPON = new Set(['arena-champion', 'bastion', 'horde-slayer', 'arena-legend', 'colossus', 'ravager', 'immortal', 'titan', 'unstoppable', 'gods-champion', 'world-shield', 'marksman', 'bow-master', 'celestial-archer', 'star-lord', 'master-hunter', 'wild-lord', 'beast-lord', 'hunt-god', 'kingslayer', 'godslayer', 'soul-reaper', 'soul-lord', 'phantom', 'shadow-lord', 'dark-prince', 'dark-king']);
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
       for (const [form, share] of Object.entries(paths)) {
-        const [least, most] = level < 200 ? [0.3, 0.7] : content.evolutionsById[form].classId === 'archer' ? [0.3, 0.9] : [0.25, 0.7];
+        const [least, most] = level < 200 ? [0.25, 0.75] : content.evolutionsById[form].classId === 'archer' || WEAPON.has(form) ? [0.15, 0.9] : [0.15, 0.7];
         assert.ok(share >= least && share <= most, `level ${level}: ${form} wins ${share}`);
       }
     }
@@ -329,11 +341,14 @@ describe("the Arena's rules", () => {
     // class's main path against each other's, attacking and defending.
     // Since 0.6.95 a Łucznik of level 500 one rarity lower beats more of the
     // others: the better gear wins 68.5% there instead of 70%+.
+    // Since 0.7.27 the forms that fight with weapons strike ×1.1 and six
+    // magic forms ×0.9: at level 300 the better gear wins 74.25% (76%
+    // before), so the least there is 70%, as at 400.
     for (const [level, least] of [
       [50, 0.9],
       [100, 0.85],
       [200, 0.85],
-      [300, 0.75],
+      [300, 0.7],
       [400, 0.7],
       [500, 0.65],
     ]) {
