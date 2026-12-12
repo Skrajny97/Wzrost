@@ -4,7 +4,7 @@
 
 import { coreEffects } from './core.js';
 import { evolutionOf, perClassLevelOf } from './evolutions.js';
-import { budget, cappedChance, damageScale, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
+import { budget, cappedChance, creatureMagicResist, damageScale, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
 import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
 import { upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
@@ -619,9 +619,8 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
     const attack = shape.attack ?? monster.attack;
     return { name: shape.name, weapon: weaponOf(attack), damageScale: damageScale(stat(attack.scaling), level, balance) };
   });
-  // Its Odporność na magię (#193): base and perLevel a level more than the
-  // first (monsters.json magicResist).
-  const magicResist = monster.magicResist ? Math.round(monster.magicResist.base + monster.magicResist.perLevel * (level - 1)) : 0;
+  // Its Odporność na magię (#193, 1689 A; formulas.js).
+  const magicResist = creatureMagicResist(monster, level, balance);
   const rawHp = balance.monsters.hpBase + balance.character.hpPerVitality * stat('vitality') + balance.monsters.hpPerLevel * level;
   const hpMax = Math.max(
     1,

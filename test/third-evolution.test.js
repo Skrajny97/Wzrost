@@ -895,7 +895,12 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // Łucznik's forms may win up to 90%. Since 0.7.23 (1686 A) the spells
     // pierce 70% of the Odporność na magię and the Gniew Peruna is back at
     // its numbers from before 0.6.95: the Mistrz Łuku wins 77.6% here, the
-    // Wybraniec Peruna 75.0% (85.4% with the pierce alone).
+    // Wybraniec Peruna 75.0% (85.4% with the pierce alone). Since 0.7.26
+    // (1689 A) the spells pierce nothing and strike half as hard again, the
+    // Łucznik's blows pierce Pancerz by its whole dodge chance and nine
+    // forms' skills grew, the Licz's among them: the Mistrz Łuku wins 86.4%
+    // here, the Wybraniec Peruna 47.9%, the Licz the least with 26.3%, the
+    // duels take 35 moves and the judge ends 10.7% of them.
     const result = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);
     assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
     for (const [id, share] of Object.entries(result.paths)) {
@@ -924,7 +929,12 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // the Wybraniec Peruna won 92.5%, so the Gniew Peruna is back at its
     // numbers from before 0.6.95. Now the Wybraniec Peruna wins 83.1%, the
     // Mistrz Łuku 80.6%, the Władca Puszczy 57.5%, the Kolos the least with
-    // 25.9%, and the duels at 290 take 37 moves.
+    // 25.9%, and the duels at 290 take 37 moves. Since 0.7.26 (1689 A, the
+    // spells half as hard again instead of their pierce, the Łucznik's
+    // blows piercing more and nine forms' skills grown) the Mistrz Łuku
+    // wins 89.5%, the Legenda Areny 73.0%, the Władca Puszczy 72.5%, the
+    // Wybraniec Peruna 59.9%, the Licz the least with 26.9%, and the duels
+    // at 290 take 43 moves, the judge ending 19.7% of them.
     const levels = [210, 230, 250, 270, 290];
     const shares = {};
     for (const level of levels) {

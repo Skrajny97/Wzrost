@@ -156,8 +156,8 @@ function openExtra(character) {
             cap: percent(extra.armorPierce.cap),
           }),
         ),
-      // The spells' pierce of the Odporność na magię (1686 A, preview.js).
-      extra.spellPierce > 0 && row(t('Przebicie odporności na magię'), percent(extra.spellPierce), t('tyle Odporności na magię celu omijają Twoje czary')),
+      // Moc czarów (1689, preview.js): the magic strikes harder.
+      extra.spellPower > 1 && row(t('Moc czarów'), `+${formatDecimal((extra.spellPower - 1) * 100)}%`, t('o tyle mocniej biją Twoje czary i inne obrażenia magiczne')),
       row(t('Szybkość'), formatPrecise(extra.speed), t('im wyższa, tym częściej postać rusza się w walce ({stat})', { stat: agile }), fromCore(extra.speedCore)),
     ),
     group(

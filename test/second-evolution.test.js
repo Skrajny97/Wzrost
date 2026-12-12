@@ -641,7 +641,14 @@ describe('the second forms in fights', () => {
     // Niedźwiedź strike physically, so the pierce lifts the Arkanista's
     // Żywiołak and spells but not them. Every other pair stays as clearly
     // apart. So a pair not clearly apart on 200 explorations is measured
-    // again on 1000, by margins halved with the noise.
+    // again on 1000, by margins halved with the noise. Since the spells
+    // strike half as hard again instead of their pierce and the creatures'
+    // Odporność na magię grew as much (1689 A, 0.7.26) the Berserker's and
+    // the Barbarzyńca's numbers stay, the Arcymag and the Elementalista
+    // faint 17 times each and end with 0.742 and 0.737 (on 1000 the Arcymag
+    // faints 86 times against 99 and keeps 0.032 more), and the Druid
+    // faints 3 times and ends with 0.905 against the Arkanista's none and
+    // 0.859: 0.031 more by `kept`, clearly apart on 200 explorations.
     const CLOSE_RUNS = 1000;
     const kept = ({ faints, endHp, runs }) => endHp - faints / runs;
     const clearly = (/** @type {{ faints: number, endHp: number, runs: number }[]} */ [first, second]) => {
@@ -668,7 +675,8 @@ describe('the second forms in fights', () => {
     // 1686 A the firsts' weakest gain the most (the Skrytobójca keeps 0.644
     // instead of 0.630), and the close pairs count by their 1000
     // explorations: the seconds stand 0.323 apart (the Arcymag keeps 0.677),
-    // the firsts 0.318.
+    // the firsts 0.318. Since 1689 A (0.7.26) the seconds stand 0.339 apart
+    // (the Arcymag keeps 0.661), the firsts 0.342 (the Elementalista 0.629).
     const spread = (list) => Math.max(...list) - Math.min(...list);
     assert.ok(spread(pairs.map(([, second]) => kept(second))) <= spread(pairs.map(([first]) => kept(first))) + 0.02);
   });

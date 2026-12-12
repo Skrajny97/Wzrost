@@ -2720,6 +2720,11 @@
       "id": "0.7.25",
       "title": "Wersja 0.7.25",
       "body": "- Szklarnia w Warowni hoduje teraz pięć razy więcej ziół: każdy jej poziom daje na dobę tyle, ile 2,5 godziny zbierania w Systemowym Zagajniku, a nie pół godziny jak dotąd. Na 1. poziomie Szklarni to na przykład 15 Żywokostów na dobę zamiast 3."
+    },
+    {
+      "id": "0.7.26",
+      "title": "Wersja 0.7.26",
+      "body": "- Czary nie omijają już 70% Odporności na magię celu. Zamiast tego obrażenia magiczne Twojej postaci, towarzyszy, ech z Przymierza i przywołańców są o 50% większe: czary, ciosy z żywiołem i obrażenia rozłożone w czasie, takie jak Oparzenie. W Statystykach, w „Parametrach dodatkowych”, zamiast przebicia jest teraz „Moc czarów”.\n- Stwory mają za to więcej Odporności na magię, więc czary Twojej postaci biją stwory z jej poziomu prawie tak samo jak dotąd. Czary ranią słabiej niż dotąd stwory o wyższym poziomie niż Twoja postać, a mocniej stwory o niższym. Magia stworów rani Cię tak samo jak dotąd.\n- Ciosy Łucznika omijają teraz tyle Pancerza celu, ile wynosi cała jego szansa na unik, najwyżej 30%. Pozostałe klasy jak dotąd: trzy czwarte szansy na unik, najwyżej 22,5%.\n- O 10–55% mocniejsze są umiejętności dziewięciu form: Deszcz meteorów Arcymaga Żywiołów, Kataklizm Awatara Żywiołów, Żywiołak Stwórcy Żywiołów, Lodowa nawałnica Lodowego Króla, Lodowa wieczność Lodowego Boga, Początek świata Demiurga, Wielki mróz Wcielenia Zimy, Dotyk śmierci Licza i Pomór Cesarza Nawii.\n- Na Arenie Łucznik, a zwłaszcza Mistrz Łuku, wygrywa częściej, a klasy są bliżej siebie.\n- W Wieżach niektóre formy bijące głównie magią zajdą do 10% niżej, a wzmocnione formy do 7% wyżej.\n- Postrachy Krainy mają od 4% mniej do 2% więcej Życia, a Bestia Gildii oraz strażnicy Wyprawy Gildii i Podboju niecały 1% mniej, więc padają w tym samym tempie co dotąd."
     }
   ]
 }

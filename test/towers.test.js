@@ -218,7 +218,9 @@ describe('the endless Wieże: floors, strength and groups', () => {
     // 0.68 of them. With the armour parts' Odporność na magię about their
     // Pancerz and the spells' pierce (1686 A, 0.7.23) 51 of 60 against
     // 100%, 0.85 of the floors around: still the hardest floor of its
-    // window, the next 225 with 53. (The walls 256 and 259 of
+    // window, the next 225 with 53. With the spells half as hard again
+    // instead of their pierce (1689 A, 0.7.26) 52 of 60 against 100%, 0.87
+    // of the floors around, the next 225 with 54. (The walls 256 and 259 of
     // 1489 B, 8 and 6 of 60 then against some 72% around, came out no walls
     // after the resistances ×8 of 1497 A: 32 and 17 of 60 against 82% and
     // 80%, so they are the plain draws again, as are 37 more walls of that
@@ -631,7 +633,9 @@ describe('a realistic climb (1397 C)', () => {
   // Pancerz and the spells' pierce (1686 A, 11.12.2026; the floors stay as
   // they are, as in 1585 A) the climbs of 0.7.22 rise again, at 100 from 69
   // to 72, at 200 from 189 to 195 and at 300 from 264 to 281: the 100th
-  // within 50% and the 300th within 30%.
+  // within 50% and the 300th within 30%. With the spells half as hard
+  // again instead of their pierce and the creatures' Odporność na magię
+  // up as much (1689 A, 0.7.26) the climbs stay at 72, 195 and 281.
   test('the median climb at levels 100, 200 and 300 lands near curve C\'s floors 49, 153 and 225', () => {
     const median = (list) => {
       const sorted = [...list].sort((a, b) => a - b);

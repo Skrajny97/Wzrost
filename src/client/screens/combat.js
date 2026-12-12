@@ -296,19 +296,24 @@ function elementLine(label, kind, entries) {
 // show from the start, its weak points and its Odporność na magię (1074 A,
 // #193) once met: the share of more damage from an element, and the magic
 // resistance as the share less against the character's level (reduction in
-// formulas.js), whole; one that comes to 0% is left out.
+// formulas.js), whole; one that comes to 0% is left out. The characters'
+// spells hit spellPower times harder and the creatures hold as much more
+// Odporność na magię as takes that back from a foe of their level (1689 A),
+// so the share is of what a spell does to a foe without any: as before at
+// the creature's level, more far below it, less far above.
 function dangersSheet(place, land = false) {
   const met = new Set(state.character.met ?? []);
   const elements = new Map((state.content.elements ?? []).map((element) => [element.id, element]));
   const { resistK } = state.content;
   const k = resistK ? resistK.base + resistK.perLevel * (state.character.level ?? 1) : Infinity;
+  const power = state.content.spellPower ?? 1;
   const weakOf = (danger) =>
     Object.entries(danger.weak ?? {})
       .filter(([id, share]) => share > 0 && elements.has(id))
       .map(([id, share]) => [elements.get(id), `+${Math.round(share * 100)}%`]);
   const magicOf = (danger) => {
     const value = danger.magicResist ?? 0;
-    return value > 0 ? Math.round((100 * value) / (value + k)) : 0;
+    return value > 0 ? Math.max(0, Math.round(100 * (1 - (power * k) / (value + k)))) : 0;
   };
   const said = (label, entries) => (entries.length ? `, ${label}: ${entries.map(([element, percent]) => `${element.name} ${percent}`).join(', ')}` : '');
   let explained = false;

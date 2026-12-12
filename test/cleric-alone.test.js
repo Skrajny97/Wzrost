@@ -83,6 +83,9 @@ const SMITES = { 'miracle-worker': 0.5, saint: 1, archangel: 0.5, seraph: 1 };
 const STEALS = { 'demon-slayer': 0.2, prophet: 0.15, 'heaven-avenger': 0.1 };
 // The part of both beside companions and beside other players' echoes.
 const PARTS = { companions: 0.5, players: 0.25 };
+// Since 0.7.26 (1689 A) a character's spells strike this many times harder,
+// its smites among them (balance.combat.spellPower).
+const POWER = content.balance.combat.spellPower ?? 1;
 
 // The game's data with no form's `alone`, `aloneSmite` and `aloneSteal`:
 // as before 2.12.2026.
@@ -112,6 +115,9 @@ const sturdy = (monsterId, level, id) => {
   const unit = monsterCombatant({ monsterId, level, id }, content);
   return { ...unit, hp: 500000, maxHp: 500000, damageScale: unit.damageScale * 0.1 };
 };
+// The same creature without the Odporność na magię the creatures carry since
+// 0.7.26 (1689 A), so a smite is plainly its share of the HP given back.
+const bare = (unit) => ({ ...unit, magicResist: 0 });
 const fight = (seed, allies, enemies, data = content) => simulateFight({ allies, enemies, rng: createRng(seed), content: data, record: true });
 // A Mistrz Łuku beside the form: the character's companion (marked as
 // companionCombatant marks one) or another player's echo.
@@ -217,10 +223,10 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
   test('Leczenie razi (1487 B): alone, each heal of an Uzdrowiciel\'s form strikes the foe with the least HP by its share of the HP given back', () => {
     for (const [id, share] of Object.entries(SMITES)) {
       // Wounded at the start, so the healing has HP to give back; the second
-      // foe has the least HP, and neither resists magic (#193) nor is weak
-      // to sacred.
+      // foe has the least HP, and neither resists magic (#193, `bare`) nor
+      // is weak to sacred.
       const healer = form(id);
-      const enemies = [sturdy('wolf', 60, 'e0'), { ...sturdy('wolf', 60, 'e1'), hp: 300000 }];
+      const enemies = [bare(sturdy('wolf', 60, 'e0')), { ...bare(sturdy('wolf', 60, 'e1')), hp: 300000 }];
       for (const foe of enemies) assert.ok(!foe.magicResist && !foe.weak?.sacred, foe.id);
       const result = fight(`smite:${id}`, [{ ...healer, hp: Math.round(healer.maxHp * 0.3) }], enemies);
       const smites = result.events.filter((event) => event.kind === 'smite');
@@ -233,14 +239,14 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
         assert.equal(heal.actor, 'a0', id);
         assert.equal(event.actor, 'a0', id);
         assert.equal(event.target, 'e1', id);
-        assert.equal(event.damage, Math.max(1, Math.round(heal.amount * share)), id);
+        assert.equal(event.damage, Math.max(1, Math.round(heal.amount * share * POWER)), id);
         assert.match(event.text, new RegExp(`leczenie razi\\. .+ traci ${event.damage} HP\\.$`), id);
       });
       // Every heal of its own that gave HP back strikes.
       const heals = result.events.filter((event) => event.kind === 'heal' && event.actor === 'a0' && event.amount > 0);
       assert.equal(smites.length, heals.length, id);
       // As before 4.12.2026 none.
-      const then = fight(`smite:${id}`, [{ ...form(id, without), hp: Math.round(healer.maxHp * 0.3) }], [sturdy('wolf', 60, 'e0'), { ...sturdy('wolf', 60, 'e1'), hp: 300000 }], without);
+      const then = fight(`smite:${id}`, [{ ...form(id, without), hp: Math.round(healer.maxHp * 0.3) }], [bare(sturdy('wolf', 60, 'e0')), { ...bare(sturdy('wolf', 60, 'e1')), hp: 300000 }], without);
       assert.ok(!then.events.some((event) => event.kind === 'smite'), id);
     }
     // The Kapłan's line has Samotność, but its healing does not strike.
@@ -250,7 +256,7 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
   });
 
   test('Leczenie razi: beside a companion its heals strike half as hard, beside another player\'s echo a quarter as hard', () => {
-    const enemies = () => [sturdy('wolf', 160, 'e0'), sturdy('boar', 160, 'e1')];
+    const enemies = () => [bare(sturdy('wolf', 160, 'e0')), bare(sturdy('boar', 160, 'e1'))];
     for (const [id, share] of Object.entries(SMITES)) {
       const healer = form(id);
       const wounded = { ...healer, hp: Math.round(healer.maxHp * 0.3) };
@@ -263,7 +269,7 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
           const heal = result.events[index - 1];
           assert.equal(heal.kind, 'heal', `${id} ${kind}`);
           assert.equal(heal.actor, 'a0', `${id} ${kind}`);
-          assert.equal(event.damage, Math.max(1, Math.round(heal.amount * (share * PARTS[kind]))), `${id} ${kind}`);
+          assert.equal(event.damage, Math.max(1, Math.round(heal.amount * (share * PARTS[kind]) * POWER)), `${id} ${kind}`);
         });
         // Every heal of its own that gave HP back strikes.
         assert.equal(smites.length, result.events.filter((event) => event.kind === 'heal' && event.actor === 'a0' && event.amount > 0).length, `${id} ${kind}`);
@@ -469,7 +475,8 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // without it, so its floor is 256 (Zjawa, Jenot, Kurhannik, Jutrobóg;
     // level 305): 3 → 16. The
     // Pogromca on floor 212 (0 → 16) and the Mściciel on floor 268 (5 → 16)
-    // stay.
+    // stay. Since the spells strike half as hard again instead of their
+    // pierce (1689 A, 0.7.26) all three counts stay.
     for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 256], ['exorcism', 300, 268]]) {
       const met = towerMet(towerFloor(floor, content).encounter.members.map((member) => member.monsterId), level, content);
       const trophies = Object.fromEntries(met.map((monsterId) => [monsterId, content.encyclopedia.trophy.damage]));
@@ -516,6 +523,8 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // without it, and the nearest floors on which both win far more often
     // with it are 250 (the Prorok only 4 → 14) and 254 (Orzeł, Łasica; level
     // 303), which took its place: the Święty 0 → 16, the Prorok 1 → 16.
+    // Since the spells strike half as hard again instead of their pierce
+    // (1689 A, 0.7.26) both counts stay.
     const floor = 254;
     const met = towerMet(
       towerFloor(floor, content).encounter.members.map((member) => member.monsterId),

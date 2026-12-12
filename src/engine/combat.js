@@ -179,7 +179,7 @@
 // (`critChance`) and of a dodge (`dodgeChance`). None of them draws a
 // random number, so a fight without them goes as before.
 
-import { armorPierce, cappedChance, reduction, spellPierce, spellPower } from './formulas.js';
+import { armorPierce, cappedChance, reduction, spellPower } from './formulas.js';
 import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
 import { say, word } from './text.js';
 
@@ -871,7 +871,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (!winter) return;
     const raw = ((winter.weapon.min + winter.weapon.max) / 2) * winter.damageScale * winter.feat.frostbite;
     const shelter = unit.shelter ? 1 - (unit.shelter.frost ?? 0) : 1;
-    const full = Math.max(1, Math.round(raw * spellPower(winter, balance) * (1 - reduction(unit.magicResist * (1 - spellPierce(winter, balance)), winter.level, balance)) * (1 + (unit.weak?.frost ?? 0)) * shelter));
+    const full = Math.max(1, Math.round(raw * spellPower(winter, balance) * (1 - reduction(unit.magicResist, winter.level, balance)) * (1 + (unit.weak?.frost ?? 0)) * shelter));
     const absorbed = unit.shield ? absorb(unit, full) : 0;
     shieldTook(winter.id, absorbed);
     const amount = bearable(unit, full - absorbed);
@@ -892,9 +892,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     for (const dot of unit.dots) {
       if (unit.hp <= 0) break;
       // An element's effect against the Odporność na magię (#193), the
-      // bleeding (no element) against nothing; a character's effect pierces
-      // its share of it (1686 A, `pierce` from the blow that set it).
-      const resisted = dot.element ? reduction(unit.magicResist * (1 - (dot.pierce ?? 0)), dot.sourceLevel, balance) : 0;
+      // bleeding (no element) against nothing.
+      const resisted = dot.element ? reduction(unit.magicResist, dot.sourceLevel, balance) : 0;
       // Zimowy oddech and Toksyny shelter from their element.
       const shelter = evolving && unit.shelter ? 1 - (unit.shelter[dot.element] ?? 0) : 1;
       const raw = Math.max(1, Math.round(dot.perTick * (dot.element ? (dot.spellPower ?? 1) : 1) * (1 - resisted) * (1 + (unit.weak?.[dot.element] ?? 0)) * shelter));
@@ -1113,9 +1112,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         ticks,
         sourceLevel: actor.level,
         source: actor.id,
-        // The spells' pierce of the Odporność na magię (1686 A) for the effect's ticks.
-        pierce: spellPierce(actor, balance),
-        // And the spells' power (#278), for an effect with an element.
+        // The spells' power (1689), for the ticks of an effect with an element.
         spellPower: spellPower(actor, balance),
         ...(dot.weaken && { weaken: dot.weaken }),
         // Klątwa rozkładu's wearing of armour (tickEffects).
@@ -1367,12 +1364,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // skip. A summon's blow and a pet's (a falcon, a bolt) are the creature's
   // own, so they pierce nothing.
   const dexPierce = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {Move} */ move) => (move.summoned || move.pet ? 0 : armorPierce(actor, target.level, balance));
-  // The spells' pierce of the Odporność na magię (1686 A, formulas.js): the
-  // share of it the spells of a character, a companion or a pact's echo skip,
-  // their summons' too (the author's choice: „Czary postaci, towarzyszy i
-  // przywołańców przebijają 70% Odporności na magię celu”). A pet's (a
-  // falcon, a bolt) pierces nothing.
-  const magPierce = (/** @type {Unit} */ actor, /** @type {Move} */ move) => (move.pet ? 0 : spellPierce(actor, balance));
 
   // A summon (Przywołanie żywiołaka, Trujący Szlam) stands before its
   // summoner and takes the foes' blows meant for it: it cannot dodge, it has
@@ -1395,7 +1386,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const category = move.category ?? weapon.category;
     const element = move.element ?? weapon.element;
     const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
-    const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) : owner.magicResist * (1 - magPierce(actor, move));
+    const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) : owner.magicResist;
     const amount = Math.max(1, Math.round(raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element])));
     decoy.hp = Math.max(0, decoy.hp - amount);
     dealt[actor.id] += amount;
@@ -1456,7 +1447,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const foes = inSight(foesOf(actor));
     if (foes.length === 0) return;
     const target = foes.reduce((low, unit) => (unit.hp < low.hp ? unit : low));
-    const bite = spellPower(actor, balance) * (1 - reduction(target.magicResist * (1 - spellPierce(actor, balance)), actor.level, balance)) * (1 + (target.weak?.sacred ?? 0));
+    const bite = spellPower(actor, balance) * (1 - reduction(target.magicResist, actor.level, balance)) * (1 + (target.weak?.sacred ?? 0));
     const amount = bearable(target, Math.max(1, Math.round(healed * share * bite)));
     if (amount <= 0) return;
     damage(target, amount, actor.id);
@@ -1662,10 +1653,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           (critical && feat?.critArmorIgnore ? 1 - feat.critArmorIgnore : 1) *
           // Zręczność's pierce (1588 B), beside the skills'.
           (1 - dexPierce(actor, target, move))
-        : target.magicResist * (1 - magPierce(actor, move));
+        : target.magicResist;
     const weak = (element && target.weak?.[element]) || 0;
     const ward = category === 'magical' ? (target.ward ?? 0) : 0;
-    // The spells' power (#278): the magic of a character's side, a weapon's
+    // The spells' power (1689): the magic of a character's side, a weapon's
     // element and a spark among it.
     const power = spellPower(actor, balance);
     // A trophy of the Encyklopedia: blows against its creature hit harder.
@@ -1676,7 +1667,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     let imbuedElement = null;
     let imbuedShare = 0;
     if (spread) {
-      const resisted = reduction(target.magicResist * (1 - magPierce(actor, move)), actor.level, balance);
+      const resisted = reduction(target.magicResist, actor.level, balance);
       const share = spread.reduce((/** @type {number} */ sum, /** @type {string} */ each) => sum + (1 - resisted) * (1 + (target.weak?.[each] ?? 0)), 0) / spread.length;
       amount = Math.max(1, Math.round(raw * power * critFactor * share * (1 - ward) * (1 + trophy) * (evolving ? evolved(actor, target, move, category, spread) : 1)));
     } else {
@@ -1685,7 +1676,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // element, against the target's resistance and weakness to it.
       const imbue = weapon.imbue;
       const imbued = imbue
-        ? raw * power * critFactor * (1 - reduction(target.magicResist * (1 - magPierce(actor, move)), actor.level, balance)) * (1 + (target.weak?.[imbue.element] ?? 0)) * (1 - ward) * (1 + trophy)
+        ? raw * power * critFactor * (1 - reduction(target.magicResist, actor.level, balance)) * (1 + (target.weak?.[imbue.element] ?? 0)) * (1 - ward) * (1 + trophy)
         : 0;
       amount = Math.max(1, Math.round(imbue ? plain * (1 - imbue.share) + imbued * imbue.share : plain));
       if (imbue) {
@@ -1704,11 +1695,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // Naelektryzowane groty: a spark of lightning on top of a blow
     // (Gromowe groty: and the one it struck slows down; Grom Peruna: and it
     // jumps on to another foe).
-    const bolt = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(raw * power * share * (1 - reduction(unit.magicResist * (1 - magPierce(actor, move)), actor.level, balance)) * (1 + (unit.weak?.lightning ?? 0))));
+    const bolt = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(raw * power * share * (1 - reduction(unit.magicResist, actor.level, balance)) * (1 + (unit.weak?.lightning ?? 0))));
     let spark = 0;
     let jump = null;
     if (feat?.kind === 'charged' && !move.cloud && !move.counter && rng.chance(feat.chance)) {
-      const resisted = reduction(target.magicResist * (1 - magPierce(actor, move)), actor.level, balance);
+      const resisted = reduction(target.magicResist, actor.level, balance);
       spark = Math.max(1, Math.round(raw * power * feat.power * (1 - resisted) * (1 + (target.weak?.[feat.element] ?? 0))));
       amount += spark;
       const others = feat.chain ? foesOf(actor).filter((unit) => unit !== target) : NO_SKILLS;

@@ -52,7 +52,11 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     assert.deepEqual(skill('army-of-dead').params.dotPower, [0.3664, 0.5038]);
     // Dotyk śmierci half as strong again gave the Licz 80% of its duels on
     // average over levels 210–290, the Truciciel's poison hardly helped it.
-    assert.deepEqual(skill('death-touch').params.power, [1.2825, 1.8324]);
+    // Since 0.7.26 spells no longer pass a share of Odporność na magię and
+    // strike half as hard again (1689), and the mages' forms that fell grew
+    // by their own skills: the Licz then won 24% of its duels at level 200,
+    // so Dotyk śmierci and its poison grew ×1.1.
+    assert.deepEqual(skill('death-touch').params.power, [1.411, 2.016]);
     assert.deepEqual(skill('black-venom').params.dotPower, [0.172, 0.2753]);
     // The staff hits at 48% of a Mage's in the whole line, the Truciciel's
     // dagger at 70% of its own.
