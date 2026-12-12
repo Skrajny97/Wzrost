@@ -176,7 +176,9 @@ describe("the bag's corners around the items for the companions", () => {
   test("„Rozbierz kilka” marks them too, so none is taken apart unseen", () => {
     const salvage = { part: 'Rzemienie', parts: 3, minutes: 10, color: '#7fae5c' };
     state.character = character({ bag: [{ ...SHIELD, salvage }, { ...HIGH, salvage }, RING] });
-    const [grid] = salvagePicker(new Set()).nodes;
+    // The grid by its class: since 0.7.31 the simplified mode's „Zaznacz
+    // gorsze” may stand above it (false here, out of that mode).
+    const grid = salvagePicker(new Set()).nodes.find((node) => node && node.classList.contains('salvage-grid'));
     const tiles = grid.find((node) => node.classList.contains('slot--bag'));
     assert.deepEqual(tiles.map((tile) => tile.classList.contains('slot--companion')), [true, false]);
     assert.match(tiles[0].getAttribute('aria-label'), /, Lepszy dla towarzyszy: Radosław, Milena$/);
