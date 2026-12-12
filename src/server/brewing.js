@@ -348,6 +348,10 @@ export async function drinkPotion(context) {
     const key = `drunk${kind[0].toUpperCase()}${kind.slice(1)}`;
     const drunk = taken.count > 1 ? `${taken.count} × ${potion.name}` : potion.counted[0];
     text = say(texts, key, 0, { potion: drunk, bonus: Math.round(buffs[kind].bonus * 100), fights: fightsText(buffLeft(buffs, kind), content()) });
+    // The fights the Bractwo Zielarzy adds, said aloud: the potion's own
+    // text names only its 2 fights (a moderator, 12.12.2026: two Wywary
+    // siły „miały być na 4 walki a są na 6 walk”).
+    if (extra > 0) text = `${text} ${say(texts, 'drunkHerbalists', 0, { fights: fightsText(extra, content()) })}`;
     // On a Drużyna's trip, and on an exploration simulated as it set out
     // (1581 A: hunts.js, runAtStart), the fights keep the potions it set out
     // with, so what is drunk on the way works from the next exploration

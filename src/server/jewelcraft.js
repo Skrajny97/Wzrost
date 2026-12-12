@@ -16,6 +16,7 @@
 
 import {
   addQuestProgress,
+  companionPower,
   companionSettingItem,
   companionSlots,
   companionText,
@@ -29,6 +30,7 @@ import {
   jewelReport,
   knowsJewelPattern,
   potionsDone,
+  powerJudge,
   professionState,
   nextGem,
   setMinutes,
@@ -40,10 +42,10 @@ import {
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
 import { content } from './content.js';
-import { avatarMark, characterView, coreOf, currentHp, loadPlayer, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, characterView, coreOf, currentHp, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, requireSimple, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { labyrinthOn, settlementOn } from './features.js';
-import { settlementOf } from './settlement.js';
+import { ownerLevels, settlementOf } from './settlement.js';
 import { toHex } from './encoding.js';
 import { assertion, atomically, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
@@ -181,6 +183,42 @@ function coreSettingOrder(player, level, body) {
   if (weakerGem(gem.id, coreOf(player.row).gem, content())) throw new ApiError(409, 'weaker_gem', t('W Rdzeniu tkwi {gem}. Oprawisz w nim tylko mocniejszy kamień.', { gem: content().mineralsById[coreOf(player.row).gem].name }));
   const name = content().slotsById.core?.name ?? 'Rdzeń';
   return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content()), options: { set: true, core: true, itemName: name, gem: gem.id } };
+}
+
+// In the simplified mode, what each gem set in an item would make of the
+// Moc (#287; the author, 12.12.2026: „I pewnie wiele innych spraw, poszukaj
+// ich”): of the character's for an item it wears or for the Rdzeń (`who`
+// 'character'), of the item's own for one in the bag ('item'), or of the
+// companion's who wears it ('companion', with `companionId` and `slot`):
+// now and with each gem in it (`gems`, by the gem's id).
+export async function jewelSettingPower(context) {
+  const { player } = await requirePlayer(context);
+  requireSimple(player);
+  const params = new URL(context.request.url).searchParams;
+  const gems = content().minerals.filter((mineral) => mineral.kind === 'gem');
+  const each = (count) => Object.fromEntries(gems.map((gem) => [gem.id, count(gem.id)]));
+  const companionId = params.get('companionId');
+  if (companionId !== null) {
+    const hired = settlementOn() ? settlementOf(player.row).companions : null;
+    const companion = Array.isArray(hired) ? hired.find((one) => one.id === companionId) : undefined;
+    if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
+    const item = companion.gear.find((one) => one.slot === params.get('slot'));
+    if (!item) throw new ApiError(404, 'item_not_found', companionText('noItem', companion, content()));
+    const owner = ownerLevels(player.row);
+    const others = companion.gear.filter((one) => one !== item);
+    return json({ who: 'companion', now: companionPower(companion, owner, content()), gems: each((gem) => companionPower(companion, owner, content(), [...others, { ...item, gem }])) });
+  }
+  const character = engineCharacter(player.row);
+  const worn = equippedItems(player);
+  const judge = powerJudge(character, worn, content());
+  if (params.get('core') === '1') {
+    const { core } = character;
+    return json({ who: 'character', now: judge.now, gems: each((gem) => (core ? powerJudge({ ...character, core: { ...core, gem } }, worn, content()).now : judge.now)) });
+  }
+  const item = player.items.find((one) => String(one.id) === params.get('itemId'));
+  if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz tego przedmiotu.');
+  if (item.equippedSlot) return json({ who: 'character', now: judge.now, gems: each((gem) => judge.power({ ...item, gem })) });
+  return json({ who: 'item', now: judge.of(item).item, gems: each((gem) => judge.of({ ...item, gem }).item) });
 }
 
 // A work in the Szlifiernia from now on: an order of jewels, or with `set`

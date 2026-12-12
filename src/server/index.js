@@ -96,7 +96,7 @@ import { cancelHunt, claimHunt, eatDish, huntNewsView, huntOptions, huntYieldVie
 import { startCultivation } from './cultivation.js';
 import { claimOrb } from './orbs.js';
 import { claimWorkOrb } from './profession-orbs.js';
-import { discardItem, equipItem, previewItem, sellItem, sellItems, unequipItem, upgradeItem } from './inventory.js';
+import { bestGearPlan, discardItem, equipBest, equipItem, previewItem, sellItem, sellItems, unequipItem, upgradeItem } from './inventory.js';
 import { markFavorite } from './favorites.js';
 import { discardHerbs, sellHerbs, startGathering } from './professions.js';
 import { discardMinerals, sellMinerals, startMining } from './mining.js';
@@ -104,7 +104,7 @@ import { discardPantry, sellPantry, startFishing } from './fishing.js';
 import { startFarming } from './farming.js';
 import { startCooking } from './cooking.js';
 import { startMinigame } from './minigame.js';
-import { startJewelcraft, transmuteGemsNow } from './jewelcraft.js';
+import { jewelSettingPower, startJewelcraft, transmuteGemsNow } from './jewelcraft.js';
 import { pushKey, sendNotifications, subscribePush, testPush, unsubscribePush } from './push.js';
 import { claimAllQuests, claimQuest, openChest, rerollQuests } from './quests.js';
 import { getReport, listReports } from './reports.js';
@@ -148,7 +148,7 @@ import { arenaFight, claimArenaReward, getArena, getArenaDefence, rerollArenaRiv
 import { claimCardArenaReward, getCardArena, playCardArenaTurn, quickCardArena, redrawCardArena, rerollCardArena, startCardArenaMatch, surrenderCardArena } from './card-arena.js';
 import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamArena, teamArenaFight } from './team-arena.js';
 import { ascendAtEnchantress } from './ascension.js';
-import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, deliverSettlementOrder, dismissCompanion, equipCompanion, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
+import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
@@ -300,6 +300,8 @@ const routes = [
   ['POST', '/api/items/:id/favorite', markFavorite],
   ['GET', '/api/items/:id/preview', previewItem],
   ['POST', '/api/items/:id/upgrade', upgradeItem],
+  ['GET', '/api/items/best', bestGearPlan],
+  ['POST', '/api/items/best', equipBest],
   ['POST', '/api/items/sell', sellItems],
   ['POST', '/api/items/:id/sell', sellItem],
   ['POST', '/api/items/salvage', salvageItems],
@@ -349,6 +351,7 @@ const routes = [
   ['POST', '/api/professions/cook', startCooking],
   ['POST', '/api/minigame', startMinigame],
   ['POST', '/api/professions/jewel', startJewelcraft],
+  ['GET', '/api/professions/jewel/power', jewelSettingPower],
   ['POST', '/api/professions/transmute', transmuteGemsNow],
   ['POST', '/api/minerals/sell', sellMinerals],
   ['POST', '/api/minerals/discard', discardMinerals],
@@ -413,6 +416,8 @@ const routes = [
   ['POST', '/api/settlement/gift', takeCompanionGift],
   ['POST', '/api/settlement/equip', equipCompanion],
   ['POST', '/api/settlement/unequip', unequipCompanion],
+  ['GET', '/api/settlement/best', companionBestPlan],
+  ['POST', '/api/settlement/best', equipCompanionBest],
   ['POST', '/api/settlement/companion-upgrade', upgradeCompanionItem],
   ['POST', '/api/settlement/companion-stay', setCompanionStay],
   ['GET', '/api/settlement/companion-preview', previewCompanionItem],

@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { companionPower, companionPowers, createRng, gearPower, generateItem, levelUpMessages, powerGear, powerJudge, powerOf, powerVerdict, upgradedItem } from '../src/engine/index.js';
+import { bestGear, companionPower, companionPowers, createRng, gearPower, generateItem, levelUpMessages, powerGear, powerJudge, powerOf, powerVerdict, upgradedItem } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 
 const values = { damage: 100, crit: 0.1, speed: 1, skillPower: 1, reduction: 0.2, magicResist: 0.1, dodge: 0.05, maxHp: 1000 };
@@ -98,5 +98,78 @@ describe('the report in the simplified mode', () => {
     assert.match(lines(character), new RegExp(`Zdobyto wolne punkty statystyk: \\+${points}`));
     assert.match(lines({ ...character, simple: true }), new RegExp(`Zdobyto punkty statystyk: \\+${points}\\. Rozdały się same według klasy\\.`));
     assert.doesNotMatch(lines({ ...character, simple: true }), /wolne punkty/);
+  });
+});
+
+describe('„Załóż najlepsze” (#287)', () => {
+  // A wearer whose worth is its items' values, doubled by a magic weapon,
+  // with a helmet worth 10 beside a magic weapon and 1 without.
+  /** @param {any[]} gear */
+  const judgeOf = (gear) => {
+    /** @param {any[]} items */
+    const value = (items) => {
+      const magic = items.some((one) => one.slot === 'weapon' && one.magic);
+      return items.reduce((sum, one) => sum + (one.wantsMagic && magic ? 10 : one.value), 0) * (magic ? 2 : 1);
+    };
+    return { now: value(gear), power: (/** @type {any} */ item) => value([...gear.filter((one) => one.slot !== item.slot), item]) };
+  };
+  const worn = [
+    { slot: 'weapon', value: 5 },
+    { slot: 'head', value: 3 },
+  ];
+  const plain = { slot: 'weapon', value: 6 };
+  const magic = { slot: 'weapon', value: 4, magic: true };
+  const weak = { slot: 'head', value: 2 };
+  const good = { slot: 'head', value: 4 };
+  const charmed = { slot: 'head', value: 1, wantsMagic: true };
+  const boots = { slot: 'feet', value: 1 };
+
+  test('in each slot what raises the Moc most, counted with what the slots before took; the shares add up to the rise', () => {
+    const { picks, before, after } = bestGear(judgeOf, /** @type {any} */ (worn), /** @type {any} */ ([plain, magic, weak, good, charmed, boots]), ['weapon', 'head', 'feet']);
+    assert.deepEqual(
+      picks.map(({ item, change }) => [item, change]),
+      [
+        [magic, 6],
+        [charmed, 14],
+        [boots, 2],
+      ],
+    );
+    assert.equal(before, 8);
+    assert.equal(after, 30);
+  });
+
+  test('a pick that pays only after a later slot changed is found on the next round', () => {
+    const { picks, before, after } = bestGear(judgeOf, /** @type {any} */ (worn), /** @type {any} */ ([plain, magic, weak, good, charmed]), ['head', 'weapon']);
+    // Round one: the better helmet, then the magic weapon; round two: the
+    // helmet that wants it. The head's share: 1 and then 12.
+    assert.deepEqual(
+      picks.map(({ item, change }) => [item, change]),
+      [
+        [charmed, 13],
+        [magic, 7],
+      ],
+    );
+    assert.equal(after - before, 20);
+  });
+
+  test('nothing better: no picks, and the Moc stays', () => {
+    const { picks, before, after } = bestGear(judgeOf, /** @type {any} */ (worn), /** @type {any} */ ([weak, { slot: 'weapon', value: 5 }]), ['weapon', 'head']);
+    assert.deepEqual(picks, []);
+    assert.equal(after, before);
+  });
+
+  test("on a real character, by powerJudge: the bag's better weapon goes on, a worse one stays", () => {
+    const character = newCharacter('warrior');
+    character.level = 30;
+    const old = { ...item('sword', 10, 'common', 'best-old'), slot: 'weapon' };
+    const better = item('sword', 30, 'epic', 'best-better');
+    const worse = item('sword', 2, 'common', 'best-worse');
+    const { picks, before, after } = bestGear((gear) => powerJudge(character, gear, content), [old], [worse, better], ['weapon']);
+    assert.deepEqual(
+      picks.map(({ item: one }) => one),
+      [better],
+    );
+    assert.equal(after, powerJudge(character, [better], content).now);
+    assert.equal(picks[0].change, after - before);
   });
 });

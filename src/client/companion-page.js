@@ -14,10 +14,10 @@
 
 import { companionBust, itemSprite } from './art.js';
 import { previewNodes } from './companion-preview.js';
-import { detailsFold, powerCard, simpleMode } from './power.js';
+import { detailsFold, powerCard, powerChange, simpleMode } from './power.js';
 import { bondLine, CAMP_HISTORY, classLine, companionItemId, dismissButton, giftButton, giftText, stayButton, takeCompanionFocus, talkButton, talksFold, woundedText } from './companions.js';
 import { fill, h, icon } from './dom.js';
-import { formatDecimal, formatNumber, formatPrecise } from './format.js';
+import { countOf, formatDecimal, formatNumber, formatPrecise } from './format.js';
 import { leaveView } from './history.js';
 import { t } from './i18n.js';
 import { SLOT_ICONS, itemIcon } from './icons.js';
@@ -270,6 +270,9 @@ export function mountCompanionPage(container, { params }) {
     const scenery = portrait(companion.classId, { figure: false });
     scenery.setAttribute('preserveAspectRatio', 'xMidYMid slice');
     const slots = state.content.slots.filter((slot) => companion.wear.some((place) => place.slot === slot.id));
+    // In the simplified mode, while an item it may put on now would raise
+    // its Moc (#287).
+    const best = simpleFor(companion) && !companion.away && companion.wearable.some((itemId) => companion.verdicts?.[itemId] === 'better');
     const column = (side) =>
       h(
         'div',
@@ -293,7 +296,84 @@ export function mountCompanionPage(container, { params }) {
         ),
       ),
       h('p', { class: 'muted small', text: t('Stuknij miejsce, żeby założyć przedmiot z plecaka, ulepszyć go albo zdjąć.') }),
+      best &&
+        h(
+          'div',
+          { class: 'bag-actions companion-best' },
+          h('button', { type: 'button', class: 'button button--system button--small', text: t('Załóż najlepsze'), onClick: (event) => withButton(event.currentTarget, () => bestSheet(companion)) }),
+        ),
       companion.away && h('p', { class: 'muted', text: companion.away }),
+    );
+  }
+
+  // „Załóż najlepsze” in the simplified mode (#287; the author, 12.12.2026:
+  // „trzeba jeszcze Towarzyszy tak samo uprościć”), as the character's own
+  // (screens/character.js): what the server picks for the companion from
+  // the bag by its Moc (companionBestPlan), each pick with what it replaces
+  // and its share of the rise, and its Moc before and after; „Załóż” puts
+  // it all on at once. When the bag or its gear changed meanwhile, the
+  // sheet shows the picks anew.
+  async function bestSheet(companion) {
+    const female = whoOf(companion) === 'female';
+    const plan = await call('GET', `/api/settlement/best?companionId=${encodeURIComponent(companion.id)}`);
+    const picks = plan.picks.map((pick) => ({ ...pick, item: bagItem(pick.id), off: companion.wear.find((place) => place.slot === pick.slot)?.item ?? null }));
+    if (picks.length === 0 || picks.some((pick) => !pick.item)) {
+      toast(female ? t('Nic w plecaku nie podniesie Mocy towarzyszki.') : t('Nic w plecaku nie podniesie Mocy towarzysza.'));
+      return;
+    }
+    const putOn = async () => {
+      let answer;
+      try {
+        answer = await call('POST', '/api/settlement/best', { companionId: companion.id, ids: picks.map((pick) => pick.id) });
+      } catch (error) {
+        if (error.code !== 'picks_changed') throw error;
+        toast(error.message);
+        closeSheet();
+        await load();
+        const fresh = current();
+        if (fresh) await bestSheet(fresh);
+        return;
+      }
+      closeSheet();
+      apply(answer);
+      const items = countOf(picks.length, 'przedmiot', 'przedmioty', 'przedmiotów');
+      const power = formatNumber(plan.after);
+      toast(female ? t('Założono: {items}. Moc towarzyszki: {power}.', { items, power }) : t('Założono: {items}. Moc towarzysza: {power}.', { items, power }));
+    };
+    const total = { now: formatNumber(plan.before), after: formatNumber(plan.after) };
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Załóż najlepsze') }),
+      h(
+        'p',
+        { class: 'best-total' },
+        h('span', { text: female ? t('Moc towarzyszki: {now} → {after}', total) : t('Moc towarzysza: {now} → {after}', total) }),
+        ' ',
+        powerChange(plan.after - plan.before),
+      ),
+      h(
+        'ul',
+        { class: 'item-list best-picks' },
+        picks.map((pick) =>
+          h(
+            'li',
+            { class: 'best-pick' },
+            h(
+              'span',
+              { class: 'best-pick-item' },
+              itemSummary(pick.item),
+              h('span', { class: 'muted best-pick-off', text: pick.off ? t('Zamiast: {name}', { name: pick.off.name }) : t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) }),
+            ),
+            powerChange(pick.change),
+          ),
+        ),
+      ),
+      h('p', { class: 'muted', text: t('Zdjęte przedmioty trafią do plecaka.') }),
+      h(
+        'div',
+        { class: 'sheet-actions' },
+        h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
+        h('button', { type: 'button', class: 'button button--system', text: t('Załóż'), onClick: (event) => withButton(event.currentTarget, putOn) }),
+      ),
     );
   }
 

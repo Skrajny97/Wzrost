@@ -41,7 +41,7 @@ import { characterLook, portraitLayers } from '../cosmetics.js';
 import { SLOT_ICONS } from '../icons.js';
 import { itemTip } from '../item-tip.js';
 import { classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
-import { powerBox, simpleMode } from '../power.js';
+import { powerBox, powerChange, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 
 const HOME = '#/profesje';
@@ -3214,6 +3214,35 @@ export function mountProfessions(container, { params, navigate }) {
         gems[0];
       const stones = choiceList(t('Kamienie'), { unknown: (count) => countOf(count, 'nieznany kamień', 'nieznane kamienie', 'nieznanych kamieni') });
       const details = h('div', { class: 'stack' });
+      // In the simplified mode, what the chosen gem would make of the Moc
+      // (#287): the character's for what it wears and the Rdzeń, the item's
+      // own for one in the bag, the companion's for its item; asked of the
+      // server once, as the sheet opens (jewelSettingPower).
+      let powers = null;
+      const powerLine = () => {
+        const after = powers?.gems[gem.id];
+        if (after === undefined) return null;
+        const words = { now: formatNumber(powers.now), after: formatNumber(after) };
+        const female = item.companion?.appearance === 'female';
+        const text =
+          powers.who === 'companion'
+            ? female
+              ? t('Moc towarzyszki: {now} → {after}', words)
+              : t('Moc towarzysza: {now} → {after}', words)
+            : powers.who === 'item'
+              ? t('Moc przedmiotu: {now} → {after}', words)
+              : t('Moc postaci: {before} → {after}', { before: words.now, after: words.after });
+        return h('p', { class: 'herb-estimate simple-set-power' }, h('span', { text }), ' ', powerChange(after - powers.now));
+      };
+      if (simpleMode()) {
+        const query = item.core ? 'core=1' : item.companion ? `companionId=${encodeURIComponent(item.companion.id)}&slot=${encodeURIComponent(item.slot)}` : `itemId=${encodeURIComponent(item.id)}`;
+        call('GET', `/api/professions/jewel/power?${query}`)
+          .then((answer) => {
+            powers = answer;
+            if (details.isConnected) show();
+          })
+          .catch(() => {});
+      }
       const remember = () => {
         setChoice.gem = gem.id;
         saveChoice(SET_CHOICE, setChoice);
@@ -3259,6 +3288,7 @@ export function mountProfessions(container, { params, navigate }) {
         });
         fill(
           details,
+          powerLine(),
           h('p', {
             class: 'herb-estimate',
             text: item.core

@@ -1295,6 +1295,11 @@ export function engineCharacter(row) {
 export const prefsOf = (row) => JSON.parse(row.prefs ?? '{}');
 export const simpleOn = (row) => prefsOf(row).simple === true;
 
+// What only the simplified mode offers („Załóż najlepsze”, #287).
+export function requireSimple(player) {
+  if (!simpleOn(player.row)) throw new ApiError(403, 'not_simple', 'Ta opcja działa w trybie uproszczonym.');
+}
+
 export const equippedItems = (player) => player.items.filter((item) => item.equippedSlot);
 
 // HP now: frozen at the start of an exploration, otherwise rested since
@@ -2019,6 +2024,18 @@ export function characterView(player, now) {
   const pathNow = simple ? null : combatValues(character, pathWorn, content());
   const wearable = (item) => canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()) && !content().slotsById[item.slot].locked;
   const verdict = (item) => (wearable(item) ? equipVerdict(character, item, content(), pathWorn, pathNow) : null);
+  // In the simplified mode, what the Kowadło's next upgrade gives an item
+  // the character can wear: its own Moc after it (`item`) and the change
+  // against now (`change`), for the line on the Kowadło's part of its card
+  // (the author, 12.12.2026: „I pewnie wiele innych spraw, poszukaj ich”).
+  /** @param {any} item @param {any} view */
+  const withAnvilPower = (item, view) => {
+    const next = view.anvil?.next;
+    if (!judge || !next || !wearable(item)) return view;
+    const now = judge.of(item).item;
+    const after = judge.of({ ...item, upgrade: next.level }).item;
+    return { ...view, anvil: { ...view.anvil, next: { ...next, power: { item: after, change: after - now } } } };
+  };
   // The character with its hired companions where the Osada is on, for who
   // of them can put each bag item on (teamOf in market.js, as the
   // Targowisko asks it).
@@ -2225,7 +2242,7 @@ export function characterView(player, now) {
     equipment: Object.fromEntries(
       content().slots.map((slot) => {
         const item = equipped.find((candidate) => candidate.equippedSlot === slot.id);
-        return [slot.id, item ? { ...toItem(item), ...(judge && !slot.locked && { power: { item: judge.worn(slot.id) } }) } : null];
+        return [slot.id, item ? { ...withAnvilPower(item, toItem(item)), ...(judge && !slot.locked && { power: { item: judge.worn(slot.id) } }) } : null];
       }),
     ),
     // The kinds of weapons, off-hands and armour its gear takes, its class's
@@ -2249,7 +2266,7 @@ export function characterView(player, now) {
       const wear = wearing.get(item);
       const power = judge && block !== 'item_level' && wearable(item) ? judge.of(item) : null;
       return {
-        ...toItem(item),
+        ...withAnvilPower(item, toItem(item)),
         verdict: block === 'item_level' || (judge && !power) ? null : power ? powerVerdict(power.change) : verdict(item),
         ...(power && { power }),
         ...(block && { equipBlock: block }),

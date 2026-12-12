@@ -2,6 +2,7 @@
 
 import {
   baseClassLevel,
+  bestGear,
   campBonus,
   campLevels,
   combatValues,
@@ -37,6 +38,7 @@ import {
   requireOffRack,
   requireNotExploring,
   requirePlayer,
+  requireSimple,
   requireUnworn,
   simpleOn,
   walletOf,
@@ -209,6 +211,73 @@ export async function unequipItem(context) {
     sameVersion(db, player.row),
     db.prepare('UPDATE items SET slot = NULL WHERE id = ? AND character_id = ?').bind(item.id, player.row.id),
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(player.row.id),
+  ]);
+  return respond(context, session);
+}
+
+// „Załóż najlepsze” in the simplified mode (#287): what bestGear in the
+// engine picks from the bag for the character by the Moc, as the bag's
+// marks count it (characterView: powerJudge on the same character and
+// gear), from the items it may wear now (equipBlock), with the weapon
+// first, since what it uses changes what the rest gives.
+function bestPicks(player) {
+  const { row } = player;
+  const key = gearKey(row.class_id, row.evolution, content());
+  const candidates = bagItems(player).filter((item) => equipBlock(item, key, row.class_level, content(), row.level) === null);
+  const open = content()
+    .slots.filter((slot) => !slot.locked)
+    .map((slot) => slot.id);
+  const slots = [...open.filter((id) => id === 'weapon'), ...open.filter((id) => id !== 'weapon')];
+  const character = engineCharacter(row);
+  return bestGear((gear) => powerJudge(character, gear, content()), equippedItems(player), candidates, slots);
+}
+
+// What „Załóż najlepsze” would put on: each pick's slot, its id, the id of
+// what the slot holds now (`off`, null when empty) and its share of the
+// rise of the Moc (`change`), with the Moc now (`before`) and after
+// (`after`).
+export async function bestGearPlan(context) {
+  const { player } = await requirePlayer(context);
+  requireSimple(player);
+  const { picks, before, after } = bestPicks(player);
+  const wornIn = (slot) => player.items.find((one) => one.equippedSlot === slot)?.id ?? null;
+  return json({ before, after, picks: picks.map(({ item, change }) => ({ slot: item.slot, id: item.id, off: wornIn(item.slot), change })) });
+}
+
+// { ids }: „Załóż najlepsze” puts on what bestGearPlan showed, the same
+// items only: when the bag or what the character wears changed meanwhile
+// and the picks differ, it puts nothing on and the page asks again (409).
+// Every pick comes from the bag, so what it replaces takes its place there
+// (or goes back onto the Zbrojownia's rack, an item of a saved set): the
+// bag never needs more room. One batch, while the character is as read and
+// every pick still in its bag (as equipItem).
+export async function equipBest(context) {
+  const { session, player } = await requirePlayer(context);
+  requireSimple(player);
+  requireNotExploring(player, context.now);
+  const body = await readJson(context.request);
+  const { picks } = bestPicks(player);
+  if (picks.length === 0) throw new ApiError(409, 'nothing_better', 'Nic w plecaku nie podniesie Mocy postaci.');
+  const ids = picks.map(({ item }) => item.id);
+  const asked = Array.isArray(body.ids) ? body.ids : [];
+  if (asked.length !== ids.length || !ids.every((id) => asked.includes(id))) {
+    throw new ApiError(409, 'picks_changed', 'Plecak albo założone przedmioty się zmieniły. Sprawdź jeszcze raz.');
+  }
+  const { row } = player;
+  const db = context.env.DB;
+  await atomically(db, [
+    assertion(db, `(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${ids.map(() => '?').join(', ')})) = ?`, [
+      row.id,
+      row.version,
+      row.id,
+      ...ids,
+      ids.length,
+    ]),
+    ...picks.flatMap(({ item }) => [
+      db.prepare('UPDATE items SET slot = NULL WHERE character_id = ? AND slot = ?').bind(row.id, item.slot),
+      db.prepare('UPDATE items SET slot = ? WHERE id = ? AND character_id = ?').bind(item.slot, item.id, row.id),
+    ]),
+    db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
   ]);
   return respond(context, session);
 }

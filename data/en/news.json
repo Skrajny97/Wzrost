@@ -2192,6 +2192,10 @@
     "0.7.30": {
       "title": "Version 0.7.30",
       "body": "- Wszebor in the Tannery now also sells legendary materials: from the Trusted standing, 3 kinds a day. You can buy at most 5 pieces a day, all kinds together.\n- His shop shows how many legendary pieces you have left today, and at a lower standing it says they come at the Trusted standing."
+    },
+    "0.7.31": {
+      "title": "Version 0.7.31",
+      "body": "- In simplified mode there is an \"Equip best\" button above the bag when something in it would raise your character's Power. It shows what it will put on, in place of what, and how much the Power will rise, and \"Equip\" puts it all on at once. The items taken off go to your bag.\n- The same button is on each companion's page, under their equipment.\n- In \"Disassemble several\" at the Disassembly Table, the \"Mark worse\" button marks at once the items worse than what your character wears, if no companion would gain Power from them. Favourites stay unmarked.\n- Power also shows at the Anvil (how much an upgrade raises the item's Power), at the Enchantress (what each affix on offer gives), in Setting (the Power after setting a gem), in the Tavern (each candidate's Power) and in the Quarters (each companion's Power).\n- After drinking a potion that works for a number of fights, the game also says how much longer it lasts thanks to the Brotherhood of Herbalists."
     }
   }
 }

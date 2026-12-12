@@ -3384,6 +3384,22 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Mikstury na czas: komunikat o Bractwie Zielarzy (12.12.2026, od 0.7.31)
+
+Moderator (poz. 237), 12.12.2026, o dwóch Wywarach siły: „miały być na 4 walki a są na 6 walk”. To nie był błąd: korzyść Bractwa Zielarzy (589 C, `potionFights`: 0, 0, 1, 1, 2 walki według stopnia reputacji) wydłuża każdą miksturę na czas, a opis mikstury podaje tylko jej własne 2 walki. Teraz po wypiciu takiej mikstury gra dopisuje, skąd te walki: „Dzięki Bractwu Zielarzy każda taka mikstura działa o 1 walkę dłużej.” (`drunkHerbalists` w `data/professions.json`). Mikstury nie działają na Postrachy Krain, tak jak dotąd.
+
+## Tryb uproszczony: druga partia (1699–1705, 12.12.2026, od 0.7.31)
+
+Autor, 12.12.2026: „Ale trzeba jeszcze Towarzyszy tak samo uprościć. I pewnie wiele innych spraw, poszukaj ich”. Autor przyjął wszystkie pozycje 12.12.2026. Wszystko poniżej działa tylko w trybie uproszczonym, a w trybie zwykłym nic się nie zmienia.
+
+1. **„Załóż najlepsze” dla postaci (1699).** Nad plecakiem jest przycisk, gdy postać może założyć coś z plecaka, co podniesie jej Moc (▲). Okno pokazuje, co gra założy w każdym miejscu, zamiast czego i o ile wzrośnie Moc, a „Załóż” zakłada wszystko naraz (`/api/items/best`). Wybiera `bestGear` w `src/engine/preview.js`: w każdym miejscu przedmiot, który najbardziej podnosi Moc, najpierw broń, bo od niej zależy, co dają inne miejsca, a potem jeszcze raz po kolei, gdy coś opłaca się dopiero po zmianie innego miejsca. Liczy się tylko wzrost Mocy. Zdjęte przedmioty trafiają do plecaka albo wracają na stojak w Zbrojowni, więc plecak nie potrzebuje dodatkowego miejsca. Gdy w międzyczasie zmienił się plecak albo założone przedmioty, gra nic nie zakłada i prosi o ponowne sprawdzenie. W czasie wyprawy przycisku nie ma.
+2. **„Załóż najlepsze” dla towarzysza (1700).** To samo na stronie towarzysza, pod ekwipunkiem, według jego Mocy (`companionPower`, `/api/settlement/best`). Działa tam, gdzie zwykłe zakładanie przedmiotów towarzyszowi: w domu albo przy pracy w profesji. Przedmiotu, w którym oprawia się kamień, nie bierze.
+3. **„Zaznacz gorsze” przy rozbiórce (1701).** W „Rozbierz kilka” (Stół rozbiórki) przycisk zaznacza naraz przedmioty gorsze (▼) od tych, które nosi postać, jeśli żaden towarzysz nie dostałby z nimi więcej Mocy. Ulubionych nie zaznacza, a każdy zaznaczony można odznaczyć przed rozbiórką.
+4. **Kowadło (1702).** Na karcie przedmiotu, po „Ulepsz”, Kowadło mówi, o ile następne ulepszenie podniesie Moc przedmiotu, np. „Moc przedmiotu: 4450 → 4549 ▲ +99”. Liczby ulepszenia są pod „Szczegóły: wszystkie liczby”.
+5. **Zaklinaczka (1703).** Przy każdym afiksie do wyboru jest zmiana Mocy przedmiotu, gdy ten afiks zastąpi stary. Dotyczy przedmiotu, który postać może nosić, i przedmiotu, który nosi towarzysz.
+6. **Oprawianie (1704).** Pod wybranym kamieniem jest Moc po oprawieniu (`/api/professions/jewel/power`): przy przedmiocie założonym Moc postaci, przy przedmiocie z plecaka Moc samego przedmiotu, a przy przedmiocie towarzysza jego Moc. Liczba zmienia się razem z wybranym kamieniem.
+7. **Karczma i Kwatery (1705).** W Karczmie przy każdym kandydacie jest jego Moc, z jaką walczyłby po zwerbowaniu. W Kwaterach karta każdego towarzysza pokazuje Moc zamiast obrażeń, HP i pancerza.
+
 ## Legendarne materiały u Wszebora (#289, 12.12.2026, od 0.7.30)
 
 Autor, 12.12.2026: „Niech zaufany Wszebor sprzedaje legendarne materiały, ale z ograniczeniem 5 sztuk dziennie”.

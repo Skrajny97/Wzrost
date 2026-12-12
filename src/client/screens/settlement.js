@@ -16,6 +16,7 @@ import { fill, h, icon } from '../dom.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatNumber, saleGold, tradePace } from '../format.js';
 import { leaveView, openView } from '../history.js';
 import { t } from '../i18n.js';
+import { powerChange, simpleMode } from '../power.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { setMusicPlace } from '../music.js';
 import { dayPart } from '../scenes.js';
@@ -742,10 +743,14 @@ export function mountSettlement(container, { params = {} } = {}) {
 
     // The affixes she drew: the one tapped goes on the item.
     function choose(pending, again = {}) {
+      const powers = simpleMode() && pending.powers ? pending.powers : null;
       fill(
         body,
         h('div', { class: 'settlement-reforge-item' }, itemHead({ id: pending.itemId, name: pending.name })),
         h('p', { class: 'sheet-text', text: t('Zaklinaczka wylosowała {count} afiksy. Wybierz ten, który zastąpi „{old}”.', { count: pending.options.length, old: pending.old }) }),
+        // In the simplified mode, how each changes the item's Moc against
+        // the affix it replaces (the server's `powers`).
+        powers && h('p', { class: 'muted', text: t('Liczba przy afiksie mówi, o ile zmieni się Moc przedmiotu.') }),
         h(
           'div',
           { class: 'settlement-picks' },
@@ -763,6 +768,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   }),
               },
               h('span', { class: 'settlement-pick-text', text: label }),
+              powers && powerChange(powers[option]),
               icon('chevron', { size: 18 }),
             ),
           ),
@@ -1002,7 +1008,14 @@ export function mountSettlement(container, { params = {} } = {}) {
               h(
                 'summary',
                 { class: 'tavern-candidate-line' },
-                h('span', { class: 'tavern-candidate-name', text: t('{name}, {className}, poz. {level}', { name: candidate.name, className: candidate.className, level: candidate.level }) }),
+                h(
+                  'span',
+                  { class: 'tavern-candidate-name' },
+                  t('{name}, {className}, poz. {level}', { name: candidate.name, className: candidate.className, level: candidate.level }),
+                  // In the simplified mode its Moc on the line, to compare
+                  // the candidates at a glance (#287).
+                  simpleMode() && candidate.power !== undefined && h('span', { class: 'tavern-candidate-power', text: t('Moc {power}', { power: formatNumber(candidate.power) }) }),
+                ),
                 h('span', { class: 'tavern-candidate-price', text: t('{gold} zł.', { gold: formatNumber(candidate.price) }) }),
               ),
               companionCard(candidate, hire(candidate)),

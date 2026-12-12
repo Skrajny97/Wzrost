@@ -2745,6 +2745,11 @@
       "id": "0.7.30",
       "title": "Wersja 0.7.30",
       "body": "- Wszebor w Garbarni sprzedaje teraz także legendarne materiały: od stopnia relacji Zaufany, 3 rodzaje dziennie. Kupisz ich najwyżej 5 sztuk dziennie, wszystkich rodzajów razem.\n- Jego sklep pokazuje, ile legendarnych sztuk zostało Ci na dziś, a przy niższej relacji podpowiada, że będą od stopnia Zaufany."
+    },
+    {
+      "id": "0.7.31",
+      "title": "Wersja 0.7.31",
+      "body": "- W trybie uproszczonym nad plecakiem jest przycisk „Załóż najlepsze”, gdy coś z plecaka podniesie Moc postaci. Pokazuje, co założy, zamiast czego i o ile wzrośnie Moc, a „Załóż” zakłada wszystko naraz. Zdjęte przedmioty trafiają do plecaka.\n- Ten sam przycisk jest na stronie każdego towarzysza, pod jego ekwipunkiem.\n- W „Rozbierz kilka” przy Stole rozbiórki przycisk „Zaznacz gorsze” zaznacza naraz przedmioty gorsze od tych, które nosi postać, jeśli żaden towarzysz nie dostałby z nimi więcej Mocy. Ulubionych nie zaznacza.\n- Moc widać też w Kowadle (o ile ulepszenie podniesie Moc przedmiotu), u Zaklinaczki (co da każdy afiks do wyboru), w Oprawianiu (Moc po oprawieniu kamienia), w Karczmie (Moc każdego kandydata) i w Kwaterach (Moc każdego towarzysza).\n- Po wypiciu mikstury na czas gra mówi też, o ile dłużej działa ona dzięki Bractwu Zielarzy."
     }
   ]
 }

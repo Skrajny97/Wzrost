@@ -773,10 +773,14 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const sell = bag.some((item) => !(item.upgrade > 0) && !item.gem && !item.favorite);
     const pick = state.content.scrapperPick?.button && bag.some((item) => !item.favorite);
     const salvage = state.character.crafting.pace > 0 && bag.some((item) => item.salvage);
-    if (!sell && !pick && !salvage) return null;
+    // In the simplified mode, while an item the character may wear now
+    // would raise its Moc (#287).
+    const best = simpleMode() && !onExploration(state.character) && bag.some((item) => item.verdict === 'better' && !item.equipBlock);
+    if (!sell && !pick && !salvage && !best) return null;
     return h(
       'div',
       { class: 'bag-actions' },
+      best && h('button', { type: 'button', class: 'button button--system button--small', text: t('Załóż najlepsze'), onClick: (event) => withButton(event.currentTarget, bestSheet) }),
       sell && h('button', { type: 'button', class: 'button button--world button--small', text: t('Sprzedaj zbędne'), onClick: scrapperSheet }),
       pick &&
         h('button', {
@@ -1610,6 +1614,62 @@ function slotSheet(slot) {
   );
 }
 
+// „Załóż najlepsze” in the simplified mode (#287; the author, 12.12.2026:
+// „I pewnie wiele innych spraw, poszukaj ich”): what the server picks from
+// the bag by the Moc (bestGear in the engine), each pick with what it
+// replaces and its share of the rise, and the character's Moc before and
+// after; „Załóż” puts it all on at once. When the bag or the worn items
+// changed meanwhile, the sheet shows the picks anew.
+async function bestSheet() {
+  const plan = await call('GET', '/api/items/best');
+  const { bag, equipment } = state.character;
+  const picks = plan.picks.map((pick) => ({ ...pick, item: bag.find((one) => one.id === pick.id), off: pick.off === null ? null : equipment[pick.slot] }));
+  if (picks.length === 0 || picks.some((pick) => !pick.item)) {
+    toast(t('Nic w plecaku nie podniesie Mocy postaci.'));
+    return;
+  }
+  const putOn = async () => {
+    try {
+      await call('POST', '/api/items/best', { ids: picks.map((pick) => pick.id) });
+    } catch (error) {
+      if (error.code !== 'picks_changed') throw error;
+      toast(error.message);
+      closeSheet();
+      return bestSheet();
+    }
+    closeSheet();
+    toast(t('Założono: {items}. Moc postaci: {power}.', { items: countOf(picks.length, 'przedmiot', 'przedmioty', 'przedmiotów'), power: formatNumber(plan.after) }));
+  };
+  openSheet(
+    h('h2', { class: 'sheet-title', text: t('Załóż najlepsze') }),
+    h('p', { class: 'best-total' }, h('span', { text: t('Moc postaci: {before} → {after}', { before: formatNumber(plan.before), after: formatNumber(plan.after) }) }), ' ', powerChange(plan.after - plan.before)),
+    h(
+      'ul',
+      { class: 'item-list best-picks' },
+      picks.map((pick) =>
+        h(
+          'li',
+          { class: 'best-pick' },
+          h(
+            'span',
+            { class: 'best-pick-item' },
+            itemSummary(pick.item),
+            h('span', { class: 'muted best-pick-off', text: pick.off ? t('Zamiast: {name}', { name: pick.off.name }) : t('W tym miejscu postać nic teraz nie nosi.') }),
+          ),
+          powerChange(pick.change),
+        ),
+      ),
+    ),
+    h('p', { class: 'muted', text: t('Zdjęte przedmioty trafią do plecaka.') }),
+    h(
+      'div',
+      { class: 'sheet-actions' },
+      h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
+      h('button', { type: 'button', class: 'button button--system', text: t('Załóż'), onClick: (event) => withButton(event.currentTarget, putOn) }),
+    ),
+  );
+}
+
 // The slot's sheet again, as the character is now (after a star changed).
 function reopenSlot(slot) {
   if (state.content.slots.some((one) => one.id === slot.id)) slotSheet(slot);
@@ -2125,6 +2185,8 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
     takeApart.textContent = items.length > 0 ? t('Rozbierz ({count})', { count: formatNumber(items.length) }) : t('Rozbierz');
     takeApart.disabled = items.length === 0 || tooMany;
   };
+  /** @type {Map<string, HTMLElement>} */
+  const tiles = new Map();
   const tile = (item) => {
     const favorite = Boolean(item.favorite);
     const button = h(
@@ -2167,8 +2229,32 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
       favoriteBadge(item),
       h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
     );
+    tiles.set(item.id, button);
     return h('li', {}, button);
   };
+  // In the simplified mode, "Zaznacz gorsze" marks every item the table
+  // takes that is worse by the Moc than what the character wears in its
+  // slot and better for none of its companions, never a favourite, nor one
+  // without a verdict (for another class, or above the level lock, which may
+  // serve later); the player can unmark any (the author, 12.12.2026: „I
+  // pewnie wiele innych spraw, poszukaj ich”).
+  const worse = simpleMode() ? bag.filter((item) => takes(item) && !item.favorite && item.verdict === 'worse' && !(item.betterFor ?? []).length) : [];
+  const markWorse = () => {
+    for (const item of worse) {
+      if (!marked.has(item.id)) last = item.id;
+      marked.add(item.id);
+      tiles.get(item.id)?.setAttribute('aria-pressed', 'true');
+    }
+    update();
+  };
+  const worseTools =
+    worse.length > 0 &&
+    h(
+      'div',
+      { class: 'salvage-worse' },
+      h('button', { type: 'button', class: 'button button--system button--small', onClick: markWorse, text: t('Zaznacz gorsze ({count})', { count: formatNumber(worse.length) }) }),
+      h('p', { class: 'muted', text: t('Zaznacza przedmioty gorsze od tych, które nosi postać, jeśli żaden towarzysz nie dostałby z nimi więcej Mocy. Ulubionych nie zaznacza.') }),
+    );
   const go = async (button) => {
     const items = chosen();
     const upgraded = items.filter((item) => item.upgrade > 0).length;
@@ -2214,9 +2300,11 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
     });
   };
   const dim = bag.some((item) => !takes(item));
+  const grid = h('ul', { class: 'bag-grid salvage-grid' }, bag.map(tile));
   return {
     nodes: [
-      h('ul', { class: 'bag-grid salvage-grid' }, bag.map(tile)),
+      worseTools,
+      grid,
       dim && h('p', { class: 'muted', text: t('Przyciemnionych stół jeszcze nie bierze: ich rzadkość wymaga wyższego poziomu Stołu rozbiórki.') }),
       bag.some((item) => item.favorite) && h('p', { class: 'muted', text: t('Przedmiotów z gwiazdką stół nie rozbierze: to Twoje ulubione. Gwiazdkę zdejmiesz w karcie przedmiotu.') }),
       h('div', { class: `salvage-bar${inline ? ' salvage-bar--inline' : ''}` }, described, named, summary, roomNote, takeApart),
@@ -2236,7 +2324,9 @@ function salvageCard(item) {
       { class: 'salvage-last-text' },
       h('span', { class: 'item-name', vars: { '--rarity': item.color }, text: itemTitle(item) }),
       h('span', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier].filter(Boolean).join(' · ') }),
-      item.properties.length > 0 && h('span', { class: 'item-stats', text: item.properties.join(' · ') }),
+      simpleMode() && item.power
+        ? h('span', { class: 'item-stats' }, `${t('Moc przedmiotu: {power}', { power: formatNumber(item.power.item) })} `, powerChange(item.power.change))
+        : item.properties.length > 0 && h('span', { class: 'item-stats', text: item.properties.join(' · ') }),
       item.gem && h('span', { class: 'salvage-last-gem', vars: { '--rarity': item.gem.color } }, mineralSprite(item.gem.id), ` ${item.gem.line}`),
     ),
   ];
@@ -2302,6 +2392,20 @@ export function enchanterLink(item, { id = item.id, away = false } = {}) {
       }),
   );
 }
+
+// What the Kowadło's next upgrade gives, in numbers.
+const anvilLines = (next) => h('ul', { class: 'preview-list' }, next.properties.map((line) => h('li', { class: 'preview-up', text: line })));
+
+// In the simplified mode, the item's Moc now and after the Kowadło's next
+// upgrade, with the change („Moc przedmiotu: 340 → 365 +25”).
+const anvilPower = ({ item, change }) =>
+  h(
+    'p',
+    { class: 'simple-anvil' },
+    h('span', { text: t('Moc przedmiotu: {now} → {after}', { now: formatNumber(item - change), after: formatNumber(item) }) }),
+    ' ',
+    powerChange(change),
+  );
 
 // The Kowadło part of the item card: the next upgrade with its price, chance
 // and risk, or why there is none, and where the item may break, a Zwój
@@ -2415,7 +2519,9 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
     { class: 'compare anvil' },
     title,
     step,
-    h('ul', { class: 'preview-list' }, next.properties.map((line) => h('li', { class: 'preview-up', text: line }))),
+    // In the simplified mode the item's Moc after the upgrade, and its
+    // numbers under a fold (the server's `next.power`).
+    ...(simpleMode() && next.power ? [anvilPower(next.power), detailsFold(t('Szczegóły: wszystkie liczby'), anvilLines(next))] : [anvilLines(next)]),
     h('p', { class: 'anvil-chance', text: t('Szansa powodzenia: {chance}', { chance: percent(next.chance) }) }),
     h(
       'ul',

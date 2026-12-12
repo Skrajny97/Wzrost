@@ -2,12 +2,13 @@
 // DECISIONS.md, „Tryb uproszczony”): switched in Ustawienia and kept with
 // the character, its free points out by the class at once, the verdicts on
 // the bag by the Moc alone, and the Moc of an item of the Targowisko, the
-// Przechowalnia and the Skrzynia Gildii.
+// Przechowalnia and the Skrzynia Gildii; then (#287) „Załóż najlepsze”, the
+// Moc of the Kowadło's next upgrade and of the Zaklinaczka's new affixes.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { createRng, generateItem, questPeriod } from '../src/engine/index.js';
+import { createRng, generateItem, questPeriod, reforgeCost } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -162,5 +163,170 @@ describe('the simplified mode', () => {
     assert.equal(answer.status, 200, JSON.stringify(answer.data));
     assert.equal(answer.data.power.item, answer.data.power.change);
     assert.equal((await call('GET', `/api/guild/chest/power?id=${put.meta.last_row_id + 5}`, { cookie: cookies.prosta })).status, 404);
+  });
+
+  test('„Załóż najlepsze” puts on at once what raises the Moc most, the picks the sheet showed only, in the simplified mode only (#287)', async () => {
+    await give(item('sword', 20, 'common', 'best-worn-sword'), { slot: 'weapon' });
+    const sword = await give(item('sword', 28, 'epic', 'best-new-sword'));
+    const helmet = await give(item('helmet', 28, 'epic', 'best-helmet'));
+    // One it cannot wear yet, far above its level.
+    await give(item('helmet', 200, 'epic', 'best-far-helmet'));
+    assert.equal((await call('GET', '/api/items/best', { cookie: cookies.prosta })).status, 403);
+    await simple(true);
+    const plan = await call('GET', '/api/items/best', { cookie: cookies.prosta });
+    assert.equal(plan.status, 200, JSON.stringify(plan.data));
+    const { picks, before, after } = plan.data;
+    // The weapon first; each pick's share adds up to the rise.
+    assert.deepEqual(
+      picks.map((pick) => [pick.slot, pick.id]),
+      [
+        ['weapon', sword],
+        ['head', helmet],
+      ],
+    );
+    assert.notEqual(picks[0].off, null);
+    assert.equal(picks[1].off, null);
+    assert.equal(picks.reduce((sum, pick) => sum + pick.change, 0), after - before);
+    assert.ok(after > before);
+    // Other ids than the picks: nothing goes on.
+    const wrong = await call('POST', '/api/items/best', { cookie: cookies.prosta, body: { ids: [sword] } });
+    assert.equal(wrong.status, 409);
+    assert.equal(wrong.data.error.code, 'picks_changed');
+    assert.equal((await character()).equipment.head, null);
+    const done = await call('POST', '/api/items/best', { cookie: cookies.prosta, body: { ids: picks.map((pick) => pick.id) } });
+    assert.equal(done.status, 200, JSON.stringify(done.data));
+    const after2 = done.data.character;
+    assert.equal(after2.equipment.weapon.id, sword);
+    assert.equal(after2.equipment.head.id, helmet);
+    assert.equal(after2.combat.power, after);
+    // The old sword back in the bag, and nothing better left.
+    assert.ok(after2.bag.some((one) => one.base === 'sword' && one.verdict === 'worse'));
+    assert.deepEqual((await call('GET', '/api/items/best', { cookie: cookies.prosta })).data.picks, []);
+    assert.equal((await call('POST', '/api/items/best', { cookie: cookies.prosta, body: { ids: [] } })).status, 409);
+  });
+
+  test('„Załóż najlepsze” for a companion: what raises its Moc most goes on at once, what it wore back to the bag (#287)', async () => {
+    const { id } = await first("SELECT id FROM characters WHERE name = 'Prosta'");
+    await run("INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (?, 'quarters', 1, 0, 0)", id);
+    await run("UPDATE characters SET gold = 100000 WHERE name = 'Prosta'");
+    const settlement = async () => (await call('GET', '/api/settlement', { cookie: cookies.prosta })).data.settlement;
+    const [candidate] = (await settlement()).companions.candidates;
+    // The Karczma's candidates have their Moc in the simplified mode only.
+    assert.equal(candidate.power, undefined);
+    assert.equal((await call('POST', '/api/settlement/hire', { cookie: cookies.prosta, body: { candidateId: candidate.id } })).status, 200);
+    const cls = content.classesById[candidate.classId];
+    const weaponBase = content.bases.find((base) => (base.family ?? base.id) === cls.weapons.at(-1) && !(base.classLevel > 25));
+    const weapon = await give(item(weaponBase.id, 30, 'epic', 'companion-best-weapon'));
+    const boots = await give(item('boots', 25, 'rare', 'companion-best-boots'));
+    // Kept for the character: another class's weapon the companion cannot use.
+    const other = content.bases.find((base) => base.slot === 'weapon' && !cls.weapons.includes(base.family ?? base.id));
+    await give(item(other.id, 25, 'epic', 'companion-best-other'));
+    const plan = () => call('GET', `/api/settlement/best?companionId=${encodeURIComponent(candidate.id)}`, { cookie: cookies.prosta });
+    assert.equal((await plan()).status, 403);
+    await simple(true);
+    const { hired: [hired], candidates } = (await settlement()).companions;
+    assert.ok(candidates.length > 0 && candidates.every((one) => Number.isInteger(one.power) && one.power > 0), JSON.stringify(candidates.map((one) => one.power)));
+    const ownWeapon = hired.wear.find((place) => place.slot === 'weapon').item;
+    const bootsName = (await character()).bag.find((one) => one.id === boots).name;
+    const shown = await plan();
+    assert.equal(shown.status, 200, JSON.stringify(shown.data));
+    const { picks, before, after } = shown.data;
+    assert.equal(before, hired.power.now);
+    // The weapon first; each pick's share adds up to the rise.
+    assert.deepEqual(
+      picks.map((pick) => [pick.slot, pick.id]),
+      [
+        ['weapon', weapon],
+        ['feet', boots],
+      ],
+    );
+    assert.equal(picks.reduce((sum, pick) => sum + pick.change, 0), after - before);
+    assert.ok(after > before);
+    const wrong = await call('POST', '/api/settlement/best', { cookie: cookies.prosta, body: { companionId: candidate.id, ids: [weapon] } });
+    assert.equal(wrong.status, 409);
+    assert.equal(wrong.data.error.code, 'picks_changed');
+    const done = await call('POST', '/api/settlement/best', { cookie: cookies.prosta, body: { companionId: candidate.id, ids: picks.map((pick) => pick.id) } });
+    assert.equal(done.status, 200, JSON.stringify(done.data));
+    const dressed = done.data.settlement.companions.hired[0];
+    assert.equal(dressed.power.now, after);
+    assert.equal(dressed.wear.find((place) => place.slot === 'feet').item.name, bootsName);
+    // Its own weapon back in the bag, the bag's two gone from it, the other
+    // class's weapon still there; nothing better left.
+    const { bag } = done.data.character;
+    assert.ok(bag.some((one) => one.name === ownWeapon.name));
+    assert.ok(!bag.some((one) => one.id === weapon || one.id === boots));
+    assert.equal(bag.filter((one) => one.slot === 'weapon').length, 2);
+    assert.deepEqual((await plan()).data.picks, []);
+    const none = await call('POST', '/api/settlement/best', { cookie: cookies.prosta, body: { companionId: candidate.id, ids: [] } });
+    assert.equal(none.status, 409);
+    assert.equal(none.data.error.code, 'nothing_better');
+  });
+
+  test('at the Oprawianie, what each gem would make of the Moc: the character\'s for what it wears, the item\'s own for the bag (#287)', async () => {
+    const sword = await give(item('sword', 25, 'rare', 'set-sword'), { slot: 'weapon' });
+    const helmet = await give(item('helmet', 25, 'rare', 'set-helmet'));
+    const ask = (query) => call('GET', `/api/professions/jewel/power?${query}`, { cookie: cookies.prosta });
+    assert.equal((await ask(`itemId=${sword}`)).status, 403);
+    await simple(true);
+    const view = await character();
+    const worn = await ask(`itemId=${sword}`);
+    assert.equal(worn.status, 200, JSON.stringify(worn.data));
+    assert.equal(worn.data.who, 'character');
+    assert.equal(worn.data.now, view.combat.power);
+    const gems = content.minerals.filter((mineral) => mineral.kind === 'gem');
+    assert.deepEqual(Object.keys(worn.data.gems).sort(), gems.map((gem) => gem.id).sort());
+    // A gem raises every number of the item: the Moc grows, the more the
+    // stronger the gem.
+    const [weakest, strongest] = [gems.reduce((a, b) => (a.setBonus <= b.setBonus ? a : b)), gems.reduce((a, b) => (a.setBonus >= b.setBonus ? a : b))];
+    assert.ok(worn.data.gems[weakest.id] > worn.data.now, JSON.stringify(worn.data));
+    assert.ok(worn.data.gems[strongest.id] > worn.data.gems[weakest.id]);
+    const bag = await ask(`itemId=${helmet}`);
+    assert.equal(bag.data.who, 'item');
+    assert.equal(bag.data.now, view.bag.find((one) => one.id === helmet).power.item);
+    assert.ok(bag.data.gems[strongest.id] > bag.data.now);
+    assert.equal((await ask(`itemId=${helmet + 99}`)).status, 404);
+  });
+
+  test("on the Kowadło, the Moc an item's next upgrade gives it, in the simplified mode only (#287)", async () => {
+    const { id } = await first("SELECT id FROM characters WHERE name = 'Prosta'");
+    await run("INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (?, 'anvil', 2, 0, 1)", id);
+    await give(item('sword', 25, 'rare', 'anvil-sword'), { slot: 'weapon' });
+    await give(item('helmet', 25, 'rare', 'anvil-helmet'));
+    assert.ok((await character()).equipment.weapon.anvil.next);
+    assert.equal((await character()).equipment.weapon.anvil.next.power, undefined);
+    await simple(true);
+    const view = await character();
+    const { power } = view.equipment.weapon.anvil.next;
+    assert.ok(power.change > 0, JSON.stringify(power));
+    assert.equal(power.item - power.change, view.equipment.weapon.power.item);
+    const helmet = view.bag.find((one) => one.base === 'helmet');
+    assert.ok(helmet.anvil.next.power.change >= 0, JSON.stringify(helmet.anvil.next.power));
+    assert.equal(helmet.anvil.next.power.item - helmet.anvil.next.power.change, helmet.power.item);
+  });
+
+  test("at the Zaklinaczka, each new affix to choose says how it changes the item's Moc (#287)", async () => {
+    await run("UPDATE characters SET tutorial = NULL, met = '[\"wolf\"]', gold = 100000 WHERE name = 'Prosta'");
+    const sword = item('sword', 20, 'rare', 'reforge-sword');
+    const itemId = await give(sword);
+    const trusted = content.settlement.standings.find((standing) => standing.id === 'trusted').points;
+    const cost = reforgeCost(sword, 0, content);
+    await run(
+      'UPDATE characters SET settlement = ?, materials = ? WHERE name = ?',
+      JSON.stringify({ relations: { [content.settlement.reforge.resident]: trusted } }),
+      JSON.stringify({ [`wolf-pelt:${cost.materials.rarity}`]: cost.materials.count * 2 }),
+      'Prosta',
+    );
+    await simple(true);
+    const own = async () => (await character()).bag.find((one) => one.id === itemId).power.item;
+    const before = await own();
+    const reforged = await call('POST', '/api/settlement/reforge', { cookie: cookies.prosta, body: { itemId, affix: 0 } });
+    assert.equal(reforged.status, 200, JSON.stringify(reforged.data));
+    const { options, powers } = reforged.data.pending;
+    assert.equal(powers.length, options.length);
+    assert.ok(powers.every(Number.isInteger), JSON.stringify(powers));
+    // Chosen, the item's Moc is as the number said.
+    const chosen = options.length - 1;
+    assert.equal((await call('POST', '/api/settlement/reforge/choose', { cookie: cookies.prosta, body: { option: chosen } })).status, 200);
+    assert.equal(await own(), before + powers[chosen]);
   });
 });

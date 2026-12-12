@@ -1042,6 +1042,9 @@
       "drunkWay": [
         "The character fights this exploration as it set out, so this bonus will work from the next exploration."
       ],
+      "drunkHerbalists": [
+        "Thanks to the Brotherhood of Herbalists, each such potion lasts {fights} longer."
+      ],
       "armorFights": [
         "Tough Skin was active in {fights} of {all} fights."
       ],

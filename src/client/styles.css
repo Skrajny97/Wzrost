@@ -6221,6 +6221,49 @@ summary {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.simple-anvil {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.salvage-worse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 8px;
+}
+.salvage-worse .muted {
+  margin: 0;
+  flex: 1 1 14em;
+  min-width: 0;
+}
+/* „Załóż najlepsze” (#287): each pick with what it replaces, its share of
+   the rise beside it. */
+.best-total {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.best-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.best-pick-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.best-pick-off {
+  overflow-wrap: anywhere;
+}
 .simple-line .simple-change {
   font-size: inherit;
 }
@@ -19246,6 +19289,17 @@ button.tcard-slot {
 
 .tavern-candidate-name {
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Its Moc under the name in the simplified mode (#287). */
+.tavern-candidate-power {
+  display: block;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .tavern-candidate-price {

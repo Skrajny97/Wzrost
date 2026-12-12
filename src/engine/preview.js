@@ -161,6 +161,66 @@ export function powerJudge(character, worn, content) {
   };
 }
 
+// „Załóż najlepsze” of the simplified mode (#287; the author, 12.12.2026:
+// „I pewnie wiele innych spraw, poszukaj ich”): of the items the wearer may
+// put on (`candidates`, from its bag), in each slot the one that raises its
+// Moc most in place of what the slot holds, slot by slot in the order of
+// `slots`, each counted with what the slots before it took; then round the
+// slots again, for an item that pays only after another's change (a weapon
+// that uses another attribute). Only a rise counts (powerVerdict's
+// 'better'), so the Moc grows with every pick and the rounds end.
+// `judgeOf(gear)` gives the wearer's Moc in `gear` (`now`) and with an item
+// in place of what its slot holds (`power`): powerJudge for the character,
+// companionPower for a companion. The picks in the order of `slots`, each
+// with its slot's share of the rise (`change`; together they make
+// `after - before`).
+/**
+ * @param {(gear: Item[]) => { now: number, power: (item: Item) => number }} judgeOf
+ * @param {Item[]} worn
+ * @param {Item[]} candidates
+ * @param {string[]} slots
+ * @returns {{ picks: { item: Item, change: number }[], before: number, after: number }}
+ */
+export function bestGear(judgeOf, worn, candidates, slots) {
+  let gear = [...worn];
+  let judge = judgeOf(gear);
+  const before = judge.now;
+  /** @type {Map<string, { item: Item, change: number }>} */
+  const picks = new Map();
+  for (let round = 0; round < 3; round += 1) {
+    let moved = false;
+    for (const slot of slots) {
+      const taken = picks.get(slot)?.item;
+      /** @type {Item | null} */
+      let best = null;
+      let rise = 0;
+      for (const item of candidates) {
+        if (item.slot !== slot || item === taken) continue;
+        const change = judge.power(item) - judge.now;
+        if (powerVerdict(change) === 'better' && change > rise) {
+          best = item;
+          rise = change;
+        }
+      }
+      if (!best) continue;
+      const chosen = best;
+      gear = [...gear.filter((one) => one.slot !== slot), chosen];
+      picks.set(slot, { item: chosen, change: (picks.get(slot)?.change ?? 0) + rise });
+      judge = judgeOf(gear);
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return {
+    picks: slots.flatMap((slot) => {
+      const pick = picks.get(slot);
+      return pick ? [pick] : [];
+    }),
+    before,
+    after: judge.now,
+  };
+}
+
 // The stats screen's Parametry dodatkowe (the author, after a player asked
 // for the total armour: "Mozna zbudować jakies okno w statystykach
 // <Parametry dodatkowe>"): the ratings behind the combat values and what

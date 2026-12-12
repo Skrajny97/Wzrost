@@ -16,6 +16,7 @@ import { h, icon } from './dom.js';
 import { formatCountdown, formatDecimal, formatNumber } from './format.js';
 import { openView } from './history.js';
 import { t } from './i18n.js';
+import { simpleMode } from './power.js';
 import { call, serverNow } from './state.js';
 import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js';
 
@@ -148,7 +149,12 @@ export function companionCard(companion, action) {
         h('p', { class: 'settlement-resident-name', text: t('{name}, {className}, poz. {level}', { name: companion.name, className: classLine(companion), level: companion.level }) }),
         h('p', {
           class: 'muted',
-          text: `${t('HP {hp} · pancerz {armor}', { hp: formatNumber(companion.maxHp), armor: formatNumber(companion.armor) })}${companion.profession ? ` · ${companion.profession}` : ''}`,
+          // In the simplified mode its Moc in place of the numbers (#287).
+          text: `${
+            simpleMode() && companion.power !== undefined
+              ? t('Moc {power}', { power: formatNumber(companion.power) })
+              : t('HP {hp} · pancerz {armor}', { hp: formatNumber(companion.maxHp), armor: formatNumber(companion.armor) })
+          }${companion.profession ? ` · ${companion.profession}` : ''}`,
         }),
         h('p', { class: 'muted settlement-resident-story', text: companion.story }),
       ),
@@ -291,7 +297,10 @@ function quartersCard(companion) {
       h(
         'span',
         { class: 'quarters-card-stats' },
-        t('Obrażenia {min}–{max} · HP {hp} · pancerz {armor}', { min: formatNumber(stats.damageMin), max: formatNumber(stats.damageMax), hp: formatNumber(stats.maxHp), armor: formatNumber(stats.armor) }),
+        // In the simplified mode its Moc in place of the numbers (#287).
+        simpleMode() && companion.power
+          ? t('Moc {power}', { power: formatNumber(companion.power.now) })
+          : t('Obrażenia {min}–{max} · HP {hp} · pancerz {armor}', { min: formatNumber(stats.damageMin), max: formatNumber(stats.damageMax), hp: formatNumber(stats.maxHp), armor: formatNumber(stats.armor) }),
       ),
       h('span', { class: 'quarters-card-stay', text: companion.stay.text }),
       marks.length > 0 && h('span', { class: 'quarters-card-marks' }, marks),

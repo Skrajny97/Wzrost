@@ -11,6 +11,7 @@ import {
   addQuestProgress,
   affixesMark,
   bagStacks,
+  bestGear,
   brotherhoodPerk,
   brotherhoodPerks,
   campBonus,
@@ -34,7 +35,10 @@ import {
   companionText,
   companionAt,
   companionPreview,
+  companionPower,
   companionPowers,
+  canUse,
+  powerJudge,
   companionSlots,
   companionValues,
   companionBetterSlots,
@@ -117,8 +121,10 @@ import {
   bagCapacityOf,
   bagItems,
   bagPlaces,
+  itemsInSetting,
   requireNotInSetting,
   requireOffRack,
+  requireSimple,
   characterView,
   currentHp,
   engineCharacter,
@@ -426,7 +432,7 @@ export function settlementView(player, stored, board, now) {
         .filter(({ item }) => item.affixes?.length > 0)
         .map((entry) => reforgeView(entry, stocks.materials, hintsKey(player.row, entry))),
       choices: choicesOf(stored),
-      pending: pendingView(pendingOf(stored, player.items)),
+      pending: pendingView(pendingOf(stored, player.items), player),
     },
     tavern: tavernView(player.row, stored, now),
     // Poszukiwani: the sołtys's wanted posters of the day (wanted.js).
@@ -925,7 +931,13 @@ function companionsView(player, stored, now) {
         stay: stayView(companion, hired, away),
       };
     }),
-    candidates: candidates.map((candidate) => ({ ...companionView(candidate, row), price: hireCost(candidate, content(), points) })),
+    // In the simplified mode each with its Moc as it would fight once hired
+    // (#287), as the hired ones have theirs.
+    candidates: candidates.map((candidate) => ({
+      ...companionView(candidate, row),
+      price: hireCost(candidate, content(), points),
+      ...(simpleOn(row) && { power: companionPower(candidate, ownerLevels(row), content()) }),
+    })),
     // "Nowi kandydaci" (890 B): the next draw's gold and how many are left
     // this week, or none left ({ left: 0 }).
     redraw: candidateRedraw(row.level, candidateDrawsOf(stored, now), content()) ?? { gold: null, left: 0, perWeek: content().settlement.companions.redraws.perWeek },
@@ -1121,16 +1133,42 @@ export function affixHints(affixes, key) {
 // The affixes to choose from after a reforging: the item, the affix they
 // replace and each new one as the item would show it; for an item a hired
 // companion wears, who wears it and where (wearView).
-function pendingView(pending) {
+function pendingView(pending, player = null) {
   if (!pending) return null;
   const { item, affix, options } = pending;
+  const powers = optionPowers(pending, player);
   return {
     itemId: item.id,
     name: itemName(item, content()),
     ...(pending.companion && wearView(pending)),
     old: affixLabel(beforeReforge(pending), affix),
     options: options.map((option) => affixLabel(withAffix(item, affix, option), affix)),
+    ...(powers && { powers }),
   };
+}
+
+// In the simplified mode, what each affix drawn gives the item: the change
+// of its own Moc against the affix it replaces (`powers`, in the order of
+// the options), for an item of the character's that it can wear
+// (powerJudge) or for one a hired companion wears (companionPowers); none
+// otherwise (the author, 12.12.2026: „I pewnie wiele innych spraw, poszukaj
+// ich”).
+function optionPowers(pending, player) {
+  if (!player || !simpleOn(player.row)) return null;
+  const { item, affix, options } = pending;
+  const { row } = player;
+  /** @type {(one: any) => number} */
+  let own;
+  if (pending.companion) {
+    const powers = companionPowers(pending.companion, { level: row.level, classLevel: row.class_level }, content());
+    own = (one) => powers.of(one).item;
+  } else {
+    if (!canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()) || content().slotsById[item.slot].locked) return null;
+    const judge = powerJudge(engineCharacter(row), player.items.filter((one) => one.equippedSlot), content());
+    own = (one) => judge.of(one).item;
+  }
+  const before = own(beforeReforge(pending));
+  return options.map((option) => own(withAffix(item, affix, option)) - before);
 }
 
 // The reward waiting for a brotherhood's new standings (593 A and B), as
@@ -1486,6 +1524,94 @@ export async function equipCompanion(context) {
     db
       .prepare('DELETE FROM items WHERE id = ? AND character_id = ? AND slot IS NULL AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND settlement = ?)')
       .bind(item.id, row.id, row.id, row.version + 1, saved),
+    ...off.map((one) => backToBag(db, row, one, saved, context.now)),
+  ]);
+  if (result.meta.changes !== 1) throw changed();
+  const after = await loadPlayer(db, session.userId);
+  return json({ settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now), character: characterView(after, context.now) });
+}
+
+// „Załóż najlepsze” for a companion in the character's simplified mode
+// (#287; the author, 12.12.2026: „trzeba jeszcze Towarzyszy tak samo
+// uprościć”): what bestGear in the engine picks for it from the bag by its
+// Moc (companionPower, the number on its page), of the items it may put on
+// now (companionWearBlock), none a gem is being set in, the weapon first,
+// as for the character's own (inventory.js).
+function companionBestPicks(player, companion) {
+  const owner = ownerLevels(player.row);
+  const slots = companionSlots(content());
+  const setting = itemsInSetting(player);
+  const candidates = bagItems(player).filter((item) => slots.includes(item.slot) && !setting.has(item.id) && companionWearBlock(companion, item, content(), owner) === null);
+  const judgeOf = (gear) => ({
+    now: companionPower(companion, owner, content(), gear),
+    power: (item) => companionPower(companion, owner, content(), [...gear.filter((worn) => worn.slot !== item.slot), item]),
+  });
+  const order = [...slots.filter((slot) => slot === 'weapon'), ...slots.filter((slot) => slot !== 'weapon')];
+  return bestGear(judgeOf, companion.gear ?? [], candidates, order);
+}
+
+const nothingBetter = (companion) =>
+  new ApiError(409, 'nothing_better', companion.appearance === 'female' ? 'Nic w plecaku nie podniesie Mocy towarzyszki.' : 'Nic w plecaku nie podniesie Mocy towarzysza.');
+
+// ?companionId=…: what „Załóż najlepsze” would put on the companion: each
+// pick's slot, its id and its share of the rise of the companion's Moc
+// (`change`), with its Moc now (`before`) and after (`after`).
+export async function companionBestPlan(context) {
+  const { player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  requireSimple(player);
+  const companion = (settlementOf(row).companions ?? []).find((one) => one.id === new URL(context.request.url).searchParams.get('companionId'));
+  if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
+  const { picks, before, after } = companionBestPicks(player, companion);
+  return json({ companionId: companion.id, before, after, picks: picks.map(({ item, change }) => ({ slot: item.slot, id: item.id, change })) });
+}
+
+// { companionId, ids }: the companion puts on what companionBestPlan
+// showed, the same items only: when the bag or its gear changed meanwhile
+// and the picks differ, nothing is put on and the page asks again (409).
+// Each pick comes from the bag in place of what the companion wore in its
+// slot, which goes back to the bag, so the bag never needs more room. As
+// equipCompanion: at home or at a profession's work, in one batch while the
+// character is as read and every pick still in its bag.
+export async function equipCompanionBest(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  requireSimple(player);
+  const body = await readJson(context.request);
+  const stored = settlementOf(row);
+  const hired = stored.companions ?? [];
+  const companion = hired.find((one) => one.id === body.companionId);
+  if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
+  requireCompanionHome(player, companion, context.now);
+  const { picks } = companionBestPicks(player, companion);
+  if (picks.length === 0) throw nothingBetter(companion);
+  const ids = picks.map(({ item }) => item.id);
+  const asked = Array.isArray(body.ids) ? body.ids : [];
+  if (asked.length !== ids.length || !ids.every((id) => asked.includes(id))) {
+    throw new ApiError(409, 'picks_changed', 'Plecak albo założone przedmioty się zmieniły. Sprawdź jeszcze raz.');
+  }
+  let dressed = companion;
+  /** @type {Record<string, any>[]} */
+  const off = [];
+  for (const { item } of picks) {
+    const { id: _id, equippedSlot: _slot, ...data } = item;
+    const worn = wearOnCompanion(dressed, data);
+    dressed = worn.companion;
+    off.push(...worn.off);
+  }
+  const next = { ...stored, companions: hired.map((one) => (one === companion ? dressed : one)) };
+  const saved = JSON.stringify(next);
+  const marks = ids.map(() => '?').join(', ');
+  const db = context.env.DB;
+  const [result] = await db.batch([
+    db
+      .prepare(`UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND (SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${marks})) = ?`)
+      .bind(saved, row.id, row.version, row.id, ...ids, ids.length),
+    db
+      .prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${marks}) AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND settlement = ?)`)
+      .bind(row.id, ...ids, row.id, row.version + 1, saved),
     ...off.map((one) => backToBag(db, row, one, saved, context.now)),
   ]);
   if (result.meta.changes !== 1) throw changed();
@@ -1871,7 +1997,7 @@ export async function reforgeAtEnchantress(context) {
   const after = await loadPlayer(db, session.userId);
   const saved = after.items.find((candidate) => candidate.id === item.id);
   if (saved?.lastRoll !== roll) throw changed();
-  const pending = pendingView(pendingOf(settlementOf(after.row), after.items));
+  const pending = pendingView(pendingOf(settlementOf(after.row), after.items), after);
   return json({
     item: saved,
     gold: cost.gold,
@@ -1926,7 +2052,7 @@ async function reforgeOnCompanion(context, session, player, stored, body) {
   ]);
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
-  const pending = pendingView(pendingOf(settlementOf(after.row), after.items));
+  const pending = pendingView(pendingOf(settlementOf(after.row), after.items), after);
   const shown = { ...reforged, id };
   return json({
     item: shown,
