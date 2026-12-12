@@ -1,0 +1,14 @@
+{
+  "id": "decor-barrels",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two old wooden barrels with iron hoops standing side by side and a third barrel lying on its side in front of them, a small wooden crate beside them, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023730126069810658
+  },
+  "images": 1
+}

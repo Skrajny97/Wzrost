@@ -1,0 +1,14 @@
+{
+  "id": "decor-system-crystal",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a floating crystal of the System: a tall cyan-blue hexagonal crystal hovering above a small round dark stone pedestal carved with glowing cyan runes, a soft cyan glow around the crystal, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023802300779978434
+  },
+  "images": 1
+}

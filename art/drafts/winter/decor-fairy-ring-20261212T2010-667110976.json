@@ -1,0 +1,14 @@
+{
+  "id": "decor-fairy-ring",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a fairy ring: a small circle of red-capped toadstools with white spots and a few little brown mushrooms, faintly glowing, seen from above at a three-quarter angle, game sprite, the mushrooms alone, no grass, no ground, no background",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023754968525992504
+  },
+  "images": 1
+}

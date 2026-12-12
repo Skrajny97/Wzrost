@@ -1,0 +1,14 @@
+{
+  "id": "decor-beehive",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a traditional Slavic straw beehive skep, a dome of coiled golden straw with a small dark entrance hole, standing on a low wooden stand, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023818654720942183
+  },
+  "images": 1
+}

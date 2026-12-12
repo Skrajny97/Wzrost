@@ -1,0 +1,14 @@
+{
+  "id": "decor-scarecrow",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a scarecrow: a straw-stuffed figure on a wooden cross, an old patched brown coat, a burlap sack head with a stitched smile, a worn wide straw hat, straw sticking out of the sleeves, seen from the front, game sprite, the object alone, no ground, no background",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023912047395070395
+  },
+  "images": 1
+}

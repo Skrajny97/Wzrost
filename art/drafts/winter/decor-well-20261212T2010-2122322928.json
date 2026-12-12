@@ -1,0 +1,14 @@
+{
+  "id": "decor-well",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small old village well: a round wall of grey fieldstones under a little wooden shingle roof on two posts, a wooden crank with a rope and a wooden bucket, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02369557764731513
+  },
+  "images": 1
+}

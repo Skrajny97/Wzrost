@@ -1,0 +1,14 @@
+{
+  "id": "decor-flowerbed",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small round flower bed edged with grey fieldstones, full of wild meadow flowers: red poppies, blue cornflowers, white daisies and yellow buttercups, seen from above at a three-quarter angle, game sprite, the object alone, no grass around it, no background",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023762208610534668
+  },
+  "images": 1
+}
