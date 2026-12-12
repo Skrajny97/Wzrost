@@ -1,0 +1,19 @@
+{
+  "id": "camp-style-future",
+  "tool": "pixellab generate-image-v2",
+  "description": "top-down pixel art game map seen from above at a slight angle, bright vivid colours, crisp dark outlines: a futuristic sci-fi outpost in the same layout as the reference: a high metal wall around a square yard with a sliding gate in the middle of the top and of the bottom, nine buildings in three rows around a round landing pad with a glowing blue reactor in the middle, paths from the middle to each building and a road down to the bottom gate; the ground is grey and white metal floor plates with yellow and black hazard stripes along the edges, the paths are lit by neon blue strips, the buildings are white and grey high-tech modules with domes, antennas, satellite dishes, solar panels and neon blue windows: a laser sawmill, a robot workshop, a mining drill, a cooling pool, a scrap recycler, a storage hangar, a mine elevator and a fabrication table, small cables and crates, dark pine trees outside the wall, every building whole, nothing cut at the edges of the picture, no text, no letters, no people",
+  "style": "src/client/art/board/camp-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp-styles/camp-3-layout.png",
+      "usage": "the layout to keep: the same places and sizes of the nine buildings, the round fire place in the middle, the paths from it, the road down to the bottom gate and the wall around the yard with a gate at the top and at the bottom; redraw all of it in the new style"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}

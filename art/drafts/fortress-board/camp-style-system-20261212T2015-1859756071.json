@@ -1,0 +1,19 @@
+{
+  "id": "camp-style-system",
+  "tool": "pixellab generate-image-v2",
+  "description": "top-down pixel art game map seen from above at a slight angle, crisp dark outlines: a camp rebuilt by a mysterious magic System, in the same layout as the reference: a wall around a square yard with a gate in the middle of the top and of the bottom, nine buildings in three rows around a round fire place in the middle, paths from the middle to each building and a road down to the bottom gate; everything made of polished black obsidian and dark slate with glowing cyan runes and thin lines of cyan light: the wall is a row of obsidian pillars joined by beams of cyan light, the ground is dark blue-grey stone tiles with a faint glowing cyan hexagon grid, the paths are softly glowing cyan, the buildings are small obsidian halls and workshops with glowing cyan crystal roofs and runes: a sawmill, a forge with an anvil, a quarry of dark crystal, a glowing pool, a workshop, a storehouse, a crystal mine and a market stall, the fire in the middle burns with a cyan flame, floating cyan crystals and dark trees outside the wall, calm and mysterious, every building whole, nothing cut at the edges of the picture, no text, no letters, no people",
+  "style": "src/client/art/board/camp-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp-styles/camp-3-layout.png",
+      "usage": "the layout to keep: the same places and sizes of the nine buildings, the round fire place in the middle, the paths from it, the road down to the bottom gate and the wall around the yard with a gate at the top and at the bottom; redraw all of it in the new style"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
