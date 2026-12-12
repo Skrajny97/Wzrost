@@ -347,13 +347,16 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 // shield's points, apart). The author, 8.12.2026, 1498 A: a reflection
 // grew with the rival's blows, so better gear turned against its wearer,
 // and the forms that heal most could heal till the judge's last move.
+// With `summonHp` or `summonPower` set (none in the game's data: the
+// Arena's review, #284, tries them on the players' characters), a summon
+// has that share of its HP, or of its blows and poison, in a players' duel.
 // The HP a unit's healing, shields, rises and summons count from: in the
 // players' duels, which go `tempo` times slower (1495 A, duelist in
 // pvp-arena.js), the HP on its card (`realHp`), else its whole HP.
 const realHp = (/** @type {any} */ unit) => unit.realHp ?? unit.maxHp;
 
 /**
- * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null, solo?: number } | null }} fight
+ * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null, solo?: number, summonHp?: number, summonPower?: number } | null }} fight
  */
 export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
   const balance = content.balance;
@@ -950,7 +953,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (!source || feat?.kind !== 'toxins' || !feat.raise || source.hp <= 0 || source.summons.length >= summonLimit(source)) return;
     // In a players' duel of the HP on the card, as every summon's
     // (`realHp`, 1495 A).
-    const hp = Math.max(1, Math.round(realHp(source) * feat.raiseHp));
+    const hp = Math.max(1, Math.round(realHp(source) * feat.raiseHp * (duel?.summonHp ?? 1)));
     const name = feat.raiseName;
     // The summon's blows go under the trait's name.
     source.summons.push({
@@ -959,7 +962,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       hp,
       maxHp: hp,
       until: Infinity,
-      power: feat.raisePower,
+      power: feat.raisePower === undefined ? undefined : feat.raisePower * (duel?.summonPower ?? 1),
       raw: ((source.weapon.min + source.weapon.max) / 2) * source.damageScale,
       physical: true,
       dot: null,
@@ -2346,7 +2349,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // only with room for the whole pack (above).
         const members = p.pack ? p.pack.map((/** @type {Record<string, any>} */ one) => ({ ...p, ...one })) : [p];
         const called = members.map((/** @type {Record<string, any>} */ m, /** @type {number} */ index) => {
-          const hp = Math.max(1, Math.round(pool * m.hp * (1 + (grove?.summonHp ?? 0) + wise) + life));
+          const hp = Math.max(1, Math.round((pool * m.hp * (1 + (grove?.summonHp ?? 0) + wise) + life) * (duel?.summonHp ?? 1)));
           const name = m.summonName;
           const order = p.pack ? index + 1 : 0;
           const summon = {
@@ -2356,9 +2359,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             // Its full HP.
             maxHp: hp,
             until: actor.moves + Math.round(m.turns),
-            power: m.power === undefined ? undefined : m.power * stronger,
+            power: m.power === undefined ? undefined : m.power * stronger * (duel?.summonPower ?? 1),
             raw,
-            dot: m.dotEffect ? { effect: m.dotEffect, chance: 1, power: m.dotPower, ticks: Math.round(m.dotTicks) } : null,
+            dot: m.dotEffect ? { effect: m.dotEffect, chance: 1, power: m.dotPower * (duel?.summonPower ?? 1), ticks: Math.round(m.dotTicks) } : null,
             // A slime bursts when it falls; a wolf, an ent, a bear or a
             // skeleton strikes with its body; the white wolf howls (howl), the
             // oak roots the foes it strikes (root).

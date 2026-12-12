@@ -384,7 +384,7 @@ console.log(`\n=== 2. Postacie Areny teraz (${named.length}, w trybie uproszczon
 // by at most the larger of 5 levels and 8% of the higher one; each pair once,
 // both ways, SEEDS fights each way.
 const NEAREST = 10;
-const SEEDS = 4;
+const SEEDS = 6;
 const close = (one, two) => Math.abs(one.character.level - two.character.level) <= Math.max(5, 0.08 * Math.max(one.character.level, two.character.level));
 const pairKeys = new Set();
 const pairs = [];
@@ -420,6 +420,9 @@ function round(variantContent, { record = false, seeds = SEEDS, keepRows = false
   // the Moc (keepRows), for the models of part 2.
   const rows = [];
   const made = new Map();
+  // The duels the judge ended and the moves fought, per form and in all.
+  const judged = new Map();
+  const totals = { duels: 0, judged: 0, moves: 0 };
   const add = (map, key, score) => {
     const one = map.get(key) ?? { n: 0, score: 0 };
     one.n += 1;
@@ -434,6 +437,9 @@ function round(variantContent, { record = false, seeds = SEEDS, keepRows = false
       for (let seed = 0; seed < seeds; seed++) {
         const duel = engine.arenaDuel({ attacker, defender, seed: `review:${index}:${attacker.name}:${seed}` }, variantContent, { record });
         const score = SCORE[duel.result];
+        totals.duels += 1;
+        totals.moves += duel.moves;
+        if (duel.limit) totals.judged += 1;
         perPair[index].n += 1;
         perPair[index].score += attacker === named[i] ? score : 1 - score;
         if (keepRows) {
@@ -453,12 +459,13 @@ function round(variantContent, { record = false, seeds = SEEDS, keepRows = false
           add(perForm, key, mine);
           add(perClassBand, `${fighter.character.classId}@${bandOf(fighter.character.level)}`, mine);
           add(perCharacter, fighter.name, mine);
+          add(judged, key, duel.limit ? 1 : 0);
           if (record) addMade(made, key, duel, side);
         }
       }
     }
   }
-  return { perForm, perClassBand, perCharacter, perPair, rows, made };
+  return { perForm, perClassBand, perCharacter, perPair, rows, made, judged, totals };
 }
 
 // What a duel was made of, for the side `side` ('a' the attacker's units,
@@ -762,19 +769,43 @@ function printSwaps(swaps, classIds) {
     }
   }
 }
+// How far the forms of a stage are from its middle: each form's score
+// against the mean of its stage's forms, on average over the classes'
+// stages with at least 3 characters, weighted by their characters.
+const stageSpread = (swaps) => {
+  let sum = 0;
+  let weight = 0;
+  for (const one of swaps.values()) {
+    const scores = [...one.byPath.values()].map((sums) => sums.score / sums.n);
+    if (one.n < 3 || scores.length < 2) continue;
+    const mean = scores.reduce((total, score) => total + score, 0) / scores.length;
+    sum += (one.n * scores.reduce((total, score) => total + Math.abs(score - mean), 0)) / scores.length;
+    weight += one.n;
+  }
+  return weight ? sum / weight : null;
+};
 console.log(`\n=== 5. Te same postacie w każdej formie swojej klasy (punkty rozdane według formy, przedmioty przerobione na formę; ${seconds()} od startu) ===`);
-printSwaps(swapTable(classOrder), classOrder);
+const swapsNow = swapTable(classOrder);
+printSwaps(swapsNow, classOrder);
+console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(swapsNow), 1)} (etapy z co najmniej 3 postaciami)`);
 
-// --- Part 5b: the Kleryk's Samotność in the duels ---
+// --- Part 5b: rules of the duels that move whole kinds of forms ---
 
-// A Kleryk form's Samotność (`alone`: more damage), Leczenie razi
-// (`aloneSmite`) and Ciosy leczą (`aloneSteal`) work when it fights alone
-// against creatures, never against players (combat.js): the healing and
-// blessing forms built on them have too little damage of their own in a
-// duel. Each share of them in the duels (duel.solo, pvp-arena.js
-// duelRules): the forms it moves on the pairs of part 2, the classes, and
-// the Kleryk's forms swapped on the same characters (part 5).
-const SOLO_SHARES = [0.15, 0.25, 0.35, 0.5];
+// The forms of a stage drift apart by their kind (part 5, 12.12.2026):
+// those whose summons strike and take the rival's blows (the Arkanista's
+// and the Truciciel's lines) high, the healing Kleryk's and the shield's
+// (Bastion, Kolos) low. With duel multipliers of single forms ruled out
+// (1271 B), each kind is moved by a rule of the duels, for all of its
+// forms at once and only in the duels (the Arena, the Team Arena and the
+// guild wars, duelRules in pvp-arena.js): a Kleryk form's Samotność,
+// Leczenie razi and Ciosy leczą in part (duel.solo; combat.js keeps them
+// off against players), the heals fading later (healFade.from), a higher
+// cap of a reflection (reflectCap: the Bastion's guard throws back 160–240%
+// of a blow and the Kolos' 300–340%, both cut to the cap) and the summons'
+// HP and blows (duel.summonHp, duel.summonPower). Each on the pairs of
+// part 2 (the forms it moved, the classes, the duels the judge ended and
+// their length) and on the forms swapped on the same characters (part 5),
+// with how far the forms of a stage are from its middle.
 const classShares = (perClassBand) =>
   classOrder
     .map((classId) => {
@@ -788,24 +819,69 @@ const classShares = (perClassBand) =>
       return `${className[classId]} ${pct(score, n)}`;
     })
     .join(', ');
-console.log(`\n=== 5b. Samotność, Leczenie razi i Ciosy leczą Kleryka także w pojedynkach, w części (${seconds()} od startu) ===`);
-console.log(`  dziś: ${spread(now.perForm)}; klasy: ${classShares(now.perClassBand)}`);
-for (const share of SOLO_SHARES) {
+const judgeLine = (result) => `sędzia kończy ${pct(result.totals.judged, result.totals.duels)} walk, ruchów średnio ${fixed(result.totals.moves / result.totals.duels, 1)}`;
+const RULES = [
+  ['Samotność, Leczenie razi i Ciosy leczą Kleryka w 25% także w pojedynkach', (duel) => (duel.solo = 0.25), ['cleric']],
+  ['to samo w 35%', (duel) => (duel.solo = 0.35), ['cleric']],
+  ['to samo w 50%', (duel) => (duel.solo = 0.5), ['cleric']],
+  ['leczenie słabnie od 30. ruchu (dziś od 20.)', (duel) => (duel.healFade = { ...duel.healFade, from: 30 }), ['cleric', 'warrior']],
+  ['leczenie słabnie od 40. ruchu', (duel) => (duel.healFade = { ...duel.healFade, from: 40 }), ['cleric', 'warrior']],
+  ['leczenie słabnie od 60. ruchu', (duel) => (duel.healFade = { ...duel.healFade, from: 60 }), ['cleric', 'warrior']],
+  ['odbicie oddaje najwyżej 75% ciosu (dziś 50%)', (duel) => (duel.reflectCap = 0.75), ['warrior']],
+  ['odbicie oddaje najwyżej cały cios', (duel) => (duel.reflectCap = 1), ['warrior']],
+  ['przywołańce w pojedynkach z połową HP', (duel) => (duel.summonHp = 0.5), ['mage', 'shadow']],
+  ['przywołańce w pojedynkach z 70% siły ciosów i trucizny', (duel) => (duel.summonPower = 0.7), ['mage', 'shadow']],
+  [
+    'przywołańce w pojedynkach z połową HP i 80% siły',
+    (duel) => {
+      duel.summonHp = 0.5;
+      duel.summonPower = 0.8;
+    },
+    ['mage', 'shadow'],
+  ],
+  [
+    'razem: Kleryk w 35%, przywołańce z połową HP, odbicie najwyżej 75%',
+    (duel) => {
+      duel.solo = 0.35;
+      duel.summonHp = 0.5;
+      duel.reflectCap = 0.75;
+    },
+    classOrder,
+  ],
+  [
+    'razem: Kleryk w 35%, przywołańce z połową HP, odbicie najwyżej 75%, leczenie słabnie od 40. ruchu',
+    (duel) => {
+      duel.solo = 0.35;
+      duel.summonHp = 0.5;
+      duel.reflectCap = 0.75;
+      duel.healFade = { ...duel.healFade, from: 40 };
+    },
+    classOrder,
+  ],
+];
+console.log(`\n=== 5b. Zasady pojedynków dla całych rodzajów form (${seconds()} od startu) ===`);
+console.log(`  dziś: ${spread(now.perForm)}; klasy: ${classShares(now.perClassBand)}; ${judgeLine(now)}`);
+for (const [name, change, swapClasses] of RULES) {
   if (performance.now() - STARTED > BUDGET_MS) {
-    console.log(`\n--- ${share * 100}%: pominięte (czas) ---`);
+    console.log(`\n--- ${name}: pominięte (czas) ---`);
     continue;
   }
   const data = structuredClone(raw);
-  data.settlement.arena.duel.solo = share;
+  change(data.settlement.arena.duel);
   const variant = engine.buildContent(data);
   const result = round(variant);
-  console.log(`\n--- ${share * 100}%: ${spread(result.perForm)}; klasy: ${classShares(result.perClassBand)} (${seconds()} od startu) ---`);
+  const swaps = swapTable(swapClasses, variant);
+  const before = new Map([...swapsNow].filter(([key]) => swapClasses.includes(key.split('|')[0])));
+  console.log(`\n--- ${name}: ${spread(result.perForm)}; klasy: ${classShares(result.perClassBand)}; ${judgeLine(result)} (${seconds()} od startu) ---`);
+  console.log(`  formy etapu średnio od środka etapu (te klasy): ${pct(stageSpread(swaps), 1)}, dziś ${pct(stageSpread(before), 1)}`);
   for (const [key, one] of formLine(result.perForm, 16)) {
-    const before = now.perForm.get(key);
-    if (Math.abs(one.score / one.n - before.score / before.n) < 0.01) continue;
-    console.log(`  ${nameOfKey(key)}: ${pct(one.score, one.n)} (teraz ${pct(before.score, before.n)})`);
+    const was = now.perForm.get(key);
+    if (Math.abs(one.score / one.n - was.score / was.n) < 0.01) continue;
+    const judgedNow = now.judged.get(key);
+    const judgedThen = result.judged.get(key);
+    console.log(`  ${nameOfKey(key)}: ${pct(one.score, one.n)} (dziś ${pct(was.score, was.n)}); sędzia ${pct(judgedThen.score, judgedThen.n)} (dziś ${pct(judgedNow.score, judgedNow.n)})`);
   }
-  printSwaps(swapTable(['cleric'], variant), ['cleric']);
+  printSwaps(swaps, swapClasses);
 }
 
 // --- Part 6: ways of drawing the rivals ---
@@ -935,6 +1011,12 @@ console.log(`\n=== 7. Moc a czary (${seconds()} od startu) ===`);
   console.log(`Co przewiduje pojedynki części 2 (log-wiarygodność na walkę): Moc ${fixed(plainMoc.loglik / rows.length, 3)}, Moc liczona z czarami ${fixed(plainFair.loglik / rows.length, 3)}`);
   console.log(`Klasy przy równej Mocy: ${classes.map((classId) => `${className[classId]} ${pct(sigmoid(byMoc.form.get(classId).value), 1)}`).join(', ')}`);
   console.log(`Klasy przy równej Mocy liczonej z czarami: ${classes.map((classId) => `${className[classId]} ${pct(sigmoid(byFair.form.get(classId).value), 1)}`).join(', ')}`);
+  // How often the one higher in each Moc won (a draw half).
+  const higherWins = (key) => {
+    const counted = rows.filter((row) => row[key] !== 0);
+    return pct(counted.reduce((sum, row) => sum + (row[key] > 0 ? row.y : 1 - row.y), 0), counted.length);
+  };
+  console.log(`Wyższy w Mocy wygrał ${higherWins('moc')} walk, wyższy w Mocy liczonej z czarami ${higherWins('fair')}`);
   const magicShare = named.filter((fighter) => fighter.magical).length;
   console.log(`Postacie z bronią magiczną: ${magicShare} z ${named.length}`);
 }
@@ -1034,28 +1116,35 @@ console.log(`\n=== 8. Co odróżnia słabe postacie od mocnych przy tym samym po
   }
 }
 
-// --- Part 9: the ladder over two weeks ---
+// --- Part 9: the ladder over a season ---
 
-// The Arena's ladder played for LADDER_DAYS days on the characters as they
-// are now, by the game's rules (drawRivals' count of a pool, the rating's
-// changes, the day's fights and draws), each character of the Arena
-// attacking as often a day as it did in the last ACTIVITY_DAYS days (its
-// fights in arena_fights), at most the day's fights; the characters that
-// never looked at the Arena only defend. Half the players take the rival of
-// the lowest level of the three offered (and draw others while each is over
-// a tenth above their own level), the other half any. Each way of drawing
-// the pool from LADDER_RUNS runs: the attackers' wins, the level gaps of the
-// duels fought, the draws where all three rivals were far above or far
-// below, each class's wins, and the second week's table: how high in level
-// its first places are and which classes hold them.
-const LADDER_DAYS = 14;
+// The Arena's ladder played on the characters as they are now, by the
+// game's rules (drawRivals' count of a pool, the rating's changes, the
+// day's fights and draws): a new season first (every rating moved its
+// share of the way back to the start, as on the first of a month), then
+// SEASON_DAYS days, each character of the Arena attacking as often a day as
+// it did in the last ACTIVITY_DAYS days (its fights in arena_fights), at
+// most the day's fights; the characters that never looked at the Arena
+// only defend. Half the players take the rival of the lowest level of the
+// three offered (and draw others while each is over a tenth above their
+// own level), the other half any. Each way of drawing the pool from
+// LADDER_RUNS runs: the attackers' wins, the level gaps of the duels
+// fought, the draws where all three rivals were far above or far below,
+// each class's wins, and each week's table (who attacked in that week, by
+// rating): how high in level its first places are, how many of its first
+// ten are of the lower half of its levels, how many characters stood on
+// its podium in the season, and the same with the table cut in LEAGUES
+// leagues by level, a podium each.
+const SEASON_DAYS = 28;
 const ACTIVITY_DAYS = 7;
 const LADDER_RUNS = 3;
+const LEAGUES = 4;
 {
   const arena = content.settlement.arena;
   const PER_DAY = arena.fightsPerDay;
   const COUNT = arena.rivals.count;
   const REROLLS = arena.rivals.rerollsPerDay;
+  const WEEKS = Math.floor(SEASON_DAYS / 7);
   const rates = new Map();
   if (FAKE) for (const [i] of named.entries()) rates.set(i, i % (PER_DAY + 1));
   else {
@@ -1068,19 +1157,10 @@ const LADDER_RUNS = 3;
     }
   }
   const perDay = [...rates.values()].reduce((sum, rate) => sum + rate, 0);
-  console.log(`\n=== 9. Drabinka Punktów Areny przez ${LADDER_DAYS} dni, ${LADDER_RUNS} przebiegi na sposób (${seconds()} od startu) ===`);
+  console.log(`\n=== 9. Drabinka Punktów Areny przez sezon: nowy sezon, potem ${SEASON_DAYS} dni, ${LADDER_RUNS} przebiegi na sposób (${seconds()} od startu) ===`);
   console.log(`Atakujących: ${rates.size} postaci, razem ${perDay.toFixed(0)} walk dziennie (jak w ostatnich ${ACTIVITY_DAYS} dniach); obrońców spoza Areny: ${outsiders.length}`);
   const levelOf = (k) => everyone[k].character.level;
   const near = (i, k, share) => Math.abs(levelOf(i) - levelOf(k)) <= Math.max(5, share * Math.max(levelOf(i), levelOf(k)));
-  // The start rating of a character that never fought: the middle rating of
-  // the Arena's characters of nearly its level (the third way below).
-  const typical = (k) => {
-    for (const share of [0.1, 0.2, 0.4, Infinity]) {
-      const ratings = named.filter((_, j) => near(k, j, share)).map((fighter) => fighter.rating).sort((a, b) => a - b);
-      if (ratings.length >= 5 || share === Infinity) return ratings.length ? ratings[Math.floor(ratings.length / 2)] : START;
-    }
-    return START;
-  };
   const nearest = (i, ratings, candidates, rng) =>
     candidates
       .map((k) => [k, Math.abs(ratings[k] - ratings[i]), rng()])
@@ -1096,27 +1176,52 @@ const LADDER_RUNS = 3;
     }
     return [];
   };
+  const SEASON = arena.season.share;
   const WAYS = [
-    ['jak teraz: najbliżsi w Punktach Areny', (i, ratings, rng) => nearest(i, ratings, fair(i), rng), false],
-    ['jak teraz, ale kto nie walczył, zaczyna od Punktów typowych dla swojego poziomu', (i, ratings, rng) => nearest(i, ratings, fair(i), rng), true],
-    ['najbliżsi w Punktach spośród postaci o poziomie różnym najwyżej o 10% (co najmniej 5)', windowed(0.1), false],
-    ['najbliżsi w Punktach spośród postaci o poziomie różnym najwyżej o 20% (co najmniej 5)', windowed(0.2), false],
+    ['jak teraz: najbliżsi w Punktach Areny', (i, ratings, rng) => nearest(i, ratings, fair(i), rng), SEASON],
+    ['najbliżsi w Punktach spośród postaci o poziomie różnym najwyżej o 10% (co najmniej 5)', windowed(0.1), SEASON],
+    ['najbliżsi w Punktach spośród postaci o poziomie różnym najwyżej o 20% (co najmniej 5)', windowed(0.2), SEASON],
+    ['poziom różny najwyżej o 10%, a nowy sezon od Punktów startowych dla wszystkich', windowed(0.1), 1],
   ];
   const GAPS = [
     ['do 10%', 1.1],
     ['10–25%', 1.25],
     ['ponad 25%', Infinity],
   ];
-  for (const [wayIndex, [name, poolOf, typicalStart]] of WAYS.entries()) {
-    const sums = { fights: 0, wins: 0, offers: 0, above: 0, below: 0, outsiders: 0, gaps: GAPS.map(() => ({ n: 0, higher: 0 })), classes: new Map(), top3: [], top10: [], podium: new Map(), corr: 0 };
+  const rank = (values) => {
+    const order = values.map((value, k) => [value, k]).sort(([a], [b]) => a - b);
+    const result = new Array(values.length);
+    order.forEach(([, k], place) => (result[k] = place));
+    return result;
+  };
+  const avg = (list) => (list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : 0);
+  for (const [wayIndex, [name, poolOf, reset]] of WAYS.entries()) {
+    const sums = {
+      fights: 0,
+      wins: 0,
+      offers: 0,
+      above: 0,
+      below: 0,
+      gaps: GAPS.map(() => ({ n: 0, higher: 0 })),
+      classes: new Map(),
+      weeks: Array.from({ length: WEEKS }, () => ({ top3: [], top10: [], lower: 0, places: 0, league: [] })),
+      podium: 0,
+      leaguePodium: 0,
+      podiumClasses: new Map(),
+      corr: 0,
+    };
     for (let run = 0; run < LADDER_RUNS; run++) {
-      const rng = engine.createRng(`ladder:${wayIndex}:${run}`).next;
-      const ratings = everyone.map((fighter, k) => (k >= named.length ? (typicalStart ? typical(k) : START) : fighter.rating));
+      const rng = engine.createRng(`season:${wayIndex}:${run}`).next;
+      // The new season: every rating `reset` of the way back to the start
+      // (pvp-arena.js, seasonFactor), the outsiders at the start.
+      const ratings = everyone.map((fighter, k) => (k >= named.length ? START : START + Math.round((fighter.rating - START) * (1 - reset))));
       const cautious = new Map([...rates.keys()].map((i) => [i, rng() < 0.5]));
       const lastRival = new Map();
-      const secondWeek = new Set();
+      const podium = new Set();
+      const leaguePodium = new Set();
+      let week = new Set();
       let fightNo = 0;
-      for (let day = 0; day < LADDER_DAYS; day++) {
+      for (let day = 0; day < SEASON_DAYS; day++) {
         const attacks = [];
         for (const [i, rate] of rates) {
           const times = Math.min(PER_DAY, Math.floor(rate) + (rng() < rate - Math.floor(rate) ? 1 : 0));
@@ -1146,16 +1251,15 @@ const LADDER_RUNS = 3;
           if (offered.every((k) => levelOf(i) >= 1.25 * levelOf(k))) sums.below += 1;
           const k = cautious.get(i) ? lowest() : offered[Math.floor(rng() * offered.length)];
           fightNo += 1;
-          const duel = engine.arenaDuel({ attacker: everyone[i], defender: everyone[k], seed: `ladder:${wayIndex}:${run}:${fightNo}` }, content, { record: false });
+          const duel = engine.arenaDuel({ attacker: everyone[i], defender: everyone[k], seed: `season:${wayIndex}:${run}:${fightNo}` }, content, { record: false });
           const changes = engine.ratingChanges(ratings[i], ratings[k], duel.result, content);
           ratings[i] += changes.attacker;
           ratings[k] += changes.defender;
           lastRival.set(i, k);
-          if (day >= 7) secondWeek.add(i);
+          week.add(i);
           const score = SCORE[duel.result];
           sums.fights += 1;
           sums.wins += score;
-          if (k >= named.length) sums.outsiders += 1;
           const gap = Math.max(levelOf(i), levelOf(k)) / Math.min(levelOf(i), levelOf(k));
           const g = GAPS.findIndex(([, most]) => gap <= most);
           sums.gaps[g].n += 1;
@@ -1171,23 +1275,38 @@ const LADDER_RUNS = 3;
             sums.classes.set(fighter.character.classId, tally);
           }
         }
+        if (day % 7 !== 6) continue;
+        // The week's table closes: those who attacked in it, by rating.
+        const tally = sums.weeks[Math.floor(day / 7)];
+        const table = [...week].sort((a, b) => ratings[b] - ratings[a] || a - b);
+        const byLevel = [...week].sort((a, b) => levelOf(b) - levelOf(a) || a - b);
+        const levelRank = new Map(byLevel.map((k, place) => [k, place]));
+        const percentile = (k) => levelRank.get(k) / Math.max(1, table.length - 1);
+        tally.top3.push(...table.slice(0, 3).map(percentile));
+        tally.top10.push(...table.slice(0, 10).map(percentile));
+        tally.lower += table.slice(0, 10).filter((k) => levelRank.get(k) >= table.length / 2).length;
+        tally.places += Math.min(10, table.length);
+        for (const k of table.slice(0, 3)) {
+          podium.add(k);
+          const classId = everyone[k].character.classId;
+          sums.podiumClasses.set(classId, (sums.podiumClasses.get(classId) ?? 0) + 1);
+        }
+        // The same table cut in LEAGUES by level, each with its podium.
+        const size = Math.ceil(byLevel.length / LEAGUES);
+        for (let league = 0; league < LEAGUES; league++) {
+          const members = byLevel.slice(league * size, (league + 1) * size);
+          if (members.length === 0) continue;
+          const rankIn = new Map(members.map((k, place) => [k, place]));
+          const top = [...members].sort((a, b) => ratings[b] - ratings[a] || a - b).slice(0, 3);
+          tally.league.push(...top.map((k) => rankIn.get(k) / Math.max(1, members.length - 1)));
+          for (const k of top) leaguePodium.add(k);
+        }
+        week = new Set();
       }
-      // The second week's table: those who attacked in it, by rating.
-      const table = [...secondWeek].sort((a, b) => ratings[b] - ratings[a]);
-      const byLevel = [...secondWeek].sort((a, b) => levelOf(b) - levelOf(a));
-      const levelRank = new Map(byLevel.map((k, place) => [k, place]));
-      const percentile = (k) => levelRank.get(k) / Math.max(1, table.length - 1);
-      sums.top3.push(...table.slice(0, 3).map(percentile));
-      sums.top10.push(...table.slice(0, 10).map(percentile));
-      for (const k of table.slice(0, 10)) sums.podium.set(everyone[k].character.classId, (sums.podium.get(everyone[k].character.classId) ?? 0) + 1);
+      sums.podium += podium.size;
+      sums.leaguePodium += leaguePodium.size;
       // How the ratings follow the levels at the end (Spearman's rank
       // correlation over the Arena's characters).
-      const rank = (values) => {
-        const order = values.map((value, k) => [value, k]).sort(([a], [b]) => a - b);
-        const result = new Array(values.length);
-        order.forEach(([, k], place) => (result[k] = place));
-        return result;
-      };
       const rl = rank(named.map((fighter) => fighter.character.level));
       const rr = rank(named.map((_, k) => ratings[k]));
       const m = (named.length - 1) / 2;
@@ -1201,14 +1320,15 @@ const LADDER_RUNS = 3;
       }
       sums.corr += vl && vr ? top / Math.sqrt(vl * vr) : 0;
     }
-    const avg = (list) => (list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : 0);
+    const weekly = (pick) => sums.weeks.map(pick).join(' / ');
     console.log(`\n  ${name} (${seconds()} od startu):`);
-    console.log(`    walk ${sums.fights}; atakujący wygrał ${pct(sums.wins, sums.fights)}; z obrońcą spoza Areny ${pct(sums.outsiders, sums.fights)}; wylosowani wszyscy trzej o ponad 25% wyżej: ${pct(sums.above, sums.offers)}, wszyscy trzej o ponad 25% niżej: ${pct(sums.below, sums.offers)}`);
+    console.log(`    walk ${sums.fights}; atakujący wygrał ${pct(sums.wins, sums.fights)}; wylosowani wszyscy trzej o ponad 25% wyżej: ${pct(sums.above, sums.offers)}, wszyscy trzej o ponad 25% niżej: ${pct(sums.below, sums.offers)}`);
     console.log(`    różnica poziomów w walkach: ${GAPS.map(([label], g) => `${label} ${pct(sums.gaps[g].n, sums.fights)} (wyższy wygrał ${pct(sums.gaps[g].higher, sums.gaps[g].n)})`).join('; ')}`);
     console.log(`    klasy (ataki i obrony): ${classOrder.map((classId) => `${className[classId]} ${pct(sums.classes.get(classId)?.score ?? 0, sums.classes.get(classId)?.n ?? 0)}`).join(', ')}`);
-    console.log(
-      `    tabela drugiego tygodnia: miejsca 1–3 średnio w ${(100 * avg(sums.top3)).toFixed(0)}% od góry po poziomie, 1–10 w ${(100 * avg(sums.top10)).toFixed(0)}% (0% to najwyższy poziom); klasy w pierwszej dziesiątce: ${classOrder.map((classId) => `${className[classId]} ${sums.podium.get(classId) ?? 0}`).join(', ')}; Punkty a poziom na koniec: zgodność ${(sums.corr / LADDER_RUNS).toFixed(2)}`,
-    );
+    console.log(`    tabele tygodni 1–${WEEKS} (0% to najwyższy poziom tabeli): miejsca 1–3 średnio w ${weekly((one) => `${(100 * avg(one.top3)).toFixed(0)}%`)} od góry po poziomie; 1–10 w ${weekly((one) => `${(100 * avg(one.top10)).toFixed(0)}%`)}; z niższej połowy poziomów w pierwszej dziesiątce ${weekly((one) => pct(one.lower, one.places))}`);
+    console.log(`    na podium w sezonie (${3 * WEEKS} miejsc): ${(sums.podium / LADDER_RUNS).toFixed(1)} różnych postaci; klasy na podium: ${classOrder.map((classId) => `${className[classId]} ${((sums.podiumClasses.get(classId) ?? 0) / LADDER_RUNS).toFixed(1)}`).join(', ')}`);
+    console.log(`    w ${LEAGUES} ligach po poziomie: miejsca 1–3 lig średnio w ${weekly((one) => `${(100 * avg(one.league)).toFixed(0)}%`)} od góry po poziomie swojej ligi; na podium lig w sezonie (${3 * LEAGUES * WEEKS} miejsc): ${(sums.leaguePodium / LADDER_RUNS).toFixed(1)} różnych postaci`);
+    console.log(`    Punkty a poziom na koniec sezonu: zgodność ${(sums.corr / LADDER_RUNS).toFixed(2)}`);
   }
 }
 

@@ -781,7 +781,9 @@
               }
             },
             "reflectCap": { "type": "number", "minimum": 0, "maximum": 1, "description": "W pojedynkach odbicie oddaje najwyżej taką część ciosu (1498 A); odwet tarczy (Serafin, Archanioł) zostaje cały." },
-            "solo": { "type": "number", "minimum": 0, "maximum": 1, "description": "Jaka część Samotności, Leczenie razi i Ciosów leczą form Kleryka działa w pojedynkach z graczami (src/engine/combat.js). Bez tego pola nic z nich (tak jest w grze); przegląd Areny (#284, tools/arena-review.mjs) próbuje części na prawdziwych postaciach." }
+            "solo": { "type": "number", "minimum": 0, "maximum": 1, "description": "Jaka część Samotności, Leczenie razi i Ciosów leczą form Kleryka działa w pojedynkach z graczami (src/engine/combat.js). Bez tego pola nic z nich (tak jest w grze); przegląd Areny (#284, tools/arena-review.mjs) próbuje części na prawdziwych postaciach." },
+            "summonHp": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część swojego HP ma przywołaniec w pojedynkach z graczami (src/engine/combat.js). Bez tego pola całe (tak jest w grze); przegląd Areny (#284) próbuje części na prawdziwych postaciach." },
+            "summonPower": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część siły ciosów i trucizny ma przywołaniec w pojedynkach z graczami (src/engine/combat.js). Bez tego pola całą (tak jest w grze); przegląd Areny (#284) próbuje części na prawdziwych postaciach." }
           }
         },
         "rating": {

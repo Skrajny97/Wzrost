@@ -112,14 +112,22 @@ export function duelist({ character, equipped, name }, id, side, tempo, content)
 // guild wars' battles. With duel.solo set (none in the game's data: the
 // Arena's review, #284, tries it on the players' characters), the share of
 // a Kleryk form's Samotność, Leczenie razi and Ciosy leczą that works
-// against players too (combat.js).
+// against players too, and with duel.summonHp or duel.summonPower (none in
+// the game's data either) the share of a summon's HP or blows in a duel
+// (combat.js).
 /**
  * @param {Content} content
- * @returns {{ healFade: { from: number, perMove: number } | null, reflectCap: number | null, solo?: number }}
+ * @returns {{ healFade: { from: number, perMove: number } | null, reflectCap: number | null, solo?: number, summonHp?: number, summonPower?: number }}
  */
 export function duelRules(content) {
   const { duel } = arenaRules(content);
-  return { healFade: duel.healFade ?? null, reflectCap: duel.reflectCap ?? null, ...(duel.solo ? { solo: duel.solo } : {}) };
+  return {
+    healFade: duel.healFade ?? null,
+    reflectCap: duel.reflectCap ?? null,
+    ...(duel.solo ? { solo: duel.solo } : {}),
+    ...(duel.summonHp ? { summonHp: duel.summonHp } : {}),
+    ...(duel.summonPower ? { summonPower: duel.summonPower } : {}),
+  };
 }
 
 // The judge's measure of a side (1632 C, the author, 10.12.2026: „Sędzia
