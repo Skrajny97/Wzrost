@@ -1,0 +1,14 @@
+{
+  "id": "future-sanie",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Santa's hover sleigh of the future: a sleek red and white sleigh with chrome trim floating on small glowing cyan jets instead of runners, a big brown sack full of wrapped presents on its seat and two small wrapped gift boxes on its back, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background, no reindeer",
+  "style": "art/references/camp-future/style-76.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02467599826113383
+  },
+  "images": 1
+}

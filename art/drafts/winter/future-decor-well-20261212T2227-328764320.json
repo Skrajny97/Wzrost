@@ -1,0 +1,14 @@
+{
+  "id": "future-decor-well",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "in the look of a high-tech camp of the future, made of grey and white steel, glass and glowing cyan neon, a small water well: a round white steel ring full of glowing cyan water, a small steel pump with a motor and a pipe on one side, and a little glass canopy on two steel posts above it, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background",
+  "style": "art/references/camp-future/style-76.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024893791271209716
+  },
+  "images": 1
+}

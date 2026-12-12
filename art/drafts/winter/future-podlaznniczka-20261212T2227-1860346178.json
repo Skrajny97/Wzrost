@@ -1,0 +1,14 @@
+{
+  "id": "future-podlaznniczka",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a Polish podłaźniczka of the camp of the future: the top of a fir tree hung upside down from a small steel hook, decorated with tiny glowing cyan and white lights, small chrome baubles and little silver stars, a winter solstice decoration, game sprite, the object alone, no ground, no background",
+  "style": "art/references/camp-future/style-76.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02416782971848382
+  },
+  "images": 1
+}

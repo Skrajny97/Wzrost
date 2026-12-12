@@ -1,0 +1,14 @@
+{
+  "id": "future-decor-lantern",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "in the look of a high-tech camp of the future, made of grey and white steel, glass and glowing cyan neon, a camp street lamp: a slim grey steel post bending over at the top, with a lamp hanging from it that glows warm white and yellow, and a thin cyan light strip down the post, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background",
+  "style": "art/references/camp-future/style-76.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024674479309082033
+  },
+  "images": 1
+}

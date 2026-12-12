@@ -1,0 +1,14 @@
+{
+  "id": "future-snopek",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "in the look of a high-tech camp of the future, made of grey and white steel, glass and glowing cyan neon, a didukh: a tall sheaf of golden wheat straw standing upright on its cut stalks, bound in the middle by a glowing cyan steel band instead of a ribbon, a Slavic winter solstice decoration, game sprite, the object alone, no ground, no background",
+  "style": "art/references/camp-future/style-76.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02389536425632901
+  },
+  "images": 1
+}
