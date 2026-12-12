@@ -303,7 +303,7 @@ const ID_KEYS = new Set(
   evolution effect gender until for code base bases item items next prev after before areaId regionId region sprite icon image music track tracks loop
   frames anchor mood pose look looks drawn tone tones skin skins target goods trigger when screen tab anchorTo points pointer highlight route hash key
   keys type types mode condition feature features flag start column default renameAt language firstCase errand relation ids auto xpFoes
-  leaderPotion hpFrom playId package schedule parts sections ways beats stoppedBy clip fx fxTone`.split(/\s+/),
+  leaderPotion hpFrom playId package schedule parts sections ways beats stoppedBy clip fx fxTone spot`.split(/\s+/),
 );
 // Keys never read as texts, the swear filter's lists among them
 // (data/chat.json `words` and `wordsEn`), and a currency's code
@@ -315,7 +315,8 @@ export function dataText(value, key) {
   if (typeof value !== 'string' || !/\p{L}/u.test(value)) return false;
   if (SKIP_KEYS.has(key) || String(key).startsWith('$')) return false;
   if (/(^(audio|art)\/)|\.(png|mp3|ogg|webp|svg|jpg|json|js)$/.test(value) || /^#[0-9a-fA-F]{3,8}$/.test(value) || /^\d{4}-\d{2}-\d{2}/.test(value)) return false;
-  if (ID_KEYS.has(key) && /^[a-z0-9][a-z0-9._:-]*$/.test(value)) return false;
+  // An id may be written in camelCase (a cosmetic's kind: campStyle, #292).
+  if (ID_KEYS.has(key) && /^[a-z0-9][a-zA-Z0-9._:-]*$/.test(value)) return false;
   return true;
 }
 

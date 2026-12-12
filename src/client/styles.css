@@ -7213,6 +7213,27 @@ a.camp-level-button {
 .camp-board--night .camp-fire-glow {
   background: radial-gradient(circle, rgb(255 176 72 / 0.75), rgb(255 120 40 / 0.3) 45%, transparent 72%);
 }
+/* The reactor in the place of the campfire in the camp of the future
+   (#292): a cyan glow at the core of each of its looks, without smoke. */
+.camp-board--style-future .camp-fire--1 {
+  --fire-y: 54%;
+}
+.camp-board--style-future .camp-fire--2 {
+  --fire-y: 46%;
+}
+.camp-board--style-future .camp-fire--3 {
+  --fire-y: 42%;
+}
+.camp-board--style-future .camp-fire-glow {
+  background: radial-gradient(circle, rgb(130 232 255 / 0.45), rgb(60 190 255 / 0.16) 45%, transparent 70%);
+}
+.camp-board--style-future.camp-board--dusk .camp-fire-glow,
+.camp-board--style-future.camp-board--night .camp-fire-glow {
+  background: radial-gradient(circle, rgb(130 232 255 / 0.7), rgb(60 190 255 / 0.28) 45%, transparent 72%);
+}
+.camp-board--style-future .camp-smoke {
+  display: none;
+}
 .camp-smoke {
   position: absolute;
   left: 47%;

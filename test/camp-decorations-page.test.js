@@ -44,7 +44,7 @@ describe('„Ozdoby Obozu”', () => {
     ({ state } = page);
     state.content = {
       ...state.content,
-      winter: { texts: winter.texts, decorations: winter.decorations, decorationSpots: winter.decorationSpots, decorationCategories: winter.decorationCategories },
+      winter: { texts: winter.texts, decorations: winter.decorations, decorationSpots: winter.decorationSpots, decorationSpotsByLook: winter.decorationSpotsByLook, decorationCategories: winter.decorationCategories },
       cosmetics: { items: cosmetics.items },
     };
     // The game's one sheet (index.html's #sheet), for the question before a purchase.
@@ -118,6 +118,34 @@ describe('„Ozdoby Obozu”', () => {
     rows[0].find((node) => node.getAttribute('role') === 'switch')[0].click();
     await settled();
     assert.deepEqual(page.sent, [{ method: 'POST', path: '/api/camp/decorations', body: { id: 'podlaznniczka', on: false } }]);
+  });
+
+  test("in the camp of the future its own names of the places, and on the Warownia's board where they move", () => {
+    state.character = { id: 1, name: 'Próbna', systemPoints: 0, campStyle: 'future', campDecorations: [] };
+    const spots = () =>
+      Object.fromEntries(
+        rowsOf(campDecorationsPart()).map((row) => [
+          row.find((node) => node.classList.contains('camp-decor-name'))[0].textContent,
+          row.find((node) => node.classList.contains('camp-decor-spot'))[0].textContent,
+        ]),
+      );
+    assert.deepEqual(spots(), {
+      Latarnie: 'Miejsce: Przy drodze od Ogniska',
+      Studnia: 'Miejsce: Przy murze, w prawym rogu',
+      Kwietnik: 'Miejsce: Przy murze, tuż przy drodze',
+      'Strach na wróble': 'Miejsce: Na lewo od Stołu rozbiórki',
+      Ul: 'Miejsce: Na lewo od Stołu rozbiórki',
+      'Kryształ Systemu': 'Miejsce: Przy murze, w prawym rogu',
+      Światowid: 'Miejsce: Przy murze, na prawo od drogi',
+    });
+    state.character = { ...state.character, camp: { cornerstone: { fortress: { stands: true } } } };
+    const fortress = spots();
+    assert.equal(fortress.Studnia, 'Miejsce: W Osadzie, na lewo od drogi');
+    assert.equal(fortress.Światowid, 'Miejsce: W Osadzie, na prawo od drogi');
+    assert.equal(fortress.Kwietnik, 'Miejsce: Przy murze, tuż przy drodze');
+    // The camp's own look keeps the camp's names, on any board.
+    state.character = { ...state.character, campStyle: null };
+    assert.equal(spots().Studnia, 'Miejsce: Przy ścieżce do Kopalni');
   });
 
   test('a chip shows its category; "Kup" asks first, then buys', async () => {

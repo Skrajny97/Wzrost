@@ -229,6 +229,17 @@
         "minLength": 1
       }
     },
+    "decorationSpotsByLook": {
+      "description": "Nazwy miejsc ozdób w wyglądzie całego Obozu, który stawia je gdzie indziej (#292): wygląd (look z cosmetics.json), a w nim id miejsca i nazwa. „<wygląd>-fortress” to nazwy, które w Warowni są inne. Bez nazwy w wyglądzie zostaje nazwa z decorationSpots.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "decorationCategories": {
       "description": "Kategorie ozdób w „Ozdobach Obozu”, w kolejności przycisków.",
       "type": "array",

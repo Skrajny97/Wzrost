@@ -49,6 +49,19 @@
     "fence": "By the fence, next to the Salvage Table",
     "right": "To the right of the road"
   },
+  "decorationSpotsByLook": {
+    "future": {
+      "fire-string": "On the string over the road",
+      "west": "By the wall, right beside the road",
+      "east": "By the wall, in the right corner",
+      "fence": "To the left of the Salvage Table",
+      "right": "By the wall, to the right of the road"
+    },
+    "future-fortress": {
+      "east": "In the Settlement, to the left of the road",
+      "right": "In the Settlement, to the right of the road"
+    }
+  },
   "decorationCategories": {
     "winter": { "name": "Winter" },
     "nature": { "name": "Nature" },

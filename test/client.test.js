@@ -218,6 +218,10 @@ test('every sprite on the list has its file at its size, and every class has its
     'board-winter': ['camp-1', 'camp-2', 'camp-3'],
     'board-tall-winter': ['camp-1', 'camp-2', 'camp-3'],
     'board-fortress-winter': ['fortress'],
+    // The same boards in the look of the camp of the future (#292).
+    'board-future': ['camp-1', 'camp-2', 'camp-3'],
+    'board-tall-future': ['camp-1', 'camp-2', 'camp-3'],
+    'board-fortress-future': ['fortress'],
     // The camp's buildings at their three looks, a fourth for those that go
     // on to level 20 in the Warownia (beyond, 618), the Kamień węgielny
     // Warowni and the Zbieracz Systemu's icon (data/camp.json).
@@ -225,6 +229,11 @@ test('every sprite on the list has its file at its size, and every class has its
       ...data('buildings').flatMap((building) => [1, 2, 3, ...(building.beyond ? [4] : [])].map((tier) => `${building.id}-${tier}`)),
       ...(data('camp').cornerstone ? ['cornerstone-1'] : []),
       data('camp').collector.art,
+    ],
+    // The same buildings in the look of the camp of the future (#292).
+    'camp-future': [
+      ...data('buildings').flatMap((building) => [1, 2, 3, ...(building.beyond ? [4] : [])].map((tier) => `${building.id}-${tier}`)),
+      ...(data('camp').cornerstone ? ['cornerstone-1'] : []),
     ],
     // Zielarstwo's herbs, Alchemia's potions, the professions' squares, the
     // places they work in, the Ewolucja's spring and the Wieże.
@@ -307,6 +316,8 @@ test('every sprite on the list has its file at its size, and every class has its
     winter: Object.values(data('winter').decorations).map((decoration) => decoration.art),
     // The camp's decorations sold for Punkty Systemu (#292).
     'camp-decor': Object.values(data('winter').decorations).filter((decoration) => decoration.price).map((decoration) => decoration.art),
+    // Every decoration again in the look of the camp of the future (#292).
+    'camp-decor-future': Object.values(data('winter').decorations).map((decoration) => decoration.art),
     // Andrzejki's omens with the candle of its achievement, and its two
     // evenings' pictures (1082 C), the cups' also without each cup chosen.
     omens: [...data('winter').andrzejki.omens.map((omen) => omen.id), 'candle'],

@@ -2609,7 +2609,7 @@ function checkCasino(data) {
 // month, from its first day.
 function checkWinter(data) {
   const errors = [];
-  const { calendar, camp, decorations, decorationSpots = {}, decorationCategories = [] } = data.winter;
+  const { calendar, camp, decorations, decorationSpots = {}, decorationSpotsByLook = {}, decorationCategories = [] } = data.winter;
   const categories = new Set(decorationCategories.map((category) => category.id));
   const potions = new Set((data.professions.potions ?? []).map((potion) => potion.id));
   const cosmetics = new Map(data.cosmetics.items.map((item) => [item.id, item]));
@@ -2631,6 +2631,10 @@ function checkWinter(data) {
     if (!decorationSpots[decoration.spot]) errors.push(`winter.json: ${id}: nie ma miejsca ${decoration.spot} w decorationSpots`);
     if (!categories.has(decoration.category)) errors.push(`winter.json: ${id}: nie ma kategorii ${decoration.category} w decorationCategories`);
     if (decoration.price !== undefined && !decoration.description) errors.push(`winter.json: ${id}: ozdoba na sprzedaż bez opisu`);
+  }
+  // A look's own names of the places name places there are (#292).
+  for (const [look, names] of Object.entries(decorationSpotsByLook)) {
+    for (const spot of Object.keys(names)) if (!decorationSpots[spot]) errors.push(`winter.json: decorationSpotsByLook.${look}: nie ma miejsca ${spot} w decorationSpots`);
   }
   // Each of the event's cosmetics comes from some day of the calendar.
   const given = new Set(calendar.days.flatMap((day) => day.cosmetics ?? []));

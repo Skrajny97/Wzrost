@@ -64,6 +64,19 @@
     "fence": "Przy płocie, obok Stołu rozbiórki",
     "right": "Na prawo od drogi"
   },
+  "decorationSpotsByLook": {
+    "future": {
+      "fire-string": "Na sznurze nad drogą",
+      "west": "Przy murze, tuż przy drodze",
+      "east": "Przy murze, w prawym rogu",
+      "fence": "Na lewo od Stołu rozbiórki",
+      "right": "Przy murze, na prawo od drogi"
+    },
+    "future-fortress": {
+      "east": "W Osadzie, na lewo od drogi",
+      "right": "W Osadzie, na prawo od drogi"
+    }
+  },
   "decorationCategories": [
     { "id": "winter", "name": "Zimowe" },
     { "id": "nature", "name": "Natura" },

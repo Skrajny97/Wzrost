@@ -122,8 +122,9 @@ function decorationRow(decoration, character, winter, words) {
   const own = decoration.own;
   const on = own?.on ?? false;
   const nameId = `camp-decor-${decoration.id}`;
-  const spot = winter.decorationSpots?.[decoration.spot];
-  const src = decorationArt(decoration.art);
+  const spot = spotName(winter, decoration.spot, character);
+  // The picture as the board draws it, in the look of the whole camp worn.
+  const src = decorationArt(decoration.art, character.campStyle ?? null);
   return h(
     'li',
     { class: `camp-decor-item${own && !on ? ' camp-decor-item--off' : ''}${own ? '' : ' camp-decor-item--sale'}` },
@@ -142,6 +143,17 @@ function decorationRow(decoration, character, winter, words) {
     ),
     own ? decorationSwitch(decoration, on, nameId) : buyButton(decoration, character, words),
   );
+}
+
+// The name of a decoration's place: in a look of the whole camp worn that
+// sets it elsewhere, that look's (data/winter.json decorationSpotsByLook;
+// `<look>-fortress` where it differs on the Warownia's board), else the
+// camp's own.
+function spotName(winter, spot, character) {
+  const look = character.campStyle ?? null;
+  const byLook = winter.decorationSpotsByLook ?? {};
+  const fortress = Boolean(character.camp?.cornerstone?.fortress?.stands);
+  return (look && ((fortress && byLook[`${look}-fortress`]?.[spot]) || byLook[look]?.[spot])) || winter.decorationSpots?.[spot];
 }
 
 function decorationSwitch(decoration, on, nameId) {
