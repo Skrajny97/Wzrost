@@ -623,15 +623,12 @@ for (const [key, one] of [...recorded.made].filter(([, one]) => one.duels >= 12)
 const scaleTempo = (factor) => (data) => {
   data.settlement.arena.duel.tempo = data.settlement.arena.duel.tempo.map(([level, value]) => [level, value * factor]);
 };
-const VARIANTS = [
-  ['pojedynek do 120 ruchów (teraz 80)', (data) => { data.settlement.arena.duel.maxMoves = 120; }],
-  ['leczenie słabnie od 10. ruchu (teraz od 20.)', (data) => { data.settlement.arena.duel.healFade.from = 10; }],
-  ['tempo ×0,8 (krótsze pojedynki)', scaleTempo(0.8)],
-  ['tempo ×1,25 (dłuższe pojedynki)', scaleTempo(1.25)],
-  ['odbicie najwyżej 30% (teraz 50%)', (data) => { data.settlement.arena.duel.reflectCap = 0.3; }],
-  ['unik najwyżej 20% (teraz 30%)', (data) => { data.balance.combat.dodgeCap = 0.2; }],
-  ['krytyk najwyżej 35% (teraz 50%)', (data) => { data.balance.combat.critCap = 0.35; }],
-];
+// The levers of the duels' own rules and of two caps of the fights (120
+// moves, healing fading from the 10th move, tempo ×0.8 and ×1.25, reflection
+// at most 30%, dodge at most 20%, crit at most 35%) moved the spread of the
+// forms by at most 0.4 point on 12.12.2026 (the workflow's run 48988829114):
+// the forms are not evened out by them, so none is measured again.
+const VARIANTS = [];
 // The variants stop when the run has taken this long (the workflow's limit
 // is higher).
 const BUDGET_MS = 25 * 60 * 1000;
@@ -657,4 +654,215 @@ for (const [name, change] of VARIANTS) {
     const before = now.perForm.get(key);
     console.log(`  ${nameOfKey(key)}: ${pct(one.score, one.n)} (teraz ${pct(before.score, before.n)})`);
   }
+}
+
+// --- Part 5: the same characters in every form of their class ---
+
+// Each character with an evolution, as each of the forms of its class at
+// the same stage: the form's two skills at the levels its own two have (the
+// same order), its points spread anew by the form's path („Rozdaj według
+// klasy”, autoDistribute) and its items remade for the form's gear
+// (regearItem), all else as it is. Its own form spread so too is the
+// measure the others are told against; the character as it is, beside.
+// Each against the same rivals as in part 2, both ways, SEEDS fights each
+// way: so the forms of a class are told apart on the same characters,
+// with the same items, not on the few who chose each form.
+const nextForm = (form) => content.evolutions.find((one) => one.from === form.id) ?? null;
+const stageOf = (formId) => {
+  let stage = 0;
+  for (let form = content.evolutionsById[formId]; form; form = form.from ? content.evolutionsById[form.from] : null) stage += 1;
+  return stage;
+};
+const formAt = (first, stage) => {
+  let form = first;
+  for (let k = 1; k < stage && form; k++) form = nextForm(form);
+  return form;
+};
+const inForm = (fighter, form) => {
+  const own = content.evolutionsById[fighter.character.evolution];
+  const skills = Object.fromEntries(form.skills.map((id, k) => [id, fighter.character.skills?.[own.skills[k]] ?? 0]));
+  const character = { ...fighter.character, evolution: form.id, skills, points: {} };
+  character.points = engine.autoDistribute(character, content);
+  const key = engine.gearKey(character.classId, form.id, content);
+  return { ...fighter, character, equipped: fighter.equipped.map((item) => engine.regearItem(item, key, content) ?? item) };
+};
+const rivalsOf = new Map(named.map((_, i) => [i, []]));
+for (const [i, j] of pairs) {
+  rivalsOf.get(i).push(j);
+  rivalsOf.get(j).push(i);
+}
+// One character's score against its rivals, both ways, SEEDS fights each way.
+const scoreAgainst = (fighter, index, rivals, variantContent = content) => {
+  let score = 0;
+  let n = 0;
+  for (const j of rivals) {
+    for (const [attacker, defender, mine] of [
+      [fighter, named[j], 1],
+      [named[j], fighter, 0],
+    ]) {
+      for (let seed = 0; seed < SEEDS; seed++) {
+        const duel = engine.arenaDuel({ attacker, defender, seed: `swap:${index}:${j}:${mine}:${seed}` }, variantContent, { record: false });
+        score += mine ? SCORE[duel.result] : 1 - SCORE[duel.result];
+        n += 1;
+      }
+    }
+  }
+  return n ? score / n : null;
+};
+console.log(`\n=== 5. Te same postacie w każdej formie swojej klasy (punkty rozdane według formy, przedmioty przerobione na formę; ${seconds()} od startu) ===`);
+// class|stage → { n, asIs, own, byPath: Map(path → sum) }
+const swaps = new Map();
+for (const [index, fighter] of named.entries()) {
+  const formId = fighter.character.evolution;
+  if (!formId || !content.evolutionsById[formId]) continue;
+  const rivals = rivalsOf.get(index);
+  if (rivals.length === 0) continue;
+  const classId = fighter.character.classId;
+  const stage = stageOf(formId);
+  const key = `${classId}|${stage}`;
+  const one = swaps.get(key) ?? { n: 0, asIs: 0, byPath: new Map(), ownPath: new Map() };
+  one.n += 1;
+  one.asIs += scoreAgainst(fighter, index, rivals);
+  const ownPath = (() => {
+    let form = content.evolutionsById[formId];
+    while (form.from) form = content.evolutionsById[form.from];
+    return form.path;
+  })();
+  one.ownPath.set(ownPath, (one.ownPath.get(ownPath) ?? 0) + 1);
+  for (const first of content.evolutions.filter((form) => form.classId === classId && !form.from)) {
+    const form = formAt(first, stage);
+    if (!form) continue;
+    const score = scoreAgainst(inForm(fighter, form), index, rivals);
+    const sums = one.byPath.get(first.path) ?? { form: form.id, score: 0, n: 0 };
+    sums.score += score;
+    sums.n += 1;
+    one.byPath.set(first.path, sums);
+  }
+  swaps.set(key, one);
+}
+for (const classId of classOrder) {
+  for (const stage of [1, 2, 3, 4, 5]) {
+    const one = swaps.get(`${classId}|${stage}`);
+    if (!one) continue;
+    const paths = [...one.byPath.values()].map((sums) => `${formName[sums.form] ?? sums.form} ${pct(sums.score, sums.n)}`);
+    const chosen = [...one.ownPath].map(([path, count]) => `${formName[formAt(content.evolutions.find((form) => form.classId === classId && !form.from && form.path === path), stage)?.id] ?? path} ${count}`);
+    console.log(`  ${className[classId]}, ${stage}. forma (postaci ${one.n}; jak są ${pct(one.asIs, one.n)}; wybrały: ${chosen.join(', ')}): ${paths.join('; ')}`);
+  }
+}
+
+// --- Part 6: ways of drawing the rivals ---
+
+// Each character attacks each rival of its pool, SEEDS fights each: the
+// game's pool now (POOL_SIZE nearest by Arena Points, other accounts) and
+// pools of the same size nearest by Arena Points among the rivals of nearly
+// its level, or of nearly its Moc (the Moc of part 7, fairer to spells),
+// filled with the nearest by level or by that Moc when there are too few.
+// How many of the fights offered were decided before they began (the same
+// side won all SEEDS), how the characters fared and each class.
+const LEVEL_WINDOW = 0.1;
+const MOC_WINDOW = 0.2;
+const spellPowerOf = content.balance.combat.spellPower ?? 1;
+for (const fighter of named) {
+  const gear = engine.powerGear(fighter.equipped, content);
+  const values = engine.combatValues(fighter.character, gear, content);
+  const unit = engine.playerCombatant({ character: fighter.character, equipped: gear, name: '' }, content);
+  const magical = unit.weapon?.category === 'magical';
+  const attack = values.damage * (1 + values.crit * (content.balance.combat.critMultiplier - 1)) * values.speed * values.skillPower * (magical ? spellPowerOf : 1);
+  const taken = Math.max(0.05, 0.5 * (1 - values.reduction) * (1 - values.dodge) + 0.5 * (1 - values.magicResist));
+  fighter.fairMoc = Math.round(Math.sqrt((attack * values.maxHp) / taken));
+  fighter.magical = magical;
+}
+const ratio = (one, two) => Math.max(one, two) / Math.max(1, Math.min(one, two));
+const POOLS = [
+  ['jak teraz: najbliżsi w Punktach Areny', () => true, null],
+  [`poziom różny najwyżej o ${LEVEL_WINDOW * 100}% (co najmniej 5 poziomów)`, (one, two) => Math.abs(one.character.level - two.character.level) <= Math.max(5, LEVEL_WINDOW * Math.max(one.character.level, two.character.level)), (one, two) => ratio(one.character.level, two.character.level)],
+  [`Moc różna najwyżej o ${MOC_WINDOW * 100}%`, (one, two) => ratio(one.fairMoc, two.fairMoc) <= 1 + MOC_WINDOW, (one, two) => ratio(one.fairMoc, two.fairMoc)],
+];
+console.log(`\n=== 6. Dobór rywali: po ${POOL_SIZE} w puli, każdy atakuje każdego ze swojej puli ${SEEDS} razy (${seconds()} od startu) ===`);
+for (const [name, near, distance] of POOLS) {
+  let decided = 0;
+  let offered = 0;
+  const perClass = new Map();
+  const shares = [];
+  let filled = 0;
+  for (const [i, one] of named.entries()) {
+    const others = named.map((two, j) => [two, j]).filter(([two, j]) => j !== i && two.user !== one.user);
+    const byRating = ([two, j], [three, k]) => Math.abs(two.rating - one.rating) - Math.abs(three.rating - one.rating) || j - k;
+    let pool = others.filter(([two]) => near(one, two)).sort(byRating).slice(0, POOL_SIZE);
+    if (pool.length < POOL_SIZE && distance) {
+      const taken = new Set(pool.map(([, j]) => j));
+      const rest = others.filter(([, j]) => !taken.has(j)).sort(([two, j], [three, k]) => distance(one, two) - distance(one, three) || j - k);
+      filled += Math.min(POOL_SIZE - pool.length, rest.length);
+      pool = [...pool, ...rest.slice(0, POOL_SIZE - pool.length)];
+    }
+    let mine = 0;
+    let n = 0;
+    for (const [rival, j] of pool) {
+      let wins = 0;
+      let losses = 0;
+      for (let seed = 0; seed < SEEDS; seed++) {
+        const duel = engine.arenaDuel({ attacker: one, defender: rival, seed: `pool:${i}:${j}:${seed}` }, content, { record: false });
+        mine += SCORE[duel.result];
+        n += 1;
+        if (duel.result === 'win') wins += 1;
+        if (duel.result === 'loss') losses += 1;
+      }
+      offered += 1;
+      if (wins === SEEDS || losses === SEEDS) decided += 1;
+    }
+    if (n === 0) continue;
+    shares.push(mine / n);
+    const sums = perClass.get(one.character.classId) ?? { score: 0, n: 0 };
+    sums.score += mine;
+    sums.n += n;
+    perClass.set(one.character.classId, sums);
+  }
+  const band = (low, high) => shares.filter((share) => share >= low && share < high).length;
+  console.log(
+    `  ${name}: rozstrzygnięte z góry ${pct(decided, offered)} walk; postacie z wynikiem poniżej 30%: ${band(0, 0.3)}, 30–70%: ${band(0.3, 0.7)}, 70% i więcej: ${band(0.7, 1.01)}; spoza okna, by dopełnić pulę: ${pct(filled, named.length * POOL_SIZE)}`,
+  );
+  console.log(`    klasy: ${classOrder.map((classId) => `${className[classId]} ${pct(perClass.get(classId)?.score ?? 0, perClass.get(classId)?.n ?? 0)}`).join(', ')}`);
+}
+
+// --- Part 7: the Moc, fair to spells? ---
+
+// The Moc (powerOf) counts a magic weapon's blow as a physical one, and the
+// dodge against all blows. A magic blow strikes spellPower times harder and
+// cannot be dodged (combat.js): the fairer Moc above (fairMoc) counts those
+// two. Which tells the duels of part 2 better, and how strong each class is
+// at equal Moc by each.
+console.log(`\n=== 7. Moc a czary (${seconds()} od startu) ===`);
+{
+  // The rows of part 2 hold the attacker's score of each fight in the order
+  // the pairs were fought (both ways, SEEDS each): rebuild them by class.
+  const rows = [];
+  let k = 0;
+  for (const [i, j] of pairs) {
+    for (const [attacker, defender] of [
+      [named[i], named[j]],
+      [named[j], named[i]],
+    ]) {
+      for (let seed = 0; seed < SEEDS; seed++) {
+        const row = now.rows[k];
+        k += 1;
+        rows.push({
+          a: attacker.character.classId,
+          d: defender.character.classId,
+          y: row.y,
+          moc: row.moc,
+          fair: Math.log(Math.max(1, attacker.fairMoc) / Math.max(1, defender.fairMoc)),
+        });
+      }
+    }
+  }
+  const classes = classOrder.filter((classId) => rows.some((row) => row.a === classId));
+  const byMoc = fitModel(rows.map((row) => ({ ...row, x: [row.moc] })), classes, 1, 4);
+  const byFair = fitModel(rows.map((row) => ({ ...row, x: [row.fair] })), classes, 1, 4);
+  const plainMoc = fitModel(rows.map((row) => ({ ...row, a: 'x', d: 'x', x: [row.moc] })), ['x'], 1, 4);
+  const plainFair = fitModel(rows.map((row) => ({ ...row, a: 'x', d: 'x', x: [row.fair] })), ['x'], 1, 4);
+  console.log(`Co przewiduje pojedynki części 2 (log-wiarygodność na walkę): Moc ${fixed(plainMoc.loglik / rows.length, 3)}, Moc liczona z czarami ${fixed(plainFair.loglik / rows.length, 3)}`);
+  console.log(`Klasy przy równej Mocy: ${classes.map((classId) => `${className[classId]} ${pct(sigmoid(byMoc.form.get(classId).value), 1)}`).join(', ')}`);
+  console.log(`Klasy przy równej Mocy liczonej z czarami: ${classes.map((classId) => `${className[classId]} ${pct(sigmoid(byFair.form.get(classId).value), 1)}`).join(', ')}`);
+  const magicShare = named.filter((fighter) => fighter.magical).length;
+  console.log(`Postacie z bronią magiczną: ${magicShare} z ${named.length}`);
 }
