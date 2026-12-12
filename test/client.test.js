@@ -305,6 +305,8 @@ test('every sprite on the list has its file at its size, and every class has its
     cosmetics: data('cosmetics').items.filter((item) => item.kind !== 'mountSkin').map((item) => item.art),
     // The winter camp's decorations from the calendar of Szczodre Gody (1044).
     winter: Object.values(data('winter').decorations).map((decoration) => decoration.art),
+    // The camp's decorations sold for Punkty Systemu (#292).
+    'camp-decor': Object.values(data('winter').decorations).filter((decoration) => decoration.price).map((decoration) => decoration.art),
     // Andrzejki's omens with the candle of its achievement, and its two
     // evenings' pictures (1082 C), the cups' also without each cup chosen.
     omens: [...data('winter').andrzejki.omens.map((omen) => omen.id), 'candle'],

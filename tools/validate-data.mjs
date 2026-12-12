@@ -2603,11 +2603,14 @@ function checkCasino(data) {
 // header, or null when there is no such file.
 // Szczodre Gody (winter.json, 1044): one reward for each day of the
 // calendar, inside its month, a potion there is, a decoration with its
-// picture (art/winter, 76 × 76), and the winter set's cosmetics, each of
-// the event; the winter camp in the calendar's month, from its first day.
+// picture (art/winter or, for those sold for Punkty Systemu, art/camp-decor,
+// 76 × 76), its place in the camp and its category (#292), and the winter
+// set's cosmetics, each of the event; the winter camp in the calendar's
+// month, from its first day.
 function checkWinter(data) {
   const errors = [];
-  const { calendar, camp, decorations } = data.winter;
+  const { calendar, camp, decorations, decorationSpots = {}, decorationCategories = [] } = data.winter;
+  const categories = new Set(decorationCategories.map((category) => category.id));
   const potions = new Set((data.professions.potions ?? []).map((potion) => potion.id));
   const cosmetics = new Map(data.cosmetics.items.map((item) => [item.id, item]));
   if (calendar.last < calendar.first) errors.push('winter.json: calendar.last przed calendar.first');
@@ -2622,9 +2625,12 @@ function checkWinter(data) {
     }
   });
   for (const [id, decoration] of Object.entries(decorations)) {
-    const size = pngSize(`art/winter/${decoration.art}.png`);
-    if (!size) errors.push(`winter.json: ${id}: brak obrazka src/client/art/winter/${decoration.art}.png`);
+    const size = pngSize(`art/winter/${decoration.art}.png`) ?? pngSize(`art/camp-decor/${decoration.art}.png`);
+    if (!size) errors.push(`winter.json: ${id}: brak obrazka src/client/art/winter/${decoration.art}.png ani src/client/art/camp-decor/${decoration.art}.png`);
     else if (size.width !== 76 || size.height !== 76) errors.push(`winter.json: ${id}: obrazek ma ${size.width} × ${size.height}, a nie 76 × 76`);
+    if (!decorationSpots[decoration.spot]) errors.push(`winter.json: ${id}: nie ma miejsca ${decoration.spot} w decorationSpots`);
+    if (!categories.has(decoration.category)) errors.push(`winter.json: ${id}: nie ma kategorii ${decoration.category} w decorationCategories`);
+    if (decoration.price !== undefined && !decoration.description) errors.push(`winter.json: ${id}: ozdoba na sprzedaż bez opisu`);
   }
   // Each of the event's cosmetics comes from some day of the calendar.
   const given = new Set(calendar.days.flatMap((day) => day.cosmetics ?? []));

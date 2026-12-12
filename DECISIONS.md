@@ -3384,6 +3384,27 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Ozdoby Obozu za Punkty Systemu i wygląd całego Obozu (#292, 1714–1727, 12.12.2026, do gry razem na komendę autora)
+
+Autor, 12.12.2026: „Kolejną rzeczą do zrobienia będzie wygenerowanie większej ilości ozdób do Obozu […] Będą one tanie po 50-100 Punktów Systemu i działały będą tak jak wszystkie ozdoby do tej pory. Trzeba będzie tez utworzyc kategorie i wygodniejsze wybieranie i włączanie ozdób obozu, bo dorobimy coś takiego jak layout”, „te layouty tez beda do kupienia za Punkty Systemu” i „to ma być styl całego Obozu, nakładanie stylu na cały Obóz”.
+
+1. **Siedem ozdób na sprzedaż** (`data/winter.json`, `decorations` z ceną; obrazki `src/client/art/camp-decor`, 76 × 76, z PixelLab). Wersje według ocen ze strony ocen:
+    - Latarnie, 100 PS, kategoria Obozowe, przy drodze od Ogniska, po obu jej stronach (1714, wersja 1); o zmroku, nocą i o świcie świecą;
+    - Studnia, 75 PS, kategoria Obozowe, przy ścieżce do Kopalni (1715, wersja 1);
+    - Kwietnik, 50 PS, kategoria Natura, przy ścieżce do Magazynu (1717, wersja 2);
+    - Strach na wróble, 50 PS, kategoria Natura, przy płocie obok Stołu rozbiórki (1718, wersja 2);
+    - Ul, 50 PS, kategoria Natura, w tym samym miejscu co strach na wróble (1719, wersja 2);
+    - Kryształ Systemu, 100 PS, kategoria Magiczne, przy ścieżce do Kopalni (1721, wersja 2); nocą świeci;
+    - Światowid, 100 PS, kategoria Magiczne, na prawo od drogi, w Warowni wyżej, przy drodze (1722, wersja 2).
+2. **Odrzucone:** Beczki (1716) i Czarci krąg (1720), obie wersje. Nie ma ich w grze.
+3. **Jedno miejsce, jedna ozdoba.** Każda ozdoba ma swoje miejsce na planszy (`decorationSpots`), takie samo na każdym poziomie budynków, z Osadą i w Warowni. Kupiona albo włączona ozdoba wyłącza inne z tego miejsca. Kupuje się ją raz, na zawsze, a najpierw schodzą Punkty Systemu zdobyte w grze, potem kupione (`POST /api/camp/decorations/buy`).
+4. **Panel „Ozdoby Obozu”** (1724, przyjęty) ma dwie zakładki: „Ozdoby” z kategoriami (Zimowe, Natura, Obozowe, Magiczne, każda z liczbą ozdób) i przyciskiem „Kup” z pytaniem przed zakupem oraz „Wygląd Obozu” z wyglądami całego Obozu.
+5. **Wygląd całego Obozu.** Autor odrzucił „Obóz Systemu” narysowany kodem (1725) i ten sam pomysł z PixelLab (1726-1). Przyjął „Obóz przyszłości” z PixelLab (1726-2), z uwagami: „musisz zmienić rozmieszczenie ozdób w nim i w ogóle zmienić wygląd tych ozdób (dodać wariant futurystyczny także tych ozdób, a Layout obozu jednak 2000 PS)” i do pytania 1727: „Tylko Obóz przyszłości z PixelLab doprowadzić do dobrego stanu wraz z ozdobami w dwóch wariantach (i trzeba pamiętać ze wszystkie ozdoby od tej pory beda musial miec dwa warianty, lub wiecej jesli dojda nowe layouty)”. Stąd:
+    - „Obóz przyszłości” kosztuje 2000 PS (`data/cosmetics.json`, rodzaj `campStyle`), a „Obóz Systemu” nie wchodzi do gry;
+    - wygląd powstaje w PixelLab na każdy etap Obozu, każdy poziom budynków, z Osadą i w Warowni, a ozdoby mają w nim własne miejsca;
+    - każda ozdoba, także zimowe (podłaźniczka, snopek, sanie) i każda przyszła, ma wersję zwykłą i futurystyczną, a przy każdym nowym wyglądzie Obozu kolejną.
+6. **Do gry razem, na komendę autora.** Autor: „Nie wdrażaj ozdób i panel” i „Dopiero na moja komende wszystko razem wdrożysz jak już beda gotowe wszelkie wszystko i layout i dwie wersje ozdób”. Do tego czasu nic z tego nie trafia ani do gry, ani na wersję testową.
+
 ## Skrzynia konta: włóż wszystko i zaznaczone (12.12.2026, od 0.7.34)
 
 Autor, 12.12.2026: „Do skrzyni konta powinna być opcja włóż wszystko i włóż zaznaczone.” To odwrotność „Wyjmij wszystko” i „Wyjmij zaznaczone” (27.11.2026) i działa w ten sam sposób.

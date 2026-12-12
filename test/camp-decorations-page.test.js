@@ -1,68 +1,206 @@
 // „Ozdoby Obozu” under the camp's board (the author, 1.12.2026: „osobny
 // moduł rozwijany z opcją włączania konkretnych ozdób i wyłączania jak ktoś
-// je zdobędzie”; src/client/camp-decorations.js), on just enough of a page
-// (helpers/narrator-page.js): nothing until the character owns a
-// decoration; then a card folded at first, each decoration with its
-// picture, its name, the calendar's day it came from and a switch whose
-// words agree with the name, a tap sending the change to the server. And
-// the board's touches (camp-art.js, campTouches): the decorations kept on
-// all year, the podłaźniczka on her string between two poles; the lights
-// only in the winter look. The names are synthetic.
+// je zdobędzie”; #292, 12.12.2026: „Trzeba będzie tez utworzyc kategorie i
+// wygodniejsze wybieranie i włączanie ozdób obozu”;
+// src/client/camp-decorations.js), on just enough of a page
+// (helpers/narrator-page.js): a card folded at first, always there, in two
+// tabs. „Ozdoby”: a chip for each category with how many; each decoration
+// with its picture, its name, its place in the camp and where it came from
+// or what it is; those owned with a switch whose words agree with the name,
+// those sold and not owned yet with "Kup" for their Punkty Systemu (or how
+// many are missing), a tap asking the server after a question. „Wygląd
+// Obozu”: the camp's own look and the looks of the Sklep Systemu, "W
+// użyciu", "Włącz" or "Kup". And the board's touches (camp-art.js,
+// campTouches): each decoration in its place, the podłaźniczka on her
+// string between two poles, the lanterns on both sides of the road; the
+// string's lights only in the winter look. The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { before, describe, test } from 'node:test';
+import { before, beforeEach, describe, test } from 'node:test';
 
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
 const winter = JSON.parse(readFileSync(new URL('../data/winter.json', import.meta.url), 'utf8'));
-const decoration = (id, day, on) => ({ id, day, on, name: winter.decorations[id].name, art: winter.decorations[id].art, gender: winter.decorations[id].gender });
+const cosmetics = JSON.parse(readFileSync(new URL('../data/cosmetics.json', import.meta.url), 'utf8'));
+const decoration = (id, day, on) => ({
+  id,
+  day,
+  spot: winter.decorations[id].spot,
+  on,
+  name: winter.decorations[id].name,
+  art: winter.decorations[id].art,
+  gender: winter.decorations[id].gender,
+});
+const textOf = (node) => node.textContent.replace(/\s+/g, ' ').trim();
 
 describe('„Ozdoby Obozu”', () => {
   let state;
   let campDecorationsPart;
+  let dialog;
   before(async () => {
     await page.ready;
     ({ state } = page);
-    state.content = { ...state.content, winter: { texts: winter.texts, decorations: winter.decorations } };
+    state.content = {
+      ...state.content,
+      winter: { texts: winter.texts, decorations: winter.decorations, decorationSpots: winter.decorationSpots, decorationCategories: winter.decorationCategories },
+      cosmetics: { items: cosmetics.items },
+    };
+    // The game's one sheet (index.html's #sheet), for the question before a purchase.
+    dialog = globalThis.document.createElement('dialog');
+    page.places.set('#sheet', [dialog]);
+    globalThis.HTMLElement ??= globalThis.Node;
     ({ campDecorationsPart } = await import('../src/client/camp-decorations.js'));
   });
-
-  test('nothing until the character owns a decoration', () => {
-    state.character = { id: 1, name: 'Próbna', campDecorations: [] };
-    assert.equal(campDecorationsPart(), null);
+  beforeEach(() => {
+    page.sent.length = 0;
+    dialog.open = false;
+    dialog.replaceChildren();
+    page.toastBox.textContent = '';
   });
 
-  test('a card folded at first: each decoration with its picture, name, day and switch; a tap asks the server', async () => {
-    state.character = { id: 1, name: 'Próbna', campDecorations: [decoration('podlaznniczka', 12, true), decoration('snopek', 19, false)] };
+  const rowsOf = (part) => part.find((node) => node.classList.contains('camp-decor-item'));
+  const look = (row) => {
+    const [art] = row.find((node) => node.tagName === 'IMG');
+    const [name] = row.find((node) => node.classList.contains('camp-decor-name'));
+    const [spot] = row.find((node) => node.classList.contains('camp-decor-spot'));
+    const [from] = row.find((node) => node.classList.contains('camp-decor-from'));
+    const [button] = row.find((node) => node.tagName === 'BUTTON');
+    return [art.getAttribute('src'), name.textContent, spot.textContent, from.textContent, button.getAttribute('role'), button.getAttribute('aria-checked'), button.textContent, typeof button.getAttribute('disabled') === 'string'];
+  };
+  const chipsOf = (part) => part.find((node) => node.classList.contains('market-filter'));
+  const buttonNamed = (root, text) => root.find((node) => node.tagName === 'BUTTON' && node.textContent === text)[0];
+
+  test('always there, folded at first: the decorations by category, those owned with their switch, those sold with "Kup"', async () => {
+    state.character = { id: 1, name: 'Próbna', systemPoints: 80, campDecorations: [decoration('podlaznniczka', 12, true), decoration('snopek', 19, false)] };
     const part = campDecorationsPart();
     assert.ok(part.classList.contains('card') && part.classList.contains('camp-decor'));
     const [fold] = part.find((node) => node.tagName === 'DETAILS');
     assert.equal(fold.open, false);
     assert.equal(part.find((node) => node.classList.contains('card-title'))[0].textContent, 'Ozdoby Obozu');
     assert.equal(part.find((node) => node.classList.contains('fold-part-line'))[0].textContent, winter.texts.decorLine);
-    const rows = part.find((node) => node.classList.contains('camp-decor-item'));
-    const look = (row) => {
-      const [art] = row.find((node) => node.tagName === 'IMG');
-      const [name] = row.find((node) => node.classList.contains('camp-decor-name'));
-      const [from] = row.find((node) => node.classList.contains('camp-decor-from'));
-      const [toggle] = row.find((node) => node.getAttribute('role') === 'switch');
-      return [art.getAttribute('src'), name.textContent, from.textContent, toggle.getAttribute('aria-checked'), toggle.textContent, row.classList.contains('camp-decor-item--off')];
-    };
-    // The day and its month on one line (a no-break space between them).
-    const from = (day) => `Nagroda z kalendarza Szczodrych Godów, ${day}\u00a0grudnia.`;
-    assert.deepEqual(rows.map(look), [
-      ['/art/winter/podlaznniczka.png', 'Podłaźniczka', from(12), 'true', 'Włączona', false],
-      ['/art/winter/snopek.png', 'Snopek', from(19), 'false', 'Wyłączony', true],
+    const tabs = part.find((node) => node.getAttribute('role') === 'tab');
+    assert.deepEqual(
+      tabs.map((tab) => [tab.textContent, tab.getAttribute('aria-selected')]),
+      [
+        ['Ozdoby', 'true'],
+        ['Wygląd Obozu', 'false'],
+      ],
+    );
+    // The categories with something in them, with how many; the sleigh of
+    // Mikołaj's gift only once owned.
+    assert.deepEqual(
+      chipsOf(part).map((chip) => [textOf(chip), chip.getAttribute('aria-pressed')]),
+      [
+        ['Wszystkie 9', 'true'],
+        ['Zimowe 2', 'false'],
+        ['Natura 3', 'false'],
+        ['Obozowe 2', 'false'],
+        ['Magiczne 2', 'false'],
+      ],
+    );
+    const from = (day) => `Nagroda z kalendarza Szczodrych Godów, ${day} grudnia.`;
+    const rows = rowsOf(part);
+    assert.equal(rows.length, 9);
+    assert.deepEqual(rows.slice(0, 5).map(look), [
+      ['/art/winter/podlaznniczka.png', 'Podłaźniczka', 'Miejsce: Nad Ogniskiem', from(12), 'switch', 'true', 'Włączona', false],
+      ['/art/winter/snopek.png', 'Snopek', 'Miejsce: Przy Ognisku', from(19), 'switch', 'false', 'Wyłączony', false],
+      ['/art/camp-decor/decor-lantern.png', 'Latarnie', 'Miejsce: Przy drodze od Ogniska', winter.decorations['decor-lanterns'].description, null, null, 'Brakuje 20 PS', true],
+      ['/art/camp-decor/decor-well.png', 'Studnia', 'Miejsce: Przy ścieżce do Kopalni', winter.decorations['decor-well'].description, null, null, 'Kup', false],
+      ['/art/camp-decor/decor-flowerbed.png', 'Kwietnik', 'Miejsce: Przy ścieżce do Magazynu', 'Maki, chabry i rumianki w kręgu z kamieni.', null, null, 'Kup', false],
     ]);
-    page.sent.length = 0;
+    assert.ok(rows[1].classList.contains('camp-decor-item--off'));
+    assert.ok(rows[2].classList.contains('camp-decor-item--sale'));
+    // The price over "Kup", in Punkty Systemu.
+    assert.equal(textOf(rows[3].find((node) => node.classList.contains('camp-decor-price'))[0]), '75 Punktów Systemu');
+    // The switch asks the server.
     rows[0].find((node) => node.getAttribute('role') === 'switch')[0].click();
     await settled();
     assert.deepEqual(page.sent, [{ method: 'POST', path: '/api/camp/decorations', body: { id: 'podlaznniczka', on: false } }]);
-    rows[1].find((node) => node.getAttribute('role') === 'switch')[0].click();
+  });
+
+  test('a chip shows its category; "Kup" asks first, then buys', async () => {
+    state.character = { id: 1, name: 'Próbna', systemPoints: 150, campDecorations: [] };
+    const part = campDecorationsPart();
+    chipsOf(part)
+      .find((chip) => textOf(chip).startsWith('Magiczne'))
+      .click();
+    assert.deepEqual(
+      rowsOf(part).map((row) => row.find((node) => node.classList.contains('camp-decor-name'))[0].textContent),
+      ['Kryształ Systemu', 'Światowid'],
+    );
+    assert.equal(chipsOf(part).find((chip) => chip.getAttribute('aria-pressed') === 'true').textContent.startsWith('Magiczne'), true);
+    // Without the winter decorations, no winter chip.
+    assert.equal(chipsOf(part).some((chip) => textOf(chip).startsWith('Zimowe')), false);
+    buttonNamed(rowsOf(part)[0], 'Kup').click();
     await settled();
-    assert.deepEqual(page.sent[1].body, { id: 'snopek', on: true });
+    assert.equal(dialog.open, true);
+    assert.equal(dialog.find((node) => node.classList.contains('sheet-title'))[0].textContent, 'Kupić ozdobę?');
+    assert.equal(
+      dialog.find((node) => node.classList.contains('sheet-text'))[0].textContent,
+      'Kryształ Systemu za 100 Punktów Systemu. Ozdoba zostanie w Obozie tej postaci na zawsze i od razu stanie na swoim miejscu.',
+    );
+    assert.deepEqual(page.sent, []);
+    buttonNamed(dialog, 'Kup').click();
+    await settled();
+    assert.deepEqual(page.sent, [{ method: 'POST', path: '/api/camp/decorations/buy', body: { id: 'decor-crystal' } }]);
+    assert.equal(page.toastBox.textContent, 'Kupiono: Kryształ Systemu. Już stoi w Twoim Obozie.');
+    // Back to them all.
+    chipsOf(part)[0].click();
+    assert.equal(rowsOf(part).length, 7);
+  });
+
+  test("„Wygląd Obozu”: the camp's own look first; a look not owned bought and worn, one owned on „Włącz”", async () => {
+    state.character = { id: 1, name: 'Próbna', systemPoints: 2500, campDecorations: [], cosmetics: { owned: [], campStyle: null } };
+    const part = campDecorationsPart();
+    buttonNamed(part, 'Wygląd Obozu').click();
+    const cards = part.find((node) => node.classList.contains('camp-style'));
+    const card = (one) => [
+      one.find((node) => node.tagName === 'IMG')[0].getAttribute('src'),
+      textOf(one.find((node) => node.classList.contains('camp-style-name'))[0]),
+      one.find((node) => node.tagName === 'BUTTON')[0]?.textContent ?? null,
+      one.classList.contains('camp-style--worn'),
+    ];
+    assert.deepEqual(cards.map(card), [
+      ['/art/camp-styles/plain.png', 'Zwykły W użyciu', null, true],
+      ['/art/camp-styles/future.png', 'Obóz przyszłości', 'Kup', false],
+    ]);
+    buttonNamed(cards[1], 'Kup').click();
+    await settled();
+    assert.equal(dialog.find((node) => node.classList.contains('sheet-title'))[0].textContent, 'Kupić wygląd Obozu?');
+    buttonNamed(dialog, 'Kup').click();
+    await settled();
+    assert.deepEqual(page.sent, [
+      { method: 'POST', path: '/api/cosmetics/buy', body: { id: 'camp-style-future' } },
+      { method: 'POST', path: '/api/cosmetics/wear', body: { kind: 'campStyle', id: 'camp-style-future' } },
+    ]);
+    assert.equal(page.toastBox.textContent, 'Kupiono: Obóz przyszłości. Twój Obóz ma nowy wygląd.');
+    // Worn, the camp's own look comes back on „Włącz”.
+    state.character = { ...state.character, cosmetics: { owned: ['camp-style-future'], campStyle: 'camp-style-future' } };
+    const again = campDecorationsPart();
+    assert.deepEqual(again.find((node) => node.classList.contains('camp-style')).map(card), [
+      ['/art/camp-styles/plain.png', 'Zwykły', 'Włącz', false],
+      ['/art/camp-styles/future.png', 'Obóz przyszłości W użyciu', null, true],
+    ]);
+    page.sent.length = 0;
+    buttonNamed(again, 'Włącz').click();
+    await settled();
+    assert.deepEqual(page.sent, [{ method: 'POST', path: '/api/cosmetics/wear', body: { kind: 'campStyle', id: null } }]);
+    // Owned and taken off, it goes back on with its own „Włącz”.
+    state.character = { ...state.character, cosmetics: { owned: ['camp-style-future'], campStyle: null } };
+    const owned = campDecorationsPart();
+    const ownedCards = owned.find((node) => node.classList.contains('camp-style'));
+    assert.deepEqual(ownedCards.map(card), [
+      ['/art/camp-styles/plain.png', 'Zwykły W użyciu', null, true],
+      ['/art/camp-styles/future.png', 'Obóz przyszłości', 'Włącz', false],
+    ]);
+    page.sent.length = 0;
+    buttonNamed(ownedCards[1], 'Włącz').click();
+    await settled();
+    assert.deepEqual(page.sent, [{ method: 'POST', path: '/api/cosmetics/wear', body: { kind: 'campStyle', id: 'camp-style-future' } }]);
+    // Back to the decorations, for the tests after.
+    buttonNamed(again, 'Ozdoby').click();
   });
 });
 
@@ -73,16 +211,18 @@ describe("the camp board's touches", () => {
     ({ campTouches } = await import('../src/client/camp-art.js'));
   });
   const count = (markup, pattern) => (markup.match(pattern) ?? []).length;
+  const podlaznniczka = { spot: 'fire-string', art: 'podlaznniczka' };
+  const snopek = { spot: 'fire-side', art: 'snopek' };
 
   test('the decorations kept on stand all year; the podłaźniczka on her string between two poles, without lights', () => {
-    const both = campTouches(false, ['podlaznniczka', 'snopek']);
+    const both = campTouches(false, [podlaznniczka, snopek]);
     assert.equal(count(both.things, /<image /g), 2);
     assert.equal(count(both.things, /stroke-linecap="round"/g), 2);
     assert.equal(both.lights, '');
     // The snopek alone needs no string.
-    const snopek = campTouches(false, ['snopek']);
-    assert.equal(count(snopek.things, /<image /g), 1);
-    assert.equal(count(snopek.things, /<path /g), 0);
+    const alone = campTouches(false, [snopek]);
+    assert.equal(count(alone.things, /<image /g), 1);
+    assert.equal(count(alone.things, /<path /g), 0);
     assert.deepEqual(campTouches(false, []), { things: '', lights: '' });
   });
 
@@ -90,6 +230,17 @@ describe("the camp board's touches", () => {
     const bare = campTouches(false, [], true);
     assert.equal(count(bare.things, /<path /g), 3);
     assert.equal(count(bare.lights, /class="camp-light /g), 11);
-    assert.equal(count(campTouches(false, ['podlaznniczka', 'snopek'], true).things, /<image /g), 2);
+    assert.equal(count(campTouches(false, [podlaznniczka, snopek], true).things, /<image /g), 2);
+  });
+
+  test('the lanterns on both sides of the road, the right one turned to it, glowing; the place right of the road moves on the Warownia', () => {
+    const lanterns = campTouches(false, [{ spot: 'road', art: 'decor-lantern' }]);
+    assert.equal(count(lanterns.things, /<image /g), 2);
+    assert.equal(count(lanterns.things, /matrix\(-1 0 0 1 /g), 1);
+    assert.equal(count(lanterns.lights, /class="camp-decor-glow"/g), 2);
+    const right = (tall) => campTouches(tall, [{ spot: 'right', art: 'decor-idol' }]).things.match(/x="([\d.]+)" y="([\d.]+)"/).slice(1).map(Number);
+    assert.deepEqual(right(false), [274, 382]);
+    assert.deepEqual(right(true), [274, 476]);
+    assert.deepEqual(right('fortress'), [191, 384]);
   });
 });

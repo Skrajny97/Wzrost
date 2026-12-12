@@ -4,7 +4,7 @@
 // keep the vector stand-ins below, drawn in the colours of the inner regions'
 // scenes. Fixed markup only: no game data goes into these strings.
 
-import { boardGround, campArt, winterDecorationArt } from './art.js';
+import { boardGround, campArt, decorationArt } from './art.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -618,25 +618,44 @@ function board(level, tall, winter = false) {
 
 // The camp's touches over the board, above the buildings so that nothing
 // hides them: the camp's decorations the character keeps on
-// (character.campDecorations, data/winter.json decorations), all year, by
-// the campfire: the podłaźniczka hanging from a string on two poles, the
-// snopek standing beside the fire (the author, 1.12.2026: „zostaje ona z
-// nim na zawsze”). In the winter look (`winter`, 1044.3, Szczodre Gody)
-// the string carries lights, twinkling one after another (styles.css,
-// .camp-light; still with the game's calm look, motion.js), with or without
-// the podłaźniczka; outside it the string and its poles stand only to hold
-// her, without lights. In the board's units, moved down with the plots on
-// the taller boards.
+// (character.campDecorations, data/winter.json decorations), all year, each
+// in its place (`spot`, one at a time in a place): by the campfire the
+// podłaźniczka hanging from a string on two poles and the snopek beside
+// the fire (the author, 1.12.2026: „zostaje ona z nim na zawsze”), and
+// those sold for Punkty Systemu (#292) in the places found free on every
+// board, at every look of the buildings: the lanterns on both sides of the
+// road below the campfire, by the side paths to the Magazyn and the
+// Kopalnia, by the fence beside the Stół rozbiórki and right of the road.
+// In the winter look (`winter`, 1044.3, Szczodre Gody) the string carries
+// lights, twinkling one after another (styles.css, .camp-light; still with
+// the game's calm look, motion.js), with or without the podłaźniczka;
+// outside it the string and its poles stand only to hold her, without
+// lights. The lanterns and the System's crystal glow from dusk to dawn
+// (styles.css, .camp-decor-glow). In the board's units, moved down with the
+// plots on the taller boards.
 const LIGHT_COLORS = ['#ffd56b', '#ff7a5c', '#8ee6a8', '#8cc4ff'];
 const STRING_POLES = { left: 146, right: 222, top: 206, sag: 224, ground: 276 };
+// A place's picture: hanging from the string (`at`, its top at the string),
+// standing with its middle at x, y, or a pair on both sides of the road
+// (`pair`, the right one mirrored, to face the road). On the Warownia's
+// board the place right of the road would stand on the Kapliczka, so it
+// moves up into the Osada's band, beside the road (`fortress`, in that
+// board's own units).
 const DECORATION_SPOTS = {
-  // Hanging from the string, its top at the string.
-  podlaznniczka: { at: 0.18, size: 28 },
-  // Standing on the ground right of the fire, its middle at x, y.
-  snopek: { x: 214, y: 262, size: 26 },
+  'fire-string': { at: 0.18, size: 28 },
+  'fire-side': { x: 214, y: 262, size: 26 },
+  road: { pair: [155, 209], y: 306, size: 28 },
+  west: { x: 155, y: 358, size: 28 },
+  east: { x: 211, y: 358, size: 28 },
+  fence: { x: 57, y: 420, size: 30 },
+  right: { x: 290, y: 398, size: 32, fortress: { x: 207, y: 400 } },
 };
+// Where a decoration's light glows in its picture, in its share of the
+// picture: the lantern's flame and the crystal (#292).
+const DECORATION_GLOWS = { 'decor-lantern': { x: 0.7, y: 0.52, r: 0.34, color: '#ffc46b' }, 'decor-system-crystal': { x: 0.5, y: 0.36, r: 0.42, color: '#6fe3ff' } };
 // The touches' markup: `things` (the poles, the string and the
-// decorations), `lights` (the string's lights, in the winter look only).
+// decorations), `lights` (the string's lights, in the winter look only, and
+// the decorations' glow). `decorations`: those standing, each { spot, art }.
 export function campTouches(tall, decorations = [], winter = false) {
   const y = (value) => stretchY(value, tall);
   const { left, right, top, sag, ground } = STRING_POLES;
@@ -644,19 +663,39 @@ export function campTouches(tall, decorations = [], winter = false) {
     const a = 1 - t;
     return { x: a * a * left + 2 * a * t * ((left + right) / 2) + t * t * right, y: a * a * y(top) + 2 * a * t * y(sag) + t * t * y(top) };
   };
-  const standing = decorations
-    .map((id) => {
-      const spot = DECORATION_SPOTS[id];
-      const src = spot && winterDecorationArt(id);
-      if (!src) return '';
-      const at = typeof spot.at === 'number' ? point(spot.at) : null;
-      const x = at ? at.x - spot.size / 2 : spot.x - spot.size / 2;
-      const top = at ? at.y - 1 : y(spot.y) - spot.size / 2;
-      return `<image href="${src}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${spot.size}" height="${spot.size}"></image>`;
+  // Each picture of a standing decoration: its place's box and whether it is mirrored.
+  const placed = decorations.flatMap(({ spot: id, art }) => {
+    const spot = DECORATION_SPOTS[id];
+    const src = spot && decorationArt(art);
+    if (!src) return [];
+    const { size } = spot;
+    if (typeof spot.at === 'number') {
+      const at = point(spot.at);
+      return [{ art, src, x: at.x - size / 2, top: at.y - 1, size, turn: false, strung: true }];
+    }
+    const own = tall === 'fortress' && spot.fortress ? spot.fortress : null;
+    const middle = own ? own.y : y(spot.y);
+    const xs = spot.pair ?? [own ? own.x : spot.x];
+    return xs.map((x, index) => ({ art, src, x: x - size / 2, top: middle - size / 2, size, turn: index === 1, strung: false }));
+  });
+  const standing = placed
+    .map(({ src, x, top, size, turn }) => {
+      const flip = turn ? ` transform="matrix(-1 0 0 1 ${(2 * x + size).toFixed(1)} 0)"` : '';
+      return `<image href="${src}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${size}" height="${size}"${flip}></image>`;
     })
     .join('');
-  const strung = winter || decorations.some((id) => typeof DECORATION_SPOTS[id]?.at === 'number' && winterDecorationArt(id));
-  if (!strung) return { things: standing, lights: '' };
+  const glows = placed
+    .map(({ art, x, top, size, turn }) => {
+      const glow = DECORATION_GLOWS[art];
+      if (!glow) return '';
+      const cx = (x + (turn ? 1 - glow.x : glow.x) * size).toFixed(1);
+      const cy = (top + glow.y * size).toFixed(1);
+      const r = glow.r * size;
+      return `<g class="camp-decor-glow"><circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${glow.color}" opacity="0.18"></circle><circle cx="${cx}" cy="${cy}" r="${(r * 0.45).toFixed(1)}" fill="${glow.color}" opacity="0.35"></circle></g>`;
+    })
+    .join('');
+  const strung = winter || placed.some((one) => one.strung);
+  if (!strung) return { things: standing, lights: glows };
   const lights = winter
     ? Array.from({ length: 11 }, (_, index) => {
         const at = point((index + 1) / 12);
@@ -668,7 +707,7 @@ export function campTouches(tall, decorations = [], winter = false) {
     : '';
   const string = `M${left} ${y(top)} Q${(left + right) / 2} ${y(sag)} ${right} ${y(top)}`;
   const poles = [left, right].map((x) => `<path d="M${x} ${y(top) - 2} V${y(ground)}" stroke="${WOOD}" stroke-width="2.2" stroke-linecap="round"></path>`).join('');
-  return { things: `${poles}<path d="${string}" fill="none" stroke="#2c2a24" stroke-width="0.9"></path>${standing}`, lights };
+  return { things: `${poles}<path d="${string}" fill="none" stroke="#2c2a24" stroke-width="0.9"></path>${standing}`, lights: lights + glows };
 }
 
 export const campArtIds = Object.keys(BUILDINGS);

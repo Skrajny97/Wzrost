@@ -1,69 +1,238 @@
 // „Ozdoby Obozu” (the author, 1.12.2026: „te ozdoby co wchodzą do Obozu to
 // trzeba bedzię w Obozie zrobić na nie osobny moduł rozwijany z opcją
-// włączania konkretnych ozdób i wyłączania jak ktoś je zdobędzie”): under
-// the camp's board (screens/camp.js), once the character owns a decoration,
-// a card folded at first, then as the player left it on this device (ui.js,
-// foldPart). Each decoration the character owns for good, with its picture
-// as the board draws it, its name, the day of the Szczodre Gody calendar
-// it came from and a switch: on, it stands in the camp all year (camp-art.js,
-// campTouches), off, out of sight. The server keeps the choice
-// (POST /api/camp/decorations), and the board draws itself anew with the
-// character it gives back.
+// włączania konkretnych ozdób i wyłączania jak ktoś je zdobędzie”; #292,
+// 12.12.2026: „Trzeba będzie tez utworzyc kategorie i wygodniejsze wybieranie
+// i włączanie ozdób obozu”): under the camp's board (screens/camp.js), a
+// card folded at first, then as the player left it on this device (ui.js,
+// foldPart), in two tabs.
+//
+// „Ozdoby”: the decorations by category (data/winter.json,
+// decorationCategories), each with its picture as the board draws it, its
+// name, its place in the camp and where it came from or what it is. One the
+// character owns has a switch: on, it stands in its place all year (one
+// decoration a place: the one switched on sends the others of its place
+// off), off, out of sight. One sold for Punkty Systemu and not owned yet has
+// "Kup", and bought it stands in its place at once. Those of the calendar
+// and of Mikołaj's gift show only once owned.
+//
+// „Wygląd Obozu”: the camp's own look and the looks of the whole camp of
+// the Sklep Systemu (data/cosmetics.json, kind campStyle), each with a
+// picture of the camp in it, "Kup" for its price, "Włącz" once owned, and
+// "W użyciu" for the one worn.
+//
+// The server keeps every choice (POST /api/camp/decorations,
+// /api/camp/decorations/buy, /api/cosmetics/buy and /api/cosmetics/wear),
+// and the board draws itself anew with the character it gives back.
 
-import { h } from './dom.js';
+import { decorationArt } from './art.js';
+import { fill, h, icon } from './dom.js';
+import { formatNumber } from './format.js';
 import { t } from './i18n.js';
+import { SYSTEM_POINTS_ICON } from './icons.js';
+import { systemPoints } from './quests.js';
 import { call, state } from './state.js';
-import { foldPart, withButton } from './ui.js';
+import { confirmAction, foldPart, toast, withButton } from './ui.js';
 
 const ART = 48;
 
+// The tab and the category last chosen, kept while the game is open.
+let shownTab = 'decor';
+let shownCategory = 'all';
+
 export function campDecorationsPart() {
-  const owned = state.character?.campDecorations ?? [];
-  const words = state.content?.winter?.texts;
-  if (owned.length === 0 || !words) return null;
+  const character = state.character;
+  const winter = state.content?.winter;
+  const words = winter?.texts;
+  if (!character || !words || !winter.decorations) return null;
+  const body = h('div', { class: 'camp-decor-body' });
+  const tabs = h('div', { class: 'chat-tabs market-tabs camp-decor-tabs', role: 'tablist', 'aria-label': words.decorTitle });
+  const draw = () => {
+    fill(tabs, tab('decor', words.decorTab), tab('style', words.styleTab));
+    fill(body, shownTab === 'style' ? stylesPart(character, words) : decorationsPart(character, winter, words, draw));
+  };
+  const tab = (id, label) =>
+    h('button', {
+      type: 'button',
+      class: 'chat-tab',
+      role: 'tab',
+      'aria-selected': String(shownTab === id),
+      text: label,
+      onClick: () => {
+        shownTab = id;
+        draw();
+      },
+    });
+  draw();
   return h(
     'section',
     { class: 'card camp-decor', 'aria-labelledby': 'camp-decor-title' },
-    foldPart(
-      { key: 'camp-decorations', title: words.decorTitle, line: words.decorLine, card: true, id: 'camp-decor-title', open: false },
-      h(
-        'ul',
-        { class: 'camp-decor-list' },
-        owned.map((decoration) => decorationRow(decoration, words)),
-      ),
-    ),
+    foldPart({ key: 'camp-decorations', title: words.decorTitle, line: words.decorLine, card: true, id: 'camp-decor-title', open: false }, tabs, body),
   );
 }
 
-// A decoration's row: its picture, its name, where it came from and its
-// switch, whose words agree with the name (`gender`: „Włączona” for the
-// podłaźniczka, „Włączony” for the snopek, „Włączone” for the sanie of
-// Mikołaj's gift). A decoration from no day of the calendar says where it
-// came from in its own words (`from`).
-function decorationRow(decoration, words) {
+// The decorations of the category chosen: owned ones in the data's order
+// with their switch, and those for sale not owned yet with "Kup".
+function decorationsPart(character, winter, words, draw) {
+  const owned = new Map((character.campDecorations ?? []).map((one) => [one.id, one]));
+  const all = Object.entries(winter.decorations)
+    .map(([id, decoration]) => ({ id, ...decoration, own: owned.get(id) ?? null }))
+    .filter((decoration) => decoration.own || Number.isInteger(decoration.price));
+  const categories = (winter.decorationCategories ?? []).filter((category) => all.some((decoration) => decoration.category === category.id));
+  if (shownCategory !== 'all' && !categories.some((category) => category.id === shownCategory)) shownCategory = 'all';
+  const chip = (id, label, count) =>
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'market-filter',
+        'aria-pressed': String(shownCategory === id),
+        onClick: () => {
+          if (shownCategory === id) return;
+          shownCategory = id;
+          draw();
+        },
+      },
+      label,
+      ' ',
+      h('span', { class: 'market-filter-count', text: formatNumber(count) }),
+    );
+  const shown = all.filter((decoration) => shownCategory === 'all' || decoration.category === shownCategory);
+  return [
+    categories.length > 1 &&
+      h(
+        'div',
+        { class: 'market-filters camp-decor-chips', role: 'group', 'aria-label': words.decorTab },
+        chip('all', words.decorAll, all.length),
+        categories.map((category) => chip(category.id, category.name, all.filter((decoration) => decoration.category === category.id).length)),
+      ),
+    h(
+      'ul',
+      { class: 'camp-decor-list' },
+      shown.map((decoration) => decorationRow(decoration, character, winter, words)),
+    ),
+  ];
+}
+
+// A decoration's row: its picture, its name, its place, where it came from
+// (the calendar's day, or its own words: Mikołaj's gift) or, while on sale,
+// what it is, and its switch or "Kup". The switch's words agree with the
+// name (`gender`: „Włączona” for the podłaźniczka, „Włączony” for the
+// snopek, „Włączone” for the sanie and the latarnie).
+function decorationRow(decoration, character, winter, words) {
+  const own = decoration.own;
+  const on = own?.on ?? false;
   const nameId = `camp-decor-${decoration.id}`;
-  const [onText, offText] =
-    decoration.gender === 'f' ? [t('Włączona'), t('Wyłączona')] : decoration.gender === 'pl' ? [t('Włączone'), t('Wyłączone')] : [t('Włączony'), t('Wyłączony')];
+  const spot = winter.decorationSpots?.[decoration.spot];
+  const src = decorationArt(decoration.art);
   return h(
     'li',
-    { class: `camp-decor-item${decoration.on ? '' : ' camp-decor-item--off'}` },
-    h('img', { class: 'camp-decor-art', src: `/art/winter/${decoration.art}.png`, alt: '', width: ART, height: ART, decoding: 'async', draggable: 'false' }),
+    { class: `camp-decor-item${own && !on ? ' camp-decor-item--off' : ''}${own ? '' : ' camp-decor-item--sale'}` },
+    src ? h('img', { class: 'camp-decor-art', src, alt: '', width: ART, height: ART, decoding: 'async', draggable: 'false' }) : h('span', { class: 'camp-decor-art' }),
     h(
       'span',
       { class: 'camp-decor-text' },
       h('strong', { class: 'camp-decor-name', id: nameId, text: decoration.name }),
-      decoration.day
-        ? h('span', { class: 'camp-decor-from', text: t(words.decorFrom, { day: decoration.day }) })
-        : decoration.from && h('span', { class: 'camp-decor-from', text: decoration.from }),
+      spot && h('span', { class: 'camp-decor-spot', text: t(words.decorSpot, { spot }) }),
+      own?.day
+        ? h('span', { class: 'camp-decor-from', text: t(words.decorFrom, { day: own.day }) })
+        : decoration.from
+          ? h('span', { class: 'camp-decor-from', text: decoration.from })
+          : decoration.description && h('span', { class: 'camp-decor-from', text: decoration.description }),
+      !own && h('span', { class: 'shop-price camp-decor-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(decoration.price)),
     ),
-    h('button', {
-      type: 'button',
-      class: 'toggle camp-decor-switch',
-      role: 'switch',
-      'aria-checked': String(decoration.on),
-      'aria-labelledby': nameId,
-      text: decoration.on ? onText : offText,
-      onClick: (event) => withButton(event.currentTarget, () => call('POST', '/api/camp/decorations', { id: decoration.id, on: !decoration.on })),
-    }),
+    own ? decorationSwitch(decoration, on, nameId) : buyButton(decoration, character, words),
   );
+}
+
+function decorationSwitch(decoration, on, nameId) {
+  const [onText, offText] =
+    decoration.gender === 'f' ? [t('Włączona'), t('Wyłączona')] : decoration.gender === 'pl' ? [t('Włączone'), t('Wyłączone')] : [t('Włączony'), t('Wyłączony')];
+  return h('button', {
+    type: 'button',
+    class: 'toggle camp-decor-switch',
+    role: 'switch',
+    'aria-checked': String(on),
+    'aria-labelledby': nameId,
+    text: on ? onText : offText,
+    onClick: (event) => withButton(event.currentTarget, () => call('POST', '/api/camp/decorations', { id: decoration.id, on: !on })),
+  });
+}
+
+// "Kup" (the price stands over it), or how many Punkty Systemu are missing.
+function buyButton(item, character, words, { then = null, className = 'camp-decor-switch' } = {}) {
+  const short = item.price - character.systemPoints;
+  return h('button', {
+    type: 'button',
+    class: `button button--system button--small ${className}`,
+    text: short > 0 ? t(words.decorShort, { count: formatNumber(short) }) : words.decorBuy,
+    disabled: short > 0,
+    onClick: (event) => (then ? then(event.currentTarget) : buyDecoration(event.currentTarget, item, words)),
+  });
+}
+
+async function buyDecoration(button, decoration, words) {
+  const sure = await confirmAction({
+    title: words.decorSure,
+    text: t(words.decorSureText, { name: decoration.name, price: systemPoints(decoration.price) }),
+    confirmLabel: t('Kup'),
+  });
+  if (!sure) return;
+  await withButton(button, async () => {
+    await call('POST', '/api/camp/decorations/buy', { id: decoration.id });
+    toast(t(words.decorBought, { name: decoration.name }));
+  });
+}
+
+// The looks of the whole camp: its own first, then those of the Sklep
+// Systemu, each with a picture of the camp in it.
+function stylesPart(character, words) {
+  const worn = character.cosmetics?.campStyle ?? null;
+  const owned = character.cosmetics?.owned ?? [];
+  const styles = (state.content?.cosmetics?.items ?? []).filter((item) => item.kind === 'campStyle');
+  const plain = { id: null, look: 'plain', name: words.stylePlain, description: words.stylePlainLine };
+  return h(
+    'ul',
+    { class: 'camp-style-list' },
+    [plain, ...styles].map((style) => styleCard(style, { worn: style.id === worn, owned: style.id === null || owned.includes(style.id) }, character, words)),
+  );
+}
+
+function styleCard(style, { worn, owned }, character, words) {
+  return h(
+    'li',
+    { class: `camp-style${worn ? ' camp-style--worn' : ''}` },
+    h('img', { class: 'camp-style-art', src: `/art/camp-styles/${style.look}.png`, alt: '', width: 96, height: 144, decoding: 'async', draggable: 'false' }),
+    h(
+      'span',
+      { class: 'camp-style-text' },
+      h('strong', { class: 'camp-style-name' }, style.name, worn && [' ', h('span', { class: 'chip chip--success', text: words.styleWorn })]),
+      h('span', { class: 'camp-style-line', text: style.description }),
+      !owned && h('span', { class: 'shop-price camp-decor-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(style.price)),
+      worn
+        ? null
+        : owned
+          ? h('button', {
+              type: 'button',
+              class: 'button button--system button--small camp-style-action',
+              text: words.styleWear,
+              onClick: (event) => withButton(event.currentTarget, () => call('POST', '/api/cosmetics/wear', { kind: 'campStyle', id: style.id })),
+            })
+          : buyButton(style, character, words, { then: (button) => buyStyle(button, style, words), className: 'camp-style-action' }),
+    ),
+  );
+}
+
+// A look of the camp bought, then worn at once.
+async function buyStyle(button, style, words) {
+  const sure = await confirmAction({
+    title: words.styleSure,
+    text: t(words.styleSureText, { name: style.name, price: systemPoints(style.price) }),
+    confirmLabel: t('Kup'),
+  });
+  if (!sure) return;
+  await withButton(button, async () => {
+    await call('POST', '/api/cosmetics/buy', { id: style.id });
+    await call('POST', '/api/cosmetics/wear', { kind: 'campStyle', id: style.id });
+    toast(t(words.styleBought, { name: style.name }));
+  });
 }

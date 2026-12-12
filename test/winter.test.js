@@ -57,14 +57,14 @@ describe('the days of Szczodre Gody (engine)', () => {
     const next = winterTakenState({ ...stored, taken: [3, 12, 19], quests }, { period: '2027-12', day: 1 }, content);
     assert.deepEqual(next, { period: '2027-12', taken: [1], decorations: ['podlaznniczka', 'snopek'], quests });
     // Each with its calendar's day, on until turned off; off, then on again.
-    const off = campDecorationSwitched(next, 'snopek', false);
+    const off = campDecorationSwitched(next, 'snopek', false, content);
     assert.deepEqual(campDecorations(off, content), [
-      { id: 'podlaznniczka', day: 12, on: true },
-      { id: 'snopek', day: 19, on: false },
+      { id: 'podlaznniczka', day: 12, spot: 'fire-string', on: true },
+      { id: 'snopek', day: 19, spot: 'fire-side', on: false },
     ]);
-    assert.deepEqual(campDecorations(campDecorationSwitched(off, 'snopek', true), content), [
-      { id: 'podlaznniczka', day: 12, on: true },
-      { id: 'snopek', day: 19, on: true },
+    assert.deepEqual(campDecorations(campDecorationSwitched(off, 'snopek', true, content), content), [
+      { id: 'podlaznniczka', day: 12, spot: 'fire-string', on: true },
+      { id: 'snopek', day: 19, spot: 'fire-side', on: true },
     ]);
     assert.deepEqual(campDecorations(null, content), []);
   });
@@ -137,7 +137,7 @@ describe('the calendar of Szczodre Gody (1044)', () => {
     assert.equal(answer.status, 200, JSON.stringify(answer.data));
     assert.equal(answer.data.reward.decoration.id, 'podlaznniczka');
     assert.deepEqual(JSON.parse((await row()).winter).decorations, ['podlaznniczka']);
-    assert.deepEqual(answer.data.character.campDecorations, [{ id: 'podlaznniczka', day: 12, on: true, name: 'Podłaźniczka', art: 'podlaznniczka', gender: 'f' }]);
+    assert.deepEqual(answer.data.character.campDecorations, [{ id: 'podlaznniczka', day: 12, spot: 'fire-string', on: true, name: 'Podłaźniczka', art: 'podlaznniczka', gender: 'f' }]);
     // Next summer too.
     const july = await call('GET', '/api/character', { cookie, now: noon(32) + 190 * DAY });
     assert.deepEqual(
@@ -169,6 +169,78 @@ describe('the calendar of Szczodre Gody (1044)', () => {
     const on = await decorate({ id: 'podlaznniczka', on: true }, 40);
     assert.equal(on.status, 200, JSON.stringify(on.data));
     assert.deepEqual((await shown(40)).map((one) => one.id), ['podlaznniczka']);
+  });
+
+  test('„Ozdoby Obozu” for Punkty Systemu (#292): bought once, standing at once, its place-mates off; refused without the points, owned or not sold', async () => {
+    const buy = (id, day = 40) => call('POST', '/api/camp/decorations/buy', { cookie, now: noon(day), body: { id } });
+    const points = async () => (await row()).system_points;
+    await (await db()).prepare("UPDATE characters SET system_points = 120, system_points_paid = 100 WHERE name = 'Kolędniczka'").run();
+    // The well (75) stands by the path to the Kopalnia.
+    const well = await buy('decor-well');
+    assert.equal(well.status, 200, JSON.stringify(well.data));
+    assert.deepEqual(well.data.bought, { id: 'decor-well', name: 'Studnia', price: 75 });
+    assert.equal(await points(), 45);
+    // The points won in the game go first: 20 of them, then 55 of those paid.
+    const paid = await (await db()).prepare("SELECT system_points_paid FROM characters WHERE name = 'Kolędniczka'").first();
+    assert.equal(paid.system_points_paid, 45);
+    assert.deepEqual(
+      well.data.character.campDecorations.map((one) => [one.id, one.spot, one.on]),
+      [['decor-well', 'east', true]],
+    );
+    // Owned, refused; the System's crystal (100) of the same place, with 45, too.
+    const again = await buy('decor-well');
+    assert.deepEqual([again.status, again.data.error.code, again.data.error.message], [409, 'owned', 'Masz już tę ozdobę.']);
+    const short = await buy('decor-crystal');
+    assert.deepEqual([short.status, short.data.error.code, short.data.error.message], [409, 'not_enough_points', 'Brakuje Punktów Systemu.']);
+    assert.equal(await points(), 45);
+    // Bought with more points, it takes the place: the well goes off.
+    await (await db()).prepare("UPDATE characters SET system_points = 150 WHERE name = 'Kolędniczka'").run();
+    const crystal = await buy('decor-crystal');
+    assert.equal(crystal.status, 200, JSON.stringify(crystal.data));
+    assert.deepEqual(
+      crystal.data.character.campDecorations.map((one) => [one.id, one.on]),
+      [
+        ['decor-well', false],
+        ['decor-crystal', true],
+      ],
+    );
+    // The well on again sends the crystal off.
+    const switched = await call('POST', '/api/camp/decorations', { cookie, now: noon(40), body: { id: 'decor-well', on: true } });
+    assert.deepEqual(
+      switched.data.character.campDecorations.map((one) => [one.id, one.on]),
+      [
+        ['decor-well', true],
+        ['decor-crystal', false],
+      ],
+    );
+    // The calendar's decorations and Mikołaj's sleigh are not sold; an unknown id neither.
+    for (const [id, code, status] of [
+      ['podlaznniczka', 'not_sold', 404],
+      ['sanie', 'not_sold', 404],
+      ['choinka', 'no_decoration', 404],
+    ]) {
+      const refused = await buy(id);
+      assert.deepEqual([refused.status, refused.data.error.code], [status, code], id);
+    }
+    assert.equal(await points(), 50);
+  });
+
+  test('the look of the whole camp (#292): bought for 2000 Punktów Systemu in the Sklep Systemu, worn and taken off', async () => {
+    const wear = (id) => call('POST', '/api/cosmetics/wear', { cookie, now: noon(40), body: { kind: 'campStyle', id } });
+    // Not owned, refused.
+    assert.notEqual((await wear('camp-style-future')).status, 200);
+    await (await db()).prepare("UPDATE characters SET system_points = 2200 WHERE name = 'Kolędniczka'").run();
+    const bought = await call('POST', '/api/cosmetics/buy', { cookie, now: noon(40), body: { id: 'camp-style-future' } });
+    assert.equal(bought.status, 200, JSON.stringify(bought.data));
+    assert.equal((await row()).system_points, 200);
+    assert.deepEqual([bought.data.character.campStyle, bought.data.character.cosmetics.campStyle], [null, null]);
+    const worn = await wear('camp-style-future');
+    assert.equal(worn.status, 200, JSON.stringify(worn.data));
+    assert.deepEqual([worn.data.character.campStyle, worn.data.character.cosmetics.campStyle], ['future', 'camp-style-future']);
+    // The camp's own look back.
+    const plain = await call('POST', '/api/cosmetics/wear', { cookie, now: noon(40), body: { kind: 'campStyle', id: null } });
+    assert.equal(plain.status, 200, JSON.stringify(plain.data));
+    assert.deepEqual([plain.data.character.campStyle, plain.data.character.cosmetics.campStyle], [null, null]);
   });
 
   test('„Zimowy wygląd”: refused before all the windows, earned by the 24th, kept; outside December the look only, while on', async () => {

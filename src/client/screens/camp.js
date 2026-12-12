@@ -95,6 +95,9 @@ const campOf = () => state.character.camp.level;
 // the character has the Osada, and the Warownia's ("fortress", camp-art.js)
 // once the camp has turned into one.
 const tall = () => (state.character.camp.cornerstone?.fortress?.stands ? 'fortress' : Boolean(state.character.settlementOpen));
+// The look of the whole camp the character wears (#292), drawn over every
+// board and every look of the buildings (camp-art.js), or none.
+const campStyle = () => state.character.campStyle ?? null;
 
 // The Kamień węgielny Warowni's window: what it is and how many buildings
 // stand at their highest level, and the camp's level, out of all; below,
@@ -436,16 +439,16 @@ function mountBoard(container, backHash) {
   const split = () => desktopLayout() && tall() === 'fortress';
   function campBoard(character, running) {
     const winter = Boolean(character.winterLook);
-    const shown = (character.campDecorations ?? []).filter((decoration) => decoration.on).map((decoration) => decoration.id);
+    const shown = (character.campDecorations ?? []).filter((decoration) => decoration.on).map(({ spot, art }) => ({ spot, art }));
     if (!split()) {
       return h(
         'div',
         {
-          class: `camp-board camp-board--${dayPart()}${tall() ? ' camp-board--tall' : ''}${tall() === 'fortress' ? ' camp-board--fortress' : ''}`,
+          class: `camp-board camp-board--${dayPart()}${tall() ? ' camp-board--tall' : ''}${tall() === 'fortress' ? ' camp-board--fortress' : ''}${campStyle() ? ` camp-board--style-${campStyle()}` : ''}`,
           role: 'group',
           'aria-label': tall() === 'fortress' ? t('Plansza Warowni') : t('Plansza obozu'),
         },
-        boardArt(campOf().level, tall(), null, winter),
+        boardArt(campOf().level, tall(), null, winter, campStyle()),
         character.camp.buildings.map((building) => plot(building, running)),
         campTouchesArt(tall(), shown, null, winter),
         chestLink(),
@@ -460,8 +463,8 @@ function mountBoard(container, backHash) {
       FORTRESS_HALVES.map((range, index) =>
         h(
           'div',
-          { class: `camp-board camp-board--${dayPart()} camp-board--part`, style: { aspectRatio: `${BOARD_WIDTH} / ${range[1] - range[0]}` } },
-          boardArt(campOf().level, tall(), range, winter),
+          { class: `camp-board camp-board--${dayPart()} camp-board--part${campStyle() ? ` camp-board--style-${campStyle()}` : ''}`, style: { aspectRatio: `${BOARD_WIDTH} / ${range[1] - range[0]}` } },
+          boardArt(campOf().level, tall(), range, winter, campStyle()),
           character.camp.buildings.filter((building) => fortressHalf(spotOf(building.id).y) === index).map((building) => plot(building, running, range)),
           campTouchesArt(tall(), shown, range, winter),
           index === fortressHalf(FORTRESS_CHEST_SPOT.y) && [chestLink(range), collectorLink(range)],
@@ -616,7 +619,7 @@ function mountBoard(container, backHash) {
       h(
         'button',
         { type: 'button', class: 'camp-plot camp-cornerstone', 'data-guide': 'plot-cornerstone', 'aria-label': stone.name, onClick: () => cornerstoneSheet() },
-        cornerstoneArt(),
+        cornerstoneArt(campStyle()),
         h('span', { class: 'camp-plot-label' }, h('span', { text: stone.label })),
       ),
     );
@@ -643,7 +646,7 @@ function mountBoard(container, backHash) {
         'aria-label': said.filter(Boolean).join(', '),
         onClick: (event) => openView(event, hash, HISTORY_KEY),
       },
-      plotArt(building.id, { level: building.level, building: underway, tier: building.look }),
+      plotArt(building.id, { level: building.level, building: underway, tier: building.look, style: campStyle() }),
       building.id === 'campfire' && !empty && campfireLight(buildingTier(building.level)),
       h(
         'span',

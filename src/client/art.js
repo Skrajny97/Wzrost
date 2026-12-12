@@ -940,7 +940,13 @@ export const SPRITES = {
   // (data/winter.json, 1044.3a B and 1044.3b D), 76×76, drawn in PixelLab.
   winter: {
     size: 76,
-    ids: ['podlaznniczka', 'snopek'],
+    ids: ['podlaznniczka', 'snopek', 'sanie'],
+  },
+  // The camp's decorations sold for Punkty Systemu (#292; data/winter.json,
+  // decorations with a price), 76×76, drawn in PixelLab, each alone.
+  'camp-decor': {
+    size: 76,
+    ids: ['decor-lantern', 'decor-well', 'decor-flowerbed', 'decor-scarecrow', 'decor-beehive', 'decor-system-crystal', 'decor-idol'],
   },
   // Andrzejki's eight omens, wax figurines, and the candle of its
   // achievement (andrzejki.js, 1082 C), 32×32, drawn in PixelLab.
@@ -1092,9 +1098,11 @@ export const boardGround = (tier, tall = false, winter = false) => {
   return available[kind].has(id) ? `/art/${kind}/${id}.png` : null;
 };
 export const campArt = (buildingId, tier) => (available.camp.has(`${buildingId}-${tier}`) ? `/art/camp/${buildingId}-${tier}.png` : null);
-// A decoration of the winter camp (data/winter.json, decorations), or null
-// without its picture.
-export const winterDecorationArt = (id) => (available.winter.has(id) ? `/art/winter/${id}.png` : null);
+// A decoration of the camp by its picture (data/winter.json, decorations,
+// art): one of the winter camp's or one sold for Punkty Systemu (#292), or
+// null without it.
+export const decorationArt = (art) =>
+  available.winter.has(art) ? `/art/winter/${art}.png` : available['camp-decor'].has(art) ? `/art/camp-decor/${art}.png` : null;
 // The Zbieracz Systemu's icon on the camp board, 32×32 (data/camp.json,
 // collector.art), or null while it has none.
 export const campIcon = (id) =>

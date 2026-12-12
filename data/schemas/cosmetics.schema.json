@@ -29,7 +29,7 @@
             "pattern": "^[a-z0-9-]+$"
           },
           "kind": {
-            "description": "frame: ramka portretu, background: tło portretu, mountSkin: wygląd wierzchowca ze Stajni, aura: światło wokół postaci, trail: świecące ślady za postacią w scenie Walki, pet: chowaniec przy postaci w scenie Walki i na portrecie, outfit: skórka, inny wygląd postaci jednej klasy przy każdej ewolucji.",
+            "description": "frame: ramka portretu, background: tło portretu, mountSkin: wygląd wierzchowca ze Stajni, aura: światło wokół postaci, trail: świecące ślady za postacią w scenie Walki, pet: chowaniec przy postaci w scenie Walki i na portrecie, outfit: skórka, inny wygląd postaci jednej klasy przy każdej ewolucji, campStyle: wygląd całego Obozu (look: future, src/client/camp-art.js).",
             "enum": [
               "frame",
               "background",
@@ -37,7 +37,8 @@
               "aura",
               "trail",
               "pet",
-              "outfit"
+              "outfit",
+              "campStyle"
             ]
           },
           "name": {
@@ -245,7 +246,7 @@
             "pattern": "^[a-z0-9-]+$"
           },
           "look": {
-            "description": "Skórka: przedrostek grafik, <look>-<płeć> w src/client/art/portraits, walkers i riders.",
+            "description": "Skórka: przedrostek grafik, <look>-<płeć> w src/client/art/portraits, walkers i riders. Wygląd Obozu (campStyle): jego rysunek w src/client/camp-art.js (future).",
             "type": "string",
             "pattern": "^[a-z0-9-]+$"
           },

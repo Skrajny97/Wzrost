@@ -10,7 +10,50 @@
     "sanie": {
       "name": "Santa's sleigh",
       "from": "Santa's gift on Christmas Eve."
+    },
+    "decor-lanterns": {
+      "name": "Lanterns",
+      "description": "Two iron lanterns on posts, one on each side of the road from the Campfire. At dusk and at night they shine with a warm light."
+    },
+    "decor-well": {
+      "name": "Well",
+      "description": "A stone well with a wooden roof and a bucket on a crank."
+    },
+    "decor-flowerbed": {
+      "name": "Flowerbed",
+      "description": "Poppies, cornflowers and chamomile in a ring of stones."
+    },
+    "decor-scarecrow": {
+      "name": "Scarecrow",
+      "description": "A straw scarecrow in a hat and a patched coat keeps watch over the Camp."
+    },
+    "decor-beehive": {
+      "name": "Beehive",
+      "description": "A straw beehive on a wooden stand, by the fence."
+    },
+    "decor-crystal": {
+      "name": "System Crystal",
+      "description": "A blue crystal floats above a stone with runes and glows in the dark."
+    },
+    "decor-idol": {
+      "name": "Svetovid",
+      "description": "A carved pillar with four faces looking to the four corners of the world."
     }
+  },
+  "decorationSpots": {
+    "fire-string": "Above the Campfire",
+    "fire-side": "By the Campfire",
+    "road": "By the road from the Campfire",
+    "west": "By the path to the Storehouse",
+    "east": "By the path to the Mine",
+    "fence": "By the fence, next to the Salvage Table",
+    "right": "To the right of the road"
+  },
+  "decorationCategories": {
+    "winter": { "name": "Winter" },
+    "nature": { "name": "Nature" },
+    "camp": { "name": "Camp" },
+    "magic": { "name": "Magic" }
   },
   "texts": {
     "title": "Generous Feast",
@@ -54,9 +97,28 @@
     "questsChest": "All the day's winter quests bring a card pack.",
     "questsNote": "Winter quests come every day in December and cannot be rerolled.",
     "decorTitle": "Camp decorations",
-    "decorLine": "They are yours for good. Choose which ones stand in your Camp.",
+    "decorLine": "Decorations and the Camp's look are yours for good. Each place in the Camp holds one decoration at a time.",
     "decorFrom": "A reward from the Generous Feast calendar, December\u00a0{day}.",
     "decorNone": "You do not have this decoration.",
+    "decorTab": "Decorations",
+    "styleTab": "Camp look",
+    "decorAll": "All",
+    "decorSpot": "Place: {spot}",
+    "decorBuy": "Buy",
+    "decorShort": "{count} points short",
+    "decorSure": "Buy this decoration?",
+    "decorSureText": "{name} for {price}. The decoration stays in this character's Camp for good and goes straight to its place.",
+    "decorBought": "Bought: {name}. It already stands in your Camp.",
+    "decorNotSold": "This decoration is not for sale.",
+    "decorOwned": "You already have this decoration.",
+    "decorPoints": "Not enough System Points.",
+    "stylePlain": "Plain",
+    "stylePlainLine": "The Camp in its usual look: a clearing, a palisade and wooden buildings.",
+    "styleWorn": "In use",
+    "styleWear": "Turn on",
+    "styleSure": "Buy this Camp look?",
+    "styleSureText": "{name} for {price}. The look stays with this character for good, and you can bring back the Camp's usual look at any time.",
+    "styleBought": "Bought: {name}. Your Camp has a new look.",
     "lookLabel": "Winter look",
     "lookHint": "The Camp and the Settlement under snow after December too, with lights by the campfire and falling snowflakes. Only the look of the game changes.",
     "lookLocked": "The winter look is the reward for all 24 windows of the Generous Feast calendar."

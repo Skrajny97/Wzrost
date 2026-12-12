@@ -383,6 +383,14 @@
       "classId": "shadow",
       "look": "skin-winter-shadow",
       "season": "winter"
+    },
+    {
+      "id": "camp-style-future",
+      "kind": "campStyle",
+      "name": "Obóz przyszłości",
+      "description": "Cały Obóz z przyszłości: metalowy mur, płyty z neonowymi ścieżkami, a w miejscu drewnianych budynków maszyny i laboratoria. Ozdoby też dostają wygląd z przyszłości. Na każdym poziomie budynków, w Osadzie i w Warowni.",
+      "price": 2000,
+      "look": "future"
     }
   ],
   "space": {

@@ -29,7 +29,7 @@
 //
 // Stored state (characters.cosmetics): {"owned": [ids], "frame": id,
 // "background": id, "mountSkin": id, "aura": id, "trail": id, "pet": id,
-// "outfit": id, "form": id, "nameFromFrame": true}; `form` is the id of the
+// "outfit": id, "campStyle": id, "form": id, "nameFromFrame": true}; `form` is the id of the
 // class (its look before the first evolution) or of an evolution of its
 // line, none for its current form's.
 
@@ -41,7 +41,12 @@ import { evolutionLine, evolutionName } from './evolutions.js';
 /** @typedef {{ classId: string, evolution?: string | null, appearance?: string | null }} Wearer A character as its looks of evolution take it. */
 
 // The places a cosmetic is worn in, one of each kind at a time.
-export const COSMETIC_KINDS = ['frame', 'background', 'mountSkin', 'aura', 'trail', 'pet', 'outfit'];
+// The look of the whole camp (`campStyle`, #292; the author, 12.12.2026: „to
+// ma być styl całego Obozu”, „te layouty tez beda do kupienia za Punkty
+// Systemu”, and after the mock-ups „Layout obozu jednak 2000 PS”) is worn as
+// they are, from „Ozdoby Obozu” in the Obóz (camp-decorations.js); without
+// one the camp has its own look.
+export const COSMETIC_KINDS = ['frame', 'background', 'mountSkin', 'aura', 'trail', 'pet', 'outfit', 'campStyle'];
 
 /**
  * @param {unknown} id
@@ -76,6 +81,7 @@ export function cosmeticsOf(stored, content) {
     trail: worn('trail'),
     pet: worn('pet'),
     outfit: worn('outfit'),
+    campStyle: worn('campStyle'),
     // The look of evolution worn, a class's or an evolution's id the data
     // has; whether it is one of the character's own, formWorn says.
     form: knownForm(stored?.form, content) ? stored?.form : null,

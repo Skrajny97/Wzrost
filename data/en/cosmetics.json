@@ -156,6 +156,10 @@
     "winter-shadow": {
       "name": "Winter Night Cloak",
       "description": "A black cloak with white fur, a red scarf over the face and ice daggers. The Shadow wears it on the portrait, on the march and in the saddle, in every evolution. On sale only in December."
+    },
+    "camp-style-future": {
+      "name": "Camp of the Future",
+      "description": "The whole Camp from the future: a metal wall, floor plates with neon paths, and machines and labs in place of the wooden buildings. The decorations get a look from the future too. At every building level, in the Settlement and in the Stronghold."
     }
   },
   "space": {
