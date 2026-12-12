@@ -40,7 +40,9 @@ const PERIODS = [
   ['0.6.91 (judge by HP bars, Kleryk and mages up) → now', '2026-12-10T10:11:19Z', null, 4],
   ['0.7.2 (Wola ×2) → 0.7.23', '2026-12-10T21:47:53Z', '2026-12-11T21:38:24Z', 4],
   ['0.7.23 (armour gives Odporność na magię as Pancerz, spells pierce 70%) → 0.7.26', '2026-12-11T21:38:24Z', '2026-12-12T02:15:25Z', 2],
-  ['0.7.26 (spells ×1.5 instead of the pierce, the Łucznik pierces up to 30%, nine forms evened out) → now', '2026-12-12T02:15:25Z', null, 2],
+  ['0.7.26 (spells ×1.5 instead of the pierce, the Łucznik pierces up to 30%, nine forms evened out) → 0.7.27', '2026-12-12T02:15:25Z', '2026-12-12T08:19:21Z', 2],
+  ['0.7.27 (weapon forms ×1.1, six magic forms ×0.9) → 0.7.28', '2026-12-12T08:19:21Z', '2026-12-12T08:46:52Z', 2],
+  ['0.7.28 (the nine test-driven magic buffs of 0.7.26 taken back) → now', '2026-12-12T08:46:52Z', null, 2],
 ];
 
 const evolutions = JSON.parse(readFileSync(new URL('../data/evolutions.json', import.meta.url), 'utf8'));
