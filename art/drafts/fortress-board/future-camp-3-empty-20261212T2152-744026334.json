@@ -1,0 +1,14 @@
+{
+  "id": "future-camp-3-empty",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above, the empty courtyard of a futuristic base: plain light grey steel floor plates with thin dark seams and tiny rivets, exactly like the floor plates around, the same pixel art style, seamless, nothing standing on the floor, no machines, no buildings, no objects, no crates, no cables, no rocks, no dirt, no people",
+  "style": null,
+  "input": "art/inputs/camp-future/camp-3.png",
+  "mask": "art/inputs/camp-future/camp-3-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
