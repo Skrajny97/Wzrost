@@ -1643,7 +1643,12 @@ export function levelUpMessages(character, { level, classLevel = character.class
   if (levels > 0) messages.push(say(texts, 'levelUp', 0, { level }));
   if (classLevels > 0) messages.push(say(texts, 'classLevelUp', 0, { className: classNameOf(character, content), level: classLevel }));
   messages.push(
-    say(texts, level < unlockLevel ? 'statPointsWaiting' : 'statPointsGained', 0, { points: perLevel * levels + Math.floor(perLevel / 4) * classLevels, unlockLevel }),
+    // In the simplified mode they go out by the class at once (`simple`,
+    // engineCharacter on the server; 1692 B).
+    say(texts, level < unlockLevel ? 'statPointsWaiting' : character.simple ? 'statPointsAuto' : 'statPointsGained', 0, {
+      points: perLevel * levels + Math.floor(perLevel / 4) * classLevels,
+      unlockLevel,
+    }),
     say(texts, 'timePointsGained', 0, { time: time.perLevel * levels + time.perClassLevel * classLevels }),
   );
   if (skillGain > 0) messages.push(say(texts, 'skillPoints', 0, { points: skillGain }));

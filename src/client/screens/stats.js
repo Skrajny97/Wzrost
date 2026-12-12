@@ -6,6 +6,7 @@ import { scrollArt } from '../art.js';
 import { fill, h, icon } from '../dom.js';
 import { formatDecimal, formatHours, formatNumber, formatPrecise, plural } from '../format.js';
 import { t } from '../i18n.js';
+import { detailsFold, simpleMode } from '../power.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state, unlockInfo } from '../state.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, withButton } from '../ui.js';
 
@@ -202,6 +203,30 @@ export function mountStats(container) {
     const busy = buildLocked(character);
     const sources = SOURCES.filter((source) => !source.unlock || isUnlocked(source.unlock));
     const widest = Math.max(1, ...character.stats.map((stat) => stat.total + (pending[stat.id] ?? 0)));
+
+    // The simplified mode (1692 B, accepted by the author on 12.12.2026;
+    // switched in Ustawienia, power.js): the character's Moc over the
+    // points the server gives out by the class's path (engineCharacter),
+    // the attributes and the combat values under "Szczegóły".
+    if (simpleMode() && character.combat.power !== undefined) {
+      fill(container,
+        h('div', { class: 'title-row' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Statystyki') })),
+        levelsCard(character),
+        h(
+          'section',
+          { class: 'simple-card simple-card--character' },
+          h('p', { class: 'compare-title', text: t('Moc postaci') }),
+          h('p', { class: 'simple-number', text: formatNumber(character.combat.power) }),
+          h('p', { class: 'simple-note', text: t('Rośnie z poziomami, punktami i lepszymi przedmiotami.') }),
+        ),
+        h('p', { class: 'simple-auto', text: t('Wolne punkty rozdają się same, tak jak „Rozdaj według klasy”.') }),
+        detailsFold(t('Szczegóły: atrybuty i wartości bojowe'), [
+          h('section', { class: 'stat-list', 'aria-label': t('Atrybuty') }, character.stats.map((stat) => statRow(stat, sources, widest, false))),
+          combatValues(character),
+        ]),
+      );
+      return;
+    }
 
     fill(container,
       h(

@@ -14,6 +14,7 @@
 
 import { companionBust, itemSprite } from './art.js';
 import { previewNodes } from './companion-preview.js';
+import { detailsFold, powerCard, simpleMode } from './power.js';
 import { bondLine, CAMP_HISTORY, classLine, companionItemId, dismissButton, giftButton, giftText, stayButton, takeCompanionFocus, talkButton, talksFold, woundedText } from './companions.js';
 import { fill, h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatPrecise } from './format.js';
@@ -24,11 +25,18 @@ import { itemTip } from './item-tip.js';
 import { portrait } from './portraits.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet, systemPanel, toast, withButton } from './ui.js';
-import { anvilSection, compareTable, enchanterLink, itemDetails, itemSummary, itemTitle, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
+import { anvilSection, compareTable, enchanterLink, itemDetails, itemProperties, itemSummary, itemTitle, simpleHead, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
 
 const QUARTERS = '#/oboz/quarters';
 
 const percent = (share) => `${formatDecimal(Math.round(share * 1000) / 10)}%`;
+
+// The simplified mode on this companion (1690 A, 1692 B; the author,
+// 12.12.2026: „trzeba jeszcze Towarzyszy tak samo uprościć”): its Moc and
+// the Moc of each item for it, as the server counts them with the
+// character's mode on (`power`, `powers`; settlement.js).
+const simpleFor = (companion) => simpleMode() && Boolean(companion.power);
+const whoOf = (companion) => (companion.appearance === 'female' ? 'female' : 'male');
 
 // An item of the character's bag by its id (the bag's own view, with its
 // lines for the comparison).
@@ -67,10 +75,7 @@ function statsCard(companion) {
     boost && t('Od 100. poziomu klasy towarzysze biją mocniej i mają więcej HP: ×{boost}.', { boost: formatDecimal(boost) }),
     t('Procenty liczą się przeciw stworowi na poziomie Twojej postaci.'),
   ].filter(Boolean);
-  return h(
-    'section',
-    { class: 'card companion-stats', 'aria-labelledby': 'companion-stats-title', 'data-guide': 'companion-stats' },
-    h('h2', { class: 'card-title', id: 'companion-stats-title', text: t('Statystyki') }),
+  const numbers = [
     h(
       'div',
       { class: 'value-grid companion-values' },
@@ -91,6 +96,25 @@ function statsCard(companion) {
       state.content.stats.map((stat) => h('li', { class: 'companion-chip' }, h('span', { text: stat.name }), h('span', { class: 'num', text: formatNumber(stats.points[stat.id] ?? 0) }))),
     ),
     h('p', { class: 'muted small companion-note', text: note.join(' ') }),
+  ];
+  return h(
+    'section',
+    { class: 'card companion-stats', 'aria-labelledby': 'companion-stats-title', 'data-guide': 'companion-stats' },
+    h('h2', { class: 'card-title', id: 'companion-stats-title', text: t('Statystyki') }),
+    // In the simplified mode its Moc, as the character's Statystyki have
+    // theirs, and these numbers under "Szczegóły".
+    simpleFor(companion)
+      ? [
+          h(
+            'div',
+            { class: 'simple-card simple-card--character' },
+            h('p', { class: 'compare-title', text: whoOf(companion) === 'female' ? t('Moc towarzyszki') : t('Moc towarzysza') }),
+            h('p', { class: 'simple-number', text: formatNumber(companion.power.now) }),
+            h('p', { class: 'simple-note', text: t('Rośnie z poziomami Twojej postaci, relacją i lepszymi przedmiotami.') }),
+          ),
+          detailsFold(t('Szczegóły: wartości bojowe i atrybuty'), numbers),
+        ]
+      : numbers,
   );
 }
 
@@ -335,7 +359,13 @@ export function mountCompanionPage(container, { params }) {
     const slot = state.content.slots.find((one) => one.id === slotId);
     const worn = companion.wear.find((place) => place.slot === slotId)?.item ?? null;
     const away = Boolean(companion.away);
+    // In the simplified mode each item with its Moc for the companion, the
+    // best first, as the character's own slot has them (1690 A).
+    const simple = simpleFor(companion);
+    const powerOf = (item) => (simple ? (companion.powers?.[item.id] ?? null) : null);
     const wearable = companion.wearable.map(bagItem).filter((item) => item?.slot === slotId);
+    if (simple) wearable.sort((one, other) => (powerOf(other)?.change ?? -Infinity) - (powerOf(one)?.change ?? -Infinity));
+    const wornPower = simple ? (companion.power.worn?.[slotId] ?? null) : null;
     const later = companion.later.map((one) => ({ item: bagItem(one.id), block: one.block })).filter((one) => one.item?.slot === slotId);
     const send = async (choices) => {
       try {
@@ -369,6 +399,7 @@ export function mountCompanionPage(container, { params }) {
       const preview = h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
       const mark = h('span', { class: 'companion-verdict' }, verdictMark(companion.verdicts?.[item.id]));
       const unfolded = wearable.length === 1 || item.id === focusId;
+      const power = powerOf(item);
       let asked = false;
       const ask = async () => {
         if (asked) return;
@@ -383,21 +414,33 @@ export function mountCompanionPage(container, { params }) {
           fill(preview);
         }
       };
+      const compared = worn
+        ? compareTable(item, worn, { title: t('Porównanie z tym, co nosi {name}', { name: companion.name }), wornLabel: t('Nosi'), counted: {} })
+        : h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) });
+      // In the simplified mode the item's Moc for the companion at once,
+      // from the companion's numbers, and the rest, asked of the server
+      // only then, under "Szczegóły".
       const details = h(
         'details',
-        { class: 'wear-choice', open: unfolded, onToggle: (event) => event.currentTarget.open && ask() },
-        h('summary', {}, h('span', { class: 'item-row wear-choice-row' }, itemSummary(item, { stats: true }), mark, h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' }))),
+        { class: 'wear-choice', open: unfolded, onToggle: (event) => event.currentTarget.open && !power && ask() },
+        h(
+          'summary',
+          {},
+          h('span', { class: 'item-row wear-choice-row' }, itemSummary(item, { stats: true, power }), mark, h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' })),
+        ),
         h(
           'div',
           { class: 'wear-choice-body' },
-          worn
-            ? compareTable(item, worn, { title: t('Porównanie z tym, co nosi {name}', { name: companion.name }), wornLabel: t('Nosi'), counted: {} })
-            : h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) }),
-          preview,
+          power
+            ? [
+                powerCard({ now: companion.power.now, item: power.item, change: power.change, worn: wornPower }, { who: whoOf(companion), name: companion.name }),
+                detailsFold(t('Szczegóły: wszystkie liczby'), [worn ? compared : itemProperties(item), preview], { onOpen: ask }),
+              ]
+            : [compared, preview],
           h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Załóż'), disabled: away, onClick: put(item) })),
         ),
       );
-      if (unfolded) ask();
+      if (unfolded && !power) ask();
       if (item.id === focusId) focused = details;
       return details;
     };
@@ -407,7 +450,15 @@ export function mountCompanionPage(container, { params }) {
       h('h2', { class: 'sheet-title', text: t('{slot}: {name}', { slot: slot.name, name: companion.name }) }),
       worn
         ? [
-            itemDetails(worn),
+            // In the simplified mode its Moc for the companion over its
+            // lines under "Szczegóły", as the character's worn items.
+            simple && wornPower !== null
+              ? [
+                  simpleHead(worn),
+                  powerCard({ now: companion.power.now, item: wornPower }, { who: whoOf(companion), equipped: true }),
+                  detailsFold(t('Szczegóły: wszystkie liczby'), itemProperties(worn)),
+                ]
+              : itemDetails(worn),
             h('p', { class: 'muted', text: companion.wornBy }),
             anvilSection(worn, away, anvil, { send, reopen }),
             enchanterLink(worn, { id: companionItemId(companionId, slotId), away }),
@@ -442,7 +493,7 @@ export function mountCompanionPage(container, { params }) {
   // server's companionPreview, previewNodes): the verdict on the whole, then
   // each number that changes.
   function fillPreview(box, answer) {
-    fill(box, previewNodes(answer));
+    fill(box, previewNodes(answer, { judged: !answer.power }));
   }
 
   render();

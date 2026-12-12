@@ -33,6 +33,7 @@ import { materialIcon } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, tradePace } from '../format.js';
 import { t } from '../i18n.js';
+import { powerBox, simpleMode } from '../power.js';
 import { call, serverNow, state } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { classFits, classLines, compareTable, gemFold, itemSummary, levelLocked, levelLockText, propertyLines, starsLine } from './character.js';
@@ -298,8 +299,11 @@ export const stackButton = (goods, options, actions) =>
 // nothing. With `wearFrom` (the server's, wearFromOf), from when each of the
 // others can, the frame of who can wear it stands over the comparisons
 // (wearersFrame). `under` stands under its name, folded or not, as what the
-// scrapper pays for an item put up (listSheet).
-export function itemEntry(item, key, opened, { notes: noted = true, wearers = null, wearFrom = null, team = [], first = 'me', under = null } = {}) {
+// scrapper pays for an item put up (listSheet). In the simplified mode
+// (1690 A) the item's Moc for each of them in place of the comparisons,
+// which wait under "Szczegóły", asked of the server by `power` as the card
+// unfolds (powerBox).
+export function itemEntry(item, key, opened, { notes: noted = true, wearers = null, wearFrom = null, team = [], first = 'me', under = null, power = null } = {}) {
   const character = state.character;
   const usable = classFits(item, character);
   const worn = character.equipment?.[item.slot] ?? null;
@@ -312,34 +316,47 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
   const companions = (wearers ?? []).map((id) => team.find((companion) => companion.id === id)).filter(Boolean);
   const chosen = companions.find((companion) => companion.id === first);
   const others = companions.filter((companion) => companion !== chosen);
+  const compared = [
+    chosen && companionCompare(chosen, item),
+    usable && (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
+    others.map((companion) => companionCompare(companion, item)),
+  ];
+  const properties = h(
+    'ul',
+    { class: 'item-properties' },
+    // Its numbers and the gem set in it, as on the item's own card: with
+    // a gem, each number without it and with it (906 B).
+    propertyLines(item),
+    item.gem && gemFold(item.gem),
+    // The Zaklinaczka's stars, which stay with the item (1184 A).
+    item.stars > 0 && starsLine(item),
+    classLines(item),
+    // Raised by the Kowal, once per item: a buyer sees it before buying
+    // (the author, 12.11.2026).
+    item.raised && h('li', { class: 'item-classes', text: t('Kowal już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
+    item.price !== undefined && h('li', { class: 'item-price', text: t('U złomiarza: {gold} złota', { gold: formatNumber(item.price) }) }),
+  );
+  // Its numbers too wait under "Szczegóły" then, as on the bag's card
+  // (simpleHead); an item that neither the character nor any of them can
+  // put on keeps them in sight, as the bag's does.
+  const moc = power && simpleMode() && (usable || companions.length > 0) ? powerBox(power, { team, first, details: [properties, compared] }) : null;
+  if (moc && opened.has(key)) moc.start();
   return [
     h(
       'details',
       {
         class: 'profile-item',
         open: opened.has(key),
-        onToggle: (event) => (event.currentTarget.open ? opened.add(key) : opened.delete(key)),
+        onToggle: (event) => {
+          if (!event.currentTarget.open) return opened.delete(key);
+          opened.add(key);
+          moc?.start();
+        },
       },
       h('summary', {}, under ? h('span', { class: 'market-pick-goods' }, itemSummary(item, { tier: true }), h('span', { class: 'muted market-scrap', text: under })) : itemSummary(item, { tier: true })),
-      h(
-        'ul',
-        { class: 'item-properties' },
-        // Its numbers and the gem set in it, as on the item's own card: with
-        // a gem, each number without it and with it (906 B).
-        propertyLines(item),
-        item.gem && gemFold(item.gem),
-        // The Zaklinaczka's stars, which stay with the item (1184 A).
-        item.stars > 0 && starsLine(item),
-        classLines(item),
-        // Raised by the Kowal, once per item: a buyer sees it before buying
-        // (the author, 12.11.2026).
-        item.raised && h('li', { class: 'item-classes', text: t('Kowal już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
-        item.price !== undefined && h('li', { class: 'item-price', text: t('U złomiarza: {gold} złota', { gold: formatNumber(item.price) }) }),
-      ),
+      !moc && properties,
       wearersFrame(team, wearers, wearFrom),
-      chosen && companionCompare(chosen, item),
-      usable && (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
-      others.map((companion) => companionCompare(companion, item)),
+      moc ? moc.box : compared,
     ),
     notes.map((note) => h('p', { class: 'region-warning trade-note', text: note })),
   ];
@@ -672,6 +689,7 @@ export function bagListing(goods, pieces = () => goods.count) {
 // itself. `refresh` redraws it from what it has, as the character changes.
 export function mountMarket(holder) {
   let market = null;
+  const powers = new Map();
   let failure = null;
   let tab = 'offers';
   let timer = null;
@@ -727,9 +745,41 @@ export function mountMarket(holder) {
   // its companions who can put it on wear (among the players' offers "Dla
   // mnie" for a companion: that one first), with the frame of who of them
   // can wear it (`offer`: its `wearers` and `wearFrom`).
+  // In the simplified mode each offer's item with its Moc, asked once for
+  // each answer of the Targowisko (`powers`, by the offer's id, or by
+  // "wanderer:" and the id of a good of the Wędrowny handlarz).
+  const askedPower = (key, query) => {
+    if (!powers.has(key)) {
+      powers.set(
+        key,
+        call('GET', `/api/market/power?${query}`).catch((error) => {
+          powers.delete(key);
+          throw error;
+        }),
+      );
+    }
+    return powers.get(key);
+  };
+  const offerPower = (id) => askedPower(id, `offerId=${encodeURIComponent(id)}`);
+  const wandererPower = (id) => askedPower(`wanderer:${id}`, `wanderer=${encodeURIComponent(id)}`);
+  // A bag item's Moc as the bag has it (characterView), for "Wystaw": the
+  // character's alone, without asking the server.
+  const bagPower = (id) => {
+    const character = state.character;
+    const own = character.bag?.find((one) => one.id === id);
+    if (!own?.power) return null;
+    const worn = character.equipment?.[own.slot]?.power?.item ?? null;
+    return () => Promise.resolve({ power: { now: character.combat?.power ?? 0, item: own.power.item, change: own.power.change, worn }, companions: {} });
+  };
   const goodsEntry = (goods, key, offer = null) =>
     goods.kind === 'item'
-      ? itemEntry(goods.item, key, opened, { wearers: offer?.wearers ?? null, wearFrom: offer?.wearFrom ?? null, team: market?.team ?? [], first: tab === 'offers' && view.show === FOR_ME ? view.who : 'me' })
+      ? itemEntry(goods.item, key, opened, {
+          wearers: offer?.wearers ?? null,
+          wearFrom: offer?.wearFrom ?? null,
+          team: market?.team ?? [],
+          first: tab === 'offers' && view.show === FOR_ME ? view.who : 'me',
+          power: offer ? () => offerPower(offer.id) : null,
+        })
       : stackEntry(goods, key, opened);
 
   async function load() {
@@ -739,6 +789,7 @@ export function mountMarket(holder) {
       const answer = await call('GET', `/api/market?${new URLSearchParams(asked())}`);
       if (ask !== asks) return;
       market = answer.market;
+      powers.clear();
       cards = market.cards ?? null;
       answered(market.view);
       failure = null;
@@ -789,6 +840,7 @@ export function mountMarket(holder) {
       asks += 1;
       searching = false;
       market = answer.market;
+      powers.clear();
       cards = market.cards ?? null;
       answered(market.view);
       closeSheet();
@@ -922,7 +974,7 @@ export function mountMarket(holder) {
               h(
                 'li',
                 { class: 'market-pick market-pick--item' },
-                itemEntry({ ...item, price: undefined }, `sell:${item.id}`, opened, { notes: false, under: scrapText(item.price) }),
+                itemEntry({ ...item, price: undefined }, `sell:${item.id}`, opened, { notes: false, under: scrapText(item.price), power: bagPower(item.id) }),
                 choose({ kind: 'item', itemId: item.id, name: item.name, count: 1, scrap: item.price }),
               ),
             ),
@@ -1132,7 +1184,7 @@ export function mountMarket(holder) {
                   h(
                     'li',
                     { class: 'card market-offer' },
-                    itemEntry(good.item, `wanderer:${good.id}`, opened, { wearers: good.wearers, wearFrom: good.wearFrom, team: market.team ?? [] }),
+                    itemEntry(good.item, `wanderer:${good.id}`, opened, { wearers: good.wearers, wearFrom: good.wearFrom, team: market.team ?? [], power: () => wandererPower(good.id) }),
                     h('p', { class: 'market-price', text: t('{gold} zł', { gold: formatNumber(good.price) }) }),
                     h(
                       'div',

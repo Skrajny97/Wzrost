@@ -15,7 +15,7 @@
 import { campBonus, campLevels, sellPrice } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { content } from './content.js';
-import { bagCapacityOf, bagPlaces, characterView, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, itemPowers, loadPlayer, requirePlayer } from './characters.js';
 import { markedIds, salvageOrders } from './crafting.js';
 import { ApiError, json, readJson } from './http.js';
 
@@ -43,6 +43,18 @@ const answer = async (context, session, result) => json({ ...result, character: 
 // "Do plecaka": the marked items into the bag, all of them or none, while
 // it has room for every one. Saved only while the character is as read and
 // every item is still there, so the room counted is the bag's now.
+// GET /api/professions/storage/power?id=: in the simplified mode (1690 A),
+// what an item of the Przechowalnia would give the character and each
+// companion who can put it on now (itemPowers), asked for when its card
+// unfolds, as the Przechowalnia holds too many to count them all at once.
+export async function getStoredPower(context) {
+  const { player } = await requirePlayer(context);
+  const id = Number(new URL(context.request.url).searchParams.get('id'));
+  const item = player.stored.find((one) => one.id === id);
+  if (!item) throw new ApiError(404, 'item_not_found', 'Tego przedmiotu nie ma już w Przechowalni.');
+  return json(itemPowers(player, item));
+}
+
 export async function takeStored(context) {
   const { session, player, ids, list, items } = await marked(context);
   const { row } = player;

@@ -35,7 +35,7 @@ import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { armorPierce, cappedChance, reduction } from './formulas.js';
 import { gearKey, statWeightsOf } from './gear.js';
-import { combatValues, equipVerdict, gearVerdict, pathGear } from './preview.js';
+import { combatValues, equipVerdict, gearVerdict, pathGear, powerGear, powerOf, powerVerdict } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod } from './quests.js';
@@ -813,24 +813,34 @@ export function companionWearFrom(companion, item, content, owner = {}) {
 // levels of the character's (`owner`, companionAt), what it wears now, the
 // slots taken, and the verdict on putting an item on in place of what its
 // slot holds, along the class's path as a character's bag item has it
-// (equipVerdict): its worn gear and values counted once for all items.
+// (equipVerdict): its worn gear and values counted once for all items. In
+// the character's simplified mode (`simple`, Ustawienia), by the change of
+// its Moc alone (companionPower), as the character's own bag items then
+// have it (powerJudge, 1690 A).
 /**
  * @param {Companion} companion
  * @param {{ level?: number, classLevel?: number }} owner
  * @param {Content} content
+ * @param {boolean} [simple]
  */
-function companionJudge(companion, owner, content) {
+function companionJudge(companion, owner, content, simple = false) {
   const at = companionAt(companion, owner, content);
   const character = companionCharacter(at, content);
   const worn = wornNow(at.gear ?? [], character, content);
   /** @type {{ worn: Item[], values: any } | null} */
   let path = null;
+  /** @type {ReturnType<typeof companionPowers> | null} */
+  let powers = null;
   return {
     character,
     worn,
     taken: new Set(worn.map((/** @type {Item} */ item) => item.slot)),
     /** @param {Item} item */
     verdict: (item) => {
+      if (simple) {
+        powers ??= companionPowers(companion, owner, content);
+        return powerVerdict(powers.of(item).change);
+      }
       if (!path) {
         const pathWorn = pathGear(character, worn, content);
         path = { worn: pathWorn, values: combatValues(character, pathWorn, content) };
@@ -844,17 +854,19 @@ function companionJudge(companion, owner, content) {
 // companionWearBlock), by the item's id, as the character's own bag items
 // carry theirs (characterView): shown at once by each item of its slot's
 // list (a player, 2.12.2026: „dopiero po rozwinięciu pokazuje się czy dany
-// przedmiot jest lepszy czy gorszy”).
+// przedmiot jest lepszy czy gorszy”). `simple`: the character's simplified
+// mode, by the Moc alone (companionJudge).
 /**
  * @param {Companion} companion
  * @param {Item[]} items
  * @param {{ level?: number, classLevel?: number }} owner
  * @param {Content} content
+ * @param {{ simple?: boolean }} [options]
  * @returns {Record<string, string>}
  */
-export function companionVerdicts(companion, items, owner, content) {
+export function companionVerdicts(companion, items, owner, content, { simple = false } = {}) {
   if (items.length === 0) return {};
-  const judge = companionJudge(companion, owner, content);
+  const judge = companionJudge(companion, owner, content, simple);
   return Object.fromEntries(items.map((item) => [item.id, judge.verdict(item)]));
 }
 
@@ -866,17 +878,19 @@ export function companionVerdicts(companion, items, owner, content) {
 // character's bag item is (equipVerdict): along the class's path at the
 // levels of its character (`owner`, companionAt), something goes up and
 // nothing down; an empty slot has its own mark, so it is left out.
-// `verdicts`: those of companionVerdicts, when counted already.
+// `verdicts`: those of companionVerdicts, when counted already; `simple`:
+// the character's simplified mode, by the Moc alone (companionJudge).
 /**
  * @param {Companion} companion
  * @param {Item[]} items
  * @param {{ level?: number, classLevel?: number }} owner
  * @param {Content} content
  * @param {Record<string, string> | null} [verdicts]
+ * @param {{ simple?: boolean }} [options]
  * @returns {string[]}
  */
-export function companionBetterSlots(companion, items, owner, content, verdicts = null) {
-  const judge = companionJudge(companion, owner, content);
+export function companionBetterSlots(companion, items, owner, content, verdicts = null, { simple = false } = {}) {
+  const judge = companionJudge(companion, owner, content, simple);
   /** @type {Set<string>} */
   const better = new Set();
   for (const item of items) {
@@ -992,14 +1006,16 @@ const SHOWN = [
 // 2.12.2026: the list's mark changed once the item was unfolded), and the
 // attributes that verdict counts (`path`: the main one first, as the
 // character's `statPath`). With `item` null, taking off what it wears in
-// `slot`.
+// `slot`. In the character's simplified mode (`simple`), the verdict by the
+// Moc alone, as the marks by the items then have it (companionJudge).
 /**
  * @param {Companion} companion
  * @param {{ level?: number, classLevel?: number }} owner
  * @param {{ item?: Item | null, slot?: string }} change
  * @param {Content} content
+ * @param {{ simple?: boolean }} [options]
  */
-export function companionPreview(companion, owner, { item = null, slot = item?.slot }, content) {
+export function companionPreview(companion, owner, { item = null, slot = item?.slot }, content, { simple = false } = {}) {
   const now = companionValues(companion, owner, content);
   const gear = [...(companion.gear ?? []).filter((/** @type {Item} */ worn) => worn.slot !== slot), ...(item ? [item] : [])];
   const after = companionValues(companion, owner, content, gear);
@@ -1013,18 +1029,99 @@ export function companionPreview(companion, owner, { item = null, slot = item?.s
     const change = after.points[stat] - now.points[stat];
     if (change !== 0) changes[`points.${stat}`] = change;
   }
-  const judge = companionJudge(companion, owner, content);
-  const verdict = item
-    ? judge.verdict(item)
-    : gearVerdict(
-        judge.character,
-        judge.worn,
-        judge.worn.filter((/** @type {Item} */ worn) => worn.slot !== slot),
-        content,
-      );
+  const judge = companionJudge(companion, owner, content, simple);
+  // The simplified mode's card (1690 A for the companions): its Moc now and
+  // after, the item's own and that of what it wears in the slot (null for
+  // an empty slot).
+  const powers = simple ? companionPowers(companion, owner, content) : null;
+  const power = powers && {
+    now: powers.now,
+    after: item ? powers.now + powers.of(item).change : powers.empty(slot),
+    item: item ? powers.of(item).item : null,
+    worn: (companion.gear ?? []).some((/** @type {Item} */ worn) => worn.slot === slot) ? powers.worn(slot) : null,
+  };
+  const verdict = power
+    ? powerVerdict(power.after - power.now)
+    : item
+      ? judge.verdict(item)
+      : gearVerdict(
+          judge.character,
+          judge.worn,
+          judge.worn.filter((/** @type {Item} */ worn) => worn.slot !== slot),
+          content,
+        );
   const path = Object.entries(statWeightsOf(gearKey(judge.character.classId, judge.character.evolution, content), content))
     .filter(([, weight]) => weight > 0)
     .sort((a, b) => b[1] - a[1])
     .map(([stat]) => stat);
-  return { now, after, changes, verdict, path };
+  return { now, after, changes, verdict, path, ...(power && { power }) };
+}
+
+// The companion's Moc as its fights count it (companionCombatant: its
+// traits, relation and boost), its gear counted as a character's
+// (powerGear: the final numbers, all the attributes, 1698 A):
+// the simplified mode's number on its page and by its items, as the
+// character's own (powerOf; the author, 12.12.2026: „trzeba jeszcze
+// Towarzyszy tak samo uprościć”). `gear`: other items than those it wears.
+/**
+ * @param {Companion} companion
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {Content} content
+ * @param {Item[] | null} [gear]
+ * @returns {number}
+ */
+export function companionPower(companion, owner, content, gear = null) {
+  const at = companionAt(gear ? { ...companion, gear } : companion, owner, content);
+  const unit = companionCombatant({ ...at, gear: powerGear(at.gear ?? [], content) }, { level: at.level, classLevel: at.classLevel }, content);
+  const balance = content.balance;
+  const tuning = balance.combat;
+  const level = at.level;
+  return powerOf(
+    {
+      damage: ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale * (1 + (unit.damageBonus ?? 0)),
+      crit: cappedChance(unit.critRating, level, tuning.critCap, balance),
+      speed: unit.speed,
+      skillPower: unit.skillPower ?? 1,
+      reduction: reduction(unit.armor, level, balance),
+      magicResist: reduction(unit.magicResist, level, balance),
+      dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
+      maxHp: unit.maxHp,
+    },
+    content,
+  );
+}
+
+// The companion's Moc as powerJudge has the character's: now (`now`), with
+// a slot left empty (`empty`), what an item gives in place of what it wears
+// in its slot (`of`: the item's own Moc and the change of the companion's)
+// and the own Moc of what it wears in a slot (`worn`), each slot counted
+// once for a whole bag.
+/**
+ * @param {Companion} companion
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {Content} content
+ */
+export function companionPowers(companion, owner, content) {
+  const gear = companion.gear ?? [];
+  const now = companionPower(companion, owner, content);
+  /** @param {string} slot */
+  const without = (slot) => gear.filter((/** @type {Item} */ worn) => worn.slot !== slot);
+  /** @type {Map<string, number>} */
+  const emptied = new Map();
+  /** @param {string} slot */
+  const empty = (slot) => {
+    if (!emptied.has(slot)) emptied.set(slot, companionPower(companion, owner, content, without(slot)));
+    return /** @type {number} */ (emptied.get(slot));
+  };
+  return {
+    now,
+    empty,
+    /** @param {Item} item */
+    of: (item) => {
+      const after = companionPower(companion, owner, content, [...without(item.slot), item]);
+      return { item: after - empty(item.slot), change: after - now };
+    },
+    /** @param {string} slot */
+    worn: (slot) => now - empty(slot),
+  };
 }

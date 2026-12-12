@@ -1,0 +1,13 @@
+-- A character's small settings, as one JSON value, so that each of them
+-- does not take a column of its own: the characters table had 96 of D1's
+-- 100 columns before this one, and a query that adds a few columns to
+-- "c.*" cannot go past 100 either (characterProfile in
+-- src/server/characters.js).
+--
+-- {"simple": true}: the Tryb uproszczony (1690 A, 1691 A, 1692 B, 1693 A;
+-- 12.12.2026, the author: „Mam pomysł żeby można było jako casual wygodniej
+-- grać -> w Ustawieniach opcja włączenia trybu uproszczonego”), kept with
+-- the character so that it works on every device and its free stat points
+-- can go out by the class's path at once (engineCharacter). '{}' for every
+-- character until the player switches the mode on in Ustawienia (1693 A).
+ALTER TABLE characters ADD COLUMN prefs TEXT NOT NULL DEFAULT '{}';

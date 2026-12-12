@@ -6119,6 +6119,112 @@ summary {
   color: var(--danger);
 }
 
+/* The simplified mode (1690 A, 1692 B; power.js): the Moc's card on an
+   item's card, on Statystyki and on a companion's page, and its fold of all
+   the numbers. */
+.simple-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--system-line);
+  background: var(--system-fill);
+}
+.simple-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.simple-number {
+  margin: 0;
+  font-family: var(--font-system);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.simple-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.simple-change {
+  font-family: var(--font-system);
+  font-size: 17px;
+  font-weight: 700;
+}
+.simple-more {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.simple-more > summary {
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+/* Inside an offer of the Targowisko, whose own summary has no marker
+   (.profile-item), the fold keeps its triangle. */
+.profile-item .simple-more > summary {
+  list-style: inside disclosure-closed;
+}
+.profile-item .simple-more[open] > summary {
+  list-style-type: disclosure-open;
+}
+.profile-item .simple-more > summary::-webkit-details-marker {
+  display: inline-block;
+}
+.simple-auto {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+/* An item's Moc in a row of the bag's lists and in its tip on a computer. */
+.item-power .simple-change,
+.item-tip-power .simple-change {
+  font-size: inherit;
+}
+.item-tip-power {
+  margin: 6px 0 0;
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+/* The Moc of an item of the Targowisko, the Skrzynia Gildii and the
+   Przechowalnia (powerBox): the card of the one it is looked at for, then a
+   line for each other who can wear it. */
+.simple-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.simple-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.simple-line-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.simple-for {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.simple-line .simple-change {
+  font-size: inherit;
+}
+
 .toggle {
   min-width: 112px;
   min-height: 40px;

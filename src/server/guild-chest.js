@@ -44,7 +44,7 @@
 
 import { canUse, countedForm, gearKey, itemName, itemView, wearFromOf, wearersOf } from '../engine/index.js';
 import { assertion, raced, sameVersion } from './atomic.js';
-import { bagCapacityOf, bagPlaces, characterView, itemsInSetting, loadPlayer, requireOffRack } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, itemPowers, itemsInSetting, loadPlayer, requireOffRack } from './characters.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
@@ -316,6 +316,18 @@ export async function putInGuildChest(context) {
   );
   const after = await loadPlayer(db, session.userId);
   return answer(db, after, guild, now, { character: characterView(after, now), text: filled(words().putDone, { item: titleOf(item) }) });
+}
+
+// GET /api/guild/chest/power?id=: in the simplified mode (1690 A), what an
+// item of the guild's chest would give the character and each companion who
+// can put it on now (itemPowers), asked for when its card unfolds.
+export async function getGuildChestPower(context) {
+  const { player, guild, db } = await member(context);
+  const id = Number(new URL(context.request.url).searchParams.get('id'));
+  const stored = Number.isSafeInteger(id) ? await db.prepare('SELECT data FROM guild_chest WHERE id = ? AND guild_id = ?').bind(id, guild.id).first() : null;
+  const item = stored ? JSON.parse(stored.data) : null;
+  if (!item || goodsOf(item)) throw new ApiError(404, 'not_in_chest', errors().gone);
+  return json(itemPowers(player, item));
 }
 
 // POST /api/guild/chest/take { id }: an item of the guild's chest into the

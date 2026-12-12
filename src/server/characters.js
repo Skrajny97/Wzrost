@@ -56,6 +56,8 @@ import {
   currentQuests,
   effectText,
   equipVerdict,
+  powerJudge,
+  powerVerdict,
   pathGear,
   challengeAt,
   evolutionPanel,
@@ -138,6 +140,7 @@ import {
   wantedName,
   wantedOf,
   wearFromOf,
+  companionPowers,
   companionVerdicts,
   daySigns,
   arenaRules,
@@ -1251,7 +1254,7 @@ export function engineCharacter(row) {
   // The Rdzeń's Artefakty and its gem work in the character's fights and
   // stats (core.js in the engine), where the Labirynt is on.
   const core = labyrinthOn() ? coreOf(row) : null;
-  return {
+  const character = {
     classId: row.class_id,
     level: row.level,
     xp: row.xp,
@@ -1275,7 +1278,22 @@ export function engineCharacter(row) {
     ...(form && { form }),
     ...(core && core.absorbed.length > 0 && { core: { absorbed: core.absorbed, gem: core.gem } }),
   };
+  // In the simplified mode (1692 B; Ustawienia) its free points go out by
+  // the class's path as soon as it has them, as "Rozdaj według klasy" would
+  // spread them, in every fight and on every screen: kept with the
+  // character only when the mode is switched (setSimpleMode).
+  // The report's lines then say so (levelUpMessages in hunt.js).
+  if (simpleOn(row)) {
+    character.simple = true;
+    if (freePoints(character, content()) > 0) character.points = autoDistribute(character, content());
+  }
+  return character;
 }
+
+// The character's small settings (migration 0203), {} until the player
+// changes one: `simple`, the simplified mode (Ustawienia, 1693 A).
+export const prefsOf = (row) => JSON.parse(row.prefs ?? '{}');
+export const simpleOn = (row) => prefsOf(row).simple === true;
 
 export const equippedItems = (player) => player.items.filter((item) => item.equippedSlot);
 
@@ -1991,10 +2009,16 @@ export function characterView(player, now) {
   // its slot holds, along the class's proposed path of points (equipVerdict
   // in preview.js), for the marks on the bag and on finds; null for an item
   // the class cannot wear.
-  const pathWorn = pathGear(character, equipped, content());
-  const pathNow = combatValues(character, pathWorn, content());
-  const verdict = (item) =>
-    canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()) && !content().slotsById[item.slot].locked ? equipVerdict(character, item, content(), pathWorn, pathNow) : null;
+  // In the simplified mode (Ustawienia), by the Moc alone, better or worse,
+  // never "coś za coś", with what each bag item gives (`power`: its own Moc
+  // and the change of the character's) and the own Moc of what it wears
+  // (powerJudge, 1690 A).
+  const simple = simpleOn(row);
+  const judge = simple ? powerJudge(character, equipped, content()) : null;
+  const pathWorn = simple ? null : pathGear(character, equipped, content());
+  const pathNow = simple ? null : combatValues(character, pathWorn, content());
+  const wearable = (item) => canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()) && !content().slotsById[item.slot].locked;
+  const verdict = (item) => (wearable(item) ? equipVerdict(character, item, content(), pathWorn, pathNow) : null);
   // The character with its hired companions where the Osada is on, for who
   // of them can put each bag item on (teamOf in market.js, as the
   // Targowisko asks it).
@@ -2022,7 +2046,7 @@ export function characterView(player, now) {
   );
   const owner = { level: row.level, classLevel: row.class_level };
   const companionVerdict = new Map(
-    companions.map((companion) => [companion.id, companionVerdicts(companion, bag.filter((item) => wearing.get(item)?.wearers.includes(companion.id)), owner, content())]),
+    companions.map((companion) => [companion.id, companionVerdicts(companion, bag.filter((item) => wearing.get(item)?.wearers.includes(companion.id)), owner, content(), { simple })]),
   );
   const { gold, ...resources } = walletOf(row);
   const weapon = combatant.weapon;
@@ -2151,6 +2175,9 @@ export function characterView(player, now) {
     // The wanted poster in hand, for its strip on the Walka screen, or null.
     wanted: wantedInHand(row),
     freePoints: freePoints(character, content()),
+    // The simplified mode (1690 A, 1692 B, 1693 A): switched in Ustawienia,
+    // off at first.
+    simpleMode: simple,
     // The Umiejętności tab: the choices, the skills learned and the Skill Points.
     skills: skillsView(character, content(), values.mana),
     // The evolution taken, or the two to choose from at class level 50.
@@ -2185,6 +2212,8 @@ export function characterView(player, now) {
       magicResist: Math.round(values.magicResist * 1000) / 10,
       maxHp,
       maxMana: values.mana,
+      // The Moc of the simplified mode's Statystyki (1692 B), only then.
+      ...(judge && { power: judge.now }),
       // What the next class level adds to both, without any points: the
       // current form's (classLevelRate in the engine).
       perClassLevel: classLevelRate(character, content()),
@@ -2196,7 +2225,7 @@ export function characterView(player, now) {
     equipment: Object.fromEntries(
       content().slots.map((slot) => {
         const item = equipped.find((candidate) => candidate.equippedSlot === slot.id);
-        return [slot.id, item ? toItem(item) : null];
+        return [slot.id, item ? { ...toItem(item), ...(judge && !slot.locked && { power: { item: judge.worn(slot.id) } }) } : null];
       }),
     ),
     // The kinds of weapons, off-hands and armour its gear takes, its class's
@@ -2218,9 +2247,11 @@ export function characterView(player, now) {
     bag: bag.map((item) => {
       const block = equipBlock(item, gearKey(row.class_id, row.evolution, content()), row.class_level, content(), row.level);
       const wear = wearing.get(item);
+      const power = judge && block !== 'item_level' && wearable(item) ? judge.of(item) : null;
       return {
         ...toItem(item),
-        verdict: block === 'item_level' ? null : verdict(item),
+        verdict: block === 'item_level' || (judge && !power) ? null : power ? powerVerdict(power.change) : verdict(item),
+        ...(power && { power }),
         ...(block && { equipBlock: block }),
         ...(wear && {
           ...wear,
@@ -2362,11 +2393,13 @@ export async function characterProfile(context) {
   const session = await requirePlayable(context);
   const db = context.env.DB;
   const name = String(context.params.name ?? '');
-  const found = await db
-    .prepare(`SELECT c.*, u.login, u.google_sub, u.chat_moderator, u.seen_at FROM characters c JOIN users u ON u.id = c.user_id WHERE c.name_key = ? AND c.${OWN_CHARACTERS}`)
-    .bind(nameKey(name))
-    .first();
-  if (!found) throw new ApiError(404, 'no_character', 'Nie ma takiej postaci.');
+  const character = await db.prepare(`SELECT * FROM characters WHERE name_key = ? AND ${OWN_CHARACTERS}`).bind(nameKey(name)).first();
+  if (!character) throw new ApiError(404, 'no_character', 'Nie ma takiej postaci.');
+  // The account's columns in a query of their own: with "c.*" they would
+  // pass D1's 100 columns of one result (migration 0203). Its seen_at
+  // stands for the character's, as it did in the joined query.
+  const account = await db.prepare('SELECT login, google_sub, chat_moderator, seen_at FROM users WHERE id = ?').bind(character.user_id).first();
+  const found = { ...character, ...account };
   const view = characterView(await playerOf(db, found), context.now);
   // Whether the one who looks is a friend of this character (community.js);
   // another character of the same account is the player's own.
@@ -2980,4 +3013,68 @@ export async function resetPoints(context) {
     );
   }
   return savePoints(context, player, {}, { scroll: !free });
+}
+
+// The simplified mode's Moc of an item out of the bag (1690 A: the
+// Targowisko's offers, the Skrzynia Gildii's and the Przechowalnia's items,
+// asked for when one of them is unfolded, as the bag's items have theirs at
+// once): for the character, where its class can wear it and its level
+// lets it, what the item gives as the bag's do (`power`: powerJudge, its
+// own Moc, the change of the character's and the own Moc of what its slot
+// holds, null for an empty slot), and so for each hired companion who can
+// put it on now (`companions`, by id: companionPowers). `power` null where
+// the character cannot wear it.
+export function itemPowers(player, item) {
+  const { row } = player;
+  const key = gearKey(row.class_id, row.evolution, content());
+  const usable = canUse(item.base, key, content()) && !content().slotsById[item.slot]?.locked;
+  const block = usable ? equipBlock(item, key, row.class_level, content(), row.level) : null;
+  let power = null;
+  if (usable && block !== 'item_level') {
+    const worn = equippedItems(player);
+    const judge = powerJudge(engineCharacter(row), worn, content());
+    const { item: own, change } = judge.of(item);
+    power = { now: judge.now, item: own, change, worn: worn.some((one) => one.equippedSlot === item.slot) ? judge.worn(item.slot) : null };
+  }
+  const team = settlementOn() ? teamOf(row) : null;
+  const owner = { level: row.level, classLevel: row.class_level };
+  const cannot = team && team.companions.length > 0 ? wearFromOf(item, team, content()) : [];
+  const companions = Object.fromEntries(
+    (team?.companions ?? [])
+      .filter((companion) => !cannot.some((from) => from.id === companion.id))
+      .map((companion) => {
+        const powers = companionPowers(companion, owner, content());
+        const { item: own, change } = powers.of(item);
+        return [companion.id, { now: powers.now, item: own, change, worn: (companion.gear ?? []).some((one) => one.slot === item.slot) ? powers.worn(item.slot) : null }];
+      }),
+  );
+  return { power, companions };
+}
+
+// POST /api/character/simple { on }: the simplified mode (1690 A, 1692 B,
+// 1693 A) on or off, kept with the character so that it holds on every
+// device. While it is on, the free points go out by the class's path at once
+// (engineCharacter); switched either way, they stay where they went, as
+// "Rozdaj według klasy" would have put them, so the character is just as
+// strong after it. Switched on with free points, which then go out, not
+// while it is out exploring, as "Rozdaj według klasy" itself.
+export async function setSimpleMode(context) {
+  const { player } = await requirePlayer(context);
+  const body = await readJson(context.request);
+  if (typeof body?.on !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
+  const { row } = player;
+  // Its points as they are kept, without the mode's.
+  const raw = engineCharacter({ ...row, prefs: JSON.stringify({ ...prefsOf(row), simple: false }) });
+  const free = freePoints(raw, content()) > 0;
+  if (body.on && free) requireNotExploring(player, context.now);
+  const points = free && (body.on || simpleOn(row)) ? JSON.stringify(autoDistribute(raw, content())) : null;
+  const prefs = JSON.stringify({ ...prefsOf(row), simple: body.on });
+  const result = await context.env.DB.prepare(`UPDATE characters SET prefs = ?, ${points ? 'points = ?, ' : ''}version = version + 1 WHERE id = ? AND version = ?`)
+    .bind(prefs, ...(points ? [points] : []), row.id, row.version)
+    .run();
+  if (result.meta.changes !== 1) {
+    throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
+  }
+  const updated = { ...player, row: { ...row, prefs, ...(points && { points }), version: row.version + 1 } };
+  return json({ character: characterView(updated, context.now) });
 }

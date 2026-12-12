@@ -55,7 +55,7 @@ import {
   wearersOf,
   wearFromOf,
 } from '../engine/index.js';
-import { bagCapacityOf, bagItems, bagPlaces, characterView, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagItems, bagPlaces, characterView, itemPowers, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { assertion, atomically as atomicBatch, raced } from './atomic.js';
 import { featGains } from './achievements.js';
@@ -653,6 +653,25 @@ async function requireMarket(context) {
 export async function getMarket(context) {
   const { session, db } = await requireMarket(context);
   return respond(db, session, context.now, {}, askedView(new URL(context.request.url).searchParams));
+}
+
+// GET /api/market/power?offerId= (or ?wanderer=, a good of the Wędrowny
+// handlarz by its id): in the simplified mode (1690 A), what an offer's
+// item would give the character and each companion who can put it on now
+// (itemPowers), asked for when its card unfolds.
+export async function getOfferPower(context) {
+  const { player } = await requirePlayer(context);
+  requireOpen(player.row);
+  const params = new URL(context.request.url).searchParams;
+  if (params.has('wanderer')) {
+    const good = wandererFor(player.row, settlementOf(player.row), context.now).goods?.find((one) => one.id === params.get('wanderer'));
+    if (!good) throw new ApiError(404, 'no_goods', 'Wędrownego handlarza dziś nie ma.');
+    return json(itemPowers(player, good.item));
+  }
+  const id = Number(params.get('offerId'));
+  const offer = Number.isSafeInteger(id) ? await context.env.DB.prepare("SELECT kind, item FROM market_offers WHERE id = ? AND state = 'open'").bind(id).first() : null;
+  if (offer?.kind !== 'item') throw new ApiError(404, 'no_offer', 'Tej oferty już nie ma.');
+  return json(itemPowers(player, JSON.parse(offer.item)));
 }
 
 // The other side of a line of the Rejestr, named in the page's language.

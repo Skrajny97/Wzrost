@@ -6,6 +6,8 @@ import {
   campLevels,
   combatValues,
   compareWithoutUpgrades,
+  powerJudge,
+  powerVerdict,
   createRng,
   equipBlock,
   gearKey,
@@ -36,6 +38,7 @@ import {
   requireNotExploring,
   requirePlayer,
   requireUnworn,
+  simpleOn,
   walletOf,
 } from './characters.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
@@ -393,13 +396,26 @@ export async function previewItem(context) {
     dodge: Math.round(values.dodge * 1000) / 10,
     crit: Math.round(values.crit * 1000) / 10,
   });
+  // In the simplified mode (Ustawienia), the card's Moc (1690 A): the
+  // character's now and after, the item's own (the character's with it
+  // against its slot empty) and that of what its slot holds (null for an
+  // empty slot or for the item worn itself), and the verdict by it alone.
+  const judge = simpleOn(player.row) ? powerJudge(character, worn, content()) : null;
+  const held = judge && !item.equippedSlot && worn.some((candidate) => candidate.slot === item.slot);
+  const power = judge && {
+    now: judge.now,
+    after: item.equippedSlot ? judge.now - judge.worn(item.slot) : judge.power(item),
+    item: item.equippedSlot ? judge.worn(item.slot) : judge.of(item).item,
+    worn: held ? judge.worn(item.slot) : null,
+  };
   return json({
     itemId: item.id,
     equipped: Boolean(item.equippedSlot),
     now: view(nowValues),
     after: view(afterValues),
     changes: valueChanges(nowValues, afterValues).changes,
-    verdict: gearVerdict(character, worn, after, content()),
+    verdict: power ? powerVerdict(power.after - power.now) : gearVerdict(character, worn, after, content()),
+    ...(power && { power }),
   });
 }
 

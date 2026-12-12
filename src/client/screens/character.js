@@ -19,6 +19,7 @@ import { askGuildButton } from '../guild-requests.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber, formatPrecise, plural, saleGold, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
 import { SLOT_ICONS, itemIcon } from '../icons.js';
+import { detailsFold, powerCard, powerChange, powerLine, simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, serverNow, state, unlockInfo, walletEntries } from '../state.js';
 import { scrapperSheet } from '../scrapper.js';
@@ -184,7 +185,7 @@ function companionGains(item, { busy }) {
       asked = true;
       try {
         const answer = await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(companion.id)}&itemId=${encodeURIComponent(item.id)}`);
-        const worn = answer.worn;
+        const { worn, power } = answer;
         fill(
           box,
           worn
@@ -195,8 +196,19 @@ function companionGains(item, { busy }) {
                 h('span', { class: 'item-name', vars: { '--rarity': worn.color }, text: itemTitle(worn) }),
                 ` · ${worn.rarityName} · ${t('poz. {level}', { level: worn.level })}`,
               )
-            : h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) }),
-          previewNodes(answer),
+            : !power && h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) }),
+          // In the simplified mode the item's Moc for the companion, its
+          // numbers under "Szczegóły" (1690 A, for the companions as the
+          // author asked on 12.12.2026).
+          power
+            ? [
+                powerCard(
+                  { now: power.now, item: power.item, change: power.after - power.now, worn: power.worn },
+                  { who: companion.appearance === 'female' ? 'female' : 'male', name: companion.name },
+                ),
+                detailsFold(t('Szczegóły: wszystkie liczby'), previewNodes(answer, { judged: false })),
+              ]
+            : previewNodes(answer),
         );
       } catch {
         asked = false;
@@ -1472,11 +1484,14 @@ const gemsBackText = (gems) => (gems ?? []).map((gem) => t('Kamień {gem} wypad�
 // The order of the bag's items for a slot: those that make the character
 // stronger first, then the trade-offs, those that change nothing and the
 // weaker; the rarer and higher first among them.
+// In the simplified mode the most Moc first (1690 A).
 const VERDICT_ORDER = ['better', 'mixed', 'same', 'worse'];
 function bestFirst(items) {
   const rank = (item) => (VERDICT_ORDER.includes(item.verdict) ? VERDICT_ORDER.indexOf(item.verdict) : VERDICT_ORDER.length);
   const rarity = (item) => state.content.rarities.findIndex((one) => one.id === item.rarity);
-  return [...items].sort((a, b) => rank(a) - rank(b) || rarity(b) - rarity(a) || b.level - a.level);
+  const gain = (item) => item.power?.change ?? -Infinity;
+  const simple = simpleMode();
+  return [...items].sort((a, b) => (simple && gain(b) - gain(a)) || rank(a) - rank(b) || rarity(b) - rarity(a) || b.level - a.level);
 }
 
 // Why the character cannot wear a bag item yet, as "Załóż" refuses it
@@ -1533,6 +1548,11 @@ function slotSheet(slot) {
       await call('POST', `/api/items/${item.id}/equip`);
       closeSheet();
     });
+  // In the simplified mode each with its Moc in place of its numbers, and
+  // unfolded the Moc's card over the comparison, which waits under
+  // "Szczegóły" (1690 A).
+  const simple = simpleMode();
+  const compared = (item) => (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W tym miejscu postać nic teraz nie nosi.') }));
   const choice = (item) =>
     h(
       'details',
@@ -1540,12 +1560,20 @@ function slotSheet(slot) {
       h(
         'summary',
         {},
-        h('span', { class: 'item-row wear-choice-row' }, itemSummary(item, { stats: true }), verdictMark(item.verdict), h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' })),
+        h(
+          'span',
+          { class: 'item-row wear-choice-row' },
+          itemSummary(item, { stats: true, power: simple ? item.power : null }),
+          verdictMark(item.verdict),
+          h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' }),
+        ),
       ),
       h(
         'div',
         { class: 'wear-choice-body' },
-        worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W tym miejscu postać nic teraz nie nosi.') }),
+        simple && item.power
+          ? [simpleCard(item, false), detailsFold(t('Szczegóły: wszystkie liczby'), worn ? compareTable(item, worn) : itemProperties(item))]
+          : compared(item),
         h(
           'div',
           { class: 'sheet-actions' },
@@ -1723,6 +1751,11 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
     });
 
   const preview = withPreview && usable && !high && h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
+  // The simplified mode's card (1690 A): the item's Moc, at once from the
+  // bag's numbers; every other number under "Szczegóły", asked for only
+  // once it is unfolded.
+  const simple = simpleMode() && usable && !high && item.power ? simpleCard(item, equipped) : null;
+  let unfolded = !simple;
   // The comparison with the item worn in its slot, and over it and the
   // preview "Bez ulepszeń" (compareBare) where one of the two has an upgrade.
   const fitted = usable && worn ? compareTable(item, worn) : null;
@@ -1751,6 +1784,7 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   const answers = {};
   let asked = 0;
   const show = async () => {
+    if (!unfolded) return;
     const off = Boolean(bare?.checked);
     const ask = ++asked;
     if (off) table.hidden = true;
@@ -1774,7 +1808,8 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   };
   return {
     nodes: [
-      itemDetails(item),
+      simple ? simpleHead(item) : itemDetails(item),
+      simple,
       // A report's copy of an item has no id: no star for it.
       item.id !== undefined && favoriteToggle(item, reopen),
       // A bag item's frame of who of the companions can wear it, as on the
@@ -1788,9 +1823,18 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
         wearersFrame(state.character.team ?? [], item.wearers, item.wearFrom, {
           open: item.id === undefined ? null : (event, companion) => openCompanionFor(event, companion.id, item),
         }),
-      bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń') })),
-      preview,
-      table,
+      simple
+        ? detailsFold(
+            t('Szczegóły: wszystkie liczby'),
+            [itemProperties(item), bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń') })), preview, table],
+            {
+              onOpen: () => {
+                unfolded = true;
+                show();
+              },
+            },
+          )
+        : [bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń') })), preview, table],
       // Under the character's own changes, what it would give each companion
       // who can put it on now (companionGains).
       !equipped && companionGains(item, { busy }),
@@ -2484,6 +2528,25 @@ const CHANGES = {
 };
 const changeName = (key) => (CHANGES[key] ? [t(CHANGES[key][0]), CHANGES[key][1]] : [key, '']);
 
+// The simplified mode's card of an item (1690 A, powerCard in power.js),
+// from the bag's and the equipment's numbers (`power`) and the character's
+// Moc (combat.power); an empty slot is null in the equipment.
+function simpleCard(item, equipped) {
+  const now = state.character.combat?.power ?? 0;
+  if (equipped) return powerCard({ now, item: item.power.item }, { equipped: true });
+  const worn = state.character.equipment?.[item.slot]?.power?.item ?? null;
+  return powerCard({ now, item: item.power.item, change: item.power.change, worn });
+}
+
+// The simplified mode's head of an item's card: its picture, name, kind and
+// level, its lines under "Szczegóły" (itemProperties).
+export function simpleHead(item) {
+  const details = itemDetails(item);
+  details.querySelector('.item-properties')?.remove();
+  return details;
+}
+export const itemProperties = (item) => itemDetails(item).querySelector('.item-properties');
+
 // What wearing (or taking off) the item changes, counted by the server
 // (`changes` and `verdict` of its preview; `bare`, without the upgrades):
 // the verdict on the whole, then each change, as the author asked: "+2,5",
@@ -2493,8 +2556,9 @@ function fillPreview(box, { changes, verdict }, equipped, bare = false) {
   fill(
     box,
     h('p', { class: 'compare-title' }, equipped ? t('Po zdjęciu') : bare ? bareTitle(t('Po założeniu')) : t('Po założeniu')),
-    h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICTS[verdict].line) }),
-    pathNames() && h('p', { class: 'muted small', text: t('Ocena liczy atrybuty tak jak „Rozdaj według klasy”: {stats}.', { stats: pathNames() }) }),
+    // In the simplified mode the card's Moc says it over "Szczegóły" (simpleCard).
+    !simpleMode() && h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICTS[verdict].line) }),
+    !simpleMode() && pathNames() && h('p', { class: 'muted small', text: t('Ocena liczy atrybuty tak jak „Rozdaj według klasy”: {stats}.', { stats: pathNames() }) }),
     rows.length > 0 &&
       h(
         'ul',
@@ -2539,8 +2603,10 @@ function setCompareBare(on) {
 const bareTitle = (title) => [title, ' ', h('span', { class: 'compare-bare-mark', text: `(${t('Bez ulepszeń')})` })];
 
 // `tier`: its Tier too, after its level (the Targowisko's lists, the author:
-// „Na targowisku nie widać tierów przedmiotów a musi być”).
-export function itemSummary(item, { stats = false, tier = false, art: withArt = true } = {}) {
+// „Na targowisku nie widać tierów przedmiotów a musi być”). `power`: in the
+// simplified mode, its Moc and the change it brings (`item`, `change`) in
+// place of its numbers (1690 A).
+export function itemSummary(item, { stats = false, tier = false, art: withArt = true, power = null } = {}) {
   const text = h(
     'span',
     { class: 'item-summary' },
@@ -2553,7 +2619,9 @@ export function itemSummary(item, { stats = false, tier = false, art: withArt = 
     ),
     h('span', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), tier && item.tier].filter(Boolean).join(' · ') }),
     // With `stats`, its numbers in one line too, to tell items of one name apart.
-    stats && item.properties?.length > 0 && h('span', { class: 'item-stats', text: item.properties.join(' · ') }),
+    power
+      ? h('span', { class: 'item-stats item-power' }, `${t('Moc przedmiotu: {power}', { power: formatNumber(power.item) })} `, power.change !== undefined && powerChange(power.change))
+      : stats && item.properties?.length > 0 && h('span', { class: 'item-stats', text: item.properties.join(' · ') }),
   );
   // Without `art` the words alone, for a row that shows the picture apart
   // (the Skrzynia Konta's "Wyjmij zaznaczone", chest.js).
@@ -2652,13 +2720,25 @@ export function itemDetails(item, { small = false } = {}) {
 }
 
 // The small card of an item under the mouse on a computer (item-tip.js,
-// 477 A): its name, kind and properties, and what wearing it changes.
+// 477 A): its name, kind and properties, and what wearing it changes; in
+// the simplified mode its Moc in place of the properties (tipHead).
+const tipHead = (item) => {
+  const details = itemDetails(item, { small: true });
+  if (simpleMode() && item.power) details.querySelector('.item-properties')?.remove();
+  return details;
+};
 setTipRenderer((item) =>
   h(
     'div',
     {},
-    itemDetails(item, { small: true }),
-    VERDICTS[item.verdict] && h('p', { class: `item-tip-verdict item-tip-verdict--${item.verdict}`, text: t(VERDICTS[item.verdict].line) }),
+    tipHead(item),
+    // In the simplified mode its Moc and the change it brings (1690 A).
+    simpleMode() && item.power && h('p', { class: 'item-tip-power' }, `${t('Moc przedmiotu: {power}', { power: formatNumber(item.power.item) })} `, item.power.change !== undefined && powerChange(item.power.change)),
+    VERDICTS[item.verdict] &&
+      h('p', {
+        class: `item-tip-verdict item-tip-verdict--${item.verdict}`,
+        text: t((simpleMode() && powerLine(item.verdict, { empty: !state.character.equipment?.[item.slot] })) || VERDICTS[item.verdict].line),
+      }),
   ),
 );
 

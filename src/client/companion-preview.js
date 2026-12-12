@@ -47,13 +47,15 @@ export const VERDICT_LINES = {
 // The nodes of the server's answer: „Po założeniu”, the verdict, which
 // attributes the verdict counts (as the character's own card says it, for
 // a verdict against a number that goes up), then each number that changes.
-export function previewNodes({ changes, verdict, path = [] }) {
+// In the simplified mode (`judged` false) the numbers alone, under the
+// card of the Moc that gives the verdict (powerCard, power.js).
+export function previewNodes({ changes, verdict, path = [] }, { judged = true } = {}) {
   const rows = Object.entries(changes);
   const names = path.map((id) => state.content.stats.find((stat) => stat.id === id)?.name).filter(Boolean);
   return [
     h('p', { class: 'compare-title', text: t('Po założeniu') }),
-    h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICT_LINES[verdict]) }),
-    names.length > 0 && h('p', { class: 'muted small', text: t('Ocena liczy atrybuty klasy towarzysza: {stats}.', { stats: names.join(', ') }) }),
+    judged && h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICT_LINES[verdict]) }),
+    judged && names.length > 0 && h('p', { class: 'muted small', text: t('Ocena liczy atrybuty klasy towarzysza: {stats}.', { stats: names.join(', ') }) }),
     rows.length > 0 &&
       h(
         'ul',

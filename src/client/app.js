@@ -1060,6 +1060,37 @@ function tutorialsRow() {
   );
 }
 
+// "Tryb uproszczony" (1690 A, 1692 B, 1693 A, accepted by the author on
+// 12.12.2026: „w Ustawieniach opcja włączenia trybu uproszczonego”), kept
+// with the character (POST /api/character/simple), so that it holds on
+// every device; off until switched on (power.js).
+function simpleRow() {
+  const toggle = h('button', { type: 'button', class: 'toggle', role: 'switch', 'aria-labelledby': 'simple-label', 'aria-describedby': 'simple-hint' });
+  const show = () => {
+    const on = Boolean(state.character?.simpleMode);
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.textContent = on ? t('Włączony') : t('Wyłączony');
+  };
+  toggle.addEventListener('click', () =>
+    withButton(toggle, async () => {
+      await call('POST', '/api/character/simple', { on: !state.character.simpleMode });
+      show();
+    }),
+  );
+  show();
+  return h(
+    'div',
+    { class: 'status-row status-row--hinted' },
+    h('dt', { id: 'simple-label', text: t('Tryb uproszczony') }),
+    h('dd', {}, toggle),
+    h('dd', {
+      class: 'status-hint',
+      id: 'simple-hint',
+      text: t('Przedmioty pokazują swoją Moc i to, czy są lepsze od założonych. Statystyki pokazują Moc postaci, a strony Towarzyszy ich Moc. Punkty rozdają się same. Wszystkie liczby są dalej pod „Szczegóły”.'),
+    }),
+  );
+}
+
 // "Kółko czatu" (782 C): the round chat button over the game on this
 // device (chat-bubble.js), which dragging it onto its × turns off. Not on a
 // computer with the chat's column, where there is no button.
@@ -1135,6 +1166,8 @@ function openSettings() {
       { class: 'status-list' },
       // PL | EN, where the server offers English (i18n.js).
       languageRow(),
+      // Under the language (1693 A), for the character in play.
+      state.character && simpleRow(),
       layoutOffered() && layoutRow(),
       h('div', { class: 'status-row' }, h('dt', { text: t('Konto') }), h('dd', { text: state.user.login })),
       // The account's name for the chat (832 A).

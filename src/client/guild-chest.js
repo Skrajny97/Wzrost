@@ -26,6 +26,7 @@ import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
+import { powerBox, simpleMode } from './power.js';
 import { call, onCharacterChange, state } from './state.js';
 import { closeSheet, foldPart, framedName, howItWorks, openSheet, toast, withButton } from './ui.js';
 import { compareTable, itemDetails, itemSheet, itemSummary, levelLocked } from './screens/character.js';
@@ -108,17 +109,31 @@ export function mountGuildChest(container) {
   // by również dać możliwość porównania eq swojego i swoich towarzyszy z
   // włożonymi w skrzynię gildii”), and the same "Weź". The scrapper's price
   // stays off: it is not the bag's.
+  // In the simplified mode (1690 A) its Moc for the character and for each
+  // of those companions in place of the comparisons, which wait under
+  // "Szczegóły" (powerBox, asked of the server as the card opens).
   function openItem(item) {
     const worn = state.character.equipment?.[item.slot] ?? null;
     const companions = (item.wearers ?? []).map((id) => (view.team ?? []).find((one) => one.id === id)).filter(Boolean);
-    openSheet(
-      itemDetails({ ...item, price: undefined }),
-      h('p', { class: 'sheet-text guild-stash-sheet-note', text: note(item) }),
-      wearersFrame(view.team ?? [], item.wearers, item.wearFrom),
+    const compared = [
       item.usable && (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
       companions.map((companion) => companionCompare(companion, item)),
+    ];
+    // Its numbers under "Szczegóły" too then, as on the bag's card
+    // (simpleHead); kept in sight for an item no one of them can put on.
+    const head = itemDetails({ ...item, price: undefined });
+    const simple = simpleMode() && (item.usable || companions.length > 0);
+    const properties = simple ? head.querySelector('.item-properties') : null;
+    properties?.remove();
+    const moc = simple ? powerBox(() => call('GET', `/api/guild/chest/power?id=${encodeURIComponent(item.id)}`), { team: view.team ?? [], details: [properties, compared] }) : null;
+    openSheet(
+      head,
+      h('p', { class: 'sheet-text guild-stash-sheet-note', text: note(item) }),
+      wearersFrame(view.team ?? [], item.wearers, item.wearFrom),
+      moc ? moc.box : compared,
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet }), takePart(item, { closing: true })),
     );
+    moc?.start();
   }
 
   // What lies in the chest and waits for this character, and a full bag

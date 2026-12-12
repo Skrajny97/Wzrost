@@ -34,11 +34,13 @@ import {
   companionText,
   companionAt,
   companionPreview,
+  companionPowers,
   companionSlots,
   companionValues,
   companionBetterSlots,
   companionVerdicts,
   companionWearBlock,
+  powerVerdict,
   deliverOrder,
   drawCandidates,
   drawRumor,
@@ -130,6 +132,7 @@ import {
   settlementBoard,
   settlementGoods,
   settlementReroll,
+  simpleOn,
 } from './characters.js';
 import { atomically, sameVersion } from './atomic.js';
 import { toHex } from './encoding.js';
@@ -867,7 +870,15 @@ function companionsView(player, stored, now) {
       const away = companionAway(player, companion);
       const blocks = fitting.map((item) => [item, companionWearBlock(companion, item, content(), ownerLevels(row))]);
       const wearable = blocks.filter(([, block]) => !block).map(([item]) => item);
-      const verdicts = companionVerdicts(companion, wearable, ownerLevels(row), content());
+      // In the character's simplified mode (1690 A for the companions; the
+      // author, 12.12.2026: „trzeba jeszcze Towarzyszy tak samo uprościć”):
+      // its Moc, what each of those items would give it (companionPowers)
+      // and the verdicts by that alone.
+      const powers = simpleOn(row) ? companionPowers(companion, ownerLevels(row), content()) : null;
+      const itemPowers = powers && Object.fromEntries(wearable.map((item) => [item.id, powers.of(item)]));
+      const verdicts = itemPowers
+        ? Object.fromEntries(Object.entries(itemPowers).map(([id, one]) => [id, powerVerdict(one.change)]))
+        : companionVerdicts(companion, wearable, ownerLevels(row), content());
       return {
         // The Kowadło's price with the Bractwo Kowali (590) and the guild's
         // Kuźnia Gildii (616 A) or Kowalstwo (guild-lab.js), as for the
@@ -895,6 +906,13 @@ function companionsView(player, stored, now) {
         // now beats (companionBetterSlots), marked on its page in the
         // companions' colour (the author, 2.12.2026).
         better: companionBetterSlots(companion, wearable, ownerLevels(row), content(), verdicts),
+        // The simplified mode's numbers: its Moc now and the own Moc of what
+        // it wears in each slot, and what each item of `wearable` would give
+        // it (its own Moc and the change of the companion's).
+        ...(powers && {
+          power: { now: powers.now, worn: Object.fromEntries((companion.gear ?? []).map((item) => [item.slot, powers.worn(item.slot)])) },
+          powers: itemPowers,
+        }),
         bond: bondView(companion, now),
         // Out on the character's exploration: its gear waits for its return,
         // in its words; null at home.
@@ -1499,7 +1517,7 @@ export async function previewCompanionItem(context) {
     ...(item && { itemId: item.id }),
     slot,
     worn: worn ? itemView(worn, content()) : null,
-    ...companionPreview(companion, ownerLevels(row), { item: item ? data : null, slot }, content()),
+    ...companionPreview(companion, ownerLevels(row), { item: item ? data : null, slot }, content(), { simple: simpleOn(row) }),
   });
 }
 

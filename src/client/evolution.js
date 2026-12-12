@@ -16,6 +16,7 @@ import { t } from './i18n.js';
 import { motionOn } from './motion.js';
 import { setMusicPlace } from './music.js';
 import { narratorIdle } from './narrator.js';
+import { simpleMode } from './power.js';
 import { playSound } from './sound.js';
 import { call, state, unlockInfo } from './state.js';
 import { afterSheet, closeSheet, confirmAction, openDecision, openSheet, toast, withButton } from './ui.js';
@@ -195,7 +196,8 @@ export function offerPointsReset() {
     withButton(event.currentTarget, async () => {
       try {
         const result = await call('POST', '/api/evolution/points', { reset });
-        if (result.reset) toast(words.resetDone);
+        // In the simplified mode they go out again at once (1692 B).
+        if (result.reset) toast(simpleMode() ? words.resetDoneSimple : words.resetDone);
       } finally {
         // Refused (the character set out from another device, say), the
         // window waits for the character as read again.
@@ -205,7 +207,7 @@ export function offerPointsReset() {
   openDecision(
     h('p', { class: 'system-label', text: '[ SYSTEM ]' }),
     h('h2', { class: 'sheet-title', text: words.resetTitle }),
-    h('p', { class: 'sheet-text', text: words.resetText }),
+    h('p', { class: 'sheet-text', text: simpleMode() ? words.resetTextSimple : words.resetText }),
     h(
       'p',
       { class: 'sheet-text evolution-reset-pool' },

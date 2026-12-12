@@ -47,7 +47,7 @@ import { askGuild, cancelGuildRequest, getGuildRequests, giveToGuildRequest, tha
 import { getGuildTodo } from './guild-todo.js';
 import { announceRallies, cancelGuildRally, setGuildRally } from './guild-rally.js';
 import { getGuildExchange, postGuildOffer, takeGuildOffer, withdrawGuildOffer } from './guild-exchange.js';
-import { getGuildChest, putGoodsInGuildChest, putInGuildChest, takeFromGuildChest } from './guild-chest.js';
+import { getGuildChest, getGuildChestPower, putGoodsInGuildChest, putInGuildChest, takeFromGuildChest } from './guild-chest.js';
 import { getGuildWar, getGuildWarBattle, getGuildWarMatchBattles, settleWars, testGuildWar } from './guild-wars.js';
 import { donateToGuildSeat, getGuildSeat, preferGuildSeat } from './guild-seat.js';
 import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
@@ -81,6 +81,7 @@ import {
   renameBlockedNames,
   renameCharacter,
   resetPoints,
+  setSimpleMode,
   setAppearance,
   setSkin,
   spendPoints,
@@ -90,7 +91,7 @@ import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { ApiError, errorResponse, json } from './http.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
-import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketLog, listOffer, relistParcel, settleMarket } from './market.js';
+import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
 import { cancelHunt, claimHunt, eatDish, huntNewsView, huntOptions, huntYieldView, quickHunt, startHunt } from './hunts.js';
 import { startCultivation } from './cultivation.js';
 import { claimOrb } from './orbs.js';
@@ -153,7 +154,7 @@ import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
 import { skipWithTimePoints } from './time.js';
 import { buyMount } from './stable.js';
-import { salvageStored, sellStored, setDestination, takeStored } from './storage.js';
+import { getStoredPower, salvageStored, sellStored, setDestination, takeStored } from './storage.js';
 import { answerTrade, blockTrades, cancelTrade, confirmTrade, proposeTrade, readTrade, setOffer, setTradeSettings, tradeSettings } from './trades.js';
 import { replayTutorial, seeTutorial, setTutorialSettings } from './tutorial.js';
 import { countPlayMinute } from './play-time.js';
@@ -234,6 +235,7 @@ const routes = [
   ['POST', '/api/character/points', spendPoints],
   ['POST', '/api/character/points/auto', autoPoints],
   ['POST', '/api/character/points/reset', resetPoints],
+  ['POST', '/api/character/simple', setSimpleMode],
   ['POST', '/api/character/appearance', setAppearance],
   ['POST', '/api/character/skin', setSkin],
   ['POST', '/api/skills/learn', learnSkill],
@@ -335,6 +337,7 @@ const routes = [
   ['POST', '/api/professions/craft', startCrafting],
   ['POST', '/api/professions/exchange', exchangeParts],
   // The Przechowalnia of the Warsztat and the Szlifiernia (842, storage.js).
+  ['GET', '/api/professions/storage/power', getStoredPower],
   ['POST', '/api/professions/storage/take', takeStored],
   ['POST', '/api/professions/storage/sell', sellStored],
   ['POST', '/api/professions/storage/salvage', salvageStored],
@@ -398,6 +401,7 @@ const routes = [
   ['GET', '/api/market', getMarket],
   // The Targowisko's Rejestr (market.js).
   ['GET', '/api/market/log', getMarketLog],
+  ['GET', '/api/market/power', getOfferPower],
   ['POST', '/api/market/list', listOffer],
   ['POST', '/api/market/bid', bidOnOffer],
   ['POST', '/api/market/buy', buyOffer],
@@ -600,6 +604,7 @@ const routes = [
   ['POST', '/api/guild/exchange/withdraw', withdrawGuildOffer],
   // The Skrzynia Gildii (guild-chest.js).
   ['GET', '/api/guild/chest', getGuildChest],
+  ['GET', '/api/guild/chest/power', getGuildChestPower],
   ['POST', '/api/guild/chest/put', putInGuildChest],
   ['POST', '/api/guild/chest/put-goods', putGoodsInGuildChest],
   ['POST', '/api/guild/chest/take', takeFromGuildChest],

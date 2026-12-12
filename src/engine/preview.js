@@ -64,6 +64,103 @@ export function combatValues(character, equipped, content) {
   };
 }
 
+// Moc, the simplified mode's one number (1690 A, 1691, 1692 B, 1698 A; the
+// author, 12.12.2026: „Moze zastąpić wtedy widok statystyk widokiem "Mocy
+// przedmiotu" albo czegoś takiego co będzie jakoś tam obliczane”): how
+// strong the character is in a fight, from its combat values. The attack:
+// the average blow with its crits, how often it moves and the strength of
+// its form's skills. The toughness: its HP against the share of damage it
+// takes past the armour, the magic resistance (half the blows each) and the
+// dodge. Moc is their geometric mean, so twice the attack adds as much as
+// twice the toughness. The same for a companion (companionPower in
+// companions.js), from its own numbers.
+/**
+ * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'>} values
+ * @param {Content} content
+ * @returns {number}
+ */
+export function powerOf(values, content) {
+  const attack = values.damage * (1 + values.crit * (content.balance.combat.critMultiplier - 1)) * values.speed * values.skillPower;
+  const taken = Math.max(0.05, ((1 - values.reduction + (1 - values.magicResist)) / 2) * (1 - values.dodge));
+  return Math.round(Math.sqrt((attack * values.maxHp) / taken));
+}
+
+// The gear as Moc counts it: every item's numbers final (its upgrade,
+// stars and gem in them) and all its attributes, each by the combat values
+// it changes (1698 A). On trial fights (12.12.2026) the Moc from all the
+// attributes told the winner of 92 duels in 100 and of 95 fights with an
+// elite in 100; from the attributes the class develops alone (1691 A), of
+// 82 and 88: every attribute does something in a fight for every class
+// (the Zręczność of a Wojownik gives it speed and dodge, its Intelekt
+// resistance to magic). The verdict of the normal mode still counts the
+// class's attributes alone (bareItem).
+/**
+ * @param {Item[]} equipped
+ * @param {Content} content
+ * @returns {Item[]}
+ */
+export function powerGear(equipped, content) {
+  return equipped.map((item) => ({ ...upgradedItem(item, content), upgrade: 0, stars: 0, gem: null }));
+}
+
+// The character's Moc in `equipped`.
+/**
+ * @param {Character} character
+ * @param {Item[]} equipped
+ * @param {Content} content
+ */
+export const gearPower = (character, equipped, content) => powerOf(combatValues(character, powerGear(equipped, content), content), content);
+
+// The simplified mode's verdict on an item: by the change of the Moc alone,
+// so never "mixed" (1690 A: „zostaje wtedy tylko ▲ albo ▼ według Mocy, a znak
+// „Coś za coś” (▲▼) znika”).
+/** @param {number} change */
+export const powerVerdict = (change) => (change > 0 ? 'better' : change < 0 ? 'worse' : 'same');
+
+// The Moc of the character in `worn` (`now`); with an item in place of what
+// its slot holds (`power`); what an item gives (`of`): its own Moc, the
+// character's with it against its slot empty (1690 A: „Duża liczba mówi, o
+// ile silniejsza jest postać z tym przedmiotem niż z pustym miejscem”), and
+// the change of the character's Moc in place of what its slot holds; the
+// own Moc of what it wears in a slot (`worn`); and the verdict on an item
+// by that change (`verdict`). The worn gear and each slot left empty are
+// counted once for a whole bag.
+/**
+ * @param {Character} character
+ * @param {Item[]} worn
+ * @param {Content} content
+ */
+export function powerJudge(character, worn, content) {
+  const gear = powerGear(worn, content);
+  /** @param {Item[]} items */
+  const count = (items) => powerOf(combatValues(character, items, content), content);
+  const now = count(gear);
+  /** @param {string} slot */
+  const without = (slot) => gear.filter((one) => one.slot !== slot);
+  /** @type {Map<string, number>} */
+  const empty = new Map();
+  /** @param {string} slot */
+  const emptied = (slot) => {
+    if (!empty.has(slot)) empty.set(slot, count(without(slot)));
+    return /** @type {number} */ (empty.get(slot));
+  };
+  /** @param {Item} item */
+  const power = (item) => count([...without(item.slot), ...powerGear([item], content)]);
+  return {
+    now,
+    power,
+    /** @param {Item} item */
+    of: (item) => {
+      const after = power(item);
+      return { item: after - emptied(item.slot), change: after - now };
+    },
+    /** @param {string} slot */
+    worn: (slot) => now - emptied(slot),
+    /** @param {Item} item */
+    verdict: (item) => powerVerdict(power(item) - now),
+  };
+}
+
 // The stats screen's Parametry dodatkowe (the author, after a player asked
 // for the total armour: "Mozna zbudować jakies okno w statystykach
 // <Parametry dodatkowe>"): the ratings behind the combat values and what

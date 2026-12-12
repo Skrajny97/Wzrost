@@ -41,6 +41,7 @@ import { characterLook, portraitLayers } from '../cosmetics.js';
 import { SLOT_ICONS } from '../icons.js';
 import { itemTip } from '../item-tip.js';
 import { classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
+import { powerBox, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 
 const HOME = '#/profesje';
@@ -336,6 +337,8 @@ export function mountProfessions(container, { params, navigate }) {
   let transmuteChoice = null;
   // The items marked in the Przechowalnia, by id, whichever screen shows it.
   const storageMarks = new Set();
+  // The Moc of the Przechowalnia's items asked so far (storageComparison).
+  const storagePowers = new Map();
   // The works under way on the screen, each with its countdown, bar, scene
   // and "Przewiń": the character's and the Awatar's.
   let timers = [];
@@ -1683,7 +1686,10 @@ export function mountProfessions(container, { params, navigate }) {
       const gold = marked.reduce((sum, item) => sum + (item.price ?? 0), 0);
       const shown = marked.find((item) => item.id === last) ?? marked.at(-1);
       described.hidden = !shown;
-      fill(described, shown && storageItem(shown));
+      // In the simplified mode the numbers of one the character or a
+      // companion may put on wait under "Szczegóły" (storageComparison).
+      const simple = Boolean(shown) && simpleMode() && (classFits(shown, character) || (state.character.team ?? []).length > 0);
+      fill(described, shown && storageItem(shown, { stats: !simple }));
       const comparison = shown && storageComparison(character, shown);
       compared.hidden = !comparison;
       fill(compared, comparison);
@@ -1782,22 +1788,54 @@ export function mountProfessions(container, { params, navigate }) {
 
   // A marked item of the Przechowalnia beside the one worn in its place,
   // or that nothing is worn there; nothing for an item of another class.
+  // In the simplified mode (1690 A) its Moc for the character and for each
+  // companion who can put it on, the comparison under "Szczegóły"
+  // (powerBox), each asked of the server once while the page is open and
+  // the character's Moc stays the same (`storagePowers`, by the item's id
+  // there and that Moc); asked also for an item of another class while the
+  // character has companions, as on the Targowisko, and its numbers alone
+  // when none of them can put it on either.
   function storageComparison(character, item) {
-    if (!classFits(item, character)) return null;
-    const worn = character.equipment?.[item.slot] ?? null;
-    return worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) });
+    const fits = classFits(item, character);
+    const team = state.character.team ?? [];
+    if (!fits && !(simpleMode() && team.length > 0)) return null;
+    const worn = fits ? (character.equipment?.[item.slot] ?? null) : null;
+    const compared = !fits
+      ? null
+      : worn
+        ? compareTable(item, worn)
+        : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) });
+    if (!simpleMode()) return compared;
+    const key = `${item.id}:${character.combat?.power ?? ''}`;
+    const load = () => {
+      if (!storagePowers.has(key)) {
+        storagePowers.set(
+          key,
+          call('GET', `/api/professions/storage/power?id=${encodeURIComponent(item.id)}`).catch((error) => {
+            storagePowers.delete(key);
+            throw error;
+          }),
+        );
+      }
+      return storagePowers.get(key);
+    };
+    const stats = item.properties?.length > 0 && h('p', { class: 'item-stats', text: item.properties.join(' · ') });
+    const moc = powerBox(load, { team, details: [stats, compared] });
+    moc.start();
+    return moc.box;
   }
 
   // A marked item of the Przechowalnia as its card describes it, as the
-  // bag's "Rozbierz kilka" shows the one marked last.
-  const storageItem = (item) => [
+  // bag's "Rozbierz kilka" shows the one marked last; without its numbers
+  // (`stats` false) where the simplified mode keeps them under "Szczegóły".
+  const storageItem = (item, { stats = true } = {}) => [
     h('span', { class: 'salvage-last-art', vars: { '--rarity': item.color } }, itemSprite(item) ?? icon('sword', { size: 24 })),
     h(
       'span',
       { class: 'salvage-last-text' },
       h('span', { class: 'item-name', vars: { '--rarity': item.color }, text: itemTitle(item) }),
       h('span', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier].filter(Boolean).join(' · ') }),
-      item.properties?.length > 0 && h('span', { class: 'item-stats', text: item.properties.join(' · ') }),
+      stats && item.properties?.length > 0 && h('span', { class: 'item-stats', text: item.properties.join(' · ') }),
     ),
   ];
 
