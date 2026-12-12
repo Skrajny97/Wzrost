@@ -1,0 +1,14 @@
+{
+  "id": "future-camp-2",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above, the same pixel art style and colours as the rest of the picture, seamless, the edge of a small futuristic base in a forest clearing: a low grey steel railing with yellow and black hazard stripes running around the steel floor, standing on green grass, dark green forest trees all around outside it, a gap in the railing at the top middle and at the bottom middle where a dirt road leads in, no high walls, no gates, no buildings",
+  "style": null,
+  "input": "art/inputs/camp-future/camp-3-empty.png",
+  "mask": "art/inputs/camp-future/ring-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}

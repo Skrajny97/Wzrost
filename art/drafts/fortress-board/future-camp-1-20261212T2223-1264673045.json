@@ -1,0 +1,14 @@
+{
+  "id": "future-camp-1",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above, the same pixel art style and colours as the rest of the picture, seamless, the steel floor of a small futuristic outpost laid in a forest clearing: green grass with a few small stones around the floor, dark green forest trees all around, a dirt road leading in at the bottom middle, no wall, no fence, no railing, no buildings",
+  "style": null,
+  "input": "art/inputs/camp-future/camp-3-empty.png",
+  "mask": "art/inputs/camp-future/ring-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
