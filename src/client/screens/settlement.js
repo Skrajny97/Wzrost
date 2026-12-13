@@ -214,10 +214,18 @@ export function mountSettlement(container, { params = {} } = {}) {
       failure = error;
     }
     if (gone) return;
-    // The Osada's own music (the author's, question 78 A), once it is open,
-    // or a place's own, as the Salon Gier's (the author's of 3.11.2026).
-    if (data) setMusicPlace(placeId ? [`settlement:${placeId}`, 'settlement'] : ['settlement']);
+    if (data) music();
     render();
+  }
+
+  // The Osada's own music (the author's, question 78 A), once it is open,
+  // or a place's own, as the Salon Gier's (the author's of 3.11.2026), and
+  // on the Sala prób's Labirynt tab the Labirynt's, as on its board (the
+  // author's of 13.12.2026: „do Labiryntu w Sali Prób”).
+  function music() {
+    const places = placeId ? [`settlement:${placeId}`, 'settlement'] : ['settlement'];
+    if (placeId === 'trial-hall' && trialHallTab === 'labyrinth' && labyrinthHere()) places.unshift('labyrinth');
+    setMusicPlace(places);
   }
 
   // What an action answers with: the Osada as it is after it.
@@ -1880,6 +1888,7 @@ export function mountSettlement(container, { params = {} } = {}) {
   function pickTrialHallTab(id) {
     trialHallTab = id;
     history.replaceState(history.state, '', id === TRIAL_HALL_TABS[0] ? `${SETTLEMENT}/trial-hall` : `${SETTLEMENT}/trial-hall/${id}`);
+    music();
     render();
   }
 

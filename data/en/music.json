@@ -33,6 +33,9 @@
     },
     "cultivation-v1": {
       "name": "Cultivation"
+    },
+    "labyrinth-v1": {
+      "name": "Labyrinth"
     }
   }
 }

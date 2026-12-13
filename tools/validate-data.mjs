@@ -860,6 +860,9 @@ function checkReferences(data) {
     'settlement',
     // The Kultywacja's screen (src/client/cultivation.js).
     'cultivation',
+    // The Labirynt Systemu: its tab in the Sala prób and its board
+    // (src/client/screens/settlement.js, the #/labirynt route in app.js).
+    'labyrinth',
     ...data.settlement.places.map((place) => `settlement:${place.id}`),
     ...data.regions.flatMap((region) => [region.id, ...region.areas.map((area) => area.id)]),
   ]);
