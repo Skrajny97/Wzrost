@@ -1,0 +1,14 @@
+{
+  "id": "material-divine",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "rolled-up bundle of radiant pale gold scaly hide tied with a shining gold band, a white feather and a golden fang tucked under the band, bright holy light and tiny white sparkles, pale gold and white colours, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02317348327891032
+  },
+  "images": 1
+}

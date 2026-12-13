@@ -1,0 +1,14 @@
+{
+  "id": "material-legendary",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "rolled-up bundle of golden orange scaly hide tied with a golden band, a fiery orange feather and an ivory fang tucked under the band, warm orange glow, orange and gold colours, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02321153711573283
+  },
+  "images": 1
+}

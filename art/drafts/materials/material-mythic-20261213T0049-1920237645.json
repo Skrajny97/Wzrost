@@ -1,0 +1,14 @@
+{
+  "id": "material-mythic",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "rolled-up bundle of crimson scaly hide with faintly glowing red runes, tied with a black and gold band, a crimson feather and a black fang tucked under the band, red glow, crimson colours, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023253524783876208
+  },
+  "images": 1
+}

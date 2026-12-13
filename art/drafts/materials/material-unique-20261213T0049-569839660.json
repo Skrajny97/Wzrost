@@ -1,0 +1,14 @@
+{
+  "id": "material-unique",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "rolled-up bundle of shimmering blue scaly hide tied with a cord with a silver clasp, a blue feather and an ivory fang tucked under the cord, faint blue glow, blue colours, single inventory item icon",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023289994736141628
+  },
+  "images": 1
+}
