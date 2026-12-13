@@ -3384,6 +3384,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Muzyka Labiryntu (#323, 13.12.2026, od 0.7.48)
+
+Autor: „Załączam plik z muzyką do dodania tak jak reszta muzyki w tle do Labiryntu w Sali Prób”.
+
+1. **Gdzie gra.** Utwór „Labirynt” (`labyrinth-v1`, miejsce `labyrinth` w `data/music.json`) gra na zakładce Labirynt w Sali prób i na planszy Labiryntu (`#/labirynt`). Na zakładce Próby, w Sali prób postaci bez Labiryntu (poniżej jego poziomu) i w reszcie Osady gra dalej muzyka Osady.
+2. **Brakujący szczegół: raporty walk.** Raport walki otwarty zaraz po walce gra, jak każdy świeży raport, utwór zwycięstwa albo porażki. Po powrocie na planszę muzyka Labiryntu gra dalej od miejsca, w którym ucichła.
+3. **Zimą** też gra ten utwór, bo zimowy zastępuje tylko ogólny i ten na karcie profesji, jak przy Kultywacji.
+4. **Plik.** Głośność jest już taka jak w pozostałych utworach (−15,9 LUFS), więc plik jest tylko zapisany tak jak inne: MP3 44,1 kHz, LAME V5 (ok. 119 kb/s), bez okładki. Ma 3 min 19 s i 3,0 MB zamiast 4,6 MB.
+5. **Kod.** Trasa planszy ma `music: 'labyrinth'` (`src/client/app.js`), a ekran Osady dokłada miejsce `labyrinth` na zakładce Labirynt, także przy zmianie zakładki (`music` w `src/client/screens/settlement.js`). `tools/validate-data.mjs` i schemat znają nowe miejsce, a angielski tytuł utworu („Labyrinth”) jest w `data/en/music.json`.
+
 ## „Walcz N razy”: kolejni rywale według szans na punkty (#322, 13.12.2026, od 0.7.47)
 
 Autor: „I na Arenie dalej słabo liczy to walcz 5 razy ogólne - powinno brać tych z którymi masz szanse duzo punktów zgarnąć” i „i normalnie te walki przeprowadzić”. Zmienia to punkt 1 decyzji „„Walcz N razy” przy rywalu” (#307), według którego kolejne walki brały rywala za podobną stawkę co pierwszy.

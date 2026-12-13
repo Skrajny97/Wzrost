@@ -2830,6 +2830,11 @@
       "id": "0.7.47",
       "title": "Wersja 0.7.47",
       "body": "- Arena: przy „Walcz N razy” każda walka po pierwszej idzie teraz z rywalem, z którym masz szansę zgarnąć najwięcej punktów oceny. Gra sprawdza Twoje szanse z każdym rywalem z listy i liczy, ile punktów da wygrana, a ile zabierze przegrana. Same walki idą jak zwykle. Tak samo na Arenie drużynowej."
+    },
+    {
+      "id": "0.7.48",
+      "title": "Wersja 0.7.48",
+      "body": "- Labirynt Systemu ma własną muzykę. Gra na zakładce Labirynt w Sali prób i na planszy Labiryntu."
     }
   ]
 }

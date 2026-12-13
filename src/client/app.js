@@ -127,7 +127,7 @@ const ROUTES = [
   { pattern: /^#\/osada(?:\/(?<place>[a-z0-9-]+)(?:\/(?<tab>[a-z]+))?)?$/, nav: 'main', tab: 'osada', part: ({ place }) => place, mount: mountSettlement },
   // The Labirynt's board over the whole page (labyrinth.js), from its
   // entrance in the Sala prób; a report opened from it comes back to it.
-  { pattern: /^#\/labirynt$/, nav: 'main', tab: 'osada', part: () => 'trial-hall', mount: mountLabyrinthBoard },
+  { pattern: /^#\/labirynt$/, nav: 'main', tab: 'osada', part: () => 'trial-hall', music: 'labyrinth', mount: mountLabyrinthBoard },
   // The Czat's address of the days it was a part of the Społeczność, in the
   // notifications sent before 0.2.40: the Czat's own screen now.
   { pattern: /^#\/spolecznosc\/czat$/, redirect: '#/czat' },

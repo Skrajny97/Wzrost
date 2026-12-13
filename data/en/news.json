@@ -2260,6 +2260,10 @@
     "0.7.47": {
       "title": "Version 0.7.47",
       "body": "- Arena: with “Fight N times”, every fight after the first now goes to the rival you stand to win the most rating points from. The game checks your chances against each rival on the list and weighs what a win would bring against what a loss would take. The fights themselves go as usual. The same goes for the Team Arena."
+    },
+    "0.7.48": {
+      "title": "Version 0.7.48",
+      "body": "- The System Labyrinth has its own music. It plays on the Labyrinth tab in the Trial Hall and on the Labyrinth's board."
     }
   }
 }
