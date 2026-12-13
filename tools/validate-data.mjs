@@ -2613,6 +2613,7 @@ function checkWinter(data) {
   const categories = new Set(decorationCategories.map((category) => category.id));
   const potions = new Set((data.professions.potions ?? []).map((potion) => potion.id));
   const cosmetics = new Map(data.cosmetics.items.map((item) => [item.id, item]));
+  const campLooks = new Set(data.cosmetics.items.filter((item) => item.kind === 'campStyle').map((item) => item.look));
   if (calendar.last < calendar.first) errors.push('winter.json: calendar.last przed calendar.first');
   if (calendar.days.length !== calendar.last - calendar.first + 1) errors.push(`winter.json: calendar.days ma ${calendar.days.length} dni, a od ${calendar.first} do ${calendar.last} jest ${calendar.last - calendar.first + 1}`);
   if (camp.month !== calendar.month || camp.first > calendar.first || camp.last < calendar.last) errors.push('winter.json: zimowy Obóz nie obejmuje dni kalendarza');
@@ -2631,6 +2632,14 @@ function checkWinter(data) {
     if (!decorationSpots[decoration.spot]) errors.push(`winter.json: ${id}: nie ma miejsca ${decoration.spot} w decorationSpots`);
     if (!categories.has(decoration.category)) errors.push(`winter.json: ${id}: nie ma kategorii ${decoration.category} w decorationCategories`);
     if (decoration.price !== undefined && !decoration.description) errors.push(`winter.json: ${id}: ozdoba na sprzedaż bez opisu`);
+    // A decoration on sale says what it is in each look of the whole camp,
+    // which draws it anew, and only in looks there are (#292).
+    for (const look of Object.keys(decoration.descriptionByLook ?? {})) {
+      if (!campLooks.has(look)) errors.push(`winter.json: ${id}: descriptionByLook.${look}: nie ma takiego wyglądu Obozu (cosmetics.json, campStyle)`);
+    }
+    if (decoration.price !== undefined) {
+      for (const look of campLooks) if (!decoration.descriptionByLook?.[look]) errors.push(`winter.json: ${id}: ozdoba na sprzedaż bez opisu w wyglądzie Obozu ${look}`);
+    }
   }
   // A look's own names of the places name places there are (#292).
   for (const [look, names] of Object.entries(decorationSpotsByLook)) {

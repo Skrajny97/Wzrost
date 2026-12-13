@@ -3408,6 +3408,7 @@ Autor, 12.12.2026: „Kolejną rzeczą do zrobienia będzie wygenerowanie więks
     - wersja 1: latarnie (1729), kwietnik (1731), ul (1733), Światowid (1735), podłaźniczka (1736), snopek (1737) i sanie (1738);
     - wersja 2: studnia (1730), strach na wróble (1732) i Kryształ Systemu (1734). Kryształ świeci o zmroku i nocą tak samo jak w wersji 1, bo jego środek jest w tym samym miejscu obrazka.
     - Zimowy wygląd Obozu daje w Obozie przyszłości światełka na sznurze i zimowe ozdoby, ale bez śniegu, bo ten Obóz nie ma zimowych obrazów. Autor przyjął 1728 bez uwag, więc zimowej posadzki nie dorysowuję.
+    - Brakujący szczegół: przy włączonym Obozie przyszłości panel „Ozdoby Obozu” pokazuje ozdoby na sprzedaż z obrazkiem z przyszłości, więc pokazuje też ich opis z przyszłości (`descriptionByLook` w `data/winter.json`, po polsku i po angielsku), np. ul to „Biała kapsuła na nóżkach, z okienkami pełnymi miodu. Wokół niej latają pszczoły.”. Każda ozdoba na sprzedaż musi mieć opis w każdym wyglądzie całego Obozu (`tools/validate-data.mjs`).
 
 ## Skrzynia konta: włóż wszystko i zaznaczone (12.12.2026, od 0.7.34)
 

@@ -217,6 +217,14 @@
           "description": {
             "type": "string",
             "minLength": 1
+          },
+          "descriptionByLook": {
+            "description": "Opis ozdoby w wyglądzie całego Obozu, który rysuje ją od nowa (#292): wygląd (look z cosmetics.json) i opis. Bez opisu w wyglądzie zostaje description.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       }

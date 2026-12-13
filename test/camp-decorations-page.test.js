@@ -148,6 +148,22 @@ describe('„Ozdoby Obozu”', () => {
     assert.equal(spots().Studnia, 'Miejsce: Przy ścieżce do Kopalni');
   });
 
+  test('in the camp of the future a decoration on sale says what it is in that look', () => {
+    const descriptions = () =>
+      Object.fromEntries(
+        rowsOf(campDecorationsPart()).map((row) => [
+          row.find((node) => node.classList.contains('camp-decor-name'))[0].textContent,
+          row.find((node) => node.classList.contains('camp-decor-from'))[0]?.textContent,
+        ]),
+      );
+    state.character = { id: 1, name: 'Próbna', systemPoints: 0, campStyle: 'future', campDecorations: [] };
+    const future = descriptions();
+    assert.equal(future.Ul, 'Biała kapsuła na nóżkach, z okienkami pełnymi miodu. Wokół niej latają pszczoły.');
+    assert.equal(future.Studnia, 'Okrągły stalowy basen ze świecącą wodą, pod szklanym daszkiem, z pompą zamiast korby.');
+    state.character = { ...state.character, campStyle: null };
+    assert.equal(descriptions().Ul, 'Słomiany ul na drewnianej podstawie, przy płocie.');
+  });
+
   test('a chip shows its category; "Kup" asks first, then buys', async () => {
     state.character = { id: 1, name: 'Próbna', systemPoints: 150, campDecorations: [] };
     const part = campDecorationsPart();

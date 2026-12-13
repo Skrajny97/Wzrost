@@ -13,31 +13,38 @@
     },
     "decor-lanterns": {
       "name": "Lanterns",
-      "description": "Two iron lanterns on posts, one on each side of the road from the Campfire. At dusk and at night they shine with a warm light."
+      "description": "Two iron lanterns on posts, one on each side of the road from the Campfire. At dusk and at night they shine with a warm light.",
+      "descriptionByLook": { "future": "Two steel lanterns with a strip of blue light, one on each side of the road from the Campfire. They shine at dusk and at night." }
     },
     "decor-well": {
       "name": "Well",
-      "description": "A stone well with a wooden roof and a bucket on a crank."
+      "description": "A stone well with a wooden roof and a bucket on a crank.",
+      "descriptionByLook": { "future": "A round steel pool of glowing water under a glass roof, with a pump instead of a crank." }
     },
     "decor-flowerbed": {
       "name": "Flowerbed",
-      "description": "Poppies, cornflowers and chamomile in a ring of stones."
+      "description": "Poppies, cornflowers and chamomile in a ring of stones.",
+      "descriptionByLook": { "future": "Poppies, cornflowers and chamomile in a round steel planter with a strip of light." }
     },
     "decor-scarecrow": {
       "name": "Scarecrow",
-      "description": "A straw scarecrow in a hat and a patched coat keeps watch over the Camp."
+      "description": "A straw scarecrow in a hat and a patched coat keeps watch over the Camp.",
+      "descriptionByLook": { "future": "A robot on a steel post, in a straw hat and a patched coat. It keeps watch over the Camp with one blue eye." }
     },
     "decor-beehive": {
       "name": "Beehive",
-      "description": "A straw beehive on a wooden stand, by the fence."
+      "description": "A straw beehive on a wooden stand, by the fence.",
+      "descriptionByLook": { "future": "A white pod on legs with windows full of honey. Bees fly around it." }
     },
     "decor-crystal": {
       "name": "System Crystal",
-      "description": "A blue crystal floats above a stone with runes and glows in the dark."
+      "description": "A blue crystal floats above a stone with runes and glows in the dark.",
+      "descriptionByLook": { "future": "A slender blue crystal floats above a steel base in a ring of light and glows in the dark." }
     },
     "decor-idol": {
       "name": "Svetovid",
-      "description": "A carved pillar with four faces looking to the four corners of the world."
+      "description": "A carved pillar with four faces looking to the four corners of the world.",
+      "descriptionByLook": { "future": "A steel pillar with blue cracks, topped with four glowing screens that look to the four corners of the world." }
     }
   },
   "decorationSpots": {

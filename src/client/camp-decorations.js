@@ -123,8 +123,12 @@ function decorationRow(decoration, character, winter, words) {
   const on = own?.on ?? false;
   const nameId = `camp-decor-${decoration.id}`;
   const spot = spotName(winter, decoration.spot, character);
-  // The picture as the board draws it, in the look of the whole camp worn.
-  const src = decorationArt(decoration.art, character.campStyle ?? null);
+  // The picture as the board draws it, in the look of the whole camp worn,
+  // and what it is in that look when the look draws it anew
+  // (data/winter.json descriptionByLook, #292).
+  const look = character.campStyle ?? null;
+  const src = decorationArt(decoration.art, look);
+  const description = (look && decoration.descriptionByLook?.[look]) || decoration.description;
   return h(
     'li',
     { class: `camp-decor-item${own && !on ? ' camp-decor-item--off' : ''}${own ? '' : ' camp-decor-item--sale'}` },
@@ -138,7 +142,7 @@ function decorationRow(decoration, character, winter, words) {
         ? h('span', { class: 'camp-decor-from', text: t(words.decorFrom, { day: own.day }) })
         : decoration.from
           ? h('span', { class: 'camp-decor-from', text: decoration.from })
-          : decoration.description && h('span', { class: 'camp-decor-from', text: decoration.description }),
+          : description && h('span', { class: 'camp-decor-from', text: description }),
       !own && h('span', { class: 'shop-price camp-decor-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(decoration.price)),
     ),
     own ? decorationSwitch(decoration, on, nameId) : buyButton(decoration, character, words),
