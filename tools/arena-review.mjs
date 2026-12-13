@@ -790,23 +790,19 @@ const swapsNow = swapTable(classOrder);
 printSwaps(swapsNow, classOrder);
 console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(swapsNow), 1)} (etapy z co najmniej 3 postaciami)`);
 
-// --- Part 5b: rules of the duels that move whole kinds of forms ---
+// --- Part 5b: the Kleryk made stronger ---
 
-// The forms of a stage drift apart by their kind (part 5, 12.12.2026):
-// those whose summons strike and take the rival's blows (the Arkanista's
-// and the Truciciel's lines) high, the healing Kleryk's and the shield's
-// (Bastion, Kolos) low. With duel multipliers of single forms ruled out
-// (1271 B), each kind is moved by a rule of the duels, for all of its
-// forms at once and only in the duels (the Arena, the Team Arena and the
-// guild wars, duelRules in pvp-arena.js): a Kleryk form's Samotność,
-// Leczenie razi and Ciosy leczą in part (duel.solo; combat.js keeps them
-// off against players), the heals fading later (healFade.from), a higher
-// cap of a reflection (reflectCap: the Bastion's guard throws back 160–240%
-// of a blow and the Kolos' 300–340%, both cut to the cap) and the summons'
-// HP and blows (duel.summonHp, duel.summonPower). Each on the pairs of
-// part 2 (the forms it moved, the classes, the duels the judge ended and
-// their length) and on the forms swapped on the same characters (part 5),
-// with how far the forms of a stage are from its middle.
+// The rules of the duels measured here on 12.12.2026 (a Kleryk form's
+// Samotność, Leczenie razi and Ciosy leczą in part, the heals fading later,
+// a higher cap of a reflection, the summons' HP and blows) went into the
+// game in 0.7.32 (1709–1711; the workflow's run 49017719580): the Kleryk's
+// part in them moved the class by less than a point. Since then (#327, the
+// author, 13.12.2026: „Wzmocnijmy lekko Kleryka na Arenie”) the Kleryk made
+// stronger by its own skills, as the forms were in 0.6.91 and 0.7.27, and by
+// its blow: each variant a change of a copy of the game's data, on the pairs
+// of part 2 (the classes, the Kleryk by its level and its forms, the duels
+// the judge ended and their length) and on the Kleryk's forms swapped on the
+// same characters (part 5).
 const classShares = (perClassBand) =>
   classOrder
     .map((classId) => {
@@ -821,89 +817,69 @@ const classShares = (perClassBand) =>
     })
     .join(', ');
 const judgeLine = (result) => `sędzia kończy ${pct(result.totals.judged, result.totals.duels)} walk, ruchów średnio ${fixed(result.totals.moves / result.totals.duels, 1)}`;
-const RULES = [
-  ['Samotność, Leczenie razi i Ciosy leczą Kleryka w 25% także w pojedynkach', (duel) => (duel.solo = 0.25), ['cleric']],
-  ['to samo w 35%', (duel) => (duel.solo = 0.35), ['cleric']],
-  ['to samo w 50%', (duel) => (duel.solo = 0.5), ['cleric']],
-  ['leczenie słabnie od 30. ruchu (dziś od 20.)', (duel) => (duel.healFade = { ...duel.healFade, from: 30 }), ['cleric', 'warrior']],
-  ['leczenie słabnie od 40. ruchu', (duel) => (duel.healFade = { ...duel.healFade, from: 40 }), ['cleric', 'warrior']],
-  ['leczenie słabnie od 60. ruchu', (duel) => (duel.healFade = { ...duel.healFade, from: 60 }), ['cleric', 'warrior']],
-  ['odbicie oddaje najwyżej 75% ciosu (dziś 50%)', (duel) => (duel.reflectCap = 0.75), ['warrior']],
-  ['odbicie oddaje najwyżej cały cios', (duel) => (duel.reflectCap = 1), ['warrior']],
-  ['przywołańce w pojedynkach z połową HP', (duel) => (duel.summonHp = 0.5), ['mage', 'shadow']],
-  ['przywołańce w pojedynkach z 70% siły ciosów i trucizny', (duel) => (duel.summonPower = 0.7), ['mage', 'shadow']],
-  [
-    'przywołańce w pojedynkach z połową HP i 80% siły',
-    (duel) => {
-      duel.summonHp = 0.5;
-      duel.summonPower = 0.8;
-    },
-    ['mage', 'shadow'],
-  ],
-  [
-    'razem: Kleryk w 35%, przywołańce z połową HP, odbicie najwyżej 75%',
-    (duel) => {
-      duel.solo = 0.35;
-      duel.summonHp = 0.5;
-      duel.reflectCap = 0.75;
-    },
-    classOrder,
-  ],
-  [
-    'razem: Kleryk w 35%, przywołańce z połową HP, odbicie najwyżej 75%, leczenie słabnie od 40. ruchu',
-    (duel) => {
-      duel.solo = 0.35;
-      duel.summonHp = 0.5;
-      duel.reflectCap = 0.75;
-      duel.healFade = { ...duel.healFade, from: 40 };
-    },
-    classOrder,
-  ],
-  // The variants the review's page recommends, all at once, and the stronger
-  // ones beside them (#284): whether they pull against each other.
-  [
-    'polecane razem: Kleryk w 25%, przywołańce z 70% siły, odbicie najwyżej 75%',
-    (duel) => {
-      duel.solo = 0.25;
-      duel.summonPower = 0.7;
-      duel.reflectCap = 0.75;
-    },
-    classOrder,
-  ],
-  [
-    'mocniejsze razem: Kleryk w 50%, przywołańce z połową HP i 80% siły, odbicie najwyżej cały cios',
-    (duel) => {
-      duel.solo = 0.5;
-      duel.summonHp = 0.5;
-      duel.summonPower = 0.8;
-      duel.reflectCap = 1;
-    },
-    classOrder,
-  ],
+const clericBands = (result) =>
+  LEVEL_BANDS.map((_, band) => [band, result.perClassBand.get(`cleric@${band}`)])
+    .filter(([, one]) => one?.n)
+    .map(([band, one]) => `${bandName(band)} ${pct(one.score, one.n)} (${one.n})`)
+    .join(', ') || '-';
+// The numbers of the Kleryk's skills, its class's (the paths, before an
+// evolution) and its forms' own: those of its blows and spells, as a form's
+// multiplier grows them (poweredParams in src/engine/combatant.js), and the
+// choir's bonus to its side's damage, and those of its healing.
+const CLERIC_DAMAGE = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'chorus'];
+const CLERIC_HEALING = ['heal', 'hot', 'partyHeal'];
+const clericSkills = (data) => {
+  const own = new Set(data.evolutions.evolutions.filter((form) => form.classId === 'cleric').flatMap((form) => form.skills));
+  return [...data.skills.filter((skill) => skill.classId === 'cleric'), ...data.evolutions.skills.filter((skill) => own.has(skill.id))];
+};
+const times = (value, factor) => (Array.isArray(value) ? value.map((one) => one * factor) : typeof value === 'number' ? value * factor : value);
+const clericSkillsTimes = (factor, keys) => (data) => {
+  for (const skill of clericSkills(data)) {
+    for (const key of keys) if (skill.params && key in skill.params) skill.params[key] = times(skill.params[key], factor);
+  }
+};
+// The main stat's part of the Kleryk's blow base (classes.json statDamage).
+const clericStatTimes = (factor) => (data) => {
+  const cleric = data.classes.find((one) => one.id === 'cleric');
+  cleric.statDamage = cleric.statDamage.map(([level, value]) => [level, value * factor]);
+};
+const KLERYK = [
+  ['umiejętności Kleryka ×1,05 (obrażenia i leczenie)', clericSkillsTimes(1.05, [...CLERIC_DAMAGE, ...CLERIC_HEALING])],
+  ['umiejętności Kleryka ×1,1 (obrażenia i leczenie)', clericSkillsTimes(1.1, [...CLERIC_DAMAGE, ...CLERIC_HEALING])],
+  ['umiejętności Kleryka ×1,15 (obrażenia i leczenie)', clericSkillsTimes(1.15, [...CLERIC_DAMAGE, ...CLERIC_HEALING])],
+  ['umiejętności Kleryka ×1,1, same obrażenia', clericSkillsTimes(1.1, CLERIC_DAMAGE)],
+  ['umiejętności Kleryka ×1,1, samo leczenie', clericSkillsTimes(1.1, CLERIC_HEALING)],
+  ['część ciosu Kleryka ze statystyki ×1,1', clericStatTimes(1.1)],
+  ['część ciosu Kleryka ze statystyki ×1,1 i umiejętności ×1,05', (data) => {
+    clericStatTimes(1.1)(data);
+    clericSkillsTimes(1.05, [...CLERIC_DAMAGE, ...CLERIC_HEALING])(data);
+  }],
 ];
-console.log(`\n=== 5b. Zasady pojedynków dla całych rodzajów form (${seconds()} od startu) ===`);
+console.log(`\n=== 5b. Kleryk mocniejszy (${seconds()} od startu) ===`);
 console.log(`  dziś: ${spread(now.perForm)}; klasy: ${classShares(now.perClassBand)}; ${judgeLine(now)}`);
-for (const [name, change, swapClasses] of RULES) {
+console.log(`  Kleryk według poziomu dziś: ${clericBands(now)}`);
+const clericSwapsNow = new Map([...swapsNow].filter(([key]) => key.startsWith('cleric|')));
+for (const [name, change] of KLERYK) {
   if (performance.now() - STARTED > BUDGET_MS) {
     console.log(`\n--- ${name}: pominięte (czas) ---`);
     continue;
   }
   const data = structuredClone(raw);
-  change(data.settlement.arena.duel);
+  change(data);
   const variant = engine.buildContent(data);
   const result = round(variant);
-  const swaps = swapTable(swapClasses, variant);
-  const before = new Map([...swapsNow].filter(([key]) => swapClasses.includes(key.split('|')[0])));
+  const swaps = swapTable(['cleric'], variant);
   console.log(`\n--- ${name}: ${spread(result.perForm)}; klasy: ${classShares(result.perClassBand)}; ${judgeLine(result)} (${seconds()} od startu) ---`);
-  console.log(`  formy etapu średnio od środka etapu (te klasy): ${pct(stageSpread(swaps), 1)}, dziś ${pct(stageSpread(before), 1)}`);
+  console.log(`  Kleryk według poziomu: ${clericBands(result)}`);
+  console.log(`  formy etapu średnio od środka etapu (Kleryk): ${pct(stageSpread(swaps), 1)}, dziś ${pct(stageSpread(clericSwapsNow), 1)}`);
   for (const [key, one] of formLine(result.perForm, 16)) {
     const was = now.perForm.get(key);
-    if (Math.abs(one.score / one.n - was.score / was.n) < 0.01) continue;
+    if (!key.startsWith('cleric|') && Math.abs(one.score / one.n - was.score / was.n) < 0.01) continue;
     const judgedNow = now.judged.get(key);
     const judgedThen = result.judged.get(key);
     console.log(`  ${nameOfKey(key)}: ${pct(one.score, one.n)} (dziś ${pct(was.score, was.n)}); sędzia ${pct(judgedThen.score, judgedThen.n)} (dziś ${pct(judgedNow.score, judgedNow.n)})`);
   }
-  printSwaps(swaps, swapClasses);
+  printSwaps(swaps, ['cleric']);
 }
 
 // --- Part 6: ways of drawing the rivals ---

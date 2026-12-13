@@ -49,6 +49,11 @@
 // magowie to jedne z silniejszych form”): the game, where the skills of the
 // nine magic forms that 0.7.26 made stronger only to fit the model of the
 // duel tests are taken back, beside the game as it was in 0.7.27.
+// Since 0.7.50 (#327, the author, 13.12.2026: „Wzmocnijmy lekko Kleryka
+// na Arenie”): the game beside the Kleryk's own skills made stronger (their
+// blows' and spells' numbers and their healing's, the class's paths and its
+// forms' own), in the pairs of the duels since 0.7.32 (rivals of a similar
+// level, 1706 A) and against the pool the game draws the rivals from now.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -96,29 +101,28 @@ const classOrder = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
 const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${className[classId] ?? classId})` : `${className[classId] ?? classId}, bez ewolucji`);
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
-// The variants: each a change of a copy of the game's data. „jak w 0.7.27”
-// gives back the own skills of the nine magic forms that 0.7.26 made
-// stronger only to fit the model of the duel tests and 0.7.28 took back
-// (DECISIONS.md, „Cofnięte wzmocnienia form magicznych z 0.7.26”): their
-// numbers of 0.7.27, Dotyk śmierci's and Lodowa nawałnica's with the ×0.9
-// that 0.7.27 gave their forms.
-const AS_IN_0727 = {
-  'meteor-shower': { power: [1.905, 2.963], single: [2.75, 4.124] },
-  cataclysm: { power: [2.544, 3.522], single: [3.374, 4.639] },
-  elemental: { power: [6.429, 12.31] },
-  'ice-storm': { power: [1.508, 2.127], single: [2.745, 3.715] },
-  'ice-eternity': { power: [6.352, 12.17] },
-  'world-genesis': { power: [3.946, 8.67], single: [4.822, 10.6] },
-  'great-frost': { power: [7.549, 16.62] },
-  'death-touch': { power: [1.27, 1.814], dotPower: [0.2267, 0.3174] },
-  pestilence: { power: [1.121, 2.467], dotPower: [0.2803, 0.6167] },
-};
-const asIn0727 = (data) => {
-  for (const skill of data.evolutions.skills) if (AS_IN_0727[skill.id]) skill.params = { ...skill.params, ...AS_IN_0727[skill.id] };
+// The variants: each a change of a copy of the game's data. The Kleryk's
+// skills, its class's (the paths, before an evolution) and its forms' own:
+// the numbers of their blows and spells, as a form's multiplier grows them
+// (poweredParams in src/engine/combatant.js), the choir's bonus to its
+// side's damage, and those of their healing, times the factor.
+const CLERIC_KEYS = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'chorus', 'heal', 'hot', 'partyHeal'];
+const clericSkillsTimes = (factor) => (data) => {
+  const own = new Set(data.evolutions.evolutions.filter((form) => form.classId === 'cleric').flatMap((form) => form.skills));
+  const skills = [...data.skills.filter((skill) => skill.classId === 'cleric'), ...data.evolutions.skills.filter((skill) => own.has(skill.id))];
+  for (const skill of skills) {
+    for (const key of CLERIC_KEYS) {
+      const value = skill.params?.[key];
+      if (Array.isArray(value)) skill.params[key] = value.map((one) => one * factor);
+      else if (typeof value === 'number') skill.params[key] = value * factor;
+    }
+  }
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['jak w 0.7.27', asIn0727],
+  ['umiejętności Kleryka ×1,05', clericSkillsTimes(1.05)],
+  ['umiejętności Kleryka ×1,1', clericSkillsTimes(1.1)],
+  ['umiejętności Kleryka ×1,15', clericSkillsTimes(1.15)],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
@@ -187,26 +191,37 @@ const wearing = [...fighters.values()].filter((fighter) => fighter.equipped.leng
 console.log(`\n=== Pojedynki od nowa: ${fighters.size} postaci Areny (${wearing} w czymś), takich jak teraz ===`);
 if (fighters.size === 0) process.exit(0);
 
-// The pairs: those of the duels since 0.6.74, and each character against
-// the 12 nearest by Arena Points of other accounts.
-const SINCE = '2026-12-09T10:34:37Z';
+// The pairs: those of the duels since 0.7.32 (rivals of a similar level,
+// 1706 A), and each character against the pool the game draws its rivals
+// from (rivalCandidates in src/server/pvp-arena.js): the 12 nearest by
+// Arena Points of other accounts among those whose level differs by at most
+// the larger of rivals.levelMin levels and rivals.levelShare of the higher
+// one, filled with the nearest by level when there are fewer.
+const SINCE = '2026-12-12T19:02:55Z';
 const fought = (await sql('SELECT attacker_id AS a, defender_id AS d FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL', [Date.parse(SINCE)])).filter(
   (pair) => fighters.has(pair.a) && fighters.has(pair.d),
 );
-const POOL = content.settlement.arena.rivals.pool;
+const { pool: POOL, levelShare, levelMin } = content.settlement.arena.rivals;
 const nearest = [];
 for (const [id, fighter] of fighters) {
+  const level = fighter.character.level;
+  const near = (one) => Math.abs(one.character.level - level) <= Math.max(levelMin, levelShare * Math.max(one.character.level, level));
   const rivals = [...fighters]
     .filter(([other, one]) => other !== id && one.user !== fighter.user)
-    .sort(([a, one], [b, two]) => Math.abs(one.rating - fighter.rating) - Math.abs(two.rating - fighter.rating) || a - b)
+    .sort(
+      ([a, one], [b, two]) =>
+        (near(one) ? 0 : Math.abs(one.character.level - level)) - (near(two) ? 0 : Math.abs(two.character.level - level)) ||
+        Math.abs(one.rating - fighter.rating) - Math.abs(two.rating - fighter.rating) ||
+        a - b,
+    )
     .slice(0, POOL);
   for (const [other] of rivals) nearest.push({ a: id, d: other });
 }
 const SETS = [
-  ['pary z pojedynków od 0.6.74', fought, 6],
-  [`każdy z ${POOL} najbliższymi w Punktach Areny`, nearest, 2],
+  ['pary z pojedynków od 0.7.32', fought, 6],
+  [`każdy ze swoją pulą rywali (${POOL})`, nearest, 2],
 ];
-console.log(`${fought.length} par z pojedynków od 0.6.74 (po 6 walk) i ${nearest.length} par z najbliższymi w Punktach Areny (po 2 walki)`);
+console.log(`${fought.length} par z pojedynków od 0.7.32 (po 6 walk) i ${nearest.length} par z pul rywali (po 2 walki)`);
 
 const formKey = (character) => `${character.classId}|${character.evolution ?? ''}`;
 const bucketOf = (share) => (share < 0.3 ? 'poniżej 30%' : share < 0.5 ? '30–50%' : share < 0.7 ? '50–70%' : '70% i więcej');
@@ -321,6 +336,9 @@ for (const variant of VARIANTS) {
     console.log(`  Łucznik przeciw: ${classOrder.map((id) => `${className[id]} ${share(`archer>${id}`)}`).join(', ')}`);
     const forms = [...tally].filter(([key, one]) => key.startsWith('archer|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
     console.log(`  formy Łucznika: ${forms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
+    console.log(`  Kleryk przeciw: ${classOrder.map((id) => `${className[id]} ${share(`cleric>${id}`)}`).join(', ')}`);
+    const clericForms = [...tally].filter(([key, one]) => key.startsWith('cleric|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
+    console.log(`  formy Kleryka: ${clericForms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
     const bands = (id) =>
       BANDS.map((_, band) => [band, tally.get(`${id}@${band}`)])
         .filter(([, one]) => one?.n)
