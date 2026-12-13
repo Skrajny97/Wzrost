@@ -684,24 +684,28 @@ const DECORATION_LOOKS = {
   // rozmieszczenie ozdób w nim”): its floor of steel leaves free the square
   // before the reactor, the two yards by the road below the branch to the
   // Magazyn and the Kopalnia, the floor above the reactor, the corner left
-  // of the Stół rozbiórki and the strip along the south wall right of the
-  // road. The lanterns light the square on both sides of the road; the
-  // string hangs on two steel poles over the road below the branch, every
-  // part of it above TALL_CUT, so that it keeps its height on the taller
-  // boards; the snopek stands above the reactor, right of the road; and the
-  // flower bed, the sleigh or the Światowid, and the well or the System's
-  // crystal stand in a row along the south wall. In the Warownia that wall
-  // runs past the Kapliczka, so the second and the third go up into the
-  // Osada's band, on both sides of the road.
+  // of the Stół rozbiórki, the strip along the south wall right of the road
+  // and, along the north wall, the floor between the Tartak and the Kowadło
+  // and between the Kowadło and the Kamieniołom. The lanterns light the
+  // square on both sides of the road; the string hangs on two steel poles
+  // over the road below the branch, every part of it above TALL_CUT, so
+  // that it keeps its height on the taller boards; the snopek stands above
+  // the reactor, right of the road; the flower bed stands by the south
+  // wall, right of the road; and, where the author marked them on the board
+  // (13.12.2026: „trzeba zmienić miejsce tak jak zaznaczyłem”), the well or
+  // the System's crystal stands by the north wall between the Tartak and
+  // the Kowadło, and the sleigh or the Światowid between the Kowadło and
+  // the Kamieniołom: above TALL_CUT, so in the same place on every board,
+  // the Osada's and the Warownia's too.
   future: {
     spots: {
       'fire-string': { at: 0.2, size: 26 },
       'fire-side': { x: 200, y: 199, size: 26 },
       road: { pair: [160, 202], y: 311, size: 26 },
       west: { x: 214, y: 462, size: 28 },
-      east: { x: 302, y: 462, size: 28, fortress: { x: 159, y: 405 } },
+      east: { x: 148, y: 102, size: 28 },
       fence: { x: 54, y: 412, size: 30 },
-      right: { x: 258, y: 463, size: 30, fortress: { x: 207, y: 405 } },
+      right: { x: 228, y: 105, size: 26 },
     },
     poles: { left: 150, right: 212, top: 334, sag: 344, ground: 368 },
     pole: { color: '#a7b2c4', width: 2, edge: '#2f3644', cap: '#6fe3ff' },

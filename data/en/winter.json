@@ -60,13 +60,9 @@
     "future": {
       "fire-string": "On the string over the road",
       "west": "By the wall, right beside the road",
-      "east": "By the wall, in the right corner",
+      "east": "By the wall, between the Sawmill and the Anvil",
       "fence": "To the left of the Salvage Table",
-      "right": "By the wall, to the right of the road"
-    },
-    "future-fortress": {
-      "east": "In the Settlement, to the left of the road",
-      "right": "In the Settlement, to the right of the road"
+      "right": "By the wall, between the Anvil and the Quarry"
     }
   },
   "decorationCategories": {

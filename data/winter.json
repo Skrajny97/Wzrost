@@ -68,13 +68,9 @@
     "future": {
       "fire-string": "Na sznurze nad drogą",
       "west": "Przy murze, tuż przy drodze",
-      "east": "Przy murze, w prawym rogu",
+      "east": "Przy murze, między Tartakiem a Kowadłem",
       "fence": "Na lewo od Stołu rozbiórki",
-      "right": "Przy murze, na prawo od drogi"
-    },
-    "future-fortress": {
-      "east": "W Osadzie, na lewo od drogi",
-      "right": "W Osadzie, na prawo od drogi"
+      "right": "Przy murze, między Kowadłem a Kamieniołomem"
     }
   },
   "decorationCategories": [
