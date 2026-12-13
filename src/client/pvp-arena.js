@@ -12,7 +12,8 @@
 // under their title with the count of the new ones, each with "Obejrzyj
 // walkę" while its log is kept (875), played from the defender's side; the
 // three rivals, each with its bust, class, level and rating, what a win or
-// a loss with it would bring and "Walcz", a tap on its name opening the
+// a loss with it would bring, "Walcz" and, while two fights or more are
+// left today, „Walcz {count} razy” (#307), a tap on its name opening the
 // character's card (profile.js), and under them "Losuj innych" with the
 // draws left today (874). "Tabela tygodnia": the rewards waiting
 // for "Odbierz", this week's table of the character's league (1707 B: its
@@ -62,6 +63,15 @@ export const say = (text, values = {}) =>
 
 // A rating's move with its sign: "+16", "−9", "0".
 export const signed = (change) => (change > 0 ? `+${formatNumber(change)}` : change < 0 ? `−${formatNumber(-change)}` : '0');
+
+// The rival each fight after the first of „Walcz {count} razy” takes
+// (#307), of those offered after the fight before: the one a win against
+// brings the nearest number of points to `win`, what a win against the
+// rival of the first fight brought; among those, the one of the lowest
+// level, then of the lowest rating, then the first on the list. Also the
+// Arena drużynowa's (team-arena.js).
+export const nearestRival = (rivals, win) =>
+  [...rivals].sort((a, b) => Math.abs(a.stakes.win - win) - Math.abs(b.stakes.win - win) || a.level - b.level || a.rating - b.rating)[0] ?? null;
 
 // The words of a defence by its result, from the defender's side.
 const DEFENCE_TEXTS = { win: 'defenceWin', loss: 'defenceLoss', draw: 'defenceDraw' };
@@ -496,10 +506,26 @@ export function mountPvpArena(holder, place = null) {
   }
 
   // A rival: its bust, its name (its card at a tap), class, level and
-  // rating, what a win and a loss would bring, and "Walcz".
+  // rating, what a win and a loss would bring, and "Walcz"; while two
+  // fights or more are left today, „Walcz {count} razy” beside it (#307),
+  // as the Karty's „Szybka partia” beside "Graj".
   function rivalCard(rival) {
     const { texts, fights } = view;
     const shut = fights.left === 0;
+    const fight = h('button', {
+      type: 'button',
+      class: 'button button--world pvp-arena-fight',
+      disabled: shut,
+      'aria-label': `${texts.fight}: ${rival.name}`,
+      onClick: (event) =>
+        withButton(event.currentTarget, () =>
+          orAgain(async () => {
+            const answer = await call('POST', '/api/settlement/arena/fight', { rivalId: rival.id });
+            fresh = true;
+            apply(answer);
+          }),
+        ),
+    }, icon('swords', { size: 18 }), h('span', { text: texts.fight }));
     return h(
       'li',
       { class: 'card pvp-arena-rival' },
@@ -511,21 +537,21 @@ export function mountPvpArena(holder, place = null) {
         h('p', { class: 'pvp-arena-rival-line', text: say(texts.rival, { className: rival.className, level: rival.level, rating: rival.rating }) }),
         h('p', { class: 'muted pvp-arena-stake', text: say(texts.stake, { win: rival.stakes.win, loss: Math.abs(rival.stakes.loss) }) }),
       ),
-      h('button', {
-        type: 'button',
-        class: 'button button--world pvp-arena-fight',
-        disabled: shut,
-        'aria-label': `${texts.fight}: ${rival.name}`,
-        onClick: (event) =>
-          withButton(event.currentTarget, () =>
-            orAgain(async () => {
-              const answer = await call('POST', '/api/settlement/arena/fight', { rivalId: rival.id });
-              fresh = true;
-              apply(answer);
-            }),
-          ),
-      }, icon('swords', { size: 18 }), h('span', { text: texts.fight })),
+      fights.left >= 2 ? h('div', { class: 'pvp-arena-actions' }, fight, seriesButton(rival)) : fight,
     );
+  }
+
+  // „Walcz {count} razy” on a rival's card (#307): the fights left today,
+  // the first against that rival.
+  function seriesButton(rival) {
+    const label = t('Walcz {count} razy', { count: view.fights.left });
+    return h('button', {
+      type: 'button',
+      class: 'button button--system pvp-arena-fight',
+      'aria-label': `${label}: ${rival.name}`,
+      text: label,
+      onClick: (event) => withButton(event.currentTarget, () => fightMany(rival)),
+    });
   }
 
   // "Losuj innych" (874; players in the chat, and the author: „losowanie
@@ -563,27 +589,27 @@ export function mountPvpArena(holder, place = null) {
       'section',
       { class: 'stack pvp-arena-rivals', 'aria-labelledby': 'pvp-arena-rivals-title', 'data-guide': 'arena-rivals' },
       h('h2', { class: 'pvp-arena-heading', id: 'pvp-arena-rivals-title' }, icon('swords', { size: 18, className: 'pvp-arena-ornament' }), h('span', { text: texts.rivals }), icon('swords', { size: 18, className: 'pvp-arena-ornament' })),
-      view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), bulkPart(), rerollPart()],
+      view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), seriesNote(), rerollPart()],
     );
   }
 
-  // The rival a fight of „Walcz {count} razy” takes: of those offered then,
-  // the one of the lowest level, the easiest to beat; among those, of the
-  // lowest rating, then the first on the list.
-  const easiest = (rivals) => [...rivals].sort((a, b) => a.level - b.level || a.rating - b.rating)[0] ?? null;
-
-  // „Walcz {count} razy” (1491 B): the fights left today one after another,
-  // each against the rival easiest() picks of those offered after the fight
-  // before, as so many taps on "Walcz" would; their playbacks never open by
-  // themselves, and one sheet sums them up (bulk.js): each fight with its
-  // result, the rating's move and „Obejrzyj walkę”, then the rating before
-  // and after them all.
-  async function fightMany() {
+  // „Walcz {count} razy” (1491 B; on each rival's card since #307, a
+  // player's report forwarded by the author, 13.12.2026: the rival chosen
+  // was worth 23 points, and the button under the list fought four times
+  // the one of the lowest level, worth 4): the fights left today one after
+  // another, the first against `first`, the rival whose card it is, each
+  // next against the rival nearestRival picks of those offered after the
+  // fight before, as so many taps on "Walcz" would; their playbacks never
+  // open by themselves, and one sheet sums them up (bulk.js): each fight
+  // with its result, the rating's move and „Obejrzyj walkę”, then the
+  // rating before and after them all.
+  async function fightMany(first) {
     const { texts } = view;
+    const win = first.stakes.win;
     let current = view;
     let answer = null;
-    const { done, error } = await repeated(view.fights.left, async () => {
-      const rival = current.fights.left > 0 ? easiest(current.rivals) : null;
+    const { done, error } = await repeated(view.fights.left, async (index) => {
+      const rival = current.fights.left > 0 ? (index === 0 ? first : nearestRival(current.rivals, win)) : null;
       if (!rival) return null;
       answer = await call('POST', '/api/settlement/arena/fight', { rivalId: rival.id });
       current = answer.arena;
@@ -614,21 +640,15 @@ export function mountPvpArena(holder, place = null) {
     });
   }
 
-  // „Walcz {count} razy” under the rivals while two fights or more are left
-  // today, with a line on how it picks the rivals.
-  function bulkPart() {
+  // Under the rivals while two fights or more are left today, a line on
+  // how „Walcz {count} razy” picks the rivals (#307).
+  function seriesNote() {
     const { fights } = view;
     if (fights.left < 2) return null;
     return h(
       'div',
       { class: 'pvp-arena-bulk' },
-      h(
-        'button',
-        { type: 'button', class: 'button button--system pvp-arena-bulk-button', 'data-guide': 'arena-bulk', onClick: (event) => withButton(event.currentTarget, fightMany) },
-        icon('swords', { size: 18 }),
-        h('span', { text: t('Walcz {count} razy', { count: fights.left }) }),
-      ),
-      h('p', { class: 'muted pvp-arena-bulk-note', text: t('Za każdym razem gra wybierze rywala o najniższym poziomie.') }),
+      h('p', { class: 'muted pvp-arena-bulk-note', text: t('„Walcz {count} razy” przy rywalu: pierwsza walka z nim, a każda następna z rywalem za podobną liczbę punktów oceny.', { count: fights.left }) }),
     );
   }
 

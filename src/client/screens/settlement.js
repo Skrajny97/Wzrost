@@ -525,13 +525,11 @@ export function mountSettlement(container, { params = {} } = {}) {
   // ingameowy"): the item, then its affix with what it takes, then what
   // the affix became, or the affixes she drew to keep one of.
   // The zaklęcie żywiołu in a sheet (part III, question 101 A): a weapon or
-  // a body armour, then its element, each with what it gives and costs.
+  // a body armour, then its element, each with what it gives and costs:
+  // gold and parts of the item's rarity (#308; up to 0.7.36 the element's
+  // material, or parts chosen above the elements in its place).
   function imbueSheet() {
     const body = h('div', { class: 'settlement-reforge' });
-    // What pays (17.11.2026): the element's material, as before, or parts
-    // in its place (data.imbue.parts), chosen above the elements.
-    const payable = data.imbue.parts ?? [];
-    let pay = 'material';
     const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     openSheet(h('h2', { class: 'sheet-title', text: t('Zaklęcie żywiołu') }), body);
     const chosen = cardItem(data.imbue.items);
@@ -577,37 +575,16 @@ export function mountSettlement(container, { params = {} } = {}) {
             class: 'muted',
             text: armour ? t('Ma już zaklęty żywioł: {element}, a z nim odporność na magię. Inny żywioł nic nie zmieni.', { element: now.name }) : t('Ma już żywioł: {element}. Nowy zastąpi stary.', { element: now.name }),
           }),
-        payable.length > 0 &&
-          h(
-            'div',
-            { class: 'bag-sort imbue-pay' },
-            h('span', { class: 'bag-sort-label', text: t('Płacisz:') }),
-            h(
-              'div',
-              { class: `segmented bag-sort-options bag-sort-options--${payable.length + 1}`, role: 'group', 'aria-label': t('Czym płacisz') },
-              [{ id: 'material', name: t('Materiał żywiołu') }, ...payable.map((part) => ({ id: part.id, name: `${part.name} ×${part.count}` }))].map(({ id, name }) =>
-                h('button', {
-                  type: 'button',
-                  class: 'segmented-option',
-                  'aria-pressed': String(id === pay),
-                  text: name,
-                  onClick: () => {
-                    if (id === pay) return;
-                    pay = id;
-                    pickElement(itemId);
-                  },
-                }),
-              ),
-            ),
-          ),
+        // Where the parts come from, while they are short (#308).
+        item.part.have < item.part.count &&
+          h('p', { class: 'system-hint', text: t('Części tej rzadkości kupisz na Ladzie złomiarza i na Targowisku, a Stół rozbiórki robi je z rozebranych przedmiotów tej rzadkości.') }),
         data.imbue.elements.map((element) => {
           const effect = item.effects[element.element];
           const gives = effect.share
             ? t('{percent}% obrażeń jako {element}', { percent: Math.round(effect.share * 100), element: element.name })
             : t('odporność na magię +{value}', { value: effect.value });
-          // The cost in the payment chosen: the element's material, or parts.
-          const part = payable.find((one) => one.id === pay);
-          const cost = part ? { count: part.count, name: part.name, have: part.have } : { count: element.count, name: element.material, have: element.have };
+          // The same parts of the item's rarity, whatever the element (#308).
+          const cost = item.part;
           const ready = cost.have >= cost.count && state.character.gold >= item.gold && item.element !== element.element && !(armour && item.element);
           return h(
             'div',
@@ -617,8 +594,6 @@ export function mountSettlement(container, { params = {} } = {}) {
               class: 'muted',
               text: t('{gold} zł. i {count} × {material} (masz {have})', { gold: formatNumber(item.gold), count: cost.count, material: cost.name, have: formatNumber(cost.have) }),
             }),
-            // The element's material, from the guild (346 A).
-            !part && element.have < element.count && askGuildButton({ kind: 'material', key: element.key, name: element.material, missing: element.count - element.have }),
             h('button', {
               type: 'button',
               class: 'button button--world button--small',
@@ -626,7 +601,7 @@ export function mountSettlement(container, { params = {} } = {}) {
               disabled: !ready,
               onClick: (event) =>
                 withButton(event.currentTarget, async () => {
-                  const answer = await call('POST', '/api/settlement/imbue', { ...itemTarget(item), element: element.element, ...(part && { pay: part.id }) });
+                  const answer = await call('POST', '/api/settlement/imbue', { ...itemTarget(item), element: element.element });
                   apply(answer);
                   closeSheet();
                   toast(t('Zaklinaczka zaklęła żywioł w przedmiot {item}: {element}.', { item: answer.imbued.item, element: answer.imbued.element }));

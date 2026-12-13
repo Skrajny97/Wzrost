@@ -228,7 +228,6 @@
         "questsTab",
         "questFir",
         "questFirHint",
-        "questCarp",
         "questFish",
         "questDish",
         "questLocked",
@@ -327,9 +326,6 @@
         "questFirHint": {
           "type": "string",
           "pattern": "\\{minutes\\}"
-        },
-        "questCarp": {
-          "type": "string"
         },
         "questFish": {
           "type": "string"
@@ -451,10 +447,6 @@
                 "type": "integer",
                 "minimum": 1
               },
-              "fish": {
-                "type": "string",
-                "pattern": "^[a-z0-9-]+$"
-              },
               "timePoints": {
                 "type": "integer",
                 "minimum": 0
@@ -476,20 +468,6 @@
                 "then": {
                   "required": [
                     "minutesPerPiece"
-                  ]
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "kind": {
-                      "const": "fish"
-                    }
-                  }
-                },
-                "then": {
-                  "required": [
-                    "fish"
                   ]
                 }
               }

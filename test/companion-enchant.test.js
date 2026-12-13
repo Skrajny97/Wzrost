@@ -166,7 +166,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
   });
 
   test("refused for a companion the character does not have or a slot it wears nothing in, and while the companion is away on an exploration; one who stayed in the Kwatery is served", async () => {
-    await stock({ materials: { 'material:common': 10, 'material:rare': 16 }, parts: { amber: 20 }, relations: { enchantress: points('trusted') } });
+    await stock({ materials: { 'material:common': 10, 'material:rare': 16 }, parts: { amber: 20, straps: 3 }, relations: { enchantress: points('trusted') } });
     const services = [
       ['reforge', { affix: 0 }],
       ['imbue', { element: 'fire' }],
@@ -194,7 +194,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
       assert.equal(await refused(path, on(slot, more), 409, 'busy'), 'Postać jest na wyprawie. Poczekaj na jej koniec.');
     }
     const character = await row();
-    assert.deepEqual([character.gold, JSON.parse(character.materials), JSON.parse(character.parts)], [GOLD, { 'material:common': 10, 'material:rare': 16 }, { amber: 20 }]);
+    assert.deepEqual([character.gold, JSON.parse(character.materials), JSON.parse(character.parts)], [GOLD, { 'material:common': 10, 'material:rare': 16 }, { amber: 20, straps: 3 }]);
     assert.deepEqual((await stored()).companions[0].gear, plain(dobrogost().gear));
 
     // One who stays in the Kwatery is served while the character explores.
@@ -229,7 +229,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal((await post('reforge', on('chest', { affix: 0 }))).data.error.code, 'choose_first');
     const own = await inBag(sword());
     assert.equal((await post('reforge', { itemId: own, affix: 0 })).data.error.code, 'choose_first');
-    await stock({ materials: { 'material:common': 10, 'material:rare': 13 }, relations: { enchantress: points('trusted') + 5 } });
+    await stock({ materials: { 'material:common': 10, 'material:rare': 13 }, parts: { straps: 3 }, relations: { enchantress: points('trusted') + 5 } });
     assert.equal((await post('forge/raise', on('weapon'))).data.error.code, 'choose_first');
     // An element meanwhile leaves the choice waiting, as on the character's
     // own items.
@@ -248,7 +248,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     // deploy of 1.12.2026 failed on such a draw.)
     assert.deepEqual((await hired()).stats, await counted());
     // Paid once for the reforging and once for the element.
-    assert.equal((await row()).gold, GOLD - reforgeCost(sword(), 0, content).gold - imbueCost(first, 'fire', content).gold);
+    assert.equal((await row()).gold, GOLD - reforgeCost(sword(), 0, content).gold - imbueCost(first, content).gold);
   });
 
   test('the choice is dropped when the companion is dismissed or wears another item there', async () => {
@@ -275,9 +275,10 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal((await worn('weapon')).affixes[0].id, 'bear');
   });
 
-  test("Zaklęcie żywiołu on a companion's mail and sword: the element in the Osada's record, the material or the parts paid, and its fights take it along", async () => {
-    const [epic] = content.settlement.imbue.parts;
-    await stock({ materials: { 'material:rare': 4 }, parts: { [epic.part]: epic.count + 1 } });
+  test("Zaklęcie żywiołu on a companion's mail and sword: the element in the Osada's record, parts of the item's rarity paid (#308), and its fights take it along", async () => {
+    // The mail and the sword are rare: both take Rzemienie.
+    const cost = imbueCost(mail(), content);
+    await stock({ materials: { 'material:rare': 4 }, parts: { [cost.part]: cost.count * 2 + 1 } });
     const before = await hired();
     const listed = (await settlement()).imbue.items.filter((item) => item.companion);
     assert.deepEqual(
@@ -287,14 +288,13 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
         [ID('weapon'), 'weapon', null, 'Dobrogost'],
       ],
     );
-    const cost = imbueCost(mail(), 'fire', content);
     const done = await post('imbue', on('chest', { element: 'fire' }));
     assert.equal(done.status, 200, JSON.stringify(done.data));
     assert.deepEqual(done.data.imbued, { item: listed[0].name, element: content.elementsById.fire.name });
     assert.deepEqual((await worn('chest')).imbue, plain(imbueEffect(mail(), 'fire', content)));
     let character = await row();
     assert.equal(character.gold, GOLD - cost.gold);
-    assert.deepEqual(JSON.parse(character.materials), { 'material:rare': 1 });
+    assert.deepEqual([JSON.parse(character.parts), JSON.parse(character.materials)], [{ [cost.part]: cost.count + 1 }, { 'material:rare': 4 }]);
     assert.equal(JSON.parse(character.settlement).relations.enchantress, content.settlement.imbue.relationGain);
     const now = await hired();
     assert.ok(now.stats.magicRating > before.stats.magicRating, `${before.stats.magicRating} → ${now.stats.magicRating}`);
@@ -303,12 +303,12 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     // Another element gives a body armour the same Odporność na magię (#193).
     assert.equal((await post('imbue', on('chest', { element: 'lightning' }))).data.error.code, 'same_effect');
 
-    // Parts pay in the material's place, as for the character's own items.
-    const paid = await post('imbue', on('weapon', { element: 'lightning', pay: epic.part }));
+    // The sword takes the parts of its rarity too, as the character's own items.
+    const paid = await post('imbue', on('weapon', { element: 'lightning' }));
     assert.equal(paid.status, 200, JSON.stringify(paid.data));
     character = await row();
-    assert.deepEqual(JSON.parse(character.parts), { [epic.part]: 1 });
-    assert.equal(character.gold, GOLD - cost.gold - imbueCost(sword(), 'lightning', content, epic.part).gold);
+    assert.deepEqual(JSON.parse(character.parts), { [cost.part]: 1 });
+    assert.equal(character.gold, GOLD - cost.gold - imbueCost(sword(), content).gold);
     assert.equal((await worn('weapon')).imbue.element, 'lightning');
 
     // The next exploration takes the companion with its elements along.
@@ -410,13 +410,14 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
   // let in just before its save.
   for (const [name, handler, path, body, materials] of [
     ['reforge', reforgeAtEnchantress, '/api/settlement/reforge', on('weapon', { affix: 0 }), { 'material:common': 10 }],
-    ['imbue', imbueAtEnchantress, '/api/settlement/imbue', on('chest', { element: 'fire' }), { 'material:rare': 6 }],
+    ['imbue', imbueAtEnchantress, '/api/settlement/imbue', on('chest', { element: 'fire' }), {}],
     ['stars', ascendAtEnchantress, '/api/settlement/stars', on('ring', { stars: 0 }), {}],
     ['forge/raise', raiseAtForge, '/api/settlement/forge/raise', on('weapon'), { 'material:rare': 10 }],
   ]) {
     test(`two taps at once at ${name} make and pay one`, async () => {
       // Stars from Zaufany; the others with nothing to choose.
-      await stock({ materials, parts: { amber: 20 }, relations: { enchantress: name === 'stars' ? points('trusted') : 0 } });
+      // The zaklęcie żywiołu takes Rzemienie for the rare mail (#308).
+      await stock({ materials, parts: { amber: 20, ...(name === 'imbue' && { straps: 6 }) }, relations: { enchantress: name === 'stars' ? points('trusted') : 0 } });
       const database = await db();
       const racing = meanwhile(database, /^UPDATE characters SET gold = gold - \?, (settlement|parts) = /, () => call('POST', path, { cookie, body }));
       await assert.rejects(handler({ request: posted(path, cookie, body), env: { DB: racing }, now: Date.now(), params: {} }), (error) => error.status === 409);
@@ -425,13 +426,13 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
       const item = await worn(body.slot);
       const price = {
         reforge: () => reforgeCost(sword(), 0, content).gold,
-        imbue: () => imbueCost(mail(), 'fire', content).gold,
+        imbue: () => imbueCost(mail(), content).gold,
         stars: () => starCost(ring(), 1, content).gold,
         'forge/raise': () => raiseOffer(sword(), 0, 0, content).gold,
       }[name]();
       assert.equal(character.gold, GOLD - price);
       if (name === 'reforge') assert.deepEqual([item.reforged, JSON.parse(character.materials)], [1, { 'material:common': 7 }]);
-      if (name === 'imbue') assert.deepEqual([item.imbue.element, JSON.parse(character.materials)], ['fire', { 'material:rare': 3 }]);
+      if (name === 'imbue') assert.deepEqual([item.imbue.element, JSON.parse(character.parts)], ['fire', { amber: 20, straps: 3 }]);
       if (name === 'stars') assert.deepEqual([item.stars <= 1, JSON.parse(character.parts)], [true, { amber: 17 }]);
       if (name === 'forge/raise') assert.deepEqual([item.rarity, JSON.parse(character.materials)], ['unique', { 'material:rare': 5 }]);
     });

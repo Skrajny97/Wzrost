@@ -24,6 +24,7 @@ import {
   winterTakenState,
   winterToday,
 } from '../src/engine/winter.js';
+import { winterGainSql, winterQuestsPeriod } from '../src/server/winter.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -372,7 +373,7 @@ describe('the winter quests of Szczodre Gody (1044.4)', () => {
   });
 
   test('below the professions only the fir branches are open, and the chest waits for them alone', () => {
-    const facts = { fishingOpen: false, cookingOpen: false, carpOpen: false, fishingLevel: 1, cookingLevel: 1 };
+    const facts = { fishingOpen: false, cookingOpen: false, fishingLevel: 1, cookingLevel: 1 };
     const key = '2026-12-05';
     const stored = { quests: { key, minutes: 100, fish: 0, dishes: 0, claimed: [], chest: false } };
     const { quests, chest } = winterQuestList(stored, key, facts, 10, content);
@@ -389,6 +390,19 @@ describe('the winter quests of Szczodre Gody (1044.4)', () => {
     assert.equal(winterQuestList(stored, '2026-12-06', facts, 10, content).quests[0].progress, 0);
   });
 
+  // 13.12.2026, the author: „Trzeba zmienić nazwę zimowego zadania z "Złów
+  // karpia na Wigilie" na "Złów rybę na Wigilie", bo liczy przecież się każda
+  // ryba w zadaniu” (#309; up to 0.7.36 only a carp from the carp's level).
+  test("every fish counts for the fish quest, and it says so, at every level of Rybołówstwo", () => {
+    const now = Date.UTC(2026, 11, 13, 12);
+    for (const fishing of [1, content.fishById.carp.level, 120]) {
+      const row = { level: 60, professions: JSON.stringify({ fishing: { level: fishing, xp: 0 } }), winter: null };
+      const gain = winterGainSql(row, now, { fish: { roach: 2, pike: 1 } });
+      assert.equal(JSON.parse(gain.binds[0]).quests.fish, 3, `Rybołówstwo ${fishing}`);
+      assert.equal(winterQuestsPeriod(row, now).quests.find((quest) => quest.kind === 'winter-fish').text, 'Złów rybę na Wigilię');
+    }
+  });
+
   test('an exploration brings a fir branch every ten minutes; rewards once, the chest a card pack', async () => {
     assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 30 } })).status, 201);
     await call('POST', '/api/test/skip-time', { cookie });
@@ -397,7 +411,7 @@ describe('the winter quests of Szczodre Gody (1044.4)', () => {
     const fir = (await character()).quests.winter.quests[0];
     assert.equal(fir.text, 'Zbierz na wyprawach 10 gałązek jodły');
     assert.equal(fir.progress, claimed.data.report.result === 'fainted' ? 0 : 3);
-    // A level below the professions: the carp and the dish are closed.
+    // A level below the professions: the fish and the dish are closed.
     const winter = (await character()).quests.winter;
     assert.deepEqual(
       winter.quests.map((quest) => quest.closed),
