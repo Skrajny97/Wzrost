@@ -63,7 +63,11 @@ afterEach(() => holder?.remove());
 
 // The list of the absorbed Artefakty, or the Skrytka's.
 const list = (stash) => holder.find((node) => node.classList.contains('core-list') && node.classList.contains('core-list--stash') === stash)[0];
-const tabs = (stash) => list(stash).find((node) => node.classList.contains('segmented-option'));
+// The size tabs alone, not the "Sortuj:" under them (core-sort-upgrade-page.test.js).
+const tabs = (stash) =>
+  list(stash)
+    .find((node) => node.classList.contains('core-tabs'))
+    .flatMap((group) => group.find((node) => node.classList.contains('segmented-option')));
 const tabTexts = (stash) => tabs(stash).map((tab) => tab.textContent);
 const pressed = (stash) => tabs(stash).filter((tab) => tab.getAttribute('aria-pressed') === 'true').map((tab) => tab.textContent);
 const names = (stash) => list(stash).find((node) => node.classList.contains('core-artifact')).map((card) => card.find((node) => node.classList.contains('item-name'))[0].textContent);

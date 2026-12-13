@@ -16,6 +16,7 @@ import { formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, systemLink, systemPanel, withButton } from '../ui.js';
+import { sortButtons } from './character.js';
 import { lockedScreen } from './locked.js';
 import { artifactPlaceholder } from '../labyrinth.js';
 
@@ -52,6 +53,41 @@ const SIZE_TABS = [
 // Which tab each list shows, remembered while the page is open (as the
 // bag's, screens/character.js).
 const sizeTab = { absorbed: 'all', stored: 'all' };
+
+// "Sortuj:" over the Skrytka (a player through the author, 13.12.2026:
+// „brakuje możliwości sortowania posiadanych artefaktów według ich
+// rzadkości” and „również według rodzaju”): as the game keeps them (the
+// oldest first), the rarest first, or by element, the kind of an Artefakt
+// ("Artefakt ognia", "Artefakt mrozu"…) in the game's order of elements,
+// the rarest first within each. Among equal ones the bigger come first,
+// then the game's order: never by upgrade, so a card tapped "Ulepsz" stays
+// in its place. The choice is kept on the device, as the bag's.
+const CORE_SORTS = [
+  { id: 'order', label: () => t('Kolejność') },
+  { id: 'rarity', label: () => t('Rzadkość') },
+  { id: 'element', label: () => t('Żywioł') },
+];
+const CORE_SORT_KEY = 'insight-core-sort';
+let coreSort = 'order';
+try {
+  const kept = localStorage.getItem(CORE_SORT_KEY);
+  if (CORE_SORTS.some((one) => one.id === kept)) coreSort = kept;
+} catch {
+  // Without storage the Skrytka keeps the game's order.
+}
+
+// The Artefakty of a list in the order chosen; ties keep the game's order.
+function sortArtifacts(artifacts) {
+  if (coreSort === 'order') return artifacts;
+  const rarity = (artifact) => state.content.rarities.findIndex((one) => one.id === artifact.rarity);
+  const elements = state.content.elements ?? [];
+  const element = (artifact) => {
+    const at = elements.findIndex((one) => one.id === artifact.element);
+    return at < 0 ? elements.length : at;
+  };
+  const byRarity = (a, b) => rarity(b) - rarity(a) || b.sockets - a.sockets;
+  return [...artifacts].sort(coreSort === 'rarity' ? byRarity : (a, b) => element(a) - element(b) || byRarity(a, b));
+}
 
 export function mountCore(container, options) {
   if (!isUnlocked('core')) return lockedScreen('core', 'Rdzeń')(container, options);
@@ -180,14 +216,32 @@ export function mountCore(container, options) {
   }
 
   // A list of Artefakty with the tabs of their sizes over it, while it has
-  // any; a tap on a tab draws the list anew in its place.
+  // any, and "Sortuj:" under them, while it has two or more; a tap on a tab
+  // or an order draws the list anew in its place.
   function listCard(title, artifacts, absorbed, empty) {
     const list = absorbed ? 'absorbed' : 'stored';
     const card = h('section', { class: `card core-list${absorbed ? '' : ' core-list--stash'}`, 'aria-label': title });
     const ofSize = (tab) => (tab.id === 'all' ? artifacts : artifacts.filter((artifact) => artifact.size === tab.id));
     function draw() {
       const chosen = SIZE_TABS.find((tab) => tab.id === sizeTab[list]) ?? SIZE_TABS[0];
-      const shown = ofSize(chosen);
+      const shown = sortArtifacts(ofSize(chosen));
+      const sorting =
+        artifacts.length > 1 &&
+        sortButtons({
+          orders: CORE_SORTS.map((one) => ({ id: one.id, label: one.label() })),
+          chosen: coreSort,
+          label: t('Kolejność Artefaktów: {list}', { list: title }),
+          onPick: (id) => {
+            coreSort = id;
+            try {
+              localStorage.setItem(CORE_SORT_KEY, id);
+            } catch {
+              // Kept while the page is open.
+            }
+            draw();
+            card.querySelector('.bag-sort .segmented-option[aria-pressed="true"]')?.focus({ preventScroll: true });
+          },
+        });
       const tabs =
         artifacts.length > 0 &&
         h(
@@ -203,7 +257,7 @@ export function mountCore(container, options) {
               onClick: () => {
                 sizeTab[list] = tab.id;
                 draw();
-                card.querySelector('.segmented-option[aria-pressed="true"]')?.focus({ preventScroll: true });
+                card.querySelector('.core-tabs .segmented-option[aria-pressed="true"]')?.focus({ preventScroll: true });
               },
             });
           }),
@@ -212,6 +266,7 @@ export function mountCore(container, options) {
         card,
         h('h2', { class: 'section-title', text: artifacts.length > 0 ? `${title} (${formatNumber(artifacts.length)})` : title }),
         tabs,
+        sorting,
         artifacts.length === 0
           ? h('p', { class: 'muted', text: empty })
           : shown.length === 0
@@ -224,9 +279,16 @@ export function mountCore(container, options) {
   }
 
   // An absorbed Artefakt's sheet: its card as the Skrytka's are, with
-  // Ulepsz and Rozpuść.
+  // Ulepsz and Rozpuść, and the Odłamki left under it. After "Ulepsz" it
+  // stays open, drawn anew with the next level and its cost (a player
+  // through the author, 13.12.2026: „za każdym ulepszeniem trzeba na nowo
+  // klikać artefakt i dopiero opcję ulepszenia. Dobrze by było, gdyby okno
+  // ulepszania się nie zamykało za każdym razem”, act).
   function openAbsorbed(artifact) {
-    openSheet(h('ul', { class: 'core-artifacts core-artifacts--sheet' }, artifactCard(artifact, true)));
+    return openSheet(
+      h('ul', { class: 'core-artifacts core-artifacts--sheet' }, artifactCard(artifact, true)),
+      h('p', { class: 'muted small core-sheet-shards', text: t('Odłamki Rdzenia: {count}', { count: formatNumber(view.shards) }) }),
+    );
   }
 
   // An Artefakt: its picture, name in its rarity's colour, size, sockets and
@@ -238,10 +300,10 @@ export function mountCore(container, options) {
       ? h('button', { type: 'button', class: 'button button--world button--small', disabled: true, text: t('Ulepszony do końca') })
       : h('button', {
           type: 'button',
-          class: 'button button--world button--small',
+          class: 'button button--world button--small core-upgrade',
           disabled: view.shards < artifact.nextCost || (absorbed && away),
           text: t('Ulepsz do +{level}: {cost} Odł.', { level: artifact.upgrade + 1, cost: formatNumber(artifact.nextCost) }),
-          onClick: (event) => withButton(event.currentTarget, () => act('/api/core/upgrade', artifact.id)),
+          onClick: (event) => withButton(event.currentTarget, () => act('/api/core/upgrade', artifact.id, absorbed)),
         });
     const actions = absorbed
       ? [
@@ -316,10 +378,15 @@ export function mountCore(container, options) {
     );
   }
 
-  async function act(path, id) {
+  // A change to an Artefakt, then the Rdzeń anew; with `keepSheet` (an
+  // absorbed one's "Ulepsz") its sheet stays open, drawn anew, while the
+  // Artefakt is still in the Rdzeń.
+  async function act(path, id, keepSheet = false) {
     const result = await call('POST', path, { id });
     view = result.core;
-    closeSheet();
+    const again = keepSheet ? view.absorbed.find((artifact) => artifact.id === id) : null;
+    if (again) openAbsorbed(again).querySelector('.core-upgrade:not(:disabled)')?.focus({ preventScroll: true });
+    else closeSheet();
     show();
   }
 

@@ -3384,6 +3384,18 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Rdzeń: okno ulepszania zostaje, sortowanie Skrytki (#316–317, 13.12.2026, od 0.7.43)
+
+Pomysły gracza, przekazane przez autora: „Ulepszanie artefaktów jest dość upierdliwe - za każdym ulepszeniem trzeba na nowo klikać artefakt i dopiero opcję ulepszenia. Dobrze by było, gdyby okno ulepszania się nie zamykało za każdym razem. Druga rzecz - brakuje możliwości sortowania posiadanych artefaktów według ich rzadkości.” i „Do tego fajnie by było, gdyby miała było sortować artefakty również według rodzaju.”
+
+1. **Okno ulepszania.** Po „Ulepsz” w oknie wchłoniętego Artefaktu okno zostaje otwarte i rysuje się na nowo: nazwa z nowym poziomem, przycisk z kosztem następnego ulepszenia, a pod kartą „Odłamki Rdzenia: N”. Zamyka się krzyżykiem albo stuknięciem obok. „Rozpuść” zamyka je jak dotąd.
+2. **Brakujący szczegół: Odłamki w oknie.** Liczba Odłamków pod kartą pokazuje przy kolejnych ulepszeniach, na ile jeszcze starczy, bez zamykania okna. „Ulepsz” w Skrytce stoi na karcie Artefaktu na liście, więc tam okna nie ma.
+3. **Sortowanie.** W Skrytce Rdzenia pod zakładkami wielkości stoi „Sortuj:” z trzema przyciskami, jak w plecaku: „Kolejność” (tak, jak gra je trzyma, najstarsze pierwsze), „Rzadkość” (najrzadsze pierwsze) i „Żywioł”. Jest tam, gdy w Skrytce leżą co najmniej dwa Artefakty, i działa razem z zakładką wielkości. Wchłonięte Artefakty stoją w gniazdach Rdzenia, więc sortowania nie mają.
+4. **Brakujący szczegół: „rodzaj” to żywioł.** Artefakty nazywają się od żywiołu („Artefakt ognia”, „Artefakt mrozu”…), a wielkości mają już zakładki, więc rodzaj to żywioł. „Żywioł” układa je w kolejności żywiołów gry (ogień, mróz, woda, elektryczność, ziemia, natura, trucizna, sakrum), w każdym najpierw najrzadsze.
+5. **Brakujący szczegół: ta sama rzadkość.** Przy tej samej rzadkości najpierw większe (więcej gniazd), a dalej w kolejności gry. Poziom ulepszenia nie zmienia miejsca, żeby karta po „Ulepsz” w Skrytce nie uciekała spod palca.
+6. **Brakujący szczegół: zapamiętanie.** Wybór sortowania zostaje na urządzeniu, jak sortowanie plecaka.
+7. **Sprawdzone:** `test/core-sort-upgrade-page.test.js` (trzy porządki, zakładka wielkości, zapamiętanie, jeden Artefakt bez sortowania, okno po „Ulepsz” otwarte z nowym poziomem, kosztem i Odłamkami, „Ulepsz” w Skrytce bez okna), `test/core-size-tabs-page.test.js` i zrzuty w przeglądarce.
+
 ## Skrzynia konta: „Wyjmij wszystko” w każdej kategorii (#314, 13.12.2026, od 0.7.42)
 
 Pomysł gracza, przekazany przez autora: „W skrzyni konta pod każdą kategorią materiały itd powinna być opcja wyjmij wszystko aby móc zabrać wszystko z konkretnej kategorii.”

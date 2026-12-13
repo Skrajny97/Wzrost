@@ -2240,6 +2240,10 @@
     "0.7.42": {
       "title": "Version 0.7.42",
       "body": "- Account Chest: in the Goods tab, every category, such as Materials or Herbs, now has “Take out all” under its heading. It takes out the whole category at once.\n- Part exchange in Crafting: a new “Choose amount” button next to “Exchange 1” and “Exchange 10”. Pick on the slider how many parts you want to get and exchange them all with one button."
+    },
+    "0.7.43": {
+      "title": "Version 0.7.43",
+      "body": "- Core: after “Upgrade” the Artifact's window no longer closes. You see the new level, the cost of the next upgrade and the Shards you have left right away, so you can upgrade several times in a row.\n- Core Cache: under the size tabs there is now “Sort:” with Default, Rarity or Element. “Rarity” puts the rarest Artifacts at the top, and “Element” groups them by element, the rarest of each first. Your choice is remembered."
     }
   }
 }

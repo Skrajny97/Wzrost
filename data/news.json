@@ -2805,6 +2805,11 @@
       "id": "0.7.42",
       "title": "Wersja 0.7.42",
       "body": "- Skrzynia Konta: w zakładce „Towary” pod nagłówkiem każdej kategorii, np. Materiały albo Zioła, stoi teraz „Wyjmij wszystko”. Wyjmuje całą tę kategorię naraz.\n- Wymiana części w Rzemiośle: nowy przycisk „Wybierz ilość” obok „Wymień 1” i „Wymień 10”. Suwakiem wybierasz, ile części chcesz dostać, i wymieniasz wszystko jednym przyciskiem."
+    },
+    {
+      "id": "0.7.43",
+      "title": "Wersja 0.7.43",
+      "body": "- Rdzeń: po „Ulepsz” okno Artefaktu już się nie zamyka. Od razu widzisz nowy poziom, koszt następnego ulepszenia i Odłamki, które Ci zostały, więc możesz ulepszać kilka razy z rzędu.\n- Skrytka Rdzenia: pod zakładkami wielkości jest teraz „Sortuj:” z wyborem Kolejność, Rzadkość albo Żywioł. „Rzadkość” stawia najrzadsze Artefakty na górze, a „Żywioł” układa je według żywiołów, w każdym najpierw najrzadsze. Wybór zostaje zapamiętany."
     }
   ]
 }

@@ -3119,6 +3119,8 @@
   "W Skrytce nie ma średnich Artefaktów.": "The Cache has no medium Artifacts.",
   "W Skrytce nie ma małych Artefaktów.": "The Cache has no small Artifacts.",
   "Wielkość Artefaktów: {list}": "Artifact size: {list}",
+  "Kolejność Artefaktów: {list}": "Artifact order: {list}",
+  "Żywioł": "Element",
   "Artefakty z Labiryntu Systemu wchłaniasz do Rdzenia na stałe. Każdy daje postaci cechy swojego żywiołu.": "You absorb Artifacts from the System Labyrinth into the Core for good. Each gives your character the traits of its element.",
   "Gniazda: Rdzeń ma jedno gniazdo na każde {per} poziomów postaci.": "Sockets: the Core has one socket for every {per} character levels.",
   "Wielkość: mały Artefakt zajmuje 1 gniazdo i ma 1 cechę. Średni zajmuje 2 gniazda i ma 2 cechy. Duży zajmuje 3 gniazda i ma 2 cechy oraz zdolność.": "Size: a small Artifact takes 1 socket and has 1 trait. A medium one takes 2 sockets and has 2 traits. A large one takes 3 sockets and has 2 traits and an ability.",
