@@ -22,6 +22,7 @@ import {
   portalById,
   portalLoot,
   portalPieceOdds,
+  questArea,
   questLevel,
   questPart,
   questPartOdds,
@@ -293,17 +294,24 @@ describe('the draws the calculation counts with', () => {
   });
 
   test('the Próby Gildii\'s chest: a material of the newest place\'s creatures, each as often as its rarity\'s materialChance lets it', () => {
+    // Since #295 the universal material in the drawn creature's rarity: a
+    // rarity comes as often as its creatures' chances add up.
     const character = { level: 130, classLevel: 130 };
     const counts = {};
     const draws = 3000;
     for (let n = 0; n < draws; n++) {
       const [key] = Object.keys(trialChest(0, character, `proba${n}`, content).materials);
-      const { materialId } = parseStack(key);
-      counts[materialId] = (counts[materialId] ?? 0) + 1;
+      const { materialId, rarityId } = parseStack(key);
+      assert.equal(materialId, content.materials[0].id);
+      counts[rarityId] = (counts[rarityId] ?? 0) + 1;
     }
-    const chance = (id) => content.raritiesById[content.materialsById[id].rarity].materialChance;
-    const total = Object.keys(counts).reduce((all, id) => all + chance(id), 0);
+    const ids = [...new Set(questArea(character, content).encounters.flatMap((encounter) => encounter.monsters))].filter((id) => content.materialsByMonster[id] && !content.monstersById[id].elite && !content.monstersById[id].champion);
+    const chance = (id) => content.raritiesById[content.materialsByMonster[id].rarity].materialChance;
+    const total = ids.reduce((all, id) => all + chance(id), 0);
+    const expected = {};
+    for (const id of ids) expected[content.materialsByMonster[id].rarity] = (expected[content.materialsByMonster[id].rarity] ?? 0) + chance(id) / total;
+    assert.deepEqual(Object.keys(counts).sort(), Object.keys(expected).sort());
     assert.ok(Object.keys(counts).length >= 2, JSON.stringify(counts));
-    for (const [id, count] of Object.entries(counts)) assert.ok(Math.abs(count / draws - chance(id) / total) < 0.03, `${id}: ${count / draws} vs ${chance(id) / total}`);
+    for (const [rarityId, count] of Object.entries(counts)) assert.ok(Math.abs(count / draws - expected[rarityId]) < 0.03, `${rarityId}: ${count / draws} vs ${expected[rarityId]}`);
   });
 });

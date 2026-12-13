@@ -15,10 +15,11 @@ const sword = generateItem({ baseId: 'sword', level: 20, rarity: 'rare' }, creat
 const chainmail = generateItem({ baseId: 'chainmail', level: 20, rarity: 'rare' }, createRng('kolczuga'), content);
 
 describe('the zaklęcie żywiołu in the engine', () => {
-  test('every element comes from a material of the game', () => {
-    for (const { element, material } of tuning.elements) {
+  test('every element comes from the universal material in a rarity of the game (#295; up to it a creature\'s own material)', () => {
+    for (const { element, rarity } of tuning.elements) {
       assert.ok(content.elementsById[element], element);
-      assert.ok(content.materialsById[material], material);
+      assert.ok(content.raritiesById[rarity], rarity);
+      assert.equal(imbueCost(sword, element, content).stack, `${content.materials[0].id}:${rarity}`);
     }
   });
 

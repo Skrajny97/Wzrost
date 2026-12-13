@@ -858,12 +858,18 @@ describe('the Wieże through the API', () => {
     await strong(TROPHY - 1);
     assert.deepEqual((await solo()).champions, []);
     assert.equal((await solo()).next.trophy, true);
+    // The report's lines of materials, with their counts.
+    const reported = (report) => (report?.summary?.materials ?? []).reduce((total, material) => total + material.count, 0);
     let first = null;
-    for (let i = 0; i < 5 && !first?.tower.won; i++) first = (await enter('wspinacz', { tower: 'solo', floor: TROPHY })).data.report;
+    let all = 0;
+    for (let i = 0; i < 5 && !first?.tower.won; i++) {
+      first = (await enter('wspinacz', { tower: 'solo', floor: TROPHY })).data.report;
+      all += reported(first);
+    }
     assert.equal(first.tower.won, true, 'the floor is won');
     assert.equal(first.fights[0].champion, true);
-    assert.ok(sum(first.materials) > 0, JSON.stringify(first.materials));
-    assert.equal(await pieces(), sum(first.materials));
+    assert.ok(reported(first) > 0, JSON.stringify(first.summary.materials));
+    assert.equal(await pieces(), all);
     assert.deepEqual((await solo()).champions, [TROPHY]);
     assert.deepEqual(JSON.parse((await row()).towers).champions, { solo: [TROPHY] });
   });

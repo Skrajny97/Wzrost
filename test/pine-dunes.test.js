@@ -82,9 +82,10 @@ describe('Sosnowe Wydmy', () => {
       assert.deepEqual([...living].sort(), [...ROSTER[area.id]].sort(), area.id);
       assert.deepEqual(ROSTER[area.id].map((id) => content.monstersById[id].position), ['front', 'middle', 'back'], area.id);
     }
-    // Each leaves its own material, the elite's mythic and the champion's divine.
+    // Each leaves the universal material in its rarity (up to #295 its own
+    // material), the elite's mythic and the champion's divine.
     const creatures = [...Object.values(ROSTER).flat(), 'noon-wraith', 'rarog'];
-    assert.equal(new Set(creatures.map((id) => content.materialsByMonster[id].id)).size, creatures.length);
+    assert.deepEqual([...new Set(creatures.map((id) => content.materialsByMonster[id].id))], [content.materials[0].id]);
     assert.deepEqual([content.materialsByMonster['noon-wraith'].rarity, content.materialsByMonster.rarog.rarity], ['mythic', 'divine']);
   });
 

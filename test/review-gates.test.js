@@ -195,8 +195,8 @@ describe('the gates under review: the Encyklopedia and goods from other players'
 
   test('a part bought on the Targowisko from another player is no discovery, as a material bought there is none', async () => {
     const part = content.parts.at(-1).id;
-    const material = content.materials.find((one) => one.rarity === 'rare');
-    const key = `${material.id}:${material.rarity}`;
+    // Since #295 the one universal material, in the rarity asked for.
+    const key = `${content.materials[0].id}:rare`;
     await run('UPDATE characters SET parts = ?, materials = ? WHERE name = ?', JSON.stringify({ [part]: 1 }), JSON.stringify({ [key]: 1 }), 'Sprzedawczyni');
     for (const goods of [
       { kind: 'part', key: part },
