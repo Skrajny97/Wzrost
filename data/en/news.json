@@ -2224,6 +2224,10 @@
     "0.7.38": {
       "title": "Version 0.7.38",
       "body": "- At the Disassembly Table, a marked material now starts at 1 piece instead of the whole stack. Set the number of pieces with the slider between “−” and “+”; “all” still picks the whole stack.\n- The material's card has the same slider."
+    },
+    "0.7.39": {
+      "title": "Version 0.7.39",
+      "body": "- In the simplified mode, the card of every class form now says in short what the form is best at and where it is weaker. It sums up its trait and each skill in one sentence, and all the numbers are under “Details”.\n- Skill cards work the same way: one sentence on what the skill does, with the description, numbers and cost under “Details”.\n- In the simplified mode, the residents of the Settlement, the System Avatar and the stars at the Enchantress's have one short sentence, with the full text under “Full description”.\n- Camp buildings, the Forge, Cultivation and the exploration rules have shorter descriptions in the simplified mode. In the normal mode everything stays as it was."
     }
   }
 }
