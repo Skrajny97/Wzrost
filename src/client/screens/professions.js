@@ -21,7 +21,7 @@
 import { companionBust, coreSlotArt, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, professionSprite, scrollArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
-import { patternCost } from '../craft-cost.js';
+import { jewelOresAt, patternCost } from '../craft-cost.js';
 import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { language, t } from '../i18n.js';
@@ -253,6 +253,60 @@ function levelList(levels) {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} ${english ? 'and' : 'i'} ${parts.at(-1)}` : parts[0];
 }
 
+// The level of an order's items, in the Warsztat (the author, 3.12.2026:
+// „Spraw by ten suwak poziomów można było ukryć jednym kliknięciem opcji…”)
+// and in the Szlifiernia (13.12.2026: „Jubilerstwo powinno mieć te sama
+// opcje co Rzemiosło”): a box for the character's own level, ticked as it
+// starts, and with it off a slider from the pattern's Tier (`least`) up to
+// the character's level (`most`), with buttons for one level at a time.
+// `texts`: the box's words (`box`), the slider's name (`title`) and the
+// line under it (`note`); `onTop` takes the box's state, `onLevel` a level
+// let go, and what an order takes follows it.
+function itemLevelChoice({ id, least, most, level, top, texts, onTop, onLevel }) {
+  const box = h('input', { type: 'checkbox', id, class: 'avoid-rare-box', checked: top, onChange: () => onTop(box.checked) });
+  return [h('label', { class: 'avoid-rare', for: id }, box, h('span', { text: texts.box })), !top && itemLevelPicker({ least, most, level, texts, onLevel })];
+}
+
+function itemLevelPicker({ least, most, level, texts, onLevel }) {
+  const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
+  const slider = h('input', {
+    type: 'range',
+    class: 'duration-slider',
+    min: least,
+    max: most,
+    step: 1,
+    value: level,
+    'aria-label': texts.title,
+    onInput: () => label(Number(slider.value)),
+    onChange: () => onLevel(Number(slider.value)),
+  });
+  const stepButton = (sign, text) =>
+    h('button', {
+      type: 'button',
+      class: 'button button--world duration-step',
+      'aria-label': text,
+      text: sign < 0 ? '−' : '+',
+      disabled: sign < 0 ? level <= least : level >= most,
+      onClick: () => onLevel(Math.min(most, Math.max(least, level + sign))),
+    });
+  function label(shown) {
+    value.textContent = t('poziom {level}', { level: formatNumber(shown) });
+    slider.setAttribute('aria-valuetext', value.textContent);
+    slider.style.setProperty('--fill', `${((shown - least) / (most - least)) * 100}%`);
+  }
+  label(level);
+  return [
+    h(
+      'div',
+      { class: 'duration-picker' },
+      h('p', { class: 'duration-head' }, h('span', { class: 'duration-title' }, texts.title), value),
+      h('div', { class: 'duration-row' }, stepButton(-1, t('Niższy poziom')), slider, stepButton(1, t('Wyższy poziom'))),
+      h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: formatNumber(least) }), h('span', { text: formatNumber(most) })),
+    ),
+    h('p', { class: 'muted', text: texts.note }),
+  ];
+}
+
 // The Systemowe Pole's title: its plots, and with the next level's still
 // locked how many the board shows ("Pole · 9 z 12 grządek").
 const fieldTitle = (count, next) =>
@@ -308,9 +362,9 @@ export function mountProfessions(container, { params, navigate }) {
   askedPattern = null;
   const choice = loadChoice(HERB_CHOICE); // { herbs: [ids], minutes }
   const brewChoice = loadChoice(BREW_CHOICE); // { recipe, count }
-  const craftChoice = loadChoice(CRAFT_CHOICE); // { slot, pattern, rarity, count }
+  const craftChoice = loadChoice(CRAFT_CHOICE); // { slot, pattern, rarity, count, topLevel }
   const mineChoice = loadChoice(MINE_CHOICE); // { minutes }
-  const jewelChoice = loadChoice(JEWEL_CHOICE); // { slot, pattern, rarity, count }
+  const jewelChoice = loadChoice(JEWEL_CHOICE); // { slot, pattern, rarity, count, topLevel }
   const setChoice = loadChoice(SET_CHOICE); // { item, gem }
   const fishChoice = loadChoice(FISH_CHOICE); // { fish: [ids], minutes }
   const farmChoice = loadChoice(FARM_CHOICE); // { plots: [id or null], crop, minutes }
@@ -1412,60 +1466,20 @@ export function mountProfessions(container, { params, navigate }) {
 
     // The box of the character's own level, and without it the slider.
     function levelChoice(least, most) {
-      const box = h('input', {
-        type: 'checkbox',
+      return itemLevelChoice({
         id: 'craft-top-level',
-        class: 'avoid-rare-box',
-        checked: topLevel(),
-        onChange: () => choose(() => (craftChoice.topLevel = box.checked)),
+        least,
+        most,
+        level: itemLevel,
+        top: topLevel(),
+        texts: {
+          box: t('Wytwarzaj przedmioty na najwyższy dostępny poziom postaci'),
+          title: t('Poziom przedmiotów'),
+          note: t('Niższy poziom przyda się, gdy robisz przedmioty dla słabszych postaci. Taki wyrób zużywa mniej części i zasobów.'),
+        },
+        onTop: (on) => choose(() => (craftChoice.topLevel = on)),
+        onLevel: (level) => choose(() => (itemLevel = level)),
       });
-      return [
-        h('label', { class: 'avoid-rare', for: 'craft-top-level' }, box, h('span', { text: t('Wytwarzaj przedmioty na najwyższy dostępny poziom postaci') })),
-        !topLevel() && levelPicker(least, most),
-      ];
-    }
-
-    // A slider of the items' level, from the pattern's Tier to the
-    // character's own, with buttons for one level at a time; what an order
-    // takes and how many items it may have follow the level let go.
-    function levelPicker(least, most) {
-      const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
-      const slider = h('input', {
-        type: 'range',
-        class: 'duration-slider',
-        min: least,
-        max: most,
-        step: 1,
-        value: itemLevel,
-        'aria-label': t('Poziom przedmiotów'),
-        onInput: () => label(Number(slider.value)),
-        onChange: () => choose(() => (itemLevel = Number(slider.value))),
-      });
-      const stepButton = (sign, text) =>
-        h('button', {
-          type: 'button',
-          class: 'button button--world duration-step',
-          'aria-label': text,
-          text: sign < 0 ? '−' : '+',
-          disabled: sign < 0 ? itemLevel <= least : itemLevel >= most,
-          onClick: () => choose(() => (itemLevel = Math.min(most, Math.max(least, itemLevel + sign)))),
-        });
-      function label(level) {
-        value.textContent = t('poziom {level}', { level: formatNumber(level) });
-        slider.setAttribute('aria-valuetext', value.textContent);
-        slider.style.setProperty('--fill', `${((level - least) / (most - least)) * 100}%`);
-      }
-      label(itemLevel);
-      return [
-        h(
-          'div',
-          { class: 'duration-picker' },
-          h('p', { class: 'duration-head' }, h('span', { class: 'duration-title' }, t('Poziom przedmiotów')), value),
-          h('div', { class: 'duration-row' }, stepButton(-1, t('Niższy poziom')), slider, stepButton(1, t('Wyższy poziom'))),
-          h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: formatNumber(least) }), h('span', { text: formatNumber(most) })),
-        ),
-        h('p', { class: 'muted', text: t('Niższy poziom przyda się, gdy robisz przedmioty dla słabszych postaci. Taki wyrób zużywa mniej części i zasobów.') }),
-      ];
     }
 
     // A slider of the items with buttons for one at a time, what they take
@@ -2873,10 +2887,20 @@ export function mountProfessions(container, { params, navigate }) {
     let pattern = known(slot).find((candidate) => candidate.id === jewelChoice.pattern) ?? known(slot)[0];
     let rarity = rarities.find((candidate) => candidate.id === jewelChoice.rarity) ?? rarities[0];
     let count = 1;
+    // The jewels' level: the character's own, or lower down to the
+    // pattern's Tier, as in the Warsztat (the author, 13.12.2026:
+    // „Jubilerstwo powinno mieć te sama opcje co Rzemiosło czyli robienie
+    // przedmiotów poniżej swojego poziomu postaci”); not kept for the next
+    // visit, while the box is.
+    let itemLevel = character.level;
+    const topLevel = () => jewelChoice.topLevel !== false;
+    // The ore one jewel takes at the jewels' level.
+    const oresEach = () => jewelOresAt(slot, itemLevel, jewelcrafting.oreLevelStep);
 
     const slotRow = h('div', { class: 'segmented workshop-slots', role: 'group', 'aria-label': t('Rodzaj biżuterii') });
     const list = choiceList(t('Wzory'), { unknown: (count) => countOf(count, 'nieznany wzór', 'nieznane wzory', 'nieznanych wzorów') });
     const rarityRow = h('div', { class: 'workshop-rarities', role: 'group', 'aria-label': t('Kamień') });
+    const levelBox = h('div', { class: 'stack' });
     const needs = h('p', { class: 'herb-estimate' });
     const picker = h('div', { class: 'stack' });
 
@@ -2897,7 +2921,7 @@ export function mountProfessions(container, { params, navigate }) {
     // as they wait in the Przechowalnia (842).
     function affordable() {
       const byGems = rarity.gem.have;
-      const byOre = Math.floor(rarity.ore.have / slot.ores);
+      const byOre = Math.floor(rarity.ore.have / oresEach());
       const byTime = rarity.maxCount ?? Infinity;
       return { byGems, byOre, byTime, most: Math.min(byGems, byOre, byTime) };
     }
@@ -2942,11 +2966,14 @@ export function mountProfessions(container, { params, navigate }) {
           }),
         ),
       );
+      const { least, most } = pattern.levels;
+      itemLevel = topLevel() ? most : Math.min(most, Math.max(least, itemLevel));
+      fill(levelBox, least < most ? levelChoice(least, most) : []);
       needs.textContent = t('Rzadkość: {rarity}. Na sztukę: 1 × {gem} (masz {gems}) i {count} × {ore} (masz {ores}).', {
         rarity: rarity.name,
         gem: rarity.gem.name,
         gems: formatNumber(rarity.gem.have),
-        count: formatNumber(slot.ores),
+        count: formatNumber(oresEach()),
         ore: rarity.ore.name,
         ores: formatNumber(rarity.ore.have),
       });
@@ -2963,12 +2990,30 @@ export function mountProfessions(container, { params, navigate }) {
     function shortage({ byGems, byOre }) {
       const lines = [];
       if (byGems === 0) lines.push(t('Brakuje kamienia: {name} (masz 0, potrzeba 1).', { name: rarity.gem.name }));
-      if (byOre === 0) lines.push(t('Brakuje kruszcu: {name} (masz {have}, potrzeba {need}).', { name: rarity.ore.name, have: formatNumber(rarity.ore.have), need: formatNumber(slot.ores) }));
+      if (byOre === 0) lines.push(t('Brakuje kruszcu: {name} (masz {have}, potrzeba {need}).', { name: rarity.ore.name, have: formatNumber(rarity.ore.have), need: formatNumber(oresEach()) }));
       return [
         lines.map((text) => h('p', { class: 'herb-room herb-room--full', text })),
         (byGems === 0 || byOre === 0) && h('p', { class: 'muted', text: t('Kamienie i kruszce wydobędziesz w Górnictwie.') }),
         (byGems === 0 || byOre === 0) && h('a', { class: 'button button--world', href: HASHES.mining, text: t('Do Górnictwa') }),
       ];
+    }
+
+    // The box of the character's own level, and without it the slider.
+    function levelChoice(least, most) {
+      return itemLevelChoice({
+        id: 'jewel-top-level',
+        least,
+        most,
+        level: itemLevel,
+        top: topLevel(),
+        texts: {
+          box: t('Wytwarzaj biżuterię na najwyższy dostępny poziom postaci'),
+          title: t('Poziom biżuterii'),
+          note: t('Niższy poziom przyda się, gdy robisz biżuterię dla słabszych postaci. Taka biżuteria zużywa mniej kruszcu.'),
+        },
+        onTop: (on) => choose(() => (jewelChoice.topLevel = on)),
+        onLevel: (level) => choose(() => (itemLevel = level)),
+      });
     }
 
     // A slider of the jewels with buttons for one at a time, what they take
@@ -3020,7 +3065,7 @@ export function mountProfessions(container, { params, navigate }) {
           count === 1
             ? t('Czas wyrobu jednej sztuki: {time}', { time: each })
             : t('Czas wyrobu: {time}, po {each} na sztukę', { time: formatMinutes(workMinutes(count, rarity.itemMinutes)), each });
-        estimate.textContent = t('{time}. Zużyjesz: {used}.', { time, used: `${formatNumber(count)} × ${rarity.gem.name}, ${formatNumber(count * slot.ores)} × ${rarity.ore.name}` });
+        estimate.textContent = t('{time}. Zużyjesz: {used}.', { time, used: `${formatNumber(count)} × ${rarity.gem.name}, ${formatNumber(count * oresEach())} × ${rarity.ore.name}` });
       }
       set(count);
       const start = h('button', {
@@ -3030,7 +3075,7 @@ export function mountProfessions(container, { params, navigate }) {
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             remember();
-            await call('POST', '/api/professions/jewel', { baseId: pattern.id, rarity: rarity.id, count, ...who.body() });
+            await call('POST', '/api/professions/jewel', { baseId: pattern.id, rarity: rarity.id, count, level: itemLevel, ...who.body() });
             window.scrollTo(0, 0);
           }),
       });
@@ -3051,7 +3096,8 @@ export function mountProfessions(container, { params, navigate }) {
             class: 'muted',
             text: t('Każda sztuka ma {chance} szans na powodzenie. Nieudana zabiera swój kamień, a kruszec wraca.', { chance: percentText(rarity.chance) }),
           }),
-        h('p', { class: 'muted', text: t('Biżuteria dostanie poziom postaci: {level}.', { level: formatNumber(character.level) }) }),
+        // With the slider out, its level is in it.
+        (pattern.levels.least === pattern.levels.most || topLevel()) && h('p', { class: 'muted', text: t('Biżuteria dostanie poziom postaci: {level}.', { level: formatNumber(character.level) }) }),
         h('p', {
           class: 'muted',
           text: character.professions.storage?.toBag
@@ -3073,6 +3119,7 @@ export function mountProfessions(container, { params, navigate }) {
       h('h3', { class: 'workshop-subtitle', text: t('Kamień') }),
       rarityRow,
       hiddenRarities(jewelcrafting.rarities, 'jewelcrafting'),
+      levelBox,
       needs,
       picker,
     );

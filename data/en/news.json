@@ -2252,6 +2252,10 @@
     "0.7.45": {
       "title": "Version 0.7.45",
       "body": "- Camp decorations are a little bigger and share the buildings' colours, so they fit the board better: in the regular Camp, in winter and in the Camp of the Future."
+    },
+    "0.7.46": {
+      "title": "Version 0.7.46",
+      "body": "- In the Gem Workshop, as in the Workshop, you can make jewellery below the character's level, for example for weaker characters. Untick “Craft jewellery at the character's highest available level” and pick the level with the slider. Lower jewellery takes less ore."
     }
   }
 }

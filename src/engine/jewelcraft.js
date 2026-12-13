@@ -8,7 +8,10 @@
 // its rarity's setting (536 A). It takes time and may fail: a failed jewel
 // loses its gem and gives its ore back, as a failed item of the Warsztat
 // loses its parts and gives the camp's resources back. A jewel has the
-// character's level and affixes named by the creatures the character has
+// character's level, or a lower one chosen from its pattern's Tier up, as in
+// the Warsztat (craftLevels; the author, 13.12.2026: „Jubilerstwo powinno
+// mieć te sama opcje co Rzemiosło czyli robienie przedmiotów poniżej swojego
+// poziomu postaci”), and affixes named by the creatures the character has
 // met. Jubilerstwo also sets a gem in an item (538 A): one gem in an item,
 // raising all its numbers by the gem's bonus (items.js), a new gem
 // destroying the one before; since 1.12.2026 also in an item a hired
@@ -170,14 +173,14 @@ export function jewelMinutes(rarityId, level, content) {
  */
 export const jewelOrderMinutes = (count, rarityId, level, content) => wholeMinutes(count * jewelMinutes(rarityId, level, content));
 
-// The ore one jewel of a slot takes from a character of `level`: the
-// slot's `ores` once more every `oreLevelStep` levels (the author,
+// The ore one jewel of a slot takes at the jewel's `level`: the slot's
+// `ores` once more every `oreLevelStep` levels (the author,
 // 1.12.2026: „ogranicz Jubilerstwo wyższymi cenami kruszców”), so taking
 // a jewel apart, which gives back ore by its level as well (jewelSalvage
 // in crafting.js), never gives back more than its making took.
 /**
  * @param {string} slotId
- * @param {number} level The character's level, the jewel's.
+ * @param {number} level The jewel's level.
  * @param {Content} content
  * @returns {number}
  */
@@ -188,13 +191,13 @@ export function jewelOres(slotId, level, content) {
 
 // What `count` jewels of a base and rarity take, by mineral id: a gem of
 // the rarity each, and the ore of its setting, as much as the slot takes
-// at the character's `level` (jewelOres).
+// at the jewels' `level` (jewelOres).
 /**
  * @param {Base} base
  * @param {string} rarityId A rarity that has a gem and an ore.
  * @param {number} count
  * @param {Content} content
- * @param {number} [level] The character's level.
+ * @param {number} [level] The jewels' level.
  * @returns {Record<string, number>}
  */
 export function jewelCost(base, rarityId, count, content, level = 1) {
@@ -221,9 +224,10 @@ export function jewelMaxCount(rarityId, level, content) {
 }
 
 // The `count` jewels of an order, one after another from the seed: whether
-// each came out and, if so, the item, of the gem's rarity at the
-// character's level, with affixes named by the creatures met. An order
-// stopped early keeps the draws of the jewels it made.
+// each came out and, if so, the item, of the gem's rarity at the order's
+// level (the character's, or one chosen lower, 13.12.2026), with affixes
+// named by the creatures met. An order stopped early keeps the draws of
+// the jewels it made.
 /**
  * @param {{ baseId: string, rarityId: string, count: number, level: number, professionLevel: number, met?: string[], seed: string, luck?: number }} order
  * @param {Content} content

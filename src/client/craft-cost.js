@@ -19,3 +19,16 @@ export function patternCost(pattern, level, rule) {
     resources: pattern.resources.map((resource) => ({ ...resource, amount: resource.perPart * each })),
   };
 }
+
+// The ore one jewel takes at a jewellery level, as the server counts it
+// (src/engine/jewelcraft.js: jewelOres; test/mining.test.js holds the two
+// together): its slot's ore (`oreBase`) once more every `oreLevelStep`
+// levels. For the jewellery's level chosen in the Szlifiernia (the author,
+// 13.12.2026: „Jubilerstwo powinno mieć te sama opcje co Rzemiosło”).
+/**
+ * @param {{ oreBase: number }} slot
+ * @param {number} level
+ * @param {number} oreLevelStep
+ * @returns {number}
+ */
+export const jewelOresAt = (slot, level, oreLevelStep) => slot.oreBase * (oreLevelStep ? 1 + Math.floor(Math.max(0, level) / oreLevelStep) : 1);
