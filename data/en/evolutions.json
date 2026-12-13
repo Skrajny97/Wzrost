@@ -1147,7 +1147,7 @@
       "brief": "Challenges the enemy with the most HP: hits it harder and takes less from it all fight long."
     },
     "unbending": {
-      "name": "Unbending",
+      "name": "Unwavering",
       "style": "defence",
       "description": "The Bastion will not bend under any blow. Wounds close, and the attacker gets back what they dealt.",
       "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
@@ -1667,7 +1667,7 @@
       }
     },
     "ball-lightning": {
-      "name": "Ball Lightning",
+      "name": "Heart of the Storm",
       "style": "attack",
       "description": "A ball of lightning hangs over the battlefield. It crackles and keeps striking the strongest enemy.",
       "effect": "For {turns|turn|turns|turns} a ball of lightning hangs over the battlefield. On each of the character’s turns it strikes the enemy with the most HP for {power%} lightning damage, and the one struck may lose its next turn ({stunChance%} chance).",

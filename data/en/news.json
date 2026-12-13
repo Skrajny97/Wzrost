@@ -2228,6 +2228,10 @@
     "0.7.39": {
       "title": "Version 0.7.39",
       "body": "- In the simplified mode, the card of every class form now says in short what the form is best at and where it is weaker. It sums up its trait and each skill in one sentence, and all the numbers are under “Details”.\n- Skill cards work the same way: one sentence on what the skill does, with the description, numbers and cost under “Details”.\n- In the simplified mode, the residents of the Settlement, the System Avatar and the stars at the Enchantress's have one short sentence, with the full text under “Full description”.\n- Camp buildings, the Forge, Cultivation and the exploration rules have shorter descriptions in the simplified mode. In the normal mode everything stays as it was."
+    },
+    "0.7.40": {
+      "title": "Version 0.7.40",
+      "body": "- Two skills have new names: the Bastion's “Unbending” is now “Unwavering”, and the Thunderer's “Ball Lightning” is now “Heart of the Storm”. Both work as before."
     }
   }
 }

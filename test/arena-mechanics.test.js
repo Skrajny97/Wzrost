@@ -66,12 +66,12 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // judge looking only at the HP bars (1632 C, 0.6.91) the Archer was made
     // stronger (the author, 1617 C: „Wzmocnij Łucznika i jego formy”), the
     // line of the Strzelec Burzy by its own blows ×1.08: the Władca
-    // Piorunów's Kula piorunów and Grom z nieba and the Gromowładny's Kula
-    // piorunów with them; with the summoners weaker the Pan Dusz won 71% at
+    // Piorunów's Kula piorunów and Grom z nieba and the Gromowładny's Serce
+    // burzy with them; with the summoners weaker the Pan Dusz won 71% at
     // level 500, so his Ostatnie żniwo shrank ×0.92 (still stronger than
     // its root, Ścięcie dusz). Since 0.6.95 the own blows of the Łucznik's
     // third, fourth and fifth forms are ×1.2 (the author, 10.12.2026:
-    // „Dlaczego Łucznika nie wzmacniasz”), the Gromowładny's Kula piorunów
+    // „Dlaczego Łucznika nie wzmacniasz”), the Gromowładny's Serce burzy
     // with them; their summons' are not. Since 0.7.2 Wola gives 2
     // Odporność na magię a point (1640 D), and the forms of the mages and
     // the Kleryk that fell below their bands grew by their own skills

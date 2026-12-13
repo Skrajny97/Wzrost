@@ -1445,7 +1445,7 @@
       "id": "unbending",
       "evolution": "bastion",
       "from": "indomitable",
-      "name": "Nieugięty",
+      "name": "Niezachwiany",
       "style": "obrona",
       "description": "Bastion nie ugnie się pod żadnym ciosem. Rany się zasklepiają, a napastnik dostaje swoje z powrotem.",
       "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
@@ -2329,7 +2329,7 @@
     {
       "id": "ball-lightning",
       "evolution": "thunderer",
-      "name": "Kula piorunów",
+      "name": "Serce burzy",
       "style": "atak",
       "description": "Nad polem walki zawisa kula piorunów. Trzeszczy i co chwilę bije w najsilniejszego z wrogów.",
       "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} nad polem walki wisi kula piorunów. Co ruch postaci razi wroga z największą liczbą HP za {power%} obrażeń od elektryczności, a trafiony ma {stunChance%} szans stracić najbliższy ruch.",

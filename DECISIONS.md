@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nowe nazwy dwóch umiejętności (1761, 13.12.2026, od 0.7.40)
+
+Pytanie 1761: dwie umiejętności form nazywały się tak samo jak inne umiejętności. Autor: „1761 Niezachwiany okey, natomiast nie wiem czy Piorun kulisty już gdzieś nie występuje, chyba to nawet stwór jakiś, wymyśl może inną nazwę”.
+
+1. **Bastion:** `unbending` nazywała się „Nieugięty”, tak samo jak umiejętność ścieżki Strażnika (`unyielding`). Teraz „Niezachwiany”, po angielsku "Unwavering".
+2. **Gromowładny:** `ball-lightning` nazywała się „Kula piorunów”, tak samo jak umiejętność Władcy Piorunów (`thunder-orb`). „Piorun Kulisty” to stwór (`data/monsters.json`), a po angielsku "Ball Lightning" to nazwa tego stwora i przyrostek afiksu, więc nowa nazwa to „Serce burzy”, po angielsku "Heart of the Storm". Opis umiejętności dalej mówi o kuli piorunów, bo tak ona wygląda w walce.
+3. Obie umiejętności działają tak samo jak dotąd. Dawne wpisy „Co nowego” zostają ze starymi nazwami, bo opisują tamte wersje.
+
 ## Tryb uproszczony: krótkie opisy form, umiejętności i mieszkańców (#299, 13.12.2026, od 0.7.39)
 
 Autor (12.12.2026): „uprościć … Umiejętności … sprowadzić to do krótkich ogólnych informacji i krótkiego info że coś jest lepsze coś gorsze”. Makiety 1739–1750: 1739–1742 i 1744–1750 przyjęte, w 1743 wariant C: punkty umiejętności gracz dalej rozdaje sam.
