@@ -3384,6 +3384,19 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Skrzynia Konta w nowym wyglądzie (#328, 1767–1768, 13.12.2026, od 0.7.51)
+
+Autor: „Skrzynię Konta trzeba zrobić przyjemniejszą w obsłudze bo jest niewygodna bardzo i na pewno oddzielić potrawy gotowe od składników tak jak w Plecaku”. Makiety 1767 (Przedmioty) i 1768 (Towary), z telefonu i z komputera (1366 i 1920 px), autor przyjął bez uwag.
+
+1. **Zakładki jak filtry Targowiska.** Zamiast dwóch długich zakładek „Przedmioty” i „Towary” nad skrzynią stoi rząd przycisków: „Przedmioty”, potem każdy rodzaj towarów w kolejności zakładek Plecaka (Mikstury, Materiały, Części, Zioła, Minerały, Spiżarnia, Zwoje, Zasoby obozu) i Karty Talii Systemu. Przy „Przedmiotach” stoi zajętość skrzyni („8/30”), a przy rodzaju liczba różnych towarów tego rodzaju w skrzyni. Rodzaj widać, gdy leży w skrzyni albo ma go postać. Otwarta zakładka zostaje do zamknięcia gry.
+2. **Przedmioty: skrzynia i Plecak razem.** Oba w kafelkach Plecaka (rzadkość, ulepszenie, kłódka z poziomem): na telefonie skrzynia nad Plecakiem, na komputerze obok niego. Przedmiot ze skrzyni, którego klasa postaci nie nosi, jest przygaszony. Dotknięcie przedmiotu w skrzyni otwiera jego kartę: kto go włożył, czy postać go założy, porównanie z tym, co nosi w tym miejscu, i „Wyjmij”. Dotknięcie przedmiotu w Plecaku otwiera jego zwykłą kartę z „Włóż do Skrzyni Konta”. Nad skrzynią są „Wyjmij wszystko” i „Wyjmij zaznaczone”, a nad Plecakiem „Włóż wszystko”, „Włóż zaznaczone” i sortowanie Plecaka.
+3. **Towary: jeden wiersz na rzecz.** Każdy rodzaj ma jedną listę, towary skrzyni i postaci razem: wiersz na towar z „W skrzyni: 6” i „Masz: 5”. „Wyjmij” i „Włóż” w wierszu pytają suwakiem, ile sztuk, i są przygaszone, gdy nie ma czego przenieść. Sztuki od innych postaci wiersz podaje osobno („2 szt. od innych postaci”), bo Encyklopedia ich nie zaliczy. Nad listą są „Wyjmij wszystko”, „Wyjmij zaznaczone”, „Włóż wszystko” i „Włóż zaznaczone” dla całego rodzaju oraz „Sortuj:” (Kolejność, Liczba, Nazwa, zapamiętane na urządzeniu). Kolejność to kolejność z danych gry, którą serwer podaje w widoku skrzyni (`order`), a materiały idą według rzadkości. Na komputerze lista ma dwie kolumny, a na najwęższych telefonach przyciski wiersza stoją jeden nad drugim.
+4. **Spiżarnia jak w Plecaku.** Gotowe potrawy są pod nagłówkiem „Potrawy”, a ryby i plony pod „Składnikami”. Serwer oznacza potrawę w towarach skrzyni (`group: 'dish'`), tak jak w Plecaku.
+5. **Brakujący szczegół: bez zwijanych grup.** Dotąd towary skrzyni i postaci były w dwóch osobnych listach, w zwijanych grupach z „Wyjmij wszystko” pod nagłówkiem każdej kategorii (#314). Teraz każda kategoria ma własną zakładkę, a jej „Wyjmij wszystko” robi to samo.
+6. **Brakujący szczegół: krótsze zdanie Systemu.** Na górze zostało tylko zdanie o Encyklopedii, bo pojemność skrzyni widać nad kafelkami.
+7. **Brakujący szczegół: strzałki tylko w Plecaku.** Strzałki „lepszy” i „gorszy” od noszonego mają kafelki z Plecaka, jak w Plecaku. Przedmiot ze skrzyni porównuje się na jego karcie.
+8. **Sprawdzone:** `test/chest-page.test.js` (zakładki, kafelki, karta z „Wyjmij”, wiersze z liczbami, okno ilości, Potrawy i Składniki, sortowanie), `test/chest-take-many-page.test.js` i `test/chest-put-many-page.test.js` (przyciski wielu rzeczy naraz w zakładkach), testy serwera skrzyni oraz `tools/layout-check.cjs` (Spiżarnia skrzyni z dużymi liczbami).
+
 ## Kleryk mocniejszy na Arenie (#327, 13.12.2026, od 0.7.50)
 
 Autor: „Wzmocnijmy lekko Kleryka na Arenie”.
@@ -3493,6 +3506,8 @@ Pomysł gracza, przekazany przez autora: „W skrzyni konta pod każdą kategori
 2. **Brakujący szczegół: jedna kategoria.** Gdy w skrzyni leży tylko jedna kategoria towarów, pod nagłówkiem nie ma przycisku, bo „Wyjmij wszystko” nad listą robi to samo. W czasie zaznaczania („Wyjmij zaznaczone”) też go nie ma.
 3. **Brakujący szczegół: tylko wyjmowanie.** Gracz pisał o wyjmowaniu, więc „Twoje towary” zostają z „Włóż wszystko” i „Włóż zaznaczone” nad całą listą. Zakładka „Przedmioty” nie ma kategorii.
 4. **Sprawdzone:** `test/chest-take-many-page.test.js` (przyciski kategorii, wysłane towary, brak przycisków przy zaznaczaniu i przy jednej kategorii) i zrzuty w przeglądarce.
+
+*Od 0.7.51 każda kategoria ma własną zakładkę, a przycisk pod jej nagłówkiem zastąpiło „Wyjmij wszystko” tej zakładki: zob. „Skrzynia Konta w nowym wyglądzie (#328, 1767–1768, 13.12.2026, od 0.7.51)”.*
 
 ## Wymiana części: dowolna liczba wymian naraz (#315, 13.12.2026, od 0.7.42)
 

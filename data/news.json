@@ -2845,6 +2845,11 @@
       "id": "0.7.50",
       "title": "Wersja 0.7.50",
       "body": "- Kleryk jest mocniejszy: umiejętności Kleryka i wszystkich jego form zadają o 10% więcej obrażeń i leczą o 10% mocniej. Przy równym poziomie Kleryk wygrywał na Arenie najrzadziej ze wszystkich klas.\n- Umiejętności, które tylko wzmacniają albo osłaniają drużynę, działają jak dotąd.\n- Umiejętności działają wszędzie, więc Kleryk jest mocniejszy także na wyprawach, w Wieżach i w Labiryncie.\n- Postrachy Krainy i Bestie Gildii mają do 1,5% więcej Życia, więc padają w tym samym tempie co dotąd."
+    },
+    {
+      "id": "0.7.51",
+      "title": "Wersja 0.7.51",
+      "body": "- Skrzynia Konta jest wygodniejsza. Nad skrzynią jest rząd zakładek: „Przedmioty” i osobno każdy rodzaj towarów (Mikstury, Materiały, Zioła, Spiżarnia i inne). Przy każdej widać, ile leży w skrzyni.\n- W zakładce „Przedmioty” skrzynia i Plecak są na jednym ekranie, w kafelkach jak w Plecaku. Dotknij przedmiotu w skrzyni, a zobaczysz jego kartę, porównanie z tym, co nosisz, i przycisk „Wyjmij”.\n- Każdy towar ma jeden wiersz: ile leży w skrzyni i ile masz, z przyciskami „Wyjmij” i „Włóż”.\n- W Spiżarni gotowe potrawy są osobno od składników, tak jak w Plecaku."
     }
   ]
 }
