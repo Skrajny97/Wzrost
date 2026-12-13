@@ -3384,7 +3384,7 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
-## Ozdoby Obozu za Punkty Systemu i wygląd całego Obozu (#292, 1714–1727, 12.12.2026, do gry razem na komendę autora)
+## Ozdoby Obozu za Punkty Systemu i wygląd całego Obozu (#292, 1714–1738, 1762–1765, 12–13.12.2026, od 0.7.41)
 
 Autor, 12.12.2026: „Kolejną rzeczą do zrobienia będzie wygenerowanie większej ilości ozdób do Obozu […] Będą one tanie po 50-100 Punktów Systemu i działały będą tak jak wszystkie ozdoby do tej pory. Trzeba będzie tez utworzyc kategorie i wygodniejsze wybieranie i włączanie ozdób obozu, bo dorobimy coś takiego jak layout”, „te layouty tez beda do kupienia za Punkty Systemu” i „to ma być styl całego Obozu, nakładanie stylu na cały Obóz”.
 
@@ -3403,7 +3403,7 @@ Autor, 12.12.2026: „Kolejną rzeczą do zrobienia będzie wygenerowanie więks
     - „Obóz przyszłości” kosztuje 2000 PS (`data/cosmetics.json`, rodzaj `campStyle`), a „Obóz Systemu” nie wchodzi do gry;
     - wygląd powstaje w PixelLab na każdy etap Obozu, każdy poziom budynków, z Osadą i w Warowni, a ozdoby mają w nim własne miejsca;
     - każda ozdoba, także zimowe (podłaźniczka, snopek, sanie) i każda przyszła, ma wersję zwykłą i futurystyczną, a przy każdym nowym wyglądzie Obozu kolejną.
-6. **Do gry razem, na komendę autora.** Autor: „Nie wdrażaj ozdób i panel” i „Dopiero na moja komende wszystko razem wdrożysz jak już beda gotowe wszelkie wszystko i layout i dwie wersje ozdób”. Do tego czasu nic z tego nie trafia ani do gry, ani na wersję testową.
+6. **Do gry razem, na komendę autora.** Autor: „Nie wdrażaj ozdób i panel” i „Dopiero na moja komende wszystko razem wdrożysz jak już beda gotowe wszelkie wszystko i layout i dwie wersje ozdób”. Do tego czasu nic z tego nie trafiało ani do gry, ani na wersję testową. Autor dał komendę 13.12.2026, po przyjęciu 1762–1765: „zaakceptowane na stronie ocen... to chyba możesz wdrażać”. Wszystko weszło razem w 0.7.41, z wpisem „Co nowego?” po polsku i po angielsku.
 7. **Obóz przyszłości i ozdoby w jego wyglądzie** (1728–1738, ocenione 13.12.2026). Autor przyjął cały wygląd (1728, 2000 PS): obrazy z PixelLab dla każdego etapu Obozu, z Osadą i w Warowni (`src/client/art/board-future`, `board-tall-future`, `board-fortress-future`), i dla każdego budynku we wszystkich jego wyglądach (`src/client/art/camp-future`). Każda ozdoba ma też wygląd z przyszłości (`src/client/art/camp-decor-future`, 76 × 76) i w tym Obozie własne miejsce. Kupuje się ją raz: wygląd z przyszłości pojawia się sam, gdy Obóz przyszłości jest włączony. Wersje według ocen:
     - wersja 1: latarnie (1729), kwietnik (1731), ul (1733), Światowid (1735), podłaźniczka (1736), snopek (1737) i sanie (1738);
     - wersja 2: studnia (1730), strach na wróble (1732) i Kryształ Systemu (1734). Kryształ świeci o zmroku i nocą tak samo jak w wersji 1, bo jego środek jest w tym samym miejscu obrazka.
