@@ -283,8 +283,9 @@ describe("the camp board's touches", () => {
     assert.equal(count(lanterns.things, /matrix\(-1 0 0 1 /g), 1);
     assert.equal(count(lanterns.lights, /class="camp-decor-glow"/g), 2);
     const right = (tall) => campTouches(tall, [{ spot: 'right', art: 'decor-idol' }]).things.match(/x="([\d.]+)" y="([\d.]+)"/).slice(1).map(Number);
-    assert.deepEqual(right(false), [274, 382]);
-    assert.deepEqual(right(true), [274, 476]);
-    assert.deepEqual(right('fortress'), [191, 384]);
+    // A quarter bigger, from its top down: its top stays where it stood.
+    assert.deepEqual(right(false), [270, 382]);
+    assert.deepEqual(right(true), [270, 476]);
+    assert.deepEqual(right('fortress'), [187, 384]);
   });
 });

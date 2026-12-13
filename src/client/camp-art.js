@@ -660,7 +660,11 @@ function board(level, tall, winter = false, style = null) {
 const LIGHT_COLORS = ['#ffd56b', '#ff7a5c', '#8ee6a8', '#8cc4ff'];
 // A place's picture: hanging from the string (`at`, its top at the string),
 // standing with its middle at x, y, or a pair on both sides of the road
-// (`pair`, the right one mirrored, to face the road). On the Warownia's
+// (`pair`, the right one mirrored, to face the road). Made bigger
+// (DECORATION_SCALE), a picture grows about its middle, or from its top
+// down (`grow: 'down'`) or from its bottom up (`grow: 'up'`) where a name
+// of the board stands close above or below it, so that it reaches no
+// further under the name than before. On the Warownia's
 // board a place that would stand on its buildings moves up into the
 // Osada's band, beside the road (`fortress`, in that board's own units).
 // `poles`: where the string hangs and its two poles stand; `pole` and
@@ -669,12 +673,12 @@ const DECORATION_LOOKS = {
   camp: {
     spots: {
       'fire-string': { at: 0.18, size: 28 },
-      'fire-side': { x: 214, y: 262, size: 26 },
-      road: { pair: [155, 209], y: 306, size: 28 },
+      'fire-side': { x: 214, y: 262, size: 26, grow: 'up' },
+      road: { pair: [155, 209], y: 306, size: 28, grow: 'down' },
       west: { x: 155, y: 358, size: 28 },
       east: { x: 211, y: 358, size: 28 },
       fence: { x: 57, y: 420, size: 30 },
-      right: { x: 290, y: 398, size: 32, fortress: { x: 207, y: 400 } },
+      right: { x: 290, y: 398, size: 32, grow: 'down', fortress: { x: 207, y: 400 } },
     },
     poles: { left: 146, right: 222, top: 206, sag: 224, ground: 276 },
     pole: { color: WOOD, width: 2.2, edge: null, cap: null },
@@ -700,9 +704,9 @@ const DECORATION_LOOKS = {
   future: {
     spots: {
       'fire-string': { at: 0.2, size: 26 },
-      'fire-side': { x: 200, y: 199, size: 26 },
-      road: { pair: [160, 202], y: 311, size: 26 },
-      west: { x: 214, y: 462, size: 28 },
+      'fire-side': { x: 200, y: 199, size: 26, grow: 'down' },
+      road: { pair: [160, 202], y: 311, size: 26, grow: 'down' },
+      west: { x: 214, y: 462, size: 28, grow: 'down' },
       east: { x: 148, y: 102, size: 28 },
       fence: { x: 54, y: 412, size: 30 },
       right: { x: 228, y: 105, size: 26 },
@@ -712,6 +716,11 @@ const DECORATION_LOOKS = {
     string: '#3a4352',
   },
 };
+// The decorations stand a quarter bigger than their places' sizes, each
+// about its place's middle, the hanging ones from the string down (the
+// author, 13.12.2026: „Ozdoby Obozu powinny być trochę większe na planszy i
+// bardziej wpasowane saturacją do obu wersji Obozu”).
+const DECORATION_SCALE = 1.25;
 // Where a decoration's light glows in its picture, in its share of the
 // picture: the lantern's flame and the crystal (#292), and in the look of
 // the camp of the future (`future/…`) their pictures of the future.
@@ -741,7 +750,7 @@ export function campTouches(tall, decorations = [], winter = false, style = null
     if (!src) return [];
     const styled = Boolean(style && src.includes(`/camp-decor-${style}/`));
     const glow = DECORATION_GLOWS[styled ? `${style}/${art}` : art] ?? null;
-    const { size } = spot;
+    const size = spot.size * DECORATION_SCALE;
     if (typeof spot.at === 'number') {
       const at = point(spot.at);
       return [{ glow, src, x: at.x - size / 2, top: at.y - 1, size, turn: false, strung: true }];
@@ -749,14 +758,22 @@ export function campTouches(tall, decorations = [], winter = false, style = null
     const own = tall === 'fortress' && spot.fortress ? spot.fortress : null;
     const middle = own ? own.y : y(spot.y);
     const xs = spot.pair ?? [own ? own.x : spot.x];
-    return xs.map((x, index) => ({ glow, src, x: x - size / 2, top: middle - size / 2, size, turn: index === 1, strung: false }));
+    const top = spot.grow === 'down' ? middle - spot.size / 2 : spot.grow === 'up' ? middle + spot.size / 2 - size : middle - size / 2;
+    return xs.map((x, index) => ({ glow, src, x: x - size / 2, top, size, turn: index === 1, strung: false }));
   });
-  const standing = placed
+  // The decorations sit into the board as its buildings do (blend): their
+  // colours muted and dimmed by the buildings' own tone, which is the same
+  // in every look of the camp, and their edges soft, so that none stands
+  // out of the board brighter than the buildings around it.
+  filters += 1;
+  const tone = `camp-decor-blend-${filters}`;
+  const pictures = placed
     .map(({ src, x, top, size, turn }) => {
       const flip = turn ? ` transform="matrix(-1 0 0 1 ${(2 * x + size).toFixed(1)} 0)"` : '';
-      return `<image href="${src}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${size}" height="${size}"${flip}></image>`;
+      return `<image href="${src}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}"${flip} filter="url(#${tone})"></image>`;
     })
     .join('');
+  const standing = pictures && `${blend(tone)}${pictures}`;
   const glows = placed
     .map(({ glow, x, top, size, turn }) => {
       if (!glow) return '';

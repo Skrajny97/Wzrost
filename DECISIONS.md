@@ -3384,6 +3384,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Ozdoby Obozu: większe i w barwach planszy (#320, 1766, 13.12.2026, od 0.7.45)
+
+Autor: „Ozdoby Obozu powinny być trochę większe na planszy i bardziej wpasowane saturacją do obu wersji Obozu”.
+
+1. **Większe.** Każda ozdoba jest o jedną czwartą większa niż dotąd (`DECORATION_SCALE` w `src/client/camp-art.js`): w zwykłym Obozie latem i zimą, z Osadą, w Warowni i w Obozie przyszłości. Rośnie wokół swojego środka, a podłaźniczka od sznura w dół.
+2. **Brakujący szczegół: nazwy budynków.** Ozdoba, która stoi tuż pod nazwą budynku albo tuż nad nią, rośnie w stronę od tej nazwy (`grow: 'down'` albo `'up'` w `DECORATION_LOOKS`), więc nie wchodzi pod nią dalej niż przedtem. W zwykłym Obozie są to latarnie, snopek oraz Światowid i sanie, a w Obozie przyszłości latarnie, snopek i kwietnik.
+3. **Barwy.** Budynki mają przygaszone barwy i miękkie brzegi (`blend`, ton `BUILDING_TONE`), a ozdoby miały pełne barwy, więc odstawały od planszy jak naklejki. Teraz ozdoby dostają ten sam ton i te same miękkie brzegi co budynki. Ton budynków jest jeden dla każdego wyglądu Obozu, więc ozdoby pasują tak samo do zwykłego Obozu, do zimowego i do Obozu przyszłości.
+4. **Sprawdzone:** `test/camp-decorations-page.test.js` (miejsce Światowida po powiększeniu), zrzuty 24 plansz przed zmianą i po niej (zwykły Obóz latem i zimą, Obóz przyszłości, z Osadą i w Warowni, dwa zestawy ozdób) i pomiar, że żadna ozdoba nie zasłania nazwy budynku, Skrzyni Konta ani kłódki bardziej niż przedtem. Autor przyjął 1766 na stronie ocen (13.12.2026).
+
 ## Towarzysze: każdy z własną historią, poprawione rozmowy (#318–319, 13.12.2026, od 0.7.44)
 
 Autor: „Przycisk "Porozmawiaj ze wszystkimi" w Kwaterach nie zapisuje odpowiednich rozmów towarzyszom z Kwater. Do tego przejrzyj te rozmowy, bo w wielu z nich są nieścisłości logiczne i absurdy - popraw je.”

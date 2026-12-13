@@ -2815,6 +2815,11 @@
       "id": "0.7.44",
       "title": "Wersja 0.7.44",
       "body": "- Kwatery: dwóch towarzyszy mogło mieć tę samą historię i opowiadać ją słowo w słowo, także po „Porozmawiaj ze wszystkimi”. Teraz każdy ma własną. Jeśli dwóch miało jedną, ten zwerbowany później dostał nową i opowie ją od początku.\n- Kandydaci w Karczmie nie mają już historii, którą opowiada któryś z Twoich towarzyszy.\n- Poprawione rozmowy z towarzyszami. Nie wspominają już wspólnych przygód, których nie było, a ich historie zgadzają się z tym, co dzieje się w grze, np. z tym, że jeżdżą z Tobą konno."
+    },
+    {
+      "id": "0.7.45",
+      "title": "Wersja 0.7.45",
+      "body": "- Ozdoby Obozu są trochę większe i mają te same barwy co budynki, więc lepiej pasują do planszy: w zwykłym Obozie, zimą i w Obozie przyszłości."
     }
   ]
 }
