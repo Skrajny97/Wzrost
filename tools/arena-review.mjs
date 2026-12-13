@@ -164,6 +164,7 @@ const PERIODS = [
   ['od 0.7.23 (11.12)', '2026-12-11T21:38:24Z'],
   ['od 0.7.28 (12.12)', '2026-12-12T08:46:52Z'],
   ['od 0.7.32 (12.12, 20:03)', '2026-12-12T19:02:55Z'],
+  ['od 0.7.50 (13.12, 20:46)', '2026-12-13T19:46:12Z'],
 ];
 const fakeDuels = () => {
   const rng = engine.createRng('fake-duels').next;
@@ -796,13 +797,15 @@ console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(
 // Samotność, Leczenie razi and Ciosy leczą in part, the heals fading later,
 // a higher cap of a reflection, the summons' HP and blows) went into the
 // game in 0.7.32 (1709–1711; the workflow's run 49017719580): the Kleryk's
-// part in them moved the class by less than a point. Since then (#327, the
-// author, 13.12.2026: „Wzmocnijmy lekko Kleryka na Arenie”) the Kleryk made
-// stronger by its own skills, as the forms were in 0.6.91 and 0.7.27, and by
-// its blow: each variant a change of a copy of the game's data, on the pairs
-// of part 2 (the classes, the Kleryk by its level and its forms, the duels
-// the judge ended and their length) and on the Kleryk's forms swapped on the
-// same characters (part 5).
+// part in them moved the class by less than a point. Since 0.7.50 (#327, the
+// author, 13.12.2026: „Wzmocnijmy lekko Kleryka na Arenie”) the Kleryk's own
+// skills are ×1.1, as the forms were made stronger in 0.6.91 and 0.7.27 (the
+// workflow's run 49152002574 measured ×1.05, ×1.1 and ×1.15, their damage
+// and their healing apart, and the main stat's part of its blow): the game
+// beside the Kleryk as in 0.7.49, a change of a copy of the game's data, on
+// the pairs of part 2 (the classes, the Kleryk by its level and its forms,
+// the duels the judge ended and their length) and on the Kleryk's forms
+// swapped on the same characters (part 5).
 const classShares = (perClassBand) =>
   classOrder
     .map((classId) => {
@@ -838,24 +841,8 @@ const clericSkillsTimes = (factor, keys) => (data) => {
     for (const key of keys) if (skill.params && key in skill.params) skill.params[key] = times(skill.params[key], factor);
   }
 };
-// The main stat's part of the Kleryk's blow base (classes.json statDamage).
-const clericStatTimes = (factor) => (data) => {
-  const cleric = data.classes.find((one) => one.id === 'cleric');
-  cleric.statDamage = cleric.statDamage.map(([level, value]) => [level, value * factor]);
-};
-const KLERYK = [
-  ['umiejętności Kleryka ×1,05 (obrażenia i leczenie)', clericSkillsTimes(1.05, [...CLERIC_DAMAGE, ...CLERIC_HEALING])],
-  ['umiejętności Kleryka ×1,1 (obrażenia i leczenie)', clericSkillsTimes(1.1, [...CLERIC_DAMAGE, ...CLERIC_HEALING])],
-  ['umiejętności Kleryka ×1,15 (obrażenia i leczenie)', clericSkillsTimes(1.15, [...CLERIC_DAMAGE, ...CLERIC_HEALING])],
-  ['umiejętności Kleryka ×1,1, same obrażenia', clericSkillsTimes(1.1, CLERIC_DAMAGE)],
-  ['umiejętności Kleryka ×1,1, samo leczenie', clericSkillsTimes(1.1, CLERIC_HEALING)],
-  ['część ciosu Kleryka ze statystyki ×1,1', clericStatTimes(1.1)],
-  ['część ciosu Kleryka ze statystyki ×1,1 i umiejętności ×1,05', (data) => {
-    clericStatTimes(1.1)(data);
-    clericSkillsTimes(1.05, [...CLERIC_DAMAGE, ...CLERIC_HEALING])(data);
-  }],
-];
-console.log(`\n=== 5b. Kleryk mocniejszy (${seconds()} od startu) ===`);
+const KLERYK = [['jak w 0.7.49 (umiejętności Kleryka ÷1,1)', clericSkillsTimes(1 / 1.1, [...CLERIC_DAMAGE, ...CLERIC_HEALING])]];
+console.log(`\n=== 5b. Kleryk mocniejszy od 0.7.50 (${seconds()} od startu) ===`);
 console.log(`  dziś: ${spread(now.perForm)}; klasy: ${classShares(now.perClassBand)}; ${judgeLine(now)}`);
 console.log(`  Kleryk według poziomu dziś: ${clericBands(now)}`);
 const clericSwapsNow = new Map([...swapsNow].filter(([key]) => key.startsWith('cleric|')));

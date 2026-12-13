@@ -50,10 +50,12 @@
 // nine magic forms that 0.7.26 made stronger only to fit the model of the
 // duel tests are taken back, beside the game as it was in 0.7.27.
 // Since 0.7.50 (#327, the author, 13.12.2026: „Wzmocnijmy lekko Kleryka
-// na Arenie”): the game beside the Kleryk's own skills made stronger (their
-// blows' and spells' numbers and their healing's, the class's paths and its
-// forms' own), in the pairs of the duels since 0.7.32 (rivals of a similar
-// level, 1706 A) and against the pool the game draws the rivals from now.
+// na Arenie”) the Kleryk's own skills are ×1.1 (their blows' and spells'
+// numbers and their healing's, the class's paths and its forms' own; the
+// workflow's run 49152002574 measured ×1.05, ×1.1 and ×1.15): the game
+// beside the Kleryk as in 0.7.49, in the pairs of the duels since 0.7.32
+// (rivals of a similar level, 1706 A) and against the pool the game draws
+// the rivals from now.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -120,9 +122,7 @@ const clericSkillsTimes = (factor) => (data) => {
 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['umiejętności Kleryka ×1,05', clericSkillsTimes(1.05)],
-  ['umiejętności Kleryka ×1,1', clericSkillsTimes(1.1)],
-  ['umiejętności Kleryka ×1,15', clericSkillsTimes(1.15)],
+  ['jak w 0.7.49 (umiejętności Kleryka ÷1,1)', clericSkillsTimes(1 / 1.1)],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
