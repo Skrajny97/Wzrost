@@ -2248,6 +2248,10 @@
     "0.7.44": {
       "title": "Version 0.7.44",
       "body": "- Quarters: two companions could share the same story and tell it word for word, also after “Talk to everyone”. Now each has a story of their own. Where two shared one, the one recruited later got a new story and will tell it from the start.\n- Candidates at the Tavern no longer have a story that one of your companions already tells.\n- Companion talks corrected. They no longer recall shared adventures that never happened, and their stories match what happens in the game, for instance that they ride with you on horseback."
+    },
+    "0.7.45": {
+      "title": "Version 0.7.45",
+      "body": "- Camp decorations are a little bigger and share the buildings' colours, so they fit the board better: in the regular Camp, in winter and in the Camp of the Future."
     }
   }
 }
