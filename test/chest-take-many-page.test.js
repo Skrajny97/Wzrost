@@ -119,6 +119,42 @@ test('„Wyjmij wszystko” over each tab sends it whole, and the message says h
   assert.equal(page.toastBox.textContent, 'Wyjęto 2 z 3. Reszta została w Skrzyni, bo w plecaku zabrakło miejsca.');
 });
 
+// "Wyjmij wszystko" under each kind's heading of the goods (a player through
+// the author, 13.12.2026: „W skrzyni konta pod każdą kategorią materiały itd
+// powinna być opcja wyjmij wszystko aby móc zabrać wszystko z konkretnej
+// kategorii”): that kind's goods whole, by "kind:id"; none while marking,
+// and none with one kind only, which the tab's button takes whole.
+test('„Wyjmij wszystko” under each kind of goods sends that kind whole; none while marking, none with one kind', async () => {
+  await tap(tab('Towary'));
+  const group = (kind) => holder.find((node) => node.tagName === 'BUTTON' && node.getAttribute('data-chest-group') === kind)[0];
+  const groups = () =>
+    holder
+      .find((node) => node.tagName === 'BUTTON' && node.getAttribute('data-chest-group'))
+      .map((node) => [node.getAttribute('data-chest-group'), node.textContent, node.getAttribute('aria-label')]);
+  assert.deepEqual(groups(), [
+    ['resource', 'Wyjmij wszystko', 'Wyjmij wszystko: Zasoby obozu'],
+    ['herb', 'Wyjmij wszystko', 'Wyjmij wszystko: Zioła'],
+    ['material', 'Wyjmij wszystko', 'Wyjmij wszystko: Materiały'],
+  ]);
+  answer = () => ({ chest: chestWith(ITEMS, GOODS.slice(0, 2)), taken: { count: 1, of: 1 } });
+  await tap(group('material'));
+  assert.deepEqual(takes(), [{ goods: ['material:material:rare'] }]);
+  assert.equal(page.toastBox.textContent, 'Wyjęto 1 towar.');
+  assert.deepEqual(groups().map(([kind]) => kind), ['resource', 'herb']);
+
+  // While marking, the marks alone.
+  await tap(buttonNamed('Wyjmij zaznaczone'));
+  assert.deepEqual(groups(), []);
+  await tap(buttonNamed('Anuluj'));
+
+  // One kind left: the tab's „Wyjmij wszystko” only.
+  answer = () => ({ chest: chestWith(ITEMS, GOODS.slice(0, 1)), taken: { count: 1, of: 1 } });
+  await tap(group('herb'));
+  assert.deepEqual(takes().at(-1), { goods: ['herb:comfrey'] });
+  assert.deepEqual(groups(), []);
+  assert.equal(holder.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Wyjmij wszystko').length, 1);
+});
+
 test('„Wyjmij zaznaczone” marks the things in the bag\'s tiles, the bar counts them, and only the marked go; „Anuluj” leaves it', async () => {
   await tap(tab('Przedmioty'));
   await tap(buttonNamed('Wyjmij zaznaczone'));

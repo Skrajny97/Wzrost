@@ -2236,6 +2236,10 @@
     "0.7.41": {
       "title": "Version 0.7.41",
       "body": "- The “Camp decorations” panel under the Camp board now has categories: Winter, Nature, Camp and Magic, each with how many decorations it holds.\n- Seven new decorations for 50–100 System Points: Lanterns, Well, Flowerbed, Scarecrow, Beehive, System Crystal and Svetovid. You buy them in that panel and they are yours for good. The Lanterns and the System Crystal glow after dark.\n- A new “Camp look” tab changes the look of the whole Camp. The Camp of the Future, for 2000 System Points, has a metal wall, floor plates with neon paths, and machines and labs in place of the wooden buildings. The decorations get a look from the future too, and you can bring back the usual look at any time.\n- You can also buy the Camp of the Future in the System Shop, in the new Camp tab."
+    },
+    "0.7.42": {
+      "title": "Version 0.7.42",
+      "body": "- Account Chest: in the Goods tab, every category, such as Materials or Herbs, now has “Take out all” under its heading. It takes out the whole category at once.\n- Part exchange in Crafting: a new “Choose amount” button next to “Exchange 1” and “Exchange 10”. Pick on the slider how many parts you want to get and exchange them all with one button."
     }
   }
 }

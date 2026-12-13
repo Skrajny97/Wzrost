@@ -2800,6 +2800,11 @@
       "id": "0.7.41",
       "title": "Wersja 0.7.41",
       "body": "- Panel „Ozdoby Obozu” pod planszą Obozu ma teraz kategorie: Zimowe, Natura, Obozowe i Magiczne, każdą z liczbą ozdób.\n- Siedem nowych ozdób za 50–100 Punktów Systemu: latarnie, studnia, kwietnik, strach na wróble, ul, Kryształ Systemu i Światowid. Kupisz je w tym panelu i zostają z Tobą na zawsze. Latarnie i Kryształ Systemu świecą po zmroku.\n- Nowa zakładka „Wygląd Obozu” zmienia wygląd całego Obozu. „Obóz przyszłości” za 2000 Punktów Systemu ma metalowy mur, płyty z neonowymi ścieżkami, a w miejscu drewnianych budynków maszyny i laboratoria. Ozdoby też dostają wygląd z przyszłości, a zwykły wygląd przywrócisz w każdej chwili.\n- „Obóz przyszłości” kupisz też w Sklepie Systemu, w nowej zakładce „Obóz”."
+    },
+    {
+      "id": "0.7.42",
+      "title": "Wersja 0.7.42",
+      "body": "- Skrzynia Konta: w zakładce „Towary” pod nagłówkiem każdej kategorii, np. Materiały albo Zioła, stoi teraz „Wyjmij wszystko”. Wyjmuje całą tę kategorię naraz.\n- Wymiana części w Rzemiośle: nowy przycisk „Wybierz ilość” obok „Wymień 1” i „Wymień 10”. Suwakiem wybierasz, ile części chcesz dostać, i wymieniasz wszystko jednym przyciskiem."
     }
   ]
 }

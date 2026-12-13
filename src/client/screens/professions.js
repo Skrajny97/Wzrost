@@ -20,7 +20,7 @@
 
 import { companionBust, coreSlotArt, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, professionSprite, scrollArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
-import { materialIcon } from '../craft-table.js';
+import { materialIcon, piecesPicker } from '../craft-table.js';
 import { patternCost } from '../craft-cost.js';
 import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
@@ -1625,10 +1625,64 @@ export function mountProfessions(container, { params, navigate }) {
                   onClick: (event) => withButton(event.currentTarget, () => exchangeParts(id, count)),
                 }),
               ),
+              h('button', {
+                type: 'button',
+                class: 'button button--world button--small shop-button',
+                'data-exchange-pick': id,
+                disabled: source.count < exchange.rate,
+                text: t('Wybierz ilość'),
+                onClick: () => exchangeSheet(part, source, exchange.rate),
+              }),
             ),
           );
         }),
       ),
+    );
+  }
+
+  // Any number of exchanges at once (a player through the author,
+  // 13.12.2026: „obecnie żeby wymienić 100 części muszę kliknąć 10x,
+  // zamiast tego można by poprostu określić ilość wymian które chce się
+  // dokonać i zamknąć akcję jednym wyborem”): the parts to get on the Stół
+  // rozbiórki's slider (piecesPicker), from one up to as many as the parts a
+  // rarity lower allow, what goes for them, and one "Wymień".
+  function exchangeSheet(part, source, rate) {
+    const most = Math.floor(source.count / rate);
+    let count = 1;
+    const pieces = piecesPicker(most, t('Ile części'), (next) => set(next));
+    const costs = h('p', { class: 'sheet-text' });
+    const go = h('button', {
+      type: 'button',
+      class: 'button button--world',
+      'data-exchange-go': part.id,
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          await exchangeParts(part.id, count);
+          closeSheet();
+        }),
+    });
+    function set(next) {
+      count = Math.min(most, Math.max(1, next));
+      pieces.show(count);
+      costs.textContent = t('Oddasz {given} × {from} i dostaniesz {amount} × {to}.', { given: formatNumber(count * rate), from: source.name, amount: formatNumber(count), to: part.name });
+      go.textContent = t('Wymień {count}', { count: formatNumber(count) });
+    }
+    set(count);
+    openSheet(
+      h(
+        'div',
+        { class: 'item-details' },
+        h(
+          'div',
+          { class: 'item-head' },
+          h('span', { class: 'item-art', vars: { '--rarity': part.color } }, materialIcon(part.id, 32)),
+          h('div', {}, h('h2', { class: 'item-title', vars: { '--rarity': part.color }, text: part.name }), h('p', { class: 'item-meta', text: t('masz {count}', { count: formatNumber(part.count) }) })),
+        ),
+        h('p', { class: 'sheet-text', text: t('{name}: masz {count}', { name: source.name, count: formatNumber(source.count) }) }),
+        costs,
+      ),
+      pieces.node,
+      h('div', { class: 'sheet-actions' }, go),
     );
   }
 

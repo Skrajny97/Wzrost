@@ -7876,13 +7876,15 @@ a.camp-level-button {
 }
 
 /* The Warsztat's parts' exchange: the buttons go under the part, so its
-   name and counts keep the row's width. */
+   name and counts keep the row's width. On the narrowest phones "Wybierz
+   ilość" (0.7.42) goes a line lower rather than out of the card. */
 .part-exchange-row {
   flex-wrap: wrap;
 }
 
 .part-exchange-row .shop-buttons {
   flex-basis: 100%;
+  flex-wrap: wrap;
   justify-content: flex-end;
 }
 
@@ -19332,6 +19334,17 @@ button.tcard-slot {
   flex: 1 1 0;
   width: auto;
   min-width: max-content;
+}
+
+/* "Wyjmij wszystko" under a kind's heading of the Skrzynia konta's goods
+   (chest.js, 13.12.2026): small, at the right, over the kind's rows. */
+.chest-group-take {
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.chest-group-take .button {
+  flex: 0 0 auto;
 }
 
 /* "Rozbierz kilka" (character.js): the bag's items to mark, a tick on the
