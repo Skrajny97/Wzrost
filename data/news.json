@@ -2825,6 +2825,11 @@
       "id": "0.7.46",
       "title": "Wersja 0.7.46",
       "body": "- W Szlifierni, tak jak w Warsztacie, możesz robić biżuterię na niższym poziomie niż poziom postaci, np. dla słabszych postaci. Odznacz pole „Wytwarzaj biżuterię na najwyższy dostępny poziom postaci” i wybierz poziom suwakiem. Niższa biżuteria zużywa mniej kruszcu."
+    },
+    {
+      "id": "0.7.47",
+      "title": "Wersja 0.7.47",
+      "body": "- Arena: przy „Walcz N razy” każda walka po pierwszej idzie teraz z rywalem, z którym masz szansę zgarnąć najwięcej punktów oceny. Gra sprawdza Twoje szanse z każdym rywalem z listy i liczy, ile punktów da wygrana, a ile zabierze przegrana. Same walki idą jak zwykle. Tak samo na Arenie drużynowej."
     }
   ]
 }

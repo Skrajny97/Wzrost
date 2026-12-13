@@ -750,13 +750,14 @@
         "rivals": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["count", "pool", "rerollsPerDay", "levelShare", "levelMin"],
+          "required": ["count", "pool", "rerollsPerDay", "levelShare", "levelMin", "seriesSamples"],
           "properties": {
             "count": { "type": "integer", "minimum": 1, "description": "Ilu rywali do wyboru." },
             "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci o najbliższej ocenie się ich losuje." },
             "rerollsPerDay": { "type": "integer", "minimum": 1, "description": "Ile razy dziennie (od północy czasu polskiego) gracz może wylosować innych rywali przyciskiem „Losuj innych” (874)." },
             "levelShare": { "type": "number", "exclusiveMinimum": 0, "description": "Pula rywali tylko spośród postaci, których poziom różni się najwyżej o taką część wyższego z dwóch poziomów (1706 A, 12.12.2026: 10%); gdy takich jest za mało, pulę dopełniają najbliżsi poziomem." },
-            "levelMin": { "type": "integer", "minimum": 0, "description": "Przy niskich poziomach różnica poziomów w puli rywali może być i tak co najmniej taka (1706 A: 5 poziomów)." }
+            "levelMin": { "type": "integer", "minimum": 0, "description": "Przy niskich poziomach różnica poziomów w puli rywali może być i tak co najmniej taka (1706 A: 5 poziomów)." },
+            "seriesSamples": { "type": "integer", "minimum": 1, "description": "Przy „Walcz N razy” każdą walkę po pierwszej gra toczy z tym z rywali, z którym średnio zgarnie się najwięcej punktów oceny (#322). Szanse z każdym rywalem liczy z tylu próbnych pojedynków." }
           }
         },
         "duel": {
@@ -966,7 +967,8 @@
               "required": [
                 "count",
                 "pool",
-                "rerollsPerDay"
+                "rerollsPerDay",
+                "seriesSamples"
               ],
               "properties": {
                 "count": {
@@ -983,6 +985,11 @@
                   "type": "integer",
                   "minimum": 1,
                   "description": "Ile razy dziennie gracz może wylosować inne drużyny („Losuj innych”)."
+                },
+                "seriesSamples": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Przy „Walcz N razy” każdą walkę po pierwszej gra toczy z tą z drużyn, z którą średnio zgarnie się najwięcej punktów oceny (#322). Szanse z każdą drużyną liczy z tylu próbnych walk."
                 }
               }
             },

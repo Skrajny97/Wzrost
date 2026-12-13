@@ -326,6 +326,32 @@ describe('the Arena drużynowa through the API', () => {
     assert.equal((await first('SELECT COUNT(*) AS n FROM arena_fights')).n, 0);
   });
 
+  // As the duels' (#322): Cezary's team, of Bolek's classes and levels, is
+  // rated far above Ala's, Bolek's and Darek's far below, so a fight with
+  // Cezary's team brings more whatever the chances.
+  test('„Walcz N razy”: each fight after the first goes to the team a fight with brings the most points on average (#322)', async () => {
+    const cezary = await player('teamcezary', 'Cezary', 'mage', 30);
+    const darek = await player('teamdarek', 'Darek', 'mage', 30);
+    for (const who of [ala, bolek, cezary, darek]) await hire(who);
+    for (const who of [bolek, cezary, darek]) await teams(who);
+    await run('UPDATE team_arena_ratings SET rating = 1800 WHERE character_id = ?', cezary.id);
+    await run('UPDATE team_arena_ratings SET rating = 200 WHERE character_id IN (?, ?)', bolek.id, darek.id);
+    const byId = (a, b) => a - b;
+    assert.deepEqual((await teams(ala)).data.arena.rivals.map((rival) => rival.id).sort(byId), [bolek.id, cezary.id, darek.id].sort(byId));
+    const opening = await fight(ala, darek.id);
+    assert.equal(opening.status, 200, JSON.stringify(opening.data).slice(0, 300));
+    const next = await call('POST', '/api/settlement/arena/teams/fight', { cookie: ala.cookie, body: { pick: 'best' } });
+    assert.equal(next.status, 200, JSON.stringify(next.data).slice(0, 300));
+    assert.equal(next.data.fight.rival.id, cezary.id);
+    assert.deepEqual(
+      next.data.fight.fight.enemies.map((unit) => unit.name),
+      ['Cezary', 'Cezary 1', 'Cezary 2'],
+    );
+    assert.equal(next.data.arena.fights.left, rules.fightsPerDay - 2);
+    assert.equal(next.data.fight.before, opening.data.fight.after);
+    assert.equal(await ratingOf(ala), next.data.fight.after);
+  });
+
   test("one that fought this week stays a rival till its end, alone once its companions stay home; draws need a team", async () => {
     await hire(ala);
     await hire(bolek);

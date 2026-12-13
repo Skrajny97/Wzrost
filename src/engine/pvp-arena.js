@@ -256,6 +256,49 @@ export function ratingStakes(rating, rivalRating, content) {
   return /** @type {Record<Result, number>} */ (Object.fromEntries((/** @type {Result[]} */ (Object.keys(SCORES))).map((result) => [result, ratingChanges(rating, rivalRating, result, content).attacker])));
 }
 
+// The attacker's chances against a rival (#322): the shares of the wins,
+// draws and losses of `samples` fights, `fight(seed)` giving each one's
+// result (a duel or a battle without its log), each with its own seed made
+// from `seed`. The fights fought for real take seeds of their own.
+/**
+ * @param {(seed: string) => Result} fight
+ * @param {number} samples
+ * @param {string} seed
+ * @returns {Record<Result, number>}
+ */
+export function fightOdds(fight, samples, seed) {
+  /** @type {Record<Result, number>} */
+  const counts = { win: 0, loss: 0, draw: 0 };
+  for (let index = 0; index < samples; index += 1) counts[fight(`${seed}:${index}`)] += 1;
+  return { win: counts.win / samples, loss: counts.loss / samples, draw: counts.draw / samples };
+}
+
+// What a fight with a rival brings the attacker's rating on average
+// (#322): what each result brings (`stakes`, ratingStakes) times its share
+// of the fights (`odds`, fightOdds).
+/**
+ * @param {Record<Result, number>} odds
+ * @param {Record<Result, number>} stakes
+ * @returns {number}
+ */
+export const expectedChange = (odds, stakes) => odds.win * stakes.win + odds.loss * stakes.loss + odds.draw * stakes.draw;
+
+// The rival each fight after the first of „Walcz {count} razy” takes, of
+// those offered then (#322; the author, 13.12.2026: „powinno brać tych z
+// którymi masz szanse duzo punktów zgarnąć”): the one a fight with brings
+// the rating the most points on average (expectedChange); among as good
+// ones, the one with the bigger share of wins, then the one of the lowest
+// level, then the lowest id. Null when none is offered.
+/**
+ * @template {{ id: number, level: number, odds: Record<Result, number>, stakes: Record<Result, number> }} T
+ * @param {T[]} rivals
+ * @returns {T | null}
+ */
+export function seriesRival(rivals) {
+  const worth = (/** @type {T} */ rival) => expectedChange(rival.odds, rival.stakes);
+  return [...rivals].sort((a, b) => worth(b) - worth(a) || b.odds.win - a.odds.win || a.level - b.level || a.id - b.id)[0] ?? null;
+}
+
 // The rivals offered: rivals.count of the `candidates` (the server's,
 // nearest ratings first, at most rivals.pool of them, none of the player's
 // own account), drawn with `seed`, the highest rating first. Those in

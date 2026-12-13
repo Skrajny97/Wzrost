@@ -64,15 +64,6 @@ export const say = (text, values = {}) =>
 // A rating's move with its sign: "+16", "−9", "0".
 export const signed = (change) => (change > 0 ? `+${formatNumber(change)}` : change < 0 ? `−${formatNumber(-change)}` : '0');
 
-// The rival each fight after the first of „Walcz {count} razy” takes
-// (#307), of those offered after the fight before: the one a win against
-// brings the nearest number of points to `win`, what a win against the
-// rival of the first fight brought; among those, the one of the lowest
-// level, then of the lowest rating, then the first on the list. Also the
-// Arena drużynowa's (team-arena.js).
-export const nearestRival = (rivals, win) =>
-  [...rivals].sort((a, b) => Math.abs(a.stakes.win - win) - Math.abs(b.stakes.win - win) || a.level - b.level || a.rating - b.rating)[0] ?? null;
-
 // The words of a defence by its result, from the defender's side.
 const DEFENCE_TEXTS = { win: 'defenceWin', loss: 'defenceLoss', draw: 'defenceDraw' };
 
@@ -598,20 +589,19 @@ export function mountPvpArena(holder, place = null) {
   // was worth 23 points, and the button under the list fought four times
   // the one of the lowest level, worth 4): the fights left today one after
   // another, the first against `first`, the rival whose card it is, each
-  // next against the rival nearestRival picks of those offered after the
-  // fight before, as so many taps on "Walcz" would; their playbacks never
-  // open by themselves, and one sheet sums them up (bulk.js): each fight
-  // with its result, the rating's move and „Obejrzyj walkę”, then the
-  // rating before and after them all.
+  // next against the rival the server picks of those offered after the
+  // fight before, the one a fight with brings the most points on average
+  // ({ pick: 'best' }, #322; before, the one worth about as many points
+  // as the first); their playbacks never open by themselves, and one sheet
+  // sums them up (bulk.js): each fight with its result, the rating's move
+  // and „Obejrzyj walkę”, then the rating before and after them all.
   async function fightMany(first) {
     const { texts } = view;
-    const win = first.stakes.win;
     let current = view;
     let answer = null;
     const { done, error } = await repeated(view.fights.left, async (index) => {
-      const rival = current.fights.left > 0 ? (index === 0 ? first : nearestRival(current.rivals, win)) : null;
-      if (!rival) return null;
-      answer = await call('POST', '/api/settlement/arena/fight', { rivalId: rival.id });
+      if (current.fights.left <= 0 || current.rivals.length === 0) return null;
+      answer = await call('POST', '/api/settlement/arena/fight', index === 0 ? { rivalId: first.id } : { pick: 'best' });
       current = answer.arena;
       return answer.fight;
     });
@@ -641,14 +631,14 @@ export function mountPvpArena(holder, place = null) {
   }
 
   // Under the rivals while two fights or more are left today, a line on
-  // how „Walcz {count} razy” picks the rivals (#307).
+  // how „Walcz {count} razy” picks the rivals (#307, #322).
   function seriesNote() {
     const { fights } = view;
     if (fights.left < 2) return null;
     return h(
       'div',
       { class: 'pvp-arena-bulk' },
-      h('p', { class: 'muted pvp-arena-bulk-note', text: t('„Walcz {count} razy” przy rywalu: pierwsza walka z nim, a każda następna z rywalem za podobną liczbę punktów oceny.', { count: fights.left }) }),
+      h('p', { class: 'muted pvp-arena-bulk-note', text: t('„Walcz {count} razy” przy rywalu: pierwsza walka z nim, a każda następna z rywalem, z którym masz szansę zgarnąć najwięcej punktów oceny.', { count: fights.left }) }),
     );
   }
 

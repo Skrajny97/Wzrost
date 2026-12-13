@@ -36,8 +36,10 @@ import {
   duelSeason,
   duelTempo,
   duelist,
+  expectedChange,
   expectedScore,
   exploringHourGold,
+  fightOdds,
   judgeShare,
   leagueOfLevel,
   monsterCombatant,
@@ -46,6 +48,7 @@ import {
   ratingStakes,
   rerollsLeft,
   seasonRating,
+  seriesRival,
   simulateFight,
   unlockMessages,
   weekLeagues,
@@ -396,6 +399,44 @@ describe("the Arena's rules", () => {
     assert.deepEqual(ratingStakes(1000, 1000, content), { win: attackK / 2, loss: -attackK / 2, draw: 0 });
   });
 
+  test('„Walcz N razy” takes next the rival a fight with brings the rating the most points on average: its chances by what each result brings (#322)', () => {
+    // The chances: the shares of the results of so many fights, each with
+    // a seed of its own; the same seed gives the same chances.
+    const seeds = [];
+    const results = ['win', 'loss', 'win', 'draw'];
+    assert.deepEqual(
+      fightOdds((seed) => results[seeds.push(seed) % results.length], 8, 'pair'),
+      { win: 0.5, loss: 0.25, draw: 0.25 },
+    );
+    assert.equal(new Set(seeds).size, 8);
+    const ala = fighter('warrior', 60, 'Ala');
+    const bolek = fighter('mage', 60, 'Bolek');
+    const duel = (seed) => arenaDuel({ attacker: ala, defender: bolek, seed }, content, { record: false }).result;
+    const odds = fightOdds(duel, 12, 'ala:bolek');
+    assert.deepEqual(fightOdds(duel, 12, 'ala:bolek'), odds);
+    assert.equal(odds.win + odds.loss + odds.draw, 1);
+    // On average: what each result brings by its share.
+    const even = ratingStakes(1000, 1000, content);
+    assert.equal(expectedChange({ win: 0.75, loss: 0.25, draw: 0 }, even), 0.75 * even.win + 0.25 * even.loss);
+    // A rival rated above the character, whom it seldom beats, gives way to
+    // one rated as it is, whom it nearly always beats; the same rival
+    // beaten as often goes first.
+    const above = ratingStakes(1000, 1200, content);
+    assert.ok(above.win > even.win);
+    const strong = { id: 1, level: 62, odds: { win: 0.2, loss: 0.8, draw: 0 }, stakes: above };
+    const weak = { id: 2, level: 58, odds: { win: 0.95, loss: 0.05, draw: 0 }, stakes: even };
+    assert.equal(seriesRival([strong, weak]), weak);
+    const beaten = { ...strong, odds: weak.odds };
+    assert.equal(seriesRival([weak, beaten]), beaten);
+    // As good on average: the one with more wins, then the lowest level,
+    // then the lowest id.
+    const halves = { id: 3, level: 60, odds: { win: 0.5, loss: 0.5, draw: 0 }, stakes: even };
+    const draws = { id: 4, level: 59, odds: { win: 0.25, loss: 0.25, draw: 0.5 }, stakes: even };
+    assert.equal(seriesRival([draws, halves]), halves);
+    assert.equal(seriesRival([{ ...halves, id: 6 }, { ...halves, id: 5, level: 61 }, { ...halves, id: 7 }]).id, 6);
+    assert.equal(seriesRival([]), null);
+  });
+
   test('a new season brings every rating back to the start (1708 A), from the first Monday of a month', () => {
     assert.equal(rules.season.share, 1);
     for (const rating of [1400, 600, 1401, 999, 1000, 2500]) {
@@ -729,6 +770,42 @@ describe('the Arena through the API', () => {
     assert.equal(seen.defences[0].unseen, true);
     const again = (await arena(bolek)).data.arena.defences;
     assert.deepEqual(again, [{ ...seen.defences[0], unseen: false }]);
+  });
+
+  // Cezary, of Bolek's class and level, is rated far above Ala, Bolek and
+  // Darek far below her: whatever her chances, a fight with Cezary brings
+  // her rating more (a win there brings all the points, a loss none; with
+  // the others a win none, a loss all).
+  test('„Walcz N razy”: each fight after the first goes to the rival a fight with brings the most points on average, fought as any other (#322)', async () => {
+    const cezary = await player('arenacezary', 'Cezary', 'mage', 30);
+    const darek = await player('arenadarek', 'Darek', 'mage', 30);
+    for (const who of [bolek, cezary, darek]) await arena(who);
+    await run('UPDATE arena_ratings SET rating = 1800 WHERE character_id = ?', cezary.id);
+    await run('UPDATE arena_ratings SET rating = 200 WHERE character_id IN (?, ?)', bolek.id, darek.id);
+    const byId = (a, b) => a - b;
+    assert.deepEqual(rivalIds((await arena(ala)).data.arena).sort(byId), [bolek.id, cezary.id, darek.id].sort(byId));
+    const opening = await fight(ala, darek.id);
+    assert.equal(opening.status, 200, JSON.stringify(opening.data).slice(0, 300));
+    const next = await call('POST', '/api/settlement/arena/fight', { cookie: ala.cookie, body: { pick: 'best' } });
+    assert.equal(next.status, 200, JSON.stringify(next.data).slice(0, 300));
+    const { fight: last, arena: after } = next.data;
+    assert.equal(last.rival.id, cezary.id);
+    assert.equal(last.rival.name, 'Cezary');
+    assert.equal(last.fight.enemies[0].name, 'Cezary');
+    // Fought as any other: the day's count, both ratings moved, the defence
+    // for Cezary to see.
+    assert.equal(after.fights.left, content.settlement.arena.fightsPerDay - 2);
+    assert.equal(last.before, opening.data.fight.after);
+    assert.equal(await ratingOf(ala), last.after);
+    const changes = ratingChanges(last.before, 1800, last.result, content);
+    assert.equal(last.change, changes.attacker);
+    assert.equal(await ratingOf(cezary), 1800 + changes.defender);
+    assert.equal((await arena(cezary)).data.arena.defences[0].name, 'Ala');
+    // With no fight left, none.
+    await run('UPDATE arena_ratings SET fights = ? WHERE character_id = ?', content.settlement.arena.fightsPerDay, ala.id);
+    const used = await call('POST', '/api/settlement/arena/fight', { cookie: ala.cookie, body: { pick: 'best' } });
+    assert.equal(used.status, 409);
+    assert.equal(used.data.error.code, 'used');
   });
 
   // A fight sent just before Monday's midnight, saved after another look
