@@ -2780,6 +2780,11 @@
       "id": "0.7.37",
       "title": "Wersja 0.7.37",
       "body": "- Na Arenie „Walcz N razy” stoi teraz przy każdym rywalu, obok „Walcz”. Pierwsza walka jest z rywalem, którego wybierzesz, a każda następna z rywalem, za którego wygraną zgarniesz podobnie dużo punktów oceny. Tak samo w zakładce „Drużyny”.\n- Zaklęcie żywiołu u Wiedany kosztuje teraz złoto i 3 części do rzemiosła w rzadkości zaklinanego przedmiotu, na przykład 3 Rzemienie za rzadki miecz. Materiałów już nie bierze, a każdy żywioł kosztuje tyle samo.\n- Zimowe zadanie nazywa się teraz „Złów rybę na Wigilię” i liczy się w nim każda złowiona ryba, na każdym poziomie Rybołówstwa."
+    },
+    {
+      "id": "0.7.38",
+      "title": "Wersja 0.7.38",
+      "body": "- Po zaznaczeniu materiału w Stole rozbiórki wybrana jest najpierw 1 sztuka, a nie cały stos. Liczbę sztuk ustawisz suwakiem między „−” a „+”, a „wszystkie” nadal wybiera cały stos.\n- Ten sam suwak jest na karcie materiału."
     }
   ]
 }

@@ -46,6 +46,41 @@ export const MATERIALS_HINT = 'Z pokonanych stworów zdobędziesz różne materi
 // A material's name as a title: "Materiał rzadki".
 export const materialTitle = (material) => material.label.charAt(0).toUpperCase() + material.label.slice(1);
 
+// How many pieces of a stack of `most`: the count and "wszystkie" over a
+// row of "−", a slider and "+" (the author, 13.12.2026: "trzeba zrobić tam
+// suwaki obok samych plusów i minusów"), the slider as the Skrzynia
+// Konta's (chest.js). Each control asks `pick` for a count; `show` puts
+// the one chosen on them.
+function piecesPicker(most, label, pick) {
+  let shown = 1;
+  const value = h('output', { class: 'fire-trade-amount', 'aria-live': 'off' });
+  const slider = h('input', {
+    type: 'range',
+    class: 'duration-slider',
+    min: 1,
+    max: most,
+    step: 1,
+    value: 1,
+    'aria-label': label,
+    disabled: most <= 1,
+    onInput: () => pick(Number(slider.value)),
+  });
+  const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => pick(shown - 1) });
+  const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => pick(shown + 1) });
+  const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => pick(most) });
+  const show = (count) => {
+    shown = count;
+    value.textContent = t('{count} szt.', { count: formatNumber(count) });
+    slider.value = String(count);
+    slider.setAttribute('aria-valuetext', value.textContent);
+    slider.style.setProperty('--fill', `${((count - 1) / Math.max(1, most - 1)) * 100}%`);
+    less.disabled = count <= 1;
+    more.disabled = count >= most;
+  };
+  const node = h('div', { class: 'craft-pieces' }, h('p', { class: 'craft-pieces-head' }, value, all), h('div', { class: 'duration-row' }, less, slider, more));
+  return { node, show };
+}
+
 // A material's card, from the bag or from the table's Materiały: what it is
 // and what the table makes of it, as many pieces as chosen to the table's
 // queue (the author: "Powinna być mozliwosc przerobienia pojedynczej sztuki
@@ -65,7 +100,7 @@ export function materialSheet(material, start = 1) {
   const meta = h('p', { class: 'item-meta', text: t('{rarity} · {count} szt.', { rarity: material.rarityName, count: formatNumber(material.count) }) });
   let count = start;
   const price = (amount) => saleGold(material.price, amount);
-  const value = h('output', { class: 'herb-count-value' });
+  const pieces = piecesPicker(material.count, t('Ile sztuk'), (next) => set(next));
   const makes = h('p', { class: 'sheet-text' });
   const sell = h('button', { type: 'button', class: 'button button--system' });
   const process = built
@@ -80,17 +115,12 @@ export function materialSheet(material, start = 1) {
           }),
       })
     : table && h('a', { class: 'button button--world', href: `#/oboz/${table.id}`, onClick: closeSheet, text: t('Zbuduj Stół rozbiórki') });
-  const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
-  const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
-  const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(material.count) });
   function set(next) {
     count = Math.min(material.count, Math.max(1, next));
-    value.textContent = t('{count} szt.', { count: formatNumber(count) });
+    pieces.show(count);
     makes.textContent = t('Stół rozbiórki zrobi z tego: {part} ×{count}.', { part: material.part, count: formatNumber(count) });
     if (built) process.textContent = t('Przerób {count} szt.', { count: formatNumber(count) });
     sell.textContent = t('Sprzedaj za {gold} złota', { gold: formatNumber(price(count)) });
-    less.disabled = count === 1;
-    more.disabled = count === material.count;
   }
   set(count);
   sell.addEventListener('click', async (event) => {
@@ -126,7 +156,7 @@ export function materialSheet(material, start = 1) {
       built && needs !== null && h('p', { class: 'system-hint', text: t('Ten materiał Stół rozbiórki przerobi od swojego poziomu {level}.', { level: needs }) }),
       built && needs === null && full && h('p', { class: 'system-hint', text: t('Kolejka stołu jest pełna ({limit} zleceń). Poczekaj, aż skończy się pierwsze.', { limit: crafting.limit }) }),
     ),
-    h('div', { class: 'herb-count' }, less, value, more, all),
+    pieces.node,
     // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
     bagListing({ kind: 'material', key: material.key, name: materialTitle(material), count: material.count, scrap: material.price }, () => count),
     h('div', { class: 'sheet-actions' }, process, sell),
@@ -134,8 +164,10 @@ export function materialSheet(material, start = 1) {
 }
 
 // The table's tab shown, and the marks on its Materiały (each stack with the
-// pieces chosen for it under its row, the whole stack at first) and
-// Przedmioty, kept while the screen draws again.
+// pieces chosen for it under its row, one piece at first: the author,
+// 13.12.2026, "Niech w Stole rozbiórki domyślnie wybiera 1 sztukę
+// materiału, a nie maksymalna ilość") and Przedmioty, kept while the screen
+// draws again.
 let tableTab = 'materials';
 const markedMaterials = new Map();
 const markedItems = new Set();
@@ -143,10 +175,10 @@ const markedItems = new Set();
 // The Materiały tab: a tap on a material opens its card for as many pieces
 // as chosen, and its tick marks it to go to the table with the others marked
 // (the author: "Dodajmy jeszcze opcje zaznaczania roznych materialow w Stole
-// rozbiórki"), each an order of its own: the whole stack, or fewer pieces
-// chosen under its row once marked (a player on the chat, 6.11.2026: "nie
-// da się wybrać ilości pojedynczego materiału do przerobienia, tylko wrzuca
-// od razu wszystkie").
+// rozbiórki"), each an order of its own: one piece, or as many as chosen
+// under its row once marked (a player on the chat, 6.11.2026: "nie da się
+// wybrać ilości pojedynczego materiału do przerobienia, tylko wrzuca od
+// razu wszystkie"; the author, 13.12.2026: one piece at first).
 function materialsTab(crafting, built, full) {
   if (crafting.materials.length === 0) return h('p', { class: 'system-hint', text: t(MATERIALS_HINT) });
   const takes = (material) => material.needs === null;
@@ -186,11 +218,8 @@ function materialsTab(crafting, built, full) {
   };
   const row = (material) => {
     // The pieces to go, under the row of a marked stack.
-    const value = h('output', { class: 'herb-count-value' });
-    const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => pick(markedMaterials.get(material.key) - 1) });
-    const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => pick(markedMaterials.get(material.key) + 1) });
-    const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => pick(material.count) });
-    const pieces = h('div', { class: 'herb-count craft-count' }, less, value, more, all);
+    const picker = piecesPicker(material.count, t('Ile sztuk przerobić: {name}', { name: material.name }), (next) => pick(next));
+    const pieces = picker.node;
     // What the row says the table makes: the pieces chosen of a marked stack.
     // No rarity word: the material's name says it (#295, "Materiał rzadki").
     const meta = h('span', { class: 'item-meta' });
@@ -205,9 +234,7 @@ function materialsTab(crafting, built, full) {
     function pick(next) {
       const count = Math.min(material.count, Math.max(1, next));
       markedMaterials.set(material.key, count);
-      value.textContent = t('{count} szt.', { count: formatNumber(count) });
-      less.disabled = count === 1;
-      more.disabled = count === material.count;
+      picker.show(count);
       describe(count);
     }
     const shown = () => {
@@ -225,7 +252,7 @@ function materialsTab(crafting, built, full) {
         disabled: !built || !takes(material),
         onClick: () => {
           if (markedMaterials.has(material.key)) markedMaterials.delete(material.key);
-          else markedMaterials.set(material.key, material.count);
+          else markedMaterials.set(material.key, 1);
           mark.setAttribute('aria-pressed', String(markedMaterials.has(material.key)));
           shown();
           update();
