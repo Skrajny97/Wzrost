@@ -53,6 +53,7 @@ import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
 import { formatWait, stableNote } from '../stable.js';
 import { confirmAction, lockLabel, openSheet, systemPanel, toast, withButton } from '../ui.js';
+import { simpleMode } from '../power.js';
 import { openEvent } from '../event.js';
 import { copyShort, partyCopies, partyEchoes, setOutTrip } from './party.js';
 import { doingText } from '../party-doing.js';
@@ -1708,7 +1709,8 @@ export function mountCombat(container, { params, navigate }) {
       if (threat) {
         fill(
           chanceLine,
-          ...boldIn('Szansa porażki: {chance}. Po porażce wracasz bez łupów z tej wyprawy i tracisz część doświadczenia.', { chance: faintText(threat, faints?.[minutes]) }, 'chance'),
+          // The simplified mode without what a defeat takes (#299).
+          ...boldIn(simpleMode() ? 'Szansa porażki: {chance}.' : 'Szansa porażki: {chance}. Po porażce wracasz bez łupów z tej wyprawy i tracisz część doświadczenia.', { chance: faintText(threat, faints?.[minutes]) }, 'chance'),
         );
       }
       const advice = threat ? adviceFor(ratings, faints) : null;
@@ -2153,6 +2155,7 @@ export function mountCombat(container, { params, navigate }) {
   // How many of a kind are left and when they come back, or `none` once
   // all are used.
   function leftText(kind, none) {
+    if (kind.left > 0 && simpleMode()) return t('Raport od razu. Zostało: {left} z {all}.', { left: kind.left, all: kind.count });
     return kind.left > 0
       ? t('Wyprawa jak na {time}, z raportem od razu. Zostało: {left} z {all}. Gdy zużyjesz wszystkie, wrócą po {hours} godzinach.', {
           time: formatMinutes(kind.minutes),

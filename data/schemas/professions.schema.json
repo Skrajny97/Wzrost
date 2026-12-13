@@ -479,6 +479,7 @@
         "share": { "type": "number", "minimum": 0, "maximum": 1, "description": "Udział XP postaci z pracy Awatara względem tej samej pracy postaci (0.25: ćwierć)." },
         "professionShare": { "type": "number", "minimum": 0, "maximum": 1, "description": "Udział postępu profesji (XP profesji) z pracy Awatara względem tej samej pracy postaci (1: cały, 1020.1)." },
         "description": { "type": "string", "minLength": 1, "description": "Opis na karcie zakupu w zakładce Profesje." },
+        "brief": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): co Awatar robi, jednym krótkim zdaniem, zamiast opisu na karcie zakupu." },
         "texts": {
           "type": "object",
           "additionalProperties": false,
@@ -505,6 +506,7 @@
             "name": { "type": "string", "minLength": 1 },
             "price": { "type": "integer", "minimum": 1 },
             "description": { "type": "string", "minLength": 1 },
+            "brief": { "type": "string", "minLength": 1 },
             "texts": {
               "type": "object",
               "additionalProperties": false,

@@ -3,23 +3,32 @@
   "evolutions": {
     "barbarian": {
       "name": "Barbarian",
+      "strong": "Deals huge damage to a single enemy.",
+      "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Fury",
-        "text": "The less HP, the more damage: up to +30% at 10% HP."
+        "text": "The less HP, the more damage: up to +30% at 10% HP.",
+        "brief": "The less HP it has, the harder it hits."
       }
     },
     "gladiator": {
       "name": "Gladiator",
+      "strong": "Does best when there are many enemies.",
+      "weak": "Does worse against one strong enemy.",
       "trait": {
         "name": "Spectacle",
-        "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%."
+        "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%.",
+        "brief": "Hits harder with each enemy it defeats, until the end of the fight."
       }
     },
     "guardian": {
       "name": "Guardian",
+      "strong": "Protects the party: draws the blows and can take a lot.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Bulwark",
-        "text": "+10% armour and magic resistance, and enemies strike the Guardian more often than the rest of the party."
+        "text": "+10% armour and magic resistance, and enemies strike the Guardian more often than the rest of the party.",
+        "brief": "Defends better and draws the enemies' blows."
       }
     },
     "sniper": {
@@ -664,6 +673,7 @@
       "style": "attack",
       "description": "The Barbarian puts their whole weight into the swing. After a blow like this, the enemy takes a long time to get up.",
       "effect": "A blow dealing {power%} damage that ignores {armorIgnore%} of the target's armour. The target may lose its next turn ({stunChance%} chance).",
+      "brief": "A crushing blow at one enemy: it cuts through armour and may stun it.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -672,31 +682,36 @@
       "name": "Blood Frenzy",
       "style": "empowerment",
       "description": "Pain no longer matters. Only the next blow counts.",
-      "effect": "For {turns} of their own turns, the character deals {damage%} more damage and heals by {lifesteal%} of the damage dealt, but takes {taken%} more."
+      "effect": "For {turns} of their own turns, the character deals {damage%} more damage and heals by {lifesteal%} of the damage dealt, but takes {taken%} more.",
+      "brief": "For a few moves it deals more damage and heals from its blows, but takes harder hits."
     },
     "millstone": {
       "name": "Millstone",
       "style": "area",
       "description": "The Gladiator spins with their weapon like a millstone. Whoever stands within reach gets hit.",
-      "effect": "Attacks every enemy for {power%} damage, without a miss. When the target is a single enemy, it deals {single%}. Those hit lose {armorShred%} of their armour until the end of the fight."
+      "effect": "Attacks every enemy for {power%} damage, without a miss. When the target is a single enemy, it deals {single%}. Those hit lose {armorShred%} of their armour until the end of the fight.",
+      "brief": "A spin with the weapon that hits every enemy and weakens their armour."
     },
     "riposte": {
       "name": "Riposte",
       "style": "dodge",
       "description": "In the arena, the one who survives is the one who strikes back faster than they were struck.",
-      "effect": "Until the end of the fight, the character's dodge rises by {dodge pp}, and after every dodge they strike back for {power%} damage. The enemy hit bleeds for {dotTicks} of its turns, losing {dotPower%} of the blow's damage each turn."
+      "effect": "Until the end of the fight, the character's dodge rises by {dodge pp}, and after every dodge they strike back for {power%} damage. The enemy hit bleeds for {dotTicks} of its turns, losing {dotPower%} of the blow's damage each turn.",
+      "brief": "Dodges more often and strikes back after every dodge."
     },
     "indomitable": {
       "name": "Indomitable",
       "style": "defence",
       "description": "The Guardian does not take a single step back. Every blow they take goes back to the one who dealt it.",
-      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken."
+      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
+      "brief": "Once a fight, when things get dangerous, it heals wounds and holds firm."
     },
     "challenge": {
       "name": "Challenge",
       "style": "control",
       "description": "The Guardian strikes their shield and calls the enemies over. No one can ignore such a challenge.",
-      "effect": "For {turns} of the character's turns, enemies strike only the character, who reflects {reflect%} of the damage taken and deals {damage%} more."
+      "effect": "For {turns} of the character's turns, enemies strike only the character, who reflects {reflect%} of the damage taken and deals {damage%} more.",
+      "brief": "For a few moves it draws every blow, reflects part of it and hits harder."
     },
     "piercing-shot": {
       "name": "Piercing Shot",

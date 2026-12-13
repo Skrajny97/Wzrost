@@ -383,6 +383,10 @@
   "Ścieżkę poboczną wybierzesz za 1 Punkt Umiejętności, a każdy poziom klasy daje jeden. Ostatnia ścieżka się wtedy zamknie.": "A side path costs 1 Skill Point, and every class level gives one. The last path will then close.",
   "Ścieżkę poboczną dobierzesz od poziomu klasy {level} za 1 Punkt Umiejętności. Wtedy ostatnia ścieżka się zamknie.": "From class level {level} you can add a side path for 1 Skill Point. Then the last path will close.",
   "Ścieżkę poboczną wybierz najpóźniej na {level}. poziomie klasy, przed ewolucją.": "Choose the side path by class level {level} at the latest, before the evolution.",
+  "Punkty Umiejętności: {count}.": "Skill Points: {count}.",
+  "Wybierz ścieżkę. Od niej zależy ewolucja klasy. Później dobierzesz drugą, a trzecia się zamknie.": "Choose a path. The evolution of your class depends on it. Later you will add a second one, and the third will close.",
+  "Wybierz ścieżkę poboczną albo dodaj punkt do umiejętności. Gdy ją wybierzesz, trzecia ścieżka się zamknie.": "Choose a side path or add a point to a skill. Once you choose it, the third path will close.",
+  "Ścieżkę poboczną wybierzesz za punkt z następnego poziomu klasy.": "You will choose the side path with a point from your next class level.",
   "Ścieżki rozwoju": "Paths of development",
   "Masz {points}. Wybierz umiejętność, żeby dodać punkt.": "You have {points}. Choose a skill to add a point.",
   "Wybierz jako poboczną · 1 punkt": "Choose as side path · 1 point",
@@ -4180,5 +4184,13 @@
   "Moc postaci": "Character Power",
   "Rośnie z poziomami, punktami i lepszymi przedmiotami.": "Grows with levels, points and better items.",
   "Wolne punkty rozdają się same, tak jak „Rozdaj według klasy”.": "Free points are spent automatically, as “Spend by class” does.",
-  "Tego przedmiotu nie ma już w Przechowalni.": "This item is no longer in the Storeroom."
+  "Tego przedmiotu nie ma już w Przechowalni.": "This item is no longer in the Storeroom.",
+  "Pełny opis": "Full description",
+  "Medytacja daje {factor} razy więcej XP postaci niż wyprawa, póki klasa wyprzedza postać. Nie daje XP klasy, łupów ani złota.": "Meditation gives {factor} times the Character XP of an exploration while the class is ahead of the character. It gives no Class XP, loot or gold.",
+  "Kowal raz na przedmiot podnosi jego rzadkość o stopień. Teraz najwyżej do rzadkości „{rarity}”.": "Once per item, the smith raises its rarity by one. For now up to the “{rarity}” rarity.",
+  "Przedmiot ulepszony do +{upgrade} przyjmie gwiazdki: każda dodaje {percent}% jego wartości. Nieudana próba nie psuje przedmiotu.": "An item upgraded to +{upgrade} takes stars: each adds {percent}% of its value. A failed try does not harm the item.",
+  "Szansa porażki: {chance}.": "Chance of defeat: {chance}.",
+  "Raport od razu. Zostało: {left} z {all}.": "Report at once. Left: {left} of {all}.",
+  "Potrawa działa przez 4 godziny wypraw. Inna potrawa zastępuje poprzednią.": "A dish works for 4 hours of explorations. Another dish replaces the last one.",
+  "Postać pije mikstury sama, gdy trzeba: każdego rodzaju najwyżej jedną na walkę. Niewypite wrócą do plecaka.": "The character drinks potions on their own when needed: at most one of each kind per fight. Undrunk ones go back to the bag."
 }

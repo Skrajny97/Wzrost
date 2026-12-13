@@ -1500,6 +1500,8 @@ function campView(player, levels, now) {
         id: building.id,
         name: building.name,
         description: building.description,
+        // The simplified mode's line instead of the description (#299).
+        brief: building.brief ?? null,
         level,
         maxLevel: top,
         // At the camp's top with more to come in the Warownia (618): the hint.
@@ -1906,14 +1908,16 @@ function wantedInHand(row) {
 // then its work under way, or null; and the same of the second Awatar
 // (1066), on sale once the first is bought.
 function avatarView(player, now) {
-  const { name, price, description, second } = content().avatar;
+  const { name, price, description, brief, second } = content().avatar;
   return {
     name,
     price,
     description,
+    // The simplified mode's line instead of the description (#299).
+    brief: brief ?? null,
     owned: Boolean(player.row.avatar_at),
     activity: activityView(player.avatarActivity, player.row.level, now),
-    second: { name: second.name, price: second.price, description: second.description, owned: Boolean(player.row.avatar2_at), activity: activityView(player.avatar2Activity, player.row.level, now) },
+    second: { name: second.name, price: second.price, description: second.description, brief: second.brief ?? null, owned: Boolean(player.row.avatar2_at), activity: activityView(player.avatar2Activity, player.row.level, now) },
   };
 }
 
@@ -2502,12 +2506,16 @@ export async function characterProfile(context) {
       skills: view.skills.pools.flatMap((pool) =>
         pool.options
           .filter((skill) => skill.state === 'main' || skill.state === 'second')
-          .map(({ id, name: skillName, from, style, description, level, maxLevel, state, effect, next, cost }) => ({
+          .map(({ id, name: skillName, from, style, description, brief, strong, weak, level, maxLevel, state, effect, next, cost }) => ({
             id,
             name: skillName,
             from,
             style,
             description,
+            // The simplified mode's short card (#299), for a viewer in it.
+            brief,
+            strong,
+            weak,
             level,
             maxLevel,
             path: state,

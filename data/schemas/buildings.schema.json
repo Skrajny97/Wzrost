@@ -12,6 +12,7 @@
       "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
       "name": { "type": "string", "minLength": 1 },
       "description": { "type": "string", "minLength": 1 },
+      "brief": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): co budynek daje, jednym krótkim zdaniem, zamiast opisu na jego stronie." },
       "maxLevel": { "type": "integer", "minimum": 1 },
       "beyond": {
         "type": "object",

@@ -24,6 +24,7 @@ import { fxCampStore } from '../game-fx.js';
 import { storeEffect } from '../game-fx-plan.js';
 import { leaveView, openView } from '../history.js';
 import { t } from '../i18n.js';
+import { simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { call, costShortfall, serverNow, state, storeAmount, storeFullAt, testModeOn, walletEntries } from '../state.js';
 import { skipControl } from '../time.js';
@@ -801,7 +802,10 @@ function mountBuilding(container, id) {
         'article',
         { class: 'card building-view', 'aria-label': building.name },
         !own && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look })),
-        h('p', { class: 'region-description', text: building.description }),
+        // In the simplified mode only what the building gives, in one line:
+        // its description is short already, so a fold would not save room
+        // (#299).
+        h('p', { class: 'region-description', text: (simpleMode() && building.brief) || building.description }),
         building.effect && h('p', { class: 'building-effect' }, h('strong', { text: t('Teraz: ') }), building.effect),
         building.production && storeView(building),
         building.trade && tradeView(building.trade),

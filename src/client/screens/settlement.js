@@ -16,7 +16,7 @@ import { fill, h, icon } from '../dom.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatNumber, saleGold, tradePace } from '../format.js';
 import { leaveView, openView } from '../history.js';
 import { t } from '../i18n.js';
-import { powerChange, simpleMode } from '../power.js';
+import { detailsFold, powerChange, simpleMode } from '../power.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { setMusicPlace } from '../music.js';
 import { dayPart } from '../scenes.js';
@@ -1258,6 +1258,8 @@ export function mountSettlement(container, { params = {} } = {}) {
       name: 'Zwój utrwalenia',
       plural: 'Zwoje utrwalenia',
       does: 'Zwój utrwalenia chroni przed spadkiem ulepszenia na Kowadle: po nieudanej próbie przedmiot zostaje na swoim poziomie.',
+      // The simplified mode's words (#299).
+      short: 'Zwój utrwalenia chroni przed spadkiem ulepszenia na Kowadle.',
     },
   };
 
@@ -1471,7 +1473,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         h('h2', { class: 'section-title forge-scroll-title' }, scrollArt(words.icon, 32), t(words.plural)),
         h('p', {
           class: 'muted',
-          text: `${t(words.does)} ${t('{price} zł. za sztukę. Dziś kowal sprzeda jeszcze {left} z {daily}. Masz: {have}.', { price: formatNumber(scroll.price), left: scroll.left, daily: scroll.daily, have: formatNumber(scroll.have) })}`,
+          text: `${t((simpleMode() && words.short) || words.does)} ${t('{price} zł. za sztukę. Dziś kowal sprzeda jeszcze {left} z {daily}. Masz: {have}.', { price: formatNumber(scroll.price), left: scroll.left, daily: scroll.daily, have: formatNumber(scroll.have) })}`,
         }),
         h('button', {
           type: 'button',
@@ -1493,13 +1495,19 @@ export function mountSettlement(container, { params = {} } = {}) {
         h('h2', { class: 'section-title', text: t('Przekucie na wyższą rzadkość') }),
         h('p', {
           class: 'muted',
-          text: `${t('Kowal przekuwa przedmiot o stopień rzadkości wyżej, raz na przedmiot: afiksy rosną do wartości nowej rzadkości i dochodzi jeden nowy. Teraz najwyżej do rzadkości „{rarity}”.', { rarity: topName })}${best ? '' : ` ${t('Lepsza relacja z nim pozwoli iść wyżej.')}`}`,
+          // The simplified mode's words drop what happens to the affixes (#299).
+          text: `${
+            simpleMode()
+              ? t('Kowal raz na przedmiot podnosi jego rzadkość o stopień. Teraz najwyżej do rzadkości „{rarity}”.', { rarity: topName })
+              : t('Kowal przekuwa przedmiot o stopień rzadkości wyżej, raz na przedmiot: afiksy rosną do wartości nowej rzadkości i dochodzi jeden nowy. Teraz najwyżej do rzadkości „{rarity}”.', { rarity: topName })
+          }${best ? '' : ` ${t('Lepsza relacja z nim pozwoli iść wyżej.')}`}`,
         }),
         h('button', { type: 'button', class: 'button button--world', text: raisable ? t('Wybierz przedmiot') : t('Brak przedmiotów do przekucia'), disabled: !raisable, onClick: raiseSheet }),
       ),
       h('p', {
         class: 'muted',
-        text: `${discount > 0 ? t('Reputacja Bractwa Kowali obniża ceny kowala w złocie o {discount}%.', { discount: formatDecimal(discount * 100) }) : t('Z lepszą reputacją Bractwa Kowali ceny kowala w złocie będą niższe.')} ${t('Handel daje relację z kowalem i reputację Bractwa Kowali: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
+        // The simplified mode keeps only the prices' line (#299).
+        text: `${discount > 0 ? t('Reputacja Bractwa Kowali obniża ceny kowala w złocie o {discount}%.', { discount: formatDecimal(discount * 100) }) : t('Z lepszą reputacją Bractwa Kowali ceny kowala w złocie będą niższe.')}${simpleMode() ? '' : ` ${t('Handel daje relację z kowalem i reputację Bractwa Kowali: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`}`,
       }),
     );
   }
@@ -1595,8 +1603,20 @@ export function mountSettlement(container, { params = {} } = {}) {
       'section',
       { class: 'card stack stars-card', 'data-guide': 'enchanter-stars' },
       h('h2', { class: 'section-title stars-title' }, h('span', { class: 'stars-title-mark', 'aria-hidden': 'true', text: '★' }), starWords('title')),
-      h('p', { class: 'muted', text: starWords('intro', { upgrade, max, percent: Math.round(content.bonus * 100) }) }),
-      h('p', { class: 'muted', text: starWords('rule') }),
+      // In the simplified mode the stars in one line, the rules under
+      // "Pełny opis" (#299).
+      simpleMode()
+        ? [
+            h('p', { class: 'muted', text: t('Przedmiot ulepszony do +{upgrade} przyjmie gwiazdki: każda dodaje {percent}% jego wartości. Nieudana próba nie psuje przedmiotu.', { upgrade, percent: Math.round(content.bonus * 100) }) }),
+            detailsFold(t('Pełny opis'), [
+              h('p', { class: 'muted', text: starWords('intro', { upgrade, max, percent: Math.round(content.bonus * 100) }) }),
+              h('p', { class: 'muted', text: starWords('rule') }),
+            ]),
+          ]
+        : [
+            h('p', { class: 'muted', text: starWords('intro', { upgrade, max, percent: Math.round(content.bonus * 100) }) }),
+            h('p', { class: 'muted', text: starWords('rule') }),
+          ],
       !view.open && [
         h('p', { class: 'region-warning', text: starWords('locked', { standing: view.standing, points: formatNumber(view.toGo) }) }),
         h('p', { class: 'system-hint', text: starWords('lockedHint') }),
@@ -1782,7 +1802,11 @@ export function mountSettlement(container, { params = {} } = {}) {
           'div',
           {},
           h('p', { class: 'settlement-resident-name', text: `${resident.name}, ${resident.title}` }),
-          h('p', { class: 'muted settlement-resident-story', text: resident.story }),
+          // In the simplified mode what the resident does, in one line, and
+          // the story under "Pełny opis" (#299).
+          simpleMode() && resident.brief
+            ? [h('p', { class: 'muted settlement-resident-story', text: resident.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'muted settlement-resident-story', text: resident.story }))]
+            : h('p', { class: 'muted settlement-resident-story', text: resident.story }),
         ),
       ),
       relationBlock(resident),

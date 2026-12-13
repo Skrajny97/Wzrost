@@ -21,12 +21,14 @@
   "midas-lake": {
     "name": "Midas Pond",
     "description": "A quiet pond with gold lying on its bed. A prospector's pan sifts it from the silt by itself, without pause, and the higher the level, the more.",
+    "brief": "Gathers gold by itself; the higher the level, the more.",
     "beyond": { "hint": "In the Stronghold you can upgrade it to level 20." },
     "effect": { "text": "Pans {value} gold per hour, store holds {hours} of output" }
   },
   "campfire": {
     "name": "Campfire",
     "description": "Warmth, food and sleep by the fire. The character recovers HP faster between explorations, and the fire spirit trades gold for resources.",
+    "brief": "You regain HP faster between explorations and can trade gold for resources here.",
     "effect": { "text": "Rest between explorations {value} faster" },
     "trade": {
       "title": "Fire Spirit",
@@ -41,6 +43,7 @@
   "scrap-bench": {
     "name": "Scrapyard",
     "description": "A roofed yard where the scrap dealer takes unwanted items and sells parts for crafting. The better it is fitted out, the more he pays, and the rarer and cheaper his parts.",
+    "brief": "Buys unwanted items and sells parts for crafting.",
     "effect": { "text": "The scrap dealer pays {value} more" },
     "shop": {
       "title": "Scrap dealer's counter",
@@ -73,6 +76,7 @@
   "anvil": {
     "name": "Anvil",
     "description": "An anvil on a stump, and in time a smithy with a hearth. Each level lets you upgrade items one step higher, up to +10.",
+    "brief": "Upgrades items: each level allows one more upgrade, up to +10.",
     "effect": { "text": "Item upgrades up to +{value}" },
     "sort": {
       "label": "Order of items",
@@ -89,6 +93,7 @@
   "craft-table": {
     "name": "Disassembly Table",
     "description": "A simple table with tools. For free, over time, it turns creature materials and disassembled items into parts for making items. Here you can also trade one camp resource for another.",
+    "brief": "Turns materials and items into parts for free, and trades camp resources.",
     "effect": { "text": "Processing {value} faster" },
     "exchange": {
       "title": "Resource exchange",
@@ -141,27 +146,32 @@
   "quarters": {
     "name": "Quarters",
     "description": "Tents with bedrolls for the people recruited in the Tavern in the Settlement, and at level 3 a timber hall. Each level of the Quarters is a place for one companion. At most two go on explorations, and the third waits in the quarters as a reserve.",
+    "brief": "Each level houses one companion. At most two go on explorations.",
     "effect": { "text": "Companion places: {value}" }
   },
   "training-yard": {
     "name": "Training Yard",
     "description": "Packed earth, straw dummies and a rack of blunt weapons. The System generates a clone of you that trains in your place. Once a day it gives Class XP for training that runs on its own, even during an exploration. On top of that, every exploration gives more Class XP.",
+    "brief": "Gives Class XP once a day and raises the Class XP from every exploration.",
     "effect": { "text": "Training once a day for {value}, worth at least {levelShare} of a class level, and {huntClassXp} more Class XP from explorations" }
   },
   "armory": {
     "name": "Armoury",
     "description": "Racks for armour and weapons, each with a label. Saved gear sets are put on with a single click.",
+    "brief": "Put on saved gear sets with a single click.",
     "gearSets": { "name": "Set {n}" },
     "effect": { "text": "Saved gear sets: {value}" }
   },
   "trophy-hall": {
     "name": "Trophy Hall",
     "description": "Heads, hides and fangs on the walls of a long hall. Creature families fully known in the Bestiary give a damage bonus against them.",
+    "brief": "Creature families fully known in the Bestiary give a damage bonus against them.",
     "effect": { "text": "Damage +{value} against creature families fully known in the Bestiary" }
   },
   "watchtower": {
     "name": "Watchtower",
     "description": "A tower over the gate with a view of the whole trail. Before an exploration it shows the chances of an elite, a champion and an event, and higher levels let you track a particular creature.",
+    "brief": "Before an exploration it shows the chances of an elite, a champion and an event.",
     "effect": {
       "startText": "Chances of an elite, a champion and an event before an exploration",
       "text": "a tracked creature met {value} more often"
@@ -170,6 +180,7 @@
   "system-altar": {
     "name": "System Altar",
     "description": "A black stone with the System's sign. Once a day it offers a choice of one of three blessings for explorations.",
+    "brief": "Once a day it offers a choice of one of three blessings.",
     "effect": { "text": "A blessing once a day for {value}: +10% XP, gold or chance of rarer items" },
     "blessings": {
       "xp": { "name": "+10% XP" },
@@ -180,11 +191,13 @@
   "greenhouse": {
     "name": "Greenhouse",
     "description": "A glass roof on wooden ribs, with garden beds beneath it. The Greenhouse grows and gathers by itself the herbs the character knows from Herbalism.",
+    "brief": "Grows and gathers by itself the herbs you know from Herbalism.",
     "effect": { "text": "Grows the chosen herb: as much per day as {value} of gathering in the System Grove" }
   },
   "shrine": {
     "name": "Shrine",
     "description": "A wayside shrine by the gate, with a candle that never goes out. After a defeat on an exploration, the character loses less experience.",
+    "brief": "After a defeat on an exploration you lose less experience.",
     "effect": { "text": "After a defeat, the character loses {value} less experience" }
   }
 }

@@ -13,8 +13,10 @@
       "classId": "warrior",
       "path": "power-strike",
       "name": "Barbarzyńca",
+      "strong": "Zadaje ogromne obrażenia jednemu wrogowi.",
+      "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "strength": 3, "vitality": 2, "endurance": 2 },
-      "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +30% przy 10% HP.", "kind": "fury", "params": { "damage": 0.3, "at": 0.1 } },
+      "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +30% przy 10% HP.", "brief": "Im mniej HP, tym mocniej bije.", "kind": "fury", "params": { "damage": 0.3, "at": 0.1 } },
       "skills": ["crushing-blow", "blood-frenzy"]
     },
     {
@@ -22,8 +24,10 @@
       "classId": "warrior",
       "path": "wide-sweep",
       "name": "Gladiator",
+      "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
+      "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
       "growth": { "strength": 2, "dexterity": 2, "vitality": 2, "endurance": 1 },
-      "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +5% obrażeń do końca walki, najwyżej +25%.", "kind": "spectacle", "params": { "perKill": 0.05, "max": 0.25 } },
+      "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +5% obrażeń do końca walki, najwyżej +25%.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.05, "max": 0.25 } },
       "skills": ["millstone", "riposte"]
     },
     {
@@ -31,8 +35,10 @@
       "classId": "warrior",
       "path": "unyielding",
       "name": "Strażnik",
+      "strong": "Chroni drużynę: ściąga na siebie ciosy i dużo wytrzymuje.",
+      "weak": "Zadaje mniej obrażeń.",
       "growth": { "endurance": 3, "vitality": 3, "strength": 1 },
-      "trait": { "name": "Opoka", "text": "+10% pancerza i odporności na magię, a wrogowie częściej biją w Strażnika niż w resztę drużyny.", "kind": "bulwark", "params": { "armor": 0.1, "resist": 0.1, "aggro": 2 } },
+      "trait": { "name": "Opoka", "text": "+10% pancerza i odporności na magię, a wrogowie częściej biją w Strażnika niż w resztę drużyny.", "brief": "Mocniej się broni i ściąga na siebie ciosy wrogów.", "kind": "bulwark", "params": { "armor": 0.1, "resist": 0.1, "aggro": 2 } },
       "skills": ["indomitable", "challenge"]
     },
     {
@@ -845,6 +851,7 @@
       "style": "atak",
       "description": "Barbarzyńca wkłada w zamach cały ciężar ciała. Po takim ciosie wróg długo zbiera się z ziemi.",
       "effect": "Cios za {power%} obrażeń, który pomija {armorIgnore%} pancerza celu. Cel ma {stunChance%} szans stracić najbliższy ruch.",
+      "brief": "Miażdżący cios w jednego wroga: przebija pancerz i może go ogłuszyć.",
       "kind": "strike",
       "mana": 12,
       "cooldown": 3,
@@ -857,6 +864,7 @@
       "style": "wzmocnienie",
       "description": "Ból przestaje mieć znaczenie. Liczy się tylko następny cios.",
       "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} postać zadaje o {damage%} więcej obrażeń i leczy się o {lifesteal%} zadanych, ale przyjmuje o {taken%} więcej.",
+      "brief": "Na kilka ruchów zadaje więcej obrażeń i leczy się z ciosów, ale mocniej obrywa.",
       "kind": "stance",
       "mana": 15,
       "cooldown": 6,
@@ -870,6 +878,7 @@
       "style": "grupa",
       "description": "Gladiator obraca się z bronią jak kamień młyński. Kto stoi w zasięgu, ten obrywa.",
       "effect": "Atakuje każdego wroga za {power%} obrażeń, bez chybień. Gdy celem jest jeden wróg, zadaje {single%}. Trafieni tracą {armorShred%} pancerza do końca walki.",
+      "brief": "Obrót z bronią, który trafia wszystkich wrogów i osłabia ich pancerz.",
       "kind": "sweep",
       "mana": 14,
       "cooldown": 3,
@@ -882,6 +891,7 @@
       "style": "unik",
       "description": "Na arenie przeżywa ten, kto oddaje szybciej, niż dostał.",
       "effect": "Do końca walki unik postaci rośnie o {dodge pp}, a po każdym uniku oddaje ona cios za {power%} obrażeń. Trafiony krwawi przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń ciosu.",
+      "brief": "Częściej unika ciosów, a po każdym uniku oddaje cios.",
       "kind": "riposte",
       "mana": 10,
       "params": { "dodge": 0.15, "power": [0.5634, 1.352], "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1127, 0.2254], "dotTicks": 3 }
@@ -894,6 +904,7 @@
       "style": "obrona",
       "description": "Strażnik nie cofa się ani o krok. Każdy cios, który przyjmie, wraca do tego, kto go zadał.",
       "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
+      "brief": "Raz na walkę, gdy robi się groźnie, leczy rany i mocno się broni.",
       "kind": "guard",
       "mana": 14,
       "params": { "below": 0.5, "heal": [0.0729, 0.1823], "armor": [2.2, 3.0], "turns": [4, 5], "reflect": [0.08, 0.2] }
@@ -905,6 +916,7 @@
       "style": "kontrola",
       "description": "Strażnik uderza w tarczę i woła wrogów do siebie. Nikt nie zignoruje takiego wyzwania.",
       "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} wrogowie biją tylko w postać, a ta odbija {reflect%} przyjętych obrażeń i zadaje o {damage%} więcej.",
+      "brief": "Na kilka ruchów ściąga na siebie wszystkie ciosy, odbija ich część i mocniej bije.",
       "kind": "stance",
       "mana": 12,
       "cooldown": 6,

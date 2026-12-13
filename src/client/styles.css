@@ -10814,6 +10814,41 @@ a.camp-level-button {
   font-size: 14px;
 }
 
+/* A skill in the simplified mode (#299): what it does in one short line,
+   then what it is best (▲) and weaker (▼) at, the triangles in the
+   verdicts' colours, the numbers folded under "Szczegóły". */
+.skill-brief {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.skill-trait {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.skill-trait::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 8px;
+  background: currentColor;
+}
+
+.skill-trait--strong::before {
+  color: var(--leaf);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.skill-trait--weak::before {
+  color: var(--danger);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
 .skill-icon {
   display: inline-grid;
   flex: none;
@@ -11031,6 +11066,25 @@ button.skill-row {
 .evolution-growth,
 .evolution-trait {
   margin: 0;
+}
+
+/* In the simplified mode (#299) the form's strong and weak side flow
+   around the portrait like the words under them. */
+.evolution-card > .skill-trait {
+  display: block;
+}
+
+.evolution-card > .skill-trait::before {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: 1px;
+}
+
+/* Under "Szczegóły" the growth, the trait and the skills keep the card's
+   spacing, and under "Pełny opis" the stars' two paragraphs theirs. */
+.evolution-card .simple-more > :not(summary) + :not(summary),
+.stars-card .simple-more > :not(summary) + :not(summary) {
+  margin-top: 8px;
 }
 
 /* A second form's description under its name. */

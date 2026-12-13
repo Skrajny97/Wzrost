@@ -16,7 +16,7 @@ import { t } from './i18n.js';
 import { motionOn } from './motion.js';
 import { setMusicPlace } from './music.js';
 import { narratorIdle } from './narrator.js';
-import { simpleMode } from './power.js';
+import { detailsFold, simpleMode } from './power.js';
 import { playSound } from './sound.js';
 import { call, state, unlockInfo } from './state.js';
 import { afterSheet, closeSheet, confirmAction, openDecision, openSheet, toast, withButton } from './ui.js';
@@ -24,32 +24,24 @@ import { afterSheet, closeSheet, confirmAction, openDecision, openSheet, toast, 
 const texts = () => state.content.evolutionTexts;
 const filled = (template, vars) => template.replace(/\{(\w+)\}/g, (whole, key) => String(vars[key] ?? whole));
 
-const traitLine = (trait) => h('p', { class: 'evolution-trait' }, h('strong', { text: `${texts().trait}: ${trait.name}. ` }), trait.text);
+const traitLine = (trait, text = trait.text) => h('p', { class: 'evolution-trait' }, h('strong', { text: `${texts().trait}: ${trait.name}. ` }), text);
 
 // An evolution's card: its name and path, growth, trait and skills with
 // their numbers at the top level, and a button to choose it. Beside the
 // words stands the character as the evolution draws it, in its own look and
 // skin tone (the author: "wizerunek nowej postaci z aktualnie nałożonym
-// odcieniem skóry i płcią").
+// odcieniem skóry i płcią"). In the simplified mode (#299) the card says it
+// short: what the form is good and less good at (the skill cards' green and
+// red triangles), its trait and skills in a sentence each, and the growth
+// and every number under "Szczegóły".
 export function evolutionCard(evolution, { onChoose = null, busy = false } = {}) {
   const words = texts();
   const { classId, appearance, skin } = state.character ?? {};
   const portrait = classId && portraitSprite(classId, appearance, { skin, evolution: evolution.id });
   // A second or third form is taken, not chosen: its button says so.
   const label = evolution.stage > 1 ? words.take : words.choose;
-  return h(
-    'article',
-    { class: 'card evolution-card', 'aria-label': evolution.name },
-    portrait && h('div', { class: 'evolution-portrait' }, portrait),
-    h('h3', { class: 'evolution-name', text: evolution.name }),
-    evolution.description && h('p', { class: 'evolution-description', text: evolution.description }),
-    evolution.pathName && h('p', { class: 'muted', text: t('Ścieżka: {path}', { path: evolution.pathName }) }),
-    evolution.fromName && h('p', { class: 'muted', text: filled(words.fromEvolution, { name: evolution.fromName }) }),
-    h('p', { class: 'evolution-growth' }, h('strong', { text: `${words.growth}: ` }), evolution.growth.map((entry) => `${entry.name} +${entry.value}`).join(', ')),
-    traitLine(evolution.trait),
-    // The numbers are those of the skills' top level (the author, 18.11.2026:
-    // „na maks. poziomie” instead of the level's number, which misled).
-    h('h4', { class: 'evolution-subtitle', text: t('{skills} (na maks. poziomie)', { skills: words.skills }) }),
+  const growth = () => h('p', { class: 'evolution-growth' }, h('strong', { text: `${words.growth}: ` }), evolution.growth.map((entry) => `${entry.name} +${entry.value}`).join(', '));
+  const skillList = (short) =>
     h(
       'ul',
       { class: 'evolution-skills' },
@@ -59,10 +51,33 @@ export function evolutionCard(evolution, { onChoose = null, busy = false } = {})
           {},
           h('strong', { text: skill.name }),
           skill.from && h('span', { class: 'muted', text: t(' · z: {name}', { name: skill.from }) }),
-          h('p', { class: 'skill-effect', text: skill.effect }),
+          h('p', { class: 'skill-effect', text: (short && skill.brief) || skill.effect }),
         ),
       ),
-    ),
+    );
+  // The numbers are those of the skills' top level (the author, 18.11.2026:
+  // „na maks. poziomie” instead of the level's number, which misled).
+  const full = () => [growth(), traitLine(evolution.trait), h('h4', { class: 'evolution-subtitle', text: t('{skills} (na maks. poziomie)', { skills: words.skills }) }), skillList(false)];
+  const short = simpleMode() && Boolean(evolution.strong || evolution.trait.brief);
+  const body = short
+    ? [
+        evolution.strong && h('p', { class: 'skill-trait skill-trait--strong', text: evolution.strong }),
+        evolution.weak && h('p', { class: 'skill-trait skill-trait--weak', text: evolution.weak }),
+        traitLine(evolution.trait, evolution.trait.brief || evolution.trait.text),
+        h('h4', { class: 'evolution-subtitle', text: words.skills }),
+        skillList(true),
+        detailsFold(t('Szczegóły: wszystkie liczby'), full()),
+      ]
+    : full();
+  return h(
+    'article',
+    { class: 'card evolution-card', 'aria-label': evolution.name },
+    portrait && h('div', { class: 'evolution-portrait' }, portrait),
+    h('h3', { class: 'evolution-name', text: evolution.name }),
+    evolution.description && h('p', { class: 'evolution-description', text: evolution.description }),
+    evolution.pathName && h('p', { class: 'muted', text: t('Ścieżka: {path}', { path: evolution.pathName }) }),
+    evolution.fromName && h('p', { class: 'muted', text: filled(words.fromEvolution, { name: evolution.fromName }) }),
+    ...body,
     onChoose && h('button', { type: 'button', class: 'button button--system', disabled: busy, text: `${label}: ${evolution.name}`, onClick: (event) => onChoose(event.currentTarget, evolution) }),
   );
 }
