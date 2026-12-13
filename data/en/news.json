@@ -2268,6 +2268,10 @@
     "0.7.49": {
       "title": "Version 0.7.49",
       "body": "- Pact Tower: when you are in a pact and have companions, you choose “With the pact” or “With companions” above the “Enter floor” button. You no longer have to leave the pact to climb with your companions alone. “Next floor” in the report goes in the same way as the entry before it.\n- Towers: next to the “Enter floor” button you can see your chance to win your floor, for example “about 35%” or “below 1%”. The game works it out from trial fights with those who would go in with you, as it does for the risk of explorations."
+    },
+    "0.7.50": {
+      "title": "Version 0.7.50",
+      "body": "- The Cleric is stronger: the skills of the Cleric and of all Cleric forms deal 10% more damage and heal 10% more. At equal levels the Cleric won the fewest Arena duels of all classes.\n- Skills that only strengthen or shield the party work as before.\n- Skills work everywhere, so the Cleric is also stronger on explorations, in the Towers and in the Labyrinth.\n- The World Bosses and the Guild Beasts have up to 1.5% more Health, so they fall as fast as before."
     }
   }
 }

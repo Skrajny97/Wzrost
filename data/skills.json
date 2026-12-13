@@ -183,7 +183,7 @@
     "kind": "heal",
     "mana": 14,
     "once": true,
-    "params": { "below": 0.6, "heal": [0.25, 0.4], "wisdomPerHp": 10 }
+    "params": { "below": 0.6, "heal": [0.275, 0.44], "wisdomPerHp": 10 }
   },
   {
     "id": "exorcism",
@@ -201,7 +201,7 @@
     "kind": "sweep",
     "mana": 12,
     "cooldown": 3,
-    "params": { "power": [0.5, 0.75], "single": [0.9, 1.25], "category": "magical", "element": "sacred", "stunChance": [0.1, 0.2], "stunLabel": "sparaliżowany" }
+    "params": { "power": [0.55, 0.825], "single": [0.99, 1.375], "category": "magical", "element": "sacred", "stunChance": [0.1, 0.2], "stunLabel": "sparaliżowany" }
   },
   {
     "id": "blessing",

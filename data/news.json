@@ -2840,6 +2840,11 @@
       "id": "0.7.49",
       "title": "Wersja 0.7.49",
       "body": "- Wieża Przymierzy: gdy jesteś w przymierzu i masz towarzyszy, nad przyciskiem „Wejdź na piętro” wybierzesz „Z przymierzem” albo „Z towarzyszami”. Nie musisz już wychodzić z przymierza, żeby wspinać się z samymi towarzyszami. „Następny poziom” w raporcie wchodzi tak samo jak poprzednie wejście.\n- Wieże: obok przycisku „Wejdź na piętro” widać szansę na wygraną na Twoim piętrze, np. „ok. 35%” albo „poniżej 1%”. Gra liczy ją z próbnych walk z tymi, którzy wejdą z Tobą, tak jak ryzyko przy wyprawach."
+    },
+    {
+      "id": "0.7.50",
+      "title": "Wersja 0.7.50",
+      "body": "- Kleryk jest mocniejszy: umiejętności Kleryka i wszystkich jego form zadają o 10% więcej obrażeń i leczą o 10% mocniej. Przy równym poziomie Kleryk wygrywał na Arenie najrzadziej ze wszystkich klas.\n- Umiejętności, które tylko wzmacniają albo osłaniają drużynę, działają jak dotąd.\n- Umiejętności działają wszędzie, więc Kleryk jest mocniejszy także na wyprawach, w Wieżach i w Labiryncie.\n- Postrachy Krainy i Bestie Gildii mają do 1,5% więcej Życia, więc padają w tym samym tempie co dotąd."
     }
   ]
 }

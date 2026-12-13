@@ -83,14 +83,18 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // won the most of the real duels ×0.9 (the author, 12.12.2026: „trzeba
     // jeszcze trochę przesunąć balans na rzecz obrażeń fizycznych”;
     // DECISIONS.md, „Formy fizyczne mocniej, sześć form magicznych słabiej”).
+    // Since 0.7.50 the blows and heals of all the Kleryk's skills, his
+    // forms' and his class's, are ×1.1, Stos and Słup światła among them
+    // (the author, 13.12.2026: „Wzmocnijmy lekko Kleryka na Arenie”;
+    // DECISIONS.md, „Kleryk mocniejszy na Arenie”).
     const numbers = [
       ['thunder-orb', 'power', [0.2096, 0.4193]],
       ['sky-thunder', 'single', [2.034, 3]],
       ['perun-storm', 'stunChance', [0.12, 0.23]],
       ['ball-lightning', 'power', [0.8147, 1.5612]],
       ['unbending', 'reflect', [1.6, 2.4]],
-      ['pyre', 'single', [1.399, 2.798]],
-      ['pillar-of-light', 'single', [9.325, 17.59]],
+      ['pyre', 'single', [1.539, 3.078]],
+      ['pillar-of-light', 'single', [10.26, 19.35]],
       ['mountain-wrath', 'single', [3.007, 5.764]],
       ['mountain-wrath', 'armorIgnore', 1],
       ['earth-wrath', 'single', [3.473, 7.641]],
