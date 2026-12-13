@@ -2835,6 +2835,11 @@
       "id": "0.7.48",
       "title": "Wersja 0.7.48",
       "body": "- Labirynt Systemu ma własną muzykę. Gra na zakładce Labirynt w Sali prób i na planszy Labiryntu."
+    },
+    {
+      "id": "0.7.49",
+      "title": "Wersja 0.7.49",
+      "body": "- Wieża Przymierzy: gdy jesteś w przymierzu i masz towarzyszy, nad przyciskiem „Wejdź na piętro” wybierzesz „Z przymierzem” albo „Z towarzyszami”. Nie musisz już wychodzić z przymierza, żeby wspinać się z samymi towarzyszami. „Następny poziom” w raporcie wchodzi tak samo jak poprzednie wejście.\n- Wieże: obok przycisku „Wejdź na piętro” widać szansę na wygraną na Twoim piętrze, np. „ok. 35%” albo „poniżej 1%”. Gra liczy ją z próbnych walk z tymi, którzy wejdą z Tobą, tak jak ryzyko przy wyprawach."
     }
   ]
 }

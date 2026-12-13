@@ -571,65 +571,26 @@ export function towerMaterialOdds(floor, enemies, content, rarities = towerMater
   return odds;
 }
 
-// One entry: a fight on floor `floor` (the author: "wspinaczka nie zajmuje
-// postaci: kilka wejść dziennie, wynik od razu"), the character at full HP
-// with no potions, beside it in the Wieża Przymierzy the other players of
-// its Drużyna as they are (`partners`, as in parties.js) and its
-// companions. The floor's group is towerFloor's, at its level, each
-// creature with the floor's group factor (towerGroupFactor) and the
-// System's strength of the floor (towerStrength) for its blows and its HP,
-// in the Wieża Przymierzy towerFighters times that; a mixed floor has no
-// land, so no land's trait counts. A win pays far more than a portal (the
-// author: "zmodyfikować Wieże by dawały więcej niż Portale, o wiele
-// więcej"): the XP of one fight of an exploration of rewardMinutes, the
-// elite and the champions as regular creatures (the companions and the
-// other players take their shares of it as on an exploration), the gold of
-// towerGold, the materials of towerMaterials and, by towerItemChance, an
-// item of the character's class it can wear, of the character's level
-// (1395 A: "przedmioty z Wież mają poziom postaci, a nie piętra") and of a
-// rarity of towerItemRarities. An elite's, a champion's and several
-// champions' floor leaves its sure items too (towerFloorItems), and every
-// win supplies of the professions (loot.goods pieces of rewardGoods, at the
-// character's level, at most the floor's; `goods`). A champion leaves its trophy (its
-// material) only at the first win of its floor in this tower
-// (`championTrophy`, the server knows; the author: 483 A), and then for
-// certain, else none, and only from the floor's level of trophiesFrom on
-// (crafting.js); of several champions the first one (towerTrophyChampion).
-// A win of a chestEvery
-// floor the first time in this tower (`chest`, the server knows) brings
-// the tower's chest too: one more such item. Returns a hunt of one fight,
-// for applyHunt and huntReport, with `tower`; its place (areaId) is the
-// one of the character's level, which names its items. `week`: the week
-// of the year of the entry (weeks.js), or null: its share more (or less) of
-// the win's XP and gold, of the chance of the loot's item, of the
-// materials and of the players' stats in the fight.
+// The two sides of an entry's fight on floor `floor` (towerFight), and of
+// its sample fights (towerChance): the character, beside it in the Wieża
+// Przymierzy the other players of its Drużyna and its companions, against
+// the floor's group (towerFight says how). `plan`: towerFloor's floor;
+// `player`: the character's own combatant.
 /**
  * @param {{
  *   character: Record<string, any>,
  *   equipped: Record<string, any>[],
  *   name: string,
  *   floor: number,
- *   seed: string | number,
  *   partners?: { character: Record<string, any>, equipped: Record<string, any>[], name: string }[],
  *   companions?: Record<string, any>[],
  *   trophies?: Record<string, any>,
- *   chest?: boolean,
- *   championTrophy?: boolean,
  *   week?: Record<string, any> | null,
  * }} options
  * @param {Content} content
- * @returns {Record<string, any>}
  */
-export function towerFight({ character, equipped, name, floor, seed, partners = [], companions = [], trophies = {}, chest = false, championTrophy = false, week = null }, content) {
+export function towerSides({ character, equipped, name, floor, partners = [], companions = [], trophies = {}, week = null }, content) {
   const plan = towerFloor(floor, content);
-  const place = towerPlace(character.level, content);
-  const rng = createRng(`${seed}:fight`);
-  const tuning = content.balance.hunt;
-  const { texts } = content.towers;
-  const pace = explorationPace(content.towers.rewardMinutes, content);
-  const lengthed = pace.timeFactor * (1 + pace.lengthBonus);
-  const partyXp = 1 - companions.length * content.settlement.companions.xpCost - partners.length * content.balance.parties.xpCost;
-  const moreMaterials = (1 + trackerMaterials(character, companions, content)) * weekFactor(week, 'materials');
   // combatant.js and companions.js are not checked yet: their options are
   // typed by their defaults alone (hp, area). A mixed floor has no land,
   // so no land's trait (area: null).
@@ -680,6 +641,68 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     players: 1 + partners.length,
     groupFactor: towerGroupFactor(plan.encounter.members, plan.level, content),
   });
+  return { plan, player, allies, enemies };
+}
+
+// One entry: a fight on floor `floor` (the author: "wspinaczka nie zajmuje
+// postaci: kilka wejść dziennie, wynik od razu"), the character at full HP
+// with no potions, beside it in the Wieża Przymierzy the other players of
+// its Drużyna as they are (`partners`, as in parties.js) and its
+// companions. The floor's group is towerFloor's, at its level, each
+// creature with the floor's group factor (towerGroupFactor) and the
+// System's strength of the floor (towerStrength) for its blows and its HP,
+// in the Wieża Przymierzy towerFighters times that; a mixed floor has no
+// land, so no land's trait counts. A win pays far more than a portal (the
+// author: "zmodyfikować Wieże by dawały więcej niż Portale, o wiele
+// więcej"): the XP of one fight of an exploration of rewardMinutes, the
+// elite and the champions as regular creatures (the companions and the
+// other players take their shares of it as on an exploration), the gold of
+// towerGold, the materials of towerMaterials and, by towerItemChance, an
+// item of the character's class it can wear, of the character's level
+// (1395 A: "przedmioty z Wież mają poziom postaci, a nie piętra") and of a
+// rarity of towerItemRarities. An elite's, a champion's and several
+// champions' floor leaves its sure items too (towerFloorItems), and every
+// win supplies of the professions (loot.goods pieces of rewardGoods, at the
+// character's level, at most the floor's; `goods`). A champion leaves its trophy (its
+// material) only at the first win of its floor in this tower
+// (`championTrophy`, the server knows; the author: 483 A), and then for
+// certain, else none, and only from the floor's level of trophiesFrom on
+// (crafting.js); of several champions the first one (towerTrophyChampion).
+// A win of a chestEvery
+// floor the first time in this tower (`chest`, the server knows) brings
+// the tower's chest too: one more such item. Returns a hunt of one fight,
+// for applyHunt and huntReport, with `tower`; its place (areaId) is the
+// one of the character's level, which names its items. `week`: the week
+// of the year of the entry (weeks.js), or null: its share more (or less) of
+// the win's XP and gold, of the chance of the loot's item, of the
+// materials and of the players' stats in the fight.
+/**
+ * @param {{
+ *   character: Record<string, any>,
+ *   equipped: Record<string, any>[],
+ *   name: string,
+ *   floor: number,
+ *   seed: string | number,
+ *   partners?: { character: Record<string, any>, equipped: Record<string, any>[], name: string }[],
+ *   companions?: Record<string, any>[],
+ *   trophies?: Record<string, any>,
+ *   chest?: boolean,
+ *   championTrophy?: boolean,
+ *   week?: Record<string, any> | null,
+ * }} options
+ * @param {Content} content
+ * @returns {Record<string, any>}
+ */
+export function towerFight({ character, equipped, name, floor, seed, partners = [], companions = [], trophies = {}, chest = false, championTrophy = false, week = null }, content) {
+  const place = towerPlace(character.level, content);
+  const rng = createRng(`${seed}:fight`);
+  const tuning = content.balance.hunt;
+  const { texts } = content.towers;
+  const pace = explorationPace(content.towers.rewardMinutes, content);
+  const lengthed = pace.timeFactor * (1 + pace.lengthBonus);
+  const partyXp = 1 - companions.length * content.settlement.companions.xpCost - partners.length * content.balance.parties.xpCost;
+  const moreMaterials = (1 + trackerMaterials(character, companions, content)) * weekFactor(week, 'materials');
+  const { plan, player, allies, enemies } = towerSides({ character, equipped, name, floor, partners, companions, trophies, week }, content);
   const fight = simulateFight({ allies, enemies, rng, content, record: true, trait: null });
   const won = fight.won === true;
   const hpAfter = Math.max(0, fight.units.find((/** @type {{ id: string }} */ unit) => unit.id === player.id)?.hp ?? 0);
@@ -803,4 +826,41 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
       text: say(texts, won ? 'won' : 'lost', floor, { floor }),
     },
   };
+}
+
+// The sample fights of towerChance: TOWER_CHANCE_SAMPLES, and where all of
+// them or all but one went the same way, TOWER_CHANCE_MORE more, so that
+// „poniżej 1%” and „ponad 99%” stand on enough fights.
+export const TOWER_CHANCE_SAMPLES = 100;
+export const TOWER_CHANCE_MORE = 300;
+
+// The chance to win floor `floor` with the climbers of an entry (towerFight's
+// options, without the seed; a player's idea from Discord, the author,
+// 13.12.2026: „liczenie prawdopodobieństwa pokonania danego poziomu”): the
+// share of sample fights won, each as the entry fights it but from its own
+// seed, the floor's and its number (common random numbers, as threat.js
+// draws them), so the same climbers always get the same chance and a change
+// among them moves only the fights it changes. { won, fights }.
+/**
+ * @param {Parameters<typeof towerSides>[0]} options
+ * @param {Content} content
+ * @returns {{ won: number, fights: number }}
+ */
+export function towerChance(options, content) {
+  const { allies, enemies } = towerSides(options, content);
+  /** @param {number} from @param {number} to */
+  const wonOf = (from, to) => {
+    let won = 0;
+    for (let n = from; n < to; n++) {
+      if (simulateFight({ allies, enemies, rng: createRng(`tower-chance:${options.floor}:${n}`), content, trait: null }).won === true) won += 1;
+    }
+    return won;
+  };
+  let fights = TOWER_CHANCE_SAMPLES;
+  let won = wonOf(0, fights);
+  if (won <= 1 || won >= fights - 1) {
+    won += wonOf(fights, fights + TOWER_CHANCE_MORE);
+    fights += TOWER_CHANCE_MORE;
+  }
+  return { won, fights };
 }

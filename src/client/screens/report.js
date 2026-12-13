@@ -344,7 +344,9 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
         text: report.tower.won ? t('Następny poziom') : t('Spróbuj jeszcze raz'),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
-            const { report: next } = await call('POST', '/api/towers/enter', { tower: report.tower.id });
+            // The same way in as this entry (#325): with the companions
+            // alone where the player chose them.
+            const { report: next } = await call('POST', '/api/towers/enter', { tower: report.tower.id, ...(report.tower.way && { way: report.tower.way }) });
             reportCache.set(String(next.id), next);
             state.freshReport = String(next.id);
             navigate(`#/raport/${next.id}`);

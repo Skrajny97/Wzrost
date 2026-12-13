@@ -87,6 +87,16 @@ export function mountTowerBoard(container, { navigate, heading }) {
   const lineups = new Map();
   // The floors on the page now, by number.
   const drawn = new Map();
+  // The way into the Wieża Przymierzy where the character may choose it:
+  // with its Przymierze or with its companions alone (#325). With the
+  // Przymierze on every opening of the board, as every way out on an
+  // exploration (0.6.2).
+  let way = 'party';
+  // The chances to win the next floor (GET /api/towers/chance) by the
+  // tower, the way and the floor, null where none came; asked for once
+  // each, as their sample fights take the server a moment.
+  const chances = new Map();
+  const asking = new Set();
 
   const tower = () => view.towers.find((one) => one.id === towerId) ?? view.towers[0];
   const opened = () => view.open.floors;
@@ -96,6 +106,16 @@ export function mountTowerBoard(container, { navigate, heading }) {
   // The character's floor: the one its climb goes on at.
   const ownFloor = () => tower().top;
   const statusOf = (floor) => (floor <= tower().best ? 'cleared' : floor === tower().top ? 'next' : 'ahead');
+  // Whether the character may choose the way in (#325): players of its
+  // Przymierze beside it, and companions who could go instead (`alone`).
+  const choosing = () => Boolean(tower().alone);
+  const wayNow = () => (choosing() ? way : 'party');
+  // Those who go in the way chosen, and why they may not (`missing`).
+  const climb = () => {
+    const own = tower();
+    return wayNow() === 'companions' ? { partners: [], companions: own.alone.companions, missing: own.alone.missing } : own;
+  };
+  const chanceKey = () => `${tower().id}:${wayNow()}:${tower().top}`;
   const startOf = (floor) => Math.floor((floor - 1) / CHUNK) * CHUNK + 1;
   const lineupNow = (floor) => lineups.get(startOf(floor))?.get(floor) ?? null;
 
@@ -488,7 +508,7 @@ export function mountTowerBoard(container, { navigate, heading }) {
   // its report opens at once, as the report's "Następny poziom" does.
   const enter = (event) =>
     withButton(event.currentTarget, async () => {
-      const { report } = await call('POST', '/api/towers/enter', { tower: tower().id, floor: tower().top });
+      const { report } = await call('POST', '/api/towers/enter', { tower: tower().id, floor: tower().top, ...(choosing() && { way: wayNow() }) });
       reportCache.set(String(report.id), report);
       state.freshReport = String(report.id);
       navigate(`#/raport/${report.id}`);
@@ -498,18 +518,107 @@ export function mountTowerBoard(container, { navigate, heading }) {
   // or an exploration keeps the character out (its floor not open yet, too
   // few beside it in the Wieża Przymierzy; the report of an exploration to
   // claim first, with the way to it), and on a floor above it shut, with
-  // the floor to win first.
+  // the floor to win first. On the next floor the choice of the way in
+  // where there is one (#325), and beside "Wejdź" the chance to win it.
   function wayIn(floor, status) {
-    const own = tower();
+    const going = climb();
     const away = exploring();
-    const blocked = status === 'ahead' ? t('Najpierw zdobądź piętro {floor}.', { floor: formatNumber(own.top) }) : (own.missing ?? away);
+    const next = status === 'next';
+    const blocked = status === 'ahead' ? t('Najpierw zdobądź piętro {floor}.', { floor: formatNumber(tower().top) }) : (going.missing ?? away);
     return h(
       'div',
-      { class: 'tower-board-enter' },
-      h('button', { type: 'button', class: 'button button--system', disabled: Boolean(blocked), text: t('Wejdź na piętro {floor}', { floor: formatNumber(floor) }), onClick: enter }),
+      { class: 'tower-board-enter', 'data-floor': String(floor), 'data-status': status },
+      next && choosing() && wayChoice(),
+      h(
+        'div',
+        { class: 'tower-board-try' },
+        h('button', { type: 'button', class: 'button button--system', disabled: Boolean(blocked), text: t('Wejdź na piętro {floor}', { floor: formatNumber(floor) }), onClick: enter }),
+        next && !going.missing && chanceBadge(),
+      ),
       blocked && h('p', { class: status === 'ahead' ? 'muted' : 'tower-missing', text: blocked }),
-      status === 'next' && !own.missing && away && activityFinished(state.character.activity) && systemLink('#/walka', t('Odbierz raport')),
+      next && !going.missing && away && activityFinished(state.character.activity) && systemLink('#/walka', t('Odbierz raport')),
     );
+  }
+
+  // "Z przymierzem" or "Z towarzyszami" over "Wejdź" (#325), as over
+  // "Wyrusz" on a place's screen (1099 B).
+  function wayChoice() {
+    return h(
+      'div',
+      { class: 'segmented party-pick tower-way', role: 'group', 'aria-label': t('Z kim wchodzisz') },
+      [
+        ['party', t('Z przymierzem')],
+        ['companions', t('Z towarzyszami')],
+      ].map(([one, label]) =>
+        h('button', {
+          type: 'button',
+          class: 'segmented-option',
+          'aria-pressed': String(wayNow() === one),
+          'data-way': one,
+          text: label,
+          onClick: () => {
+            if (one === wayNow()) return;
+            way = one;
+            redrawWays(one);
+            drawSummary();
+            refit();
+          },
+        }),
+      ),
+    );
+  }
+
+  // Every way in on the page anew (the bar's, a floor's panel and its
+  // sheet), with the focus kept on the way chosen.
+  function redrawWays(chosen = null) {
+    for (const element of document.querySelectorAll('.tower-board-enter[data-floor]')) {
+      const focused = element.contains(document.activeElement);
+      const fresh = wayIn(Number(element.dataset.floor), element.dataset.status);
+      element.replaceWith(fresh);
+      if (focused && chosen) fresh.querySelector(`[data-way="${chosen}"]`)?.focus();
+    }
+  }
+
+  // The chance to win the next floor beside "Wejdź": "ok. 35%", "poniżej
+  // 1%" or "ponad 99%", by the share of the server's sample fights won
+  // (towerChance), "liczę…" until it comes, nothing where none came.
+  function chanceBadge() {
+    const badge = h('p', { class: 'tower-chance', 'data-chance': chanceKey(), 'aria-live': 'polite' });
+    drawChance(badge);
+    askChance();
+    return badge;
+  }
+
+  function drawChance(badge) {
+    const chance = chances.get(badge.dataset.chance);
+    badge.hidden = chance === null;
+    if (chance === null) return;
+    const share = chance ? chance.won / chance.fights : null;
+    badge.className = `tower-chance${share === null ? '' : share >= 0.7 ? ' tower-chance--good' : share >= 0.3 ? ' tower-chance--even' : ' tower-chance--slim'}`;
+    const value =
+      share === null
+        ? t('liczę…')
+        : share < 0.01
+          ? t('poniżej 1%')
+          : share > 0.99
+            ? t('ponad 99%')
+            : t('ok. {percent}%', { percent: Math.min(99, Math.max(1, Math.round(share * 100))) });
+    fill(badge, h('span', { class: 'tower-chance-label', text: t('Szansa na wygraną') }), h('strong', { text: value }));
+  }
+
+  function askChance() {
+    const key = chanceKey();
+    if (chances.has(key) || asking.has(key)) return;
+    asking.add(key);
+    const floor = tower().top;
+    call('GET', `/api/towers/chance?tower=${encodeURIComponent(tower().id)}&way=${wayNow()}`)
+      .then((answer) => chances.set(key, answer.floor === floor ? answer.chance : null))
+      .catch(() => chances.set(key, null))
+      .finally(() => {
+        asking.delete(key);
+        if (gone) return;
+        for (const badge of document.querySelectorAll('.tower-chance[data-chance]')) drawChance(badge);
+      });
   }
 
   // A tap on a floor: its panel beside the board on a computer, its sheet
@@ -551,7 +660,8 @@ export function mountTowerBoard(container, { navigate, heading }) {
   // it, the floors open and the rules.
   function drawSummary() {
     const own = tower();
-    const climbers = [...own.partners.map((partner) => t('{name} (poz. {level})', { name: partner.name, level: partner.level })), ...own.companions];
+    const going = climb();
+    const climbers = [...going.partners.map((partner) => t('{name} (poz. {level})', { name: partner.name, level: partner.level })), ...going.companions];
     fill(
       summary,
       h('h2', { class: 'card-title', text: own.name }),
