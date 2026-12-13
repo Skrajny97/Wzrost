@@ -32,6 +32,7 @@ import {
   explorationGold,
   generateItem,
   hireCost,
+  ownStories,
   partyStayText,
   questPeriod,
   simulateHunt,
@@ -293,6 +294,53 @@ describe('new candidates for gold (890 B)', () => {
     assert.deepEqual(candidateRedraw(50, 2, content), { gold: Math.round(hour * 6), left: 1, perWeek: 3 });
     assert.equal(candidateRedraw(50, 3, content), null);
     assert.ok(candidateRedraw(100, 0, content).gold > candidateRedraw(50, 0, content).gold);
+  });
+});
+
+// #318 (the author, 13.12.2026: „Porozmawiaj ze wszystkimi” „nie zapisuje
+// odpowiednich rozmów towarzyszom z Kwater”): each candidate drew its story
+// by itself, so two hired could tell the same story word for word.
+describe('each companion with a story of its own (#318)', () => {
+  const stories = content.settlement.companions.talks.stories.length;
+
+  test('the week\'s candidates each have a story of their own, none of the hired companions\'; hiring one changes no other\'s', () => {
+    for (let index = 0; index < 60; index++) {
+      const owner = { character, seed: `historia-${index}` };
+      const candidates = drawCandidates(owner, NOW, content);
+      const own = candidates.map((one) => one.story % stories);
+      assert.equal(new Set(own).size, own.length, own.join());
+      const busy = [own[0], (own[0] + 5) % stories];
+      const others = drawCandidates(owner, NOW, content, [candidates[0].id], 0, busy);
+      assert.ok(others.every((one) => !busy.includes(one.story % stories)), JSON.stringify(others.map((one) => one.story)));
+      // The others keep their names, traits and gear.
+      assert.deepEqual(
+        others.map(({ name, traits, gear }) => ({ name, traits, gear })),
+        candidates.slice(1).map(({ name, traits, gear }) => ({ name, traits, gear })),
+      );
+      // A hired one's story goes to none of the others, which keep theirs.
+      const hired = candidates[1];
+      assert.deepEqual(
+        drawCandidates(owner, NOW, content, [hired.id], 0, [hired.story]).map((one) => one.story),
+        candidates.filter((one) => one !== hired).map((one) => one.story),
+      );
+    }
+  });
+
+  test('of two hired with one story, the later takes the next one free and tells it from its first piece; the same list when all differ', () => {
+    const first = { id: 'a', story: 15, told: 3, errand: 'together', recalled: true };
+    const second = { id: 'b', story: 15, told: 2, errand: 'together', recalled: true, relation: 900 };
+    const third = { id: 'c', story: 0, told: 1, relation: 60 };
+    const own = ownStories(/** @type {any} */ ([first, second, third]), content);
+    assert.equal(own[0], first);
+    assert.deepEqual(own[1], { id: 'b', story: 0, relation: 900 });
+    // The third had the story the second took: it moves on too.
+    assert.deepEqual(own[2], { id: 'c', story: 1, relation: 60 });
+    const apart = /** @type {any} */ ([first, { ...second, story: 3 }, third]);
+    assert.equal(ownStories(apart, content), apart);
+    assert.deepEqual(ownStories([], content), []);
+    // Ones without a story stay as they are.
+    const storyless = /** @type {any} */ ([{ id: 'x' }, { id: 'y' }, first]);
+    assert.equal(ownStories(storyless, content), storyless);
   });
 });
 
@@ -646,10 +694,11 @@ describe('companions through the API', () => {
     const [talisman, amulet, ring] = ['talisman', 'amulet', 'ring'].map(piece);
     const osada = await stored();
     const [first] = osada.companions;
-    // Since 0.1.71 one could wear all three; another wears one, as now.
+    // Since 0.1.71 one could wear all three; another wears one, as now
+    // (with a story of its own, as each has since #318).
     osada.companions = [
       { ...first, gear: [...first.gear, talisman, amulet, ring] },
-      { ...first, id: 'second', gear: [...first.gear, { ...talisman }] },
+      { ...first, id: 'second', story: (first.story + 1) % content.settlement.companions.stories.length, gear: [...first.gear, { ...talisman }] },
     ];
     await database.prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify(osada)).run();
     const { version } = await database.prepare('SELECT version FROM characters').first();

@@ -1840,7 +1840,7 @@
           "id": "farmstead",
           "name": "Ziemia przy strumieniu",
           "weight": 1,
-          "text": "{name} wskazuje dolinę przy strumieniu: „Tam. Ten kawałek ziemi jest na sprzedaż. Pomożesz mi go obejrzeć, zanim kupi go ktoś inny?”",
+          "text": "{name} wskazuje łąkę nad strumieniem, za starym dębem: „To ta ziemia. Bogumił chce ją sprzedać, a ja chcę ją kupić. Obejdziesz ją ze mną, zanim dobijemy targu?”",
           "outcomes": {
             "together": {
               "kind": "reward",
@@ -1853,7 +1853,7 @@
                 "relation": "next",
                 "errand": "together"
               },
-              "text": "Obchodzicie razem pole i las przy strumieniu. Ziemia jest dobra. {name} wbija w nią kij na znak, a w starym płocie znajdujecie coś, co ktoś tu dawno ukrył: {item} (relacja wchodzi na kolejny stopień)."
+              "text": "Obchodzicie razem łąkę i las przy strumieniu. Ziemia jest dobra. {name} wbija w nią kij na znak, a w starym płocie znajdujecie coś, co ktoś tu dawno ukrył: {item} (relacja wchodzi na kolejny stopień)."
             },
             "alone": {
               "kind": "reward",
@@ -1862,7 +1862,7 @@
                 "relation": 30,
                 "errand": "alone"
               },
-              "text": "{name} wraca z błyszczącymi oczami: ziemia jest dobra, a stary gospodarz obniżył cenę. Z radości oddaje ci dawny dług (+{gold} złota, +30 relacji)."
+              "text": "{name} wraca z błyszczącymi oczami: ziemia jest dobra, a Bogumił obniżył cenę. Tym, co [zaoszczędziła|zaoszczędził], dzieli się z tobą (+{gold} złota, +30 relacji)."
             }
           }
         },
@@ -1984,7 +1984,7 @@
                 "relation": 30,
                 "errand": "alone"
               },
-              "text": "{name} wraca [pobladła|pobladły], ale z lekkim sercem: miecz przyjaciela leży już pod kapliczką. W drodze powrotnej oddaje ci dawny dług (+{gold} złota, +30 relacji)."
+              "text": "{name} wraca [pobladła|pobladły], ale z lekkim sercem: miecz przyjaciela leży już pod kapliczką. Na podziękowanie wciska ci kilka monet (+{gold} złota, +30 relacji)."
             }
           }
         },

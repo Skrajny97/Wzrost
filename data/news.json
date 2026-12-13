@@ -2810,6 +2810,11 @@
       "id": "0.7.43",
       "title": "Wersja 0.7.43",
       "body": "- Rdzeń: po „Ulepsz” okno Artefaktu już się nie zamyka. Od razu widzisz nowy poziom, koszt następnego ulepszenia i Odłamki, które Ci zostały, więc możesz ulepszać kilka razy z rzędu.\n- Skrytka Rdzenia: pod zakładkami wielkości jest teraz „Sortuj:” z wyborem Kolejność, Rzadkość albo Żywioł. „Rzadkość” stawia najrzadsze Artefakty na górze, a „Żywioł” układa je według żywiołów, w każdym najpierw najrzadsze. Wybór zostaje zapamiętany."
+    },
+    {
+      "id": "0.7.44",
+      "title": "Wersja 0.7.44",
+      "body": "- Kwatery: dwóch towarzyszy mogło mieć tę samą historię i opowiadać ją słowo w słowo, także po „Porozmawiaj ze wszystkimi”. Teraz każdy ma własną. Jeśli dwóch miało jedną, ten zwerbowany później dostał nową i opowie ją od początku.\n- Kandydaci w Karczmie nie mają już historii, którą opowiada któryś z Twoich towarzyszy.\n- Poprawione rozmowy z towarzyszami. Nie wspominają już wspólnych przygód, których nie było, a ich historie zgadzają się z tym, co dzieje się w grze, np. z tym, że jeżdżą z Tobą konno."
     }
   ]
 }

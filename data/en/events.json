@@ -1092,13 +1092,13 @@
         },
         "farmstead": {
           "name": "Land by the stream",
-          "text": "{name} points to a valley by a stream: “There. That piece of land is for sale. Will you help me look at it before someone else buys it?”",
+          "text": "{name} points to a meadow by the stream, past the old oak: “That’s the land. Bogumił wants to sell it, and I want to buy it. Will you walk it with me before we strike the deal?”",
           "outcomes": {
             "together": {
-              "text": "You walk the field and the woods by the stream together. The land is good. {name} drives a stick into it as a mark, and in an old fence you find something someone hid here long ago: {item} (your bond reaches its next stage)."
+              "text": "You walk the meadow and the woods by the stream together. The land is good. {name} drives a stick into it as a mark, and in an old fence you find something someone hid here long ago: {item} (your bond reaches its next stage)."
             },
             "alone": {
-              "text": "{name} comes back with shining eyes: the land is good, and the old farmer lowered the price. Overjoyed, [she|he] pays back an old debt to you (+{gold} gold, +30 relation)."
+              "text": "{name} comes back with shining eyes: the land is good, and Bogumił lowered the price. [She|He] shares what [she|he] saved with you (+{gold} gold, +30 relation)."
             }
           }
         },
@@ -1148,7 +1148,7 @@
               "start": "The Revenant lunges at you: {enemies}."
             },
             "alone": {
-              "text": "{name} comes back pale, but with a light heart: the friend’s sword now lies beneath the shrine. On the way back [she|he] pays back an old debt to you (+{gold} gold, +30 relation)."
+              "text": "{name} comes back pale, but with a light heart: the friend’s sword now lies beneath the shrine. By way of thanks, [she|he] presses a few coins into your hand (+{gold} gold, +30 relation)."
             }
           }
         },

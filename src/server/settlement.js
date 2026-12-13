@@ -48,6 +48,7 @@ import {
   deliverOrder,
   drawCandidates,
   drawRumor,
+  ownStories,
   evolutionChangePrice,
   evolutionChanges,
   evolutionName,
@@ -200,8 +201,8 @@ const serviceOf = (residentId) =>
 // Osada must be named here, or the next save of the Osada drops it (a test
 // in test/settlement-keys.test.js checks the keys hunts.js writes). The
 // hired companions with their worn items made into their forms' own gear
-// at the character's class level (keptCompanion), so the next save of the
-// Osada keeps them so.
+// at the character's class level (keptCompanion), each with a story of its
+// own (#318, ownStories), so the next save of the Osada keeps them so.
 export function settlementOf(row) {
   const stored = JSON.parse(row.settlement ?? '{}');
   return {
@@ -211,7 +212,7 @@ export function settlementOf(row) {
     ...(stored.pending && { pending: stored.pending }),
     ...(stored.evolutionChanges && { evolutionChanges: stored.evolutionChanges }),
     ...(stored.rumor && { rumor: stored.rumor }),
-    ...(stored.companions && { companions: Array.isArray(stored.companions) ? stored.companions.map((companion) => keptCompanion(companion, row)) : stored.companions }),
+    ...(stored.companions && { companions: Array.isArray(stored.companions) ? ownStories(stored.companions.map((companion) => keptCompanion(companion, row)), content()) : stored.companions }),
     ...(stored.dismissed && { dismissed: stored.dismissed }),
     // The new draws of the Karczma's candidates paid for this week (890 B).
     ...(stored.candidateDraws && { candidateDraws: stored.candidateDraws }),
@@ -839,9 +840,17 @@ const candidateDrawsOf = (stored, now) => {
   return stored.candidateDraws?.week === week ? stored.candidateDraws.count : 0;
 };
 
-// This week's candidates not hired yet, of the character's last draw.
+// This week's candidates not hired yet, of the character's last draw, none
+// with a story one hired already has (#318).
 const candidatesOf = (row, stored, now) =>
-  drawCandidates({ character: engineCharacter(row), seed: `${row.id}:settlement` }, now, content(), [...(stored.companions ?? []).map((companion) => companion.id), ...(stored.dismissed ?? [])], candidateDrawsOf(stored, now));
+  drawCandidates(
+    { character: engineCharacter(row), seed: `${row.id}:settlement` },
+    now,
+    content(),
+    [...(stored.companions ?? []).map((companion) => companion.id), ...(stored.dismissed ?? [])],
+    candidateDrawsOf(stored, now),
+    (stored.companions ?? []).map((companion) => companion.story),
+  );
 
 // The Karczma's werbunek (questions 104–106) and the Kwatery: the places
 // the Kwatery give, the companions hired with this week's gift and this
