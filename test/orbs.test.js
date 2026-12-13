@@ -96,8 +96,8 @@ describe('what an orb gives', () => {
         if (reward.kind === 'gold') assert.ok(reward.gold >= Math.round(find * rules.goldShare[0]) && reward.gold <= Math.round(find * rules.goldShare[1]), `level ${level}: ${reward.gold}`);
         if (reward.kind === 'time') assert.ok(reward.timePoints >= 1 && reward.timePoints <= 3);
         if (reward.kind === 'material') {
-          assert.ok(orbMaterials(place(level), content).some((material) => material.id === reward.material));
-          assert.equal(reward.stack, `${reward.material}:${content.materialsById[reward.material].rarity}`);
+          // Since #295 the universal material in the place's lowest rarity.
+          assert.ok(orbMaterials(place(level), content).some((material) => material.id === reward.material && reward.stack === `${material.id}:${material.rarity}`), reward.stack);
           assert.equal(reward.amount, 1);
         }
       }

@@ -19,6 +19,8 @@ import { beforeEach, describe, test } from 'node:test';
 import {
   drawTrialBoard,
   joinShare,
+  parseStack,
+  questArea,
   questPeriod,
   trialChest,
   trialCount,
@@ -167,9 +169,15 @@ describe('the Próby Gildii', () => {
     assert.equal(first.timePoints, rules.chests[0].timePoints);
     assert.equal(first.systemPoints, 0);
     assert.deepEqual(Object.values(first.materials), [rules.chests[0].materials]);
+    // The universal material (#295) at the rarity of an ordinary creature of
+    // the place (before #295 that creature's own material).
     const [key] = Object.keys(first.materials);
-    const material = content.materialsById[key.slice(0, key.lastIndexOf(':'))];
-    assert.ok(!content.monstersById[material.monster].elite && !content.monstersById[material.monster].champion);
+    const { materialId, rarityId } = parseStack(key);
+    assert.equal(materialId, content.materials[0].id);
+    const ordinary = questArea(character, content)
+      .encounters.flatMap((encounter) => encounter.monsters)
+      .filter((id) => content.materialsByMonster[id] && !content.monstersById[id].elite && !content.monstersById[id].champion);
+    assert.ok(ordinary.some((id) => content.monstersById[id].rarity === rarityId), key);
     assert.deepEqual(trialChest(0, character, 'a', content), first);
     const last = rules.chests.length - 1;
     assert.equal(trialChest(last, character, 'a', content).systemPoints, rules.chests[last].systemPoints);
@@ -622,8 +630,8 @@ describe('the Próby Gildii through the API', () => {
     // Three materials handed to the table, by two taps: made once, and
     // counted once the order ends (the author: „zrób też tak zeby zadania
     // rozbiórki przedmiotów liczyły się po zakończonej rozbiórce”).
-    await run('UPDATE characters SET materials = ? WHERE id = ?', JSON.stringify({ 'wolf-pelt:common': 3 }), id);
-    const taps = await Promise.all([1, 2].map(() => as('mistrz', 'POST', '/api/craft/materials', { keys: ['wolf-pelt:common'] })));
+    await run('UPDATE characters SET materials = ? WHERE id = ?', JSON.stringify({ 'material:common': 3 }), id);
+    const taps = await Promise.all([1, 2].map(() => as('mistrz', 'POST', '/api/craft/materials', { keys: ['material:common'] })));
     assert.equal(taps.filter((tap) => tap.status === 200).length, 1, JSON.stringify(taps.map((tap) => tap.data)).slice(0, 300));
     assert.equal(await progress(0), 0);
     await tableDone();

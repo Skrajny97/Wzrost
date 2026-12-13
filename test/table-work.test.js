@@ -65,11 +65,11 @@ describe('the Stół rozbiórki counts its work as an order ends', () => {
     const quest = (kind, count) => ({ kind, count, progress: 0, reward: { kind: 'gold', amount: 5 }, claimed: false });
     quests.daily.quests = [quest('process', 10), quest('salvage', 2)];
     for (const period of ['weekly', 'monthly']) if (quests[period]) quests[period].quests = [];
-    await run('UPDATE characters SET quests = ?, materials = ?', JSON.stringify(quests), JSON.stringify({ 'wolf-pelt:common': 10 }));
+    await run('UPDATE characters SET quests = ?, materials = ?', JSON.stringify(quests), JSON.stringify({ 'material:common': 10 }));
   });
 
   test('an order counts for the quests and the Próby Gildii once it ends, and only once', async () => {
-    assert.equal((await craft({ key: 'wolf-pelt:common', count: 3 })).status, 200);
+    assert.equal((await craft({ key: 'material:common', count: 3 })).status, 200);
     const taken = await salvage(await bagItem('pierwszy'));
     assert.equal(taken.status, 200);
     const made = taken.data.character.crafting.queue.reduce((sum, order) => sum + order.parts, 0);
@@ -87,14 +87,14 @@ describe('the Stół rozbiórki counts its work as an order ends', () => {
   });
 
   test('taken off before it ends, an order leaves the quests and the trials as they were', async () => {
-    const [order] = (await craft({ key: 'wolf-pelt:common', count: 3 })).data.character.crafting.queue;
+    const [order] = (await craft({ key: 'material:common', count: 3 })).data.character.crafting.queue;
     const taken = (await salvage(await bagItem('drugi'))).data.character.crafting.queue.at(-1);
     assert.equal((await cancel({ id: order.id })).status, 200);
     assert.equal((await cancel({ id: taken.id })).status, 200);
     assert.deepEqual(await daily(), [[0, 10], [0, 2]]);
     assert.deepEqual(await trials(), { process: 0, salvage: 0 });
     // Made again and done, the work counts once.
-    await craft({ key: 'wolf-pelt:common', count: 3 });
+    await craft({ key: 'material:common', count: 3 });
     await endAll();
     await character();
     assert.deepEqual(await daily(), [[3, 10], [0, 2]]);
@@ -102,7 +102,7 @@ describe('the Stół rozbiórki counts its work as an order ends', () => {
   });
 
   test('an order made yesterday that ends after midnight counts for the day it ends', async () => {
-    await craft({ key: 'wolf-pelt:common', count: 3 });
+    await craft({ key: 'material:common', count: 3 });
     // Made a day ago, with the trial taken before it.
     const yesterday = Date.now() - DAY;
     const queue = (await stored('crafting')).map((order) => ({ ...order, orderedAt: yesterday }));
@@ -116,7 +116,7 @@ describe('the Stół rozbiórki counts its work as an order ends', () => {
   });
 
   test('two requests settling the queue at the same moment count an order once', async () => {
-    await craft({ key: 'wolf-pelt:common', count: 3 });
+    await craft({ key: 'material:common', count: 3 });
     await endAll();
     // Both read the character before either settles.
     const database = await db();
@@ -134,13 +134,13 @@ describe('the Stół rozbiórki counts its work as an order ends', () => {
 
   test('an order made before, counted when made, does not count again when it ends; one made now beside it does', async () => {
     const now = Date.now();
-    const old = { id: 'stara', kind: 'material', key: 'fox-pelt:common', count: 4, partId: 'scraps', parts: 4, bonus: 0, orderedAt: now - 2 * HOUR, startsAt: now - 2 * HOUR, endsAt: now - HOUR };
+    const old = { id: 'stara', kind: 'material', key: 'material:common', count: 4, partId: 'scraps', parts: 4, bonus: 0, orderedAt: now - 2 * HOUR, startsAt: now - 2 * HOUR, endsAt: now - HOUR };
     // As it counted when made.
     const quests = await stored('quests');
     quests.daily.quests[0].progress = 4;
     await run('UPDATE characters SET quests = ?', JSON.stringify(quests));
     await run("UPDATE guild_trials SET progress = 4 WHERE kind = 'process'");
-    await craft({ key: 'wolf-pelt:common', count: 3 });
+    await craft({ key: 'material:common', count: 3 });
     await run('UPDATE characters SET crafting = ?', JSON.stringify([old, ...(await stored('crafting'))]));
     await endAll();
     await character();
@@ -150,7 +150,7 @@ describe('the Stół rozbiórki counts its work as an order ends', () => {
   });
 
   test('"Pomiń czas" at the table in test mode ends the orders, and their work counts', async () => {
-    await craft({ key: 'wolf-pelt:common', count: 3 });
+    await craft({ key: 'material:common', count: 3 });
     const skipped = await call('POST', '/api/test/skip-craft', { cookie });
     assert.equal(skipped.status, 200, JSON.stringify(skipped.data).slice(0, 300));
     assert.deepEqual(skipped.data.character.crafting.queue, []);

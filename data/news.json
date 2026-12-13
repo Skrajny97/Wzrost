@@ -2770,6 +2770,11 @@
       "id": "0.7.35",
       "title": "Wersja 0.7.35",
       "body": "- Tryb uproszczony: karta przedmiotu, którego Twoja postać nie może założyć, bo jest dla innej klasy albo ma za wysoki poziom, jest teraz tak samo krótka jak pozostałe. Od razu mówi, dlaczego, a wszystkie liczby są pod „Szczegóły: wszystkie liczby”."
+    },
+    {
+      "id": "0.7.36",
+      "title": "Wersja 0.7.36",
+      "body": "- Materiały są teraz uniwersalne: zamiast osobnego materiału każdego stwora jest jeden materiał w siedmiu rzadkościach, od pospolitego do boskiego. Stwory zostawiają go w swojej rzadkości, a czasem w rzadszej.\n- Materiały, które miała Twoja postać, zamieniły się na nowe, a sztuki tej samej rzadkości się zsumowały: na przykład 10 rzadkich futer i 5 rzadkich piór to teraz 15 rzadkich materiałów. Tak samo w Skrzyni Konta, na Targowisku i w Prośbach Gildii.\n- Garbarnia: Wszebor skupuje materiał każdej rzadkości i sprzedaje go w każdej rzadkości, na jaką pozwala relacja z nim, bez losowanego towaru dnia. Przy najwyższym stopniu relacji, Przyjaciel, sprzedaje też materiał legendarny, do 5 sztuk dziennie (dotąd od stopnia Zaufany).\n- Kowadło, Zaklinaczka, Stół rozbiórki i zlecenia w Osadzie biorą po prostu materiał potrzebnej rzadkości.\n- Encyklopedia: materiały to 7 pozycji, po jednej na rzadkość, a skrzynie są przy 3, 5 i 7 rzadkościach. Skrzynie, do których Twoja postać doszła według dawnej liczby materiałów, a których nie otworzyła, otworzyły się same: złoto, Punkty Czasu i Punkty Systemu z nich już są u postaci.\n- Trofea Encyklopedii (+5% obrażeń przeciw stworowi za trzy stopnie jego materiału) zniknęły razem z materiałami stworów. Premie Sali trofeów zostają."
     }
   ]
 }

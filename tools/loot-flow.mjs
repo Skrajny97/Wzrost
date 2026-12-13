@@ -371,14 +371,15 @@ function guildExpedition(player, assumptions, content) {
 }
 
 // The Próby Gildii (guild-trials.js): every threshold's chest of a week,
-// pieces of one ordinary creature's material of the newest place of the
-// class, at its species' rarity, the creature drawn by its rarity's
+// pieces of the universal material at the species' rarity of one ordinary
+// creature of the newest place of the class (#295; before it, that
+// creature's own material), the creature drawn by its rarity's
 // materialChance.
 function guildTrials(player, assumptions, content) {
   const source = empty();
   const area = engine.questArea({ classLevel: player.classLevel }, content);
   const ids = [...new Set(area.encounters.flatMap((encounter) => encounter.monsters))];
-  const materials = ids.map((id) => content.materialsByMonster[id]).filter((material) => material && engine.ordinaryMaterial(material.id, content));
+  const materials = ids.filter((id) => engine.ordinaryCreature(id, content)).map((id) => content.materialsByMonster[id]).filter(Boolean);
   const pieces = content.guilds.trials.chests.reduce((sum, chest) => sum + chest.materials, 0) / 7;
   const weight = (material) => content.raritiesById[material.rarity].materialChance;
   const total = materials.reduce((sum, material) => sum + weight(material), 0);
@@ -457,12 +458,12 @@ function quests(player, assumptions, content) {
 }
 
 // The residents who give materials once a week to a friend
-// (resident-gifts.js): ordinary creatures' materials at their species'
-// rarity, of all those met (the lands up to the character's).
+// (resident-gifts.js): the universal material at the species' rarity of an
+// ordinary creature of all those met (the lands up to the character's).
 function residents(player, assumptions, content) {
   const source = empty();
   const givers = content.settlement.gifts.residents.filter((one) => one.weekly?.kind === 'material');
-  const met = content.materials.filter((material) => engine.ordinaryMaterial(material.id, content) && content.areas.some((area) => area.minLevel <= player.level && [...area.encounters, ...(area.tough ?? [])].some((encounter) => encounter.monsters.includes(material.monster))));
+  const met = Object.values(content.materialsByMonster).filter((material) => engine.ordinaryCreature(material.monster, content) && content.areas.some((area) => area.minLevel <= player.level && [...area.encounters, ...(area.tough ?? [])].some((encounter) => encounter.monsters.includes(material.monster))));
   for (const giver of givers) {
     const count = (giver.weekly.min + giver.weekly.max) / 2;
     for (const material of met) add(source.materials, material.rarity, count / met.length / 7);

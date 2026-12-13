@@ -18,10 +18,11 @@
 // player of tools/difficulty-sim.mjs, alone in the Wieża Solo, at the level
 // whose median climb (the measurement of 1397 C, TARGETS) reaches MARGIN
 // floors above the floor, so that the floor is about at the edge of its
-// strength; `seeds` fights each, each with another draw of its gear, with
-// the Encyklopedia's trophies of the floor's creatures whose land its level
-// has reached. The floor's rate is the share of those fights won, its group
-// as the plain draw gives it (no reroll), whatever the data says.
+// strength; `seeds` fights each, each with another draw of its gear (up to
+// #295 with the Encyklopedia's trophies of the floor's creatures whose land
+// its level had reached; 1758 A took them out). The floor's rate is the
+// share of those fights won, its group as the plain draw gives it (no
+// reroll), whatever the data says.
 //
 // A wall (isWall): won at most RATIO (a third) as often as the median floor
 // of its kind around it (WINDOWS: the ordinary floors 10 floors either side,
@@ -156,19 +157,11 @@ export function floorRate(floor, draw, content, { profile = 'realistic', seeds =
   const { seed } = PROFILES[profile];
   const local = withDraw(content, floor, draw);
   const level = PROFILES[profile].level(floor);
-  const plan = engine.towerFloor(floor, local);
-  const trophy = content.encyclopedia.trophy.damage;
-  const known = engine.towerMet(
-    plan.encounter.members.map((member) => member.monsterId),
-    level,
-    content,
-  );
-  const trophies = Object.fromEntries(known.map((id) => [id, trophy]));
   const wins = paths(content).map(([classId, path]) => {
     let won = 0;
     for (let n = 0; n < seeds; n++) {
       const { character, equipped } = climber(content, profile, classId, path, level, n % GEAR_SETS);
-      if (engine.towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `${seed}:${floor}:${classId}:${path}:${n}`, trophies }, local).tower.won) won += 1;
+      if (engine.towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `${seed}:${floor}:${classId}:${path}:${n}` }, local).tower.won) won += 1;
     }
     return won;
   });

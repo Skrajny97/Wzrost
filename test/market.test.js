@@ -108,7 +108,8 @@ describe('the Targowisko in the engine', () => {
   });
 
   test("Gościwit's materials cost more at a higher level, as Wszebor's, and the relation slows the rise (1658)", () => {
-    const material = content.materials.find((one) => one.rarity === 'epic');
+    // Since #295 the one universal material, in the rarity asked for.
+    const material = content.materials[0];
     assert.ok(tuning.merchant.materialRarities.includes('epic'));
     const key = stackKey(material.id, 'epic');
     const price = Math.ceil(buyCeiling({ kind: 'material', key }, content) * tuning.merchant.margin);
@@ -377,8 +378,8 @@ describe('the Targowisko through the API', () => {
   test('"Kup teraz" sells at once and gives the leading bidder back their gold; an offer without bids goes back', async () => {
     const herb = content.herbs[1].id;
     await (await db()).prepare('UPDATE characters SET herbs = ? WHERE name = ?').bind(JSON.stringify({ [herb]: 5 }), 'Kramarka').run();
-    const material = content.materials.find((one) => one.rarity === 'rare');
-    const key = `${material.id}:${material.rarity}`;
+    // Since #295 the one universal material, in the rarity asked for.
+    const key = `${content.materials[0].id}:rare`;
     await (await db()).prepare('UPDATE characters SET materials = ? WHERE name = ?').bind(JSON.stringify({ [key]: 4 }), 'Kramarka').run();
     await act('Kramarka', 'list', { kind: 'herb', key: herb, count: 5, startPrice: 100, buyNow: 400 });
     await act('Kramarka', 'list', { kind: 'material', key, count: 4, startPrice: 50, buyNow: null });

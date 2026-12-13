@@ -60,17 +60,3 @@ export function foldGroup(id, title, count, ...children) {
   );
   return h('div', { class: 'fold' }, h('h3', { class: 'profile-section fold-head' }, toggle), body);
 }
-
-// The materials of a list by rarity, in `order`'s (the data's rarities, the
-// common ones first; a rarity it does not know after them), each group's
-// materials in the list's order: the Stół rozbiórki's Materiały, and those
-// of the Wymiana's offer and of the Skrzynia konta.
-export function byRarity(materials, order) {
-  const groups = new Map();
-  for (const material of materials) {
-    if (!groups.has(material.rarity)) groups.set(material.rarity, []);
-    groups.get(material.rarity).push(material);
-  }
-  const rank = (rarity) => (order.includes(rarity) ? order.indexOf(rarity) : order.length);
-  return [...groups].map(([rarity, group]) => ({ rarity, materials: group })).sort((a, b) => rank(a.rarity) - rank(b.rarity));
-}

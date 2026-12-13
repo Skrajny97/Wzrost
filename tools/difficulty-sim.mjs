@@ -3,11 +3,12 @@
 // rare items with the main stat, no upgrades, no evolution, no companions,
 // no potions) and for a "realistic" player who uses what the game gives by
 // then: the later bases (Tiers), rarer items, the Kowadło, the main path's
-// evolutions, companions from the Kwatery, healing potions and trophies of
-// the Encyklopedia (the author, 432: "jeśli bierzesz pod uwagę ekwipunek i
-// towarzyszy, ludzie mówią, że jest za łatwo i tak"). Measures fainting and
-// HP at the end of explorations, XP and gold an hour, and, apart, single
-// fights with the place's elite and champion at full HP.
+// evolutions, companions from the Kwatery and healing potions (the author,
+// 432: "jeśli bierzesz pod uwagę ekwipunek i towarzyszy, ludzie mówią, że
+// jest za łatwo i tak"; up to #295 also the Encyklopedia's trophies, which
+// 1758 A took out). Measures fainting and HP at the end of explorations, XP
+// and gold an hour, and, apart, single fights with the place's elite and
+// champion at full HP.
 //
 //   node tools/difficulty-sim.mjs                              all levels, 60 and 240 minutes
 //   node tools/difficulty-sim.mjs --levels 75,100 --hunts 300 --models typical,casual,low,realistic
@@ -21,10 +22,10 @@
 // companions (partyRoster below): N players of the model and level fight
 // together, as the game sends a Drużyna (parties.js, trips.js), with no
 // companions. The class measured leads the trip: its potions are the
-// trip's, the other players carry none (a member's own are not taken), and
-// each has its own trophies. The others' classes change from one
-// exploration to the next as the companions' do (all pairs of classes in
-// turn), each with its own draw of the gear. The HP measured is the
+// trip's, the other players carry none (a member's own are not taken). The
+// others' classes change from one exploration to the next as the
+// companions' do (all pairs of classes in turn), each with its own draw of
+// the gear. The HP measured is the
 // leader's, as the player's alone; the party's average is in the JSON
 // (`partyEndHp`). `1` is the player alone with its companions, as without
 // the option.
@@ -35,7 +36,7 @@
 // nothing more), `casualcomp` (the same with companions as they come from
 // the Karczma), `low` and `realistic` (below). `realistic-nocomp` and the
 // like leave one part out: -nocomp, -noevo, -noupg, -nopot, -notier,
-// -norarity, -notrophy, and -nocompgear, the player's items on the
+// -norarity, and -nocompgear, the player's items on the
 // companions (they keep the weapon and body armour they came with).
 //
 // The newest inner region of a level is the one holding it (the character
@@ -81,14 +82,14 @@
 //   the character, a rare weapon, body armour and talisman;
 // - healing potions: two Mniejsze at 20, then Zwykłe (35%) and from 100
 //   Duże (50%): three on an hour's exploration, five on longer ones,
-//   drunk below 40% HP (the game's default mark);
-// - trophies (+5% damage) against the creatures of the place's usual
-//   encounters from 30.
+//   drunk below 40% HP (the game's default mark). Up to #295 also
+//   trophies (+5% damage) against the creatures of the place's usual
+//   encounters from 30; 1758 A took them out of the game.
 // The `low` variant is a weaker but still engaged player: one rarity lower
 // everywhere, two upgrades fewer (a whole set from +0 costs 6–12% of the
 // gold explored until then), companions with the gear they come with (a
 // common weapon and body armour of their level) and the first standing,
-// one potion strength lower and fewer of them, no trophies.
+// one potion strength lower and fewer of them.
 
 import { fileURLToPath } from 'node:url';
 import { writeFileSync } from 'node:fs';
@@ -140,7 +141,6 @@ export function realisticPlan(level, variant = 'realistic') {
     potion: level >= 100 ? 'greater-healing' : level >= 30 ? 'healing' : level >= 20 ? 'lesser-healing' : null,
     potionCount: (minutes) => (level < 30 ? 2 : minutes <= 60 ? 3 : 5),
     healBelow: 0.4,
-    trophies: level >= 30,
     evolution: true,
     tiers: true,
   };
@@ -151,7 +151,7 @@ export function realisticPlan(level, variant = 'realistic') {
   // from the Karczma (a common weapon and body armour, the first standing).
   if (variant === 'casual' || variant === 'casualcomp') {
     const companions = variant === 'casualcomp' ? plan.companions : 0;
-    return { ...plan, rarity: { other: 'rare' }, upgrade: 0, weaponUpgrade: 0, extraSlots: 0, companions, companionGear: 'starting', companionUpgrade: 0, bond: 0, potion: null, trophies: false };
+    return { ...plan, rarity: { other: 'rare' }, upgrade: 0, weaponUpgrade: 0, extraSlots: 0, companions, companionGear: 'starting', companionUpgrade: 0, bond: 0, potion: null };
   }
   if (variant !== 'low') return plan;
   const lower = (id) => RARITY_STEPS[Math.max(0, RARITY_STEPS.indexOf(id) - 1)];
@@ -165,7 +165,6 @@ export function realisticPlan(level, variant = 'realistic') {
     bond: 0,
     potion: level >= 100 ? 'healing' : level >= 30 ? 'lesser-healing' : null,
     potionCount: (minutes) => (minutes <= 60 ? 2 : 3),
-    trophies: false,
   };
 }
 
@@ -256,7 +255,6 @@ export function playerOf(model, classId, level, content, set = 0, path = null) {
   if (without.includes('nopot')) plan = { ...plan, potion: null };
   if (without.includes('notier')) plan = { ...plan, tiers: false };
   if (without.includes('norarity')) plan = { ...plan, rarity: { other: 'rare' } };
-  if (without.includes('notrophy')) plan = { ...plan, trophies: false };
   const base = typical.character;
   let character = { ...base };
   const evolution = plan.evolution ? mainEvolution(classId, base.classLevel, content, path) : null;
@@ -326,18 +324,18 @@ export function partyClasses(size, index, content) {
 
 // The roster of a Drużyna's trip (simulateHunt's `roster`, as parties.js
 // sends it): the leader (`leader`, with the trip's potions and its mark),
-// then `size` - 1 players of the model and level, each at full HP with its
-// own trophies and no potions.
+// then `size` - 1 players of the model and level, each at full HP with no
+// potions.
 export function partyRoster({ model, level, size, index, leader, area, minutes }, content) {
   const kit = roadKit(leader.plan, area, minutes, content);
   const full = (one) => engine.playerCombatant({ character: one.character, equipped: one.equipped, name: 'Symulacja', area }, content).maxHp;
   const members = partyClasses(size, index, content).map((classId, n) => {
     const sets = playersMade(model, classId, level, content);
     const one = sets[(index + n + 1) % sets.length];
-    return { id: `p${n + 1}`, name: `Gracz ${n + 2}`, character: one.character, equipped: one.equipped, hp: full(one), windows: {}, trophies: roadKit(one.plan, area, minutes, content).trophies ?? {} };
+    return { id: `p${n + 1}`, name: `Gracz ${n + 2}`, character: one.character, equipped: one.equipped, hp: full(one), windows: {} };
   });
   return [
-    { id: 'lead', name: 'Symulacja', character: leader.character, equipped: leader.equipped, hp: full(leader), potions: kit.potions ?? {}, healBelow: kit.healBelow, windows: {}, trophies: kit.trophies ?? {} },
+    { id: 'lead', name: 'Symulacja', character: leader.character, equipped: leader.equipped, hp: full(leader), potions: kit.potions ?? {}, healBelow: kit.healBelow, windows: {} },
     ...members,
   ];
 }
@@ -402,17 +400,12 @@ export function companionsOf(plan, level, index, content) {
   });
 }
 
-// The exploration's options for a model: potions, the mark and trophies.
+// The exploration's options for a model: potions and the mark.
 export function roadKit(plan, area, minutes, content) {
   if (!plan) return {};
   const fights = engine.potionsPerKind(minutes, content);
   const potions = plan.potion ? { [plan.potion]: Math.min(fights, plan.potionCount(minutes)) } : {};
-  const trophies = {};
-  if (plan.trophies) {
-    const trophy = content.encyclopedia.trophy.damage;
-    for (const encounter of area.encounters) for (const id of encounter.monsters) trophies[id] = trophy;
-  }
-  return { potions, healBelow: plan.healBelow, trophies };
+  return { potions, healBelow: plan.healBelow };
 }
 
 // The `index`-th exploration of `minutes` of a model's player (`one`, its

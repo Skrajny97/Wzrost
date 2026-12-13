@@ -8,7 +8,6 @@
 
 import { materialSprite } from './art.js';
 import { h, icon } from './dom.js';
-import { byRarity, foldGroup } from './fold.js';
 import { countOf, formatCountdown, formatDecimal, formatMinutes, formatNumber, saleGold, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { reorderable } from './reorder.js';
@@ -17,11 +16,13 @@ import { call, state, testModeOn } from './state.js';
 import { afterSheet, closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bagListing } from './screens/market.js';
 
-// A material's picture, or the line icon of the family of creatures that
-// leaves it until the picture is drawn; a part's picture or a hammer.
-export function materialIcon(materialId, size = 24) {
-  const family = state.content.materials?.find((material) => material.id === materialId)?.family;
-  return materialSprite(materialId) ?? icon(family ?? 'hammer', { size });
+// A material's picture, the universal material's by its rarity (#295), a
+// part's by its id, or a hammer. `material` is a part's id, a stack's key
+// ("material:rare") or a material as the server shows it: its `key`, or its
+// `materialId` and `rarity`.
+export function materialIcon(material, size = 24) {
+  const art = typeof material === 'string' ? materialSprite(material) : materialSprite(material.key ?? material.materialId, material.rarity);
+  return art ?? icon('hammer', { size });
 }
 
 // Materials to the table's queue, from its screen or from the bag (the
@@ -42,8 +43,7 @@ export async function craft(body) {
 // shown in the page's language (t(), i18n.js) where it is used.
 export const MATERIALS_HINT = 'Z pokonanych stworów zdobędziesz różne materiały, które można przerobić na części do rzemiosła.';
 
-// A material's name as a title: "Skóra wilka", or "Rzadka skóra wilka" for
-// a stack above its species' rarity.
+// A material's name as a title: "Materiał rzadki".
 export const materialTitle = (material) => material.label.charAt(0).toUpperCase() + material.label.slice(1);
 
 // A material's card, from the bag or from the table's Materiały: what it is
@@ -60,7 +60,7 @@ export function materialSheet(material, start = 1) {
   const built = crafting?.pace > 0;
   const full = Boolean(crafting) && crafting.queue.length >= crafting.limit;
   const needs = crafting?.materials.find((one) => one.key === material.key)?.needs ?? null;
-  const art = materialSprite(material.materialId);
+  const art = materialSprite(material.key ?? material.materialId, material.rarity);
   const title = h('h2', { class: 'item-title', vars: { '--rarity': material.color }, text: materialTitle(material) });
   const meta = h('p', { class: 'item-meta', text: t('{rarity} · {count} szt.', { rarity: material.rarityName, count: formatNumber(material.count) }) });
   let count = start;
@@ -140,27 +140,6 @@ let tableTab = 'materials';
 const markedMaterials = new Map();
 const markedItems = new Set();
 
-// "Pospolite", "Rzadkie"… in the page's language.
-function rarityHeading(id) {
-  const word = state.content.rarities?.find((rarity) => rarity.id === id)?.forms?.pl ?? id;
-  return word.charAt(0).toUpperCase() + word.slice(1);
-}
-
-// The materials of a list by rarity (byRarity, fold.js), each rarity under
-// a heading that folds (a player through the author, 28.11.2026:
-// „zwinięcie materiałów na stole rozbiórki na podgrupy”; on the Stół
-// rozbiórki the rarity tells the part the table makes): `id` names the
-// folds ("craft" gives "craft-rare"), `rows` draws a group's materials.
-// Also the Materiały of the Wymiana's offer and of the Skrzynia konta, each
-// a group in their Materiały (9.12.2026). Materials without a rarity stay
-// out of the groups, as rows of their own.
-export function rarityFolds(id, materials, rows) {
-  const order = (state.content.rarities ?? []).map((rarity) => rarity.id);
-  return byRarity(materials, order).map((group) =>
-    group.rarity ? foldGroup(`${id}-${group.rarity}`, rarityHeading(group.rarity), group.materials.length, rows(group.materials)) : rows(group.materials),
-  );
-}
-
 // The Materiały tab: a tap on a material opens its card for as many pieces
 // as chosen, and its tick marks it to go to the table with the others marked
 // (the author: "Dodajmy jeszcze opcje zaznaczania roznych materialow w Stole
@@ -213,10 +192,10 @@ function materialsTab(crafting, built, full) {
     const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => pick(material.count) });
     const pieces = h('div', { class: 'herb-count craft-count' }, less, value, more, all);
     // What the row says the table makes: the pieces chosen of a marked stack.
+    // No rarity word: the material's name says it (#295, "Materiał rzadki").
     const meta = h('span', { class: 'item-meta' });
     const describe = (count) => {
       meta.textContent = [
-        material.rarityName,
         t('daje: {what}', { what: `${material.part} ×${formatNumber(count)}` }),
         material.needs ? t('od poziomu {level} stołu', { level: material.needs }) : built && formatMinutes(material.minutes),
       ]
@@ -260,7 +239,7 @@ function materialsTab(crafting, built, full) {
       h(
         'button',
         { type: 'button', class: 'craft-open', 'aria-label': t('{name} ×{count}: wybierz liczbę sztuk', { name: material.name, count: material.count }), onClick: () => materialSheet(material) },
-        h('span', { class: 'craft-art' }, materialIcon(material.materialId)),
+        h('span', { class: 'craft-art' }, materialIcon(material)),
         h(
           'span',
           { class: 'craft-text' },
@@ -277,8 +256,10 @@ function materialsTab(crafting, built, full) {
   update();
   return [
     built && h('p', { class: 'craft-note', text: t('Stuknij materiał, żeby przerobić albo sprzedać wybraną liczbę sztuk. Zaznacz kilka, żeby przerobić je naraz: pod zaznaczonym wybierzesz, ile sztuk.') }),
-    // Spread: the tab lays out its body one level deep (craftTableSection).
-    ...rarityFolds('craft', crafting.materials, (materials) => h('ul', { class: 'craft-list' }, materials.map(row))),
+    // One row for each rarity of the material (#295), from the common one:
+    // the folds by rarity of 28.11.2026 („zwinięcie materiałów na stole
+    // rozbiórki na podgrupy”) went with the creatures' own materials.
+    h('ul', { class: 'craft-list' }, crafting.materials.map(row)),
     built &&
       h(
         'div',
@@ -437,7 +418,7 @@ function queueCard(crafting, ticks) {
       'li',
       { class: moves ? 'craft-row craft-row--moves' : 'craft-row', 'data-order': order.id },
       moves && handle(order),
-      h('span', { class: 'craft-art' }, order.materialId ? materialIcon(order.materialId) : icon('hammer', { size: 24 })),
+      h('span', { class: 'craft-art' }, order.materialId ? materialIcon(order) : icon('hammer', { size: 24 })),
       h(
         'span',
         { class: 'craft-text' },

@@ -1673,7 +1673,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // The spells' power (1689): the magic of a character's side, a weapon's
     // element and a spark among it.
     const power = spellPower(actor, balance);
-    // A trophy of the Encyklopedia: blows against its creature hit harder.
+    // A trophy (the Sala trofeów's; up to #295 also the Encyklopedia's):
+    // blows against its creature hit harder.
     const trophy = actor.trophies?.[target.monsterId] ?? 0;
     let amount;
     // The weapon's zaklęcie żywiołu: its element and what share of the blow

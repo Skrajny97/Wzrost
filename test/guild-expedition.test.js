@@ -149,7 +149,7 @@ describe('the Wyprawa Gildii', () => {
     const guardian = (stage) => expeditionGuardian({ stage, level: route.level, members: 2, guardians: route.guardians }, content);
     const character = { level: 52, classId: 'archer', classLevel: 45, wornSlots: ['weapon'], seed: 'chest' };
     const land = content.regionsById[route.landId];
-    const ordinary = new Set(land.areas.flatMap((area) => [...area.encounters, ...(area.tough ?? [])].flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
+    const ranks = land.areas.flatMap((area) => [...area.encounters, ...(area.tough ?? [])].flatMap((encounter) => encounter.monsters)).filter((id) => content.materialsByMonster[id]).map((id) => rarityIndex(content.materialsByMonster[id].rarity));
     for (let stage = 1; stage <= 7; stage++) {
       const one = guardian(stage);
       const chest = expeditionChest({ ...character, stage, guardian: one }, content);
@@ -159,13 +159,16 @@ describe('the Wyprawa Gildii', () => {
       assert.ok(material, one.monsterId);
       // Below rewards.trophiesFrom an elite's or a champion's draws come as
       // ordinary pieces (0.5.89); an ordinary guardian's material always.
+      // Since #295 all of them the universal material, each in the rarity
+      // of the creature that left it (now and then rarer): an elite's or a
+      // champion's chest holds just the stage's pieces of the land.
       const monster = content.monstersById[one.monsterId];
       const trophy = !(monster.elite || monster.champion);
-      const own = Object.entries(chest.materials).filter(([key]) => key.startsWith(`${material.id}:`)).reduce((sum, [, count]) => sum + count, 0);
+      const own = Object.entries(chest.materials).filter(([key]) => rarityIndex(key.split(':')[1]) >= rarityIndex(material.rarity)).reduce((sum, [, count]) => sum + count, 0);
       if (trophy && tuning.materials > 0) assert.ok(own >= 1, `${stage}: ${JSON.stringify(chest.materials)}`);
-      if (!trophy) assert.equal(own, 0, `${stage}: ${JSON.stringify(chest.materials)}`);
+      if (!trophy) assert.equal(pieces(chest.materials), tuning.ordinary + tuning.materials, `${stage}: ${JSON.stringify(chest.materials)}`);
       assert.ok(pieces(chest.materials) >= tuning.ordinary + (trophy ? 0 : tuning.materials), `${stage}: ${JSON.stringify(chest.materials)}`);
-      assert.ok(Object.keys(chest.materials).every((key) => key.startsWith(`${material.id}:`) || ordinary.has(key.slice(0, key.lastIndexOf(':')))), JSON.stringify(chest.materials));
+      assert.ok(Object.keys(chest.materials).every((key) => key.startsWith(`${content.materials[0].id}:`) && rarityIndex(key.split(':')[1]) >= Math.min(rarityIndex(material.rarity), ...ranks)), JSON.stringify(chest.materials));
       assert.deepEqual(expeditionChest({ ...character, stage, guardian: one }, content), chest);
       if (stage < 7) assert.equal(chest.item, null);
       else {
@@ -419,13 +422,12 @@ describe('the Wyprawa Gildii through the API', () => {
     const row = await first("SELECT gold, materials FROM characters WHERE name = 'Łowczyni'");
     assert.equal(row.gold, before.gold + opened.data.chest.gold);
     // The guardian's own material, and since 0.5.89 pieces of the land's
-    // ordinary creatures.
+    // ordinary creatures; since #295 all of the universal material, in the
+    // rarities of the creatures that left them (now and then rarer).
     const material = content.materialsByMonster[after.guardians[0].monsterId];
-    const land = content.regionsById[after.land.id];
-    const ordinary = new Set(land.areas.flatMap((area) => [...area.encounters, ...(area.tough ?? [])].flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
     const gained = Object.entries(JSON.parse(row.materials)).filter(([key, count]) => count > (JSON.parse(before.materials)[key] ?? 0));
-    assert.ok(gained.some(([key]) => key.startsWith(`${material.id}:`)), JSON.stringify(gained));
-    assert.ok(gained.every(([key]) => ordinary.has(key.slice(0, key.lastIndexOf(':')))), JSON.stringify(gained));
+    assert.ok(gained.length > 0 && gained.every(([key]) => key.startsWith(`${content.materials[0].id}:`)), JSON.stringify(gained));
+    assert.ok(gained.some(([key]) => rarityIndex(key.split(':')[1]) >= rarityIndex(material.rarity)), JSON.stringify(gained));
     const counted = opened.data.chest.materials.reduce((sum, one) => sum + one.count, 0);
     assert.ok(counted >= tuning.materials + tuning.ordinary, JSON.stringify(opened.data.chest.materials));
     for (const one of opened.data.chest.materials) assert.ok(opened.data.character.crafting.materials.some((stack) => stack.key === one.key), one.key);

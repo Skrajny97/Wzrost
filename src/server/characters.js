@@ -13,7 +13,6 @@ import {
   campBonus,
   campLevels,
   classLevelRate,
-  addBonuses,
   blessingPlan,
   gearKey,
   gearLists,
@@ -31,7 +30,6 @@ import {
   trainingXp,
   familyDiscoveries,
   keptFamilies,
-  trophyBonuses,
   trophyHallBonuses,
   fortressReady,
   fortressStands,
@@ -68,6 +66,8 @@ import {
   standingRewardsDue,
   ownDiscoveries,
   bagStacks,
+  canonicalCounts,
+  canonicalForeign,
   hoursToNext,
   isUnlocked,
   huntDurations,
@@ -316,8 +316,37 @@ async function unwearTooHigh(db, row, items, activity) {
   return items.map((item) => (off.includes(item) ? { ...item, equippedSlot: null } : item));
 }
 
+// The materials of before #295 (the author, 12.12.2026: one material per
+// rarity, not one per creature) left in the row: a stack of a creature's
+// own material ("wolf-pelt:rare"), as the old version wrote it in the
+// seconds between migration 0205 and the new Worker or as a report set out
+// before brought it in, summed into the universal material of its rarity at
+// the first look (canonicalCounts), with its pieces got in a trade
+// (foreign_stacks). One batch, valid only while the character is as read;
+// one that raced waits for the next look.
+async function canonicalMaterials(db, row) {
+  const materials = JSON.parse(row.materials ?? '{}');
+  const foreign = JSON.parse(row.foreign_stacks ?? '{}');
+  const summed = canonicalCounts(materials, content());
+  const marks = canonicalForeign(foreign, content());
+  if (summed === materials && marks === foreign) return;
+  let results;
+  try {
+    results = await db.batch([
+      sameVersion(db, row),
+      db.prepare('UPDATE characters SET materials = ?, foreign_stacks = ?, version = version + 1 WHERE id = ?').bind(JSON.stringify(summed), JSON.stringify(marks), row.id),
+      db.prepare('SELECT materials, foreign_stacks, version FROM characters WHERE id = ?').bind(row.id),
+    ]);
+  } catch (error) {
+    if (raced(error)) return;
+    throw error;
+  }
+  Object.assign(row, results.at(-1).results[0]);
+}
+
 // A character's row with its items, activities and camp buildings.
 async function playerOf(db, row) {
+  await canonicalMaterials(db, row);
   const [items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored] = await db.batch([
     db.prepare('SELECT id, slot, data FROM items WHERE character_id = ? ORDER BY id').bind(row.id),
     db.prepare('SELECT * FROM activities WHERE character_id = ?').bind(row.id),
@@ -920,12 +949,12 @@ export function blessingAfter(row, taken, used) {
 }
 
 // The bonus to the damage dealt to each of the creatures `ids`: the
-// Encyklopedia's trophies and the Warownia's Sala trofeów (fortress.js).
+// Warownia's Sala trofeów (fortress.js). Up to #295 the Encyklopedia's
+// trophies of the creatures' materials added theirs (1758 A: none since).
 export function trophiesFor(player, now, ids) {
   const discovered = JSON.parse(player.row.discovered ?? '{}');
   const met = JSON.parse(player.row.met ?? '[]');
-  const hall = trophyHallBonuses(campLevels(player.buildings, now, content()), met, keptFamilies(discovered), content(), ids);
-  return addBonuses(trophyBonuses(discovered, content(), ids), hall);
+  return trophyHallBonuses(campLevels(player.buildings, now, content()), met, keptFamilies(discovered), content(), ids);
 }
 
 // A camp building of the Osada's (the Kwatery, `settlement` in

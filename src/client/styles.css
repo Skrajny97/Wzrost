@@ -15461,13 +15461,6 @@ button.farm-plot {
   opacity: 0.6;
 }
 
-.encyclopedia-trophy {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  color: var(--gold);
-}
-
 .encyclopedia-count-list {
   display: flex;
   flex-wrap: wrap;
@@ -20290,15 +20283,6 @@ button.tcard-slot {
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--bg-deep);
-}
-
-.guild-ask-group {
-  margin: 6px 4px 2px;
-  color: var(--rarity, var(--text-muted));
-  font-family: var(--font-system);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .guild-ask-choice {

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Materiały i części",
-  "description": "Materiały zostawiają pokonane stwory, każdy stwór swój. Stół rozbiórki w obozie przerabia materiał na jedną część tej samej rzadkości, a rozebrany przedmiot na kilka części jego rzadkości. Części posłużą do wyrobu przedmiotów w profesjach.",
+  "description": "Materiał zostawiają pokonane stwory. Od #295 (autor 12.12.2026: „Powinny być uniwersalne, bo nie mają osobnych zastosowań. Zróbmy po prostu materiał pospolity, rzadki, unikalny itd.”) jest jeden, uniwersalny, w każdej rzadkości, a rzadkość gatunku stwora jest w monsters.json. Stół rozbiórki w obozie przerabia materiał na jedną część tej samej rzadkości, a rozebrany przedmiot na kilka części jego rzadkości. Części posłużą do wyrobu przedmiotów w profesjach.",
   "type": "object",
   "additionalProperties": false,
   "required": ["materials", "parts"],
@@ -9,16 +9,22 @@
     "materials": {
       "type": "array",
       "minItems": 1,
+      "maxItems": 1,
+      "description": "Jeden materiał uniwersalny (#295).",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "gender", "monster", "rarity", "description"],
+        "required": ["id", "name", "gender", "rarity", "names", "description"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
           "name": { "type": "string", "minLength": 1 },
-          "gender": { "enum": ["m", "f", "n", "pl"], "description": "Rodzaj gramatyczny nazwy, do „rzadka skóra wilka”." },
-          "monster": { "type": "string", "minLength": 1, "description": "Stwór z monsters.json, który zostawia ten materiał. Każdy stwór ma dokładnie jeden." },
-          "rarity": { "type": "string", "minLength": 1, "description": "Rzadkość gatunku (rarities.json). Wyznacza szansę na materiał, a wyższy poziom stwora czasem podnosi ją o stopień." },
+          "gender": { "enum": ["m", "f", "n", "pl"], "description": "Rodzaj gramatyczny nazwy." },
+          "rarity": { "type": "string", "minLength": 1, "description": "Najniższa rzadkość (rarities.json)." },
+          "names": {
+            "type": "object",
+            "description": "Nazwa materiału w każdej rzadkości z rarities.json, np. „Materiał rzadki”.",
+            "additionalProperties": { "type": "string", "minLength": 1 }
+          },
           "description": { "type": "string", "minLength": 1 }
         }
       }

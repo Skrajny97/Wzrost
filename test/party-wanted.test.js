@@ -51,7 +51,7 @@ describe('the trip\'s wanted target', () => {
       { id: 2, name: 'Druh', character: strong('warrior'), equipped: [], hp: null, windows: {}, trophies: {} },
     ];
     const trip = { equipped: [], hp: null, areaId: 'spider-gully', minutes: 60, seed: 'wyprawa', roster };
-    const trophy = wantedTrophy('tarantula', {}, content);
+    const trophy = wantedTrophy('tarantula', content);
     const holder = simulateHunt({ ...trip, character: roster[0].character, name: 'Lider', self: 1, lootSeed: 'l', wanted: { ...poster('d'), trophy } }, always);
     const other = simulateHunt({ ...trip, character: roster[1].character, name: 'Druh', self: 2, lootSeed: 'o', wanted: { ...tarantula, own: false } }, always);
     const fights = (hunt) => hunt.fights.map((fight) => [fight.enemies.map((enemy) => `${enemy.monsterId}:${enemy.level}:${enemy.name}`).join(','), fight.won, Boolean(fight.wanted), fight.allies.map((ally) => ally.name).join(','), JSON.stringify(fight.events)]);

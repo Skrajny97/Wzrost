@@ -8,7 +8,7 @@
 // beast: memberAttacks typical attacks for each member (damage, measured
 // with the typical characters of tools/simulate.mjs). An attack is one
 // fight, as an entry of the Wieże: the character alone, at full HP, with no
-// potions, its Encyklopedia's trophy against the beast and the beast's
+// potions, its Sala trofeów's bonus against the beast and the beast's
 // region's trait counting. What the beast loses stays on its HP bar for
 // the whole guild. Whoever hits it in a week gets a chest: with the beast
 // fallen an item of the character's class and the beast's materials, and
@@ -114,8 +114,8 @@ const ownShares = (unit, maxHp) => ({
 });
 
 // One attack on the beast (`beast`: its monster, region, level, HP left and
-// most HP): the character alone at full HP with no potions, the
-// Encyklopedia's trophies (`trophies`, by creature) and the region's trait
+// most HP): the character alone at full HP with no potions, the Sala
+// trofeów's bonuses (`trophies`, by creature) and the region's trait
 // counting, against the beast with the HP it has left. The fight ends when
 // a side is down or after the most actions a fight has (combat.js). The
 // damage is the HP the beast lost, never more than it had (a draining blow

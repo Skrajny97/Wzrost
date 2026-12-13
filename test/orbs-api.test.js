@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { areaFor, orbMoments, orbReward, questPeriod } from '../src/engine/index.js';
+import { areaFor, materialView, orbMoments, orbReward, questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -138,7 +138,9 @@ describe('Kulki Systemu', () => {
     const material = await claim(0, orb.at[0] + SECOND);
     assert.equal(material.status, 200, JSON.stringify(material.data));
     assert.equal(JSON.parse((await row()).materials)[given.stack], 1);
-    assert.equal(material.data.orb.text, `Kulka Systemu: +1 ${content.materialsById[given.material].name.toLowerCase()}`);
+    // Since #295 the universal material by its rarity: "materiał rzadki".
+    assert.equal(material.data.orb.text, `Kulka Systemu: +1 ${materialView(given.stack, 1, content).label}`);
+    assert.match(material.data.orb.text, /^Kulka Systemu: \+1 materiał \S+$/);
   });
 
   test('too early, too late, a number it has not got', async () => {

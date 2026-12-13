@@ -2212,6 +2212,10 @@
     "0.7.35": {
       "title": "Version 0.7.35",
       "body": "- Simplified mode: the card of an item your character cannot equip, because it is for another class or its level is too high, is now as short as the others. It says at once why, and all the numbers are under \"Details: all the numbers\"."
+    },
+    "0.7.36": {
+      "title": "Version 0.7.36",
+      "body": "- Materials are now universal: instead of a separate material for each creature there is one material in seven rarities, from Common to Divine. Creatures leave it in their own rarity, and now and then in a rarer one.\n- The materials your character had have turned into the new ones, the pieces of the same rarity added up: for example, 10 rare pelts and 5 rare feathers are now 15 Rare Materials. The same in the Account Chest, on the Marketplace and in the Guild Requests.\n- Tannery: Wszebor buys the material in every rarity and sells it in every rarity your standing with him allows, with no daily draw of goods. At the highest standing, Friend, he also sells Legendary Material, up to 5 pieces a day (until now from Trusted).\n- The Anvil, the Enchantress, the Disassembly Table and the Settlement's orders simply take the material of the rarity they need.\n- Encyclopedia: materials are 7 entries, one for each rarity, and the chests are at 3, 5 and 7 rarities. Chests your character had reached by the old count of materials but not opened have opened by themselves: their gold, Time Points and System Points are already your character's.\n- The Encyclopedia's trophies (+5% damage against a creature for three grades of its material) are gone with the creatures' materials. The Trophy Hall's bonuses stay."
     }
   }
 }

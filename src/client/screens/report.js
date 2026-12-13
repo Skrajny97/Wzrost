@@ -718,7 +718,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
               h(
                 'span',
                 { class: 'report-tile-material' },
-                materialIcon(material.materialId, 24),
+                materialIcon(material, 24),
                 h('span', { class: 'item-name', vars: { '--rarity': material.color }, text: material.count > 1 ? `${capitalized(material.label)} ×${formatNumber(material.count)}` : capitalized(material.label) }),
               ),
             ),
@@ -943,12 +943,12 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
           h(
             'li',
             { class: 'craft-row' },
-            h('span', { class: 'craft-art' }, materialIcon(material.materialId)),
+            h('span', { class: 'craft-art' }, materialIcon(material)),
             h(
               'span',
               { class: 'craft-text' },
               h('span', { class: 'item-name', vars: { '--rarity': material.color }, text: `${material.name} ×${formatNumber(material.count)}` }),
-              h('span', { class: 'item-meta', text: t('{rarity} · daje: {part} ×{count}', { rarity: material.rarityName, part: material.part, count: formatNumber(material.count) }) }),
+              h('span', { class: 'item-meta', text: t('daje: {what}', { what: `${material.part} ×${formatNumber(material.count)}` }) }),
             ),
           ),
         ),

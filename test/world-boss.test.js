@@ -197,17 +197,21 @@ describe('the World Bosses', () => {
     const region = 'silent-wilds';
     const land = content.regionsById[region];
     const champion = land.areas.find((area) => area.champion).champion;
-    const elite = content.materialsByMonster[land.elite].id;
-    const own = content.materialsByMonster[champion].id;
-    const ordinary = new Set(land.areas.flatMap((area) => area.encounters.flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
-    const ofLand = (key) => ordinary.has(parseStack(key).materialId);
-    const count = (materials, id) => Object.entries(materials).filter(([key]) => key.startsWith(`${id}:`)).reduce((sum, [, n]) => sum + n, 0);
+    // Since #295 every piece is of the universal material, in the rarity of
+    // the creature that left it, now and then rarer: the elite's mythic and
+    // the champion's divine, above the land's ordinary creatures' (none of
+    // theirs comes out so rare at these seeds).
+    const rank = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
+    const elite = content.materialsByMonster[land.elite].rarity;
+    const own = content.materialsByMonster[champion].rarity;
+    assert.deepEqual([elite, own], ['mythic', 'divine']);
+    const count = (materials, rarityId) => Object.entries(materials).filter(([key]) => rank(parseStack(key).rarityId) >= rank(rarityId)).reduce((sum, [, n]) => sum + n, 0);
     const chest = { region, level: 160, classId: 'archer', classLevel: 170, wornSlots: ['weapon'], damage: 1500, part: 1000, fallen: true, lastBlow: true, seed: 'chest' };
     const opened = worldBossChest(chest, content);
     assert.equal(pieces(opened.materials), opened.elite + opened.champion + opened.ordinary);
-    assert.equal(count(opened.materials, elite), opened.elite);
-    assert.equal(count(opened.materials, own), opened.champion);
-    assert.ok(Object.keys(opened.materials).every((key) => key.startsWith(`${elite}:`) || key.startsWith(`${own}:`) || ofLand(key)), JSON.stringify(opened.materials));
+    assert.equal(count(opened.materials, elite), opened.elite + opened.champion);
+    assert.ok(count(opened.materials, own) >= opened.champion);
+    assert.ok(Object.keys(opened.materials).every((key) => parseStack(key).materialId === content.materials[0].id), JSON.stringify(opened.materials));
     // The huge chest's sure item and the last blow's.
     assert.equal(opened.items.length, 2);
     for (const item of opened.items) {
@@ -220,14 +224,12 @@ describe('the World Bosses', () => {
     const small = rules.chests.find((one) => one.id === 'small');
     const half = worldBossChest({ ...chest, damage: 1, fallen: false, seed: 'half' }, content);
     assert.equal(count(half.materials, elite), 1);
-    assert.equal(count(half.materials, own), 0);
     assert.equal(pieces(half.materials), 1 + Math.ceil(small.ordinary * rules.unbeaten));
     assert.ok(half.items.length <= 1);
     // Below rewards.trophiesFrom no piece of the elite's or the champion's.
     const early = worldBossChest({ ...chest, region: 'pine-dunes', level: 140, seed: 'early' }, content);
     const pine = content.regionsById['pine-dunes'];
-    assert.equal(count(early.materials, content.materialsByMonster[pine.elite].id), 0);
-    assert.equal(count(early.materials, content.materialsByMonster[pine.areas.find((area) => area.champion).champion].id), 0);
+    assert.equal(count(early.materials, content.materialsByMonster[pine.elite].rarity), 0);
     assert.equal(pieces(early.materials), early.ordinary);
   });
 
