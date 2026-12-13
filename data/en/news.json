@@ -2216,6 +2216,10 @@
     "0.7.36": {
       "title": "Version 0.7.36",
       "body": "- Materials are now universal: instead of a separate material for each creature there is one material in seven rarities, from Common to Divine. Creatures leave it in their own rarity, and now and then in a rarer one.\n- The materials your character had have turned into the new ones, the pieces of the same rarity added up: for example, 10 rare pelts and 5 rare feathers are now 15 Rare Materials. The same in the Account Chest, on the Marketplace and in the Guild Requests.\n- Tannery: Wszebor buys the material in every rarity and sells it in every rarity your standing with him allows, with no daily draw of goods. At the highest standing, Friend, he also sells Legendary Material, up to 5 pieces a day (until now from Trusted).\n- The Anvil, the Enchantress, the Disassembly Table and the Settlement's orders simply take the material of the rarity they need.\n- Encyclopedia: materials are 7 entries, one for each rarity, and the chests are at 3, 5 and 7 rarities. Chests your character had reached by the old count of materials but not opened have opened by themselves: their gold, Time Points and System Points are already your character's.\n- The Encyclopedia's trophies (+5% damage against a creature for three grades of its material) are gone with the creatures' materials. The Trophy Hall's bonuses stay."
+    },
+    "0.7.37": {
+      "title": "Version 0.7.37",
+      "body": "- In the Arena, “Fight N times” now stands by each rival, next to “Fight”. The first fight is against the rival you pick, and each next one against a rival whose defeat brings about as many rating points. The same in the “Teams” tab.\n- Wiedana's elemental enchantment now costs gold and 3 crafting parts of the enchanted item's rarity, for example 3 Straps for a rare sword. It no longer takes materials, and every element costs the same.\n- The winter quest is now “Catch a fish for Christmas Eve”, and every fish caught counts, at every level of Fishing."
     }
   }
 }

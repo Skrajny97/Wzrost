@@ -3384,6 +3384,30 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Zimowe zadanie: „Złów rybę na Wigilię” (#309, 13.12.2026, od 0.7.37)
+
+Autor: „Trzeba zmienić nazwę zimowego zadania z "Złów karpia na Wigilie" na "Złów rybę na Wigilie", bo liczy przecież się każda ryba w zadaniu”.
+
+1. **Nazwa i licznik.** Zadanie nazywa się „Złów rybę na Wigilię” (po angielsku „Catch a fish for Christmas Eve”) i liczy każdą złowioną rybę na każdym poziomie Rybołówstwa (`winterGainSql` w `src/server/winter.js`). Do 0.7.36 każda ryba liczyła się tylko poniżej poziomu karpia (16.), a od niego sam karp, i wtedy zadanie nazywało się „Złów karpia na Wigilię”. Sama zmiana nazwy mówiłaby nieprawdę od 16. poziomu, więc zmienił się też licznik: zostaje jedna zasada, każda ryba, tak jak napisał autor.
+2. **Brakujący szczegół.** Zadanie ma dalej id `carp` (`quests.list` w `data/winter.json`), żeby nagroda odebrana przed zmianą nie dała się odebrać drugi raz tego samego dnia. Obrazkiem zadania zostaje karp, wigilijna ryba.
+
+## Zaklęcie żywiołu za części rzadkości przedmiotu (#308, 13.12.2026, od 0.7.37)
+
+Autor: „A co z Wiedaną i zaklinaniem żywiołu? Musisz edytować jej wymagania na części może tylko danej rzadkości”.
+
+1. **Koszt.** Zaklęcie żywiołu u Zaklinaczki kosztuje złoto jak dotąd i 3 części do rzemiosła w rzadkości zaklinanego przedmiotu (`partCount` w `imbue` w `data/settlement.json`, `imbueCost` i `imbueBlock` w `src/engine/settlement.js`): przedmiot pospolity bierze Ścinki, rzadki Rzemienie, unikalny Okucia, epicki Okruchy kryształu, legendarny Bursztyn, mityczny Krwawnik, a boski Gwiezdny odprysk. Każdy żywioł kosztuje tyle samo. Tak samo przy przedmiotach, które noszą towarzysze.
+2. **Brakujący szczegół: „danej rzadkości”.** Autor nie napisał, czyjej rzadkości ani ile sztuk. Rzadkość jest rzadkością zaklinanego przedmiotu, jak w Warsztacie (wykucie broni to 6 części jej rzadkości) i przy Stole rozbiórki, a sztuki są 3, tyle co dotąd materiału.
+3. **Bez wyboru zapłaty.** Okno nie ma już „Płacisz:”, materiału żywiołu, 20 Okruchów kryształu ani 2 Bursztynów (punkty 1 i 3 z „Zaklęcie żywiołu za części (1072)” i materiał żywiołu z #295 przestają obowiązywać) ani „Poproś gildię”, bo gildia prosi tylko o materiały. Przy każdym żywiole stoi cena, złoto i części, z tym, ile postać ich ma. Gdy części brakuje, pod przedmiotem jest zdanie: „Części tej rzadkości kupisz na Ladzie złomiarza i na Targowisku, a Stół rozbiórki robi je z rozebranych przedmiotów tej rzadkości.”
+4. Strona sprzed zmiany, która wyśle jeszcze wybraną zapłatę (`pay`), niczego nie zmienia: płacą tylko części rzadkości przedmiotu.
+
+## „Walcz N razy” przy rywalu (#307, 13.12.2026, od 0.7.37)
+
+Autor przekazał zgłoszenie gracza: „Trzeba naprawić przycisk walcz X razy na arenie”. Gracz wybrał rywala za 23 punkty oceny i nacisnął „Walcz 4 razy”, a wszystkie cztery walki poszły z innym rywalem, za 4 punkty. Tak działał przycisk z 1491 B: stał pod listą i zawsze brał rywala o najniższym poziomie.
+
+1. **Przycisk przy rywalu.** „Walcz N razy” stoi przy każdym rywalu obok „Walcz” (na telefonie obok, na komputerze pod nim), na Arenie i na Arenie drużynowej, gdy zostały co najmniej dwie walki. Pierwsza walka jest z tym rywalem, a każda następna z rywalem z nowej listy, za którego wygraną można zgarnąć najbliżej tylu punktów oceny co za pierwszego (przy równej różnicy niższy poziom, potem niższa ocena; `nearestRival` w `src/client/pvp-arena.js`). Pod listą jest zdanie: „„Walcz N razy” przy rywalu: pierwsza walka z nim, a każda następna z rywalem za podobną liczbę punktów oceny.” (na Arenie drużynowej „przy drużynie”).
+2. **Brakujący szczegół.** Po każdej walce serwer losuje nowych rywali bez tego, z którym była walka, więc z jednym rywalem nie da się stoczyć kilku walk z rzędu. Dlatego kolejne walki biorą rywala za podobną stawkę.
+3. Podsumowanie „Walki na Arenie” zostaje bez zmian.
+
 ## Materiały uniwersalne (#295, 12.12.2026, od 0.7.36)
 
 Autor, 12.12.2026: „Musimy zmienić moduł całkowicie i podejście do materiałów. Niepotrzebnie jest ich tyle że każdy stwór ma swój. Powinny być uniwersalne, bo nie mają osobnych zastosowań. Zróbmy po prostu materiał pospolity, rzadki, unikalny itd. Będzie wymagac to przerobienia wielu rzeczy, wiem, w tym Wszebora i Garbarnię. Trzeba będzie też wygenerowac ikonę na każdy uniwersalny materiał”.
@@ -3398,7 +3422,7 @@ Autor, 12.12.2026: „Musimy zmienić moduł całkowicie i podejście do materia
    - **Dar Bractwa Łowców** to sztuki najrzadszego materiału, jaki Wszebor sprzedaje przy danym stopniu: 6, 6, 12 i 15 (dotąd 2, 2, 4 i 5 sztuk każdego z trzech rodzajów, czyli tyle samo sztuk).
 6. **Gdzie jeszcze.**
    - **Zlecenia Osady** proszą o materiał w rzadkości zwykłych stworów, które postać spotkała. Dawne zlecenie z materiałem stwora losuje się od nowa.
-   - **Zaklinaczka:** żywioł kosztuje materiał w rzadkości dawnego materiału żywiołu (ogień: rzadki, błyskawica i natura: unikalny). Przekucie i Kowadło biorą materiał rzadkości przedmiotu z jednego stosu (do #295 różne materiały tej rzadkości się sumowały, 481 B).
+   - **Zaklinaczka:** żywioł kosztuje materiał w rzadkości dawnego materiału żywiołu (ogień: rzadki, błyskawica i natura: unikalny). *Od 0.7.37 części w rzadkości przedmiotu: zob. #308.* Przekucie i Kowadło biorą materiał rzadkości przedmiotu z jednego stosu (do #295 różne materiały tej rzadkości się sumowały, 481 B).
    - **Prośby Gildii** proszą o materiał danej rzadkości.
    - **Poszukiwany** zostawia trofeum: materiał w rzadkości swojego gatunku (dotąd brakujący stopień trofeum Encyklopedii). Czempion piętra Wieży daje sztukę materiału w swojej rzadkości.
    - **Podarunki mieszkańców:** lubiany materiał to materiał w rzadkości zwykłych stworów, które postać spotkała.
@@ -4897,7 +4921,7 @@ Trzecia część propozycji gracza (poz. 229) z notatek niżej („Przyciski zbi
 Druga część propozycji gracza (poz. 229) z notatki niżej („Szybka partia kart”): „co się da to zautomatyzować żeby mniej czasu poświęcać grze”. Autor wybrał na stronie ocen 1491 B: „przyciski zbiorcze na miejscu, bez nowego ekranu: – na Arenie „Walcz 5 razy”; – przy Postrachu Krainy, Bestii Gildii i strażniku „Atakuj 3 razy”; – w Kwaterach „Porozmawiaj ze wszystkimi”; – w oblężeniu „Powtarzaj mój rozkaz”: ostatni rozkaz wraca sam w każdej turze, dopóki go nie zmienisz. … Po każdym przycisku dostajesz jedno podsumowanie, a powtórki już się same nie otwierają.”
 
 1. **Jak działa przycisk.** Gra wysyła po kolei tyle zwykłych dotknięć, ile zostało na dziś (`repeated` w `src/client/bulk.js`), a serwer odpowiada na każde jak na pojedyncze: te same sprawdzenia, nagrody, liczniki i zapis. Nie ma osobnego żądania zbiorczego (poza Kwaterami, punkt 5). Przycisk jest widoczny, gdy zostały co najmniej dwie walki albo dwa ataki, i podaje ich liczbę („Walcz 4 razy”, „Atakuj 2 razy”). Seria kończy się wcześniej, gdy boss, Bestia albo strażnik padnie, gdy nie ma już rywala albo gdy serwer odmówi (np. po dotknięciu w drugiej karcie). Podsumowanie pokazuje wtedy to, co zdążyło się wydarzyć, i powód odmowy.
-2. **Arena.** „Walcz N razy” jest pod listą rywali, a pod nim zdanie „Za każdym razem gra wybierze rywala o najniższym poziomie.”. Gra bierze rywala o najniższym poziomie, przy równym poziomie tego o najniższej ocenie, a przy równej ocenie pierwszego na liście. Po każdej walce wybiera z nowej listy, którą daje serwer. Podsumowanie „Walki na Arenie” podaje wynik, rywala i zmianę oceny w każdej walce, a na dole ocenę przed pierwszą i po ostatniej walce.
+2. **Arena.** *Od 0.7.37 przycisk stoi przy każdym rywalu: zob. „„Walcz N razy” przy rywalu (#307)”.* „Walcz N razy” jest pod listą rywali, a pod nim zdanie „Za każdym razem gra wybierze rywala o najniższym poziomie.”. Gra bierze rywala o najniższym poziomie, przy równym poziomie tego o najniższej ocenie, a przy równej ocenie pierwszego na liście. Po każdej walce wybiera z nowej listy, którą daje serwer. Podsumowanie „Walki na Arenie” podaje wynik, rywala i zmianę oceny w każdej walce, a na dole ocenę przed pierwszą i po ostatniej walce.
 3. **Postrach Krainy, Bestia Gildii i strażnik Wyprawy.** Przy Postrachu „Atakuj N razy” jest pod „Atakuj”. Przy Bestii i strażniku pod Ciosem i Podcięciem jest rząd „Atakuj N razy:” z oboma przyciskami, bo rodzaj ataku wybiera gracz. Podsumowanie podaje obrażenia każdego ataku, ich sumę, karty Talii Systemu, które wypadły, i co zostało na dziś. Efekt ciosu w Postrach i w Bestię gra raz, po zamknięciu podsumowania, z sumą obrażeń.
 4. **Bez samych powtórek.** Walki z serii nie odtwarzają się same. Każda linia podsumowania ma „Obejrzyj walkę”, a pod odtworzeniem jest „Wróć do podsumowania”. Pojedyncze „Walcz” i „Atakuj” działają jak dotąd, z odtworzeniem.
 5. **Kwatery.** „Porozmawiaj ze wszystkimi (N)” jest nad kartami towarzyszy, gdy na rozmowę czeka co najmniej dwóch. Jedno żądanie (`POST /api/settlement/talk-all`, `talkWithAll` w `src/server/settlement.js`) rozmawia z każdym, z kim gracz jeszcze dziś nie rozmawiał, tak samo jak rozmowy po kolei (ten sam fragment historii albo słowo dnia, ten sam przyrost relacji), i zapisuje wszystkie naraz. Podsumowanie „Rozmowy w Kwaterach” pokazuje popiersie, imię, słowa towarzysza i to, co rozmowa dała.
@@ -7665,7 +7689,7 @@ Rozstrzygnięte najprostszym rozwiązaniem zgodnym z przyjętymi makietami (1044
 4. **Mikstury** trafiają do plecaka jak od innego gracza (Encyklopedia nie liczy ich jako własnego odkrycia). Gdy plecak jest pełny, nagroda czeka, aż zrobi się w nim miejsce, z komunikatem, a dzień nie przepada do północy.
 5. **Zimowy zestaw** to przedmioty Sklepu Systemu z `event: winter` w `data/cosmetics.json`, bez ceny: nie da się ich kupić, a w Sklepie widać je dopiero u postaci, która je ma, żeby mogła je założyć i zdjąć. Aura Śnieżyca to płatki śniegu prószące wokół postaci (`sparks: fall`, 1044.10 na stronie ocen).
 6. **Wersja testowa** (`WINTER: test` w `wrangler.jsonc`) ma kalendarz codziennie: dzień miesiąca jest dniem kalendarza (po 24. jak 24.), żeby dało się go sprawdzić przed grudniem. W grze kalendarz działa tylko 1–24.12.
-7. **Zimowe zadania (1044.4)** są w czwartej zakładce pergaminu zadań narratora, „Zimowe”, przez cały grudzień (dni zimowego Obozu). Codziennie te same trzy: 10 gałązek jodły z wypraw, karp z Rybołówstwa i dowolna potrawa z Gotowania. Każde daje 15 Punktów Czasu i złoto za 20 minut wypraw na poziomie postaci, a wszystkie trzy jednego dnia pakiet kart (skrzynia w rogu). Nie da się ich przelosować.
+7. **Zimowe zadania (1044.4)** są w czwartej zakładce pergaminu zadań narratora, „Zimowe”, przez cały grudzień (dni zimowego Obozu). Codziennie te same trzy: 10 gałązek jodły z wypraw, karp z Rybołówstwa (*od 0.7.37 każda ryba: zob. #309*) i dowolna potrawa z Gotowania. Każde daje 15 Punktów Czasu i złoto za 20 minut wypraw na poziomie postaci, a wszystkie trzy jednego dnia pakiet kart (skrzynia w rogu). Nie da się ich przelosować.
    - Gałązki jodły nie są przedmiotem w plecaku, tylko licznikiem zadania: jedna gałązka co 10 minut wyprawy, bez wyprawy przegranej. Tak nie trzeba nowego materiału na Targowisku, w Skrzyni Konta i w Encyklopedii.
    - Przed 16. poziomem Rybołówstwa (poziom karpia) liczy się dowolna ryba („Złów rybę na Wigilię”). Zadanie profesji, której postać jeszcze nie ma (Rybołówstwo i Gotowanie od 25. poziomu postaci), jest zamknięte z napisem „Od 25. poziomu postaci” i skrzynia czeka tylko na otwarte zadania.
    - Na telefonie cztery zakładki stoją w dwóch rzędach po dwie (1047 na stronie ocen).
@@ -7713,6 +7737,8 @@ Gracz (poz. 36) na czacie: „Da się jakoś zobaczyć historię licytacji? Któ
 3. Wpisy przegranych liczą się do limitu Rejestru (ostatnie wpisy) tak jak inne. Licytacje zakończone przed 0.4.19 nie mają takich wpisów.
 
 ## Zaklęcie żywiołu za części (1072, 17.11.2026, od 0.4.19)
+
+*Od 0.7.37 zaklęcie kosztuje 3 części w rzadkości przedmiotu, bez wyboru zapłaty: zob. „Zaklęcie żywiołu za części rzadkości przedmiotu (#308)”.*
 
 Autor: „Niech zaklinanie żywiołu będzie możliwe nie tylko zależnie od konkretnych materiałów w sensie posiadania ich - niech da się je jakkolwiek sensownie zdobyć, bo nie da się czasem tego żywiołu zakląć wcale”, „szczególnie że to nie leci regularnie” i „ewentualnie dodaj opcje innych materiałów albo dużych ilości części, na przykład legendarnych albo chociaż epickich”. Po makietach: „Akceptuję nowe okno zaklinania”.
 

@@ -1232,54 +1232,37 @@ export function imbueEffect(item, element, content) {
 }
 
 // What the zaklęcie costs: goldPerLevel gold for each level of the item
-// times its rarity's sale multiplier, and materialCount pieces of the
-// universal material in the element's rarity (`stack`; up to #295 the
-// material of the element's own creature, in its species' rarity); or, paid
-// with parts (`pay`: the id of a part of imbue.parts; 17.11.2026, the
-// author: „niech da się je jakkolwiek sensownie zdobyć”, „dużych ilości
-// części, na przykład legendarnych albo chociaż epickich”), that many
-// parts (`part`, `count`) in place of the material, for the same gold.
+// times its rarity's sale multiplier, and partCount parts of the item's
+// rarity, whatever the element (#308; the author, 13.12.2026: „Musisz
+// edytować jej wymagania na części może tylko danej rzadkości”; up to
+// 0.7.36 the element's material, since #295 the universal material in the
+// element's rarity, or 20 Okruchy kryształu or 2 Bursztyny in its place).
 /**
  * @param {Item} item
- * @param {string} element
  * @param {Content} content
- * @param {string} [pay] 'material', or the id of a part of imbue.parts
  */
-export function imbueCost(item, element, content, pay = 'material') {
-  const { goldPerLevel, materialCount, elements, parts = [] } = content.settlement.imbue;
+export function imbueCost(item, content) {
+  const { goldPerLevel, partCount } = content.settlement.imbue;
   const gold = Math.round(goldPerLevel * item.level * content.raritiesById[item.rarity].sell);
-  const byParts = parts.find((/** @type {Record<string, any>} */ one) => one.part === pay);
-  if (byParts) return { gold, pay: byParts.part, part: byParts.part, stack: null, count: byParts.count };
-  const one = elements.find((/** @type {Record<string, any>} */ entry) => entry.element === element);
-  return {
-    gold,
-    pay: 'material',
-    part: null,
-    stack: one ? stackKey(content.materials[0].id, one.rarity) : null,
-    count: materialCount,
-  };
+  return { gold, part: /** @type {string} */ (content.partsByRarity[item.rarity].id), count: partCount };
 }
 
-// Why the item cannot take the element now, or null; `pay` as imbueCost's.
+// Why the item cannot take the element now, or null.
 /**
  * @param {Item} item
  * @param {string} element
- * @param {{ gold: number, materials: Record<string, number>, parts?: Record<string, number> }} options2
+ * @param {{ gold: number, parts?: Record<string, number> }} options2
  * @param {Content} content
- * @param {string} [pay]
  */
-export function imbueBlock(item, element, { gold, materials, parts = {} }, content, pay = 'material') {
-  const { slots, elements, parts: payable = [] } = content.settlement.imbue;
+export function imbueBlock(item, element, { gold, parts = {} }, content) {
+  const { slots, elements } = content.settlement.imbue;
   if (!slots.includes(item.slot)) return { code: 'wrong_slot', message: 'Żywioł da się zakląć tylko w broń i w pancerz.' };
   if (!elements.some((/** @type {Record<string, any>} */ one) => one.element === element)) return { code: 'invalid_element', message: 'Wybierz żywioł.' };
-  if (pay !== 'material' && !payable.some((/** @type {Record<string, any>} */ one) => one.part === pay)) return { code: 'invalid_payment', message: 'Wybierz, czym płacisz.' };
   if (item.imbue?.element === element) return { code: 'same_element', message: 'Ten przedmiot ma już ten żywioł.' };
   // A body armour's zaklęcie gives the same whatever the element (#193).
   if (item.imbue && item.slot !== 'weapon') return { code: 'same_effect', message: 'Ten pancerz ma już odporność na magię z zaklęcia.' };
-  const cost = imbueCost(item, element, content, pay);
+  const cost = imbueCost(item, content);
   if (gold < cost.gold) return { code: 'not_enough_gold', message: 'Brakuje złota na zaklęcie.' };
-  if (cost.part) {
-    if ((parts[cost.part] ?? 0) < cost.count) return { code: 'not_enough_parts', message: `Brakuje części: ${content.partsById[cost.part].name} (potrzeba ${cost.count}).` };
-  } else if ((materials[/** @type {string} */ (cost.stack)] ?? 0) < cost.count) return { code: 'not_enough_materials', message: 'Brakuje materiału żywiołu.' };
+  if ((parts[cost.part] ?? 0) < cost.count) return { code: 'not_enough_parts', message: `Brakuje części: ${content.partsById[cost.part].name} (potrzeba ${cost.count}).` };
   return null;
 }

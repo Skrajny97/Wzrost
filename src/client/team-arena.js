@@ -10,7 +10,8 @@
 // fight, played back in a sheet at "Obejrzyj walkę"; the last defences,
 // folded, each with its playback; the three rival teams, each with its
 // character's bust, its companions' faces and names, what a win or a loss
-// would bring and "Walcz"; „Walcz {count} razy” and "Losuj innych". The
+// would bring and "Walcz", with „Walcz {count} razy” beside it while two
+// fights or more are left today (#307); "Losuj innych". The
 // table: the rewards waiting for "Odbierz", the week's team table, the
 // rewards of the places and the season. The rules wait under "Jak to
 // działa?". The words are the data's (data/settlement.json, arena.teams.texts),
@@ -26,7 +27,7 @@ import { h, icon } from './dom.js';
 import { dateTimeFormat, formatDecimal, formatNumber } from './format.js';
 import { chestContents } from './guild-trials.js';
 import { t } from './i18n.js';
-import { nameButton, rewardsCard, say, signed, statusCard, tableCard, timeLeft, weekLabel } from './pvp-arena.js';
+import { nameButton, nearestRival, rewardsCard, say, signed, statusCard, tableCard, timeLeft, weekLabel } from './pvp-arena.js';
 import { call, serverNow } from './state.js';
 import { afterSheet, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bust } from './screens/select.js';
@@ -265,10 +266,30 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
 
   // A rival team: its character's bust, name (its card at a tap), class,
   // level and team rating, its companions' faces, names and classes, what
-  // a win and a loss would bring, and "Walcz".
+  // a win and a loss would bring, and "Walcz"; while two fights or more are
+  // left today, „Walcz {count} razy” beside it (#307), as the duels'.
   function rivalCard(rival) {
     const { texts, fights } = view;
     const shut = fights.left === 0 || !ready();
+    const fight = h(
+      'button',
+      {
+        type: 'button',
+        class: 'button button--world pvp-arena-fight',
+        disabled: shut,
+        'aria-label': `${texts.fight}: ${rival.name}`,
+        onClick: (event) =>
+          withButton(event.currentTarget, () =>
+            orAgain(async () => {
+              const answer = await call('POST', `${BASE}/fight`, { rivalId: rival.id });
+              fresh = true;
+              apply(answer);
+            }),
+          ),
+      },
+      icon('swords', { size: 18 }),
+      h('span', { text: texts.fight }),
+    );
     return h(
       'li',
       { class: 'card pvp-arena-rival team-arena-rival' },
@@ -290,26 +311,21 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
         ),
         h('p', { class: 'muted pvp-arena-stake', text: say(texts.stake, { win: rival.stakes.win, loss: Math.abs(rival.stakes.loss) }) }),
       ),
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'button button--world pvp-arena-fight',
-          disabled: shut,
-          'aria-label': `${texts.fight}: ${rival.name}`,
-          onClick: (event) =>
-            withButton(event.currentTarget, () =>
-              orAgain(async () => {
-                const answer = await call('POST', `${BASE}/fight`, { rivalId: rival.id });
-                fresh = true;
-                apply(answer);
-              }),
-            ),
-        },
-        icon('swords', { size: 18 }),
-        h('span', { text: texts.fight }),
-      ),
+      fights.left >= 2 && ready() ? h('div', { class: 'pvp-arena-actions' }, fight, seriesButton(rival)) : fight,
     );
+  }
+
+  // „Walcz {count} razy” on a rival team's card (#307): the fights left
+  // today, the first against that team.
+  function seriesButton(rival) {
+    const label = t('Walcz {count} razy', { count: view.fights.left });
+    return h('button', {
+      type: 'button',
+      class: 'button button--system pvp-arena-fight',
+      'aria-label': `${label}: ${rival.name}`,
+      text: label,
+      onClick: (event) => withButton(event.currentTarget, () => fightMany(rival)),
+    });
   }
 
   // "Losuj innych": other teams of a similar rating instead of those
@@ -339,20 +355,18 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
     );
   }
 
-  // The rival a fight of „Walcz {count} razy” takes, as the duels': of
-  // those offered then, the one of the lowest level; among those, of the
-  // lowest rating, then the first on the list.
-  const easiest = (rivals) => [...rivals].sort((a, b) => a.level - b.level || a.rating - b.rating)[0] ?? null;
-
   // „Walcz {count} razy”: the fights left today one after another, as so
-  // many taps on "Walcz" would, summed up in one sheet (bulk.js), as the
-  // duels'.
-  async function fightMany() {
+  // many taps on "Walcz" would, the first against `first`, the team whose
+  // card it is, each next against the team nearestRival picks of those
+  // offered after the fight before (#307), summed up in one sheet
+  // (bulk.js), as the duels'.
+  async function fightMany(first) {
     const { texts } = view;
+    const win = first.stakes.win;
     let current = view;
     let answer = null;
-    const { done, error } = await repeated(view.fights.left, async () => {
-      const rival = current.fights.left > 0 ? easiest(current.rivals) : null;
+    const { done, error } = await repeated(view.fights.left, async (index) => {
+      const rival = current.fights.left > 0 ? (index === 0 ? first : nearestRival(current.rivals, win)) : null;
       if (!rival) return null;
       answer = await call('POST', `${BASE}/fight`, { rivalId: rival.id });
       current = answer.arena;
@@ -383,21 +397,16 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
     });
   }
 
-  // „Walcz {count} razy” under the rivals while two fights or more are left
-  // today and the character has a team.
-  function bulkPart() {
+  // Under the rival teams while two fights or more are left today and the
+  // character has a team, a line on how „Walcz {count} razy” picks them
+  // (#307).
+  function seriesNote() {
     const { fights } = view;
     if (fights.left < 2 || !ready()) return null;
     return h(
       'div',
       { class: 'pvp-arena-bulk' },
-      h(
-        'button',
-        { type: 'button', class: 'button button--system pvp-arena-bulk-button', onClick: (event) => withButton(event.currentTarget, fightMany) },
-        icon('swords', { size: 18 }),
-        h('span', { text: t('Walcz {count} razy', { count: fights.left }) }),
-      ),
-      h('p', { class: 'muted pvp-arena-bulk-note', text: t('Za każdym razem gra wybierze rywala o najniższym poziomie.') }),
+      h('p', { class: 'muted pvp-arena-bulk-note', text: t('„Walcz {count} razy” przy drużynie: pierwsza walka z nią, a każda następna z drużyną za podobną liczbę punktów oceny.', { count: fights.left }) }),
     );
   }
 
@@ -407,7 +416,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
       'section',
       { class: 'stack pvp-arena-rivals', 'aria-labelledby': 'team-arena-rivals-title' },
       h('h2', { class: 'pvp-arena-heading', id: 'team-arena-rivals-title' }, icon('swords', { size: 18, className: 'pvp-arena-ornament' }), h('span', { text: texts.rivals }), icon('swords', { size: 18, className: 'pvp-arena-ornament' })),
-      view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), bulkPart(), rerollPart()],
+      view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), seriesNote(), rerollPart()],
     );
   }
 

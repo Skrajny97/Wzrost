@@ -47,7 +47,6 @@
     "questsTab": "Winter",
     "questFir": "Gather {count} fir branches on explorations",
     "questFirHint": "A fir branch every {minutes} minutes of exploring.",
-    "questCarp": "Catch a carp for Christmas Eve",
     "questFish": "Catch a fish for Christmas Eve",
     "questDish": "Cook a dish in the System Kitchen",
     "questLocked": "From character level {level}",

@@ -128,7 +128,7 @@ export async function finishFishing(db, player, now, { avatar = false, minigame 
     ...(card && { cards: cardSummary(card.cards) }),
   };
   const pantry = addTo('pantry', found);
-  // Szczodre Gody's carp (winter.js, 1044.4).
+  // Szczodre Gody's fish (winter.js, 1044.4): every fish counts (#309).
   const winterGain = winterGainSql(row, now, { fish: found });
   // Every fish caught moves the quests of fishing (fishAny), the Awatar's
   // too, as its minerals move the digging's.

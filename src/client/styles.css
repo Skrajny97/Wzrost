@@ -38245,11 +38245,12 @@ button.siege-tag {
   filter: drop-shadow(0 1px 0 rgba(13, 17, 11, 0.9));
 }
 
-/* The bulk buttons (1491 B, bulk.js): „Walcz 5 razy” under the Arena's
-   rivals, „Atakuj 3 razy” under the Postrach Krainy's "Atakuj" and under
-   the Cios and the Podcięcie of the Bestia and the strażnik, „Porozmawiaj
-   ze wszystkimi” over the Kwatery's cards; and the sheet that sums each
-   up, one line a fight or a talk. */
+/* The bulk buttons (1491 B, bulk.js): „Walcz 5 razy” beside each of the
+   Arena's rivals' "Walcz" since #307 (.pvp-arena-actions), with a line
+   under the rivals, „Atakuj 3 razy” under the Postrach Krainy's "Atakuj"
+   and under the Cios and the Podcięcie of the Bestia and the strażnik,
+   „Porozmawiaj ze wszystkimi” over the Kwatery's cards; and the sheet that
+   sums each up, one line a fight or a talk. */
 .pvp-arena-bulk {
   display: flex;
   flex-direction: column;
@@ -38264,7 +38265,6 @@ button.siege-tag {
   overflow-wrap: anywhere;
 }
 
-.pvp-arena-bulk-button,
 .quarters-talk-all {
   display: inline-flex;
   align-items: center;
@@ -38273,7 +38273,6 @@ button.siege-tag {
   max-width: 100%;
 }
 
-.pvp-arena-bulk-button span,
 .quarters-talk-all span {
   min-width: 0;
   overflow-wrap: anywhere;
