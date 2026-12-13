@@ -1,29 +1,38 @@
 // The Skrzynia Konta in the camp (src/server/chest.js): what all the
-// account's characters share. Items: a few of them, each with "Wyjmij", and
-// the bag below with "Włóż". At home only, as every change of the bag. An
+// account's characters share. At home only, as every change of the bag. An
 // item from another character is worn from its own level and the
 // Encyklopedia leaves it out, as one from a Wymiana.
 //
 // The author, 12.11.2026: „Skrzynia Konta powinna pozwalać przekładać też
 // mikstury, rośliny, wszystko, nawet zasoby, ale miec kłódkę i być
-// zablokowana do 20 poziomu postaci” (mock-ups 843). Once the server sends
-// `chest.goods`, the screen has two tabs: Przedmioty as before, and Towary:
-// the potions, herbs, materials, parts, minerals and camp resources in the chest,
-// each taken out by the piece, and the character's own, each put in by the
-// piece. A chest the character cannot open yet (`chest.locked`, its level)
-// shows only when it opens.
+// zablokowana do 20 poziomu postaci” (mock-ups 843). A chest the character
+// cannot open yet (`chest.locked`, its level) shows only when it opens.
+//
+// Its look since 13.12.2026 (the author: „Skrzynię Konta trzeba zrobić
+// przyjemniejszą w obsłudze bo jest niewygodna bardzo i na pewno oddzielić
+// potrawy gotowe od składników tak jak w Plecaku”): a chip for each kind of
+// thing over the rest, as the Targowisko's filters, "Przedmioty" first and
+// then each kind of goods the chest or the character has (KINDS), each with
+// how many of it lie in the chest. "Przedmioty" shows the chest and the bag
+// as the bag shows its items, tiles side by side on a wide screen and one
+// over the other on a phone, an item's card under a tap with "Wyjmij" or
+// "Włóż do Skrzyni Konta". A kind of goods shows the chest's and the
+// character's own in one list, a line for each good with how many lie in
+// the chest and how many the character has, and "Wyjmij" and "Włóż", each
+// asking how many; the Spiżarnia's dishes apart from its ingredients, as in
+// the bag.
 //
 // Talia Systemu's cards too, where the game has them (`chest.cards`;
-// DECISIONS.md, "Karty Talii: Skrzynia Konta, Targowisko i Wymiana"): a card
-// in the chest is a line of the goods, „Karta: Licho ×2” with its small
-// picture and „Weź”, and the character's collection is under "Włóż kartę",
-// its cards' faces to choose from. Both ask how many copies, with the card
-// at the level the move would give. Their words come from the data
+// DECISIONS.md, "Karty Talii: Skrzynia Konta, Targowisko i Wymiana"), under
+// a chip of their own: a card in the chest is a line, „Karta: Licho ×2” with
+// its small picture and „Weź”, and the character's collection is under "Włóż
+// kartę", its cards' faces to choose from. Both ask how many copies, with
+// the card at the level the move would give. Their words come from the data
 // (cards.json texts.goods), with the chest's answer.
 //
 // And the account's gold (`chest.gold`; DECISIONS.md, "Złoto w Skrzyni Konta
 // (19.11.2026)"; the author: „dorób złoto możliwe do przenoszenia miedzy
-// postaciami w skrzyni konta”): a row over the tabs with the gold in the
+// postaciami w skrzyni konta”): a row over the chips with the gold in the
 // chest, the character's own under it, and "Włóż" and "Wyjmij", each with a
 // sheet that asks how much: a field, the quick amounts and "Wszystko". Its
 // words and quick amounts come from the data (camp.json chest.gold), with
@@ -31,30 +40,46 @@
 //
 // And many things at once (a player's idea the author passed on, 27.11.2026:
 // taking things out one by one is tedious): "Wyjmij wszystko" and "Wyjmij
-// zaznaczone" over each tab's list (see takeButtons), and the other way
-// (the author, 12.12.2026: „Do skrzyni konta powinna być opcja włóż
-// wszystko i włóż zaznaczone.”) "Włóż wszystko" and "Włóż zaznaczone" over
-// the character's own (see putButtons).
+// zaznaczone" over the chest's things of a chip (see takeButtons), and the
+// other way (the author, 12.12.2026: „Do skrzyni konta powinna być opcja
+// włóż wszystko i włóż zaznaczone.”) "Włóż wszystko" and "Włóż zaznaczone"
+// over the character's own (see putButtons).
 
 import { goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { cardAtLevel, cardFace, cardThumb } from '../cards.js';
 import { materialIcon } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
-import { foldGroup } from '../fold.js';
 import { countOf, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
+import { itemTip } from '../item-tip.js';
 import { call, state, walletEntries } from '../state.js';
 import { closeSheet, openSheet, systemPanel, toast, withButton } from '../ui.js';
-import { bagSortRow, itemSheet, itemSummary, itemTitle, levelLocked, materialTitle, sortBag } from './character.js';
+import { bagItemTile, bagSortRow, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, materialTitle, sortBag, upgradeBadge, waitBadge } from './character.js';
 
-// The tab open last, kept while the game is open.
+// The chip open last, kept while the game is open: "items", a kind of goods
+// (KINDS) or "card" for Talia Systemu's cards.
 let openTab = 'items';
 
-// The order of the character's own goods to put in (the author,
-// 16.11.2026: „Powinna też być opcja sortowania tych przedmiotów przy
-// wybieraniu”), within each kind: the game's, the most pieces first, or by
-// name; kept on the device. The bag's items follow the bag's own "Sortuj:"
+// The kinds of goods, each a chip after "Przedmioty": the bag's tabs in
+// their order (screens/character.js; the potions lie among its items), then
+// what the bag does not hold.
+const KINDS = [
+  ['potion', 'Mikstury'],
+  ['material', 'Materiały'],
+  ['part', 'Części'],
+  ['herb', 'Zioła'],
+  ['mineral', 'Minerały'],
+  ['pantry', 'Spiżarnia'],
+  ['scroll', 'Zwoje'],
+  ['resource', 'Zasoby obozu'],
+];
+const kindTitle = (kind) => t(KINDS.find(([id]) => id === kind)?.[1] ?? 'Towary');
+
+// The order of a kind's goods (the author, 16.11.2026: „Powinna też być
+// opcja sortowania tych przedmiotów przy wybieraniu”): the game's, the most
+// pieces first (the chest's and the character's together), or by name;
+// kept on the device. The bag's items follow the bag's own "Sortuj:"
 // (screens/character.js).
 const GOOD_SORTS = [
   { id: 'order', label: 'Kolejność' },
@@ -68,11 +93,6 @@ try {
   if (GOOD_SORTS.some((one) => one.id === kept)) goodSort = kept;
 } catch {
   // Without storage the game's order.
-}
-function sortGoods(goods) {
-  if (goodSort === 'count') return [...goods].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  if (goodSort === 'name') return [...goods].sort((a, b) => a.name.localeCompare(b.name));
-  return goods;
 }
 
 // The art of a good, by its kind.
@@ -104,8 +124,7 @@ function goodArt(good, size = 24) {
   }
 }
 
-// The character's own goods that can go into the chest, kind by kind, in
-// the order the sections show them.
+// The character's own goods that can go into the chest, kind by kind.
 function ownGoods(character) {
   // The chest's kind of the good last: a mineral's entry has its own `kind`
   // (gem or ore, professions-view.js), which went to the server in its place
@@ -113,40 +132,55 @@ function ownGoods(character) {
   // niewyjaśnionego powodu nie przyjmuje minerałów i nie wyświetla
   // ikonki”).
   const of = (kind, entries) => entries.filter((entry) => entry.count > 0).map((entry) => ({ ...entry, kind }));
-  return [
-    [
-      t('Zasoby obozu'),
-      of(
-        'resource',
-        walletEntries(character)
-          .filter((entry) => entry.id !== 'gold')
-          .map((entry) => ({ id: entry.id, name: entry.name, count: entry.amount })),
-      ),
-    ],
-    [t('Mikstury'), of('potion', character.potions ?? [])],
-    [t('Zioła'), of('herb', character.herbs ?? [])],
+  return {
+    resource: of(
+      'resource',
+      walletEntries(character)
+        .filter((entry) => entry.id !== 'gold')
+        .map((entry) => ({ id: entry.id, name: entry.name, count: entry.amount })),
+    ),
+    potion: of('potion', character.potions ?? []),
+    herb: of('herb', character.herbs ?? []),
     // A material's rarity for its picture (materialIcon).
-    [
-      t('Materiały'),
-      of(
-        'material',
-        (character.crafting?.materials ?? []).map((material) => ({ id: material.key, name: materialTitle(material), count: material.count, materialId: material.materialId, rarity: material.rarity })),
-      ),
-    ],
-    [t('Części'), of('part', (character.crafting?.parts ?? []).map((part) => ({ id: part.id, name: part.name, count: part.count })))],
-    [t('Minerały'), of('mineral', character.minerals ?? [])],
-    [t('Zwoje'), of('scroll', character.scrollGoods ?? [])],
-    [t('Spiżarnia'), of('pantry', character.pantry ?? [])],
-  ].filter(([, entries]) => entries.length > 0);
+    material: of(
+      'material',
+      (character.crafting?.materials ?? []).map((material) => ({ id: material.key, name: materialTitle(material), count: material.count, materialId: material.materialId, rarity: material.rarity })),
+    ),
+    part: of('part', (character.crafting?.parts ?? []).map((part) => ({ id: part.id, name: part.name, count: part.count }))),
+    mineral: of('mineral', character.minerals ?? []),
+    scroll: of('scroll', character.scrollGoods ?? []),
+    pantry: of('pantry', character.pantry ?? []),
+  };
 }
+
+// A good of a kind as its chip lists it: the chest's pieces of it
+// (`chest`, the server's good, with whose they are) and the character's own
+// (`own`), either of them null; a dish of the Spiżarnia with its `group`.
+function goodLines(kind, inChest, own) {
+  const lines = new Map();
+  const line = (good) => {
+    if (!lines.has(good.id)) lines.set(good.id, { kind, id: good.id, name: good.name, group: good.group, materialId: good.materialId, rarity: good.rarity, chest: null, own: null });
+    return lines.get(good.id);
+  };
+  for (const good of inChest) line(good).chest = good;
+  for (const good of own) {
+    const one = line(good);
+    one.own = good;
+    one.group ??= good.group;
+  }
+  return [...lines.values()];
+}
+
+// The bag's item a gem is being set in stays in the bag (chestView).
+const busyItems = (chest) => new Set(chest.setting ?? []);
 
 // `onBack` leads back to the camp's board.
 export function mountChest(container, onBack) {
   let chest = null;
   // "Wyjmij zaznaczone" (takeButtons) and "Włóż zaznaczone" (putButtons,
-  // `put`): the tab whose list is being marked and the marks (an item's id,
-  // a good's "kind:id"), null outside it; and the bar's sum, redrawn on each
-  // mark.
+  // `put`): the chip whose things are being marked and the marks (an
+  // item's id, a good's "kind:id"), null outside it; and the bar's sum,
+  // redrawn on each mark.
   let marking = null;
   let updateBar = () => {};
 
@@ -158,13 +192,6 @@ export function mountChest(container, onBack) {
       toast(error.message);
     }
   }
-
-  const act = (path, body, done) => (event) =>
-    withButton(event.currentTarget, async () => {
-      ({ chest } = await call('POST', path, body));
-      toast(done);
-      render();
-    });
 
   // How many pieces of a good to put in or take out: a slider with a
   // button for one more or less and "wszystkie", as the Duch budowniczego's
@@ -221,153 +248,306 @@ export function mountChest(container, onBack) {
     );
   }
 
+  // --- Przedmioty ---------------------------------------------------------
+
+  // A mark of the list being marked (`key`) on its tile, and the bar's sum.
+  const markOf = (key) => ({
+    pick: marking.marked.has(key),
+    onClick: (event) => {
+      if (marking.marked.has(key)) marking.marked.delete(key);
+      else marking.marked.add(key);
+      event.currentTarget.setAttribute('aria-pressed', String(marking.marked.has(key)));
+      updateBar();
+    },
+  });
+
+  // The chest's two panes: what lies in it and the bag, each a grid of the
+  // bag's tiles with the buttons for many at once over it. While one of
+  // them is being marked, it alone, with the bar under it.
   function itemsTab(character) {
     const room = chest.slots - chest.items.length;
     const picking = marking?.tab === 'items' && !marking.put;
     const putting = marking?.tab === 'items' && marking.put;
-    // A gem is being set in these: they stay in the bag (chestView).
-    const busy = new Set(chest.setting ?? []);
-    return [
+    const busy = busyItems(chest);
+    const bag = sortBag('items', character.bag);
+    const ready = bag.filter((item) => !busy.has(item.id));
+    const used = character.bagUsed ?? character.bag.length;
+    const capacity = character.bagCapacity;
+    const inChest = h(
+      'section',
+      // The narrator points here on the first look (narrator.js).
+      { class: 'card chest-section chest-pane', 'aria-label': t('W skrzyni'), 'data-guide': 'account-chest' },
+      h('div', { class: 'chest-head' }, h('span', { class: 'chest-art' }, materialSprite('chest')), h('h2', { class: 'section-title', text: t('W skrzyni · {count} / {slots}', { count: chest.items.length, slots: chest.slots }) })),
+      chest.items.length === 0
+        ? h('p', { class: 'muted', text: t('Skrzynia jest pusta. Włóż do niej przedmiot z plecaka.') })
+        : [
+            picking ? h('p', { class: 'bag-note', text: t('Wybierz przedmioty do wyjęcia. Ponowny wybór odznacza przedmiot.') }) : takeButtons('items', { all: 'items' }),
+            h(
+              'ul',
+              { class: 'bag-grid chest-grid' },
+              chest.items.map((item) => h('li', {}, chestTile(item, character, picking ? markOf(item.id) : { onClick: () => chestItemSheet(item, character) }))),
+            ),
+          ],
+    );
+    const inBag = h(
+      'section',
+      { class: 'card chest-section chest-pane', 'aria-label': t('Plecak') },
       h(
-        'section',
-        // The narrator points here on the first look (narrator.js).
-        { class: 'card chest-section', 'aria-label': t('W skrzyni'), 'data-guide': 'account-chest' },
-        h('div', { class: 'chest-head' }, h('span', { class: 'chest-art' }, materialSprite('chest')), h('h2', { class: 'section-title', text: t('W skrzyni · {count} / {slots}', { count: chest.items.length, slots: chest.slots }) })),
-        // While the bag's items are marked to go in, the chest shows only
-        // its count of places.
-        putting
-          ? null
-          : chest.items.length === 0
-          ? h('p', { class: 'muted', text: t('Skrzynia jest pusta. Włóż do niej przedmiot z plecaka.') })
-          : [
-              picking ? h('p', { class: 'bag-note', text: t('Wybierz przedmioty do wyjęcia. Ponowny wybór odznacza przedmiot.') }) : takeButtons('items'),
-              h(
-                'ul',
-                { class: 'chest-list' },
-                chest.items.map((item) =>
-                  picking
-                    ? pickRow(item.id, {
-                        art: itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
-                        color: item.color,
-                        label: [itemTitle(item), item.rarityName, item.slotName, t('poziom {level}', { level: item.level })].join(', '),
-                        words: h('span', { class: 'chest-item' }, itemSummary(item, { art: false }), h('span', { class: 'chest-note', text: note(item, character) })),
-                      })
-                    : h(
-                        'li',
-                        { class: 'chest-row' },
-                        h('span', { class: 'chest-item' }, itemSummary(item), h('span', { class: 'chest-note', text: note(item, character) })),
-                        h('button', {
-                          type: 'button',
-                          class: 'button button--system button--small',
-                          text: t('Wyjmij'),
-                          onClick: act('/api/chest/take', { id: item.id }, t('{name}: w plecaku.', { name: item.name })),
-                        }),
-                      ),
+        'div',
+        { class: 'chest-head' },
+        h('span', { class: 'chest-art chest-art--icon', 'aria-hidden': 'true' }, icon('pouch', { size: 26 })),
+        h(
+          'h2',
+          { class: 'section-title' },
+          `${t('Plecak')} `,
+          capacity && h('span', { class: `section-count${used >= capacity ? ' section-count--full' : ''}`, text: `(${formatNumber(used)}/${formatNumber(capacity)})` }),
+        ),
+      ),
+      character.bag.length > 1 && !putting && bagSortRow('items', render),
+      character.bag.length === 0
+        ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów.') })
+        : [
+            putting ? h('p', { class: 'bag-note', text: t('Wybierz przedmioty do włożenia. Ponowny wybór odznacza przedmiot.') }) : putButtons('items', { all: 'items' }, room <= 0),
+            h(
+              'ul',
+              { class: 'bag-grid chest-grid' },
+              (putting ? ready : bag).map((item) =>
+                h(
+                  'li',
+                  {},
+                  bagItemTile(
+                    item,
+                    putting
+                      ? markOf(item.id)
+                      : {
+                          onClick: () =>
+                            itemSheet(item, {
+                              equipped: false,
+                              chest: (answer) => {
+                                ({ chest } = answer);
+                                render();
+                              },
+                            }),
+                        },
+                  ),
                 ),
               ),
-            ],
-      ),
-      picking
-        ? markBar(chest.items, (item) => item.id, (ids) => ({ items: ids }))
-        : h(
-            'section',
-            { class: 'card chest-section', 'aria-label': t('Plecak') },
-            h('h2', { class: 'section-title', text: t('Plecak · {items}', { items: countOf(character.bag.length, 'przedmiot', 'przedmioty', 'przedmiotów') }) }),
-            character.bag.length > 1 && bagSortRow('items', render),
-            character.bag.length === 0
-              ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów.') })
-              : [
-                  putting ? h('p', { class: 'bag-note', text: t('Wybierz przedmioty do włożenia. Ponowny wybór odznacza przedmiot.') }) : putButtons('items', room <= 0),
-                  h(
-                    'ul',
-                    { class: 'chest-list' },
-                    sortBag('items', putting ? character.bag.filter((item) => !busy.has(item.id)) : character.bag).map((item) =>
-                      putting
-                        ? pickRow(item.id, {
-                            art: itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
-                            color: item.color,
-                            label: [itemTitle(item), item.rarityName, item.slotName, t('poziom {level}', { level: item.level })].join(', '),
-                            words: h('span', { class: 'chest-item' }, itemSummary(item, { art: false })),
-                          })
-                        : h(
-                            'li',
-                            { class: 'chest-row' },
-                            h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => itemSheet(item, { equipped: false, chest: false }) }, itemSummary(item)),
-                            h('button', {
-                              type: 'button',
-                              class: 'button button--world button--small',
-                              disabled: room <= 0,
-                              text: t('Włóż'),
-                              onClick: act('/api/chest/put', { itemId: item.id }, t('{name}: w Skrzyni Konta.', { name: item.name })),
-                            }),
-                          ),
-                    ),
-                  ),
-                ],
-          ),
-      putting &&
-        markBar(
-          character.bag.filter((item) => !busy.has(item.id)),
-          (item) => item.id,
-          (ids) => ({ items: ids }),
-          true,
-        ),
+            ),
+          ],
+    );
+    return [
+      h('div', { class: 'chest-panes' }, picking ? inChest : putting ? inBag : [inChest, inBag]),
+      picking ? markBar(chest.items, (item) => item.id, (ids) => ({ items: ids })) : putting ? markBar(ready, (item) => item.id, (ids) => ({ items: ids }), true) : null,
     ];
   }
 
-  // A row of a good: its art, name and count, a note under it, and a button.
-  const goodRow = (good, noteText, button) =>
-    h(
+  // An item of the chest in the bag's tile: its picture, its upgrade and
+  // the padlock with the level it waits for, dimmed when the class cannot
+  // wear it; its card beside it on a computer (item-tip.js).
+  function chestTile(item, character, { onClick, pick = null }) {
+    const wait = waitOf(item, character);
+    return itemTip(
+      h(
+        'button',
+        {
+          type: 'button',
+          class: `slot slot--bag${pick === null ? '' : ' salvage-pick'}${item.usable ? '' : ' chest-tile--other'}`,
+          vars: { '--rarity': item.color },
+          'aria-pressed': pick === null ? null : String(pick),
+          'aria-label': [itemTitle(item), item.rarityName, item.slotName, t('poziom {level}', { level: item.level }), note(item, character)].filter(Boolean).join(', '),
+          onClick,
+        },
+        itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
+        upgradeBadge(item),
+        waitBadge(wait),
+        pick !== null && h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
+      ),
+      item,
+    );
+  }
+
+  // The level an item of the chest waits for, as the bag's padlock shows
+  // it: its Tier's class level or its own above the level lock, the higher.
+  function waitOf(item, character) {
+    if (!item.usable) return null;
+    const ofClass = item.wornFrom && item.wornFrom > character.classLevel ? item.wornFrom : 0;
+    const ofLock = levelLocked(item, character) ? item.wearLevel : 0;
+    const level = Math.max(ofClass, ofLock);
+    return level > 0 ? { level } : null;
+  }
+
+  // An item's card from the chest, as the Skrzynia Gildii's (guild-chest.js):
+  // its properties, who put it in and whether this character wears it, how
+  // it compares with what the character wears in its place, and "Wyjmij".
+  function chestItemSheet(item, character) {
+    const worn = character.equipment?.[item.slot] ?? null;
+    openSheet(
+      itemDetails({ ...item, price: undefined }),
+      h('p', { class: 'sheet-text chest-sheet-note', text: note(item, character) }),
+      item.usable && (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
+      h(
+        'div',
+        { class: 'sheet-actions' },
+        h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet }),
+        h('button', {
+          type: 'button',
+          class: 'button button--system',
+          'data-chest-item-take': String(item.id),
+          text: t('Wyjmij'),
+          onClick: (event) =>
+            withButton(event.currentTarget, async () => {
+              ({ chest } = await call('POST', '/api/chest/take', { id: item.id }));
+              closeSheet();
+              toast(t('{name}: w plecaku.', { name: item.name }));
+              render();
+            }),
+        }),
+      ),
+    );
+  }
+
+  // --- Goods --------------------------------------------------------------
+
+  const goodKey = (good) => `${good.kind}:${good.id}`;
+
+  // A kind's lines in the order chosen (GOOD_SORTS): the game's is the
+  // data's (the chest's `order`), the materials by rarity.
+  function sortLines(lines, kind) {
+    const order = chest.order?.[kind] ?? [];
+    const rarities = state.content.rarities ?? [];
+    const rank = (line) => {
+      const at = kind === 'material' ? rarities.findIndex((one) => one.id === line.rarity) : order.indexOf(line.id);
+      return at < 0 ? Number.MAX_SAFE_INTEGER : at;
+    };
+    const all = (line) => (line.chest?.count ?? 0) + (line.own?.count ?? 0);
+    const game = (a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name);
+    if (goodSort === 'count') return [...lines].sort((a, b) => all(b) - all(a) || game(a, b));
+    if (goodSort === 'name') return [...lines].sort((a, b) => a.name.localeCompare(b.name));
+    return [...lines].sort(game);
+  }
+
+  // A good's line: its art and name, how many lie in the chest and how many
+  // the character has (with the chest's pieces from other characters, which
+  // the Encyklopedia does not count), and "Wyjmij" and "Włóż", each off
+  // while there is nothing to move.
+  function goodLine(line) {
+    const inChest = line.chest?.count ?? 0;
+    const mine = line.own?.count ?? 0;
+    const others = line.chest ? line.chest.count - line.chest.own : 0;
+    return h(
       'li',
-      { class: 'chest-row' },
+      { class: 'chest-row chest-good-row' },
       h(
         'span',
         { class: 'chest-good' },
-        h('span', { class: 'potion-pick-art' }, goodArt(good)),
-        h('span', { class: 'chest-item' }, h('span', { class: 'chest-good-name', text: good.name }), noteText && h('span', { class: 'chest-note', text: noteText })),
-        h('span', { class: 'chest-good-count', text: `×${formatNumber(good.count)}` }),
+        h('span', { class: 'potion-pick-art' }, goodArt(line, 32)),
+        h(
+          'span',
+          { class: 'chest-item' },
+          h('span', { class: 'chest-good-name', text: line.name }),
+          h(
+            'span',
+            { class: 'chest-counts' },
+            h('span', { class: `chest-count${inChest > 0 ? '' : ' chest-count--none'}`, text: t('W skrzyni: {count}', { count: formatNumber(inChest) }) }),
+            h('span', { class: `chest-count${mine > 0 ? '' : ' chest-count--none'}`, text: t('Masz: {count}', { count: formatNumber(mine) }) }),
+          ),
+          others > 0 && h('span', { class: 'chest-note', text: t('{count} szt. od innych postaci', { count: formatNumber(others) }) }),
+        ),
       ),
-      button,
+      h(
+        'span',
+        { class: 'chest-good-actions' },
+        h('button', { type: 'button', class: 'button button--system button--small', text: t('Wyjmij'), disabled: inChest === 0, onClick: () => amountSheet(line.chest, false) }),
+        h('button', { type: 'button', class: 'button button--world button--small', text: t('Włóż'), disabled: mine === 0, onClick: () => amountSheet(line.own, true) }),
+      ),
     );
+  }
 
-  // Under a good in the chest: whose pieces they are; under a card, also the
-  // level the character has it at (cardNote).
-  const goodNote = (good) =>
-    isCard(good) ? cardNote(good) : good.own >= good.count ? t('Twoje') : good.own > 0 ? t('Twoje: {count} szt.', { count: formatNumber(good.own) }) : t('Od innych postaci');
+  // A kind of goods: the buttons for many at once, "Sortuj:", and its
+  // lines, the Spiżarnia's dishes apart from its ingredients (the author,
+  // 13.12.2026, as the bag's pantryGrid). While the chest's goods of it are
+  // marked to come out, only those, and the character's own while they are
+  // marked to go in, with the bar under them.
+  function goodsTab(character, kind) {
+    const inChest = chest.goods.filter((good) => good.kind === kind);
+    const own = ownGoods(character)[kind] ?? [];
+    const picking = marking?.tab === kind && !marking.put;
+    const putting = marking?.tab === kind && marking.put;
+    const lines = sortLines(goodLines(kind, inChest, own), kind).filter((line) => (picking ? line.chest : putting ? line.own : true));
+    const groups =
+      kind === 'pantry'
+        ? [
+            [t('Potrawy'), lines.filter((line) => line.group === 'dish')],
+            [t('Składniki'), lines.filter((line) => line.group !== 'dish')],
+          ].filter(([, list]) => list.length > 0)
+        : [[null, lines]];
+    const row = (line) => {
+      if (!marking) return goodLine(line);
+      const good = picking ? line.chest : line.own;
+      return pickRow(goodKey(good), {
+        art: goodArt(good, 32),
+        label: t('{name}, {count} szt.', { name: good.name, count: formatNumber(good.count) }),
+        words: [h('span', { class: 'chest-item' }, h('span', { class: 'chest-good-name', text: good.name })), h('span', { class: 'chest-good-count', text: `×${formatNumber(good.count)}` })],
+      });
+    };
+    return [
+      h(
+        'section',
+        { class: 'card chest-section chest-goods', 'aria-label': kindTitle(kind) },
+        h('h2', { class: 'section-title', text: kindTitle(kind) }),
+        picking
+          ? h('p', { class: 'bag-note', text: t('Wybierz towary do wyjęcia. Wyjdą w całości, ze wszystkimi sztukami. Ponowny wybór odznacza towar.') })
+          : putting
+            ? h('p', { class: 'bag-note', text: t('Wybierz towary do włożenia. Wejdą w całości, ze wszystkimi sztukami. Ponowny wybór odznacza towar.') })
+            : h(
+                'div',
+                { class: 'chest-goods-actions' },
+                takeButtons(kind, { goods: inChest.map(goodKey) }, inChest.length === 0),
+                putButtons(kind, { goods: own.map(goodKey) }, own.length === 0),
+              ),
+        !marking && lines.length > 1 && goodSortRow(),
+        groups.map(([title, list]) => [title && h('h3', { class: 'bag-group-title', text: title }), h('ul', { class: 'chest-list chest-goods-list' }, list.map(row))]),
+      ),
+      picking ? markBar(inChest, goodKey, (keys) => ({ goods: keys })) : putting ? markBar(own, goodKey, (keys) => ({ goods: keys }), true) : null,
+    ];
+  }
 
   // --- Many things at once ------------------------------------------------
   //
   // "Wyjmij wszystko" and "Wyjmij zaznaczone" (a player's idea the author
   // passed on, 27.11.2026: taking things out one by one is tedious;
   // DECISIONS.md, "Skrzynia konta: wyjmij wszystko i zaznaczone
-  // (27.11.2026)") over a tab's list. "Wyjmij wszystko" takes out all of
-  // it, the goods whole. "Wyjmij zaznaczone" turns the list into the bag's
-  // "Zaznacz do sprzedaży" (character.js): each thing in the bag's tile,
-  // which a tap marks with the frame, the glow and the tick of "Rozbierz
-  // kilka", and the bar at the bottom of the screen with how many are
-  // marked, "Anuluj" and the take-out. One request either way
+  // (27.11.2026)") over the chest's things of a chip. "Wyjmij wszystko"
+  // takes out all of them, the goods whole (a player through the author,
+  // 13.12.2026: „W skrzyni konta pod każdą kategorią materiały itd powinna
+  // być opcja wyjmij wszystko aby móc zabrać wszystko z konkretnej
+  // kategorii”: each kind has its chip now). "Wyjmij zaznaczone" turns the
+  // list into the bag's "Zaznacz do sprzedaży" (character.js): each thing in
+  // the bag's tile, which a tap marks with the frame, the glow and the tick
+  // of "Rozbierz kilka", and the bar at the bottom of the screen with how
+  // many are marked, "Anuluj" and the take-out. One request either way
   // (takeManyFromChest on the server): what fits in the bag comes out, in
   // the chest's order, and the message says how many of how many.
   //
   // And the other way (the author, 12.12.2026: „Do skrzyni konta powinna
-  // być opcja włóż wszystko i włóż zaznaczone.”): "Włóż wszystko" and
-  // "Włóż zaznaczone" over the character's own list of a tab, the bag's
-  // items or its goods (but the cards, which keep "Włóż kartę"), marked in
+  // być opcja włóż wszystko i włóż zaznaczone.”): "Włóż wszystko" and "Włóż
+  // zaznaczone" over the character's own of a chip, the bag's items or a
+  // kind of its goods (but the cards, which keep "Włóż kartę"), marked in
   // the same way. One request (putManyInChest on the server): the goods
-  // whole, the items in the bag's order while the chest has places, and
-  // the message says how many of how many.
+  // whole, the items in the bag's order while the chest has places, and the
+  // message says how many of how many.
 
-  const goodKey = (good) => `${good.kind}:${good.id}`;
-
-  const takeButtons = (tab) =>
+  // `body` asks for all of them; both off when there is nothing (`none`).
+  const takeButtons = (tab, body, none = false) =>
     h(
       'div',
       { class: 'bag-actions' },
-      h('button', { type: 'button', class: 'button button--system button--small', 'data-chest-take': 'all', text: t('Wyjmij wszystko'), onClick: (event) => takeMany(event.currentTarget, { all: tab }) }),
+      h('button', { type: 'button', class: 'button button--system button--small', 'data-chest-take': 'all', disabled: none, text: t('Wyjmij wszystko'), onClick: (event) => takeMany(event.currentTarget, body) }),
       h('button', {
         type: 'button',
         class: 'button button--system button--small',
         'data-chest-take': 'pick',
+        disabled: none,
         text: t('Wyjmij zaznaczone'),
         onClick: () => {
           marking = { tab, marked: new Set() };
@@ -376,25 +556,18 @@ export function mountChest(container, onBack) {
       }),
     );
 
-  // "Włóż wszystko" and "Włóż zaznaczone" over the character's own list of
-  // `tab`; both off while the chest has no place for an item (`full`).
-  const putButtons = (tab, full) =>
+  // As takeButtons the other way; both off while there is nothing to put in
+  // or the chest has no place for an item (`off`).
+  const putButtons = (tab, body, off = false) =>
     h(
       'div',
       { class: 'bag-actions' },
-      h('button', {
-        type: 'button',
-        class: 'button button--world button--small',
-        'data-chest-put': 'all',
-        disabled: full,
-        text: t('Włóż wszystko'),
-        onClick: (event) => putMany(event.currentTarget, { all: tab }),
-      }),
+      h('button', { type: 'button', class: 'button button--world button--small', 'data-chest-put': 'all', disabled: off, text: t('Włóż wszystko'), onClick: (event) => putMany(event.currentTarget, body) }),
       h('button', {
         type: 'button',
         class: 'button button--world button--small',
         'data-chest-put': 'pick',
-        disabled: full,
+        disabled: off,
         text: t('Włóż zaznaczone'),
         onClick: () => {
           marking = { tab, marked: new Set(), put: true };
@@ -461,10 +634,10 @@ export function mountChest(container, onBack) {
     return h('div', { class: 'sale-bar' }, h('div', { class: 'sale-bar-head' }, sum, h('button', { type: 'button', class: 'button button--world button--small', text: t('Anuluj'), onClick: cancel })), go);
   }
 
-  // Many things out in one request (`body`: { all } of a tab, or { items }
-  // or { goods } marked); the message says how many came out, and of how
-  // many when the bag had no room for some. A chest changed meanwhile
-  // (409) is read again, with the marks of what is still in it.
+  // Many things out in one request (`body`: { all } of the items, or
+  // { items } or { goods }); the message says how many came out, and of how
+  // many when the bag had no room for some. A chest changed meanwhile (409)
+  // is read again, with the marks of what is still in it.
   function takeMany(button, body) {
     const items = (body.all ?? (body.items ? 'items' : 'goods')) === 'items';
     return withButton(button, async () => {
@@ -485,9 +658,10 @@ export function mountChest(container, onBack) {
     });
   }
 
-  // Many things in in one request (`body`: { all } of a tab, or { items } or
-  // { goods } marked), as takeMany the other way; the message says how many
-  // went in, and of how many when the chest had no place for some items.
+  // Many things in in one request (`body`: { all } of the items, or
+  // { items } or { goods }), as takeMany the other way; the message says
+  // how many went in, and of how many when the chest had no place for some
+  // items.
   function putMany(button, body) {
     const items = (body.all ?? (body.items ? 'items' : 'goods')) === 'items';
     return withButton(button, async () => {
@@ -508,7 +682,7 @@ export function mountChest(container, onBack) {
     });
   }
 
-  // "Sortuj:" over the character's own goods, in the look of the bag's.
+  // "Sortuj:" over a kind's goods, in the look of the bag's.
   const goodSortRow = () =>
     h(
       'div',
@@ -540,124 +714,6 @@ export function mountChest(container, onBack) {
       ),
     );
 
-  // The chest's goods kind by kind, each kind under a heading that folds
-  // (fold.js; a player through the author, 28.11.2026: „żeby można było
-  // zwijać materiały w tradzie i w skrzyni”), the cards of both kinds
-  // together; `row` draws a good's row. The materials' groups by rarity
-  // (9.12.2026) went with #295: one material in each rarity is one row
-  // each. The chest lists them kind by kind already (CHEST_GOODS in the
-  // engine). With `take`, while there are two kinds or more, "Wyjmij
-  // wszystko" under each heading (groupTake).
-  function goodGroups(goods, row, take = false) {
-    const groups = [];
-    for (const good of goods) {
-      const kind = isCard(good) ? 'card' : good.kind;
-      if (groups.at(-1)?.kind === kind) groups.at(-1).goods.push(good);
-      else groups.push({ kind, goods: [good] });
-    }
-    return groups.map((group) =>
-      foldGroup(
-        `chest-in-${group.kind}`,
-        goodsTitle(group.kind),
-        group.goods.length,
-        take && groups.length > 1 && groupTake(group),
-        goodList(group.goods, row),
-      ),
-    );
-  }
-
-  // "Wyjmij wszystko" under a kind's heading (a player through the author,
-  // 13.12.2026: „W skrzyni konta pod każdą kategorią materiały itd powinna
-  // być opcja wyjmij wszystko aby móc zabrać wszystko z konkretnej
-  // kategorii”): the kind's goods whole, in one request, as those marked.
-  // With one kind only, the tab's "Wyjmij wszystko" over it does the same.
-  const groupTake = (group) =>
-    h(
-      'div',
-      { class: 'bag-actions chest-group-take' },
-      h('button', {
-        type: 'button',
-        class: 'button button--system button--small',
-        'data-chest-group': group.kind,
-        'aria-label': t('Wyjmij wszystko: {group}', { group: goodsTitle(group.kind) }),
-        text: t('Wyjmij wszystko'),
-        onClick: (event) => takeMany(event.currentTarget, { goods: group.goods.map(goodKey) }),
-      }),
-    );
-
-  const goodList = (goods, row) => h('ul', { class: 'chest-list' }, goods.map(row));
-
-  const goodsTitle = (kind) =>
-    ({ resource: t('Zasoby obozu'), potion: t('Mikstury'), herb: t('Zioła'), material: t('Materiały'), part: t('Części'), mineral: t('Minerały'), scroll: t('Zwoje'), pantry: t('Spiżarnia') })[kind] ??
-    words().group ??
-    t('Karty');
-
-  function goodsTab(character) {
-    const own = ownGoods(character);
-    const picking = marking?.tab === 'goods' && !marking.put;
-    const putting = marking?.tab === 'goods' && marking.put;
-    return [
-      h(
-        'section',
-        { class: 'card chest-section', 'aria-label': t('Towary w skrzyni') },
-        h('div', { class: 'chest-head' }, h('span', { class: 'chest-art' }, materialSprite('chest')), h('h2', { class: 'section-title', text: t('W skrzyni') })),
-        putting
-          ? null
-          : chest.goods.length === 0
-          ? h('p', { class: 'muted', text: t('W skrzyni nie ma towarów. Włóż je niżej.') })
-          : [
-              picking
-                ? h('p', { class: 'bag-note', text: t('Wybierz towary do wyjęcia. Wyjdą w całości, ze wszystkimi sztukami. Ponowny wybór odznacza towar.') })
-                : takeButtons('goods'),
-              goodGroups(chest.goods, (good) =>
-                picking
-                  ? pickRow(goodKey(good), {
-                      art: goodArt(good, 32),
-                      label: t('{name}, {count} szt.', { name: good.name, count: formatNumber(good.count) }),
-                      words: [
-                        h('span', { class: 'chest-item' }, h('span', { class: 'chest-good-name', text: good.name }), h('span', { class: 'chest-note', text: goodNote(good) })),
-                        h('span', { class: 'chest-good-count', text: `×${formatNumber(good.count)}` }),
-                      ],
-                    })
-                  : isCard(good)
-                    ? goodRow(good, goodNote(good), h('button', { type: 'button', class: 'button button--system button--small', text: words().take, onClick: () => cardSheet(good, false) }))
-                    : goodRow(good, goodNote(good), h('button', { type: 'button', class: 'button button--system button--small', text: t('Wyjmij'), onClick: () => amountSheet(good, false) })),
-                !picking,
-              ),
-            ],
-      ),
-      picking
-        ? markBar(chest.goods, goodKey, (keys) => ({ goods: keys }))
-        : h(
-            'section',
-            { class: 'card chest-section', 'aria-label': t('Twoje towary') },
-            h('h2', { class: 'section-title', text: t('Twoje towary') }),
-            own.length > 0 && goodSortRow(),
-            own.length > 0 &&
-              (putting
-                ? h('p', { class: 'bag-note', text: t('Wybierz towary do włożenia. Wejdą w całości, ze wszystkimi sztukami. Ponowny wybór odznacza towar.') })
-                : putButtons('goods', false)),
-            own.length === 0 && !chest.cards
-              ? h('p', { class: 'muted', text: t('Postać nie ma teraz żadnych towarów.') })
-              : own.map(([title, goods]) => {
-                  const kind = goods[0].kind;
-                  const row = (good) =>
-                    putting
-                      ? pickRow(goodKey(good), {
-                          art: goodArt(good, 32),
-                          label: t('{name}, {count} szt.', { name: good.name, count: formatNumber(good.count) }),
-                          words: [h('span', { class: 'chest-item' }, h('span', { class: 'chest-good-name', text: good.name })), h('span', { class: 'chest-good-count', text: `×${formatNumber(good.count)}` })],
-                        })
-                      : goodRow(good, null, h('button', { type: 'button', class: 'button button--world button--small', text: t('Włóż'), onClick: () => amountSheet(good, true) }));
-                  return foldGroup(`chest-own-${kind}`, title, goods.length, goodList(sortGoods(goods), row));
-                }),
-            // The cards keep "Włóż kartę" (putManyInChest on the server).
-            chest.cards && !putting && cardsGroup(),
-          ),
-      putting && markBar(own.flatMap(([, goods]) => goods), goodKey, (keys) => ({ goods: keys }), true),
-    ];
-  }
-
   // --- Talia Systemu's cards -------------------------------------------
 
   const words = () => chest.cards?.texts ?? {};
@@ -674,23 +730,72 @@ export function mountChest(container, onBack) {
     return `${whose} · ${have}`;
   }
 
-  // "Karty" under the character's own goods: its collection's count and
-  // "Włóż kartę", which opens the collection to choose from.
-  function cardsGroup() {
-    const own = chest.cards.own;
-    return [
-      h('h3', { class: 'profile-section', text: words().group }),
+  // A card's row in the chest: its small picture, its name over the note,
+  // its copies, and "Weź".
+  const cardRow = (good) =>
+    h(
+      'li',
+      { class: 'chest-row' },
       h(
-        'div',
-        { class: 'chest-row chest-cards-row' },
-        h(
-          'span',
-          { class: 'chest-good' },
-          h('span', { class: 'potion-pick-art chest-cards-back', 'aria-hidden': 'true' }),
-          h('span', { class: 'chest-item' }, h('span', { class: 'chest-good-name', text: own.length > 0 ? filled(words().collection, { count: formatNumber(own.length) }) : words().pickEmpty })),
-        ),
-        own.length > 0 && h('button', { type: 'button', class: 'button button--world button--small', 'data-guide': 'chest-put-card', text: words().put, onClick: pickSheet }),
+        'span',
+        { class: 'chest-good' },
+        h('span', { class: 'potion-pick-art' }, goodArt(good)),
+        h('span', { class: 'chest-item' }, h('span', { class: 'chest-good-name', text: good.name }), h('span', { class: 'chest-note', text: cardNote(good) })),
+        h('span', { class: 'chest-good-count', text: `×${formatNumber(good.count)}` }),
       ),
+      h('button', { type: 'button', class: 'button button--system button--small', text: words().take, onClick: () => cardSheet(good, false) }),
+    );
+
+  // The cards' chip: those in the chest, with the buttons for many at once,
+  // then the character's collection's count and "Włóż kartę", which opens
+  // the collection to choose from.
+  function cardsTab() {
+    const title = words().group ?? t('Karty');
+    const inChest = chest.goods.filter(isCard);
+    const picking = marking?.tab === 'card';
+    const own = chest.cards?.own ?? [];
+    return [
+      h(
+        'section',
+        { class: 'card chest-section chest-goods', 'aria-label': title },
+        h('h2', { class: 'section-title', text: title }),
+        inChest.length === 0
+          ? h('p', { class: 'muted', text: t('W skrzyni nie ma kart.') })
+          : [
+              picking ? h('p', { class: 'bag-note', text: t('Wybierz towary do wyjęcia. Wyjdą w całości, ze wszystkimi sztukami. Ponowny wybór odznacza towar.') }) : takeButtons('card', { goods: inChest.map(goodKey) }),
+              h(
+                'ul',
+                { class: 'chest-list chest-goods-list' },
+                inChest.map((good) =>
+                  picking
+                    ? pickRow(goodKey(good), {
+                        art: goodArt(good, 32),
+                        label: t('{name}, {count} szt.', { name: good.name, count: formatNumber(good.count) }),
+                        words: [
+                          h('span', { class: 'chest-item' }, h('span', { class: 'chest-good-name', text: good.name }), h('span', { class: 'chest-note', text: cardNote(good) })),
+                          h('span', { class: 'chest-good-count', text: `×${formatNumber(good.count)}` }),
+                        ],
+                      })
+                    : cardRow(good),
+                ),
+              ),
+            ],
+        // The cards keep "Włóż kartę" (putManyInChest on the server).
+        chest.cards &&
+          !picking &&
+          h(
+            'div',
+            { class: 'chest-row chest-cards-row' },
+            h(
+              'span',
+              { class: 'chest-good' },
+              h('span', { class: 'potion-pick-art chest-cards-back', 'aria-hidden': 'true' }),
+              h('span', { class: 'chest-item' }, h('span', { class: 'chest-good-name', text: own.length > 0 ? filled(words().collection, { count: formatNumber(own.length) }) : words().pickEmpty })),
+            ),
+            own.length > 0 && h('button', { type: 'button', class: 'button button--world button--small', 'data-guide': 'chest-put-card', text: words().put, onClick: pickSheet }),
+          ),
+      ),
+      picking ? markBar(inChest, goodKey, (keys) => ({ goods: keys })) : null,
     ];
   }
 
@@ -818,8 +923,8 @@ export function mountChest(container, onBack) {
   // The character's gold as the server counts it: whole.
   const ownGold = () => Math.max(0, Math.floor(state.character.gold ?? 0));
 
-  // The row over the tabs: the gold in the chest, the character's own under
-  // it, and the two buttons, each off while there is nothing to move.
+  // The row over the chips: the gold in the chest, the character's own
+  // under it, and the two buttons, each off while there is nothing to move.
   function goldRow() {
     const words = goldWords();
     return h(
@@ -927,29 +1032,71 @@ export function mountChest(container, onBack) {
     );
   }
 
+  // --- The screen ----------------------------------------------------------
+
+  // The chips: "Przedmioty" with the chest's items and places, then each
+  // kind of goods the chest or the character has, with how many goods of it
+  // lie in the chest, and the cards where the game has them.
+  function chipsOf(character) {
+    const own = ownGoods(character);
+    const kinds = KINDS.map(([id]) => ({ id, title: kindTitle(id), inChest: chest.goods.filter((good) => good.kind === id).length, own: own[id].length })).filter(
+      (one) => one.inChest > 0 || one.own > 0,
+    );
+    const cards = chest.goods.filter(isCard).length;
+    return [
+      { id: 'items', title: t('Przedmioty'), count: `${formatNumber(chest.items.length)}/${formatNumber(chest.slots)}` },
+      ...kinds.map((one) => ({ id: one.id, title: one.title, count: one.inChest > 0 ? formatNumber(one.inChest) : null })),
+      ...(cards > 0 || (chest.cards?.own ?? []).length > 0 ? [{ id: 'card', title: words().group ?? t('Karty'), count: cards > 0 ? formatNumber(cards) : null }] : []),
+    ];
+  }
+
+  const chipRow = (chips, tab) =>
+    h(
+      'div',
+      { class: 'market-filters chest-tabs', role: 'tablist', 'aria-label': t('Skrzynia Konta') },
+      chips.map((one) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'market-filter',
+            role: 'tab',
+            'aria-selected': String(one.id === tab),
+            'data-chest-tab': one.id,
+            onClick: () => {
+              if (one.id === tab) return;
+              openTab = one.id;
+              marking = null;
+              render();
+            },
+          },
+          one.title,
+          one.count && [' ', h('span', { class: 'market-filter-count', text: one.count })],
+        ),
+      ),
+    );
+
+  // What can be marked now (`marking`): the chest's things of its chip to
+  // take out, the character's own to put in.
+  function markable(character) {
+    if (!chest || chest.locked || !character) return [];
+    const { tab, put } = marking;
+    if (tab === 'items') return put ? character.bag.filter((item) => !busyItems(chest).has(item.id)).map((item) => item.id) : chest.items.map((item) => item.id);
+    if (put) return (ownGoods(character)[tab] ?? []).map(goodKey);
+    return chest.goods.filter((good) => (tab === 'card' ? isCard(good) : good.kind === tab)).map(goodKey);
+  }
+
   function render() {
     const character = state.character;
-    const tabs = chest && Array.isArray(chest.goods);
-    const tab = tabs ? openTab : 'items';
+    const tabs = Boolean(chest && !chest.locked && Array.isArray(chest.goods) && character);
+    const chips = tabs ? chipsOf(character) : [];
+    const tab = chips.some((one) => one.id === openTab) ? openTab : 'items';
     if (marking) {
-      // What can still be marked: the chest's things to take out, the
-      // character's own to put in.
-      const there = new Set(
-        chest?.locked
-          ? []
-          : marking.put
-            ? !character
-              ? []
-              : marking.tab === 'items'
-                ? (character.bag ?? []).map((item) => item.id)
-                : ownGoods(character).flatMap(([, goods]) => goods.map(goodKey))
-            : marking.tab === 'items'
-              ? (chest?.items ?? []).map((item) => item.id)
-              : (chest?.goods ?? []).map(goodKey),
-      );
+      const there = new Set(markable(character));
       for (const key of marking.marked) if (!there.has(key)) marking.marked.delete(key);
       if (there.size === 0 || marking.tab !== tab) marking = null;
     }
+    const [body, bar] = !chest || chest.locked || !character ? [null, null] : tab === 'card' ? cardsTab() : tab === 'items' ? itemsTab(character) : goodsTab(character, tab);
     fill(
       container,
       h(
@@ -966,42 +1113,15 @@ export function mountChest(container, onBack) {
       chest?.locked
         ? systemPanel(t('Skrzynia Konta otworzy się na {level}. poziomie postaci.', { level: chest.locked.level }))
         : [
+            // The author's words: "Encyklopedia nie zaliczy przedmiotu: [...]".
             systemPanel(
-              tabs
-                ? t('Skrzynia Konta mieści {items} i dowolnie wiele towarów. Jest wspólna dla wszystkich postaci na tym koncie.', { items: countOf(chest.slots, 'przedmiot', 'przedmioty', 'przedmiotów') })
-                : t('Skrzynia Konta mieści {items} i jest wspólna dla wszystkich postaci na tym koncie.', { items: chest ? countOf(chest.slots, 'przedmiot', 'przedmioty', 'przedmiotów') : '…' }),
-              // The author's words: "Encyklopedia nie zaliczy przedmiotu: [...]".
               tabs
                 ? t('Encyklopedia nie zaliczy przedmiotu ani towaru od innej postaci: liczy się tylko to, co postać sama zdobędzie albo wytworzy.')
                 : t('Encyklopedia nie zaliczy przedmiotu: liczy się tylko to, co postać sama zdobędzie albo wytworzy.'),
             ),
             chest?.gold && goldRow(),
-            tabs &&
-              h(
-                'div',
-                { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': t('Skrzynia Konta') },
-                [
-                  ['items', t('Przedmioty · {count} / {slots}', { count: chest.items.length, slots: chest.slots })],
-                  ['goods', t('Towary')],
-                ].map(([id, label]) =>
-                  h(
-                    'button',
-                    {
-                      type: 'button',
-                      class: 'chat-tab',
-                      role: 'tab',
-                      'aria-selected': String(tab === id),
-                      onClick: () => {
-                        openTab = id;
-                        marking = null;
-                        render();
-                      },
-                    },
-                    h('span', { class: 'chat-tab-name', text: label }),
-                  ),
-                ),
-              ),
-            chest && (tab === 'goods' ? goodsTab(character) : itemsTab(character)),
+            body && h('div', { class: 'chest-body' }, tabs && chipRow(chips, tab), body),
+            bar,
           ],
     );
   }

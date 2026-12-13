@@ -1,12 +1,14 @@
 // "Wyjmij wszystko" and "Wyjmij zaznaczone" on the Skrzynia Konta's screen
 // (src/client/screens/chest.js; a player's idea the author passed on,
-// 27.11.2026), on just enough of a page (helpers/narrator-page.js): over a
-// tab's list the two buttons; "Wyjmij wszystko" sends the tab whole, and
-// "Wyjmij zaznaczone" turns the list into the bag's marking (the tiles of
-// "Rozbierz kilka" with their tick, the bar of "Zaznacz do sprzedaży" with
-// "Anuluj"), and sends the things marked. The message says how many came
-// out, and of how many when the bag had no room for the rest. DECISIONS.md,
-// „Skrzynia konta: wyjmij wszystko i zaznaczone (27.11.2026)”.
+// 27.11.2026), on just enough of a page (helpers/narrator-page.js): over the
+// chest's things of a chip the two buttons; "Wyjmij wszystko" sends them
+// whole, and "Wyjmij zaznaczone" turns them into the bag's marking (the
+// tiles of "Rozbierz kilka" with their tick, the bar of "Zaznacz do
+// sprzedaży" with "Anuluj"), and sends the things marked. The message says
+// how many came out, and of how many when the bag had no room for the rest.
+// DECISIONS.md, „Skrzynia konta: wyjmij wszystko i zaznaczone (27.11.2026)”
+// and „Skrzynia Konta w nowym wyglądzie (#328, 1767–1768, 13.12.2026, od
+// 0.7.51)”.
 
 import assert from 'node:assert/strict';
 import { afterEach, before, beforeEach, test } from 'node:test';
@@ -27,11 +29,10 @@ const ITEMS = [
 const GOODS = [
   { kind: 'resource', id: 'wood', name: 'Drewno', count: 1200, own: 1200 },
   { kind: 'herb', id: 'comfrey', name: 'Żywokost', count: 64, own: 0 },
+  { kind: 'herb', id: 'nettle', name: 'Pokrzywa', count: 5, own: 5 },
   { kind: 'material', id: 'material:rare', name: 'Materiał rzadki', count: 7, own: 7, materialId: 'material', rarity: 'rare' },
 ];
-// The goods in the chest as the screen opens.
-let inChest = GOODS;
-const chestWith = (items = ITEMS, goods = inChest) => ({ slots: 30, items, goods });
+const chestWith = (items = ITEMS, goods = GOODS) => ({ slots: 30, items, goods });
 
 before(async () => {
   await page.ready;
@@ -74,13 +75,16 @@ before(async () => {
 });
 
 let holder;
-beforeEach(async () => {
-  sent = [];
-  page.toastBox.textContent = '';
+const mount = async () => {
   holder = document.createElement('div');
   document.body.append(holder);
   mountChest(holder, () => {});
   await settled();
+};
+beforeEach(async () => {
+  sent = [];
+  page.toastBox.textContent = '';
+  await mount();
 });
 
 afterEach(() => holder.remove());
@@ -96,81 +100,77 @@ const takes = () => sent.filter((one) => one.path === '/api/chest/take-many').ma
 const tiles = () => withClass('salvage-pick');
 const pressed = () => tiles().map((tile) => tile.getAttribute('aria-pressed'));
 const bar = () => ({ sum: withClass('sale-bar-sum')[0]?.textContent, go: holder.find((node) => node.getAttribute('data-chest-take') === 'marked')[0] });
-// A tab of the chest by the start of its name (the tab open last stays open).
-const tab = (name) => holder.find((node) => node.getAttribute('role') === 'tab' && node.textContent.startsWith(name))[0];
+// A chip of the chest (the chip open last stays open), and the chest's two
+// buttons over the open one.
+const chip = (id) => holder.find((node) => node.getAttribute('data-chest-tab') === id)[0];
+const take = (which) => holder.find((node) => node.getAttribute('data-chest-take') === which)[0];
+const shut = (node) => node.getAttribute('disabled') !== null;
 
-test('„Wyjmij wszystko” over each tab sends it whole, and the message says how many came out, or of how many', async () => {
-  // Over the list of items, the two buttons, and the bag under it.
-  assert.ok(buttonNamed('Wyjmij wszystko'));
-  assert.ok(buttonNamed('Wyjmij zaznaczone'));
-  assert.equal(withClass('chest-section').length, 2);
-  answer = () => ({ chest: chestWith([], GOODS), taken: { count: 3, of: 3 } });
-  await tap(buttonNamed('Wyjmij wszystko'));
+test('„Wyjmij wszystko” over the chest\'s items and over a kind of goods sends them whole; the message says how many came out, or of how many', async () => {
+  await tap(chip('items'));
+  // Over the chest's items the two buttons; the bag beside them.
+  assert.equal(withClass('chest-pane').length, 2);
+  assert.equal(take('all').textContent, 'Wyjmij wszystko');
+  assert.equal(take('pick').textContent, 'Wyjmij zaznaczone');
+  answer = () => ({ chest: chestWith(ITEMS.slice(2)), taken: { count: 2, of: 3 } });
+  await tap(take('all'));
   assert.deepEqual(takes(), [{ all: 'items' }]);
-  assert.equal(page.toastBox.textContent, 'Wyjęto 3 przedmioty.');
-  // An empty list has no buttons.
-  assert.equal(buttonNamed('Wyjmij wszystko'), undefined);
-
-  // The goods, with a bag that had room for some of them.
-  await tap(tab('Towary'));
-  answer = () => ({ chest: chestWith([], GOODS.slice(1, 2)), taken: { count: 2, of: 3 } });
-  await tap(buttonNamed('Wyjmij wszystko'));
-  assert.deepEqual(takes(), [{ all: 'items' }, { all: 'goods' }]);
   assert.equal(page.toastBox.textContent, 'Wyjęto 2 z 3. Reszta została w Skrzyni, bo w plecaku zabrakło miejsca.');
+  answer = () => ({ chest: chestWith([]), taken: { count: 1, of: 1 } });
+  await tap(take('all'));
+  assert.equal(page.toastBox.textContent, 'Wyjęto 1 przedmiot.');
+  // An empty chest has no buttons over it.
+  assert.equal(take('all'), undefined);
+  assert.equal(withClass('muted')[0].textContent, 'Skrzynia jest pusta. Włóż do niej przedmiot z plecaka.');
+
+  // A kind of goods: its goods by "kind:id", in the chest's order (a player
+  // through the author, 13.12.2026: „W skrzyni konta pod każdą kategorią
+  // materiały itd powinna być opcja wyjmij wszystko aby móc zabrać wszystko
+  // z konkretnej kategorii”).
+  await tap(chip('herb'));
+  answer = () => ({ chest: chestWith([], GOODS.filter((good) => good.kind !== 'herb')), taken: { count: 2, of: 2 } });
+  await tap(take('all'));
+  assert.deepEqual(takes().at(-1), { goods: ['herb:comfrey', 'herb:nettle'] });
+  assert.equal(page.toastBox.textContent, 'Wyjęto 2 towary.');
+  // The character holds no herbs: their chip went with them.
+  assert.equal(chip('herb'), undefined);
 });
 
-// "Wyjmij wszystko" under each kind's heading of the goods (a player through
-// the author, 13.12.2026: „W skrzyni konta pod każdą kategorią materiały itd
-// powinna być opcja wyjmij wszystko aby móc zabrać wszystko z konkretnej
-// kategorii”): that kind's goods whole, by "kind:id"; none while marking,
-// and none with one kind only, which the tab's button takes whole.
-test('„Wyjmij wszystko” under each kind of goods sends that kind whole; none while marking, none with one kind', async () => {
-  await tap(tab('Towary'));
-  const group = (kind) => holder.find((node) => node.tagName === 'BUTTON' && node.getAttribute('data-chest-group') === kind)[0];
-  const groups = () =>
-    holder
-      .find((node) => node.tagName === 'BUTTON' && node.getAttribute('data-chest-group'))
-      .map((node) => [node.getAttribute('data-chest-group'), node.textContent, node.getAttribute('aria-label')]);
-  assert.deepEqual(groups(), [
-    ['resource', 'Wyjmij wszystko', 'Wyjmij wszystko: Zasoby obozu'],
-    ['herb', 'Wyjmij wszystko', 'Wyjmij wszystko: Zioła'],
-    ['material', 'Wyjmij wszystko', 'Wyjmij wszystko: Materiały'],
-  ]);
-  answer = () => ({ chest: chestWith(ITEMS, GOODS.slice(0, 2)), taken: { count: 1, of: 1 } });
-  await tap(group('material'));
-  assert.deepEqual(takes(), [{ goods: ['material:material:rare'] }]);
-  assert.equal(page.toastBox.textContent, 'Wyjęto 1 towar.');
-  assert.deepEqual(groups().map(([kind]) => kind), ['resource', 'herb']);
-
-  // While marking, the marks alone.
-  await tap(buttonNamed('Wyjmij zaznaczone'));
-  assert.deepEqual(groups(), []);
-  await tap(buttonNamed('Anuluj'));
-
-  // One kind left: the tab's „Wyjmij wszystko” only.
-  answer = () => ({ chest: chestWith(ITEMS, GOODS.slice(0, 1)), taken: { count: 1, of: 1 } });
-  await tap(group('herb'));
-  assert.deepEqual(takes().at(-1), { goods: ['herb:comfrey'] });
-  assert.deepEqual(groups(), []);
-  assert.equal(holder.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Wyjmij wszystko').length, 1);
+test('a kind the character has and the chest has not: its chip without a number, both „Wyjmij” off, both „Włóż” on', async () => {
+  const kept = page.state.character.potions;
+  page.state.character.potions = [{ id: 'healing', name: 'Mikstura leczenia', count: 2 }];
+  try {
+    holder.remove();
+    await mount();
+    assert.equal(chip('potion').textContent, 'Mikstury');
+    assert.equal(chip('herb').textContent, 'Zioła 2');
+    await tap(chip('potion'));
+    assert.equal(shut(take('all')), true);
+    assert.equal(shut(take('pick')), true);
+    assert.equal(shut(buttonNamed('Włóż wszystko')), false);
+    assert.equal(shut(buttonNamed('Włóż zaznaczone')), false);
+  } finally {
+    page.state.character.potions = kept;
+    await tap(chip('items'));
+  }
 });
 
-test('„Wyjmij zaznaczone” marks the things in the bag\'s tiles, the bar counts them, and only the marked go; „Anuluj” leaves it', async () => {
-  await tap(tab('Przedmioty'));
-  await tap(buttonNamed('Wyjmij zaznaczone'));
-  // The list to mark, with the words of the bag's marking, and no bag under it.
+test('„Wyjmij zaznaczone” marks the chest\'s things in the bag\'s tiles, the bar counts them, and only the marked go; „Anuluj” leaves it', async () => {
+  await tap(chip('items'));
+  await tap(take('pick'));
+  // The chest to mark, with the words of the bag's marking, and no bag beside it.
   assert.deepEqual(pressed(), ['false', 'false', 'false']);
   assert.equal(withClass('bag-note')[0].textContent, 'Wybierz przedmioty do wyjęcia. Ponowny wybór odznacza przedmiot.');
-  assert.equal(buttonNamed('Wyjmij wszystko'), undefined);
-  assert.equal(buttonNamed('Włóż'), undefined);
-  assert.equal(withClass('chest-section').length, 1);
+  assert.equal(take('all'), undefined);
+  assert.equal(buttonNamed('Włóż wszystko'), undefined);
+  assert.equal(withClass('chest-pane').length, 1);
   assert.equal(bar().sum, 'Nic jeszcze nie zaznaczono.');
   assert.equal(bar().go.textContent, 'Wyjmij zaznaczone');
   assert.equal(bar().go.disabled, true);
 
-  // A tap on a tile, or on the words beside it, marks; a second tap unmarks.
+  // A tap on a tile marks; a second tap unmarks.
   await tap(tiles()[0]);
-  await tap(withClass('chest-pick-words')[2]);
+  await tap(tiles()[2]);
   assert.deepEqual(pressed(), ['true', 'false', 'true']);
   assert.equal(bar().sum, 'Zaznaczone: 2');
   assert.equal(bar().go.textContent, 'Wyjmij zaznaczone (2)');
@@ -179,79 +179,38 @@ test('„Wyjmij zaznaczone” marks the things in the bag\'s tiles, the bar coun
   assert.deepEqual(pressed(), ['false', 'false', 'true']);
   assert.equal(bar().go.textContent, 'Wyjmij zaznaczone (1)');
 
-  answer = () => ({ chest: chestWith(ITEMS.slice(0, 2), GOODS), taken: { count: 1, of: 1 } });
+  answer = () => ({ chest: chestWith(ITEMS.slice(0, 2)), taken: { count: 1, of: 1 } });
   await tap(bar().go);
   assert.deepEqual(takes(), [{ items: [13] }]);
   assert.equal(page.toastBox.textContent, 'Wyjęto 1 przedmiot.');
-  // Out of the marking: the list as before, with its buttons.
+  // Out of the marking: both panes as before, with their buttons.
   assert.equal(tiles().length, 0);
   assert.equal(bar().go, undefined);
-  assert.ok(buttonNamed('Wyjmij wszystko'));
+  assert.equal(withClass('chest-pane').length, 2);
+  assert.ok(take('all'));
 
   // „Anuluj” leaves the marking without a word to the server.
-  await tap(buttonNamed('Wyjmij zaznaczone'));
+  await tap(take('pick'));
   await tap(tiles()[1]);
   await tap(buttonNamed('Anuluj'));
   assert.equal(tiles().length, 0);
   assert.equal(takes().length, 1);
 
-  // The goods: each marked by "kind:id", and they come out whole.
-  await tap(tab('Towary'));
-  await tap(buttonNamed('Wyjmij zaznaczone'));
+  // A kind of goods: each marked by "kind:id", a tap on its words marks it
+  // too, and they come out whole, in the chest's order.
+  await tap(chip('herb'));
+  await tap(take('pick'));
   assert.equal(withClass('bag-note')[0].textContent, 'Wybierz towary do wyjęcia. Wyjdą w całości, ze wszystkimi sztukami. Ponowny wybór odznacza towar.');
-  await tap(tiles()[2]);
+  assert.deepEqual(
+    withClass('chest-good-name').map((one) => one.textContent),
+    ['Pokrzywa', 'Żywokost'],
+  );
   await tap(tiles()[1]);
-  answer = () => ({ chest: chestWith(ITEMS.slice(0, 2), GOODS.slice(0, 1)), taken: { count: 2, of: 2 } });
+  await tap(withClass('chest-pick-words')[0]);
+  assert.deepEqual(pressed(), ['true', 'true']);
+  answer = () => ({ chest: chestWith(ITEMS.slice(0, 2), GOODS.filter((good) => good.kind !== 'herb')), taken: { count: 2, of: 2 } });
   await tap(bar().go);
-  assert.deepEqual(takes().at(-1), { goods: ['herb:comfrey', 'material:material:rare'] });
+  assert.deepEqual(takes().at(-1), { goods: ['herb:comfrey', 'herb:nettle'] });
   assert.equal(page.toastBox.textContent, 'Wyjęto 2 towary.');
-});
-
-// The materials in the Materiały one row for each rarity, in the chest and
-// among the character's own. The groups by rarity within them (a player
-// through the author, 9.12.2026: „Przydałoby się zrobić podgrupy materiałów
-// w wymianie i w skrzyni”) went with #295: one universal material in each
-// rarity is one row each. DECISIONS.md, „Uniwersalne materiały (#295)”.
-test('the materials, one row for each rarity, with no groups within the Materiały, in the chest and among the character\'s own', async () => {
-  inChest = [GOODS[0], GOODS[2], { kind: 'material', id: 'material:common', name: 'Materiał pospolity', count: 6, own: 4, materialId: 'material', rarity: 'common' }];
-  const kept = page.state.character.crafting;
-  page.state.character.crafting = {
-    ...kept,
-    materials: [
-      { key: 'material:rare', materialId: 'material', label: 'materiał rzadki', rarity: 'rare', count: 2 },
-      { key: 'material:common', materialId: 'material', label: 'materiał pospolity', rarity: 'common', count: 5 },
-    ],
-  };
-  try {
-    holder.remove();
-    holder = document.createElement('div');
-    document.body.append(holder);
-    mountChest(holder, () => {});
-    await settled();
-    await tap(tab('Towary'));
-    // Each section's groups: the heading, how many rows, and the group it
-    // sits in; then the names of a group's rows.
-    const groups = (section) =>
-      section
-        .find((node) => node.classList.contains('fold'))
-        .map((fold) => [fold.find((node) => node.classList.contains('fold-title'))[0].textContent, fold.find((node) => node.classList.contains('fold-count'))[0].textContent, fold.parentNode.closest('.fold')?.find((node) => node.classList.contains('fold-title'))[0].textContent ?? null]);
-    const names = (section, title) =>
-      section
-        .find((node) => node.classList.contains('fold') && node.find((one) => one.classList.contains('fold-title'))[0].textContent === title)[0]
-        .find((node) => node.classList.contains('chest-good-name'))
-        .map((node) => node.textContent);
-    const [chest, own] = withClass('chest-section');
-    assert.deepEqual(groups(chest), [
-      ['Zasoby obozu', '(1)', null],
-      ['Materiały', '(2)', null],
-    ]);
-    assert.deepEqual(names(chest, 'Materiały'), ['Materiał rzadki', 'Materiał pospolity']);
-    assert.deepEqual(groups(own), [['Materiały', '(2)', null]]);
-    assert.deepEqual(names(own, 'Materiały'), ['Materiał rzadki', 'Materiał pospolity']);
-    // "Włóż" by each of them.
-    assert.equal(own.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Włóż').length, 2);
-  } finally {
-    inChest = GOODS;
-    page.state.character.crafting = kept;
-  }
+  await tap(chip('items'));
 });

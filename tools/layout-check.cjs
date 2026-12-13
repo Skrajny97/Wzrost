@@ -279,13 +279,14 @@ const TEAM_TABS = [
 const TABS = {
   '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
   '#/osada/board': [said('Poszukiwani')],
-  // The Skrzynia Konta's goods, under its gold; before them and on them
-  // "Włóż zaznaczone" (#294, 12.12.2026): the bag's items, then the
-  // character's goods, to mark, with the bar at the bottom.
+  // The Skrzynia Konta in its new look (#328, 13.12.2026): its items beside
+  // the bag, with "Włóż zaznaczone" on the bag's items and the bar at the
+  // bottom; then the chip of the Spiżarnia, its Potrawy apart from the
+  // Składniki, and the character's own of them to mark.
   '#/oboz/skrzynia-konta': [
-    { name: `${said('Plecak')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
-    said('Towary'),
-    { name: `${said('Towary')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
+    { name: `${said('Przedmioty')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
+    said('Spiżarnia'),
+    { name: `${said('Spiżarnia')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
   ],
   // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
   // (#258).
@@ -878,6 +879,11 @@ async function main() {
   const herbs = { comfrey: 834, mugwort: 222, nettle: 129, plantain: 49 };
   const pantry = { roach: 12345, perch: 567, turnip: 23456, 'baked-turnip': 3, 'pea-soup': 2, zurek: 123 };
   sql(`UPDATE characters SET herbs = '${JSON.stringify(herbs)}', pantry = '${JSON.stringify(pantry)}' WHERE name = '${name}'`);
+  // The Skrzynia Konta's Spiżarnia (#328, 13.12.2026): a dish and a fish in
+  // the chest with big numbers, the fish one the character has too.
+  for (const [good, count] of [['zurek', 98765], ['roach', 1234567]]) {
+    sql(`INSERT INTO chest_goods (user_id, character_id, kind, good, count) SELECT user_id, id, 'pantry', '${good}', ${count} FROM characters WHERE name = '${name}'`);
+  }
   const relations = { enchantress: 760, gamehost: 180, herbalist: 699, merchant: 1234567, innkeeper: 1399, headman: 30 };
   const setRelations = Object.entries(relations)
     .map(([resident, points]) => `'$.${resident}', ${points}`)

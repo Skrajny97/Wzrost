@@ -2272,6 +2272,10 @@
     "0.7.50": {
       "title": "Version 0.7.50",
       "body": "- The Cleric is stronger: the skills of the Cleric and of all Cleric forms deal 10% more damage and heal 10% more. At equal levels the Cleric won the fewest Arena duels of all classes.\n- Skills that only strengthen or shield the party work as before.\n- Skills work everywhere, so the Cleric is also stronger on explorations, in the Towers and in the Labyrinth.\n- The World Bosses and the Guild Beasts have up to 1.5% more Health, so they fall as fast as before."
+    },
+    "0.7.51": {
+      "title": "Version 0.7.51",
+      "body": "- The Account Chest is easier to use. Above the chest there is a row of tabs: “Items” and each kind of goods on its own (Potions, Materials, Herbs, Pantry and more). Each tab shows how many of its kind lie in the chest.\n- On the “Items” tab the chest and your Bag are on one screen, in tiles as in the Bag. Tap an item in the chest to see its card, how it compares with what you wear and a “Take out” button.\n- Each good has one line: how many lie in the chest and how many you have, with “Take out” and “Put in” buttons.\n- In the Pantry, ready dishes are apart from the ingredients, as in the Bag."
     }
   }
 }

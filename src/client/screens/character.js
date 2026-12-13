@@ -135,6 +135,47 @@ const companionsBetter = (item) =>
 // none is sold or taken apart unseen).
 const bagTileClass = (item, more = '') => `slot slot--bag${more}${companionsBetter(item).length > 0 ? ' slot--companion' : ''}`;
 
+// A bag item's tile as the bag draws it (itemsGrid): its picture, the
+// padlock with the level it waits for or its verdict's arrows, its upgrade,
+// its star, the companions' corners and the words a screen reader says;
+// also for another screen's list of the bag (the Skrzynia Konta,
+// chest.js). `pick` (true or false) makes it a tile to mark, as in
+// "Zaznacz do sprzedaży", pressed when true; `onClick` is its tap.
+export function bagItemTile(item, { onClick, pick = null }) {
+  const wait = waitLevel(item);
+  return itemTip(
+    h(
+      'button',
+      {
+        type: 'button',
+        class: bagTileClass(item, pick === null ? '' : ' salvage-pick'),
+        vars: { '--rarity': item.color },
+        'aria-pressed': pick === null ? null : String(pick),
+        'aria-label': [
+          itemTitle(item),
+          item.rarityName,
+          item.slotName,
+          t('poziom {level}', { level: item.level }),
+          wait?.words,
+          !wait && verdictMark(item.verdict) && t(VERDICTS[item.verdict].text),
+          item.favorite && t('ulubiony'),
+          companionWords(item),
+        ]
+          .filter(Boolean)
+          .join(', '),
+        onClick,
+      },
+      itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
+      !wait && verdictMark(item.verdict, { tile: true }),
+      upgradeBadge(item),
+      favoriteBadge(item),
+      waitBadge(wait),
+      pick !== null && h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
+    ),
+    item,
+  );
+}
+
 // The words a screen reader says after a bag tile's own, for its corners:
 // „Lepszy dla towarzyszy: Radosław, Milena”.
 function companionWords(item) {
@@ -264,7 +305,7 @@ function waitLevel(item) {
   return ofClass > 0 ? { level: ofClass, words: t('założysz od poziomu klasy {level}', { level: ofClass }) } : null;
 }
 
-const waitBadge = (wait) => wait && h('span', { class: 'slot-wait', 'aria-hidden': 'true' }, icon('lock', { size: 10 }), String(wait.level));
+export const waitBadge = (wait) => wait && h('span', { class: 'slot-wait', 'aria-hidden': 'true' }, icon('lock', { size: 10 }), String(wait.level));
 
 // A report keeps copies of its finds; the same item in the bag has an id.
 const sameItem = (a, b) =>
@@ -1309,42 +1350,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       'ul',
       { class: 'bag-grid' },
       stackTiles('potions', potions),
-      bag.map((item) => {
-        const wait = waitLevel(item);
-        return h(
-          'li',
-          {},
-          itemTip(
-            h(
-              'button',
-              {
-                type: 'button',
-                class: bagTileClass(item),
-                vars: { '--rarity': item.color },
-                'aria-label': [
-                  itemTitle(item),
-                  item.rarityName,
-                  item.slotName,
-                  t('poziom {level}', { level: item.level }),
-                  wait?.words,
-                  !wait && verdictMark(item.verdict) && t(VERDICTS[item.verdict].text),
-                  item.favorite && t('ulubiony'),
-                  companionWords(item),
-                ]
-                  .filter(Boolean)
-                  .join(', '),
-                onClick: () => itemSheet(item, { equipped: false }),
-              },
-              itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
-              !wait && verdictMark(item.verdict, { tile: true }),
-              upgradeBadge(item),
-              favoriteBadge(item),
-              waitBadge(wait),
-            ),
-            item,
-          ),
-        );
-      }),
+      bag.map((item) => h('li', {}, bagItemTile(item, { onClick: () => itemSheet(item, { equipped: false }) }))),
     );
   }
 
@@ -1706,8 +1712,9 @@ function favoriteToggle(item, reopen) {
 // changes (for an item the class can wear), the item beside the one worn in
 // its slot, and the actions.
 // `anvil`: the Kowadło part open, as after an upgrade.
-// `chest: false` leaves out "Włóż do Skrzyni Konta": the chests' own
-// screens have their own "Włóż" beside the item.
+// `chest: false` leaves out "Włóż do Skrzyni Konta"; a function in its
+// place keeps it and gets the server's answer once the item is in (the
+// Skrzynia Konta's own screen, chest.js, which shows the chest anew).
 export function itemSheet(item, { equipped, anvil = false, chest = true }) {
   const card = itemCard(item, { equipped, anvil, chest, reopen: () => reopenItem(item.id) });
   openSheet(...card.nodes);
@@ -1794,9 +1801,10 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       text: t('Włóż do Skrzyni Konta'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
-          await call('POST', '/api/chest/put', { itemId: item.id });
+          const answer = await call('POST', '/api/chest/put', { itemId: item.id });
           closeSheet();
           toast(t('{name}: w Skrzyni Konta.', { name: itemTitle(item) }));
+          if (typeof chest === 'function') chest(answer);
         }),
     });
 

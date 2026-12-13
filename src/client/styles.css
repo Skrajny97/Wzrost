@@ -6932,6 +6932,117 @@ a.camp-level-button {
   gap: 8px;
 }
 
+/* The Skrzynia Konta since 13.12.2026 (chest.js): a chip for each kind of
+   thing, as the Targowisko's filters, over the open one. "Przedmioty": the
+   chest and the bag in the bag's tiles, side by side where the screen has
+   room for both; a kind of goods: a line for each good, two columns of
+   them where they fit. On a computer the screen takes the wider column. */
+.chest-body {
+  container: chest / inline-size;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.chest-tabs .market-filter[aria-selected='true'] {
+  border-color: var(--system-line);
+  background: rgba(143, 227, 239, 0.12);
+  color: var(--system-text);
+}
+
+.chest-panes {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+}
+
+.chest-pane,
+.chest-goods {
+  align-content: start;
+  min-width: 0;
+}
+
+.chest-art--icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text-muted);
+}
+
+/* An item of another class in the chest: dimmed, its card says why. */
+.chest-tile--other > .sprite,
+.chest-tile--other > svg {
+  opacity: 0.45;
+}
+
+.chest-goods-actions {
+  display: grid;
+  gap: 8px;
+}
+
+/* The buttons for many at once two in a row, also on a narrow phone: a
+   long word goes to a second line of its button. */
+.chest-body .bag-actions .button {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.chest-good-row {
+  min-height: 48px;
+}
+
+.chest-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chest-count--none {
+  opacity: 0.55;
+}
+
+.chest-good-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+/* On a narrow phone (360 px and less) the two buttons one over the other,
+   so the good's name keeps its room. */
+@container chest (max-width: 330px) {
+  .chest-good-actions {
+    flex-direction: column;
+  }
+}
+
+@container chest (min-width: 700px) {
+  .chest-panes:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chest-goods-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+  }
+
+  /* "Wyjmij" over the left column of goods, "Włóż" over the right one. */
+  .chest-goods-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+:root[data-layout='desktop'] .screen--game:has(.chest-body) {
+  max-width: 1120px;
+}
+
 /* The account's gold in the Skrzynia Konta (19.11.2026): the coin, the
    gold in the chest over the character's own, and "Włóż" and "Wyjmij" in
    one row; in a narrow card (a phone) the buttons go under the numbers,
@@ -19334,17 +19445,6 @@ button.tcard-slot {
   flex: 1 1 0;
   width: auto;
   min-width: max-content;
-}
-
-/* "Wyjmij wszystko" under a kind's heading of the Skrzynia konta's goods
-   (chest.js, 13.12.2026): small, at the right, over the kind's rows. */
-.chest-group-take {
-  justify-content: flex-end;
-  margin-bottom: 6px;
-}
-
-.chest-group-take .button {
-  flex: 0 0 auto;
 }
 
 /* "Rozbierz kilka" (character.js): the bag's items to mark, a tick on the

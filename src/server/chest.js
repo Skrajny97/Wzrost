@@ -73,7 +73,11 @@ function goodView(kind, id) {
   }
   const list = listOf(kind);
   const rank = list.findIndex((one) => one.id === id);
-  return rank < 0 ? null : { name: list[rank].name, rank, sortName: '' };
+  if (rank < 0) return null;
+  // A dish of the Spiżarnia apart from its ingredients, as the bag shows
+  // them (the author, 13.12.2026: „oddzielić potrawy gotowe od składników
+  // tak jak w Plecaku”).
+  return { name: list[rank].name, rank, sortName: '', ...(kind === 'pantry' && list[rank].group && { group: list[rank].group }) };
 }
 
 // Goods ({ kind, view }: goodView's) in the chest's order: kind by kind in
@@ -96,6 +100,7 @@ function goodsOf(rows, have = new Map()) {
       count: row.count,
       own: row.own,
       ...(view.materialId && { materialId: view.materialId, rarity: view.rarity }),
+      ...(view.group && { group: view.group }),
       ...(view.face && { cardName: view.cardName, face: view.face, have: have.get(`${row.kind}:${row.good}`) ?? 0 }),
     }));
 }
@@ -137,6 +142,10 @@ async function chestView(db, player, now) {
       };
     }),
     goods: goodsOf(goods.results, cards?.have),
+    // Each kind's goods in the data's order (materials go by rarity, which
+    // the page knows): the screen lists the chest's and the character's own
+    // together, a line for each good, in this order.
+    order: Object.fromEntries(CHEST_GOODS.filter((kind) => kind !== 'material' && !isCardGood(kind)).map((kind) => [kind, listOf(kind).map((one) => one.id)])),
     gold: { amount: gold.results[0]?.chest_gold ?? 0, quick, texts },
     // The bag's items a gem is being set in: they stay in the bag, so
     // "Włóż zaznaczone" offers none of them (putManyInChest).
