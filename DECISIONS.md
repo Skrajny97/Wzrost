@@ -3384,6 +3384,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Stół rozbiórki: na start 1 sztuka i suwak (#311, 13.12.2026, od 0.7.38)
+
+Autor: „Niech w Stole rozbiórki domyślnie wybiera 1 sztukę materiału, a nie maksymalna ilość, do tego trzeba zrobić tam suwaki obok samych plusów i minusów”.
+
+1. **Na start 1 sztuka.** Zaznaczony materiał w zakładce „Materiały” ma pod sobą najpierw 1 sztukę, a nie cały stos. „wszystkie” dalej wybiera cały stos, a „Przerób wszystko” przerabia wszystkie materiały jak dotąd. Karta materiału zaczynała już od 1 sztuki.
+2. **Suwak.** Między „−” a „+” stoi suwak od 1 do liczby sztuk w stosie, taki jak w Skrzyni Konta. Nad nim liczba sztuk na środku i „wszystkie” z prawej (`piecesPicker` w `src/client/craft-table.js`).
+3. **Brakujący szczegół.** Ten sam wybór liczby ma karta materiału, także otwarta z plecaka, bo to ta sama karta. Inne okna z „−” i „+” (zioła, mikstury, Garbarnia, Skrzynia gildii) zostają bez zmian, bo autor pisał o Stole rozbiórki.
+
 ## Zimowe zadanie: „Złów rybę na Wigilię” (#309, 13.12.2026, od 0.7.37)
 
 Autor: „Trzeba zmienić nazwę zimowego zadania z "Złów karpia na Wigilie" na "Złów rybę na Wigilie", bo liczy przecież się każda ryba w zadaniu”.
@@ -13611,7 +13619,7 @@ Autor: „713 A, 714 A”.
 
 Gracz na czacie: „Stół rozbiórki – nie da się wybrać ilości pojedynczego materiału do przerobienia, tylko wrzuca od razu wszystkie”. Autor: „sprawdziłem, to prawda da się to zrobić tylko w plecaku”. Na ekranie Stołu dotknięcie nazwy materiału otwierało już kartę z wyborem liczby, ale kółko zaznaczenia i „Przerób zaznaczone” brały zawsze cały stos, a tę drogę wybierają gracze.
 
-1. Zaznaczony materiał pokazuje pod sobą wybór liczby sztuk: „−”, liczba, „+” i „wszystkie”. Na początek to cały stos, jak dotąd.
+1. Zaznaczony materiał pokazuje pod sobą wybór liczby sztuk: „−”, liczba, „+” i „wszystkie”. Na początek to cały stos, jak dotąd. *Od 0.7.38 na początek 1 sztuka, a między „−” i „+” stoi suwak: zob. „Stół rozbiórki: na start 1 sztuka i suwak”.*
 2. „Przerób zaznaczone” wysyła każdy zaznaczony materiał z jego liczbą (`counts` przy `keys` w `POST /api/craft/materials`). Liczba większa niż stos bierze cały stos, a liczba, która nie jest całkowita i dodatnia, nic nie zmienia (cały stos).
 3. Podpowiedź nad listą: „Zaznacz kilka, żeby przerobić je naraz: pod zaznaczonym wybierzesz, ile sztuk.”
 

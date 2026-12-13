@@ -1327,6 +1327,7 @@
   "Każdy materiał to osobne zlecenie stołu. Zaznaczone potrzebują ich: {count}, a wolne miejsca w kolejce: {room}.": "Each material is a separate table order. Orders needed for the marked ones: {count}; free places in the queue: {room}.",
   "Zaznacz: {name} ×{count}": "Mark: {name} ×{count}",
   "{name} ×{count}: wybierz liczbę sztuk": "{name} ×{count}: choose how many",
+  "Ile sztuk przerobić: {name}": "How many to process: {name}",
   "daje: {what}": "gives: {what}",
   "od poziomu {level} stołu": "from table level {level}",
   "Stuknij materiał, żeby przerobić albo sprzedać wybraną liczbę sztuk. Zaznacz kilka, żeby przerobić je naraz: pod zaznaczonym wybierzesz, ile sztuk.": "Tap a material to process or sell as many pieces as you choose. Mark several to process them all at once: under each one marked you choose how many pieces.",
