@@ -250,33 +250,94 @@ export function winterDecorationsOwned(stored, content) {
 }
 
 // The camp's decorations owned as „Ozdoby Obozu” and the board show them:
-// each with the calendar's day it came from and whether it stands in the
-// camp (`on`: not turned off).
+// each with the calendar's day it came from, its place in the camp
+// (`spot`, data/winter.json decorationSpots) and whether it stands there
+// (`on`). One decoration stands in a place at a time (#292; the author,
+// 12.12.2026: „poszukasz odpowiednich miejsc na takowe”): of those owned and
+// not turned off, the first in the data's order; the others of its place
+// show as off. Turning one on (campDecorationSwitched) or buying one
+// (campDecorationBought) turns off the rest of its place.
 /**
  * @param {unknown} stored
  * @param {Content} content
- * @returns {{ id: string, day: number | null, on: boolean }[]}
+ * @returns {{ id: string, day: number | null, spot: string | null, on: boolean }[]}
  */
 export function campDecorations(stored, content) {
   const { off } = stateOf(stored);
   const hidden = Array.isArray(off) ? off : [];
   const { days, first } = content.winter.calendar;
+  /** @type {Set<string>} */
+  const taken = new Set();
   return winterDecorationsOwned(stored, content).map((id) => {
     const index = days.findIndex((/** @type {Record<string, any>} */ rule) => rule.decoration === id);
-    return { id, day: index < 0 ? null : first + index, on: !hidden.includes(id) };
+    const spot = content.winter.decorations[id]?.spot ?? null;
+    const free = !spot || !taken.has(spot);
+    const on = !hidden.includes(id) && free;
+    if (on && spot) taken.add(spot);
+    return { id, day: index < 0 ? null : first + index, spot, on };
   });
 }
 
-// The state stored with the decoration `id` turned on or off.
+// The decorations of the same place as `id` (data/winter.json, spot),
+// without it.
+/**
+ * @param {string} id
+ * @param {Content} content
+ * @returns {string[]}
+ */
+const spotMates = (id, content) => {
+  const spot = content.winter.decorations[id]?.spot;
+  return spot ? Object.keys(content.winter.decorations).filter((other) => other !== id && content.winter.decorations[other].spot === spot) : [];
+};
+
+// The state stored with the decoration `id` turned on or off; turned on, the
+// others of its place go off, so that it is the one standing there.
 /**
  * @param {unknown} stored
  * @param {string} id
  * @param {boolean} on
+ * @param {Content} content
  */
-export function campDecorationSwitched(stored, id, on) {
+export function campDecorationSwitched(stored, id, on, content) {
   const state = stateOf(stored);
-  const off = (Array.isArray(state.off) ? state.off : []).filter((one) => one !== id);
-  return { ...state, off: on ? off : [...off, id] };
+  const mates = on ? spotMates(id, content) : [];
+  const off = (Array.isArray(state.off) ? state.off : []).filter((one) => one !== id && !mates.includes(one));
+  return { ...state, off: on ? [...off, ...mates] : [...off, id] };
+}
+
+// Why the character, with its Punkty Systemu, cannot buy the decoration
+// `id` (#292; the author, 12.12.2026: „Będą one tanie po 50-100 Punktów
+// Systemu”), as { code, message }, or null when it can. Only a decoration
+// with a price is sold: those of the calendar and of Mikołaj's gift come
+// only from them.
+/**
+ * @param {unknown} stored
+ * @param {unknown} id
+ * @param {number} systemPoints
+ * @param {Content} content
+ * @returns {{ code: string, message: string } | null}
+ */
+export function campDecorationBlock(stored, id, systemPoints, content) {
+  const words = content.winter.texts;
+  const decoration = typeof id === 'string' && Object.hasOwn(content.winter.decorations, id) ? content.winter.decorations[id] : null;
+  if (!decoration) return { code: 'no_decoration', message: words.decorNone };
+  if (!Number.isInteger(decoration.price)) return { code: 'not_sold', message: words.decorNotSold };
+  if (winterDecorationsOwned(stored, content).includes(/** @type {string} */ (id))) return { code: 'owned', message: words.decorOwned };
+  if (systemPoints < decoration.price) return { code: 'not_enough_points', message: words.decorPoints };
+  return null;
+}
+
+// The state stored once the decoration `id` is bought: owned for good, and
+// standing in its place at once, the others of its place turned off.
+/**
+ * @param {unknown} stored
+ * @param {string} id
+ * @param {Content} content
+ */
+export function campDecorationBought(stored, id, content) {
+  const state = stateOf(stored);
+  const kept = Array.isArray(state.decorations) ? state.decorations : [];
+  return campDecorationSwitched({ ...state, decorations: [...kept.filter((one) => one !== id), id] }, id, true, content);
 }
 
 // Whether the character earned the winter look: stored once a calendar was

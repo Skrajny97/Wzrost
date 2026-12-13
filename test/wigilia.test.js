@@ -67,8 +67,8 @@ describe("Mikołaj's gift (engine)", () => {
     assert.equal(wigiliaTaken(stored, '2026'), true);
     assert.equal(wigiliaTaken(stored, '2027'), false);
     assert.deepEqual(campDecorations(stored, content), [
-      { id: 'podlaznniczka', day: 12, on: false },
-      { id: 'sanie', day: null, on: true },
+      { id: 'podlaznniczka', day: 12, spot: 'fire-string', on: false },
+      { id: 'sanie', day: null, spot: 'right', on: true },
     ]);
     // A character with no winter yet; the sleigh once, whatever the Wigilie.
     assert.deepEqual(wigiliaTakenState(null, '2026', content), { wigilia: '2026', decorations: ['sanie'] });
@@ -138,7 +138,7 @@ describe("Mikołaj's gift (wigilia.js)", () => {
     assert.deepEqual(JSON.parse(after.winter), { wigilia: '2026', decorations: ['sanie'] });
     // The sleigh stands in the camp, saying where it came from.
     assert.deepEqual(answer.data.character.campDecorations, [
-      { id: 'sanie', day: null, on: true, name: 'Sanie Mikołaja', art: 'sanie', gender: 'pl', from: 'Prezent od Mikołaja w Wigilię.' },
+      { id: 'sanie', day: null, spot: 'right', on: true, name: 'Sanie Mikołaja', art: 'sanie', gender: 'pl', from: 'Prezent od Mikołaja w Wigilię.' },
     ]);
     // Once: again that evening, and after midnight, refused.
     for (const now of [polish(24, 23), polish(25, 2, 59)]) {

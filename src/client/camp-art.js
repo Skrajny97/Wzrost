@@ -4,7 +4,7 @@
 // keep the vector stand-ins below, drawn in the colours of the inner regions'
 // scenes. Fixed markup only: no game data goes into these strings.
 
-import { boardGround, campArt, winterDecorationArt } from './art.js';
+import { boardGround, campArt, decorationArt } from './art.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -468,12 +468,25 @@ const EMPTY_PLOT = `<ellipse cx="50" cy="66" rx="45" ry="12" fill="#262116"></el
 ${[[12, 58], [50, 52], [88, 58], [74, 76], [26, 76]].map(([x, y]) => `<rect x="${x - 1.3}" y="${y - 7}" width="2.6" height="8" fill="${PLANK}" stroke="${LINE}" stroke-width="0.5"></rect>`).join('')}`;
 
 // Poles and planks in front of a building being built or upgraded.
-const SCAFFOLD = `<g opacity="0.95">
-${pole(16, 72, 16, 18, 2.2, PLANK)}${pole(84, 72, 84, 18, 2.2, PLANK)}${pole(50, 72, 50, 26, 1.8, PLANK)}
-<rect x="10" y="30" width="80" height="3.4" fill="${PLANK}" stroke="${LINE}" stroke-width="0.6"></rect>
-<rect x="10" y="50" width="80" height="3.4" fill="${PLANK}" stroke="${LINE}" stroke-width="0.6"></rect>
-<path d="M16 50 L50 33 M50 50 L84 33" stroke="${WOOD_LIGHT}" stroke-width="1.2"></path>
+const scaffold = (beam, edge, brace) => `<g opacity="0.95">
+${pole(16, 72, 16, 18, 2.2, beam)}${pole(84, 72, 84, 18, 2.2, beam)}${pole(50, 72, 50, 26, 1.8, beam)}
+<rect x="10" y="30" width="80" height="3.4" fill="${beam}" stroke="${edge}" stroke-width="0.6"></rect>
+<rect x="10" y="50" width="80" height="3.4" fill="${beam}" stroke="${edge}" stroke-width="0.6"></rect>
+<path d="M16 50 L50 33 M50 50 L84 33" stroke="${brace}" stroke-width="1.2"></path>
 </g>`;
+const SCAFFOLD = scaffold(PLANK, LINE, WOOD_LIGHT);
+
+// The same in the looks of the whole camp (#292): in the camp of the future
+// a steel pad marked out in yellow and black with a ring of its glowing
+// lines, and scaffolding of steel.
+const STYLE_PLOTS = {
+  future: {
+    empty: `<ellipse cx="50" cy="66" rx="45" ry="12" fill="#39414c"></ellipse>
+<ellipse cx="50" cy="66" rx="45" ry="12" fill="none" stroke="#e3b341" stroke-width="1.4" stroke-dasharray="4 3"></ellipse>
+<ellipse cx="50" cy="66" rx="37" ry="8.5" fill="none" stroke="#6fe3ff" stroke-width="0.7" opacity="0.6"></ellipse>`,
+    scaffold: scaffold('#8d99a6', '#2b313a', '#e3b341'),
+  },
+};
 
 // Trees round the glade: [x, y, radius].
 const TREES = [
@@ -607,56 +620,154 @@ ${
 }`;
 };
 
+// A board in a look of the whole camp (#292): its picture has its own
+// paths, the glowing lines in the floor of the camp of the future, so none
+// are worn into it, and it keeps more of its light, as the snow does, so
+// that its steel reads as steel.
+const STYLE_GROUND_TONE = { saturation: 0.6, light: 0.82 };
+const styledBoard = (src, tall) => `<filter id="camp-ground" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values="${toneMatrix(STYLE_GROUND_TONE)}"></feColorMatrix>
+</filter>
+<image href="${src}" width="360" height="${boardHeight(tall)}" preserveAspectRatio="xMidYMid slice" filter="url(#camp-ground)"></image>`;
+
 // The glade at the camp's level: its palisade grows with the camp as a
 // building does, in three looks, on the taller board with the Osada, and
 // the Warownia's walls once it stands. Without its picture, the vector
-// glade.
-function board(level, tall, winter = false) {
-  const src = boardGround(buildingTier(level), tall, winter);
+// glade. `style`: the look of the whole camp worn (#292).
+function board(level, tall, winter = false, style = null) {
+  const src = boardGround(buildingTier(level), tall, winter, style);
+  if (src && style && src.includes(`-${style}/`)) return styledBoard(src, tall);
   return src ? pictureBoard(src, tall, winter && src.includes('-winter/')) : vectorBoard(tall);
 }
 
 // The camp's touches over the board, above the buildings so that nothing
 // hides them: the camp's decorations the character keeps on
-// (character.campDecorations, data/winter.json decorations), all year, by
-// the campfire: the podłaźniczka hanging from a string on two poles, the
-// snopek standing beside the fire (the author, 1.12.2026: „zostaje ona z
-// nim na zawsze”). In the winter look (`winter`, 1044.3, Szczodre Gody)
-// the string carries lights, twinkling one after another (styles.css,
-// .camp-light; still with the game's calm look, motion.js), with or without
-// the podłaźniczka; outside it the string and its poles stand only to hold
-// her, without lights. In the board's units, moved down with the plots on
-// the taller boards.
+// (character.campDecorations, data/winter.json decorations), all year, each
+// in its place (`spot`, one at a time in a place): by the campfire the
+// podłaźniczka hanging from a string on two poles and the snopek beside
+// the fire (the author, 1.12.2026: „zostaje ona z nim na zawsze”), and
+// those sold for Punkty Systemu (#292) in the places found free on every
+// board, at every look of the buildings: the lanterns on both sides of the
+// road below the campfire, by the side paths to the Magazyn and the
+// Kopalnia, by the fence beside the Stół rozbiórki and right of the road.
+// In the winter look (`winter`, 1044.3, Szczodre Gody) the string carries
+// lights, twinkling one after another (styles.css, .camp-light; still with
+// the game's calm look, motion.js), with or without the podłaźniczka;
+// outside it the string and its poles stand only to hold her, without
+// lights. The lanterns and the System's crystal glow from dusk to dawn
+// (styles.css, .camp-decor-glow). In the board's units, moved down with the
+// plots on the taller boards.
 const LIGHT_COLORS = ['#ffd56b', '#ff7a5c', '#8ee6a8', '#8cc4ff'];
-const STRING_POLES = { left: 146, right: 222, top: 206, sag: 224, ground: 276 };
-const DECORATION_SPOTS = {
-  // Hanging from the string, its top at the string.
-  podlaznniczka: { at: 0.18, size: 28 },
-  // Standing on the ground right of the fire, its middle at x, y.
-  snopek: { x: 214, y: 262, size: 26 },
+// A place's picture: hanging from the string (`at`, its top at the string),
+// standing with its middle at x, y, or a pair on both sides of the road
+// (`pair`, the right one mirrored, to face the road). On the Warownia's
+// board a place that would stand on its buildings moves up into the
+// Osada's band, beside the road (`fortress`, in that board's own units).
+// `poles`: where the string hangs and its two poles stand; `pole` and
+// `string`, how they are drawn.
+const DECORATION_LOOKS = {
+  camp: {
+    spots: {
+      'fire-string': { at: 0.18, size: 28 },
+      'fire-side': { x: 214, y: 262, size: 26 },
+      road: { pair: [155, 209], y: 306, size: 28 },
+      west: { x: 155, y: 358, size: 28 },
+      east: { x: 211, y: 358, size: 28 },
+      fence: { x: 57, y: 420, size: 30 },
+      right: { x: 290, y: 398, size: 32, fortress: { x: 207, y: 400 } },
+    },
+    poles: { left: 146, right: 222, top: 206, sag: 224, ground: 276 },
+    pole: { color: WOOD, width: 2.2, edge: null, cap: null },
+    string: '#2c2a24',
+  },
+  // The camp of the future (#292; the author, 1726: „musisz zmienić
+  // rozmieszczenie ozdób w nim”): its floor of steel leaves free the square
+  // before the reactor, the two yards by the road below the branch to the
+  // Magazyn and the Kopalnia, the floor above the reactor, the corner left
+  // of the Stół rozbiórki, the strip along the south wall right of the road
+  // and, along the north wall, the floor between the Tartak and the Kowadło
+  // and between the Kowadło and the Kamieniołom. The lanterns light the
+  // square on both sides of the road; the string hangs on two steel poles
+  // over the road below the branch, every part of it above TALL_CUT, so
+  // that it keeps its height on the taller boards; the snopek stands above
+  // the reactor, right of the road; the flower bed stands by the south
+  // wall, right of the road; and, where the author marked them on the board
+  // (13.12.2026: „trzeba zmienić miejsce tak jak zaznaczyłem”), the well or
+  // the System's crystal stands by the north wall between the Tartak and
+  // the Kowadło, and the sleigh or the Światowid between the Kowadło and
+  // the Kamieniołom: above TALL_CUT, so in the same place on every board,
+  // the Osada's and the Warownia's too.
+  future: {
+    spots: {
+      'fire-string': { at: 0.2, size: 26 },
+      'fire-side': { x: 200, y: 199, size: 26 },
+      road: { pair: [160, 202], y: 311, size: 26 },
+      west: { x: 214, y: 462, size: 28 },
+      east: { x: 148, y: 102, size: 28 },
+      fence: { x: 54, y: 412, size: 30 },
+      right: { x: 228, y: 105, size: 26 },
+    },
+    poles: { left: 150, right: 212, top: 334, sag: 344, ground: 368 },
+    pole: { color: '#a7b2c4', width: 2, edge: '#2f3644', cap: '#6fe3ff' },
+    string: '#3a4352',
+  },
+};
+// Where a decoration's light glows in its picture, in its share of the
+// picture: the lantern's flame and the crystal (#292), and in the look of
+// the camp of the future (`future/…`) their pictures of the future.
+const DECORATION_GLOWS = {
+  'decor-lantern': { x: 0.7, y: 0.52, r: 0.34, color: '#ffc46b' },
+  'decor-system-crystal': { x: 0.5, y: 0.36, r: 0.42, color: '#6fe3ff' },
+  'future/decor-lantern': { x: 0.64, y: 0.27, r: 0.3, color: '#ffd58a' },
+  'future/decor-system-crystal': { x: 0.5, y: 0.34, r: 0.4, color: '#6fe3ff' },
 };
 // The touches' markup: `things` (the poles, the string and the
-// decorations), `lights` (the string's lights, in the winter look only).
-export function campTouches(tall, decorations = [], winter = false) {
+// decorations), `lights` (the string's lights, in the winter look only, and
+// the decorations' glow). `decorations`: those standing, each { spot, art }.
+// `style`: the look of the whole camp worn (#292), with its own places and
+// pictures of the decorations where it has them.
+export function campTouches(tall, decorations = [], winter = false, style = null) {
   const y = (value) => stretchY(value, tall);
-  const { left, right, top, sag, ground } = STRING_POLES;
+  const look = (style && DECORATION_LOOKS[style]) || DECORATION_LOOKS.camp;
+  const { left, right, top, sag, ground } = look.poles;
   const point = (t) => {
     const a = 1 - t;
     return { x: a * a * left + 2 * a * t * ((left + right) / 2) + t * t * right, y: a * a * y(top) + 2 * a * t * y(sag) + t * t * y(top) };
   };
-  const standing = decorations
-    .map((id) => {
-      const spot = DECORATION_SPOTS[id];
-      const src = spot && winterDecorationArt(id);
-      if (!src) return '';
-      const at = typeof spot.at === 'number' ? point(spot.at) : null;
-      const x = at ? at.x - spot.size / 2 : spot.x - spot.size / 2;
-      const top = at ? at.y - 1 : y(spot.y) - spot.size / 2;
-      return `<image href="${src}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${spot.size}" height="${spot.size}"></image>`;
+  // Each picture of a standing decoration: its place's box and whether it is mirrored.
+  const placed = decorations.flatMap(({ spot: id, art }) => {
+    const spot = look.spots[id];
+    const src = spot && decorationArt(art, style);
+    if (!src) return [];
+    const styled = Boolean(style && src.includes(`/camp-decor-${style}/`));
+    const glow = DECORATION_GLOWS[styled ? `${style}/${art}` : art] ?? null;
+    const { size } = spot;
+    if (typeof spot.at === 'number') {
+      const at = point(spot.at);
+      return [{ glow, src, x: at.x - size / 2, top: at.y - 1, size, turn: false, strung: true }];
+    }
+    const own = tall === 'fortress' && spot.fortress ? spot.fortress : null;
+    const middle = own ? own.y : y(spot.y);
+    const xs = spot.pair ?? [own ? own.x : spot.x];
+    return xs.map((x, index) => ({ glow, src, x: x - size / 2, top: middle - size / 2, size, turn: index === 1, strung: false }));
+  });
+  const standing = placed
+    .map(({ src, x, top, size, turn }) => {
+      const flip = turn ? ` transform="matrix(-1 0 0 1 ${(2 * x + size).toFixed(1)} 0)"` : '';
+      return `<image href="${src}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${size}" height="${size}"${flip}></image>`;
     })
     .join('');
-  const strung = winter || decorations.some((id) => typeof DECORATION_SPOTS[id]?.at === 'number' && winterDecorationArt(id));
-  if (!strung) return { things: standing, lights: '' };
+  const glows = placed
+    .map(({ glow, x, top, size, turn }) => {
+      if (!glow) return '';
+      const cx = (x + (turn ? 1 - glow.x : glow.x) * size).toFixed(1);
+      const cy = (top + glow.y * size).toFixed(1);
+      const r = glow.r * size;
+      return `<g class="camp-decor-glow"><circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${glow.color}" opacity="0.18"></circle><circle cx="${cx}" cy="${cy}" r="${(r * 0.45).toFixed(1)}" fill="${glow.color}" opacity="0.35"></circle></g>`;
+    })
+    .join('');
+  const strung = winter || placed.some((one) => one.strung);
+  if (!strung) return { things: standing, lights: glows };
   const lights = winter
     ? Array.from({ length: 11 }, (_, index) => {
         const at = point((index + 1) / 12);
@@ -667,8 +778,21 @@ export function campTouches(tall, decorations = [], winter = false) {
       }).join('')
     : '';
   const string = `M${left} ${y(top)} Q${(left + right) / 2} ${y(sag)} ${right} ${y(top)}`;
-  const poles = [left, right].map((x) => `<path d="M${x} ${y(top) - 2} V${y(ground)}" stroke="${WOOD}" stroke-width="2.2" stroke-linecap="round"></path>`).join('');
-  return { things: `${poles}<path d="${string}" fill="none" stroke="#2c2a24" stroke-width="0.9"></path>${standing}`, lights };
+  // The poles: wooden stakes in the camp; slim steel posts in the camp of
+  // the future, drawn with a dark edge as the board's pictures are, so they
+  // stand out of its pale floor, each with a cyan light on its top.
+  const { color, width, edge, cap } = look.pole;
+  const post = (x, stroke, size) =>
+    `<path d="M${x} ${y(top) - 2} V${y(ground)}" stroke="${stroke}" stroke-width="${size}" stroke-linecap="round"></path>`;
+  const poles = [left, right]
+    .map(
+      (x) =>
+        `${edge ? post(x, edge, width + 1.4) : ''}${post(x, color, width)}${
+          cap ? `<rect x="${x - 1.6}" y="${y(top) - 4}" width="3.2" height="2.4" rx="0.6" fill="${cap}"></rect>` : ''
+        }`,
+    )
+    .join('');
+  return { things: `${poles}<path d="${string}" fill="none" stroke="${look.string}" stroke-width="0.9"></path>${standing}`, lights: lights + glows };
 }
 
 export const campArtIds = Object.keys(BUILDINGS);
@@ -726,15 +850,17 @@ export const mirrored = (buildingId, tier) => Boolean(MIRRORED[buildingId]?.incl
 
 // A building's look: its picture, standing on the bottom of the plot over its
 // soft shadow, or its vector stand-in. The picture's address is one of the fixed
-// ones in art.js. A mirrored look turns about the plot's middle.
-function look(buildingId, tier, grey = false, size = ART_SIZES[tier - 1]) {
-  const src = campArt(buildingId, tier);
+// ones in art.js. A mirrored look turns about the plot's middle; a look of
+// the whole camp (`style`, #292) is drawn as it stands.
+function look(buildingId, tier, grey = false, size = ART_SIZES[tier - 1], style = null) {
+  const src = campArt(buildingId, tier, style);
   if (!src) return (BUILDINGS[buildingId] ?? BUILDINGS.campfire)[tier - 1]();
   const width = 100 * size;
   const height = 78 * size;
   filters += 1;
   const id = `camp-blend-${filters}`;
-  const turn = mirrored(buildingId, tier) ? ' transform="matrix(-1 0 0 1 100 0)"' : '';
+  const styled = Boolean(style && src.includes(`/camp-${style}/`));
+  const turn = !styled && mirrored(buildingId, tier) ? ' transform="matrix(-1 0 0 1 100 0)"' : '';
   return `${blend(id, grey)}<filter id="${id}-shadow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.8"></feGaussianBlur></filter>
 <ellipse cx="50" cy="75" rx="${(width * 0.46).toFixed(1)}" ry="${(3.5 + 3 * size).toFixed(1)}" fill="#0b0f09" opacity="0.55" filter="url(#${id}-shadow)"></ellipse>
 <image href="${src}" x="${((100 - width) / 2).toFixed(1)}" y="${(78 - height).toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" preserveAspectRatio="xMidYMax meet"${turn} filter="url(#${id})"></image>`;
@@ -744,28 +870,32 @@ function look(buildingId, tier, grey = false, size = ART_SIZES[tier - 1]) {
 // grey picture of what will stand there, or either behind scaffolding. A
 // picture stands on its shadow; a vector drawing on the trodden earth. A
 // building with looks of its own (the Kwatery) names its look (`tier`).
-export function plotMarkup(buildingId, { level, building = false, tier: own }) {
+// `style`: the look of the whole camp worn (#292).
+export function plotMarkup(buildingId, { level, building = false, tier: own, style = null }) {
+  const styled = (style && STYLE_PLOTS[style]) || null;
+  const frame = building ? (styled?.scaffold ?? SCAFFOLD) : '';
   if (level <= 0) {
-    const faint = campArt(buildingId, 1) ? (building ? 0.7 : 0.5) : building ? 0.45 : 0.22;
-    return `${EMPTY_PLOT}<g opacity="${faint}">${look(buildingId, own ?? 1, true)}</g>${building ? SCAFFOLD : ''}`;
+    const faint = campArt(buildingId, 1, style) ? (building ? 0.7 : 0.5) : building ? 0.45 : 0.22;
+    return `${styled?.empty ?? EMPTY_PLOT}<g opacity="${faint}">${look(buildingId, own ?? 1, true, undefined, style)}</g>${frame}`;
   }
   const tier = own ?? buildingTier(level);
-  return `${campArt(buildingId, tier) ? '' : GROUND}${look(buildingId, tier)}${building ? SCAFFOLD : ''}`;
+  return `${campArt(buildingId, tier, style) ? '' : GROUND}${look(buildingId, tier, false, undefined, style)}${frame}`;
 }
 
 // `range` [from, to] shows only that part of the board's height, as the
 // Warownia's two parts side by side on a computer (FORTRESS_HALVES).
 // `winter`: the board under the winter camp's snow (Szczodre Gody).
-export const boardArt = (level = 1, tall = false, range = null, winter = false) =>
-  svgElement(range ? `0 ${range[0]} ${BOARD_WIDTH} ${range[1] - range[0]}` : `0 0 ${BOARD_WIDTH} ${boardHeight(tall)}`, 'camp-board-art', board(level, tall, winter));
+// `style`: the look of the whole camp worn (#292).
+export const boardArt = (level = 1, tall = false, range = null, winter = false, style = null) =>
+  svgElement(range ? `0 ${range[0]} ${BOARD_WIDTH} ${range[1] - range[0]}` : `0 0 ${BOARD_WIDTH} ${boardHeight(tall)}`, 'camp-board-art', board(level, tall, winter, style));
 
 // The camp's touches (campTouches: the decorations kept on and, in the
 // winter look, the lights) in layers of their own over the buildings of the
 // board or of its part (`range`): the poles and the decorations, which take
 // the light of the hour as the buildings do, and the lights, which keep
 // shining at night. Nothing where there is nothing to draw.
-export function campTouchesArt(tall, decorations = [], range = null, winter = false) {
-  const { things, lights } = campTouches(tall, decorations, winter);
+export function campTouchesArt(tall, decorations = [], range = null, winter = false, style = null) {
+  const { things, lights } = campTouches(tall, decorations, winter, style);
   if (!things) return null;
   const view = range ? `0 ${range[0]} ${BOARD_WIDTH} ${range[1] - range[0]}` : `0 0 ${BOARD_WIDTH} ${boardHeight(tall)}`;
   return [svgElement(view, 'camp-touches-art', things), lights ? svgElement(view, 'camp-touches-art camp-touches-lights', lights) : null];
@@ -786,4 +916,4 @@ export const plotArt = (buildingId, state) => svgElement('0 0 100 80', 'camp-plo
 
 // The Kamień węgielny Warowni on the board with the Osada, as big as a
 // building's middle look.
-export const cornerstoneArt = () => svgElement('0 0 100 80', 'camp-plot-art', look('cornerstone', 1, false, ART_SIZES[1]));
+export const cornerstoneArt = (style = null) => svgElement('0 0 100 80', 'camp-plot-art', look('cornerstone', 1, false, ART_SIZES[1], style));

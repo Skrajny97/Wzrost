@@ -481,6 +481,13 @@ export function publicContent() {
     winter: {
       texts: game.winter.texts,
       decorations: game.winter.decorations,
+      // The decorations' places and their categories in „Ozdoby Obozu”
+      // (#292, camp-decorations.js).
+      decorationSpots: game.winter.decorationSpots,
+      // Their places' names in a look of the whole camp worn, where it
+      // sets them elsewhere (#292, the camp of the future).
+      decorationSpotsByLook: game.winter.decorationSpotsByLook ?? {},
+      decorationCategories: game.winter.decorationCategories,
       snow: game.winter.snow ?? null,
       andrzejki: { texts: game.winter.andrzejki.texts, omens: game.winter.andrzejki.omens.map(({ id, name, kind }) => ({ id, name, kind })) },
       wigilia: { texts: game.winter.wigilia.texts, film: game.winter.wigilia.film, poster: game.winter.wigilia.poster, curtain: game.winter.wigilia.curtain },

@@ -7213,6 +7213,27 @@ a.camp-level-button {
 .camp-board--night .camp-fire-glow {
   background: radial-gradient(circle, rgb(255 176 72 / 0.75), rgb(255 120 40 / 0.3) 45%, transparent 72%);
 }
+/* The reactor in the place of the campfire in the camp of the future
+   (#292): a cyan glow at the core of each of its looks, without smoke. */
+.camp-board--style-future .camp-fire--1 {
+  --fire-y: 54%;
+}
+.camp-board--style-future .camp-fire--2 {
+  --fire-y: 46%;
+}
+.camp-board--style-future .camp-fire--3 {
+  --fire-y: 42%;
+}
+.camp-board--style-future .camp-fire-glow {
+  background: radial-gradient(circle, rgb(130 232 255 / 0.45), rgb(60 190 255 / 0.16) 45%, transparent 70%);
+}
+.camp-board--style-future.camp-board--dusk .camp-fire-glow,
+.camp-board--style-future.camp-board--night .camp-fire-glow {
+  background: radial-gradient(circle, rgb(130 232 255 / 0.7), rgb(60 190 255 / 0.28) 45%, transparent 72%);
+}
+.camp-board--style-future .camp-smoke {
+  display: none;
+}
 .camp-smoke {
   position: absolute;
   left: 47%;
@@ -7227,6 +7248,17 @@ a.camp-level-button {
 }
 .camp-smoke--late {
   animation-delay: 1.8s;
+}
+/* The glow of the lanterns and of the System's crystal (camp-art.js,
+   campTouches): from dusk to dawn, out of sight by day. */
+.camp-decor-glow {
+  display: none;
+}
+.camp-board--dusk .camp-decor-glow,
+.camp-board--night .camp-decor-glow,
+.camp-board--dawn .camp-decor-glow {
+  display: inline;
+  mix-blend-mode: screen;
 }
 @keyframes camp-flicker {
   0% {
@@ -7494,6 +7526,129 @@ a.camp-level-button {
     grid-template-columns: 56px minmax(0, 1fr) auto;
     grid-template-areas: 'art text switch';
   }
+}
+
+/* The panel's two tabs („Ozdoby”, „Wygląd Obozu”) and, over the
+   decorations, a chip for each category with how many (#292). A
+   decoration not owned yet has its price in the System's light and "Kup"
+   (or how many Punkty Systemu are missing) in place of the switch. */
+.camp-decor-tabs {
+  margin-top: 4px;
+}
+
+.camp-decor-body {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.camp-decor-spot {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.camp-decor-price {
+  margin-top: 2px;
+}
+
+.camp-decor-item--sale .camp-decor-art {
+  border-color: var(--system-line);
+}
+
+/* „Wygląd Obozu”: the camp's own look and the looks of the whole camp of
+   the Sklep Systemu, each with a picture of the camp in it, one under
+   another on a phone and side by side where there is room; the look worn
+   framed in the System's light. */
+.camp-style-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.camp-style {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: start;
+  /* Side by side the cards take the height of the tallest: the picture and
+     the words stay at the top of each card, so the names stand level. */
+  align-content: start;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.camp-style--worn {
+  border-color: var(--system-line);
+  box-shadow: 0 0 10px rgba(143, 227, 239, 0.25);
+}
+
+.camp-style-art {
+  width: 96px;
+  height: 144px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.camp-style-text {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.camp-style-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.camp-style-line {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.camp-style-action {
+  margin-top: 6px;
+}
+
+@media (min-width: 900px) {
+  .camp-style-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .camp-style {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .camp-style-text {
+    justify-items: center;
+  }
+
+  .camp-style-name {
+    justify-content: center;
+  }
+
+  .camp-style-art {
+    width: 128px;
+    height: 192px;
+  }
+
 }
 
 /* What a production building's store holds: a tap collects it. */
@@ -21393,15 +21548,10 @@ button.tcard-slot {
   border-top: 1px solid var(--system-line);
 }
 
-/* The seventh tab, Skórki, for a class with an outfit: across the row under
-   the six. */
-.shop-tabs > :nth-child(7) {
-  grid-column: 1 / -1;
-}
-
-/* With the Rozszerzenia (1635), eight tabs in three rows: Skórki and
-   Rozszerzenia the halves of the third; without Skórki, Rozszerzenia across
-   it, as the seventh above. */
+/* With the Rozszerzenia (1635) and the Obóz (#292), nine tabs in three
+   rows: Skórki, Obóz and Rozszerzenia the thirds of the third, as the rows
+   above; without Skórki, Obóz and Rozszerzenia its halves; a tab alone in
+   it, across it. */
 .shop-tabs {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
@@ -21410,8 +21560,12 @@ button.tcard-slot {
   grid-column: span 2;
 }
 
-.shop-tabs > :nth-child(7):not(:last-child),
-.shop-tabs > :nth-child(8) {
+.shop-tabs > :nth-child(7):last-child {
+  grid-column: 1 / -1;
+}
+
+.shop-tabs > :nth-child(7):nth-last-child(2),
+.shop-tabs > :nth-child(8):last-child {
   grid-column: span 3;
 }
 

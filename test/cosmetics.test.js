@@ -73,6 +73,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['winter-mage', 'outfit', 'Futro Mroźnego Maga', 800],
         ['winter-cleric', 'outfit', 'Szaty Gwiazdora', 800],
         ['winter-shadow', 'outfit', 'Płaszcz Zimowej Nocy', 800],
+        // The look of the whole camp (#292).
+        ['camp-style-future', 'campStyle', 'Obóz przyszłości', 2000],
       ],
     );
     // A name in its frame's colour: gold brighter than the names' own gold.
@@ -117,7 +119,7 @@ describe('the Sklep Systemu in the engine', () => {
   });
 
   test('the stored state holds only what the data has, owned once, worn only when owned and of its kind', () => {
-    assert.deepEqual(cosmeticsOf(null, content), { owned: [], frame: null, background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, form: null, nameFromFrame: false });
+    assert.deepEqual(cosmeticsOf(null, content), { owned: [], frame: null, background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, campStyle: null, form: null, nameFromFrame: false });
     assert.deepEqual(cosmeticsOf({}, content), cosmeticsOf(null, content));
     const stored = {
       owned: ['frame-gold', 'frame-gold', 'nope', 'bg-camp', 'constructor'],
@@ -126,7 +128,7 @@ describe('the Sklep Systemu in the engine', () => {
       mountSkin: 'bg-camp',
       nameFromFrame: 'tak',
     };
-    assert.deepEqual(cosmeticsOf(stored, content), { owned: ['frame-gold', 'bg-camp'], frame: 'frame-gold', background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, form: null, nameFromFrame: false });
+    assert.deepEqual(cosmeticsOf(stored, content), { owned: ['frame-gold', 'bg-camp'], frame: 'frame-gold', background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, campStyle: null, form: null, nameFromFrame: false });
     assert.deepEqual(cosmeticsOf({ owned: 'frame-gold', frame: 'frame-gold' }, content).owned, []);
   });
 
@@ -254,7 +256,7 @@ describe('the Sklep Systemu through the API', () => {
 
   test('a new character owns nothing and wears nothing', async () => {
     const { character } = (await as('kupiec', 'GET', '/api/character')).data;
-    assert.deepEqual(character.cosmetics, { owned: [], frame: null, background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, form: null, nameFromFrame: false });
+    assert.deepEqual(character.cosmetics, { owned: [], frame: null, background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, campStyle: null, form: null, nameFromFrame: false });
     assert.equal(character.nameColor, null);
     // The page has the cosmetics and the words of the shop.
     const { cosmetics } = (await call('GET', '/api/content')).data;

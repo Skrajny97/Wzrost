@@ -3384,6 +3384,37 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Ozdoby Obozu za Punkty Systemu i wygląd całego Obozu (#292, 1714–1738, 1762–1765, 12–13.12.2026, od 0.7.41)
+
+Autor, 12.12.2026: „Kolejną rzeczą do zrobienia będzie wygenerowanie większej ilości ozdób do Obozu […] Będą one tanie po 50-100 Punktów Systemu i działały będą tak jak wszystkie ozdoby do tej pory. Trzeba będzie tez utworzyc kategorie i wygodniejsze wybieranie i włączanie ozdób obozu, bo dorobimy coś takiego jak layout”, „te layouty tez beda do kupienia za Punkty Systemu” i „to ma być styl całego Obozu, nakładanie stylu na cały Obóz”.
+
+1. **Siedem ozdób na sprzedaż** (`data/winter.json`, `decorations` z ceną; obrazki `src/client/art/camp-decor`, 76 × 76, z PixelLab). Wersje według ocen ze strony ocen:
+    - Latarnie, 100 PS, kategoria Obozowe, przy drodze od Ogniska, po obu jej stronach (1714, wersja 1); o zmroku, nocą i o świcie świecą;
+    - Studnia, 75 PS, kategoria Obozowe, przy ścieżce do Kopalni (1715, wersja 1);
+    - Kwietnik, 50 PS, kategoria Natura, przy ścieżce do Magazynu (1717, wersja 2);
+    - Strach na wróble, 50 PS, kategoria Natura, przy płocie obok Stołu rozbiórki (1718, wersja 2);
+    - Ul, 50 PS, kategoria Natura, w tym samym miejscu co strach na wróble (1719, wersja 2);
+    - Kryształ Systemu, 100 PS, kategoria Magiczne, przy ścieżce do Kopalni (1721, wersja 2); nocą świeci;
+    - Światowid, 100 PS, kategoria Magiczne, na prawo od drogi, w Warowni wyżej, przy drodze (1722, wersja 2).
+2. **Odrzucone:** Beczki (1716) i Czarci krąg (1720), obie wersje. Nie ma ich w grze.
+3. **Jedno miejsce, jedna ozdoba.** Każda ozdoba ma swoje miejsce na planszy (`decorationSpots`), takie samo na każdym poziomie budynków, z Osadą i w Warowni. Kupiona albo włączona ozdoba wyłącza inne z tego miejsca. Kupuje się ją raz, na zawsze, a najpierw schodzą Punkty Systemu zdobyte w grze, potem kupione (`POST /api/camp/decorations/buy`).
+4. **Panel „Ozdoby Obozu”** (1724, przyjęty) ma dwie zakładki: „Ozdoby” z kategoriami (Zimowe, Natura, Obozowe, Magiczne, każda z liczbą ozdób) i przyciskiem „Kup” z pytaniem przed zakupem oraz „Wygląd Obozu” z wyglądami całego Obozu.
+5. **Wygląd całego Obozu.** Autor odrzucił „Obóz Systemu” narysowany kodem (1725) i ten sam pomysł z PixelLab (1726-1). Przyjął „Obóz przyszłości” z PixelLab (1726-2), z uwagami: „musisz zmienić rozmieszczenie ozdób w nim i w ogóle zmienić wygląd tych ozdób (dodać wariant futurystyczny także tych ozdób, a Layout obozu jednak 2000 PS)” i do pytania 1727: „Tylko Obóz przyszłości z PixelLab doprowadzić do dobrego stanu wraz z ozdobami w dwóch wariantach (i trzeba pamiętać ze wszystkie ozdoby od tej pory beda musial miec dwa warianty, lub wiecej jesli dojda nowe layouty)”. Stąd:
+    - „Obóz przyszłości” kosztuje 2000 PS (`data/cosmetics.json`, rodzaj `campStyle`), a „Obóz Systemu” nie wchodzi do gry;
+    - wygląd powstaje w PixelLab na każdy etap Obozu, każdy poziom budynków, z Osadą i w Warowni, a ozdoby mają w nim własne miejsca;
+    - każda ozdoba, także zimowe (podłaźniczka, snopek, sanie) i każda przyszła, ma wersję zwykłą i futurystyczną, a przy każdym nowym wyglądzie Obozu kolejną.
+6. **Do gry razem, na komendę autora.** Autor: „Nie wdrażaj ozdób i panel” i „Dopiero na moja komende wszystko razem wdrożysz jak już beda gotowe wszelkie wszystko i layout i dwie wersje ozdób”. Do tego czasu nic z tego nie trafiało ani do gry, ani na wersję testową. Autor dał komendę 13.12.2026, po przyjęciu 1762–1765: „zaakceptowane na stronie ocen... to chyba możesz wdrażać”. Wszystko weszło razem w 0.7.41, z wpisem „Co nowego?” po polsku i po angielsku.
+7. **Obóz przyszłości i ozdoby w jego wyglądzie** (1728–1738, ocenione 13.12.2026). Autor przyjął cały wygląd (1728, 2000 PS): obrazy z PixelLab dla każdego etapu Obozu, z Osadą i w Warowni (`src/client/art/board-future`, `board-tall-future`, `board-fortress-future`), i dla każdego budynku we wszystkich jego wyglądach (`src/client/art/camp-future`). Każda ozdoba ma też wygląd z przyszłości (`src/client/art/camp-decor-future`, 76 × 76) i w tym Obozie własne miejsce. Kupuje się ją raz: wygląd z przyszłości pojawia się sam, gdy Obóz przyszłości jest włączony. Wersje według ocen:
+    - wersja 1: latarnie (1729), kwietnik (1731), ul (1733), Światowid (1735), podłaźniczka (1736), snopek (1737) i sanie (1738);
+    - wersja 2: studnia (1730), strach na wróble (1732) i Kryształ Systemu (1734). Kryształ świeci o zmroku i nocą tak samo jak w wersji 1, bo jego środek jest w tym samym miejscu obrazka.
+    - Zimowy wygląd Obozu daje w Obozie przyszłości światełka na sznurze i zimowe ozdoby, ale bez śniegu, bo ten Obóz nie ma zimowych obrazów. Autor przyjął 1728 bez uwag, więc zimowej posadzki nie dorysowuję.
+    - Brakujący szczegół: przy włączonym Obozie przyszłości panel „Ozdoby Obozu” pokazuje ozdoby na sprzedaż z obrazkiem z przyszłości, więc pokazuje też ich opis z przyszłości (`descriptionByLook` w `data/winter.json`, po polsku i po angielsku), np. ul to „Biała kapsuła na nóżkach, z okienkami pełnymi miodu. Wokół niej latają pszczoły.”. Każda ozdoba na sprzedaż musi mieć opis w każdym wyglądzie całego Obozu (`tools/validate-data.mjs`).
+    - Miejsca studni i sań (autor 13.12.2026, ze strzałkami na zrzucie planszy: „trzeba zmienić miejsce tak jak zaznaczyłem”): w Obozie przyszłości nie stoją już przy południowym murze, tylko przy północnym, między budynkami górnego rzędu. Studnia stoi między Tartakiem a Kowadłem, a sanie między Kowadłem a Kamieniołomem. Kryształ Systemu ma to samo miejsce co studnia, a Światowid to samo co sanie, więc przenoszą się razem z nimi. Górny rząd jest taki sam na każdej planszy, więc w Warowni stoją w tych samych miejscach, a nie jak dotąd w pasie Osady. Przy południowym murze został sam kwietnik.
+8. **Wygląd Obozu w Sklepie Systemu.** Autor, 13.12.2026, przy komendzie wdrożenia: „oczywiście nowy wyglad obozu do kupienia w Sklepie Systemu?”. Sklep Systemu ma zakładkę „Obóz”, między Skórkami a Rozszerzeniami, z tymi samymi kartami co zakładka „Wygląd Obozu” w panelu „Ozdoby Obozu”: zwykły wygląd i „Obóz przyszłości” (`campStylesList` w `src/client/camp-decorations.js`). „Kup” pyta przed zakupem i od razu włącza kupiony wygląd, jak w panelu, a „Włącz” przy zwykłym wyglądzie przywraca zwykły Obóz.
+    - Zakładek jest teraz 9, w trzech rzędach po trzy. Postać bez Skórek ma ich 8, a „Obóz” i „Rozszerzenia” dzielą wtedy trzeci rząd na pół.
+    - Brakujący szczegół: w Sklepie są tylko wyglądy całego Obozu, a ozdoby za 50–100 PS kupuje się dalej w panelu, bo autor pytał tylko o wygląd.
+    - W „Jak to działa?” Sklepu doszło zdanie o wyglądzie Obozu (`data/cosmetics.json` i `data/en/cosmetics.json`).
+
 ## Nowe nazwy dwóch umiejętności (1761, 13.12.2026, od 0.7.40)
 
 Pytanie 1761: dwie umiejętności form nazywały się tak samo jak inne umiejętności. Autor: „1761 Niezachwiany okey, natomiast nie wiem czy Piorun kulisty już gdzieś nie występuje, chyba to nawet stwór jakiś, wymyśl może inną nazwę”.

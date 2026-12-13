@@ -198,6 +198,74 @@
           "from": {
             "type": "string",
             "minLength": 1
+          },
+          "spot": {
+            "description": "Miejsce w Obozie (decorationSpots), w którym stoi; w jednym miejscu stoi jedna ozdoba naraz.",
+            "type": "string",
+            "pattern": "^[a-z-]+$"
+          },
+          "category": {
+            "description": "Kategoria w „Ozdobach Obozu” (decorationCategories).",
+            "type": "string",
+            "pattern": "^[a-z-]+$"
+          },
+          "price": {
+            "description": "Cena w Punktach Systemu; bez ceny ozdoba nie jest w sprzedaży.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "descriptionByLook": {
+            "description": "Opis ozdoby w wyglądzie całego Obozu, który rysuje ją od nowa (#292): wygląd (look z cosmetics.json) i opis. Bez opisu w wyglądzie zostaje description.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "decorationSpots": {
+      "description": "Miejsca ozdób w Obozie: id i nazwa w „Ozdobach Obozu”. Położenie na planszy jest w src/client/camp-art.js (DECORATION_SPOTS).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "decorationSpotsByLook": {
+      "description": "Nazwy miejsc ozdób w wyglądzie całego Obozu, który stawia je gdzie indziej (#292): wygląd (look z cosmetics.json), a w nim id miejsca i nazwa. „<wygląd>-fortress” to nazwy, które w Warowni są inne. Bez nazwy w wyglądzie zostaje nazwa z decorationSpots.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "decorationCategories": {
+      "description": "Kategorie ozdób w „Ozdobach Obozu”, w kolejności przycisków.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -251,7 +319,26 @@
         "decorNone",
         "lookLabel",
         "lookHint",
-        "lookLocked"
+        "lookLocked",
+        "decorTab",
+        "styleTab",
+        "decorAll",
+        "decorSpot",
+        "decorBuy",
+        "decorShort",
+        "decorSure",
+        "decorSureText",
+        "decorBought",
+        "decorNotSold",
+        "decorOwned",
+        "decorPoints",
+        "stylePlain",
+        "stylePlainLine",
+        "styleWorn",
+        "styleWear",
+        "styleSure",
+        "styleSureText",
+        "styleBought"
       ],
       "properties": {
         "title": {
@@ -401,6 +488,63 @@
           "type": "string"
         },
         "lookLocked": {
+          "type": "string"
+        },
+        "decorTab": {
+          "type": "string"
+        },
+        "styleTab": {
+          "type": "string"
+        },
+        "decorAll": {
+          "type": "string"
+        },
+        "decorSpot": {
+          "type": "string"
+        },
+        "decorBuy": {
+          "type": "string"
+        },
+        "decorShort": {
+          "type": "string"
+        },
+        "decorSure": {
+          "type": "string"
+        },
+        "decorSureText": {
+          "type": "string"
+        },
+        "decorBought": {
+          "type": "string"
+        },
+        "decorNotSold": {
+          "type": "string"
+        },
+        "decorOwned": {
+          "type": "string"
+        },
+        "decorPoints": {
+          "type": "string"
+        },
+        "stylePlain": {
+          "type": "string"
+        },
+        "stylePlainLine": {
+          "type": "string"
+        },
+        "styleWorn": {
+          "type": "string"
+        },
+        "styleWear": {
+          "type": "string"
+        },
+        "styleSure": {
+          "type": "string"
+        },
+        "styleSureText": {
+          "type": "string"
+        },
+        "styleBought": {
           "type": "string"
         }
       }

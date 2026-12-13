@@ -7,6 +7,8 @@
 // day plays as a day of the calendar, so it can be tried before December.
 
 import {
+  campDecorationBlock,
+  campDecorationBought,
   campDecorationSwitched,
   campDecorations,
   professionOpen,
@@ -210,6 +212,10 @@ export function campLooksView(row, now) {
       // A decoration from outside the calendar (the Wigilia's sleigh) says where it came from.
       return { ...one, name: decoration.name, art: decoration.art, gender: decoration.gender, ...(decoration.from ? { from: decoration.from } : {}) };
     }),
+    // The look of the whole camp worn (#292; data/cosmetics.json, kind
+    // campStyle): its `look` for the board (camp-art.js), null for the
+    // camp's own.
+    campStyle: campStyleOf(row),
   };
 }
 
@@ -232,8 +238,43 @@ export async function switchCampDecoration(context) {
   if (typeof body.on !== 'boolean') throw new ApiError(400, 'invalid_switch', 'Wybierz: włączony albo wyłączony.');
   const stored = storedOf(player.row);
   if (!winterDecorationsOwned(stored, content()).includes(body.id)) throw new ApiError(404, 'no_decoration', words().decorNone);
-  const character = await saveStored(context, session, player.row, campDecorationSwitched(stored, body.id, body.on));
+  const character = await saveStored(context, session, player.row, campDecorationSwitched(stored, body.id, body.on, content()));
   return json({ character });
+}
+
+// The look of the whole camp the character wears (cosmetics.js, kind
+// campStyle): its `look` (the board's code in camp-art.js), or null.
+function campStyleOf(row) {
+  const { campStyle } = cosmeticsOf(JSON.parse(row.cosmetics ?? '{}'), content());
+  return campStyle ? (content().cosmeticsById[campStyle]?.look ?? null) : null;
+}
+
+// POST /api/camp/decorations/buy { id }: a decoration of the camp for its
+// Punkty Systemu (#292; the author, 12.12.2026: „Będą one tanie po 50-100
+// Punktów Systemu i działały będą tak jak wszystkie ozdoby do tej pory”),
+// owned for good and standing in its place at once, the others of its place
+// turned off. The points go only from the row as it was read, those won in
+// the game first (as the Sklep Systemu's, cosmetics.js): a second tap, or a
+// change in between, finds the version moved and changes nothing.
+export async function buyCampDecoration(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  const body = await readJson(context.request);
+  const stored = storedOf(row);
+  const block = campDecorationBlock(stored, body.id, row.system_points, content());
+  if (block) throw new ApiError(block.code === 'not_enough_points' || block.code === 'owned' ? 409 : 404, block.code, block.message);
+  const decoration = winter().decorations[body.id];
+  const db = context.env.DB;
+  const { meta } = await db
+    .prepare(
+      `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), winter = ?, version = version + 1
+       WHERE id = ? AND version = ? AND system_points >= ?`,
+    )
+    .bind(decoration.price, decoration.price, JSON.stringify(campDecorationBought(stored, body.id, content())), row.id, row.version, decoration.price)
+    .run();
+  if (meta.changes !== 1) throw characterChanged();
+  const character = characterView(await loadPlayer(db, session.userId), context.now);
+  return json({ bought: { id: body.id, name: decoration.name, price: decoration.price }, character });
 }
 
 // POST /api/winter/look { on }: „Zimowy wygląd” in the Ustawienia, for a

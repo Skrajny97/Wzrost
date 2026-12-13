@@ -588,6 +588,32 @@ export const SPRITES = {
     height: 729,
     ids: ['fortress'],
   },
+  // The same boards in the look of the camp of the future, the whole camp's
+  // look sold in the Sklep Systemu (#292, cosmetics camp-style-future; the
+  // author, 1726: „Obóz przyszłości jest okey”): the author's picture of the
+  // camp of the future emptied of its buildings by PixelLab, its steel walls
+  // at the camp's top level; at the lower levels PixelLab redrew only what
+  // lies around its floor, a low railing and then the open glade. With the
+  // Osada and in the Warownia the band below the Magazyn and the Kopalnia
+  // repeats, as the board grows taller (TALL_BAND, FORTRESS_BANDS in
+  // camp-art.js), its glowing branch running to the rows below. Its
+  // buildings stand on it from camp-future. A board without its picture
+  // keeps the camp's own.
+  'board-future': {
+    width: 320,
+    height: 480,
+    ids: ['camp-1', 'camp-2', 'camp-3'],
+  },
+  'board-tall-future': {
+    width: 320,
+    height: 563,
+    ids: ['camp-1', 'camp-2', 'camp-3'],
+  },
+  'board-fortress-future': {
+    width: 320,
+    height: 729,
+    ids: ['fortress'],
+  },
   // Each building cut to its outline, at most 128 × 96, and the Kamień
   // węgielny Warowni on the board with the Osada. The Warownia's buildings
   // after them (578, 585, 588); the Plac treningowy's looks 2 and 3 were
@@ -607,6 +633,23 @@ export const SPRITES = {
       'watchtower-1', 'watchtower-2', 'watchtower-3', 'system-altar-1', 'system-altar-2', 'system-altar-3',
       'greenhouse-1', 'greenhouse-2', 'greenhouse-3', 'shrine-1', 'shrine-2', 'shrine-3',
       'collector-spirit',
+    ],
+  },
+  // The camp's buildings in the look of the camp of the future (#292), as in
+  // `camp`: each building of the author's picture drawn alone by PixelLab,
+  // with its smaller and its grander looks.
+  'camp-future': {
+    width: 160,
+    height: 128,
+    fit: true,
+    ids: [
+      'sawmill-1', 'sawmill-2', 'sawmill-3', 'sawmill-4', 'quarry-1', 'quarry-2', 'quarry-3', 'quarry-4', 'mine-1', 'mine-2', 'mine-3', 'mine-4',
+      'midas-lake-1', 'midas-lake-2', 'midas-lake-3', 'midas-lake-4', 'campfire-1', 'campfire-2', 'campfire-3', 'loot-shed-1', 'loot-shed-2', 'loot-shed-3',
+      'scrap-bench-1', 'scrap-bench-2', 'scrap-bench-3', 'anvil-1', 'anvil-2', 'anvil-3', 'craft-table-1', 'craft-table-2', 'craft-table-3',
+      'quarters-1', 'quarters-2', 'quarters-3', 'cornerstone-1',
+      'training-yard-1', 'training-yard-2', 'training-yard-3', 'armory-1', 'armory-2', 'trophy-hall-1', 'trophy-hall-2', 'trophy-hall-3',
+      'watchtower-1', 'watchtower-2', 'watchtower-3', 'system-altar-1', 'system-altar-2', 'system-altar-3',
+      'greenhouse-1', 'greenhouse-2', 'greenhouse-3', 'shrine-1', 'shrine-2', 'shrine-3',
     ],
   },
   // The herbs of Zielarstwo, 32×32, filled in as they are approved.
@@ -895,7 +938,32 @@ export const SPRITES = {
   // (data/winter.json, 1044.3a B and 1044.3b D), 76×76, drawn in PixelLab.
   winter: {
     size: 76,
-    ids: ['podlaznniczka', 'snopek'],
+    ids: ['podlaznniczka', 'snopek', 'sanie'],
+  },
+  // The camp's decorations sold for Punkty Systemu (#292; data/winter.json,
+  // decorations with a price), 76×76, drawn in PixelLab, each alone.
+  'camp-decor': {
+    size: 76,
+    ids: ['decor-lantern', 'decor-well', 'decor-flowerbed', 'decor-scarecrow', 'decor-beehive', 'decor-system-crystal', 'decor-idol'],
+  },
+  // Every decoration of the camp again in the look of the camp of the
+  // future (#292; the author, 1727: „wszystkie ozdoby od tej pory beda
+  // musial miec dwa warianty, lub wiecej jesli dojda nowe layouty”), by the
+  // name of its picture, 76×76, drawn in PixelLab, each alone.
+  'camp-decor-future': {
+    size: 76,
+    ids: [
+      'podlaznniczka',
+      'snopek',
+      'sanie',
+      'decor-lantern',
+      'decor-well',
+      'decor-flowerbed',
+      'decor-scarecrow',
+      'decor-beehive',
+      'decor-system-crystal',
+      'decor-idol',
+    ],
   },
   // Andrzejki's eight omens, wax figurines, and the candle of its
   // achievement (andrzejki.js, 1082 C), 32×32, drawn in PixelLab.
@@ -1046,17 +1114,35 @@ export const landArt = (regionId) => (available.lands.has(regionId) ? `/art/land
 // The address of the camp board's ground and of a camp building's picture at
 // a look (1–3), or null while it has none.
 // `winter`: the board under snow of the winter camp, where it has one.
-export const boardGround = (tier, tall = false, winter = false) => {
+// `style`: the look of the whole camp the character wears (#292, e.g.
+// future), whose own board and buildings stand in place of the camp's,
+// snow or not, where it has them.
+export const boardGround = (tier, tall = false, winter = false, style = null) => {
   // The Warownia stands only on a camp at its top level, on the walls' board.
   const kind = tall === 'fortress' ? 'board-fortress' : tall ? 'board-tall' : 'board';
   const id = tall === 'fortress' ? 'fortress' : `camp-${tier}`;
+  if (style && available[`${kind}-${style}`]?.has(id)) return `/art/${kind}-${style}/${id}.png`;
   if (winter && available[`${kind}-winter`].has(id)) return `/art/${kind}-winter/${id}.png`;
   return available[kind].has(id) ? `/art/${kind}/${id}.png` : null;
 };
-export const campArt = (buildingId, tier) => (available.camp.has(`${buildingId}-${tier}`) ? `/art/camp/${buildingId}-${tier}.png` : null);
-// A decoration of the winter camp (data/winter.json, decorations), or null
-// without its picture.
-export const winterDecorationArt = (id) => (available.winter.has(id) ? `/art/winter/${id}.png` : null);
+export const campArt = (buildingId, tier, style = null) =>
+  style && available[`camp-${style}`]?.has(`${buildingId}-${tier}`)
+    ? `/art/camp-${style}/${buildingId}-${tier}.png`
+    : available.camp.has(`${buildingId}-${tier}`)
+      ? `/art/camp/${buildingId}-${tier}.png`
+      : null;
+// A decoration of the camp by its picture (data/winter.json, decorations,
+// art): one of the winter camp's or one sold for Punkty Systemu (#292), or
+// null without it. `style`: the look of the whole camp worn (#292), whose
+// own picture of the decoration stands in its place where it has one.
+export const decorationArt = (art, style = null) =>
+  style && available[`camp-decor-${style}`]?.has(art)
+    ? `/art/camp-decor-${style}/${art}.png`
+    : available.winter.has(art)
+      ? `/art/winter/${art}.png`
+      : available['camp-decor'].has(art)
+        ? `/art/camp-decor/${art}.png`
+        : null;
 // The Zbieracz Systemu's icon on the camp board, 32×32 (data/camp.json,
 // collector.art), or null while it has none.
 export const campIcon = (id) =>

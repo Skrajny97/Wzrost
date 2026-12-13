@@ -12,7 +12,7 @@ import { openEncyclopediaChest, readEncyclopedia } from './encyclopedia.js';
 import { decidePointsReset, takeEvolution, testClassLevel, testEvolutions, undoEvolution } from './evolutions.js';
 import { authorGiftCodes, createGiftCode, endGiftCode, moveGiftRewards, redeemGiftCode, returnGiftItems } from './gift-codes.js';
 import { getStreak, takeStreak } from './streak.js';
-import { buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
+import { buyCampDecoration, buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
 import { tellFortune } from './andrzejki.js';
 import { getWigilia, takeWigilia } from './wigilia.js';
 import { claimAchievement, claimAllAchievements, getAchievements, getAchievementsWaiting, wearTitle } from './achievements.js';
@@ -380,6 +380,7 @@ const routes = [
   ['POST', '/api/camp/collector', buyCollector],
   // „Ozdoby Obozu”: a decoration owned turned on or off (winter.js).
   ['POST', '/api/camp/decorations', switchCampDecoration],
+  ['POST', '/api/camp/decorations/buy', buyCampDecoration],
   ['POST', '/api/fortress/training', startTraining],
   ['POST', '/api/fortress/training/claim', claimTraining],
   ['POST', '/api/fortress/blessing', chooseBlessing],
