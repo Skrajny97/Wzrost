@@ -27,11 +27,13 @@ import {
   defenderFight,
   drawRivals,
   duelTempo,
+  fightOdds,
   fightsLeft,
   ratingChanges,
   ratingStakes,
   rerollsLeft,
   seasonFactor,
+  seriesRival,
   teamArenaContent,
   teamArenaReward,
   teamArenaRewardTiers,
@@ -350,28 +352,51 @@ export async function getTeamArena(context) {
 // and the companions who fight beside it (teamOf).
 const teamFighterOf = (player) => ({ ...fighterOf(player), companions: teamOf(player.row) });
 
+// The team of those offered (`record`'s) the next fight of „Walcz {count}
+// razy” goes to, as the duels' (seriesPick in pvp-arena.js, #322): each as
+// it is saved now, its chances counted in rivals.seriesSamples battles
+// without their logs, with seeds of the two characters, and what each
+// result with it brings the team rating; the one seriesRival picks, with
+// its character, or null with none left.
+async function seriesPick(db, player, record, week) {
+  const attacker = teamFighterOf(player);
+  const { seriesSamples } = rules().rivals;
+  const offered = await rivalsOf(db, player.row, record, week);
+  const loaded = await Promise.all(offered.map((rival) => loadCharacter(db, rival.id)));
+  const rivals = offered.flatMap((rival, index) => {
+    const character = loaded[index];
+    if (!character) return [];
+    const defender = teamFighterOf(character);
+    const odds = fightOdds((seed) => teamBattle({ attacker, defender, seed }, content(), { record: false }).result, seriesSamples, `team-arena-odds:${player.row.id}:${rival.id}`);
+    return [{ id: rival.id, level: rival.level, odds, stakes: ratingStakes(record.rating, rival.arena_rating, own()), character }];
+  });
+  return seriesRival(rivals);
+}
+
 // POST /api/settlement/arena/teams/fight { rivalId }: one of today's fights
-// with one of the teams offered, saved in one batch over the record as
-// read, as the duels' (arenaFight in pvp-arena.js): the battle and both
-// ratings' moves, the fight with its log for the defender, the day's
-// count, this week's table and new rivals around the new rating. Refused
-// while the character has no team. Gives the fight, with its log, and the
-// Arena drużynowa after it.
+// with one of the teams offered; { pick: 'best' } instead of a rivalId, a
+// fight after the first of „Walcz {count} razy”, with the team seriesPick
+// picks (#322). Saved in one batch over the record as read, as the duels'
+// (arenaFight in pvp-arena.js): the battle and both ratings' moves, the
+// fight with its log for the defender, the day's count, this week's table
+// and new rivals around the new rating. Refused while the character has no
+// team. Gives the fight, with its log, and the Arena drużynowa after it.
 export async function teamArenaFight(context) {
   const { player } = await requirePlayer(context);
   const { row } = player;
   requireTeamArena(row);
   const now = context.now;
   const body = await readJson(context.request);
-  const rivalId = Number(body.rivalId);
   const db = context.env.DB;
   await catchUp(db, now);
   const record = await recordOf(db, row, now);
   if (teamOf(row).length === 0) throw new ApiError(409, 'no_team', texts().noTeam);
   if (fightsLeft(record, now, own()) <= 0) throw new ApiError(409, 'used', texts().used);
-  if (!Number.isInteger(rivalId) || !JSON.parse(record.rivals).includes(rivalId)) throw new ApiError(409, 'gone', texts().gone);
   const week = weekNow(now);
-  const rival = await loadCharacter(db, rivalId);
+  const picked = body.pick === 'best' ? await seriesPick(db, player, record, week) : null;
+  const rivalId = picked ? picked.id : Number(body.rivalId);
+  if (!Number.isInteger(rivalId) || !JSON.parse(record.rivals).includes(rivalId)) throw new ApiError(409, 'gone', texts().gone);
+  const rival = picked ? picked.character : await loadCharacter(db, rivalId);
   const rivalRecord = await db.prepare('SELECT rating, week FROM team_arena_ratings WHERE character_id = ?').bind(rivalId).first();
   if (!rival || !fairRival({ ...rival.row, arena_week: rivalRecord?.week }, row, week)) throw new ApiError(409, 'gone', texts().gone);
 

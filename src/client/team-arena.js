@@ -27,7 +27,7 @@ import { h, icon } from './dom.js';
 import { dateTimeFormat, formatDecimal, formatNumber } from './format.js';
 import { chestContents } from './guild-trials.js';
 import { t } from './i18n.js';
-import { nameButton, nearestRival, rewardsCard, say, signed, statusCard, tableCard, timeLeft, weekLabel } from './pvp-arena.js';
+import { nameButton, rewardsCard, say, signed, statusCard, tableCard, timeLeft, weekLabel } from './pvp-arena.js';
 import { call, serverNow } from './state.js';
 import { afterSheet, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bust } from './screens/select.js';
@@ -355,20 +355,19 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
     );
   }
 
-  // „Walcz {count} razy”: the fights left today one after another, as so
-  // many taps on "Walcz" would, the first against `first`, the team whose
-  // card it is, each next against the team nearestRival picks of those
-  // offered after the fight before (#307), summed up in one sheet
-  // (bulk.js), as the duels'.
+  // „Walcz {count} razy”: the fights left today one after another, the
+  // first against `first`, the team whose card it is (#307), each next
+  // against the team the server picks of those offered after the fight
+  // before, the one a fight with brings the most points on average
+  // ({ pick: 'best' }, #322), summed up in one sheet (bulk.js), as the
+  // duels'.
   async function fightMany(first) {
     const { texts } = view;
-    const win = first.stakes.win;
     let current = view;
     let answer = null;
     const { done, error } = await repeated(view.fights.left, async (index) => {
-      const rival = current.fights.left > 0 ? (index === 0 ? first : nearestRival(current.rivals, win)) : null;
-      if (!rival) return null;
-      answer = await call('POST', `${BASE}/fight`, { rivalId: rival.id });
+      if (current.fights.left <= 0 || current.rivals.length === 0) return null;
+      answer = await call('POST', `${BASE}/fight`, index === 0 ? { rivalId: first.id } : { pick: 'best' });
       current = answer.arena;
       return answer.fight;
     });
@@ -399,14 +398,14 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
 
   // Under the rival teams while two fights or more are left today and the
   // character has a team, a line on how „Walcz {count} razy” picks them
-  // (#307).
+  // (#307, #322).
   function seriesNote() {
     const { fights } = view;
     if (fights.left < 2 || !ready()) return null;
     return h(
       'div',
       { class: 'pvp-arena-bulk' },
-      h('p', { class: 'muted pvp-arena-bulk-note', text: t('„Walcz {count} razy” przy drużynie: pierwsza walka z nią, a każda następna z drużyną za podobną liczbę punktów oceny.', { count: fights.left }) }),
+      h('p', { class: 'muted pvp-arena-bulk-note', text: t('„Walcz {count} razy” przy drużynie: pierwsza walka z nią, a każda następna z drużyną, z którą masz szansę zgarnąć najwięcej punktów oceny.', { count: fights.left }) }),
     );
   }
 

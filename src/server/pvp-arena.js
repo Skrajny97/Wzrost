@@ -45,12 +45,14 @@ import {
   drawRivals,
   duelSeason,
   duelTempo,
+  fightOdds,
   fightsLeft,
   leagueOfLevel,
   ratingChanges,
   ratingStakes,
   rerollsLeft,
   seasonFactor,
+  seriesRival,
   weekLeagues,
 } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
@@ -370,8 +372,31 @@ export async function getArena(context) {
 // (friend-duels.js).
 export const fighterOf = (player) => ({ character: engineCharacter(player.row), equipped: equippedItems(player), name: player.row.name });
 
+// The rival of those offered (`record`'s) the next fight of „Walcz
+// {count} razy” goes to (#322): each as it is saved now, its chances
+// counted in rivals.seriesSamples duels without their logs (fightOdds),
+// with seeds of the two characters, so the same gear gives the same
+// chances, and what each result with it brings the rating (ratingStakes);
+// the one seriesRival picks, with its character, or null with none left.
+async function seriesPick(db, player, record) {
+  const attacker = fighterOf(player);
+  const { seriesSamples } = rules().rivals;
+  const offered = await rivalsOf(db, player.row, record);
+  const loaded = await Promise.all(offered.map((rival) => loadCharacter(db, rival.id)));
+  const rivals = offered.flatMap((rival, index) => {
+    const character = loaded[index];
+    if (!character) return [];
+    const defender = fighterOf(character);
+    const odds = fightOdds((seed) => arenaDuel({ attacker, defender, seed }, content(), { record: false }).result, seriesSamples, `arena-odds:${player.row.id}:${rival.id}`);
+    return [{ id: rival.id, level: rival.level, odds, stakes: ratingStakes(record.rating, rival.arena_rating, content()), character }];
+  });
+  return seriesRival(rivals);
+}
+
 // POST /api/settlement/arena/fight { rivalId }: one of today's fights with
-// one of the rivals offered. The duel and both ratings' moves (the
+// one of the rivals offered; { pick: 'best' } instead of a rivalId, a fight
+// after the first of „Walcz {count} razy”, with the rival seriesPick picks
+// (#322). The duel and both ratings' moves (the
 // attacker's by rating.attackK, the defender's by rating.defenceK), the
 // fight written down with its log for the defender's notice and playback,
 // the day's count, this week's table and new rivals around the new rating
@@ -389,13 +414,14 @@ export async function arenaFight(context) {
   requireArena(row);
   const now = context.now;
   const body = await readJson(context.request);
-  const rivalId = Number(body.rivalId);
   const db = context.env.DB;
   await catchUp(db, now);
   const record = await recordOf(db, row, now);
   if (fightsLeft(record, now, content()) <= 0) throw new ApiError(409, 'used', texts().used);
+  const picked = body.pick === 'best' ? await seriesPick(db, player, record) : null;
+  const rivalId = picked ? picked.id : Number(body.rivalId);
   if (!Number.isInteger(rivalId) || !JSON.parse(record.rivals).includes(rivalId)) throw new ApiError(409, 'gone', texts().gone);
-  const rival = await loadCharacter(db, rivalId);
+  const rival = picked ? picked.character : await loadCharacter(db, rivalId);
   if (!rival || !fairRival(rival.row, row)) throw new ApiError(409, 'gone', texts().gone);
   const rivalRecord = await db.prepare('SELECT rating FROM arena_ratings WHERE character_id = ?').bind(rivalId).first();
 

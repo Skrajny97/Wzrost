@@ -2256,6 +2256,10 @@
     "0.7.46": {
       "title": "Version 0.7.46",
       "body": "- In the Gem Workshop, as in the Workshop, you can make jewellery below the character's level, for example for weaker characters. Untick “Craft jewellery at the character's highest available level” and pick the level with the slider. Lower jewellery takes less ore."
+    },
+    "0.7.47": {
+      "title": "Version 0.7.47",
+      "body": "- Arena: with “Fight N times”, every fight after the first now goes to the rival you stand to win the most rating points from. The game checks your chances against each rival on the list and weighs what a win would bring against what a loss would take. The fights themselves go as usual. The same goes for the Team Arena."
     }
   }
 }
