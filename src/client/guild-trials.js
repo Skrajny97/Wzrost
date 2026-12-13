@@ -50,7 +50,7 @@ export function chestContents(chest, label) {
     { class: 'guild-chest', 'aria-label': label },
     chest.gold > 0 && h('li', { title: t('Złoto') }, goldArt(16), h('span', { text: formatNumber(chest.gold) })),
     chest.timePoints > 0 && h('li', { title: t('Punkty Czasu') }, timePointsArt(16), h('span', { text: formatNumber(chest.timePoints) })),
-    chest.materials.map((material) => h('li', { title: material.name }, materialIcon(material.materialId, 16), h('span', { text: `${material.name} ×${formatNumber(material.count)}` }))),
+    chest.materials.map((material) => h('li', { title: material.name }, materialIcon(material, 16), h('span', { text: `${material.name} ×${formatNumber(material.count)}` }))),
     (chest.goods ?? []).map((good) => h('li', { title: good.name }, rewardGoodArt(good, 16), h('span', { text: rewardGoodLabel(good) }))),
     chest.systemPoints > 0 &&
       h('li', { title: t('Punkty Systemu') }, icon(SYSTEM_POINTS_ICON, { size: 16, className: 'guild-chest-system' }), h('span', { text: formatNumber(chest.systemPoints) })),

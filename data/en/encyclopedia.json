@@ -143,17 +143,11 @@
     "herbEvent": [
       "An event on an exploration sometimes gives it too."
     ],
-    "materialDrop": [
-      "Left by: {monster} ({areas})."
+    "materialSource": [
+      "Beaten creatures leave it: the rarer the creature and the higher its level, the rarer the material."
     ],
-    "materialGrades": [
-      "Grades obtained: {grades}."
-    ],
-    "trophyNeeds": [
-      "Trophy: {grades}. Gives +{percent}% damage against this creature."
-    ],
-    "trophyWon": [
-      "Trophy won: +{percent}% damage against {monster}."
+    "materialTannery": [
+      "Tannery in the Settlement: Wszebor sells it from standing {standing} with him."
     ],
     "partTable": [
       "Disassembly Table: from materials and items of the same rarity."

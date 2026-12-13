@@ -17,7 +17,7 @@ import { checkGuildTodo } from './chat-news.js';
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
-import { language, t } from './i18n.js';
+import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
 import { call, state } from './state.js';
@@ -29,7 +29,7 @@ const rarityOf = (id) => state.content.rarities.find((rarity) => rarity.id === i
 
 // The picture of goods: a material's, a herb's, a potion's or a mineral's.
 function goodsArt(goods, size = 24) {
-  if (goods.kind === 'material') return materialIcon(goods.materialId, size);
+  if (goods.kind === 'material') return materialIcon(goods, size);
   if (goods.kind === 'herb') return herbSprite(goods.key) ?? icon('leaf', { size });
   if (goods.kind === 'mineral') return mineralSprite(goods.key) ?? icon('ore', { size });
   // A scroll (1061).
@@ -52,13 +52,12 @@ function goodsLine(goods, extra = null) {
   );
 }
 
-// A material at a rarity, as the server names it: "Skóra wilka", "Rzadka
-// skóra wilka"; in English with the name's capitals, "Rare Wolf Pelt"
-// (materialView and nameInText in the engine).
+// A material at a rarity, as the server names it: "Materiał rzadki", in
+// English "Rare Material" (#295: the universal material's name in each
+// rarity; materialView in the engine).
 function materialAt(material, rarityId) {
-  const name = language() === 'en' ? material.name : material.name.toLowerCase();
-  const label = rarityId === material.rarity ? name : `${rarityOf(rarityId).forms[material.gender]} ${name}`;
-  return { kind: 'material', key: `${material.id}:${rarityId}`, name: label.charAt(0).toUpperCase() + label.slice(1), rarity: rarityId, materialId: material.id };
+  const name = material.names?.[rarityId] ?? material.name;
+  return { kind: 'material', key: `${material.id}:${rarityId}`, name: name.charAt(0).toUpperCase() + name.slice(1), rarity: rarityId, materialId: material.id };
 }
 
 // How many pieces of the goods the character holds.
@@ -72,21 +71,13 @@ function held(goods) {
   return character.crafting?.materials.find((one) => one.key === goods.key)?.count ?? 0;
 }
 
-// The goods to ask for: those named (`key`), or the materials of a rarity
-// the character knows of any rarity, raised to it where a material can be
-// found that rare (a material is never under its creature's rarity), with
-// `ordinary` no elite's or champion's trophy (an order for any materials
-// takes none), the most held first; or all the goods it knows (`known`,
-// from the server).
-function choices(known, { kind, key, name, rarity, ordinary = false }) {
+// The goods to ask for: those named (`key`), or the material of a rarity
+// (#295: one in each rarity); or all the goods the character knows
+// (`known`, from the server).
+function choices(known, { kind, key, name, rarity }) {
   if (key) return [known.find((goods) => goods.kind === kind && goods.key === key) ?? { kind, key, name, ...(kind === 'material' && materialFields(key)) }];
   if (!rarity) return known;
-  const order = (id) => state.content.rarities.findIndex((one) => one.id === id);
-  const ids = new Set(known.filter((goods) => goods.kind === 'material').map((goods) => goods.materialId));
-  return state.content.materials
-    .filter((material) => ids.has(material.id) && order(material.rarity) <= order(rarity) && !(ordinary && material.trophy))
-    .map((material) => materialAt(material, rarity))
-    .sort((a, b) => held(b) - held(a) || a.name.localeCompare(b.name, 'pl'));
+  return state.content.materials.map((material) => materialAt(material, rarity));
 }
 
 // A material's fields from its stack key, for goods the server did not list.
@@ -98,7 +89,7 @@ function materialFields(key) {
 
 // "Poproś gildię" where pieces are missing, for a character in a guild
 // (null outside one): `kind` and `key` (with its `name`) of the goods, or a
-// material's `rarity` (with `ordinary`, no trophy); `missing` pieces, or
+// material's `rarity`; `missing` pieces, or
 // `need` of one stack (then the count starts at what the picked stack
 // lacks).
 export function askGuildButton(ask) {
@@ -158,7 +149,7 @@ function fillAskSheet(body, view, ask, onAsked) {
   // prośbach Gildii musi być interfejsem w grze"): each with its picture,
   // its name and how many the character holds; the picked one marked. A
   // list of all the goods known is sorted in tabs by kind (the author:
-  // "segregowana lista, z zakładkami"), the materials under their rarities;
+  // "segregowana lista, z zakładkami"), the materials by rarity;
   // a tab opened picks its first goods, so the one asked for is in sight.
   const kinds = mixed ? KINDS.filter((kind) => list.some((one) => one.kind === kind)) : [];
   let tab = picked.kind;
@@ -178,15 +169,6 @@ function fillAskSheet(body, view, ask, onAsked) {
       goodsLine(one),
       h('span', { class: 'guild-ask-have', text: filled(texts.have, { have: formatNumber(held(one)) }) }),
     );
-  // The materials of a tab under their rarities' headings, each heading in
-  // its rarity's colour ("Pospolite", "Rzadkie"…).
-  const byRarity = (some) =>
-    state.content.rarities.map((rarity) => {
-      const these = some.filter((one) => one.rarity === rarity.id);
-      if (these.length === 0) return null;
-      const heading = rarity.forms.pl.charAt(0).toUpperCase() + rarity.forms.pl.slice(1);
-      return [h('p', { class: 'guild-ask-group', vars: { '--rarity': rarity.color }, text: heading }), these.map(choice)];
-    });
   const tabs = () =>
     kinds.length > 1 &&
     h(
@@ -221,7 +203,7 @@ function fillAskSheet(body, view, ask, onAsked) {
     fill(
       goods,
       tabs(),
-      h('div', { class: 'guild-ask-picker', role: 'group', 'aria-label': mixed ? texts.kindGroups[tab] : texts.goods }, mixed && tab === 'material' ? byRarity(some) : some.map(choice)),
+      h('div', { class: 'guild-ask-picker', role: 'group', 'aria-label': mixed ? texts.kindGroups[tab] : texts.goods }, some.map(choice)),
     );
   };
   showGoods();

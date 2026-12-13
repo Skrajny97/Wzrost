@@ -297,7 +297,8 @@ export async function enterLabyrinth(context) {
   const companions = teamOf(player, state);
   const type = map.rows[target.row][target.room].type;
   const foes = foesOf(state, target.row, target.room, type) ?? [];
-  // The Encyklopedia's trophies for the creatures of the room.
+  // The Sala trofeów's bonuses for the creatures of the room (up to #295
+  // with the Encyklopedia's trophies).
   const trophies = foes.length > 0 ? trophiesFor(player, now, foes.map((foe) => foe.monsterId)) : {};
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const week = weekFor(row, now);

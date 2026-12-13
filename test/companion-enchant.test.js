@@ -134,12 +134,12 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
   const explore = () => call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 30 } });
 
   test("Zaklęcie afiksu on a companion's sword: the affix drawn anew in the Osada's record, paid from the character's gold and materials, and its numbers count it", async () => {
-    await stock({ materials: { 'wolf-pelt:common': 10 } });
+    await stock({ materials: { 'material:common': 10 } });
     const before = await hired();
     const listed = (await settlement()).reforge.items.find((item) => item.id === ID('weapon'));
     const cost = reforgeCost(sword(), 0, content);
     assert.deepEqual([listed.companion, listed.slot, listed.equipped, listed.gold], [{ id: COMPANION, name: 'Dobrogost' }, 'weapon', false, cost.gold]);
-    assert.deepEqual(listed.materials.takes.map((one) => [one.key, one.count]), [['wolf-pelt:common', cost.materials.count]]);
+    assert.deepEqual(listed.materials.takes.map((one) => [one.key, one.count]), [['material:common', cost.materials.count]]);
 
     const done = await post('reforge', on('weapon', { affix: 0 }));
     assert.equal(done.status, 200, JSON.stringify(done.data));
@@ -152,7 +152,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.deepEqual(after.affixes.slice(1), plain(sword().affixes.slice(1)));
     const character = await row();
     assert.equal(character.gold, GOLD - cost.gold);
-    assert.deepEqual(JSON.parse(character.materials), { 'wolf-pelt:common': 10 - cost.materials.count });
+    assert.deepEqual(JSON.parse(character.materials), { 'material:common': 10 - cost.materials.count });
     assert.equal(JSON.parse(character.settlement).relations.enchantress, content.settlement.reforge.relationGain);
     // The other items stay as they were.
     assert.deepEqual(await worn('chest'), plain(mail()));
@@ -166,7 +166,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
   });
 
   test("refused for a companion the character does not have or a slot it wears nothing in, and while the companion is away on an exploration; one who stayed in the Kwatery is served", async () => {
-    await stock({ materials: { 'wolf-pelt:common': 10, 'wolf-pelt:rare': 10, 'wisp-spark:rare': 6 }, parts: { amber: 20 }, relations: { enchantress: points('trusted') } });
+    await stock({ materials: { 'material:common': 10, 'material:rare': 16 }, parts: { amber: 20 }, relations: { enchantress: points('trusted') } });
     const services = [
       ['reforge', { affix: 0 }],
       ['imbue', { element: 'fire' }],
@@ -194,7 +194,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
       assert.equal(await refused(path, on(slot, more), 409, 'busy'), 'Postać jest na wyprawie. Poczekaj na jej koniec.');
     }
     const character = await row();
-    assert.deepEqual([character.gold, JSON.parse(character.materials), JSON.parse(character.parts)], [GOLD, { 'wolf-pelt:common': 10, 'wolf-pelt:rare': 10, 'wisp-spark:rare': 6 }, { amber: 20 }]);
+    assert.deepEqual([character.gold, JSON.parse(character.materials), JSON.parse(character.parts)], [GOLD, { 'material:common': 10, 'material:rare': 16 }, { amber: 20 }]);
     assert.deepEqual((await stored()).companions[0].gear, plain(dobrogost().gear));
 
     // One who stays in the Kwatery is served while the character explores.
@@ -210,7 +210,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
   });
 
   test("closer to the Zaklinaczka, a choice of three waits on the companion's item, nothing else is reforged meanwhile, and the choice writes the affix into it", async () => {
-    await stock({ materials: { 'wolf-pelt:common': 10 }, relations: { enchantress: points('trusted') } });
+    await stock({ materials: { 'material:common': 10 }, relations: { enchantress: points('trusted') } });
     const done = await post('reforge', on('weapon', { affix: 0 }));
     assert.equal(done.status, 200, JSON.stringify(done.data));
     const { pending } = done.data;
@@ -229,7 +229,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal((await post('reforge', on('chest', { affix: 0 }))).data.error.code, 'choose_first');
     const own = await inBag(sword());
     assert.equal((await post('reforge', { itemId: own, affix: 0 })).data.error.code, 'choose_first');
-    await stock({ materials: { 'wolf-pelt:common': 10, 'wolf-pelt:rare': 10, 'wisp-spark:rare': 3 }, relations: { enchantress: points('trusted') + 5 } });
+    await stock({ materials: { 'material:common': 10, 'material:rare': 13 }, relations: { enchantress: points('trusted') + 5 } });
     assert.equal((await post('forge/raise', on('weapon'))).data.error.code, 'choose_first');
     // An element meanwhile leaves the choice waiting, as on the character's
     // own items.
@@ -252,7 +252,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
   });
 
   test('the choice is dropped when the companion is dismissed or wears another item there', async () => {
-    await stock({ materials: { 'wolf-pelt:common': 20 }, relations: { enchantress: points('trusted') } });
+    await stock({ materials: { 'material:common': 20 }, relations: { enchantress: points('trusted') } });
     assert.ok((await post('reforge', on('weapon', { affix: 0 }))).data.pending);
     assert.equal((await post('dismiss', { companionId: COMPANION })).status, 200);
     assert.equal((await settlement()).reforge.pending, null);
@@ -277,7 +277,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
 
   test("Zaklęcie żywiołu on a companion's mail and sword: the element in the Osada's record, the material or the parts paid, and its fights take it along", async () => {
     const [epic] = content.settlement.imbue.parts;
-    await stock({ materials: { 'wisp-spark:rare': 4 }, parts: { [epic.part]: epic.count + 1 } });
+    await stock({ materials: { 'material:rare': 4 }, parts: { [epic.part]: epic.count + 1 } });
     const before = await hired();
     const listed = (await settlement()).imbue.items.filter((item) => item.companion);
     assert.deepEqual(
@@ -294,7 +294,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.deepEqual((await worn('chest')).imbue, plain(imbueEffect(mail(), 'fire', content)));
     let character = await row();
     assert.equal(character.gold, GOLD - cost.gold);
-    assert.deepEqual(JSON.parse(character.materials), { 'wisp-spark:rare': 1 });
+    assert.deepEqual(JSON.parse(character.materials), { 'material:rare': 1 });
     assert.equal(JSON.parse(character.settlement).relations.enchantress, content.settlement.imbue.relationGain);
     const now = await hired();
     assert.ok(now.stats.magicRating > before.stats.magicRating, `${before.stats.magicRating} → ${now.stats.magicRating}`);
@@ -355,7 +355,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
   });
 
   test("the Kuźnia raises a companion's rare sword to unikalny once, for the character's gold and materials, with the relation and the reputation", async () => {
-    await stock({ materials: { 'wolf-pelt:rare': 7 } });
+    await stock({ materials: { 'material:rare': 7 } });
     const before = await hired();
     const offer = raiseOffer(sword(), 0, 0, content);
     const shown = (await settlement()).forge.items.find((item) => item.id === ID('weapon'));
@@ -368,14 +368,14 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.deepEqual([after.rarity, after.raised, after.affixes.length, after.lastRoll.length], ['unique', true, sword().affixes.length + 1, 32]);
     const character = await row();
     assert.equal(character.gold, GOLD - offer.gold);
-    assert.deepEqual(JSON.parse(character.materials), { 'wolf-pelt:rare': 2 });
+    assert.deepEqual(JSON.parse(character.materials), { 'material:rare': 2 });
     const osada = JSON.parse(character.settlement);
     assert.deepEqual([osada.relations.smith, osada.reputation.smiths], [raised.data.raised.points, raised.data.raised.points]);
     const now = await hired();
     assert.notDeepEqual(now.stats, before.stats);
     assert.deepEqual(now.stats, await counted());
     // Once per item.
-    await stock({ materials: { 'wolf-pelt:unique': 10 } });
+    await stock({ materials: { 'material:unique': 10 } });
     assert.equal((await post('forge/raise', on('weapon'))).data.error.code, 'raised');
   });
 
@@ -409,10 +409,10 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
   // Two taps at once: the handler called straight, the other tap's request
   // let in just before its save.
   for (const [name, handler, path, body, materials] of [
-    ['reforge', reforgeAtEnchantress, '/api/settlement/reforge', on('weapon', { affix: 0 }), { 'wolf-pelt:common': 10 }],
-    ['imbue', imbueAtEnchantress, '/api/settlement/imbue', on('chest', { element: 'fire' }), { 'wisp-spark:rare': 6 }],
+    ['reforge', reforgeAtEnchantress, '/api/settlement/reforge', on('weapon', { affix: 0 }), { 'material:common': 10 }],
+    ['imbue', imbueAtEnchantress, '/api/settlement/imbue', on('chest', { element: 'fire' }), { 'material:rare': 6 }],
     ['stars', ascendAtEnchantress, '/api/settlement/stars', on('ring', { stars: 0 }), {}],
-    ['forge/raise', raiseAtForge, '/api/settlement/forge/raise', on('weapon'), { 'wolf-pelt:rare': 10 }],
+    ['forge/raise', raiseAtForge, '/api/settlement/forge/raise', on('weapon'), { 'material:rare': 10 }],
   ]) {
     test(`two taps at once at ${name} make and pay one`, async () => {
       // Stars from Zaufany; the others with nothing to choose.
@@ -430,15 +430,15 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
         'forge/raise': () => raiseOffer(sword(), 0, 0, content).gold,
       }[name]();
       assert.equal(character.gold, GOLD - price);
-      if (name === 'reforge') assert.deepEqual([item.reforged, JSON.parse(character.materials)], [1, { 'wolf-pelt:common': 7 }]);
-      if (name === 'imbue') assert.deepEqual([item.imbue.element, JSON.parse(character.materials)], ['fire', { 'wisp-spark:rare': 3 }]);
+      if (name === 'reforge') assert.deepEqual([item.reforged, JSON.parse(character.materials)], [1, { 'material:common': 7 }]);
+      if (name === 'imbue') assert.deepEqual([item.imbue.element, JSON.parse(character.materials)], ['fire', { 'material:rare': 3 }]);
       if (name === 'stars') assert.deepEqual([item.stars <= 1, JSON.parse(character.parts)], [true, { amber: 17 }]);
-      if (name === 'forge/raise') assert.deepEqual([item.rarity, JSON.parse(character.materials)], ['unique', { 'wolf-pelt:rare': 5 }]);
+      if (name === 'forge/raise') assert.deepEqual([item.rarity, JSON.parse(character.materials)], ['unique', { 'material:rare': 5 }]);
     });
   }
 
   test("a gem being set in the companion's sword still goes into it after the Zaklinaczka reforged it meanwhile", async () => {
-    await stock({ materials: { 'wolf-pelt:common': 10 } });
+    await stock({ materials: { 'material:common': 10 } });
     const database = await db();
     await database.prepare(`UPDATE characters SET minerals = '{"quartz":2}', professions = '{"jewelcrafting":{"level":5,"xp":0}}'`).run();
     const started = await call('POST', '/api/professions/jewel', { cookie, body: { set: true, companionId: COMPANION, slot: 'weapon', gem: 'quartz' } });

@@ -116,7 +116,7 @@ export function yieldBox() {
               h(
                 'span',
                 { class: 'hunt-yield-material', title: material.label, 'aria-label': material.label, vars: { '--rarity': material.color } },
-                materialIcon(material.materialId, 32),
+                materialIcon(material, 32),
                 h('span', { text: material.rarityName }),
               ),
             ),

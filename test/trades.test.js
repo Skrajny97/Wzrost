@@ -161,23 +161,45 @@ describe('Wymiana', () => {
   test('materials go in a trade too, of any grade, and take no places in the bag', async () => {
     const stock = (name, materials) => db().then((database) => database.prepare('UPDATE characters SET materials = ? WHERE name = ?').bind(JSON.stringify(materials), name).run());
     const materials = async (name) => JSON.parse((await (await db()).prepare('SELECT materials FROM characters WHERE name = ?').bind(name).first()).materials);
-    await stock('Ala', { 'wolf-pelt:rare': 4, 'fox-pelt:common': 2 });
-    await stock('Ola', { 'wolf-pelt:rare': 1 });
+    await stock('Ala', { 'material:rare': 4, 'material:common': 2 });
+    await stock('Ola', { 'material:rare': 1 });
     const id = await opened();
-    assert.equal((await trade(players.ala, 'offer', { id, offer: { materials: { 'wolf-pelt:rare': 5 } } })).data.error.code, 'not_enough');
+    assert.equal((await trade(players.ala, 'offer', { id, offer: { materials: { 'material:rare': 5 } } })).data.error.code, 'not_enough');
     assert.equal((await trade(players.ala, 'offer', { id, offer: { materials: { 'constructor:common': 1 } } })).data.error.code, 'invalid_offer');
     assert.equal((await trade(players.ala, 'offer', { id, offer: { materials: { 'wolf-pelt': 1 } } })).data.error.code, 'invalid_offer');
-    await trade(players.ala, 'offer', { id, offer: { materials: { 'wolf-pelt:rare': 4 } } });
+    // A creature's own material, as before #295, is no more.
+    assert.equal((await trade(players.ala, 'offer', { id, offer: { materials: { 'wolf-pelt:rare': 1 } } })).data.error.code, 'invalid_offer');
+    await trade(players.ala, 'offer', { id, offer: { materials: { 'material:rare': 4 } } });
     const offered = await trade(players.ola, 'offer', { id, offer: { gold: 30 } });
     const [stack] = offered.data.trade.theirs.materials;
-    assert.deepEqual([stack.id, stack.materialId, stack.rarity, stack.count], ['wolf-pelt:rare', 'wolf-pelt', 'rare', 4]);
-    assert.match(stack.label, /^rzadk/);
+    assert.deepEqual([stack.id, stack.materialId, stack.rarity, stack.count], ['material:rare', content.materials[0].id, 'rare', 4]);
+    assert.equal(stack.label, 'materiał rzadki');
     const locked = await trade(players.ola, 'confirm', { id, version: offered.data.trade.version });
     const done = await trade(players.ala, 'confirm', { id, version: locked.data.trade.version });
     assert.equal(done.data.trade.state, 'done', JSON.stringify(done.data));
-    assert.deepEqual(await materials('Ala'), { 'fox-pelt:common': 2 });
-    assert.deepEqual(await materials('Ola'), { 'wolf-pelt:rare': 5 });
+    assert.deepEqual(await materials('Ala'), { 'material:common': 2 });
+    assert.deepEqual(await materials('Ola'), { 'material:rare': 5 });
     assert.deepEqual([(await row('Ala')).gold, (await row('Ola')).gold], [530, 470]);
+  });
+
+  // An offer kept from before #295 (the author, 12.12.2026: one material
+  // per rarity) names its creatures' own materials: it is read as the
+  // universal material of each rarity, which the characters hold since
+  // (offerOf in src/server/trades.js).
+  test('an offer kept with the materials of before #295 shows and moves the universal material of their rarities', async () => {
+    await (await db()).prepare('UPDATE characters SET materials = ? WHERE name = ?').bind(JSON.stringify({ 'material:rare': 5 }), 'Ala').run();
+    const id = await opened();
+    await trade(players.ala, 'offer', { id, offer: { materials: { 'material:rare': 5 } } });
+    // As the old version wrote it in the seconds of the deploy.
+    const kept = JSON.parse((await (await db()).prepare('SELECT from_offer FROM trades WHERE id = ?').bind(id).first()).from_offer);
+    await (await db()).prepare('UPDATE trades SET from_offer = ? WHERE id = ?').bind(JSON.stringify({ ...kept, materials: { 'wolf-pelt:rare': 3, 'fox-pelt:rare': 2 } }), id).run();
+    assert.deepEqual((await current(players.ola)).theirs.materials.map((stack) => [stack.id, stack.count]), [['material:rare', 5]]);
+    const offered = await trade(players.ola, 'offer', { id, offer: { gold: 10 } });
+    const locked = await trade(players.ola, 'confirm', { id, version: offered.data.trade.version });
+    const done = await trade(players.ala, 'confirm', { id, version: locked.data.trade.version });
+    assert.equal(done.data.trade.state, 'done', JSON.stringify(done.data));
+    const materials = async (name) => JSON.parse((await (await db()).prepare('SELECT materials FROM characters WHERE name = ?').bind(name).first()).materials);
+    assert.deepEqual([await materials('Ala'), await materials('Ola')], [{}, { 'material:rare': 5 }]);
   });
 
   // The code review: each kind of goods took three bound values in each of
@@ -187,35 +209,53 @@ describe('Wymiana', () => {
   test('a trade of many kinds of goods goes through, the other stacks untouched', async () => {
     const set = (name, column, value) => db().then((database) => database.prepare(`UPDATE characters SET ${column} = ? WHERE name = ?`).bind(JSON.stringify(value), name).run());
     const held = async (name) => {
-      const found = await (await db()).prepare('SELECT materials, herbs, foreign_stacks FROM characters WHERE name = ?').bind(name).first();
-      return { materials: JSON.parse(found.materials), herbs: JSON.parse(found.herbs), foreign: JSON.parse(found.foreign_stacks) };
+      const found = await (await db()).prepare('SELECT materials, herbs, parts, minerals, foreign_stacks FROM characters WHERE name = ?').bind(name).first();
+      return Object.fromEntries(['materials', 'herbs', 'parts', 'minerals', 'foreign_stacks'].map((column) => [column, JSON.parse(found[column])]));
     };
-    const keys = content.materials.slice(0, 40).map((material) => `${material.id}:common`);
-    assert.equal(keys.length, 40);
-    const alaKeys = keys.slice(0, 22);
-    const olaKeys = keys.slice(22);
+    // Forty kinds: since #295 the materials are seven, one of each rarity
+    // (up to it forty of them alone), so herbs, parts and minerals make up
+    // the rest.
+    const goods = {
+      materials: content.rarities.map((rarity) => `${content.materials[0].id}:${rarity.id}`),
+      herbs: content.herbs.map((herb) => herb.id),
+      parts: content.parts.map((part) => part.id),
+      minerals: content.minerals.map((mineral) => mineral.id),
+    };
+    const alaTakes = { materials: 4, herbs: 9, parts: 4, minerals: 5 };
+    const olaTakes = { materials: 3, herbs: 8, parts: 3, minerals: 4 };
+    const alaKeys = Object.fromEntries(Object.entries(goods).map(([store, keys]) => [store, keys.slice(0, alaTakes[store])]));
+    const olaKeys = Object.fromEntries(Object.entries(goods).map(([store, keys]) => [store, keys.slice(alaTakes[store], alaTakes[store] + olaTakes[store])]));
+    const kinds = (keys) => Object.values(keys).reduce((sum, list) => sum + list.length, 0);
+    assert.deepEqual([kinds(alaKeys), kinds(olaKeys)], [22, 18]);
+    // Ala's last herb and last mineral stay out of the trade.
+    const [herbKept, mineralKept] = [goods.herbs.at(-1), goods.minerals.at(-1)];
+    assert.ok(!alaKeys.herbs.includes(herbKept) && !olaKeys.herbs.includes(herbKept) && !olaKeys.minerals.includes(mineralKept));
     const each = (list, count) => Object.fromEntries(list.map((key) => [key, count]));
-    const herbs = content.herbs.slice(0, 3).map((herb) => herb.id);
-    await set('Ala', 'materials', { ...each(alaKeys, 3), 'wolf-pelt:rare': 7 });
-    await set('Ala', 'herbs', each(herbs, 4));
-    await set('Ola', 'materials', each(olaKeys, 2));
+    const kept = { herbs: { [herbKept]: 4 }, minerals: { [mineralKept]: 4 } };
+    for (const store of Object.keys(goods)) {
+      await set('Ala', store, { ...each(alaKeys[store], 3), ...kept[store] });
+      await set('Ola', store, each(olaKeys[store], 2));
+    }
+    const offer = (keys) => Object.fromEntries(Object.entries(keys).map(([store, list]) => [store, each(list, 2)]));
     const id = await opened();
-    const mine = await trade(players.ala, 'offer', { id, offer: { materials: each(alaKeys, 2), herbs: { [herbs[0]]: 1 } } });
+    const mine = await trade(players.ala, 'offer', { id, offer: offer(alaKeys) });
     assert.equal(mine.status, 200, JSON.stringify(mine.data));
-    const offered = await trade(players.ola, 'offer', { id, offer: { materials: each(olaKeys, 2) } });
+    const offered = await trade(players.ola, 'offer', { id, offer: offer(olaKeys) });
     assert.equal(offered.status, 200, JSON.stringify(offered.data));
     const locked = await trade(players.ola, 'confirm', { id, version: offered.data.trade.version });
     const done = await trade(players.ala, 'confirm', { id, version: locked.data.trade.version });
     assert.equal(done.data.trade.state, 'done', JSON.stringify(done.data));
     const ala = await held('Ala');
     const ola = await held('Ola');
-    assert.deepEqual(ala.materials, { ...each(alaKeys, 1), 'wolf-pelt:rare': 7, ...each(olaKeys, 2) });
-    assert.deepEqual(ala.herbs, { [herbs[0]]: 3, [herbs[1]]: 4, [herbs[2]]: 4 });
-    assert.deepEqual(ola.materials, each(alaKeys, 2));
-    assert.deepEqual(ola.herbs, { [herbs[0]]: 1 });
+    for (const store of Object.keys(goods)) {
+      assert.deepEqual(ala[store], { ...each(alaKeys[store], 1), ...kept[store], ...each(olaKeys[store], 2) }, store);
+      assert.deepEqual(ola[store], each(alaKeys[store], 2), store);
+    }
     // What each got is from a trade, for the Encyklopedia.
-    assert.deepEqual(ala.foreign, Object.fromEntries(olaKeys.map((key) => [`material:${key}`, 2])));
-    assert.deepEqual(ola.foreign, { ...Object.fromEntries(alaKeys.map((key) => [`material:${key}`, 2])), [`herb:${herbs[0]}`]: 1 });
+    const foreign = { materials: 'material', herbs: 'herb', parts: 'part', minerals: 'mineral' };
+    const marked = (keys) => Object.fromEntries(Object.entries(keys).flatMap(([store, list]) => list.map((key) => [`${foreign[store]}:${key}`, 2])));
+    assert.deepEqual(ala.foreign_stacks, marked(olaKeys));
+    assert.deepEqual(ola.foreign_stacks, marked(alaKeys));
   });
 
   // The author's 571 ("koniecznie"): the gems and ores of Górnictwo in the

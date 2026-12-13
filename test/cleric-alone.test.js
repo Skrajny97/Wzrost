@@ -53,8 +53,6 @@ import {
   simulateFight,
   simulateHunt,
   towerFight,
-  towerFloor,
-  towerMet,
   worldBossBands,
   worldBossFight,
 } from '../src/engine/index.js';
@@ -511,15 +509,15 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // level 305): 3 → 16. The
     // Pogromca on floor 212 (0 → 16) and the Mściciel on floor 268 (5 → 16)
     // stay. Since the spells strike half as hard again instead of their
-    // pierce (1689 A, 0.7.26) all three counts stay.
+    // pierce (1689 A, 0.7.26) all three counts stay. Without the
+    // Encyklopedia's trophies (#295, 1758 A) the Prorok's becomes 2 → 16,
+    // the other two stay.
     for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 256], ['exorcism', 300, 268]]) {
-      const met = towerMet(towerFloor(floor, content).encounter.members.map((member) => member.monsterId), level, content);
-      const trophies = Object.fromEntries(met.map((monsterId) => [monsterId, content.encyclopedia.trophy.damage]));
       const wins = (data) => {
         let won = 0;
         for (let i = 0; i < 16; i++) {
           const { character, equipped } = playerOf('realistic', 'cleric', level, data, i % 8, path);
-          if (towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `steal-tower:${path}:${i}`, trophies }, data).result === 'success') won += 1;
+          if (towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `steal-tower:${path}:${i}` }, data).result === 'success') won += 1;
         }
         return won;
       };
@@ -542,9 +540,9 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // wins only 2 of 16 even so; the nearest floor on which both win far
     // more often is 204 (Barciak, Portret, Gnatojad): the other classes'
     // paths 44%, the Święty 3 → 16, the Prorok 0 → 12. Here 16 fights each,
-    // with the Encyklopedia's trophies for the floor's creatures of the
-    // lands the character has reached (towerMet, 1399 A), as the realistic
-    // player has them. Since the forms' own multipliers (1495 A, 8.12.2026)
+    // up to #295 with the Encyklopedia's trophies for the floor's creatures
+    // of the lands the character had reached (towerMet, 1399 A), as the
+    // realistic player had them. Since the forms' own multipliers (1495 A, 8.12.2026)
     // both are stronger, and on floor 204 the Święty wins 10 of 16 even
     // without it, so floor 215 (Suchotnik, Rekin, Herold Wyraju, Ropucha;
     // level 264, below the class level 270 of the realistic Kleryk of level
@@ -559,20 +557,15 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // with it are 250 (the Prorok only 4 → 14) and 254 (Orzeł, Łasica; level
     // 303), which took its place: the Święty 0 → 16, the Prorok 1 → 16.
     // Since the spells strike half as hard again instead of their pierce
-    // (1689 A, 0.7.26) both counts stay.
+    // (1689 A, 0.7.26) both counts stay. Without the Encyklopedia's trophies
+    // (#295, 1758 A): the Święty 0 → 15, the Prorok 0 → 15.
     const floor = 254;
-    const met = towerMet(
-      towerFloor(floor, content).encounter.members.map((member) => member.monsterId),
-      254,
-      content,
-    );
-    const trophies = Object.fromEntries(met.map((monsterId) => [monsterId, content.encyclopedia.trophy.damage]));
     for (const path of [null, 'blessing']) {
       const wins = (data) => {
         let won = 0;
         for (let i = 0; i < 16; i++) {
           const { character, equipped } = playerOf('realistic', 'cleric', 254, data, i % 8, path);
-          if (towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `alone-tower:${path}:${i}`, trophies }, data).result === 'success') won += 1;
+          if (towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `alone-tower:${path}:${i}` }, data).result === 'success') won += 1;
         }
         return won;
       };

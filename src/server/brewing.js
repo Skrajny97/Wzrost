@@ -18,6 +18,7 @@ import {
   buffLeft,
   campBonus,
   campLevels,
+  canonicalStack,
   drinkTimed,
   fightsText,
   gradeSteps,
@@ -182,8 +183,11 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   // (DECISIONS.md, „Mikstury bez katalizatorów”): its catalyst, a piece a
   // potion brewed, the rest back among the materials, and every grade of it
   // above its species' rarity 15% more chance of an extra potion, as the
-  // brewing was begun with (brewing.catalystStep, gone from the data).
-  const catalyst = options.catalyst && knownStack(options.catalyst.key, content()) ? options.catalyst : null;
+  // brewing was begun with (brewing.catalystStep, gone from the data). Its
+  // key from before #295 (a creature's own material) comes back as the
+  // universal material's of that rarity (canonicalStack).
+  const saved = options.catalyst ? { ...options.catalyst, key: canonicalStack(options.catalyst.key, content()) } : null;
+  const catalyst = saved && knownStack(saved.key, content()) ? saved : null;
   const catalystsBack = addTo('materials', catalyst ? { [catalyst.key]: catalyst.count - Math.min(catalyst.count, done) } : {});
   const catalystChance = catalyst ? gradeSteps(catalyst.key, content()) * 0.15 : 0;
   // Only while the activity is as seen, so two calls at once give back once.

@@ -21,7 +21,7 @@ const POTION = content.potions[0].id;
 const HERB = content.herbs[0].id;
 const OTHER_HERB = content.herbs[1].id;
 const MINERAL = content.minerals[0].id;
-const PELT = 'wolf-pelt:rare';
+const PELT = 'material:rare';
 const PART = content.parts[0].id;
 
 describe('which pieces leave the chest (the engine)', () => {
@@ -133,7 +133,7 @@ describe('the goods of the Skrzynia Konta', () => {
     assert.equal(goods.potion.name, content.potionsById[POTION].name);
     assert.equal(goods.mineral.name, content.mineralsById[MINERAL].name);
     // A material's rarity too, for its group on the screen (9.12.2026).
-    assert.deepEqual([goods.material.name, goods.material.materialId, goods.material.rarity], ['Rzadka skóra wilka', 'wolf-pelt', 'rare']);
+    assert.deepEqual([goods.material.name, goods.material.materialId, goods.material.rarity], ['Materiał rzadki', 'material', 'rare']);
     assert.equal(goods.herb.materialId, undefined);
     // The character's answer as after every action, and its five changes of the version.
     const character = answer.data.character;
@@ -360,8 +360,10 @@ describe('the goods of the Skrzynia Konta', () => {
       [{ kind: 'herb', id: 'no-such-herb', count: 1 }, 'invalid_goods'],
       [{ kind: 'herb', id: 'constructor', count: 1 }, 'invalid_goods'],
       [{ kind: 'herb', id: 7, count: 1 }, 'invalid_goods'],
-      [{ kind: 'material', id: 'wolf-pelt', count: 1 }, 'invalid_goods'],
-      [{ kind: 'material', id: 'wolf-pelt:shiny', count: 1 }, 'invalid_goods'],
+      [{ kind: 'material', id: 'material', count: 1 }, 'invalid_goods'],
+      [{ kind: 'material', id: 'material:shiny', count: 1 }, 'invalid_goods'],
+      // A creature's own material, gone since #295.
+      [{ kind: 'material', id: 'wolf-pelt:rare', count: 1 }, 'invalid_goods'],
       [{ kind: 'resource', id: 'gold', count: 1 }, 'invalid_goods'],
       [{ kind: 'herb', id: HERB, count: 0 }, 'invalid_count'],
       [{ kind: 'herb', id: HERB, count: -2 }, 'invalid_count'],

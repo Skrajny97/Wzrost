@@ -356,7 +356,7 @@ const engineGuardian = (row) => ({ monsterId: row.monster_id, areaId: row.area_i
 // barring the way, as an attack on the Bestia (guildBeastFight), a Cios or
 // a Podcięcie, as hard as the class of the day, the rally and a waiting
 // podcięcie make it (strikePlan; 1197, 1199 A, 1203): the character alone at
-// full HP, no potions, its Encyklopedia's trophy against the guardian and
+// full HP, no potions, its Sala trofeów's bonus against the guardian and
 // the land's trait counting. Only for a member who added minutes in the
 // guild this week, with an attack left today. Saved only while the
 // character is as read, still in the guild, with an attack left and the
@@ -382,7 +382,7 @@ export async function attackGuildGuardian(context) {
 
   // The classes of the day, the rally and the podcięcia (guild-strike.js).
   const plan = await strikePlan(db, { guild, row, target: `guardian:${guardian.id}`, kind, now });
-  // The Encyklopedia's trophy against the guardian's creature counts.
+  // The Sala trofeów's bonus against the guardian's creature counts.
   const trophies = trophiesFor(player, now, [guardian.monster_id]);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   // A guardian is fought for a shared bar, as the Bestia is: no Samotność

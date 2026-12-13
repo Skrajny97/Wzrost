@@ -50,9 +50,17 @@ const older = (state) => ({ ...state, queue: state.queue.map(({ countsAtEnd: _, 
 
 describe('orders taken off the table, in the engine', () => {
   test('an order leaves with its materials, and the orders after it move up; the one at work loses its work and the next starts now', () => {
-    const materials = { 'wolf-pelt:common': 60, 'fox-pelt:common': 40, 'boar-tusk:rare': 20 };
-    const { state } = orderMaterials({ ...empty, materials }, Object.keys(materials), plain, 0, createRng('kolejka'), content);
-    // 15 minutes of wolf pelts, 10 of fox pelts, 8 of the boar's tusks.
+    // 15 minutes of 60 common pieces, 10 of 40 more, 8 of 20 rare ones:
+    // since #295 one stack for each rarity, so the common one goes in two
+    // orders, a count each.
+    const materials = { 'material:common': 100, 'material:rare': 20 };
+    const rng = createRng('kolejka');
+    const pieces = [
+      ['material:common', 60],
+      ['material:common', 40],
+      ['material:rare', 20],
+    ];
+    const state = pieces.reduce((done, [key, count]) => orderMaterials(done, [key], plain, 0, rng, content, { [key]: count }).state, { ...empty, materials });
     const queue = withIds(state);
     assert.deepEqual(times(queue.queue), [
       ['o0', 0, 15],
@@ -61,13 +69,13 @@ describe('orders taken off the table, in the engine', () => {
     ]);
     const at = 5 * MINUTE;
     const waiting = takeOffQueue(settleCrafting(queue, at), new Set(['o1']), at);
-    assert.deepEqual(waiting.state.materials, { 'fox-pelt:common': 40 });
+    assert.deepEqual(waiting.state.materials, { 'material:common': 40 });
     assert.deepEqual(times(waiting.state.queue), [
       ['o0', 0, 15],
       ['o2', 15, 23],
     ]);
     const working = takeOffQueue(settleCrafting(queue, at), new Set(['o0']), at);
-    assert.deepEqual(working.state.materials, { 'wolf-pelt:common': 60 });
+    assert.deepEqual(working.state.materials, { 'material:common': 60 });
     assert.deepEqual(times(working.state.queue), [
       ['o1', 5, 15],
       ['o2', 15, 23],
@@ -116,17 +124,17 @@ describe('orders taken off the table, in the engine', () => {
     assert.deepEqual([back.items.length, back.minerals, back.patterns, back.work, orderWork(order).pieces], [2, { 'silver-ore': 5, quartz: 1 }, ['helmet'], [], 2]);
     assert.ok(orderCancellable(order));
     assert.ok(!orderCancellable({ kind: 'item', name: 'Hełm', partId: 'straps', parts: 4, startsAt: 0, endsAt: 1 }));
-    assert.ok(orderCancellable({ kind: 'material', key: 'wolf-pelt:common', count: 2, partId: 'scraps', parts: 2, startsAt: 0, endsAt: 1 }));
+    assert.ok(orderCancellable({ kind: 'material', key: 'material:common', count: 2, partId: 'scraps', parts: 2, startsAt: 0, endsAt: 1 }));
   });
 
   test('pieces got in a trade are marked so again: the character\'s own pieces go to the table first', () => {
-    const materials = { 'wolf-pelt:common': 3 };
-    const foreign = { 'material:wolf-pelt:common': 2 };
-    const two = orderMaterials({ ...empty, materials }, ['wolf-pelt:common'], plain, 0, createRng('a'), content, { 'wolf-pelt:common': 2 }, foreign).state;
+    const materials = { 'material:common': 3 };
+    const foreign = { 'material:material:common': 2 };
+    const two = orderMaterials({ ...empty, materials }, ['material:common'], plain, 0, createRng('a'), content, { 'material:common': 2 }, foreign).state;
     assert.equal(two.queue[0].traded, 1);
-    const one = orderMaterials({ ...empty, materials }, ['wolf-pelt:common'], plain, 0, createRng('a'), content, { 'wolf-pelt:common': 1 }, foreign).state;
+    const one = orderMaterials({ ...empty, materials }, ['material:common'], plain, 0, createRng('a'), content, { 'material:common': 1 }, foreign).state;
     assert.equal(one.queue[0].traded, undefined);
-    assert.deepEqual(takeOffQueue(withIds(two), new Set(['o0']), 0).traded, { 'wolf-pelt:common': 1 });
+    assert.deepEqual(takeOffQueue(withIds(two), new Set(['o0']), 0).traded, { 'material:common': 1 });
   });
 
   test('a quest gives back exactly what the cancelled work brought it, in the period it was ordered in', () => {
@@ -195,7 +203,7 @@ describe('orders taken off the table, in the engine', () => {
       { id: 'a', kind: 'item', items: [{ ...sword, base: 'helmet' }], patterns: ['helmet'] },
       { id: 'b', kind: 'item', items: [sword], patterns: [] },
       { id: 'c', kind: 'item', items: [sword] },
-      { id: 'd', kind: 'material', key: 'wolf-pelt:common', count: 2 },
+      { id: 'd', kind: 'material', key: 'material:common', count: 2 },
     ];
     const { queue: kept, hidden } = patternsKept(queue, ['broadsword', 'axe']);
     assert.deepEqual(hidden, ['axe']);
@@ -235,74 +243,80 @@ describe('orders taken off the table, through the API', () => {
   const helmet = (seed) => generateItem({ baseId: 'helmet', level: 25, rarityId: 'rare' }, createRng(seed), content);
 
   test('one order waiting, the one at work, then all of them: everything comes back, the rest moves up, and the page has the buttons', async () => {
-    const materials = { 'wolf-pelt:common': 3, 'fox-pelt:common': 2, 'boar-tusk:rare': 1 };
+    // Since #295 one stack for each rarity: the common one goes in two
+    // orders, a count each.
+    const materials = { 'material:common': 5, 'material:rare': 1 };
     await stock(materials);
-    const ordered = (await craft({ keys: Object.keys(materials) })).data.character.crafting;
+    await craft({ key: 'material:common', count: 3 });
+    await craft({ key: 'material:common', count: 2 });
+    const ordered = (await craft({ key: 'material:rare', count: 1 })).data.character.crafting;
     assert.deepEqual(stacks({ crafting: ordered }), {});
-    const [wolf, fox, boar] = ordered.queue;
+    const [three, two, rare] = ordered.queue;
     assert.ok(ordered.queue.every((order) => order.cancellable));
     assert.deepEqual([ordered.texts.cancel, ordered.texts.cancelAll, ordered.texts.errors], ['Usuń z kolejki', 'Usuń wszystkie', undefined]);
-    // The fox pelts, waiting: back, and the boar's tusk comes right after the wolf pelts.
-    const waiting = await cancel({ id: fox.id });
+    // The two, waiting: back, and the rare piece comes right after the three.
+    const waiting = await cancel({ id: two.id });
     assert.equal(waiting.status, 200, JSON.stringify(waiting.data));
-    assert.deepEqual([waiting.data.cancelled, stacks(waiting.data.character)], [1, { 'fox-pelt:common': 2 }]);
+    assert.deepEqual([waiting.data.cancelled, stacks(waiting.data.character)], [1, { 'material:common': 2 }]);
     const [stays, next] = waiting.data.character.crafting.queue;
-    assert.deepEqual([stays.id, stays.startsAt, stays.endsAt], [wolf.id, wolf.startsAt, wolf.endsAt]);
-    assert.deepEqual([next.id, next.startsAt, next.endsAt - next.startsAt], [boar.id, wolf.endsAt, boar.endsAt - boar.startsAt]);
-    // The wolf pelts, at work: back, their work lost, and the boar's tusk starts now.
+    assert.deepEqual([stays.id, stays.startsAt, stays.endsAt], [three.id, three.startsAt, three.endsAt]);
+    assert.deepEqual([next.id, next.startsAt, next.endsAt - next.startsAt], [rare.id, three.endsAt, rare.endsAt - rare.startsAt]);
+    // The three, at work: back, their work lost, and the rare piece starts now.
     const before = Date.now();
-    const working = (await cancel({ id: wolf.id })).data.character;
-    assert.deepEqual(stacks(working), { 'fox-pelt:common': 2, 'wolf-pelt:common': 3 });
+    const working = (await cancel({ id: three.id })).data.character;
+    assert.deepEqual(stacks(working), { 'material:common': 5 });
     const [last] = working.crafting.queue;
     assert.ok(last.startsAt >= before && last.startsAt <= Date.now(), 'the next order starts now');
-    assert.equal(last.endsAt - last.startsAt, boar.endsAt - boar.startsAt);
+    assert.equal(last.endsAt - last.startsAt, rare.endsAt - rare.startsAt);
     // The parts of an order taken off never come.
     assert.ok(working.crafting.parts.every((part) => part.count === 0));
-    // All: an empty queue, and everything as before the "Przerób wszystko".
+    // All: an empty queue, and everything as before the orders.
     await craft({ all: true });
     const all = await cancel({ all: true });
-    assert.deepEqual([all.data.cancelled, stacks(all.data.character), all.data.character.crafting.queue], [3, materials, []]);
+    assert.deepEqual([all.data.cancelled, stacks(all.data.character), all.data.character.crafting.queue], [2, materials, []]);
     const none = await cancel({ all: true });
     assert.deepEqual([none.status, none.data.error.code, none.data.error.message], [409, 'not_queued', texts.errors.empty]);
   });
 
   test('marked stacks go with the pieces chosen under them: fewer of one, the whole of another, a count above the stack takes it whole (a player on the chat, 6.11.2026)', async () => {
-    await stock({ 'wolf-pelt:common': 5, 'fox-pelt:common': 2, 'boar-tusk:rare': 1 });
-    const done = await craft({ keys: ['wolf-pelt:common', 'fox-pelt:common', 'boar-tusk:rare'], counts: { 'wolf-pelt:common': 2, 'boar-tusk:rare': 9, 'deer-antler:common': 3 } });
+    // A count for a stack not marked is no choice.
+    await stock({ 'material:common': 5, 'material:rare': 1 });
+    const done = await craft({ keys: ['material:common', 'material:rare'], counts: { 'material:common': 2, 'material:rare': 9, 'material:unique': 3 } });
     assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
-    assert.equal(done.data.ordered, 3);
-    assert.deepEqual(stacks(done.data.character), { 'wolf-pelt:common': 3 });
-    assert.deepEqual(done.data.character.crafting.queue.map((order) => order.count), [2, 2, 1]);
+    assert.equal(done.data.ordered, 2);
+    assert.deepEqual(stacks(done.data.character), { 'material:common': 3 });
+    assert.deepEqual(done.data.character.crafting.queue.map((order) => order.count), [2, 1]);
     // A count that is no whole number above zero is no choice: the whole stack.
-    await stock({ 'wolf-pelt:common': 4 });
+    await stock({ 'material:common': 4 });
     await cancel({ all: true });
-    await stock({ 'wolf-pelt:common': 4 });
-    const whole = await craft({ keys: ['wolf-pelt:common'], counts: { 'wolf-pelt:common': 0 } });
+    await stock({ 'material:common': 4 });
+    const whole = await craft({ keys: ['material:common'], counts: { 'material:common': 0 } });
     assert.deepEqual(stacks(whole.data.character), {});
   });
 
   test('a finished order, one taken off already or another character\'s, and two taps at once: nothing more comes back', async () => {
-    await stock({ 'wolf-pelt:common': 3, 'fox-pelt:common': 2 });
-    const [wolf, fox] = (await craft({ all: true })).data.character.crafting.queue;
+    await stock({ 'material:common': 5 });
+    await craft({ key: 'material:common', count: 3 });
+    const [three, two] = (await craft({ key: 'material:common', count: 2 })).data.character.crafting.queue;
     // Two taps on one order: it comes back once.
-    const taps = await Promise.all([1, 2].map(() => cancel({ id: fox.id })));
+    const taps = await Promise.all([1, 2].map(() => cancel({ id: two.id })));
     assert.equal(taps.filter((tap) => tap.status === 200).length, 1, JSON.stringify(taps.map((tap) => tap.data)).slice(0, 300));
-    assert.deepEqual(stacks(await character()), { 'fox-pelt:common': 2 });
-    assert.equal((await cancel({ id: fox.id })).data.error.message, texts.errors.gone);
+    assert.deepEqual(stacks(await character()), { 'material:common': 2 });
+    assert.equal((await cancel({ id: two.id })).data.error.message, texts.errors.gone);
     // Another character knows not this order: its queue stays as it was.
     const { cookie: other } = await signUp('sasiad');
     await call('POST', '/api/character', { cookie: other, body: { name: 'Sasiad', classId: 'mage', appearance: 'female' } });
-    const foreign = await cancel({ id: wolf.id }, other);
+    const foreign = await cancel({ id: three.id }, other);
     assert.deepEqual([foreign.status, foreign.data.error.code], [409, 'not_queued']);
-    assert.deepEqual((await character()).crafting.queue.map((order) => order.id), [wolf.id]);
+    assert.deepEqual((await character()).crafting.queue.map((order) => order.id), [three.id]);
     // Done: its parts are there, and it cannot leave any more.
     const { crafting } = await first('SELECT crafting FROM characters WHERE name = ?', 'Stolarz');
     const past = JSON.parse(crafting).map((order) => ({ ...order, startsAt: order.startsAt - HOUR, endsAt: order.endsAt - HOUR }));
     await run('UPDATE characters SET crafting = ? WHERE name = ?', JSON.stringify(past), 'Stolarz');
-    const finished = await cancel({ id: wolf.id });
+    const finished = await cancel({ id: three.id });
     assert.deepEqual([finished.status, finished.data.error.code], [409, 'not_queued']);
     const after = await character();
-    assert.deepEqual([stacks(after), after.crafting.parts.find((part) => part.id === 'scraps').count], [{ 'fox-pelt:common': 2 }, 3]);
+    assert.deepEqual([stacks(after), after.crafting.parts.find((part) => part.id === 'scraps').count], [{ 'material:common': 2 }, 3]);
   });
 
   test('items come back to the bag as they were, when it has room for all of them, and the gems and ores of jewellery go back', async () => {
@@ -375,7 +389,7 @@ describe('orders taken off the table, through the API', () => {
     quests.daily.quests = [quest('process', 4, 2), quest('salvage', 1, 0)];
     await run('UPDATE characters SET quests = ?', JSON.stringify(quests));
     const progress = (view) => view.quests.daily.quests.map((entry) => [entry.progress, entry.done]);
-    await stock({ 'wolf-pelt:common': 50 });
+    await stock({ 'material:common': 50 });
     const ordered = (await craft({ all: true })).data.character;
     assert.deepEqual(progress(ordered), [[2, false], [0, false]]);
     assert.deepEqual(ordered.crafting.queue.map((order) => order.counted), [false]);
@@ -391,7 +405,7 @@ describe('orders taken off the table, through the API', () => {
     const quest = (kind, count, progress) => ({ kind, count, progress, reward: { kind: 'gold', amount: 5 }, claimed: false });
     // Two legit pieces, then fifty counted at once by an order of before.
     quests.daily.quests = [{ ...quest('process', 4, 4), over: 48 }, quest('salvage', 1, 0)];
-    const old = { id: 'stara', kind: 'material', key: 'wolf-pelt:common', count: 50, partId: 'scraps', parts: 50, bonus: 0, orderedAt: now, startsAt: now, endsAt: now + 10 * HOUR };
+    const old = { id: 'stara', kind: 'material', key: 'material:common', count: 50, partId: 'scraps', parts: 50, bonus: 0, orderedAt: now, startsAt: now, endsAt: now + 10 * HOUR };
     await run('UPDATE characters SET quests = ?, crafting = ?', JSON.stringify(quests), JSON.stringify([old]));
     const progress = (view) => view.quests.daily.quests.map((entry) => [entry.progress, entry.done]);
     const view = await character();
@@ -408,22 +422,22 @@ describe('orders taken off the table, through the API', () => {
   });
 
   test('pieces got in a trade are marked so again when they come back', async () => {
-    await stock({ 'wolf-pelt:common': 3 });
-    await run(`UPDATE characters SET foreign_stacks = '{"material:wolf-pelt:common":2}'`);
+    await stock({ 'material:common': 3 });
+    await run(`UPDATE characters SET foreign_stacks = '{"material:material:common":2}'`);
     const [order] = (await craft({ all: true })).data.character.crafting.queue;
     // The next look writes the traded pieces down as used up.
     await character();
     assert.deepEqual(await stored('foreign_stacks'), {});
     await cancel({ id: order.id });
     await character();
-    assert.deepEqual(await stored('foreign_stacks'), { 'material:wolf-pelt:common': 2 });
+    assert.deepEqual(await stored('foreign_stacks'), { 'material:material:common': 2 });
   });
 
   test('an order from before 0.1.65 that took an item apart stays, as its item is gone; one of materials leaves', async () => {
     const now = Date.now();
     const old = [
       { id: 'stara-rozbiorka', kind: 'item', name: 'Hełm', rarity: 'rare', partId: 'straps', parts: 4, bonus: 0, startsAt: now - MINUTE, endsAt: now + 30 * MINUTE },
-      { id: 'stara-przerobka', kind: 'material', key: 'wolf-pelt:common', count: 2, partId: 'scraps', parts: 2, bonus: 0, startsAt: now + 30 * MINUTE, endsAt: now + 40 * MINUTE },
+      { id: 'stara-przerobka', kind: 'material', key: 'material:common', count: 2, partId: 'scraps', parts: 2, bonus: 0, startsAt: now + 30 * MINUTE, endsAt: now + 40 * MINUTE },
     ];
     await run('UPDATE characters SET crafting = ?', JSON.stringify(old));
     const { queue } = (await character()).crafting;
@@ -431,7 +445,7 @@ describe('orders taken off the table, through the API', () => {
     const refused = await cancel({ id: 'stara-rozbiorka' });
     assert.deepEqual([refused.status, refused.data.error.code, refused.data.error.message], [409, 'too_old', texts.errors.old]);
     const all = (await cancel({ all: true })).data;
-    assert.deepEqual([all.cancelled, stacks(all.character), all.character.crafting.queue.map((order) => order.id)], [1, { 'wolf-pelt:common': 2 }, ['stara-rozbiorka']]);
+    assert.deepEqual([all.cancelled, stacks(all.character), all.character.crafting.queue.map((order) => order.id)], [1, { 'material:common': 2 }, ['stara-rozbiorka']]);
   });
 });
 
@@ -441,7 +455,7 @@ describe('orders taken off the table and the Próby Gildii', () => {
 
   const run = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).run();
   const trial = async () => (await db()).prepare('SELECT progress, extra, state, done_at FROM guild_trials').first();
-  const craft = (materials) => call('POST', '/api/craft/materials', { cookie, body: { keys: Object.keys(materials) } });
+  const craftCount = (key, count) => call('POST', '/api/craft/materials', { cookie, body: { key, count } });
   const cancel = (id) => call('POST', '/api/craft/cancel', { cookie, body: { id } });
 
   beforeEach(async () => {
@@ -459,8 +473,9 @@ describe('orders taken off the table and the Próby Gildii', () => {
   });
 
   test('an order not done yet moved no trial, so taken off it leaves the trial as it was', async () => {
-    await run('UPDATE characters SET materials = ?', JSON.stringify({ 'wolf-pelt:common': 10, 'fox-pelt:common': 40 }));
-    const [first, second] = (await craft({ 'wolf-pelt:common': 10, 'fox-pelt:common': 40 })).data.character.crafting.queue;
+    await run('UPDATE characters SET materials = ?', JSON.stringify({ 'material:common': 50 }));
+    await craftCount('material:common', 10);
+    const [first, second] = (await craftCount('material:common', 40)).data.character.crafting.queue;
     assert.deepEqual(await trial(), { progress: 0, extra: 0, state: 'active', done_at: null });
     assert.equal((await cancel(second.id)).status, 200);
     assert.equal((await cancel(first.id)).status, 200);
@@ -470,8 +485,8 @@ describe('orders taken off the table and the Próby Gildii', () => {
   test('orders made before, counted when made: the trial loses what they brought; done by a mistake, it opens again with the work done before', async () => {
     const now = Date.now();
     const order = (id, key, count, at) => ({ id, kind: 'material', key, count, partId: 'scraps', parts: count, bonus: 0, orderedAt: now, startsAt: at, endsAt: at + HOUR });
-    const legit = order('dobre', 'wolf-pelt:common', 10, now);
-    const mistake = order('pomylka', 'fox-pelt:common', 40, now + HOUR);
+    const legit = order('dobre', 'material:common', 10, now);
+    const mistake = order('pomylka', 'material:common', 40, now + HOUR);
     await run('UPDATE characters SET crafting = ?', JSON.stringify([legit, mistake]));
     // As they counted when made: 10 legit pieces, then 40 by mistake.
     await run("UPDATE guild_trials SET progress = 15, extra = 35, state = 'done', done_at = ?", now);

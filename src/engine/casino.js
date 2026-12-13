@@ -135,7 +135,11 @@ export function ticketBlock({ gold, has, multiplier = 1 }, content) {
 // The ordinary creatures' materials of the lands the character knows: the
 // lands (krainy) with an inner region open to its class, each with the
 // creatures of all its inner regions, elites and champions left out, as the
-// Garbarnia and the orders leave out their trophies. In the data's order.
+// orders leave them out. One for each creature, in the order the lands
+// meet them: since #295 each is the universal material at the creature's
+// species rarity (content.js, materialsByMonster), so a prize drawn from
+// them is a piece of the universal material, and the species rarities
+// tell which rarities the lands have.
 /**
  * @param {{ classLevel?: number }} character
  * @param {Content} content
@@ -143,18 +147,18 @@ export function ticketBlock({ gold, has, multiplier = 1 }, content) {
  */
 export function knownLandMaterials(character, content) {
   const lands = new Set(content.areas.filter((/** @type {any} */ area) => areaUnlocked(area, character.classLevel ?? 1, content)).map((/** @type {{ land: string }} */ area) => area.land));
-  /** @type {Set<string>} */
-  const known = new Set();
+  /** @type {Map<string, { id: string, rarity: string } & Record<string, any>>} */
+  const known = new Map();
   for (const area of content.areas.filter((/** @type {{ land: string }} */ one) => lands.has(one.land))) {
     for (const encounter of [...(area.encounters ?? []), ...(area.tough ?? [])]) {
       for (const monsterId of encounter.monsters) {
         const monster = content.monstersById[monsterId];
         const material = content.materialsByMonster[monsterId];
-        if (monster && material && !monster.elite && !monster.champion) known.add(material.id);
+        if (monster && material && !monster.elite && !monster.champion) known.set(monsterId, material);
       }
     }
   }
-  return content.materials.filter((/** @type {{ id: string }} */ material) => known.has(material.id));
+  return [...known.values()];
 }
 
 // What a prize is worth to the character, the most an NPC pays it for it:
@@ -247,9 +251,11 @@ function itemPrize(tier, basis, rarityId, rng, used, content) {
   return { kind: 'item', tier, item };
 }
 
-// A material prize: `count` pieces of one of the lands' materials at
-// `rarityId`, of a species no rarer than that, one not in the pool yet
-// (`used`) while there is one; null when the lands have none.
+// A material prize: `count` pieces of the universal material at `rarityId`
+// when the lands have an ordinary creature of a species no rarer than that,
+// null when they have none. Up to #295 it was one of the lands' materials,
+// one not in the pool yet while there was one; the creature is still drawn,
+// so the rest of the day's pool is drawn as before.
 /**
  * @param {string} tier
  * @param {Basis} basis
@@ -264,9 +270,7 @@ function materialPrize(tier, basis, rarityId, count, rng, used, content) {
   const at = rarityIndex(rarityId, content);
   const fitting = knownLandMaterials(basis, content).filter((material) => rarityIndex(material.rarity, content) <= at);
   if (fitting.length === 0) return null;
-  const fresh = fitting.filter((material) => !used.has(`material:${material.id}`));
-  const material = rng.pick(fresh.length > 0 ? fresh : fitting);
-  used.add(`material:${material.id}`);
+  const material = rng.pick(fitting);
   return { kind: 'material', tier, key: stackKey(material.id, rarityId), count };
 }
 
@@ -290,9 +294,10 @@ function resourcePrize(tier, basis, rng, used, content) {
 }
 
 // One prize of a tier, none of the same kind as one already in the pool while
-// the pool can help it (`used`: the items' bases, the materials and the
-// resources drawn). A weak one: camp resources, common materials of the
-// lands the character knows or a common item, by weakKinds (with each
+// the pool can help it (`used`: the items' bases and the resources drawn;
+// since #295 there is one material, so its prizes may repeat). A weak one:
+// camp resources, the common material (when the lands the character knows
+// have its creatures) or a common item, by weakKinds (with each
 // resource in the pool, materials or an item instead); a fair one: a rare or
 // unique item, or a piece or two of such materials; a good one: an epic
 // item; a great one: a legendary item, at mythicChance a mythic one.

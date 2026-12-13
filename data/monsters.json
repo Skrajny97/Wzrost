@@ -2,6 +2,7 @@
   {
     "id": "wolf",
     "name": "Wilk",
+    "rarity": "common",
     "counted": ["wilka", "wilki", "wilków"],
     "family": "beast",
     "position": "front",
@@ -17,6 +18,7 @@
   {
     "id": "boar",
     "name": "Dzik",
+    "rarity": "rare",
     "counted": ["dzika", "dziki", "dzików"],
     "family": "beast",
     "position": "front",
@@ -32,6 +34,7 @@
   {
     "id": "crow",
     "name": "Kruk",
+    "rarity": "rare",
     "counted": ["kruka", "kruki", "kruków"],
     "family": "bird",
     "position": "back",
@@ -47,6 +50,7 @@
   {
     "id": "viper",
     "name": "Żmija",
+    "rarity": "common",
     "counted": ["żmiję", "żmije", "żmij"],
     "family": "snake",
     "position": "middle",
@@ -70,6 +74,7 @@
   {
     "id": "badger",
     "name": "Borsuk",
+    "rarity": "common",
     "counted": ["borsuka", "borsuki", "borsuków"],
     "family": "beast",
     "position": "front",
@@ -85,6 +90,7 @@
   {
     "id": "lynx",
     "name": "Ryś",
+    "rarity": "unique",
     "counted": ["rysia", "rysie", "rysiów"],
     "family": "beast",
     "position": "middle",
@@ -100,6 +106,7 @@
   {
     "id": "spider",
     "name": "Pająk",
+    "rarity": "unique",
     "counted": ["pająka", "pająki", "pająków"],
     "family": "spider",
     "position": "middle",
@@ -123,6 +130,7 @@
   {
     "id": "tarantula",
     "name": "Tarantula",
+    "rarity": "unique",
     "counted": [
       "tarantulę",
       "tarantule",
@@ -169,6 +177,7 @@
   {
     "id": "spiderlings",
     "name": "Pajęczy wylęg",
+    "rarity": "rare",
     "counted": ["pajęczy wylęg", "pajęcze wylęgi", "pajęczych wylęgów"],
     "family": "spider",
     "position": "front",
@@ -185,6 +194,7 @@
   {
     "id": "bird-eater",
     "name": "Ptasznik",
+    "rarity": "legendary",
     "counted": [
       "ptasznika",
       "ptaszniki",
@@ -238,6 +248,7 @@
   {
     "id": "alpha-wolf",
     "name": "Basior",
+    "rarity": "unique",
     "counted": ["basiora", "basiory", "basiorów"],
     "family": "beast",
     "position": "front",
@@ -253,6 +264,7 @@
   {
     "id": "fox",
     "name": "Lis",
+    "rarity": "common",
     "counted": ["lisa", "lisy", "lisów"],
     "family": "beast",
     "position": "middle",
@@ -268,6 +280,7 @@
   {
     "id": "owl",
     "name": "Puszczyk",
+    "rarity": "rare",
     "counted": ["puszczyka", "puszczyki", "puszczyków"],
     "family": "bird",
     "position": "back",
@@ -283,6 +296,7 @@
   {
     "id": "bear",
     "name": "Niedźwiedź",
+    "rarity": "epic",
     "counted": ["niedźwiedzia", "niedźwiedzie", "niedźwiedzi"],
     "family": "beast",
     "position": "front",
@@ -298,6 +312,7 @@
   {
     "id": "wisp",
     "name": "Błędnica",
+    "rarity": "legendary",
     "counted": ["błędnicę", "błędnice", "błędnic"],
     "family": "spirit",
     "position": "back",
@@ -323,6 +338,7 @@
   {
     "id": "likho",
     "name": "Licho",
+    "rarity": "mythic",
     "counted": ["licho", "licha", "lich"],
     "family": "spirit",
     "position": "middle",
@@ -348,6 +364,7 @@
   {
     "id": "stag",
     "name": "Jeleń",
+    "rarity": "rare",
     "counted": ["jelenia", "jelenie", "jeleni"],
     "family": "beast",
     "position": "front",
@@ -363,6 +380,7 @@
   {
     "id": "marten",
     "name": "Kuna",
+    "rarity": "rare",
     "counted": ["kunę", "kuny", "kun"],
     "family": "beast",
     "position": "middle",
@@ -378,6 +396,7 @@
   {
     "id": "hornets",
     "name": "Rój szerszeni",
+    "rarity": "common",
     "counted": ["rój szerszeni", "roje szerszeni", "rojów szerszeni"],
     "family": "insect",
     "position": "back",
@@ -394,6 +413,7 @@
   {
     "id": "planetnik",
     "name": "Płanetnik",
+    "rarity": "legendary",
     "counted": ["płanetnika", "płanetniki", "płanetników"],
     "family": "spirit",
     "position": "back",
@@ -411,6 +431,7 @@
   {
     "id": "tusker",
     "name": "Odyniec",
+    "rarity": "mythic",
     "counted": ["odyńca", "odyńce", "odyńców"],
     "family": "beast",
     "position": "front",
@@ -427,6 +448,7 @@
   {
     "id": "stoneling",
     "name": "Kamiennik",
+    "rarity": "epic",
     "counted": ["kamiennika", "kamienniki", "kamienników"],
     "family": "stone",
     "position": "front",
@@ -442,6 +464,7 @@
   {
     "id": "bat",
     "name": "Gacek",
+    "rarity": "rare",
     "counted": ["gacka", "gacki", "gacków"],
     "family": "beast",
     "position": "back",
@@ -457,6 +480,7 @@
   {
     "id": "eagle-owl",
     "name": "Puchacz",
+    "rarity": "unique",
     "counted": ["puchacza", "puchacze", "puchaczy"],
     "family": "bird",
     "position": "back",
@@ -472,6 +496,7 @@
   {
     "id": "she-wolf",
     "name": "Wadera",
+    "rarity": "unique",
     "counted": ["waderę", "wadery", "wader"],
     "family": "beast",
     "position": "front",
@@ -487,6 +512,7 @@
   {
     "id": "basilisk",
     "name": "Bazyliszek",
+    "rarity": "divine",
     "counted": ["bazyliszka", "bazyliszki", "bazyliszków"],
     "family": "snake",
     "position": "middle",
@@ -504,6 +530,7 @@
   {
     "id": "heron",
     "name": "Czapla",
+    "rarity": "rare",
     "counted": ["czaplę", "czaple", "czapli"],
     "family": "bird",
     "position": "back",
@@ -519,6 +546,7 @@
   {
     "id": "otter",
     "name": "Wydra",
+    "rarity": "unique",
     "counted": ["wydrę", "wydry", "wydr"],
     "family": "beast",
     "position": "front",
@@ -534,6 +562,7 @@
   {
     "id": "giant-mosquito",
     "name": "Komarzysko",
+    "rarity": "common",
     "counted": ["komarzysko", "komarzyska", "komarzysk"],
     "family": "insect",
     "position": "back",
@@ -549,6 +578,7 @@
   {
     "id": "reedling",
     "name": "Trzcinownik",
+    "rarity": "rare",
     "counted": ["trzcinownika", "trzcinowniki", "trzcinowników"],
     "family": "spirit",
     "position": "middle",
@@ -565,6 +595,7 @@
   {
     "id": "beaver",
     "name": "Bóbr",
+    "rarity": "rare",
     "counted": ["bobra", "bobry", "bobrów"],
     "family": "beast",
     "position": "front",
@@ -580,6 +611,7 @@
   {
     "id": "mosquitoes",
     "name": "Chmara komarów",
+    "rarity": "common",
     "counted": ["chmarę komarów", "chmary komarów", "chmar komarów"],
     "family": "insect",
     "position": "back",
@@ -596,6 +628,7 @@
   {
     "id": "eel",
     "name": "Węgorz",
+    "rarity": "unique",
     "counted": ["węgorza", "węgorze", "węgorzy"],
     "family": "snake",
     "position": "middle",
@@ -612,6 +645,7 @@
   {
     "id": "eagle",
     "name": "Orzeł",
+    "rarity": "unique",
     "counted": ["orła", "orły", "orłów"],
     "family": "bird",
     "position": "back",
@@ -627,6 +661,7 @@
   {
     "id": "cormorant",
     "name": "Kormoran",
+    "rarity": "rare",
     "counted": ["kormorana", "kormorany", "kormoranów"],
     "family": "bird",
     "position": "back",
@@ -642,6 +677,7 @@
   {
     "id": "catfish",
     "name": "Sum",
+    "rarity": "epic",
     "counted": ["suma", "sumy", "sumów"],
     "family": "snake",
     "position": "front",
@@ -658,6 +694,7 @@
   {
     "id": "toad",
     "name": "Ropucha",
+    "rarity": "unique",
     "counted": ["ropuchę", "ropuchy", "ropuch"],
     "family": "snake",
     "position": "middle",
@@ -674,6 +711,7 @@
   {
     "id": "crocodile",
     "name": "Krokodyl",
+    "rarity": "epic",
     "counted": ["krokodyla", "krokodyle", "krokodyli"],
     "family": "snake",
     "position": "front",
@@ -689,6 +727,7 @@
   {
     "id": "willow-spirit",
     "name": "Wierzbowy duch",
+    "rarity": "unique",
     "counted": ["wierzbowego ducha", "wierzbowe duchy", "wierzbowych duchów"],
     "family": "spirit",
     "position": "front",
@@ -705,6 +744,7 @@
   {
     "id": "wraith",
     "name": "Zjawa",
+    "rarity": "epic",
     "counted": ["zjawę", "zjawy", "zjaw"],
     "family": "spirit",
     "position": "middle",
@@ -721,6 +761,7 @@
   {
     "id": "mistling",
     "name": "Mgławica",
+    "rarity": "rare",
     "counted": ["mgławicę", "mgławice", "mgławic"],
     "family": "spirit",
     "position": "back",
@@ -737,6 +778,7 @@
   {
     "id": "drowned-maiden",
     "name": "Topielica",
+    "rarity": "mythic",
     "counted": ["topielicę", "topielice", "topielic"],
     "family": "spirit",
     "position": "middle",
@@ -754,6 +796,7 @@
   {
     "id": "skeleton",
     "name": "Szkielet",
+    "rarity": "rare",
     "counted": ["szkielet", "szkielety", "szkieletów"],
     "family": "spirit",
     "position": "front",
@@ -770,6 +813,7 @@
   {
     "id": "drowner",
     "name": "Utopiec",
+    "rarity": "unique",
     "counted": ["utopca", "utopce", "utopców"],
     "family": "spirit",
     "position": "middle",
@@ -786,6 +830,7 @@
   {
     "id": "sludger",
     "name": "Szlamiarz",
+    "rarity": "common",
     "counted": ["szlamiarza", "szlamiarze", "szlamiarzy"],
     "family": "spirit",
     "position": "front",
@@ -802,6 +847,7 @@
   {
     "id": "mud-goblin",
     "name": "Błotny goblin",
+    "rarity": "epic",
     "counted": ["błotnego goblina", "błotne gobliny", "błotnych goblinów"],
     "family": "beast",
     "position": "back",
@@ -817,6 +863,7 @@
   {
     "id": "water-spirit",
     "name": "Wodnik",
+    "rarity": "divine",
     "counted": ["wodnika", "wodniki", "wodników"],
     "family": "spirit",
     "position": "middle",
@@ -834,6 +881,7 @@
   {
     "id": "crane",
     "name": "Żuraw",
+    "rarity": "rare",
     "counted": ["żurawia", "żurawie", "żurawi"],
     "family": "bird",
     "position": "back",
@@ -849,6 +897,7 @@
   {
     "id": "elk",
     "name": "Łoś",
+    "rarity": "epic",
     "counted": ["łosia", "łosie", "łosi"],
     "family": "beast",
     "position": "front",
@@ -864,6 +913,7 @@
   {
     "id": "leech",
     "name": "Pijawka",
+    "rarity": "common",
     "counted": ["pijawkę", "pijawki", "pijawek"],
     "family": "insect",
     "position": "middle",
@@ -879,6 +929,7 @@
   {
     "id": "harrier",
     "name": "Błotniak",
+    "rarity": "unique",
     "counted": ["błotniaka", "błotniaki", "błotniaków"],
     "family": "bird",
     "position": "back",
@@ -894,6 +945,7 @@
   {
     "id": "crayfish",
     "name": "Rak",
+    "rarity": "rare",
     "counted": ["raka", "raki", "raków"],
     "family": "spider",
     "position": "front",
@@ -910,6 +962,7 @@
   {
     "id": "sundew",
     "name": "Bagienna rosiczka",
+    "rarity": "unique",
     "counted": ["bagienną rosiczkę", "bagienne rosiczki", "bagiennych rosiczek"],
     "family": "spirit",
     "position": "front",
@@ -926,6 +979,7 @@
   {
     "id": "peatling",
     "name": "Torfiak",
+    "rarity": "epic",
     "counted": ["torfiaka", "torfiaki", "torfiaków"],
     "family": "stone",
     "position": "front",
@@ -942,6 +996,7 @@
   {
     "id": "will-o-wisp",
     "name": "Ognik",
+    "rarity": "rare",
     "counted": ["ognika", "ogniki", "ogników"],
     "family": "spirit",
     "position": "back",
@@ -958,6 +1013,7 @@
   {
     "id": "salamander",
     "name": "Salamandra",
+    "rarity": "unique",
     "counted": ["salamandrę", "salamandry", "salamander"],
     "family": "snake",
     "position": "middle",
@@ -974,6 +1030,7 @@
   {
     "id": "peat-cutter",
     "name": "Torfiarz",
+    "rarity": "epic",
     "counted": ["torfiarza", "torfiarze", "torfiarzy"],
     "family": "spirit",
     "position": "front",
@@ -990,6 +1047,7 @@
   {
     "id": "bog-worm",
     "name": "Czerw",
+    "rarity": "unique",
     "counted": ["czerwia", "czerwie", "czerwi"],
     "family": "insect",
     "position": "middle",
@@ -1006,6 +1064,7 @@
   {
     "id": "kikimora",
     "name": "Kikimora",
+    "rarity": "mythic",
     "counted": ["kikimorę", "kikimory", "kikimor"],
     "family": "spirit",
     "position": "middle",
@@ -1023,6 +1082,7 @@
   {
     "id": "mud-lord",
     "name": "Król Błót",
+    "rarity": "divine",
     "counted": ["Króla Błót", "Królów Błót", "Królów Błót"],
     "family": "stone",
     "position": "front",
@@ -1040,6 +1100,7 @@
   {
     "id": "squirrel",
     "name": "Wiewiórka",
+    "rarity": "common",
     "counted": ["wiewiórkę", "wiewiórki", "wiewiórek"],
     "family": "beast",
     "position": "back",
@@ -1055,6 +1116,7 @@
   {
     "id": "grass-snake",
     "name": "Zaskroniec",
+    "rarity": "common",
     "counted": ["zaskrońca", "zaskrońce", "zaskrońców"],
     "family": "snake",
     "position": "middle",
@@ -1070,6 +1132,7 @@
   {
     "id": "raccoon-dog",
     "name": "Jenot",
+    "rarity": "common",
     "counted": ["jenota", "jenoty", "jenotów"],
     "family": "beast",
     "position": "front",
@@ -1085,6 +1148,7 @@
   {
     "id": "antlion",
     "name": "Mrówkolew",
+    "rarity": "rare",
     "counted": ["mrówkolwa", "mrówkolwy", "mrówkolwów"],
     "family": "insect",
     "position": "back",
@@ -1100,6 +1164,7 @@
   {
     "id": "capercaillie",
     "name": "Głuszec",
+    "rarity": "rare",
     "counted": ["głuszca", "głuszce", "głuszców"],
     "family": "bird",
     "position": "front",
@@ -1115,6 +1180,7 @@
   {
     "id": "weasel",
     "name": "Łasica",
+    "rarity": "rare",
     "counted": ["łasicę", "łasice", "łasic"],
     "family": "beast",
     "position": "middle",
@@ -1130,6 +1196,7 @@
   {
     "id": "stag-beetle",
     "name": "Jelonek rogacz",
+    "rarity": "rare",
     "counted": ["jelonka rogacza", "jelonki rogacze", "jelonków rogaczy"],
     "family": "insect",
     "position": "front",
@@ -1145,6 +1212,7 @@
   {
     "id": "snake-hawk",
     "name": "Gadożer",
+    "rarity": "rare",
     "counted": ["gadożera", "gadożery", "gadożerów"],
     "family": "bird",
     "position": "back",
@@ -1161,6 +1229,7 @@
   {
     "id": "wildcat",
     "name": "Żbik",
+    "rarity": "rare",
     "counted": ["żbika", "żbiki", "żbików"],
     "family": "beast",
     "position": "middle",
@@ -1176,6 +1245,7 @@
   {
     "id": "black-stork",
     "name": "Bocian czarny",
+    "rarity": "rare",
     "counted": ["bociana czarnego", "bociany czarne", "bocianów czarnych"],
     "family": "bird",
     "position": "back",
@@ -1191,6 +1261,7 @@
   {
     "id": "mossling",
     "name": "Mchowiec",
+    "rarity": "unique",
     "counted": ["mchowca", "mchowce", "mchowców"],
     "family": "spirit",
     "position": "front",
@@ -1208,6 +1279,7 @@
   {
     "id": "imp",
     "name": "Chochlik",
+    "rarity": "unique",
     "counted": ["chochlika", "chochliki", "chochlików"],
     "family": "spirit",
     "position": "middle",
@@ -1223,6 +1295,7 @@
   {
     "id": "cross-spider",
     "name": "Krzyżak",
+    "rarity": "unique",
     "counted": ["krzyżaka", "krzyżaki", "krzyżaków"],
     "family": "spider",
     "position": "back",
@@ -1239,6 +1312,7 @@
   {
     "id": "mouflon",
     "name": "Muflon",
+    "rarity": "unique",
     "counted": ["muflona", "muflony", "muflonów"],
     "family": "beast",
     "position": "front",
@@ -1254,6 +1328,7 @@
   {
     "id": "falcon",
     "name": "Sokół",
+    "rarity": "unique",
     "counted": ["sokoła", "sokoły", "sokołów"],
     "family": "bird",
     "position": "back",
@@ -1269,6 +1344,7 @@
   {
     "id": "werewolf",
     "name": "Wilkołak",
+    "rarity": "unique",
     "counted": ["wilkołaka", "wilkołaki", "wilkołaków"],
     "family": "beast",
     "position": "middle",
@@ -1284,6 +1360,7 @@
   {
     "id": "wolf-shepherd",
     "name": "Wilczy pasterz",
+    "rarity": "unique",
     "counted": ["wilczego pasterza", "wilczych pasterzy", "wilczych pasterzy"],
     "family": "spirit",
     "position": "back",
@@ -1300,6 +1377,7 @@
   {
     "id": "aurochs",
     "name": "Tur",
+    "rarity": "epic",
     "counted": ["tura", "tury", "turów"],
     "family": "beast",
     "position": "front",
@@ -1315,6 +1393,7 @@
   {
     "id": "aesculapian-snake",
     "name": "Połoz",
+    "rarity": "epic",
     "counted": ["połoza", "połozy", "połozów"],
     "family": "snake",
     "position": "middle",
@@ -1330,6 +1409,7 @@
   {
     "id": "strzyga",
     "name": "Strzyga",
+    "rarity": "epic",
     "counted": ["strzygę", "strzygi", "strzyg"],
     "family": "spirit",
     "position": "back",
@@ -1345,6 +1425,7 @@
   {
     "id": "phantasm",
     "name": "Zwid",
+    "rarity": "common",
     "counted": ["zwida", "zwidy", "zwidów"],
     "family": "spirit",
     "position": "back",
@@ -1361,6 +1442,7 @@
   {
     "id": "black-grouse",
     "name": "Cietrzew",
+    "rarity": "unique",
     "counted": ["cietrzewia", "cietrzewie", "cietrzewi"],
     "family": "bird",
     "position": "middle",
@@ -1376,6 +1458,7 @@
   {
     "id": "diving-beetle",
     "name": "Pływak",
+    "rarity": "epic",
     "counted": ["pływaka", "pływaki", "pływaków"],
     "family": "insect",
     "position": "middle",
@@ -1392,6 +1475,7 @@
   {
     "id": "little-owl",
     "name": "Sowiszcze",
+    "rarity": "rare",
     "counted": ["sowiszcze", "sowiszcza", "sowiszczy"],
     "family": "bird",
     "position": "back",
@@ -1407,6 +1491,7 @@
   {
     "id": "zmij",
     "name": "Żmij",
+    "rarity": "epic",
     "counted": ["żmija", "żmije", "żmijów"],
     "family": "snake",
     "position": "front",
@@ -1424,6 +1509,7 @@
   {
     "id": "fume-spirit",
     "name": "Zaduch",
+    "rarity": "common",
     "counted": ["zaducha", "zaduchy", "zaduchów"],
     "family": "spirit",
     "position": "middle",
@@ -1440,6 +1526,7 @@
   {
     "id": "mine-spirit",
     "name": "Skarbnik",
+    "rarity": "rare",
     "counted": ["skarbnika", "skarbniki", "skarbników"],
     "family": "spirit",
     "position": "back",
@@ -1456,6 +1543,7 @@
   {
     "id": "giant-rat",
     "name": "Szczur",
+    "rarity": "common",
     "counted": ["szczura", "szczury", "szczurów"],
     "family": "beast",
     "position": "middle",
@@ -1472,6 +1560,7 @@
   {
     "id": "pond-turtle",
     "name": "Żółw błotny",
+    "rarity": "rare",
     "counted": ["żółwia błotnego", "żółwie błotne", "żółwi błotnych"],
     "family": "snake",
     "position": "front",
@@ -1488,6 +1577,7 @@
   {
     "id": "mink",
     "name": "Norka",
+    "rarity": "unique",
     "counted": ["norkę", "norki", "norek"],
     "family": "beast",
     "position": "middle",
@@ -1503,6 +1593,7 @@
   {
     "id": "dragonfly",
     "name": "Ważka",
+    "rarity": "common",
     "counted": ["ważkę", "ważki", "ważek"],
     "family": "insect",
     "position": "back",
@@ -1518,6 +1609,7 @@
   {
     "id": "pike",
     "name": "Szczupak",
+    "rarity": "rare",
     "counted": ["szczupaka", "szczupaki", "szczupaków"],
     "family": "snake",
     "position": "front",
@@ -1534,6 +1626,7 @@
   {
     "id": "water-spider",
     "name": "Topik",
+    "rarity": "unique",
     "counted": ["topika", "topiki", "topików"],
     "family": "spider",
     "position": "middle",
@@ -1550,6 +1643,7 @@
   {
     "id": "black-tern",
     "name": "Rybitwa",
+    "rarity": "common",
     "counted": ["rybitwę", "rybitwy", "rybitw"],
     "family": "bird",
     "position": "back",
@@ -1565,6 +1659,7 @@
   {
     "id": "wooden-idol",
     "name": "Drewniany bożek",
+    "rarity": "rare",
     "counted": ["drewnianego bożka", "drewniane bożki", "drewnianych bożków"],
     "family": "stone",
     "position": "front",
@@ -1582,6 +1677,7 @@
   {
     "id": "veles-serpent",
     "name": "Wąż Welesa",
+    "rarity": "epic",
     "counted": ["węża Welesa", "węże Welesa", "węży Welesa"],
     "family": "snake",
     "position": "middle",
@@ -1598,6 +1694,7 @@
   {
     "id": "pagan-priest",
     "name": "Żerca",
+    "rarity": "epic",
     "counted": ["żercę", "żerców", "żerców"],
     "family": "spirit",
     "position": "back",
@@ -1614,6 +1711,7 @@
   {
     "id": "bog-demon",
     "name": "Bagiennik",
+    "rarity": "unique",
     "counted": ["bagiennika", "bagienniki", "bagienników"],
     "family": "spirit",
     "position": "front",
@@ -1630,6 +1728,7 @@
   {
     "id": "tick",
     "name": "Wielki Kleszcz",
+    "rarity": "common",
     "counted": ["wielkiego kleszcza", "wielkie kleszcze", "wielkich kleszczy"],
     "family": "spider",
     "position": "middle",
@@ -1646,6 +1745,7 @@
   {
     "id": "night-heron",
     "name": "Ślepowron",
+    "rarity": "rare",
     "counted": ["ślepowrona", "ślepowrony", "ślepowronów"],
     "family": "bird",
     "position": "back",
@@ -1661,6 +1761,7 @@
   {
     "id": "bies",
     "name": "Bies",
+    "rarity": "epic",
     "counted": ["biesa", "biesy", "biesów"],
     "family": "spirit",
     "position": "front",
@@ -1678,6 +1779,7 @@
   {
     "id": "black-goat",
     "name": "Czarny kozioł",
+    "rarity": "unique",
     "counted": ["czarnego kozła", "czarne kozły", "czarnych kozłów"],
     "family": "beast",
     "position": "middle",
@@ -1694,6 +1796,7 @@
   {
     "id": "klobuk",
     "name": "Kłobuk",
+    "rarity": "unique",
     "counted": ["kłobuka", "kłobuki", "kłobuków"],
     "family": "bird",
     "position": "back",
@@ -1711,6 +1814,7 @@
   {
     "id": "mamuna",
     "name": "Mamuna",
+    "rarity": "mythic",
     "counted": ["mamunę", "mamuny", "mamun"],
     "family": "spirit",
     "position": "middle",
@@ -1728,6 +1832,7 @@
   {
     "id": "rokita",
     "name": "Rokita",
+    "rarity": "divine",
     "counted": ["Rokitę", "Rokitów", "Rokitów"],
     "family": "spirit",
     "position": "front",
@@ -1746,6 +1851,7 @@
   {
     "id": "sandman",
     "name": "Piaskun",
+    "rarity": "rare",
     "counted": ["piaskuna", "piaskuny", "piaskunów"],
     "family": "stone",
     "position": "front",
@@ -1763,6 +1869,7 @@
   {
     "id": "heather-mare",
     "name": "Wrzosowa Mara",
+    "rarity": "unique",
     "counted": ["wrzosową marę", "wrzosowe mary", "wrzosowych mar"],
     "family": "spirit",
     "position": "middle",
@@ -1779,6 +1886,7 @@
   {
     "id": "nightjar",
     "name": "Lelek",
+    "rarity": "common",
     "counted": ["lelka", "lelki", "lelków"],
     "family": "bird",
     "position": "back",
@@ -1794,6 +1902,7 @@
   {
     "id": "resin-golem",
     "name": "Żywicznik",
+    "rarity": "unique",
     "counted": ["żywicznika", "żywiczniki", "żywiczników"],
     "family": "stone",
     "position": "front",
@@ -1810,6 +1919,7 @@
   {
     "id": "barkborer",
     "name": "Korojad",
+    "rarity": "common",
     "counted": ["korojada", "korojady", "korojadów"],
     "family": "insect",
     "position": "middle",
@@ -1826,6 +1936,7 @@
   {
     "id": "tar-moth",
     "name": "Smolna Ćma",
+    "rarity": "rare",
     "counted": ["smolną ćmę", "smolne ćmy", "smolnych ciem"],
     "family": "insect",
     "position": "back",
@@ -1842,6 +1953,7 @@
   {
     "id": "drought-husk",
     "name": "Suchotnik",
+    "rarity": "rare",
     "counted": ["suchotnika", "suchotniki", "suchotników"],
     "family": "spirit",
     "position": "front",
@@ -1858,6 +1970,7 @@
   {
     "id": "sand-whirl",
     "name": "Piaskowy Wir",
+    "rarity": "unique",
     "counted": ["piaskowy wir", "piaskowe wiry", "piaskowych wirów"],
     "family": "spirit",
     "position": "middle",
@@ -1874,6 +1987,7 @@
   {
     "id": "barrow-wight",
     "name": "Kurhannik",
+    "rarity": "epic",
     "counted": ["kurhannika", "kurhanniki", "kurhanników"],
     "family": "spirit",
     "position": "back",
@@ -1890,6 +2004,7 @@
   {
     "id": "tar-burner",
     "name": "Smolarz",
+    "rarity": "common",
     "counted": ["smolarza", "smolarze", "smolarzy"],
     "family": "spirit",
     "position": "front",
@@ -1906,6 +2021,7 @@
   {
     "id": "charcoal-imp",
     "name": "Węglik",
+    "rarity": "rare",
     "counted": ["węglika", "węgliki", "węglików"],
     "family": "stone",
     "position": "middle",
@@ -1922,6 +2038,7 @@
   {
     "id": "latawiec",
     "name": "Latawiec",
+    "rarity": "unique",
     "counted": ["latawca", "latawce", "latawców"],
     "family": "spirit",
     "position": "back",
@@ -1938,6 +2055,7 @@
   {
     "id": "charred-pine",
     "name": "Zwęglak",
+    "rarity": "epic",
     "counted": ["zwęglaka", "zwęglaki", "zwęglaków"],
     "family": "spirit",
     "position": "front",
@@ -1955,6 +2073,7 @@
   {
     "id": "ash-wraith",
     "name": "Popielec",
+    "rarity": "unique",
     "counted": ["popielca", "popielce", "popielców"],
     "family": "spirit",
     "position": "middle",
@@ -1971,6 +2090,7 @@
   {
     "id": "spark-swarm",
     "name": "Iskrzak",
+    "rarity": "epic",
     "counted": ["iskrzaka", "iskrzaki", "iskrzaków"],
     "family": "bird",
     "position": "back",
@@ -1987,6 +2107,7 @@
   {
     "id": "noon-wraith",
     "name": "Południca",
+    "rarity": "mythic",
     "counted": ["południcę", "południce", "południc"],
     "family": "spirit",
     "position": "middle",
@@ -2004,6 +2125,7 @@
   {
     "id": "rarog",
     "name": "Raróg",
+    "rarity": "divine",
     "counted": ["raroga", "rarogi", "rarogów"],
     "family": "bird",
     "position": "front",
@@ -2022,6 +2144,7 @@
   {
     "id": "needleback",
     "name": "Iglak",
+    "rarity": "rare",
     "counted": ["iglaka", "iglaki", "iglaków"],
     "family": "beast",
     "position": "front",
@@ -2039,6 +2162,7 @@
   {
     "id": "smooth-snake",
     "name": "Gniewosz",
+    "rarity": "unique",
     "counted": ["gniewosza", "gniewosze", "gniewoszy"],
     "family": "snake",
     "position": "middle",
@@ -2055,6 +2179,7 @@
   {
     "id": "rustler",
     "name": "Szeleśnik",
+    "rarity": "common",
     "counted": ["szeleśnika", "szeleśniki", "szeleśników"],
     "family": "spirit",
     "position": "back",
@@ -2072,6 +2197,7 @@
   {
     "id": "millipede",
     "name": "Wij",
+    "rarity": "unique",
     "counted": ["wija", "wije", "wijów"],
     "family": "insect",
     "position": "front",
@@ -2088,6 +2214,7 @@
   {
     "id": "fernling",
     "name": "Paprotnik",
+    "rarity": "common",
     "counted": ["paprotnika", "paprotniki", "paprotników"],
     "family": "spirit",
     "position": "middle",
@@ -2106,6 +2233,7 @@
   {
     "id": "mantis",
     "name": "Modliszka",
+    "rarity": "rare",
     "counted": ["modliszkę", "modliszki", "modliszek"],
     "family": "insect",
     "position": "back",
@@ -2122,6 +2250,7 @@
   {
     "id": "dog-headed",
     "name": "Psiogłowiec",
+    "rarity": "rare",
     "counted": ["psiogłowca", "psiogłowce", "psiogłowców"],
     "family": "beast",
     "position": "front",
@@ -2137,6 +2266,7 @@
   {
     "id": "ghost-coachman",
     "name": "Woźnica",
+    "rarity": "unique",
     "counted": ["woźnicę", "woźnice", "woźniców"],
     "family": "spirit",
     "position": "middle",
@@ -2153,6 +2283,7 @@
   {
     "id": "gadfly",
     "name": "Giez",
+    "rarity": "epic",
     "counted": ["gza", "gzy", "gzów"],
     "family": "insect",
     "position": "back",
@@ -2168,6 +2299,7 @@
   {
     "id": "rootwad",
     "name": "Wykrotnik",
+    "rarity": "common",
     "counted": ["wykrotnika", "wykrotniki", "wykrotników"],
     "family": "stone",
     "position": "front",
@@ -2186,6 +2318,7 @@
   {
     "id": "murkling",
     "name": "Mrokun",
+    "rarity": "rare",
     "counted": ["mrokuna", "mrokuny", "mrokunów"],
     "family": "spirit",
     "position": "middle",
@@ -2204,6 +2337,7 @@
   {
     "id": "strangler",
     "name": "Dusiciel",
+    "rarity": "unique",
     "counted": ["dusiciela", "dusiciele", "dusicieli"],
     "family": "spirit",
     "position": "back",
@@ -2220,6 +2354,7 @@
   {
     "id": "bone-gnawer",
     "name": "Gnatojad",
+    "rarity": "epic",
     "counted": ["gnatojada", "gnatojady", "gnatojadów"],
     "family": "beast",
     "position": "front",
@@ -2235,6 +2370,7 @@
   {
     "id": "carcass",
     "name": "Truchło",
+    "rarity": "unique",
     "counted": ["truchło", "truchła", "truchł"],
     "family": "spirit",
     "position": "middle",
@@ -2252,6 +2388,7 @@
   {
     "id": "smoke-hound",
     "name": "Ogar",
+    "rarity": "epic",
     "counted": ["ogara", "ogary", "ogarów"],
     "family": "beast",
     "position": "back",
@@ -2267,6 +2404,7 @@
   {
     "id": "nightingale-robber",
     "name": "Słowik Rozbójnik",
+    "rarity": "mythic",
     "counted": ["słowika rozbójnika", "słowiki rozbójniki", "słowików rozbójników"],
     "family": "bird",
     "position": "middle",
@@ -2284,6 +2422,7 @@
   {
     "id": "night-huntsman",
     "name": "Nocny Łowczy",
+    "rarity": "divine",
     "counted": ["nocnego łowczego", "nocnych łowczych", "nocnych łowczych"],
     "family": "spirit",
     "position": "back",
@@ -2302,6 +2441,7 @@
   {
     "id": "lichen-beard",
     "name": "Brodacz",
+    "rarity": "rare",
     "counted": ["brodacza", "brodacze", "brodaczy"],
     "family": "spirit",
     "position": "front",
@@ -2319,6 +2459,7 @@
   {
     "id": "hollow-dweller",
     "name": "Dziuplak",
+    "rarity": "unique",
     "counted": ["dziuplaka", "dziuplaki", "dziuplaków"],
     "family": "beast",
     "position": "middle",
@@ -2335,6 +2476,7 @@
   {
     "id": "murmur-wraith",
     "name": "Szumiec",
+    "rarity": "common",
     "counted": ["szumca", "szumce", "szumców"],
     "family": "spirit",
     "position": "back",
@@ -2351,6 +2493,7 @@
   {
     "id": "rotwood",
     "name": "Murszak",
+    "rarity": "unique",
     "counted": ["murszaka", "murszaki", "murszaków"],
     "family": "stone",
     "position": "front",
@@ -2368,6 +2511,7 @@
   {
     "id": "puffball",
     "name": "Purchawiec",
+    "rarity": "common",
     "counted": ["purchawca", "purchawce", "purchawców"],
     "family": "spirit",
     "position": "middle",
@@ -2385,6 +2529,7 @@
   {
     "id": "earwig",
     "name": "Skorek",
+    "rarity": "rare",
     "counted": ["skorka", "skorki", "skorków"],
     "family": "insect",
     "position": "back",
@@ -2400,6 +2545,7 @@
   {
     "id": "headless",
     "name": "Bezgłowiec",
+    "rarity": "rare",
     "counted": ["bezgłowca", "bezgłowce", "bezgłowców"],
     "family": "spirit",
     "position": "front",
@@ -2417,6 +2563,7 @@
   {
     "id": "chochol",
     "name": "Chochoł",
+    "rarity": "unique",
     "counted": ["chochoła", "chochoły", "chochołów"],
     "family": "spirit",
     "position": "middle",
@@ -2434,6 +2581,7 @@
   {
     "id": "smetek",
     "name": "Smętek",
+    "rarity": "epic",
     "counted": ["smętka", "smętki", "smętków"],
     "family": "spirit",
     "position": "back",
@@ -2450,6 +2598,7 @@
   {
     "id": "deadman",
     "name": "Umrzyk",
+    "rarity": "common",
     "counted": ["umrzyka", "umrzyki", "umrzyków"],
     "family": "spirit",
     "position": "front",
@@ -2467,6 +2616,7 @@
   {
     "id": "burying-beetle",
     "name": "Grabarz",
+    "rarity": "rare",
     "counted": ["grabarza", "grabarze", "grabarzy"],
     "family": "insect",
     "position": "middle",
@@ -2484,6 +2634,7 @@
   {
     "id": "bell-ringer",
     "name": "Dzwonnik",
+    "rarity": "unique",
     "counted": ["dzwonnika", "dzwonniki", "dzwonników"],
     "family": "spirit",
     "position": "back",
@@ -2500,6 +2651,7 @@
   {
     "id": "abomination",
     "name": "Poczwara",
+    "rarity": "epic",
     "counted": ["poczwarę", "poczwary", "poczwar"],
     "family": "beast",
     "position": "front",
@@ -2515,6 +2667,7 @@
   {
     "id": "koltun",
     "name": "Kołtun",
+    "rarity": "unique",
     "counted": ["kołtuna", "kołtuny", "kołtunów"],
     "family": "spirit",
     "position": "middle",
@@ -2531,6 +2684,7 @@
   {
     "id": "bebok",
     "name": "Bebok",
+    "rarity": "epic",
     "counted": ["beboka", "beboki", "beboków"],
     "family": "spirit",
     "position": "back",
@@ -2547,6 +2701,7 @@
   {
     "id": "plague-maiden",
     "name": "Morowa Dziewica",
+    "rarity": "mythic",
     "counted": ["morową dziewicę", "morowe dziewice", "morowych dziewic"],
     "family": "spirit",
     "position": "middle",
@@ -2565,6 +2720,7 @@
   {
     "id": "moon-eater",
     "name": "Księżycożerca",
+    "rarity": "divine",
     "counted": ["księżycożercę", "księżycożerce", "księżycożerców"],
     "family": "spirit",
     "position": "front",
@@ -2583,6 +2739,7 @@
   {
     "id": "marmot",
     "name": "Świstak",
+    "rarity": "rare",
     "counted": ["świstaka", "świstaki", "świstaków"],
     "family": "beast",
     "position": "front",
@@ -2598,6 +2755,7 @@
   {
     "id": "roller",
     "name": "Kraska",
+    "rarity": "unique",
     "counted": ["kraskę", "kraski", "krasek"],
     "family": "bird",
     "position": "middle",
@@ -2613,6 +2771,7 @@
   {
     "id": "echo",
     "name": "Pogłos",
+    "rarity": "common",
     "counted": ["pogłos", "pogłosy", "pogłosów"],
     "family": "spirit",
     "position": "back",
@@ -2629,6 +2788,7 @@
   {
     "id": "chamois",
     "name": "Kozica",
+    "rarity": "unique",
     "counted": ["kozicę", "kozice", "kozic"],
     "family": "beast",
     "position": "front",
@@ -2645,6 +2805,7 @@
   {
     "id": "wallcreeper",
     "name": "Pomurnik",
+    "rarity": "common",
     "counted": ["pomurnika", "pomurniki", "pomurników"],
     "family": "bird",
     "position": "middle",
@@ -2660,6 +2821,7 @@
   {
     "id": "swift",
     "name": "Jerzyk",
+    "rarity": "rare",
     "counted": ["jerzyka", "jerzyki", "jerzyków"],
     "family": "bird",
     "position": "back",
@@ -2675,6 +2837,7 @@
   {
     "id": "stone-rooster",
     "name": "Kamienny Kogut",
+    "rarity": "rare",
     "counted": ["kamiennego koguta", "kamienne koguty", "kamiennych kogutów"],
     "family": "stone",
     "position": "front",
@@ -2691,6 +2854,7 @@
   {
     "id": "cicada",
     "name": "Piewik",
+    "rarity": "unique",
     "counted": ["piewika", "piewiki", "piewików"],
     "family": "insect",
     "position": "middle",
@@ -2707,6 +2871,7 @@
   {
     "id": "hoopoe",
     "name": "Dudek",
+    "rarity": "epic",
     "counted": ["dudka", "dudki", "dudków"],
     "family": "bird",
     "position": "back",
@@ -2722,6 +2887,7 @@
   {
     "id": "wolverine",
     "name": "Rosomak",
+    "rarity": "common",
     "counted": ["rosomaka", "rosomaki", "rosomaków"],
     "family": "beast",
     "position": "front",
@@ -2737,6 +2903,7 @@
   {
     "id": "vulture",
     "name": "Sęp",
+    "rarity": "rare",
     "counted": ["sępa", "sępy", "sępów"],
     "family": "bird",
     "position": "middle",
@@ -2752,6 +2919,7 @@
   {
     "id": "shrike",
     "name": "Dzierzba",
+    "rarity": "unique",
     "counted": ["dzierzbę", "dzierzby", "dzierzb"],
     "family": "bird",
     "position": "back",
@@ -2767,6 +2935,7 @@
   {
     "id": "stone-knight",
     "name": "Kamienny Rycerz",
+    "rarity": "epic",
     "counted": ["kamiennego rycerza", "kamiennych rycerzy", "kamiennych rycerzy"],
     "family": "stone",
     "position": "front",
@@ -2783,6 +2952,7 @@
   {
     "id": "dormouse",
     "name": "Popielica",
+    "rarity": "unique",
     "counted": ["popielicę", "popielice", "popielic"],
     "family": "beast",
     "position": "middle",
@@ -2798,6 +2968,7 @@
   {
     "id": "bee-eater",
     "name": "Żołna",
+    "rarity": "epic",
     "counted": ["żołnę", "żołny", "żołn"],
     "family": "bird",
     "position": "back",
@@ -2813,6 +2984,7 @@
   {
     "id": "griffin",
     "name": "Gryf",
+    "rarity": "mythic",
     "counted": ["gryfa", "gryfy", "gryfów"],
     "family": "bird",
     "position": "middle",
@@ -2829,6 +3001,7 @@
   {
     "id": "stolem",
     "name": "Stolem",
+    "rarity": "divine",
     "counted": ["stolema", "stolemy", "stolemów"],
     "family": "stone",
     "position": "front",
@@ -2846,6 +3019,7 @@
   {
     "id": "tarpan",
     "name": "Tarpan",
+    "rarity": "rare",
     "counted": ["tarpana", "tarpany", "tarpanów"],
     "family": "beast",
     "position": "front",
@@ -2861,6 +3035,7 @@
   {
     "id": "jay",
     "name": "Sójka",
+    "rarity": "unique",
     "counted": ["sójkę", "sójki", "sójek"],
     "family": "bird",
     "position": "middle",
@@ -2877,6 +3052,7 @@
   {
     "id": "black-woodpecker",
     "name": "Dzięcioł czarny",
+    "rarity": "common",
     "counted": ["dzięcioła czarnego", "dzięcioły czarne", "dzięciołów czarnych"],
     "family": "bird",
     "position": "back",
@@ -2892,6 +3068,7 @@
   {
     "id": "wood-ant",
     "name": "Rudnica",
+    "rarity": "unique",
     "counted": ["rudnicę", "rudnice", "rudnic"],
     "family": "insect",
     "position": "front",
@@ -2908,6 +3085,7 @@
   {
     "id": "changeling",
     "name": "Odmieniec",
+    "rarity": "common",
     "counted": ["odmieńca", "odmieńce", "odmieńców"],
     "family": "spirit",
     "position": "middle",
@@ -2923,6 +3101,7 @@
   {
     "id": "nightshade",
     "name": "Pokrzyk",
+    "rarity": "rare",
     "counted": ["pokrzyk", "pokrzyki", "pokrzyków"],
     "family": "spirit",
     "position": "back",
@@ -2940,6 +3119,7 @@
   {
     "id": "great-slug",
     "name": "Pomrów",
+    "rarity": "rare",
     "counted": ["pomrowa", "pomrowy", "pomrowów"],
     "family": "insect",
     "position": "front",
@@ -2956,6 +3136,7 @@
   {
     "id": "mistletoe-leech",
     "name": "Jemiołak",
+    "rarity": "unique",
     "counted": ["jemiołaka", "jemiołaki", "jemiołaków"],
     "family": "spirit",
     "position": "middle",
@@ -2972,6 +3153,7 @@
   {
     "id": "kingfisher",
     "name": "Zimorodek",
+    "rarity": "epic",
     "counted": ["zimorodka", "zimorodki", "zimorodków"],
     "family": "bird",
     "position": "back",
@@ -2987,6 +3169,7 @@
   {
     "id": "witch-cauldron",
     "name": "Kocioł",
+    "rarity": "common",
     "counted": ["kocioł", "kotły", "kotłów"],
     "family": "stone",
     "position": "front",
@@ -3003,6 +3186,7 @@
   {
     "id": "witch-broom",
     "name": "Miotła",
+    "rarity": "rare",
     "counted": ["miotłę", "miotły", "mioteł"],
     "family": "spirit",
     "position": "middle",
@@ -3019,6 +3203,7 @@
   {
     "id": "hedge-witch",
     "name": "Wiedźma",
+    "rarity": "unique",
     "counted": ["wiedźmę", "wiedźmy", "wiedźm"],
     "family": "spirit",
     "position": "back",
@@ -3034,6 +3219,7 @@
   {
     "id": "empty-armor",
     "name": "Pusta Zbroja",
+    "rarity": "epic",
     "counted": ["pustą zbroję", "puste zbroje", "pustych zbroi"],
     "family": "stone",
     "position": "front",
@@ -3050,6 +3236,7 @@
   {
     "id": "haunted-portrait",
     "name": "Portret",
+    "rarity": "unique",
     "counted": ["portret", "portrety", "portretów"],
     "family": "spirit",
     "position": "middle",
@@ -3066,6 +3253,7 @@
   {
     "id": "black-grimoire",
     "name": "Czarna Księga",
+    "rarity": "epic",
     "counted": ["czarną księgę", "czarne księgi", "czarnych ksiąg"],
     "family": "spirit",
     "position": "back",
@@ -3082,6 +3270,7 @@
   {
     "id": "cuckoo",
     "name": "Kukułka",
+    "rarity": "mythic",
     "counted": ["kukułkę", "kukułki", "kukułek"],
     "family": "bird",
     "position": "middle",
@@ -3098,6 +3287,7 @@
   {
     "id": "twardowski",
     "name": "Pan Twardowski",
+    "rarity": "divine",
     "counted": ["pana Twardowskiego", "panów Twardowskich", "panów Twardowskich"],
     "family": "spirit",
     "position": "back",
@@ -3116,6 +3306,7 @@
   {
     "id": "fire-wheel",
     "name": "Ogniste Koło",
+    "rarity": "rare",
     "counted": ["ogniste koło", "ogniste koła", "ognistych kół"],
     "family": "spirit",
     "position": "front",
@@ -3133,6 +3324,7 @@
   {
     "id": "nutcracker",
     "name": "Orzechówka",
+    "rarity": "unique",
     "counted": ["orzechówkę", "orzechówki", "orzechówek"],
     "family": "bird",
     "position": "middle",
@@ -3148,6 +3340,7 @@
   {
     "id": "seeress",
     "name": "Wieszczka",
+    "rarity": "common",
     "counted": ["wieszczkę", "wieszczki", "wieszczek"],
     "family": "spirit",
     "position": "back",
@@ -3163,6 +3356,7 @@
   {
     "id": "mortar",
     "name": "Moździerz",
+    "rarity": "unique",
     "counted": ["moździerz", "moździerze", "moździerzy"],
     "family": "stone",
     "position": "front",
@@ -3179,6 +3373,7 @@
   {
     "id": "witch-hare",
     "name": "Zajęczyca",
+    "rarity": "common",
     "counted": ["zajęczycę", "zajęczyce", "zajęczyc"],
     "family": "beast",
     "position": "middle",
@@ -3194,6 +3389,7 @@
   {
     "id": "broom-witch",
     "name": "Czarownica",
+    "rarity": "rare",
     "counted": ["czarownicę", "czarownice", "czarownic"],
     "family": "spirit",
     "position": "back",
@@ -3209,6 +3405,7 @@
   {
     "id": "dance-frenzy",
     "name": "Pląsawica",
+    "rarity": "rare",
     "counted": ["pląsawicę", "pląsawice", "pląsawic"],
     "family": "spirit",
     "position": "front",
@@ -3224,6 +3421,7 @@
   {
     "id": "magpie",
     "name": "Sroka",
+    "rarity": "unique",
     "counted": ["srokę", "sroki", "srok"],
     "family": "bird",
     "position": "middle",
@@ -3239,6 +3437,7 @@
   {
     "id": "cursed-piper",
     "name": "Grajek",
+    "rarity": "epic",
     "counted": ["grajka", "grajków", "grajków"],
     "family": "spirit",
     "position": "back",
@@ -3254,6 +3453,7 @@
   {
     "id": "offering-oven",
     "name": "Piec",
+    "rarity": "common",
     "counted": ["piec", "piece", "pieców"],
     "family": "stone",
     "position": "front",
@@ -3271,6 +3471,7 @@
   {
     "id": "wax-doll",
     "name": "Woskowa Lalka",
+    "rarity": "rare",
     "counted": ["woskową lalkę", "woskowe lalki", "woskowych lalek"],
     "family": "spirit",
     "position": "middle",
@@ -3287,6 +3488,7 @@
   {
     "id": "fate-spinner",
     "name": "Prządka",
+    "rarity": "unique",
     "counted": ["prządkę", "prządki", "prządek"],
     "family": "spirit",
     "position": "back",
@@ -3302,6 +3504,7 @@
   {
     "id": "hen-leg-hut",
     "name": "Kurza Chata",
+    "rarity": "epic",
     "counted": ["kurzą chatę", "kurze chaty", "kurzych chat"],
     "family": "stone",
     "position": "front",
@@ -3318,6 +3521,7 @@
   {
     "id": "black-goose",
     "name": "Czarna Gęś",
+    "rarity": "unique",
     "counted": ["czarną gęś", "czarne gęsi", "czarnych gęsi"],
     "family": "bird",
     "position": "middle",
@@ -3333,6 +3537,7 @@
   {
     "id": "burning-skull",
     "name": "Płonąca Czaszka",
+    "rarity": "epic",
     "counted": ["płonącą czaszkę", "płonące czaszki", "płonących czaszek"],
     "family": "spirit",
     "position": "back",
@@ -3350,6 +3555,7 @@
   {
     "id": "kostucha",
     "name": "Kostucha",
+    "rarity": "mythic",
     "counted": ["kostuchę", "kostuchy", "kostuch"],
     "family": "spirit",
     "position": "middle",
@@ -3367,6 +3573,7 @@
   {
     "id": "baba-yaga",
     "name": "Baba Jaga",
+    "rarity": "divine",
     "counted": ["Babę Jagę", "Baby Jagi", "Bab Jag"],
     "family": "spirit",
     "position": "middle",
@@ -3385,6 +3592,7 @@
   {
     "id": "death-boat",
     "name": "Czółno",
+    "rarity": "rare",
     "counted": ["czółno", "czółna", "czółen"],
     "family": "stone",
     "position": "front",
@@ -3401,6 +3609,7 @@
   {
     "id": "water-strider",
     "name": "Nartnik",
+    "rarity": "unique",
     "counted": ["nartnika", "nartniki", "nartników"],
     "family": "insect",
     "position": "middle",
@@ -3418,6 +3627,7 @@
   {
     "id": "nameless",
     "name": "Bezimienny",
+    "rarity": "common",
     "counted": ["bezimiennego", "bezimiennych", "bezimiennych"],
     "family": "spirit",
     "position": "back",
@@ -3435,6 +3645,7 @@
   {
     "id": "bridge-keeper",
     "name": "Mostnik",
+    "rarity": "unique",
     "counted": ["mostnika", "mostniki", "mostników"],
     "family": "spirit",
     "position": "front",
@@ -3451,6 +3662,7 @@
   {
     "id": "harvestman",
     "name": "Kosarz",
+    "rarity": "common",
     "counted": ["kosarza", "kosarze", "kosarzy"],
     "family": "spider",
     "position": "middle",
@@ -3466,6 +3678,7 @@
   {
     "id": "death-candle",
     "name": "Gromnica",
+    "rarity": "rare",
     "counted": ["gromnicę", "gromnice", "gromnic"],
     "family": "spirit",
     "position": "back",
@@ -3483,6 +3696,7 @@
   {
     "id": "mole-cricket",
     "name": "Turkuć",
+    "rarity": "rare",
     "counted": ["turkucia", "turkucie", "turkuci"],
     "family": "insect",
     "position": "front",
@@ -3499,6 +3713,7 @@
   {
     "id": "forefather",
     "name": "Praszczur",
+    "rarity": "unique",
     "counted": ["praszczura", "praszczurów", "praszczurów"],
     "family": "spirit",
     "position": "middle",
@@ -3514,6 +3729,7 @@
   {
     "id": "giant-mole",
     "name": "Kret",
+    "rarity": "epic",
     "counted": ["kreta", "krety", "kretów"],
     "family": "beast",
     "position": "back",
@@ -3530,6 +3746,7 @@
   {
     "id": "coffin",
     "name": "Trumna",
+    "rarity": "common",
     "counted": ["trumnę", "trumny", "trumien"],
     "family": "stone",
     "position": "front",
@@ -3546,6 +3763,7 @@
   {
     "id": "two-headed-snake",
     "name": "Dwugłowiec",
+    "rarity": "rare",
     "counted": ["dwugłowca", "dwugłowce", "dwugłowców"],
     "family": "snake",
     "position": "middle",
@@ -3562,6 +3780,7 @@
   {
     "id": "candle-snuffer",
     "name": "Zgaśnik",
+    "rarity": "unique",
     "counted": ["zgaśnika", "zgaśniki", "zgaśników"],
     "family": "spirit",
     "position": "back",
@@ -3579,6 +3798,7 @@
   {
     "id": "gatekeeper",
     "name": "Odźwierny",
+    "rarity": "epic",
     "counted": ["odźwiernego", "odźwiernych", "odźwiernych"],
     "family": "spirit",
     "position": "front",
@@ -3595,6 +3815,7 @@
   {
     "id": "hourglass",
     "name": "Klepsydra",
+    "rarity": "unique",
     "counted": ["klepsydrę", "klepsydry", "klepsydr"],
     "family": "stone",
     "position": "middle",
@@ -3612,6 +3833,7 @@
   {
     "id": "shade",
     "name": "Cień Zmarłego",
+    "rarity": "epic",
     "counted": ["cień zmarłego", "cienie zmarłych", "cieni zmarłych"],
     "family": "spirit",
     "position": "back",
@@ -3628,6 +3850,7 @@
   {
     "id": "indrik",
     "name": "Indryk",
+    "rarity": "mythic",
     "counted": ["indryka", "indryki", "indryków"],
     "family": "beast",
     "position": "front",
@@ -3645,6 +3868,7 @@
   {
     "id": "nyja",
     "name": "Nyja",
+    "rarity": "divine",
     "counted": ["Nyję", "Nyje", "Nyj"],
     "family": "spirit",
     "position": "middle",
@@ -3663,6 +3887,7 @@
   {
     "id": "woolly-rhino",
     "name": "Nosorożec włochaty",
+    "rarity": "rare",
     "counted": ["nosorożca włochatego", "nosorożce włochate", "nosorożców włochatych"],
     "family": "beast",
     "position": "front",
@@ -3679,6 +3904,7 @@
   {
     "id": "bumblebee",
     "name": "Trzmiel",
+    "rarity": "unique",
     "counted": ["trzmiela", "trzmiele", "trzmieli"],
     "family": "insect",
     "position": "middle",
@@ -3695,6 +3921,7 @@
   {
     "id": "stampede",
     "name": "Tętent",
+    "rarity": "common",
     "counted": ["tętent", "tętenty", "tętentów"],
     "family": "spirit",
     "position": "back",
@@ -3711,6 +3938,7 @@
   {
     "id": "cockroach",
     "name": "Karaczan",
+    "rarity": "unique",
     "counted": ["karaczana", "karaczany", "karaczanów"],
     "family": "insect",
     "position": "front",
@@ -3727,6 +3955,7 @@
   {
     "id": "house-serpent",
     "name": "Ćmok",
+    "rarity": "common",
     "counted": ["ćmoka", "ćmoki", "ćmoków"],
     "family": "snake",
     "position": "middle",
@@ -3743,6 +3972,7 @@
   {
     "id": "greed",
     "name": "Chciwość",
+    "rarity": "rare",
     "counted": ["chciwość", "chciwości", "chciwości"],
     "family": "spirit",
     "position": "back",
@@ -3759,6 +3989,7 @@
   {
     "id": "pill-bug",
     "name": "Prosionek",
+    "rarity": "rare",
     "counted": ["prosionka", "prosionki", "prosionków"],
     "family": "insect",
     "position": "front",
@@ -3775,6 +4006,7 @@
   {
     "id": "snake-maiden",
     "name": "Wężowa Panna",
+    "rarity": "unique",
     "counted": ["wężową pannę", "wężowe panny", "wężowych panien"],
     "family": "snake",
     "position": "middle",
@@ -3792,6 +4024,7 @@
   {
     "id": "dead-water",
     "name": "Martwa Woda",
+    "rarity": "epic",
     "counted": ["martwą wodę", "martwe wody", "martwych wód"],
     "family": "spirit",
     "position": "back",
@@ -3809,6 +4042,7 @@
   {
     "id": "stick-insect",
     "name": "Patyczak",
+    "rarity": "common",
     "counted": ["patyczaka", "patyczaki", "patyczaków"],
     "family": "insect",
     "position": "front",
@@ -3826,6 +4060,7 @@
   {
     "id": "simargl",
     "name": "Simargł",
+    "rarity": "rare",
     "counted": ["simargła", "simargły", "simargłów"],
     "family": "beast",
     "position": "middle",
@@ -3842,6 +4077,7 @@
   {
     "id": "blood-feud",
     "name": "Wróżda",
+    "rarity": "unique",
     "counted": ["wróżdę", "wróżdy", "wróżd"],
     "family": "spirit",
     "position": "back",
@@ -3859,6 +4095,7 @@
   {
     "id": "ghost-smith",
     "name": "Kowal",
+    "rarity": "epic",
     "counted": ["kowala", "kowali", "kowali"],
     "family": "spirit",
     "position": "front",
@@ -3876,6 +4113,7 @@
   {
     "id": "shackles",
     "name": "Okowy",
+    "rarity": "unique",
     "counted": ["okowy", "okowy", "okowów"],
     "family": "stone",
     "position": "middle",
@@ -3892,6 +4130,7 @@
   {
     "id": "steward",
     "name": "Stolnik",
+    "rarity": "epic",
     "counted": ["stolnika", "stolników", "stolników"],
     "family": "spirit",
     "position": "back",
@@ -3909,6 +4148,7 @@
   {
     "id": "turon",
     "name": "Turoń",
+    "rarity": "mythic",
     "counted": ["turonia", "turonie", "turoni"],
     "family": "beast",
     "position": "front",
@@ -3926,6 +4166,7 @@
   {
     "id": "veles",
     "name": "Weles",
+    "rarity": "divine",
     "counted": ["Welesa", "Welesów", "Welesów"],
     "family": "spirit",
     "position": "middle",
@@ -3949,6 +4190,7 @@
   {
     "id": "mammoth",
     "name": "Mamut",
+    "rarity": "rare",
     "counted": ["mamuta", "mamuty", "mamutów"],
     "family": "beast",
     "position": "front",
@@ -3966,6 +4208,7 @@
   {
     "id": "pseudoscorpion",
     "name": "Zaleszczotek",
+    "rarity": "unique",
     "counted": ["zaleszczotka", "zaleszczotki", "zaleszczotków"],
     "family": "spider",
     "position": "middle",
@@ -3982,6 +4225,7 @@
   {
     "id": "silence",
     "name": "Cisza",
+    "rarity": "common",
     "counted": ["ciszę", "cisze", "cisz"],
     "family": "spirit",
     "position": "back",
@@ -3998,6 +4242,7 @@
   {
     "id": "sledge",
     "name": "Sanie",
+    "rarity": "unique",
     "counted": ["sanie", "sanie", "sań"],
     "family": "stone",
     "position": "front",
@@ -4014,6 +4259,7 @@
   {
     "id": "snow-flea",
     "name": "Skoczogonek",
+    "rarity": "common",
     "counted": ["skoczogonka", "skoczogonki", "skoczogonków"],
     "family": "insect",
     "position": "middle",
@@ -4031,6 +4277,7 @@
   {
     "id": "oblivion",
     "name": "Zapomnienie",
+    "rarity": "rare",
     "counted": ["zapomnienie", "zapomnienia", "zapomnień"],
     "family": "spirit",
     "position": "back",
@@ -4048,6 +4295,7 @@
   {
     "id": "ice-block",
     "name": "Lodowiec",
+    "rarity": "rare",
     "counted": ["lodowiec", "lodowce", "lodowców"],
     "family": "stone",
     "position": "front",
@@ -4065,6 +4313,7 @@
   {
     "id": "mayfly",
     "name": "Jętka",
+    "rarity": "unique",
     "counted": ["jętkę", "jętki", "jętek"],
     "family": "insect",
     "position": "middle",
@@ -4081,6 +4330,7 @@
   {
     "id": "longing",
     "name": "Tęsknota",
+    "rarity": "epic",
     "counted": ["tęsknotę", "tęsknoty", "tęsknot"],
     "family": "spirit",
     "position": "back",
@@ -4098,6 +4348,7 @@
   {
     "id": "dread",
     "name": "Strach",
+    "rarity": "common",
     "counted": ["strach", "strachy", "strachów"],
     "family": "spirit",
     "position": "front",
@@ -4115,6 +4366,7 @@
   {
     "id": "rat-king",
     "name": "Szczurzy Król",
+    "rarity": "rare",
     "counted": ["szczurzego króla", "szczurze króle", "szczurzych królów"],
     "family": "beast",
     "position": "middle",
@@ -4131,6 +4383,7 @@
   {
     "id": "black-flame",
     "name": "Czarny Płomień",
+    "rarity": "unique",
     "counted": ["czarny płomień", "czarne płomienie", "czarnych płomieni"],
     "family": "spirit",
     "position": "back",
@@ -4148,6 +4401,7 @@
   {
     "id": "koschei-egg",
     "name": "Jajo Kościeja",
+    "rarity": "epic",
     "counted": ["jajo Kościeja", "jaja Kościeja", "jaj Kościeja"],
     "family": "stone",
     "position": "front",
@@ -4165,6 +4419,7 @@
   {
     "id": "bayun",
     "name": "Kot Bajun",
+    "rarity": "unique",
     "counted": ["kota Bajuna", "koty Bajuny", "kotów Bajunów"],
     "family": "beast",
     "position": "middle",
@@ -4181,6 +4436,7 @@
   {
     "id": "ice-princess",
     "name": "Zaklęta Królewna",
+    "rarity": "epic",
     "counted": ["zaklętą królewnę", "zaklęte królewny", "zaklętych królewien"],
     "family": "spirit",
     "position": "back",
@@ -4198,6 +4454,7 @@
   {
     "id": "marzanna",
     "name": "Marzanna",
+    "rarity": "mythic",
     "counted": ["Marzannę", "Marzanny", "Marzann"],
     "family": "spirit",
     "position": "middle",
@@ -4216,6 +4473,7 @@
   {
     "id": "koschei",
     "name": "Kościej Nieśmiertelny",
+    "rarity": "divine",
     "counted": ["Kościeja", "Kościejów", "Kościejów"],
     "family": "spirit",
     "position": "front",
@@ -4235,6 +4493,7 @@
   {
     "id": "horseshoe-crab",
     "name": "Skrzypłocz",
+    "rarity": "rare",
     "counted": ["skrzypłocza", "skrzypłocze", "skrzypłoczy"],
     "family": "spider",
     "position": "front",
@@ -4252,6 +4511,7 @@
   {
     "id": "starfish",
     "name": "Rozgwiazda",
+    "rarity": "unique",
     "counted": ["rozgwiazdę", "rozgwiazdy", "rozgwiazd"],
     "family": "snake",
     "position": "middle",
@@ -4269,6 +4529,7 @@
   {
     "id": "electric-ray",
     "name": "Drętwa",
+    "rarity": "common",
     "counted": ["drętwę", "drętwy", "drętw"],
     "family": "snake",
     "position": "back",
@@ -4286,6 +4547,7 @@
   {
     "id": "shark",
     "name": "Rekin",
+    "rarity": "unique",
     "counted": ["rekina", "rekiny", "rekinów"],
     "family": "snake",
     "position": "front",
@@ -4303,6 +4565,7 @@
   {
     "id": "pufferfish",
     "name": "Rozdymka",
+    "rarity": "common",
     "counted": ["rozdymkę", "rozdymki", "rozdymek"],
     "family": "snake",
     "position": "middle",
@@ -4319,6 +4582,7 @@
   {
     "id": "swordfish",
     "name": "Włócznik",
+    "rarity": "rare",
     "counted": ["włócznika", "włóczniki", "włóczników"],
     "family": "snake",
     "position": "back",
@@ -4335,6 +4599,7 @@
   {
     "id": "sea-cucumber",
     "name": "Strzykwa",
+    "rarity": "rare",
     "counted": ["strzykwę", "strzykwy", "strzykw"],
     "family": "snake",
     "position": "front",
@@ -4353,6 +4618,7 @@
   {
     "id": "anglerfish",
     "name": "Żabnica",
+    "rarity": "unique",
     "counted": ["żabnicę", "żabnice", "żabnic"],
     "family": "snake",
     "position": "middle",
@@ -4370,6 +4636,7 @@
   {
     "id": "lions-mane",
     "name": "Bełtwa",
+    "rarity": "epic",
     "counted": ["bełtwę", "bełtwy", "bełtw"],
     "family": "snake",
     "position": "back",
@@ -4387,6 +4654,7 @@
   {
     "id": "walrus",
     "name": "Mors",
+    "rarity": "common",
     "counted": ["morsa", "morsy", "morsów"],
     "family": "beast",
     "position": "front",
@@ -4403,6 +4671,7 @@
   {
     "id": "haemorrhage",
     "name": "Krwotok",
+    "rarity": "rare",
     "counted": ["krwotok", "krwotoki", "krwotoków"],
     "family": "spirit",
     "position": "middle",
@@ -4419,6 +4688,7 @@
   {
     "id": "whispered-charm",
     "name": "Zamowa",
+    "rarity": "unique",
     "counted": ["zamowę", "zamowy", "zamów"],
     "family": "spirit",
     "position": "back",
@@ -4436,6 +4706,7 @@
   {
     "id": "acorn",
     "name": "Żołądź",
+    "rarity": "epic",
     "counted": ["żołądź", "żołędzie", "żołędzi"],
     "family": "stone",
     "position": "front",
@@ -4453,6 +4724,7 @@
   {
     "id": "acorn-weevil",
     "name": "Słonik",
+    "rarity": "unique",
     "counted": ["słonika", "słoniki", "słoników"],
     "family": "insect",
     "position": "middle",
@@ -4468,6 +4740,7 @@
   {
     "id": "oak-gall",
     "name": "Galas",
+    "rarity": "epic",
     "counted": ["galas", "galasy", "galasów"],
     "family": "spirit",
     "position": "back",
@@ -4485,6 +4758,7 @@
   {
     "id": "ninth-wave",
     "name": "Dziewiąta Fala",
+    "rarity": "mythic",
     "counted": ["Dziewiątą Falę", "Dziewiąte Fale", "Dziewiątych Fal"],
     "family": "spirit",
     "position": "front",
@@ -4503,6 +4777,7 @@
   {
     "id": "octopus",
     "name": "Ośmiornica",
+    "rarity": "divine",
     "counted": ["ośmiornicę", "ośmiornice", "ośmiornic"],
     "family": "snake",
     "position": "front",
@@ -4521,6 +4796,7 @@
   {
     "id": "processionary",
     "name": "Korowódka",
+    "rarity": "rare",
     "counted": ["korowódkę", "korowódki", "korowódek"],
     "family": "insect",
     "position": "front",
@@ -4538,6 +4814,7 @@
   {
     "id": "tarsier",
     "name": "Wyrak",
+    "rarity": "unique",
     "counted": ["wyraka", "wyraki", "wyraków"],
     "family": "beast",
     "position": "middle",
@@ -4554,6 +4831,7 @@
   {
     "id": "scorpionfly",
     "name": "Wojsiłka",
+    "rarity": "common",
     "counted": ["wojsiłkę", "wojsiłki", "wojsiłek"],
     "family": "insect",
     "position": "back",
@@ -4569,6 +4847,7 @@
   {
     "id": "beefsteak-fungus",
     "name": "Ozorek",
+    "rarity": "unique",
     "counted": ["ozorka", "ozorki", "ozorków"],
     "family": "spirit",
     "position": "front",
@@ -4586,6 +4865,7 @@
   {
     "id": "water-shrew",
     "name": "Rzęsorek",
+    "rarity": "common",
     "counted": ["rzęsorka", "rzęsorki", "rzęsorków"],
     "family": "beast",
     "position": "middle",
@@ -4603,6 +4883,7 @@
   {
     "id": "snakefly",
     "name": "Wielbłądka",
+    "rarity": "rare",
     "counted": ["wielbłądkę", "wielbłądki", "wielbłądek"],
     "family": "insect",
     "position": "back",
@@ -4618,6 +4899,7 @@
   {
     "id": "log-hive",
     "name": "Ul",
+    "rarity": "rare",
     "counted": ["ul", "ule", "uli"],
     "family": "stone",
     "position": "front",
@@ -4635,6 +4917,7 @@
   {
     "id": "waxworm",
     "name": "Barciak",
+    "rarity": "unique",
     "counted": ["barciaka", "barciaki", "barciaków"],
     "family": "insect",
     "position": "middle",
@@ -4651,6 +4934,7 @@
   {
     "id": "intoxication",
     "name": "Upojenie",
+    "rarity": "epic",
     "counted": ["upojenie", "upojenia", "upojeń"],
     "family": "spirit",
     "position": "back",
@@ -4668,6 +4952,7 @@
   {
     "id": "jewel-beetle",
     "name": "Bogatek",
+    "rarity": "common",
     "counted": ["bogatka", "bogatki", "bogatków"],
     "family": "insect",
     "position": "front",
@@ -4683,6 +4968,7 @@
   {
     "id": "gecko",
     "name": "Gekon",
+    "rarity": "rare",
     "counted": ["gekona", "gekony", "gekonów"],
     "family": "snake",
     "position": "middle",
@@ -4698,6 +4984,7 @@
   {
     "id": "glare",
     "name": "Blask",
+    "rarity": "unique",
     "counted": ["blask", "blaski", "blasków"],
     "family": "spirit",
     "position": "back",
@@ -4715,6 +5002,7 @@
   {
     "id": "capricorn-beetle",
     "name": "Kozioróg",
+    "rarity": "epic",
     "counted": ["kozioroga", "koziorogi", "koziorogów"],
     "family": "insect",
     "position": "front",
@@ -4730,6 +5018,7 @@
   {
     "id": "olm",
     "name": "Smocze Dziecię",
+    "rarity": "unique",
     "counted": ["smocze dziecię", "smocze dziecięta", "smoczych dziecięt"],
     "family": "snake",
     "position": "middle",
@@ -4747,6 +5036,7 @@
   {
     "id": "honey-fungus",
     "name": "Opieńka",
+    "rarity": "epic",
     "counted": ["opieńkę", "opieńki", "opieniek"],
     "family": "spirit",
     "position": "back",
@@ -4764,6 +5054,7 @@
   {
     "id": "pangolin",
     "name": "Łuskowiec",
+    "rarity": "mythic",
     "counted": ["łuskowca", "łuskowce", "łuskowców"],
     "family": "beast",
     "position": "front",
@@ -4781,6 +5072,7 @@
   {
     "id": "heartwood",
     "name": "Serce Pnia",
+    "rarity": "divine",
     "counted": ["Serce Pnia", "Serca Pnia", "Serc Pnia"],
     "family": "stone",
     "position": "front",
@@ -4800,6 +5092,7 @@
   {
     "id": "sloth",
     "name": "Leniwiec",
+    "rarity": "rare",
     "counted": ["leniwca", "leniwce", "leniwców"],
     "family": "beast",
     "position": "front",
@@ -4816,6 +5109,7 @@
   {
     "id": "aphid",
     "name": "Mszyca",
+    "rarity": "unique",
     "counted": ["mszycę", "mszyce", "mszyc"],
     "family": "insect",
     "position": "middle",
@@ -4831,6 +5125,7 @@
   {
     "id": "hesitation",
     "name": "Wahanie",
+    "rarity": "common",
     "counted": ["wahanie", "wahania", "wahań"],
     "family": "stone",
     "position": "back",
@@ -4848,6 +5143,7 @@
   {
     "id": "hailstone",
     "name": "Grad",
+    "rarity": "unique",
     "counted": ["grad", "grady", "gradów"],
     "family": "stone",
     "position": "front",
@@ -4865,6 +5161,7 @@
   {
     "id": "flying-carpet",
     "name": "Latający Kobierzec",
+    "rarity": "common",
     "counted": ["latający kobierzec", "latające kobierce", "latających kobierców"],
     "family": "spirit",
     "position": "middle",
@@ -4881,6 +5178,7 @@
   {
     "id": "thunder-arrow",
     "name": "Gromowa Strzała",
+    "rarity": "rare",
     "counted": ["gromową strzałę", "gromowe strzały", "gromowych strzał"],
     "family": "stone",
     "position": "back",
@@ -4898,6 +5196,7 @@
   {
     "id": "bush-cricket",
     "name": "Pasikonik",
+    "rarity": "rare",
     "counted": ["pasikonika", "pasikoniki", "pasikoników"],
     "family": "insect",
     "position": "front",
@@ -4914,6 +5213,7 @@
   {
     "id": "chameleon",
     "name": "Kameleon",
+    "rarity": "unique",
     "counted": ["kameleona", "kameleony", "kameleonów"],
     "family": "snake",
     "position": "middle",
@@ -4931,6 +5231,7 @@
   {
     "id": "oak-leaf",
     "name": "Dębowy Liść",
+    "rarity": "epic",
     "counted": ["dębowy liść", "dębowe liście", "dębowych liści"],
     "family": "spirit",
     "position": "back",
@@ -4948,6 +5249,7 @@
   {
     "id": "sleepwalker",
     "name": "Lunatyk",
+    "rarity": "common",
     "counted": ["lunatyka", "lunatyków", "lunatyków"],
     "family": "spirit",
     "position": "front",
@@ -4965,6 +5267,7 @@
   {
     "id": "glowworm",
     "name": "Świetlik",
+    "rarity": "rare",
     "counted": ["świetlika", "świetliki", "świetlików"],
     "family": "insect",
     "position": "middle",
@@ -4982,6 +5285,7 @@
   {
     "id": "moon-halo",
     "name": "Halo",
+    "rarity": "unique",
     "counted": ["halo", "halo", "halo"],
     "family": "spirit",
     "position": "back",
@@ -4999,6 +5303,7 @@
   {
     "id": "shield-bug",
     "name": "Tarczówka",
+    "rarity": "epic",
     "counted": ["tarczówkę", "tarczówki", "tarczówek"],
     "family": "insect",
     "position": "front",
@@ -5015,6 +5320,7 @@
   {
     "id": "ladybird",
     "name": "Boża Krówka",
+    "rarity": "unique",
     "counted": ["bożą krówkę", "boże krówki", "bożych krówek"],
     "family": "insect",
     "position": "middle",
@@ -5032,6 +5338,7 @@
   {
     "id": "comet",
     "name": "Kometa",
+    "rarity": "epic",
     "counted": ["kometę", "komety", "komet"],
     "family": "spirit",
     "position": "back",
@@ -5049,6 +5356,7 @@
   {
     "id": "ball-lightning",
     "name": "Piorun Kulisty",
+    "rarity": "mythic",
     "counted": ["piorun kulisty", "pioruny kuliste", "piorunów kulistych"],
     "family": "spirit",
     "position": "middle",
@@ -5067,6 +5375,7 @@
   {
     "id": "pride",
     "name": "Pycha",
+    "rarity": "divine",
     "counted": ["Pychę", "Pychy", "Pych"],
     "family": "spirit",
     "position": "middle",
@@ -5086,6 +5395,7 @@
   {
     "id": "polkan",
     "name": "Polkan",
+    "rarity": "rare",
     "counted": ["Polkana", "Polkanów", "Polkanów"],
     "family": "beast",
     "position": "front",
@@ -5101,6 +5411,7 @@
   {
     "id": "scales-of-truth",
     "name": "Szale Prawdy",
+    "rarity": "unique",
     "counted": ["Szale Prawdy", "Szale Prawdy", "Szal Prawdy"],
     "family": "stone",
     "position": "middle",
@@ -5118,6 +5429,7 @@
   {
     "id": "vyraj-herald",
     "name": "Herold Wyraju",
+    "rarity": "common",
     "counted": ["herolda Wyraju", "heroldów Wyraju", "heroldów Wyraju"],
     "family": "spirit",
     "position": "back",
@@ -5135,6 +5447,7 @@
   {
     "id": "tsar-maiden",
     "name": "Car-Dziewica",
+    "rarity": "unique",
     "counted": ["Car-Dziewicę", "Car-Dziewice", "Car-Dziewic"],
     "family": "spirit",
     "position": "front",
@@ -5150,6 +5463,7 @@
   {
     "id": "water-of-life",
     "name": "Pani Źródeł",
+    "rarity": "common",
     "counted": ["panią źródeł", "panie źródeł", "pań źródeł"],
     "family": "spirit",
     "position": "middle",
@@ -5168,6 +5482,7 @@
   {
     "id": "soulwing",
     "name": "Duszyca",
+    "rarity": "rare",
     "counted": ["duszycę", "duszyce", "duszyc"],
     "family": "insect",
     "position": "back",
@@ -5185,6 +5500,7 @@
   {
     "id": "ferryman",
     "name": "Przewoźnik Dusz",
+    "rarity": "rare",
     "counted": ["przewoźnika dusz", "przewoźników dusz", "przewoźników dusz"],
     "family": "spirit",
     "position": "front",
@@ -5202,6 +5518,7 @@
   {
     "id": "golden-fish",
     "name": "Królowa Ryb",
+    "rarity": "unique",
     "counted": ["królową ryb", "królowe ryb", "królowych ryb"],
     "family": "snake",
     "position": "middle",
@@ -5219,6 +5536,7 @@
   {
     "id": "milky-way",
     "name": "Droga Mleczna",
+    "rarity": "epic",
     "counted": ["Drogę Mleczną", "Drogi Mleczne", "Dróg Mlecznych"],
     "family": "spirit",
     "position": "back",
@@ -5236,6 +5554,7 @@
   {
     "id": "lel-and-polel",
     "name": "Lel i Polel",
+    "rarity": "common",
     "counted": ["Lela i Polela", "Lelów i Polelów", "Lelów i Polelów"],
     "family": "spirit",
     "position": "front",
@@ -5252,6 +5571,7 @@
   {
     "id": "lada",
     "name": "Łada",
+    "rarity": "rare",
     "counted": ["Ładę", "Łady", "Ład"],
     "family": "spirit",
     "position": "middle",
@@ -5269,6 +5589,7 @@
   {
     "id": "blossom-dragon",
     "name": "Kwietny Smok",
+    "rarity": "unique",
     "counted": ["kwietnego smoka", "kwietne smoki", "kwietnych smoków"],
     "family": "snake",
     "position": "back",
@@ -5287,6 +5608,7 @@
   {
     "id": "dazhbog",
     "name": "Dadźbóg",
+    "rarity": "epic",
     "counted": ["Dadźboga", "Dadźbogów", "Dadźbogów"],
     "family": "spirit",
     "position": "front",
@@ -5304,6 +5626,7 @@
   {
     "id": "sun-dogs",
     "name": "Słońca Poboczne",
+    "rarity": "unique",
     "counted": ["słońca poboczne", "słońca poboczne", "słońc pobocznych"],
     "family": "spirit",
     "position": "middle",
@@ -5321,6 +5644,7 @@
   {
     "id": "eye-of-day",
     "name": "Oko Dnia",
+    "rarity": "epic",
     "counted": ["Oko Dnia", "Oczy Dnia", "Oczu Dnia"],
     "family": "spirit",
     "position": "back",
@@ -5338,6 +5662,7 @@
   {
     "id": "devana",
     "name": "Dziewanna",
+    "rarity": "mythic",
     "counted": ["Dziewannę", "Dziewanny", "Dziewann"],
     "family": "spirit",
     "position": "back",
@@ -5356,6 +5681,7 @@
   {
     "id": "goldmane",
     "name": "Złotogrzywy",
+    "rarity": "divine",
     "counted": ["Złotogrzywego", "Złotogrzywe", "Złotogrzywych"],
     "family": "beast",
     "position": "front",
@@ -5375,6 +5701,7 @@
   {
     "id": "jarovit",
     "name": "Jarowit",
+    "rarity": "rare",
     "counted": ["Jarowita", "Jarowitów", "Jarowitów"],
     "family": "spirit",
     "position": "front",
@@ -5391,6 +5718,7 @@
   {
     "id": "stribog",
     "name": "Strzybóg",
+    "rarity": "unique",
     "counted": ["Strzyboga", "Strzybogów", "Strzybogów"],
     "family": "spirit",
     "position": "middle",
@@ -5408,6 +5736,7 @@
   {
     "id": "sunbeam",
     "name": "Promień",
+    "rarity": "common",
     "counted": ["promień", "promienie", "promieni"],
     "family": "spirit",
     "position": "back",
@@ -5425,6 +5754,7 @@
   {
     "id": "prism",
     "name": "Pryzmat",
+    "rarity": "unique",
     "counted": ["pryzmat", "pryzmaty", "pryzmatów"],
     "family": "stone",
     "position": "front",
@@ -5442,6 +5772,7 @@
   {
     "id": "stained-glass",
     "name": "Witraż",
+    "rarity": "common",
     "counted": ["witraż", "witraże", "witraży"],
     "family": "stone",
     "position": "middle",
@@ -5459,6 +5790,7 @@
   {
     "id": "mirage",
     "name": "Miraż",
+    "rarity": "rare",
     "counted": ["miraż", "miraże", "miraży"],
     "family": "spirit",
     "position": "back",
@@ -5477,6 +5809,7 @@
   {
     "id": "sun-chariot",
     "name": "Rydwan Słońca",
+    "rarity": "rare",
     "counted": ["rydwan słońca", "rydwany słońca", "rydwanów słońca"],
     "family": "stone",
     "position": "front",
@@ -5494,6 +5827,7 @@
   {
     "id": "jutrobog",
     "name": "Jutrobóg",
+    "rarity": "unique",
     "counted": ["Jutroboga", "Jutrobogów", "Jutrobogów"],
     "family": "spirit",
     "position": "middle",
@@ -5512,6 +5846,7 @@
   {
     "id": "aurora",
     "name": "Zorza Polarna",
+    "rarity": "epic",
     "counted": ["zorzę polarną", "zorze polarne", "zórz polarnych"],
     "family": "spirit",
     "position": "back",
@@ -5529,6 +5864,7 @@
   {
     "id": "celestial-sphere",
     "name": "Gwiezdna Sfera",
+    "rarity": "common",
     "counted": ["gwiezdną sferę", "gwiezdne sfery", "gwiezdnych sfer"],
     "family": "stone",
     "position": "front",
@@ -5546,6 +5882,7 @@
   {
     "id": "star-swarm",
     "name": "Gwiezdny Rój",
+    "rarity": "rare",
     "counted": ["gwiezdny rój", "gwiezdne roje", "gwiezdnych rojów"],
     "family": "spirit",
     "position": "middle",
@@ -5563,6 +5900,7 @@
   {
     "id": "jutrzenka",
     "name": "Jutrzenka",
+    "rarity": "unique",
     "counted": ["Jutrzenkę", "Jutrzenki", "Jutrzenek"],
     "family": "spirit",
     "position": "back",
@@ -5579,6 +5917,7 @@
   {
     "id": "bastion",
     "name": "Baszta",
+    "rarity": "epic",
     "counted": ["basztę", "baszty", "baszt"],
     "family": "stone",
     "position": "front",
@@ -5596,6 +5935,7 @@
   {
     "id": "radegast",
     "name": "Radogost",
+    "rarity": "unique",
     "counted": ["Radogosta", "Radogostów", "Radogostów"],
     "family": "spirit",
     "position": "middle",
@@ -5611,6 +5951,7 @@
   {
     "id": "looking-glass",
     "name": "Zwierciadło",
+    "rarity": "epic",
     "counted": ["zwierciadło", "zwierciadła", "zwierciadeł"],
     "family": "stone",
     "position": "back",
@@ -5628,6 +5969,7 @@
   {
     "id": "rainbow",
     "name": "Tęcza",
+    "rarity": "mythic",
     "counted": ["tęczę", "tęcze", "tęcz"],
     "family": "spirit",
     "position": "middle",
@@ -5646,6 +5988,7 @@
   {
     "id": "svetovit",
     "name": "Świętowit",
+    "rarity": "divine",
     "counted": ["Świętowita", "Świętowitów", "Świętowitów"],
     "family": "spirit",
     "position": "front",
@@ -5664,6 +6007,7 @@
   {
     "id": "ilya",
     "name": "Ilja Muromiec",
+    "rarity": "rare",
     "counted": ["Ilję Muromca", "Iljów Muromców", "Iljów Muromców"],
     "family": "spirit",
     "position": "front",
@@ -5680,6 +6024,7 @@
   {
     "id": "brocken-spectre",
     "name": "Widmo Brockenu",
+    "rarity": "unique",
     "counted": ["widmo Brockenu", "widma Brockenu", "widm Brockenu"],
     "family": "spirit",
     "position": "middle",
@@ -5697,6 +6042,7 @@
   {
     "id": "stargazer",
     "name": "Gwiazdarz",
+    "rarity": "common",
     "counted": ["gwiazdarza", "gwiazdarzy", "gwiazdarzy"],
     "family": "spirit",
     "position": "back",
@@ -5714,6 +6060,7 @@
   {
     "id": "perun-retainer",
     "name": "Drużynnik Peruna",
+    "rarity": "unique",
     "counted": ["drużynnika Peruna", "drużynników Peruna", "drużynników Peruna"],
     "family": "spirit",
     "position": "front",
@@ -5731,6 +6078,7 @@
   {
     "id": "dodola",
     "name": "Dodola",
+    "rarity": "common",
     "counted": ["Dodolę", "Dodole", "Dodol"],
     "family": "spirit",
     "position": "middle",
@@ -5748,6 +6096,7 @@
   {
     "id": "storm-drum",
     "name": "Bęben Burzy",
+    "rarity": "rare",
     "counted": ["bęben burzy", "bębny burzy", "bębnów burzy"],
     "family": "stone",
     "position": "back",
@@ -5765,6 +6114,7 @@
   {
     "id": "storm-giant",
     "name": "Burzowy Olbrzym",
+    "rarity": "rare",
     "counted": ["burzowego olbrzyma", "burzowe olbrzymy", "burzowych olbrzymów"],
     "family": "spirit",
     "position": "front",
@@ -5782,6 +6132,7 @@
   {
     "id": "prove",
     "name": "Prowe",
+    "rarity": "unique",
     "counted": ["Prowe", "Prowe", "Prowe"],
     "family": "spirit",
     "position": "middle",
@@ -5800,6 +6151,7 @@
   {
     "id": "kupala",
     "name": "Kupała",
+    "rarity": "epic",
     "counted": ["Kupałę", "Kupałów", "Kupałów"],
     "family": "spirit",
     "position": "back",
@@ -5817,6 +6169,7 @@
   {
     "id": "bronze-sentinel",
     "name": "Spiżowy Strażnik",
+    "rarity": "common",
     "counted": ["spiżowego strażnika", "spiżowych strażników", "spiżowych strażników"],
     "family": "stone",
     "position": "front",
@@ -5834,6 +6187,7 @@
   {
     "id": "samosek",
     "name": "Samosiek",
+    "rarity": "rare",
     "counted": ["samosiek", "samosieki", "samosieków"],
     "family": "stone",
     "position": "middle",
@@ -5852,6 +6206,7 @@
   {
     "id": "living-gold",
     "name": "Żywe Złoto",
+    "rarity": "unique",
     "counted": ["żywe złoto", "żywe złota", "żywych złot"],
     "family": "spirit",
     "position": "back",
@@ -5869,6 +6224,7 @@
   {
     "id": "perun-bannerman",
     "name": "Chorąży Peruna",
+    "rarity": "epic",
     "counted": ["chorążego Peruna", "chorążych Peruna", "chorążych Peruna"],
     "family": "spirit",
     "position": "front",
@@ -5887,6 +6243,7 @@
   {
     "id": "rugievit",
     "name": "Rujewit",
+    "rarity": "unique",
     "counted": ["Rujewita", "Rujewitów", "Rujewitów"],
     "family": "spirit",
     "position": "middle",
@@ -5902,6 +6259,7 @@
   {
     "id": "vila",
     "name": "Wiła",
+    "rarity": "epic",
     "counted": ["wiłę", "wiły", "wił"],
     "family": "spirit",
     "position": "back",
@@ -5919,6 +6277,7 @@
   {
     "id": "svyatogor",
     "name": "Światogór",
+    "rarity": "mythic",
     "counted": ["Światogora", "Światogorów", "Światogorów"],
     "family": "spirit",
     "position": "front",
@@ -5937,6 +6296,7 @@
   {
     "id": "triglav",
     "name": "Trzygłów",
+    "rarity": "divine",
     "counted": ["Trzygłowa", "Trzygłowów", "Trzygłowów"],
     "family": "spirit",
     "position": "middle",

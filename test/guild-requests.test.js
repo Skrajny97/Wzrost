@@ -51,14 +51,14 @@ describe('the Prośby Gildii through the API', () => {
     assert.equal((await ask('mistrz', { kind: 'material', key: 'nothing:common', count: 1 })).data.error.code, 'invalid_goods');
     assert.equal((await ask('mistrz', { kind: 'herb', key: 'comfrey', count: rules.most + 1 })).data.error.code, 'invalid_count');
     assert.equal((await ask('mistrz', { kind: 'herb', key: 'comfrey', count: 0 })).data.error.code, 'invalid_count');
-    const made = await ask('mistrz', { kind: 'material', key: 'wolf-pelt:common', count: 5 });
+    const made = await ask('mistrz', { kind: 'material', key: 'material:common', count: 5 });
     assert.equal(made.status, 200, JSON.stringify(made.data).slice(0, 300));
-    assert.deepEqual([made.data.mine.goods.name, made.data.mine.count, made.data.mine.given, made.data.mine.state], ['Skóra wilka', 5, 0, 'open']);
+    assert.deepEqual([made.data.mine.goods.name, made.data.mine.count, made.data.mine.given, made.data.mine.state], ['Materiał pospolity', 5, 0, 'open']);
     assert.equal(made.data.waiting, true);
     const seen = (await as('druh', 'GET', '/api/guild/requests')).data;
     assert.deepEqual(
       seen.requests.map((request) => [request.name, request.goods.key, request.left, request.have, request.give]),
-      [['Mistrz', 'wolf-pelt:common', 5, 0, 0]],
+      [['Mistrz', 'material:common', 5, 0, 0]],
     );
     assert.equal((await ask('mistrz', { kind: 'herb', key: 'comfrey', count: 1 })).data.error.code, 'open_request');
     // Taken back before anybody gave anything: as if never made, so the next
@@ -72,9 +72,9 @@ describe('the Prośby Gildii through the API', () => {
     assert.equal((await as('mistrz', 'POST', '/api/guild/requests/cancel')).data.error.code, 'no_request');
     // Taken back after a gift: the gift stays, and the next one waits for the
     // hours after the last one made.
-    const again = await ask('mistrz', { kind: 'material', key: 'wolf-pelt:common', count: 5 });
+    const again = await ask('mistrz', { kind: 'material', key: 'material:common', count: 5 });
     assert.equal(again.status, 200, JSON.stringify(again.data).slice(0, 300));
-    await setStacks('Druh', 'materials', { 'wolf-pelt:common': 1 });
+    await setStacks('Druh', 'materials', { 'material:common': 1 });
     assert.equal((await give('druh', again.data.mine.id, 1)).status, 200);
     const cancelled = await as('mistrz', 'POST', '/api/guild/requests/cancel');
     assert.equal(cancelled.data.text, rules.texts.cancelled);
@@ -93,9 +93,9 @@ describe('the Prośby Gildii through the API', () => {
   });
 
   test('a gift moves the pieces at once, never more than held or still missing; the asker thanks once; the week\'s ranking', async () => {
-    await setStacks('Druh', 'materials', { 'wolf-pelt:common': 3 });
-    await setStacks('Mistrz', 'materials', { 'wolf-pelt:common': 1 });
-    const { mine } = (await ask('mistrz', { kind: 'material', key: 'wolf-pelt:common', count: 5 })).data;
+    await setStacks('Druh', 'materials', { 'material:common': 3 });
+    await setStacks('Mistrz', 'materials', { 'material:common': 1 });
+    const { mine } = (await ask('mistrz', { kind: 'material', key: 'material:common', count: 5 })).data;
     const offered = (await as('druh', 'GET', '/api/guild/requests')).data.requests[0];
     assert.deepEqual([offered.have, offered.give], [3, 3]);
     assert.equal((await give('druh', mine.id, 4)).data.error.code, 'not_enough');
@@ -104,15 +104,15 @@ describe('the Prośby Gildii through the API', () => {
     const given = await give('druh', mine.id, 3);
     assert.equal(given.status, 200, JSON.stringify(given.data).slice(0, 300));
     assert.deepEqual(await stacks('Druh', 'materials'), {});
-    assert.equal((await stacks('Mistrz', 'materials'))['wolf-pelt:common'], 4);
+    assert.equal((await stacks('Mistrz', 'materials'))['material:common'], 4);
     // Bought goods for the Encyklopedia, as a trade's.
-    assert.equal((await stacks('Mistrz', 'foreign_stacks'))['material:wolf-pelt:common'], 3);
+    assert.equal((await stacks('Mistrz', 'foreign_stacks'))['material:material:common'], 3);
     assert.equal((await first('SELECT given FROM guild_requests')).given, 3);
     // No more than still missing.
-    await setStacks('Druh', 'materials', { 'wolf-pelt:common': 10 });
+    await setStacks('Druh', 'materials', { 'material:common': 10 });
     assert.equal((await give('druh', mine.id, 3)).data.error.code, 'too_many');
     assert.equal((await give('druh', mine.id, 2)).status, 200);
-    assert.equal((await stacks('Druh', 'materials'))['wolf-pelt:common'], 8);
+    assert.equal((await stacks('Druh', 'materials'))['material:common'], 8);
     const filled = (await as('mistrz', 'GET', '/api/guild/requests')).data.mine;
     assert.equal(filled.state, 'filled');
     assert.deepEqual(
@@ -183,16 +183,16 @@ describe('the Prośby Gildii through the API', () => {
     await run('UPDATE guild_trial_boards SET trials = ?, opened = 0', JSON.stringify([{ kind: 'gifts', size: 0, roll: 0 }]));
     await run("DELETE FROM guild_trials WHERE state = 'active'");
     assert.equal((await as('druh', 'GET', '/api/guild/trials')).data.trials[0].state, 'active');
-    await setStacks('Druh', 'materials', { 'wolf-pelt:common': 10 });
-    const { mine } = (await ask('mistrz', { kind: 'material', key: 'wolf-pelt:common', count: 5 })).data;
+    await setStacks('Druh', 'materials', { 'material:common': 10 });
+    const { mine } = (await ask('mistrz', { kind: 'material', key: 'material:common', count: 5 })).data;
     await give('druh', mine.id, 2);
     const { trials } = (await as('druh', 'GET', '/api/guild/trials')).data;
     assert.equal(trials[0].progress, 2);
   });
 
   test('a request\'s time runs out: it hangs no more and takes nothing', async () => {
-    await setStacks('Druh', 'materials', { 'wolf-pelt:common': 10 });
-    const { mine } = (await ask('mistrz', { kind: 'material', key: 'wolf-pelt:common', count: 5 })).data;
+    await setStacks('Druh', 'materials', { 'material:common': 10 });
+    const { mine } = (await ask('mistrz', { kind: 'material', key: 'material:common', count: 5 })).data;
     await run('UPDATE guild_requests SET ends_at = ?', Date.now() - 1000);
     assert.deepEqual((await as('druh', 'GET', '/api/guild/requests')).data.requests, []);
     const view = (await as('mistrz', 'GET', '/api/guild/requests')).data;
@@ -202,7 +202,7 @@ describe('the Prośby Gildii through the API', () => {
     assert.equal((await as('mistrz', 'POST', '/api/guild/requests/cancel')).data.error.code, 'no_request');
     // A new one, the hours after the last one made: the old one closes as run out.
     await run('UPDATE guild_requests SET created_at = ?', Date.now() - rules.openHours * HOUR);
-    assert.equal((await ask('mistrz', { kind: 'material', key: 'wolf-pelt:common', count: 2 })).status, 200);
+    assert.equal((await ask('mistrz', { kind: 'material', key: 'material:common', count: 2 })).status, 200);
     assert.deepEqual(
       (await (await db()).prepare('SELECT state FROM guild_requests ORDER BY id').all()).results.map((row) => row.state),
       ['expired', 'open'],
@@ -247,11 +247,11 @@ describe('the Prośby Gildii through the API', () => {
   });
 
   test('a request of a member who left hangs no more; the requests closed before last week go with their gifts', async () => {
-    await setStacks('Druh', 'materials', { 'wolf-pelt:common': 5 });
-    const { mine } = (await ask('mistrz', { kind: 'material', key: 'wolf-pelt:common', count: 3 })).data;
+    await setStacks('Druh', 'materials', { 'material:common': 5 });
+    const { mine } = (await ask('mistrz', { kind: 'material', key: 'material:common', count: 3 })).data;
     // The goods to ask for: those the character holds or has in its Encyklopedia.
     const seen = (await as('druh', 'GET', '/api/guild/requests')).data;
-    assert.ok(seen.known.some((goods) => goods.kind === 'material' && goods.key === 'wolf-pelt:common'));
+    assert.ok(seen.known.some((goods) => goods.kind === 'material' && goods.key === 'material:common'));
     assert.equal(seen.requests.length, 1);
     assert.equal((await as('mistrz', 'POST', '/api/guild/leave')).status, 200);
     assert.deepEqual((await as('druh', 'GET', '/api/guild/requests')).data.requests, []);
@@ -273,22 +273,22 @@ describe('the Prośby Gildii through the API', () => {
       old + HOUR,
     );
     await run('INSERT INTO guild_gifts (request_id, guild_id, giver_id, count, created_at) VALUES (?, ?, ?, 1, ?)', meta.last_row_id, guild, mistrz, old + HOUR);
-    assert.equal((await ask('druh', { kind: 'material', key: 'wolf-pelt:rare', count: 2 })).status, 200);
+    assert.equal((await ask('druh', { kind: 'material', key: 'material:rare', count: 2 })).status, 200);
     assert.equal((await first('SELECT COUNT(*) AS count FROM guild_requests WHERE id = ?', meta.last_row_id)).count, 0);
     assert.equal((await first('SELECT COUNT(*) AS count FROM guild_gifts')).count, 0);
     assert.equal((await first('SELECT COUNT(*) AS count FROM guild_requests')).count, 2);
   });
 
   test('characters of one account give each other nothing', async () => {
-    await setStacks('Mistrz', 'materials', { 'wolf-pelt:common': 5 });
-    const { mine } = (await ask('mistrz', { kind: 'material', key: 'wolf-pelt:common', count: 3 })).data;
+    await setStacks('Mistrz', 'materials', { 'material:common': 5 });
+    const { mine } = (await ask('mistrz', { kind: 'material', key: 'material:common', count: 3 })).data;
     // A second character of Mistrz's account, played now, in the guild too.
     await call('POST', '/api/character', { cookie: cookies.mistrz, body: { name: 'Bliźniak', classId: 'mage', appearance: 'male' } });
     const twin = await first("SELECT id FROM characters WHERE name = 'Bliźniak'");
     const guild = await first("SELECT guild_id FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.name = 'Mistrz'");
     await run('UPDATE characters SET level = 30 WHERE id = ?', twin.id);
     await run("INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES (?, ?, 'member', 0)", twin.id, guild.guild_id);
-    await setStacks('Bliźniak', 'materials', { 'wolf-pelt:common': 5 });
+    await setStacks('Bliźniak', 'materials', { 'material:common': 5 });
     const seen = (await as('mistrz', 'GET', '/api/guild/requests')).data.requests[0];
     assert.deepEqual([seen.sameAccount, seen.give], [true, 0]);
     assert.equal((await give('mistrz', mine.id, 1)).data.error.code, 'same_account');
@@ -297,30 +297,30 @@ describe('the Prośby Gildii through the API', () => {
   test('asking and giving open at character level 20 for both sides; a request made before by one below it shows to no one else', async () => {
     const { minLevel } = content.community.trade;
     const lockedText = `Prośby w gildii otworzą się na ${minLevel}. poziomie postaci.`;
-    await setStacks('Mistrz', 'materials', { 'wolf-pelt:common': 5 });
-    await setStacks('Druh', 'materials', { 'wolf-pelt:common': 5 });
+    await setStacks('Mistrz', 'materials', { 'material:common': 5 });
+    await setStacks('Druh', 'materials', { 'material:common': 5 });
     // Druh below the level: no request of its own, no gift, and the card says why.
     await run("UPDATE characters SET level = ? WHERE name = 'Druh'", minLevel - 1);
-    const early = await ask('druh', { kind: 'material', key: 'wolf-pelt:common', count: 2 });
+    const early = await ask('druh', { kind: 'material', key: 'material:common', count: 2 });
     assert.deepEqual([early.status, early.data.error.code, early.data.error.message], [403, 'requests_level', lockedText]);
-    const { mine } = (await ask('mistrz', { kind: 'material', key: 'wolf-pelt:common', count: 3 })).data;
+    const { mine } = (await ask('mistrz', { kind: 'material', key: 'material:common', count: 3 })).data;
     const seen = (await as('druh', 'GET', '/api/guild/requests')).data;
     assert.deepEqual([seen.locked, seen.texts.level, seen.requests.map((one) => [one.id, one.give])], [true, lockedText, [[mine.id, 0]]]);
     assert.equal((await as('mistrz', 'GET', '/api/guild/requests')).data.locked, false);
     const gift = await give('druh', mine.id, 1);
     assert.deepEqual([gift.status, gift.data.error.code], [403, 'requests_level']);
-    assert.deepEqual([await stacks('Mistrz', 'materials'), await stacks('Druh', 'materials')], [{ 'wolf-pelt:common': 5 }, { 'wolf-pelt:common': 5 }]);
+    assert.deepEqual([await stacks('Mistrz', 'materials'), await stacks('Druh', 'materials')], [{ 'material:common': 5 }, { 'material:common': 5 }]);
     assert.equal((await as('mistrz', 'POST', '/api/guild/requests/cancel')).status, 200);
     // A request Druh made at the level, and Druh below it now (as one made
     // before the rule): no one else sees it or fills it; Druh still sees it
     // and takes it back.
     await run("UPDATE characters SET level = ? WHERE name = 'Druh'", minLevel);
-    const own = (await ask('druh', { kind: 'material', key: 'wolf-pelt:common', count: 2 })).data.mine;
+    const own = (await ask('druh', { kind: 'material', key: 'material:common', count: 2 })).data.mine;
     await run("UPDATE characters SET level = ? WHERE name = 'Druh'", minLevel - 1);
     assert.deepEqual((await as('mistrz', 'GET', '/api/guild/requests')).data.requests, []);
     const other = await give('mistrz', own.id, 1);
     assert.deepEqual([other.status, other.data.error.code, other.data.error.message], [409, 'requests_level_other', `Postać Druh dostanie dary dopiero od ${minLevel}. poziomu.`]);
-    assert.deepEqual([await stacks('Mistrz', 'materials'), await stacks('Druh', 'materials')], [{ 'wolf-pelt:common': 5 }, { 'wolf-pelt:common': 5 }]);
+    assert.deepEqual([await stacks('Mistrz', 'materials'), await stacks('Druh', 'materials')], [{ 'material:common': 5 }, { 'material:common': 5 }]);
     const card = (await as('druh', 'GET', '/api/guild/requests')).data;
     assert.deepEqual([card.mine.id, card.mine.state], [own.id, 'open']);
     assert.equal((await as('druh', 'POST', '/api/guild/requests/cancel')).status, 200);

@@ -94,9 +94,10 @@ export function fameChestItemRarity(tier, level, rng, content) {
 
 // What a tier's chest holds for a character (its level, class, class level
 // and the slots it wears): its gold, its Punkty Systemu, its materials by
-// stack ({ "wolf-pelt:epic": 2 }), each piece one of the materials of the
-// ordinary creatures of the lands its class level opened, of a species no
-// rarer than the piece (casino.js, knownLandMaterials), and its item, one
+// stack ({ "material:epic": 2 }), pieces of the universal material at a
+// rarity the lands its class level opened have an ordinary creature for, of
+// a species no rarer than the piece (casino.js, knownLandMaterials; up to
+// #295 each piece was one of those creatures' materials), and its item, one
 // of its class it can wear, at its level, favouring its empty slots, or
 // null; and the tier's `goods` bundles of supplies at its level (since
 // 0.6.93, reward-goods.js).

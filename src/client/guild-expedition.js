@@ -374,7 +374,7 @@ export function mountGuildExpedition(container) {
               'aria-label': `${materialTitle(material)}, ${material.rarityName}, ${formatNumber(material.count)}`,
               onClick: () => openMaterial(material.key),
             },
-            materialIcon(material.materialId),
+            materialIcon(material),
             h('span', { class: 'slot-level', text: formatNumber(material.count) }),
           ),
         ),

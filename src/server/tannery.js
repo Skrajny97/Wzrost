@@ -1,16 +1,17 @@
 // The Garbarnia in the Osada (the author's 325 A; the engine's tannery.js
-// has the rules): Wszebor the tanner buys the character's materials of
-// ordinary creatures (skins, scales, feathers, fangs...) for more than the
-// scrapper and sells them, more of them and cheaper with a better relation,
-// as Jagna does herbs in the Chata zielarki: a few kinds of each rarity a
-// day, rarer ones with a better relation (#262). Both raise the relation
-// with him and the reputation with his brotherhood, up to the day's limit.
+// has the rules): Wszebor the tanner buys the character's materials (since
+// #295 the universal material in each rarity; before it, the ordinary
+// creatures' skins, scales, feathers, fangs...) for more than the scrapper
+// and sells them, cheaper with a better relation, as Jagna does herbs in
+// the Chata zielarki: the material in each rarity up to the one his
+// relation with the character opens (#262). Both raise the relation with
+// him and the reputation with his brotherhood, up to the day's limit.
 // Materials take no place in the bag, so the trade works also during an
-// exploration, as the scrapper's does. He also re-stitches pieces of those
-// materials one rarity up for gold, as often as it pays (the Przeszywanie
+// exploration, as the scrapper's does. He also re-stitches pieces of the
+// material one rarity up for gold, as often as it pays (the Przeszywanie
 // materiału, #258, of materials since #259), which counts as trade with him
-// too. From Zaufany he sells legendary materials as well, a few kinds a day
-// and a few pieces of them all a day to a character (#289).
+// too. From Zaufany he sells legendary material as well, a few pieces a day
+// to a character (#289).
 
 import {
   brotherhoodPerk,
@@ -37,14 +38,14 @@ import { counted, foreign } from './market.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { weekFor } from './weeks.js';
 
-// A JSON path for a key with a hyphen and a colon ("wolf-pelt:rare").
+// A JSON path for a key with a colon ("material:rare").
 const jsonPath = (key) => `$."${key}"`;
 const changed = () => new ApiError(409, 'character_changed', 'Postać zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
 const tuning = () => content().settlement.tannery;
 const rarityIndex = (id) => content().rarities.findIndex((rarity) => rarity.id === id);
 
 // A stack of materials as the page shows it, as the Targowisko's goods: its
-// name, with the rarity when above its species', the material for its
+// name in its rarity ("Materiał rzadki", #295), the material for its
 // picture, its description and what the scrapper pays for a piece
 // (`scrap`), with the camp's Skup bonus when given.
 function goodView(key, count, bonus = 0) {
@@ -91,19 +92,19 @@ function stitchView(player, goods) {
 // The Garbarnia for the page: each stack of materials he takes the
 // character holds, with Wszebor's price of a piece and the scrapper's
 // beside it, his premium, the trade's reputation today out of the day's
-// limit, `shop`: the materials he sells today at the relation with him
-// (#262), each with its price at the character's level, the relation's
-// discount and how much slower his prices rise with the level (#261), and
-// the standing that sells a rarer rarity (with it), his legendary
-// materials (#289: the day's kinds, the pieces a day and those the
-// character still buys today, or the standing that sells them), and
-// `stitch`: the character's stacks he re-stitches (stitchView).
+// limit, `shop`: the materials he sells at the relation with him (#262; the
+// universal material in each rarity since #295), each with its price at the
+// character's level, the relation's discount and how much slower his
+// prices rise with the level (#261), and the standing that sells a rarer
+// rarity (with it), his legendary material (#289: the pieces a day and
+// those the character still buys today, or the standing that sells them),
+// and `stitch`: the character's stacks he re-stitches (stitchView).
 export function tanneryView(player, stored, now) {
   const { resident, reputation } = tuning();
   const points = stored.relations[resident] ?? 0;
   const { premium, bonus, price } = tanneryPrices(player, stored, now);
   const materials = JSON.parse(player.row.materials ?? '{}');
-  const { goods: offered, next, legendary } = tanneryStock(points, player.row.level, now, content());
+  const { goods: offered, next, legendary } = tanneryStock(points, player.row.level, content());
   const goods = Object.entries(materials)
     .filter(([key, count]) => count > 0 && tannerTakes(key, content()))
     .map(([key, count]) => goodView(key, count, bonus))
@@ -123,8 +124,6 @@ export function tanneryView(player, stored, now) {
         left: tanneryLegendaryOffer(stored.tanneryLegendary, points, now, content()).left,
         from: legendary.from,
       },
-      // How many kinds of each rarity a day (#262).
-      daily: tuning().sell.daily,
       discount: relationDiscount(points, content()),
       // How much slower than a stranger's his prices rise with the level (#261).
       slower: 1 - tanneryLevelGrowth(points, content()),
@@ -155,13 +154,13 @@ async function answer(context, session, next, result) {
 }
 
 // POST /api/settlement/tannery { key, count }: Wszebor buys pieces of a
-// stack of an ordinary creature's material, the rarer for more.
+// stack of the material, the rarer for more.
 export async function sellToTanner(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireOpen(row);
   const body = await readJson(context.request);
-  if (!tannerTakes(body.key, content())) throw new ApiError(400, 'invalid_goods', 'Wszebor kupuje materiały ze stworów, ale nie trofea elit i czempionów.');
+  if (!tannerTakes(body.key, content())) throw new ApiError(400, 'invalid_goods', 'Wszebor kupuje tylko materiały.');
   const held = JSON.parse(row.materials ?? '{}')[body.key] ?? 0;
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > held) throw new ApiError(409, 'not_enough', 'Nie masz tylu.');
   const stored = settlementOf(row);
@@ -181,9 +180,9 @@ export async function sellToTanner(context) {
 }
 
 // POST /api/settlement/tannery/buy { key, count }: Wszebor sells a material
-// of his goods today at the relation with him (#262), as many pieces as the
-// gold pays for, straight to the character's materials, as bought goods the
-// Encyklopedia leaves out; of his legendary materials (#289) no more pieces
+// of his goods at the relation with him (#262), as many pieces as the gold
+// pays for, straight to the character's materials, as bought goods the
+// Encyklopedia leaves out; of his legendary material (#289) no more pieces
 // than are left of the day's (tanneryLegendaryOffer), counted in the Osada.
 export async function buyFromTanner(context) {
   const { session, player } = await requirePlayer(context);
@@ -192,11 +191,11 @@ export async function buyFromTanner(context) {
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const points = stored.relations[tuning().resident] ?? 0;
-  const stock = tanneryStock(points, row.level, context.now, content());
+  const stock = tanneryStock(points, row.level, content());
   const legendary = stock.legendary.goods.find((one) => one.key === body.key);
   const good = stock.goods.find((one) => one.key === body.key) ?? legendary;
-  // Not his today: past midnight he has other goods.
-  if (!good) throw new ApiError(404, 'no_goods', 'Tego materiału Wszebor dziś nie sprzedaje.');
+  // Not his at the relation with him (or a stack of before #295).
+  if (!good) throw new ApiError(404, 'no_goods', 'Tego materiału Wszebor jeszcze Ci nie sprzeda.');
   if (!Number.isInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Podaj, ile sztuk kupić.');
   const offer = legendary && tanneryLegendaryOffer(stored.tanneryLegendary, points, context.now, content());
   if (offer && offer.left < 1) throw new ApiError(409, 'daily_limit', 'Na dziś to już wszystkie legendarne materiały od Wszebora. Wróć jutro.');
@@ -222,7 +221,7 @@ export async function buyFromTanner(context) {
 // materiału (#258; of materials, not items, since #259: the author,
 // 11.12.2026: „Wszebor miał przeszywac tylko materiały”): `count` pieces of
 // a stack he trades in go one rarity up, as many times as the gold pays
-// for, the dearer the further above its species' rarity (stitchOffer in the
+// for, the dearer the further above common (stitchOffer in the
 // engine). They come as bought goods the Encyklopedia leaves out, as his
 // own goods do, and the gold grows the relation with Wszebor and the
 // Bractwo Łowców's reputation as his other trade (traded). Materials take
@@ -232,7 +231,7 @@ export async function stitchAtTanner(context) {
   const { row } = player;
   requireOpen(row);
   const body = await readJson(context.request);
-  if (!tannerTakes(body.key, content())) throw new ApiError(400, 'invalid_goods', 'Wszebor przeszywa materiały ze stworów, ale nie trofea elit i czempionów.');
+  if (!tannerTakes(body.key, content())) throw new ApiError(400, 'invalid_goods', 'Wszebor przeszywa tylko materiały.');
   const held = JSON.parse(row.materials ?? '{}')[body.key] ?? 0;
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > held) throw new ApiError(409, 'not_enough', 'Nie masz tylu.');
   const offer = stitchOffer(body.key, row.level, content());

@@ -167,25 +167,29 @@ describe('the Portale Systemu', () => {
     // The stage's place (56–60) and the other places of its land (51–75).
     assert.deepEqual(places, content.regionsById[portalArea(stage, content).regionId].areas);
     assert.ok(places.includes(portalArea(stage, content)));
-    const ordinary = new Set(places.flatMap((place) => encountersFor(place, stage).flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
+    // Since #295 the pieces are of the one universal material, each in the
+    // rarity of the creature that left it (now and then rarer); up to it
+    // each creature's own material.
+    const ordinary = places.flatMap((place) => encountersFor(place, stage).flatMap((encounter) => encounter.monsters)).filter((id) => content.materialsByMonster[id]);
+    const ranks = ordinary.map((id) => rarityIndex(content.materialsByMonster[id].rarity));
     const pieces = portalAmount(portal('materials'), stage, false, content);
     let raised = 0;
-    /** @type {Set<string>} */
-    const fromPlaces = new Set();
     for (let n = 0; n < 200; n++) {
       const loot = portalLoot(portal('materials'), stage, false, createRng(`m${n}`), content);
       assert.deepEqual([loot.gold, loot.resources, loot.parts], [0, {}, {}]);
       assert.equal(Object.values(loot.materials).reduce((sum, count) => sum + count, 0), pieces);
       for (const key of Object.keys(loot.materials)) {
         const [materialId, rarityId] = key.split(':');
-        assert.ok(ordinary.has(materialId), key);
-        if (rarityIndex(rarityId) > rarityIndex(content.materialsById[materialId].rarity)) raised += 1;
-        fromPlaces.add(places.find((place) => encountersFor(place, stage).some((encounter) => encounter.monsters.some((id) => content.materialsByMonster[id]?.id === materialId))).id);
+        assert.equal(materialId, content.materials[0].id, key);
+        assert.ok(rarityIndex(rarityId) >= Math.min(...ranks), key);
+        // Rarer than every creature of the land: raised.
+        if (rarityIndex(rarityId) > Math.max(...ranks)) raised += 1;
       }
     }
     assert.ok(raised > 0, 'some pieces are rarer');
-    // Not only the stage's own place's creatures.
-    assert.ok(fromPlaces.size >= 4, [...fromPlaces].join(', '));
+    // Not only the stage's own place's creatures: the land's rarities come
+    // out otherwise than the place's own.
+    assert.notDeepEqual(portalPieceOdds(portal('materials'), stage, content), portalPieceOdds({ ...portal('materials'), from: 'place' }, stage, content));
     const base = portalPart(portal('parts'), stage, content);
     let rarer = 0;
     for (let n = 0; n < 40; n++) {
@@ -789,16 +793,18 @@ describe('the Portale through the API', () => {
   test('"Do oporu" in the Portal Materiałów from stage 1 at a high level: every kind of material of the series goes into the stores in one statement', async () => {
     // A player of level 129 on stage 1 (1.12.2026): about 90 kinds of
     // materials, three bound values a kind, went past D1's 100 in a
-    // statement, a server error at every tap. A stack the character had
-    // stays, the series' counts added to it.
-    await set('level = 129, class_level = 129, points = ?, materials = ?', JSON.stringify({ strength: 4000, vitality: 4000, endurance: 2000, dexterity: 1000 }), JSON.stringify({ 'golden-mask-shard:divine': 5 }));
+    // statement, a server error at every tap. Since #295 a series brings at
+    // most the seven rarities of the one universal material. A stack the
+    // character had stays, the series' counts added to it.
+    await set('level = 129, class_level = 129, points = ?, materials = ?', JSON.stringify({ strength: 4000, vitality: 4000, endurance: 2000, dexterity: 1000 }), JSON.stringify({ 'material:divine': 5 }));
     const fought = await series('materials', 'max', 1);
     assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
     const { series: run } = fought.data.report.portal;
     const materials = JSON.parse((await row()).materials);
-    const kinds = Object.keys(materials).filter((key) => key !== 'golden-mask-shard:divine');
-    assert.ok(kinds.length > 33, `${kinds.length} kinds of materials from stages ${run.from}–${run.to}`);
-    assert.ok(materials['golden-mask-shard:divine'] >= 5);
+    const kinds = Object.keys(materials).filter((key) => key !== 'material:divine');
+    assert.ok(kinds.length >= 3, `${kinds.length} kinds of materials from stages ${run.from}–${run.to}`);
+    assert.ok(kinds.every((key) => key.startsWith(`${content.materials[0].id}:`)), kinds.join(', '));
+    assert.ok(materials['material:divine'] >= 5);
     assert.ok(kinds.every((key) => materials[key] > 0));
     assert.equal(JSON.parse((await row()).portals).best.materials, run.won);
   });

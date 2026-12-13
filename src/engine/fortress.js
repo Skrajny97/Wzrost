@@ -137,7 +137,8 @@ export function familiesKnown(met, content) {
 }
 
 // The Sala trofeów (422 A): +0,5% damage a level against every creature of a
-// family known in full, added to the Encyklopedia's trophies. `kept` are the
+// family known in full (up to #295 added to the Encyklopedia's trophies of
+// the creatures' materials, which 1758 A took out). `kept` are the
 // families the hall already holds: a family's bonus stays when new creatures
 // join it later (the wall of trophies does not empty). Returns the bonus by
 // creature id; `only`, if given, keeps those creatures.
@@ -180,18 +181,6 @@ export const keptFamilies = (discovered) =>
  * @returns {Record<string, number>}
  */
 export const familyDiscoveries = (met, content) => Object.fromEntries(familiesKnown(met, content).map((family) => [`family:${family}`, 1]));
-
-// The Encyklopedia's trophies and the hall's together, by creature id.
-/**
- * @param {...Record<string, number>} maps
- * @returns {Record<string, number>}
- */
-export function addBonuses(...maps) {
-  /** @type {Record<string, number>} */
-  const sum = {};
-  for (const map of maps) for (const [id, bonus] of Object.entries(map)) sum[id] = (sum[id] ?? 0) + bonus;
-  return sum;
-}
 
 /** @typedef {{ hours: number, share: number, levelShare: number }} TrainingPlan */
 

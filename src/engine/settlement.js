@@ -209,8 +209,9 @@ export const craftSellPrice = (level, content) => sellPrice({ level, rarity: 'co
 
 // An order for any creatures' materials of a rarity, keyed "any:rare" (the
 // author: "Powinno być prędzej oddaj 32 materiały pospolite/ileś
-// rzadkich/unikalnych"): any material of that rarity counts but an elite's
-// or a champion's trophy.
+// rzadkich/unikalnych"): since #295 the universal material of that rarity
+// (up to it any creature's material of that rarity but an elite's or a
+// champion's trophy).
 const ANY = 'any';
 /**
  * @param {string} rarityId
@@ -225,9 +226,9 @@ export const isAnyMaterial = ({ kind, key }) => kind === 'material' && parseStac
 // (question 89 A): the herbs its Zielarstwo knows, the potions its Alchemia
 // knows (of the herbalist's rare recipes those she has taught it, by its
 // Osada: `settlement`, its relations and reputation), any materials of each
-// rarity of the creatures it has met (no elite's or champion's trophy, and
-// only the rarities anyMaterial names), the camp's resources and the parts
-// up to the board's partRarity.
+// species rarity of the ordinary creatures it has met (only the rarities
+// anyMaterial names), the camp's resources and the parts up to the board's
+// partRarity.
 /**
  * @param {Character} character
  * @param {Content} content
@@ -581,27 +582,20 @@ export function goodStock({ kind, key, level = 0 }, stocks, content) {
   return store?.[key] ?? 0;
 }
 
-// The stacks an order for any materials of a rarity takes from, in the
-// order it takes them: the biggest first, so the character keeps a bit of
-// each, and the materials of the Zaklinaczka's elements last, so they stay
-// for her while anything else will do. No trophy counts.
+// The stacks an order for any materials of a rarity takes from: since #295
+// the one stack of the universal material in that rarity. Up to it they
+// were the ordinary creatures' materials of the rarity, the biggest first
+// and the Zaklinaczka's elements' last, without the elites' and champions'
+// trophies.
 /**
  * @param {string} key
  * @param {Record<string, number>} materials
  * @param {Content} content
+ * @returns {[string, number][]}
  */
 export function anyMaterialStacks(key, materials, content) {
   const { rarityId } = parseStack(key);
-  const kept = new Set(content.settlement.imbue?.elements.map((/** @type {Record<string, any>} */ one) => one.material) ?? []);
-  const counts = (/** @type {string} */ stack) => {
-    if (!knownStack(stack, content) || parseStack(stack).rarityId !== rarityId) return false;
-    const monster = content.monstersById[content.materialsById[parseStack(stack).materialId].monster];
-    return Boolean(monster) && !monster.elite && !monster.champion;
-  };
-  const last = (/** @type {string} */ stack) => (kept.has(parseStack(stack).materialId) ? 1 : 0);
-  return Object.entries(materials)
-    .filter(([stack, count]) => count > 0 && counts(stack))
-    .sort(([a, x], [b, y]) => last(a) - last(b) || y - x || (a < b ? -1 : 1));
+  return Object.entries(materials).filter(([stack, count]) => count > 0 && knownStack(stack, content) && parseStack(stack).rarityId === rarityId);
 }
 
 // The stacks a delivered order of materials takes, by key: its own, or for
@@ -1239,7 +1233,8 @@ export function imbueEffect(item, element, content) {
 
 // What the zaklęcie costs: goldPerLevel gold for each level of the item
 // times its rarity's sale multiplier, and materialCount pieces of the
-// element's material, in that material's own rarity (`stack`); or, paid
+// universal material in the element's rarity (`stack`; up to #295 the
+// material of the element's own creature, in its species' rarity); or, paid
 // with parts (`pay`: the id of a part of imbue.parts; 17.11.2026, the
 // author: „niech da się je jakkolwiek sensownie zdobyć”, „dużych ilości
 // części, na przykład legendarnych albo chociaż epickich”), that many
@@ -1255,12 +1250,12 @@ export function imbueCost(item, element, content, pay = 'material') {
   const gold = Math.round(goldPerLevel * item.level * content.raritiesById[item.rarity].sell);
   const byParts = parts.find((/** @type {Record<string, any>} */ one) => one.part === pay);
   if (byParts) return { gold, pay: byParts.part, part: byParts.part, stack: null, count: byParts.count };
-  const material = content.materialsById[elements.find((/** @type {Record<string, any>} */ one) => one.element === element)?.material];
+  const one = elements.find((/** @type {Record<string, any>} */ entry) => entry.element === element);
   return {
     gold,
     pay: 'material',
     part: null,
-    stack: material ? stackKey(material.id, material.rarity) : null,
+    stack: one ? stackKey(content.materials[0].id, one.rarity) : null,
     count: materialCount,
   };
 }

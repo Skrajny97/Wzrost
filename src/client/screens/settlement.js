@@ -317,14 +317,12 @@ export function mountSettlement(container, { params = {} } = {}) {
         }),
         order.expiresAt && h('p', { class: 'muted', text: t('Termin: jeszcze {time}', { time: timeLeft(order.expiresAt - serverNow()) }) }),
         order.kind === 'craft' && h('p', { class: 'muted', text: t('Wyroby z Warsztatu oddajesz z plecaka, najpierw najsłabsze. Z Przechowalni włożysz je do plecaka w Warsztacie.') }),
-        // Any materials of a rarity: what delivering takes, from the biggest stacks.
+        // Materials of a rarity: what delivering takes, once there are
+        // enough (#295: the one material of the rarity; „Pasuje każdy…”
+        // went with the creatures' own materials).
         order.forms &&
-          h('p', {
-            class: 'muted',
-            text: order.takes
-              ? t('Oddasz: {list}.', { list: order.takes.map((one) => `${formatNumber(one.count)} × ${one.name}`).join(', ') })
-              : t('Pasuje każdy {name}.', { name: order.forms[0] }),
-          }),
+          order.takes &&
+          h('p', { class: 'muted', text: t('Oddasz: {list}.', { list: order.takes.map((one) => `${formatNumber(one.count)} × ${one.name}`).join(', ') }) }),
         h('div', { class: `settlement-actions${reroll ? ' settlement-actions--reroll' : ''}` }, deliver, reroll),
         !enough && orderAsk(order),
       ),
@@ -332,14 +330,13 @@ export function mountSettlement(container, { params = {} } = {}) {
   }
 
   // "Poproś gildię" for what an order lacks (346 A): its herb or potion, its
-  // material, or, when any materials of a rarity will do, one of them that
-  // is no trophy (as the order takes them).
+  // material, or for materials of a rarity the material of that rarity.
   function orderAsk(order) {
     const missing = order.count - order.have;
     if (order.kind === 'herb' || order.kind === 'potion') return askGuildButton({ kind: order.kind, key: order.key, name: order.label, missing });
     if (order.kind !== 'material') return null;
     const rarity = order.key.slice(order.key.lastIndexOf(':') + 1);
-    return order.forms ? askGuildButton({ kind: 'material', rarity, ordinary: true, missing }) : askGuildButton({ kind: 'material', key: order.key, name: order.label, missing });
+    return order.forms ? askGuildButton({ kind: 'material', rarity, missing }) : askGuildButton({ kind: 'material', key: order.key, name: order.label, missing });
   }
 
   // An empty slot's line: when its new order comes.
@@ -485,9 +482,9 @@ export function mountSettlement(container, { params = {} } = {}) {
   // each as had / needed, red while short, and what is missing (a tester
   // via the author: "Co masz ile ci czego brakuje", "Może żeby jakoś
   // graficznie to przedstawić"). `need` is the materials' count and rarity
-  // with the pieces of that rarity held in all (`have`: any materials of it
-  // add up, 481 B) and those the server takes (`takes`, the most plentiful
-  // material first; null while too few), or null; `takes` and `rule` are the
+  // with the pieces of that rarity held (`have`; since #295 the one material
+  // of the rarity) and those the server takes (`takes`, null while too
+  // few), or null; `takes` and `rule` are the
   // sentences on them (t(), with {pieces}, and {count} and {rarity}).
   function costPart({ gold, need, title, takes, rule }) {
     const goldShort = Math.max(0, gold - state.character.gold);
@@ -495,7 +492,8 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('li', { class: `cost${have < wanted ? ' cost--missing' : ''}` }, art, h('span', { text: label }), h('strong', { text: `${formatNumber(have)} / ${formatNumber(wanted)}` }));
     const materialShort = need && !need.takes ? Math.max(1, need.count - need.have) : 0;
     const materialChip =
-      need && chip(need.takes ? materialIcon(need.takes[0].materialId, 16) : icon('unknown', { size: 16 }), t('Materiały ({rarity})', { rarity: need.rarityName }), need.have, need.count);
+      // The material of the rarity asked for (#295: one in each rarity).
+      need && chip(materialIcon(`material:${need.rarity}`, 16), t('Materiały ({rarity})', { rarity: need.rarityName }), need.have, need.count);
     const missing = [
       goldShort > 0 && t('{gold} złota', { gold: formatNumber(goldShort) }),
       materialShort > 0 && t('{count} szt. materiałów ({rarity})', { count: formatNumber(materialShort), rarity: need.rarityName }),
@@ -682,7 +680,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           need: item.materials,
           title: t('Koszt zaklęcia'),
           takes: 'Zaklęcie weźmie: {pieces}.',
-          rule: 'Zaklęcie bierze {count} szt. materiałów o rzadkości „{rarity}” (dowolnych, sumują się).',
+          rule: 'Zaklęcie bierze {count} szt. materiałów o rzadkości „{rarity}”.',
         });
         const ready = chosen !== null && cost.goldShort === 0 && cost.materialReady;
         fill(
@@ -1335,7 +1333,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           need,
           title: t('Koszt przekucia'),
           takes: 'Kowal weźmie: {pieces}.',
-          rule: 'Kowal bierze {count} szt. materiałów o rzadkości „{rarity}” (dowolnych, sumują się).',
+          rule: 'Kowal bierze {count} szt. materiałów o rzadkości „{rarity}”.',
         });
         const ready = cost.goldShort === 0 && cost.materialReady;
         fill(

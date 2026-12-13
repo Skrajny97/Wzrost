@@ -9,7 +9,7 @@
 // draws it anew. The fights draw from the seed itself, these from seeds of
 // their own (`<seed>:orbs`, `<seed>:orb:<n>`), so no fight changes.
 
-import { ordinaryMaterial, stackKey } from './crafting.js';
+import { ordinaryCreature, stackKey } from './crafting.js';
 import { areaDangers } from './hunt.js';
 import { lateRewards } from './progression.js';
 import { laterPeriod, questPeriod } from './quests.js';
@@ -50,8 +50,10 @@ export function orbMoments(seed, minutes, wait, content) {
 }
 
 // The materials an orb may give in an inner region: those of its ordinary
-// creatures (not its elite's or champion's trophy) of the lowest rarity
-// among them, the place's cheapest, in the order of its Bestiariusz.
+// creatures (not its elite's or champion's) of the lowest rarity among
+// them, the place's cheapest, in the order of its Bestiariusz. Since #295
+// every creature leaves the universal material, so that is one: the
+// universal material in the lowest species rarity of the place.
 /**
  * @param {Area} area
  * @param {Content} content
@@ -61,9 +63,9 @@ export function orbMaterials(area, content) {
   /** @type {Map<string, Record<string, any>>} */
   const found = new Map();
   for (const danger of areaDangers(area, content)) {
-    if (danger.elite || danger.champion) continue;
+    if (danger.elite || danger.champion || !ordinaryCreature(danger.monsterId, content)) continue;
     const material = content.materialsByMonster[danger.monsterId];
-    if (material && ordinaryMaterial(material.id, content)) found.set(material.id, material);
+    if (material && !found.has(material.rarity)) found.set(material.rarity, material);
   }
   const rank = (/** @type {Record<string, any>} */ material) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === material.rarity);
   const all = [...found.values()];

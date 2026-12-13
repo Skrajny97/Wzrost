@@ -11,7 +11,6 @@
 
 import { monsterCombatant } from './combatant.js';
 import { stackKey } from './crafting.js';
-import { trophyGrades } from './encyclopedia.js';
 import { lateRewards } from './progression.js';
 import { createRng } from './rng.js';
 import { areaOpenFor } from './trial-hall.js';
@@ -285,26 +284,21 @@ export function tripWanted(posters, seed) {
  */
 export const wantedTarget = (poster, target) => Boolean(poster && target) && poster?.areaId === target?.areaId && poster?.monsterId === target?.monsterId;
 
-// The trophy a beaten variant leaves: its creature's material in the first
-// grade of its trophy (encyclopedia.js) the character has not found yet,
-// but never the rarest of them: the poster brings the trophy closer, and
-// its last piece is the character's own find (the author: „Uwaga zeby nie
-// przesadzić z balansem jak te trofeum wlecą znowu się zrobi za łatwo”).
-// In the first grade once only the rarest is missing, or none; null for a
-// creature without a material.
+// The trophy a beaten variant leaves: a piece of the universal material in
+// its creature's species rarity (#295); null for a creature without a
+// material. Up to #295 it was the creature's own material in the first
+// grade of the Encyklopedia's trophy the character had not found yet, never
+// the rarest (the author: „Uwaga zeby nie przesadzić z balansem jak te
+// trofeum wlecą znowu się zrobi za łatwo”); the trophies are gone (1758 A),
+// so the piece is the grade it gave once the character had found those.
 /**
  * @param {string} monsterId
- * @param {Record<string, unknown>} discovered
  * @param {Content} content
  * @returns {string | null}
  */
-export function wantedTrophy(monsterId, discovered, content) {
+export function wantedTrophy(monsterId, content) {
   const material = content.materialsByMonster[monsterId];
-  if (!material) return null;
-  /** @type {string[]} */
-  const grades = trophyGrades(material.id, content);
-  const missing = grades.slice(0, -1).find((rarityId) => !discovered[`material:${material.id}:${rarityId}`]);
-  return stackKey(material.id, missing ?? grades[0]);
+  return material ? stackKey(material.id, material.rarity) : null;
 }
 
 // The wanted's encounter: alone, at its level, by its own name.

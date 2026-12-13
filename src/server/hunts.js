@@ -5,6 +5,7 @@ import {
   addBuff,
   addQuestProgress,
   applyHunt,
+  canonicalCounts,
   freshMeal,
   mealName,
   mealOf,
@@ -458,8 +459,8 @@ export async function huntNewsView(context) {
 // ?minutes=… at ?area=… brings on average (huntYield in the engine): the
 // character as it is now, with what it would set out with as beginHunt
 // keeps it and huntClaim counts it (its companions, the guild's bonuses and
-// banner, the Znak dnia, the week, the Ołtarz's blessing, the
-// Encyklopedia's trophies and cards, the rumor and the Bractwo's perks) and
+// banner, the Znak dnia, the week, the Ołtarz's blessing, the Sala
+// trofeów's bonuses and the cards, the rumor and the Bractwo's perks) and
 // the choices asked: ?avoid=1 or ?seek=1 (the elite and the champion),
 // ?hard=1 or ?hell=1, ?meal=… with ?portions=… (a dish eaten as it sets
 // out, else the meal at work). Each sample sets out with full HP and no
@@ -692,8 +693,9 @@ export async function beginHunt(
   if (scout !== null && (!scouted || crew)) {
     throw new ApiError(409, 'cannot_scout', 'Tropienie stwora wymaga Strażnicy Warowni na 2. poziomie i stwora z tego miejsca, a na wyprawie z przymierzem go nie ma.');
   }
-  // The Encyklopedia's trophies for the creatures of this place, as at the
-  // start: the report comes out the same whenever it is claimed.
+  // The Sala trofeów's bonuses for the creatures of this place (up to #295
+  // with the Encyklopedia's trophies), as at the start: the report comes out
+  // the same whenever it is claimed.
   const trophies = trophiesFor(player, now, areaDangers(area, content()).map((danger) => danger.monsterId));
   // A rumor about this place, from the Karczma or from the beggar's song
   // (an event, also without the Osada; settlement.js): the exploration
@@ -1362,9 +1364,17 @@ export const runStatement = (db, characterId, seed, hunt) =>
   db.prepare('INSERT OR REPLACE INTO hunt_runs (character_id, seed, faint_at, hunt) VALUES (?, ?, ?, ?)').bind(characterId, seed, faintMoment(hunt), JSON.stringify(hunt));
 
 // The exploration (of its seed) as it was simulated when it set out, or null.
+// One that set out before #295 (the author, 12.12.2026: one material per
+// rarity) brings its creatures' own materials ("wolf-pelt:rare"), summed
+// here into the universal material of each rarity (canonicalCounts), in all
+// and fight by fight, so that its report writes what the game has now.
 export async function keptRun(db, characterId, seed) {
   const kept = await db.prepare('SELECT hunt FROM hunt_runs WHERE character_id = ? AND seed = ?').bind(characterId, seed).first();
-  return kept ? JSON.parse(kept.hunt) : null;
+  if (!kept) return null;
+  const hunt = JSON.parse(kept.hunt);
+  if (hunt.materials) hunt.materials = canonicalCounts(hunt.materials, content());
+  for (const fight of hunt.fights ?? []) if (fight.materials) fight.materials = canonicalCounts(fight.materials, content());
+  return hunt;
 }
 
 // One exploration's claim made ready, not written (finishHunt): the

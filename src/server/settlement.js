@@ -472,10 +472,11 @@ function imbueView(player, stored) {
   const parts = JSON.parse(player.row.parts ?? '{}');
   const entries = serviceItems(player, stored).filter(({ item }) => imbue.slots.includes(item.slot));
   return {
-    elements: imbue.elements.map(({ element, material }) => {
+    elements: imbue.elements.map(({ element }) => {
       const { stack, count } = imbueCost({ level: 1, rarity: 'common' }, element, content());
-      // `key`: the material's stack, for "Poproś gildię" (guild-requests.js).
-      return { element, name: content().elementsById[element].name, material: content().materialsById[material].name, key: stack, count, have: materials[stack] ?? 0 };
+      // `key`: the material's stack, for "Poproś gildię" (guild-requests.js);
+      // since #295 the universal material in the element's rarity.
+      return { element, name: content().elementsById[element].name, material: materialView(stack, count, content()).name, key: stack, count, have: materials[stack] ?? 0 };
     }),
     // The parts that pay in place of the element's material (17.11.2026).
     parts: (imbue.parts ?? []).map(({ part, count }) => ({ id: part, name: content().partsById[part].name, count, have: parts[part] ?? 0 })),

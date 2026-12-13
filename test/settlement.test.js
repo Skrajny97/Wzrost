@@ -40,7 +40,6 @@ import {
   materialsTaken,
   orderGoods,
   orderStories,
-  ordinaryMaterial,
   craftBuyCost,
   craftSellPrice,
   craftedFor,
@@ -58,7 +57,9 @@ import {
   standingOf,
   stackKey,
   statResetCost,
+  tanneryGoods,
   tanneryPrice,
+  parseStack,
 } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -310,13 +311,13 @@ describe('the Osada in the engine', () => {
     // uważać". The cheapest a piece of a rarity is sold for: by the tanner at
     // his last standing, and by Gościwit on his cheapest day at his.
     const sold = {};
-    // Every kind he sells on some day (#262), at a friend's price at level 1.
-    for (const material of content.materials.filter((one) => ordinaryMaterial(one.id, content))) {
-      const price = tanneryPrice(stackKey(material.id, material.rarity), standings.at(-1).points, 1, content);
-      sold[material.rarity] = Math.min(sold[material.rarity] ?? Infinity, price);
+    // What he sells at his last standing (#295: the universal material in
+    // each rarity up to its top), at a friend's price at level 1.
+    for (const key of tanneryGoods(standings.at(-1).points, content).goods) {
+      sold[parseStack(key).rarityId] = tanneryPrice(key, standings.at(-1).points, 1, content);
     }
     for (const rarityId of market.merchant.materialRarities) {
-      const key = `${content.materials.find((material) => material.rarity === rarityId).id}:${rarityId}`;
+      const key = stackKey(content.materials[0].id, rarityId);
       const day = Math.ceil(buyCeiling({ kind: 'material', key }, content) * market.merchant.margin * market.merchant.swing[0]);
       sold[rarityId] = Math.min(sold[rarityId] ?? Infinity, Math.ceil(day * (1 - Math.max(...relationDiscount))));
     }
@@ -386,31 +387,26 @@ describe('the Osada in the engine', () => {
     assert.equal(hung({ ...stone, rules: 2 }).id, 77);
   });
 
-  test('any materials of a rarity count from every stack of it, the biggest go first and the elements\' last', () => {
-    const wolf = content.materialsByMonster.wolf;
-    const crow = content.materialsByMonster.crow;
-    const spark = content.settlement.imbue.elements.find((one) => content.materialsById[one.material].rarity === 'rare').material;
-    const materials = {
-      [`${wolf.id}:rare`]: 4,
-      [`${crow.id}:rare`]: 9,
-      [`${spark}:rare`]: 20,
-      [`${wolf.id}:common`]: 50,
-    };
+  test("any materials of a rarity: since #295 the universal material's one stack of it (up to it every creature's stack, the biggest first and the elements' last)", () => {
+    const materials = { 'material:rare': 33, 'material:common': 50 };
     const order = { kind: 'material', key: 'any:rare', count: 30 };
     assert.equal(goodStock(order, { materials }, content), 33);
-    assert.deepEqual(materialsTaken(order, materials, content), { [`${crow.id}:rare`]: 9, [`${wolf.id}:rare`]: 4, [`${spark}:rare`]: 17 });
-    assert.deepEqual(materialsTaken({ ...order, count: 10 }, materials, content), { [`${crow.id}:rare`]: 9, [`${wolf.id}:rare`]: 1 });
+    assert.deepEqual(materialsTaken(order, materials, content), { 'material:rare': 30 });
+    assert.deepEqual(materialsTaken({ ...order, count: 10 }, materials, content), { 'material:rare': 10 });
+    // A creature's own material from before #295 counts for nothing here:
+    // the server reads it summed into the universal one first (canonicalCounts).
+    assert.equal(goodStock(order, { materials: { 'wolf-pelt:rare': 40 } }, content), 0);
     // One material of an order hung before keeps its own stack.
-    assert.deepEqual(materialsTaken({ key: `${wolf.id}:common`, count: 5 }, materials, content), { [`${wolf.id}:common`]: 5 });
+    assert.deepEqual(materialsTaken({ key: 'material:common', count: 5 }, materials, content), { 'material:common': 5 });
     const board = { ...emptyBoard(), slots: [{ order: { ...order, id: 1, brotherhood: 'hunters', gold: 10, reputation: 10 } }] };
     assert.equal(deliverBlock(board, 1, { materials }, content), null);
-    assert.equal(deliverBlock(board, 1, { materials: { ...materials, [`${spark}:rare`]: 16 } }, content).code, 'not_enough');
+    assert.equal(deliverBlock(board, 1, { materials: { ...materials, 'material:rare': 29 } }, content).code, 'not_enough');
   });
 
   test('an order for one creature\'s material hung before is drawn anew, the week\'s too, and a delivered week stays', () => {
     const board = settleBoard(emptyBoard(), { character, seed: 'old' }, NOW, content);
-    const wolf = content.materialsByMonster.wolf;
-    const old = { kind: 'material', key: `${wolf.id}:${wolf.rarity}`, brotherhood: 'hunters', count: 32, gold: 128, reputation: 50, story: content.settlement.orders.stories.material[0] };
+    // The wolf's pelt, as such orders named it before 4.11.2026.
+    const old = { kind: 'material', key: 'wolf-pelt:common', brotherhood: 'hunters', count: 32, gold: 128, reputation: 50, story: content.settlement.orders.stories.material[0] };
     const stored = { ...board, slots: [{ order: { ...old, id: 99, expiresAt: NOW + HOUR } }, ...board.slots.slice(1)], weekly: { ...board.weekly, order: { ...old, weekly: true } } };
     const fresh = settleBoard(stored, { character, seed: 'old' }, NOW + HOUR / 2, content);
     const first = fresh.slots[0].order;
@@ -556,15 +552,16 @@ describe('the Osada in the engine', () => {
     assert.ok(reforgeCost(rare, capped - 1, content).gold < reforgeCost(rare, capped, content).gold);
     assert.equal(reforgeBlock(common, 0, { gold: 1e9, materials: {}, times: 0 }, content).code, 'no_affixes');
     const need = first.materials;
-    const [one, two] = content.materials.filter((material) => material.rarity === need.rarity).map((material) => `${material.id}:${need.rarity}`);
+    const one = `material:${need.rarity}`;
     assert.equal(reforgeBlock(rare, 0, { gold: first.gold - 1, materials: { [one]: need.count }, times: 0 }, content).code, 'not_enough_gold');
     const short = reforgeBlock(rare, 0, { gold: first.gold, materials: { [one]: need.count - 1 }, times: 0 }, content);
     assert.equal(short.code, 'not_enough_materials');
     assert.equal(short.message, `Brakuje 1 szt. materiałów o rzadkości „${content.raritiesById[need.rarity].name}”.`);
     assert.equal(reforgeBlock(rare, 0, { gold: first.gold, materials: { [one]: need.count }, times: 0 }, content), null);
-    // Different materials of the rarity add up (481 B).
-    assert.equal(reforgeBlock(rare, 0, { gold: first.gold, materials: { [one]: need.count - 1, [two]: 1 }, times: 0 }, content), null);
-    assert.equal(reforgeBlock(rare, 0, { gold: first.gold, materials: { [one]: need.count - 2, [two]: 1 }, times: 0 }, content).code, 'not_enough_materials');
+    // Since #295 the universal material of the rarity pays (481 B added up
+    // the creatures' own); one of theirs from before it counts for nothing
+    // here, as the server reads it summed into the universal one first.
+    assert.equal(reforgeBlock(rare, 0, { gold: first.gold, materials: { [`wolf-pelt:${need.rarity}`]: need.count }, times: 0 }, content).code, 'not_enough_materials');
     assert.equal(reforgeBlock(rare, 5, { gold: first.gold, materials: { [one]: need.count }, times: 0 }, content).code, 'invalid_affix');
   });
 
@@ -727,7 +724,7 @@ describe('the Osada through the API', () => {
     assert.equal((await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } })).status, 200);
   });
 
-  test('an order for any materials of a rarity takes them from several stacks, the biggest first', async () => {
+  test("an order for any materials of a rarity takes them from the universal material's stack of it (#295; up to it from several, the biggest first)", async () => {
     let order = null;
     for (let i = 0; i < 30 && !order; i++) {
       await call('POST', '/api/test/settlement', { cookie, body: { action: 'orders' } });
@@ -737,10 +734,9 @@ describe('the Osada through the API', () => {
     const rarityId = order.key.slice(4);
     const [one, few, many] = content.settlement.orders.anyMaterial[rarityId];
     assert.deepEqual(order.forms, [one, few, many]);
-    const wolf = content.materialsByMonster.wolf.id;
-    const crow = content.materialsByMonster.crow.id;
-    const other = rarityId === 'common' ? 'rare' : 'common';
-    const materials = { [`${wolf}:${rarityId}`]: order.count, [`${crow}:${rarityId}`]: 1, [`${wolf}:${other}`]: 7 };
+    const stack = `material:${rarityId}`;
+    const other = `material:${rarityId === 'common' ? 'rare' : 'common'}`;
+    const materials = { [stack]: order.count + 1, [other]: 7 };
     await set('materials = ?', JSON.stringify(materials));
     const shown = (await view()).board.slots.find((slot) => slot.order?.id === order.id).order;
     assert.equal(shown.have, order.count + 1);
@@ -749,7 +745,7 @@ describe('the Osada through the API', () => {
     const done = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } });
     assert.equal(done.status, 200);
     const row = await (await db()).prepare('SELECT materials FROM characters').first();
-    assert.deepEqual(JSON.parse(row.materials), { [`${crow}:${rarityId}`]: 1, [`${wolf}:${other}`]: 7 });
+    assert.deepEqual(JSON.parse(row.materials), { [stack]: 1, [other]: 7 });
   });
 
   test('a Warsztat order takes the weakest of the pattern\'s items from the bag, never a worn one', async () => {
@@ -943,7 +939,7 @@ describe('the Osada through the API', () => {
     assert.ok(reforgeCost({ ...item, reforged: 1 }, 1, content).gold > cost.gold);
   });
 
-  test('at the Zaklinaczka different materials of the rarity add up (481 B), the most plentiful going first', async () => {
+  test("at the Zaklinaczka the universal material of the rarity pays (#295; 481 B added up the creatures' own), and a row from before #295 is read summed", async () => {
     const database = await db();
     const { id } = await database.prepare('SELECT id FROM characters').first();
     const item = generateItem({ baseId: 'sword', level: 20, rarityId: 'rare', area: content.areas[0] }, createRng('suma'), content);
@@ -952,30 +948,30 @@ describe('the Osada through the API', () => {
     const cost = reforgeCost(item, 0, content);
     const { rarity, count } = cost.materials;
     assert.ok(count >= 3);
-    const wolf = `wolf-pelt:${rarity}`;
-    const fox = `fox-pelt:${rarity}`;
-    // Too few in all: one piece short, whatever the stacks.
-    await set('materials = ?', JSON.stringify({ [wolf]: count - 2, [fox]: 1, 'wolf-pelt:unique': 9 }));
+    assert.notEqual(rarity, 'unique');
+    const stack = `material:${rarity}`;
+    // Too few: one piece short.
+    await set('materials = ?', JSON.stringify({ [stack]: count - 1, 'material:unique': 9 }));
     const shown = (await view()).reforge.items.find((one) => one.id === itemId);
     assert.deepEqual([shown.materials.have, shown.materials.takes], [count - 1, null]);
     const short = await call('POST', '/api/settlement/reforge', { cookie, body: { itemId, affix: 0 } });
     assert.equal(short.status, 409);
     assert.equal(short.data.error.code, 'not_enough_materials');
     assert.equal(short.data.error.message, `Brakuje 1 szt. materiałów o rzadkości „${content.raritiesById[rarity].name}”.`);
-    // One more piece makes it; the materials of another rarity stay.
-    await set('materials = ?', JSON.stringify({ [wolf]: count - 1, [fox]: 1, 'wolf-pelt:unique': 9 }));
+    // The creatures' own materials of a row from before #295 count as the
+    // universal one of their rarity, summed (canonicalCounts).
+    await set('materials = ?', JSON.stringify({ [`wolf-pelt:${rarity}`]: count - 1, [`fox-pelt:${rarity}`]: 1, 'wolf-pelt:unique': 9 }));
     const ready = (await view()).reforge.items.find((one) => one.id === itemId);
+    assert.equal(ready.materials.have, count);
     assert.deepEqual(
       ready.materials.takes.map((one) => [one.key, one.count]),
-      [
-        [wolf, count - 1],
-        [fox, 1],
-      ],
+      [[stack, count]],
     );
+    // It takes them all; the materials of another rarity stay.
     const done = await call('POST', '/api/settlement/reforge', { cookie, body: { itemId, affix: 0 } });
     assert.equal(done.status, 200, JSON.stringify(done.data));
     assert.equal(done.data.character.gold, 100000 - cost.gold);
-    assert.deepEqual(JSON.parse((await database.prepare('SELECT materials FROM characters').first()).materials), { 'wolf-pelt:unique': 9 });
+    assert.deepEqual(JSON.parse((await database.prepare('SELECT materials FROM characters').first()).materials), { 'material:unique': 9 });
   });
 
   test('the Pustelnik changes the evolution, the first time free, then for more and more gold', async () => {

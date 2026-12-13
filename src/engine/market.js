@@ -17,7 +17,7 @@
 
 import { potionPrice } from './brewing.js';
 import { companionWearBlock, companionWearFrom } from './companions.js';
-import { materialPrice, ordinaryMaterial, parseStack, stackKey } from './crafting.js';
+import { materialPrice, parseStack, stackKey } from './crafting.js';
 import { cardRarity, effectById, isCard } from './cards.js';
 import { baseClassLevel, canUse, equipBlock, randomItem, sellPrice } from './items.js';
 import { exploringHourGold } from './pvp-arena.js';
@@ -143,7 +143,7 @@ const topSellBonus = (content) =>
 // The most any resident or the camp pays for one piece of a good. The design:
 // "Najwyższa cena skupu u dowolnego NPC musi być niższa od najniższej ceny
 // sprzedaży tego samego przedmiotu". The scrapper with the Skup złomu at its
-// top, Jagna at her top premium, the tanner at his for creatures' materials,
+// top, Jagna at her top premium, the tanner at his for materials,
 // and the orders at their best (the week's; a material's piece pays the same
 // in every order, 4.11.2026).
 /**
@@ -160,12 +160,13 @@ export function buyCeiling({ kind, key }, content) {
     return Math.max(base * skup * (1 + Math.max(...herbalist.premium)), base * orders.pay[kind] * weekly, base * skup * orders.overScrap);
   }
   if (kind === 'material') {
-    const { materialId, rarityId } = parseStack(key);
+    const { rarityId } = parseStack(key);
     const base = materialPrice(rarityId, content);
     // The Garbarnia's best premium, with the Bractwo Łowców's top perk on it
-    // (591 C), so that nobody sells to Wszebor for more than he sells.
+    // (591 C), so that nobody sells to Wszebor for more than he sells (since
+    // #295 he buys every material).
     const hunters = Math.max(0, ...(content.settlement.brotherhoodPerks?.tanneryPremium?.byStanding ?? []));
-    const tanner = tannery && ordinaryMaterial(materialId, content) ? base * skup * (1 + Math.max(...tannery.premium) + hunters) : 0;
+    const tanner = tannery ? base * skup * (1 + Math.max(...tannery.premium) + hunters) : 0;
     return Math.max(base * skup, tanner, base * orders.pay.material, base * skup * orders.overScrap);
   }
   return orders.partGold * content.raritiesById[content.partsById[key].rarity].sell * orders.pay.part * weekly;
@@ -185,7 +186,9 @@ export function tradedHerbs(content) {
 }
 
 // The merchant's goods of the day (242 A), the same for everyone: a few
-// herbs (tradedHerbs), rarer materials and parts, each with the day's
+// herbs (tradedHerbs), materials of a few of materialRarities (since #295
+// the universal one; before it, creatures' materials of those species
+// rarities) and parts, each with the day's
 // price, `margin` above the most anyone pays for it, a part never cheaper
 // than the camp's counter at its first level, and swinging by the day (the
 // day's `swing` comes along: a material's rise with the level swings with
@@ -213,9 +216,9 @@ export function merchantStock(now, content) {
   const goods = [
     ...pick(tradedHerbs(content), merchant.goods.herb).map((herb) => ({ kind: 'herb', key: herb.id })),
     ...pick(
-      content.materials.filter((/** @type {Record<string, any>} */ material) => merchant.materialRarities.includes(material.rarity)),
+      merchant.materialRarities.map((/** @type {string} */ rarityId) => stackKey(content.materials[0].id, rarityId)),
       merchant.goods.material,
-    ).map((material) => ({ kind: 'material', key: stackKey(material.id, material.rarity) })),
+    ).map((key) => ({ kind: 'material', key })),
     ...pick(
       content.parts.filter((/** @type {Record<string, any>} */ part) => merchant.partRarities.includes(part.rarity)),
       merchant.goods.part,

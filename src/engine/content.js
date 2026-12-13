@@ -204,11 +204,20 @@ export function buildContent(raw) {
     // transformation into a Warownia (fortress.js).
     camp: raw.camp,
     buildingsById: byId([...raw.buildings, ...(raw.camp ? [raw.camp] : []), ...(raw.camp?.fortress ? [raw.camp.fortress] : [])]),
-    // What creatures leave (one material each) and the parts the Stół
-    // rozbiórki makes from materials and from taken-apart items, one per rarity.
+    // What creatures leave and the parts the Stół rozbiórki makes from
+    // materials and from taken-apart items, one per rarity. Since #295 (the
+    // author, 12.12.2026: „Powinny być uniwersalne, bo nie mają osobnych
+    // zastosowań. Zróbmy po prostu materiał pospolity, rzadki, unikalny
+    // itd.”) there is one material, the same from every creature: by a
+    // creature, at the rarity of its species (its `rarity` in monsters.json),
+    // with the creature's id as `monster`.
     materials: raw.materials.materials,
     materialsById: byId(raw.materials.materials),
-    materialsByMonster: lookup(raw.materials.materials.map((/** @type {Entry} */ material) => [material.monster, material])),
+    materialsByMonster: lookup(
+      raw.monsters
+        .filter((/** @type {Entry} */ monster) => monster.rarity)
+        .map((/** @type {Entry} */ monster) => [monster.id, { ...raw.materials.materials[0], rarity: monster.rarity, monster: monster.id }]),
+    ),
     parts: raw.materials.parts,
     partsById: byId(raw.materials.parts),
     partsByRarity: lookup(raw.materials.parts.map((/** @type {Entry} */ part) => [part.rarity, part])),

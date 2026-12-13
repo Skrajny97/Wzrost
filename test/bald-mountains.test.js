@@ -97,7 +97,7 @@ describe('Łysogóry', () => {
     assert.deepEqual(Object.keys(PLACES), LANDS.flatMap(([id]) => region(id).areas.map((area) => area.id)));
   });
 
-  test('materials of the rarities of the lands before, a mythic one for each elite and a divine one for each champion, none twice', () => {
+  test('materials of the rarities of the lands before, a mythic one for each elite and a divine one for each champion, all of them the universal material (#295)', () => {
     const rarity = (id) => content.materialsByMonster[id].rarity;
     const pattern = [
       ['rare', 'unique', 'common'],
@@ -108,7 +108,9 @@ describe('Łysogóry', () => {
     ];
     assert.deepEqual(Object.values(PLACES).map(([, , roster]) => roster.map(rarity)), [...pattern, ...pattern, ...pattern]);
     for (const [, , , , elite, champion] of LANDS) assert.deepEqual([rarity(elite), rarity(champion)], ['mythic', 'divine']);
-    assert.equal(new Set([...OWN].map((id) => content.materialsByMonster[id].id)).size, OWN.size);
+    // Up to #295 each creature had its own material, none twice; since then
+    // one universal material in each rarity.
+    assert.deepEqual([...new Set([...OWN].map((id) => content.materialsByMonster[id].id))], ['material']);
   });
 
   test('the ways of fighting of 966: two lie in wait, five strike the back, four drain life, three strike the whole line', () => {

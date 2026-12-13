@@ -413,24 +413,30 @@ describe('an entry\'s fight', () => {
   });
 
   test('a champion leaves its trophy only when asked (the first win of its floor in the tower), then for certain, one a floor, three champions too (483 A)', () => {
-    const pieces = (found, trophy) => Object.entries(found).filter(([key]) => parseStack(key).materialId === trophy).reduce((sum, [, count]) => sum + count, 0);
-    const trophies = (found) => Object.entries(found).filter(([key]) => content.monstersById[content.materialsById[parseStack(key).materialId].monster]?.champion).reduce((sum, [, count]) => sum + count, 0);
+    // Since #295 the trophy is a piece of the universal material, in the
+    // champion's species rarity or a rarer one, as the floor's own pieces
+    // are: these fights are fought with the floor's pieces taken out
+    // (loot.materials.pieces 0), so whatever material comes is the trophy.
+    const bare = { ...content, towers: { ...content.towers, loot: { ...content.towers.loot, materials: { ...content.towers.loot.materials, pieces: 0 } } } };
+    const pieces = (found) => Object.values(found).reduce((sum, count) => sum + count, 0);
+    const its = (found, monsterId) =>
+      Object.keys(found).every((key) => parseStack(key).materialId === 'material' && index(parseStack(key).rarityId) >= index(content.materialsByMonster[monsterId].rarity));
     assert.ok(towerTrophyFloor(TROPHY, content) && towerLevel(TROPHY, content) >= content.balance.rewards.trophiesFrom);
     assert.equal(towerTrophyFloor(TROPHY - rules.floors.championEvery, content), false);
     const champion = towerTrophyChampion(towerFloor(TROPHY, content).encounter);
-    const trophy = content.materialsByMonster[champion].id;
     let wins = 0;
     for (let n = 0; n < 20 && wins < 8; n++) {
-      const first = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: TROPHY, seed: `trofeum${n}`, championTrophy: true }, content);
+      const first = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: TROPHY, seed: `trofeum${n}`, championTrophy: true }, bare);
       if (!first.tower.won) continue;
       wins += 1;
       assert.equal(first.tower.champion, true);
-      assert.equal(pieces(first.materials, trophy), 1, JSON.stringify(first.materials));
-      const again = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: TROPHY, seed: `trofeum${n}`, championTrophy: false }, content);
-      assert.equal(pieces(again.materials, trophy), 0, JSON.stringify(again.materials));
+      assert.equal(pieces(first.materials), 1, JSON.stringify(first.materials));
+      assert.ok(its(first.materials, champion), JSON.stringify(first.materials));
+      const again = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: TROPHY, seed: `trofeum${n}`, championTrophy: false }, bare);
+      assert.equal(pieces(again.materials), 0, JSON.stringify(again.materials));
       assert.deepEqual([again.tower.won, again.xp, again.gold], [true, first.xp, first.gold]);
       // Not asked, none.
-      assert.equal(pieces(towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: TROPHY, seed: `trofeum${n}` }, content).materials, trophy), 0);
+      assert.equal(pieces(towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: TROPHY, seed: `trofeum${n}` }, bare).materials), 0);
     }
     assert.equal(wins, 8);
     // A boss's floor of three champions: one trophy, its first champion's.
@@ -438,21 +444,20 @@ describe('an entry\'s fight', () => {
     assert.equal(boss.encounter.members.filter((member) => member.champion).length, 3);
     assert.equal(towerTrophyChampion(boss.encounter), boss.encounter.members[0].monsterId);
     const strong = strongClimber(400);
-    const bossWin = Array.from({ length: 20 }, (_, n) => towerFight({ character: strong.character, equipped: strong.equipped, name: 'Wspinacz', floor: 200, seed: `boss${n}`, championTrophy: true }, content)).find((entry) => entry.tower.won);
+    const bossWin = Array.from({ length: 20 }, (_, n) => towerFight({ character: strong.character, equipped: strong.equipped, name: 'Wspinacz', floor: 200, seed: `boss${n}`, championTrophy: true }, bare)).find((entry) => entry.tower.won);
     assert.ok(bossWin, 'the boss floor is won');
-    assert.equal(trophies(bossWin.materials), 1, JSON.stringify(bossWin.materials));
-    assert.equal(pieces(bossWin.materials, content.materialsByMonster[boss.encounter.members[0].monsterId].id), 1);
+    assert.equal(pieces(bossWin.materials), 1, JSON.stringify(bossWin.materials));
+    assert.ok(its(bossWin.materials, boss.encounter.members[0].monsterId), JSON.stringify(bossWin.materials));
     // Below the trophies' level (the 25th, of level 74) a champion leaves
     // none, even at the first win (0.5.89).
-    const low = towerTrophyChampion(towerFloor(25, content).encounter);
     for (let n = 0; n < 5; n++) {
-      const first = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 25, seed: `nisko${n}`, championTrophy: true }, content);
+      const first = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 25, seed: `nisko${n}`, championTrophy: true }, bare);
       assert.equal(first.tower.won, true);
-      assert.equal(pieces(first.materials, content.materialsByMonster[low].id), 0, JSON.stringify(first.materials));
+      assert.equal(pieces(first.materials), 0, JSON.stringify(first.materials));
     }
     // Elsewhere (an exploration, the Bestia Gildii) a champion leaves it by its chance, as before.
     const rng = createRng('czempion');
-    const drops = Array.from({ length: 400 }, () => pieces(materialDrops(champion, 15, 1, rng, content), trophy));
+    const drops = Array.from({ length: 400 }, () => pieces(materialDrops(champion, 15, 1, rng, content)));
     const share = drops.reduce((sum, count) => sum + count, 0) / drops.length;
     assert.ok(Math.abs(share - content.balance.rewards.championMaterialChance) < 0.06, `${share}`);
   });
@@ -537,23 +542,23 @@ describe('an entry\'s fight', () => {
   });
 
   test('a win brings three materials of the floor\'s ordinary creatures, mostly at their own rarity, now and then rarer by the floor, never below the species\' own; a floor of champions alone those of their lands', () => {
+    // Since #295 every piece is the universal material, in the species
+    // rarity of the ordinary creature drawn or, now and then, a rarer one
+    // by the floor (towerMaterialRarities).
     for (const floor of [3, 26, 50, 100, 160, 300]) {
       const { members } = towerFloor(floor, content).encounter;
       const ordinary = members.filter((member) => !member.elite && !member.champion);
-      const lands = new Set(members.map((member) => towerLand(member.monsterId, content).id));
+      const species = ordinary.map((member) => index(content.materialsByMonster[member.monsterId].rarity));
       const rng = createRng(`materials${floor}`);
       for (let n = 0; n < 100; n++) {
         const found = towerMaterials(floor, members, rng, content);
         assert.equal(Object.values(found).reduce((sum, count) => sum + count, 0), rules.loot.materials.pieces);
         for (const key of Object.keys(found)) {
           const { materialId, rarityId } = parseStack(key);
-          const material = content.materialsById[materialId];
-          assert.ok(index(rarityId) >= index(material.rarity), key);
-          const monster = content.monstersById[material.monster];
-          assert.ok(!monster.elite && !monster.champion, `${floor}: ${key}`);
-          if (ordinary.length > 0) assert.ok(ordinary.some((member) => content.materialsByMonster[member.monsterId]?.id === materialId), `${floor}: ${key}`);
-          else assert.ok(lands.has(towerLand(material.monster, content).id), `${floor}: ${key}`);
-          if (index(rarityId) > index(material.rarity)) assert.ok(rarityId in towerMaterialRarities(floor, content), `${floor}: ${key}`);
+          assert.equal(materialId, 'material', key);
+          if (ordinary.length === 0) continue;
+          assert.ok(index(rarityId) >= Math.min(...species), `${floor}: ${key}`);
+          if (!species.includes(index(rarityId))) assert.ok(rarityId in towerMaterialRarities(floor, content), `${floor}: ${key}`);
         }
       }
     }
@@ -636,21 +641,21 @@ describe('a realistic climb (1397 C)', () => {
   // within 50% and the 300th within 30%. With the spells half as hard
   // again instead of their pierce and the creatures' Odporność na magię
   // up as much (1689 A, 0.7.26) the climbs stay at 72, 195 and 281.
+  // Without the Encyklopedia's trophies (#295, 1758 A), which the climbers
+  // had against the floors' creatures of the lands their level had
+  // reached, they stay there too.
   test('the median climb at levels 100, 200 and 300 lands near curve C\'s floors 49, 153 and 225', () => {
     const median = (list) => {
       const sorted = [...list].sort((a, b) => a - b);
       return sorted[Math.floor(sorted.length / 2)];
     };
-    const trophy = content.encyclopedia.trophy.damage;
     for (const [level, target, within] of [[100, 49, 0.5], [200, 153, 0.3], [300, 225, 0.3]]) {
       const tops = paths(content).map(([classId, path], index) => {
         const { character, equipped } = playerOf('realistic', classId, level, content, index % GEAR_SETS, path);
         let floor = 1;
         for (; floor < 1000; floor++) {
-          const known = towerMet(towerFloor(floor, content).encounter.members.map((member) => member.monsterId), level, content);
-          const trophies = Object.fromEntries(known.map((id) => [id, trophy]));
           let won = false;
-          for (let attempt = 0; attempt < 20 && !won; attempt++) won = towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `wspinaczka:${classId}:${path}:${floor}:${attempt}`, trophies }, content).tower.won;
+          for (let attempt = 0; attempt < 20 && !won; attempt++) won = towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `wspinaczka:${classId}:${path}:${floor}:${attempt}` }, content).tower.won;
           if (!won) break;
         }
         return floor - 1;
@@ -841,13 +846,12 @@ describe('the Wieże through the API', () => {
   });
 
   test('a champion\'s floor won brings its trophy; the page knows the floors won (483 A)', async () => {
-    const champion = towerTrophyChampion(towerFloor(TROPHY, content).encounter);
-    const trophy = content.materialsByMonster[champion].id;
+    // Since #295 the trophy is a piece of the universal material, as the
+    // floor's own pieces are (the engine's test above counts it apart):
+    // here every piece of the report is in the bag.
     const row = async () => (await db()).prepare('SELECT materials, towers FROM characters').first();
-    const pieces = async () =>
-      Object.entries(JSON.parse((await row()).materials))
-        .filter(([key]) => parseStack(key).materialId === trophy)
-        .reduce((sum, [, count]) => sum + count, 0);
+    const sum = (counts) => Object.values(counts).reduce((total, count) => total + count, 0);
+    const pieces = async () => sum(JSON.parse((await row()).materials));
     const towers = async () => (await as('wspinacz', 'GET', '/api/towers')).data.towers;
     const solo = async () => (await towers()).towers.find((tower) => tower.id === 'solo');
     assert.equal((await towers()).trophiesFrom, content.balance.rewards.trophiesFrom);
@@ -858,7 +862,8 @@ describe('the Wieże through the API', () => {
     for (let i = 0; i < 5 && !first?.tower.won; i++) first = (await enter('wspinacz', { tower: 'solo', floor: TROPHY })).data.report;
     assert.equal(first.tower.won, true, 'the floor is won');
     assert.equal(first.fights[0].champion, true);
-    assert.equal(await pieces(), 1);
+    assert.ok(sum(first.materials) > 0, JSON.stringify(first.materials));
+    assert.equal(await pieces(), sum(first.materials));
     assert.deepEqual((await solo()).champions, [TROPHY]);
     assert.deepEqual(JSON.parse((await row()).towers).champions, { solo: [TROPHY] });
   });

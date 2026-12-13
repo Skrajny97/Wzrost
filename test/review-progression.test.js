@@ -98,20 +98,20 @@ describe('the Prośby Gildii of a guild left', () => {
       await call('POST', '/api/character', { cookie: cookies[login], body: { name, classId: 'warrior', appearance: 'female' } });
     }
     const database = await db();
-    await database.prepare("UPDATE characters SET level = 30, class_level = 25, gold = ?, materials = '{\"wolf-pelt:common\": 5}'").bind(content.guilds.found.gold * 3).run();
+    await database.prepare("UPDATE characters SET level = 30, class_level = 25, gold = ?, materials = '{\"material:common\": 5}'").bind(content.guilds.found.gold * 3).run();
     const as = (login, method, path, body) => call(method, path, { cookie: cookies[login], body });
     assert.equal((await as('mistrz', 'POST', '/api/guild/found', { name: 'Leśni Bracia', tag: 'LB' })).status, 200);
     const guildId = (await as('mistrz', 'GET', '/api/guild')).data.guild.id;
     await as('mistrz', 'POST', '/api/guild/invite', { name: 'Druh' });
     assert.equal((await as('druh', 'POST', '/api/guild/accept', { guildId })).status, 200);
-    const asked = await as('druh', 'POST', '/api/guild/requests', { kind: 'material', key: 'wolf-pelt:common', count: 5 });
+    const asked = await as('druh', 'POST', '/api/guild/requests', { kind: 'material', key: 'material:common', count: 5 });
     assert.equal(asked.status, 200, JSON.stringify(asked.data).slice(0, 200));
     assert.equal((await as('mistrz', 'POST', '/api/guild/requests/give', { requestId: asked.data.mine.id, count: 1 })).status, 200);
     // Druh leaves, founds a guild of its own and, past the wait, asks there.
     assert.equal((await as('druh', 'POST', '/api/guild/leave')).status, 200);
     assert.equal((await as('druh', 'POST', '/api/guild/found', { name: 'Nowi Bracia', tag: 'NB' })).status, 200);
     await database.prepare('UPDATE guild_requests SET created_at = created_at - ?').bind(9 * HOUR).run();
-    const again = await as('druh', 'POST', '/api/guild/requests', { kind: 'material', key: 'wolf-pelt:common', count: 3 });
+    const again = await as('druh', 'POST', '/api/guild/requests', { kind: 'material', key: 'material:common', count: 3 });
     assert.equal(again.status, 200, JSON.stringify(again.data).slice(0, 200));
     const gift = await database.prepare('SELECT thanked_at FROM guild_gifts').first();
     assert.notEqual(gift.thanked_at, null, 'the gift to the request closed in the guild left stays unthanked for good');
