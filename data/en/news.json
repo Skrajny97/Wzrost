@@ -2244,6 +2244,10 @@
     "0.7.43": {
       "title": "Version 0.7.43",
       "body": "- Core: after “Upgrade” the Artifact's window no longer closes. You see the new level, the cost of the next upgrade and the Shards you have left right away, so you can upgrade several times in a row.\n- Core Cache: under the size tabs there is now “Sort:” with Default, Rarity or Element. “Rarity” puts the rarest Artifacts at the top, and “Element” groups them by element, the rarest of each first. Your choice is remembered."
+    },
+    "0.7.44": {
+      "title": "Version 0.7.44",
+      "body": "- Quarters: two companions could share the same story and tell it word for word, also after “Talk to everyone”. Now each has a story of their own. Where two shared one, the one recruited later got a new story and will tell it from the start.\n- Candidates at the Tavern no longer have a story that one of your companions already tells.\n- Companion talks corrected. They no longer recall shared adventures that never happened, and their stories match what happens in the game, for instance that they ride with you on horseback."
     }
   }
 }

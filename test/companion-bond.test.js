@@ -235,7 +235,34 @@ describe('talks with a companion through the API', () => {
         [true, tuning.relation.talk],
       ],
     );
+    // Each keeps what it told: the second its own piece, on its card and
+    // on its page alike.
+    assert.deepEqual(hired[1].bond.told, [all.data.talks[0].talk.text]);
+    assert.deepEqual((await settlement()).companions.hired[1].bond.told, [all.data.talks[0].talk.text]);
     assert.equal((await call('POST', '/api/settlement/talk-all', { cookie })).data.error.code, 'talked');
+  });
+
+  // #318 (the author, 13.12.2026: „Porozmawiaj ze wszystkimi” „nie zapisuje
+  // odpowiednich rozmów towarzyszom z Kwater”): two hired with one story
+  // told it word for word. The later takes a story of its own.
+  test('two hired with one story: the later tells a story of its own from its first piece, and keeps it', async () => {
+    const candidates = (await settlement()).companions.candidates;
+    for (const one of candidates.slice(0, 2)) assert.equal((await call('POST', '/api/settlement/hire', { cookie, body: { candidateId: one.id } })).status, 200);
+    const database = await db();
+    await database
+      .prepare("UPDATE characters SET settlement = json_set(settlement, '$.companions[0].story', 15, '$.companions[1].story', 15, '$.companions[1].told', 2, '$.companions[1].errand', 'together')")
+      .run();
+    const all = await call('POST', '/api/settlement/talk-all', { cookie });
+    assert.equal(all.status, 200, JSON.stringify(all.data));
+    const [first, second] = all.data.talks.map((one) => one.talk);
+    assert.equal(first.story, true);
+    assert.equal(second.story, true);
+    assert.notEqual(first.text, second.text);
+    const hired = all.data.settlement.companions.hired;
+    assert.notEqual(hired[0].story, hired[1].story);
+    assert.deepEqual(hired.map((one) => one.bond.told.length), [1, 1]);
+    const stored = JSON.parse((await database.prepare('SELECT settlement FROM characters').first()).settlement).companions;
+    assert.deepEqual(stored.map((one) => [one.story, one.told, one.errand]), [[15, 1, undefined], [0, 1, undefined]]);
   });
 
   // The Walka screen asks for the threat again when its key changes

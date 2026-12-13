@@ -1164,12 +1164,15 @@ function huntMates(stored, hunt, setOut = []) {
     // they set out (`setOut`, the exploration's options.companions), so the
     // event drawn stays the same however often the report is opened, even
     // after a talk in the Kwatery raised a relation; one that set out
-    // before they were kept counts as it is now.
+    // before they were kept counts as it is now. Its story is the one it
+    // has now: one that set out with the story of another companion has a
+    // story of its own since (#318, ownStories), and its errand is that
+    // story's.
     const now = kept.get(one.id);
     if (!now) return [];
     const companion = started.get(one.id) ?? now;
-    const { id, name, appearance, classId, story, relation, errand } = companion;
-    return [{ id, name, appearance, classId, story, relation: relation ?? 0, errand: now.errand ?? errand ?? null, fainted: Boolean(one.fainted) }];
+    const { id, name, appearance, classId, relation, errand } = companion;
+    return [{ id, name, appearance, classId, story: now.story, relation: relation ?? 0, errand: now.errand ?? errand ?? null, fainted: Boolean(one.fainted) }];
   });
 }
 

@@ -266,16 +266,19 @@ function startingGear(classId, level, rng, content) {
 // each gives four others, with ids of their own, so a companion hired
 // before keeps its id and hides no one of the new four. Each at the
 // character's level (1287 B: a companion fights at its character's levels,
-// so its werbunek and its gear go by them too).
+// so its werbunek and its gear go by them too). Each waiting candidate has
+// a story of its own, none of the hired companions' (`busy`, their
+// stories; #318, ownStories).
 /**
  * @param {{ character: Record<string, any>, seed: string }} owner
  * @param {number} now
  * @param {Content} content
  * @param {string[]} [taken]
  * @param {number} [draw]
+ * @param {number[]} [busy]
  * @returns {Companion[]}
  */
-export function drawCandidates({ character, seed }, now, content, taken = [], draw = 0) {
+export function drawCandidates({ character, seed }, now, content, taken = [], draw = 0, busy = []) {
   const t = tuning(content);
   const week = questPeriod('weekly', now, content).key;
   const rng = createRng(draw > 0 ? `${seed}:candidates:${week}:${draw}` : `${seed}:candidates:${week}`);
@@ -312,7 +315,49 @@ export function drawCandidates({ character, seed }, now, content, taken = [], dr
     const gear = startingGear(classId, level, rng, content);
     candidates.push({ id: draw > 0 ? `${week}:${draw}:${index}` : `${week}:${index}`, name, appearance, classId, level, traits, skills, profession, story, gear });
   }
-  return candidates.filter((candidate) => !taken.includes(candidate.id));
+  // The story drawn above stays a draw of its own, so the candidates keep
+  // their names, traits and gear; only one met already moves on (ownStories).
+  const stories = new Set(busy.filter(Number.isInteger).map((story) => story % t.stories.length));
+  return candidates.filter((candidate) => !taken.includes(candidate.id)).map((candidate) => ownStory(candidate, stories, t.stories.length));
+}
+
+// A companion with a story none of `used` has: its own, or the next one
+// free after it (the stories go round); `used` takes the story given. What
+// it told of the story it had, its errand and its memory of that errand go
+// with that story. One without a story (none in the game) stays as it is.
+/**
+ * @param {Companion} companion
+ * @param {Set<number>} used
+ * @param {number} count
+ * @returns {Companion}
+ */
+function ownStory(companion, used, count) {
+  if (!Number.isInteger(companion.story)) return companion;
+  const own = companion.story % count;
+  let story = own;
+  while (used.has(story) && used.size < count) story = (story + 1) % count;
+  used.add(story);
+  if (story === own) return companion;
+  const { told: _told, errand: _errand, recalled: _recalled, ...rest } = companion;
+  return { ...rest, story };
+}
+
+// The hired companions, each with a story of its own (#318; the author,
+// 13.12.2026: „Porozmawiaj ze wszystkimi” „nie zapisuje odpowiednich
+// rozmów towarzyszom z Kwater”): before, each candidate drew its story by
+// itself, so two hired could tell the same story word for word. The later
+// of two takes the next story no earlier one has and tells it from its
+// first piece, its errand still before it. The same list when all differ.
+/**
+ * @param {Companion[]} companions
+ * @param {Content} content
+ * @returns {Companion[]}
+ */
+export function ownStories(companions, content) {
+  const count = tuning(content).stories.length;
+  const used = new Set();
+  const own = companions.map((companion) => ownStory(companion, used, count));
+  return own.every((companion, index) => companion === companions[index]) ? companions : own;
 }
 
 // A new draw of the Karczma's candidates for gold (890 B; the players'
