@@ -44,8 +44,8 @@ WHERE EXISTS (SELECT 1 FROM json_each(characters.foreign_stacks) WHERE (key LIKE
 
 -- The Encyklopedia's record: each rarity of material ever held counts as
 -- the universal material of that rarity found (its 7 entries since #295).
--- The old keys stay, as the author has yet to choose what becomes of the
--- trophies (question 1758): only the new ones count from now.
+-- The old keys stay, though nothing reads them since the trophies are
+-- gone (the author's 1758 A): only the new ones count from now.
 UPDATE characters SET discovered = json_patch(discovered, (
   SELECT json_group_object(k, 1) FROM (
     SELECT DISTINCT 'material:material:' || substr(substr(key, 10), instr(substr(key, 10), ':') + 1) AS k

@@ -10,8 +10,8 @@
 // exploration, as the scrapper's does. He also re-stitches pieces of the
 // material one rarity up for gold, as often as it pays (the Przeszywanie
 // materiału, #258, of materials since #259), which counts as trade with him
-// too. From Zaufany he sells legendary material as well, a few pieces a day
-// to a character (#289).
+// too. At Przyjaciel, the highest standing, he sells legendary material as
+// well, a few pieces a day to a character (#289; from Zaufany up to 0.7.35).
 
 import {
   brotherhoodPerk,

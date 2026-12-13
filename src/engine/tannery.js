@@ -7,9 +7,10 @@
 // rarity, for more than the scrapper, and sells them, rarer ones and
 // cheaper with a better relation (tanneryGoods, #262), dearer with the
 // character's level and less so with the relation (tanneryPrice, #261);
-// from Zaufany also the legendary one, a few pieces a day
-// (tanneryLegendary, #289). He also re-stitches pieces one rarity up, as
-// often as the gold pays for it (stitchOffer). Since #295 (the author,
+// at Przyjaciel, the highest standing, also the legendary one, a few
+// pieces a day (tanneryLegendary, #289; from Zaufany up to 0.7.35). He
+// also re-stitches pieces one rarity up, as often as the gold pays for
+// it (stitchOffer). Since #295 (the author,
 // 12.12.2026: „Zróbmy po prostu materiał pospolity, rzadki, unikalny itd.
 // Będzie wymagac to przerobienia wielu rzeczy, wiem, w tym Wszebora i
 // Garbarnię”) there is one material, the universal one, so he sells it in

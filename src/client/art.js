@@ -412,8 +412,9 @@ export const SPRITES = {
   // The universal materials, one picture for each rarity (#295), the parts
   // the Stół rozbiórki makes and the treasure chest, 32×32. The pictures of
   // the creatures' own materials of before 13.12.2026 stay in
-  // art/materials/ off this list until the author decides on the trophies
-  // (1758).
+  // art/materials/ off this list: nothing shows them since the trophies
+  // went (the author's 1758 A), and art/prompts.json draws new material
+  // icons in the style of one of them (rat-tail.png).
   materials: {
     size: 32,
     ids: [

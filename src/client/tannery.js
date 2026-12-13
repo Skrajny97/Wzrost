@@ -80,7 +80,7 @@ const rarityPlural = (id) => state.content.rarities?.find((rarity) => rarity.id 
 // opening its card under a tap, and the standing that brings a rarer
 // rarity. They count for the Tablica's orders for materials (the author:
 // "ułatwi dodatkowo sprawę tym, którym braknie pare materiałów do Zleceń w
-// Osadzie"). From Zaufany the legendary material follows them, with the
+// Osadzie"). At Przyjaciel the legendary material follows them, with the
 // pieces left of the day's (#289), and below it a line names the standing
 // that sells it.
 function shop(view, apply) {

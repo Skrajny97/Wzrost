@@ -756,9 +756,9 @@
       "minutesPerSell": 60,
       "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5],
       "legendary": {
-        "$comment": "Legendarny materiał (#289, od 0.7.30; autor 12.12.2026: „Niech zaufany Wszebor sprzedaje legendarne materiały, ale z ograniczeniem 5 sztuk dziennie”; src/engine/tannery.js, tanneryLegendary i tanneryLegendaryOffer): od stopnia relacji, przy którym pieces jest większe od 0 (Zaufany i Przyjaciel), Wszebor sprzedaje też materiał w rzadkości rarity, najwyżej pieces sztuk dziennie według stopnia relacji. Cena jak reszty jego towaru (tanneryPrice) w tej rzadkości. Do #295 były to 3 wylosowane na dzień rodzaje materiałów stworów. Kupno daje relację i reputację jak reszta handlu z Wszeborem.",
+        "$comment": "Legendarny materiał (#289, od 0.7.30; autor 12.12.2026: „Niech zaufany Wszebor sprzedaje legendarne materiały, ale z ograniczeniem 5 sztuk dziennie”; src/engine/tannery.js, tanneryLegendary i tanneryLegendaryOffer): od stopnia relacji, przy którym pieces jest większe od 0 (od #295 tylko najwyższy, Przyjaciel; autor przy makiecie 1759, 13.12.2026: „Nie no Wszebor musi sprzedawać legendarne materiały dopiero na najwyższym stopniu relacji dalej z tą zasadą co była”; od 0.7.30 do 0.7.35 Zaufany i Przyjaciel), Wszebor sprzedaje też materiał w rzadkości rarity, najwyżej pieces sztuk dziennie według stopnia relacji. Cena jak reszty jego towaru (tanneryPrice) w tej rzadkości. Do #295 były to 3 wylosowane na dzień rodzaje materiałów stworów. Kupno daje relację i reputację jak reszta handlu z Wszeborem.",
         "rarity": "legendary",
-        "pieces": [0, 0, 0, 5, 5]
+        "pieces": [0, 0, 0, 0, 5]
       }
     },
     "stitch": {
