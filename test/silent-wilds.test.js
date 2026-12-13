@@ -90,7 +90,9 @@ describe('Głucha Knieja', () => {
       ['epic', 'unique', 'epic'],
     ]);
     assert.deepEqual([rarity('nightingale-robber'), rarity('night-huntsman')], ['mythic', 'divine']);
-    assert.equal(new Set([...OWN].map((id) => content.materialsByMonster[id].id)).size, OWN.size);
+    // Up to #295 each creature had its own material, none twice; since then
+    // one universal material in each rarity.
+    assert.deepEqual([...new Set([...OWN].map((id) => content.materialsByMonster[id].id))], [content.materials[0].id]);
   });
 
   test('the ways of fighting of 666: three lie in wait, five strike the back, two hide in the dark, five make a wound bleed', () => {

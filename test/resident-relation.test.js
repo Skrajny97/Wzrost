@@ -104,10 +104,14 @@ describe('the relation with a resident in the engine', () => {
     // From Znajomy he sells the rare materials too (#262); his prices rise
     // with the level the slower, the better the relation (#261).
     assert.equal(line('tanner', 0), `Znajomy: materiały na sprzedaż do rzadkości „${content.raritiesById.rare.name}”, towar o 2,5% tańszy, ceny rosną z poziomem o 15% wolniej i płaci o 15% więcej niż złomiarz`);
-    // Zaufany sells no rarer ones than Stały klient, but his legendary
-    // materials, five pieces a day (#289).
-    assert.equal(line('tanner', 260), 'Zaufany: legendarne materiały na sprzedaż (do 5 sztuk dziennie), towar o 7,5% tańszy, ceny rosną z poziomem o 40% wolniej i płaci o 25% więcej niż złomiarz');
-    assert.doesNotMatch(line('tanner', 260), /do rzadkości/);
+    // Zaufany sells no rarer ones than Stały klient, and since #295 no
+    // legendary ones either (from 0.7.30 to 0.7.35 it did, #289).
+    assert.equal(line('tanner', 260), 'Zaufany: towar o 7,5% tańszy, ceny rosną z poziomem o 40% wolniej i płaci o 25% więcej niż złomiarz');
+    assert.doesNotMatch(line('tanner', 260), /do rzadkości|legendarne/);
+    // Przyjaciel, the highest, the epic ones and the legendary, five pieces
+    // a day (the author at the mock-up 1759, 13.12.2026: „Wszebor musi
+    // sprzedawać legendarne materiały dopiero na najwyższym stopniu relacji”).
+    assert.match(line('tanner', 700), /^Przyjaciel: materiały na sprzedaż do rzadkości „epicki”, legendarne materiały na sprzedaż \(do 5 sztuk dziennie\), /);
     // What Wszebor pays has the Bractwo Łowców's points in it, as his trade does.
     const hunters = content.settlement.brotherhoodPerks.tanneryPremium.byStanding[1];
     assert.match(line('tanner', 0, { reputation: { hunters: 50 } }), new RegExp(`płaci o ${Math.round((0.15 + hunters) * 100)}% więcej niż złomiarz$`));
@@ -119,7 +123,8 @@ describe('the relation with a resident in the engine', () => {
     assert.equal(residentRelation('merchant', 0, en).line, 'Acquaintance: goods 2.5% cheaper and material prices rise with level 15% more slowly');
     assert.equal(residentRelation('enchantress', 50, en).line, 'Trusted: 3 new affixes to choose from and Stars');
     assert.equal(residentRelation('headman', 0, en).line, 'Friend: a gift every week');
-    assert.equal(residentRelation('tanner', 260, en).line, 'Trusted: legendary materials for sale (up to 5 pieces a day), goods 7.5% cheaper, prices rise with level 40% more slowly and pays 25% more than the scrap dealer');
+    assert.equal(residentRelation('tanner', 260, en).line, 'Trusted: goods 7.5% cheaper, prices rise with level 40% more slowly and pays 25% more than the scrap dealer');
+    assert.match(residentRelation('tanner', 700, en).line, /^Friend: materials for sale up to the “epic” rarity, legendary materials for sale \(up to 5 pieces a day\), /);
     assert.equal(residentRelation('herbalist', 1400, en).line, 'Friend: the highest standing');
   });
 });

@@ -1255,7 +1255,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
                 'aria-label': `${materialTitle(material)}, ${material.rarityName}, ${formatNumber(material.count)}`,
                 onClick: () => materialSheet(material),
               },
-              materialIcon(material.materialId),
+              materialIcon(material),
               h('span', { class: 'slot-level', text: formatNumber(material.count) }),
             ),
           ),
@@ -2433,9 +2433,9 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
   const have = Object.fromEntries(walletEntries().map((entry) => [entry.id, entry]));
   const short = Object.entries(next.cost).some(([resource, amount]) => (have[resource]?.amount ?? 0) < amount);
   // From +5 on materials of the item's rarity too (proposal 4: "Wyższe
-  // ulepszenia biorą też materiał rzadkości przedmiotu"), any of them added
-  // up (481 B): the pieces held in all (`have`) and those the server takes,
-  // the most plentiful material first (`takes`, null while too few).
+  // ulepszenia biorą też materiał rzadkości przedmiotu"), since #295 the
+  // one material of the rarity: the pieces held (`have`) and those the
+  // server takes (`takes`, null while too few).
   const need = next.materials;
   const lacks = Boolean(need && !need.takes);
   const missing = short || lacks;
@@ -2457,7 +2457,8 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
     h(
       'li',
       { class: `cost${lacks ? ' cost--missing' : ''}` },
-      lacks ? icon('unknown', { size: 16 }) : materialIcon(need.takes[0].materialId, 16),
+      // The material of the rarity asked for (#295: one in each rarity).
+      materialIcon(`material:${need.rarity}`, 16),
       h('span', { text: t('Materiały ({rarity})', { rarity: rarityName }) }),
       h('strong', { text: `${formatNumber(need.have)} / ${formatNumber(need.count)}` }),
     );
@@ -2538,7 +2539,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
     ),
     // Which pieces go: the server's pick (481 B).
     need && !lacks && h('p', { class: 'muted', text: t('Ulepszenie weźmie: {pieces}.', { pieces: piecesText(need.takes) }) }),
-    lacks && h('p', { class: 'system-hint', text: t('To ulepszenie bierze też {count} szt. materiałów tej samej rzadkości co przedmiot (dowolnych, sumują się).', { count: formatNumber(need.count) }) }),
+    lacks && h('p', { class: 'system-hint', text: t('To ulepszenie bierze też {count} szt. materiałów tej samej rzadkości co przedmiot.', { count: formatNumber(need.count) }) }),
     // A material of the item's rarity, from the guild (346 A): what is
     // missing in all, of whichever material is asked for.
     lacks && askGuildButton({ kind: 'material', rarity: need.rarity, missing: need.count - need.have }),

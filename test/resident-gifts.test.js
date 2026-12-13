@@ -28,7 +28,11 @@ const DAY = 86400000;
 const WEEK = 7 * DAY;
 const rules = content.settlement.gifts;
 const friend = content.settlement.standings.find((standing) => standing.id === rules.from);
-const trophy = content.materials.find((material) => content.monstersById[material.monster]?.elite || content.monstersById[material.monster]?.champion);
+// An elite or a champion of a rarity above common: what hands out
+// materials by the creatures met leaves theirs out, so that it gives no
+// rarer ones (since #295 they leave the universal material of their rarity,
+// as any creature; before it, trophies of their own).
+const elite = Object.values(content.monstersById).find((monster) => (monster.elite || monster.champion) && content.materialsByMonster[monster.id] && monster.rarity !== 'common');
 
 describe('gifts for the residents in the engine', () => {
   test('every resident likes what the author named: herbs, ores, gems, hides, potions, and the others gold', () => {
@@ -47,7 +51,7 @@ describe('gifts for the residents in the engine', () => {
     });
   });
 
-  test('a piece is liked only by its kind: herbs, potions, ores apart from gems, and no trophy of an elite or a champion', () => {
+  test('a piece is liked only by its kind: herbs, potions, ores apart from gems, and the universal material at any rarity (#295)', () => {
     const herb = content.herbs[0].id;
     const potion = content.potions[0].id;
     const ore = content.minerals.find((mineral) => mineral.kind === 'ore').id;
@@ -59,11 +63,11 @@ describe('gifts for the residents in the engine', () => {
     assert.ok(!giftLiked('ore', gem, content));
     assert.ok(giftLiked('gem', gem, content));
     assert.ok(!giftLiked('gem', ore, content));
-    assert.ok(giftLiked('material', 'wolf-pelt:common', content));
-    assert.ok(giftLiked('material', 'wolf-pelt:epic', content));
-    assert.ok(trophy, 'the data has a trophy');
-    assert.ok(!giftLiked('material', `${trophy.id}:${trophy.rarity}`, content));
-    assert.ok(!giftLiked('material', 'wolf-pelt', content));
+    assert.ok(giftLiked('material', 'material:common', content));
+    assert.ok(giftLiked('material', 'material:epic', content));
+    // A creature's own material of before #295 and odd keys not.
+    assert.ok(!giftLiked('material', 'wolf-pelt:common', content));
+    assert.ok(!giftLiked('material', 'material', content));
     assert.ok(!giftLiked('herb', undefined, content));
   });
 
@@ -75,8 +79,8 @@ describe('gifts for the residents in the engine', () => {
       assert.equal(giftStep('gem', gem.id, content), content.rarities.findIndex((rarity) => rarity.id === gem.rarity), gem.id);
     }
     content.rarities.forEach((rarity, index) => assert.equal(giftStep('material', `wolf-pelt:${rarity.id}`, content), index, rarity.id));
-    assert.equal(giftRelation('material', 'wolf-pelt:common', content), 10);
-    assert.ok(giftRelation('material', 'wolf-pelt:rare', content) > 10);
+    assert.equal(giftRelation('material', 'material:common', content), 10);
+    assert.ok(giftRelation('material', 'material:rare', content) > 10);
     // Herbs, potions and ores: a step for each doubling of the price.
     for (const kind of ['herb', 'potion', 'ore']) {
       const list = kind === 'herb' ? content.herbs : kind === 'potion' ? content.potions : content.minerals.filter((mineral) => mineral.kind === 'ore');
@@ -100,7 +104,7 @@ describe('gifts for the residents in the engine', () => {
       herbs: { 'fern-blossom': 1, comfrey: 4, nettle: 0 },
       potions: { 'lesser-healing': 2 },
       minerals: { quartz: 3, 'silver-ore': 5, diamond: 1 },
-      materials: { 'wolf-pelt:rare': 2, 'wolf-pelt:common': 1, [`${trophy.id}:${trophy.rarity}`]: 1 },
+      materials: { 'material:rare': 2, 'material:common': 1, 'wolf-pelt:epic': 1 },
     };
     assert.deepEqual(
       giftGoods('herb', held, content).map((good) => [good.key, good.count]),
@@ -119,7 +123,7 @@ describe('gifts for the residents in the engine', () => {
     );
     assert.deepEqual(
       giftGoods('material', held, content).map((good) => good.key),
-      ['wolf-pelt:common', 'wolf-pelt:rare'],
+      ['material:common', 'material:rare'],
     );
     assert.deepEqual(giftGoods('gold', held, content), []);
   });
@@ -138,7 +142,7 @@ describe('gifts for the residents in the engine', () => {
 });
 
 describe("a friend's present of the week in the engine", () => {
-  const character = { ...newCharacter('warrior', { level: 40, classLevel: 40 }), professions: {}, met: ['wolf', 'fox', trophy.monster], patterns: [], settlement: {} };
+  const character = { ...newCharacter('warrior', { level: 40, classLevel: 40 }), professions: {}, met: ['wolf', 'fox', elite.id], patterns: [], settlement: {} };
   const present = (residentId, points = friend.points, gifts = undefined, now = NOW) => friendPresent(residentId, { character, points, gifts, seed: 's' }, now, content);
 
   test('only from the standing of a friend', () => {
@@ -162,7 +166,7 @@ describe("a friend's present of the week in the engine", () => {
     }
   });
 
-  test('of what the character knows: its first herbs and potions before the professions open, materials of creatures it met, no trophy', () => {
+  test("of what the character knows: its first herbs and potions before the professions open, the material of the creatures it met at their rarity, none for an elite's or a champion's", () => {
     const herbs = new Set(content.herbs.filter((herb) => herb.level <= 1).map((herb) => herb.id));
     const potions = new Set(content.potions.filter((potion) => potion.level <= 1).map((potion) => potion.id));
     const herb = present('herbalist');
@@ -172,7 +176,7 @@ describe("a friend's present of the week in the engine", () => {
     assert.ok(potions.has(present('innkeeper').key));
     for (const resident of ['smith', 'tanner', 'enchantress']) {
       const gift = present(resident);
-      assert.ok(['wolf-pelt:common', 'fox-pelt:common'].includes(gift.key), `${resident}: ${gift.key}`);
+      assert.equal(gift.key, 'material:common', resident);
     }
     assert.equal(present('merchant').count, residentGift('merchant', content).weekly.perLevel * 40);
     assert.equal(present('hermit').kind, 'time-points');
@@ -198,7 +202,7 @@ describe('gifts and presents through the API', () => {
         JSON.stringify({ comfrey: 2, 'fern-blossom': 1 }),
         JSON.stringify({ 'lesser-healing': 1 }),
         JSON.stringify({ quartz: 1, 'silver-ore': 1 }),
-        JSON.stringify({ 'wolf-pelt:rare': 1, [`${trophy.id}:${trophy.rarity}`]: 1 }),
+        JSON.stringify({ 'material:rare': 1 }),
       )
       .run();
   });
@@ -253,8 +257,9 @@ describe('gifts and presents through the API', () => {
     assert.equal(wrong.data.error.code, 'not_liked');
     const gem = await call('POST', '/api/settlement/residents/gift', { cookie, body: { resident: 'smith', key: 'quartz' } });
     assert.equal(gem.data.error.code, 'not_liked');
-    const trophyGift = await call('POST', '/api/settlement/residents/gift', { cookie, body: { resident: 'tanner', key: `${trophy.id}:${trophy.rarity}` } });
-    assert.equal(trophyGift.data.error.code, 'not_liked');
+    // A creature's own material of before #295, as an older page names it.
+    const old = await call('POST', '/api/settlement/residents/gift', { cookie, body: { resident: 'tanner', key: 'wolf-pelt:rare' } });
+    assert.equal(old.data.error.code, 'not_liked');
     const none = await call('POST', '/api/settlement/residents/gift', { cookie, body: { resident: 'herbalist', key: 'nettle' } });
     assert.equal(none.status, 409);
     assert.equal(none.data.error.code, 'not_enough');
@@ -263,15 +268,15 @@ describe('gifts and presents through the API', () => {
     for (const [id, key, from] of [
       ['smith', 'silver-ore', 'minerals'],
       ['enchantress', 'quartz', 'minerals'],
-      ['tanner', 'wolf-pelt:rare', 'materials'],
+      ['tanner', 'material:rare', 'materials'],
       ['innkeeper', 'lesser-healing', 'potions'],
     ]) {
       const given = await call('POST', '/api/settlement/residents/gift', { cookie, body: { resident: id, key } });
       assert.equal(given.status, 200, `${id}: ${JSON.stringify(given.data)}`);
       assert.equal((await column(from))[key], undefined, `${id}: ${key} gone`);
     }
-    assert.equal((await stored()).relations.tanner, giftRelation('material', 'wolf-pelt:rare', content));
-    // Wszebor's list never shows a trophy.
+    assert.equal((await stored()).relations.tanner, giftRelation('material', 'material:rare', content));
+    // Nothing more for Wszebor.
     assert.deepEqual((await resident('tanner')).gift.goods, []);
   });
 

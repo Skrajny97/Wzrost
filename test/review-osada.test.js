@@ -151,8 +151,8 @@ describe('the Osada under review', () => {
     const database = await db();
     const item = sword('rare', 'review-imbue');
     const itemId = await insert(item);
-    const cost = imbueCost(item, 'fire', content);
-    await set('materials = ?', JSON.stringify({ [cost.stack]: cost.count }));
+    const cost = imbueCost(item, content);
+    await set('parts = ?', JSON.stringify({ [cost.part]: cost.count }));
     const { id, gold } = await row();
     await set('time_points_at = 0');
     // The refund of an outbid (market.js, refund), which keeps the version.

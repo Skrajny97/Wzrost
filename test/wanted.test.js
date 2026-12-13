@@ -21,7 +21,6 @@ import {
   questPeriod,
   simulateHunt,
   trialTarget,
-  trophyGrades,
   wantedEncounter,
   wantedGold,
   wantedName,
@@ -99,18 +98,14 @@ describe('the wanted posters', () => {
     assert.equal(wantedName({ kind: 'creature', areaId: 'nowhere', monsterId: variant.monster, name: 'stara nazwa' }, content), 'stara nazwa');
   });
 
-  test('the trophy: the first grade the character has not found, never the rarest, then the first again', () => {
+  test('the trophy: a piece of the universal material in its creature\'s rarity, none for a creature without a material (#295)', () => {
+    // Up to #295 the first grade of the creature's own material the
+    // character had not found, never the rarest; the trophies are gone (1758 A).
     const material = content.materialsByMonster['alpha-wolf'];
-    const grades = trophyGrades(material.id, content);
-    assert.equal(grades.length, 3);
-    const found = (...ids) => Object.fromEntries(ids.map((rarity) => [`material:${material.id}:${rarity}`, 1]));
-    assert.equal(wantedTrophy('alpha-wolf', {}, content), `${material.id}:${grades[0]}`);
-    assert.equal(wantedTrophy('alpha-wolf', found(grades[0]), content), `${material.id}:${grades[1]}`);
-    // The rarest is the character's own find.
-    assert.equal(wantedTrophy('alpha-wolf', found(grades[0], grades[1]), content), `${material.id}:${grades[0]}`);
-    assert.equal(wantedTrophy('alpha-wolf', found(...grades), content), `${material.id}:${grades[0]}`);
-    // Only the middle one missing: that one.
-    assert.equal(wantedTrophy('alpha-wolf', found(grades[0], grades[2]), content), `${material.id}:${grades[1]}`);
+    assert.equal(material.id, content.materials[0].id);
+    assert.equal(material.rarity, content.monstersById['alpha-wolf'].rarity);
+    assert.equal(wantedTrophy('alpha-wolf', content), `${material.id}:${material.rarity}`);
+    assert.equal(wantedTrophy('bandit-chief', content), null);
   });
 
   test('the target is the place\'s elite\'s match in HP and damage, by the rules\' strength more, under its own name', () => {
@@ -140,7 +135,7 @@ describe('the wanted posters', () => {
   });
 
   test('met in its place once, as the report\'s key fight; beaten, a variant leaves its trophy and an outlaw a rarer item', () => {
-    const variant = { id: 'd:spider-gully:tarantula', kind: 'creature', areaId: 'spider-gully', monsterId: 'tarantula', name: 'Krwawa Tarantula', female: true, level: 36, trophy: wantedTrophy('tarantula', {}, content) };
+    const variant = { id: 'd:spider-gully:tarantula', kind: 'creature', areaId: 'spider-gully', monsterId: 'tarantula', name: 'Krwawa Tarantula', female: true, level: 36, trophy: wantedTrophy('tarantula', content) };
     const hunt = explore(always, { wanted: variant });
     const fights = hunt.fights.filter((fight) => fight.wanted);
     assert.equal(fights.length, 1);

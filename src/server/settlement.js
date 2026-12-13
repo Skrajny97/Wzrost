@@ -462,32 +462,27 @@ export function settlementView(player, stored, board, now) {
 }
 
 // The Zaklinaczka's zaklęcie żywiołu for the page (part III, 101 A): the
-// elements with the material each takes and how many the character holds,
-// and the weapons and body armours it can go on, worn, worn by a hired
-// companion (1.12.2026) or in the bag, each with its element now and the
-// price in gold.
+// elements, and the weapons and body armours it can go on, worn, worn by a
+// hired companion (1.12.2026) or in the bag, each with its element now, the
+// price in gold and the parts of its rarity it takes, with how many of them
+// the character holds (#308).
 function imbueView(player, stored) {
   const { imbue } = content().settlement;
-  const materials = JSON.parse(player.row.materials ?? '{}');
   const parts = JSON.parse(player.row.parts ?? '{}');
   const entries = serviceItems(player, stored).filter(({ item }) => imbue.slots.includes(item.slot));
   return {
-    elements: imbue.elements.map(({ element, material }) => {
-      const { stack, count } = imbueCost({ level: 1, rarity: 'common' }, element, content());
-      // `key`: the material's stack, for "Poproś gildię" (guild-requests.js).
-      return { element, name: content().elementsById[element].name, material: content().materialsById[material].name, key: stack, count, have: materials[stack] ?? 0 };
-    }),
-    // The parts that pay in place of the element's material (17.11.2026).
-    parts: (imbue.parts ?? []).map(({ part, count }) => ({ id: part, name: content().partsById[part].name, count, have: parts[part] ?? 0 })),
+    elements: imbue.elements.map(({ element }) => ({ element, name: content().elementsById[element].name })),
     items: entries.map((entry) => {
       const { item } = entry;
+      const cost = imbueCost(item, content());
       return {
         id: item.id,
         name: itemName(item, content()),
         ...wearView(entry),
         slot: item.slot,
         element: item.imbue?.element ?? null,
-        gold: imbueCost(item, imbue.elements[0].element, content()).gold,
+        gold: cost.gold,
+        part: { id: cost.part, name: content().partsById[cost.part].name, count: cost.count, have: parts[cost.part] ?? 0 },
         effects: Object.fromEntries(imbue.elements.map(({ element }) => [element, imbueEffect(item, element, content())])),
       };
     }),
@@ -496,9 +491,9 @@ function imbueView(player, stored) {
 
 // { itemId, element }: the Zaklinaczka puts an element on a weapon or a
 // body armour, a worn one at home as every change of the gear, one in the
-// bag also while away; one already there gives way. Gold and the element's
-// material pay. With { companionId, slot } in place of the item, on the
-// one a hired companion wears (imbueOnCompanion).
+// bag also while away; one already there gives way. Gold and parts of the
+// item's rarity pay (#308). With { companionId, slot } in place of the
+// item, on the one a hired companion wears (imbueOnCompanion).
 export async function imbueAtEnchantress(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -509,19 +504,16 @@ export async function imbueAtEnchantress(context) {
   if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
   // An item worn is changed at home; one in the bag also while away.
   requireUnworn(player, item, context.now);
-  const materials = JSON.parse(row.materials ?? '{}');
   const parts = JSON.parse(row.parts ?? '{}');
-  // What pays: the element's material, or parts of imbue.parts (`pay`).
-  const pay = typeof body.pay === 'string' ? body.pay : 'material';
-  const block = imbueBlock(item, body.element, { gold: row.gold, materials, parts }, content(), pay);
-  if (block) throw new ApiError(['wrong_slot', 'invalid_element', 'invalid_payment'].includes(block.code) ? 400 : 409, block.code, block.message);
-  const cost = imbueCost(item, body.element, content(), pay);
+  const block = imbueBlock(item, body.element, { gold: row.gold, parts }, content());
+  if (block) throw new ApiError(['wrong_slot', 'invalid_element'].includes(block.code) ? 400 : 409, block.code, block.message);
+  const cost = imbueCost(item, content());
   const effect = imbueEffect(item, body.element, content());
   const stored = settlementOf(row);
   const next = { ...stored, relations: grow(stored.relations, content().settlement.imbue) };
-  // The column the payment comes out of, and its key there.
-  const column = cost.part ? 'parts' : 'materials';
-  const stack = jsonPath(cost.part ?? cost.stack);
+  // The parts that pay, and their key in the column.
+  const column = 'parts';
+  const stack = jsonPath(cost.part);
   const db = context.env.DB;
   // As the reforging: the item changes only if the character is as seen
   // here, and the payment only if the item now holds this element.
@@ -566,15 +558,14 @@ async function imbueOnCompanion(context, session, player, body) {
   const stored = settlementOf(row);
   const { companion, slot, item } = companionItemOf(stored, body);
   requireCompanionHome(player, companion, context.now);
-  const pay = typeof body.pay === 'string' ? body.pay : 'material';
-  const block = imbueBlock(item, body.element, { gold: row.gold, materials: JSON.parse(row.materials ?? '{}'), parts: JSON.parse(row.parts ?? '{}') }, content(), pay);
-  if (block) throw new ApiError(['wrong_slot', 'invalid_element', 'invalid_payment'].includes(block.code) ? 400 : 409, block.code, block.message);
-  const cost = imbueCost(item, body.element, content(), pay);
+  const block = imbueBlock(item, body.element, { gold: row.gold, parts: JSON.parse(row.parts ?? '{}') }, content());
+  if (block) throw new ApiError(['wrong_slot', 'invalid_element'].includes(block.code) ? 400 : 409, block.code, block.message);
+  const cost = imbueCost(item, content());
   const imbued = { ...item, imbue: imbueEffect(item, body.element, content()) };
   const next = { ...companionChanged(stored, companion, slot, imbued), relations: grow(stored.relations, content().settlement.imbue) };
-  // The element's material, or the parts that pay in its place.
-  const column = cost.part ? 'parts' : 'materials';
-  const taken = takenOff(column, { [cost.part ?? cost.stack]: cost.count });
+  // The parts of the item's rarity that pay (#308).
+  const column = 'parts';
+  const taken = takenOff(column, { [cost.part]: cost.count });
   const saved = JSON.stringify(next);
   const db = context.env.DB;
   const [result] = await db.batch([

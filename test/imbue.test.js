@@ -1,7 +1,8 @@
 // The Zaklinaczka's zaklęcie żywiołu (the Osada, part III, question 101 A):
 // a weapon turns a share of its blows into an element, a body armour gets
 // the Odporność na magię whatever the element (#193; the element's
-// resistance before), for gold and the element's material.
+// resistance before), for gold and parts of the item's rarity (#308; up to
+// 0.7.36 the element's material, or parts of two rarities in its place).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -15,11 +16,15 @@ const sword = generateItem({ baseId: 'sword', level: 20, rarity: 'rare' }, creat
 const chainmail = generateItem({ baseId: 'chainmail', level: 20, rarity: 'rare' }, createRng('kolczuga'), content);
 
 describe('the zaklęcie żywiołu in the engine', () => {
-  test('every element comes from a material of the game', () => {
-    for (const { element, material } of tuning.elements) {
-      assert.ok(content.elementsById[element], element);
-      assert.ok(content.materialsById[material], material);
+  test("it costs gold and parts of the item's rarity, whatever the element (#308)", () => {
+    for (const { element } of tuning.elements) assert.ok(content.elementsById[element], element);
+    for (const rarity of Object.keys(content.raritiesById)) {
+      const cost = imbueCost({ ...sword, rarity }, content);
+      assert.equal(content.partsById[cost.part].rarity, rarity);
+      assert.equal(cost.count, tuning.partCount);
     }
+    // The gold grows with the item's level and its rarity's sale multiplier.
+    assert.equal(imbueCost(sword, content).gold, Math.round(tuning.goldPerLevel * sword.level * content.raritiesById[sword.rarity].sell));
   });
 
   test('a weapon takes a share of its damage in the element, a body armour the Odporność na magię', () => {
@@ -75,43 +80,25 @@ describe('the zaklęcie żywiołu in the engine', () => {
     }
   });
 
-  test('it asks for gold and three pieces of the material, and not twice the same element', () => {
-    const cost = imbueCost(sword, 'fire', content);
-    assert.equal(cost.count, tuning.materialCount);
-    const enough = { gold: cost.gold, materials: { [cost.stack]: cost.count } };
+  test("it asks for gold and three parts of the item's rarity, and not twice the same element", () => {
+    const cost = imbueCost(sword, content);
+    assert.deepEqual([content.partsById[cost.part].rarity, cost.count], [sword.rarity, tuning.partCount]);
+    const enough = { gold: cost.gold, parts: { [cost.part]: cost.count } };
     assert.equal(imbueBlock(sword, 'fire', enough, content), null);
     assert.equal(imbueBlock(sword, 'fire', { ...enough, gold: cost.gold - 1 }, content).code, 'not_enough_gold');
-    assert.equal(imbueBlock(sword, 'fire', { ...enough, materials: {} }, content).code, 'not_enough_materials');
+    assert.equal(imbueBlock(sword, 'fire', { ...enough, parts: { [cost.part]: cost.count - 1 } }, content).code, 'not_enough_parts');
+    // Parts of another rarity do not pay, the rarer ones neither.
+    const others = Object.fromEntries(content.parts.filter((part) => part.id !== cost.part).map((part) => [part.id, 99]));
+    assert.equal(imbueBlock(sword, 'fire', { ...enough, parts: others }, content).code, 'not_enough_parts');
     assert.equal(imbueBlock({ ...sword, imbue: { element: 'fire' } }, 'fire', enough, content).code, 'same_element');
     // A weapon changes its element, a body armour has the same with another.
-    const armourCost = imbueCost(chainmail, 'lightning', content);
-    const armourEnough = { gold: armourCost.gold, materials: { [armourCost.stack]: armourCost.count } };
+    const armourCost = imbueCost(chainmail, content);
+    const armourEnough = { gold: armourCost.gold, parts: { [armourCost.part]: armourCost.count } };
     assert.equal(imbueBlock(chainmail, 'lightning', armourEnough, content), null);
     assert.equal(imbueBlock({ ...chainmail, imbue: imbueEffect(chainmail, 'fire', content) }, 'lightning', armourEnough, content).code, 'same_effect');
     assert.equal(imbueBlock(sword, 'frost', enough, content).code, 'invalid_element');
     const talisman = generateItem({ baseId: content.bases.find((base) => base.slot === 'talisman').id, level: 20 }, createRng('t'), content);
     assert.equal(imbueBlock(talisman, 'fire', enough, content).code, 'wrong_slot');
-  });
-
-  // 17.11.2026, the author: „Niech zaklinanie żywiołu będzie możliwe nie
-  // tylko zależnie od konkretnych materiałów”, „dużych ilości części, na
-  // przykład legendarnych albo chociaż epickich”.
-  test('parts pay in place of the material: 20 epic or 2 legendary, for the same gold', () => {
-    assert.deepEqual(tuning.parts.map(({ part }) => content.partsById[part].rarity), ['epic', 'legendary']);
-    const byMaterial = imbueCost(sword, 'nature', content);
-    for (const { part, count } of tuning.parts) {
-      const cost = imbueCost(sword, 'nature', content, part);
-      assert.deepEqual([cost.part, cost.count, cost.gold, cost.stack], [part, count, byMaterial.gold, null]);
-      const enough = { gold: cost.gold, materials: {}, parts: { [part]: count } };
-      assert.equal(imbueBlock(sword, 'nature', enough, content, part), null);
-      assert.equal(imbueBlock(sword, 'nature', { ...enough, parts: { [part]: count - 1 } }, content, part).code, 'not_enough_parts');
-      // Parts do not pay where the material is asked for, nor the other way round.
-      assert.equal(imbueBlock(sword, 'nature', enough, content).code, 'not_enough_materials');
-    }
-    // By the Wymiana części's rate the two cost the same.
-    const [epic, legendary] = tuning.parts;
-    assert.equal(epic.count, legendary.count * content.workshop.exchange.rate);
-    assert.equal(imbueBlock(sword, 'nature', { gold: 1e9, materials: {}, parts: { scraps: 999 } }, content, 'scraps').code, 'invalid_payment');
   });
 });
 
@@ -125,43 +112,41 @@ describe('the zaklęcie żywiołu through the API', () => {
     await (await db()).prepare('UPDATE characters SET level = 25, class_level = 25, gold = 100000').run();
   });
 
-  test('the Zaklinaczka puts fire on a sword for gold and Iskra ognika', async () => {
+  test('the Zaklinaczka puts fire on a sword for gold and parts of its rarity (#308)', async () => {
     const database = await db();
     const { meta } = await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify(sword)).run();
     const id = meta.last_row_id;
-    const cost = imbueCost(sword, 'fire', content);
-    assert.equal((await call('POST', '/api/settlement/imbue', { cookie, body: { itemId: id, element: 'fire' } })).data.error.code, 'not_enough_materials');
-    await database.prepare('UPDATE characters SET materials = ?').bind(JSON.stringify({ [cost.stack]: cost.count + 1 })).run();
+    const cost = imbueCost(sword, content);
+    const other = content.parts.find((part) => part.id !== cost.part).id;
+    assert.equal((await call('POST', '/api/settlement/imbue', { cookie, body: { itemId: id, element: 'fire' } })).data.error.code, 'not_enough_parts');
+    await database.prepare('UPDATE characters SET parts = ?, materials = ?').bind(JSON.stringify({ [cost.part]: cost.count + 1, [other]: 3 }), JSON.stringify({ 'material:rare': 5 })).run();
     const view = (await call('GET', '/api/settlement', { cookie })).data.settlement.imbue;
-    assert.ok(view.items.some((item) => item.id === id && item.element === null));
-    assert.equal(view.elements.find((one) => one.element === 'fire').have, cost.count + 1);
+    const listed = view.items.find((item) => item.id === id);
+    assert.deepEqual([listed.element, listed.gold], [null, cost.gold]);
+    assert.deepEqual(listed.part, { id: cost.part, name: content.partsById[cost.part].name, count: cost.count, have: cost.count + 1 });
+    assert.deepEqual(view.elements.map((one) => one.element), tuning.elements.map((one) => one.element));
     const imbued = await call('POST', '/api/settlement/imbue', { cookie, body: { itemId: id, element: 'fire' } });
     assert.equal(imbued.status, 200);
     assert.equal(imbued.data.character.gold, 100000 - cost.gold);
-    const row = await database.prepare('SELECT materials, settlement FROM characters').first();
-    assert.equal(JSON.parse(row.materials)[cost.stack], 1);
+    const row = await database.prepare('SELECT materials, parts, settlement FROM characters').first();
+    // The parts of its rarity pay; the other parts and the materials stay.
+    assert.deepEqual(JSON.parse(row.parts), { [cost.part]: 1, [other]: 3 });
+    assert.deepEqual(JSON.parse(row.materials), { 'material:rare': 5 });
     assert.equal(JSON.parse(row.settlement).relations[tuning.resident], tuning.relationGain);
     const item = JSON.parse((await database.prepare('SELECT data FROM items WHERE id = ?').bind(id).first()).data);
     assert.deepEqual(item.imbue, { element: 'fire', share: tuning.weaponShare });
     assert.equal((await call('POST', '/api/settlement/imbue', { cookie, body: { itemId: id, element: 'fire' } })).data.error.code, 'same_element');
   });
-  test('the Zaklinaczka takes parts in place of the material when asked', async () => {
+  // A page of before #308 may still send the payment it chose (`pay`): it
+  // changes nothing, only the parts of the item's rarity pay.
+  test("the old choice of payment changes nothing: only parts of the item's rarity pay", async () => {
     const database = await db();
     const { meta } = await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify(sword)).run();
     const id = meta.last_row_id;
-    const [epic] = tuning.parts;
-    const cost = imbueCost(sword, 'lightning', content, epic.part);
-    const body = { itemId: id, element: 'lightning', pay: epic.part };
-    assert.equal((await call('POST', '/api/settlement/imbue', { cookie, body })).data.error.code, 'not_enough_parts');
-    await database.prepare('UPDATE characters SET parts = ?').bind(JSON.stringify({ [epic.part]: epic.count + 5, scraps: 3 })).run();
-    const view = (await call('GET', '/api/settlement', { cookie })).data.settlement.imbue;
-    assert.deepEqual(view.parts.find((one) => one.id === epic.part), { id: epic.part, name: content.partsById[epic.part].name, count: epic.count, have: epic.count + 5 });
-    const imbued = await call('POST', '/api/settlement/imbue', { cookie, body });
-    assert.equal(imbued.status, 200);
-    assert.equal(imbued.data.character.gold, 100000 - cost.gold);
-    const row = await database.prepare('SELECT materials, parts FROM characters').first();
-    assert.deepEqual(JSON.parse(row.parts), { [epic.part]: 5, scraps: 3 });
-    assert.equal(JSON.parse((await database.prepare('SELECT data FROM items WHERE id = ?').bind(id).first()).data).imbue.element, 'lightning');
-    assert.equal((await call('POST', '/api/settlement/imbue', { cookie, body: { itemId: id, element: 'fire', pay: 'scraps' } })).data.error.code, 'invalid_payment');
+    await database.prepare('UPDATE characters SET parts = ?').bind(JSON.stringify({ shards: 25, amber: 3 })).run();
+    for (const pay of ['shards', 'amber', 'material']) {
+      assert.equal((await call('POST', '/api/settlement/imbue', { cookie, body: { itemId: id, element: 'lightning', pay } })).data.error.code, 'not_enough_parts', pay);
+    }
+    assert.deepEqual(JSON.parse((await database.prepare('SELECT parts FROM characters').first()).parts), { shards: 25, amber: 3 });
   });
 });

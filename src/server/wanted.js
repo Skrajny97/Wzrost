@@ -138,7 +138,7 @@ export function wantedView(row, stored, now) {
 export function wantedGoing(row, stored, area) {
   const taken = stored.wanted?.taken;
   if (!wantedOf(content()) || !taken || taken.beaten || taken.areaId !== area.id) return null;
-  const trophy = taken.kind === 'creature' ? wantedTrophy(taken.monsterId, JSON.parse(row.discovered ?? '{}'), content()) : null;
+  const trophy = taken.kind === 'creature' ? wantedTrophy(taken.monsterId, content()) : null;
   return { id: taken.id, kind: taken.kind, areaId: taken.areaId, monsterId: taken.monsterId, name: posterName(taken), female: taken.female, level: taken.level, ...(trophy && { trophy }) };
 }
 

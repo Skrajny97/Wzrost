@@ -10,6 +10,11 @@
     "properties": {
       "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
       "name": { "type": "string", "minLength": 1 },
+      "rarity": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Rzadkość gatunku (rarities.json, do #295 w materials.json), u każdego stwora z monsters.json (sprawdza to tools/validate-data.mjs; wrogowie zdarzeń jej nie mają). Wyznacza szansę na materiał i najniższą rzadkość, w której stwór go zostawia (wyższy poziom stwora czasem podnosi ją o stopień), oraz rzadkość karty stwora."
+      },
       "counted": {
         "type": "array",
         "description": "Nazwa po liczbie, w bierniku, do zadań narratora: 1 (wilka), 2–4 (wilki), 5 i więcej (wilków).",

@@ -77,7 +77,9 @@ describe('Ostępy Nowiu', () => {
       ['epic', 'unique', 'epic'],
     ]);
     assert.deepEqual([rarity('plague-maiden'), rarity('moon-eater')], ['mythic', 'divine']);
-    assert.equal(new Set([...OWN].map((id) => content.materialsByMonster[id].id)).size, OWN.size);
+    // Up to #295 each creature had its own material, none twice; since then
+    // one universal material in each rarity.
+    assert.deepEqual([...new Set([...OWN].map((id) => content.materialsByMonster[id].id))], [content.materials[0].id]);
   });
 
   test('the ways of fighting of 666: three lie in wait, four strike the back (the Bebok both), four chill, the elite poisons everyone, the champion strikes the whole line', () => {

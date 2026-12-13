@@ -26,7 +26,7 @@ export const goodsKindName = (kind) => ({ material: t('Materiał'), mineral: t('
 export function goodsArt(good, size) {
   switch (good.kind) {
     case 'material':
-      return materialIcon(good.materialId, size);
+      return materialIcon(good, size);
     case 'mineral':
       return mineralSprite(good.id) ?? icon('ore', { size });
     case 'herb':

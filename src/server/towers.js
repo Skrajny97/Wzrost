@@ -304,7 +304,8 @@ export async function enterTower(context) {
   // A champion's trophy only at the first win of its floor in this tower.
   const beaten = record.champions[tower.id] ?? [];
   const championTrophy = !beaten.includes(floor);
-  // The Encyklopedia's trophies for the floor's creatures.
+  // The Sala trofeów's bonuses for the floor's creatures (up to #295 with
+  // the Encyklopedia's trophies).
   const fought = towerFloor(floor, content()).encounter.members.map((member) => member.monsterId);
   const trophies = trophiesFor(player, now, fought);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));

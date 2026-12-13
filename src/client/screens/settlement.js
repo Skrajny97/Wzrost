@@ -317,14 +317,12 @@ export function mountSettlement(container, { params = {} } = {}) {
         }),
         order.expiresAt && h('p', { class: 'muted', text: t('Termin: jeszcze {time}', { time: timeLeft(order.expiresAt - serverNow()) }) }),
         order.kind === 'craft' && h('p', { class: 'muted', text: t('Wyroby z Warsztatu oddajesz z plecaka, najpierw najsłabsze. Z Przechowalni włożysz je do plecaka w Warsztacie.') }),
-        // Any materials of a rarity: what delivering takes, from the biggest stacks.
+        // Materials of a rarity: what delivering takes, once there are
+        // enough (#295: the one material of the rarity; „Pasuje każdy…”
+        // went with the creatures' own materials).
         order.forms &&
-          h('p', {
-            class: 'muted',
-            text: order.takes
-              ? t('Oddasz: {list}.', { list: order.takes.map((one) => `${formatNumber(one.count)} × ${one.name}`).join(', ') })
-              : t('Pasuje każdy {name}.', { name: order.forms[0] }),
-          }),
+          order.takes &&
+          h('p', { class: 'muted', text: t('Oddasz: {list}.', { list: order.takes.map((one) => `${formatNumber(one.count)} × ${one.name}`).join(', ') }) }),
         h('div', { class: `settlement-actions${reroll ? ' settlement-actions--reroll' : ''}` }, deliver, reroll),
         !enough && orderAsk(order),
       ),
@@ -332,14 +330,13 @@ export function mountSettlement(container, { params = {} } = {}) {
   }
 
   // "Poproś gildię" for what an order lacks (346 A): its herb or potion, its
-  // material, or, when any materials of a rarity will do, one of them that
-  // is no trophy (as the order takes them).
+  // material, or for materials of a rarity the material of that rarity.
   function orderAsk(order) {
     const missing = order.count - order.have;
     if (order.kind === 'herb' || order.kind === 'potion') return askGuildButton({ kind: order.kind, key: order.key, name: order.label, missing });
     if (order.kind !== 'material') return null;
     const rarity = order.key.slice(order.key.lastIndexOf(':') + 1);
-    return order.forms ? askGuildButton({ kind: 'material', rarity, ordinary: true, missing }) : askGuildButton({ kind: 'material', key: order.key, name: order.label, missing });
+    return order.forms ? askGuildButton({ kind: 'material', rarity, missing }) : askGuildButton({ kind: 'material', key: order.key, name: order.label, missing });
   }
 
   // An empty slot's line: when its new order comes.
@@ -485,9 +482,9 @@ export function mountSettlement(container, { params = {} } = {}) {
   // each as had / needed, red while short, and what is missing (a tester
   // via the author: "Co masz ile ci czego brakuje", "Może żeby jakoś
   // graficznie to przedstawić"). `need` is the materials' count and rarity
-  // with the pieces of that rarity held in all (`have`: any materials of it
-  // add up, 481 B) and those the server takes (`takes`, the most plentiful
-  // material first; null while too few), or null; `takes` and `rule` are the
+  // with the pieces of that rarity held (`have`; since #295 the one material
+  // of the rarity) and those the server takes (`takes`, null while too
+  // few), or null; `takes` and `rule` are the
   // sentences on them (t(), with {pieces}, and {count} and {rarity}).
   function costPart({ gold, need, title, takes, rule }) {
     const goldShort = Math.max(0, gold - state.character.gold);
@@ -495,7 +492,8 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('li', { class: `cost${have < wanted ? ' cost--missing' : ''}` }, art, h('span', { text: label }), h('strong', { text: `${formatNumber(have)} / ${formatNumber(wanted)}` }));
     const materialShort = need && !need.takes ? Math.max(1, need.count - need.have) : 0;
     const materialChip =
-      need && chip(need.takes ? materialIcon(need.takes[0].materialId, 16) : icon('unknown', { size: 16 }), t('Materiały ({rarity})', { rarity: need.rarityName }), need.have, need.count);
+      // The material of the rarity asked for (#295: one in each rarity).
+      need && chip(materialIcon(`material:${need.rarity}`, 16), t('Materiały ({rarity})', { rarity: need.rarityName }), need.have, need.count);
     const missing = [
       goldShort > 0 && t('{gold} złota', { gold: formatNumber(goldShort) }),
       materialShort > 0 && t('{count} szt. materiałów ({rarity})', { count: formatNumber(materialShort), rarity: need.rarityName }),
@@ -527,13 +525,11 @@ export function mountSettlement(container, { params = {} } = {}) {
   // ingameowy"): the item, then its affix with what it takes, then what
   // the affix became, or the affixes she drew to keep one of.
   // The zaklęcie żywiołu in a sheet (part III, question 101 A): a weapon or
-  // a body armour, then its element, each with what it gives and costs.
+  // a body armour, then its element, each with what it gives and costs:
+  // gold and parts of the item's rarity (#308; up to 0.7.36 the element's
+  // material, or parts chosen above the elements in its place).
   function imbueSheet() {
     const body = h('div', { class: 'settlement-reforge' });
-    // What pays (17.11.2026): the element's material, as before, or parts
-    // in its place (data.imbue.parts), chosen above the elements.
-    const payable = data.imbue.parts ?? [];
-    let pay = 'material';
     const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     openSheet(h('h2', { class: 'sheet-title', text: t('Zaklęcie żywiołu') }), body);
     const chosen = cardItem(data.imbue.items);
@@ -579,37 +575,16 @@ export function mountSettlement(container, { params = {} } = {}) {
             class: 'muted',
             text: armour ? t('Ma już zaklęty żywioł: {element}, a z nim odporność na magię. Inny żywioł nic nie zmieni.', { element: now.name }) : t('Ma już żywioł: {element}. Nowy zastąpi stary.', { element: now.name }),
           }),
-        payable.length > 0 &&
-          h(
-            'div',
-            { class: 'bag-sort imbue-pay' },
-            h('span', { class: 'bag-sort-label', text: t('Płacisz:') }),
-            h(
-              'div',
-              { class: `segmented bag-sort-options bag-sort-options--${payable.length + 1}`, role: 'group', 'aria-label': t('Czym płacisz') },
-              [{ id: 'material', name: t('Materiał żywiołu') }, ...payable.map((part) => ({ id: part.id, name: `${part.name} ×${part.count}` }))].map(({ id, name }) =>
-                h('button', {
-                  type: 'button',
-                  class: 'segmented-option',
-                  'aria-pressed': String(id === pay),
-                  text: name,
-                  onClick: () => {
-                    if (id === pay) return;
-                    pay = id;
-                    pickElement(itemId);
-                  },
-                }),
-              ),
-            ),
-          ),
+        // Where the parts come from, while they are short (#308).
+        item.part.have < item.part.count &&
+          h('p', { class: 'system-hint', text: t('Części tej rzadkości kupisz na Ladzie złomiarza i na Targowisku, a Stół rozbiórki robi je z rozebranych przedmiotów tej rzadkości.') }),
         data.imbue.elements.map((element) => {
           const effect = item.effects[element.element];
           const gives = effect.share
             ? t('{percent}% obrażeń jako {element}', { percent: Math.round(effect.share * 100), element: element.name })
             : t('odporność na magię +{value}', { value: effect.value });
-          // The cost in the payment chosen: the element's material, or parts.
-          const part = payable.find((one) => one.id === pay);
-          const cost = part ? { count: part.count, name: part.name, have: part.have } : { count: element.count, name: element.material, have: element.have };
+          // The same parts of the item's rarity, whatever the element (#308).
+          const cost = item.part;
           const ready = cost.have >= cost.count && state.character.gold >= item.gold && item.element !== element.element && !(armour && item.element);
           return h(
             'div',
@@ -619,8 +594,6 @@ export function mountSettlement(container, { params = {} } = {}) {
               class: 'muted',
               text: t('{gold} zł. i {count} × {material} (masz {have})', { gold: formatNumber(item.gold), count: cost.count, material: cost.name, have: formatNumber(cost.have) }),
             }),
-            // The element's material, from the guild (346 A).
-            !part && element.have < element.count && askGuildButton({ kind: 'material', key: element.key, name: element.material, missing: element.count - element.have }),
             h('button', {
               type: 'button',
               class: 'button button--world button--small',
@@ -628,7 +601,7 @@ export function mountSettlement(container, { params = {} } = {}) {
               disabled: !ready,
               onClick: (event) =>
                 withButton(event.currentTarget, async () => {
-                  const answer = await call('POST', '/api/settlement/imbue', { ...itemTarget(item), element: element.element, ...(part && { pay: part.id }) });
+                  const answer = await call('POST', '/api/settlement/imbue', { ...itemTarget(item), element: element.element });
                   apply(answer);
                   closeSheet();
                   toast(t('Zaklinaczka zaklęła żywioł w przedmiot {item}: {element}.', { item: answer.imbued.item, element: answer.imbued.element }));
@@ -682,7 +655,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           need: item.materials,
           title: t('Koszt zaklęcia'),
           takes: 'Zaklęcie weźmie: {pieces}.',
-          rule: 'Zaklęcie bierze {count} szt. materiałów o rzadkości „{rarity}” (dowolnych, sumują się).',
+          rule: 'Zaklęcie bierze {count} szt. materiałów o rzadkości „{rarity}”.',
         });
         const ready = chosen !== null && cost.goldShort === 0 && cost.materialReady;
         fill(
@@ -1337,7 +1310,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           need,
           title: t('Koszt przekucia'),
           takes: 'Kowal weźmie: {pieces}.',
-          rule: 'Kowal bierze {count} szt. materiałów o rzadkości „{rarity}” (dowolnych, sumują się).',
+          rule: 'Kowal bierze {count} szt. materiałów o rzadkości „{rarity}”.',
         });
         const ready = cost.goldShort === 0 && cost.materialReady;
         fill(

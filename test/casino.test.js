@@ -280,18 +280,21 @@ describe('the Salon Gier in the engine', () => {
   });
 
   test('the lands the character knows: every ordinary creature of a land with an inner region open to its class', () => {
-    const early = knownLandMaterials(character(20), content).map((material) => material.id);
-    assert.ok(early.includes('wolf-pelt'));
+    // One for each creature (since #295 each the universal material).
+    const early = knownLandMaterials(character(20), content).map((material) => material.monster);
+    assert.ok(early.includes('wolf'));
     // Deeper in the same land, not met yet.
-    assert.ok(early.includes('bear-hide'));
+    assert.ok(early.includes('bear'));
     // Torfowiska opens at class level 50.
-    assert.ok(!early.includes('crocodile-hide'));
-    assert.ok(knownLandMaterials(character(50), content).some((material) => material.id === 'crocodile-hide'));
-    // No elite's or champion's trophy.
+    assert.ok(!early.includes('crocodile'));
+    assert.ok(knownLandMaterials(character(50), content).some((material) => material.monster === 'crocodile'));
+    // No elite's or champion's trophy; each the universal material at its
+    // creature's species rarity.
     for (const level of [20, 50, 125]) {
       for (const material of knownLandMaterials(character(level), content)) {
         const monster = content.monstersById[material.monster];
-        assert.ok(monster && !monster.elite && !monster.champion, material.id);
+        assert.ok(monster && !monster.elite && !monster.champion, material.monster);
+        assert.deepEqual([material.id, material.rarity], ['material', monster.rarity], material.monster);
       }
     }
   });
@@ -373,8 +376,8 @@ describe('the Salon Gier in the engine', () => {
     assert.equal(prizeWorth(item, {}, content), sellPrice(item.item, content, 0));
     assert.equal(prizeWorth(item, { sellBonus: 0.5 }, content), sellPrice(item.item, content, 0.5));
     // A rare piece at 20 zł at the scrapper, with the Skup złomu and the tanner's premium.
-    assert.equal(prizeWorth({ kind: 'material', key: 'wolf-pelt:rare', count: 2 }, {}, content), 40);
-    assert.ok(Math.abs(prizeWorth({ kind: 'material', key: 'wolf-pelt:rare', count: 2 }, { sellBonus: 0.5, tanneryPremium: 0.2 }, content) - 72) < 1e-9);
+    assert.equal(prizeWorth({ kind: 'material', key: 'material:rare', count: 2 }, {}, content), 40);
+    assert.ok(Math.abs(prizeWorth({ kind: 'material', key: 'material:rare', count: 2 }, { sellBonus: 0.5, tanneryPremium: 0.2 }, content) - 72) < 1e-9);
     // The spirit pays 6 zł for 100 pieces of wood, 12 for as much ore.
     assert.equal(prizeWorth({ kind: 'resource', key: 'wood', count: 250 }, { sellBonus: 1 }, content), 15);
     assert.equal(prizeWorth({ kind: 'resource', key: 'iron-ore', count: 250 }, {}, content), 30);

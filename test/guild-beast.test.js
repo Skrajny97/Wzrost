@@ -152,13 +152,18 @@ describe('the Bestia Gildii', () => {
     assert.ok(content.basesById[fallen.item.base].classes?.includes('archer') ?? true, fallen.item.base);
     const pieces = (materials) => Object.values(materials).reduce((sum, count) => sum + count, 0);
     // Since 0.5.89 the pieces of the beast's land's ordinary creatures, not
-    // the beast's own trophy (materials 0).
+    // the beast's own trophy (materials 0); since #295 of the universal
+    // material, each in the rarity of the creature that left it (now and
+    // then rarer), none in the beast's own.
     const land = content.regionsById[content.areasById[beast.areaId].regionId];
-    const ordinary = new Set(land.areas.flatMap((area) => area.encounters.flatMap((encounter) => encounter.monsters)).map((id) => content.materialsByMonster[id]?.id));
-    const ofLand = (materials) => Object.keys(materials).every((key) => ordinary.has(key.slice(0, key.lastIndexOf(':'))));
+    const ranks = land.areas.flatMap((area) => area.encounters.flatMap((encounter) => encounter.monsters)).filter((id) => content.materialsByMonster[id]).map((id) => rarityIndex(content.materialsByMonster[id].rarity));
+    const ofLand = (materials) => Object.keys(materials).every((key) => {
+      const [id, rarityId] = key.split(':');
+      return id === content.materials[0].id && rarityIndex(rarityId) >= Math.min(...ranks) && rarityId !== material.rarity;
+    });
     assert.equal(pieces(fallen.materials), rules.chests[0].materials + rules.chests[0].ordinary);
     assert.ok(ofLand(fallen.materials), JSON.stringify(fallen.materials));
-    assert.ok(!Object.keys(fallen.materials).some((key) => key.startsWith(`${material.id}:`)));
+    assert.equal(fallen.materials[`${material.id}:${material.rarity}`], undefined);
     assert.deepEqual(beastChest({ ...character, tier: tier(0) }, content), fallen);
     const quarter = beastChest({ ...character, tier: tier(700) }, content);
     assert.equal(quarter.item, null);
@@ -174,7 +179,9 @@ describe('the Bestia Gildii', () => {
       const beast = { ...guildBeast({ seed: 'trofeum', levels: [level] }, content), level };
       const material = content.materialsByMonster[beast.monsterId];
       const { materials } = beastChest({ level, classId: 'mage', classLevel: level, beast, tier, seed: `t:${level}` }, content);
-      return { total: pieces(materials), trophies: Object.entries(materials).filter(([key]) => key.startsWith(`${material.id}:`)).reduce((sum, [, count]) => sum + count, 0) };
+      // Since #295 the trophy is the universal material in the beast's own
+      // rarity (now and then rarer), above its land's ordinary creatures'.
+      return { total: pieces(materials), trophies: Object.entries(materials).filter(([key]) => rarityIndex(key.split(':')[1]) >= rarityIndex(material.rarity)).reduce((sum, [, count]) => sum + count, 0) };
     };
     assert.deepEqual(chest(from - 1), { total: 5, trophies: 0 });
     const high = chest(from);

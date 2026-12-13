@@ -242,11 +242,14 @@ describe('the Laboratorium Gildii in the engine', () => {
     });
 
     test('the Tropienie brings rarer materials from the creatures, the fights the same', () => {
-      const raisedOf = (seat) =>
+      // The pieces' rarity steps summed: since #295 a piece is the universal
+      // material, its rarity its own (before, raised above its species').
+      const rank = (key) => content.rarities.findIndex((rarity) => rarity.id === key.split(':')[1]);
+      const stepsOf = (seat) =>
         Array.from({ length: 30 }, (_, i) => explore(seat, `tropienie:${i}`))
           .flatMap((hunt) => Object.entries(hunt.materials))
-          .reduce((sum, [key, count]) => sum + (content.materialsById[key.split(':')[0]].rarity === key.split(':')[1] ? 0 : count), 0);
-      assert.ok(raisedOf({ materials: 1, lab: true }) > raisedOf(null));
+          .reduce((sum, [key, count]) => sum + rank(key) * count, 0);
+      assert.ok(stepsOf({ materials: 1, lab: true }) > stepsOf(null));
       assert.deepEqual(
         explore({ materials: 1, lab: true }).fights.map((fight) => [fight.won, fight.xp]),
         explore(null).fights.map((fight) => [fight.won, fight.xp]),
@@ -255,7 +258,7 @@ describe('the Laboratorium Gildii in the engine', () => {
 
     test("the report names the technologies' bonuses that changed its result, in Polish and in English", () => {
       const english = contentIn('en');
-      const found = { seat: { xp: 0.12, gold: 0.11, rarity: 0.22, materials: 0.02, classXp: 0.05, lab: true }, xp: 100, gold: 50, items: [{}], materials: { 'wolf-pelt:common': 1 } };
+      const found = { seat: { xp: 0.12, gold: 0.11, rarity: 0.22, materials: 0.02, classXp: 0.05, lab: true }, xp: 100, gold: 50, items: [{}], materials: { 'material:common': 1 } };
       assert.equal(
         laboratoryLine(found, content),
         'Technologie Twojej gildii: +12% XP, +11% złota, +22% szans na rzadsze przedmioty, +2% szans na rzadsze materiały i +5% XP klasy z wyprawy.',

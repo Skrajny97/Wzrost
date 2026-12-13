@@ -90,7 +90,7 @@ describe('the World Tree', () => {
     }
   });
 
-  test('materials of the rarities of the lands before, a mythic one for each elite and a divine one for each champion, none twice', () => {
+  test('materials of the rarities of the lands before, a mythic one for each elite and a divine one for each champion (since #295 of the universal material; before it none twice)', () => {
     const rarity = (id) => content.materialsByMonster[id].rarity;
     const pattern = [
       ['rare', 'unique', 'common'],
@@ -101,7 +101,7 @@ describe('the World Tree', () => {
     ];
     assert.deepEqual(Object.values(PLACES).map(([, , roster]) => roster.map(rarity)), [...pattern, ...pattern, ...pattern]);
     for (const [, , , , elite, champion] of LANDS) assert.deepEqual([rarity(elite), rarity(champion)], ['mythic', 'divine']);
-    assert.equal(new Set([...OWN].map((id) => content.materialsByMonster[id].id)).size, OWN.size);
+    assert.ok([...OWN].every((id) => content.materialsByMonster[id].id === content.materials[0].id));
   });
 
   test('the ways of fighting of 1240', () => {

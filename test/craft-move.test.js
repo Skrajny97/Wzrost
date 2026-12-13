@@ -28,10 +28,18 @@ const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 const untimed = ({ startsAt: _start, endsAt: _end, ...order }) => order;
 
 describe('orders moved in the queue, in the engine', () => {
-  // 15 minutes of wolf pelts (at work by minute 5), then 10 of fox pelts, 8
-  // of the boar's tusks and 5 of the viper's scales.
-  const materials = { 'wolf-pelt:common': 60, 'fox-pelt:common': 40, 'boar-tusk:rare': 20, 'viper-scales:common': 20 };
-  const ordered = withIds(orderMaterials({ ...empty, materials }, Object.keys(materials), plain, 0, createRng('kolejka'), content).state);
+  // 15 minutes of 60 common pieces (at work by minute 5), then 10 of 40
+  // more, 8 of 20 rare ones and 5 of 20 common ones. Since #295 one stack
+  // for each rarity: the common one goes in three orders, a count each.
+  const pieces = [
+    ['material:common', 60],
+    ['material:common', 40],
+    ['material:rare', 20],
+    ['material:common', 20],
+  ];
+  const rng = createRng('kolejka');
+  const start = { ...empty, materials: { 'material:common': 120, 'material:rare': 20 } };
+  const ordered = withIds(pieces.reduce((state, [key, count]) => orderMaterials(state, [key], plain, 0, rng, content, { [key]: count }).state, start));
   const at = 5 * MINUTE;
   const queue = settleCrafting(ordered, at);
 
@@ -73,7 +81,7 @@ describe('orders moved in the queue, in the engine', () => {
     assert.deepEqual(moveInQueue(queue, 'o2', 'nie-ma', at), { reason: 'changed' });
     // The end is asked for with null: no place given is no place known.
     assert.deepEqual(moveInQueue(queue, 'o2', undefined, at), { reason: 'changed' });
-    // The wolf pelts done: the fox pelts are at work, and stay first.
+    // The first order done: the second is at work, and stays first.
     const later = settleCrafting(ordered, 16 * MINUTE);
     assert.deepEqual(moveInQueue(later, 'o1', null, 16 * MINUTE), { reason: 'running' });
     assert.deepEqual(moveInQueue(later, 'o3', 'o1', 16 * MINUTE), { reason: 'first' });
@@ -102,9 +110,16 @@ describe('orders moved in the queue, through the API', () => {
   const stock = (materials) => run('UPDATE characters SET materials = ? WHERE name = ?', JSON.stringify(materials), NAME);
   const ids = (view) => view.crafting.queue.map((order) => order.id);
   const stored = async (column = 'crafting') => JSON.parse((await first(`SELECT ${column} FROM characters WHERE name = ?`, NAME))[column] ?? 'null');
-  // Three stacks: three orders, the wolf pelts at work; at the table's
-  // level 1 they take 14, 9 and 7 minutes (minutesFactor).
-  const three = { 'wolf-pelt:common': 60, 'fox-pelt:common': 40, 'boar-tusk:rare': 20 };
+  // Three orders, the first at work; at the table's level 1 they take 14, 9
+  // and 7 minutes (minutesFactor). Since #295 one stack for each rarity: the
+  // common one goes in two orders, a count each.
+  const three = { 'material:common': 100, 'material:rare': 20 };
+  const craftOne = (key, count) => call('POST', '/api/craft/materials', { cookie, body: { key, count } });
+  const craftThree = async () => {
+    await craftOne('material:common', 60);
+    await craftOne('material:common', 40);
+    return craftOne('material:rare', 20);
+  };
 
   beforeEach(async () => {
     ({ cookie } = await signUp('przestawiacz'));
@@ -118,31 +133,32 @@ describe('orders moved in the queue, through the API', () => {
   };
 
   test('a waiting order goes before another or last, its "Gotowe o" counted anew; the orders, the materials, the minerals and the parts stay as they were', async () => {
-    await stock({ ...three, 'viper-scales:common': 1 });
-    await craft([...Object.keys(three), 'viper-scales:common']);
+    await stock({ ...three, 'material:common': 101 });
+    await craftThree();
+    await craftOne('material:common', 1);
     // A ring taken apart last: an order holding its item, with the ore and
     // the gem it gave at once.
     const { meta } = await run('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters', JSON.stringify({ base: ringBase.id, slot: 'ring', rarity: 'rare', level: 30, upgrade: 0, affixes: [] }));
     const salvaged = await call('POST', `/api/items/${meta.last_row_id}/salvage`, { cookie });
     assert.equal(salvaged.status, 200, JSON.stringify(salvaged.data).slice(0, 300));
     const before = salvaged.data.character;
-    const [wolf, fox, boar, viper, ring] = before.crafting.queue;
+    const [common60, common40, rare20, common1, ring] = before.crafting.queue;
     assert.ok(ring.minerals.length > 0, 'the ring gave its ore and gem at once');
     // The words of the ≡ and of the line under the queue come with the queue.
     assert.deepEqual([before.crafting.texts.move, before.crafting.texts.moveHint], [texts.move, texts.moveHint]);
     const was = { orders: await stored(), materials: await stored('materials'), minerals: await stored('minerals'), parts: await stored('parts') };
 
-    // The ring right after the order at work, before the fox pelts.
-    const up = await move({ id: ring.id, before: fox.id });
+    // The ring right after the order at work, before the 40 common pieces.
+    const up = await move({ id: ring.id, before: common40.id });
     assert.equal(up.status, 200, JSON.stringify(up.data).slice(0, 300));
     const after = up.data.character.crafting;
-    assert.deepEqual(ids(up.data.character), [wolf.id, ring.id, fox.id, boar.id, viper.id]);
+    assert.deepEqual(ids(up.data.character), [common60.id, ring.id, common40.id, rare20.id, common1.id]);
     // The order at work keeps its time, the others follow it, each as long
     // as it was, and the queue ends when it did.
     const length = (order) => order.endsAt - order.startsAt;
-    assert.deepEqual([after.queue[0].startsAt, after.queue[0].endsAt], [wolf.startsAt, wolf.endsAt]);
+    assert.deepEqual([after.queue[0].startsAt, after.queue[0].endsAt], [common60.startsAt, common60.endsAt]);
     after.queue.slice(1).forEach((order, index) => assert.equal(order.startsAt, after.queue[index].endsAt));
-    assert.deepEqual(after.queue.map(length), [wolf, ring, fox, boar, viper].map(length));
+    assert.deepEqual(after.queue.map(length), [common60, ring, common40, rare20, common1].map(length));
     assert.equal(after.queue.at(-1).endsAt, ring.endsAt);
     // Nothing else changes.
     assert.deepEqual((await stored()).map(untimed).sort(byId), was.orders.map(untimed).sort(byId));
@@ -152,67 +168,65 @@ describe('orders moved in the queue, through the API', () => {
     );
     assert.deepEqual(after.materials, before.crafting.materials);
 
-    // The fox pelts last, and so it stays for the next look.
-    const last = await move({ id: fox.id, before: null });
+    // The 40 common pieces last, and so it stays for the next look.
+    const last = await move({ id: common40.id, before: null });
     assert.equal(last.status, 200, JSON.stringify(last.data).slice(0, 300));
-    assert.deepEqual(ids(last.data.character), [wolf.id, ring.id, boar.id, viper.id, fox.id]);
-    assert.deepEqual(ids(await character()), [wolf.id, ring.id, boar.id, viper.id, fox.id]);
+    assert.deepEqual(ids(last.data.character), [common60.id, ring.id, rare20.id, common1.id, common40.id]);
+    assert.deepEqual(ids(await character()), [common60.id, ring.id, rare20.id, common1.id, common40.id]);
   });
 
   test('the order at work stays first and nothing goes before it; an order or a place not in the queue is refused, also another character\'s', async () => {
     await stock(three);
-    const [wolf, fox, boar] = (await craft(Object.keys(three))).data.character.crafting.queue;
+    const [common60, common40, rare20] = (await craftThree()).data.character.crafting.queue;
     const was = await stored();
-    await refused({ id: wolf.id, before: null }, [409, 'order_at_work', texts.errors.atWork]);
-    await refused({ id: boar.id, before: wolf.id }, [409, 'before_work', texts.errors.beforeWork]);
+    await refused({ id: common60.id, before: null }, [409, 'order_at_work', texts.errors.atWork]);
+    await refused({ id: rare20.id, before: common60.id }, [409, 'before_work', texts.errors.beforeWork]);
     await refused({ id: 'nie-ma', before: null }, [409, 'not_queued', texts.errors.gone]);
-    await refused({ id: boar.id, before: 'nie-ma' }, [409, 'queue_changed', texts.errors.changed]);
+    await refused({ id: rare20.id, before: 'nie-ma' }, [409, 'queue_changed', texts.errors.changed]);
     const { cookie: other } = await signUp('sasiadka');
     await call('POST', '/api/character', { cookie: other, body: { name: 'Sasiadka', classId: 'mage', appearance: 'female' } });
-    await refused({ id: boar.id, before: fox.id }, [409, 'not_queued', texts.errors.gone], other);
+    await refused({ id: rare20.id, before: common40.id }, [409, 'not_queued', texts.errors.gone], other);
     assert.deepEqual(await stored(), was);
 
-    // The wolf pelts done meanwhile: the fox pelts are at work and stay
-    // first, and a page that still showed the wolf pelts at work cannot put
-    // the boar's tusk before the fox pelts.
-    const shift = wolf.endsAt - Date.now() + MINUTE;
+    // The first order done meanwhile: the second is at work and stays
+    // first, and a page that still showed the first at work cannot put the
+    // rare pieces before the second.
+    const shift = common60.endsAt - Date.now() + MINUTE;
     await run('UPDATE characters SET crafting = ? WHERE name = ?', JSON.stringify(was.map((order) => ({ ...order, startsAt: order.startsAt - shift, endsAt: order.endsAt - shift }))), NAME);
-    await refused({ id: fox.id, before: null }, [409, 'order_at_work', texts.errors.atWork]);
-    await refused({ id: boar.id, before: fox.id }, [409, 'before_work', texts.errors.beforeWork]);
+    await refused({ id: common40.id, before: null }, [409, 'order_at_work', texts.errors.atWork]);
+    await refused({ id: rare20.id, before: common40.id }, [409, 'before_work', texts.errors.beforeWork]);
     const view = await character();
-    assert.deepEqual([ids(view), view.crafting.parts.find((part) => part.id === 'scraps').count], [[fox.id, boar.id], 60]);
+    assert.deepEqual([ids(view), view.crafting.parts.find((part) => part.id === 'scraps').count], [[common40.id, rare20.id], 60]);
   });
 
   test('a move read before another change was saved is refused and changes nothing; asked again, it goes through', async () => {
     await stock(three);
-    const [wolf, fox, boar] = (await craft(Object.keys(three))).data.character.crafting.queue;
+    const [common60, common40, rare20] = (await craftThree()).data.character.crafting.queue;
     const was = await stored();
     const database = await db();
     const { id } = await first('SELECT id FROM characters WHERE name = ?', NAME);
     await betweenReadAndWrite(database, id, `UPDATE characters SET version = version + 1 WHERE id = ${id};`);
-    await refused({ id: boar.id, before: fox.id }, [409, 'character_changed', 'Postać zmieniła się w międzyczasie. Spróbuj jeszcze raz.']);
+    await refused({ id: rare20.id, before: common40.id }, [409, 'character_changed', 'Postać zmieniła się w międzyczasie. Spróbuj jeszcze raz.']);
     assert.deepEqual(await stored(), was);
     await database.prepare('DROP TRIGGER IF EXISTS meanwhile').run();
-    const again = await move({ id: boar.id, before: fox.id });
+    const again = await move({ id: rare20.id, before: common40.id });
     assert.equal(again.status, 200, JSON.stringify(again.data).slice(0, 300));
-    assert.deepEqual(ids(again.data.character), [wolf.id, boar.id, fox.id]);
+    assert.deepEqual(ids(again.data.character), [common60.id, rare20.id, common40.id]);
   });
 
   test('a full queue stays full: a move takes no place and gives none', async () => {
-    // As many stacks as the queue takes (30 since 24.11.2026), of the
-    // rarities a table at level 1 takes, and one more.
+    // As many orders as the queue takes (30 since 24.11.2026), of single
+    // common pieces (since #295 one stack for each rarity), and a rare one
+    // more.
     const limit = content.balance.crafting.queueLimit;
-    const keys = content.materials
-      .filter((material) => ['common', 'rare'].includes(material.rarity))
-      .slice(0, limit + 1)
-      .map((material) => `${material.id}:${material.rarity}`);
-    await stock(Object.fromEntries(keys.map((key) => [key, 1])));
-    const full = (await craft(keys.slice(0, limit))).data.character.crafting;
+    await stock({ 'material:common': limit, 'material:rare': 1 });
+    for (let i = 0; i < limit - 1; i++) await craftOne('material:common', 1);
+    const full = (await craftOne('material:common', 1)).data.character.crafting;
     assert.deepEqual([full.queue.length, full.limit], [limit, limit]);
     const moved = await move({ id: full.queue.at(-1).id, before: full.queue[1].id });
     assert.equal(moved.status, 200, JSON.stringify(moved.data).slice(0, 300));
     assert.deepEqual(ids(moved.data.character), [full.queue[0], full.queue.at(-1), ...full.queue.slice(1, -1)].map((order) => order.id));
-    const more = await craft([keys.at(-1)]);
+    const more = await craft(['material:rare']);
     assert.deepEqual([more.status, more.data.error?.code], [409, 'queue_full']);
   });
 });

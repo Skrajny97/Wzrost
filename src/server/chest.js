@@ -59,10 +59,9 @@ const listOf = (kind) =>
 
 // A good as the chest shows it, or null for one the data does not know: its
 // name in the request's language, as the character's own lists name it (a
-// material as "Rzadka skóra wilka"), a material's species for its picture
-// and its rarity for its group on the screen (9.12.2026), and its place
-// among its kind (the data's order; materials by rarity and name, as the
-// Stół rozbiórki lists them). A card ("Karta: Licho") with its face
+// material as "Materiał rzadki", #295), a material's rarity for its picture,
+// and its place among its kind (the data's order; materials by rarity, as
+// the Stół rozbiórki lists them). A card ("Karta: Licho") with its face
 // (chest-cards.js).
 function goodView(kind, id) {
   if (isCardGood(kind)) return cardGoodView(kind, id);

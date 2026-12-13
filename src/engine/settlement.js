@@ -209,8 +209,9 @@ export const craftSellPrice = (level, content) => sellPrice({ level, rarity: 'co
 
 // An order for any creatures' materials of a rarity, keyed "any:rare" (the
 // author: "Powinno być prędzej oddaj 32 materiały pospolite/ileś
-// rzadkich/unikalnych"): any material of that rarity counts but an elite's
-// or a champion's trophy.
+// rzadkich/unikalnych"): since #295 the universal material of that rarity
+// (up to it any creature's material of that rarity but an elite's or a
+// champion's trophy).
 const ANY = 'any';
 /**
  * @param {string} rarityId
@@ -225,9 +226,9 @@ export const isAnyMaterial = ({ kind, key }) => kind === 'material' && parseStac
 // (question 89 A): the herbs its Zielarstwo knows, the potions its Alchemia
 // knows (of the herbalist's rare recipes those she has taught it, by its
 // Osada: `settlement`, its relations and reputation), any materials of each
-// rarity of the creatures it has met (no elite's or champion's trophy, and
-// only the rarities anyMaterial names), the camp's resources and the parts
-// up to the board's partRarity.
+// species rarity of the ordinary creatures it has met (only the rarities
+// anyMaterial names), the camp's resources and the parts up to the board's
+// partRarity.
 /**
  * @param {Character} character
  * @param {Content} content
@@ -581,27 +582,20 @@ export function goodStock({ kind, key, level = 0 }, stocks, content) {
   return store?.[key] ?? 0;
 }
 
-// The stacks an order for any materials of a rarity takes from, in the
-// order it takes them: the biggest first, so the character keeps a bit of
-// each, and the materials of the Zaklinaczka's elements last, so they stay
-// for her while anything else will do. No trophy counts.
+// The stacks an order for any materials of a rarity takes from: since #295
+// the one stack of the universal material in that rarity. Up to it they
+// were the ordinary creatures' materials of the rarity, the biggest first
+// and the Zaklinaczka's elements' last, without the elites' and champions'
+// trophies.
 /**
  * @param {string} key
  * @param {Record<string, number>} materials
  * @param {Content} content
+ * @returns {[string, number][]}
  */
 export function anyMaterialStacks(key, materials, content) {
   const { rarityId } = parseStack(key);
-  const kept = new Set(content.settlement.imbue?.elements.map((/** @type {Record<string, any>} */ one) => one.material) ?? []);
-  const counts = (/** @type {string} */ stack) => {
-    if (!knownStack(stack, content) || parseStack(stack).rarityId !== rarityId) return false;
-    const monster = content.monstersById[content.materialsById[parseStack(stack).materialId].monster];
-    return Boolean(monster) && !monster.elite && !monster.champion;
-  };
-  const last = (/** @type {string} */ stack) => (kept.has(parseStack(stack).materialId) ? 1 : 0);
-  return Object.entries(materials)
-    .filter(([stack, count]) => count > 0 && counts(stack))
-    .sort(([a, x], [b, y]) => last(a) - last(b) || y - x || (a < b ? -1 : 1));
+  return Object.entries(materials).filter(([stack, count]) => count > 0 && knownStack(stack, content) && parseStack(stack).rarityId === rarityId);
 }
 
 // The stacks a delivered order of materials takes, by key: its own, or for
@@ -1238,53 +1232,37 @@ export function imbueEffect(item, element, content) {
 }
 
 // What the zaklęcie costs: goldPerLevel gold for each level of the item
-// times its rarity's sale multiplier, and materialCount pieces of the
-// element's material, in that material's own rarity (`stack`); or, paid
-// with parts (`pay`: the id of a part of imbue.parts; 17.11.2026, the
-// author: „niech da się je jakkolwiek sensownie zdobyć”, „dużych ilości
-// części, na przykład legendarnych albo chociaż epickich”), that many
-// parts (`part`, `count`) in place of the material, for the same gold.
+// times its rarity's sale multiplier, and partCount parts of the item's
+// rarity, whatever the element (#308; the author, 13.12.2026: „Musisz
+// edytować jej wymagania na części może tylko danej rzadkości”; up to
+// 0.7.36 the element's material, since #295 the universal material in the
+// element's rarity, or 20 Okruchy kryształu or 2 Bursztyny in its place).
 /**
  * @param {Item} item
- * @param {string} element
  * @param {Content} content
- * @param {string} [pay] 'material', or the id of a part of imbue.parts
  */
-export function imbueCost(item, element, content, pay = 'material') {
-  const { goldPerLevel, materialCount, elements, parts = [] } = content.settlement.imbue;
+export function imbueCost(item, content) {
+  const { goldPerLevel, partCount } = content.settlement.imbue;
   const gold = Math.round(goldPerLevel * item.level * content.raritiesById[item.rarity].sell);
-  const byParts = parts.find((/** @type {Record<string, any>} */ one) => one.part === pay);
-  if (byParts) return { gold, pay: byParts.part, part: byParts.part, stack: null, count: byParts.count };
-  const material = content.materialsById[elements.find((/** @type {Record<string, any>} */ one) => one.element === element)?.material];
-  return {
-    gold,
-    pay: 'material',
-    part: null,
-    stack: material ? stackKey(material.id, material.rarity) : null,
-    count: materialCount,
-  };
+  return { gold, part: /** @type {string} */ (content.partsByRarity[item.rarity].id), count: partCount };
 }
 
-// Why the item cannot take the element now, or null; `pay` as imbueCost's.
+// Why the item cannot take the element now, or null.
 /**
  * @param {Item} item
  * @param {string} element
- * @param {{ gold: number, materials: Record<string, number>, parts?: Record<string, number> }} options2
+ * @param {{ gold: number, parts?: Record<string, number> }} options2
  * @param {Content} content
- * @param {string} [pay]
  */
-export function imbueBlock(item, element, { gold, materials, parts = {} }, content, pay = 'material') {
-  const { slots, elements, parts: payable = [] } = content.settlement.imbue;
+export function imbueBlock(item, element, { gold, parts = {} }, content) {
+  const { slots, elements } = content.settlement.imbue;
   if (!slots.includes(item.slot)) return { code: 'wrong_slot', message: 'Żywioł da się zakląć tylko w broń i w pancerz.' };
   if (!elements.some((/** @type {Record<string, any>} */ one) => one.element === element)) return { code: 'invalid_element', message: 'Wybierz żywioł.' };
-  if (pay !== 'material' && !payable.some((/** @type {Record<string, any>} */ one) => one.part === pay)) return { code: 'invalid_payment', message: 'Wybierz, czym płacisz.' };
   if (item.imbue?.element === element) return { code: 'same_element', message: 'Ten przedmiot ma już ten żywioł.' };
   // A body armour's zaklęcie gives the same whatever the element (#193).
   if (item.imbue && item.slot !== 'weapon') return { code: 'same_effect', message: 'Ten pancerz ma już odporność na magię z zaklęcia.' };
-  const cost = imbueCost(item, element, content, pay);
+  const cost = imbueCost(item, content);
   if (gold < cost.gold) return { code: 'not_enough_gold', message: 'Brakuje złota na zaklęcie.' };
-  if (cost.part) {
-    if ((parts[cost.part] ?? 0) < cost.count) return { code: 'not_enough_parts', message: `Brakuje części: ${content.partsById[cost.part].name} (potrzeba ${cost.count}).` };
-  } else if ((materials[/** @type {string} */ (cost.stack)] ?? 0) < cost.count) return { code: 'not_enough_materials', message: 'Brakuje materiału żywiołu.' };
+  if ((parts[cost.part] ?? 0) < cost.count) return { code: 'not_enough_parts', message: `Brakuje części: ${content.partsById[cost.part].name} (potrzeba ${cost.count}).` };
   return null;
 }

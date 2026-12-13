@@ -25,7 +25,7 @@
 // translation (translate.js). A guild's leader and its deputies pin one
 // message of its channel over the Gildia tab (pinChat).
 
-import { isUnlocked, itemView, knownStack, materialView, questPeriod } from '../engine/index.js';
+import { canonicalCounts, canonicalStack, isUnlocked, itemView, knownStack, materialView, questPeriod } from '../engine/index.js';
 import { isAuthor } from './author.js';
 import { chatChannels, content } from './content.js';
 import { friendNews } from './community.js';
@@ -368,9 +368,12 @@ const STACK_COLUMNS = { material: 'materials', mineral: 'minerals', herb: 'herbs
 function stackView({ kind, id, count }) {
   const game = content();
   if (kind === 'material') {
-    if (!knownStack(id, game)) return null;
-    const { materialId, label, rarity, rarityName, color } = materialView(id, count, game);
-    return { kind, id, count, materialId, name: label.charAt(0).toUpperCase() + label.slice(1), rarity, rarityName, color, description: game.materialsById[materialId].description ?? '' };
+    // A message from before #295 names a creature's own material
+    // ("wolf-pelt:rare"): shown as the universal material of its rarity.
+    const key = canonicalStack(id, game);
+    if (!knownStack(key, game)) return null;
+    const { materialId, label, rarity, rarityName, color } = materialView(key, count, game);
+    return { kind, id: key, count, materialId, name: label.charAt(0).toUpperCase() + label.slice(1), rarity, rarityName, color, description: game.materialsById[materialId].description ?? '' };
   }
   const table = { mineral: game.mineralsById, herb: game.herbsById, potion: game.potionsById, resource: game.resourcesById }[kind];
   const entry = table && Object.hasOwn(table, id) ? table[id] : null;
@@ -396,14 +399,17 @@ async function offeredStacks(db, channel, characterId, asked) {
   const shaped =
     Array.isArray(asked) &&
     asked.every((one) => one && typeof one === 'object' && Object.hasOwn(STACK_COLUMNS, one.kind) && typeof one.id === 'string' && Number.isInteger(one.count) && one.count > 0);
-  if (!shaped || new Set(asked.map((one) => `${one.kind} ${one.id}`)).size !== asked.length) throw new ApiError(400, 'bad_stacks', 'Nie ma takich materiałów.');
-  if (asked.length > most) throw new ApiError(400, 'too_many_stacks', `Jedna wiadomość pokaże najwyżej ${most} rodzajów materiałów.`);
+  // A page from before #295 names a creature's own material: taken as the
+  // universal material of its rarity, as the row keeps it (canonicalCounts).
+  const stacks = shaped ? asked.map(({ kind, id, count }) => ({ kind, id: kind === 'material' ? canonicalStack(id, content()) : id, count })) : [];
+  if (!shaped || new Set(stacks.map((one) => `${one.kind} ${one.id}`)).size !== stacks.length) throw new ApiError(400, 'bad_stacks', 'Nie ma takich materiałów.');
+  if (stacks.length > most) throw new ApiError(400, 'too_many_stacks', `Jedna wiadomość pokaże najwyżej ${most} rodzajów materiałów.`);
   const row = await db.prepare('SELECT herbs, potions, materials, minerals, resources FROM characters WHERE id = ?').bind(characterId).first();
-  const stacks = asked.map(({ kind, id, count }) => ({ kind, id, count }));
   for (const stack of stacks) {
     const view = stackView(stack);
     if (!view) throw new ApiError(400, 'bad_stacks', 'Nie ma takich materiałów.');
-    const have = JSON.parse(row?.[STACK_COLUMNS[stack.kind]] ?? '{}');
+    const kept = JSON.parse(row?.[STACK_COLUMNS[stack.kind]] ?? '{}');
+    const have = stack.kind === 'material' ? canonicalCounts(kept, content()) : kept;
     if (!Object.hasOwn(have, stack.id) || have[stack.id] < stack.count) throw new ApiError(409, 'not_enough', `Nie masz tylu sztuk: ${view.name}.`);
   }
   return stacks;

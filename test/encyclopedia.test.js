@@ -1,31 +1,26 @@
 // The Encyklopedia: what a character holds written down, its tabs, tiers
-// and sets, the chests of sets and counts, the trophies of materials and
-// their blows in fights, and through the API the record kept with every
-// request, the chests opened once and the trophies taken on explorations.
+// and sets, the chests of sets and counts, the universal material's entries
+// (#295; up to it the creatures' materials, with trophies, which 1758 A took
+// out), and through the API the record kept with every request, the chests
+// opened once and an exploration that takes no trophy of them along.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import {
-  createRng,
   encyclopediaChest,
   encyclopediaView,
   heldDiscoveries,
   itemSets,
   mergeDiscoveries,
-  monsterCombatant,
   patternWay,
-  playerCombatant,
   readyChests,
-  simulateFight,
-  trophyBonuses,
-  trophyGrades,
 } from '../src/engine/index.js';
-import { content, newCharacter } from './helpers/content.js';
+import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 describe('the Encyklopedia in the engine', () => {
-  test('what a character holds becomes keys: each base with its best rarity, potions, herbs, grades of materials and parts', () => {
+  test('what a character holds becomes keys: each base with its best rarity, potions, herbs, the rarities of the universal material and parts', () => {
     const held = heldDiscoveries(
       {
         items: [
@@ -35,12 +30,13 @@ describe('the Encyklopedia in the engine', () => {
         ],
         potions: { 'lesser-healing': 2, 'no-such-potion': 1, mana: 0 },
         herbs: { comfrey: 5 },
-        materials: { 'wolf-pelt:rare': 3, 'constructor:common': 1, 'fox-pelt:common': 0 },
+        // A creature's own material from before #295 counts no more.
+        materials: { 'material:rare': 3, 'constructor:common': 1, 'material:common': 0, 'wolf-pelt:epic': 2 },
         parts: { scraps: 4 },
       },
       content,
     );
-    assert.deepEqual(held, { 'item:sword': 4, 'potion:lesser-healing': 1, 'herb:comfrey': 1, 'material:wolf-pelt:rare': 1, 'part:scraps': 1 });
+    assert.deepEqual(held, { 'item:sword': 4, 'potion:lesser-healing': 1, 'herb:comfrey': 1, 'material:material:rare': 1, 'part:scraps': 1 });
     assert.equal(mergeDiscoveries(held, { 'item:sword': 2, 'herb:comfrey': 1 }), null);
     assert.deepEqual(mergeDiscoveries({ 'item:sword': 2, 'herb:comfrey': 1 }, held), held);
   });
@@ -84,7 +80,7 @@ describe('the Encyklopedia in the engine', () => {
 
   // The author's 570 A and 665: Tier VI from class level 100, as Tier V came
   // from 75 (DECISIONS.md, "Tier V w grze").
-  test('Tier VI: its items from class level 100 with a set for every class and the accessories, its chest, and the materials of creatures above level 125', () => {
+  test('Tier VI: its items from class level 100 with a set for every class and the accessories, and its chest', () => {
     const levels = { level: 130, classLevel: 100, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const sixth = view.items.tiers.find((tier) => tier.name === 'Tier VI');
@@ -119,21 +115,11 @@ describe('the Encyklopedia in the engine', () => {
       'Warsztat: wzór od 100. poziomu Rzemiosła.',
     ]);
     assert.ok(sixth.entries.find((entry) => entry.id === 'cameo').sources.includes('Szlifiernia: wzór od 100. poziomu Jubilerstwa.'));
-    // Materials by the highest level of their creature: up to 125 in Tier V,
-    // 126–150 in Tier VI (Sosnowe Wydmy, and the creatures of Rokitowe
-    // Bezdno that come a level or two above its 125); Tier VII takes those
-    // above 150.
-    assert.deepEqual(view.materials.tiers.filter((tier) => ['Tier V', 'Tier VI'].includes(tier.name)).map((tier) => [tier.name, tier.range, tier.current]), [
-      ['Tier V', 'poziomy 101–125', false],
-      ['Tier VI', 'poziomy 126–150', true],
-    ]);
-    const tierOf = (materialId) => view.materials.tiers.find((tier) => tier.entries.some((entry) => entry.id === materialId)).name;
-    assert.deepEqual(['glassy-sand', 'latawiec-membrane', 'cyrograf', 'bog-lantern-eye', 'veles-scale'].map(tierOf), ['Tier VI', 'Tier VI', 'Tier VI', 'Tier V', 'Tier V']);
   });
 
   // The author's 814: Tier VII from class level 125, as Tier VI came from
   // 100 (DECISIONS.md, "Tier VII przedmiotów").
-  test('Tier VII: its items from class level 125 with a set for every class and the accessories, its chest, and the materials of creatures above level 150', () => {
+  test('Tier VII: its items from class level 125 with a set for every class and the accessories, and its chest', () => {
     const levels = { level: 160, classLevel: 125, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const seventh = view.items.tiers.find((tier) => tier.name === 'Tier VII');
@@ -174,25 +160,11 @@ describe('the Encyklopedia in the engine', () => {
     const baselard = seventh.entries.find((entry) => entry.id === 'baselard').sources;
     assert.ok(baselard.includes('Dla klasy: Cień.') && baselard.includes('Nie dla: Nekromanta, Licz, Król Nawii, Cesarz Nawii.'), JSON.stringify(baselard));
     assert.ok(seventh.entries.find((entry) => entry.id === 'archmage-staff').sources.includes('Dla klas: Mag, Nekromanta, Licz, Król Nawii, Cesarz Nawii.'));
-    // Materials of creatures of levels 151–175 in Tier VII: Głucha Knieja's
-    // and those of Sosnowe Wydmy that come a level or two above its 150 (the
-    // Południca, the Raróg and Pogorzelisko's). Ostępy Nowiu's go on to Tier
-    // VIII (949), and its Księżycożerca's, a champion above level 200, to
-    // Tier IX (1018).
-    assert.deepEqual(view.materials.tiers.filter((tier) => ['Tier VI', 'Tier VII'].includes(tier.name)).map((tier) => [tier.name, tier.range, tier.current]), [
-      ['Tier VI', 'poziomy 126–150', false],
-      ['Tier VII', 'poziomy 151–175', true],
-    ]);
-    const tierOf = (materialId) => view.materials.tiers.find((tier) => tier.entries.some((entry) => entry.id === materialId)).name;
-    assert.deepEqual(
-      ['black-needle', 'hunting-horn', 'moon-bite', 'noon-sickle', 'rarog-feather', 'ruin-ash', 'latawiec-membrane', 'glassy-sand'].map(tierOf),
-      ['Tier VII', 'Tier VIII', 'Tier IX', 'Tier VII', 'Tier VII', 'Tier VII', 'Tier VI', 'Tier VI'],
-    );
   });
 
   // The author's 949: Tier VIII from class level 150, as Tier VII came from
   // 125 (DECISIONS.md, "Tier VIII przedmiotów").
-  test('Tier VIII: its items from class level 150 with a set for every class and the accessories, its chest, and the materials of creatures above level 175', () => {
+  test('Tier VIII: its items from class level 150 with a set for every class and the accessories, and its chest', () => {
     const levels = { level: 180, classLevel: 150, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const eighth = view.items.tiers.find((tier) => tier.name === 'Tier VIII');
@@ -228,19 +200,11 @@ describe('the Encyklopedia in the engine', () => {
       'Warsztat: wzór od 150. poziomu Rzemiosła.',
     ]);
     assert.ok(eighth.entries.find((entry) => entry.id === 'ryngraf').sources.includes('Szlifiernia: wzór od 150. poziomu Jubilerstwa.'));
-    // Materials of creatures of levels 176–200 in Tier VIII: Ostępy Nowiu's;
-    // those above 200 in Tier IX since it came (1018).
-    assert.deepEqual(view.materials.tiers.filter((tier) => ['Tier VII', 'Tier VIII'].includes(tier.name)).map((tier) => [tier.name, tier.range, tier.current]), [
-      ['Tier VII', 'poziomy 151–175', false],
-      ['Tier VIII', 'poziomy 176–200', true],
-    ]);
-    const tierOf = (materialId) => view.materials.tiers.find((tier) => tier.entries.some((entry) => entry.id === materialId)).name;
-    assert.deepEqual(['hunting-horn', 'moon-bite', 'plague-kerchief', 'black-needle'].map(tierOf), ['Tier VIII', 'Tier IX', 'Tier IX', 'Tier VII']);
   });
 
   // The author's 1018: Tier IX from class level 175, as Tier VIII came from
   // 150, for Łysogóry (201–275).
-  test('Tier IX: its items from class level 175 with a set for every class and the accessories, its chest, and the materials of creatures above level 200', () => {
+  test('Tier IX: its items from class level 175 with a set for every class and the accessories, and its chest', () => {
     const levels = { level: 210, classLevel: 175, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const ninth = view.items.tiers.find((tier) => tier.name === 'Tier IX');
@@ -269,15 +233,13 @@ describe('the Encyklopedia in the engine', () => {
       'Warsztat: wzór od 175. poziomu Rzemiosła.',
     ]);
     assert.ok(ninth.entries.find((entry) => entry.id === 'jurata-necklace').sources.includes('Szlifiernia: wzór od 175. poziomu Jubilerstwa.'));
-    const ninthMaterials = view.materials.tiers.find((tier) => tier.name === 'Tier IX');
-    assert.deepEqual([ninthMaterials.range, ninthMaterials.current], ['poziomy 201–275', true]);
   });
 
   // The author's 1086: Tier X from class level 200, as Tier IX came from
   // 175. Until the lands from level 276 came it only dropped (1086.0 A);
   // with Nawia's lands (276–350) the Warsztat and the Szlifiernia show its
   // patterns from the 200th level of their professions.
-  test('Tier X: its items from class level 200 with a set for every class and the accessories, its chest, its patterns, and the materials of Nawia\'s creatures', () => {
+  test('Tier X: its items from class level 200 with a set for every class and the accessories, its chest and its patterns', () => {
     const levels = { level: 230, classLevel: 200, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const tenth = view.items.tiers.find((tier) => tier.name === 'Tier X');
@@ -305,11 +267,6 @@ describe('the Encyklopedia in the engine', () => {
       'Warsztat: wzór od 200. poziomu Rzemiosła.',
     ]);
     assert.ok(tenth.entries.find((entry) => entry.id === 'rzepicha-necklace').sources.includes('Szlifiernia: wzór od 200. poziomu Jubilerstwa.'));
-    // The materials of creatures above level 275: Nawia's, and the Łysogóry's
-    // champions above it, as Tier IX took those of Ostępy Nowiu above 200;
-    // those above 350 in Tier XI since it came.
-    const tenthMaterials = view.materials.tiers.find((tier) => tier.name === 'Tier X');
-    assert.deepEqual([tenthMaterials.name, tenthMaterials.range, tenthMaterials.current], ['Tier X', 'poziomy 276–350', false]);
   });
 
   // Tiers XI and XII (DECISIONS.md, „Tiery XI i XII przedmiotów”): the Tiers up
@@ -317,7 +274,7 @@ describe('the Encyklopedia in the engine', () => {
   // Tier IX for Łysogóry and Tier X for Nawia; from class levels 225 and 250.
   // Until their lands come they only drop, as Tier X did before Nawia's
   // (1086.0 A): no pattern of the Warsztat or the Szlifiernia.
-  test('Tiers XI and XII: their items from class levels 225 and 250 with a set for every class and the accessories, their chests, their patterns at the professions\' last level since the World Tree\'s lands (1246 A), and the materials of the creatures above levels 350 and 425', () => {
+  test('Tiers XI and XII: their items from class levels 225 and 250 with a set for every class and the accessories, their chests and their patterns at the professions\' last level since the World Tree\'s lands (1246 A)', () => {
     const levels = { level: 360, classLevel: 250, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const [eleventh, twelfth] = ['Tier XI', 'Tier XII'].map((name) => view.items.tiers.find((tier) => tier.name === name));
@@ -368,30 +325,15 @@ describe('the Encyklopedia in the engine', () => {
       'Szlifiernia: wzór od 200. poziomu Jubilerstwa.',
     ]);
     assert.ok([...eleventh.entries, ...twelfth.entries].every((entry) => entry.craft && entry.sources.some((line) => /^(Warsztat|Szlifiernia): wzór od 200\. poziomu /.test(line))));
-    // The materials of creatures above level 350 in Tier XI: the creatures,
-    // elite and champion of Nawia's last place, as Tier X took the Łysogóry's
-    // above 275, and the World Tree's; above 425 in Tier XII: the creatures of
-    // the World Tree's last place, Najwyższa Gałąź, its elite and champion,
-    // and Prawia's up to level 500.
-    const [eleventhMaterials, twelfthMaterials] = view.materials.tiers.slice(-3, -1);
-    assert.deepEqual([eleventhMaterials.name, eleventhMaterials.range, eleventhMaterials.current], ['Tier XI', 'poziomy 351–425', true]);
-    assert.ok(['koschei-needle', 'horseshoe-crab-shell', 'heartwood-resin', 'halo-ring'].every((id) => eleventhMaterials.entries.some((entry) => entry.id === id)));
-    assert.ok(eleventhMaterials.entries.every((entry) => entry.id !== 'hut-claw'));
-    assert.deepEqual([twelfthMaterials.name, twelfthMaterials.range, twelfthMaterials.current], ['Tier XII', 'poziomy 426–500', false]);
-    assert.deepEqual(twelfthMaterials.entries.slice(0, 5).map((entry) => entry.id), ['shield-bug-plate', 'ladybird-elytron', 'comet-shard', 'lightning-spark', 'golden-mask-shard']);
-    assert.equal(twelfthMaterials.entries.length, 51);
-    assert.ok(['polkan-pennant', 'golden-mane-flame', 'omen-horn', 'living-gold-nugget'].every((id) => twelfthMaterials.entries.some((entry) => entry.id === id)));
   });
 
   // Tier XIII (DECISIONS.md, „Tier XIII przedmiotów”): from class level 500
   // (the author, 3.12.2026). Since Prawia's lands (426–500) it drops from
   // their last place, Perunowy Szczyt, and the Warsztat and the Szlifiernia
   // make its patterns at the professions' last level, as the Tiers XI and XII
-  // since the World Tree's lands (1246 A). The materials, potions and herbs
-  // keep their tiers by level: among the materials Tier XIII holds the
-  // creatures above level 500, those of Perunowy Szczyt, its elite and its
-  // champion, as Tier XII took the World Tree's last place above 425.
-  test('Tier XIII: its items from class level 500 with a set for every class and the accessories and its chest; it drops from Perunowy Szczyt, the Warsztat and the Szlifiernia make it, and the materials of the creatures above level 500', () => {
+  // since the World Tree's lands (1246 A). The potions and herbs keep their
+  // tiers by level (the materials have none since #295).
+  test('Tier XIII: its items from class level 500 with a set for every class and the accessories and its chest; it drops from Perunowy Szczyt, and the Warsztat and the Szlifiernia make it', () => {
     const levels = { level: 500, classLevel: 500, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const [twelfth, thirteenth] = view.items.tiers.slice(-2);
@@ -430,9 +372,6 @@ describe('the Encyklopedia in the engine', () => {
     assert.ok(thirteenth.entries.every((entry) => entry.craft && entry.sources.some((line) => /^(Warsztat|Szlifiernia): wzór od 200\. poziomu /.test(line))));
     // Tier XII still drops from its place: Zaklęty Dwór (246–250).
     assert.equal(twelfth.entries.find((entry) => entry.id === 'arkona-sword').sources[0], 'Wyprawy: wypada od regionu Zaklęty Dwór (poz. 246–250).');
-    const thirteenthMaterials = view.materials.tiers.at(-1);
-    assert.deepEqual([thirteenthMaterials.name, thirteenthMaterials.range, thirteenthMaterials.current], ['Tier XIII', 'poziomy 501–575', false]);
-    assert.deepEqual(thirteenthMaterials.entries.map((entry) => entry.id), ['banner-scrap', 'seven-sword-belt', 'vila-hair', 'svyatogor-link', 'triglav-blindfold']);
     for (const tab of [view.potions, view.herbs, view.minerals]) assert.ok(tab.tiers.every((tier) => tier.name !== 'Tier XIII'));
   });
 
@@ -450,39 +389,39 @@ describe('the Encyklopedia in the engine', () => {
     assert.equal(readyChests({ ...discovered, ...parts }, ['parts:3'], content), 1);
   });
 
-  test('a trophy asks for a material in its species\' grade and the two above, and gives blows against its creature 5% more', () => {
-    assert.deepEqual(trophyGrades('wolf-pelt', content), ['common', 'rare', 'unique']);
-    const divine = content.materials.find((material) => material.rarity === 'divine');
-    assert.deepEqual(trophyGrades(divine.id, content), ['divine']);
-    const two = { 'material:wolf-pelt:common': 1, 'material:wolf-pelt:rare': 1 };
-    assert.deepEqual(trophyBonuses(two, content), {});
-    const all = { ...two, 'material:wolf-pelt:unique': 1 };
-    assert.deepEqual(trophyBonuses(all, content), { wolf: 0.05 });
-    assert.deepEqual(trophyBonuses(all, content, ['fox']), {});
+  // Since #295 one universal material in each rarity: seven entries with no
+  // tiers, as the parts, and no trophies (1758 A).
+  test('the materials: one entry for each rarity of the universal material, where it comes from and from which standing the tanner sells it, and chests at 3, 5 and 7', () => {
+    const view = encyclopediaView({ discovered: { 'material:material:rare': 1, 'material:wolf-pelt:epic': 1 }, claimed: [] }, content);
+    assert.deepEqual(
+      view.materials.entries.map((entry) => [entry.id, entry.found]),
+      content.rarities.map((rarity) => [`material:${rarity.id}`, rarity.id === 'rare']),
+    );
+    assert.deepEqual([view.materials.found, view.materials.all, view.materials.tiers, view.materials.trophies], [1, 7, undefined, undefined]);
+    const [common, rare] = view.materials.entries;
+    const source = 'Zostawiają go pokonane stwory: im rzadszy stwór i wyższy jego poziom, tym rzadszy materiał.';
+    assert.deepEqual([rare.name, rare.rarity, rare.sources], ['Materiał rzadki', 'rare', [source, 'Garbarnia w Osadzie: Wszebor sprzedaje go od stopnia Znajomy w relacji z nim.']]);
+    assert.deepEqual([common.name, common.description, common.sources[1]], ['???', null, 'Garbarnia w Osadzie: Wszebor sprzedaje go od stopnia Obcy w relacji z nim.']);
+    // A rarity the tanner never sells: where it comes from only.
+    assert.deepEqual(view.materials.entries.at(-1).sources, [source]);
+    assert.deepEqual(
+      view.materials.chests.map((chest) => [chest.id, chest.need, chest.have]),
+      [
+        ['materials:3', 3, 1],
+        ['materials:5', 5, 1],
+        ['materials:7', 7, 1],
+      ],
+    );
+    assert.equal(content.encyclopedia.trophy, undefined);
   });
 
-  test('a blow against the creature of a trophy hits harder', () => {
-    const area = content.areasById['windfalls-edge'];
-    const first = (trophies) => {
-      const ally = { ...playerCombatant({ character: newCharacter('warrior', { level: 5 }), equipped: [], hp: 500, name: 'Mira', area }, content), ...(trophies && { trophies }) };
-      const enemy = monsterCombatant({ monsterId: 'wolf', level: 3, id: 'e0' }, content);
-      const fight = simulateFight({ allies: [ally], enemies: [enemy], rng: createRng('trofeum'), content, record: true });
-      return fight.events.find((event) => (event.kind === 'hit' || event.kind === 'crit') && event.actor === ally.id);
-    };
-    const plain = first(null);
-    const stronger = first({ wolf: 1 });
-    assert.ok(plain && stronger, 'the warrior strikes');
-    assert.ok(Math.abs(stronger.damage - 2 * plain.damage) <= 1, `${plain.damage} → ${stronger.damage}`);
-  });
-
-  test('the tier a character is in is marked on each tab: items by class level, potions and herbs by profession level, materials by level', () => {
+  test('the tier a character is in is marked on each tab: items by class level, potions and herbs by profession level (the materials have no tiers since #295)', () => {
     const levels = { level: 30, classLevel: 10, professions: { alchemy: { level: 60, xp: 0 }, herbalism: { level: 30, xp: 0 } } };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const currentOf = (tiers) => tiers.filter((tier) => tier.current).map((tier) => tier.index);
     assert.deepEqual(currentOf(view.items.tiers), [1]);
     assert.deepEqual(currentOf(view.potions.tiers), [2]);
     assert.deepEqual(currentOf(view.herbs.tiers), [1]);
-    assert.deepEqual(currentOf(view.materials.tiers), [1]);
     assert.deepEqual(currentOf(encyclopediaView({ discovered: {}, claimed: [], met: [], levels: { level: 1, classLevel: 1, professions: {} } }, content).potions.tiers), [0]);
     assert.deepEqual(currentOf(encyclopediaView({ discovered: {}, claimed: [], met: [] }, content).items.tiers), []);
     // A profession past the 100th (825) is in its own tier, now that the herbs and potions of the mastery (952) fill
@@ -497,8 +436,8 @@ describe('the Encyklopedia in the engine', () => {
     assert.deepEqual(currentOf(late.items.tiers), [6]);
   });
 
-  test('the tabs show what is got by name, the rest as "???" with where to get it, a creature unmet as "???" too', () => {
-    const view = encyclopediaView({ discovered: { 'item:sword': 3, 'material:wolf-pelt:common': 1 }, claimed: [], met: [] }, content);
+  test('the tabs show what is got by name, the rest as "???" with where to get it', () => {
+    const view = encyclopediaView({ discovered: { 'item:sword': 3, 'material:material:common': 1 }, claimed: [], met: [] }, content);
     assert.deepEqual([view.items.found, view.items.all], [1, content.bases.length]);
     const sword = view.items.tiers[0].entries.find((entry) => entry.id === 'sword');
     assert.equal(sword.name, 'Miecz');
@@ -506,10 +445,7 @@ describe('the Encyklopedia in the engine', () => {
     const broadsword = view.items.tiers[1].entries.find((entry) => entry.id === 'broadsword');
     assert.equal(broadsword.name, '???');
     assert.ok(broadsword.sources[0].startsWith('Wyprawy: wypada od regionu'));
-    const pelt = view.materials.tiers[0].entries.find((entry) => entry.id === 'wolf-pelt');
-    assert.equal(pelt.name, 'Skóra wilka');
-    assert.match(pelt.sources[0], /^Zostawia: \?\?\? \(/);
-    assert.match(encyclopediaView({ discovered: {}, claimed: [], met: ['wolf'] }, content).materials.tiers[0].entries.find((entry) => entry.id === 'wolf-pelt').sources[0], /^Zostawia: Wilk/);
+    assert.equal(view.materials.entries[0].name, 'Materiał pospolity');
     const potion = view.potions.tiers[0].entries[0];
     assert.deepEqual([potion.name, potion.description, potion.sources.length], ['???', null, 1]);
   });
@@ -571,13 +507,13 @@ describe('the Encyklopedia through the API', () => {
   const record = async () => JSON.parse((await (await db()).prepare('SELECT discovered FROM characters').first()).discovered);
 
   test('what the character holds is written down with any request and stays when it is gone', async () => {
-    await set(`potions = '{"lesser-healing":2}', herbs = '{"comfrey":3}', materials = '{"wolf-pelt:common":2}', parts = '{"scraps":1}'`);
+    await set(`potions = '{"lesser-healing":2}', herbs = '{"comfrey":3}', materials = '{"material:common":2}', parts = '{"scraps":1}'`);
     await (await db())
       .prepare("INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters")
       .bind(JSON.stringify({ base: 'axe', slot: 'weapon', level: 3, rarity: 'rare', affixes: [], damage: { min: 3, max: 5 } }))
       .run();
     await call('GET', '/api/character', { cookie });
-    assert.deepEqual(await record(), { 'item:axe': 2, 'potion:lesser-healing': 1, 'herb:comfrey': 1, 'material:wolf-pelt:common': 1, 'part:scraps': 1 });
+    assert.deepEqual(await record(), { 'item:axe': 2, 'potion:lesser-healing': 1, 'herb:comfrey': 1, 'material:material:common': 1, 'part:scraps': 1 });
     await set(`potions = '{}', herbs = '{}', materials = '{}', parts = '{}'`);
     await (await db()).prepare('DELETE FROM items').run();
     await set('class_level = 10');
@@ -616,11 +552,15 @@ describe('the Encyklopedia through the API', () => {
     assert.equal(entry(book, 'bearded-axe').craft.reason, 'Wzór odsłoni się na 25. poziomie Rzemiosła.');
   });
 
-  test('an exploration takes the trophies of its creatures along', async () => {
+  // Up to #295 the three grades of the wolf's pelt were its trophy: +5%
+  // against wolves on the way. Since 1758 A none, though the record keeps
+  // them.
+  test('an exploration takes no trophy of the materials along any more, though the record keeps the old ones', async () => {
     await set(`discovered = '{"material:wolf-pelt:common":1,"material:wolf-pelt:rare":1,"material:wolf-pelt:unique":1,"material:bear-hide:common":1}'`);
     const started = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 5 } });
     assert.equal(started.status, 201, JSON.stringify(started.data));
     const { options } = await (await db()).prepare('SELECT options FROM activities').first();
-    assert.deepEqual(JSON.parse(options).trophies, { wolf: 0.05 });
+    assert.equal(JSON.parse(options).trophies, undefined);
+    assert.equal((await record())['material:wolf-pelt:rare'], 1);
   });
 });

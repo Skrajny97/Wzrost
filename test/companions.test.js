@@ -706,23 +706,27 @@ describe('companions through the API', () => {
     const rarity = (await storedItem('weapon')).rarity;
     assert.deepEqual(placeOf(await settlement(), 'weapon').item.anvil.next.materials, { rarity, count: 1, have: 0, takes: null });
     assert.equal((await upgrade(candidate.id, 'weapon')).data.error.code, 'no_material');
-    await database.prepare('UPDATE characters SET materials = ?').bind(JSON.stringify({ [`wolf-pelt:${rarity}`]: 3, [`fox-pelt:${rarity}`]: 1 })).run();
+    // Since #295 the universal material of that rarity (another rarity
+    // does not count).
+    const own = `material:${rarity}`;
+    const other = rarity === 'common' ? 'material:rare' : 'material:common';
+    await database.prepare('UPDATE characters SET materials = ?').bind(JSON.stringify({ [own]: 3, [other]: 1 })).run();
     // The card names the pieces the try takes, from the character's stock.
     assert.deepEqual(
       placeOf(await settlement(), 'weapon').item.anvil.next.materials.takes.map((one) => [one.key, one.count]),
-      [[`wolf-pelt:${rarity}`, 1]],
+      [[own, 1]],
     );
     const fifth = await upgrade(candidate.id, 'weapon');
     assert.equal(fifth.status, 200, JSON.stringify(fifth.data));
-    assert.deepEqual(fifth.data.upgrade.materials, { [`wolf-pelt:${rarity}`]: 1 });
-    assert.deepEqual(JSON.parse((await database.prepare('SELECT materials FROM characters').first()).materials), { [`wolf-pelt:${rarity}`]: 2, [`fox-pelt:${rarity}`]: 1 });
-    // Materials of the rarity add up (481 B): at +6, two pieces of two.
+    assert.deepEqual(fifth.data.upgrade.materials, { [own]: 1 });
+    assert.deepEqual(JSON.parse((await database.prepare('SELECT materials FROM characters').first()).materials), { [own]: 2, [other]: 1 });
+    // At +6, two pieces.
     const sixth = JSON.parse((await database.prepare('SELECT settlement FROM characters').first()).settlement);
     sixth.companions[0].gear = sixth.companions[0].gear.map((item) => (item.slot === 'weapon' ? { ...item, upgrade: 5 } : item));
-    await database.prepare('UPDATE characters SET settlement = ?, materials = ?').bind(JSON.stringify(sixth), JSON.stringify({ [`wolf-pelt:${rarity}`]: 1, [`fox-pelt:${rarity}`]: 1 })).run();
+    await database.prepare('UPDATE characters SET settlement = ?, materials = ?').bind(JSON.stringify(sixth), JSON.stringify({ [own]: 2 })).run();
     const both = await upgrade(candidate.id, 'weapon');
     assert.equal(both.status, 200, JSON.stringify(both.data));
-    assert.deepEqual(both.data.upgrade.materials, { [`fox-pelt:${rarity}`]: 1, [`wolf-pelt:${rarity}`]: 1 });
+    assert.deepEqual(both.data.upgrade.materials, { [own]: 2 });
     assert.deepEqual(JSON.parse((await database.prepare('SELECT materials FROM characters').first()).materials), {});
     // A place with nothing in it has nothing to upgrade.
     const empty = await upgrade(candidate.id, 'talisman');

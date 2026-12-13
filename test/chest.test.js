@@ -15,13 +15,13 @@ describe('what counts for the Encyklopedia', () => {
     const herb = content.herbs[0].id;
     const amulet = { base: 'amulet', rarity: 'common' };
     const { found, foreign } = ownDiscoveries(
-      { items: [{ ...amulet, traded: 1 }, { base: 'ring', rarity: 'rare', chest: 1 }], herbs: { [herb]: 3 }, potions: {}, materials: { 'wolf-pelt:common': 2 } },
-      { [`herb:${herb}`]: 5, 'material:wolf-pelt:common': 1 },
+      { items: [{ ...amulet, traded: 1 }, { base: 'ring', rarity: 'rare', chest: 1 }], herbs: { [herb]: 3 }, potions: {}, materials: { 'material:common': 2 } },
+      { [`herb:${herb}`]: 5, 'material:material:common': 1 },
       content,
     );
-    assert.deepEqual(found, { 'material:wolf-pelt:common': 1 });
+    assert.deepEqual(found, { 'material:material:common': 1 });
     // Fewer herbs held than came from the trade: the rest was used up.
-    assert.deepEqual(foreign, { [`herb:${herb}`]: 3, 'material:wolf-pelt:common': 1 });
+    assert.deepEqual(foreign, { [`herb:${herb}`]: 3, 'material:material:common': 1 });
     // Its own amulet and herbs over those from the trade count.
     const own = ownDiscoveries({ items: [amulet], herbs: { [herb]: 6 } }, { [`herb:${herb}`]: 5 }, content);
     assert.deepEqual(own.found, { 'item:amulet': 1, [`herb:${herb}`]: 1 });

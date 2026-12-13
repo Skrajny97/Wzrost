@@ -17,7 +17,7 @@
 // exploration took along left the bag for the road (hunts.js), and nothing
 // worn is traded.
 
-import { bagStacks, cardAfter, isUnlocked, itemView, knownStack, materialView } from '../engine/index.js';
+import { bagStacks, canonicalCounts, cardAfter, isUnlocked, itemView, knownStack, materialView } from '../engine/index.js';
 import { assertion, characterChanged } from './atomic.js';
 import { busyCards, cardNames, faceOf, freeManyCondition, goodsWords, heldCards, heldManyCondition, knownCard, ownedCards, setManyCopies } from './card-goods.js';
 import { cardCollection, cardsHere, effectCollection } from './cards.js';
@@ -67,7 +67,14 @@ const STACKS = ['herbs', 'potions', 'materials', 'parts', 'minerals', 'resources
 // A stack's key in the Encyklopedia's record of goods got in a trade; the
 // camp's resources are in no Encyklopedia, so none is kept for them.
 const FOREIGN = { herbs: 'herb', potions: 'potion', materials: 'material', parts: 'part', minerals: 'mineral' };
-const offerOf = (raw) => ({ ...emptyOffer(), ...JSON.parse(raw || '{}') });
+// An offer as kept. One made before #295 (the author, 12.12.2026: one
+// material per rarity) holds its creatures' own materials ("wolf-pelt:rare"),
+// read as the universal material of each rarity, which the characters hold
+// now (canonicalMaterials in characters.js).
+const offerOf = (raw) => {
+  const offer = { ...emptyOffer(), ...JSON.parse(raw || '{}') };
+  return { ...offer, materials: canonicalCounts(offer.materials, content()) };
+};
 const sideOf = (trade, characterId) => (trade.from_id === characterId ? 'from' : 'to');
 const offerColumn = (side) => (side === 'from' ? 'from_offer' : 'to_offer');
 

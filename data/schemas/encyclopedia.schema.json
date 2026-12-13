@@ -4,7 +4,7 @@
   "description": "Zakładki, tiery, skrzynie za zestawy przedmiotów i progi odkryć, trofea materiałów i zdania wskazówek Encyklopedii (src/engine/encyclopedia.js).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["tabs", "tiers", "chests", "milestones", "trophy", "texts"],
+  "required": ["tabs", "tiers", "chests", "milestones", "texts"],
   "definitions": {
     "counts": {
       "type": "array",
@@ -68,15 +68,6 @@
         "materials": { "$ref": "#/definitions/counts" },
         "parts": { "$ref": "#/definitions/counts" },
         "minerals": { "$ref": "#/definitions/counts" }
-      }
-    },
-    "trophy": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["grades", "damage"],
-      "properties": {
-        "grades": { "type": "integer", "minimum": 1, "description": "Ile stopni materiału, od stopnia gatunku w górę, daje trofeum." },
-        "damage": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "O ile rosną obrażenia przeciw stworowi materiału." }
       }
     },
     "texts": {

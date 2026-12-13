@@ -781,7 +781,7 @@ async function main() {
   }
   // The Stół rozbiórki built, with long names and big numbers: three orders
   // in its queue, one at work, and a stack left on the Materiały tab.
-  const materials = { 'tick-shell:common': 12345, 'black-stork-feather:rare': 9876, 'night-heron-plume:mythic': 1234, 'goblin-trinket:epic': 987 };
+  const materials = { 'material:common': 12345, 'material:rare': 9876, 'material:mythic': 1234, 'material:epic': 987 };
   sql(`INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'craft-table', 10, 0, 1 FROM characters WHERE name = '${name}'`);
   sql(`UPDATE characters SET materials = '${JSON.stringify(materials)}' WHERE name = '${name}'`);
   if ((await api('POST', '/api/craft/materials', { keys: Object.keys(materials).slice(0, 3) })) >= 400) throw new Error('Stół nie przyjął materiałów.');

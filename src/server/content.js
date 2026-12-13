@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, evolutionArt, landBestiaryChest, meetingChances, ordinaryMaterial, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
+import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
 import { arenaOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
@@ -565,18 +565,10 @@ export function publicContent() {
     // its base numbers, and the words of her "Gwiazdki" and the item card,
     // without the server's refusals.
     ascension: game.settlement?.ascension ? ascensionContent(game) : null,
-    // With the family of the creature that leaves it, for its icon, and
-    // `trophy` for an elite's or a champion's, which no order for any
-    // materials takes ("Poproś gildię", src/client/guild-requests.js).
-    materials: game.materials.map(({ id, name, gender, rarity, description, monster }) => ({
-      id,
-      name,
-      gender,
-      rarity,
-      description,
-      family: game.monstersById[monster].family,
-      ...(!ordinaryMaterial(id, game) && { trophy: true }),
-    })),
+    // The universal material (#295) with its name in each rarity (`names`);
+    // up to #295 one material for each creature, with the creature's
+    // family for its icon and `trophy` for an elite's or a champion's.
+    materials: game.materials.map(({ id, name, gender, rarity, names, description }) => ({ id, name, gender, rarity, names, description })),
     parts: game.parts.map(({ id, name, rarity, description }) => ({ id, name, rarity, description })),
     appearances: game.appearances,
     // The skin tones: `drawn` is the portrait as drawn, the others have their
