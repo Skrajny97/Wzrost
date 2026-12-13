@@ -35,8 +35,10 @@ describe('the rewards for a new standing, in the engine', () => {
       const added = herbalistStock(standings[index].points, content).herbs.filter((herb) => !before.has(herb.id)).map((herb) => herb.id);
       assert.deepEqual(Object.keys(herbs.herbs), added, 'the herbs the standing puts on Jagna’s shelf');
       const hunters = standingReward('hunters', index, content);
-      // Whatever the day: he sells a few kinds a day of each rarity (#262).
-      assert.deepEqual(Object.keys(hunters.materials), tanneryRarest(standings[index].points, 3, content), 'the three rarest kinds of the rarest rarity Wszebor sells at it');
+      // Since #295 one stack, of the universal material in the rarest
+      // rarity Wszebor sells at the standing (up to it the three rarest
+      // kinds of that rarity, a third as many pieces of each).
+      assert.deepEqual(Object.keys(hunters.materials), [tanneryRarest(standings[index].points, content)], 'the rarest material Wszebor sells at it');
       const smiths = standingReward('smiths', index, content);
       for (const id of Object.keys(smiths.parts)) assert.ok(content.partsById[id], id);
       assert.ok(standingReward('merchants', index, content).gold > 0);
@@ -114,7 +116,7 @@ describe('the rewards for a new standing through the API', () => {
     const materials = JSON.parse((await row()).materials);
     assert.deepEqual(materials, standingReward('hunters', 1, content).materials);
     const foreign = JSON.parse((await row()).foreign_stacks);
-    for (const key of Object.keys(materials)) assert.equal(foreign[`material:${key}`], 2);
+    for (const key of Object.keys(materials)) assert.equal(foreign[`material:${key}`], materials[key]);
   });
 
   // The author, 29.11.2026: „zioła muszą przestać zajmować miejsce w

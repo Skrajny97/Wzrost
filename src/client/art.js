@@ -409,62 +409,17 @@ export const SPRITES = {
       'varna-helmet', 'sabala-serdak', 'chodkiewicz-armor', 'white-lady-robe', 'otto-diadem', 'kordecki-habit', 'podbipieta-gloves', 'ondraszek-boots', 'switezianka-necklace', 'halszka-ring', 'water-of-life',
     ],
   },
-  // Materials left by creatures, the parts the Stół rozbiórki makes and
-  // the treasure chest, 32×32.
+  // The universal materials, one picture for each rarity (#295), the parts
+  // the Stół rozbiórki makes and the treasure chest, 32×32. The pictures of
+  // the creatures' own materials of before 13.12.2026 stay in
+  // art/materials/ off this list: nothing shows them since the trophies
+  // went (the author's 1758 A), and art/prompts.json draws new material
+  // icons in the style of one of them (rat-tail.png).
   materials: {
     size: 32,
     ids: [
-      'wolf-pelt', 'fox-pelt', 'badger-claws', 'viper-scales', 'boar-tusk', 'crow-feather', 'owl-feather', 'lynx-fur', 'spider-silk', 'alpha-fang', 'bear-hide', 'wisp-flame', 'likho-eye',
+      'material-common', 'material-rare', 'material-unique', 'material-epic', 'material-legendary', 'material-mythic', 'material-divine',
       'scraps', 'straps', 'fittings', 'shards', 'amber', 'bloodstone', 'star-shard', 'chest',
-      // The creatures of 26.10.2026.
-      'stag-antler', 'marten-fur', 'hornet-sting', 'hailstone', 'tusker-tusks', 'stone-heart', 'bat-wing', 'eagle-owl-feather', 'she-wolf-fur', 'basilisk-scale',
-      // Pajęczy Parów from 28.10.2026.
-      'tarantula-hair', 'bird-eater-fang', 'spider-moults',
-      // Zarośnięte Rozlewiska and Torfowe Mszary from 28.10.2026.
-      'heron-feather', 'otter-fur', 'mosquito-proboscis', 'reed-bundle', 'beaver-teeth', 'mosquito-wings', 'eel-skin',
-      'eagle-feather', 'cormorant-feather', 'catfish-whisker', 'toad-venom', 'crocodile-hide', 'willow-bark', 'wraith-veil',
-      'mist-drop', 'old-bone', 'drowner-weeds', 'sludge-lump', 'vodnik-pearl', 'drowned-tear', 'crane-feather', 'elk-antler',
-      'crayfish-shell', 'harrier-feather', 'sundew-dew', 'peat-heart', 'wisp-spark', 'salamander-skin', 'peat-spade', 'worm-jaw',
-      'goblin-trinket', 'leech-slime', 'kikimora-yarn', 'bog-heart',
-      // Four regular creatures per inner region of levels 1–50, from 28.10.2026.
-      'squirrel-tail', 'grass-snake-slough', 'raccoon-dog-fur', 'antlion-jaws', 'capercaillie-feather', 'weasel-fur',
-      'stag-beetle-horn', 'snake-hawk-talon', 'wildcat-fur', 'black-stork-feather', 'living-moss', 'imp-dust',
-      'cross-spider-silk', 'mouflon-horn', 'falcon-feather', 'werewolf-fur', 'shepherd-crook', 'aurochs-horn',
-      'aesculapian-skin', 'strzyga-fang',
-      // Four regular creatures per inner region of levels 66–100, from 29.10.2026.
-      'phantasm-shard', 'black-grouse-feather', 'diving-beetle-shell', 'little-owl-feather', 'zmij-scale', 'fume-ember',
-      'mine-lantern', 'rat-tail',
-      'turtle-shell', 'mink-fur', 'dragonfly-wing', 'pike-teeth', 'silver-bubble', 'tern-feather', 'bog-oak', 'veles-scale', 'bone-amulet', 'bog-lantern-eye', 'tick-shell', 'night-heron-plume', 'bies-horn', 'black-fleece', 'klobuk-feather', 'mamuna-braid', 'cyrograf',
-      'glassy-sand', 'everheather', 'nightjar-feather', 'amber-lump', 'bored-bark', 'moth-dust', 'husk-dust', 'whirl-pebble', 'bronze-ring', 'birch-tar', 'glowing-ember', 'latawiec-membrane', 'charred-splinter', 'ruin-ash', 'everspark', 'noon-sickle', 'rarog-feather',
-      'black-needle', 'copper-scale', 'glass-tooth', 'millipede-segment', 'fern-curl', 'mantis-blade', 'dog-skull', 'coachman-whip', 'rainbow-eye',
-      'tangled-root', 'congealed-murk', 'black-rope', 'gnawed-bone', 'rotten-pelt', 'broken-leash', 'whistling-feather', 'hunting-horn',
-      'grey-beard', 'bony-finger', 'murmuring-cone', 'glowing-rot', 'spore-pouch', 'earwig-pincers', 'rusty-spur', 'chochol-straw', 'cold-candle',
-      'deadman-shroud', 'beetle-antenna', 'bell-clapper', 'abomination-tooth', 'matted-tangle', 'bebok-sack', 'plague-kerchief', 'moon-bite',
-      // Łysogóry (201–275) from 15.11.2026.
-      'marmot-fat', 'roller-feather', 'echo-pebble', 'chamois-horn', 'wallcreeper-wing', 'swift-nest', 'stone-comb', 'cicada-wing', 'hoopoe-crest', 'wolverine-fur', 'vulture-ruff', 'shrike-thorn',
-      'stone-blade-shard', 'dormouse-fur', 'bee-eater-feather', 'stolem-boulder', 'griffin-feather', 'tarpan-mane', 'jay-acorn', 'woodpecker-beak', 'ant-acid', 'changeling-rattle', 'nightshade-berry', 'slug-slime',
-      'leech-root', 'kingfisher-feather', 'cauldron-ladle', 'broom-twig', 'witch-pouch', 'armor-plate', 'gilded-frame', 'black-page', 'twardowski-quill', 'cuckoo-egg', 'burning-spoke', 'pine-nut',
-      'fortune-bone', 'pestle', 'hare-foot', 'flying-ointment', 'red-ribbon', 'magpie-trinket', 'piper-whistle', 'offering-loaf', 'wax-lump', 'thread-of-fate', 'hut-claw', 'black-down',
-      'skull-flame', 'iron-tooth', 'scythe-tip',
-      // Nawia (276–350) from 19.11.2026.
-      'canoe-splinter', 'strider-leg', 'nameless-shroud', 'bridge-coin', 'harvestman-limb', 'death-candle-wax', 'mole-cricket-claw', 'forefather-staff', 'mole-pelt', 'coffin-nail', 'two-headed-fang', 'snuffing-cap',
-      'bone-key', 'time-sand', 'shadow-shred', 'indrik-horn', 'nyja-seal', 'rhino-horn', 'nav-honey', 'ghost-horseshoe', 'cockroach-shell', 'golden-scale', 'cursed-coin', 'pill-bug-plate',
-      'snake-maiden-comb', 'dead-water-vial', 'stick-twig', 'simargl-feather', 'blood-knot', 'smith-hammer', 'shackle-link', 'steward-goblet', 'turon-clapper', 'veles-staff', 'mammoth-tusk', 'pseudoscorpion-venom',
-      'silence-stone', 'sledge-runner', 'snow-flea-spring', 'oblivion-flower', 'eternal-ice', 'mayfly-wing', 'longing-tear', 'dread-mask', 'tail-knot', 'black-wick', 'ice-eggshell', 'bayun-whisker',
-      'ice-diadem', 'marzanna-braid', 'koschei-needle',
-      // Drzewo Świata (351–425), as the author chose them (1244).
-      'horseshoe-crab-shell', 'starfish-arm', 'ray-fin', 'shark-tooth', 'pufferfish-spine', 'swordfish-bill', 'sea-cucumber-skin', 'anglerfish-lure', 'lions-mane-threads', 'walrus-tusk',
-      'haemorrhage-clot', 'charm-thread', 'acorn-shell', 'weevil-snout', 'gall-ink', 'ninth-wave-foam', 'octopus-sucker', 'processionary-hairs', 'tarsier-fur', 'scorpionfly-tail',
-      'fungus-sap', 'shrew-tooth', 'snakefly-wing', 'honeycomb', 'waxworm-cocoon', 'mead', 'jewel-elytron', 'gecko-foot', 'sunray-amber', 'capricorn-antenna',
-      'olm-skin', 'glowing-mycelium', 'pangolin-scale', 'heartwood-resin', 'sloth-moss', 'aphid-honeydew', 'signpost-board', 'ice-spike', 'carpet-tassel', 'thunderstone',
-      'cricket-wing', 'chameleon-scale', 'world-tree-leaf', 'nightcap', 'glowworm-light', 'halo-ring', 'shield-bug-plate', 'ladybird-elytron', 'comet-shard', 'lightning-spark',
-      'golden-mask-shard',
-      // Prawia (426–500), as the author chose them (1480).
-      'polkan-pennant', 'weight-of-truth', 'horn-mouthpiece', 'maiden-pearl', 'living-water-drop', 'soulwing-wing', 'ferryman-lantern', 'golden-fish-scale', 'stardust', 'twins-spearhead',
-      'lada-petal', 'blossom-scale', 'dazhbog-ray', 'ring-of-suns', 'pupil-of-day', 'blossoming-bowstring', 'golden-mane-flame', 'jarovit-shield-rim', 'stribog-breath', 'captured-sunbeam', 'prism-shard',
-      'coloured-glass', 'illusory-shimmer', 'sun-wheel-spoke', 'dawn-key', 'aurora-strand', 'sphere-hoop', 'sharp-star', 'silver-arrow', 'golden-roof-tile', 'radegast-axe-blade',
-      'looking-glass-shard', 'rainbow-scale', 'omen-horn', 'mace-spike', 'spectre-glory', 'star-map', 'retainer-scale', 'rain-flower', 'storm-drumhead', 'giant-armband',
-      'sacred-oak-leaf', 'burning-wreath', 'bronze-rivet', 'samosek-crossguard', 'living-gold-nugget', 'banner-scrap', 'seven-sword-belt', 'vila-hair', 'svyatogor-link', 'triglav-blindfold',
     ],
   },
   // The skills of the classes (data/skills.json), 48×48.
@@ -1137,7 +1092,14 @@ export function summonSprite(skillId, figure) {
 }
 export const itemSprite = (item) => sprite('items', item.base, 'sprite--item');
 // A material, a part ("scraps") or the chest ("chest").
-export const materialSprite = (id) => sprite('materials', id, 'sprite--item');
+// A material's picture: the universal material's by its rarity (#295),
+// named by its stack ("material:rare") or by its id and rarity, a part's or
+// the chest's by its id.
+export function materialSprite(id, rarity = null) {
+  const at = id.lastIndexOf(':');
+  const [materialId, rarityId] = at > 0 ? [id.slice(0, at), id.slice(at + 1)] : [id, rarity];
+  return sprite('materials', materialId === 'material' && rarityId ? `material-${rarityId}` : materialId, 'sprite--item');
+}
 // An Andrzejki omen's wax figurine, or the candle (andrzejki.js).
 export const omenSprite = (id) => sprite('omens', id, 'sprite--item');
 // A skill's icon, a second or third form's skill's stand-in until it has

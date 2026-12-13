@@ -74,6 +74,8 @@
           "name": { "type": "string", "minLength": 1 },
           "nameFemale": { "type": "string", "minLength": 1, "description": "Nazwa dla postaci kobiecej (brak: jak name)." },
           "description": { "type": "string", "minLength": 1, "description": "Opis pod nazwą na karcie ewolucji." },
+          "strong": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): mocna strona formy jednym krótkim zdaniem bez liczb, na jej karcie (zielony trójkąt). Pełne liczby są wtedy pod „Szczegóły”." },
+          "weak": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): słabsza strona formy jednym krótkim zdaniem bez liczb (czerwony trójkąt)." },
           "growth": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "Przyrost statystyk na poziom klasy po ewolucji, zamiast przyrostu klasy." },
           "gear": {
             "type": "object",
@@ -107,6 +109,7 @@
             "properties": {
               "name": { "type": "string", "minLength": 1 },
               "text": { "type": "string", "minLength": 1 },
+              "brief": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): cecha jednym krótkim zdaniem bez liczb, na karcie ewolucji i u towarzysza w tej formie. Pełny tekst jest wtedy pod „Szczegóły”." },
               "kind": { "type": "string", "minLength": 1 },
               "params": {
                 "type": "object",
@@ -138,6 +141,7 @@
           "style": { "type": "string", "minLength": 1 },
           "description": { "type": "string", "minLength": 1 },
           "effect": { "type": "string", "minLength": 1 },
+          "brief": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): jedno krótkie zdanie bez liczb, co umiejętność robi. Pełny opis, skutek i koszt są wtedy pod „Szczegóły”." },
           "kind": { "enum": ["strike", "sweep", "heal", "guard", "buff", "coat", "shield", "evade", "stance", "riposte", "summon", "miracle", "mark", "whirl", "harmony"] },
           "mana": { "type": "integer", "minimum": 0 },
           "manaShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Koszt jako część maks. many (przywołania Arkanisty, Druida i Arcydruida, 934 A, 935 A); mana zostaje na zapas. Na wyprawie razy balance.skills.manaCost.manaShareFactor, w pojedynku raz. Formy Druida płacą 0,125 za każdego przywołańca (pojedyncze przywołanie 0,125, paczka dwóch 0,25), czyli na wyprawie 25% maks. many za przywołańca (DECISIONS.md, „Druid: przywołańce na wyprawach i na Arenie”). Odwieczne stado Ojca Puszczy, paczka trzech, kosztuje jak Pradawne stado, z którego wyrasta, 0,25 (DECISIONS.md, „Piąta ewolucja klas”)." },

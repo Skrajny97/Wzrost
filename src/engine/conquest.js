@@ -392,10 +392,11 @@ function landPiece(level, rng, content) {
   return material ? stackKey(material.id, material.rarity) : null;
 }
 
-// The rare bonus piece of a kind, of `rarity`: of the Ołtarz a material of
-// the land's (epic: an ordinary epic creature's; legendary: an ordinary
-// creature's at that grade; mythic: the land's elite's trophy; divine: its
-// champion's), of the Kuźnia a part, of the Kopalnia a gem of that rarity.
+// The rare bonus piece of a kind, of `rarity`: of the Ołtarz a piece of the
+// universal material (#295; before it, the creature's own) at that rarity,
+// where the land has a creature for it (epic: an ordinary epic creature;
+// legendary: an ordinary creature; mythic: the land's elite; divine: its
+// champion), of the Kuźnia a part, of the Kopalnia a gem of that rarity.
 /**
  * @param {string} kindId
  * @param {string} rarity

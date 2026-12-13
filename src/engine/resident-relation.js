@@ -70,7 +70,7 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
     perks.premium = (points) => tanneryPremium(points, content) + brotherhoodPerk('tanneryPremium', reputation, content);
     if (settlement.tannery.sell) {
       perks.materials = (points) => tanneryTopRarity(points, content);
-      // His legendary materials from Zaufany, so many pieces a day (#289).
+      // His legendary materials at Przyjaciel, so many pieces a day (#289).
       if (settlement.tannery.sell.legendary) perks.legendary = (points) => tanneryLegendaryPieces(points, content);
       // His prices rise with the character's level the slower, the better
       // the relation (#261).

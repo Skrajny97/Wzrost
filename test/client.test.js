@@ -181,8 +181,13 @@ test('every sprite on the list has its file at its size, and every class has its
     walkers: [...data('classes'), ...data('evolutions').evolutions, ...outfits].flatMap((owner) => looks.map((look) => `${owner.id}-${look}`)),
     // The introduction's one narrator (narrator.js).
     narrator: ['narrator'],
-    // Materials, parts and the treasure chest of the report.
-    materials: [...data('materials').materials.map((material) => material.id), ...data('materials').parts.map((part) => part.id), 'chest'],
+    // The universal material in each rarity (#295), the parts and the
+    // treasure chest of the report.
+    materials: [
+      ...data('materials').materials.flatMap((material) => data('rarities').map((rarity) => `${material.id}-${rarity.id}`)),
+      ...data('materials').parts.map((part) => part.id),
+      'chest',
+    ],
     // The classes' skills and their evolutions' (data/evolutions.json).
     skills: [...data('skills'), ...data('evolutions').skills].map((skill) => skill.id),
     // The figures the evolutions' summoning skills put in fights.
@@ -710,34 +715,6 @@ test('the offline page, the English link and the installed app speak English too
   assert.equal(englishManifest.description, tagline);
   assert.equal(englishManifest.lang, 'en');
   assert.match(i18n, /manifest-en\.webmanifest/);
-});
-
-// The materials by rarity (fold.js): the Stół rozbiórki's, and the
-// Materiały of the Wymiana's offer and of the Skrzynia konta (a player
-// through the author, 9.12.2026: „Przydałoby się zrobić podgrupy materiałów
-// w wymianie i w skrzyni”). In the rarities' order, each group in the
-// list's order, a rarity the order does not know last.
-test('materials group by rarity in the rarities\' order, each group in the list\'s order', async () => {
-  const { byRarity } = await import('../src/client/fold.js');
-  const order = ['common', 'rare', 'unique', 'epic'];
-  const list = [
-    { id: 'b', rarity: 'rare' },
-    { id: 'z', rarity: 'odd' },
-    { id: 'a', rarity: 'common' },
-    { id: 'c', rarity: 'rare' },
-    { id: 'd', rarity: 'epic' },
-    { id: 'e', rarity: 'common' },
-  ];
-  assert.deepEqual(
-    byRarity(list, order).map((group) => [group.rarity, group.materials.map((material) => material.id)]),
-    [
-      ['common', ['a', 'e']],
-      ['rare', ['b', 'c']],
-      ['epic', ['d']],
-      ['odd', ['z']],
-    ],
-  );
-  assert.deepEqual(byRarity([], order), []);
 });
 
 // The server's answers as a phone may get them: turned down, lost, or late.

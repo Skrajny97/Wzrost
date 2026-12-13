@@ -277,7 +277,7 @@ export async function attackGuildBeast(context) {
 
   // The classes of the day, the rally and the podcięcia (guild-strike.js).
   const plan = await strikePlan(db, { guild, row, target: `beast:${beast.id}`, kind, now });
-  // The Encyklopedia's trophy against the beast's creature counts.
+  // The Sala trofeów's bonus against the beast's creature counts.
   const trophies = trophiesFor(player, now, [beast.monster_id]);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const fight = guildBeastFight({ character: engineCharacter(row), equipped: equippedItems(player), name: row.name, beast: engineBeast(beast), seed, trophies, power: plan.power }, content());

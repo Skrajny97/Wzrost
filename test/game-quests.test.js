@@ -92,19 +92,21 @@ describe('Stół rozbiórki', () => {
   });
 
   test('the scrapper buys materials, 10 gold a piece times the rarity\'s factor (584 B), more with the Skup złomu', async () => {
-    await stockMaterials({ 'wolf-pelt:common': 5, 'wolf-pelt:rare': 2 });
+    await stockMaterials({ 'material:common': 5, 'material:rare': 2 });
     await (await db()).prepare('UPDATE characters SET gold = 0').run();
     const sell = (body) => call('POST', '/api/materials/sell', { cookie, body });
     const stacks = (view) => view.crafting.materials.map((material) => [material.key, material.count, material.price]);
     assert.deepEqual(stacks(await character()), [
-      ['wolf-pelt:common', 5, 10],
-      ['wolf-pelt:rare', 2, 20],
+      ['material:common', 5, 10],
+      ['material:rare', 2, 20],
     ]);
-    assert.equal((await sell({ key: 'wolf-pelt:rare', count: 3 })).data.error.code, 'invalid_count');
-    assert.equal((await sell({ key: 'wolf-pelt:rare', count: 0 })).data.error.code, 'invalid_count');
-    assert.equal((await sell({ key: 'wolf-pelt:epic', count: 1 })).data.error.code, 'no_materials');
+    assert.equal((await sell({ key: 'material:rare', count: 3 })).data.error.code, 'invalid_count');
+    assert.equal((await sell({ key: 'material:rare', count: 0 })).data.error.code, 'invalid_count');
+    assert.equal((await sell({ key: 'material:epic', count: 1 })).data.error.code, 'no_materials');
     assert.equal((await sell({ key: 'constructor:common', count: 1 })).data.error.code, 'no_materials');
-    const sold = await sell({ key: 'wolf-pelt:common', count: 3 });
+    // A creature's own material of before #295, as an older page names it.
+    assert.equal((await sell({ key: 'wolf-pelt:common', count: 1 })).data.error.code, 'no_materials');
+    const sold = await sell({ key: 'material:common', count: 3 });
     assert.equal(sold.status, 200);
     assert.deepEqual(sold.data.sold, { count: 3, gold: 30 });
     assert.equal(sold.data.character.gold, 30);
@@ -113,37 +115,37 @@ describe('Stół rozbiórki', () => {
       .prepare("INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'scrap-bench', 5, 0, 1 FROM characters")
       .run();
     assert.deepEqual(stacks(await character()), [
-      ['wolf-pelt:common', 2, 15],
-      ['wolf-pelt:rare', 2, 30],
+      ['material:common', 2, 15],
+      ['material:rare', 2, 30],
     ]);
-    const more = await sell({ key: 'wolf-pelt:rare', count: 2 });
+    const more = await sell({ key: 'material:rare', count: 2 });
     assert.deepEqual(more.data.sold, { count: 2, gold: 60 });
     assert.equal(more.data.character.gold, 90);
-    assert.deepEqual(stacks(more.data.character), [['wolf-pelt:common', 2, 15]]);
+    assert.deepEqual(stacks(more.data.character), [['material:common', 2, 15]]);
   });
 
   test('without the table nothing is made; with it, materials become parts in time, for free', async () => {
-    await stockMaterials({ 'wolf-pelt:common': 60, 'boar-tusk:rare': 1 });
+    await stockMaterials({ 'material:common': 60, 'material:rare': 1 });
     const none = await craft({ all: true });
     assert.deepEqual([none.status, none.data.error.code], [409, 'no_table']);
     await tableAt(1);
     const before = await character();
-    const { status, data } = await craft({ keys: ['wolf-pelt:common'] });
+    const { status, data } = await craft({ keys: ['material:common'] });
     assert.deepEqual([status, data.ordered], [200, 1]);
     const view = data.character.crafting;
-    assert.deepEqual(view.materials.map((material) => material.key), ['boar-tusk:rare']);
+    assert.deepEqual(view.materials.map((material) => material.key), ['material:rare']);
     // 60 parts of 5 minutes, a twentieth of that (minutesFactor), 10% faster at level 1: 14 minutes.
     const [order] = view.queue;
-    assert.deepEqual([order.name, order.count, order.part, order.parts, (order.endsAt - order.startsAt) / 60000], ['Skóra wilka', 60, 'Ścinki', 60, 14]);
+    assert.deepEqual([order.name, order.count, order.part, order.parts, (order.endsAt - order.startsAt) / 60000], ['Materiał pospolity', 60, 'Ścinki', 60, 14]);
     assert.deepEqual([data.character.gold, data.character.resources], [before.gold, before.resources]);
     assert.equal(parts(data.character, 'scraps'), 0);
     await wait(14);
     const later = await character();
     assert.deepEqual([later.crafting.queue.length, parts(later, 'scraps')], [0, 60]);
-    // The next order counts from now, and the parts made stay: one tusk
-    // takes the least, a minute.
-    const tusk = (await craft({ all: true })).data.character.crafting.queue[0];
-    assert.equal(tusk.endsAt - tusk.startsAt, 60000);
+    // The next order counts from now, and the parts made stay: one rare
+    // piece takes the least, a minute.
+    const piece = (await craft({ all: true })).data.character.crafting.queue[0];
+    assert.equal(piece.endsAt - piece.startsAt, 60000);
     await wait(1);
     const last = await character();
     assert.deepEqual([parts(last, 'scraps'), parts(last, 'straps'), last.crafting.materials.length], [60, 1, 0]);
@@ -151,15 +153,15 @@ describe('Stół rozbiórki', () => {
 
   test('the table takes higher rarities with its levels, and a stack too rare waits', async () => {
     await tableAt(1);
-    await stockMaterials({ 'wolf-pelt:common': 2, 'lynx-fur:unique': 1 });
-    const rare = await craft({ keys: ['lynx-fur:unique'] });
+    await stockMaterials({ 'material:common': 2, 'material:unique': 1 });
+    const rare = await craft({ keys: ['material:unique'] });
     assert.deepEqual([rare.status, rare.data.error.code], [409, 'too_rare']);
     assert.match(rare.data.error.message, /na poziomie 2\./);
     const view = (await character()).crafting;
     assert.deepEqual([view.level, view.maxRarity], [1, 'rare']);
     assert.deepEqual(view.materials.map(({ key, needs, minutes }) => [key, needs, minutes === null]), [
-      ['wolf-pelt:common', null, false],
-      ['lynx-fur:unique', 2, true],
+      ['material:common', null, false],
+      ['material:unique', 2, true],
     ]);
     const { data } = await craft({ all: true });
     assert.deepEqual([data.ordered, data.skipped], [1, 1]);
@@ -174,7 +176,7 @@ describe('Stół rozbiórki', () => {
 
   test('from level 6 an order may bring extra parts, which come when it ends and show only then', async () => {
     await tableAt(10);
-    await stockMaterials({ 'wolf-pelt:common': 40 });
+    await stockMaterials({ 'material:common': 40 });
     const { data } = await craft({ all: true });
     // A quarter of a part for each of the 40 at level 10, drawn with the
     // order but not shown before it ends: taken off and ordered again, it
@@ -204,34 +206,37 @@ describe('Stół rozbiórki', () => {
 
   test('as many pieces of a stack as chosen go on the table, and the rest stays', async () => {
     await tableAt(1);
-    await stockMaterials({ 'wolf-pelt:common': 5 });
+    await stockMaterials({ 'material:common': 5 });
     // One piece of five (the author: "Powinna być mozliwosc przerobienia
     // pojedynczej sztuki danego materiału").
-    const { status, data } = await craft({ key: 'wolf-pelt:common', count: 1 });
+    const { status, data } = await craft({ key: 'material:common', count: 1 });
     assert.equal(status, 200);
     const [order] = data.character.crafting.queue;
     assert.deepEqual([order.count, order.parts], [1, 1]);
     assert.deepEqual(
       data.character.crafting.materials.map(({ key, count }) => [key, count]),
-      [['wolf-pelt:common', 4]],
+      [['material:common', 4]],
     );
     // Then three more as a second order; never more than there are, nor none.
-    assert.equal((await craft({ key: 'wolf-pelt:common', count: 3 })).data.character.crafting.queue[1].parts, 3);
+    assert.equal((await craft({ key: 'material:common', count: 3 })).data.character.crafting.queue[1].parts, 3);
     for (const count of [2, 0, 1.5, '1', undefined]) {
-      const wrong = await craft({ key: 'wolf-pelt:common', count });
+      const wrong = await craft({ key: 'material:common', count });
       assert.deepEqual([wrong.status, wrong.data.error.code], [400, 'invalid_count'], String(count));
     }
-    assert.equal((await craft({ key: 'bear-hide:common', count: 1 })).data.error.code, 'no_materials');
+    assert.equal((await craft({ key: 'material:rare', count: 1 })).data.error.code, 'no_materials');
     assert.deepEqual((await character()).crafting.materials.map(({ count }) => count), [1]);
   });
 
   test('"Przerób wszystko" takes every stack while the queue has room', async () => {
     await tableAt(5);
-    await stockMaterials(Object.fromEntries(content.materials.map((material) => [`${material.id}:${material.rarity}`, 2])));
-    const { data } = await craft({ all: true });
     const limit = content.balance.crafting.queueLimit;
-    assert.equal(data.ordered, limit);
-    assert.equal(data.character.crafting.materials.length, content.materials.length - limit);
+    await stockMaterials({ 'material:common': limit, 'material:rare': 2, 'material:unique': 2 });
+    // The queue two short of full, a common piece in each order (#295: one
+    // stack of each rarity, fewer than the queue holds).
+    for (let i = 0; i < limit - 2; i++) assert.equal((await craft({ key: 'material:common', count: 1 })).status, 200);
+    const { data } = await craft({ all: true });
+    assert.equal(data.ordered, 2);
+    assert.equal(data.character.crafting.materials.length, 1);
     const full = await craft({ all: true });
     assert.deepEqual([full.status, full.data.error.code], [409, 'queue_full']);
   });
@@ -337,7 +342,7 @@ describe('Stół rozbiórki', () => {
     const waiting = Array.from({ length: content.balance.crafting.queueLimit - 1 }, (_, index) => ({
       id: `w${index}`,
       kind: 'material',
-      key: 'wolf-pelt:common',
+      key: 'material:common',
       count: 1,
       partId: 'scraps',
       parts: 1,
@@ -364,7 +369,7 @@ describe('Stół rozbiórki', () => {
     await call('POST', `/api/items/${id}/equip`, { cookie });
     assert.equal((await salvage(id)).data.error.code, 'equipped');
     await call('POST', `/api/items/${id}/unequip`, { cookie });
-    await stockMaterials({ 'fox-pelt:common': 1 });
+    await stockMaterials({ 'material:common': 1 });
     await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 30 } });
     assert.equal((await salvage(id)).status, 200);
     assert.equal((await craft({ all: true })).status, 200);
@@ -372,7 +377,7 @@ describe('Stół rozbiórki', () => {
 
   test('"Pomiń czas" at the table in test mode ends every order', async () => {
     await tableAt(1);
-    await stockMaterials({ 'wolf-pelt:common': 2, 'fox-pelt:rare': 1 });
+    await stockMaterials({ 'material:common': 2, 'material:rare': 1 });
     await craft({ all: true });
     const skipped = await call('POST', '/api/test/skip-craft', { cookie });
     assert.equal(skipped.status, 200);
@@ -627,7 +632,7 @@ describe('Zadania od narratora', () => {
     await database
       .prepare("INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'craft-table', 1, 0, 1 FROM characters")
       .run();
-    await database.prepare('UPDATE characters SET materials = ?').bind(JSON.stringify({ 'wolf-pelt:common': 3 })).run();
+    await database.prepare('UPDATE characters SET materials = ?').bind(JSON.stringify({ 'material:common': 3 })).run();
     const item = generateItem({ baseId: 'helmet', level: 3, rarityId: 'common' }, createRng('zadanie'), content);
     const { meta } = await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify(item)).run();
     await call('POST', '/api/craft/materials', { cookie, body: { all: true } });

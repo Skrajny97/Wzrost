@@ -1224,14 +1224,15 @@ export async function testMarket(db, player, stored, action, now) {
   const rng = createRng(`market:test:${row.id}:${now}`);
   const item = randomItem(row.level, rng, content(), { classId: gearKey(row.class_id, row.evolution, content()), maxClassLevel: row.class_level ?? 1, rarityId: 'rare' });
   const herb = rng.pick(content().herbs);
-  const material = rng.pick(content().materials.filter((one) => one.rarity === 'rare'));
+  // The universal material (#295), in its rare grade.
+  const material = content().materials[0];
   const herbs = 5;
   const materials = 3;
   const offers = [
     { kind: 'item', good: null, count: 1, item: JSON.stringify(item), start: sellPrice(item, content()) * 2, buyNow: sellPrice(item, content()) * 4 },
     { kind: 'herb', good: herb.id, count: herbs, item: null, start: Math.ceil(buyCeiling({ kind: 'herb', key: herb.id }, content()) * herbs), buyNow: null },
     (() => {
-      const key = stackKey(material.id, material.rarity);
+      const key = stackKey(material.id, 'rare');
       const start = Math.ceil(buyCeiling({ kind: 'material', key }, content()) * materials);
       return { kind: 'material', good: key, count: materials, item: null, start, buyNow: start * 2 };
     })(),

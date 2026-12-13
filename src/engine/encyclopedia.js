@@ -4,21 +4,23 @@
 // (data/encyclopedia.json). Its record (`discovered`, characters.discovered)
 // keeps a key for what the character has held: "item:sword" with the best
 // rarity got (the rarity's index + 1), "potion:…", "herb:…", "part:…",
-// "mineral:…" (Górnictwo's gems and ores) and "material:wolf-pelt:rare" for
-// each grade of a material, each 1. A full
-// set of items, or a count of discoveries reached, opens a chest once
-// (`claimed`, by the chest's id). A material held in the grade of its
-// species and the trophy's grades above it is a trophy: blows against its
-// creature hit harder.
+// "mineral:…" (Górnictwo's gems and ores) and "material:material:rare" for
+// each rarity of the universal material (#295; up to it "material:
+// wolf-pelt:rare" for each grade of each creature's material, kept in the
+// record), each 1. A full set of items, or a count of discoveries reached,
+// opens a chest once (`claimed`, by the chest's id). Up to #295 a material
+// held in the grade of its species and the trophy's grades above it was a
+// trophy: blows against its creature hit harder (1758 A: no trophies since;
+// the Warownia's Sala trofeów stays, fortress.js).
 
 import { recipeStanding } from './brewing.js';
-import { knownStack } from './crafting.js';
-import { areaDangers } from './hunt.js';
+import { knownStack, stackKey } from './crafting.js';
 import { gearWearers } from './gear.js';
 import { baseClasses, baseClassLevel, baseFamily } from './items.js';
 import { jewelPatternLevel, jewelPatternMade } from './jewelcraft.js';
 import { professionOpen, professionState, professionUnlockLevel } from './professions.js';
 import { shopLevelFor } from './shop.js';
+import { tannerySellsFrom } from './tannery.js';
 import { say } from './text.js';
 import { partSource, patternLevel, patternMade } from './workshop.js';
 
@@ -29,7 +31,6 @@ import { partSource, patternLevel, patternMade } from './workshop.js';
 /** @typedef {{ id: string, tier: number, name: string, bases: string[] }} ItemSet A set of item bases, with a chest. */
 /** @typedef {{ id: string, tab: string, chest: any, set?: ItemSet, count?: number }} Chest A chest of the Encyklopedia. */
 /** @typedef {Chest & { have: number, need: number, opened: boolean, ready: boolean }} ChestState A chest with how far it is. */
-/** @typedef {{ areas: Entry[], maxLevel: number }} Range Where a creature lives. */
 /** @typedef {{ level: number, classLevel: number, professions: Record<string, any> }} Levels A character's levels. */
 /** @typedef {{ levels?: Levels | null, patterns?: string[], hidden?: string[] }} Maker The character at a pattern: its levels, the patterns it learned by taking items apart (characters.patterns) and the professions this deployment hides (features.js). */
 /** @typedef {{ profession: string, open: boolean, reason: string | null }} Way The way from an entry to its pattern: the profession's screen, open, or shut with why. */
@@ -163,67 +164,6 @@ export function levelTier(level, content) {
  */
 export const baseTier = (baseId, content) => content.encyclopedia.tiers.findIndex((/** @type {Entry} */ tier) => tier.classLevel === baseClassLevel(baseId, content));
 
-// Where each creature lives: its inner regions in the order of the game, and
-// the highest level it comes at.
-/**
- * @param {Content} content
- * @returns {Map<string, Range>}
- */
-function creatureRanges(content) {
-  /** @type {Map<string, Range>} */
-  const ranges = new Map();
-  for (const region of content.regions) {
-    for (const area of region.areas) {
-      for (const danger of areaDangers(area, content)) {
-        const range = ranges.get(danger.monsterId) ?? { areas: [], maxLevel: 0 };
-        range.areas.push(area);
-        range.maxLevel = Math.max(range.maxLevel, danger.maxLevel);
-        ranges.set(danger.monsterId, range);
-      }
-    }
-  }
-  return ranges;
-}
-
-// The grades of a material a trophy asks for: its species' and the next
-// ones, trophy.grades in all, as far as the rarities go.
-/**
- * @param {string} materialId
- * @param {Content} content
- * @returns {string[]}
- */
-export function trophyGrades(materialId, content) {
-  const start = rarityIndex(content.materialsById[materialId].rarity, content);
-  const end = Math.min(content.rarities.length, start + content.encyclopedia.trophy.grades);
-  return content.rarities.slice(start, end).map((/** @type {Entry} */ rarity) => rarity.id);
-}
-
-/**
- * @param {Entry} material
- * @param {Discovered} discovered
- * @param {Content} content
- * @returns {boolean}
- */
-const hasTrophy = (material, discovered, content) => trophyGrades(material.id, content).every((rarityId) => discovered[`material:${material.id}:${rarityId}`]);
-
-// The bonus to the damage dealt to each creature whose trophy the character
-// has, by the creature's id; `only`, if given, keeps those creatures.
-/**
- * @param {Discovered} discovered
- * @param {Content} content
- * @param {string[] | null} [only]
- * @returns {Record<string, number>}
- */
-export function trophyBonuses(discovered, content, only = null) {
-  /** @type {Record<string, number>} */
-  const bonuses = {};
-  for (const material of content.materials) {
-    if (only && !only.includes(material.monster)) continue;
-    if (hasTrophy(material, discovered, content)) bonuses[material.monster] = content.encyclopedia.trophy.damage;
-  }
-  return bonuses;
-}
-
 // Built once for each content, as the game's data does not change while it
 // runs (the code review: the sets and the chests were built anew for every
 // character view). What comes back is shared: callers only read it.
@@ -259,14 +199,13 @@ export const itemSets = once((content) => {
   return sets;
 });
 
-// What counts for a tab's thresholds: discovered entries (a material by
-// any of its grades).
+// What counts for a tab's thresholds: discovered entries (since #295 the
+// rarities of the universal material).
 /** @type {Record<string, (discovered: Discovered, content: Content) => number>} */
 const TALLIES = {
   potions: (discovered, content) => content.potions.filter((/** @type {Entry} */ potion) => discovered[`potion:${potion.id}`]).length,
   herbs: (discovered, content) => content.herbs.filter((/** @type {Entry} */ herb) => discovered[`herb:${herb.id}`]).length,
-  materials: (discovered, content) =>
-    content.materials.filter((/** @type {Entry} */ material) => content.rarities.some((/** @type {Entry} */ rarity) => discovered[`material:${material.id}:${rarity.id}`])).length,
+  materials: (discovered, content) => content.rarities.filter((/** @type {Entry} */ rarity) => discovered[`material:${stackKey(content.materials[0].id, rarity.id)}`]).length,
   parts: (discovered, content) => content.parts.filter((/** @type {Entry} */ part) => discovered[`part:${part.id}`]).length,
   minerals: (discovered, content) => content.minerals.filter((/** @type {Entry} */ mineral) => discovered[`mineral:${mineral.id}`]).length,
 };
@@ -522,40 +461,27 @@ function herbEntry(herb, discovered, content, fromEvents) {
   };
 }
 
+// The universal material's entry in a rarity (#295): its stack as the id,
+// left by beaten creatures, and sold by the tanner from a standing of the
+// relation with him (tannerySellsFrom).
 /**
  * @param {Entry} material
+ * @param {Entry} rarity
  * @param {Discovered} discovered
- * @param {Set<string>} met
  * @param {Content} content
- * @param {Range} range
  */
-function materialEntry(material, discovered, met, content, range) {
-  /** @type {Entry[]} */
-  const grades = content.rarities.filter((/** @type {Entry} */ rarity) => discovered[`material:${material.id}:${rarity.id}`]);
-  const found = grades.length > 0;
-  const monster = content.monstersById[material.monster];
-  const trophy = trophyGrades(material.id, content);
-  const won = hasTrophy(material, discovered, content);
-  const percent = Math.round(content.encyclopedia.trophy.damage * 100);
-  /** @param {string[]} ids */
-  const gradeNames = (ids) => ids.map((id) => content.raritiesById[id].name).join(', ');
+function materialEntry(material, rarity, discovered, content) {
+  const key = stackKey(material.id, rarity.id);
+  const found = Boolean(discovered[`material:${key}`]);
+  const standing = tannerySellsFrom(rarity.id, content);
   return {
-    id: material.id,
+    id: key,
+    materialId: material.id,
     found,
-    name: found ? material.name : text(content, 'unknown'),
-    rarity: material.rarity,
-    monsterId: material.monster,
-    grades: grades.map((rarity) => rarity.id),
-    trophy: { grades: trophy, won },
+    name: found ? (material.names?.[rarity.id] ?? material.name) : text(content, 'unknown'),
+    rarity: rarity.id,
     description: found ? material.description : null,
-    sources: [
-      text(content, 'materialDrop', {
-        monster: met.has(material.monster) ? monster.name : text(content, 'unknown'),
-        areas: range.areas.map((area) => area.name).join(', '),
-      }),
-      found && text(content, 'materialGrades', { grades: gradeNames(grades.map((rarity) => rarity.id)) }),
-      won ? text(content, 'trophyWon', { percent, monster: monster.name }) : text(content, 'trophyNeeds', { grades: gradeNames(trophy), percent }),
-    ].filter(Boolean),
+    sources: [text(content, 'materialSource'), standing && text(content, 'materialTannery', { standing })].filter(Boolean),
   };
 }
 
@@ -611,8 +537,8 @@ function mineralEntry(mineral, discovered, content) {
 }
 
 // The tier a character is in on each tab, to unfold first: items by its
-// class level, potions, herbs and minerals by the level of their profession,
-// and materials by its level. None without `levels`.
+// class level, potions, herbs and minerals by the level of their profession
+// (materials have no tiers since #295). None without `levels`.
 /**
  * @param {Levels | null} levels
  * @param {Content} content
@@ -628,22 +554,21 @@ function currentTiers(levels, content) {
     potions: levelTier(profession(content.brewing.profession), content),
     herbs: levelTier(profession(content.gathering.profession), content),
     minerals: levelTier(profession(content.mining.profession), content),
-    materials: levelTier(levels.level, content),
   };
 }
 
 // The Encyklopedia as a character sees it: each tab with its tiers of
 // entries (a stranger as "???" with only where to get it), how many are
 // discovered, and the chests; the tier the character is in is `current`.
-// `met` is the creatures met (characters.met), `levels` the character's
-// { level, classLevel, professions }; `patterns` and `hidden` lead an item
-// to its pattern (patternWay).
+// `levels` is the character's { level, classLevel, professions };
+// `patterns` and `hidden` lead an item to its pattern (patternWay). The
+// creatures met (`met`, characters.met) named the creature of a material up
+// to #295 and count no more.
 /**
- * @param {{ discovered: Discovered, claimed: string[], met: string[], levels?: Levels | null, patterns?: string[], hidden?: string[] }} character
+ * @param {{ discovered: Discovered, claimed: string[], met?: string[], levels?: Levels | null, patterns?: string[], hidden?: string[] }} character
  * @param {Content} content
  */
-export function encyclopediaView({ discovered, claimed, met, levels = null, patterns = [], hidden = [] }, content) {
-  const metSet = new Set(met);
+export function encyclopediaView({ discovered, claimed, levels = null, patterns = [], hidden = [] }, content) {
   const current = currentTiers(levels, content);
   const chests = chestStates(discovered, claimed, content);
   /** @param {ChestState} entry */
@@ -660,7 +585,6 @@ export function encyclopediaView({ discovered, claimed, met, levels = null, patt
   });
   /** @type {Maker} */
   const maker = { levels, patterns, hidden };
-  const ranges = creatureRanges(content);
   const fromEvents = eventHerbs(content);
   // A level past the last tier with entries, as a profession above the 100th
   // (825) on the potions, herbs and minerals, is in that last one.
@@ -682,12 +606,7 @@ export function encyclopediaView({ discovered, claimed, met, levels = null, patt
   const items = content.bases.map((/** @type {import('./workshop.js').Base} */ base) => ({ ...itemEntry(base, discovered, content, maker), tier: baseTier(base.id, content) }));
   const potions = [...content.potions].sort((a, b) => a.level - b.level).map((potion) => potionEntry(potion, discovered, content));
   const herbs = [...content.herbs].sort((a, b) => a.level - b.level).map((herb) => herbEntry(herb, discovered, content, fromEvents));
-  /** @type {{ entry: ReturnType<typeof materialEntry>, maxLevel: number }[]} */
-  const ranged = content.materials.map((/** @type {Entry} */ material) => {
-    const range = ranges.get(material.monster) ?? { areas: [], maxLevel: 1 };
-    return { entry: materialEntry(material, discovered, metSet, content, range), maxLevel: range.maxLevel };
-  });
-  const materials = ranged.sort((a, b) => a.maxLevel - b.maxLevel).map(({ entry, maxLevel }) => ({ ...entry, tier: levelTier(maxLevel, content) }));
+  const materials = content.rarities.map((/** @type {Entry} */ rarity) => materialEntry(content.materials[0], rarity, discovered, content));
   const parts = [...content.parts].sort((a, b) => rarityIndex(a.rarity, content) - rarityIndex(b.rarity, content)).map((part) => partEntry(part, discovered, content));
   const minerals = [...content.minerals].sort((a, b) => a.level - b.level).map((mineral) => mineralEntry(mineral, discovered, content));
 
@@ -707,12 +626,7 @@ export function encyclopediaView({ discovered, claimed, met, levels = null, patt
     },
     potions: { ...count(potions), tiers: byTier(potions, (entry) => levelTier(entry.level, content), tierHeadings(content, false), 'potions'), chests: tabChests('potions') },
     herbs: { ...count(herbs), tiers: byTier(herbs, (entry) => levelTier(entry.level, content), tierHeadings(content, false), 'herbs'), chests: tabChests('herbs') },
-    materials: {
-      ...count(materials),
-      trophies: materials.filter((entry) => entry.trophy.won).length,
-      tiers: byTier(materials, (entry) => entry.tier, tierHeadings(content, false), 'materials'),
-      chests: tabChests('materials'),
-    },
+    materials: { ...count(materials), entries: materials, chests: tabChests('materials') },
     parts: { ...count(parts), entries: parts, chests: tabChests('parts') },
     minerals: { ...count(minerals), tiers: byTier(minerals, (entry) => levelTier(entry.level, content), tierHeadings(content, false), 'minerals'), chests: tabChests('minerals') },
   };

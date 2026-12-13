@@ -3415,6 +3415,87 @@ Autor, 12.12.2026: „Kolejną rzeczą do zrobienia będzie wygenerowanie więks
     - Brakujący szczegół: w Sklepie są tylko wyglądy całego Obozu, a ozdoby za 50–100 PS kupuje się dalej w panelu, bo autor pytał tylko o wygląd.
     - W „Jak to działa?” Sklepu doszło zdanie o wyglądzie Obozu (`data/cosmetics.json` i `data/en/cosmetics.json`).
 
+## Nowe nazwy dwóch umiejętności (1761, 13.12.2026, od 0.7.40)
+
+Pytanie 1761: dwie umiejętności form nazywały się tak samo jak inne umiejętności. Autor: „1761 Niezachwiany okey, natomiast nie wiem czy Piorun kulisty już gdzieś nie występuje, chyba to nawet stwór jakiś, wymyśl może inną nazwę”.
+
+1. **Bastion:** `unbending` nazywała się „Nieugięty”, tak samo jak umiejętność ścieżki Strażnika (`unyielding`). Teraz „Niezachwiany”, po angielsku "Unwavering".
+2. **Gromowładny:** `ball-lightning` nazywała się „Kula piorunów”, tak samo jak umiejętność Władcy Piorunów (`thunder-orb`). „Piorun Kulisty” to stwór (`data/monsters.json`), a po angielsku "Ball Lightning" to nazwa tego stwora i przyrostek afiksu, więc nowa nazwa to „Serce burzy”, po angielsku "Heart of the Storm". Opis umiejętności dalej mówi o kuli piorunów, bo tak ona wygląda w walce.
+3. Obie umiejętności działają tak samo jak dotąd. Dawne wpisy „Co nowego” zostają ze starymi nazwami, bo opisują tamte wersje.
+
+## Tryb uproszczony: krótkie opisy form, umiejętności i mieszkańców (#299, 13.12.2026, od 0.7.39)
+
+Autor (12.12.2026): „uprościć … Umiejętności … sprowadzić to do krótkich ogólnych informacji i krótkiego info że coś jest lepsze coś gorsze”. Makiety 1739–1750: 1739–1742 i 1744–1750 przyjęte, w 1743 wariant C: punkty umiejętności gracz dalej rozdaje sam.
+
+1. **Karta formy klasy (ewolucji).** W trybie uproszczonym: ▲ w czym forma jest najlepsza (`strong`), ▼ w czym słabsza (`weak`), cecha jednym zdaniem (`trait.brief`) i każda z dwóch umiejętności jednym zdaniem (`brief`). Przyrost atrybutów, pełna cecha i liczby umiejętności są pod „Szczegóły: wszystkie liczby”.
+2. **Karta umiejętności.** Jedno zdanie, co umiejętność robi; przy umiejętnościach ścieżek także ▲ i ▼. Opis, liczby i koszt są pod „Szczegóły: wszystkie liczby”.
+3. **Mieszkańcy Osady, Awatar Systemu i gwiazdki u Zaklinaczki.** Jedno krótkie zdanie, a pełny tekst pod „Pełny opis”.
+4. **Budynki obozu, Kuźnia, Kultywacja i zasady wyprawy.** W trybie uproszczonym krótsze opisy; w zwykłym trybie bez zmian.
+5. **Brakujący szczegół: krótkie opisy wszystkich form.** Makiety pokazały 3 formy i 21 umiejętności; teraz krótkie teksty mają wszystkie 75 form i 150 umiejętności form, po polsku i po angielsku. Są bez liczb i procentów, prostymi słowami i zgodne z zasadami umiejętności i cechy; dokładne liczby są zawsze pod „Szczegóły”. Gdy cecha albo umiejętność kolejnej formy to ta sama zasada z większymi liczbami, krótki opis powtarza poprzedni ze słowem „jeszcze”, „dużo” albo „potężny”, żeby było widać wzrost (np. Szał → Szał bez granic). Długie cechy mają w krótkim opisie to, co najważniejsze, a resztę pod „Szczegóły”. Pilnuje tego `test/simple-texts.test.js`.
+6. **Brakujący szczegół: Wszebor.** Po materiałach uniwersalnych (0.7.36) jego krótki opis to „Skupuje i sprzedaje materiały.”.
+
+## Stół rozbiórki: na start 1 sztuka i suwak (#311, 13.12.2026, od 0.7.38)
+
+Autor: „Niech w Stole rozbiórki domyślnie wybiera 1 sztukę materiału, a nie maksymalna ilość, do tego trzeba zrobić tam suwaki obok samych plusów i minusów”.
+
+1. **Na start 1 sztuka.** Zaznaczony materiał w zakładce „Materiały” ma pod sobą najpierw 1 sztukę, a nie cały stos. „wszystkie” dalej wybiera cały stos, a „Przerób wszystko” przerabia wszystkie materiały jak dotąd. Karta materiału zaczynała już od 1 sztuki.
+2. **Suwak.** Między „−” a „+” stoi suwak od 1 do liczby sztuk w stosie, taki jak w Skrzyni Konta. Nad nim liczba sztuk na środku i „wszystkie” z prawej (`piecesPicker` w `src/client/craft-table.js`).
+3. **Brakujący szczegół.** Ten sam wybór liczby ma karta materiału, także otwarta z plecaka, bo to ta sama karta. Inne okna z „−” i „+” (zioła, mikstury, Garbarnia, Skrzynia gildii) zostają bez zmian, bo autor pisał o Stole rozbiórki.
+
+## Zimowe zadanie: „Złów rybę na Wigilię” (#309, 13.12.2026, od 0.7.37)
+
+Autor: „Trzeba zmienić nazwę zimowego zadania z "Złów karpia na Wigilie" na "Złów rybę na Wigilie", bo liczy przecież się każda ryba w zadaniu”.
+
+1. **Nazwa i licznik.** Zadanie nazywa się „Złów rybę na Wigilię” (po angielsku „Catch a fish for Christmas Eve”) i liczy każdą złowioną rybę na każdym poziomie Rybołówstwa (`winterGainSql` w `src/server/winter.js`). Do 0.7.36 każda ryba liczyła się tylko poniżej poziomu karpia (16.), a od niego sam karp, i wtedy zadanie nazywało się „Złów karpia na Wigilię”. Sama zmiana nazwy mówiłaby nieprawdę od 16. poziomu, więc zmienił się też licznik: zostaje jedna zasada, każda ryba, tak jak napisał autor.
+2. **Brakujący szczegół.** Zadanie ma dalej id `carp` (`quests.list` w `data/winter.json`), żeby nagroda odebrana przed zmianą nie dała się odebrać drugi raz tego samego dnia. Obrazkiem zadania zostaje karp, wigilijna ryba.
+
+## Zaklęcie żywiołu za części rzadkości przedmiotu (#308, 13.12.2026, od 0.7.37)
+
+Autor: „A co z Wiedaną i zaklinaniem żywiołu? Musisz edytować jej wymagania na części może tylko danej rzadkości”.
+
+1. **Koszt.** Zaklęcie żywiołu u Zaklinaczki kosztuje złoto jak dotąd i 3 części do rzemiosła w rzadkości zaklinanego przedmiotu (`partCount` w `imbue` w `data/settlement.json`, `imbueCost` i `imbueBlock` w `src/engine/settlement.js`): przedmiot pospolity bierze Ścinki, rzadki Rzemienie, unikalny Okucia, epicki Okruchy kryształu, legendarny Bursztyn, mityczny Krwawnik, a boski Gwiezdny odprysk. Każdy żywioł kosztuje tyle samo. Tak samo przy przedmiotach, które noszą towarzysze.
+2. **Brakujący szczegół: „danej rzadkości”.** Autor nie napisał, czyjej rzadkości ani ile sztuk. Rzadkość jest rzadkością zaklinanego przedmiotu, jak w Warsztacie (wykucie broni to 6 części jej rzadkości) i przy Stole rozbiórki, a sztuki są 3, tyle co dotąd materiału.
+3. **Bez wyboru zapłaty.** Okno nie ma już „Płacisz:”, materiału żywiołu, 20 Okruchów kryształu ani 2 Bursztynów (punkty 1 i 3 z „Zaklęcie żywiołu za części (1072)” i materiał żywiołu z #295 przestają obowiązywać) ani „Poproś gildię”, bo gildia prosi tylko o materiały. Przy każdym żywiole stoi cena, złoto i części, z tym, ile postać ich ma. Gdy części brakuje, pod przedmiotem jest zdanie: „Części tej rzadkości kupisz na Ladzie złomiarza i na Targowisku, a Stół rozbiórki robi je z rozebranych przedmiotów tej rzadkości.”
+4. Strona sprzed zmiany, która wyśle jeszcze wybraną zapłatę (`pay`), niczego nie zmienia: płacą tylko części rzadkości przedmiotu.
+
+## „Walcz N razy” przy rywalu (#307, 13.12.2026, od 0.7.37)
+
+Autor przekazał zgłoszenie gracza: „Trzeba naprawić przycisk walcz X razy na arenie”. Gracz wybrał rywala za 23 punkty oceny i nacisnął „Walcz 4 razy”, a wszystkie cztery walki poszły z innym rywalem, za 4 punkty. Tak działał przycisk z 1491 B: stał pod listą i zawsze brał rywala o najniższym poziomie.
+
+1. **Przycisk przy rywalu.** „Walcz N razy” stoi przy każdym rywalu obok „Walcz” (na telefonie obok, na komputerze pod nim), na Arenie i na Arenie drużynowej, gdy zostały co najmniej dwie walki. Pierwsza walka jest z tym rywalem, a każda następna z rywalem z nowej listy, za którego wygraną można zgarnąć najbliżej tylu punktów oceny co za pierwszego (przy równej różnicy niższy poziom, potem niższa ocena; `nearestRival` w `src/client/pvp-arena.js`). Pod listą jest zdanie: „„Walcz N razy” przy rywalu: pierwsza walka z nim, a każda następna z rywalem za podobną liczbę punktów oceny.” (na Arenie drużynowej „przy drużynie”).
+2. **Brakujący szczegół.** Po każdej walce serwer losuje nowych rywali bez tego, z którym była walka, więc z jednym rywalem nie da się stoczyć kilku walk z rzędu. Dlatego kolejne walki biorą rywala za podobną stawkę.
+3. Podsumowanie „Walki na Arenie” zostaje bez zmian.
+
+## Materiały uniwersalne (#295, 12.12.2026, od 0.7.36)
+
+Autor, 12.12.2026: „Musimy zmienić moduł całkowicie i podejście do materiałów. Niepotrzebnie jest ich tyle że każdy stwór ma swój. Powinny być uniwersalne, bo nie mają osobnych zastosowań. Zróbmy po prostu materiał pospolity, rzadki, unikalny itd. Będzie wymagac to przerobienia wielu rzeczy, wiem, w tym Wszebora i Garbarnię. Trzeba będzie też wygenerowac ikonę na każdy uniwersalny materiał”.
+
+1. **Jeden materiał w siedmiu rzadkościach.** Zamiast 360 materiałów stworów (skóra wilka, pióro kruka…) jest jeden materiał, `material` w `data/materials.json`: pospolity, rzadki, unikalny, epicki, legendarny, mityczny i boski. Stwór zostawia go w rzadkości swojego gatunku (`rarity` w `data/monsters.json`, czyli dawna rzadkość jego materiału), a czasem rzadszy, jak dotąd. Każda rzadkość ma własną ikonę z PixelLab (1751–1757, wybrane przez autora 13.12.2026: wersja 2 boskiego, wersja 1 pozostałych).
+2. **Zapasy graczy.** Migracja `migrations/0205_universal_materials.sql` zamienia materiały postaci na nowy, sumując sztuki tej samej rzadkości: 10 rzadkich futer i 5 rzadkich piór daje 15 rzadkich materiałów. Tak samo zmienia znaczniki sztuk od innych postaci, oferty, paczki i dziennik Targowiska, prośby Gildii i Skrzynię Konta (sztuki jednej rzadkości w jednym wierszu).
+   - **Chwila wdrożenia.** Migracja idzie przed nową wersją serwera, więc przez kilkanaście sekund stara wersja może jeszcze zapisać dawny materiał. Serwer sumuje go przy pierwszym odczycie postaci (`canonicalMaterials` w `src/server/characters.js`), tak samo czyta zapisane raporty wypraw i oferty Wymiany (`keptRun`, `offerOf`), a do 31.01.2027 co godzinę przegląda tabele towarów (`sweepLegacyMaterials` w `src/server/legacy-materials.js`). Wiadomość na czacie z dawnym materiałem pokazuje nowy.
+3. **Encyklopedia.** Zakładka materiałów ma 7 pozycji, po jednej na rzadkość, bez tierów, a przy każdej, skąd ją wziąć: stwory (im rzadszy stwór i wyższy jego poziom, tym rzadszy materiał) i Garbarnia od danego stopnia relacji. Skrzynie materiałów są przy 3, 5 i 7 rzadkościach zamiast przy 10, 25, … 290 materiałach różnych stworów. Każda rzadkość, którą postać miała przed #295, liczy się jako znaleziona. Skrzynię według dawnej liczby, do której postać doszła i której nie otworzyła, migracja otworzyła za nią, ze złotem, Punktami Czasu i Punktami Systemu, żeby nic zdobytego nie przepadło.
+4. **Trofea (1758 A, autor 13.12.2026).** Trofeum Encyklopedii (trzy stopnie materiału stwora, +5% obrażeń przeciw niemu) znika, bo stwór nie ma już własnego materiału. Premie Sali trofeów zostają. Dawne wpisy materiałów zostają w zapisie postaci (nic już ich nie czyta), a dawne ikony materiałów w `src/client/art/materials/` (B: zdobyte trofea zostają i C: trofeum za wiele wygranych z jednym stworem autor odrzucił).
+   - **Balans.** Postać z trofeami zadaje stworom, których trofea miała, o 5% mniej obrażeń. Mediana wspinaczki w Wieżach w symulacji (`tools/difficulty-sim.mjs`) się nie zmienia: piętra 72, 195 i 281 na 100., 200. i 300. poziomie. Ściany Wież nie były mierzone od nowa.
+5. **Garbarnia.** Wszebor skupuje materiał w każdej rzadkości. Sprzedaje go w każdej rzadkości do najwyższej, na jaką pozwala relacja (Obcy: pospolity, Znajomy: rzadki, Stały klient: unikalny, Przyjaciel: epicki), a przy najwyższym stopniu, Przyjaciel, także legendarny, do 5 sztuk dziennie (#289; od 0.7.30 do 0.7.35 od stopnia Zaufany). Autor przy makiecie 1759, 13.12.2026: „Nie no Wszebor musi sprzedawać legendarne materiały dopiero na najwyższym stopniu relacji dalej z tą zasadą co była”. Nie losuje już towaru dnia, bo w każdej rzadkości jest jeden materiał (`tanneryGoods` w `src/engine/tannery.js`). Przeszywanie działa jak dotąd.
+   - **Dar Bractwa Łowców** to sztuki najrzadszego materiału, jaki Wszebor sprzedaje przy danym stopniu: 6, 6, 12 i 15 (dotąd 2, 2, 4 i 5 sztuk każdego z trzech rodzajów, czyli tyle samo sztuk).
+6. **Gdzie jeszcze.**
+   - **Zlecenia Osady** proszą o materiał w rzadkości zwykłych stworów, które postać spotkała. Dawne zlecenie z materiałem stwora losuje się od nowa.
+   - **Zaklinaczka:** żywioł kosztuje materiał w rzadkości dawnego materiału żywiołu (ogień: rzadki, błyskawica i natura: unikalny). *Od 0.7.37 części w rzadkości przedmiotu: zob. #308.* Przekucie i Kowadło biorą materiał rzadkości przedmiotu z jednego stosu (do #295 różne materiały tej rzadkości się sumowały, 481 B).
+   - **Prośby Gildii** proszą o materiał danej rzadkości.
+   - **Poszukiwany** zostawia trofeum: materiał w rzadkości swojego gatunku (dotąd brakujący stopień trofeum Encyklopedii). Czempion piętra Wieży daje sztukę materiału w swojej rzadkości.
+   - **Podarunki mieszkańców:** lubiany materiał to materiał w rzadkości zwykłych stworów, które postać spotkała.
+   - **Inne nagrody z materiałem** (Portal Materiałów, Kulki Systemu, Ołtarz w Podboju, Skrzynia Sławy Gildii, Próby Gildii i Salon Gier) dają materiał w tej rzadkości, w jakiej dawały dotąd materiał stwora, więc szanse rzadkości się nie zmieniają.
+7. **Wygląd.** Plecak, Stół rozbiórki, Skrzynia Konta, Wymiana i Garbarnia pokazują jeden wiersz na rzadkość, bez zwijanych grup rzadkości z 28.11.2026 i 9.12.2026 (makiety 1759 i 1760). Wiersze nie powtarzają słowa rzadkości, bo mówi je nazwa („Materiał rzadki”). Napis „Pasuje każdy…” przy zamówieniach zniknął.
+8. **Teksty** są po polsku i po angielsku (`data/materials.json`, `data/encyclopedia.json`, `data/settlement.json` i ich wersje w `data/en/`, `data/en/strings.json`), a wpis „Co nowego?” też w obu językach.
+
+## Tryb uproszczony: krótka karta przedmiotu, którego postać nie założy (#299, 12.12.2026, od 0.7.35)
+
+Autor, 12.12.2026: „tryb uproszczony miałem włączony a jeden z przedmiotów dalej normalnie się pokazywał a nie w uproszczeniu”. Karta przedmiotu skracała się w trybie uproszczonym tylko wtedy, gdy postać mogła go założyć (1690 A), bo tylko wtedy przedmiot ma Moc postaci. Przedmiot innej klasy albo o zbyt wysokim poziomie pokazywał pełną kartę.
+
+1. **Każda karta w trybie uproszczonym jest krótka** (`itemCard` w `src/client/screens/character.js`). Przedmiot bez Mocy dla postaci ma u góry obrazek, nazwę, rodzaj i poziom, a wszystkie liczby, klasy, wymagania i cenę u złomiarza pod „Szczegóły: wszystkie liczby”, jak przedmiot z Mocą.
+2. **Od razu dlaczego.** Zdanie, dlaczego postać nie założy przedmiotu („Twoja klasa nie może używać tego przedmiotu…”, „Ten przedmiot założysz od…”), stoi w trybie uproszczonym zaraz pod nagłówkiem i Mocą, a w trybie zwykłym na dole karty, jak dotąd.
+3. Ramka „Może założyć” i „Co da towarzyszom” zostają bez zmian. Krótsze opisy umiejętności i innych długich tekstów (druga część prośby autora) najpierw jako makiety na stronie ocen.
+
 ## Skrzynia konta: włóż wszystko i zaznaczone (12.12.2026, od 0.7.34)
 
 Autor, 12.12.2026: „Do skrzyni konta powinna być opcja włóż wszystko i włóż zaznaczone.” To odwrotność „Wyjmij wszystko” i „Wyjmij zaznaczone” (27.11.2026) i działa w ten sam sposób.
@@ -4898,7 +4979,7 @@ Trzecia część propozycji gracza (poz. 229) z notatek niżej („Przyciski zbi
 Druga część propozycji gracza (poz. 229) z notatki niżej („Szybka partia kart”): „co się da to zautomatyzować żeby mniej czasu poświęcać grze”. Autor wybrał na stronie ocen 1491 B: „przyciski zbiorcze na miejscu, bez nowego ekranu: – na Arenie „Walcz 5 razy”; – przy Postrachu Krainy, Bestii Gildii i strażniku „Atakuj 3 razy”; – w Kwaterach „Porozmawiaj ze wszystkimi”; – w oblężeniu „Powtarzaj mój rozkaz”: ostatni rozkaz wraca sam w każdej turze, dopóki go nie zmienisz. … Po każdym przycisku dostajesz jedno podsumowanie, a powtórki już się same nie otwierają.”
 
 1. **Jak działa przycisk.** Gra wysyła po kolei tyle zwykłych dotknięć, ile zostało na dziś (`repeated` w `src/client/bulk.js`), a serwer odpowiada na każde jak na pojedyncze: te same sprawdzenia, nagrody, liczniki i zapis. Nie ma osobnego żądania zbiorczego (poza Kwaterami, punkt 5). Przycisk jest widoczny, gdy zostały co najmniej dwie walki albo dwa ataki, i podaje ich liczbę („Walcz 4 razy”, „Atakuj 2 razy”). Seria kończy się wcześniej, gdy boss, Bestia albo strażnik padnie, gdy nie ma już rywala albo gdy serwer odmówi (np. po dotknięciu w drugiej karcie). Podsumowanie pokazuje wtedy to, co zdążyło się wydarzyć, i powód odmowy.
-2. **Arena.** „Walcz N razy” jest pod listą rywali, a pod nim zdanie „Za każdym razem gra wybierze rywala o najniższym poziomie.”. Gra bierze rywala o najniższym poziomie, przy równym poziomie tego o najniższej ocenie, a przy równej ocenie pierwszego na liście. Po każdej walce wybiera z nowej listy, którą daje serwer. Podsumowanie „Walki na Arenie” podaje wynik, rywala i zmianę oceny w każdej walce, a na dole ocenę przed pierwszą i po ostatniej walce.
+2. **Arena.** *Od 0.7.37 przycisk stoi przy każdym rywalu: zob. „„Walcz N razy” przy rywalu (#307)”.* „Walcz N razy” jest pod listą rywali, a pod nim zdanie „Za każdym razem gra wybierze rywala o najniższym poziomie.”. Gra bierze rywala o najniższym poziomie, przy równym poziomie tego o najniższej ocenie, a przy równej ocenie pierwszego na liście. Po każdej walce wybiera z nowej listy, którą daje serwer. Podsumowanie „Walki na Arenie” podaje wynik, rywala i zmianę oceny w każdej walce, a na dole ocenę przed pierwszą i po ostatniej walce.
 3. **Postrach Krainy, Bestia Gildii i strażnik Wyprawy.** Przy Postrachu „Atakuj N razy” jest pod „Atakuj”. Przy Bestii i strażniku pod Ciosem i Podcięciem jest rząd „Atakuj N razy:” z oboma przyciskami, bo rodzaj ataku wybiera gracz. Podsumowanie podaje obrażenia każdego ataku, ich sumę, karty Talii Systemu, które wypadły, i co zostało na dziś. Efekt ciosu w Postrach i w Bestię gra raz, po zamknięciu podsumowania, z sumą obrażeń.
 4. **Bez samych powtórek.** Walki z serii nie odtwarzają się same. Każda linia podsumowania ma „Obejrzyj walkę”, a pod odtworzeniem jest „Wróć do podsumowania”. Pojedyncze „Walcz” i „Atakuj” działają jak dotąd, z odtworzeniem.
 5. **Kwatery.** „Porozmawiaj ze wszystkimi (N)” jest nad kartami towarzyszy, gdy na rozmowę czeka co najmniej dwóch. Jedno żądanie (`POST /api/settlement/talk-all`, `talkWithAll` w `src/server/settlement.js`) rozmawia z każdym, z kim gracz jeszcze dziś nie rozmawiał, tak samo jak rozmowy po kolei (ten sam fragment historii albo słowo dnia, ten sam przyrost relacji), i zapisuje wszystkie naraz. Podsumowanie „Rozmowy w Kwaterach” pokazuje popiersie, imię, słowa towarzysza i to, co rozmowa dała.
@@ -7666,7 +7747,7 @@ Rozstrzygnięte najprostszym rozwiązaniem zgodnym z przyjętymi makietami (1044
 4. **Mikstury** trafiają do plecaka jak od innego gracza (Encyklopedia nie liczy ich jako własnego odkrycia). Gdy plecak jest pełny, nagroda czeka, aż zrobi się w nim miejsce, z komunikatem, a dzień nie przepada do północy.
 5. **Zimowy zestaw** to przedmioty Sklepu Systemu z `event: winter` w `data/cosmetics.json`, bez ceny: nie da się ich kupić, a w Sklepie widać je dopiero u postaci, która je ma, żeby mogła je założyć i zdjąć. Aura Śnieżyca to płatki śniegu prószące wokół postaci (`sparks: fall`, 1044.10 na stronie ocen).
 6. **Wersja testowa** (`WINTER: test` w `wrangler.jsonc`) ma kalendarz codziennie: dzień miesiąca jest dniem kalendarza (po 24. jak 24.), żeby dało się go sprawdzić przed grudniem. W grze kalendarz działa tylko 1–24.12.
-7. **Zimowe zadania (1044.4)** są w czwartej zakładce pergaminu zadań narratora, „Zimowe”, przez cały grudzień (dni zimowego Obozu). Codziennie te same trzy: 10 gałązek jodły z wypraw, karp z Rybołówstwa i dowolna potrawa z Gotowania. Każde daje 15 Punktów Czasu i złoto za 20 minut wypraw na poziomie postaci, a wszystkie trzy jednego dnia pakiet kart (skrzynia w rogu). Nie da się ich przelosować.
+7. **Zimowe zadania (1044.4)** są w czwartej zakładce pergaminu zadań narratora, „Zimowe”, przez cały grudzień (dni zimowego Obozu). Codziennie te same trzy: 10 gałązek jodły z wypraw, karp z Rybołówstwa (*od 0.7.37 każda ryba: zob. #309*) i dowolna potrawa z Gotowania. Każde daje 15 Punktów Czasu i złoto za 20 minut wypraw na poziomie postaci, a wszystkie trzy jednego dnia pakiet kart (skrzynia w rogu). Nie da się ich przelosować.
    - Gałązki jodły nie są przedmiotem w plecaku, tylko licznikiem zadania: jedna gałązka co 10 minut wyprawy, bez wyprawy przegranej. Tak nie trzeba nowego materiału na Targowisku, w Skrzyni Konta i w Encyklopedii.
    - Przed 16. poziomem Rybołówstwa (poziom karpia) liczy się dowolna ryba („Złów rybę na Wigilię”). Zadanie profesji, której postać jeszcze nie ma (Rybołówstwo i Gotowanie od 25. poziomu postaci), jest zamknięte z napisem „Od 25. poziomu postaci” i skrzynia czeka tylko na otwarte zadania.
    - Na telefonie cztery zakładki stoją w dwóch rzędach po dwie (1047 na stronie ocen).
@@ -7714,6 +7795,8 @@ Gracz (poz. 36) na czacie: „Da się jakoś zobaczyć historię licytacji? Któ
 3. Wpisy przegranych liczą się do limitu Rejestru (ostatnie wpisy) tak jak inne. Licytacje zakończone przed 0.4.19 nie mają takich wpisów.
 
 ## Zaklęcie żywiołu za części (1072, 17.11.2026, od 0.4.19)
+
+*Od 0.7.37 zaklęcie kosztuje 3 części w rzadkości przedmiotu, bez wyboru zapłaty: zob. „Zaklęcie żywiołu za części rzadkości przedmiotu (#308)”.*
 
 Autor: „Niech zaklinanie żywiołu będzie możliwe nie tylko zależnie od konkretnych materiałów w sensie posiadania ich - niech da się je jakkolwiek sensownie zdobyć, bo nie da się czasem tego żywiołu zakląć wcale”, „szczególnie że to nie leci regularnie” i „ewentualnie dodaj opcje innych materiałów albo dużych ilości części, na przykład legendarnych albo chociaż epickich”. Po makietach: „Akceptuję nowe okno zaklinania”.
 
@@ -13586,7 +13669,7 @@ Autor: „713 A, 714 A”.
 
 Gracz na czacie: „Stół rozbiórki – nie da się wybrać ilości pojedynczego materiału do przerobienia, tylko wrzuca od razu wszystkie”. Autor: „sprawdziłem, to prawda da się to zrobić tylko w plecaku”. Na ekranie Stołu dotknięcie nazwy materiału otwierało już kartę z wyborem liczby, ale kółko zaznaczenia i „Przerób zaznaczone” brały zawsze cały stos, a tę drogę wybierają gracze.
 
-1. Zaznaczony materiał pokazuje pod sobą wybór liczby sztuk: „−”, liczba, „+” i „wszystkie”. Na początek to cały stos, jak dotąd.
+1. Zaznaczony materiał pokazuje pod sobą wybór liczby sztuk: „−”, liczba, „+” i „wszystkie”. Na początek to cały stos, jak dotąd. *Od 0.7.38 na początek 1 sztuka, a między „−” i „+” stoi suwak: zob. „Stół rozbiórki: na start 1 sztuka i suwak”.*
 2. „Przerób zaznaczone” wysyła każdy zaznaczony materiał z jego liczbą (`counts` przy `keys` w `POST /api/craft/materials`). Liczba większa niż stos bierze cały stos, a liczba, która nie jest całkowita i dodatnia, nic nie zmienia (cały stos).
 3. Podpowiedź nad listą: „Zaznacz kilka, żeby przerobić je naraz: pod zaznaczonym wybierzesz, ile sztuk.”
 

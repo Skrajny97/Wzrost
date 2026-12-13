@@ -63,7 +63,7 @@ before(async () => {
     minerals: [],
     pantry: [],
     scrollGoods: [],
-    crafting: { pace: 0, queue: [], limit: 5, materials: [{ key: 'wolf-pelt:rare', materialId: 'wolf-pelt', label: 'rzadka skóra wilka', rarity: 'rare', count: 2 }], parts: [] },
+    crafting: { pace: 0, queue: [], limit: 5, materials: [{ key: 'material:rare', materialId: 'material', label: 'materiał rzadki', rarity: 'rare', count: 2 }], parts: [] },
   };
   ({ mountChest } = await import('../src/client/screens/chest.js'));
 });
@@ -173,7 +173,7 @@ test('„Włóż zaznaczone” marks the bag\'s items but the one being set, the
   await tap(tiles()[0]);
   answer = () => ({ chest: chestWith(), put: { count: 2, of: 2 } });
   await tap(bar().go);
-  assert.deepEqual(puts().at(-1), { goods: ['herb:comfrey', 'material:wolf-pelt:rare'] });
+  assert.deepEqual(puts().at(-1), { goods: ['herb:comfrey', 'material:material:rare'] });
   assert.equal(page.toastBox.textContent, 'Włożono 2 towary.');
 });
 

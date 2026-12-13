@@ -34,6 +34,7 @@ import { acceptDuel, challengeFriend, declineDuel, getDuel } from './friend-duel
 import { claimReferral, inviterView, referralView } from './referrals.js';
 import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
 import { settlePartyEvents } from './party-events.js';
+import { sweepLegacyMaterials } from './legacy-materials.js';
 import { enterTower, getTowerFloors, getTowers } from './towers.js';
 import { enterPortal, getPortals, sweepAllPortals, sweepPortal } from './portals.js';
 import { chooseLabyrinthBlessing, enterLabyrinth, getLabyrinth, labyrinthMerchant, resetLabyrinthDay } from './labyrinth.js';
@@ -807,6 +808,10 @@ export default {
       // winners and the next draw posted by the bot (discord.js), where the
       // bot is set up.
       () => runDiscordDraws(env, controller.scheduledTime),
+      // The goods of a creature's own material the old version kept in the
+      // seconds before the universal materials took over (#295), moved to
+      // them at the top of every hour (legacy-materials.js).
+      () => sweepLegacyMaterials(env.DB, controller.scheduledTime),
     ];
     for (const job of jobs) {
       try {

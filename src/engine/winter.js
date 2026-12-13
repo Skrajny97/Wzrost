@@ -373,8 +373,9 @@ export const winterLookSwitched = (stored, on) => ({ ...stateOf(stored), lookOn:
 // The winter quests (1044.4; data/winter.json, quests): on every day of the
 // winter camp three quests by the daily ones, in a tab of the narrator's
 // quests of their own: fir branches from the explorations (one a
-// minutesPerPiece minutes of exploring), a carp from Rybołówstwo (any fish
-// before the carp's level) and a dish from Gotowanie. Each gives its Punkty
+// minutesPerPiece minutes of exploring), a fish from Rybołówstwo (any fish
+// since #309; up to 0.7.36 only a carp from the carp's level on) and a dish
+// from Gotowanie. Each gives its Punkty
 // Czasu and the gold of its minutes of exploring; all of the day's open ones
 // a card pack. A profession's quest is closed until the character has the
 // profession, and the chest waits only for the open ones. Stored with the
@@ -383,7 +384,7 @@ export const winterLookSwitched = (stored, on) => ({ ...stateOf(stored), lookOn:
 // nothing.
 
 /** @typedef {{ key: string, minutes: number, fish: number, dishes: number, claimed: string[], chest: boolean }} WinterQuests */
-/** @typedef {{ fishingOpen: boolean, cookingOpen: boolean, carpOpen: boolean, fishingLevel: number, cookingLevel: number }} WinterFacts */
+/** @typedef {{ fishingOpen: boolean, cookingOpen: boolean, fishingLevel: number, cookingLevel: number }} WinterFacts */
 
 /**
  * @param {unknown} stored
@@ -443,8 +444,6 @@ export function winterQuestList(stored, key, facts, level, content) {
       done: !closed && progress >= rule.count,
       claimed: state.claimed.includes(rule.id),
       closed,
-      // Before the carp's level any fish counts.
-      anyFish: rule.kind === 'fish' && !facts.carpOpen,
       minutesPerPiece: rule.minutesPerPiece ?? null,
       gold: gold(rule.goldMinutes),
       timePoints: rule.timePoints,

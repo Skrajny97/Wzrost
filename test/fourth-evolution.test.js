@@ -360,7 +360,7 @@ describe('the fourth forms in fights', () => {
     assert.equal(drops.length, 8);
   });
 
-  test('Władca burzy: the spark leaps on to every foe, weaker each time; Burza Peruna\'s bolts always leap on; Kula piorunów strikes the strongest foe every move', () => {
+  test('Władca burzy: the spark leaps on to every foe, weaker each time; Burza Peruna\'s bolts always leap on; Serce burzy strikes the strongest foe every move', () => {
     const storm = fight('burza', [form('thunderer', { only: ['perun-storm'] })], line());
     assert.ok(storm.events.some((event) => /przeskakuje dalej/.test(event.text ?? '')));
     const sparks = many(6, 'iskra', (seed) => fight(seed, [form('thunderer', { only: [] })], line())).flatMap((result) => result.events);

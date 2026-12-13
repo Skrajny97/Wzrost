@@ -1068,7 +1068,7 @@ export function simulateHunt(
   /** @type {Record<string, number>} */
   const resources = {}; // { wood: 12, … } found for the camp
   /** @type {Record<string, number>} */
-  let materials = {}; // { "wolf-pelt:common": 2, … } from beaten creatures
+  let materials = {}; // { "material:common": 2, … } from beaten creatures
   // Tropiciel (an evolution's trait, the character's or a companion's form's),
   // the Bractwo Łowców and a Piekielna wyprawa: more materials from creatures.
   const moreMaterials = (1 + trackerMaterials(character, companions, content)) * (1 + materialsMore) * weekFactor(week, 'materials') * (1 + fed.materials) * hardDrop;

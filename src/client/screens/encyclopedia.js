@@ -156,7 +156,7 @@ export function mountEncyclopedia(container, { params }) {
       items: itemsTab,
       potions: () => tieredTab('potions'),
       herbs: () => tieredTab('herbs'),
-      materials: materialsTab,
+      materials: () => flatTab('materials'),
       parts: () => flatTab('parts'),
       minerals: () => tieredTab('minerals', true),
       cards: cardsTab,
@@ -209,13 +209,12 @@ export function mountEncyclopedia(container, { params }) {
         'button',
         {
           type: 'button',
-          class: `slot slot--bag encyclopedia-tile${entry.found ? '' : ' encyclopedia-tile--unknown'}${entry.trophy?.won ? ' encyclopedia-tile--trophy' : ''}`,
+          class: `slot slot--bag encyclopedia-tile${entry.found ? '' : ' encyclopedia-tile--unknown'}`,
           vars: color ? { '--rarity': color } : {},
           'aria-label': entry.found ? entry.name : t('Nieodkryte'),
           onClick: () => entrySheet(kind, entry, color),
         },
         ART[kind](entry),
-        entry.trophy?.won && h('span', { class: 'encyclopedia-trophy', 'aria-hidden': 'true' }, icon('trophy', { size: 14 })),
       ),
     );
   }
@@ -242,8 +241,7 @@ export function mountEncyclopedia(container, { params }) {
     );
   }
 
-  const summary = (part, extra) =>
-    h('p', { class: 'encyclopedia-summary' }, h('strong', { text: t('Odkryte: {found} z {all}', { found: formatNumber(part.found), all: formatNumber(part.all) }) }), extra && ` · ${extra}`);
+  const summary = (part) => h('p', { class: 'encyclopedia-summary' }, h('strong', { text: t('Odkryte: {found} z {all}', { found: formatNumber(part.found), all: formatNumber(part.all) }) }));
 
   // The chests of a tab's counts in one row, above its tiers.
   const countChests = (kind, chests) =>
@@ -352,24 +350,7 @@ export function mountEncyclopedia(container, { params }) {
     ];
   }
 
-  function materialsTab() {
-    const part = book.materials;
-    return [
-      summary(part, t('Trofea: {count}', { count: formatNumber(part.trophies) })),
-      countChests('materials', part.chests),
-      part.tiers.map((tier) =>
-        tierSection(
-          'materials',
-          part.tiers,
-          tier,
-          false,
-          h('ul', { class: 'bag-grid' }, tier.entries.map((entry) => tile('materials', entry, entry.found ? rarityColor(entry.rarity) : null))),
-        ),
-      ),
-    ];
-  }
-
-  // A tab without tiers: the parts.
+  // A tab without tiers: the material in each rarity (#295) and the parts.
   function flatTab(kind) {
     const part = book[kind];
     return [summary(part), countChests(kind, part.chests), h('ul', { class: 'bag-grid' }, part.entries.map((entry) => tile(kind, entry, entry.found ? rarityColor(entry.rarity) : null)))];

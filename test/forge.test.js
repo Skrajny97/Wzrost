@@ -154,7 +154,7 @@ describe('the Kuźnia through the API', () => {
     assert.equal((await raise({})).data.error.code, 'raised');
   });
 
-  test('different materials of the item\'s rarity add up (481 B), the most plentiful going first, and too few in all raise nothing', async () => {
+  test('the universal material of the item\'s rarity pays (#295; 481 B added up the creatures\' own), and too few raise nothing', async () => {
     const database = await db();
     const { meta } = await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify(sword)).run();
     const id = meta.last_row_id;
@@ -162,8 +162,8 @@ describe('the Kuźnia through the API', () => {
     const offer = raiseOffer(sword, 0, 0, content);
     assert.equal(offer.materials, 5);
     const stock = (materials) => database.prepare('UPDATE characters SET materials = ?').bind(JSON.stringify(materials)).run();
-    // Four rare pieces of three materials: one short.
-    await stock({ 'boar-tusk:rare': 2, 'crow-feather:rare': 1, 'wolf-pelt:rare': 1, 'wolf-pelt:common': 30 });
+    // Four rare pieces: one short; the common ones do not count.
+    await stock({ 'material:rare': 4, 'material:common': 30 });
     const short = await raise();
     assert.equal(short.status, 409);
     assert.equal(short.data.error.code, 'no_material');
@@ -171,22 +171,18 @@ describe('the Kuźnia through the API', () => {
     let shown = (await call('GET', '/api/settlement', { cookie })).data.settlement.forge.items.find((item) => item.id === id);
     assert.deepEqual([shown.have, shown.takes], [4, null]);
     assert.equal(JSON.parse((await database.prepare('SELECT data FROM items WHERE id = ?').bind(id).first()).data).rarity, 'rare');
-    // One more of any of them makes five: the biggest stacks go, the last
-    // single piece stays.
-    await stock({ 'boar-tusk:rare': 3, 'crow-feather:rare': 2, 'wolf-pelt:rare': 1, 'wolf-pelt:common': 30 });
+    // Six make five and one more: five go, one stays.
+    await stock({ 'material:rare': 6, 'material:common': 30 });
     shown = (await call('GET', '/api/settlement', { cookie })).data.settlement.forge.items.find((item) => item.id === id);
     assert.deepEqual(
       shown.takes.map((one) => [one.key, one.label, one.count]),
-      [
-        ['boar-tusk:rare', 'kieł dzika', 3],
-        ['crow-feather:rare', 'pióro kruka', 2],
-      ],
+      [['material:rare', 'materiał rzadki', 5]],
     );
     const raised = await raise();
     assert.equal(raised.status, 200, JSON.stringify(raised.data));
     assert.equal(raised.data.raised.after, 'unique');
     assert.equal(raised.data.character.gold, 100000 - offer.gold);
-    assert.deepEqual(JSON.parse((await database.prepare('SELECT materials FROM characters').first()).materials), { 'wolf-pelt:rare': 1, 'wolf-pelt:common': 30 });
+    assert.deepEqual(JSON.parse((await database.prepare('SELECT materials FROM characters').first()).materials), { 'material:rare': 1, 'material:common': 30 });
   });
 
   test('a stranger gets his work only up to unikalny', async () => {

@@ -463,7 +463,9 @@ describe('brewing through the API', () => {
   // A brewing begun with a catalyst before 1.12.2026 (its options as they
   // were saved then: the catalyst's key and count, no ingredients) finishes
   // as it would have: its catalysts not used back among the materials, and
-  // its grade's chance more of an extra potion.
+  // its grade's chance more of an extra potion. Since #295 the catalyst of
+  // a creature's own material comes back as the universal material of its
+  // rarity, as the stack in the bag does.
   test('a brewing begun with a catalyst before the change finishes as it would have', async () => {
     await set(`professions = '{"alchemy":{"level":18,"xp":0}}', herbs = '{"calamus":120}', pantry = '{"onion":40}'`);
     const materials = async () => JSON.parse((await (await db()).prepare('SELECT materials FROM characters').first()).materials);
@@ -479,7 +481,7 @@ describe('brewing through the API', () => {
     // Stopped before the first potion: all its catalysts back.
     await legacy(20);
     assert.equal((await call('POST', '/api/hunts/cancel', { cookie })).data.report, null);
-    assert.deepEqual(await materials(), { 'viper-scales:epic': 21 });
+    assert.deepEqual(await materials(), { 'material:epic': 21 });
     assert.deepEqual(JSON.parse((await (await db()).prepare('SELECT pantry FROM characters').first()).pantry), { onion: 40 });
 
     // Stopped halfway: 10 of 20 potions of 8.3 minutes after 83 minutes,
@@ -491,7 +493,7 @@ describe('brewing through the API', () => {
     const expected = brewPotions({ count: 10, seed: 'dawny', extraChance: 0.45, level: 18 }, content);
     assert.notEqual(expected.bonus, brewPotions({ count: 10, seed: 'dawny', level: 18 }, content).bonus);
     assert.deepEqual([report.potion.count, report.potion.bonus], [expected.count, expected.bonus]);
-    assert.deepEqual(await materials(), { 'viper-scales:epic': 11 });
+    assert.deepEqual(await materials(), { 'material:epic': 11 });
   });
 
   test('Time Points skip a brewing', async () => {

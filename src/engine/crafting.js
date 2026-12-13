@@ -1,13 +1,16 @@
 // @ts-check
 // Materials and the Stół rozbiórki (data/materials.json). A creature
-// beaten in a fight may leave its own material, at the rarity of its
-// species or, sometimes, a rarity or more higher. The table
+// beaten in a fight may leave a material, at the rarity of its species
+// (its `rarity` in monsters.json) or, sometimes, a rarity or more higher:
+// since #295 the one universal material, the same from every creature
+// (the author, 12.12.2026: „Niepotrzebnie jest ich tyle że każdy stwór ma
+// swój. Powinny być uniwersalne, bo nie mają osobnych zastosowań”). The table
 // turns each material into one part of the same rarity and takes items apart
 // into several parts of theirs, for free, one order after another, each
 // taking its time. Its first levels open the higher rarities, and the last
 // ones may add extra parts to an order. Parts wait for the professions.
 //
-// Stored state: materials { "wolf-pelt:rare": 2 }, parts { scraps: 5 } and
+// Stored state: materials { "material:rare": 2 }, parts { scraps: 5 } and
 // the queue, a list of orders with their start and end. An order is done once
 // its end has passed, and its parts count from then on. Until then it can
 // leave the queue with all it took given back (takeOffQueue). The server
@@ -25,7 +28,7 @@ import { nameInText } from './text.js';
 /** @typedef {{ materials: Counts, parts: Counts, queue: Order[] }} Crafting The table's state. */
 /** @typedef {{ level: number, pace: number, maxRarity: number, bonusChance: number }} Table The Stół rozbiórki at the camp's levels (craftTable). */
 
-// A material at one rarity, as the store keeps it: "wolf-pelt:rare".
+// A material at one rarity, as the store keeps it: "material:rare".
 /**
  * @param {string} materialId
  * @param {string} rarityId
@@ -54,16 +57,75 @@ export function knownStack(key, content) {
   return Object.hasOwn(content.materialsById, materialId) && Object.hasOwn(content.raritiesById, rarityId);
 }
 
-// Whether a material is an ordinary creature's, not an elite's or a
-// champion's trophy (the Garbarnia trades in these; settlement orders ask
-// for them too).
+// A stack key from before #295, of a creature's own material
+// ("wolf-pelt:rare"), as the universal material's of that rarity
+// ("material:rare"); any other key as it is (also an order's "any:rare",
+// settlement.js). What was saved before #295 is read through it
+// (canonicalCounts).
 /**
- * @param {string} materialId
+ * @param {string} key
+ * @param {Content} content
+ * @returns {string}
+ */
+export function canonicalStack(key, content) {
+  if (typeof key !== 'string' || !key.includes(':')) return key;
+  const { materialId, rarityId } = parseStack(key);
+  if (materialId === 'any' || Object.hasOwn(content.materialsById, materialId) || !Object.hasOwn(content.raritiesById, rarityId)) return key;
+  return stackKey(content.materials[0].id, rarityId);
+}
+
+// Pieces by stack with the keys from before #295 summed into the universal
+// material's (canonicalStack): "wolf-pelt:rare": 10 and "crow-feather:rare":
+// 5 come back as "material:rare": 15 (the author's plan of 12.12.2026:
+// „sumując sztuki tej samej rzadkości”). The same object when no key is
+// old, so a caller can tell whether anything changed.
+/**
+ * @param {Counts} counts
+ * @param {Content} content
+ * @returns {Counts}
+ */
+export function canonicalCounts(counts, content) {
+  if (!counts || Object.keys(counts).every((key) => canonicalStack(key, content) === key)) return counts;
+  /** @type {Counts} */
+  const sum = {};
+  for (const [key, count] of Object.entries(counts)) {
+    const canonical = canonicalStack(key, content);
+    sum[canonical] = (sum[canonical] ?? 0) + count;
+  }
+  return sum;
+}
+
+// The pieces got in a trade or from the Skrzynia Konta, by "kind:key"
+// (characters.foreign_stacks: "herb:comfrey", "material:wolf-pelt:rare"),
+// with the materials' keys from before #295 summed as canonicalCounts sums
+// them ("material:material:rare"); the other kinds as they are. The same
+// object when no key is old.
+/**
+ * @param {Counts} foreign
+ * @param {Content} content
+ * @returns {Counts}
+ */
+export function canonicalForeign(foreign, content) {
+  const KIND = 'material:';
+  const canonical = (/** @type {string} */ key) => (key.startsWith(KIND) ? KIND + canonicalStack(key.slice(KIND.length), content) : key);
+  if (!foreign || Object.keys(foreign).every((key) => canonical(key) === key)) return foreign;
+  /** @type {Counts} */
+  const sum = {};
+  for (const [key, count] of Object.entries(foreign)) sum[canonical(key)] = (sum[canonical(key)] ?? 0) + count;
+  return sum;
+}
+
+// Whether a creature is an ordinary one, not an elite or a champion: what
+// hands out materials by the creatures met or living somewhere (the
+// residents' presents, the orbs, the Osada's orders) leaves out theirs, as
+// it left out their trophies before #295, so that it gives no rarer ones.
+/**
+ * @param {string} monsterId
  * @param {Content} content
  * @returns {boolean}
  */
-export function ordinaryMaterial(materialId, content) {
-  const monster = content.monstersById[content.materialsById[materialId]?.monster];
+export function ordinaryCreature(monsterId, content) {
+  const monster = content.monstersById[monsterId];
   return Boolean(monster && !monster.elite && !monster.champion);
 }
 
@@ -77,14 +139,16 @@ export function ordinaryMaterial(materialId, content) {
  */
 export const materialPrice = (rarityId, content) => content.balance.crafting.sellGold * content.raritiesById[rarityId].sell;
 
-// How many grades a stack stands above its species' own rarity.
+// How many grades a stack stands above its material's lowest rarity: since
+// #295 the universal material's, the commonest (a stack from before #295
+// counts as the universal material's, canonicalStack).
 /**
  * @param {string} key
  * @param {Content} content
  * @returns {number}
  */
 export function gradeSteps(key, content) {
-  const { materialId, rarityId } = parseStack(key);
+  const { materialId, rarityId } = parseStack(canonicalStack(key, content));
   /** @param {string} id */
   const index = (id) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === id);
   return Math.max(0, index(rarityId) - index(content.materialsById[materialId].rarity));
@@ -311,25 +375,26 @@ export function raisedOdds(rarityId, chances, content) {
   return odds;
 }
 
-// A stack as the report and the table show it. The name has the rarity only
-// when it is above the species': "skóra wilka", "rzadka skóra wilka" (in
-// English with the name's capitals, nameInText).
+// A stack as the report and the table show it, by the name of its rarity
+// (#295): "Materiał rzadki", in a sentence "materiał rzadki" (in English
+// with the name's capitals, nameInText). A stack from before #295 shows as
+// the universal material's (canonicalStack), so nothing saved then breaks
+// a view.
 /**
  * @param {string} key
  * @param {number} count
  * @param {Content} content
  */
 export function materialView(key, count, content) {
-  const { materialId, rarityId } = parseStack(key);
+  const { materialId, rarityId } = parseStack(canonicalStack(key, content));
   const material = content.materialsById[materialId];
   const rarity = content.raritiesById[rarityId];
-  const raised = rarityId !== material.rarity;
-  const name = nameInText(material.name, content);
+  const name = material.names?.[rarityId] ?? material.name;
   return {
-    key,
+    key: stackKey(materialId, rarityId),
     materialId,
-    name: material.name,
-    label: raised ? `${rarity.forms[material.gender]} ${name}` : name,
+    name,
+    label: nameInText(name, content),
     rarity: rarity.id,
     rarityName: rarity.name,
     color: rarity.color,
@@ -338,7 +403,7 @@ export function materialView(key, count, content) {
   };
 }
 
-// "skóra wilka, pióro kruka ×2" for a line of the report.
+// "materiał pospolity, materiał rzadki ×2" for a line of the report.
 /**
  * @param {Counts} found
  * @param {Content} content

@@ -28,6 +28,7 @@ import { counted, decimalText, word } from './text.js';
  *   id: string, name: string, classId: string, classLevel: number, kind: string, mana: number, manaShare?: number,
  *   params: Record<string, any>, effect: string, cooldown?: number, once?: boolean, maxLevel?: number,
  *   evolution?: string, from?: string, path?: string, style?: string, rarity?: string, description?: string,
+ *   brief?: string, strong?: string, weak?: string,
  * }} Skill A skill of data/skills.json, or an evolution's (content.js).
  */
 /** @typedef {{ code: string, message: string }} Block Why a skill cannot be learned or raised. */
@@ -423,6 +424,11 @@ export function skillView(skill, level, content, maxMana = null) {
     rarity: skill.rarity,
     classLevel: skill.classLevel,
     description: skill.description,
+    // The simplified mode's card (#299): what it does in one short line,
+    // and, for a path to pick, what it is best and weaker at.
+    brief: skill.brief ?? null,
+    strong: skill.strong ?? null,
+    weak: skill.weak ?? null,
     // 0: not learned; the card then shows the effect at level 1.
     level,
     maxLevel: top,

@@ -18,6 +18,7 @@ import { countOf, formatNumber, plural } from '../format.js';
 import { t } from '../i18n.js';
 import { skillSprite } from '../art.js';
 import { motionOn } from '../motion.js';
+import { detailsFold, simpleMode } from '../power.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state, unlockInfo } from '../state.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
 
@@ -46,6 +47,20 @@ export const skillCardText = (skill) => [
   h('p', { class: 'skill-cost', text: skill.cost }),
 ];
 
+// A skill's card in the simplified mode (#299; the author, 12.12.2026:
+// „uprościć … Umiejętności … sprowadzić to do krótkich ogólnych informacji i
+// krótkiego info że coś jest lepsze coś gorsze”): what it does in one short
+// line (`brief`), what it is best at (▲) and weaker at (▼) where its data
+// tells (a class's path to pick), and all the rest, the description, the
+// numbers and the cost (`details`, the normal card by default), under
+// "Szczegóły". A skill with no short line yet shows its description.
+export const simpleSkillText = (skill, details = skillCardText(skill)) => [
+  h('p', { class: 'skill-brief', text: skill.brief || skill.description }),
+  skill.strong && h('p', { class: 'skill-trait skill-trait--strong', text: skill.strong }),
+  skill.weak && h('p', { class: 'skill-trait skill-trait--weak', text: skill.weak }),
+  detailsFold(t('Szczegóły: wszystkie liczby'), details),
+];
+
 // How many points the card's second button adds at once.
 const RAISE_MANY = 10;
 const skillPoints = (count) => countOf(count, 'Punkt Umiejętności', 'Punkty Umiejętności', 'Punktów Umiejętności');
@@ -60,6 +75,18 @@ const PATH_ORDER = { main: 0, second: 1, closed: 3 };
 
 // What the class waits for at an evolution level, by the reason's code (t()).
 const WAITS_FOR = { second_path: 'wybierzesz ścieżkę poboczną', skill_points: 'rozdasz Punkty Umiejętności', evolve: 'w zakładce Ewolucja wybierzesz ewolucję' };
+
+// The System's words over a milestone's paths in the simplified mode
+// (#299): what to do now, in short (the full rules in the normal mode).
+// `known`: the paths taken; `secondOpen`: a side path may still be taken;
+// `secondNow`: from now on.
+function simpleIntro(known, secondOpen, secondNow, view) {
+  if (known === 0) return t('Wybierz ścieżkę. Od niej zależy ewolucja klasy. Później dobierzesz drugą, a trzecia się zamknie.');
+  if (secondNow && view.points > 0) return t('Wybierz ścieżkę poboczną albo dodaj punkt do umiejętności. Gdy ją wybierzesz, trzecia ścieżka się zamknie.');
+  if (secondNow) return t('Ścieżkę poboczną wybierzesz za punkt z następnego poziomu klasy.');
+  if (secondOpen) return t('Ścieżkę poboczną dobierzesz od poziomu klasy {level}.', { level: view.secondLevel });
+  return null;
+}
 
 export function mountSkills(container) {
   function render() {
@@ -105,7 +132,11 @@ export function mountSkills(container) {
       { class: 'skill-paths', 'aria-label': t('Umiejętności ewolucji') },
       view.points > 0 &&
         raisable &&
-        systemPanel(t('Masz {points}. Wybierz umiejętność ewolucji, żeby dodać punkt. Każdy poziom klasy do {level}. daje jeden.', { points: skillPoints(view.points), level: view.lastPointLevel })),
+        systemPanel(
+          simpleMode()
+            ? t('Masz {points}. Wybierz umiejętność, żeby dodać punkt.', { points: skillPoints(view.points) })
+            : t('Masz {points}. Wybierz umiejętność ewolucji, żeby dodać punkt. Każdy poziom klasy do {level}. daje jeden.', { points: skillPoints(view.points), level: view.lastPointLevel }),
+        ),
       pool.options.map((skill) =>
         h(
           'section',
@@ -140,8 +171,11 @@ export function mountSkills(container) {
     const raisable = pool.options.some((skill) => skill.level > 0 && skill.level < skill.maxLevel);
     const secondOpen = known > 0 && known < view.paths;
     const secondNow = secondOpen && state.character.classLevel >= view.secondLevel;
-    const intro =
-      known === 0
+    const simple = simpleMode();
+    // In the simplified mode the System says it short (#299).
+    const intro = simple
+      ? simpleIntro(known, secondOpen, secondNow, view)
+      : known === 0
         ? t(
             'Od {level}. poziomu wzrost poziomu klasy pozwala Ci uzyskać 1 Punkt Umiejętności. Każda umiejętność otwiera jedną ze ścieżek rozwoju. Ale ostrożnie! Możesz otworzyć tylko dwie ścieżki – a one będą miały istotny wpływ na Twoje dalsze losy.',
             { level: pool.classLevel },
@@ -206,9 +240,9 @@ export function mountSkills(container) {
       'article',
       { class: 'card skill-card', 'aria-label': skill.name },
       h('div', { class: 'skill-head' }, skillIcon(skill), h('div', {}, h('h3', { class: 'skill-name', text: skill.name }), h('p', { class: 'skill-style', text: skill.style }))),
-      h('p', { class: 'skill-description', text: skill.description }),
-      h('p', { class: 'skill-effect', text: skill.effect }),
-      h('p', { class: 'skill-cost', text: skill.cost }),
+      simpleMode()
+        ? simpleSkillText(skill, choiceText(skill))
+        : choiceText(skill),
       h('button', {
         type: 'button',
         class: 'button button--system',
@@ -217,6 +251,12 @@ export function mountSkills(container) {
         onClick: (event) => choose(event.currentTarget, skill, pool),
       }),
     );
+  }
+
+  // What a path's card tells of its skill: its description, what it does
+  // at level 1 and its cost.
+  function choiceText(skill) {
+    return [h('p', { class: 'skill-description', text: skill.description }), h('p', { class: 'skill-effect', text: skill.effect }), h('p', { class: 'skill-cost', text: skill.cost })];
   }
 
   async function choose(button, skill, pool) {
@@ -300,8 +340,13 @@ export function mountSkills(container) {
     const raiseMany = most >= 2 && manySlider(most, raiseButton);
     openSheet(
       h('div', { class: 'skill-head' }, skillIcon(skill), h('div', {}, h('h2', { class: 'sheet-title', text: skill.name }), h('p', { class: 'skill-style', text: `${skill.style} · ${levelText(skill)}` }))),
-      skillCardText(skill),
-      h('p', { class: 'muted', text: t('Punkty Umiejętności: {count}. Każdy poziom klasy do {level}. daje jeden.', { count: formatNumber(view.points), level: view.lastPointLevel }) }),
+      simpleMode() ? simpleSkillText(skill) : skillCardText(skill),
+      h('p', {
+        class: 'muted',
+        text: simpleMode()
+          ? t('Punkty Umiejętności: {count}.', { count: formatNumber(view.points) })
+          : t('Punkty Umiejętności: {count}. Każdy poziom klasy do {level}. daje jeden.', { count: formatNumber(view.points), level: view.lastPointLevel }),
+      }),
       h('p', {
         class: 'muted',
         text: state.character.evolution?.current ? t('Umiejętność ewolucji: {path}.', { path: skill.path }) : t('Ścieżka: {path}. Zdecyduje o ewolucji klasy.', { path: skill.path }),

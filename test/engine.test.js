@@ -2701,56 +2701,37 @@ describe('upgrades', () => {
     assert.equal(campBonus({ anvil: 4 }, 'upgradeCap', content), 4);
   });
 
-  test('materials of one rarity add up (481 B), taken first from the material held most, on a tie by its id', () => {
+  test('the materials of one rarity: since #295 the one stack of the universal material in it (481 B added up the creatures\' own)', () => {
     const need = { rarity: 'unique', count: 2 };
-    // One Futro rysia and one Skóra węgorza make the two pieces +6 asks for.
-    assert.deepEqual(piecesOfRarity({ 'lynx-fur:unique': 1, 'eel-skin:unique': 1 }, need, content), { 'eel-skin:unique': 1, 'lynx-fur:unique': 1 });
-    // The most plentiful first, so the single rarer pieces stay; other
-    // rarities and keys the data does not know never count.
-    const held = { 'lynx-fur:unique': 1, 'spider-silk:unique': 4, 'wolf-pelt:unique': 2, 'wolf-pelt:common': 50, 'bogus:unique': 9, 'eel-skin:epic': 9 };
-    assert.deepEqual(stacksOfRarity(held, 'unique', content), [
-      ['spider-silk:unique', 4],
-      ['wolf-pelt:unique', 2],
-      ['lynx-fur:unique', 1],
-    ]);
+    // Other rarities and keys the data does not know never count.
+    const held = { 'material:unique': 7, 'material:common': 50, 'bogus:unique': 9, 'material:epic': 9 };
+    assert.deepEqual(stacksOfRarity(held, 'unique', content), [['material:unique', 7]]);
     assert.equal(heldOfRarity(held, 'unique', content), 7);
-    assert.deepEqual(piecesOfRarity(held, need, content), { 'spider-silk:unique': 2 });
-    assert.deepEqual(piecesOfRarity(held, { rarity: 'unique', count: 6 }, content), { 'spider-silk:unique': 4, 'wolf-pelt:unique': 2 });
-    assert.deepEqual(piecesOfRarity(held, { rarity: 'unique', count: 7 }, content), { 'spider-silk:unique': 4, 'wolf-pelt:unique': 2, 'lynx-fur:unique': 1 });
-    // Too few in all: nothing is taken.
+    assert.deepEqual(piecesOfRarity(held, need, content), { 'material:unique': 2 });
+    assert.deepEqual(piecesOfRarity(held, { rarity: 'unique', count: 7 }, content), { 'material:unique': 7 });
+    // Too few: nothing is taken.
     assert.equal(piecesOfRarity(held, { rarity: 'unique', count: 8 }, content), null);
     assert.equal(piecesOfRarity({}, need, content), null);
-    assert.equal(piecesOfRarity({ 'lynx-fur:unique': 1, 'eel-skin:rare': 5 }, need, content), null);
-    // Equal stacks go by the material's id.
-    assert.deepEqual(piecesOfRarity({ 'spider-silk:unique': 2, 'eel-skin:unique': 2, 'lynx-fur:unique': 2 }, { rarity: 'unique', count: 3 }, content), {
-      'eel-skin:unique': 2,
-      'lynx-fur:unique': 1,
-    });
+    assert.equal(piecesOfRarity({ 'material:unique': 1, 'material:rare': 5 }, need, content), null);
     // The page's view: all held, and the pieces with their names, or null.
-    assert.deepEqual(rarityNeedView({ 'lynx-fur:unique': 1, 'eel-skin:unique': 1 }, need, content), {
+    assert.deepEqual(rarityNeedView({ 'material:unique': 2 }, need, content), {
       rarity: 'unique',
       count: 2,
       have: 2,
-      takes: [
-        { key: 'eel-skin:unique', materialId: 'eel-skin', label: 'skóra węgorza', count: 1 },
-        { key: 'lynx-fur:unique', materialId: 'lynx-fur', label: 'futro rysia', count: 1 },
-      ],
+      takes: [{ key: 'material:unique', materialId: 'material', label: 'materiał unikalny', count: 2 }],
     });
-    assert.deepEqual(rarityNeedView({ 'wolf-pelt:unique': 1 }, need, content), { rarity: 'unique', count: 2, have: 1, takes: null });
+    assert.deepEqual(rarityNeedView({ 'material:unique': 1 }, need, content), { rarity: 'unique', count: 2, have: 1, takes: null });
   });
 
   test('from +5 on the card shows the materials an upgrade takes, from all those of the item\'s rarity', () => {
-    const stock = { 'wolf-pelt:common': 1, 'fox-pelt:common': 1, 'wolf-pelt:rare': 9 };
+    const stock = { 'material:common': 2, 'material:rare': 9 };
     assert.equal(upgradeView({ ...mail, upgrade: 3 }, 10, content, stock).next.materials, null);
     assert.deepEqual(upgradeView({ ...mail, upgrade: 4 }, 10, content).next.materials, { rarity: 'common', count: 1 });
     assert.deepEqual(upgradeView({ ...mail, upgrade: 5 }, 10, content, stock).next.materials, {
       rarity: 'common',
       count: 2,
       have: 2,
-      takes: [
-        { key: 'fox-pelt:common', materialId: 'fox-pelt', label: 'skóra lisa', count: 1 },
-        { key: 'wolf-pelt:common', materialId: 'wolf-pelt', label: 'skóra wilka', count: 1 },
-      ],
+      takes: [{ key: 'material:common', materialId: 'material', label: 'materiał pospolity', count: 2 }],
     });
     assert.deepEqual(upgradeView({ ...mail, upgrade: 6 }, 10, content, stock).next.materials, { rarity: 'common', count: 3, have: 2, takes: null });
     assert.equal(upgradeMaterials({ ...mail, upgrade: 9 }, 10, content).count, 6);
@@ -2814,7 +2795,10 @@ describe('champions', () => {
       assert.deepEqual(fight.enemies.map((enemy) => [enemy.monsterId, enemy.level]), [['tusker', 27]]);
       assert.equal(fight.chests.length, 1);
       assert.equal(hunt.items[fight.chests[0]].rarity, 'epic');
-      for (const key of Object.keys(fight.materials)) assert.ok(key.startsWith('tusker-tusks:'), key);
+      // Since #295 its trophy is the universal material, in its species
+      // rarity or a rarer one.
+      const at = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
+      for (const key of Object.keys(fight.materials)) assert.ok(key.startsWith('material:') && at(key.split(':')[1]) >= at(content.materialsByMonster.tusker.rarity), key);
     }
     assert.ok(hunt.entries.some((entry) => /czempion/i.test(entry.text)));
     // The report marks the champion's fights for their chip.
@@ -2981,8 +2965,9 @@ describe('champions', () => {
 describe('materials and chests', () => {
   const geared = (classId, level) => typicalCharacter(classId, level, content);
 
-  test('beaten creatures leave their own material, and items come only in chests', () => {
+  test('beaten creatures leave the material of their rarity or a rarer one, and items come only in chests', () => {
     const character = geared('warrior', 13);
+    const at = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
     for (let i = 0; i < 20; i++) {
       const hunt = simulateHunt({ ...character, hp: 99999, name: 'Mira', areaId: 'raven-hollows', minutes: 60, seed: `materiały:${i}` }, content);
       const fromChests = new Set([
@@ -2991,9 +2976,13 @@ describe('materials and chests', () => {
       ]);
       assert.equal(fromChests.size, hunt.items.length);
       for (const fight of hunt.fights) {
+        // Since #295 the universal material, at the rarity of a beaten
+        // creature's species or above.
         const monsters = new Set(fight.enemies.map((enemy) => enemy.monsterId));
+        const lowest = Math.min(...[...monsters].map((id) => at(content.materialsByMonster[id]?.rarity ?? 'divine')));
         for (const key of Object.keys(fight.materials)) {
-          assert.ok(monsters.has(content.materialsById[key.split(':')[0]].monster), `${key} from ${[...monsters]}`);
+          const [id, rarity] = key.split(':');
+          assert.ok(id === 'material' && at(rarity) >= lowest, `${key} from ${[...monsters]}`);
         }
       }
     }
@@ -3031,19 +3020,23 @@ describe('materials and chests', () => {
       return seen;
     };
     const low = drops(3, 40000);
-    assert.deepEqual(Object.keys(low).sort(), ['wolf-pelt:common', 'wolf-pelt:rare', 'wolf-pelt:unique']);
+    // The wolf's species rarity is the common one (since #295 the universal
+    // material in it).
+    assert.deepEqual(Object.keys(low).sort(), ['material:common', 'material:rare', 'material:unique']);
     const total = Object.values(low).reduce((sum, count) => sum + count, 0);
-    assert.ok(Math.abs(low['wolf-pelt:rare'] / total - 0.045) < 0.01, `${low['wolf-pelt:rare'] / total}`);
-    assert.ok(Math.abs(low['wolf-pelt:unique'] / total - 0.005) < 0.003, `${low['wolf-pelt:unique'] / total}`);
+    assert.ok(Math.abs(low['material:rare'] / total - 0.045) < 0.01, `${low['material:rare'] / total}`);
+    assert.ok(Math.abs(low['material:unique'] / total - 0.005) < 0.003, `${low['material:unique'] / total}`);
     // However many grades open, a material stays within the last rarity.
     assert.ok(Object.keys(drops(500, 2000)).every((key) => content.raritiesById[key.split(':')[1]]));
   });
 
-  test('names say the rarity only when it is above the species', () => {
-    assert.equal(materialView('wolf-pelt:common', 1, content).label, 'skóra wilka');
-    assert.equal(materialView('wolf-pelt:rare', 1, content).label, 'rzadka skóra wilka');
-    assert.equal(materialView('badger-claws:rare', 1, content).part, 'Rzemienie');
-    assert.equal(materialsText({ 'wolf-pelt:common': 2, 'crow-feather:unique': 1, 'boar-tusk:unique': 1 }, content), 'skóra wilka ×2, unikalne pióro kruka, unikalny kieł dzika');
+  test('a material is named by its rarity (#295: one universal material in each)', () => {
+    assert.equal(materialView('material:common', 1, content).label, 'materiał pospolity');
+    assert.equal(materialView('material:rare', 1, content).label, 'materiał rzadki');
+    assert.equal(materialView('material:rare', 1, content).part, 'Rzemienie');
+    // A stack from before #295 shows as the universal material of its rarity.
+    assert.equal(materialView('wolf-pelt:rare', 1, content).label, 'materiał rzadki');
+    assert.equal(materialsText({ 'material:common': 2, 'material:unique': 1, 'material:rare': 1 }, content), 'materiał pospolity ×2, materiał unikalny, materiał rzadki');
   });
 
   test('treasure chests are a rare find: about three in four hours, and two on a half-hour trip are luck', () => {
@@ -3178,10 +3171,10 @@ describe('Stół rozbiórki', () => {
 
   test('a stack of a rarity the table does not take yet stays, the others go', () => {
     const table = craftTable({ 'craft-table': 1 }, content);
-    const state = { ...empty, materials: { 'wolf-pelt:common': 2, 'lynx-fur:unique': 1, 'boar-tusk:rare': 1 } };
+    const state = { ...empty, materials: { 'material:common': 2, 'material:unique': 1, 'material:rare': 1 } };
     const { state: next, ordered, tooRare } = orderMaterials(state, Object.keys(state.materials), table, 0, rng(), content);
     assert.deepEqual([ordered, tooRare], [2, 1]);
-    assert.deepEqual(next.materials, { 'lynx-fur:unique': 1 });
+    assert.deepEqual(next.materials, { 'material:unique': 1 });
   });
 
   test('from level 6 an order may bring extra parts, decided when it starts', () => {
@@ -3189,7 +3182,7 @@ describe('Stół rozbiórki', () => {
     let extra = 0;
     let made = 0;
     for (let i = 0; i < 200; i++) {
-      const { state } = orderMaterials({ ...empty, materials: { 'wolf-pelt:common': 4 } }, ['wolf-pelt:common'], table, 0, createRng(`premia-${i}`), content);
+      const { state } = orderMaterials({ ...empty, materials: { 'material:common': 4 } }, ['material:common'], table, 0, createRng(`premia-${i}`), content);
       const [order] = state.queue;
       assert.equal(order.parts, 4);
       extra += order.bonus;
@@ -3198,13 +3191,13 @@ describe('Stół rozbiórki', () => {
     // A quarter of a part for each of the 4: about 1 extra part an order.
     assert.ok(extra > 160 && extra < 240, `extra parts: ${extra}`);
     assert.equal(made, 200 * 4 + extra);
-    const { state } = orderMaterials({ ...empty, materials: { 'wolf-pelt:common': 4 } }, ['wolf-pelt:common'], craftTable({ 'craft-table': 5 }, content), 0, rng(), content);
+    const { state } = orderMaterials({ ...empty, materials: { 'material:common': 4 } }, ['material:common'], craftTable({ 'craft-table': 5 }, content), 0, rng(), content);
     assert.equal(state.queue[0].bonus, 0);
   });
 
   test('materials become parts of their rarity, one order after another, for free', () => {
-    const state = { ...empty, materials: { 'wolf-pelt:common': 60, 'boar-tusk:rare': 20 } };
-    const { state: next, ordered } = orderMaterials(state, ['wolf-pelt:common', 'boar-tusk:rare', 'fox-pelt:common'], plain, 0, rng(), content);
+    const state = { ...empty, materials: { 'material:common': 60, 'material:rare': 20 } };
+    const { state: next, ordered } = orderMaterials(state, ['material:common', 'material:rare', 'material:unique'], plain, 0, rng(), content);
     assert.equal(ordered, 2);
     assert.deepEqual(next.materials, {});
     // 60 parts of 5 minutes and 20 of 8, each a twentieth (minutesFactor).
@@ -3219,11 +3212,16 @@ describe('Stół rozbiórki', () => {
   });
 
   test('a new order waits for the last one, and the queue has a limit', () => {
-    const materials = Object.fromEntries(content.materials.map((material) => [`${material.id}:${material.rarity}`, 1]));
-    const { state, ordered } = orderMaterials({ ...empty, materials }, Object.keys(materials), plain, 0, rng(), content);
-    assert.equal(ordered, content.balance.crafting.queueLimit);
-    assert.equal(Object.keys(state.materials).length, content.materials.length - ordered);
-    for (let i = 1; i < state.queue.length; i++) assert.equal(state.queue[i].startsAt, state.queue[i - 1].endsAt);
+    const limit = content.balance.crafting.queueLimit;
+    // Since #295 one stack for each rarity, fewer than the limit: single
+    // pieces of the common one fill the queue but for two places first.
+    let state = { ...empty, materials: Object.fromEntries(content.rarities.map((rarity) => [`material:${rarity.id}`, limit])) };
+    for (let i = 0; i < limit - 2; i++) state = orderMaterials(state, ['material:common'], plain, 0, rng(), content, { 'material:common': 1 }).state;
+    const { state: next, ordered } = orderMaterials(state, Object.keys(state.materials), plain, 0, rng(), content);
+    assert.equal(ordered, 2);
+    assert.equal(next.queue.length, limit);
+    assert.equal(Object.keys(next.materials).length, content.rarities.length - 2);
+    for (let i = 1; i < next.queue.length; i++) assert.equal(next.queue[i].startsAt, next.queue[i - 1].endsAt);
   });
 
   test('several items taken apart at once: one order for each kind of part, its parts and minutes added up ("Rozbierz kilka")', () => {

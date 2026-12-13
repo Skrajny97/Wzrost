@@ -20,7 +20,7 @@ const OTHER_POTION = content.potions[1].id;
 const HERB = content.herbs[0].id;
 const OTHER_HERB = content.herbs[1].id;
 const MINERAL = content.minerals[0].id;
-const PELT = 'wolf-pelt:rare';
+const PELT = 'material:rare';
 const CARD = 'likho';
 const CHANGED = 'Coś zmieniło się w międzyczasie. Spróbuj jeszcze raz.';
 

@@ -67,13 +67,13 @@ describe('the plac grodu on its real parts', () => {
   });
 
   test("the Tablica's Prośby and Próby answer with the guild's own, and a gift lights the asker's dot", async () => {
-    await run(`UPDATE characters SET materials = '{"wolf-pelt:common":4}' WHERE name = 'Druh'`);
-    const asked = await as('mistrz', 'POST', '/api/guild/requests', { kind: 'material', key: 'wolf-pelt:common', count: 5 });
+    await run(`UPDATE characters SET materials = '{"material:common":4}' WHERE name = 'Druh'`);
+    const asked = await as('mistrz', 'POST', '/api/guild/requests', { kind: 'material', key: 'material:common', count: 5 });
     assert.equal(asked.status, 200, JSON.stringify(asked.data).slice(0, 300));
     const seen = (await as('druh', 'GET', '/api/guild/requests')).data;
     assert.deepEqual(
       seen.requests.map((request) => [request.name, request.goods.key, request.left, request.have]),
-      [['Mistrz', 'wolf-pelt:common', 5, 4]],
+      [['Mistrz', 'material:common', 5, 4]],
     );
     assert.equal((await as('mistrz', 'GET', '/api/guild/todo')).data.todo.requests, false);
     assert.equal((await as('druh', 'POST', '/api/guild/requests/give', { requestId: seen.requests[0].id, count: 2 })).status, 200);

@@ -6304,7 +6304,7 @@ export function skillEffects(kit) {
     await wait(swing + 560);
   }
 
-  // 962: the Nieugięty: the Bastion's wounds close: red cuts open over its
+  // 962: the Niezachwiany: the Bastion's wounds close: red cuts open over its
   // figure and fill with gold, which seals them shining; a gleam of
   // polished steel runs over its card and a ring of light pushes out.
   async function seams(id, color) {
@@ -10744,7 +10744,7 @@ export function skillEffects(kit) {
     await wait(260);
   }
 
-  // Where the Kula piorunów hangs: high over the middle of the battlefield
+  // Where the Serce burzy hangs: high over the middle of the battlefield
   // (arena-fx.js globeZap() strikes from the same place).
   function globeAt() {
     const width = stageWidth();
@@ -10752,7 +10752,7 @@ export function skillEffects(kit) {
     return { point: { x: width / 2, y: Math.round(Math.max(size * 1.2, stageHeight() * 0.11)) }, size };
   }
 
-  // The Kula piorunów wakes: lightning runs up from the Gromowładny into the
+  // The Serce burzy wakes: lightning runs up from the Gromowładny into the
   // sky over the middle of the battlefield, sparks gather there into a great
   // ball of lightning, which flares and crackles, its arcs reaching out.
   async function globeForm(id, color) {
@@ -10794,7 +10794,7 @@ export function skillEffects(kit) {
     await wait(1400);
   }
 
-  // The Kula piorunów's bolt lands (arena-fx.js globeZap() drew it from the
+  // The Serce burzy's bolt lands (arena-fx.js globeZap() drew it from the
   // ball): lightning crackles over the foe, a ring of it bursts round its
   // card and the card flares white.
   function globeStrike(event, color) {

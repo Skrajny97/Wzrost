@@ -323,19 +323,18 @@ function checkReferences(data) {
     errors.push('rarities.json: materialChance nie może rosnąć z rzadkością');
   }
 
-  // Every creature leaves one material of its own, and every rarity has one
-  // part that the Stół rozbiórki makes.
+  // One universal material (#295) named in every rarity, every creature
+  // with a known species rarity (the material it leaves), and every rarity
+  // with one part that the Stół rozbiórki makes.
   const { materials, parts } = data.materials;
   uniqueIds(errors, 'materials', [...materials, ...parts]);
+  if (materials.length !== 1) errors.push(`materials.json: ${materials.length} materiałów zamiast jednego uniwersalnego (#295)`);
   for (const material of materials) {
-    if (!data.monsters.some((monster) => monster.id === material.monster)) {
-      errors.push(`materials.json: ${material.id} ma nieznanego stwora "${material.monster}"`);
-    }
     if (!rarities.has(material.rarity)) errors.push(`materials.json: ${material.id} ma nieznaną rzadkość "${material.rarity}"`);
+    for (const rarity of data.rarities) if (!material.names?.[rarity.id]) errors.push(`materials.json: ${material.id} nie ma nazwy w rzadkości ${rarity.id}`);
   }
   for (const monster of data.monsters) {
-    const count = materials.filter((material) => material.monster === monster.id).length;
-    if (count !== 1) errors.push(`materials.json: stwór ${monster.id} ma ${count} materiałów zamiast jednego`);
+    if (!rarities.has(monster.rarity)) errors.push(`monsters.json: stwór ${monster.id} ma nieznaną rzadkość "${monster.rarity}"`);
   }
   for (const rarity of data.rarities) {
     const count = parts.filter((part) => part.rarity === rarity.id).length;
@@ -998,7 +997,8 @@ function checkReferences(data) {
 // regions.json from the first, with no land left out between them (a land
 // after the last boss's waits for its own, and its levels fight the last
 // band's boss), each with the picture of a creature in its place until its
-// own and the materials of its land's elite and champion for the chests;
+// own and its land's elite and champion (their species rarity gives the
+// chests' material, #295);
 // the measured damage by rising levels; the chests from the smallest (share
 // 0) by rising share, each with its words on the card.
 function checkWorldBosses(data, { monsters }) {
@@ -1012,7 +1012,7 @@ function checkWorldBosses(data, { monsters }) {
     if (!regions.includes(land)) errors.push(`world-bosses.json: nie ma krainy ${land}`);
     else if (regions[index] !== land) errors.push(`world-bosses.json: boss krainy ${land} nie stoi na jej miejscu (${index + 1}. kraina to ${regions[index]})`);
   });
-  const materials = new Set(data.materials.materials.map((material) => material.monster));
+  const rarityOf = new Map(data.monsters.map((monster) => [monster.id, monster.rarity]));
   for (const boss of rules.bosses) {
     if (!monsters.has(boss.sprite)) errors.push(`world-bosses.json: ${boss.id} ma w zastępstwie nieznanego stwora ${boss.sprite}`);
     else if (!existsSync(new URL(`art/monsters/${boss.sprite}.png`, CLIENT_DIR))) errors.push(`world-bosses.json: ${boss.id}: brak obrazka src/client/art/monsters/${boss.sprite}.png`);
@@ -1023,8 +1023,8 @@ function checkWorldBosses(data, { monsters }) {
     const region = data.regions.find((one) => one.id === boss.region);
     if (!region) continue;
     const champion = region.areas.find((area) => area.champion)?.champion;
-    if (!materials.has(region.elite)) errors.push(`world-bosses.json: elita krainy ${region.id} (${region.elite}) nie ma materiału`);
-    if (!champion || !materials.has(champion)) errors.push(`world-bosses.json: czempion krainy ${region.id} nie ma materiału`);
+    if (!rarityOf.get(region.elite)) errors.push(`world-bosses.json: elita krainy ${region.id} (${region.elite}) nie ma rzadkości gatunku`);
+    if (!champion || !rarityOf.get(champion)) errors.push(`world-bosses.json: czempion krainy ${region.id} nie ma rzadkości gatunku`);
   }
   const levels = rules.damage.map(([level]) => level);
   if (levels.some((level, index) => index > 0 && level <= levels[index - 1])) errors.push('world-bosses.json: damage nie idzie rosnącym poziomem');
@@ -1879,7 +1879,7 @@ function checkWorkshop(data, ids) {
 const ENCYCLOPEDIA_TEXTS = [
   'accessories', 'tierItems', 'tierItemsFirst', 'tierLevels', 'itemDrop', 'itemDropAny', 'itemClasses', 'itemClass', 'itemAnyClass',
   'itemOtherClasses', 'itemWear', 'itemPattern', 'itemJewelPattern', 'itemBest', 'potionRecipe', 'potionHerbs', 'potionTaught', 'herbGather', 'herbEvent',
-  'materialDrop', 'materialGrades', 'trophyNeeds', 'trophyWon', 'partTable', 'partExchange', 'partShop', 'mineralMine', 'mineralCraft', 'mineralGem', 'mineralOre', 'unknown',
+  'materialSource', 'materialTannery', 'partTable', 'partExchange', 'partShop', 'mineralMine', 'mineralCraft', 'mineralGem', 'mineralOre', 'unknown',
 ];
 
 function checkEncyclopedia(data) {
@@ -1897,7 +1897,8 @@ function checkEncyclopedia(data) {
   const totals = {
     potions: data.professions.potions.length,
     herbs: data.professions.herbs.length,
-    materials: data.materials.materials.length,
+    // The rarities of the universal material (#295).
+    materials: data.rarities.length,
     parts: data.materials.parts.length,
     minerals: data.professions.minerals.length,
   };
@@ -2111,13 +2112,13 @@ function checkSettlement(data, { rarities }) {
   });
   if (!rarities.has(orders.partRarity)) errors.push(`settlement.json: orders.partRarity to nieznana rzadkość ${orders.partRarity}`);
   // Orders for any materials of a rarity (the author: "oddaj 32 materiały
-  // pospolite/ileś rzadkich/unikalnych"): a name for each rarity of the
-  // creatures' own materials (no trophies), and only for known rarities.
+  // pospolite/ileś rzadkich/unikalnych"): a name for each species rarity of
+  // the ordinary creatures (the universal material they leave, #295), and
+  // only for known rarities.
   for (const id of Object.keys(orders.anyMaterial)) if (!rarities.has(id)) errors.push(`settlement.json: orders.anyMaterial ma nieznaną rzadkość ${id}`);
-  for (const material of data.materials.materials) {
-    const monster = data.monsters.find((one) => one.id === material.monster);
-    if (monster && !monster.elite && !monster.champion && !orders.anyMaterial[material.rarity]) {
-      errors.push(`settlement.json: orders.anyMaterial nie nazywa materiałów rzadkości ${material.rarity} (${material.id})`);
+  for (const monster of data.monsters) {
+    if (!monster.elite && !monster.champion && !orders.anyMaterial[monster.rarity]) {
+      errors.push(`settlement.json: orders.anyMaterial nie nazywa materiałów rzadkości ${monster.rarity} (${monster.id})`);
     }
   }
   for (const [kind, count] of Object.entries(orders.counts)) {
@@ -2173,9 +2174,9 @@ function checkAscension(data) {
 }
 
 // The Garbarnia (325 A): its tanner and brotherhood exist, he pays more
-// with each standing, and he sells the ordinary creatures' materials of a
-// rarer rarity, or the same, with each standing, of rarities he has
-// materials of (#262).
+// with each standing, and he sells the material in a rarer rarity, or the
+// same, with each standing, of the ordinary creatures' species rarities
+// (#262; the universal material since #295).
 function checkTannery(data) {
   const errors = [];
   const { tannery, residents, brotherhoods, standings } = data.settlement;
@@ -2185,8 +2186,7 @@ function checkTannery(data) {
   if (tannery.premium.some((premium, index) => index > 0 && premium < tannery.premium[index - 1])) errors.push('settlement.json: tannery.premium nie może maleć ze stopniem');
   const { topRarity } = tannery.sell;
   const order = data.rarities.map((rarity) => rarity.id);
-  const ordinary = new Set(data.monsters.filter((monster) => !monster.elite && !monster.champion).map((monster) => monster.id));
-  const his = new Set(data.materials.materials.filter((material) => ordinary.has(material.monster)).map((material) => material.rarity));
+  const his = new Set(data.monsters.filter((monster) => !monster.elite && !monster.champion).map((monster) => monster.rarity));
   if (topRarity.length > standings.length) errors.push('settlement.json: tannery.sell.topRarity ma więcej rzadkości niż stopni');
   for (const id of topRarity) if (!his.has(id)) errors.push(`settlement.json: tannery.sell.topRarity: garbarz nie ma materiałów rzadkości ${id}`);
   if (topRarity.some((id, index) => index > 0 && order.indexOf(id) < order.indexOf(topRarity[index - 1]))) errors.push('settlement.json: tannery.sell.topRarity nie może maleć ze stopniem');
@@ -2302,14 +2302,13 @@ function checkTowers(data) {
   // The loot's tables by the floor (towerMaterialRarities,
   // towerItemRarities; 1395 A): known rarities, steps by a growing
   // fromFloor, the first from floor 1. A material piece is never below its
-  // creature's rarity, so a step's lowest rarity stands for the creature's
-  // own, and the page names the others as the chances of a rarer piece
-  // (src/client/screens/towers.js): each of them must be rarer than every
-  // ordinary creature's material.
+  // creature's species rarity, so a step's lowest rarity stands for the
+  // creature's own, and the page names the others as the chances of a
+  // rarer piece (src/client/screens/towers.js): each of them must be rarer
+  // than every ordinary creature's species rarity.
   const order = data.rarities.map((rarity) => rarity.id);
-  const monsters = new Map(data.monsters.map((monster) => [monster.id, monster]));
-  const ordinary = data.materials.materials.filter((material) => !monsters.get(material.monster)?.elite && !monsters.get(material.monster)?.champion);
-  const commonest = Math.max(...ordinary.map((material) => order.indexOf(material.rarity)));
+  const ordinary = data.monsters.filter((monster) => !monster.elite && !monster.champion);
+  const commonest = Math.max(...ordinary.map((monster) => order.indexOf(monster.rarity)));
   for (const [key, steps] of [['loot.materials.rarities', data.towers.loot.materials.rarities], ['loot.items', data.towers.loot.items ?? []]]) {
     if (steps[0]?.fromFloor !== 1) errors.push(`towers.json: ${key} musi zaczynać się od piętra 1`);
     steps.forEach((step, index) => {
@@ -2464,7 +2463,7 @@ function checkCards(data, { rarities }) {
   }
   const tiers = uniqueIds(errors, `${where} (stopnie)`, rules.host.tiers);
   if (tiers.size === 0) errors.push(`${where}: Szczęsny potrzebuje choć jednego stopnia`);
-  const materialRarity = new Map(data.materials.materials.map((material) => [material.monster, material.rarity]));
+  const materialRarity = new Map(data.monsters.map((monster) => [monster.id, monster.rarity]));
   for (const tier of rules.host.tiers) {
     deck(`stopień ${tier.id}`, tier.cards.map((card) => card.monster));
     for (const card of tier.cards) if (card.level > rules.stats.maxLevel) errors.push(`${where}: stopień ${tier.id}: karta ${card.monster} ponad najwyższy poziom ${rules.stats.maxLevel}`);

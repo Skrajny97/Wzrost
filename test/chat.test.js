@@ -433,11 +433,11 @@ describe('Czat', () => {
     const database = await db();
     await database
       .prepare("UPDATE characters SET materials = ?, minerals = ?, herbs = ?, potions = ?, resources = ? WHERE name = 'Ala'")
-      .bind(JSON.stringify({ 'wolf-pelt:rare': 12 }), JSON.stringify({ quartz: 3 }), JSON.stringify({ comfrey: 40 }), JSON.stringify({ 'lesser-healing': 2 }), JSON.stringify({ wood: 500 }))
+      .bind(JSON.stringify({ 'material:rare': 12 }), JSON.stringify({ quartz: 3 }), JSON.stringify({ comfrey: 40 }), JSON.stringify({ 'lesser-healing': 2 }), JSON.stringify({ wood: 500 }))
       .run();
     const offer = (stacks, channel = 'trade') => call('POST', '/api/chat', { cookie: players.ala, body: { channel, text: 'Sprzedam', stacks } });
     const goods = [
-      { kind: 'material', id: 'wolf-pelt:rare', count: 10 },
+      { kind: 'material', id: 'material:rare', count: 10 },
       { kind: 'mineral', id: 'quartz', count: 3 },
       { kind: 'herb', id: 'comfrey', count: 40 },
       { kind: 'potion', id: 'lesser-healing', count: 1 },
@@ -453,10 +453,10 @@ describe('Czat', () => {
     );
     // Each with its name in the reader's language, a material and a mineral
     // with their rarity, and what each is.
-    const [pelt, quartz, comfrey] = seen.stacks;
-    assert.match(pelt.name, /^Rzadka skóra wilka$/);
-    assert.equal(pelt.materialId, 'wolf-pelt');
-    assert.ok(pelt.color && pelt.rarityName && pelt.description);
+    const [material, quartz, comfrey] = seen.stacks;
+    assert.match(material.name, /^Materiał rzadki$/);
+    assert.equal(material.materialId, 'material');
+    assert.ok(material.color && material.rarityName && material.description);
     assert.equal(quartz.rarity, 'common');
     assert.equal(comfrey.name, 'Żywokost');
     assert.equal(comfrey.rarity, undefined);
@@ -473,5 +473,13 @@ describe('Czat', () => {
     // Spent later, the offer still shows the pieces it named.
     await database.prepare("UPDATE characters SET herbs = '{}' WHERE name = 'Ala'").run();
     assert.equal((await call('GET', '/api/chat?channel=trade', { cookie: players.ola })).data.messages[0].stacks.length, 5);
+    // A page from before #295 names a creature's own material: the universal
+    // material of its rarity, counted once with it.
+    const old = { kind: 'material', id: 'wolf-pelt:rare', count: 12 };
+    assert.equal((await offer([old, goods[0]])).data.error.code, 'bad_stacks');
+    await age();
+    const sold = await offer([old]);
+    assert.equal(sold.status, 201);
+    assert.deepEqual(sold.data.message.stacks.map(({ id, count }) => [id, count]), [['material:rare', 12]]);
   });
 });

@@ -28,6 +28,7 @@ import { combatModes } from './combat-modes.js';
 import { fill, h, setTimer } from './dom.js';
 import { dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
+import { simpleMode } from './power.js';
 import { loopScene } from './scenes.js';
 import { DOING, activityFinished, call, isUnlocked, meditationOf, reportCache, serverNow, state, unlockInfo } from './state.js';
 import { skipControl } from './time.js';
@@ -154,30 +155,34 @@ function levelsList(character, plan) {
 
 // What it is, in a few words, and the rest under "Jak to działa?"; `plan`,
 // the plan of whoever may meditate. Once an Awatar is bought, also that it
-// may meditate instead (`avatarShare`, 26.11.2026).
-const about = (view, plan) =>
-  howItWorks(
-    t('Twoja postać medytuje zamiast wyprawy. Póki klasa ją wyprzedza, zdobywa XP postaci: {factor} razy tyle, ile dałaby jej wyprawa tej samej długości w miejscu {place}. Każda medytacja rozwija też poziom Kultywacji, a każdy poziom daje {per} XP postaci z wypraw.', {
-      factor: plan.factor,
-      place: plan.area.name,
-      per: percent(view.perLevel),
+// may meditate instead (`avatarShare`, 26.11.2026). In the simplified mode
+// one short line of what it gives and what it does not, with the whole first
+// paragraph first under "Jak to działa?" (#299).
+const about = (view, plan) => {
+  const lead = t('Twoja postać medytuje zamiast wyprawy. Póki klasa ją wyprzedza, zdobywa XP postaci: {factor} razy tyle, ile dałaby jej wyprawa tej samej długości w miejscu {place}. Każda medytacja rozwija też poziom Kultywacji, a każdy poziom daje {per} XP postaci z wypraw.', {
+    factor: plan.factor,
+    place: plan.area.name,
+    per: percent(view.perLevel),
+  });
+  const rest = [
+    t('Kultywacja trwa od {min} do {max}, jak praca w profesji. W tym czasie postać nie wyrusza na wyprawy, także z przymierzem, i nie pracuje w profesji, ale odpoczywa. Nie zdobywa XP klasy, łupów ani złota.', {
+      min: formatMinutes(plan.lengths[0].minutes),
+      max: formatMinutes(plan.lengths.at(-1).minutes),
     }),
-    [
-      t('Kultywacja trwa od {min} do {max}, jak praca w profesji. W tym czasie postać nie wyrusza na wyprawy, także z przymierzem, i nie pracuje w profesji, ale odpoczywa. Nie zdobywa XP klasy, łupów ani złota.', {
-        min: formatMinutes(plan.lengths[0].minutes),
-        max: formatMinutes(plan.lengths.at(-1).minutes),
-      }),
-      t('Kultywacja nigdy nie da postaci wyższego poziomu niż klasa: daje najwyżej tyle XP, ile w chwili odbioru raportu brakuje do poziomu klasy. Gdy poziomy się zrównają, medytacja rozwija już tylko poziom Kultywacji.'),
-      t('Każda minuta medytacji to punkt XP Kultywacji. Pierwszy poziom zajmuje {first}, każdy następny trochę dłużej, aż do {last} na poziom {max}. Premia działa na każdej wyprawie, także z przymierzem, ale nie na XP klasy.', {
-        max: view.maxLevel,
-        first: formatMinutes(view.firstMinutes),
-        last: formatMinutes(view.lastMinutes),
-      }),
-      view.avatarShare !== undefined && t('Zamiast postaci może medytować Awatar Systemu. Postać jest wtedy wolna, a Awatar nie pracuje w profesjach. Naraz medytuje tylko jeden.'),
-      view.avatarShare !== undefined && t('Postać dostaje z medytacji Awatara całe XP Kultywacji i {share} XP postaci, które dałaby jej ta sama medytacja.', { share: shareText(view.avatarShare) }),
-      t('Punkty Czasu przewijają ją jak wyprawę. Przerwana nie daje nic.'),
-    ].filter(Boolean),
-  );
+    t('Kultywacja nigdy nie da postaci wyższego poziomu niż klasa: daje najwyżej tyle XP, ile w chwili odbioru raportu brakuje do poziomu klasy. Gdy poziomy się zrównają, medytacja rozwija już tylko poziom Kultywacji.'),
+    t('Każda minuta medytacji to punkt XP Kultywacji. Pierwszy poziom zajmuje {first}, każdy następny trochę dłużej, aż do {last} na poziom {max}. Premia działa na każdej wyprawie, także z przymierzem, ale nie na XP klasy.', {
+      max: view.maxLevel,
+      first: formatMinutes(view.firstMinutes),
+      last: formatMinutes(view.lastMinutes),
+    }),
+    view.avatarShare !== undefined && t('Zamiast postaci może medytować Awatar Systemu. Postać jest wtedy wolna, a Awatar nie pracuje w profesjach. Naraz medytuje tylko jeden.'),
+    view.avatarShare !== undefined && t('Postać dostaje z medytacji Awatara całe XP Kultywacji i {share} XP postaci, które dałaby jej ta sama medytacja.', { share: shareText(view.avatarShare) }),
+    t('Punkty Czasu przewijają ją jak wyprawę. Przerwana nie daje nic.'),
+  ].filter(Boolean);
+  return simpleMode()
+    ? howItWorks(t('Medytacja daje {factor} razy więcej XP postaci niż wyprawa, póki klasa wyprzedza postać. Nie daje XP klasy, łupów ani złota.', { factor: plan.factor }), [lead, ...rest])
+    : howItWorks(lead, rest);
+};
 
 // The length with a slider over its lengths, 10 minutes to 8 hours as a
 // profession's work has (cultivationMinutes), what the one chosen gives (the

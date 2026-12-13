@@ -297,19 +297,16 @@ export function winterQuestsKey(now) {
   return winterCampPeriod(key, winter().camp, winterTestOn()) ? key : null;
 }
 
-// What closes or changes the quests for the character: Rybołówstwo and
-// Gotowanie open (their character level), and the carp's level of
-// Rybołówstwo reached (before it any fish counts).
+// What closes the quests for the character: Rybołówstwo and Gotowanie open
+// (their character level).
 function winterFacts(row) {
   const professions = JSON.parse(row.professions ?? '{}');
   const fishing = content().professionsById.fishing;
   const cooking = content().professionsById.cooking;
-  const carp = content().winter.quests.list.find((rule) => rule.kind === 'fish');
   const fishingLevel = professionState(professions, 'fishing').level;
   return {
     fishingOpen: Boolean(fishing) && professionOpen(fishing, row.level, content()),
     cookingOpen: Boolean(cooking) && professionOpen(cooking, row.level, content()),
-    carpOpen: fishingLevel >= (content().fishById[carp?.fish]?.level ?? 1),
     fishingLevel,
     cookingLevel: professionState(professions, 'cooking').level,
   };
@@ -335,7 +332,7 @@ export function winterQuestsPeriod(row, now) {
       index,
       id: quest.id,
       kind: `winter-${quest.kind}`,
-      text: quest.kind === 'explore' ? fill(texts.questFir, { count: quest.count }) : quest.kind === 'fish' ? (quest.anyFish ? texts.questFish : texts.questCarp) : texts.questDish,
+      text: quest.kind === 'explore' ? fill(texts.questFir, { count: quest.count }) : quest.kind === 'fish' ? texts.questFish : texts.questDish,
       hint: quest.kind === 'explore' ? fill(texts.questFirHint, { minutes: quest.minutesPerPiece }) : null,
       closed: quest.closed ? fill(texts.questLocked, { level: unlock(quest.kind === 'fish' ? 'fishing' : 'cooking') }) : null,
       count: quest.count,
@@ -356,9 +353,8 @@ export function winterQuestsPeriod(row, now) {
 export function winterGainSql(row, now, { minutes = 0, fish = {}, dishes = 0 }) {
   const key = winterQuestsKey(now);
   if (!key) return { sql: '', binds: [] };
-  const facts = winterFacts(row);
-  const rule = content().winter.quests.list.find((one) => one.kind === 'fish');
-  const fishCount = facts.carpOpen ? (fish[rule?.fish] ?? 0) : Object.values(fish).reduce((sum, count) => sum + count, 0);
+  // Every fish counts (#309; up to 0.7.36 only a carp from the carp's level).
+  const fishCount = Object.values(fish).reduce((sum, count) => sum + count, 0);
   if (minutes <= 0 && fishCount <= 0 && dishes <= 0) return { sql: '', binds: [] };
   return { sql: ', winter = ?', binds: [JSON.stringify(winterQuestsGain(storedOf(row), key, { minutes: Math.max(0, minutes), fish: fishCount, dishes }))] };
 }

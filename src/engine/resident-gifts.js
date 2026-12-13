@@ -17,7 +17,7 @@
 // resident and the narrator's week of the last present taken from each.
 
 import { knownPotions, potionPrice } from './brewing.js';
-import { materialPrice, ordinaryMaterial, parseStack, stackKey } from './crafting.js';
+import { materialPrice, ordinaryCreature, parseStack, stackKey } from './crafting.js';
 import { knownHerbs } from './professions.js';
 import { questPeriod, samePeriod } from './quests.js';
 import { createRng } from './rng.js';
@@ -47,8 +47,9 @@ export const GIFT_COLUMNS = { herb: 'herbs', potion: 'potions', ore: 'minerals',
 export const residentGift = (residentId, content) => rules(content)?.residents.find((/** @type {ResidentGift} */ entry) => entry.resident === residentId) ?? null;
 
 // Whether a stack's `key` is a piece of `kind`: a herb, a potion, a mineral
-// of that kind (an ore or a gem), or a material the tanner takes (an
-// ordinary creature's, at any rarity; no elite's or champion's trophy).
+// of that kind (an ore or a gem), or a material the tanner takes (since
+// #295 the universal one at any rarity; before it an ordinary creature's,
+// no elite's or champion's trophy).
 /**
  * @param {string} kind
  * @param {unknown} key
@@ -187,13 +188,16 @@ export const withTaken = (gifts, residentId, week) => ({ ...gifts, taken: { ...g
  */
 function presentGoods(kind, character, content) {
   if (kind === 'material') {
-    /** @type {Set<string>} */
-    const keys = new Set();
+    // One for each creature (since #295 the same universal material in
+    // its species' rarity), so the rarities come as often as before, when
+    // each creature had its own.
+    /** @type {string[]} */
+    const keys = [];
     for (const monsterId of character.met ?? []) {
       const material = content.materialsByMonster[monsterId];
-      if (material && ordinaryMaterial(material.id, content)) keys.add(stackKey(material.id, material.rarity));
+      if (material && ordinaryCreature(monsterId, content)) keys.push(stackKey(material.id, material.rarity));
     }
-    return [...keys];
+    return keys;
   }
   /** @type {string[]} */
   const known = orderGoods(character, content)

@@ -16,6 +16,9 @@
       "style": { "type": "string", "minLength": 1, "description": "Krótki podpis stylu gry na karcie, np. atak, grupa, obrona." },
       "rarity": { "type": "string" },
       "description": { "type": "string", "minLength": 1 },
+      "brief": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): jedno krótkie zdanie bez liczb, co umiejętność robi. Pełny opis, skutek i koszt są wtedy pod „Szczegóły”." },
+      "strong": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): mocna strona umiejętności przy wyborze ścieżki (▲), krótko i bez liczb." },
+      "weak": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): słabsza strona umiejętności przy wyborze ścieżki (▼), krótko i bez liczb." },
       "effect": {
         "type": "string",
         "minLength": 1,

@@ -172,7 +172,7 @@ describe('the code review: the Stół rozbiórki', () => {
     const { id } = await database.prepare('SELECT id FROM characters').first();
     const table = content.buildings.find((building) => building.effect.kind === 'craftSpeed');
     await database.prepare('INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (?, ?, 1, 0, 1)').bind(id, table.id).run();
-    await database.prepare('UPDATE characters SET materials = ? WHERE id = ?').bind(JSON.stringify({ 'wolf-pelt:common': 3 }), id).run();
+    await database.prepare('UPDATE characters SET materials = ? WHERE id = ?').bind(JSON.stringify({ 'material:common': 3 }), id).run();
   });
 
   // crafting.js craftMaterials: `keys` are only checked to be strings, and
@@ -186,7 +186,7 @@ describe('the code review: the Stół rozbiórki', () => {
       assert.notEqual(answer.status, 500, `${key}: ${JSON.stringify(answer.data)}`);
     }
     // A real stack still goes to the table.
-    assert.equal((await call('POST', '/api/craft/materials', { cookie, body: { keys: ['wolf-pelt:common'] } })).status, 200);
+    assert.equal((await call('POST', '/api/craft/materials', { cookie, body: { keys: ['material:common'] } })).status, 200);
   });
 
   // A jewel taken apart teaches its pattern at once (crafting.js

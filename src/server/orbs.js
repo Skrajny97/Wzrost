@@ -9,8 +9,8 @@
 // onto the character, in one atomic batch: a second tap, or a tap of a page
 // that lags behind, answers with the game's usual 409.
 
-import { areaFor, orbBlock, orbMoments, orbReward, orbsCaught, questPeriod } from '../engine/index.js';
-import { countedForm, nameInText } from '../engine/text.js';
+import { areaFor, materialView, orbBlock, orbMoments, orbReward, orbsCaught, questPeriod } from '../engine/index.js';
+import { countedForm } from '../engine/text.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
@@ -53,7 +53,8 @@ function rewardText(reward) {
   const { texts } = content().orbs;
   if (reward.kind === 'gold') return fill(texts.gold, { amount: numberText(reward.gold) });
   if (reward.kind === 'time') return fill(texts.time, { amount: numberText(reward.timePoints), points: countedForm(reward.timePoints, texts.timePointForms) });
-  return fill(texts.material, { amount: numberText(reward.amount), material: nameInText(content().materialsById[reward.material].name, content()) });
+  // The universal material in its rarity (#295): "materiał rzadki".
+  return fill(texts.material, { amount: numberText(reward.amount), material: materialView(reward.stack, reward.amount, content()).label });
 }
 
 // { index }: the orb of that number of the character's own exploration

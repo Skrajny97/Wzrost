@@ -189,8 +189,9 @@ export async function enterPortal(context) {
   const fights = [];
   for (let at = stage; at !== null && fights.length < most; ) {
     const area = portalArea(at, content());
-    // The Encyklopedia's trophies for the creatures of the stage's region,
-    // the Sala trofeów's with the creatures met in the fights before it.
+    // The Sala trofeów's bonuses for the creatures of the stage's region
+    // (up to #295 with the Encyklopedia's trophies), with the creatures met
+    // in the fights before it.
     const seen = fights.length === 0 ? player : { ...player, row: { ...row, met: JSON.stringify([...met]) } };
     const trophies = trophiesFor(seen, now, areaDangers(area, content()).map((danger) => danger.monsterId));
     const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));

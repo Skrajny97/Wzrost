@@ -3,232 +3,319 @@
   "evolutions": {
     "barbarian": {
       "name": "Barbarian",
+      "strong": "Deals huge damage to a single enemy.",
+      "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Fury",
-        "text": "The less HP, the more damage: up to +30% at 10% HP."
+        "text": "The less HP, the more damage: up to +30% at 10% HP.",
+        "brief": "The less HP it has, the harder it hits."
       }
     },
     "gladiator": {
       "name": "Gladiator",
+      "strong": "Does best when there are many enemies.",
+      "weak": "Does worse against one strong enemy.",
       "trait": {
         "name": "Spectacle",
-        "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%."
+        "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%.",
+        "brief": "Hits harder with each enemy it defeats, until the end of the fight."
       }
     },
     "guardian": {
       "name": "Guardian",
+      "strong": "Protects the party: draws the blows and can take a lot.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Bulwark",
-        "text": "+10% armour and magic resistance, and enemies strike the Guardian more often than the rest of the party."
+        "text": "+10% armour and magic resistance, and enemies strike the Guardian more often than the rest of the party.",
+        "brief": "Defends better and draws the enemies' blows."
       }
     },
     "sniper": {
       "name": "Sniper",
+      "strong": "Starts a fight strongly and does best against one enemy.",
+      "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Cold Blood",
-        "text": "Critical hits deal 25% more, and the first shot of a fight is always critical."
+        "text": "Critical hits deal 25% more, and the first shot of a fight is always critical.",
+        "brief": "Critical hits deal more, and a fight's first shot is always critical."
       }
     },
     "storm-archer": {
       "name": "Storm Archer",
+      "strong": "Does best when there are many enemies.",
+      "weak": "Does worse against one strong enemy.",
       "trait": {
         "name": "Charged Arrowheads",
-        "text": "Every arrow has a 15% chance to add 30% lightning damage."
+        "text": "Every arrow has a 15% chance to add 30% lightning damage.",
+        "brief": "Arrows sometimes strike with extra lightning."
       }
     },
     "hunter": {
       "name": "Hunter",
+      "strong": "Stops a dangerous enemy and hunts beasts and birds well.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Tracker",
-        "text": "+10% damage against beasts and birds, and 10% more materials from creatures."
+        "text": "+10% damage against beasts and birds, and 10% more materials from creatures.",
+        "brief": "Hits beasts and birds harder and gets more materials from creatures."
       }
     },
     "elementalist": {
       "name": "Elementalist",
+      "strong": "Deals heavy damage, even to many enemies at once.",
+      "weak": "Has weaker defences.",
       "trait": {
         "name": "Conduit of the Elements",
-        "text": "Fire, frost and lightning spells are 15% stronger, and their effects last a turn longer."
+        "text": "Fire, frost and lightning spells are 15% stronger, and their effects last a turn longer.",
+        "brief": "Fire, frost and lightning spells hit harder and last longer."
       }
     },
     "ice-lord": {
       "name": "Ice Lord",
+      "strong": "Slows and weakens many enemies at once.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Winter's Breath",
-        "text": "Chilled enemies deal 10% less damage, and the character takes 15% less damage from frost."
+        "text": "Chilled enemies deal 10% less damage, and the character takes 15% less damage from frost.",
+        "brief": "Weakens chilled enemies and takes less damage from frost."
       }
     },
     "arcanist": {
       "name": "Arcanist",
+      "strong": "Can take a lot: a mana shield and an elemental catch the blows.",
+      "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Arcana",
-        "text": "Max mana +15%, and 3% of mana returns every turn."
+        "text": "Max mana +15%, and 3% of mana returns every turn.",
+        "brief": "Has more mana and gets a little of it back every move."
       }
     },
     "healer": {
       "name": "Healer",
+      "strong": "Heals the whole party and once a fight raises a fallen ally.",
+      "weak": "Does worse in long fights.",
       "trait": {
         "name": "Caretaker",
-        "text": "Healing is 20% stronger and removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used."
+        "text": "Healing is 20% stronger and removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used.",
+        "brief": "Heals more, and each heal removes one harmful effect, such as poison."
       }
     },
     "inquisitor": {
       "name": "Inquisitor",
+      "strong": "Does best against many enemies, especially spirits.",
+      "weak": "Does not heal or strengthen the party.",
       "trait": {
         "name": "Zeal",
-        "text": "Sacred damage is 20% higher, and 40% higher against spirits."
+        "text": "Sacred damage is 20% higher, and 40% higher against spirits.",
+        "brief": "Deals more sacred damage, and even more to spirits."
       }
     },
     "priest": {
       "name": "Priest",
+      "strong": "Strengthens the party from the start and heals it with song.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Anointing",
-        "text": "Blessing's bonuses are 25% greater and are split less thinly in a party."
+        "text": "Blessing's bonuses are 25% greater and are split less thinly in a party.",
+        "brief": "Blessing gives more, and in a party it is split less."
       }
     },
     "assassin": {
       "name": "Assassin",
+      "strong": "Quickly finishes off a single enemy, even one at the back.",
+      "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Deadly Precision",
-        "text": "Critical hits deal 30% more, and a poisoned target takes 10% more."
+        "text": "Critical hits deal 30% more, and a poisoned target takes 10% more.",
+        "brief": "Critical hits are stronger, and a poisoned enemy takes more damage."
       }
     },
     "poisoner": {
       "name": "Poisoner",
+      "strong": "Slowly kills even strong enemies with poison.",
+      "weak": "Does worse in short fights.",
       "trait": {
         "name": "Toxins",
-        "text": "Poison deals 25% more and lasts a turn longer, and the character takes 20% less damage from poison."
+        "text": "Poison deals 25% more and lasts a turn longer, and the character takes 20% less damage from poison.",
+        "brief": "Its Poison hurts more and lasts longer, and poison harms it less."
       }
     },
     "night-dancer": {
       "name": "Night Dancer",
+      "strong": "Slips past blows and can counter quickly.",
+      "weak": "Does worse against magic, which cannot be dodged.",
       "trait": {
         "name": "Shadow Step",
-        "text": "+10% speed, and after every dodge the next blow is 50% stronger."
+        "text": "+10% speed, and after every dodge the next blow is 50% stronger.",
+        "brief": "Moves faster, and after a dodge its next blow is stronger."
       }
     },
     "berserker": {
       "name": "Berserker",
       "nameFemale": "Berserker",
       "description": "Lost in battle frenzy, a Berserker feels neither pain nor fear. The closer to death, the more dangerous.",
+      "strong": "Does best against one strong enemy.",
+      "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Frenzy",
-        "text": "The less HP, the more damage: up to +50% at 10% HP. Below 30% HP the character heals by 5% of the damage dealt."
+        "text": "The less HP, the more damage: up to +50% at 10% HP. Below 30% HP the character heals by 5% of the damage dealt.",
+        "brief": "The less HP it has, the harder it hits; in danger it heals from its blows."
       }
     },
     "arena-champion": {
       "name": "Arena Champion",
       "nameFemale": "Arena Champion",
       "description": "The terror of the arena, known to the crowd by name. Every enemy defeated adds to their strength.",
+      "strong": "Does best when there are many enemies.",
+      "weak": "Does worse against one strong enemy.",
       "trait": {
         "name": "Ovation",
-        "text": "Every enemy defeated gives +8% damage until the end of the fight, up to +40%, and heals 5% of max HP."
+        "text": "Every enemy defeated gives +8% damage until the end of the fight, up to +40%, and heals 5% of max HP.",
+        "brief": "Hits harder and heals wounds with each enemy it defeats."
       }
     },
     "bastion": {
       "name": "Bastion",
       "description": "A living fortress. Behind the Bastion's shield the whole party can catch its breath.",
+      "strong": "Draws the blows and strengthens the whole party's armour.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Fortress",
-        "text": "+15% armour and magic resistance, enemies strike the Bastion even more often than the rest of the party, and the shield stops 5% of blows."
+        "text": "+15% armour and magic resistance, enemies strike the Bastion even more often than the rest of the party, and the shield stops 5% of blows.",
+        "brief": "Defends better, draws the blows and sometimes stops them with its shield."
       }
     },
     "marksman": {
       "name": "Sharpshooter",
       "nameFemale": "Sharpshooter",
       "description": "Hits where the enemy is not even looking. The first two shots usually settle the matter.",
+      "strong": "Does best against one strong or nimble enemy.",
+      "weak": "Does worse against a crowd of weak enemies.",
       "trait": {
         "name": "Falcon Eye",
-        "text": "Critical hits deal 40% more, and the first two shots of a fight are always critical."
+        "text": "Critical hits deal 40% more, and the first two shots of a fight are always critical.",
+        "brief": "Critical hits deal more; a fight's first two shots are always critical."
       }
     },
     "thunder-lord": {
       "name": "Thunder Lord",
       "nameFemale": "Thunder Lady",
       "description": "Their arrows carry thunder. A storm gathers over the battlefield the moment they draw the bow.",
+      "strong": "Strikes many enemies at once with lightning and slows them.",
+      "weak": "Takes longer to defeat one strong enemy.",
       "trait": {
         "name": "Thunder Arrowheads",
-        "text": "Every arrow has a 25% chance to add 40% lightning damage, and the enemy hit then loses 30% of its speed."
+        "text": "Every arrow has a 25% chance to add 40% lightning damage, and the enemy hit then loses 30% of its speed.",
+        "brief": "Arrows sometimes strike with lightning that slows the enemy."
       }
     },
     "master-hunter": {
       "name": "Huntmaster",
       "nameFemale": "Huntmaster",
       "description": "The wilds hold no secrets from the Huntmaster. Game walks into the snares of its own accord.",
+      "strong": "Keeps enemies at bay: the wolf takes the blows.",
+      "weak": "Does worse in short fights.",
       "trait": {
         "name": "Lord of the Wilds",
-        "text": "+20% damage against beasts and birds, and 20% more materials from creatures."
+        "text": "+20% damage against beasts and birds, and 20% more materials from creatures.",
+        "brief": "Hits beasts and birds even harder and gets more materials from creatures."
       }
     },
     "archmage": {
       "name": "Elemental Archmage",
       "nameFemale": "Elemental Archmage",
       "description": "Fire, ice and lightning obey the Archmage as one element.",
+      "strong": "Does best when there are many enemies.",
+      "weak": "Has nothing to shield itself with.",
       "trait": {
         "name": "Mastery of the Elements",
-        "text": "Fire, frost and lightning spells are 25% stronger, and their effects last 2 turns longer."
+        "text": "Fire, frost and lightning spells are 25% stronger, and their effects last 2 turns longer.",
+        "brief": "Fire, frost and lightning spells hit even harder and last longer."
       }
     },
     "winter-lord": {
       "name": "Winter Lord",
       "nameFemale": "Winter Lady",
       "description": "Where they tread, the ground freezes. Enemies slow down before they can strike.",
+      "strong": "Hits one enemy hard and weakens its blows.",
+      "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 20% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight."
+        "text": "Chilled enemies deal 20% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight.",
+        "brief": "Every frost spell chills, and chilled enemies deal less damage."
       }
     },
     "druid": {
       "name": "Druid",
       "nameFemale": "Druid",
       "description": "Instead of pure mana, the Druid draws on the power of the wilds. Trees and beasts come at their call.",
+      "strong": "Protects the party: the ent and the bear draw the blows.",
+      "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Power of the Wilds",
-        "text": "Max mana +25%, 5% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. Two summons at a time: the Ent and the Bear. Each also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself."
+        "text": "Max mana +25%, 5% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. Two summons at a time: the Ent and the Bear. Each also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
+        "brief": "Has more mana, and two stronger summons fight together."
       }
     },
     "miracle-worker": {
       "name": "Miracle Worker",
       "nameFemale": "Miracle Worker",
       "description": "Their touch closes wounds faster than the enemy can deal them.",
+      "strong": "Heals the whole party at once and all fight long.",
+      "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Grace",
-        "text": "Healing is 35% stronger and removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength."
+        "text": "Healing is 35% stronger and removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Heals more, removes all harmful effects, and healing smites creatures."
       }
     },
     "grand-inquisitor": {
       "name": "Grand Inquisitor",
       "nameFemale": "Grand Inquisitor",
       "description": "Their verdict knows no mercy. Spirits flee before the Grand Inquisitor even speaks.",
+      "strong": "Burns every enemy and finishes off the wounded.",
+      "weak": "Does not heal or protect the party.",
       "trait": {
         "name": "Holy Fire",
-        "text": "Sacred damage is 30% higher, and 60% higher against spirits. Spirits hit burn: for 3 turns they lose 20% of the blow's damage each turn."
+        "text": "Sacred damage is 30% higher, and 60% higher against spirits. Spirits hit burn: for 3 turns they lose 20% of the blow's damage each turn.",
+        "brief": "Deals more sacred damage, hurts spirits even more and sets them alight."
       }
     },
     "high-priest": {
       "name": "High Priest",
       "nameFemale": "High Priestess",
       "description": "Their blessing carries the whole party. Their song gives strength and heals wounds.",
+      "strong": "Strengthens, heals and shields the whole party.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Great Anointing",
-        "text": "Bonuses from blessings are 40% greater and are not split in a party. With no one at its side, it deals 25% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength."
+        "text": "Bonuses from blessings are 40% greater and are not split in a party. With no one at its side, it deals 25% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Blessings give more and are never split in a party."
       }
     },
     "kingslayer": {
       "name": "Kingslayer",
       "nameFemale": "Kingslayer",
       "description": "They say there is no guard the Kingslayer cannot slip past. One blow is usually enough.",
+      "strong": "Fells even a strong enemy with powerful critical hits.",
+      "weak": "Hits only one enemy at a time.",
       "trait": {
         "name": "Lethal Precision",
-        "text": "Critical hits deal 45% more, and a poisoned target takes 15% more."
+        "text": "Critical hits deal 45% more, and a poisoned target takes 15% more.",
+        "brief": "Critical hits are even stronger, and a poisoned enemy takes more damage."
       }
     },
     "necromancer": {
       "name": "Necromancer",
       "nameFemale": "Necromancer",
       "description": "Poison was only the beginning. The Necromancer takes on necrotic traits.",
+      "strong": "Poisons every enemy and raises skeletons to fight.",
+      "weak": "Deals little damage with its own blows.",
       "trait": {
         "name": "Harvest",
         "text": "Poison deals 40% more and lasts 2 turns longer. An enemy killed by Poison rises as a skeleton and fights on the character's side until the end of the fight.",
+        "brief": "Poison hurts more, and an enemy it kills rises to fight on your side.",
         "params": {
           "raiseName": "Skeleton"
         }
@@ -237,78 +324,105 @@
     "phantom": {
       "name": "Phantom",
       "description": "The Phantom blurs into the shadows and appears where the enemy least expects it.",
+      "strong": "Deals a flurry of quick blows and often dodges attacks.",
+      "weak": "Has nothing to fall back on when things get dangerous.",
       "trait": {
         "name": "Phantom Step",
-        "text": "+15% speed, after every dodge the next blow is 80% stronger, and dodge rises by 5 percentage points."
+        "text": "+15% speed, after every dodge the next blow is 80% stronger, and dodge rises by 5 percentage points.",
+        "brief": "Moves faster and dodges more often, and hits much harder after a dodge."
       }
     },
     "horde-slayer": {
       "name": "Horde Slayer",
       "nameFemale": "Horde Slayer",
       "description": "The Horde Slayer stands alone against a whole horde, and it is the horde that backs away. Wounds only enrage them.",
+      "strong": "Does best in long fights against a strong enemy.",
+      "weak": "Neither protects nor supports the party.",
       "trait": {
         "name": "Boundless Frenzy",
-        "text": "The less HP, the more damage, up to +70% at 10% HP; below 30% HP heals by 8% of the damage dealt."
+        "text": "The less HP, the more damage, up to +70% at 10% HP; below 30% HP heals by 8% of the damage dealt.",
+        "brief": "Hits even harder the less HP it has, and in danger heals from its blows."
       }
     },
     "arena-legend": {
       "name": "Arena Legend",
       "description": "Every arena chants the Legend's name. With every enemy defeated, the Legend fights better.",
+      "strong": "Breaks up crowds of enemies and strengthens the whole party.",
+      "weak": "Does worse against one strong enemy.",
       "trait": {
         "name": "Glory",
-        "text": "+10% damage for every enemy defeated, up to +60%, and 8% of max HP back."
+        "text": "+10% damage for every enemy defeated, up to +60%, and 8% of max HP back.",
+        "brief": "Hits even harder and heals wounds with each enemy it defeats."
       }
     },
     "colossus": {
       "name": "Colossus",
       "description": "A mountain of iron that every attack breaks against. Whoever stands behind the Colossus is safe.",
+      "strong": "Protects the party by taking blows for others.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Unconquered",
-        "text": "+30% armour and magic resistance, and takes part of the blows aimed at the party: 35% of the blows at anyone else in the party."
+        "text": "+30% armour and magic resistance, and takes part of the blows aimed at the party: 35% of the blows at anyone else in the party.",
+        "brief": "Defends better and takes some of the blows aimed at the party."
       }
     },
     "bow-master": {
       "name": "Bowmaster",
       "nameFemale": "Bowmaster",
       "description": "Never misses. An arrow loosed by the Bowmaster's hand always finds its mark.",
+      "strong": "Does best against elites and champions.",
+      "weak": "Does not support or protect the party.",
       "trait": {
         "name": "Arrow of Fate",
-        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the Guild Expedition's guardians."
+        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the Guild Expedition's guardians.",
+        "brief": "Heals for every enemy it defeats, and its critical hits pierce armour."
       }
     },
     "perun-chosen": {
       "name": "Chosen of Perun",
       "nameFemale": "Chosen of Perun",
       "description": "Perun chose them himself. Where their arrow falls, lightning strikes.",
+      "strong": "Strikes every enemy and strengthens the party's blows.",
+      "weak": "Does worse when there is only one enemy.",
       "trait": {
         "name": "Perun's Thunder",
-        "text": "Every arrow has a 25% chance to add 40% lightning damage, and the enemy hit then loses 30% of its speed. The lightning from the arrowhead jumps to a second enemy."
+        "text": "Every arrow has a 25% chance to add 40% lightning damage, and the enemy hit then loses 30% of its speed. The lightning from the arrowhead jumps to a second enemy.",
+        "brief": "Some arrows strike with lightning that slows and leaps to a second enemy."
       }
     },
     "wild-lord": {
       "name": "Ruler of the Wilds",
       "nameFemale": "Ruler of the Wilds",
       "description": "Wolves follow them like the leader of the pack, and an eagle circles above their head.",
+      "strong": "Boosts the party with a howl, and its eagle picks off the weak.",
+      "weak": "Takes longer to defeat many enemies at once.",
       "trait": {
         "name": "Law of the Wilds",
-        "text": "+30% damage against beasts and birds, and 30% more materials from creatures."
+        "text": "+30% damage against beasts and birds, and 30% more materials from creatures.",
+        "brief": "Hits beasts and birds much harder and gets far more materials from creatures."
       }
     },
     "elemental-avatar": {
       "name": "Avatar of the Elements",
       "description": "Fire, ice and lightning are no longer just spells. They have become the Avatar's body.",
+      "strong": "Deals huge damage to every enemy at once.",
+      "weak": "Does less to protect the party.",
       "trait": {
         "name": "Unity of the Elements",
-        "text": "Fire, frost and lightning spells are 35% stronger, and their effects last 3 turns longer."
+        "text": "Fire, frost and lightning spells are 35% stronger, and their effects last 3 turns longer.",
+        "brief": "Fire, frost and lightning spells hit much harder and last longer."
       }
     },
     "frost-monarch": {
       "name": "Frost King",
       "nameFemale": "Frost Queen",
       "description": "Their kingdom is eternal winter. Enemies freeze before they can raise a weapon.",
+      "strong": "Freezes and slows enemies and weakens their blows.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Eternal Ice",
         "text": "Chilled enemies deal 30% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. The character takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
+        "brief": "Chilled enemies deal less damage and sometimes freeze, losing a move.",
         "params": {
           "freezeLabel": "frozen"
         }
@@ -318,53 +432,71 @@
       "name": "Archdruid",
       "nameFemale": "Archdruid",
       "description": "The oldest trees of the wilds wake at the Archdruid's call.",
+      "strong": "Protects the party: the oak, the bison and the bear draw the blows.",
+      "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Heart of the Wilds",
-        "text": "+40% mana and up to three summons at once: the Ancient Oak, the Bison and the Bear. 5% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself."
+        "text": "+40% mana and up to three summons at once: the Ancient Oak, the Bison and the Bear. 5% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
+        "brief": "Has more mana, and three stronger summons fight together."
       }
     },
     "saint": {
       "name": "Saint",
       "nameFemale": "Saint",
       "description": "Where the Saint passes, wounds heal and the fallen rise.",
+      "strong": "Heals the whole party and wounds every enemy with its glow.",
+      "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Healing 50% stronger, and once per fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength."
+        "text": "Healing 50% stronger, and once per fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Heals more, raises a fallen ally once a fight, and healing smites creatures."
       }
     },
     "demon-slayer": {
       "name": "Demon Slayer",
       "nameFemale": "Demon Slayer",
       "description": "The Demon Slayer went down where no priest had gone, and came back with a fiend's skull at the belt.",
+      "strong": "Does best against one strong enemy.",
+      "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Great Exorcism",
-        "text": "Sacred damage 40% stronger, and 80% against spirits and demons. Spirits hit burn: for 3 turns they lose 20% of the blow's damage. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength."
+        "text": "Sacred damage 40% stronger, and 80% against spirits and demons. Spirits hit burn: for 3 turns they lose 20% of the blow's damage. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Deals more sacred damage, most to spirits and demons, and heals from its blows."
       }
     },
     "prophet": {
       "name": "Prophet",
       "nameFemale": "Prophetess",
       "description": "The Prophet sees the battle before it begins. The party enters the fight already blessed.",
+      "strong": "Strengthens the party, heals it and helps it dodge blows.",
+      "weak": "Does less to save the party when things get dangerous.",
       "trait": {
         "name": "Prophecy",
-        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength."
+        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Blesses the party from the start, and alone it hits harder."
       }
     },
     "godslayer": {
       "name": "Godslayer",
       "nameFemale": "Godslayer",
       "description": "Kings were not enough. Now a broken halo hangs at the belt.",
+      "strong": "Finishes off wounded enemies one after another.",
+      "weak": "Goes all in on attack and defends poorly.",
       "trait": {
         "name": "Last Blow",
-        "text": "Critical hits deal 60% more, and after killing an enemy the character moves again at once. A poisoned target takes 15% more."
+        "text": "Critical hits deal 60% more, and after killing an enemy the character moves again at once. A poisoned target takes 15% more.",
+        "brief": "Critical hits are very strong, and after a kill it moves again at once."
       }
     },
     "lich": {
       "name": "Lich",
       "description": "Death came for the Lich and left empty-handed. Now the Lich rules the dead.",
+      "strong": "Can take a lot, so it does well in long fights.",
+      "weak": "Does worse when there are many enemies.",
       "trait": {
         "name": "Immortality",
         "text": "Once per fight survives a fatal blow with 1 HP, and Poison deals 60% more. Poison lasts 2 turns longer, and an enemy killed by Poison rises as a skeleton and fights on the character's side until the end of the fight.",
+        "brief": "Once a fight it survives a deadly blow, and Poison hurts even more.",
         "params": {
           "raiseName": "Skeleton"
         }
@@ -374,81 +506,108 @@
       "name": "Shadow Lord",
       "nameFemale": "Shadow Lady",
       "description": "Darkness is their cloak. Before the enemy sees them, it is already down.",
+      "strong": "Makes enemies miss and showers them with blows.",
+      "weak": "Does worse in long fights, as it cannot heal.",
       "trait": {
         "name": "Shadow Form",
-        "text": "+25% speed, and after a dodge the next blow is 120% stronger. Dodge rises by 5 percentage points."
+        "text": "+25% speed, and after a dodge the next blow is 120% stronger. Dodge rises by 5 percentage points.",
+        "brief": "Moves even faster and dodges more often, and hits very hard after a dodge."
       }
     },
     "ravager": {
       "name": "Ravager",
       "nameFemale": "Ravager",
       "description": "Their fury cracks the walls of fortresses. Wherever they pass, the enemy ranks fall apart.",
+      "strong": "Does best against a strong, armoured enemy.",
+      "weak": "Hits hardest only when its HP is low.",
       "trait": {
         "name": "Bottomless Wrath",
-        "text": "The less HP, the more damage, up to +100% at 10% HP; below 40% HP heals by 12% of the damage dealt. Every plain blow also hits the enemy standing behind the target, for 40% damage."
+        "text": "The less HP, the more damage, up to +100% at 10% HP; below 40% HP heals by 12% of the damage dealt. Every plain blow also hits the enemy standing behind the target, for 40% damage.",
+        "brief": "The less HP it has, the harder it hits; plain blows also hit the enemy behind."
       }
     },
     "immortal": {
       "name": "Immortal",
       "nameFemale": "Immortal",
       "description": "A champion who rises after every fall. The crowds at the arenas chant their name.",
+      "strong": "Quickly deals with many enemies at once.",
+      "weak": "Does worse in a long fight against one strong enemy.",
       "trait": {
         "name": "Eternal Glory",
-        "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP."
+        "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
+        "brief": "Hits harder and heals with each enemy it defeats; once a fight it escapes death."
       }
     },
     "titan": {
       "name": "Titan",
       "nameFemale": "Titaness",
       "description": "A living fortress. Behind their shield the whole party stands as if behind a wall.",
+      "strong": "Does best at protecting the party from enemy blows.",
+      "weak": "Deals less damage, especially alone.",
       "trait": {
         "name": "Living Fortress",
-        "text": "+45% armour and +30% magic resistance, and takes 50% of the blows aimed at someone else in the party. Reflects 15% of the damage of every blow taken back at the attacker."
+        "text": "+45% armour and +30% magic resistance, and takes 50% of the blows aimed at someone else in the party. Reflects 15% of the damage of every blow taken back at the attacker.",
+        "brief": "Defends strongly, often takes blows for others and reflects part of them."
       }
     },
     "celestial-archer": {
       "name": "Celestial Archer",
       "nameFemale": "Celestial Archer",
       "description": "They shoot with stars. Their arrows never miss, and no armour can stop them.",
+      "strong": "Deals huge damage, even to enemies in heavy armour.",
+      "weak": "Does not heal itself or stop enemies.",
       "trait": {
         "name": "Star Arrowhead",
-        "text": "Critical hits deal 80% more, and the first five arrows of a fight are always critical. Arrows never miss, and critical hits ignore 40% of armour."
+        "text": "Critical hits deal 80% more, and the first five arrows of a fight are always critical. Arrows never miss, and critical hits ignore 40% of armour.",
+        "brief": "Arrows never miss, and critical hits pierce armour."
       }
     },
     "thunderer": {
       "name": "Thunderer",
       "nameFemale": "Thunderer",
       "description": "The lord of thunderbolts. When they draw the bow, the sky darkens and lightning leaps from enemy to enemy.",
+      "strong": "Lashes whole groups with lightning leaping between enemies.",
+      "weak": "Does not shield the party from blows.",
       "trait": {
         "name": "Lord of the Storm",
-        "text": "Every arrow has a 35% chance to add 60% lightning damage, and the target then loses 20% speed. The bolt from an arrowhead that hits leaps on to each other enemy in turn, 25% weaker each time."
+        "text": "Every arrow has a 35% chance to add 60% lightning damage, and the target then loses 20% speed. The bolt from an arrowhead that hits leaps on to each other enemy in turn, 25% weaker each time.",
+        "brief": "Arrows often strike with lightning that leaps to every enemy in turn."
       }
     },
     "beast-lord": {
       "name": "Lord of Beasts",
       "nameFemale": "Lady of Beasts",
       "description": "The herd fights beside them as beside its leader. Wolf and bear obey a single whistle.",
+      "strong": "Fights beside a white wolf and a bear that take the blows.",
+      "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Law of the Herd",
-        "text": "+40% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage."
+        "text": "+40% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage.",
+        "brief": "Can have two summons at once and hits beasts, birds and snakes harder."
       }
     },
     "primordial": {
       "name": "Creator of Elements",
       "nameFemale": "Creator of Elements",
       "description": "The four elements obey them like children. Every spell strikes with what the enemy fears most.",
+      "strong": "Deals huge damage to every enemy with four elements.",
+      "weak": "Does not shield the party.",
       "trait": {
         "name": "Primal Power",
-        "text": "Fire, frost, lightning and earth spells are 55% stronger, and their effects last 4 turns longer. A plain attack always strikes with whichever of the four elements the target is weakest to."
+        "text": "Fire, frost, lightning and earth spells are 55% stronger, and their effects last 4 turns longer. A plain attack always strikes with whichever of the four elements the target is weakest to.",
+        "brief": "Four elements hit harder, and a plain attack picks one to suit the enemy."
       }
     },
     "frost-god": {
       "name": "Frost God",
       "nameFemale": "Frost Goddess",
       "description": "Eternal winter follows them step by step. Wherever they stand, the enemies’ breath freezes.",
+      "strong": "Weakens every enemy and freezes the strongest.",
+      "weak": "Deals less damage when there are many enemies.",
       "trait": {
         "name": "Eternal Winter",
         "text": "Chilled enemies deal 40% less damage, and each of their turns is lost with a 35% chance. The character takes 40% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
+        "brief": "From the start of a fight enemies hit less hard and may freeze.",
         "params": {
           "freezeLabel": "frozen"
         }
@@ -458,54 +617,72 @@
       "name": "Elder Druid",
       "nameFemale": "Elder Druid",
       "description": "The oldest of the druids. At their call oaks rise from the ground, and the beasts of the forest stand by them in battle.",
+      "strong": "Protects and heals the party: the oaks and the herd draw the blows.",
+      "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Roots of the World",
-        "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 40% more HP and deal 40% more damage. Every 20 points of Wisdom give the summons another 1% HP. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Oaks of Ages' roots slow enemies 15% more."
+        "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 40% more HP and deal 40% more damage. Every 20 points of Wisdom give the summons another 1% HP. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Oaks of Ages' roots slow enemies 15% more.",
+        "brief": "Has more mana, four summons fight together, and Wisdom gives them more HP."
       }
     },
     "archangel": {
       "name": "Archangel",
       "nameFemale": "Archangel",
       "description": "The winged guardian of the party. Their light heals wounds before they can hurt.",
+      "strong": "Heals the whole party and guards it with wings of light.",
+      "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength."
+        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Heals more, raises a fallen ally once a fight, and overhealing becomes a shield."
       }
     },
     "heaven-avenger": {
       "name": "Heaven’s Avenger",
       "nameFemale": "Heaven’s Avenger",
       "description": "A light that burns evil. Spirits and demons flee from them before they raise their weapon.",
+      "strong": "Strikes every enemy at once and finishes off the wounded.",
+      "weak": "Does not heal or shield the party.",
       "trait": {
         "name": "Fire of Heaven",
-        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength."
+        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Deals more sacred damage, most to spirits and demons, and may blind the enemy."
       }
     },
     "seer": {
       "name": "Seer",
       "nameFemale": "Seer",
       "description": "They see what is coming before it happens. The enemy strikes where the party no longer is.",
+      "strong": "Protects the party: helps it dodge blows and strike back.",
+      "weak": "Heals the party only once a fight.",
       "trait": {
         "name": "Gift of Sight",
-        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +45%, damage +22%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength."
+        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +45%, damage +22%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Blesses the party from the start, and the first blow at each member misses."
       }
     },
     "soul-reaper": {
       "name": "Soul Reaper",
       "nameFemale": "Soul Reaper",
       "description": "They gather the souls of the fallen like ears of grain. With every soul their scythe cuts deeper.",
+      "strong": "Does best when there are many enemies.",
+      "weak": "Does worse against one strong enemy.",
       "trait": {
         "name": "Harvest",
-        "text": "Critical hits deal 80% more, and after killing an enemy the character moves again at once. A poisoned target takes 20% more. Every enemy killed is a soul gathered: each makes the character’s blows 15% stronger until the end of the fight, up to 75%."
+        "text": "Critical hits deal 80% more, and after killing an enemy the character moves again at once. A poisoned target takes 20% more. Every enemy killed is a soul gathered: each makes the character’s blows 15% stronger until the end of the fight, up to 75%.",
+        "brief": "Gathers a soul with each kill and hits harder, until the end of the fight."
       }
     },
     "navia-king": {
       "name": "King of Nav",
       "nameFemale": "Queen of Nav",
       "description": "The lord of the Slavic underworld. With every fight their undead army grows.",
+      "strong": "Leads an army of the dead and poisons whole groups of enemies.",
+      "weak": "Takes time to get going, so short fights go worse.",
       "trait": {
         "name": "Lord of Nav",
         "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 80% more and lasts 3 turns longer. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to three at once.",
+        "brief": "Slain enemies rise as wraiths of Nav and fight on your side.",
         "params": {
           "raiseName": "Wraith of Nav"
         }
@@ -515,78 +692,105 @@
       "name": "Prince of Darkness",
       "nameFemale": "Princess of Darkness",
       "description": "Night itself. They vanish into the shadow and strike from it before anyone can turn around.",
+      "strong": "Rarely gets hit and deals huge critical blows from the shadows.",
+      "weak": "Does worse against a large group of enemies.",
       "trait": {
         "name": "Child of the Night",
-        "text": "+35% speed, and after a dodge the next blow is 160% stronger. Dodge rises by 10 percentage points. For the first two turns of the fight the character hides in the shadow and no one can hit them."
+        "text": "+35% speed, and after a dodge the next blow is 160% stronger. Dodge rises by 10 percentage points. For the first two turns of the fight the character hides in the shadow and no one can hit them.",
+        "brief": "It cannot be hit early in a fight, and hits very hard after a dodge."
       }
     },
     "unstoppable": {
       "name": "Unstoppable",
       "nameFemale": "Unstoppable",
       "description": "Their wrath flows like lava: the closer to death, the harder it is to stop.",
+      "strong": "Does best in the hardest fights against a strong enemy.",
+      "weak": "Neither protects nor supports the party.",
       "trait": {
         "name": "Volcanic Wrath",
-        "text": "The less HP, the more damage, up to +130% at 10% HP, and the more healing from the damage dealt, up to 25% at 10% HP. Every plain blow also hits the enemy standing behind the target, for 50% damage. Once a fight a deadly blow leaves the character with 1 HP, and for the next 3 turns nothing fells or stops them."
+        "text": "The less HP, the more damage, up to +130% at 10% HP, and the more healing from the damage dealt, up to 25% at 10% HP. Every plain blow also hits the enemy standing behind the target, for 50% damage. Once a fight a deadly blow leaves the character with 1 HP, and for the next 3 turns nothing fells or stops them.",
+        "brief": "The less HP, the harder it hits and the more it heals; once a fight it escapes death."
       }
     },
     "gods-champion": {
       "name": "Champion of the Gods",
       "nameFemale": "Champion of the Gods",
       "description": "Chosen by the gods themselves. Wherever they stand to fight, the whole party grows stronger.",
+      "strong": "Does best in a party when there are many enemies.",
+      "weak": "Does worse against one strong enemy.",
       "trait": {
         "name": "Divine Glory",
-        "text": "+15% damage for every defeated enemy, up to +90%, and 15% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 50% of max HP."
+        "text": "+15% damage for every defeated enemy, up to +90%, and 15% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 50% of max HP.",
+        "brief": "Strengthens and heals the party as enemies fall; once a fight it escapes death."
       }
     },
     "world-shield": {
       "name": "Shield of the World",
       "description": "A living stronghold. While the Shield of the World stands, the whole party is safe.",
+      "strong": "Protects the whole party: the others take far less damage.",
+      "weak": "Deals much less damage without a party.",
       "trait": {
         "name": "Walls of the World",
-        "text": "+60% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage."
+        "text": "+60% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage.",
+        "brief": "Takes most of the blows, and while it stands the whole party takes less damage."
       }
     },
     "star-lord": {
       "name": "Lord of the Stars",
       "nameFemale": "Lady of the Stars",
       "description": "The stars obey this bow. When an arrow flies, a whole constellation shoots along with it.",
+      "strong": "Does very well against one enemy and against many.",
+      "weak": "Puts everything into attack and protects no one.",
       "trait": {
         "name": "Seven Stars",
-        "text": "Critical hits deal 100% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%."
+        "text": "Critical hits deal 100% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%.",
+        "brief": "Arrows never miss and pierce armour, critical hits even more."
       }
     },
     "perun-son": {
       "name": "Son of Perun",
       "nameFemale": "Daughter of Perun",
       "description": "Blood of Perun’s blood. When they draw the bow, a storm begins over the battlefield.",
+      "strong": "Slows all enemies with lightning and wounds them with a storm.",
+      "weak": "Loses its leaping lightning against a lone enemy.",
       "trait": {
         "name": "Blood of Perun",
-        "text": "Every arrow has a 45% chance to add 75% lightning damage, and the one struck then loses 50% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 50% of each one’s speed."
+        "text": "Every arrow has a 45% chance to add 75% lightning damage, and the one struck then loses 50% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 50% of each one’s speed.",
+        "brief": "Arrows often strike with lightning that slows every enemy it leaps to."
       }
     },
     "hunt-god": {
       "name": "God of the Hunt",
       "nameFemale": "Goddess of the Hunt",
       "description": "When they sound the horn, the whole forest sets out on the hunt, and the pack runs first.",
+      "strong": "Boosts the whole party while its beasts take the blows.",
+      "weak": "Weakens when the pack and the aurochs fall.",
       "trait": {
         "name": "Law of the Hunt",
-        "text": "The whole party deals 50% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage."
+        "text": "The whole party deals 50% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage.",
+        "brief": "Has up to four summons; the party hits beasts, birds and snakes harder."
       }
     },
     "demiurge": {
       "name": "Demiurge",
       "description": "The maker who shaped the world. Fire, ice, storm and stone circle around them like little worlds.",
+      "strong": "Deals huge damage, however many enemies there are.",
+      "weak": "Has no shield at all.",
       "trait": {
         "name": "Power of Creation",
-        "text": "Fire, frost, lightning and earth spells are 60% stronger, and their effects last 5 turns longer. Every spell, plain attacks and skills alike, strikes with whichever of the four elements the target is weakest to."
+        "text": "Fire, frost, lightning and earth spells are 60% stronger, and their effects last 5 turns longer. Every spell, plain attacks and skills alike, strikes with whichever of the four elements the target is weakest to.",
+        "brief": "Every spell hits harder and picks the element to suit the enemy."
       }
     },
     "winter-incarnate": {
       "name": "Winter Incarnate",
       "description": "Winter itself in human shape. Wherever it passes, everything alive freezes.",
+      "strong": "Shields the party and freezes the strongest enemies.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Everlasting Winter",
         "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 40% chance. The character takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow.",
+        "brief": "From the start, enemies hit less hard, may freeze and lose HP every move.",
         "params": {
           "freezeLabel": "frozen"
         }
@@ -596,53 +800,71 @@
       "name": "Father of the Wilds",
       "nameFemale": "Mother of the Wilds",
       "description": "The wilds have heeded this voice forever. At a single word oaks rise from the ground and the herd charges into battle.",
+      "strong": "Protects and heals the party, and the bison and the elk stun enemies.",
+      "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Soul of the Wilds",
-        "text": "+60% mana and up to five summons at once: two Eternal Oaks, the Bison, the Bear and the Elk. 6.5% of mana comes back every turn, and summons have 60% more HP and deal 45% more damage. Every 15 points of Wisdom give the summons another 1% HP. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Eternal Oaks' roots slow enemies 63% less."
+        "text": "+60% mana and up to five summons at once: two Eternal Oaks, the Bison, the Bear and the Elk. 6.5% of mana comes back every turn, and summons have 60% more HP and deal 45% more damage. Every 15 points of Wisdom give the summons another 1% HP. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Eternal Oaks' roots slow enemies 63% less.",
+        "brief": "Has more mana, five summons fight together, and Wisdom gives them more HP."
       }
     },
     "seraph": {
       "name": "Seraph",
       "nameFemale": "Seraph",
       "description": "The highest choir of angels comes down to earth. The white fire of six wings heals friends and burns enemies to the bone.",
+      "strong": "Heals and shields the whole party, and whoever strikes it burns.",
+      "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength."
+        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Heals more, raises every fallen ally once a fight, and healing smites creatures."
       }
     },
     "heaven-sword": {
       "name": "Sword of Heaven",
       "description": "The sword with which heaven deals out justice. When the sentence falls, shining knights come down from the sky.",
+      "strong": "Finishes off enemy after enemy while its knights take the blows.",
+      "weak": "Does not heal or strengthen the party.",
       "trait": {
         "name": "Holy Flame",
-        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of the blow’s damage each turn, and other enemies 15%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once."
+        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of the blow’s damage each turn, and other enemies 15%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once.",
+        "brief": "Deals more sacred damage, and the enemies it hits burn and may go blind."
       }
     },
     "all-seeing": {
       "name": "All-Seeing",
       "nameFemale": "All-Seeing",
       "description": "They see all that was, is and will be. The enemies’ blows fall where the party left long ago.",
+      "strong": "Makes the whole party hit harder and get hit less often.",
+      "weak": "Heals only once a fight, when someone in the party falls.",
       "trait": {
         "name": "Omniscience",
-        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength."
+        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Blesses the party from the start, and enemy blows miss more often."
       }
     },
     "soul-lord": {
       "name": "Lord of Souls",
       "nameFemale": "Lady of Souls",
       "description": "Hundreds of souls circle around, waiting for an order. Whoever falls by the hand of the Lord of Souls joins them.",
+      "strong": "Mows down crowds of enemies, hitting harder with every soul.",
+      "weak": "Does worse against champions: it cannot finish them off at once.",
       "trait": {
         "name": "Dominion over Souls",
-        "text": "Critical hits deal 100% more, and after killing an enemy the character moves again at once. A poisoned target takes 25% more. An enemy with less than 12% HP left falls to any blow of the character (except champions). Every enemy killed is a gathered soul: each strengthens the character’s blows by 18% until the end of the fight, up to 90%."
+        "text": "Critical hits deal 100% more, and after killing an enemy the character moves again at once. A poisoned target takes 25% more. An enemy with less than 12% HP left falls to any blow of the character (except champions). Every enemy killed is a gathered soul: each strengthens the character’s blows by 18% until the end of the fight, up to 90%.",
+        "brief": "Finishes off nearly dead enemies with any blow, except champions."
       }
     },
     "navia-emperor": {
       "name": "Emperor of Nav",
       "nameFemale": "Empress of Nav",
       "description": "Rules all of Nav. Plague passes from enemy to enemy, and the dead rise to fight whenever they fall.",
+      "strong": "Does best in long fights with many enemies.",
+      "weak": "Hits weakly with its weapon, so it relies on poison and the dead.",
       "trait": {
         "name": "Empire of the Dead",
         "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 100% more and lasts 4 turns longer. When a poisoned enemy falls, its poison passes on to another enemy. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to four at once.",
+        "brief": "When a poisoned enemy falls, its poison passes on to another enemy.",
         "params": {
           "raiseName": "Wraith of Nav"
         }
@@ -652,9 +874,12 @@
       "name": "King of Darkness",
       "nameFemale": "Queen of Darkness",
       "description": "A starless night in human shape. The shadows strike along with it, and no one sees where the blow came from.",
+      "strong": "Slashes every enemy at once and shields the party from blows.",
+      "weak": "Heals neither itself nor the party.",
       "trait": {
         "name": "Heart of the Night",
-        "text": "+45% speed, and after a dodge the next blow is 200% stronger. Dodge rises by 15 percentage points. For the first three turns of a fight the character hides in the shadows and no one can hit them. The shadows repeat every blow of theirs for 30% damage."
+        "text": "+45% speed, and after a dodge the next blow is 200% stronger. Dodge rises by 15 percentage points. For the first three turns of a fight the character hides in the shadows and no one can hit them. The shadows repeat every blow of theirs for 30% damage.",
+        "brief": "It cannot be hit early in a fight, and shadows repeat each of its blows."
       }
     }
   },
@@ -664,6 +889,7 @@
       "style": "attack",
       "description": "The Barbarian puts their whole weight into the swing. After a blow like this, the enemy takes a long time to get up.",
       "effect": "A blow dealing {power%} damage that ignores {armorIgnore%} of the target's armour. The target may lose its next turn ({stunChance%} chance).",
+      "brief": "A crushing blow at one enemy: it cuts through armour and may stun it.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -672,49 +898,57 @@
       "name": "Blood Frenzy",
       "style": "empowerment",
       "description": "Pain no longer matters. Only the next blow counts.",
-      "effect": "For {turns} of their own turns, the character deals {damage%} more damage and heals by {lifesteal%} of the damage dealt, but takes {taken%} more."
+      "effect": "For {turns} of their own turns, the character deals {damage%} more damage and heals by {lifesteal%} of the damage dealt, but takes {taken%} more.",
+      "brief": "For a few moves it deals more damage and heals from its blows, but takes harder hits."
     },
     "millstone": {
       "name": "Millstone",
       "style": "area",
       "description": "The Gladiator spins with their weapon like a millstone. Whoever stands within reach gets hit.",
-      "effect": "Attacks every enemy for {power%} damage, without a miss. When the target is a single enemy, it deals {single%}. Those hit lose {armorShred%} of their armour until the end of the fight."
+      "effect": "Attacks every enemy for {power%} damage, without a miss. When the target is a single enemy, it deals {single%}. Those hit lose {armorShred%} of their armour until the end of the fight.",
+      "brief": "A spin with the weapon that hits every enemy and weakens their armour."
     },
     "riposte": {
       "name": "Riposte",
       "style": "dodge",
       "description": "In the arena, the one who survives is the one who strikes back faster than they were struck.",
-      "effect": "Until the end of the fight, the character's dodge rises by {dodge pp}, and after every dodge they strike back for {power%} damage. The enemy hit bleeds for {dotTicks} of its turns, losing {dotPower%} of the blow's damage each turn."
+      "effect": "Until the end of the fight, the character's dodge rises by {dodge pp}, and after every dodge they strike back for {power%} damage. The enemy hit bleeds for {dotTicks} of its turns, losing {dotPower%} of the blow's damage each turn.",
+      "brief": "Dodges more often and strikes back after every dodge."
     },
     "indomitable": {
       "name": "Indomitable",
       "style": "defence",
       "description": "The Guardian does not take a single step back. Every blow they take goes back to the one who dealt it.",
-      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken."
+      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
+      "brief": "Once a fight, when things get dangerous, it heals wounds and holds firm."
     },
     "challenge": {
       "name": "Challenge",
       "style": "control",
       "description": "The Guardian strikes their shield and calls the enemies over. No one can ignore such a challenge.",
-      "effect": "For {turns} of the character's turns, enemies strike only the character, who reflects {reflect%} of the damage taken and deals {damage%} more."
+      "effect": "For {turns} of the character's turns, enemies strike only the character, who reflects {reflect%} of the damage taken and deals {damage%} more.",
+      "brief": "For a few moves it draws every blow, reflects part of it and hits harder."
     },
     "piercing-shot": {
       "name": "Piercing Shot",
       "style": "attack",
       "description": "The arrowhead goes straight through and flies on. The Sniper counts it as two hits.",
-      "effect": "A shot dealing {power%} damage that cannot be dodged, with the chance of a critical hit higher by {critBonus pp}. It pierces the target and hits the one standing behind it for {pierce%} damage."
+      "effect": "A shot dealing {power%} damage that cannot be dodged, with the chance of a critical hit higher by {critBonus pp}. It pierces the target and hits the one standing behind it for {pierce%} damage.",
+      "brief": "A strong shot that cannot be dodged: it pierces the enemy and hits the one behind it."
     },
     "ambush-shot": {
       "name": "Ambush Shot",
       "style": "attack",
       "description": "Before the enemy works out where the shot came from, it is all over.",
-      "effect": "Once per fight, on the first turn: a shot dealing {power%} damage at the enemy with the most HP."
+      "effect": "Once per fight, on the first turn: a shot dealing {power%} damage at the enemy with the most HP.",
+      "brief": "On the first move of a fight, it fires a strong shot at the enemy with the most HP."
     },
     "arrow-storm": {
       "name": "Arrow Storm",
       "style": "area",
       "description": "Arrows fall with a crackle, and the air smells of a storm.",
       "effect": "A rain of charged arrows deals {power%} lightning damage to all enemies. When the target is a single enemy, it deals {single%}. Every enemy hit may lose its next turn ({stunChance%} chance).",
+      "brief": "A rain of charged arrows that falls on every enemy and may stun them.",
       "params": {
         "stunLabel": "shocked"
       }
@@ -723,13 +957,15 @@
       "name": "Storm Cloud",
       "style": "area",
       "description": "A cloud gathers over the battlefield. The lightning knows whom to strike.",
-      "effect": "For {turns} of the character's turns, a cloud hangs over the enemies: on each of the character's turns, every enemy takes {power%} lightning damage."
+      "effect": "For {turns} of the character's turns, a cloud hangs over the enemies: on each of the character's turns, every enemy takes {power%} lightning damage.",
+      "brief": "For a few moves a cloud over the enemies strikes them all with lightning each move."
     },
     "barbed-arrow": {
       "name": "Barbed Arrow",
       "style": "control",
       "description": "An arrowhead like this is hard to pull out. The quarry will not get far.",
       "effect": "A shot dealing {power%} damage. The enemy hit loses its next turn and bleeds for {dotTicks} of its turns, losing {dotPower%} of the shot's damage each turn.",
+      "brief": "A shot after which the enemy hit loses its move and bleeds for a few moves.",
       "params": {
         "stunLabel": "pinned"
       }
@@ -738,25 +974,29 @@
       "name": "Falcon",
       "style": "attack",
       "description": "At the Hunter's whistle a falcon swoops from the sky and goes for the enemy's eyes.",
-      "effect": "For {turns} of the character's turns, the falcon pecks a random enemy every turn for {power%} damage."
+      "effect": "For {turns} of the character's turns, the falcon pecks a random enemy every turn for {power%} damage.",
+      "brief": "For a few moves a falcon pecks a random enemy each move."
     },
     "fire-burst": {
       "name": "Fire Burst",
       "style": "attack",
       "description": "The fireball does not die out on the first target. It bursts over everyone around.",
-      "effect": "A fire spell dealing {power%} damage. The target may catch Burn ({dotChance%} chance): for {dotTicks} of its turns it loses {dotPower%} of the spell's damage each turn. The ball bursts and scorches the other enemies for {splash%}."
+      "effect": "A fire spell dealing {power%} damage. The target may catch Burn ({dotChance%} chance): for {dotTicks} of its turns it loses {dotPower%} of the spell's damage each turn. The ball bursts and scorches the other enemies for {splash%}.",
+      "brief": "A fiery bolt at one enemy that often sets it alight, and the blast scorches the rest."
     },
     "elemental-ray": {
       "name": "Elemental Ray",
       "style": "area",
       "description": "Fire, frost and lightning twine into a single ray.",
-      "effect": "The ray hits every enemy for {power%} damage, split evenly between fire, frost and lightning. The frost slows those hit by {slow%}."
+      "effect": "The ray hits every enemy for {power%} damage, split evenly between fire, frost and lightning. The frost slows those hit by {slow%}.",
+      "brief": "A ray of fire, frost and lightning hits every enemy and slows them down."
     },
     "blizzard": {
       "name": "Blizzard",
       "style": "control",
       "description": "Frost does more than slow. An enemy that stops freezes on the spot.",
       "effect": "A frost spell on all enemies deals {power%} damage and slows them by {slow%}. Every enemy hit may freeze and lose its next turn ({stunChance%} chance). Those hit stay chilled until the end of the fight.",
+      "brief": "Frost lashes every enemy, slows and chills them, and sometimes freezes them for a move.",
       "params": {
         "stunLabel": "frozen"
       }
@@ -765,19 +1005,22 @@
       "name": "Ice Lance",
       "style": "attack",
       "description": "Ice gathers into a blade longer than a spear and flies straight for the heart.",
-      "effect": "The ice lance hits one enemy for {power%} frost damage. A chilled target takes {chilledBonus%} more."
+      "effect": "The ice lance hits one enemy for {power%} frost damage. A chilled target takes {chilledBonus%} more.",
+      "brief": "An ice lance at one enemy, stronger when the enemy is chilled."
     },
     "mana-mirror": {
       "name": "Mana Mirror",
       "style": "defence",
       "description": "The shield does more than stop blows. It sends part of them back to whoever dealt them.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into a shield that stops damage equal to {ratio%} of the mana taken. The shield reflects {reflect%} of the damage it absorbs back at the attacker."
+      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into a shield that stops damage equal to {ratio%} of the mana taken. The shield reflects {reflect%} of the damage it absorbs back at the attacker.",
+      "brief": "Once a fight, when things get dangerous, it turns mana into a shield that reflects some damage."
     },
     "elemental-summon": {
       "name": "Summon Elemental",
       "style": "attack",
       "description": "An elemental emerges from a whirl of mana. It obeys only the Arcanist.",
       "effect": "Summons an elemental out of mana for {turns} of their own turns. The elemental stands before the character with HP equal to {hp%} of the character's max mana and takes the enemies' blows. Every turn it strikes a random enemy for {power%} of the character's damage with the element that enemy is weakest against.",
+      "brief": "Summons an elemental that takes the blows and strikes enemies at their weak point.",
       "params": {
         "summonName": "Elemental"
       }
@@ -786,19 +1029,22 @@
       "name": "Renewal",
       "style": "healing",
       "description": "The prayer does not end with a single word. Strength keeps returning long after it.",
-      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn."
+      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
+      "brief": "Once a fight, when things get dangerous, it heals the party at once and over a few moves."
     },
     "miracle": {
       "name": "Miracle",
       "style": "healing",
       "description": "Sometimes faith is stronger than wounds.",
-      "effect": "Once per fight, when someone in the party falls, they get back up with {hp%} of max HP."
+      "effect": "Once per fight, when someone in the party falls, they get back up with {hp%} of max HP.",
+      "brief": "Once a fight, a party member who falls rises again at once."
     },
     "judgement": {
       "name": "Judgement",
       "style": "area",
       "description": "The Inquisitor does not just cast out spirits, but brands them so they have nowhere to hide.",
       "effect": "Exorcism lashes all enemies for {power%} sacred damage, a single target for {single%}. The enemy hit may be paralysed ({stunChance%} chance). Spirits hit take {mark%} more damage for {markTurns} of their turns.",
+      "brief": "Holy power lashes every enemy and may paralyse them; spirits then take more damage.",
       "params": {
         "stunLabel": "paralysed"
       }
@@ -807,43 +1053,50 @@
       "name": "Verdict",
       "style": "attack",
       "description": "The weak deserve no mercy. The verdict falls at once.",
-      "effect": "A sacred verdict dealing {power%} damage to an enemy with less than {below%} HP left."
+      "effect": "A sacred verdict dealing {power%} damage to an enemy with less than {below%} HP left.",
+      "brief": "A strong sacred verdict falls on a wounded enemy."
     },
     "great-blessing": {
       "name": "Great Blessing",
       "style": "empowerment",
       "description": "The Priest's blessing gives strength and a light step.",
-      "effect": "At the start of a fight, until its end: armour and magic resistance +{armor%}, damage +{damage%}, speed +{speed%}. In a party fight the bonus is shared out."
+      "effect": "At the start of a fight, until its end: armour and magic resistance +{armor%}, damage +{damage%}, speed +{speed%}. In a party fight the bonus is shared out.",
+      "brief": "From the start of a fight: more armour, magic resistance, damage and speed."
     },
     "psalm": {
       "name": "Psalm",
       "style": "healing",
       "description": "The chant carries over the battlefield and seals wounds.",
-      "effect": "When someone in the party has less than {below%} HP: for {turns} of their own turns the character sings a psalm, and the whole party recovers {heal%} of max HP every turn."
+      "effect": "When someone in the party has less than {below%} HP: for {turns} of their own turns the character sings a psalm, and the whole party recovers {heal%} of max HP every turn.",
+      "brief": "For a few moves it sings a psalm that heals the whole party every turn."
     },
     "execution": {
       "name": "Execution",
       "style": "attack",
       "description": "The Assassin waits until the prey weakens. Then gives it no chance.",
-      "effect": "A blow dealing {power%} damage, always critical ({critPower%} in all), at the enemy standing furthest back. A target with less than {executeBelow%} HP takes {executeBonus%} more."
+      "effect": "A blow dealing {power%} damage, always critical ({critPower%} in all), at the enemy standing furthest back. A target with less than {executeBelow%} HP takes {executeBonus%} more.",
+      "brief": "A sure critical blow at the enemy standing farthest back, stronger when it is low on HP."
     },
     "death-mark": {
       "name": "Death Mark",
       "style": "attack",
       "description": "The mark on the enemy's skin counts every wound. Then it returns them all at once.",
-      "effect": "Marks an enemy. After {turns} of the character's turns, the marked enemy takes {echo%} of the damage it took in that time once more."
+      "effect": "Marks an enemy. After {turns} of the character's turns, the marked enemy takes {echo%} of the damage it took in that time once more.",
+      "brief": "A mark counts one enemy's wounds, and a few moves later deals part of them again."
     },
     "black-venom": {
       "name": "Black Venom",
       "style": "poison",
       "description": "The Poisoner's venom does more than burn the blood. It also saps the strength of the arms.",
-      "effect": "At the start of a fight, until its end: every blow may cause Poison ({dotChance%} chance). For {dotTicks} of its turns, a poisoned enemy loses {dotPower%} of the blow's damage each turn and deals {weaken%} less damage."
+      "effect": "At the start of a fight, until its end: every blow may cause Poison ({dotChance%} chance). For {dotTicks} of its turns, a poisoned enemy loses {dotPower%} of the blow's damage each turn and deals {weaken%} less damage.",
+      "brief": "From the start of a fight every blow may poison the enemy and weaken its blows."
     },
     "toxic-slime": {
       "name": "Toxic Slime",
       "style": "poison",
       "description": "A slime crawls out of a pool of venom. When it bursts, no one nearby comes out of it clean.",
       "effect": "Summons a Toxic Slime for {turns} of their own turns. The slime stands before the character with {hp%} of the character's max HP and takes the enemies' blows. Every turn it poisons a random enemy for {dotTicks} turns at {dotPower%} of the character's damage, and when it dies, it poisons all enemies.",
+      "brief": "Summons a Toxic Slime: it takes blows and poisons enemies, all of them when it dies.",
       "params": {
         "summonName": "Toxic Slime"
       }
@@ -852,19 +1105,22 @@
       "name": "Blade Dance",
       "style": "dodge",
       "description": "The Night Dancer whirls between the enemies' blades, and every blow that misses ends in a counter.",
-      "effect": "Once per fight, when HP falls below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}. Each dodge brings a counter dealing {counter%} damage and a slash for {blades%} at a random enemy."
+      "effect": "Once per fight, when HP falls below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}. Each dodge brings a counter dealing {counter%} damage and a slash for {blades%} at a random enemy.",
+      "brief": "Once a fight, when things get dangerous, it dodges, strikes back and slashes random enemies."
     },
     "shadow-whirl": {
       "name": "Shadow Whirl",
       "style": "area",
       "description": "The Dancer vanishes into a whirl of shadows and cuts everything caught in it.",
-      "effect": "Shadow Whirl: {blows} blows of {power%} damage each at random enemies."
+      "effect": "Shadow Whirl: {blows} blows of {power%} damage each at random enemies.",
+      "brief": "Whirling shadows deal several blows to random enemies."
     },
     "shattering-blow": {
       "name": "Shattering Blow",
       "style": "attack",
       "description": "The Berserker does not go around armour, but straight through it. After a blow like this, the enemy stays down for a long time.",
       "effect": "A blow dealing {power%} damage that ignores {armorIgnore%} of the target's armour. The target may lose its next {stunMoves} turns ({stunChance%} chance).",
+      "brief": "A crushing blow at one enemy: it cuts through armour and may stun it for two moves.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -873,49 +1129,57 @@
       "name": "Berserker's Roar",
       "style": "empowerment",
       "description": "The roar carries across the battlefield. The enemies step back, and the Berserker charges forward.",
-      "effect": "For {turns} of the character's turns, enemies deal {weaken%} less damage, and the character deals {damage%} more."
+      "effect": "For {turns} of the character's turns, enemies deal {weaken%} less damage, and the character deals {damage%} more.",
+      "brief": "For a few moves it hits harder, and enemies deal less damage."
     },
     "steel-whirl": {
       "name": "Steel Whirl",
       "style": "area",
       "description": "The Champion whirls their weapon so fast that the steel blurs into a single flash. No one within reach escapes unwounded.",
-      "effect": "Attacks every enemy for {power%} damage, without a miss. When the target is a single enemy, it deals {single%}. Those hit bleed for {dotTicks} of their turns, losing {dotPower%} of the blow's damage each turn."
+      "effect": "Attacks every enemy for {power%} damage, without a miss. When the target is a single enemy, it deals {single%}. Those hit bleed for {dotTicks} of their turns, losing {dotPower%} of the blow's damage each turn.",
+      "brief": "A spin with the weapon that hits every enemy and leaves bleeding wounds."
     },
     "duel": {
       "name": "Duel",
       "style": "control",
       "description": "The Champion points their weapon at the most dangerous enemy. The crowd falls silent, for it knows how this will end.",
-      "effect": "Challenges the enemy with the most HP. Until the end of the fight, the character deals {damage%} more damage to it and takes {guard%} less from it."
+      "effect": "Challenges the enemy with the most HP. Until the end of the fight, the character deals {damage%} more damage to it and takes {guard%} less from it.",
+      "brief": "Challenges the enemy with the most HP: hits it harder and takes less from it all fight long."
     },
     "unbending": {
-      "name": "Unbending",
+      "name": "Unwavering",
       "style": "defence",
       "description": "The Bastion will not bend under any blow. Wounds close, and the attacker gets back what they dealt.",
-      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken."
+      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
+      "brief": "Once a fight, as soon as it gets hurt, it heals wounds, braces itself and reflects blows."
     },
     "shield-wall": {
       "name": "Shield Wall",
       "style": "defence",
       "description": "The Bastion drives the shield into the ground, and the party stands behind it shoulder to shoulder.",
-      "effect": "For {turns} of the character's turns, the whole party has {wall%} more armour, and the character deals {damage%} more damage."
+      "effect": "For {turns} of the character's turns, the whole party has {wall%} more armour, and the character deals {damage%} more damage.",
+      "brief": "For a few moves it gives the whole party more armour and hits harder."
     },
     "heart-shot": {
       "name": "Heart Shot",
       "style": "attack",
       "description": "The arrowhead seeks the heart and does not stop at the first one. The Sharpshooter counts hits in threes.",
-      "effect": "A shot dealing {power%} damage that cannot be dodged, with the chance of a critical hit higher by {critBonus pp}. It pierces the target and hits {pierces} more enemies behind it, each for {pierce%} damage."
+      "effect": "A shot dealing {power%} damage that cannot be dodged, with the chance of a critical hit higher by {critBonus pp}. It pierces the target and hits {pierces} more enemies behind it, each for {pierce%} damage.",
+      "brief": "A strong shot that cannot be dodged: it pierces the enemy and hits two more behind it."
     },
     "target-lock": {
       "name": "Target Lock",
       "style": "control",
       "description": "The Sharpshooter takes aim at an enemy. From that moment on, it has nowhere to hide.",
-      "effect": "Marks an enemy until it falls. The marked enemy takes {damage%} more damage from the character and cannot dodge it."
+      "effect": "Marks an enemy until it falls. The marked enemy takes {damage%} more damage from the character and cannot dodge it.",
+      "brief": "Locks on to one enemy: until it falls, the shots hurt it more and always hit."
     },
     "sky-thunder": {
       "name": "Thunder from the Sky",
       "style": "area",
       "description": "Arrows fall together with lightning. Whoever survives this rain will not have the use of their legs for a long while.",
       "effect": "A rain of arrows and lightning deals {power%} lightning damage to all enemies. When the target is a single enemy, it deals {single%}. Every enemy hit may lose its next turn ({stunChance%} chance).",
+      "brief": "A rain of arrows and lightning that falls on every enemy and may stun them.",
       "params": {
         "stunLabel": "shocked"
       }
@@ -924,13 +1188,15 @@
       "name": "Thunder Orb",
       "style": "attack",
       "description": "A ball of lightning circles above the Thunder Lord's head. Again and again it strikes at the enemy.",
-      "effect": "Summons a thunder orb for {turns} of their own turns. Every turn the orb strikes a random enemy for {power%} lightning damage."
+      "effect": "Summons a thunder orb for {turns} of their own turns. Every turn the orb strikes a random enemy for {power%} lightning damage.",
+      "brief": "For a few moves it summons a thunder orb that strikes a random enemy each move."
     },
     "harpoon": {
       "name": "Harpoon",
       "style": "control",
       "description": "A heavy barbed head on a line. The quarry it hits will not break free.",
       "effect": "A shot dealing {power%} damage. The enemy hit loses its next turn and bleeds for {dotTicks} of its turns, losing {dotPower%} of the shot's damage each turn.",
+      "brief": "A strong shot after which the enemy hit loses its move and bleeds for a long time.",
       "params": {
         "stunLabel": "pinned"
       }
@@ -940,6 +1206,7 @@
       "style": "attack",
       "description": "At the Huntmaster's whistle a wolf bursts out of the thicket. It stands by the hunter and never leaves their side.",
       "effect": "Summons a wolf for {turns} of their own turns. The wolf stands before the character with {hp%} of the character's max HP and takes the enemies' blows. Every turn it bites a random enemy for {power%} damage.",
+      "brief": "Summons a wolf that takes the blows and bites a random enemy each move.",
       "params": {
         "summonName": "Wolf"
       }
@@ -948,31 +1215,36 @@
       "name": "Meteor Shower",
       "style": "area",
       "description": "The sky cracks open and burning boulders fall from it. The fire does not choose whom it reaches.",
-      "effect": "A fire spell on all enemies deals {power%} damage, {single%} against a single target. Every enemy hit may catch Burn ({dotChance%} chance): for {dotTicks} of its turns it loses {dotPower%} of the spell's damage each turn."
+      "effect": "A fire spell on all enemies deals {power%} damage, {single%} against a single target. Every enemy hit may catch Burn ({dotChance%} chance): for {dotTicks} of its turns it loses {dotPower%} of the spell's damage each turn.",
+      "brief": "A rain of burning boulders falls on every enemy and almost always sets them alight."
     },
     "elemental-harmony": {
       "name": "Elemental Harmony",
       "style": "empowerment",
       "description": "The Archmage weaves the elements into a single song. Each of them lends strength to the next.",
-      "effect": "At the start of a fight, until its end: every element the character uses in spells during this fight makes their next spells {bonus%} stronger."
+      "effect": "At the start of a fight, until its end: every element the character uses in spells during this fight makes their next spells {bonus%} stronger.",
+      "brief": "From the start of a fight, every element it uses makes its next spells stronger."
     },
     "ice-star": {
       "name": "Ice Star",
       "style": "attack",
       "description": "Ice gathers into a star with sharp points. Whoever already shivers with cold shatters beneath it like glass.",
-      "effect": "The ice star hits one enemy for {power%} frost damage. A chilled target takes {chilledBonus%} more."
+      "effect": "The ice star hits one enemy for {power%} frost damage. A chilled target takes {chilledBonus%} more.",
+      "brief": "An ice star at one enemy, much stronger when the enemy is chilled."
     },
     "ice-armor": {
       "name": "Ice Armour",
       "style": "defence",
       "description": "The Winter Lord wraps up in ice. Whoever strikes it feels their hands go numb.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken. Whoever strikes the armour is slowed by {slow%}."
+      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken. Whoever strikes the armour is slowed by {slow%}.",
+      "brief": "Once a fight, when things get dangerous, it puts on ice armour that slows attackers."
     },
     "ent-summon": {
       "name": "Summon Ent",
       "style": "defence",
       "description": "A tree-being with bark as hard as stone grows out of the ground. It draws the blows to itself and strikes back with its branches.",
       "effect": "Summons an ent for {turns} of their own turns. The ent stands before the character with HP equal to {hp%} of the character's max mana and draws the enemies' blows onto itself. Every turn it lashes a random enemy with its branches for {power%} damage.",
+      "brief": "Summons an ent that draws the blows and lashes enemies with its branches.",
       "params": {
         "summonName": "Ent"
       }
@@ -982,6 +1254,7 @@
       "style": "attack",
       "description": "A bear steps out of the thicket and stands between the Druid and the enemies. Whoever comes closer will feel its claws.",
       "effect": "Summons a bear for {turns} of their own turns. The bear stands before the character with HP equal to {hp%} of the character's max mana and draws the enemies' blows onto itself. Every turn it rakes a random enemy with its claws for {power%} damage.",
+      "brief": "Summons a bear that draws the blows and rakes enemies with its claws.",
       "params": {
         "summonName": "Bear"
       }
@@ -990,55 +1263,64 @@
       "name": "Great Renewal",
       "style": "healing",
       "description": "The Miracle Worker's prayer raises the whole party from its knees. Wounds keep healing long after it.",
-      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn."
+      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
+      "brief": "Once a fight, when things get dangerous, it heals the party at once and long after."
     },
     "life-aura": {
       "name": "Aura of Life",
       "style": "healing",
       "description": "A warm light hovers around the Miracle Worker. Whoever stands in it regains strength with every breath.",
-      "effect": "When someone in the party has less than {below%} HP: for {turns} of the character's turns, the whole party recovers {heal%} of max HP every turn."
+      "effect": "When someone in the party has less than {below%} HP: for {turns} of the character's turns, the whole party recovers {heal%} of max HP every turn.",
+      "brief": "For a few moves a warm light heals the whole party every turn."
     },
     "final-verdict": {
       "name": "Final Verdict",
       "style": "attack",
       "description": "The verdict falls before the enemy does. Holy fire finishes what steel began.",
-      "effect": "A sacred verdict dealing {power%} damage to an enemy with less than {below%} HP left. A lone enemy is struck at any HP."
+      "effect": "A sacred verdict dealing {power%} damage to an enemy with less than {below%} HP left. A lone enemy is struck at any HP.",
+      "brief": "A strong sacred verdict falls on a wounded or lone enemy."
     },
     "pyre": {
       "name": "Pyre",
       "style": "area",
       "description": "Holy fire kindles beneath the Grand Inquisitor's enemies. It burns for as long as the Inquisitor wills it.",
-      "effect": "For {turns} of the character's turns, holy fire burns the enemies: on each of the character's turns, every enemy takes {power%} sacred damage, and a lone enemy {single%}."
+      "effect": "For {turns} of the character's turns, holy fire burns the enemies: on each of the character's turns, every enemy takes {power%} sacred damage, and a lone enemy {single%}.",
+      "brief": "For a few moves holy fire burns every enemy."
     },
     "choir": {
       "name": "Choir",
       "style": "healing",
       "description": "Voices no one can see join the High Priest's song. Wounds close, and arms grow strong.",
-      "effect": "For {turns} of the character's turns, the whole party recovers {heal%} of max HP every turn and deals {chorus%} more damage."
+      "effect": "For {turns} of the character's turns, the whole party recovers {heal%} of max HP every turn and deals {chorus%} more damage.",
+      "brief": "For a few moves the choir heals the whole party every turn and strengthens its blows."
     },
     "divine-shield": {
       "name": "Divine Protection",
       "style": "defence",
       "description": "A golden dome spreads over the party. The enemies' blows glance off it as off a rock.",
-      "effect": "Once per fight, when HP falls below {below%}, the whole party gets a shield that stops damage equal to {guard%} of each one's max HP."
+      "effect": "Once per fight, when HP falls below {below%}, the whole party gets a shield that stops damage equal to {guard%} of each one's max HP.",
+      "brief": "Once a fight, when things get dangerous, it covers the whole party with a shield."
     },
     "beheading": {
       "name": "Beheading",
       "style": "attack",
       "description": "The Kingslayer leaves no wounded. One cut, and the matter is closed.",
-      "effect": "A blow dealing {power%} damage, always critical ({critPower%} in all), at the enemy standing furthest back. A target with less than {executeBelow%} HP takes {executeBonus%} more."
+      "effect": "A blow dealing {power%} damage, always critical ({critPower%} in all), at the enemy standing furthest back. A target with less than {executeBelow%} HP takes {executeBonus%} more.",
+      "brief": "A sure critical blow at the enemy farthest back, much stronger when it is low on HP."
     },
     "vanish": {
       "name": "Vanish",
       "style": "dodge",
       "description": "The Kingslayer melts into the shadows. When they reappear, the blow falls where no one expects it.",
-      "effect": "The character vanishes for one turn: enemies cannot hit them, and their next blow is critical and deals {power%} more damage."
+      "effect": "The character vanishes for one turn: enemies cannot hit them, and their next blow is critical and deals {power%} more damage.",
+      "brief": "For one move it vanishes from the enemies' sight, then deals a stronger critical blow."
     },
     "raise-dead": {
       "name": "Raise Dead",
       "style": "poison",
       "description": "A skeleton warrior rises from the ground. Its sword is coated in green venom.",
       "effect": "A skeleton warrior rises for {turns} of the character's turns. It stands before the character with {hp%} of the character's max HP and takes the enemies' blows. Every turn it strikes a random enemy for {power%} damage and poisons it: for {dotTicks} turns the target loses {dotPower%} of the blow's damage each turn.",
+      "brief": "For a few moves a skeleton warrior rises: it takes blows, strikes and poisons enemies.",
       "params": {
         "summonName": "Skeleton Warrior"
       }
@@ -1047,25 +1329,29 @@
       "name": "Curse of Decay",
       "style": "poison",
       "description": "The Necromancer whispers words that wither the grass. Enemies rot while still alive, and their armour crumbles.",
-      "effect": "The curse falls on all enemies: for {dotTicks} of their turns, each loses {dotPower%} of the character's blow damage each turn (Poison), and its armour weakens by {decay%} every turn."
+      "effect": "The curse falls on all enemies: for {dotTicks} of their turns, each loses {dotPower%} of the character's blow damage each turn (Poison), and its armour weakens by {decay%} every turn.",
+      "brief": "A curse that poisons every enemy and weakens their armour every move."
     },
     "blade-storm": {
       "name": "Blade Storm",
       "style": "area",
       "description": "The Phantom turns into a whirl of blades. Blows fall faster than the enemy can count them.",
-      "effect": "Blade Storm: {blows} blows of {power%} damage each at random enemies."
+      "effect": "Blade Storm: {blows} blows of {power%} damage each at random enemies.",
+      "brief": "Whirling blades deal several strong blows to random enemies."
     },
     "shadow-double": {
       "name": "Shadow Double",
       "style": "attack",
       "description": "The Phantom's shadow peels off the ground and stands at its side. It repeats every move like a reflection in black water.",
-      "effect": "Summons the character's shadow for {turns} of their own turns. The shadow repeats each of the character's blows on the same target for {power%} damage."
+      "effect": "Summons the character's shadow for {turns} of their own turns. The shadow repeats each of the character's blows on the same target for {power%} damage.",
+      "brief": "For a few moves it summons its own shadow, which repeats every blow."
     },
     "smashing-blow": {
       "name": "Smashing Blow",
       "style": "attack",
       "description": "The Horde Slayer's blow smashes armour and bone. Whoever stands behind the target gets hit with it.",
       "effect": "A blow dealing {power%} damage that ignores {armorIgnore%} of the target's armour. The target may lose its next {stunMoves} turns ({stunChance%} chance). It also hits the enemy standing behind the target, for {pierce%} damage.",
+      "brief": "A crushing blow through armour that may stun for two moves and also hits the enemy behind.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -1074,31 +1360,36 @@
       "name": "Slaughter",
       "style": "area",
       "description": "The Horde Slayer charges into the middle of the horde. The deeper the wounds, the more terrible the blows.",
-      "effect": "A blow at every enemy for {power%} damage, and at a single enemy for {single%}. The less HP the character has, the harder it hits: up to {rage%} more at {rageAt%} HP."
+      "effect": "A blow at every enemy for {power%} damage, and at a single enemy for {single%}. The less HP the character has, the harder it hits: up to {rage%} more at {rageAt%} HP.",
+      "brief": "Hits every enemy at once, and the less HP it has, the harder it hits."
     },
     "steel-hurricane": {
       "name": "Steel Hurricane",
       "style": "area",
       "description": "The Legend spins twice before the enemy can blink. Steel cuts everything around.",
-      "effect": "Two spins in one turn: each attacks every enemy for {power%} damage, without a miss, and a single enemy for {single%}. Those hit bleed for {dotTicks} of their turns, losing {dotPower%} of the blow's damage each turn."
+      "effect": "Two spins in one turn: each attacks every enemy for {power%} damage, without a miss, and a single enemy for {single%}. Those hit bleed for {dotTicks} of their turns, losing {dotPower%} of the blow's damage each turn.",
+      "brief": "Two spins in one move that hit every enemy and leave bleeding wounds."
     },
     "cheers": {
       "name": "Cheers",
       "style": "empowerment",
       "description": "The stands go wild. With every enemy that falls, the roar of the crowd lifts the party higher.",
-      "effect": "For {turns} of their own turns the whole party deals {chorus%} more damage, and {perKill%} more again for every enemy defeated."
+      "effect": "For {turns} of their own turns the whole party deals {chorus%} more damage, and {perKill%} more again for every enemy defeated.",
+      "brief": "For a few moves the whole party hits harder, and harder still for every enemy defeated."
     },
     "unbroken": {
       "name": "Unbroken",
       "style": "defence",
       "description": "The Colossus takes blows that would bring down a wall. Wounds close, and the attacker falls by their own strength.",
-      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken."
+      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
+      "brief": "Once a fight, when it gets hurt, it heals wounds strongly, holds firm and reflects blows."
     },
     "earthquake": {
       "name": "Earthquake",
       "style": "area",
       "description": "The Colossus strikes the ground with the shield. The earth cracks, and the front rank of enemies is knocked off its feet.",
       "effect": "A shield blow to the ground deals {power%} damage to every enemy, without a miss, and {single%} to a single enemy. Every enemy in front may lose its next turn ({stunChance%} chance).",
+      "brief": "A shield blow to the ground that hits every enemy and may stun those in front.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -1107,19 +1398,22 @@
       "name": "Master Shot",
       "style": "attack",
       "description": "The Bowmaster draws the string to the ear. The arrowhead passes through the whole enemy line.",
-      "effect": "A shot dealing {power%} damage that cannot be dodged, with the chance of a critical hit higher by {critBonus pp}. It pierces the target and hits every enemy in the rows behind it, each for {pierce%} damage."
+      "effect": "A shot dealing {power%} damage that cannot be dodged, with the chance of a critical hit higher by {critBonus pp}. It pierces the target and hits every enemy in the rows behind it, each for {pierce%} damage.",
+      "brief": "A strong shot that cannot be dodged: it pierces the enemy and hits everyone behind it."
     },
     "steady-hand": {
       "name": "Steady Hand",
       "style": "empowerment",
       "description": "Breath slows, the world goes quiet. For a moment every arrow flies exactly where the Bowmaster wants.",
-      "effect": "For {turns} of their own turns no enemy can dodge the character's shots, and their chance of a critical hit rises by {critBonus pp}."
+      "effect": "For {turns} of their own turns no enemy can dodge the character's shots, and their chance of a critical hit rises by {critBonus pp}.",
+      "brief": "For a few moves no enemy can dodge its shots, and critical hits come more often."
     },
     "perun-wrath": {
       "name": "Perun's Wrath",
       "style": "area",
       "description": "The sky turns black, and Perun hurls lightning by the handful. Each bolt seeks the next target.",
       "effect": "Lightning deals {power%} lightning damage to all enemies, and {single%} to a single enemy. Every enemy hit may lose its next turn ({stunChance%} chance), and every bolt may jump to another enemy for {chainPower%} damage ({chainChance%} chance).",
+      "brief": "Lightning bolts fall on every enemy, may stun them and may jump on to another.",
       "params": {
         "stunLabel": "shocked"
       }
@@ -1128,13 +1422,15 @@
       "name": "Thunder Sign",
       "style": "empowerment",
       "description": "The Chosen traces in the air the thunder sign that was once carved above cottage doors to ward off lightning.",
-      "effect": "For {turns} of their own turns every blow of the party has a {chance%} chance to strike the enemy with lightning for {power%} of the blow's damage."
+      "effect": "For {turns} of their own turns every blow of the party has a {chance%} chance to strike the enemy with lightning for {power%} of the blow's damage.",
+      "brief": "For a few moves every blow of the party may also strike the enemy with lightning."
     },
     "pack-leader": {
       "name": "Pack Leader",
       "style": "attack",
       "description": "A white alpha wolf, the leader of the pack, comes at the call. When it howls, the whole party charges into battle.",
       "effect": "Summons a white alpha wolf for {turns} of their own turns. The wolf stands before the character with {hp%} of the character's max HP and takes the enemies' blows. Every turn it bites a random enemy for {power%} damage, and while it stands, its howl gives the whole party {howl%} more damage.",
+      "brief": "Summons a white alpha wolf that takes the blows, bites and howls to boost the party.",
       "params": {
         "summonName": "White Alpha Wolf"
       }
@@ -1143,13 +1439,15 @@
       "name": "Eagle's Talon",
       "style": "control",
       "description": "An eagle drops from the sky straight onto the weakest. Its talons strike at the eyes.",
-      "effect": "The eagle drops on the enemy with the fewest HP and deals {power%} damage. Blinded, it misses {blind%} of its blows for {blindTurns} of its turns."
+      "effect": "The eagle drops on the enemy with the fewest HP and deals {power%} damage. Blinded, it misses {blind%} of its blows for {blindTurns} of its turns.",
+      "brief": "An eagle swoops on the enemy with the fewest HP, mauls it and blinds it for a few moves."
     },
     "cataclysm": {
       "name": "Cataclysm",
       "style": "area",
       "description": "The sky tears open with fire, ice and lightning at once. The ground beneath the enemies burns, freezes and sparks.",
       "effect": "Fire, ice and lightning fall at once on all enemies for {power%} damage, and on a single enemy for {single%}, split equally between fire, frost and lightning. Every enemy hit may catch Burn ({dotChance%} chance: for {dotTicks} of its turns it loses {dotPower%} of the spell's damage each turn), is chilled, so it deals {chillWeaken%} less damage, and may lose its next turn ({stunChance%} chance).",
+      "brief": "Fire, ice and lightning strike every enemy: they burn, weaken and may shock them.",
       "params": {
         "stunLabel": "shocked"
       }
@@ -1159,6 +1457,7 @@
       "style": "defence",
       "description": "Fire, ice and lightning circle the Avatar. Whoever reaches for the Avatar will feel one of them.",
       "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into an elemental shield that stops damage equal to {ratio%} of the mana taken. Whoever strikes it burns (Burn: for {burnTicks} turns it loses {burn%} of the character's blow damage each turn), slows down by {frost%} or may lose its next turn ({shock%} chance).",
+      "brief": "Once a fight, when things get dangerous, it raises a shield that burns, slows or shocks.",
       "params": {
         "shockLabel": "shocked"
       }
@@ -1167,13 +1466,15 @@
       "name": "Ice Storm",
       "style": "area",
       "description": "Ice stars fall from the sky one after another. Whoever already shivers with cold shatters first.",
-      "effect": "Ice falls on all enemies for {power%} frost damage, and on a single enemy for {single%}, and chills those hit, so they slow down by {slow%}. A chilled target takes {chilledBonus%} more."
+      "effect": "Ice falls on all enemies for {power%} frost damage, and on a single enemy for {single%}, and chills those hit, so they slow down by {slow%}. A chilled target takes {chilledBonus%} more.",
+      "brief": "Ice falls on every enemy, chills and slows them, and hits the chilled ones harder."
     },
     "ice-tomb": {
       "name": "Ice Tomb",
       "style": "control",
       "description": "Ice locks the enemy in a clear coffin. All you can hear is the ice cracking under the blows.",
       "effect": "Locks the enemy with the most HP in ice and deals it {power%} frost damage. For {stunMoves} turns, frozen, it does not strike and takes {bonus%} more damage.",
+      "brief": "Freezes the enemy with the most HP for two moves: it cannot strike and takes more damage.",
       "params": {
         "stunLabel": "frozen"
       }
@@ -1183,6 +1484,7 @@
       "style": "defence",
       "description": "The ground trembles and an ancient oak rises from it. Its roots seize anyone who comes close.",
       "effect": "Summons an ancient oak for {turns} of their own turns. The oak stands before the character with HP equal to {hp%} of the character's max mana and draws the enemies' blows onto itself. Every turn it lashes a random enemy with its branches for {power%} damage and entangles it in roots: the enemy hit slows down by {root%}.",
+      "brief": "Summons an ancient oak that draws the blows, lashes enemies with its branches and slows them.",
       "params": {
         "summonName": "Ancient Oak"
       }
@@ -1192,6 +1494,7 @@
       "style": "attack",
       "description": "At the Archdruid's call a bear and a bison burst out of the wilds together. The bison rams first, then both stand like a wall before the Archdruid.",
       "effect": "Summons a bison and a bear at once for {turns|turn|turns|turns}. Both stand before the character and draw the enemies' blows onto themselves. The bison has HP equal to {hp1%} of the character's max mana. It charges the enemy in front at once for {charge1%} damage and stuns it for its next turn, then gores a random enemy every turn for {power1%} damage. The bear has HP equal to {hp2%} of the character's max mana and rakes a random enemy with its claws every turn for {power2%} damage.",
+      "brief": "Summons a bison and a bear: they draw the blows, and the bison stuns an enemy.",
       "params": {
         "pack": [
           {
@@ -1208,55 +1511,64 @@
       "name": "Miraculous Healing",
       "style": "healing",
       "description": "The Saint raises their hands, and the party rises from its knees stronger than before the fight.",
-      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom, and removes harmful effects from it. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn."
+      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom, and removes harmful effects from it. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
+      "brief": "Once a fight, when things get dangerous, it heals and cleanses the party at once and long after."
     },
     "holy-light": {
       "name": "Holy Light",
       "style": "area",
       "description": "A glow brighter than the sun shines from the Saint. It burns the enemies and gives the party strength.",
-      "effect": "The glow wounds all enemies for {power%} sacred damage, and a single enemy for {single%}. The whole party recovers {partyHeal%} of max HP each."
+      "effect": "The glow wounds all enemies for {power%} sacred damage, and a single enemy for {single%}. The whole party recovers {partyHeal%} of max HP each.",
+      "brief": "A glow that wounds every enemy and heals the whole party."
     },
     "last-judgment": {
       "name": "Last Judgment",
       "style": "attack",
       "description": "Every sinner awaits the day of judgment. The Demon Slayer brings it sooner.",
-      "effect": "A sacred verdict dealing {power%} damage to an enemy with less than {below%} HP left. Spirits and demons take {familyBonus%} more. A lone enemy is struck at any HP."
+      "effect": "A sacred verdict dealing {power%} damage to an enemy with less than {below%} HP left. Spirits and demons take {familyBonus%} more. A lone enemy is struck at any HP.",
+      "brief": "A strong sacred verdict falls on a wounded or lone enemy, hurting spirits and demons more."
     },
     "holy-seal": {
       "name": "Holy Seal",
       "style": "control",
       "description": "A sign burns on the enemy's forehead that no blood can wash away. From now on, none of its wounds will heal.",
-      "effect": "Burns a sacred seal into an enemy for {power%} damage. Until the end of the fight the marked enemy takes {damage%} more damage and cannot heal."
+      "effect": "Burns a sacred seal into an enemy for {power%} damage. Until the end of the fight the marked enemy takes {damage%} more damage and cannot heal.",
+      "brief": "Burns a seal into an enemy: until the end of the fight it takes more damage and cannot heal."
     },
     "hymn": {
       "name": "Hymn",
       "style": "healing",
       "description": "The Prophet's song carries far beyond the battlefield. The party hears victory in it.",
-      "effect": "For {turns} of the character's turns, the whole party recovers {heal%} of max HP every turn and deals {chorus%} more damage."
+      "effect": "For {turns} of the character's turns, the whole party recovers {heal%} of max HP every turn and deals {chorus%} more damage.",
+      "brief": "For a few moves the hymn heals the whole party every turn and greatly strengthens its blows."
     },
     "vision": {
       "name": "Vision",
       "style": "dodge",
       "description": "The Prophet sees every blow before it falls and warns the party before the enemy raises a weapon.",
-      "effect": "For {turns} of their own turns the whole party dodges blows {evasion pp} more often."
+      "effect": "For {turns} of their own turns the whole party dodges blows {evasion pp} more often.",
+      "brief": "For a few moves the whole party dodges blows more often."
     },
     "final-blow": {
       "name": "Deathblow",
       "style": "attack",
       "description": "The Godslayer leaves no wounded. Whoever is already staggering will not get up after this blow.",
-      "effect": "A blow dealing {power%} damage, always critical ({critPower%} in all). Kills an enemy with less than {killBelow%} HP at once (except champions) and seeks such an enemy first; otherwise strikes the enemy standing furthest back. A target with less than {executeBelow%} HP takes {executeBonus%} more."
+      "effect": "A blow dealing {power%} damage, always critical ({critPower%} in all). Kills an enemy with less than {killBelow%} HP at once (except champions) and seeks such an enemy first; otherwise strikes the enemy standing furthest back. A target with less than {executeBelow%} HP takes {executeBonus%} more.",
+      "brief": "A sure critical blow that seeks out a badly wounded enemy first and finishes it off."
     },
     "blood-mark": {
       "name": "Blood Mark",
       "style": "attack",
       "description": "The Godslayer marks the prey with a single cut. Blood flows, and every following blade strikes truer.",
-      "effect": "A cut dealing {power%} damage marks the enemy: for {dotTicks} of its turns it bleeds, losing {dotPower%} of the blow's damage each turn, and until the end of the fight critical hits land on it {critMark pp} more often."
+      "effect": "A cut dealing {power%} damage marks the enemy: for {dotTicks} of its turns it bleeds, losing {dotPower%} of the blow's damage each turn, and until the end of the fight critical hits land on it {critMark pp} more often.",
+      "brief": "A cut that makes the enemy bleed and take more critical hits until the end of the fight."
     },
     "army-of-dead": {
       "name": "Army of the Dead",
       "style": "poison",
       "description": "A skeleton knight in rusted armour rises from the ground. Its sword drips with green venom.",
       "effect": "A skeleton knight rises for {turns} of the character's turns. It stands before the character with {hp%} of the character's max HP and takes the enemies' blows. Every turn it strikes a random enemy for {power%} damage and poisons it: for {dotTicks} turns the target loses {dotPower%} of the blow's damage each turn.",
+      "brief": "For a few moves a skeleton knight rises: it takes blows, strikes hard and poisons enemies.",
       "params": {
         "summonName": "Skeleton Knight"
       }
@@ -1265,31 +1577,36 @@
       "name": "Touch of Death",
       "style": "poison",
       "description": "The Lich touches the enemy with a bony hand. Life flows out of the enemy straight into the Lich.",
-      "effect": "A touch dealing {power%} poison damage poisons the enemy: for {dotTicks} of its turns it loses {dotPower%} of the blow's damage each turn. The character heals by {drain%} of the damage dealt."
+      "effect": "A touch dealing {power%} poison damage poisons the enemy: for {dotTicks} of its turns it loses {dotPower%} of the blow's damage each turn. The character heals by {drain%} of the damage dealt.",
+      "brief": "A touch that wounds and poisons one enemy and drains its life."
     },
     "shadow-storm": {
       "name": "Shadow Storm",
       "style": "area",
       "description": "Shadows tear off the ground and cut together with the Shadow Lord. There are more blows than the enemy can see.",
-      "effect": "Shadow Storm: {blows} blows of {power%} damage, each at a random enemy."
+      "effect": "Shadow Storm: {blows} blows of {power%} damage, each at a random enemy.",
+      "brief": "Shadows and blades deal many strong blows to random enemies."
     },
     "eclipse": {
       "name": "Eclipse",
       "style": "dodge",
       "description": "The Shadow Lord puts out the sun over the battlefield. In the dark, the enemies strike blindly.",
-      "effect": "For {turns} of their own turns every enemy blow has a {eclipse%} chance to miss."
+      "effect": "For {turns} of their own turns every enemy blow has a {eclipse%} chance to miss.",
+      "brief": "For a few moves darkness falls: every enemy blow may miss."
     },
     "carnage": {
       "name": "Carnage",
       "style": "area",
       "description": "The Ravager charges into the middle of the ranks and cuts until shields crack. The deeper the wounds, the more terrible the blows.",
-      "effect": "A blow at every enemy for {power%} damage, and at a single enemy for {single%}, ignoring {armorIgnore%} of the armour of those struck. The less HP the character has, the harder it hits: up to {rage%} more at {rageAt%} HP."
+      "effect": "A blow at every enemy for {power%} damage, and at a single enemy for {single%}, ignoring {armorIgnore%} of the armour of those struck. The less HP the character has, the harder it hits: up to {rage%} more at {rageAt%} HP.",
+      "brief": "Hits every enemy, partly through armour; the less HP it has, the harder it hits."
     },
     "breach": {
       "name": "Breach",
       "style": "attack",
       "description": "One swing and a hole gapes in the enemy ranks. Whoever stood behind the first one falls with it.",
       "effect": "A blow dealing {power%} damage at the enemy in front, ignoring all its armour. The target and the enemy behind it lose their next turn, and until the end of the fight the target takes {sunder%} more damage from the whole party.",
+      "brief": "Hits the front enemy through all armour, stuns it and the one behind, and leaves it vulnerable.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -1298,19 +1615,22 @@
       "name": "Hurricane of Glory",
       "style": "area",
       "description": "Three spins, faster than the eye. The stands fall silent, then burst into a roar.",
-      "effect": "Three spins in one turn: each attacks every enemy for {power%} damage, without a miss, and a single enemy for {single%}. Those struck bleed for {dotTicks|turn|turns|turns}, losing {dotPower%} of the blow’s damage each."
+      "effect": "Three spins in one turn: each attacks every enemy for {power%} damage, without a miss, and a single enemy for {single%}. Those struck bleed for {dotTicks|turn|turns|turns}, losing {dotPower%} of the blow’s damage each.",
+      "brief": "Three spins in one move that hit every enemy and leave bleeding wounds."
     },
     "champion-challenge": {
       "name": "Champion’s Challenge",
       "style": "control",
       "description": "The champion points the sword at the strongest enemy. It cannot refuse the duel.",
-      "effect": "A blow dealing {power%} damage at the enemy with the most HP. For {taunt|turn|turns|turns} that enemy strikes only the character and deals it {tauntWeaken%} less damage."
+      "effect": "A blow dealing {power%} damage at the enemy with the most HP. For {taunt|turn|turns|turns} that enemy strikes only the character and deals it {tauntWeaken%} less damage.",
+      "brief": "Strikes the enemy with the most HP, then draws its blows for a few moves and weakens them."
     },
     "mountain-wrath": {
       "name": "Wrath of the Mountain",
       "style": "area",
       "description": "The Titan strikes the ground with the shield like an avalanche. The earth cracks under the whole enemy line.",
       "effect": "A blow of the shield at the ground deals every enemy {power%} damage, without a miss and through all armour, and a single enemy {single%}. Every enemy struck may lose its next turn ({stunChance%} chance).",
+      "brief": "A shield blow to the ground that hits every enemy through armour and may stun them.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -1319,34 +1639,39 @@
       "name": "Titan’s Shield",
       "style": "defence",
       "description": "The Titan raises the shield over the party. Every enemy blow must get past them first.",
-      "effect": "For {turns|turn|turns|turns} the whole party takes {reduction%} less damage, and every enemy blow goes at the character."
+      "effect": "For {turns|turn|turns|turns} the whole party takes {reduction%} less damage, and every enemy blow goes at the character.",
+      "brief": "For a few moves it draws every blow, and the whole party takes less damage."
     },
     "heaven-arrow": {
       "name": "Arrow from Heaven",
       "style": "attack",
       "description": "The arrowhead glows like a falling star. It goes through the whole line and does not fade.",
-      "effect": "A shot dealing {power%} damage that cannot be dodged, always critical. It pierces the target and hits every enemy in the rows behind it, each for {pierce%} damage."
+      "effect": "A shot dealing {power%} damage that cannot be dodged, always critical. It pierces the target and hits every enemy in the rows behind it, each for {pierce%} damage.",
+      "brief": "A critical shot that cannot be dodged: it pierces the enemy and hits everyone behind it."
     },
     "star-rain": {
       "name": "Rain of Stars",
       "style": "area",
       "description": "The archer looses a handful of arrows into the sky. They fall like stars, each where it should.",
-      "effect": "Rain of stars: {blows} arrows of {power%} damage, each at a random enemy, with a critical chance {critBonus pp} higher."
+      "effect": "Rain of stars: {blows} arrows of {power%} damage, each at a random enemy, with a critical chance {critBonus pp} higher.",
+      "brief": "Arrows fall like stars on random enemies, and critical hits come more often."
     },
     "perun-storm": {
       "name": "Perun’s Storm",
       "style": "area",
       "description": "The sky splits in two, and bolts leap from enemy to enemy until no one is left untouched.",
       "effect": "Bolts deal every enemy {power%} lightning damage, and a single enemy {single%}. Everyone struck may lose its next turn ({stunChance%} chance), and every bolt leaps on to another enemy for {chainPower%} damage.",
+      "brief": "Lightning bolts fall on every enemy, may stun them and always jump on to another.",
       "params": {
         "stunLabel": "shocked"
       }
     },
     "ball-lightning": {
-      "name": "Ball Lightning",
+      "name": "Heart of the Storm",
       "style": "attack",
       "description": "A ball of lightning hangs over the battlefield. It crackles and keeps striking the strongest enemy.",
       "effect": "For {turns|turn|turns|turns} a ball of lightning hangs over the battlefield. On each of the character’s turns it strikes the enemy with the most HP for {power%} lightning damage, and the one struck may lose its next turn ({stunChance%} chance).",
+      "brief": "For a few moves a ball of lightning hits the enemy with the most HP and may stun it.",
       "params": {
         "stunLabel": "shocked"
       }
@@ -1356,6 +1681,7 @@
       "style": "attack",
       "description": "The white wolf comes running at the first whistle. Where it bites, blood flows for a long time.",
       "effect": "Summons the white wolf for {turns|turn|turns|turns}. The wolf stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn it bites a random enemy for {power%} damage, and the one bitten bleeds for {dotTicks|turn|turns|turns}, losing {dotPower%} of the bite’s damage each. While the wolf stands, its howl gives the whole party {howl%} more damage.",
+      "brief": "Summons a white wolf that takes the blows, draws blood and howls to boost the party.",
       "params": {
         "summonName": "White wolf"
       }
@@ -1365,6 +1691,7 @@
       "style": "defence",
       "description": "A brown bear steps out of the thicket. It rises on its hind legs, and no one gets past.",
       "effect": "Summons a brown bear for {turns|turn|turns|turns}. The bear stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn it swipes the enemy in front for {power%} damage, and the one struck may lose its next turn ({stunChance%} chance).",
+      "brief": "Summons a brown bear that takes the blows and may stun the enemy in front with its paw.",
       "params": {
         "summonName": "Brown bear",
         "stunLabel": "stunned"
@@ -1375,6 +1702,7 @@
       "style": "area",
       "description": "For a moment the world returns to its beginning. Fire, ice, lightning and rocks fall at once.",
       "effect": "Fire, ice, lightning and boulders fall at once on all enemies for {power%} damage, and on a single enemy for {single%}, split evenly between fire, frost, lightning and earth. Everyone struck has a {dotChance%} chance of Burn (for {dotTicks|turn|turns|turns} it loses {dotPower%} of the spell’s damage each), is chilled, so it deals {chillWeaken%} less damage, and may lose its next turn ({stunChance%} chance). The boulders stun the enemy in front with a {frontStun%} chance.",
+      "brief": "Fire, ice, lightning and boulders strike every enemy: they burn, weaken and may shock them.",
       "params": {
         "stunLabel": "shocked"
       }
@@ -1384,6 +1712,7 @@
       "style": "attack",
       "description": "An elemental rises from fire, ice, lightning and stone. It always strikes with what the enemy cannot bear.",
       "effect": "Summons an elemental for {turns|turn|turns|turns}. It stands in front of the character with HP equal to {hp%} of the character’s max mana and takes the enemies’ blows. Every turn it strikes a random enemy for {power%} damage with the element that enemy is weakest to.",
+      "brief": "Summons an elemental for longer, which takes the blows and strikes enemies harder at their weak point.",
       "params": {
         "summonName": "Elemental"
       }
@@ -1393,6 +1722,7 @@
       "style": "control",
       "description": "The ice locks in the two strongest enemies. Under the clear sheet not even an eyelid moves.",
       "effect": "Locks the two enemies with the most HP in ice and deals each {power%} frost damage. For {stunMoves|turn|turns|turns} the frozen ones do not strike and take {bonus%} more damage.",
+      "brief": "Freezes the two enemies with the most HP for two moves: they cannot strike and take more damage.",
       "params": {
         "stunLabel": "frozen"
       }
@@ -1402,6 +1732,7 @@
       "style": "defence",
       "description": "When the wound is too deep, the heart turns to ice, and the ice to armour.",
       "effect": "Once a fight, when HP falls below {below%}, the character closes itself in ice armour: for {turns|turn|turns|turns} it takes {reduction%} less damage, and whoever strikes it freezes with a {freezeChance%} chance and loses its next turn.",
+      "brief": "Once a fight, when things get dangerous, it takes less damage, and attackers may freeze.",
       "params": {
         "freezeLabel": "frozen"
       }
@@ -1411,6 +1742,7 @@
       "style": "defence",
       "description": "Two oaks older than human memory rise from the ground. In their shade wounds close by themselves.",
       "effect": "Summons two Oaks of Ages at once for {turns|turn|turns|turns}. Each stands in front of the character with HP equal to {hp%} of the character’s max mana and draws the enemies’ blows onto itself. Every turn each lashes a random enemy with its branches for {power%} damage and binds it with roots: the one struck slows by {root%}. While at least one stands, every turn the party heals by {partyHeal%.1} of max HP.",
+      "brief": "Summons two Oaks of Ages: they draw the blows, slow enemies and heal the party.",
       "params": {
         "pack": [
           {
@@ -1427,6 +1759,7 @@
       "style": "attack",
       "description": "At the Elder Druid's call a bison and a bear burst out of the ancient wilds together. The bison rams first, then both stand like a wall before the Elder Druid.",
       "effect": "Summons a bison and a bear at once for {turns|turn|turns|turns}. Both stand before the character and draw the enemies' blows onto themselves. The bison has HP equal to {hp1%} of the character's max mana. It charges the enemy in front at once for {charge1%} damage and stuns it for its next turn, then gores a random enemy every turn for {power1%} damage. The bear has HP equal to {hp2%} of the character's max mana and rakes a random enemy with its claws every turn for {power2%} damage.",
+      "brief": "Summons a bison and a bear for longer: they draw the blows, and the bison stuns an enemy.",
       "params": {
         "pack": [
           {
@@ -1443,37 +1776,43 @@
       "name": "Divine Healing",
       "style": "healing",
       "description": "The Archangel spreads their arms, and light falls on the party like rain.",
-      "effect": "When someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals each by {hot%} of max HP."
+      "effect": "When someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals each by {hot%} of max HP.",
+      "brief": "Every so often, when things get dangerous, it heals and cleanses the party at once and long after."
     },
     "wings-of-light": {
       "name": "Wings of Light",
       "style": "defence",
       "description": "Wings of pure light cover the party. Whoever strikes them gets burned.",
-      "effect": "For {turns|turn|turns|turns} the wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it burns with sacred fire for {retort%} of its blow’s damage."
+      "effect": "For {turns|turn|turns|turns} the wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it burns with sacred fire for {retort%} of its blow’s damage.",
+      "brief": "For a few moves the wings give everyone in the party a shield, and whoever strikes it burns."
     },
     "day-of-wrath": {
       "name": "Day of Wrath",
       "style": "attack",
       "description": "Heaven passes its sentence. When one sinner falls, the judgement goes on.",
-      "effect": "A sacred sentence of {power%} damage at an enemy with less than {below%} HP left. Spirits and demons take {familyBonus%} more. When the target falls, the sentence falls on the next enemy for {onKill%} damage. A lone enemy is struck at any HP."
+      "effect": "A sacred sentence of {power%} damage at an enemy with less than {below%} HP left. Spirits and demons take {familyBonus%} more. When the target falls, the sentence falls on the next enemy for {onKill%} damage. A lone enemy is struck at any HP.",
+      "brief": "A strong sacred verdict falls on a wounded or lone enemy, and on the next one if it falls."
     },
     "pillar-of-light": {
       "name": "Pillar of Light",
       "style": "area",
       "description": "A pillar of light strikes from the sky, so bright that for a long time the enemies see nothing else.",
-      "effect": "A pillar of light wounds all enemies for {power%} sacred damage, and a single enemy for {single%}. Those struck are blinded for {blindTurns|turn|turns|turns} and miss {blind%} of their blows."
+      "effect": "A pillar of light wounds all enemies for {power%} sacred damage, and a single enemy for {single%}. Those struck are blinded for {blindTurns|turn|turns|turns} and miss {blind%} of their blows.",
+      "brief": "A pillar of light wounds every enemy and blinds them, so they miss more often."
     },
     "clairvoyance": {
       "name": "Clairvoyance",
       "style": "dodge",
       "description": "The Seer sees every blow before it falls. The party steps aside and answers.",
-      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it."
+      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it.",
+      "brief": "For a few moves the whole party dodges blows more often, even spells, and hits back after a dodge."
     },
     "fate-reversal": {
       "name": "Reversal of Fate",
       "style": "control",
       "description": "When the party’s fate hangs by a thread, the seer turns it over like an hourglass.",
       "effect": "Once a fight, when someone in the party falls below {below%} HP, the character reverses fate: all enemies lose their next turn, and the whole party recovers {heal%} of max HP.",
+      "brief": "Once a fight, when things get dangerous, every enemy loses a move and the whole party heals.",
       "params": {
         "stunLabel": "dazed"
       }
@@ -1482,19 +1821,22 @@
       "name": "Soul Harvest",
       "style": "attack",
       "description": "The scythe whistles once and gathers what has ripened. Whoever stood beside feels its chill.",
-      "effect": "A scythe blow dealing {power%} damage, always critical. It kills an enemy with less than {killBelow%} HP at once (except champions) and seeks such an enemy out first. The scythe also hits the enemy beside the target, for {cleave%} damage."
+      "effect": "A scythe blow dealing {power%} damage, always critical. It kills an enemy with less than {killBelow%} HP at once (except champions) and seeks such an enemy out first. The scythe also hits the enemy beside the target, for {cleave%} damage.",
+      "brief": "A sure critical scythe blow: it kills a badly wounded enemy and hits its neighbour."
     },
     "scythe-dance": {
       "name": "Scythe Dance",
       "style": "area",
       "description": "The scythe sweeps two wide circles and reaches every enemy.",
-      "effect": "The scythe turns two circles: each hits every enemy for {power%} damage. Every enemy killed by this blow at once gives a soul and {killHeal%} of max HP."
+      "effect": "The scythe turns two circles: each hits every enemy for {power%} damage. Every enemy killed by this blow at once gives a soul and {killHeal%} of max HP.",
+      "brief": "The scythe hits every enemy twice, and each one killed gives a soul and some HP."
     },
     "navia-legion": {
       "name": "Legion of Nav",
       "style": "poison",
       "description": "The ground cracks open, and out come knights who long ago forgot how to die.",
       "effect": "For {turns|turn|turns|turns} two skeleton knights rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each.",
+      "brief": "For a few moves two skeleton knights rise: they take blows, strike and poison enemies.",
       "params": {
         "summonName": "Skeleton knight"
       }
@@ -1503,49 +1845,57 @@
       "name": "Mist of Nav",
       "style": "area",
       "description": "The green mist of the underworld creeps out of the ground. Whoever breathes it gives their life to the lord of Nav.",
-      "effect": "The green mist of the underworld: all enemies take {power%} poison damage and are poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each. The character heals by {drain%} of the damage dealt."
+      "effect": "The green mist of the underworld: all enemies take {power%} poison damage and are poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each. The character heals by {drain%} of the damage dealt.",
+      "brief": "A green mist that wounds and poisons every enemy and drains their life."
     },
     "eternal-night": {
       "name": "Eternal Night",
       "style": "dodge",
       "description": "Night falls in the middle of the day and will not end. A blade answers from the darkness.",
-      "effect": "For {turns|turn|turns|turns} every enemy blow has a {eclipse%} chance to miss, and after every missed blow the character answers with a blow from the shadow for {counter%} damage."
+      "effect": "For {turns|turn|turns|turns} every enemy blow has a {eclipse%} chance to miss, and after every missed blow the character answers with a blow from the shadow for {counter%} damage.",
+      "brief": "For a few moves darkness falls: enemy blows may miss, and it strikes back at every miss."
     },
     "shadow-strike": {
       "name": "Shadow Strike",
       "style": "attack",
       "description": "The character melts into the shadow and emerges behind the victim. Before it turns, it is all over.",
-      "effect": "The character vanishes into the shadow and emerges behind the enemy with the least HP: a blow dealing {power%} damage, always critical. Until their next turn no one can hit them."
+      "effect": "The character vanishes into the shadow and emerges behind the enemy with the least HP: a blow dealing {power%} damage, always critical. Until their next turn no one can hit them.",
+      "brief": "A sure critical blow at the enemy lowest on HP, then it vanishes until its next move."
     },
     "devastation": {
       "name": "Devastation",
       "style": "area",
       "description": "The Unstoppable goes through the enemy ranks like lava through a forest. Whatever it touches burns, and the deeper the wounds, the more terrible the blows.",
-      "effect": "A blow at every enemy for {power%} damage, and at a single enemy for {single%}, ignoring {armorIgnore%} of the armour of those struck. Those struck burn for {dotTicks|turn|turns|turns}, losing {dotPower%} of the blow’s damage each. The less HP the character has, the harder it hits: up to {rage%} more at {rageAt%} HP."
+      "effect": "A blow at every enemy for {power%} damage, and at a single enemy for {single%}, ignoring {armorIgnore%} of the armour of those struck. Those struck burn for {dotTicks|turn|turns|turns}, losing {dotPower%} of the blow’s damage each. The less HP the character has, the harder it hits: up to {rage%} more at {rageAt%} HP.",
+      "brief": "Burns every enemy, partly through armour; the less HP it has, the harder it hits."
     },
     "last-frenzy": {
       "name": "Last Frenzy",
       "style": "empowerment",
       "description": "When the blood already flows in streams, the Unstoppable is only getting started. This frenzy may be the last, but no one comes out of it unscathed.",
-      "effect": "When the character’s HP falls below {below%}, they fly into a frenzy for {turns|turn|turns|turns}: they deal {damage%} more damage and heal by {lifesteal%} of the damage dealt."
+      "effect": "When the character’s HP falls below {below%}, they fly into a frenzy for {turns|turn|turns|turns}: they deal {damage%} more damage and heal by {lifesteal%} of the damage dealt.",
+      "brief": "In danger, it rages for a few moves, hitting harder and healing from its blows."
     },
     "gods-hurricane": {
       "name": "Hurricane of the Gods",
       "style": "area",
       "description": "Three spins, each blessed by the gods. The blade cuts so fast that the enemies see only a golden flash.",
-      "effect": "Three spins in one turn: each attacks every enemy for {power%} damage, without a miss, and a single enemy for {single%}. Those struck bleed for {dotTicks|turn|turns|turns}, losing {dotPower%} of the blow’s damage each."
+      "effect": "Three spins in one turn: each attacks every enemy for {power%} damage, without a miss, and a single enemy for {single%}. Those struck bleed for {dotTicks|turn|turns|turns}, losing {dotPower%} of the blow’s damage each.",
+      "brief": "Three mighty spins in one move that hit every enemy and leave bleeding wounds."
     },
     "triumph": {
       "name": "Triumph",
       "style": "empowerment",
       "description": "The Champion raises the sword, and the sky answers with thunder. The party feels that the gods stand on its side today.",
-      "effect": "For {turns|turn|turns|turns} the whole party deals {chorus%} more damage, and another {perKill%} more for every defeated enemy."
+      "effect": "For {turns|turn|turns|turns} the whole party deals {chorus%} more damage, and another {perKill%} more for every defeated enemy.",
+      "brief": "For a few moves the whole party hits harder, and harder still for every enemy defeated."
     },
     "earth-wrath": {
       "name": "Wrath of the Earth",
       "style": "area",
       "description": "The Shield of the World strikes the ground, and the earth cracks under the whole enemy line.",
       "effect": "A blow of the shield into the ground deals every enemy {power%} damage, without a miss and through all armour, and a single enemy {single%}. Every enemy struck has a {stunChance%} chance to lose its next turn.",
+      "brief": "A mighty shield blow to the ground that hits every enemy through armour and may stun them.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -1554,25 +1904,29 @@
       "name": "Stronghold",
       "style": "defence",
       "description": "The Shield of the World drives the shield into the ground like a rampart. Behind it the whole party is as safe as behind walls.",
-      "effect": "For {turns|turn|turns|turns} the whole party takes {reduction%} less damage, and everyone in the party gets a shield of {partyShield%} of their max HP."
+      "effect": "For {turns|turn|turns|turns} the whole party takes {reduction%} less damage, and everyone in the party gets a shield of {partyShield%} of their max HP.",
+      "brief": "For a few moves the whole party takes less damage and gets shields."
     },
     "comet": {
       "name": "Comet",
       "style": "attack",
       "description": "The arrow falls from the sky like a comet. It pierces the whole line, and only fire is left behind it.",
-      "effect": "A comet shot dealing {power%} damage that cannot be dodged, always critical. The target burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the shot’s damage each. The comet pierces the target and hits every enemy in the rows behind it, each for {pierce%} damage."
+      "effect": "A comet shot dealing {power%} damage that cannot be dodged, always critical. The target burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the shot’s damage each. The comet pierces the target and hits every enemy in the rows behind it, each for {pierce%} damage.",
+      "brief": "A critical shot that cannot be dodged: it burns the enemy and hits everyone behind it."
     },
     "constellation": {
       "name": "Constellation",
       "style": "area",
       "description": "A constellation lights up in the sky. Each of its stars looses an arrow along with the archer.",
-      "effect": "For {turns|turn|turns|turns} a constellation shines over the battlefield: on each of the character’s turns its stars shoot every enemy for {power%} damage, without a miss."
+      "effect": "For {turns|turn|turns|turns} a constellation shines over the battlefield: on each of the character’s turns its stars shoot every enemy for {power%} damage, without a miss.",
+      "brief": "For a few moves a constellation shoots at every enemy each move, without a miss."
     },
     "perun-arrows": {
       "name": "Arrows of Perun",
       "style": "area",
       "description": "In the old beliefs thunderbolts are Perun’s arrows. Now they are the arrows of his child, and each one seeks another target.",
       "effect": "Bolts deal every enemy {power%} lightning damage, and a single enemy {single%}. Everyone struck may lose its next turn ({stunChance%} chance), and every bolt leaps on to another enemy for {chainPower%} damage.",
+      "brief": "Lightning bolts fall on every enemy, often stun them and always jump on to another.",
       "params": {
         "stunLabel": "shocked"
       }
@@ -1581,13 +1935,15 @@
       "name": "Eye of the Storm",
       "style": "empowerment",
       "description": "The Son of Perun stands in the eye of the storm. A tempest rages all around, and in the middle there is calm and a steady hand.",
-      "effect": "For {turns|turn|turns|turns} the character stands in the eye of the storm: they deal {damage%} more damage, and every turn the storm strikes every enemy for {power%} lightning damage."
+      "effect": "For {turns|turn|turns|turns} the character stands in the eye of the storm: they deal {damage%} more damage, and every turn the storm strikes every enemy for {power%} lightning damage.",
+      "brief": "For a few moves it deals more damage, and a storm strikes every enemy each move."
     },
     "white-pack": {
       "name": "White Pack",
       "style": "attack",
       "description": "At the call of the God of the Hunt a whole pack of white wolves runs out of the forest. They run together, bite together and howl so that the party’s hearts swell.",
       "effect": "Summons three white wolves for {turns|turn|turns|turns}. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each bites a random enemy for {power%} damage, and the one bitten bleeds for {dotTicks|turn|turns|turns}, losing {dotPower%} of the bite’s damage each. While at least one wolf stands, the howl of the pack gives the whole party {howl%} more damage.",
+      "brief": "Summons three white wolves that take the blows, draw blood and howl to boost the party.",
       "params": {
         "summonName": "White wolf"
       }
@@ -1597,6 +1953,7 @@
       "style": "defence",
       "description": "An aurochs older than the oldest oaks steps out of the mist over the marsh. It lowers its horns, and no one gets past any more.",
       "effect": "Summons an aurochs for {turns|turn|turns|turns}. The aurochs stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. It charges the enemy in front at once for {charge%} damage and stuns it for its next turn, then every turn it gores the enemy in front for {power%} damage, and the one struck has a {stunChance%} chance to lose its next turn.",
+      "brief": "Summons an aurochs that takes the blows, charges and stuns the front enemy, then gores it.",
       "params": {
         "summonName": "Aurochs",
         "stunLabel": "stunned"
@@ -1607,6 +1964,7 @@
       "style": "area",
       "description": "The world is born once more, here and now. Fire, ice, storm and stone fall on the enemies all at once.",
       "effect": "Fire, ice, lightning and boulders fall at once on every enemy for {power%} damage, and on a single enemy for {single%}, each with the element it is weakest to. Everyone struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the spell’s damage each, is chilled, so it deals {chillWeaken%} less damage, and has a {stunChance%} chance to lose its next turn. The boulders stun the enemy in front with a {frontStun%} chance.",
+      "brief": "The elements strike every enemy's weak point: they burn, weaken and may shock them.",
       "params": {
         "stunLabel": "shocked"
       }
@@ -1615,13 +1973,15 @@
       "name": "Birth of the Sun",
       "style": "attack",
       "description": "The Demiurge raises a hand, and a new sun lights up over the battlefield. Its heat falls on the strongest enemy.",
-      "effect": "For {turns|turn|turns|turns} a sun blazes over the battlefield. On each of the character’s turns it strikes the enemy with the most HP for {power%} damage with the element that enemy is weakest to, and the one struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each."
+      "effect": "For {turns|turn|turns|turns} a sun blazes over the battlefield. On each of the character’s turns it strikes the enemy with the most HP for {power%} damage with the element that enemy is weakest to, and the one struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each.",
+      "brief": "For a few moves a sun strikes and burns the enemy with the most HP every move."
     },
     "great-frost": {
       "name": "Great Frost",
       "style": "control",
       "description": "The ice locks the three strongest enemies inside at once. Under its sheet not an eyelid moves, and every blow crushes them together with the ice.",
       "effect": "Locks the three enemies with the most HP in ice and deals each {power%} frost damage. For {stunMoves|turn|turns|turns} the frozen do not strike and take {bonus%} more damage.",
+      "brief": "Freezes the three enemies with the most HP for two moves: they cannot strike and take more damage.",
       "params": {
         "stunLabel": "frozen"
       }
@@ -1630,13 +1990,15 @@
       "name": "Cloak of Winter",
       "style": "defence",
       "description": "Winter covers the party with a cloak of snow and hoarfrost. Whoever breaks through the snow slows down, as if wading through drifts.",
-      "effect": "For {turns|turn|turns|turns} the cloak of winter covers the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it slows by {slow%}."
+      "effect": "For {turns|turn|turns|turns} the cloak of winter covers the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it slows by {slow%}.",
+      "brief": "For a few moves everyone in the party gets a shield, and whoever strikes it slows down."
     },
     "eternal-grove": {
       "name": "Eternal Grove",
       "style": "defence",
       "description": "Two oaks that remember the beginning of the world rise from the ground. In their shade wounds close by themselves, and the roots let no enemy go.",
       "effect": "Summons two Eternal Oaks at once for {turns|turn|turns|turns}. Each stands in front of the character with HP equal to {hp%} of the character’s max mana and draws the enemies’ blows onto itself. Every turn each lashes a random enemy with its branches for {power%} damage and binds it with roots: the one struck slows by {root%}. While at least one stands, every turn the party heals by {partyHeal%.1} of max HP.",
+      "brief": "Summons two Eternal Oaks: they draw the blows, slow enemies and heal the party.",
       "params": {
         "pack": [
           {
@@ -1653,6 +2015,7 @@
       "style": "attack",
       "description": "At the call a herd bursts out of the eternal wilds: a bison, a bear and an elk. The bison and the elk ram the enemies, and then the whole herd stands like a wall before the party.",
       "effect": "Summons a bison, a bear and an elk at once for {turns|turn|turns|turns}. All of them stand before the character and draw the enemies’ blows onto themselves. The bison has HP equal to {hp1%} of the character’s max mana. It charges the enemy in front at once for {charge1%} damage and stuns it for its next turn, then gores a random enemy every turn for {power1%} damage. The bear has HP equal to {hp2%} of the character’s max mana and rakes a random enemy with its claws every turn for {power2%} damage. The elk has HP equal to {hp3%} of the character’s max mana. It rams the enemy in front at once for {charge3%} damage and stuns it for its next turn, then kicks a random enemy every turn for {power3%} damage.",
+      "brief": "Summons a bison, a bear and an elk: they draw the blows, and the bison and elk stun enemies.",
       "params": {
         "pack": [
           {
@@ -1673,25 +2036,29 @@
       "name": "Six Wings",
       "style": "defence",
       "description": "Six wings of white fire spread over the party. Whoever raises a hand against it will burn.",
-      "effect": "For {turns|turn|turns|turns} six wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it burns with sacred fire for {retort%} of its blow’s damage."
+      "effect": "For {turns|turn|turns|turns} six wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it burns with sacred fire for {retort%} of its blow’s damage.",
+      "brief": "For a few moves six wings give everyone in the party a shield, and whoever strikes it burns."
     },
     "breath-of-life": {
       "name": "Breath of Life",
       "style": "healing",
       "description": "The Seraph breathes the warmth of the sun into the party. Wounds close, and the weary rise as if the fight had only begun.",
-      "effect": "When someone in the party falls below {below%} HP, heals the whole party by {heal%} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of max HP each turn."
+      "effect": "When someone in the party falls below {below%} HP, heals the whole party by {heal%} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of max HP each turn.",
+      "brief": "Every so often, when things get dangerous, it heals and cleanses the whole party."
     },
     "fiery-sword": {
       "name": "Fiery Sword",
       "style": "attack",
       "description": "A sword of white fire falls like a sentence from heaven. When one sinner falls, the fire seeks the next, until no one is left.",
-      "effect": "A sacred sentence dealing {power%} damage to an enemy with less than {below%} HP left. Spirits and demons take {familyBonus%} more. When the target falls, the sentence falls on the next enemy for {onKill%} damage, and so on, as long as they keep falling. A lone enemy is struck at any HP."
+      "effect": "A sacred sentence dealing {power%} damage to an enemy with less than {below%} HP left. Spirits and demons take {familyBonus%} more. When the target falls, the sentence falls on the next enemy for {onKill%} damage, and so on, as long as they keep falling. A lone enemy is struck at any HP.",
+      "brief": "A strong sacred verdict falls on a wounded or lone enemy, then on the next, as long as they fall."
     },
     "heavenly-host": {
       "name": "Heavenly Host",
       "style": "attack",
       "description": "The sky opens, and shining knights come down out of the light. They stand before the Sword of Heaven and cut the enemies with holy fire.",
       "effect": "Summons two shining knights for {turns|turn|turns|turns}. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each cuts a random enemy for {power%} sacred damage.",
+      "brief": "Summons two shining knights who take the enemies' blows and cut them with holy fire.",
       "params": {
         "summonName": "Shining knight"
       }
@@ -1701,6 +2068,7 @@
       "style": "control",
       "description": "Destiny had another ending, but the All-Seeing turns a page in the book of fate. The fallen rise, and the enemies stand rooted to the spot.",
       "effect": "Once a fight, when someone in the party falls, the character turns destiny around: the fallen rises with {hp%} of max HP, the rest of the party recovers {heal%} of max HP, and every enemy loses its next turn.",
+      "brief": "Once a fight, a fallen party member rises again, every enemy loses a move and the rest heal.",
       "params": {
         "stunLabel": "dazed"
       }
@@ -1709,25 +2077,29 @@
       "name": "Book of Fate",
       "style": "empowerment",
       "description": "The cards of the book of fate circle around the party. Each shows a blow before it falls, and the place where to strike.",
-      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it."
+      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it.",
+      "brief": "For a few moves the party deals more damage, dodges more often and hits back after a dodge."
     },
     "last-harvest": {
       "name": "Last Harvest",
       "style": "attack",
       "description": "The scythe swings its last arc. Whatever has ripened is cut down, and the soul joins the others at once.",
-      "effect": "A scythe blow dealing {power%} damage, always critical. An enemy with less than {killBelow%} HP dies at once (except champions), and such an enemy is sought first. The scythe also hits the enemy beside the target, for {cleave%} damage."
+      "effect": "A scythe blow dealing {power%} damage, always critical. An enemy with less than {killBelow%} HP dies at once (except champions), and such an enemy is sought first. The scythe also hits the enemy beside the target, for {cleave%} damage.",
+      "brief": "A mighty, sure critical scythe blow: it kills a badly wounded enemy and hits its neighbour."
     },
     "soul-lament": {
       "name": "Lament of Souls",
       "style": "area",
       "description": "The gathered souls scream at once and strike every enemy. The more of them gathered, the more terrible the lament.",
-      "effect": "The gathered souls strike every enemy at once for {power%} damage, and another {perSoul%} for every soul gathered in this fight. The character heals by {drain%} of the damage dealt."
+      "effect": "The gathered souls strike every enemy at once for {power%} damage, and another {perSoul%} for every soul gathered in this fight. The character heals by {drain%} of the damage dealt.",
+      "brief": "The gathered souls strike every enemy, harder the more there are, and drain their life."
     },
     "eternal-legion": {
       "name": "Eternal Legion",
       "style": "poison",
       "description": "The knights of Nav do not remember how to die. Cut down, they rise again as long as the Emperor needs them.",
       "effect": "For {turns|turn|turns|turns} two dead knights rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each. Whenever a knight falls, it rises again on the character’s next turn with {returns%} of its HP.",
+      "brief": "Two dead knights rise: they take blows, strike and poison enemies, and return when slain.",
       "params": {
         "summonName": "Dead knight"
       }
@@ -1736,19 +2108,22 @@
       "name": "Pestilence",
       "style": "poison",
       "description": "A plague blows from Nav, and there is no escape from it. Whoever catches it grows weaker with every breath.",
-      "effect": "A plague from Nav falls on every enemy: each takes {power%} poison damage and is poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of the plague’s damage each, and while poisoned deals {weaken%} less damage. The character heals by {drain%} of the damage dealt."
+      "effect": "A plague from Nav falls on every enemy: each takes {power%} poison damage and is poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of the plague’s damage each, and while poisoned deals {weaken%} less damage. The character heals by {drain%} of the damage dealt.",
+      "brief": "A plague that wounds and poisons every enemy, weakens their blows and drains their life."
     },
     "thousand-shadows": {
       "name": "A Thousand Shadows",
       "style": "area",
       "description": "The King of Darkness breaks into a thousand shadows. Each cuts a different enemy, and when they become one again, no one knows where to look.",
-      "effect": "The character breaks into a thousand shadows and cuts every enemy for {power%} damage, and a lone enemy for {single%}, always critically. Until their next turn no one can hit them."
+      "effect": "The character breaks into a thousand shadows and cuts every enemy for {power%} damage, and a lone enemy for {single%}, always critically. Until their next turn no one can hit them.",
+      "brief": "A sure critical blow at every enemy, then it vanishes until its next move."
     },
     "starless-night": {
       "name": "Starless Night",
       "style": "dodge",
       "description": "Every star goes out. In the dark the enemies strike blindly, and the party vanishes before their eyes.",
-      "effect": "For {turns|turn|turns|turns} a starless night falls: every enemy blow has an {eclipse%} chance to miss, and the whole party dodges blows {evasion pp} more often."
+      "effect": "For {turns|turn|turns|turns} a starless night falls: every enemy blow has an {eclipse%} chance to miss, and the whole party dodges blows {evasion pp} more often.",
+      "brief": "For a few moves darkness falls: enemy blows may miss, and the whole party dodges more often."
     }
   },
   "texts": {

@@ -154,7 +154,7 @@ function left(at) {
 export function stackArt(goods, size = 24) {
   if (goods.kind === 'herb') return herbSprite(goods.key) ?? icon('leaf', { size });
   if (goods.kind === 'potion') return potionSprite(goods.key) ?? icon('flask', { size });
-  if (goods.kind === 'material') return materialIcon(goods.material.materialId, size);
+  if (goods.kind === 'material') return materialIcon(goods.material, size);
   if (goods.kind === 'part') return materialIcon(goods.key, size);
   if (goods.kind === 'mineral') return mineralSprite(goods.key) ?? icon('ore', { size });
   if (goods.kind === 'scroll') return scrollArt(goods.key, size);
