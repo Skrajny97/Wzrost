@@ -3384,6 +3384,27 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Kleryk mocniejszy na Arenie (#327, 13.12.2026, od 0.7.50)
+
+Autor: „Wzmocnijmy lekko Kleryka na Arenie”.
+
+1. **Umiejętności Kleryka ×1,1.** Rosną ciosy i leczenie wszystkich umiejętności Kleryka: dwóch ze ścieżki klasy (Modlitwa o zdrowie i Egzorcyzm, `data/skills.json`) i 23 własnych umiejętności jego form (`data/evolutions.json`), razem 38 par liczb. Ciosy to `power`, `single`, `dotPower`, `chainPower` i `charge`, tak jak w 0.7.27, a leczenie to `heal`, `hot` i `partyHeal`. Rośnie też `chorus`, premia do obrażeń drużyny. Liczby mają cztery cyfry znaczące. Bez zmian zostają umiejętności, które tylko wzmacniają, osłaniają albo wskrzeszają: Błogosławieństwo, Wielkie błogosławieństwo Kapłana, Cud Uzdrowiciela, Boska ochrona Arcykapłana, Wizja Proroka, Jasnowidzenie Wieszcza, Skrzydła światłości Archanioła i Sześć skrzydeł Serafina (także ich odpowiedź na ciosy, `retort` i `counter`). Bez zmian są też cechy form, w tym Samotność. Prorok, Święty i Cudotwórca, osłabieni w 0.7.27 ×0,9, mają teraz 99% liczb sprzed 0.7.27. Opisy biorą liczby z danych (`{power%}`, `{heal%}`), więc tekstów nie trzeba było zmieniać.
+2. **Dlaczego umiejętności (brakujący szczegół).** Osobnych mnożników pojedynków nie ma od 1271 B i 0.6.79, a autor przy 1689 A dopuścił balans „trochę skillami ewentualnie, ale też niekoniecznie do przesady”. Mocniejsza Samotność w pojedynkach (`duel.solo`, 1709 A) działałaby nierówno, bo formy mają ją bardzo różną (Arcykapłan 0,25, Serafin 4). Jeden mnożnik dla całej klasy jest najprostszy i taki sam w każdej walce, jak w 0.7.27.
+3. **Pomiar przed wdrożeniem** (`tools/arena-census.mjs`, `tools/arena-replay.mjs` i `tools/arena-review.mjs`, run 49152002574, postacie Areny z 13.12.2026). Warianty ×1,05, ×1,1 i ×1,15 (obrażenia i leczenie):
+   - Prawdziwe pojedynki od 0.7.32 (354): Kleryk wygrał 48,4%, a przy równym poziomie 45,9% (Wojownik 52,4%, Łucznik 56,4%, Mag 50,5%, Cień 48,8%). Najsłabsze formy Kleryka przy równym poziomie: Prorok 37,6%, Kleryk bez ewolucji 41,4% i Cudotwórca 44,0%.
+   - Powtórka tych samych par (po 6 walk): Kleryk 48,7% → 50,5% / 51,8% / 53,2%. Przy ×1,1 Kleryk wygrywa z Magiem 41,9% walk (było 39,8%), z Wojownikiem 53,8% (51,2%), a z Cieniem 60,1% (50,3%). Prorok 29,7% → 41,7%, Kapłan 68,6% → 76,3%, Pogromca Demonów 66,7% → 70,1%. Inne klasy: Wojownik 50,7% → 50,0%, Mag 52,4% → 51,9%, Cień 43,0% → 40,7%, a Łucznik bez zmian (56,6%).
+   - Każda postać ze swoją pulą 12 rywali, tak jak dobiera ich gra (po 2 walki): Kleryk 42,4% → 43,1% / 44,1% / 44,8%.
+   - Przegląd balansu (rywale prawie tego samego poziomu, po 6 walk w każdą stronę): Kleryk 44,1% → 44,9% / 45,5% / 46,1%, a od 200. poziomu przy ×1,1 31,9% → 36,0%. Przy ×1,1 same obrażenia dają 45,0%, samo leczenie 44,7%, a część ciosu ze statystyki ×1,1 zamiast umiejętności 45,2%.
+   - Wybrane ×1,1: „lekko” to około 3 punktów w prawdziwych parach. Przy ×1,15 Kleryk wygrywałby w nich 53,2% walk, częściej niż Mag i Wojownik.
+   - Rosną głównie formy, które biją i leczą umiejętnościami (Prorok, Kapłan, Pogromca Demonów, Święty, Inkwizytor). Kleryk bez ewolucji (w parach 21,2% → 22,1%, w pulach 42,4% → 43,3%), Uzdrowiciel, Cudotwórca i Arcykapłan ruszają się mało, a Uzdrowicielowi 72% walk kończy sędzia.
+4. **Postrach Krainy i Bestia Gildii.** Ich Życie liczy się z obrażeń typowych postaci, więc obie tabele przeliczono tymi samymi walkami (te same ziarna), jak w 0.7.28:
+   - Postrach Krainy (`world-bosses.json` `damage`): typowy Kleryk (ścieżką Cudotwórcy i Świętego) zadaje mu 0,2–6,7% więcej, a wszystkie klasy razem 0,05–1,48% więcej. O tyle urosło 60 punktów tabeli.
+   - Bestia Gildii, strażnicy Wyprawy Gildii i strażnicy Podboju (`guilds.json` `beast.damage`): typowy Kleryk bez ewolucji bije ją do 7,1% mocniej (na 5. poziomie tak samo), więc 17 z 18 punktów urosło o 0,18–1,09%.
+   - Bossowie, Bestia i strażnicy padają w tym samym tempie co dotąd.
+5. **Wyprawy, Wieże i Labirynt.** Umiejętności działają wszędzie, więc Kleryk jest mocniejszy także tam. Stwory i piętra Wież zostają bez zmian.
+6. **Testy.** `test/arena-mechanics.test.js` sprawdza nowe liczby Stosu Wielkiego Inkwizytora [1,539; 3,078] i Słupa światła Mściciela Niebios [10,26; 19,35]. Granice testów pojedynków (każda forma od 5% do 95%) zostają.
+7. **Spis.** `tools/arena-census.mjs` dostaje okres od wdrożenia 0.7.50, żeby zmianę sprawdziły prawdziwe pojedynki.
+
 ## Wieża Przymierzy z przymierzem albo z towarzyszami, szansa na wygraną piętra (#325, #326, 13.12.2026, od 0.7.49)
 
 Autor: „Wieża Przymierzy powinna pozwalać wybierać czy chcemy próbować ją podejmować z towarzyszami czy z przymierzem, a nie ze trzeba wychodzic z przymierza zeby z towarzyszami próbować”. Potem, z pomysłem gracza z Discorda (wskaźnik procentowej szansy pokonania piętra, solo i z towarzyszami, jak przy wyprawach): „można tez w tym samym wdrożeniu taki motyw dorobić, żeby - tak dla zaspokojenia QoL potrzeby zrobić liczenie prawdopodobieństwa pokonania danego poziomu”.

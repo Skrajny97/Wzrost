@@ -1241,7 +1241,7 @@
       "kind": "heal",
       "once": true,
       "mana": 16,
-      "params": { "below": 0.6, "heal": [0.6852, 1.038], "wisdomPerHp": 10, "party": true, "hot": [0.1592, 0.3981], "hotTurns": 3 }
+      "params": { "below": 0.6, "heal": [0.7537, 1.142], "wisdomPerHp": 10, "party": true, "hot": [0.1751, 0.4379], "hotTurns": 3 }
     },
     {
       "id": "miracle",
@@ -1267,7 +1267,7 @@
       "kind": "sweep",
       "mana": 14,
       "cooldown": 3,
-      "params": { "power": [1.265, 2.002], "single": [2.214, 3.267], "category": "magical", "element": "sacred", "stunChance": [0.17, 0.25], "stunLabel": "sparaliżowany", "mark": [0.08, 0.2], "markTurns": 3, "markFamily": "spirit" }
+      "params": { "power": [1.391, 2.202], "single": [2.435, 3.594], "category": "magical", "element": "sacred", "stunChance": [0.17, 0.25], "stunLabel": "sparaliżowany", "mark": [0.08, 0.2], "markTurns": 3, "markFamily": "spirit" }
     },
     {
       "id": "verdict",
@@ -1280,7 +1280,7 @@
       "kind": "strike",
       "mana": 14,
       "cooldown": 3,
-      "params": { "power": [2.188, 4.011], "category": "magical", "element": "sacred", "below": 0.4 }
+      "params": { "power": [2.407, 4.412], "category": "magical", "element": "sacred", "below": 0.4 }
     },
     {
       "id": "great-blessing",
@@ -1306,7 +1306,7 @@
       "kind": "stance",
       "mana": 14,
       "cooldown": 6,
-      "params": { "turns": 3, "regen": true, "heal": [0.03474, 0.08686], "below": 0.8 }
+      "params": { "turns": 3, "regen": true, "heal": [0.03821, 0.09555], "below": 0.8 }
     },
     {
       "id": "execution",
@@ -1641,7 +1641,7 @@
       "kind": "heal",
       "once": true,
       "mana": 20,
-      "params": { "below": 0.6, "heal": [0.7875, 1.103], "wisdomPerHp": 10, "party": true, "hot": [0.09882, 0.1581], "hotTurns": 5 }
+      "params": { "below": 0.6, "heal": [0.8663, 1.213], "wisdomPerHp": 10, "party": true, "hot": [0.1087, 0.1739], "hotTurns": 5 }
     },
     {
       "id": "life-aura",
@@ -1654,7 +1654,7 @@
       "kind": "stance",
       "mana": 16,
       "cooldown": 6,
-      "params": { "turns": 4, "regen": true, "heal": [0.1482, 0.2372], "below": 0.9, "words": "stanceAura" }
+      "params": { "turns": 4, "regen": true, "heal": [0.163, 0.2609], "below": 0.9, "words": "stanceAura" }
     },
     {
       "id": "final-verdict",
@@ -1668,7 +1668,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [3.153, 4.993], "category": "magical", "element": "sacred", "below": 0.5, "loneAny": true }
+      "params": { "power": [3.468, 5.492], "category": "magical", "element": "sacred", "below": 0.5, "loneAny": true }
     },
     {
       "id": "pyre",
@@ -1681,7 +1681,7 @@
       "kind": "stance",
       "mana": 18,
       "cooldown": 5,
-      "params": { "turns": 3, "cloud": true, "power": [0.3497, 0.6995], "single": [1.399, 2.798], "category": "magical", "element": "sacred", "words": "stancePyre", "tickWords": "pyreStrike" }
+      "params": { "turns": 3, "cloud": true, "power": [0.3847, 0.7695], "single": [1.539, 3.078], "category": "magical", "element": "sacred", "words": "stancePyre", "tickWords": "pyreStrike" }
     },
     {
       "id": "choir",
@@ -1695,7 +1695,7 @@
       "kind": "stance",
       "mana": 18,
       "cooldown": 5,
-      "params": { "turns": 4, "regen": true, "heal": [0.1492, 0.2611], "chorus": [0.2, 0.4], "words": "stanceChoir" }
+      "params": { "turns": 4, "regen": true, "heal": [0.1641, 0.2872], "chorus": [0.22, 0.44], "words": "stanceChoir" }
     },
     {
       "id": "divine-shield",
@@ -2054,7 +2054,7 @@
       "kind": "heal",
       "once": true,
       "mana": 22,
-      "params": { "below": 0.6, "heal": [0.9306, 1.196], "wisdomPerHp": 10, "party": true, "cleanse": true, "hot": [0.1767, 0.2429], "hotTurns": 5 }
+      "params": { "below": 0.6, "heal": [1.024, 1.316], "wisdomPerHp": 10, "party": true, "cleanse": true, "hot": [0.1944, 0.2672], "hotTurns": 5 }
     },
     {
       "id": "holy-light",
@@ -2067,7 +2067,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [2.32, 3.313], "single": [3.644, 5.301], "category": "magical", "element": "sacred", "partyHeal": [0.08834, 0.1325] }
+      "params": { "power": [2.552, 3.644], "single": [4.008, 5.831], "category": "magical", "element": "sacred", "partyHeal": [0.09717, 0.1458] }
     },
     {
       "id": "last-judgment",
@@ -2081,7 +2081,7 @@
       "kind": "strike",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [4.101, 5.468], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2279, 0.4557] }
+      "params": { "power": [4.511, 6.015], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2279, 0.4557] }
     },
     {
       "id": "holy-seal",
@@ -2094,7 +2094,7 @@
       "kind": "strike",
       "mana": 14,
       "cooldown": 3,
-      "params": { "power": [2.729, 3.638], "category": "magical", "element": "sacred", "seal": true, "damage": [0.3, 0.45] }
+      "params": { "power": [3.002, 4.002], "category": "magical", "element": "sacred", "seal": true, "damage": [0.3, 0.45] }
     },
     {
       "id": "hymn",
@@ -2108,7 +2108,7 @@
       "kind": "stance",
       "mana": 20,
       "cooldown": 6,
-      "params": { "turns": 5, "regen": true, "heal": [0.1932, 0.2576], "chorus": [0.432, 0.594], "words": "stanceChoir" }
+      "params": { "turns": 5, "regen": true, "heal": [0.2125, 0.2834], "chorus": [0.4752, 0.6534], "words": "stanceChoir" }
     },
     {
       "id": "vision",
@@ -2482,7 +2482,7 @@
       "kind": "heal",
       "mana": 24,
       "cooldown": 6,
-      "params": { "below": 0.65, "heal": [0.8708, 1.669], "wisdomPerHp": 8, "party": true, "cleanse": true, "hot": [0.2056, 0.387], "hotTurns": 6 }
+      "params": { "below": 0.65, "heal": [0.9579, 1.836], "wisdomPerHp": 8, "party": true, "cleanse": true, "hot": [0.2262, 0.4257], "hotTurns": 6 }
     },
     {
       "id": "wings-of-light",
@@ -2509,7 +2509,7 @@
       "kind": "strike",
       "mana": 20,
       "cooldown": 3,
-      "params": { "power": [5.66, 10.85], "category": "magical", "element": "sacred", "below": 0.7, "loneAny": true, "family": "spirit", "familyBonus": [0.5441, 1.038], "onKill": 0.5 }
+      "params": { "power": [6.226, 11.94], "category": "magical", "element": "sacred", "below": 0.7, "loneAny": true, "family": "spirit", "familyBonus": [0.5441, 1.038], "onKill": 0.5 }
     },
     {
       "id": "pillar-of-light",
@@ -2522,7 +2522,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 4,
-      "params": { "power": [3.995, 7.673], "single": [9.325, 17.59], "category": "magical", "element": "sacred", "blind": [0.18, 0.34], "blindTurns": 2 }
+      "params": { "power": [4.395, 8.44], "single": [10.26, 19.35], "category": "magical", "element": "sacred", "blind": [0.18, 0.34], "blindTurns": 2 }
     },
     {
       "id": "clairvoyance",
@@ -2549,7 +2549,7 @@
       "kind": "heal",
       "once": true,
       "mana": 20,
-      "params": { "below": 0.4, "anyAlly": true, "party": true, "heal": [0.6405, 1.23], "stunFoes": true, "stunLabel": "oszołomiony" }
+      "params": { "below": 0.4, "anyAlly": true, "party": true, "heal": [0.7046, 1.353], "stunFoes": true, "stunLabel": "oszołomiony" }
     },
     {
       "id": "soul-harvest",
@@ -2924,7 +2924,7 @@
       "kind": "heal",
       "mana": 24,
       "cooldown": 6,
-      "params": { "below": 0.6, "party": true, "heal": [0.8953, 1.97], "wisdomPerHp": 8, "cleanse": true, "hot": [0.1343, 0.291], "hotTurns": 4 }
+      "params": { "below": 0.6, "party": true, "heal": [0.9848, 2.167], "wisdomPerHp": 8, "cleanse": true, "hot": [0.1477, 0.3201], "hotTurns": 4 }
     },
     {
       "id": "fiery-sword",
@@ -2938,7 +2938,7 @@
       "kind": "strike",
       "mana": 22,
       "cooldown": 3,
-      "params": { "power": [5.559, 12.23], "category": "magical", "element": "sacred", "below": 0.75, "loneAny": true, "family": "spirit", "familyBonus": [0.3863, 0.8472], "onKill": 0.6, "chain": true }
+      "params": { "power": [6.115, 13.45], "category": "magical", "element": "sacred", "below": 0.75, "loneAny": true, "family": "spirit", "familyBonus": [0.3863, 0.8472], "onKill": 0.6, "chain": true }
     },
     {
       "id": "heavenly-host",
@@ -2951,7 +2951,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 7,
-      "params": { "turns": 6, "count": 2, "hp": [0.2033, 0.4473], "power": [0.5219, 1.145], "category": "magical", "element": "sacred", "summon": "radiant-knight", "summonName": "Świetlisty rycerz" }
+      "params": { "turns": 6, "count": 2, "hp": [0.2033, 0.4473], "power": [0.5741, 1.26], "category": "magical", "element": "sacred", "summon": "radiant-knight", "summonName": "Świetlisty rycerz" }
     },
     {
       "id": "destiny",
@@ -2964,7 +2964,7 @@
       "brief": "Raz na walkę poległy z drużyny wstaje, wszyscy wrogowie tracą ruch, a reszta się leczy.",
       "kind": "miracle",
       "mana": 22,
-      "params": { "hp": [0.4, 0.88], "heal": [1.113, 2.456], "stunFoes": true, "stunLabel": "oszołomiony" }
+      "params": { "hp": [0.4, 0.88], "heal": [1.224, 2.702], "stunFoes": true, "stunLabel": "oszołomiony" }
     },
     {
       "id": "book-of-fate",
@@ -2977,7 +2977,7 @@
       "kind": "stance",
       "mana": 20,
       "cooldown": 7,
-      "params": { "turns": 5, "chorus": [0.12, 0.26], "evasion": [0.2, 0.44], "counter": [1.783, 3.922], "anyBlow": true, "words": "stanceBookOfFate" }
+      "params": { "turns": 5, "chorus": [0.132, 0.286], "evasion": [0.2, 0.44], "counter": [1.783, 3.922], "anyBlow": true, "words": "stanceBookOfFate" }
     },
     {
       "id": "last-harvest",
