@@ -21,10 +21,11 @@ import { h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { SLOT_ICONS } from './icons.js';
+import { simpleMode } from './power.js';
 import { call, isUnlocked, state } from './state.js';
 import { closeSheet, confirmAction, framedName, guildTag, openSheet, toast, withButton } from './ui.js';
 import { classLines, gemFold, itemSummary, propertyLines, starsLine } from './screens/character.js';
-import { skillCardText, skillIcon } from './screens/skills.js';
+import { simpleSkillText, skillCardText, skillIcon } from './screens/skills.js';
 import { proposeTrade } from './screens/trade.js';
 import { duelButton } from './card-duel.js';
 import { heroBadges } from './guild-heroes.js';
@@ -138,7 +139,13 @@ export async function openProfile(name, { onChange, mention } = {}) {
                     h('span', { class: 'profile-skill-meta', text: t('poziom {level} z {max} · {path}', { level: skill.level, max: skill.maxLevel, path: t(PATHS[skill.path]) }) }),
                   ),
                 ),
-                h('div', { class: 'profile-skill-card' }, h('p', { class: 'skill-style', text: skill.style }), skillCardText(skill)),
+                h(
+                  'div',
+                  { class: 'profile-skill-card' },
+                  h('p', { class: 'skill-style', text: skill.style }),
+                  // In the simplified mode of the one who looks, short (#299).
+                  simpleMode() ? simpleSkillText(skill) : skillCardText(skill),
+                ),
               ),
             ),
           ),

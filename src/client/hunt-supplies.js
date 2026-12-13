@@ -12,6 +12,7 @@ import { dishSprite, potionSprite } from './art.js';
 import { h, icon } from './dom.js';
 import { formatMinutes } from './format.js';
 import { t } from './i18n.js';
+import { simpleMode } from './power.js';
 import { askMealSwap } from './meal.js';
 import { keepChoice, keptChoice } from './state.js';
 
@@ -198,9 +199,10 @@ function mealPicker(character) {
       h('p', { class: 'duration-title', text: t('Posiłek') }),
       h('div', { class: 'potion-kind-box' }, toggle, options),
       portionsRow,
+      // The simplified mode's rule in one line (#299).
       h('p', {
         class: 'muted',
-        text: t('Zjedzona potrawa działa przez 4 godziny wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie się sumują, a każda porcja przywraca pełny czas. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.', {
+        text: simpleMode() ? t('Potrawa działa przez 4 godziny wypraw. Inna potrawa zastępuje poprzednią.') : t('Zjedzona potrawa działa przez 4 godziny wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie się sumują, a każda porcja przywraca pełny czas. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.', {
           most: atOnce,
         }),
       }),
@@ -396,9 +398,10 @@ function potionPicker(character, carried, use, onChange) {
     heal && h('div', { class: 'potion-pick' }, h('span', { class: 'potion-pick-name', text: t('Lecz poniżej') }), mark.less, markValue, mark.more),
     groups.filter((group) => group !== heal).map((group) => group.element),
     rows.map((row) => row.element),
+    // The simplified mode's rule in one line (#299).
     h('p', {
       class: 'muted',
-      text: t(
+      text: simpleMode() ? t('Postać pije mikstury sama, gdy trzeba: każdego rodzaju najwyżej jedną na walkę. Niewypite wrócą do plecaka.') : t(
         'Każdego rodzaju najwyżej jedna na walkę, a Napar z kwiatu paproci jeden na wyprawę. Postać pije sama: mikstury leczenia poniżej progu, many, gdy zabraknie jej na umiejętność, Odtrutkę, gdy ją zatrują, {burn}a Napar, gdy padnie. Niewypite wrócą do plecaka.',
         { burn: burnCure ? t('Wywar od oparzeń, gdy ją poparzy, ') : '' },
       ),

@@ -119,9 +119,13 @@ function statsCard(companion) {
 }
 
 // The skills it fights with at its class level, as the Umiejętności show
-// one (its level of the top, what it does and its cost), and its traits,
-// its form's last.
+// one (its level of the top, what it does and its cost; in the simplified
+// mode what it does in short, the rest under "Szczegóły", #299), and its
+// traits, its form's last (in the simplified mode in short too, its full
+// text under "Szczegóły").
 function skillsCard(companion) {
+  const traitItem = (trait, text = trait.text) => h('li', {}, h('strong', { text: trait.name }), trait.form && h('span', { class: 'muted', text: ` (${t('cecha formy')})` }), `: ${text}`);
+  const shortTraits = simpleMode() && companion.traits.some((trait) => trait.brief);
   return h(
     'section',
     { class: 'card companion-skills', 'aria-labelledby': 'companion-skills-title', 'data-guide': 'companion-skills' },
@@ -139,8 +143,12 @@ function skillsCard(companion) {
             h('strong', { text: skill.name }),
             h('span', { class: 'companion-skill-level', text: skill.level > 0 ? t('poz. {level} z {max}', { level: skill.level, max: skill.maxLevel }) : t('jeszcze nie umie') }),
           ),
-          h('p', { class: 'companion-skill-effect', text: skill.effect }),
-          skill.cost && h('p', { class: 'muted small', text: skill.cost }),
+          ...(simpleMode() && skill.brief
+            ? [
+                h('p', { class: 'companion-skill-effect', text: skill.brief }),
+                detailsFold(t('Szczegóły: wszystkie liczby'), [h('p', { class: 'companion-skill-effect', text: skill.effect }), skill.cost && h('p', { class: 'muted small', text: skill.cost })]),
+              ]
+            : [h('p', { class: 'companion-skill-effect', text: skill.effect }), skill.cost && h('p', { class: 'muted small', text: skill.cost })]),
         ),
       ),
     ),
@@ -148,8 +156,17 @@ function skillsCard(companion) {
     h(
       'ul',
       { class: 'settlement-companion-list' },
-      companion.traits.map((trait) => h('li', {}, h('strong', { text: trait.name }), trait.form && h('span', { class: 'muted', text: ` (${t('cecha formy')})` }), `: ${trait.text}`)),
+      companion.traits.map((trait) => traitItem(trait, (shortTraits && trait.brief) || trait.text)),
     ),
+    shortTraits &&
+      detailsFold(
+        t('Szczegóły: wszystkie liczby'),
+        h(
+          'ul',
+          { class: 'settlement-companion-list' },
+          companion.traits.filter((trait) => trait.brief).map((trait) => traitItem(trait)),
+        ),
+      ),
   );
 }
 

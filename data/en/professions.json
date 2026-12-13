@@ -4,6 +4,7 @@
   "avatar": {
     "name": "System Avatar",
     "description": "A reflection of the character that the System will weave in their likeness. It works at the professions alongside them, even while the character is on an exploration or working too. It knows their herbs, recipes and patterns and works just as efficiently. From its work the character gets all the profession progress and a quarter of the character experience the same work would give them.",
+    "brief": "Works at the professions alongside your character, even while it is on an exploration. It gives all the profession progress, but only a quarter of the Character XP.",
     "texts": {
       "bought": [
         "The System has woven the Avatar. It waits for work in the Professions."
@@ -33,6 +34,7 @@
     "second": {
       "name": "Second System Avatar",
       "description": "A second reflection of the character that the System will weave in their likeness. It works at the Professions at the same time as the first Avatar, just as efficiently and for the same: all the profession progress and a quarter of the character experience.",
+      "brief": "Works at the professions alongside your character and the first Avatar, just as it does.",
       "texts": {
         "bought": [
           "The System has woven the second Avatar. It waits for work in the Professions."

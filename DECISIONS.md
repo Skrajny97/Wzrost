@@ -3384,6 +3384,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Tryb uproszczony: krótkie opisy form, umiejętności i mieszkańców (#299, 13.12.2026, od 0.7.39)
+
+Autor (12.12.2026): „uprościć … Umiejętności … sprowadzić to do krótkich ogólnych informacji i krótkiego info że coś jest lepsze coś gorsze”. Makiety 1739–1750: 1739–1742 i 1744–1750 przyjęte, w 1743 wariant C: punkty umiejętności gracz dalej rozdaje sam.
+
+1. **Karta formy klasy (ewolucji).** W trybie uproszczonym: ▲ w czym forma jest najlepsza (`strong`), ▼ w czym słabsza (`weak`), cecha jednym zdaniem (`trait.brief`) i każda z dwóch umiejętności jednym zdaniem (`brief`). Przyrost atrybutów, pełna cecha i liczby umiejętności są pod „Szczegóły: wszystkie liczby”.
+2. **Karta umiejętności.** Jedno zdanie, co umiejętność robi; przy umiejętnościach ścieżek także ▲ i ▼. Opis, liczby i koszt są pod „Szczegóły: wszystkie liczby”.
+3. **Mieszkańcy Osady, Awatar Systemu i gwiazdki u Zaklinaczki.** Jedno krótkie zdanie, a pełny tekst pod „Pełny opis”.
+4. **Budynki obozu, Kuźnia, Kultywacja i zasady wyprawy.** W trybie uproszczonym krótsze opisy; w zwykłym trybie bez zmian.
+5. **Brakujący szczegół: krótkie opisy wszystkich form.** Makiety pokazały 3 formy i 21 umiejętności; teraz krótkie teksty mają wszystkie 75 form i 150 umiejętności form, po polsku i po angielsku. Są bez liczb i procentów, prostymi słowami i zgodne z zasadami umiejętności i cechy; dokładne liczby są zawsze pod „Szczegóły”. Gdy cecha albo umiejętność kolejnej formy to ta sama zasada z większymi liczbami, krótki opis powtarza poprzedni ze słowem „jeszcze”, „dużo” albo „potężny”, żeby było widać wzrost (np. Szał → Szał bez granic). Długie cechy mają w krótkim opisie to, co najważniejsze, a resztę pod „Szczegóły”. Pilnuje tego `test/simple-texts.test.js`.
+6. **Brakujący szczegół: Wszebor.** Po materiałach uniwersalnych (0.7.36) jego krótki opis to „Skupuje i sprzedaje materiały.”.
+
 ## Stół rozbiórki: na start 1 sztuka i suwak (#311, 13.12.2026, od 0.7.38)
 
 Autor: „Niech w Stole rozbiórki domyślnie wybiera 1 sztukę materiału, a nie maksymalna ilość, do tego trzeba zrobić tam suwaki obok samych plusów i minusów”.

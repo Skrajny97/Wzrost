@@ -784,7 +784,7 @@ function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 
         const trait = traits.find((one) => one.id === id);
         return { name: trait.names[female ? 0 : 1], text: trait.text };
       }),
-      ...(form ? [{ name: form.trait.name, text: form.trait.text, form: true }] : []),
+      ...(form ? [{ name: form.trait.name, text: form.trait.text, brief: form.trait.brief ?? null, form: true }] : []),
     ],
     skills: companionSkills(at, content()).map((id) => skillView(content().skillsById[id], companionSkillLevel(id, at.classLevel, content()), content(), values.mana)),
     gear: at.gear.map((item) => itemName(item, content())),

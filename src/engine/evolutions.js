@@ -249,13 +249,17 @@ export function evolutionView(evolution, content, character = null) {
     name: evolutionName(evolution, appearance),
     stage: evolution.stage ?? 1,
     description: evolution.description ?? null,
+    // The simplified mode's short card (#299): the form's strong and weak
+    // side and, below, its trait and skills in one sentence each.
+    strong: evolution.strong ?? null,
+    weak: evolution.weak ?? null,
     // The level the skills' numbers are told at.
     skillLevel: top,
     path: evolution.path ?? null,
     pathName: evolution.path ? (content.skillsById[evolution.path]?.name ?? null) : null,
     fromName: from ? evolutionName(from, appearance) : null,
     growth: Object.entries(evolution.growth).map(([stat, value]) => ({ stat, name: content.statsById[stat].name, value })),
-    trait: { name: evolution.trait.name, text: evolution.trait.text },
+    trait: { name: evolution.trait.name, text: evolution.trait.text, brief: evolution.trait.brief ?? null },
     skills: evolution.skills.map((/** @type {string} */ id) => {
       const skill = content.skillsById[id];
       return {
@@ -264,6 +268,7 @@ export function evolutionView(evolution, content, character = null) {
         style: skill.style,
         from: skill.from ? (content.skillsById[skill.from]?.name ?? null) : null,
         description: skill.description,
+        brief: skill.brief ?? null,
         effect: skillText(skill.effect, skill, skillParams(skill, top, content), content),
       };
     }),

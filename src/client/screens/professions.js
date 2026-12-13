@@ -41,7 +41,7 @@ import { characterLook, portraitLayers } from '../cosmetics.js';
 import { SLOT_ICONS } from '../icons.js';
 import { itemTip } from '../item-tip.js';
 import { classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
-import { powerBox, powerChange, simpleMode } from '../power.js';
+import { detailsFold, powerBox, powerChange, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 
 const HOME = '#/profesje';
@@ -509,7 +509,11 @@ export function mountProfessions(container, { params, navigate }) {
     if (!avatar.owned) {
       const short = avatar.price - character.gold;
       card.append(
-        h('p', { class: 'region-description', text: avatar.description }),
+        // In the simplified mode what the Awatar does, in one line, and the
+        // description under "Pełny opis" (#299).
+        ...(simpleMode() && avatar.brief
+          ? [h('p', { class: 'region-description', text: avatar.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'region-description', text: avatar.description }))]
+          : [h('p', { class: 'region-description', text: avatar.description })]),
         h('p', { class: 'avatar-price' }, goldArt(20), ` ${t('{gold} złota, jednorazowo i na zawsze', { gold: formatNumber(avatar.price) })}`),
         ...(short > 0 ? [h('p', { class: 'muted', text: t('Brakuje jeszcze {gold} złota.', { gold: formatNumber(short) }) })] : []),
         h('button', {

@@ -45,6 +45,7 @@
       "name": "Bogumił",
       "title": "headman",
       "story": "He has run the Crossroads for thirty winters. He remembers every debt and every favour, and he hangs the orders on the board in front of his hut.",
+      "brief": "Hands out orders from the board in front of his hut.",
       "greetings": [
         "A new face. There's always some work on the board. We pay fairly here.",
         "People were asking if you'd come again. I have orders for you.",
@@ -57,6 +58,7 @@
       "name": "Wiedana",
       "title": "enchantress",
       "story": "She came from the north with a single bundle and a book of runes. She says little, but in her case speech truly is silver and silence golden. For she listens to items, and she can enchant them.",
+      "brief": "Enchants items: rerolls affixes, adds elements and stars.",
       "greetings": [
         "Don't touch the crystals. What do you want?",
         "Ah, it's you. Show me what you've brought from the forest.",
@@ -69,6 +71,7 @@
       "name": "Sambor",
       "title": "hermit",
       "story": "He lives at the edge of the forest, far from the square. He once went on explorations; now he helps others start their path anew.",
+      "brief": "Helps you start over: resets spent points and changes your evolution.",
       "greetings": [
         "Any path can be started anew. The only question is what it's worth to you.",
         "Here again. Is something chafing in who you're becoming?",
@@ -81,6 +84,7 @@
       "name": "Mirosław",
       "title": "stablemaster",
       "story": "He grew up in a stable by the road and to this day sleeps closer to horses than to people. His mounts know the forest paths, so whoever rides them comes back from the wilds sooner.",
+      "brief": "Sells mounts that make explorations shorter.",
       "greetings": [
         "Don't come at a horse from behind, it'll kick. Looking for a mount?",
         "Oh, you again. The horses know you by your step now.",
@@ -93,6 +97,7 @@
       "name": "Zbylut",
       "title": "innkeeper",
       "story": "He knows every rumour from the road and everyone looking for work. At his place you will find your future companions.",
+      "brief": "This is where you hire companions.",
       "greetings": [
         "Sit wherever there's room. A tankard of ale, and a rumour from the road with it, if anyone's curious.",
         "Oh, you again. Folk off the road left some interesting news here today.",
@@ -105,6 +110,7 @@
       "name": "Jagna",
       "title": "herbalist",
       "story": "She gathers herbs from dawn and dries them under the thatch. She pays well for good herbs, and shares rare recipes with those she trusts.",
+      "brief": "Buys herbs and shares rare recipes with those she trusts.",
       "greetings": [
         "Bringing herbs? Show me what's in your basket. For good ones I pay more than the scrap dealer.",
         "Oh, you again. I'm running out of chamomile, and there are never enough potions.",
@@ -117,6 +123,7 @@
       "name": "Wszebor",
       "title": "tanner",
       "story": "He spent half his life tracking game in the wilds, and now he tans hides for the hunters of the Crossroads. He buys up everything the creatures leave behind: hides, scales, feathers and fangs, and he sells from his own stores to anyone short of materials for an order.",
+      "brief": "Buys and sells materials.",
       "greetings": [
         "Don't hold your nose, you get used to the smell. Got anything from the creatures? For proper goods I pay more than the scrap dealer.",
         "Oh, you again. Wolf pelts sell like hot cakes, so bring as many as you can.",
@@ -129,6 +136,7 @@
       "name": "Gościwit",
       "title": "merchant",
       "story": "He came with a caravan from beyond the great river and stayed, because all roads meet at the Crossroads. His stall has a bit of everything, and he speaks of each thing as if it were treasure.",
+      "brief": "Sells all sorts of goods from his stall.",
       "greetings": [
         "Look, choose, but don't touch. And mind you make up your mind quickly. Today's goods may be gone tomorrow.",
         "Ah, a familiar face! I've got something you'll like. Or not, but it's worth a look.",
@@ -141,6 +149,7 @@
       "name": "Żelisław",
       "title": "smith",
       "story": "He forges from dawn to dusk and rarely puts down his hammer. He sells Ward Scrolls and Steady Scrolls for the Anvil and reforges items one rarity higher: the better he knows someone, the rarer the items he forges for them. He belongs to the Brotherhood of Smiths, so anyone in good standing with the Brotherhood pays him less.",
+      "brief": "Sells scrolls for the Anvil and reforges items to a higher rarity.",
       "greetings": [
         "What are you after? Speak quickly, the iron's cooling.",
         "Ah, a familiar face. My scrolls are fresh and the hearth is hot.",
@@ -153,6 +162,7 @@
       "name": "Szczęsny",
       "title": "host of the Games Parlour",
       "story": "They say that in his youth he won a whole tavern at dice, and lost it at cards a week later. Today he runs the Games Parlour at the Crossroads: he sells Lottery tickets and spins the Wheel of Fortune for anyone who dares.",
+      "brief": "Runs the Lottery and the Wheel of Fortune, and sells card packs.",
       "greetings": [
         "Come in, don't be shy, luck doesn't bite. A Lottery ticket or a spin of the Wheel?",
         "Oh, you again. The Wheel spins light today, I can feel it in my bones.",
