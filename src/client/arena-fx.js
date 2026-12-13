@@ -2138,7 +2138,7 @@ export function createFx(kit) {
     await later(260);
   }
 
-  // The Gromowładny's Kula piorunów strikes: the great ball of lightning
+  // The Gromowładny's Serce burzy strikes: the great ball of lightning
   // high over the middle of the battlefield (where skill-fx.js globeAt()
   // hangs it) flares and a thick, forked bolt strikes from it down at the
   // target.
