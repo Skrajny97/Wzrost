@@ -21483,15 +21483,10 @@ button.tcard-slot {
   border-top: 1px solid var(--system-line);
 }
 
-/* The seventh tab, Skórki, for a class with an outfit: across the row under
-   the six. */
-.shop-tabs > :nth-child(7) {
-  grid-column: 1 / -1;
-}
-
-/* With the Rozszerzenia (1635), eight tabs in three rows: Skórki and
-   Rozszerzenia the halves of the third; without Skórki, Rozszerzenia across
-   it, as the seventh above. */
+/* With the Rozszerzenia (1635) and the Obóz (#292), nine tabs in three
+   rows: Skórki, Obóz and Rozszerzenia the thirds of the third, as the rows
+   above; without Skórki, Obóz and Rozszerzenia its halves; a tab alone in
+   it, across it. */
 .shop-tabs {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
@@ -21500,8 +21495,12 @@ button.tcard-slot {
   grid-column: span 2;
 }
 
-.shop-tabs > :nth-child(7):not(:last-child),
-.shop-tabs > :nth-child(8) {
+.shop-tabs > :nth-child(7):last-child {
+  grid-column: 1 / -1;
+}
+
+.shop-tabs > :nth-child(7):nth-last-child(2),
+.shop-tabs > :nth-child(8):last-child {
   grid-column: span 3;
 }
 

@@ -2,7 +2,9 @@
 // ramki, tła i tygrys szablozębny"), from the stall in the top bar: frames,
 // backgrounds, auras, trails, the mount's look and pets (chowańce) for
 // Punkty Systemu, in six tabs, and a seventh, Skórki, for a class with an
-// outfit (763 A) or a character after its first evolution, under them, and
+// outfit (763 A) or a character after its first evolution, under them, an
+// eighth, Obóz (#292): the looks of the whole camp with the camp's own, the
+// same cards as in the camp's „Ozdoby Obozu” (camp-decorations.js), and
 // the last, Rozszerzenia (1633 A, 1634 A, 1635): more places in the bag and
 // in the Skrzynia Konta and a longer build queue in the Obóz, each bought
 // once. Each cosmetic shows itself on the
@@ -23,6 +25,7 @@
 // worn while no other is; and the outfits bought for Punkty Systemu.
 
 import { formShown, mountArt, walkerSheet } from '../art.js';
+import { campStylesList } from '../camp-decorations.js';
 import { characterLook, portraitBox } from '../cosmetics.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber } from '../format.js';
@@ -44,6 +47,7 @@ const TABS = [
   { id: 'wierzchowiec', kind: 'mountSkin', name: 'Wierzchowiec' },
   { id: 'chowance', kind: 'pet', name: 'Chowańce' },
   { id: 'skorki', kind: 'outfit', name: 'Skórki' },
+  { id: 'oboz', kind: 'campStyle', name: 'Obóz' },
   { id: 'rozszerzenia', kind: 'space', name: 'Rozszerzenia' },
 ];
 // The Skórki's two sides, their names and, for a side with nothing for the
@@ -123,7 +127,9 @@ export function mountShop(container, { params }) {
       h('div', { class: 'segmented shop-tabs', role: 'group', 'aria-label': t('Działy Sklepu Systemu') }, tabs.map(tabButton)),
       tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),
       skins && h('div', { class: 'segmented shop-sides', role: 'group', 'aria-label': t('Skórki darmowe i płatne') }, SIDES.map((each) => sideButton(each, open[each.id]))),
-      (!skins || side) &&
+      tab.kind === 'campStyle' && campStylesList(character),
+      tab.kind !== 'campStyle' &&
+        (!skins || side) &&
         h(
           'ul',
           { class: 'shop-items' },

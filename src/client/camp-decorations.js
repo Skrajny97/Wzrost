@@ -199,6 +199,14 @@ async function buyDecoration(button, decoration, words) {
   });
 }
 
+// The same cards in the Sklep Systemu's tab Obóz (screens/shop.js; the
+// author, 13.12.2026: „oczywiście nowy wyglad obozu do kupienia w Sklepie
+// Systemu?”), bought and switched on there as here.
+export function campStylesList(character) {
+  const words = state.content?.winter?.texts;
+  return words ? stylesPart(character, words) : null;
+}
+
 // The looks of the whole camp: its own first, then those of the Sklep
 // Systemu, each with a picture of the camp in it.
 function stylesPart(character, words) {
