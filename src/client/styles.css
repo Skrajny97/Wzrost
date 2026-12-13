@@ -35617,6 +35617,61 @@ button.core-socket:focus-visible {
   margin: 0;
 }
 
+/* "Wejdź" with the chance to win the next floor beside it (towerChance),
+   coloured by how good it is; "Z przymierzem" or "Z towarzyszami" over
+   them where the character may choose (#325). */
+.tower-board-try {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.tower-board-try > .button {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tower-board-try p.tower-chance {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 45%;
+  margin: 0;
+  padding: 2px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.6);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.tower-chance-label {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tower-chance strong {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.tower-chance--good strong {
+  color: var(--leaf);
+}
+
+.tower-chance--even strong {
+  color: var(--gold);
+}
+
+.tower-chance--slim strong {
+  color: var(--danger);
+}
+
+.tower-way {
+  margin-top: 0;
+}
+
 .tower-board-done {
   margin-top: 12px;
 }

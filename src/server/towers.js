@@ -41,6 +41,7 @@ import {
   makeArtifact,
   partyFits,
   sellPrice,
+  towerChance,
   towerChestFloor,
   towerFight,
   towerFloor,
@@ -69,7 +70,7 @@ import {
   trophiesFor,
 } from './characters.js';
 import { content } from './content.js';
-import { toHex } from './encoding.js';
+import { sha256Hex, toHex } from './encoding.js';
 import { trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -126,14 +127,17 @@ function recordOf(row) {
 // `missing` why the tower is shut: its floor not open yet (`shut`, 1396 A),
 // or too few beside the character. No class level holds the climb back
 // since the rework (1398 A; from 0.5.97 a floor waited until the class
-// level reached its level).
-async function climbersFor(db, player, tower, now) {
+// level reached its level). `way` 'companions' leaves the Drużyna out: the
+// character climbs with its companions alone, though it is in a Przymierze
+// (#325, the author, 13.12.2026: „Wieża Przymierzy powinna pozwalać wybierać
+// czy chcemy próbować ją podejmować z towarzyszami czy z przymierzem”).
+async function climbersFor(db, player, tower, now, way = 'party') {
   const row = player.row;
   const top = towerTop(recordOf(row).best[tower.id]);
   const shut = top > towerOpenFloors(now, content()) ? t('Piętro {floor} jeszcze się nie otworzyło. Nowe piętra dochodzą z początkiem każdego miesiąca.', { floor: top }) : null;
   const [least, most] = tower.size;
   if (most === 1) return { partners: [], companions: [], top, shut, missing: shut };
-  const party = tower.members[1] > 1 ? await partyOf(db, row.id) : null;
+  const party = way === 'party' && tower.members[1] > 1 ? await partyOf(db, row.id) : null;
   const others = party
     ? (await Promise.all(party.memberIds.filter((id) => id !== row.id).map((id) => loadCharacter(db, id)))).filter((other) => other && partyFits(row.class_level, other.row.class_level, content()))
     : [];
@@ -202,6 +206,15 @@ async function towersView(db, player, now) {
   const record = recordOf(row);
   const { towers, chestEvery, loot, floors } = rules();
   const climbs = await Promise.all(towers.map((tower) => climbersFor(db, player, tower, now)));
+  // With players of the Przymierze beside it, the climb with its companions
+  // alone too, for the choice before „Wejdź” (#325), where it has any.
+  const alone = await Promise.all(
+    towers.map(async (tower, index) => {
+      if (!tower.companions || climbs[index].partners.length === 0) return null;
+      const climbers = await climbersFor(db, player, tower, now, 'companions');
+      return climbers.companions.length > 0 ? climbers : null;
+    }),
+  );
   const top = Math.max(1, ...climbs.map((climbers) => climbers.top));
   return {
     loot: {
@@ -240,6 +253,9 @@ async function towersView(db, player, now) {
         partners: climbers.partners.map((partner) => ({ name: partner.name, level: partner.level })),
         companions: climbers.companions.map((companion) => companion.name),
         missing: climbers.missing,
+        // The climb with the companions alone, when the player may choose it
+        // instead of the one with the Przymierze (#325), else null.
+        alone: alone[index] && { companions: alone[index].companions.map((companion) => companion.name), missing: alone[index].missing },
       };
     }),
   };
@@ -249,6 +265,69 @@ export async function getTowers(context) {
   const { player } = await requirePlayer(context);
   requireUnlocked(player.row);
   return json({ towers: await towersView(context.env.DB, player, context.now) });
+}
+
+// The way of an entry: with the Przymierze ('party', as before #325) or
+// with the companions alone ('companions').
+function wayOf(way) {
+  if (way === undefined || way === null) return 'party';
+  if (way !== 'party' && way !== 'companions') throw new ApiError(400, 'invalid_way', t('Wybierz: z przymierzem albo z towarzyszami.'));
+  return way;
+}
+
+// The fight of an entry on floor `floor` with `climbers` (climbersFor), as
+// towerFight takes it, without its seed: the character as it is, the Sala
+// trofeów's bonuses for the floor's creatures and the week of the entry.
+function entryOf(player, floor, climbers, now) {
+  const { row } = player;
+  // The Sala trofeów's bonuses for the floor's creatures (up to #295 with
+  // the Encyklopedia's trophies).
+  const fought = towerFloor(floor, content()).encounter.members.map((member) => member.monsterId);
+  return {
+    character: engineCharacter(row),
+    equipped: equippedItems(player),
+    name: row.name,
+    floor,
+    partners: climbers.partners,
+    companions: climbers.companions,
+    trophies: trophiesFor(player, now, fought),
+    // The week of the year of the entry (weeks.js).
+    week: weekFor(row, now),
+  };
+}
+
+// The chances of towerChance while the climbers stay as they are: the
+// Worker keeps them in memory, by a digest of the whole fight (as hunts.js
+// keeps its threat samples).
+const chanceCache = new Map();
+const CHANCE_CACHE_SIZE = 200;
+
+// GET /api/towers/chance?tower=&way=: the chance to win the next floor of
+// the tower with those who would go in now, as enterTower would fight it
+// (towerChance: { won, fights }), or null while the tower is shut or there
+// are too few to go in. A request of its own, after the board, as the
+// sample fights take a moment (a player's idea from Discord, the author,
+// 13.12.2026: „liczenie prawdopodobieństwa pokonania danego poziomu”).
+export async function getTowerChance(context) {
+  const { player } = await requirePlayer(context);
+  requireUnlocked(player.row);
+  const now = context.now;
+  const query = new URL(context.request.url).searchParams;
+  const tower = rules().towers.find((one) => one.id === query.get('tower'));
+  if (!tower) throw new ApiError(400, 'invalid_tower', 'Wybierz wieżę.');
+  const way = wayOf(query.get('way'));
+  const climbers = await climbersFor(context.env.DB, player, tower, now, way);
+  const floor = climbers.top;
+  if (climbers.missing) return json({ tower: tower.id, way, floor, chance: null });
+  const entry = entryOf(player, floor, climbers, now);
+  const key = await sha256Hex(JSON.stringify(entry));
+  let chance = chanceCache.get(key);
+  if (!chance) {
+    chance = towerChance(entry, content());
+    if (chanceCache.size >= CHANCE_CACHE_SIZE) chanceCache.delete(chanceCache.keys().next().value);
+    chanceCache.set(key, chance);
+  }
+  return json({ tower: tower.id, way, floor, chance });
 }
 
 // The most floors one asking for them gets (getTowerFloors).
@@ -272,7 +351,9 @@ export async function getTowerFloors(context) {
   return json({ floors: Array.from({ length: to - from + 1 }, (_, index) => floorView(from + index, player.row.class_level)), open: openView(now) });
 }
 
-// { tower, floor? }: an entry, on the first floor not won yet. The report
+// { tower, floor?, way? }: an entry, on the first floor not won yet, in the
+// Wieża Przymierzy with the Przymierze (`way` 'party', as before) or with
+// the companions alone ('companions', #325). The report
 // comes at once; the character's gains, the chest's item (worn at once in
 // an empty slot, else in the bag, where the scrapper buys the weakest items
 // that do not fit, as after an exploration), the Bestiariusz and the quests
@@ -287,8 +368,9 @@ export async function enterTower(context) {
   const body = await readJson(context.request);
   const tower = rules().towers.find((one) => one.id === body.tower);
   if (!tower) throw new ApiError(400, 'invalid_tower', 'Wybierz wieżę.');
+  const way = wayOf(body.way);
   const record = recordOf(row);
-  const climbers = await climbersFor(db, player, tower, now);
+  const climbers = await climbersFor(db, player, tower, now, way);
   if (climbers.shut) throw new ApiError(409, 'not_open', climbers.shut);
   if (climbers.missing) throw new ApiError(409, 'no_party', climbers.missing);
   // Always the first floor not won yet, never one lower or higher (the
@@ -297,20 +379,15 @@ export async function enterTower(context) {
   const floor = climbers.top;
   if (body.floor !== undefined && body.floor !== floor) throw new ApiError(400, 'invalid_floor', `Wejść można tylko na piętro ${floor}.`);
 
-  const character = engineCharacter(row);
-  const equipped = equippedItems(player);
+  const entry = entryOf(player, floor, climbers, now);
+  const { character, equipped } = entry;
   const taken = record.chests[tower.id] ?? [];
   const chest = towerChestFloor(floor, content()) && !taken.includes(floor);
   // A champion's trophy only at the first win of its floor in this tower.
   const beaten = record.champions[tower.id] ?? [];
   const championTrophy = !beaten.includes(floor);
-  // The Sala trofeów's bonuses for the floor's creatures (up to #295 with
-  // the Encyklopedia's trophies).
-  const fought = towerFloor(floor, content()).encounter.members.map((member) => member.monsterId);
-  const trophies = trophiesFor(player, now, fought);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  // The week of the year of the entry (weeks.js).
-  const hunt = towerFight({ character, equipped, name: row.name, floor, seed, partners: climbers.partners, companions: climbers.companions, trophies, chest, championTrophy, week: weekFor(row, now) }, content());
+  const hunt = towerFight({ ...entry, seed, chest, championTrophy }, content());
   const won = hunt.tower.won;
   const applied = applyHunt(character, hunt, content());
   // The first win of a champion's floor brings an Artefakt for the Rdzeń
@@ -356,6 +433,9 @@ export async function enterTower(context) {
       sureItems: hunt.tower.sureItems,
       partners: climbers.partners.map((partner) => partner.name),
       companions: climbers.companions.map((companion) => companion.name),
+      // With the companions alone by the player's choice: so „Następny
+      // poziom” on the report goes on that way (#325).
+      ...(way === 'companions' && tower.companions && { way }),
       ...(artifact && { artifact: artifactView(artifact, content()) }),
     },
   };

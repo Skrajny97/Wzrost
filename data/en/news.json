@@ -2264,6 +2264,10 @@
     "0.7.48": {
       "title": "Version 0.7.48",
       "body": "- The System Labyrinth has its own music. It plays on the Labyrinth tab in the Trial Hall and on the Labyrinth's board."
+    },
+    "0.7.49": {
+      "title": "Version 0.7.49",
+      "body": "- Pact Tower: when you are in a pact and have companions, you choose “With the pact” or “With companions” above the “Enter floor” button. You no longer have to leave the pact to climb with your companions alone. “Next floor” in the report goes in the same way as the entry before it.\n- Towers: next to the “Enter floor” button you can see your chance to win your floor, for example “about 35%” or “below 1%”. The game works it out from trial fights with those who would go in with you, as it does for the risk of explorations."
     }
   }
 }

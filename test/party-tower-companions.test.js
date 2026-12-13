@@ -110,4 +110,44 @@ describe('the Wieża Drużyn with companions through the API', () => {
     const players = await partyTower('samotna');
     assert.deepEqual([players.partners.map((partner) => partner.name), players.companions, players.missing], [['Druh'], [], null]);
   });
+
+  // #325, the author, 13.12.2026: „Wieża Przymierzy powinna pozwalać
+  // wybierać czy chcemy próbować ją podejmować z towarzyszami czy z
+  // przymierzem, a nie ze trzeba wychodzic z przymierza zeby z towarzyszami
+  // próbować”.
+  test('in a Przymierze the character may go in with its companions alone, and the report keeps that way', async () => {
+    await hire('Samotna', companion('c1', 'Bratomir'), companion('c2', 'Dobrosław'));
+    // Without a Przymierze there is nothing to choose.
+    assert.equal((await partyTower('samotna')).alone, null);
+    await player('druh', 'Druh');
+    const { data } = await as('samotna', 'POST', '/api/party/invite', { name: 'Druh' });
+    await as('druh', 'POST', '/api/party/accept', { partyId: data.party.id });
+    const tower = await partyTower('samotna');
+    assert.deepEqual(tower.alone, { companions: ['Bratomir', 'Dobrosław'], missing: null });
+    // The Wieża Solo has no choice.
+    const solo = (await as('samotna', 'GET', '/api/towers')).data.towers.towers.find((one) => one.id === 'solo');
+    assert.equal(solo.alone, null);
+
+    const alone = await as('samotna', 'POST', '/api/towers/enter', { tower: 'party', floor: 1, way: 'companions' });
+    assert.equal(alone.status, 200, JSON.stringify(alone.data).slice(0, 300));
+    const { report } = alone.data;
+    assert.deepEqual([report.tower.partners, report.tower.companions, report.tower.way], [[], ['Bratomir', 'Dobrosław'], 'companions']);
+    assert.ok(!report.fights[0].allies.some((unit) => unit.name === 'Druh'));
+    // With the Przymierze, as before, and without a way: the same.
+    const floor = (await partyTower('samotna')).top;
+    const together = await as('samotna', 'POST', '/api/towers/enter', { tower: 'party', floor, way: 'party' });
+    assert.equal(together.status, 200, JSON.stringify(together.data).slice(0, 300));
+    assert.deepEqual([together.data.report.tower.partners, together.data.report.tower.companions, together.data.report.tower.way], [['Druh'], ['Bratomir'], undefined]);
+
+    const wrong = await as('samotna', 'POST', '/api/towers/enter', { tower: 'party', way: 'alone' });
+    assert.equal(wrong.status, 400);
+    assert.equal(wrong.data.error.code, 'invalid_way');
+
+    // Nobody hired: the Przymierze alone, with no choice.
+    await hire('Samotna');
+    assert.equal((await partyTower('samotna')).alone, null);
+    const shut = await as('samotna', 'POST', '/api/towers/enter', { tower: 'party', way: 'companions' });
+    assert.equal(shut.status, 409);
+    assert.equal(shut.data.error.code, 'no_party');
+  });
 });
