@@ -546,8 +546,9 @@ export function mountChest(container, onBack) {
   // together; `row` draws a good's row. The materials' groups by rarity
   // (9.12.2026) went with #295: one material in each rarity is one row
   // each. The chest lists them kind by kind already (CHEST_GOODS in the
-  // engine).
-  function goodGroups(goods, row) {
+  // engine). With `take`, while there are two kinds or more, "Wyjmij
+  // wszystko" under each heading (groupTake).
+  function goodGroups(goods, row, take = false) {
     const groups = [];
     for (const good of goods) {
       const kind = isCard(good) ? 'card' : good.kind;
@@ -559,10 +560,30 @@ export function mountChest(container, onBack) {
         `chest-in-${group.kind}`,
         goodsTitle(group.kind),
         group.goods.length,
+        take && groups.length > 1 && groupTake(group),
         goodList(group.goods, row),
       ),
     );
   }
+
+  // "Wyjmij wszystko" under a kind's heading (a player through the author,
+  // 13.12.2026: „W skrzyni konta pod każdą kategorią materiały itd powinna
+  // być opcja wyjmij wszystko aby móc zabrać wszystko z konkretnej
+  // kategorii”): the kind's goods whole, in one request, as those marked.
+  // With one kind only, the tab's "Wyjmij wszystko" over it does the same.
+  const groupTake = (group) =>
+    h(
+      'div',
+      { class: 'bag-actions chest-group-take' },
+      h('button', {
+        type: 'button',
+        class: 'button button--system button--small',
+        'data-chest-group': group.kind,
+        'aria-label': t('Wyjmij wszystko: {group}', { group: goodsTitle(group.kind) }),
+        text: t('Wyjmij wszystko'),
+        onClick: (event) => takeMany(event.currentTarget, { goods: group.goods.map(goodKey) }),
+      }),
+    );
 
   const goodList = (goods, row) => h('ul', { class: 'chest-list' }, goods.map(row));
 
@@ -601,6 +622,7 @@ export function mountChest(container, onBack) {
                   : isCard(good)
                     ? goodRow(good, goodNote(good), h('button', { type: 'button', class: 'button button--system button--small', text: words().take, onClick: () => cardSheet(good, false) }))
                     : goodRow(good, goodNote(good), h('button', { type: 'button', class: 'button button--system button--small', text: t('Wyjmij'), onClick: () => amountSheet(good, false) })),
+                !picking,
               ),
             ],
       ),

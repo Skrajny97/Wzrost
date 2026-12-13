@@ -50,8 +50,8 @@ export const materialTitle = (material) => material.label.charAt(0).toUpperCase(
 // row of "−", a slider and "+" (the author, 13.12.2026: "trzeba zrobić tam
 // suwaki obok samych plusów i minusów"), the slider as the Skrzynia
 // Konta's (chest.js). Each control asks `pick` for a count; `show` puts
-// the one chosen on them.
-function piecesPicker(most, label, pick) {
+// the one chosen on them. Also the parts' exchange's (professions.js).
+export function piecesPicker(most, label, pick) {
   let shown = 1;
   const value = h('output', { class: 'fire-trade-amount', 'aria-live': 'off' });
   const slider = h('input', {

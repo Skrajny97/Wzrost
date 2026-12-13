@@ -3384,6 +3384,24 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Skrzynia konta: „Wyjmij wszystko” w każdej kategorii (#314, 13.12.2026, od 0.7.42)
+
+Pomysł gracza, przekazany przez autora: „W skrzyni konta pod każdą kategorią materiały itd powinna być opcja wyjmij wszystko aby móc zabrać wszystko z konkretnej kategorii.”
+
+1. **Przycisk.** W zakładce „Towary”, pod nagłówkiem każdej kategorii tego, co leży w skrzyni (Zasoby obozu, Mikstury, Zioła, Materiały, Części, Minerały, Zwoje, Spiżarnia, Karty), z prawej stoi mały „Wyjmij wszystko”. Wyjmuje towary tej kategorii w całości, ze wszystkimi sztukami, jednym żądaniem, tak samo jak „Wyjmij zaznaczone” (`POST /api/chest/take-many` z `{ goods }`): te same zasady, ten sam pełny plecak i ten sam komunikat („Wyjęto 3 towary.”).
+2. **Brakujący szczegół: jedna kategoria.** Gdy w skrzyni leży tylko jedna kategoria towarów, pod nagłówkiem nie ma przycisku, bo „Wyjmij wszystko” nad listą robi to samo. W czasie zaznaczania („Wyjmij zaznaczone”) też go nie ma.
+3. **Brakujący szczegół: tylko wyjmowanie.** Gracz pisał o wyjmowaniu, więc „Twoje towary” zostają z „Włóż wszystko” i „Włóż zaznaczone” nad całą listą. Zakładka „Przedmioty” nie ma kategorii.
+4. **Sprawdzone:** `test/chest-take-many-page.test.js` (przyciski kategorii, wysłane towary, brak przycisków przy zaznaczaniu i przy jednej kategorii) i zrzuty w przeglądarce.
+
+## Wymiana części: dowolna liczba wymian naraz (#315, 13.12.2026, od 0.7.42)
+
+Pomysł gracza (poz. 197), przekazany przez autora: „obecnie żeby wymienić 100 części muszę kliknąć 10x, zamiast tego można by poprostu określić ilość wymian które chce się dokonać i zamknąć akcję jednym wyborem”.
+
+1. **Przycisk „Wybierz ilość”.** W „Wymianie części” obok „Wymień 1” i „Wymień 10” stoi trzeci przycisk. Otwiera okno części z suwakiem ze Stołu rozbiórki (`piecesPicker`): od 1 do tylu części, na ile starczy części rzadkości niżej, z „−”, „+” i „wszystkie”. Pod oknem stoi zdanie „Oddasz 1 000 × Ścinki i dostaniesz 100 × Rzemienie.”, a przycisk „Wymień 100” robi całą wymianę jednym żądaniem.
+2. **Serwer.** `partExchangeBlock` przyjmuje każdą liczbę całkowitą od 1, na ile starczy części. `counts` w danych (1 i 10) to już tylko szybkie przyciski.
+3. **Brakujący szczegół: start od 1.** Okno zaczyna od 1 części, jak karta materiału i Stół rozbiórki (#311), a „wszystkie” wybiera najwięcej.
+4. **Sprawdzone:** `test/workshop.test.js` (dowolna liczba przyjęta; 0, ułamek i za mało części odrzucone; wymiana 3 naraz przez API) i zrzuty w przeglądarce.
+
 ## Ozdoby Obozu za Punkty Systemu i wygląd całego Obozu (#292, 1714–1738, 1762–1765, 12–13.12.2026, od 0.7.41)
 
 Autor, 12.12.2026: „Kolejną rzeczą do zrobienia będzie wygenerowanie większej ilości ozdób do Obozu […] Będą one tanie po 50-100 Punktów Systemu i działały będą tak jak wszystkie ozdoby do tej pory. Trzeba będzie tez utworzyc kategorie i wygodniejsze wybieranie i włączanie ozdób obozu, bo dorobimy coś takiego jak layout”, „te layouty tez beda do kupienia za Punkty Systemu” i „to ma być styl całego Obozu, nakładanie stylu na cały Obóz”.

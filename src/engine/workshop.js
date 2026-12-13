@@ -305,7 +305,11 @@ export function partSource(partId, content) {
 }
 
 // Why `count` parts of a kind cannot be had now for parts a rarity lower,
-// or null: `parts` is what the character has, by id.
+// or null: `parts` is what the character has, by id. Any whole number of
+// them at once, as many as the parts a rarity lower allow (a player through
+// the author, 13.12.2026: „zamiast tego można by poprostu określić ilość
+// wymian które chce się dokonać i zamknąć akcję jednym wyborem”); the
+// data's counts are the screen's quick buttons only.
 /**
  * @param {{ parts: Record<string, number>, partId: unknown, count: unknown }} order
  * @param {Content} content
@@ -314,7 +318,7 @@ export function partSource(partId, content) {
 export function partExchangeBlock({ parts, partId, count }, content) {
   const source = typeof partId === 'string' && Object.hasOwn(content.partsById, partId) ? partSource(partId, content) : null;
   if (!source) return { code: 'invalid_part', message: 'Tych części System nie wymienia.' };
-  if (!content.workshop.exchange.counts.includes(count)) return { code: 'invalid_count', message: 'System nie wymienia tylu części naraz.' };
+  if (!Number.isSafeInteger(count) || /** @type {number} */ (count) < 1) return { code: 'invalid_count', message: 'System nie wymienia tylu części naraz.' };
   const given = /** @type {number} */ (count) * source.rate;
   if ((parts[source.partId] ?? 0) < given) return { code: 'not_enough', message: `Brakuje części: ${content.partsById[source.partId].name} (potrzeba ${given}).` };
   return null;

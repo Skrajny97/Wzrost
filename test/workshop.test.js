@@ -845,7 +845,11 @@ describe('the Warsztat, step 2, in the engine', () => {
     assert.equal(block({ count: 1 }), null);
     assert.equal(block({ parts: { scraps: 99 } }), 'not_enough');
     assert.equal(block({ partId: 'fittings' }), 'not_enough');
-    assert.deepEqual([5, 0, '1', undefined].map((count) => block({ count })), Array(4).fill('invalid_count'));
+    // Any whole number at once, as many as the parts allow (a player through
+    // the author, 13.12.2026): the data's counts are the quick buttons only.
+    assert.equal(block({ count: 5 }), null);
+    assert.equal(block({ count: 11 }), 'not_enough');
+    assert.deepEqual([0, -1, 2.5, '1', undefined, Number.MAX_SAFE_INTEGER + 1].map((count) => block({ count })), Array(6).fill('invalid_count'));
     assert.deepEqual(['scraps', 'nothing', 'toString', undefined].map((partId) => block({ partId })), Array(4).fill('invalid_part'));
     assert.equal(partExchangeBlock({ parts: { scraps: 99 }, partId: 'straps', count: 10 }, content).message, 'Brakuje części: Ścinki (potrzeba 100).');
     for (let level = 1; level <= content.buildingsById['scrap-bench'].maxLevel; level++) {
@@ -1002,7 +1006,7 @@ describe('the Warsztat, step 2, through the API', () => {
     assert.deepEqual(card.parts.slice(0, 2), [{ id: 'straps', from: 'scraps' }, { id: 'fittings', from: 'straps' }]);
     assert.equal(card.parts.length, content.parts.length - 1);
     assert.equal((await exchange('scraps', 1)).status, 400);
-    assert.equal((await exchange('straps', 3)).data.error.code, 'invalid_count');
+    assert.equal((await exchange('straps', 0)).data.error.code, 'invalid_count');
     const short = await exchange('fittings', 1);
     assert.deepEqual([short.status, short.data.error.message], [409, 'Brakuje części: Rzemienie (potrzeba 10).']);
     const first = await exchange('straps', 1);
@@ -1025,6 +1029,12 @@ describe('the Warsztat, step 2, through the API', () => {
     assert.equal(away.status, 200);
     assert.deepEqual(owned(away.data.character), [10, 1, 20]);
     assert.deepEqual(away.data.character.crafting.queue.map((order) => order.id), ['b']);
+    // Any number at once, as many as the parts allow (13.12.2026).
+    await set("parts = '{\"scraps\":35}'");
+    const three = await exchange('straps', 3);
+    assert.deepEqual([three.status, three.data.exchanged], [200, { from: 'scraps', partId: 'straps', given: 30, count: 3 }]);
+    assert.deepEqual(owned(three.data.character), [5, 3, 0]);
+    assert.equal((await exchange('straps', 1)).status, 409);
   });
 
   test('the dealer keeps count of the parts sold today', async () => {
