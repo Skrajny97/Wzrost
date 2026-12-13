@@ -53,6 +53,7 @@ import {
   workProfession,
   workXp,
 } from '../src/engine/index.js';
+import { jewelOresAt } from '../src/client/craft-cost.js';
 import { contentIn } from '../src/server/content.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -852,6 +853,42 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     const stopped = await call('POST', '/api/hunts/cancel', { cookie });
     assert.equal(stopped.data.report.items.length, 1);
     assert.deepEqual(minerals(stopped.data.character), { quartz: 1, 'silver-ore': 6 });
+  });
+
+  // The author, 13.12.2026: „Jubilerstwo powinno mieć te sama opcje co
+  // Rzemiosło czyli robienie przedmiotów poniżej swojego poziomu postaci”.
+  test('an order of jewels of a level chosen from the pattern\'s Tier up to the character\'s own, taking the ore of that level', async () => {
+    await set(`level = 60, professions = '{"jewelcrafting":{"level":30,"xp":0}}', minerals = '{"quartz":10,"silver-ore":100}'`);
+    const { jewelcrafting } = (await character()).professions;
+    const pattern = (id) => jewelcrafting.slots.flatMap((slot) => slot.patterns).find((each) => each.id === id);
+    assert.deepEqual([pattern('ring').levels, pattern('signet-ring').levels, pattern('band-ring').levels], [{ least: 1, most: 60 }, { least: 10, most: 60 }, { least: 25, most: 60 }]);
+    // What the page counts for each level is what an order takes.
+    for (const slot of jewelcrafting.slots) {
+      assert.equal(slot.ores, jewelOres(slot.id, 60, content), slot.id);
+      for (let level = 1; level <= 60; level++) assert.equal(jewelOresAt(slot, level, jewelcrafting.oreLevelStep), jewelOres(slot.id, level, content), `${slot.id} at ${level}`);
+    }
+    const error = async (body) => (await jewel({ rarity: 'common', count: 1, ...body })).data.error;
+    for (const level of [0, 61, 1.5, '10']) assert.equal((await error({ baseId: 'ring', level })).code, 'invalid_level', String(level));
+    assert.equal((await error({ baseId: 'signet-ring', level: 9 })).message, 'Wybierz poziom biżuterii od 10 do 60.');
+    // Two rings of the 5th level: 2 ore each, not the 14 of the 60th.
+    const started = await jewel({ baseId: 'ring', rarity: 'common', count: 2, level: 5 });
+    assert.equal(started.status, 201, JSON.stringify(started.data));
+    assert.deepEqual(minerals(started.data.character), { quartz: 8, 'silver-ore': 96 });
+    const options = async () => JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options);
+    assert.equal((await options()).level, 5);
+    // Made, they are of the 5th level.
+    await age(60);
+    const { report } = (await claim()).data;
+    assert.deepEqual(report.items.map((item) => [item.base, item.level]), [
+      ['ring', 5],
+      ['ring', 5],
+    ]);
+    // Without a level, the character's own; a Sygnet at its Tier's 10th.
+    assert.equal((await jewel({ baseId: 'signet-ring', rarity: 'common', count: 1 })).status, 201);
+    assert.equal((await options()).level, 60);
+    await call('POST', '/api/hunts/cancel', { cookie });
+    assert.equal((await jewel({ baseId: 'signet-ring', rarity: 'common', count: 1, level: 10 })).status, 201);
+    assert.equal((await options()).level, 10);
   });
 
   // The player's choice of the bag for what is made (30.11.2026): the

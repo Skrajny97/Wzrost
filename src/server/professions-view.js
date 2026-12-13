@@ -549,18 +549,33 @@ function jewelView(level, row) {
     transmute: jewelcrafting.transmute,
     // The longest order, in minutes (48 h, the author, 1.12.2026).
     maxMinutes: jewelcrafting.maxMinutes ?? null,
+    // Every how many levels a jewel takes its slot's ore once more, for
+    // what one takes at the jewellery's level chosen (jewelOres;
+    // src/client/craft-cost.js).
+    oreLevelStep: jewelcrafting.oreLevelStep ?? 0,
     slots: Object.keys(jewelcrafting.ores).map((slotId) => ({
       id: slotId,
       name: content().slotsById[slotId].name,
-      // The ore one jewel takes at the character's level (jewelOres).
+      // The ore one jewel takes at the character's level (jewelOres), and
+      // the slot's own, which the levels multiply.
       ores: jewelOres(slotId, row.level, content()),
+      oreBase: jewelcrafting.ores[slotId],
       patterns: bases
         .filter((base) => base.slot === slotId)
         .map((base) => {
           const from = jewelPatternLevel(base, content());
           const taught = from > level && learned.includes(base.id);
           if (from > level && !taught) return { id: base.id, level: from, hidden: true, hint: hint(from) };
-          return { id: base.id, name: base.name, level: from, classLevel: base.classLevel ?? null, ...(taught && { learned: true }) };
+          return {
+            id: base.id,
+            name: base.name,
+            level: from,
+            classLevel: base.classLevel ?? null,
+            // The jewellery's levels an order may have, the character's own
+            // the most, as in the Warsztat (the author, 13.12.2026).
+            levels: craftLevels(base, row.level),
+            ...(taught && { learned: true }),
+          };
         }),
     })),
     rarities: content().rarities.map((rarity) => {

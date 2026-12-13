@@ -21,6 +21,7 @@ import {
   companionSlots,
   companionText,
   craftJewels,
+  craftLevels,
   gemOf,
   gemOnCompanion,
   itemName,
@@ -60,8 +61,11 @@ import { madeItems } from './storage.js';
 import { withMinigame } from './minigame.js';
 
 // An order of jewels: a pattern the character knows, by the level or from a
-// jewel taken apart, a gem it cuts, how many and what they take, at the
-// character's level, which is also the jewels' level.
+// jewel taken apart, a gem it cuts, how many and what they take at the
+// jewels' level: the character's own, or with `level` one chosen from the
+// pattern's Tier up to it, as in the Warsztat (craftLevels; the author,
+// 13.12.2026: „Jubilerstwo powinno mieć te sama opcje co Rzemiosło czyli
+// robienie przedmiotów poniżej swojego poziomu postaci”).
 function jewelOrder(player, level, body) {
   const { jewelcrafting } = content();
   const base = typeof body.baseId === 'string' ? content().basesById[body.baseId] : undefined;
@@ -76,11 +80,16 @@ function jewelOrder(player, level, body) {
   if (body.count > most) {
     throw new ApiError(400, 'order_too_long', t('Jedno zlecenie trwa najwyżej {hours} h. Tej biżuterii zrobisz w nim najwyżej {count} szt.', { hours: Math.floor(jewelcrafting.maxMinutes / 60), count: most }));
   }
+  const levels = craftLevels(base, player.row.level);
+  const jewelLevel = body.level ?? player.row.level;
+  if (!Number.isSafeInteger(jewelLevel) || jewelLevel < levels.least || jewelLevel > levels.most) {
+    throw new ApiError(400, 'invalid_level', t('Wybierz poziom biżuterii od {least} do {most}.', { least: levels.least, most: levels.most }));
+  }
   return {
-    // The ore by the character's level, the jewels' (jewelOres).
-    cost: jewelCost(base, gem.rarity, body.count, content(), player.row.level),
+    // The ore by the jewels' level (jewelOres).
+    cost: jewelCost(base, gem.rarity, body.count, content(), jewelLevel),
     minutes: jewelOrderMinutes(body.count, gem.rarity, level, content()),
-    options: { base: base.id, rarity: gem.rarity, count: body.count, level: player.row.level },
+    options: { base: base.id, rarity: gem.rarity, count: body.count, level: jewelLevel },
   };
 }
 

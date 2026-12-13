@@ -2820,6 +2820,11 @@
       "id": "0.7.45",
       "title": "Wersja 0.7.45",
       "body": "- Ozdoby Obozu są trochę większe i mają te same barwy co budynki, więc lepiej pasują do planszy: w zwykłym Obozie, zimą i w Obozie przyszłości."
+    },
+    {
+      "id": "0.7.46",
+      "title": "Wersja 0.7.46",
+      "body": "- W Szlifierni, tak jak w Warsztacie, możesz robić biżuterię na niższym poziomie niż poziom postaci, np. dla słabszych postaci. Odznacz pole „Wytwarzaj biżuterię na najwyższy dostępny poziom postaci” i wybierz poziom suwakiem. Niższa biżuteria zużywa mniej kruszcu."
     }
   ]
 }
