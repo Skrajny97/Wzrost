@@ -3404,6 +3404,10 @@ Autor, 12.12.2026: „Kolejną rzeczą do zrobienia będzie wygenerowanie więks
     - wygląd powstaje w PixelLab na każdy etap Obozu, każdy poziom budynków, z Osadą i w Warowni, a ozdoby mają w nim własne miejsca;
     - każda ozdoba, także zimowe (podłaźniczka, snopek, sanie) i każda przyszła, ma wersję zwykłą i futurystyczną, a przy każdym nowym wyglądzie Obozu kolejną.
 6. **Do gry razem, na komendę autora.** Autor: „Nie wdrażaj ozdób i panel” i „Dopiero na moja komende wszystko razem wdrożysz jak już beda gotowe wszelkie wszystko i layout i dwie wersje ozdób”. Do tego czasu nic z tego nie trafia ani do gry, ani na wersję testową.
+7. **Obóz przyszłości i ozdoby w jego wyglądzie** (1728–1738, ocenione 13.12.2026). Autor przyjął cały wygląd (1728, 2000 PS): obrazy z PixelLab dla każdego etapu Obozu, z Osadą i w Warowni (`src/client/art/board-future`, `board-tall-future`, `board-fortress-future`), i dla każdego budynku we wszystkich jego wyglądach (`src/client/art/camp-future`). Każda ozdoba ma też wygląd z przyszłości (`src/client/art/camp-decor-future`, 76 × 76) i w tym Obozie własne miejsce. Kupuje się ją raz: wygląd z przyszłości pojawia się sam, gdy Obóz przyszłości jest włączony. Wersje według ocen:
+    - wersja 1: latarnie (1729), kwietnik (1731), ul (1733), Światowid (1735), podłaźniczka (1736), snopek (1737) i sanie (1738);
+    - wersja 2: studnia (1730), strach na wróble (1732) i Kryształ Systemu (1734). Kryształ świeci o zmroku i nocą tak samo jak w wersji 1, bo jego środek jest w tym samym miejscu obrazka.
+    - Zimowy wygląd Obozu daje w Obozie przyszłości światełka na sznurze i zimowe ozdoby, ale bez śniegu, bo ten Obóz nie ma zimowych obrazów. Autor przyjął 1728 bez uwag, więc zimowej posadzki nie dorysowuję.
 
 ## Skrzynia konta: włóż wszystko i zaznaczone (12.12.2026, od 0.7.34)
 
