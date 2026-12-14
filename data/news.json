@@ -2850,6 +2850,11 @@
       "id": "0.7.51",
       "title": "Wersja 0.7.51",
       "body": "- Skrzynia Konta jest wygodniejsza. Nad skrzynią jest rząd zakładek: „Przedmioty” i osobno każdy rodzaj towarów (Mikstury, Materiały, Zioła, Spiżarnia i inne). Przy każdej widać, ile leży w skrzyni.\n- W zakładce „Przedmioty” skrzynia i Plecak są na jednym ekranie, w kafelkach jak w Plecaku. Dotknij przedmiotu w skrzyni, a zobaczysz jego kartę, porównanie z tym, co nosisz, i przycisk „Wyjmij”.\n- Każdy towar ma jeden wiersz: ile leży w skrzyni i ile masz, z przyciskami „Wyjmij” i „Włóż”.\n- W Spiżarni gotowe potrawy są osobno od składników, tak jak w Plecaku."
+    },
+    {
+      "id": "0.7.52",
+      "title": "Wersja 0.7.52",
+      "body": "- Naprawiony błąd przy „Wystaw ponownie” na Targowisku: stos rzeczy, który wrócił bez kupca (np. 20 mikstur), znów wystawisz przyciskiem „Wystaw”. Dotąd zamiast tego pokazywał się błąd."
     }
   ]
 }

@@ -2276,6 +2276,10 @@
     "0.7.51": {
       "title": "Version 0.7.51",
       "body": "- The Account Chest is easier to use. Above the chest there is a row of tabs: “Items” and each kind of goods on its own (Potions, Materials, Herbs, Pantry and more). Each tab shows how many of its kind lie in the chest.\n- On the “Items” tab the chest and your Bag are on one screen, in tiles as in the Bag. Tap an item in the chest to see its card, how it compares with what you wear and a “Take out” button.\n- Each good has one line: how many lie in the chest and how many you have, with “Take out” and “Put in” buttons.\n- In the Pantry, ready dishes are apart from the ingredients, as in the Bag."
+    },
+    "0.7.52": {
+      "title": "Version 0.7.52",
+      "body": "- Fixed an error with “List again” at the Marketplace: a stack of goods that came back without a buyer (for example 20 potions) can be listed again with the “List” button. Until now an error showed instead."
     }
   }
 }
