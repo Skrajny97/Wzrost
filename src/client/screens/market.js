@@ -610,13 +610,15 @@ export function priceSheet(goods, numbers, { send, intro = false, pieces = goods
     input.addEventListener('input', check);
     check();
   }
-  // The fields read, or what is wrong with them.
+  // The fields read, or what is wrong with them. A stack put up again goes
+  // whole, with no count to choose (the author's screenshot, 14.12.2026:
+  // „Cannot read properties of null (reading 'read')” under "Wystaw").
   const list = (event) => {
     let body;
     try {
       body = {
         kind: goods.kind,
-        ...(goods.kind === 'item' ? { itemId: goods.itemId } : { key: goods.key, count: count.read() }),
+        ...(goods.kind === 'item' ? { itemId: goods.itemId } : { key: goods.key, count: count ? count.read() : goods.count }),
         startPrice: start.read(),
         buyNow: now.read(true),
         hours: length.read(),

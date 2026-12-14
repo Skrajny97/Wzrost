@@ -9,7 +9,9 @@
 // here, the others through the same bagListing) start at the pieces chosen
 // on them. No button before the Osada opens, on a worn item's card nor on a
 // report's copy; with every offer the character may have open, the button
-// is disabled with why. DECISIONS.md, „Wystaw z plecaka”.
+// is disabled with why. DECISIONS.md, „Wystaw z plecaka”. And the same sheet
+// for "Wystaw ponownie" (priceSheet's `again`): goods back from an offer go
+// up again whole, with that offer's prices filled in.
 
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, test } from 'node:test';
@@ -20,6 +22,7 @@ let state;
 let itemSheet;
 let materialSheet;
 let bagListing;
+let priceSheet;
 let dialog;
 // What the page asked the server, and how the server answers a listing.
 let sent = [];
@@ -68,7 +71,7 @@ before(async () => {
   };
   ({ itemSheet } = await import('../src/client/screens/character.js'));
   ({ materialSheet } = await import('../src/client/craft-table.js'));
-  ({ bagListing } = await import('../src/client/screens/market.js'));
+  ({ bagListing, priceSheet } = await import('../src/client/screens/market.js'));
 });
 
 beforeEach(() => {
@@ -228,5 +231,49 @@ describe("the bag's „Wystaw na Targowisku” on the page", () => {
       await settled();
       assert.deepEqual(sent.find((one) => one.path === '/api/market/list')?.body, { kind: goods.kind, key: goods.key, count: expected, startPrice: 10, buyNow: null, hours: 24 }, goods.kind);
     }
+  });
+});
+
+// "Wystaw ponownie" on a parcel back from the Targowisko: a stack has no
+// count to choose and goes up whole (the author's screenshot, 14.12.2026:
+// „Cannot read properties of null (reading 'read')” under "Wystaw" for
+// twenty potions), an item by its id; both with the prices and hours of
+// the offer they came back from.
+describe('„Wystaw ponownie” on the page', () => {
+  const field = (id) => inSheet((node) => node.getAttribute('id') === id)[0];
+
+  test('a stack back from its offer goes up again whole, with the prices of that offer', async () => {
+    state.character = character();
+    const sends = [];
+    const goods = { kind: 'potion', key: 'common-healing', name: 'Zwykła mikstura leczenia', count: 20, scrap: 21 };
+    priceSheet(goods, MARKET, { intro: true, again: { startPrice: 4000, buyNow: 6000, hours: 24 }, send: (button, body) => sends.push(body) });
+    assert.deepEqual(texts('sheet-title'), ['Zwykła mikstura leczenia ×20']);
+    assert.equal(field('market-count'), undefined);
+    assert.ok(texts('sheet-text').includes('Cena dotyczy wszystkich wystawionych sztuk razem.'));
+    assert.deepEqual([field('market-start').getAttribute('value'), field('market-buy-now').getAttribute('value')], ['4000', '6000']);
+    type('market-start', 4000);
+    type('market-buy-now', 6000);
+    buttonNamed('Wystaw').click();
+    await settled();
+    assert.equal(page.toastBox.textContent, '');
+    assert.deepEqual(sends, [{ kind: 'potion', key: 'common-healing', count: 20, startPrice: 4000, buyNow: 6000, hours: 24 }]);
+  });
+
+  test('an item back from its offer goes up again by its id', async () => {
+    state.character = character();
+    const sends = [];
+    priceSheet({ kind: 'item', itemId: 41, name: 'Lisi Amulet', count: 1, scrap: 60 }, MARKET, {
+      intro: true,
+      again: { startPrice: 120, buyNow: null, hours: 6 },
+      send: (button, body) => sends.push(body),
+    });
+    assert.deepEqual(texts('sheet-title'), ['Lisi Amulet']);
+    assert.deepEqual([field('market-start').getAttribute('value'), field('market-buy-now').getAttribute('value')], ['120', '']);
+    type('market-start', 120);
+    type('market-buy-now', '');
+    buttonNamed('Wystaw').click();
+    await settled();
+    assert.equal(page.toastBox.textContent, '');
+    assert.deepEqual(sends, [{ kind: 'item', itemId: 41, startPrice: 120, buyNow: null, hours: 6 }]);
   });
 });
