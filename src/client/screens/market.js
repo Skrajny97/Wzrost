@@ -29,7 +29,7 @@
 import { herbSprite, mineralSprite, pantrySprite, potionSprite, scrollArt } from '../art.js';
 import { ALL, BIDDING, FOR_ME, categoriesOf, goodsCategory, inCategory, shownCategory } from '../categories.js';
 import { cardFace, cardThumb } from '../cards.js';
-import { materialIcon } from '../craft-table.js';
+import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, tradePace } from '../format.js';
 import { t } from '../i18n.js';
@@ -1080,16 +1080,26 @@ export function mountMarket(holder) {
     ];
   }
 
-  // The merchant's goods: as many as today's stock and the gold allow,
-  // typed in, or the most at once under "Kup wszystkie" (a moderator's idea
-  // the author passed on, 4.12.2026, as in the Kuźnia).
+  // The merchant's goods: as many as today's stock and the gold allow, on a
+  // slider beside "−" and "+" (#330), or the most at once under "Kup
+  // wszystkie" (a moderator's idea the author passed on, 4.12.2026, as in
+  // the Kuźnia), which leaves the slider without its own link to the most.
   function merchantSheet(good) {
     const most = Math.min(good.left, Math.max(1, Math.floor(state.character.gold / good.price)));
-    const field = numberField('market-merchant-count', t('Ile sztuk'), 1, 1, most);
+    let count = 1;
+    const go = h('button', { type: 'button', class: 'button button--system' });
+    const pieces = piecesPicker(most, t('Ile sztuk'), (next) => set(next), null);
+    function set(next) {
+      count = Math.min(most, Math.max(1, next));
+      pieces.show(count);
+      go.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * good.price) });
+    }
+    set(count);
     const buy = (amount) =>
       submit('/api/market/resident', () => ({ from: 'merchant', id: good.id, count: amount() }), ({ bought }) =>
         t('Kupione: {name} ×{count}.', { name: bought.name, count: formatNumber(bought.count) }),
       );
+    go.addEventListener('click', buy(() => count));
     openSheet(
       h('h2', { class: 'sheet-title', text: good.name }),
       h('p', { class: 'sheet-text', text: t('{gold} zł za sztukę. Dziś możesz kupić jeszcze {left} szt.', { gold: formatNumber(good.price), left: formatNumber(good.left) }) }),
@@ -1104,13 +1114,8 @@ export function mountMarket(holder) {
               : t('Kup {count} szt. za {gold} zł', { count: formatNumber(most), gold: formatNumber(most * good.price) }),
           onClick: buy(() => most),
         }),
-      field.element,
-      h(
-        'div',
-        { class: 'sheet-actions' },
-        h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
-        h('button', { type: 'button', class: 'button button--system', text: t('Kup'), onClick: buy(() => field.read()) }),
-      ),
+      pieces.node,
+      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
     );
   }
 

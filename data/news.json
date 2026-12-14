@@ -2855,6 +2855,11 @@
       "id": "0.7.52",
       "title": "Wersja 0.7.52",
       "body": "- Naprawiony błąd przy „Wystaw ponownie” na Targowisku: stos rzeczy, który wrócił bez kupca (np. 20 mikstur), znów wystawisz przyciskiem „Wystaw”. Dotąd zamiast tego pokazywał się błąd."
+    },
+    {
+      "id": "0.7.53",
+      "title": "Wersja 0.7.53",
+      "body": "- U handlarzy wybierzesz liczbę sztuk suwakiem albo przyciskami „−” i „+”. Tak jest u Jagny, Wszebora i Gościwita, w Kuźni i w plecaku, gdy sprzedajesz coś złomiarzowi albo Zbylutowi.\n- Przycisk kupna od razu pokazuje cenę za wybraną liczbę sztuk, np. „Kup za 300 zł”.\n- Złomiarz w Obozie ma przy każdej części przycisk „Wybierz ilość”: kupisz u niego tyle części, ile chcesz, a nie tylko 1 albo 10."
     }
   ]
 }

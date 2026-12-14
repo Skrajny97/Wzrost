@@ -50,8 +50,12 @@ export const materialTitle = (material) => material.label.charAt(0).toUpperCase(
 // row of "−", a slider and "+" (the author, 13.12.2026: "trzeba zrobić tam
 // suwaki obok samych plusów i minusów"), the slider as the Skrzynia
 // Konta's (chest.js). Each control asks `pick` for a count; `show` puts
-// the one chosen on them. Also the parts' exchange's (professions.js).
-export function piecesPicker(most, label, pick) {
+// the one chosen on them. Also the parts' exchange's (professions.js) and
+// every merchant's buying and selling (the author, 14.12.2026: „przy
+// sprzedaży i kupnie rzeczy u handlarzy powinny być suwaki poza samymi
+// plusami”): `quick` names the link to the most ("najwięcej" where the
+// gold sets it), or is null where a "Kup wszystkie" button does that.
+export function piecesPicker(most, label, pick, quick = t('wszystkie')) {
   let shown = 1;
   const value = h('output', { class: 'fire-trade-amount', 'aria-live': 'off' });
   const slider = h('input', {
@@ -67,7 +71,7 @@ export function piecesPicker(most, label, pick) {
   });
   const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => pick(shown - 1) });
   const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => pick(shown + 1) });
-  const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => pick(most) });
+  const all = quick && h('button', { type: 'button', class: 'link-button', text: quick, onClick: () => pick(most) });
   const show = (count) => {
     shown = count;
     value.textContent = t('{count} szt.', { count: formatNumber(count) });

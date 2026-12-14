@@ -17,7 +17,7 @@ import { campIcon, goldArt, materialSprite, resourceArt } from '../art.js';
 import { spiritPart, spiritSaleSheet } from '../builder-spirit.js';
 import { BOARD_WIDTH, FORTRESS_HALVES, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, fortressHalf, plotArt, stretchY } from '../camp-art.js';
 import { campDecorationsPart } from '../camp-decorations.js';
-import { craftTableSection, materialIcon } from '../craft-table.js';
+import { craftTableSection, materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { fxCampStore } from '../game-fx.js';
@@ -1177,8 +1177,8 @@ function mountBuilding(container, id) {
   }
 
   // The scrap dealer's counter: every part he has, with its price, how many
-  // the character has and he still sells today, "Kup 1" and "Kup 10", and
-  // what the next level adds.
+  // the character has and he still sells today, "Kup 1", "Kup 10" and
+  // "Wybierz ilość" (#330), and what the next level adds.
   function shopView(shop) {
     const { gold } = state.character;
     return h(
@@ -1220,11 +1220,71 @@ function mountBuilding(container, id) {
                   onClick: (event) => withButton(event.currentTarget, () => buyParts(id, count)),
                 }),
               ),
+              h('button', {
+                type: 'button',
+                class: 'button button--world button--small shop-button',
+                'data-shop-pick': id,
+                disabled: gold < price || left === 0,
+                text: t('Wybierz ilość'),
+                onClick: () => shopSheet(part, price, left, daily),
+              }),
             ),
           );
         }),
       ),
       shop.next && h('p', { class: 'store-hint', text: shopNextText(shop.next) }),
+    );
+  }
+
+  // Any number of parts at once (#330, the author, 14.12.2026: „przy
+  // sprzedaży i kupnie rzeczy u handlarzy powinny być suwaki poza samymi
+  // plusami”): on the Stół rozbiórki's slider (piecesPicker), from one up to
+  // as many as he still sells today and the gold allows, "najwięcej" for
+  // the most, and one "Kup za" with the gold they take.
+  function shopSheet(part, price, left, daily) {
+    const most = Math.max(1, Math.min(left, Math.floor(state.character.gold / price)));
+    let count = 1;
+    const pieces = piecesPicker(most, t('Ile części'), (next) => set(next), t('najwięcej'));
+    const go = h('button', {
+      type: 'button',
+      class: 'button button--system',
+      'data-shop-go': part.id,
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          await buyParts(part.id, count);
+          closeSheet();
+        }),
+    });
+    function set(next) {
+      count = Math.min(most, Math.max(1, next));
+      pieces.show(count);
+      go.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * price) });
+    }
+    set(count);
+    openSheet(
+      h(
+        'div',
+        { class: 'item-details' },
+        h(
+          'div',
+          { class: 'item-head' },
+          h('span', { class: 'item-art', vars: { '--rarity': part.color } }, materialIcon(part.id, 32)),
+          h(
+            'div',
+            {},
+            h('h2', { class: 'item-title', vars: { '--rarity': part.color }, text: part.name }),
+            h(
+              'p',
+              { class: 'item-meta shop-meta' },
+              h('strong', { class: 'shop-price', text: t('{gold} złota', { gold: formatNumber(price) }) }),
+              h('span', { text: t('masz {count}', { count: formatNumber(part.count) }) }),
+            ),
+          ),
+        ),
+        h('p', { class: 'sheet-text', text: t('Dziś zostało: {left} z {all}', { left: formatNumber(left), all: formatNumber(daily) }) }),
+      ),
+      pieces.node,
+      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
     );
   }
 

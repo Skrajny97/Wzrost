@@ -2375,7 +2375,12 @@ describe('camp', () => {
     assert.equal(block({ partId: 'fittings' }), 'not_sold');
     assert.equal(block({ partId: 'constructor' }), 'invalid_part');
     assert.equal(block({ partId: { id: 'straps' } }), 'invalid_part');
-    assert.equal(block({ count: 5 }), 'invalid_count');
+    // Any whole number at once, as he still sells today and the gold allows
+    // (#330): the data's counts are the quick buttons only.
+    assert.equal(block({ count: 5 }), null);
+    assert.equal(block({ count: 11 }), 'not_enough');
+    assert.equal(block({ count: 21, gold: 100000 }), 'daily_limit');
+    assert.deepEqual([0, -1, 2.5, '1', undefined, Number.MAX_SAFE_INTEGER + 1].map((count) => block({ count })), Array(6).fill('invalid_count'));
     assert.equal(block({ level: 0 }), 'not_built');
   });
 

@@ -2280,6 +2280,10 @@
     "0.7.52": {
       "title": "Version 0.7.52",
       "body": "- Fixed an error with “List again” at the Marketplace: a stack of goods that came back without a buyer (for example 20 potions) can be listed again with the “List” button. Until now an error showed instead."
+    },
+    "0.7.53": {
+      "title": "Version 0.7.53",
+      "body": "- At the merchants you choose how many with a slider or with the “−” and “+” buttons. This works at Jagna's, Wszebor's and Gościwit's, at the Forge, and in the Bag when you sell something to the scrap dealer or to Zbylut.\n- The buy button shows the price for the amount you chose right away, for example “Buy for 300 gold”.\n- The scrap dealer in the Camp has a “Choose amount” button by every part: you can buy as many parts as you want, not just 1 or 10."
     }
   }
 }

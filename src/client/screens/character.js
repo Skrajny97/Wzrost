@@ -11,7 +11,7 @@ import { askMealSwap, mealSwapNote } from '../meal.js';
 import { openCompanionFor } from '../companions.js';
 import { previewNodes } from '../companion-preview.js';
 import { characterLook, portraitLayers } from '../cosmetics.js';
-import { MATERIALS_HINT, materialIcon, materialSheet, materialTitle } from '../craft-table.js';
+import { MATERIALS_HINT, materialIcon, materialSheet, materialTitle, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { fxAnvil } from '../game-fx.js';
 import { anvilEffect } from '../game-fx-plan.js';
@@ -1037,21 +1037,17 @@ export function mountCharacter(container, { switchCharacter } = {}) {
 
   // A mineral's card: what it is, what a gem gives set in an item or which
   // jewellery an ore sets, and selling as many as chosen to the scrapper or
-  // throwing them away, once the player confirms, as for herbs (533 A).
+  // throwing them away, once the player confirms, as for herbs (533 A), on
+  // a slider beside "−" and "+" (#330).
   function mineralSheet(mineral) {
     let count = 1;
     const price = (amount) => saleGold(mineral.price, amount);
-    const value = h('output', { class: 'herb-count-value' });
     const sell = h('button', { type: 'button', class: 'button button--system' });
-    const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
-    const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
-    const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(mineral.count) });
+    const pieces = piecesPicker(mineral.count, t('Ile sztuk'), (next) => set(next));
     function set(next) {
       count = Math.min(mineral.count, Math.max(1, next));
-      value.textContent = t('{count} szt.', { count: formatNumber(count) });
+      pieces.show(count);
       sell.textContent = t('Sprzedaj za {gold} złota', { gold: formatNumber(price(count)) });
-      less.disabled = count === 1;
-      more.disabled = count === mineral.count;
     }
     set(count);
     const act = (path, done) => async (event) =>
@@ -1104,7 +1100,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
         h('p', { class: 'sheet-text', text: use }),
         h('p', { class: 'sheet-text', text: t('Złomiarz płaci {price} złota za sztukę.', { price: formatDecimal(mineral.price) }) }),
       ),
-      h('div', { class: 'herb-count' }, less, value, more, all),
+      pieces.node,
       jeweller && h('a', { class: 'button button--world', href: '#/profesje/jubilerstwo', onClick: closeSheet, text: t('Do Szlifierni') }),
       // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
       bagListing({ kind: 'mineral', key: mineral.id, name: mineral.name, count: mineral.count, scrap: mineral.price }, () => count),
@@ -1200,21 +1196,16 @@ export function mountCharacter(container, { switchCharacter } = {}) {
 
   // A good of the Spiżarnia's card: what it is, and selling as many as
   // chosen to the innkeeper Zbylut or throwing them away, once the player
-  // confirms, as for minerals.
+  // confirms, as for minerals, on the same slider (#330).
   function pantrySheet(good) {
     let count = 1;
     const price = (amount) => saleGold(good.price, amount);
-    const value = h('output', { class: 'herb-count-value' });
     const sell = h('button', { type: 'button', class: 'button button--system' });
-    const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
-    const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
-    const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(good.count) });
+    const pieces = piecesPicker(good.count, t('Ile sztuk'), (next) => set(next));
     function set(next) {
       count = Math.min(good.count, Math.max(1, next));
-      value.textContent = t('{count} szt.', { count: formatNumber(count) });
+      pieces.show(count);
       sell.textContent = t('Sprzedaj za {gold} złota', { gold: formatNumber(price(count)) });
-      less.disabled = count === 1;
-      more.disabled = count === good.count;
     }
     set(count);
     const act = (path, done) => async (event) =>
@@ -1263,7 +1254,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
         meal,
         h('p', { class: 'sheet-text', text: t('Karczmarz Zbylut płaci {price} złota za sztukę.', { price: formatDecimal(good.price) }) }),
       ),
-      h('div', { class: 'herb-count' }, less, value, more, all),
+      pieces.node,
       dish
         ? state.character.professions?.cooking && h('a', { class: 'button button--world', href: '#/profesje/gotowanie', onClick: closeSheet, text: t('Do Gotowania') })
         : crop
@@ -1357,7 +1348,8 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // A herb's or a potion's card: what it is, what the scrapper pays, and
   // selling or throwing away as many as chosen: one to start with (the
   // author: "niech domyślnie zaznaczona będzie jedna jednostka a nie
-  // wszystkie"), "wszystkie" for the whole stack.
+  // wszystkie"), "wszystkie" for the whole stack, on a slider beside "−"
+  // and "+" (#330).
   function stackSheet(kind, entry) {
     const { art: artOf, api, key, discard: discardTitle } = STACKS[kind];
     const character = state.character;
@@ -1368,7 +1360,6 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const timed = entry.drink && !entry.fight;
     let count = 1;
     const price = (amount) => saleGold(entry.price, amount);
-    const value = h('output', { class: 'herb-count-value' });
     const sell = h('button', { type: 'button', class: 'button button--system' });
     const drink =
       entry.drink &&
@@ -1385,16 +1376,12 @@ export function mountCharacter(container, { switchCharacter } = {}) {
             toast(text);
           }),
       });
-    const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
-    const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
-    const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(entry.count) });
+    const pieces = piecesPicker(entry.count, t('Ile sztuk'), (next) => set(next));
     function set(next) {
       count = Math.min(entry.count, Math.max(1, next));
-      value.textContent = t('{count} szt.', { count: formatNumber(count) });
+      pieces.show(count);
       sell.textContent = t('Sprzedaj za {gold} złota', { gold: formatNumber(price(count)) });
       if (drink) drink.textContent = timed && count > 1 ? t('{verb} {count} szt.', { verb: entry.verb, count: formatNumber(count) }) : entry.verb;
-      less.disabled = count === 1;
-      more.disabled = count === entry.count;
     }
     set(count);
     const act = (path, done) => async (event) =>
@@ -1450,7 +1437,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
         entry.usable === false && h('p', { class: 'region-warning', text: t('Tej mikstury użyjesz od {level}. poziomu postaci albo gdy poznasz jej przepis w Alchemii.', { level: entry.level }) }),
         exploring && entry.usable !== false && h('p', { class: 'muted', text: t('Leczyć się można po powrocie z wyprawy.') }),
         drink,
-        h('div', { class: 'herb-count' }, less, value, more, all),
+        pieces.node,
         // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
         bagListing({ kind: STACKS[kind].goods, key: entry.id, name: entry.name, count: entry.count, scrap: entry.price }, () => count),
         h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', onClick: discard, text: t('Wyrzuć') }), sell),

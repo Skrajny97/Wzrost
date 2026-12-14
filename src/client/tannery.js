@@ -17,7 +17,8 @@ import { formatDecimal, formatNumber, saleGold, tradePace } from './format.js';
 import { t } from './i18n.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet, toast, withButton } from './ui.js';
-import { numberField, stackArt, stackButton } from './screens/market.js';
+import { piecesPicker } from './craft-table.js';
+import { stackArt, stackButton } from './screens/market.js';
 
 // The tabs, their names shown through t().
 const TABS = [
@@ -30,13 +31,32 @@ const TABS = [
 const tradeLine = (trade) =>
   `${t('Handel daje relację z nim i reputację Bractwa Łowców: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`;
 
-// A material he sells: as many pieces as the gold allows, typed in, and of
-// his legendary materials no more than are left of the day's (`left`,
-// #289). Materials take no place in the bag.
+// A material he sells: as many pieces as the gold allows, on a slider
+// beside "−" and "+" (#330), and of his legendary materials no more than
+// are left of the day's (`left`, #289). Materials take no place in the bag.
 function buySheet(good, apply, left = Infinity) {
   const afford = Math.floor(state.character.gold / good.price);
   const most = Math.min(afford, left);
-  const field = numberField('tannery-buy-count', t('Ile sztuk'), 1, 1, Math.max(1, most));
+  let count = 1;
+  const buy = h('button', { type: 'button', class: 'button button--system' });
+  const pieces = piecesPicker(Math.max(1, most), t('Ile sztuk'), (next) => set(next), t('najwięcej'));
+  function set(next) {
+    count = Math.min(Math.max(1, most), Math.max(1, next));
+    pieces.show(count);
+    buy.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * good.price) });
+  }
+  set(count);
+  buy.addEventListener('click', (event) =>
+    withButton(event.currentTarget, async () => {
+      const answer = await call('POST', '/api/settlement/tannery/buy', { key: good.key, count });
+      closeSheet();
+      apply(answer);
+      const { name, count: bought, gold, points } = answer.bought;
+      toast(
+        `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja ze Wszeborem i reputacja Bractwa Łowców +{points}.', { points })}` : ''}`,
+      );
+    }),
+  );
   const vars = { price: formatNumber(good.price), most: formatNumber(most) };
   openSheet(
     h('h2', { class: 'sheet-title', text: good.name }),
@@ -47,27 +67,8 @@ function buySheet(good, apply, left = Infinity) {
           ? t('{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: tyle legendarnych materiałów Wszebor sprzeda Ci jeszcze dziś.', vars)
           : t('{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: na tyle starczy złota.', vars),
     }),
-    field.element,
-    h(
-      'div',
-      { class: 'sheet-actions' },
-      h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
-      h('button', {
-        type: 'button',
-        class: 'button button--system',
-        text: t('Kup'),
-        onClick: (event) =>
-          withButton(event.currentTarget, async () => {
-            const answer = await call('POST', '/api/settlement/tannery/buy', { key: good.key, count: field.read() });
-            closeSheet();
-            apply(answer);
-            const { name, count, gold, points } = answer.bought;
-            toast(
-              `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(count), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja ze Wszeborem i reputacja Bractwa Łowców +{points}.', { points })}` : ''}`,
-            );
-          }),
-      }),
-    ),
+    pieces.node,
+    h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), buy),
   );
 }
 
@@ -134,20 +135,16 @@ function shop(view, apply) {
   );
 }
 
-// Selling to Wszebor: as many pieces as chosen, one at first, as to Jagna.
+// Selling to Wszebor: as many pieces as chosen, one at first, on a slider
+// beside "−" and "+", as to Jagna (#330).
 function sellSheet(good, apply) {
   let count = 1;
-  const value = h('output', { class: 'herb-count-value' });
   const sell = h('button', { type: 'button', class: 'button button--system' });
-  const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
-  const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
-  const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(good.count) });
+  const pieces = piecesPicker(good.count, t('Ile sztuk'), (next) => set(next));
   function set(next) {
     count = Math.min(good.count, Math.max(1, next));
-    value.textContent = t('{count} szt.', { count: formatNumber(count) });
+    pieces.show(count);
     sell.textContent = t('Sprzedaj za {gold} zł.', { gold: formatNumber(saleGold(good.price, count)) });
-    less.disabled = count === 1;
-    more.disabled = count === good.count;
   }
   set(count);
   sell.addEventListener('click', (event) =>
@@ -169,7 +166,7 @@ function sellSheet(good, apply) {
         scrap: formatDecimal(good.scrap),
       }),
     }),
-    h('div', { class: 'herb-count' }, less, value, more, all),
+    pieces.node,
     h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), sell),
   );
 }

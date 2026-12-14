@@ -531,7 +531,8 @@ describe('camp', () => {
     assert.deepEqual([open.title, open.counts, open.parts], ['Lada złomiarza', [1, 10], [{ id: 'scraps', price: 38, daily: 30, left: 30 }, { id: 'straps', price: 75, daily: 20, left: 20 }]]);
     assert.deepEqual(open.next, { level: 3, added: [{ id: 'fittings', name: 'Okucia', gender: 'pl' }], discount: 0.06 });
     assert.equal((await buy('fittings', 1)).data.error.code, 'not_sold');
-    assert.equal((await buy('scraps', 5)).status, 400);
+    assert.equal((await buy('scraps', 0)).status, 400);
+    assert.equal((await buy('scraps', 2.5)).status, 400);
     assert.equal((await buy('constructor', 1)).status, 400);
     const first = await buy('scraps', 10);
     assert.equal(first.status, 200);
@@ -546,6 +547,14 @@ describe('camp', () => {
     await stock(74, {});
     assert.equal((await buy('straps', 1)).data.error.code, 'not_enough');
     assert.equal((await buy('scraps', 1)).status, 200);
+    // Any number at once, up to what he still sells today (#330): 11 of 30
+    // Ścinki are gone, 7 more leave 12.
+    await stock(1000, {});
+    const picked = await buy('scraps', 7);
+    assert.deepEqual([picked.status, picked.data.bought], [200, { partId: 'scraps', count: 7, gold: 266 }]);
+    const over = await buy('scraps', 13);
+    assert.deepEqual([over.status, over.data.error.code, over.data.error.message], [409, 'daily_limit', 'Złomiarz sprzeda Ci dziś jeszcze 12 szt.: Ścinki.']);
+    assert.equal(shop(await character()).parts.find((part) => part.id === 'scraps').left, 12);
   });
 
   test('at the Stół rozbiórki one resource goes for another: ten pieces for one at level 1, one for one at level 10', async () => {

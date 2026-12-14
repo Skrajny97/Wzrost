@@ -114,6 +114,7 @@ const SCREENS = [
   '#/oboz',
   '#/oboz/craft-table',
   '#/oboz/anvil',
+  '#/oboz/scrap-bench',
   '#/oboz/quarters',
   '#/oboz/skrzynia-konta',
   '#/osada',
@@ -184,6 +185,7 @@ const TRANSLATED = new Set([
   '#/oboz',
   '#/oboz/craft-table',
   '#/oboz/anvil',
+  '#/oboz/scrap-bench',
   '#/oboz/quarters',
   '#/oboz/skrzynia-konta',
   '#/osada',
@@ -379,12 +381,21 @@ const SHEETS = {
     { name: 'Zaklnij żywioł', anew: true, tap: '[data-guide="enchanter-services"] > button.button:last-of-type', ready: '.item-list:has(.chip)', words: true },
   ],
   // The Kuźnia's list of the raise of rarity, with the companion's items
-  // (1.12.2026).
-  '#/osada/forge': [{ name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true }],
+  // (1.12.2026), then the sheet of its first scroll: "Kup wszystkie" over
+  // the slider of how many and "Kup za" the gold they take (#330,
+  // 14.12.2026).
+  '#/osada/forge': [
+    { name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true },
+    { name: 'Zwoje ochronne', anew: true, tap: '[data-guide="forge-scrolls"] .button >> nth=0', ready: '.craft-pieces', words: true },
+  ],
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
-  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good .button', ready: '.herb-count', words: true }],
+  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good .button', ready: '.craft-pieces', words: true }],
+  // The Skup złomu's counter at level 10, every part on it, and the sheet
+  // of its first part's "Wybierz ilość": the slider of how many and "Kup
+  // za" the gold they take (#330, 14.12.2026).
+  '#/oboz/scrap-bench': [{ name: 'Wybierz ilość', tap: '[data-shop-pick] >> nth=0', ready: '.craft-pieces', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so.
@@ -789,6 +800,8 @@ async function main() {
   sql(`INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'craft-table', 10, 0, 1 FROM characters WHERE name = '${name}'`);
   sql(`UPDATE characters SET materials = '${JSON.stringify(materials)}' WHERE name = '${name}'`);
   if ((await api('POST', '/api/craft/materials', { keys: Object.keys(materials).slice(0, 3) })) >= 400) throw new Error('Stół nie przyjął materiałów.');
+  // The Skup złomu at its top level, so its counter sells every part (#330).
+  sql(`INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'scrap-bench', 10, 0, 1 FROM characters WHERE name = '${name}'`);
   // The Kwatery built, with a companion hired from the Karczma.
   sql(`INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'quarters', 3, 0, 1 FROM characters WHERE name = '${name}'`);
   const { settlement } = await page.evaluate(() => fetch('/api/settlement').then((response) => response.json()));
