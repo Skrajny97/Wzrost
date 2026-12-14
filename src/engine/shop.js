@@ -109,7 +109,10 @@ export const shopBought = ({ day, parts }, now, content) => {
 export const shopLeft = (partId, bought, content) => Math.max(0, shopOf(content).daily[content.partsById[partId].rarity] - (bought[partId] ?? 0));
 
 // Why `count` parts of a kind cannot be bought now, or null: `bought` is
-// shopBought.
+// shopBought. Any whole number of them at once, as many as he still sells
+// today and the gold allows (#330, the author, 14.12.2026: „przy sprzedaży
+// i kupnie rzeczy u handlarzy powinny być suwaki poza samymi plusami”);
+// the data's counts are the screen's quick buttons only.
 /**
  * @param {{ level: number, gold: number, partId: unknown, count: unknown, bought?: Record<string, number> }} purchase
  * @param {Content} content
@@ -121,7 +124,7 @@ export function shopBlock({ level, gold, partId, count, bought = {} }, content) 
   /** @type {Part | null} */
   const part = typeof partId === 'string' && Object.hasOwn(content.partsById, partId) ? content.partsById[partId] : null;
   if (!part) return { code: 'invalid_part', message: 'Złomiarz nie ma takich części.' };
-  if (typeof count !== 'number' || !building.shop.counts.includes(count)) return { code: 'invalid_count', message: 'Złomiarz nie sprzedaje tylu części naraz.' };
+  if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 1) return { code: 'invalid_count', message: 'Złomiarz nie sprzedaje tylu części naraz.' };
   const offer = shopOffer(level, content).find((entry) => entry.partId === part.id);
   if (!offer) {
     const from = shopLevelFor(part.rarity, content);

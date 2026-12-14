@@ -3384,6 +3384,24 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Suwaki u handlarzy (#330, 14.12.2026, od 0.7.53)
+
+Autor: „Do tego przy sprzedaży i kupnie rzeczy u handlarzy powinny być suwaki poza samymi plusami”.
+
+1. **Suwak u każdego handlarza.** Wszędzie, gdzie u handlarza wybiera się, ile sztuk kupić albo sprzedać, stoi ten sam wybór liczby co na Stole rozbiórki (`piecesPicker` w `src/client/craft-table.js`): liczba sztuk na środku, pod nią suwak między „−” a „+” (przytrzymane liczą dalej), a z prawej skrót do największej liczby. Okno zaczyna od 1 sztuki. Tak jest:
+    - u Jagny: kupno i sprzedaż ziół,
+    - u Wszebora: kupno i sprzedaż materiałów oraz Przeszywanie materiału,
+    - u Gościwita na Targowisku: kupno towarów,
+    - w Kuźni: kupno zwojów ochronnych,
+    - w plecaku: sprzedaż minerałów, ziół i mikstur złomiarzowi oraz potraw i składników ze Spiżarni Zbylutowi,
+    - u złomiarza w Obozie: kupno części (punkt 3).
+2. **Skrót do największej liczby.** Przy kupnie skrót nazywa się „najwięcej”, bo granicę wyznacza złoto (u Wszebora także dzisiejszy zapas legendarnych materiałów, a u złomiarza dzisiejszy zapas części). Przy sprzedaży nazywa się „wszystkie”. W Kuźni i u Gościwita suwak jest bez skrótu, bo nad nim stoi już „Kup wszystkie”.
+3. **Złomiarz w Obozie.** Obok „Kup 1” i „Kup 10” stoi trzeci przycisk, „Wybierz ilość”, jak w Wymianie części (#315). Otwiera okno części z ceną za sztukę, tym, ile ma postać i ile zostało na dziś, oraz suwakiem od 1 do tylu części, ile złomiarz sprzeda jeszcze dziś i na ile starczy złota. Serwer przyjmuje każdą liczbę całkowitą od 1 (`shopBlock` w `src/engine/shop.js`), a `counts` w danych (1 i 10) to już tylko szybkie przyciski. Przyciski stoją pod nazwą części, jak w Wymianie części, bo trzy obok siebie nie mieściły się na telefonach.
+4. **Cena na przycisku.** Przycisk kupna pokazuje złoto za wybraną liczbę („Kup za 300 zł”), tak jak przycisk sprzedaży („Sprzedaj za 30 zł.”). Dotąd przy kupnie był sam przycisk „Kup”, a liczbę sztuk wpisywało się w pole.
+5. **Brakujący szczegół: bez pola do wpisania liczby.** Pole liczby przy kupnie u handlarzy zniknęło, bo suwak, „−”, „+” i skrót wystarczają, a na telefonie nie trzeba otwierać klawiatury. Pola zostały na Targowisku przy wystawianiu (liczba sztuk obok cen) i przy licytacji, bo tam handluje się z innymi graczami, nie z handlarzem.
+6. **Brakujący szczegół: poza handlarzami bez zmian.** Transmutacja i Skrzynia gildii zostają przy „−” i „+”, bo to nie handel z handlarzem.
+7. **Sprawdzone:** `test/merchant-sliders-page.test.js` (kupno, legendarne materiały i sprzedaż u Wszebora), testy złomiarza w silniku i przez API (dowolna liczba części, dzienny zapas), `test/market-bag-page.test.js` oraz `tools/layout-check.cjs` z oknem zwojów Kuźni, Przeszywaniem i nowym oknem złomiarza (Skup złomu na 10. poziomie) na dziewięciu rozmiarach ekranu.
+
 ## Skrzynia Konta w nowym wyglądzie (#328, 1767–1768, 13.12.2026, od 0.7.51)
 
 Autor: „Skrzynię Konta trzeba zrobić przyjemniejszą w obsłudze bo jest niewygodna bardzo i na pewno oddzielić potrawy gotowe od składników tak jak w Plecaku”. Makiety 1767 (Przedmioty) i 1768 (Towary), z telefonu i z komputera (1366 i 1920 px), autor przyjął bez uwag.

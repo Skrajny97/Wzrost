@@ -11,7 +11,7 @@
 
 import { placeArt, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
-import { materialIcon } from '../craft-table.js';
+import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatNumber, saleGold, tradePace } from '../format.js';
 import { leaveView, openView } from '../history.js';
@@ -36,7 +36,7 @@ import { timePointsButton } from '../hermit-time.js';
 import { residentGifts } from '../resident-gifts.js';
 import { itemSummary, piecesText, starWords } from './character.js';
 import { playSound } from '../sound.js';
-import { mountMarket, numberField, stackArt, stackButton } from './market.js';
+import { mountMarket, stackArt, stackButton } from './market.js';
 
 // Whether "Akceptacja Bractw" over the board is open, kept on the device.
 const STANDINGS_KEY = 'insight-standings-open';
@@ -1006,39 +1006,41 @@ export function mountSettlement(container, { params = {} } = {}) {
     );
   }
 
-  // Jagna's herb for sale: how many the gold allows, typed in (herbs take
-  // none of the bag's places since 29.11.2026).
+  // Jagna's herb for sale: as many as the gold allows, on a slider beside
+  // "−" and "+" (#330) and the gold they take on "Kup" (herbs take none of
+  // the bag's places since 29.11.2026).
   function herbalistBuySheet(good) {
-    const most = Math.floor(state.character.gold / good.price);
-    const field = numberField('herbalist-buy-count', t('Ile sztuk'), 1, 1, Math.max(1, most));
+    const afford = Math.floor(state.character.gold / good.price);
+    const most = Math.max(1, afford);
+    let count = 1;
+    const buy = h('button', { type: 'button', class: 'button button--system' });
+    const pieces = piecesPicker(most, t('Ile sztuk'), (next) => set(next), t('najwięcej'));
+    function set(next) {
+      count = Math.min(most, Math.max(1, next));
+      pieces.show(count);
+      buy.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * good.price) });
+    }
+    set(count);
+    buy.addEventListener('click', (event) =>
+      withButton(event.currentTarget, async () => {
+        const answer = await call('POST', '/api/settlement/herbalist/buy', { id: good.key, count });
+        closeSheet();
+        apply(answer);
+        // `taught`: the rare recipes the trade made her teach (121 A).
+        const { name, count: bought, gold, points, taught } = answer.bought;
+        toast(
+          `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Jagną i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}${taught ? ` ${taught}` : ''}`,
+        );
+      }),
+    );
     openSheet(
       h('h2', { class: 'sheet-title', text: good.name }),
       h('p', {
         class: 'sheet-text',
-        text: t('{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: na tyle starczy złota.', { price: formatNumber(good.price), most: formatNumber(most) }),
+        text: t('{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: na tyle starczy złota.', { price: formatNumber(good.price), most: formatNumber(afford) }),
       }),
-      field.element,
-      h(
-        'div',
-        { class: 'sheet-actions' },
-        h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
-        h('button', {
-          type: 'button',
-          class: 'button button--system',
-          text: t('Kup'),
-          onClick: (event) =>
-            withButton(event.currentTarget, async () => {
-              const answer = await call('POST', '/api/settlement/herbalist/buy', { id: good.key, count: field.read() });
-              closeSheet();
-              apply(answer);
-              // `taught`: the rare recipes the trade made her teach (121 A).
-              const { name, count, gold, points, taught } = answer.bought;
-              toast(
-                `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(count), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Jagną i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}${taught ? ` ${taught}` : ''}`,
-              );
-            }),
-        }),
-      ),
+      pieces.node,
+      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), buy),
     );
   }
 
@@ -1145,20 +1147,16 @@ export function mountSettlement(container, { params = {} } = {}) {
 
   // Selling to Jagna: as many pieces as chosen, one at first (the author:
   // "Powinno się móc tez sprzedać pojedyncze sztuki tego co mam u Zielarki
-  // a nie tylko wszystko"), as at the scrapper's in the bag.
+  // a nie tylko wszystko"), as at the scrapper's in the bag, on a slider
+  // beside "−" and "+" (#330).
   function herbalistSellSheet(good) {
     let count = 1;
-    const value = h('output', { class: 'herb-count-value' });
     const sell = h('button', { type: 'button', class: 'button button--system' });
-    const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
-    const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
-    const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(good.count) });
+    const pieces = piecesPicker(good.count, t('Ile sztuk'), (next) => set(next));
     function set(next) {
       count = Math.min(good.count, Math.max(1, next));
-      value.textContent = t('{count} szt.', { count: formatNumber(count) });
+      pieces.show(count);
       sell.textContent = t('Sprzedaj za {gold} zł.', { gold: formatNumber(saleGold(good.price, count)) });
-      less.disabled = count === 1;
-      more.disabled = count === good.count;
     }
     set(count);
     sell.addEventListener('click', (event) =>
@@ -1182,7 +1180,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           scrap: formatDecimal(good.scrap),
         }),
       }),
-      h('div', { class: 'herb-count' }, less, value, more, all),
+      pieces.node,
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), sell),
     );
   }
@@ -1244,25 +1242,35 @@ export function mountSettlement(container, { params = {} } = {}) {
     },
   };
 
-  // A scroll of the Kuźnia: as many as today's left and the gold allow,
-  // typed in, or the most at once under "Kup wszystkie" (a moderator's
-  // idea the author passed on, 4.12.2026: "Na ogół i tak się kupuje cały
-  // zapas", and on a phone the amount must be typed).
+  // A scroll of the Kuźnia: as many as today's left and the gold allow, on
+  // a slider beside "−" and "+" (#330), or the most at once under "Kup
+  // wszystkie" (a moderator's idea the author passed on, 4.12.2026: "Na
+  // ogół i tak się kupuje cały zapas"), which leaves the slider without
+  // its own link to the most.
   function scrollSheet(which = 'scroll') {
     const scroll = data.forge[which];
     const words = SCROLLS[which];
     const most = Math.min(scroll.left, Math.floor(state.character.gold / scroll.price));
-    const field = numberField('forge-scroll-count', t('Ile zwojów'), 1, 1, Math.max(1, most));
+    let count = 1;
+    const go = h('button', { type: 'button', class: 'button button--system' });
+    const pieces = piecesPicker(Math.max(1, most), t('Ile zwojów'), (next) => set(next), null);
+    function set(next) {
+      count = Math.min(Math.max(1, most), Math.max(1, next));
+      pieces.show(count);
+      go.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * scroll.price) });
+    }
+    set(count);
     const buy = (amount) => (event) =>
       withButton(event.currentTarget, async () => {
         const answer = await call('POST', '/api/settlement/forge/scrolls', { count: amount(), kind: words.kind });
         closeSheet();
         apply(answer);
-        const { count, gold, points } = answer.bought;
+        const { count: bought, gold, points } = answer.bought;
         toast(
-          `${t('Kupione: {name} ×{count} za {gold} zł.', { name: t(words.name), count: formatNumber(count), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Żelisławem i reputacja Bractwa Kowali +{points}.', { points })}` : ''}`,
+          `${t('Kupione: {name} ×{count} za {gold} zł.', { name: t(words.name), count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Żelisławem i reputacja Bractwa Kowali +{points}.', { points })}` : ''}`,
         );
       });
+    go.addEventListener('click', buy(() => count));
     openSheet(
       h('h2', { class: 'sheet-title forge-scroll-title' }, scrollArt(words.icon, 32), t(words.plural)),
       h('p', {
@@ -1270,13 +1278,8 @@ export function mountSettlement(container, { params = {} } = {}) {
         text: t('{price} zł. za sztukę. Możesz kupić najwyżej {most}: tyle kowal ma dziś dla Ciebie i na tyle starczy złota.', { price: formatNumber(scroll.price), most: formatNumber(most) }),
       }),
       most > 1 && h('button', { type: 'button', class: 'button button--system', 'data-buy-all': '', text: buyAllText(most, scroll.left, scroll.price), onClick: buy(() => most) }),
-      field.element,
-      h(
-        'div',
-        { class: 'sheet-actions' },
-        h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
-        h('button', { type: 'button', class: 'button button--system', text: t('Kup'), onClick: buy(() => field.read()) }),
-      ),
+      pieces.node,
+      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
     );
   }
 
@@ -1379,23 +1382,19 @@ export function mountSettlement(container, { params = {} } = {}) {
 
     function pickCount(stack) {
       // As many pieces as the stack has and the gold pays for, one at least.
+      // On a slider beside "−" and "+", as his buying and selling (#330).
       const most = Math.max(1, Math.min(stack.count, Math.floor(state.character.gold / stack.gold)));
       let count = 1;
-      const value = h('output', { class: 'herb-count-value' });
       const cost = h('div', { class: 'stack' });
       const go = h('button', { type: 'button', class: 'button button--world' });
-      const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
-      const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
-      const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(most) });
+      const pieces = piecesPicker(most, t('Ile sztuk'), (next) => set(next));
       function set(next) {
         count = Math.min(most, Math.max(1, next));
-        value.textContent = t('{count} szt.', { count: formatNumber(count) });
+        pieces.show(count);
         const part = costPart({ gold: stack.gold * count, need: null, title: t('Koszt przeszycia') });
         fill(cost, part.element);
         go.textContent = part.goldShort > 0 ? t('Brakuje złota') : t('Przeszyj');
         go.disabled = part.goldShort > 0;
-        less.disabled = count === 1;
-        more.disabled = count === most;
       }
       go.addEventListener('click', (event) =>
         withButton(event.currentTarget, async () => {
@@ -1409,7 +1408,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         stackName(stack),
         stitchChange(stack.rarity, stack.rarityName, stack.next, stack.nextName),
         h('p', { class: 'muted', text: t('Przeszycie jednej sztuki kosztuje {gold} zł.', { gold: formatNumber(stack.gold) }) }),
-        h('div', { class: 'herb-count' }, less, value, more, all),
+        pieces.node,
         cost,
         go,
       );
