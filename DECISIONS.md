@@ -3386,6 +3386,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Pełna karta cudzego przedmiotu (#365, 15.12.2026, od 0.7.69)
+
+Autor: „Niech pokazuje na karcie postaci jak się sprawdza przedmiot danej osoby wszystko włącznie z tierem tego przedmiotu” (15.12.2026).
+
+1. **Co widać.** Przedmiot w ekwipunku innej postaci (jej karta, `src/client/profile.js`) pokazuje to samo co karta własnego przedmiotu. W nagłówku: rzadkość, rodzaj, poziom, Tier i „przekuty u Żelisława”. W środku: liczby, klasy i formy („Dla klas”, „Nie dla”), wymagany poziom klasy ze względu na Tier, wymagany poziom klasy lub postaci ze względu na poziom przedmiotu i to, że Żelisław już go przekuł. Pola dodaje serwer w `characterProfile` (`src/server/characters.js`).
+2. **Czego nie widać.** Ceny u złomiarza (to sprawa właściciela) i wierszy „u Ciebie jako …”, które liczą się dla oglądającego, jak dotąd.
+3. **Kod.** Wiersze wymagań i przekucia daje jedna funkcja, `requirementLines` (`src/client/screens/character.js`), dla karty własnego i cudzego przedmiotu.
+4. **Test:** `test/characters.test.js`: Tier, oba wymagania i przekucie przedmiotu na karcie innej postaci zgadzają się z kartą przedmiotu, a ceny nie ma.
+
 ## Linki na czacie gildii dla lidera i zastępców (#360, 15.12.2026, od 0.7.68)
 
 Autor: „Pozwól liderom i zastępcom dodawać linki na czacie gildii” (15.12.2026).

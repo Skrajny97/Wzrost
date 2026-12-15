@@ -24,7 +24,7 @@ import { SLOT_ICONS } from './icons.js';
 import { simpleMode } from './power.js';
 import { call, isUnlocked, state } from './state.js';
 import { closeSheet, confirmAction, framedName, guildTag, openSheet, toast, withButton } from './ui.js';
-import { classLines, gemFold, itemSummary, propertyLines, starsLine } from './screens/character.js';
+import { classLines, gemFold, itemSummary, propertyLines, requirementLines, starsLine } from './screens/character.js';
 import { simpleSkillText, skillCardText, skillIcon } from './screens/skills.js';
 import { proposeTrade } from './screens/trade.js';
 import { duelButton } from './card-duel.js';
@@ -95,7 +95,8 @@ export async function openProfile(name, { onChange, mention } = {}) {
             ? h(
                 'details',
                 { class: 'profile-item' },
-                h('summary', {}, itemSummary(item)),
+                // Its Tier in its head, as in the Targowisko (#365).
+                h('summary', {}, itemSummary(item, { tier: true })),
                 h(
                   'ul',
                   { class: 'item-properties' },
@@ -105,6 +106,9 @@ export async function openProfile(name, { onChange, mention } = {}) {
                   item.gem && gemFold(item.gem),
                   item.stars > 0 && starsLine(item),
                   classLines(item),
+                  // What wearing it asks for, and whether Żelisław raised
+                  // it, as on the item's own card (#365).
+                  requirementLines(item),
                 ),
               )
             : h('p', { class: 'profile-empty' }, icon(SLOT_ICONS[slot] ?? 'unknown', { size: 20 }), h('span', { text: t('{slot}: pusto', { slot: slotName }) })),

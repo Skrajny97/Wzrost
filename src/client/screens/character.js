@@ -2816,6 +2816,20 @@ export function classLines(item) {
   ];
 }
 
+// What wearing an item asks for, and whether the Kowal raised it, on its
+// card and on another character's (profile.js, #365). The two requirements
+// say what sets them (the author, 10.12.2026): the Tier asks for a class
+// level, the item's level for a level of the class or the character,
+// whichever is higher (wearLevelFor in items.js).
+export function requirementLines(item) {
+  return [
+    item.classLevel && h('li', { class: 'item-classes', text: t('Ze względu na Tier wymaga: {level}. poziom klasy', { level: item.classLevel }) }),
+    item.wearLevel && h('li', { class: 'item-classes', text: t('Ze względu na poziom przedmiotu wymaga: {level}. poziom klasy lub postaci', { level: item.wearLevel }) }),
+    // Raised by the Kowal, once per item (the author, 12.11.2026).
+    item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
+  ];
+}
+
 // The lines of an item's numbers on its card. With a gem set in it, each
 // number as it is without the gem, and beside it in brackets, in the gem's
 // colour, as it is with it (906 B, the author: „Niech pokazują itemki bazowe
@@ -2881,13 +2895,7 @@ export function itemDetails(item, { small = false } = {}) {
       // The Zaklinaczka's stars, which its numbers above include (1180 B).
       item.stars > 0 && starsLine(item),
       classLines(item),
-      // The two requirements say what sets them (the author, 10.12.2026):
-      // the Tier asks for a class level, the item's level for a level of the
-      // class or the character, whichever is higher (wearLevelFor in items.js).
-      item.classLevel && h('li', { class: 'item-classes', text: t('Ze względu na Tier wymaga: {level}. poziom klasy', { level: item.classLevel }) }),
-      item.wearLevel && h('li', { class: 'item-classes', text: t('Ze względu na poziom przedmiotu wymaga: {level}. poziom klasy lub postaci', { level: item.wearLevel }) }),
-      // Raised by the Kowal, once per item (the author, 12.11.2026).
-      item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
+      requirementLines(item),
       item.price !== undefined && h('li', { class: 'item-price', text: t('U złomiarza: {gold} złota', { gold: formatNumber(item.price) }) }),
     ),
   );
