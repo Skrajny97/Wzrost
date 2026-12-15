@@ -121,6 +121,7 @@
       "facebook": { "label": "Visit us on Facebook" },
       "tiktok": { "label": "Follow us on TikTok" },
       "wattpad": { "label": "Read the novel set in the game's world" },
+      "royalroad": { "label": "Read the novel on Royal Road" },
       "wiki": { "label": "Browse the players' wiki (in Polish)" },
       "youtube": { "label": "Listen to the game's music" }
     }

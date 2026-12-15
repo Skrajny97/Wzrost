@@ -3386,6 +3386,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Przycisk Royal Road w angielskiej wersji (#367, 15.12.2026, od 0.7.71)
+
+Autor: „Na angielską wersję gry wrzuć analogiczny przycisk do czytania nowelki na WattPadzie czyli "Czytaj nowelkę na RoyalRoad" oczywiście po angielsku, a oto link do niej: https://www.royalroad.com/fiction/206078/insight” (15.12.2026).
+
+1. **Gdzie.** Angielska wersja gry ma w Ustawieniach, w miejscu Wattpada (pod TikTokiem), wiersz „Royal Road” z przyciskiem „Read the novel on Royal Road”, który otwiera powieść na Royal Road. Polska wersja zostaje przy Wattpadzie, bo powieść na Wattpadzie jest po polsku, a na Royal Road po angielsku: każdy gracz dostaje powieść w języku swojej gry.
+2. **Dane.** Miejsce w `data/community.json` (`social.places`) może mieć `lang` („pl” albo „en”): pokazuje się wtedy tylko w wersji gry w tym języku. Wattpad ma `lang: "pl"`, Royal Road `lang: "en"`, a miejsca bez `lang` pokazują się w obu. Serwer odsiewa miejsca w `publicContent()` (`src/server/content.js`), więc strona dostaje tylko swoje. Schemat pilnuje, żeby link Royal Road prowadził na royalroad.com.
+3. **Znak.** Royal Road nie ma znaku w Simple Icons, skąd są znaki pozostałych miejsc, a jego własnego logo nie rysujemy sami. Wiersz ma więc zwykłą otwartą książkę, białą na królewskim fiolecie (#5B3A8E), na takim samym zaokrąglonym kafelku jak Wattpad i YouTube.
+4. **Testy.** `test/social.test.js`: link Royal Road, dobre i złe linki dla tego miejsca, zła wartość `lang`, lista miejsc w polskiej wersji (bez Royal Road) i w angielskiej (Royal Road zamiast Wattpada) oraz wiersz w angielskich Ustawieniach z jego znakiem.
+
 ## Mocniejsza Kultywacja na wyższych poziomach (#363, 15.12.2026, od 0.7.70)
 
 Autor: „Kultywacja potrzebuje boosta jak widać na wyższych jej poziomach powinna dawać o wiele więcej i szybciej XP postaci” (15.12.2026). Na zrzucie: postać 278, klasa 302, Kultywacja 27, Awatar przez 8 godzin +2 810 174 XP postaci, „dogoni klasę po 5207 h 21 min”.

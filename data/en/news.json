@@ -2352,6 +2352,10 @@
     "0.7.70": {
       "title": "Version 0.7.70",
       "body": "- Cultivation now gives much more Character XP: each of its levels adds +100% Character XP to meditation. At level 27 a meditation gives 28 times as much Character XP as before.\n- The Cultivation card and report show both bonuses: to Character XP from explorations and from meditation."
+    },
+    "0.7.71": {
+      "title": "Version 0.7.71",
+      "body": "- The Settings now have a button to read the novel in English on Royal Road. It replaces the Wattpad button, whose novel is in Polish."
     }
   }
 }

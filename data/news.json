@@ -2945,6 +2945,11 @@
       "id": "0.7.70",
       "title": "Wersja 0.7.70",
       "body": "- Kultywacja daje teraz o wiele więcej XP postaci: każdy jej poziom dodaje medytacji +100% XP postaci. Na poziomie 27 medytacja daje 28 razy tyle XP postaci co dotąd.\n- Karta i raport Kultywacji pokazują obie premie: do XP postaci z wypraw i z medytacji."
+    },
+    {
+      "id": "0.7.71",
+      "title": "Wersja 0.7.71",
+      "body": "- Angielska wersja gry ma w Ustawieniach, w miejscu Wattpada, przycisk do powieści po angielsku na Royal Road."
     }
   ]
 }
