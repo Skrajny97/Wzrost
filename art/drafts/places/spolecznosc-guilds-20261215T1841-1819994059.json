@@ -1,0 +1,14 @@
+{
+  "id": "spolecznosc-guilds",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a large guild banner with a golden heraldic emblem hanging above a small oak table close to the viewer in a cosy village tavern hall at night, the scene fills the whole square frame from the top edge to the bottom edge, crossed swords and round shields on the stone wall around it, a heavy guild book and a quill on the table, two candles with a warm glow, the banner in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with warm candle light and gold accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
