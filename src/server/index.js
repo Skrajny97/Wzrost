@@ -92,7 +92,7 @@ import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { ApiError, errorResponse, json } from './http.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
-import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
+import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
 import { cancelHunt, claimHunt, eatDish, huntNewsView, huntOptions, huntYieldView, quickHunt, startHunt } from './hunts.js';
 import { startCultivation } from './cultivation.js';
 import { claimOrb } from './orbs.js';
@@ -408,6 +408,8 @@ const routes = [
   ['GET', '/api/market', getMarket],
   // The Targowisko's Rejestr (market.js).
   ['GET', '/api/market/log', getMarketLog],
+  // The average price of a piece of each good over the last days (market.js).
+  ['GET', '/api/market/averages', getMarketAverages],
   ['GET', '/api/market/power', getOfferPower],
   ['POST', '/api/market/list', listOffer],
   ['POST', '/api/market/bid', bidOnOffer],
