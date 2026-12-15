@@ -3386,6 +3386,44 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## „Włóż karty spoza talii” w Skrzyni Konta (#346, 15.12.2026, od 0.7.59)
+
+Pomysł gracza z Discorda, który przekazał autor: „Powinna być opcja "włóż wszystkie karty które nie są w talii"”. Autor: „W skrzyni konta taka opcja potrzebna” (15.12.2026).
+
+1. **Gdzie.** Zakładka „Karty” w Skrzyni Konta ma pod listą przycisk „Włóż karty spoza talii ({count})”. Widać go, gdy postać ma choć jedną taką kartę.
+2. **Co wkłada.** Wszystkie karty stworów i karty efektów, których nie ma w żadnej zapisanej talii postaci, ze wszystkimi sztukami. Zostają:
+   - karty z każdej talii;
+   - karty, którymi postać gra w trwającej partii, jak przy zwykłym „Włóż”.
+   Sztuki od innych postaci trafiają do skrzyni z tym oznaczeniem, jak przy zwykłym „Włóż”.
+3. **Potwierdzenie.** Przed włożeniem okno mówi, ile kart i ile sztuk trafi do skrzyni i że wyjąć je może każda postać na koncie. Gdy spadnie premia kolekcji (884 A liczy tylko karty z własnego znaleziska, które postać ma u siebie), okno podaje premię teraz i po włożeniu, a gdy premia spadnie do zera, że zniknie, „dopóki tych kart nie weźmiesz z powrotem”. Własne sztuki wracają ze skrzyni jako własne, więc premia wraca po ich wyjęciu.
+4. **Brakujący szczegół: talie liczą się w chwili wkładania.** Serwer sprawdza talie i trwające partie w chwili naciśnięcia. Kartę dodaną potem do talii trzeba najpierw wyjąć ze skrzyni.
+5. **Po angielsku:** „Put in cards outside decks ({count})”, „Put in the cards outside your decks?”, „Put in the cards” i zdania okna i powiadomienia.
+6. **Jak to działa w kodzie.** `POST /api/chest/put-many` z `{ all: 'cards' }` (`putSpareCardsInChest` w `src/server/chest-cards.js`) zapisuje wszystko jedną paczką z kontrolą wersji postaci, jak „Włóż wszystko” (#294). Widok skrzyni ma `cards.spare`: liczbę kart, sztuk i premię kolekcji teraz i po włożeniu. Gdy nie ma czego włożyć, serwer odmawia (`no_spare_cards`).
+7. **Testy:** `test/chest-cards.test.js` (co idzie, a co zostaje, sztuki od innych, premia, druga próba) i `test/chest-put-many.test.js`.
+
+## „Zaznacz wszystko” w „Rozbierz kilka” (#347, 15.12.2026, od 0.7.59)
+
+Autor: „w Plecaku kiedy klika się rozbierz kilka i otwiera się nowe okno rozbiórki to niech w nim będzie opcja "Zaznacz wszystko"” (15.12.2026).
+
+1. **Przycisk.** W oknie „Rozbierz kilka”, nad kafelkami, obok „Zaznacz gorsze” (1701), stoi „Zaznacz wszystko ({count})”. Zaznacza wszystkie przedmioty, które Stół rozbiórki może rozebrać, bez ulubionych, bo tych stół nigdy nie rozbiera. Gdy wszystkie są zaznaczone, przycisk zmienia się na „Odznacz wszystko”.
+2. **Brakujący szczegół:** przycisk jest, gdy w oknie są co najmniej dwa przedmioty do zaznaczenia. Gdy zaznaczone potrzebują więcej miejsc w kolejce stołu, niż jest wolnych, okno mówi to jak dotąd i „Rozbierz” czeka.
+3. **Po angielsku:** „Mark all ({count})” i „Unmark all”.
+
+## Druid: ent wytrzymały, niedźwiedź bije mocniej (#344, 15.12.2026, od 0.7.59)
+
+Autor: „Mam wrażenie, że u Druida niedźwiedź i ent nie mają zrobionych oddzielnych funkcji, mimo że niby dzielą się na obronę i atak - mają podobne obrażenia i HP. Sprawdź to i spróbuj zmienić wyważając dobrze tak, by ten podział występował na bardziej tankowatego enta i bardziej agresywnego bijącego mocniej niedźwiedzia” (15.12.2026).
+
+1. **Co było.** Na najwyższym poziomie umiejętności ent miał 0,78 puli przywołań w HP, a niedźwiedź 0,61. Ciosy miały prawie równe: 2,72 i 2,64. Podziału na obronę i atak prawie nie było widać.
+2. **Ent (Przywołanie enta):** HP ×1,13 (0,59–0,88 zamiast 0,52–0,78), ciosy bez zmian. Ent jest pierwszym przywołańcem Druida, więc to on ściąga na siebie ciosy wrogów (0.5.11).
+3. **Niedźwiedź (Przywołanie niedźwiedzia):** połowa HP (0,22–0,31 zamiast 0,43–0,61) i ciosy ×1,35 (2,25–3,56 zamiast 1,67–2,64). Ent ma teraz ponad dwa razy więcej HP, a niedźwiedź bije o 31% mocniej niż ent.
+4. **Prastary dąb (Przebudzenie dębu Arcydruida),** który rozwija enta: też HP ×1,13 (0,64–0,85), żeby ewolucja nie osłabiała umiejętności. Stosunek jego HP do HP enta zostaje taki jak przed zmianą. Zew zwierząt, który rozwija niedźwiedzia, zostaje bez zmian: jego stado ma razem nadal więcej HP i mocniejsze ciosy niż nowy niedźwiedź.
+5. **Opisy** po polsku i po angielsku mówią o podziale: ent długo ściąga na siebie ciosy, a niedźwiedź pada szybciej, ale rani mocniej.
+6. **Liczby z symulacji:**
+   - Arena, odsetek wygranych pojedynków Druida: 100. poziom 35,9% → 43,9%, 130. poziom 45,4% → 54,4%, 160. poziom 33,1% → 43,6%. Arcydruid na 200. poziomie bez zmian (36,7% → 36,4%).
+   - Wieża Solo na 140. poziomie: mediana piętra 103,5 → 111,5. Piętnaście form ma od 89 do 119.
+   - Wyprawy na 100. poziomie: XP na godzinę 121 329 → 124 284 (+2,4%).
+7. **Test:** `test/druid-summons.test.js` (ent ma ponad dwa razy więcej HP niż niedźwiedź, a niedźwiedź bije o ponad 25% mocniej, na pierwszym i najwyższym poziomie umiejętności) oraz dotychczasowe testy przywołań, ewolucji, Areny i Wież.
+
 ## „Rozegraj pozostałe partie” przy każdym stole kart (#338, 15.12.2026, od 0.7.57)
 
 Autor: „Kolejne zadanie to poza Partią i Szybką Partią - przycisk "Rozegraj pozostałe partie" przy każdej opcji grze w karty, który będzie obejmował pozostałe gry o stawkę na dany dzień.” (15.12.2026).

@@ -1606,28 +1606,28 @@
       "from": "elemental-summon",
       "name": "Przywołanie enta",
       "style": "obrona",
-      "description": "Z ziemi wyrasta drzewiec o korze twardej jak kamień. Ściąga na siebie ciosy i oddaje gałęziami.",
+      "description": "Z ziemi wyrasta drzewiec o korze twardej jak kamień. Długo ściąga na siebie ciosy i oddaje gałęziami.",
       "effect": "Przywołuje enta na {turns|swój ruch|swoje ruchy|swoich ruchów}. Ent staje przed postacią z HP równym {hp%} jej maks. many i ściąga na siebie ciosy wrogów. Co ruch bije gałęziami losowego wroga za {power%} obrażeń.",
-      "brief": "Przywołuje enta, który ściąga na siebie ciosy i bije wrogów gałęziami.",
+      "brief": "Przywołuje wytrzymałego enta, który długo ściąga na siebie ciosy i bije wrogów gałęziami.",
       "kind": "summon",
       "mana": 20,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.5216, 0.7825], "power": [1.625, 2.719], "physical": true, "summon": "ent", "summonName": "Ent" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.5894, 0.8842], "power": [1.625, 2.719], "physical": true, "summon": "ent", "summonName": "Ent" }
     },
     {
       "id": "bear-summon",
       "evolution": "druid",
       "name": "Przywołanie niedźwiedzia",
       "style": "atak",
-      "description": "Z gęstwiny wychodzi niedźwiedź i staje między Druidem a wrogami. Kto podejdzie bliżej, poczuje jego pazury.",
+      "description": "Z gęstwiny wychodzi niedźwiedź i staje między Druidem a wrogami. Pada szybciej niż ent, ale pazurami rani dużo mocniej.",
       "effect": "Przywołuje niedźwiedzia na {turns|swój ruch|swoje ruchy|swoich ruchów}. Niedźwiedź staje przed postacią z HP równym {hp%} jej maks. many i ściąga na siebie ciosy wrogów. Co ruch rwie pazurami losowego wroga za {power%} obrażeń.",
-      "brief": "Przywołuje niedźwiedzia, który ściąga na siebie ciosy i rwie wrogów pazurami.",
+      "brief": "Przywołuje niedźwiedzia, który rwie wrogów pazurami mocniej niż ent, ale szybciej pada.",
       "kind": "summon",
       "mana": 20,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.4311, 0.6115], "power": [1.666, 2.638], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.2155, 0.3058], "power": [2.249, 3.561], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
     },
     {
       "id": "great-renewal",
@@ -2017,7 +2017,7 @@
       "mana": 22,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.5624, 0.7531], "power": [2.302, 3.379], "physical": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.6355, 0.851], "power": [2.302, 3.379], "physical": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
     },
     {
       "id": "bison-call",

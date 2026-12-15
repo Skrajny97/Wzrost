@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { cardAfter, starterDeck } from '../src/engine/index.js';
+import { cardAfter, cardExplorationBonus, cardHomes, starterDeck } from '../src/engine/index.js';
 import { putGoodsInChest } from '../src/server/chest.js';
 import { readFeatures } from '../src/server/features.js';
 import { content } from './helpers/content.js';
@@ -331,6 +331,63 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     await run("UPDATE card_duels SET state = 'done'");
     await run('DELETE FROM card_arena_matches');
     for (const id of ['badger', 'viper']) assert.equal((await put('card', id, 1)).status, 200, id);
+  });
+
+  test('„Włóż karty spoza talii” puts in every card of no deck with all its copies; the decks and a running match keep theirs', async () => {
+    const mira = await create('Mira');
+    assert.equal((await call('POST', '/api/cards/starter', { cookie })).status, 200);
+    const [effectInDeck, effectSpare] = content.cards.effects.cards.map((one) => one.id);
+    const others = [...cardHomes(content).keys()].filter((id) => !STARTER.includes(id) && id !== FIND);
+    const spare = others.slice(0, 9);
+    const busy = others[9];
+    await give(mira, IN_DECK, 3);
+    await give(mira, FIND, 2);
+    await run('UPDATE cards SET traded = 1 WHERE character_id = ? AND monster_id = ?', mira, FIND);
+    for (const id of spare) await give(mira, id, 1);
+    await give(mira, busy, 1);
+    await giveEffect(mira, effectInDeck, 2);
+    await giveEffect(mira, effectSpare, 2);
+    await run('UPDATE card_decks SET effects = ? WHERE character_id = ?', JSON.stringify([effectInDeck]), mira);
+    // A live match plays the busy card on Mira's side.
+    const druga = await create('Druga');
+    await choose(mira);
+    const side = (ids) => ({ cards: ids.map((id, key) => ({ key, id, level: 1 })), effects: [] });
+    await run(
+      "INSERT INTO card_duels (from_id, to_id, stake, state, game, created_at, updated_at) VALUES (?, ?, 0, 'playing', ?, 1, 1)",
+      mira,
+      druga,
+      JSON.stringify({ me: side([busy]), foe: side(['wolf']) }),
+    );
+    // The chest tells how many cards and copies would go, and the collection's
+    // bonus now and after: 22 cards of her own (12 of the deck, 9 more and the
+    // find with a copy of her own), 12 after.
+    const own = STARTER.length + spare.length + 2;
+    assert.deepEqual((await chest()).cards.spare, {
+      count: spare.length + 2,
+      copies: spare.length + 2 + 2,
+      bonus: { now: cardExplorationBonus(own, content), after: cardExplorationBonus(own - spare.length - 1, content) },
+    });
+    assert.ok(cardExplorationBonus(own - spare.length - 1, content).xp < cardExplorationBonus(own, content).xp, 'the bonus falls');
+
+    const answer = await call('POST', '/api/chest/put-many', { cookie, body: { all: 'cards' } });
+    assert.equal(answer.status, 200, JSON.stringify(answer.data));
+    assert.deepEqual(answer.data.put, { count: spare.length + 2, copies: spare.length + 4, of: spare.length + 2 });
+    for (const id of [FIND, ...spare]) assert.equal(await copiesOf(mira, id), 0, id);
+    assert.equal(await effectCopies(mira, effectSpare), 0);
+    assert.equal(await copiesOf(mira, IN_DECK), 3, 'a card of the deck stays with all its copies');
+    assert.equal(await effectCopies(mira, effectInDeck), 2, 'so does an effect card of the deck');
+    assert.equal(await copiesOf(mira, busy), 1, 'a card the match plays stays');
+    // All the copies went in, those from others marked so.
+    assert.deepEqual({ ...(await first("SELECT count, traded FROM chest_goods WHERE kind = 'card' AND good = ?", FIND)) }, { count: 2, traded: 1 });
+    assert.deepEqual(
+      cardsIn(answer.data.chest).filter((good) => good.id === effectSpare),
+      [{ kind: 'effect-card', id: effectSpare, count: 2, own: 2, have: 0 }],
+    );
+    assert.deepEqual(answer.data.chest.cards.spare.count, 0);
+    const { cards } = (await call('GET', '/api/cards', { cookie })).data;
+    assert.equal(cards.decks.slots[cards.decks.active - 1].whole, true, 'the deck stays whole');
+    // Nothing more to put in.
+    assert.deepEqual(refusal(await call('POST', '/api/chest/put-many', { cookie, body: { all: 'cards' } })), [409, 'no_spare_cards', WORDS.spareNone]);
   });
 
   test("a write that finds the card changed meanwhile moves nothing and says so", async () => {

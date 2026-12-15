@@ -222,10 +222,15 @@ describe('many things into the Skrzynia Konta at once', () => {
     assert.deepEqual((await holdings('Mira')).herbs, { [HERB]: 8 });
 
     // A list the chest cannot take, a card among them.
-    for (const body of [{}, { all: 'gold' }, { all: 'cards' }, { items: [] }, { items: ['1'] }, { items: [two, two] }, { goods: ['herb:nothing'] }, { goods: [`card:${CARD}`] }, { goods: HERB }]) {
+    for (const body of [{}, { all: 'gold' }, { items: [] }, { items: ['1'] }, { items: [two, two] }, { goods: ['herb:nothing'] }, { goods: [`card:${CARD}`] }, { goods: HERB }]) {
       const refused = await putMany(body);
       assert.deepEqual([refused.status, refused.data.error.code, refused.data.error.message], [400, 'invalid_put', 'Wybierz, co włożyć do Skrzyni Konta.'], JSON.stringify(body));
     }
+
+    // "Włóż karty spoza talii" (#346, test/chest-cards.test.js) asks for all
+    // the cards: Mira has none of her own, so there is nothing to put in.
+    const cards = await putMany({ all: 'cards' });
+    assert.deepEqual([cards.status, cards.data.error.code], [409, 'no_spare_cards']);
 
     // An item a gem is being set in (jewelcraft.js): marked, it refuses the
     // request; with "Włóż wszystko" it stays in the bag.

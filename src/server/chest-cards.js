@@ -20,10 +20,31 @@
 // two taps move the copies once; a stale tap gets the chest's "changed
 // meanwhile".
 
-import { chestTakes } from '../engine/index.js';
+import { cardExplorationBonus, chestTakes } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
-import { CARD_KINDS, addCopies, cardBusy, cardDecks, cardNames, cardOrder, faceOf, filled, freeCondition, goodsWords, heldCards, heldCondition, knownCard, leaving, ownedCards, setCopies } from './card-goods.js';
-import { cardCollection, cardsHere, effectCollection } from './cards.js';
+import {
+  CARD_KINDS,
+  addCopies,
+  busyCards,
+  cardBusy,
+  cardDecks,
+  cardNames,
+  cardOrder,
+  faceOf,
+  filled,
+  freeCondition,
+  freeManyCondition,
+  goodsWords,
+  heldCards,
+  heldCondition,
+  heldManyCondition,
+  knownCard,
+  leaving,
+  ownedCards,
+  setCopies,
+  setManyCopies,
+} from './card-goods.js';
+import { cardCollection, cardsHere, effectCollection, ownCardCollection } from './cards.js';
 import { content } from './content.js';
 import { ApiError } from './http.js';
 
@@ -41,14 +62,90 @@ export function cardGoodView(kind, id) {
 // each with the saved decks it is in (their numbers and names, 938 and
 // 939); with the copies of each card it has (`have`, by "kind:id"), which
 // the cards in the chest tell it (what taking them would give), and the
-// words of the page. Null where the game has no cards.
+// words of the page. Null where the game has no cards. With what "Włóż
+// karty spoza talii" would put in (`spare`, below): how many cards, how
+// many copies, and the collection's bonus now and after (884 A: it counts
+// the creatures' cards with a copy of the character's own).
 export async function chestCards(db, row) {
   if (!cardsHere()) return null;
-  const [collection, effects] = await Promise.all([cardCollection(db, row.id), effectCollection(db, row.id)]);
+  const [collection, effects, ownNow] = await Promise.all([cardCollection(db, row.id), effectCollection(db, row.id), ownCardCollection(db, row.id)]);
   const inDecks = await cardDecks(db, row.id, collection);
   const own = await ownedCards(db, row.id, { collection, effects, with: (kind, id) => ({ decks: inDecks(kind, id) }) });
   const have = new Map([...[...collection].map(([id, copies]) => [`card:${id}`, copies]), ...[...effects].map(([id, copies]) => [`effect-card:${id}`, copies])]);
-  return { have, view: { texts: goodsWords(), maxLevel: content().cards.stats.maxLevel, own } };
+  const spare = own.filter((entry) => !entry.busy && entry.decks.length === 0 && entry.copies > 0);
+  const counted = ownNow.size;
+  const after = counted - spare.filter((entry) => entry.kind === 'card' && ownNow.has(entry.id)).length;
+  return {
+    have,
+    view: {
+      texts: goodsWords(),
+      maxLevel: content().cards.stats.maxLevel,
+      own,
+      spare: {
+        count: spare.length,
+        copies: spare.reduce((sum, entry) => sum + entry.copies, 0),
+        bonus: { now: cardExplorationBonus(counted, content()), after: cardExplorationBonus(after, content()) },
+      },
+    },
+  };
+}
+
+// "Włóż karty spoza talii" (a player's idea the author passed on, 15.12.2026:
+// „Powinna być opcja "włóż wszystkie karty które nie są w talii"”;
+// putManyInChest { all: 'cards' } in chest.js): every card of the
+// character's collection, a creature's or an effect card, that none of its
+// decks holds (cardDecks: the saved slots, the deck in play as it is) and no
+// match running now plays, each with all its copies, those from others
+// marked so, as "Włóż kartę" with all of them puts it. The decks stay whole.
+// Read when asked, in one batch valid only while the character and its rows
+// of those cards are as read and no match plays them (else `changed`); none
+// to put in says so (409), and without cards in the game it is `invalid`.
+// Its answer: how many cards and copies went in.
+export async function putSpareCardsInChest(context, session, player, { changed, invalid }) {
+  if (!cardsHere()) throw invalid();
+  const { row } = player;
+  const db = context.env.DB;
+  const [collection, effects] = await Promise.all([cardCollection(db, row.id), effectCollection(db, row.id)]);
+  const [inDecks, busy] = await Promise.all([cardDecks(db, row.id, collection), busyCards(db, row.id)]);
+  const spareOf = (kind, held) => [...held].filter(([id, copies]) => copies > 0 && !busy[kind].has(id) && inDecks(kind, id).length === 0).map(([id]) => id);
+  const ids = { card: spareOf('card', collection), 'effect-card': spareOf('effect-card', effects) };
+  const heads = [];
+  const moves = [];
+  const rows = [];
+  let copies = 0;
+  for (const kind of ['card', 'effect-card']) {
+    if (ids[kind].length === 0) continue;
+    const held = await heldCards(db, row.id, kind, ids[kind]);
+    heads.push(heldManyCondition(kind, row.id, Object.fromEntries(held)), freeManyCondition(kind, row.id, ids[kind]));
+    const finals = {};
+    for (const [id, one] of held) {
+      if (one.copies < 1) continue;
+      const { after, foreign } = leaving(one, one.copies);
+      finals[id] = after;
+      rows.push([kind, id, one.copies, foreign]);
+      copies += one.copies;
+    }
+    moves.push(...setManyCopies(db, kind, row.id, finals, context.now));
+  }
+  if (rows.length === 0) throw new ApiError(409, 'no_spare_cards', goodsWords().spareNone);
+  await atomically(
+    db,
+    [
+      assertion(db, ['(SELECT version FROM characters WHERE id = ?) = ?', ...heads.map((one) => one.sql)].join(' AND '), [row.id, row.version, ...heads.flatMap((one) => one.binds)]),
+      ...moves,
+      // The character's version moves with its collection (putCardInChest).
+      db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
+      db
+        .prepare(
+          `INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded)
+           SELECT ?, ?, json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]') FROM json_each(?) WHERE 1
+           ON CONFLICT (user_id, character_id, kind, good) DO UPDATE SET count = count + excluded.count, traded = traded + excluded.traded`,
+        )
+        .bind(session.userId, row.id, JSON.stringify(rows)),
+    ],
+    changed,
+  );
+  return { count: rows.length, copies };
 }
 
 // POST /api/chest/goods/put { kind: 'card' | 'effect-card', id, count }

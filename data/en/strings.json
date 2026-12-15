@@ -4147,6 +4147,8 @@
   "Moc przedmiotu: {now} → {after}": "Item Power: {now} → {after}",
   "Liczba przy afiksie mówi, o ile zmieni się Moc przedmiotu.": "The number by each affix shows how much the item's Power changes.",
   "Zaznacz gorsze ({count})": "Mark worse ({count})",
+  "Zaznacz wszystko ({count})": "Mark all ({count})",
+  "Odznacz wszystko": "Unmark all",
   "Zaznacza przedmioty gorsze od tych, które nosi postać, jeśli żaden towarzysz nie dostałby z nimi więcej Mocy. Ulubionych nie zaznacza.": "Marks the items worse than what your character wears, if no companion would gain Power from them. Favourites stay unmarked.",
   "Załóż najlepsze": "Equip best",
   "Nic w plecaku nie podniesie Mocy postaci.": "Nothing in your bag would raise your character's Power.",

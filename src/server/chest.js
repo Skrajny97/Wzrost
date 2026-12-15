@@ -27,7 +27,7 @@
 import { CHEST_GOODS, canUse, chestTakes, gearKey, itemView, knownStack, materialView, tradedLeaving } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
 import { bagCapacityOf, bagItems, bagPlaces, characterView, chestLock, chestSlots, itemsInSetting, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
-import { cardGoodView, cardsTaken, chestCards, isCardGood, putCardInChest, takeCardFromChest } from './chest-cards.js';
+import { cardGoodView, cardsTaken, chestCards, isCardGood, putCardInChest, putSpareCardsInChest, takeCardFromChest } from './chest-cards.js';
 import { content } from './content.js';
 import { withoutFavorites } from './favorites.js';
 import { ApiError, json, readJson } from './http.js';
@@ -147,7 +147,8 @@ async function chestView(db, player, now) {
     order: Object.fromEntries(CHEST_GOODS.filter((kind) => kind !== 'material' && !isCardGood(kind)).map((kind) => [kind, listOf(kind).map((one) => one.id)])),
     gold: { amount: gold.results[0]?.chest_gold ?? 0, quick, texts },
     // The bag's items a gem is being set in: they stay in the bag, so
-    // "Włóż zaznaczone" offers none of them (putManyInChest).
+    // "Włóż zaznaczone" offers none of them (putManyInChest), but "Włóż karty
+// spoza talii" puts in those of no deck (`all: 'cards'`, chest-cards.js).
     setting: [...itemsInSetting(player)].filter((id) => player.items.some((item) => item.id === id && !item.equippedSlot)),
     ...(cards && { cards: cards.view }),
   };
@@ -596,7 +597,7 @@ export async function takeManyFromChest(context) {
 // column as one JSON list, and come into the chest as one JSON list too, so
 // any number of them stays within D1's 100 bound values.
 
-const PUT_ALL = ['items', 'goods'];
+const PUT_ALL = ['items', 'goods', 'cards'];
 const invalidPut = () => new ApiError(400, 'invalid_put', 'Wybierz, co włożyć do Skrzyni Konta.');
 
 // What a put asks for: `all` of a tab, or the lists of the things marked,
@@ -640,6 +641,12 @@ export async function putManyInChest(context) {
   const { row } = player;
   requireOpen(row);
   const asked = askedPut(await readJson(context.request));
+  // "Włóż karty spoza talii": the cards of no deck (chest-cards.js), where
+  // the game has cards.
+  if (asked.all === 'cards') {
+    const put = await putSpareCardsInChest(context, session, player, { changed, invalid: invalidPut });
+    return answer(context, session, { put: { ...put, of: put.count } });
+  }
   const db = context.env.DB;
   const user = session.userId;
   const now = context.now;
