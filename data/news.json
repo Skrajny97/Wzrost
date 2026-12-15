@@ -2955,6 +2955,11 @@
       "id": "0.7.72",
       "title": "Wersja 0.7.72",
       "body": "- Postać ma teraz planszę kafelków, tak jak Walka: Ekwipunek, Statystyki, Umiejętności, Ewolucja, Rdzeń i Osiągnięcia. Złota kropka na kafelku mówi, gdzie coś na Ciebie czeka.\n- Dolny pasek na telefonie zawsze pokazuje główne menu: Postać, Walka, Profesje, Osada i Społeczność.\n- Osiągnięcia mają własną stronę: najpierw wybierasz kategorię, a potem widzisz jej osiągnięcia. „Odbierz wszystkie” jest już na liście kategorii.\n- Społeczność też ma kafelki: Znajomi, Ranking, Gildia, Przymierze i Sława.\n- Na komputerze boczne menu ma nowe złote ikony Ekwipunku i Osiągnięć."
+    },
+    {
+      "id": "0.7.73",
+      "title": "Wersja 0.7.73",
+      "body": "- Punkty Czasu możesz teraz wydać na część czekania. Nad przyciskiem „Przewiń” jest suwak: ustaw, o ile minut przewinąć wyprawę, pracę, Kultywację, budowę albo odpoczynek. Suwak startuje na całości, więc jedno stuknięcie „Przewiń” działa jak dotąd."
     }
   ]
 }

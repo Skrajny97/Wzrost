@@ -1,0 +1,113 @@
+// "Przewiń" with its slider (src/client/time.js; the author, 15.12.2026:
+// „daj opcję używania ich częściowo, zamiast przewijania całej aktywności,
+// będzie to wymagać zmiany kafelka Przewiń na suwak Przewiń”), on just
+// enough of a page (helpers/narrator-page.js): it starts at all the minutes
+// the points skip, the slider picks fewer, a smaller pick stays as the wait
+// runs down until the wait gets shorter than it, and the request asks for
+// the minutes picked (or for all, with no minutes).
+
+import assert from 'node:assert/strict';
+import { before, describe, test } from 'node:test';
+
+import { narratorPage, settled } from './helpers/narrator-page.js';
+
+const page = narratorPage();
+const MINUTE = 60000;
+
+describe('"Przewiń" with its slider', () => {
+  let time;
+  let state;
+  before(async () => {
+    await page.ready;
+    ({ state } = page);
+    time = await import('../src/client/time.js');
+    // The sheet the question opens in (ui.js: confirmAction).
+    const sheet = new globalThis.Node('dialog');
+    sheet.dataset = {};
+    page.places.set('#sheet', [sheet]);
+    globalThis.HTMLElement ??= globalThis.Node;
+  });
+
+  // A control for a wait of `minutes` with `points` Punkty Czasu; `left`
+  // can be changed to let the wait run down.
+  function control(minutes, points) {
+    state.character = { ...state.character, timePoints: points, timePointsGain: { since: Date.now(), minutes: 30 } };
+    const wait = { left: minutes * MINUTE - 1000 };
+    const made = time.skipControl('activity', () => wait.left, 'Eksploracja');
+    const find = (match) => made.element.find(match)[0];
+    const parts = {
+      slider: find((node) => node.tagName === 'INPUT'),
+      row: find((node) => node.classList.contains('duration-row')),
+      button: find((node) => node.classList.contains('button--time')),
+      less: find((node) => node.getAttribute('aria-label') === 'Mniej'),
+      more: find((node) => node.getAttribute('aria-label') === 'Więcej'),
+    };
+    const label = () => parts.button.find((node) => node.tagName === 'SPAN')[0].textContent;
+    const cost = () => parts.button.find((node) => node.classList.contains('time-cost'))[0].textContent;
+    const slide = (value) => {
+      parts.slider.value = String(value);
+      parts.slider.dispatchEvent({ type: 'input', currentTarget: parts.slider, target: parts.slider });
+    };
+    return { ...made, ...parts, wait, label, cost, slide };
+  }
+
+  test('it starts at all the minutes and picks fewer on the slider', () => {
+    const skip = control(30, 100);
+    assert.equal(skip.element.hidden, false);
+    assert.equal(skip.row.hidden, false);
+    assert.deepEqual([skip.slider.max, skip.slider.value], ['30', '30']);
+    assert.deepEqual([skip.label(), skip.cost()], ['Przewiń', '30']);
+    assert.equal(skip.button.getAttribute('data-guide'), 'skip-activity');
+    skip.slide(12);
+    assert.deepEqual([skip.label(), skip.cost(), skip.slider.value], ['Przewiń o 12 min', '12', '12']);
+    skip.less.click();
+    assert.deepEqual([skip.cost(), skip.slider.value], ['11', '11']);
+    skip.more.click();
+    skip.more.click();
+    assert.equal(skip.cost(), '13');
+    // A smaller pick stays as the wait runs down...
+    skip.wait.left = 20 * MINUTE - 1000;
+    skip.update();
+    assert.deepEqual([skip.slider.max, skip.slider.value, skip.cost()], ['20', '13', '13']);
+    // ...until the wait gets shorter than it: then all that is left.
+    skip.wait.left = 10 * MINUTE - 1000;
+    skip.update();
+    assert.deepEqual([skip.slider.max, skip.slider.value, skip.label(), skip.cost()], ['10', '10', 'Przewiń', '10']);
+    // Back at the end, the pick is "all" again and follows the wait.
+    skip.slide(10);
+    skip.wait.left = 8 * MINUTE - 1000;
+    skip.update();
+    assert.deepEqual([skip.slider.value, skip.label()], ['8', 'Przewiń']);
+  });
+
+  test('fewer points than minutes end the slider at the points', () => {
+    const skip = control(30, 10);
+    assert.deepEqual([skip.slider.max, skip.slider.value, skip.label(), skip.cost()], ['10', '10', 'Przewiń o 10 min', '10']);
+  });
+
+  test('one minute to skip needs no slider, and none hides it all', () => {
+    assert.equal(control(1, 100).row.hidden, true);
+    assert.equal(control(1, 100).element.hidden, false);
+    assert.equal(control(30, 0).element.hidden, true);
+  });
+
+  test('the request asks for the minutes picked, or for all with none', async () => {
+    const answer = async () => {
+      await settled();
+      const sheet = page.places.get('#sheet')[0];
+      sheet.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Przewiń')[0].click();
+      await settled();
+    };
+    let skip = control(30, 100);
+    skip.slide(7);
+    page.sent.length = 0;
+    skip.button.click();
+    await answer();
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/time/skip', body: { target: 'activity', minutes: 7 } });
+    skip = control(30, 100);
+    page.sent.length = 0;
+    skip.button.click();
+    await answer();
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/time/skip', body: { target: 'activity' } });
+  });
+});

@@ -4631,9 +4631,8 @@ summary {
   font-size: 14px;
 }
 
-.rest-skip .button--time {
-  width: auto;
-  flex: none;
+.rest-skip .skip-control {
+  flex: 1 1 100%;
 }
 
 /* The bonuses at work now (bonuses.js), above the character on Postać and
@@ -8623,6 +8622,36 @@ a.camp-level-button {
   border-radius: 10px;
   font-size: 13px;
   letter-spacing: 0.04em;
+}
+
+/* The slider over "Przewiń" (time.js): how many minutes of the wait to
+   skip, gold like the button (the author, 15.12.2026: „zmiany kafelka
+   Przewiń na suwak Przewiń”). */
+.skip-control {
+  display: grid;
+  gap: 6px;
+}
+
+.skip-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--time) var(--fill), var(--bark-line) var(--fill));
+}
+
+.skip-slider::-webkit-slider-thumb {
+  border-color: var(--time);
+  box-shadow: 0 0 10px rgba(227, 155, 91, 0.45);
+}
+
+.skip-slider::-moz-range-progress {
+  background: var(--time);
+}
+
+.skip-slider::-moz-range-thumb {
+  border-color: var(--time);
+  box-shadow: 0 0 10px rgba(227, 155, 91, 0.45);
+}
+
+.skip-slider:focus-visible {
+  outline-color: var(--time);
 }
 
 /* The narrator: the ethereal figure above a scroll of parchment between two

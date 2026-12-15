@@ -2360,6 +2360,10 @@
     "0.7.72": {
       "title": "Version 0.7.72",
       "body": "- The Character now has a board of squares, just like Combat: Gear, Stats, Skills, Evolution, Core and Achievements. A gold dot on a square shows where something is waiting for you.\n- The bottom bar on a phone always shows the main menu: Character, Combat, Professions, Settlement and Community.\n- Achievements have a page of their own: pick a category first, then see its achievements. \"Claim all\" is right on the list of categories.\n- The Community has squares too: Friends, Ranking, Guild, Pact and Fame.\n- On a computer the side menu has new gold icons for Gear and Achievements."
+    },
+    "0.7.73": {
+      "title": "Version 0.7.73",
+      "body": "- You can now spend Time Points on part of a wait. Above the \"Skip\" button there is a slider: choose how many minutes to skip of an exploration, a job, Cultivation, a build or a rest. The slider starts at the whole wait, so a single tap on \"Skip\" works as before."
     }
   }
 }

@@ -3386,6 +3386,18 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Suwak „Przewiń” (#369, 15.12.2026, od 0.7.73)
+
+Autor: „Jeśli chodzi o wszelkie używanie Punktów Czasu - daj opcję używania ich częściowo, zamiast przewijania całej aktywności, będzie to wymagać zmiany kafelka Przewiń na suwak Przewiń (i przeglądu samouczków tak samo)” (15.12.2026). To drobna zmiana istniejących ekranów, więc bez makiet; wygląd sprawdzony na zrzutach (320, 360, 1366 i 1920 px) i w `tools/layout-check.cjs`.
+
+1. **Suwak.** Nad każdym przyciskiem „Przewiń” (eksploracja i wyprawa z przymierzem, praca w profesji, Kultywacja, praca Awatarów, budowa w obozie, odpoczynek) stoi złoty suwak z przyciskami „−” i „+”. Idzie od 1 minuty do tylu minut, ile Punkty Czasu przewiną teraz: mniejszej z liczb minut do końca i Punktów Czasu.
+2. **Start na całości.** Suwak startuje na końcu, czyli na całym czekaniu, i zostaje tam, gdy czas płynie, więc jedno stuknięcie „Przewiń” działa jak dotąd. Mniejszy wybór zostaje, dopóki czekanie nie zrobi się od niego krótsze; wtedy suwak wraca na całość.
+3. **Przycisk.** Przy części przycisk mówi „Przewiń o {czas}”, przy całości „Przewiń”, zawsze z kosztem w Punktach Czasu. Przed wydaniem punktów gra pyta jak dotąd („krócej o {czas}” albo „od razu do końca”).
+4. **Jedna minuta.** Gdy da się przewinąć tylko jedną minutę, suwaka nie ma i zostaje sam przycisk. Bez Punktów Czasu nie ma ani suwaka, ani przycisku, jak dotąd.
+5. **Serwer.** `POST /api/time/skip` przyjmuje `minutes` (liczba całkowita od 1, inaczej 400 `invalid_minutes`) i wydaje najwyżej tyle punktów. Więcej minut, niż zostało, przewija do końca i płaci tylko za resztę. Bez `minutes` przewija tyle, ile punkty pozwolą, jak dotąd. Pominięte wprowadzenie dalej płaci za całą pierwszą eksplorację.
+6. **Samouczek.** Kwestie narratora „skip” i „tap-skip” zostają bez zmian, więc nagrania też: suwak startuje na całości, więc „Przewiń czas Punktami Czasu.” nadal opisuje jedno stuknięcie. Narrator dalej wskazuje przycisk (`data-guide` `skip-…`). Teksty pomocy o Punktach Czasu mówią o minutach i nie wymagają zmian.
+7. **Testy.** `test/game-time.test.js` (część odpoczynku i eksploracji, złe `minutes`) i nowy `test/time-skip-page.test.js` (suwak, „−” i „+”, granice, wysyłane `minutes`).
+
 ## Postać i Społeczność jako plansze kwadratów (#368, #372, 15.12.2026, od 0.7.72)
 
 Autor: „Zmieniamy też Okno Postaci na kafelkowość z podziałem na Ekwipunek (główna aktualna warstwa okna Postać), Statystyki, Umiejętności, Ewolucja i Rdzeń. Czyli - tak jak do tej pory, tylko dochodzi jeden kafelek, a na pasku na dole jest na stałe główne menu, czyli Postać, Walka, Profesje, Osada (niedługo Świat) i Społeczność. Do tych kafelków w podmenu Postać musisz wygenerować tła do kwadratowych kafelków. Reszta to układanie odpowiednio stron i przeczesanie samouczków itp, żeby wszystko się zgadzało układami i skryptami.” Dalej: „A no i kafelek "Osiągnięcia", (w kontekście zmiany z menu Postać), który zniknie z głównej karty i dostanie osobny kafelek i otwierać się będzie cała strona, zamiast rozwijanej listy wraz z osiągnięciami podzielonymi na kategorie tak jak teraz” oraz „Takimi samymi kwadratowymi kafelkami chcemy zrobić zakładkę "Społeczność"” (15.12.2026). Makiety 1791–1796 przyjęte 15.12.2026.

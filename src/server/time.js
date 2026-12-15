@@ -6,7 +6,9 @@
 // itself, also while the player is away (characters.js: settleTimePoints),
 // and more from playing (the narrator, levels and rare finds); they are never
 // sold. With fewer points than minutes left, the wait gets as much shorter
-// as the points allow.
+// as the points allow. The "Przewiń" slider (time.js in the client) may ask
+// for fewer minutes than that (the author, 15.12.2026: „daj opcję używania
+// ich częściowo, zamiast przewijania całej aktywności”).
 
 import { construction, regenPerMinute, shiftQueue } from '../engine/index.js';
 import { content } from './content.js';
@@ -24,19 +26,22 @@ const nothing = (message) => new ApiError(409, 'nothing_to_skip', message);
 export async function skipWithTimePoints(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
-  const spent = await spendTimePoints(context.env.DB, player, body.target, context.now);
+  const spent = await spendTimePoints(context.env.DB, player, body.target, context.now, body.minutes ?? null);
   // A build skipped to its end lets the next waiting one start at once.
   return json({ spent, character: characterView(await loadSettled(context.env.DB, session.userId, context.now), context.now) });
 }
 
 // Points for the minutes left of a wait (`target`: activity, avatar, avatar2
-// (the second Awatar's work, 1066), rest or build).
+// (the second Awatar's work, 1066), rest or build), at most `minutes` of
+// them when the slider picked fewer (null: all it can).
 // The skipped introduction pays for its first exploration this way too.
-export async function spendTimePoints(db, player, target, now) {
+export async function spendTimePoints(db, player, target, now, minutes = null) {
   if (player.row.time_points < 1) throw new ApiError(409, 'no_time_points', 'Nie masz Punktów Czasu.');
   const plans = { activity: skipActivity, avatar: skipAvatar, avatar2: skipAvatar2, rest: skipRest, build: skipBuild };
   if (typeof target !== 'string' || !Object.hasOwn(plans, target)) throw new ApiError(400, 'invalid_target', 'Nie wiadomo, co przewinąć.');
-  const { spent, statements } = plans[target](db, player, now);
+  if (minutes !== null && (!Number.isSafeInteger(minutes) || minutes < 1)) throw new ApiError(400, 'invalid_minutes', 'Nie wiadomo, o ile przewinąć.');
+  const available = minutes === null ? player.row.time_points : Math.min(minutes, player.row.time_points);
+  const { spent, statements } = plans[target](db, player, now, available);
   // The batch holds only while the character is as read (atomic.js); then
   // the first statement pays, only if the wait is as seen here, and the
   // second moves the wait, only if the first paid. Two taps at once pay and
@@ -47,7 +52,8 @@ export async function spendTimePoints(db, player, target, now) {
   return spent;
 }
 
-// Minutes the points buy, and how far the wait moves back.
+// Minutes the points buy (`available`: the points, or fewer as the slider
+// asks), and how far the wait moves back.
 function cost(left, available) {
   const minutes = Math.ceil(left / MINUTE);
   const spent = Math.min(minutes, available);
@@ -56,18 +62,18 @@ function cost(left, available) {
 
 // The exploration or the work moves into the past; its result still comes
 // from the seed saved at its start.
-const skipActivity = (db, player, now) => skipWork(db, player, now, 'activities', player.activity, 'Nie trwa żadna wyprawa.');
+const skipActivity = (db, player, now, available) => skipWork(db, player, now, available, 'activities', player.activity, 'Nie trwa żadna wyprawa.');
 
 
 // The work of the Awatar Systemu (avatar.js) moves the same way.
-const skipAvatar = (db, player, now) => skipWork(db, player, now, 'avatar_activities', player.avatarActivity, 'Awatar Systemu teraz nie pracuje.');
+const skipAvatar = (db, player, now, available) => skipWork(db, player, now, available, 'avatar_activities', player.avatarActivity, 'Awatar Systemu teraz nie pracuje.');
 // And of the second Awatar (1066).
-const skipAvatar2 = (db, player, now) => skipWork(db, player, now, 'avatar2_activities', player.avatar2Activity, 'Drugi Awatar Systemu teraz nie pracuje.');
+const skipAvatar2 = (db, player, now, available) => skipWork(db, player, now, available, 'avatar2_activities', player.avatar2Activity, 'Drugi Awatar Systemu teraz nie pracuje.');
 
-function skipWork(db, player, now, table, activity, none) {
+function skipWork(db, player, now, available, table, activity, none) {
   const { row } = player;
   if (!activity || activity.ends_at <= now) throw nothing(none);
-  const { spent, shift } = cost(activity.ends_at - now, row.time_points);
+  const { spent, shift } = cost(activity.ends_at - now, available);
   return {
     spent,
     statements: [
@@ -90,14 +96,14 @@ function skipWork(db, player, now, table, activity, none) {
 
 // HP gets what the skipped minutes of rest would give, at the pace of now
 // (with the Ognisko), and the rest goes on from there.
-function skipRest(db, player, now) {
+function skipRest(db, player, now, available) {
   const { row } = player;
   if (player.activity) throw new ApiError(409, 'busy', 'Postać jest na wyprawie, nie odpoczywa.');
   const { hp, maxHp, vitality, rest } = currentHp(player, now);
   if (hp >= maxHp) throw nothing('Postać ma pełne HP.');
   const perMinute = regenPerMinute(maxHp, vitality, content(), rest.change?.bonus ?? rest.bonus);
   const minutes = Math.ceil((maxHp - hp) / perMinute);
-  const spent = Math.min(minutes, row.time_points);
+  const spent = Math.min(minutes, available);
   const hpAfter = spent === minutes ? maxHp : Math.min(maxHp, Math.floor(hp + perMinute * spent));
   return {
     spent,
@@ -115,11 +121,11 @@ function skipRest(db, player, now) {
 // The upgrade moves into the past, and the waiting builds as much sooner. A
 // production building waiting for the end of its upgrade starts producing
 // with it, as in skipBuilding (testing.js).
-function skipBuild(db, player, now) {
+function skipBuild(db, player, now, available) {
   const { row } = player;
   const running = construction(player.buildings, now);
   if (!running) throw nothing('W obozie nic się nie buduje.');
-  const { spent, shift } = cost(running.endsAt - now, row.time_points);
+  const { spent, shift } = cost(running.endsAt - now, available);
   return {
     spent,
     statements: [

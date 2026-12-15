@@ -97,6 +97,38 @@ describe('Time Points and the narrator', () => {
     assert.equal((await skip('activity')).data.error.code, 'no_time_points');
   });
 
+  // The "Przewiń" slider (the author, 15.12.2026: „daj opcję używania ich
+  // częściowo, zamiast przewijania całej aktywności”).
+  test('the slider skips only the minutes chosen, of resting or of an exploration', async () => {
+    const view = await character();
+    const skipBy = (target, minutes) => call('POST', '/api/time/skip', { cookie, body: { target, minutes } });
+    await (await db()).prepare('UPDATE characters SET hp = 1, hp_at = ?').bind(Date.now()).run();
+    const rested = await skipBy('rest', 1);
+    assert.equal(rested.status, 200);
+    assert.equal(rested.data.spent, 1);
+    assert.ok(rested.data.character.hp > 1 && rested.data.character.hp < view.maxHp);
+    assert.equal(rested.data.character.timePoints, start - 1);
+    await (await db()).prepare('UPDATE characters SET hp = ?, hp_at = ?').bind(view.maxHp, Date.now()).run();
+
+    const started = (await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 30 } })).data.character;
+    for (const minutes of [0, -3, 1.5, '5', true]) {
+      const refused = await skipBy('activity', minutes);
+      assert.equal(refused.status, 400);
+      assert.equal(refused.data.error.code, 'invalid_minutes');
+    }
+    const part = await skipBy('activity', 12);
+    assert.equal(part.status, 200);
+    assert.equal(part.data.spent, 12);
+    assert.equal(started.activity.endsAt - part.data.character.activity.endsAt, 12 * 60000);
+    assert.equal(part.data.character.activity.finished, false);
+    assert.equal(part.data.character.timePoints, start - 13);
+    // More minutes than are left skip to the end, paying only those left.
+    const rest = await skipBy('activity', 500);
+    assert.equal(rest.data.spent, 18);
+    assert.equal(rest.data.character.activity.finished, true);
+    assert.equal(rest.data.character.timePoints, start - 31);
+  });
+
   test('the points skip resting and a camp upgrade', async () => {
     const view = await character();
     await (await db()).prepare('UPDATE characters SET hp = 1, hp_at = ?').bind(Date.now()).run();
