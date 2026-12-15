@@ -7,6 +7,12 @@ const depth = (key) => history.state?.[key] ?? 0;
 // Opens a view one level deeper, from a tapped link.
 export function openView(event, hash, key) {
   event.preventDefault();
+  pushView(hash, key);
+}
+
+// Opens a view one level deeper without a link: the Karty's deck, shown
+// once Szczęsny's starter deck is taken (cards.js).
+export function pushView(hash, key) {
   history.pushState({ [key]: depth(key) + 1 }, '', hash);
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }

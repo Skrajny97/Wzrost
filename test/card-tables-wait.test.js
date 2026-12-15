@@ -81,7 +81,7 @@ test("a resident's table waits for the live match, says so, and plays again once
     ],
   );
   assert.equal(note(holder).find((node) => node.tagName === 'P')[0].textContent, 'Trwa Twoja partia na żywo. Dokończ ją, zanim zaczniesz następną.');
-  assert.equal(note(holder).find((node) => node.tagName === 'A')[0].getAttribute('href'), '#/osada/casino/cards');
+  assert.equal(note(holder).find((node) => node.tagName === 'A')[0].getAttribute('href'), '#/osada/casino/cards/play');
 
   // The match is over: the next poll says none, and the page's ticker
   // tells the table within a second.

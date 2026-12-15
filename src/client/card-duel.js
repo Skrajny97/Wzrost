@@ -36,7 +36,8 @@ import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
 import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js';
 
-const TABLE = '#/osada/casino/cards';
+// The Karty's page of the matches in the Salon Gier (#354, cards.js).
+const TABLE = '#/osada/casino/cards/play';
 const POLL_MS = 2000;
 // The answers that end a challenge before it could be accepted: its sheet
 // goes too.
@@ -492,13 +493,15 @@ function endText(duel) {
   return words ? say(words, { name: duel.other.name, rounds: match.cap }, duel.other.female) : '';
 }
 
-// The table of a live match in the Salon's „Karty” tab (cards.js mounts it
-// over Szczęsny's while a match of the character's runs). `cardFace`: the
-// cards' faces of cards.js, and `redrawRow` its „Przelosuj rezerwę” under
-// the reserve (once a match, before this player's first move, also while
-// the leader lays); `onLayout`: the table took the tab or gave it back;
+// The table of a live match on the Karty's page „Rozegraj partie” in the
+// Salon (cards.js mounts it over Szczęsny's tiers while a match of the
+// character's runs). `cardFace`: the cards' faces of cards.js, and
+// `redrawRow` its „Przelosuj rezerwę” under the reserve (once a match,
+// before this player's first move, also while the leader lays); `atTable`:
+// whether that page is the one on the screen (the Karty's other pages show
+// the way there, #354); `onLayout`: the table took the page or gave it back;
 // `onEnd`: the player is done with the match's end.
-export function mountDuel(holder, { cardFace, redrawRow = null, onLayout = () => {}, onEnd = () => {} }) {
+export function mountDuel(holder, { cardFace, redrawRow = null, atTable = () => true, onLayout = () => {}, onEnd = () => {} }) {
   let duel = null;
   let shown = false;
   let gone = false;
@@ -522,7 +525,7 @@ export function mountDuel(holder, { cardFace, redrawRow = null, onLayout = () =>
   // The parts of the table the clock moves.
   let clock = null;
 
-  const connected = () => !gone && holder.isConnected;
+  const connected = () => !gone && holder.isConnected && atTable();
   const inSight = () => connected() && shown;
   const show = (next) => {
     if (next === shown) return;
@@ -1183,7 +1186,7 @@ export function mountDuel(holder, { cardFace, redrawRow = null, onLayout = () =>
   // The tab drawn anew: the match's end, or its table (`board`: the table
   // as a round's blows found it, while they play).
   function render(board = null) {
-    if (gone || !shown) return;
+    if (gone || !shown || !atTable()) return;
     if (fx.holding()) {
       deferred = true;
       return;
@@ -1209,8 +1212,11 @@ export function mountDuel(holder, { cardFace, redrawRow = null, onLayout = () =>
 
   load();
   return {
-    // Whether the table holds the tab now.
+    // Whether the table holds the page now.
     on: () => shown,
+    // The page of the matches came on the screen (cards.js): the match's
+    // table drawn, or asked for once.
+    visit: () => (shown ? render() : load()),
     unmount() {
       gone = true;
       clearInterval(timer);
