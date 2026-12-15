@@ -2905,6 +2905,11 @@
       "id": "0.7.62",
       "title": "Wersja 0.7.62",
       "body": "- Czat: tytuł „Czat” z kołem zębatym ustawień i karty rozmów zostają na górze ekranu, gdy przewijasz wiadomości. Po ustawienia nie trzeba już wracać na samą górę.\n- W „Ustawieniach czatu” są teraz wszystkie opcje czatu: wyciszenie kropki dla Globalnego (to samo co dzwonek przy okienku pisania), „Oznaczenie @wszyscy”, kółko czatu na telefonie, nazwa konta i ukryte postacie z przyciskiem „Pokaż”."
+    },
+    {
+      "id": "0.7.63",
+      "title": "Wersja 0.7.63",
+      "body": "- Cztery formy, które na Arenie wygrywały najrzadziej, są mocniejsze. Mistrzowski strzał Mistrza Łuku i Sąd Inkwizytora działają o 20% mocniej, a Hymn Proroka o 11% mocniej. Mocniej działa też cecha Pana Zimy, Wieczna zima: wychłodzeni wrogowie zadają o 35% mniej obrażeń zamiast o 20%.\n- Hymn wyrasta z Chóru Arcykapłana, a od wersji 0.7.27 leczył słabiej od niego. Teraz leczy co najmniej tyle samo, bo ewolucja nigdy nie osłabia umiejętności.\n- Umiejętności i cechy działają wszędzie, więc te formy są mocniejsze także na wyprawach, w Wieżach i w Labiryncie.\n- Postrachy Krainy na poziomach od 200 do 300 mają do 1,8% więcej Życia, więc padają w tym samym tempie co dotąd."
     }
   ]
 }
