@@ -190,8 +190,8 @@ async function helpView(db, player, guild, now) {
 
 // How many builds and works of other members the character may still help
 // now (guild-todo.js): the yellow dot of the Gildia tab while there is one,
-// and the count on the shortcut of the Walka screen (src/client/guild-help.js,
-// guildHelpStrip; the author, 20.11.2026).
+// and the count on the help's bubble over the game (src/client/guild-help.js,
+// guildHelpBubble; #364).
 export async function helpTodo(db, player, guild, now) {
   const { targets } = await guildWork(db, player, guild, now);
   return targets.filter((target) => helpBlock(player, target) === null).length;

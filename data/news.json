@@ -2925,6 +2925,11 @@
       "id": "0.7.66",
       "title": "Wersja 0.7.66",
       "body": "- „Wyrusz ponownie” w raporcie wyprawy wysyła postać z dokładnie tymi samymi ustawieniami co poprzednia wyprawa: z przymierzem albo z towarzyszami, z tymi samymi wyborami przy elitach i czempionach, zadaniach i nieznanych stworach, z tą samą trudnością i z tym samym stworem tropionym ze Strażnicy.\n- Tak samo działają „Poluj jeszcze raz” i „Poluj N razy” po Szybkim i Błyskawicznym polowaniu.\n- „Powtórz ostatnią” w Walce pamięta, czy wyprawa szła z przymierzem, czy z towarzyszami.\n- Mikstury i posiłek postać bierze jak dotąd: te same, jeśli jeszcze je masz."
+    },
+    {
+      "id": "0.7.67",
+      "title": "Wersja 0.7.67",
+      "body": "- Pasek „Gildia czeka na pomoc” zniknął z Walki.\n- Gdy ktoś w gildii czeka na Twoją pomoc, na ekranie pojawia się bąbelek z ikoną pomocy i liczbą budów i prac, przy których możesz pomóc. Stuknij go, a Twoja postać pomoże od razu wszystkim: bąbelek zniknie, a u góry przeczytasz, ile pomocy trafiło do członków gildii.\n- W Sali Narad pomagasz jak dotąd: na karcie pomocy, przyciskiem „Pomóż wszystkim”. Tam bąbelek się nie pokazuje."
     }
   ]
 }

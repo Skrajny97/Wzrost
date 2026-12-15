@@ -65,8 +65,8 @@ let staff = null;
 // do, or null.
 let guildTodo = null;
 // How many builds and works of the guild's members the character may help
-// now (guild-todo.js `help`), for the shortcut on the Walka screen
-// (guild-help.js, guildHelpStrip).
+// now (guild-todo.js `help`), for the help's bubble over the game
+// (guild-help.js, guildHelpBubble).
 let guildHelp = 0;
 let todoAskedAt = 0;
 const TODO_EVERY_MS = 60000;
@@ -180,6 +180,15 @@ export const guildTodoNews = (part) => open() && Boolean(guild) && Boolean(guild
 // How many builds and works the character may help now, while the Gildia
 // tab's dot says so (0 otherwise: no guild, no Społeczność yet).
 export const guildHelpWaiting = () => (guildTodoNews('guild') ? guildHelp : 0);
+// The help given with every build and work at once (guild-help.js): nobody
+// waits for this character's help until the guild's todo, asked anew, says
+// otherwise, so the bubble and the Gildia's dot go at once.
+export function guildHelpGiven() {
+  update(() => {
+    guildHelp = 0;
+    if (guildTodo) guildTodo = { ...guildTodo, guild: false };
+  });
+}
 export const liveTrade = () => (open() ? trade : null);
 // A proposal to this character, or a trade going on.
 export const tradeNews = () => Boolean(liveTrade()) && !(trade.state === 'proposed' && trade.proposer);

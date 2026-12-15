@@ -252,7 +252,7 @@ describe('the help through the API', () => {
     const all = await as('mistrz', 'POST', '/api/guild/help/all');
     assert.equal(all.status, 200, JSON.stringify(all.data));
     assert.equal(all.data.helped, 2);
-    assert.equal(all.data.text, 'Pomoc wysłana 2 razy. Zgarniasz 2 punkty Sławy.');
+    assert.equal(all.data.text, 'Pomoc dla członków gildii wysłana 2 razy. Zgarniasz 2 punkty Sławy.');
     assert.equal(all.data.open, 0);
     assert.equal((await first('SELECT COUNT(*) AS n FROM guild_helps WHERE helper_id = ?', await idOf('Mistrz'))).n, 2);
     assert.deepEqual([(await todo('mistrz')).guild, await waiting('mistrz')], [false, 0]);
