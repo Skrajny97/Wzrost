@@ -3386,6 +3386,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## „Wyrusz ponownie” z tymi samymi ustawieniami (#359, 15.12.2026, od 0.7.66)
+
+Autor: „"Wyrusz ponownie" ma obejmować te same ustawienia dokładnie (włącznie z wyborem towarzysze/przymierze) co przed wyruszeniem” (15.12.2026).
+
+1. **Wyprawa pamięta, z czym wyszła.** `beginHunt` (`src/server/hunts.js`) zapisuje w opcjach wyprawy `asked`: wybory przy elitach i czempionach (unikaj albo szukaj), śledzenie zadań i nieznanych stworów oraz wybór gracza w przymierzu (`pact`: „Z przymierzem” albo „Z towarzyszami”), jeśli klient go wysłał. Raport (`finishHunt`) oddaje je jako `again`, razem z Trudnym albo Piekielnym polowaniem i zwiadem.
+2. **Przyciski powtórki** wysyłają dokładnie te ustawienia: „Wyrusz ponownie”, „Poluj jeszcze raz” i „Poluj N razy” w raporcie (`src/client/screens/report.js`) oraz „Powtórz ostatnią” w Walce (`rememberTrip` w `src/client/state.js` pamięta też wybór przymierza). Wyprawa „Z towarzyszami” wraca bez ech przymierza i bez pytania, a pozostałe wybory są takie jak przy wyjściu, a nie takie, jakie są teraz w pamięci przeglądarki.
+3. **Zapasy** (mikstury, posiłek) zostają jak dotąd: z zapamiętanego wyboru postaci, sprawdzone z tym, co jest teraz w plecaku i spiżarni.
+4. **Starsze raporty** (sprzed 0.7.66, bez `again`) powtarzają wyprawę jak dotąd: z wyborami z pamięci przeglądarki i z echami przymierza.
+5. **Testy:** `test/report-again-page.test.js` (wyprawa bez przymierza, pola z wyjścia, stary raport) i `test/game-hunts.test.js` (raport oddaje wybory wyprawy).
+
 ## Walka: kwadraty zamiast przełącznika (#340, 1778 A, 15.12.2026, od 0.7.64)
 
 Autor: „Kolejnym zadaniem będzie zmiana w Walce - zamienie kafelków z napisami na Kwadraty przenoszące do danego modułu, do tych kwadratów tła odpowiednie z PixelLab i pod nimi podpisy, żeby ładniej wyglądało” (15.12.2026). Na stronie ocen przyjął 1778 A (osobny ekran z samymi kwadratami), a 1778 B odrzucił, bez uwag. Potem: „Będziesz musiał poprawić Samouczek itp. w zależności jak to masz tam zakodowane” (15.12.2026).

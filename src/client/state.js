@@ -323,7 +323,9 @@ export function keepChoice(key, value, character = state.character) {
 // The trip a timed "Wyrusz" last sent the character on from this device
 // ({ areaId, minutes }), for „Powtórz ostatnią” on the Walka (1575): from a
 // place's screen, from "Wyrusz ponownie" on a report and from „Twoja
-// wyprawa”. Null before the first, or what does not read.
+// wyprawa”. Null before the first, or what does not read. In a Przymierze
+// with `pact` too, the player's pick: "Z przymierzem" (true) or "Z
+// towarzyszami" (false), which „Powtórz ostatnią” keeps (#359).
 const LAST_TRIP_KEY = 'wzrost.last-trip';
 
 export function lastTrip(character = state.character) {
@@ -335,7 +337,8 @@ export function lastTrip(character = state.character) {
   }
 }
 
-export const rememberTrip = (areaId, minutes, character = state.character) => keepChoice(LAST_TRIP_KEY, JSON.stringify({ areaId, minutes }), character);
+export const rememberTrip = (areaId, minutes, character = state.character, pact = undefined) =>
+  keepChoice(LAST_TRIP_KEY, JSON.stringify({ areaId, minutes, ...(typeof pact === 'boolean' && { pact }) }), character);
 
 // A box of "Opcje wyprawy" of the character played now, off at first: read
 // once from this device, then as the page last set it for the character,

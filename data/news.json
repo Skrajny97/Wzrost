@@ -2920,6 +2920,11 @@
       "id": "0.7.65",
       "title": "Wersja 0.7.65",
       "body": "- Salon Gier ma nowy ekran: na górze kwadraty z obrazkami Loterii, Koła Fortuny, Kart i Jednorękiego bandyty, a pod nimi Szczęsny. Stuknij kwadrat, a otworzy się ta gra.\n- Karty mają własne kwadraty: Rozegraj partie, Otwórz pakiety i Ułóż talię. Każda z tych stron ma u góry swoją nazwę i przycisk „Powrót”.\n- Złota kropka przy Kole Fortuny mówi, że czeka darmowy obrót, a przy „Otwórz pakiety”, że czekają pakiety do otwarcia.\n- Jednoręki bandyta otworzy się w jednej z kolejnych aktualizacji gry."
+    },
+    {
+      "id": "0.7.66",
+      "title": "Wersja 0.7.66",
+      "body": "- „Wyrusz ponownie” w raporcie wyprawy wysyła postać z dokładnie tymi samymi ustawieniami co poprzednia wyprawa: z przymierzem albo z towarzyszami, z tymi samymi wyborami przy elitach i czempionach, zadaniach i nieznanych stworach, z tą samą trudnością i z tym samym stworem tropionym ze Strażnicy.\n- Tak samo działają „Poluj jeszcze raz” i „Poluj N razy” po Szybkim i Błyskawicznym polowaniu.\n- „Powtórz ostatnią” w Walce pamięta, czy wyprawa szła z przymierzem, czy z towarzyszami.\n- Mikstury i posiłek postać bierze jak dotąd: te same, jeśli jeszcze je masz."
     }
   ]
 }

@@ -1068,7 +1068,7 @@ export function mountCombat(container, { params, navigate }) {
               {
                 type: 'button',
                 class: 'button button--world trip-again',
-                onClick: (event) => withButton(event.currentTarget, () => setOutNow(lastPlace.id, last.minutes)),
+                onClick: (event) => withButton(event.currentTarget, () => setOutNow(lastPlace.id, last.minutes, last.pact)),
               },
               icon('swap', { size: 18 }),
               h('span', { text: t('Powtórz ostatnią: {area}, {time}', { area: lastPlace.name, time: formatMinutes(last.minutes).replace(/ /g, '\u00a0') }) }),
@@ -1097,10 +1097,12 @@ export function mountCombat(container, { params, navigate }) {
   // sets out: with the echoes of the Przymierze once it is known, or after
   // a question without them (partyEchoes; null: the player stayed), the
   // boxes of "Opcje wyprawy", the potions and the meal kept for the
-  // character, and the Trudna or the Piekielna as kept.
-  async function setOutNow(areaId, minutes) {
+  // character, and the Trudna or the Piekielna as kept. `pact`: the pick
+  // of „Powtórz ostatnią”'s trip in a Przymierze (lastTrip; #359), whose
+  // false, "Z towarzyszami", sets out without the echoes again.
+  async function setOutNow(areaId, minutes, pact) {
     const character = state.character;
-    const echoes = isUnlocked('party') ? await partyEchoes((again) => (!again && Date.now() - partyAskedAt <= PARTY_FRESH_MS && partyAsked) || askParty()) : [];
+    const echoes = isUnlocked('party') ? await partyEchoes((again) => (!again && Date.now() - partyAskedAt <= PARTY_FRESH_MS && partyAsked) || askParty(), { alone: pact === false }) : [];
     if (!echoes) return;
     const answer = await setOutTrip(echoes.length > 0, () => ({
       areaId,
@@ -1112,8 +1114,9 @@ export function mountCombat(container, { params, navigate }) {
       ...keptSupplies(character, minutes),
       ...(character.hardHunt && hardHuntOn() && { hard: true }),
       ...(character.hellHunt && hellHuntOn() && { hell: true }),
+      ...(typeof pact === 'boolean' && { pact }),
     }));
-    if (answer) rememberTrip(areaId, minutes, character);
+    if (answer) rememberTrip(areaId, minutes, character, pact);
   }
 
   // The wanted poster in hand from the Osada's Tablica zleceń (the
@@ -1881,10 +1884,14 @@ export function mountCombat(container, { params, navigate }) {
             // (parties.js).
             ...(hardOn() && { hard: true }),
             ...(hellOn() && { hell: true }),
+            // In a Przymierze the player's pick, "Z przymierzem" or "Z
+            // towarzyszami", which "Wyrusz ponownie" on the report and
+            // „Powtórz ostatnią” keep (#359).
+            ...(partyIn && { pact: partyTicked }),
           }));
           if (!answer) return;
           // For „Powtórz ostatnią” in „Twoja wyprawa” (1575).
-          rememberTrip(area.id, minutes);
+          rememberTrip(area.id, minutes, character, partyIn ? partyTicked : undefined);
           leaveView(HOME, 2);
         }),
     });
@@ -1908,6 +1915,7 @@ export function mountCombat(container, { params, navigate }) {
           trackUnknown: tracingUnknown(),
           ...suppliesSent({ potions, meal }),
           ...(scouted && !along && { scout: scouted }),
+          ...(partyIn && { pact: partyTicked }),
           ...(along && { along: true }),
         }),
         () => (party ? party.along() : Promise.resolve([])),

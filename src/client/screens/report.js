@@ -107,6 +107,21 @@ function playable(report, index) {
 }
 
 
+// The boxes of "Opcje wyprawy" a trip set out with, from its report's
+// `again` (#359), for "Wyrusz ponownie" and "Poluj jeszcze raz"; on a
+// report of before 0.7.66 (null) as this browser keeps them.
+const boxesOf = (asked) => ({
+  avoidRare: asked ? asked.avoidRare === true : avoidRareOn(),
+  seekRare: asked ? asked.seekRare === true : seekRareOn(),
+  trackQuests: asked ? asked.trackQuests === true : trackQuestsOn(),
+  trackUnknown: asked ? asked.trackUnknown === true : trackUnknownOn(),
+});
+
+// The player's pick in a Przymierze, "Z przymierzem" or "Z towarzyszami",
+// sent on with the trip again so that its own report keeps it; nothing
+// where the trip had none.
+const pactOf = (asked) => (typeof asked?.pact === 'boolean' ? { pact: asked.pact } : {});
+
 export function mountReport(container, { params, navigate, backHash = '#/walka' }) {
   let arena = null;
   let report = reportCache.get(params.id) ?? null;
@@ -999,18 +1014,19 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       fill(huntAgainBox);
       return;
     }
+    // With the choices the hunt set out with, as "Wyrusz ponownie" (#359).
+    const asked = report.again ?? null;
     const choices = (along) => ({
       areaId: report.areaId ?? report.regionId,
-      avoidRare: avoidRareOn(),
-      seekRare: seekRareOn(),
-      trackQuests: trackQuestsOn(),
-      trackUnknown: trackUnknownOn(),
+      ...boxesOf(asked),
       ...keptSupplies(state.character, report.minutes),
+      ...(asked?.scout && !along && { scout: asked.scout }),
+      ...pactOf(asked),
       ...(along && { along: true }),
     });
     // Not before the Przymierze is known, as "Wyrusz ponownie" (null: the
-    // player stayed).
-    const echoes = () => (isUnlocked('party') ? partyEchoes((anew) => (!anew && partyAsked) || askParty()) : Promise.resolve([]));
+    // player stayed); without its echoes after "Z towarzyszami".
+    const echoes = () => (isUnlocked('party') ? partyEchoes((anew) => (!anew && partyAsked) || askParty(), { alone: asked?.pact === false }) : Promise.resolve([]));
     fill(
       huntAgainBox,
       h(
@@ -1045,7 +1061,12 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     // without the party (a player's bug report, 12.11.2026: „Po wyruszeniu
     // na wyprawę z drużyną czasem nie załącza się jazda w 2 tylko solo”),
     // and asks before it does (partyEchoes).
-    const along = partyCopies(party).length > 0;
+    // The choices the trip set out with (#359; the server's `again`, none
+    // on a report of before 0.7.66): "Wyrusz ponownie" sets out with
+    // exactly these, the Przymierze's echoes too, which stay home only
+    // after "Z towarzyszami" (`pact` false).
+    const asked = report.again ?? null;
+    const along = asked?.pact !== false && partyCopies(party).length > 0;
     const place = { area: report.areaName ?? report.regionName, time: formatMinutes(report.minutes) };
     const again =
       idle &&
@@ -1068,15 +1089,14 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
             // wczytało mi przymierza tylko wrzuciło towarzyszy”, and the
             // author: „Wyrusz ponownie nie wczytało Przymierza”). Null: the
             // player stayed.
-            const echoes = isUnlocked('party') ? await partyEchoes((anew) => (!anew && partyAsked) || askParty()) : [];
+            const echoes = isUnlocked('party') ? await partyEchoes((anew) => (!anew && partyAsked) || askParty(), { alone: asked?.pact === false }) : [];
             if (!echoes) return;
-            const answer = await setOutTrip(echoes.length > 0, () => ({
+            const answer = await setOutTrip(echoes.length > 0, (going) => ({
               areaId: report.areaId ?? report.regionId,
               minutes: report.minutes,
-              avoidRare: avoidRareOn(),
-              seekRare: seekRareOn(),
-              trackQuests: trackQuestsOn(),
-              trackUnknown: trackUnknownOn(),
+              // The boxes of "Opcje wyprawy" as the trip set out with them,
+              // and on a report of before 0.7.66 as this browser keeps them.
+              ...boxesOf(asked),
               // The potions and the meal of "Opcje wyprawy" as this browser
               // keeps them for the character (each its own, like the boxes
               // above and below: state.js, keptChoice; gracz, 26.11.2026),
@@ -1085,15 +1105,18 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
               // klikasz powtórz wyprawę, to nie dodaje z automatu
               // jedzenia”), whose copies take none (1.12.2026).
               ...keptSupplies(state.character, report.minutes),
-              // The Trudna or the Piekielna as the boxes are kept, with the
-              // Drużyna too (parties.js).
-              ...(character.hardHunt && hardHuntOn() && { hard: true }),
-              ...(character.hellHunt && hellHuntOn() && { hell: true }),
+              // The Trudna or the Piekielna as the trip set out, else as the
+              // boxes are kept, with the Drużyna too (parties.js).
+              ...(character.hardHunt && (asked ? asked.hard === true : hardHuntOn()) && { hard: true }),
+              ...(character.hellHunt && (asked ? asked.hell === true : hellHuntOn()) && { hell: true }),
+              // The creature the Strażnica tracked, on a trip alone.
+              ...(asked?.scout && !going && { scout: asked.scout }),
+              ...pactOf(asked),
             }));
             // With the toast of the echoes that went (setOutTrip); kept for
             // „Powtórz ostatnią” in „Twoja wyprawa” (1575).
             if (!answer) return;
-            rememberTrip(report.areaId ?? report.regionId, report.minutes);
+            rememberTrip(report.areaId ?? report.regionId, report.minutes, character, asked?.pact);
             navigate('#/walka');
           }),
       });
