@@ -796,17 +796,16 @@ console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(
 // Question 1769 (the Cień's skills ×1.1 on the whole class, alone or with
 // the Łucznik's ×0.95) was rejected on 15.12.2026, the author: „Sprawdź
 // problem z podziałem na poszczególne formy danych klas, bo na różnych
-// stopniach ewolucji te wyniki mogą się różnić.” So each variant here
-// changes the own skills of single forms only (a class without an
-// evolution: its paths' skills): the numbers of their blows and spells as
-// 0.7.27 and 0.7.50 did, a counter's blow and their healing. The Cień's
-// forms that are weak in the live duels, in part 2 and in part 5 (the Cień
-// without an evolution, Skrytobójca, Nocny Tancerz, Licz) go up, and the
-// Łucznik's first forms, strong in all of them (Łowca, Snajper, Strzelec
-// Burzy), down. First a ladder of factors, each form's score at each step
-// on the pairs of part 2 and swapped on the same characters (part 5); then
-// each form at the step that brings it nearest its group's mark on the
-// pairs, all together, and a lighter one halfway to the game.
+// stopniach ewolucji te wyniki mogą się różnić.” A ladder of the own
+// skills of single forms (the workflow's run 49509466665: ×1.1 to ×1.4 for
+// the Cień without an evolution, Skrytobójca, Nocny Tancerz and Licz, ×0.95
+// to ×0.85 for the Łucznik's first forms) moved Skrytobójca and Licz
+// about 2 and 3 points a step of 0.1, Nocny Tancerz 1 and the Łucznik's
+// first forms half a point. So the variants here: those skills for
+// Skrytobójca, Licz and the Cień without an evolution, Nocny Tancerz's
+// trait (Krok cienia) instead of its skills, and the Łucznik's first stage
+// as a whole (its main stat's damage at levels 50–100) or Łowca's stun,
+// each on the pairs of part 2 and swapped on the same characters (part 5).
 const SKILL_KEYS = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'counter', 'chorus', 'heal', 'hot', 'partyHeal'];
 const scaled = (params, factor) => {
   for (const key of SKILL_KEYS) {
@@ -846,90 +845,53 @@ const bandsOf = (result, classId) =>
     .filter(([, one]) => one?.n)
     .map(([band, one]) => `${bandName(band)} ${pct(one.score, one.n)} (${one.n})`)
     .join(', ') || '-';
-const isBase = (formId) => formId.endsWith(':base');
-const formLabel = (formId) => (isBase(formId) ? `${className[formId.slice(0, -':base'.length)]} bez ewolucji` : formName[formId]);
-const factorText = (factor) => `×${String(Math.round(factor * 1000) / 1000).replace('.', ',')}`;
-// A form's score on the pairs of part 2, and swapped on the same characters
-// of its stage (part 5; none for a class without an evolution).
-const pairShare = (result, formId) => {
-  const one = result.perForm.get(isBase(formId) ? formKey(formId.slice(0, -':base'.length), null) : formKey(content.evolutionsById[formId].classId, formId));
-  return one?.n ? one.score / one.n : null;
-};
-const swapShare = (swaps, formId) => {
-  if (isBase(formId)) return null;
-  const form = content.evolutionsById[formId];
-  const sums = [...(swaps.get(`${form.classId}|${stageOf(formId)}`)?.byPath.values() ?? [])].find((one) => one.form === formId);
-  return sums?.n ? sums.score / sums.n : null;
-};
-const share = (value) => (value === null ? '-' : pct(value, 1));
-const GROUPS = [
-  { classId: 'shadow', forms: ['shadow:base', 'assassin', 'night-dancer', 'lich'], ladder: [1.1, 1.2, 1.3, 1.4], mark: 0.5 },
-  { classId: 'archer', forms: ['hunter', 'sniper', 'storm-archer'], ladder: [0.95, 0.9, 0.85], mark: 0.55 },
-];
 const outOfTime = () => performance.now() - STARTED > BUDGET_MS;
-const variantOf = (factors) => {
-  const data = structuredClone(raw);
-  formsTimes(factors)(data);
-  return engine.buildContent(data);
+// A form's trait's numbers (data/evolutions.json), a skill's numbers, and a
+// class's damage per point of its main stat at some of its curve's levels
+// (data/classes.json statDamage).
+const traitPatch = (formId, patch) => (data) => {
+  const form = data.evolutions.evolutions.find((one) => one.id === formId);
+  form.trait.params = { ...form.trait.params, ...patch };
 };
-console.log(`\n=== 5b. Formy Cienia i Łucznika osobno (${seconds()} od startu) ===`);
-console.log(`  dziś: ${spread(now.perForm)}; klasy: ${classShares(now.perClassBand)}; ${judgeLine(now)}`);
-for (const group of GROUPS) console.log(`  ${className[group.classId]} według poziomu dziś: ${bandsOf(now, group.classId)}`);
-const picks = {};
-for (const group of GROUPS) {
-  const ladder = [[1, now, swapsNow]];
-  for (const factor of group.ladder) {
-    const name = `${group.forms.map(formLabel).join(', ')} ${factorText(factor)}`;
-    if (outOfTime()) {
-      console.log(`\n--- ${name}: pominięte (czas) ---`);
-      continue;
-    }
-    const variant = variantOf(Object.fromEntries(group.forms.map((formId) => [formId, factor])));
-    const result = round(variant);
-    const swaps = swapTable([group.classId], variant);
-    ladder.push([factor, result, swaps]);
-    console.log(`\n--- ${name}: ${spread(result.perForm)}; klasy: ${classShares(result.perClassBand)}; ${judgeLine(result)} (${seconds()} od startu) ---`);
-    console.log(`  ${className[group.classId]} według poziomu: ${bandsOf(result, group.classId)}`);
-    printSwaps(swaps, [group.classId]);
-  }
-  console.log(`\n  ${className[group.classId]}, każda forma na każdym stopniu (pary części 2 / te same postacie z części 5; cel w parach ${pct(group.mark, 1)}):`);
-  for (const formId of group.forms) {
-    const steps = ladder.map(([factor, result, swaps]) => {
-      const swapped = swapShare(swaps, formId);
-      return `${factorText(factor)} ${share(pairShare(result, formId))}${swapped === null ? '' : ` / ${share(swapped)}`}`;
-    });
-    // The step whose score on the pairs is nearest the group's mark.
-    let best = ladder[0];
-    for (const step of ladder) {
-      const gap = Math.abs((pairShare(step[1], formId) ?? group.mark) - group.mark);
-      if (gap < Math.abs((pairShare(best[1], formId) ?? group.mark) - group.mark)) best = step;
-    }
-    picks[formId] = best[0];
-    console.log(`  ${formLabel(formId)}: ${steps.join('; ')} → ${factorText(best[0])}`);
-  }
-}
-const listOf = (factors) => Object.entries(factors).map(([formId, factor]) => `${formLabel(formId)} ${factorText(factor)}`).join(', ');
-const picked = Object.fromEntries(Object.entries(picks).filter(([, factor]) => factor !== 1));
-const halfway = Object.fromEntries(Object.entries(picked).map(([formId, factor]) => [formId, Math.round((1 + (factor - 1) / 2) * 1000) / 1000]));
-const shadowOnly = (factors) => Object.fromEntries(Object.entries(factors).filter(([formId]) => isBase(formId) ? formId.startsWith('shadow:') : content.evolutionsById[formId].classId === 'shadow'));
-const COMBOS = [
-  ['każda forma na swoim stopniu', picked],
-  ['w pół drogi', halfway],
-  ['same formy Cienia na swoim stopniu', shadowOnly(picked)],
+const skillPatch = (skillId, patch) => (data) => {
+  const skill = data.evolutions.skills.find((one) => one.id === skillId);
+  skill.params = { ...skill.params, ...patch };
+  for (const [key, value] of Object.entries(patch)) if (value === undefined) delete skill.params[key];
+};
+const curveTimes = (classId, levels, factor) => (data) => {
+  const one = data.classes.find((cls) => cls.id === classId);
+  one.statDamage = one.statDamage.map(([level, value]) => [level, levels.includes(level) ? value * factor : value]);
+};
+const together = (...changes) => (data) => {
+  for (const change of changes) change(data);
+};
+const SHADOW_B = { assassin: 1.3, lich: 1.2, 'shadow:base': 1.2 };
+const SHADOW_C = { assassin: 1.2, lich: 1.1, 'shadow:base': 1.1 };
+const VARIANTS_5B = [
+  ['B: Skrytobójca ×1,3, Licz ×1,2, Cień bez ewolucji ×1,2 (umiejętności)', formsTimes(SHADOW_B)],
+  ['C: Skrytobójca ×1,2, Licz ×1,1, Cień bez ewolucji ×1,1 (umiejętności)', formsTimes(SHADOW_C)],
+  ['B i Nocny Tancerz: Krok cienia +20% szybkości (jest +10%)', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { speed: 0.2 }))],
+  ['B i Nocny Tancerz: po uniku następny cios +100% (jest +50%)', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { afterDodge: 1 }))],
+  ['B i Nocny Tancerz: +20% szybkości i +100% po uniku', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { speed: 0.2, afterDodge: 1 }))],
+  ['Łucznik od 50. do 100. poziomu: główna statystyka daje ×0,9 do ciosu', curveTimes('archer', [50, 100], 0.9)],
+  ['Łowca: Grot z zadziorem ogłusza w połowie trafień (jest w każdym)', skillPatch('barbed-arrow', { stun: undefined, stunChance: 0.5 })],
 ];
 const watchedNow = new Map([...swapsNow].filter(([key]) => key.startsWith('shadow|') || key.startsWith('archer|')));
-for (const [label, factors] of COMBOS) {
-  const name = `${label}: ${listOf(factors) || 'bez zmian'}`;
-  if (Object.keys(factors).length === 0) continue;
+console.log(`\n=== 5b. Formy Cienia i Łucznika osobno (${seconds()} od startu) ===`);
+console.log(`  dziś: ${spread(now.perForm)}; klasy: ${classShares(now.perClassBand)}; ${judgeLine(now)}`);
+for (const classId of ['shadow', 'archer']) console.log(`  ${className[classId]} według poziomu dziś: ${bandsOf(now, classId)}`);
+for (const [name, change] of VARIANTS_5B) {
   if (outOfTime()) {
     console.log(`\n--- ${name}: pominięte (czas) ---`);
     continue;
   }
-  const variant = variantOf(factors);
+  const data = structuredClone(raw);
+  change(data);
+  const variant = engine.buildContent(data);
   const result = round(variant);
   const swaps = swapTable(['shadow', 'archer'], variant);
   console.log(`\n--- ${name}: ${spread(result.perForm)}; klasy: ${classShares(result.perClassBand)}; ${judgeLine(result)} (${seconds()} od startu) ---`);
-  for (const group of GROUPS) console.log(`  ${className[group.classId]} według poziomu: ${bandsOf(result, group.classId)}`);
+  for (const classId of ['shadow', 'archer']) console.log(`  ${className[classId]} według poziomu: ${bandsOf(result, classId)}`);
   console.log(`  formy etapu średnio od środka etapu (Cień i Łucznik): ${pct(stageSpread(swaps), 1)}, dziś ${pct(stageSpread(watchedNow), 1)}`);
   for (const [key, one] of formLine(result.perForm, 16)) {
     const was = now.perForm.get(key);

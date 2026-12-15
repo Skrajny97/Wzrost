@@ -60,10 +60,12 @@
 // whole class, was rejected, the author: „Sprawdź problem z podziałem na
 // poszczególne formy danych klas, bo na różnych stopniach ewolucji te
 // wyniki mogą się różnić”): the game beside the own skills of single forms
-// changed, a ladder of factors: the Cień's forms that are weak in every
-// measure (the Cień without an evolution, Skrytobójca, Nocny Tancerz,
-// Licz) up and the Łucznik's first forms (Łowca, Snajper, Strzelec Burzy),
-// strong in every measure, down, the Cień's forms told apart too.
+// changed (the workflow's run 49509466665 measured a ladder of factors:
+// the Cień without an evolution, Skrytobójca, Nocny Tancerz and Licz up,
+// the Łucznik's first forms down), and since then the variants of
+// tools/arena-review.mjs part 5b: those skills for Skrytobójca, Licz and
+// the Cień without an evolution, Nocny Tancerz's trait, the Łucznik's
+// first stage as a whole or Łowca's stun, the Cień's forms told apart too.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -133,16 +135,39 @@ const ownSkills = (data, formId) => {
   const own = new Set(data.evolutions.evolutions.find((form) => form.id === formId)?.skills ?? []);
   return data.evolutions.skills.filter((skill) => own.has(skill.id));
 };
-const formsTimes = (forms, factor) => (data) => {
-  for (const formId of forms) for (const skill of ownSkills(data, formId)) if (skill.params) scaled(skill.params, factor);
+const formsTimes = (factors) => (data) => {
+  for (const [formId, factor] of Object.entries(factors)) for (const skill of ownSkills(data, formId)) if (skill.params) scaled(skill.params, factor);
 };
-const SHADOW_WEAK = ['shadow:base', 'assassin', 'night-dancer', 'lich'];
-const ARCHER_FIRST = ['hunter', 'sniper', 'storm-archer'];
-const factorText = (factor) => `×${String(factor).replace('.', ',')}`;
+// A form's trait's numbers (data/evolutions.json), a skill's numbers, and a
+// class's damage per point of its main stat at some of its curve's levels
+// (data/classes.json statDamage).
+const traitPatch = (formId, patch) => (data) => {
+  const form = data.evolutions.evolutions.find((one) => one.id === formId);
+  form.trait.params = { ...form.trait.params, ...patch };
+};
+const skillPatch = (skillId, patch) => (data) => {
+  const skill = data.evolutions.skills.find((one) => one.id === skillId);
+  skill.params = { ...skill.params, ...patch };
+  for (const [key, value] of Object.entries(patch)) if (value === undefined) delete skill.params[key];
+};
+const curveTimes = (classId, levels, factor) => (data) => {
+  const one = data.classes.find((cls) => cls.id === classId);
+  one.statDamage = one.statDamage.map(([level, value]) => [level, levels.includes(level) ? value * factor : value]);
+};
+const together = (...changes) => (data) => {
+  for (const change of changes) change(data);
+};
+const SHADOW_B = { assassin: 1.3, lich: 1.2, 'shadow:base': 1.2 };
+const SHADOW_C = { assassin: 1.2, lich: 1.1, 'shadow:base': 1.1 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ...[1.1, 1.2, 1.3, 1.4].map((factor) => [`Cień bez ewolucji, Skrytobójca, Nocny Tancerz i Licz ${factorText(factor)}`, formsTimes(SHADOW_WEAK, factor)]),
-  ...[0.95, 0.9, 0.85].map((factor) => [`Łowca, Snajper i Strzelec Burzy ${factorText(factor)}`, formsTimes(ARCHER_FIRST, factor)]),
+  ['B: Skrytobójca ×1,3, Licz ×1,2, Cień bez ewolucji ×1,2 (umiejętności)', formsTimes(SHADOW_B)],
+  ['C: Skrytobójca ×1,2, Licz ×1,1, Cień bez ewolucji ×1,1 (umiejętności)', formsTimes(SHADOW_C)],
+  ['B i Nocny Tancerz: Krok cienia +20% szybkości (jest +10%)', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { speed: 0.2 }))],
+  ['B i Nocny Tancerz: po uniku następny cios +100% (jest +50%)', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { afterDodge: 1 }))],
+  ['B i Nocny Tancerz: +20% szybkości i +100% po uniku', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { speed: 0.2, afterDodge: 1 }))],
+  ['Łucznik od 50. do 100. poziomu: główna statystyka daje ×0,9 do ciosu', curveTimes('archer', [50, 100], 0.9)],
+  ['Łowca: Grot z zadziorem ogłusza w połowie trafień (jest w każdym)', skillPatch('barbed-arrow', { stun: undefined, stunChance: 0.5 })],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
