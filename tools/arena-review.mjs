@@ -797,21 +797,14 @@ console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(
 // on 15.12.2026, the author: „Sprawdź problem z podziałem na poszczególne
 // formy danych klas, bo na różnych stopniach ewolucji te wyniki mogą się
 // różnić.” 1770 C strengthened the Cień's weakest forms alone (0.7.60).
-// The weak forms of question 1771 A, one change at a time (15.12.2026):
-// in the real duels since 0.7.50 Mistrz Łuku won 33%, Prorok 35%,
-// Barbarzyńca 37%, Inkwizytor 39%, Pan Zimy 40% and Uzdrowiciel 42%. Each
-// by its own skills or its trait, as 1770 did the Cień's forms. A skill
-// grown from a changed one grows with it where it would otherwise strike
-// or heal less than its root at the root's top level, or less than it did
-// (the rule "Ewolucja nigdy nie osłabia umiejętności"): the Berserker's
-// Kruszący cios with the Barbarzyńca's Druzgocący cios, the Lodowy Król's
-// Lodowa nawałnica with the Pan Zimy's Lodowa gwiazda, the Cudotwórca's
-// Wielka odnowa and the Święty's Cudowne uzdrowienie with the Uzdrowiciel's
-// Odnowa. The Mistrz Łuku's Mistrzowski strzał stays under ×1.206, where
-// the Niebiański Łucznik's Strzała z niebios would strike less than it;
-// the Inkwizytor's Sąd and the Prorok's Hymn grow nothing (the Hymn has
-// healed 90% of the Arcykapłan's Chór it grows from since 0.7.27's ×0.9,
-// so ×1.11 gives that back).
+// Questions 1779 and 1780 (15.12.2026). 1773 A (the Barbarzyńca's Furia
+// at +60%) was accepted but held back from 0.7.63: the Berserker it grows
+// into has the Szał at +50%, and the author's rule is „Czemu ewolucja ma
+// zadawać mniej niż przed Ewolucją?” (30.10.2026). So the Furia alone, the
+// Furia at +50% (as much as the Szał) and the Furia with the Szał both at
+// +60% (the Szał bez granic stays at +70%). 0.7.63 put the Pan Zimy's
+// Wieczna zima at 35%, above the 30% of the Lodowy Król's Wieczny lód it
+// grows into: the Wieczny lód at 35%.
 // Each variant on the pairs of part 2 and swapped on the same characters of
 // its class (part 5).
 const SKILL_KEYS = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'counter', 'chorus', 'heal', 'hot', 'partyHeal'];
@@ -854,20 +847,14 @@ const bandsOf = (result, classId) =>
     .map(([band, one]) => `${bandName(band)} ${pct(one.score, one.n)} (${one.n})`)
     .join(', ') || '-';
 const outOfTime = () => performance.now() - STARTED > BUDGET_MS;
+const together = (...changes) => (data) => {
+  for (const change of changes) change(data);
+};
 const VARIANTS_5B = [
-  ['Mistrz Łuku: Mistrzowski strzał ×1,1', ['archer'], skillsTimes({ 'master-shot': 1.1 })],
-  ['Mistrz Łuku: Mistrzowski strzał ×1,2', ['archer'], skillsTimes({ 'master-shot': 1.2 })],
-  ['Prorok: Hymn ×1,11', ['cleric'], skillsTimes({ hymn: 1.11 })],
-  ['Prorok: Hymn ×1,3', ['cleric'], skillsTimes({ hymn: 1.3 })],
-  ['Inkwizytor: Sąd ×1,2', ['cleric'], skillsTimes({ judgement: 1.2 })],
-  ['Inkwizytor: Sąd ×1,4', ['cleric'], skillsTimes({ judgement: 1.4 })],
-  ['Uzdrowiciel: cecha Opiekun +40% leczenia zamiast +20%', ['cleric'], traitPatch('healer', { heal: 0.4 })],
-  ['Uzdrowiciel: Odnowa ×1,2, z nią Wielka odnowa Cudotwórcy i Cudowne uzdrowienie Świętego', ['cleric'], skillsTimes({ renewal: 1.2, 'great-renewal': 1.2, 'miraculous-healing': 1.2 })],
-  ['Barbarzyńca: Druzgocący cios ×1,2, z nim Kruszący cios Berserkera', ['warrior'], skillsTimes({ 'crushing-blow': 1.2, 'shattering-blow': 1.2 })],
-  ['Barbarzyńca: Krwawy szał +50% obrażeń (0,225–0,6 zamiast 0,15–0,4)', ['warrior'], skillPatch('blood-frenzy', { damage: [0.225, 0.6] })],
-  ['Barbarzyńca: cecha Furia do +60% obrażeń zamiast +30%', ['warrior'], traitPatch('barbarian', { damage: 0.6 })],
-  ['Pan Zimy: Lodowa gwiazda ×1,2, z nią Lodowa nawałnica Lodowego Króla', ['mage'], skillsTimes({ 'ice-star': 1.2, 'ice-storm': 1.2 })],
-  ['Pan Zimy: cecha Wieczna zima, wychłodzeni wrogowie zadają o 35% mniej zamiast o 20%', ['mage'], traitPatch('winter-lord', { weaken: 0.35 })],
+  ['Barbarzyńca: cecha Furia do +60% obrażeń zamiast +30% (sama)', ['warrior'], traitPatch('barbarian', { damage: 0.6 })],
+  ['Barbarzyńca: cecha Furia do +50% obrażeń, tyle co Szał Berserkera', ['warrior'], traitPatch('barbarian', { damage: 0.5 })],
+  ['Barbarzyńca: Furia do +60%, z nią Szał Berserkera do +60% zamiast +50%', ['warrior'], together(traitPatch('barbarian', { damage: 0.6 }), traitPatch('berserker', { damage: 0.6 }))],
+  ['Lodowy Król: cecha Wieczny lód, wychłodzeni wrogowie zadają o 35% mniej zamiast o 30%', ['mage'], traitPatch('frost-monarch', { weaken: 0.35 })],
 ];
 const OURS_5B = ['warrior', 'archer', 'mage', 'cleric'];
 console.log(`\n=== 5b. Słabe formy osobno (${seconds()} od startu) ===`);
