@@ -1,0 +1,23 @@
+{
+  "id": "companion-cleric-male-priest",
+  "tool": "pixellab generate-image-v2",
+  "description": "old man, long white hair and a long full white beard, bushy white eyebrows, kind eyes, now a priest: a long white and cream robe with gold trim and gold shoulder pieces, a glowing golden sun emblem on the chest, brown boots, holding a golden mace in one hand and a round gold-rimmed shield with a sun pattern in the other, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/cleric-male.png",
+      "usage": "the same person as in this figure: the same face, age, hair, beard, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "src/client/art/portraits/priest-male.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit; not this face, hair or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08087694393263924
+  },
+  "images": 4
+}

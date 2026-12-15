@@ -1,0 +1,23 @@
+{
+  "id": "companion-warrior-male-guardian",
+  "tool": "pixellab generate-image-v2",
+  "description": "big burly man warrior in his forties, shaved head, a long blond beard in two braids, calm hazel eyes, now a guardian: a steel nasal helmet over a chainmail hood, the braided beard falling over the mail, a chainmail shirt under a dark red tabard, a wide leather belt with pouches, leather gloves and boots, holding a straight sword low in one hand and a round wooden shield with an iron rim and boss in the other, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/warrior-male.png",
+      "usage": "the same person as in this figure: the same face, age, hair, beard, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "src/client/art/portraits/guardian-male.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit; not this face, hair or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08062872465451558
+  },
+  "images": 4
+}
