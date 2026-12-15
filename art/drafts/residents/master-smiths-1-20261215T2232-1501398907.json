@@ -1,0 +1,14 @@
+{
+  "id": "master-smiths-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, the master of the smiths' brotherhood, a huge broad-shouldered slavic man in his fifties, a completely bald head, a short wide bushy copper-red beard and thick copper-red eyebrows, a pale branching lightning-shaped scar running over his bald scalp and down his left temple and cheek, light blue eyes, a sleeveless short coat of blackened leather with iron buckles over a deep indigo-blue linen shirt with rolled sleeves, thick leather bracers on his big forearms, holding a pair of long iron tongs with a glowing orange-hot iron bar in front of his chest, no hammer, facing the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08068642995092604
+  },
+  "images": 4
+}
