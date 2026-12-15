@@ -36,10 +36,10 @@
 // src/server/chat.js, deleteChat). While something is typed in the line,
 // a counter on its upper edge says how many signs of the most it holds are
 // used, counted as the server counts them (../chat-length.js).
-// The rules come before the first message, and the hidden players wait over
-// the chat to be shown again. The chat reaches down to the bottom bar, so
-// the line to write in stays at the bottom of the screen, the messages right
-// over it.
+// The rules come before the first message, and the hidden players wait in
+// the Ustawienia czatu to be shown again (#356). The chat reaches down to
+// the bottom bar, so the line to write in stays at the bottom of the
+// screen, the messages right over it.
 //
 // "@" and the start of a name in the line suggests the characters that may
 // be tagged in the tab shown (those who wrote there lately, the friends
@@ -82,7 +82,8 @@ import {
   privateRead,
   setChatMuted,
 } from '../chat-news.js';
-import { accountNameHint } from '../account-name.js';
+import { accountNameHint, accountNameRow } from '../account-name.js';
+import { chatBubbleRow } from '../chat-bubble.js';
 import { chatLength, lengthState } from '../chat-length.js';
 import { discordButton } from '../discord.js';
 import { language, t } from '../i18n.js';
@@ -343,21 +344,53 @@ export function chatBell() {
   return { element: bell, unmount: onChatNews(render) };
 }
 
-// "Ustawienia czatu" (#355): a gear by the chat's title, on its own screen
-// (chat.js) and in the side column (side.js), opening the chat's settings
-// kept with the character in play, on every device: whether "@wszyscy" in
-// its guild's channel tags it (src/server/mentions.js; the author,
-// 15.12.2026: „Daj też możliwość wyłączenia tej opcji sobie z pozycji
-// ustawień czatu”).
-export function chatSettingsButton() {
-  return h(
-    'button',
-    { type: 'button', class: 'community-bell chat-settings-button', 'aria-label': t('Ustawienia czatu'), title: t('Ustawienia czatu'), onClick: openChatSettings },
-    icon('gear', { size: 20 }),
+// "Ustawienia czatu" (#355): every option of the chat in one sheet (#356,
+// the author, 15.12.2026: „ustawienia czatu powinny … zawierać wszystkie
+// dotychczasowe opcje czatu”), from the gear by the chat's title (mountChat,
+// settingsButton), which stays in sight with the rooms' tabs while the
+// messages scroll (screens/chat.js): the Globalny's light on this device, as
+// the bell by the line to write in; whether "@wszyscy" in its guild's
+// channel tags the character, kept with it on every device
+// (src/server/mentions.js); the round chat button on a phone and the
+// account's name for the chat, both in the Ustawienia too; and the
+// characters hidden, each to show again. `hidden` are those hidden now,
+// `show` shows one again and answers with those still hidden.
+function openChatSettings({ hidden, show }) {
+  openSheet(
+    h('h2', { class: 'sheet-title', text: t('Ustawienia czatu') }),
+    h('dl', { class: 'status-list chat-settings' }, mutedRow(), everyoneRow(), chatBubbleRow(), accountNameRow(), hiddenRow(hidden, show)),
   );
 }
 
-function openChatSettings() {
+// The bell's choice as a switch: on, new messages of the Globalny light the
+// chat; muted, only tags and the other conversations do (chat-news.js).
+function mutedRow() {
+  const toggle = h('button', { type: 'button', class: 'toggle', role: 'switch', 'aria-labelledby': 'chat-muted-label', 'aria-describedby': 'chat-muted-hint' });
+  const show = () => {
+    const on = !chatMuted();
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.textContent = on ? t('Włączone') : t('Wyciszone');
+  };
+  toggle.addEventListener('click', () => {
+    setChatMuted(!chatMuted());
+    show();
+  });
+  show();
+  return h(
+    'div',
+    { class: 'status-row status-row--hinted' },
+    h('dt', { id: 'chat-muted-label', text: t('Powiadomienia czatu') }),
+    h('dd', {}, toggle),
+    h('dd', {
+      class: 'status-hint',
+      id: 'chat-muted-hint',
+      text: t('Nowe wiadomości na Globalnym zapalają kropkę przy czacie. Po wyciszeniu zapalą ją tylko oznaczenia i pozostałe rozmowy. Działa na tym urządzeniu, tak jak dzwonek przy okienku pisania.'),
+    }),
+  );
+}
+
+// "Oznaczenie @wszyscy" (#355), asked of the server as the sheet opens.
+function everyoneRow() {
   let everyone = true;
   const toggle = h('button', {
     type: 'button',
@@ -379,31 +412,59 @@ function openChatSettings() {
   call('GET', '/api/chat/settings').then(show, () => {
     toggle.textContent = t('brak połączenia');
   });
-  openSheet(
-    h('h2', { class: 'sheet-title', text: t('Ustawienia czatu') }),
-    h(
-      'dl',
-      { class: 'status-list chat-settings' },
-      h(
-        'div',
-        { class: 'status-row status-row--hinted' },
-        h('dt', { id: 'chat-everyone-label', text: t('Oznaczenie @wszyscy') }),
-        h('dd', {}, toggle),
-        h('dd', {
-          class: 'status-hint',
-          id: 'chat-everyone-hint',
-          text: t('Gdy ktoś z gildii napisze na jej czacie @wszyscy, oznaczy wszystkich członków, a kto ma włączone powiadomienia, dostanie je na telefon. Po wyłączeniu @wszyscy Cię pominie, ale po imieniu nadal można Cię oznaczyć.'),
-        }),
-      ),
-    ),
+  return h(
+    'div',
+    { class: 'status-row status-row--hinted' },
+    h('dt', { id: 'chat-everyone-label', text: t('Oznaczenie @wszyscy') }),
+    h('dd', {}, toggle),
+    h('dd', {
+      class: 'status-hint',
+      id: 'chat-everyone-hint',
+      text: t('Gdy ktoś z gildii napisze na jej czacie @wszyscy, oznaczy wszystkich członków, a kto ma włączone powiadomienia, dostanie je na telefon. Po wyłączeniu @wszyscy Cię pominie, ale po imieniu nadal można Cię oznaczyć.'),
+    }),
   );
 }
 
-// The Czat: its tabs, its notices, the players hidden and the room of
-// messages. `person` is the private conversation to open first, `mention`
-// a name to tag in the Globalny's line ("Oznacz" on a character's sheet);
-// else it opens on the channel where a message that tags the player waits
-// unread, or on the Globalny.
+// "Ukryte postacie": the characters whose messages the player hides
+// ("Ukryj wiadomości tej postaci" on a message), each with "Pokaż", which
+// brings their messages back in their places. Over the chat until #356.
+function hiddenRow(hidden, show) {
+  const list = h('ul', { class: 'chat-blocked-list', 'aria-labelledby': 'chat-hidden-label' });
+  const draw = (entries) =>
+    fill(
+      list,
+      entries.length === 0
+        ? h('li', { class: 'muted', text: t('Nie ukrywasz żadnej postaci.') })
+        : entries.map((entry) =>
+            h(
+              'li',
+              {},
+              h('span', { text: entry.name }),
+              h('button', {
+                type: 'button',
+                class: 'button button--world button--small',
+                text: t('Pokaż'),
+                onClick: (event) => withButton(event.currentTarget, async () => draw(await show(entry.id))),
+              }),
+            ),
+          ),
+    );
+  draw(hidden);
+  return h(
+    'div',
+    { class: 'status-row status-row--hinted chat-settings-hidden' },
+    h('dt', { id: 'chat-hidden-label', text: t('Ukryte postacie') }),
+    h('dd', { class: 'status-hint', text: t('Nie widzisz ich wiadomości na czacie i nie możecie pisać do siebie prywatnie.') }),
+    h('dd', { class: 'chat-settings-list' }, list),
+  );
+}
+
+// The Czat: its tabs, its notices and the room of messages. `person` is the
+// private conversation to open first, `mention` a name to tag in the
+// Globalny's line ("Oznacz" on a character's sheet); else it opens on the
+// channel where a message that tags the player waits unread, or on the
+// Globalny. Its `settingsButton` is the gear of the Ustawienia czatu, for
+// the caller to put by the chat's title.
 // Also in the side column on a computer (side.js), with its own `id` for
 // the line to write in, scrolling in its own box (`scroller`) and not the
 // page.
@@ -536,6 +597,19 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // messages, seen only for a moment on a change of tab. It stays by the line,
   // and by the rules or the note of a muted chat when those stand there.
   const bell = chatBell();
+  // The gear of the Ustawienia czatu (#355, #356), for the caller to put by
+  // the chat's title; the characters hidden come from the last answer.
+  const settingsButton = h(
+    'button',
+    {
+      type: 'button',
+      class: 'community-bell chat-settings-button',
+      'aria-label': t('Ustawienia czatu'),
+      title: t('Ustawienia czatu'),
+      onClick: () => openChatSettings({ hidden: account?.blocked ?? [], show: showHidden }),
+    },
+    icon('gear', { size: 20 }),
+  );
   const attachedList = h('ul', { class: 'chat-attached', 'aria-label': t('Przedmioty i materiały w wiadomości') });
   // The names "@" suggests, over the line (see suggest below).
   const suggestions = h('ul', { class: 'chat-mentions', id: `${id}-mentions`, role: 'listbox', 'aria-label': tagWords.suggestions, hidden: true });
@@ -926,13 +1000,12 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     );
   // The narrator points here at the chat's rules (narrator.js).
   const footer = h('div', { class: 'chat-footer', 'data-guide': 'community-rules' });
-  const hidden = h('div', { class: 'chat-hidden' });
   const room = h('div', { class: 'chat-room' }, leadNote, empty, list, footer);
 
   // On a computer the tabs wrap into rows (styles.css, .chat-tabs--rooms).
   const tabs = h('div', { class: 'chat-tabs chat-tabs--rooms', role: 'tablist', 'aria-label': t('Rozmowy') });
   fill(bar, tabs, pinBar);
-  fill(container, notices, hidden, room);
+  fill(container, notices, room);
 
   // A tab, its light saying "Oznaczono Cię" when a message there tags the
   // player (`mentioned`).
@@ -1341,7 +1414,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
 
   // Each part changes only when what it shows changes, so the typed message,
   // an open list or a pressed button stay as they are between askings.
-  const shown = { notices: null, footer: null, hidden: null, pin: null };
+  const shown = { notices: null, footer: null, pin: null };
   const changed = (part, key) => shown[part] !== key && ((shown[part] = key), true);
 
   function render() {
@@ -1377,8 +1450,6 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       text.focus();
       text.setSelectionRange(text.value.length, text.value.length);
     }
-    const blocked = account?.blocked ?? [];
-    if (changed('hidden', blocked.map((entry) => entry.id).join())) fill(hidden, blocked.length > 0 && hiddenList(blocked));
     fit();
   }
 
@@ -1412,36 +1483,15 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     return withBell(h('p', { class: 'chat-muted', text: t('Czat jest dla Ciebie wyciszony {until}.', { until: untilText(account.mutedUntil) }) }));
   }
 
-  function hiddenList(blocked) {
-    return h(
-      'details',
-      { class: 'card chat-blocked' },
-      h('summary', { text: t('Ukryte postacie ({count})', { count: blocked.length }) }),
-      h(
-        'ul',
-        { class: 'chat-blocked-list' },
-        blocked.map((entry) =>
-          h(
-            'li',
-            {},
-            h('span', { text: entry.name }),
-            h('button', {
-              type: 'button',
-              class: 'button button--world button--small',
-              text: t('Pokaż'),
-              onClick: (event) =>
-                withButton(event.currentTarget, async () => {
-                  account.blocked = (await call('POST', '/api/chat/unblock', { id: entry.id })).blocked;
-                  // Their messages come back in their places.
-                  messages = [];
-                  fill(list);
-                  await ask();
-                }),
-            }),
-          ),
-        ),
-      ),
-    );
+  // "Pokaż" by a character hidden, in the Ustawienia czatu: its messages
+  // come back in their places. Answers with the characters still hidden.
+  async function showHidden(id) {
+    const { blocked } = await call('POST', '/api/chat/unblock', { id });
+    if (account) account.blocked = blocked;
+    messages = [];
+    fill(list);
+    await ask();
+    return blocked;
   }
 
   const act = (label, run, kind = 'world', size = '') =>
@@ -1495,7 +1545,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
           closeSheet();
           drop(messages.filter((other) => other.name === message.name && !other.own && !other.system).map((other) => other.id));
           render();
-          toast(t('Wiadomości postaci {name} są ukryte. Pokażesz je nad czatem, w „Ukryte postacie”.', { name: message.name }));
+          toast(t('Wiadomości postaci {name} są ukryte. Pokażesz je znowu w ustawieniach czatu, pod zębatką przy tytule.', { name: message.name }));
         }),
         canModerate(message.role) && [
           h('p', { class: 'chat-sheet-label', text: t('Moderacja') }),
@@ -1682,5 +1732,6 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     },
     talkTo,
     mention: tag,
+    settingsButton,
   };
 }

@@ -17,7 +17,7 @@ import { buildTopbar, showWallet, updateNav, updateTopbar } from './layout.js';
 import { desktopLayout, layoutChoice, layoutOffered, onLayoutChange, setLayoutChoice } from './layout-mode.js';
 import { updateSide } from './side.js';
 import { mountBackToTop } from './back-to-top.js';
-import { chatBubbleOn, setChatBubbleOn, updateChatBubble } from './chat-bubble.js';
+import { chatBubbleRow, updateChatBubble } from './chat-bubble.js';
 import { forgetCharacter } from './character-order.js';
 import { mountStreakTab, offerStreak } from './daily-streak.js';
 import { mountWinterTab, offerWinter } from './winter-calendar.js';
@@ -1088,31 +1088,6 @@ function simpleRow() {
       id: 'simple-hint',
       text: t('Przedmioty pokazują swoją Moc i to, czy są lepsze od założonych. Statystyki pokazują Moc postaci, a strony Towarzyszy ich Moc. Punkty rozdają się same. Wszystkie liczby są dalej pod „Szczegóły”.'),
     }),
-  );
-}
-
-// "Kółko czatu" (782 C): the round chat button over the game on this
-// device (chat-bubble.js), which dragging it onto its × turns off. Not on a
-// computer with the chat's column, where there is no button.
-function chatBubbleRow() {
-  if (!isUnlocked('community') || !$('#side').hidden) return null;
-  const toggle = h('button', { type: 'button', class: 'toggle', role: 'switch', 'aria-labelledby': 'chat-bubble-label', 'aria-describedby': 'chat-bubble-hint' });
-  const show = () => {
-    const on = chatBubbleOn();
-    toggle.setAttribute('aria-checked', String(on));
-    toggle.textContent = on ? t('Włączone') : t('Wyłączone');
-  };
-  toggle.addEventListener('click', () => {
-    setChatBubbleOn(!chatBubbleOn());
-    show();
-  });
-  show();
-  return h(
-    'div',
-    { class: 'status-row status-row--hinted' },
-    h('dt', { id: 'chat-bubble-label', text: t('Kółko czatu') }),
-    h('dd', {}, toggle),
-    h('dd', { class: 'status-hint', id: 'chat-bubble-hint', text: t('Okrągły przycisk czatu nad grą. Przesuń go palcem w inne miejsce przy krawędzi ekranu albo upuść na ×, żeby go schować.') }),
   );
 }
 

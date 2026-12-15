@@ -9872,8 +9872,7 @@ a.camp-level-button {
    the message line sits at the bottom of the screen, the messages right
    over it however few, and it stays there while the page scrolls. */
 .chat-notices:empty,
-.chat-footer:empty,
-.chat-hidden:empty {
+.chat-footer:empty {
   display: none;
 }
 
@@ -10808,12 +10807,6 @@ a.camp-level-button {
   margin: 10px 0 0;
 }
 
-.chat-blocked summary {
-  cursor: pointer;
-  font-family: var(--font-world);
-  font-size: 16px;
-}
-
 .chat-blocked-list {
   display: grid;
   gap: 6px;
@@ -10827,6 +10820,25 @@ a.camp-level-button {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+/* "Ukryte postacie" in the Ustawienia czatu (#356): the names under the
+   label and its line, across the whole row, each with "Pokaż" at the right
+   end. */
+.chat-settings-list {
+  flex-basis: 100%;
+  min-width: 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.chat-settings-list .chat-blocked-list {
+  margin: 0;
+}
+
+.chat-settings-list .chat-blocked-list span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* The words of a message in its sheet; the admin's longest (5000 signs,
@@ -25758,8 +25770,17 @@ a.social-button {
   transform: scale(1.18);
 }
 
-/* The Czat's own screen (screens/chat.js): its rooms' tabs in the
-   Społeczność's sticky strip under the title. */
+/* The Czat's own screen (screens/chat.js): its title with the gear of the
+   Ustawienia czatu and its rooms' tabs under it, together in the
+   Społeczność's sticky strip under the top bar, so both stay in sight while
+   the messages scroll (#356). Its one column no wider than the screen, so
+   the rooms' tabs scroll sideways inside it. */
+.chat-screen-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
 .chat-screen-bar:empty {
   display: none;
 }

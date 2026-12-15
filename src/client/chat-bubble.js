@@ -6,7 +6,8 @@
 // and, let go, sticks to the nearer side edge at the height it was let go,
 // which the device remembers. Dragged onto the × that shows at the bottom
 // while it moves, it hides until "Kółko czatu" is turned on again in the
-// Ustawienia (app.js), or until a tap on the small chat tab that stands
+// Ustawienia (app.js) or the Ustawienia czatu (screens/community.js), or
+// until a tap on the small chat tab that stands
 // meanwhile under the players online by the right edge (online.js; the
 // author, 11.11.2026, after a player could not find a hidden one: „wrzucić
 // trzeba gdzieś opcję czatu na główny ekran, może dodatkowo pod ilość
@@ -58,6 +59,32 @@ export const chatBubbleOn = () => read(SHOWN_KEY) !== 'off';
 export function setChatBubbleOn(on) {
   write(SHOWN_KEY, on ? null : 'off');
   updateChatBubble();
+}
+
+// "Kółko czatu" (782 C): this button on this device, which dragging it
+// onto its × turns off, as a row of the Ustawienia (app.js) and of the
+// Ustawienia czatu (screens/community.js, #356). Not on a computer with the
+// chat's column, where there is no button.
+export function chatBubbleRow() {
+  if (!isUnlocked('community') || !$('#side').hidden) return null;
+  const toggle = h('button', { type: 'button', class: 'toggle', role: 'switch', 'aria-labelledby': 'chat-bubble-label', 'aria-describedby': 'chat-bubble-hint' });
+  const show = () => {
+    const on = chatBubbleOn();
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.textContent = on ? t('Włączone') : t('Wyłączone');
+  };
+  toggle.addEventListener('click', () => {
+    setChatBubbleOn(!chatBubbleOn());
+    show();
+  });
+  show();
+  return h(
+    'div',
+    { class: 'status-row status-row--hinted' },
+    h('dt', { id: 'chat-bubble-label', text: t('Kółko czatu') }),
+    h('dd', {}, toggle),
+    h('dd', { class: 'status-hint', id: 'chat-bubble-hint', text: t('Okrągły przycisk czatu nad grą. Przesuń go palcem w inne miejsce przy krawędzi ekranu albo upuść na ×, żeby go schować.') }),
+  );
 }
 
 // Where the button stands: the side edge and the height, 0 at the top of

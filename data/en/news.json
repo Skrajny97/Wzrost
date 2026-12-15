@@ -2316,6 +2316,10 @@
     "0.7.61": {
       "title": "Version 0.7.61",
       "body": "- In the guild chat, “@everyone” (or “@wszyscy”) tags the whole guild. Members with notifications on get one on their phone, at most one every 10 minutes from the same person. After you type “@”, the suggestion “everyone” is first on the list.\n- The gear by the chat's title opens “Chat settings”. There you can turn off “The @everyone tag”, and such messages will pass you over. Your name still tags you."
+    },
+    "0.7.62": {
+      "title": "Version 0.7.62",
+      "body": "- Chat: the “Chat” title with the settings gear and the conversation tabs stay at the top of the screen while you scroll through messages. You no longer have to go back to the very top for the settings.\n- “Chat settings” now hold all chat options: muting the dot for Global (the same as the bell by the message box), “The @everyone tag”, the chat bubble on a phone, your account name and hidden characters with a “Show” button."
     }
   }
 }

@@ -2900,6 +2900,11 @@
       "id": "0.7.61",
       "title": "Wersja 0.7.61",
       "body": "- Na czacie gildii „@wszyscy” (albo „@everyone”) oznacza całą gildię. Kto ma włączone powiadomienia, dostanie je na telefon, od jednej osoby najwyżej raz na 10 minut. Po wpisaniu „@” podpowiedź „wszyscy” jest pierwsza na liście.\n- Koło zębate przy tytule czatu otwiera „Ustawienia czatu”. Możesz tam wyłączyć „Oznaczenie @wszyscy”, a wtedy takie wiadomości Cię pominą. Po imieniu nadal można Cię oznaczyć."
+    },
+    {
+      "id": "0.7.62",
+      "title": "Wersja 0.7.62",
+      "body": "- Czat: tytuł „Czat” z kołem zębatym ustawień i karty rozmów zostają na górze ekranu, gdy przewijasz wiadomości. Po ustawienia nie trzeba już wracać na samą górę.\n- W „Ustawieniach czatu” są teraz wszystkie opcje czatu: wyciszenie kropki dla Globalnego (to samo co dzwonek przy okienku pisania), „Oznaczenie @wszyscy”, kółko czatu na telefonie, nazwa konta i ukryte postacie z przyciskiem „Pokaż”."
     }
   ]
 }

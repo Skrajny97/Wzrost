@@ -3386,6 +3386,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Ustawienia czatu zawsze pod ręką (#356, 15.12.2026, od 0.7.62)
+
+Autor o kole zębatym z 0.7.61: „Headline Czat jest niedostępny całkowicie i nie można ustawień włączyć - one się nie wyświetlają - ustawienia czatu powinny być zaraz obok okienka pisania wiadomości i zawierać wszystkie dotychczasowe opcje czatu”, „W sensie jest dostępny ten headline ale trzeba scrollować na samą górę”, „a on powinien być w takim przypadku slideowany razem z resztą czatu”, a potem: „To jak tytuł się będzie przesuwał (wraz z ustawieniami) to nie musisz przenosić ustawień!” (15.12.2026).
+
+1. **Tytuł przesuwa się z czatem.** Na ekranie czatu tytuł „Czat” z kołem zębatym i karty rozmów pod nim stoją w jednym pasku, który zostaje pod górną belką, gdy przewijasz wiadomości (`.chat-screen-top` w `src/client/screens/chat.js`). Koło zębate zostaje przy tytule, a nie przy okienku pisania. W bocznej kolumnie na komputerze tytuł i tak jest zawsze widoczny.
+2. **Wszystkie opcje czatu w jednym oknie.** „Ustawienia czatu” mają: „Powiadomienia czatu” (to samo co dzwonek przy okienku pisania: czy nowe wiadomości na Globalnym zapalają kropkę, na tym urządzeniu), „Oznaczenie @wszyscy”, „Kółko czatu” (tylko na telefonie), „Nazwa konta” i „Ukryte postacie” z przyciskiem „Pokaż” przy każdej. Dzwonek zostaje też przy okienku pisania, a „Kółko czatu” i „Nazwa konta” także w Ustawieniach gry.
+3. **Ukryte postacie** są już tylko w ustawieniach czatu, a nie w zwijanej liście nad wiadomościami. Teksty, które odsyłały „nad czat” (po ukryciu postaci i przy próbie napisania do ukrytej), odsyłają teraz do ustawień czatu.
+4. **Bez makiet**, jako drobna zmiana w istniejącym ekranie. Wygląd sprawdzony na zrzutach i w `tools/layout-check.cjs`.
+
 ## „@wszyscy” na czacie gildii (#355, 15.12.2026, od 0.7.61)
 
 Autor: „W gildijnym czacie daj możliwość oznaczenia wszystkich na zasadzie @everyone i w ten sposób wywołania powiadomień u każdego kto ma je włączone. Daj też możliwość wyłączenia tej opcji sobie z pozycji ustawień czatu.” (15.12.2026).
