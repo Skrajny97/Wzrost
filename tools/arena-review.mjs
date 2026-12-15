@@ -791,24 +791,29 @@ const swapsNow = swapTable(classOrder);
 printSwaps(swapsNow, classOrder);
 console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(swapsNow), 1)} (etapy z co najmniej 3 postaciami)`);
 
-// --- Part 5b: the forms of the Cień and the Łucznik one by one ---
+// --- Part 5b: the weak forms one by one ---
 
-// Question 1769 (the Cień's skills ×1.1 on the whole class, alone or with
-// the Łucznik's ×0.95) was rejected on 15.12.2026, the author: „Sprawdź
-// problem z podziałem na poszczególne formy danych klas, bo na różnych
-// stopniach ewolucji te wyniki mogą się różnić.” A ladder of the own
-// skills of single forms (the workflow's run 49509466665: ×1.1 to ×1.4 for
-// the Cień without an evolution, Skrytobójca, Nocny Tancerz and Licz, ×0.95
-// to ×0.85 for the Łucznik's first forms) moved Skrytobójca and Licz
-// about 2 and 3 points a step of 0.1, Nocny Tancerz 1 and the Łucznik's
-// first forms half a point. A second run (49511255894) tried those skills
-// for Skrytobójca, Licz and the Cień without an evolution, Nocny Tancerz's
-// trait (Krok cienia) instead of its skills, and for the Łucznik its first
-// stage as a whole (its main stat's damage at levels 50–100 ×0.9) or
-// Łowca's stun in half its hits: the Łucznik's first forms moved 1–2
-// points at most, so they stay as they are. The variants here are the
-// ones put to the author (1770), each on the pairs of part 2 and swapped
-// on the same characters (part 5).
+// Question 1769 (the Cień's skills ×1.1 on the whole class) was rejected
+// on 15.12.2026, the author: „Sprawdź problem z podziałem na poszczególne
+// formy danych klas, bo na różnych stopniach ewolucji te wyniki mogą się
+// różnić.” 1770 C strengthened the Cień's weakest forms alone (0.7.60).
+// The weak forms of question 1771 A, one change at a time (15.12.2026):
+// in the real duels since 0.7.50 Mistrz Łuku won 33%, Prorok 35%,
+// Barbarzyńca 37%, Inkwizytor 39%, Pan Zimy 40% and Uzdrowiciel 42%. Each
+// by its own skills or its trait, as 1770 did the Cień's forms. A skill
+// grown from a changed one grows with it where it would otherwise strike
+// or heal less than its root at the root's top level, or less than it did
+// (the rule "Ewolucja nigdy nie osłabia umiejętności"): the Berserker's
+// Kruszący cios with the Barbarzyńca's Druzgocący cios, the Lodowy Król's
+// Lodowa nawałnica with the Pan Zimy's Lodowa gwiazda, the Cudotwórca's
+// Wielka odnowa and the Święty's Cudowne uzdrowienie with the Uzdrowiciel's
+// Odnowa. The Mistrz Łuku's Mistrzowski strzał stays under ×1.206, where
+// the Niebiański Łucznik's Strzała z niebios would strike less than it;
+// the Inkwizytor's Sąd and the Prorok's Hymn grow nothing (the Hymn has
+// healed 90% of the Arcykapłan's Chór it grows from since 0.7.27's ×0.9,
+// so ×1.11 gives that back).
+// Each variant on the pairs of part 2 and swapped on the same characters of
+// its class (part 5).
 const SKILL_KEYS = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'counter', 'chorus', 'heal', 'hot', 'partyHeal'];
 const scaled = (params, factor) => {
   for (const key of SKILL_KEYS) {
@@ -818,16 +823,16 @@ const scaled = (params, factor) => {
   }
   if (Array.isArray(params.pack)) for (const one of params.pack) scaled(one, factor);
 };
-// A form's own skills (data/evolutions.json), or with `<classId>:base` the
-// class's paths' skills (data/skills.json), which only a character without
-// an evolution has.
-const ownSkills = (data, formId) => {
-  if (formId.endsWith(':base')) return data.skills.filter((skill) => skill.classId === formId.slice(0, -':base'.length));
-  const own = new Set(data.evolutions.evolutions.find((form) => form.id === formId)?.skills ?? []);
-  return data.evolutions.skills.filter((skill) => own.has(skill.id));
+const skillsTimes = (factors) => (data) => {
+  for (const skill of data.evolutions.skills) if (factors[skill.id] && skill.params) scaled(skill.params, factors[skill.id]);
 };
-const formsTimes = (factors) => (data) => {
-  for (const [formId, factor] of Object.entries(factors)) for (const skill of ownSkills(data, formId)) if (skill.params) scaled(skill.params, factor);
+const skillPatch = (skillId, patch) => (data) => {
+  const skill = data.evolutions.skills.find((one) => one.id === skillId);
+  skill.params = { ...skill.params, ...patch };
+};
+const traitPatch = (formId, patch) => (data) => {
+  const form = data.evolutions.evolutions.find((one) => one.id === formId);
+  form.trait.params = { ...form.trait.params, ...patch };
 };
 const classShares = (perClassBand) =>
   classOrder
@@ -849,33 +854,26 @@ const bandsOf = (result, classId) =>
     .map(([band, one]) => `${bandName(band)} ${pct(one.score, one.n)} (${one.n})`)
     .join(', ') || '-';
 const outOfTime = () => performance.now() - STARTED > BUDGET_MS;
-// A form's trait's numbers (data/evolutions.json), a skill's numbers, and a
-// class's damage per point of its main stat at some of its curve's levels
-// (data/classes.json statDamage).
-const traitPatch = (formId, patch) => (data) => {
-  const form = data.evolutions.evolutions.find((one) => one.id === formId);
-  form.trait.params = { ...form.trait.params, ...patch };
-};
-const together = (...changes) => (data) => {
-  for (const change of changes) change(data);
-};
-// The Skrytobójca's Egzekucja ×1.25, not ×1.3: at ×1.3 the Królobójca's
-// Ścięcie, grown from it, struck 98.5% of it at its top level (the rule
-// "Ewolucja nigdy nie osłabia umiejętności"); its Znak śmierci has no blow
-// to grow. The Nocny Tancerz's Krok cienia never above the Widmo's
-// Widmowy krok, grown from it, so the Widmo's goes up with it.
-const SHADOW_A = { assassin: 1.25, lich: 1.2, 'shadow:base': 1.2 };
-const SHADOW_C = { assassin: 1.2, lich: 1.1, 'shadow:base': 1.1 };
 const VARIANTS_5B = [
-  ['A: Egzekucja Skrytobójcy ×1,25, Licz ×1,2, Cień bez ewolucji ×1,2 (umiejętności)', formsTimes(SHADOW_A)],
-  ['B: A, a Krok cienia Nocnego Tancerza i Widmowy krok Widma +20% szybkości i +100% po uniku', together(formsTimes(SHADOW_A), traitPatch('night-dancer', { speed: 0.2, afterDodge: 1 }), traitPatch('phantom', { speed: 0.2, afterDodge: 1 }))],
-  ['C: Egzekucja Skrytobójcy ×1,2, Licz ×1,1, Cień bez ewolucji ×1,1 (umiejętności)', formsTimes(SHADOW_C)],
+  ['Mistrz Łuku: Mistrzowski strzał ×1,1', ['archer'], skillsTimes({ 'master-shot': 1.1 })],
+  ['Mistrz Łuku: Mistrzowski strzał ×1,2', ['archer'], skillsTimes({ 'master-shot': 1.2 })],
+  ['Prorok: Hymn ×1,11', ['cleric'], skillsTimes({ hymn: 1.11 })],
+  ['Prorok: Hymn ×1,3', ['cleric'], skillsTimes({ hymn: 1.3 })],
+  ['Inkwizytor: Sąd ×1,2', ['cleric'], skillsTimes({ judgement: 1.2 })],
+  ['Inkwizytor: Sąd ×1,4', ['cleric'], skillsTimes({ judgement: 1.4 })],
+  ['Uzdrowiciel: cecha Opiekun +40% leczenia zamiast +20%', ['cleric'], traitPatch('healer', { heal: 0.4 })],
+  ['Uzdrowiciel: Odnowa ×1,2, z nią Wielka odnowa Cudotwórcy i Cudowne uzdrowienie Świętego', ['cleric'], skillsTimes({ renewal: 1.2, 'great-renewal': 1.2, 'miraculous-healing': 1.2 })],
+  ['Barbarzyńca: Druzgocący cios ×1,2, z nim Kruszący cios Berserkera', ['warrior'], skillsTimes({ 'crushing-blow': 1.2, 'shattering-blow': 1.2 })],
+  ['Barbarzyńca: Krwawy szał +50% obrażeń (0,225–0,6 zamiast 0,15–0,4)', ['warrior'], skillPatch('blood-frenzy', { damage: [0.225, 0.6] })],
+  ['Barbarzyńca: cecha Furia do +60% obrażeń zamiast +30%', ['warrior'], traitPatch('barbarian', { damage: 0.6 })],
+  ['Pan Zimy: Lodowa gwiazda ×1,2, z nią Lodowa nawałnica Lodowego Króla', ['mage'], skillsTimes({ 'ice-star': 1.2, 'ice-storm': 1.2 })],
+  ['Pan Zimy: cecha Wieczna zima, wychłodzeni wrogowie zadają o 35% mniej zamiast o 20%', ['mage'], traitPatch('winter-lord', { weaken: 0.35 })],
 ];
-const watchedNow = new Map([...swapsNow].filter(([key]) => key.startsWith('shadow|') || key.startsWith('archer|')));
-console.log(`\n=== 5b. Formy Cienia i Łucznika osobno (${seconds()} od startu) ===`);
+const OURS_5B = ['warrior', 'archer', 'mage', 'cleric'];
+console.log(`\n=== 5b. Słabe formy osobno (${seconds()} od startu) ===`);
 console.log(`  dziś: ${spread(now.perForm)}; klasy: ${classShares(now.perClassBand)}; ${judgeLine(now)}`);
-for (const classId of ['shadow', 'archer']) console.log(`  ${className[classId]} według poziomu dziś: ${bandsOf(now, classId)}`);
-for (const [name, change] of VARIANTS_5B) {
+for (const classId of OURS_5B) console.log(`  ${className[classId]} według poziomu dziś: ${bandsOf(now, classId)}`);
+for (const [name, classes, change] of VARIANTS_5B) {
   if (outOfTime()) {
     console.log(`\n--- ${name}: pominięte (czas) ---`);
     continue;
@@ -884,19 +882,20 @@ for (const [name, change] of VARIANTS_5B) {
   change(data);
   const variant = engine.buildContent(data);
   const result = round(variant);
-  const swaps = swapTable(['shadow', 'archer'], variant);
+  const swaps = swapTable(classes, variant);
+  const mine = (key) => classes.some((classId) => key.startsWith(`${classId}|`));
+  const watchedNow = new Map([...swapsNow].filter(([key]) => mine(key)));
   console.log(`\n--- ${name}: ${spread(result.perForm)}; klasy: ${classShares(result.perClassBand)}; ${judgeLine(result)} (${seconds()} od startu) ---`);
-  for (const classId of ['shadow', 'archer']) console.log(`  ${className[classId]} według poziomu: ${bandsOf(result, classId)}`);
-  console.log(`  formy etapu średnio od środka etapu (Cień i Łucznik): ${pct(stageSpread(swaps), 1)}, dziś ${pct(stageSpread(watchedNow), 1)}`);
+  for (const classId of classes) console.log(`  ${className[classId]} według poziomu: ${bandsOf(result, classId)}`);
+  console.log(`  formy etapu średnio od środka etapu (${classes.map((classId) => className[classId]).join(', ')}): ${pct(stageSpread(swaps), 1)}, dziś ${pct(stageSpread(watchedNow), 1)}`);
   for (const [key, one] of formLine(result.perForm, 16)) {
     const was = now.perForm.get(key);
-    const ours = key.startsWith('shadow|') || key.startsWith('archer|');
-    if (!ours && Math.abs(one.score / one.n - was.score / was.n) < 0.01) continue;
+    if (!mine(key) && Math.abs(one.score / one.n - was.score / was.n) < 0.01) continue;
     const judgedNow = now.judged.get(key);
     const judgedThen = result.judged.get(key);
     console.log(`  ${nameOfKey(key)}: ${pct(one.score, one.n)} (dziś ${pct(was.score, was.n)}); sędzia ${pct(judgedThen.score, judgedThen.n)} (dziś ${pct(judgedNow.score, judgedNow.n)})`);
   }
-  printSwaps(swaps, ['shadow', 'archer']);
+  printSwaps(swaps, classes);
 }
 
 // --- Part 6: ways of drawing the rivals ---

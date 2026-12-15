@@ -65,7 +65,9 @@
 // the Łucznik's first forms down; run 49511255894 the Łucznik's first
 // stage as a whole and Łowca's stun, which moved it 1–2 points at most),
 // and since then the variants of tools/arena-review.mjs part 5b put to
-// the author (1770), the Cień's forms told apart too.
+// the author (1770), the Cień's forms told apart too. Since 15.12.2026, 0.7.61
+// (1771 A): the other weak forms (Mistrz Łuku, Prorok, Inkwizytor,
+// Uzdrowiciel, Barbarzyńca and Pan Zimy), one change at a time.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -113,14 +115,12 @@ const classOrder = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
 const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${className[classId] ?? classId})` : `${className[classId] ?? classId}, bez ewolucji`);
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
-// The variants: each a change of a copy of the game's data. The own skills
-// of single forms (data/evolutions.json), or with `<classId>:base` the
-// class's paths' skills (data/skills.json), which only a character without
-// an evolution has: the numbers of their blows and spells as a form's
-// multiplier grows them (poweredParams in src/engine/combatant.js, a pack's
-// summons too), a counter's blow (Taniec cieni, Taniec ostrzy), the choir's
-// bonus to its side's damage and those of their healing, times the form's
-// factor.
+// The variants: each a change of a copy of the game's data. Single skills
+// of the forms (data/evolutions.json): the numbers of their blows and
+// spells as a form's multiplier grows them (poweredParams in
+// src/engine/combatant.js, a pack's summons too), a counter's blow, the
+// choir's bonus to its side's damage and those of their healing, times the
+// factor; another number of a skill (skillPatch); a form's trait's numbers.
 const SKILL_KEYS = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'counter', 'chorus', 'heal', 'hot', 'partyHeal'];
 const scaled = (params, factor) => {
   for (const key of SKILL_KEYS) {
@@ -130,36 +130,50 @@ const scaled = (params, factor) => {
   }
   if (Array.isArray(params.pack)) for (const one of params.pack) scaled(one, factor);
 };
-const ownSkills = (data, formId) => {
-  if (formId.endsWith(':base')) return data.skills.filter((skill) => skill.classId === formId.slice(0, -':base'.length));
-  const own = new Set(data.evolutions.evolutions.find((form) => form.id === formId)?.skills ?? []);
-  return data.evolutions.skills.filter((skill) => own.has(skill.id));
+const skillsTimes = (factors) => (data) => {
+  for (const skill of data.evolutions.skills) if (factors[skill.id] && skill.params) scaled(skill.params, factors[skill.id]);
 };
-const formsTimes = (factors) => (data) => {
-  for (const [formId, factor] of Object.entries(factors)) for (const skill of ownSkills(data, formId)) if (skill.params) scaled(skill.params, factor);
+const skillPatch = (skillId, patch) => (data) => {
+  const skill = data.evolutions.skills.find((one) => one.id === skillId);
+  skill.params = { ...skill.params, ...patch };
 };
-// A form's trait's numbers (data/evolutions.json), a skill's numbers, and a
-// class's damage per point of its main stat at some of its curve's levels
-// (data/classes.json statDamage).
 const traitPatch = (formId, patch) => (data) => {
   const form = data.evolutions.evolutions.find((one) => one.id === formId);
   form.trait.params = { ...form.trait.params, ...patch };
 };
-const together = (...changes) => (data) => {
-  for (const change of changes) change(data);
-};
-// The Skrytobójca's Egzekucja ×1.25, not ×1.3: at ×1.3 the Królobójca's
-// Ścięcie, grown from it, struck 98.5% of it at its top level (the rule
-// "Ewolucja nigdy nie osłabia umiejętności"); its Znak śmierci has no blow
-// to grow. The Nocny Tancerz's Krok cienia never above the Widmo's
-// Widmowy krok, grown from it, so the Widmo's goes up with it.
-const SHADOW_A = { assassin: 1.25, lich: 1.2, 'shadow:base': 1.2 };
-const SHADOW_C = { assassin: 1.2, lich: 1.1, 'shadow:base': 1.1 };
+// The weak forms of question 1771 A, one change at a time (15.12.2026):
+// in the real duels since 0.7.50 Mistrz Łuku won 33%, Prorok 35%,
+// Barbarzyńca 37%, Inkwizytor 39%, Pan Zimy 40% and Uzdrowiciel 42%. Each
+// by its own skills or its trait, as 1770 did the Cień's forms. A skill
+// grown from a changed one grows with it where it would otherwise strike
+// or heal less than its root at the root's top level, or less than it did
+// (the rule "Ewolucja nigdy nie osłabia umiejętności"): the Berserker's
+// Kruszący cios with the Barbarzyńca's Druzgocący cios, the Lodowy Król's
+// Lodowa nawałnica with the Pan Zimy's Lodowa gwiazda, the Cudotwórca's
+// Wielka odnowa and the Święty's Cudowne uzdrowienie with the Uzdrowiciel's
+// Odnowa. The Mistrz Łuku's Mistrzowski strzał stays under ×1.206, where
+// the Niebiański Łucznik's Strzała z niebios would strike less than it;
+// the Inkwizytor's Sąd and the Prorok's Hymn grow nothing (the Hymn has
+// healed 90% of the Arcykapłan's Chór it grows from since 0.7.27's ×0.9,
+// so ×1.11 gives that back).
+const LADDER = [
+  ['Mistrz Łuku: Mistrzowski strzał ×1,1', ['archer'], skillsTimes({ 'master-shot': 1.1 })],
+  ['Mistrz Łuku: Mistrzowski strzał ×1,2', ['archer'], skillsTimes({ 'master-shot': 1.2 })],
+  ['Prorok: Hymn ×1,11', ['cleric'], skillsTimes({ hymn: 1.11 })],
+  ['Prorok: Hymn ×1,3', ['cleric'], skillsTimes({ hymn: 1.3 })],
+  ['Inkwizytor: Sąd ×1,2', ['cleric'], skillsTimes({ judgement: 1.2 })],
+  ['Inkwizytor: Sąd ×1,4', ['cleric'], skillsTimes({ judgement: 1.4 })],
+  ['Uzdrowiciel: cecha Opiekun +40% leczenia zamiast +20%', ['cleric'], traitPatch('healer', { heal: 0.4 })],
+  ['Uzdrowiciel: Odnowa ×1,2, z nią Wielka odnowa Cudotwórcy i Cudowne uzdrowienie Świętego', ['cleric'], skillsTimes({ renewal: 1.2, 'great-renewal': 1.2, 'miraculous-healing': 1.2 })],
+  ['Barbarzyńca: Druzgocący cios ×1,2, z nim Kruszący cios Berserkera', ['warrior'], skillsTimes({ 'crushing-blow': 1.2, 'shattering-blow': 1.2 })],
+  ['Barbarzyńca: Krwawy szał +50% obrażeń (0,225–0,6 zamiast 0,15–0,4)', ['warrior'], skillPatch('blood-frenzy', { damage: [0.225, 0.6] })],
+  ['Barbarzyńca: cecha Furia do +60% obrażeń zamiast +30%', ['warrior'], traitPatch('barbarian', { damage: 0.6 })],
+  ['Pan Zimy: Lodowa gwiazda ×1,2, z nią Lodowa nawałnica Lodowego Króla', ['mage'], skillsTimes({ 'ice-star': 1.2, 'ice-storm': 1.2 })],
+  ['Pan Zimy: cecha Wieczna zima, wychłodzeni wrogowie zadają o 35% mniej zamiast o 20%', ['mage'], traitPatch('winter-lord', { weaken: 0.35 })],
+];
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['A: Egzekucja Skrytobójcy ×1,25, Licz ×1,2, Cień bez ewolucji ×1,2 (umiejętności)', formsTimes(SHADOW_A)],
-  ['B: A, a Krok cienia Nocnego Tancerza i Widmowy krok Widma +20% szybkości i +100% po uniku', together(formsTimes(SHADOW_A), traitPatch('night-dancer', { speed: 0.2, afterDodge: 1 }), traitPatch('phantom', { speed: 0.2, afterDodge: 1 }))],
-  ['C: Egzekucja Skrytobójcy ×1,2, Licz ×1,1, Cień bez ewolucji ×1,1 (umiejętności)', formsTimes(SHADOW_C)],
+  ...LADDER.map(([name, , change]) => [name, change]),
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
@@ -267,7 +281,7 @@ const BANDS = [0, 200, 250, 300];
 const bandOf = (level) => BANDS.findLastIndex((least) => level >= least);
 const bandName = (index) => (index === 0 ? `do ${BANDS[1] - 1}` : index === BANDS.length - 1 ? `${BANDS[index]}+` : `${BANDS[index]}–${BANDS[index + 1] - 1}`);
 // Forms besides the Archer's watched in every variant.
-const WATCHED = ['lich', 'necromancer', 'prophet', 'saint', 'miracle-worker', 'frost-monarch', 'elemental-avatar', 'druid', 'archmage', 'horde-slayer', 'arena-legend', 'arena-champion', 'bastion', 'colossus', 'berserker', 'kingslayer', 'godslayer', 'phantom', 'shadow-lord'];
+const WATCHED = ['lich', 'necromancer', 'prophet', 'saint', 'miracle-worker', 'healer', 'inquisitor', 'grand-inquisitor', 'winter-lord', 'frost-monarch', 'elemental-avatar', 'druid', 'archmage', 'barbarian', 'horde-slayer', 'arena-legend', 'arena-champion', 'bastion', 'colossus', 'berserker', 'kingslayer', 'godslayer', 'phantom', 'shadow-lord'];
 // Which blows a character's form deals mostly: spells for the Mag and the
 // Kleryk (their weapons strike with magic) and for the lines whose stat
 // counts as Intelekt (the Nekromanta's and the Strzelec Burzy's, `as`), blows
