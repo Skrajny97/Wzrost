@@ -58,7 +58,7 @@ import { openEvent } from '../event.js';
 import { copyShort, partyCopies, partyEchoes, setOutTrip } from './party.js';
 import { doingText } from '../party-doing.js';
 import { huntManyButton, huntOnce, huntsRunning } from '../quick-hunts.js';
-import { combatModes } from '../combat-modes.js';
+import { combatHeading } from '../combat-modes.js';
 import { weekLine } from '../weeks.js';
 import { omenLines } from '../andrzejki.js';
 import { guildHelpStrip } from '../guild-help.js';
@@ -656,8 +656,7 @@ export function mountCombat(container, { params, navigate }) {
         helpStrip,
         weekLine(character),
         omenLines(character),
-        h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Walka') })),
-        modeTabs(),
+        combatHeading('explore'),
         testTools(),
         activity ? [activityCard(activity), wantedStrip(character)] : regionList(character),
       );
@@ -725,10 +724,6 @@ export function mountCombat(container, { params, navigate }) {
       }),
     );
   }
-
-  // The switch over the Walka's parts (combat-modes.js), the Eksploracja
-  // pressed.
-  const modeTabs = () => combatModes('explore', navigate);
 
   function activityCard(activity) {
     // A Kultywacja lives on its own tab (cultivation.js): here a line, as

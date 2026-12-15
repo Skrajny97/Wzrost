@@ -23,7 +23,7 @@
 import { createArena } from './arena.js';
 import { itemSprite, worldBossSprite } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
-import { combatModes } from './combat-modes.js';
+import { combatHeading } from './combat-modes.js';
 import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatNumber } from './format.js';
@@ -475,12 +475,12 @@ export function worldBossCard({ onView } = {}) {
 
 // The Postrach Krainy's tab of the Walka (#/postrach, 24.11.2026; the
 // author: „Postrach Krainy i Kultywacja powinny byc osobnymi zakładkami w
-// Walce”): the Walka's heading and its switch (combat-modes.js), as over
-// the Portale and the Wieże, then the card, "Wczytywanie…" in its place
+// Walce”): its name with "Powrót" to the Walka's squares (combat-modes.js),
+// as over the Portale and the Wieże, then the card, "Wczytywanie…" in its place
 // until the boss comes; below its unlock, the words of the lock.
-export function mountWorldBoss(container, { navigate }) {
+export function mountWorldBoss(container) {
   let card = null;
-  const heading = () => [h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Walka') })), combatModes('world-boss', navigate)];
+  const heading = () => combatHeading('world-boss');
 
   function render() {
     if (!isUnlocked('world-boss')) {
@@ -488,7 +488,7 @@ export function mountWorldBoss(container, { navigate }) {
       fill(container, ...heading(), systemPanel(t('Dostęp zablokowany. {name}: od poziomu postaci {level}. Twój poziom: {own}.', { name: unlock?.name ?? t('Postrach Krainy'), level: unlock?.level ?? '', own: state.character.level })));
       return;
     }
-    // Each answer shown draws the switch anew, with its dot for the chests.
+    // Each answer shown draws the screen anew.
     card ??= worldBossCard({ onView: render });
     fill(container, ...heading(), card.hidden && h('p', { class: 'muted', text: t('Wczytywanie…') }), card);
   }

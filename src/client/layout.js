@@ -15,7 +15,7 @@ import { $, fill, h, icon, setTimer } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber, formatShort } from './format.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { CULTIVATION_HASH } from './cultivation.js';
-import { combatModeList, combatModeNews } from './combat-modes.js';
+import { combatHome, combatModeList, combatModeNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
 import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js';
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
@@ -620,11 +620,13 @@ function navButton(tab, active, onBack) {
   ];
   const props = {
     class: ['nav-item', tab.system && 'nav-item--system', !unlocked && 'nav-item--locked', ready && 'nav-item--ready'].filter(Boolean).join(' '),
+    'data-tab': tab.id,
     'aria-current': tab.id === active ? 'page' : undefined,
     'aria-label': lockText ? t('{label}, zablokowane ({lock})', { label, lock: lockText }) : ready ? t('{label}, {waiting}', { label, waiting: waitingText(tab.id) }) : label,
   };
   if (tab.id === 'back') return h('button', { ...props, type: 'button', onClick: onBack }, children);
-  return h('a', { ...props, href: tab.href }, children);
+  // The Walka tab opens its board of squares once it has one (1778 A).
+  return h('a', { ...props, href: tab.id === 'walka' ? combatHome() : tab.href }, children);
 }
 
 // The shortcuts under a tab of the computer's menu while its part of the
@@ -639,9 +641,9 @@ function navButton(tab, active, onBack) {
 const PROFESSION_ICONS = { herbalism: 'leaf', alchemy: 'flask', crafting: 'hammer', mining: 'ore', jewelcrafting: 'ring', fishing: 'fish', farming: 'sprout', cooking: 'pot' };
 const PLACE_ICONS = { board: 'check', enchanter: 'skills', hermitage: 'hood', stable: 'beast', tavern: 'chat', market: 'coin', tannery: 'pouch', herbalist: 'leaf', forge: 'hammer', casino: 'dice', arena: 'swords' };
 const PARTS = {
-  // Eksploracja, Portale, Wieże, Postrach Krainy and Kultywacja, as over the
-  // Walka (combat-modes.js), with the dots of its switch; the Eksploracja's
-  // own lights while an exploration's report waits.
+  // Eksploracja, Portale, Wieże, Postrach Krainy and Kultywacja, as on the
+  // Walka's board (combat-modes.js), with the dots of its squares; the
+  // Eksploracja's own lights while an exploration's report waits.
   walka: () => {
     const activity = state.character.activity;
     const report = activity?.kind === 'hunt' && activityFinished(activity) && t('raport czeka');
@@ -753,7 +755,7 @@ export function updateNav({ kind, active, part = null, onBack }) {
 // down too, and has its dot while a store is full.
 export function updateNavTimers(now = serverNow()) {
   for (const [id, tab] of Object.entries(TIMED)) {
-    const item = $(`#nav-main > .nav-item[href="#/${id}"]`);
+    const item = $(`#nav-main > .nav-item[data-tab="${id}"]`);
     const label = item && $('.nav-label', item);
     if (!label || item.classList.contains('nav-item--locked')) continue;
     const { work, running, ready, byAvatar } = tabTime(id, now);

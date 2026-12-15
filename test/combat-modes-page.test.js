@@ -1,12 +1,17 @@
-// The Walka's switch (src/client/combat-modes.js; the author, 24.11.2026:
-// „Postrach Krainy i Kultywacja powinny byc osobnymi zakładkami w Walce”),
-// on just enough of a page (helpers/narrator-page.js): its five parts in
-// their order, each leading to its own address, the one shown pressed; a
-// part still locked shut with its level, as the Portale and the Wieże were;
-// a gold dot on the Postrach Krainy while a Skrzynia Bossa waits and on the
-// Kultywacja once a meditation has ended, never on a part still locked; a
-// part whose unlock the deployment lacks left out. An Awatar's Kultywacja
-// ended lights the Kultywacja as the character's does (26.11.2026).
+// The Walka's board of squares (src/client/combat-modes.js; 1778 A, the
+// author, 15.12.2026: „zamienie kafelków z napisami na Kwadraty
+// przenoszące do danego modułu, do tych kwadratów tła odpowiednie z
+// PixelLab i pod nimi podpisy”), on just enough of a page
+// (helpers/narrator-page.js): its five parts in their order, each a square
+// with its scene and its name under it, leading to its own address; a part
+// still locked grey with its lock and level, and no link; a gold dot on
+// the Postrach Krainy while a Skrzynia Bossa waits and on the Kultywacja
+// once a meditation has ended, never on a part still locked; a part whose
+// unlock the deployment lacks left out. An Awatar's Kultywacja ended
+// lights the Kultywacja as the character's does (26.11.2026). A part's
+// screen has its name with "Powrót" to the board; until a second part
+// opens, the Walka tab goes straight to the Eksploracja under the Walka's
+// name, and the board's address leads there.
 
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
@@ -21,7 +26,7 @@ const unlocks = [
 ];
 const ALL = ['portals', 'world-boss', 'cultivation', 'towers'];
 
-describe("the Walka's switch", () => {
+describe("the Walka's board of squares", () => {
   let state;
   let modes;
   let kept;
@@ -38,89 +43,96 @@ describe("the Walka's switch", () => {
     state.worldBossChests = kept.chests;
   });
 
-  const character = (features, activity = null) => {
-    state.character = { id: 1, level: features.length > 0 ? 146 : 1, features, activity };
+  const character = (features, activity = null, level = features.length > 0 ? 146 : 1) => {
+    state.character = { id: 1, level, features, activity };
   };
-  // The switch's options, each with its part, address, name, lock and dot.
-  function shown(active = 'explore') {
-    const went = [];
-    const frame = modes.combatModes(active, (hash) => went.push(hash));
-    const [group] = frame.childNodes;
-    assert.equal(group.getAttribute('role'), 'group');
-    const options = group.childNodes.map((button) => ({
-      button,
-      mode: button.getAttribute('data-mode'),
-      name: button.childNodes[0].childNodes[0],
-      pressed: button.getAttribute('aria-pressed') === 'true',
-      locked: button.getAttribute('disabled') !== null,
-      lock: button.find((node) => node.classList.contains('lock-label'))[0]?.textContent ?? null,
-      dot: button.find((node) => node.classList.contains('community-dot'))[0]?.getAttribute('aria-label') ?? null,
+  const byClass = (node, name) => node.find((one) => one.classList.contains(name));
+  // The board's squares, each with its part, tag, address, name, level and
+  // dot, and whether its scene is there.
+  function shown() {
+    const container = globalThis.document.createElement('main');
+    modes.mountCombatHub(container);
+    const [heading, nav] = container.children;
+    assert.equal(heading.textContent, 'Walka');
+    assert.equal(nav.getAttribute('aria-label'), 'Rodzaj walki');
+    const doors = byClass(nav, 'combat-door').map((door) => ({
+      door,
+      mode: door.getAttribute('data-mode'),
+      tag: door.tagName,
+      href: door.getAttribute('href'),
+      name: byClass(door, 'combat-door-name')[0].childNodes[0],
+      locked: door.classList.contains('combat-door--locked'),
+      level: byClass(door, 'combat-door-level')[0]?.textContent ?? null,
+      lock: byClass(door, 'combat-door-lock').length > 0,
+      scene: byClass(door, 'combat-door-art')[0]?.getAttribute('src') ?? null,
+      dot: byClass(door, 'community-dot')[0]?.getAttribute('aria-label') ?? null,
     }));
-    return { options, went };
+    return { container, doors };
   }
-  const option = (options, mode) => options.find((one) => one.mode === mode);
+  const door = (doors, mode) => doors.find((one) => one.mode === mode);
 
-  test('five parts in their order, each to its own address; the one shown pressed, a tap on another goes there', () => {
+  test('five squares in their order, each with its scene and its name, a link to its own address', () => {
     character(ALL);
-    const { options, went } = shown('world-boss');
+    const { doors } = shown();
     assert.deepEqual(
-      options.map((one) => [one.mode, one.name]),
+      doors.map((one) => [one.mode, one.name, one.tag, one.href]),
       [
-        ['explore', 'Eksploracja'],
-        ['portals', 'Portale'],
-        ['towers', 'Wieże'],
-        ['world-boss', 'Postrach Krainy'],
-        ['cultivation', 'Kultywacja'],
+        ['explore', 'Eksploracja', 'A', '#/walka'],
+        ['portals', 'Portale', 'A', '#/portale'],
+        ['towers', 'Wieże', 'A', '#/wieze'],
+        ['world-boss', 'Postrach Krainy', 'A', '#/postrach'],
+        ['cultivation', 'Kultywacja', 'A', '#/kultywacja'],
       ],
     );
     assert.deepEqual(
-      options.filter((one) => one.pressed).map((one) => one.mode),
-      ['world-boss'],
+      doors.map((one) => one.scene),
+      doors.map((one) => `/art/squares/combat-${one.mode}.png`),
     );
-    assert.ok(options.every((one) => !one.locked && one.lock === null));
-    for (const one of options) one.button.click();
-    assert.deepEqual(went, ['#/walka', '#/portale', '#/wieze', '#/kultywacja']);
+    assert.ok(doors.every((one) => !one.locked && !one.lock && one.level === null));
   });
 
-  test('a part still locked is shut with its level, and no dot lights it', () => {
-    character([], { kind: 'cultivation', endsAt: Date.now() - 5000 });
+  test('a part still locked is grey with its lock and level, no link, and no dot lights it', () => {
+    character(['portals'], { kind: 'cultivation', endsAt: Date.now() - 5000 }, 5);
     state.worldBossChests = 2;
-    const { options, went } = shown();
+    const { doors } = shown();
     assert.deepEqual(
-      options.map((one) => [one.mode, one.locked, one.lock]),
+      doors.map((one) => [one.mode, one.tag, one.locked, one.lock, one.level]),
       [
-        ['explore', false, null],
-        ['portals', true, 'poz. 5'],
-        ['towers', true, 'poz. 50'],
-        ['world-boss', true, 'poz. 15'],
-        ['cultivation', true, 'poz. 20'],
+        ['explore', 'A', false, false, null],
+        ['portals', 'A', false, false, null],
+        ['towers', 'DIV', true, true, 'poz. 50'],
+        ['world-boss', 'DIV', true, true, 'poz. 15'],
+        ['cultivation', 'DIV', true, true, 'poz. 20'],
       ],
     );
-    assert.ok(options.every((one) => one.dot === null));
+    assert.equal(door(doors, 'towers').href, null);
+    assert.equal(door(doors, 'towers').door.getAttribute('aria-label'), 'Wieże: od poziomu postaci 50');
+    assert.ok(doors.every((one) => one.dot === null));
     assert.equal(modes.combatModeNews('world-boss'), null);
+    state.worldBossChests = 0;
   });
 
   test('a dot on the Postrach Krainy while a chest waits, on the Kultywacja once a meditation has ended', () => {
     character(ALL);
     state.worldBossChests = 0;
-    assert.ok(shown().options.every((one) => one.dot === null));
+    assert.ok(shown().doors.every((one) => one.dot === null));
     state.worldBossChests = 1;
-    let { options } = shown('world-boss');
-    assert.equal(option(options, 'world-boss').dot, 'czeka do odebrania');
-    assert.equal(option(options, 'cultivation').dot, null);
+    let { doors } = shown();
+    assert.equal(door(doors, 'world-boss').dot, 'czeka do odebrania');
+    assert.equal(door(doors, 'cultivation').dot, null);
     // A meditation under way lights nothing; one ended does, a hunt ended not.
     state.worldBossChests = 0;
     character(ALL, { kind: 'cultivation', endsAt: Date.now() + 60000 });
-    assert.equal(option(shown().options, 'cultivation').dot, null);
+    assert.equal(door(shown().doors, 'cultivation').dot, null);
     character(ALL, { kind: 'cultivation', endsAt: Date.now() - 5000 });
-    ({ options } = shown());
-    assert.equal(option(options, 'cultivation').dot, 'raport czeka');
+    ({ doors } = shown());
+    assert.equal(door(doors, 'cultivation').dot, 'raport czeka');
     assert.deepEqual(
-      options.filter((one) => one.dot).map((one) => one.mode),
+      doors.filter((one) => one.dot).map((one) => one.mode),
       ['cultivation'],
     );
     character(ALL, { kind: 'hunt', endsAt: Date.now() - 5000 });
-    assert.ok(shown().options.every((one) => one.dot === null));
+    assert.ok(shown().doors.every((one) => one.dot === null));
   });
 
   test("an Awatar's Kultywacja ended lights the Kultywacja too, its work ended not (26.11.2026)", () => {
@@ -130,13 +142,13 @@ describe("the Walka's switch", () => {
       state.character.professions = { avatar: { owned: true, activity: first, second: { owned: true, activity: second } } };
     };
     withAvatars({ kind: 'cultivation', endsAt: Date.now() + 60000 });
-    assert.equal(option(shown().options, 'cultivation').dot, null);
+    assert.equal(door(shown().doors, 'cultivation').dot, null);
     withAvatars({ kind: 'cultivation', endsAt: Date.now() - 5000 });
-    assert.equal(option(shown().options, 'cultivation').dot, 'raport czeka');
+    assert.equal(door(shown().doors, 'cultivation').dot, 'raport czeka');
     withAvatars(null, { kind: 'cultivation', endsAt: Date.now() - 5000 });
-    assert.equal(option(shown().options, 'cultivation').dot, 'raport czeka');
+    assert.equal(door(shown().doors, 'cultivation').dot, 'raport czeka');
     withAvatars({ kind: 'herbs', endsAt: Date.now() - 5000 });
-    assert.equal(option(shown().options, 'cultivation').dot, null);
+    assert.equal(door(shown().doors, 'cultivation').dot, null);
   });
 
   test('a part whose unlock the deployment lacks is left out', () => {
@@ -144,11 +156,52 @@ describe("the Walka's switch", () => {
     state.content = { ...state.content, unlocks: unlocks.filter((unlock) => unlock.id !== 'world-boss') };
     try {
       assert.deepEqual(
-        shown().options.map((one) => one.mode),
+        shown().doors.map((one) => one.mode),
         ['explore', 'portals', 'towers', 'cultivation'],
       );
     } finally {
       state.content = { ...state.content, unlocks };
     }
+  });
+
+  test('a part\'s screen has its name with "Powrót" to the board', () => {
+    character(ALL);
+    assert.equal(modes.combatHome(), '#/walki');
+    for (const [mode, name] of [
+      ['explore', 'Eksploracja'],
+      ['world-boss', 'Postrach Krainy'],
+    ]) {
+      const [heading, ...rest] = modes.combatHeading(mode);
+      assert.deepEqual(rest, []);
+      assert.ok(heading.classList.contains('page-heading--back'));
+      assert.equal(byClass(heading, 'page-title')[0].textContent, name);
+      const back = byClass(heading, 'back-button')[0];
+      assert.equal(back.getAttribute('href'), '#/walki');
+      assert.equal(back.textContent, 'Powrót');
+    }
+  });
+
+  test('until a second part opens, the tab goes to the Eksploracja under the Walka\'s name, and the board\'s address leads there', () => {
+    character([], null, 2);
+    assert.equal(modes.combatHubOn(), false);
+    assert.equal(modes.combatHome(), '#/walka');
+    const [heading, ...rest] = modes.combatHeading('explore');
+    assert.deepEqual(rest, []);
+    assert.equal(heading.textContent, 'Walka');
+    assert.equal(byClass(heading, 'back-button').length, 0);
+    const replaced = [];
+    globalThis.location.replace = (hash) => replaced.push(hash);
+    try {
+      const container = globalThis.document.createElement('main');
+      modes.mountCombatHub(container);
+      assert.deepEqual(replaced, ['#/walka']);
+      assert.equal(container.children.length, 0);
+    } finally {
+      delete globalThis.location.replace;
+    }
+    // With the Portale open the tab leads to the board.
+    character(['portals'], null, 5);
+    assert.equal(modes.combatHubOn(), true);
+    assert.equal(modes.combatHome(), '#/walki');
   });
 });

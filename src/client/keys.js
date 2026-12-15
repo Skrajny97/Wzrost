@@ -6,7 +6,7 @@
 
 import { desktopLayout } from './layout-mode.js';
 
-const TABS = ['#/postac', '#/walka', '#/oboz', '#/profesje', '#/osada', '#/spolecznosc'];
+const TABS = ['postac', 'walka', 'oboz', 'profesje', 'osada', 'spolecznosc'];
 const WRITING = ['INPUT', 'TEXTAREA', 'SELECT'];
 
 document.addEventListener('keydown', (event) => {
@@ -16,8 +16,9 @@ document.addEventListener('keydown', (event) => {
   const target = event.target;
   if (target instanceof HTMLElement && (target.isContentEditable || WRITING.includes(target.tagName))) return;
   if (document.getElementById('view-game')?.hidden || document.querySelector('dialog[open]')) return;
-  // The tab itself, not a shortcut under it with the same address.
-  const link = document.querySelector(`#nav-main > a.nav-item[href="${TABS[index]}"]`);
+  // The tab itself, not a shortcut under it: by its id, as the Walka's
+  // leads to its board of squares once it has one (1778 A).
+  const link = document.querySelector(`#nav-main > a.nav-item[data-tab="${TABS[index]}"]`);
   if (!link) return;
   event.preventDefault();
   link.click();

@@ -37,6 +37,7 @@
 // place's line go without its message.
 
 import { narratorSprite } from './art.js';
+import { COMBAT_HUB } from './combat-modes.js';
 import { aim } from './camera.js';
 import { $, fill, h, icon } from './dom.js';
 import { motionOn } from './motion.js';
@@ -255,8 +256,12 @@ const towersDue = (hash, read) =>
   !read.has('towers-ending');
 const towersTour = (hash, read) => towersDue(hash, read) && read.has('towers-welcome');
 const towersHere = (hash, read) => onTowers(hash) && towersTour(hash, read);
+// Where the Walka tab leads: its board of squares (combat-modes.js, 1778 A),
+// or the Eksploracja before a second part opens; the leads below point at
+// the tab by its id, as its address changes with the board.
+const onCombatHome = (hash) => hash === '#/walka' || hash === COMBAT_HUB;
 // From the Walka tab, which the lead opens, on to the Wieże.
-const towersTrip = (hash, read) => (hash === '#/walka' && towersTour(hash, read) && !read.has('towers-entries') ? '#/wieze' : null);
+const towersTrip = (hash, read) => (onCombatHome(hash) && towersTour(hash, read) && !read.has('towers-entries') ? '#/wieze' : null);
 // The Górnictwo chapter (557): once Górnictwo and Jubilerstwo open
 // (character level 25), after the report that brought it there and only
 // when no other chapter waits. Not on the character's screens either. It
@@ -294,7 +299,7 @@ const portalsDue = (hash, read) =>
 const portalsTour = (hash, read) => portalsDue(hash, read) && read.has('portals-welcome');
 const portalsHere = (hash, read) => onPortals(hash) && portalsTour(hash, read);
 // From the Walka tab, which the lead opens, on to the Portale.
-const portalsTrip = (hash, read) => (hash === '#/walka' && portalsTour(hash, read) && !read.has('portals-lands') ? '#/portale' : null);
+const portalsTrip = (hash, read) => (onCombatHome(hash) && portalsTour(hash, read) && !read.has('portals-lands') ? '#/portale' : null);
 // The Labirynt chapter (878): once the Labirynt Systemu opens (character
 // level 30, where the game has it), after the report that brought it there
 // and only when no other chapter waits. Not on the character's screens
@@ -399,9 +404,11 @@ const atLapidary = (hash, read) => onLapidary(hash) && miningTour(hash, read) &&
 const mineTrip = (hash, read) => (hash === '#/profesje' && miningTour(hash, read) && !read.has('mining-dig') ? '#/profesje/gornictwo' : null);
 const lapidaryTrip = (hash, read) => ((hash === '#/profesje' || onMine(hash)) && miningTour(hash, read) && read.has('mining-dig') ? '#/profesje/jubilerstwo' : null);
 // Right after the chapter's card, from anywhere, and from the chat only
-// right after its rules, so a later visit stays there.
+// right after its rules, so a later visit stays there; from the Walka
+// whenever, its board of squares too (1778 A).
 const quickHuntTrip = (hash, read, passed) =>
-  (passed === 'quick-hunts-welcome' || ((onChat(hash) || onCommunity(hash)) && passed === 'community-rules') || hash.startsWith('#/walka')) && quickHuntDue(read)
+  (passed === 'quick-hunts-welcome' || ((onChat(hash) || onCommunity(hash)) && passed === 'community-rules') || hash.startsWith('#/walka') || hash === COMBAT_HUB) &&
+  quickHuntDue(read)
     ? huntingGround()
     : null;
 
@@ -630,8 +637,8 @@ const BEATS = {
   // The Wieże chapter, after all the others (515).
   'towers-welcome': { when: towersDue },
   'towers-lead': {
-    place: '#nav-main > .nav-item[href="#/walka"]',
-    when: (hash, read) => towersTour(hash, read) && hash !== '#/walka' && !onTowers(hash) && !read.has('towers-entries'),
+    place: '#nav-main > .nav-item[data-tab="walka"]',
+    when: (hash, read) => towersTour(hash, read) && !onCombatHome(hash) && !onTowers(hash) && !read.has('towers-entries'),
   },
   'towers-entries': { place: mark('towers-entries'), go: towersTrip, when: towersHere },
   'towers-floor': { place: mark('tower-solo-floor'), when: towersHere },
@@ -651,8 +658,8 @@ const BEATS = {
   // The Portale chapter, after all the others (738).
   'portals-welcome': { when: portalsDue },
   'portals-lead': {
-    place: '#nav-main > .nav-item[href="#/walka"]',
-    when: (hash, read) => portalsTour(hash, read) && hash !== '#/walka' && !onPortals(hash) && !read.has('portals-lands'),
+    place: '#nav-main > .nav-item[data-tab="walka"]',
+    when: (hash, read) => portalsTour(hash, read) && !onCombatHome(hash) && !onPortals(hash) && !read.has('portals-lands'),
   },
   'portals-lands': { place: mark('portal-gold'), go: portalsTrip, when: portalsHere },
   'portals-stages': { place: mark('portal-gold-stage'), when: portalsHere },

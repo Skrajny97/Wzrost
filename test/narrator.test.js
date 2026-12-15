@@ -187,3 +187,33 @@ test('a line passed on this page comes again once "Testuj samouczki" starts its 
   page.places.clear();
   for (const element of places) element.remove();
 });
+
+// The Walka's board of squares (1778 A): once the Portale open (character
+// level 3), the Walka tab leads to the squares, not to the Eksploracja. The
+// Portale chapter's lead points at the tab by its id, and from the squares,
+// as from the Eksploracja before, the narrator opens the Portale himself; the
+// Szybkie Polowanie's line takes the player from the squares to the hunting
+// ground too (the author: "Będziesz musiał poprawić Samouczek itp.").
+test("the Portale and the Szybkie Polowanie go on from the Walka's board of squares", () => {
+  state.user = { skipTutorials: false };
+  // At the third level, with no Profesje yet (they open at the tenth).
+  const young = (read) => ({ ...character({ read, level: 3, features: ['quick-hunts', 'portals'] }), professions: null });
+  // The Portale's card read: the narrator takes the player on to the Portale.
+  state.character = young([...intro, ...part('quick-hunts'), 'portals-welcome']);
+  for (const hash of ['#/walki', '#/walka']) {
+    globalThis.location.hash = hash;
+    narrator.narrate(hash);
+    assert.equal(globalThis.location.hash, '#/portale', hash);
+  }
+  // The Portale told, the Szybkie Polowanie's card read: on to the hunting
+  // ground, from the squares as from the Eksploracja.
+  state.character = young([...intro, 'quick-hunts-welcome', ...part('portals')]);
+  for (const hash of ['#/walki', '#/walka']) {
+    globalThis.location.hash = hash;
+    narrator.narrate(hash);
+    assert.match(globalThis.location.hash, /^#\/walka\/[a-z0-9-]+\/[a-z0-9-]+$/, hash);
+  }
+  state.character = null;
+  narrator.narrate();
+  globalThis.location.hash = '#/walka';
+});
