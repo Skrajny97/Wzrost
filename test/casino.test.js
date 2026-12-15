@@ -378,9 +378,10 @@ describe('the Salon Gier in the engine', () => {
     // A rare piece at 20 zł at the scrapper, with the Skup złomu and the tanner's premium.
     assert.equal(prizeWorth({ kind: 'material', key: 'material:rare', count: 2 }, {}, content), 40);
     assert.ok(Math.abs(prizeWorth({ kind: 'material', key: 'material:rare', count: 2 }, { sellBonus: 0.5, tanneryPremium: 0.2 }, content) - 72) < 1e-9);
-    // The spirit pays 6 zł for 100 pieces of wood, 12 for as much ore.
-    assert.equal(prizeWorth({ kind: 'resource', key: 'wood', count: 250 }, { sellBonus: 1 }, content), 15);
-    assert.equal(prizeWorth({ kind: 'resource', key: 'iron-ore', count: 250 }, {}, content), 30);
+    // The spirit pays 12 zł for 100 pieces of wood, 24 for as much ore
+    // (twice as much since #353, 0.7.60).
+    assert.equal(prizeWorth({ kind: 'resource', key: 'wood', count: 250 }, { sellBonus: 1 }, content), 30);
+    assert.equal(prizeWorth({ kind: 'resource', key: 'iron-ore', count: 250 }, {}, content), 60);
   });
 
   test("the same pool for the same character and day at every stake; the day keeps the character as it was", () => {

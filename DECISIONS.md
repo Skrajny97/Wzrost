@@ -3441,6 +3441,7 @@ Autor: „Duch budowniczego z Kamienia węgielnego niech drożej skupuje nadwyż
 2. **Nadal dodatek, a nie główne źródło złota.** Obóz na 100. poziomie przez dzień (produkcja całą dobę i to, co przynosi 8 godzin wypraw realistycznego gracza): sprzedaż wszystkiego daje 11,5% złota z tych wypraw zamiast 5,7%, a gdy Stół rozbiórki najpierw zamieni wszystko w rudę, 14,8% zamiast 7,4%. Przy wyprawach przez całą dobę 9,0% zamiast 4,5%.
 3. **Bez kupowania tanio i sprzedawania drogo.** Sztuka u ducha kosztuje 0,12–0,24 zł, dalej dużo mniej, niż najtaniej sprzedaje ją duch ognia (5 zł) i niż płacą za nią zlecenia Osady (za sztukę drewna około 1,07 zł).
 4. **Test:** `test/builder-spirit.test.js` ma nowe ceny i nowe granice udziału: sprzedaż 10–20% złota z wypraw, sprzedaż jako ruda najwyżej 20%, a przy wyprawach przez całą dobę co najmniej 8%.
+5. **Koło Fortuny w Salonie Gier** wycenia nagrody z surowcami ceną ducha, więc na kole są one teraz warte dwa razy więcej. Każda stawka dalej średnio traci (`test/casino.test.js`). Pierwsze wdrożenie 0.7.60 nie przeszło, bo ten test sprawdzał jeszcze stare ceny.
 
 ## „Włóż karty spoza talii” w Skrzyni Konta (#346, 15.12.2026, od 0.7.59)
 
