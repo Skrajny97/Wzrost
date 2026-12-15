@@ -1,0 +1,14 @@
+{
+  "id": "spolecznosc-party",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a sword, a wizard's staff and a bow lying crossed together on a war table with a parchment map in a cosy village tavern hall at night, bound at the middle by a red ribbon, a lantern and small wooden figurines on the map, the crossed weapons in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with warm candle light and gold accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

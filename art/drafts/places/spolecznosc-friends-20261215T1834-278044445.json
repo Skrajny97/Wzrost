@@ -1,0 +1,14 @@
+{
+  "id": "spolecznosc-friends",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, two wooden tankards of foaming ale clinking together above a sturdy wooden table in a cosy village tavern hall at night, two travel cloaks hanging side by side on pegs behind it, a small letter sealed with red wax and a loaf of bread on the table, a candle with a warm glow, the two tankards in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with warm candle light and gold accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

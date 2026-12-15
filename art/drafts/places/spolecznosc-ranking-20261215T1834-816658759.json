@@ -1,0 +1,14 @@
+{
+  "id": "spolecznosc-ranking",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a tall carved wooden ranking board hanging on a stone wall in a cosy village tavern hall at night, rows of small name plaques on it, the top plaque of gold with a small golden crown above it, the second of silver and the third of bronze, two torches burning on both sides, the board in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with warm candle light and gold accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
