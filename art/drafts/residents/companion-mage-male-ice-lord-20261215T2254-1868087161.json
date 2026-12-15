@@ -1,0 +1,23 @@
+{
+  "id": "companion-mage-male-ice-lord",
+  "tool": "pixellab generate-image-v2",
+  "description": "a slavic mage for hire in his late thirties, long straight copper red hair tied back in a knot, a neat short red goatee, sharp green eyes, a narrow calm face, now an ice lord: a deep blue robe with gold trim, a dark grey cloak with a thick grey fur collar and the hood down, the top of a wooden staff with a pale blue ice crystal beside him, small frost sparkles in the air, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, his shoulders fill the whole bottom of the picture from the left edge to the right edge, facing the viewer, three-quarter view, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/mage-male.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, beard, skin tone and build; dress him in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/mage-male-ice-lord.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as he wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08053825142648485
+  },
+  "images": 4
+}
