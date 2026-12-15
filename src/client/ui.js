@@ -125,15 +125,14 @@ export function guided(element, guide) {
 }
 
 // A title that is a character's name comes with its `nameColor` (null for
-// none), so it shows as names do (framedName). `under`: more under the
-// title (the free points of the Statystyki). `back`: the address of a large
-// "Powrót" on the right (a part's screen back to its board, as the
-// Postać's, character-board.js), with `backGuide` its narrator's mark.
-export function pageHeading(title, subtitle, { tag = null, nameColor, under = null, back = null, backGuide = null } = {}) {
+// none), so it shows as names do (framedName). `back`: the address of a
+// large "Powrót" on the right (a part's screen back to its board, as the
+// Społeczność's, screens/community.js), with `backGuide` its narrator's
+// mark.
+export function pageHeading(title, subtitle, { tag = null, nameColor, back = null, backGuide = null } = {}) {
   const text = [
     h('h1', { class: 'page-title', tabindex: '-1' }, nameColor !== undefined ? framedName(h('span', { text: title }), nameColor) : title, tag && [' ', guildTag(tag)]),
     subtitle && h('p', { class: 'page-subtitle', text: subtitle }),
-    under,
   ];
   if (!back) return h('div', { class: 'page-heading' }, text);
   return h(

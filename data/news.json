@@ -2960,6 +2960,11 @@
       "id": "0.7.73",
       "title": "Wersja 0.7.73",
       "body": "- Punkty Czasu możesz teraz wydać na część czekania. Nad przyciskiem „Przewiń” jest suwak: ustaw, o ile minut przewinąć wyprawę, pracę, Kultywację, budowę albo odpoczynek. Suwak startuje na całości, więc jedno stuknięcie „Przewiń” działa jak dotąd."
+    },
+    {
+      "id": "0.7.74",
+      "title": "Wersja 0.7.74",
+      "body": "- Zakładka Postać wraca do dawnego wyglądu: na górze ikonki Twoich postaci do przełączania, Osiągnięcia pod portretem, a na dole pasek Postaci ze Statystykami, Umiejętnościami, Ewolucją i Rdzeniem. Społeczność zostaje z kafelkami."
     }
   ]
 }
