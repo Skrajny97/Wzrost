@@ -11,6 +11,17 @@
 // accepted, too fast, a link) tags nobody, as it is not written. A message
 // tags at most mentions.perMessage characters (data/chat.json).
 //
+// "@wszyscy" or "@everyone" (mentions.everyoneWords) in a guild's channel tags
+// every member of the guild who reads it, past perMessage (#355, the
+// author, 15.12.2026: „W gildijnym czacie daj możliwość oznaczenia
+// wszystkich na zasadzie @everyone i w ten sposób wywołania powiadomień u
+// każdego kto ma je włączone”), but a character whose player turned it off
+// in the Ustawienia czatu („Daj też możliwość wyłączenia tej opcji sobie z
+// pozycji ustawień czatu”: prefs.everyone false, chatSettings in chat.js),
+// whom only its name still tags. Its phone notification goes as any tag's
+// in a guild's channel, at most one from the same writer to the same
+// character within mentions.pushEveryMinutes.
+//
 // The tags are kept in chat_mentions (migrations/0082_chat_mentions.sql) as
 // long as their message: the message shows gilded to the one it tags, and
 // the tab of its channel and the Społeczność light until the tagged
@@ -25,7 +36,7 @@
 // (privateNotices: „włącz powiadomienia jak ktoś napisze prywatną wiadomość
 // na czacie”).
 
-import { gendered, isUnlocked, mentionPlaces, pickMentions } from '../engine/index.js';
+import { everyoneMention, gendered, isUnlocked, mentionKey, mentionPlaces, pickMentions } from '../engine/index.js';
 import { shownText } from './chat.js';
 import { chatChannels, content } from './content.js';
 import { accountLanguage, runInLanguage } from './i18n.js';
@@ -52,35 +63,57 @@ export async function findMentions(db, text, { userId, channel, recipientId = nu
   if (channel.startsWith('notice:') || channel.startsWith('lead:') || channel.startsWith('party:') || channel === 'staff') return [];
   const places = mentionPlaces(text);
   if (places.length === 0) return [];
-  const keys = [...new Set(places.flatMap((place) => place.names.map((name) => name.key)))].slice(0, MOST_NAMES);
-  const marks = keys.map(() => '?').join(', ');
+  const guild = channel.startsWith(GUILD_PREFIX);
+  // "@wszyscy" in a guild's channel, and the names beside it (above).
+  const { everyone, named } = guild ? everyoneMention(places, tuning().everyoneWords) : { everyone: null, named: places };
   const columns = `c.id, c.user_id, c.level, (SELECT g.guild_id FROM guild_members g WHERE g.character_id = c.id) AS guild_id,
               EXISTS (SELECT 1 FROM chat_blocks b WHERE b.user_id = c.user_id AND b.blocked_id = ?) AS hiding`;
-  // A character's name, and an account's name (the author, 15.11.2026:
-  // „Niech oznaczanie na czacie będzie możliwe też po nazwie konta”),
-  // which tags the character that account plays now. No account's name is
-  // another player's character's name (names.js), and where a player's own
-  // name and character's name are the same, either tags that character.
-  const [characters, accounts] = await db.batch([
-    db.prepare(`SELECT c.name_key, ${columns} FROM characters c WHERE c.name_key IN (${marks}) AND c.${OWN_CHARACTERS}`).bind(userId, ...keys),
-    db.prepare(`SELECT u.account_name_key AS name_key, ${columns} FROM users u JOIN characters c ON c.user_id = u.id AND c.role = 'player' WHERE u.account_name_key IN (${marks})`).bind(userId, ...keys),
-  ]);
-  const found = { results: [...accounts.results, ...characters.results] };
   const reads = (row) =>
     row.user_id !== userId &&
     !row.hiding &&
     isUnlocked('community', row.level, content()) &&
-    (channel === PRIVATE ? row.id === recipientId : channel.startsWith(GUILD_PREFIX) ? row.guild_id !== null && `${GUILD_PREFIX}${row.guild_id}` === channel : true);
-  // First the longest name some character has at each "@", and only then
-  // whether that character may be tagged (pickMentions).
-  const tagged = pickMentions(places, new Map(found.results.map((row) => [row.name_key, row])))
-    .filter(({ character }) => reads(character))
-    // A character tagged by its name and by its account's name: once.
-    .filter((one, index, all) => all.findIndex((other) => other.character.id === one.character.id) === index)
-    .slice(0, tuning().perMessage);
+    (channel === PRIVATE ? row.id === recipientId : guild ? row.guild_id !== null && `${GUILD_PREFIX}${row.guild_id}` === channel : true);
+  let tagged = [];
+  if (named.length > 0) {
+    const keys = [...new Set(named.flatMap((place) => place.names.map((name) => name.key)))].slice(0, MOST_NAMES);
+    const marks = keys.map(() => '?').join(', ');
+    // A character's name, and an account's name (the author, 15.11.2026:
+    // „Niech oznaczanie na czacie będzie możliwe też po nazwie konta”),
+    // which tags the character that account plays now. No account's name
+    // is another player's character's name (names.js), and where a
+    // player's own name and character's name are the same, either tags
+    // that character.
+    const [characters, accounts] = await db.batch([
+      db.prepare(`SELECT c.name_key, ${columns} FROM characters c WHERE c.name_key IN (${marks}) AND c.${OWN_CHARACTERS}`).bind(userId, ...keys),
+      db.prepare(`SELECT u.account_name_key AS name_key, ${columns} FROM users u JOIN characters c ON c.user_id = u.id AND c.role = 'player' WHERE u.account_name_key IN (${marks})`).bind(userId, ...keys),
+    ]);
+    const found = [...accounts.results, ...characters.results];
+    // First the longest name some character has at each "@", and only then
+    // whether that character may be tagged (pickMentions).
+    tagged = pickMentions(named, new Map(found.map((row) => [row.name_key, row])))
+      .filter(({ character }) => reads(character))
+      // A character tagged by its name and by its account's name: once.
+      .filter((one, index, all) => all.findIndex((other) => other.character.id === one.character.id) === index)
+      .slice(0, tuning().perMessage);
+  }
+  if (everyone) {
+    // Every member who reads the channel, but those who turned "@wszyscy"
+    // off; a member tagged by its name too, once, by its name. A guild has
+    // at most 40 members (guilds.js, memberCaps), so the notifications'
+    // lookup below stays within D1's 100 values.
+    const members = await db
+      .prepare(
+        `SELECT ${columns} FROM guild_members m JOIN characters c ON c.id = m.character_id
+         WHERE m.guild_id = ? AND c.${OWN_CHARACTERS} AND (CASE WHEN json_valid(c.prefs) THEN json_extract(c.prefs, '$.everyone') END) IS NOT 0`,
+      )
+      .bind(userId, Number(channel.slice(GUILD_PREFIX.length)))
+      .all();
+    const named = new Set(tagged.map(({ character }) => character.id));
+    tagged = [...tagged, ...members.results.filter((row) => !named.has(row.id) && reads(row)).map((row) => ({ character: row, written: everyone }))];
+  }
   if (tagged.length === 0) return [];
   // A phone notification only for a tag in a guild's channel (above).
-  if (!channel.startsWith(GUILD_PREFIX)) return tagged.map(({ character, written }) => ({ characterId: character.id, written, push: false }));
+  if (!guild) return tagged.map(({ character, written }) => ({ characterId: character.id, written, push: false }));
   // The characters this writer's tags already sent a notification to lately.
   const ids = tagged.map(({ character }) => character.id);
   const notified = await db
@@ -108,11 +141,12 @@ export const mentionsSql = (column) =>
   `(SELECT json_group_array(json_object('id', x.character_id, 'text', x.written)) FROM chat_mentions x WHERE x.message_id = ${column})`;
 
 // What a message shows of its tags (`tags` as mentionsSql gives them) to
-// the character `readerId`: the names as written, for the page to mark
-// them, and whether it tags this character.
+// the character `readerId`: the names as written, each once ("@wszyscy"
+// stands with every member it tags), for the page to mark them, and
+// whether it tags this character.
 export function mentionsView(tags, readerId) {
   if (!Array.isArray(tags) || tags.length === 0) return {};
-  return { mentions: tags.map((tag) => tag.text), ...(tags.some((tag) => tag.id === readerId) && { mentioned: true }) };
+  return { mentions: [...new Set(tags.map((tag) => tag.text))], ...(tags.some((tag) => tag.id === readerId) && { mentioned: true }) };
 }
 
 // The newest message of each channel that tags the character, still there
@@ -190,12 +224,13 @@ const channelName = (channel) =>
 // character is still in that guild; never for a System line (the
 // Kronika's, guild-chronicle.js, which names members but tags nobody).
 // "Mira oznaczyła Cię na czacie: …", a
-// woman's verb for a female writer; in the language of the tagged player's
+// woman's verb for a female writer, and for "@wszyscy" "Mira oznaczyła
+// całą gildię na czacie: …"; in the language of the tagged player's
 // account, as the cron runs outside any request (push.js).
 export async function mentionNotices(db, from, to) {
   const rows = await db
     .prepare(
-      `SELECT x.message_id, x.created_at, c.user_id, m.channel, m.character_id AS writer_id, m.text, w.name, w.appearance,
+      `SELECT x.message_id, x.created_at, x.written, c.user_id, m.channel, m.character_id AS writer_id, m.text, w.name, w.appearance,
               (SELECT u.language FROM users u WHERE u.id = c.user_id) AS language,
               CASE WHEN json_valid(c.chat_seen) THEN json_extract(c.chat_seen,
                 CASE WHEN m.channel = '${PRIVATE}' THEN '$.private."' || m.character_id || '"'
@@ -220,6 +255,7 @@ export async function mentionNotices(db, from, to) {
     const notice = runInLanguage(accountLanguage(row.language), () => {
       const { texts, pushLength } = tuning();
       const words = { channel: channelName(row.channel), name: row.name, text: beginning(shownText(row.text), pushLength) };
+      const all = tuning().everyoneWords.includes(mentionKey(row.written)) && row.channel.startsWith(GUILD_PREFIX);
       return {
         // One writer's newer tag takes the place of its older one on the phone.
         tag: `mention-${row.writer_id}`,
@@ -228,7 +264,7 @@ export async function mentionNotices(db, from, to) {
         url: '#/czat',
         at: row.created_at,
         title: filled(texts.pushTitle, words),
-        body: filled(gendered(texts.pushBody, row.appearance), words),
+        body: filled(gendered(all ? texts.pushEveryone : texts.pushBody, row.appearance), words),
       };
     });
     due.set(row.user_id, [...(due.get(row.user_id) ?? []), notice]);

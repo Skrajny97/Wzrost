@@ -343,6 +343,62 @@ export function chatBell() {
   return { element: bell, unmount: onChatNews(render) };
 }
 
+// "Ustawienia czatu" (#355): a gear by the chat's title, on its own screen
+// (chat.js) and in the side column (side.js), opening the chat's settings
+// kept with the character in play, on every device: whether "@wszyscy" in
+// its guild's channel tags it (src/server/mentions.js; the author,
+// 15.12.2026: „Daj też możliwość wyłączenia tej opcji sobie z pozycji
+// ustawień czatu”).
+export function chatSettingsButton() {
+  return h(
+    'button',
+    { type: 'button', class: 'community-bell chat-settings-button', 'aria-label': t('Ustawienia czatu'), title: t('Ustawienia czatu'), onClick: openChatSettings },
+    icon('gear', { size: 20 }),
+  );
+}
+
+function openChatSettings() {
+  let everyone = true;
+  const toggle = h('button', {
+    type: 'button',
+    class: 'toggle',
+    role: 'switch',
+    'aria-labelledby': 'chat-everyone-label',
+    'aria-describedby': 'chat-everyone-hint',
+    'aria-checked': 'false',
+    disabled: true,
+    text: '…',
+  });
+  const show = (settings) => {
+    everyone = settings.everyone;
+    toggle.disabled = false;
+    toggle.setAttribute('aria-checked', String(everyone));
+    toggle.textContent = everyone ? t('Włączone') : t('Wyłączone');
+  };
+  toggle.addEventListener('click', () => withButton(toggle, async () => show(await call('POST', '/api/chat/settings', { everyone: !everyone }))));
+  call('GET', '/api/chat/settings').then(show, () => {
+    toggle.textContent = t('brak połączenia');
+  });
+  openSheet(
+    h('h2', { class: 'sheet-title', text: t('Ustawienia czatu') }),
+    h(
+      'dl',
+      { class: 'status-list chat-settings' },
+      h(
+        'div',
+        { class: 'status-row status-row--hinted' },
+        h('dt', { id: 'chat-everyone-label', text: t('Oznaczenie @wszyscy') }),
+        h('dd', {}, toggle),
+        h('dd', {
+          class: 'status-hint',
+          id: 'chat-everyone-hint',
+          text: t('Gdy ktoś z gildii napisze na jej czacie @wszyscy, oznaczy wszystkich członków, a kto ma włączone powiadomienia, dostanie je na telefon. Po wyłączeniu @wszyscy Cię pominie, ale po imieniu nadal można Cię oznaczyć.'),
+        }),
+      ),
+    ),
+  );
+}
+
 // The Czat: its tabs, its notices, the players hidden and the room of
 // messages. `person` is the private conversation to open first, `mention`
 // a name to tag in the Globalny's line ("Oznacz" on a character's sheet);
@@ -502,8 +558,9 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // be tagged in the tab shown whose names start so, a tap putting the whole
   // name in. Those who wrote in the tab lately come first, the newest
   // first, then the friends and the guild's members (/api/chat/people, asked
-  // once); in the guild's channel only its members, in a private
-  // conversation only its other one, as only they read it.
+  // once); in the guild's channel only its members, "wszyscy" (the whole
+  // guild, #355) before them, in a private conversation only its other one,
+  // as only they read it.
   let people = null;
   let peopleAsked = false;
   let typed = null;
@@ -521,7 +578,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   }
   function taggable() {
     if (talk) return [{ name: talk.name, classId: conversations.find((entry) => entry.id === talk.id)?.classId }];
-    if (channel.id === GUILD.id || channel.id === LEAD.id) return people?.guild ?? [];
+    if (channel.id === GUILD.id) return [{ name: tagWords.everyone, everyone: true }, ...(people?.guild ?? [])];
+    if (channel.id === LEAD.id) return people?.guild ?? [];
     // No one is tagged in the party's channel (src/server/mentions.js).
     if (channel.id === PARTY.id) return [];
     // A writer by its character's name and by its account's name, which
@@ -565,8 +623,9 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
               onMousedown: (event) => event.preventDefault(),
               onClick: () => pick(person),
             },
-            icon(CLASS_ICONS[person.classId] ?? 'person', { size: 16, className: 'chat-class' }),
+            icon(person.everyone ? 'people' : (CLASS_ICONS[person.classId] ?? 'person'), { size: 16, className: 'chat-class' }),
             h('span', { class: 'chat-mention-name', text: person.name }),
+            person.everyone && h('span', { class: 'chat-mention-note', text: tagWords.everyoneNote }),
           ),
         ),
       ),

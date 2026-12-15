@@ -12,7 +12,7 @@ import { onChatNews, takeConversation, takeMention } from './chat-news.js';
 import { $, fill, h } from './dom.js';
 import { t } from './i18n.js';
 import { desktopLayout } from './layout-mode.js';
-import { mountChat } from './screens/community.js';
+import { chatSettingsButton, mountChat } from './screens/community.js';
 import { isUnlocked, state, unlockInfo } from './state.js';
 
 // Wide enough for the column beside the game (styles.css hides it below).
@@ -55,6 +55,8 @@ export function updateSide() {
     // The bell that mutes the Globalny's light stands by the line to write
     // in (community.js, mountChat, 20.11.2026).
     const chat = mountChat(shown.chatBody, { bar: shown.bar, id: 'side-chat', scroller: shown.scroller });
+    // "Ustawienia czatu" by the column's title (#355).
+    shown.head.append(chatSettingsButton());
     // "Prywatna wiadomość" and "Oznacz" on a character's sheet.
     const stopAsking = onChatNews(() => {
       const person = takeConversation();

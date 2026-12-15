@@ -3386,6 +3386,19 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## „@wszyscy” na czacie gildii (#355, 15.12.2026, od 0.7.61)
+
+Autor: „W gildijnym czacie daj możliwość oznaczenia wszystkich na zasadzie @everyone i w ten sposób wywołania powiadomień u każdego kto ma je włączone. Daj też możliwość wyłączenia tej opcji sobie z pozycji ustawień czatu.” (15.12.2026).
+
+1. **Słowa.** „@wszyscy” i „@everyone”, bez względu na wielkość liter, w obu językach gry (`mentions.everyoneWords` w `data/chat.json`). Działają tylko na czacie gildii. Po wpisaniu „@” w zakładce „Gildia” podpowiedź „wszyscy” (po angielsku „everyone”) z dopiskiem „cała gildia” jest pierwsza na liście.
+2. **Kogo oznacza.** Każdą postać z gildii, która czyta jej czat, z wyjątkiem postaci konta, które pisze, członków, którzy je ukryli, postaci bez odblokowanej Społeczności i tych, które wyłączyły „Oznaczenie @wszyscy”. Nie liczy się do limitu 5 oznaczeń w jednej wiadomości (`perMessage`), bo gildia ma najwyżej 40 członków (30 i 10 z Werbunku). Kto w tej samej wiadomości jest też oznaczony po imieniu, ma jedno oznaczenie, po imieniu.
+3. **Powiadomienia** jak przy oznaczeniu po imieniu: na telefon, u tych, którzy mają włączone powiadomienia, od jednej osoby najwyżej raz na 10 minut (`pushEveryMinutes`). Treść: „Ala oznaczyła całą gildię na czacie: …” (`pushEveryone`).
+4. **Kto może.** Każdy członek gildii, bez względu na rangę. To najprostsze, a przed nadużyciem chronią odstęp z punktu 3, ukrycie piszącego i wyłącznik z punktu 5.
+5. **Wyłącznik.** Koło zębate „Ustawienia czatu” przy tytule „Czat” (na ekranie czatu i w bocznej kolumnie na komputerze) otwiera okno z przełącznikiem „Oznaczenie @wszyscy” i wyjaśnieniem. Wyłączony: „@wszyscy” pomija postać, ale po imieniu nadal można ją oznaczyć. Każda postać ma to ustawienie osobno, w `characters.prefs.everyone` (bez migracji), przez `GET` i `POST /api/chat/settings`.
+6. **Zastrzeżone imiona.** Nowa postać ani nazwa konta nie mogą brzmieć „Wszyscy” ani „Everyone”, także z podobnymi literami, jak inne zastrzeżone imiona, żeby nikt nie schował się za tymi słowami. Poza czatem gildii te słowa działają jak zwykłe imiona.
+7. **Bez makiet**, jako drobna zmiana w istniejącym ekranie. Wygląd sprawdzony na zrzutach i w `tools/layout-check.cjs`.
+8. **Testy:** `test/mentions.test.js` (`everyoneMention` w silniku) i `test/chat-mentions.test.js` (kogo oznacza, przełącznik, powiadomienie, zastrzeżone imiona).
+
 ## Cień: Skrytobójca, Licz i Cień bez ewolucji mocniejsi (#348, 1770 C, 15.12.2026, od 0.7.60)
 
 Autor wybrał na stronie ocen wariant C pytania 1770 (15.12.2026). Pytanie powstało po uwadze autora do 1769 B: „Sprawdź problem z podziałem na poszczególne formy danych klas, bo na różnych stopniach ewolucji te wyniki mogą się różnić.”

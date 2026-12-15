@@ -306,9 +306,10 @@ const ID_KEYS = new Set(
   leaderPotion hpFrom playId package schedule parts sections ways beats stoppedBy clip fx fxTone spot`.split(/\s+/),
 );
 // Keys never read as texts, the swear filter's lists among them
-// (data/chat.json `words` and `wordsEn`), and a currency's code
+// (data/chat.json `words` and `wordsEn`), the words "@" tags a whole guild
+// with in every language (`everyoneWords`, #355), and a currency's code
 // (data/payments.json).
-const SKIP_KEYS = new Set(['words', 'wordsEn', 'wordsAllowed', 'code', 'for', 'until', 'ramp', 'swatch', 'color', 'files', 'file', 'voice', 'currency', 'timeZone']);
+const SKIP_KEYS = new Set(['words', 'wordsEn', 'wordsAllowed', 'everyoneWords', 'code', 'for', 'until', 'ramp', 'swatch', 'color', 'files', 'file', 'voice', 'currency', 'timeZone']);
 
 // Whether a Polish string of the data is a text to translate.
 export function dataText(value, key) {

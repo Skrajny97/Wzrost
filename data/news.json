@@ -2895,6 +2895,11 @@
       "id": "0.7.60",
       "title": "Wersja 0.7.60",
       "body": "- Cień jest mocniejszy. Trzy umiejętności Cienia bez ewolucji (Cios w plecy, Zatrute ostrze i Taniec cieni) działają o 10% mocniej, Egzekucja Skrytobójcy o 20% mocniej, a Armia umarłych i Dotyk śmierci Licza o 10% mocniej. Skrytobójca wygrywał na Arenie najrzadziej ze wszystkich form, a Licz i Cień bez ewolucji mniej niż połowę pojedynków.\n- Ewolucja nigdy nie osłabia umiejętności, więc mocniejsze są też te, które wyrastają ze zmienionych: Czarny jad Truciciela i Taniec ostrzy Nocnego Tancerza o 10%, trucizna Legionu Nawii o 10%, a trucizna Wiecznego legionu o 2,5%.\n- Umiejętności działają wszędzie, więc te formy są mocniejsze także na wyprawach, w Wieżach i w Labiryncie.\n- Postrachy Krainy mają do 0,8% więcej Życia, a Bestie Gildii oraz strażnicy Wyprawy Gildii i Podboju do 1,7% więcej, więc padają w tym samym tempie co dotąd.\n- Stół rozbiórki: „Przerób wszystko” najpierw pyta, czy na pewno chcesz przerobić wszystko, i wypisuje materiały, które stół weźmie.\n- Kamień węgielny: Duch budowniczego płaci za nadwyżki surowców dwa razy więcej: 12 zł za 100 sztuk drewna, 18 zł za 100 kamienia i 24 zł za 100 rudy żelaza."
+    },
+    {
+      "id": "0.7.61",
+      "title": "Wersja 0.7.61",
+      "body": "- Na czacie gildii „@wszyscy” (albo „@everyone”) oznacza całą gildię. Kto ma włączone powiadomienia, dostanie je na telefon, od jednej osoby najwyżej raz na 10 minut. Po wpisaniu „@” podpowiedź „wszyscy” jest pierwsza na liście.\n- Koło zębate przy tytule czatu otwiera „Ustawienia czatu”. Możesz tam wyłączyć „Oznaczenie @wszyscy”, a wtedy takie wiadomości Cię pominą. Po imieniu nadal można Cię oznaczyć."
     }
   ]
 }

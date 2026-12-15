@@ -2312,6 +2312,10 @@
     "0.7.60": {
       "title": "Version 0.7.60",
       "body": "- The Shadow is stronger. The three skills of the Shadow without an evolution (Backstab, Poisoned Blade and Shadow Dance) work 10% stronger, the Assassin's Execution 20% stronger, and the Lich's Army of the Dead and Touch of Death 10% stronger. The Assassin won the fewest Arena duels of all forms, and the Lich and the Shadow without an evolution less than half of theirs.\n- Evolution never weakens a skill, so the skills that grow from the changed ones are stronger too: the Poisoner's Black Venom and the Night Dancer's Blade Dance by 10%, the poison of the Legion of Nav by 10%, and the poison of the Eternal Legion by 2.5%.\n- Skills work everywhere, so these forms are also stronger on explorations, in the Towers and in the Labyrinth.\n- The World Bosses have up to 0.8% more Health, and the Guild Beasts and the guardians of the Guild Expedition and of Conquest up to 1.7% more, so they all fall as fast as before.\n- Disassembly Table: “Process all” first asks whether you really want to process everything, and lists the materials the table will take.\n- Cornerstone: the Builder Spirit pays twice as much for surplus resources: 12 gold for 100 wood, 18 gold for 100 stone and 24 gold for 100 iron ore."
+    },
+    "0.7.61": {
+      "title": "Version 0.7.61",
+      "body": "- In the guild chat, “@everyone” (or “@wszyscy”) tags the whole guild. Members with notifications on get one on their phone, at most one every 10 minutes from the same person. After you type “@”, the suggestion “everyone” is first on the list.\n- The gear by the chat's title opens “Chat settings”. There you can turn off “The @everyone tag”, and such messages will pass you over. Your name still tags you."
     }
   }
 }

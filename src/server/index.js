@@ -28,7 +28,7 @@ import {
   startTraining,
   wearGearSet,
 } from './fortress.js';
-import { acceptChatRules, blockInChat, chatPeople, chatReports, closeChat, deleteChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
+import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { acceptDuel, challengeFriend, declineDuel, getDuel } from './friend-duels.js';
 import { claimReferral, inviterView, referralView } from './referrals.js';
@@ -505,6 +505,8 @@ const routes = [
   ['GET', '/api/chat/latest', latestChat],
   // Whom "@" suggests in the chat's line (mentions.js).
   ['GET', '/api/chat/people', chatPeople],
+  // The Ustawienia czatu: "@wszyscy" on or off (#355).
+  ['GET', '/api/chat/settings', chatSettings],
   ['GET', '/api/ranking', ranking],
   ['GET', '/api/trade', readTrade],
   ['GET', '/api/trade/settings', tradeSettings],
@@ -663,6 +665,7 @@ const routes = [
   ['POST', '/api/core/break', breakArtifact],
   ['POST', '/api/chat', sendChat],
   ['POST', '/api/chat/rules', acceptChatRules],
+  ['POST', '/api/chat/settings', setChatSettings],
   ['POST', '/api/chat/seen', markChatSeen],
   ['POST', '/api/chat/close', closeChat],
   // "A→ Przetłumacz" (714 A, translate.js).
