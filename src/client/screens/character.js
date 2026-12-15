@@ -1163,8 +1163,9 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // A dish's meal on its card, and eating it now (hunts.js, eatDish; the
   // author, 20.11.2026: „Pozwól zjeść posiłek z pozycji plecaka może? To
   // ułatwi sprawę”): how many portions with −/+, as many as the Spiżarnia
-  // has and the meal has room for (up to 3 of one dish, the meal at work's
-  // own on top of its portions), and the meal they make. Another dish than
+  // has and the meal has room for (up to 6 of one dish since #335, those
+  // past 3 lengthening the meal, the meal at work's own on top of its
+  // portions), and the meal they make, for how long. Another dish than
   // the meal at work's says on its card that the meal at work will end
   // (the author, 24.11.2026, after a player lost a meal's bonus: „za każdym
   // razem powinno mówić że poprzedni idzie out”) and asks first, as on the
@@ -1182,7 +1183,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     function set(next) {
       portions = Math.max(1, Math.min(room, next));
       const made = good.stacks[Math.min(good.stacks.length, had + portions) - 1];
-      text.textContent = t('Posiłek: {dish}, {bonus}, przez 4 godziny wypraw.', { dish: made.name, bonus: made.bonus });
+      text.textContent = t('Posiłek: {dish}, {bonus}, przez {time} wypraw.', { dish: made.name, bonus: made.bonus, time: formatMinutes(made.minutes) });
       value.textContent = t('{count} z {all}', { count: portions, all: room });
       less.disabled = portions <= 1;
       more.disabled = portions >= room;

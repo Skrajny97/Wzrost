@@ -22,7 +22,12 @@
 // dużej ilości potraw jest bezsensowne maksymalnie do 3 potraw jednego
 // rodzaju na raz (i analogicznie dodane 3x procenty danej potrawy)”): their
 // bonuses add up, all of them, and every portion eaten gives the meal its
-// full time again, one timer for them all.
+// full time again, one timer for them all. Up to meal.most portions can be
+// eaten (#335, the author, 15.12.2026, with explorations of up to 8 hours:
+// „Posiłki pozwól zużywać w ilości większej w związku z 8-godzinnymi
+// wyprawami - czyli nawet 6 na raz, by obejmował posiłek x3 całą
+// wyprawę”): those past meal.portions lengthen the meal instead, each by
+// its share of meal.minutes, so 6 of them give ×3 for 8 hours.
 
 import { countList, masteryChance, professionLevelLines, professionProgress } from './professions.js';
 import { createRng } from './rng.js';
@@ -31,7 +36,7 @@ import { say } from './text.js';
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ kind: string, value: number }} Bonus A meal's bonus: its kind and how much (a share in percent, or percentage points for `rare`). */
 /** @typedef {{ id: string, name: string, level: number, ingredients: Record<string, number>, bonuses: Bonus[], description: string }} Dish A dish of data/professions.json. */
-/** @typedef {{ dish: string, left: number, portions: number }} Meal The meal a character has eaten: its dish, the minutes of explorations it still works for, and how many portions of it work together. */
+/** @typedef {{ dish: string, left: number, portions: number }} Meal The meal a character has eaten: its dish, the minutes of explorations it still works for, and how many portions of it were eaten together (their bonuses work mealStrength times). */
 
 // The recipes the System shows at a level of Gotowanie.
 /**
@@ -153,18 +158,42 @@ export const mealBonusText = (dish, content, portions = 1) =>
  */
 export const mealName = (dish, portions, content) => (portions > 1 ? say(content.cooking.texts, 'portions', 0, { dish: dish.name, count: portions }) : dish.name);
 
-// The meals a dish makes, of one portion up to the most at once: each
-// one's name and bonus in words, for the page to show before it is eaten.
+// How many times a meal of `portions` portions gives its dish's bonuses:
+// once for each, up to meal.portions (#335: those past it lengthen it).
+/**
+ * @param {number} portions
+ * @param {Content} content
+ * @returns {number}
+ */
+export const mealStrength = (portions, content) => Math.min(portions, content.cooking.meal.portions);
+
+// The minutes of explorations a meal of `portions` portions works for:
+// meal.minutes up to meal.portions, and past them each portion its share
+// of meal.minutes more (#335: 6 portions, ×3 for 8 hours).
+/**
+ * @param {number} portions
+ * @param {Content} content
+ * @returns {number}
+ */
+export const mealMinutes = (portions, content) => Math.round((content.cooking.meal.minutes * portions) / mealStrength(portions, content));
+
+// The meals a dish makes, of one portion up to the most eaten at once
+// (meal.most): each one's name and bonus in words, how many times its
+// bonuses work (`strength`) and the minutes of explorations it works for,
+// for the page to show before it is eaten.
 /**
  * @param {Dish} dish
  * @param {Content} content
  */
 export const mealStacks = (dish, content) =>
-  Array.from({ length: content.cooking.meal.portions }, (_, index) => ({ name: mealName(dish, index + 1, content), bonus: mealBonusText(dish, content, index + 1) }));
+  Array.from({ length: content.cooking.meal.most }, (_, index) => {
+    const strength = mealStrength(index + 1, content);
+    return { name: mealName(dish, strength, content), bonus: mealBonusText(dish, content, strength), strength, minutes: mealMinutes(index + 1, content) };
+  });
 
 // The meal a character has eaten, as the row keeps it, or null once it is
 // used up (or its dish is gone from the data); one portion where the row
-// says none (before 20.11.2026).
+// says none (before 20.11.2026), meal.most at most.
 /**
  * @param {unknown} stored
  * @param {Content} content
@@ -173,24 +202,25 @@ export const mealStacks = (dish, content) =>
 export function mealOf(stored, content) {
   const meal = /** @type {Record<string, any> | null} */ (typeof stored === 'string' ? JSON.parse(stored) : stored);
   if (!meal || typeof meal.dish !== 'string' || !content.dishesById[meal.dish] || !(meal.left > 0)) return null;
-  const portions = Number.isInteger(meal.portions) ? Math.min(content.cooking.meal.portions, Math.max(1, meal.portions)) : 1;
+  const portions = Number.isInteger(meal.portions) ? Math.min(content.cooking.meal.most, Math.max(1, meal.portions)) : 1;
   return { dish: meal.dish, left: meal.left, portions };
 }
 
-// `portions` of a dish eaten now: their bonus for meal.minutes of
-// explorations.
+// `portions` of a dish eaten now: their bonus for mealMinutes of
+// explorations (meal.minutes up to meal.portions).
 /**
  * @param {string} dishId
  * @param {Content} content
  * @param {number} [portions]
  * @returns {Meal}
  */
-export const freshMeal = (dishId, content, portions = 1) => ({ dish: dishId, left: content.cooking.meal.minutes, portions });
+export const freshMeal = (dishId, content, portions = 1) => ({ dish: dishId, left: mealMinutes(portions, content), portions });
 
 // An exploration of `minutes` setting out with the meal: what it gets
-// (`bonus`: the dish's bonuses and its portions, the share of its time the
-// meal covers, its minutes of the meal, and `last` when it uses the meal
-// up), and the meal after it, or null once used up.
+// (`bonus`: the dish's bonuses and how many times they work, as
+// `portions`, the share of its time the meal covers, its minutes of the
+// meal, and `last` when it uses the meal up), and the meal after it, with
+// all its portions, or null once used up.
 /**
  * @param {Meal | null} meal
  * @param {number} minutes
@@ -204,7 +234,7 @@ export function mealUse(meal, minutes, content) {
   const used = Math.min(meal.left, minutes);
   const left = meal.left - used;
   return {
-    bonus: { dish: dish.id, bonuses: dish.bonuses, portions, share: used / minutes, minutes: used, ...(left <= 0 && { last: true }) },
+    bonus: { dish: dish.id, bonuses: dish.bonuses, portions: mealStrength(portions, content), share: used / minutes, minutes: used, ...(left <= 0 && { last: true }) },
     after: left > 0 ? { dish: dish.id, left, portions } : null,
   };
 }

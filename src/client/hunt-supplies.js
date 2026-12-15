@@ -84,9 +84,12 @@ export function keptSupplies(character, minutes) {
 // at work would end with its bonus lost (hunts.js, mealAtStart).
 // Up to 3 portions of one dish at once (the author, 20.11.2026:
 // „maksymalnie do 3 potraw jednego rodzaju na raz (i analogicznie dodane
-// 3x procenty danej potrawy)”): how many to eat now with −/+, as many as
+// 3x procenty danej potrawy)”), 6 since #335, those past 3 lengthening the
+// meal (the author, 15.12.2026: „nawet 6 na raz, by obejmował posiłek x3
+// całą wyprawę”): how many to eat now with −/+, as many as
 // the Spiżarnia has and the meal has room for, the meal at work's own
-// dish on top of its portions; the line shows the meal they make. A dish
+// dish on top of its portions; the line shows the meal they make and how
+// long it works. A dish
 // picked starts at the most of them, or at as many as the player last
 // chose, remembered beside the dish (the author, 24.11.2026:
 // „Automatyczne jedzenie w drużynie i w ogóle trzeba ustawić tak mogło
@@ -101,8 +104,10 @@ function mealPicker(character) {
   const room = (dish) => (dish ? Math.min(dish.count, dish.stacks.length - had(dish)) : 0);
   const dishes = (character.pantry ?? []).filter((good) => good.group === 'dish' && room(good) > 0);
   if (dishes.length === 0) return null;
-  // The most portions of one dish at once (cooking.meal.portions).
+  // The most portions of one dish at once (cooking.meal.most), and the meal
+  // they make: how many times its bonuses work and for how long.
   const atOnce = dishes[0].stacks.length;
+  const fullest = dishes[0].stacks[atOnce - 1];
   const stored = keptChoice(MEAL_KEY, character);
   const storedPortions = Number(keptChoice(MEAL_PORTIONS_KEY, character));
   // How many portions a dish picked starts at: as many as last chosen,
@@ -110,14 +115,15 @@ function mealPicker(character) {
   let wanted = Number.isInteger(storedPortions) && storedPortions >= 1 && storedPortions < atOnce ? storedPortions : atOnce;
   let picked = current ? null : (dishes.find((dish) => dish.id === stored) ?? null);
   let portions = wanted;
-  // The meal a dish makes with `count` portions eaten now: its name and bonus.
+  // The meal a dish makes with `count` portions eaten now: its name, bonus
+  // and minutes.
   const made = (dish, count) => dish.stacks[Math.min(dish.stacks.length, had(dish) + count) - 1];
   const art = (dish) => ((dish ?? current) && dishSprite((dish ?? current).id)) ?? icon('pot', { size: 24 });
   // The meal's name over its bonuses and how many dishes there are, which
   // wrap; without one, the meal at work with its time left, or none.
   const name = (dish, count) =>
     dish
-      ? `${made(dish, count).name} · ${t('masz {count}', { count: dish.count })}`
+      ? `${made(dish, count).name} · ${t('na {time}', { time: formatMinutes(made(dish, count).minutes) })} · ${t('masz {count}', { count: dish.count })}`
       : current
         ? `${t('Posiłek: {dish}', { dish: current.name })} · ${t('jeszcze {time} wypraw', { time: formatMinutes(current.left) })}`
         : t('Bez posiłku');
@@ -202,8 +208,10 @@ function mealPicker(character) {
       // The simplified mode's rule in one line (#299).
       h('p', {
         class: 'muted',
-        text: simpleMode() ? t('Potrawa działa przez 4 godziny wypraw. Inna potrawa zastępuje poprzednią.') : t('Zjedzona potrawa działa przez 4 godziny wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie się sumują, a każda porcja przywraca pełny czas. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.', {
+        text: simpleMode() ? t('Potrawa działa przez 4 godziny wypraw. Inna potrawa zastępuje poprzednią.') : t('Zjedzona potrawa działa przez 4 godziny wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie pierwszych {strong} się sumują, a każda kolejna wydłuża posiłek ({most} porcji działa ×{strong} przez {time}). Każda porcja przywraca pełny czas. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.', {
           most: atOnce,
+          strong: fullest.strength,
+          time: formatMinutes(fullest.minutes),
         }),
       }),
     ),

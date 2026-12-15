@@ -550,7 +550,7 @@
     "bonusChance": 0,
     "mastery": { "from": 100, "to": 200, "chance": 0.1 },
     "priceFactor": 1.5,
-    "meal": { "minutes": 240, "portions": 3 },
+    "meal": { "minutes": 240, "portions": 3, "most": 6 },
     "bonuses": {
       "xp": "+{value}% XP z wyprawy",
       "materials": "+{value}% materiałów ze stworów",
@@ -562,7 +562,7 @@
     },
     "about": [
       "Wybierasz przepis i liczbę potraw. Ryby i plony bierzesz ze Spiżarni, a niektóre przepisy potrzebują też ziół z plecaka. Z poziomem Gotowania System odsłania nowe przepisy, a praca idzie szybciej.",
-      "Potrawy trafiają do Spiżarni. Zjesz je przy wyruszaniu na wyprawę, w opcjach wyprawy, albo od razu ze Spiżarni w plecaku, gdy postać nie jest na wyprawie. Premia działa przez 4 godziny wypraw: wyprawa 4-godzinna zużywa ją całą, krótsze po kolei. Tej samej potrawy możesz mieć naraz do 3 porcji: ich premie się sumują, a każda zjedzona porcja przywraca posiłkowi pełne 4 godziny. Inną potrawę możesz zjeść wcześniej: zastąpi poprzednią, a premia poprzedniej przepadnie."
+      "Potrawy trafiają do Spiżarni. Zjesz je przy wyruszaniu na wyprawę, w opcjach wyprawy, albo od razu ze Spiżarni w plecaku, gdy postać nie jest na wyprawie. Premia działa przez 4 godziny wypraw: wyprawa 4-godzinna zużywa ją całą, krótsze po kolei. Tej samej potrawy możesz mieć naraz do 6 porcji. Premie pierwszych 3 porcji się sumują, a każda kolejna wydłuża posiłek: 6 porcji daje potrójną premię przez 8 godzin, czyli na całą najdłuższą wyprawę. Każda zjedzona porcja przywraca posiłkowi pełny czas. Inną potrawę możesz zjeść wcześniej: zastąpi poprzednią, a premia poprzedniej przepadnie."
     ],
     "texts": {
       "report": [
@@ -584,7 +584,7 @@
       "mealLine": ["Posiłek ({dish}) działał przez {time} tej wyprawy: {bonus}."],
       "mealOver": ["Posiłek się skończył. Nową potrawę wybierzesz przy następnej wyprawie."],
       "eatAway": ["Zjesz po powrocie z wyprawy."],
-      "mealFull": ["Posiłek: {dish}, jeszcze {time} wypraw. Jednej potrawy możesz mieć naraz najwyżej {most} porcje."],
+      "mealFull": ["Posiłek: {dish}, jeszcze {time} wypraw. Jednej potrawy możesz mieć naraz najwyżej {most} porcji."],
       "portions": ["{dish} ×{count}"],
       "swapTitle": ["Zmienić posiłek?"],
       "swapText": ["Postać zje: {dish}. Obecny posiłek ({current}) przestanie działać, choć zostało mu {time} wypraw, a jego premia przepadnie."],

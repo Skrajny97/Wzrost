@@ -27,7 +27,7 @@ const dish = (id, name, count) => ({
   name,
   count,
   bonus: '+12% XP z wyprawy',
-  stacks: [1, 2, 3].map((portions) => ({ name: portions > 1 ? `${name} ×${portions}` : name, bonus: `+${12 * portions}% XP z wyprawy` })),
+  stacks: [1, 2, 3].map((portions) => ({ name: portions > 1 ? `${name} ×${portions}` : name, bonus: `+${12 * portions}% XP z wyprawy`, strength: portions, minutes: 240 })),
 });
 
 let state;
@@ -147,7 +147,7 @@ describe('the meal in "Opcje wyprawy"', () => {
     stored.set(MEAL_KEY, 'zurek');
     const shown = await place([dish('zurek', 'Żurek', 5), dish('pea-soup', 'Grochówka', 1)]);
     assert.equal(shown.portions(), '3 z 3');
-    assert.ok(shown.meal().startsWith('Żurek ×3 · masz 5'), shown.meal());
+    assert.ok(shown.meal().startsWith('Żurek ×3 · na 4 h · masz 5'), shown.meal());
     assert.ok(shown.meal().includes('+36% XP z wyprawy'), shown.meal());
     const body = await shown.setOut();
     assert.deepEqual([body?.meal, body?.mealPortions, body?.mealReplaces], ['zurek', 3, null]);
@@ -187,7 +187,7 @@ describe('the meal in "Opcje wyprawy"', () => {
     assert.equal(again.portions(), '2 z 3');
     assert.ok(again.meal().startsWith('Grochówka ×2'), again.meal());
     // The list shows each dish with the meal it makes as picked now.
-    assert.ok(again.choices().some((choice) => choice.startsWith('Żurek ×2 · masz 5')), again.choices().join(' | '));
+    assert.ok(again.choices().some((choice) => choice.startsWith('Żurek ×2 · na 4 h · masz 5')), again.choices().join(' | '));
     assert.equal((await again.setOut())?.mealPortions, 2);
     again.unmount();
     // Back to the most: none kept, 3 again.
@@ -206,7 +206,7 @@ describe('the meal in "Opcje wyprawy"', () => {
     assert.equal(shown.portions(), null);
     await shown.pick('Żurek');
     assert.equal(shown.portions(), '2 z 2');
-    assert.ok(shown.meal().startsWith('Żurek ×3 · masz 5'), shown.meal());
+    assert.ok(shown.meal().startsWith('Żurek ×3 · na 4 h · masz 5'), shown.meal());
     shown.less();
     assert.equal(shown.portions(), '1 z 2');
     assert.equal(stored.has(PORTIONS_KEY), false);

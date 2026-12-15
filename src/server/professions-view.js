@@ -40,7 +40,9 @@ import {
   mealBonusText,
   mealName,
   mealOf,
+  mealMinutes,
   mealStacks,
+  mealStrength,
   mineralsPerHour,
   miningMinutes,
   mostDishes,
@@ -154,7 +156,8 @@ export function bagPantry(row) {
 
 // The meal at work (cooking.js; 999.5 v2): its dish, its name and bonus in
 // words with its portions ("Żurek ×2", the bonuses that many times), and
-// the minutes of explorations it still works for, of how many; null
+// the minutes of explorations it still works for, of how many (#335: up
+// to 6 portions, those past 3 lengthening it, mealMinutes); null
 // without one, or where the game has no Gotowanie. `swap`: the words
 // asking before another dish takes its place (hunts.js, mealAtStart), and
 // `note`, the line on another dish's card in the Spiżarnia saying so
@@ -168,11 +171,11 @@ export function mealView(row) {
   const { texts } = content().cooking;
   return {
     id: dish.id,
-    name: mealName(dish, meal.portions, content()),
-    bonus: mealBonusText(dish, content(), meal.portions),
+    name: mealName(dish, mealStrength(meal.portions, content()), content()),
+    bonus: mealBonusText(dish, content(), mealStrength(meal.portions, content())),
     portions: meal.portions,
     left: meal.left,
-    minutes: content().cooking.meal.minutes,
+    minutes: mealMinutes(meal.portions, content()),
     swap: { title: texts.swapTitle[0], text: texts.swapText[0], eat: texts.swapEat[0], note: texts.swapNote[0] },
   };
 }

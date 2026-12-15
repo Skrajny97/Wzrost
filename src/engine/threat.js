@@ -89,7 +89,10 @@ import { durationsUpTo } from './unlocks.js';
  */
 /**
  * @typedef {{ character: Record<string, any>, equipped: Record<string, any>[], hp: number, areaId: string, avoidRare?: boolean, seekRare?: boolean,
- *   catchUp?: any, healing?: Healing | null, hard?: boolean | 'hell' }} ThreatInput
+ *   catchUp?: any, healing?: Healing | null, hard?: boolean | 'hell', longest?: number }} ThreatInput
+ *   `longest`: the longest exploration to estimate, in minutes, by default
+ *   the game's longest (balance.hunt.maxMinutes); the server asks for the
+ *   character's own (longestHunt), as the Walka screen offers no other.
  */
 
 // Sample fights of each group of encounters (the regular ones, the
@@ -110,10 +113,17 @@ export const THREAT_LEVELS = ['low', 'moderate', 'high', 'very-high'];
 // screen places its gauge's marker by them (1579).
 export const THREAT_LIMITS = [0.01, 0.05, 0.15];
 // Explorations every build goes on (tripFaints): of each length of
-// THREAT_TRIP_MINUTES (those up to the longest), THREAT_TRIPS of them.
-// Each length asked for takes the longest of them it reaches (the shorter
-// ones the first), whose pace is nearest its own; with 100 a chance of one
-// in five comes out within about four points, one in twenty within two.
+// THREAT_TRIP_MINUTES (the first and those up to the longest asked for),
+// THREAT_TRIPS of them. Each length asked for takes the longest of them it
+// reaches (the shorter ones the first), whose pace is nearest its own; with
+// 100 a chance of one in five comes out within about four points, one in
+// twenty within two. Explorations of up to 8 hours (#335, 15.12.2026) take
+// the 4-hour ones for their first 10 fights and the sample fights'
+// recursion for the 2 more: on typical characters within about a point of
+// 8-hour ones of their own (a mage of level 26 alone in the Omszałe Głazy:
+// 33.7% for 35.0%), which would make every estimate take half as long
+// again. The server asks only for the lengths the character may go on
+// (hunts.js), as a longer one is never shown and would only cost time.
 export const THREAT_TRIPS = 100;
 export const THREAT_TRIP_MINUTES = [60, 120, 240];
 // The numbers rollEncounter draws for one fight at most: the champion, the
@@ -368,11 +378,11 @@ function tripShare(went, fights, pace, ownPace, champion, tough) {
 // creatures grow for all of them; a trip takes no companions. Before, the
 // threat with "Z drużyną" was the character's alone (926 B).
 /**
- * @param {{ character: Record<string, any>, equipped: Record<string, any>[], areaId: string, companions?: Record<string, any>[], partners?: Partner[], hard?: boolean | 'hell', healing?: Healing | null }} build
+ * @param {{ character: Record<string, any>, equipped: Record<string, any>[], areaId: string, companions?: Record<string, any>[], partners?: Partner[], hard?: boolean | 'hell', healing?: Healing | null, longest?: number }} build
  * @param {Content} content
  * @returns {ThreatSamples}
  */
-export function threatSamples({ character, equipped, areaId, companions = [], partners = [], hard = false, healing = null }, content) {
+export function threatSamples({ character, equipped, areaId, companions = [], partners = [], hard = false, healing = null, longest = undefined }, content) {
   const area = content.areasById[areaId];
   const player = playerCombatant(/** @type {any} */ ({ character, equipped, name: 'próba', area }), content);
   // The other players, after the character as on a trip (simulateHunt's
@@ -436,7 +446,7 @@ export function threatSamples({ character, equipped, areaId, companions = [], pa
     // Against the elite or the champion of a safe region running out of HP
     // is a retreat.
     safe: Boolean(area.safe),
-    trips: THREAT_TRIP_MINUTES.filter((minutes) => minutes <= content.balance.hunt.maxMinutes).map((minutes) =>
+    trips: THREAT_TRIP_MINUTES.filter((minutes, index) => index === 0 || minutes <= (longest ?? content.balance.hunt.maxMinutes)).map((minutes) =>
       tripFaints({ minutes, character, area, player, mates: mates.slice(others.length), partners: others, strength, classLevel, players, potions, healBelow }, content),
     ),
   };
@@ -459,8 +469,8 @@ export function threatSamples({ character, equipped, areaId, companions = [], pa
  * @param {ThreatSamples | null} [samples]
  * @returns {Record<string, number>}
  */
-export function faintChances({ character, equipped, hp, areaId, avoidRare = false, seekRare = false, catchUp = null, healing = null, hard = false }, content, samples) {
-  const { maxHp, recovery, potionBonus = 0, regular, tough, elite, champion, safe, trips = null } = samples ?? threatSamples({ character, equipped, areaId, hard, healing }, content);
+export function faintChances({ character, equipped, hp, areaId, avoidRare = false, seekRare = false, catchUp = null, healing = null, hard = false, longest = undefined }, content, samples) {
+  const { maxHp, recovery, potionBonus = 0, regular, tough, elite, champion, safe, trips = null } = samples ?? threatSamples({ character, equipped, areaId, hard, healing, longest }, content);
   const start = Math.round((Math.min(hp, maxHp) / maxHp) * STEPS);
   // A healing potion, in steps: what it heals, with the share more the
   // character's Mądrość gives (as combat.js drinks it), and the HP below
@@ -561,7 +571,7 @@ export function faintChances({ character, equipped, hp, areaId, avoidRare = fals
 
   /** @type {Record<string, number>} */
   const result = {};
-  for (const minutes of durationsUpTo(content.balance.hunt.maxMinutes, content)) {
+  for (const minutes of durationsUpTo(longest ?? content.balance.hunt.maxMinutes, content)) {
     const pace = withRareOdds(explorationPace(minutes, content, character.level), { avoidRare, seekRare, catchUp }, content);
     const own = recursion(pace, start);
     if (!trips || trips.length === 0) {

@@ -144,10 +144,10 @@ describe('Kultywacja: its lengths', () => {
     assert.equal(lengths.length, 48);
     assert.deepEqual([lengths[0], lengths[1], lengths.at(-1)], [10, 20, 480]);
     assert.ok(lengths.every((minutes, index) => minutes === 10 * (index + 1)));
-    // Not an exploration's: its 1 and 5 minutes are not here, its 8 hours are
-    // (an exploration has at most 4).
+    // Not an exploration's: its 1 and 5 minutes are not here, nor its 5
+    // minutes' steps (an exploration has up to 8 hours too since #335).
     assert.ok(!lengths.includes(1) && !lengths.includes(5));
-    assert.ok(lengths.includes(480) && !huntDurations(500, content).includes(480));
+    assert.ok(lengths.includes(480) && huntDurations(500, content).includes(475) && !lengths.includes(475));
   });
 
   test('8 hours give twice the XP of 4, up to the class level; the Kultywacja 480 points', () => {

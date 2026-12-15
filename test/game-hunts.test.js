@@ -52,9 +52,10 @@ describe('hunts and reports', () => {
     const { status, data } = await call('GET', '/api/hunts/options', { cookie });
     assert.equal(status, 200);
     assert.deepEqual(data.areas.map((area) => area.id), ['windfalls-edge']);
+    // Each length the character may go on, no longer one (#335): at level 1
+    // up to half an hour.
     const steps = Object.keys(data.areas[0].threat);
-    assert.equal(steps.length, 49);
-    assert.deepEqual([steps[0], steps[1], steps[2], steps.at(-1)], ['1', '5', '10', '240']);
+    assert.deepEqual(steps, ['1', '5', '10', '15', '20', '25', '30']);
     assert.equal(data.areas[0].threat['5'], 'low');
 
     const one = await call('GET', '/api/hunts/options?area=windfalls-edge', { cookie });
@@ -354,11 +355,14 @@ describe('hunts and reports', () => {
   test('checks the place and the duration', async () => {
     const place = await call('POST', '/api/hunts', { cookie, body: { areaId: 'moon', minutes: 60 } });
     assert.equal(place.data.error.code, 'invalid_area');
-    // Only steps of the slider: 5, 10, 15… up to 4 hours.
-    for (const minutes of [7, 0, 245, '30']) {
+    // Only steps of the slider: 5, 10, 15… up to 8 hours (#335).
+    for (const minutes of [7, 0, 485, '30']) {
       const wrong = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes } });
       assert.equal(wrong.data.error.code, 'invalid_duration');
     }
+    // A step the character's level has not opened yet.
+    const locked = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 480 } });
+    assert.deepEqual([locked.status, locked.data.error.code], [403, 'duration_locked']);
   });
 
   test('an exploration from before inner regions finishes in the inner region for the level', async () => {
