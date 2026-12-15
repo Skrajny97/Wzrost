@@ -1,0 +1,14 @@
+{
+  "id": "postac-stats",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a tall slab of dark stone standing in a hero's small wooden chamber at night, carved with eight small glowing ice-blue rune signs in two columns, a glowing bar of ice-blue light of a different length beside each rune like a measure of strength, a heavy round training stone and a rolled scroll at its foot, a candle on a shelf with a warm glow, the glowing stone slab in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns, greys and deep blues with warm candle light and ice-blue accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

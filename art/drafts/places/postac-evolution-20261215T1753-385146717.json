@@ -1,0 +1,14 @@
+{
+  "id": "postac-evolution",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a cocoon of ice-blue crystal cracking open in a circle of glowing runes on the stone floor in a hero's small wooden chamber at night, bright light bursting from its cracks, a pillar of pale light rising from it to the ceiling, floating sparks around it, awe-inspiring, the glowing cocoon in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns, greys and deep blues with warm candle light and ice-blue accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

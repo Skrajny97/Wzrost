@@ -1,0 +1,14 @@
+{
+  "id": "postac-achievements",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a hero's trophy wall in a hero's small wooden chamber at night: medals of bronze, silver and gold hanging on red ribbons from a carved wooden board, a laurel wreath above them, a golden cup and a small banner on a shelf below, two candles with a warm glow, the medals and the golden cup in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with gold, silver and crimson accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

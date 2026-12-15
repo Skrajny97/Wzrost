@@ -1,0 +1,14 @@
+{
+  "id": "postac-equipment",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a wooden armour stand holding a full set of a warrior's gear in a hero's small wooden chamber at night: a steel helmet on top, a chainmail shirt with a leather belt, a sword in a leather scabbard hanging at its side, a round wooden shield with an iron rim leaning against its foot and a pair of leather boots below, a candle on a shelf with a warm glow, a small ice-blue crystal glowing on the wall, the armour stand in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns, greys and deep blues with warm candle light and ice-blue accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

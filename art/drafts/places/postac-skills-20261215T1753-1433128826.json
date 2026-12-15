@@ -1,0 +1,14 @@
+{
+  "id": "postac-skills",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, an old open spellbook on a carved wooden lectern in a hero's small wooden chamber at night, its pages glowing with ice-blue runes, three small glowing sigils floating above it: a flame, a lightning bolt and a sword, small sparks drifting upwards, a candle beside it with a warm glow, the glowing book in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns, greys and deep blues with warm candle light and ice-blue accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
