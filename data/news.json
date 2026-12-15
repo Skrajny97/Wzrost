@@ -2935,6 +2935,11 @@
       "id": "0.7.68",
       "title": "Wersja 0.7.68",
       "body": "- Lider i zastępcy gildii mogą dodawać linki na czacie gildii i w Dowództwie (przycisk „Dodaj link” przy polu wiadomości) oraz w ogłoszeniach w Sali Narad (wystarczy wkleić adres).\n- Członkowie gildii widzą takie linki jako podpisy albo adresy, które otwierają stronę w nowej karcie.\n- Pozostali gracze nadal nie wysyłają linków."
+    },
+    {
+      "id": "0.7.69",
+      "title": "Wersja 0.7.69",
+      "body": "- Na karcie innej postaci przedmiot pokazuje teraz wszystko, co karta Twojego przedmiotu: Tier, formy, dla których jest, wymagany poziom klasy i postaci oraz to, czy Żelisław już go przekuł."
     }
   ]
 }

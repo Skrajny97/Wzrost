@@ -6,6 +6,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
+import { buildContent, itemView } from '../src/engine/index.js';
+import { loadData } from '../tools/validate-data.mjs';
 import { useServer } from './helpers/server.js';
 
 describe('five characters on one account', () => {
@@ -141,6 +143,23 @@ describe('five characters on one account', () => {
     // With its numbers without the gem and with it, as on the item's own
     // card (906 B).
     assert.deepEqual(gems[0].item.gemProperties, [{ text: 'Obrażenia: 7–10', gem: '8–11', rest: ' (fizyczne)' }]);
+    // Everything its own card tells, its Tier too (#365; the author,
+    // 15.12.2026: „wszystko włącznie z tierem tego przedmiotu”): what
+    // wearing it asks for, and whether Żelisław raised it.
+    // A Tier III saber of level 40, which Mira, now of class level 25,
+    // still wears (the server takes off what she cannot).
+    const high = { ...sword, base: 'saber', level: 40, raised: true };
+    await (await db()).prepare("UPDATE characters SET class_level = 25 WHERE name = 'Mira'").run();
+    await (await db()).prepare("UPDATE items SET data = ? WHERE slot = 'weapon' AND character_id = (SELECT id FROM characters WHERE name = 'Mira')").bind(JSON.stringify(high)).run();
+    const shown = (await call('GET', `/api/profile/${encodeURIComponent('Mira')}`, { cookie: other })).data.profile.equipment.find((one) => one.item?.base === 'saber').item;
+    const card = itemView(high, buildContent(loadData()));
+    assert.ok(card.tier && card.classLevel > 1 && card.wearLevel > 1, 'a level 40 saber asks for levels');
+    assert.equal(shown.tier, card.tier);
+    assert.equal(shown.classLevel, card.classLevel);
+    assert.equal(shown.wearLevel, card.wearLevel);
+    assert.equal(shown.raised, true);
+    // Not the scrapper's price, which is its owner's.
+    assert.equal(shown.price, undefined);
 
     const invited = await call('POST', '/api/friends/invite', { cookie, body: { name: 'Mira' } });
     assert.equal(invited.data.error.code, 'self');
