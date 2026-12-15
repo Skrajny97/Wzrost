@@ -49,6 +49,7 @@ import {
   deckStrength,
   deckTypeCounts,
   drawCardRivals,
+  fightOdds,
   heroSkill,
   isCard,
   matchView,
@@ -57,6 +58,7 @@ import {
   playTurn,
   redrawBlock,
   redrawReserve,
+  seriesRival,
   surrenderMatch,
   turnBlock,
 } from '../engine/index.js';
@@ -408,25 +410,69 @@ export async function getCardArena(context) {
   return json({ arena: await cardArenaView(db, player, offered.record, offered.rivals, now, defences) });
 }
 
+// The match of the character (`row`, its card record `record`) with a
+// rival (its row with its deck, `rival`) as it would begin now, with
+// `seed`: the character's own deck and hero card on its side, the rival's
+// raised by the defence's bonus (915 B), both decks' effect cards (976,
+// 977; `effects`, by character), the rival's played by the game.
+const matchWith = (row, mine, rival, theirs, effects, seed) =>
+  newMatch(
+    {
+      seed,
+      me: { cards: mine, hero: heroOf(row), effects: effects.get(row.id) ?? [] },
+      foe: { cards: theirs, hero: heroOf(rival), smart: rules().smart, boost: rules().defenceBonus, effects: effects.get(rival.id) ?? [] },
+    },
+    content(),
+  );
+
+// The rival of those offered (`record`'s) the next match of „Rozegraj
+// pozostałe partie” goes to (#338, as „Walcz {count} razy” in the duels,
+// #322): the chances of the character's deck against each rival's deck as
+// it is saved now, counted in rivals.seriesSamples matches the game plays
+// to their end as „Szybka partia” plays them (playOut), with seeds of the
+// two characters, so the same decks give the same chances, and what each
+// result brings the card rating (cardRatingStakes); the id of the one
+// seriesRival picks, or null with none offered.
+async function seriesPick(db, row, record) {
+  const offered = await rivalsOf(db, row, record);
+  if (offered.length === 0) return null;
+  const [decks, effects] = await Promise.all([decksOf(db, [row.id], []), effectDecksOf(db, [row.id, ...offered.map((rival) => rival.id)])]);
+  const mine = decks.get(row.id);
+  // With no deck of the character's, the start itself says so (no_deck).
+  if (!mine) return offered[0].id;
+  const samples = rules().rivals.seriesSamples;
+  const rivals = offered.map((rival) => ({
+    id: rival.id,
+    level: rival.level,
+    stakes: cardRatingStakes(record.rating, rival.card_rating, content()).attacker,
+    odds: fightOdds(
+      (seed) => cardArenaOutcome(playOut(matchWith(row, mine, rival, rival.deck, effects, seed), content()).match.result) ?? 'draw',
+      samples,
+      `card-odds:${row.id}:${rival.id}`,
+    ),
+  }));
+  return seriesRival(rivals)?.id ?? null;
+}
+
 // POST /api/cards/arena/match { rivalId }: a match with one of the rivals
-// offered, against its saved deck, the character's own deck on its side,
-// both at their cards' levels now and with their hero cards, the rival's
-// raised by the defence's bonus (915 B); one of the day's matches. What it puts at stake for both card ratings is fixed now
-// (cardRatingStakes). Saved in one batch over the record as read, with the
-// rival's record made for its rating (so two taps start one match); one
-// match at a time.
+// offered, against its saved deck (matchWith); { pick: 'best' } instead of
+// a rivalId, a match after the first of „Rozegraj pozostałe partie”, with
+// the rival seriesPick picks (#338). One of the day's matches. What it
+// puts at stake for both card ratings is fixed now (cardRatingStakes).
+// Saved in one batch over the record as read, with the rival's record made
+// for its rating (so two taps start one match); one match at a time.
 export async function startCardArenaMatch(context) {
   const { player } = await requirePlayer(context);
   const { row } = player;
   requireCardArena(row);
   const body = await readJson(context.request);
-  const rivalId = Number(body?.rivalId);
   const db = context.env.DB;
   const now = context.now;
   await catchUp(db, now);
   const record = await recordOf(db, row, now);
   if (await runningMatch(db, row.id)) throw new ApiError(409, 'match_running', texts().running);
   if (cardMatchesLeft(record, now, content()) <= 0) throw new ApiError(409, 'used', texts().used);
+  const rivalId = body?.pick === 'best' ? await seriesPick(db, row, record) : Number(body?.rivalId);
   if (!Number.isInteger(rivalId) || !JSON.parse(record.rivals).includes(rivalId)) throw new ApiError(409, 'gone', texts().gone);
   const [decks, effects] = await Promise.all([decksOf(db, [row.id, rivalId], [rivalId]), effectDecksOf(db, [row.id, rivalId])]);
   const mine = decks.get(row.id);
@@ -438,15 +484,7 @@ export async function startCardArenaMatch(context) {
   const theirs = decks.get(rivalId);
   if (!rival || !fairRival(rival, row)) throw new ApiError(409, 'gone', texts().gone);
   const stakes = cardRatingStakes(record.rating, rival.card_rating, content());
-  // Both decks' effect cards (976, 977), the rival's played by the game.
-  const state = newMatch(
-    {
-      seed: newSeed(),
-      me: { cards: mine, hero: heroOf(row), effects: effects.get(row.id) ?? [] },
-      foe: { cards: theirs, hero: heroOf(rival), smart: rules().smart, boost: rules().defenceBonus, effects: effects.get(rivalId) ?? [] },
-    },
-    content(),
-  );
+  const state = matchWith(row, mine, rival, theirs, effects, newSeed());
   const today = arenaDay(now, content()).key;
   try {
     await atomically(

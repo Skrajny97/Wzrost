@@ -35,6 +35,7 @@
 // survives the Arena's redraws and tabs.
 
 import { formShown, placeArt, portraitSprite } from './art.js';
+import { bulkSheet, repeated } from './bulk.js';
 import { effectBlow, effectHint, effectMarks, effectsSection, rivalEffectLine, roundEffects } from './card-effects.js';
 import { cardFace, quickEnd, redrawRow } from './cards.js';
 import { createCardsFx } from './cards-fx.js';
@@ -220,6 +221,48 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
     showTop();
   }
 
+  // „Rozegraj pozostałe partie” (#338): the day's matches left, one after
+  // another as so many „Szybka partia” taps would play them, the first with
+  // `first`, each after it with the rival the server finds worth the most
+  // card rating points ({ pick: 'best' }, as „Walcz {count} razy” in the
+  // duels, #322); one sheet sums them up. A refusal ends them with those
+  // played before it, and the Karty come anew (with a match begun and not
+  // played out on its table, where „Dokończ szybko” waits).
+  async function playRest(first) {
+    const { texts } = view;
+    let current = view;
+    let answer = null;
+    const { done, error } = await repeated(view.matches.left, async (index) => {
+      if (current.matches.left <= 0 || current.rivals.length === 0) return null;
+      await call('POST', '/api/cards/arena/match', index === 0 ? { rivalId: first.id } : { pick: 'best' });
+      answer = await call('POST', '/api/cards/arena/quick');
+      current = answer.arena;
+      return answer.end;
+    });
+    ended = null;
+    plan = null;
+    if (answer) apply(answer);
+    if (error && !gone) load();
+    if (done.length === 0) {
+      if (error) throw error;
+      return;
+    }
+    playSound(done.some((end) => end.result === 'won') ? 'chest' : 'tick');
+    const badges = { won: { text: t('Wygrana'), kind: 'win' }, lost: { text: t('Przegrana'), kind: 'loss' }, drawn: { text: t('Remis'), kind: 'draw' } };
+    const rating = (before, after, change) => `${texts.endRating}: ${say(texts.endChange, { before, after, change: signed(change) })}`;
+    bulkSheet({
+      title: t('Partie kart na Arenie'),
+      rows: done.map((end) => ({
+        badge: badges[end.result],
+        title: end.rival?.name ?? '',
+        sub: rating(end.before, end.after, end.change),
+      })),
+      total: rating(done[0].before, done.at(-1).after, done.reduce((sum, end) => sum + end.change, 0)),
+      notes: [current.matches.left === 0 && texts.used],
+      error,
+    });
+  }
+
   // --- The tab ---------------------------------------------------------------
 
   // The card rating on its plaque with the place this week, and the day's
@@ -338,10 +381,12 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
 
   // A rival: its bust, its name (its card at a tap), class, level and card
   // rating, its deck's strength with what a win and a loss would bring,
-  // and "Graj".
+  // "Graj" and „Szybka partia”, and while two matches or more are left
+  // today, „Rozegraj pozostałe partie” (#338) under them.
   function rivalCard(rival) {
     const { texts, matches } = view;
     const shut = matches.left === 0 || !view.deck;
+    const rest = matches.left >= 2 && Boolean(view.deck);
     return h(
       'li',
       { class: 'card pvp-arena-rival' },
@@ -355,7 +400,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
       ),
       h(
         'div',
-        { class: 'pvp-arena-actions' },
+        { class: `pvp-arena-actions${rest ? ' pvp-arena-actions--three' : ''}` },
         h(
           'button',
           {
@@ -387,7 +432,32 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
           text: t('Szybka partia'),
           onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch(rival.id))),
         }),
+        rest && restButton(rival),
       ),
+    );
+  }
+
+  // „Rozegraj pozostałe partie” on a rival's card (#338): today's matches
+  // left, the first with that rival.
+  function restButton(rival) {
+    const label = t('Rozegraj pozostałe partie ({count})', { count: view.matches.left });
+    return h('button', {
+      type: 'button',
+      class: 'button button--system pvp-arena-fight',
+      'aria-label': `${label}: ${rival.name}`,
+      text: label,
+      onClick: (event) => withButton(event.currentTarget, () => playRest(rival)),
+    });
+  }
+
+  // Under the rivals while two matches or more are left today, a line on
+  // how „Rozegraj pozostałe partie” picks the rivals (#338).
+  function seriesNote() {
+    if (view.matches.left < 2 || !view.deck) return null;
+    return h(
+      'div',
+      { class: 'pvp-arena-bulk' },
+      h('p', { class: 'muted pvp-arena-bulk-note', text: t('„Rozegraj pozostałe partie” przy rywalu: pierwsza partia z nim, a każda następna z rywalem, z którym masz szansę zgarnąć najwięcej punktów oceny kart.') }),
     );
   }
 
@@ -425,7 +495,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
         h('span', { text: texts.rivals }),
         icon('swords', { size: 18, className: 'pvp-arena-ornament' }),
       ),
-      view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), rerollPart()],
+      view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), seriesNote(), rerollPart()],
     );
   }
 

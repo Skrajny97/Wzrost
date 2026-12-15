@@ -875,11 +875,12 @@
             "rivals": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["count", "pool", "rerollsPerDay"],
+              "required": ["count", "pool", "rerollsPerDay", "seriesSamples"],
               "properties": {
                 "count": { "type": "integer", "minimum": 1, "description": "Ilu rywali do wyboru." },
                 "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci z ułożoną talią o najbliższej ocenie kart się ich losuje." },
-                "rerollsPerDay": { "type": "integer", "minimum": 1, "description": "Ile razy dziennie gracz może wylosować innych rywali („Losuj innych”)." }
+                "rerollsPerDay": { "type": "integer", "minimum": 1, "description": "Ile razy dziennie gracz może wylosować innych rywali („Losuj innych”)." },
+                "seriesSamples": { "type": "integer", "minimum": 1, "description": "Przy „Rozegraj pozostałe partie” (#338) każdą partię po pierwszej gra rozgrywa z tym z rywali, z którym średnio zgarnie się najwięcej punktów oceny kart, jak przy „Walcz N razy” w pojedynkach (#322). Szanse z każdym rywalem liczy z tylu próbnych partii rozegranych przez grę („Szybka partia”)." }
               }
             },
             "rating": {

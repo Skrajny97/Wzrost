@@ -2296,6 +2296,10 @@
     "0.7.56": {
       "title": "Version 0.7.56",
       "body": "- Potions have their own Potions tab in the Bag and take no room in it, like herbs and the other goods. Only items you can put on take room in the Bag now.\n- Potions no longer split into stacks of 20: one tile in the Potions tab holds up to 1000.\n- A full Bag no longer costs you potions. Brewing, rewards, gifts and taking them out of the Account Chest give you all of them."
+    },
+    "0.7.57": {
+      "title": "Version 0.7.57",
+      "body": "- Every card table has a new “Play the remaining matches” button: in the Games Parlour, at the Settlement residents' tables and by the rivals in the Arena's Cards tab. You see it when you have at least two matches left today.\n- In the Games Parlour and at the residents' tables the game plays all of today's matches for a stake for you at once, one after another, as long as you have the gold for the stake.\n- In the Arena the game plays all of today's matches: the first against the rival whose button you pressed, and each next one against the rival you stand to win the most card rating points from.\n- After the series you see every match with its result, rewards and new cards, and at the bottom what the whole series gave you."
     }
   }
 }
