@@ -801,11 +801,14 @@ console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(
 // the Cień without an evolution, Skrytobójca, Nocny Tancerz and Licz, ×0.95
 // to ×0.85 for the Łucznik's first forms) moved Skrytobójca and Licz
 // about 2 and 3 points a step of 0.1, Nocny Tancerz 1 and the Łucznik's
-// first forms half a point. So the variants here: those skills for
-// Skrytobójca, Licz and the Cień without an evolution, Nocny Tancerz's
-// trait (Krok cienia) instead of its skills, and the Łucznik's first stage
-// as a whole (its main stat's damage at levels 50–100) or Łowca's stun,
-// each on the pairs of part 2 and swapped on the same characters (part 5).
+// first forms half a point. A second run (49511255894) tried those skills
+// for Skrytobójca, Licz and the Cień without an evolution, Nocny Tancerz's
+// trait (Krok cienia) instead of its skills, and for the Łucznik its first
+// stage as a whole (its main stat's damage at levels 50–100 ×0.9) or
+// Łowca's stun in half its hits: the Łucznik's first forms moved 1–2
+// points at most, so they stay as they are. The variants here are the
+// ones put to the author (1770), each on the pairs of part 2 and swapped
+// on the same characters (part 5).
 const SKILL_KEYS = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'counter', 'chorus', 'heal', 'hot', 'partyHeal'];
 const scaled = (params, factor) => {
   for (const key of SKILL_KEYS) {
@@ -853,28 +856,20 @@ const traitPatch = (formId, patch) => (data) => {
   const form = data.evolutions.evolutions.find((one) => one.id === formId);
   form.trait.params = { ...form.trait.params, ...patch };
 };
-const skillPatch = (skillId, patch) => (data) => {
-  const skill = data.evolutions.skills.find((one) => one.id === skillId);
-  skill.params = { ...skill.params, ...patch };
-  for (const [key, value] of Object.entries(patch)) if (value === undefined) delete skill.params[key];
-};
-const curveTimes = (classId, levels, factor) => (data) => {
-  const one = data.classes.find((cls) => cls.id === classId);
-  one.statDamage = one.statDamage.map(([level, value]) => [level, levels.includes(level) ? value * factor : value]);
-};
 const together = (...changes) => (data) => {
   for (const change of changes) change(data);
 };
-const SHADOW_B = { assassin: 1.3, lich: 1.2, 'shadow:base': 1.2 };
+// The Skrytobójca's Egzekucja ×1.25, not ×1.3: at ×1.3 the Królobójca's
+// Ścięcie, grown from it, struck 98.5% of it at its top level (the rule
+// "Ewolucja nigdy nie osłabia umiejętności"); its Znak śmierci has no blow
+// to grow. The Nocny Tancerz's Krok cienia never above the Widmo's
+// Widmowy krok, grown from it, so the Widmo's goes up with it.
+const SHADOW_A = { assassin: 1.25, lich: 1.2, 'shadow:base': 1.2 };
 const SHADOW_C = { assassin: 1.2, lich: 1.1, 'shadow:base': 1.1 };
 const VARIANTS_5B = [
-  ['B: Skrytobójca ×1,3, Licz ×1,2, Cień bez ewolucji ×1,2 (umiejętności)', formsTimes(SHADOW_B)],
-  ['C: Skrytobójca ×1,2, Licz ×1,1, Cień bez ewolucji ×1,1 (umiejętności)', formsTimes(SHADOW_C)],
-  ['B i Nocny Tancerz: Krok cienia +20% szybkości (jest +10%)', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { speed: 0.2 }))],
-  ['B i Nocny Tancerz: po uniku następny cios +100% (jest +50%)', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { afterDodge: 1 }))],
-  ['B i Nocny Tancerz: +20% szybkości i +100% po uniku', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { speed: 0.2, afterDodge: 1 }))],
-  ['Łucznik od 50. do 100. poziomu: główna statystyka daje ×0,9 do ciosu', curveTimes('archer', [50, 100], 0.9)],
-  ['Łowca: Grot z zadziorem ogłusza w połowie trafień (jest w każdym)', skillPatch('barbed-arrow', { stun: undefined, stunChance: 0.5 })],
+  ['A: Egzekucja Skrytobójcy ×1,25, Licz ×1,2, Cień bez ewolucji ×1,2 (umiejętności)', formsTimes(SHADOW_A)],
+  ['B: A, a Krok cienia Nocnego Tancerza i Widmowy krok Widma +20% szybkości i +100% po uniku', together(formsTimes(SHADOW_A), traitPatch('night-dancer', { speed: 0.2, afterDodge: 1 }), traitPatch('phantom', { speed: 0.2, afterDodge: 1 }))],
+  ['C: Egzekucja Skrytobójcy ×1,2, Licz ×1,1, Cień bez ewolucji ×1,1 (umiejętności)', formsTimes(SHADOW_C)],
 ];
 const watchedNow = new Map([...swapsNow].filter(([key]) => key.startsWith('shadow|') || key.startsWith('archer|')));
 console.log(`\n=== 5b. Formy Cienia i Łucznika osobno (${seconds()} od startu) ===`);

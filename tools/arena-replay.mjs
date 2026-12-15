@@ -62,10 +62,10 @@
 // wyniki mogą się różnić”): the game beside the own skills of single forms
 // changed (the workflow's run 49509466665 measured a ladder of factors:
 // the Cień without an evolution, Skrytobójca, Nocny Tancerz and Licz up,
-// the Łucznik's first forms down), and since then the variants of
-// tools/arena-review.mjs part 5b: those skills for Skrytobójca, Licz and
-// the Cień without an evolution, Nocny Tancerz's trait, the Łucznik's
-// first stage as a whole or Łowca's stun, the Cień's forms told apart too.
+// the Łucznik's first forms down; run 49511255894 the Łucznik's first
+// stage as a whole and Łowca's stun, which moved it 1–2 points at most),
+// and since then the variants of tools/arena-review.mjs part 5b put to
+// the author (1770), the Cień's forms told apart too.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -145,29 +145,21 @@ const traitPatch = (formId, patch) => (data) => {
   const form = data.evolutions.evolutions.find((one) => one.id === formId);
   form.trait.params = { ...form.trait.params, ...patch };
 };
-const skillPatch = (skillId, patch) => (data) => {
-  const skill = data.evolutions.skills.find((one) => one.id === skillId);
-  skill.params = { ...skill.params, ...patch };
-  for (const [key, value] of Object.entries(patch)) if (value === undefined) delete skill.params[key];
-};
-const curveTimes = (classId, levels, factor) => (data) => {
-  const one = data.classes.find((cls) => cls.id === classId);
-  one.statDamage = one.statDamage.map(([level, value]) => [level, levels.includes(level) ? value * factor : value]);
-};
 const together = (...changes) => (data) => {
   for (const change of changes) change(data);
 };
-const SHADOW_B = { assassin: 1.3, lich: 1.2, 'shadow:base': 1.2 };
+// The Skrytobójca's Egzekucja ×1.25, not ×1.3: at ×1.3 the Królobójca's
+// Ścięcie, grown from it, struck 98.5% of it at its top level (the rule
+// "Ewolucja nigdy nie osłabia umiejętności"); its Znak śmierci has no blow
+// to grow. The Nocny Tancerz's Krok cienia never above the Widmo's
+// Widmowy krok, grown from it, so the Widmo's goes up with it.
+const SHADOW_A = { assassin: 1.25, lich: 1.2, 'shadow:base': 1.2 };
 const SHADOW_C = { assassin: 1.2, lich: 1.1, 'shadow:base': 1.1 };
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['B: Skrytobójca ×1,3, Licz ×1,2, Cień bez ewolucji ×1,2 (umiejętności)', formsTimes(SHADOW_B)],
-  ['C: Skrytobójca ×1,2, Licz ×1,1, Cień bez ewolucji ×1,1 (umiejętności)', formsTimes(SHADOW_C)],
-  ['B i Nocny Tancerz: Krok cienia +20% szybkości (jest +10%)', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { speed: 0.2 }))],
-  ['B i Nocny Tancerz: po uniku następny cios +100% (jest +50%)', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { afterDodge: 1 }))],
-  ['B i Nocny Tancerz: +20% szybkości i +100% po uniku', together(formsTimes(SHADOW_B), traitPatch('night-dancer', { speed: 0.2, afterDodge: 1 }))],
-  ['Łucznik od 50. do 100. poziomu: główna statystyka daje ×0,9 do ciosu', curveTimes('archer', [50, 100], 0.9)],
-  ['Łowca: Grot z zadziorem ogłusza w połowie trafień (jest w każdym)', skillPatch('barbed-arrow', { stun: undefined, stunChance: 0.5 })],
+  ['A: Egzekucja Skrytobójcy ×1,25, Licz ×1,2, Cień bez ewolucji ×1,2 (umiejętności)', formsTimes(SHADOW_A)],
+  ['B: A, a Krok cienia Nocnego Tancerza i Widmowy krok Widma +20% szybkości i +100% po uniku', together(formsTimes(SHADOW_A), traitPatch('night-dancer', { speed: 0.2, afterDodge: 1 }), traitPatch('phantom', { speed: 0.2, afterDodge: 1 }))],
+  ['C: Egzekucja Skrytobójcy ×1,2, Licz ×1,1, Cień bez ewolucji ×1,1 (umiejętności)', formsTimes(SHADOW_C)],
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
