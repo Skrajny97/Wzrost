@@ -3386,6 +3386,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Włóż do Skrzyni Konta na kartach towarów (#376, 15.12.2026, od 0.7.75)
+
+Autor przekazał pomysł gracza z czatu gildii: „wszystkim kategoriom przedmiotów trzeba dać przycisk włóż do skrzyni taki jak w przedmiotach ekwipowalnych” (15.12.2026).
+
+1. **Gdzie.** Karta zioła, mikstury, minerału, materiału, części i zapasu ze Spiżarni w plecaku ma przycisk „Włóż N szt. do Skrzyni Konta” pod „Wystaw na Targowisku”, tak jak karta przedmiotu (zob. „Podgrupy materiałów i przycisk Włóż do Skrzyni Konta (9.12.2026, od 0.6.73)”, punkt 2). Przycisk jest od poziomu postaci, na którym otwiera się Skrzynia Konta (dziś 20.). Karta materiału otwierana z Bestii Gildii, Bossa Świata, wyprawy gildii albo ze Stołu rozbiórki pokazuje stos z plecaka, więc ma ten sam przycisk.
+2. **Ile sztuk.** Liczbę sztuk ustawia suwak „Ile sztuk”, ten sam co dla sprzedaży i „Wystaw na Targowisku”: startuje na 1 szt., a „wszystkie” daje cały stos. Napis na przycisku pokazuje ją na bieżąco. Przycisk wkłada tak samo jak „Włóż” w samej Skrzyni (`/api/chest/goods/put`), z tymi samymi odmowami, np. przy pełnej Skrzyni. Po włożeniu karta się zamyka, wyskakuje napis, ile sztuk trafiło do Skrzyni, a plecak pokazuje, ile zostało.
+3. **Części.** Karta części miała dotąd tylko „Wystaw na Targowisku”, od razu na wszystkie sztuki. Teraz ma suwak „Ile sztuk”, gdy jest na niej któryś z tych dwóch przycisków, i oba biorą liczbę z niego, jak na kartach innych towarów.
+4. **Zwoje** zostają bez przycisku: w plecaku są tylko wierszem w spisie, bez własnej karty. Do Skrzyni wkłada się je jak dotąd przez „Włóż” w Skrzyni Konta.
+5. **Bez makiet**, bo to drobna zmiana istniejących kart (CLAUDE.md). Pliki: `src/client/chest-put.js` (przycisk), karty w `src/client/screens/character.js` i karta materiału w `src/client/craft-table.js`. Test: `test/bag-goods-chest-page.test.js`.
+
 ## Powrót dawnej zakładki Postać (#374, 15.12.2026, od 0.7.74)
 
 Autor najpierw: „Zmiane postaci na inną trzeba ustawić te ikonki obok headline'u "Postać" nad kafelkami”, a zaraz potem: „jednak przywroc stary wyglad zakladki Postać” (15.12.2026).

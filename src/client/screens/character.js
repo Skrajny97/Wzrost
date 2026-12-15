@@ -7,6 +7,7 @@ import { coreSlotArt, herbSprite, itemSprite, materialSprite, mineralSprite, pan
 import { bonusList } from '../bonuses.js';
 import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
+import { chestPut } from '../chest-put.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
 import { openCompanionFor } from '../companions.js';
 import { previewNodes } from '../companion-preview.js';
@@ -996,11 +997,23 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     ];
   }
 
+  // A part's card: what it is and what the Warsztat makes of it, and as
+  // many pieces as chosen, one to start with as on every card of the bag's
+  // goods, for the Targowisko and the Skrzynia Konta (#376).
   function partSheet(part) {
     const art = materialSprite(part.id);
     const title = h('h2', { class: 'item-title', vars: { '--rarity': part.color }, text: part.name });
     const meta = h('p', { class: 'item-meta', text: t('{count} szt.', { count: formatNumber(part.count) }) });
     const workshop = state.character.professions?.workshop;
+    let count = 1;
+    const pieces = piecesPicker(part.count, t('Ile sztuk'), (next) => set(next));
+    const toChest = chestPut({ kind: 'part', id: part.id, name: part.name }, () => count);
+    function set(next) {
+      count = Math.min(part.count, Math.max(1, next));
+      pieces.show(count);
+      toChest?.show(count);
+    }
+    set(count);
     openSheet(
       h(
         'div',
@@ -1010,8 +1023,12 @@ export function mountCharacter(container, { switchCharacter } = {}) {
         h('p', { class: 'sheet-text', text: t('Z części Warsztat wykonuje przedmioty, a przy wymianie 10 części daje 1 część rzadszą.') }),
       ),
       workshop && h('a', { class: 'button button--world', href: '#/profesje/rzemieslnictwo', onClick: closeSheet, text: t('Do Warsztatu') }),
-      // The Targowisko's "Wystaw" from here (bagListing), all the parts to start with.
-      bagListing({ kind: 'part', key: part.id, name: part.name, count: part.count }),
+      // The pieces only where something takes them, over the two buttons
+      // that take them.
+      (toChest || state.character.market) && pieces.node,
+      // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
+      bagListing({ kind: 'part', key: part.id, name: part.name, count: part.count }, () => count),
+      toChest?.node,
     );
   }
 
@@ -1055,10 +1072,14 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const price = (amount) => saleGold(mineral.price, amount);
     const sell = h('button', { type: 'button', class: 'button button--system' });
     const pieces = piecesPicker(mineral.count, t('Ile sztuk'), (next) => set(next));
+    // Into the Skrzynia Konta, the pieces chosen (#376); the entry's own
+    // `kind` is gem or ore, so the chest's is named.
+    const toChest = chestPut({ kind: 'mineral', id: mineral.id, name: mineral.name }, () => count);
     function set(next) {
       count = Math.min(mineral.count, Math.max(1, next));
       pieces.show(count);
       sell.textContent = t('Sprzedaj za {gold} złota', { gold: formatNumber(price(count)) });
+      toChest?.show(count);
     }
     set(count);
     const act = (path, done) => async (event) =>
@@ -1115,6 +1136,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       jeweller && h('a', { class: 'button button--world', href: '#/profesje/jubilerstwo', onClick: closeSheet, text: t('Do Szlifierni') }),
       // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
       bagListing({ kind: 'mineral', key: mineral.id, name: mineral.name, count: mineral.count, scrap: mineral.price }, () => count),
+      toChest?.node,
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', onClick: discard, text: t('Wyrzuć') }), sell),
       // The przemiana of this gem into the next one (913 B), under selling.
       transmutePart(mineral, { onDone: closeSheet }),
@@ -1214,10 +1236,13 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const price = (amount) => saleGold(good.price, amount);
     const sell = h('button', { type: 'button', class: 'button button--system' });
     const pieces = piecesPicker(good.count, t('Ile sztuk'), (next) => set(next));
+    // Into the Skrzynia Konta, the pieces chosen (#376).
+    const toChest = chestPut({ kind: 'pantry', id: good.id, name: good.name }, () => count);
     function set(next) {
       count = Math.min(good.count, Math.max(1, next));
       pieces.show(count);
       sell.textContent = t('Sprzedaj za {gold} złota', { gold: formatNumber(price(count)) });
+      toChest?.show(count);
     }
     set(count);
     const act = (path, done) => async (event) =>
@@ -1274,6 +1299,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           : state.character.professions?.fishing && h('a', { class: 'button button--world', href: '#/profesje/rybolowstwo', onClick: closeSheet, text: t('Do Rybołówstwa') }),
       // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
       bagListing({ kind: 'pantry', key: good.id, name: good.name, count: good.count, scrap: good.price }, () => count),
+      toChest?.node,
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', onClick: discard, text: t('Wyrzuć') }), sell),
     );
   }
@@ -1398,11 +1424,14 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           }),
       });
     const pieces = piecesPicker(entry.count, t('Ile sztuk'), (next) => set(next));
+    // Into the Skrzynia Konta, the pieces chosen (#376).
+    const toChest = chestPut({ kind: STACKS[kind].goods, id: entry.id, name: entry.name }, () => count);
     function set(next) {
       count = Math.min(entry.count, Math.max(1, next));
       pieces.show(count);
       sell.textContent = t('Sprzedaj za {gold} złota', { gold: formatNumber(price(count)) });
       if (drink) drink.textContent = timed && count > 1 ? t('{verb} {count} szt.', { verb: entry.verb, count: formatNumber(count) }) : entry.verb;
+      toChest?.show(count);
     }
     set(count);
     const act = (path, done) => async (event) =>
@@ -1448,6 +1477,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
         pieces.node,
         // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
         bagListing({ kind: STACKS[kind].goods, key: entry.id, name: entry.name, count: entry.count, scrap: entry.price }, () => count),
+        toChest?.node,
         h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', onClick: discard, text: t('Wyrzuć') }), sell),
       ],
     );

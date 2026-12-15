@@ -2368,6 +2368,10 @@
     "0.7.74": {
       "title": "Version 0.7.74",
       "body": "- The Character tab is back to its old look: your characters' icons to switch between them at the top, Achievements under the portrait, and the Character bar at the bottom with Stats, Skills, Evolution and Core. The Community keeps its squares."
+    },
+    "0.7.75": {
+      "title": "Version 0.7.75",
+      "body": "- Herbs, potions, minerals, materials, parts and Pantry goods have a “Put in the Account Chest” button on their card in the bag, just like items. The slider picks how many to put in.\n- A part's card has a slider too, so you can list as many parts at the Marketplace as you like."
     }
   }
 }

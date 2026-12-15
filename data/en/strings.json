@@ -3069,6 +3069,7 @@
   "Ile sztuk włożyć": "How many to put in",
   "Ile sztuk wyjąć": "How many to take out",
   "Włóż {count} szt.": "Put in ×{count}",
+  "Włóż {count} szt. do Skrzyni Konta": "Put ×{count} in the Account Chest",
   "Wyjmij {count} szt.": "Take out ×{count}",
   "{name}: {count} szt. w Skrzyni Konta.": "{name}: ×{count} in the Account Chest.",
   "{name}: {count} szt. u postaci.": "{name}: ×{count} with the character.",

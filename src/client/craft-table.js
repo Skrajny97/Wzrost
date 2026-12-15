@@ -10,6 +10,7 @@ import { materialSprite } from './art.js';
 import { h, icon } from './dom.js';
 import { countOf, formatCountdown, formatDecimal, formatMinutes, formatNumber, saleGold, timeFormat } from './format.js';
 import { t } from './i18n.js';
+import { chestPut } from './chest-put.js';
 import { reorderable } from './reorder.js';
 import { playSound } from './sound.js';
 import { call, state, testModeOn } from './state.js';
@@ -105,6 +106,8 @@ export function materialSheet(material, start = 1) {
   let count = start;
   const price = (amount) => saleGold(material.price, amount);
   const pieces = piecesPicker(material.count, t('Ile sztuk'), (next) => set(next));
+  // Into the Skrzynia Konta, the pieces chosen (#376).
+  const toChest = chestPut({ kind: 'material', id: material.key, name: materialTitle(material) }, () => count);
   const makes = h('p', { class: 'sheet-text' });
   const sell = h('button', { type: 'button', class: 'button button--system' });
   const process = built
@@ -125,6 +128,7 @@ export function materialSheet(material, start = 1) {
     makes.textContent = t('Stół rozbiórki zrobi z tego: {part} ×{count}.', { part: material.part, count: formatNumber(count) });
     if (built) process.textContent = t('Przerób {count} szt.', { count: formatNumber(count) });
     sell.textContent = t('Sprzedaj za {gold} złota', { gold: formatNumber(price(count)) });
+    toChest?.show(count);
   }
   set(count);
   sell.addEventListener('click', async (event) => {
@@ -163,6 +167,7 @@ export function materialSheet(material, start = 1) {
     pieces.node,
     // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
     bagListing({ kind: 'material', key: material.key, name: materialTitle(material), count: material.count, scrap: material.price }, () => count),
+    toChest?.node,
     h('div', { class: 'sheet-actions' }, process, sell),
   );
 }
