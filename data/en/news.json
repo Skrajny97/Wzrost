@@ -2328,6 +2328,10 @@
     "0.7.64": {
       "title": "Version 0.7.64",
       "body": "- Combat has a new screen: the Combat tab opens squares with pictures of Exploration, Portals, Towers, World Boss and Cultivation. Tap a square to open that part.\n- Each part has its name at the top and a “Back” button to the squares. The bar of a running exploration at the top still leads straight to it, and on a computer the left menu keeps shortcuts to all five parts under Combat.\n- The square of a part your character has not opened yet has a padlock and the level it opens at. A gold dot by a name means a Boss Chest or a Cultivation report is waiting.\n- Until the Portals open (character level 3), the Combat tab leads straight to Exploration."
+    },
+    "0.7.65": {
+      "title": "Version 0.7.65",
+      "body": "- The Games Parlour has a new screen: squares with pictures of the Lottery, the Wheel of Fortune, Cards and the One-Armed Bandit at the top, with Szczęsny below them. Tap a square to open that game.\n- Cards have squares of their own: Play matches, Open packs and Build deck. Each of these pages has its name at the top and a “Back” button.\n- A gold dot by the Wheel of Fortune means a free spin is waiting, and by “Open packs” that packs are waiting to be opened.\n- The One-Armed Bandit will open in one of the next updates."
     }
   }
 }

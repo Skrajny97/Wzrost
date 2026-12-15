@@ -4217,5 +4217,10 @@
   "Średnia cena na Targowisku z {days} dni: brak sprzedaży.": "Average Marketplace price over {days} days: no sales.",
   "Mikstury ({count})": "Potions ({count})",
   "Nie masz jeszcze mikstur. Uwarzysz je w Alchemii.": "You have no potions yet. You will brew them in Alchemy.",
-  "Mikstury nie zajmują miejsca w plecaku.": "Potions take no room in the bag."
+  "Mikstury nie zajmują miejsca w plecaku.": "Potions take no room in the bag.",
+  "Loteria": "Lottery",
+  "Koło Fortuny": "Wheel of Fortune",
+  "Jednoręki bandyta": "One-Armed Bandit",
+  "Rozegraj partie": "Play matches",
+  "Otwórz pakiety": "Open packs"
 }

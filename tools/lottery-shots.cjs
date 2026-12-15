@@ -198,13 +198,14 @@ function polishLeft(names) {
   return [...left];
 }
 
-// The page scrolled so that the Salon's tabs stand under the top bar, and
+// The page scrolled so that the Loteria's heading (its own page on the
+// Salon's board, #354) stands under the top bar, and
 // further while `focus`, the part the state shows, reaches under what stays
 // at the bottom over the card (the phone's bottom bar, the chat's button) or
 // the window's bottom.
 function place(focus) {
   const card = document.querySelector('[data-guide="casino-lottery"]');
-  const tabs = document.querySelector('[data-guide="casino-tab-lottery"]').closest('[role="tablist"]');
+  const tabs = document.querySelector('#screen .page-heading') ?? card;
   let pane = document.scrollingElement;
   for (let up = card.parentElement; up && up !== document.body; up = up.parentElement) {
     const y = getComputedStyle(up).overflowY;
@@ -227,8 +228,8 @@ function place(focus) {
   const end = (focus && card.querySelector(focus)) || card;
   const over = end.getBoundingClientRect().bottom - (bottom - 12);
   if (over > 0) pane.scrollTop += over;
-  // Tabs cut by the top bar go out of sight, the card under the bar; where
-  // the page ends first, they show whole, if `focus` still clears the
+  // A heading cut by the top bar goes out of sight, the card under the bar; where
+  // the page ends first, it shows whole, if `focus` still clears the
   // bottom.
   const cut = tabs.getBoundingClientRect();
   if (cut.top < top && cut.bottom > top) {

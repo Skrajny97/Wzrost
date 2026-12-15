@@ -159,7 +159,8 @@ async function builderWith(best) {
   view = tabWith(best);
   const holder = document.createElement('div');
   document.body.append(holder);
-  const tab = cards.mountCards(holder);
+  // The deck and its builder are on the Karty's own „Ułóż talię” page (#354).
+  const tab = cards.mountCards(holder, { page: 'deck' });
   mounted.push({ holder, tab });
   await settled();
   await tap(holder, 'Ułóż talię 1');

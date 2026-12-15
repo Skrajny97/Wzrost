@@ -331,7 +331,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
           )
         : h('p', { class: 'region-warning', text: view.starter ? texts.noDeck : texts.noStarter }),
       h('p', { class: 'muted', text: texts.deckNote }),
-      h('a', { class: 'button button--world', href: '#/osada/casino/cards', text: view.starter ? t('Ułóż talię') : t('Weź talię od Szczęsnego') }),
+      h('a', { class: 'button button--world', href: view.starter ? '#/osada/casino/cards/deck' : '#/osada/casino/cards', text: view.starter ? t('Ułóż talię') : t('Weź talię od Szczęsnego') }),
     );
   }
 

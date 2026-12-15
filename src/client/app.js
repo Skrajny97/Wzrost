@@ -125,8 +125,15 @@ const ROUTES = [
     mount: mountProfessions,
   },
   // The Osada's board, or one of its places, the Karczma at one of its
-  // tabs (settlement.js).
-  { pattern: /^#\/osada(?:\/(?<place>[a-z0-9-]+)(?:\/(?<tab>[a-z]+))?)?$/, nav: 'main', tab: 'osada', part: ({ place }) => place, mount: mountSettlement },
+  // tabs, the Salon Gier at one of its games and the Karty at one of their
+  // pages (settlement.js, casino.js).
+  {
+    pattern: /^#\/osada(?:\/(?<place>[a-z0-9-]+)(?:\/(?<tab>[a-z]+)(?:\/(?<sub>[a-z]+))?)?)?$/,
+    nav: 'main',
+    tab: 'osada',
+    part: ({ place }) => place,
+    mount: mountSettlement,
+  },
   // The Labirynt's board over the whole page (labyrinth.js), from its
   // entrance in the Sala prób; a report opened from it comes back to it.
   { pattern: /^#\/labirynt$/, nav: 'main', tab: 'osada', part: () => 'trial-hall', music: 'labyrinth', mount: mountLabyrinthBoard },
@@ -597,18 +604,27 @@ function route() {
     location.replace(candidate.redirect);
     return;
   }
+  // A screen that keeps itself between two of its own addresses (the Salon
+  // Gier's pages, screens/settlement.js) follows the new one without being
+  // mounted anew: nothing to load in between, and its games keep what
+  // they had.
+  if (current?.route === candidate && current.screen.follow?.(match.groups ?? {})) {
+    closeSheet();
+    showWallet(false);
+    showQuests(false);
+    keepMainHash(candidate, hash);
+    resetCamera();
+    window.scrollTo(0, 0);
+    renderNav();
+    $('#screen .page-title')?.focus({ preventScroll: true });
+    narrate(location.hash || hash);
+    return;
+  }
   current?.screen.unmount?.();
   closeSheet();
   showWallet(false);
   showQuests(false);
-
-  if (candidate.nav === 'main') {
-    lastMainHash = hash;
-    if (candidate.tab) {
-      lastMainTab = candidate.tab;
-      lastTabHash = hash;
-    }
-  }
+  keepMainHash(candidate, hash);
   // Every screen gets its own element, so a late answer meant for the
   // previous screen can only draw into a detached one.
   const container = h('div', { class: 'screen-body' });
@@ -642,6 +658,16 @@ function route() {
   // at the address the screen has once drawn: one that opens on a tab of
   // its own puts it in the address (the Gildia's Wyprawa, 664).
   narrate(location.hash || hash);
+}
+
+// The main view's address, for "Powrót" and the menu's tab.
+function keepMainHash(candidate, hash) {
+  if (candidate.nav !== 'main') return;
+  lastMainHash = hash;
+  if (candidate.tab) {
+    lastMainTab = candidate.tab;
+    lastTabHash = hash;
+  }
 }
 
 function renderNav() {

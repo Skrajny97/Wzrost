@@ -331,8 +331,13 @@ test('every sprite on the list has its file at its size, and every class has its
     // The fights' boards of the places (790 B) and of the lands (802).
     boards: [...data('settlement').places.flatMap((place) => place.fightBoard ?? []), ...data('regions').flatMap((region) => region.fightBoard ?? [])],
     // The Walka's squares (combat-modes.js, 1778 A): the Eksploracja and
-    // the four parts that open with an unlock.
-    squares: ['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
+    // the four parts that open with an unlock; the Salon Gier's games and
+    // the Karty's pages (casino.js, cards.js, #354).
+    squares: [
+      ...['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
+      ...['lottery', 'wheel', 'cards', 'bandit'].map((id) => `casino-${id}`),
+      ...['play', 'packs', 'deck'].map((id) => `cards-${id}`),
+    ],
   };
   // The riders drawn in the large box (walk.rider.large in
   // data/animations.json: a cloak or a bow reaching out) are of its size.

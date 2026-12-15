@@ -125,7 +125,7 @@ const WAYS = {
   wanted: '#/osada/board/wanted',
   orders: '#/osada/board',
   arena: '#/osada/arena',
-  cards: '#/osada/casino/cards',
+  cards: '#/osada/casino/cards/play',
   'winter-explore': '#/walka',
   'winter-fish': '#/profesje/rybolowstwo',
   'winter-cook': '#/profesje/gotowanie',

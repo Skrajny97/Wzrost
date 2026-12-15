@@ -746,11 +746,25 @@ export const SPRITES = {
   // The square scenes of a screen's doors (the Walka's five parts,
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,
   // do tych kwadratów tła odpowiednie z PixelLab i pod nimi podpisy”,
-  // 15.12.2026), 126×126.
+  // 15.12.2026; the Salon Gier's games and the Karty's pages, casino.js,
+  // cards.js, #354), 126×126.
   squares: {
     width: 126,
     height: 126,
-    ids: ['combat-explore', 'combat-portals', 'combat-towers', 'combat-world-boss', 'combat-cultivation'],
+    ids: [
+      'combat-explore',
+      'combat-portals',
+      'combat-towers',
+      'combat-world-boss',
+      'combat-cultivation',
+      'casino-lottery',
+      'casino-wheel',
+      'casino-cards',
+      'casino-bandit',
+      'cards-play',
+      'cards-packs',
+      'cards-deck',
+    ],
   },
   // The fights' boards under the formation of a fight's playback (arena.js;
   // 790 B, the Arena's sand), 192×160, a place's fightBoard in

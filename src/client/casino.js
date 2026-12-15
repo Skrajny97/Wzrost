@@ -1,7 +1,14 @@
 // The Salon Gier in the Osada (src/server/casino.js; answers 523–526 and
-// 542 C), under Szczęsny's card on its screen, in two tabs (the author:
-// "Zadbaj o intuicyjne GUI jeśli chodzi o Salon Gier bo na screenach widzę
-// znowu dużo scrollowania, opisy chowaj jak zawsze pod 'Jak to działa?'"):
+// 542 C): its board under Szczęsny's card, the games as squares with their
+// scenes, as the Walka's parts (#354; the author, 15.12.2026: „Zaczniemy od
+// Salonu Gier którego trzeba zrobić na tej samej zasadzie co ekran Walki -
+// 3, czy z jednorękim bandytą 4 kwadratowe kafelki z tłami z PixelLab, po
+// kliknięciu których pojawiają się kolejne opcje typu w Kartach Rozegraj
+// partie, Otwórz pakiety, Ułóż talię. Ogólnie więcej klikania i otwierania
+// jakby nowych stron, a mniej scrollowania”), each game on a page of its own
+// (the author before: "Zadbaj o intuicyjne GUI jeśli chodzi o Salon Gier bo
+// na screenach widzę znowu dużo scrollowania, opisy chowaj jak zawsze pod
+// 'Jak to działa?'"):
 // the Loteria, with today's pot, the choice of the ticket ×1, ×10 or ×100
 // (1453 A) and the ticket of the day, and the last draw,
 // and the Koło Fortuny, with the stake, stepping through the day's stakes,
@@ -17,11 +24,11 @@
 // falls into the Loteria's drum (casino.show in the data).
 //
 // The Osada's place screen mounts the panel once and keeps it while it
-// redraws itself, as the Targowisko's, so a redraw never asks the server
-// again.
+// redraws itself and goes from page to page, as the Targowisko's, so
+// neither asks the server again.
 
 import { resourceArt, salonArt } from './art.js';
-import { h } from './dom.js';
+import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatShort } from './format.js';
 import { language, t } from './i18n.js';
 import { motionOn } from './motion.js';
@@ -31,6 +38,11 @@ import { call, serverNow, state } from './state.js';
 import { guildTag, howItWorks, systemPanel, toast, withButton } from './ui.js';
 import { itemEntry, stackButton } from './screens/market.js';
 import { mountCards } from './cards.js';
+import { squareDoors } from './square-doors.js';
+
+// The Salon's board and the Karty's, by their addresses.
+const BOARD = '#/osada/casino';
+const CARDS_BOARD = `${BOARD}/cards`;
 
 // One of the Salon's texts with its {…} filled in: numbers as the game
 // writes them, words as they are.
@@ -151,26 +163,27 @@ function ticketShow(show) {
 // pictures there.
 const showable = (show) => Boolean(show) && motionOn() && Boolean(salonArt(show.wheel.art));
 
-// `tab`: the tab the address names (#/osada/casino/cards), `onTab` follows
-// the tab chosen with the address, and `onLayout` tells the Osada's screen
-// that Talia Systemu's table took the whole tab or gave it back (cards.js),
-// so the Salon's resident card folds away while a match is on.
-export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLayout = () => {} } = {}) {
+// `at`: the page the address names, `tab` a game's (lottery, wheel, cards;
+// none for the board) and `sub` a page of the Karty's (play, packs, deck);
+// `open(event, hash)` opens a page a view deeper from a tapped square,
+// `push(hash)` without a tap, and `back(hash)` goes back to the page above
+// (screens/settlement.js, history.js).
+export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) => (location.hash = hash), back = (hash) => location.replace(hash) } = {}) {
   let casino = null;
   let failure = null;
   let gone = false;
   let timer = null;
-  // The tab open, kept while the panel redraws: the one the address names,
-  // at first the Loteria, or the Wheel once today's ticket is bought.
-  let tab = named;
-  // Talia Systemu's tab "Karty" (cards.js), where the game has it on:
-  // mounted once its tab opens and kept while the panel redraws.
+  // The page on the screen, as the address names it (go).
+  let tab = at.tab ?? null;
+  let sub = at.sub ?? null;
+  // Talia Systemu's Karty (cards.js), where the game has them on: mounted
+  // once their page opens and kept while the Salon goes from page to page.
   let cards = null;
   const cardsPanel = () => {
     if (!cards) {
       const element = h('div', { class: 'cards' });
-      cards = { element, ...mountCards(element, { onLayout }) };
-    } else cards.refresh();
+      cards = { element, ...mountCards(element, { page: sub ?? 'board', open, push }) };
+    } else cards.go(sub ?? 'board');
     return cards.element;
   };
   // The stake chosen, kept while the panel redraws; at first the server's
@@ -193,8 +206,6 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
     casino = answer.casino;
     if (!casino.wheel.stakes.includes(stake)) stake = casino.wheel.stake;
     if (!casino.lottery.multipliers.some((one) => one.multiplier === multiplier)) multiplier = casino.lottery.multipliers[0].multiplier;
-    if (tab === 'cards' && !casino.cards) tab = null;
-    tab ??= casino.lottery.mine ? 'wheel' : 'lottery';
   }
 
   async function load() {
@@ -235,35 +246,35 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
     render();
   }
 
-  // The tabs: the Loteria, the Koło Fortuny and, where the game has it,
-  // Talia Systemu's "Karty" (876 A).
-  function tabs() {
-    const names = { lottery: casino.lottery.name, wheel: casino.wheel.name, cards: t('Karty') };
-    return h(
+  // The board (#354): the Loteria, the Koło Fortuny with a dot while the
+  // day's free spin waits, Talia Systemu's Karty (876 A) where the game has
+  // them, and the Jednoręki bandyta, grey until it opens (#350).
+  function board() {
+    const { lottery, wheel, texts } = casino;
+    const doors = [
+      { id: 'lottery', art: 'casino-lottery', name: lottery.name, hash: `${BOARD}/lottery` },
+      { id: 'wheel', art: 'casino-wheel', name: wheel.name, hash: `${BOARD}/wheel`, dot: wheel.left > 0 && wheel.free ? texts.wheelFree : null },
+      casino.cards && { id: 'cards', art: 'casino-cards', name: t('Karty'), hash: CARDS_BOARD },
+      { id: 'bandit', art: 'casino-bandit', name: t('Jednoręki bandyta'), soon: true },
+    ].filter(Boolean);
+    return squareDoors(doors, { label: t('Salon Gier'), guide: 'casino-door', open });
+  }
+
+  // A page's heading: its name, where it lies, and „Powrót” to the page
+  // above. The board has the Osada's own, with Szczęsny's card under it
+  // (screens/settlement.js).
+  const heading = (title, where, up) =>
+    h(
       'div',
-      { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': t('Salon Gier') },
-      ['lottery', 'wheel', ...(casino.cards ? ['cards'] : [])].map((id) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'chat-tab',
-            role: 'tab',
-            'data-guide': `casino-tab-${id}`,
-            'aria-selected': String(tab === id),
-            onClick: () => {
-              if (tab === id) return;
-              tab = id;
-              onTab(id);
-              render();
-              // The table takes the tab, or gives it back (cards.js).
-              onLayout();
-            },
-          },
-          h('span', { class: 'chat-tab-name', text: names[id] }),
-        ),
-      ),
+      { class: 'page-heading page-heading--back' },
+      h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: title }), h('p', { class: 'page-subtitle', text: where })),
+      h('button', { type: 'button', class: 'button button--system back-button', onClick: () => back(up) }, icon('back', { size: 20 }), t('Powrót')),
     );
+  function pageHeading() {
+    if (tab === 'lottery') return heading(casino?.lottery.name ?? t('Loteria'), t('Salon Gier'), BOARD);
+    if (tab === 'wheel') return heading(casino?.wheel.name ?? t('Koło Fortuny'), t('Salon Gier'), BOARD);
+    const page = { play: t('Rozegraj partie'), packs: t('Otwórz pakiety'), deck: t('Ułóż talię') }[sub];
+    return page ? heading(page, t('Karty'), CARDS_BOARD) : heading(t('Karty'), t('Salon Gier'), BOARD);
   }
 
   // Who plays today (the author: "Dodaj do loterii możliwość dla gracza,
@@ -524,15 +535,29 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
 
   function render() {
     clearTimeout(timer);
-    if (failure) {
-      holder.replaceChildren(systemPanel(failure.message));
+    // The Karty where the game has them not: the board instead.
+    if (tab === 'cards' && casino && !casino.cards) {
+      location.replace(BOARD);
       return;
     }
-    if (!casino) {
-      holder.replaceChildren(h('p', { class: 'muted', text: t('Wczytywanie Salonu Gier…') }));
+    const top = tab ? pageHeading() : null;
+    if (failure && tab !== 'cards') {
+      holder.replaceChildren(h('div', { class: 'stack' }, top, systemPanel(failure.message)));
       return;
     }
-    holder.replaceChildren(h('div', { class: 'stack' }, tabs(), tab === 'cards' ? cardsPanel() : tab === 'lottery' ? lotteryCard() : wheelCard()));
+    // The Karty ask for their own (cards.js); the games wait for the Salon.
+    const body =
+      tab === 'cards'
+        ? cardsPanel()
+        : !casino
+          ? h('p', { class: 'muted', text: t('Wczytywanie Salonu Gier…') })
+          : tab === 'lottery'
+            ? lotteryCard()
+            : tab === 'wheel'
+              ? wheelCard()
+              : board();
+    holder.replaceChildren(h('div', { class: 'stack' }, top, body));
+    if (!casino) return;
     // At midnight the draw comes and the pools are new: the Salon is asked
     // again then.
     const next = Math.min(casino.lottery.endsAt, casino.wheel.endsAt);
@@ -542,11 +567,13 @@ export function mountCasino(holder, { tab: named = null, onTab = () => {}, onLay
   render();
   load();
   return {
-    refresh: () => {
-      if (!gone) render();
+    // The page the address names now (screens/settlement.js, follow).
+    go(next) {
+      if (gone) return;
+      tab = next.tab ?? null;
+      sub = next.sub ?? null;
+      render();
     },
-    // Whether Talia Systemu's match takes the whole tab now (cards.js).
-    compact: () => tab === 'cards' && Boolean(cards?.playing()),
     unmount() {
       gone = true;
       clearTimeout(timer);

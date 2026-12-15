@@ -14,7 +14,7 @@ import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatNumber, saleGold, tradePace } from '../format.js';
-import { leaveView, openView } from '../history.js';
+import { leaveView, openView, pushView } from '../history.js';
 import { t } from '../i18n.js';
 import { detailsFold, powerChange, simpleMode } from '../power.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
@@ -73,10 +73,12 @@ const TAVERN_TABS = ['mug', 'companions'];
 // The Sala prób's tabs where the character has the Labirynt Systemu: the
 // Labirynt first, opened by default, then the trials (#/osada/trial-hall/trials).
 const TRIAL_HALL_TABS = ['labyrinth', 'trials'];
-// The Salon Gier's tabs the address may name (#/osada/casino/cards): the
-// Loteria, the Koło Fortuny and Talia Systemu's "Karty" (cards.js); with
-// none named, casino.js chooses.
+// The Salon Gier's pages the address may name (#354): the Loteria, the
+// Koło Fortuny and Talia Systemu's Karty (cards.js), each opened from its
+// square on the Salon's board (casino.js), and the Karty's own pages
+// (#/osada/casino/cards/play). With none named, the board.
 const CASINO_TABS = ['lottery', 'wheel', 'cards'];
+const CARDS_PAGES = ['play', 'packs', 'deck'];
 // The Tablica zleceń's tabs (boardTabs), the first without a name in the
 // address.
 const BOARD_TABS = ['orders', 'wanted'];
@@ -142,9 +144,11 @@ export function mountSettlement(container, { params = {} } = {}) {
     } else market.refresh();
     return market.holder;
   };
-  // The Salon Gier's games (casino.js), kept so too. The tab chosen goes
-  // into the address, and while Talia Systemu's match is on (cards.js) the
-  // Salon's screen shows its table without Szczęsny's card above it.
+  // The Salon Gier (casino.js), kept so too: its board under Szczęsny's
+  // card, or the page of a game or of the Karty the address names (#354),
+  // each a view deeper, which it follows while the Salon is on the screen
+  // (follow, app.js).
+  let casinoAt = { tab: params.tab ?? null, sub: params.sub ?? null };
   let casino = null;
   const casinoPanel = () => {
     if (!casino) {
@@ -152,12 +156,13 @@ export function mountSettlement(container, { params = {} } = {}) {
       casino = {
         holder,
         ...mountCasino(holder, {
-          tab: CASINO_TABS.includes(params.tab) ? params.tab : null,
-          onTab: (id) => history.replaceState(history.state, '', `${SETTLEMENT}/casino/${id}`),
-          onLayout: () => !gone && data && render(),
+          at: casinoAt,
+          open: (event, hash) => openView(event, hash, HISTORY_KEY),
+          push: (hash) => pushView(hash, HISTORY_KEY),
+          back: (hash) => leaveView(hash, 1, HISTORY_KEY),
         }),
       };
-    } else casino.refresh();
+    } else casino.go(casinoAt);
     return casino.holder;
   };
   // The Labirynt Systemu in the Sala prób (labyrinth.js), kept so too; asked
@@ -2064,11 +2069,17 @@ export function mountSettlement(container, { params = {} } = {}) {
   // A place's screen: its resident and what they do, the Tablica's orders
   // and the brotherhoods; a place of a later part says so.
   function placeView(place) {
+    // A page of the Salon Gier's (#354): its own heading and what it holds
+    // (casino.js), Szczęsny's card staying on the Salon's board.
+    if (place.id === 'casino' && !place.soon && casinoAt.tab) {
+      fill(container, casinoPanel());
+      return;
+    }
     const resident = data.residents.find((one) => one.id === place.resident);
     const plays = playsCards(place, resident);
-    // While a card match is on, its table alone under the heading: Talia
-    // Systemu's in the Salon (casino.js), or the resident's at its place.
-    const compact = (place.id === 'casino' && casino?.compact()) || (plays && Boolean(residentCards?.playing()));
+    // While a card match is on, its table alone under the heading: the
+    // resident's at its place.
+    const compact = plays && Boolean(residentCards?.playing());
     fill(
       container,
       h(
@@ -2083,6 +2094,9 @@ export function mountSettlement(container, { params = {} } = {}) {
         h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(SETTLEMENT, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
       ),
       place.soon && systemPanel(t('{name} otworzy się w jednej z kolejnych aktualizacji gry.', { name: place.name })),
+      // The Salon Gier's board (#354): its games as squares first, in sight
+      // at once as on the Walka's board, Szczęsny's card under them.
+      place.id === 'casino' && !place.soon && casinoPanel(),
       // Andrzejki's fortune evening at the Zaklinaczka's, first on her
       // screen, while an evening is on (andrzejki.js; the author, 24.11.2026:
       // „To powinno pojawić się w zakładce Osada jak się wejdzie do
@@ -2098,8 +2112,6 @@ export function mountSettlement(container, { params = {} } = {}) {
       place.id === 'market' && !place.soon && !compact && marketPanel(),
       // The Stajnia's mounts (327 A), under Mirosław's card.
       place.id === 'stable' && !place.soon && !compact && data.stable && stableCard(data.stable, apply),
-      // The Salon Gier's Loteria and Koło Fortuny (523–526), under Szczęsny's.
-      place.id === 'casino' && !place.soon && casinoPanel(),
       // The Sala prób: the Labirynt Systemu, and the trial of the day (620 B)
       // with its report at once, each in its tab.
       place.id === 'trial-hall' && !place.soon && trialHallTabs(place),
@@ -2131,7 +2143,11 @@ export function mountSettlement(container, { params = {} } = {}) {
               : [];
     // A resident who plays cards there: its table by the address (904 B).
     const tabs = place && playsCards(place, data.residents.find((one) => one.id === place.resident)) ? [...placeTabs, RESIDENT_CARDS] : placeTabs;
-    if (place && params.tab && !tabs.includes(params.tab)) return location.replace(`${SETTLEMENT}/${place.id}`);
+    // The Salon's page as it follows the address (casinoAt); a page deeper
+    // only the Karty have.
+    const { tab, sub } = place?.id === 'casino' ? casinoAt : params;
+    if (place && tab && !tabs.includes(tab)) return location.replace(`${SETTLEMENT}/${place.id}`);
+    if (place && sub && !(place.id === 'casino' && tab === 'cards' && CARDS_PAGES.includes(sub))) return location.replace(`${SETTLEMENT}/${place.id}${tab ? `/${tab}` : ''}`);
     if (place) placeView(place);
     else boardView();
     // An empty slot fills when its time comes, and a wounded companion is
@@ -2146,6 +2162,14 @@ export function mountSettlement(container, { params = {} } = {}) {
   return {
     update: render,
     tick: (now) => slotClocks.forEach((clock) => showSlotClock(clock, now)),
+    // Another page of the Salon Gier's on its own screen (app.js): drawn at
+    // once, without the Osada mounted anew. Any other address mounts it anew.
+    follow(next) {
+      if (gone || placeId !== 'casino' || next.place !== 'casino' || !data || !casino) return false;
+      casinoAt = { tab: next.tab ?? null, sub: next.sub ?? null };
+      render();
+      return true;
+    },
     unmount() {
       gone = true;
       clearTimeout(timer);

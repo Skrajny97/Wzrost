@@ -534,6 +534,19 @@ a.combat-door:active .combat-door-scene {
   .combat-door {
     width: min(200px, calc((100% - 40px) / 3));
   }
+
+  /* Four squares (the Salon Gier's board, casino.js, #354): two over two,
+     larger. */
+  .combat-doors--four .combat-door {
+    width: min(200px, calc((100% - 20px) / 2));
+  }
+}
+
+/* Four in a row where the board is 640 px wide (a computer). */
+@container combat-doors (min-width: 640px) {
+  .combat-doors--four .combat-door {
+    width: min(180px, calc((100% - 60px) / 4));
+  }
 }
 
 /* The bag's three tabs: items, materials and parts. */
@@ -17362,6 +17375,18 @@ button.farm-plot {
 .cards-plaque-icon {
   flex: none;
   color: var(--gold);
+}
+
+/* „Rozegraj partie” (#354): the day's staked matches and the deck played
+   over Szczęsny's tiers. */
+.cards-play-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cards-play-head .cards-plaque {
+  margin-top: 0;
 }
 
 .cards-section-head {

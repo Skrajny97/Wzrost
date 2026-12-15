@@ -56,6 +56,7 @@ import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
 import { desktopLayout } from './layout-mode.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { squareDoors } from './square-doors.js';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
@@ -278,7 +279,19 @@ function keptDeckSort() {
   }
 }
 
-export function mountCards(holder, { onLayout = () => {}, resident = null } = {}) {
+// The Karty's board in the Salon Gier and its pages (#354): Szczęsny's
+// tiers and the matches, the packs, and the deck.
+const CARDS = '#/osada/casino/cards';
+const PLAY = `${CARDS}/play`;
+const PACKS = `${CARDS}/packs`;
+const DECK = `${CARDS}/deck`;
+
+// `page`: the Karty's page in the Salon (#354), the board or one of play,
+// packs and deck (go changes it); `open(event, hash)` opens one of them a
+// view deeper from a tapped link, `push(hash)` without a tap (casino.js). A
+// resident's table (`resident`) has no pages.
+export function mountCards(holder, { onLayout = () => {}, resident = null, page: firstPage = 'board', open = null, push = null } = {}) {
+  let page = firstPage;
   let view = null;
   let failure = null;
   let gone = false;
@@ -314,11 +327,27 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
   const fx = createCardsFx(holder);
   let deferred = false;
 
-  // A live match with another player (901 B, card-duel.js) takes the table
-  // while it runs; once its end is seen, Szczęsny's tab comes back. Only the
+  // A live match with another player (901 B, card-duel.js) takes the page
+  // „Rozegraj partie” while it runs, and the Karty's other pages show the
+  // way there; once its end is seen, Szczęsny's tiers come back. Only the
   // Salon's table has it: a resident's table in the Osada (904 B) never
   // shows a live match.
-  const duel = resident ? { on: () => false, unmount: () => {} } : mountDuel(holder, { cardFace, redrawRow, onLayout: () => onLayout(), onEnd: () => load() });
+  const duel = resident
+    ? { on: () => false, visit: () => {}, unmount: () => {} }
+    : mountDuel(holder, {
+        cardFace,
+        redrawRow,
+        atTable: () => page === 'play',
+        onLayout: () => {
+          onLayout();
+          if (!gone && view && page !== 'play') render();
+        },
+        onEnd: () => load(),
+      });
+  // A link to another page of the Karty's: a view deeper where the Salon
+  // gave the way (casino.js), as a plain link elsewhere.
+  const pageLink = (text, hash, className = 'button button--world') =>
+    h('a', { class: className, href: hash, text, ...(open && { onClick: (event) => open(event, hash) }) });
   // A live match begun or ended: the buttons that wait for it change.
   const unwatch = onLiveMatch(() => {
     if (!gone && view) render();
@@ -606,22 +635,26 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
 
   // --- Before a match ------------------------------------------------------
 
+  // The day's staked matches on a plaque.
+  const plaque = () =>
+    h(
+      'div',
+      { class: 'cards-plaque' },
+      icon('dice', { size: 18, className: 'cards-plaque-icon' }),
+      h('span', { text: t('Partie o stawkę dziś: {used} z {limit}', { used: view.staked.today, limit: view.staked.limit }) }),
+    );
+
   // Szczęsny's table on the Salon's picture: his words, the day's staked
-  // matches, and his starter deck while it waits.
+  // matches, and his starter deck while it waits. Taken on the Karty's
+  // board, it is shown dealt on the page of the deck (#354).
   function tableHead() {
     const art = placeArt('casino-hall');
     const card = h(
       'section',
       { class: `card cards-head place-card${art ? ' place-card--art' : ''}`, 'data-guide': 'cards-head' },
-      // Szczęsny's own card stands right above, with his bust.
+      // Szczęsny's own card stands on the Salon's board, with his bust.
       h('div', { class: 'cards-head-text' }, h('h2', { class: 'card-title cards-title', text: view.name }), h('p', { class: 'cards-intro', text: view.starter ? view.texts.intro : view.texts.starterOffer })),
-      view.starter &&
-        h(
-          'div',
-          { class: 'cards-plaque' },
-          icon('dice', { size: 18, className: 'cards-plaque-icon' }),
-          h('span', { text: t('Partie o stawkę dziś: {used} z {limit}', { used: view.staked.today, limit: view.staked.limit }) }),
-        ),
+      view.starter && plaque(),
       !view.starter &&
         h('button', {
           type: 'button',
@@ -634,6 +667,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
                 const answer = await call('POST', '/api/cards/starter');
                 playSound('chest');
                 apply(answer);
+                if (page === 'board' && push) push(DECK);
                 toast(view.texts.starterTaken);
                 if (fx.on()) await fxPlay((run) => fx.dealt(run, [...holder.querySelectorAll('.cards-deck .tcard')], { show: true }));
               }),
@@ -1021,22 +1055,31 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
     // table: the server starts no other one meanwhile, so "Zagraj o … zł"
     // and "Trening" wait too, with the way there (the code review: they
     // stayed on and only the server said no).
-    if (!own(match) && liveMatch()) {
+    if (!own(match) && (liveMatch() || duel.on())) {
       return h(
         'section',
         { class: 'card stack cards-elsewhere', role: 'status', 'data-guide': 'cards-elsewhere' },
         h('p', { text: t('Trwa Twoja partia na żywo. Dokończ ją, zanim zaczniesz następną.') }),
-        h('a', { class: 'button button--world', href: '#/osada/casino/cards', text: t('Wróć do partii') }),
+        pageLink(t('Wróć do partii'), PLAY),
+      );
+    }
+    // Szczęsny's match, on the Karty's pages other than its table's (#354).
+    if (own(match) && !resident && page !== 'play') {
+      return h(
+        'section',
+        { class: 'card stack cards-elsewhere', role: 'status', 'data-guide': 'cards-elsewhere' },
+        h('p', { text: t('Trwa Twoja partia ze Szczęsnym. Dokończ ją, zanim zaczniesz następną.') }),
+        pageLink(t('Wróć do partii'), PLAY),
       );
     }
     if (!match || own(match)) return null;
     const table = match.resident ? tableOf(match.resident) : null;
-    const href = !match.resident ? '#/osada/casino/cards' : table?.place ? `#/osada/${table.place}/cards` : null;
+    const href = !match.resident ? PLAY : table?.place ? `#/osada/${table.place}/cards` : null;
     return h(
       'section',
       { class: 'card stack cards-elsewhere', role: 'status', 'data-guide': 'cards-elsewhere' },
       h('p', { text: table ? t('Trwa Twoja partia {with}. Dokończ ją, zanim zaczniesz następną.', { with: table.with }) : t('Trwa Twoja partia ze Szczęsnym. Dokończ ją, zanim zaczniesz następną.') }),
-      href && h('a', { class: 'button button--world', href, text: t('Wróć do partii') }),
+      href && (href === PLAY ? pageLink(t('Wróć do partii'), PLAY) : h('a', { class: 'button button--world', href, text: t('Wróć do partii') })),
     );
   }
 
@@ -1135,7 +1178,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
               }),
               h('button', { type: 'button', class: 'button button--system', text: t('Trening'), disabled: busy, onClick: start(false) }),
             )
-          : h('a', { class: 'button button--world', href: '#/osada/casino/cards', text: t('Talia Systemu w Salonie Gier') }),
+          : h('a', { class: 'button button--world', href: view.starter ? DECK : CARDS, text: t('Talia Systemu w Salonie Gier') }),
         // „Szybka partia” (1490 A): the game plays it at once.
         ready &&
           h(
@@ -1847,9 +1890,43 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
 
   // --- The tab -------------------------------------------------------------
 
+  // The Karty's three pages as squares (#354), „Otwórz pakiety” with a dot
+  // while a pack found waits to be opened.
+  function cardsDoors() {
+    const found = view.pack?.found > 0 && !view.pack.empty ? filled(view.texts.pack.found, { count: formatNumber(view.pack.found) }) : null;
+    const doors = [
+      { id: 'play', art: 'cards-play', name: t('Rozegraj partie'), hash: PLAY },
+      { id: 'packs', art: 'cards-packs', name: t('Otwórz pakiety'), hash: PACKS, dot: found },
+      { id: 'deck', art: 'cards-deck', name: t('Ułóż talię'), hash: DECK },
+    ];
+    return squareDoors(doors, { label: t('Karty'), guide: 'cards-door', open: open ?? (() => {}) });
+  }
+
+  // The page of a Karty's part (#354): the board, Szczęsny's tiers with the
+  // deck played (938) over them, the packs, or the deck with the hero's
+  // card. Before Szczęsny's starter deck, every page offers it.
+  function pageBody() {
+    if (!view.starter) return [elsewhere(), tableHead(), page === 'board' && h('section', { class: 'card' }, howItWorks(null, view.texts.rules))];
+    if (page === 'play') {
+      if (own(view.match)) return [endCard(), matchCard()];
+      return [
+        endCard(),
+        elsewhere(),
+        h('div', { class: 'cards-play-head' }, plaque(), deckSlotsRow(view.decks, { onPlay: apply, label: t('Twoja talia') })),
+        tiersCard(),
+      ];
+    }
+    if (page === 'packs') return [elsewhere(), packCard()];
+    if (page === 'deck') return building ? [builder()] : [elsewhere(), deckCard(), heroCard(view.hero)];
+    // The Karty's board: its three squares first, in sight at once on a
+    // phone, Szczęsny's table under them.
+    return [elsewhere(), cardsDoors(), tableHead(), h('section', { class: 'card' }, howItWorks(null, view.texts.rules))];
+  }
+
   function render() {
-    // The live match draws the tab itself (card-duel.js).
-    if (duel.on()) return;
+    // The live match draws its table itself (card-duel.js), on the page
+    // „Rozegraj partie” (#354).
+    if (duel.on() && page === 'play') return;
     // While the table's motion plays, the redraw waits for its end.
     if (fx.holding()) {
       deferred = true;
@@ -1865,20 +1942,8 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
       return;
     }
     let body;
-    if (building) body = [builder()];
-    else if (own(view.match)) body = [endCard(), matchCard()];
-    else if (resident) body = [endCard(), residentSection()];
-    else
-      body = [
-        endCard(),
-        elsewhere(),
-        tableHead(),
-        deckCard(),
-        view.starter && heroCard(view.hero),
-        view.starter && packCard(),
-        tiersCard(),
-        h('section', { class: 'card' }, howItWorks(null, view.texts.rules)),
-      ];
+    if (resident) body = own(view.match) ? [endCard(), matchCard()] : [endCard(), residentSection()];
+    else body = pageBody();
     fx.cancelFlights();
     holder.replaceChildren(h('div', { class: `stack cards-tab${fx.on() ? ' cfx-on' : ''}` }, body));
     // The table takes the whole tab while a match is on: the Salon's
@@ -1897,6 +1962,20 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
   return {
     refresh: () => {
       if (!gone) render();
+    },
+    // Another page of the Karty's (#354; casino.js): what a page held stays
+    // with it, the deck being laid, a pack's cards and a match's end; on the
+    // page of the matches, the live match's table (card-duel.js).
+    go(next) {
+      if (gone) return;
+      if (next !== page) {
+        if (page === 'deck') building = false;
+        if (page === 'packs') opened = null;
+        if (page === 'play') ended = null;
+        page = next;
+      }
+      render();
+      if (page === 'play') duel.visit();
     },
     playing,
     unmount() {
@@ -1946,7 +2025,7 @@ export function droppedCardsSection(cards) {
             ),
       ),
     ),
-    h('a', { class: 'button button--world', href: '#/osada/casino/cards', text: t('Talia Systemu w Salonie Gier') }),
+    h('a', { class: 'button button--world', href: cards.some((card) => card.pack) ? PACKS : CARDS, text: t('Talia Systemu w Salonie Gier') }),
   );
   // With the animations on, the cards turn face up once in sight.
   fxDroppedCards(section);
