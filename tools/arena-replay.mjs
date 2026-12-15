@@ -55,7 +55,15 @@
 // workflow's run 49152002574 measured ×1.05, ×1.1 and ×1.15): the game
 // beside the Kleryk as in 0.7.49, in the pairs of the duels since 0.7.32
 // (rivals of a similar level, 1706 A) and against the pool the game draws
-// the rivals from now.
+// the rivals from now, until 15.12.2026.
+// Since 15.12.2026 (#339; question 1769, the Cień's skills ×1.1 on the
+// whole class, was rejected, the author: „Sprawdź problem z podziałem na
+// poszczególne formy danych klas, bo na różnych stopniach ewolucji te
+// wyniki mogą się różnić”): the game beside the own skills of single forms
+// changed, a ladder of factors: the Cień's forms that are weak in every
+// measure (the Cień without an evolution, Skrytobójca, Nocny Tancerz,
+// Licz) up and the Łucznik's first forms (Łowca, Snajper, Strzelec Burzy),
+// strong in every measure, down, the Cień's forms told apart too.
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -103,26 +111,38 @@ const classOrder = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
 const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${className[classId] ?? classId})` : `${className[classId] ?? classId}, bez ewolucji`);
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
-// The variants: each a change of a copy of the game's data. The Kleryk's
-// skills, its class's (the paths, before an evolution) and its forms' own:
-// the numbers of their blows and spells, as a form's multiplier grows them
-// (poweredParams in src/engine/combatant.js), the choir's bonus to its
-// side's damage, and those of their healing, times the factor.
-const CLERIC_KEYS = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'chorus', 'heal', 'hot', 'partyHeal'];
-const clericSkillsTimes = (factor) => (data) => {
-  const own = new Set(data.evolutions.evolutions.filter((form) => form.classId === 'cleric').flatMap((form) => form.skills));
-  const skills = [...data.skills.filter((skill) => skill.classId === 'cleric'), ...data.evolutions.skills.filter((skill) => own.has(skill.id))];
-  for (const skill of skills) {
-    for (const key of CLERIC_KEYS) {
-      const value = skill.params?.[key];
-      if (Array.isArray(value)) skill.params[key] = value.map((one) => one * factor);
-      else if (typeof value === 'number') skill.params[key] = value * factor;
-    }
+// The variants: each a change of a copy of the game's data. The own skills
+// of single forms (data/evolutions.json), or with `<classId>:base` the
+// class's paths' skills (data/skills.json), which only a character without
+// an evolution has: the numbers of their blows and spells as a form's
+// multiplier grows them (poweredParams in src/engine/combatant.js, a pack's
+// summons too), a counter's blow (Taniec cieni, Taniec ostrzy), the choir's
+// bonus to its side's damage and those of their healing, times the form's
+// factor.
+const SKILL_KEYS = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'counter', 'chorus', 'heal', 'hot', 'partyHeal'];
+const scaled = (params, factor) => {
+  for (const key of SKILL_KEYS) {
+    const value = params[key];
+    if (Array.isArray(value)) params[key] = value.map((one) => one * factor);
+    else if (typeof value === 'number') params[key] = value * factor;
   }
+  if (Array.isArray(params.pack)) for (const one of params.pack) scaled(one, factor);
 };
+const ownSkills = (data, formId) => {
+  if (formId.endsWith(':base')) return data.skills.filter((skill) => skill.classId === formId.slice(0, -':base'.length));
+  const own = new Set(data.evolutions.evolutions.find((form) => form.id === formId)?.skills ?? []);
+  return data.evolutions.skills.filter((skill) => own.has(skill.id));
+};
+const formsTimes = (forms, factor) => (data) => {
+  for (const formId of forms) for (const skill of ownSkills(data, formId)) if (skill.params) scaled(skill.params, factor);
+};
+const SHADOW_WEAK = ['shadow:base', 'assassin', 'night-dancer', 'lich'];
+const ARCHER_FIRST = ['hunter', 'sniper', 'storm-archer'];
+const factorText = (factor) => `×${String(factor).replace('.', ',')}`;
 const VARIANTS = [
   ['gra teraz', () => {}],
-  ['jak w 0.7.49 (umiejętności Kleryka ÷1,1)', clericSkillsTimes(1 / 1.1)],
+  ...[1.1, 1.2, 1.3, 1.4].map((factor) => [`Cień bez ewolucji, Skrytobójca, Nocny Tancerz i Licz ${factorText(factor)}`, formsTimes(SHADOW_WEAK, factor)]),
+  ...[0.95, 0.9, 0.85].map((factor) => [`Łowca, Snajper i Strzelec Burzy ${factorText(factor)}`, formsTimes(ARCHER_FIRST, factor)]),
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
@@ -339,6 +359,8 @@ for (const variant of VARIANTS) {
     console.log(`  Kleryk przeciw: ${classOrder.map((id) => `${className[id]} ${share(`cleric>${id}`)}`).join(', ')}`);
     const clericForms = [...tally].filter(([key, one]) => key.startsWith('cleric|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
     console.log(`  formy Kleryka: ${clericForms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
+    const shadowForms = [...tally].filter(([key, one]) => key.startsWith('shadow|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
+    console.log(`  formy Cienia: ${shadowForms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
     const bands = (id) =>
       BANDS.map((_, band) => [band, tally.get(`${id}@${band}`)])
         .filter(([, one]) => one?.n)
