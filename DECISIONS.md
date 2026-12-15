@@ -3386,6 +3386,62 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Cień: Skrytobójca, Licz i Cień bez ewolucji mocniejsi (#348, 1770 C, 15.12.2026, od 0.7.60)
+
+Autor wybrał na stronie ocen wariant C pytania 1770 (15.12.2026). Pytanie powstało po uwadze autora do 1769 B: „Sprawdź problem z podziałem na poszczególne formy danych klas, bo na różnych stopniach ewolucji te wyniki mogą się różnić.”
+
+1. **Co rośnie.** Wszystkie liczby siły umiejętności (`power`, `single`, `dotPower`, `chainPower`, `charge`, `counter`, `chorus`, `heal`, `hot`, `partyHeal`), na każdym poziomie umiejętności, zaokrąglone do 4 cyfr znaczących:
+   - Cień bez ewolucji ×1,1 (`data/skills.json`): Cios w plecy (`power` 1,43–1,98 zamiast 1,3–1,8), Zatrute ostrze (`dotPower` 0,165–0,275 zamiast 0,15–0,25) i Taniec cieni (`counter` 0,88–1,32 zamiast 0,8–1,2);
+   - Skrytobójca ×1,2 (`data/evolutions.json`): Egzekucja (`power` 1,801–2,856 zamiast 1,501–2,38). Znak śmierci nie ma liczb siły, więc się nie zmienia;
+   - Licz ×1,1: Armia umarłych (`power` 2,203–3,183 zamiast 2,003–2,894, `dotPower` 0,3628–0,4987 zamiast 0,3298–0,4534) i Dotyk śmierci (`power` 1,269–1,814 zamiast 1,154–1,649, `dotPower` 0,2267–0,3174 zamiast 0,2061–0,2885).
+2. **Ewolucja nigdy nie osłabia umiejętności** (sekcja „Ewolucja nigdy nie osłabia umiejętności”). Na stronie ocen obiecałem: „Tej zasady dopilnuję przy wdrożeniu także dla trucizn i kontr, które wyrastają ze zmienionych umiejętności”. Dlatego rosną też liczby umiejętności, które wyrastają ze zmienionych i które przed zmianą miały mniej siły niż korzeń albo po zmianie spadłyby poniżej niego (zaokrąglone w górę):
+   - Czarny jad Truciciela (z Zatrutego ostrza): `dotPower` ×1,1 (0,1892–0,3029);
+   - Taniec ostrzy Nocnego Tancerza (z Tańca cieni): `counter` ×1,1 (0,8639–1,296);
+   - Legion Nawii (z Armii umarłych): `dotPower` ×1,1 (0,2842–0,5398);
+   - Wieczny legion (z Legionu Nawii): `dotPower` ×1,025 (0,2786–0,6095), tyle, żeby nie spadł poniżej Legionu Nawii.
+   Siła umiejętności wobec korzenia, obie na najwyższym poziomie korzenia, przed → po:
+   - Egzekucja wobec Ciosu w plecy 1,045 → 1,140, a Ścięcie wobec Egzekucji 1,280 → 1,067;
+   - Armia umarłych wobec Wskrzeszenia: `power` 1,005 → 1,105, `dotPower` 1,193 → 1,312;
+   - Legion Nawii wobec Armii umarłych: `power` 1,785 → 1,623, `dotPower` 0,950 → 0,950;
+   - Wieczny legion wobec Legionu Nawii: `dotPower` 1,077 → 1,004;
+   - Czarny jad 0,866 → 0,867, Taniec ostrzy 0,796 → 0,796.
+   Żaden stosunek nie spadł poniżej 1, a te, które już były poniżej 1, nie spadły niżej.
+3. **Arena** (spis prawdziwych pojedynków od 0.7.32, odsetek wygranych przed → po, liczby ze strony ocen):
+   - powtórka tych samych par: Skrytobójca 28,3% → 38,8%, Licz 43,3% → 44,6%, Cień bez ewolucji 42,5% → 45,1%, cała klasa Cień 44,9% → 45,7%. Inne klasy prawie bez zmian: Wojownik 46,6% → 46,5%, Łucznik 54,5% → 54,3%, Mag 48,5% → 48,3%, Kleryk 58,0% → 57,8%;
+   - każda postać ze swoją pulą 12 rywali: Skrytobójca 43,7% → 49,8%, Licz 44,5% → 46,6%, Cień bez ewolucji 37,1% → 38,0%;
+   - te same postacie w każdej formie swojego stopnia: Skrytobójca 37,3% → 42,8%, Licz 37,7% → 40,3%.
+   Spis liczył same zmiany z punktu 1. Wyrównania z punktu 2 doszły przy wdrożeniu.
+4. **Wieże** (Wieża Solo, realistyczny gracz, mediana najwyższego piętra z zestawów ekwipunku, przed → po):
+   - 40. poziom: Cień 5 → 5;
+   - 70. poziom: Skrytobójca 29 → 29, Truciciel 28 → 28, Nocny Tancerz 28 → 28;
+   - 230. poziom: Bogobójca 198 → 198, Licz 200 → 201, Władca Cieni 199 → 199;
+   - 350. poziom: Żniwiarz Dusz 325,5 → 325,5, Król Nawii 284,5 → 284,5, Książę Ciemności 296 → 296;
+   - 450. poziom: Pan Dusz 399 → 399, Cesarz Nawii 376 → 379, Król Ciemności 379 → 379.
+5. **Postrach Krainy i Bestia Gildii.** Ich Życie liczy się z obrażeń typowych postaci, więc obie tabele przeliczono tymi samymi walkami i ziarnami co przed zmianą, jak przy Kleryku w 0.7.50:
+   - Postrach Krainy (`world-bosses.json` `damage`): realistyczny Cień na głównej ścieżce (Skrytobójcy) zadaje mu 0,0–4,3% więcej, a wszystkie klasy razem do 0,81% więcej. Zmieniło się 47 z 60 punktów tabeli, np. 88. poziom 52 492 → 52 920.
+   - Bestia Gildii, strażnicy Wyprawy Gildii i strażnicy Podboju (`guilds.json` `beast.damage`, typowe postacie bez ewolucji): typowy Cień bije ją od 0% więcej na 5. poziomie do 7,9% więcej na 150., więc 17 z 18 punktów urosło o 0,24–1,72%.
+   - Bossowie, Bestia i strażnicy padają w tym samym tempie co dotąd.
+6. **Wyprawy, Wieże i Labirynt.** Umiejętności działają wszędzie, więc te formy są mocniejsze także tam. Stwory i piętra Wież zostają bez zmian.
+7. **Co dalej.** Na stronie ocen obiecałem: „po dniu gry sprawdzę pojedynki jeszcze raz”. `tools/arena-census.mjs` dostaje okres od wdrożenia 0.7.60.
+
+## „Przerób wszystko” pyta o potwierdzenie (#352, 15.12.2026, od 0.7.60)
+
+Autor: „W stole rozbiórki "Przerób wszystko" musi mieć okienko potwierdzające po kliknięciu tego przycisku, że na pewno chce się wszystko przerobić” (15.12.2026).
+
+1. Po naciśnięciu „Przerób wszystko” przy Stole rozbiórki otwiera się okno „Przerobić wszystko?” z materiałami, które stół weźmie, każdy z liczbą sztuk: „Stół rozbiórki przerobi wszystkie te materiały: …”. Stół zaczyna dopiero po „Przerób wszystko” w oknie, a „Anuluj” niczego nie zmienia.
+2. **Brakujący szczegół.** Każdy stos to osobne zlecenie stołu. Gdy materiałów jest więcej niż wolnych miejsc w kolejce, okno dodaje: „Każdy materiał to osobne zlecenie stołu, a wolne miejsca w kolejce: {room}. Pozostałe materiały poczekają.” Reszta czeka jak dotąd.
+3. **Po angielsku:** „Process all?”, „The Disassembly Table will process all these materials: {list}.” i „Each material is a separate table order, and the queue has {room} free places. The other materials will wait.”
+4. **Jak to działa w kodzie.** `processAll` w `src/client/craft-table.js` pyta oknem `confirmAction` z `src/client/ui.js`. Serwer się nie zmienia (`craft({ all: true })`).
+
+## Duch budowniczego płaci za nadwyżki dwa razy więcej (#353, 15.12.2026, od 0.7.60)
+
+Autor: „Duch budowniczego z Kamienia węgielnego niech drożej skupuje nadwyżki surowców, 2 razy drożej niż aktualnie” (15.12.2026).
+
+1. **Ceny za 100 sztuk** (`spirit.gold` w `data/camp.json`): drewno 12 zł zamiast 6, kamień 18 zł zamiast 9, ruda żelaza 24 zł zamiast 12. Złoto za mniej niż 100 sztuk dalej zaokrągla się w dół, więc najmniej da się sprzedać 9 sztuk drewna, 6 kamienia albo 5 rudy (za 1 zł).
+2. **Nadal dodatek, a nie główne źródło złota.** Obóz na 100. poziomie przez dzień (produkcja całą dobę i to, co przynosi 8 godzin wypraw realistycznego gracza): sprzedaż wszystkiego daje 11,5% złota z tych wypraw zamiast 5,7%, a gdy Stół rozbiórki najpierw zamieni wszystko w rudę, 14,8% zamiast 7,4%. Przy wyprawach przez całą dobę 9,0% zamiast 4,5%.
+3. **Bez kupowania tanio i sprzedawania drogo.** Sztuka u ducha kosztuje 0,12–0,24 zł, dalej dużo mniej, niż najtaniej sprzedaje ją duch ognia (5 zł) i niż płacą za nią zlecenia Osady (za sztukę drewna około 1,07 zł).
+4. **Test:** `test/builder-spirit.test.js` ma nowe ceny i nowe granice udziału: sprzedaż 10–20% złota z wypraw, sprzedaż jako ruda najwyżej 20%, a przy wyprawach przez całą dobę co najmniej 8%.
+
 ## „Włóż karty spoza talii” w Skrzyni Konta (#346, 15.12.2026, od 0.7.59)
 
 Pomysł gracza z Discorda, który przekazał autor: „Powinna być opcja "włóż wszystkie karty które nie są w talii"”. Autor: „W skrzyni konta taka opcja potrzebna” (15.12.2026).

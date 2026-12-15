@@ -58,11 +58,13 @@ describe('the Duch budowniczego in the engine', () => {
       }
       assert.equal(spiritGold(id, spirit.lot * 7, content), spirit.gold[id] * 7);
     }
-    // 6, 9 and 12 gold a hundred: 250 wood bring 15 gold, 33 of them 1.98,
-    // so 1; a coin takes 17 wood, 12 stone or 9 ore.
-    assert.deepEqual([spirit.lot, spirit.gold], [100, { wood: 6, stone: 9, 'iron-ore': 12 }]);
-    assert.deepEqual([spiritGold('wood', 250, content), spiritGold('wood', 33, content), spiritGold('iron-ore', 1000, content)], [15, 1, 120]);
-    assert.deepEqual(RESOURCES.map((id) => spiritLeast(id, content)), [17, 12, 9]);
+    // 12, 18 and 24 gold a hundred, twice the first prices since 0.7.60 (the
+    // author, 15.12.2026: „niech drożej skupuje nadwyżki surowców, 2 razy
+    // drożej niż aktualnie”): 250 wood bring 30 gold, 33 of them 3.96, so 3;
+    // a coin takes 9 wood, 6 stone or 5 ore.
+    assert.deepEqual([spirit.lot, spirit.gold], [100, { wood: 12, stone: 18, 'iron-ore': 24 }]);
+    assert.deepEqual([spiritGold('wood', 250, content), spiritGold('wood', 33, content), spiritGold('iron-ore', 1000, content)], [30, 3, 240]);
+    assert.deepEqual(RESOURCES.map((id) => spiritLeast(id, content)), [9, 6, 5]);
   });
 
   test('a sale takes a known resource, whole pieces it has, and at least those worth a coin', () => {
@@ -119,9 +121,11 @@ describe('the Duch budowniczego in the engine', () => {
   // Kopalnia at level 10, everything the camp gathers (its production all
   // day, and the finds and gathering of 8 hours of 4-hour explorations of
   // the realistic player of tools/difficulty-sim.mjs) sold at his prices adds
-  // 5–10% to the gold of the explorations, and not above 10% even when the
-  // Stół rozbiórki at its top level first turns it all into ore, one for one.
-  test('selling all a level-100 camp gathers in a day adds 5–10% to the gold of its explorations', () => {
+  // 10–20% to the gold of the explorations, and not above 20% even when the
+  // Stół rozbiórki at its top level first turns it all into ore, one for one:
+  // twice the 5–10% of before since his prices doubled (0.7.60, the author:
+  // „niech drożej skupuje nadwyżki surowców, 2 razy drożej niż aktualnie”).
+  test('selling all a level-100 camp gathers in a day adds 10–20% to the gold of its explorations', () => {
     const level = 100;
     const minutes = 240;
     const area = newestArea(level, content);
@@ -149,11 +153,11 @@ describe('the Duch budowniczego in the engine', () => {
     const dayGold = (gold / hours) * day.explored;
     const sold = RESOURCES.reduce((sum, id) => sum + pieces[id] * pricePerPiece(id), 0);
     const asOre = RESOURCES.reduce((sum, id) => sum + pieces[id], 0) * pricePerPiece('iron-ore');
-    assert.ok(sold / dayGold >= 0.05 && sold / dayGold <= 0.1, `${((sold / dayGold) * 100).toFixed(1)}%`);
-    assert.ok(asOre / dayGold <= 0.1, `${((asOre / dayGold) * 100).toFixed(1)}% as ore`);
+    assert.ok(sold / dayGold >= 0.1 && sold / dayGold <= 0.2, `${((sold / dayGold) * 100).toFixed(1)}%`);
+    assert.ok(asOre / dayGold <= 0.2, `${((asOre / dayGold) * 100).toFixed(1)}% as ore`);
     // Exploring all day, with no hours of production left over, it is still worth a look.
     const allDay = RESOURCES.reduce((sum, id) => sum + (gathered[id] / hours + produced[id]) * pricePerPiece(id), 0) / (gold / hours);
-    assert.ok(allDay >= 0.04, `${(allDay * 100).toFixed(1)}% exploring all day`);
+    assert.ok(allDay >= 0.08, `${(allDay * 100).toFixed(1)}% exploring all day`);
   });
 });
 
@@ -207,7 +211,7 @@ describe('the Duch budowniczego in the game', () => {
     assert.equal(answer.data.character.gold, 100 + paid);
     assert.deepEqual(answer.data.character.resources, { wood: 750, stone: 40, 'iron-ore': 9 });
     assert.equal(good(answer.data.character, 'wood').have, 750);
-    // 33 pieces of wood are worth less than 2 gold: 1.
+    // 33 pieces of wood are worth less than 4 gold: 3.
     const small = await sell('wood', 33);
     assert.deepEqual(small.data.sold, { resource: 'wood', amount: 33, gold: spiritGold('wood', 33, content) });
     assert.equal(small.data.character.gold, 100 + paid + spiritGold('wood', 33, content));

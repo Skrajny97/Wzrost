@@ -303,7 +303,7 @@ function materialsTab(crafting, built, full) {
             class: 'button button--system',
             disabled: full || !crafting.materials.some(takes),
             text: t('Przerób wszystko'),
-            onClick: (event) => withButton(event.currentTarget, () => craft({ all: true })),
+            onClick: (event) => processAll(event.currentTarget, crafting.materials.filter(takes), room),
           }),
       ),
     !built && h('p', { class: 'system-hint', text: t('Zbuduj stół, żeby przerabiać materiały i rozbierać przedmioty.') }),
@@ -343,6 +343,26 @@ function goingBack(orders, confirm) {
     patterns.length > 0 && filled(patterns.length === 1 ? confirm.pattern : confirm.patterns, { patterns: patterns.join(', ') }),
     orders.some((order) => order.counted) && (state.character.guildTag ? confirm.countedGuild : confirm.counted),
   ];
+}
+
+// "Przerób wszystko" after a question naming the materials it takes (the
+// author, 15.12.2026: „"Przerób wszystko" musi mieć okienko potwierdzające
+// po kliknięciu tego przycisku, że na pewno chce się wszystko przerobić”).
+// Each stack is an order of its own, so with less room in the queue than
+// stacks the rest stay as they are (orderMaterials).
+async function processAll(button, taken, room) {
+  const sure = await confirmAction({
+    title: t('Przerobić wszystko?'),
+    text: [
+      t('Stół rozbiórki przerobi wszystkie te materiały: {list}.', { list: taken.map((material) => `${material.name} ×${formatNumber(material.count)}`).join(', ') }),
+      taken.length > room && t('Każdy materiał to osobne zlecenie stołu, a wolne miejsca w kolejce: {room}. Pozostałe materiały poczekają.', { room: formatNumber(room) }),
+    ]
+      .filter(Boolean)
+      .join(' '),
+    confirmLabel: t('Przerób wszystko'),
+  });
+  if (!sure) return;
+  await withButton(button, () => craft({ all: true }));
 }
 
 // "Usuń z kolejki" (the author: „nie wiem czy jest sens karania za takie

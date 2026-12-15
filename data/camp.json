@@ -27,7 +27,7 @@
       "name": "Duch budowniczego",
       "line": "Nadmiar drewna, kamienia i rudy kupię za złoto.",
       "lot": 100,
-      "gold": { "wood": 6, "stone": 9, "iron-ore": 12 },
+      "gold": { "wood": 12, "stone": 18, "iron-ore": 24 },
       "texts": {
         "price": "{gold} zł za {lot} szt.",
         "need": "Na rozbudowę Obozu potrzeba jeszcze {count} szt.",
