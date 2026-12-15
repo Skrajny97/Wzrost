@@ -4,11 +4,11 @@
 // the outside look chosen in 1408 A) a board: the tower with its floors on
 // it, the Wieża Solo and the Wieża Przymierzy over the same floors, each
 // with its own climb, in place of the cards of before (tower-board.js).
-// Under the Walka's heading and the switch of its parts, as on its other
-// screens; below level 50, why the towers are shut. The words are shown in
+// Under its name with "Powrót" to the Walka's squares (combat-modes.js), as
+// on its other screens; below level 50, why the towers are shut. The words are shown in
 // the page's language (t(), i18n.js).
 
-import { combatModes } from '../combat-modes.js';
+import { combatHeading } from '../combat-modes.js';
 import { fill, h } from '../dom.js';
 import { t } from '../i18n.js';
 import { isUnlocked, state, unlockInfo } from '../state.js';
@@ -16,7 +16,7 @@ import { mountTowerBoard } from '../tower-board.js';
 import { systemPanel } from '../ui.js';
 
 export function mountTowers(container, { navigate }) {
-  const heading = () => [h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Walka') })), combatModes('towers', navigate)];
+  const heading = () => combatHeading('towers');
 
   if (!isUnlocked('towers')) {
     const unlock = unlockInfo('towers');

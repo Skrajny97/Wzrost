@@ -28,7 +28,7 @@
 // While the character is on an exploration, or its report waits, the
 // towers wait for it, and the way in says so.
 //
-// On a computer the Walka's heading and its parts stand beside the board,
+// On a computer the heading with "Powrót" to the Walka stands beside the board,
 // so the board takes the screen's whole height; on a phone they stand over
 // it, and the board is as tall as the screen between its bars, the tower's
 // summary and its rules under it. The narrator's Wieże chapter points at

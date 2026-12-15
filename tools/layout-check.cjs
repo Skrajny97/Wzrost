@@ -100,6 +100,8 @@ const SCREENS = [
   '#/postac/statystyki',
   '#/postac/umiejetnosci',
   '#/postac/ewolucja',
+  // The Walka's board of squares (1778 A).
+  '#/walki',
   '#/walka',
   '#/walka/windfalls',
   '#/walka/windfalls/windfalls-edge',
@@ -171,6 +173,7 @@ const TRANSLATED = new Set([
   '#/postac/statystyki',
   '#/postac/umiejetnosci',
   '#/postac/ewolucja',
+  '#/walki',
   '#/walka',
   '#/walka/windfalls',
   '#/walka/windfalls/windfalls-edge',

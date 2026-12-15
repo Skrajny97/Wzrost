@@ -422,65 +422,117 @@ button {
   letter-spacing: 0.03em;
 }
 
-/* The Walka's five parts (combat-modes.js, 24.11.2026): Eksploracja,
-   Portale and Wieże over Postrach Krainy and Kultywacja, in the letters of
-   the three before them; in one row where the switch is 680 px wide or
-   more (a computer from 1366 px; a phone, a tablet and a 1280 px laptop
-   have the two rows), where "Postrach Krainy" with its dot fits in a fifth.
-   By the switch's own width, as the Walka's column on a computer is wider
-   over the lands than over the other parts. A part's news is the gold dot
-   of the Społeczność's tabs right after its name, which stays in the
-   middle: in a corner the players online's tab on a phone's edge covered
-   the Kultywacja's (edge-tabs). */
-.combat-modes-frame {
-  container: combat-modes / inline-size;
+/* The Walka's board (combat-modes.js, 1778 A, 15.12.2026; the author:
+   „Kwadraty przenoszące do danego modułu, do tych kwadratów tła
+   odpowiednie z PixelLab i pod nimi podpisy”): its five parts as squares
+   with their scenes (art/squares/) and their names under them, two in a row
+   on a phone with the last in the middle, three over two where the board is
+   540 px wide. A part's news is the gold dot of the Społeczność's tabs
+   right after its name, in the name's side padding, so the name stays in
+   the middle and the dot inside its box. A part still locked is grey under
+   its lock, with its level, as a land's inner region (.area-tile--locked). */
+.combat-doors {
+  container: combat-doors / inline-size;
+  padding: 6px 0 4px;
 }
 
-.combat-modes {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+.combat-doors-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px 14px;
 }
 
-.combat-modes .segmented-option {
-  grid-column: span 2;
-  padding: 4px;
-  font-size: 12px;
-  letter-spacing: 0.03em;
+.combat-door {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(150px, calc(50% - 7px));
+  min-width: 0;
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
 }
 
-.combat-modes .segmented-option:nth-child(n + 4) {
-  grid-column: span 3;
-  border-top: 1px solid var(--system-line);
-}
-
-.combat-modes .segmented-option:nth-child(4) {
-  border-left: 0;
-}
-
-.combat-mode-name {
+.combat-door-scene {
   position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg-deep);
+  box-shadow: 0 0 0 4px rgba(13, 17, 11, 0.7), 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
-.combat-modes .community-dot {
+a.combat-door:active .combat-door-scene {
+  box-shadow: 0 0 0 4px var(--system-line);
+}
+
+.combat-door-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.combat-door-name {
+  position: relative;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.combat-door .community-dot {
   position: absolute;
   top: 50%;
-  left: 100%;
+  right: 0;
   width: 8px;
   height: 8px;
-  margin: -4px 0 0 3px;
+  margin-top: -4px;
 }
 
-@container combat-modes (min-width: 680px) {
-  .combat-modes {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+.combat-door-level {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.combat-door--locked {
+  color: var(--text-muted);
+}
+
+.combat-door--locked .combat-door-scene {
+  border-color: var(--bark-line);
+}
+
+.combat-door--locked .combat-door-art {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.combat-door-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+
+/* Where the board is 540 px wide (a tablet, a computer), three over two,
+   larger. */
+@container combat-doors (min-width: 540px) {
+  .combat-doors-row {
+    gap: 24px 20px;
   }
 
-  .combat-modes .segmented-option:nth-child(n) {
-    grid-column: auto;
-    border-top: 0;
-  }
-
-  .combat-modes .segmented-option:nth-child(4) {
-    border-left: 1px solid var(--system-line);
+  .combat-door {
+    width: min(200px, calc((100% - 40px) / 3));
   }
 }
 

@@ -2910,6 +2910,11 @@
       "id": "0.7.63",
       "title": "Wersja 0.7.63",
       "body": "- Cztery formy, które na Arenie wygrywały najrzadziej, są mocniejsze. Mistrzowski strzał Mistrza Łuku i Sąd Inkwizytora działają o 20% mocniej, a Hymn Proroka o 11% mocniej. Mocniej działa też cecha Pana Zimy, Wieczna zima: wychłodzeni wrogowie zadają o 35% mniej obrażeń zamiast o 20%.\n- Hymn wyrasta z Chóru Arcykapłana, a od wersji 0.7.27 leczył słabiej od niego. Teraz leczy co najmniej tyle samo, bo ewolucja nigdy nie osłabia umiejętności.\n- Umiejętności i cechy działają wszędzie, więc te formy są mocniejsze także na wyprawach, w Wieżach i w Labiryncie.\n- Postrachy Krainy na poziomach od 200 do 300 mają do 1,8% więcej Życia, więc padają w tym samym tempie co dotąd."
+    },
+    {
+      "id": "0.7.64",
+      "title": "Wersja 0.7.64",
+      "body": "- Walka ma nowy ekran: zakładka Walka otwiera kwadraty z obrazkami Eksploracji, Portali, Wież, Postrachu Krainy i Kultywacji. Stuknij kwadrat, a otworzy się ta część.\n- Każda część ma u góry swoją nazwę i przycisk „Powrót” do kwadratów. Pasek trwającej wyprawy na górze nadal prowadzi prosto do wyprawy, a na komputerze w lewym menu pod Walką zostają skróty do wszystkich pięciu części.\n- Kwadrat części, której Twoja postać jeszcze nie otworzyła, ma kłódkę i poziom, od którego się otworzy. Złota kropka przy nazwie mówi, że czeka Skrzynia Bossa albo raport z Kultywacji.\n- Zanim otworzą się Portale (3. poziom postaci), zakładka Walka prowadzi od razu do Eksploracji."
     }
   ]
 }

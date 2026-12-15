@@ -24,7 +24,7 @@
 // time (meditationOf in state.js), and an Awatar's meditation shows here
 // under its name, with its claim, "Przewiń" and "Przerwij" as its work's.
 
-import { combatModes } from './combat-modes.js';
+import { combatHeading } from './combat-modes.js';
 import { fill, h, setTimer } from './dom.js';
 import { dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
@@ -339,8 +339,8 @@ function picker(character, view) {
   );
 }
 
-// The Kultywacja's screen, under the Walka's heading and its switch
-// (combat-modes.js) as the Portale and the Wieże: while someone may
+// The Kultywacja's screen, under its name with "Powrót" to the Walka's
+// squares (combat-modes.js) as the Portale and the Wieże: while someone may
 // meditate (the character at home, an Awatar free), what it is, its own
 // level, the character's and the class's levels, who meditates, the length
 // and "Medytuj" (or the word that a meditation would give nothing now);
@@ -354,7 +354,7 @@ export function mountCultivation(container, { navigate }) {
   let skipper = null;
   let shownFinished = null;
 
-  const heading = () => [h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Walka') })), combatModes('cultivation', navigate)];
+  const heading = () => combatHeading('cultivation');
 
   function render() {
     const character = state.character;

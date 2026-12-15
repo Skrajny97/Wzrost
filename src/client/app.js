@@ -38,7 +38,7 @@ import { mountTowers } from './screens/towers.js';
 import { mountPortals } from './screens/portals.js';
 import { mountCultivation } from './cultivation.js';
 import { mountWorldBoss } from './world-boss.js';
-import { updateCombatModes } from './combat-modes.js';
+import { mountCombatHub, updateCombatModes } from './combat-modes.js';
 import { mountCore } from './screens/core.js';
 import { mountCommunity } from './screens/community.js';
 import { mountChatScreen } from './screens/chat.js';
@@ -97,6 +97,8 @@ const views = {
 const ROUTES = [
   // Walka, a region, an inner region of it.
   { pattern: /^#\/walka(?:\/(?<region>[a-z0-9-]+)(?:\/(?<area>[a-z0-9-]+))?)?$/, nav: 'main', tab: 'walka', part: () => 'explore', mount: mountCombat },
+  // The Walka's board of squares (combat-modes.js, 1778 A).
+  { pattern: /^#\/walki$/, nav: 'main', tab: 'walka', part: () => null, mount: mountCombatHub },
   { pattern: /^#\/wieze$/, nav: 'main', tab: 'walka', part: () => 'towers', mount: mountTowers },
   { pattern: /^#\/portale$/, nav: 'main', tab: 'walka', part: () => 'portals', mount: mountPortals },
   // The Postrach Krainy and the Kultywacja, the Walka's tabs beside them
@@ -465,7 +467,7 @@ function openGame() {
     const now = serverNow();
     updateTopbar(now);
     current?.screen.tick?.(now);
-    // The dots of the Walka's switch, as a meditation ends (combat-modes.js).
+    // The dots of the Walka's squares, as a meditation ends (combat-modes.js).
     updateCombatModes();
     watchConstruction(now);
     watchCrafting(now);

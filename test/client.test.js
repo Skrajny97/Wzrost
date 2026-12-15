@@ -330,6 +330,9 @@ test('every sprite on the list has its file at its size, and every class has its
     riders: [...data('classes'), ...data('evolutions').evolutions, ...outfits].flatMap((owner) => looks.map((look) => `${owner.id}-${look}`)),
     // The fights' boards of the places (790 B) and of the lands (802).
     boards: [...data('settlement').places.flatMap((place) => place.fightBoard ?? []), ...data('regions').flatMap((region) => region.fightBoard ?? [])],
+    // The Walka's squares (combat-modes.js, 1778 A): the Eksploracja and
+    // the four parts that open with an unlock.
+    squares: ['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
   };
   // The riders drawn in the large box (walk.rider.large in
   // data/animations.json: a cloak or a bow reaching out) are of its size.
@@ -526,7 +529,8 @@ test('on a computer the camp is a tab of the menu, where the narrator leads', ()
   const beats = /const BEATS = \{([\s\S]*?)\n\};/.exec(readFileSync(join(CLIENT, 'narrator.js'), 'utf8'))[1];
   assert.match(beats, /'lead-camp': \{\s*place: '\.camp-button, #nav-main > \.nav-item\[href="#\/oboz"\]'/);
   const keys = readFileSync(join(CLIENT, 'keys.js'), 'utf8');
-  assert.match(keys, /const TABS = \['#\/postac', '#\/walka', '#\/oboz', '#\/profesje', '#\/osada', '#\/spolecznosc'\];/);
+  assert.match(keys, /const TABS = \['postac', 'walka', 'oboz', 'profesje', 'osada', 'spolecznosc'\];/);
+  assert.ok(keys.includes('#nav-main > a.nav-item[data-tab="${TABS[index]}"]'), 'the key picks the tab by its id');
 });
 
 // The Gildia's tabs change the address without a route (replaceState), so

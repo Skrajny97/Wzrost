@@ -2324,6 +2324,10 @@
     "0.7.63": {
       "title": "Version 0.7.63",
       "body": "- Four forms that won the fewest Arena duels are stronger. The Bowmaster's Master Shot and the Inquisitor's Judgement work 20% stronger, and the Prophet's Hymn 11% stronger. The Winter Lord's trait, Eternal Winter, works stronger too: chilled enemies deal 35% less damage instead of 20%.\n- The Hymn grows from the High Priest's Choir and since version 0.7.27 healed less than it. Now it heals at least as much, as evolution never weakens a skill.\n- Skills and traits work everywhere, so these forms are also stronger on explorations, in the Towers and in the Labyrinth.\n- The World Bosses at levels 200 to 300 have up to 1.8% more Health, so they fall as fast as before."
+    },
+    "0.7.64": {
+      "title": "Version 0.7.64",
+      "body": "- Combat has a new screen: the Combat tab opens squares with pictures of Exploration, Portals, Towers, World Boss and Cultivation. Tap a square to open that part.\n- Each part has its name at the top and a “Back” button to the squares. The bar of a running exploration at the top still leads straight to it, and on a computer the left menu keeps shortcuts to all five parts under Combat.\n- The square of a part your character has not opened yet has a padlock and the level it opens at. A gold dot by a name means a Boss Chest or a Cultivation report is waiting.\n- Until the Portals open (character level 3), the Combat tab leads straight to Exploration."
     }
   }
 }

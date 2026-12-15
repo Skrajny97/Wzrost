@@ -1,22 +1,32 @@
-// The switch over the Walka's five parts: Eksploracja (screens/combat.js),
-// Portale (screens/portals.js), Wieże (screens/towers.js), Postrach Krainy
+// The Walka's five parts: Eksploracja (screens/combat.js), Portale
+// (screens/portals.js), Wieże (screens/towers.js), Postrach Krainy
 // (world-boss.js) and Kultywacja (cultivation.js). The last two are tabs of
 // their own since 24.11.2026 (the author: „Postrach Krainy i Kultywacja
 // powinny byc osobnymi zakładkami w Walce”); before, a card on the
-// Eksploracja's screen. Each part's screen shows the switch under the page's
-// heading with its own option pressed; an option still locked stays there
-// with its level ("poz. 15"), as the Portale and the Wieże had it from the
-// start. Three over two on a phone, the five in one row where they fit
-// (styles.css). A gold dot lights the Postrach Krainy while a Skrzynia Bossa
-// waits to be opened and the Kultywacja once a meditation has ended, as the
-// Społeczność lights its parts (SECTION_NEWS, screens/community.js); the
-// computer's menu lights their shortcuts under Walka the same way
-// (layout.js). Its words are shown in the page's language (t(), i18n.js).
+// Eksploracja's screen. Since 1778 A (15.12.2026; the author: „zamienie
+// kafelków z napisami na Kwadraty przenoszące do danego modułu, do tych
+// kwadratów tła odpowiednie z PixelLab i pod nimi podpisy”) the Walka tab
+// opens a board of the five as squares (#/walki), each with its scene from
+// PixelLab (art/squares/) and its name under it: two in a row on a phone,
+// three over two on a computer (styles.css). A part still locked stays there
+// grey, with its lock and the level it opens at. A part's screen has its
+// name with "Powrót" to the board, where a switch with the five names stood
+// before. Until a second part opens (the Portale, at character level 3) the
+// tab goes straight to the Eksploracja under the Walka's name, so the start
+// of the game takes no tap more. A gold dot lights the Postrach Krainy while
+// a Skrzynia Bossa waits to be opened and the Kultywacja once a meditation
+// has ended, as the Społeczność lights its parts (SECTION_NEWS,
+// screens/community.js); the computer's menu lights their shortcuts under
+// Walka the same way (layout.js). Its words are shown in the page's language
+// (t(), i18n.js).
 
-import { $$, h } from './dom.js';
+import { squareArt } from './art.js';
+import { $$, fill, h, icon } from './dom.js';
 import { t } from './i18n.js';
 import { activityFinished, isUnlocked, meditationOf, state, unlockInfo } from './state.js';
-import { lockLabel } from './ui.js';
+
+// The board's address.
+export const COMBAT_HUB = '#/walki';
 
 // The parts in their order, with the address of each, its icon in the
 // computer's menu and its unlock (data/unlocks.json). Their names go
@@ -58,41 +68,69 @@ export function combatModeNews(id) {
 
 const newsDot = (words) => h('span', { class: 'community-dot', role: 'img', 'aria-label': words });
 
-// The switch with the part `active` pressed; a tap on another goes to its
-// screen. A part's dot stands right after its name (styles.css), clear of
-// the tabs on the screen's edges (edge-tabs).
-export function combatModes(active, navigate) {
-  const option = (mode) => {
-    const pressed = mode.id === active;
-    const news = combatModeNews(mode.id);
-    return h(
-      'button',
-      {
-        type: 'button',
-        class: 'segmented-option',
-        'data-mode': mode.id,
-        'aria-pressed': pressed,
-        disabled: Boolean(mode.lock),
-        onClick: () => {
-          if (!pressed) navigate(mode.hash);
-        },
-      },
-      h('span', { class: 'combat-mode-name' }, t(mode.label), news && newsDot(news)),
-      mode.lock && [' ', lockLabel(mode.lock)],
-    );
-  };
-  // The switch measures its own width for one row or two (styles.css).
-  return h(
-    'div',
-    { class: 'combat-modes-frame' },
-    h('div', { class: 'segmented combat-modes', role: 'group', 'aria-label': t('Rodzaj walki') }, combatModeList().map(option)),
-  );
+// Whether the Walka has its board: once a second part is open.
+export const combatHubOn = () => combatModeList().filter((mode) => !mode.lock).length > 1;
+
+// The Walka tab's address: its board, or the Eksploracja before it.
+export const combatHome = () => (combatHubOn() ? COMBAT_HUB : '#/walka');
+
+// One part as a square with its scene and its name under it; a part still
+// locked grey, with its lock and level, and no link.
+function door(mode) {
+  const news = combatModeNews(mode.id);
+  const art = squareArt(`combat-${mode.id}`);
+  const body = [
+    h(
+      'span',
+      { class: 'combat-door-scene' },
+      art && h('img', { class: 'combat-door-art', src: art, alt: '', width: 126, height: 126, decoding: 'async', draggable: 'false' }),
+      mode.lock && h('span', { class: 'combat-door-lock' }, icon('lock', { size: 24 })),
+    ),
+    h('span', { class: 'combat-door-name' }, t(mode.label), news && newsDot(news)),
+    mode.lock && h('span', { class: 'combat-door-level', text: mode.lock }),
+  ];
+  if (mode.lock) {
+    const said = t('{name}: od poziomu postaci {level}', { name: t(mode.label), level: unlockInfo(mode.unlock).level });
+    return h('div', { class: 'combat-door combat-door--locked', 'data-mode': mode.id, role: 'img', 'aria-label': said }, body);
+  }
+  return h('a', { class: 'combat-door', 'data-mode': mode.id, href: mode.hash }, body);
 }
 
-// The dots of the switch on the screen kept right every second (app.js), as
-// a meditation ends while the Portale are open.
+// The board: the Walka's name over its five squares. Before a second part
+// opens, its address leads to the Eksploracja.
+export function mountCombatHub(container) {
+  if (!combatHubOn()) {
+    location.replace('#/walka');
+    return {};
+  }
+  fill(
+    container,
+    h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Walka') })),
+    h('nav', { class: 'combat-doors', 'aria-label': t('Rodzaj walki') }, h('div', { class: 'combat-doors-row' }, combatModeList().map(door))),
+  );
+  return {};
+}
+
+// The heading of the part `active`'s screen, as a list the screens spread:
+// its name with "Powrót" to the board, or the Walka's name alone while
+// there is no board.
+export function combatHeading(active) {
+  if (!combatHubOn()) return [h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Walka') }))];
+  const mode = COMBAT_MODES.find((one) => one.id === active);
+  return [
+    h(
+      'div',
+      { class: 'page-heading page-heading--back' },
+      h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: t(mode.label) })),
+      h('a', { class: 'button button--system back-button', href: COMBAT_HUB }, icon('back', { size: 20 }), t('Powrót')),
+    ),
+  ];
+}
+
+// The dots of the board's squares kept right every second (app.js), as a
+// meditation ends while the board is open.
 export function updateCombatModes() {
-  for (const name of $$('.combat-modes [data-mode] .combat-mode-name')) {
+  for (const name of $$('.combat-door[data-mode] .combat-door-name')) {
     const news = combatModeNews(name.parentElement.dataset.mode);
     const dot = name.querySelector('.community-dot');
     if (Boolean(news) === Boolean(dot)) continue;
