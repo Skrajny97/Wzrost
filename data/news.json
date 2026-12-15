@@ -2870,6 +2870,11 @@
       "id": "0.7.55",
       "title": "Wersja 0.7.55",
       "body": "- Targowisko pokazuje średnią cenę z ostatnich 30 dni przy ziołach, miksturach i wszystkich innych towarach poza przedmiotami do założenia. To złoto zapłacone za sprzedane oferty podzielone przez sprzedane sztuki.\n- Średnią widać na karcie oferty pod ceną za sztukę, przy wyborze towaru do wystawienia i w oknie ceny, także gdy wystawiasz coś z plecaka. Gdy nikt jeszcze nie kupił danego towaru, zobaczysz „brak sprzedaży”."
+    },
+    {
+      "id": "0.7.56",
+      "title": "Wersja 0.7.56",
+      "body": "- Mikstury mają w plecaku własną zakładkę „Mikstury” i nie zajmują w nim miejsca, tak jak zioła i pozostałe towary. Miejsce w plecaku zajmują teraz tylko przedmioty do założenia.\n- Mikstur nie trzeba już dzielić na stosy po 20: jeden kafelek w zakładce „Mikstury” mieści do 1000 sztuk.\n- Pełny plecak nie zabiera już mikstur. Warzenie, nagrody, prezenty i wyjmowanie ze Skrzyni Konta dają Ci wszystkie."
     }
   ]
 }

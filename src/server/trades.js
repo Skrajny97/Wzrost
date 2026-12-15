@@ -17,7 +17,7 @@
 // exploration took along left the bag for the road (hunts.js), and nothing
 // worn is traded.
 
-import { bagStacks, canonicalCounts, cardAfter, isUnlocked, itemView, knownStack, materialView } from '../engine/index.js';
+import { canonicalCounts, cardAfter, isUnlocked, itemView, knownStack, materialView } from '../engine/index.js';
 import { assertion, characterChanged } from './atomic.js';
 import { busyCards, cardNames, faceOf, freeManyCondition, goodsWords, heldCards, heldManyCondition, knownCard, ownedCards, setManyCopies } from './card-goods.js';
 import { cardCollection, cardsHere, effectCollection } from './cards.js';
@@ -416,17 +416,9 @@ export async function setOffer(context) {
 }
 
 // The places a character's bag takes after giving `give` and getting `get`:
-// the items and the potions' stacks (herbs take none since 29.11.2026).
-function placesAfter(player, give, get) {
-  const merged = (have, minus, plus) => {
-    const counts = { ...have };
-    for (const [id, count] of Object.entries(minus)) counts[id] = (counts[id] ?? 0) - count;
-    for (const [id, count] of Object.entries(plus)) counts[id] = (counts[id] ?? 0) + count;
-    return Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0));
-  };
-  const items = bagItems(player).length - give.items.length + get.items.length;
-  return items + bagStacks(merged(potionsOf(player.row), give.potions, get.potions), content());
-}
+// the items alone (herbs take none since 29.11.2026, potions none since
+// 15.12.2026, #337).
+const placesAfter = (player, give, get) => bagItems(player).length - give.items.length + get.items.length;
 
 // SQL for the JSON path to the key `json_each` gives as `alias`.key: a
 // stack's id, quoted ($."herb-id").

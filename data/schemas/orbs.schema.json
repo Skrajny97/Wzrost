@@ -255,7 +255,6 @@
             "label",
             "resources",
             "product",
-            "productLost",
             "xp",
             "xpLevel",
             "time",
@@ -274,9 +273,6 @@
               "type": "string"
             },
             "product": {
-              "type": "string"
-            },
-            "productLost": {
               "type": "string"
             },
             "xp": {

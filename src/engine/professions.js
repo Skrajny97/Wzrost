@@ -6,8 +6,8 @@
 // how many of them at once, and the seed saved at the start the herbs found,
 // past the mastery's level a herb gathered sometimes twice (masteryChance).
 // Herbs go into the bag, all of them: they take none of its places (the
-// author, 29.11.2026: „zioła muszą przestać zajmować miejsce w plecaku”);
-// potions still stack in it, rules.stack to a place. The work gives the
+// author, 29.11.2026: „zioła muszą przestać zajmować miejsce w plecaku”),
+// and neither do potions since 15.12.2026 (#337). The work gives the
 // character a little XP (rules.characterXpShare of what an hour of exploring
 // gives) and no class XP.
 
@@ -242,48 +242,6 @@ export function herbHarvest({ herbIds, minutes, level, seed, more = 0, week = 1 
  * @returns {Record<string, number>}
  */
 export const gatherHerbs = (gathering, content) => herbHarvest(gathering, content).found;
-
-// The places in the bag that potions take, by id: each kind apart, a stack
-// of rules.stack to a place. Herbs take none (29.11.2026).
-/**
- * @param {Record<string, number> | null | undefined} counts
- * @param {Content} content
- * @returns {number}
- */
-export const bagStacks = (counts, content) =>
-  Object.values(counts ?? {}).reduce((sum, count) => sum + Math.ceil(count / content.professionRules.stack), 0);
-
-// Potions brewed or found, put into the bag with `free` places left:
-// first into the room left in each kind's last stack, then into new stacks
-// while there are places. Gives what the bag holds of them after, and what
-// went in and what did not, by id.
-/**
- * @param {Record<string, number>} have
- * @param {Record<string, number>} found
- * @param {number} free
- * @param {Content} content
- */
-export function storeStacks(have, found, free, content) {
-  const { stack } = content.professionRules;
-  /** @type {Record<string, number>} */
-  const after = { ...have };
-  /** @type {Record<string, number>} */
-  const stored = {};
-  /** @type {Record<string, number>} */
-  const lost = {};
-  let places = Math.max(0, free);
-  for (const [id, count] of Object.entries(found)) {
-    const have = after[id] ?? 0;
-    const fits = Math.min(count, Math.ceil(have / stack) * stack - have + places * stack);
-    places -= Math.ceil((have + fits) / stack) - Math.ceil(have / stack);
-    if (fits > 0) {
-      after[id] = have + fits;
-      stored[id] = fits;
-    }
-    if (count > fits) lost[id] = count - fits;
-  }
-  return { after, stored, lost };
-}
 
 // The character's XP from `minutes` of work at its level.
 /**

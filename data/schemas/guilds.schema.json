@@ -3171,7 +3171,6 @@
                 "invalidCount",
                 "open",
                 "wait",
-                "bagFull",
                 "noRequest",
                 "gone",
                 "own",
@@ -3181,8 +3180,6 @@
                 "tooMany",
                 "notEnough",
                 "notHeld",
-                "askerRoom",
-                "askerFull",
                 "changed",
                 "noGift",
                 "thanked"

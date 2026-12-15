@@ -448,9 +448,10 @@ function stacksOf(entry, stack) {
 
 // The herbs and the potions in the bag, each with its picture, its slot
 // class, its address in the API (/api/herbs/…, /api/potions/…) and its kind
-// of goods on the Targowisko (bagListing). The potions take its places by
-// the stack; the herbs none since 29.11.2026 (the author: „zioła muszą
-// przestać zajmować miejsce w plecaku”), so each herb is one slot.
+// of goods on the Targowisko (bagListing). Neither takes the bag's places:
+// the herbs none since 29.11.2026 (the author: „zioła muszą przestać
+// zajmować miejsce w plecaku”), the potions none since 15.12.2026 (#337).
+// Each herb is one slot, the potions piles of herbStack pieces.
 const STACKS = {
   herbs: { art: (id) => herbSprite(id) ?? icon('leaf', { size: 24 }), slot: 'slot--herb', api: 'herbs', key: 'herbId', discard: 'Wyrzucić zioła?', goods: 'herb' },
   potions: { art: (id) => potionSprite(id) ?? icon('flask', { size: 24 }), slot: 'slot--potion', api: 'potions', key: 'potionId', discard: 'Wyrzucić mikstury?', goods: 'potion' },
@@ -696,7 +697,8 @@ export function mountCharacter(container, { switchCharacter } = {}) {
 
   function bagSection(bag) {
     const capacity = state.character.bagCapacity;
-    // Potions take places too, by the stack; herbs none (29.11.2026).
+    // Only items take its places: herbs none since 29.11.2026, potions none
+    // since 15.12.2026 (#337).
     const used = state.character.bagUsed ?? bag.length;
     const { materials } = state.character.crafting;
     const count = h('span', {
@@ -730,6 +732,13 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const herbs = state.character.herbs ?? [];
     const herbCount = herbs.reduce((sum, herb) => sum + herb.count, 0);
     const showHerbs = herbCount > 0 || Boolean(state.character.professions?.gathering) || Boolean(state.character.professions?.brewing);
+    // The potions have their own tab after the herbs (#337, the author,
+    // 15.12.2026: „rozdzielamy jednak mikstury od reszty przedmiotów i
+    // dostają one osobną zakładkę”) once Alchemia opens, or while the
+    // character has some; they take none of the bag's places either.
+    const potions = state.character.potions ?? [];
+    const potionCount = potions.reduce((sum, potion) => sum + potion.count, 0);
+    const showPotions = potionCount > 0 || Boolean(state.character.professions?.brewing);
     // The gems and ores of Górnictwo have their own tab once it opens, or
     // while the character has some.
     const minerals = state.character.minerals ?? [];
@@ -741,16 +750,17 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const pantry = state.character.pantry ?? [];
     const pantryCount = pantry.reduce((sum, good) => sum + good.count, 0);
     const showPantry = pantryCount > 0 || Boolean(state.character.professions?.fishing) || Boolean(state.character.professions?.farming) || Boolean(state.character.professions?.cooking);
-    const tabCount = 3 + (showHerbs ? 1 : 0) + (showMinerals ? 1 : 0) + (showPantry ? 1 : 0);
+    const tabCount = 3 + (showHerbs ? 1 : 0) + (showPotions ? 1 : 0) + (showMinerals ? 1 : 0) + (showPantry ? 1 : 0);
     const grids = {
-      items: () => [scrollsLine(), bag.length > 1 && sortRow('items'), itemsGrid(sortBag('items', bag), herbs)],
+      items: () => [scrollsLine(), bag.length > 1 && sortRow('items'), itemsGrid(sortBag('items', bag), herbs.length > 0 || potions.length > 0)],
       materials: () => [materials.length > 1 && sortRow('materials'), materialsGrid(sortBag('materials', materials))],
       parts: () => partsGrid(parts),
       herbs: () => herbsGrid(herbs),
+      potions: () => potionsGrid(potions),
       minerals: () => mineralsGrid(minerals),
       pantry: () => pantryGrid(pantry),
     };
-    const hiddenTab = (bagTab === 'herbs' && !showHerbs) || (bagTab === 'minerals' && !showMinerals) || (bagTab === 'pantry' && !showPantry);
+    const hiddenTab = (bagTab === 'herbs' && !showHerbs) || (bagTab === 'potions' && !showPotions) || (bagTab === 'minerals' && !showMinerals) || (bagTab === 'pantry' && !showPantry);
     return h(
       'section',
       { class: 'bag', 'aria-labelledby': 'bag-title' },
@@ -762,11 +772,12 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       bagActions(bag),
       h(
         'div',
-        { class: `segmented bag-tabs${{ 4: ' bag-tabs--four', 5: ' bag-tabs--five', 6: ' bag-tabs--six' }[tabCount] ?? ''}`, role: 'group', 'aria-label': t('Zawartość plecaka') },
+        { class: `segmented bag-tabs${{ 4: ' bag-tabs--four', 5: ' bag-tabs--five', 6: ' bag-tabs--six', 7: ' bag-tabs--seven' }[tabCount] ?? ''}`, role: 'group', 'aria-label': t('Zawartość plecaka') },
         tab('items', t('Przedmioty')),
         tab('materials', stacked > 0 ? t('Materiały ({count})', { count: formatNumber(stacked) }) : t('Materiały')),
         tab('parts', partCount > 0 ? t('Części ({count})', { count: formatNumber(partCount) }) : t('Części')),
         showHerbs && tab('herbs', herbCount > 0 ? t('Zioła ({count})', { count: formatNumber(herbCount) }) : t('Zioła')),
+        showPotions && tab('potions', potionCount > 0 ? t('Mikstury ({count})', { count: formatNumber(potionCount) }) : t('Mikstury')),
         showMinerals && tab('minerals', mineralCount > 0 ? t('Minerały ({count})', { count: formatNumber(mineralCount) }) : t('Minerały')),
         showPantry && tab('pantry', pantryCount > 0 ? t('Spiżarnia ({count})', { count: formatNumber(pantryCount) }) : t('Spiżarnia')),
       ),
@@ -1296,8 +1307,8 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     ];
   }
 
-  // The potions' stacks, a slot for each, or the herbs, a slot for each
-  // herb, its card under a tap.
+  // The potions in piles of herbStack pieces (1000 since #337), a slot for
+  // each, or the herbs, a slot for each herb, its card under a tap.
   const stackTiles = (kind, entries) =>
     entries.flatMap((entry) =>
       (kind === 'herbs' ? [entry.count] : stacksOf(entry, state.character.herbStack)).map((count) =>
@@ -1330,17 +1341,26 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     ];
   }
 
-  // The items and the potions' stacks; the herbs have their own tab, so a
-  // bag with herbs alone is not empty.
-  function itemsGrid(bag, herbs) {
-    const potions = state.character.potions ?? [];
-    if (bag.length === 0 && potions.length === 0) {
-      return h('p', { class: 'muted', text: herbs.length > 0 ? t('Nie masz przedmiotów. Łupy z wypraw trafiają tutaj.') : t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') });
+  // The potions, piles of up to herbStack pieces, a slot for each (their own
+  // tab since 15.12.2026, #337): like the herbs they take none of the bag's
+  // places, as the line over them says.
+  function potionsGrid(potions) {
+    if (potions.length === 0) return h('p', { class: 'muted', text: t('Nie masz jeszcze mikstur. Uwarzysz je w Alchemii.') });
+    return [
+      h('p', { class: 'bag-note', text: t('Mikstury nie zajmują miejsca w plecaku.') }),
+      h('ul', { class: 'bag-grid' }, stackTiles('potions', potions)),
+    ];
+  }
+
+  // The items; the herbs and the potions have their own tabs, so a bag with
+  // those alone (`goods`) is not empty.
+  function itemsGrid(bag, goods) {
+    if (bag.length === 0) {
+      return h('p', { class: 'muted', text: goods ? t('Nie masz przedmiotów. Łupy z wypraw trafiają tutaj.') : t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') });
     }
     return h(
       'ul',
       { class: 'bag-grid' },
-      stackTiles('potions', potions),
       bag.map((item) => h('li', {}, bagItemTile(item, { onClick: () => itemSheet(item, { equipped: false }) }))),
     );
   }
@@ -1406,28 +1426,15 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     };
     const art = artOf(entry.id);
     const title = h('h2', { class: 'item-title', text: entry.name });
-    // A potion's places in the bag; the herbs take none (29.11.2026).
-    const stacks = Math.ceil(entry.count / character.herbStack);
-    const meta = h('p', {
-      class: 'item-meta',
-      text:
-        kind === 'herbs'
-          ? t('{count} szt.', { count: formatNumber(entry.count) })
-          : t('{count} szt. · {stacks} {places} w plecaku', { count: formatNumber(entry.count), stacks, places: plural(stacks, 'miejsce', 'miejsca', 'miejsc') }),
-    });
+    // Herbs and potions take none of the bag's places (29.11.2026, #337).
+    const meta = h('p', { class: 'item-meta', text: t('{count} szt.', { count: formatNumber(entry.count) }) });
     openSheet(
       h(
         'div',
         { class: 'item-details' },
         art ? h('div', { class: 'item-head' }, h('span', { class: 'item-art' }, art), h('div', {}, title, meta)) : [title, meta],
         h('p', { class: 'sheet-text', text: entry.description }),
-        h('p', {
-          class: 'sheet-text',
-          text:
-            kind === 'herbs'
-              ? t('Złomiarz płaci {price} złota za sztukę.', { price: formatDecimal(entry.price) })
-              : t('Jedno miejsce mieści {stack} szt. Złomiarz płaci {price} złota za sztukę.', { stack: character.herbStack, price: formatDecimal(entry.price) }),
-        }),
+        h('p', { class: 'sheet-text', text: t('Złomiarz płaci {price} złota za sztukę.', { price: formatDecimal(entry.price) }) }),
       ),
       [
         // A healing potion or a potion for a time is drunk, or the oil put

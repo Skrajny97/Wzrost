@@ -128,9 +128,6 @@
       "lucky": [
         "Lucky brewing, extra: {potions}."
       ],
-      "lost": [
-        "The bag was full. No room for: {potions}."
-      ],
       "stopped": [
         "Brewing stopped. The ingredients for the rest of the potions went back where they were."
       ],

@@ -335,19 +335,19 @@ describe('the calendar of Szczodre Gody (1044)', () => {
     assert.deepEqual(JSON.parse(after.winter), { period: '2026-12', taken: [2, 4, 6, 7, 14] });
   });
 
-  test('a full bag keeps the potions waiting until it has room', async () => {
+  // Potions take no places since #337 (the author, 15.12.2026: „nie będą
+  // liczone do pojemności plecaka”); before, a full bag kept them waiting.
+  test('a full bag takes the potions all the same', async () => {
     const database = await db();
-    const { stack } = content.professionRules;
-    // A bag full of potions: more stacks of one potion than it has places
-    // (herbs take none since 29.11.2026).
-    const full = { [content.potions[0].id]: stack * 500 };
-    await database.prepare("UPDATE characters SET potions = ? WHERE name = 'Kolędniczka'").bind(JSON.stringify(full)).run();
-    const refused = await take(2);
-    assert.equal(refused.status, 409);
-    assert.equal(refused.data.error.code, 'bag_full');
-    assert.equal((await look(2)).taken, false);
-    await database.prepare("UPDATE characters SET potions = '{}' WHERE name = 'Kolędniczka'").run();
-    assert.equal((await take(2)).status, 200);
+    // Every place of the bag taken by rings.
+    const { bagUsed, bagCapacity } = (await call('GET', '/api/character', { cookie })).data.character;
+    const { id } = await database.prepare("SELECT id FROM characters WHERE name = 'Kolędniczka'").first();
+    await database.prepare('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?) INSERT INTO items (character_id, slot, data, created_at) SELECT ?, NULL, ?, 0 FROM n').bind(bagCapacity - bagUsed, id, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] })).run();
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
+    const taken = await take(2);
+    assert.equal(taken.status, 200, JSON.stringify(taken.data));
+    assert.equal(JSON.parse((await row()).potions)['lesser-speed'], 2);
+    assert.equal((await look(2)).taken, true);
   });
 
   test('the 24th gives the winter set for all the windows taken, which the shop does not sell and the character can wear', async () => {

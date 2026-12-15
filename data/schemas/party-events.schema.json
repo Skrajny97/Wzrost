@@ -130,7 +130,7 @@
     "texts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["leaderNote", "noPotion", "chosen", "auto", "reportChosen", "reportAuto", "reportTitle", "hpLost", "busyHp", "fainted", "draw", "bagFull", "boonHaste", "boonXp", "boonGold"],
+      "required": ["leaderNote", "noPotion", "chosen", "auto", "reportChosen", "reportAuto", "reportTitle", "hpLost", "busyHp", "fainted", "draw", "boonHaste", "boonXp", "boonGold"],
       "properties": {
         "leaderNote": { "type": "string", "minLength": 1, "description": "Pod tekstem zdarzenia u tego, kto wybiera (wyruszył), z {names}." },
         "noPotion": { "type": "string", "minLength": 1, "description": "Dopisek wyszarzonej opcji leaderPotion, gdy wybierający nie ma mikstury leczenia." },
@@ -143,7 +143,6 @@
         "busyHp": { "type": "string", "minLength": 1, "description": "Postać zajęta czym innym nie traci teraz HP." },
         "fainted": { "type": "string", "minLength": 1 },
         "draw": { "type": "string", "minLength": 1 },
-        "bagFull": { "type": "string", "minLength": 1, "description": "Co nie zmieściło się w plecaku ({lost})." },
         "boonHaste": { "type": "string", "minLength": 1, "description": "Linia Systemu w raporcie wyprawy z premią haste ({percent})." },
         "boonXp": { "type": "string", "minLength": 1, "description": "Linia Systemu w raporcie wyprawy z premią xp ({percent})." },
         "boonGold": { "type": "string", "minLength": 1, "description": "Linia Systemu w raporcie wyprawy z premią gold ({percent})." }

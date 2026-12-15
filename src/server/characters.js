@@ -65,7 +65,6 @@ import {
   goodStock,
   standingRewardsDue,
   ownDiscoveries,
-  bagStacks,
   canonicalCounts,
   canonicalForeign,
   hoursToNext,
@@ -179,7 +178,7 @@ import { cultivationBusy, cultivationPlace, cultivationView } from './cultivatio
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
 import { anvilDiscountOf } from './perks.js';
-import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, potionsOf, professionsView, settlementPointsOf } from './professions-view.js';
+import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView, settlementPointsOf } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
 import { OWN_CHARACTERS } from './roles.js';
 import { requirePlayable } from './sessions.js';
@@ -627,10 +626,11 @@ export function requireNotInSetting(player, ...items) {
   }
 }
 
-// The bag's places taken: one an item, and the potions by the stack. Herbs
-// take none since 29.11.2026 (the author: „zioła muszą przestać zajmować
-// miejsce w plecaku”).
-export const bagPlaces = (player) => bagItems(player).length + bagStacks(potionsOf(player.row), content());
+// The bag's places taken: one an item. Herbs take none since 29.11.2026
+// (the author: „zioła muszą przestać zajmować miejsce w plecaku”), potions
+// none since 15.12.2026 (#337, the author: „nie będą liczone do pojemności
+// plecaka - tak jak cała reszta itemów poza przedmiotami ekwipowalnymi”).
+export const bagPlaces = (player) => bagItems(player).length;
 
 // The places of the character's bag (bagCapacity in the engine): the
 // data's, its Magazyn's and, once it bought it in the Sklep Systemu, the
@@ -2315,7 +2315,8 @@ export function characterView(player, now) {
     // 1058, 1059), and the meal at work (cooking.js), or null.
     pantry: bagPantry(row),
     meal: mealView(row),
-    // A potion's stack, a place of the bag (the name from when herbs took
+    // The pieces of one potion a tile of the bag's Mikstury tab shows (they
+    // take no places since 15.12.2026, #337; the name from when herbs took
     // places too).
     herbStack: content().professionRules.stack,
     bagUsed: bagPlaces(player),

@@ -282,8 +282,9 @@ describe('the goods of the Skrzynia Konta', () => {
   });
 
   // Herbs take no places since 29.11.2026 (the author: „zioła muszą
-  // przestać zajmować miejsce w plecaku”).
-  test('potions need the bag places for their stacks; herbs and the rest take none', async () => {
+  // przestać zajmować miejsce w plecaku”), potions none since #337 (the
+  // author, 15.12.2026: „nie będą liczone do pojemności plecaka”).
+  test('potions, herbs and the rest take no bag places', async () => {
     const miraId = await create('Mira');
     await run(
       'UPDATE characters SET potions = ?, herbs = ?, materials = ?, resources = ? WHERE name = ?',
@@ -301,25 +302,20 @@ describe('the goods of the Skrzynia Konta', () => {
     ]) {
       assert.equal((await put(kind, id, count)).status, 200);
     }
-    // The bag full: its potions, STACK - 1 of them, one place, with room
-    // for one more, and items in every other place.
+    // The bag full of items, every place of it.
     const { bagCapacity } = (await call('GET', '/api/character', { cookie })).data.character;
-    for (let index = 0; index < bagCapacity - 1; index++) {
+    for (let index = 0; index < bagCapacity; index++) {
       await run('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)', miraId, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] }));
     }
     assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
-    let refused = await take('potion', POTION, 2);
-    assert.deepEqual([refused.status, refused.data.error.code, refused.data.error.message], [409, 'bag_full', 'W plecaku zmieści się jeszcze 1 szt.']);
-    assert.equal((await take('potion', POTION, 1)).status, 200);
-    refused = await take('potion', POTION, 1);
-    assert.deepEqual([refused.data.error.code, refused.data.error.message], ['bag_full', 'Plecak jest pełny. Zrób w nim miejsce, żeby wyjąć ten towar.']);
-    // Herbs, materials and resources take no places: they come out of the
-    // chest into the full bag.
+    // Potions, herbs, materials and resources take no places: they come out
+    // of the chest into the full bag.
+    assert.equal((await take('potion', POTION, 6)).status, 200);
     assert.equal((await take('herb', HERB, STACK * 3)).status, 200);
     assert.equal((await take('material', PELT, 2)).status, 200);
     assert.equal((await take('resource', WOOD, 10)).status, 200);
     const mira = await holdings('Mira');
-    assert.deepEqual([mira.potions[POTION], mira.herbs[HERB], mira.materials[PELT], mira.resources[WOOD]], [STACK, STACK * 3, 2, 10]);
+    assert.deepEqual([mira.potions[POTION], mira.herbs[HERB], mira.materials[PELT], mira.resources[WOOD]], [STACK + 5, STACK * 3, 2, 10]);
     assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
   });
 

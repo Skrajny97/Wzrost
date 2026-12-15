@@ -1279,7 +1279,7 @@
         "texts": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["give", "title", "likes", "likesGold", "kinds", "rule", "relation", "gold", "giveGold", "given", "nothing", "noGold", "done", "present", "claim", "claimed", "noPresent", "bagFull", "notLiked", "notHeld", "unknown", "goldAmount", "timePoints"],
+          "required": ["give", "title", "likes", "likesGold", "kinds", "rule", "relation", "gold", "giveGold", "given", "nothing", "noGold", "done", "present", "claim", "claimed", "noPresent", "notLiked", "notHeld", "unknown", "goldAmount", "timePoints"],
           "properties": {
             "give": { "type": "string", "minLength": 1 },
             "title": { "type": "string", "minLength": 1 },
@@ -1309,7 +1309,6 @@
             "claim": { "type": "string", "minLength": 1 },
             "claimed": { "type": "string", "minLength": 1 },
             "noPresent": { "type": "string", "minLength": 1 },
-            "bagFull": { "type": "string", "minLength": 1 },
             "notLiked": { "type": "string", "minLength": 1 },
             "notHeld": { "type": "string", "minLength": 1 },
             "unknown": { "type": "string", "minLength": 1 },

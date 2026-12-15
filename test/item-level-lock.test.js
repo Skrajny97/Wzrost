@@ -193,11 +193,11 @@ describe('the level lock through the API', () => {
     assert.equal(away.equipment.weapon?.id, high);
     assert.equal(await slotOf(high), 'weapon');
     await database.prepare('DELETE FROM activities WHERE character_id = ?').bind(id).run();
-    // A full bag: potions in every place left (herbs take none since 29.11.2026).
-    const stack = content.professionRules.stack;
+    // A full bag: rings in every place left (herbs take none since
+    // 29.11.2026, potions none since #337).
     await database
-      .prepare('UPDATE characters SET potions = ? WHERE id = ?')
-      .bind(JSON.stringify({ [content.potions[0].id]: stack * (away.bagCapacity - away.bagUsed) }), id)
+      .prepare('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?) INSERT INTO items (character_id, slot, data, created_at) SELECT ?, NULL, ?, 0 FROM n')
+      .bind(away.bagCapacity - away.bagUsed, id, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] }))
       .run();
     const { version } = await database.prepare('SELECT version FROM characters WHERE id = ?').bind(id).first();
     const view = (await call('GET', '/api/character', { cookie })).data.character;

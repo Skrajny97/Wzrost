@@ -17,7 +17,6 @@
 import {
   addCounts,
   applyHunt,
-  bagStacks,
   carriedHealing,
   huntReport,
   partyEventFor,
@@ -27,10 +26,9 @@ import {
   partyTripLine,
   playerCombatant,
   resolvePartyEvent,
-  storeStacks,
 } from '../engine/index.js';
 import { raced, sameVersion } from './atomic.js';
-import { bagCapacityOf, bagItems, currentHp, engineCharacter, equippedItems, loadCharacter } from './characters.js';
+import { currentHp, engineCharacter, equippedItems, loadCharacter } from './characters.js';
 import { content, contentIn } from './content.js';
 import { englishOn, eventDraftsOn } from './features.js';
 import { ApiError } from './http.js';
@@ -264,17 +262,16 @@ async function giveMember(db, eventRow, result, member, now) {
     hp = hpMax;
   }
   const setsHp = !busy && (lost > 0 || Boolean(share.faint) || applied.levelled);
-  // The bag: the leader's potion given away first, then the potions of the
-  // event, into the places left (storeStacks); its herbs all go in, as
-  // herbs take none of the bag's places (29.11.2026).
+  // The bag: the leader's potion given away first, then the potions and the
+  // herbs of the event, all of them, as they take none of the bag's places
+  // (herbs since 29.11.2026, potions since 15.12.2026, #337).
   const potionsBefore = potionsOf(row);
   const paid = option.leaderPotion && eventRow.leader_id === row.id && eventRow.chosen_by === 'leader' ? carriedHealing(potionsBefore, content()) : null;
   const potionsPaid = paid ? Object.fromEntries(Object.entries({ ...potionsBefore, [paid]: potionsBefore[paid] - 1 }).filter(([, count]) => count > 0)) : potionsBefore;
   const herbsAfter = addCounts(herbsOf(row), share.herbs ?? {});
-  const capacity = bagCapacityOf(member, now) - bagItems(member).length;
-  const potions = storeStacks(potionsPaid, share.potions ?? {}, capacity - bagStacks(potionsPaid, content()), content());
+  const potionsAfter = addCounts(potionsPaid, share.potions ?? {});
   const herbsChanged = Object.values(share.herbs ?? {}).some((count) => count > 0);
-  const potionsChanged = Boolean(paid) || Object.keys(potions.stored).length > 0;
+  const potionsChanged = Boolean(paid) || Object.values(share.potions ?? {}).some((count) => count > 0);
   // The fight in the member's language, or in Polish.
   const fight = result.fight ? (result.fight[language()] ?? result.fight.pl) : null;
   const area = content().areasById[eventRow.area_id];
@@ -287,7 +284,6 @@ async function giveMember(db, eventRow, result, member, now) {
       area,
       chosenBy: eventRow.chosen_by,
       hp: busy ? { start: null, end: null, max: null, busy: true } : { start: hpNow, end: setsHp ? hp : hpNow, max: hpMax, lost },
-      bagLost: { potions: potions.lost },
     },
     content(),
   );
@@ -349,7 +345,7 @@ async function giveMember(db, eventRow, result, member, now) {
         share.gold ?? 0,
         applied.timePoints,
         ...(herbsChanged ? [JSON.stringify(herbsAfter)] : []),
-        ...(potionsChanged ? [JSON.stringify(potions.after)] : []),
+        ...(potionsChanged ? [JSON.stringify(potionsAfter)] : []),
         ...materials.binds,
         ...minerals.binds,
         ...(settlement ? [settlement] : []),

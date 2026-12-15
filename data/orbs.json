@@ -52,7 +52,6 @@
       "label": "Złap Kulkę Profesji",
       "resources": "Kulka Profesji: +{amount} {resource}",
       "product": "Kulka Profesji: +{amount} × {product}",
-      "productLost": "Kulka Profesji: +{amount} × {product}. Plecak jest pełny, nie zmieściło się: {lost}.",
       "xp": "Kulka Profesji: +{amount} XP {profession}",
       "xpLevel": "Kulka Profesji: +{amount} XP {profession}, nowy poziom: {level}.",
       "time": "Kulka Profesji: +{amount} {points}",

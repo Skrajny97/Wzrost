@@ -651,9 +651,8 @@ export async function claimGuildTrialChest(context) {
   if (!bar.contributed) throw new ApiError(409, 'no_trial', words().contribute);
   const chest = trialChest(index, engineCharacter(row), chestSeed(row.id, body.week, index), content());
   const materials = counted('materials', chest.materials);
-  // The supplies (0.6.93): the herbs and the Spiżarnia's all, the potions
-  // as the bag has room for them; the rest is lost, and the words say so.
-  const goods = goodsWrite(player, chest.goods, now);
+  // The supplies (0.6.93): all of them, as they take none of the bag's places.
+  const goods = goodsWrite(chest.goods);
   try {
     await db.batch([
       db.prepare('INSERT INTO guild_trial_chests (character_id, week, threshold, guild_id, claimed_at) VALUES (?, ?, ?, ?, ?)').bind(row.id, body.week, index, from, now),
@@ -674,7 +673,7 @@ export async function claimGuildTrialChest(context) {
       ...chestView(chest),
       // The supplies kept, the potions without those lost.
       goods: goods.list,
-      text: [filled(words().opened, { contents: chestText(chest, goods.kept ?? chest.goods) }), goods.lost].filter(Boolean).join(' '),
+      text: filled(words().opened, { contents: chestText(chest, goods.kept ?? chest.goods) }),
     },
     character: characterView(after, now),
   });

@@ -240,16 +240,16 @@ describe('the leader, the reports and the boon', () => {
     const busy = partyEventHunt({ event: eventOf('rope-bridge'), result, memberId: 12, area, chosenBy: 'auto', hp: { start: null, end: null, max: null, busy: true } }, content);
     assert.ok(busy.hunt.event.option.text.endsWith(content.partyEvents.texts.busyHp));
     assert.equal(busy.line, 'Nikt nie wybrał w ciągu 12 godzin, więc przymierze wybrało najostrożniej: Biegiem, razem.');
-    // The herbs and potions, and those that found no room in the bag.
+    // The herbs and potions: neither takes room in the bag (potions since 15.12.2026).
     const members = [...party, member(15, 'Testowa Młoda', 8)];
     const loot = resolve('smugglers-camp', 'sneak', seedOf('smugglers-camp', 'sneak', 'loot'), members);
     const full = partyEventHunt(
-      { event: eventOf('smugglers-camp'), result: loot, memberId: 12, area, chosenBy: 'leader', hp: { start: 1, end: 1, max: 1 }, bagLost: { potions: { healing: 2 } } },
+      { event: eventOf('smugglers-camp'), result: loot, memberId: 12, area, chosenBy: 'leader', hp: { start: 1, end: 1, max: 1 } },
       content,
     );
     assert.equal(
       full.hunt.event.option.text,
-      'Skrzynia otwiera się bez skrzypnięcia. W środku są mikstury i zioła, a każdy bierze swoją część: 2 × Zwykła mikstura leczenia, 3 × Żywokost. W plecaku zabrakło miejsca na: 2 × Zwykła mikstura leczenia.',
+      'Skrzynia otwiera się bez skrzypnięcia. W środku są mikstury i zioła, a każdy bierze swoją część: 2 × Zwykła mikstura leczenia, 3 × Żywokost.',
     );
     // Without Zielarstwo the gold, told by the outcome's goldText.
     const gold = partyEventHunt({ event: eventOf('smugglers-camp'), result: loot, memberId: 15, area, chosenBy: 'leader', hp: { start: 1, end: 1, max: 1 } }, content);

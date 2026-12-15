@@ -71,6 +71,11 @@ function fullCamp() {
   return stored;
 }
 
+// `count` (at least one) common rings put into the bag of the character
+// `characterId`: the places of a bag filled, as herbs take none since
+// 29.11.2026 and potions none since #337.
+const fillBag = (database, characterId, count) => database.prepare('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?) INSERT INTO items (character_id, slot, data, created_at) SELECT ?, NULL, ?, 0 FROM n').bind(count, characterId, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] })).run();
+
 describe('the Warownia', () => {
   test('the seven buildings of the approved plan, with their levels', () => {
     assert.deepEqual(
@@ -892,14 +897,10 @@ describe('the Zbrojownia in the game', () => {
   test('a change waits while the bag cannot take what comes off; an item of a set comes off onto its rack even then', async () => {
     assert.equal((await save(0, 'Pierwszy')).status, 201);
     assert.equal((await equip(spare)).status, 200);
-    // The bag full of potions (herbs take no places since 29.11.2026).
+    // The bag full of rings (herbs take no places since 29.11.2026,
+    // potions none since #337).
     const character = await view();
-    const stack = content.professionRules.stack;
-    const filler = content.potions[0].id;
-    await (await db())
-      .prepare('UPDATE characters SET potions = ?')
-      .bind(JSON.stringify({ [filler]: stack * (character.bagCapacity - character.bagUsed) }))
-      .run();
+    await fillBag(await db(), id, character.bagCapacity - character.bagUsed);
     assert.equal((await view()).bagUsed, character.bagCapacity);
     // The spare armour is in no set: wearing the first one would put it into the full bag.
     assert.equal((await wear(0)).data.error.code, 'bag_full');
@@ -928,13 +929,10 @@ describe('the Zbrojownia in the game', () => {
     assert.equal((await save(0, 'Pierwszy')).status, 201);
     assert.equal((await equip(spare)).status, 200);
     assert.equal((await save(1, 'Drugi')).status, 201);
-    // Fuller than it holds: potions come back from an exploration without asking.
+    // Fuller than it holds (an item worn above the level lock comes off into
+    // it even when full).
     const character = await view();
-    const stack = content.professionRules.stack;
-    await (await db())
-      .prepare('UPDATE characters SET potions = ?')
-      .bind(JSON.stringify({ [content.potions[0].id]: stack * (character.bagCapacity - character.bagUsed + 2) }))
-      .run();
+    await fillBag(await db(), id, character.bagCapacity - character.bagUsed + 2);
     assert.ok((await view()).bagUsed > character.bagCapacity);
     assert.equal((await wear(0)).status, 200);
     assert.equal((await wear(1)).status, 200);
@@ -1221,11 +1219,11 @@ describe('the Warownia with another request at the same moment', () => {
     assert.equal((await save(0, 'Pierwszy')).status, 201);
     assert.equal((await call('POST', `/api/items/${spare}/equip`, { cookie })).status, 200);
     assert.equal((await save(1, 'Drugi')).status, 201);
-    // The bag exactly full, of potions (herbs take no places since 29.11.2026).
+    // The bag exactly full, of rings (herbs take no places since
+    // 29.11.2026, potions none since #337).
     const character = await view();
-    const stack = content.professionRules.stack;
     const database = await db();
-    await database.prepare('UPDATE characters SET potions = ?').bind(JSON.stringify({ [content.potions[0].id]: stack * (character.bagCapacity - character.bagUsed) })).run();
+    await fillBag(database, id, character.bagCapacity - character.bagUsed);
     // "Usuń zestaw" of the second set lands between the change's read and its
     // write: the spare armour it kept would come off into the full bag.
     const cleared = async () => {

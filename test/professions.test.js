@@ -8,7 +8,6 @@ import { beforeEach, describe, test } from 'node:test';
 import {
   addQuestProgress,
   applyWork,
-  bagStacks,
   computeStats,
   drawQuests,
   weekShare,
@@ -22,7 +21,6 @@ import {
   professionStats,
   professionXpToNext,
   questText,
-  storeStacks,
   workProfession,
   workXp,
   xpPerHour,
@@ -127,20 +125,6 @@ describe('herbalism in the engine', () => {
       const found = gatherHerbs({ herbIds: ['nettle'], minutes: 10, level: 5, seed: `k${index}` }, content);
       assert.ok(found.nettle >= 1);
     }
-  });
-
-  // Herbs take no places since 29.11.2026 (the author: „zioła muszą
-  // przestać zajmować miejsce w plecaku”); the potions still stack.
-  test('potions stack 20 to a place: a full bag keeps what fits and loses the rest', () => {
-    assert.equal(bagStacks({}, content), 0);
-    assert.equal(bagStacks({ 'lesser-healing': 20, 'lesser-mana': 21 }, content), 3);
-    // 17 potions leave room for 3 in their stack, and one free place holds 20 more.
-    const { after: potions, stored, lost } = storeStacks({ 'lesser-healing': 17 }, { 'lesser-healing': 10, 'lesser-mana': 25 }, 1, content);
-    assert.deepEqual(potions, { 'lesser-healing': 27 });
-    assert.deepEqual(stored, { 'lesser-healing': 10 });
-    assert.deepEqual(lost, { 'lesser-mana': 25 });
-    assert.deepEqual(storeStacks({}, { 'lesser-healing': 45 }, 2, content), { after: { 'lesser-healing': 40 }, stored: { 'lesser-healing': 40 }, lost: { 'lesser-healing': 5 } });
-    assert.deepEqual(storeStacks({ 'lesser-healing': 20 }, { 'lesser-healing': 3 }, 0, content).lost, { 'lesser-healing': 3 });
   });
 
   test('work gives the character a small share of the XP of exploring, and a level heals', () => {
