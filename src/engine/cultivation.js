@@ -15,7 +15,9 @@
 // wypraw”, „wbicie pierwszego poziomu powinno zająć już z 4 godziny”): a
 // point of its XP a minute, from 4 hours for the first level to 20 for the
 // hundredth (the author's 1248 B, cultivationXpToNext), each one
-// `levelBonus` more character XP from explorations (applyHunt in hunt.js).
+// `levelBonus` more character XP from explorations (applyHunt in hunt.js),
+// and `meditationBonus` more to the meditation's own character XP (#363,
+// cultivationMeditation): at level N it gives N + 1 times as much as at 0.
 // An Awatar Systemu may meditate instead of the character (DECISIONS.md,
 // „Kultywacja Awatarem (26.11.2026)”; the author: „Do tego trzeba pozwolić
 // robić Kultywację Awatarem. Ale tylko jednym na raz”): the Kultywacja's XP
@@ -46,13 +48,28 @@ export function newestArea(classLevel, content) {
 }
 
 /**
- * The character XP of an hour of Kultywacja at a class level: `xpFactor`
- * times an exploration's in the newest place it opens.
- * @param {number} classLevel
+ * How many times more character XP a meditation gives at a Kultywacja level
+ * than at level 0 (#363; the author, 15.12.2026: „Kultywacja potrzebuje
+ * boosta jak widać na wyższych jej poziomach powinna dawać o wiele więcej i
+ * szybciej XP postaci”): `meditationBonus` more for each level, so level + 1
+ * times as much at 1.
+ * @param {number} level
  * @param {Content} content
  * @returns {number}
  */
-export const cultivationRate = (classLevel, content) => content.balance.cultivation.xpFactor * xpPerHour(newestArea(classLevel, content).maxLevel, content);
+export const cultivationMeditation = (level, content) => 1 + Math.max(0, level) * content.balance.cultivation.meditationBonus;
+
+/**
+ * The character XP of an hour of Kultywacja at a class level and a level of
+ * the Kultywacja: `xpFactor` times an exploration's in the newest place the
+ * class opens, times the Kultywacja level's (cultivationMeditation).
+ * @param {number} classLevel
+ * @param {Content} content
+ * @param {number} [level] The Kultywacja's level, 0 when none is given.
+ * @returns {number}
+ */
+export const cultivationRate = (classLevel, content, level = 0) =>
+  content.balance.cultivation.xpFactor * cultivationMeditation(level, content) * xpPerHour(newestArea(classLevel, content).maxLevel, content);
 
 /**
  * The character XP from `level` with `xp` into it to the start of level
@@ -159,7 +176,8 @@ export function cultivationMinutes(content) {
 
 /**
  * Kultywacja for a character now: whether its class is ahead (`open`: the
- * character XP flows), `factor`, the place its XP is counted from (`area`),
+ * character XP flows), `factor` (times an exploration's XP, the Kultywacja's
+ * level's share included, cultivationMeditation), the place its XP is counted from (`area`),
  * the XP an hour (`rate`), the XP that brings it to its class's level
  * (`cap`) and the minutes of it that do (`minutes`), whether a meditation
  * would give anything at all (`possible`: the class ahead, or the
@@ -178,14 +196,14 @@ export function cultivationMinutes(content) {
 export function cultivationPlan(character, progress, durations, content, share = 1) {
   const { level, xp, classLevel } = character;
   const area = newestArea(classLevel, content);
-  const rate = cultivationRate(classLevel, content);
+  const rate = cultivationRate(classLevel, content, progress.level);
   const cap = xpToLevel(level, xp, classLevel, content);
   const { maxLevel } = content.balance.progression;
   const toNext = (/** @type {number} */ at) => xpToNext(at, content);
   return {
     open: cap > 0,
     possible: cap > 0 || progress.level < content.balance.cultivation.maxLevel,
-    factor: content.balance.cultivation.xpFactor,
+    factor: content.balance.cultivation.xpFactor * cultivationMeditation(progress.level, content),
     area: { id: area.id, name: area.name },
     share,
     rate: Math.round(rate * share),

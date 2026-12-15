@@ -188,7 +188,9 @@ export function project({ variant = VARIANTS.now, cultivate = 'slot', slotHours 
   // it starts only while the class is ahead and ends at equal levels.
   const meditate = (length, cap) => {
     if (cap && char.level >= cls.level) return 0;
-    const rate = cultivation.k * engine.xpPerHour(newestTop(cls.level, content), content);
+    // Each of the Kultywacja's levels gives the meditation more (#363,
+    // cultivationMeditation), as in the game.
+    const rate = cultivation.k * engine.cultivationMeditation(progress.level, content) * engine.xpPerHour(newestTop(cls.level, content), content);
     const needed = cap ? xpTo(char, cls.level, charToNext) / rate : Infinity;
     const spent = Math.min(length, needed);
     char = spent === needed ? { level: cls.level, xp: 0 } : gain(char, rate * spent, charToNext, maxLevel);

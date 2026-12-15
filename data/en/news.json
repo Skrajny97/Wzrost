@@ -2348,6 +2348,10 @@
     "0.7.69": {
       "title": "Version 0.7.69",
       "body": "- An item on another character's card now shows everything your own item's card does: its Tier, the forms it suits, the class and character level it requires, and whether Żelisław has already reforged it."
+    },
+    "0.7.70": {
+      "title": "Version 0.7.70",
+      "body": "- Cultivation now gives much more Character XP: each of its levels adds +100% Character XP to meditation. At level 27 a meditation gives 28 times as much Character XP as before.\n- The Cultivation card and report show both bonuses: to Character XP from explorations and from meditation."
     }
   }
 }
