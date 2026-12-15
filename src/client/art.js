@@ -703,7 +703,8 @@ export const SPRITES = {
     size: 32,
     ids: ['character', 'combat', 'professions', 'settlement', 'community', 'camp', 'back', 'stats', 'skills', 'evolution'],
   },
-  // The professions' squares on the Profesje tab, 48×48.
+  // The professions' icons (the Osiągnięcia's and the guild's help, which
+  // once stood on the Profesje tab before its squares, #375), 48×48.
   professions: {
     size: 48,
     ids: ['herbalism', 'alchemy', 'crafting', 'mining', 'jewelcrafting', 'fishing', 'farming', 'cooking'],
@@ -748,7 +749,8 @@ export const SPRITES = {
   // do tych kwadratów tła odpowiednie z PixelLab i pod nimi podpisy”,
   // 15.12.2026; the Salon Gier's games and the Karty's pages, casino.js,
   // cards.js, #354; the Społeczność's five parts, screens/community.js,
-  // #372), 126×126.
+  // #372; the Profesje's eight and the Awatar's, screens/professions.js,
+  // #375), 126×126.
   squares: {
     width: 126,
     height: 126,
@@ -770,6 +772,15 @@ export const SPRITES = {
       'community-guilds',
       'community-party',
       'community-fame',
+      'professions-herbalism',
+      'professions-alchemy',
+      'professions-crafting',
+      'professions-mining',
+      'professions-jewelcrafting',
+      'professions-fishing',
+      'professions-farming',
+      'professions-cooking',
+      'professions-avatar',
     ],
   },
   // The fights' boards under the formation of a fight's playback (arena.js;

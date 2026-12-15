@@ -1,7 +1,7 @@
-// The Profesje tab: the professions as squares in their rows (`rows` of
-// data/professions.json: the gathering ones on top, each above the one that
-// works with what it brings, and Rzemiosło below; grey until they
-// come), the Zielarstwo screen: the Systemowy Zagajnik, the profession's
+// The Profesje tab: the professions as squares with their scenes, in the
+// order of their rows (`rows` of data/professions.json), the Awatar's square
+// last while one of the two is still to buy (#375), and the System's words
+// under "Jak to działa?" at the bottom; the Zielarstwo screen: the Systemowy Zagajnik, the profession's
 // level and stats, the herbs (those the System still hides are shadows),
 // the herbs to gather and the time, and the gathering under way with
 // "Przewiń", "Przerwij" and its report at the end; and the Alchemia screen
@@ -14,11 +14,11 @@
 // Systemowa Szlifiernia with its tabs, the jewellery by pattern and gem, the
 // gems set in the items worn (on the character's figure), the przemiana of
 // gems and the Przechowalnia. Each work can be done by the character or by
-// the Awatar Systemu, bought on the tab, which works beside the character in
-// its own card. Locked, or hidden in this deployment, the tab says so as
-// before.
+// the Awatar Systemu, bought on its own page (#/profesje/awatar), which
+// works beside the character in its own card. Locked, or hidden in this
+// deployment, the tab says so as before.
 
-import { companionBust, coreSlotArt, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, professionSprite, scrollArt } from '../art.js';
+import { companionBust, coreSlotArt, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, scrollArt, squareArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { jewelOresAt, patternCost } from '../craft-cost.js';
@@ -29,7 +29,6 @@ import { motionOn } from '../motion.js';
 import { orbField } from '../orbs.js';
 import { workScene } from '../scenes.js';
 import { playSound } from '../sound.js';
-import { CULTIVATION_HASH } from '../cultivation.js';
 import { DOING, activityFinished, buildLocked, call, reportCache, serverNow, state, testModeOn } from '../state.js';
 import { formatWait } from '../stable.js';
 import { skipControl } from '../time.js';
@@ -43,6 +42,7 @@ import { itemTip } from '../item-tip.js';
 import { bareCompare, bareOf, bareTitle, classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
 import { detailsFold, powerBox, powerChange, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
+import { squareDoors } from '../square-doors.js';
 
 const HOME = '#/profesje';
 // The addresses of the professions with a screen.
@@ -69,9 +69,12 @@ const WORK = {
   farming: { kind: 'crops', busy: 'Uprawia pole' },
   cooking: { kind: 'dishes', busy: 'Gotuje' },
 };
-// What the character or the Awatar Systemu is doing is DOING (state.js), by
-// the activity's kind (t()).
-const FALLBACK_ICONS = { herbalism: 'leaf', alchemy: 'spirit', crafting: 'hammer', mining: 'ore', jewelcrafting: 'ring', fishing: 'fish', farming: 'sprout', cooking: 'pot' };
+// The Awatar's page, opened by its square (#375).
+const AVATAR_SLUG = 'awatar';
+const AVATAR_HASH = `${HOME}/${AVATAR_SLUG}`;
+// The Awatar still to buy: the first, then the second (1066), or none once
+// both are bought (or the second is not in this deployment).
+const nextAvatar = (avatar) => (!avatar.owned ? { avatar, which: 1 } : avatar.second && !avatar.second.owned ? { avatar: avatar.second, which: 2 } : null);
 const HERB_CHOICE = 'wzrost.herb-choice';
 const WORKER_CHOICE = 'wzrost.worker-choice';
 const BREW_CHOICE = 'wzrost.brew-choice';
@@ -347,15 +350,17 @@ function farmBoard(cells, next, { small = false } = {}) {
 
 export function mountProfessions(container, { params, navigate }) {
   const locked = lockedScreen('professions', 'Profesje');
-  const professionId = params.profession ? SCREENS[params.profession] : null;
+  // null on the Awatar's page too, so no pattern asked for is taken there.
+  const professionId = (params.profession && SCREENS[params.profession]) ?? null;
+  const avatarPage = params.profession === AVATAR_SLUG;
   // An unknown profession in the address leads back to the tab.
-  if (params.profession && !professionId) {
+  if (params.profession && !professionId && !avatarPage) {
     location.replace(HOME);
     return {};
   }
   if (params.pattern) {
     if (professionId === 'crafting' || professionId === 'jewelcrafting') askedPattern = { professionId, id: params.pattern };
-    location.replace(HASHES[professionId]);
+    location.replace(HASHES[professionId] ?? HOME);
     return {};
   }
   const asked = askedPattern?.professionId === professionId ? askedPattern.id : null;
@@ -421,6 +426,10 @@ export function mountProfessions(container, { params, navigate }) {
     lockedScreenShown = null;
     shownState = stateKey(character);
     timers = [];
+    if (avatarPage) {
+      renderAvatar(character);
+      return;
+    }
     if (professionId === 'herbalism') {
       renderHerbalism(character);
       return;
@@ -478,140 +487,112 @@ export function mountProfessions(container, { params, navigate }) {
       renderCooking(character);
       return;
     }
-    // The System's words over the squares, which the narrator points at.
-    // Its first sentence, the rest under "Jak to działa?" (315 A).
+    // The System's words at the very bottom, all of them under "Jak to
+    // działa?" (#375; the author, 15.12.2026: „info systemowe i jak to
+    // działa niech zejdzie na sam dół ukryte wlasnie pod "Jak to
+    // działa?"”); the narrator unfolds them when he asks to read them (664).
     const [lead, rest] = splitLead(character.professions.intro ?? '');
-    const intro = character.professions.intro && systemPanel(rest ? howItWorks(lead, rest, { system: true }) : lead);
+    const intro = character.professions.intro && howItWorks(null, systemPanel(lead, ...(rest ? [rest] : [])));
     if (intro) intro.dataset.guide = 'professions-intro';
-    fill(
-      container,
-      h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Profesje') })),
-      intro,
-      triangle(character),
-      avatarPanel(character),
-    );
+    fill(container, h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Profesje') })), doors(character), intro);
   }
 
-  // The squares in their rows (`rows`, data/professions.json), in the
-  // order the author set (since 0.5.95 Rzemiosło and Rybołówstwo swapped
-  // places); without rows the first on top and the others below it.
-  function triangle(character) {
-    const { list, rows } = character.professions;
+  // The professions as squares (#375; the author, 15.12.2026: „Profesje z
+  // kolei zrób w tym nowym stylu kwadratowych kafelków z dodatkowym
+  // kafelkiem kupna Awatarów, które znika gdy oba Awatary są kupione”), in
+  // the order of their rows (`rows`, data/professions.json; without rows as
+  // listed), two in a row on a phone and four on a computer, each with its
+  // level or the work under way there under its name and the gold dot while
+  // a report waits there; last, while one of the two Awatary is still to
+  // buy, the Awatar's square with its price, opening its page.
+  function doors(character) {
+    const { list, rows, avatar } = character.professions;
     const byId = Object.fromEntries(list.map((profession) => [profession.id, profession]));
-    const layout = rows?.length > 0 ? rows : [[list[0].id], list.slice(1).map((profession) => profession.id)];
+    const order = (rows?.length > 0 ? rows.flat() : list.map((profession) => profession.id)).filter((id) => byId[id]);
+    const next = nextAvatar(avatar);
+    const offer = next && { id: 'avatar', art: 'professions-avatar', name: next.avatar.name, hash: AVATAR_HASH, note: t('{gold} złota', { gold: formatNumber(next.avatar.price) }) };
     return h(
       'div',
-      { class: 'profession-triangle', 'data-guide': 'professions-list' },
-      layout.map((row) => h('div', { class: 'profession-row' }, row.filter((id) => byId[id]).map((id) => square(byId[id], character)))),
+      { 'data-guide': 'professions-list' },
+      squareDoors([...order.map((id) => door(byId[id], character)), ...(offer ? [offer] : [])], { label: t('Profesje'), guide: 'professions-door', open: () => {} }),
     );
   }
 
-  function square(profession, character) {
-    const art = professionSprite(profession.id) ?? icon(FALLBACK_ICONS[profession.id] ?? 'leaf', { size: 40 });
-    const label = h('span', { class: 'profession-name', text: profession.name });
-    if (profession.soon) {
-      return h(
-        'div',
-        { class: 'profession-square profession-square--soon', role: 'img', 'aria-label': t('{name}: wkrótce', { name: profession.name }) },
-        h('span', { class: 'profession-art' }, art),
-        label,
-        h('span', { class: 'profession-level', text: t('Wkrótce') }),
-      );
-    }
+  // One profession's square: its level, or the work under way there of the
+  // character or of an Awatar, under its name; grey under its lock with the
+  // level it opens at, or with "Wkrótce" while it is still to come.
+  function door(profession, character) {
+    const base = { id: profession.id, art: `professions-${profession.id}`, name: profession.name, hash: HASHES[profession.id] ?? HOME };
+    if (profession.soon) return { ...base, soon: true };
     // A profession that opens later than the tab waits for its level.
     if (profession.locked) {
-      return h(
-        'div',
-        { class: 'profession-square profession-square--soon', role: 'img', 'aria-label': t('{name}: od poziomu postaci {level}', { name: profession.name, level: profession.unlockLevel }) },
-        h('span', { class: 'profession-art' }, art),
-        label,
-        h('span', { class: 'profession-level' }, icon('lock', { size: 12 }), ` ${t('od poz. {level}', { level: profession.unlockLevel })}`),
-      );
+      const { unlockLevel: level } = profession;
+      return { ...base, lock: { words: t('od poz. {level}', { level }), said: t('{name}: od poziomu postaci {level}', { name: profession.name, level }) } };
     }
     const work = WORK[profession.id];
-    const own = work && character.activity?.kind === work.kind ? character.activity : null;
-    const avatar = character.professions.avatar.activity;
-    const avatarHere = work && avatar?.kind === work.kind ? avatar : null;
+    const here = (activity) => (work && activity?.kind === work.kind ? activity : null);
+    const own = here(character.activity);
+    const avatarHere = here(character.professions.avatar.activity);
     // The second Awatar's (1066, 1070.2).
-    const second = character.professions.avatar.second?.activity;
-    const secondHere = work && second?.kind === work.kind ? second : null;
-    let status = t('poz. {level}', { level: profession.level });
-    if (own) status = activityFinished(own) ? t('Raport gotowy') : t(work.busy);
-    else if (avatarHere) status = activityFinished(avatarHere) ? t('Raport Awatara') : t('Pracuje Awatar');
-    else if (secondHere) status = activityFinished(secondHere) ? t('Raport Drugiego Awatara') : t('Pracuje Drugi Awatar');
+    const secondHere = here(character.professions.avatar.second?.activity);
+    let note = t('poz. {level}', { level: profession.level });
+    if (own) note = activityFinished(own) ? t('Raport gotowy') : t(work.busy);
+    else if (avatarHere) note = activityFinished(avatarHere) ? t('Raport Awatara') : t('Pracuje Awatar');
+    else if (secondHere) note = activityFinished(secondHere) ? t('Raport Drugiego Awatara') : t('Pracuje Drugi Awatar');
+    const ready = [own, avatarHere, secondHere].some((activity) => activity && activityFinished(activity));
+    return { ...base, note, dot: ready && t('Raport gotowy') };
+  }
+
+  // The Awatar's page (#375), opened by its square: the next of the two to
+  // buy, what it does, its price and the button to buy it; with both
+  // bought, back to the tab. The Awatary bought say nothing on the tab: the
+  // squares of the professions they work in say it (the author: „info ze
+  // screena o Awatarze jak jest kupiony niech przestanie występować”).
+  function renderAvatar(character) {
+    const next = nextAvatar(character.professions.avatar);
+    if (!next) {
+      location.replace(HOME);
+      return;
+    }
+    fill(container, backHeading(next.avatar.name, null, HOME), avatarOffer(character, next.avatar, next.which));
+  }
+
+  // One Awatar's offer (`which`: 1 the first, 2 the second): its scene,
+  // what it does, its price, the gold still missing and the button.
+  function avatarOffer(character, avatar, which) {
+    const short = avatar.price - character.gold;
+    const scene = squareArt('professions-avatar');
     return h(
-      'a',
-      { class: 'profession-square', href: HASHES[profession.id] ?? HOME },
-      h('span', { class: 'profession-art' }, art),
-      label,
-      h('span', { class: 'profession-level', text: status }),
+      'section',
+      { class: 'card avatar-card', 'aria-label': avatar.name },
+      scene && h('img', { class: 'avatar-offer-art', src: scene, alt: '', width: 126, height: 126, decoding: 'async', draggable: 'false' }),
+      // In the simplified mode what the Awatar does, in one line, and the
+      // description under "Pełny opis" (#299).
+      simpleMode() && avatar.brief
+        ? [h('p', { class: 'region-description', text: avatar.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'region-description', text: avatar.description }))]
+        : h('p', { class: 'region-description', text: avatar.description }),
+      h('p', { class: 'avatar-price' }, goldArt(20), ` ${t('{gold} złota, jednorazowo i na zawsze', { gold: formatNumber(avatar.price) })}`),
+      short > 0 && h('p', { class: 'muted', text: t('Brakuje jeszcze {gold} złota.', { gold: formatNumber(short) }) }),
+      h('button', {
+        type: 'button',
+        class: 'button button--system',
+        text: which === 2 ? t('Kup drugiego Awatara') : t('Kup Awatara'),
+        disabled: short > 0,
+        onClick: async (event) => {
+          const button = event.currentTarget;
+          const sure = await confirmAction({
+            title: t('Kupić: {name}?', { name: avatar.name }),
+            text: t('Zapłacisz {gold} złota. Zakup jest jednorazowy i na zawsze.', { gold: formatNumber(avatar.price) }),
+            confirmLabel: t('Kup'),
+          });
+          if (!sure) return;
+          await withButton(button, async () => {
+            const { text } = await call('POST', '/api/avatar/buy', which === 2 ? { avatar: 2 } : undefined);
+            toast(text);
+          });
+        },
+      }),
     );
-  }
-
-  // The Awatar Systemu under the squares: what it is and its price until it
-  // is bought, then what it is doing; and once it is bought, the same of the
-  // second Awatar under it (1066; 1070.1 and 1070.2).
-  function avatarPanel(character) {
-    const { avatar } = character.professions;
-    return [avatarCard(character, avatar, true), avatar.owned && avatar.second && avatarCard(character, avatar.second, 2)];
-  }
-
-  // One Awatar's card (`which`: true the first, 2 the second).
-  function avatarCard(character, avatar, which) {
-    const id = which === 2 ? 'avatar2-title' : 'avatar-title';
-    const card = h('section', { class: 'card avatar-card', 'aria-labelledby': id }, h('h2', { class: 'card-title', id, text: avatar.name }));
-    if (!avatar.owned) {
-      const short = avatar.price - character.gold;
-      card.append(
-        // In the simplified mode what the Awatar does, in one line, and the
-        // description under "Pełny opis" (#299).
-        ...(simpleMode() && avatar.brief
-          ? [h('p', { class: 'region-description', text: avatar.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'region-description', text: avatar.description }))]
-          : [h('p', { class: 'region-description', text: avatar.description })]),
-        h('p', { class: 'avatar-price' }, goldArt(20), ` ${t('{gold} złota, jednorazowo i na zawsze', { gold: formatNumber(avatar.price) })}`),
-        ...(short > 0 ? [h('p', { class: 'muted', text: t('Brakuje jeszcze {gold} złota.', { gold: formatNumber(short) }) })] : []),
-        h('button', {
-          type: 'button',
-          class: 'button button--system',
-          text: which === 2 ? t('Kup drugiego Awatara') : t('Kup Awatara'),
-          disabled: short > 0,
-          onClick: async (event) => {
-            const button = event.currentTarget;
-            const sure = await confirmAction({
-              title: t('Kupić: {name}?', { name: avatar.name }),
-              text: t('Zapłacisz {gold} złota. Zakup jest jednorazowy i na zawsze.', { gold: formatNumber(avatar.price) }),
-              confirmLabel: t('Kup'),
-            });
-            if (!sure) return;
-            await withButton(button, async () => {
-              const { text } = await call('POST', '/api/avatar/buy', which === 2 ? { avatar: 2 } : undefined);
-              toast(text);
-            });
-          },
-        }),
-      );
-      return card;
-    }
-    const work = avatar.activity;
-    if (!work) {
-      card.append(h('p', { text: which === 2 ? t('Czeka na pracę. Wybierz profesję i przy starcie zaznacz, że pracuje Drugi Awatar.') : t('Czeka na pracę. Wybierz profesję i przy starcie zaznacz, że pracuje Awatar.') }));
-      return card;
-    }
-    const done = activityFinished(work);
-    // Meditating in a Kultywacja instead of a work, in the same slot
-    // (cultivation.js, 26.11.2026): its time, and the way to it.
-    if (work.kind === 'cultivation') {
-      card.append(
-        h('p', { text: done ? t('Kultywacja zakończona. Raport czeka w Kultywacji.') : t('Medytuje w Kultywacji do {time}.', { time: timeFormat.format(new Date(work.endsAt)) }) }),
-        h('a', { class: 'button button--world', href: CULTIVATION_HASH, text: done ? t('Odbierz raport') : t('Do Kultywacji') }),
-      );
-      return card;
-    }
-    card.append(
-      h('p', { text: done ? t('Praca skończona. Raport czeka na odbiór.') : `${t(WORK[work.profession].busy)}: ${work.placeName}.` }),
-      h('a', { class: 'button button--world', href: HASHES[work.profession] ?? HOME, text: done ? t('Odbierz raport') : t('Zobacz pracę') }),
-    );
-    return card;
   }
 
   function renderHerbalism(character) {

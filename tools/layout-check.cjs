@@ -112,6 +112,8 @@ const SCREENS = [
   '#/postac/rdzen',
   '#/postac/rdzen/skrytka',
   '#/profesje',
+  // The Awatar's page, opened by its square (#375).
+  '#/profesje/awatar',
   '#/profesje/jubilerstwo',
   '#/oboz',
   '#/oboz/craft-table',
@@ -191,6 +193,7 @@ const TRANSLATED = new Set([
   '#/postac/rdzen',
   '#/postac/rdzen/skrytka',
   '#/profesje',
+  '#/profesje/awatar',
   '#/profesje/jubilerstwo',
   '#/oboz',
   '#/oboz/craft-table',

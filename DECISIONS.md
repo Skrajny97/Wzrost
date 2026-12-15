@@ -3386,6 +3386,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Profesje jako plansza kwadratów (#375, 15.12.2026, od 0.7.76)
+
+Autor: „Profesje z kolei zrób w tym nowym stylu kwadratowych kafelków z dodatkowym kafelkiem kupna Awatarów, które znika gdy oba Awatary są kupione. Do tego info ze screena o Awatarze jak jest kupiony niech przestanie występować a info systemowe i jak to działa niech zejdzie na sam dół ukryte wlasnie pod "Jak to działa?"” (15.12.2026). To nowy wygląd ekranu, więc najpierw były makiety na stronie ocen (1834–1836); autor przyjął wszystkie trzy (15.12.2026).
+
+1. **Plansza.** Zakładka Profesje otwiera planszę ośmiu kwadratów, jak Walka, Salon Gier i Społeczność: każda profesja ze swoją sceną z PixelLab i nazwą pod spodem, w kolejności rzędów z `data/professions.json`. Na telefonie stoją po dwa w rzędzie, na komputerze po cztery.
+2. **Pod nazwą.** Kwadrat profesji mówi to samo co dawny kafelek: poziom („poz. 12”) albo pracę w toku („Zbiera zioła”, „Pracuje Awatar”, „Raport Drugiego Awatara”). Złota kropka przy nazwie znaczy, że czeka tam raport postaci albo Awatara. Profesja od wyższego poziomu postaci jest szara, pod kłódką, z „od poz. N”, a profesja jeszcze ukryta w grze ma „Wkrótce”.
+3. **Kwadrat Awatara.** Dziewiąty kwadrat służy do kupna Awatara: ma nazwę następnego do kupienia (Awatar Systemu, potem Drugi Awatar Systemu) i jego cenę pod spodem. Otwiera stronę Awatara (`#/profesje/awatar`) z opisem, ceną, brakującym złotem i przyciskiem kupna, jak dawna karta. Po kupnie pierwszego strona pokazuje drugiego. Gdy oba są kupione, kwadrat znika, a strona prowadzi z powrotem do Profesji. Na komputerze osiem kwadratów profesji stoi w dwóch rzędach po cztery, a kwadrat Awatara pod nimi, na środku.
+4. **Kupione Awatary.** Karty kupionych Awatarów („Czeka na pracę…”, praca w toku, Kultywacja) zniknęły z zakładki. Co robi Awatar, mówią kwadraty profesji, w których pracuje, i pasek u góry ekranu, jak dotąd.
+5. **Słowa Systemu.** Komunikat Systemu o profesjach stoi na samym dole, cały ukryty pod „Jak to działa?”. Narrator przy kwestii „Najpierw przeczytaj, co mówi o nich System.” sam go rozwija, jak dotąd, więc kwestie i nagrania zostają bez zmian; najpierw wskazuje dół strony, potem kwadraty.
+6. **Tła.** Dziewięć scen 128 × 128 narysował PixelLab: osiem profesji i Awatara (lustro z odbiciem postaci w kapturze). Profesje pod gołym niebem mają styl Systemowego Zagajnika, pozostałe styl Systemowego Warsztatu. W grze mają 126 × 126, jak inne kwadraty. Dawne ikonki profesji 48 × 48 zostają w Osiągnięciach i w pomocy gildii.
+
 ## Włóż do Skrzyni Konta na kartach towarów (#376, 15.12.2026, od 0.7.75)
 
 Autor przekazał pomysł gracza z czatu gildii: „wszystkim kategoriom przedmiotów trzeba dać przycisk włóż do skrzyni taki jak w przedmiotach ekwipowalnych” (15.12.2026).
