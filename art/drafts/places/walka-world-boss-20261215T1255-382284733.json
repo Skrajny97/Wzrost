@@ -1,0 +1,14 @@
+{
+  "id": "walka-world-boss",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a colossal horned beast as big as a hill looming over a dark forest at night, only its huge dark silhouette with glowing red eyes and a jagged horned head against a smoky red sky, a tiny village with a wooden palisade and a few lit windows at its feet for scale, embers drifting in the air, menacing and awe-inspiring, the beast as a clear focal point, clear shapes readable at a small size, muted dark palette of deep greens, greys and blues with blood-red and ice-blue accents, no text, no border, no people, no birds",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

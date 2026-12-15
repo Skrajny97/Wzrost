@@ -1,0 +1,14 @@
+{
+  "id": "walka-explore",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a narrow dirt path winding from the foreground into a deep primeval forest at dusk, old twisted oaks and tall dark spruces framing it on both sides, an old wooden signpost at the edge of the path, a dark distant hill with a ruined watchtower far away under a pale moon, thin ice-blue glowing runes and faint luminous blue lines in the grass along the path, soft mist, the path leading the eye to the middle, clear shapes readable at a small size, muted dark palette of deep greens, greys and blues with ice-blue accents, no text, no border, no people, no animals",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

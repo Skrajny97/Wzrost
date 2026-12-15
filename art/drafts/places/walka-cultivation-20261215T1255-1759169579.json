@@ -1,0 +1,14 @@
+{
+  "id": "walka-cultivation",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a quiet sacred stone platform on a misty mountain ledge at dawn, a round woven meditation mat in the middle of a circle of thin ice-blue glowing runes carved into the stone, two small stone lanterns with a soft light, an old gnarled pine leaning over it, soft ice-blue spirit lights rising slowly like fireflies, distant misty peaks and a thin waterfall, calm and peaceful, the glowing circle as a clear focal point, clear shapes readable at a small size, muted dark palette of deep greens, greys and blues with ice-blue accents, no text, no border, no people, no animals",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

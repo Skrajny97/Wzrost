@@ -1,0 +1,14 @@
+{
+  "id": "walka-portals",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a tall ancient stone portal gate standing alone in a dark forest clearing at night, its arch filled with a bright swirling vortex of ice-blue System light, thin ice-blue glowing runes carved along the arch, faint luminous blue lines on the ground leading to it, small sparks floating around it, ferns and roots in the foreground, the portal in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of deep greens, greys and blues with ice-blue accents, no text, no border, no people, no animals",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
