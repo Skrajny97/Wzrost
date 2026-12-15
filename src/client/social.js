@@ -4,7 +4,10 @@
 // społeczność obok discorda z przyciskami”), and the players' wiki on Fandom
 // (22.11.2026: „Podepnij Wiki społecznościową jako przycisk pod grę”), and
 // the soundtrack on YouTube (22.11.2026: „Podepnij ten film z podpisem
-// soundtrack tam gdzie wszystkie sociale”), in a row named Soundtrack: a row
+// soundtrack tam gdzie wszystkie sociale”), in a row named Soundtrack, and in
+// the English game the novel on Royal Road in Wattpad's place (#367,
+// 15.12.2026: „Na angielską wersję gry wrzuć analogiczny przycisk do czytania
+// nowelki na WattPadzie”; the server sends each game its own): a row
 // each in the Ustawienia,
 // right below the Discord row and like it, with a game button that bears the
 // place's mark and its words (data/community.json, social.places) and opens
@@ -23,7 +26,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 // f in its blue circle; TikTok's note, white on black; Wattpad's W, white on
 // its orange, as on the apps' own tiles; Fandom's mark, white on its pink,
 // for the wiki its players keep there; YouTube's, white on its red, for the
-// soundtrack.
+// soundtrack. Royal Road has no mark there, and its own logo is not ours to
+// draw, so its row has a plain open book, white on royal purple.
 /** @type {Record<string, { name: string, color: string, path: string, circle?: boolean }>} */
 export const MARKS = {
   facebook: {
@@ -41,6 +45,11 @@ export const MARKS = {
     name: 'Wattpad',
     color: '#FF500A',
     path: 'M13.034 3.09c-1.695.113-3.9 2.027-6.9 6.947.245-2.758.345-4.716-.857-5.743-.823-.702-2.764-.974-3.926.536C.18 6.349-.09 9.312.024 12.432c.238 6.518 2.544 8.487 4.59 8.487h.001c3.623 0 4.13-4.439 6.604-8.4-.09 1.416-.008 2.668.266 3.532 1.078 3.398 4.784 3.663 6.467.21 2.374-4.87 3.058-6.016 5.453-9.521 1.58-2.314-.252-3.812-2.374-2.735-1.09.554-2.86 1.935-5.065 4.867.387-2.23.28-5.996-2.932-5.782z',
+  },
+  royalroad: {
+    name: 'Royal Road',
+    color: '#5B3A8E',
+    path: 'M11.2 5.6C9.4 4.4 7.1 3.9 4.4 4.05 3.85 4.08 3.4 4.55 3.4 5.1v12.2c0 .58.48 1.04 1.06 1.01 2.62-.13 4.95.38 6.74 1.6V5.6zM12.8 5.6c1.8-1.2 4.1-1.7 6.8-1.55.55.03 1 .5 1 1.05v12.2c0 .58-.48 1.04-1.06 1.01-2.62-.13-4.95.38-6.74 1.6V5.6z',
   },
   wiki: {
     name: 'Wiki',
