@@ -2865,6 +2865,11 @@
       "id": "0.7.54",
       "title": "Wersja 0.7.54",
       "body": "- Każdy poziom profesji daje teraz +8 do obu jej statystyk zamiast +5. Liczy się to też za poziomy zdobyte wcześniej.\n- Przedmiot przekuty u Żelisława ma dopisek „przekuty u Żelisława” na każdej liście, także na Targowisku, więc widać to bez otwierania karty.\n- Pole „Bez ulepszeń” jest teraz także na kartach ofert na Targowisku, na stronie towarzysza w Kwaterach oraz w Skrzyni Konta, Skrzyni Gildii i Przechowalni. Po zaznaczeniu porównasz przedmioty tak, jakby żaden nie miał ulepszeń."
+    },
+    {
+      "id": "0.7.55",
+      "title": "Wersja 0.7.55",
+      "body": "- Targowisko pokazuje średnią cenę z ostatnich 30 dni przy ziołach, miksturach i wszystkich innych towarach poza przedmiotami do założenia. To złoto zapłacone za sprzedane oferty podzielone przez sprzedane sztuki.\n- Średnią widać na karcie oferty pod ceną za sztukę, przy wyborze towaru do wystawienia i w oknie ceny, także gdy wystawiasz coś z plecaka. Gdy nikt jeszcze nie kupił danego towaru, zobaczysz „brak sprzedaży”."
     }
   ]
 }

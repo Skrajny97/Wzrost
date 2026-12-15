@@ -4192,5 +4192,9 @@
   "Szansa na wygraną": "Chance to win",
   "liczę…": "calculating…",
   "ponad 99%": "above 99%",
-  "Wybierz: z przymierzem albo z towarzyszami.": "Choose: with the pact or with companions."
+  "Wybierz: z przymierzem albo z towarzyszami.": "Choose: with the pact or with companions.",
+  "Średnia cena z {days} dni: {gold} zł za sztukę": "{days}-day average price: {gold} gold a piece",
+  "Średnia cena z {days} dni: brak sprzedaży": "{days}-day average price: no sales",
+  "Średnia cena na Targowisku z {days} dni: {gold} zł za sztukę (sprzedano {count} szt.).": "Average Marketplace price over {days} days: {gold} gold a piece ({count} sold).",
+  "Średnia cena na Targowisku z {days} dni: brak sprzedaży.": "Average Marketplace price over {days} days: no sales."
 }

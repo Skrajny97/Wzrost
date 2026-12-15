@@ -720,6 +720,32 @@ export async function getMarketLog(context) {
   });
 }
 
+// GET /api/market/averages: what a piece of each good went for on the
+// Targowisko lately (a player's idea passed on by the author, 15.12.2026:
+// the average price of herbs, potions and goods): over the offers sold in
+// the last `averageDays` days, the gold their buyers paid and the pieces
+// they bought, by "kind:key", for every good but the items to put on. The
+// test version's own trader (no seller) does not count. The offers that
+// ended are settled first, so their sales are in it. An offer that ended
+// before those days and was settled only after their start is left out,
+// so that the search keeps to the index of the state and the end.
+export async function getMarketAverages(context) {
+  const { db } = await requireMarket(context);
+  const days = tuning().averageDays;
+  const since = context.now - days * 86400000;
+  const sold = await db
+    .prepare(
+      `SELECT kind, good, SUM(bid) AS gold, SUM(count) AS pieces FROM market_offers
+       WHERE state = 'sold' AND ends_at >= ? AND settled_at >= ? AND kind <> 'item' AND good IS NOT NULL AND seller_id IS NOT NULL
+       GROUP BY kind, good`,
+    )
+    .bind(since, since)
+    .all();
+  const prices = {};
+  for (const row of sold.results) if (row.pieces > 0) prices[`${row.kind}:${row.good}`] = { gold: row.gold, pieces: row.pieces };
+  return json({ days, prices });
+}
+
 // POST /api/market/list { kind, key or itemId, count, startPrice, buyNow, hours }:
 // the goods leave the character and the offer opens for the hours chosen
 // (from minHours to hours, the longest without a choice).

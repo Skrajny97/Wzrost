@@ -136,6 +136,42 @@ const sellCategory = (goods) => (goods.kind === 'effect-card' ? 'card' : goodsCa
 // What a stack is: its kind, or what a good of the Spiżarnia is.
 const goodsKind = (goods) => (goods.kind === 'pantry' ? t(PANTRY_KINDS[goods.group] ?? 'Spiżarnia') : kindName(goods.kind));
 const rarityOf = (id) => state.content?.rarities?.find((rarity) => rarity.id === id);
+
+// What a piece of each good went for on the Targowisko lately (a player's
+// idea passed on by the author, 15.12.2026: the average price of herbs,
+// potions and goods; getMarketAverages on the server): { days, prices: {
+// "kind:key": { gold, pieces } } }, null until it comes. It is asked when
+// the Targowisko or a price sheet opens, at most once in ten minutes.
+let averages = null;
+let averagesAt = 0;
+let averagesAsked = null;
+const AVERAGES_FOR = 10 * 60000;
+function loadAverages() {
+  if (averages && Date.now() - averagesAt < AVERAGES_FOR) return Promise.resolve(averages);
+  averagesAsked ??= call('GET', '/api/market/averages')
+    .then((answer) => {
+      averages = answer;
+      averagesAt = Date.now();
+      return answer;
+    })
+    .finally(() => {
+      averagesAsked = null;
+    });
+  return averagesAsked;
+}
+// A good's average price for a piece, in a line: on an offer and over the
+// goods to put up, or longer, with the pieces sold, on the price sheet
+// (`full`). None for an item to put on, nor before the averages come.
+function averageText(goods, full = false) {
+  if (!averages?.prices || goods.kind === 'item') return null;
+  const { days } = averages;
+  const sold = averages.prices[`${goods.kind}:${goods.key}`];
+  if (!sold) return full ? t('Średnia cena na Targowisku z {days} dni: brak sprzedaży.', { days }) : t('Średnia cena z {days} dni: brak sprzedaży', { days });
+  const gold = formatDecimal(Math.round((sold.gold / sold.pieces) * 10) / 10);
+  return full
+    ? t('Średnia cena na Targowisku z {days} dni: {gold} zł za sztukę (sprzedano {count} szt.).', { days, gold, count: formatNumber(sold.pieces) })
+    : t('Średnia cena z {days} dni: {gold} zł za sztukę', { days, gold });
+}
 // A rarity's name for the goods: a card's in its form for a card ("karta
 // mityczna").
 const rarityName = (goods, rarity) => (isCardKind(goods.kind) ? (rarity?.forms?.f ?? rarity?.name) : rarity?.name);
@@ -269,12 +305,18 @@ function goodsSheet(goods, actions = null) {
 // (itemEntry), everywhere on the Targowisko (the author, 18.11.2026:
 // „Niech tez bedzie pelny opis wszystkiego na targowisku w ten sam
 // sposób”). `opened` keeps the unfolded ones by `key` through the panel's
-// redraws; `under` stands under its name, as what the scrapper pays.
+// redraws; `under` stands under its name, as what the scrapper pays: a line
+// or several (with the average price).
 function stackEntry(goods, key, opened, { under = null } = {}) {
+  const lines = [under].flat().filter(Boolean);
   return h(
     'details',
     { class: 'profile-item', open: opened.has(key), onToggle: (event) => (event.currentTarget.open ? opened.add(key) : opened.delete(key)) },
-    h('summary', {}, under ? h('span', { class: 'market-pick-goods' }, stackLine(goods), h('span', { class: 'muted market-scrap', text: under })) : stackLine(goods)),
+    h(
+      'summary',
+      {},
+      lines.length > 0 ? h('span', { class: 'market-pick-goods' }, stackLine(goods), lines.map((text) => h('span', { class: 'muted market-scrap', text }))) : stackLine(goods),
+    ),
     goodsFacts(goods),
   );
 }
@@ -607,6 +649,18 @@ export function priceSheet(goods, numbers, { send, intro = false, pieces = goods
   // A stack put up again goes whole: its count in the title.
   const whole = again && goods.kind !== 'item' && goods.count > 1;
   const scrap = scrapText(goods.scrap, goods.kind !== 'item', goods.kind === 'pantry');
+  // What a piece went for lately (averageText), filled in when the averages
+  // come, as from the bag they may not have yet.
+  const averageNow = averageText(goods, true);
+  const average = goods.kind !== 'item' && h('p', { class: 'muted market-average', text: averageNow ?? '', hidden: !averageNow });
+  if (average && !averages) {
+    loadAverages()
+      .then(() => {
+        average.textContent = averageText(goods, true) ?? '';
+        average.hidden = !average.textContent;
+      })
+      .catch(() => {});
+  }
   // A card: its line, its face under a tap (as on the offers), and the
   // decks its last copies put up leave incomplete (as the Skrzynia Konta
   // says).
@@ -651,6 +705,7 @@ export function priceSheet(goods, numbers, { send, intro = false, pieces = goods
     h('h2', { class: 'sheet-title', text: whole ? `${goods.name} ×${formatNumber(goods.count)}` : goods.name }),
     card && h('div', { class: 'market-price-card' }, stackEntry(goods, `price:${goods.kind}:${goods.key}`, opened)),
     scrap && h('p', { class: 'muted market-scrap', text: scrap }),
+    average,
     intro && h('p', { class: 'sheet-text', text: listingText(numbers) }),
     (count || whole) && h('p', { class: 'sheet-text', text: t('Cena dotyczy wszystkich wystawionych sztuk razem.') }),
     count?.element,
@@ -952,12 +1007,15 @@ export function mountMarket(holder) {
         ];
     // A stack's price for a piece, as the order by price counts it.
     const pieces = offer.goods.kind !== 'item' && offer.goods.count > 1 ? (offer.bid ?? offer.startPrice) / offer.goods.count : null;
+    // What a piece of these goods went for lately (averageText).
+    const average = averageText(offer.goods);
     return h(
       'li',
       { class: 'card market-offer' },
       goodsEntry(offer.goods, `offer:${offer.id}`, offer),
       h('p', { class: 'market-price', text: price }),
       pieces !== null && h('p', { class: 'muted market-piece', text: t('Za sztukę: {gold} zł', { gold: formatDecimal(Math.round(pieces * 10) / 10) }) }),
+      average && h('p', { class: 'muted market-piece', text: average }),
       !offer.own && !offer.leading && offer.myBid && h('p', { class: 'muted', text: t('Twoja ostatnia oferta: {gold} zł', { gold: formatNumber(offer.myBid) }) }),
       offer.own && offer.buyNow && h('p', { class: 'muted', text: t('„Kup teraz”: {gold} zł', { gold: formatNumber(offer.buyNow) }) }),
       h('p', { class: 'muted' }, offer.own ? t('Twoja oferta · koniec za ') : t('Wystawia: {name} · koniec za ', { name: offer.seller }), clock(offer.endsAt)),
@@ -1007,7 +1065,9 @@ export function mountMarket(holder) {
               h(
                 'li',
                 { class: 'market-pick market-pick--item' },
-                stackEntry(stack, `sell:${stack.kind}:${stack.key}`, opened, { under: stack.busy ? cardWord('busy') : scrapText(stack.scrap, true, stack.kind === 'pantry') }),
+                stackEntry(stack, `sell:${stack.kind}:${stack.key}`, opened, {
+                  under: stack.busy ? cardWord('busy') : [scrapText(stack.scrap, true, stack.kind === 'pantry'), averageText(stack)],
+                }),
                 stack.busy
                   ? h('button', { type: 'button', class: 'button button--world button--small', text: t('Wybierz'), 'aria-disabled': 'true', onClick: () => toast(cardWord('inMatch')) })
                   : choose(stack),
@@ -1544,6 +1604,13 @@ export function mountMarket(holder) {
 
   render();
   load();
+  // The average prices, for the offers and the goods to put up: the panel
+  // redraws when they come.
+  loadAverages()
+    .then(() => {
+      if (!gone && market) render();
+    })
+    .catch(() => {});
   return {
     refresh: () => {
       if (!gone) render();

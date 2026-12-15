@@ -19047,7 +19047,10 @@ button.tcard-slot {
   min-width: 0;
 }
 
-.market-scrap {
+/* What the scrapper pays, and what a piece went for lately on the price
+   sheet. */
+.market-scrap,
+.market-average {
   font-size: 13px;
 }
 
@@ -25151,46 +25154,82 @@ a.social-button {
 }
 
 /* The search over the players' offers (a player's remarks, 11.11.2026;
-   screens/market.js): the kinds of goods as tabs under "Wszystko", four
-   over three on a phone since the scrolls came (1061); a kind nobody puts
-   up now dimmed, still a tap away. */
+   screens/market.js): the kinds of goods as tabs under "Wszystko", three
+   to a row on a phone (15.12.2026: four to a row broke "Przedmioty" and
+   "Materiały" in half at 320 px); a kind nobody puts up now dimmed, still
+   a tap away. Eight kinds (the cards off) end on a row of two halves. */
 .market-kinds {
   grid-template-columns: repeat(12, minmax(0, 1fr));
 }
 
 .market-kinds .segmented-option {
-  grid-column: span 3;
+  grid-column: span 4;
   padding: 4px 2px;
   font-size: 12px;
   letter-spacing: 0.03em;
 }
 
-.market-kinds .segmented-option:nth-child(n + 5) {
-  grid-column: span 4;
+.market-kinds .segmented-option:nth-child(n + 4) {
   border-top: 1px solid var(--system-line);
 }
 
-.market-kinds .segmented-option:nth-child(5) {
+.market-kinds .segmented-option:nth-child(3n + 1) {
   border-left: 0;
+}
+
+.market-kinds .segmented-option:nth-child(3n + 1):nth-last-child(2),
+.market-kinds .segmented-option:nth-child(3n + 1):nth-last-child(2) + .segmented-option {
+  grid-column: span 6;
 }
 
 .market-kinds .market-top--empty:not([aria-pressed='true']) {
   opacity: 0.55;
 }
 
-/* In one row from a tablet on, as the Targowisko's tabs. */
+/* From a tablet on, five over four (four over four for eight kinds). */
 @media (min-width: 640px) {
   .market-kinds {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(20, minmax(0, 1fr));
   }
 
   .market-kinds .segmented-option,
-  .market-kinds .segmented-option:nth-child(n + 5) {
-    grid-column: auto;
+  .market-kinds .segmented-option:nth-child(3n + 1):nth-last-child(2),
+  .market-kinds .segmented-option:nth-child(3n + 1):nth-last-child(2) + .segmented-option {
+    grid-column: span 4;
+  }
+
+  .market-kinds .segmented-option:nth-child(n + 4) {
     border-top: 0;
   }
 
-  .market-kinds .segmented-option:nth-child(5) {
+  .market-kinds .segmented-option:nth-child(3n + 1) {
+    border-left: 1px solid var(--system-line);
+  }
+
+  .market-kinds .segmented-option:first-child {
+    border-left: 0;
+  }
+
+  .market-kinds .segmented-option:nth-child(n + 6) {
+    grid-column: span 5;
+    border-top: 1px solid var(--system-line);
+  }
+
+  .market-kinds .segmented-option:nth-child(6) {
+    border-left: 0;
+  }
+
+  .market-kinds .segmented-option:first-child:nth-last-child(8),
+  .market-kinds .segmented-option:first-child:nth-last-child(8) ~ .segmented-option {
+    grid-column: span 5;
+  }
+
+  .market-kinds .segmented-option:first-child:nth-last-child(8) ~ .segmented-option:nth-child(5) {
+    border-top: 1px solid var(--system-line);
+    border-left: 0;
+  }
+
+  .market-kinds .segmented-option:first-child:nth-last-child(8) ~ .segmented-option:nth-child(6) {
     border-left: 1px solid var(--system-line);
   }
 }

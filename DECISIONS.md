@@ -3414,6 +3414,17 @@ Gracz (poz. 195) przez autora: pole „Bez ulepszeń”, jak na karcie przedmiot
 4. **Brakujący szczegół: jedno pole w całej grze.** Wszystkie te pola i pole w plecaku pamiętają jeden stan w przeglądarce, więc zaznaczone raz zostaje zaznaczone na kolejnych kartach.
 5. **Testy:** `test/engine.test.js` (liczby bez ulepszenia w widoku przedmiotu) i `test/companions.test.js` (podgląd towarzysza z `upgrades=off`).
 
+## Średnia cena z 30 dni na Targowisku (#334, 15.12.2026, od 0.7.55)
+
+Gracz przez autora (zrzut z Discorda, 15.12.2026): średnia cena ziół, mikstur i towarów z ostatnich 30 dni.
+
+1. **Co to za liczba.** Złoto, które kupujący zapłacili za oferty sprzedane w ostatnich 30 dniach (licytacje i „Kup teraz”), podzielone przez sprzedane sztuki, osobno dla każdego towaru (rodzaj i klucz, np. ziele, mikstura, materiał danej rzadkości, część, minerał, ryba, karta). Liczba dni to `averageDays` w `data/settlement.json` (`market`). Przedmioty do założenia jej nie mają, bo każdy jest inny.
+2. **Co się nie liczy.** Oferty bez kupca (wróciły albo wycofane), próbne oferty handlarza wersji testowej i sprzedaże starsze niż 30 dni. Opłata Targowiska nie zmienia liczby, bo to cena, którą zapłacił kupujący.
+3. **Gdzie ją widać.** Na karcie oferty towaru w „Ofertach graczy”, pod „Za sztukę” („Średnia cena z 30 dni: 12,5 zł za sztukę”), przy wyborze towaru do „Wystaw” pod ceną u złomiarza i w oknie ceny („Średnia cena na Targowisku z 30 dni: 12,5 zł za sztukę (sprzedano 40 szt.).”), także gdy wystawia się z plecaka albo ponownie z paczki. Towar, którego nikt nie kupił, ma „brak sprzedaży”.
+4. **Brakujący szczegół: skąd i jak często.** Serwer liczy średnie wszystkich towarów naraz (`GET /api/market/averages`, `getMarketAverages` w `src/server/market.js`) z istniejącego indeksu ofert po stanie i końcu, więc bez nowej migracji. Strona pyta o nie przy wejściu na Targowisko albo do okna ceny i trzyma je 10 minut.
+5. **Testy:** `test/market-averages.test.js` (co się liczy, a co nie) i `test/market-bag-page.test.js` (wiersz w oknie ceny).
+6. **Przy okazji: rodzaje towaru po trzy w rzędzie na telefonie.** Na zrzutach z 320 px cztery kafelki w pierwszym rzędzie łamały „Przedmioty” i „Materiały” w pół słowa. Teraz na telefonie jest 3 × 3 (przy ośmiu rodzajach, bez kart, ostatni rząd to dwie połówki), a od 640 px pięć nad czterema (cztery nad czterema przy ośmiu). Każda nazwa mieści się w jednej linii także po angielsku.
+
 ## Suwaki u handlarzy (#330, 14.12.2026, od 0.7.53)
 
 Autor: „Do tego przy sprzedaży i kupnie rzeczy u handlarzy powinny być suwaki poza samymi plusami”.

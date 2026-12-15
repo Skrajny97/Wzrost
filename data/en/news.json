@@ -2288,6 +2288,10 @@
     "0.7.54": {
       "title": "Version 0.7.54",
       "body": "- Every profession level now gives +8 to both of its stats instead of +5. This also counts for the levels you gained before.\n- An item reforged by Żelisław says “reforged by Żelisław” on every list, the Marketplace included, so you see it without opening its card.\n- The “Without upgrades” box is now also on the cards of Marketplace offers, on a companion's page in the Quarters, and in the Account Chest, the Guild Chest and the Storeroom. Tick it to compare the items as if neither had any upgrades."
+    },
+    "0.7.55": {
+      "title": "Version 0.7.55",
+      "body": "- The Marketplace shows the average price of the last 30 days for herbs, potions and every other good except items you can put on. It is the gold paid for sold offers divided by the pieces sold.\n- You see the average on an offer's card under the price for a piece, when you choose what to put up, and in the price window, also when you put something up from the Bag. When nobody has bought a good yet, it says “no sales”."
     }
   }
 }

@@ -11,7 +11,10 @@
 // report's copy; with every offer the character may have open, the button
 // is disabled with why. DECISIONS.md, „Wystaw z plecaka”. And the same sheet
 // for "Wystaw ponownie" (priceSheet's `again`): goods back from an offer go
-// up again whole, with that offer's prices filled in.
+// up again whole, with that offer's prices filled in. Under what the
+// scrapper pays, the price sheet says what a piece went for lately (a
+// player's idea passed on by the author, 15.12.2026), from the averages the
+// Targowisko gives (/api/market/averages).
 
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, test } from 'node:test';
@@ -31,6 +34,8 @@ let listedAnswer;
 // The Targowisko's numbers in the character's view (bagMarket on the server).
 const MARKET = { fee: 0.01, hours: 24, usualHours: 24, minHours: 1, maxPrice: 100000000, limit: 5, open: 0 };
 const AMULET = { id: 41, base: 'amulet', name: 'Lisi Amulet', slot: 'amulet', slotName: 'Amulet', level: 30, rarity: 'rare', rarityName: 'rzadki', color: '#3aa655', price: 60, properties: ['Wola +2'], lines: [] };
+// What a piece went for lately: the material sold, nothing else.
+const AVERAGES = { days: 30, prices: { 'material:tick-shell:common': { gold: 45, pieces: 3 } } };
 const MATERIAL = { key: 'tick-shell:common', materialId: 'tick-shell', name: 'Pancerz kleszcza', label: 'pancerz kleszcza', rarity: 'common', rarityName: 'pospolity', color: '#999', count: 12, part: 'Ścinki', price: 10 };
 
 function character({ market = MARKET, bag = [AMULET], equipment = {} } = {}) {
@@ -66,7 +71,14 @@ before(async () => {
   globalThis.fetch = async (path, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;
     sent.push({ method: options.method ?? 'GET', path: String(path), body });
-    const answer = String(path) === '/api/market/list' ? listedAnswer(body) : String(path).includes('/preview') ? { changes: {}, verdict: 'same' } : {};
+    const answer =
+      String(path) === '/api/market/list'
+        ? listedAnswer(body)
+        : String(path) === '/api/market/averages'
+          ? AVERAGES
+          : String(path).includes('/preview')
+            ? { changes: {}, verdict: 'same' }
+            : {};
     return new Response(JSON.stringify(answer), { status: 200 });
   };
   ({ itemSheet } = await import('../src/client/screens/character.js'));
@@ -193,8 +205,10 @@ describe("the bag's „Wystaw na Targowisku” on the page", () => {
     more.click();
     more.click();
     listButton().click();
+    await settled();
     assert.deepEqual(texts('sheet-title'), ['Pancerz kleszcza']);
     assert.deepEqual(texts('market-scrap'), ['U złomiarza: 10 zł za sztukę']);
+    assert.deepEqual(texts('market-average'), ['Średnia cena na Targowisku z 30 dni: 15 zł za sztukę (sprzedano 3 szt.).']);
     const count = inSheet((node) => node.getAttribute('id') === 'market-count')[0];
     assert.equal(count.getAttribute('value'), '3');
     assert.equal(count.getAttribute('max'), '12');
@@ -218,11 +232,13 @@ describe("the bag's „Wystaw na Targowisku” on the page", () => {
     ]) {
       const [, button] = bagListing(goods, pieces === undefined ? undefined : () => pieces);
       button.click();
+      await settled();
       const count = inSheet((node) => node.getAttribute('id') === 'market-count')[0];
       assert.equal(count.getAttribute('value'), String(expected), goods.kind);
       // The innkeeper buys the Spiżarnia's goods, the scrapper the others;
       // nobody the parts.
       assert.deepEqual(texts('market-scrap'), goods.kind === 'part' ? [] : [goods.kind === 'pantry' ? 'U karczmarza: 4 zł za sztukę' : `U złomiarza: ${goods.scrap} zł za sztukę`], goods.kind);
+      assert.deepEqual(texts('market-average'), ['Średnia cena na Targowisku z 30 dni: brak sprzedaży.'], goods.kind);
       count.value = String(expected);
       type('market-start', 10);
       type('market-buy-now', '');
