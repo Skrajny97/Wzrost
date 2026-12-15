@@ -76,6 +76,10 @@
     "name": "Explorations up to 4 hours",
     "message": "Explorations up to 4 hours unlocked."
   },
+  "hunts-8h": {
+    "name": "Explorations up to 8 hours",
+    "message": "Explorations up to 8 hours unlocked."
+  },
   "towers": {
     "name": "Towers",
     "message": "System Towers unlocked. Enter them in the Combat tab, in the Towers section. You fight there as often as you like, between explorations and even while working at a profession."

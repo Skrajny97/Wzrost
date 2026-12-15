@@ -2880,6 +2880,11 @@
       "id": "0.7.57",
       "title": "Wersja 0.7.57",
       "body": "- Przy każdym stole kart jest nowy przycisk „Rozegraj pozostałe partie”: w Salonie Gier, przy stołach mieszkańców Osady i przy rywalach w Arenie, w zakładce Karty. Przycisk widać, gdy zostały Ci na dziś co najmniej dwie partie.\n- W Salonie Gier i u mieszkańców gra rozegra za Ciebie od razu, jedna po drugiej, wszystkie dzisiejsze partie o stawkę, póki starczy złota na stawkę.\n- W Arenie gra rozegra wszystkie dzisiejsze partie: pierwszą z rywalem, przy którym naciśniesz przycisk, a każdą następną z tym, z którym masz szansę zgarnąć najwięcej punktów oceny kart.\n- Po serii zobaczysz każdą partię z wynikiem, nagrodami i nowymi kartami, a na dole, ile dała cała seria."
+    },
+    {
+      "id": "0.7.58",
+      "title": "Wersja 0.7.58",
+      "body": "- Eksploracje do 8 godzin od 75. poziomu postaci. Wyprawa 8-godzinna ma 12 walk i na godzinę daje tyle samo co krótsze wyprawy. Mikstur zabierzesz na nią do 12.\n- Posiłek: jednej potrawy możesz mieć naraz do 6 porcji. Premie pierwszych 3 porcji się sumują, a każda kolejna wydłuża posiłek: 4 porcje działają ×3 przez 5 h 20 min, 5 porcji przez 6 h 40 min, a 6 porcji przez 8 godzin, czyli na całą najdłuższą wyprawę.\n- Przy wyborze posiłku przed wyprawą widać, na ile starczy, np. „Żurek ×3 · na 8 h”."
     }
   ]
 }

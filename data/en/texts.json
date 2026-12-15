@@ -320,7 +320,8 @@
     { "name": "very short" },
     { "name": "short" },
     { "name": "medium" },
-    { "name": "long" }
+    { "name": "long" },
+    { "name": "very long" }
   ],
   "result": {
     "success": "Exploration complete.",

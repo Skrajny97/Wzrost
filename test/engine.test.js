@@ -1099,9 +1099,9 @@ describe('hunts', () => {
 
   test('fights grow with the length, never fewer on a longer one, rewards with the time', () => {
     // 1 minute: 1 fight, 5 minutes: 2, 15: 3, half an hour: 4, an hour: 6,
-    // 2 hours: 8, 4 hours: 10 (the author, 166: "nie może być więcej walk w
-    // krótkiej wyprawie niż w długiej").
-    assert.deepEqual([1, 5, 15, 30, 60, 120, 240].map((minutes) => explorationPace(minutes, content).fights), [1, 2, 3, 4, 6, 8, 10]);
+    // 2 hours: 8, 4 hours: 10, 8 hours: 12 (#335; the author, 166: "nie może
+    // być więcej walk w krótkiej wyprawie niż w długiej").
+    assert.deepEqual([1, 5, 15, 30, 60, 120, 240, 480].map((minutes) => explorationPace(minutes, content).fights), [1, 2, 3, 4, 6, 8, 10, 12]);
     assert.deepEqual([1, 5, 15].map((minutes) => hunt({ minutes }).fights.length), [1, 2, 3]);
     // A character that does not outgrow the place earns with the time.
     const settled = typicalCharacter('warrior', 43, content);
@@ -1757,15 +1757,17 @@ test('finds go straight into empty slots, the best one for each', () => {
 });
 
 describe('tutorial unlocks', () => {
-  test('hunts last up to 30 minutes, then grow to 1 h at level 25, 2 h at 35 and 4 h at 50', () => {
+  test('hunts last up to 30 minutes, then grow to 1 h at level 25, 2 h at 35, 4 h at 50 and 8 h at 75 (#335)', () => {
     // The slider starts at 1 minute, then moves in steps of 5 minutes.
     assert.deepEqual(huntDurations(1, content), [1, 5, 10, 15, 20, 25, 30]);
     assert.deepEqual(huntDurations(24, content).at(-1), 30);
-    assert.deepEqual([25, 34, 35, 49, 50, 500].map((level) => huntDurations(level, content).at(-1)), [60, 60, 120, 120, 240, 240]);
+    assert.deepEqual([25, 34, 35, 49, 50, 74, 75, 500].map((level) => huntDurations(level, content).at(-1)), [60, 60, 120, 120, 240, 240, 480, 480]);
     assert.equal(huntDurations(50, content).length, 49);
+    assert.equal(huntDurations(75, content).length, 97);
     assert.deepEqual(nextHuntUnlock(1, content), { level: 25, minutes: 60 });
     assert.deepEqual(nextHuntUnlock(35, content), { level: 50, minutes: 240 });
-    assert.equal(nextHuntUnlock(50, content), null);
+    assert.deepEqual(nextHuntUnlock(50, content), { level: 75, minutes: 480 });
+    assert.equal(nextHuntUnlock(75, content), null);
     assert.deepEqual(unlockedFeatures(1, content), []);
     // Szybkie Polowanie opens at level 2 too, since 0.6.94 (1630 A).
     assert.deepEqual(unlockedFeatures(2, content), ['stats', 'quick-hunts']);
@@ -2087,7 +2089,10 @@ test('the threat level rises with hunt length and falls with HP', () => {
   const order = ['low', 'moderate', 'high', 'very-high'];
   const full = estimateThreat({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, calm);
   const wounded = estimateThreat({ character, equipped, hp: 20, areaId: 'mossy-boulders' }, calm);
-  const durations = huntDurations(50, content);
+  // Without `longest` every length up to the game's longest (8 hours since
+  // #335); the server asks for the character's own.
+  const durations = huntDurations(500, content);
+  assert.deepEqual(Object.keys(estimateThreat({ character, equipped, hp: 9999, areaId: 'mossy-boulders', longest: 60 }, calm)).map(Number), huntDurations(26, content));
   assert.deepEqual(Object.keys(full).map(Number), durations);
   for (let i = 1; i < durations.length; i++) {
     assert.ok(order.indexOf(full[durations[i]]) >= order.indexOf(full[durations[i - 1]]));

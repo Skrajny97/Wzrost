@@ -32,6 +32,7 @@ import {
   explorationGold,
   generateItem,
   hireCost,
+  longestHunt,
   ownStories,
   partyStayText,
   questPeriod,
@@ -967,9 +968,11 @@ describe('companions through the API', () => {
     const areaId = 'mossy-boulders';
     // A Trudna wyprawa: since the weaker creatures (24.11.2026) a plain
     // exploration there is of low threat with either bond.
+    // As the server asks: up to the character's longest exploration (#335).
+    const longest = longestHunt(hero.level, content);
     const expected = (one) => {
-      const samples = threatSamples({ character: hero, equipped: [], areaId, companions: [one], hard: true }, content);
-      return estimateThreat({ character: hero, equipped: [], hp: samples.maxHp, areaId }, content, samples);
+      const samples = threatSamples({ character: hero, equipped: [], areaId, companions: [one], hard: true, longest }, content);
+      return estimateThreat({ character: hero, equipped: [], hp: samples.maxHp, areaId, longest }, content, samples);
     };
     const options = async () => (await call('GET', `/api/hunts/options?area=${areaId}&hard=1`, { cookie })).data.areas[0].threat;
     // The bond changes the threat of some lengths here.

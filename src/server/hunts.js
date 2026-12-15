@@ -9,6 +9,7 @@ import {
   freshMeal,
   mealName,
   mealOf,
+  mealStrength,
   mealTime,
   mealUse,
   boonLines,
@@ -221,7 +222,9 @@ function cachedSamples(player, character, equipped, areaId, now, hard = false, h
   const key = JSON.stringify([player.row.id, areaId, character.level, character.classLevel, character.points, character.skills, character.evolution, character.professions, gear, party, hard, character.core ?? null, potions, others]);
   let samples = samplesCache.get(key);
   if (!samples) {
-    samples = threatSamples({ character, equipped, areaId, companions, partners, hard, healing }, content());
+    // Its explorations only up to the character's longest (#335): a longer
+    // one is never shown.
+    samples = threatSamples({ character, equipped, areaId, companions, partners, hard, healing, longest: longestHunt(character.level, content()) }, content());
     if (samplesCache.size >= SAMPLES_CACHE_SIZE) samplesCache.delete(samplesCache.keys().next().value);
     samplesCache.set(key, samples);
   }
@@ -360,6 +363,10 @@ export async function huntOptions(context) {
   const met = JSON.parse(player.row.met ?? '[]');
   const healing = healingFor(player, params);
   const crew = params.get('party') === '1' ? await threatCrew(context.env.DB, player) : null;
+  // Each length the character may go on, no longer one (#335): the slider
+  // offers no other, and the lengths up to 8 hours would double the work
+  // and the answer for those who may not go on them yet.
+  const longest = longestHunt(character.level, content());
   // ?hard=1: the threats of a Trudna wyprawa, ?hell=1 of a Piekielna (which
   // wins when both come), from the challenge's level (629 A; the author,
   // 19.11.2026).
@@ -392,9 +399,9 @@ export async function huntOptions(context) {
       // the champion avoided (never above the plain one) and sought (never
       // below it), each with its level. The Walka screen shows the chance
       // under the level since 1579 (8.12.2026).
-      const plain = faintChances({ character, equipped, hp, areaId: id, catchUp, healing }, content(), samples);
-      const avoiding = eachLength(plain, faintChances({ character, equipped, hp, areaId: id, avoidRare: true, healing }, content(), samples), Math.min);
-      const seeking = eachLength(plain, faintChances({ character, equipped, hp, areaId: id, seekRare: true, catchUp, healing }, content(), samples), Math.max);
+      const plain = faintChances({ character, equipped, hp, areaId: id, catchUp, healing, longest }, content(), samples);
+      const avoiding = eachLength(plain, faintChances({ character, equipped, hp, areaId: id, avoidRare: true, healing, longest }, content(), samples), Math.min);
+      const seeking = eachLength(plain, faintChances({ character, equipped, hp, areaId: id, seekRare: true, catchUp, healing, longest }, content(), samples), Math.max);
       const threat = levelsOf(plain);
       return {
         id,
@@ -430,7 +437,7 @@ function yieldMeal(player, dishId, portions, minutes) {
   if (!cooking) return null;
   const before = mealOf(player.row.meal, content());
   const dish = dishId ? content().dishesById[dishId] : undefined;
-  const most = cooking.meal.portions;
+  const most = cooking.meal.most;
   const count = Number.isInteger(portions) ? Math.min(most, Math.max(1, portions)) : 1;
   const meal = dish ? freshMeal(dish.id, content(), Math.min(most, (before?.dish === dish.id ? before.portions : 0) + count)) : before;
   return meal ? (mealUse(meal, minutes, content()).bonus ?? null) : null;
@@ -908,8 +915,9 @@ export async function beginHunt(
 // 20.11.2026: „może dam opcję zjedzenia innego posiłku i zmarnowania
 // poprzedniego bonusu”): the meal at work ends at once, all its portions
 // and what it had left lost. The same dish adds its portions, up to
-// meal.portions together (the author, 20.11.2026: „maksymalnie do 3 potraw
-// jednego rodzaju na raz”), and gives the meal its full time again. Only
+// meal.most together (the author, 20.11.2026: „maksymalnie do 3 potraw
+// jednego rodzaju na raz”; 6 since #335, those past meal.portions
+// lengthening the meal), and gives the meal its full time again. Only
 // the meal the page showed (`replaces`: its dish's id, or { dish, portions
 // }) is replaced or added to: one eaten meanwhile elsewhere is the usual
 // "changed meanwhile".
@@ -918,13 +926,13 @@ function mealEaten(player, dishId, replaces = null, count = 1) {
   const before = mealOf(player.row.meal, content());
   const dish = typeof dishId === 'string' ? content().dishesById[dishId] : undefined;
   if (!dish) throw new ApiError(400, 'unknown_dish', 'Nie ma takiej potrawy.');
-  const most = cooking.meal.portions;
+  const most = cooking.meal.most;
   if (!Number.isInteger(count) || count < 1 || count > most) throw new ApiError(400, 'invalid_portions', `Wybierz od 1 do ${most} porcji.`);
   const seen = replaces !== null && typeof replaces === 'object' ? replaces : { dish: replaces };
   if (before && (seen.dish !== before.dish || (seen.portions !== undefined && seen.portions !== before.portions))) throw characterChanged();
   const had = before?.dish === dish.id ? before.portions : 0;
   if (had + count > most) {
-    throw new ApiError(409, 'meal_full', say(cooking.texts, 'mealFull', 0, { dish: mealName(dish, had, content()), time: mealTime(before.left), most }));
+    throw new ApiError(409, 'meal_full', say(cooking.texts, 'mealFull', 0, { dish: mealName(dish, mealStrength(had, content()), content()), time: mealTime(before.left), most }));
   }
   if (!((pantryOf(player.row)[dish.id] ?? 0) >= count)) throw new ApiError(409, 'no_dish', say(cooking.texts, 'noDish', 0));
   return { before, meal: freshMeal(dish.id, content(), had + count) };

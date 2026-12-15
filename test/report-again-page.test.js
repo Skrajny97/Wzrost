@@ -35,7 +35,7 @@ const dish = (id, name, count) => ({
   name,
   count,
   bonus: '+12% XP z wyprawy',
-  stacks: [1, 2, 3].map((portions) => ({ name: portions > 1 ? `${name} ×${portions}` : name, bonus: `+${12 * portions}% XP z wyprawy` })),
+  stacks: [1, 2, 3].map((portions) => ({ name: portions > 1 ? `${name} ×${portions}` : name, bonus: `+${12 * portions}% XP z wyprawy`, strength: portions, minutes: 240 })),
 });
 // A potion of the bag as the server shows it (bagPotions).
 const potion = (id, name, fight, amount, count) => ({ id, name, count, fight, amount, cures: fight === 'cure' ? 'poisoned' : null, carry: null, usable: true });

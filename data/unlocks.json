@@ -120,6 +120,13 @@
     "message": "Odblokowano eksploracje do 4 godzin."
   },
   {
+    "id": "hunts-8h",
+    "name": "Eksploracje do 8 godzin",
+    "level": 75,
+    "huntMinutes": 480,
+    "message": "Odblokowano eksploracje do 8 godzin."
+  },
+  {
     "id": "towers",
     "name": "Wieże",
     "level": 50,

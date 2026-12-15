@@ -2135,7 +2135,8 @@
           "additionalProperties": false,
           "required": [
             "minutes",
-            "portions"
+            "portions",
+            "most"
           ],
           "properties": {
             "minutes": {
@@ -2145,9 +2146,13 @@
             "portions": {
               "type": "integer",
               "minimum": 1
+            },
+            "most": {
+              "type": "integer",
+              "minimum": 1
             }
           },
-          "description": "Posiłek (999.5 v2): ile minut wypraw działa zjedzona potrawa i ile porcji jednej potrawy działa naraz (20.11.2026); ich premie się sumują, a każda zjedzona porcja przywraca pełny czas."
+          "description": "Posiłek (999.5 v2): ile minut wypraw działa zjedzona potrawa i ile porcji jednej potrawy działa naraz (20.11.2026); ich premie się sumują, a każda zjedzona porcja przywraca pełny czas. most: ile porcji jednej potrawy zjesz naraz (od 0.7.58: 6, #335); te ponad portions wydłużają posiłek, każda o swoją część minutes, więc 6 porcji to premia ×3 przez 8 godzin wypraw."
         },
         "bonuses": {
           "type": "object",

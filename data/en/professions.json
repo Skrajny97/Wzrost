@@ -391,7 +391,7 @@
     },
     "about": [
       "You choose a recipe and how many dishes. The fish and crops come from the Pantry, and some recipes also need herbs from the bag. With each Cooking level the System reveals new recipes, and the work goes faster.",
-      "The dishes go to the Pantry. You eat them as you set out on an exploration, in the exploration's options, or at once from the Pantry in the bag while the character is not on an exploration. The bonus works for 4 hours of explorations: a 4-hour exploration uses it all, shorter ones use it up in turn. You can have up to 3 portions of the same dish at once: their bonuses add up, and each portion eaten gives the meal its full 4 hours again. You can eat another dish sooner: it replaces the last one, whose bonus is lost."
+      "The dishes go to the Pantry. You eat them as you set out on an exploration, in the exploration's options, or at once from the Pantry in the bag while the character is not on an exploration. The bonus works for 4 hours of explorations: a 4-hour exploration uses it all, shorter ones use it up in turn. You can have up to 6 portions of the same dish at once. The bonuses of the first 3 portions add up, and each one after that makes the meal last longer: 6 portions give a triple bonus for 8 hours, the whole of the longest exploration. Each portion eaten gives the meal its full time again. You can eat another dish sooner: it replaces the last one, whose bonus is lost."
     ],
     "texts": {
       "report": [

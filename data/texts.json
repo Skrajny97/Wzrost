@@ -319,7 +319,8 @@
     { "upTo": 10, "name": "bardzo krótka" },
     { "upTo": 30, "name": "krótka" },
     { "upTo": 120, "name": "średnia" },
-    { "name": "długa" }
+    { "upTo": 240, "name": "długa" },
+    { "name": "bardzo długa" }
   ],
   "result": {
     "success": "Wyprawa zakończona.",
