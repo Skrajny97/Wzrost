@@ -682,7 +682,7 @@ async function privateAllowed(db, userId, other) {
     db.prepare('SELECT 1 FROM chat_blocks WHERE user_id = ? AND blocked_id = ?').bind(userId, other.user_id),
     db.prepare('SELECT 1 FROM chat_blocks WHERE user_id = ? AND blocked_id = ?').bind(other.user_id, userId),
   ]);
-  if (hiding.results.length > 0) throw new ApiError(403, 'hiding', `${other.name} jest wśród ukrytych postaci. Pokaż ją nad czatem, żeby napisać.`);
+  if (hiding.results.length > 0) throw new ApiError(403, 'hiding', `${other.name} jest wśród ukrytych postaci. Pokaż ją w ustawieniach czatu, żeby napisać.`);
   if (hidden.results.length > 0) throw new ApiError(403, 'refused', `${other.name} nie przyjmuje Twoich wiadomości.`);
 }
 
