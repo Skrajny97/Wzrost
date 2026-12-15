@@ -1242,9 +1242,9 @@
     "ent-summon": {
       "name": "Summon Ent",
       "style": "defence",
-      "description": "A tree-being with bark as hard as stone grows out of the ground. It draws the blows to itself and strikes back with its branches.",
+      "description": "A tree-being with bark as hard as stone grows out of the ground. It draws the blows to itself for a long time and strikes back with its branches.",
       "effect": "Summons an ent for {turns} of their own turns. The ent stands before the character with HP equal to {hp%} of the character's max mana and draws the enemies' blows onto itself. Every turn it lashes a random enemy with its branches for {power%} damage.",
-      "brief": "Summons an ent that draws the blows and lashes enemies with its branches.",
+      "brief": "Summons a sturdy ent that draws the blows for a long time and lashes enemies with its branches.",
       "params": {
         "summonName": "Ent"
       }
@@ -1252,9 +1252,9 @@
     "bear-summon": {
       "name": "Summon Bear",
       "style": "attack",
-      "description": "A bear steps out of the thicket and stands between the Druid and the enemies. Whoever comes closer will feel its claws.",
+      "description": "A bear steps out of the thicket and stands between the Druid and the enemies. It falls sooner than the ent, but its claws hit much harder.",
       "effect": "Summons a bear for {turns} of their own turns. The bear stands before the character with HP equal to {hp%} of the character's max mana and draws the enemies' blows onto itself. Every turn it rakes a random enemy with its claws for {power%} damage.",
-      "brief": "Summons a bear that draws the blows and rakes enemies with its claws.",
+      "brief": "Summons a bear that rakes enemies with its claws harder than the ent, but falls sooner.",
       "params": {
         "summonName": "Bear"
       }

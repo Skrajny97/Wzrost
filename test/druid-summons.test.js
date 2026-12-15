@@ -303,6 +303,23 @@ describe('the Druid line\'s summons draw the foes\' blows and stand longer', () 
   });
 });
 
+// The Ent holds, the Bear strikes (the author, 15.12.2026: „Mam wrażenie, że
+// u Druida niedźwiedź i ent nie mają zrobionych oddzielnych funkcji, mimo że
+// niby dzielą się na obronę i atak - mają podobne obrażenia i HP”): they had
+// 0.78 and 0.61 of the mana's pool in HP and 2.72 and 2.64 in blows at the
+// skill's top level. The Ent and the Prastary dąb grown from it got ×1.13 HP,
+// the Bear half its HP and ×1.35 its blows (DECISIONS.md, „Druid: ent
+// wytrzymały, niedźwiedź bije mocniej”).
+describe('the Druid\'s Ent and Bear split the work', () => {
+  test('the Ent has more than twice the Bear\'s HP and the Bear strikes over a quarter harder, at the first and the top level of the skill', () => {
+    const { 'ent-summon': ent, 'bear-summon': bear } = content.skillsById;
+    for (const at of [0, 1]) {
+      assert.ok(ent.params.hp[at] > 2 * bear.params.hp[at], `HP, end ${at}`);
+      assert.ok(bear.params.power[at] > 1.25 * ent.params.power[at], `blows, end ${at}`);
+    }
+  });
+});
+
 describe('the Druid line on explorations (tools/class-balance-sim.mjs)', () => {
   // Four-hour explorations of the newest place with companions, the
   // realistic player of tools/difficulty-sim.mjs, 120 of them: before the

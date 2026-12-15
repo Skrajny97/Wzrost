@@ -6275,14 +6275,14 @@ summary {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.salvage-worse {
+.salvage-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
   margin: 0 0 8px;
 }
-.salvage-worse .muted {
+.salvage-tools .muted {
   margin: 0;
   flex: 1 1 14em;
   min-width: 0;

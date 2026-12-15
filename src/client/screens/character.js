@@ -2186,6 +2186,7 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
         : t('Każda rzadkość części to osobne zlecenie stołu. Zaznaczone potrzebują ich: {count}, a wolne miejsca w kolejce: {room}.', { count: parts.length, room });
     takeApart.textContent = items.length > 0 ? t('Rozbierz ({count})', { count: formatNumber(items.length) }) : t('Rozbierz');
     takeApart.disabled = items.length === 0 || tooMany;
+    markAll.textContent = allMarked() ? t('Odznacz wszystko') : t('Zaznacz wszystko ({count})', { count: formatNumber(markable.length) });
   };
   /** @type {Map<string, HTMLElement>} */
   const tiles = new Map();
@@ -2249,13 +2250,40 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
     }
     update();
   };
-  const worseTools =
-    worse.length > 0 &&
+  // "Zaznacz wszystko" (the author, 15.12.2026: „w Plecaku kiedy klika się
+  // rozbierz kilka i otwiera się nowe okno rozbiórki to niech w nim będzie
+  // opcja "Zaznacz wszystko"”): every item the table takes now, never a
+  // favourite; with all of them marked it turns into "Odznacz wszystko". In
+  // the sheet from the bag and on the table's own screen alike.
+  const markable = bag.filter((item) => takes(item) && !item.favorite);
+  const allMarked = () => markable.length > 0 && markable.every((item) => marked.has(item.id));
+  const markAll = h('button', {
+    type: 'button',
+    class: 'button button--system button--small',
+    'data-salvage': 'all',
+    onClick: () => {
+      const unmark = allMarked();
+      for (const item of markable) {
+        if (unmark) marked.delete(item.id);
+        else if (!marked.has(item.id)) {
+          marked.add(item.id);
+          last = item.id;
+        }
+        tiles.get(item.id)?.setAttribute('aria-pressed', String(!unmark));
+      }
+      update();
+    },
+  });
+  const tools =
+    (markable.length > 1 || worse.length > 0) &&
     h(
       'div',
-      { class: 'salvage-worse' },
-      h('button', { type: 'button', class: 'button button--system button--small', onClick: markWorse, text: t('Zaznacz gorsze ({count})', { count: formatNumber(worse.length) }) }),
-      h('p', { class: 'muted', text: t('Zaznacza przedmioty gorsze od tych, które nosi postać, jeśli żaden towarzysz nie dostałby z nimi więcej Mocy. Ulubionych nie zaznacza.') }),
+      { class: 'salvage-tools' },
+      markable.length > 1 && markAll,
+      worse.length > 0 && [
+        h('button', { type: 'button', class: 'button button--system button--small', onClick: markWorse, text: t('Zaznacz gorsze ({count})', { count: formatNumber(worse.length) }) }),
+        h('p', { class: 'muted', text: t('Zaznacza przedmioty gorsze od tych, które nosi postać, jeśli żaden towarzysz nie dostałby z nimi więcej Mocy. Ulubionych nie zaznacza.') }),
+      ],
     );
   const go = async (button) => {
     const items = chosen();
@@ -2305,7 +2333,7 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
   const grid = h('ul', { class: 'bag-grid salvage-grid' }, bag.map(tile));
   return {
     nodes: [
-      worseTools,
+      tools,
       grid,
       dim && h('p', { class: 'muted', text: t('Przyciemnionych stół jeszcze nie bierze: ich rzadkość wymaga wyższego poziomu Stołu rozbiórki.') }),
       bag.some((item) => item.favorite) && h('p', { class: 'muted', text: t('Przedmiotów z gwiazdką stół nie rozbierze: to Twoje ulubione. Gwiazdkę zdejmiesz w karcie przedmiotu.') }),

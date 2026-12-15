@@ -2885,6 +2885,11 @@
       "id": "0.7.58",
       "title": "Wersja 0.7.58",
       "body": "- Eksploracje do 8 godzin od 75. poziomu postaci. Wyprawa 8-godzinna ma 12 walk i na godzinę daje tyle samo co krótsze wyprawy. Mikstur zabierzesz na nią do 12.\n- Posiłek: jednej potrawy możesz mieć naraz do 6 porcji. Premie pierwszych 3 porcji się sumują, a każda kolejna wydłuża posiłek: 4 porcje działają ×3 przez 5 h 20 min, 5 porcji przez 6 h 40 min, a 6 porcji przez 8 godzin, czyli na całą najdłuższą wyprawę.\n- Przy wyborze posiłku przed wyprawą widać, na ile starczy, np. „Żurek ×3 · na 8 h”."
+    },
+    {
+      "id": "0.7.59",
+      "title": "Wersja 0.7.59",
+      "body": "- Skrzynia Konta, zakładka Karty: nowy przycisk „Włóż karty spoza talii”. Wkłada naraz wszystkie karty, których nie ma w żadnej z Twoich talii, ze wszystkimi sztukami. Karty z talii i z trwającej partii zostają. Przed włożeniem gra powie, ile kart i sztuk trafi do skrzyni i czy spadnie premia kolekcji.\n- Plecak, „Rozbierz kilka”: nowy przycisk „Zaznacz wszystko”. Zaznacza naraz wszystkie przedmioty, które Stół rozbiórki może rozebrać, bez ulubionych. Gdy wszystko jest zaznaczone, przycisk zmienia się na „Odznacz wszystko”.\n- Druid: ent i niedźwiedź mają teraz różne zadania. Ent ma więcej HP i dłużej ściąga na siebie ciosy wrogów, a niedźwiedź ma teraz połowę dawnego HP, ale bije o 35% mocniej niż dotąd. Prastary dąb Arcydruida, który wyrasta z enta, też ma więcej HP."
     }
   ]
 }

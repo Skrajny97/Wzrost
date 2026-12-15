@@ -28,7 +28,9 @@
 // its small picture and „Weź”, and the character's collection is under "Włóż
 // kartę", its cards' faces to choose from. Both ask how many copies, with
 // the card at the level the move would give. Their words come from the data
-// (cards.json texts.goods), with the chest's answer.
+// (cards.json texts.goods), with the chest's answer. And "Włóż karty spoza
+// talii" (a player's idea the author passed on, 15.12.2026), every card of
+// no deck at once (putSpare).
 //
 // And the account's gold (`chest.gold`; DECISIONS.md, "Złoto w Skrzyni Konta
 // (19.11.2026)"; the author: „dorób złoto możliwe do przenoszenia miedzy
@@ -54,7 +56,7 @@ import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { itemTip } from '../item-tip.js';
 import { call, state, walletEntries } from '../state.js';
-import { closeSheet, openSheet, systemPanel, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { bagItemTile, bagSortRow, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, materialTitle, sortBag, upgradeBadge, waitBadge } from './character.js';
 
 // The chip open last, kept while the game is open: "items", a kind of goods
@@ -758,6 +760,7 @@ export function mountChest(container, onBack) {
     const inChest = chest.goods.filter(isCard);
     const picking = marking?.tab === 'card';
     const own = chest.cards?.own ?? [];
+    const spare = chest.cards?.spare ?? { count: 0 };
     return [
       h(
         'section',
@@ -798,6 +801,21 @@ export function mountChest(container, onBack) {
             ),
             own.length > 0 && h('button', { type: 'button', class: 'button button--world button--small', 'data-guide': 'chest-put-card', text: words().put, onClick: pickSheet }),
           ),
+        // "Włóż karty spoza talii": the cards of no deck, all at once.
+        chest.cards &&
+          !picking &&
+          spare.count > 0 &&
+          h(
+            'div',
+            { class: 'bag-actions' },
+            h('button', {
+              type: 'button',
+              class: 'button button--world button--small',
+              'data-chest-put': 'spare-cards',
+              text: filled(words().putSpare, { count: formatNumber(spare.count) }),
+              onClick: (event) => putSpare(event.currentTarget),
+            }),
+          ),
       ),
       picking ? markBar(inChest, goodKey, (keys) => ({ goods: keys })) : null,
     ];
@@ -833,6 +851,43 @@ export function mountChest(container, onBack) {
       creatures.length > 0 && grid(creatures),
       effects.length > 0 && [h('h3', { class: 'profile-section', text: words().pickEffects }), grid(effects)],
     );
+  }
+
+  // "Włóż karty spoza talii" (the author passed on a player's idea,
+  // 15.12.2026: „Powinna być opcja "włóż wszystkie karty które nie są w
+  // talii"”): the question with how many cards and copies go in and, when it
+  // falls, the collection's bonus now and after (the server's `spare`), then
+  // one request (putManyInChest { all: 'cards' }); a chest changed meanwhile
+  // (409) is read again.
+  async function putSpare(button) {
+    const { spare } = chest.cards;
+    const { now, after } = spare.bonus;
+    const percent = (share) => formatNumber(Math.round(share * 100));
+    const sure = await confirmAction({
+      title: words().putSpareTitle,
+      text: [
+        filled(words().putSpareText, { count: formatNumber(spare.count), copies: formatNumber(spare.copies) }),
+        (after.xp < now.xp || after.gold < now.gold) &&
+          (after.xp > 0 || after.gold > 0
+            ? filled(words().putSpareBonus, { xp: percent(now.xp), gold: percent(now.gold), xpAfter: percent(after.xp), goldAfter: percent(after.gold) })
+            : filled(words().putSpareBonusGone, { xp: percent(now.xp), gold: percent(now.gold) })),
+      ]
+        .filter(Boolean)
+        .join(' '),
+      confirmLabel: words().putSpareButton,
+    });
+    if (!sure) return;
+    await withButton(button, async () => {
+      let put;
+      try {
+        ({ chest, put } = await call('POST', '/api/chest/put-many', { all: 'cards' }));
+      } catch (error) {
+        if (error.status === 409) await load();
+        throw error;
+      }
+      toast(filled(words().putSpareDone, { count: formatNumber(put.count), copies: formatNumber(put.copies) }));
+      render();
+    });
   }
 
   // How many copies of a card to put in (`put`: an entry of the collection)

@@ -2304,6 +2304,10 @@
     "0.7.58": {
       "title": "Version 0.7.58",
       "body": "- Explorations of up to 8 hours from character level 75. An 8-hour exploration has 12 fights and gives as much per hour as the shorter ones. You can take up to 12 potions on it.\n- Meal: you can have up to 6 portions of one dish at once. The bonuses of the first 3 portions add up, and each one after that makes the meal last longer: 4 portions work ×3 for 5 h 20 min, 5 portions for 6 h 40 min, and 6 portions for 8 hours, the whole of the longest exploration.\n- When you pick a meal before an exploration, you see how long it lasts, e.g. “Żurek ×3 · for 8 h”."
+    },
+    "0.7.59": {
+      "title": "Version 0.7.59",
+      "body": "- Account Chest, Cards tab: a new button, “Put in cards outside decks”. It puts in at once every card that is in none of your decks, with all its copies. Cards in a deck or in a match being played stay. Before it does, the game tells you how many cards and copies go to the chest and whether your collection bonus drops.\n- Bag, “Disassemble several”: a new button, “Mark all”. It marks at once every item the Disassembly Table can take apart, except favourites. With everything marked, the button turns into “Unmark all”.\n- Druid: the ent and the bear now have different jobs. The ent has more HP and draws the enemies' blows for longer, while the bear now has half its former HP but hits 35% harder than before. The Archdruid's Ancient Oak, which grows from the ent, has more HP too."
     }
   }
 }
