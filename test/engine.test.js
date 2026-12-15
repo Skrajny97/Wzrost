@@ -2065,6 +2065,21 @@ describe('item comparisons', () => {
     // Into an empty slot: no worn item's lines.
     assert.equal(compareWithoutUpgrades(character, [ring], found, content).lines.worn, null);
   });
+
+  // The same box over the comparisons the pages draw themselves: on the
+  // Targowisko's cards and in the companions' menu (a player through the
+  // author, 15.12.2026).
+  test("an upgraded item's view carries its lines without the upgrade too, as the bag's comparison counts them; an item at +0 has none", () => {
+    const sword = { base: 'sword', slot: 'weapon', level: 1, rarity: 'common', affixes: [], damage: { min: 10, max: 14 } };
+    const upgraded = { ...sword, upgrade: 10, stars: 2 };
+    const view = itemView(upgraded, content);
+    assert.deepEqual(view.bareLines, itemLines({ ...upgraded, upgrade: 0 }, content));
+    assert.notDeepEqual(view.bareLines, view.lines);
+    // Its stars stay, as without upgrades on the bag's card.
+    assert.equal(view.bareLines.find((line) => line.id === 'damage').text, '12–17');
+    assert.equal('bareLines' in itemView(sword, content), false);
+    assert.equal('bareLines' in itemView({ ...sword, upgrade: 0 }, content), false);
+  });
 });
 
 test('the threat level rises with hunt length and falls with HP', () => {

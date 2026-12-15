@@ -2860,6 +2860,11 @@
       "id": "0.7.53",
       "title": "Wersja 0.7.53",
       "body": "- U handlarzy wybierzesz liczbę sztuk suwakiem albo przyciskami „−” i „+”. Tak jest u Jagny, Wszebora i Gościwita, w Kuźni i w plecaku, gdy sprzedajesz coś złomiarzowi albo Zbylutowi.\n- Przycisk kupna od razu pokazuje cenę za wybraną liczbę sztuk, np. „Kup za 300 zł”.\n- Złomiarz w Obozie ma przy każdej części przycisk „Wybierz ilość”: kupisz u niego tyle części, ile chcesz, a nie tylko 1 albo 10."
+    },
+    {
+      "id": "0.7.54",
+      "title": "Wersja 0.7.54",
+      "body": "- Każdy poziom profesji daje teraz +8 do obu jej statystyk zamiast +5. Liczy się to też za poziomy zdobyte wcześniej.\n- Przedmiot przekuty u Żelisława ma dopisek „przekuty u Żelisława” na każdej liście, także na Targowisku, więc widać to bez otwierania karty.\n- Pole „Bez ulepszeń” jest teraz także na kartach ofert na Targowisku, na stronie towarzysza w Kwaterach oraz w Skrzyni Konta, Skrzyni Gildii i Przechowalni. Po zaznaczeniu porównasz przedmioty tak, jakby żaden nie miał ulepszeń."
     }
   ]
 }

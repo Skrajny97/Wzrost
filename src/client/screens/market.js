@@ -36,7 +36,7 @@ import { t } from '../i18n.js';
 import { powerBox, simpleMode } from '../power.js';
 import { call, serverNow, state } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from '../ui.js';
-import { classFits, classLines, compareTable, gemFold, itemSummary, levelLocked, levelLockText, propertyLines, starsLine } from './character.js';
+import { bareCompare, bareOf, bareTitle, classFits, classLines, compareTable, gemFold, itemSummary, levelLocked, levelLockText, propertyLines, starsLine } from './character.js';
 
 // The tabs and the names of kinds and reasons below are Polish, shown
 // through t(). The Rejestr of the character's trade (the author,
@@ -316,11 +316,23 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
   const companions = (wearers ?? []).map((id) => team.find((companion) => companion.id === id)).filter(Boolean);
   const chosen = companions.find((companion) => companion.id === first);
   const others = companions.filter((companion) => companion !== chosen);
-  const compared = [
-    chosen && companionCompare(chosen, item),
-    usable && (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
-    others.map((companion) => companionCompare(companion, item)),
-  ];
+  // "Bez ulepszeń" over the comparisons where the item or one of those it is
+  // set beside has an upgrade (bareCompare; a player through the author,
+  // 15.12.2026), each table then with the numbers without them.
+  const wornBy = (companion) => companion.wear.find((place) => place.slot === item.slot)?.item ?? null;
+  const beside = [usable && worn, ...companions.map(wornBy)].filter(Boolean);
+  const upgraded = beside.length > 0 && [item, ...beside].some((one) => one.upgrade > 0);
+  const compared = bareCompare(
+    (off) => [
+      chosen && companionCompare(chosen, item, off),
+      usable &&
+        (worn
+          ? compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {})
+          : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
+      others.map((companion) => companionCompare(companion, item, off)),
+    ],
+    upgraded,
+  );
   const properties = h(
     'ul',
     { class: 'item-properties' },
@@ -333,7 +345,7 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
     classLines(item),
     // Raised by the Kowal, once per item: a buyer sees it before buying
     // (the author, 12.11.2026).
-    item.raised && h('li', { class: 'item-classes', text: t('Kowal już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
+    item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
     item.price !== undefined && h('li', { class: 'item-price', text: t('U złomiarza: {gold} złota', { gold: formatNumber(item.price) }) }),
   );
   // Its numbers too wait under "Szczegóły" then, as on the bag's card
@@ -433,11 +445,13 @@ function linkedNames(companions, open) {
 
 // An item beside what a companion who can put it on wears in its slot, as
 // the companion's page compares them (companion-page.js); the Skrzynia
-// Gildii's cards too (guild-chest.js).
-export function companionCompare(companion, item) {
+// Gildii's cards too (guild-chest.js). `off`: both without their upgrades
+// ("Bez ulepszeń", bareCompare).
+export function companionCompare(companion, item, off = false) {
   const worn = companion.wear.find((place) => place.slot === item.slot)?.item ?? null;
+  const title = t('Porównanie z tym, co nosi {name}', { name: companion.name });
   return worn
-    ? compareTable(item, worn, { title: t('Porównanie z tym, co nosi {name}', { name: companion.name }), wornLabel: t('Nosi'), counted: {} })
+    ? compareTable(bareOf(item, off), bareOf(worn, off), { title: off ? bareTitle(title) : title, wornLabel: t('Nosi'), counted: {} })
     : h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) });
 }
 

@@ -621,6 +621,16 @@ describe('companions through the API', () => {
     assert.equal(preview.data.worn, null);
     const instead = await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(candidate.id)}&itemId=${weapon}`, { cookie });
     assert.equal(instead.data.worn.name, hired.wear.find((place) => place.slot === 'weapon').item.name);
+    // "Bez ulepszeń" on its page (a player through the author, 15.12.2026):
+    // the weapon at +10 counts as at +0, as if it had none.
+    const { data: kept } = await database.prepare('SELECT data FROM items WHERE id = ?').bind(weapon).first();
+    await database.prepare("UPDATE items SET data = json_set(data, '$.upgrade', 10) WHERE id = ?").bind(weapon).run();
+    const ask = async (off) => (await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(candidate.id)}&itemId=${weapon}${off ? '&upgrades=off' : ''}`, { cookie })).data;
+    const [upgraded, bare] = [await ask(false), await ask(true)];
+    assert.deepEqual(bare.changes, instead.data.changes);
+    assert.notDeepEqual(upgraded.changes, bare.changes);
+    assert.ok(upgraded.after.damage > bare.after.damage, JSON.stringify([upgraded.after.damage, bare.after.damage]));
+    await database.prepare('UPDATE items SET data = ? WHERE id = ?').bind(kept, weapon).run();
     // The list's mark of each item it can put on now, from the start, and
     // the same as its preview's (a player, 2.12.2026).
     assert.deepEqual(Object.keys(hired.verdicts).map(Number).sort(), [...hired.wearable].sort());

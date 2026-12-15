@@ -40,7 +40,7 @@ import { playMinigame } from '../minigame.js';
 import { characterLook, portraitLayers } from '../cosmetics.js';
 import { SLOT_ICONS } from '../icons.js';
 import { itemTip } from '../item-tip.js';
-import { classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
+import { bareCompare, bareOf, bareTitle, classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
 import { detailsFold, powerBox, powerChange, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 
@@ -1872,10 +1872,11 @@ export function mountProfessions(container, { params, navigate }) {
     const team = state.character.team ?? [];
     if (!fits && !(simpleMode() && team.length > 0)) return null;
     const worn = fits ? (character.equipment?.[item.slot] ?? null) : null;
+    // "Bez ulepszeń" over it where one of the two has an upgrade (bareCompare).
     const compared = !fits
       ? null
       : worn
-        ? compareTable(item, worn)
+        ? h('div', {}, bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {}), item.upgrade > 0 || worn.upgrade > 0))
         : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) });
     if (!simpleMode()) return compared;
     const key = `${item.id}:${character.combat?.power ?? ''}`;
@@ -1906,7 +1907,7 @@ export function mountProfessions(container, { params, navigate }) {
       'span',
       { class: 'salvage-last-text' },
       h('span', { class: 'item-name', vars: { '--rarity': item.color }, text: itemTitle(item) }),
-      h('span', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier].filter(Boolean).join(' · ') }),
+      h('span', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier, item.raised && t('przekuty u Żelisława')].filter(Boolean).join(' · ') }),
       stats && item.properties?.length > 0 && h('span', { class: 'item-stats', text: item.properties.join(' · ') }),
     ),
   ];

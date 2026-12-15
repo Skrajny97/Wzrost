@@ -25,7 +25,7 @@ import { itemTip } from './item-tip.js';
 import { portrait } from './portraits.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet, systemPanel, toast, withButton } from './ui.js';
-import { anvilSection, compareTable, enchanterLink, itemDetails, itemProperties, itemSummary, itemTitle, simpleHead, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
+import { anvilSection, bareCompare, bareOf, bareTitle, compareBare, compareTable, enchanterLink, itemDetails, itemProperties, itemSummary, itemTitle, simpleHead, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
 
 const QUARTERS = '#/oboz/quarters';
 
@@ -497,22 +497,46 @@ export function mountCompanionPage(container, { params }) {
       const mark = h('span', { class: 'companion-verdict' }, verdictMark(companion.verdicts?.[item.id]));
       const unfolded = wearable.length === 1 || item.id === focusId;
       const power = powerOf(item);
-      let asked = false;
+      // "Bez ulepszeń" over the comparison and „Po założeniu” where the item
+      // or what the companion wears has an upgrade (a player through the
+      // author, 15.12.2026, as on the bag's card): the server's answer for
+      // each state of the box asked for once, the last one asked for shown.
+      const upgraded = Boolean(worn) && (item.upgrade > 0 || worn.upgrade > 0);
+      let bare = upgraded && compareBare();
+      const answers = {};
+      let shown = 0;
       const ask = async () => {
-        if (asked) return;
-        asked = true;
+        const off = bare;
+        const path = `/api/settlement/companion-preview?companionId=${encodeURIComponent(companionId)}&itemId=${encodeURIComponent(item.id)}${off ? '&upgrades=off' : ''}`;
+        const mine = ++shown;
+        if (!answers[path]) {
+          fill(preview, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
+          answers[path] = call('GET', path);
+        }
         try {
-          const answer = await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(companionId)}&itemId=${encodeURIComponent(item.id)}`);
-          fillPreview(preview, answer);
-          const verdict = verdictMark(answer.verdict);
+          const answer = await answers[path];
+          if (mine !== shown) return;
+          fillPreview(preview, answer, off);
+          // The mark by its name keeps the verdict with the upgrades.
+          const verdict = !off && verdictMark(answer.verdict);
           if (verdict) mark.replaceChildren(verdict);
         } catch {
-          asked = false;
-          fill(preview);
+          delete answers[path];
+          if (mine === shown) fill(preview);
         }
       };
+      const title = t('Porównanie z tym, co nosi {name}', { name: companion.name });
       const compared = worn
-        ? compareTable(item, worn, { title: t('Porównanie z tym, co nosi {name}', { name: companion.name }), wornLabel: t('Nosi'), counted: {} })
+        ? h(
+            'div',
+            {},
+            bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), { title: off ? bareTitle(title) : title, wornLabel: t('Nosi'), counted: {} }), upgraded, {
+              onChange: (off) => {
+                bare = off;
+                ask();
+              },
+            }),
+          )
         : h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) });
       // In the simplified mode the item's Moc for the companion at once,
       // from the companion's numbers, and the rest, asked of the server
@@ -589,8 +613,8 @@ export function mountCompanionPage(container, { params }) {
   // What putting the item on changes in the companion's numbers (the
   // server's companionPreview, previewNodes): the verdict on the whole, then
   // each number that changes.
-  function fillPreview(box, answer) {
-    fill(box, previewNodes(answer, { judged: !answer.power }));
+  function fillPreview(box, answer, bare = false) {
+    fill(box, previewNodes(answer, { judged: !answer.power, bare }));
   }
 
   render();

@@ -2284,6 +2284,10 @@
     "0.7.53": {
       "title": "Version 0.7.53",
       "body": "- At the merchants you choose how many with a slider or with the “−” and “+” buttons. This works at Jagna's, Wszebor's and Gościwit's, at the Forge, and in the Bag when you sell something to the scrap dealer or to Zbylut.\n- The buy button shows the price for the amount you chose right away, for example “Buy for 300 gold”.\n- The scrap dealer in the Camp has a “Choose amount” button by every part: you can buy as many parts as you want, not just 1 or 10."
+    },
+    "0.7.54": {
+      "title": "Version 0.7.54",
+      "body": "- Every profession level now gives +8 to both of its stats instead of +5. This also counts for the levels you gained before.\n- An item reforged by Żelisław says “reforged by Żelisław” on every list, the Marketplace included, so you see it without opening its card.\n- The “Without upgrades” box is now also on the cards of Marketplace offers, on a companion's page in the Quarters, and in the Account Chest, the Guild Chest and the Storeroom. Tick it to compare the items as if neither had any upgrades."
     }
   }
 }

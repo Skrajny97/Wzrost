@@ -47,11 +47,12 @@ export const VERDICT_LINES = {
 // The nodes of the server's answer: „Po założeniu”, the verdict, then each
 // number that changes. In the simplified mode (`judged` false) the numbers
 // alone, under the card of the Moc that gives the verdict (powerCard,
-// power.js).
-export function previewNodes({ changes, verdict }, { judged = true } = {}) {
+// power.js). `bare`: counted without the upgrades ("Bez ulepszeń"), which
+// its title says, as the bag's card does (bareTitle).
+export function previewNodes({ changes, verdict }, { judged = true, bare = false } = {}) {
   const rows = Object.entries(changes);
   return [
-    h('p', { class: 'compare-title', text: t('Po założeniu') }),
+    h('p', { class: 'compare-title' }, t('Po założeniu'), bare && [' ', h('span', { class: 'compare-bare-mark', text: `(${t('Bez ulepszeń')})` })]),
     judged && h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICT_LINES[verdict]) }),
     rows.length > 0 &&
       h(

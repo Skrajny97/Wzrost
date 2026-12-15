@@ -812,9 +812,11 @@ async function main() {
   // three lines in its narrow frame (0.3.94). The Kamieniołom to level 2.
   sql(`INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'quarry', 2, ${Date.now() - 600000}, ${Date.now() + 16932000} FROM characters WHERE name = '${name}'`);
   // Three amulets of one name and big numbers in the bag, one of them put on
-  // the companion, for its amulet's slot on its page and the comparison.
-  for (const affixes of [[{ stat: 'strength', value: 9876 }, { stat: 'vitality', value: 8765 }], [{ stat: 'dexterity', value: 7654 }, { stat: 'perception', value: 6543 }], [{ stat: 'endurance', value: 5432 }]]) {
-    const data = JSON.stringify({ base: 'amulet', slot: 'amulet', level: 146, rarity: 'legendary', affixes, implicit: { stat: 'will', value: 4321 } });
+  // the companion, for its amulet's slot on its page and the comparison. The
+  // last at +10 and raised by the Kowal: "przekuty u Żelisława" at the end
+  // of its line and "Bez ulepszeń" over its comparison (#331, #332).
+  for (const [index, affixes] of [[{ stat: 'strength', value: 9876 }, { stat: 'vitality', value: 8765 }], [{ stat: 'dexterity', value: 7654 }, { stat: 'perception', value: 6543 }], [{ stat: 'endurance', value: 5432 }]].entries()) {
+    const data = JSON.stringify({ base: 'amulet', slot: 'amulet', level: 146, rarity: 'legendary', affixes, implicit: { stat: 'will', value: 4321 }, ...(index === 2 && { upgrade: 10, raised: true }) });
     sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${data}', 1 FROM characters WHERE name = '${name}'`);
   }
   const hired = (await page.evaluate(() => fetch('/api/settlement').then((response) => response.json()))).settlement?.companions?.hired?.[0];
@@ -833,6 +835,10 @@ async function main() {
     slot: 'amulet',
     level: 350,
     rarity: 'divine',
+    // At +10 and raised by the Kowal: its line the longest it gets on the
+    // list, "przekuty u Żelisława" last (#332).
+    upgrade: 10,
+    raised: true,
     affixes: [{ stat: 'strength', value: 98765 }, { stat: 'vitality', value: 87654 }],
     implicit: { stat: 'will', value: 76543 },
   });
