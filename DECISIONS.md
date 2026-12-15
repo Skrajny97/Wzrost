@@ -3386,6 +3386,43 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Arena: Mistrz Łuku, Inkwizytor, Prorok i Pan Zimy mocniejsi (#357, 1772–1777, 15.12.2026, od 0.7.63)
+
+Autor uzupełnił stronę ocen 15.12.2026: przyjął 1772 A, 1773 A, 1774 A, 1775 A, 1776 A i 1777 A, a pozostałe warianty odrzucił, bez uwag. Pytania powstały po 1771 A: każdą słabą formę wzmacniam jej własną umiejętnością albo cechą.
+
+1. **Co rośnie** (`data/evolutions.json`; liczby siły umiejętności zaokrąglone do 4 cyfr znaczących, jak w 1770 C):
+   - Mistrz Łuku (1772 A): Mistrzowski strzał ×1,2 (`power` 5,093–7,128 zamiast 4,244–5,94);
+   - Prorok (1774 A): Hymn ×1,11 (`chorus` 0,5275–0,7253 zamiast 0,4752–0,6534, `heal` 0,2359–0,3146 zamiast 0,2125–0,2834);
+   - Inkwizytor (1775 A): Sąd ×1,2 (`power` 1,669–2,642 zamiast 1,391–2,202, `single` 2,922–4,313 zamiast 2,435–3,594);
+   - Pan Zimy (1776 A): cecha Wieczna zima, wychłodzeni wrogowie zadają o 35% mniej obrażeń zamiast o 20% (`weaken` 0,35 zamiast 0,2), z tekstem cechy po polsku i po angielsku;
+   - Uzdrowiciel (1777 A): bez zmian. Po kilku dniach gry sprawdzę go jeszcze raz.
+2. **Ewolucja nigdy nie osłabia umiejętności** (sekcja o tej nazwie). Obie umiejętności na najwyższym poziomie korzenia:
+   - Strzała z niebios Niebiańskiego Łucznika wobec Mistrzowskiego strzału: 1,005 (×1,2 to najwięcej, ile Mistrzowski strzał mógł urosnąć);
+   - Hymn wobec Chóru Arcykapłana: leczenie 0,901 → 1,000. Od 0.7.27 (sześć form magicznych ×0,9) Hymn leczył słabiej od Chóru, wbrew zasadzie, a ×1,11 to dokładnie tyle, ile ją przywraca;
+   - Sąd wobec Egzorcyzmu, z którego wyrasta: 2,53 mocy i 2,56 ciosu w jednego wroga. Z Sądu nic dalej nie wyrasta.
+   Osiem par, w których rozwinięta umiejętność była słabsza od korzenia już wcześniej, zmiana nie rusza.
+3. **Barbarzyńca (1773 A) jeszcze nie wchodzi.** Test drugich form (`test/second-evolution.test.js`: druga forma wyraźnie mocniejsza od pierwszej ewolucji na czterogodzinnych wyprawach 8 poziomów wyżej, postać 90. poziomu) na 1000 wyprawach:
+   - dziś Barbarzyńca mdleje 54 razy i kończy z 0,897 HP, a Berserker 3 razy i z 0,865;
+   - z Furią do +60% Barbarzyńca mdleje 12 razy i kończy z 0,919, a Berserker się nie zmienia, więc pierwsza forma wypada na wyprawach lepiej od drugiej i test nie przechodzi;
+   - Berserkera nie podciąga ani jego cecha, ani cios: z Szałem do +60% albo +70% nie mdleje i kończy z 0,872, z Kruszącym ciosem ×1,2, ×1,3 albo ×1,4 nie mdleje i kończy z 0,888–0,891;
+   - wariant 1773 B (Druzgocący cios ×1,2 z Kruszącym ciosem) też odwraca kolejność: Barbarzyńca mdleje 17 razy i kończy z 0,929, Berserker nie mdleje i kończy z 0,886.
+   Do tego Szał Berserkera (do +50%) byłby słabszy od Furii, z której wyrasta, i ewolucja wyglądałaby na osłabienie (autor, 30.10.2026: „Czemu ewolucja ma zadawać mniej niż przed Ewolucją?”). Przy 1773 A napisałem na stronie ocen, że wariant „nie rusza innych form”, więc tej sprzeczności nie rozstrzygam sam: pytanie 1779 na stronie ocen.
+4. **Pan Zimy i Lodowy Król.** Po 1776 A Wieczna zima (35%) osłabia wychłodzonych wrogów mocniej niż Wieczny lód Lodowego Króla (30% i zamrożenie z szansą 30%), który z niej wyrasta. Test trzecich form nadal widzi Lodowego Króla jako wyraźnie mocniejszego na wyprawach, więc 1776 A wchodzi. Czy Wieczny lód ma też osłabiać o 35%: pytanie 1780 na stronie ocen.
+5. **Arena** (spis prawdziwych pojedynków od 0.7.32, odsetek wygranych przed → po, liczby ze strony ocen):
+   - Mistrz Łuku: powtórka par 26% → 33%, 12 rywali 23% → 27%;
+   - Prorok: powtórka par 43% → 49%, 12 rywali 40% → 43%, te same postacie jako Prorok 50% → 52%;
+   - Inkwizytor: powtórka par 52% → 55%, 12 rywali 21% → 29%, te same postacie jako Inkwizytor 44% → 49%;
+   - Pan Zimy: powtórka par 64% → 66%, 12 rywali 27% → 40%, te same postacie jako Pan Zimy 52% → 61%.
+   Inne formy tracą najwyżej 1–3 punkty (Święty i Awatar Żywiołów przy Proroku, Berserker i Widmo przy Panu Zimy), a klasy zmieniają się najwyżej o punkt.
+6. **Wieże** (Wieża Solo, realistyczny gracz, mediana najwyższego piętra z zestawów ekwipunku, przed → po):
+   - Inkwizytor: 60. poziom 26 → 28, 70. poziom 28 → 31, 80. poziom 37 → 43;
+   - Pan Zimy: 100. poziom 55 → 55, 130. poziom 87,5 → 87,5, 160. poziom 129 → 129;
+   - Mistrz Łuku: 190. poziom 183,5 → 194;
+   - Prorok: 190. poziom 208 → 208,5.
+   Mistrz Łuku i Inkwizytor wchodzą wyżej, ale nie ponad formy swojego poziomu: na 190. poziomie Prorok wchodzi na 208. piętro, a na 70. poziomie formy Cienia na 28.–29. (sekcja 1770 C).
+7. **Postrach Krainy i Bestia Gildii.** Tabelę Postrachu Krainy (`world-bosses.json` `damage`) przeliczyłem tymi samymi walkami i ziarnami co przed zmianą. Z czterech form tylko Mistrz Łuku jest formą realistycznej postaci (główna ścieżka Łucznika przy Postrachach od 200. do 300. poziomu): bije je o 6,0–8,6% mocniej, więc 13 z 60 punktów tabeli urosło o 1,2–1,8%, np. 200. poziom 514 155 → 521 558. Bestia Gildii i strażnicy liczą się z typowych postaci bez ewolucji, więc ich tabela się nie zmienia.
+8. **Co dalej.** `tools/arena-census.mjs` dostaje okres od wdrożenia 0.7.63, a po dniu gry sprawdzę pojedynki jeszcze raz.
+
 ## Ustawienia czatu zawsze pod ręką (#356, 15.12.2026, od 0.7.62)
 
 Autor o kole zębatym z 0.7.61: „Headline Czat jest niedostępny całkowicie i nie można ustawień włączyć - one się nie wyświetlają - ustawienia czatu powinny być zaraz obok okienka pisania wiadomości i zawierać wszystkie dotychczasowe opcje czatu”, „W sensie jest dostępny ten headline ale trzeba scrollować na samą górę”, „a on powinien być w takim przypadku slideowany razem z resztą czatu”, a potem: „To jak tytuł się będzie przesuwał (wraz z ustawieniami) to nie musisz przenosić ustawień!” (15.12.2026).

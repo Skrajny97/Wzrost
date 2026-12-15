@@ -2320,6 +2320,10 @@
     "0.7.62": {
       "title": "Version 0.7.62",
       "body": "- Chat: the “Chat” title with the settings gear and the conversation tabs stay at the top of the screen while you scroll through messages. You no longer have to go back to the very top for the settings.\n- “Chat settings” now hold all chat options: muting the dot for Global (the same as the bell by the message box), “The @everyone tag”, the chat bubble on a phone, your account name and hidden characters with a “Show” button."
+    },
+    "0.7.63": {
+      "title": "Version 0.7.63",
+      "body": "- Four forms that won the fewest Arena duels are stronger. The Bowmaster's Master Shot and the Inquisitor's Judgement work 20% stronger, and the Prophet's Hymn 11% stronger. The Winter Lord's trait, Eternal Winter, works stronger too: chilled enemies deal 35% less damage instead of 20%.\n- The Hymn grows from the High Priest's Choir and since version 0.7.27 healed less than it. Now it heals at least as much, as evolution never weakens a skill.\n- Skills and traits work everywhere, so these forms are also stronger on explorations, in the Towers and in the Labyrinth.\n- The World Bosses at levels 200 to 300 have up to 1.8% more Health, so they fall as fast as before."
     }
   }
 }

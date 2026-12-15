@@ -242,7 +242,7 @@
       "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 20% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight.",
+        "text": "Chilled enemies deal 35% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight.",
         "brief": "Every frost spell chills, and chilled enemies deal less damage."
       }
     },
