@@ -504,6 +504,14 @@ a.combat-door:active .combat-door-scene {
   white-space: nowrap;
 }
 
+/* Words under an open square's name that may take two lines: a
+   profession's level or the work under way there, the Awatar's price
+   (professions.js, #375). */
+.combat-door-note {
+  white-space: normal;
+  text-wrap: balance;
+}
+
 .combat-door--locked {
   color: var(--text-muted);
 }
@@ -546,6 +554,15 @@ a.combat-door:active .combat-door-scene {
 @container combat-doors (min-width: 640px) {
   .combat-doors--four .combat-door {
     width: min(180px, calc((100% - 60px) / 4));
+  }
+}
+
+/* Eight or nine squares (the Profesje's, professions.js, #375): four in a
+   row where the board is 540 px wide, a ninth (the Awatar's) alone in the
+   middle under them. */
+@container combat-doors (min-width: 540px) {
+  .combat-doors--eight .combat-door {
+    width: min(170px, calc((100% - 60px) / 4));
   }
 }
 
@@ -12257,74 +12274,6 @@ button.skill-row {
   display: none;
 }
 
-/* The Profesje tab: three squares in a triangle, the first on top. A
-   profession still to come is grey, with "Wkrótce". */
-.profession-triangle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 8px 0;
-}
-
-.profession-row {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-}
-
-.profession-square {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 132px;
-  height: 132px;
-  padding: 10px;
-  background: var(--surface);
-  border: 1px solid var(--bark-line);
-  color: var(--text);
-  text-decoration: none;
-}
-
-a.profession-square:active {
-  background: var(--bark-active);
-}
-
-.profession-square--soon {
-  filter: grayscale(1);
-  opacity: 0.55;
-}
-
-.profession-art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  color: var(--leaf);
-}
-
-.profession-art .sprite--profession {
-  width: 56px;
-  height: 56px;
-  image-rendering: pixelated;
-}
-
-.profession-name {
-  font-weight: 700;
-  text-align: center;
-}
-
-.profession-level {
-  font-family: var(--font-system);
-  font-size: 12px;
-  color: var(--text-muted);
-  /* A status of two lines ("Wykonuje przedmioty") stays centred too. */
-  text-align: center;
-}
-
 /* The Systemowy Zagajnik: its scene dim behind its name, as a land's. */
 .place-card {
   position: relative;
@@ -13823,6 +13772,18 @@ button.farm-plot {
 /* The Awatar Systemu on the Profesje tab, and the choice of who works. */
 .avatar-card {
   border-color: var(--system);
+}
+/* The Awatar's scene over its offer, as on its square (professions.js,
+   #375). */
+.avatar-offer-art {
+  display: block;
+  width: 126px;
+  height: 126px;
+  margin: 0 auto;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg-deep);
+  image-rendering: pixelated;
 }
 .avatar-price {
   display: flex;
