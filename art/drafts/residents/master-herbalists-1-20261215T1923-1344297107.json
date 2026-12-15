@@ -1,0 +1,14 @@
+{
+  "id": "master-herbalists-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, the master of the herbalists' brotherhood, a slender slavic woman in her forties with a calm wise face, long ash-blond hair in one thick braid over her shoulder, a wreath of fresh fern fronds on her head, grey-green eyes, an undyed linen dress with a green embroidered collar under a moss-green wool shawl, holding a single fern frond with a tiny golden spark of light at its tip, a small bronze sickle on her leather belt, facing the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0806694761382209
+  },
+  "images": 4
+}

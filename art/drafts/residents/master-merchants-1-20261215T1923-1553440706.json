@@ -1,0 +1,14 @@
+{
+  "id": "master-merchants-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, the master of the merchants' brotherhood, a dignified slavic woman in her fifties with a shrewd warm smile, dark eyes, dark hair streaked with silver under a tall embroidered headdress hung with amber beads, a heavy necklace of honey-coloured amber stones and amber earrings, a rich deep red kaftan with a fur collar and gold embroidery, holding up a large polished piece of amber with a soft warm glow inside between her fingers, facing the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08044967778523764
+  },
+  "images": 4
+}

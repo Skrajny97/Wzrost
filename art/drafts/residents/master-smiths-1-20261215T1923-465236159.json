@@ -1,0 +1,14 @@
+{
+  "id": "master-smiths-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, the master of the smiths' brotherhood, a powerful slavic man in his fifties, a thick black beard streaked with grey and braided at the chin, black hair tied back, a pale branching lightning-shaped scar running from his left temple down his cheek and neck, steel-grey eyes, a heavy leather apron with iron rivets over a dark red embroidered shirt with rolled sleeves, a big smith's hammer resting on his shoulder, a small dark iron amulet with a faint blue glow on a cord at his chest, facing the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08051177369223701
+  },
+  "images": 4
+}
