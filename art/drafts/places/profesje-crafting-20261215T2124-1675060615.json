@@ -1,0 +1,14 @@
+{
+  "id": "profesje-crafting",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a smith's hammer resting on a small black anvil beside a half-made sword blade and a roll of brown leather with a big sewing needle and red thread, in a quiet craftsman's workshop at night, a low forge glowing softly orange behind, tongs and chisels hanging on the wall, a few thin ice-blue glowing crystal shards on a shelf, the anvil with the hammer in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and greys with warm orange and ice-blue accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

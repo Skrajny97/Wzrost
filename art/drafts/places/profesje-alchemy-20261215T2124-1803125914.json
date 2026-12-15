@@ -1,0 +1,14 @@
+{
+  "id": "profesje-alchemy",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a round glass flask of bubbling glowing red potion on a small brass stand over a low blue flame, on a long wooden table in a quiet alchemist workshop at night, small bottles of coloured potions, a mortar and pestle and bunches of dried herbs hanging above, a few thin ice-blue glowing crystal shards on a shelf behind, the glowing flask in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of deep browns with red and ice-blue accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

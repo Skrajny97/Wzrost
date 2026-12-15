@@ -1,0 +1,14 @@
+{
+  "id": "profesje-mining",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, the dark entrance of an old mine propped with wooden beams in a rocky hillside at night, a miner's pickaxe leaning on a big lump of rock with a thin glinting gold vein and a glittering gemstone, a small wooden mine cart full of ore on rails, a hanging lantern with a warm glow, a few thin ice-blue glowing crystal shards in the rock, the rock with the pickaxe in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of greys and browns with gold and ice-blue accents, no text, no border, no people, no animals",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

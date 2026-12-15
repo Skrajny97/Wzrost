@@ -1,0 +1,14 @@
+{
+  "id": "profesje-avatar",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a tall ornate standing mirror in a dark carved wooden frame in a quiet stone hall at night, its glass glowing ice-blue with the faint luminous silhouette of a hooded figure reflected in it, thin luminous blue lines running from the mirror across the stone floor, small ice-blue sparks floating around it, a herb basket and a smith's hammer on the floor beside it, the glowing mirror in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of deep blues and greys with bright ice-blue accents, no text, no border, no other people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

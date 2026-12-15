@@ -1,0 +1,14 @@
+{
+  "id": "profesje-jewelcrafting",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a golden ring set with a large cut red gemstone lying on a dark velvet cloth on a jeweller's wooden workbench at night, a small grinding wheel, a magnifying lens on a brass stand and a little tray of cut gemstones glinting beside it, a candle with a warm glow, a few thin ice-blue glowing crystal shards on a shelf, the ring in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns with gem-coloured and ice-blue accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

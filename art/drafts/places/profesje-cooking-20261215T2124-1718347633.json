@@ -1,0 +1,14 @@
+{
+  "id": "profesje-cooking",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a black iron cauldron of steaming soup with a wooden ladle hanging over a low fire in a big clay stove in an old village kitchen at night, a wooden table in front with bread, a carrot, an onion and a fish on a board, strings of onions and garlic hanging from the beams, a few thin ice-blue glowing crystal shards on a shelf, the steaming cauldron in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns with warm orange and ice-blue accents, no text, no border, no people",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

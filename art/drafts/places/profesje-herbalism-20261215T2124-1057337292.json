@@ -1,0 +1,14 @@
+{
+  "id": "profesje-herbalism",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a small wicker basket full of freshly cut green herbs and little wild flowers with a small curved sickle leaning against it, standing on mossy ground in a quiet forest grove at dusk, thick ferns and herbs all around, a few thin ice-blue glowing crystal shards growing between the plants, soft mist, the basket in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of deep greens with ice-blue accents, no text, no border, no people, no animals",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
