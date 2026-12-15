@@ -2875,6 +2875,11 @@
       "id": "0.7.56",
       "title": "Wersja 0.7.56",
       "body": "- Mikstury mają w plecaku własną zakładkę „Mikstury” i nie zajmują w nim miejsca, tak jak zioła i pozostałe towary. Miejsce w plecaku zajmują teraz tylko przedmioty do założenia.\n- Mikstur nie trzeba już dzielić na stosy po 20: jeden kafelek w zakładce „Mikstury” mieści do 1000 sztuk.\n- Pełny plecak nie zabiera już mikstur. Warzenie, nagrody, prezenty i wyjmowanie ze Skrzyni Konta dają Ci wszystkie."
+    },
+    {
+      "id": "0.7.57",
+      "title": "Wersja 0.7.57",
+      "body": "- Przy każdym stole kart jest nowy przycisk „Rozegraj pozostałe partie”: w Salonie Gier, przy stołach mieszkańców Osady i przy rywalach w Arenie, w zakładce Karty. Przycisk widać, gdy zostały Ci na dziś co najmniej dwie partie.\n- W Salonie Gier i u mieszkańców gra rozegra za Ciebie od razu, jedna po drugiej, wszystkie dzisiejsze partie o stawkę, póki starczy złota na stawkę.\n- W Arenie gra rozegra wszystkie dzisiejsze partie: pierwszą z rywalem, przy którym naciśniesz przycisk, a każdą następną z tym, z którym masz szansę zgarnąć najwięcej punktów oceny kart.\n- Po serii zobaczysz każdą partię z wynikiem, nagrodami i nowymi kartami, a na dole, ile dała cała seria."
     }
   ]
 }

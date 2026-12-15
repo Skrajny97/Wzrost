@@ -18462,6 +18462,17 @@ button.tcard-slot {
   width: 100%;
 }
 
+/* „Rozegraj pozostałe partie ({count})” under them (#338): the day's
+   staked matches left, one after another, its own row as wide as the two
+   above it. */
+.cards-tier-rest {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cards-tier-rest .button--small {
+  width: 100%;
+}
+
 /* A resident's card table under its bust (904 B, mock-ups 910.1 and
    910.2): "Zagraj w karty" with the dice in the resident's card, then the
    table's title, the day's staked matches and the table itself, as a tier
@@ -24328,6 +24339,12 @@ a.social-button {
     grid-template-columns: minmax(0, 1fr);
     grid-column: auto;
   }
+}
+
+/* „Rozegraj pozostałe partie ({count})” of the Karty (#338) under "Graj"
+   and „Szybka partia”, as wide as both on a phone. */
+.pvp-arena-actions--three .pvp-arena-fight:nth-child(3) {
+  grid-column: 1 / -1;
 }
 
 .pvp-arena-last p {

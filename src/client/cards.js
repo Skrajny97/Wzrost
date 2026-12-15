@@ -43,6 +43,7 @@
 
 import { areaArtUrl, formShown, monsterSprite, placeArt, portraitSprite, residentBust } from './art.js';
 import { effectBlow, effectHint, effectMarks, effectsSection, rivalEffectLine, roundEffects } from './card-effects.js';
+import { bulkSheet, repeated } from './bulk.js';
 import { liveMatch, mountDuel, onLiveMatch } from './card-duel.js';
 import { createCardsFx, fxDroppedCards } from './cards-fx.js';
 import { motionOn } from './motion.js';
@@ -418,6 +419,92 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
     plan = null;
     apply(answer);
     showTab();
+  }
+
+  // „Rozegraj pozostałe partie” (#338): the day's staked matches left at a
+  // table (`body`: Szczęsny's tier or a resident's), one after another as
+  // so many „Szybko o … zł” taps would play them, while the gold for the
+  // stake (`stake`) lasts; one sheet sums them up: each match's result and
+  // gold, the cards it brought, and the gold of them all. A refusal ends
+  // them with those played before it, and the tab comes anew (with a match
+  // begun and not played out on its table, where „Dokończ szybko” waits).
+  async function playRest(body, stake) {
+    let short = false;
+    let answer = null;
+    const { done, error } = await repeated(view.staked.limit - view.staked.today, async () => {
+      if (view.staked.today >= view.staked.limit) return null;
+      if (state.character.gold < stake) {
+        short = true;
+        return null;
+      }
+      await call('POST', '/api/cards/match', { ...body, staked: true });
+      answer = await call('POST', '/api/cards/quick');
+      take(answer);
+      return answer.end;
+    });
+    ended = null;
+    plan = null;
+    if (answer && !gone) render();
+    if (error && !gone) load();
+    if (done.length === 0) {
+      if (error) throw error;
+      return;
+    }
+    playSound(done.some((end) => end.result === 'won') ? 'chest' : 'tick');
+    const badges = { won: { text: t('Wygrana'), kind: 'win' }, lost: { text: t('Przegrana'), kind: 'loss' }, drawn: { text: t('Remis'), kind: 'draw' } };
+    const plus = (gold) => t('+{gold} zł', { gold: formatNumber(gold) });
+    const paid = (end) =>
+      [
+        end.result === 'won' && `${t('Za wygraną zgarniasz')} ${plus(end.gold)}`,
+        end.result === 'drawn' && `${t('Stawka wraca')} ${plus(end.gold)}`,
+        end.result === 'lost' && `${t('Stawka przepada')} ${t('−{gold} zł', { gold: formatNumber(end.stake) })}`,
+        end.daily > 0 && `${t('Nagroda dnia')} ${plus(end.daily)}`,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    const brought = (end) =>
+      [
+        end.card && t('Nowa karta: {name}.', { name: end.card.name }),
+        end.effectCard && t('Nowa karta efektu: {name}.', { name: end.effectCard.name }),
+        end.cardGold > 0 && t('Zamiast karty: {gold}.', { gold: plus(end.cardGold) }),
+      ]
+        .filter(Boolean)
+        .join(' ');
+    const net = done.reduce((sum, end) => sum + end.gold + end.daily + (end.cardGold ?? 0) - end.stake, 0);
+    bulkSheet({
+      title: t('Partie o stawkę'),
+      rows: done.map((end, index) => ({
+        badge: badges[end.result],
+        title: t('Partia {number} z {count}', { number: index + 1, count: done.length }),
+        text: paid(end),
+        sub: brought(end) || null,
+      })),
+      total: t('Razem: {gold}.', { gold: net < 0 ? t('−{gold} zł', { gold: formatNumber(-net) }) : plus(net) }),
+      notes: [
+        short && t('Zabrakło złota na stawkę kolejnej partii.'),
+        view.staked.today >= view.staked.limit && t('Na dziś to już wszystkie partie o stawkę. Trening jest bez limitu.'),
+      ],
+      error,
+    });
+  }
+
+  // „Rozegraj pozostałe partie ({count})” under a table's „Szybko o … zł”
+  // (#338), while two staked matches or more are left today: its own row,
+  // as wide as the two above it.
+  function restRow(body, stake, shut) {
+    const left = view.staked.limit - view.staked.today;
+    if (left < 2) return null;
+    return h(
+      'div',
+      { class: 'cards-tier-actions cards-tier-rest' },
+      h('button', {
+        type: 'button',
+        class: 'button button--world button--small',
+        text: t('Rozegraj pozostałe partie ({count})', { count: left }),
+        disabled: shut,
+        onClick: (event) => withButton(event.currentTarget, () => orAgain(() => playRest(body, stake))),
+      }),
+    );
   }
 
   // --- Cards ---------------------------------------------------------------
@@ -862,9 +949,11 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
               onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch({ tier: tier.number, staked: false }))),
             }),
           ),
+          restRow({ tier: tier.number }, tier.stake, noDeck || busy || limit || gold < tier.stake),
         ),
       ),
       h('p', { class: 'muted', text: t('„Szybko” i „Szybki trening”: gra rozegra partię za Ciebie od razu, Twoją talią, kartą bohatera i kartami efektów. Nagrody są takie same jak za grę ręczną.') }),
+      !limit && view.staked.limit - view.staked.today >= 2 && h('p', { class: 'muted', text: t('„Rozegraj pozostałe partie”: gra rozegra za Ciebie od razu, jedna po drugiej, wszystkie dzisiejsze partie o stawkę, póki starczy złota na stawkę.') }),
       limit && h('p', { class: 'muted', text: t('Na dziś to już wszystkie partie o stawkę. Trening jest bez limitu.') }),
     );
   }
@@ -1067,7 +1156,9 @@ export function mountCards(holder, { onLayout = () => {}, resident = null } = {}
               onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch({ resident, staked: false }))),
             }),
           ),
+        ready && restRow({ resident }, table.stake, busy || limit || gold < table.stake),
         ready && h('p', { class: 'muted', text: t('„Szybko” i „Szybki trening”: gra rozegra partię za Ciebie od razu, Twoją talią, kartą bohatera i kartami efektów. Nagrody są takie same jak za grę ręczną.') }),
+        ready && !limit && view.staked.limit - view.staked.today >= 2 && h('p', { class: 'muted', text: t('„Rozegraj pozostałe partie”: gra rozegra za Ciebie od razu, jedna po drugiej, wszystkie dzisiejsze partie o stawkę, póki starczy złota na stawkę.') }),
       ),
     );
   }
