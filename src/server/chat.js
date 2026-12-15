@@ -12,7 +12,10 @@
 // English, in every channel); only the admin writes links,
 // bare or with a label, "[Changelog - 1](https://…)", which the chat shows
 // as the label (the author: "Daj mi - adminowi możliwość dawania linków w
-// czacie" and "żebym mógł gdzies taki link podpisać jako Changelog - 1"). As the Play Store asks of
+// czacie" and "żebym mógł gdzies taki link podpisać jako Changelog - 1"),
+// and a guild's leader and deputies in its channels (#360, the author on
+// 15.12.2026: „Pozwól liderom i zastępcom dodawać linki na czacie
+// gildii”). As the Play Store asks of
 // content made by players, every message can be reported, a player can
 // hide the messages of another, a message reported by a few players goes
 // down until the moderation looks at it, and the moderation takes messages
@@ -235,11 +238,14 @@ export const chatRole = (env, row) =>
 // The message as it is kept: one line of visible signs, within the length,
 // without links, with the words of data/chat.json turned into stars, of
 // both lists (words, wordsEn) in every channel and language. The
-// admin's (`admin`) may hold links (ADMIN_LINK): a labelled one counts as
-// its label towards the length, the whole message stays within
+// admin's (`admin`), and a guild leader's or deputy's in the guild's
+// channels (`links`, #360), may hold links (ADMIN_LINK): a labelled one
+// counts as its label towards the length, the whole message stays within
 // linkMaxLength signs, and the addresses keep their letters, stars only in
-// the words around them and in the labels.
-export function cleanText(raw, { admin = false } = {}) {
+// the words around them and in the labels. Only the admin's may be longer
+// (adminMaxLength). Another member's link in a guild's channel (`guild`)
+// hears who adds links there.
+export function cleanText(raw, { admin = false, links = admin, guild = false } = {}) {
   if (typeof raw !== 'string') throw new ApiError(400, 'empty', 'Napisz wiadomość.');
   const text = unseen(raw.normalize('NFC')).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim();
   if (!text) throw new ApiError(400, 'empty', 'Napisz wiadomość.');
@@ -249,7 +255,7 @@ export function cleanText(raw, { admin = false } = {}) {
   // counts the same way (src/client/chat-length.js).
   const { maxLength, adminMaxLength, linkMaxLength } = content().chat.rules;
   const limit = admin ? adminMaxLength : maxLength;
-  const shown = admin ? text.replace(ADMIN_LINK, (whole, label) => label ?? whole) : text;
+  const shown = links ? text.replace(ADMIN_LINK, (whole, label) => label ?? whole) : text;
   if ([...shown].length > limit || [...text].length > linkMaxLength) throw new ApiError(400, 'too_long', `Wiadomość może mieć najwyżej ${limit} znaków.`);
   const words = [...content().chat.words, ...(content().chat.wordsEn ?? [])];
   // A word whose rude part sits inside one of wordsAllowed stays as written
@@ -262,11 +268,11 @@ export function cleanText(raw, { admin = false } = {}) {
     return words.some((bad) => plain.includes(bad));
   };
   const masked = (part) => part.replace(WORD, (word) => (rude(word) ? '*'.repeat([...word].length) : word));
-  if (!admin) {
-    if (LINK.test(asRead(text))) throw new ApiError(400, 'link', 'Linki w czacie są niedozwolone.');
+  if (!links) {
+    if (LINK.test(asRead(text))) throw new ApiError(400, 'link', guild ? 'Linki na czacie gildii dodają tylko lider i zastępcy.' : 'Linki w czacie są niedozwolone.');
     return masked(text);
   }
-  // The admin's: the words between the links and the labels masked, the
+  // With links: the words between the links and the labels masked, the
   // addresses as written.
   let kept = '';
   let at = 0;
@@ -279,8 +285,8 @@ export function cleanText(raw, { admin = false } = {}) {
   return kept + masked(text.slice(at));
 }
 
-// The message as the chat shows it: the admin's links as their labels, a
-// bare address left out (mentions.js reads the tags in it, and a phone
+// The message as the chat shows it: the links as their labels, a bare
+// address left out (mentions.js reads the tags in it, and a phone
 // notification its beginning).
 export function shownText(text) {
   return String(text).replace(ADMIN_LINK, (whole, label) => label ?? '');
@@ -293,6 +299,12 @@ export function shownText(text) {
 // (mentions.js).
 const messageView = (row, userId, env, readerId) =>
   row.system ? { id: row.id, system: true, text: chronicleShown(row), createdAt: row.created_at, own: false } : playerMessageView(row, userId, env, readerId);
+
+// Whether the page shows the message's addresses as links (links.js): the
+// admin's anywhere, and any in a guild's channels, where nobody but its
+// leader and deputies (and the admin) gets an address through (cleanText,
+// #360). `row.channel` is the message's channel.
+const linksShown = (row, role) => (role === 'admin' || (typeof row.channel === 'string' && ofGuild(row.channel))) && /https?:\/\//i.test(row.text);
 
 const playerMessageView = (row, userId, env, readerId) => ({
   id: row.id,
@@ -311,6 +323,8 @@ const playerMessageView = (row, userId, env, readerId) => ({
   createdAt: row.created_at,
   own: row.user_id === userId,
   role: chatRole(env, row),
+  // Its addresses shown as links (#360).
+  ...(linksShown(row, chatRole(env, row)) && { links: true }),
   ...(row.items && { items: JSON.parse(row.items) }),
   ...stacksPart(row.stacks),
   // The names it tags, as written, and whether it tags the reader.
@@ -483,12 +497,14 @@ export async function readChat(context) {
   const after = whole(url.searchParams.get('after'));
   const from = whole(url.searchParams.get('from'));
   const { userId } = session;
-  // The guild's own channel, whose pin comes along.
+  // The guild's own channel, whose pin comes along; in any of the guild's
+  // channels the reader's role there, for the pin and the links (#360).
   const pinned = !other && asked === GUILD ? group : null;
-  const [messages, hidden, blocked, reports, conversations, pin, member] = await db.batch([
+  const inGuild = Boolean(group) && ofGuild(group);
+  const [messages, hidden, blocked, reports, conversations, member, pin] = await db.batch([
     db
       .prepare(
-        `SELECT m.id, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
+        `SELECT m.id, m.channel, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
                 c.cosmetics, ${guildTagSql('m.character_id')} AS guild_tag, ${mentionsSql('m.id')} AS mentions
          FROM chat_messages m JOIN users u ON u.id = m.user_id LEFT JOIN characters c ON c.id = m.character_id
          WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))
@@ -499,7 +515,8 @@ export async function readChat(context) {
     blockedList(db, userId),
     db.prepare(role ? 'SELECT COUNT(DISTINCT message_id) AS count FROM chat_reports WHERE closed_at IS NULL' : 'SELECT NULL AS count'),
     conversationsOf(db, userId, character.id),
-    ...(pinned ? [pinOf(db, pinned, userId), db.prepare('SELECT role FROM guild_members WHERE character_id = ?').bind(character.id)] : []),
+    ...(inGuild ? [db.prepare('SELECT role FROM guild_members WHERE character_id = ?').bind(character.id)] : []),
+    ...(pinned ? [pinOf(db, pinned, userId)] : []),
   ]);
   return json({
     channel: other ? PRIVATE : group ? asked : channel.id,
@@ -513,6 +530,9 @@ export async function readChat(context) {
     role,
     reports: role ? reports.results[0].count : undefined,
     ...(pinned && { pin: pinView(pin.results[0]), canPin: leadsGuild(member.results[0]) }),
+    // Whether the reader adds links here, as the guild's leader or a deputy
+    // (#360); the admin does everywhere.
+    ...(inGuild && leadsGuild(member.results[0]) && { canLink: true }),
   });
 }
 
@@ -697,10 +717,13 @@ async function privateAllowed(db, userId, other) {
 export async function sendChat(context) {
   const { session, character, account, role, db } = await requireChatter(context);
   const admin = isAuthor(context.env, session.user);
-  // The admin's long message (1.12.2026) takes more than a request's usual
-  // 4 KB: its longest, each sign as long as JSON writes it at most (6
-  // bytes), and room for the rest of the request.
-  const body = await readJson(context.request, admin ? content().chat.rules.linkMaxLength * 6 + 1024 : undefined);
+  // The admin's long message (1.12.2026), and a message with links of a
+  // guild's leader or deputy (#360), takes more than a request's usual 4 KB:
+  // its longest, each sign as long as JSON writes it at most (6 bytes), and
+  // room for the rest of the request. Whether the writer may send it, the
+  // message's own checks decide (cleanText): who is to know only once the
+  // request names its channel.
+  const body = await readJson(context.request, content().chat.rules.linkMaxLength * 6 + 1024);
   const other = Number.isInteger(body.with) ? await partnerOf(db, character, body.with, session.userId) : null;
   // The channel of the character's guild or party, kept with its id, or
   // the moderation's.
@@ -710,7 +733,12 @@ export async function sendChat(context) {
   const { userId } = session;
   if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
   if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
-  const text = cleanText(body.text, { admin });
+  // In a guild's channels its leader and deputies add links too (#360; the
+  // author, 15.12.2026: „Pozwól liderom i zastępcom dodawać linki na czacie
+  // gildii”), as the admin does everywhere.
+  const guildHere = Boolean(group) && ofGuild(group);
+  const leads = guildHere && leadsGuild(await guildOf(db, character.id));
+  const text = cleanText(body.text, { admin, links: admin || leads, guild: guildHere });
   if (other) await privateAllowed(db, userId, other);
   const offered = await offeredItems(db, channel, character.id, body.items);
   const items = offered && JSON.stringify(offered);
@@ -754,6 +782,7 @@ export async function sendChat(context) {
   const row = {
     ...account,
     id,
+    channel: other ? PRIVATE : (group ?? channel.id),
     user_id: userId,
     character_id: character.id,
     name: character.name,

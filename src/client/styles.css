@@ -22848,15 +22848,16 @@ button.tcard-slot {
   width: 0;
 }
 
-/* The admin's row in the column holds the link too (and the pouch in the
-   Wymiana): its buttons narrower, as on the narrowest phones, so the line
-   and its counter keep their room. */
-.side .chat-form-row:has(.chat-link-add) {
+/* The row in the column that holds the link too (the admin's, with the
+   pouch in the Wymiana, and a guild leader's or deputy's in the guild's
+   channels, #360): its buttons narrower, as on the narrowest phones, so the
+   line and its counter keep their room. */
+.side .chat-form-row:has(.chat-link-add:not([hidden])) {
   gap: 6px;
 }
 
-.side .chat-form-row:has(.chat-link-add) .chat-bell,
-.side .chat-form-row:has(.chat-link-add) .chat-attach {
+.side .chat-form-row:has(.chat-link-add:not([hidden])) .chat-bell,
+.side .chat-form-row:has(.chat-link-add:not([hidden])) .chat-attach {
   width: 40px;
 }
 

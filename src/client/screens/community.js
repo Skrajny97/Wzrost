@@ -103,8 +103,9 @@ import { lockedScreen } from './locked.js';
 import { mountRanking } from './ranking.js';
 import { tradeBanner } from './trade.js';
 
-// The admin's links in a message (links.js).
-const hasLink = (message) => message.role === 'admin' && /https?:\/\//i.test(message.text);
+// The links in a message (links.js): the admin's, and those of a guild's
+// leader and deputies in its channels (#360), as the server marks them.
+const hasLink = (message) => (message.links === true || message.role === 'admin') && /https?:\/\//i.test(message.text);
 
 // The most messages the page keeps; older ones leave from the top.
 const SHOWN = 200;
@@ -488,6 +489,9 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // from the tab's last answer.
   let pin = null;
   let canPin = false;
+  // Whether the player adds links in this guild channel, as its leader or a
+  // deputy (#360; src/server/chat.js, canLink), from the tab's last answer.
+  let canLink = false;
   // How many times the player pinned or unpinned here, so an answer asked
   // for before that does not bring the pin of before back.
   let pinned = 0;
@@ -509,8 +513,10 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   const pinBar = h('div', { class: 'chat-pin', hidden: true });
   const placeholder = () => (talk ? t('Do postaci {name}…', { name: talk.name }) : channel.items ? t('Napisz ofertę…') : t('Napisz wiadomość…'));
   // The admin writes links too, their addresses beyond the length shown,
-  // and much longer messages (1.12.2026).
+  // and much longer messages (1.12.2026); a guild's leader and deputies
+  // write links in its channels (canLink, #360).
   const admin = Boolean(state.user?.author);
+  const links = () => admin || (canLink && !talk);
   // The most signs a message may have as the chat shows it.
   const limit = admin ? chat.adminMaxLength : chat.maxLength;
   const text = h('input', {
@@ -531,7 +537,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // from the line or from Wyślij.
   const counter = h('span', { class: 'chat-count', id: `${id}-count`, hidden: true });
   function countSigns() {
-    const used = chatLength(text.value, admin);
+    const used = chatLength(text.value, links());
     const look = lengthState(used, limit);
     counter.hidden = used === 0;
     counter.classList.toggle('chat-count--near', look === 'near');
@@ -549,15 +555,22 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     { type: 'button', class: 'icon-button chat-attach', 'aria-label': t('Pokaż przedmioty i materiały'), onClick: () => pickOffer() },
     icon('pouch', { size: 20 }),
   );
-  // "Dodaj link", the admin's alone: a label and an address, put into the
-  // message as [label](address).
-  const linkButton =
-    admin &&
-    h(
-      'button',
-      { type: 'button', class: 'icon-button chat-attach chat-link-add', 'aria-label': chat.link.button, title: chat.link.button, onClick: () => openLinkSheet() },
-      icon('link', { size: 20 }),
-    );
+  // "Dodaj link", the admin's, and in a guild's channels its leader's and
+  // deputies' (#360): a label and an address, put into the message as
+  // [label](address).
+  const linkButton = h(
+    'button',
+    { type: 'button', class: 'icon-button chat-attach chat-link-add', 'aria-label': chat.link.button, title: chat.link.button, hidden: !admin, onClick: () => openLinkSheet() },
+    icon('link', { size: 20 }),
+  );
+  // The button and the line as the channel lets the player write: with
+  // links, the addresses go beyond the length shown.
+  function renderLinks() {
+    const on = links();
+    linkButton.hidden = !on;
+    text.maxLength = on ? chat.linkMaxLength : chat.maxLength;
+    countSigns();
+  }
   function openLinkSheet() {
     const words = chat.link;
     const label = h('input', { type: 'text', id: `${id}-link-label`, class: 'chat-link-input', maxlength: '80', autocomplete: 'off', placeholder: 'Changelog - 1' });
@@ -1081,6 +1094,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     fill(list);
     pin = null;
     canPin = false;
+    canLink = false;
+    renderLinks();
     loaded = false;
     error = null;
     delay = chat.pollSeconds.min;
@@ -1681,6 +1696,10 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       // was asked for, and whether the player pins there.
       if (askedPin === pinned) pin = answer.pin ?? null;
       canPin = Boolean(answer.canPin);
+      if (canLink !== Boolean(answer.canLink)) {
+        canLink = Boolean(answer.canLink);
+        renderLinks();
+      }
       drop(answer.hidden);
       const fresh = add(answer.messages);
       delay = fresh ? chat.pollSeconds.min : Math.min(delay + 2, chat.pollSeconds.max);

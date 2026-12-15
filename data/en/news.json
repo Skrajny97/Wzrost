@@ -2340,6 +2340,10 @@
     "0.7.67": {
       "title": "Version 0.7.67",
       "body": "- The “Your guild needs help” bar is gone from Combat.\n- When someone in your guild waits for your help, a bubble with the help icon and the number of builds and works you can help with pops up on the screen. Tap it and your character helps everyone at once: the bubble goes away and a message at the top tells you how much help went to your guild members.\n- In the Council Hall you help as before: on the help card, with the “Help everyone” button. The bubble does not show there."
-    }
+    },
+      "0.7.68": {
+        "title": "Version 0.7.68",
+        "body": "- A guild's leader and deputies can add links in the guild chat and in Command (the \"Add link\" button next to the message field) and in announcements in the Council Hall (just paste the address).\n- Guild members see these links as labels or addresses that open the page in a new tab.\n- Other players still can't send links."
+      }
   }
 }
