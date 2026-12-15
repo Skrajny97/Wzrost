@@ -1,0 +1,23 @@
+{
+  "id": "companion-shadow-male-poisoner",
+  "tool": "pixellab generate-image-v2",
+  "description": "wiry young man, messy black hair, a thin moustache, quick dark eyes, now a poisoner: a dark green leather coat with the hood down, a cloth mask pulled down under the chin so the moustache shows, belts of small glass vials of green poison across the chest, holding a single curved dagger dripping green venom point down along his leg in his right hand, his left hand open and empty, no second weapon, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/shadow-male.png",
+      "usage": "the same person as in this figure: the same face, age, hair, beard, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "src/client/art/portraits/poisoner-male.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit; not this face, hair or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08042756093872919
+  },
+  "images": 4
+}

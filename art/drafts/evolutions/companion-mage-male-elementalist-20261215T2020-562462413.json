@@ -1,0 +1,23 @@
+{
+  "id": "companion-mage-male-elementalist",
+  "tool": "pixellab generate-image-v2",
+  "description": "man mage in his late thirties, long ginger hair tied in a top knot, a short ginger beard, sharp green eyes, now an elementalist: a long deep red and orange robe with amber trim and a dark sash, a small ball of fire floating above one open hand, a short wooden staff with a glowing amber stone in the other hand, the staff no taller than the shoulder, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/mage-male.png",
+      "usage": "the same person as in this figure: the same face, age, hair, beard, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "src/client/art/portraits/elementalist-male.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit; not this face, hair or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08086262891027662
+  },
+  "images": 4
+}
