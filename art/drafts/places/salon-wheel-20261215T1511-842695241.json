@@ -1,0 +1,14 @@
+{
+  "id": "salon-wheel",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a big round wooden wheel of fortune with alternating gold and crimson wedges and brass spokes, mounted on the dark wooden back wall of a cosy candlelit gambling hall at night, a golden pointer at its top, two hanging lanterns on both sides, a small table with stacks of gold coins below it, the wheel in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and gold with crimson accents, no text, no border, no people, no animals",
+  "style": "src/client/art/places/casino-hall.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

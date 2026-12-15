@@ -1,0 +1,14 @@
+{
+  "id": "salon-bandit",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, an old one-armed bandit slot machine of carved dark wood and polished brass standing in a cosy candlelit gambling hall at night, three reels behind a glass window showing small monster heads, a long brass lever with a red knob on its right side, a few gold coins spilling from the tray at its bottom, lanterns glowing beside it, the machine in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and gold with crimson accents, no text, no border, no people",
+  "style": "src/client/art/places/casino-hall.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

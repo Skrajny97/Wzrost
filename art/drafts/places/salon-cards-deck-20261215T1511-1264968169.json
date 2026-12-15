@@ -1,0 +1,14 @@
+{
+  "id": "salon-cards-deck",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, fantasy playing cards with monster pictures laid out in neat rows on a dark wooden table in a cosy candlelit gambling hall at night, seen from slightly above, a tidy deck of cards beside them in an open carved wooden card box with brass corners, a candle and a quill, the rows of cards in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and gold with crimson accents, no text, no border, no people",
+  "style": "src/client/art/places/casino-hall.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

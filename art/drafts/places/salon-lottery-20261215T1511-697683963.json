@@ -1,0 +1,14 @@
+{
+  "id": "salon-lottery",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a big round wooden lottery drum bound with brass hoops on a stand with a brass crank, standing on a dark wooden table in a cosy candlelit gambling hall at night, rolled paper lottery tickets tied with red string and a few gold coins scattered on the table before it, two candles with a warm glow, dark wooden beams, shelves and a red banner in the background, the drum in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and gold with crimson accents, no text, no border, no people, no animals",
+  "style": "src/client/art/places/casino-hall.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
