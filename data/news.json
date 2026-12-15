@@ -2940,6 +2940,11 @@
       "id": "0.7.69",
       "title": "Wersja 0.7.69",
       "body": "- Na karcie innej postaci przedmiot pokazuje teraz wszystko, co karta Twojego przedmiotu: Tier, formy, dla których jest, wymagany poziom klasy i postaci oraz to, czy Żelisław już go przekuł."
+    },
+    {
+      "id": "0.7.70",
+      "title": "Wersja 0.7.70",
+      "body": "- Kultywacja daje teraz o wiele więcej XP postaci: każdy jej poziom dodaje medytacji +100% XP postaci. Na poziomie 27 medytacja daje 28 razy tyle XP postaci co dotąd.\n- Karta i raport Kultywacji pokazują obie premie: do XP postaci z wypraw i z medytacji."
     }
   ]
 }

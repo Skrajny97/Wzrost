@@ -16,6 +16,7 @@ import {
   cultivationGain,
   cultivationHours,
   cultivationKept,
+  cultivationMeditation,
   cultivationMinutes,
   cultivationPlan,
   cultivationProgress,
@@ -59,6 +60,29 @@ describe('Kultywacja: the character XP', () => {
       const top = newestArea(classLevel, content).maxLevel;
       assert.equal(cultivationRate(classLevel, content), 4 * xpPerHour(top, content));
     }
+  });
+
+  test("each of the Kultywacja's levels gives its meditation 100% more character XP (#363): level + 1 times as much", () => {
+    assert.equal(content.balance.cultivation.meditationBonus, 1);
+    const base = cultivationRate(124, content);
+    assert.equal(cultivationRate(124, content, 0), base);
+    for (const level of [1, 27, 100]) {
+      assert.equal(cultivationMeditation(level, content), level + 1);
+      assert.equal(cultivationRate(124, content, level), base * (level + 1));
+    }
+    // The plan counts it: the factor, the XP an hour, each length's XP and
+    // the time it takes to the class's level.
+    const character = { level: 100, xp: 0, classLevel: 124 };
+    const plan = cultivationPlan(character, { level: 27, xp: 0 }, [60, 480], content);
+    const zero = cultivationPlan(character, fresh, [60, 480], content);
+    assert.equal(plan.factor, 4 * 28);
+    assert.equal(plan.rate, Math.round(base * 28));
+    assert.equal(plan.minutes, Math.ceil((plan.cap / (base * 28)) * 60));
+    assert.ok(plan.minutes * 20 < zero.minutes, `${plan.minutes} vs ${zero.minutes}`);
+    assert.equal(plan.lengths[0].xp, Math.min(plan.cap, Math.round(base * 28)));
+    // An Awatar's quarter of it, at the same level.
+    const avatar = cultivationPlan(character, { level: 27, xp: 0 }, [60], content, 0.25);
+    assert.equal(avatar.rate, Math.round(base * 28 * 0.25));
   });
 
   test('a length gives its share of the hour, rounded, at most the cap', () => {
@@ -169,11 +193,12 @@ describe('Kultywacja: the plan for the card', () => {
     const durations = huntDurations(104, content);
     const progress = { level: 2, xp: 600 };
     const plan = cultivationPlan(character, progress, durations, content);
-    const rate = cultivationRate(124, content);
+    // At the Kultywacja's level 2, three times as much (#363).
+    const rate = cultivationRate(124, content, 2);
     const cap = xpToLevel(104, 1234, 124, content);
     assert.equal(plan.open, true);
     assert.equal(plan.possible, true);
-    assert.equal(plan.factor, 4);
+    assert.equal(plan.factor, 4 * 3);
     assert.equal(plan.area.id, newestArea(124, content).id);
     assert.equal(plan.cap, cap);
     assert.equal(plan.minutes, Math.ceil((cap / rate) * 60));
@@ -231,7 +256,8 @@ describe('Kultywacja: the plan for the card', () => {
     const durations = cultivationMinutes(content);
     const own = cultivationPlan(character, progress, durations, content);
     const plan = cultivationPlan(character, progress, durations, content, share);
-    const rate = cultivationRate(124, content);
+    // At the Kultywacja's level 2 (#363).
+    const rate = cultivationRate(124, content, progress.level);
     assert.deepEqual([own.share, plan.share], [1, share]);
     assert.equal(plan.cap, own.cap);
     assert.equal(plan.open, own.open);
@@ -254,7 +280,7 @@ describe('Kultywacja: the plan for the card', () => {
     for (const minutes of [10, 60, 480]) assert.equal(cultivationKept(rate, minutes), cultivationXp(rate, minutes));
     // Long enough, the share reaches the cap too, never past it.
     const near = cultivationPlan({ level: 123, xp: 0, classLevel: 124 }, fresh, [480], content, share);
-    assert.equal(near.lengths[0].xp, Math.min(near.cap, Math.round(cultivationXp(rate, 480) * share)));
+    assert.equal(near.lengths[0].xp, Math.min(near.cap, Math.round(cultivationXp(cultivationRate(124, content), 480) * share)));
     assert.ok(near.lengths[0].level <= 124);
   });
 
@@ -314,7 +340,10 @@ describe('Kultywacja in tools/level-gap-sim.mjs', () => {
   });
 
   test("a day's slot of 8 hours, the longest Kultywacja, meditates twice the hours of 4 while the class is ahead", () => {
-    const week = (slotHours) => project({ variant: VARIANTS.cult4cap, cultivate: 'slot', slotHours, from, weeks: [1] }, content)[0];
+    // Far behind, so that neither catches up within the week now that each
+    // of the Kultywacja's levels gives the meditation more (#363).
+    const far = { level: 200, classLevel: 300 };
+    const week = (slotHours) => project({ variant: VARIANTS.cult4cap, cultivate: 'slot', slotHours, from: far, weeks: [1] }, content)[0];
     assert.equal(Math.max(...cultivationMinutes(content)), 8 * 60);
     assert.equal(week(4).cultivated, 7 * 4);
     assert.equal(week(8).cultivated, 7 * 8);

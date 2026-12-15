@@ -3386,6 +3386,21 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Mocniejsza Kultywacja na wyższych poziomach (#363, 15.12.2026, od 0.7.70)
+
+Autor: „Kultywacja potrzebuje boosta jak widać na wyższych jej poziomach powinna dawać o wiele więcej i szybciej XP postaci” (15.12.2026). Na zrzucie: postać 278, klasa 302, Kultywacja 27, Awatar przez 8 godzin +2 810 174 XP postaci, „dogoni klasę po 5207 h 21 min”.
+
+1. **Reguła.** Każdy poziom Kultywacji dodaje samej medytacji +100% XP postaci (`meditationBonus` 1 w `balance.json` `cultivation`, `cultivationMeditation` w `src/engine/cultivation.js`). Na poziomie N medytacja daje N + 1 razy tyle XP postaci co na poziomie 0, czyli 4 × (N + 1) razy tyle co wyprawa tej samej długości w najnowszym miejscu klasy. Liczy się poziom Kultywacji z chwili rozpoczęcia medytacji. To najprostsza reguła, która rośnie z poziomem tak mocno, jak chciał autor. Granica zostaje: medytacja daje najwyżej tyle XP, ile brakuje do poziomu klasy.
+2. **Pomiar** (`cultivationPlan`, postać bez XP w bieżącym poziomie):
+   - Postać 278, klasa 302, Kultywacja 27 (jak na zrzucie autora): Awatar dogoni klasę po 187 h zamiast 5245 h, a sama postać po 47 h zamiast 1311 h. Awatar przez 8 godzin daje 78 684 864 XP postaci zamiast 2 810 174.
+   - Ta sama postać przy Kultywacji 50: 103 h z Awatarem i 26 h samą postacią. Przy Kultywacji 100: 52 h i 13 h.
+   - Postać 150, klasa 170, Kultywacja 10: 33 h i 8 h zamiast 367 h i 92 h.
+   - Postać 60, klasa 70, Kultywacja 5: 12 h i 3 h zamiast 73 h i 18 h.
+3. **Bez zmian:** +1% XP postaci z wypraw za poziom, czas zdobywania poziomów Kultywacji (od 4 do 20 godzin na poziom), ćwierć XP postaci z medytacji Awatara.
+4. **Teksty (PL i EN).** Opis Kultywacji mówi o premii do medytacji za każdy poziom. Karta poziomu pokazuje obie premie („Premia: +27% XP postaci z wypraw i +2700% XP postaci z medytacji.”). Raport z Kultywacji też podaje obie (raporty sprzed 0.7.70 tylko premię do wypraw), a komunikat o nowym poziomie mówi o obu. Komunikat o odblokowaniu Kultywacji też wspomina o premii do medytacji. „{factor} razy tyle co wyprawa” liczy już premię poziomu.
+5. **Narzędzie** `tools/level-gap-sim.mjs` liczy medytację z tą samą premią.
+6. **Testy:** `test/cultivation.test.js` (XP medytacji rośnie z poziomem Kultywacji, plan pokazuje mnożnik, XP na godzinę i czas do poziomu klasy, także dla Awatara), `test/cultivation-api.test.js` i `test/cultivation-avatar.test.js` (widok karty, raport i komunikat o nowym poziomie).
+
 ## Pełna karta cudzego przedmiotu (#365, 15.12.2026, od 0.7.69)
 
 Autor: „Niech pokazuje na karcie postaci jak się sprawdza przedmiot danej osoby wszystko włącznie z tierem tego przedmiotu” (15.12.2026).

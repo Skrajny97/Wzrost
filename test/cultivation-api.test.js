@@ -54,7 +54,7 @@ describe('Kultywacja', () => {
   test("the card plans each length, 10 minutes to 8 hours as a profession's work, up to the class level, with the Kultywacja at level 0", async () => {
     const { data } = await as('mnich', 'GET', '/api/character');
     const { plan, ...own } = data.character.cultivation;
-    assert.deepEqual(own, { level: 0, xp: 0, xpToNext: 240, maxLevel: 100, bonus: 0, perLevel: 0.01, firstMinutes: 240, lastMinutes: 1200 });
+    assert.deepEqual(own, { level: 0, xp: 0, xpToNext: 240, maxLevel: 100, bonus: 0, meditation: 1, perLevel: 0.01, meditationPerLevel: 1, firstMinutes: 240, lastMinutes: 1200 });
     assert.equal(plan.open, true);
     assert.equal(plan.possible, true);
     assert.equal(plan.factor, 4);
@@ -128,7 +128,7 @@ describe('Kultywacja', () => {
     const claimed = await as('rowny', 'POST', '/api/hunts/claim');
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
     assert.equal(claimed.data.report.xp, 0);
-    assert.deepEqual(claimed.data.report.cultivation, { xp: 60, levelBefore: 0, levelAfter: 0, bonus: 0 });
+    assert.deepEqual(claimed.data.report.cultivation, { xp: 60, levelBefore: 0, levelAfter: 0, bonus: 0, meditation: 0 });
     const after = await row('Rowny');
     assert.deepEqual([after.level, after.xp, after.cultivation_level, after.cultivation_xp], [before.level, before.xp, 0, 60]);
     // The Kultywacja at its top and the levels equal: nothing to gain.
@@ -179,9 +179,10 @@ describe('Kultywacja', () => {
     assert.deepEqual(report.summary, { xp, levelBefore: LEVEL, levelAfter: expected.level, timePoints: 2 * (expected.level - LEVEL) });
     assert.ok(expected.level > LEVEL);
     assert.ok(report.system.length > 0);
-    // 4 hours: the Kultywacja's first level, +1% XP from explorations.
-    assert.deepEqual(report.cultivation, { xp: 240, levelBefore: 0, levelAfter: 1, bonus: 0.01 });
-    assert.ok(report.system.includes('Kultywacja osiągnęła poziom 1: +1% XP postaci z wypraw.'));
+    // 4 hours: the Kultywacja's first level, +1% XP from explorations and
+    // +100% from meditation (#363).
+    assert.deepEqual(report.cultivation, { xp: 240, levelBefore: 0, levelAfter: 1, bonus: 0.01, meditation: 1 });
+    assert.ok(report.system.includes('Kultywacja osiągnęła poziom 1: +1% XP postaci z wypraw i +100% XP postaci z medytacji.'));
     assert.deepEqual([character.cultivation.level, character.cultivation.xp, character.cultivation.bonus], [1, 0, 0.01]);
     const after = await row('Mnich');
     assert.equal(after.level, expected.level);
