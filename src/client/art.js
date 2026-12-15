@@ -698,10 +698,13 @@ export const SPRITES = {
   // The menu's tabs: the bottom bar, the Postać's own tabs and the
   // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
   // art/prompts.json, ui, zloto-*). The Rdzeń's tab has the Rdzeń of the
-  // equipment instead (icons, core-slot), as the author asked.
+  // equipment instead (icons, core-slot), as the author asked; the
+  // Ekwipunek's pouch and the Osiągnięcia's cup came with the Postać's
+  // board (#368; 1791: „do widoku z komputera trzeba wygenerować ikonkę
+  // Ekwipunku na boczne menu w takim wyglądzie jaki jest”).
   nav: {
     size: 32,
-    ids: ['character', 'combat', 'professions', 'settlement', 'community', 'camp', 'back', 'stats', 'skills', 'evolution'],
+    ids: ['character', 'combat', 'professions', 'settlement', 'community', 'camp', 'back', 'stats', 'skills', 'evolution', 'equipment', 'achievements'],
   },
   // The professions' squares on the Profesje tab, 48×48.
   professions: {
@@ -747,7 +750,9 @@ export const SPRITES = {
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,
   // do tych kwadratów tła odpowiednie z PixelLab i pod nimi podpisy”,
   // 15.12.2026; the Salon Gier's games and the Karty's pages, casino.js,
-  // cards.js, #354), 126×126.
+  // cards.js, #354; the Postać's six parts, character-board.js, and the
+  // Osiągnięcia's groups, achievements.js, #368, 1793; the Społeczność's
+  // five parts, screens/community.js, #372), 126×126.
   squares: {
     width: 126,
     height: 126,
@@ -764,6 +769,27 @@ export const SPRITES = {
       'cards-play',
       'cards-packs',
       'cards-deck',
+      'character-equipment',
+      'character-stats',
+      'character-skills',
+      'character-evolution',
+      'character-core',
+      'character-achievements',
+      'achievements-combat',
+      'achievements-lands',
+      'achievements-character',
+      'achievements-professions',
+      'achievements-cards',
+      'achievements-arena',
+      'achievements-guild',
+      'achievements-towers',
+      'achievements-social',
+      'achievements-events',
+      'community-friends',
+      'community-ranking',
+      'community-guilds',
+      'community-party',
+      'community-fame',
     ],
   },
   // The fights' boards under the formation of a fight's playback (arena.js;
@@ -1228,7 +1254,7 @@ export const firBranchArt = (size) => iconArt('fir-branch', size, 'leaf');
 export const coreSlotArt = () => sprite('icons', 'core-slot', 'sprite--item') ?? icon('core', { size: 24 });
 
 // The picture of a menu tab (layout.js), by the tab's id, or null.
-const NAV_ART = { postac: 'character', walka: 'combat', profesje: 'professions', osada: 'settlement', spolecznosc: 'community', oboz: 'camp', back: 'back', stats: 'stats', skills: 'skills', evolution: 'evolution' };
+const NAV_ART = { postac: 'character', walka: 'combat', profesje: 'professions', osada: 'settlement', spolecznosc: 'community', oboz: 'camp', back: 'back', stats: 'stats', skills: 'skills', evolution: 'evolution', equipment: 'equipment', achievements: 'achievements' };
 export const navArt = (tabId) => (tabId === 'core' ? sprite('icons', 'core-slot', 'nav-art') : NAV_ART[tabId] ? sprite('nav', NAV_ART[tabId], 'nav-art') : null);
 // The Kulka Systemu (data/orbs.json `art`) at `scale` times its 32 px, a
 // whole number, so its pixels stay sharp; null while it has no picture.

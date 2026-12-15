@@ -3,6 +3,7 @@
 // with the Parametry dodatkowe window behind them.
 
 import { scrollArt } from '../art.js';
+import { characterHeading } from '../character-board.js';
 import { fill, h, icon } from '../dom.js';
 import { formatDecimal, formatHours, formatNumber, formatPrecise, plural } from '../format.js';
 import { t } from '../i18n.js';
@@ -191,7 +192,7 @@ export function mountStats(container) {
     const character = state.character;
     if (!isUnlocked('stats')) {
       fill(container,
-        h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Statystyki') })),
+        characterHeading(t('Statystyki')),
         systemPanel(t('Ekran statystyk i wolne punkty odblokują się na poziomie {level}.', { level: unlockInfo('stats').level })),
       );
       return;
@@ -210,7 +211,7 @@ export function mountStats(container) {
     // the attributes and the combat values under "Szczegóły".
     if (simpleMode() && character.combat.power !== undefined) {
       fill(container,
-        h('div', { class: 'title-row' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Statystyki') })),
+        characterHeading(t('Statystyki')),
         levelsCard(character),
         h(
           'section',
@@ -229,12 +230,9 @@ export function mountStats(container) {
     }
 
     fill(container,
-      h(
-        'div',
-        { class: 'title-row' },
-        h('h1', { class: 'page-title', tabindex: '-1', text: t('Statystyki') }),
-        h('span', { class: `badge badge--system badge--tall${free > 0 ? ' badge--ready' : ''}`, text: t('WOLNE PUNKTY: {count}', { count: formatNumber(free) }) }),
-      ),
+      characterHeading(t('Statystyki'), null, {
+        under: h('span', { class: `badge badge--system badge--tall${free > 0 ? ' badge--ready' : ''}`, text: t('WOLNE PUNKTY: {count}', { count: formatNumber(free) }) }),
+      }),
       levelsCard(character),
       busy && systemPanel(buildLockedText(character, t('Punkty rozdzielisz'))),
       actions(character, busy, pendingTotal),

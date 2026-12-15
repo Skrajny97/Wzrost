@@ -234,22 +234,23 @@ async function chestOpened(run, layer, sparks, page, delay) {
 
 // --- The achievements --------------------------------------------------------
 
-// Achievements' rewards claimed (`ids`), on their window drawn anew: each
-// one's card in sight lit in turn as a quest taken is, all of them within
-// half a second, its reward line swelling in gold specks and its tick
-// stamped on. A card out of sight ("Odbierz wszystkie" with the window
-// scrolled elsewhere) plays nothing. Each card holds its own layer: the
-// window is a long list, and one layer over all of it would be a canvas as
-// tall.
+// Achievements' rewards claimed (`ids`), on their page drawn anew
+// (achievements.js, #368): each one's card in sight lit in turn as a quest
+// taken is, all of them within half a second, its reward line swelling in
+// gold specks and its tick stamped on. A card out of sight ("Odbierz
+// wszystkie" with the page scrolled elsewhere, or under the top bar or the
+// phone's menu) plays nothing. Each card holds its own layer: the page is a
+// long list, and one layer over all of it would be a canvas as tall.
 export function fxAchievementsClaimed(ids) {
   if (!moving() || !ids?.length) return;
-  const sheet = document.querySelector('#sheet[open]');
-  if (!sheet) return;
-  const box = sheet.getBoundingClientRect();
-  const top = Math.max(box.top, 0);
-  const bottom = Math.min(box.bottom, window.innerHeight);
+  const page = document.querySelector('#screen');
+  if (!page) return;
+  const top = Math.max(document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0, 0);
+  // The phone's menu stands at the bottom; a computer's down the left.
+  const menu = document.querySelector('#nav-main:not([hidden])')?.getBoundingClientRect();
+  const bottom = menu && menu.top > window.innerHeight / 2 ? menu.top : window.innerHeight;
   const wanted = new Set(ids);
-  const cards = [...sheet.querySelectorAll('.achievement[data-achievement]')].filter((card) => {
+  const cards = [...page.querySelectorAll('.achievement[data-achievement]')].filter((card) => {
     if (!wanted.has(card.dataset.achievement)) return false;
     const at = card.getBoundingClientRect();
     return at.bottom > top + 8 && at.top < bottom - 8;

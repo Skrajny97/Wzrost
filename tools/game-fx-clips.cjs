@@ -384,30 +384,29 @@ const CLIPS = {
       }
     },
   },
-  // Every reward reached waiting again: the first waiting card brought to
-  // the middle of the window, claimed, twice; then all the rest at once.
+  // Every reward reached waiting again, on the Osiągnięcia's page (#368):
+  // the first waiting card brought to the middle of the screen, claimed,
+  // twice; then all the rest at once.
   'achievement-claim': {
-    page: '/#/postac',
-    ready: '.character-achievements',
+    page: '/#/postac/osiagniecia',
+    ready: '.achievements-claim-all',
     prepare: () => sql(`UPDATE characters SET achievements = '{}' WHERE id = ${me}`),
     async play(page, rec) {
-      await tap(page, '.character-achievements');
-      await page.locator('#sheet[open] .achievements').first().waitFor({ timeout: 10000 });
       await page.waitForTimeout(800);
       for (let round = 0; round < 2; round += 1) {
-        await page.locator('#sheet[open] .achievement--ready').first().evaluate((card) => card.scrollIntoView({ block: 'center' }));
+        await page.locator('.achievement--ready').first().evaluate((card) => card.scrollIntoView({ block: 'center' }));
         await page.waitForTimeout(400);
         rec.keep();
         await page.waitForTimeout(600);
-        await tap(page, '#sheet[open] .achievement--ready .achievement-claim');
+        await tap(page, '.achievement--ready .achievement-claim');
         await page.waitForTimeout(2000);
         rec.cut();
       }
-      await page.locator('#sheet[open] .achievements-claim-all').evaluate((button) => button.scrollIntoView({ block: 'start' }));
+      await page.locator('.achievements-claim-all').evaluate((button) => button.scrollIntoView({ block: 'center' }));
       await page.waitForTimeout(400);
       rec.keep();
       await page.waitForTimeout(600);
-      await tap(page, '#sheet[open] .achievements-claim-all');
+      await tap(page, '.achievements-claim-all');
       await page.waitForTimeout(2400);
       rec.cut();
     },
