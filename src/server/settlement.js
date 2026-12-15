@@ -1641,12 +1641,20 @@ export async function previewCompanionItem(context) {
   if (!companionSlots(content()).includes(slot)) throw new ApiError(400, 'wrong_slot', 'Towarzysz nie nosi przedmiotów w tym miejscu.');
   const { id: _id, equippedSlot: _slot, ...data } = item ?? {};
   const worn = companionAt(companion, ownerLevels(row), content()).gear.find((one) => one.slot === slot) ?? null;
+  // `upgrades=off` ("Bez ulepszeń" on the companion's page, a player through
+  // the author, 15.12.2026): the item and what the companion wears in its
+  // slot both without their upgrades, as the bag's preview counts them
+  // (compareWithoutUpgrades).
+  const bare = params.get('upgrades') === 'off';
+  /** @param {any} one */
+  const plain = (one) => ({ ...one, upgrade: 0 });
+  const judged = bare ? { ...companion, gear: (companion.gear ?? []).map((one) => (one.slot === slot ? plain(one) : one)) } : companion;
   return json({
     companionId: companion.id,
     ...(item && { itemId: item.id }),
     slot,
     worn: worn ? itemView(worn, content()) : null,
-    ...companionPreview(companion, ownerLevels(row), { item: item ? data : null, slot }, content(), { simple: simpleOn(row) }),
+    ...companionPreview(judged, ownerLevels(row), { item: item ? (bare ? plain(data) : data) : null, slot }, content(), { simple: simpleOn(row) }),
   });
 }
 

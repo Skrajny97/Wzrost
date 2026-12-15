@@ -3138,6 +3138,8 @@ Autor w czacie 12.11.2026: „przedmiot po przekuciu na wyzsza rzadkosc u kowala
 1. **Zapis już był.** Kowal podnosi rzadkość raz na przedmiot i zapisuje to w przedmiocie (`raised`, `src/server/forge.js`), więc drugiego przekucia odmawia („Ten przedmiot kowal już raz przekuł.”).
 2. **Teraz widać to w karcie.** Karta przedmiotu (plecak, Skrzynia Konta, Wymiana, raport, Kwatery) i jego karta na Targowisku mają wiersz „Kowal już przekuł go na wyższą rzadkość: drugi raz się nie da.” (po angielsku: „The smith has already reforged it to a higher rarity: it cannot be done again.”). Widok przedmiotu z serwera niesie znacznik `raised` (`itemView` w `src/engine/items.js`), więc kupujący widzi go przed zakupem.
 
+*Od 0.7.54 mówi to także każdy wiersz przedmiotu na listach i nagłówek jego karty („przekuty u Żelisława”), a wiersz karty mówi „Żelisław już przekuł go…”: zob. „Przekuty u Żelisława na każdej liście przedmiotów (#332, 15.12.2026, od 0.7.54)”.*
+
 ## Wersja 0.2.87 (12.11.2026): Labirynt Systemu i Rdzeń w grze
 
 Autor przyjął na stronie ocen makiety Labiryntu i Rdzenia (870.1–870.7) oraz kwestie narratora o Labiryncie (878.1–878.6), a grafiki były przyjęte wcześniej (868, 869).
@@ -3383,6 +3385,34 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Warsztat podsuwa najpierw wzór broni formy, np. Nekromancie kostur, a nie sztylet Cienia.
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
+
+## Profesje: +8 do statystyki na poziom (#336, 15.12.2026, od 0.7.54)
+
+Autor: „zwiększyć bonus statystyk z Profesji do +8 na poziom, żeby Profesje nadal były kuszące” (15.12.2026).
+
+1. Każdy poziom każdej z ośmiu profesji daje +8 do obu jej statystyk zamiast +5 (`statPerLevel` w `data/professions.json`), także za poziomy zdobyte wcześniej, bo statystyki z profesji wynikają z jej poziomu.
+2. **Nagroda za opanowanie (brakujący szczegół):** 100. poziom dokłada dalej 153, jak przy zmianie na +5, bo autor znów mówi o premii na poziom. Opanowana profesja daje 945 do każdej ze swoich statystyk zamiast 648, a 200. poziom 1745 zamiast 1148.
+3. **Słowa:** gra bierze liczby z danych („Zdobyto Mądrość: +8”, karta profesji, „Parametry”), więc nowych tekstów nie ma.
+4. **Ile to daje:** każda statystyka ma dwie profesje, więc postać z wszystkimi ośmioma profesjami na 10. poziomie ma w każdej statystyce +144 zamiast +90, na 30. poziomie +464 zamiast +290, a na 50. poziomie +784 zamiast +490. Jedna profesja daje połowę tego, i to tylko w swoich dwóch statystykach.
+5. **Testy:** liczby z poziomów 100, 101, 150 i 200 w `test/professions.test.js`, a w `test/mining.test.js` liczone z danych. Porównania klas i ewolucji biorą typowe postacie bez profesji, więc się nie zmieniły. Najsilniejszy gracz Wież (`bestPlayerOf`, wszystkie profesje na 100. poziomie) jest teraz silniejszy, a `test/towers.test.js` przechodzi bez zmian.
+
+## Przekuty u Żelisława na każdej liście przedmiotów (#332, 15.12.2026, od 0.7.54)
+
+Autor: „należy dodać informację w przedmiotach, jeśli został jakiś przekuty u Żelisława, przede wszystkim musi się to wyświetlać na Targowisku, jeśli się nie wyświetla” (15.12.2026).
+
+1. **Co było.** Od 0.2.88 karta przedmiotu (plecak, Skrzynia Konta, Kwatery) i karta oferty na Targowisku mówiły to po rozwinięciu, w wierszach liczb, a lista Skrzyni Gildii miała „przekuty u Kowala”. Na zwiniętej liście Targowiska nic tego nie mówiło, a w trybie uproszczonym wiersz czekał pod „Szczegółami”.
+2. **Teraz.** Każdy wiersz przedmiotu na liście (Targowisko, plecak, Skrzynia Konta i Gildii, Wymiana, Przechowalnia, Kwatery, „Rozbierz kilka”) i nagłówek jego karty, także w trybie uproszczonym i w małej karcie pod myszką na komputerze, kończy się słowami „przekuty u Żelisława” po rzadkości, miejscu, poziomie i Tierze (`itemSummary` i `itemDetails` w `src/client/screens/character.js`). Wiersz karty mówi „Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.”. Kowal ma w grze imię, więc teksty mówią o nim po imieniu, jak autor. Po angielsku „reforged by Żelisław”.
+3. **Brakujący szczegół:** lista Skrzyni Gildii nie powtarza już tego w swoim dopisku (kto włożył, dla kogo, kiedy), bo mówi to wiersz przedmiotu.
+
+## „Bez ulepszeń” na Targowisku, u towarzyszy i w skrzyniach (#331, 15.12.2026, od 0.7.54)
+
+Gracz (poz. 195) przez autora: pole „Bez ulepszeń”, jak na karcie przedmiotu z plecaka (od 0.4.97), także na kartach ofert innych graczy na Targowisku i w menu towarzyszy.
+
+1. **Gdzie.** Pole stoi nad porównaniami na karcie oferty na Targowisku (z tym, co nosi postać, i z tym, co noszą towarzysze, którzy mogą to założyć), na stronie towarzysza w Kwaterach przy każdym przedmiocie z plecaka, który może założyć, oraz na kartach Skrzyni Gildii, Skrzyni Konta i Przechowalni. Tylko tam, gdzie któryś z porównywanych przedmiotów ma ulepszenie (+N), jak w plecaku.
+2. **Jak liczy.** Po zaznaczeniu każda tabela porównania liczy oba przedmioty tak, jakby żaden nie miał ulepszeń, a jej tytuł ma dopisek „(bez ulepszeń)”, jak w plecaku. Gwiazdki Zaklinaczki i oprawiony kamień zostają, jak w plecaku (`compareWithoutUpgrades`). Na stronie towarzysza także „Po założeniu” liczy się wtedy bez ulepszeń przedmiotu i tego, co towarzysz nosi w tym miejscu (`upgrades=off` w `GET /api/settlement/companion-preview`), a znak oceny przy nazwie przedmiotu zostaje ten z ulepszeniami.
+3. **Brakujący szczegół: liczby z serwera od razu.** Widok przedmiotu z ulepszeniem niesie też jego liczby bez ulepszenia (`bareLines` w `itemView`, `src/engine/items.js`), więc pole przełącza tabele bez pytania serwera. Przedmioty bez ulepszenia ich nie niosą.
+4. **Brakujący szczegół: jedno pole w całej grze.** Wszystkie te pola i pole w plecaku pamiętają jeden stan w przeglądarce, więc zaznaczone raz zostaje zaznaczone na kolejnych kartach.
+5. **Testy:** `test/engine.test.js` (liczby bez ulepszenia w widoku przedmiotu) i `test/companions.test.js` (podgląd towarzysza z `upgrades=off`).
 
 ## Suwaki u handlarzy (#330, 14.12.2026, od 0.7.53)
 
@@ -10069,6 +10099,8 @@ Autor: „Do tego zwiększamy bonusy statystyk ze wszystkich Profesji do +5 na p
     | 50. poziom | 100. poziom | +294 → +490 | +23% | +3,2% | +27% |
 
     Jedna profesja daje połowę tego przyrostu, i to tylko w swoich dwóch statystykach. Testy porównujące klasy i ewolucje biorą typowe postacie bez profesji, więc się nie zmieniły.
+
+*Od 0.7.54 +8 na poziom: zob. „Profesje: +8 do statystyki na poziom (#336, 15.12.2026, od 0.7.54)”.*
 
 ## Wersja 0.4.74 (20.11.2026): przekazanie przywództwa w drużynie
 

@@ -29,7 +29,7 @@ import { CLASS_ICONS } from './icons.js';
 import { powerBox, simpleMode } from './power.js';
 import { call, onCharacterChange, state } from './state.js';
 import { closeSheet, foldPart, framedName, howItWorks, openSheet, toast, withButton } from './ui.js';
-import { compareTable, itemDetails, itemSheet, itemSummary, levelLocked } from './screens/character.js';
+import { bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemSummary, levelLocked } from './screens/character.js';
 import { companionCompare, wearersFrame } from './screens/market.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -59,11 +59,11 @@ export function mountGuildChest(container) {
   const title = () => h('h2', { class: 'card-title', id: 'guild-stash-title', text: view.texts.title });
 
   // Who put the item in, for whom and when, and whether this character
-  // wears it (as in the Skrzynia Konta, screens/chest.js); on the list also
-  // whether the Kowal has raised it already, once for good (a player's
-  // remark, 12.11.2026: „informacje czy było już ulepszane w kuźni”), which
-  // its card says in full.
-  function note(item, { list = false } = {}) {
+  // wears it (as in the Skrzynia Konta, screens/chest.js). Whether the Kowal
+  // has raised it already, once for good (a player's remark, 12.11.2026:
+  // „informacje czy było już ulepszane w kuźni”), its line above says, as
+  // every list's does (itemSummary), and its card in full.
+  function note(item) {
     const { texts } = view;
     const forWhom = item.forYou ? texts.forYou : item.forName ? filled(texts.forOne, { name: item.forName }) : texts.forAll;
     if (item.goods) return [filled(texts.from, { name: item.from }), forWhom, when(item.putAt)].join(' · ');
@@ -74,8 +74,7 @@ export function mountGuildChest(container) {
         : levelLocked(item, state.character)
           ? t('założysz od {level}. poziomu postaci albo klasy', { level: item.wearLevel })
           : null;
-    const raised = list && item.raised && t('przekuty u Kowala');
-    return [filled(texts.from, { name: item.from }), forWhom, when(item.putAt), wear, raised].filter(Boolean).join(' · ');
+    return [filled(texts.from, { name: item.from }), forWhom, when(item.putAt), wear].filter(Boolean).join(' · ');
   }
 
   // "Weź", "Zabierz" for an item this character put in itself, or the
@@ -115,10 +114,19 @@ export function mountGuildChest(container) {
   function openItem(item) {
     const worn = state.character.equipment?.[item.slot] ?? null;
     const companions = (item.wearers ?? []).map((id) => (view.team ?? []).find((one) => one.id === id)).filter(Boolean);
-    const compared = [
-      item.usable && (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
-      companions.map((companion) => companionCompare(companion, item)),
-    ];
+    // "Bez ulepszeń" over them where one of the items has an upgrade, as on
+    // the Targowisko (bareCompare).
+    const beside = [item.usable && worn, ...companions.map((companion) => companion.wear.find((place) => place.slot === item.slot)?.item)].filter(Boolean);
+    const compared = bareCompare(
+      (off) => [
+        item.usable &&
+          (worn
+            ? compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {})
+            : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
+        companions.map((companion) => companionCompare(companion, item, off)),
+      ],
+      beside.length > 0 && [item, ...beside].some((one) => one.upgrade > 0),
+    );
     // Its numbers under "Szczegóły" too then, as on the bag's card
     // (simpleHead); kept in sight for an item no one of them can put on.
     const head = itemDetails({ ...item, price: undefined });
@@ -169,8 +177,8 @@ export function mountGuildChest(container) {
           'li',
           { class: `chest-row guild-stash-row${item.forYou ? ' guild-stash-row--yours' : ''}` },
           item.goods
-            ? h('div', { class: 'chest-item chest-item--bag' }, goodsSummary(item.goods), h('span', { class: 'chest-note', text: note(item, { list: true }) }))
-            : h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => openItem(item) }, itemSummary(item), h('span', { class: 'chest-note', text: note(item, { list: true }) })),
+            ? h('div', { class: 'chest-item chest-item--bag' }, goodsSummary(item.goods), h('span', { class: 'chest-note', text: note(item) }))
+            : h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => openItem(item) }, itemSummary(item), h('span', { class: 'chest-note', text: note(item) })),
           takePart(item),
         ),
       ),

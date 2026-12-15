@@ -1107,6 +1107,11 @@ export function itemView(item, content, { sellBonus = 0, upgradeCap, materials =
     color: rarity.color,
     properties: itemProperties(item, content),
     lines: itemLines(item, content),
+    // Its numbers without its upgrade (the Kowadło's "+N"), for the box
+    // "Bez ulepszeń" over the comparisons a page draws itself: the
+    // Targowisko's cards and a companion's page (a player through the
+    // author, 15.12.2026); only for an upgraded item.
+    ...((item.upgrade ?? 0) > 0 ? { bareLines: itemLines({ ...item, upgrade: 0 }, content) } : {}),
     // null: any class can use it.
     classIds,
     classNames: classIds && classIds.map((id) => content.classesById[id].name),

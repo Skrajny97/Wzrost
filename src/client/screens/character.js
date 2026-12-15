@@ -2317,7 +2317,7 @@ function salvageCard(item) {
       'span',
       { class: 'salvage-last-text' },
       h('span', { class: 'item-name', vars: { '--rarity': item.color }, text: itemTitle(item) }),
-      h('span', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier].filter(Boolean).join(' · ') }),
+      h('span', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier, item.raised && t('przekuty u Żelisława')].filter(Boolean).join(' · ') }),
       simpleMode() && item.power
         ? h('span', { class: 'item-stats' }, `${t('Moc przedmiotu: {power}', { power: formatNumber(item.power.item) })} `, powerChange(item.power.change))
         : item.properties.length > 0 && h('span', { class: 'item-stats', text: item.properties.join(' · ') }),
@@ -2684,7 +2684,7 @@ function fillPreview(box, { changes, verdict }, equipped, bare = false) {
 // neither's upgrade (compareWithoutUpgrades in preview.js). Shown where one
 // of the two has an upgrade; kept in this browser, at first off.
 const BARE_KEY = 'insight.compareBare';
-function compareBare() {
+export function compareBare() {
   try {
     return localStorage.getItem(BARE_KEY) === 'on';
   } catch {
@@ -2701,12 +2701,47 @@ function setCompareBare(on) {
 
 // A comparison's title while the box is ticked: "(bez ulepszeń)" after it,
 // in one piece.
-const bareTitle = (title) => [title, ' ', h('span', { class: 'compare-bare-mark', text: `(${t('Bez ulepszeń')})` })];
+export const bareTitle = (title) => [title, ' ', h('span', { class: 'compare-bare-mark', text: `(${t('Bez ulepszeń')})` })];
+
+// An item with its numbers without its upgrade (`bareLines`, itemView) while
+// the box is ticked (`off`); as it is otherwise, and an item without an
+// upgrade always.
+export const bareOf = (item, off) => (off && item.bareLines ? { ...item, lines: item.bareLines } : item);
+
+// "Bez ulepszeń" over comparisons a page draws from the items' own numbers
+// (a player through the author, 15.12.2026: on the Targowisko's cards of
+// other players' offers and in the companions' menu, as on the bag's card):
+// `draw(off)` gives them with the upgrades or without them (bareOf). The box
+// stands only where an item compared has an upgrade (`upgraded`) and starts
+// as the bag's box was left (compareBare); `onChange(off)` for what else
+// follows it (a companion's "Po założeniu").
+let bareBoxes = 0;
+export function bareCompare(draw, upgraded, { onChange = null } = {}) {
+  if (!upgraded) return draw(false);
+  const list = h('div', { class: 'compare-bare-list' });
+  const box = h('input', {
+    type: 'checkbox',
+    class: 'avoid-rare-box',
+    id: `compare-bare-list-${++bareBoxes}`,
+    checked: compareBare(),
+    onChange: () => {
+      setCompareBare(box.checked);
+      fill(list, draw(box.checked));
+      onChange?.(box.checked);
+    },
+  });
+  fill(list, draw(box.checked));
+  return [h('label', { class: 'avoid-rare', for: box.id }, box, h('span', { text: t('Bez ulepszeń') })), list];
+}
 
 // `tier`: its Tier too, after its level (the Targowisko's lists, the author:
 // „Na targowisku nie widać tierów przedmiotów a musi być”). `power`: in the
 // simplified mode, its Moc and the change it brings (`item`, `change`) in
-// place of its numbers (1690 A).
+// place of its numbers (1690 A). An item the Kowal has raised to a higher
+// rarity, once for good (`raised`), says so last in its line, wherever it
+// is listed, its card folded or not (the author, 15.12.2026: „należy dodać
+// informację w przedmiotach, jeśli został jakiś przekuty u Żelisława,
+// przede wszystkim musi się to wyświetlać na Targowisku”).
 export function itemSummary(item, { stats = false, tier = false, art: withArt = true, power = null } = {}) {
   const text = h(
     'span',
@@ -2718,7 +2753,7 @@ export function itemSummary(item, { stats = false, tier = false, art: withArt = 
       // A favourite's star after its name (favorites.js).
       item.favorite && h('span', { class: 'item-favorite', role: 'img', 'aria-label': t('ulubiony') }, icon('star', { size: 14 })),
     ),
-    h('span', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), tier && item.tier].filter(Boolean).join(' · ') }),
+    h('span', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), tier && item.tier, item.raised && t('przekuty u Żelisława')].filter(Boolean).join(' · ') }),
     // With `stats`, its numbers in one line too, to tell items of one name apart.
     power
       ? h('span', { class: 'item-stats item-power' }, `${t('Moc przedmiotu: {power}', { power: formatNumber(power.item) })} `, power.change !== undefined && powerChange(power.change))
@@ -2793,7 +2828,9 @@ export function starsLine(item) {
 
 export function itemDetails(item, { small = false } = {}) {
   const title = h(small ? 'p' : 'h2', { class: 'item-title', vars: { '--rarity': item.color } }, itemTitleParts(item));
-  const meta = h('p', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier].filter(Boolean).join(' · ') });
+  // Raised by the Kowal: in its head too, as in every list (itemSummary), so
+  // the simplified mode's card and the computer's small card show it.
+  const meta = h('p', { class: 'item-meta', text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier, item.raised && t('przekuty u Żelisława')].filter(Boolean).join(' · ') });
   // The card of an item shows its sprite large, on a frame in its rarity colour.
   const art = !small && itemSprite(item);
   return h(
@@ -2814,7 +2851,7 @@ export function itemDetails(item, { small = false } = {}) {
       item.classLevel && h('li', { class: 'item-classes', text: t('Ze względu na Tier wymaga: {level}. poziom klasy', { level: item.classLevel }) }),
       item.wearLevel && h('li', { class: 'item-classes', text: t('Ze względu na poziom przedmiotu wymaga: {level}. poziom klasy lub postaci', { level: item.wearLevel }) }),
       // Raised by the Kowal, once per item (the author, 12.11.2026).
-      item.raised && h('li', { class: 'item-classes', text: t('Kowal już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
+      item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
       item.price !== undefined && h('li', { class: 'item-price', text: t('U złomiarza: {gold} złota', { gold: formatNumber(item.price) }) }),
     ),
   );

@@ -55,7 +55,7 @@ import { itemIcon } from '../icons.js';
 import { itemTip } from '../item-tip.js';
 import { call, state, walletEntries } from '../state.js';
 import { closeSheet, openSheet, systemPanel, toast, withButton } from '../ui.js';
-import { bagItemTile, bagSortRow, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, materialTitle, sortBag, upgradeBadge, waitBadge } from './character.js';
+import { bagItemTile, bagSortRow, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, materialTitle, sortBag, upgradeBadge, waitBadge } from './character.js';
 
 // The chip open last, kept while the game is open: "items", a kind of goods
 // (KINDS) or "card" for Talia Systemu's cards.
@@ -384,7 +384,11 @@ export function mountChest(container, onBack) {
     openSheet(
       itemDetails({ ...item, price: undefined }),
       h('p', { class: 'sheet-text chest-sheet-note', text: note(item, character) }),
-      item.usable && (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
+      // "Bez ulepszeń" over it where one of the two has an upgrade (bareCompare).
+      item.usable &&
+        (worn
+          ? bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {}), item.upgrade > 0 || worn.upgrade > 0)
+          : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
       h(
         'div',
         { class: 'sheet-actions' },
