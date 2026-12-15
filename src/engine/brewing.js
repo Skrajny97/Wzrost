@@ -188,7 +188,8 @@ export const potionPrice = (potion, content) =>
   content.brewing.priceFactor * Object.entries(potion.herbs).reduce((sum, [id, need]) => sum + content.herbsById[id].price * need, 0);
 
 // The report of a brewing: a line about the workshop from the seed, the
-// potions made, the lucky ones among them and those the full bag lost, the
+// potions made and the lucky ones among them (all go into the bag, as
+// potions take none of its places since 15.12.2026, #337), the
 // profession's new levels with their stats and the recipes the System
 // revealed with them (of the herbalist's rare ones only those she has
 // taught, by the character's Osada, `settlement`), and the character's XP.
@@ -197,14 +198,13 @@ export const potionPrice = (potion, content) =>
  * @param {Record<string, any>} brewing
  * @param {Content} content
  */
-export function brewingReport({ potion, minutes, startedAt, endsAt, seed, made, stored, lost, stopped, before, after, character, xp, work, settlement = {} }, content) {
+export function brewingReport({ potion, minutes, startedAt, endsAt, seed, made, stopped, before, after, character, xp, work, settlement = {} }, content) {
   const texts = content.brewing.texts;
   const profession = content.professionsById[content.brewing.profession];
   /** @type {Recipe[]} */
   const revealed = content.potions.filter((/** @type {Recipe} */ candidate) => candidate.level > before.level && candidate.level <= after.level && recipeTaught(candidate, settlement, content));
   /** @param {number} count */
   const list = (count) => countList({ [potion.id]: count }, content.potionsById);
-  const lostCount = lost[potion.id] ?? 0;
   return {
     kind: 'potions',
     placeName: content.brewing.place.name,
@@ -212,10 +212,9 @@ export function brewingReport({ potion, minutes, startedAt, endsAt, seed, made, 
     startedAt,
     endsAt,
     line: say(texts, 'report', createRng(`${seed}:line`).int(0, texts.report.length - 1)),
-    potion: { id: potion.id, name: potion.name, count: made.count, bonus: made.bonus, stored: stored[potion.id] ?? 0, lost: lostCount },
+    potion: { id: potion.id, name: potion.name, count: made.count, bonus: made.bonus },
     brewed: say(texts, 'brewed', 0, { potions: list(made.count) }),
     lucky: made.bonus > 0 ? say(texts, 'lucky', 0, { potions: list(made.bonus) }) : null,
-    lost: lostCount > 0 ? say(texts, 'lost', 0, { potions: list(lostCount) }) : null,
     stopped: stopped ? say(texts, 'stopped', 0) : null,
     profession: professionProgress(profession, before, after, minutes),
     revealed: revealed.map((candidate) => candidate.id),

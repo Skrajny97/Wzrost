@@ -440,8 +440,8 @@ export async function claimWorldBossChest(context) {
   }
   const found = Object.entries(contents.materials);
   const setMaterials = found.length > 0 ? `materials = json_set(materials, ${found.map(() => '?, COALESCE(json_extract(materials, ?), 0) + ?').join(', ')}), ` : '';
-  // The supplies (0.6.93): the potions after the items, as the bag has room.
-  const goods = goodsWrite(player, contents.goods, now, contents.items.length);
+  // The supplies (0.6.93): all of them, as they take none of the bag's places.
+  const goods = goodsWrite(contents.goods);
   await atomically(
     db,
     [
@@ -479,7 +479,7 @@ export async function claimWorldBossChest(context) {
         return { key, materialId: view.materialId, name: view.name, label: view.label, color: view.color, rarityName: view.rarityName, count };
       }),
       goods: goods.list,
-      text: [filled(rules().texts.opened, { contents: words.join(', ') }), goods.lost].filter(Boolean).join(' '),
+      text: filled(rules().texts.opened, { contents: words.join(', ') }),
     },
     character: characterView(after, now),
     ...(await worldBossView(db, after.row, now)),

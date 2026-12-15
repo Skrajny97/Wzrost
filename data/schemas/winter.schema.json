@@ -289,7 +289,6 @@
         "setGot",
         "closed",
         "alreadyTaken",
-        "bagFull",
         "changed",
         "tabWaiting",
         "tabTaken",
@@ -387,9 +386,6 @@
           "type": "string"
         },
         "alreadyTaken": {
-          "type": "string"
-        },
-        "bagFull": {
           "type": "string"
         },
         "changed": {

@@ -555,6 +555,55 @@ button {
   border-top: 1px solid var(--system-line);
 }
 
+/* With the potions' own tab too (#337, 15.12.2026), seven tabs: three, then
+   two and two, each as wide as in the six tabs' rows of three, so the counts
+   fit on a 320 px phone; four over three where the bag itself is 560 px
+   wide or more. */
+.bag-tabs--seven {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.bag-tabs--seven .segmented-option:nth-child(-n + 3) {
+  grid-column: span 2;
+}
+
+.bag-tabs--seven .segmented-option:nth-child(n + 4) {
+  grid-column: span 3;
+  border-top: 1px solid var(--system-line);
+}
+
+.bag-tabs--seven .segmented-option:nth-child(4),
+.bag-tabs--seven .segmented-option:nth-child(6) {
+  border-left: 0;
+}
+
+@container bag (min-width: 560px) {
+  .bag-tabs--seven {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .bag-tabs--seven .segmented-option:nth-child(-n + 4) {
+    grid-column: span 3;
+  }
+
+  .bag-tabs--seven .segmented-option:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+
+  .bag-tabs--seven .segmented-option:nth-child(4) {
+    border-top: 0;
+  }
+
+  .bag-tabs--seven .segmented-option:nth-child(4),
+  .bag-tabs--seven .segmented-option:nth-child(6) {
+    border-left: 1px solid var(--system-line);
+  }
+
+  .bag-tabs--seven .segmented-option:nth-child(5) {
+    border-left: 0;
+  }
+}
+
 .bag-tabs .segmented-option {
   padding: 0 4px;
   letter-spacing: 0.04em;

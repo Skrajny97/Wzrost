@@ -180,8 +180,8 @@ export async function claimFameChest(context) {
   );
   const found = Object.entries(chest.materials);
   const setMaterials = found.length > 0 ? `, materials = json_set(materials, ${found.map(() => '?, COALESCE(json_extract(materials, ?), 0) + ?').join(', ')})` : '';
-  // The supplies (0.6.93): the potions after the item, as the bag has room.
-  const goods = goodsWrite(player, chest.goods, now, chest.item ? 1 : 0);
+  // The supplies (0.6.93): all of them, as they take none of the bag's places.
+  const goods = goodsWrite(chest.goods);
   await atomically(db, [
     sameVersion(db, row),
     // OR REPLACE: a chest written down for a removed character whose id
@@ -225,7 +225,7 @@ export async function claimFameChest(context) {
       materials,
       item: chest.item && { id: itemId, name: itemName(chest.item, content()), rarity: chest.item.rarity, color: content().raritiesById[chest.item.rarity].color },
       goods: goods.list,
-      text: [filled(texts.opened, { contents: contents.join(', ') }), goods.lost].filter(Boolean).join(' '),
+      text: filled(texts.opened, { contents: contents.join(', ') }),
     },
     character: characterView(after, now),
     ...(await chestView(db, after, guild, now)),

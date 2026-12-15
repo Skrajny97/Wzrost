@@ -31,7 +31,7 @@
 
 import { knownStack, materialView, questPeriod } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
-import { bagCapacityOf, bagPlaces, characterView, loadCharacter, loadPlayer } from './characters.js';
+import { characterView, loadCharacter, loadPlayer } from './characters.js';
 import { content } from './content.js';
 import { guildPlayer, requireMember, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
@@ -81,19 +81,6 @@ function goodsView(kind, key) {
 
 // A scroll is kept in a number column of its own (scroll-goods.js).
 const stockOf = (row, kind, key) => (kind === 'scroll' ? scrollHeld(row, key) : (JSON.parse(row[COLUMNS[kind]] ?? '{}')[key] ?? 0));
-
-// How many pieces of the goods the character's bag takes now: materials,
-// minerals and herbs take no place (herbs none since 29.11.2026); potions
-// fill the room left in their stack and the free places, a stack to a place
-// (storeStacks in the engine).
-const roomless = (kind) => kind !== 'potion';
-function bagRoom(player, kind, key, now) {
-  if (roomless(kind)) return Infinity;
-  const { stack } = content().professionRules;
-  const free = Math.max(0, bagCapacityOf(player, now) - bagPlaces(player));
-  const have = stockOf(player.row, kind, key);
-  return Math.ceil(have / stack) * stack - have + free * stack;
-}
 
 // The goods the character knows, to ask for: those in its Encyklopedia and
 // those it holds, materials first, then herbs, potions and minerals, each
@@ -248,9 +235,9 @@ export async function getGuildRequests(context) {
 
 // POST /api/guild/requests { kind: material | herb | potion | mineral, key, count }:
 // the character asks its guild for pieces of the goods, 1 to `most`; while
-// no request of its own hangs, `waitHours` after the last one was made, and
-// for potions only with room for them in the bag, and from the
-// level (830 A). A request of
+// no request of its own hangs, `waitHours` after the last one was made,
+// and from the level (830 A). No goods take the bag's places (potions none
+// since 15.12.2026, #337). A request of
 // its own whose time is up, or one left in a guild it left, closes first.
 // The requests of every guild closed before last week began, which no
 // card, wait, thanks or ranking needs any more, go with their gifts.
@@ -268,7 +255,6 @@ export async function askGuild(context) {
   if (last && stateOf(last, now) === 'open' && last.guild_id === guild.id) throw new ApiError(409, 'open_request', errors().open);
   const nextAt = last ? last.created_at + waitHours * HOUR : 0;
   if (nextAt > now) throw new ApiError(409, 'wait', filled(errors().wait, { left: timeLeft(nextAt - now) }));
-  if (bagRoom(player, body.kind, body.key, now) < body.count) throw new ApiError(409, 'bag_full', errors().bagFull);
   const lastWeek = questPeriod('weekly', questPeriod('weekly', now, content()).startsAt - 1, content());
   let made;
   try {
@@ -321,8 +307,7 @@ export async function cancelGuildRequest(context) {
 
 // POST /api/guild/requests/give { requestId, count }: a member gives pieces
 // of its own to another one's open request in its guild, up to what is
-// still missing, what it holds and, for herbs and potions, what the asker's
-// bag takes, both from the level (830 A). The System pays nothing for it
+// still missing and what it holds, both from the level (830 A). The System pays nothing for it
 // (346 A).
 export async function giveToGuildRequest(context) {
   const { session, player, guild, db } = await member(context);
@@ -347,8 +332,6 @@ export async function giveToGuildRequest(context) {
   if (count > left) throw new ApiError(409, 'too_many', filled(errors().tooMany, { left }));
   const have = stockOf(row, request.kind, request.good);
   if (count > have) throw new ApiError(409, 'not_enough', have > 0 ? filled(errors().notEnough, { have }) : errors().notHeld);
-  const room = bagRoom(asker, request.kind, request.good, now);
-  if (count > room) throw new ApiError(409, 'bag_full', filled(room > 0 ? errors().askerRoom : errors().askerFull, { name: asker.row.name, room }));
   // A scroll goes from one number column to the other (1061), in no
   // Encyklopedia.
   const scroll = request.kind === 'scroll' ? SCROLL_COLUMNS[request.good] : null;
@@ -356,8 +339,6 @@ export async function giveToGuildRequest(context) {
   const key = jsonPath(request.good);
   const adds = scroll ? { sql: `${scroll} + ?`, binds: [count] } : counted(column, { [request.good]: count });
   const others = foreign(scroll ? {} : { [request.kind]: { [request.good]: count } });
-  // Potions only while the asker's bag is as read, with the room.
-  const bag = !roomless(request.kind);
   await atomically(
     db,
     [
@@ -366,8 +347,8 @@ export async function giveToGuildRequest(context) {
         `EXISTS (SELECT 1 FROM guild_requests WHERE id = ? AND state = 'open' AND ends_at > ? AND given + ? <= count)
          AND EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
          AND EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
-         AND ${scroll ? `(SELECT ${scroll} FROM characters WHERE id = ?)` : `COALESCE((SELECT json_extract(${column}, ?) FROM characters WHERE id = ?), 0)`} >= ?${bag ? ' AND (SELECT version FROM characters WHERE id = ?) = ?' : ''}`,
-        [request.id, now, count, row.id, guild.id, request.character_id, guild.id, ...(scroll ? [] : [key]), row.id, count, ...(bag ? [asker.row.id, asker.row.version] : [])],
+         AND ${scroll ? `(SELECT ${scroll} FROM characters WHERE id = ?)` : `COALESCE((SELECT json_extract(${column}, ?) FROM characters WHERE id = ?), 0)`} >= ?`,
+        [request.id, now, count, row.id, guild.id, request.character_id, guild.id, ...(scroll ? [] : [key]), row.id, count],
       ),
       scroll
         ? db.prepare(`UPDATE characters SET ${scroll} = ${scroll} - ?, version = version + 1 WHERE id = ?`).bind(count, row.id)

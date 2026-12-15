@@ -1489,7 +1489,6 @@
       "claim": "Claim",
       "claimed": "Gift claimed: {gift}.",
       "noPresent": "There is no gift to claim now.",
-      "bagFull": "The gift will not fit in the bag. Make room in it.",
       "notLiked": "{name} will not take that.",
       "notHeld": "You do not have that.",
       "unknown": "There is no such resident.",

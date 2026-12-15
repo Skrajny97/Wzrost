@@ -86,7 +86,6 @@ import { content } from './content.js';
 import {
   bagCapacityOf,
   bagItems,
-  bagPlaces,
   buffsOf,
   characterView,
   currentHp,
@@ -1548,12 +1547,12 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // A find for a slot with nothing in it is worn at once.
   const autoEquipped = autoEquip(equippedItems(player), hunt.items, content(), gearKey(row.class_id, row.evolution, content()), row.class_level, row.level);
   // The rest goes to the bag. When it does not fit, the scrapper buys the
-  // weakest items, old or new, at the camp's price. The potions keep the
-  // places their stacks take; an event's herbs (the Kwiat paproci) all go
-  // in, as herbs take none (the author, 29.11.2026: „zioła muszą przestać
-  // zajmować miejsce w plecaku”).
+  // weakest items, old or new, at the camp's price. Only items take its
+  // places: herbs none (the author, 29.11.2026: „zioła muszą przestać
+  // zajmować miejsce w plecaku”), potions none since 15.12.2026 (#337), so
+  // an event's herbs (the Kwiat paproci) and the potions all go in.
   const bag = bagItems(player);
-  const capacity = bagCapacityOf(player, now) - (bagPlaces(player) - bag.length);
+  const capacity = bagCapacityOf(player, now);
   const sellBonus = campBonus(levels, 'sellPrice', content());
   const toBag = hunt.items.map((item, index) => index).filter((index) => !autoEquipped.includes(index));
   const candidates = [...bag, ...toBag.map((index) => hunt.items[index])];

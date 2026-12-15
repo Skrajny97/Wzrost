@@ -421,14 +421,14 @@ export function boonLines(boon, content) {
 // came (`fight`: the result's in this language) and what it got; `title`
 // for the heading, and `line`, the leader's choice or the one made when
 // nobody chose. `hp`: the member's HP before and after (null while it is
-// busy elsewhere, `busy`), and the HP the event took (`lost`); `bagLost`:
-// the potions the bag had no room for (herbs take none of its places since
-// 29.11.2026).
+// busy elsewhere, `busy`), and the HP the event took (`lost`). Herbs and
+// potions all go into the bag, as they take none of its places (herbs since
+// 29.11.2026, potions since 15.12.2026, #337).
 /**
- * @param {{ event: PartyEvent, result: PartyResult, fight?: FightView | null, memberId: number, area: Area, chosenBy: string, hp: { start: number | null, end: number | null, max: number | null, lost?: number, busy?: boolean }, bagLost?: { potions?: Record<string, number> } }} input
+ * @param {{ event: PartyEvent, result: PartyResult, fight?: FightView | null, memberId: number, area: Area, chosenBy: string, hp: { start: number | null, end: number | null, max: number | null, lost?: number, busy?: boolean } }} input
  * @param {Content} content
  */
-export function partyEventHunt({ event, result, fight = null, memberId, area, chosenBy, hp, bagLost = {} }, content) {
+export function partyEventHunt({ event, result, fight = null, memberId, area, chosenBy, hp }, content) {
   const { texts } = content.partyEvents;
   const option = event.options.find((/** @type {Record<string, any>} */ one) => one.id === result.option);
   const outcome = outcomeOf(option, result);
@@ -455,8 +455,6 @@ export function partyEventHunt({ event, result, fight = null, memberId, area, ch
   said.push(...ending);
   if ((share.hpLoss || share.faint) && hp.busy) said.push(texts.busyHp);
   else if ((hp.lost ?? 0) > 0) said.push(fill(texts.hpLost, { hp: /** @type {number} */ (hp.lost) }));
-  const lost = countList(bagLost.potions ?? {}, content.potionsById);
-  if (lost) said.push(fill(texts.bagFull, { lost }));
   const text = said.join(' ');
   const label = option.label;
   /** @type {Record<string, any>[]} */

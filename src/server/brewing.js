@@ -31,13 +31,12 @@ import {
   minigameExtra,
   professionState,
   settleCrafting,
-  storeStacks,
   timedKind,
   saleGold,
   workElapsed,
 } from '../engine/index.js';
 import { content } from './content.js';
-import { avatarMark, bagCapacityOf, bagPlaces, buffsOf, characterView, craftingState, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, buffsOf, characterView, craftingState, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { atomically, raced, sameVersion } from './atomic.js';
@@ -167,7 +166,6 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   // The herbs for the rest go back whatever the bag holds: they take none
   // of its places (the author, 29.11.2026: „zioła muszą przestać zajmować
   // miejsce w plecaku”).
-  const capacity = bagCapacityOf(player, now);
   const herbsBack = addTo('herbs', back);
   // The ingredients for the potions not brewed, of those the data still
   // has, back where they were kept (1.12.2026): a fish or a crop in the
@@ -219,13 +217,12 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   const brewed = brewPotions({ count: done, seed: activity.seed, extraChance: catalystChance, level: before.level }, content());
   // The mini-game's hits (minigame.js; 1006): their share more of the potions.
   const made = { ...brewed, count: brewed.count + (minigameExtra({ [potion.id]: brewed.count }, minigame?.share ?? 0, activity.seed)[potion.id] ?? 0) };
-  const { stored, lost } = storeStacks(potionsOf(row), { [potion.id]: made.count }, capacity - bagPlaces(player), content());
   const { character, after, xp, work, sets } = workGains(player, profession, before, worked, avatar, now);
   // A card the work may leave, by the time it lasted (903, cards.js).
   const card = await workCard(db, row, activity, worked);
   const report = withMinigame({
     ...brewingReport(
-      { potion, minutes: worked, startedAt: activity.started_at, endsAt: stop ? now : activity.ends_at, seed: activity.seed, made, stored, lost, stopped: stop, before, after, character, xp, work, settlement: settlementPointsOf(row) },
+      { potion, minutes: worked, startedAt: activity.started_at, endsAt: stop ? now : activity.ends_at, seed: activity.seed, made, stopped: stop, before, after, character, xp, work, settlement: settlementPointsOf(row) },
       content(),
     ),
     ...avatarMark(avatar),
@@ -235,7 +232,6 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
     placeName: report.placeName,
     minutes: report.minutes,
     potions: [{ name: potion.name, count: made.count }],
-    lost: lost[potion.id] ?? 0,
     xp,
     professionName: profession.name,
     professionLevel: after.level,
@@ -245,7 +241,9 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
     ...(card && { cards: cardSummary(card.cards) }),
   };
   const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { potions: { [potion.id]: made.count } }));
-  const potions = addTo('potions', stored);
+  // All of them go into the bag: potions take none of its places since
+  // 15.12.2026 (#337).
+  const potions = addTo('potions', { [potion.id]: made.count });
 
   let results;
   try {

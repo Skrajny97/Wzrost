@@ -10,7 +10,6 @@ import {
   addCounts,
   addQuestProgress,
   affixesMark,
-  bagStacks,
   bestGear,
   brotherhoodPerk,
   brotherhoodPerks,
@@ -1817,16 +1816,8 @@ export async function takeCompanionGift(context) {
   if (!gift) throw new ApiError(409, 'gift_taken', 'Prezent z tego tygodnia jest już odebrany. Następny w poniedziałek.');
   const next = { ...stored, companions: hired.map((one) => (one === companion ? { ...one, giftWeek: gift.week } : one)) };
   const column = COLUMNS[gift.kind];
-  // Potions take places in the bag: a gift that does not fit waits for room
-  // (the code review: it overfilled the bag and the next exploration sold
-  // the weakest items). Herbs take none since 29.11.2026.
-  if (gift.kind === 'potion') {
-    const held = JSON.parse(row[column] ?? '{}');
-    const free = bagCapacityOf(player, context.now) - bagPlaces(player);
-    if (bagStacks({ ...held, [gift.key]: (held[gift.key] ?? 0) + gift.count }, content()) - bagStacks(held, content()) > free) {
-      throw new ApiError(409, 'bag_full', `${companion.name} ma dla Ciebie prezent, ale nie zmieści się w plecaku. Zrób w nim miejsce.`);
-    }
-  }
+  // Herbs and potions take none of the bag's places (herbs since 29.11.2026,
+  // potions since 15.12.2026, #337): the gift always goes in.
   const key = jsonPath(gift.key);
   const result = await context.env.DB.prepare(
     `UPDATE characters SET settlement = ?, ${column} = json_set(${column}, ?, COALESCE(json_extract(${column}, ?), 0) + ?), version = version + 1 WHERE id = ? AND version = ?`,

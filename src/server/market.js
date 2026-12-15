@@ -17,7 +17,6 @@
 
 import {
   bidBlock,
-  bagStacks,
   brotherhoodPerk,
   browseOffers,
   buyCeiling,
@@ -1071,17 +1070,9 @@ function marketReputation(row, stored, value, now, { relation = false } = {}) {
 // prices (287 A).
 const merchantPoints = (stored) => stored.relations[tuning().resident] ?? 0;
 
-// The places the stacks of potions take after adding `adds` (herbs take
-// none since 29.11.2026).
-const stackPlaces = (counts, adds) => {
-  const merged = { ...counts };
-  for (const [key, count] of Object.entries(adds)) merged[key] = (merged[key] ?? 0) + count;
-  return bagStacks(merged, content());
-};
-
-// POST /api/market/collect: everything waiting that fits: gold, materials,
-// parts, minerals and herbs always, items and potions while the bag has
-// places.
+// POST /api/market/collect: everything waiting that fits: gold and the
+// goods always (herbs take none of the bag's places since 29.11.2026,
+// potions none since 15.12.2026, #337), items while the bag has places.
 // The trade's reputation comes with it.
 export async function collectParcels(context) {
   const { session, player, db } = await requireMarket(context);
@@ -1092,7 +1083,6 @@ export async function collectParcels(context) {
   const parcels = (await db.prepare('SELECT * FROM market_parcels WHERE character_id = ? ORDER BY id').bind(row.id).all()).results;
   if (parcels.length === 0) throw new ApiError(409, 'nothing', 'Nic tu na Ciebie nie czeka.');
   const free = bagCapacityOf(player, now) - bagPlaces(player);
-  const held = potionsOf(row);
   const adds = { herb: {}, potion: {}, material: {}, part: {}, mineral: {}, pantry: {}, scroll: {} };
   // Of those, the pieces got from other players: all of a purchase or a
   // win, of goods back only what came from others before (923 A). The
@@ -1118,13 +1108,6 @@ export async function collectParcels(context) {
       // An item back without a buyer is as it was before the offer (923 A):
       // the character's own find stays its own.
       items.push(parcel.reason === 'returned' ? JSON.parse(parcel.item) : { ...JSON.parse(parcel.item), traded: 1 });
-    } else if (parcel.kind === 'potion') {
-      const before = stackPlaces(held, adds.potion);
-      const after = stackPlaces(held, { ...adds.potion, [parcel.good]: (adds.potion[parcel.good] ?? 0) + parcel.count });
-      if (used + after - before > free) continue;
-      used += after - before;
-      adds[parcel.kind][parcel.good] = (adds[parcel.kind][parcel.good] ?? 0) + parcel.count;
-      fromOthers(parcel);
     } else if (parcel.kind === 'gold') {
       gold += parcel.count;
     } else if (isCardGood(parcel.kind)) {

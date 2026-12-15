@@ -33,13 +33,12 @@ import {
   winterToday,
 } from '../engine/index.js';
 import { atomically, characterChanged, sameVersion } from './atomic.js';
-import { bagCapacityOf, bagPlaces, characterView, loadPlayer, requirePlayer } from './characters.js';
+import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { winterTestOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { foreign } from './market.js';
 import { addTo } from './professions.js';
-import { potionsOf } from './professions-view.js';
 import { scrollAdds, scrollById } from './scroll-goods.js';
 
 const winter = () => content().winter;
@@ -92,19 +91,10 @@ export async function getWinter(context) {
   return json({ winter: viewOf(player.row, context.now) });
 }
 
-// How many pieces of the potion `id` the bag still takes: the room left in
-// its last stack and the free places, a stack each (as the chest's).
-function potionRoom(player, id, now) {
-  const { stack } = content().professionRules;
-  const free = Math.max(0, bagCapacityOf(player, now) - bagPlaces(player));
-  const have = potionsOf(player.row)[id] ?? 0;
-  return Math.ceil(have / stack) * stack - have + free * stack;
-}
-
 // POST /api/winter: today's reward of the character played, once. The
 // potions go into the bag (and count as got from others, so not as the
-// character's own discovery in the Encyklopedia); with no room for them the
-// reward waits until the bag has it. The scroll goes to its column, the
+// character's own discovery in the Encyklopedia), all of them, as they take
+// none of its places since 15.12.2026 (#337). The scroll goes to its column, the
 // winter set among the cosmetics owned. In one statement that holds only
 // while the character is as read, so two tabs at once take it once.
 export async function takeWinter(context) {
@@ -119,7 +109,6 @@ export async function takeWinter(context) {
   const reward = winterReward(days[today.day - first], row.level, content());
   // The winter set only for all the windows taken (the author, 18.11.2026).
   if (!winterFull(stored, today, content())) reward.cosmetics = [];
-  if (reward.potion && reward.potion.count > potionRoom(player, reward.potion.id, context.now)) throw new ApiError(409, 'bag_full', words().bagFull);
 
   const potions = addTo('potions', reward.potion ? { [reward.potion.id]: reward.potion.count } : {});
   const others = reward.potion ? foreign({ potion: { [reward.potion.id]: reward.potion.count } }) : null;

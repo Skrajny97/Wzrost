@@ -3414,6 +3414,16 @@ Gracz (poz. 195) przez autora: pole „Bez ulepszeń”, jak na karcie przedmiot
 4. **Brakujący szczegół: jedno pole w całej grze.** Wszystkie te pola i pole w plecaku pamiętają jeden stan w przeglądarce, więc zaznaczone raz zostaje zaznaczone na kolejnych kartach.
 5. **Testy:** `test/engine.test.js` (liczby bez ulepszenia w widoku przedmiotu) i `test/companions.test.js` (podgląd towarzysza z `upgrades=off`).
 
+## Mikstury w osobnej zakładce, poza miejscem w plecaku (#337, 15.12.2026, od 0.7.56)
+
+Autor (15.12.2026): „rozdzielamy jednak mikstury od reszty przedmiotów i dostają one osobną zakładkę oraz nie będą liczone do pojemności plecaka - tak jak cała reszta itemów poza przedmiotami ekwipowalnymi jako takimi” i „To z miksturami spowoduje, że nie musimy już rozdzielać tak stacków i niech się stackują do 1000 nawet”.
+
+1. **Miejsce w plecaku.** Zajmują je już tylko przedmioty do założenia: `bagPlaces` w `src/server/characters.js` liczy same przedmioty. Mikstury nie zajmują miejsca, tak jak zioła (od 29.11.2026) i reszta towarów.
+2. **Zakładka „Mikstury”.** Stoi w plecaku po „Ziołach”, z liczbą sztuk w nazwie. Widać ją, gdy Alchemia jest otwarta albo postać ma jakieś mikstury. Pusta mówi, że mikstury uwarzysz w Alchemii, a pełna przypomina, że nie zajmują miejsca. Siedem zakładek układa się na telefonie w rzędy 3, 2 i 2, a gdy plecak ma co najmniej 560 px szerokości, w rzędy 4 i 3.
+3. **Stos do 1000.** `stack` w `data/professions.json` wynosi 1000: tyle sztuk mikstury albo ziela mieści jeden kafelek w plecaku. Stos to już tylko wygląd, bo nic nie liczy miejsc po stosach (`bagStacks` i `storeStacks` usunięte z `src/engine/professions.js`).
+4. **Nic nie przepada.** Zniknęły wszystkie sprawdzenia miejsca na mikstury i teksty o miksturach, które się nie zmieściły: warzenie (raport bez „Plecak był pełny”), Kule Profesji, nagrody z bossów, wież i gildii (`goodsWrite` w `src/server/reward-goods.js` zapisuje wszystko), zdarzenia przymierza, prezenty mieszkańców i towarzyszy, Zima, Skrzynia Konta, paczki z Targowiska, wymiana między graczami i prośby gildii.
+5. **Testy:** `test/brewing.test.js` (plecak pełen przedmiotów zatrzymuje wszystkie mikstury, a `bagUsed` ich nie liczy), `test/party-events.test.js` i `test/professions.test.js`.
+
 ## Średnia cena z 30 dni na Targowisku (#334, 15.12.2026, od 0.7.55)
 
 Gracz przez autora (zrzut z Discorda, 15.12.2026): średnia cena ziół, mikstur i towarów z ostatnich 30 dni.

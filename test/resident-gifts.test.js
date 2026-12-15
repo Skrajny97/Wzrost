@@ -329,16 +329,17 @@ describe('gifts and presents through the API', () => {
   // Herbs take no places since 29.11.2026 (the author: „zioła muszą
   // przestać zajmować miejsce w plecaku”); before, a present of herbs
   // waited for room.
-  test('herbs of a present go even into a bag full of potions', async () => {
+  test('herbs of a present go even into a full bag', async () => {
     const osada = await stored();
     osada.relations = { herbalist: friend.points };
     const database = await db();
     await database.prepare("UPDATE characters SET settlement = ?, herbs = '{}', potions = '{}'").bind(JSON.stringify(osada)).run();
     const { present } = await resident('herbalist');
     const key = content.herbs.find((herb) => herb.name === present.name).id;
-    const { stack } = content.professionRules;
+    // Every place of the bag taken by rings (potions take none since #337).
     const { bagUsed, bagCapacity } = (await call('GET', '/api/character', { cookie })).data.character;
-    await database.prepare('UPDATE characters SET potions = ?').bind(JSON.stringify({ [content.potions[0].id]: (bagCapacity - bagUsed) * stack })).run();
+    const { id } = await database.prepare('SELECT id FROM characters').first();
+    await database.prepare('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?) INSERT INTO items (character_id, slot, data, created_at) SELECT ?, NULL, ?, 0 FROM n').bind(bagCapacity - bagUsed, id, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] })).run();
     assert.equal((await call('GET', '/api/character', { cookie })).data.character.bagUsed, bagCapacity);
     const taken = await call('POST', '/api/settlement/residents/present', { cookie, body: { resident: 'herbalist' } });
     assert.equal(taken.status, 200, JSON.stringify(taken.data));

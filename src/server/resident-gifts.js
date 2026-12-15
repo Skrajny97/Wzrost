@@ -10,7 +10,6 @@
 
 import {
   GIFT_COLUMNS,
-  bagStacks,
   friendPresent,
   giftGoods,
   giftLiked,
@@ -22,7 +21,7 @@ import {
   withGiven,
   withTaken,
 } from '../engine/index.js';
-import { bagCapacityOf, bagPlaces, characterView, knowingCharacter, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
+import { characterView, knowingCharacter, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
@@ -183,13 +182,8 @@ export async function claimResidentPresent(context) {
   const stored = settlementOf(row);
   const present = presentOf(row, stored, resident.id, context.now);
   if (!present) throw new ApiError(409, 'no_present', texts.noPresent);
-  if (present.kind === 'potion') {
-    const held = JSON.parse(row[GIFT_COLUMNS[present.kind]] ?? '{}');
-    const free = bagCapacityOf(player, context.now) - bagPlaces(player);
-    if (bagStacks({ ...held, [present.key]: (held[present.key] ?? 0) + present.count }, content()) - bagStacks(held, content()) > free) {
-      throw new ApiError(409, 'bag_full', texts.bagFull);
-    }
-  }
+  // A present of potions always goes in: they take none of the bag's places
+  // since 15.12.2026 (#337).
   const next = { ...stored, gifts: withTaken(stored.gifts, resident.id, present.week) };
   let set = '';
   let binds = [];

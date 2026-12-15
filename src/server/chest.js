@@ -41,12 +41,11 @@ import { addedStacks } from './trades.js';
 // pojemność skrzyni konta na taką jaka aktualnie ma plecak”).
 const slots = chestSlots;
 
-// The column of the characters row each kind of goods is kept in, and the
-// kinds that take the bag's places, a place to a stack (bagPlaces): the
-// potions alone, as herbs take none since 29.11.2026 (the author: „zioła
-// muszą przestać zajmować miejsce w plecaku”).
+// The column of the characters row each kind of goods is kept in. No kind
+// takes the bag's places: herbs none since 29.11.2026 (the author: „zioła
+// muszą przestać zajmować miejsce w plecaku”), potions none since
+// 15.12.2026 (#337).
 const COLUMNS = { resource: 'resources', potion: 'potions', herb: 'herbs', material: 'materials', part: 'parts', mineral: 'minerals', pantry: 'pantry' };
-const IN_BAG = new Set(['potion']);
 const jsonPath = (key) => `$."${key}"`;
 // A batch of goods that failed on its assertion: the character or the
 // chest's pieces moved meanwhile (atomic.js).
@@ -312,19 +311,9 @@ export async function putGoodsInChest(context) {
   return answer(context, session);
 }
 
-// How many pieces of a potion the bag takes now: the room left in its last
-// stack and a stack to each free place (as the Prośby Gildii count it,
-// guild-requests.js).
-function bagRoom(player, column, id, now) {
-  const { stack } = content().professionRules;
-  const free = Math.max(0, bagCapacityOf(player, now) - bagPlaces(player));
-  const have = heldOf(player.row, column, id);
-  return Math.ceil(have / stack) * stack - have + free * stack;
-}
-
 // POST /api/chest/goods/take { kind, id, count }: pieces of a good out of
 // the chest to the character, its own first, then the others' (chestTakes
-// in the engine); potions while the bag has the places for them.
+// in the engine).
 // The pieces of another character, and those of its own it had got from
 // others, come as got from others, which its Encyklopedia leaves out
 // (foreign in market.js), as a Wymiana's. One batch, while the character
@@ -350,10 +339,6 @@ export async function takeGoodsFromChest(context) {
   if (!plan) {
     const there = rows.reduce((sum, one) => sum + one.count, 0);
     throw new ApiError(409, 'not_in_chest', there > 0 ? `W Skrzyni Konta jest tylko ${there} szt.` : 'Tego towaru nie ma już w Skrzyni Konta.');
-  }
-  if (IN_BAG.has(kind)) {
-    const room = bagRoom(player, column, id, context.now);
-    if (count > room) throw new ApiError(409, 'bag_full', room > 0 ? `W plecaku zmieści się jeszcze ${room} szt.` : 'Plecak jest pełny. Zrób w nim miejsce, żeby wyjąć ten towar.');
   }
   // A scroll comes to its own number column (1061), and is in no
   // Encyklopedia.
@@ -513,9 +498,7 @@ export async function takeManyFromChest(context) {
   const all = items.length + goods.length;
   // Nothing there, or a thing marked gone meanwhile: the page missed a change.
   if (all === 0 || (!asked.all && all !== asked.items.length + asked.goods.length)) throw changed();
-  // An item takes a place of the bag, and a potion as many places as the
-  // new stacks it makes (bagRoom); the rest, herbs too, takes none.
-  const { stack } = content().professionRules;
+  // An item takes a place of the bag; the goods take none.
   let free = bagCapacityOf(player, context.now) - bagPlaces(player);
   const takenItems = [];
   for (const id of items) {
@@ -526,10 +509,6 @@ export async function takeManyFromChest(context) {
   const takenGoods = [];
   for (const good of goods) {
     const count = good.rows.reduce((sum, one) => sum + one.count, 0);
-    const have = IN_BAG.has(good.kind) ? heldOf(row, COLUMNS[good.kind], good.id) : 0;
-    const places = IN_BAG.has(good.kind) ? Math.ceil((have + count) / stack) - Math.ceil(have / stack) : 0;
-    if (places > free) continue;
-    free -= places;
     takenGoods.push({ ...good, count, foreign: chestTakes(good.rows, row.id, count).foreign });
   }
   const taken = takenItems.length + takenGoods.length;

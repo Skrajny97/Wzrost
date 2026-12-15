@@ -13,7 +13,6 @@
     "busyHp": "Rany zagoją się po drodze, bo postać jest już zajęta czym innym.",
     "fainted": "Przymierze przegrywa walkę. Każdy uchodzi z życiem, ale z resztką sił.",
     "draw": "Walka nie ma zwycięzcy. Przymierze wycofuje się bez łupu.",
-    "bagFull": "W plecaku zabrakło miejsca na: {lost}.",
     "boonHaste": "Premia przymierza: ta wyprawa była o {percent}% krótsza.",
     "boonXp": "Premia przymierza: +{percent}% PD z tej wyprawy.",
     "boonGold": "Premia przymierza: +{percent}% złota z tej wyprawy."

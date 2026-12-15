@@ -1167,15 +1167,6 @@ export function mountProfessions(container, { params, navigate }) {
       saveChoice(BREW_CHOICE, brewChoice);
     };
 
-    // The bag's room for the potions: what is left in the potion's last
-    // stack, and whole stacks in the free places (`herbStack`: the stack of
-    // the potions, as herbs take no places since 29.11.2026).
-    function roomFor() {
-      const stack = character.herbStack;
-      const free = Math.max(0, character.bagCapacity - character.bagUsed);
-      return Math.ceil(recipe.count / stack) * stack - recipe.count + free * stack;
-    }
-
     function choose(id) {
       recipe = known.find((candidate) => candidate.id === id);
       remember();
@@ -1241,12 +1232,12 @@ export function mountProfessions(container, { params, navigate }) {
     }
 
     // A slider of the potions with buttons for one at a time, the time and
-    // what they take, the room in the bag and the start.
+    // what they take, and the start. All of them go into the bag: potions
+    // take none of its places since 15.12.2026 (#337).
     function countPicker() {
       const most = recipe.most;
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
-      const room = h('p', { class: 'herb-room' });
       const slider = h('input', {
         type: 'range',
         class: 'duration-slider',
@@ -1282,12 +1273,6 @@ export function mountProfessions(container, { params, navigate }) {
         more.disabled = count === most;
         const used = [...recipe.herbs, ...ingredientsOf(recipe)].map((one) => `${one.need * count} × ${one.name}`).join(', ');
         estimate.textContent = t('Czas warzenia: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, brewing.potionMinutes)), used });
-        const fits = roomFor();
-        room.className = `herb-room${count > fits ? ' herb-room--full' : ''}`;
-        room.textContent =
-          count > fits
-            ? t('W plecaku zmieści się tylko {count}. Reszta przepadnie.', { count: countOf(fits, 'mikstura', 'mikstury', 'mikstur') })
-            : t('W plecaku zmieści się jeszcze {count}.', { count: countOf(fits, 'mikstura', 'mikstury', 'mikstur') });
       }
       set(count);
       const start = h('button', {
@@ -1309,7 +1294,6 @@ export function mountProfessions(container, { params, navigate }) {
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
         estimate,
-        room,
         start,
       ];
     }

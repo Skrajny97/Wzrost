@@ -1631,7 +1631,6 @@ function checkPartyEvents(data, { monsters }) {
     reportChosen: ['option'],
     reportAuto: ['option'],
     hpLost: ['hp'],
-    bagFull: ['lost'],
     boonHaste: ['percent'],
     boonXp: ['percent'],
     boonGold: ['percent'],

@@ -58,7 +58,6 @@ import { atomically, sameVersion } from './atomic.js';
 import {
   bagCapacityOf,
   bagItems,
-  bagPlaces,
   characterView,
   engineCharacter,
   equippedItems,
@@ -403,7 +402,7 @@ export async function enterTower(context) {
   const autoEquipped = autoEquip(equipped, hunt.items, content(), gearKey(row.class_id, row.evolution, content()), row.class_level, row.level);
   const levels = campLevels(player.buildings, now, content());
   const bag = bagItems(player);
-  const capacity = bagCapacityOf(player, now) - (bagPlaces(player) - bag.length);
+  const capacity = bagCapacityOf(player, now);
   const sellBonus = campBonus(levels, 'sellPrice', content());
   const toBag = hunt.items.map((_, index) => index).filter((index) => !autoEquipped.includes(index));
   const candidates = [...bag, ...toBag.map((index) => hunt.items[index])];
@@ -413,9 +412,9 @@ export async function enterTower(context) {
   const soldFound = sold.filter((index) => index >= bag.length).map((index) => toBag[index - bag.length]);
   const soldFoundGold = soldFound.reduce((sum, index) => sum + sellPrice(hunt.items[index], content(), sellBonus), 0);
   const overflow = sold.length > 0 ? { capacity, count: sold.length, gold: sold.reduce((sum, index) => sum + sellPrice(candidates[index], content(), sellBonus), 0), sold: soldFound } : null;
-  // The win's supplies (loot.goods): the herbs and the Spiżarnia's all, the
-  // potions into the places the items leave (reward-goods.js).
-  const goods = goodsWrite(player, hunt.goods, now, toBag.length - soldFound.length - storedSold.length);
+  // The win's supplies (loot.goods), all of them, as they take none of the
+  // bag's places (reward-goods.js).
+  const goods = goodsWrite(hunt.goods);
 
   const report = {
     ...huntReport({ hunt, applied, character, areaId: hunt.areaId, startedAt: now, endsAt: now, autoEquipped, overflow }, content()),
@@ -441,7 +440,6 @@ export async function enterTower(context) {
   };
   if (artifact) report.system = [...report.system, say(labyrinth.texts, 'towerArtifact', 0, { artifact: artifactView(artifact, content()).name })];
   if (goods.list.length > 0) report.summary.goods = goods.list;
-  if (goods.lost) report.system = [...report.system, goods.lost];
   // The gems of the bag's items the scrapper bought fall out and go back to
   // the minerals (757 B), as after an exploration (hunts.js).
   // Each counted from the items still in the bag as the batch runs, as their

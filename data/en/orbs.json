@@ -18,7 +18,6 @@
       "label": "Catch the Profession Orb",
       "resources": "Profession Orb: +{amount} {resource}",
       "product": "Profession Orb: +{amount} × {product}",
-      "productLost": "Profession Orb: +{amount} × {product}. The bag is full, no room for: {lost}.",
       "xp": "Profession Orb: +{amount} {profession} XP",
       "xpLevel": "Profession Orb: +{amount} {profession} XP, new level: {level}.",
       "time": "Profession Orb: +{amount} {points}",

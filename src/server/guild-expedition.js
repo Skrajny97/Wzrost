@@ -487,8 +487,8 @@ export async function claimGuildExpeditionChest(context) {
   );
   const found = Object.entries(materials);
   const setMaterials = found.length > 0 ? `, materials = json_set(materials, ${found.map(() => '?, COALESCE(json_extract(materials, ?), 0) + ?').join(', ')})` : '';
-  // The supplies (0.6.93): the potions after the item, as the bag has room.
-  const goods = goodsWrite(player, supplies, now, item ? 1 : 0);
+  // The supplies (0.6.93): all of them, as they take none of the bag's places.
+  const goods = goodsWrite(supplies);
   await atomically(db, [
     sameVersion(db, row),
     // OR REPLACE: a chest written down for a removed character whose id
@@ -528,7 +528,7 @@ export async function claimGuildExpeditionChest(context) {
         return { key, materialId: view.materialId, name: view.name, label: view.label, color: view.color, rarityName: view.rarityName, count };
       }),
       goods: goods.list,
-      text: [filled(words().opened, { contents }), goods.lost].filter(Boolean).join(' '),
+      text: filled(words().opened, { contents }),
     },
     character: characterView(after, now),
     ...(await expeditionPage(db, after.row, await guildOf(db, after.row.id), now)),

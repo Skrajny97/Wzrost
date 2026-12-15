@@ -122,7 +122,7 @@ describe('brewing in the engine', () => {
     assert.equal(potionPrice(content.potionsById['lesser-speed'], content), 18);
   });
 
-  test('the report names the potions, the lucky ones, the lost ones and the recipes revealed', () => {
+  test('the report names the potions, the lucky ones and the recipes revealed', () => {
     const character = newCharacter('cleric', { level: 12 });
     const work = { level: 12, xp: 0, timePoints: 0, messages: [] };
     const report = brewingReport(
@@ -133,8 +133,6 @@ describe('brewing in the engine', () => {
         endsAt: 7200000,
         seed: 's',
         made: { count: 13, bonus: 1 },
-        stored: { 'lesser-healing': 10 },
-        lost: { 'lesser-healing': 3 },
         stopped: false,
         before: { level: 2, xp: 50 },
         after: { level: 4, xp: 20 },
@@ -148,9 +146,9 @@ describe('brewing in the engine', () => {
     assert.ok(content.brewing.texts.report.includes(report.line));
     assert.equal(report.brewed, 'Uwarzono: 13 × Mniejsza mikstura leczenia.');
     assert.equal(report.lucky, 'Szczęśliwe warzenie, dodatkowo: 1 × Mniejsza mikstura leczenia.');
-    assert.equal(report.lost, 'Plecak był pełny. Nie zmieściło się: 3 × Mniejsza mikstura leczenia.');
+    assert.equal(report.lost, undefined);
     assert.equal(report.stopped, null);
-    assert.deepEqual(report.potion, { id: 'lesser-healing', name: 'Mniejsza mikstura leczenia', count: 13, bonus: 1, stored: 10, lost: 3 });
+    assert.deepEqual(report.potion, { id: 'lesser-healing', name: 'Mniejsza mikstura leczenia', count: 13, bonus: 1 });
     assert.deepEqual(report.revealed, ['lesser-mana']);
     assert.deepEqual(report.system, [
       'Osiągnięto poziom Alchemii: 4',
@@ -311,7 +309,8 @@ describe('brewing through the API', () => {
     assert.equal(after.activity, null);
     assert.deepEqual(after.herbs, []);
     assert.deepEqual(after.potions.map((potion) => [potion.name, potion.count, potion.price]), [['Mniejsza mikstura leczenia', report.potion.count, 9]]);
-    assert.equal(after.bagUsed, 1);
+    // Potions take no places since 15.12.2026.
+    assert.equal(after.bagUsed, 0);
     assert.equal(after.professions.list[1].level, alchemy.level);
     assert.equal(after.stats.find((stat) => stat.id === 'intellect').sources.professions, (alchemy.level - 1) * content.professionsById[content.brewing.profession].statPerLevel);
     const { data } = await call('GET', '/api/reports', { cookie });
@@ -505,37 +504,39 @@ describe('brewing through the API', () => {
     assert.equal((await call('POST', '/api/hunts/claim', { cookie })).data.report.kind, 'potions');
   });
 
-  test('a full bag loses the potions that do not fit; potions sell to the scrapper or go away', async () => {
-    // 29 items and a full stack of potions leave no room; the 30 Żywokost
-    // take none (29.11.2026).
+  // Potions take no places since 15.12.2026 (the author: „nie będą liczone
+  // do pojemności plecaka”), so a bag full of items keeps every potion brewed.
+  test('a bag full of items keeps every potion; potions sell to the scrapper or go away', async () => {
+    const view = await character();
     const database = await db();
     const { id } = await database.prepare('SELECT id FROM characters').first();
-    for (let index = 0; index < 29; index++) {
+    for (let left = view.bagCapacity - view.bagUsed; left > 0; left--) {
       await database
         .prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)')
         .bind(id, JSON.stringify({ base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] }))
         .run();
     }
     await set(`herbs = '{"comfrey":30}', potions = '{"lesser-healing":20}'`);
+    assert.equal((await character()).bagUsed, view.bagCapacity);
     await brew({ recipe: 'lesser-healing', count: 1 });
     await age(10);
     const { report, character: after } = (await call('POST', '/api/hunts/claim', { cookie })).data;
-    assert.equal(report.potion.stored, 0);
-    assert.equal(report.potion.lost, report.potion.count);
-    assert.match(report.lost, /^Plecak był pełny\. Nie zmieściło się: \d+ × Mniejsza mikstura leczenia\.$/);
-    assert.equal(after.potions[0].count, 20);
-    assert.equal(after.bagUsed, 29 + 1);
+    assert.ok(report.potion.count > 0);
+    assert.equal(report.lost, undefined);
+    assert.equal(after.potions[0].count, 20 + report.potion.count);
+    assert.equal(after.bagUsed, view.bagCapacity);
 
     const gold = after.gold;
     const sold = await call('POST', '/api/potions/sell', { cookie, body: { potionId: 'lesser-healing', count: 5 } });
     assert.equal(sold.status, 200);
     assert.deepEqual(sold.data.sold, { count: 5, gold: 45 });
     assert.equal(sold.data.character.gold, gold + 45);
-    assert.equal(sold.data.character.potions[0].count, 15);
-    assert.equal((await call('POST', '/api/potions/sell', { cookie, body: { potionId: 'lesser-healing', count: 16 } })).status, 400);
+    const left = 20 + report.potion.count - 5;
+    assert.equal(sold.data.character.potions[0].count, left);
+    assert.equal((await call('POST', '/api/potions/sell', { cookie, body: { potionId: 'lesser-healing', count: left + 1 } })).status, 400);
     assert.equal((await call('POST', '/api/potions/sell', { cookie, body: { potionId: 'lesser-mana', count: 1 } })).status, 404);
-    const thrown = await call('POST', '/api/potions/discard', { cookie, body: { potionId: 'lesser-healing', count: 15 } });
+    const thrown = await call('POST', '/api/potions/discard', { cookie, body: { potionId: 'lesser-healing', count: left } });
     assert.deepEqual(thrown.data.character.potions, []);
-    assert.equal(thrown.data.character.bagUsed, 29);
+    assert.equal(thrown.data.character.bagUsed, view.bagCapacity);
   });
 });

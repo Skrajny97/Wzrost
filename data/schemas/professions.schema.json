@@ -42,7 +42,7 @@
         "stack": {
           "type": "integer",
           "minimum": 1,
-          "description": "Ile sztuk mikstury mieści jedno miejsce plecaka. Zioła nie zajmują miejsca (29.11.2026)."
+          "description": "Ile sztuk jednej mikstury pokazuje jeden kafelek zakładki Mikstury w plecaku. Ani zioła (od 29.11.2026), ani mikstury (od 15.12.2026, #337) nie zajmują miejsca w plecaku."
         }
       }
     },
@@ -356,7 +356,6 @@
             "report",
             "brewed",
             "lucky",
-            "lost",
             "stopped",
             "revealed",
             "hidden",
@@ -384,14 +383,6 @@
               }
             },
             "lucky": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "lost": {
               "type": "array",
               "minItems": 1,
               "items": {
