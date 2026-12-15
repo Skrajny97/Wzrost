@@ -352,6 +352,19 @@ describe('hunts and reports', () => {
     assert.equal((await call('POST', '/api/hunts/claim', { cookie })).status, 200);
   });
 
+  test('the report keeps the choices the exploration set out with, for "Wyrusz ponownie" (#359)', async () => {
+    assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 30, seekRare: true, trackQuests: true, pact: false } })).status, 201);
+    await call('POST', '/api/test/skip-time', { cookie });
+    const claim = await call('POST', '/api/hunts/claim', { cookie });
+    assert.equal(claim.status, 200);
+    assert.deepEqual(claim.data.report.again, { avoidRare: false, seekRare: true, trackQuests: true, trackUnknown: false, pact: false });
+    // A pick that is not true or false is not kept.
+    assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 30, avoidRare: true, pact: 'tak' } })).status, 201);
+    await call('POST', '/api/test/skip-time', { cookie });
+    const next = await call('POST', '/api/hunts/claim', { cookie });
+    assert.deepEqual(next.data.report.again, { avoidRare: true, seekRare: false, trackQuests: false, trackUnknown: false });
+  });
+
   test('checks the place and the duration', async () => {
     const place = await call('POST', '/api/hunts', { cookie, body: { areaId: 'moon', minutes: 60 } });
     assert.equal(place.data.error.code, 'invalid_area');

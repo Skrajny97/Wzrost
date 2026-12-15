@@ -635,7 +635,7 @@ export async function startHunt(context) {
 export async function beginHunt(
   db,
   player,
-  { areaId, regionId, minutes, avoidRare = false, seekRare = false, trackQuests = false, trackUnknown = false, potions, healBelow, scout = null, hard = false, hell = false, meal = null, mealPortions = 1, mealReplaces = null } = {},
+  { areaId, regionId, minutes, avoidRare = false, seekRare = false, trackQuests = false, trackUnknown = false, potions, healBelow, scout = null, hard = false, hell = false, meal = null, mealPortions = 1, mealReplaces = null, pact = null } = {},
   now,
   { quick = false, flash = false, party: crew = null, mount = null, haste = 0, also = [], defer = false } = {},
 ) {
@@ -830,6 +830,15 @@ export async function beginHunt(
     ...(blessing && (!crew || crew.copies === true) && { blessing }),
     ...(quick && { quick }),
     ...(flash && { flash }),
+    // What the player chose as it set out, which "Wyrusz ponownie" on its
+    // report sets out with again (#359; the author, 15.12.2026: „"Wyrusz
+    // ponownie" ma obejmować te same ustawienia dokładnie (włącznie z
+    // wyborem towarzysze/przymierze) co przed wyruszeniem”): the boxes of
+    // "Opcje wyprawy", and in a Przymierze of two or more `pact`, "Z
+    // przymierzem" (true) or "Z towarzyszami" (false), as the client
+    // sends it. The Trudna or the Piekielna and the creature tracked are
+    // kept above (hard, hell, scouted).
+    asked: { avoidRare, seekRare, trackQuests, trackUnknown, ...(typeof pact === 'boolean' && { pact }) },
   };
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
@@ -1589,6 +1598,15 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     ...(options.flash && { flash: true }),
     // The Drużyna that went, by name (parties.js).
     ...(options.party && { party: options.party.names }),
+    // The choices it set out with, for "Wyrusz ponownie" (#359; beginHunt's
+    // `asked`); none on a trip set out before 0.7.66.
+    ...(options.asked && {
+      again: {
+        ...options.asked,
+        ...(options.hell ? { hell: true } : options.hard && { hard: true }),
+        ...(options.scouted && { scout: options.scouted.id }),
+      },
+    }),
   };
   if (taught) report.system = [...report.system, taught];
   // The cards the creatures left (cards.js), each at its level now; none

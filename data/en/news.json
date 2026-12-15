@@ -2332,6 +2332,10 @@
     "0.7.65": {
       "title": "Version 0.7.65",
       "body": "- The Games Parlour has a new screen: squares with pictures of the Lottery, the Wheel of Fortune, Cards and the One-Armed Bandit at the top, with Szczęsny below them. Tap a square to open that game.\n- Cards have squares of their own: Play matches, Open packs and Build deck. Each of these pages has its name at the top and a “Back” button.\n- A gold dot by the Wheel of Fortune means a free spin is waiting, and by “Open packs” that packs are waiting to be opened.\n- The One-Armed Bandit will open in one of the next updates."
+    },
+    "0.7.66": {
+      "title": "Version 0.7.66",
+      "body": "- “Set out again” in an exploration report sends your character out with exactly the same settings as the last exploration: with the pact or with companions, the same choices for elites and champions, quests and unknown creatures, the same difficulty and the same creature tracked from the Watchtower.\n- “Hunt again” and “Hunt N times” after a Quick Hunt or a Lightning Hunt work the same way.\n- “Repeat last trip” in Combat remembers whether the exploration went with the pact or with companions.\n- Potions and the meal are taken as before: the same ones, if you still have them."
     }
   }
 }

@@ -149,14 +149,22 @@ function character({ inParty, meal = null }) {
 const started = () => sent.filter((one) => one.method === 'POST').at(-1);
 
 // "Wyrusz" on the place's screen for 15 minutes, its "Opcje wyprawy" as
-// they come: with "Z drużyną" ticked when the character is in a party.
-async function setOut() {
+// they come: with "Z drużyną" ticked when the character is in a party,
+// unless `alone` unticks it ("Z przymierzem" off, #359).
+async function setOut({ alone = false } = {}) {
   const { mountCombat } = await import('../src/client/screens/combat.js');
   stored.set(`wzrost.hunt-choice.${ID}`, JSON.stringify({ [area.id]: 15 }));
   const screen = globalThis.document.createElement('main');
   globalThis.document.body.append(screen);
   const view = mountCombat(screen, { params: { region: region.id, area: area.id }, navigate() {} });
   await settled();
+  if (alone) {
+    const [box] = screen.find((node) => node.getAttribute('id') === 'party-along');
+    assert.ok(box, 'the box "Z przymierzem"');
+    box.checked = false;
+    box.dispatchEvent({ type: 'change' });
+    await settled();
+  }
   const [start] = screen.find((node) => node.tagName === 'BUTTON' && node.getAttribute('data-guide') === 'start');
   assert.ok(start, 'the button "Wyrusz"');
   start.click();
@@ -166,8 +174,24 @@ async function setOut() {
   return started();
 }
 
-// "Wyrusz ponownie" on the report of an exploration of 15 minutes there.
-async function setOutAgain(label) {
+// The choices a trip set out with as the server keeps them for its report
+// (#359; beginHunt's `asked` and the report's `again` in
+// src/server/hunts.js), from what "Wyrusz" sent.
+const againOf = (body) => ({
+  avoidRare: body.avoidRare,
+  seekRare: body.seekRare,
+  trackQuests: body.trackQuests,
+  trackUnknown: body.trackUnknown,
+  ...(typeof body.pact === 'boolean' && { pact: body.pact }),
+  ...(body.hell ? { hell: true } : body.hard && { hard: true }),
+  ...(body.scout && { scout: body.scout }),
+});
+
+// "Wyrusz ponownie" on the report of an exploration of 15 minutes there,
+// with the choices it set out with (`choices`, the report's `again`), or
+// without them as a report of before 0.7.66; `went`: whether the echoes of
+// the party went with it.
+async function setOutAgain(label, choices = null, { went = Boolean(party) } = {}) {
   const { mountReport } = await import('../src/client/screens/report.js');
   const id = `raport-${sent.length}`;
   boxes.reportCache.set(id, {
@@ -181,7 +205,8 @@ async function setOutAgain(label) {
     endsAt: Date.now(),
     result: 'success',
     resultText: 'Wyprawa udana.',
-    ...(party && { party: party.members.map((one) => one.name) }),
+    ...(went && party && { party: party.members.map((one) => one.name) }),
+    ...(choices && { again: choices }),
     summary: { xp: 0, classXp: 0, gold: 0, resources: {}, materials: [], fights: 0, hpStart: 100, hpEnd: 100, maxHp: 100, timePoints: 0, bestFind: null },
     system: [],
     fights: [],
@@ -215,7 +240,8 @@ describe('"Wyrusz ponownie" sends what "Wyrusz" sends', () => {
     // 15 minutes have 3 fights: 2 of the kind picked, 1 of the weaker.
     assert.deepEqual(first.body.potions, { 'greater-healing': 2, healing: 1, antidote: 1 });
     assert.equal(first.body.healBelow, 0.5);
-    const again = await setOutAgain('Wyrusz ponownie z przymierzem');
+    assert.equal(first.body.pact, true);
+    const again = await setOutAgain('Wyrusz ponownie z przymierzem', againOf(first.body));
     assert.equal(again?.path, '/api/party/hunt', JSON.stringify(sent));
     assert.deepEqual(again.body, first.body);
   });
@@ -228,7 +254,9 @@ describe('"Wyrusz ponownie" sends what "Wyrusz" sends', () => {
     const first = await setOut();
     assert.equal(first?.path, '/api/hunts', JSON.stringify(sent));
     assert.deepEqual([first.body.meal, first.body.mealPortions, first.body.mealReplaces], ['zurek', 2, null]);
-    const again = await setOutAgain('Wyrusz ponownie:');
+    // Out of a Przymierze there is no pick to keep.
+    assert.equal(first.body.pact, undefined);
+    const again = await setOutAgain('Wyrusz ponownie:', againOf(first.body));
     assert.equal(again?.path, '/api/hunts', JSON.stringify(sent));
     assert.deepEqual(again.body, first.body);
   });
@@ -243,7 +271,7 @@ describe('"Wyrusz ponownie" sends what "Wyrusz" sends', () => {
       state.character = character({ inParty, meal });
       const first = await setOut();
       assert.equal(first.body.meal, undefined);
-      const again = await setOutAgain(label);
+      const again = await setOutAgain(label, againOf(first.body));
       assert.deepEqual(again.body, first.body);
       assert.deepEqual(again.body.potions, { 'greater-healing': 2, healing: 1, antidote: 1 });
     }
@@ -255,11 +283,57 @@ describe('"Wyrusz ponownie" sends what "Wyrusz" sends', () => {
     state.character = character({ inParty: true });
     const first = await setOut();
     assert.equal(first.body.meal, undefined);
-    assert.deepEqual((await setOutAgain('Wyrusz ponownie z przymierzem')).body, first.body);
+    assert.deepEqual((await setOutAgain('Wyrusz ponownie z przymierzem', againOf(first.body))).body, first.body);
     stored.set(MEAL_KEY, 'zurek');
     state.character = { ...character({ inParty: true }), pantry: [dish('pea-soup', 'Grochówka', 2)] };
     const none = await setOut();
     assert.equal(none.body.meal, undefined);
-    assert.deepEqual((await setOutAgain('Wyrusz ponownie z przymierzem')).body, none.body);
+    assert.deepEqual((await setOutAgain('Wyrusz ponownie z przymierzem', againOf(none.body))).body, none.body);
+  });
+});
+
+// The author, 15.12.2026 (#359): „"Wyrusz ponownie" ma obejmować te same
+// ustawienia dokładnie (włącznie z wyborem towarzysze/przymierze) co przed
+// wyruszeniem”.
+describe('"Wyrusz ponownie" sets out with exactly the choices the trip set out with (#359)', () => {
+  test('"Z przymierzem" unticked: again without the echoes, unasked, with the pick kept for the next report', async () => {
+    party = leading;
+    state.character = character({ inParty: true });
+    const first = await setOut({ alone: true });
+    assert.equal(first?.path, '/api/hunts', JSON.stringify(sent));
+    assert.equal(first.body.pact, false);
+    const again = await setOutAgain('Wyrusz ponownie bez przymierza', againOf(first.body), { went: false });
+    assert.equal(again?.path, '/api/hunts', JSON.stringify(sent));
+    assert.deepEqual(again.body, first.body);
+    // No question before it: the player's own pick (partyEchoes, alone).
+    assert.equal(globalThis.document.body.find((node) => node.textContent === 'Wyruszyć bez przymierza?').length, 0);
+  });
+
+  test("the boxes as the trip set out with them, not as they were set since", async () => {
+    party = null;
+    state.character = character({ inParty: false });
+    boxes.setSeekRare(true);
+    boxes.setTrackUnknown(true);
+    boxes.setHellHunt(true);
+    const first = await setOut();
+    assert.deepEqual([first.body.seekRare, first.body.trackUnknown, first.body.hell], [true, true, true]);
+    // Changed for the next trip after it set out.
+    boxes.setAvoidRare(true);
+    boxes.setTrackUnknown(false);
+    boxes.setHardHunt(true);
+    const again = await setOutAgain('Wyrusz ponownie:', againOf(first.body));
+    assert.deepEqual(again.body, first.body);
+  });
+
+  test('a report of before 0.7.66: the boxes as this browser keeps them, the echoes by default', async () => {
+    party = leading;
+    state.character = character({ inParty: true });
+    const first = await setOut({ alone: true });
+    assert.equal(first.body.pact, false);
+    boxes.setAvoidRare(true);
+    const again = await setOutAgain('Wyrusz ponownie z przymierzem', null, { went: false });
+    assert.equal(again?.path, '/api/party/hunt', JSON.stringify(sent));
+    const { pact, ...rest } = first.body;
+    assert.deepEqual(again.body, { ...rest, avoidRare: true });
   });
 });
