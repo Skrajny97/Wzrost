@@ -38,7 +38,6 @@
 
 import { narratorSprite } from './art.js';
 import { COMBAT_HUB } from './combat-modes.js';
-import { CHARACTER_HUB } from './character-board.js';
 import { aim } from './camera.js';
 import { $, fill, h, icon } from './dom.js';
 import { motionOn } from './motion.js';
@@ -79,8 +78,8 @@ const skillsHere = (hash, read) => onSkills(hash) && skillsTour(hash, read);
 // The Profesje chapter: once the character reaches them, after the report
 // that brought it there, and only when the Umiejętności chapter is not
 // waiting (it always comes first). Not on the character's screens either,
-// where the skills are chosen. It leads to the Profesje tab and goes
-// through it.
+// where the skills are chosen and the main bar with the Profesje tab is
+// hidden. It leads to the Profesje tab and goes through it.
 const onProfessions = (hash) => hash === '#/profesje';
 const onCharacter = (hash) => hash.startsWith('#/postac');
 const professionsDue = (hash, read) =>
@@ -480,17 +479,14 @@ const BEATS = {
   'report-fights': { place: `${mark('report-fights')}, ${mark('report-fight')}`, whole: true, browse: true, when: onReport },
   'report-items': { place: mark('report-items'), when: onReport },
   'report-account': { place: mark('report-account'), whole: true, unfold: true, when: onReport },
-  // Postać in the menu, then the Ekwipunek's square on its board (#368);
-  // its words are read aloud once over the two screens (speak).
   'lead-character': {
-    place: `.nav-item[data-tab="postac"]:not([aria-current="page"]), ${mark('character-door-equipment')}`,
-    when: (hash, read) => read.has('report') && !read.has('character') && (hash === CHARACTER_HUB || !hash.startsWith('#/postac')),
+    place: '.nav-item[href="#/postac"]',
+    when: (hash, read) => read.has('report') && !read.has('character') && !hash.startsWith('#/postac'),
   },
   character: { place: mark('slot-weapon'), when: (hash) => hash === '#/postac' },
-  // "Powrót" from the Ekwipunek to the board, then the Statystyki's square.
   'lead-stats': {
-    place: `${mark('character-door-stats')}, ${mark('character-back')}`,
-    when: (hash, read) => (hash === '#/postac' || hash === CHARACTER_HUB) && read.has('character') && !read.has('stats') && isUnlocked('stats'),
+    place: '.nav-item[href="#/postac/statystyki"]',
+    when: (hash, read) => hash === '#/postac' && read.has('character') && !read.has('stats') && isUnlocked('stats'),
   },
   stats: { place: mark('auto-points'), when: (hash, read) => hash === '#/postac/statystyki' && read.has('character') },
   'free-points': {
@@ -550,13 +546,8 @@ const BEATS = {
   'community-ending': { place: mark('quick-hunt'), go: quickHuntTrip, when: quickHuntHere },
   // The Umiejętności chapter, after the introduction.
   'skills-welcome': { when: skillsDue },
-  'skills-lead-character': { place: '.nav-item[data-tab="postac"]:not([aria-current="page"])', when: (hash, read) => skillsTour(hash, read) && !hash.startsWith('#/postac') },
-  // The Umiejętności's square on the Postać's board, or "Powrót" to it from
-  // another part (#368).
-  'skills-lead': {
-    place: `${mark('character-door-skills')}, ${mark('character-back')}`,
-    when: (hash, read) => skillsTour(hash, read) && hash.startsWith('#/postac') && !onSkills(hash),
-  },
+  'skills-lead-character': { place: '.nav-item[href="#/postac"]', when: (hash, read) => skillsTour(hash, read) && !hash.startsWith('#/postac') },
+  'skills-lead': { place: '.nav-item[href="#/postac/umiejetnosci"]', when: (hash, read) => skillsTour(hash, read) && hash.startsWith('#/postac') && !onSkills(hash) },
   'skills-intro': { place: mark('skills-intro'), when: skillsHere },
   'skills-paths': { place: mark('skills-path'), sweep: '.skill-path-name', when: skillsHere },
   'skills-card': { when: skillsHere },
@@ -639,7 +630,7 @@ const BEATS = {
   'settlement-quarters': { place: mark('quarters-companions'), when: onQuarters },
   // The Ewolucja chapter, after all the others.
   'evolution-welcome': { when: evolutionDue },
-  'evolution-lead': { place: '.nav-item[data-tab="postac"]:not([aria-current="page"])', when: (hash, read) => evolutionTour(hash, read) && !hash.startsWith('#/postac') },
+  'evolution-lead': { place: '.nav-item[href="#/postac"]', when: (hash, read) => evolutionTour(hash, read) && !hash.startsWith('#/postac') },
   'evolution-choice': { place: mark('evolution-choice'), go: evolutionTrip, when: evolutionHere },
   'evolution-points': { when: evolutionHere },
   'evolution-ending': { when: evolutionHere },
@@ -1140,16 +1131,8 @@ export const lineVoice = (line) => told(line).voice;
 
 // The line's recording, over quieter music. The next line's recording is
 // fetched meanwhile, so it starts on time. `onStart` learns how long it is.
-// A lead that goes on over two screens (#368: Postać in the menu, then a
-// square of its board; "Powrót" from a part of the Postać, then the
-// square) is read aloud once: lit again on the next screen soon after its
-// tap, it shows its words without saying them again.
-let leadTapped = null; // { id, at }
-const LEAD_GOES_ON = 5000;
-
 function speak(line, onStart) {
   if (!narratorVoiceOn()) return;
-  if (line.kind === 'lead' && leadTapped?.id === line.id && performance.now() - leadTapped.at < LEAD_GOES_ON) return;
   const lines = state.content.tutorial.lines;
   const following = lines
     .slice(lines.indexOf(line) + 1)
@@ -1484,7 +1467,6 @@ function startLight(line) {
     if (line.kind === 'point' || beat.free || !light || light.line !== line) return;
     if (places(line).filter(inView).some((element) => element.contains(event.target))) {
       if (kept(line)) markRead(line.id);
-      if (line.kind === 'lead') leadTapped = { id: line.id, at: performance.now() };
       stopLight();
       setTimeout(() => narrate(), 700);
     }

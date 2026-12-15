@@ -5,7 +5,7 @@
 
 import { coreSlotArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { bonusList } from '../bonuses.js';
-import { characterHeading } from '../character-board.js';
+import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
 import { openCompanionFor } from '../companions.js';
@@ -25,7 +25,7 @@ import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, serverNo
 import { scrapperSheet } from '../scrapper.js';
 import { slideInRow } from '../slide-row.js';
 import { itemTip, setTipRenderer } from '../item-tip.js';
-import { afterSheet, closeSheet, confirmAction, openSheet, systemLink, systemPanel, toast, withButton } from '../ui.js';
+import { afterSheet, closeSheet, confirmAction, openSheet, pageHeading, systemLink, systemPanel, toast, withButton } from '../ui.js';
 import { bust } from './select.js';
 import { bagListing, wearersFrame } from './market.js';
 import { transmutePart } from '../transmute.js';
@@ -597,9 +597,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const busts = characterSwitch(characters, switchCharacter, render);
     fill(container,
       busts,
-      // The Ekwipunek's heading, the character's name with "Powrót" to the
-      // Postać's board (character-board.js, #368).
-      characterHeading(character.name, `${character.evolution?.current ? t('{name} (z klasy: {base})', { name: character.className, base: character.baseClassName }) : character.className} · ${t(POSITION_NAMES[character.position])} · solo`, {
+      pageHeading(character.name, `${character.evolution?.current ? t('{name} (z klasy: {base})', { name: character.className, base: character.baseClassName }) : character.className} · ${t(POSITION_NAMES[character.position])} · solo`, {
         tag: character.guildTag,
         nameColor: character.nameColor,
       }),
@@ -614,8 +612,15 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           // What works on the character now, over its figure (the author).
           bonusList(character),
           h('div', { class: 'portrait-wrap' }, frame),
-          // The achievements have their own square on the Postać's board
-          // and their own page since #368 (achievements.js).
+          // The achievements and their titles (1036.2), with the yellow dot
+          // while a reward waits there to be claimed (achievements.js).
+          h(
+            'button',
+            { type: 'button', class: 'button button--world button--small character-achievements', onClick: (event) => withButton(event.currentTarget, showAchievements) },
+            icon('trophy', { size: 18 }),
+            h('span', { text: t('Osiągnięcia') }),
+            achievementsDot(),
+          ),
           systemPanel(...characterMessage(character, busy)),
         ),
         bagSection(character.bag),
@@ -1449,6 +1454,9 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   }
 
   render();
+  // Whether achievements wait, asked anew as Postać opens unless an answer
+  // told it within the last minute (achievements.js).
+  checkAchievements(60000);
   return { update: render, tick: (now) => switchTicks.forEach((update) => update(now)) };
 }
 

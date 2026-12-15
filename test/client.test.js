@@ -87,7 +87,7 @@ test("animations follow the game's switch, not the phone's setting", () => {
 test('index.html loads the entry module and the screens it needs exist', () => {
   const html = readFileSync(join(CLIENT, 'index.html'), 'utf8');
   assert.match(html, /<script type="module" src="\/app\.js"><\/script>/);
-  for (const id of ['view-loading', 'view-auth', 'view-create', 'view-game', 'topbar', 'screen', 'nav-main', 'sheet', 'toast']) {
+  for (const id of ['view-loading', 'view-auth', 'view-create', 'view-game', 'topbar', 'screen', 'nav-main', 'nav-character', 'sheet', 'toast']) {
     assert.match(html, new RegExp(`id="${id}"`), `index.html has no #${id}`);
   }
 });
@@ -303,9 +303,8 @@ test('every sprite on the list has its file at its size, and every class has its
       'guild-help',
       'core-slot',
     ],
-    // The menu's tabs (1648 D), the Ekwipunek's and the Osiągnięcia's too
-    // (#368, 1791).
-    nav: ['character', 'combat', 'professions', 'settlement', 'community', 'camp', 'back', 'stats', 'skills', 'evolution', 'equipment', 'achievements'],
+    // The menu's tabs (1648 D).
+    nav: ['character', 'combat', 'professions', 'settlement', 'community', 'camp', 'back', 'stats', 'skills', 'evolution'],
     // The Stajnia's mounts and the looks a mount can wear (each with its
     // trot, and the Sklep Systemu's mount looks), and the character riding
     // them, one for each walk.
@@ -333,15 +332,12 @@ test('every sprite on the list has its file at its size, and every class has its
     boards: [...data('settlement').places.flatMap((place) => place.fightBoard ?? []), ...data('regions').flatMap((region) => region.fightBoard ?? [])],
     // The Walka's squares (combat-modes.js, 1778 A): the Eksploracja and
     // the four parts that open with an unlock; the Salon Gier's games and
-    // the Karty's pages (casino.js, cards.js, #354); the Postać's six parts
-    // (character-board.js, #368), the Osiągnięcia's groups (achievements.js,
-    // 1793) and the Społeczność's parts (screens/community.js, #372).
+    // the Karty's pages (casino.js, cards.js, #354) and the Społeczność's
+    // parts (screens/community.js, #372).
     squares: [
       ...['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
       ...['lottery', 'wheel', 'cards', 'bandit'].map((id) => `casino-${id}`),
       ...['play', 'packs', 'deck'].map((id) => `cards-${id}`),
-      ...['equipment', 'stats', 'skills', 'evolution', 'core', 'achievements'].map((id) => `character-${id}`),
-      ...data('achievements').groups.map((group) => `achievements-${group.id}`),
       ...data('community').sections.map((section) => `community-${section.id}`),
     ],
   };

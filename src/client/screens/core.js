@@ -11,7 +11,6 @@
 // over the list. The words are shown in the page's language (t(), i18n.js).
 
 import { labyrinthArt } from '../art.js';
-import { characterHeading } from '../character-board.js';
 import { fill, h, icon } from '../dom.js';
 import { formatNumber } from '../format.js';
 import { t } from '../i18n.js';
@@ -95,7 +94,7 @@ export function mountCore(container, options) {
   let view = null;
   let gone = false;
 
-  const heading = () => characterHeading(t('Rdzeń'));
+  const heading = () => h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Rdzeń') }));
 
   function show(message) {
     if (gone) return;

@@ -3386,6 +3386,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Powrót dawnej zakładki Postać (#374, 15.12.2026, od 0.7.74)
+
+Autor najpierw: „Zmiane postaci na inną trzeba ustawić te ikonki obok headline'u "Postać" nad kafelkami”, a zaraz potem: „jednak przywroc stary wyglad zakladki Postać” (15.12.2026).
+
+1. Zakładka Postać wygląda znów jak do 0.7.71. Otwiera Ekwipunek z popiersiami postaci konta do przełączania na samej górze. Osiągnięcia otwierają się przyciskiem pod portretem w oknie z listą. Na telefonie dolny pasek Postaci ma Powrót, Statystyki, Umiejętności, Ewolucję i Rdzeń, a na komputerze te części stoją w bocznym menu pod Postacią.
+2. Z decyzji „Postać i Społeczność jako plansze kwadratów” przestają obowiązywać punkty o Postaci i Osiągnięciach (1–6) oraz część punktu 8 o wprowadzeniu w Postaci. Narrator prowadzi po Postaci jak do 0.7.71.
+3. Społeczność zostaje planszą kwadratów (1796, punkt 7 tamtej decyzji), z narratorem przy jej kwadratach.
+4. Tła kwadratów Postaci i kategorii Osiągnięć oraz złote ikonki Ekwipunku i Osiągnięć wypadły z gry razem z ich opisami w `art/prompts.json`. Zostają w historii repozytorium (0.7.72), gdyby autor chciał do nich wrócić.
+5. Na komputerze skróty innych części gry z kłódką (np. Walki) zostają w dwóch wierszach, nazwa nad poziomem, jak od 0.7.72.
+
 ## Suwak „Przewiń” (#369, 15.12.2026, od 0.7.73)
 
 Autor: „Jeśli chodzi o wszelkie używanie Punktów Czasu - daj opcję używania ich częściowo, zamiast przewijania całej aktywności, będzie to wymagać zmiany kafelka Przewiń na suwak Przewiń (i przeglądu samouczków tak samo)” (15.12.2026). To drobna zmiana istniejących ekranów, więc bez makiet; wygląd sprawdzony na zrzutach (320, 360, 1366 i 1920 px) i w `tools/layout-check.cjs`.

@@ -96,13 +96,10 @@ const SIZES = [
   { name: 'komputer 1920', width: 1920, height: 1080, mobile: false },
 ];
 const SCREENS = [
-  // The Postać's board of squares and its parts (#368).
-  '#/postac/plansza',
   '#/postac',
   '#/postac/statystyki',
   '#/postac/umiejetnosci',
   '#/postac/ewolucja',
-  '#/postac/osiagniecia',
   // The Walka's board of squares (1778 A).
   '#/walki',
   '#/walka',
@@ -179,12 +176,10 @@ const SCREENS = [
 // the English beta: all of them now): in English the check lists the
 // Polish words left on them, as on the screens before the game.
 const TRANSLATED = new Set([
-  '#/postac/plansza',
   '#/postac',
   '#/postac/statystyki',
   '#/postac/umiejetnosci',
   '#/postac/ewolucja',
-  '#/postac/osiagniecia',
   '#/walki',
   '#/walka',
   '#/walka/windfalls',
@@ -465,15 +460,16 @@ const SHEETS = {
   ],
   // The card of the bag's first item, the newest, of the longest name, with
   // "Wystaw na Targowisku" by "Sprzedaj" (27.11.2026), and the Targowisko's
-  // price sheet it opens; the Ustawienia after them, that sheet closed. The
-  // Osiągnięcia, with their rewards waiting for "Odbierz" and "Odbierz
-  // wszystkie (N)" over the list (3.12.2026), have their own page (#368).
+  // price sheet it opens; the Ustawienia after them, that sheet closed; the
+  // Osiągnięcia last, with their rewards waiting for "Odbierz" and
+  // "Odbierz wszystkie (N)" over the list (3.12.2026).
   '#/postac': [
     { name: 'karta przedmiotu', tap: '.bag .bag-grid > li:first-child .slot--bag', ready: `button:text-is("${said('Wystaw na Targowisku')}")`, words: true },
     { name: 'Wystaw na Targowisku', tap: `#sheet button:text-is("${said('Wystaw na Targowisku')}")`, ready: '#market-start', words: true },
     { name: 'Ustawienia', anew: true, tap: '.topbar .settings-button', ready: `h2.sheet-title:text-is("${said('Ustawienia')}")`, words: true },
     { name: 'Zgłoś błąd', tap: `#sheet button:text-is("${said('Zgłoś błąd')}")`, ready: `h2.sheet-title:text-is("${said('Zgłoś błąd')}")`, words: true },
     { name: 'zrzut ekranu', pick: '#sheet input[type="file"]', ready: '.bug-shot-preview' },
+    { name: 'Osiągnięcia', anew: true, tap: '.character-achievements', ready: '.achievements-claim-all', words: true },
   ],
 };
 
@@ -607,6 +603,27 @@ function audit(frame) {
     seen.add(key);
     return true;
   });
+}
+
+// The windows the game opens by itself once a visit (the series of days'
+// reward, then the Szczodre Gody calendar, then Mikołaj's gift, each a
+// moment after the one before is closed, and none while a toast shows)
+// closed as a player would, until none came for 3 seconds: one left
+// waiting opens over the steps of the sheets checked later (the calendar
+// over the Postać's Ustawienia once its first sheet is closed).
+async function settle(view) {
+  const end = Date.now() + 30000;
+  for (let quiet = 0; quiet < 3000 && Date.now() < end; ) {
+    if ((await view.locator('dialog[open]').count()) > 0) {
+      await view.keyboard.press('Escape');
+      await view.waitForTimeout(400);
+      quiet = 0;
+    } else {
+      const toast = await view.locator('#toast:not([hidden])').count();
+      await view.waitForTimeout(500);
+      quiet = toast > 0 ? 0 : quiet + 500;
+    }
+  }
 }
 
 async function main() {
@@ -1134,6 +1151,7 @@ async function main() {
     view.on('pageerror', (error) => errors.push(error.message));
     await view.goto(`${BASE}/${SCREENS[0]}`);
     await view.waitForTimeout(2500);
+    await settle(view);
     // A step only for a phone's layout (`phone`) or a computer's (`desktop`).
     const fits = (step) => typeof step === 'string' || ((!step.phone || size.mobile) && (!step.desktop || !size.mobile));
     for (const screen of SCREENS) {
@@ -1212,6 +1230,7 @@ async function main() {
         console.log(`    sheet: #sheet — ${error.message.split('\n')[0]}`);
         await view.reload();
         await view.waitForTimeout(1500);
+        await settle(view);
       }
     }
     if (errors.length > 0) {

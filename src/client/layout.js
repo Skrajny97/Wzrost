@@ -15,7 +15,6 @@ import { $, fill, h, icon, setTimer } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber, formatShort } from './format.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { CULTIVATION_HASH } from './cultivation.js';
-import { CHARACTER_HUB, characterPartList, characterPartNews } from './character-board.js';
 import { combatHome, combatModeList, combatModeNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
 import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js';
@@ -53,6 +52,14 @@ const MAIN_TABS = [
 // intuicyjny"); on a phone it stays the tent in the top bar.
 const CAMP_TAB = { id: 'oboz', label: 'Obóz', icon: 'tent', href: '#/oboz' };
 const DESKTOP_TABS = [...MAIN_TABS.slice(0, 2), CAMP_TAB, ...MAIN_TABS.slice(2)];
+
+const CHARACTER_TABS = [
+  { id: 'back', label: 'Powrót', icon: 'back' },
+  { id: 'stats', label: 'Statystyki', icon: 'stats', href: '#/postac/statystyki', unlock: 'stats' },
+  { id: 'skills', label: 'Umiejętności', icon: 'skills', href: '#/postac/umiejetnosci', unlock: 'skills' },
+  { id: 'evolution', label: 'Ewolucja', icon: 'evolution', href: '#/postac/ewolucja', unlock: 'evolution' },
+  { id: 'core', label: 'Rdzeń', icon: 'core', href: '#/postac/rdzen', unlock: 'core', system: true },
+];
 
 let topbar = null;
 
@@ -528,17 +535,22 @@ export function updateTopbar(now = serverNow()) {
 }
 
 // Builds a bottom bar; `active` is the id of the highlighted tab.
-// Something waiting in a part of the Postać (free stat points, a skill to
-// choose or a Skill Point to spend, an evolution to choose, an achievement's
-// reward to claim) lights Postać with a gold dot, as it lights that part's
-// square on the Postać's board (character-board.js, #368); an invitation,
-// an Upominek or a Wymiana lights Społeczność (chat-news.js; a message in
-// the chat lights the round chat button instead, chat-bubble.js), an order
-// of the Osada that can be delivered lights Osada, as a quest's reward
-// lights the narrator's face in the top bar.
-const CHARACTER_NEWS = ['stats', 'skills', 'evolution', 'achievements'];
-const characterNews = () => CHARACTER_NEWS.map(characterPartNews).find(Boolean) ?? null;
+// Free stat points light Postać and Statystyki with a gold dot, a skill to
+// choose or a Skill Point to spend lights Postać and Umiejętności, an
+// evolution to choose lights Postać and Ewolucja, an achievement's reward to
+// claim lights Postać (and its "Osiągnięcia", achievements.js), an
+// invitation, an Upominek or a Wymiana lights Społeczność (chat-news.js; a
+// message in the chat lights the round chat button instead,
+// chat-bubble.js), an order of the Osada that can be delivered lights Osada,
+// as a quest's reward lights the narrator's face in the top bar.
+const pointsWaiting = () => (state.character?.freePoints ?? 0) > 0 && isUnlocked('stats');
+const skillsWaiting = () => Boolean(state.character?.skills?.ready) && isUnlocked('skills');
+// The evolutions to choose from, or the form the evolution grows into.
+const evolutionWaiting = () => ((state.character?.evolution?.choices?.length ?? 0) > 0 || Boolean(state.character?.evolution?.next)) && isUnlocked('evolution');
 const settlementWaiting = () => Boolean(state.character?.settlementWaiting) && isUnlocked('settlement');
+// How many achievements wait to be claimed, as the server last told it
+// (state.js, achievements.js).
+const achievementsWaiting = () => Boolean(state.character) && (state.achievementsWaiting ?? 0) > 0;
 // While the character explores or works in a profession, the tab of that
 // activity counts its time down in the System's light, as the camp counts a
 // build; then a dot says the report waits (updateNavTimers, every second).
@@ -577,23 +589,25 @@ function campNow(now = serverNow()) {
   return { building, busy, ready, said: [t(CAMP_TAB.label), busy && t('budowa: {name}', { name: building.name }), ready && t('pełny magazyn')].filter(Boolean).join(', ') };
 }
 const WAITING = {
-  postac: () => Boolean(characterNews()),
+  postac: () => pointsWaiting() || skillsWaiting() || evolutionWaiting() || achievementsWaiting(),
+  stats: pointsWaiting,
+  skills: skillsWaiting,
+  evolution: evolutionWaiting,
   spolecznosc: communityNews,
   osada: settlementWaiting,
   walka: () => tabTime('walka').ready,
   profesje: () => tabTime('profesje').ready,
   oboz: () => Boolean(state.character) && campNow().ready,
 };
-const WAITING_TEXTS = { walka: 'raport czeka', profesje: 'raport czeka', osada: 'zlecenie czeka', oboz: 'pełny magazyn' };
-// Postać says the first of its parts' news: free points, a skill, an
-// evolution, then an achievement's reward.
+const WAITING_TEXTS = { walka: 'raport czeka', profesje: 'raport czeka', evolution: 'ewolucja czeka', osada: 'zlecenie czeka', oboz: 'pełny magazyn' };
 function waitingText(id) {
   if (id === 'spolecznosc') return communityNewsText();
-  if (id === 'postac') return characterNews();
-  return t(WAITING_TEXTS[id]);
+  if (WAITING_TEXTS[id]) return t(WAITING_TEXTS[id]);
+  if (id === 'postac' && !pointsWaiting() && !skillsWaiting()) return evolutionWaiting() ? t(WAITING_TEXTS.evolution) : t('czeka do odebrania');
+  return id === 'skills' || (id === 'postac' && !pointsWaiting()) ? t('umiejętność czeka') : t('wolne punkty do rozdania');
 }
 
-function navButton(tab, active) {
+function navButton(tab, active, onBack) {
   const unlocked = !tab.unlock || isUnlocked(tab.unlock);
   const unlock = tab.unlock && unlockInfo(tab.unlock);
   const lockText = unlocked ? null : unlock.level ? t('poz. {level}', { level: unlock.level }) : unlock.classLevel ? t('poz. kl. {level}', { level: unlock.classLevel }) : t('zablokowane');
@@ -605,18 +619,18 @@ function navButton(tab, active) {
     lockText && h('span', { class: 'nav-hint', text: lockText }),
   ];
   const props = {
-    class: ['nav-item', !unlocked && 'nav-item--locked', ready && 'nav-item--ready'].filter(Boolean).join(' '),
+    class: ['nav-item', tab.system && 'nav-item--system', !unlocked && 'nav-item--locked', ready && 'nav-item--ready'].filter(Boolean).join(' '),
     'data-tab': tab.id,
     'aria-current': tab.id === active ? 'page' : undefined,
     'aria-label': lockText ? t('{label}, zablokowane ({lock})', { label, lock: lockText }) : ready ? t('{label}, {waiting}', { label, waiting: waitingText(tab.id) }) : label,
   };
-  // The Walka tab opens its board of squares once it has one (1778 A), the
-  // Postać tab its board of six parts (#368).
-  return h('a', { ...props, href: tab.id === 'walka' ? combatHome() : tab.id === 'postac' ? CHARACTER_HUB : tab.href }, children);
+  if (tab.id === 'back') return h('button', { ...props, type: 'button', onClick: onBack }, children);
+  // The Walka tab opens its board of squares once it has one (1778 A).
+  return h('a', { ...props, href: tab.id === 'walka' ? combatHome() : tab.href }, children);
 }
 
 // The shortcuts under a tab of the computer's menu while its part of the
-// game is open, as the character's tabs stood under Postać (507 A; the
+// game is open, as the character's tabs stand under Postać (507 A; the
 // player: "fajnie jakby w HUD na PC po lewej stronie walka, profesje,
 // osada itp były rozwijane tak jak postać z dodatkowymi skrótami"): the
 // screen's own tabs or places, in their order. Each is { id, label, icon,
@@ -627,14 +641,6 @@ function navButton(tab, active) {
 const PROFESSION_ICONS = { herbalism: 'leaf', alchemy: 'flask', crafting: 'hammer', mining: 'ore', jewelcrafting: 'ring', fishing: 'fish', farming: 'sprout', cooking: 'pot' };
 const PLACE_ICONS = { board: 'check', enchanter: 'skills', hermitage: 'hood', stable: 'beast', tavern: 'chat', market: 'coin', tannery: 'pouch', herbalist: 'leaf', forge: 'hammer', casino: 'dice', arena: 'swords' };
 const PARTS = {
-  // The Postać's six parts, as the squares of its board (character-board.js,
-  // #368), each lit while something waits in it; Statystyki, Umiejętności,
-  // Ewolucja and Rdzeń with the pictures their tabs had.
-  postac: () =>
-    characterPartList().map((part) => {
-      const news = characterPartNews(part.id);
-      return { id: part.id, label: t(part.label), icon: part.icon, art: part.id, href: part.hash, lock: part.lock?.words, ready: Boolean(news), readyText: news };
-    }),
   // Eksploracja, Portale, Wieże, Postrach Krainy and Kultywacja, as on the
   // Walka's board (combat-modes.js), with the dots of its squares; the
   // Eksploracja's own lights while an exploration's report waits.
@@ -691,7 +697,7 @@ const PARTS = {
 
 function partItem(part, current) {
   const children = [
-    h('span', { class: 'nav-icon' }, (part.art && navArt(part.art)) ?? icon(part.icon), part.lock && icon('lock', { size: 12, className: 'nav-lock' })),
+    h('span', { class: 'nav-icon' }, icon(part.icon), part.lock && icon('lock', { size: 12, className: 'nav-lock' })),
     h('span', { class: 'nav-label', text: part.label }),
     part.lock && h('span', { class: 'nav-hint', text: part.lock }),
   ];
@@ -712,7 +718,7 @@ function partsList(tab, current) {
 
 // `part` is the part of the game shown on the screen (app.js): the
 // shortcut lit under its tab on a computer.
-export function updateNav({ kind, active, part = null }) {
+export function updateNav({ kind, active, part = null, onBack }) {
   // The camp's tab is the tent in the top bar, on a computer its tab in the
   // menu.
   const camp = $('.camp-button');
@@ -725,13 +731,21 @@ export function updateNav({ kind, active, part = null }) {
   if (active === 'sklep') shop?.setAttribute('aria-current', 'page');
   else shop?.removeAttribute('aria-current');
   const main = $('#nav-main');
-  // The main menu stays on every screen (#368: the author, „na pasku na
-  // dole jest na stałe główne menu”); on a computer down the left, with the
-  // shortcuts of the part of the game open under its tab (474 A, 507 A).
+  const character = $('#nav-character');
+  // On a computer the main menu stays down the left, with the character's
+  // own tabs under its Postać while they are open (474 A), and the
+  // shortcuts of another part of the game under its tab (507 A).
   const desktop = desktopLayout();
   main.hidden = kind !== 'main' && !desktop;
-  if (desktop) fill(main, ...DESKTOP_TABS.map((tab) => [navButton(tab, active), tab.id === active && partsList(tab, part)]));
-  else if (kind === 'main') fill(main, ...MAIN_TABS.map((tab) => navButton(tab, active)));
+  character.hidden = kind !== 'character';
+  // A tab whose part the deployment has off (no unlock in the content, as
+  // the Ewolucja in the live game) is not there.
+  const characterTabs = CHARACTER_TABS.filter((tab) => !tab.unlock || unlockInfo(tab.unlock));
+  if (desktop) {
+    const lit = kind === 'main' ? active : 'postac';
+    fill(main, ...DESKTOP_TABS.map((tab) => [navButton(tab, lit), tab.id === lit && partsList(tab, part)]));
+  } else if (kind === 'main') fill(main, ...MAIN_TABS.map((tab) => navButton(tab, active)));
+  if (kind === 'character') fill(character, ...characterTabs.map((tab) => navButton(tab, active, onBack)));
   updateNavTimers();
 }
 

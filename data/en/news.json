@@ -2364,6 +2364,10 @@
     "0.7.73": {
       "title": "Version 0.7.73",
       "body": "- You can now spend Time Points on part of a wait. Above the \"Skip\" button there is a slider: choose how many minutes to skip of an exploration, a job, Cultivation, a build or a rest. The slider starts at the whole wait, so a single tap on \"Skip\" works as before."
+    },
+    "0.7.74": {
+      "title": "Version 0.7.74",
+      "body": "- The Character tab is back to its old look: your characters' icons to switch between them at the top, Achievements under the portrait, and the Character bar at the bottom with Stats, Skills, Evolution and Core. The Community keeps its squares."
     }
   }
 }

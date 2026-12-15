@@ -10,7 +10,6 @@
 // evolution.js.
 
 import { placeArt } from '../art.js';
-import { characterHeading } from '../character-board.js';
 import { fill, h } from '../dom.js';
 import { chooseEvolution, evolutionCard } from '../evolution.js';
 import { t } from '../i18n.js';
@@ -24,12 +23,8 @@ export function mountEvolution(container) {
     // The heading over the tab's place, a spring with a ceremonial table
     // (the author: "jakiegoś źródła wody ze stołem ceremonialnym").
     const art = placeArt(state.content.evolutionPlace);
-    // With "Powrót" to the Postać's board (character-board.js, #368).
-    const heading = characterHeading(words.title);
-    if (art) {
-      heading.classList.add('evolution-heading');
-      heading.style.setProperty('--place-art', `url("${art}")`);
-    }
+    const heading = h('div', { class: `page-heading${art ? ' evolution-heading' : ''}` }, h('h1', { class: 'page-title', tabindex: '-1', text: words.title }));
+    if (art) heading.style.setProperty('--place-art', `url("${art}")`);
     const unlock = unlockInfo('evolution');
     // Where the deployment has the evolutions off there is no tab, and the
     // address alone leads here.

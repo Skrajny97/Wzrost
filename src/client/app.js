@@ -34,7 +34,6 @@ import { mountEncyclopedia } from './screens/encyclopedia.js';
 import { mountEvolution } from './screens/evolution.js';
 import { mountCamp } from './screens/camp.js';
 import { mountCharacter } from './screens/character.js';
-import { mountCharacterHub } from './character-board.js';
 import { mountCombat } from './screens/combat.js';
 import { mountTowers } from './screens/towers.js';
 import { mountPortals } from './screens/portals.js';
@@ -72,7 +71,7 @@ import { setSnow } from './snowfall.js';
 import { ZOOM_MAX, ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomOffered } from './zoom.js';
 import { forgetPart, narrate, narrateSoon, passTold } from './narrator.js';
 import { forgetNews, watchNews } from './news.js';
-import { checkAchievements, forgetAchievements, mountAchievements } from './achievements.js';
+import { checkAchievements, forgetAchievements } from './achievements.js';
 import { LANGUAGES, LANGUAGE_NAMES, englishOffered, followAccount, language, languageSwitch, pickLanguage, prepareLanguage, t } from './i18n.js';
 import { pushDiagnosis, pushRow, stopPush, syncPush } from './push.js';
 import { effectsVolume, playSound, setEffectsVolume, setRecordings, unlockSound } from './sound.js';
@@ -109,20 +108,13 @@ const ROUTES = [
   // (cultivation.js, 1230 A).
   { pattern: /^#\/postrach$/, nav: 'main', tab: 'walka', part: () => 'world-boss', mount: mountWorldBoss },
   { pattern: /^#\/kultywacja$/, nav: 'main', tab: 'walka', part: () => 'cultivation', music: 'cultivation', mount: mountCultivation },
-  // The Postać's board of squares (character-board.js, #368) and its six
-  // parts, each with "Powrót" to the board, under the main menu: the
-  // Ekwipunek at its old address, so the links to it stay as they were.
-  { pattern: /^#\/postac\/plansza$/, nav: 'main', tab: 'postac', part: () => null, mount: mountCharacterHub },
-  { pattern: /^#\/postac$/, nav: 'main', tab: 'postac', part: () => 'equipment', mount: mountCharacter },
-  { pattern: /^#\/postac\/statystyki$/, nav: 'main', tab: 'postac', part: () => 'stats', mount: mountStats },
-  { pattern: /^#\/postac\/umiejetnosci$/, nav: 'main', tab: 'postac', part: () => 'skills', music: 'skills', mount: mountSkills },
-  { pattern: /^#\/postac\/ewolucja$/, nav: 'main', tab: 'postac', part: () => 'evolution', music: 'skills', mount: mountEvolution },
+  { pattern: /^#\/postac$/, nav: 'character', tab: 'equipment', mount: mountCharacter },
+  { pattern: /^#\/postac\/statystyki$/, nav: 'character', tab: 'stats', mount: mountStats },
+  { pattern: /^#\/postac\/umiejetnosci$/, nav: 'character', tab: 'skills', music: 'skills', mount: mountSkills },
+  { pattern: /^#\/postac\/ewolucja$/, nav: 'character', tab: 'evolution', music: 'skills', mount: mountEvolution },
   // The Rdzeń (screens/core.js), its locked words until it opens; from the
   // Labirynt's "Odbierz Artefakty" (940), at its Skrytka.
-  { pattern: /^#\/postac\/rdzen(?:\/(?<part>skrytka))?$/, nav: 'main', tab: 'postac', part: () => 'core', mount: mountCore },
-  // The Osiągnięcia's board (achievements.js), once a window under the
-  // portrait, or one group's page under it (1793).
-  { pattern: /^#\/postac\/osiagniecia(?:\/(?<group>[a-z]+))?$/, nav: 'main', tab: 'postac', part: () => 'achievements', mount: mountAchievements },
+  { pattern: /^#\/postac\/rdzen(?:\/(?<part>skrytka))?$/, nav: 'character', tab: 'core', mount: mountCore },
   // Profesje, or one profession's screen (Zielarstwo); the Warsztat's or
   // the Szlifiernia's with a pattern to choose, from the Encyklopedia.
   {
@@ -182,6 +174,7 @@ const ROUTES = [
 const HOME = '#/walka';
 
 let current = null; // { route, screen, view: { part } }
+let lastMainHash = HOME;
 let lastMainTab = 'walka';
 let lastTabHash = HOME; // the last tab of the main menu, where a report's "Powrót" leads
 let ticker = null;
@@ -671,9 +664,10 @@ function route() {
   narrate(location.hash || hash);
 }
 
-// The main view's address, for the reports' "Powrót" and the menu's tab.
+// The main view's address, for "Powrót" and the menu's tab.
 function keepMainHash(candidate, hash) {
   if (candidate.nav !== 'main') return;
+  lastMainHash = hash;
   if (candidate.tab) {
     lastMainTab = candidate.tab;
     lastTabHash = hash;
@@ -687,6 +681,8 @@ function renderNav() {
     kind: active.nav,
     active: active.nav === 'main' ? active.lit ?? active.tab ?? lastMainTab : active.tab,
     part: current.view.part,
+    // "Powrót": from stats, skills or the Core to the equipment, from there to the main menu.
+    onBack: () => navigate(active.tab === 'equipment' ? lastMainHash : '#/postac'),
   });
 }
 
@@ -717,12 +713,12 @@ onCharacterChange(() => {
 });
 
 // The achievements waiting changed in an answer without the character (their
-// check, the page's): Postać's dot in the menu, the Osiągnięcia's square on
-// the Postać's board and their page (character-board.js, achievements.js).
+// check, the window's): Postać's dot in the menu, and on the Postać screen
+// its "Osiągnięcia" (achievements.js).
 onAchievementsWaiting(() => {
   if (views.game.hidden || !current) return;
   renderNav();
-  if (current.route.tab === 'postac' && (current.view.part === null || current.view.part === 'achievements')) current.screen.update?.();
+  if (current.route.tab === 'equipment') current.screen.update?.();
 });
 
 // Coming back to the page after a new version of the game was deployed
@@ -1922,6 +1918,7 @@ async function characterGone(landing = HOME) {
   narrate();
   history.replaceState(null, '', landing);
   // The way back of the reports and screens starts anew too.
+  lastMainHash = HOME;
   lastMainTab = 'walka';
   lastTabHash = HOME;
   await enterGame();

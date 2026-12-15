@@ -1097,7 +1097,6 @@
   "src/server/streak.js",
   "src/client/screens/tutorials.js",
   "src/client/achievements.js",
-  "src/client/character-board.js",
   "src/client/square-doors.js",
   "src/client/combat-modes.js",
   "src/server/achievements.js",
