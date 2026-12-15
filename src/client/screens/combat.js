@@ -61,7 +61,6 @@ import { huntManyButton, huntOnce, huntsRunning } from '../quick-hunts.js';
 import { combatHeading } from '../combat-modes.js';
 import { weekLine } from '../weeks.js';
 import { omenLines } from '../andrzejki.js';
-import { guildHelpStrip } from '../guild-help.js';
 import { bannerChip, bannerLine } from '../guild-lands.js';
 import { signCard, signChip, signChipText, signedArea } from '../day-signs.js';
 import { yieldBox } from '../hunt-yield.js';
@@ -489,9 +488,6 @@ export function mountCombat(container, { params, navigate }) {
   // party's (gracz (poz. 95), 24.11.2026: „żeby system przeliczał ryzyko
   // wyprawy dla drużyny razem z innymi graczami w drużynie”; partyQuery).
   let partyGoers = null;
-  // The shortcut to help in the guild (guild-help.js, 20.11.2026), made once
-  // for the visit and kept over the screen's renders.
-  const helpStrip = guildHelpStrip();
 
   // HP in tenths of the maximum: resting moves the threat now and then.
   const hpStep = (character, now) => Math.floor((currentHp(character, now) / character.maxHp) * 10);
@@ -645,15 +641,13 @@ export function mountCombat(container, { params, navigate }) {
     meal = null;
 
     // While the character is away, every view shows the exploration. The
-    // main view has the shortcut to help in the guild under the top bar
-    // while someone waits for it (guild-help.js, 20.11.2026), the week of
-    // the year (weeks.js) and the Andrzejki omens running under it
-    // (andrzejki.js, 1082 C). The fortune evenings' card is at the
+    // main view has the week of the year (weeks.js) and the Andrzejki omens
+    // running under it (andrzejki.js, 1082 C); the help in the guild went
+    // from here to its bubble over the game (guild-help.js, #364). The fortune evenings' card is at the
     // Zaklinaczka's in the Osada (24.11.2026).
     if (activity || !region) {
       fill(
         container,
-        helpStrip,
         weekLine(character),
         omenLines(character),
         combatHeading('explore'),
@@ -2243,8 +2237,5 @@ export function mountCombat(container, { params, navigate }) {
   return {
     update: render,
     tick,
-    unmount: () => {
-      helpStrip.stop();
-    },
   };
 }

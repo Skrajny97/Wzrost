@@ -11,24 +11,30 @@
 // answer (data/guilds.json, help.texts), in the page's language; the card's
 // own few go through t() (i18n.js). guildHelpCard() makes the card, which
 // asks for its part itself and draws its times anew every half a minute
-// while it is on the page. guildHelpStrip() makes the shortcut to it on the
-// Walka screen (the author, 20.11.2026).
+// while it is on the page. guildHelpBubble() makes the bubble that pops up
+// over the game while someone waits for the character's help (#364), which
+// took the place of the shortcut on the Walka screen (20.11.2026).
 
 import { campArt, guildHelpArt, professionSprite } from './art.js';
 import { buildingTier } from './camp-art.js';
-import { checkGuildTodo, guildHelpWaiting, onChatNews } from './chat-news.js';
+import { checkGuildTodo, guildHelpGiven, guildHelpWaiting, onChatNews } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
+import { motionOn } from './motion.js';
 import { openProfile } from './profile.js';
 import { call, serverNow, state } from './state.js';
 import { foldPart, framedName, howItWorks, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const REDRAW_MS = 30000;
-// How long the shortcut shows the game's answer before it hides.
-const ANSWER_MS = 6000;
+// How long the bubble takes to go after a tap (styles.css,
+// guild-help-bubble-out).
+const LEAVE_MS = 250;
+// The Sala Narad's part with the help's card (guild-board.js), where the
+// card's "Pomóż wszystkim" stands in sight.
+const CARD_PAGE = /^#\/gildia\/guild(?:[/?]|$)/;
 
 // "14 min", "1 h 5 min": a length in whole minutes, at least one.
 const minutes = (ms) => formatMinutes(Math.max(1, Math.round(ms / 60000)));
@@ -228,77 +234,85 @@ export function guildHelpCard() {
   return card;
 }
 
-// The shortcut to help on the Walka screen (the author, 20.11.2026: „Trzeba
-// zrobić jakoś łatwo dostepny skrót do pomagania innym z gildii w ramach tej
-// nowej funkcji”; DECISIONS.md, „Skrót do pomocy w gildii (20.11.2026)”): a
-// slim strip while the Gildia tab's dot says there is someone to help
-// (chat-news.js, from the guild's todo the page asks for anyway): the
-// help's icon and „Gildia czeka na pomoc: N”, which open the help card on
-// the Gildia tab, and „Pomóż wszystkim”, which helps at once, as the card's
-// button does. The game's answer stays in the strip for a moment, then it
-// hides. Hidden with nobody to help, outside a guild and before the
-// Społeczność. Made once for a visit of the screen; `stop()` ends its
-// following of the news. Its words: data/guilds.json, help.texts.strip and
-// stripAll (state.content.guildHelp).
-export function guildHelpStrip() {
-  const strip = h('div', { class: 'guild-help-strip', role: 'status' });
-  let answer = null;
-  let answerTimer = null;
-  // While the help goes, the strip's fresh button (drawn anew by the chat's
-  // news) stands disabled too (the code review, 10.12.2026).
-  let busy = false;
+// The help's bubble (#364; the author, 15.12.2026: „"Gildia czeka na
+// pomoc" z walki powinno zostać jednak usunięte. Niech będzie można to
+// zrobić w Sali Narad oraz - gdy pojawia się opcja pomocy członkom to niech
+// wyskakuje na ekranie bąbelek z ikonką pomocy, którego można kliknąć, on
+// znika i jest informacja o pomocy członkom gildii”; DECISIONS.md, „Bąbelek
+// pomocy gildii”): a round bubble with the help's icon and how many builds
+// and works wait, which pops in on the left edge of the game, under the
+// tabs there (daily-streak.js), while the guild's todo says there is
+// someone to help (chat-news.js, which the page asks anyway). A tap helps
+// with all of them at once, as the card's "Pomóż wszystkim" does: the
+// bubble goes and the game's answer says what the help did (a toast). It is
+// not there on the Sala Narad's part with the help's card, where the card
+// does the same, outside a guild and before the Społeczność. Its words:
+// data/guilds.json, help.texts.bubble and bubbleAll (state.content.guildHelp).
+// `stop()` ends its following of the news and of the address.
+export function guildHelpBubble() {
+  const count = h('span', { class: 'guild-help-bubble-count', 'aria-hidden': 'true' });
+  const bubble = h('button', { type: 'button', class: 'guild-help-bubble', hidden: true }, guildHelpArt(30), count);
+  // The bubble going after a tap, with the game's animations on.
+  let leaving = false;
+  let leaveTimer = null;
 
   async function helpAll() {
-    if (busy) return;
-    busy = true;
-    let result;
+    let answer;
     try {
-      result = await call('POST', '/api/guild/help/all');
-    } finally {
-      busy = false;
+      answer = await call('POST', '/api/guild/help/all');
+    } catch (error) {
+      checkGuildTodo({ now: true });
+      throw error;
     }
-    answer = result.text;
-    render();
+    if (motionOn()) {
+      leaving = true;
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(() => {
+        leaving = false;
+        render();
+      }, LEAVE_MS);
+    }
+    // Nobody waits for this character's help until the todo says otherwise.
+    guildHelpGiven();
+    if (answer.text) toast(answer.text);
     checkGuildTodo({ now: true });
-    clearTimeout(answerTimer);
-    answerTimer = setTimeout(() => {
-      answer = null;
-      render();
-    }, ANSWER_MS);
   }
 
   function render() {
     const words = state.content?.guildHelp;
-    const count = guildHelpWaiting();
-    strip.classList.toggle('guild-help-strip--done', Boolean(answer));
-    strip.hidden = !answer && (!words || count === 0);
-    if (answer) {
-      fill(strip, h('span', { class: 'guild-help-strip-art', 'aria-hidden': 'true' }, guildHelpArt(24)), h('span', { class: 'guild-help-strip-text', text: answer }));
-      return;
-    }
-    if (strip.hidden) {
-      fill(strip);
-      return;
-    }
-    fill(
-      strip,
-      h(
-        'a',
-        { class: 'guild-help-strip-link', href: '#/gildia/guild' },
-        h('span', { class: 'guild-help-strip-art', 'aria-hidden': 'true' }, guildHelpArt(24)),
-        h('span', { class: 'guild-help-strip-text', text: filled(words.waiting, { count: formatNumber(count) }) }),
-      ),
-      h('button', {
-        type: 'button',
-        class: 'button button--system button--small guild-help-strip-button',
-        text: words.all,
-        disabled: busy,
-        onClick: (event) => withButton(event.currentTarget, helpAll),
-      }),
-    );
+    const waiting = guildHelpWaiting();
+    bubble.classList.toggle('guild-help-bubble--gone', leaving);
+    if (leaving) return;
+    bubble.hidden = !words || waiting === 0 || CARD_PAGE.test(location.hash);
+    if (bubble.hidden) return;
+    const label = `${filled(words.waiting, { count: formatNumber(waiting) })}. ${words.all}`;
+    count.textContent = waiting > 99 ? '99+' : formatNumber(waiting);
+    bubble.setAttribute('aria-label', label);
+    bubble.setAttribute('title', label);
   }
 
+  bubble.addEventListener('click', (event) => withButton(event.currentTarget, helpAll));
   render();
-  strip.stop = onChatNews(render);
-  return strip;
+  const stopNews = onChatNews(render);
+  window.addEventListener('hashchange', render);
+  bubble.stop = () => {
+    stopNews();
+    window.removeEventListener?.('hashchange', render);
+    clearTimeout(leaveTimer);
+  };
+  return bubble;
+}
+
+// The bubble in the game, under the tabs on its left edge (daily-streak.js
+// makes their column; one of its own where there is none), once.
+let mounted = false;
+export function mountGuildHelpBubble(view) {
+  if (mounted || !view) return;
+  mounted = true;
+  let edge = view.querySelector('.edge-tabs--left');
+  if (!edge) {
+    edge = h('div', { class: 'edge-tabs edge-tabs--left' });
+    view.append(edge);
+  }
+  edge.append(guildHelpBubble());
 }

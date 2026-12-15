@@ -3386,6 +3386,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Bąbelek pomocy gildii (#364, 15.12.2026, od 0.7.67)
+
+Autor: „"Gildia czeka na pomoc" z walki powinno zostać jednak usunięte. Niech będzie można to zrobić w Sali Narad oraz - gdy pojawia się opcja pomocy członkom to niech wyskakuje na ekranie bąbelek z ikonką pomocy, którego można kliknąć, on znika i jest informacja o pomocy członkom gildii” (15.12.2026).
+
+1. **Walka bez paska pomocy.** Pasek „Gildia czeka na pomoc” zniknął z ekranu Eksploracji (`src/client/screens/combat.js`, wcześniej `guildHelpStrip`).
+2. **Sala Narad** pomaga jak dotąd: karta pomocy z przyciskiem „Pomóż wszystkim” w części Gildia (`guildHelpCard` w `src/client/screens/guild.js`).
+3. **Bąbelek** (`guildHelpBubble` i `mountGuildHelpBubble` w `src/client/guild-help.js`): okrągły, ze złotą obwódką i z ikoną pomocy z PixelLab (tą samą co na karcie pomocy), pod zakładkami przy lewej krawędzi ekranu gry. W rogu ma złotą plakietkę z liczbą budów i prac, przy których postać może pomóc (powyżej 99: „99+”). Pokazuje się na każdym ekranie gry, gdy przy zakładce Gildia świeci kropka pomocy (`guildHelpWaiting` w `src/client/chat-news.js`), poza częścią Gildia w Sali Narad (`#/gildia/guild`), gdzie jest karta pomocy. Zmiana jest drobna (jeden przycisk na istniejących ekranach), więc poszła bez makiet; wygląd sprawdzony na zrzutach z telefonu (390 px) i komputera (1366 i 1920 px).
+4. **Stuknięcie** pomaga od razu wszystkim (`POST /api/guild/help/all`, tak jak „Pomóż wszystkim”). Bąbelek znika z krótką animacją, a komunikat u góry mówi, co zrobiono, np. „Pomoc dla członków gildii wysłana 3 razy. Zgarniasz 3 punkty Sławy.”. Gdy serwer odmówi, bąbelek zostaje, a komunikat podaje powód. Bąbelek wraca, gdy ktoś znowu czeka na pomoc (gra pyta o to gildię co minutę, jak dotąd).
+5. **Teksty.** Klucze `strip` i `stripAll` w `data/guilds.json` i `data/en/guilds.json` nazywają się teraz `bubble` i `bubbleAll`; składają opis bąbelka dla czytników ekranu („Gildia czeka na pomoc: 3. Pomóż wszystkim”). `doneAll` brzmi „Pomoc dla członków gildii wysłana {count}.” zamiast „Pomoc wysłana {count}.”, a „Jak to działa?” pomocy (`how[3]`) mówi o bąbelku.
+6. **Testy:** `test/guild-help-bubble.test.js` (zamiast `test/guild-help-strip.test.js`: liczba i opis, stuknięcie i znikanie, odmowa serwera, jedno wysłanie przy dwóch stuknięciach, ukrycie poza gildią i przy karcie pomocy) oraz `test/guild-help.test.js` z nowym tekstem `doneAll`.
+
 ## „Wyrusz ponownie” z tymi samymi ustawieniami (#359, 15.12.2026, od 0.7.66)
 
 Autor: „"Wyrusz ponownie" ma obejmować te same ustawienia dokładnie (włącznie z wyborem towarzysze/przymierze) co przed wyruszeniem” (15.12.2026).

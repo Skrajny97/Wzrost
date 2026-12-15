@@ -22,6 +22,7 @@ import { forgetCharacter } from './character-order.js';
 import { mountStreakTab, offerStreak } from './daily-streak.js';
 import { mountWinterTab, offerWinter } from './winter-calendar.js';
 import { mountWigiliaTab, offerWigilia } from './wigilia.js';
+import { mountGuildHelpBubble } from './guild-help.js';
 // The computer's keys 1–6 for the main tabs (477 A, 508 A).
 import './keys.js';
 import { showQuests, systemPoints, watchQuests } from './quests.js';
@@ -461,6 +462,9 @@ function openGame() {
   mountWinterTab($('#view-game'));
   // Mikołaj's gift under it, while it waits on Christmas Eve (wigilia.js).
   mountWigiliaTab($('#view-game'));
+  // The help's bubble under them, while someone in the guild waits for the
+  // character's help (guild-help.js, #364).
+  mountGuildHelpBubble($('#view-game'));
   // "Na górę" over a long screen scrolled down (19.11.2026).
   mountBackToTop();
   show('game');

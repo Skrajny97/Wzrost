@@ -977,8 +977,8 @@
             "cut",
             "help",
             "helpAll",
-            "strip",
-            "stripAll",
+            "bubble",
+            "bubbleAll",
             "waiting",
             "helped",
             "full",
@@ -1013,8 +1013,8 @@
               "type": "string",
               "pattern": "\\{count\\}"
             },
-            "strip": {
-              "description": "Skrót do pomocy na ekranie Walka (src/client/guild-help.js, guildHelpStrip; 20.11.2026): ile budów i prac czeka na pomoc postaci. Obok przycisk stripAll.",
+            "bubble": {
+              "description": "Bąbelek pomocy nad grą (src/client/guild-help.js, guildHelpBubble; #364, 15.12.2026), w miejsce skrótu z ekranu Walka: ile budów i prac czeka na pomoc postaci, w opisie bąbelka razem z bubbleAll, co robi jego stuknięcie.",
               "type": "string",
               "pattern": "\\{count\\}"
             },
