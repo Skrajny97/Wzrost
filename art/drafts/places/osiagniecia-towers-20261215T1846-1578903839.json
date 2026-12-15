@@ -1,0 +1,14 @@
+{
+  "id": "osiagniecia-towers",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a tall dark stone tower on a rocky hill at night under a starry sky, the scene fills the whole square frame from the top edge to the bottom edge, a maze of low stone walls at its foot lit by small torches, a glowing ice-blue light in the top window of the tower, the tower in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with warm candle light and gold accents, no text, no border, no people",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

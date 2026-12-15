@@ -1,0 +1,14 @@
+{
+  "id": "osiagniecia-cards",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a round wooden table covered with green cloth in a hero's trophy hall at night, the scene fills the whole square frame from the top edge to the bottom edge, a fan of playing cards with small creature pictures spread on it, one golden card standing upright on a small wooden stand, a candle with a warm glow, the golden card in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with warm candle light and gold accents, no text, no border, no people",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

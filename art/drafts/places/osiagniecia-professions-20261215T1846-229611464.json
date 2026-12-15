@@ -1,0 +1,14 @@
+{
+  "id": "osiagniecia-professions",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a sturdy wooden workbench in a hero's trophy hall at night, the scene fills the whole square frame from the top edge to the bottom edge, the tools of many crafts laid out on it as trophies: a pickaxe, a sickle, a fishing rod, a smith's hammer, a glass flask of green potion and a cooking ladle, a golden medal hanging on the wall above them, a candle with a warm glow, the workbench in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with warm candle light and gold accents, no text, no border, no people",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

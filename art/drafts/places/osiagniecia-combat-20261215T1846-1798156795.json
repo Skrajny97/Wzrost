@@ -1,0 +1,14 @@
+{
+  "id": "osiagniecia-combat",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a battered round shield with deep claw marks and two crossed swords hung on a stone wall as a trophy in a hero's trophy hall at night, the scene fills the whole square frame from the top edge to the bottom edge, a dented steel helmet on a wooden stand below it and two large wolf fangs on a small red cushion, two candles with a warm glow, the shield in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with warm candle light and gold accents, no text, no border, no people",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

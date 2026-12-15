@@ -1,0 +1,14 @@
+{
+  "id": "osiagniecia-lands",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a large old map of forest lands, rivers and mountains pinned to a wooden board in a hero's trophy hall at night, the scene fills the whole square frame from the top edge to the bottom edge, small red flags stuck into the map marking visited places, a brass compass and a lantern on the table below it, the map in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with warm candle light and gold accents, no text, no border, no people",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

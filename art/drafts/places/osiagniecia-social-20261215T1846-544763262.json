@@ -1,0 +1,14 @@
+{
+  "id": "osiagniecia-social",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a merchant's wooden counter in a hero's trophy hall at night, the scene fills the whole square frame from the top edge to the bottom edge, golden scales holding coins on it, a stack of gold coins, a letter sealed with red wax and two wooden tankards, a hanging lantern with a warm glow, the golden scales in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of browns and deep blues with warm candle light and gold accents, no text, no border, no people",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
